@@ -6,6 +6,8 @@ use crate::Cell;
 ///
 /// The old game's key is `Vector3i(x, y, 0 or 1)`, 0 for one that runs across the screen; the order here is that
 /// key's own, so a sorted list and a `BTreeMap` of streets run as they do there.
+///
+/// Written into a name that seeds a draw it is the old key's text, `(3, 5, 1)`: `words::street()`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct StreetId {
     /// The crossing at its left or its upper end.

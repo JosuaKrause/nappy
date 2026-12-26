@@ -23,7 +23,7 @@ pub struct DaySwitch {
 impl DaySwitch {
     /// The switch past `day`: the row is sited as `mode` says and notices her as `how` says (`None` for no
     /// wait).
-    pub fn after(day: i64, mode: event_def::SpawnMode, how: &NoticeSpec) -> Self {
+    pub fn after(day: i64, mode: event_def::SpawnMode, how: Option<NoticeSpec>) -> Self {
         todo!()
     }
 
@@ -38,7 +38,7 @@ impl DaySwitch {
     }
 
     /// How the row notices her past `after_day()`, or `None` for no wait.
-    pub fn notice(&self) -> &NoticeSpec {
+    pub fn notice(&self) -> Option<&NoticeSpec> {
         todo!()
     }
 }

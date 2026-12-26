@@ -75,7 +75,7 @@ const FAR_END_OF_THE_WORKS: f64 = 41.0;
 #[derive(Clone, Debug)]
 pub struct StreetLoop {
     look: event_def::Look,
-    icon: &'static str,
+    icon: String,
     /// How long its ground is along a street running across and along one running up, in px as seen.
     long_across: f64,
     long_up: f64,
@@ -86,7 +86,7 @@ pub struct StreetLoop {
 impl StreetLoop {
     pub fn new(
         look_of_it: event_def::Look,
-        icon_of_it: &'static str,
+        icon_of_it: String,
         long_across: f64,
         long_up: f64,
         loops: &[Loop],
@@ -95,7 +95,7 @@ impl StreetLoop {
     }
 
     /// The row named `thing`.
-    pub fn of(thing: &'static str) -> Self {
+    pub fn of(thing: &str) -> Self {
         todo!()
     }
 
@@ -118,12 +118,12 @@ impl StreetLoop {
     /// The picture that stands for it in a thought bubble and in a badge, in its colors on the events' own
     /// page: the hole with its water, one panel of the fence with its banner and its plate. Those lay every
     /// picture as it is on its page, and no picture of numbers is one that can be laid so.
-    pub fn icon(&self) -> &'static str {
+    pub fn icon(&self) -> &str {
         todo!()
     }
 
     /// Every picture it is drawn from in the street.
-    pub fn pictures(&self) -> Vec<&'static str> {
+    pub fn pictures(&self) -> Vec<String> {
         todo!()
     }
 }
@@ -132,21 +132,21 @@ impl StreetLoop {
 /// round, all of one size.
 #[derive(Clone, Debug)]
 pub struct Part {
-    pictures: Vec<&'static str>,
+    pictures: Vec<String>,
     middle: Vec2,
     piece: street_filling::Piece,
 }
 
 impl Part {
     pub fn new(
-        pictures_of_it: &[&'static str],
+        pictures_of_it: Vec<String>,
         on_the_picture: Vec2,
         piece_of_it: street_filling::Piece,
     ) -> Self {
         todo!()
     }
 
-    pub fn pictures(&self) -> &[&'static str] {
+    pub fn pictures(&self) -> &[String] {
         todo!()
     }
 
@@ -177,14 +177,14 @@ impl Part {
 pub struct Loop {
     parts: Vec<Part>,
     /// Starts as `""`.
-    shadow: &'static str,
+    shadow: String,
     /// Starts as `Vec2::ZERO`.
     middle_of_the_shadow: Vec2,
 }
 
 impl Loop {
     /// Where a caller has none of its own: `shadow_of_it` is `""`, `on_the_shadow` is `Vec2::ZERO`.
-    pub fn new(parts_of_it: &[Part], shadow_of_it: &'static str, on_the_shadow: Vec2) -> Self {
+    pub fn new(parts_of_it: &[Part], shadow_of_it: String, on_the_shadow: Vec2) -> Self {
         todo!()
     }
 
@@ -194,7 +194,7 @@ impl Loop {
     }
 
     /// Its long shadow, one picture; empty for ground torn open, which casts none.
-    pub fn shadow(&self) -> &'static str {
+    pub fn shadow(&self) -> &str {
         todo!()
     }
 
@@ -209,7 +209,7 @@ impl Loop {
     }
 
     /// Every picture of it, once.
-    pub fn pictures(&self) -> Vec<&'static str> {
+    pub fn pictures(&self) -> Vec<String> {
         todo!()
     }
 }

@@ -8,14 +8,12 @@ use crate::Vec2;
 pub const BABY_ZZZ: &str = "props/baby_zzz";
 
 /// The pram's own body radius, smaller than `_pram_shape`'s 12px — **8px is the pinned recommendation, open to
-/// overturn** if the far half still reads as too much or too little to clip through. `PramCollisionShape2D`'s
-/// centre sits on the circumference of her own body (`tuning::PLAYER_BODY_RADIUS`, 14px out along `_facing`)
+/// overturn** if the far half still reads as too much or too little to clip through. The circle's
+/// center sits on the circumference of her own body (`tuning::PLAYER_BODY_RADIUS`, 14px out along `_facing`)
 /// rather than at the pram's drawn presentation offset — *(PLAYTEST-57: "place the center of the stroller
 /// hitbox at the circumference of the player hitbox", "and don't make it too big")* — so the pram's far half
 /// overlaps whatever it meets and she can stand against a wall while the pram no longer clips through a corner
-/// whole. `scenes/player/stroller.tscn`'s own `CircleShape2D` on `PramCollisionShape2D` carries this same
-/// number; `tests/test_stroller.gd` checks the scene against it directly, the same way its
-/// `_test_the_pram_is_the_size_the_rules_think_it_is` does for her own body.
+/// whole.
 pub const PRAM_BODY_RADIUS: f64 = 8.0;
 
 /// How tall she is, in px, from the ground point her sprite is anchored at. Only the cue above the pram needs

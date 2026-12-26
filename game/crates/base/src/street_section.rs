@@ -147,7 +147,7 @@ impl StreetSection {
     }
 
     /// The lane the tile at `offset` names, `None` for a road's tile that names none.
-    pub fn lane(&self, offset: i64) -> StreetLane {
+    pub fn lane(&self, offset: i64) -> Option<StreetLane> {
         todo!()
     }
 

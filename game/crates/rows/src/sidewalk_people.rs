@@ -82,6 +82,6 @@ pub fn at_the_tables_on_the_right() -> Vec<PlacePerson> {
 }
 
 /// The seller of the stall whose counter looks `way` on the map, named as the stall's picture is.
-pub fn behind_the_stall(way: &'static str) -> Vec<PlacePerson> {
+pub fn behind_the_stall(way: &str) -> Vec<PlacePerson> {
     todo!()
 }

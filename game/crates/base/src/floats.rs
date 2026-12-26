@@ -85,17 +85,20 @@ pub fn move_toward(from: f64, to: f64, by: f64) -> f64 {
     todo!()
 }
 
-/// 0 to 1 as `value` goes from `from` to `to`, slow at both ends.
+/// 0 to 1 as `value` goes from `from` to `to`, slow at both ends: `s * s * (3.0 - 2.0 * s)` of the share `s` held between 0
+/// and 1. Where the two are approximately equal it is a step at them: 0 up to there and 1 past it (`value <= from`).
 pub fn smoothstep(from: f64, to: f64, value: f64) -> f64 {
     todo!()
 }
 
-/// `value` brought into `least..most` by whole turns of their distance.
+/// `value` brought into `least..most` by whole turns of their distance: `value - range * floor((value - least) / range)`,
+/// and `least` where that comes out approximately equal to `most`, or where their distance is under [`CMP_EPSILON`].
 pub fn wrapf(value: f64, least: f64, most: f64) -> f64 {
     todo!()
 }
 
-/// The shortest turn from one angle to another, in radians, signed.
+/// The shortest turn from one angle to another, in radians, signed: `d = fmod(to - from, TAU)`, then
+/// `fmod(2.0 * d, TAU) - d`. The order decides the last digit.
 pub fn angle_difference(from: f64, to: f64) -> f64 {
     todo!()
 }
@@ -110,7 +113,7 @@ pub fn rad_to_deg(radians: f64) -> f64 {
     radians * (180.0 / std::f64::consts::PI)
 }
 
-/// Whether the two are equal, or nearer than [`CMP_EPSILON`] of the first's size and of the constant itself.
+/// Whether the two are one number, or nearer than the **greater** of [`CMP_EPSILON`] and that share of the first's size.
 pub fn is_equal_approx(a: f64, b: f64) -> bool {
     todo!()
 }

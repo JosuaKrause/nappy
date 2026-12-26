@@ -48,28 +48,28 @@ impl Aftermath {
     }
 
     /// The id of the row it leaves where it goes off (`then()`), or "" for none.
-    pub fn leaves_behind(&self) -> String {
+    pub fn leaves_behind(&self) -> &'static str {
         todo!()
     }
 
     /// The row it leaves where it goes off (`then()`), or `None` for none.
-    pub fn left_behind(&self) -> Rc<EventDef> {
+    pub fn left_behind(&self) -> Option<Rc<EventDef>> {
         todo!()
     }
 
     /// The id of the row it calls in the moment it is first seen (`calling_in()`), or "" for one that calls
     /// none.
-    pub fn calls_in(&self) -> String {
+    pub fn calls_in(&self) -> &'static str {
         todo!()
     }
 
     /// The id of the scar it leaves on the run (`scarring()`), or "" for none.
-    pub fn scar_id(&self) -> String {
+    pub fn scar_id(&self) -> &'static str {
         todo!()
     }
 
     /// Whether the scar it leaves is the one `scar_id` names.
-    pub fn leaves_the_scar(&self, scar_id: &'static str) -> bool {
+    pub fn leaves_the_scar(&self, scar_id: &str) -> bool {
         todo!()
     }
 }

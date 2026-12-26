@@ -6,6 +6,7 @@ use crate::{
     pursuit_spec,
 };
 use base::{EventKind, GroundShape, StreetLattice, TileType, Vec2, VehicleFootprint, tuning};
+use std::cell::OnceCell;
 use std::rc::Rc;
 
 /// How the instance is drawn. Data rather than a script per event, since most events differ only in their
@@ -24,12 +25,12 @@ use std::rc::Rc;
 pub enum Look {
     /// Invisible — something else already draws it (a park's playground frame).
     None,
-    /// ---- act I ---- Crouched, then stretched out flat. The crouch is the telegraph.
+    /// Crouched, then stretched out flat. The crouch is the telegraph.
     Cat,
-    /// A single side-on silhouette, mirrored east and west. No crouch of its own —
+    /// A single side-on silhouette, mirrored east and west. No crouch of its own — it is already still, being
+    /// small, and the dash is the whole event.
     Mouse,
-    /// it is already still, being small, and the dash is the whole event. A long coat, a raised arm, a beard.
-    /// One shape where a passer-by is two.
+    /// A long coat, a raised arm, a beard. One shape where a passer-by is two.
     Yeller,
     /// A person, a dog, and the taut lead between them.
     DogWalker,
@@ -64,21 +65,21 @@ pub enum Look {
     ChargingDog,
     /// Another mother with a pram, palette-shifted. Strolling, then talking.
     ChattingMother,
-    /// ---- acts II-IV ---- Low and pale where everything else in act II is a tall dark box.
+    /// Low and pale where everything else in act II is a tall dark box.
     PoliceCar,
     /// The poster is the event; the man holding it is scenery.
     PosterCrew,
-    /// The same crew at a free-standing advertising column, which is what a
+    /// The same crew at a free-standing advertising column, which is what a square has instead of a wall. Its
+    /// own look, since two rows that draw the same man are one look.
     PosterCrewSquare,
-    /// square has instead of a wall. Its own look, since two rows that draw the same man are one look. What the
-    /// police or the army hold a street with (`BarrierKit`), a sidewalk left free.
+    /// What the police or the army hold a street with (`BarrierKit`), a sidewalk left free.
     Roadblock,
     /// No windows, no livery, a door standing open. The one with a hole in it.
     UnmarkedVan,
-    /// A man in a hood, drawn from his model (`ModelledFigure::robber()`): he waits, warns her
+    /// A man in a hood, drawn from his model (`ModelledFigure::robber()`): he waits, warns her standing or
+    /// walking at her, sprints, reaches for her and walks off.
     Robber,
-    /// standing or walking at her, sprints, reaches for her and walks off. The same dark box as the unmarked
-    /// van, with mesh over every window.
+    /// The same dark box as the unmarked van, with mesh over every window.
     RiotVan,
     /// Olive, and the only canvas back in the game.
     ArmyTruck,
@@ -88,8 +89,7 @@ pub enum Look {
     Protest,
     /// People behind cover, not a building on fire.
     Firefight,
-    /// ---- seal pictures (off the day's route tree; see SealPlanner) ---- A trunk down kerb to kerb, roots at
-    /// one end and crown at the other.
+    /// A trunk down kerb to kerb, roots at one end and crown at the other.
     FallenTree,
     /// Two cars locked together, glass and an onlooker on each pavement.
     CarAccident,
@@ -107,83 +107,77 @@ pub enum Look {
     CollapsedFrontage,
     /// Two rows of mesh fence wall to wall, the paving relaid between them (`StreetLoop`).
     WorksFence,
-    /// ---- the region door's own structure (see RegionPlanner) ---- The guard's hut at a region door, doorway
-    /// facing the carriageway.
+    /// The guard's hut at a region door, doorway facing the carriageway.
     CheckpointHut,
     /// The boom over the roadway between a door's two huts.
     CheckpointGate,
-    /// ---- the finale ---- A hole in the road where an off-screen burst landed. Ground, not an object:
+    /// A hole in the road where an off-screen burst landed. Ground, not an object: the only look in the
+    /// catalogue drawn flat and centred rather than standing on its own feet, and the only one with no shadow,
+    /// because it *is* a shadow.
     ImpactCrater,
-    /// the only look in the catalogue drawn flat and centred rather than standing on its own feet, and the only
-    /// one with no shadow, because it *is* a shadow. A masked man on foot, coming. The same two postures a
-    /// roadblock's guards
+    /// A masked man on foot, coming. The same two postures a roadblock's guards take when they leave the post,
+    /// on a body that was never a barrier.
     MaskedPursuer,
-    /// take when they leave the post, on a body that was never a barrier. A vent letting go. Nobody is in it
-    /// and it is still somewhere to wait out.
+    /// A vent letting go. Nobody is in it and it is still somewhere to wait out.
     Steam,
-    /// A pole and horns, standing on a street. `loudspeaker` and
+    /// A pole and horns, standing on a street. `loudspeaker` and `curfew_announce` are two things the same mast
+    /// does, not two masts — see `FigureLook::_draw_mast()` for the lamp that says whether it is live and the
+    /// arcs that say it is speaking right now.
     LoudspeakerMast,
-    /// `curfew_announce` are two things the same mast does, not two masts — see `FigureLook::_draw_mast()` for
-    /// the lamp that says whether it is live and the arcs that say it is speaking right now. ---- the story's
-    /// own figure ---- The neighbor down the hall, in work clothes: steel-blue coveralls with a
+    /// The neighbor down the hall, in work clothes: steel-blue coveralls with a reflective band and a dark work
+    /// cap — the face on the wanted notice.
     Neighbor,
-    /// reflective band and a dark work cap — the face on the wanted notice. ---- the region door's own guard,
-    /// off his post ---- The guard a door sets on her when she stays across its line — the
+    /// The guard a door sets on her when she stays across its line — the same man in the same two postures as
+    /// `MASKED_PURSUER` and a heated roadblock's guard, badged by his side view.
     DoorGuard,
-    /// same man in the same two postures as `MASKED_PURSUER` and a heated roadblock's guard, badged by his side
-    /// view. ---- the resistance's own robber, sent after her ---- The man a handed-over task sets on her — the
-    /// alley robber himself, only
+    /// The man a handed-over task sets on her — the alley robber himself, only ever drawn coming (he never
+    /// waits), badged by his side view, since `ROBBER`'s badge is already the front diagonal of the lunge.
     RobberGivingChase,
-    /// ever drawn coming (he never waits), badged by his side view, since `ROBBER`'s badge is already the front
-    /// diagonal of the lunge. ---- the resistance's own guard, sent after her from the van ---- The guard the
-    /// van's task sets on her — the same man as `DOOR_GUARD`
+    /// The guard the van's task sets on her — the same man as `DOOR_GUARD` and `MASKED_PURSUER`, only ever
+    /// drawn coming, badged by his back view, the one picture of him neither of theirs already stands for.
     VanGuardGivingChase,
-    /// and `MASKED_PURSUER`, only ever drawn coming, badged by his back view, the one picture of him neither of
-    /// theirs already stands for. ---- the pursuer on foot a torn poster sends, or an investigating car lets
-    /// out ---- A policeman on foot, through day 8: a peaked cap and a baton, drawn
+    /// A policeman on foot, through day 8: a peaked cap and a baton, drawn from his model
+    /// (`ModelledFigure::policeman()`): his palm raised through a notice, running once he chases, reaching for
+    /// her at the end and walking off. Badged by the lunge's own silhouette.
     PolicemanGivingChase,
-    /// from his model (`ModelledFigure::policeman()`): his palm raised through a notice, running once he
-    /// chases, reaching for her at the end and walking off. Badged by the lunge's own silhouette. The same
-    /// pursuer from day 9, once guards are in the city: the
+    /// The same pursuer from day 9, once guards are in the city: the checkpoint guard himself, drawn from his
+    /// model as `DOOR_GUARD` is, badged by the lunge's front diagonal, the one picture of the guard no other
+    /// look already stands for.
     GuardsmanGivingChase,
-    /// checkpoint guard himself, drawn from his model as `DOOR_GUARD` is, badged by the lunge's front diagonal,
-    /// the one picture of the guard no other look already stands for. ---- the escape city's explosion, drawn
-    /// only in its badge ---- A burst on the ground and its mushroom of smoke: the screen-edge badge of
+    /// A burst on the ground and its mushroom of smoke: the screen-edge badge of an explosion about to go off
+    /// out of her sight. Nothing of it is drawn on the street, where it is only ever heard (and lit); what it
+    /// leaves there is the crater, a row of its own.
     Explosion,
-    /// an explosion about to go off out of her sight. Nothing of it is drawn on the street, where it is only
-    /// ever heard (and lit); what it leaves there is the crater, a row of its own. ---- the roadblock that
-    /// shuts its whole street ---- The same barriers from wall to wall with their sign, which the other has not
+    /// The same barriers from wall to wall with their sign, which the other has not
+    /// (`BarrierKit::Piece::ROAD`): a street shut, nobody past.
     ClosingRoadblock,
-    /// (`BarrierKit::Piece::ROAD`): a street shut, nobody past. ---- the escape's explosion's crater ---- The
-    /// hole an off-screen burst leaves in the road, one lane wide: `IMPACT_CRATER`'s
+    /// The hole an off-screen burst leaves in the road, one lane wide: `IMPACT_CRATER`'s ground drawn a tile
+    /// across, flat, centred and unshadowed like it, so a car comes past it in the street's other lane.
     LaneCrater,
-    /// ground drawn a tile across, flat, centred and unshadowed like it, so a car comes past it in the street's
-    /// other lane. ---- the squirrels on the lawn of a park she has not used ---- Three russet squirrels on the
-    /// grass, sitting up on their haunches while they
+    /// Three russet squirrels on the grass, sitting up on their haunches while they forage and when they see
+    /// her come, and bounding off across the ground once they go, tails streaming. Badged by the sitting side
+    /// view.
     Squirrels,
-    /// forage and when they see her come, and bounding off across the ground once they go, tails streaming.
-    /// Badged by the sitting side view. ---- the schoolchildren running down her sidewalk ---- Five children
-    /// running in a loose pack, smaller than a walker, each with a
+    /// Five children running in a loose pack, smaller than a walker, each with a bright satchel bouncing on the
+    /// back, two pictures alternating down the pack. Badged by the first child's side view.
     Schoolchildren,
-    /// bright satchel bouncing on the back, two pictures alternating down the pack. Badged by the first child's
-    /// side view. ---- the robber chased by a policeman, down her sidewalk on day 3 ---- The alley robber
-    /// running upright with a snatched red handbag under one arm,
+    /// The alley robber running upright with a snatched red handbag under one arm, glancing back, and the
+    /// policeman a torn poster sends later running after him in his own pictures, along the ground the robber
+    /// ran. Badged by the robber's side view.
     StreetChase,
-    /// glancing back, and the policeman a torn poster sends later running after him in his own pictures, along
-    /// the ground the robber ran. Badged by the robber's side view. ---- the food cart at the kerb of her
-    /// sidewalk ---- A dark green two-wheeled cart with a steaming pan and the vendor behind it,
+    /// A dark green two-wheeled cart with a steaming pan and the vendor behind it, under a yellow and green
+    /// striped umbrella: its side on an east-west street, its end on a north-south one, its long side along the
+    /// kerb either way. Badged by the side view.
     FoodCart,
-    /// under a yellow and green striped umbrella: its side on an east-west street, its end on a north-south
-    /// one, its long side along the kerb either way. Badged by the side view. ---- the repair van across its
-    /// sidewalk, its manhole open ---- A utility crew's van on the sidewalk and its site behind it: an open
-    /// manhole behind a
+    /// A utility crew's van on the sidewalk and its site behind it: an open manhole behind a yellow and red
+    /// barrier, a worker at his work, orange cones, and a row of cones on the road. Three vehicles of one look
+    /// (`LookSpec::in_variants()`), drawn from their models (`VehicleKit`): the sewer crew's gray-green van and
+    /// the man climbing in the manhole, the cable crew's white and blue van, its drum and the man who feeds the
+    /// cable down, the power crew's yellow van, its open cabinet and the man with a wrench. Badged by the sewer
+    /// crew's side view.
     RepairVan,
-    /// yellow and red barrier, a worker at his work, orange cones, and a row of cones on the road. Three
-    /// vehicles of one look (`LookSpec::in_variants()`), drawn from their models (`VehicleKit`): the sewer
-    /// crew's gray-green van and the man climbing in the manhole, the cable crew's white and blue van, its drum
-    /// and the man who feeds the cable down, the power crew's yellow van, its open cabinet and the man with a
-    /// wrench. Badged by the sewer crew's side view. ---- the rat that crosses the escape's basement ---- A
-    /// sewer rat at a run, from its model (`RatLook`): what crosses before her in the building
+    /// A sewer rat at a run, from its model (`RatLook`): what crosses before her in the building where a mouse
+    /// crosses an alley.
     Rat,
 }
 
@@ -318,7 +312,7 @@ pub const HEAT_PRESSES_POPULATION: f64 = 1.6;
 
 /// Authored data for one kind of event. See docs/EVENTS.md.
 ///
-/// Defs are constructed in code by `EventCatalogue` rather than saved as .tres files: they are reviewable in a
+/// Rows are written in code (`catalogue_rows`) rather than as data files: they are reviewable in a
 /// diff, they can be validated on load, and the fairness contract can be asserted over the whole catalogue in a
 /// test. Nothing here needs an editor to tune.
 #[derive(Clone, Debug)]
@@ -335,6 +329,11 @@ pub struct EventDef {
     line_reach: f64,
     /// What walking straight through it costs, in points of her meter.
     walk_through_cost: f64,
+    /// The row as it stands on a street that runs across and on one that runs up, each made the first time it is asked for
+    /// and kept: most rows are measured by no street and never fill them.
+    on_streets: [OnceCell<Rc<EventDef>>; 2],
+    /// The row as each of the vehicles it may be drawn as, made the same way. Empty for one that is no choice of vehicles.
+    as_vehicles: Vec<OnceCell<Rc<EventDef>>>,
 }
 
 impl EventDef {
@@ -347,7 +346,7 @@ impl EventDef {
 
     /// **A new draft holding every setting and part of this row**: how every copy of a row is made. The row
     /// keeps the draft it was built from (`_draft`), so a copy is a copy of that draft: one list of settings
-    /// (`EventDraft::copy()`) and none to keep in step here. The copy changes the parts it differs in on the
+    /// (`EventDraft::clone()`) and none to keep in step here. The copy changes the parts it differs in on the
     /// draft and builds it again (`draft.field(def.field().at_peak(rate))`); the parts it keeps are the row's
     /// own values, shared, which nothing changes. A row is never changed after it is built.
     pub fn redraft(&self) -> EventDraft {
@@ -378,7 +377,7 @@ impl EventDef {
     }
 
     /// What the run log calls `count` of it: `_noun` for one, `_noun_plural` for more.
-    pub fn noun_for(&self, count: i64) -> String {
+    pub fn noun_for(&self, count: i64) -> &'static str {
         todo!()
     }
 
@@ -413,7 +412,7 @@ impl EventDef {
 
     /// Its ground shape: the datum its shadow and its solid body are both derived from, or `None` for a row
     /// with no picture.
-    pub fn ground_shape(&self) -> GroundShape {
+    pub fn ground_shape(&self) -> Option<GroundShape> {
         todo!()
     }
 
@@ -478,9 +477,7 @@ impl EventDef {
     }
 
     /// **Whether the row is weighed on ground none of its `_placement` tiles lies on**, which `validate()`
-    /// refuses: a weight there would read as a row drawn on that ground and draw nothing. Public so a test can
-    /// ask it of a bad row, as `is_a_one_shot_off_her_way()` is, since `validate()`'s refusal is a
-    /// `push_error`, which fails the whole run.
+    /// refuses: a weight there would read as a row drawn on that ground and draw nothing.
     pub fn is_weighed_on_ground_it_cannot_stand_on(&self) -> bool {
         todo!()
     }
@@ -603,13 +600,13 @@ impl EventDef {
 
     /// How it comes after her (`PursuitSpec`), or `None` for a row that does not pursue (`pursues()` says
     /// which): for the code in the events folder that runs the chase and its warning.
-    pub fn pursuit(&self) -> &PursuitSpec {
+    pub fn pursuit(&self) -> Option<&PursuitSpec> {
         todo!()
     }
 
     /// How it notices her (`NoticeSpec`), or `None` for a row with no wait (`waits_for_her()` says which): for
     /// the code in the events folder that runs the wait.
-    pub fn notice(&self) -> &NoticeSpec {
+    pub fn notice(&self) -> Option<&NoticeSpec> {
         todo!()
     }
 
@@ -677,7 +674,7 @@ impl EventDef {
 
     /// What the men this copy lets out are counted as (`HuntSpec::counting_its_men_as()`), or `""` when they
     /// are counted by their own row.
-    pub fn counts_its_men_as(&self) -> String {
+    pub fn counts_its_men_as(&self) -> &'static str {
         todo!()
     }
 
@@ -699,8 +696,7 @@ impl EventDef {
 
     /// **Whether this row is a one-shot not sited from her walk**, which `validate()` refuses: a one-shot is a
     /// set piece, which has to be met wherever she goes, so one without `_on_her_way` would stand in one place
-    /// and be met only if she walked there. Public so a test can ask it of a bad row, since `validate()`'s
-    /// refusal is a `push_error`, which fails the whole run.
+    /// and be met only if she walked there.
     pub fn is_a_one_shot_off_her_way(&self) -> bool {
         todo!()
     }
@@ -711,7 +707,7 @@ impl EventDef {
     /// (`is_sent_ahead()`) and the one-shots are not, and neither is the row the roadblock phase stands that
     /// day, `beside_the_routes` (its id, `""` for none: the phase's alone,
     /// `ResistanceSteps::guarded_row_on()`).
-    pub fn is_drawn_by_units(&self, day: i64, beside_the_routes: &'static str) -> bool {
+    pub fn is_drawn_by_units(&self, day: i64, beside_the_routes: &str) -> bool {
         todo!()
     }
 
@@ -792,19 +788,19 @@ impl EventDef {
     }
 
     /// Whether no corner of a sidewalk takes it, which belongs to two streets at once, since the row is made
-    /// for one: a spread laid along its street's axis (`BodySpec::Lie::SPREAD`), and what fills its sidewalk.
+    /// for one: a spread laid along its street's axis (`BodySpec::Lie::Spread`), and what fills its sidewalk.
     pub fn takes_no_corner(&self) -> bool {
         todo!()
     }
 
-    /// Whether the row is people standing in ranks along their street (`BodySpec::Lie::ALONG`): the protest's
+    /// Whether the row is people standing in ranks along their street (`BodySpec::Lie::Along`): the protest's
     /// placards and the firefight's two sides, a crowd as wide as the crossing it stands on.
     pub fn stands_in_ranks(&self) -> bool {
         todo!()
     }
 
     /// Whether the row is a vehicle parked along its street, headed the way the traffic of the lane beside it
-    /// goes (`BodySpec::Lie::PARKED_ALONG`), wherever it is placed (`PlanBuilder::parked_heading()`).
+    /// goes (`BodySpec::Lie::ParkedAlong`), wherever it is placed (`PlanBuilder::parked_heading()`).
     pub fn is_parked_along_its_street(&self) -> bool {
         todo!()
     }
@@ -817,7 +813,7 @@ impl EventDef {
 
     /// The id of the row it calls in the moment it is first seen (`Aftermath::calls_in()`), or "" for a row
     /// that calls none: the burning building calls the fire engine in.
-    pub fn calls_in(&self) -> String {
+    pub fn calls_in(&self) -> &'static str {
         todo!()
     }
 
@@ -954,7 +950,7 @@ impl EventDef {
     }
 
     /// Whether its lunge is measured from inside its own catch, which would leave her less than
-    /// `PursuitSpec::PURSUIT_REACTION` of the pursuer's approach between its lunge and the moment it takes her:
+    /// `pursuit::PURSUIT_REACTION` of the pursuer's approach between its lunge and the moment it takes her:
     /// the contract `pursuit::standoff()` keeps. `validate()` refuses it; a predicate so a test can ask
     /// without raising the error.
     pub fn lunge_is_inside_the_catch(&self) -> bool {
@@ -987,14 +983,14 @@ impl EventDef {
 
     /// The name its charges are counted under when it is not its own id, or `""` for a row counted under its
     /// own.
-    pub fn charges_counted_as(&self) -> String {
+    pub fn charges_counted_as(&self) -> &'static str {
         todo!()
     }
 
     /// **The id a day lost to this row's own catch or strike is named by**: the id its row drafted as the one
     /// it is named by (`EventDraft::catch_named_as()`), otherwise its own `id()`. The one place the rule is
     /// stated; `EventInstance::loss_cause()` and the loss line's table ask it.
-    pub fn loss_named_as(&self) -> String {
+    pub fn loss_named_as(&self) -> &'static str {
         todo!()
     }
 
@@ -1024,7 +1020,12 @@ impl EventDef {
     ///
     /// AMBIENT events are exempt: each stands from dawn where its ambient source puts it, never drawn from a
     /// bag, so there is no moment it appears and nothing to warn about.
-    pub fn validate(&self) -> Option<bool> {
+    ///
+    /// Answers every clause the row breaks, each as the sentence the log is told, and nothing for a fair one. **The
+    /// catalogue asks it of every row it builds and of every shape a row is given afterwards** (`as_sent_ahead()`,
+    /// `on_the_street_at()` and their like ask it of their copy), and stops the program on the first answer: a row is
+    /// written by us, so an unfair one is a fault that no player may meet.
+    pub fn validate(&self) -> Vec<String> {
         todo!()
     }
 
@@ -1506,7 +1507,7 @@ impl EventDef {
     /// **Its ground shape as seen heading along `heading`**: a car that drives at its real size is seen longer
     /// across the screen than up it (`VehicleFootprint::shape_along()`), and every other row has the one shape
     /// (`ground_shape()`).
-    pub fn ground_shape_along(&self, heading: Vec2) -> GroundShape {
+    pub fn ground_shape_along(&self, heading: Vec2) -> Option<GroundShape> {
         todo!()
     }
 
@@ -1555,19 +1556,19 @@ impl EventDef {
 
     /// The id of the row it leaves where it ends (`Aftermath::leaves_behind()`), or "" for a row that leaves
     /// nothing: the escape's explosion leaves its crater in the road.
-    pub fn leaves_behind(&self) -> String {
+    pub fn leaves_behind(&self) -> &'static str {
         todo!()
     }
 
     /// The row it leaves where it ends (`Aftermath::left_behind()`), or `None` for a row that leaves nothing:
     /// the catalogue's own row, the one `EventCatalogue::by_id()` answers for its id.
-    pub fn left_behind(self: &Rc<Self>) -> Rc<Self> {
+    pub fn left_behind(&self) -> Option<Rc<Self>> {
         todo!()
     }
 
     /// The id of the scar it leaves on the run where it happens (`Aftermath::scar_id()`), or "" for a row that
     /// leaves none: the burning building's burnt shell, the roadblock's barricade.
-    pub fn scar_id(&self) -> String {
+    pub fn scar_id(&self) -> &'static str {
         todo!()
     }
 

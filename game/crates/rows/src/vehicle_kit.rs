@@ -157,13 +157,13 @@ impl VehicleKit {
     }
 
     /// The row named `vehicle`, or `None` where the table has none.
-    pub fn of(vehicle: &'static str) -> Self {
+    pub fn of(vehicle: &str) -> Option<Self> {
         todo!()
     }
 
     /// The vehicle the game draws a car that drives and looks like `look` from, or `None` for a look that is
     /// drawn another way.
-    pub fn driving_as(look_of_it: event_def::Look) -> Self {
+    pub fn driving_as(look_of_it: event_def::Look) -> Option<Self> {
         todo!()
     }
 
@@ -211,39 +211,39 @@ impl VehicleKit {
     }
 
     /// Every picture it is drawn from while it stands, whoever works at it included.
-    pub fn standing_pictures(&self) -> Vec<&'static str> {
+    pub fn standing_pictures(&self) -> Vec<String> {
         todo!()
     }
 
     /// The body of the vehicle named `vehicle` heading `way`, or the whole of one that only stands.
-    pub fn body_picture(vehicle: &'static str, way: &'static str) -> String {
+    pub fn body_picture(vehicle: &str, way: &str) -> String {
         todo!()
     }
 
     /// The wheels of a vehicle that drives, on the body's canvas, heading along `sector` (`EightDirection`)
     /// once it has covered `travelled` px of road (`RollingWheels::picture()`).
-    pub fn wheels_picture(vehicle: &'static str, sector: i64, travelled: f64) -> String {
+    pub fn wheels_picture(vehicle: &str, sector: i64, travelled: f64) -> String {
         todo!()
     }
 
     /// The long shadow of the vehicle named `vehicle` heading `way`.
-    pub fn shadow_picture(vehicle: &'static str, way: &'static str) -> String {
+    pub fn shadow_picture(vehicle: &str, way: &str) -> String {
         todo!()
     }
 
     /// Its picture heading `way`: the body of one that drives, the whole of one that stands.
-    pub fn body(&self, way: &'static str) -> String {
+    pub fn body(&self, way: &str) -> String {
         todo!()
     }
 
     /// The wheels under `body()` of one that drives, once it has covered `travelled` px of road
     /// (`RollingWheels::picture()`); nothing for one that stands, whose wheels are in its picture.
-    pub fn wheels(&self, way: &'static str, travelled: f64) -> String {
+    pub fn wheels(&self, way: &str, travelled: f64) -> String {
         todo!()
     }
 
     /// The long shadow it casts heading `way`.
-    pub fn shadow(&self, way: &'static str) -> String {
+    pub fn shadow(&self, way: &str) -> String {
         todo!()
     }
 
@@ -266,13 +266,13 @@ impl VehicleKit {
 
     /// The pictures of its doors heading `way`, each door's in the order it opens, the open one last; none
     /// where it has no door or its door is turned away.
-    pub fn doors(&self, way: &'static str) -> &[Overlay] {
+    pub fn doors(&self, way: &str) -> &[Overlay] {
         todo!()
     }
 
     /// The pictures of the person who moves in it, heading `way`: the ice cream truck's seller, whoever works
     /// at the repair van's site, or the two in the fire truck's front seats.
-    pub fn people(&self, way: &'static str) -> &[Overlay] {
+    pub fn people(&self, way: &str) -> &[Overlay] {
         todo!()
     }
 
@@ -282,13 +282,13 @@ impl VehicleKit {
     }
 
     /// Whether the lamp `named` is seen on it heading `way`.
-    pub fn shows_lamp(&self, way: &'static str, named: &'static str) -> bool {
+    pub fn shows_lamp(&self, way: &str, named: &str) -> bool {
         todo!()
     }
 
     /// The lamp `named` while it shines, with the light round it, to be laid over `body()` on the same foot:
     /// its canvas is higher and wider than the body's, by the same on both sides.
-    pub fn lamp(&self, way: &'static str, named: &'static str) -> String {
+    pub fn lamp(&self, way: &str, named: &str) -> String {
         todo!()
     }
 }
@@ -298,17 +298,17 @@ impl VehicleKit {
 #[derive(Clone, Debug)]
 pub struct Beat {
     /// Starts as `""`.
-    step: &'static str,
+    step: String,
     /// Starts as `Vec2::ZERO`.
     held: Vec2,
 }
 
 impl Beat {
-    pub fn new(word: &'static str, least: f64, most: f64) -> Self {
+    pub fn new(word: String, least: f64, most: f64) -> Self {
         todo!()
     }
 
-    pub fn step(&self) -> &'static str {
+    pub fn step(&self) -> &str {
         todo!()
     }
 
@@ -323,17 +323,17 @@ impl Beat {
 #[derive(Clone, Debug)]
 pub struct Overlay {
     /// Starts as `""`.
-    picture: &'static str,
+    picture: String,
     /// Starts as `Vec2::ZERO`.
     at: Vec2,
 }
 
 impl Overlay {
-    pub fn new(named: &'static str, corner: Vec2) -> Self {
+    pub fn new(named: String, corner: Vec2) -> Self {
         todo!()
     }
 
-    pub fn picture(&self) -> &'static str {
+    pub fn picture(&self) -> &str {
         todo!()
     }
 

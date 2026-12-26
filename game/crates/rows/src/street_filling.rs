@@ -111,7 +111,7 @@ impl Piece {
 /// Its picture on one kind of street, with the point of each canvas that lies on the middle of the street.
 #[derive(Clone, Debug)]
 pub struct Picture {
-    named: &'static str,
+    named: String,
     page: &'static str,
     middle: Vec2,
     middle_of_the_shadow: Vec2,

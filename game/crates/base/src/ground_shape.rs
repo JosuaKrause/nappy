@@ -232,7 +232,7 @@ impl GroundShape {
     /// **The resting disc's own width is what the ellipse keeps** — *"the stretching should retain the area so
     /// an unstretched car field should be the same width with shorter height", "if anything the moving size
     /// should be bigger than the rest size"* — so the boundary at level `R` is `r(θ) = R / (1 − e·cosθ)`:
-    /// exactly `R` abeam (`θ = π/2`) whatever the speed, `R · Tuning. Field.scale(e)` (`R/(1−e)`) dead ahead,
+    /// exactly `R` abeam (`θ = π/2`) whatever the speed, `R · field::scale(e)` (`R/(1−e)`) dead ahead,
     /// `R/(1+e)` behind. Inverting that for the level a given `r` sits on: `d_eff = r · (1 − e·cosθ)`, with no
     /// `field::scale()` term of its own — the growth `field::scale()` gives the boundary is exactly what
     /// cancels out of its own inverse, which is why only `_eccentric_field_outline()` below calls it directly.

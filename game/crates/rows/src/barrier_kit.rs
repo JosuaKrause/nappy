@@ -113,10 +113,10 @@ pub fn icon(look: event_def::Look, force: Force) -> String {
 /// One picture of the kit.
 #[derive(Clone, Debug)]
 pub struct Picture {
-    named: &'static str,
+    named: String,
     middle: Vec2,
     middle_of_the_shadow: Vec2,
-    shadow_named: &'static str,
+    shadow_named: String,
 }
 
 impl Picture {

@@ -1,8 +1,9 @@
 //! The crowd's numbers that others hold something against: how far a bump reaches, how a car brakes, how a walker waits.
 //!
-//! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/crowd/crowd.gd`, `src/world/give_way.gd`, `src/crowd/car_strategy.gd`, `src/crowd/lane_mover.gd`, `src/crowd/walker_strategy.gd`, `src/crowd/clear_ground.gd`.
+//! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/crowd/crowd.gd`, `src/world/give_way.gd`, `src/crowd/car_strategy.gd`, `src/crowd/lane_mover.gd`, `src/crowd/walker_strategy.gd`, `src/crowd/clear_ground.gd`,
+//! `src/crowd/long_turn.gd`, `src/world/navigator.gd`, `src/crowd/car_turn.gd`, `src/crowd/car_strike.gd`.
 
-use crate::{Cell, StreetSection};
+use crate::{Cell, StreetSection, Vec2, VehicleFootprint};
 
 /// Speed of the deflection a contact gives the player. Well under `tuning::WALK_SPEED`, so a bump knocks her
 /// off her line without steering her.
@@ -156,7 +157,7 @@ pub const STANDS_IN_THE_BOX: i64 = 4;
 pub const WALKER_DOOR_COOLDOWN_RADIUS: f64 = 96.0;
 
 /// Seconds a held walker spends inside the hut, not drawn — the player's *inspection*. Shorter than her own
-/// `EventCatalogue::CHECKPOINT_DETAIN_SECONDS` (2s) on purpose and for the reason that number is itself short:
+/// `event_catalogue::CHECKPOINT_DETAIN_SECONDS` (2s) on purpose and for the reason that number is itself short:
 /// a walker is not the one being looked for, so the guard has less to do. One second is the recommendation
 /// rather than a number the player gave, and the relationship is what matters — a walker's hold under hers, so
 /// a player watching a door sees the crowd cycle through it faster than she is ever let through it herself.
@@ -185,3 +186,26 @@ pub const CAR_VERTICAL: i64 = 2;
 
 /// A car travelling a horizontal corridor may be on the tile.
 pub const CAR_HORIZONTAL: i64 = 4;
+
+/// How far behind its middle a long vehicle's back wheels roll, in px of ground.
+pub const BACK: f64 = 30.0;
+
+/// Whether `vehicle` is one of them.
+pub fn is_for(vehicle: &VehicleFootprint) -> bool {
+    todo!()
+}
+
+/// The share of its step something keeps, at the least, to be making ground: a slide along a wall met nearly
+/// square-on keeps only a sliver. Asked of a chase (`reaches()`, `EventPursuit`), of a departure
+/// (`EventDeparture`) and by how a chaser is drawn.
+pub const MAKES_GROUND: f64 = 0.25;
+
+/// An (along, cross) pair as a world point, for whichever axis is the along one.
+pub fn world(vertical: bool, along: f64, cross: f64) -> Vec2 {
+    todo!()
+}
+
+/// Whether a car at `centre`, pointing along `heading` at `speed`, strikes somebody standing at `here`.
+pub fn hits(centre: Vec2, heading: Vec2, speed: f64, here: Vec2) -> bool {
+    todo!()
+}

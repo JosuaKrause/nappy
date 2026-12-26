@@ -6,6 +6,10 @@
 
 use crate::{Cell, Vec2};
 
+/// Steps of the game in a second, each `1.0 / STEPS_PER_SECOND` long whatever the pictures do: the old project's physics
+/// ticks. A phone that falls behind takes fewer steps, never longer or shorter ones.
+pub const STEPS_PER_SECOND: i64 = 30;
+
 /// How fast she walks, in px of ground a second, whichever way she goes: a block and the street beside it in
 /// 4.9 s across the screen and 5.0 up it. *(inbox #2566 in fluffy-koala, the player, after playing it: "I do
 /// like the overall horizontal speed though"; and "the horizontal and vertical block walking time should be the
@@ -163,7 +167,7 @@ pub const OFFICER_STOP_SECONDS: f64 = 1.0;
 /// **How fast everything that comes after her goes**, in px/s (`charging_dog`, `alley_robbery`, the hunting
 /// roadblock's guard, the man an investigating patrol lets out, the masked man on the stairs): **halfway
 /// between her walk and her run**, 175.5, so walking away loses ground as fast as running away gains it, which
-/// is what makes the two answers read as opposites. `validate_pursuit` allows the band `WALK_SPEED +
+/// is what makes the two answers read as opposites. `unfair_in_pursuit` allows the band `WALK_SPEED +
 /// PURSUIT_MIN_MARGIN` to `RUN_SPEED - PURSUIT_MIN_MARGIN` — 144 to 207 — and a second speed inside it would be
 /// a second answer to "can I outrun this", which is the one question a pursuit is allowed to ask.
 pub const PURSUER_SPEED: f64 = (WALK_SPEED + RUN_SPEED) * 0.5;
@@ -444,9 +448,7 @@ pub const CAR_INNER_RADIUS: f64 = 38.0;
 
 pub const CAR_OUTER_RADIUS: f64 = 104.0;
 
-/// The pram's own collision circle, in px. Authored in `scenes/player/stroller.tscn`; this is the copy the
-/// rules that reason *about* it can read, and `tests/test_stroller.gd` asserts the two agree, because a
-/// duplicated number that nothing checks is a lie waiting to happen.
+/// Her own body's circle, in px, the pram not in it (`her_numbers::PRAM_BODY_RADIUS`).
 ///
 /// It is the same 14 as `Crowd::BUMP_RADIUS` and they are not the same quantity: that one is a tuning of when a
 /// *crowd contact* fires and is stated against the lane spacing, this one is how much room she physically takes
@@ -802,7 +804,7 @@ pub const WARNING_ALONE_MAX: f64 = 1.0;
 /// lets out) is the badge's kind too: it exists only to charge her, and what she is owed is the indicator that
 /// it is about to, for at least the off-screen charger's `OFFSCREEN_WARNING_MIN` (inbox #764 in minty-lemur). A
 /// checkpoint's guard owes none of his own: his warning came before he was set on her, a hut's guard's raised
-/// hand from her crossing for `ChargerTiming::warning()` (`PursuitSpec::Start::CHARGES_AT_ONCE`). A pursuer
+/// hand from her crossing for `ChargerTiming::warning()` (`PursuitSpec::Start::ChargesAtOnce`). A pursuer
 /// that waited for her warns on its own clock inside its one radius (`PursuitSpec::warns_for()`), so this floor
 /// bounds nothing it does.
 pub const PURSUIT_MIN_NOTICE: f64 = 1.5;
@@ -821,7 +823,7 @@ pub const PURSUIT_MIN_NOTICE: f64 = 1.5;
 /// unteachable.
 ///
 /// The contract it used to carry is unaffected, because it never rested here — it rests on the speed clauses in
-/// `validate_pursuit`. A pursuer is faster than a walk and slower than a run by `PURSUIT_MIN_MARGIN` on both
+/// `unfair_in_pursuit`. A pursuer is faster than a walk and slower than a run by `PURSUIT_MIN_MARGIN` on both
 /// sides, so **walking away still cannot end it** (she is never running, so this timer never starts) and
 /// **running away always can**.
 ///
@@ -951,9 +953,9 @@ pub fn pursuit_speed_ceiling() -> f64 {
 /// - **Running has to open more than the radius that ends the day**, over the whole chase. Otherwise running is
 ///   the correct answer and still not enough.
 /// - **An ordinary pursuer's notice is the sight of it coming**, at least `PURSUIT_MIN_NOTICE`. A sent pursuer
-///   (`PursuitSpec::Start::ARRIVES_CHASING`) has its badge alone, checked by `EventDef::validate()`, and
+///   (`PursuitSpec::Start::ArrivesChasing`) has its badge alone, checked by `EventDef::validate()`, and
 ///   running may shake it off while it is still offscreen. One that sets off beside her
-///   (`PursuitSpec::Start::SETS_OFF_BESIDE_HER`) stands with its warning up for its notice and is owed the
+///   (`PursuitSpec::Start::SetsOffBesideHer`) stands with its warning up for its notice and is owed the
 ///   badge's heads-up, `OFFSCREEN_WARNING_MIN`, rather than an approach she never sees.
 /// - **A pursuer that waited for her warns inside its one radius for its `PursuitSpec::warns_for()` and charges
 ///   if she is still inside once that has run** (`EventInstance::warns_by_radius()`; inbox #788 in
@@ -1151,7 +1153,7 @@ pub fn unfair_warning_before_it_is_there(id: &str, warning: f64, minimum: f64) -
 }
 
 /// Shortest telegraph an event with this geometry may have and still be fair. Kept separate from
-/// validate_event() so tests can check the contract without tripping the error it raises.
+/// unfair_warning_for() so tests can check the contract without tripping the error it raises.
 ///
 /// A stationary event only has to be walked out of, so the escape distance is the falloff band. An event
 /// travelling FASTER than the player sweeps its whole outer radius across the street instead — you cannot
