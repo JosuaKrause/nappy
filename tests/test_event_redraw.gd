@@ -302,7 +302,7 @@ func _test_the_steam_is_drawn_again_for_each_of_its_pictures(t: TestRunner) -> v
 			drawn += 1
 			still = 0
 		longest = maxi(longest, still)
-	t.check(longest * STEP <= 0.12, "no picture of the steam stands longer than it should (%d ticks)" % longest)
+	t.check(longest * STEP <= 0.21, "no picture of the steam stands longer than its first wisp (%d ticks)" % longest)
 	t.check(drawn < ticks / 2.0, "and it is not drawn on every tick (%d of %d)" % [drawn, ticks])
 	event.free()
 

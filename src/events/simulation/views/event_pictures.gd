@@ -955,7 +955,8 @@ static func held_passer_by_box(reach: float) -> Rect2:
 	return box
 
 ## Every picture drawn by hand that a row with this look can draw, as repository paths. A figure in it that
-## is drawn from a model has its own (`modelled()`).
+## is drawn from a model has its own (`modelled()`), and what a look draws from a model by itself (`SteamLook`, `RatLook`) stands in
+## that look's box.
 ##
 ## Read straight off `EventLook.draw_body()`'s own arms: if a branch there can reach a picture, it
 ## is here. A look whose arm draws nothing in the street (`BURNT_SHELL`) lists its badge silhouette
@@ -1060,10 +1061,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			# Drawn from a model (`modelled()`), beside the passer-by the man a van lets out takes.
 			_collect_views(sources, [HELD_PASSER_BY_BODY_BY_VIEW, HELD_PASSER_BY_BODY_BY_VIEW_B,
 					HELD_PASSER_BY_TRIM_BY_VIEW, HELD_PASSER_BY_TRIM_BY_VIEW_B])
-		EventDef.Look.STEAM:
-			_collect(sources, [STEAM])
-		EventDef.Look.RAT:
-			_collect(sources, [RAT])
 		EventDef.Look.LOUDSPEAKER_MAST:
 			_collect(sources, [MAST, MAST_LAMP, SOUND_PULSE])
 	# A `Dictionary` while it is being built, because several arms reach the same picture twice —

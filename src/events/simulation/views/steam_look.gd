@@ -16,7 +16,7 @@ const _RISING := "illustrated/escape-basement/steam_rise_%d"
 const _BLOWING := "illustrated/escape-basement/steam_%d"
 const _THINNING := "illustrated/escape-basement/steam_end_%d"
 ## How many pictures there are of each, and how long one of them stands, in seconds: what comes up and what thins out
-## goes half as fast as the blow. The first tenth of a second shows nothing yet.
+## goes half as fast as the blow, its first wisp for twice as long.
 const _RISING_PICTURES := 15
 const _BLOWING_PICTURES := 16
 const _THINNING_PICTURES := 15
@@ -58,12 +58,12 @@ class LastPuffs extends Node2D:
 	func _draw() -> void:
 		_drawer.paint(self, _THINNING % _shown, BOX)
 
-## Which of its pictures a blow is at: 0 before the first, then those that come up, then the loop's.
+## Which of its pictures a blow is at: those that come up, then the loop's.
 static func _step_at(age: float) -> int:
-	var rising := int(age / _SLOWER_FOR)
-	if rising <= _RISING_PICTURES:
+	var rising := maxi(int(age / _SLOWER_FOR) - 1, 0)
+	if rising < _RISING_PICTURES:
 		return rising
-	return _RISING_PICTURES + 1 + int(age / _BLOWING_FOR) % _BLOWING_PICTURES
+	return _RISING_PICTURES + int(age / _BLOWING_FOR) % _BLOWING_PICTURES
 
 ## Overrides EventLook.build_nodes.
 func build_nodes() -> void:
@@ -71,11 +71,9 @@ func build_nodes() -> void:
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
-	var step := _step_at(event.age())
-	if step == 0:
-		return
 	_hold_the_page(BuildingRooms.GROUP)
-	var picture := _RISING % (step - 1) if step <= _RISING_PICTURES else _BLOWING % (step - _RISING_PICTURES - 1)
+	var step := _step_at(event.age())
+	var picture := _RISING % step if step < _RISING_PICTURES else _BLOWING % (step - _RISING_PICTURES)
 	_drawer.paint(canvas, picture, BOX)
 
 ## The last puffs of this blow, from the first drawn frame it is in the tree, or null.
