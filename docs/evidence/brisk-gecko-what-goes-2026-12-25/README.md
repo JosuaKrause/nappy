@@ -27,16 +27,19 @@ in the tree is the builder's). The ones that decide the most:
   class weighs next to nothing, and the kept READMEs need it.
 - Records keep nothing; their links are rewritten to a commit.
 - A folder with no script, no command in its README and no command in a record that names it stays as
-  a doubt, and so does a capture of a changed checkout (`-dirty` in its name) and a folder of an image
-  model's output.
+  a doubt, and so does a capture of a changed checkout (`-dirty` in its name, or in the version a log
+  beside it gives) and a folder of an image model's output.
 - A folder whose README or record has a word such as "throwaway", "not committed", "the player's phone",
-  "turned down" or "candidate" stays until those sentences are read. What was read, and what it came to,
-  is `tools/evidence-deletion-read.tsv`; what was put before the player stays.
+  "turned down", "candidate", "draft", "review sheet" or "for the player" stays until those sentences are
+  read. What was read, and what it came to, is `tools/evidence-deletion-read.tsv`, which also says of each
+  folder that goes where its commit is named, or that none is. What was made for the player to judge, or
+  put before them, stays.
 
 ## Thirty files looked at
 
 One file each from thirty folders with files that go, drawn with Python's
-`random.Random("brisk-gecko-30")` from the list and opened. 18 are stills, frames or clips of the game, six are
+`random.Random("brisk-gecko-30")` from an earlier state of the list (467.8 MB; what
+goes now is a part of it) and opened. 18 are stills, frames or clips of the game, six are
 strips or sheets of its frames, five are sheets of installed or modeled art, one is a measurement's output
 of over 64 KB. None is a photo, a drawing or a screen of the player's. Two sent the rules back:
 `teal-trout-views-2026-10-17/guard-views-v1.png` lies in a folder whose README has two versions of the

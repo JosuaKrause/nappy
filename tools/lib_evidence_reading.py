@@ -50,7 +50,11 @@ DOUBTS: tuple[tuple[str, re.Pattern[str]], ...] = (
         re.compile(
             r"turned (?:it |them |this |that )?down|\breject|\bcandidates?\b|\bmock-?ups?\b|\boptions?\b"
             r"|the player (?:chose|picked|preferred|approved|judge|decid|is asked)\w*"
-            r"|(?:put|shown|sent|offered) (?:before |to )?the player|for the player to",
+            r"|(?:put|shown|sent|offered) (?:before |to )?the player|\bfor the player\b"
+            r"|\bfor (?:his|her|their) (?:review|answer)\b"
+            r"|\breview[- ](?:stills?|pictures?|sheets?|clips?|items?)\b"
+            r"|\bfor review\b|\bsource review\b|\bdrafts?\b|\bproposals?\b|\bdelivered\b"
+            r"|\bjudged? (?:it|them|this|these) (?:by|from)\b|\bjudges? .{0,60}\b(?:by|on|from)\b|\bquestion sheet\b",
             re.I,
         ),
     ),

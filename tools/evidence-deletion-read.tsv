@@ -6,164 +6,170 @@ archive/session-captures/2026-09-08/illustrated-camera-zoom2-ended.png	0e1bd9615
 archive/session-captures/2026-09-08/illustrated-main-merge.png	53eef8ab4931	stays	-	only a record speaks of how it was made
 archive/session-captures/2026-09-08/illustrated-supersampling-baseline.png	1cd5bcbd5c79	stays	-	only a record speaks of how it was made
 archive/session-captures/2026-09-08/rig-213228-seed2468684785-v0.7.0-54-gbb03202	1cd5bcbd5c79	stays	-	only a record speaks of how it was made
-archive/session-captures/2026-09-12/m102-finale	cefa01a1c95b	stays	-	its run is from a changed checkout
+archive/session-captures/2026-09-12/m102-finale	a4808a7c735d	stays	-	its run is from a changed checkout
 archive/session-captures/2026-09-12/m109-carrying-gameplay.png	4868a6f2d249	stays	-	only a record speaks of how it was made
 archive/session-captures/2026-09-12/m109-litter-gameplay.png	4de0049ef3e1	stays	-	only a record speaks of how it was made
-barrier-stays-2026-10-11	647ddc903592	goes	-	the change made for the captures alone is in the folder as a patch
-bouncy-egret-fewer-blockers-2026-10-11	d78dac9340b6	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-breezy-gecko-crafted-house-2026-11-07	b2be190b734b	stays	-	drafts put before the player
-breezy-gecko-crafted-house-2026-11-30	fac927400e1c	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+barrier-stays-2026-10-11	647ddc903592	goes	-	the change made for the captures alone is in the folder as a patch; it names no commit, so the one that brought it to main is left
+bouncy-egret-fewer-blockers-2026-10-11	d78dac9340b6	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+breezy-gecko-crafted-house-2026-11-07	3c99de7bb3e8	stays	-	drafts put before the player
+breezy-gecko-crafted-house-2026-11-30	9fd99221f191	goes	-	frames of the draft that was built; the drafts put before the player are in breezy-gecko-crafted-house-2026-11-07, which stays; its papers name a commit
 breezy-hawk-neighbor-goes-in-2026-12-01	d3f28940cfd0	stays	-	made from a working tree, with no commit named
-breezy-walrus-ground-modes-2026-10-03	5c9c8ea8e9d0	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+breezy-walrus-ground-modes-2026-10-03	5c9c8ea8e9d0	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+brisk-marmot-first-picture-2026-12-05	cab0e9284363	stays	-	drafts made for the player to judge before any code
 brisk-marmot-the-raised-hand-2026-12-05	1e565bbcf12d	stays	-	made with a change to the game that was not kept
-brisk-marmot-the-take-in-play-2026-12-05	643edaea8f3c	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-brisk-marmot-van-drives-up-2026-12-05	6f50eb2b9a09	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-brisk-toad-blender-delivery-van-2026-12-14	99ad7ebdd6bf	goes	-	another folder's script runs this folder's script and opens no picture here
-brisk-toad-fire-truck-ladder-2026-12-14	d0c645ffbb3d	goes	-	another folder's script runs this folder's script and opens no picture here
+brisk-marmot-the-take-in-play-2026-12-05	82a27cd0100b	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+brisk-marmot-van-drives-up-2026-12-05	6f50eb2b9a09	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+brisk-toad-blender-delivery-van-2026-12-14	99ad7ebdd6bf	goes	-	another folder's script runs this folder's script and opens no picture here; its papers name a commit
+brisk-toad-fire-truck-ladder-2026-12-14	d0c645ffbb3d	goes	-	another folder's script runs this folder's script and opens no picture here; its papers name a commit
 building-fronts-redrawn-2026-09-23	052a2fdd61d9	stays	-	its sheet was put together by a scratch script that was not kept
 burst-main-redraw-2026-09-23	f3e759bac333	stays	-	no paper says how its script is run
 busy-raven-scenes-2026-10-04	187d0f6ad747	stays	-	it says itself that it records no command
 calm-pelican-camera-edge-2026-10-10	5df0258a4aa1	stays	-	pictures put before the player in a review item
 calm-pelican-se-far-foot-2026-10-10	5df0258a4aa1	stays	-	pictures put before the player in a review item
-calm-stork-scene-stills-2026-10-03	63b70141e062	goes	-	the edit not committed at the capture is in the commit it names
+calm-stork-scene-stills-2026-10-03	63b70141e062	goes	-	the edit not committed at the capture is in the commit it names; its papers name a commit
 calm-walrus-escape-end-2026-11-25	6b0815d28c3d	stays	-	made with a change to the game that was not kept
 carried-cue-height-2026-10-18	c2913181258a	stays	-	made with a change to the game that was not kept
 coral-marmot-boom-arm-2026-12-01	122f9a7d3d5b	stays	-	made with a change to the game that was not kept
-coral-newt-sound-pictures-2026-11-30	f90cb65468a6	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-cozy-finch-game-pictures-2026-11-29	c0fe9909c41b	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-cozy-finch-no-arrows-2026-11-28	58e367211bf0	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+coral-newt-sound-pictures-2026-11-30	f90cb65468a6	goes	-	the words are about other files, the game or its limits; the command and the scene are written; it names no commit, so the one that brought it to main is left
+cozy-finch-game-pictures-2026-11-29	c0fe9909c41b	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+cozy-finch-no-arrows-2026-11-28	58e367211bf0	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
 cozy-lynx-mast-2026-10-11	4df0e0a5bc91	stays	-	made with a change to the game that was not kept
-cozy-raven-crane-closure-2026-12-02	62c70dd4ce46	stays	-	options put before the player
-crisp-beaver-precinct-seals-2026-11-26	7742fe9d1452	goes	-	made from the code as it was then committed
-crisp-beaver-works-fence-2026-11-29	b4dcf9b935fb	stays	-	its sheet is from a scratch project that was not kept
-curly-koala-still-view-2026-12-13	97b011330df0	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-curly-puffin-plans-2026-12-07	3358f43e0fd2	stays	-	its probes were throwaway
-curly-puffin-sight-and-beat-2026-12-06	4125e81543a0	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-curly-trout-glow-line-pause-2026-12-08	e55f99e932cd	stays	-	made from a checkout with changes that no commit is said to hold
-dappled-swan-covered-corner-2026-10-07	fcef5786fb08	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-destination-2026-10-10	8c1bd3b3d099	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-dotted-hare-glow-cross-plans-2026-12-07	d602eaab10a3	goes	-	the change made for the captures alone is in the folder as a patch
-escape-lamp-over-her-2026-12-04	7ff36e77ad47	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-escape-roadblock-2026-10-17	d7bf403239c5	goes	-	the player's run is kept in its own folder; the rest are the builder's probes and stills, with their commands
+cozy-raven-crane-closure-2026-12-02	491858fe01b9	stays	-	options put before the player
+crisp-beaver-precinct-seals-2026-11-26	7742fe9d1452	goes	-	made from the code as it was then committed; its papers name a commit
+crisp-beaver-works-fence-2026-11-29	588878259ba7	stays	-	its sheet is from a scratch project that was not kept
+curly-koala-still-view-2026-12-13	97b011330df0	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+curly-puffin-plans-2026-12-07	6ece78ac94a1	stays	-	its probes were throwaway
+curly-puffin-sight-and-beat-2026-12-06	4125e81543a0	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+curly-trout-glow-line-pause-2026-12-08	d284c91340b6	stays	-	made from a checkout with changes that no commit is said to hold
+dappled-swan-covered-corner-2026-10-07	fcef5786fb08	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+destination-2026-10-10	8c1bd3b3d099	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+dotted-hare-glow-cross-plans-2026-12-07	497e3e19459d	stays	-	stills whose reading is left to the player's eye
+escape-lamp-over-her-2026-12-04	7ff36e77ad47	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+escape-roadblock-2026-10-17	d7bf403239c5	goes	-	the player's run is kept in its own folder; the rest are the builder's probes and stills, with their commands; its papers name a commit
 escape-stairs-2026-10-18	83d364420475	stays	-	readings put before the player, and stills from a changed checkout
-every-charger-warns-2026-10-17	f1df7a3fcd6c	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-feathery-sparrow-dog-stop-2026-12-12	91926af35d7e	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-ferret-2026-10-10	1546752059d0	goes	-	the change made for the captures alone is in the folder as a patch
-fluffy-wombat-glow-moment-plans-2026-12-07	302f27fac35b	goes	-	the change made for the captures alone is in the folder as a patch
-frosty-marmot-escape-trucks-2026-11-26	68eaf483bf89	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+every-charger-warns-2026-10-17	f1df7a3fcd6c	goes	-	the words are about other files, the game or its limits; the command and the scene are written; it names no commit, so the one that brought it to main is left
+feathery-sparrow-dog-stop-2026-12-12	91926af35d7e	stays	-	what the player judges the board's fork on
+ferret-2026-10-10	1546752059d0	goes	-	the change made for the captures alone is in the folder as a patch; its papers name a commit
+fluffy-wombat-glow-moment-plans-2026-12-07	fbc080851a55	goes	-	the change made for the captures alone is in the folder as a patch; its papers name a commit
+frosty-marmot-escape-trucks-2026-11-26	68eaf483bf89	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
 gatehouse-2026-10-03	8d20695557ca	stays	-	made with a change to the game that was not kept
 gentle-badger-quiet-ground-2026-12-11	78ec5f9c2d64	stays	-	one of the commits it names is nowhere
-gentle-tapir-policeman-warning-2026-12-08	a7faaafaeefd	goes	-	the recipe not committed at the capture was committed unchanged afterwards
-golden-magpie-blender-father-2026-12-14	ab722dd1e2dd	goes	-	another folder's script runs this folder's script and opens no picture here
-golden-magpie-blender-mother-2026-12-13	54ec19cf7b1a	goes	-	another folder's script runs this folder's script and opens no picture here
-golden-magpie-father-sideburn-2026-12-14	03837400e06b	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures
+gentle-tapir-policeman-warning-2026-12-08	63419cd00648	goes	-	the recipe not committed at the capture was committed unchanged afterwards; its papers name a commit
+golden-magpie-blender-father-2026-12-14	ab722dd1e2dd	goes	-	another folder's script runs this folder's script and opens no picture here; its papers name a commit
+golden-magpie-blender-mother-2026-12-13	54ec19cf7b1a	goes	-	another folder's script runs this folder's script and opens no picture here; its papers name a commit
+golden-magpie-father-sideburn-2026-12-14	03837400e06b	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures; its papers name a commit
 golden-magpie-mother-looks-ahead-2026-12-14	d068359fffa8	stays	-	what was put before the player, with what they did not pick
-golden-sparrow-neighborhood-2026-11-29	ccf092737ed5	goes	-	what was not committed at the capture touched validation and tests alone
-golden-sparrow-one-then-four-opening-shot-2026-11-29	bed66c1917b6	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-golden-sparrow-route-opening-shot-2026-11-29	fbd5a4f2844a	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-golden-sparrow-the-bend-2026-11-29	1c3c5a952e45	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-grassy-beaver-car-free-start-2026-11-26	5a89cd84860c	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-grassy-beaver-day-one-mouth-seals-2026-11-25	55d14e7363c5	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-grassy-beaver-loss-shown-2026-11-26	c836481ebad4	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-grassy-beaver-opening-shot-2026-11-26	5fd6c84b6ee5	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-grassy-beaver-simpler-bubbles-2026-11-25	650ce418da05	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures
-gray-badger-remaining-shadows-2026-11-30	396a50954814	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-guard-path-2026-10-11	3db389fca003	goes	-	the change made for the captures alone is in the folder as a patch
+golden-sparrow-neighborhood-2026-11-29	ccf092737ed5	goes	-	what was not committed at the capture touched validation and tests alone; its papers name a commit
+golden-sparrow-one-then-four-opening-shot-2026-11-29	bed66c1917b6	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+golden-sparrow-route-opening-shot-2026-11-29	fbd5a4f2844a	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+golden-sparrow-the-bend-2026-11-29	f931874e5bd7	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+grassy-beaver-car-free-start-2026-11-26	5a89cd84860c	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+grassy-beaver-day-one-mouth-seals-2026-11-25	55d14e7363c5	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+grassy-beaver-loss-shown-2026-11-26	c836481ebad4	stays	-	the bursts the player judges the framing by
+grassy-beaver-opening-shot-2026-11-26	5fd6c84b6ee5	goes	-	the words are about other files, the game or its limits; the command and the scene are written; it names no commit, so the one that brought it to main is left
+grassy-beaver-simpler-bubbles-2026-11-25	650ce418da05	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures; it names no commit, so the one that brought it to main is left
+gray-badger-remaining-shadows-2026-11-30	396a50954814	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+guard-path-2026-10-11	3db389fca003	goes	-	the change made for the captures alone is in the folder as a patch; it names no commit, so the one that brought it to main is left
 home-windows-all-the-way-2026-12-04	8d379e12997e	stays	-	made from a checkout with changes that no commit is said to hold
-jolly-owl-zzz-south-2026-10-04	99d9407f2568	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-leafy-goose-glow-line-gone-2026-12-10	6b5644055a9b	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-leafy-goose-her-words-sheet-2026-12-10	a8d9f7d7a314	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-leafy-marten-controls-2026-10-10	ac72697d9492	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+jolly-owl-zzz-south-2026-10-04	99d9407f2568	goes	-	the words are about other files, the game or its limits; the command and the scene are written; it names no commit, so the one that brought it to main is left
+leafy-goose-glow-line-gone-2026-12-10	6b5644055a9b	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+leafy-goose-her-words-sheet-2026-12-10	519a9dcdbbf0	stays	-	the sheet the player judges her words by
+leafy-marten-controls-2026-10-10	ac72697d9492	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
 lilac-marten-total-time-2026-11-25	9df8409e9d8e	stays	-	made with a change to the game that was not kept
-loss-beat-no-skip-2026-12-04	c49a95bb6d83	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-lost-day-zoom-in-2026-12-03	9438c07a9661	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-m100-map-edge-entries-2026-09-13	574e5c6c9200	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-m100-vent-pipe-2026-09-24	d84d0a355e49	stays	-	artwork the player turned down
-m102-escape-pause-2026-09-20	900f80d7a00a	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-m102-interior-indents-and-steps-2026-09-12	6ab41abfa378	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+loss-beat-no-skip-2026-12-04	c49a95bb6d83	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+lost-day-zoom-in-2026-12-03	9438c07a9661	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+m100-map-edge-entries-2026-09-13	574e5c6c9200	goes	-	the words are about other files, the game or its limits; the command and the scene are written; it names no commit, so the one that brought it to main is left
+m100-two-frame-effects-2026-09-24	9cfccf2809f1	goes	review-sheet.png	review-sheet.png is a review sheet of art; the bursts have their command; its run's folder names the commit
+m100-vent-grate-2026-09-24	34de72d0fb4e	goes	review-sheet.png	review-sheet.png is a review sheet of art; the bursts have their command; its run's folder names the commit
+m100-vent-pipe-2026-09-24	08cfc61c4fc5	stays	-	artwork the player turned down
+m102-escape-pause-2026-09-20	900f80d7a00a	goes	-	the words are about other files, the game or its limits; the command and the scene are written; it names no commit, so the one that brought it to main is left
+m102-interior-indents-and-steps-2026-09-12	6ab41abfa378	goes	-	the words are about other files, the game or its limits; the command and the scene are written; it names no commit, so the one that brought it to main is left
 m104-layers-all.png	787ba65999e5	stays	-	only a record speaks of how it was made
 m106-districts-2026-09-11	b6129b18577f	stays	-	only a record speaks of how it was made
-m108-crowd-car-turn-burst-2026-09-11	9ae3a959ba1f	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-m108-finish-2026-09-23	8be00b943a63	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-m108-walker-stride-2026-09-11	079ceb80e9ac	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-m112-escape-2026-09-10	e2ce35f6607e	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+m108-crowd-car-turn-burst-2026-09-11	9ae3a959ba1f	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+m108-finish-2026-09-23	8be00b943a63	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+m108-walker-stride-2026-09-11	174d5df7833e	stays	-	a review sheet of art
+m109-comic-dogs-in-game-2026-09-27	bbc4775c3a56	goes	-	the review sheets it speaks of are in comic-dogs-2026-09-27, which stays; the command and the scene are written; its papers name a commit
+m112-escape-2026-09-10	e2ce35f6607e	goes	-	the words are about other files, the game or its limits; the command and the scene are written; it names no commit, so the one that brought it to main is left
 m113-inspection-2026-09-11	18993e9744d0	stays	-	only a record speaks of how it was made
-m119-crowd-pockets-2026-09-13	fcf812931b46	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+m119-crowd-pockets-2026-09-13	fcf812931b46	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its run's folder names the commit
 m120-map-edge-2026-09-13	866d62217ec4	stays	-	the pictures of before are from a changed checkout
-m121-halo-follows-owner-2026-09-13	63481ead0141	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+m121-halo-follows-owner-2026-09-13	63481ead0141	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its run's log names the commit
 m129-walked-sidewalk-walls-2026-09-19	022b416103f7	stays	-	only a record speaks of how it was made
 m158-stair-tile-prototype-2026-09-19	2abb0f892853	stays	-	a prototype made after the player's reference and annotation
-m159-crowd-tick-2026-10-11	46e6892b80fc	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+m159-crowd-tick-2026-10-11	46e6892b80fc	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
 m159-entity-performance-2026-09-26	2c50704d915e	stays	-	the committed probe is not the one that made every stream
-m159-lazy-scenery-implementation-2026-09-30	8940d512a569	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-m159-offscreen-2026-10-11	2defe5b4165e	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-m181-slice-two-2026-09-24	b8c2ddda2406	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+m159-lazy-scenery-implementation-2026-09-30	8940d512a569	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+m159-offscreen-2026-10-11	2defe5b4165e	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+m181-slice-two-2026-09-24	b8c2ddda2406	goes	-	the words are about other files, the game or its limits; the command and the scene are written; it names no commit, so the one that brought it to main is left
+m183-blackout-2026-09-24	3d8372b3a237	goes	-	the proposal is about colors in the game; the command and the scene are written; its run's folder names the commit
 m196-roadblock-end-on-2026-09-25	d09b08f6918d	stays	-	no paper says how its script is run
 m199-closing-roadblock-2026-11-25	3b242f593344	stays	-	the option not taken, drawn from a change that was not kept
 m200-region-wall-guards-2026-09-25	73bb9602d473	stays	-	only a record speaks of how it was made
 m203-back-front-windows-2026-09-25	2d38d1a60403	stays	-	only a record speaks of how it was made
 m203-roof-cases-2026-09-27	2d38d1a60403	stays	-	only a record speaks of how it was made
-m205-yeller-halo-web-2026-10-04	faecacc47792	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures
-m206-title-upright-2026-10-04	602fc8f6d2e5	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures
-m216-courtyard-roof-corner-2026-09-27	7d91532d7ae0	goes	-	the record writes the whole command with its seed and walk
-m226-unannounced-arrivals-2026-10-07	fb4b10642396	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+m205-yeller-halo-web-2026-10-04	faecacc47792	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures; its papers name a commit
+m206-title-upright-2026-10-04	602fc8f6d2e5	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures; its papers name a commit
+m216-courtyard-roof-corner-2026-09-27	7d91532d7ae0	goes	-	the record writes the whole command with its seed and walk; it names no commit, so the one that brought it to main is left
+m226-unannounced-arrivals-2026-10-07	fb4b10642396	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
 m61-field-after.png	c46a7b95fb84	stays	-	only a record speaks of how it was made
 merry-koala-arrow-on-burnt-building-2026-10-03	c881d65abe44	stays	-	made with a change to the game that was not kept
 merry-lark-day-two-route-repeats-day-one-2026-12-04	8ec1ba600385	stays	-	the lines drawn over its frames are not from a script
-merry-lark-day2-ground-2026-12-04	782d1204b1c1	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+merry-lark-day2-ground-2026-12-04	782d1204b1c1	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
 merry-lark-park-spoiled-in-sight-2026-12-04	ec24a91a8562	stays	-	made with a change to the game that was not kept
 merry-raven-home-front-exterior-2026-12-03	5f4405ae9a69	stays	-	made from a checkout with changes that no commit is said to hold
 minty-quail-cordon-busker-2026-10-31	2d43f8154862	stays	-	made with a change to the game that was not kept
-minty-quail-crowd-yields-2026-10-31	e13bd4afc60e	stays	-	the side before needs probes changed by hand
-minty-quail-day13-scene-2026-11-07	345c513373bc	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-misty-hawk-opening-pan-2026-12-10	97949d8addd1	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+minty-quail-crowd-yields-2026-10-31	38887e22884a	stays	-	the side before needs probes changed by hand
+minty-quail-day13-scene-2026-11-07	345c513373bc	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+misty-hawk-opening-pan-2026-12-10	97949d8addd1	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
 mossy-hawk-smooth-turn-2026-10-10	795dec05518e	stays	-	it says itself that it records no command
 no-one-tile-buildings-2026-12-03	ca38286fc4d4	stays	-	made with a change to the game that was not kept
-olive-yak-every-row-declares-2026-12-10	0ff51cb04c43	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-olive-yak-no-plain-person-2026-12-08	bdc188f862c3	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-olive-yak-not-that-way-open-2026-12-09	812cb3c3322f	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-olive-yak-thought-sheet-2026-12-10	c6fae088d01a	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-pelican-diagonals-2026-10-07	67875c450189	stays	-	candidates put before the player
+olive-yak-every-row-declares-2026-12-10	0ff51cb04c43	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+olive-yak-no-plain-person-2026-12-08	bdc188f862c3	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+olive-yak-not-that-way-open-2026-12-09	812cb3c3322f	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+olive-yak-thought-sheet-2026-12-10	c6fae088d01a	goes	-	the words are about other files, the game or its limits; the command and the scene are written; it names no commit, so the one that brought it to main is left
+pelican-diagonals-2026-10-07	f070eab7ede2	stays	-	candidates put before the player
 plush-marten-park-cordon-2026-10-11	a69702067fe7	stays	-	made with a change to the game that was not kept
 plush-marten-walked-out-2026-10-11	c50b5e32b1cb	stays	-	made with a change to the game that was not kept
-plush-moose-path-vs-crow-2026-10-08	5ec91278da91	goes	-	what cannot be made again is a log, which stays; the still has its recipe
-policeman-on-foot-2026-10-05	6f0d0c3658f8	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures
-polite-owl-posted-guard-2026-12-15	bb4e9627009e	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures
-polite-rabbit-walls-2026-10-04	e9cd44ca1fa4	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-pram-contact-2026-09-12	129819e415d5	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures
-pursuers-walls-2026-10-10	53fb0e3dae59	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-resistance-logo-2026-12-14	a0390e8f79d3	goes	sheet_2.png	sheet_2.png is what was put before the player, with what they turned down; the rest has its script
-rosy-dolphin-blender-car-2026-12-13	57bb92afbf64	goes	car_*.png	the car_ pictures are read by golden-magpie-blender-mother-2026-12-13/compose.py; the rest has its script
-rosy-llama-spawn-clears-the-hut-2026-11-30	7bb9127aaad5	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-round-gecko-controls-2026-10-07	dd1142328fe4	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-route-ends-at-park-a-2026-12-03	8907a9ef866d	goes	-	the command and the commits are written, and how ffmpeg joined the frames is told
-route-ends-at-park-c-2026-12-03	624acadad0c8	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+plush-moose-path-vs-crow-2026-10-08	5ec91278da91	goes	-	what cannot be made again is a log, which stays; the still has its recipe; its papers name a commit
+policeman-on-foot-2026-10-05	cc6223e42c1a	stays	-	a review sheet of art before it was used
+polite-owl-posted-guard-2026-12-15	bb4e9627009e	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures; its papers name a commit
+polite-rabbit-walls-2026-10-04	e9cd44ca1fa4	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+pram-contact-2026-09-12	129819e415d5	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures; the source commit it names is nowhere, but its inputs are kept in it
+pursuers-walls-2026-10-10	53fb0e3dae59	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+resistance-logo-2026-12-14	cf0623c8308c	goes	sheet_2.png	sheet_2.png is what was put before the player, with what they turned down; the rest has its script; its papers name a commit
+rosy-dolphin-blender-car-2026-12-13	57bb92afbf64	goes	car_*.png	the car_ pictures are read by golden-magpie-blender-mother-2026-12-13/compose.py; the rest has its script; its papers name a commit
+rosy-llama-spawn-clears-the-hut-2026-11-30	7bb9127aaad5	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+round-gecko-controls-2026-10-07	dd1142328fe4	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+route-ends-at-park-a-2026-12-03	8907a9ef866d	goes	-	the command is written, and how ffmpeg joined the frames is told; its papers name a commit
+route-ends-at-park-c-2026-12-03	624acadad0c8	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
 sandy-egret-arrow-on-door-2026-10-03	f6243ef2750a	stays	-	made with a change to the game that was not kept
 sandy-egret-fire-whole-building-2026-10-03	2b6b87c8a7bf	stays	-	made with a change to the game that was not kept
-sidewalk-layout-review-2026-09-12	8a05a0dfd2f2	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures
-silky-rabbit-ground-frames-2026-10-02	c4a684add600	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-snowy-quail-water-splash-2026-12-05	3fb5ab8b4aa2	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-speckled-egret-crosswalk-2026-11-29	8045489089a9	goes	look-sheet.png	look-sheet.png is from a scratch scene that was not kept; the rest has its commands
+sidewalk-layout-review-2026-09-12	8a05a0dfd2f2	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures; its papers name a commit
+silky-rabbit-ground-frames-2026-10-02	c4a684add600	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
+snowy-quail-water-splash-2026-12-05	3fb5ab8b4aa2	goes	-	the words are about other files, the game or its limits; the command and the scene are written; it names no commit, so the one that brought it to main is left
+speckled-egret-crosswalk-2026-11-29	8045489089a9	goes	look-sheet.png	look-sheet.png is from a scratch scene that was not kept; the rest has its commands; its papers name a commit
 speckled-ibis-turn-back-walks-2026-11-30	122c7d2b4509	stays	-	made from a checkout with changes that no commit is said to hold
-spry-raven-main-road-guardhouse-2026-11-30	7f80ab54f1c4	goes	-	made from the code of the commit that adds the folder
-striped-llama-obsolete-second-2026-12-07	a2be631ec3b4	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+spry-raven-main-road-guardhouse-2026-11-30	7f80ab54f1c4	goes	-	made from the code of the commit that adds the folder; its papers name a commit
+striped-llama-obsolete-second-2026-12-07	a2be631ec3b4	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
 striped-newt-sidewalk-blocked-2026-12-08	5cb5c3ee0367	stays	-	its sheets are from a scratch script that was not kept
-stroller-southern-wheel-swap-2026-09-12	a9e062a5dada	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures
-stroller-view-assignment-2026-09-12	f77acfc7ea4d	stays	-	its bundle is read by stroller-hidden-handle-2026-10-07/register.py
-stroller-wheel-mirror-2026-09-12	0ea5fae5b91d	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures
-sunny-tapir-glow-line-2026-12-07	1ce8ef141abf	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-sunny-tapir-glow-plans-2026-12-07	84e812daf8a6	goes	-	the change made for the captures alone is in the folder as a patch
-sunny-tapir-sight-two-2026-12-07	3954ce71adc8	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+stroller-southern-wheel-swap-2026-09-12	a9e062a5dada	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures; it names no commit, so the one that brought it to main is left
+stroller-view-assignment-2026-09-12	880d338b5455	stays	-	its bundle is read by stroller-hidden-handle-2026-10-07/register.py
+stroller-wheel-mirror-2026-09-12	3ac591d73d2f	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures; it names no commit, so the one that brought it to main is left
+sunny-tapir-dog-walker-earlier-2026-12-07	26f1641bac73	goes	-	the player judges it by playing, not by these; the command and the scene are written; its papers name a commit
+sunny-tapir-glow-line-2026-12-07	98de22d7265d	stays	-	stills that raise a question for the player's eye
+sunny-tapir-glow-plans-2026-12-07	761815d76d21	goes	-	the change made for the captures alone is in the folder as a patch; its papers name a commit
+sunny-tapir-sight-two-2026-12-07	3954ce71adc8	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
 svg-rework-animals-2026-09-23	5385a01d8905	stays	-	no paper says how its script is run
 svg-rework-obstructions-2026-09-23	eb130438819c	stays	-	no paper says how its script is run
 tall-llama-task-line-and-day-8-line-2026-12-04	b547662e32cf	stays	-	made with a change to the game that was not kept
-tawny-moose-unwalked-boxes-2026-12-12	92bcdbeddbe2	goes	-	the change made for the captures alone is in the folder as a patch
-teal-trout-2026-10-11	ea1c7a310267	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
-teal-trout-poses-2026-10-11	a966a9f5aa77	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures
-teal-trout-robber-walk-2026-10-17	0fe8ccfdd6df	goes	-	the words are about where the output went; the scripts of the folder and their command make the pictures
-teal-trout-views-2026-10-17	f57fd61cd0de	stays	-	two versions of the robber's side put before the player
-teal-trout-wired-2026-10-17	525508ec77d8	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+tawny-moose-unwalked-boxes-2026-12-12	92bcdbeddbe2	goes	-	the change made for the captures alone is in the folder as a patch; its papers name a commit
+teal-trout-2026-10-11	3f0e702642be	stays	-	the evidence for a choice of the player's
+teal-trout-poses-2026-10-11	ed8cd37f92f3	stays	-	a review sheet delivered to the player
+teal-trout-robber-walk-2026-10-17	42d5098d21e6	stays	-	two versions delivered to the player
+teal-trout-views-2026-10-17	770ea4433c22	stays	-	two versions of the robber's side put before the player
+teal-trout-wired-2026-10-17	525508ec77d8	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit
 winnable-escape-2026-10-19	db07ab1570d1	stays	-	it says itself that it records no command
 wrong-way-bubble-2026-12-03	36e35cc3fd5e	stays	-	made from a checkout with changes that no commit is said to hold
 yeller-met-2026-10-11	4a4e5820af27	stays	-	made with a change to the game that was not kept
-zoom-flag-2026-12-15	373df123ce16	goes	-	the words are about other files, the game or its limits; the command, the scene and the commit are written
+zoom-flag-2026-12-15	373df123ce16	goes	-	the words are about other files, the game or its limits; the command and the scene are written; its papers name a commit

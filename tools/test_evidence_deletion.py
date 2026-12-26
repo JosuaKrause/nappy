@@ -15,6 +15,7 @@ from evidence_deletion import (
     Change,
     File,
     Known,
+    beside_changed,
     holding_commit,
     is_keeper,
     is_scene,
@@ -135,6 +136,20 @@ class JudgeTest(unittest.TestCase):
     def test_a_capture_of_a_changed_checkout_is_a_doubt(self) -> None:
         self.assertEqual(kind(f"{FOLDER}/rig-1-seed2-v0.8.2-3-gabc-dirty/a.png"), "doubt")
 
+    def test_a_log_that_names_a_changed_checkout_puts_what_lies_beside_it_in_doubt(self) -> None:
+        paths = [f"{FOLDER}/after/a.png", f"{FOLDER}/after/asked/b.png", f"{FOLDER}/before/a.png"]
+        dirty = {f"{FOLDER}/after/run.log": "nappy rig log\nversion v0.16.0-1-g867d2c4a-dirty\n"}
+        clean = {f"{FOLDER}/after/run.log": "version v0.16.0-1-g867d2c4a\nnothing here is -dirty\n"}
+        changed = beside_changed(dirty, paths)
+        self.assertEqual(set(changed), set(paths[:2]))
+        self.assertEqual(beside_changed(clean, paths), {})
+        known = Known(recipes={FOLDER}, changed=changed)
+        self.assertEqual([kind(path, known=known) for path in paths], ["doubt", "doubt", "goes"])
+        at_the_top = {f"{FOLDER}/run-log-excerpt.txt": "version a9b5a1e9e-dirty"}
+        self.assertEqual(set(beside_changed(at_the_top, paths)), set(paths))
+        loose = "archive/session-captures/2026-09-08"
+        self.assertEqual(beside_changed({f"{loose}/a.log": "v0.7.0-5-gabcdef1-dirty"}, [f"{loose}/b.png"]), {})
+
     def test_an_image_models_folder_and_a_frame_record_are_doubts(self) -> None:
         folder = "comic-dogs-2026-09-27"
         self.assertEqual(kind(f"{folder}/a.png", known=Known(recipes={folder})), "doubt")
@@ -164,6 +179,13 @@ class WordsTest(unittest.TestCase):
             ("Taken on the player's phone.", "the player's"),
             ("Two photos sent by the player.", "the player's"),
             ("The candidates, the ones turned down among them.", "a candidate"),
+            ("The four stills are for the player.", "a candidate"),
+            ("Review stills, made before any code.", "a candidate"),
+            ("These bursts are what she judges it by.", "a candidate"),
+            ("That is what he judges the board's fork on.", "a candidate"),
+            ("Every GIF here is a delivered file.", "a candidate"),
+            ("These are drafts, not assets.", "a candidate"),
+            ("The first review sheet.", "a candidate"),
             ("Made with an image model.", "an image model's"),
         ):
             self.assertEqual([p.about for p in passages("README.md", text)], [about], text)

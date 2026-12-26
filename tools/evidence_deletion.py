@@ -98,6 +98,8 @@ DATA_SUFFIXES = {".json", ".jsonl", ".csv", ".tsv", ".txt", ".toml"}
 STORED_SCRIPT = re.compile(r"\.(?:gd|py|sh|patch)\.txt(?:\.gz)?$")
 # A script that opens a picture.
 OPENS_PICTURE = re.compile(r"Image\.open|\.open\(|imread|load_from_file|Image\.load|load_image|images\.load")
+# A version of the game built from a checkout with changes: `v0.16.0-1-g867d2c4a-dirty`, `a9b5a1e9e-dirty`.
+CHANGED = re.compile(r"\b(?:v\d+\.\d+[\w.-]*|g?[0-9a-f]{7,40})-dirty\b")
 # A script that builds a path from its own folder: `HERE / "last"`, `Path(__file__).parent / "a.png"`.
 OWN_PATH = re.compile(r"""(?:\bHERE|\bFOLDER|__file__\)(?:\.resolve\(\))?\.parent\)?)\s*/\s*f?["']([^"']+)["']""")
 
@@ -239,6 +241,7 @@ class Known:
     recipes: Collection[str] = ()  # the units that say how they were made
     theirs: Mapping[str, str] = field(default_factory=dict)  # file -> why it is the player's
     scenes: Collection[str] = ()  # the files that are scene recipes
+    changed: Mapping[str, str] = field(default_factory=dict)  # file -> the log beside it of a changed checkout
     young: Mapping[str, str] = field(default_factory=dict)  # unit -> the day of its newest file
     passages: Mapping[str, list[Passage]] = field(default_factory=dict)  # unit -> what puts it in doubt
     settled: Mapping[str, Settled] = field(default_factory=dict)  # unit -> what was read of those
@@ -292,6 +295,8 @@ def judge(path: str, size: int, known: Known) -> Verdict:
         return Verdict("doubt", "A frame record, which the list of what stays names.")
     if "-dirty" in path:
         return Verdict("doubt", "Made from a changed checkout (`-dirty` in its name), which no commit holds.")
+    if path in known.changed:
+        return Verdict("doubt", "Made from a changed checkout (`-dirty` in the log beside it), which no commit holds.")
     if unit not in known.recipes:
         return Verdict(
             "doubt",
@@ -492,6 +497,23 @@ def played(logs: Mapping[str, str]) -> tuple[dict[str, str], dict[str, str]]:
     return folders, loose
 
 
+def beside_changed(texts_of: Mapping[str, str], paths: Iterable[str]) -> dict[str, str]:
+    """The files that lie beside or below a log, or an excerpt or a record of a run, that names a version of
+    a changed checkout, each with that log. A capture's folder may have a plain name while its log says so."""
+    marked: dict[str, str] = {}
+    for path, text in texts_of.items():
+        if CHANGED.search(text):
+            above = path.rpartition("/")[0]
+            unit = name_unit(path)
+            marked.setdefault(unit if len(above) < len(unit) else above + "/", path)
+    found: dict[str, str] = {}
+    for path in paths:
+        for folder, log in marked.items():
+            if path == folder or (folder.endswith("/") and path.startswith(folder)):
+                found.setdefault(path, log)
+    return found
+
+
 @dataclass
 class Survey:
     ref: str
@@ -590,6 +612,9 @@ def survey(
         theirs.setdefault(path, "a log of a play")
         said = f"It holds a log of a play, {path.rsplit('/', 1)[-1]}."
         doubts.setdefault(folder, []).append(Passage(path, "the player's", said))
+    runs = [f for f in read if suffix(f.path) in {*DATA_SUFFIXES, ".log"} and f.size < 4 * MB]
+    run_texts = dict(zip((f.path for f in runs), texts([f.blob for f in runs]), strict=True))
+    changed = beside_changed(run_texts, [f.path for f in read])
     large = [f for f in read if suffix(f.path) == ".json" and SMALL < f.size < 4 * MB]
     scenes = {f.path for f, text in zip(large, texts([f.blob for f in large]), strict=True) if is_scene(text)}
 
@@ -646,6 +671,7 @@ def survey(
         recipes=set(recipes),
         theirs=theirs,
         scenes=scenes,
+        changed=changed,
         young=young_units(newest, units, day, older_than),
         passages={unit: list(dict.fromkeys(held)) for unit, held in doubts.items() if held},
         settled=settled,

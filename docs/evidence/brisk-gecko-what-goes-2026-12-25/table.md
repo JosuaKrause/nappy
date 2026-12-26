@@ -1,10 +1,10 @@
 # The evidence that can be made again: the table
 
-**467.8 MB in 1758 files go, 1546.3 MB in 17273 files stay. Nothing you gave is among what goes**: no photo, no recording, no log or picture of a play, no drawing, and nothing you turned down.
+**360.0 MB in 1337 files go, 1654.1 MB in 17694 files stay. Nothing you gave is among what goes**: no photo, no recording, no log or picture of a play, no drawing, and nothing you turned down.
 
 Read from commit 33a9ebefa9d8564d0fb72ad1f43db90610ed9c7f of `main`, which holds every file named here as it is; written by `uv run python tools/evidence_deletion.py`. Nothing is deleted by this table. `git show <commit>:docs/evidence/<folder>/<file>` gives a file back, with that commit or with the one on the folder's line, which is the one that brought the files that go to `main` and was asked for each of them. A folder goes only if its newest file is older than 7 days on 2026-12-26. MB is 1024 by 1024 bytes of the files as they are.
 
-Open pull requests searched: #2231 at 66e03640319cae58521a4e50876dba62c8a9cf09, #2341 at 73577b6cd0981835e8ca4d84066ce47c07191e7e, #2640 at e2dfcc41f72b176938d11fd4f4248a96ce2b595d, #2748 at a98e6fa4fe0313a244c72e73c1bcf543f4c53c06, #2762 at 6b4e5286526d130510dced02c160d1b000afeedc, #2781 at 18127e651cd57c926c68807cb5e3135592d3b207, #2838 at 86121013f739f7e5def578624c222bb4496e30f9, #2843 at dc324530431a69987b875eedc26e6c8fdcd28d3c, #2886 at 0b02efd3b57d24552d2922fa4e14ce2cc9c80968, #2888 at fb51fa8e271a5fddccfcc63e290f339e4fa38801, #2891 at f40ae8690516b6f490e5f93cdafeae8a02ad7f29, #2892 at a55c4973767650172e65635ea68791b5fabe9470, #2896 at 6623c106ee02908fa1806f9f2f0ef986b670da66, #2898 at 0c08b1f9846214866ee2e7a479084620b78191bc, #2899 at 698da9035b6376794d0bd762424a0e0e495bc068, #2901 at e39d67c4aa9c74b938cea3ef80bbe331569ef586.
+Open pull requests searched: #2231 at 66e03640319cae58521a4e50876dba62c8a9cf09, #2341 at 73577b6cd0981835e8ca4d84066ce47c07191e7e, #2640 at e2dfcc41f72b176938d11fd4f4248a96ce2b595d, #2748 at a98e6fa4fe0313a244c72e73c1bcf543f4c53c06, #2762 at 6b4e5286526d130510dced02c160d1b000afeedc, #2781 at 18127e651cd57c926c68807cb5e3135592d3b207, #2838 at 86121013f739f7e5def578624c222bb4496e30f9, #2843 at dc324530431a69987b875eedc26e6c8fdcd28d3c, #2886 at 687a8075ddad5e27d98fc0b68e905dfa84a85b70, #2888 at fb51fa8e271a5fddccfcc63e290f339e4fa38801, #2891 at f40ae8690516b6f490e5f93cdafeae8a02ad7f29, #2892 at a55c4973767650172e65635ea68791b5fabe9470, #2896 at 6623c106ee02908fa1806f9f2f0ef986b670da66, #2898 at 0c08b1f9846214866ee2e7a479084620b78191bc, #2899 at 698da9035b6376794d0bd762424a0e0e495bc068, #2901 at 10b449578c0eb4244471b2cffac41edb14445dc0, #2910 at 235580db8941077bd911e50ef458865f418d2fcc.
 
 ## From the player, kept
 
@@ -114,7 +114,6 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | breezy-gecko-crafted-house-2026-11-30 | 1.1 | 1.1: png 3 | 1 source | README: tools/shot.sh, --seed, --walk | a8550281d11bdd09f5d8696bd6371690e084fdfb |
 | breezy-owl-held-key-and-escape-brief-2026-11-30 | 0.4 | 0.4: png 2 | 1 source | README: --press, --walk, tools/shot.sh | d4ce16e76021f56a57b05743bac663ec9672c457 |
 | breezy-walrus-ground-modes-2026-10-03 | 0.6 | 0.5: json 3 | 6 small, 1 source | README: probes/ground_frames_matched.gd | df37f8e4848bc9c18536b6d1b342bb5c03a642c0 |
-| brisk-marmot-first-picture-2026-12-05 | 0.5 | 0.5: png 7 | 10 source | composite.py; README: tools/svg-preview.sh | dbaf5578d1b9b9ee1c1b6755a5edfbab879cc484 |
 | brisk-marmot-the-take-in-play-2026-12-05 | 0.8 | 0.7: png 2 | 6 small, 1 source | README: tools/shot.sh, --seed, --spawn | 92ed315574f8e69363d0f0e7a9fa4b231227a91f |
 | brisk-marmot-van-drives-up-2026-12-05 | 0.2 | 0.2: png 1 | 1 source | README: tools/shot.sh, --seed, --walk | 35bee0b79995f1c2afd37dd7cb207853d2b14390 |
 | brisk-toad-blender-delivery-van-2026-12-14 | 0.8 | 0.6: png 4 | 1 small, 5 source | compose.py, delivery_van.py, van.py; README: tools/svg-preview.sh | 2126f008dd7efae0432f0696e909159642591d57 |
@@ -125,20 +124,18 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | coral-newt-sound-pictures-2026-11-30 | 0.1 | 0.1: png 5 | 1 source | README: tools/synthesize-sfx.py, tools/sound-lab.sh | 32529c33b3aea7effef6c0bf91899116d0f64a8e |
 | coral-squirrel-bad-ending-reloaded-2026-11-30 | 0.4 | 0.4: png 2 | 1 source | README: tools/shot.sh | 2165e1890f151661ae3f5dec7ff2911e7876571b |
 | cozy-finch-game-pictures-2026-11-29 | 4.6 | 4.5: png 16 | 18 small, 3 source | probe/look-sheet.py, probe/look-sizes.gd; README: --walk, tools/shot.sh, --seed | 01613360c49e1f8a5844ea18813220da697b960d |
-| cozy-finch-no-arrows-2026-11-28 | 5.3 | 5.3: png 19 | 18 small, 1 source | README: tools/shot.sh, --seed, --walk | 7d1b2a8d537d806e85cfd2c4d44474a58575acc5 |
+| cozy-finch-no-arrows-2026-11-28 | 5.3 | 4.4: png 16 | 3 doubt, 18 small, 1 source | README: tools/shot.sh, --seed, --walk | 7d1b2a8d537d806e85cfd2c4d44474a58575acc5 |
 | crisp-beaver-precinct-seals-2026-11-26 | 0.5 | 0.5: png 2 | 1 source | README: probes/crisp_beaver_precinct_seals.gd, tools/shot.sh, --seed | 8ba80a025da907a5f4e7a9eb223bf550b96d6054 |
 | curly-koala-still-view-2026-12-13 | 1.2 | 1.2: png 8 | 3 small, 2 source | measure.py; README: tools/shot.sh, --seed, --press | 7d2c898ac25fe4304d8a5c776da1e3d5b70822d4 |
 | curly-puffin-sight-and-beat-2026-12-06 | 0.2 | 0.1: txt 1 | 1 source | README: probes/curly_puffin_sight.gd | 4505b6b26ab68485514a30b03b8f1743a04ae050 |
 | dappled-swan-covered-corner-2026-10-07 | 1.6 | 1.6: png 4 | 2 small, 1 source | README: tools/shot.sh, --seed, --spawn | 7f3f26dcc3c03eba176687085711942ba4a568d5 |
 | day13-guard-2026-10-10 | 0.5 | 0.5: png 2 | 3 small, 1 source | README: tools/scene-recipes.sh, tools/shot.sh, probes/calm_pelican_day7_van_met.gd | d064839bdd17533c744e56ca5d328c25e2bfe74e |
 | destination-2026-10-10 | 0.2 | 0.2: png 7 | 1 source | README: tools/scene-recipes.sh, tools/shot.sh | ede6da5d7b24a6f02c51f4e8becd35b19dff7cd8 |
-| dotted-hare-glow-cross-plans-2026-12-07 | 3.2 | 2.9: txt 5, png 3 | 4 small, 12 source | README: probes/dotted_hare_glow_cross.gd, tools/shot.sh, --seed | 15a22b8159487f07b681294f9c00cef7e203adb6 |
 | escape-lamp-over-her-2026-12-04 | 0.5 | 0.5: png 6 | 1 source | README: tools/shot.sh | 5846fc1257b51308dc6ab03ac28cc31d3a843678 |
 | escape-roadblock-2026-10-17 | 3.1 | 2.6: png 14 | 3 player, 23 small, 5 source | bursts.py, pair.py, stills.py and 1 more; README: probes/escape_roadblock_cost.gd, tools/shot.sh, --seed | 6985ac74fd2853bffc05607c53c21ce50b69429a |
 | every-charger-warns-2026-10-17 | 2.2 | 2.1: png 8 | 13 small, 10 source | render-sheet.gd, strip.py, warning-stills.gd; README: tools/record.sh | 5f7923b63be99d35730862dd2b3791dd5aad7133 |
 | feathery-marmot-task-targets-2026-10-03 | 2.1 | 2.1: png 4 | 1 source | README: tools/shot.sh, --spawn, --seed | 56b4074f097a3fd9fd643f53a9b9ebe4d13425c1 |
 | feathery-otter-day1-kerb-tint-2026-12-03 | 1.3 | 1.3: png 5 | 1 source | README: tools/shot.sh, --seed | cfafe96941020dda13329e7ff4159b646caded15 |
-| feathery-sparrow-dog-stop-2026-12-12 | 3.6 | 3.3: png 6 | 37 small, 1 source | README: probes/walk_thoughts_by_seed.gd, tools/shot.sh, --seed | 69271440daa1fd464b2fb3a249dec90e0a8ec3a3 |
 | ferret-2026-10-10 | 3.3 | 3.3: png 29 | 7 small, 2 source | README: tools/shot.sh, --press | aa3fe65639522594529c0f549f1933e755610407 |
 | fluffy-wombat-glow-moment-plans-2026-12-07 | 6.4 | 6.2: png 9, txt 7 | 20 small, 9 source | README: probes/dotted_hare_glow_cross.gd, tools/shot.sh, --seed | aab58f4bb2054d6feb25ecdca8754d4c42e1bfc8 |
 | freckled-lemur-help-icons-2026-10-04 | 2.1 | 2.1: png 8 | 1 source | README: tools/shot.sh, --seed, --press | 0b3e2122c7003ba836b2d61905464c9cc035e689 |
@@ -155,7 +152,6 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | grassy-beaver-car-free-start-2026-11-26 | 0.7 | 0.7: png 1 | 3 small, 1 source | README: tools/shot.sh, --seed, --press | 091461628f0b38df7c90f7fdcb09e2f2463889a0 |
 | grassy-beaver-day-one-mouth-seals-2026-11-25 | 0.3 | 0.3: png 1 | 1 source | README: tools/shot.sh, --seed, --walk | 3db9e886c722fa4914813c4b46408ac4046663ba |
 | grassy-beaver-junction-signs-2026-11-26 | 0.4 | 0.4: png 4 | 2 source | render-sources.gd; README: tools/shot.sh, --seed | d5cce6c1d3719794eff64d37d7ef23941e3c7ab2 |
-| grassy-beaver-loss-shown-2026-11-26 | 4.5 | 4.5: png 9 | 3 small, 1 source | README: tools/shot.sh, --seed, --spawn | e469ac2a5dcb99310a490cd2271c66feffb8963f |
 | grassy-beaver-opening-shot-2026-11-26 | 4.2 | 4.2: png 6 | 6 small, 1 source | README: --walk, tools/shot.sh, --seed | 229d3f1477755e8ff805fa5b05d6e8e6ab3c200a |
 | grassy-beaver-simpler-bubbles-2026-11-25 | 0.4 | 0.4: png 1 | 3 source | compose-sheet.py, render-sources.gd | 2cf1b03a743faaa53eca0101877591311010a5a2 |
 | grassy-beaver-thought-bubbles-2026-11-26 | 8.7 | 8.7: png 32 | 8 small, 1 source | README: tools/shot.sh, --seed, --walk | 2bf51c68eb067544625b0bc724cbcb681a225be2 |
@@ -165,15 +161,12 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | guard-path-2026-10-11 | 0.7 | 0.7: png 5 | 1 small, 2 source | README: --press, tools/shot.sh, --seed | 954a594939b3e0cb1d68839a77595a5f6a9d8193 |
 | jolly-owl-zzz-south-2026-10-04 | 1.9 | 1.9: png 18 | 1 source | README: tools/shot.sh, --seed, --walk | c89bff6520a659ac8ac101ac0bf289a6277b779d |
 | leafy-goose-glow-line-gone-2026-12-10 | 1.3 | 1.3: png 7 | 1 small, 1 source | README: tools/shot.sh, --seed, --walk | dafb8e629f30052cc691b345bd76092165b1fe49 |
-| leafy-goose-her-words-sheet-2026-12-10 | 2.0 | 1.7: png 4, txt 2 | 23 small, 2 source | gates/compare.js; README: probes/olive_yak_thought_sheet.gd, tools/run.sh, --seed | 3dd67ef7ee73d75eebde7a6cb8449086f62f779f |
 | leafy-marten-controls-2026-10-10 | 0.8 | 0.8: png 4 | 1 source | README: tools/shot.sh, --seed, --press | 0bf3d7b7a397c3fc15e90af5854dacd4a771dffe |
 | loss-beat-no-skip-2026-12-04 | 1.3 | 1.2: png 2 | 2 small, 1 source | README: tools/shot.sh, --seed, --spawn | 16949f95a1057b4c2d0805313bb56d400ce8fddf |
 | lost-day-zoom-in-2026-12-03 | 13.4 | 13.4: png 24, mp4 4 | 8 small, 1 source | README: tools/shot.sh, --press, --seed | 0b4ff33d56a1160008cb249c922323443f6f8ece |
 | m100-invincible-2026-09-11 | 0.2 | 0.2: png 1 | 1 source | README: tools/shot.sh | 7517fe3b893d3ca33632bab2a4782b5a79b8ac7b |
-| m100-map-edge-entries-2026-09-13 | 10.2 | 10.2: png 38 | 2 small, 1 source | README: probes/m100_map_edge_entries.gd, tools/shot.sh, --seed | 345ef018f8fe3e526822a346c496acf5143d3139 |
-| m100-mouse-turn-2026-09-24 | 10.5 | 10.5: png 38, mp4 1 | 2 small, 1 source | README: tools/shot.sh, --seed, --spawn | 83d7aa0b67d4458549fa6b4cd563ac6b50385340 |
-| m100-two-frame-effects-2026-09-24 | 24.7 | 24.7: png 112, mp4 3 | 6 small, 4 source | compose-burst-strip.py, compose-sheet.py, render-svgs.gd; README: tools/shot.sh, --seed, --spawn | 5c3016d5d2aa76566aa73801da3f8fdd986e51e7 |
-| m100-vent-grate-2026-09-24 | 4.2 | 4.2: png 39, mp4 1 | 3 small, 2 source | compose-sheet.py; README: tools/shot.sh, --press | a102a42c16d7ff56729a1e83b31363be9cf13903 |
+| m100-two-frame-effects-2026-09-24 | 24.7 | 24.4: png 111, mp4 3 | 1 doubt, 6 small, 4 source | compose-burst-strip.py, compose-sheet.py, render-svgs.gd; README: tools/shot.sh, --seed, --spawn | 5c3016d5d2aa76566aa73801da3f8fdd986e51e7 |
+| m100-vent-grate-2026-09-24 | 4.2 | 4.1: png 38, mp4 1 | 1 doubt, 3 small, 2 source | compose-sheet.py; README: tools/shot.sh, --press | a102a42c16d7ff56729a1e83b31363be9cf13903 |
 | m102-building-shows-what-the-city-shows-2026-09-24 | 0.1 | 0.1: png 1 | 2 small, 1 source | README: --press, tools/shot.sh | 73302bb69f82fbbc222f078274d7c3aba24a6911 |
 | m102-escape-pause-2026-09-20 | 0.1 | 0.1: png 1 | 1 source | README: tools/shot.sh, --press | c2677a582222ac376027ab64021bd116a5d42c8c |
 | m102-interior-indents-and-steps-2026-09-12 | 0.1 | 0.1: png 13 | 1 source | README: tools/shot.sh | 9cbd26ed91501a3b3ad2b54953b1d239e4a55106 |
@@ -181,23 +174,19 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | m108-crowd-car-turn-burst-2026-09-11 | 7.3 | 7.2: png 37, mp4 1 | 2 small, 1 source | README: tools/shot.sh, --seed, --spawn | 883bd8412531f702165951a602315ddc63e873cb |
 | m108-crowd-cars-2026-09-11 | 0.4 | 0.4: png 2 | 1 source | README: tools/shot.sh, --seed, --spawn | 09a5b947a769e267a3ce6f6da9bb9766c429e835 |
 | m108-finish-2026-09-23 | 3.7 | 0.7: png 2 | 16 doubt, 2 small, 2 source | render-wheels-sheet.gd; README: tools/shot.sh, --seed, --spawn | 14c68a6ab8490b3dd38b5959268a9dd5e3a56adb |
-| m108-walker-stride-2026-09-11 | 4.8 | 0.0: png 2 | 29 doubt, 2 small, 1 source | README: probes/m108_walker_stride_sheet.gd, tools/shot.sh, --seed | b78843991061eadb6411a5b1976612d31b287619 |
 | m108-walkers-2026-09-11 | 0.3 | 0.3: png 2 | 1 source | README: tools/shot.sh, --seed, --spawn | 03f607e38cf648dd5b1b2b391099cf101f232352 |
 | m109-comic-dogs-in-game-2026-09-27 | 18.7 | 18.7: png 77, gif 2 | 4 small, 2 source | crop-bursts.py; README: tools/shot.sh, --seed, --walk | 48e6b81989ffc50749e08538bb2828cb1080eb82 |
 | m112-escape-2026-09-10 | 0.2 | 0.2: png 7, mp4 1 | 1 source | README: tools/shot.sh, --walk, --press | dee5d1c0c74fa218142d403fbddb644372c56a95 |
 | m119-crowd-pockets-2026-09-13 | 16.5 | 16.4: png 74 | 4 small, 1 source | README: tools/shot.sh, --seed, --spawn | 7563e2f5c6e63165622f30d26e73d4f9552441af |
-| m121-halo-follows-owner-2026-09-13 | 20.7 | 20.7: png 76 | 4 small, 1 source | README: tools/shot.sh, --press, --seed | 58084d1d8095557d54ce32b0833342a46c867d49 |
-| m130-car-halo-anchor-2026-09-13 | 1.9 | 1.9: png 10 | 6 small, 1 source | README: tools/shot.sh, --seed, --spawn | d671677a82b4be9dad7b38b4da17ca2ff53793c6 |
+| m121-halo-follows-owner-2026-09-13 | 20.7 | 11.7: png 38 | 38 doubt, 4 small, 1 source | README: tools/shot.sh, --press, --seed | 58084d1d8095557d54ce32b0833342a46c867d49 |
+| m130-car-halo-anchor-2026-09-13 | 1.9 | 0.7: png 4 | 6 doubt, 6 small, 1 source | README: tools/shot.sh, --seed, --spawn | d671677a82b4be9dad7b38b4da17ca2ff53793c6 |
 | m137-trap-comes-to-her-2026-09-25 | 21.6 | 21.5: png 72, mp4 2 | 5 small, 1 source | README: tools/run.sh, --seed, --press | db8c724d2b971a0290d02e67f19bf505138a6c59 |
 | m149-atlases-2026-09-15 | 0.8 | 0.8: png 4 | 1 doubt, 2 small, 1 source | README: tools/shot.sh, --seed, --walk | d5d784f2690bfeec07355044679bb199de440082 |
-| m152-car-teleport-2026-09-15 | 32.2 | 32.1: png 108, mp4 3 | 11 small, 1 source | README: probes/m152_car_jumps.gd, tools/clip.sh, tools/shot.sh | c7dfc4ed874b1e2dc6c28dd66e0ab031528c9747 |
 | m156-crowd-turns-2026-09-19 | 9.9 | 9.9: png 37, mp4 1 | 2 small, 1 source | README: tools/shot.sh, --seed, --spawn | 30d87e36955d88cd7020c1e06cc7716e1de800b8 |
 | m159-crowd-tick-2026-10-11 | 3.2 | 1.9: jsonl 2 | 1 input, 3 small, 4 source | analyse.py, run.sh; README: probes/m159_crowd_tick_cost.gd | 977237db5adf56956691c66bfb1f8f74c8a0bdb4 |
 | m159-lazy-scenery-implementation-2026-09-30 | 20.5 | 20.5: png 72, mp4 2 | 5 small, 1 source | README: probes/scenery_residency_acceptance.gd, --seed, tools/shot.sh | aae5c189bfe3a7d23530c6f06d17712c7d043807 |
 | m159-offscreen-2026-10-11 | 0.4 | 0.4: png 2 | 10 player, 1 source | analyse.py, run.sh, scratch-summary.py; README: tools/shot.sh, --seed, --walk | e794bad1232d52bb308f03e0665bac80871783a5 |
 | m174-yeller-halo-net-2026-09-20 | 0.2 | 0.2: png 1 | 1 source | README: tools/shot.sh, --seed, --spawn | 430416335fde9d0ace69225477a8309bd406f2d7 |
-| m176-loose-dog-loud-2026-09-20 | 10.2 | 10.2: png 36, mp4 1 | 2 small, 1 source | README: tools/shot.sh, --seed, --spawn | ee6b36a331b06284122c1cdde4a698a20268c8ad |
-| m178-gates-let-her-out-alive-2026-09-20 | 11.3 | 11.3: png 36, mp4 1 | 2 small, 1 source | README: tools/shot.sh, --seed, --spawn | 203f9aa0df6b23ce04fa1798c9227c5079d8238a |
 | m181-red-arrow-2026-09-21 | 0.3 | 0.3: png 1 | 1 source | README: tools/shot.sh, --seed, --walk | 51f7bcc83dfca6d36899062cffd293f23fcde88f |
 | m181-slice-two-2026-09-24 | 3.2 | 3.2: png 9 | 1 source | README: tools/shot.sh, --seed, --spawn | 3e7054a39e5a53e470b304b9197fca9441e226db |
 | m183-blackout-2026-09-24 | 12.0 | 12.0: png 42, mp4 1 | 2 small, 1 source | README: tools/shot.sh, --seed, --spawn | c31a29c2bf07521deeaac8a198823cc3de186cbd |
@@ -210,7 +199,6 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | m226-off-screen-arrivals-2026-10-05 | 1.6 | 1.6: png 6 | 2 small, 1 source | README: tools/shot.sh, --seed, --spawn | 7f3f26dcc3c03eba176687085711942ba4a568d5 |
 | m226-unannounced-arrivals-2026-10-07 | 0.6 | 0.6: png 2 | 2 small, 1 source | README: tools/shot.sh, --seed, --spawn | 7f3f26dcc3c03eba176687085711942ba4a568d5 |
 | m226-warning-then-placed-2026-10-05 | 1.4 | 1.4: png 5 | 1 small, 1 source | README: probes/m207_warning_lead.gd, tools/shot.sh, --seed | 7f3f26dcc3c03eba176687085711942ba4a568d5 |
-| m56-guard-turn-2026-09-24 | 1.1 | 1.1: png 37 | 2 small, 1 source | README: tools/shot.sh, --press | 83d7aa0b67d4458549fa6b4cd563ac6b50385340 |
 | merry-lark-day-two-walks-its-route-2026-12-04 | 3.4 | 3.4: png 4, mp4 1 | 1 source | README: --walk, tools/shot.sh, --seed | 2175c980ccbb24653f8cf008ff1b21f7446dc502 |
 | merry-lark-day2-ground-2026-12-04 | 1.3 | 1.3: png 5 | 1 source | README: tools/shot.sh, --seed, --walk | 01586ac7350aebed11b042c6fe90265d29ad485c |
 | minty-quail-closure-pieces-street-2026-11-24 | 0.6 | 0.6: png 2 | 1 source | README: tools/shot.sh, --seed, --spawn | 070adde9463115bd1556b81f71ab5c5b9e2190ee |
@@ -223,7 +211,6 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | olive-yak-thought-sheet-2026-12-10 | 0.8 | 0.8: png 1 | 1 small, 1 source | README: probes/olive_yak_thought_sheet.gd | acc53c0c55228ac66265321548eb8b22c404a0f7 |
 | plush-moose-path-vs-crow-2026-10-08 | 0.6 | 0.6: png 1 | 11 small, 6 source | independent-review/review588_arrows.gd, independent-review/review588_mast.gd; README: tools/scene-recipes.sh, tools/shot.sh, probes/review588_mast.gd | 45c139c83350d436941eec398905de142c5afe19 |
 | police-car-2026-10-10 | 0.3 | 0.3: png 2 | 2 small, 1 source | README: tools/shot.sh, tools/scene-recipes.sh | e32f8b08df53a58a3522123ffdb6c0a5c72c60d6 |
-| policeman-on-foot-2026-10-05 | 0.4 | 0.4: png 1 | 3 source | render.gd, review-sheet.py | 32f126094b563384b52c5b8a9f029febfcd25eab |
 | polite-owl-posted-guard-2026-12-15 | 0.1 | 0.1: png 2 | 4 source | compose.py, rig.gd, rig.tscn; README: probes/polite_owl_posted_guard_rig.gd, probes/polite_owl_posted_guard_rig.tscn, probes/polite_owl_posted_guard_cost.gd | 420f5d9dc2e4702e4b0fc1a98e14b656837683f0 |
 | polite-rabbit-walls-2026-10-04 | 0.7 | 0.6: png 4 | 6 small, 4 source | analyse.py, measure.sh; README: tools/scene-recipes.sh, probes/polite_rabbit_wall_costs.gd, --walk | a4299a50280b37145fdc70a6147da7af47b14922 |
 | pram-contact-2026-09-12 | 1.1 | 1.1: png 12 | 15 input, 1 small, 18 source | assemble.py, rasterize-svg.gd | 4e66b1a058ecb4f1e3ae1f42ce09a6ddf0128b63 |
@@ -241,23 +228,17 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | silver-bison-van-2026-12-14 | 0.1 | 0.1: png 2 | 1 source | README: probes/silver_bison_van_sheet.gd | 868156d56cb54a41a8726b2bf6c3cc4cb586cce6 |
 | silver-osprey-dog-arrives-2026-10-11 | 0.7 | 0.7: png 1 | 2 small, 1 source | README: --seed, --spawn, --walk | d8ab710715fb894c59c8e59258b78336c120f17a |
 | snowy-quail-water-splash-2026-12-05 | 2.5 | 2.5: png 4, gif 1 | 1 small, 2 source | README: --spawn, tools/shot.sh, --seed | 4139d4fe28f2ff02487e47012a0e76bcdbc59025 |
-| speckled-egret-crosswalk-2026-11-29 | 1.2 | 1.2: png 4 | 1 doubt, 4 small, 1 source | README: --walk, tools/shot.sh, --seed | fbe079e2d0c5aef24217eac47c1fc888c9894c77 |
 | spry-raven-main-road-guardhouse-2026-11-30 | 0.3 | 0.3: png 1 | 1 source | README: probes/main_road_open.gd, tools/shot.sh, --seed | 1791c00ac674e50f1b2c9bec5a9a7fd866238908 |
-| still-watch-detained-2026-09-24 | 0.5 | 0.5: png 2 | 2 small, 1 source | README: tools/shot.sh, --spawn, --seed | ea64b4c1b6723480a5cac54468bb0693077b0c9b |
 | striped-lemur-2026-09-27 | 0.2 | 0.2: png 1 | 1 source | README: tools/shot.sh | 504df1a378064464fc464da59975dfd903dd8018 |
 | striped-llama-obsolete-second-2026-12-07 | 0.4 | 0.4: png 1 | 2 small, 1 source | README: tools/shot.sh, --seed, --walk | b900ca3afcfd0573e970b7ba2575dd051fb43270 |
 | stroller-diagonal-contact-2026-09-12 | 0.1 | 0.1: png 2 | 8 input, 1 small, 3 source | assemble.py | 4e66b1a058ecb4f1e3ae1f42ce09a6ddf0128b63 |
 | stroller-southern-wheel-swap-2026-09-12 | 0.0 | 0.0: png 3 | 1 input, 2 small, 2 source | swap.py | 4e66b1a058ecb4f1e3ae1f42ce09a6ddf0128b63 |
 | stroller-wheel-mirror-2026-09-12 | 0.0 | 0.0: png 3 | 2 input, 1 small, 3 source | mirror.py, verify.py | 4e66b1a058ecb4f1e3ae1f42ce09a6ddf0128b63 |
 | sunny-tapir-dog-walker-earlier-2026-12-07 | 6.0 | 5.9: mp4 4, png 4 | 6 small, 1 source | README: tools/clip.sh, --walk, tools/shot.sh | cec6012344f9ea621f555a5e744b537cd7028b27 |
-| sunny-tapir-glow-line-2026-12-07 | 0.8 | 0.8: png 2, txt 1 | 1 source | README: tools/shot.sh, --seed, --walk | ba760f89b59e06e534c4ad86d8da619d1a01b449 |
 | sunny-tapir-glow-plans-2026-12-07 | 0.5 | 0.3: txt 2 | 1 small, 12 source | README: probes/curly_puffin_sight.gd, probes/sunny_tapir_sight_two.gd | 00932f24b5f1cee391932525aee304b76574d6f1 |
 | sunny-tapir-sight-two-2026-12-07 | 0.9 | 0.9: png 4, txt 1 | 1 small, 2 source | README: probes/sunny_tapir_sight_two.gd, --walk, probes/curly_puffin_sight.gd | 312154f8e63b1e8ba8a5872a222d04a674f3146d |
 | tawny-moose-unwalked-boxes-2026-12-12 | 0.4 | 0.3: txt 1 | 3 small, 5 source | README: probes/zz_way_across_proto.gd, probes/zz_way_across_cost.gd, probes/zz_way_across_cut.gd | 9175541b14596fcd007aabeda073128ffd390587 |
 | tawny-wombat-stairwell-man-set-off-2026-11-25 | 0.4 | 0.3: png 3 | 4 small, 1 source | README: tools/run.sh, --seed, --press | 7224d0a84e6f5bc29bc544ca2e87c15722c4e853 |
-| teal-trout-2026-10-11 | 5.0 | 4.9: mp4 7, png 7 | 14 small, 8 source | README: tools/record.sh, tools/shot.sh, --spawn | 414d73ba417d3f5ffe75f476afc89b1b8335f1f7 |
-| teal-trout-poses-2026-10-11 | 0.2 | 0.2: png 3 | 3 small, 2 source | render-sheet.gd | a32931b4dcba568890223a28877cc5e5793fa57a |
-| teal-trout-robber-walk-2026-10-17 | 0.1 | 0.1: gif 8 | 2 small, 2 source | make-walk-gifs.py | dc8f3b538a49ec81702b0b512d426b8a6e6d060f |
 | teal-trout-wired-2026-10-17 | 0.9 | 0.9: png 4 | 8 small, 5 source | README: tools/record.sh | 5f506f4b9c8a7a54d32fd23caa6365ee738a1304 |
 | truck-body-2026-10-11 | 1.0 | 1.0: png 6 | 2 small, 1 source | README: tools/scene-recipes.sh, tools/shot.sh, --press | fdec7f8afdbaebc2c6ff61e19e4d944a92787d8f |
 | woolly-owl-turn-back-bubble-2026-11-28 | 3.1 | 3.1: png 11 | 7 small, 1 source | README: tools/shot.sh, --seed, --walk | 717bbf27f1900571eae15ee85cd010249fb82709 |
@@ -267,7 +248,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 
 | folder | MB | files | why | named by, or the doubt |
 |---|---:|---:|---|---|
-| (loose files) | 11.2 | 47 | 20 doubt, 23 named, 3 player, 1 small | .claude/hooks/lint-docs.sh and 219 more. Doubt: Neither the folder nor a record that names it says which command or script makes it again. Read: only a record speaks of how it was made |
+| (loose files) | 11.2 | 47 | 20 doubt, 23 named, 3 player, 1 small | .claude/hooks/lint-docs.sh and 220 more. Doubt: Neither the folder nor a record that names it says which command or script makes it again. Read: only a record speaks of how it was made |
 | amber-plover-bare-wall-places-2026-12-15 | 1.3 | 8 | 8 named | docs/review/2026-12-14-amber-plover.md. |
 | amber-plover-graffiti-regions-2026-12-14 | 0.0 | 3 | 3 named | docs/GRAPHICS.md and 5 more. |
 | amber-plover-plans-2026-12-14 | 0.4 | 34 | 30 named, 4 player | docs/todo/2026-12-14-gray-penguin/README.md and 2 more. |
@@ -289,7 +270,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | archive/session-captures/2026-09-09 | 1.2 | 20 | 4 doubt, 6 named, 8 player, 2 small | docs/evidence/README.md and 1 more. Doubt: Made from a changed checkout (`-dirty` in its name), which no commit holds. |
 | archive/session-captures/2026-09-10 | 1.4 | 20 | 4 doubt, 16 player | docs/playtests/PLAYTEST-55.md. Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | archive/session-captures/2026-09-11 | 0.4 | 1 | 1 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
-| archive/session-captures/2026-09-12 | 103.0 | 645 | 85 doubt, 553 player, 6 small, 1 source | docs/playtests/PLAYTEST-65.md and 2 more. Doubt: Made from a changed checkout (`-dirty` in its name), which no commit holds. Neither the folder nor a record that names it says which command or script makes it again. Read: its run is from a changed checkout Read: only a record speaks of how it was made |
+| archive/session-captures/2026-09-12 | 103.0 | 645 | 85 doubt, 553 player, 6 small, 1 source | docs/playtests/PLAYTEST-65.md and 2 more. Doubt: Made from a changed checkout (`-dirty` in its name), which no commit holds. Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. Neither the folder nor a record that names it says which command or script makes it again. Read: only a record speaks of how it was made |
 | archive/session-captures/2026-09-19 | 27.8 | 137 | 118 doubt, 19 small | Doubt: Made from a changed checkout (`-dirty` in its name), which no commit holds. |
 | art-checks-2026-11-07 | 0.0 | 3 | 2 doubt, 1 source | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | art-real-size-moving-vehicles-2026-12-15 | 10.0 | 24 | 24 named | docs/GRAPHICS.md and 7 more. |
@@ -310,6 +291,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | breezy-hawk-neighbor-goes-in-2026-12-01 | 1.0 | 4 | 3 doubt, 1 source | Doubt: Read: made from a working tree, with no commit named |
 | breezy-plover-she-walks-round-a-large-heap-2026-12-25 | 2.3 | 5 | 5 named | docs/review/2026-12-24-breezy-plover.md and 1 more. |
 | brisk-koala-figure-parts-2026-11-25 | 0.2 | 24 | 24 named | docs/GRAPHICS.md and 6 more. |
+| brisk-marmot-first-picture-2026-12-05 | 0.5 | 17 | 7 doubt, 10 source | Doubt: Read: drafts made for the player to judge before any code |
 | brisk-marmot-held-pictures-2026-12-05 | 1.6 | 12 | 12 named | docs/GRAPHICS.md and 5 more. |
 | brisk-marmot-measure-2026-12-06 | 1.5 | 104 | 104 named | tests/probes/m159_tick_sweep_events_cost.gd. |
 | brisk-marmot-the-raised-hand-2026-12-05 | 0.6 | 3 | 2 doubt, 1 source | Doubt: Read: made with a change to the game that was not kept |
@@ -399,7 +381,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | curly-marmot-where-a-body-stands-2026-12-20 | 0.9 | 9 | 9 young |  |
 | curly-marten-cages-round-the-cooling-machines-2026-12-22 | 5.5 | 60 | 60 named | docs/GRAPHICS.md and 8 more. |
 | curly-puffin-plans-2026-12-07 | 0.4 | 17 | 1 doubt, 2 small, 14 source | Doubt: Read: its probes were throwaway |
-| curly-trout-glow-line-pause-2026-12-08 | 1.0 | 34 | 4 doubt, 22 small, 8 source | Doubt: Read: made from a checkout with changes that no commit is said to hold |
+| curly-trout-glow-line-pause-2026-12-08 | 1.0 | 34 | 4 doubt, 22 small, 8 source | Doubt: Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. |
 | curly-walrus-escape-basement-2026-12-24 | 0.9 | 14 | 14 named | docs/GRAPHICS.md and 3 more. |
 | curly-walrus-escape-hallways-and-stairwell-2026-12-24 | 2.7 | 22 | 22 named | docs/GRAPHICS.md and 6 more. |
 | curly-walrus-garbage-sacks-and-litter-2026-12-24 | 1.1 | 49 | 49 named | docs/GRAPHICS.md and 7 more. |
@@ -429,6 +411,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | director-owed-tick-2026-12-06 | 0.0 | 4 | 1 small, 3 source |  |
 | dog-walks-toward-her-sandy-quail-2026-12-23 | 1.7 | 3 | 3 named | pull request #2231 (its description). |
 | door-shuts-as-she-appears-2026-12-22 | 0.2 | 4 | 4 named | docs/review/2026-12-09-cozy-toad.md. |
+| dotted-hare-glow-cross-plans-2026-12-07 | 3.2 | 24 | 8 doubt, 4 small, 12 source | Doubt: Read: stills whose reading is left to the player's eye |
 | downy-bunny-blocks-ten-by-twelve-2026-12-22 | 0.7 | 25 | 25 named | docs/review/2026-12-21-downy-bunny.md and 1 more. |
 | downy-llama-roadblock-band-2026-11-16 | 0.2 | 6 | 6 named | docs/review/2026-11-16-downy-llama.md. |
 | enhanced-game-icon-2026-09-23 | 0.1 | 1 | 1 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
@@ -444,6 +427,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | feathery-hawk-the-hedges-picture-2026-12-19 | 2.4 | 18 | 18 named | docs/todo/2026-12-19-feathery-hawk/plan.md and 1 more. |
 | feathery-sparrow-arrows-2026-12-19 | 3.2 | 28 | 28 named | docs/todo/2026-12-08-feathery-sparrow/README.md and 1 more. |
 | feathery-sparrow-dog-stop-2026-12-11 | 0.2 | 14 | 13 small, 1 source |  |
+| feathery-sparrow-dog-stop-2026-12-12 | 3.6 | 44 | 6 doubt, 37 small, 1 source | Doubt: Read: what the player judges the board's fork on |
 | feathery-sparrow-dog-walker-crossing-2026-12-08 | 14.0 | 99 | 99 named | docs/todo/2026-12-08-feathery-sparrow/README.md. |
 | feathery-sparrow-park-arrow-2026-12-20 | 0.6 | 5 | 5 young |  |
 | feathery-sparrow-partial-sight-2026-12-11 | 0.1 | 13 | 12 small, 1 source |  |
@@ -490,6 +474,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | grass-runtime-2026-09-12 | 0.2 | 13 | 13 named | docs/VISUALS.md and 3 more. |
 | grassy-beaver-bubble-pictures-2026-11-25 | 0.3 | 4 | 4 named | docs/playtests/2026-11-25-spry-wombat.md. |
 | grassy-beaver-lessons-on-the-route-2026-11-26 | 3.5 | 17 | 17 named | docs/review/2026-10-24-grassy-beaver-calm-newt.md and 1 more. |
+| grassy-beaver-loss-shown-2026-11-26 | 4.5 | 13 | 9 doubt, 3 small, 1 source | Doubt: Read: the bursts the player judges the framing by |
 | grassy-kestrel-the-thoughts-of-day-1-2026-12-22 | 3.0 | 5 | 5 named | pull request #2231 (its description). |
 | gray-goose-lights-out-of-the-rows-2026-12-25 | 0.2 | 3 | 3 young |  |
 | gray-heron-grey-behind-the-screen-2026-12-21 | 2.3 | 10 | 10 named | pull request #2231 (docs/evidence/page-of-pictures-settled/README.md). |
@@ -511,6 +496,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | jolly-wombat-the-air-out-of-the-blower-2026-12-25 | 0.7 | 4 | 4 named | docs/GRAPHICS.md and 8 more. |
 | layered-ground-2026-09-12 | 0.7 | 214 | 214 named | docs/GRAPHICS.md and 6 more. |
 | layered-ground-layout-2026-09-12 | 1.6 | 40 | 40 named | docs/VISUALS.md and 2 more. |
+| leafy-goose-her-words-sheet-2026-12-10 | 2.0 | 31 | 6 doubt, 23 small, 2 source | Doubt: Read: the sheet the player judges her words by |
 | leafy-magpie-nobody-is-driven-through-2026-12-24 | 3.6 | 5 | 5 named | pull request #2231 (its description). |
 | leafy-rabbit-words-off-the-way-2026-12-24 | 0.3 | 2 | 2 named | docs/review/2026-12-21-leafy-rabbit.md and 1 more. |
 | leafy-stork-crowd-walks-in-32-2026-12-21 | 1.8 | 13 | 13 named | docs/GRAPHICS.md and 8 more. |
@@ -527,12 +513,15 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | m100-boom-2026-09-24 | 15.4 | 67 | 63 doubt, 4 small | Doubt: Made from a changed checkout (`-dirty` in its name), which no commit holds. |
 | m100-chalk-mark-svg-2026-09-24 | 0.6 | 2 | 2 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | m100-inspection-2026-09-12 | 12.5 | 79 | 75 doubt, 3 small, 1 source | Doubt: Made from a changed checkout (`-dirty` in its name), which no commit holds. |
+| m100-map-edge-entries-2026-09-13 | 10.2 | 41 | 38 doubt, 2 small, 1 source | Doubt: Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. |
+| m100-mouse-turn-2026-09-24 | 10.5 | 42 | 39 doubt, 2 small, 1 source | Doubt: Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. |
 | m100-vent-pipe-2026-09-24 | 4.1 | 49 | 40 doubt, 3 small, 6 source | Doubt: Read: artwork the player turned down |
 | m105-degradation-2026-09-11 | 0.6 | 4 | 4 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | m106-districts-2026-09-11 | 0.6 | 4 | 4 doubt | Doubt: Read: only a record speaks of how it was made |
 | m108-event-people-2026-09-11 | 1.1 | 11 | 11 named | tests/probes/m108_event_people_sheet.gd and 3 more. |
 | m108-event-strides-2026-09-12 | 6.2 | 43 | 43 named | docs/todo/2026-11-12-lilac-pelican/event-strides-sheet.md and 2 more. |
 | m108-event-vehicles-2026-09-11 | 0.9 | 9 | 9 named | tests/probes/m108_event_vehicles_sheet.gd and 3 more. |
+| m108-walker-stride-2026-09-11 | 4.8 | 34 | 31 doubt, 2 small, 1 source | Doubt: Made from a changed checkout (`-dirty` in its name), which no commit holds. Read: a review sheet of art |
 | m109-fallen-tree-context-2026-09-30 | 0.4 | 3 | 2 doubt, 1 small | Doubt: Made from a changed checkout (`-dirty` in its name), which no commit holds. Neither the folder nor a record that names it says which command or script makes it again. |
 | m109-roof-context-2026-09-30 | 0.1 | 2 | 1 doubt, 1 source | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | m109-water-main-context-2026-09-30 | 19.4 | 40 | 38 doubt, 2 small | Doubt: Made from a changed checkout (`-dirty` in its name), which no commit holds. Neither the folder nor a record that names it says which command or script makes it again. |
@@ -542,7 +531,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | m116-storefronts-2026-09-12 | 0.0 | 2 | 2 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | m117-visible-decay-2026-09-12 | 5.8 | 41 | 39 doubt, 2 small | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | m118-crash-bodies-2026-09-12 | 1.1 | 8 | 7 doubt, 1 small | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
-| m120-map-edge-2026-09-13 | 8.6 | 47 | 42 doubt, 4 small, 1 source | Doubt: Read: the pictures of before are from a changed checkout |
+| m120-map-edge-2026-09-13 | 8.6 | 47 | 42 doubt, 4 small, 1 source | Doubt: Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. Read: the pictures of before are from a changed checkout |
 | m124-frame-cost-2026-09-13 | 0.1 | 12 | 12 named | src/events/simulation/views/event_look.gd and 2 more. |
 | m124-frame-fixes-2026-09-13 | 19.1 | 93 | 93 named | tests/test_event_redraw.gd. |
 | m124-skip-flag-2026-09-14 | 0.5 | 2 | 2 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
@@ -552,7 +541,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | m129-walked-sidewalk-walls-2026-09-19 | 0.3 | 13 | 1 doubt, 12 small | Doubt: Read: only a record speaks of how it was made |
 | m129-wall-passability-2026-09-15 | 0.0 | 4 | 3 small, 1 source |  |
 | m131-flock-on-the-ground-2026-09-13 | 9.7 | 41 | 38 doubt, 2 small, 1 source | Doubt: Made from a changed checkout (`-dirty` in its name), which no commit holds. |
-| m135-route-lines-2026-09-13 | 0.3 | 3 | 2 doubt, 1 small | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
+| m135-route-lines-2026-09-13 | 0.3 | 3 | 2 doubt, 1 small | Doubt: Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. |
 | m138-readout-columns-2026-09-14 | 0.3 | 1 | 1 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | m139-crowd-atlas-2026-09-14 | 0.7 | 9 | 6 doubt, 3 small | Doubt: Made from a changed checkout (`-dirty` in its name), which no commit holds. Neither the folder nor a record that names it says which command or script makes it again. |
 | m140-crowd-motion-skip-2026-09-14 | 0.3 | 1 | 1 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
@@ -562,14 +551,15 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | m150-tint-route-side-2026-09-15 | 0.6 | 2 | 2 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | m151-doorstep-frame-2026-09-15 | 0.3 | 1 | 1 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | m152-about-face-2026-09-15 | 10.5 | 42 | 3 named, 39 player | docs/playtests/PLAYTEST-77.md. |
+| m152-car-teleport-2026-09-15 | 32.2 | 123 | 111 doubt, 11 small, 1 source | Doubt: Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. |
 | m155-crowd-reach-2026-09-19 | 0.0 | 4 | 3 small, 1 source |  |
 | m158-stair-tile-prototype-2026-09-19 | 0.0 | 22 | 17 doubt, 2 player, 3 source | Doubt: Read: a prototype made after the player's reference and annotation |
 | m159-cheaper-tick-2026-10-04 | 0.2 | 5 | 1 input, 1 small, 3 source |  |
 | m159-crowd-rejection-2026-09-19 | 0.6 | 19 | 19 named | docs/evidence/README.md. |
-| m159-danger-prediction-reuse-2026-09-29 | 0.1 | 6 | 6 named | .github/workflows/ci.yml and 2 more. |
+| m159-danger-prediction-reuse-2026-09-29 | 0.1 | 6 | 6 named | .github/workflows/ci.yml and 3 more. |
 | m159-draw-split-2026-10-04 | 0.1 | 8 | 8 named | docs/TELEMETRY.md and 3 more. |
-| m159-entity-performance-2026-09-26 | 12.7 | 37 | 10 doubt, 24 small, 3 source | Doubt: Read: the committed probe is not the one that made every stream |
-| m159-event-shape-cache-2026-09-29 | 0.1 | 8 | 8 named | .github/workflows/ci.yml and 2 more. |
+| m159-entity-performance-2026-09-26 | 12.7 | 37 | 10 doubt, 24 small, 3 source | Doubt: Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. |
+| m159-event-shape-cache-2026-09-29 | 0.1 | 8 | 8 named | .github/workflows/ci.yml and 3 more. |
 | m159-frame-record-2026-10-04 | 2.0 | 21 | 19 named, 2 player | docs/TELEMETRY.md and 6 more. |
 | m159-frame-traces-2026-09-19 | 0.9 | 31 | 31 named | docs/evidence/README.md. |
 | m159-lazy-scenery-2026-09-30 | 0.1 | 6 | 6 named | docs/playtests/2026-09-30-gentle-swan.md. |
@@ -579,10 +569,12 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | m159-tick-sweep-events-2026-10-12 | 0.7 | 6 | 6 named | tests/probes/m159_tick_sweep_events_cost.gd. |
 | m168-escape-2026-09-19 | 3.8 | 90 | 82 doubt, 8 small | Doubt: Made from a changed checkout (`-dirty` in its name), which no commit holds. Neither the folder nor a record that names it says which command or script makes it again. |
 | m169-save-symbol-2026-09-19 | 0.1 | 4 | 4 named | docs/playtests/PLAYTEST-95.md. |
-| m170-route-tint-both-sides-2026-09-19 | 0.9 | 8 | 6 doubt, 2 small | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
+| m170-route-tint-both-sides-2026-09-19 | 0.9 | 8 | 6 doubt, 2 small | Doubt: Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. Neither the folder nor a record that names it says which command or script makes it again. |
 | m171-ground-recipe-reread-2026-09-20 | 0.6 | 7 | 7 player | docs/playtests/PLAYTEST-111.md. |
 | m174-yeller-beside-2026-09-20 | 0.0 | 3 | 3 player | docs/playtests/PLAYTEST-112.md. |
+| m176-loose-dog-loud-2026-09-20 | 10.2 | 40 | 37 doubt, 2 small, 1 source | Doubt: Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. |
 | m176-second-mark-and-gates-2026-09-20 | 2.7 | 32 | 32 player | docs/playtests/PLAYTEST-116.md. |
+| m178-gates-let-her-out-alive-2026-09-20 | 11.3 | 40 | 37 doubt, 2 small, 1 source | Doubt: Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. |
 | m180-loudspeaker-masts-2026-09-23 | 0.4 | 1 | 1 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | m180-posters-2026-09-23 | 12.3 | 46 | 44 doubt, 2 small | Doubt: Made from a changed checkout (`-dirty` in its name), which no commit holds. Neither the folder nor a record that names it says which command or script makes it again. |
 | m181-neighbor-seal-2026-09-25 | 1.1 | 6 | 6 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
@@ -599,6 +591,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | m218-fire-on-facade-2026-09-27 | 0.9 | 2 | 2 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | m226-arrival-measurements-2026-10-07 | 0.0 | 3 | 2 small, 1 source |  |
 | m226-review-fixes-2026-10-07 | 0.0 | 9 | 6 small, 3 source |  |
+| m56-guard-turn-2026-09-24 | 1.1 | 40 | 37 doubt, 2 small, 1 source | Doubt: Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. |
 | m65-protesters-2026-09-11 | 0.1 | 1 | 1 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | m96-crying-takes-a-push-2026-09-23 | 0.3 | 1 | 1 doubt | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | m96-dog-waits-2026-09-13 | 8.4 | 42 | 39 doubt, 2 small, 1 source | Doubt: Made from a changed checkout (`-dirty` in its name), which no commit holds. |
@@ -649,7 +642,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | no-precinct-across-the-main-road-leafy-osprey-2026-12-21 | 2.5 | 5 | 5 young |  |
 | obstruction-pngs-2026-09-30 | 7.8 | 46 | 46 named | docs/GRAPHICS.md and 5 more. |
 | olive-elk-paper-boat-in-game-2026-12-14 | 0.3 | 4 | 4 named | docs/review/2026-12-14-olive-elk.md. |
-| olive-wombat-halo-walk-2026-12-25 | 0.0 | 3 | 1 player, 2 young |  |
+| olive-wombat-halo-walk-2026-12-25 | 0.0 | 3 | 2 named, 1 player | pull request #2886 (docs/evidence/olive-wombat-halo-walk-2026-12-25/README.md). |
 | olive-yak-pictures-2026-12-11 | 0.9 | 11 | 11 named | docs/review/2026-12-08-olive-yak-cozy-marmot.md and 1 more. |
 | olive-yak-thought-bubble-audit-2026-12-08 | 0.7 | 11 | 11 named | docs/todo/2026-12-08-rosy-elk/README.md. |
 | parked-along-the-street-2026-12-14 | 0.3 | 3 | 3 named | docs/review/2026-12-14-gentle-plover.md. |
@@ -678,6 +671,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | plush-marten-walked-out-2026-10-11 | 3.0 | 4 | 3 doubt, 1 source | Doubt: Read: made with a change to the game that was not kept |
 | plush-moose-arrow-choice-2026-10-05 | 0.7 | 7 | 4 doubt, 2 small, 1 source | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | plush-moose-day13-arrow-2026-10-05 | 0.3 | 2 | 1 doubt, 1 source | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
+| policeman-on-foot-2026-10-05 | 0.4 | 4 | 1 doubt, 3 source | Doubt: Read: a review sheet of art before it was used |
 | polite-llama-tables-at-the-corner-2026-12-25 | 0.1 | 6 | 6 named | pull request #2231 (docs/evidence/polite-llama-before-and-now-2026-12-25/README.md). |
 | polite-moose-boarded-house-doors-2026-12-22 | 0.1 | 4 | 4 named | tools/render_models.py and 2 more. |
 | polite-moose-poster-density-2026-12-22 | 0.0 | 2 | 2 named | docs/CITY.md and 4 more. |
@@ -754,8 +748,9 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | snowy-yak-repro-2026-12-11 | 0.0 | 5 | 3 small, 2 source |  |
 | snowy-yak-start-clearance-2026-12-11 | 0.0 | 8 | 7 small, 1 source |  |
 | speckled-egret-arrows-2026-11-29 | 0.4 | 21 | 21 named | docs/playtests/2026-11-30-speckled-ibis.md. |
+| speckled-egret-crosswalk-2026-11-29 | 1.2 | 10 | 5 doubt, 4 small, 1 source | Doubt: Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. |
 | speckled-egret-signs-2026-11-29 | 2.2 | 41 | 41 named | docs/review/2026-11-29-speckled-egret.md. |
-| speckled-ibis-turn-back-walks-2026-11-30 | 0.3 | 11 | 4 doubt, 6 small, 1 source | Doubt: Read: made from a checkout with changes that no commit is said to hold |
+| speckled-ibis-turn-back-walks-2026-11-30 | 0.3 | 11 | 4 doubt, 6 small, 1 source | Doubt: Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. Read: made from a checkout with changes that no commit is said to hold |
 | speckled-lemur-square-monuments-2026-12-01 | 0.2 | 6 | 6 named | docs/review/2026-10-03-speckled-lemur.md. |
 | speckled-magpie-blender-walker-2026-12-13 | 9.8 | 23 | 23 named | src/city/roof_silhouettes.gd. |
 | spotted-moose-a-lamp-at-every-crossing-2026-12-20 | 2.6 | 10 | 10 named | docs/review/2026-12-19-spotted-moose-lilac-elk.md. |
@@ -770,6 +765,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | spotted-stork-the-bin-filling-2026-12-20 | 0.6 | 18 | 18 named | docs/todo/2026-12-19-spotted-moose/README.md and 6 more. |
 | spry-magpie-2026-10-11 | 0.3 | 4 | 3 doubt, 1 source | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | spry-sparrow-engine-on-a-road-2026-12-23 | 0.6 | 5 | 5 young |  |
+| still-watch-detained-2026-09-24 | 0.5 | 5 | 2 doubt, 2 small, 1 source | Doubt: Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. |
 | stoop-bottom-face-2026-09-12 | 0.0 | 5 | 5 named | docs/VISUALS.md and 2 more. |
 | striped-kestrel-round-a-trunk-2026-12-25 | 0.6 | 2 | 2 named | docs/review/2026-12-25-striped-kestrel.md and 1 more. |
 | striped-llama-hint-walk-probe-2026-12-06 | 0.0 | 3 | 3 source |  |
@@ -783,11 +779,12 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | style-transfer-player-family-2026-09-12 | 7.0 | 84 | 75 doubt, 7 small, 2 source | Doubt: The folder holds an image model's output, which no script makes again, and which of its other files are derived from that is not settled. |
 | style-transfer-tiles-2026-09-12 | 20.5 | 284 | 284 named | art/illustrated/svg-transfer/README.md and 7 more. |
 | sunny-ibis-car-question-step-1-2026-12-25 | 0.0 | 5 | 5 young |  |
-| sunny-ibis-phone-time-2026-12-25 | 0.2 | 33 | 31 named, 2 player | docs/todo/2026-12-25-sunny-ibis/plan.md and 2 more. |
+| sunny-ibis-phone-time-2026-12-25 | 0.2 | 33 | 31 named, 2 player | docs/todo/2026-12-25-sunny-ibis/plan.md and 3 more. |
 | sunny-ibis-plans-2026-12-25 | 0.2 | 26 | 26 young |  |
 | sunny-ibis-the-pages-engine-keeps-methods-2026-12-25 | 0.0 | 12 | 12 young |  |
 | sunny-ibis-the-phone-after-the-engine-change-2026-12-26 | 0.5 | 11 | 6 player, 5 young |  |
 | sunny-ibis-the-same-code-faster-2026-12-25 | 0.2 | 41 | 41 named | docs/todo/2026-12-25-sunny-ibis/what-she-means-to-a-car-plan.md. |
+| sunny-tapir-glow-line-2026-12-07 | 0.8 | 4 | 3 doubt, 1 source | Doubt: Read: stills that raise a question for the player's eye |
 | sunny-trout-the-crash-in-the-game-2026-12-24 | 2.7 | 12 | 12 named | docs/GRAPHICS.md and 8 more. |
 | svg-environment-2026-09-10 | 0.4 | 12 | 12 named | docs/GRAPHICS.md and 6 more. |
 | svg-people-2026-09-10 | 1.4 | 14 | 14 named | docs/GRAPHICS.md and 7 more. |
@@ -805,7 +802,10 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | taxis-in-the-traffic-2026-12-14 | 1.1 | 6 | 6 named | docs/review/2026-12-14-busy-koala.md. |
 | teal-ibis-headroom-2026-10-03 | 0.0 | 12 | 12 named | tools/lib_disk_headroom.sh. |
 | teal-osprey-modelled-pedestrians-2026-12-13 | 3.5 | 14 | 14 named | .claude/skills/illustrated-png/SKILL.md and 7 more. |
+| teal-trout-2026-10-11 | 5.0 | 36 | 14 doubt, 14 small, 8 source | Doubt: Read: the evidence for a choice of the player's |
+| teal-trout-poses-2026-10-11 | 0.2 | 8 | 3 doubt, 3 small, 2 source | Doubt: Read: a review sheet delivered to the player |
 | teal-trout-robber-side-2026-10-17 | 0.0 | 3 | 1 doubt, 1 small, 1 source | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
+| teal-trout-robber-walk-2026-10-17 | 0.1 | 12 | 8 doubt, 2 small, 2 source | Doubt: Read: two versions delivered to the player |
 | teal-trout-views-2026-10-17 | 0.6 | 11 | 4 doubt, 4 small, 3 source | Doubt: Read: two versions of the robber's side put before the player |
 | tear-every-sheet-2026-10-05 | 0.3 | 4 | 3 doubt, 1 source | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
 | text-catalogue-2026-10-11 | 1.2 | 7 | 6 doubt, 1 source | Doubt: Neither the folder nor a record that names it says which command or script makes it again. |
@@ -829,7 +829,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 
 ## Held by open pull requests alone
 
-36 folders, 75.8 MB in 491 files: nothing on the commit read names them, only a branch does, so this table is read again once those pull requests are merged or closed.
+37 folders, 75.8 MB in 493 files: nothing on the commit read names them, only a branch does, so this table is read again once those pull requests are merged or closed.
 
 | folder | MB | first pull request that names it |
 |---|---:|---|
@@ -869,6 +869,7 @@ Everything here stays, whatever else is true of it. Where a paper of the folder 
 | quiet-koala-flat-bars-2026-12-23 | 0.1 | pull request #2231 (its description) |
 | polite-llama-tables-at-the-corner-2026-12-25 | 0.1 | pull request #2231 (docs/evidence/polite-llama-before-and-now-2026-12-25/README.md) |
 | cozy-raven-pack-halo-2026-12-23 | 0.0 | pull request #2231 (its description) |
+| olive-wombat-halo-walk-2026-12-25 | 0.0 | pull request #2886 (docs/evidence/olive-wombat-halo-walk-2026-12-25/README.md) |
 
 ## Doubts
 
@@ -876,22 +877,27 @@ Each stays until somebody settles it.
 
 | the doubt | MB | files | folders |
 |---|---:|---:|---|
-| Neither the folder nor a record that names it says which command or script makes it again. | 118.6 | 460 | (loose files), archive/session-captures/2026-09-05, archive/session-captures/2026-09-06, archive/session-captures/2026-09-08, archive/session-captures/2026-09-10, archive/session-captures/2026-09-11, archive/session-captures/2026-09-12, art-checks-2026-11-07, azure-beaver-scenes-2026-10-05, bollards-2026-10-10, bollards-2026-10-11, building-burns-2026-09-27, burnt-door-2026-10-11, car-front-2026-10-11, chalk-in-alley-2026-10-11, dead-zone-2026-10-10, enhanced-game-icon-2026-09-23, event-drawer-2026-11-04, front-drawer-2026-11-04, frosty-stork-player-cue-bounds-2026-09-26, halo-behind-2026-10-11, heading-both-sides-2026-09-27, home-door-no-window-2026-09-23, home-no-fire-escape-2026-09-24, hut-exit-frame-2026-09-27, m100-alley-wall-2026-09-12, m100-chalk-mark-svg-2026-09-24, m105-degradation-2026-09-11, m109-fallen-tree-context-2026-09-30, m109-roof-context-2026-09-30, m109-water-main-context-2026-09-30, m112-escape-graphics-2026-09-12, m116-storefronts-2026-09-12, m117-visible-decay-2026-09-12, m118-crash-bodies-2026-09-12, m124-skip-flag-2026-09-14, m129-spent-park-closed-2026-09-25, m129-the-four-rules-2026-09-14, m135-route-lines-2026-09-13, m138-readout-columns-2026-09-14, m139-crowd-atlas-2026-09-14, m140-crowd-motion-skip-2026-09-14, m141-physics-tick-30-2026-09-14, m145-route-kerb-tint-2026-09-14, m148-frame-graph-2026-09-14, m150-tint-route-side-2026-09-15, m151-doorstep-frame-2026-09-15, m159-readout-resolution-2026-10-11, m168-escape-2026-09-19, m170-route-tint-both-sides-2026-09-19, m180-loudspeaker-masts-2026-09-23, m180-posters-2026-09-23, m181-neighbor-seal-2026-09-25, m185-home-block-fixed-2026-09-25, m189-quit-when-still-2026-09-23, m215-stacks-in-front-2026-09-27, m218-fire-on-facade-2026-09-27, m65-protesters-2026-09-11, m96-crying-takes-a-push-2026-09-23, merry-koala-burnt-building-2026-09-27, plush-moose-arrow-choice-2026-10-05, plush-moose-day13-arrow-2026-10-05, polite-tapir-cut-routes-2026-11-14, polite-tapir-density-2026-11-14, polite-tapir-units-recapture-2026-11-14, quiet-lynx-2026-10-11, roof-drawer-2026-11-04, scenery-drawers-2026-11-04, spry-magpie-2026-10-11, teal-trout-robber-side-2026-10-17, tear-every-sheet-2026-10-05, text-catalogue-2026-10-11, title-lr-2026-10-11, title-mode-name-2026-10-18, trailer-fixes-2026-10-17, two-lines-2026-10-10, walk-under-2026-10-10, web-dpr-cap-2026-10-12 |
 | Made from a changed checkout (`-dirty` in its name), which no commit holds. | 118.4 | 626 | archive/session-captures/2026-09-08, archive/session-captures/2026-09-09, archive/session-captures/2026-09-12, archive/session-captures/2026-09-19, m100-alley-wall-2026-09-12, m100-boom-2026-09-24, m100-inspection-2026-09-12, m108-finish-2026-09-23, m108-walker-stride-2026-09-11, m109-fallen-tree-context-2026-09-30, m109-water-main-context-2026-09-30, m131-flock-on-the-ground-2026-09-13, m139-crowd-atlas-2026-09-14, m149-atlases-2026-09-15, m168-escape-2026-09-19, m180-posters-2026-09-23, m96-dog-waits-2026-09-13, silky-rabbit-ground-frames-2026-10-02 |
+| Neither the folder nor a record that names it says which command or script makes it again. | 118.3 | 456 | (loose files), archive/session-captures/2026-09-05, archive/session-captures/2026-09-06, archive/session-captures/2026-09-08, archive/session-captures/2026-09-10, archive/session-captures/2026-09-11, archive/session-captures/2026-09-12, art-checks-2026-11-07, azure-beaver-scenes-2026-10-05, bollards-2026-10-10, bollards-2026-10-11, building-burns-2026-09-27, burnt-door-2026-10-11, car-front-2026-10-11, chalk-in-alley-2026-10-11, dead-zone-2026-10-10, enhanced-game-icon-2026-09-23, event-drawer-2026-11-04, front-drawer-2026-11-04, frosty-stork-player-cue-bounds-2026-09-26, halo-behind-2026-10-11, heading-both-sides-2026-09-27, home-door-no-window-2026-09-23, home-no-fire-escape-2026-09-24, hut-exit-frame-2026-09-27, m100-alley-wall-2026-09-12, m100-chalk-mark-svg-2026-09-24, m105-degradation-2026-09-11, m109-fallen-tree-context-2026-09-30, m109-roof-context-2026-09-30, m109-water-main-context-2026-09-30, m112-escape-graphics-2026-09-12, m116-storefronts-2026-09-12, m117-visible-decay-2026-09-12, m118-crash-bodies-2026-09-12, m124-skip-flag-2026-09-14, m129-spent-park-closed-2026-09-25, m129-the-four-rules-2026-09-14, m138-readout-columns-2026-09-14, m139-crowd-atlas-2026-09-14, m140-crowd-motion-skip-2026-09-14, m141-physics-tick-30-2026-09-14, m145-route-kerb-tint-2026-09-14, m148-frame-graph-2026-09-14, m150-tint-route-side-2026-09-15, m151-doorstep-frame-2026-09-15, m159-readout-resolution-2026-10-11, m168-escape-2026-09-19, m170-route-tint-both-sides-2026-09-19, m180-loudspeaker-masts-2026-09-23, m180-posters-2026-09-23, m181-neighbor-seal-2026-09-25, m185-home-block-fixed-2026-09-25, m189-quit-when-still-2026-09-23, m215-stacks-in-front-2026-09-27, m218-fire-on-facade-2026-09-27, m65-protesters-2026-09-11, m96-crying-takes-a-push-2026-09-23, merry-koala-burnt-building-2026-09-27, plush-moose-arrow-choice-2026-10-05, plush-moose-day13-arrow-2026-10-05, polite-tapir-cut-routes-2026-11-14, polite-tapir-density-2026-11-14, polite-tapir-units-recapture-2026-11-14, quiet-lynx-2026-10-11, roof-drawer-2026-11-04, scenery-drawers-2026-11-04, spry-magpie-2026-10-11, teal-trout-robber-side-2026-10-17, tear-every-sheet-2026-10-05, text-catalogue-2026-10-11, title-lr-2026-10-11, title-mode-name-2026-10-18, trailer-fixes-2026-10-17, two-lines-2026-10-10, walk-under-2026-10-10, web-dpr-cap-2026-10-12 |
+| Made from a changed checkout (`-dirty` in the log beside it), which no commit holds. | 102.4 | 378 | archive/session-captures/2026-09-12, cozy-finch-no-arrows-2026-11-28, curly-trout-glow-line-pause-2026-12-08, m100-map-edge-entries-2026-09-13, m100-mouse-turn-2026-09-24, m120-map-edge-2026-09-13, m121-halo-follows-owner-2026-09-13, m130-car-halo-anchor-2026-09-13, m135-route-lines-2026-09-13, m152-car-teleport-2026-09-15, m159-entity-performance-2026-09-26, m170-route-tint-both-sides-2026-09-19, m176-loose-dog-loud-2026-09-20, m178-gates-let-her-out-alive-2026-09-20, m56-guard-turn-2026-09-24, speckled-egret-crosswalk-2026-11-29, speckled-ibis-turn-back-walks-2026-11-30, still-watch-detained-2026-09-24 |
 | The folder holds an image model's output, which no script makes again, and which of its other files are derived from that is not settled. | 63.3 | 471 | comic-carrying-redraw-2026-09-12, comic-carrying-strides-2026-09-12, comic-pushing-strides-2026-09-12, sidewalk-continuity-2026-09-12, stroller-hidden-handle-2026-10-07, style-transfer-eight-directions-2026-09-10, style-transfer-litter-2026-09-12, style-transfer-player-family-2026-09-12 |
 | Read: made with a change to the game that was not kept | 16.5 | 54 | brisk-marmot-the-raised-hand-2026-12-05, calm-walrus-escape-end-2026-11-25, carried-cue-height-2026-10-18, coral-marmot-boom-arm-2026-12-01, cozy-lynx-mast-2026-10-11, gatehouse-2026-10-03, lilac-marten-total-time-2026-11-25, merry-koala-arrow-on-burnt-building-2026-10-03, merry-lark-park-spoiled-in-sight-2026-12-04, minty-quail-cordon-busker-2026-10-31, no-one-tile-buildings-2026-12-03, plush-marten-park-cordon-2026-10-11, plush-marten-walked-out-2026-10-11, sandy-egret-arrow-on-door-2026-10-03, sandy-egret-fire-whole-building-2026-10-03, tall-llama-task-line-and-day-8-line-2026-12-04, yeller-met-2026-10-11 |
 | A frame record, which the list of what stays names. | 16.4 | 80 | merry-walrus-neighbor-rest-2026-12-02, merry-walrus-park-cordon-2026-12-02, polite-plover-crowd-step-2026-12-01, polite-plover-slow-frames-2026-12-01 |
 | Read: only a record speaks of how it was made | 13.1 | 66 | (loose files), archive/session-captures/2026-09-08, archive/session-captures/2026-09-12, m106-districts-2026-09-11, m113-inspection-2026-09-11, m129-walked-sidewalk-walls-2026-09-19, m200-region-wall-guards-2026-09-25, m203-back-front-windows-2026-09-25, m203-roof-cases-2026-09-27 |
-| Read: the committed probe is not the one that made every stream | 12.6 | 10 | m159-entity-performance-2026-09-26 |
 | Read: its sheet was put together by a scratch script that was not kept | 9.1 | 27 | building-fronts-redrawn-2026-09-23 |
 | Read: no paper says how its script is run | 8.9 | 34 | burst-main-redraw-2026-09-23, m196-roadblock-end-on-2026-09-25, svg-rework-animals-2026-09-23, svg-rework-obstructions-2026-09-23 |
-| Read: the pictures of before are from a changed checkout | 8.6 | 42 | m120-map-edge-2026-09-13 |
+| Read: the pictures of before are from a changed checkout | 8.1 | 38 | m120-map-edge-2026-09-13 |
 | Read: the side before needs probes changed by hand | 6.4 | 24 | minty-quail-crowd-yields-2026-10-31 |
-| Read: made from a checkout with changes that no commit is said to hold | 5.3 | 29 | curly-trout-glow-line-pause-2026-12-08, home-windows-all-the-way-2026-12-04, merry-raven-home-front-exterior-2026-12-03, speckled-ibis-turn-back-walks-2026-11-30, wrong-way-bubble-2026-12-03 |
+| Read: the evidence for a choice of the player's | 4.9 | 14 | teal-trout-2026-10-11 |
+| Read: made from a checkout with changes that no commit is said to hold | 4.5 | 24 | home-windows-all-the-way-2026-12-04, merry-raven-home-front-exterior-2026-12-03, speckled-ibis-turn-back-walks-2026-11-30, wrong-way-bubble-2026-12-03 |
+| Read: the bursts the player judges the framing by | 4.5 | 9 | grassy-beaver-loss-shown-2026-11-26 |
 | Read: it says itself that it records no command | 4.1 | 25 | busy-raven-scenes-2026-10-04, mossy-hawk-smooth-turn-2026-10-10, winnable-escape-2026-10-19 |
 | Read: artwork the player turned down | 4.0 | 40 | m100-vent-pipe-2026-09-24 |
+| Read: what the player judges the board's fork on | 3.3 | 6 | feathery-sparrow-dog-stop-2026-12-12 |
+| Read: stills whose reading is left to the player's eye | 2.9 | 8 | dotted-hare-glow-cross-plans-2026-12-07 |
 | Read: its sheets are from a scratch script that was not kept | 2.7 | 8 | striped-newt-sidewalk-blocked-2026-12-08 |
 | Read: what was put before the player, with what they did not pick | 2.5 | 9 | golden-magpie-mother-looks-ahead-2026-12-14 |
+| Read: the sheet the player judges her words by | 1.7 | 6 | leafy-goose-her-words-sheet-2026-12-10 |
 | Read: the lines drawn over its frames are not from a script | 1.5 | 1 | merry-lark-day-two-route-repeats-day-one-2026-12-04 |
 | Read: the walk of its stills is not written as a command | 1.4 | 10 | amber-plover-tags-on-walls-2026-12-14 |
 | Read: options put before the player | 1.3 | 6 | cozy-raven-crane-closure-2026-12-02 |
@@ -900,17 +906,22 @@ Each stays until somebody settles it.
 | Read: made from a working tree, with no commit named | 1.0 | 3 | breezy-hawk-neighbor-goes-in-2026-12-01 |
 | Read: one of the commits it names is nowhere | 0.8 | 6 | gentle-badger-quiet-ground-2026-12-11 |
 | Read: candidates put before the player | 0.8 | 12 | pelican-diagonals-2026-10-07 |
+| Read: stills that raise a question for the player's eye | 0.8 | 3 | sunny-tapir-glow-line-2026-12-07 |
 | Read: pictures put before the player in a review item | 0.8 | 5 | calm-pelican-camera-edge-2026-10-10, calm-pelican-se-far-foot-2026-10-10 |
 | Read: its sheet is from a scratch project that was not kept | 0.7 | 6 | crisp-beaver-works-fence-2026-11-29 |
 | Read: two versions of the robber's side put before the player | 0.6 | 4 | teal-trout-views-2026-10-17 |
-| Read: sheet_2.png is what was put before the player, with what they turned down; the rest has its script | 0.3 | 1 | resistance-logo-2026-12-14 |
+| Read: drafts made for the player to judge before any code | 0.5 | 7 | brisk-marmot-first-picture-2026-12-05 |
+| Read: a review sheet of art before it was used | 0.4 | 1 | policeman-on-foot-2026-10-05 |
+| Read: review-sheet.png is a review sheet of art; the bursts have their command; its run's folder names the commit | 0.4 | 2 | m100-two-frame-effects-2026-09-24, m100-vent-grate-2026-09-24 |
+| Read: sheet_2.png is what was put before the player, with what they turned down; the rest has its script; its papers name a commit | 0.3 | 1 | resistance-logo-2026-12-14 |
+| Read: a review sheet delivered to the player | 0.2 | 3 | teal-trout-poses-2026-10-11 |
 | Read: its probes were throwaway | 0.1 | 1 | curly-puffin-plans-2026-12-07 |
-| Read: its run is from a changed checkout | 0.1 | 2 | archive/session-captures/2026-09-12 |
+| Read: two versions delivered to the player | 0.1 | 8 | teal-trout-robber-walk-2026-10-17 |
 | Read: its bundle is read by stroller-hidden-handle-2026-10-07/register.py | 0.1 | 9 | stroller-view-assignment-2026-09-12 |
-| Read: look-sheet.png is from a scratch scene that was not kept; the rest has its commands | 0.1 | 1 | speckled-egret-crosswalk-2026-11-29 |
 | Read: drafts put before the player | 0.1 | 2 | breezy-gecko-crafted-house-2026-11-07 |
+| Read: a review sheet of art | 0.0 | 2 | m108-walker-stride-2026-09-11 |
 | Read: a prototype made after the player's reference and annotation | 0.0 | 17 | m158-stair-tile-prototype-2026-09-19 |
-| Read: the car_ pictures are read by golden-magpie-blender-mother-2026-12-13/compose.py; the rest has its script | 0.0 | 5 | rosy-dolphin-blender-car-2026-12-13 |
+| Read: the car_ pictures are read by golden-magpie-blender-mother-2026-12-13/compose.py; the rest has its script; its papers name a commit | 0.0 | 5 | rosy-dolphin-blender-car-2026-12-13 |
 
 ## Links to rewrite when the files go
 
@@ -932,25 +943,24 @@ Papers that stay and link files that go:
 | m226-unannounced-arrivals-2026-10-07/README.md | 2 |
 | polite-rabbit-walls-2026-10-04/README.md | 4 |
 | silky-rabbit-ground-frames-2026-10-02/README.md | 2 |
-| teal-trout-2026-10-11/README.md | 14 |
 | teal-trout-wired-2026-10-17/README.md | 4 |
 
-READMEs whose footprint line counts files that go, which `tools/check_evidence_folders.py` fails until the line is rewritten: brisk-toad-blender-delivery-van-2026-12-14/README.md, brisk-toad-fire-truck-ladder-2026-12-14/README.md, curly-koala-still-view-2026-12-13/README.md, dotted-hare-glow-cross-plans-2026-12-07/README.md, feathery-sparrow-dog-stop-2026-12-12/README.md, m159-crowd-tick-2026-10-11/README.md, resistance-logo-2026-12-14/README.md, silver-bison-van-2026-12-14/README.md, tawny-moose-unwalked-boxes-2026-12-12/README.md.
+READMEs whose footprint line counts files that go, which `tools/check_evidence_folders.py` fails until the line is rewritten: brisk-toad-blender-delivery-van-2026-12-14/README.md, brisk-toad-fire-truck-ladder-2026-12-14/README.md, curly-koala-still-view-2026-12-13/README.md, m159-crowd-tick-2026-10-11/README.md, resistance-logo-2026-12-14/README.md, silver-bison-van-2026-12-14/README.md, tawny-moose-unwalked-boxes-2026-12-12/README.md.
 
 ## Sums
 
 | what | MB | files |
 |---|---:|---:|
-| named | 804.6 | 10864 |
-| goes | 467.8 | 1758 |
-| doubt | 422.2 | 2110 |
+| named | 804.6 | 10866 |
+| doubt | 530.0 | 2531 |
+| goes | 360.0 | 1337 |
 | player | 209.2 | 1035 |
-| young | 48.1 | 355 |
+| young | 48.1 | 353 |
 | rejected | 47.0 | 399 |
 | small | 9.3 | 1727 |
 | source | 4.0 | 717 |
 | input | 1.7 | 66 |
 | docs/evidence now | 2014.1 | 19031 |
-| docs/evidence after | 1546.3 | 17273 |
+| docs/evidence after | 1654.1 | 17694 |
 | a full checkout now | 2140.2 | 43256 |
-| a full checkout after | 1672.4 | 41498 |
+| a full checkout after | 1780.2 | 41919 |
