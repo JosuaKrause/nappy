@@ -244,23 +244,44 @@ const STAYS: &[(Kind, f64)] = &[
 /// Every room of a kind. **`mirrored` are the same rooms in the same order the other way round**, for the homes
 /// on the other side of a house's stairs; a covered window and one with a machine have no side.
 pub fn rooms(kind: Kind, mirrored: bool) -> Vec<Room> {
-    todo!()
+    let other = MIRRORED.iter().find(|(of, _)| *of == kind);
+    let (_, rows) = match other {
+        Some(row) if mirrored => row,
+        _ => ROOMS
+            .iter()
+            .find(|(of, _)| *of == kind)
+            .expect("every kind has its rooms"),
+    };
+    made(rows)
 }
 
 /// The rooms of the same kind and the same way round as the one whose windows show `looks`, that one among
 /// them.
 pub fn of_the_kind_of(looks: &[Look]) -> Vec<Room> {
-    todo!()
+    for &(_, rows) in ROOMS.iter().chain(MIRRORED) {
+        let rooms_of_it = made(rows);
+        let found = rooms_of_it.iter().any(|room| {
+            room.looks().len() == looks.len() && room.looks()[0].dark() == looks[0].dark()
+        });
+        if found {
+            return rooms_of_it;
+        }
+    }
+    Vec::new()
 }
 
 /// The rooms with tall windows, which stand on upper floors alone.
 pub fn tall_rooms() -> Vec<Room> {
-    todo!()
+    made(TALL_ROOMS)
 }
 
 /// The share of a column's windows, over each other, that show the column's kind of room, 0 to 1.
 pub fn stays_in_its_column(kind: Kind) -> f64 {
-    todo!()
+    STAYS
+        .iter()
+        .find(|(of, _)| *of == kind)
+        .expect("every kind says how strongly it stands in its column")
+        .1
 }
 
 /// What a window shows: the picture with its lamp on, and the one with it off.
@@ -272,15 +293,18 @@ pub struct Look {
 
 impl Look {
     pub fn new(lit_look: city_kit::WindowLook, dark_look: city_kit::WindowLook) -> Self {
-        todo!()
+        Self {
+            lit: lit_look,
+            dark: dark_look,
+        }
     }
 
     pub fn lit(&self) -> city_kit::WindowLook {
-        todo!()
+        self.lit
     }
 
     pub fn dark(&self) -> city_kit::WindowLook {
-        todo!()
+        self.dark
     }
 }
 
@@ -292,12 +316,24 @@ pub struct Room {
 
 impl Room {
     pub fn new(looks_of_it: &[Look]) -> Self {
-        todo!()
+        Self {
+            looks: looks_of_it.to_vec(),
+        }
     }
 
     /// Its windows from the west, one a bay. Two of them show one room, so they stand beside each other in this
     /// order, and their light goes on and off together.
     pub fn looks(&self) -> &[Look] {
-        todo!()
+        &self.looks
     }
+}
+
+/// The rooms of a table's rows.
+fn made(rows: &[&[&[city_kit::WindowLook]]]) -> Vec<Room> {
+    rows.iter()
+        .map(|row| {
+            let looks: Vec<Look> = row.iter().map(|pair| Look::new(pair[0], pair[1])).collect();
+            Room::new(&looks)
+        })
+        .collect()
 }

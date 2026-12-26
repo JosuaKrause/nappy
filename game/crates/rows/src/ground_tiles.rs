@@ -147,5 +147,8 @@ pub const ROUTE_KERB_TWIN: &[(i64, i64)] = &[
 
 /// The tinted twin for a kerb source, or -1 if `source` is not one of `ROUTE_KERB_SOURCES`.
 pub fn route_twin_of(source: i64) -> i64 {
-    todo!()
+    ROUTE_KERB_TWIN
+        .iter()
+        .find(|(kerb, _)| *kerb == source)
+        .map_or(-1, |&(_, twin)| twin)
 }
