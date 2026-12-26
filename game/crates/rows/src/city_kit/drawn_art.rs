@@ -8,6 +8,13 @@ use std::rc::Rc;
 
 use base::{Json, Rect, Vec2};
 
+/// Every look a window has, in the order of the enum, for the tests of what deals and moves windows.
+pub(crate) fn every_window_look() -> Vec<super::WindowLook> {
+    let mut looks: Vec<super::WindowLook> = super::WINDOWS.iter().map(|&(look, _)| look).collect();
+    looks.sort();
+    looks
+}
+
 const ART: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../art/");
 
 /// One picture, four bytes a pixel, red, green, blue and alpha, row by row from the top.

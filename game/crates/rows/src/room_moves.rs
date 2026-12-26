@@ -321,3 +321,6 @@ impl Piece {
         self.corner
     }
 }
+
+#[cfg(test)]
+mod tests;

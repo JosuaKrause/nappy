@@ -337,3 +337,6 @@ fn made(rows: &[&[&[city_kit::WindowLook]]]) -> Vec<Room> {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests;

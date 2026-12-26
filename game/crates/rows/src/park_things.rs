@@ -478,3 +478,6 @@ fn point(region: &str, table: &[(&str, Vec2)]) -> Vec2 {
     }
     ground_of(found, table)
 }
+
+#[cfg(test)]
+mod tests;

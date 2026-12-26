@@ -537,10 +537,8 @@ fn a_sheet_hangs_where_there_is_room() {
         between.bare_east() + between.bare_west() >= WALL_FOR_A_SHEET,
         "a sheet hangs between two windows"
     );
-    assert!(
-        WALL_FOR_A_SHEET >= SHEET_HALF * 2.0 && SHEETS_APART >= SHEET_HALF * 2.0,
-        "a sheet has the wall it covers, and two beside each other do not touch"
-    );
+    // A sheet has the wall it covers, and two beside each other do not touch: settings alone, so the build holds it.
+    const { assert!(WALL_FOR_A_SHEET >= SHEET_HALF * 2.0 && SHEETS_APART >= SHEET_HALF * 2.0) };
     for door in doors() {
         assert!(
             door.sheet_places().is_empty(),
