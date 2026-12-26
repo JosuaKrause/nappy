@@ -11,7 +11,7 @@
     "parent": "mother",
     "player": {"at":"start","facing":"east"},
     "task": {"mark":"mark"},
-    "posters": [{"at":[3376,2514],"kind":"leader"},{"at":[3536,2514],"kind":"leader"}],
+    "posters": [{"at":[3408,2514],"kind":"leader"},{"at":[3536,2514],"kind":"leader"}],
     "actors": [
       {"name":"car_1","kind":"car","at":[3824,2601.64],"direction":"north","speed":171.45},
       {"name":"walker_1","kind":"walker","at":[3837.12,2506],"direction":"west","speed":51.7306},
@@ -43,8 +43,8 @@
     }
   },
   "playback": {
-    "walk": "1.73@86@0.34n0.45s3.22w3.39n0.44w2.19n1.48w",
-    "duration": 13.36,
+    "walk": "1.73@86@0.34n0.45s3.22w3.39n0.44w2.19n",
+    "duration": 11.96,
     "capture_at": 10.55,
     "observations": [
       {"tick":1,"subject":"mark","condition":"offered"},
@@ -56,8 +56,8 @@
       {"tick":69,"subject":"task","condition":"off_screen"},
       {"tick":69,"subject":"rider","condition":"beyond","at":"mark","distance":540},
       {"tick":69,"subject":"rider","condition":"near","at":"mark","distance":836},
-      {"tick":396,"subject":"task","condition":"done"},
-      {"tick":365,"subject":"row:cat_dash","condition":"appeared"},
+      {"tick":354,"subject":"task","condition":"done"},
+      {"tick":354,"subject":"row:cat_dash","condition":"appeared"},
       {"subject":"player","condition":"crowd","walkers":2,"cars":1}
     ]
   },

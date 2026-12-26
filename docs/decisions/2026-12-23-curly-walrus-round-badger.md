@@ -37,6 +37,12 @@ On every one of the 210 days as many streets are shut whole as before, and no pe
 11, and one fence stands where a main did) and burnt-out cars from day 4 (34 of 34). Of the alleys no way leads into, 6 were cut off by fences and 4 are; of the
 courtyards, 1 and none.
 
+**Since a fallen house front lies before its house** (the record silver-moose), the same count gives 83 fences on days 1 to 3 and 115 later, on 126
+days; before a door 10 and none, across a mouth 7 and none; 71 burst mains on pedestrian streets on days 1 to 3, 10 before a door and 10 across a
+mouth; and the same 25,166 streets shut whole, with none open that was shut. What the days before the fourth have of it is the doors of the dealt fronts alone, which stand in other bays, so
+on days 1 to 3 a main stands in 26 places where a fence did, and a fence in one where a main did. Later a front with no house to fall from gives its street to
+burnt-out cars (23), a fence (8), a main (7) or a barricade (1), and 67 streets of burnt-out cars take a main (47) or a fence (20).
+
 **Why it stands before a door on days 1 to 3 and never later.** The search moves the fence along its street to a place that leaves the ways in open, and where there is none
 asks for another picture, which it moves in the same way since #2797. From day 4 on burnt-out cars, short along the street, have such a place on every street the fence has
 none on. On days 1 to 3 a pedestrian street has the burst main alone for that, which is longer than the fence: a street 320 px long with its door in the middle has no place for

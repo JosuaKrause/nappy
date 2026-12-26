@@ -7,8 +7,8 @@ extends EventLook
 ##
 ## **Its picture is on those nodes alone**, so a row drawn so is a silent one: a halo and the picture of what ended a day are
 ## traced from the event's own drawing, and here there is none. Its long shadow is the event's, one picture, where it has one
-## (`StreetLoop.Loop.shadow()`): the fence round street works does, the burst water main does not ("don't draw a shadow for water main
-## breaks", PLAYTEST-66).
+## (`StreetLoop.Loop.shadow()`): the fence round street works and a fallen house front do, the burst water main does not ("don't draw a
+## shadow for water main breaks", PLAYTEST-66).
 
 
 ## A node one part of it is on.
@@ -23,6 +23,7 @@ class Laid extends Node2D:
 		_part = part
 		_picture = part.picture_at(0.0)
 		material = drawer.material_of(_picture)
+		modulate = part.color()
 		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 	## Shows the picture at `seconds` on the thing's own clock, drawn again only when it is another one.

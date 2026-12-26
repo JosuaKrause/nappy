@@ -121,6 +121,9 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 			pages[picture] = driving.page() if driving != null else EventPictures.ATLAS_GROUP
 			if look == EventDef.Look.CAR_ACCIDENT:
 				pages[picture] = CarCrash.PAGE
+			elif look == EventDef.Look.COLLAPSED_FRONTAGE:
+				# The heaps of every wall and color, beside what is left of their houses.
+				pages[picture] = StreetLoop.FALLS_PAGE
 		for standing in VehicleKit.standing_as(look):
 			for picture in standing.standing_pictures():
 				pages[picture] = standing.page()
@@ -133,7 +136,7 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 					pages[picture] = SiteCrew.PAGE if look == EventDef.Look.ROADWORKS else SidewalkPeople.PAGE
 		for its in BarrierKit.drawn_as(look):
 			pages[its.picture()] = BarrierKit.PAGE
-		if StreetLoop.drawn_as(look) != null:
+		if StreetLoop.drawn_as(look) != null and look != EventDef.Look.COLLAPSED_FRONTAGE:
 			# The water of each street is a page of its own, named for it, and what stands still beside it is one page. What
 			# never moves is on the page of the lamps and bollards it stands among.
 			for runs_up: bool in [false, true]:

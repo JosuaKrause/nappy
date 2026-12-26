@@ -1,12 +1,12 @@
 class_name StreetLoop
 extends RefCounted
 ## **What shuts a street from house to house, rendered from a model**, one row a thing (`of()`): the burst water main, whose water
-## never stands still, and the fence round street works, which has nothing that moves. A row says how
+## never stands still, and what has nothing that moves: the fence round street works and the heap of a fallen house front. A row says how
 ## long the ground it shuts is along its street, and for each of the four streets it may stand on, one running across the
 ## screen or up it, with a road or without one, the parts it is drawn in (`Loop.parts()`): what stands still, a picture each or a piece
 ## of one, and what moves, a loop of pictures no larger than it needs; and its long shadow where it has one. The pictures are at
-## 25 px to a metre, beside her (`art/illustrated/burst-water-main/`, `art/illustrated/works-fence/`; `docs/GRAPHICS.md`, "The burst
-## water main" and "The fence round street works").
+## 25 px to a metre, beside her (`art/illustrated/burst-water-main/`, `art/illustrated/works-fence/`, `art/illustrated/house-falls/`;
+## `docs/GRAPHICS.md`, "The burst water main" and "The fence round street works", `docs/VISUALS.md`, "A fallen house front").
 ##
 ## **Its place is the middle of the ground it shuts**: a rectangle as wide as its street, from the outer foot of one row of
 ## barricades to the outer foot of the other (`half_extents()`), so that nobody walks through a barricade.
@@ -51,6 +51,7 @@ class Part extends RefCounted:
 	var _pictures: Array[String]
 	var _middle: Vector2
 	var _piece: StreetFilling.Piece
+	var _color := Color.WHITE
 
 	func _init(pictures_of_it: Array[String], on_the_picture: Vector2, piece_of_it: StreetFilling.Piece) -> void:
 		_pictures = pictures_of_it
@@ -62,6 +63,14 @@ class Part extends RefCounted:
 
 	func moves() -> bool:
 		return _pictures.size() > 1
+
+	## The same part laid in `color`, which its picture is multiplied by.
+	func in_the_color(color: Color) -> Part:
+		_color = color
+		return self
+
+	func color() -> Color:
+		return _color
 
 	## The picture at `seconds` on the thing's own clock, from 0.
 	func picture_at(seconds: float) -> String:
@@ -135,6 +144,22 @@ func _init(look_of_it: EventDef.Look, icon_of_it: String, long_across: float, lo
 	_loops = loops
 
 
+## A fallen house front (`WallFall`): how long its heap is along a street running across and along one running up, less the bricks that
+## lie loose round it, which she steps over; where the middle of the street lies on each heap's picture and on its shadow's, by the wall
+## that fell; and how far below that it is sorted. The page all pictures of a fall are on, a house's gap among them.
+const FALLS_PAGE := &"house_falls"
+const _FALLS_FOLDER := "illustrated/house-falls/"
+const _HEAP_ACROSS := 128.0
+const _HEAP_UP := 84.0
+const _HEAP_FOOT_ACROSS := 118.0
+const _HEAP_FOOT_UP := 24.0
+const _HEAPS := {
+	WallFall.Wall.NORTH: [Vector2(89.0, 124.0), Vector2(90.0, 122.0)],
+	WallFall.Wall.SOUTH: [Vector2(88.0, 139.0), Vector2(89.0, 122.0)],
+	WallFall.Wall.WEST: [Vector2(146.0, 71.0), Vector2(148.0, 55.0)],
+	WallFall.Wall.EAST: [Vector2(146.0, 71.0), Vector2(157.0, 55.0)],
+}
+
 static var _every: Dictionary[StringName, StreetLoop] = _make_all()
 
 
@@ -142,7 +167,7 @@ static func _make_all() -> Dictionary[StringName, StreetLoop]:
 	# It stands on a street with no road alone, so one picture serves both kinds.
 	var across := _the_fence_across()
 	var up := Loop.new([Part.new([_FENCE_FOLDER + "up"], Vector2(144.0, 81.0), _whole(24.0))], _FENCE_FOLDER + "up_shadow", Vector2(170.0, 49.0))
-	return {
+	var every: Dictionary[StringName, StreetLoop] = {
 		&"works_fence": StreetLoop.new(EventDef.Look.WORKS_FENCE, _FENCE_FOLDER + "icon", _FENCE_ACROSS, _FENCE_UP, [across, up, across, up]),
 		&"burst_water_main": StreetLoop.new(EventDef.Look.BURST_MAIN, _FOLDER + "icon", _MAIN_ACROSS, _MAIN_UP, [
 			_main("across", Vector2(86.0, 67.0), false),
@@ -151,6 +176,29 @@ static func _make_all() -> Dictionary[StringName, StreetLoop]:
 			_main("paved_up", Vector2(79.0, 64.0), true),
 		]),
 	}
+	for wall: WallFall.Wall in _HEAPS:
+		for bricks in Palette.colors_of_brick():
+			every[WallFall.heap_of(wall, bricks)] = _a_heap(wall, bricks)
+	return every
+
+
+## The heap of a fallen `wall` in the color `bricks`. It fits only a street that runs before that wall; on the other kind it is the heap
+## of the wall that would face it there, so that a row nobody has a house for still shuts either street.
+static func _a_heap(wall: WallFall.Wall, bricks: int) -> StreetLoop:
+	var is_across := wall in [WallFall.Wall.NORTH, WallFall.Wall.SOUTH]
+	var across := _heap_of(wall if is_across else WallFall.Wall.NORTH, bricks, _HEAP_FOOT_ACROSS)
+	var up := _heap_of(WallFall.Wall.WEST if is_across else wall, bricks, _HEAP_FOOT_UP)
+	return StreetLoop.new(EventDef.Look.COLLAPSED_FRONTAGE, _FALLS_FOLDER + "icon", _HEAP_ACROSS, _HEAP_UP, [across, up, across, up])
+
+
+## Its bricks in the color of the wall they come off, and over them everything that is no brick.
+static func _heap_of(wall: WallFall.Wall, bricks: int, foot: float) -> Loop:
+	var named := "heap_front_" + WallFall.word_for(wall)
+	var middle: Vector2 = _HEAPS[wall][0]
+	return Loop.new([
+		Part.new([_FALLS_FOLDER + named + "_bricks"], middle, _whole(foot)).in_the_color(Palette.building_wall(bricks)),
+		Part.new([_FALLS_FOLDER + named + "_rest"], middle, _whole(foot)),
+	], _FALLS_FOLDER + named + "_shadow", _HEAPS[wall][1] as Vector2)
 
 
 ## The burst water main on the street `named`: the hole it washed out, whose picture has the middle of the shut ground at
@@ -212,7 +260,18 @@ static func of(thing: StringName) -> StreetLoop:
 	return _every[thing]
 
 
-## The row the game draws `look_of_it` from, or null for a look that is drawn another way.
+## Every picture `look_of_it` is drawn from in the street, whichever of its rows stands there.
+static func pictures_of(look_of_it: EventDef.Look) -> Array[String]:
+	var found: Array[String] = []
+	for loop: StreetLoop in _every.values():
+		if loop._look == look_of_it:
+			for named in loop._pictures_in_the_street():
+				if not named in found:
+					found.append(named)
+	return found
+
+
+## The row the game draws `look_of_it` from, the first of them where it has several, or null for a look that is drawn another way.
 static func drawn_as(look_of_it: EventDef.Look) -> StreetLoop:
 	for thing in _every:
 		if _every[thing]._look == look_of_it:
@@ -232,14 +291,14 @@ func on_a_street(runs_up: bool, is_paved: bool) -> Loop:
 
 
 ## The picture that stands for it in a thought bubble and in a badge, in its colors on the events' own page: the hole with its
-## water, one panel of the fence with its banner and its plate. Those lay every picture as it is on its page, and no picture of
+## water, one panel of the fence with its banner and its plate, the heap of a fallen front. Those lay every picture as it is on its page, and no picture of
 ## numbers is one that can be laid so.
 func icon() -> String:
 	return _icon
 
 
 ## Every picture it is drawn from in the street.
-func pictures() -> Array[String]:
+func _pictures_in_the_street() -> Array[String]:
 	var found: Array[String] = []
 	for loop in _loops:
 		found.append_array(loop.pictures())
