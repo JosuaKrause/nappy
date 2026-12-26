@@ -187,17 +187,23 @@ fn nobody_sets_out_over_the_road_it_comes_along() {
     assert!(share.comes_over(curb, Vec2::UP));
 }
 
-/// Half of the widest road ahead, and half of somebody on foot to the side.
+/// Somebody sets out over half of the widest road, 64 px, to each side of the middle of his way, 8 px wide to either
+/// side of it.
 #[test]
-fn the_crossing_is_a_road_wide_and_a_walker_narrow() {
+fn the_crossing_is_a_road_long_and_a_walker_narrow() {
     let mut share = RoadShare::default();
     let mut way = DrivenWay::new(&crowd_car());
     way.goes_straight(at(-200.0, 100.0), Vec2::RIGHT, 400.0);
     share.asks(&car(at(-200.0, 100.0), Vec2::RIGHT), &way);
-    let half_wide = crowd_car().half_extents(Vec2::RIGHT).y();
-    let reaches = 100.0 - half_wide + GRAZES;
-    assert!(share.comes_over(at(0.0, -28.0 + reaches), Vec2::DOWN));
-    assert!(!share.comes_over(at(0.0, -29.0 + reaches - 64.0 * 2.0), Vec2::DOWN));
+    let half = crowd_car().half_extents(Vec2::RIGHT);
+    // His ground reaches 64 px past its middle, itself 64 px on: it meets the car's side but for the pixel of a graze.
+    let first = 100.0 - half.y() + 1.0 - 128.0;
+    assert!(share.comes_over(at(0.0, first + 0.5), Vec2::DOWN));
+    assert!(!share.comes_over(at(0.0, first - 0.5), Vec2::DOWN));
+    // As far as the way goes and the car's nose and his own width past that.
+    let last = 200.0 + half.x() + 8.0;
+    assert!(share.comes_over(at(last - 0.5, 50.0), Vec2::DOWN));
+    assert!(!share.comes_over(at(last + 0.5, 50.0), Vec2::DOWN));
 }
 
 #[test]
@@ -268,4 +274,16 @@ fn a_vehicle_touches_her_where_its_front_or_side_would_reach_within_its_road() {
         way.stays_clear_of(&her, Vec2::ZERO, -1.0),
         "no piece begins within no road"
     );
+}
+
+/// One behind it that is within 12 px of touching it waits for it, however its way comes round to that car; one
+/// further back is in its way.
+#[test]
+fn one_behind_counts_as_beside_it_within_twelve_px() {
+    let mut way = straight(10.0);
+    way.goes_straight(Vec2::ZERO, Vec2::LEFT, 400.0);
+    let half = crowd_car().half_extents(Vec2::RIGHT);
+    let back = |gap: f64| told(&[car(at(-2.0 * half.x() - gap, 0.0), Vec2::RIGHT)]);
+    assert_eq!(back(11.0).room_along(&way, 500.0), f64::INFINITY);
+    assert!(back(13.0).room_along(&way, 500.0).is_finite());
 }

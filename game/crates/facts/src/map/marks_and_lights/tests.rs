@@ -485,3 +485,18 @@ fn a_single_street_has_none() {
     let roads = ThroughRoads::over(city.so_far(), Mover::vehicle(0.0));
     assert!(through(&roads).is_empty());
 }
+
+/// A lot as deep as it is wide is read as lying up the screen: its mouths are its top and bottom rows.
+#[test]
+fn a_square_alley_is_entered_from_above_and_below() {
+    let rows = vec!["#".repeat(12); 8];
+    let rows: Vec<&str> = rows.iter().map(String::as_str).collect();
+    let mut draft = CityDraft::drawn(&lattice(), &rows).expect("it is well drawn");
+    let alley = CellRect::new(4, 2, 3, 3);
+    draft.fill_rect(alley, TileType::Alley);
+    draft.add_alley(alley);
+    let by_hand: Vec<Cell> = [(4, 3), (5, 3), (6, 3), (4, 3), (5, 3), (6, 3)]
+        .map(|(x, y)| Cell::new(x, y))
+        .to_vec();
+    assert_eq!(ChalkMarks::new(draft.laid()).tiles(), by_hand);
+}

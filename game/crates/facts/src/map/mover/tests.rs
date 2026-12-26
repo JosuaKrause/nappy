@@ -207,3 +207,22 @@ fn the_record_is_laid_into_a_grid_and_what_lies_outside_it_is_left_out() {
     layer.lay_out(&mut ground, 3, 2, Mover::BODIES_THAT_STAY, 5);
     assert_eq!(ground, [0, 0, 0, 0, 7, 5]);
 }
+
+#[test]
+fn a_new_day_lets_every_body_go() {
+    let lattice = lattice();
+    let mut layer = BlockedLayer::default();
+    let tiles = cells(&[(2, 2), (3, 2)]);
+    let shut = ShutLanes::under(&lattice, &tiles);
+    assert!(!shut.up().is_empty() && !shut.across().is_empty());
+    layer.obstruct(BodyOwner::Garbage(1), &tiles, Some(&shut), false);
+    layer.obstruct(BodyOwner::Garbage(2), &tiles, Some(&shut), true);
+    layer.clear_bodies();
+    for tile in tiles.iter().chain(shut.up()).chain(shut.across()) {
+        assert!(!layer.blocks(*tile, Mover::ON_RECORD), "{tile:?}");
+    }
+    assert!(layer.todays_body_tiles().is_empty());
+    // And the same owner is recorded afresh.
+    layer.obstruct(BodyOwner::Garbage(2), &tiles, None, false);
+    assert!(layer.blocks(tiles[0], Mover::BODIES_THAT_STAY));
+}
