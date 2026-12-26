@@ -219,6 +219,14 @@ const _WALLS: Array[Color] = [
 	Color("9a7a50"), Color("9a6a55"), Color("937c68"),
 ]
 
+## Which of the colors of brick (`building_wall()`) a building variant index has, from 0.
+static func color_of_brick(variant: int) -> int:
+	return posmod(variant, _WALLS.size())
+
+## How many colors of brick there are.
+static func colors_of_brick() -> int:
+	return _WALLS.size()
+
 ## The colour of a house's bricks for a building variant index.
 static func building_wall(variant: int) -> Color:
 	return _WALLS[posmod(variant, _WALLS.size())]

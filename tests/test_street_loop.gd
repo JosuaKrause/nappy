@@ -1,8 +1,9 @@
 extends RefCounted
 ## `StreetLoop`: what shuts a street from house to house, one row a thing: the burst water main, whose water never stands
-## still, and the fence round street works, which has a shadow and nothing that moves. Its pictures are the
-## atlas's (`AtlasTable`), which is data, so nothing is mocked. What goes away from the camera is cut by the
-## lines under its feet, which are read against its own picture.
+## still, and the fence round street works, which has a shadow and nothing that moves; and the shadow of a fallen
+## front's heap (`WallFall`), before each of the four walls. Its pictures are the atlas's (`AtlasTable`), which is
+## data, so nothing is mocked. What goes away from the camera is cut by the lines under its feet, which are read
+## against its own picture.
 
 const THINGS: Array[StringName] = [&"burst_water_main", &"works_fence"]
 const MAIN := &"burst_water_main"
@@ -17,7 +18,7 @@ func run(t: TestRunner) -> void:
 	_test_each_kind_of_street_has_a_hole_of_its_own(t)
 	_test_the_fence_shows_every_point_of_its_picture_once(t)
 	_test_the_fences_posts_are_cut_where_they_stand(t)
-	_test_the_fence_alone_has_a_shadow_and_it_is_on_a_page(t)
+	_test_the_fence_and_a_heap_have_a_shadow_and_it_is_on_a_page(t)
 
 func _loops_of(thing: StringName) -> Array[StreetLoop.Loop]:
 	var found: Array[StreetLoop.Loop] = []
@@ -115,7 +116,8 @@ func _test_it_stands_for_itself_by_a_small_picture_in_its_colors(t: TestRunner) 
 	var table := AtlasTable.baked()
 	for thing in THINGS:
 		var icon := StreetLoop.of(thing).icon()
-		t.check(table.has_region(StringName(icon)) and not icon in StreetLoop.of(thing).pictures(),
+		t.check(table.has_region(StringName(icon))
+				and not _loops_of(thing).any(func(loop: StreetLoop.Loop) -> bool: return icon in loop.pictures()),
 				"%s has a small picture of its own" % thing)
 		t.check(not table.has_region(StringName(AtlasLibrary.COLORS_OF % table.group_of(StringName(icon)))),
 				"%s is on a page of colors" % icon)
@@ -186,11 +188,20 @@ func _is_drawn_near(image: Image, outer: int, line: int) -> bool:
 			return true
 	return false
 
-func _test_the_fence_alone_has_a_shadow_and_it_is_on_a_page(t: TestRunner) -> void:
+func _test_the_fence_and_a_heap_have_a_shadow_and_it_is_on_a_page(t: TestRunner) -> void:
 	for loop in _loops_of(MAIN):
 		t.check(loop.shadow() == &"", "ground torn open casts none")
 	for runs_up: bool in [false, true]:
-		var loop := StreetLoop.of(FENCE).on_a_street(runs_up, true)
-		t.check(AtlasTable.baked().has_region(loop.shadow()), "%s is on a page" % loop.shadow())
-		var size := EventPictures.native_size(String(loop.shadow()))
-		t.check(Rect2(Vector2.ZERO, size).has_point(loop.middle_of_the_shadow()), "and the middle of the street is on it")
+		_has_its_shadow_on_a_page(t, FENCE, runs_up)
+	# A wall's heap lies on the street before it: north and south on one running across, west and east on one running up.
+	for wall: WallFall.Wall in WallFall.Wall.values():
+		_has_its_shadow_on_a_page(t, WallFall.heap_of(wall, 0), wall in [WallFall.Wall.WEST, WallFall.Wall.EAST])
+
+func _has_its_shadow_on_a_page(t: TestRunner, thing: StringName, runs_up: bool) -> void:
+	var loop := StreetLoop.of(thing).on_a_street(runs_up, true)
+	var named := loop.shadow()
+	var on_a_page := AtlasTable.baked().has_region(named)
+	t.check(on_a_page, "%s has a shadow on a page (%s)" % [thing, named])
+	if on_a_page:
+		var size := EventPictures.native_size(String(named))
+		t.check(Rect2(Vector2.ZERO, size).has_point(loop.middle_of_the_shadow()), "and the middle of its street is on it")

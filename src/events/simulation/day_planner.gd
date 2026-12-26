@@ -200,11 +200,13 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	# itself: a hard seal's segment is marked there as it is placed, so the catalogue never
 	# offers a candidate row that same ground (`docs/DECISIONS.md`, M100, "Events spawn inside a
 	# fully blocked street").
+	var falls := world.surroundings().fronts().falls() if SealPlanner.has_a_fall_on(world.rows(), day) else FallPlaces.new()
 	var seals := SealPlanner.plan_day(world.rows(), city_map, spec, tree,
 			world.run().calendar().day_rng(day, "seals"), boundary, city_map.held_streets(),
 			streets.tutorial_route(), region_plan.door_plans(), region_plan.wall_plans(),
 			world.surroundings().fronts().upper_windows(), world.surroundings().fronts().house_doors(),
-			streets.fire_streets())
+			streets.fire_streets(), falls)
+	world.surroundings().fronts().show_the_fallen(falls.fallen())
 	# What a mouth the day's tutorial route names a picture for took, in the run log: the picture, or the
 	# rolled soft pair where its tile was refused.
 	for note in SealPlanner.named_mouth_notes(city_map, seals, streets.tutorial_route(), day):
@@ -296,8 +298,10 @@ func calm_as_the_map_stands() -> CalmAreas:
 func _plan_the_escape_city(spec: DaySpec, rng: RandomNumberGenerator) -> Plan:
 	world.city_map().clear_day_holds()
 	var walk := FinalePlanner.route(world.city_map())
-	var result := Plan.new(plan_the_escape_city(world.rows(), world.city_map(), walk, rng, spec,
-			world.plan_builder(), true, world.trace()), walk, PackedVector2Array(), false)
+	var falls := world.surroundings().fronts().falls()
+	var placements := plan_the_escape_city(world.rows(), world.city_map(), walk, rng, spec, world.plan_builder(), true, world.trace(), falls)
+	world.surroundings().fronts().show_the_fallen(falls.fallen())
+	var result := Plan.new(placements, walk, PackedVector2Array(), false)
 	return result
 
 ## **What the escape puts in the city, on its walk `walk`**: each placed by the day's own code under
@@ -318,12 +322,15 @@ func _plan_the_escape_city(spec: DaySpec, rng: RandomNumberGenerator) -> Plan:
 ## `builder` makes every plan the dawn sites (`DawnContext.builder()`), and `populate_events` says
 ## whether the events are sited at all.
 ##
+## `falls` is every wall of the houses that stand which could lie in a street (`CityFronts.falls()`), or null for a map with no houses.
+##
 ## `trace` is where the dawn's draw writes its line for the run log (`EventScheduler.build_day()`).
 static func plan_the_escape_city(rows: EventCatalogue, map: CityMap, walk: FinalePlanner.Plan,
 		rng: RandomNumberGenerator, spec: DaySpec, builder: PlanBuilder,
-		populate_events := true, trace: RunTrace = null) -> Array[EventPlan]:
+		populate_events := true, trace: RunTrace = null, falls: FallPlaces = null) -> Array[EventPlan]:
 	var placements: Array[EventPlan] = []
-	var seals := SealPlanner.plan_day(rows, map, spec, walk, rng)
+	var none: Array[EventPlan] = []
+	var seals := SealPlanner.plan_day(rows, map, spec, walk, rng, {}, null, null, none, none, null, null, null, falls)
 	for seal in seals:
 		seal.stand_as_a_seal()
 	placements.append_array(seals)
