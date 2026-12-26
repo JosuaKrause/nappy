@@ -490,6 +490,24 @@ impl ParkFurniture {
     }
 }
 
+/// The places offered to the benches, by what lies before them.
+#[derive(Default)]
+struct Offered {
+    by_the_playground: Vec<ParkStanding>,
+    by_the_place: Vec<ParkStanding>,
+    by_a_path: Vec<ParkStanding>,
+}
+
+impl Offered {
+    /// Every place, in the order a bench still owed is looked for: by the place, the playground, then a path.
+    fn anywhere(&self) -> Vec<ParkStanding> {
+        let mut anywhere = self.by_the_place.clone();
+        anywhere.extend(self.by_the_playground.iter().cloned());
+        anywhere.extend(self.by_a_path.iter().cloned());
+        anywhere
+    }
+}
+
 /// One thing that stands: the middle of its foot, and what it is, by its name in `ParkThings.FEET`, or `BIN`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ParkStanding {
@@ -703,6 +721,47 @@ fn reach_of_a_group(middle: Vec2, sorts: &[&str]) -> Rect {
     Rect::at(middle - out + covered.position, out * 2.0 + covered.size)
 }
 
+/// Tries `GROUP_TRIES` places a block on `lawn`, of `lots` blocks, for groups of trees, each at least `BETWEEN_GROUPS` from every group that stands:
+/// by the edge all of them, farther in one in four. `plant` plants a group of the kinds it is handed at a place and
+/// answers whether one tree of it stands and whether the park now has all the trees it is owed, which ends the
+/// search.
+fn seek_places_for_groups(
+    rng: &mut Random,
+    lawn: Rect,
+    lots: f64,
+    mut plant: impl FnMut(&mut Random, Vec2, &'static [&'static str]) -> (bool, bool),
+) {
+    let mut middles: Vec<Vec2> = Vec::new();
+    let mut tried = 0.0;
+    let mut is_full = false;
+    while !is_full && tried < GROUP_TRIES * lots {
+        tried += 1.0;
+        let x = rng.randf_range(lawn.position.x(), lawn.end().x());
+        let y = rng.randf_range(lawn.position.y(), lawn.end().y());
+        let at = Vec2::new(x, y);
+        let is_by_the_edge = !lawn.grow(-EDGE_BAND).has_point(at);
+        if !is_by_the_edge && rng.randf() < BY_THE_EDGE {
+            continue;
+        }
+        if middles
+            .iter()
+            .any(|other| other.distance_to(at) < BETWEEN_GROUPS)
+        {
+            continue;
+        }
+        let kinds: &'static [&'static str] = if is_by_the_edge {
+            &KINDS_BY_THE_EDGE
+        } else {
+            &KINDS_WITHIN
+        };
+        let (stood, full) = plant(rng, at, kinds);
+        is_full = full;
+        if stood {
+            middles.push(at);
+        }
+    }
+}
+
 fn leaves_her_way_between(trunk: Rect, feet: &[Rect]) -> bool {
     let her_way = trunk.grow(ParkLayout::HER_WAY);
     !feet.iter().any(|foot| foot.intersects(her_way))
@@ -778,12 +837,14 @@ impl ParkFurniture {
     }
 
     fn stand_the_benches(&mut self, rng: &mut Random) {
-        let is_large = self.lots > 1.5;
-        let wanted = roundi(self.lots * BENCHES_PER_BLOCK).clamp(FEWEST_BENCHES, MOST_BENCHES);
+        let offered = self.offered_benches();
+        self.pick_benches(rng, &offered);
+    }
+
+    /// The places of the layout where a bench has room, by what lies before them.
+    fn offered_benches(&self) -> Offered {
         let inside = self.layout.lawn().grow(-ParkLayout::HER_WAY);
-        let mut by_the_playground = Vec::new();
-        let mut by_the_place = Vec::new();
-        let mut by_a_path = Vec::new();
+        let mut offered = Offered::default();
         for spot in self.layout.bench_spots() {
             let bench = ParkStanding::new(spot.at(), BENCH, Some(spot.way()));
             if !inside.encloses(bench.foot())
@@ -794,22 +855,27 @@ impl ParkFurniture {
                 continue;
             }
             if spot.looks_at_the_playground() {
-                by_the_playground.push(bench);
+                offered.by_the_playground.push(bench);
             } else if spot.is_by_the_place() {
-                by_the_place.push(bench);
+                offered.by_the_place.push(bench);
             } else {
-                by_a_path.push(bench);
+                offered.by_a_path.push(bench);
             }
         }
+        offered
+    }
+
+    /// Stands benches of the places offered, as many as the park is wanted to have and is owed.
+    fn pick_benches(&mut self, rng: &mut Random, offered: &Offered) {
+        let is_large = self.lots > 1.5;
+        let wanted = roundi(self.lots * BENCHES_PER_BLOCK).clamp(FEWEST_BENCHES, MOST_BENCHES);
         let apart = if is_large {
             APART_IN_A_LARGE_PARK
         } else {
             APART
         };
         let owed = FEWEST_BENCHES.max(ceili(self.lots));
-        let mut anywhere = by_the_place.clone();
-        anywhere.extend(by_the_playground.iter().cloned());
-        anywhere.extend(by_a_path.iter().cloned());
+        let anywhere = offered.anywhere();
         let before = self.drawn.clone();
         let mut most: Vec<ParkStanding> = Vec::new();
         // One order of picking can leave a park fewer than it is owed, where another does not.
@@ -822,9 +888,9 @@ impl ParkFurniture {
                 } else {
                     ROUND_A_MIDDLE
                 };
-                self.take_the_straightest(rng, &by_the_place, round);
+                self.take_the_straightest(rng, &offered.by_the_place, round);
             }
-            self.stand_round_the_playground(rng, &by_the_playground);
+            self.stand_round_the_playground(rng, &offered.by_the_playground);
             if self.middle.is_none() {
                 let round = if is_large {
                     ROUND_A_LARGE_PLACE
@@ -832,9 +898,9 @@ impl ParkFurniture {
                     ROUND_THE_PLACE
                 };
                 let until = wanted.min(self.benches.len() as i64 + round);
-                self.take(rng, &by_the_place, until, BETWEEN_BENCHES);
+                self.take(rng, &offered.by_the_place, until, BETWEEN_BENCHES);
             }
-            self.take(rng, &by_a_path, wanted, apart);
+            self.take(rng, &offered.by_a_path, wanted, apart);
             // Whatever is still owed stands wherever a bench can.
             self.take(rng, &anywhere, owed, BETWEEN_BENCHES);
             self.take(rng, &anywhere, owed, ParkLayout::HER_WAY);
@@ -1008,20 +1074,41 @@ impl ParkFurniture {
             let middle = self.layout.way_in().center();
             self.stand_the_nearest_lamp(&by_the_way, middle, ParkLayout::HER_WAY);
         }
-        let mut anywhere = Vec::new();
-        let ways = self.layout.paths().runs().to_vec();
-        for way in &ways {
-            let by_this: Vec<ParkStanding> = self
-                .layout
-                .beside(way, lamp_foot, LAMP_OFF)
-                .into_iter()
-                .map(|at| lamp(at.round()))
-                .collect();
-            let end = way.points()[way.points().len() - 1];
-            self.stand_the_nearest_lamp(&by_this, end, ParkLayout::HER_WAY);
-            anywhere.extend(by_this);
-        }
+        let ways: Vec<(ParkWay, Vec<ParkStanding>)> = self
+            .layout
+            .paths()
+            .runs()
+            .iter()
+            .map(|way| {
+                let beside = self.layout.beside(way, lamp_foot, LAMP_OFF);
+                let by_this = beside.into_iter().map(|at| lamp(at.round())).collect();
+                (way.clone(), by_this)
+            })
+            .collect();
         let meets = self.layout.paths().meets();
+        self.light_the_ways(rng, &ways, meets);
+        self.light_by_the_edge(meets, |layout, off| {
+            ways.iter()
+                .flat_map(|(way, _)| layout.beside(way, lamp_foot, off))
+                .map(|at| lamp(at.round()))
+                .collect()
+        });
+    }
+
+    /// The lamps of the ways, each way with the places beside it: the nearest to each way's end, the nearest to
+    /// where the ways meet, and in a large park more all along.
+    fn light_the_ways(
+        &mut self,
+        rng: &mut Random,
+        ways: &[(ParkWay, Vec<ParkStanding>)],
+        meets: Vec2,
+    ) {
+        let mut anywhere = Vec::new();
+        for (way, by_this) in ways {
+            let end = way.points()[way.points().len() - 1];
+            self.stand_the_nearest_lamp(by_this, end, ParkLayout::HER_WAY);
+            anywhere.extend_from_slice(by_this);
+        }
         self.stand_the_nearest_lamp(&anywhere, meets, ParkLayout::HER_WAY);
         while self.lots > 1.5 && !anywhere.is_empty() {
             let next = pick_one(rng, &mut anywhere);
@@ -1029,14 +1116,18 @@ impl ParkFurniture {
                 self.lamps.push(next);
             }
         }
+    }
+
+    /// One lamp nearer the park's edge for a park that has none, of the places `offered` gives beside its ways, each
+    /// time farther from the gravel, until one may stand.
+    fn light_by_the_edge(
+        &mut self,
+        meets: Vec2,
+        mut offered: impl FnMut(&ParkLayout, f64) -> Vec<ParkStanding>,
+    ) {
         for off in LAST_LAMP_OFF {
             if self.lamps.is_empty() {
-                let mut last = Vec::new();
-                for way in &ways {
-                    for at in self.layout.beside(way, lamp_foot, off) {
-                        last.push(lamp(at.round()));
-                    }
-                }
+                let last = offered(&self.layout, off);
                 self.stand_the_nearest_lamp(&last, meets, LAST_LAMP_FROM_THE_EDGE);
             }
         }
@@ -1109,32 +1200,10 @@ impl ParkFurniture {
         let mut taken: Vec<Rect> = self.solids.iter().map(ParkStanding::foot).collect();
         let owed = roundi(TREES_PER_BLOCK * self.lots);
         let lawn = self.layout.lawn();
-        let mut middles: Vec<Vec2> = Vec::new();
-        let mut tries = 0.0;
-        while (self.trees.len() as i64) < owed && tries < GROUP_TRIES * self.lots {
-            tries += 1.0;
-            let x = rng.randf_range(lawn.position.x(), lawn.end().x());
-            let y = rng.randf_range(lawn.position.y(), lawn.end().y());
-            let at = Vec2::new(x, y);
-            let is_by_the_edge = !lawn.grow(-EDGE_BAND).has_point(at);
-            if !is_by_the_edge && rng.randf() < BY_THE_EDGE {
-                continue;
-            }
-            if middles
-                .iter()
-                .any(|other| other.distance_to(at) < BETWEEN_GROUPS)
-            {
-                continue;
-            }
-            let kinds: &[&str] = if is_by_the_edge {
-                &KINDS_BY_THE_EDGE
-            } else {
-                &KINDS_WITHIN
-            };
-            if self.plant_a_group(rng, at, kinds, owed, &mut taken) {
-                middles.push(at);
-            }
-        }
+        seek_places_for_groups(rng, lawn, self.lots, |rng, at, kinds| {
+            let stood = self.plant_a_group(rng, at, kinds, owed, &mut taken);
+            (stood, self.trees.len() as i64 >= owed)
+        });
     }
 
     fn plant_a_group(
