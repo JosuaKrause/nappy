@@ -9,6 +9,8 @@ use base::StreetLattice;
 use facts::{BlockPlan, CityDraft, ParkPaths};
 use rows::ground_kit;
 
+mod places;
+
 /// The ground a hand-drawn tile is painted with: a road and a crossing lie as road, a sidewalk as sidewalk, a park as
 /// grass and a playground as its own floor.
 fn ground_of(city: CityNow<'_>, tile: Cell) -> i64 {

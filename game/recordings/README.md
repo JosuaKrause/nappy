@@ -22,8 +22,9 @@ classes, and change nothing of it.
   set is twenty walks of two minutes with drawn keys through two cities; `her/large.sha256` has its checksums.
   `her/ask.sh --help` says how it is run.
 - **`atlas-and-ground/`** asks for the ground the old game lays in a recorded city, piece by piece
-  (`atlas-and-ground/ask.sh --help`). Its small set stands in `crates/atlas-and-ground/tests/old_game/answers/`; no test
-  reads it yet.
+  (`atlas-and-ground/ask.sh --help`). Its small set stands in `crates/atlas-and-ground/tests/old_game/answers/` and is
+  part of that crate's tests; a large one goes to a folder outside the repository, `atlas-and-ground/large.sha256` holds
+  its checksums, and `OLD_GAME_ANSWERS` points the tests at it.
 - **`water-and-edge/`** builds real cities and writes down every call the city's edge draws through a recording drawer,
   what hangs over the street, what the water and the splash lay over every cell of the shore, and which picture a
   fountain's water shows. `water-and-edge/ask.sh --help` says how it is run; the small set stands in

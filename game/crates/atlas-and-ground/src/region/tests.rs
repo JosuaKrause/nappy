@@ -34,6 +34,26 @@ fn an_edge_lies_on_its_line_with_its_floor_beside_it() {
 }
 
 #[test]
+fn a_fences_rail_is_laid_after_the_grass_under_it() {
+    for fence in [tiles::FENCE, tiles::FENCE_EAST] {
+        let sheet = Sheet::new([
+            (tiles::GRASS, 0, Vec2::new(32.0, 32.0)),
+            (fence, 0, Vec2::new(32.0, 320.0)),
+        ]);
+        let mut region = Region::default();
+        let rect = Rect::new(0.0, 0.0, 44.0, 48.0);
+        region.lay(rect, fence, 0, Vec2::ZERO, &sheet);
+        let mut laid: Vec<i64> = region
+            .pieces
+            .iter()
+            .map(|piece| sheet.what(piece.picture).0)
+            .collect();
+        laid.dedup();
+        assert_eq!(laid, [tiles::GRASS, fence]);
+    }
+}
+
+#[test]
 fn a_tile_of_grass_is_one_whole_picture_on_its_middle_over_the_plain_grass() {
     let square = Vec2::new(32.0, 32.0);
     let sheet = Sheet::new([(tiles::GRASS, 0, square), (tiles::GRASS, 3, square)]);
@@ -222,4 +242,117 @@ fn past_the_origin_a_floors_picture_counts_from_the_repeat_before_it() {
     );
     let parts: Vec<Rect> = region.pieces.iter().map(|piece| piece.part).collect();
     assert_eq!(parts, [Rect::new(24.0, 31.0, 8.0, 1.0)]);
+}
+
+/// The floor of one picture of 64 px, and the floor under the sea wall.
+fn large_floors() -> Sheet {
+    let square = Vec2::new(64.0, 64.0);
+    let strip = Vec2::new(32.0, 32.0);
+    Sheet::new([
+        (tiles::SIDEWALK, 0, square),
+        (tiles::PRECINCT, 0, square),
+        (tiles::BULKHEAD, 0, strip),
+        (tiles::GRASS, 0, strip),
+        (tiles::FENCE, 0, strip),
+    ])
+}
+
+fn parts_of(region: &Region, sheet: &Sheet, source: i64) -> Vec<(Rect, Rect)> {
+    region
+        .pieces
+        .iter()
+        .filter(|piece| sheet.what(piece.picture).0 == source)
+        .map(|piece| (piece.part, piece.on))
+        .collect()
+}
+
+#[test]
+fn a_floor_repeats_from_the_place_it_is_laid_from_also_where_the_tile_is_the_pictures_size() {
+    let sheet = large_floors();
+    let mut region = Region::default();
+    let rect = Rect::new(0.0, 0.0, 64.0, 64.0);
+    region.lay(rect, tiles::SIDEWALK, 0, Vec2::new(32.0, 0.0), &sheet);
+    assert_eq!(
+        parts_of(&region, &sheet, tiles::SIDEWALK),
+        [
+            (
+                Rect::new(32.0, 0.0, 32.0, 64.0),
+                Rect::new(0.0, 0.0, 32.0, 64.0)
+            ),
+            (
+                Rect::new(0.0, 0.0, 32.0, 64.0),
+                Rect::new(32.0, 0.0, 32.0, 64.0)
+            ),
+        ]
+    );
+}
+
+/// The floor beside the sea wall repeats by its place in the world, not by the tile's.
+#[test]
+fn the_floor_beside_an_edge_counts_from_the_citys_corner() {
+    let sheet = large_floors();
+    let mut region = Region::default();
+    let rect = Rect::new(96.0, 100.0, 32.0, 48.0);
+    region.lay(rect, tiles::BULKHEAD, 0, Vec2::ZERO, &sheet);
+    assert_eq!(
+        parts_of(&region, &sheet, tiles::PRECINCT),
+        [(
+            Rect::new(32.0, 36.0, 32.0, 16.0),
+            Rect::new(96.0, 100.0, 32.0, 16.0)
+        )]
+    );
+    assert_eq!(
+        parts_of(&region, &sheet, tiles::BULKHEAD),
+        [(
+            Rect::new(0.0, 0.0, 32.0, 32.0),
+            Rect::new(96.0, 116.0, 32.0, 32.0)
+        )]
+    );
+}
+
+#[test]
+fn a_fence_has_its_grass_once_under_the_whole_of_its_tile() {
+    let sheet = large_floors();
+    let mut region = Region::default();
+    let rect = Rect::new(0.0, 0.0, 44.0, 32.0);
+    region.lay(rect, tiles::FENCE, 0, Vec2::ZERO, &sheet);
+    let under: f64 = parts_of(&region, &sheet, tiles::GRASS)
+        .iter()
+        .map(|(_, on)| on.area())
+        .sum();
+    assert_eq!(under, rect.area());
+    assert_eq!(
+        parts_of(&region, &sheet, tiles::FENCE),
+        [(
+            Rect::new(0.0, 0.0, 32.0, 32.0),
+            Rect::new(0.0, 0.0, 32.0, 32.0)
+        )]
+    );
+}
+
+/// A tile of grass lies on the middle of its tile and is cut to it: a tile 28 px deep shows the grass without its two
+/// outer rows.
+#[test]
+fn a_tile_of_grass_is_cut_to_a_tile_smaller_than_itself() {
+    let sheet = large_floors();
+    let mut region = Region::default();
+    let rect = Rect::new(200.0, 100.0, 40.0, 28.0);
+    region.lay(rect, tiles::GRASS, 0, Vec2::ZERO, &sheet);
+    let grass = parts_of(&region, &sheet, tiles::GRASS);
+    assert_eq!(
+        grass.last(),
+        Some(&(
+            Rect::new(0.0, 2.0, 32.0, 28.0),
+            Rect::new(204.0, 100.0, 32.0, 28.0)
+        ))
+    );
+}
+
+#[test]
+fn a_number_with_no_row_is_laid_as_nothing_and_asked_of_the_table_for_the_log() {
+    let sheet = large_floors();
+    let mut region = Region::default();
+    region.lay(Rect::new(0.0, 0.0, 32.0, 32.0), 999, 3, Vec2::ZERO, &sheet);
+    assert!(region.pieces.is_empty());
+    assert_eq!(*sheet.asked.borrow(), [(999, 3)]);
 }

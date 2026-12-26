@@ -7,6 +7,8 @@ extends RefCounted
 ## A file is the pictures' sizes, the tiles the day changed, the day's ground for every tile, what the city paints
 ## every tile and those round the map with, and the regions.
 ##
+## The large set also holds cities with other questions (`EXTRAS`), whose city files it writes beside its answers.
+##
 ## The pieces are read off the old game's own classes: `City.scenery_ground_source()` chooses, `SceneryGround`
 ## prepares whole regions, and each `SceneryRegion` holds the rectangle and the part of the sheet of every picture it
 ## draws. A `NamingSheet` stands in for the sheet, so that the part is told apart from the picture.
@@ -17,6 +19,19 @@ const DAYS: Array[int] = [1, 5, 9, 14]
 const SEEDS: Array[int] = [4242, 4245, 4247]
 ## The small set, at most 1 MB: every day of the first city, and a day of each of the others, the uneven one's the last.
 const SMALL := {4242: [1, 5, 9, 14], 4245: [9], 4247: [14]}
+## Cities asked for the large set alone: other seeds, days and sizes, and city 4242 as an authored scene shows it, behind
+## a window (`window`) and as a stretch laid by hand with holes in it (`stretch`). One with `sizes` is made here and
+## its city file written beside the answers; the others are the recorded city.
+const EXTRAS: Array[Dictionary] = [
+	{"seed": 4243, "day": 3, "sizes": {}},
+	{"seed": 4244, "day": 7, "sizes": {"block": "10x10", "streets-up": "80,128", "streets-across": "72,96"}},
+	{"seed": 991, "day": 10, "sizes": {"block": "11x12", "tile": "40x28", "streets-up": "96,176",
+			"streets-across": "64,80"}},
+	{"seed": 5, "day": 14, "sizes": {"streets-up": "96,162", "streets-across": "64,98"}},
+	{"seed": 123456, "day": 1, "sizes": {}},
+	{"seed": 4242, "day": 9, "window": Rect2i(20, 14, 40, 31)},
+	{"seed": 4242, "day": 14, "stretch": Rect2i(18, 20, 33, 27)},
+]
 ## How far past the map's edges the city's own answer is written down: past the bridge's and the tunnel's rows.
 const BAND := 40
 ## The city as made, which `facts` recorded and the new game's test reads.
@@ -57,19 +72,54 @@ class Marked:
 func record(folder: String, is_large: bool) -> void:
 	for seed_value in SEEDS:
 		for day: int in DAYS if is_large else SMALL[seed_value]:
-			_a_day(seed_value, day, folder, is_large)
+			_a_day({"seed": seed_value, "day": day}, folder, is_large)
+	if is_large:
+		for extra: Dictionary in EXTRAS:
+			_a_day(extra, folder, is_large)
 
 
-func _a_day(seed_value: int, day: int, folder: String, is_large: bool) -> void:
-	var as_made: CityMap = CityFile.new().made(seed_value)
-	if CityFile.new().written(as_made, seed_value) != FileAccess.get_file_as_string(CITIES % seed_value):
-		printerr("ground.gd: city %d is not the one `facts` recorded" % seed_value)
-		OS.crash("another city than the recorded one")
-	var map: CityMap = CityFile.new().made(seed_value)
+## The city of a case, as made: the one `facts` recorded, or one of its own sizes, whose file is written into `folder`.
+func _made(case: Dictionary, folder: String) -> CityMap:
+	var seed_value: int = case.seed
+	if not case.has("sizes"):
+		var recorded: CityMap = CityFile.new().made(seed_value)
+		if CityFile.new().written(recorded, seed_value) != FileAccess.get_file_as_string(CITIES % seed_value):
+			printerr("ground.gd: city %d is not the one `facts` recorded" % seed_value)
+			OS.crash("another city than the recorded one")
+		return CityFile.new().made(seed_value)
+	var sizes := CitySizes.read(case.sizes)
+	if sizes.refusal() != "":
+		OS.crash("the sizes of city %d are refused: %s" % [seed_value, sizes.refusal()])
+	var made: CityMap = CityGenerator.generate(seed_value, StreetLattice.new(sizes))
+	CityFile.new().keep(made, seed_value, folder)
+	return CityGenerator.generate(seed_value, StreetLattice.new(sizes))
+
+
+## Makes a map answer as an authored scene shows it.
+func _as_a_scene_shows_it(case: Dictionary, map: CityMap) -> void:
+	if case.has("window"):
+		map._recipe_exterior = true
+		map._recipe_bounds = case.window
+	if case.has("stretch"):
+		map.begin_stretch()
+		var part: Rect2i = case.stretch
+		for y in range(part.position.y, part.end.y):
+			for x in range(part.position.x, part.end.x):
+				if (x + y) % 11 != 0:
+					map._stretch[y * map.size_in_tiles().x + x] = 1
+		map.show_stretch()
+
+
+func _a_day(case: Dictionary, folder: String, is_large: bool) -> void:
+	var seed_value: int = case.seed
+	var day: int = case.day
+	var as_made: CityMap = _made(case, folder)
+	var map: CityMap = _made(case, folder)
 	var state := CityState.new()
 	for passed in range(1, day + 1):
 		state.begin_day(map.plans_by_block(), passed)
 	map.repaint(state)
+	_as_a_scene_shows_it(case, map)
 
 	var city := City.new()
 	city._map = map
@@ -83,7 +133,9 @@ func _a_day(seed_value: int, day: int, folder: String, is_large: bool) -> void:
 	ground._sheet = sheet
 	ground.use_mode(SceneryGround.Mode.ALL)
 
-	var file := FileAccess.open(folder.path_join("ground-%d-day-%d.bin" % [seed_value, day]), FileAccess.WRITE)
+	var shown := "-window" if case.has("window") else "-stretch" if case.has("stretch") else ""
+	var name := "ground-%d-day-%d%s.bin" % [seed_value, day, shown]
+	var file := FileAccess.open(folder.path_join(name), FileAccess.WRITE)
 	_sizes(file, composed)
 	_changed_tiles(file, as_made, map)
 	_sources(file, map, day)

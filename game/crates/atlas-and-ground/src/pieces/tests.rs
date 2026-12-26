@@ -87,3 +87,41 @@ fn a_routes_tinted_curb_is_paved_as_the_curb_it_tints() {
         assert_eq!(row_of(twin), row_of(curb), "{twin} and {curb}");
     }
 }
+
+/// What each ground is laid as and on which floor, as `src/city/ground_pieces.gd` has it: the fence's rail stands on the
+/// west side of both its columns, the sea wall's line on its south side.
+#[test]
+fn every_ground_is_laid_as_its_kind_on_its_floor() {
+    let floor = |of| (Kind::Floor, of);
+    let mark = |of| (Kind::Mark, of);
+    let fence = (Kind::OpenEdge(Cell::LEFT), tiles::GRASS);
+    for source in every_ground() {
+        let expected = match source {
+            tiles::GRASS => mark(tiles::GRASS),
+            tiles::FOREST => mark(tiles::FOREST),
+            tiles::FENCE | tiles::FENCE_EAST => fence,
+            tiles::BULKHEAD => (Kind::Edge(Cell::DOWN), tiles::PRECINCT),
+            tiles::ROAD | tiles::ROAD_CRACKED_HAIRLINE_A..=tiles::ROAD_CRACKED_BROKEN_B => {
+                floor(tiles::ROAD)
+            }
+            tiles::ALLEY | tiles::ALLEY_CRACKED_HAIRLINE_A..=tiles::ALLEY_CRACKED_BROKEN_B => {
+                floor(tiles::ALLEY)
+            }
+            tiles::PRECINCT
+            | tiles::PLAZA
+            | tiles::QUIET_SQUARE
+            | tiles::COURTYARD
+            | tiles::PLAY_POURED
+            | tiles::PLAY_TILES
+            | tiles::SPOILED
+            | tiles::MOUNTAIN
+            | tiles::MOUNTAIN_FOOT => floor(source),
+            _ => floor(tiles::SIDEWALK),
+        };
+        let row = row_of(source).expect("it has a row");
+        assert_eq!((row.kind, row.floor), expected, "{source}");
+    }
+    for no_ground in [tiles::WATER, -1, 999] {
+        assert_eq!(row_of(no_ground), None, "{no_ground}");
+    }
+}
