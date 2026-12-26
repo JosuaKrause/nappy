@@ -250,3 +250,6 @@ impl Front<'_> {
         )
     }
 }
+
+#[cfg(test)]
+mod tests;
