@@ -192,3 +192,6 @@ impl TakenGround {
         city.map.chalk_marks().is_hidden_by(picture)
     }
 }
+
+#[cfg(test)]
+mod tests;

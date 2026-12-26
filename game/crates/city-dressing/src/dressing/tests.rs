@@ -1,8 +1,10 @@
 use super::*;
 use crate::fixtures::tests::{answers, bits, cells_of, recorded, same, summed};
-use base::Random;
 use base::tuning::RUN_LENGTH_DAYS;
-use ports::{DaysPlans, Dressing as _, FakePlans};
+use base::{CellRect, Json, Random};
+use facts::EventPlan;
+use facts::map::city_draft::{AuthoredScene, Stretch};
+use ports::{DaysPlans, Dressing as _, FakePlans, WhatComesToStand};
 use rows::EventCatalogue;
 
 #[test]
@@ -282,4 +284,84 @@ fn the_old_game_lays_the_same_on_three_cities_on_four_days() {
         theirs.retain(|line| !line.starts_with("walk ") && !line.starts_with("fixture "));
         same(&ours, &theirs);
     }
+}
+
+/// A scene that lays a stretch lists its own garbage and litter, and the day rolls none. The kinds are the scene
+/// file's words.
+#[test]
+fn a_scene_lays_what_it_lists_and_nothing_of_the_days_own() {
+    let (map, mut draft) = recorded(4242, false);
+    let size = map.size_in_tiles();
+    let today = draft.so_far().today.clone();
+    let city = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let fronts: Vec<Vec2> = sacks::sites_on(city, RUN_LENGTH_DAYS)
+        .iter()
+        .filter(|site| !site.in_an_alley)
+        .step_by(40)
+        .take(3)
+        .map(|site| city.tile_to_world(site.tile))
+        .collect();
+    let listed = |kind: &str, at: Vec2| {
+        let text = format!(r#"{{"kind":"{kind}","at":[{},{}]}}"#, at.x(), at.y());
+        Json::parse(&text).expect("JSON")
+    };
+    let stretch = Stretch {
+        props: vec![
+            listed("sack", fronts[0]),
+            listed("bench", fronts[1]),
+            listed("sack_pile", fronts[2]),
+        ],
+        litter: vec![listed("cup", fronts[1]), listed("gold", fronts[1])],
+        // The whole city is the stretch here, so that nothing of it is void.
+        tiles: (0..size.y)
+            .flat_map(|y| (0..size.x).map(move |x| Cell::new(x, y)))
+            .map(|tile| (tile, city.tile_at(tile)))
+            .collect(),
+        ..Stretch::default()
+    };
+    draft.lay_a_scene(AuthoredScene {
+        window: CellRect::new(0, 0, size.x, size.y),
+        stretch: Some(stretch),
+        ..AuthoredScene::default()
+    });
+    let scene = Rc::new(draft.finish());
+    let mut today = today.clone();
+    let mut dressing = Dressing::new(Rc::clone(&scene));
+    assert!(dressing.before_a_large_heap(&today, &[]).is_empty());
+    dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &[], &[], &[]);
+    let names: Vec<&str> = dressing
+        .laid()
+        .iter()
+        .map(|(name, _)| name.rsplit('/').next().expect("a name"))
+        .collect();
+    assert_eq!(names.len(), 3, "{names:?}");
+    assert_eq!(names[0], "litter_cup");
+    assert!(names[1].starts_with("heap"), "piles go first: {names:?}");
+    assert!(names[2].starts_with("sack_"), "{names:?}");
+    assert_eq!(dressing.laid()[0].1, fronts[1]);
+}
+
+/// A plan laid after dawn moves what lies on it, whether it has a number or not.
+#[test]
+fn what_lies_where_a_plan_is_laid_after_dawn_gives_way() {
+    let (map, draft) = recorded(4242, false);
+    let lattice = Rc::new(map.lattice().clone());
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let row = rows.by_id("market_stall").expect("a row of the catalogue");
+    let map = Rc::new(map);
+    let mut today = draft.so_far().today.clone();
+    let mut dressing = Dressing::new(Rc::clone(&map));
+    dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &[], &[], &[]);
+    let places = places_of(&dressing);
+    let stands = EventPlan::as_it_stands(&row, places[0], Vec2::RIGHT);
+    let mut walked = FakePlans::default();
+    let id = walked.add(EventPlan::new(&row, places[1], &[]));
+    dressing.make_way_for(WhatComesToStand::WithNoPlan(&stands), &walked, &mut today);
+    dressing.make_way_for(WhatComesToStand::Plan(id), &walked, &mut today);
+    let now = places_of(&dressing);
+    assert!(!now.contains(&places[0]) && !now.contains(&places[1]));
+    assert!(!dressing.laid().iter().any(|&(_, at)| at == places[0]));
 }

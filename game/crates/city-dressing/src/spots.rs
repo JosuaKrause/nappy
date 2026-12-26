@@ -278,3 +278,6 @@ fn fill(site: &mut Site, kind: Kind, found: &mut Vec<Fixture>) {
     }
     site.lay(&kinds, &ways, found);
 }
+
+#[cfg(test)]
+mod tests;

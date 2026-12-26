@@ -251,3 +251,17 @@ fn an_ask(number: i64) -> String {
         beside.join(" ")
     )
 }
+
+#[test]
+fn a_house_with_no_rooms_moves_nothing_and_draws_nothing_for_it() {
+    let mut with = ask(6, 4);
+    let mut draws = Random::new(11);
+    let mut deals = WindowDeals::new();
+    deals.deal(0, &with, &mut draws);
+    with.has_rooms = false;
+    let mut fewer = Random::new(11);
+    deals.deal(1, &with, &mut fewer);
+    assert!(!deals.moving_windows(0).is_empty());
+    assert!(deals.moving_windows(1).is_empty());
+    assert_ne!(draws.randi(), fewer.randi());
+}

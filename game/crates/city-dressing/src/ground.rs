@@ -208,3 +208,6 @@ fn is_at_the_middle(street: &StreetSection, offset: i64) -> bool {
     let middle = street.width_px() * 0.5;
     street.px_of(offset) <= middle && middle <= street.px_of(offset + 1)
 }
+
+#[cfg(test)]
+mod tests;
