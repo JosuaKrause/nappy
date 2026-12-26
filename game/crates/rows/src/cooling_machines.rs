@@ -56,3 +56,6 @@ pub fn kind(roll: f64) -> Kind {
         Kind::ThroughTheWall
     }
 }
+
+#[cfg(test)]
+mod tests;
