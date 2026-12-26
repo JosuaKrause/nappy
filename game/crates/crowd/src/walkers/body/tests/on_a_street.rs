@@ -38,6 +38,7 @@ pub(super) struct Street {
     pub(super) moves: Moves,
     pub(super) lights: TrafficSignals,
     pub(super) is_seen: bool,
+    pub(super) ways: FakeWays,
 }
 
 impl Street {
@@ -64,6 +65,7 @@ impl Street {
             clear: ClearGround::default(),
             moves: Moves::default(),
             is_seen: true,
+            ways: FakeWays::default(),
         }
     }
     /// The curb's edge, for somebody who goes right along the upper sidewalk's first lane, and so many px before it.
@@ -113,7 +115,7 @@ impl Street {
             drawn: if self.is_seen { everything } else { nowhere },
             ..CrowdView::default()
         };
-        let (past_her, ways) = (FakePastHer::default(), FakeWays::default());
+        let past_her = FakePastHer::default();
         let pockets = FakeField(Rect::default());
         act(&mut Streets {
             traffic: cars,
@@ -121,7 +123,7 @@ impl Street {
             huts: &mut self.huts,
             past_her: &past_her,
             turns: &past_her,
-            ways: &ways,
+            ways: &self.ways,
             field: &self.field,
             pockets: &pockets,
             clear: &self.clear,
@@ -387,6 +389,20 @@ fn who_is_pushed_stands_there_for_everybody_at_once() {
     street.with(|streets| body.be_pushed(streets, Vec2::new(3.0, 2.0)));
     assert_eq!(body.now().place, to);
     assert_eq!(body.seen().place, to);
+}
+
+#[test]
+fn who_is_pushed_against_shut_ground_stays_before_it() {
+    let mut street = Street::new();
+    let mut body = street.walker(200.0, true);
+    let from = body.now().place;
+    let push = Vec2::new(0.0, -street.ways.tile);
+    let shut = (from + push) / street.ways.tile;
+    street.ways.shut.push(shut.floor().to_cell());
+    street.with(|streets| body.be_pushed(streets, push));
+    assert_eq!(body.now().place.x(), from.x());
+    let taken = from.y() - body.now().place.y();
+    assert!((0.0..32.0).contains(&taken), "he was moved by {taken} px");
 }
 
 #[test]
