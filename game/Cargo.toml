@@ -28,12 +28,12 @@ web-sys = "=0.3.108"
 unsafe_code = "forbid"
 
 [workspace.lints.clippy]
-# What the two lists hold, and why, is in clippy.toml. None of the three can be "forbid", which the code that
-# wasm-bindgen writes into the shell does not compile under, so tools/lib_game_crates.py refuses an `allow` of one.
-disallowed_methods = "deny"
-disallowed_types = "deny"
+# What the two lists hold, and why, is in clippy.toml. "forbid" is what no `allow` lifts, however it is written; the
+# shell alone has "deny", in its own Cargo.toml, since the code wasm-bindgen writes there allows whole groups.
+disallowed_methods = "forbid"
+disallowed_types = "forbid"
 # A struct is a plain value with every field open, or it has none open.
-partial_pub_fields = "deny"
+partial_pub_fields = "forbid"
 
 [workspace.lints.cargo]
 # A part lists all five contracts whether or not it uses each, so that no builder has to edit a manifest.
