@@ -13,6 +13,17 @@ func made(seed_value: int, asked: Dictionary) -> CityMap:
 	return CityGenerator.generate(seed_value, StreetLattice.new(sizes))
 
 
+## Why `map` may not be written, or `""`. A checkout whose sheets are not baked has no size for a tree's picture, so a
+## street tree refuses no ground and the file would be wrong without a word.
+func refusal(map: CityMap) -> String:
+	if TreePictures.widest_reach() <= 0.0:
+		return "the sheets are not baked (tools/check.sh bakes them): a tree's picture has no size"
+	for tree in map.fixtures().of_kind(Fixture.Kind.STREET_TREE):
+		if tree.refused_extent().x <= 0.0 or tree.refused_extent().y <= 0.0:
+			return "the street tree on tile %s refuses no ground" % tree.tile()
+	return ""
+
+
 ## The whole file of `map`, the city `seed_value` was asked for.
 func written(map: CityMap, seed_value: int) -> String:
 	var fields: Array[String] = [

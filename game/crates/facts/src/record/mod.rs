@@ -131,17 +131,176 @@ pub struct FileHead {
 
 /// Reads a whole file: checks the form's number, that it holds `result`, and every field against `form`.
 pub fn read_file(text: &str, result: &str, form: &Form) -> Result<(FileHead, Json), NotRead> {
-    todo!()
+    let file = Json::parse(text).or_else(|why| fault("", &format!("no JSON: {}", why.what)))?;
+    let entries = entries(&file, "", &["form", "result", "seed", "day", "value"])?;
+    let [number, named, seed, day, value] = entries[..] else {
+        unreachable!("entries() gives one value for each of the five names");
+    };
+    if whole(number, "form")? != FORM_NUMBER {
+        return fault("form", "another number of the form");
+    }
+    if named.as_str() != Some(result) {
+        return fault("result", &format!("it does not hold {result}"));
+    }
+    check(value, form)?;
+    let head = FileHead {
+        result: result.to_owned(),
+        seed: whole(seed, "seed")?,
+        day: whole(day, "day")?,
+    };
+    Ok((head, value.clone()))
 }
 
 /// Writes a whole file, to the letter as the old game's recorder does.
 pub fn write_file<R: Recorded>(value: &R, head: &FileHead) -> String {
-    todo!()
+    let parts = [
+        ("form", Json::Whole(FORM_NUMBER)),
+        ("result", Json::Text(head.result.clone())),
+        ("seed", Json::Whole(head.seed)),
+        ("day", Json::Whole(head.day)),
+        ("value", value.to_json()),
+    ];
+    Json::Record(
+        parts
+            .into_iter()
+            .map(|(name, part)| (name.to_owned(), part))
+            .collect(),
+    )
+    .write("", false)
 }
 
 /// Whether `value` has the fields of `form` and no other, each written as it says.
 pub fn check(value: &Json, form: &Form) -> Result<(), NotRead> {
-    todo!()
+    check_record(value, form, "value")
+}
+
+fn fault<T>(at: &str, why: &str) -> Result<T, NotRead> {
+    Err(NotRead {
+        at: at.to_owned(),
+        why: why.to_owned(),
+    })
+}
+
+/// The way to `name` under `at`.
+fn under(at: &str, name: &str) -> String {
+    if at.is_empty() {
+        name.to_owned()
+    } else {
+        format!("{at}.{name}")
+    }
+}
+
+/// The values of the record `value`, which has `names` and no other key, in their order.
+fn entries<'a>(value: &'a Json, at: &str, names: &[&str]) -> Result<Vec<&'a Json>, NotRead> {
+    let Some(record) = value.as_record() else {
+        return fault(at, "no record");
+    };
+    if let Some(name) = names.iter().find(|name| value.get(name).is_none()) {
+        return fault(at, &format!("it has no {name}"));
+    }
+    if let Some(name) = record.keys().find(|key| !names.contains(&key.as_str())) {
+        return fault(at, &format!("it has {name}, which is no field"));
+    }
+    if let Some((name, _)) = names
+        .iter()
+        .zip(record.keys())
+        .find(|(name, key)| name != key)
+    {
+        return fault(at, &format!("{name} stands out of its order"));
+    }
+    Ok(record.values().collect())
+}
+
+fn whole(value: &Json, at: &str) -> Result<i64, NotRead> {
+    match value {
+        Json::Whole(number) => Ok(*number),
+        Json::Number(number) if *number == (*number as i64) as f64 => Ok(*number as i64),
+        _ => fault(at, "no whole number"),
+    }
+}
+
+/// Whether `text` is small hexadecimal digits and no other letter.
+fn is_hex(text: &str) -> bool {
+    text.bytes()
+        .all(|letter| matches!(letter, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+fn check_record(value: &Json, form: &Form, at: &str) -> Result<(), NotRead> {
+    let names: Vec<&str> = form.fields.iter().map(|field| field.name).collect();
+    let values = entries(value, at, &names)?;
+    for (field, value) in form.fields.iter().zip(values) {
+        check_written(value, field.written, &under(at, field.name))?;
+    }
+    Ok(())
+}
+
+/// The entries of the list `value`.
+fn list<'a>(value: &'a Json, at: &str) -> Result<&'a [Json], NotRead> {
+    value.as_list().map_or_else(|| fault(at, "no list"), Ok)
+}
+
+/// A list of `count` entries, each written as `one`.
+fn check_numbers(value: &Json, one: Written, count: usize, at: &str) -> Result<(), NotRead> {
+    let entries = list(value, at)?;
+    if entries.len() != count {
+        return fault(at, &format!("not {count} numbers"));
+    }
+    check_each(entries, one, at)
+}
+
+fn check_each(entries: &[Json], one: Written, at: &str) -> Result<(), NotRead> {
+    for (number, entry) in entries.iter().enumerate() {
+        check_written(entry, one, &format!("{at}[{number}]"))?;
+    }
+    Ok(())
+}
+
+fn check_written(value: &Json, written: Written, at: &str) -> Result<(), NotRead> {
+    match written {
+        Written::YesNo if value.as_bool().is_some() => Ok(()),
+        Written::YesNo => fault(at, "neither true nor false"),
+        Written::Whole => whole(value, at).map(|_| ()),
+        Written::Bits if value.as_str().is_some_and(is_hex) && from_bits(value).is_some() => Ok(()),
+        Written::Bits => fault(at, "no bits of a number"),
+        Written::Text if value.as_str().is_some() => Ok(()),
+        Written::Named(_) if value.as_str().is_some_and(|name| !name.is_empty()) => Ok(()),
+        Written::Text | Written::Named(_) => fault(at, "no text"),
+        Written::Place => check_numbers(value, Written::Bits, 2, at),
+        Written::Tile => check_numbers(value, Written::Whole, 2, at),
+        Written::Area => check_numbers(value, Written::Bits, 4, at),
+        Written::Tiles => check_numbers(value, Written::Whole, 4, at),
+        Written::Disc => check_numbers(value, Written::Bits, 3, at),
+        Written::Street => {
+            check_numbers(value, Written::Whole, 3, at)?;
+            match whole(&list(value, at)?[2], at)? {
+                0 | 1 => Ok(()),
+                _ => fault(at, "a street runs up (1) or across (0)"),
+            }
+        }
+        Written::Bytes
+            if value
+                .as_str()
+                .is_some_and(|text| text.len() % 2 == 0 && is_hex(text)) =>
+        {
+            Ok(())
+        }
+        Written::Bytes => fault(at, "not two digits for each byte"),
+        Written::Maybe(_) if *value == Json::Null => Ok(()),
+        Written::Maybe(one) => check_written(value, *one, at),
+        Written::List(one) => check_each(list(value, at)?, *one, at),
+        Written::Pairs(first, second) => {
+            for (number, pair) in list(value, at)?.iter().enumerate() {
+                let at = format!("{at}[{number}]");
+                let [one, other] = list(pair, &at)? else {
+                    return fault(&at, "no pair");
+                };
+                check_written(one, *first, &format!("{at}[0]"))?;
+                check_written(other, *second, &format!("{at}[1]"))?;
+            }
+            Ok(())
+        }
+        Written::Of(form) => check_record(value, form, at),
+    }
 }
 
 /// A number with a point as its bits.
@@ -156,63 +315,4 @@ pub fn from_bits(written: &Json) -> Option<f64> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_number_comes_back_to_the_bit() {
-        for number in [
-            0.0,
-            -0.0,
-            0.1,
-            1.0 / 3.0,
-            f64::INFINITY,
-            f64::MIN_POSITIVE,
-            1e300,
-        ] {
-            assert_eq!(
-                from_bits(&bits(number)).map(f64::to_bits),
-                Some(number.to_bits())
-            );
-        }
-        assert_eq!(bits(1.0), Json::Text("3ff0000000000000".into()));
-        assert_eq!(from_bits(&Json::Text("3ff".into())), None);
-    }
-
-    /// Every form that is a result has a name of its own, and no form names a field twice.
-    #[test]
-    fn a_form_names_each_field_once() {
-        fn look(form: &Form) {
-            for (at, field) in form.fields.iter().enumerate() {
-                assert!(
-                    form.fields[..at]
-                        .iter()
-                        .all(|other| other.name != field.name),
-                    "{}.{}",
-                    form.name,
-                    field.name
-                );
-                inside(field.written);
-            }
-        }
-        fn inside(written: Written) {
-            match written {
-                Written::Of(form) => look(form),
-                Written::Maybe(one) | Written::List(one) => inside(*one),
-                Written::Pairs(one, other) => {
-                    inside(*one);
-                    inside(*other);
-                }
-                _ => {}
-            }
-        }
-        for (at, form) in RESULTS.iter().enumerate() {
-            assert!(
-                RESULTS[..at].iter().all(|other| other.name != form.name),
-                "{}",
-                form.name
-            );
-            look(form);
-        }
-    }
-}
+mod tests;

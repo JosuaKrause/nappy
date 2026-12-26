@@ -31,6 +31,11 @@ func _initialize() -> void:
 		var seed_value := int(words[1]) + number
 		var uneven := number % 3 == 2
 		var map: RefCounted = writer.call("made", seed_value, UNEVEN if uneven else {})
+		var refused := str(writer.call("refusal", map))
+		if refused != "":
+			printerr("cities.gd: seed %d: %s" % [seed_value, refused])
+			quit(1)
+			return
 		var file := FileAccess.open(folder.path_join("city-%d.json" % seed_value), FileAccess.WRITE)
 		file.store_string(str(writer.call("written", map, seed_value)))
 		file.close()

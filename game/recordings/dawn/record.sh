@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Records the old game's dawns (the city, the ground at three moments, the lesson walk, the routes, the region's walls,
+# the fire streets, the closures, the day's plan and the run) as files in the forms of the crate `facts`.
+#
+#   game/recordings/dawn/record.sh small             # the small set, checked in beside the tests of `facts`
+#   game/recordings/dawn/record.sh large <folder>    # the large set into a folder outside the repository
+#
+# Each set is recorded twice and has to come out the same twice, byte for byte, or nothing is kept. `small` writes
+# game/crates/facts/tests/old_game_dawn/answers/; `large` writes <folder>, which has to be empty or not there, and
+# large.sha256 beside this script: a line for each city no run is played on, and one for each run, the checksum of the
+# checksums of its files (<folder>/files.sha256 has them one by one). The sheets have to be baked and the project
+# imported (tools/check.sh does both). Godot is started twice, without a window; GODOT names it, `godot` by default.
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+root="$(cd "$here/../../.." && pwd)"
+
+usage() { sed -n '2,13s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+
+case "${1:-}" in
+    --help|-h) usage; exit 0 ;;
+esac
+set_name="${1:-}"
+case "$set_name" in
+    small) [[ $# -eq 1 ]] || { usage >&2; exit 2; }; folder="$root/game/crates/facts/tests/old_game_dawn/answers" ;;
+    large) [[ $# -eq 2 ]] || { usage >&2; exit 2; }; folder="$2" ;;
+    *) usage >&2; exit 2 ;;
+esac
+if [[ "$set_name" == "large" && -d "$folder" && -n "$(ls -A "$folder")" ]]; then
+    echo "record.sh: $folder is not empty" >&2
+    exit 2
+fi
+
+# A tree's ground follows from its picture's size, so a city made on unbaked or stale sheets is wrong without a word.
+if ! "$root/tools/bake-atlases.sh" --check >/dev/null; then
+    echo "record.sh: the sheets are not baked from this tree: run tools/check.sh first" >&2
+    exit 1
+fi
+
+scratch="$(mktemp -d "${TMPDIR:-/tmp}/record-dawn.XXXXXX")"
+trap 'rm -rf "$scratch"' EXIT
+
+# Records the set into $1, failing on any error the engine prints, since it goes on after one.
+record() {
+    local into="$1" log="$scratch/godot.log"
+    mkdir -p "$into"
+    if ! "${GODOT:-godot}" --headless --path "$root" --script res://game/recordings/dawn/record.gd -- \
+            "$set_name" "$into" >"$log" 2>&1 || grep -qE '^(SCRIPT )?ERROR' "$log"; then
+        grep -E -A4 'ERROR|FAULT' "$log" | head -60 >&2
+        echo "record.sh: the recording failed" >&2
+        exit 1
+    fi
+}
+
+started=$SECONDS
+record "$scratch/first"
+record "$scratch/again"
+if ! diff -rq "$scratch/first" "$scratch/again"; then
+    echo "record.sh: two recordings of the same set differ" >&2
+    exit 1
+fi
+
+mkdir -p "$folder"
+rm -f "$folder"/*.json "$folder"/*.list "$folder"/files.sha256
+cp "$scratch/first"/* "$folder"/
+
+if [[ "$set_name" == "large" ]]; then
+    (cd "$folder" && LC_ALL=C sha256sum -- *.json *.list >files.sha256)
+    (
+        cd "$folder"
+        export LC_ALL=C
+        while read -r seed _; do
+            if [[ -e "run-$seed-1.json" ]]; then
+                printf '%s  run-%s\n' "$(sha256sum -- "city-$seed.json" ./*-"$seed"-*.json | sha256sum | cut -c1-64)" "$seed"
+            else
+                sha256sum -- "city-$seed.json"
+            fi
+        done <cities.list
+        sha256sum -- cities.list came.list
+    ) >"$here/large.sha256"
+fi
+
+echo "came: $(tr '\n' ';' <"$folder/came.list")"
+echo "record.sh: $set_name, $(find "$folder" -type f | wc -l) files, $(du -sh "$folder" | cut -f1)," \
+    "twice the same, $(((SECONDS - started + 30) / 60)) minutes"

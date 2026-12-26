@@ -184,7 +184,8 @@ pub const TODAY_FORM: Form = Form {
         field(
             "held",
             W::Pairs(&W::Street, &W::Whole),
-            "held_streets()._reasons, the mask of HeldStreets.Why",
+            "held_streets()._reasons, the mask of HeldStreets.Why; without the key of a park's fence, which is no \
+             street's (its third number 2 or 3) and under which nothing is ever found",
         ),
         field("closure_tree_pits", W::List(&W::Tile), "_closure_tree_pits"),
         field("seal_tree_pits", W::List(&W::Tile), "_seal_tree_pits"),
