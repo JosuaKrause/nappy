@@ -10,10 +10,11 @@ custom template rather than silently substituting the stock runtime.
 `pins.env` pins Godot source, the Emscripten SDK bootstrap and SCons. Both source archives have
 SHA-256 checks before extraction. Emscripten 4.0.20 matches the compiler reported by the official
 4.7.2 Web release template. The build explicitly selects Web/wasm32, release, no threads,
-production, size optimization, thin LTO and no debug symbols. No engine source patch is applied.
+production, size optimization, thin LTO and no debug symbols. One patch is put on the engine's
+source ("The engine patch").
 
 The final archive and its receipt live under `build/web-template/`. Its cache key covers the
-builder, pins, module profile and host OS/architecture; the receipt also hashes the actual zip.
+builder, pins (the patch's hash among them), module profile and host OS/architecture; the receipt also hashes the actual zip.
 There is no fallback cache prefix. Compilation scratch and downloads live under
 `build/web-template-work/<key>/`; successful builds remove that scratch after writing the final
 archive and receipt. Failed builds retain it and print its path for diagnosis or retry. An owned
@@ -23,6 +24,64 @@ builder checks `build/`'s volume against the build's measured peak in
 `tools/lib_disk_headroom.sh`: it refuses with the shortfall below the peak, and warns, then builds,
 below the peak plus the library's reserve. The builder writes `build/.gdignore` before extracting
 any source, so Godot cannot import its compiler or exported binaries.
+
+## The engine patch
+
+`patches/godot-4.7.2-kept-method-lookup.patch` has a script's instance keep which function a
+method's name means. **Why:** the lag on a phone is nearly all GDScript, and stock Godot searches the
+script, and then every script above it, for the name at every call. With the patch the game's tick
+is about a tenth cheaper on a desktop page (the record sunny-ibis-azure-heron has the figures).
+
+**Whose it is.** The patch was written for this repository, against Godot's source at the revision
+`pins.env` pins, and holds lines of that source. Godot is under the MIT license, whose notice and
+text stand beside the patch (`patches/LICENSE.txt`); the patch is under the same terms.
+
+**Godot's own proposal is another design.** Its pull request
+[122088](https://github.com/godotengine/godot/pull/122088), a draft and a proof of concept, keeps an
+answer at each place in the code that calls: one script and one function there, given up for good
+once another script comes to that place. It also covers native methods, built-in types and static
+functions. This patch has one table for all places, serves a place that many scripts come to, and
+covers only the methods of a script's instance. The draft leaves open when an answer has to be
+forgotten and what threads need; here the first is what "What it rests on" answers.
+
+**What it rests on.** One table keeps the function by the instance's script and the name, both
+compared at every use. The engine's search reads three things of each script: its functions, its
+base and whether it is valid. The whole table is emptied wherever one of the three is written and
+wherever a function or a script is freed, so an answer is never out of date, and a freed script's
+address taken by another finds nothing. What the search does not decide alone is not kept: `_ready`,
+at which the engine also sets what is `@onready`, and `free`, which frees the object before its
+script is asked. What the engine looks up in other ways is as it was: `_notification`, `_get` and
+`_set`, a static function called on its class, `super`, and a method only the native class has.
+
+A call from a script goes to the kept function straight away, past `Object::callp()`, which is virtual. Some
+classes have a `callp()` of their own and answer before the script on them, or without it: a script, a native
+class as a value, an object of the page (`JavaScriptObject`). So an instance knows from its making whether its
+owner is one of these (`answers_for_owner`), and such an owner is asked as in stock Godot.
+
+**It is for one thread.** The table has no lock, the builder says `threads=no`, and with threads on
+the patched source refuses to compile.
+
+**Who runs it: the release page alone.** The editor, the debug page, `tools/test.sh` and
+`tools/check.sh` run the stock engine, so no suite says anything about the patch. Two things do, both in
+`.github/actions/web-browser-check`: `../check-web-engine.sh`, which asks the known ways a name can come
+to mean another function (`patches/cases/`) and holds the engine to the right answers, and the
+browser check, which plays the game but would notice a wrong function only where the day goes wrong
+by it.
+
+**At a Godot update** the builder refuses the patch, since its name says which version it is for.
+Read whether the new version keeps the lookup itself; then the patch goes. If not, read every place that
+writes a script's `member_functions`, `base` or `valid` or frees a `GDScriptFunction`
+(`rg 'member_functions|base = |base\.unref|valid = ' modules/gdscript`; the two in `GDScript::_update_exports()` are the
+editor's alone and forget nothing), every class with a `callp()` of its own
+(`rg 'callp\(const StringName' --glob '*.{h,cpp}'` over the whole source, since the page's is in `platform/web/`), and everything
+`Object::callp()` and `GDScriptInstance::callp()` do beside the search, against the patch. Make it
+anew under the new version's name, bring `patches/callp-overrides.txt` up to date (the build refuses a source whose classes
+with a `callp()` are not those in it), write its name and SHA-256 into `pins.env`, build, and run
+`../check-web-engine.sh` twice, the second time with `--template` and Godot's own
+`web_nothreads_release.zip`: the two `console.log` files are the same.
+
+**To leave it out**, empty `ENGINE_PATCH` in `pins.env`. The next build is the engine without it, and
+nothing else depends on it.
 
 ## Module choices
 
@@ -96,7 +155,13 @@ keyboard input, an IndexedDB save and its reload with the same run seed and one 
 the ordinary summary-to-day-2 transition, days 8/14, and the escape interior. Query-driven later days are separate boots, not a claim of
 playing through all days. Inspect the images for rendering and baked version metadata too.
 
-The build, export and browser check are one composite action,
+After changing the patch, the pins or the build's options, also ask the engine itself:
+
+```sh
+tools/check-web-engine.sh --browser /path/to/google-chrome --output /tmp/new-engine-check
+```
+
+The build, both checks and the export are one composite action,
 `.github/actions/web-browser-check`, which three workflows run. CI's `browser` job runs it on every
 pull request that is not docs-only and on every push to `main`, and the `test` check the version-tag
 ruleset requires waits for it, so a commit whose release export fails in Chrome cannot be tagged.

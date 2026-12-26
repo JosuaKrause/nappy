@@ -1141,6 +1141,8 @@ func passers_by() -> PassersBy:
 func use_body_listener(listener: Callable) -> void:
 	_streaming.use_body_listener(listener)
 
-## Hands the streaming who is told every plan placed or moved after dawn (`EventStreaming.use_row_listener()`).
+## Hands the streaming who is told every plan placed or moved after dawn (`EventStreaming.use_row_listener()`), and the
+## spawner the same for what stands outside the plan (`EventSpawner.use_row_listener()`).
 func use_row_listener(listener: Callable) -> void:
+	_spawner.use_row_listener(listener)
 	_streaming.use_row_listener(listener)

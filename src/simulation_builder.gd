@@ -147,6 +147,7 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 			run.run_rng("graffiti"))
 	var graffiti := Graffiti.new(places, run.resistance())
 	posters.wear(graffiti)
+	posters.leave_bare(world.before_a_large_heap())
 	world.day_dressed.connect(graffiti.count_the_tasks.unbind(2))
 	world.day_dressed.connect(posters.dress_for)
 

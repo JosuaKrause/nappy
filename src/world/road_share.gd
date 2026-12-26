@@ -53,20 +53,18 @@ class Car extends RefCounted:
 
 ## One of the event's long cars, for as long as it asks.
 class LongCar extends RefCounted:
-	## The car itself, the way it drives from where it is, and its ground.
+	## The car itself, the way it drives from where it is.
 	var _it: Car
 	var _way: DrivenWay
-	var _ground: VehicleFootprint
 	## Whether a red light holds it at the junction before it, or she does.
 	var _is_held := false
 	## For how many of the crowd's ticks it is still told, and how many asks of the others' it has let pass.
 	var _asked := _TELLS_FOR
 	var _silent_for := 0
 
-	func _init(it: Car, way: DrivenWay, ground: VehicleFootprint) -> void:
+	func _init(it: Car, way: DrivenWay) -> void:
 		_it = it
 		_way = way
-		_ground = ground
 
 	func car() -> Car:
 		return _it
@@ -90,7 +88,7 @@ class LongCar extends RefCounted:
 	## Whether the way before it leads over the ground of `there`.
 	func drives_into(there: Car) -> bool:
 		return _way.pieces().any(func(piece: DrivenWay.Piece) -> bool:
-				return RoadShare._reaches(piece, _ground.half_extents(piece.heading()), there) <= piece.length())
+				return RoadShare._reaches(piece, _way.vehicle().half_extents(piece.heading()), there) <= piece.length())
 
 var _joined := 0
 var _long: Dictionary[int, LongCar] = {}
@@ -108,14 +106,14 @@ func joins() -> int:
 	_joined += 1
 	return _joined
 
-## It asks where the crowd's cars are, and is itself where `it` says, with `way` before it and `ground` under it. `who` is its
+## It asks where the crowd's cars are, and is itself where `it` says, with `way` before it. `who` is its
 ## number, which one that is alone needs none of.
-func asks(it: Car, way: DrivenWay, ground: VehicleFootprint, who: int = 0) -> void:
+func asks(it: Car, way: DrivenWay, who: int = 0) -> void:
 	for other: int in _long.keys():
 		if other != who and not _long[other].is_still_there(_long.size()):
 			_long.erase(other)
 	var held := _long.has(who) and _long[who].is_held()
-	_long[who] = LongCar.new(it, way, ground)
+	_long[who] = LongCar.new(it, way)
 	_long[who].hold(held)
 
 ## A red light holds it at the junction before it, or she does, or nothing does any more.
@@ -137,10 +135,11 @@ func is_in_the_way_in(box: Vector2i, vertical: bool, turns: bool) -> bool:
 	var axes := int(_held.get(box, 0))
 	return axes != 0 if turns else axes & (HELD_ACROSS if vertical else HELD_UP) != 0
 
-## **How far along `way` a vehicle of `ground` gets before it is in one of the crowd's cars**, in px, looking `sees` px down
+## **How far along `way` its vehicle gets before it is in one of the crowd's cars**, in px, looking `sees` px down
 ## it, as those cars stand now; `INF` where it is in none. One that is behind its middle where it stands is no matter: that
 ## one waits for it. `who` asks, and the event's other long cars that are before it (`_is_before()`) count as the crowd's do.
-func room_along(way: DrivenWay, ground: VehicleFootprint, sees: float, who: int = 0) -> float:
+func room_along(way: DrivenWay, sees: float, who: int = 0) -> float:
+	var ground := way.vehicle()
 	var pieces := way.pieces()
 	if pieces.is_empty():
 		return INF

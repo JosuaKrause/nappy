@@ -122,8 +122,8 @@ func _digest(key: String, plans: Array[EventPlan]) -> void:
 	for plan in plans:
 		var pieces: Array[String] = []
 		for piece in plan.row().body().pieces():
-			var shape := piece.ground_shape()
-			pieces.append("%.3f %.3f %.3f" % [shape.spine_half_length(), shape.rounding_radius(), piece.offset_for(true)])
+			var shape := piece.shape_on(false)
+			pieces.append("%.3f %.3f %s" % [shape.spine_half_length(), shape.rounding_radius(), piece.middle_on(false)])
 		so_far = Vector2i(so_far.x + 1, hash("%d|%s|%s|%s|%s|%s|%.3f" % [so_far.y, plan.row_id(), plan.placed_at(),
 				plan.faces(), pieces, plan.row().look().guard_sides(), plan.obstructs_within()]))
 	_digests[key] = so_far

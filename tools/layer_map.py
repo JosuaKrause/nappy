@@ -103,6 +103,7 @@ FILES: dict[str, str] = {
     "src/ground_rule.gd": "data",
     "src/unshortened_ground.gd": "data",
     "src/vehicle_footprint.gd": "data",
+    "src/vehicle_there.gd": "data",
     "src/vehicle_touch.gd": "data",
     "src/web_display.gd": "view",
     # autoload: the balance numbers are data, the signals are the model, and so is what a sitting
@@ -272,6 +273,8 @@ STATIC_CACHES: dict[str, str] = {
     "CraneLoad._shade": "what the same shades of the street",
     "SiteCrew._across": "the two who work at a site, made once from constants and never written",
     "SiteCrew._up": "the same two on a street running up the screen",
+    "CarCrash._up": "the car crash on a street running up the screen, made once from constants and never written",
+    "CarCrash._across": "the same on a street running across it",
     "EntityHalo._shared_material": "one shader material every halo shares",
     "LampShine._laid": "one material every lit lamp's glass shares",
     "LampShine._added": "one material every lit lamp's light on the ground shares",

@@ -1818,12 +1818,24 @@ func _dress_the_stretch() -> void:
 ##
 ## Overrides CityDressing.put_out_the_garbage.
 func put_out_the_garbage(plans: Array[EventPlan]) -> void:
-	for prop: Prop in _garbage.values():
-		_take_away(prop)
+	for placed: GarbageSacks.Placed in _garbage:
+		_take_away(placed)
 	_garbage.clear()
-	_sacks = GarbageSacks.new(_map, _day, TakenGround.new(_map, plans, _fronts.doorways() + _ground_shut_off))
+	var kept_open: Array[Rect2] = []
+	if _day >= GarbageSacks.LARGE_DAY:
+		kept_open = _fronts.sheet_ground()
+	_sacks = GarbageSacks.new(_map, _day,
+			TakenGround.new(_map, plans, _fronts.doorways() + _ground_shut_off, kept_open))
 	for placed in _sacks.put_out(_garbage_sites()):
 		_add_garbage(placed)
+
+## Asked once the city is built. A stretch leaves none bare: its garbage and its posters are its recipe's.
+##
+## Overrides CityDressing.before_a_large_heap.
+func before_a_large_heap() -> Array[Vector2i]:
+	if _map.has_stretch():
+		return []
+	return GarbageSacks.before_a_large_heap(_map, TakenGround.new(_map, [] as Array[EventPlan], _fronts.doorways()))
 
 ## **The garbage on the ground of `plan`, a row of the day put down after it, stands elsewhere** (`GarbageSacks`). She sees
 ## neither go nor come: a unit's rows are put down outside the radius the events stream in, and a row put on her way out of
@@ -1836,7 +1848,7 @@ func make_way_for(plan: EventPlan) -> void:
 	var moved := _sacks.make_way_for(plan)
 	for placed: GarbageSacks.Placed in moved:
 		if _garbage.has(placed):
-			_take_away(_garbage[placed])
+			_take_away(placed)
 			_garbage.erase(placed)
 		if moved[placed] != null:
 			_add_garbage(moved[placed])
@@ -1857,8 +1869,14 @@ func _add_garbage(placed: GarbageSacks.Placed) -> void:
 	sack.dress_as_garbage(_atlas, placed)
 	_garbage[placed] = sack
 	_add_prop(sack)
+	if placed.stops_her():
+		_map.obstruct_tiles(placed.get_instance_id(), placed.tiles_under(_map.grid()), true)
 
-func _take_away(prop: Prop) -> void:
+## Takes `placed` out of the city, and a large heap off the map's record of solid bodies, where `_add_garbage()` put it so
+## that the crowd, whoever chases her, the red arrow and a task's place all go by it.
+func _take_away(placed: GarbageSacks.Placed) -> void:
+	_map.release_obstruction(placed.get_instance_id())
+	var prop := _garbage[placed]
 	_props.erase(prop)
 	prop.queue_free()
 

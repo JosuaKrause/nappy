@@ -13,6 +13,10 @@ description: Rules for adding or changing an event in the catalogue — the fair
 - **A lethal radius its own solid body covers never fires.** `EventDef.validate()` refuses it.
 - **Anything that stands still and is drawn is solid at half its silhouette**, never a balance value.
 - **A new row owes a drawing of its own.** No two rows share a picture or a badge silhouette.
+- **A row's new figure moves while it stands, sits or waits** (**illustrated-png**, "Whoever lives
+  moves").
+- **What a row draws on a sidewalk is measured on the whole sidewalk** (**city**, "The sidewalk is measured
+  whole").
 - **Whether a row telegraphs its coming is the rule's question**, never switched to pass a contract.
 - **Nothing appears in her view and nothing vanishes while she is looking at it**, but for a figure
   going in at a door, drawn as stepping into the doorway (`EventInstance.go_in_at()`, the morning
