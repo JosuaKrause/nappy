@@ -25,12 +25,14 @@
 //!   toward `base::palette::ROUTE_KERB_TINT` by 0.45, its own alpha kept.
 //!
 //! Every other number is never a picture: the curb, crack and doorstep numbers lie on the floor of another number.
-//! `docs/VISUALS.md` says what the pictures show.
 
 mod ground;
 mod paving;
 mod pieces;
 mod region;
 mod source;
+
+#[cfg(test)]
+mod fakes;
 
 pub use ground::{Ground, GroundAsk};

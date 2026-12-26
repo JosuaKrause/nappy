@@ -12,6 +12,9 @@ classes, and change nothing of it.
   ([rows/README.md](rows/README.md)).
 - **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
   ([facts/README.md](facts/README.md)).
+- **`atlas-and-ground/`** asks for the ground the old game lays in a recorded city, piece by piece
+  (`atlas-and-ground/ask.sh --help`). Its small set stands in `crates/atlas-and-ground/tests/old_game/answers/`; no test
+  reads it yet.
 
 **A question is written twice**, in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
 both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the
