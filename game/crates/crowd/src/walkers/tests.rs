@@ -148,7 +148,7 @@ fn walked(walkers: u32, steps: u32, are_seen: bool) -> Vec<Vec<Vec2>> {
         map: &map,
         today: &today,
     };
-    let kit = Kit::new(&map);
+    let kit = Kit::new(&map, &rows::PictureSizes::default());
     let mut curbs = Curbs::new(&map, kit.curb_grounds());
     let mut huts = Huts::new(map.lattice());
     let mut field = Field::new(&map);

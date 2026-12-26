@@ -3,24 +3,28 @@
 use super::body::Body;
 use super::curb_ground::CurbGrounds;
 use super::walker::Walker;
-use crate::cars::Car;
+use crate::cars::{Car, CarSizes};
 use crate::kind::LaneKind;
 use base::StreetLattice;
 use facts::CityMap;
 use ports::{CrowdBody, CrowdId, MakesBodies, SetDown, Streets};
+use rows::PictureSizes;
 use std::rc::Rc;
 
 #[derive(Clone, Debug)]
 pub struct Kit {
     curbs: Rc<CurbGrounds>,
     lattice: Rc<StreetLattice>,
+    cars: Rc<CarSizes>,
 }
 
 impl Kit {
-    pub fn new(map: &CityMap) -> Self {
+    /// `pictures` say how much of a car is seen past the edge it comes in at.
+    pub fn new(map: &CityMap, pictures: &PictureSizes) -> Self {
         Self {
             curbs: Rc::new(CurbGrounds::new(map)),
             lattice: Rc::new(map.lattice().clone()),
+            cars: Rc::new(CarSizes::new(map.lattice(), pictures)),
         }
     }
 }
@@ -42,7 +46,7 @@ impl MakesBodies for Kit {
     ) -> Result<Box<dyn CrowdBody>, &'static str> {
         let kind: Box<dyn LaneKind> = match id {
             CrowdId::Walker(who) => Box::new(Walker::new(who, &self.curbs, seed)),
-            CrowdId::Car(_) => Box::new(Car::new()),
+            CrowdId::Car(_) => Box::new(Car::new(Rc::clone(&self.cars))),
         };
         let body = Body::new(id, kind, &self.lattice, seed, down, streets)?;
         Ok(Box::new(body))
