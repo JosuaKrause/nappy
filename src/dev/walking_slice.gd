@@ -73,18 +73,12 @@ func ticks() -> int:
 func _a_walker() -> Walker:
 	return Walker.new()
 
-## Puts the first `count` people of the file where they start, and the figures and the camera at theirs.
+## Puts the first `count` people of the file where they start, and the figures and the camera at theirs. Once a slice: the
+## crowd's parts keep something of who went before, so whoever starts again takes a new one.
 func people(count: int) -> void:
-	for walker in _walkers:
-		walker.free()
-	_walkers.clear()
-	_people.empty()
-	_curbs.empty()
-	_ticks = 0
 	_move_the_others()
 	_field.centre_on(_she_is_at)
 	for figure in _figures:
-		_map.unlist_move(figure.move())
 		_map.list_move(figure.move(), figure.place_at(0))
 	for i in count:
 		var walker := _a_walker()

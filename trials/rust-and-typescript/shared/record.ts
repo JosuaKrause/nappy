@@ -7,7 +7,7 @@ export const WHAT_THIS_IS = "This is a small part of the game: only people walki
   + "The time of a step compares, since all three move the same people to the same places. It is only the walking: the whole game does a lot more in every step and in every picture.";
 export const ORDER = ["rust", "typescript", "godot"] as const;
 export type Which = (typeof ORDER)[number];
-export const NAMES: Record<Which, string> = { rust: "Rust", typescript: "TypeScript", godot: "Godot, the game now" };
+export const NAMES: Record<Which, string> = { rust: "Rust", typescript: "TypeScript", godot: "Godot" };
 export const STARTING = "the start";
 /** How all three time a step: after the first steps, in measurements the browser's clock can tell. */
 export const HOW_TO_MEASURE = { counts: [200, 400, 800], warm_steps: 60, most_steps: 6000, longest_ms: 6000, block_ms: 12, most_in_one: 600 };

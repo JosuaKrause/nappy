@@ -9,6 +9,7 @@ type GameWindow = Window & typeof globalThis & { nappyTrial?: { ground: Uint8Arr
 
 export class GamePart {
   private recorder: Recorder; private printed: { at: number; line: string }[] = []; private places: Record<string, string[]> = {};
+  /** `frame` is on the page already and empty. */
   constructor(private frame: HTMLIFrameElement, private run: string, private over: (error?: string) => void) {
     this.recorder = new Recorder("godot", run, () => this.window());
     frame.src = `../?debug=1&trial=walking&run=${run}`;

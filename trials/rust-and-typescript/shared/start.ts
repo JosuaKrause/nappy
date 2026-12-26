@@ -57,9 +57,9 @@ function runOne(id: string, which: Which): Promise<void> {
     };
     const clock = setInterval(() => { if (!document.hidden && ++quiet > NOTHING_HEARD_FOR[which]) over(`Nothing was heard of the page for ${NOTHING_HEARD_FOR[which]} seconds`); }, 1000);
     addEventListener("message", hear);
-    if (which === "godot") game = new GamePart(frame, id, over); else frame.src = `${which}/?run=${id}`;
+    if (which !== "godot") frame.src = `${which}/?run=${id}`;
     running.append(frame);
-    void game?.takeTheWindow();
+    if (which === "godot") { game = new GamePart(frame, id, over); void game.takeTheWindow(); }
   });
 }
 save.onclick = () => {
@@ -78,9 +78,10 @@ function show() {
   kept.textContent = all.length === 1 ? "One run is kept. Its file holds everything measured." : `${all.length} runs are kept, and the one file holds them all. The table shows the last one.`;
   const pages = ORDER.map((w) => run.pages[w]);
   const away = (p: PageRecord | undefined, part: string) => p?.hidden_or_asleep_during.includes(part) ?? false;
+  const mb = (p: PageRecord | undefined, cached = false) => `${((p?.files ?? []).filter((f) => !cached || f.from === "cache").reduce((s, f) => s + f.bytes, 0) / 1e6).toFixed(2)} MB`;
   const start = (p: PageRecord | undefined, v?: number) =>
     v === undefined ? "–" : away(p, STARTING) ? "does not count, the page was hidden"
-      : `${(v / 1000).toFixed(2)} s${p?.loaded_cold ? "" : p?.loaded_cold === false ? " (partly from the cache)" : " (cache or net not told)"}`;
+      : `${(v / 1000).toFixed(2)} s${p?.loaded_cold ? "" : p?.loaded_cold === false ? ` (${mb(p, true)} from the cache)` : " (cache or net not told)"}`;
   const ms = (v: number) => `${v < 0.1 ? v.toFixed(3) : v.toFixed(2)} ms`;
   const of = (n: number, what: (c: PageRecord["counts"][number]) => string) => (p: PageRecord | undefined) => {
     const c = p?.counts.find((c) => c.people === n);
@@ -90,7 +91,7 @@ function show() {
   const rows: [string, (p: PageRecord | undefined) => string][] = [
     ["The ground is seen after", alone((p) => start(p, p?.first_thing_seen_ms))],
     ["The people are drawn after", alone((p) => start(p, p?.all_pictures_there_ms))],
-    ["Loaded for it", (p) => (p?.files ? `${(p.files.reduce((s, f) => s + f.bytes, 0) / 1e6).toFixed(2)} MB` : "–")],
+    ["Loaded for it", (p) => (p?.files ? mb(p) : "–")],
     ...[200, 400, 800].flatMap((n): typeof rows => [
       [`Moving ${n} people one step`, of(n, (c) => ms(c.step_ms.middle))],
       ["Drawing those in view, the processor's part alone", alone(of(n, (c) => `${ms(c.draw_ms_processor_only!.mean)} for ${c.people_drawn_on_average!.toFixed(0)} drawn on average`), "not measured")],

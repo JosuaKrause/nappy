@@ -15,6 +15,7 @@ const A_MINUTE := 60 * A_SECOND
 
 var _page: Page
 var _take_the_game_off: Callable
+var _ground := PackedByteArray()
 var _slice: Slice = null
 
 ## `take_the_game_off` is what takes the game off the tree, `page` whom the trial tells and asks: the page's own window.
@@ -26,17 +27,14 @@ func _init(take_the_game_off: Callable, page := Page.new()) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func _ready() -> void:
-	# As the other two take it: drawn, and then two frames gone by.
-	await RenderingServer.frame_post_draw
+	# As the other two take it: the title is drawn at the end of the frame it opened in, and two frames later it is seen.
 	await _two_frames()
 	_page.tell({"title_seen_ms": _page.now(), "engine_age_ms": Time.get_ticks_usec() / 1000.0})
-	while _page.ground().is_empty():
+	while _ground.is_empty():
 		await get_tree().process_frame
+		_ground = _page.ground()
 	_take_the_game_off.call()
 	await _two_frames()
-	_slice = Slice.new()
-	add_child(_slice)
-	_slice.lay(_page.ground())
 	var how := _page.how_to_measure()
 	for people: int in how["counts"]:
 		_page.tell({"comes_to": people})
@@ -59,7 +57,7 @@ func _two_frames() -> void:
 ## takes them, and then where everybody stands.
 func _measure(people: int, how: Dictionary) -> Dictionary:
 	var in_one := _how_many_in_one(people, how)
-	_slice.people(people)
+	_begin(people)
 	_step(int(how["warm_steps"]))
 	var steps: Array[float] = []
 	var most := int(how["most_steps"])
@@ -72,11 +70,20 @@ func _measure(people: int, how: Dictionary) -> Dictionary:
 		steps.append((Time.get_ticks_usec() - from) / 1000.0 / in_one)
 		done += in_one
 	if _slice.ticks() > A_MINUTE:
-		_slice.people(people)
+		_begin(people)
 		_step(A_MINUTE)
 	_step(posmod(-_slice.ticks(), A_SECOND))
 	return {"people": people, "steps_ms": steps, "steps_in_one": in_one, "steps_measured": done,
 			"second": int(_slice.ticks() / float(A_SECOND)), "places": Marshalls.raw_to_base64(_places())}
+
+## A slice of its own with `people` at their start.
+func _begin(people: int) -> void:
+	if _slice:
+		_slice.free()
+	_slice = Slice.new()
+	add_child(_slice)
+	_slice.lay(_ground)
+	_slice.people(people)
 
 func _step(times: int) -> void:
 	for i in times:
@@ -85,7 +92,7 @@ func _step(times: int) -> void:
 func _how_many_in_one(people: int, how: Dictionary) -> int:
 	var enough := float(how["block_ms"]) * 1000.0
 	var most := int(how["most_in_one"])
-	_slice.people(people)
+	_begin(people)
 	_step(int(how["warm_steps"]))
 	var times := 10
 	while true:

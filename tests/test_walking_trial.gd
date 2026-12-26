@@ -42,7 +42,8 @@ func _test_it_tells_each_count_and_where_everybody_stands(t: TestRunner) -> void
 	for told in page.told:
 		kinds.append("title" if told.has("title_seen_ms") else "comes to %d" % told["comes_to"] if told.has("comes_to")
 				else "measured %d" % told["people"] if told.has("people") else "over")
-	t.check(kinds == ["title", "comes to %d" % FEW, "measured %d" % FEW, "comes to %d" % MORE, "measured %d" % MORE, "over"] as Array[String],
+	var expected: Array[String] = ["title", "comes to %d" % FEW, "measured %d" % FEW, "comes to %d" % MORE, "measured %d" % MORE, "over"]
+	t.check(kinds == expected,
 			"each count is announced and told in its turn (%s)" % [kinds])
 	for told in page.told:
 		if not told.has("people"):
@@ -59,7 +60,8 @@ func _test_a_long_run_is_looked_at_after_the_minute(t: TestRunner) -> void:
 	var page := StartPage.new()
 	page.bytes = FileAccess.get_file_as_bytes(GROUND)
 	page.how = {"counts": [1], "warm_steps": 4, "most_steps": Trial.A_MINUTE, "longest_ms": 60000, "block_ms": 1000000, "most_in_one": 600}
-	var trial := _open(t, page, Game.new())
+	var game := Game.new()
+	var trial := _open(t, page, game)
 	await page.wait_for_the_end(t)
 	var told: Dictionary = page.told[2]
 	t.check(int(told["steps_in_one"]) == 600 and int(told["steps_measured"]) == Trial.A_MINUTE,
