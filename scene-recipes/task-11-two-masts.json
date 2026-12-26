@@ -20,7 +20,7 @@
       {"name":"south_mast","row":"loudspeaker","at":[4316,3104],"mast_id":"south"},
       {"name":"north_mast","row":"loudspeaker","at":[4592,2682],"mast_id":"north"}
     ],
-    "posters": [{"at":[4592,2514],"kind":"curfew"}],
+    "posters": [{"at":[4624,2514],"kind":"curfew"}],
     "actors": [
       {"name":"car_1","kind":"car","at":[4368,2764.99],"direction":"south","speed":172.6716},
       {"name":"car_2","kind":"car","at":[3911.81,3888],"direction":"east","speed":134.9993},

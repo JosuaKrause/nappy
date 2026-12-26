@@ -41,6 +41,14 @@ a shadow as a part of the picture, laid by its own node, a second way for the sa
 went. Day 10's moved with the doors of the dealt fronts, day 6's with the falls (each is main's again with that one part taken out); day 12's is
 unchanged.
 
+**The saved scenes with posters name other cells of the same walls** (`scene-recipes/`, eleven of them: `task-07` to `task-14` and the two of
+trailer and tearing). A sheet hangs on the bare brick between a front's windows and its door, so with the door of a dealt house moved to its end bay the
+sheets hang in other columns, and a scene that named an old one ended at its start. No wall had fallen in any of them and no street was shut
+otherwise. Each cell is the nearest free place on the same house, the sheets' kinds and number as they were. In `task-08-burnt-shell` the burnt
+house is a dealt one too: its door, where the drawing is left, is 192 px farther east, so her walk ends before it and no longer goes past it, where
+the robber who comes after the task caught her. In `tear-slide` she starts at the first of the moved sheets. Set aside: no fall for a
+house with a poster, since a poster is put up anew each dawn wherever the front has a place, and no task hangs on one.
+
 ## What the player said of it
 
 - "New: the fallen house front, on all four sides -- much better" (inbox #2876): the yes to the model as shown; it is in the game as it was shown.
