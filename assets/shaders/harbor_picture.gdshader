@@ -21,6 +21,8 @@ uniform vec3 sky : source_color;
 uniform vec3 pale : source_color;
 uniform vec3 white : source_color;
 
+// All of the water comes round with the picture but how rough a burst is, whose noise is halfway round there: a step no eye finds.
+
 // The bursts of a splash in the air at once, and the seconds between two.
 const int BURSTS = 14;
 const float APART = 0.1;

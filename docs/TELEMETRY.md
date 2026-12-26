@@ -987,9 +987,10 @@ jobs it ran by kind (`jobs_ground`, `jobs_building`, `jobs_prop` for every other
 `jobs_shadow`, `jobs_decal`) with the guard's synchronous preparations apart
 (`guard_preparations`), whether the frame was drawn, the renderer's draw calls, objects and
 primitives, the crowd and live-event counts, her position, the day, the process frame, whether it is the
-opening shot's (`opening_shot`), and how many of the harbor's small pictures the frame has the renderer draw (`water_pictures`, 0
-while the view does not reach the water; the cost is in `render` and in the frame's length, so the harbor's is the difference
-between the rows with some, at `player_y` near the southern edge, and those with none). A row's `physics_steps` is at most the project's
+opening shot's (`opening_shot`), and how many of the harbor's small pictures the frame has the renderer draw (`water_pictures`: 0
+while the view does not reach the water and on a frame between two of its moments, 2 on most others there, 4 on one that draws a whole moment; the
+cost is in `render` and in the frame's length, so the harbor's is the difference between the rows round those with some, at `player_y` near the
+southern edge, and the rows further north). A row's `physics_steps` is at most the project's
 `physics/common/max_physics_steps_per_frame`; a run of rows at that number is a device on which the
 world runs slower than real time.
 

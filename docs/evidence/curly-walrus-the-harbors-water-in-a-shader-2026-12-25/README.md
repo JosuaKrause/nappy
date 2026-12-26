@@ -5,25 +5,39 @@ The water the game has south of the sea wall (`src/city/harbor_water.gd`, `docs/
 **Claim.** `bridge.clip.webp`, `corner.clip.webp` and `dusk.clip.webp` are the running game, a computer's window of 1280 by 720 cut to 700 by
 390, seed 4242, day 1: beside the bridge by day, at the city's south-west corner, and beside the bridge near dusk. Each holds 96 pictures, every
 third tick of 60 a second shown for 50 ms, so the water moves at the game's own pace. Of the source revision
-45d29c30706536a50d92d5b2493ea1a171154348 (`refs/pull/2838/head`).
+45d29c30706536a50d92d5b2493ea1a171154348 (`refs/pull/2838/head`). The water is worked out in fewer pictures since; held against that revision's
+at twelve moments, half a percent of its texels differ by more than a fiftieth and one in five thousand by more than a fifth.
+
+`running-east-at-15-pictures-a-second.webp` is the shore at the right edge of the picture as she runs east and the game draws 15 pictures a
+second: above at 974a4036f6204d7fa9deae1ad7ebb4f43e46341f, where the sea ran out before the edge, below at 9be229c47e39fb20bae4a2f85ffa94a8d16ae58d.
+**Compare the right edge.** `tests/probes/harbor_water_edge.gd` reads every picture so, running east and west, walking east and running south
+to the rail, at 10, 12, 15, 22, 24, 30 and 60 pictures a second: no sea is missing in any.
 
 **Limits.** She stands still, and the day's people, cars, events and street trees are taken off. The clips are pressed to stay under 1 MB. The shore
-of the escape's city was not photographed; it is laid by the same classes.
+of the escape's city is not among them.
 
-**What it costs.** Measured in one process by turns, 300 frames a turn, five turns, on a GeForce RTX 3080 Ti through a driver that lies over
-another, and with no card at all, three turns of 120 frames. The machine was busy (its load stood between 11 and 20), so the number is the middle one of the turns' middle frames, in ms, less
-that of the turns with no water. "Before" is the drifting Voronoi lines the game had, drawn on every frame.
+**How often it moves.** A moment of the water takes two frames, and the next begins 50 ms after the last at the soonest. Counted in the
+running game by the same probe, while she runs along the wall:
 
-| | 1920 by 1080 | 2532 by 1170, a phone's size | no card, 1920 by 1080 | no card, 2532 by 1170 |
-|---|---|---|---|---|
-| Before | 3.0 (2.1 in a second run) | 4.3 | 7.9 | 8.6 |
-| Now, in view | 1.8 (1.0) | 2.0 | 5.1 | 6.0 |
-| Now, out of view | 0.0 | 0.3 | -0.1 | 0.1 |
+| pictures a second | 60 | 30 | 24 | 22 | 15 | 12 | 10 |
+|---|---|---|---|---|---|---|---|
+| moments of the water a second | 20 | 15 | 12 | 11 | 7 to 8 | 6 | 5 |
 
-The turns with no water differ among themselves by more than a millisecond, so 0.3 is within the noise: out of view no picture is drawn, and the
-script takes 6 microseconds a frame. In view it takes 24, and about 65 on the one frame in three that begins a moment. The first two columns were
-taken before the script was trimmed to that; it took up to 140 on such a frame then. **No phone has been measured.** A page's frame record
-says in `water_pictures` which frames drew the water.
+**What it costs.** Measured in one process by turns, 150 frames a turn, ten turns, on a GeForce RTX 3080 Ti through a driver that lies over
+another, with nothing else of this work running beside it; the machine's load stood between 10 and 11. The number is the middle one of the turns' mean frames, in ms, less that of the
+turn with no water. "Before" is the drifting Voronoi lines the game had, drawn on every frame. 1008 by 1824 is a phone held upright, the picture turned as the
+game turns it.
+
+| | 1920 by 1080, 60 pictures a second | 1008 by 1824, 60 | 1008 by 1824, 28 |
+|---|---|---|---|
+| Before | 2.7 | 3.0 | 2.8 |
+| Now, in view | 1.0 | 1.1 | 1.0 |
+| Now, out of view | 0.0 | 0.1 | -0.1 |
+
+The turns with no water differ among themselves by about half a millisecond, so 0.1 is within the noise: out of view no picture is drawn. The script takes
+20 microseconds on a middle frame in view, about 65 on one that begins a moment and 6 out of view. With no card at all the processor's own time tells
+the work of the shaders alone: at 1008 by 1824 and 28 pictures a second 22 ms in view, for 23 before. The probe drew the classes of both waters in one process and
+is not kept. **No phone has been measured.** A page's frame record says in `water_pictures` which frames drew the water.
 
 **In a browser.** The exported debug page in Chrome with WebGL 2 in software shows the water, with the extensions for float textures and with them taken
 away: every picture has eight bits a channel. Without WebGL 2 the engine's own message stands in the place of the whole game.
@@ -38,4 +52,5 @@ clips and the probe that measured the cost of the trial.
 uv run --no-project HERE/noise.py --out assets/shaders/harbor_noise.png
 uv run --no-project HERE/waves.py --harbor FOLDER_OF_HARBOR_PY --out waves.json
 SHOTS=FOLDER ONLY=bridge CLIP=96 godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/harbor_water_shots.gd
+godot --path . --resolution 1280x720 --fixed-fps 15 res://tests/tests.tscn -- probes/harbor_water_edge.gd
 ```

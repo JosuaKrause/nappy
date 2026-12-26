@@ -2140,8 +2140,8 @@ func _exit_tree() -> void:
 ## (`AtlasLibrary.warm_material()`, the burst water main's) and a lit street lamp's two (`LampShine.warm_materials()`, which every lamp shares), then
 ## are freed after the frame reaches the renderer. Their shader outputs are
 ## transparent (all but the halo's and the grey's draw a transparent colour), so the boot
-## cannot flash any probe even though all sit inside the visible canvas. The harbor's water's shaders
-## (`HarborWater.warm_materials()`) write their own opacity whatever they are drawn in, so they draw into a
+## cannot flash any probe even though all sit inside the visible canvas. The harbor's water's shaders and the blend
+## it is laid with (`HarborWater.warm_materials()`) write their own opacity whatever they are drawn in, so they draw into a
 ## small viewport of their own, which nothing shows.
 ##
 ## **At `ground`, not off in the distance.** A canvas item outside the camera's visible rect is

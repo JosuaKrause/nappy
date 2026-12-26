@@ -62,7 +62,7 @@ const RENDER_CPU_USEC := 21
 const DRAWS_CROWD := 22
 ## 1 in a frame of day 1's opening shot, 0 in a frame of play.
 const OPENING_SHOT := 29
-## How many of the harbor's small pictures the frame has the renderer draw (`HarborWater`), 0 while the view does not reach the water:
+## How many of the harbor's small pictures the frame has the renderer draw (`HarborWater`), 0 while the view does not reach the water and between two of its moments:
 ## their cost is the renderer's, so what the harbor costs is read by comparing `render` and the frame between the rows with some and those with none.
 const WATER_PICTURES := 30
 const COUNTER_NAMES: Array[String] = ["physics_steps", "timer_calls", "scenery_updates",

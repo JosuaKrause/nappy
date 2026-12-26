@@ -94,27 +94,30 @@ choices is in [the brisk-koala evidence](evidence/brisk-koala-figure-parts-2026-
 ### City ground and buildings
 
 The harbor's water south of the sea wall and its splash up the wall are worked out by the renderer while the game runs, and no
-picture of them is stored. `HarborWater` (`src/city/harbor_water.gd`) holds six small pictures, each drawn from the ones before it by a
-shader of its own (`assets/shaders/harbor_*.gdshader`), 1280 world pixels of wall wide, where they come round without a seam:
+picture of them is stored. `HarborWater` (`src/city/harbor_water.gd`) holds four small pictures, each drawn from the ones before it by
+shaders (`assets/shaders/harbor_*.gdshader`), 1280 world pixels of wall wide, where they come round. What the six shaders draw:
 
 - **Wall** says how high the water stands at the wall and how fast it rises there, now and at 41 moments back, from the waves alone
   (`HarborWaves`, 27 of them, none of which come round together, so nothing repeats in time).
-- **Field** is the water's surface, a texel for 2 by 2 px, and **foam** what the splash left on it near the wall.
+- **Field**, in one picture with the wall, is the water's surface, a texel for 2 by 2 px, and **foam** what the splash left on it near the wall.
 - **Picture** is the water in its six colors (`HarborWater.COLORS`) and the splash, a texel a world pixel, 200 px south of the wall's foot,
   which is further than her view reaches, and 28 px up the wall. The whole water rises there, blue and white. Ten times a second every place of the wall
   throws a burst as fast as the water rises there, so a wave that comes in at a slant throws its splash along the wall from one end to the
   other as it runs along it, highest where it is highest, and between two waves the wall is calm.
-- **Mark** remembers when water or splash was last drawn on each px of the wall, and **stone** is how dark that leaves it: 0.35 at most,
-  drying in twenty seconds, slower the drier it is. Stone she comes to only now is written as the waves mostly leave it.
+- **Mark** remembers when water or splash was last drawn on each px of the wall, and **stone**, in one picture with the water, is how
+  dark that leaves it: 0.35 at most, drying in twenty seconds, slower the drier it is. Stone she comes to only now is written as the waves mostly leave it.
 
-**It is drawn only while the player's view reaches it** (`HarborWater.look()`, told by the residency), only as wide and as deep as that view, and
-a part of it a frame, so that three frames make one moment of the water, 20 a second. In the middle of the city nothing of it is worked out.
+**It is drawn only while the player's view reaches it**, and in the middle of the city nothing of it is worked out. The residency tells it
+the view of every frame, once the camera has moved (`HarborWater.show_to()`). A moment of the water is drawn half on one frame and half on
+the next: 20 moments a second at 60 frames a second, 15 at 30, and one every second frame where frames are longer. It is drawn over the view, 12 px
+round it, and as far on as the view will move until the next moment is laid; where the view still leaves that, a whole moment is drawn on that
+frame, so no sea is missing at an edge at any pace of the frames.
 Every `SceneryWater` surface (the open water's cells of a region) and `SeaWallSplash` strip (over the foot of each wall cell that has open water
 directly south of it) lays the pictures from the place it has in the world, so the chunks the ground streams in meet without a seam. The strips are
 children of the region that lays the wall, so they draw over the wall's tile and under the bridge, the guard rail and
 the lanterns. The wall and the water run the map's full width, so every wall cell has a strip but the bridge's columns,
 the grass and forest bands at the corners included. The clock is the city's, so a pause holds it still, and the day's light dims it as it
-does the ground. The pictures are made with the map and the boot draws each shader once (`HarborWater.warm_materials()`), so nothing is
+does the ground. The pictures are made with the map and the boot draws each shader, and the blend they are laid with, once (`HarborWater.warm_materials()`), so nothing is
 made or compiled as she comes to the shore. They have eight bits a channel, which every browser that runs the game can draw into.
 The one stored part is `assets/shaders/harbor_noise.png`, numbers the shaders read and no picture, which the engine imports itself. How the
 waves and the noise were chosen, what the water costs and clips of it are in
