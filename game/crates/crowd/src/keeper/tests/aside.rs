@@ -354,3 +354,18 @@ fn the_pictures_stand_in_the_order_of_the_bodies() {
     assert_eq!(shown, there);
     assert_eq!(there.len(), 3);
 }
+
+/// An opening shot's walker who is let go gives back what he holds, his place at a curb with it, as he goes.
+#[test]
+fn a_shot_walker_let_go_leaves_the_street_as_one_recycled_does() {
+    let mut street = Street::new();
+    let at = Vec2::new(3000.0, 1000.0);
+    let spy = street.spy(CrowdId::Walker(WalkerId(0)), at, Vec2::DOWN);
+    let log = street.add(spy);
+    street.keeper.streets_coming_in = Some(StreetsComingIn::new(0, Random::new(1)));
+    street
+        .keeper
+        .let_go_of_the_shot_walkers(&mut around!(street));
+    assert_eq!(street.keeper.bodies.len(), 0);
+    assert_eq!(said(&log, "off_the_street"), ["off_the_street"]);
+}

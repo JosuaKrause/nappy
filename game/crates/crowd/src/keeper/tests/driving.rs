@@ -350,18 +350,7 @@ fn who_waits_stays_before_the_junction() {
 /// two arms are never both green, so a light leaves nothing for the right of way to decide.
 #[test]
 fn a_light_decides_where_there_is_one() {
-    let (lattice, bare) = bare_streets();
-    let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
-    let bare_day = Today::new(&bare);
-    let laid = CityNow {
-        map: &bare,
-        today: &bare_day,
-    };
-    for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
-        draft.set_tile(tile, laid.tile_at(tile));
-    }
-    draft.lay_main_road(3);
-    let mut street = Street::on(lattice, draft.finish());
+    let mut street = Street::on_a_main_road(3);
     let junction = Cell::new(3, 2);
     assert!(street.lights.is_signalled(junction));
     let mut both_red = 0;
