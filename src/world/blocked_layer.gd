@@ -45,6 +45,10 @@ var _owners := {}
 ## its own answer was built from (the red arrow's sweeps, a figure's walk to her). Not bumped when a
 ## second body is counted onto a tile already standing.
 var _body_version := 0
+## The tile of each of those bumps since the bodies were last cleared, in order, and what the version was then
+## (`body_tiles_changed_since()`).
+var _changes: Array[Vector2i] = []
+var _changes_from := 0
 
 ## The same record as one of its own, every tile and every body's owner carried, so a tile
 ## recorded or released on one record is not on the other (`CityMap.copy()`).
@@ -64,6 +68,7 @@ func copy() -> BlockedLayer:
 		var tiles: Array[Vector2i] = _owners[owner]
 		twin._owners[owner] = tiles.duplicate()
 	twin._body_version = _body_version
+	twin._changes_from = _body_version
 	return twin
 
 ## Records the precinct's posts afresh: the tiles under `at`, replacing whatever was laid before
@@ -95,6 +100,18 @@ func todays_body_tiles() -> Dictionary:
 ## the one its own answer was built from (`CityMap.obstruction_version`).
 func body_ground_changes() -> int:
 	return _body_version
+
+## Whether every change since `version` (a `body_ground_changes()`) is still known by its tile: false for one from before
+## the bodies were cleared, whose reader forgets all it holds.
+func knows_changes_since(version: int) -> bool:
+	return version >= _changes_from
+
+## The tiles where a body, or a lane one shuts, has come or gone since `version`, for a reader that keeps an answer for
+## each part of the ground and forgets only those of the parts that changed.
+func body_tiles_changed_since(version: int) -> Array[Vector2i]:
+	var changed: Array[Vector2i] = []
+	changed.assign(_changes.slice(version - _changes_from))
+	return changed
 
 ## Whether anything on this record of `layers` (a `Mover`'s `layers_blocked()`, or part of it)
 ## stands on `tile`. The ground's own type is the map's question (`CityMap.passable()`).
@@ -174,6 +191,7 @@ func _count_in(layer: Dictionary, tiles: Array[Vector2i]) -> void:
 	for tile in tiles:
 		if not layer.has(tile):
 			_body_version += 1
+			_changes.append(tile)
 		layer[tile] = int(layer.get(tile, 0)) + 1
 
 ## Counts one body fewer on each of `tiles` of `layer`.
@@ -185,6 +203,7 @@ func _count_out(layer: Dictionary, tiles: Array[Vector2i]) -> void:
 		else:
 			layer.erase(tile)
 			_body_version += 1
+			_changes.append(tile)
 
 ## Gives one body's tiles back. An unknown owner is a no-op, so every way a body can stop existing
 ## may call this without checking first.
@@ -213,3 +232,5 @@ func clear_bodies() -> void:
 	_owners.clear()
 	_shut_by.clear()
 	_body_version += 1
+	_changes.clear()
+	_changes_from = _body_version

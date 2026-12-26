@@ -35,11 +35,12 @@ func lead_to(ground: Array, shut: Dictionary) -> void:
 	_anew = null
 	_field = _map.walk_field_from(ground, shut)
 
-## Begins the same sweep a share at a time (`WalkField`, which the red arrow's and a chaser's are), the field
-## there is answering until `carry_on()` has finished it. One begun before is dropped.
-func begin_leading_to(ground: Array, shut: Dictionary) -> void:
+## Begins a sweep a share at a time (`WalkField`, which the red arrow's and a chaser's are) from the tiles of `ground`,
+## over `laid_out`: each tile `WalkField.UNREACHED`, or `WalkField.BLOCKED` where it is shut, the posts included. The
+## field there is answers until `carry_on()` has finished it. One begun before is dropped.
+func begin_leading_to(ground: Array, laid_out: PackedInt32Array) -> void:
 	_anew = WalkField.start_on(ground)
-	_anew_ground = _ground_without(shut)
+	_anew_ground = laid_out
 
 ## Takes at most `tiles` more of the sweep under way; true on the call that finishes it, the field then its own.
 func carry_on(tiles: int) -> bool:
@@ -77,17 +78,9 @@ func steps_from(tile: Vector2i) -> int:
 			best = there + 1
 	return best
 
-## Every tile open to a sweep but those of `shut` and the posts, as `CityMap.walk_field_from()` blocks them.
-func _ground_without(shut: Dictionary) -> PackedInt32Array:
-	var width := _map.size_in_tiles().x
-	var ground := PackedInt32Array()
-	ground.resize(width * _map.size_in_tiles().y)
-	ground.fill(WalkField.UNREACHED)
-	for tiles: Dictionary in [shut, _map.post_tiles()]:
-		for tile: Vector2i in tiles:
-			if _map.in_bounds(tile):
-				ground[tile.y * width + tile.x] = WalkField.BLOCKED
-	return ground
+## Whether the sweep reached `tile` itself.
+func reaches(tile: Vector2i) -> bool:
+	return not _field.is_empty() and _map.distance_at(_field, tile) >= 0
 
 ## The screen step from `tile` toward the ground, one step nearer by the field; zero on the ground and
 ## where no walk exists. On a street it runs along the street; elsewhere it is the step that

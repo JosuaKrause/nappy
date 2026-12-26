@@ -15,6 +15,14 @@ func run(t: TestRunner) -> void:
 func _box(junction: Vector2i) -> Rect2i:
 	return Lattices.game().box_rect(junction)
 
+## The ground of `map` laid out for a sweep, its posts and the tiles of `shut` shut.
+func _laid_out(map: CityMap, shut: Dictionary) -> PackedInt32Array:
+	var ground := map.ground_for(Mover.of(Mover.POSTS))
+	for tile: Vector2i in shut:
+		if map.in_bounds(tile):
+			ground[tile.y * map.size_in_tiles().x + tile.x] = WalkField.BLOCKED
+	return ground
+
 ## A walk to the tiles of the box at junction (2, 2), on `map`.
 func _to_the_box(map: CityMap) -> WayOnFoot:
 	var way := WayOnFoot.new(map)
@@ -67,7 +75,7 @@ func _test_led_anew_in_shares_the_old_ground_answers_until_the_new_is_whole(t: T
 	var beside := box.end + Vector2i(3, -1)
 	var other := map.rect_tiles(_box(Vector2i(3, 2)))
 	t.check(not way.is_being_led_anew() and not way.carry_on(1000), "nothing under way, nothing to carry on")
-	way.begin_leading_to(other, {})
+	way.begin_leading_to(other, _laid_out(map, {}))
 	t.check(way.is_being_led_anew() and not way.carry_on(1) and way.steps_from(beside) == 4,
 			"a share in, the box it was led to still answers")
 	var shares := 0
@@ -75,10 +83,10 @@ func _test_led_anew_in_shares_the_old_ground_answers_until_the_new_is_whole(t: T
 		shares += 1
 	t.check(not way.is_being_led_anew() and way.toward(beside, Vector2.ZERO) == Vector2i.RIGHT and shares > 0,
 			"whole, the way is to the other box (%d shares)" % shares)
-	way.begin_leading_to(map.rect_tiles(box), {})
+	way.begin_leading_to(map.rect_tiles(box), _laid_out(map, {}))
 	way.lead_to(other, {})
 	t.check(not way.is_being_led_anew(), "a sweep at once drops the one under way")
-	way.begin_leading_to(map.rect_tiles(box), {})
+	way.begin_leading_to(map.rect_tiles(box), _laid_out(map, {}))
 	way.forget()
 	t.check(not way.is_being_led_anew() and way.steps_from(beside) < 0, "and so does forgetting")
 
@@ -99,7 +107,7 @@ func _test_the_shares_add_up_to_the_sweep_at_once(t: TestRunner) -> void:
 	var at_once := WayOnFoot.new(map)
 	at_once.lead_to(box, shut)
 	var shared := WayOnFoot.new(map)
-	shared.begin_leading_to(box, shut)
+	shared.begin_leading_to(box, _laid_out(map, shut))
 	var shares := 1
 	while not shared.carry_on(500) and shares < 1000:
 		shares += 1

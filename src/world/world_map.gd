@@ -229,6 +229,15 @@ func has_solid_bodies() -> bool:
 func obstruction_version() -> int:
 	return _blocked.body_ground_changes()
 
+## Whether every change of the bodies' ground since `version` is still known by its tile (`BlockedLayer.knows_changes_since()`).
+func knows_obstructions_since(version: int) -> bool:
+	return _blocked.knows_changes_since(version)
+
+## The tiles where a body, or a lane one shuts, has come or gone since `version`, an `obstruction_version()`
+## (`BlockedLayer.body_tiles_changed_since()`).
+func obstructions_changed_since(version: int) -> Array[Vector2i]:
+	return _blocked.body_tiles_changed_since(version)
+
 ## Clears today's solid bodies, once a day.
 func clear_day_obstructions() -> void:
 	_blocked.clear_bodies()

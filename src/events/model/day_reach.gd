@@ -48,6 +48,8 @@ const _KEPT_CIRCLES := 4
 var _map: CityMap
 var _grid: ReachabilityGrid
 var _shut := {}
+## The tiles of `_shut` in the order they were shut (`shut_after()`).
+var _in_order: Array[Vector2i] = []
 ## How many draws have shut more ground since the walk started (`shut_more()`).
 var _times_shut_more := 0
 var _reached := {}
@@ -82,6 +84,7 @@ static func of(map: CityMap, plans: Array[EventPlan], grid: ReachabilityGrid = n
 	reach._map = map
 	reach._grid = grid if grid else ReachabilityGrid.build(map)
 	reach._shut = shut_by(map, plans)
+	reach._in_order.assign(reach._shut.keys())
 	reach._flood()
 	return reach
 
@@ -238,7 +241,11 @@ func shut_more(plans: Array[EventPlan]) -> void:
 		return
 	_flooding = null
 	_times_shut_more += 1
-	_shut.merge(EventScheduler.blocked_by(_map, blockers))
+	var more := EventScheduler.blocked_by(_map, blockers)
+	for tile: Vector2i in more:
+		if not _shut.has(tile):
+			_shut[tile] = true
+			_in_order.append(tile)
 	if not _stale:
 		_stale = true
 		_search_left = _reached.size()
@@ -328,6 +335,17 @@ func times_shut_more() -> int:
 ## again (the park cordon's last gap).
 func shut() -> Dictionary:
 	return _shut.duplicate()
+
+## The tiles shut after the first `count` of them, in the order they were shut, `most` at most: for a caller that keeps
+## something laid over the shut ground up with it, a share at a time.
+func shut_after(count: int, most: int) -> Array[Vector2i]:
+	var after: Array[Vector2i] = []
+	after.assign(_in_order.slice(count, count + most))
+	return after
+
+## How many tiles are shut.
+func shut_count() -> int:
+	return _in_order.size()
 
 ## **The ground her paths reach from `seeds` without leaving the circle of `radius` round `centre`**,
 ## walked tile by tile over walkable ground the reach leaves open, going on only from a tile inside
