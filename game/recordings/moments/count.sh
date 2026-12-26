@@ -7,7 +7,8 @@
 #   game/recordings/moments/count.sh summary FOLDER   # merge what FOLDER holds
 #
 # `all` plays every scene recipe in scene-recipes/, the route rig's walk (day 6 of seed 4242), the
-# scripted run by its recorded log, and three walks of a minute (days 4, 9 and 13 to the nearest park).
+# scripted run by its recorded log without the ends it hands in, and three walks of a minute (days 4, 9
+# and 13 to the nearest park).
 # STEPS is the number of physics steps (30 a second) after which the game is quit; 0 lets it end itself.
 # FOLDER gets NAME.met.tsv, NAME.facts.tsv and NAME.log per walk, and summary.tsv: every moment, the walk
 # that came to it first, at which step and day, and by which fact. GODOT names the binary, `godot` by
@@ -18,7 +19,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
 list="$root/game/recordings/moments.tsv"
 
-usage() { sed -n '2,15s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,16s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 die() { echo "count.sh: $1" >&2; usage >&2; exit 2; }
 
 case "${1:-}" in
@@ -83,7 +84,9 @@ case "$command" in
                 --recipe "$recipe" --recipe-mode scripted || failed=$((failed + 1))
         done
         run_one rig-walk-day-6 14400 "" --seed 4242 --day 6 --route mark,task,calm,home || failed=$((failed + 1))
-        run_one scripted-run 0 "$root/tests/fixtures/observed_run_log.txt" || failed=$((failed + 1))
+        # The scripted run hands in each day's end itself, with no step of a day, so its ends prove nothing.
+        grep -vE '^[0-9.]+ (home|lost) ' "$root/tests/fixtures/observed_run_log.txt" >"$folder/scripted-run.txt"
+        run_one scripted-run 0 "$folder/scripted-run.txt" || failed=$((failed + 1))
         for day in 4 9 13; do
             run_one "minute-day-$day" 1800 "" --seed 4242 --day "$day" --route calm || failed=$((failed + 1))
         done

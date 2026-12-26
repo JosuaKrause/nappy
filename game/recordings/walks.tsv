@@ -36,8 +36,8 @@ recipe-trailer-trucks	counted	13	11	--recipe scene-recipes/trailer-trucks.json -
 recipe-trailer-walk	counted	1	11	--recipe scene-recipes/trailer-walk.json --recipe-mode scripted	0.1	-	-
 recipe-walk-into-people	counted	5	11	--recipe scene-recipes/walk-into-people.json --recipe-mode scripted	0.1	-	-
 rig-walk-day-6	counted	6	4242	--route mark,task,calm,home	0.3	-	row_homeless_yeller_leaving row_food_cart_warning row_curfew_announce_warning row_moving_van_active lose_to_robber_giving_chase task_1_moved task_shouter_leaves
-scripted-run	counted	-	4243	the log of tests/test_observers.gd, tests/fixtures/observed_run_log.txt	0.0	-	win_day_1 lose_to_car lose_crying_self lose_timeout door_home_in lesson_day_1_events lesson_day_2_events
-day-01	proposed	1	4242	--route calm,home --invincible	2	-	-
+scripted-run	counted	-	4243	the log of tests/test_observers.gd (tests/fixtures/observed_run_log.txt) without the day ends the test hands in	0.0	-	lesson_day_1_events lesson_day_2_events
+day-01	proposed	1	4242	--route calm,home --invincible	2	-	win_day_1 door_home_in
 day-02	proposed	2	4242	--route calm,home --invincible	2	walked once with the counter: won	win_day_2
 day-03	proposed	3	4242	--route calm,home --invincible	2	-	lesson_day_3_dog win_day_3 does_lit_unmet
 day-04	proposed	4	4242	--route calm,home --invincible	2	-	win_day_4
@@ -87,6 +87,7 @@ recipe-chase-policeman_giving_chase	proposed	9	11	a new recipe, scene-recipes fo
 recipe-chase-guardsman_giving_chase	proposed	9	11	a new recipe, scene-recipes form: the guardsman_giving_chase placed beside her, a walk script that runs off	0.5	to be authored	row_guardsman_giving_chase_active row_guardsman_giving_chase_leaving
 escape-bridge	proposed	14	4242	--start-escape --route bridge --invincible	2.5	walked once with the counter: reaches the bridge	row_finale_explosion_warning row_finale_explosion_active row_lane_crater_warning row_lane_crater_active row_impact_crater_warning row_impact_crater_active row_masked_pursuer_warning row_masked_pursuer_active row_masked_pursuer_leaving row_basement_steam_warning row_basement_steam_active escape_building_left escape_out_bridge room_building_walked room_fire_in_shaft room_rat_in_basement room_masked_man_on_stairs does_set_off_run
 pelican	proposed	4	4242	--force cyclist 6 --pelican --route calm --invincible	1	-	row_pelican_warning row_pelican_active row_pelican_leaving
+recipe-lose-car	proposed	2	11	a new recipe, scene-recipes form: a car's lane, a walk script that steps in front of it	0.3	to be authored	lose_to_car
 recipe-lose-unmarked-van	proposed	9	11	a new recipe, scene-recipes form: the van's road, a walk script that steps in front of it	0.3	to be authored	lose_to_unmarked_van
 recipe-lose-vans-man	proposed	9	11	a new recipe, scene-recipes form: the unmarked van (row abduction) placed, she stands where its man gets out	0.3	to be authored	lose_to_vans_man
 lose-pelican	proposed	4	4242	--force cyclist 6 --pelican, standing on the sidewalk it rides	0.5	-	lose_to_pelican
@@ -102,7 +103,9 @@ recipe-lose-guardsman_giving_chase	proposed	4	11	a new recipe, scene-recipes for
 escape-lost-building	proposed	14	4242	--start-escape, standing still on the stairs	1	-	lose_to_masked_man escape_lost_building
 recipe-lose-crying-crowd	proposed	5	11	a new recipe, scene-recipes form: a full sidewalk, meters 0 99, standing	0.3	to be authored	lose_crying_crowd
 recipe-lose-crying-traffic	proposed	5	11	a new recipe, scene-recipes form: beside the main street, meters 0 99, standing	0.3	to be authored	lose_crying_traffic
+recipe-lose-crying-self	proposed	5	11	a new recipe, scene-recipes form: an empty street, meters 0 99, a walk script that runs	0.3	to be authored	lose_crying_self
 recipe-lose-crying-event	proposed	5	11	a new recipe, scene-recipes form: beside homeless_yeller, meters 0 99, standing	0.3	to be authored	lose_crying_event
+dusk	proposed	1	4242	--day-length 10, no keys	0.3	-	lose_timeout
 last-nerve-normal	proposed	5	4242	--nerves 1 --day-length 10, no keys	0.3	-	lose_nerve_back_to_checkpoint
 ending-bad	proposed	3	4242	--hard --nerves 1 --day-length 10, no keys	0.3	-	ending_bad flow_run_over
 ending-neutral	proposed	14	4242	--tasks 0 --route calm,home --invincible	2	-	ending_neutral
