@@ -310,3 +310,18 @@ fn a_trees_outline_is_its_pictures() {
         );
     }
 }
+
+/// The swings somebody is on are drawn in place of the whole ones, on the same canvas.
+#[test]
+fn the_swings_with_somebody_on_them_are_as_large_as_the_empty_ones() {
+    for (taken, whole) in [
+        (SWINGS_TAKEN, picture("swing")),
+        (SWINGS_TAKEN_SHADOW, shadow("swing")),
+    ] {
+        let (taken, whole) = (drawn_art::picture(taken), drawn_art::picture(&whole));
+        assert_eq!(
+            (taken.width(), taken.height()),
+            (whole.width(), whole.height())
+        );
+    }
+}

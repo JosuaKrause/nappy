@@ -13,17 +13,28 @@
 //! **The map is one box that is only read** (`CityMap`); what a day changes on it is `Today`; the two together, borrowed
 //! for one call, are `CityNow`, which answers everything the old `CityMap` answered.
 //!
-//! **Where what is written**, for the three who fill the bodies:
-//!
 //! | Folder | Holds |
 //! |---|---|
 //! | `map`, `moves` | the city, its ground today, its parks and fixtures; who means to step where |
 //! | `ways` | what can be reached, closures, the regions' walls and doors, the day's routes |
 //! | `plan`, `run`, `record` | an event's plan, where a body stands, the run's state, and the form of each result in a file |
 //!
-//! While the bodies are being written the crate allows what an empty body leaves unused; that line goes with the last
-//! `todo!()`.
-#![allow(dead_code, unused_variables, clippy::ptr_arg)]
+//! **A dawn writes the day's ground in one order, and `Today` has it**, in its own doc: what each step lays, and what it
+//! finds of the day before still standing. It is listed there alone. Round it:
+//!
+//! - **Before**: `RunState` begins the day (`begin_day()`) and brings the blocks' arcs to it (`CityState::begin_day()`).
+//!   From these two comes what `Today::repaint()` is handed: the arcs, and `DawnWishes` (the day, its act, the calm areas
+//!   she has used in it, the park that is fenced).
+//! - **What is made of the day's ground, and by whom**: `ChalkMarks::of()`, the marks as the ground painted has them.
+//!   `ReachabilityGrid::build()`, that ground contracted, and the routes grown on it, `RouteTree` with its `Corridor` (a
+//!   lesson day's walk is a `TutorialRoute`). The walls and doors (`RegionPlan`) and the closures, both kept off the
+//!   routes, which `DayStreets` holds together with the walk. `CalmAreas` and `DayEvents`, which take the day's
+//!   `EventPlan`s, each put down where the ground lets it (`is_legal_ground()`, `target_ground()`). `PlanToday` is what
+//!   the walk then changes of each.
+//! - **After**: on a day that shuts the used calm (`DaySpec::shuts_the_spent_calm()`), the run is told of the fence
+//!   (`RunFacts::remember_fenced_park()`), or the next dawn chooses another.
+//!
+//! `tests/old_game/a_whole_dawn.rs` plays two days of a run through all of it.
 // A place on a street is told by what the old code tells it by.
 #![allow(clippy::too_many_arguments)]
 

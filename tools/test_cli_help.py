@@ -91,12 +91,14 @@ ENTRY_POINTS = (
     "check_field_reads.py",
     "field_answers.py",
     "field_to_method.py",
+    "game_contracts.py",
     "compare-placement-rows.py",
     "compare-bakes.py",
     "dead_code.py",
     "machine-quiet.py",
     "lib_machine_setup.py",
     "music_theory.py",
+    "suites_table.py",
 )
 
 SOUND_FILES = (
