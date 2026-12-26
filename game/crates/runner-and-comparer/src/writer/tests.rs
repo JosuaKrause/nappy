@@ -161,6 +161,37 @@ fn a_question_stands_once_and_again_where_its_answer_has_changed() {
 }
 
 #[test]
+fn an_answer_that_only_got_longer_has_changed() {
+    let file = one_step(steps(241, 241), &["answers"], |book| {
+        book.begin("answers");
+        book.answer(1, "path", &[1.0], &[7.0]);
+        book.answer(1, "path", &[1.0], &[7.0, 8.0]);
+    });
+    assert_eq!(step_of(&file).things("answers"), 2 + 3);
+}
+
+/// What was asked in one step is asked anew in the next, whatever the answer was.
+#[test]
+fn a_question_stands_in_every_step_that_asks_it() {
+    let mut to = WalkWriter::new(Vec::new(), &head(), vec![]).expect("a head");
+    for step in 1..=2 {
+        let tell = |book: &mut StepBook| {
+            for group in &GROUPS {
+                book.begin(group.name);
+            }
+            book.answer(1, "path", &[1.0], &[7.0]);
+        };
+        to.step(step, tell).expect("a list takes all");
+    }
+    let file = to.end().expect("a list takes all");
+    let mut walk = read("a file", &file).expect("a head");
+    let mut step = Step::default();
+    while walk.next(&mut step).expect("it is sound") {
+        assert_eq!(step.things("answers"), 2, "step {}", step.number());
+    }
+}
+
+#[test]
 fn a_question_of_six_numbers_is_written_as_it_is() {
     let file = one_step(steps(241, 241), &["answers"], |book| {
         book.begin("answers");

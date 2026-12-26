@@ -46,6 +46,7 @@ fn a_changed_number_is_told_with_its_bits_and_how_far_it_is_off() {
         if step >= 8 {
             said.of("events")[1][3] = F32(f32::from_bits(1));
             said.of("events")[1][8] = F64(-0.5);
+            said.of("events")[1][9] = F64(1.0);
         }
     });
     assert_says(
@@ -56,6 +57,7 @@ fn a_changed_number_is_told_with_its_bits_and_how_far_it_is_off() {
             "facing.x: left 0 (00000000), right 0.000000000000000000000000000000000000000000001 (00000001), ",
             " apart, 1 of the last digit",
             "intensity: left 0.5 (3fe0000000000000), right -0.5 (bfe0000000000000), 1 apart\n",
+            "gives her: left 0 (0000000000000000), right 1 (3ff0000000000000), 1 apart\n",
             "step 7, both: row \"cyclist\", place.x 1, ",
             "\"events\": 5 of 12 steps differ, the first is 8",
             "    intensity: 5 values with other bits, at most 1 apart, in step 8",
@@ -108,7 +110,7 @@ fn a_missing_an_extra_and_a_moved_thing_are_named_as_such() {
             "events[0] of the left is missing in the right:\n    row \"pigeon_flock\"",
         ],
     );
-    assert_says(&missing, &["; 1 in how many there are"]);
+    assert_says(&missing, &["; 1 of them have not as many things"]);
     let extra = told(steps(1, STEPS), "", |step, said| {
         if step == 8 {
             let one = said.of("cars")[0].clone();

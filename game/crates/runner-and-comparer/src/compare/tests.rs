@@ -312,6 +312,28 @@ fn beside_one_that_moved_the_other_is_missing_and_extra() {
 }
 
 #[test]
+fn what_differs_is_told_in_the_order_of_the_things() {
+    let report = compared(&everything(), |step, said| {
+        if step == 5 {
+            said.of("walkers")[0][0] = F32(9.0);
+            said.of("walkers").swap(1, 3);
+        }
+    });
+    let findings = report.first.expect("it is found").findings;
+    assert!(
+        matches!(
+            findings[..],
+            [
+                Finding::Changed { left: 0, .. },
+                Finding::Moved { left: 1, right: 3 },
+                Finding::Moved { left: 3, right: 1 }
+            ]
+        ),
+        "{findings:?}"
+    );
+}
+
+#[test]
 fn what_was_said_before_is_told_of_the_thing_that_differs() {
     let asked = Asked {
         before: 2,
@@ -418,16 +440,31 @@ fn a_question_only_one_game_asks_is_counted_and_no_difference() {
                     answer: vec![2.0, 3.0],
                 },
             );
+            said.answers().push(Answer {
+                seam: 6,
+                asked: "may_take",
+                question: vec![8.0],
+                answer: vec![1.0],
+            });
             said.answers().reverse();
         }
     };
     let report = compared(&everything(), asks_more);
     assert!(report.is_the_same(), "{report}");
-    assert_eq!(report.tallies[place_of("answers")].asked_by_one, 3);
+    assert_eq!(report.tallies[place_of("answers")].asked_by_one, 5);
+    let old = recorded(Toy::new(SMALL), STEPS, steps(1, STEPS));
+    let new = recorded(
+        Toy::new(SMALL).changed_by(asks_more),
+        STEPS,
+        steps(1, STEPS),
+    );
+    let report = of_files(&new, &old, &everything());
+    assert!(report.is_the_same(), "{report}");
+    assert_eq!(report.tallies[place_of("answers")].asked_by_one, 5);
     let report = compared(&everything(), |step, said| {
         asks_more(step, said);
         if step == 5 {
-            said.answers()[0].answer = vec![1.0, 1.0];
+            said.answers()[1].answer = vec![1.0, 1.0];
         }
     });
     let first = report.first.expect("an answer has a number more");
@@ -521,10 +558,10 @@ fn a_group_that_a_game_does_not_say_has_to_be_left_out_by_name() {
 }
 
 #[test]
-fn two_files_that_begin_at_other_steps_are_refused() {
-    use crate::{StepBook, WalkWriter};
-    let from = |step: u32| {
-        let mut to = WalkWriter::new(Vec::new(), &crate::toy::head(), vec![]).expect("a head");
+fn two_files_of_other_walks_or_that_begin_at_other_steps_are_refused() {
+    use crate::{Head, StepBook, WalkWriter};
+    let of = |head: &Head, step: u32| {
+        let mut to = WalkWriter::new(Vec::new(), head, vec![]).expect("a head");
         let tell = |book: &mut StepBook| {
             for group in &GROUPS {
                 book.begin(group.name);
@@ -533,9 +570,16 @@ fn two_files_that_begin_at_other_steps_are_refused() {
         to.step(step, tell).expect("a list takes all");
         to.end().expect("a list takes all")
     };
-    let why = refused(&from(1), &from(2));
+    let head = crate::toy::head();
+    let why = refused(&of(&head, 1), &of(&head, 2));
     assert!(
         why.contains("the left begins at step 1 and the right at step 2"),
         "{why}"
     );
+    let other = Head {
+        seed: 4243,
+        ..head.clone()
+    };
+    let why = refused(&of(&head, 1), &of(&other, 1));
+    assert!(why.contains("these are two walks: `seed`"), "{why}");
 }

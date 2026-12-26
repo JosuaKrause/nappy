@@ -8,6 +8,8 @@ fn it_counts_the_draws_since_the_seed() {
         let mut row = Random::new(seed);
         for drawn in 0..1000 {
             assert_eq!(draws_between(fresh, row.state()), drawn, "seed {seed}");
+            // A generator that was set back stands nearly a whole round further.
+            assert_eq!(draws_between(row.state(), fresh), drawn.wrapping_neg());
             row.randi();
         }
     }

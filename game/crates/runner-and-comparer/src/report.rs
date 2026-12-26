@@ -150,7 +150,11 @@ impl Report {
                 write!(to, ", the first is {first}")?;
             }
             if tally.counts_differ > 0 {
-                write!(to, "; {} in how many there are", tally.counts_differ)?;
+                write!(
+                    to,
+                    "; {} of them have not as many things",
+                    tally.counts_differ
+                )?;
             }
             if tally.by_fingerprint > 0 {
                 write!(to, "; {} by the fingerprint alone", tally.by_fingerprint)?;
@@ -234,8 +238,11 @@ fn how_far(one: Value, two: Value) -> String {
         _ => None,
     };
     match digits {
-        Some(digits) => format!(", {apart} apart, {digits} of the last digit"),
-        None => format!(", {apart} apart"),
+        // Beyond that it is a number nobody reads.
+        Some(digits) if digits < 1_000_000 => {
+            format!(", {apart} apart, {digits} of the last digit")
+        }
+        _ => format!(", {apart} apart"),
     }
 }
 

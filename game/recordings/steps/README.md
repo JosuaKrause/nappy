@@ -140,7 +140,7 @@ fixed step, and hears its signals already. What this form asks beyond that:
   var by := 6364136223846793005
   var plus := 2885390081777926815
   var distance := 0
-  for bit in 64:
+  for bit in 32:
       if ((state ^ to) >> bit) & 1 == 1:
           state = state * by + plus
           distance |= 1 << bit
@@ -148,7 +148,7 @@ fixed step, and hears its signals already. What this form asks beyond that:
       by = by * by
   ```
 
-  The names, and whose generators they add up: `walkers and cars` (`LaneMover._rng` of each), `lights` (`LightTurns`),
+  The names, and whose generators they add up, read off `src/` and open to more: `walkers and cars` (`LaneMover._rng` of each), `lights` (`LightTurns`),
   `events` (`EventDirector`), `pelican` (the run's `MarbleBag`), `park` (`ParkPersonClock`, its three), `standing`
   (`StandingMotion`, its two), `van crew` (`VanCrewClock`), `task guard` (`ResistanceDirector`), `flashes` (`FlashRhythm`
   and the building's). One that is made, asked and thrown away within a step is seen in what it decided.

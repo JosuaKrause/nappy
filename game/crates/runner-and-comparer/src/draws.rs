@@ -13,8 +13,8 @@ const INCREMENT: u64 = 2_885_390_081_777_926_815;
 pub fn draws_between(from: i64, to: i64) -> u32 {
     let (mut state, to) = (from as u64, to as u64);
     let (mut by, mut plus) = (MULTIPLIER, INCREMENT);
-    let mut distance = 0u64;
-    for bit in 0..64 {
+    let mut distance = 0;
+    for bit in 0..32 {
         if (state ^ to) >> bit & 1 == 1 {
             state = state.wrapping_mul(by).wrapping_add(plus);
             distance |= 1 << bit;
@@ -23,7 +23,7 @@ pub fn draws_between(from: i64, to: i64) -> u32 {
         plus = by.wrapping_add(1).wrapping_mul(plus);
         by = by.wrapping_mul(by);
     }
-    distance as u32
+    distance
 }
 
 #[cfg(test)]

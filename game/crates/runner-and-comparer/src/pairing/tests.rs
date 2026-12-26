@@ -52,6 +52,12 @@ fn a_changed_one_is_one_beside_a_missing_one_too() {
     );
 }
 
+/// Two that are the same are found though what stands before and behind them is not in both.
+#[test]
+fn what_is_the_same_is_paired_before_what_is_only_alike() {
+    assert_eq!(paired("ab", "bc"), [OnlyLeft(0), Both(1, 0), OnlyRight(1)]);
+}
+
 #[test]
 fn two_that_can_never_be_one_are_a_missing_and_an_extra_one() {
     assert_eq!(
@@ -64,8 +70,10 @@ fn two_that_can_never_be_one_are_a_missing_and_an_extra_one() {
 #[test]
 fn lists_too_long_to_try_are_paired_by_place() {
     let long = TOO_MANY.isqrt() + 1;
-    let pairs = pair_up(long, long + 1, 10, |_, _| Some(9));
-    assert_eq!(pairs.len(), long + 1);
-    assert_eq!(pairs[long - 1], Both(long - 1, long - 1));
-    assert_eq!(pairs[long], OnlyRight(long));
+    // Each is like the next one of the other list, which only a try at every pair would find.
+    let differs = |one, two| Some(if one == two + 1 { 0 } else { 9 });
+    let pairs = pair_up(long, long + 1, 10, differs);
+    let mut by_place: Vec<Pair> = (0..long).map(|at| Both(at, at)).collect();
+    by_place.push(OnlyRight(long));
+    assert!(pairs == by_place);
 }

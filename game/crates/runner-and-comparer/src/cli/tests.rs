@@ -5,7 +5,7 @@ use crate::Step;
 use crate::groups::head_lines;
 use crate::runner::Game;
 use crate::toy::{SMALL, Toy, read, recorded};
-use ports::fingerprint::Value::F32;
+use ports::fingerprint::Value::{F32, F64};
 use std::path::PathBuf;
 
 /// A folder that is gone with the test.
@@ -188,6 +188,30 @@ fn the_code_says_whether_they_are_the_same() {
     );
 }
 
+/// Three steps, as the help says, or as many as are asked for.
+#[test]
+fn the_steps_before_the_difference_are_told() {
+    let folder = Folder::new("before");
+    let old = folder.file("old.walk", &recorded(Toy::new(SMALL), 6, vec![]));
+    let toy = Toy::new(SMALL).changed_by(|step, said| {
+        if step == 6 {
+            said.of("day")[0][1] = F64(0.0);
+        }
+    });
+    let new = folder.file("new.walk", &recorded(toy, 6, vec![]));
+    for (flags, steps) in [
+        (&[][..], 3),
+        (&["--before", "1"], 1),
+        (&["--before", "1000"], 5),
+    ] {
+        let words = [&["compare", &old, &new][..], flags].concat();
+        let (code, out, _) = typed(&words, None);
+        assert_eq!(code, 1);
+        let told = out.lines().filter(|line| line.contains(", both: ")).count();
+        assert_eq!(told, steps, "{flags:?}: {out}");
+    }
+}
+
 #[test]
 fn a_walk_is_played_into_a_new_file() {
     let folder = Folder::new("played");
@@ -207,6 +231,15 @@ fn a_walk_is_played_into_a_new_file() {
         let is_whole = step.thing("walkers", 0).is_some();
         assert_eq!(is_whole, [2, 3, 5].contains(&step.number()));
     }
+    // Without a word on it her place is given.
+    let given = folder.place("given.walk");
+    assert_eq!(
+        typed(&["play", &old, &given], Some(&mut Toy::new(SMALL))).0,
+        0
+    );
+    let given = std::fs::read(&given).expect("it was written");
+    let given = read("given", &given).expect("a head");
+    assert_eq!(given.head().moved_by.word(), "places");
     // What is there already stays as it is.
     let (code, _, err) = typed(&words, Some(&mut Toy::new(SMALL)));
     assert_eq!(code, 2);
