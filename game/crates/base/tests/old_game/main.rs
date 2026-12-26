@@ -11,6 +11,7 @@
 
 mod asking;
 mod bodies;
+mod cuts;
 mod grounds;
 mod numbers;
 
@@ -35,4 +36,16 @@ fn the_vehicles_her_ground_and_the_numbers_derived() {
     let mut asking = Asking::of("bodies");
     bodies::ask_all(&mut asking);
     asking.finish();
+}
+
+#[test]
+fn outlines_cut_and_joined() {
+    let mut asking = Asking::of("cuts");
+    cuts::ask_all(&mut asking);
+    asking.finish();
+}
+
+#[test]
+fn the_outlines_the_old_game_cuts_in_its_cities() {
+    cuts::the_cuts_of_cities(&asking::told("cities.cuts"));
 }

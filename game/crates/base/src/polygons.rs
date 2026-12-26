@@ -1,11 +1,16 @@
 //! Lines and outlines on the ground: what the old game asks Godot's `Geometry2D`.
 //!
-//! An outline is its corners in order, the last joined to the first. The four that cut and join outlines (`clip`,
-//! `intersect`, `merge`, `triangulate`) are asked for pictures alone (shadows, roofs, a fire's light), so theirs may
-//! start at another corner than the engine's answer does; the others reach the rules and are the same to the bit.
+//! An outline is its corners in order, the last joined to the first. Every answer is the engine's to the bit, in the
+//! engine's order. The four that cut and join outlines (`clip`, `intersect`, `merge`, `triangulate`) are asked for
+//! pictures alone (shadows, roofs, a fire's flames); the others reach the rules.
 //!
-//! Follows the engine's `core/math/geometry_2d.h` and `triangulate.cpp`; its notice stands in the crate's `LICENSE-godot.txt`.
+//! Follows the engine's `core/math/geometry_2d.h`, `geometry_2d.cpp` and `triangulate.cpp`; its notice stands in the
+//! crate's `LICENSE-godot.txt`. The three that cut two outlines are Clipper2's, under a license of its own (`clipper`).
+mod clipper;
+#[cfg(test)]
+mod tests;
 
+use self::clipper::{Cut, cut};
 use crate::Vec2;
 use crate::floats::{CMP_EPSILON, clampf};
 use crate::sort::sort_custom;
@@ -158,22 +163,19 @@ pub fn convex_hull(places: &[Vec2]) -> Vec<Vec2> {
     hull
 }
 
-/// What of `outline` is not in `cut`: `clip_polygons()`. A hole comes as an outline that runs the other way.
-#[expect(unused_variables, reason = "the body is still to be written")]
-pub fn clip(outline: &[Vec2], cut: &[Vec2]) -> Vec<Vec<Vec2>> {
-    todo!()
+/// What of `outline` is not in `by`: `clip_polygons()`. A hole comes as an outline that runs the other way.
+pub fn clip(outline: &[Vec2], by: &[Vec2]) -> Vec<Vec<Vec2>> {
+    cut(Cut::Less, outline, by)
 }
 
 /// What the two share: `intersect_polygons()`.
-#[expect(unused_variables, reason = "the body is still to be written")]
 pub fn intersect(a: &[Vec2], b: &[Vec2]) -> Vec<Vec<Vec2>> {
-    todo!()
+    cut(Cut::Shared, a, b)
 }
 
 /// The two as one: `merge_polygons()`.
-#[expect(unused_variables, reason = "the body is still to be written")]
 pub fn merge(a: &[Vec2], b: &[Vec2]) -> Vec<Vec<Vec2>> {
-    todo!()
+    cut(Cut::Together, a, b)
 }
 
 /// The outline as triangles, three corner numbers each, or nothing where it cannot be cut: `triangulate_polygon()`.

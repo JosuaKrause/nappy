@@ -867,6 +867,16 @@ fn the_whole_city_is_read_past_a_scenes_edges_on_the_same_day() {
     assert!(through_the_scene.is_obstructed(inside));
 }
 
+/// The chalk marks are kept once they are asked for. The scene's hide with its void, so the whole city works out its own.
+#[test]
+fn the_whole_city_keeps_no_chalk_marks_of_its_scene() {
+    let shown = a_stretch_of_a_city();
+    assert!(shown.chalk_marks().tiles().is_empty());
+    let whole = shown.whole_city();
+    assert!(!whole.chalk_marks().tiles().is_empty());
+    assert!(shown.chalk_marks().tiles().is_empty());
+}
+
 /// A recipe's window is taken off as a stretch is.
 #[test]
 fn the_whole_city_has_no_window() {

@@ -1,0 +1,24 @@
+# The bake of the atlas pages without Godot (`tools/bake-atlases.sh --without-godot`), a workspace of
+# its own beside the game's. It runs on our machines only and never on the page, so its crates from
+# outside are none of the game's: game/ lists what a part of the game may use, and nothing here is one.
+[workspace]
+
+[package]
+name = "bake-without-godot"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.101"
+publish = false
+
+# Each held to one version; Cargo.lock holds what they bring with them.
+[dependencies]
+log = "=0.4.35"
+png = "=0.18.1"
+resvg = { version = "=0.51.0", default-features = false }
+serde_json = "=1.0.157"
+
+[lints.rust]
+unsafe_code = "deny"
+
+[profile.release]
+opt-level = 3

@@ -9,6 +9,10 @@ const EDGES: Array[float] = [0.0, -0.0, 1.0, -1.0, 0.5, -0.5, 1.5, 2.5, -2.5, 0.
 	-32.0, 64.0, 3.141592653589793, 6.283185307179586, 1e9, -1e9, 1e15, 0.0000099999, 16777217.0, INF, -INF, NAN]
 
 
+## So many times less often that a question is asked eight times, however large the set.
+const RARELY := 1 << 40
+
+
 ## The row of inputs of one question.
 class Inputs:
 	extends RefCounted

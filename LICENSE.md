@@ -10,7 +10,9 @@ like). Use it, fork it, learn from it, ship things built with it. The patch unde
 follow Godot's sources and hold them in another language; Godot's MIT notice
 ([LICENSE-godot.txt](game/crates/base/LICENSE-godot.txt)) stands beside them, and the notice of the PCG32
 generator `random.rs` follows, under the Apache License 2.0
-([LICENSE-pcg.txt](game/crates/base/LICENSE-pcg.txt)).
+([LICENSE-pcg.txt](game/crates/base/LICENSE-pcg.txt)). The cutting of outlines under
+`game/crates/base/src/polygons/` is a port of Clipper2 by Angus Johnson; its Boost Software License
+([LICENSE-CLIPPER2.txt](game/crates/base/src/polygons/clipper/LICENSE-CLIPPER2.txt)) stands beside it.
 
 **Everything that makes this repository a game rather than a codebase is licensed under Creative
 Commons Attribution-NonCommercial-NoDerivatives 4.0 International**, the full text of which is in

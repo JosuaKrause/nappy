@@ -454,6 +454,9 @@ impl CityMap {
     /// in the other. Whoever boots a scene makes the second map once and hands it to whatever plans; a planner reads the
     /// `CityNow` it is handed and knows of no scene. What she walks in reads the map with the scene.
     ///
+    /// **`Today::close_streets()` is never asked through it**, but through the map with the scene, as the old game does once
+    /// the edges stand again: what the barriers cut off is told from the ground she can walk.
+    ///
     /// In a run there is no scene, and nobody needs a second map.
     pub fn whole_city(&self) -> Self {
         let mut whole = self.clone();
