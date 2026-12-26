@@ -157,3 +157,221 @@ fn both_halves_show_the_same_moment() {
     let phase = (6.268_349_15 + 2.747_647_72 * seconds) % std::f64::consts::TAU;
     assert!((f64::from(first.numbers[29][0]) - phase).abs() < 1e-6);
 }
+
+// The rules of the old suite `test_harbor_water.gd`, with its views and ways.
+
+/// A view of the player's size whose lower edge is well past the wall's foot, and one a street further north.
+const AT_THE_WALL: Rect = Rect::new(200.0, 766.0, 640.0, 360.0);
+const NORTH_OF_IT: Rect = Rect::new(200.0, 300.0, 640.0, 360.0);
+
+/// The parts of its picture that `program` is laid on in `work`, in that picture's px; none where it is not drawn.
+fn parts(work: &CardWork, program: usize) -> Vec<Rect> {
+    draws(work)
+        .iter()
+        .filter(|call| call.program == program)
+        .flat_map(|call| {
+            let CardTarget::Kept(on) = call.on else {
+                panic!("the canvas is not the water's");
+            };
+            let kept = &KEPT[on];
+            let picture = Rect::new(0.0, 0.0, f64::from(kept.width), f64::from(kept.height));
+            call.quads.clone().map(move |quad| {
+                let [left, top, wide, high] = laid(work, quad).map(f64::from);
+                Rect::new(left, top, wide, high).intersection(picture)
+            })
+        })
+        .collect()
+}
+
+/// Whether every column and row of the water that `view` shows lies in `on`, parts of the water's picture.
+fn is_whole(on: &[Rect], view: Rect) -> bool {
+    let deep = (view.end().y() - HARBOR.foot).min(Harbor::DEEP);
+    if deep <= 0.0 {
+        return true;
+    }
+    let (from, to) = (view.position.x().floor(), view.end().x().ceil());
+    (from as i64..to as i64).all(|x| {
+        let column = (x as f64).rem_euclid(Harbor::AROUND);
+        on.iter().any(|part| {
+            part.position.x() <= column
+                && part.end().x() >= column + 1.0
+                && part.end().y() >= Harbor::UP + deep
+        })
+    })
+}
+
+#[test]
+fn no_water_is_missing_as_she_runs_however_slow_the_page() {
+    let ways = [
+        (AT_THE_WALL, Vec2::new(1.0, 0.0)),
+        (AT_THE_WALL, Vec2::new(-1.0, 0.0)),
+        (Rect::new(200.0, 560.0, 640.0, 360.0), Vec2::new(0.0, 1.0)),
+    ];
+    for pictures in [10, 12, 15, 22, 30, 60] {
+        for (from, along) in ways {
+            let mut water = Water::default();
+            let (mut view, mut on) = (from, Vec::new());
+            let (mut missing, mut all_at_once) = (0, 0);
+            let frames = pictures * 2;
+            for frame in 0..frames {
+                // She stands, runs, and half way along a wall turns about.
+                let turned = if along.y() == 0.0 && frame > frames / 2 {
+                    -1.0
+                } else {
+                    1.0
+                };
+                if frame > 2 && view.end().y() < HARBOR.foot + 126.0 + along.x() * along.x() * 100.0
+                {
+                    // The game takes two ticks of a sixtieth a picture at the most.
+                    let step = (1.0 / f64::from(pictures)).min(2.0 / 60.0);
+                    view.position += along * (turned * base::tuning::RUN_SPEED * step);
+                }
+                let work = show(
+                    &mut water,
+                    view,
+                    1.0 + f64::from(frame) / f64::from(pictures),
+                );
+                let picture = parts(&work, crate::PICTURE);
+                if !picture.is_empty() {
+                    on = picture;
+                }
+                all_at_once += i32::from(draws(&work).len() == FIRST.len() + SECOND.len());
+                missing += i32::from(!is_whole(&on, view));
+            }
+            let what = format!("at {pictures} pictures a second, {from:?} going {along:?}");
+            assert_eq!(missing, 0, "{what}");
+            assert!(
+                all_at_once <= 3,
+                "{what}: {all_at_once} moments drawn whole"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_view_that_jumps_while_the_clock_stands_has_its_water_at_once() {
+    let mut water = Water::default();
+    show(&mut water, AT_THE_WALL, 4.0);
+    let away = Rect::at(
+        AT_THE_WALL.position + Vec2::new(700.0, 40.0),
+        AT_THE_WALL.size,
+    );
+    let work = show(&mut water, away, 4.0);
+    assert_eq!(programs(&work), [FIRST, SECOND].concat());
+    assert!(is_whole(&parts(&work, crate::PICTURE), away));
+    assert!(programs(&show(&mut water, away, 4.0)).is_empty());
+}
+
+#[test]
+fn north_of_the_wall_nothing_is_drawn_until_the_view_comes_to_the_water() {
+    let mut water = Water::default();
+    for tick in 0..12 {
+        let work = show(&mut water, NORTH_OF_IT, 1.0 + f64::from(tick) * FRAME);
+        assert!(programs(&work).is_empty());
+    }
+    let work = show(&mut water, AT_THE_WALL, 2.0);
+    assert_eq!(programs(&work), [FIRST, SECOND].concat());
+    assert!(programs(&show(&mut water, NORTH_OF_IT, 3.0)).is_empty());
+}
+
+#[test]
+fn each_picture_is_drawn_twenty_times_a_second_and_no_frame_draws_more_than_half() {
+    let mut water = Water::default();
+    show(&mut water, AT_THE_WALL, 5.0);
+    let mut drawn = Vec::new();
+    for tick in 1..=60 {
+        let work = show(&mut water, AT_THE_WALL, 5.0 + f64::from(tick) * FRAME);
+        assert!(draws(&work).len() <= FIRST.len());
+        drawn.extend(programs(&work));
+    }
+    for program in FIRST.into_iter().chain(SECOND) {
+        let times = drawn.iter().filter(|one| **one == program).count();
+        assert!((19..=20).contains(&times), "{program}: {times}");
+    }
+}
+
+/// A phone draws 22 to 33 pictures a second with cars about, and there the water has to move and not jerk.
+#[test]
+fn the_water_moves_on_a_slow_page() {
+    for pictures in [22, 33] {
+        let mut water = Water::default();
+        let moments = (0..pictures)
+            .filter(|frame| {
+                let seconds = 5.0 + f64::from(*frame) / f64::from(pictures);
+                let work = show(&mut water, AT_THE_WALL, seconds);
+                !parts(&work, crate::PICTURE).is_empty()
+            })
+            .count();
+        assert!(moments >= 10, "{moments} moments at {pictures}");
+    }
+}
+
+#[test]
+fn the_water_is_drawn_little_wider_than_the_view_and_whole_for_one_wider_than_it() {
+    let mut water = Water::default();
+    let on = parts(&show(&mut water, AT_THE_WALL, 0.0), crate::PICTURE);
+    assert_eq!(on.len(), 1);
+    assert!(is_whole(&on, AT_THE_WALL));
+    assert!(on[0].size.x() < Harbor::AROUND * 0.6);
+    assert!(on[0].size.y() < Harbor::UP + Harbor::DEEP);
+    let all = Rect::new(-5000.0, -5000.0, 10000.0, 10000.0);
+    let on = parts(&show(&mut water, all, 1.0), crate::PICTURE);
+    let whole = Rect::new(0.0, 0.0, Harbor::AROUND, HARBOR.foot + Harbor::DEEP);
+    assert!(is_whole(&on, whole), "{on:?}");
+}
+
+#[test]
+fn every_picture_is_drawn_up_to_its_end_and_on_from_its_start() {
+    let mut water = Water::default();
+    let over = Rect::new(Harbor::AROUND - 100.0, 766.0, 640.0, 360.0);
+    let work = show(&mut water, over, 0.0);
+    for call in draws(&work) {
+        let CardTarget::Kept(on) = call.on else {
+            panic!("the canvas is not the water's");
+        };
+        let width = f64::from(KEPT[on].width);
+        let share = width / Harbor::AROUND;
+        let both = parts(&work, call.program);
+        assert_eq!(both.len(), 2, "{}", call.program);
+        assert!(both.iter().any(|part| part.end().x() == width));
+        assert!(
+            both.iter()
+                .any(|part| part.position.x() == 0.0 && part.end().x() >= 540.0 * share)
+        );
+    }
+}
+
+#[test]
+fn a_whole_number_of_every_wave_lies_along_the_picture() {
+    for [along, ..] in super::SHAPES {
+        let times = along * Harbor::AROUND / std::f64::consts::TAU;
+        assert!((times - times.round()).abs() < 1e-4, "{times}");
+    }
+}
+
+/// What a program reads and is not handed is nothing, so that only a picture would show it.
+#[test]
+fn every_program_of_the_water_is_handed_what_it_declares() {
+    let setup = crate::setup();
+    let work = show(&mut Water::default(), AT_THE_WALL, 1.0);
+    for call in draws(&work) {
+        let program = &setup.programs[call.program];
+        let declared: Vec<&str> = program
+            .fragment
+            .lines()
+            .filter_map(|line| line.strip_prefix("uniform "))
+            .collect();
+        let numbers = format!("vec4 numbers[{}];", call.numbers.len());
+        assert!(declared.contains(&numbers.as_str()), "{}", program.name);
+        let others = declared
+            .iter()
+            .filter(|line| **line != numbers && !line.starts_with("highp sampler2D "));
+        assert_eq!(others.count(), 0, "{}: {declared:?}", program.name);
+        for (unit, read) in call.reads.iter().enumerate() {
+            // Every kept picture but the one drawn on, and the noise, are there to be read.
+            if unit <= KEPT.len() && call.on != CardTarget::Kept(unit) {
+                assert!(read.is_some(), "{}: read{unit}", program.name);
+            }
+        }
+    }
+}
