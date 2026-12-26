@@ -1,0 +1,23 @@
+closure CORDON 4
+closure CRANE 1
+closure CRASH 2
+closure FALLEN_TREE 1
+closure RUBBLE 3
+days with a region door 2
+days with a region wall 2
+lesson walks 2
+seal barricade 30
+seal burnt_out_car 334
+seal burst_water_main 82
+seal cafe_tables 194
+seal car_accident 60
+seal collapsed_frontage 43
+seal construction 128
+seal delivery_van 145
+seal fallen_tree 3
+seal market_stall 205
+seal moving_van 176
+seal scaffolding 61
+seal skip 123
+seal works_fence 7
+steps touched 8
