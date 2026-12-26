@@ -234,6 +234,8 @@ fn who_stands_before_behind_and_on_the_corner() {
     );
     assert!(curbs.has_somebody_before(at, CurbPlace { row: 3, file: 0 }));
     curbs.empty();
+    let fifth = curbs.take(WalkerId(5), at, 0, corner + 80.0);
+    assert_eq!(fifth, None, "his place is gone with the day");
     assert_eq!(six(&mut curbs), places);
     assert!(
         curbs.has_somebody_in(at, 0),
