@@ -202,7 +202,7 @@ impl Today {
     }
 
     /// The one calm area barriers stand around today, or `Vector2i(-1, -1)` (`_fenced_park`).
-    pub fn fenced_park_block(&self) -> Cell {
+    pub fn fenced_park_block(&self) -> Option<Cell> {
         todo!()
     }
 

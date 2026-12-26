@@ -30,7 +30,7 @@ pub fn owed_to_her_walk(plan: EventPlan) -> EventPlan {
 
 /// How far from the tile she is put down on a row of this kind may not be offered ground — the wider of the two
 /// things she can arrive *inside* of: a body, and a lethal field. A body is her body plus its body.
-pub fn clearance_around_her(def: &EventDef) -> f64 {
+pub fn clearance_around_her(row: &EventDef) -> f64 {
     todo!()
 }
 
@@ -46,7 +46,7 @@ pub fn role_for(row: &EventDef, day: i64) -> BlockerRole {
 /// of a wall, beside the cost one. A sidewalk is two lanes of tile, and a row stands in one of them, so the
 /// only line past it is the other lane — one tile across, which `EventPlan.denies()` reads as free while the
 /// row's reach is under it.
-pub fn leaves_no_line_along_a_sidewalk(def: &EventDef) -> bool {
+pub fn leaves_no_line_along_a_sidewalk(row: &EventDef) -> bool {
     todo!()
 }
 

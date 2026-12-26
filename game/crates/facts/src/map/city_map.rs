@@ -15,9 +15,9 @@ pub type BlockPlans = OrderedMap<Cell, BlockPlan>;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PrecinctSpan {
     pub runs_up: bool,
-    pub corridor: i32,
-    pub from_block: i32,
-    pub to_block: i32,
+    pub corridor: i64,
+    pub from_block: i64,
+    pub to_block: i64,
 }
 
 /// The two blocks of the power station and its front door, once the generator has placed it.
@@ -48,7 +48,7 @@ pub struct CityMap {
     size: Cell,
     /// Each tile's `TileType`, by row, as the city is first laid (every block at the start of its arc).
     tiles: Vec<u8>,
-    main_road: i32,
+    main_road: i64,
     home_block: Cell,
     home_rect: CellRect,
     power_station: Option<PowerStation>,
@@ -126,7 +126,7 @@ impl CityMap {
 
     /// Which region the ground of `segment` is in, or none where it is the boundary of two. The old game's
     /// `RegionPlanner.ground_region_of()`, whose answer for none is -1.
-    pub fn ground_region_of(&self, segment: &Segment) -> Option<i32> {
+    pub fn ground_region_of(&self, segment: &Segment) -> Option<i64> {
         todo!()
     }
 
@@ -137,7 +137,7 @@ impl CityMap {
     }
 
     /// The region the home is in. The old game's `RegionPlanner.home_region()`.
-    pub fn home_region(&self) -> i32 {
+    pub fn home_region(&self) -> i64 {
         todo!()
     }
 
@@ -286,7 +286,7 @@ impl CityMap {
 
     /// Which regions held a calm area when generation drew them, one byte per region, `1` or `0`
     /// (`_region_has_calm`).
-    pub fn region_has_calm(&self) -> &[u8] {
+    pub fn region_has_calm(&self) -> &[bool] {
         todo!()
     }
 

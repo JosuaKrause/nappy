@@ -173,7 +173,7 @@ impl CityDraft {
     }
 
     /// Records which regions held a calm area, one byte per region (`_region_has_calm`).
-    pub fn record_calm_regions(&mut self, calm: &[u8]) {
+    pub fn record_calm_regions(&mut self, calm: &[bool]) {
         todo!()
     }
 

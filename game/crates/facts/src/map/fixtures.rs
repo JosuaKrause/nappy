@@ -40,7 +40,7 @@ impl CityFixtures {
     }
 
     /// Every fixture of `kind`, in the order its placer laid them.
-    pub fn of_kind(&self, kind: FixtureKind) -> Vec<Fixture> {
+    pub fn of_kind(&self, kind: FixtureKind) -> Vec<&Fixture> {
         todo!()
     }
 
@@ -60,7 +60,7 @@ impl CityFixtures {
     }
 
     /// The fixtures of `kind` whose foot a piece of `body` reaches over, in the order their placer laid them.
-    pub fn under(&self, kind: FixtureKind, body: &[StandingPiece]) -> Vec<Fixture> {
+    pub fn under(&self, kind: FixtureKind, body: &[StandingPiece]) -> Vec<&Fixture> {
         todo!()
     }
 
@@ -104,7 +104,7 @@ impl CityFixtures {
 
     /// The fixtures of `kind` on the street `street`, the one nearest `to` first: which tree falls when the nearest
     /// pit's fallen tree would stand where it may not (`SealPlanner._seal_along_tile()`).
-    pub fn nearest_first(&self, kind: FixtureKind, street: StreetId, to: Vec2) -> Vec<Fixture> {
+    pub fn nearest_first(&self, kind: FixtureKind, street: StreetId, to: Vec2) -> Vec<&Fixture> {
         todo!()
     }
 

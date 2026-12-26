@@ -58,9 +58,7 @@ impl StreetNetwork {
         todo!()
     }
 
-    /// The street running along one side of a block. `side` is an `int` and not a `Side`: an enum declared in one
-    /// script and named from another does not compare equal to itself as a parameter type ("argument should be Side
-    /// but is StreetNetwork.Side"), so a cross-script enum parameter has to be widened by hand.
+    /// The street running along one side of a block; none at the edge of the city.
     pub fn beside_block(&self, block: Cell, side: BlockSide) -> Option<&Segment> {
         todo!()
     }
@@ -103,18 +101,36 @@ impl StreetNetwork {
 /// One street, from one junction to the next: the frontage of the blocks either side of it. A segment is the unit a
 /// closure works in. Closing half a street would be a closure the player cannot see the shape of, and closing a
 /// whole corridor would remove a route rather than narrow the choice.
-#[derive(Clone, Debug)]
+///
+/// It is small and is copied. The old one carried the lattice along; here what it asked of it is worked out as it is made.
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Segment {
     /// The lower-numbered of the two junctions it joins.
     a: Cell,
     b: Cell,
     horizontal: bool,
-    lattice: StreetLattice,
+    /// The street with the two junction boxes at its ends.
+    run: CellRect,
     /// The tiles between its two junctions (`tile_rect()`), asked for tile by tile and worked out once.
     tiles: CellRect,
 }
 
 impl Segment {
+    /// The lower-numbered of its two junctions: its left or its upper end.
+    pub fn a(&self) -> Cell {
+        self.a
+    }
+
+    /// The other junction.
+    pub fn b(&self) -> Cell {
+        self.b
+    }
+
+    /// Whether it runs across the screen.
+    pub fn is_horizontal(&self) -> bool {
+        self.horizontal
+    }
+
     /// The street of `lattice` from junction `from` one block on, east where `runs_horizontal` and south where not.
     pub fn new(lattice: &StreetLattice, from: Cell, runs_horizontal: bool) -> Self {
         todo!()
@@ -126,7 +142,7 @@ impl Segment {
     }
 
     /// How a street of its direction is laid out across: its width, its sidewalks and its road.
-    pub fn section(&self) -> StreetSection {
+    pub fn section<'a>(&self, lattice: &'a StreetLattice) -> &'a StreetSection {
         todo!()
     }
 

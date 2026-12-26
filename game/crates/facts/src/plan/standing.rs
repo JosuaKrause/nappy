@@ -19,7 +19,7 @@ pub struct StandingPiece {
 
 impl StandingPiece {
     /// `tile_grid` is where the tiles lie on the map the piece stands on (`WorldMap.grid()`).
-    pub fn new(at: Vec2, piece_shape: &GroundShape, along: Vec2, tile_grid: &TileGrid) -> Self {
+    pub fn new(at: Vec2, piece_shape: &GroundShape, along: Vec2) -> Self {
         todo!()
     }
 

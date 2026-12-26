@@ -29,6 +29,71 @@ pub struct RunState {
 }
 
 impl RunState {
+    /// A run that has not begun, on day 1.
+    pub fn new() -> Self {
+        todo!()
+    }
+
+    /// Everything the save holds of the run: each part under its own key, in the order the old registry has them
+    /// (header, resistance, attempt and settled together under `"state"`; the keys of the facts beside it; posters,
+    /// pelican and hints beside it, each under a key of its own). The save
+    /// of the old game and of this one are the same text. Old name: `RunStateRegistry.run_data()`.
+    pub fn run_data(&self) -> Json {
+        todo!()
+    }
+
+    /// Reads what `run_data()` gives, an old save's as well. A key that is missing leaves its part as a new run has it.
+    pub fn restore_run_data(&mut self, data: &Json) {
+        todo!()
+    }
+
+    /// Keeps the run as it stands at this dawn, for an attempt that is begun again (`give_back()`). Each part keeps what
+    /// an attempt spends and nothing else. Old name: `RunStateRegistry.photograph()`.
+    pub fn photograph(&mut self) {
+        todo!()
+    }
+
+    /// Puts back what `photograph()` kept.
+    pub fn give_back(&mut self) {
+        todo!()
+    }
+
+    pub fn header_mut(&mut self) -> &mut RunHeader {
+        &mut self.header
+    }
+
+    pub fn resistance_mut(&mut self) -> &mut ResistanceRunState {
+        &mut self.resistance
+    }
+
+    pub fn attempt_spend_mut(&mut self) -> &mut AttemptSpendState {
+        &mut self.attempt_spend
+    }
+
+    pub fn settled_mut(&mut self) -> &mut SettledState {
+        &mut self.settled
+    }
+
+    pub fn facts_mut(&mut self) -> &mut RunFacts {
+        &mut self.facts
+    }
+
+    pub fn posters_mut(&mut self) -> &mut PosterState {
+        &mut self.posters
+    }
+
+    pub fn pelican_mut(&mut self) -> &mut PelicanState {
+        &mut self.pelican
+    }
+
+    pub fn hints_mut(&mut self) -> &mut HintLedger {
+        &mut self.hints
+    }
+
+    pub fn calendar_mut(&mut self) -> &mut RunCalendar {
+        &mut self.calendar
+    }
+
     /// Who and where the run is: its seed, the parent, the day, the nerves, the ending, its play time.
     pub fn header(&self) -> &RunHeader {
         todo!()
@@ -148,5 +213,11 @@ impl RunState {
     /// parts, so a field a part gains is required of a save the moment it is written.
     pub fn snapshot_is_complete(&self, data: &Json) -> bool {
         todo!()
+    }
+}
+
+impl Default for RunState {
+    fn default() -> Self {
+        Self::new()
     }
 }

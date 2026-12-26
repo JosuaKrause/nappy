@@ -39,10 +39,6 @@ impl SeparationPass {
     /// than a sum of many steps is off by its rounding.
     pub const A_HAIR: f64 = 0.05;
 
-    pub fn new(moves: &ProposedMoves) -> Self {
-        todo!()
-    }
-
     /// Takes this tick's keepers off the list (see the class doc), with how far each moved since the last
     /// gathering, into the walkers' and the cars' lists. Once a crowd tick, at its start
     /// (`Crowd._advance_the_world()`).
@@ -89,7 +85,12 @@ impl SeparationPass {
     /// Whether a walker's proposed step (`move.steps_to()`) would overlap the body of one of `among`: the first
     /// thing `clear_of_the_keepers()` finds, since it moves a step only for a keeper whose body the step is inside,
     /// and so is the whole of its answer for a step that overlaps none.
-    pub fn touches_one_of(&self, among: &[CourseKeeper], the_move: MoveId) -> bool {
+    pub fn touches_one_of(
+        &self,
+        moves: &ProposedMoves,
+        among: &[CourseKeeper],
+        the_move: MoveId,
+    ) -> bool {
         todo!()
     }
 
@@ -97,7 +98,12 @@ impl SeparationPass {
     /// moved straight out from each keeper it would overlap to where the two bodies touch (`move.body_radius()`
     /// plus the keeper's), the keepers taken in turn; `move.steps_to()` itself when it overlaps none. A body
     /// exactly on a keeper's centre goes out along `side`.
-    pub fn clear_of_the_keepers(&self, the_move: MoveId, side: Vec2) -> Vec2 {
+    pub fn clear_of_the_keepers(
+        &self,
+        moves: &ProposedMoves,
+        the_move: MoveId,
+        side: Vec2,
+    ) -> Vec2 {
         todo!()
     }
 
@@ -105,14 +111,14 @@ impl SeparationPass {
     /// as `clear_of_the_keepers()`, but each keeper is cleared by moving ahead of it or back behind it along
     /// `axis`, whichever side of it the body is on, the coordinate across `axis` kept. For a body that cannot move
     /// across: one a figure squeezes against a wall.
-    pub fn clear_along(&self, the_move: MoveId, axis: Vec2) -> Vec2 {
+    pub fn clear_along(&self, moves: &ProposedMoves, the_move: MoveId, axis: Vec2) -> Vec2 {
         todo!()
     }
 
     /// Whether a walker's proposed step (`move.steps_to()`) would overlap a keeper standing still: an object or a
     /// vehicle, the only standing keepers a walker gives way to. What tells a walker squeezed against a wall to
     /// wait behind it rather than walk on through it.
-    pub fn overlaps_one_standing(&self, the_move: MoveId) -> bool {
+    pub fn overlaps_one_standing(&self, moves: &ProposedMoves, the_move: MoveId) -> bool {
         todo!()
     }
 

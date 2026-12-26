@@ -52,7 +52,7 @@ impl Location {
         section: i64,
         tiles: CellRect,
         center: Vec2,
-        view: i64,
+        view: View,
         available: bool,
         kind: LocationKind,
         whole: CellRect,
