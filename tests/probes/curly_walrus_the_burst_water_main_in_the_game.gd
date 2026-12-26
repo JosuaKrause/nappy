@@ -120,10 +120,34 @@ func _take(t: TestRunner, place: String) -> void:
 		place += "-pressed"
 	var stance := BodyStance.of_plan(_city.map(), seal)
 	print("SHOT %s at %s, solid on %s, paved %s" % [place, middle, stance.parked_ground(), paved])
+	await _count_the_draw_calls(t, middle)
 	var light := OS.get_environment("LIGHT")
 	for n in maxi(1, int(OS.get_environment("CLIP"))):
 		await _save(t, "%s%s-%04d" % [place, light, n])
 		await _pass(t, TICKS_A_PICTURE)
+
+## Prints how many draw calls a picture takes with the thing in view and with it hidden, its shadow included.
+func _count_the_draw_calls(t: TestRunner, middle: Vector2) -> void:
+	var its: Array[CanvasItem] = []
+	for event: EventInstance in RunCity.events(_city).instances():
+		if event.body_position().distance_to(middle) <= 1.0:
+			its.append(event)
+			for node in event.get_parent().get_children():
+				if node is StreetLoopLook.Laid and (node as Node2D).global_position.distance_to(middle) < 200.0:
+					its.append(node as CanvasItem)
+	var calls: Array[int] = []
+	for shown: bool in [true, false]:
+		for one in its:
+			one.modulate.a = 1.0 if shown else 0.0
+			one.visible = shown
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		calls.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
+	for one in its:
+		one.modulate.a = 1.0
+		one.visible = true
+	await _pass(t, 2)
+	print("CALLS %d with it, %d without it, %d nodes" % [calls[0], calls[1], its.size()])
 
 ## Walks her `way` by her own keys for a second and a half, which is longer than the way to what stops her.
 func _walk_into_it(t: TestRunner, way: Vector2) -> void:

@@ -2,7 +2,7 @@
 
 **Step 4 of the order**, what is being built of it now.
 
-**What the player gets:** the crashed cars are rendered from a model, and by a wider reading of the player's word a crew works at some of the roads dug up (below). The barriers with their sign, the road dug up and the burst water main are in the game. The other things that shut a street have an item each: [the-fallen-house-front-and-wall.md](the-fallen-house-front-and-wall.md), [the-big-old-tree-that-falls.md](the-big-old-tree-that-falls.md) and [the-works-fence.md](the-works-fence.md). The crane is in the game.
+**What the player gets:** the crashed cars are rendered from a model, and by a wider reading of the player's word a crew works at some of the roads dug up (below). The barriers with their sign, the road dug up, the burst water main and the fence round street works are in the game. The other things that shut a street have an item each: [the-fallen-house-front-and-wall.md](the-fallen-house-front-and-wall.md) and [the-big-old-tree-that-falls.md](the-big-old-tree-that-falls.md). The crane is in the game.
 
 **Modelled, and putting them into the game is what is left:** the crash with its people (pull request #2797).
 

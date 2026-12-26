@@ -11853,7 +11853,9 @@
         "art/illustrated/long-shadows/walker_west_library_7.png",
         "art/illustrated/long-shadows/walker_west_library_8.png",
         "art/illustrated/long-shadows/walker_west_library_9.png",
-        "art/illustrated/long-shadows/walker_west_stand.png"
+        "art/illustrated/long-shadows/walker_west_stand.png",
+        "art/illustrated/works-fence/across_shadow.png",
+        "art/illustrated/works-fence/up_shadow.png"
       ]
     },
     "street_kit": {
@@ -15159,9 +15161,7 @@
       ],
       "members": [
         "art/illustrated/works-fence/across.png",
-        "art/illustrated/works-fence/across_shadow.png",
-        "art/illustrated/works-fence/up.png",
-        "art/illustrated/works-fence/up_shadow.png"
+        "art/illustrated/works-fence/up.png"
       ]
     },
     "mother_carrying": {
