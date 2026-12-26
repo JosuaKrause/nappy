@@ -480,10 +480,10 @@ impl ExcitementSources for Keeper {
             add_what_it_will_give(&**body, her, world, series);
         }
     }
-    fn will_be_lethal(&self, source: SourceId, her: &HerNow) -> bool {
+    fn will_be_lethal(&self, source: SourceId, world: &dyn facts::WorldMap, her: &HerNow) -> bool {
         self.bodies
             .iter()
-            .any(|b| SourceId::Crowd(b.now().id) == source && b.strikes(her.place))
+            .any(|b| SourceId::Crowd(b.now().id) == source && b.strikes(world, &her.ground))
     }
     fn row_of(&self, _: SourceId) -> Option<Rc<EventDef>> {
         None

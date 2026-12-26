@@ -222,6 +222,54 @@ impl LaneBodyNow {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct LaneKey(pub i32);
 
+/// A lane of a street, and one way to go in it. A car's lanes go one way each, a sidewalk's both. Replaces
+/// `src/crowd/lane_run.gd`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LaneRun {
+    pub runs_up: bool,
+    /// The street's number among those that run so, and the lane's tile across it.
+    pub corridor: i64,
+    pub lane: i64,
+    /// 1 for the way the places along the street grow, else -1.
+    pub direction: f64,
+}
+
+impl LaneRun {
+    /// Its number. Whoever needs the number of a lane makes it here, a car for the lane it turns into too.
+    pub fn key(self) -> LaneKey {
+        /// More lanes than any street has.
+        const SLOTS: i64 = 64;
+        let lane = ((self.corridor + 1) * SLOTS + self.lane + 1) * 2 + i64::from(self.runs_up);
+        let way = if self.direction > 0.0 {
+            2
+        } else {
+            i64::from(self.direction == 0.0)
+        };
+        LaneKey(i32::try_from(lane * 4 + way).expect("a city's lanes are few"))
+    }
+    /// The place so far along and across it, and the way it goes, of length 1.
+    pub fn point(self, along: f64, across: f64) -> Vec2 {
+        if self.runs_up {
+            Vec2::new(across, along)
+        } else {
+            Vec2::new(along, across)
+        }
+    }
+    pub fn heading(self) -> Vec2 {
+        self.point(self.direction, 0.0)
+    }
+    /// The lanes for cars of the streets that run so whose line lies from `from` to `to`, street by street.
+    pub fn of_the_cars(
+        lattice: &base::StreetLattice,
+        runs_up: bool,
+        from: f64,
+        to: f64,
+    ) -> Vec<Self> {
+        let _ = (lattice, runs_up, from, to);
+        todo!()
+    }
+}
+
 /// What the picture of a body of the crowd is made from, once a step. `figures` makes the picture. A look keeps nothing
 /// and has no clock, so all that goes on from step to step is in here, carried on by the body.
 #[derive(Clone, Debug, PartialEq)]
@@ -442,6 +490,8 @@ pub struct TurnNow {
     pub exit: Vec2,
     pub exit_heading: Vec2,
     pub exit_lane: LaneKey,
+    /// The street that lane is in, by its number among those that run so.
+    pub exit_corridor: i64,
     /// Its whole length, and what is covered, in px.
     pub length: f64,
     pub covered: f64,
@@ -1124,7 +1174,7 @@ impl Turns for FakePastHer {
 
 #[cfg(test)]
 mod tests {
-    use super::{Curb, CurbLines, CurbPlace, FakeCrowd, FakeTraffic, HutLines, InLine};
+    use super::{Curb, CurbLines, CurbPlace, FakeCrowd, FakeTraffic, HutLines, InLine, LaneRun};
     use crate::WalkerId;
     use facts::GateId;
 
@@ -1145,6 +1195,25 @@ mod tests {
         assert_eq!(street.committed(hut), 2, "the one inside counts too");
         street.leave(hut, first);
         assert!(street.admit(hut, second));
+    }
+
+    #[test]
+    fn no_two_lanes_or_ways_of_one_share_a_number() {
+        let mut met = Vec::new();
+        for (corridor, lane) in [(0, 0), (0, 1), (1, 0), (11, 7)] {
+            for (runs_up, direction) in [(false, 1.0), (false, -1.0), (true, 1.0), (true, -1.0)] {
+                let run = LaneRun {
+                    runs_up,
+                    corridor,
+                    lane,
+                    direction,
+                };
+                assert!(!met.contains(&run.key()), "{run:?}");
+                met.push(run.key());
+            }
+        }
+        // ((0 + 1) * 64 + 0 + 1) * 2 + 1, by four, and 2 for the way that grows: the old game's number.
+        assert_eq!(met[2], super::LaneKey(131 * 4 + 2));
     }
 
     #[test]

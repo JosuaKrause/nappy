@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # striped-kestrel — The trees have a small body at the foot · filed 2026-12-25
 

@@ -318,6 +318,34 @@ impl GroundForTheBaby {
     }
 }
 
+/// Which figure she is drawn as: `figures` picks its picture, and `her` counts its steps, so its cycles stand here.
+/// Replaces those numbers of `parent_figure.gd`, `pushing_figure.gd` and `carrying_figure.gd`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HerFigure {
+    pub is_the_father: bool,
+    /// The baby is on the arm: another figure, drawn in eight ways and not in sixteen.
+    pub is_carrying: bool,
+}
+
+impl HerFigure {
+    /// The unshortened ground of one cycle of two steps, in px.
+    pub fn cycle(self, runs: bool) -> f64 {
+        match (runs, self.is_carrying, self.is_the_father) {
+            (false, _, false) => 47.022,
+            (false, _, true) => 48.45,
+            (true, false, _) => 76.364,
+            (true, true, false) => 72.84,
+            (true, true, true) => 75.05,
+        }
+    }
+    /// The way it is drawn in for somebody turned to `facing`, with the one it was drawn in, `None` for one put down anew:
+    /// of eight or of sixteen, and kept until she has turned well past it.
+    pub fn way_after(self, last: Option<u8>, facing: Vec2) -> u8 {
+        let _ = (self, last, facing);
+        todo!()
+    }
+}
+
 /// The mark over the stroller.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BabyCue {
@@ -393,7 +421,7 @@ pub trait ExcitementSources {
         series: &mut [f64],
     );
     /// Whether its own way ends her day with her standing still.
-    fn will_be_lethal(&self, source: SourceId, her: &HerNow) -> bool;
+    fn will_be_lethal(&self, source: SourceId, world: &dyn WorldMap, her: &HerNow) -> bool;
     /// Its row, `None` for one of the crowd.
     fn row_of(&self, source: SourceId) -> Option<Rc<EventDef>>;
 }
@@ -467,7 +495,7 @@ impl ExcitementSources for FakeSources {
             *moment += self.line(source).1;
         }
     }
-    fn will_be_lethal(&self, source: SourceId, _her: &HerNow) -> bool {
+    fn will_be_lethal(&self, source: SourceId, _world: &dyn WorldMap, _her: &HerNow) -> bool {
         self.line(source).3
     }
     fn row_of(&self, _source: SourceId) -> Option<Rc<EventDef>> {

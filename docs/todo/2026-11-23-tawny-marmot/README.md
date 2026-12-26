@@ -1,4 +1,5 @@
 priority: later
+after: 2026-12-25-sandy-bunny
 
 # tawny-marmot — The doubled red NOW mark measures from the field's core, not from the catch · filed 2026-11-23
 

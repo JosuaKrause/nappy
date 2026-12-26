@@ -18,7 +18,7 @@ use crate::{
     Gives, HerOnTheStreet, HutLines, Landed, LaneBodyNow, PastHer, PastHerAnswer, Pockets,
     RoadBefore, StandsNow, Traffic, TurnNow, Turns, WayFinder,
 };
-use base::{Cell, Color, GroundShape, Random, Rect, Vec2};
+use base::{Cell, Color, GroundShape, HerGround, Random, Rect, Vec2};
 use facts::{
     CityNow, GateId, HeldFor, MoveId, MoveProposal, Mover, Moves, TrafficSignals, WorldMap,
 };
@@ -817,7 +817,7 @@ impl Gives for FakeLaneBody {
     fn horizon(&self) -> f64 {
         0.0
     }
-    fn strikes(&self, _at: Vec2) -> bool {
+    fn strikes(&self, _world: &dyn WorldMap, _her: &HerGround) -> bool {
         false
     }
 }

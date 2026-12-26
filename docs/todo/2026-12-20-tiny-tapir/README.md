@@ -1,6 +1,7 @@
 priority: bug
 after: 2026-12-21-plush-lark
 after: 2026-12-22-speckled-wombat
+after: 2026-12-25-sandy-bunny
 
 # tiny-tapir — Cars at the end of a precinct · filed 2026-12-20
 

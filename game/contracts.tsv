@@ -574,7 +574,7 @@ events-that-drive-or-leave	EventCarDriving	EventBehaviour	trait	ports::Ability p
 events-that-drive-or-leave	EventCarDriving	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 events-that-drive-or-leave	EventCarDriving	EventInvestigation	trait	ports::AbilityAsk::RunsItsRoute	
 events-that-drive-or-leave	EventCarDriving	LaneBerth	moved	ports::PastHer::berth_beside	
-events-that-drive-or-leave	EventDeparture	EventBarrierPost	trait	ports::EventCore::says ports::AbilityAsk::HasLeftItsBody ports::EventCore::tiles_under_the_band ports::Begin::TheFarGuardGoes ports::Begin::StandingAsTheBarrier	
+events-that-drive-or-leave	EventDeparture	EventBarrierPost	trait	ports::EventState::says ports::AbilityAsk::HasLeftItsBody ports::EventState::tiles_under_the_band ports::Begin::TheFarGuardGoes ports::Begin::StandingAsTheBarrier	
 events-that-drive-or-leave	EventDeparture	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
 events-that-drive-or-leave	EventDeparture	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 events-that-drive-or-leave	EventDeparture	EventOfficer	trait	ports::AbilityAsk::WalksBack ports::Begin::WalkingBack	

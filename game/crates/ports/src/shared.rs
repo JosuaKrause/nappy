@@ -138,8 +138,9 @@ pub trait Gives {
     fn gives_at(&self, world: &dyn WorldMap, at: Vec2, after: f64) -> f64;
     /// How long it still gives anything, in seconds.
     fn horizon(&self) -> f64;
-    /// Whether its own way brings its deadly reach over somebody who stands still at `at`.
-    fn strikes(&self, at: Vec2) -> bool;
+    /// Whether its own way brings its deadly reach over her and the stroller, standing still on this ground: a car of the
+    /// events counts her on the carriageway alone, which the world says.
+    fn strikes(&self, world: &dyn WorldMap, her: &HerGround) -> bool;
     /// px a second it goes on at while the next seconds are reckoned, zero for one that stands. **One that moves has to
     /// answer it**: where neither it nor she moves nothing changes and it has no cost ahead ([`expected_impact`]).
     fn goes_at(&self) -> Vec2 {
@@ -172,7 +173,7 @@ impl Gives for FakeGives {
     fn horizon(&self) -> f64 {
         self.lasts
     }
-    fn strikes(&self, _at: Vec2) -> bool {
+    fn strikes(&self, _world: &dyn WorldMap, _her: &HerGround) -> bool {
         self.strikes
     }
 }
@@ -256,7 +257,7 @@ pub struct Landed {
 /// event is told her place of now.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AllThatLands {
-    pub her: Vec2,
+    pub her: HerGround,
     /// px a second on the picture.
     pub her_velocity: Vec2,
     /// What goes out of the meter where she stood if nothing comes in, a second, and how much of a cost reaches it.
@@ -318,10 +319,14 @@ pub fn net_landed(landed: f64, total_landed: f64, decay: f64) -> f64 {
 }
 
 /// The mark over her head that the events raise for the ground she stands on: only for what ends the day, and
-/// [`Alert::Now`] only where it comes nearer. The crowd's cars raise their own. Replaces
+/// [`Alert::Now`] only where it comes nearer; for a car of the events what [`LiveEvents::closes_on`] says. The crowd's cars raise their own. Replaces
 /// `WarningBoard.warn_about_the_ground_she_is_on()`.
-pub fn mark_over_her(events: &dyn LiveEvents, her: &HerNow) -> (Alert, Option<SourceId>) {
-    let _ = (events, her);
+pub fn mark_over_her(
+    events: &dyn LiveEvents,
+    world: &dyn WorldMap,
+    her: &HerNow,
+) -> (Alert, Option<SourceId>) {
+    let _ = (events, world, her);
     todo!()
 }
 

@@ -2,12 +2,12 @@
 //! `events-sent-to-her`.
 
 use crate::{
-    BuildsPlans, Comes, DawnsDraw, DayReach, EventsAtHand, Fronts, GroundAndPlans, GroundForRows,
-    HerNow, InView, LaysLegs, LocationId, MayGoOn, Owed, OwnsWarnings, PlaceBook, PlaceJudge,
-    Warned, WarningBoard, WarningId, WayFinder, WhatStands, WhereToStart, WorkClock,
+    BuildsPlans, Comes, DawnsDraw, DayReach, EventsAtHand, FrontOrder, Fronts, GroundAndPlans,
+    GroundForRows, HerNow, InView, LaysLegs, LocationId, MayGoOn, Owed, OwnsWarnings, PlaceBook,
+    PlaceJudge, Warned, WarningBoard, WarningId, WayFinder, WhatStands, WhereToStart, WorkClock,
 };
 use base::{Cell, RunTrace, Vec2};
-use facts::{EventPlan, FireStreets, PlanId, RouteTree, RunState, TutorialRoute};
+use facts::{EventId, EventPlan, FireStreets, PlanId, RouteTree, RunState, TutorialRoute};
 use rows::{DaySpec, EventCatalogue, EventDef, PictureSizes};
 use std::rc::Rc;
 
@@ -27,7 +27,12 @@ pub struct AroundHer<'a> {
     /// Where a house may burn today, empty where the day keeps no street open for an engine. A fire on her way is laid
     /// on one of them only where it is about as near as the nearest front of all.
     pub fires: &'a FireStreets,
-    pub run: &'a RunState,
+    /// The run. **Only the resistance changes it**, in the middle of its step: the arc of a block goes on now, and the
+    /// answer decides whether the market goes at all; a step is done or failed; the package is taken up or put down; a
+    /// tile of an alley is used. What it reads next in the same call reads the change, and the line the change writes in
+    /// the log stands before its own. It tells each change it makes ([`crate::Told::ResistanceStepCompleted`] and its
+    /// like), and the root changes nothing for it again.
+    pub run: &'a mut RunState,
     pub view: &'a dyn InView,
     pub ways: &'a dyn WayFinder,
     pub starts: &'a dyn WhereToStart,
@@ -35,6 +40,8 @@ pub struct AroundHer<'a> {
     pub builds: &'a dyn BuildsPlans,
     pub legs: &'a dyn LaysLegs,
     pub fronts: &'a dyn Fronts,
+    /// As in [`crate::AroundAnEvent::lands`], lent on by the manager too.
+    pub lands: Option<&'a crate::AllThatLands>,
     /// As in [`crate::AroundAnEvent::lights`], which the manager lends on out of this.
     pub lights: &'a facts::TrafficSignals,
     pub clock: &'a dyn WorkClock,
@@ -47,6 +54,9 @@ pub struct AroundHer<'a> {
     pub events: &'a mut dyn EventsAtHand,
     /// The warnings that are up.
     pub warnings: &'a mut WarningBoard,
+    /// What is asked of the house fronts. `houses` carries it out right after the part that asked
+    /// ([`crate::StepPart::FrontOrders`]).
+    pub fronts_do: &'a mut Vec<FrontOrder>,
     pub trace: &'a mut RunTrace,
 }
 
@@ -68,6 +78,9 @@ pub trait SendsToHer: MayGoOn + OwnsWarnings {
 
     /// Which encounters she sees, is touched by and passes, for the counts.
     fn watch_the_encounters(&mut self, delta: f64, around: &mut AroundHer<'_>);
+    /// This one ended her day: the encounter with it is looked at once more, so that it is counted
+    /// ([`crate::EventsPart::HardFails`]). It counts no time.
+    fn caught_by(&mut self, event: EventId, around: &mut AroundHer<'_>);
     /// A day begins with her at the door.
     fn begin_day(&mut self, spec: &DaySpec, around: &mut AroundHer<'_>);
     fn end_day(&mut self);
@@ -146,6 +159,7 @@ pub struct FakeSender {
     pub answer: Option<Sent>,
     pub steps: u32,
     pub warnings_due: Vec<WarningId>,
+    pub caught_by: Vec<EventId>,
 }
 
 impl MayGoOn for FakeSender {
@@ -178,6 +192,9 @@ impl SendsToHer for FakeSender {
     fn watch_what_sets_off(&mut self, _around: &mut AroundHer<'_>) {}
     fn let_the_officers_out(&mut self, _around: &mut AroundHer<'_>) {}
     fn watch_the_encounters(&mut self, _delta: f64, _around: &mut AroundHer<'_>) {}
+    fn caught_by(&mut self, event: EventId, _around: &mut AroundHer<'_>) {
+        self.caught_by.push(event);
+    }
     fn begin_day(&mut self, _spec: &DaySpec, _around: &mut AroundHer<'_>) {}
     fn end_day(&mut self) {}
     fn owed(&self) -> u32 {

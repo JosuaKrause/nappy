@@ -39,6 +39,22 @@ pub trait PlaceJudge {
         location: &Location,
         among: &[&EventPlan],
     ) -> Option<EventPlan>;
+    /// [`PlaceJudge::offer`] a piece at a time, for work done ahead: the next tile is looked at, or the next rule asked of
+    /// it, and the outer answer is given once the last one was. The old job asks after each piece whether its time is
+    /// spent, and how far it came is read in the run log. The question under way is kept by the judge by row, place and
+    /// `among`, and begun anew where another is asked.
+    fn go_on_with_offer(
+        &mut self,
+        city: CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &Location,
+        among: &[&EventPlan],
+    ) -> Option<Option<EventPlan>>;
+    /// How likely the row is here against its other places, 1 for ground like any other: more on a street with no cars,
+    /// for a row as dear as a wall in a gap between routes, and beside a pile of sacks for a row that is drawn to those. A
+    /// unit's draw asks its open places in this order, and a marble's own chance is the best of them. Replaces
+    /// `RuledLocationGround.scale()`.
+    fn scale(&mut self, city: CityNow<'_>, row: &Rc<EventDef>, location: &Location) -> f64;
 }
 
 /// The book of the day's places: which plan holds which. Implemented by `dawn-draws`. Replaces what is asked of
@@ -215,6 +231,8 @@ pub struct FakePlaces {
     pub places: Vec<(Location, Option<PlanId>)>,
     /// The places drawn already.
     pub drawn: Vec<LocationId>,
+    /// How likely each row is on each place, by the same key as `offers`; 1 where it is not named.
+    pub scales: Vec<((&'static str, base::CellRect), f64)>,
 }
 
 impl PlaceJudge for FakePlaces {
@@ -242,6 +260,22 @@ impl PlaceJudge for FakePlaces {
         _among: &[&EventPlan],
     ) -> Option<EventPlan> {
         self.offers.of((row.id(), location.tiles()))
+    }
+    fn go_on_with_offer(
+        &mut self,
+        city: CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &Location,
+        among: &[&EventPlan],
+    ) -> Option<Option<EventPlan>> {
+        Some(self.offer(city, row, location, among))
+    }
+    fn scale(&mut self, _city: CityNow<'_>, row: &Rc<EventDef>, location: &Location) -> f64 {
+        let asked = (row.id(), location.tiles());
+        let mut scales = self.scales.iter();
+        scales
+            .find(|(here, _)| *here == asked)
+            .map_or(1.0, |(_, times)| *times)
     }
 }
 
