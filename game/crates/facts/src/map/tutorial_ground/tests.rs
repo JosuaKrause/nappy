@@ -373,3 +373,116 @@ fn the_paving_kept_off_is_the_marked_streets_and_both_walks_boxes() {
         "the doorstep's street"
     );
 }
+
+/// A run is saved as its seed, so which way a seed bends the walk never changes: south where the hash of the text
+/// `tutorial:` and the seed is even.
+#[test]
+fn an_even_hash_of_the_seeds_text_bends_the_walk_south() {
+    let mut bends = [0, 0];
+    for seed in 0..16 {
+        let even = base::hash::hash_text(&format!("tutorial:{seed}")) % 2 == 0;
+        let junctions = ground_of(4, seed).walks()[0].junctions();
+        assert_eq!(junctions[4].y > junctions[0].y, even, "seed {seed}");
+        bends[usize::from(even)] += 1;
+    }
+    assert!(bends[0] > 0 && bends[1] > 0, "both ways were asked");
+}
+
+/// The eastern, southern walks: the streets as she walks them, the park street, the leg and the second park
+/// street, and after those the side streets, junction by junction along the walks.
+#[test]
+fn the_streets_are_marked_in_the_order_they_are_walked() {
+    let marked = ground_of(4, seeds(4).0).marked_streets();
+    assert_eq!(
+        marked[..7],
+        [
+            key(6, 6, 0),
+            key(7, 6, 1),
+            key(7, 7, 1),
+            key(7, 8, 1),
+            key(7, 9, 1),
+            key(7, 9, 0),
+            key(8, 9, 0),
+        ]
+    );
+    let boxes = [
+        cell(7, 6),
+        cell(7, 7),
+        cell(7, 8),
+        cell(7, 9),
+        cell(7, 10),
+        cell(8, 9),
+        cell(9, 9),
+    ];
+    let first_box_of = |street: StreetId| {
+        let far = street.junction
+            + if street.runs_up {
+                cell(0, 1)
+            } else {
+                cell(1, 0)
+            };
+        boxes
+            .iter()
+            .position(|&at| at == street.junction || at == far)
+            .expect("a side street meets one of the walks' boxes")
+    };
+    let found: Vec<usize> = marked[7..]
+        .iter()
+        .map(|&street| first_box_of(street))
+        .collect();
+    assert!(found.windows(2).all(|pair| pair[0] <= pair[1]), "{found:?}");
+}
+
+#[test]
+fn the_plain_blocks_are_listed_street_by_street() {
+    // Each marked street's own block before the one across it, the parks left out and no block twice.
+    let plain = ground_of(4, seeds(4).0).plain_blocks();
+    assert_eq!(
+        plain[..9],
+        [
+            cell(6, 6),
+            cell(6, 5),
+            cell(7, 6),
+            cell(7, 7),
+            cell(6, 7),
+            cell(7, 8),
+            cell(6, 8),
+            cell(7, 9),
+            cell(8, 8),
+        ]
+    );
+}
+
+#[test]
+fn the_paving_lists_the_streets_first_and_then_each_box_once() {
+    let lattice = lattice();
+    let ground = ground_of(4, seeds(4).0);
+    let mut expected: Vec<CellRect> = ground
+        .marked_streets()
+        .iter()
+        .map(|street| lattice.street_rect(street.junction, !street.runs_up))
+        .collect();
+    // The first walk's junctions and its park street's far one, then what the second adds.
+    for (x, y) in [
+        (6, 6),
+        (7, 6),
+        (7, 7),
+        (7, 8),
+        (7, 9),
+        (7, 10),
+        (8, 9),
+        (9, 9),
+    ] {
+        expected.push(lattice.box_rect(cell(x, y)));
+    }
+    assert_eq!(ground.paving_kept_off(), expected);
+}
+
+#[test]
+fn ground_at_the_citys_edge_claims_the_edge_blocks_and_none_past_it() {
+    // Walks going west from a home three blocks from the western edge end at it.
+    let ground = TutorialGround::new(false, true, cell(3, 5), &lattice());
+    let claimed = ground.plain_blocks();
+    assert!(claimed.iter().any(|block| block.x == 0));
+    assert!(claimed.iter().all(|block| block.x >= 0 && block.y >= 0));
+}
