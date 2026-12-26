@@ -2502,6 +2502,7 @@ class _HomeIn extends WayHome:
 	var steps := {}
 	var still_true: Array[Vector2i] = []
 	var walks := 0
+	var made_ready := 0
 
 	func _init() -> void:
 		super(null, func() -> DayReach: return null)
@@ -2509,6 +2510,10 @@ class _HomeIn extends WayHome:
 	## Overrides WayHome.begin_walk.
 	func begin_walk() -> void:
 		walks += 1
+
+	## Overrides WayHome.get_ready.
+	func get_ready() -> void:
+		made_ready += 1
 
 	## Overrides WayHome.toward.
 	func toward(tile: Vector2i, _heading: Vector2, standing := Vector2i.ZERO) -> Vector2i:
@@ -2565,6 +2570,7 @@ func _test_head_home_asks_nothing_on_a_walk_begun_asleep(t: TestRunner) -> void:
 func _heading_home(baby: _Sleeper, home: _HomeIn) -> HeadHomeWatcher:
 	var watcher := HeadHomeWatcher.new(_a_home_and_a_walk(), baby.is_asleep, home)
 	watcher.begin_walk(null)
+	watcher.get_ready()
 	watcher.asks(_frame_at(Vector2i(2, 8)))
 	baby.set_asleep(true)
 	return watcher
@@ -2575,8 +2581,9 @@ func _test_head_homes_arrow_is_the_next_step_from_where_she_stands(t: TestRunner
 	var home := _HomeIn.new()
 	home.steps = {Vector2i(2, 8): Vector2i.LEFT, Vector2i(3, 8): Vector2i.UP, Vector2i(4, 8): Vector2i.UP}
 	home.still_true = [Vector2i(3, 8)]
-	var watcher := _heading_home(_Sleeper.new(), home)
-	t.check(home.walks == 1, "a walk begun begins its way home")
+	var baby := _Sleeper.new()
+	var watcher := _heading_home(baby, home)
+	t.check(home.walks == 1 and home.made_ready == 1, "a walk begun and made ready has its way home worked out")
 	t.check(watcher.asks(_frame_at(Vector2i(2, 8), 0.1, Vector2.LEFT))
 			and watcher.way().direction() == Vector2i.LEFT and watcher.way().manner() == ThoughtWay.Manner.WALK,
 			"it goes up though she already walks the arrow's way, which then points ahead")
@@ -2597,7 +2604,8 @@ func _test_head_homes_arrow_is_the_next_step_from_where_she_stands(t: TestRunner
 func _test_head_homes_arrow_is_a_turn_where_home_lies_behind_her(t: TestRunner) -> void:
 	var home := _HomeIn.new()
 	home.steps = {Vector2i(2, 8): Vector2i.LEFT}
-	var watcher := _heading_home(_Sleeper.new(), home)
+	var baby := _Sleeper.new()
+	var watcher := _heading_home(baby, home)
 	watcher.asks(_frame_at(Vector2i(2, 8), 0.1, Vector2.RIGHT))
 	t.check(watcher.way().manner() == ThoughtWay.Manner.BACK and watcher.way().direction() == Vector2i.LEFT,
 			"home behind her: the way back, pointing where home is")

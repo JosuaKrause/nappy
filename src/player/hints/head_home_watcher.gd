@@ -66,8 +66,11 @@ func begin_walk(_route: TutorialRoute) -> void:
 	_home.begin_walk()
 	cloud_down()
 
-## The next step of her way home from where she stood when last asked; none where no way home exists. Read only for
-## a thought that is about to go up or that stands, so the way is worked out for no other tick.
+## Overrides HintWatcher.get_ready.
+func get_ready() -> void:
+	_home.get_ready()
+
+## The next step of her way home from where she stood when last asked; none where no way home exists.
 ##
 ## Overrides HintWatcher.way.
 func way() -> ThoughtWay:

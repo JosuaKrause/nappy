@@ -23,6 +23,10 @@ class _Reach extends DayReach:
 		asked += 1
 		return _closed.duplicate()
 
+	## Overrides DayReach.is_shut.
+	func is_shut(tile: Vector2i) -> bool:
+		return _closed.has(tile)
+
 	## Overrides DayReach.times_shut_more.
 	func times_shut_more() -> int:
 		return _draws
@@ -32,7 +36,7 @@ func run(t: TestRunner) -> void:
 	_test_a_shut_street_is_walked_round(t)
 	_test_with_no_way_home_or_no_reach_there_is_no_step(t)
 	_test_a_standing_step_is_kept_while_it_is_true(t)
-	_test_the_ground_is_read_again_only_when_more_is_shut(t)
+	_test_the_ground_is_read_again_only_when_the_way_is_shut(t)
 
 func _street(junction: Vector2i, across := true) -> Rect2i:
 	return Lattices.game().street_rect(junction, across)
@@ -94,18 +98,25 @@ func _test_a_standing_step_is_kept_while_it_is_true(t: TestRunner) -> void:
 	t.check(home.toward(corner, Vector2.ZERO, Vector2i.DOWN) == home.toward(corner, Vector2.ZERO),
 			"one that leads away gives way to the true one")
 
-func _test_the_ground_is_read_again_only_when_more_is_shut(t: TestRunner) -> void:
+## The whole city is swept once, as the day is ready, and again only where a unit shuts the way it answers with: a draw
+## elsewhere leaves the answer what it is.
+func _test_the_ground_is_read_again_only_when_the_way_is_shut(t: TestRunner) -> void:
 	var map := _city()
 	var reach := _Reach.new()
 	var home := _home(map, reach)
 	var street := _street(Vector2i(2, 2))
-	t.check(reach.asked == 0, "nothing is worked out before it is asked")
+	home.begin_walk()
+	home.get_ready()
+	t.check(reach.asked == 1, "swept as the day is ready")
 	for i in 5:
 		home.toward(street.position + Vector2i(i, 0), Vector2.LEFT)
-	t.check(reach.asked == 1, "one sweep answers a whole walk (%d)" % reach.asked)
+	t.check(reach.asked == 1, "and no more as she walks (%d)" % reach.asked)
+	reach.shut_rect(_street(Vector2i(5, 5)), map)
+	t.check(home.toward(street.position, Vector2.LEFT) == Vector2i.RIGHT and reach.asked == 1,
+			"nor where a unit shuts a street that is not on her way")
 	reach.shut_rect(Rect2i(street.position + Vector2i(2, 0), Vector2i(2, street.size.y)), map)
 	t.check(home.toward(street.position, Vector2.LEFT) == Vector2i.LEFT and reach.asked == 2,
-			"and a unit that shuts more ground has it swept again")
+			"but where one shuts her way it is swept again, and the way is another")
 	home.begin_walk()
 	home.toward(street.position, Vector2.LEFT)
-	t.check(reach.asked == 3, "as a new walk does")
+	t.check(reach.asked == 3, "as it is on a new walk that was not made ready")

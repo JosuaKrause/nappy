@@ -75,6 +75,25 @@ func still_leads(tile: Vector2i, step: Vector2i) -> bool:
 	return along == Vector2i.ZERO or step == along or step == -along \
 			or _along_the_street(tile, distance - 1, Vector2.ZERO) == Vector2i.ZERO
 
+## Whether a walk of `steps_from(tile)` steps from `tile` to the ground crosses no tile `is_shut` names
+## (`func(tile: Vector2i) -> bool`), for ground that may have been shut since the sweep: shutting ground makes no walk
+## shorter, so where one as short still stands, the way from `tile` is what a new sweep would say. It tries one
+## nearer tile at each step and never turns back, so a false answer says only that it found none.
+func still_stands(tile: Vector2i, is_shut: Callable) -> bool:
+	var at := tile
+	var left := steps_from(tile)
+	while left > 0:
+		left -= 1
+		var next := at
+		for step in _STEPS:
+			if _map.distance_at(_field, at + step) == left and not is_shut.call(at + step):
+				next = at + step
+				break
+		if next == at:
+			return false
+		at = next
+	return left == 0
+
 ## The step along the street `tile` is on that lands `lands_at` steps from the ground, zero off a street and where
 ## neither does.
 func _along_the_street(tile: Vector2i, lands_at: int, heading: Vector2) -> Vector2i:
