@@ -641,7 +641,7 @@ right on its own: a window in every bay of every floor, the ground floor include
 her street door stands in front of (`Building._bay_under_door()`), so a front as wide
 as her block (five bays) shows five windows on each upper floor. The escape's
 hallways are fifteen tiles whose north wall reads window and wall lamp three times, a window, the lift,
-a window, wall lamp and window three times (`InteriorMap.WINDOW_COLUMNS`, `LAMP_COLUMNS`): eight windows
+a window, wall lamp and window three times (in the pictures of the hallways, `BuildingRooms`): eight windows
 to the front's five: the inside
 may differ for artistic reasons, the neighbor's boarded window being one that only the outside shows. The
 wall, the windows and the ground floor are the kit's own parts, as any house's, its bricks always brown
@@ -2449,7 +2449,7 @@ giant region holding every calm area, since an alley touches all four corners of
 alley is a **crossing** instead when the ground at its two mouths (see below) belongs to two
 different regions; one whose two mouths agree is left untouched, exactly as it always was.
 
-**The wall stands at a crossing's mouth, one tile deep, never a segment's midpoint.** A boundary
+**The wall stands at a crossing's mouth, one tile deep**, or up to three tiles in from it (below). A boundary
 segment's wall stands at one of its two ends (`CityMap.wall_stands_at_a()`, decided at generation);
 a crossing alley's wall stands at both of its mouths. One tile deep is deliberate: the roadblock
 row's own width reaches roughly two tiles along a street each way, wide enough to cover a nearby
@@ -2459,10 +2459,25 @@ override again, to their own mouth rather than a neighbour's**: the row's shape 
 half the alley's own width (`RegionPlanner._alley_mouth_wall_body()`), so the barrier draws and
 collides at exactly the alley's own `ALLEY_WIDTH_TILES × Tuning.TILE_SIZE` (64px) instead of the
 row's own band (84px either way on a street of 240px, 104 on one of 288), which would lie over the roof edges of the lots either side of the mouth
-(`docs/playtests/PLAYTEST-57.md`, "Roofs"). The whole of a boundary segment's ground therefore belongs to the
-region at its **far** end, away from the wall — which end carries it is nudged at generation so that
-matching an alley's other, real bordering street's ground keeps as many alleys as possible from
-becoming crossings at all.
+(`docs/playtests/PLAYTEST-57.md`, "Roofs"). The ground behind a street's wall therefore belongs to the
+region at its **far** end, away from the wall, and the strip before a wall that stands in from its mouth
+to the region at its near one. No alley or archway opens onto that strip, so what an alley's mouths
+ask of a boundary segment is answered by its far end — and which end carries the wall is nudged at
+generation so that matching an alley's other, real bordering street's ground keeps as many alleys as
+possible from becoming crossings at all.
+
+**A street's wall keeps off the ways in, the traffic lights and the trees** (`SealPlanner.place_hard_on()`).
+Where a body of it at the mouth would stand before a house's door, over a fixture's foot (the main road's
+light on a side street's first tile) or in a tree's pit, the whole wall stands the fewest tiles in from
+the junction at which none does, the light or the tree before it. It goes at most three tiles in
+(`SealPlanner.WALL_MOST_TILES_IN`): farther in she does not see it from the far side of the junction. It
+also stays two tiles short of the street's other end, and short of the first alley or archway that opens
+onto the street, which a wall may not let her round. **Where none of those tiles is clear of all three, a
+door is kept open before a light's foot is kept clear of, and a light before a tree's pit. A light the
+wall then stands over is taken down for the day** (`RegionPlan.lights_taken_down()`; `City` shows no head
+and no post there). It is the light of the street the wall holds, which no car drives, so the signals
+keep their times. A tree whose pit the wall does not keep off stays, in the wall. The power station's door, two
+tiles in the middle of a street at least ten tiles long, is beyond the reach of a wall.
 
 **A boundary segment's wall stands as three `roadblock` bodies across the street — sidewalk, road,
 sidewalk — and posts four guards between them, never six.** *(2026-09-25, PLAYTEST-135, statement
@@ -3452,8 +3467,10 @@ Top-down camera with a fake vertical extrusion:
   reaches, the same way it refuses a closed street, and `SealPlanner._seal_along_tile` steps a
   seal's bodies along the street to the nearest clear cross-section. Both refuse where the
   candidate is offered rather than moving something afterwards. So a van, a café, a market stall,
-  a yeller, a dog walker or a seal is never in or behind a tree, and the only thing that ever
-  stands in a pit is the tree that fell out of it. The escape's own plan keeps the same rule
+  a yeller, a dog walker or a seal is never in or behind a tree. A roadblock's row is wider than the
+  tiles it is offered, so it keeps the whole of its drawn ground off a tree's pit
+  (`BodySpec.keeps_off_tree_pits()`, `FixtureGroundRule`), and the region wall does the same as far
+  as the street lets it ("Regions and the wall"). The escape's own plan keeps the same rule
   through the same two functions — `EventScheduler.street_ground` refuses a tree's ground and
   `SealPlanner.plan_day` steps its seals off one — **with one exception the escape has and a
   day does not**: a seal stepped off a tree may land on ground one of the chains walks, and there
@@ -3499,7 +3516,7 @@ Top-down camera with a fake vertical extrusion:
   **Two rows may**: a protest and a firefight, people in ranks from curb to curb of a crossing
   (`EventDef.stands_in_ranks()`), reach onto its corners, and a lamp may stand among them. A scene recipe's own ground has none.
 - **A crossing of the main road has up to eight poles**: up to four traffic lights (none where there is no
-  sidewalk under one) and four **lights for people on foot** (`WalkLight`), one at each end of the two walks
+  sidewalk under one, and none the region wall takes down for the day) and four **lights for people on foot** (`WalkLight`), one at each end of the two walks
   over the main road, 6px behind both roads and turned toward whoever
   comes over the main road to it, 54px high against the traffic light's 72. The figure is green while the walk is open
   (`TrafficSignals.walk_is_open()`), which is while the side street has its green, and red otherwise. **It turns red with
@@ -3573,7 +3590,7 @@ Top-down camera with a fake vertical extrusion:
   of the eight directions — the stride is a frame swap, because with the legs drawn into the
   sprite there is nothing left to swing (`docs/GRAPHICS.md`, "The modelled parents and the stroller").
 - Anything whose *size* carries meaning is drawn at that size rather than at the art's own.
-  The stairwell fire's flames scale with what it is currently emitting, and a blocking object is drawn
+  A blocking object is drawn
   by repeating a segment across exactly the width it obstructs — so what is on screen is
   what is in the way. **The catalogue states the same rule from the other end**: an event that
   stands still is *solid at the width it is drawn*. See `docs/EVENTS.md`, "Solid things are solid".

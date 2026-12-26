@@ -36,8 +36,8 @@ extends Node2D
 
 const FRAME := &"ui/thought_bubble"
 ## The atlas pages the bubble takes a count on for as long as it stands: the frame's own page (the signs and the
-## crosswalk glyphs are regions of it too), the events' silhouettes, the men's (the chase's robber) and the dogs', the
-## park's fence and sign and a closed street's barriers, the chalk mark, the pram that stands on the crosswalk's band (the `stroller`
+## crosswalk glyphs are regions of it too, and the sleeping mark of the walk home's picture), the events' silhouettes, the men's (the chase's robber) and the dogs', the
+## park's fence and sign and a closed street's barriers, the chalk mark, the pram that stands on the crosswalk's band and in the walk home's picture (the `stroller`
 ## page), what fills a sidewalk (the restaurant and the stall) and the car crash, the last three held for the whole run anyway. **The picture of a
 ## vehicle rendered from a model is on a page of its own that is not listed here**: the game holds it for the whole run
 ## or for its day (`main.RESIDENT_GROUPS`, `ResistanceHappenings.pages_of()`), and a library that holds neither has no

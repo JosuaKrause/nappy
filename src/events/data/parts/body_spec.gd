@@ -205,6 +205,8 @@ var _when_it_stops := WhenItStops.UNDECLARED
 var _lie := Lie.AS_IT_FACES
 ## Whether she bumps into its figure as into a walker of the crowd (`walked_into()`).
 var _is_walked_into := false
+## Whether it keeps off the street trees' pits as well as the fixtures' feet (`keeping_off_tree_pits()`).
+var _keeps_off_tree_pits := false
 var _span := Span.NONE
 ## The pieces its body is made of with the default filled in: the declared ones, or one piece at
 ## the origin carrying the shape, none for a body with no shape. Worked out once when the value is
@@ -425,6 +427,14 @@ func walked_into() -> BodySpec:
 	spec._is_walked_into = true
 	return spec._made()
 
+## **The same body, one that keeps off a street tree's pit as it keeps off a fixture's foot** (`FixtureGroundRule`): a
+## roadblock's barriers, which would otherwise stand round a trunk at the curb. A parked vehicle keeps off both without
+## saying so.
+func keeping_off_tree_pits() -> BodySpec:
+	var spec := _copy()
+	spec._keeps_off_tree_pits = true
+	return spec._made()
+
 ## The same body, drawn as a spread across its street.
 func as_a_spread() -> BodySpec:
 	var spec := _copy()
@@ -594,6 +604,10 @@ func is_a_boom() -> bool:
 func is_walked_round() -> bool:
 	return _stands_as == StandsAs.SOMETHING
 
+## Whether it keeps off a street tree's pit (`keeping_off_tree_pits()`, and every parked vehicle).
+func keeps_off_tree_pits() -> bool:
+	return _keeps_off_tree_pits or stands_on_its_ground()
+
 ## Whether she bumps into its figure as into a walker of the crowd (`walked_into()`).
 func is_bumped_into() -> bool:
 	return _is_walked_into
@@ -649,6 +663,7 @@ func _copy() -> BodySpec:
 	spec._stands_as = _stands_as
 	spec._when_it_stops = _when_it_stops
 	spec._is_walked_into = _is_walked_into
+	spec._keeps_off_tree_pits = _keeps_off_tree_pits
 	spec._lie = _lie
 	spec._span = _span
 	return spec

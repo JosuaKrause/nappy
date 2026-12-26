@@ -30,6 +30,7 @@ func _init() -> void:
 	_plain[HintKind.id_of(HintKind.Kind.TURN_HERE)] = Texts.THOUGHT_TURN_HERE
 	_plain[HintKind.id_of(HintKind.Kind.WAY_TO_PARK)] = Texts.THOUGHT_PARK
 	_plain[HintKind.id_of(HintKind.Kind.CHALK_MARK)] = Texts.THOUGHT_CHALK_MARK
+	_plain[HintKind.id_of(HintKind.Kind.HEAD_HOME)] = Texts.THOUGHT_HEAD_HOME
 	_doors[WalkThroughHutWatcher.HUT] = Texts.THOUGHT_GUARD_HUT
 	_by_case[SeenCase.id_of(SeenCase.Kind.CROSS)] = Texts.THOUGHT_CROSS
 	_by_case[SeenCase.id_of(SeenCase.Kind.KEEP_AWAY)] = Texts.THOUGHT_KEEP_AWAY
