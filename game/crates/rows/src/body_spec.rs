@@ -194,7 +194,7 @@ pub struct BodySpec {
     row_on_the_road: &'static str,
     /// The pieces its body is declared in, in the scene's own frame; empty means one piece at the origin
     /// (`BodyPiece`).
-    pieces: Vec<BodyPiece>,
+    declared: Vec<BodyPiece>,
     /// Who stands beside it (`with_people_beside()`), in the same frame.
     people_beside: Vec<BodyPiece>,
     /// Starts as `SolidWhen::Always`.
@@ -239,7 +239,7 @@ impl BodySpec {
             fills_as: "",
             loops_as: "",
             row_on_the_road: "",
-            pieces: Default::default(),
+            declared: Default::default(),
             people_beside: Default::default(),
             solid_when: SolidWhen::Always,
             stands_as: StandsAs::Undeclared,
@@ -264,7 +264,7 @@ impl BodySpec {
             fills_as: "",
             loops_as: "",
             row_on_the_road: "",
-            pieces: Default::default(),
+            declared: Default::default(),
             people_beside: Default::default(),
             solid_when: SolidWhen::Always,
             stands_as: StandsAs::Undeclared,
@@ -437,7 +437,7 @@ impl BodySpec {
     /// The same body solid in `pieces` only, inside its own shape and nowhere else.
     pub fn in_pieces(&self, pieces: &[BodyPiece]) -> Self {
         let mut next = self.clone();
-        next.pieces = pieces.to_vec();
+        next.declared = pieces.to_vec();
         next.made()
     }
 
@@ -733,7 +733,7 @@ impl BodySpec {
 
     /// The pieces it declared, none for a body that is one piece at the origin.
     pub fn declared_pieces(&self) -> Vec<BodyPiece> {
-        self.pieces.clone()
+        self.declared.clone()
     }
 
     /// Who stands beside it and stops her, each a piece at his feet; nobody for almost every row.
@@ -799,8 +799,8 @@ impl BodySpec {
 
 impl BodySpec {
     fn made(mut self) -> Self {
-        self.laid = if !self.pieces.is_empty() {
-            self.pieces.clone()
+        self.laid = if !self.declared.is_empty() {
+            self.declared.clone()
         } else if let Some(shape) = self.shape {
             vec![BodyPiece::whole(shape)]
         } else {
@@ -846,7 +846,7 @@ impl BodySpec {
             fills_as: "",
             loops_as: "",
             row_on_the_road: "",
-            pieces: Vec::new(),
+            declared: Vec::new(),
             people_beside: Vec::new(),
             solid_when: SolidWhen::Always,
             stands_as: StandsAs::Undeclared,

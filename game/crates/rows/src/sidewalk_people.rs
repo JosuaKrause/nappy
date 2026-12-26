@@ -12,6 +12,7 @@
 //! Replaces `src/events/data/sidewalk_people.gd`.
 
 use crate::PlacePerson;
+use base::Vec2;
 
 /// The atlas group that holds every picture here.
 pub const PAGE: &str = "sidewalk_people";
@@ -68,20 +69,102 @@ const SELLS: &[i64] = &[
 /// The guests and the waiter on both sidewalks of a street running across the screen, in the order they are
 /// drawn, whoever sits further back first.
 pub fn at_the_tables_across() -> Vec<PlacePerson> {
-    todo!()
+    vec![
+        person("restaurant_across_waiter", Vec2::new(-29.0, 54.0), WAITS, 2),
+        person(
+            "restaurant_across_guest_g",
+            Vec2::new(66.0, 45.0),
+            DRINKS,
+            47,
+        ),
+        person(
+            "restaurant_across_guest_f2",
+            Vec2::new(24.0, 46.0),
+            LISTENS,
+            33,
+        ),
+        person(
+            "restaurant_across_guest_e",
+            Vec2::new(-5.0, 45.0),
+            TALKS,
+            33,
+        ),
+        person("restaurant_across_guest_a", Vec2::new(65.0, 12.0), TALKS, 0),
+        person(
+            "restaurant_across_guest_b",
+            Vec2::new(38.0, 12.0),
+            LISTENS,
+            0,
+        ),
+        person(
+            "restaurant_across_guest_c",
+            Vec2::new(-5.0, 12.0),
+            DRINKS,
+            4,
+        ),
+        person(
+            "restaurant_across_guest_d",
+            Vec2::new(-21.0, 12.0),
+            EATS,
+            22,
+        ),
+        person(
+            "restaurant_across_guest_f",
+            Vec2::new(-49.0, 12.0),
+            LISTENS,
+            22,
+        ),
+    ]
 }
 
 /// The same on the left sidewalk of a street running up the screen.
 pub fn at_the_tables_on_the_left() -> Vec<PlacePerson> {
-    todo!()
+    vec![
+        person("restaurant_up_guest_e", Vec2::new(-5.0, 57.0), TALKS, 22),
+        person("restaurant_left_waiter", Vec2::new(24.0, 50.0), WAITS, 2),
+        person("restaurant_up_guest_d", Vec2::new(-9.0, 35.0), EATS, 22),
+        person("restaurant_up_guest_b", Vec2::new(-5.0, 22.0), LISTENS, 0),
+        person("restaurant_up_guest_c", Vec2::new(29.0, 22.0), DRINKS, 4),
+        person("restaurant_up_guest_a", Vec2::new(-6.0, -1.0), TALKS, 0),
+    ]
 }
 
 /// The same on its right one.
 pub fn at_the_tables_on_the_right() -> Vec<PlacePerson> {
-    todo!()
+    vec![
+        person("restaurant_up_guest_e", Vec2::new(30.0, 57.0), TALKS, 22),
+        person("restaurant_up_waiter", Vec2::new(-1.0, 50.0), WAITS, 2),
+        person("restaurant_up_guest_d", Vec2::new(26.0, 35.0), EATS, 22),
+        person("restaurant_up_guest_b", Vec2::new(30.0, 22.0), LISTENS, 0),
+        person("restaurant_up_guest_c", Vec2::new(-9.0, 22.0), DRINKS, 4),
+        person("restaurant_up_guest_a", Vec2::new(29.0, -1.0), TALKS, 0),
+    ]
 }
 
 /// The seller of the stall whose counter looks `way` on the map, named as the stall's picture is.
 pub fn behind_the_stall(way: &str) -> Vec<PlacePerson> {
-    todo!()
+    match way {
+        "west" => vec![person("stall_west_seller", Vec2::new(27.0, 14.0), SELLS, 0)],
+        "east" => vec![person("stall_east_seller", Vec2::new(-7.0, 14.0), SELLS, 0)],
+        "north" => vec![person("stall_north_seller", Vec2::new(0.0, 30.0), SELLS, 0)],
+        "south" => vec![person(
+            "stall_south_seller",
+            Vec2::new(20.0, 38.0),
+            SELLS,
+            0,
+        )],
+        _ => Vec::new(),
+    }
+}
+
+/// The one whose pictures are called `named`, `middle` of their canvas on the middle of the ground, who goes through
+/// `shown_in_a_round` from its entry `begins` on.
+fn person(named: &str, middle: Vec2, shown_in_a_round: &[i64], begins: i64) -> PlacePerson {
+    PlacePerson::new(
+        format!("{FOLDER}{named}"),
+        middle,
+        shown_in_a_round,
+        STEP,
+        begins,
+    )
 }
