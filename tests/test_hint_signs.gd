@@ -41,6 +41,10 @@ func _test_an_arrow_follows_from_the_way_it_is_handed(t: TestRunner, signs: Hint
 	var beside := signs.of(HintKind.Kind.WALK_WIDE, ThoughtWay.walk(Vector2i.LEFT))
 	t.check(beside.region() == HintSign.MOVE and not beside.is_on_picture() and beside.sits_left(),
 			"the arrow follows the way's manner and not the hint: a way walked on is the slim arrow, and only the crosswalk's is laid on its picture")
+	var home := signs.of(HintKind.Kind.HEAD_HOME, ThoughtWay.walk(Vector2i.UP))
+	t.check(home.region() == HintSign.MOVE and not home.is_on_picture()
+			and signs.of(HintKind.Kind.HEAD_HOME, ThoughtWay.back(Vector2i.UP)).region() == HintSign.TURN,
+			"the walk home's way stands beside its symbol, the slim arrow ahead of her and the U-turn one behind")
 	var none := ThoughtWay.none()
 	t.check(signs.of(HintKind.Kind.TURN_BACK, none).is_none() and signs.of(HintKind.Kind.BACK_TO_ROUTE, none).is_none()
 			and signs.of(HintKind.Kind.CROSS_STREET, none).is_none(),

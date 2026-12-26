@@ -405,6 +405,9 @@ func run(t: TestRunner) -> void:
 	_test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t)
 	_test_head_home_asks_while_the_baby_sleeps(t)
 	_test_head_home_asks_nothing_on_a_walk_begun_asleep(t)
+	_test_head_homes_arrow_is_the_next_step_from_where_she_stands(t)
+	_test_head_homes_arrow_is_a_turn_where_home_lies_behind_her(t)
+	_test_head_homes_arrow_goes_untrue_once_she_woke_and_walks_elsewhere(t)
 	_test_the_hut_asks_for_a_door_she_has_not_met(t)
 	_test_the_hut_thought_is_held_to_a_door_on_her_way(t)
 	_test_the_hut_watcher_calls_a_hut_a_hut(t)
@@ -2493,6 +2496,26 @@ class _Sleeper extends RefCounted:
 	func is_asleep() -> bool:
 		return _asleep
 
+## A way home that answers the step set for a tile, none for any other, and keeps the step an arrow points where the
+## case says it is still true there.
+class _HomeIn extends WayHome:
+	var steps := {}
+	var still_true: Array[Vector2i] = []
+	var walks := 0
+
+	func _init() -> void:
+		super(null, func() -> DayReach: return null)
+
+	## Overrides WayHome.begin_walk.
+	func begin_walk() -> void:
+		walks += 1
+
+	## Overrides WayHome.toward.
+	func toward(tile: Vector2i, _heading: Vector2, standing := Vector2i.ZERO) -> Vector2i:
+		if standing != Vector2i.ZERO and still_true.has(tile):
+			return standing
+		return steps.get(tile, Vector2i.ZERO)
+
 ## Her own doorstep, a tile of the map laid as home, and a sidewalk tile away from it.
 func _a_home_and_a_walk() -> _Ground:
 	var map := _Ground.new()
@@ -2504,7 +2527,7 @@ func _a_home_and_a_walk() -> _Ground:
 ## through a lost day, obsolete once she wakes, and never on the doorstep, where the day is won.
 func _test_head_home_asks_while_the_baby_sleeps(t: TestRunner) -> void:
 	var baby := _Sleeper.new()
-	var watcher := HeadHomeWatcher.new(_a_home_and_a_walk(), baby.is_asleep)
+	var watcher := HeadHomeWatcher.new(_a_home_and_a_walk(), baby.is_asleep, _HomeIn.new())
 	watcher.begin_walk(null)
 	var away := _frame_at(Vector2i(2, 8))
 	t.check(watcher.shows_a_run() == 1 and watcher.stays_through_a_lost_day(),
@@ -2523,7 +2546,7 @@ func _test_head_home_asks_while_the_baby_sleeps(t: TestRunner) -> void:
 ## wakes and falls asleep on it; the next walk that begins awake is asked about again.
 func _test_head_home_asks_nothing_on_a_walk_begun_asleep(t: TestRunner) -> void:
 	var baby := _Sleeper.new()
-	var watcher := HeadHomeWatcher.new(_a_home_and_a_walk(), baby.is_asleep)
+	var watcher := HeadHomeWatcher.new(_a_home_and_a_walk(), baby.is_asleep, _HomeIn.new())
 	var away := _frame_at(Vector2i(2, 8))
 	baby.set_asleep(true)
 	watcher.begin_walk(null)
@@ -2537,3 +2560,63 @@ func _test_head_home_asks_nothing_on_a_walk_begun_asleep(t: TestRunner) -> void:
 	t.check(not watcher.asks(away), "a walk begun awake")
 	baby.set_asleep(true)
 	t.check(watcher.asks(away), "asks when she falls asleep")
+
+## The walk home's watcher on a walk begun awake, over `home`, with the baby then asleep.
+func _heading_home(baby: _Sleeper, home: _HomeIn) -> HeadHomeWatcher:
+	var watcher := HeadHomeWatcher.new(_a_home_and_a_walk(), baby.is_asleep, home)
+	watcher.begin_walk(null)
+	watcher.asks(_frame_at(Vector2i(2, 8)))
+	baby.set_asleep(true)
+	return watcher
+
+## **The arrow is the next step from where she stands**, each tick the cloud stands: it goes up with the first, keeps it
+## while it is true, takes another where the way turns and none where there is no way, the thought standing on alone.
+func _test_head_homes_arrow_is_the_next_step_from_where_she_stands(t: TestRunner) -> void:
+	var home := _HomeIn.new()
+	home.steps = {Vector2i(2, 8): Vector2i.LEFT, Vector2i(3, 8): Vector2i.UP, Vector2i(4, 8): Vector2i.UP}
+	home.still_true = [Vector2i(3, 8)]
+	var watcher := _heading_home(_Sleeper.new(), home)
+	t.check(home.walks == 1, "a walk begun begins its way home")
+	t.check(watcher.asks(_frame_at(Vector2i(2, 8), 0.1, Vector2.LEFT))
+			and watcher.way().direction() == Vector2i.LEFT and watcher.way().manner() == ThoughtWay.Manner.WALK,
+			"it goes up though she already walks the arrow's way, which then points ahead")
+	watcher.shown()
+	t.check(watcher.stands_again(), "the standing cloud takes each tick's way")
+	var pointed: Array[Vector2i] = []
+	for tile: Vector2i in [Vector2i(2, 8), Vector2i(3, 8), Vector2i(4, 8), Vector2i(5, 8), Vector2i(4, 8)]:
+		var frame := _frame_at(tile, 0.1, Vector2.LEFT)
+		t.check(watcher.asks(frame), "asked while it stands, at %s" % tile)
+		pointed.append(watcher.way().direction())
+		t.check(not watcher.is_over(frame) and not watcher.is_obsolete(frame), "and never untrue while she sleeps")
+	t.check(pointed == ([Vector2i.LEFT, Vector2i.LEFT, Vector2i.UP, Vector2i.ZERO, Vector2i.UP] as Array[Vector2i]),
+			"kept while true, turned with the way, off where none is, back where one is (%s)" % [pointed])
+	watcher.cloud_down()
+	watcher.asks(_frame_at(Vector2i(3, 8)))
+	t.check(watcher.way().direction() == Vector2i.UP, "a cloud that came down leaves no step to keep")
+
+func _test_head_homes_arrow_is_a_turn_where_home_lies_behind_her(t: TestRunner) -> void:
+	var home := _HomeIn.new()
+	home.steps = {Vector2i(2, 8): Vector2i.LEFT}
+	var watcher := _heading_home(_Sleeper.new(), home)
+	watcher.asks(_frame_at(Vector2i(2, 8), 0.1, Vector2.RIGHT))
+	t.check(watcher.way().manner() == ThoughtWay.Manner.BACK and watcher.way().direction() == Vector2i.LEFT,
+			"home behind her: the way back, pointing where home is")
+	watcher.asks(_frame_at(Vector2i(2, 8), 0.1, Vector2.UP))
+	t.check(watcher.way().manner() == ThoughtWay.Manner.WALK, "home to her side: the slim arrow")
+
+## Once she has woken the cloud has a second left and is asked nothing more: its arrow stays where it is still the way
+## home and is untrue where it is not.
+func _test_head_homes_arrow_goes_untrue_once_she_woke_and_walks_elsewhere(t: TestRunner) -> void:
+	var baby := _Sleeper.new()
+	var home := _HomeIn.new()
+	home.steps = {Vector2i(2, 8): Vector2i.LEFT, Vector2i(3, 8): Vector2i.UP}
+	var watcher := _heading_home(baby, home)
+	watcher.asks(_frame_at(Vector2i(2, 8)))
+	watcher.shown()
+	baby.set_asleep(false)
+	var here := _frame_at(Vector2i(2, 8))
+	watcher.asks(here)
+	t.check(not watcher.is_over(here) and watcher.is_obsolete(here), "still the way home where she woke")
+	var there := _frame_at(Vector2i(3, 8))
+	watcher.asks(there)
+	t.check(watcher.is_over(there), "and not where the way is another")

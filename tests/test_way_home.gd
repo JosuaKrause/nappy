@@ -1,0 +1,111 @@
+extends RefCounted
+## `WayHome`: the step of her way home on foot, over the ground the walk's reach says is shut today. Alone, with no
+## watcher.
+##
+## **The field is swept over the map's own tile grid** (`CityMap.walk_field_from()`), so the ground is a real
+## `CityMap` of streets (`StreetMap.full()`) with her door laid on it (`CityMap.lay_home()`), above the middle of the
+## street from junction (2, 2) to (3, 2). The day's reach is a fake that answers the shut tiles the case sets.
+
+## A reach that answers the tiles set on it, and counts how often it is asked for them.
+class _Reach extends DayReach:
+	var _closed := {}
+	var _draws := 0
+	var asked := 0
+
+	## Shuts the tiles of `rect` as well, as a unit's draw does.
+	func shut_rect(rect: Rect2i, map: CityMap) -> void:
+		for tile in map.rect_tiles(rect):
+			_closed[tile] = true
+		_draws += 1
+
+	## Overrides DayReach.shut.
+	func shut() -> Dictionary:
+		asked += 1
+		return _closed.duplicate()
+
+	## Overrides DayReach.times_shut_more.
+	func times_shut_more() -> int:
+		return _draws
+
+func run(t: TestRunner) -> void:
+	_test_it_leads_along_the_street_and_up_to_the_door(t)
+	_test_a_shut_street_is_walked_round(t)
+	_test_with_no_way_home_or_no_reach_there_is_no_step(t)
+	_test_a_standing_step_is_kept_while_it_is_true(t)
+	_test_the_ground_is_read_again_only_when_more_is_shut(t)
+
+func _street(junction: Vector2i, across := true) -> Rect2i:
+	return Lattices.game().street_rect(junction, across)
+
+func _city() -> CityMap:
+	var map := StreetMap.full()
+	var street := _street(Vector2i(2, 2))
+	var door := Rect2i(street.position + Vector2i(street.size.x / 2 - 1, -2), Vector2i(2, 2))
+	map.fill_rect(door, GameEnums.TileType.HOME)
+	map.lay_home(door)
+	return map
+
+func _home(map: CityMap, reach: DayReach) -> WayHome:
+	return WayHome.new(map, func() -> DayReach: return reach)
+
+func _test_it_leads_along_the_street_and_up_to_the_door(t: TestRunner) -> void:
+	var map := _city()
+	var home := _home(map, _Reach.new())
+	var street := _street(Vector2i(2, 2))
+	t.check(home.toward(street.position, Vector2.LEFT) == Vector2i.RIGHT
+			and home.toward(street.end - Vector2i.ONE, Vector2.LEFT) == Vector2i.LEFT,
+			"from either end of her street it runs along it toward her door")
+	var door := map.home_tile_rect()
+	t.check(home.toward(Vector2i(door.position.x, door.end.y), Vector2.DOWN) == Vector2i.UP
+			and home.toward(Vector2i(door.end.x - 1, door.end.y), Vector2.DOWN) == Vector2i.UP,
+			"on the doorstep it is the step up to the door")
+	t.check(home.toward(door.position, Vector2.DOWN) == Vector2i.ZERO, "and at the door there is none")
+	# The street below is parallel: the door is straight up over the houses between.
+	var below := _street(Vector2i(2, 3))
+	var step := home.toward(below.position + Vector2i(1, 1), Vector2.DOWN)
+	t.check(step == Vector2i.LEFT, "from the street behind the houses it goes round them, never through (%s)" % step)
+
+func _test_a_shut_street_is_walked_round(t: TestRunner) -> void:
+	var map := _city()
+	var reach := _Reach.new()
+	var west := _street(Vector2i(2, 2))
+	# The stretch of her street between its left end and her door.
+	reach.shut_rect(Rect2i(west.position + Vector2i(2, 0), Vector2i(2, west.size.y)), map)
+	var home := _home(map, reach)
+	t.check(home.toward(west.position, Vector2.RIGHT) == Vector2i.LEFT,
+			"with her street shut ahead of her the way home is back and round")
+
+func _test_with_no_way_home_or_no_reach_there_is_no_step(t: TestRunner) -> void:
+	var map := _city()
+	var reach := _Reach.new()
+	reach.shut_rect(map.home_tile_rect(), map)
+	var at := _street(Vector2i(2, 2)).position
+	t.check(_home(map, reach).toward(at, Vector2.RIGHT) == Vector2i.ZERO, "a shut home has no way to it")
+	t.check(_home(map, null).toward(at, Vector2.RIGHT) == Vector2i.ZERO, "nor has a walk with no reach")
+
+## On the box at the end of her street, both along and across it lead home from its far corner: the step an arrow
+## already points stays, and one that leads away does not.
+func _test_a_standing_step_is_kept_while_it_is_true(t: TestRunner) -> void:
+	var map := _city()
+	var home := _home(map, _Reach.new())
+	var corner := Lattices.game().box_rect(Vector2i(2, 2)).position + Vector2i(0, Lattices.across().width() - 1)
+	t.check(home.toward(corner, Vector2.ZERO, Vector2i.UP) == Vector2i.UP
+			and home.toward(corner, Vector2.ZERO, Vector2i.RIGHT) == Vector2i.RIGHT, "either true step stays")
+	t.check(home.toward(corner, Vector2.ZERO, Vector2i.DOWN) == home.toward(corner, Vector2.ZERO),
+			"one that leads away gives way to the true one")
+
+func _test_the_ground_is_read_again_only_when_more_is_shut(t: TestRunner) -> void:
+	var map := _city()
+	var reach := _Reach.new()
+	var home := _home(map, reach)
+	var street := _street(Vector2i(2, 2))
+	t.check(reach.asked == 0, "nothing is worked out before it is asked")
+	for i in 5:
+		home.toward(street.position + Vector2i(i, 0), Vector2.LEFT)
+	t.check(reach.asked == 1, "one sweep answers a whole walk (%d)" % reach.asked)
+	reach.shut_rect(Rect2i(street.position + Vector2i(2, 0), Vector2i(2, street.size.y)), map)
+	t.check(home.toward(street.position, Vector2.LEFT) == Vector2i.LEFT and reach.asked == 2,
+			"and a unit that shuts more ground has it swept again")
+	home.begin_walk()
+	home.toward(street.position, Vector2.LEFT)
+	t.check(reach.asked == 3, "as a new walk does")

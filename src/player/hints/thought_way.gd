@@ -40,6 +40,17 @@ static func back(direction: Vector2i) -> ThoughtWay:
 		return none()
 	return ThoughtWay.new(Manner.BACK, direction)
 
+## The way `direction`, one of the four screen steps, for her heading `heading` (a unit vector): one she walks on,
+## or a way back where it lies behind her, her heading turned from it by 135 degrees or more
+## (`FarSidewalk.is_headed_from_the_far_side()`'s rule); none for anything else. The heading picks the manner and
+## never the direction.
+static func going(direction: Vector2i, heading: Vector2) -> ThoughtWay:
+	var step := Vector2(direction)
+	var against := -heading.dot(step)
+	if against > 0.0 and against >= absf(heading.cross(step)) - FarSidewalk.ACROSS_SLACK:
+		return back(direction)
+	return walk(direction)
+
 ## Whether the thought names no way.
 func is_none() -> bool:
 	return _manner == Manner.NONE

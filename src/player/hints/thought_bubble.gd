@@ -7,7 +7,7 @@ extends Node2D
 ## (`HintWatch`). The
 ## frame is a baked picture of the `ui` atlas page (`docs/GRAPHICS.md`): a paper-white cloud, unlike
 ## the danger vocabulary in shape and colour, so it never reads as danger (**cues**). What it holds
-## is the thing as the game draws it in the street, or for the crosswalk a glyph of its own
+## is the thing as the game draws it in the street, or for the crosswalk and her home a glyph of its own
 ## (`HintPicture`, from `HintPictures`), scaled into the cloud's paper, and the bubble points at
 ## nothing: the thing it names is in the street, not drawn over her head. Every picture is laid
 ## through the drawer it is handed (`SceneryDrawer`), so a test hands one that records what it is
@@ -36,8 +36,8 @@ extends Node2D
 
 const FRAME := &"ui/thought_bubble"
 ## The atlas pages the bubble takes a count on for as long as it stands: the frame's own page (the signs and the
-## crosswalk glyphs are regions of it too, and the sleeping mark of the walk home's picture), the events' silhouettes, the men's (the chase's robber) and the dogs', the
-## park's fence and sign and a closed street's barriers, the chalk mark, the pram that stands on the crosswalk's band and in the walk home's picture (the `stroller`
+## crosswalk glyphs and the symbol for home are regions of it too), the events' silhouettes, the men's (the chase's robber) and the dogs', the
+## park's fence and sign and a closed street's barriers, the chalk mark, the pram that stands on the crosswalk's band (the `stroller`
 ## page) and what fills a sidewalk (the restaurant and the stall), the last two held for the whole run anyway. **The picture of a
 ## vehicle rendered from a model is on a page of its own that is not listed here**: the game holds it for the whole run
 ## or for its day (`main.RESIDENT_GROUPS`, `ResistanceHappenings.pages_of()`), and a library that holds neither has no

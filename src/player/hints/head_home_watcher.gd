@@ -2,7 +2,14 @@ class_name HeadHomeWatcher
 extends HintWatcher
 ## **The walk home**: the first time the baby falls asleep, the bubble holds her thought of turning back
 ## (inbox #2853 in spotted-squirrel: "we should have a thought bubble the first time the baby falls asleep
-## along the lines of she's asleep let's head back home").
+## along the lines of she's asleep let's head back home"), as a symbol for home and an arrow (inbox #2871:
+## "instead of repeating the stroller with zzz in the bubble put a home symbol and an arrow").
+##
+## **The arrow points the next step of her way home on foot from where she stands** (`WayHome`), the slim one, or
+## the U-turn one where that step lies behind the way she faces (`ThoughtWay.going()`). An arrow is true or it is not
+## there (inbox #1830 in jolly-llama): the standing cloud takes the step anew each tick, so the arrow turns with the
+## way, and the symbol stands alone where no way home exists. A step that is still true is kept, so the arrow of an
+## open park does not flicker between two ways equally short.
 ##
 ## **Once in a run, and it waits for its moment**: it asks on every tick the baby sleeps, and its one show is
 ## counted only once she has seen it and then stays counted through a lost day
@@ -11,8 +18,8 @@ extends HintWatcher
 ## again at day 1 with an empty ledger (`RunCalendar._go_back_to_the_checkpoint()`), and it is said again.
 ##
 ## **It comes although she may already be walking home**, and turning home does not end it: it says what
-## just happened, not a move to make (the filer's reading of inbox #2853 in spotted-squirrel beside inbox #2043
-## in dappled-hawk, open to the player's overturn).
+## just happened, and its arrow then points ahead of her (the filer's reading of inbox #2853 in spotted-squirrel
+## beside inbox #2043 in dappled-hawk, open to the player's overturn).
 ##
 ## **A walk that starts with the baby asleep asks nothing** (the escape, asleep from the start at every section
 ## and retry: `DaySpec.starts_with_the_baby_asleep()`), even where she wakes and sleeps again on it: the walk's
@@ -24,13 +31,21 @@ extends HintWatcher
 
 var _map: CityMap
 var _sleeps: Callable
+var _home: WayHome
 ## Whether this walk's first question is still to come, and whether that question found her asleep.
 var _is_the_first_question := true
 var _is_silent := false
+## Her tile and her heading as of the last tick this watcher was asked.
+var _tile := Vector2i.ZERO
+var _heading := Vector2.ZERO
+## Whether this watcher's cloud stands, and the step its arrow points, zero for no arrow.
+var _stands := false
+var _standing_step := Vector2i.ZERO
 
-func _init(map: CityMap, sleeps: Callable) -> void:
+func _init(map: CityMap, sleeps: Callable, home: WayHome) -> void:
 	_map = map
 	_sleeps = sleeps
+	_home = home
 
 ## Overrides HintWatcher.kind.
 func kind() -> HintKind.Kind:
@@ -48,9 +63,23 @@ func stays_through_a_lost_day() -> bool:
 func begin_walk(_route: TutorialRoute) -> void:
 	_is_the_first_question = true
 	_is_silent = false
+	_home.begin_walk()
+	cloud_down()
+
+## The next step of her way home from where she stood when last asked; none where no way home exists. Read only for
+## a thought that is about to go up or that stands, so the way is worked out for no other tick.
+##
+## Overrides HintWatcher.way.
+func way() -> ThoughtWay:
+	var step := _home.toward(_tile, _heading, _standing_step)
+	if _stands:
+		_standing_step = step
+	return ThoughtWay.going(step, _heading)
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
+	_tile = _map.world_to_tile(frame.position())
+	_heading = frame.heading()
 	if _is_silent:
 		return false
 	var asleep: bool = _sleeps.call()
@@ -59,6 +88,30 @@ func asks(frame: HintFrame) -> bool:
 		_is_silent = asleep
 		return false
 	return asleep and _map.tile_type_at_world(frame.position()) != GameEnums.TileType.HOME
+
+## Overrides HintWatcher.shown.
+func shown() -> void:
+	_stands = true
+	_standing_step = _home.toward(_tile, _heading)
+
+## Overrides HintWatcher.cloud_down.
+func cloud_down() -> void:
+	_stands = false
+	_standing_step = Vector2i.ZERO
+
+## The standing cloud's arrow is the next step from where she stands now, not from where it went up.
+##
+## Overrides HintWatcher.stands_again.
+func stands_again() -> bool:
+	return true
+
+## Whether the arrow points another way than her way home from where she stands, which happens only in the second
+## the cloud has left once she has woken: while the baby sleeps the cloud takes each tick's step (`stands_again()`).
+##
+## Overrides HintWatcher.is_over.
+func is_over(_frame: HintFrame) -> bool:
+	return _standing_step != Vector2i.ZERO \
+			and _home.toward(_tile, _heading, _standing_step) != _standing_step
 
 ## Whether she has woken, so that the line is no longer true.
 ##
