@@ -7,7 +7,7 @@ use crate::below::*;
 
 /// The day's plan. The part `dawn-phases` makes it; the live events own it afterwards and place the rows that wait for
 /// her walk.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct DayPlan {
     /// The catalogue's rows in the order dawn placed them, then the seals, the bodies of the regions' walls and those of
     /// their doors; what is sent while she walks comes after. `PlanId` is the place in this list, so the number of a

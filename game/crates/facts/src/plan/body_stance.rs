@@ -8,7 +8,7 @@ use crate::below::*;
 /// way the body was sited facing, and then handed round: where its center stands, whether it lies down the screen,
 /// whether a vehicle standing still shows its side, the direction its spine lies along, and its pieces where they
 /// stand.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct BodyStance {
     /// The row this stance is of: whether its body drives, how it lies, the pieces it is made of.
     row: EventDef,

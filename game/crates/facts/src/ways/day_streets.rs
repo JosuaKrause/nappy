@@ -16,7 +16,7 @@ pub enum DayWalk {
 }
 
 /// The walk of the escape's city: the streets she runs along, from the building to the city's edge.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct EscapeWalk {
     pub streets: Vec<StreetId>,
     /// The ground of the walk.

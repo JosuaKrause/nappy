@@ -8,7 +8,7 @@ use crate::below::*;
 /// over a trench: its tiles are closed ground to everybody (`CityMap.close_streets()`), and its body stops her
 /// (`City`). It is dug only where it is in nobody's way (`in_the_street()`). An alley or an archway may open on a
 /// closed street between its two barriers, and whoever comes out of it walks there.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct RoadDugUp {
     filling: StreetFillingPicture,
     middle: Vec2,

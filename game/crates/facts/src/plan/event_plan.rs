@@ -9,7 +9,7 @@ use crate::below::*;
 /// What the manager needs to spawn one instance. An `AHEAD_OF_PLAYER` plan has no position: the day decides that
 /// one more cat is owed and the director decides where, later, out of where the player turns out to walk.
 /// `is_placed()` is the question everything that reasons about geometry has to ask first.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct EventPlan {
     row: Rc<EventDef>,
     /// The row the plan was made with, as its maker handed it: what `_def` is fitted from when the plan's place

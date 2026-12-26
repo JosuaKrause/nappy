@@ -8,7 +8,7 @@ use crate::below::*;
 /// placed, and the facts derived from them — which calm areas each spoils and whether one is a pursuit — kept in
 /// step with every row added. The dawn's context makes one per walk (`DawnContext.events()`, with `over()`) and the
 /// dawn's passes are its only writers;
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct DayEvents {
     calm: CalmAreas,
     rows: Vec<EventPlan>,

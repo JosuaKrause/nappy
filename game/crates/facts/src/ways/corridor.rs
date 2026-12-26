@@ -6,22 +6,44 @@ use crate::below::*;
 
 /// The ground today's routes run through, as a question that can be asked about a tile. The words are
 /// `docs/CITY.md`, "The words for it"; the tree they are stated against is `RouteTree`.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct Corridor {
-    /// Node id -> how many grid steps off the tree it is, `DEEP` where the grid never reached it from the tree at
-    /// all.
-    node_depth: Vec<u8>,
-    /// Segment key -> how many turnings off the corridor that whole street is.
-    segment_depth: OrderedMap<StreetId, i64>,
-    /// The streets between two adjacent strands of corridor, as a set.
-    gaps: StreetSet,
-    /// The junctions today's routes cross.
-    junctions: Vec<Cell>,
-    /// The street the routes start in, the one the front door opens onto.
-    home_street: Option<StreetId>,
+    found: FoundCorridor,
+    /// The grid the depths of the nodes are of.
+    grid: Rc<ReachabilityGrid>,
+    /// The sidewalks the routes are walked along (`walked_sidewalks()`), worked out once.
+    walked: Vec<WalkedSidewalk>,
+}
+
+/// What the part `routes` finds of the ground round its routes, as `Corridor::new()` takes it and as a file holds it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct FoundCorridor {
+    /// How far each node of the grid is from a route, in steps: 0 on one, `Corridor::DEEP` at the most.
+    pub node_depth: Vec<u8>,
+    /// How far each street is from a route.
+    pub segment_depth: OrderedMap<StreetId, i64>,
+    /// Streets between two routes, where a seal is worth most.
+    pub gaps: StreetSet,
+    /// The junctions of the routes, in the order the tree gives them.
+    pub junctions: Vec<Cell>,
+    pub home_street: Option<StreetId>,
 }
 
 impl Corridor {
+    /// How deep a place off the routes is at the most: deeper ones count as this.
+    pub const DEEP: i64 = 3;
+
+    /// The corridor of what the part `routes` found, over the grid the routes grew on. An empty `found` gives a corridor
+    /// in which every place is away from the routes.
+    pub fn new(found: FoundCorridor, grid: Rc<ReachabilityGrid>, map: &CityMap) -> Self {
+        todo!()
+    }
+
+    /// What was found, for a file.
+    pub fn found(&self) -> &FoundCorridor {
+        &self.found
+    }
+
     /// The junctions today's routes cross or may cross — `RouteTree.junctions()`, carried here because every
     /// placement decision is stated against a `Corridor` rather than against the tree itself. It names the far end
     /// of every street on the tree, which a route may leave short of; the line rules keep only the boxes a route
@@ -93,8 +115,8 @@ impl Corridor {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WalkedSidewalk {
     pub street: StreetId,
-    /// The tiles of that sidewalk along the street.
+    /// The tiles of that sidewalk along the street; the whole street where none of its sidewalks carries a route.
     pub tiles: CellRect,
-    /// Which way is off the street from it.
-    pub inward: Cell,
+    /// The same ground in the world.
+    pub ground: Rect,
 }

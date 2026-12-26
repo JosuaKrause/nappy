@@ -10,6 +10,17 @@ pub use base::{
     VehicleThere,
 };
 
+pub use rows::{
+    BodySpec, DaySpec, EventDef, Fixture, PlacementView as View,
+    event_def::SpawnMode,
+    fixture::Kind as FixtureKind,
+    placement_ground::Kind as PlacementKind,
+    sidewalk_filling::{Picture as SidewalkFillingPicture, Place as SidewalkFillingPlace},
+    street_filling::Picture as StreetFillingPicture,
+    street_loop::Loop as StreetLoopId,
+    tutorial_lessons::{Lesson, Slot as LessonSlot},
+};
+
 pub use crate::*;
 
 /// A set of tiles that keeps the order they were put in.

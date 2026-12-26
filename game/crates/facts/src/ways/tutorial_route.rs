@@ -15,15 +15,20 @@ pub enum WalkPlace {
     Park,
 }
 
-/// The mouth of a side street or an alley on the lesson walk.
-#[derive(Clone, Debug, PartialEq)]
+/// The mouth of a side street on the lesson walk: the street, and the end of it that opens onto the walk, true for its
+/// first junction.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LessonMouth {
-    /// The street or alley it opens into, for a street.
-    pub street: Option<StreetId>,
-    /// Its tiles.
-    pub tiles: CellRect,
-    /// Which way leads into it from the walk.
-    pub inward: Cell,
+    pub street: StreetId,
+    pub opens_at_a: bool,
+}
+
+/// The mouth of a through alley on the lesson walk: the alley, and which of its two mouths, true for the one at the start
+/// of its rect.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AlleyMouth {
+    pub alley: CellRect,
+    pub at_start: bool,
 }
 
 /// One straight piece of the walk's line: a sidewalk of a street, or a junction's corner.
@@ -38,16 +43,16 @@ pub struct WalkUnit {
 }
 
 /// What the part `routes` laid for a lesson day, as `TutorialRoute::laid()` takes it and as a file holds it.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct LaidLessonWalk {
     pub doorstep_street: StreetId,
-    /// The streets of the walk in order, the doorstep's first.
-    pub streets: Vec<StreetId>,
     pub junctions: Vec<Cell>,
-    /// The streets that carry a lesson.
+    /// The lesson streets in the order she walks them, the first leaving the doorstep's street.
     pub lesson_streets: Vec<StreetId>,
     /// Streets kept open beside the walk.
     pub also_open: Vec<StreetId>,
+    /// Ground beside the walk that is left open, in units.
+    pub left_open: Vec<CellRect>,
     pub park_block: Cell,
     pub park_rect: CellRect,
     pub park_street: Option<StreetId>,
@@ -58,15 +63,15 @@ pub struct LaidLessonWalk {
     pub slots: Vec<LessonSlot>,
     pub bend: Option<Bend>,
     pub side_street_mouths: Vec<LessonMouth>,
-    pub alley_mouths: Vec<LessonMouth>,
-    /// The mouths a slot of the lessons names: the street and which end, true at its first junction.
-    pub named_mouths: OrderedMap<(StreetId, bool), LessonSlot>,
+    pub alley_mouths: Vec<AlleyMouth>,
+    /// The seal picture that stands in a mouth, by the mouth: the street and which end, true at its first junction.
+    pub named_mouths: OrderedMap<(StreetId, bool), String>,
     /// The ground the day places nothing on that is not the lesson's.
     pub kept_ground: CellSet,
 }
 
 /// The walk of a lesson day.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct TutorialRoute {
     laid: LaidLessonWalk,
     /// The tiles of the line, of its corners and of the whole walk, worked out once from the units.
@@ -141,7 +146,7 @@ impl TutorialRoute {
     /// The mouths of the route whose seal picture the walk names (`TutorialLessons.Layout.named_mouths()`), as
     /// `mouth_key()` of the street and its end to the id of the picture: day 2's is the street straight on at the
     /// bend, which the loud car accident closes instead of a rolled soft pair.
-    pub fn named_mouths(&self) -> &OrderedMap<(StreetId, bool), LessonSlot> {
+    pub fn named_mouths(&self) -> &OrderedMap<(StreetId, bool), String> {
         todo!()
     }
 
@@ -162,7 +167,7 @@ impl TutorialRoute {
     /// The through-alleys with a mouth on a lesson street, a street left open or a side street's mouth half past
     /// the first block (the stub between the route's junction box and the side street's seal), each with which
     /// mouth (`true` for the one at its rect's start), one entry per such mouth.
-    pub fn alley_mouths(&self) -> &[LessonMouth] {
+    pub fn alley_mouths(&self) -> &[AlleyMouth] {
         todo!()
     }
 

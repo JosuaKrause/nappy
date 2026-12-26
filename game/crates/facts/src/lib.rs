@@ -25,7 +25,6 @@
 
 mod below;
 mod ids;
-pub mod stand_ins;
 
 /// The city and its ground.
 pub mod map {
@@ -107,7 +106,6 @@ pub use plan::{
 };
 pub use run::calendar::*;
 pub use run::{attempt::*, day_end::*, header::*, news::*, run_state::*, shown::*};
-pub use stand_ins::*;
 pub use ways::{
     calm_edge::*, corridor::*, day_streets::*, dug_up::*, reach::*, region_plan::*,
     road_closure::*, route_tree::*, tutorial_route::*,

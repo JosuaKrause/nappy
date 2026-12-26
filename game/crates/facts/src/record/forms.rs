@@ -65,12 +65,18 @@ pub const FIXTURE_FORM: Form = Form {
     old: "Fixture",
     fields: &[
         field("kind", W::Named("Fixture.Kind"), "kind()"),
+        field("place", W::Place, "_place"),
         field("tile", W::Tile, "tile()"),
         field(
             "street",
             W::Maybe(&W::Street),
-            "_street, null where it stands in a junction's box",
+            "_street, null where is_on_a_street() is false",
         ),
+        field("faces", W::Tile, "_faces"),
+        field("refused_extent", W::Place, "refused_extent()"),
+        field("foot", W::Area, "_foot"),
+        field("hides", W::Area, "_hides"),
+        field("has_a_body", W::YesNo, "body() is there"),
     ],
 };
 
@@ -178,28 +184,54 @@ pub const TODAY_FORM: Form = Form {
     ],
 };
 
-/// A lesson's place on the walk: the lesson that is taught there and the street it is on.
+/// A lesson's place on the walk.
 pub const SLOT_FORM: Form = Form {
     name: "slot",
     old: "TutorialLessons.Slot",
     fields: &[
-        field("lesson", W::Named("TutorialLessons.Lesson"), "lesson()"),
-        field("street", W::Maybe(&W::Street), "street"),
+        field("row_id", W::Text, "row_id()"),
+        field(
+            "street",
+            W::Whole,
+            "street(), its place among the lesson streets",
+        ),
+        field(
+            "sidewalk",
+            W::Named("TutorialLessons.Sidewalk"),
+            "sidewalk()",
+        ),
+        field("from", W::Named("TutorialLessons.From"), "_from"),
     ],
 };
 
-/// The mouth of a side street or an alley on the lesson walk.
+/// The mouth of a side street on the lesson walk.
 pub const MOUTH_FORM: Form = Form {
     name: "mouth",
     old: "TutorialRoute",
     fields: &[
-        field(
-            "street",
-            W::Maybe(&W::Street),
-            "the segment's key(), null for an alley",
-        ),
-        field("tiles", W::Tiles, "the mouth's rect"),
-        field("inward", W::Tile, "the way into it"),
+        field("street", W::Street, "the first of the pair, its key()"),
+        field("opens_at_a", W::YesNo, "the second of the pair"),
+    ],
+};
+
+/// The mouth of an alley on the lesson walk.
+pub const ALLEY_MOUTH_FORM: Form = Form {
+    name: "alley mouth",
+    old: "TutorialRoute",
+    fields: &[
+        field("alley", W::Tiles, "the first of the pair"),
+        field("at_start", W::YesNo, "the second of the pair"),
+    ],
+};
+
+/// A mouth with a seal picture of its own.
+pub const NAMED_MOUTH_FORM: Form = Form {
+    name: "named mouth",
+    old: "TutorialRoute",
+    fields: &[
+        field("street", W::Street, "the first three numbers of the key"),
+        field("at_a", W::YesNo, "the fourth"),
+        field("picture", W::Text, "the value"),
     ],
 };
 
@@ -235,9 +267,9 @@ pub const LESSON_WALK_FORM: Form = Form {
     old: "TutorialRoute",
     fields: &[
         field("doorstep_street", W::Street, "doorstep_street().key()"),
-        field("streets", W::List(&W::Street), "_streets"),
         field("junctions", W::List(&W::Tile), "junctions()"),
         field("lesson_streets", W::List(&W::Street), "lesson_streets()"),
+        field("left_open", W::List(&W::Tiles), "left_open_units()"),
         field("also_open", W::List(&W::Street), "_also_open"),
         field("park_block", W::Tile, "park_block()"),
         field("park_rect", W::Tiles, "_park_rect"),
@@ -253,8 +285,13 @@ pub const LESSON_WALK_FORM: Form = Form {
         ),
         field(
             "alley_mouths",
-            W::List(&W::Of(&MOUTH_FORM)),
+            W::List(&W::Of(&ALLEY_MOUTH_FORM)),
             "alley_mouths()",
+        ),
+        field(
+            "named_mouths",
+            W::List(&W::Of(&NAMED_MOUTH_FORM)),
+            "named_mouths()",
         ),
         field("kept_ground", W::List(&W::Tile), "kept_ground()"),
     ],
@@ -293,17 +330,13 @@ pub const ROUTES_FORM: Form = Form {
     old: "RouteTree",
     fields: &[
         field("branches", W::List(&W::Of(&BRANCH_FORM)), "branches()"),
+        field("parents", W::Pairs(&W::Whole, &W::Whole), "_parent"),
         field(
-            "parents",
-            W::Pairs(&W::Tile, &W::Maybe(&W::Tile)),
-            "_parent",
+            "branches_of_node",
+            W::Pairs(&W::Whole, &W::List(&W::Whole)),
+            "_colours, each set as a list in its order",
         ),
-        field(
-            "branches_of_cell",
-            W::Pairs(&W::Tile, &W::List(&W::Whole)),
-            "_colours",
-        ),
-        field("home_cells", W::List(&W::Tile), "_home"),
+        field("home_nodes", W::List(&W::Whole), "_home"),
         field("home_street", W::Maybe(&W::Street), "street_it_starts_in()"),
         field("streets", W::List(&W::Street), "streets_on_the_walk()"),
         field("adopted", W::List(&W::List(&W::Tile)), "_adopted"),
@@ -435,8 +468,7 @@ pub const CLOSURES_FORM: Form = Form {
     )],
 };
 
-/// A day's plan. `plans` holds the catalogue's rows, then the seals, the walls' bodies and the doors' bodies, as the old
-/// planner puts them together.
+/// A day's plan. `plans` holds the rows, then the seals, the walls' bodies and the doors' bodies.
 pub const DAY_PLAN_FORM: Form = Form {
     name: "day-plan",
     old: "DayPlanner.Plan",
