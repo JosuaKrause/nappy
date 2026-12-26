@@ -3,6 +3,7 @@
 //! Replaces `src/run/attempt_spend_state.gd`, `src/run/resistance_run_state.gd`.
 
 use crate::below::*;
+use crate::record::{list, number, record, texts, texts_of, truth, whole, wholes, wholes_of};
 
 /// What an attempt can spend and a lost day gives back: the one-shot events already used, the scars the city
 /// carries and where every block stands along its arc. The walls' tears and the pelican bag's count are spent the
@@ -18,75 +19,123 @@ pub struct AttemptSpendState {
     city_state: CityState,
     dawn_consumed_one_shots: Vec<String>,
     dawn_scars: Vec<Scar>,
-    dawn_city_state: CityState,
+    /// The blocks' snapshot as the dawn photographed it, an empty record before the first photograph (the old save
+    /// writes `{}` there).
+    dawn_city_state: Json,
 }
 
 impl AttemptSpendState {
     /// The same, to be advanced: by the dawn, by what happens to a block during the day, by the resistance.
     pub fn block_arcs_mut(&mut self) -> &mut CityState {
-        todo!()
+        &mut self.city_state
     }
 
     /// Notes that the one-shot event `id` has fired, once however often it is said.
     pub fn consume_one_shot(&mut self, id: &str) {
-        todo!()
+        if !self.consumed_one_shots.iter().any(|used| used == id) {
+            self.consumed_one_shots.push(id.to_owned());
+        }
     }
 
     /// The city's block arcs as far as the run has got: what the dawn, the day's events and the resistance advance,
     /// and what a block's purpose is read from.
     pub fn block_arcs(&self) -> &CityState {
-        todo!()
+        &self.city_state
     }
 
     /// The one-shot events this run has used, in the order they fired; `consume_one_shot()` adds to them.
     pub fn consumed_one_shots(&self) -> &[String] {
-        todo!()
+        &self.consumed_one_shots
     }
 
     /// The scars the run holds, each `{"id", "position", "since_day"}`: the live list, which a reader does not
     /// change; `record_scar()` adds to it.
     pub fn scars(&self) -> &[Scar] {
-        todo!()
+        &self.scars
     }
 
     /// Whether the run holds a scar `id` (a mark a one-off event left, kept for the rest of the run).
     pub fn has_scar(&self, id: &str) -> bool {
-        todo!()
+        self.scar_position(id).is_some()
     }
 
     /// Where the run recorded its scar `id`, or `Vector2.INF` when it never recorded one.
     pub fn scar_position(&self, id: &str) -> Option<Vec2> {
-        todo!()
+        self.scars
+            .iter()
+            .find(|scar| scar.id == id)
+            .map(|scar| scar.position)
+            .filter(|&position| position != Vec2::INF)
     }
 
     /// Every position the run recorded a scar `id` at, in the order they were recorded.
     pub fn scar_positions(&self, id: &str) -> Vec<Vec2> {
-        todo!()
+        self.scars
+            .iter()
+            .filter(|scar| scar.id == id)
+            .map(|scar| scar.position)
+            .collect()
     }
 
     /// Records a scar of `id` at `position` on day `since_day`, ignoring one already there (within a pixel).
     pub fn record_scar(&mut self, id: &str, position: Vec2, since_day: i64) {
-        todo!()
+        if self
+            .scars
+            .iter()
+            .any(|scar| scar.id == id && scar.position.distance_to(position) < 1.0)
+        {
+            return;
+        }
+        self.scars.push(Scar {
+            id: id.to_owned(),
+            position,
+            since_day,
+        });
     }
 
     pub fn reset(&mut self) {
-        todo!()
+        self.consumed_one_shots.clear();
+        self.scars.clear();
+        self.city_state.reset();
+        self.dawn_consumed_one_shots.clear();
+        self.dawn_scars.clear();
+        self.dawn_city_state = record([]);
     }
 
     pub fn photograph(&mut self) {
-        todo!()
+        self.dawn_consumed_one_shots = self.consumed_one_shots.clone();
+        self.dawn_scars = self.scars.clone();
+        self.dawn_city_state = self.city_state.to_data();
     }
 
     pub fn give_back(&mut self) {
-        todo!()
+        self.consumed_one_shots = self.dawn_consumed_one_shots.clone();
+        self.scars = self.dawn_scars.clone();
+        self.city_state.restore(&self.dawn_city_state);
     }
 
     pub fn to_data(&self) -> Json {
-        todo!()
+        record([
+            ("consumed_one_shots", texts(&self.consumed_one_shots)),
+            ("scars", scars_as_data(&self.scars)),
+            ("city_state", self.city_state.to_data()),
+            (
+                "_dawn_consumed_one_shots",
+                texts(&self.dawn_consumed_one_shots),
+            ),
+            ("_dawn_scars", scars_as_data(&self.dawn_scars)),
+            ("_dawn_city_state", self.dawn_city_state.clone()),
+        ])
     }
 
     pub fn restore(&mut self, data: &Json) {
-        todo!()
+        self.consumed_one_shots = texts_of(data.get("consumed_one_shots"));
+        self.scars = scars_from_data(data.get("scars"));
+        self.city_state
+            .restore(data.get("city_state").unwrap_or(&record([])));
+        self.dawn_consumed_one_shots = texts_of(data.get("_dawn_consumed_one_shots"));
+        self.dawn_scars = scars_from_data(data.get("_dawn_scars"));
+        self.dawn_city_state = cast_dawn_city_state(data.get("_dawn_city_state"));
     }
 }
 
@@ -115,86 +164,234 @@ impl ResistanceRunState {
     /// The steps completed this run, in the order they were: the live list, which a reader does not change;
     /// `complete()` adds to it.
     pub fn completed_steps(&self) -> &[i64] {
-        todo!()
+        &self.completed_steps
     }
 
     pub fn has_completed(&self, step: i64) -> bool {
-        todo!()
+        self.completed_steps.contains(&step)
     }
 
     /// The timed steps that expired this run, each a contact gone for the rest of it: the live list, which a reader
     /// does not change; `fail()` adds to it.
     pub fn failed_steps(&self) -> &[i64] {
-        todo!()
+        &self.failed_steps
     }
 
     /// The steps completed that count toward `Tuning.RESISTANCE_GOAL`, which a pickup does not.
     pub fn progress(&self) -> i64 {
-        todo!()
+        self.progress
     }
 
     /// Puts the progress at `count`, as a scene recipe's last night does to offer the sabotage.
     pub fn set_progress(&mut self, count: i64) {
-        todo!()
+        self.progress = count;
     }
 
     /// Records `step` completed, and a point of progress with it when `counts_toward_goal`; false, and nothing
     /// changes, for a step already completed (`RunState.complete_resistance_step()`).
     pub fn complete(&mut self, step: i64, counts_toward_goal: bool) -> bool {
-        todo!()
+        if self.completed_steps.contains(&step) {
+            return false;
+        }
+        self.completed_steps.push(step);
+        if counts_toward_goal {
+            self.progress += 1;
+        }
+        true
     }
 
     /// Records `step` failed; false, and nothing changes, for a step already failed
     /// (`RunState.fail_resistance_step()`).
     pub fn fail(&mut self, step: i64) -> bool {
-        todo!()
+        if self.failed_steps.contains(&step) {
+            return false;
+        }
+        self.failed_steps.push(step);
+        true
     }
 
     pub fn sabotage_went_through(&self) -> bool {
-        todo!()
+        self.sabotage_done
     }
 
     /// The last night's sabotage done (`ResistanceDirector`).
     pub fn record_the_sabotage(&mut self) {
-        todo!()
+        self.sabotage_done = true;
     }
 
     pub fn is_carrying_package(&self) -> bool {
-        todo!()
+        self.carrying_package
     }
 
     pub fn pick_up_package(&mut self) {
-        todo!()
+        self.carrying_package = true;
     }
 
     /// The package put down: at each dawn (`RunCalendar.begin_day()`, `ResistanceDirector.start_day()`).
     pub fn put_down_package(&mut self) {
-        todo!()
+        self.carrying_package = false;
     }
 
     /// A fresh run's dawn is its start: nothing done, and nothing to give back but nothing.
     pub fn reset(&mut self) {
-        todo!()
+        self.completed_steps.clear();
+        self.failed_steps.clear();
+        self.progress = 0;
+        self.sabotage_done = false;
+        self.carrying_package = false;
+        self.photograph();
     }
 
     pub fn photograph(&mut self) {
-        todo!()
+        self.dawn_completed_steps = self.completed_steps.clone();
+        self.dawn_failed_steps = self.failed_steps.clone();
+        self.dawn_progress = self.progress;
+        self.dawn_sabotage_done = self.sabotage_done;
+        self.dawn_carrying_package = self.carrying_package;
     }
 
     pub fn give_back(&mut self) {
-        todo!()
+        self.completed_steps = self.dawn_completed_steps.clone();
+        self.failed_steps = self.dawn_failed_steps.clone();
+        self.progress = self.dawn_progress;
+        self.sabotage_done = self.dawn_sabotage_done;
+        self.carrying_package = self.dawn_carrying_package;
     }
 
     /// Whether `give_back()` would change anything.
     pub fn differs_from_dawn(&self) -> bool {
-        todo!()
+        self.completed_steps != self.dawn_completed_steps
+            || self.failed_steps != self.dawn_failed_steps
+            || self.progress != self.dawn_progress
+            || self.sabotage_done != self.dawn_sabotage_done
+            || self.carrying_package != self.dawn_carrying_package
     }
 
     pub fn to_data(&self) -> Json {
-        todo!()
+        record([
+            ("resistance_progress", Json::Whole(self.progress)),
+            ("completed_resistance_steps", wholes(&self.completed_steps)),
+            ("failed_resistance_steps", wholes(&self.failed_steps)),
+            ("sabotage_done", Json::Bool(self.sabotage_done)),
+            (
+                "resistance_carrying_package",
+                Json::Bool(self.carrying_package),
+            ),
+            (
+                "_dawn_completed_steps",
+                wholes(&self.dawn_completed_steps),
+            ),
+            ("_dawn_failed_steps", wholes(&self.dawn_failed_steps)),
+            ("_dawn_progress", Json::Whole(self.dawn_progress)),
+            ("_dawn_sabotage_done", Json::Bool(self.dawn_sabotage_done)),
+            (
+                "_dawn_carrying_package",
+                Json::Bool(self.dawn_carrying_package),
+            ),
+        ])
     }
 
     pub fn restore(&mut self, data: &Json) {
-        todo!()
+        self.progress = whole(data.get("resistance_progress")).unwrap_or(0);
+        self.completed_steps = wholes_of(data.get("completed_resistance_steps"));
+        self.failed_steps = wholes_of(data.get("failed_resistance_steps"));
+        self.sabotage_done = truth(data.get("sabotage_done")).unwrap_or(false);
+        self.carrying_package = truth(data.get("resistance_carrying_package")).unwrap_or(false);
+        self.dawn_completed_steps = wholes_of(data.get("_dawn_completed_steps"));
+        self.dawn_failed_steps = wholes_of(data.get("_dawn_failed_steps"));
+        self.dawn_progress = whole(data.get("_dawn_progress")).unwrap_or(0);
+        self.dawn_sabotage_done = truth(data.get("_dawn_sabotage_done")).unwrap_or(false);
+        self.dawn_carrying_package = truth(data.get("_dawn_carrying_package")).unwrap_or(false);
     }
 }
+
+impl AttemptSpendState {
+    /// A run that has spent nothing.
+    pub(crate) fn new() -> Self {
+        Self {
+            consumed_one_shots: Vec::new(),
+            scars: Vec::new(),
+            city_state: CityState::new(),
+            dawn_consumed_one_shots: Vec::new(),
+            dawn_scars: Vec::new(),
+            dawn_city_state: record([]),
+        }
+    }
+}
+
+impl ResistanceRunState {
+    /// Nothing done, at the dawn and now.
+    pub(crate) fn new() -> Self {
+        Self {
+            completed_steps: Vec::new(),
+            failed_steps: Vec::new(),
+            progress: 0,
+            sabotage_done: false,
+            carrying_package: false,
+            dawn_completed_steps: Vec::new(),
+            dawn_failed_steps: Vec::new(),
+            dawn_progress: 0,
+            dawn_sabotage_done: false,
+            dawn_carrying_package: false,
+        }
+    }
+}
+
+fn scars_as_data(scars: &[Scar]) -> Json {
+    Json::List(
+        scars
+            .iter()
+            .map(|scar| {
+                record([
+                    ("id", Json::Text(scar.id.clone())),
+                    ("x", Json::Number(scar.position.x())),
+                    ("y", Json::Number(scar.position.y())),
+                    ("since_day", Json::Whole(scar.since_day)),
+                ])
+            })
+            .collect(),
+    )
+}
+
+/// Reads what `scars_as_data()` writes; a scar with a field that is no value of its kind is left out.
+fn scars_from_data(data: Option<&Json>) -> Vec<Scar> {
+    list(data)
+        .iter()
+        .filter_map(|scar| {
+            Some(Scar {
+                id: scar.get("id")?.as_str()?.to_owned(),
+                position: Vec2 {
+                    x: number(scar.get("x"))? as f32,
+                    y: number(scar.get("y"))? as f32,
+                },
+                since_day: whole(scar.get("since_day"))?,
+            })
+        })
+        .collect()
+}
+
+/// The dawn's copy of the blocks as read back from JSON, its numbers cast to whole ones; the keys stay as they are.
+fn cast_dawn_city_state(data: Option<&Json>) -> Json {
+    let Some(entries) = data.and_then(Json::as_record) else {
+        return record([]);
+    };
+    Json::Record(
+        entries
+            .iter()
+            .map(|(key, value)| {
+                let cast = list(Some(value))
+                    .iter()
+                    .map(|entry| {
+                        record(["x", "y", "v"].map(|name| {
+                            (name, Json::Whole(whole(entry.get(name)).unwrap_or(0)))
+                        }))
+                    })
+                    .collect();
+                (key.clone(), Json::List(cast))
+            })
+            .collect(),
+    )
+}
+
+#[cfg(test)]
+mod tests;
