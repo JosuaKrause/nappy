@@ -163,6 +163,8 @@ pub struct WarningNow {
 pub trait EventsAtHand: LiveEvents {
     /// Sets an event down.
     fn spawn(&mut self, on: &mut GroundAndPlans<'_>, asked: &Spawn) -> EventId;
+    /// Whether the next one of this row comes as the pelican. It takes a draw, so it is asked once for each that comes.
+    fn rolls_a_pelican(&mut self, row: &Rc<EventDef>) -> bool;
     /// Puts a warning up; its event is spawned when the time is over. `None` where no place is found.
     fn warn_first(&mut self, on: &mut GroundAndPlans<'_>, asked: &WarnFirst) -> Option<WarningId>;
     /// Tells a live event something. A number that finds nothing is let pass, since the event may have ended this step.
@@ -411,6 +413,9 @@ impl LiveEvents for FakeEvents {
 }
 
 impl EventsAtHand for FakeEvents {
+    fn rolls_a_pelican(&mut self, _row: &Rc<EventDef>) -> bool {
+        false
+    }
     fn spawn(&mut self, _on: &mut GroundAndPlans<'_>, asked: &Spawn) -> EventId {
         self.spawned.push(asked.clone());
         let id = EventId {

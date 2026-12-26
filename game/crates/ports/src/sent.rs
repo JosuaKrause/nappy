@@ -13,6 +13,40 @@ use std::rc::Rc;
 
 /// Everything who sends things to her asks, lent for one call. The root puts it together from the parts it owns in
 /// separate fields; nothing of it is kept.
+///
+/// **How a place is judged and taken with it.** The plans are read and the judge is asked at once, since they are
+/// separate fields; the plan is laid only when nothing is read any more. This is the heart of the old
+/// `WalkSiting._lay_on_the_first()`:
+///
+/// ```no_run
+/// # use std::rc::Rc;
+/// # use base::Cell;
+/// # use facts::{EventPlan, PlanId};
+/// # use ports::{AroundHer, LocationId};
+/// fn lay_on_the_first(row: &Rc<rows::EventDef>, places: &[LocationId], around: &mut AroundHer<'_>) -> Option<PlanId> {
+///     let city = around.on.ground.city()?;
+///     let plans = &around.on.plans;
+///     let among: Vec<&EventPlan> = plans.ids().iter().filter_map(|id| plans.plan(*id)).collect();
+///     let mut laid = None;
+///     for &place in places {
+///         if around.book.held_by(place).is_some() {
+///             continue;
+///         }
+///         let location = around.book.get(place)?;
+///         let tiles: Vec<Cell> = location.tiles().cells().collect();
+///         let suited = around.judge.suited(city, row, &tiles);
+///         if let Some(plan) = around.judge.offer_on(city, row, location, &suited, &among) {
+///             laid = Some((place, plan));
+///             break;
+///         }
+///     }
+///     let (place, plan) = laid?;
+///     let id = around.on.plans.add(plan);
+///     around.book.take_for_her_walk(place, id);
+///     around.events.stream(&mut around.on, id, true);
+///     Some(id)
+/// }
+/// ```
 pub struct AroundHer<'a> {
     pub her: &'a HerNow,
     pub rows: &'a EventCatalogue,
