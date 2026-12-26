@@ -35,7 +35,7 @@ test_burst_capture.gd	301	26	frame-figures	the-run-log	without the tree	The capt
 test_calm_areas.gd	80	14	dawn-phases	-	carried over	Dawn works out once which ground each calm area is, which she has used this act and which the swing day sets aside.
 test_calm_edge.gd	279	46	facts	-	carried over	The cells that count as touching a calm area are exactly the walkable ground along its edge.
 test_camera_focus.gd	16	3	ports	crowd-keeper	without the tree	The crowd follows where the opening shot's camera looks and keeps the last place once the camera is gone.
-test_camera_handover.gd	55	5	her	-	without the tree	When a camera holding the view is freed, the one the view goes to still follows its subject.
+test_camera_handover.gd	55	5	her	-	gone	Godot stops a camera processing once it loses the view, and these checks hold only the game's way round that.
 test_camera_start.gd	161	21	her	controls	whole-day run	The first frame of a run shows her, never the map's top left corner, on a portrait phone too.
 test_camera_tick_place.gd	111	9	her	-	without the tree	What she can see is decided from where the camera was after its own step, not from the frame drawn.
 test_camera_view.gd	37	6	ports	her	without the tree	What the camera shows is the screen at its zoom, turned with it and centered where it looks.
