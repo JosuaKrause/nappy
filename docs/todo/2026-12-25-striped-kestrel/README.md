@@ -9,7 +9,7 @@ priority: now
 - A tree drawn from its new model gets a small body at its foot, about the trunk and no more: she walks round the trunk and still passes under the crown. The lamps and the gravel stay as they are.
 - "Maybe" is a yes to building it, with a look at it afterwards.
 
-**What it changes.** The trees stop nobody today. Of the street trees the player said on 2026-09-12: "trees shouldn't have a hitbox at all. trees in parks don't why should the ones in the street be treated differently?" (PLAYTEST-58). The new words replace the first half for the new trees; the second, that park trees and street trees are treated alike, is what the item's measurement on the sidewalks answers to.
+**What stands and what is open.** The parks' trees stop her at the trunk (the record striped-kestrel). Of the street trees the player said on 2026-09-12: "trees shouldn't have a hitbox at all. trees in parks don't why should the ones in the street be treated differently?" (PLAYTEST-58). The new words replace the first half for the new trees; the second, that park trees and street trees are treated alike, holds, and the measurement says that it can be done: every trunk leaves her room. The street trees get their body with their models.
 
 **The band `now`** is the default for a note from playing; the player named none.
 

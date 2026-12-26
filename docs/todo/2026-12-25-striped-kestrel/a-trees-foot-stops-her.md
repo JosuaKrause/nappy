@@ -1,24 +1,31 @@
-# A tree's foot stops her
+# A tree's foot stops her: the trees on the sidewalks
 
-**What the player gets:** she cannot walk through a tree's trunk. She walks round it and still passes under its crown.
+**What the player gets:** she cannot walk through a street tree's trunk either. She walks round it and still passes under its crown, as with the trees of the parks, which have their body (the record striped-kestrel).
 
-**What it is:** a body at the foot of each tree, about the trunk and no more. The parks' trees first: they are the new trees in the game (`ParkFurniture`, which stands them and has no body for them).
+**What it is:** a body at the foot of each street tree, the ground its model covers and no more. **It comes with the models of the street trees** (the entry spotted-moose, `street-trees-of-three-kinds-at-real-size.md`): the trees that stand there now are the old pictures, and the player's words are about the new ones.
 
-**Then the trees on the sidewalks, a question this item answers by measuring.** A street tree stands in a pit and takes room from a sidewalk that is narrow for the stroller: at least her 28 px have to stay free past the trunk. Measured over generated cities, with the trunk of each street tree's model where it stands on both kinds of street. Where they stay free, the street trees get the body too, so that both kinds are treated alike (PLAYTEST-58); where they do not, that difference is put to the player, who has objected to one before. The models of the street trees come with their step (the entry spotted-moose, `street-trees-of-three-kinds-at-real-size.md`).
+**The room it leaves is measured, and it is enough everywhere.** The foot of each new model, with its iron guard or its stakes, where the street trees of twelve cities stand now (`tests/probes/striped_kestrel_street_trees.gd`), and what stays free of the sidewalk by the buildings. She needs 28 px.
 
-**What else has to be found out before it is built.**
+| Tree | Its foot, across by up | A street running up, 133 trees | A street running across, 181 trees |
+|---|---|---|---|
+| Linden, acacia | 15 by 9 px | 52.5 px, at every tree | 49.5 px, at every tree |
+| Birch | 19 by 6 px | 50.5 px, at every tree | 51 px, at every tree |
 
-- **Who else goes round them.** The crowd's walkers, the dogs and whoever chases her. A chaser runs straight over a bench today, since the map's record of solid ground holds whole tiles (`WorldMap.obstruct_body()`), and a trunk is smaller than a bench.
-- **Every way stays free.** From every way into a park she reaches the calm ground and the swing with her way (`ParkLayout.HER_WAY`, 32 px) past every body, and past a street tree at least her 28 px. A place is checked before it is accepted: a tree whose foot would close a way is not planted there, and none is thinned out afterwards.
-- **The trees of squares, courtyards and woods** are still today's pictures; they get the body with their models.
-- **What it costs a frame**, since the phone lags already: measured in the largest park and along a street with trees, on the player's report of the lag (inbox #2808 in grassy-pelican).
+By the curb 10 to 15 px stay, which is no way for her. On seven days of four of the cities no trunk closes a way that a thing standing beside it leaves her. So no tree has to stay without a body, and both kinds of tree can be treated alike (PLAYTEST-58).
 
-**Checks:** over generated cities, the ways through every park from every way in and past every street tree that has a body; what every mover does at a trunk. **Shown:** her walking round a trunk and under a crown, as a clip. **city**, **events**, **crowd-traffic** and **godot** govern the files; **balance** where a count of what stands moves.
+**What it still needs, which the measurement does not answer:**
+
+- **The crowd goes round it.** The walkers' lane at the curb runs 8 px beside the trunk's middle, so they walk through it. A fixture with a body has the walkers leave its tile and keeps what a day stands off its part of the sidewalk (`CityFixtures.tiles_walked_round()`, `may_stand()`); a street tree is none yet (`FixtureKinds`). How many places of the day that takes is measured beside main, under **balance**.
+- **Dogs and whoever chases her** run over a park's trunk as over a bench; on the street the same unless the walkers' rule says otherwise.
+- **The trees of squares, courtyards and woods** are still old pictures too; they get the body with their models.
+- **What it costs a frame** along a street with trees. In a park the trunks cost nothing that can be measured.
+
+**Checks:** over generated cities, the way past every street tree; what every mover does at a trunk. **city**, **crowd-traffic**, **balance** and **godot** govern the files.
 
 ## What the player said of it
 
-- 2026-12-25: "also the new trees maybe we should add a small collision" · "at the base" (inbox #2846 in gentle-sparrow). Open: this item.
-- 2026-09-12: "trees shouldn't have a hitbox at all. trees in parks don't why should the ones in the street be treated differently?" (PLAYTEST-58). Replaced for the parks' new trees by the words above; for the street trees, open in this item, with the two kinds treated alike still asked for.
+- 2026-12-25: "also the new trees maybe we should add a small collision" · "at the base" (inbox #2846 in gentle-sparrow). Met in the parks; open on the streets: this item.
+- 2026-09-12: "trees shouldn't have a hitbox at all. trees in parks don't why should the ones in the street be treated differently?" (PLAYTEST-58). Replaced for the parks' new trees by the words above; that the two kinds are treated alike is still asked for, and is this item.
 - 2026-12-19: "in park things I like the top left tree the most" · "instead of making only oak the main tree, let's fix the other trees to make them look like trees. then we can decide" (inbox #2444 in plush-yak). Met in the models; which kind stands where is the entry freckled-magpie's.
 - 2026-12-19: "the trees look mostly good now but for example rotate the birch 180 so it doesn't look like branches were cut on the side the player sees. up there the trunk should mostly be covered by leafs. also the big versions of the trees generally look better than the small versions." (inbox #2451 in bouncy-finch). Met in the parks' models; open on the streets.
 - 2026-12-24: "this looks like an early draft of the picture I just approved? those look a lot simpler" (inbox #2788 in olive-lemur), said of the parks with the new benches and trees. Open in the entry minty-ibis.
