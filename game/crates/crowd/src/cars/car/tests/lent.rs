@@ -9,6 +9,7 @@ use ports::{
     HerCrossing, HerOnTheStreet, InALane, LaneBody, LaneBodyNow, LaneNow, PastHer, PastHerAnswer,
     Pockets, Streets, TurnNow,
 };
+use std::cell::RefCell;
 
 /// The body: its lane, and what it was told.
 #[derive(Clone)]
@@ -156,17 +157,33 @@ impl Pockets for Pocket {
 pub struct Says {
     pub of: PastHerAnswer,
     pub may_set_off: bool,
+    /// How far over it is to keep, and what it was asked: the ways with how many crosswalks, the reaches, the curbs.
+    pub over: f64,
+    pub ways: RefCell<Vec<(String, usize)>>,
+    pub reaches: RefCell<Vec<f64>>,
+    pub curbs: RefCell<Vec<BerthAsk>>,
 }
 
 impl PastHer for Says {
-    fn of(&self, _: &DrivenWay, _: Brakes, _: &HerOnTheStreet, _: &[HerCrossing]) -> PastHerAnswer {
+    fn of(
+        &self,
+        _: &DrivenWay,
+        brakes: Brakes,
+        _: &HerOnTheStreet,
+        near: &[HerCrossing],
+    ) -> PastHerAnswer {
+        self.ways
+            .borrow_mut()
+            .push((format!("{brakes:?}"), near.len()));
         self.of
     }
-    fn may_set_off(&self, _: &DrivenWay, _: &HerOnTheStreet, _: f64) -> bool {
+    fn may_set_off(&self, _: &DrivenWay, _: &HerOnTheStreet, reach: f64) -> bool {
+        self.reaches.borrow_mut().push(reach);
         self.may_set_off
     }
-    fn berth_beside(&self, _: &BerthAsk) -> f64 {
-        0.0
+    fn berth_beside(&self, asked: &BerthAsk) -> f64 {
+        self.curbs.borrow_mut().push(asked.clone());
+        self.over
     }
 }
 
@@ -195,6 +212,10 @@ impl Round {
             says: Says {
                 of: PastHerAnswer::NOTHING,
                 may_set_off: true,
+                over: 0.0,
+                ways: RefCell::default(),
+                reaches: RefCell::default(),
+                curbs: RefCell::default(),
             },
             curbs: FakeTraffic::default(),
             huts: FakeCrowd::default(),

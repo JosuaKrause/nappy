@@ -279,6 +279,7 @@ fn it_is_asked_whether_it_may_set_off_only_where_it_could_come_to_her() {
     round.says = Says {
         of: PastHerAnswer::NOTHING,
         may_set_off: false,
+        ..round.says
     };
     let ahead = car.sizes.straight_ahead.at(true);
     let reach = travel_speeding_up(2.0, 0.0, lane.cruise);
