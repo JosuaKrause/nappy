@@ -178,3 +178,35 @@ fn the_rim_of_a_thing_drawn_smooth_is_smooth_too() {
     assert_eq!(smooth.len(), 2 + 2 * HALO_PLACES);
     assert!(smooth[2..].chunks(2).all(|pair| pair == [false, true]));
 }
+
+/// The table of pictures, which says when it is asked for one by name.
+struct Asked(FakePictures, std::cell::Cell<u32>);
+impl Pictures for Asked {
+    fn find(&self, name: &str) -> Option<crate::PictureId> {
+        self.1.set(self.1.get() + 1);
+        self.0.find(name)
+    }
+    fn region(&self, picture: crate::PictureId) -> crate::Region {
+        self.0.region(picture)
+    }
+    fn name(&self, picture: crate::PictureId) -> &str {
+        self.0.name(picture)
+    }
+    fn of_the_ground(&self, source: i64, which: u32) -> Option<crate::PictureId> {
+        self.0.of_the_ground(source, which)
+    }
+}
+
+/// A walker casts a rendered shadow alone, many times a picture: nothing is looked up by name for it.
+#[test]
+fn a_thing_with_no_oval_asks_for_no_picture_by_name() {
+    let asked = Asked(pictures(), 0.into());
+    let man = asked.0.find("man").expect("in the table");
+    let mut list = DrawList::default();
+    let rendered = Shadow::Rendered(man, Vec2::ZERO);
+    cast(&[rendered], Vec2::ZERO, &asked, &mut list);
+    assert_eq!((asked.1.get(), list.drawn().len()), (0, 1));
+    let oval = Shadow::Oval(Rect::new(0.0, 0.0, 30.0, 10.0));
+    cast(&[oval, rendered, oval], Vec2::ZERO, &asked, &mut list);
+    assert_eq!((asked.1.get(), list.drawn().len()), (1, 4));
+}
