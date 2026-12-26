@@ -52,6 +52,17 @@ const server = createServer(async (request, answer) => {
   const name = new URL(request.url, 'http://x').pathname.slice(1) || 'index.html';
   fetched[name] = (fetched[name] ?? 0) + 1;
   if (name === 'never.png') return;
+  // A line that falls silent in the middle of a sheet, and a slow one on which it keeps coming.
+  if (name === 'half.png' || name === 'slow.png') {
+    answer.writeHead(200, { 'content-type': 'image/png', 'content-length': sheet.length, 'cache-control': 'no-store' });
+    if (name === 'half.png') return answer.write(sheet.subarray(0, sheet.length >> 1));
+    const piece = Math.ceil(sheet.length / 10);
+    for (let from = 0; from < sheet.length; from += piece) {
+      await wait(3800);
+      answer.write(sheet.subarray(from, from + piece));
+    }
+    return answer.end();
+  }
   try {
     const made = { 'sheet.png': sheet, 'noise.png': sheet, 'wide.png': wide }[name];
     const body = made ?? await readFile(join(page, name.replaceAll('..', '')));
@@ -269,13 +280,20 @@ const cases = [
     const figures = JSON.parse(await saved('figures'));
     holds('a sheet larger than the card takes is not counted as here', log.includes('wide.png did not load: it is larger than the') && figures.sheets_held === 0, [log, figures]);
   },
-  async function a_fetch_nobody_answers() {
-    await open('sheet=never.png');
+  async function a_sheet_on_a_slow_line() {
+    await open('sheet=slow.png');
+    const from = Date.now();
+    await until(`${says} === ""`, 'the slow sheet', 60000);
+    const took = Date.now() - from, figures = JSON.parse(await saved('figures')), log = await saved('log');
+    holds('a sheet that keeps coming for longer than the limit arrives, fetched once',
+      took > 31000 && fetched['slow.png'] === 1 && figures.sheets_held === 1 && !log.includes('did not load'), [took, fetched, figures, log]);
+  },
+  async function a_fetch_that_falls_silent() {
+    await open('sheet=never.png&noise=half.png');
     await wait(5000);
-    holds('one fetch is waited for', fetched['never.png'] === 1, fetched);
-    await until(says + ' !== null', 'the page');
-    for (const end = Date.now() + 40000; fetched['never.png'] < 2 && Date.now() < end; await wait(200));
-    holds('a fetch nobody answers is given up and tried again', fetched['never.png'] === 2, fetched);
+    holds('a fetch under way is waited for', fetched['never.png'] === 1 && fetched['half.png'] === 1, fetched);
+    for (const end = Date.now() + 40000; (fetched['never.png'] < 2 || fetched['half.png'] < 2) && Date.now() < end; await wait(200));
+    holds('one nobody answers and one that stops in the middle are given up and tried again', fetched['never.png'] === 2 && fetched['half.png'] === 2, fetched);
   },
   async function a_surface_that_does_not_come_back() {
     await open();

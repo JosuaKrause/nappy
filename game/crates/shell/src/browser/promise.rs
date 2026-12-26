@@ -2,14 +2,15 @@
 
 use super::listen::Heard;
 use super::storage::said;
-use crate::sheets::NO_ANSWER_AFTER_MS;
+use crate::sheets::SILENT_AFTER_MS;
 use paint::SheetId;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use wasm_bindgen::prelude::*;
 use web_sys::{
-    AbortSignal, Blob, ColorSpaceConversion, ImageBitmap, ImageBitmapOptions, PremultiplyAlpha,
-    RequestInit, Response, Window,
+    AbortController, Blob, ColorSpaceConversion, ImageBitmap, ImageBitmapOptions, PremultiplyAlpha,
+    ReadableStream, ReadableWritablePair, RequestInit, Response, TransformStream,
+    TransformStreamDefaultController, Transformer, Window,
 };
 
 /// Calls one of the two once `asked` is answered.
@@ -30,6 +31,90 @@ fn when(
         .expect("a promise takes two functions");
 }
 
+/// What each piece of an answer goes through on its way.
+type Passes = Closure<dyn FnMut(JsValue, TransformStreamDefaultController)>;
+
+/// **Ends a fetch once nothing has come of it for a while** ([`SILENT_AFTER_MS`]), before its answer or in the middle of
+/// it. One that is arriving, however slowly, is left to arrive.
+struct Silence {
+    window: Window,
+    controller: AbortController,
+    /// What the timer calls and what the pieces go through, both let go of once the fetch is over.
+    end: RefCell<Option<Closure<dyn FnMut()>>>,
+    passes: RefCell<Option<Passes>>,
+    timer: Cell<Option<i32>>,
+}
+
+impl Silence {
+    fn begin(window: &Window) -> Result<Rc<Self>, JsValue> {
+        let controller = AbortController::new()?;
+        let ends = controller.clone();
+        let silence = Rc::new(Self {
+            window: window.clone(),
+            controller,
+            end: RefCell::new(Some(Closure::new(move || ends.abort()))),
+            passes: RefCell::new(None),
+            timer: Cell::new(None),
+        });
+        silence.anew();
+        Ok(silence)
+    }
+
+    /// Something came: the wait begins anew.
+    fn anew(&self) {
+        self.still();
+        if let Some(end) = self.end.borrow().as_ref() {
+            let end = end.as_ref().unchecked_ref();
+            let timer = self
+                .window
+                .set_timeout_with_callback_and_timeout_and_arguments_0(end, SILENT_AFTER_MS);
+            self.timer.set(timer.ok());
+        }
+    }
+
+    fn still(&self) {
+        if let Some(timer) = self.timer.take() {
+            self.window.clear_timeout_with_handle(timer);
+        }
+    }
+
+    fn over(&self) {
+        self.still();
+        self.end.take();
+        self.passes.take();
+    }
+
+    /// The same bytes, each piece of which is heard of as it comes.
+    fn through(self: &Rc<Self>, body: &ReadableStream) -> Result<ReadableStream, JsValue> {
+        let silence = Rc::downgrade(self);
+        let passes = Passes::new(
+            move |piece: JsValue, onward: TransformStreamDefaultController| {
+                if let Some(silence) = silence.upgrade() {
+                    silence.anew();
+                }
+                // It refuses only once the stream is over, when nobody waits for the piece.
+                let _ = onward.enqueue_with_chunk(&piece);
+            },
+        );
+        let how = Transformer::new();
+        how.set_transform(passes.as_ref().unchecked_ref());
+        let pass = TransformStream::new_with_transformer(&how)?;
+        self.passes.replace(Some(passes));
+        Ok(body.pipe_through(&ReadableWritablePair::new(
+            &pass.readable(),
+            &pass.writable(),
+        )))
+    }
+
+    /// The whole of an answer, as `blob()` gives it.
+    fn whole(self: &Rc<Self>, answer: &Response) -> Result<js_sys::Promise, JsValue> {
+        let Some(body) = answer.body() else {
+            return answer.blob();
+        };
+        Response::new_with_opt_readable_stream(Some(&self.through(&body)?))?.blob()
+    }
+}
+
 /// Fetches a sheet and has the browser decode it beside the game's own work. Its colors come as they stand in the file.
 pub(super) fn fetch_a_picture(
     window: &Window,
@@ -41,13 +126,32 @@ pub(super) fn fetch_a_picture(
         let heard = Rc::clone(heard);
         move |answer: Result<ImageBitmap, String>| heard.borrow_mut().sheets.push((sheet, answer))
     };
-    // The signal ends the fetch and the reading of what it brought alike.
+    let silence = match Silence::begin(window) {
+        Ok(silence) => silence,
+        Err(why) => return tell(Err(said(&why))),
+    };
     let how = RequestInit::new();
-    how.set_signal(Some(&AbortSignal::timeout_with_u32(NO_ANSWER_AFTER_MS)));
+    how.set_signal(Some(&silence.controller.signal()));
     let asked = Ok(window.fetch_with_str_and_init(address, &how));
     let window = window.clone();
-    let (no_answer, no_file, no_picture) = (tell.clone(), tell.clone(), tell.clone());
+    // However the fetch ends, the wait for it ends with it.
+    let gave_up = {
+        let (silence, tell) = (Rc::clone(&silence), tell.clone());
+        move |why: String| {
+            let why = if silence.controller.signal().aborted() {
+                format!("nothing came of it for {} s", SILENT_AFTER_MS / 1000)
+            } else {
+                why
+            };
+            silence.over();
+            tell(Err(why));
+        }
+    };
+    let (no_answer, no_file) = (gave_up.clone(), gave_up.clone());
+    let no_picture = tell.clone();
+    let arrived = Rc::clone(&silence);
     let decode = move |blob: JsValue| {
+        arrived.over();
         let how = ImageBitmapOptions::new();
         how.set_premultiply_alpha(PremultiplyAlpha::None);
         how.set_color_space_conversion(ColorSpaceConversion::None);
@@ -59,10 +163,11 @@ pub(super) fn fetch_a_picture(
     let read = move |answer: JsValue| {
         let answer: Response = answer.unchecked_into();
         if answer.ok() {
-            when(answer.blob(), decode, move |why| no_file(Err(why)));
+            silence.anew();
+            when(silence.whole(&answer), decode, no_file);
         } else {
-            no_file(Err(format!("the server answered {}", answer.status())));
+            gave_up(format!("the server answered {}", answer.status()));
         }
     };
-    when(asked, read, move |why| no_answer(Err(why)));
+    when(asked, read, no_answer);
 }
