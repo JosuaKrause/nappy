@@ -22,6 +22,14 @@ const STEP := 1.0 / 30.0
 const BODY_AT: Array[int] = [150, 380]
 const BODY_STANDS_FOR := 60
 
+## What a walker is told after a step.
+const MAKES_WAY := 0
+const IS_TOUCHED := 1
+const IS_SEATED := 2
+const LEAVES := 3
+const IS_PLACED_ANEW := 4
+const IS_GIVEN_UP := 5
+
 
 ## One run. `has_all` keeps every walker's numbers of every step; without it a step has one number made of them all.
 class Run:
@@ -33,6 +41,8 @@ class Run:
 	var walkers := 0
 	var steps := 0
 	var has_figures := false
+	## She walks where the picture goes, and walkers are set down anew, seated and given up.
+	var has_her := false
 	var has_all := true
 
 	func _init(called: String, seed_value: int, on: int, count: int, length: int, figures: bool, all: bool) -> void:
@@ -42,6 +52,7 @@ class Run:
 		walkers = count
 		steps = length
 		has_figures = figures
+		has_her = called.begins_with("her")
 		has_all = all
 
 
@@ -50,15 +61,18 @@ func record(root: Node, folder: String, is_large: bool) -> void:
 	if is_large:
 		runs.append(Run.new("one-4242-1", 4242, 1, 1, 1800, false, true))
 		runs.append(Run.new("ten-4242-1", 4242, 1, 10, 1800, false, true))
+		runs.append(Run.new("many-4242-1", 4242, 1, 800, 600, false, true))
 		for seed_value: int in [4242, 4245, 4247]:
 			for day: int in [1, 5, 9]:
 				runs.append(Run.new("day-%d-%d" % [seed_value, day], seed_value, day, 0, 1800, false, true))
 				runs.append(Run.new("figures-%d-%d" % [seed_value, day], seed_value, day, 0, 900, true, true))
+				runs.append(Run.new("her-%d-%d" % [seed_value, day], seed_value, day, 0, 900, false, true))
 	else:
 		runs.append(Run.new("one-4242-1", 4242, 1, 1, 600, false, true))
 		runs.append(Run.new("ten-4247-5", 4247, 5, 10, 450, false, true))
 		runs.append(Run.new("day-4242-1", 4242, 1, 0, 450, false, false))
 		runs.append(Run.new("figures-4247-9", 4247, 9, 0, 450, true, false))
+		runs.append(Run.new("her-4245-9", 4245, 9, 0, 450, false, false))
 	var only := OS.get_environment("ONLY")
 	for run in runs:
 		if only == "" or run.name.begins_with(only):
@@ -157,6 +171,7 @@ func _walk(root: Node, run: Run, folder: String) -> void:
 	var figures := Figures.new(map, view) if run.has_figures else null
 	var body: Array[Vector2i] = []
 	for step in range(1, run.steps + 1):
+		var stood_at := at
 		at = _her_next_place(at, map, step, run.steps)
 		view.look_at(at)
 		focus.move_to(at)
@@ -188,6 +203,7 @@ func _walk(root: Node, run: Run, folder: String) -> void:
 			o.whole(one[0])
 			o.whole(one[1])
 		_asked(o, gaps.asked, numbers, run.has_all)
+		_told(o, walkers, at, (at - stood_at) / STEP, step if run.has_her else 0)
 		_places(o, walkers, view, run.has_all)
 	if figures != null:
 		figures.leave()
@@ -205,6 +221,61 @@ func _her_next_place(at: Vector2, map: CityMap, step: int, steps: int) -> Vector
 	if step <= steps / 2:
 		return at + Vector2(pace if at.x < middle.x else -pace, 0.0)
 	return at + Vector2(0.0, pace if at.y < middle.y else -pace)
+
+
+## What the crowd tells its walkers once they have stepped, each written with who and what: they make way for her, whom she
+## touches is pushed and steps aside; and on every tenth step one each is seated on a stretch, sent to an edge where nobody
+## sees him, set down anew and given up.
+func _told(o: Answers, walkers: Array, her: Vector2, going: Vector2, step: int) -> void:
+	var told := Answers.new()
+	var count := 0
+	if step > 0:
+		for i in walkers.size():
+			var walker: CrowdAgent = walkers[i]
+			var away := walker.position - her
+			if away.length() > 2.0 * Tuning.CROWD_YIELD_DISTANCE:
+				continue
+			count += 1
+			told.whole(i)
+			told.whole(MAKES_WAY)
+			told.place(her)
+			told.place(going)
+			walker.lane().strategy().make_way_for(her, going)
+			if away.length() < 20.0:
+				var side := away.normalized() if away != Vector2.ZERO else Vector2.RIGHT
+				count += 1
+				told.whole(i)
+				told.whole(IS_TOUCHED)
+				told.place(side)
+				walker.position += side * 3.0
+				walker.place_its_move()
+				walker.step_aside(side, Tuning.BUMP_STEP_ASIDE, Tuning.BUMP_STEP_ASIDE_TIME)
+	if step > 0 and step % 10 == 0:
+		for kind: int in [IS_SEATED, LEAVES, IS_PLACED_ANEW, IS_GIVEN_UP]:
+			var who := (step * 7 + kind * 31) % walkers.size()
+			var walker: CrowdAgent = walkers[who]
+			count += 1
+			told.whole(who)
+			told.whole(kind)
+			if kind == IS_SEATED:
+				# The street of somebody else, and a stretch of it round where he is.
+				var other: CrowdAgent = walkers[(who + 1) % walkers.size()]
+				var lane := other.lane()
+				var along := Vector2(lane.position_along() - 200.0, lane.position_along() + 200.0)
+				told.yes(lane.is_vertical())
+				told.whole(lane.corridor_index())
+				told.place(along)
+				told.yes(step % 20 == 0)
+				told.yes(walker.seat_on(lane.is_vertical(), lane.corridor_index(), along, step % 20 == 0))
+			elif kind == LEAVES:
+				walker.leave_if_unseen()
+			elif kind == IS_PLACED_ANEW:
+				told.yes(step % 20 == 0)
+				walker.place_anew(1.0 if step % 20 == 0 else 0.0)
+			else:
+				walker.be_given_up()
+	o.whole(count)
+	o.bytes.put_data(told.bytes.data_array)
 
 
 ## What the day shut: the closed streets with their kinds, the roads dug up, the ground that is closed for it, the held
@@ -251,7 +322,9 @@ func _cells(o: Answers, cells: Array) -> void:
 
 ## The figures of this step: which, where, how wide, whether one goes round it, and for a long one its half and its way.
 func _figures(o: Answers, figures: Figures) -> void:
-	var there := figures.there() if figures != null else [] as Array[MoveProposal]
+	var there: Array[MoveProposal] = []
+	if figures != null:
+		there = figures.there()
 	o.whole(there.size())
 	for move in there:
 		o.whole(figures.number_of(move))
@@ -292,9 +365,7 @@ func _places(o: Answers, walkers: Array, view: MovingView, has_all: bool) -> voi
 		var is_seen := view != null and view.sees(walker)
 		all.yes(is_seen)
 		if is_seen:
-			# As its picture asks before it is drawn.
 			var look: WalkerLook = walker._look
-			look.picture(walker.velocity())
 			all.number(look._figure._step._covered)
 			all.whole(look.view)
 			all.yes(look._walking)
