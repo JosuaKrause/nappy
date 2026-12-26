@@ -21,6 +21,10 @@ classes, and change nothing of it.
 - **`atlas-and-ground/`** asks for the ground the old game lays in a recorded city, piece by piece
   (`atlas-and-ground/ask.sh --help`). Its small set stands in `crates/atlas-and-ground/tests/old_game/answers/`; no test
   reads it yet.
+- **`water-and-edge/`** builds real cities and writes down every call the city's edge draws through a recording drawer,
+  what hangs over the street, what the water and the splash lay over every cell of the shore, and which picture a
+  fountain's water shows. `water-and-edge/ask.sh --help` says how it is run; the small set stands in
+  `crates/water-and-edge/tests/old_game/answers/` and `water-and-edge/large.sha256` holds the large set's checksums.
 
 **A question is written twice** (but in `controls/`), in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
 both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the
