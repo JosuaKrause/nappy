@@ -9,6 +9,10 @@ pull requests that are open against `main`. The signed text, both plans, the cri
 (`design-probes/`, `opus-probes/`, `cut.py`, `discussion/`) are in `docs/evidence/sandy-bunny-plans-2026-12-26/`; the record
 of the decision is sandy-bunny.
 
+**Also the orchestrating session's, and not in the signed text:** a builder adds a missing head of a contract in their
+own part's pull request (section 3), a builder's first commit is the part's skeleton, a rollup holds and drops a part
+as `tools/rollup.py` does (section 6), and gate 1's old wait is read on the old page's second figure (section 9).
+
 ## For the player
 
 **What happens.** The game is written again in Rust, without Godot, and put beside the game you have. It grows at an
@@ -190,8 +194,8 @@ for each contract and each part.
   6. *What a part costs, by model* (section 13). Out of it: how much work a part takes each model tried.
   7. *The rest of the order of a step:* the escape's building, a paused step, the camera at the moment its place is
      noted. Out of it: the order list complete.
-- **Afterwards** a builder who finds a head missing adds it in their own part's pull request, with its row in the list
-  of calls, and the keeper sees every such change before it lands. Only changing or taking away a head is the keeper's
+- **Afterwards** a builder who finds a head missing adds it in their own part's pull request, and the keeper sees
+  every such change before it lands. Only changing or taking away a head is the keeper's
   alone, in a pull request of its own that compiles the whole workspace (6 s to check 85,000 lines here), and a
   question is taken away only at a stage's end. A question added breaks nobody, so nobody stops to ask for one (the
   orchestrating session's, after the reviews of the contracts).
@@ -345,7 +349,7 @@ session's, after the reviews of the contracts).
 - A part's own check is run by its builder, here: format, lints, its tests, the check that it names no other part,
   its recordings. Seconds. A part is handed in only with that check green.
 - A branch's tests at GitHub run only when they are asked for (the record snowy-elk), so a part's pull request starts
-  none. **Rollups are the general way to land** ("also use roll ups in general", inbox #2893 in plush-hedgehog): the entry
+  none. **Rollups are the general way to land** ("also use roll ups in general", inbox #2893 in plush-hedgehog):
   `tools/rollup.py` makes and lands one, and **committing** holds the rule.
 - Its pull request is opened against `main`, asks for no tests at GitHub, and is reviewed there, adversarially, against its
   head. Ready and approved, it goes into a rollup, whose branch is `main` and one merge for each approved head
@@ -368,9 +372,10 @@ says it so; the comments of `src/player/camera_tick_place.gd`, `tests/test_camer
 `tests/test_camera_view_gap.gd`, which say that the events run before her, are wrong and go with the old game. Runs
 also settle that the camera has followed her when its place is noted; that in the escape's building the building's own
 clock, its flashes, steps before her and there are no posters, crowd, blackout or hints; and that a paused step does
-nothing, but for the scenes that play over a stopped world. Read in the code and not run: after the camera's place is
-noted, whether she touches the mark or the person she goes to is judged from her place of now, and what that completes
-is done in the same step. The whole list, part by part, is written into `ports` (section 3).
+nothing. Read in the code and not run: the scenes that play over a stopped world, which step while the game is
+paused; and, after the camera's place is noted, whether she touches the mark or the person she goes to is judged from
+her place of now, and what that completes is done in the same step. `ports` is to hold the whole list, part by part
+(section 3); pull request #2917, still open, writes it there.
 
 - **`Game`** owns the unchanging rows (one shared box that is only read), the `Run`, and at most one `Day`.
 - **`Day`** owns, as separate fields, the `City`, `Her`, the `Baby`, the `Events`, the `Crowd`, the `Resistance`
@@ -525,14 +530,19 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
 
 ### 11. The bake of the drawn pictures, and the docs
 
-- **The bake.** `tools/bake-atlases.sh` starts Godot to run `tools/bake_atlases.gd` over 382 SVG files. A part
-  writes the bake without Godot (`resvg`, a crate used on our machines only and never on the page). **The baked
+- **The bake.** `tools/bake-atlases.sh` starts Godot to run `tools/bake_atlases.gd` over 382 SVG files, and that
+  bake is the one every tool takes. With `--without-godot` the program in `tools/bake-without-godot/` bakes the same
+  pages without it (`resvg`, a crate used on our machines only and never on the page), and `tools/compare-bakes.py`
+  lays its pictures beside Godot's. **The baked
   sheets are not in the repository** (git ignores `assets/atlases/baked/`, and each tool that needs them bakes them
   first), so before Godot goes either its last bake is kept on a release or a tag and only what is changed
   afterwards is baked by the new tool, or the new tool makes every sheet from its sources at each build; which of
   the two is not picked yet. Either way each sheet the new tool makes is laid beside Godot's, by the same measure as
   rung 7, while Godot is still there. **Godot leaves the repository only when the bake, the tools and the docs
   are done.**
+- **The sizes of the pictures** are read by the page from the sheets' table, which it fetches anyway: `rows`'
+  `picture_sizes.json` (1.3 MB) repeats that table but for the figures' boxes. The shell or the bake has the page take
+  the sizes there and ship the boxes alone, before step 1's download is measured.
 - **The docs.** 163 files under `docs/` (records, playtests and evidence left out) name a `.gd` file, 620 lines of
   `docs/ARCHITECTURE.md` alone. Until the switch they describe the game `main` ships and stay true. They are
   rewritten on a branch and land with the switch, so that no day has a doc that is false.
@@ -540,10 +550,13 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
 ### 12. Tools, skills, hooks
 
 - **One command, `tools/game.sh`**: `check` (format, `clippy` with warnings as errors, the part's tests, the crate
-  check), `test <part>`, `page`, `shot`, `compare`. `clippy` and `rustfmt` are added to the pinned toolchain (Rust
-  1.101.0, the trial's), which has neither today.
+  check), `test <part>`, `page`, `shot`, `compare`. The pinned toolchain (Rust 1.101.0, the trial's) holds `clippy`
+  and `rustfmt`.
 - **Lints by name:** no `HashMap` or `HashSet` in the game; no float function of unpromised precision outside
   `base`; no machine's clock outside the shell; no unsafe code in a part; no `pub` field but on a plain value.
+- **The words for the screen stand in `rows`' `texts.rs` alone**, as `tests/test_texts_catalogue.gd` holds them in
+  `Texts` for the old game: before the screens are written (step 3), `tools/game.sh check` gets a check that fails a
+  sentence in any other file of `game/`, with its own list of what no player reads.
 - **At GitHub** one job takes the place of the twelve test shards: format, `clippy`, all tests, the page and its
   size, one start in a headless browser. `main` always runs it; a branch on demand (inbox #2893 in plush-hedgehog). The old game's
   jobs stay until the switch and run only when the old game changes.

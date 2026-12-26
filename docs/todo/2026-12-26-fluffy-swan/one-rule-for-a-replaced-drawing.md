@@ -7,3 +7,5 @@
 **What to do:** read the player's words on the split again, say in one skill which of the two is right for a drawing a model replaces, point the other there, and bring whichever of the two pull requests' drawings went the other way into line. **Open:** which it is. If their words do not settle it, it is a question for the player.
 
 **Done when** one place says it, and the drawings of the escape's rooms are where it says.
+
+**The drawings of the hallways and stairwells** are 23 SVG files under `art/interior/`, in git's history alone. The split reads as asking for them in the archive, since it moves there what is taken out of `art/` after it shipped; they are brought back byte for byte from the commit before the one that deleted them.

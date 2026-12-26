@@ -47,7 +47,7 @@ priority: now
 
 ## How long the start takes, measured
 
-On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome on a desktop computer, with the network held to 10 Mbit/s, the processor slowed 4 times and nothing cached. Times are from the page's opening. This is what step 1 is measured against.
+On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome on a desktop computer, with the network held to 10 Mbit/s, the processor slowed 4 times and nothing cached. Times are from the page's opening. Step 1 is measured under the same limits, against the later moment named under the table.
 
 | What | Seconds |
 |---|---|
@@ -69,10 +69,3 @@ On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome
 5. [fourteen-days-the-resistance-and-saving.md](fourteen-days-the-resistance-and-saving.md), step 4
 6. [the-escape-and-every-ending.md](the-escape-and-every-ending.md), step 5
 7. [the-new-game-takes-the-old-ones-place.md](the-new-game-takes-the-old-ones-place.md), step 6
-
-**Found by reviewers and builders, not asked for by the player,** each small and none a step of the plan:
-- [no-sentence-for-the-screen-stands-outside-the-texts.md](no-sentence-for-the-screen-stands-outside-the-texts.md)
-- [the-page-reads-picture-sizes-from-the-sheets-table.md](the-page-reads-picture-sizes-from-the-sheets-table.md)
-- [deeply-nested-records-do-not-overflow-the-reader.md](deeply-nested-records-do-not-overflow-the-reader.md)
-- [what-only-the-recordings-hold-gets-a-rule.md](what-only-the-recordings-hold-gets-a-rule.md)
-- [turning-back-over-the-road-the-car-beside-her-is-looked-at.md](turning-back-over-the-road-the-car-beside-her-is-looked-at.md)
