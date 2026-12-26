@@ -2,7 +2,7 @@
 # requires-python = "==3.14.*"
 # dependencies = ["numpy==2.3.5", "pillow==12.0.0"]
 # ///
-"""Writes `noise.png`, the two noises of the live water, 256 by 128 px and without a seam: red in long strips along the wall, green even.
+"""Writes `harbor_noise.png`, the two noises of the harbor's water, 256 by 128 px and without a seam: red in long strips along the wall, green even.
 
     uv run --no-project noise.py --out FILE
 """
