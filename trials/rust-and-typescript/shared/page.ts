@@ -1,8 +1,8 @@
 // The page the Rust and the TypeScript slice share: loading, WebGL and the measuring. What a language does itself is
 // `Walkers`: the step, the choice of the pictures, the order by the feet and the numbers of every drawn person.
-import { Recorder, round, spread, type Which } from "./record.ts";
-export const COUNTS = [200, 400, 800], WATCHED_SECONDS = 8, STEP = 1000 / 30, FRAMES_IN_ONE = 20, NUMBERS = 8, SHEETS = 10;
-const WARM_STEPS = 60, MOST_STEPS = 6000, LONGEST_MS = 6000, BLOCK_MS = 12, MOST_IN_ONE = 600, ASLEEP_MS = 2000;
+import { ASLEEP_MS, HOW_TO_MEASURE, Recorder, round, spread, type Which } from "./record.ts";
+export const WATCHED_SECONDS = 8, STEP = 1000 / 30, FRAMES_IN_ONE = 20, NUMBERS = 8, SHEETS = 10;
+const { counts: COUNTS, warm_steps: WARM_STEPS, most_steps: MOST_STEPS, longest_ms: LONGEST_MS, block_ms: BLOCK_MS, most_in_one: MOST_IN_ONE } = HOW_TO_MEASURE;
 export interface Walkers {
   people(count: number): void;
   step(times: number): void;

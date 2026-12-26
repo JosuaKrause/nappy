@@ -15,7 +15,7 @@ extends RefCounted
 ## draw nothing), every building is registered with it, and the suite reads the parts it made. What
 ## each consumer does with its own residency (a roof's units, where a water surface's cells take
 ## their picture from) is its own suite's (`tests/test_scenery_animation.gd`,
-## `tests/test_south_water_tile.gd`, `tests/test_ground_floor.gd`); what the city does
+## `tests/test_harbor_water.gd`, `tests/test_ground_floor.gd`); what the city does
 ## with a dawn is `tests/test_city_buildings.gd`'s.
 ##
 ## **Its maps come from the cache of generated cities** (`tests/city_map_cache.gd`): each seed's
@@ -259,7 +259,7 @@ func _test_residency_follows_the_view(t: TestRunner, seed_value: int) -> void:
 			"relocation does not replace persistent building collision")
 	await _check_what_the_front_is_told_survives_eviction(t, scene, far)
 	# Clock belongs to the city, so a newly entered shoreline resumes its neighbors' phase: every
-	# water chunk draws from the ground's one tile, which runs on the city clock.
+	# water chunk draws from the ground's one water, which runs on the city clock.
 	await _run_the_city_clock(t, scene, 3.75)
 	var shore := _view(Vector2(map.world_size().x * 0.5, map.world_size().y + 100))
 	scene.scenery.update(shore, true)
@@ -271,23 +271,46 @@ func _test_residency_follows_the_view(t: TestRunner, seed_value: int) -> void:
 				t.check(not (child as SceneryWater).is_processing(),
 						"a water surface runs no clock of its own")
 	t.check(water_count > 1, "the phase check covers multiple water chunks")
-	var tiles: Array[SouthWaterTile] = []
+	var waters: Array[HarborWater] = []
 	for child in scene.ground.get_children():
-		if child is SouthWaterTile:
-			tiles.append(child)
-	t.check(tiles.size() == 1, "the ground stands one water tile for every chunk (%d)" % tiles.size())
-	var tile := tiles[0]
-	var lines := (tile.get_child(0) as CanvasItem).material as ShaderMaterial
-	t.check(float(lines.get_shader_parameter("elapsed")) == scene.ground.elapsed()
-			and tile.render_target_update_mode == SubViewport.UPDATE_ALWAYS,
-			"the water tile runs on the pausable city clock and draws while water stands")
-	# Far to the north the shore is released, and with no water standing the tile stops drawing.
-	scene.scenery.update(_view(Vector2(map.world_size().x * 0.5, 0.0)), true)
-	await t.get_tree().process_frame
-	t.check(GroundCells.used_cells(scene.ground).size() > 0
-			and tile.render_target_update_mode == SubViewport.UPDATE_DISABLED,
-			"with the shore released the water tile draws nothing")
+		if child is HarborWater:
+			waters.append(child)
+	t.check(waters.size() == 1, "the ground stands one water for every chunk (%d)" % waters.size())
+	var camera := Camera2D.new()
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.position = shore.get_center()
+	scene.world.add_child(camera)
+	camera.make_current()
+	t.check(await _water_drawn(t, scene, 8) >= HarborWater.SIZES.size(), "the water is drawn on while the view stands at the shore")
+	# Far to the north the shore is released, and the water is drawn no more.
+	camera.position.y = 0.0
+	camera.reset_smoothing()
+	scene.scenery.update(_view(camera.position), true)
+	t.check(GroundCells.used_cells(scene.ground).size() > 0 and await _water_drawn(t, scene, 6) == 0, "far from the shore no water is drawn")
 	_free(scene)
+
+## Counts the pictures of the water each frame draws, once the residency has seen the frame's view, as the frame record does.
+class WaterCount extends Node:
+	var ground: SceneryGround
+	var drawn := 0
+
+	func _init(of: SceneryGround) -> void:
+		ground = of
+		# After the residency, which works once the camera has moved.
+		process_priority = 2000
+
+	func _process(_delta: float) -> void:
+		drawn += ground.water_pictures()
+
+## How many pictures of the water `frames` draw, the first of them left out, which prepares the view.
+func _water_drawn(t: TestRunner, scene: Scene, frames: int) -> int:
+	await _frames(t, 2)
+	var count := WaterCount.new(scene.ground)
+	scene.world.add_child(count)
+	await _frames(t, frames)
+	var drawn := count.drawn
+	count.free()
+	return drawn
 
 func _test_roof_phase(t: TestRunner, seed_value: int) -> void:
 	var scene := _scene_for(t, seed_value)

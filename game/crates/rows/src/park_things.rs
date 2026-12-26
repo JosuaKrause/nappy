@@ -20,7 +20,8 @@
 //!
 //! Replaces `src/city/park_things.gd`.
 
-use base::{Rect, Vec2};
+use base::floats::floori;
+use base::{Rect, Vec2, tuning};
 
 pub const PICTURE_SECONDS: f64 = 0.11;
 
@@ -33,6 +34,12 @@ pub const WATER_FRAMES: i64 = 6;
 pub const RIPPLE_FRAMES: i64 = 8;
 
 pub const BREATHS: &[&str] = &["a", "b", "c", "d", "e", "f", "g"];
+
+/// The swings while somebody has the western seat, whose own figure moves it: the frame and the other seat, on the canvas of
+/// the whole, and their shadow. The old `ParkSwing.taken()` and `taken_shadow()`.
+pub const SWINGS_TAKEN: &str = "illustrated/park-swings/swings_taken";
+
+pub const SWINGS_TAKEN_SHADOW: &str = "illustrated/long-shadows/swings_taken";
 
 /// The sides on which a hedge goes on from a tile, added up.
 pub const WEST: i64 = 1;
@@ -303,7 +310,7 @@ pub const REEDS: &[(&str, Vec2)] = &[
 /// `park_lamp`, `park_lamp_lit`, `park_lamp_glass` (the lit glass alone, to lay over the lit lamp in its own
 /// color), `pond`, `round_wide`.
 pub fn picture(thing: &str) -> String {
-    todo!()
+    PICTURES.replace("%s", thing)
 }
 
 /// The hedge on a tile it leaves on the sides `links`; `low` is the one round a square. `long` is how long the
@@ -313,16 +320,34 @@ pub fn picture(thing: &str) -> String {
 /// pictures, `turn` 0 to 2. An end of the high one leaves room for a gatepost (`gatepost_at()`).
 ///
 /// Where a caller has none of its own: `long` is `tuning::TILE_SIZE`, `turn` is `0`.
-pub fn hedge(links: i64, low: bool, long: f64, turn: i64) -> String {
-    todo!()
+pub fn hedge(links: i64, low: bool, long: i64, turn: i64) -> String {
+    let straight = links == WEST | EAST || links == NORTH | SOUTH;
+    let mut name = hedge_name(links, low, long);
+    if straight {
+        let letter = ["a", "b", "c"][turn.rem_euclid(3) as usize];
+        name = format!("{name}_{letter}");
+    }
+    picture(&name)
 }
 
 /// Where the gatepost stands beside the high hedge's end on such a tile, from the tile's middle: toward the way
 /// in, on the side the hedge does not go on.
 ///
 /// Where a caller has none of its own: `long` is `tuning::TILE_SIZE`.
-pub fn gatepost_at(links: i64, long: f64) -> Vec2 {
-    todo!()
+pub fn gatepost_at(links: i64, long: i64) -> Vec2 {
+    let toward = match links {
+        WEST => Vec2::RIGHT,
+        EAST => Vec2::LEFT,
+        NORTH => Vec2::DOWN,
+        SOUTH => Vec2::UP,
+        _ => panic!("a gatepost ends a hedge that runs on one side"),
+    };
+    let from_the_gap = if links & (NORTH | SOUTH) != 0 {
+        POST_FROM_THE_GAP_UP
+    } else {
+        POST_FROM_THE_GAP_ACROSS
+    };
+    toward * (long as f64 * 0.5 - from_the_gap)
 }
 
 /// What the hedge on that tile throws on its own tile and on those beside it. No two pieces' lie over each
@@ -330,23 +355,27 @@ pub fn gatepost_at(links: i64, long: f64) -> Vec2 {
 /// gatepost's in it.
 ///
 /// Where a caller has none of its own: `long` is `tuning::TILE_SIZE`, `under_a_corner` is `false`.
-pub fn hedge_shadow(links: i64, low: bool, long: f64, under_a_corner: bool) -> String {
-    todo!()
+pub fn hedge_shadow(links: i64, low: bool, long: i64, under_a_corner: bool) -> String {
+    let mut name = hedge_name(links, low, long);
+    if under_a_corner {
+        name.push_str("_inner");
+    }
+    shadow(&name)
 }
 
 /// The moving water of `fountain` or `fountain_large`, laid over it.
 pub fn water(fountain: &str, frame: i64) -> String {
-    todo!()
+    picture(&format!("{fountain}_water_{}", frame % WATER_FRAMES))
 }
 
 /// One picture of the breath of wind `breath`, laid over the pond.
 pub fn ripple(breath: &str, frame: i64) -> String {
-    todo!()
+    picture(&format!("pond_ripple_{breath}_{frame}"))
 }
 
 /// The opening of the wide round toward `side` (`n`, `s`, `w`, `e`), laid over it where a path meets it.
 pub fn opening(side: &str) -> String {
-    todo!()
+    picture(&format!("round_wide_{side}"))
 }
 
 /// The gravel of a way in on `side` of a park, with its row of setts, in the parts that fill a gap of any
@@ -354,40 +383,106 @@ pub fn opening(side: &str) -> String {
 /// with its own at the other end; between them `middle`, laid by its western or northern end as often as it
 /// fits and then cut; and over them `path`, where the path leaves it, at the path's middle.
 pub fn way_in(side: &str, part: &str) -> String {
-    todo!()
+    picture(&format!("way_in_{side}_{part}"))
 }
 
 /// The clump of reeds `clump`, a thing of its own that stands before whoever is north of it.
 pub fn reeds(clump: &str) -> String {
-    todo!()
+    picture(&format!("pond_reeds_{clump}"))
 }
 
 /// What the thing `thing` of `FEET` is drawn over, from its ground point; a tree's is `tree_drawn()`.
 pub fn drawn(thing: &str) -> Rect {
-    todo!()
+    let canvas = CANVASES
+        .iter()
+        .find(|(of, _)| *of == thing)
+        .expect("a thing of a park with a canvas")
+        .1;
+    Rect::at(-ground_of(thing, GROUND), canvas)
 }
 
 /// What the tree `kind` of `TREES` is drawn over, from its ground point.
 pub fn tree_drawn(kind: &str) -> Rect {
-    todo!()
+    TREES_DRAWN
+        .iter()
+        .find(|(of, _)| *of == kind)
+        .expect("one of the trees")
+        .1
 }
 
 /// Whether the picture of the tree `kind` lies over the point `at` from its ground point, crown and trunk
 /// alike.
 pub fn tree_covers(kind: &str, at: Vec2) -> bool {
-    todo!()
+    let outline = OUTLINES
+        .iter()
+        .find(|(of, _)| *of == kind)
+        .expect("one of the trees")
+        .1;
+    let strip = floori((at.y() - tree_drawn(kind).position.y()) / STRIP);
+    if strip < 0 || strip >= outline.len() as i64 {
+        return false;
+    }
+    let sides = outline[strip as usize];
+    at.x >= sides.x && at.x < sides.y
 }
 
 pub fn shadow(thing: &str) -> String {
-    todo!()
+    SHADOWS.replace("%s", thing)
 }
 
 /// The ground point on the picture `region`, in px from its top left corner.
 pub fn ground(region: &str) -> Vec2 {
-    todo!()
+    point(region, GROUND)
 }
 
 /// The ground point on the shadow `region`.
 pub fn shadow_ground(region: &str) -> Vec2 {
-    todo!()
+    point(region, SHADOW_GROUND)
 }
+
+/// The picture's name of a hedge without its letter: `long` is the length of its tile, which only the old
+/// length of a tile leaves out of the name.
+fn hedge_name(links: i64, low: bool, long: i64) -> String {
+    let (_, shape) = HEDGES
+        .iter()
+        .find(|(of, _)| *of == links)
+        .expect("a hedge runs in one of the ten ways");
+    let mut name = if low {
+        format!("hedge_low_{shape}")
+    } else {
+        format!("hedge_{shape}")
+    };
+    if long != tuning::TILE_SIZE {
+        name = format!("{name}_{long}");
+    }
+    name
+}
+
+/// The point of `table` for the thing `thing`, a row of it.
+fn ground_of(thing: &str, table: &[(&str, Vec2)]) -> Vec2 {
+    table
+        .iter()
+        .find(|(of, _)| *of == thing)
+        .expect("a row of the table")
+        .1
+}
+
+/// The point of `table` for a region: a tree's is one for all of them, and any other is the longest row whose
+/// name its file's begins with.
+fn point(region: &str, table: &[(&str, Vec2)]) -> Vec2 {
+    let file = region.rsplit('/').next().unwrap_or(region);
+    let thing = file.strip_prefix("in_park_").unwrap_or(file);
+    if TREES.contains(&thing) {
+        return ground_of("tree", table);
+    }
+    let mut found = "";
+    for (row, _) in table {
+        if thing.starts_with(row) && row.starts_with(found) {
+            found = row;
+        }
+    }
+    ground_of(found, table)
+}
+
+#[cfg(test)]
+mod tests;

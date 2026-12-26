@@ -120,14 +120,14 @@ event-looks	EventInstance	idle_offset	calls	8	src/events/simulation/views/crash_
 hints	EventInstance	inspects_her	calls	2	src/player/hints/cross_street_watcher.gd:200	maybe: ports::GuardNow::inspects_her
 the-event-manager	EventInstance	inspects_her	calls	1	src/events/simulation/event_manager.gd:590	maybe: ports::GuardNow::inspects_her
 event-looks	EventInstance	into_its_beat	calls	1	src/events/simulation/views/figure_look.gd:253
-frame-figures	EventInstance	is	asks	1	src/telemetry/frame_recorder.gd:213	paint::DrawList::count_as
+frame-figures	EventInstance	is	asks	1	src/telemetry/frame_recorder.gd:218	paint::DrawList::count_as
 resistance	EventInstance	is	asks	6	src/resistance/resistance_director.gd:3399	maybe: paint::DrawList::count_as
 screens	EventInstance	is	asks	1	src/ui/blast_light.gd:38	maybe: paint::DrawList::count_as
 the-event-manager	EventInstance	is	asks	2	src/events/simulation/event_spawner.gd:254	maybe: paint::DrawList::count_as
 the-run-log	EventInstance	is	asks	2	src/telemetry/telemetry_observer.gd:1169	maybe: paint::DrawList::count_as
 hints	EventInstance	is_a_boom	calls	2	src/player/hints/cross_street_watcher.gd:200
 the-event-manager	EventInstance	is_a_boom	calls	4	src/events/simulation/checkpoint_controller.gd:276
-the-run-log	EventInstance	is_after_a_passer_by	calls	1	src/telemetry/telemetry_observer.gd:968	maybe: rows::PursuitSpec::is_after_a_passer_by rows::EventDef::is_after_a_passer_by
+the-run-log	EventInstance	is_after_a_passer_by	calls	1	src/telemetry/telemetry_observer.gd:968	maybe: rows::EventDef::is_after_a_passer_by rows::PursuitSpec::is_after_a_passer_by
 the-cordon	EventInstance	is_ambient	calls	1	src/resistance/park_cordon.gd:1074	maybe: rows::EventDef::is_ambient facts::EventPlan::is_ambient
 picture-tables	EventInstance	is_at_her	calls	1	src/events/simulation/views/pursuer_pose.gd:24
 the-event-manager	EventInstance	is_chasing	calls	1	src/events/simulation/encounter_watch.gd:230
@@ -136,7 +136,7 @@ the-event-manager	EventInstance	is_chatting	calls	4	src/events/simulation/checkp
 event-looks	EventInstance	is_drawn_as_a_pelican	calls	1	src/events/simulation/views/figure_look.gd:128
 the-event-manager	EventInstance	is_drawn_as_a_pelican	calls	1	src/events/simulation/event_manager.gd:853
 event-looks	EventInstance	is_facing_her_shut_off	calls	1	src/events/simulation/views/charging_dog_look.gd:108
-event-looks	EventInstance	is_gone	calls	5	src/events/simulation/views/event_look.gd:236	maybe: ports::LiveEvents::ids
+event-looks	EventInstance	is_gone	calls	6	src/events/simulation/views/event_look.gd:236	maybe: ports::LiveEvents::ids
 frame-figures	EventInstance	is_gone	calls	3	src/dev/debug_layers.gd:188	ports::LiveEvents::ids
 hints	EventInstance	is_gone	calls	1	src/player/hints/seen_thing.gd:66	maybe: ports::LiveEvents::ids
 resistance	EventInstance	is_gone	calls	8	src/resistance/contact_point.gd:123	maybe: ports::LiveEvents::ids
@@ -160,7 +160,7 @@ the-cordon	EventInstance	is_on_its_way_out	calls	2	src/resistance/park_cordon.gd
 the-event-manager	EventInstance	is_on_its_way_out	calls	10	src/events/simulation/checkpoint_controller.gd:129
 the-run-log	EventInstance	is_on_its_way_out	calls	1	src/telemetry/telemetry_observer.gd:995
 event-looks	EventInstance	is_only_its_barrier	calls	2	src/events/simulation/views/roadblock_look.gd:107
-the-cordon	EventInstance	is_queued_for_deletion	calls	4	src/resistance/park_cordon.gd:1511
+the-cordon	EventInstance	is_queued_for_deletion	calls	4	src/resistance/park_cordon.gd:1512
 event-looks	EventInstance	is_raised	calls	3	src/events/simulation/views/boom_look.gd:44	maybe: ports::GuardNow::is_raised
 the-event-manager	EventInstance	is_raised	calls	1	src/events/simulation/checkpoint_controller.gd:423	maybe: ports::GuardNow::is_raised
 event-looks	EventInstance	is_silenced	calls	2	src/events/simulation/views/event_look.gd:257	ports::EventSeen::is_silenced
@@ -214,7 +214,7 @@ event-looks	EventInstance	path_travelled	calls	12	src/events/simulation/views/ev
 event-looks	EventInstance	peak	calls	2	src/events/simulation/views/event_look.gd:616
 event-looks	EventInstance	picture_variant	calls	2	src/events/simulation/views/event_vehicle_look.gd:214
 event-looks	EventInstance	position	reads	1	src/events/simulation/views/roadblock_look.gd:550
-event-looks	EventInstance	pulses_every	calls	2	src/events/simulation/views/event_look.gd:875	maybe: rows::EventDef::pulses_every rows::FieldSpec::pulses_every
+event-looks	EventInstance	pulses_every	calls	2	src/events/simulation/views/event_look.gd:878	maybe: rows::EventDef::pulses_every rows::FieldSpec::pulses_every
 event-looks	EventInstance	pursues	calls	1	src/events/simulation/views/event_look.gd:404
 screens	EventInstance	pursues	calls	1	src/ui/hud.gd:295
 the-run-log	EventInstance	pursues	calls	3	src/telemetry/telemetry_observer.gd:968
@@ -240,7 +240,7 @@ event-looks	EventInstance	runs_vertically	calls	17	src/events/simulation/views/c
 the-event-manager	EventInstance	save	calls	1	src/events/simulation/event_streaming.gd:314	ports::LiveEvent::save
 the-event-manager	EventInstance	setup	calls	2	src/events/simulation/event_spawner.gd:273
 frame-figures	EventInstance	shadow_outlines	calls	1	src/dev/debug_layers.gd:420	paint::DrawList::drawn paint::Layer::Shadows
-event-looks	EventInstance	sight_line_to_her	calls	1	src/events/simulation/views/event_look.gd:863
+event-looks	EventInstance	sight_line_to_her	calls	1	src/events/simulation/views/event_look.gd:866
 the-event-manager	EventInstance	silence	calls	3	src/events/simulation/event_streaming.gd:295
 hints	EventInstance	silhouette	calls	4	src/player/hints/turn_back_watcher.gd:204
 event-looks	EventInstance	solid_axis	calls	5	src/events/simulation/views/event_look.gd:358	maybe: ports::EventNow::solid
@@ -262,14 +262,14 @@ the-event-manager	EventInstance	start_chat	calls	1	src/events/simulation/checkpo
 the-event-manager	EventInstance	step	calls	2	src/events/simulation/event_manager.gd:785	ports::LiveEvent::step
 the-event-manager	EventInstance	take_out	calls	5	src/events/simulation/event_manager.gd:455
 the-event-manager	EventInstance	take_what_it_leaves	calls	1	src/events/simulation/event_spawner.gd:526
-event-looks	EventInstance	telegraphs_for	calls	1	src/events/simulation/views/event_look.gd:877	maybe: ports::EventNow::phase ports::EventNow::age ports::EventNow::row
+event-looks	EventInstance	telegraphs_for	calls	1	src/events/simulation/views/event_look.gd:880	maybe: ports::EventNow::phase ports::EventNow::age ports::EventNow::row
 frame-figures	EventInstance	telegraphs_for	calls	1	src/dev/debug_readout.gd:405	ports::EventNow::phase ports::EventNow::age ports::EventNow::row
 screens	EventInstance	telegraphs_for	calls	1	src/ui/hud.gd:299	maybe: ports::EventNow::phase ports::EventNow::age ports::EventNow::row
 event-looks	EventInstance	texture_filter	writes	1	src/events/simulation/views/steam_look.gd:92
 hints	EventInstance	thought	calls	3	src/player/hints/seen_thing.gd:20
 hints	EventInstance	thought_picture	calls	1	src/player/hints/seen_thing.gd:21
 frame-figures	EventInstance	travel_velocity	calls	1	src/dev/debug_layers.gd:198	ports::EventNow::velocity
-event-looks	EventInstance	vehicle_ground	calls	4	src/events/simulation/views/event_look.gd:817	maybe: rows::EventDef::vehicle_ground
+event-looks	EventInstance	vehicle_ground	calls	4	src/events/simulation/views/event_look.gd:820	maybe: rows::EventDef::vehicle_ground
 hints	EventInstance	visible	reads	1	src/player/hints/seen_things.gd:198
 the-event-manager	EventInstance	visible	reads	1	src/events/simulation/event_manager.gd:623
 event-looks	EventInstance	walks	calls	1	src/events/simulation/views/event_look.gd:407	ports::EventState::walks
@@ -280,9 +280,9 @@ the-run-log	EventInstance	warns_by_radius	calls	1	src/telemetry/telemetry_observ
 the-cordon	EventInstance	was_sent_at_her	calls	1	src/resistance/park_cordon.gd:1074	maybe: rows::EventDef::was_sent_at_her
 screens	EventInstance	was_warned_of	calls	2	src/ui/danger_edge.gd:164
 the-event-manager	EventInstance	was_warned_of	calls	1	src/events/simulation/event_manager.gd:868
-the-cordon	EventInstance	way_left	calls	1	src/resistance/park_cordon.gd:1660	ports::EventNow::way_left
+the-cordon	EventInstance	way_left	calls	1	src/resistance/park_cordon.gd:1661	ports::EventNow::way_left
 the-event-manager	EventInstance	where_its_officer_may_get_out	calls	1	src/events/simulation/events_ahead.gd:327
-event-looks	EventInstance	where_its_placards_point	calls	1	src/events/simulation/views/event_look.gd:882
+event-looks	EventInstance	where_its_placards_point	calls	1	src/events/simulation/views/event_look.gd:885
 event-looks	EventInstance	where_the_held_stood	calls	1	src/events/simulation/views/held_passer_by_look.gd:60
 event-looks	EventInstance	world_map	calls	1	src/events/simulation/views/checkpoint_look.gd:29	maybe: facts::src::world_map
 the-event-manager	EventSurroundings	atlas	calls	3	src/events/simulation/event_manager.gd:143
@@ -318,7 +318,7 @@ the-event-manager	WayOn	use_the_days_rule	calls	1	src/events/simulation/event_di
 dawn-phases	ClosurePlanner	calm_area_rect	calls	1	src/events/model/calm_areas.gd:48	facts::map::city_map::CityMap::calm_area_rect
 day-flow	ClosurePlanner	calm_area_rect	calls	1	src/run/day_director.gd:415	facts::map::city_map::CityMap::calm_area_rect
 resistance	ClosurePlanner	calm_area_rect	calls	1	src/resistance/happenings.gd:268	facts::map::city_map::CityMap::calm_area_rect
-street-things	ClosurePlanner	calm_area_rect	calls	2	src/city/city.gd:1949	facts::map::city_map::CityMap::calm_area_rect
+street-things	ClosurePlanner	calm_area_rect	calls	2	src/city/city.gd:1955	facts::map::city_map::CityMap::calm_area_rect
 the-cordon	ClosurePlanner	calm_area_rect	calls	1	src/resistance/park_cordon.gd:368	facts::map::city_map::CityMap::calm_area_rect
 city-making	ClosurePlanner	calm_areas	calls	2	src/city/city_generator.gd:1444	facts::map::today::CityNow::calm_areas
 routes	ClosurePlanner	calm_areas	calls	3	src/routes/route_tree.gd:392	facts::map::today::CityNow::calm_areas
@@ -496,12 +496,12 @@ the-event-manager	WayConfirmation	ground_round	calls	1	src/events/simulation/eve
 resistance	WayConfirmation	new	makes	1	src/resistance/resistance_director.gd:3016
 
 ## finding-the-way
-an-event	ChaseWay	NOT_KNOWN	reads	2	src/events/simulation/behaviours/event_pursuit.gd:176
-an-event	ChaseWay	keep_fresh	calls	1	src/events/simulation/behaviours/event_pursuit.gd:174	ports::ChaseWays::keep_fresh
-an-event	ChaseWay	tiles_from	calls	3	src/events/simulation/behaviours/event_pursuit.gd:176	ports::ChaseWays::tiles_from
-an-event	ChaseWay	tiles_straight_from	calls	1	src/events/simulation/behaviours/event_pursuit.gd:229	ports::ChaseWays::tiles_straight_from
-an-event	ChaseWay	toward	calls	1	src/events/simulation/behaviours/event_pursuit.gd:181	ports::ChaseWays::toward
-an-event	ChaseWay	way_from	calls	1	src/events/simulation/behaviours/event_pursuit.gd:243	ports::ChaseWays::way_from
+an-event	ChaseWay	NOT_KNOWN	reads	2	src/events/simulation/behaviours/event_pursuit.gd:178
+an-event	ChaseWay	keep_fresh	calls	1	src/events/simulation/behaviours/event_pursuit.gd:176	ports::ChaseWays::keep_fresh
+an-event	ChaseWay	tiles_from	calls	3	src/events/simulation/behaviours/event_pursuit.gd:178	ports::ChaseWays::tiles_from
+an-event	ChaseWay	tiles_straight_from	calls	1	src/events/simulation/behaviours/event_pursuit.gd:231	ports::ChaseWays::tiles_straight_from
+an-event	ChaseWay	toward	calls	1	src/events/simulation/behaviours/event_pursuit.gd:183	ports::ChaseWays::toward
+an-event	ChaseWay	way_from	calls	1	src/events/simulation/behaviours/event_pursuit.gd:245	ports::ChaseWays::way_from
 an-event	GiveWay	CAR_ZEBRA_WAIT_RADIUS	reads	2	src/events/simulation/behaviours/event_car_driving.gd:412	base::crowd_numbers::CAR_ZEBRA_WAIT_RADIUS
 crowd	GiveWay	CAR_ZEBRA_WAIT_RADIUS	reads	1	src/crowd/car_strategy.gd:676	base::crowd_numbers::CAR_ZEBRA_WAIT_RADIUS
 an-event	GiveWay	box_index	calls	2	src/events/simulation/behaviours/event_car_driving.gd:328	base::crowd_numbers::box_index
@@ -537,7 +537,7 @@ an-event	LaneBerth	toward_the_middle	calls	1	src/events/simulation/behaviours/ev
 crowd	LaneBerth	toward_the_middle	calls	1	src/crowd/car_strategy.gd:707	ports::Berth::toward_the_middle
 an-event	Navigator	LOOKS_ROUND_AFTER	reads	2	src/events/simulation/behaviours/event_departure.gd:227
 event-looks	Navigator	MAKES_GROUND	reads	1	src/events/simulation/views/charging_dog_look.gd:95	base::crowd_numbers::MAKES_GROUND
-an-event	Navigator	clear_line	calls	2	src/events/simulation/event_instance.gd:1955	ports::WayFinder::clear_line
+an-event	Navigator	clear_line	calls	2	src/events/simulation/event_instance.gd:1962	ports::WayFinder::clear_line
 an-event	Navigator	keeps_whole	calls	1	src/events/simulation/way_on.gd:178	ports::WayFinder::keeps_whole
 an-event	Navigator	makes_ground	calls	2	src/events/simulation/behaviours/event_departure.gd:226	facts::map::crowd_lanes::makes_ground
 an-event	Navigator	move_to	calls	4	src/events/simulation/behaviours/event_bump.gd:79	ports::WayFinder::move_to
@@ -558,21 +558,21 @@ an-event	Navigator	trim	calls	2	src/events/simulation/event_instance.gd:418	port
 the-cordon	Navigator	trim	calls	2	src/resistance/park_cordon.gd:932	ports::WayFinder::trim
 the-event-manager	Navigator	trim	calls	6	src/events/simulation/event_director.gd:1292	ports::WayFinder::trim
 an-event	Navigator	walk	calls	3	src/events/simulation/behaviours/event_departure.gd:336	ports::WayFinder::walk
-the-cordon	Navigator	walk	calls	2	src/resistance/park_cordon.gd:1228	ports::WayFinder::walk
+the-cordon	Navigator	walk	calls	2	src/resistance/park_cordon.gd:1229	ports::WayFinder::walk
 an-event	Navigator	way_out	calls	1	src/events/simulation/behaviours/event_departure.gd:260	ports::WayFinder::way_out
 an-event	Navigator	way_to	calls	3	src/events/simulation/event_instance.gd:381
 an-event	Navigator.Walked	at	reads	2	src/events/simulation/behaviours/event_departure.gd:275	ports::Walked::at
-the-cordon	Navigator.Walked	at	reads	1	src/resistance/park_cordon.gd:1269	ports::Walked::at
+the-cordon	Navigator.Walked	at	reads	1	src/resistance/park_cordon.gd:1270	ports::Walked::at
 an-event	Navigator.Walked	heading	reads	4	src/events/simulation/behaviours/event_departure.gd:271	ports::Walked::heading
 an-event	Navigator.Walked	left	reads	2	src/events/simulation/behaviours/event_departure.gd:344	ports::Walked::left
-the-cordon	Navigator.Walked	left	reads	2	src/resistance/park_cordon.gd:1232	ports::Walked::left
+the-cordon	Navigator.Walked	left	reads	2	src/resistance/park_cordon.gd:1233	ports::Walked::left
 an-event	Navigator.Walked	points	reads writes	5	src/events/simulation/behaviours/event_departure.gd:339
-the-cordon	Navigator.Walked	points	reads	1	src/resistance/park_cordon.gd:1270
+the-cordon	Navigator.Walked	points	reads	1	src/resistance/park_cordon.gd:1271
 an-event	Navigator.Walked	stopped	reads	3	src/events/simulation/behaviours/event_departure.gd:338	ports::Walked::stopped
 an-event	Navigator.Walked	toward	reads	2	src/events/simulation/behaviours/event_departure.gd:273
-the-cordon	Navigator.Walked	toward	reads	2	src/resistance/park_cordon.gd:1271
+the-cordon	Navigator.Walked	toward	reads	2	src/resistance/park_cordon.gd:1272
 an-event	Navigator.Walked	travelled	reads	1	src/events/simulation/behaviours/event_departure.gd:276	ports::Walked::travelled
-the-cordon	Navigator.Walked	travelled	reads	3	src/resistance/park_cordon.gd:1230	ports::Walked::travelled
+the-cordon	Navigator.Walked	travelled	reads	3	src/resistance/park_cordon.gd:1231	ports::Walked::travelled
 resistance	SpawnSiting	CONTACT_GROUND	reads	11	src/resistance/resistance_director.gd:579
 resistance	SpawnSiting	HELD_CONTACT_GROUND	reads	1	src/resistance/resistance_director.gd:936
 resistance	SpawnSiting	Rule.CLEAR_RUN	reads	1	src/resistance/resistance_director.gd:1379
@@ -721,7 +721,7 @@ her	EventBus	excitement_changed	tells	1	src/player/baby.gd:592	ports::BabyNow::e
 screens	EventBus	excitement_changed	listens	1	src/ui/hud.gd:116	ports::BabyNow::excitement
 crowd	EventBus	hard_fail_triggered	tells	1	src/crowd/crowd.gd:1638	ports::Told::HardFail
 day-flow	EventBus	hard_fail_triggered	listens	1	src/day/day_controller.gd:74	ports::Told::HardFail
-the-cordon	EventBus	hard_fail_triggered	tells	1	src/resistance/park_cordon.gd:1681	ports::Told::HardFail
+the-cordon	EventBus	hard_fail_triggered	tells	1	src/resistance/park_cordon.gd:1682	ports::Told::HardFail
 screens	EventBus	nerves_changed	listens	1	src/ui/hud.gd:118
 saves-and-counts	EventBus	passer_by_taken	reads	1	src/autoload/visit_counter.gd:151
 saves-and-counts	EventBus	pelican_excited_her	reads	1	src/autoload/visit_counter.gd:147
@@ -790,7 +790,7 @@ the-event-manager	EventReports	tell_event_lit_unmet	calls	1	src/events/simulatio
 the-event-manager	EventReports	tell_event_sighted	calls	1	src/events/simulation/event_spawner.gd:402
 an-event	EventReports	tell_event_telegraphed	calls	1	src/events/simulation/event_instance.gd:457
 the-event-manager	EventReports	tell_hard_fail_triggered	calls	1	src/events/simulation/event_manager.gd:855
-an-event	EventReports	tell_passer_by_taken	calls	1	src/events/simulation/behaviours/event_grab.gd:162
+an-event	EventReports	tell_passer_by_taken	calls	1	src/events/simulation/behaviours/event_grab.gd:180
 the-event-manager	EventReports	tell_pelican_excited_her	calls	1	src/events/simulation/event_spawner.gd:235
 the-event-manager	EventReports	tell_pelican_sighted	calls	1	src/events/simulation/event_spawner.gd:260
 the-event-manager	EventReports	tell_pelican_spawned	calls	1	src/events/simulation/event_spawner.gd:237
@@ -818,20 +818,20 @@ dawn-draws	PlacementView	View.ON_THE_ROUTE	reads	2	src/events/model/day_location
 street-judge	PlacementView	View.ON_THE_ROUTE	reads	1	src/events/model/street_rules/one_sidewalk_open_rule.gd:115
 dawn-phases	PlacementView	View.ROUTE_ADJACENT	reads	1	src/events/model/roadblock_phase.gd:66
 resistance	PlacementView	View.ROUTE_ADJACENT	reads	2	src/resistance/resistance_director.gd:2013
-an-event	VehicleDoor	CLEAR	reads	1	src/events/simulation/event_instance.gd:1127
-an-event	VehicleDoor	of	calls	2	src/events/simulation/event_instance.gd:1110
-an-event	VehicleDoor	stands_at	calls	2	src/events/simulation/event_instance.gd:1110
-an-event	VehicleDoor	stands_proud	calls	1	src/events/simulation/event_instance.gd:1127
-an-event	Warning	elapsed	calls	1	src/events/simulation/event_instance.gd:1616	ports::WarningClock::elapsed
+an-event	VehicleDoor	CLEAR	reads	1	src/events/simulation/event_instance.gd:1134
+an-event	VehicleDoor	of	calls	2	src/events/simulation/event_instance.gd:1117
+an-event	VehicleDoor	stands_at	calls	2	src/events/simulation/event_instance.gd:1117
+an-event	VehicleDoor	stands_proud	calls	1	src/events/simulation/event_instance.gd:1134
+an-event	Warning	elapsed	calls	1	src/events/simulation/event_instance.gd:1623	ports::WarningClock::elapsed
 the-event-manager	Warning	has_run	calls	2	src/events/simulation/checkpoint_controller.gd:507	ports::WarningClock::has_run
-an-event	Warning	hold	calls	2	src/events/simulation/event_instance.gd:1662	ports::WarningClock::hold
-an-event	Warning	is_running	calls	1	src/events/simulation/event_instance.gd:1604	ports::WarningClock::is_running
+an-event	Warning	hold	calls	2	src/events/simulation/event_instance.gd:1669	ports::WarningClock::hold
+an-event	Warning	is_running	calls	1	src/events/simulation/event_instance.gd:1611	ports::WarningClock::is_running
 the-event-manager	Warning	left	calls	1	src/events/simulation/pending_warning.gd:507	ports::WarningClock::left
 an-event	Warning	new	makes	1	src/events/simulation/event_instance.gd:962
 the-event-manager	Warning	new	makes	2	src/events/simulation/checkpoint_controller.gd:97
 an-event	Warning	start	calls	3	src/events/simulation/event_instance.gd:412	ports::WarningClock::start
 the-event-manager	Warning	start	calls	2	src/events/simulation/checkpoint_controller.gd:468	ports::WarningClock::start
-an-event	Warning	started_at	calls	1	src/events/simulation/event_instance.gd:1316
+an-event	Warning	started_at	calls	1	src/events/simulation/event_instance.gd:1323
 an-event	Warning	stop	calls	3	src/events/simulation/event_instance.gd:409	ports::WarningClock::stop
 the-event-manager	Warning	stop	calls	4	src/events/simulation/checkpoint_controller.gd:121	ports::WarningClock::stop
 the-event-manager	WarningBoard	clear	calls	2	src/events/simulation/event_manager.gd:184	ports::WarningBoard::clear
@@ -847,10 +847,10 @@ an-event	WayIn	way_from	calls	1	src/events/simulation/behaviours/event_route_wal
 
 ## resistance
 hints	ContactPoint	MARK	reads	1	src/player/hints/hint_pictures.gd:161	rows::picture_names::MARK
-frame-figures	ContactPoint	is	asks	1	src/telemetry/frame_recorder.gd:218	paint::DrawList::count_as
+frame-figures	ContactPoint	is	asks	1	src/telemetry/frame_recorder.gd:223	paint::DrawList::count_as
 the-cordon	HandPlaces	corner	calls	1	src/resistance/carried_poles.gd:46
 the-cordon	HandPlaces	hand	calls	1	src/resistance/carried_poles.gd:50	ports::HandPlaces::hand
-the-cordon	HandPlaces	new	makes	1	src/resistance/park_cordon.gd:1573
+the-cordon	HandPlaces	new	makes	1	src/resistance/park_cordon.gd:1574
 the-run-log	ResistanceDirector	contact_position	calls	1	src/telemetry/telemetry_observer.gd:1085
 day-flow	ResistanceDirector	start_day	calls	1	src/run/day_director.gd:327
 the-event-manager	ResistanceDirector	target_ground	calls	1	src/events/simulation/day_planner.gd:238	facts::plan::placing::target_ground
@@ -1077,7 +1077,7 @@ day-flow	EventManager	stream_around	calls	1	src/run/day_director.gd:334
 resistance	EventManager	swap_in_a_section	calls	1	src/resistance/resistance_director.gd:1942
 the-cordon	EventManager	take_away_the_unseen_within	calls	1	src/resistance/park_cordon.gd:1046
 resistance	EventManager	take_away_within	calls	1	src/resistance/happenings.gd:467
-the-cordon	EventManager	take_away_within	calls	1	src/resistance/park_cordon.gd:1670
+the-cordon	EventManager	take_away_within	calls	1	src/resistance/park_cordon.gd:1671
 day-flow	EventManager	the_instance_behind	calls	1	src/run/day_director.gd:506
 day-flow	EventManager	use_player	calls	1	src/run/day_director.gd:144
 resistance	EventManager	use_protest_target	calls	1	src/resistance/resistance_director.gd:359
@@ -1090,7 +1090,7 @@ resistance	EventManager	warn_first	calls	1	src/resistance/happenings.gd:580
 day-flow	EventManager	what_struck_her	calls	1	src/run/day_director.gd:514
 an-event	EventSpawner	PelicanRig.BAG	reads	1	src/events/simulation/event_surroundings.gd:35
 an-event	EventSpawner	footprint_of	calls	1	src/events/simulation/event_body.gd:135	rows::event_boxes::footprint_of
-frame-figures	EventsAhead	WORK_AHEAD_BUDGET_USEC	reads	2	src/telemetry/frame_recorder.gd:309	base::work_budgets::WORK_AHEAD_BUDGET_USEC
+frame-figures	EventsAhead	WORK_AHEAD_BUDGET_USEC	reads	2	src/telemetry/frame_recorder.gd:314	base::work_budgets::WORK_AHEAD_BUDGET_USEC
 resistance	PendingWarning	in_its_lane	calls	1	src/resistance/happenings.gd:575
 screens	PendingWarning	logged_name	calls	1	src/ui/danger_edge.gd:188	ports::Warned::logged_name
 screens	PendingWarning	points_at	calls	2	src/ui/danger_edge.gd:167	ports::Badge::points_at

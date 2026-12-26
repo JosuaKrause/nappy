@@ -16,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import game_contracts as tool
+import lib_old_game_calls as old_game
 
 FILES = {
     "src/walker.gd": 'class_name Walker\n# Lamp is only talked of here\nvar _car: Car\nvar _text := "Lamp"\n',
@@ -181,6 +182,15 @@ class CallsTest(unittest.TestCase):
         tool.write_calls(self.root)
         self.assertIn(ROOM.replace("ports::Traffic::room_ahead", "ports::Traffic"), self.read("her-crowd-and-seen"))
         self.assertIn(SLOW, self.read("her-crowd-and-seen"))
+
+    def test_what_a_class_of_a_rig_overrides_is_no_call(self) -> None:
+        """A walker asks itself for its pace: a part's class with its own is asked across a border, a rig's is not."""
+        self.put("src/walker.gd", "class_name Walker\nfunc pace() -> void:\n\tpass\nfunc step() -> void:\n\tpace()\n")
+        self.put("src/slow.gd", "class_name Slow\nextends Walker\nfunc pace() -> void:\n\tpass\n")
+        for part, asked in (("cars", ["pace"]), ("rigs", [])):
+            self.put("game/parts-of-the-old-game.tsv", f"Walker\twalkers\nSlow\t{part}\nCar\tcars\nPlace\tbase\n")
+            found = tool.calls(old_game.OldGame(self.root / "src"), tool.parts(self.root))
+            self.assertEqual([call.member for call in found if call.part == "walkers"], asked, part)
 
     def test_a_class_within_another_and_a_trait_built_on_another_are_answered_for(self) -> None:
         """`Car.Door` has what answers for `Car`, and `Traffic` what `Room` holds."""

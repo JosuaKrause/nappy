@@ -1,6 +1,13 @@
 //! The ground's pictures by what lies there.
 //!
 //! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/city/ground_tiles.gd`.
+//!
+//! Which picture a tile of a day's map gets is not here, since it asks the map, and is `city-dressing`'s:
+//! `source_for()`, `crack_at()`, the three tables of cracks, and the three factors a day's damage is multiplied by
+//! (1.0 for a sidewalk and an alley, 0.6 for a road).
+
+use base::hash::hash_text;
+use base::{Cell, Random};
 
 pub const ROAD: i64 = 0;
 
@@ -147,13 +154,25 @@ pub const ROUTE_KERB_TWIN: &[(i64, i64)] = &[
 
 /// The tinted twin for a kerb source, or -1 if `source` is not one of `ROUTE_KERB_SOURCES`.
 pub fn route_twin_of(source: i64) -> i64 {
-    todo!()
+    ROUTE_KERB_TWIN
+        .iter()
+        .find(|(kerb, _)| *kerb == source)
+        .map_or(-1, |&(_, twin)| twin)
 }
 
 /// The two floors a playground has.
 pub const PLAY_FLOORS: [i64; 2] = [PLAY_POURED, PLAY_TILES];
 
-/// Which of them the playground on this lot has in this city.
-pub fn play_floor_of(city_seed: i64, lot: base::Cell) -> i64 {
-    todo!()
+/// Which of them the playground in the lot anchored at block `lot` has in this city: one or the other, half and half.
+pub fn play_floor_of(city_seed: i64, lot: Cell) -> i64 {
+    // Drawn and not read off the hash's last bit, which is no more than the parity of the digits hashed.
+    let text = format!("play_floor:{city_seed}:{}:{}", lot.x, lot.y);
+    let [poured, tiles] = PLAY_FLOORS;
+    match Random::new(hash_text(&text)).randi_range(0, 1) {
+        0 => poured,
+        _ => tiles,
+    }
 }
+
+#[cfg(test)]
+mod tests;

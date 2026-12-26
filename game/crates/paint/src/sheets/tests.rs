@@ -13,7 +13,6 @@ fn trimmed() -> Region {
 }
 
 #[test]
-#[ignore = "runs once the bodies of base are in"]
 fn what_was_cut_away_is_left_free_where_the_picture_is_laid() {
     let whole = Rect::new(0.0, 0.0, 40.0, 60.0);
     let on = Rect::new(500.0, 500.0, 80.0, 60.0);
@@ -23,7 +22,6 @@ fn what_was_cut_away_is_left_free_where_the_picture_is_laid() {
 }
 
 #[test]
-#[ignore = "runs once the bodies of base are in"]
 fn a_part_is_named_on_the_whole_picture() {
     let part = Rect::new(0.0, 0.0, 15.0, 40.0);
     let (from, laid) = trimmed().cut(part, part).expect("a corner of it");
@@ -32,7 +30,6 @@ fn a_part_is_named_on_the_whole_picture() {
 }
 
 #[test]
-#[ignore = "runs once the bodies of base are in"]
 fn a_part_that_is_empty_is_laid_nowhere() {
     let empty = Rect::new(0.0, 0.0, 10.0, 60.0);
     assert_eq!(trimmed().cut(empty, empty), None);

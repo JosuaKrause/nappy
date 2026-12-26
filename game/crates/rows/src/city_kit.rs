@@ -22,6 +22,9 @@
 //!
 //! Replaces `src/city/city_kit.gd`.
 
+use base::floats::{clampf, maxf, minf};
+use base::palette::GRAFFITI_PAIRS;
+use base::whole::posmod;
 use base::{Rect, Vec2};
 
 /// The doors of a house: three colors, the workshop's of steel and the burnt one.
@@ -710,13 +713,37 @@ const LEDGE_TOP: f64 = FLOOR + 7.0;
 ///
 /// Where a caller has none of its own: `dark` is `false`, `under_the_ledge` is `false`.
 pub fn door(which: Door, dark: bool, under_the_ledge: bool) -> Part {
-    todo!()
+    let foot = if which == Door::Burnt {
+        Vec2::new(0.0, 90.0)
+    } else {
+        Vec2::new(0.0, 84.0)
+    };
+    let end = if dark && which != Door::Burnt {
+        DARK
+    } else {
+        ""
+    };
+    let made = part(&format!("door_{}{end}", of(DOORS, which)), foot, 1)
+        .with_openings(&[DOORWAY])
+        .with_bare_wall(10.0, 3.0);
+    if under_the_ledge && which == Door::Burnt {
+        made.up_to(LEDGE_TOP)
+    } else {
+        made
+    }
 }
 
 /// A house's door boarded up from its sill to right under the glass over it, where nobody lives any more: no
 /// light, and a sheet hangs on its boards, as high as on the wall.
 pub fn boarded_door(which: Door) -> Part {
-    todo!()
+    debug_assert!(which != Door::Burnt, "a burnt door has boards of its own");
+    part(
+        &format!("door_{}_boarded", of(DOORS, which)),
+        Vec2::new(0.0, 84.0),
+        1,
+    )
+    .with_bare_wall(10.0, 3.0)
+    .with_places(&[Vec2::new(32.0, 0.0)], Vec2::INF)
 }
 
 /// The portico of a public building, over two bays. It rises 17 px over its floor, and the soot over the burnt
@@ -726,7 +753,21 @@ pub fn boarded_door(which: Door) -> Part {
 ///
 /// Where a caller has none of its own: `burnt` is `false`, `under_the_ledge` is `false`.
 pub fn portico(burnt: bool, under_the_ledge: bool) -> Part {
-    todo!()
+    let sooty = burnt && !under_the_ledge;
+    let end = if !burnt {
+        ""
+    } else if sooty {
+        "_burnt"
+    } else {
+        "_burnt_top"
+    };
+    part(
+        &format!("portico{end}"),
+        Vec2::new(-8.0, if sooty { 120.0 } else { 92.0 }),
+        2,
+    )
+    .with_openings(&[PORCH])
+    .with_bare_wall(19.0, 19.0)
 }
 
 /// A shop, over two bays. Two sheets hang before an open one's window, 6 px lower, on its glass; a closed one
@@ -737,7 +778,29 @@ pub fn portico(burnt: bool, under_the_ledge: bool) -> Part {
 ///
 /// Where a caller has none of its own: `dark` is `false`.
 pub fn shop(goods: Goods, trade: Trade, dark: bool) -> Part {
-    todo!()
+    let end = if dark && matches!(trade, Trade::Awning | Trade::Board) {
+        DARK
+    } else {
+        ""
+    };
+    let made = part(
+        &format!("shop_{}{}{end}", of(GOODS, goods), of(TRADES, trade)),
+        Vec2::new(8.0, 80.0),
+        2,
+    );
+    let on_the_shut_front = [
+        Vec2::new(23.0, 0.0),
+        Vec2::new(62.0, 0.0),
+        Vec2::new(86.0, 0.0),
+        Vec2::new(110.0, 0.0),
+    ];
+    match trade {
+        Trade::Shut | Trade::Boarded => made.with_places(&on_the_shut_front, on_the_shut_front[1]),
+        Trade::Awning | Trade::Board => made.with_openings(&[SHOP_DOOR, SHOP_WINDOW]).with_places(
+            &[Vec2::new(58.0, 6.0), Vec2::new(110.0, 6.0)],
+            Vec2::new(58.0, 6.0),
+        ),
+    }
 }
 
 /// A shop after a fire, one picture whatever it sold, with the soot of a floor above it, which on a house of
@@ -745,7 +808,12 @@ pub fn shop(goods: Goods, trade: Trade, dark: bool) -> Part {
 ///
 /// Where a caller has none of its own: `under_the_ledge` is `false`.
 pub fn burnt_shop(under_the_ledge: bool) -> Part {
-    todo!()
+    let made = part("shop_burnt", Vec2::new(8.0, 96.0), 2).with_openings(&[SHOP_DOOR, SHOP_WINDOW]);
+    if under_the_ledge {
+        made.up_to(LEDGE_TOP)
+    } else {
+        made
+    }
 }
 
 /// A window, on a ground floor behind its bars (`has_bars()`), on any other without. One with a cooling machine
@@ -755,30 +823,68 @@ pub fn burnt_shop(under_the_ledge: bool) -> Part {
 ///
 /// Where a caller has none of its own: `cage` is `Cage::Box`.
 pub fn window(look: WindowLook, on_the_ground_floor: bool, cage: Cage) -> Part {
-    todo!()
+    debug_assert!(
+        !on_the_ground_floor || has_bars(look) || look == WindowLook::Boarded,
+        "no ground floor has such a window"
+    );
+    let bars = if has_a_machine(look) {
+        format!("_{}", of(CAGES, cage))
+    } else if has_bars(look) {
+        "_bars".to_owned()
+    } else {
+        String::new()
+    };
+    let suffix = if on_the_ground_floor {
+        bars
+    } else {
+        String::new()
+    };
+    let name = format!("window_{}{suffix}", of(WINDOWS, look));
+    let burnt = matches!(
+        look,
+        WindowLook::Burnt
+            | WindowLook::BurntUnderTheLedge
+            | WindowLook::TallBurnt
+            | WindowLook::TallBurntUnderTheLedge
+    );
+    let mut made = part(&name, Vec2::new(0.0, if burnt { 90.0 } else { 66.0 }), 1)
+        .with_openings(&[if is_tall(look) { TALL_SASHES } else { SASHES }])
+        .with_bare_wall(15.0, 15.0)
+        .with_horns(Vec2::new(HALF_BAY, -33.0));
+    if look == WindowLook::Boarded {
+        made = made
+            .with_bare_wall(14.0, 14.0)
+            .with_places(&[Vec2::new(HALF_BAY, 0.0)], Vec2::INF);
+    }
+    if burnt { made } else { made.behind_the_ledge() }
 }
 
 /// Whether a window shows the bars of a ground floor: every one that stands there but a boarded one, whose
 /// boards hide them.
 pub fn has_bars(look: WindowLook) -> bool {
-    todo!()
+    look <= WindowLook::BurntUnderTheLedge && look != WindowLook::Boarded
 }
 
 /// Whether a cooling machine stands in a window.
 pub fn has_a_machine(look: WindowLook) -> bool {
-    todo!()
+    matches!(look, WindowLook::DarkCooler | WindowLook::LitCooler)
 }
 
 /// Whether a window may stand in the two bays of a fire escape, on a floor with a landing. The landing hangs
 /// right under the sill, so nothing stands out over it in the way of who steps out: no cooling machine and no
 /// flowers; and no tall window, whose sill is 9 px lower.
 pub fn stands_behind_an_escape(look: WindowLook) -> bool {
-    todo!()
+    !is_tall(look) && !has_a_machine(look) && !WITH_A_BOX.contains(&look)
 }
 
 /// A fire escape's piece. A flight is drawn after the landing it goes down to.
 pub fn escape(which: Escape) -> Part {
-    todo!()
+    match which {
+        Escape::Flight => part("escape_a", Vec2::new(-8.0, 44.0), 2),
+        Escape::FlightWithAPot => part("escape_b", Vec2::new(-8.0, 44.0), 2),
+        Escape::Lowest => part("escape_landing_a", Vec2::new(0.0, 68.0), 2),
+        Escape::LowestWithAPot => part("escape_landing_b", Vec2::new(0.0, 68.0), 2),
+    }
 }
 
 /// Whether a window of an upper floor leaves the wall under its sill free, down to the line of its floor. **A
@@ -786,7 +892,7 @@ pub fn escape(which: Escape) -> Part {
 /// (`wall_machine()`), the small horns of plenty (`small_relief()`) and the balustrade's rail (`stone_strip()`)
 /// are. None of the three goes under one. A cornice is clear of it.
 pub fn leaves_the_wall_under_it(look: WindowLook) -> bool {
-    todo!()
+    !is_tall(look)
 }
 
 /// A cooling machine that goes through the wall right under the window `window_over`, its ground point the
@@ -797,20 +903,39 @@ pub fn leaves_the_wall_under_it(look: WindowLook) -> bool {
 ///
 /// Where a caller has none of its own: `burnt` is `false`.
 pub fn wall_machine(window_over: WindowLook, within_reach: bool, burnt: bool) -> Option<Part> {
-    todo!()
+    if !leaves_the_wall_under_it(window_over) {
+        return None;
+    }
+    let caged = if within_reach { "_caged" } else { "" };
+    let name = format!("wall_cooler{caged}{}", sooted(burnt));
+    Some(part(&name, Vec2::new(-16.0, 16.0), 1).behind_the_ledge())
 }
 
 /// The bricks of a wall, near white, to be multiplied by a house's color: a pattern of four bays by three
 /// floors that meets itself on every side.
 pub fn bricks() -> Part {
-    todo!()
+    part("bricks", Vec2::new(0.0, 3.0 * FLOOR), 4).behind_the_ledge()
 }
 
 /// A strip of stone in the bay number `bay` of a house, which a burnt house's pictures take turns by.
 ///
 /// Where a caller has none of its own: `burnt` is `false`, `bay` is `0`.
 pub fn strip(which: Strip, burnt: bool, bay: i64) -> Part {
-    todo!()
+    let end = if !burnt {
+        ""
+    } else if which == Strip::Foot {
+        "_burnt"
+    } else if posmod(bay, 2) == 0 {
+        "_burnt_a"
+    } else {
+        "_burnt_b"
+    };
+    part(
+        &format!("{}{end}", of(STRIPS, which)),
+        Vec2::new(0.0, of(STRIP_FEET, which)),
+        1,
+    )
+    .behind_the_ledge()
 }
 
 /// A floor's length of the rain pipe down a house's side: the one that ends on the sidewalk, or one of an upper
@@ -819,13 +944,26 @@ pub fn strip(which: Strip, burnt: bool, bay: i64) -> Part {
 ///
 /// Where a caller has none of its own: `burnt` is `false`.
 pub fn pipe(on_the_ground_floor: bool, burnt: bool) -> Part {
-    todo!()
+    let name = if on_the_ground_floor {
+        "pipe"
+    } else {
+        "pipe_on"
+    };
+    part(
+        &format!("{name}{}", sooted(burnt)),
+        Vec2::new(0.0, FLOOR),
+        1,
+    )
+    .with_ends(-4.0, -12.0)
+    .behind_the_ledge()
 }
 
 /// The dark line of 1 px down a house's side, a floor of it, the same at both ends (`Part::at_the_end()`) and
 /// on a burnt house. Two houses side by side each have theirs.
 pub fn edge() -> Part {
-    todo!()
+    part("edge", Vec2::new(0.0, FLOOR), 0)
+        .with_ends(0.0, -1.0)
+        .behind_the_ledge()
 }
 
 /// A floor of smooth stone in large blocks over four bays, laid on the bricks of the lowest floor, seldom of
@@ -833,7 +971,12 @@ pub fn edge() -> Part {
 ///
 /// Where a caller has none of its own: `burnt` is `false`.
 pub fn smooth_stone(burnt: bool) -> Part {
-    todo!()
+    part(
+        &format!("stone_wall{}", sooted(burnt)),
+        Vec2::new(0.0, FLOOR),
+        4,
+    )
+    .behind_the_ledge()
 }
 
 /// A strip of the smooth stone. **The two lines where the brick begins are laid at the stone's uppermost
@@ -842,7 +985,8 @@ pub fn smooth_stone(burnt: bool) -> Part {
 ///
 /// Where a caller has none of its own: `burnt` is `false`.
 pub fn stone_strip(which: StoneStrip, burnt: bool) -> Part {
-    todo!()
+    let name = format!("{}{}", of(STONE_STRIPS, which), sooted(burnt));
+    part(&name, Vec2::new(0.0, of(STONE_STRIP_FEET, which)), 1).behind_the_ledge()
 }
 
 /// The stones of a house's corner, a floor of them at one end of it (`Part::at_the_end()`), over 15 px of the
@@ -850,12 +994,19 @@ pub fn stone_strip(which: StoneStrip, burnt: bool) -> Part {
 ///
 /// Where a caller has none of its own: `burnt` is `false`.
 pub fn corner_stones(east: bool, burnt: bool) -> Part {
-    todo!()
+    let side = if east { "east" } else { "west" };
+    part(
+        &format!("quoins_{side}{}", sooted(burnt)),
+        Vec2::new(0.0, FLOOR),
+        0,
+    )
+    .with_ends(0.0, -16.0)
+    .behind_the_ledge()
 }
 
 /// Whether a part leaves the wall that corner stones take, in a house's first bay or its last whole one.
 pub fn stands_beside_corner_stones(part: &Part) -> bool {
-    todo!()
+    minf(part.bare_west(), part.bare_east()) >= 15.0
 }
 
 /// A way into a public building of two floors or more, over the portico's two bays and in its place. **The
@@ -865,7 +1016,11 @@ pub fn stands_beside_corner_stones(part: &Part) -> bool {
 ///
 /// Where a caller has none of its own: `burnt` is `false`.
 pub fn entrance(which: Entrance, burnt: bool) -> Part {
-    todo!()
+    let name = format!("entrance_{}{}", of(ENTRANCES, which), sooted(burnt));
+    part(&name, Vec2::new(-8.0, of(ENTRANCE_FEET, which)), 2)
+        .with_openings(&[of(ENTRANCE_DOORS, which)])
+        .with_bare_wall(18.0, 18.0)
+        .with_a_window(Vec2::new(HALF_BAY, -FLOOR))
 }
 
 /// The stone round a window, laid right after the window, whose own lintel and sill it covers. The heavy blocks
@@ -874,14 +1029,20 @@ pub fn entrance(which: Entrance, burnt: bool) -> Part {
 ///
 /// Where a caller has none of its own: `burnt` is `false`.
 pub fn surround(which: Surround, burnt: bool) -> Part {
-    todo!()
+    let bare = if which == Surround::Garland { 9.0 } else { 6.0 };
+    let name = format!("surround_{}{}", of(SURROUNDS, which), sooted(burnt));
+    let made = part(&name, Vec2::new(0.0, 80.0), 1).with_bare_wall(bare, bare);
+    if burnt { made } else { made.behind_the_ledge() }
 }
 
 /// Whether a window may stand in a surround or over an entrance: nothing of it stands beside its opening or out
 /// before its sill, no flowers, machine or planks, and it is no tall one and not the neighbor's. Closed
 /// shutters lie in it.
 pub fn stands_in_a_surround(look: WindowLook) -> bool {
-    todo!()
+    !is_tall(look)
+        && !has_a_machine(look)
+        && !WITH_A_BOX.contains(&look)
+        && !matches!(look, WindowLook::Boarded | WindowLook::Sealed)
 }
 
 /// A relief in a window's place, on brick or on smooth stone. The winged figure stands on any floor, **the
@@ -890,7 +1051,15 @@ pub fn stands_in_a_surround(look: WindowLook) -> bool {
 ///
 /// Where a caller has none of its own: `burnt` is `false`.
 pub fn bay_relief(which: BayRelief, burnt: bool) -> Part {
-    todo!()
+    let bare = if which == BayRelief::HornsOfPlenty {
+        8.0
+    } else {
+        10.0
+    };
+    let name = format!("relief_{}{}", of(BAY_RELIEFS, which), sooted(burnt));
+    part(&name, Vec2::new(0.0, 60.0), 1)
+        .with_bare_wall(bare, bare)
+        .behind_the_ledge()
 }
 
 /// The same relief at the size it has on a real house, 22 px wide, its ground point under its middle, as a
@@ -903,7 +1072,13 @@ pub fn bay_relief(which: BayRelief, burnt: bool) -> Part {
 ///
 /// Where a caller has none of its own: `burnt` is `false`.
 pub fn small_relief(which: BayRelief, burnt: bool) -> Part {
-    todo!()
+    let foot = if which == BayRelief::HornsOfPlenty {
+        50.0
+    } else {
+        54.0
+    };
+    let name = format!("relief_{}_small{}", of(BAY_RELIEFS, which), sooted(burnt));
+    part(&name, Vec2::new(16.0, foot), 0).behind_the_ledge()
 }
 
 /// The relief that fills the wall over a portico, on the first floor over it and in its two bays, where no
@@ -912,7 +1087,8 @@ pub fn small_relief(which: BayRelief, burnt: bool) -> Part {
 ///
 /// Where a caller has none of its own: `burnt` is `false`.
 pub fn over_the_portico(which: Relief, burnt: bool) -> Part {
-    todo!()
+    let name = format!("over_portico_{}{}", of(RELIEFS, which), sooted(burnt));
+    part(&name, Vec2::new(-8.0, 62.0), 2).behind_the_ledge()
 }
 
 /// What stands at the ledge. **Its ground point is on the wall's head, on the line between two bays**, and it
@@ -921,7 +1097,8 @@ pub fn over_the_portico(which: Relief, burnt: bool) -> Part {
 ///
 /// Where a caller has none of its own: `burnt` is `false`.
 pub fn on_the_ledge(which: Ornament, burnt: bool) -> Part {
-    todo!()
+    let name = format!("{}{}", of(ORNAMENTS, which), sooted(burnt));
+    part(&name, of(ORNAMENT_FEET, which), 0)
 }
 
 /// The eagle crouched on its base at the ledge, `along` px from the west end of a building `building_width` px
@@ -932,7 +1109,16 @@ pub fn on_the_ledge(which: Ornament, burnt: bool) -> Part {
 ///
 /// Where a caller has none of its own: `burnt` is `false`.
 pub fn gargoyle(along: f64, building_width: f64, burnt: bool) -> Part {
-    todo!()
+    let way = if along > building_width * 0.5 {
+        "east"
+    } else {
+        "west"
+    };
+    part(
+        &format!("gargoyle_{way}{}", sooted(burnt)),
+        Vec2::new(20.0, 42.0),
+        0,
+    )
 }
 
 /// A floor's length of the pier under a head, on the line between two bays: the lowest, which ends on a bracket
@@ -941,7 +1127,13 @@ pub fn gargoyle(along: f64, building_width: f64, burnt: bool) -> Part {
 ///
 /// Where a caller has none of its own: `burnt` is `false`.
 pub fn pier(is_the_lowest: bool, burnt: bool) -> Part {
-    todo!()
+    let name = if is_the_lowest { "pier_foot" } else { "pier" };
+    part(
+        &format!("{name}{}", sooted(burnt)),
+        Vec2::new(16.0, FLOOR),
+        0,
+    )
+    .behind_the_ledge()
 }
 
 /// The notched edge round a roof whose front has `Strip::Notched`, a tile at a time, laid before the front. **A
@@ -954,7 +1146,8 @@ pub fn pier(is_the_lowest: bool, burnt: bool) -> Part {
 ///
 /// Where a caller has none of its own: `burnt` is `false`.
 pub fn round_the_roof(which: RoofEdge, burnt: bool) -> Part {
-    todo!()
+    let name = format!("notched_{}{}", of(ROOF_EDGES, which), sooted(burnt));
+    part(&name, of(ROOF_EDGE_FEET, which), 0)
 }
 
 /// The door of her house, in the light of her steps and gardens: shut or open, sealed after the raid or not,
@@ -962,41 +1155,75 @@ pub fn round_the_roof(which: RoofEdge, burnt: bool) -> Part {
 ///
 /// Where a caller has none of its own: `dark` is `false`.
 pub fn her_door(open: bool, sealed: bool, dark: bool) -> Part {
-    todo!()
+    let state = if open && sealed {
+        "sealed_open"
+    } else if open {
+        "open"
+    } else if sealed {
+        "sealed"
+    } else {
+        "shut"
+    };
+    let end = if dark { DARK } else { "" };
+    part(&format!("her_door_{state}{end}"), Vec2::new(0.0, 84.0), 1)
+        .with_openings(&[DOORWAY])
+        .with_bare_wall(10.0, 3.0)
 }
 
 /// The front garden on one side of her steps, two bays wide, with the foot of the house behind it and its gate.
 /// Its ground point is on the edge of the sidewalk, 64 px before the wall's foot. The steps between the two are
 /// the ground's (`GroundPaving`).
 pub fn her_garden(east: bool) -> Part {
-    todo!()
+    let side = if east { "east" } else { "west" };
+    part(
+        &format!("her_garden_{side}"),
+        Vec2::new(if east { 0.0 } else { 4.0 }, 116.0),
+        2,
+    )
 }
 
 /// The shadow of both gardens on the sidewalk, white, to be tinted as every long shadow is. It is laid from the
 /// western garden's ground point, under everything that stands there, and has a gap where her steps lie.
 pub fn her_gardens_shadow() -> Part {
-    todo!()
+    part("her_gardens_shadow", Vec2::new(12.0, 44.0), 5)
 }
 
 /// A whole sheet. Its ground point is the sidewalk's line under its middle.
 pub fn sheet(which: Sheet) -> Part {
-    todo!()
+    part(
+        &format!("poster_{}", of(SHEETS, which)),
+        Vec2::new(16.0, 54.0),
+        0,
+    )
 }
 
 /// The same sheet torn one of `TEARS` ways.
 pub fn torn_sheet(which: Sheet, tear: i64) -> Part {
-    todo!()
+    let tear = ["a", "b", "c"][posmod(tear, TEARS) as usize];
+    part(
+        &format!("poster_{}_torn_{tear}", of(SHEETS, which)),
+        Vec2::new(16.0, 54.0),
+        0,
+    )
 }
 
 /// A sign of the resistance in one of the pairs of `palette::GRAFFITI_PAIRS`, as paint on what it is sprayed
 /// on.
 pub fn sprayed(which: &GraffitiSign, pair: i64, on: Ground) -> Part {
-    todo!()
+    debug_assert!(on != Ground::Glass, "no paint holds on glass");
+    let sign = SIGNS
+        .iter()
+        .find(|(of, _)| of == which)
+        .expect("every sign has its word")
+        .1;
+    let name = format!("sign_{sign}_{}_{}", pair_of(pair), of(GROUNDS, on));
+    part(&name, Vec2::new(16.0, 54.0), 0)
 }
 
 /// The small sprout, which stays on the sheet: the one sign over a sheet on an open shop's glass.
 pub fn small_sprout(pair: i64) -> Part {
-    todo!()
+    let name = format!("sign_small_sprout_{}_paper", pair_of(pair));
+    part(&name, Vec2::new(11.0, 45.0), 0)
 }
 
 /// One part's row: values set once and read through their methods.
@@ -1033,99 +1260,141 @@ pub struct Part {
 impl Part {
     /// Where a caller has none of its own: `bays_wide` is `1`.
     pub fn new(name: String, ground_at: Vec2, bays_wide: i64) -> Self {
-        todo!()
+        Self {
+            picture: name,
+            ground_point: ground_at,
+            bays: bays_wide,
+            openings: Vec::new(),
+            bare_west: 0.0,
+            bare_east: 0.0,
+            sheets: Vec::new(),
+            sign: Vec2::INF,
+            window: Vec2::INF,
+            horns: Vec2::INF,
+            over_the_ledge: true,
+            from_the_west_end: 0.0,
+            from_the_east_end: 0.0,
+            shows_up_to: f64::INFINITY,
+        }
     }
 
     /// The part with the holes of the wall it fills.
     pub fn with_openings(self, openings_in_it: &[Rect]) -> Self {
-        todo!()
+        Self {
+            openings: openings_in_it.to_vec(),
+            ..self
+        }
     }
 
     /// The part with the bare wall it leaves on each side of it.
     pub fn with_bare_wall(self, west: f64, east: f64) -> Self {
-        todo!()
+        Self {
+            bare_west: west,
+            bare_east: east,
+            ..self
+        }
     }
 
     /// The part with the places a sheet hangs on it and the one a sign is sprayed at.
     ///
     /// Where a caller has none of its own: `sign_at` is `Vec2::INF`.
     pub fn with_places(self, sheets: &[Vec2], sign_at: Vec2) -> Self {
-        todo!()
+        Self {
+            sheets: sheets.to_vec(),
+            sign: sign_at,
+            ..self
+        }
     }
 
     /// The part with the place of the window over it that belongs to it.
     pub fn with_a_window(self, window_at: Vec2) -> Self {
-        todo!()
+        Self {
+            window: window_at,
+            ..self
+        }
     }
 
     /// The part with the place of the small horns of plenty over it.
     pub fn with_horns(self, horns_at: Vec2) -> Self {
-        todo!()
+        Self {
+            horns: horns_at,
+            ..self
+        }
     }
 
     /// The part laid before the roof's ledge, which covers it or throws its shade on it.
     pub fn behind_the_ledge(self) -> Self {
-        todo!()
+        Self {
+            over_the_ledge: false,
+            ..self
+        }
     }
 
     /// The part with its ground point's place at a house's two ends, each in px to the east of that end.
     pub fn with_ends(self, from_the_west_end: f64, from_the_east_end: f64) -> Self {
-        todo!()
+        Self {
+            from_the_west_end,
+            from_the_east_end,
+            ..self
+        }
     }
 
     /// The part with nothing of its picture shown over `height` px from its ground point.
     pub fn up_to(self, height: f64) -> Self {
-        todo!()
+        Self {
+            shows_up_to: height,
+            ..self
+        }
     }
 
     /// The region it is drawn as.
     pub fn picture(&self) -> &str {
-        todo!()
+        &self.picture
     }
 
     /// Where its ground point lies on that picture, in px from the picture's top left corner.
     pub fn ground_point(&self) -> Vec2 {
-        todo!()
+        self.ground_point
     }
 
     /// How many bays of the wall it takes.
     pub fn bays(&self) -> i64 {
-        todo!()
+        self.bays
     }
 
     /// Where one sees into the house through it, where light comes out and a fire shows: a window's hole in the
     /// wall, a door's, a shop's door and its window, and what is open between a portico's two columns, under
     /// its beam and over its floor. None on what only lies on the wall.
     pub fn openings(&self) -> &[Rect] {
-        todo!()
+        &self.openings
     }
 
     /// The px of bare wall inside its bays to the west of it, at a sheet's height on the ground floor.
     pub fn bare_west(&self) -> f64 {
-        todo!()
+        self.bare_west
     }
 
     /// The same to the east of it.
     pub fn bare_east(&self) -> f64 {
-        todo!()
+        self.bare_east
     }
 
     /// Where on it a sheet may hang: each the ground point of the sheet's own picture. None on a house's window
     /// or door but a boarded one.
     pub fn sheet_places(&self) -> Vec<Vec2> {
-        todo!()
+        self.sheets.clone()
     }
 
     /// Where on it a sign is sprayed, one of its places for a sheet: the ground point of the sign's own
     /// picture, or `Vec2::INF` where none is.
     pub fn sign_place(&self) -> Vec2 {
-        todo!()
+        self.sign
     }
 
     /// Where the window that belongs to it stands, a part of its own laid before it: that window's ground
     /// point, on the floor over it and half a bay off the grid. `Vec2::INF` where none does.
     pub fn window_place(&self) -> Vec2 {
-        todo!()
+        self.window
     }
 
     /// Where the small horns of plenty stand over it, their ground point: on a window's middle, between its
@@ -1133,19 +1402,23 @@ impl Part {
     /// **`Vec2::INF` over every way in**, a portico and an entrance too, where the player wants none, and over
     /// all else that is no window.
     pub fn horns_place(&self) -> Vec2 {
-        todo!()
+        self.horns
     }
 
     /// Whether it is laid after the roof's ledge on the floor right under it: what stands out farther than the
     /// ledge, and a fire's soot, which runs out on it. A whole window, a pipe and the wall's stone go before.
     pub fn goes_over_the_ledge(&self) -> bool {
-        todo!()
+        self.over_the_ledge
     }
 
     /// Where its ground point lies on a house `house_width` px wide, from the house's west end, for what stands
     /// at a house's side: the rain pipe and the house's edge.
     pub fn at_the_end(&self, east: bool, house_width: f64) -> f64 {
-        todo!()
+        if east {
+            house_width + self.from_the_east_end
+        } else {
+            self.from_the_west_end
+        }
     }
 
     /// The piece of its picture, `size` px large, that shows on a house `house_width` px wide with its ground
@@ -1154,6 +1427,44 @@ impl Part {
     /// last piece past the half bay of blank wall. Soot that would run past the ledge onto the roof is cut
     /// there.
     pub fn piece_on_a_house(&self, size: Vec2, west: f64, house_width: f64) -> Rect {
-        todo!()
+        let from = clampf(self.ground_point.x() - west, 0.0, size.x());
+        let to = clampf(self.ground_point.x() - west + house_width, from, size.x());
+        let top = maxf(0.0, self.ground_point.y() - self.shows_up_to);
+        Rect::new(from, top, to - from, size.y() - top)
     }
 }
+
+/// A part of the family named `name`, under the family's folder, its ground point `ground_at`.
+fn part(name: &str, ground_at: Vec2, bays_wide: i64) -> Part {
+    Part::new(format!("{FOLDER}{name}"), ground_at, bays_wide)
+}
+
+/// The entry of `table` for `key`, which every table holds for every key it is asked for.
+fn of<K: PartialEq + Copy, V: Copy>(table: &[(K, V)], key: K) -> V {
+    table
+        .iter()
+        .find(|(of, _)| *of == key)
+        .expect("a table of the kit holds every kind it is asked for")
+        .1
+}
+
+/// The end of a burnt picture's name.
+fn sooted(burnt: bool) -> &'static str {
+    if burnt { "_burnt" } else { "" }
+}
+
+/// Whether a window is one of a tall window's looks, which stand last.
+fn is_tall(look: WindowLook) -> bool {
+    look >= WindowLook::TallLitLivingShelves
+}
+
+/// The pair of colors a sign is sprayed in, `pair` counted round the pairs.
+fn pair_of(pair: i64) -> i64 {
+    posmod(pair, GRAFFITI_PAIRS.len() as i64)
+}
+
+#[cfg(test)]
+pub(crate) mod drawn_art;
+
+#[cfg(test)]
+mod tests;

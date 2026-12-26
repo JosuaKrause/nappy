@@ -124,7 +124,6 @@ street-things	Prop	TrashKit	moved	rows::trash_kit::covers rows::trash_kit::groun
 the-cordon	ParkCordon	Stroller	moved	base::her_numbers::PRAM_BODY_RADIUS	
 the-cordon	ParkCordon	EventFootprints	moved	rows::event_boxes::footprint_of	
 the-cordon	ParkLeaver	ParkFigure	moved	rows::picture_names::CROWD_ATLAS	
-the-cordon	ParkLeaver	ParkPeople	moved	rows::park_person_clock::Pose	
 the-event-manager	CheckpointController	EventFootprints	moved	rows::event_boxes::raised_hand_rect	
 the-event-manager	EventManager	Crowd	moved	base::crowd_numbers::BUMP_SHOVE_SPEED	
 the-event-manager	EventManager	EventPictures	moved	rows::event_pictures::ATLAS_GROUP rows::event_pictures::VEHICLE_PAGES	
@@ -142,7 +141,7 @@ an-event	EventSurroundings	CityFronts	made	the-game::CityFronts
 an-event	EventSurroundings	EventDrawer	made	the-game::EventDrawer	
 an-event	EventSurroundings	Navigator	made	the-game::Navigator	
 atlas-and-ground	SceneryGround	SeaWallSplash	made	the-game::SeaWallSplash	
-atlas-and-ground	SceneryGround	SouthWaterTile	made	the-game::SouthWaterTile	
+atlas-and-ground	SceneryGround	HarborWater	moved	paint::Harbor	
 crowd	CarFreeStart	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
 crowd	CarStrategy	LaneBerth	trait	ports::Berth ports::PastHer::berth_beside	
 crowd	CarStrategy	WayPastHer	trait	ports::PastHer ports::PastHerAnswer ports::Brakes	
@@ -255,6 +254,7 @@ event-looks	PursuerLook	PursuerPose	made	the-game::PursuerPose
 event-looks	RoadblockLook	PursuerPose	made	the-game::PursuerPose	
 event-looks	RoadblockLook	RoadblockPieces	made	the-game::RoadblockPieces	
 street-things	ParkThing	FountainWater	made	the-game::FountainWater	
+street-things	ParkThing	ParkSwing	moved	rows::park_things::SWINGS_TAKEN rows::park_things::SWINGS_TAKEN_SHADOW	
 street-things	ParkThing	ParkKit	moved	rows::park_seat::bench_picture rows::park_seat::bench_shadow rows::park_seat::BENCH_GROUND rows::park_seat::BENCH_SHADOW_GROUND	
 park-people	ParkFigure	ParkThing	moved	paint::Shape::by_its_point	
 street-things	ParkTrees	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
@@ -396,7 +396,7 @@ an-event	EventSurroundings	EventSpawner	trait	ports::EventsAtHand ports::Spawn p
 atlas-and-ground	GroundPaving	GroundTiles	trait	ports::Dressing ports::TagNow	
 atlas-and-ground	SceneryResidency	BuildingShadows	trait	paint::Shades paint::Shade	
 atlas-and-ground	SceneryResidency	CityDecals	trait	paint::Look paint::DrawList	
-atlas-and-ground	SceneryWater	SouthWaterTile	trait	paint::Look paint::DrawList	
+atlas-and-ground	SceneryWater	HarborWater	moved	paint::Harbor paint::HarborPicture	
 crowd	Crowd	Stroller	trait	ports::HerNow ports::HerOrder	
 crowd	CrowdAgent	AgentLook	trait	ports::CrowdSeen paint::Look	
 crowd	StrollerFocus	Stroller	trait	ports::HerNow ports::HerOrder	

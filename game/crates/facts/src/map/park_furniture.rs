@@ -18,6 +18,9 @@ pub struct Playground {
 impl Playground {
     /// How much ground a child at play takes, in px.
     pub const CHILDS_ROOM: Vec2 = Vec2::new(14.0, 26.0);
+    /// Who swings is placed this far south of the ground under the seat, so as to be drawn over the frame; the pictures
+    /// lie that much further up.
+    pub const BEFORE_THE_FRAME: Vec2 = Vec2::new(0.0, 1.0);
 
     /// The playground on `ground`, in px of the city.
     pub fn new(ground: Rect) -> Self {
@@ -52,10 +55,20 @@ impl Playground {
         todo!()
     }
 
-    /// Where children may be, those that come first to be filled first: in the sandbox, or by the swings where
-    /// there is none.
+    /// Where children may kneel in the sandbox, those that come first to be filled first; none where there is no
+    /// sandbox.
     pub fn children(&self) -> Vec<ChildSpot> {
         todo!()
+    }
+
+    /// Who swings and who pushes, both facing the viewer as the swings do. Neither is there without the other.
+    pub fn at_the_swings(&self) -> [ChildSpot; 2] {
+        todo!()
+    }
+
+    /// Where who swings is placed on the swings whose foot has its middle at `swings`: under the western seat.
+    pub fn seat_at(swings: Vec2) -> Vec2 {
+        swings + (Vec2::new(-15.0, 0.0) + Self::BEFORE_THE_FRAME)
     }
 }
 
@@ -85,16 +98,24 @@ impl PlayPiece {
     }
 }
 
-/// A place a child is at: where, the way it faces, and whether it is on foot and not kneeling in the sand.
+/// What a child does at its place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Play {
+    InTheSand,
+    Swings,
+    Pushes,
+}
+
+/// A place a child is at: where, the way it faces, and what it does there.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ChildSpot {
     at: Vec2,
     way: String,
-    is_on_foot: bool,
+    play: Play,
 }
 
 impl ChildSpot {
-    pub fn new(at: Vec2, way: &str, on_foot: bool) -> Self {
+    pub fn new(at: Vec2, way: &str, does: Play) -> Self {
         todo!()
     }
 
@@ -106,7 +127,7 @@ impl ChildSpot {
         todo!()
     }
 
-    pub fn is_on_foot(&self) -> bool {
+    pub fn play(&self) -> Play {
         todo!()
     }
 

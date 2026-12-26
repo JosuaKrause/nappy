@@ -65,6 +65,9 @@ headroom_measured_peak_mib() {
         import) echo 16 ;;
         # tools/bake-atlases.sh on a tree with no pages: 1,148 KiB. Estimate about 3.6 times that.
         atlas-bake) echo 4 ;;
+        # tools/bake-atlases.sh --without-godot with nothing built: the compiled program and its crates
+        # were 111 MiB, the pages 13 MiB. Estimate about twice that.
+        bake-without-godot) echo 256 ;;
         # tools/export-web.sh into an empty build/: 39,624 KiB for the debug export, and 33,076 KiB
         # for the release one on a fresh checkout, its bake and import included. Estimate +65% over
         # the larger.
@@ -75,8 +78,8 @@ headroom_measured_peak_mib() {
         # sample can miss a peak between two and the link's own temporary files are not counted.
         web-template-build) echo 4096 ;;
         # tools/game.sh's first use on a machine, Rust downloaded and unpacked with clippy, rustfmt and
-        # the browser's target, and the crates from outside: 902,048 KiB on Linux. Estimate +36%.
-        rust-toolchain) echo 1200 ;;
+        # the browser's target, and the crates from outside: 706,116 KiB on Linux. Estimate +45%.
+        rust-toolchain) echo 1000 ;;
         # tools/scene-recipes.sh, per recipe, without screenshots: 112 KiB for ten recipes, about
         # 11 KiB each. Estimate the smallest whole MiB, about 90 times that.
         scene-recipe) echo 1 ;;

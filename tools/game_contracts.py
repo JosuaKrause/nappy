@@ -399,6 +399,9 @@ def calls(game: old_game.OldGame, part_of: dict[str, str]) -> dict[Call, Asked]:
         part, there = part_of.get(use.script, ""), part_of.get(use.owner.split(".")[0], "")
         answers = part_of.get(use.answered_by.split(".")[0], "") if use.answered_by else there
         # An overriding class is a border of its own only where the declaring class is none.
+        # One of a dev rig is a border for nobody: the part is played with it, and does not ask it.
+        if use.answered_by and answers == "rigs":
+            continue
         if asks(part) and answers not in ("", part) and (not use.answered_by or there == part):
             keep(Call(use.owner, use.member, part), use.how, f"{use.path}:{use.line}", answers)
     for doubt in doubts:
@@ -611,8 +614,8 @@ def camel(name: str) -> str:
 
 
 def by_its_name(of_another: str | None, found: str) -> str:
-    """What a line nobody answered is given: the head another part's line has is only a hint, since that part may ask the
-    same member for another reason (what a thing is, to count it or to go on with it)."""
+    """What a line nobody answered is given: the head another part's line has is only a hint, since that part may ask
+    the same member for another reason (what a thing is, to count it or to go on with it)."""
     return found if of_another in (None, found) else f"{MAYBE}{of_another}"
 
 

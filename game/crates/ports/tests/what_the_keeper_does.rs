@@ -76,7 +76,7 @@ impl Keeper {
 }
 
 #[test]
-#[ignore = "runs once the bodies of base and facts are in"]
+#[ignore = "runs once the bodies of facts are in"]
 fn walkers_and_then_cars_are_made_each_with_a_seed_of_its_own_and_stepped_in_that_order() {
     let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
     let map = CityDraft::drawn(&lattice, &["....................", "===================="])

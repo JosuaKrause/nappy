@@ -96,7 +96,7 @@ func _frame() -> int:
 	return _figure.walking_frame() if _moving else WalkerFigure.STANDING
 
 func _is_a_child() -> bool:
-	return _look.kind() in [ParkPeople.Pose.CHILD, ParkPeople.Pose.CHILD_ON_FOOT]
+	return _look.is_a_child()
 
 func _shape() -> GroundShape:
 	return GroundShape.point(CHILD_SHADOW if _is_a_child() else SHADOW)

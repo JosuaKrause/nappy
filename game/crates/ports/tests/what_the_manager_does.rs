@@ -211,7 +211,7 @@ impl Lent {
 }
 
 #[test]
-#[ignore = "runs once the bodies of base, rows and facts are in"]
+#[ignore = "runs once the bodies of facts are in"]
 fn an_event_is_made_stepped_met_and_let_go_of_by_its_number_alone() {
     let mut lent = Lent::new();
     let row = lent.rows.by_id("dog_walker").expect("a row");

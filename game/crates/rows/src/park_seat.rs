@@ -39,12 +39,12 @@ const DRAWN: &[(&str, Rect)] = &[
 
 /// The ground the foot of the bench facing `way` stands on: what she walks round.
 pub fn foot(way: &str) -> Rect {
-    todo!()
+    of(FEET, way)
 }
 
 /// What the bench facing `way` is drawn over, with somebody on it.
 pub fn drawn(way: &str) -> Rect {
-    todo!()
+    of(DRAWN, way)
 }
 
 /// The middle of the bench on each of its pictures, and on that of the shadow it throws empty.
@@ -58,3 +58,15 @@ pub fn bench_picture(way: &str) -> String {
 pub fn bench_shadow(way: &str) -> String {
     format!("illustrated/long-shadows/bench_{way}")
 }
+
+/// The rect of `table` for `way`, one of `FACES`.
+fn of(table: &[(&str, Rect)], way: &str) -> Rect {
+    table
+        .iter()
+        .find(|(name, _)| *name == way)
+        .expect("a bench faces one of the four ways")
+        .1
+}
+
+#[cfg(test)]
+mod tests;

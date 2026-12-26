@@ -421,10 +421,18 @@ impl Cordon for FakeCordon {
     }
 }
 
-/// Who is in a park. Implemented by `park-people`, asked by `the-cordon`, which sends them home.
+/// Who is in a park. Implemented by `park-people`; asked by `the-cordon`, which sends them home, and by `street-things`, which
+/// draws the benches and the swings nobody is on.
 pub trait ParkFolk {
     /// Those on `ground`: number and place.
     fn people_on(&self, ground: CellRect) -> Vec<(u32, Vec2)>;
+    /// The seats people came to this morning, each by the place of who sits there: a bench's own, a swing's
+    /// `facts::Playground::seat_at()`. A bench among them is not drawn where it stands, nor is that seat of the swings, since
+    /// the picture of who sits there has it, and keeps it once they have got up.
+    fn seats_taken(&self) -> Vec<Vec2>;
+    /// In how many seconds, `after` at the soonest, this one may get up: `after` for all but who swings, who sits on until the
+    /// seat hangs straight down.
+    fn gets_up_in(&self, person: u32, after: f64) -> f64;
     /// This one leaves its place and is the asker's to move from here on; what its picture is made from comes with it.
     fn take(&mut self, person: u32) -> Option<ParkPersonSeen>;
 }
@@ -436,6 +444,8 @@ pub struct ParkPersonSeen {
     pub facing: Vec2,
     /// Which figure, in which coat, doing what.
     pub figure: &'static str,
+    /// A child walks as it is drawn at play, a grown one as the crowd does.
+    pub is_a_child: bool,
     pub coat: base::Color,
     pub doing: &'static str,
     /// Seconds into it.
@@ -614,6 +624,9 @@ impl Page for FakePage {
 #[derive(Clone, Debug, Default)]
 pub struct FakePark {
     pub people: Vec<(u32, ParkPersonSeen)>,
+    pub seats: Vec<Vec2>,
+    /// How long after they are told each of them gets up.
+    pub sits_on: f64,
     pub lengths: Vec<i32>,
     pub laid: Vec<(Cell, Vec<Cell>)>,
 }
@@ -630,6 +643,12 @@ impl ParkFolk for FakePark {
             .iter()
             .map(|(person, seen)| (*person, seen.place));
         all.filter(|(_, at)| is_on(*at)).collect()
+    }
+    fn seats_taken(&self) -> Vec<Vec2> {
+        self.seats.clone()
+    }
+    fn gets_up_in(&self, _person: u32, after: f64) -> f64 {
+        after + self.sits_on
     }
     fn take(&mut self, person: u32) -> Option<ParkPersonSeen> {
         let line = self.people.iter().position(|(here, _)| *here == person)?;

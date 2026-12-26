@@ -38,6 +38,7 @@ mkdir -p built/rust built/typescript
 (cd ../.. && uv run python trials/rust-and-typescript/make_pictures.py)
 cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/walk.wasm" built/rust/walk.wasm
 cp data/slice.bin built/slice.bin
+python3 make_places.py
 cp pages/start.html built/index.html
 bundle shared/start.ts built/start.js
 for page in rust typescript; do

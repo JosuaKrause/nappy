@@ -60,66 +60,66 @@ crowd	Field	eccentricity	calls	1	src/crowd/crowd_excitement.gd:172	base::field::
 an-event	Field	falloff	calls	1	src/events/simulation/behaviours/event_bump.gd:161	base::field::falloff
 crowd	Field	falloff	calls	2	src/crowd/crowd_excitement.gd:245	base::field::falloff
 crowd	Field	scale	calls	1	src/crowd/crowd_excitement.gd:172	base::field::scale
-frame-figures	FrameTiming	BUCKET_NAMES	reads	6	src/telemetry/frame_ledger.gd:133	base::Bucket::name
+frame-figures	FrameTiming	BUCKET_NAMES	reads	6	src/telemetry/frame_ledger.gd:137	base::Bucket::name
 frame-figures	FrameTiming	CROWD	reads	2	src/telemetry/frame_record_timing.gd:19	base::Bucket::Crowd
 screens	FrameTiming	CUES	reads	2	src/ui/danger_edge.gd:124
-frame-figures	FrameTiming	DRAW	reads	2	src/telemetry/frame_ledger.gd:124	base::Bucket::Draw
+frame-figures	FrameTiming	DRAW	reads	2	src/telemetry/frame_ledger.gd:128	base::Bucket::Draw
 atlas-and-ground	FrameTiming	DRAW_KIND_META	reads	1	src/city/scenery_region.gd:13	paint::DrawList::count_as
 controls	FrameTiming	DRAW_KIND_META	reads	1	src/ui/touch_controls.gd:335	away: a node
 figures	FrameTiming	DRAW_KIND_META	reads	1	src/player/hints/thought_bubble.gd:92	paint::DrawList::count_as
-frame-figures	FrameTiming	DRAW_KIND_META	reads	1	src/telemetry/frame_recorder.gd:220	paint::DrawList::count_as
+frame-figures	FrameTiming	DRAW_KIND_META	reads	1	src/telemetry/frame_recorder.gd:225	paint::DrawList::count_as
 houses	FrameTiming	DRAW_KIND_META	reads	1	src/city/building.gd:2439	paint::DrawList::count_as
 screens	FrameTiming	DRAW_KIND_META	reads	4	src/ui/danger_edge.gd:93	maybe: paint::DrawList::count_as
 shadows	FrameTiming	DRAW_KIND_META	reads	2	src/city/building_shadows.gd:138	paint::DrawList::count_as
 screens	FrameTiming	Draw.BADGES	reads	1	src/ui/danger_edge.gd:93
 frame-figures	FrameTiming	Draw.CROWD	reads	1	src/telemetry/frame_record_timing.gd:27	base::DrawKind::Crowd
-frame-figures	FrameTiming	Draw.EVENTS	reads	1	src/telemetry/frame_recorder.gd:214	base::DrawKind::Events
+frame-figures	FrameTiming	Draw.EVENTS	reads	1	src/telemetry/frame_recorder.gd:219	base::DrawKind::Events
 controls	FrameTiming	Draw.OTHER	reads	1	src/ui/touch_controls.gd:335	base::DrawKind::Other
 figures	FrameTiming	Draw.OTHER	reads	1	src/player/hints/thought_bubble.gd:92	base::DrawKind::Other
-frame-figures	FrameTiming	Draw.OTHER	reads	1	src/telemetry/frame_recorder.gd:219	base::DrawKind::Other
+frame-figures	FrameTiming	Draw.OTHER	reads	1	src/telemetry/frame_recorder.gd:224	base::DrawKind::Other
 screens	FrameTiming	Draw.OTHER	reads	3	src/ui/home_arrow.gd:77	base::DrawKind::Other
-frame-figures	FrameTiming	Draw.PLAYER	reads	1	src/telemetry/frame_recorder.gd:216	base::DrawKind::Player
+frame-figures	FrameTiming	Draw.PLAYER	reads	1	src/telemetry/frame_recorder.gd:221	base::DrawKind::Player
 atlas-and-ground	FrameTiming	Draw.SCENERY	reads	1	src/city/scenery_region.gd:13	base::DrawKind::Scenery
-frame-figures	FrameTiming	Draw.SCENERY	reads	1	src/telemetry/frame_recorder.gd:212	base::DrawKind::Scenery
+frame-figures	FrameTiming	Draw.SCENERY	reads	1	src/telemetry/frame_recorder.gd:217	base::DrawKind::Scenery
 houses	FrameTiming	Draw.SCENERY	reads	1	src/city/building.gd:2439	base::DrawKind::Scenery
 shadows	FrameTiming	Draw.SCENERY	reads	2	src/city/building_shadows.gd:138	base::DrawKind::Scenery
 an-event	FrameTiming	EVENTS	reads	1	src/events/simulation/event_instance.gd:727
 the-event-manager	FrameTiming	EVENTS	reads	1	src/events/simulation/event_manager.gd:673
 her	FrameTiming	INFLUENCE	reads	1	src/player/baby.gd:253	base::Bucket::Influence
 houses	FrameTiming	Job.BUILDING	reads	1	src/city/building.gd:989	away: timed from outside
-atlas-and-ground	FrameTiming	Job.DECAL	reads	1	src/city/scenery_residency.gd:192	away: timed from outside
-atlas-and-ground	FrameTiming	Job.GROUND	reads	3	src/city/scenery_residency.gd:213	away: timed from outside
-atlas-and-ground	FrameTiming	Job.GUARD	reads	3	src/city/scenery_residency.gd:147	away: timed from outside
-atlas-and-ground	FrameTiming	Job.SHADOW	reads	1	src/city/scenery_residency.gd:177	away: timed from outside
-frame-figures	FrameTiming	PHYSICS_REST	reads	1	src/telemetry/frame_ledger.gd:187	base::Bucket::PhysicsRest
-frame-figures	FrameTiming	PHYSICS_TAIL	reads	1	src/telemetry/frame_ledger.gd:193	base::Bucket::PhysicsTail
-frame-figures	FrameTiming	PROCESS_REST	reads	2	src/telemetry/frame_ledger.gd:118	base::Bucket::ProcessRest
-frame-figures	FrameTiming	RENDER	reads	1	src/telemetry/frame_ledger.gd:211	base::Bucket::Render
+atlas-and-ground	FrameTiming	Job.DECAL	reads	1	src/city/scenery_residency.gd:196	away: timed from outside
+atlas-and-ground	FrameTiming	Job.GROUND	reads	3	src/city/scenery_residency.gd:217	away: timed from outside
+atlas-and-ground	FrameTiming	Job.GUARD	reads	3	src/city/scenery_residency.gd:151	away: timed from outside
+atlas-and-ground	FrameTiming	Job.SHADOW	reads	1	src/city/scenery_residency.gd:181	away: timed from outside
+frame-figures	FrameTiming	PHYSICS_REST	reads	1	src/telemetry/frame_ledger.gd:191	base::Bucket::PhysicsRest
+frame-figures	FrameTiming	PHYSICS_TAIL	reads	1	src/telemetry/frame_ledger.gd:197	base::Bucket::PhysicsTail
+frame-figures	FrameTiming	PROCESS_REST	reads	2	src/telemetry/frame_ledger.gd:122	base::Bucket::ProcessRest
+frame-figures	FrameTiming	RENDER	reads	1	src/telemetry/frame_ledger.gd:215	base::Bucket::Render
 resistance	FrameTiming	RESISTANCE	reads	3	src/resistance/resistance_director.gd:413
-frame-figures	FrameTiming	RIG	reads	1	src/telemetry/frame_ledger.gd:351	base::Bucket::Rig
-atlas-and-ground	FrameTiming	SCENERY	reads	1	src/city/scenery_residency.gd:119	away: timed from outside
-frame-figures	FrameTiming	SCENERY	reads	1	src/telemetry/frame_ledger.gd:167	base::Bucket::Scenery
-frame-figures	FrameTiming	UNIT_DRAW	reads	1	src/telemetry/frame_ledger.gd:347	base::Bucket::UnitDraw
+frame-figures	FrameTiming	RIG	reads	1	src/telemetry/frame_ledger.gd:355	base::Bucket::Rig
+atlas-and-ground	FrameTiming	SCENERY	reads	1	src/city/scenery_residency.gd:122	away: timed from outside
+frame-figures	FrameTiming	SCENERY	reads	1	src/telemetry/frame_ledger.gd:171	base::Bucket::Scenery
+frame-figures	FrameTiming	UNIT_DRAW	reads	1	src/telemetry/frame_ledger.gd:351	base::Bucket::UnitDraw
 the-event-manager	FrameTiming	UNIT_DRAW	reads	1	src/events/simulation/event_manager.gd:750	maybe: base::Bucket::UnitDraw
-frame-figures	FrameTiming	WAIT	reads	3	src/telemetry/frame_ledger.gd:219	base::Bucket::Wait
+frame-figures	FrameTiming	WAIT	reads	3	src/telemetry/frame_ledger.gd:223	base::Bucket::Wait
 frame-figures	FrameTiming	_on	reads writes	4	src/telemetry/frame_record.gd:32	base::FrameTiming::is_on
 frame-figures	FrameTiming	drew	calls	1	src/telemetry/frame_record_timing.gd:27	base::FrameTiming::drew
 an-event	FrameTiming	enter	calls	1	src/events/simulation/event_instance.gd:727	base::FrameTiming::enter
-atlas-and-ground	FrameTiming	enter	calls	1	src/city/scenery_residency.gd:119	base::FrameTiming::enter
+atlas-and-ground	FrameTiming	enter	calls	1	src/city/scenery_residency.gd:122	base::FrameTiming::enter
 frame-figures	FrameTiming	enter	calls	1	src/telemetry/frame_record_timing.gd:19	base::FrameTiming::enter
 her	FrameTiming	enter	calls	1	src/player/baby.gd:253	base::FrameTiming::enter
 resistance	FrameTiming	enter	calls	3	src/resistance/resistance_director.gd:413	base::FrameTiming::enter
 screens	FrameTiming	enter	calls	2	src/ui/danger_edge.gd:124	base::FrameTiming::enter
 the-event-manager	FrameTiming	enter	calls	2	src/events/simulation/event_manager.gd:673	base::FrameTiming::enter
 an-event	FrameTiming	is_on	calls	1	src/events/simulation/event_instance.gd:726	base::FrameTiming::is_on
-atlas-and-ground	FrameTiming	is_on	calls	1	src/city/scenery_residency.gd:116	base::FrameTiming::is_on
+atlas-and-ground	FrameTiming	is_on	calls	1	src/city/scenery_residency.gd:119	base::FrameTiming::is_on
 frame-figures	FrameTiming	is_on	calls	2	src/telemetry/frame_record_timing.gd:15	base::FrameTiming::is_on
 her	FrameTiming	is_on	calls	1	src/player/baby.gd:252	base::FrameTiming::is_on
 resistance	FrameTiming	is_on	calls	3	src/resistance/resistance_director.gd:412	base::FrameTiming::is_on
 screens	FrameTiming	is_on	calls	2	src/ui/danger_edge.gd:123	base::FrameTiming::is_on
 the-event-manager	FrameTiming	is_on	calls	2	src/events/simulation/event_manager.gd:672	base::FrameTiming::is_on
 an-event	FrameTiming	leave	calls	1	src/events/simulation/event_instance.gd:729	base::FrameTiming::leave
-atlas-and-ground	FrameTiming	leave	calls	1	src/city/scenery_residency.gd:253	base::FrameTiming::leave
+atlas-and-ground	FrameTiming	leave	calls	1	src/city/scenery_residency.gd:257	base::FrameTiming::leave
 frame-figures	FrameTiming	leave	calls	1	src/telemetry/frame_record_timing.gd:23	base::FrameTiming::leave
 her	FrameTiming	leave	calls	1	src/player/baby.gd:255	base::FrameTiming::leave
 resistance	FrameTiming	leave	calls	3	src/resistance/resistance_director.gd:415	base::FrameTiming::leave
@@ -131,10 +131,10 @@ her	FrameTiming	new	makes	1	src/player/baby.gd:151	base::NoFrameTiming
 resistance	FrameTiming	new	makes	1	src/resistance/resistance_director.gd:270	base::NoFrameTiming
 screens	FrameTiming	new	makes	2	src/ui/danger_edge.gd:62	base::NoFrameTiming
 street-things	FrameTiming	new	makes	1	src/city/city.gd:171	away: timed from outside
-atlas-and-ground	FrameTiming	scenery_deferred_begins	calls	1	src/city/scenery_residency.gd:258	away: timed from outside
-atlas-and-ground	FrameTiming	scenery_deferred_ends	calls	1	src/city/scenery_residency.gd:260	away: timed from outside
-atlas-and-ground	FrameTiming	scenery_job	calls	7	src/city/scenery_residency.gd:147	away: timed from outside
-atlas-and-ground	FrameTiming	scenery_update	calls	1	src/city/scenery_residency.gd:251	away: timed from outside
+atlas-and-ground	FrameTiming	scenery_deferred_begins	calls	1	src/city/scenery_residency.gd:262	away: timed from outside
+atlas-and-ground	FrameTiming	scenery_deferred_ends	calls	1	src/city/scenery_residency.gd:264	away: timed from outside
+atlas-and-ground	FrameTiming	scenery_job	calls	7	src/city/scenery_residency.gd:151	away: timed from outside
+atlas-and-ground	FrameTiming	scenery_update	calls	1	src/city/scenery_residency.gd:255	away: timed from outside
 houses	FrontGrid	bay_width	calls	8	src/city/building.gd:1457	base::FrontGrid::bay_width
 houses	FrontGrid	bays_in	calls	1	src/city/building.gd:1064	base::FrontGrid::bays_in
 houses	FrontGrid	floor_height	calls	6	src/city/building.gd:1530	base::FrontGrid::floor_height
@@ -171,9 +171,9 @@ city-making	GameEnums	BlockPurpose.BIG_BUILDING	reads	4	src/city/city_generator.
 street-things	GameEnums	BlockPurpose.BIG_BUILDING	reads	1	src/city/city.gd:37	base::BlockPurpose::BigBuilding
 city-making	GameEnums	BlockPurpose.BOARDED_UP	reads	1	src/city/city_generator.gd:961	base::BlockPurpose::BoardedUp
 resistance	GameEnums	BlockPurpose.BOARDED_UP	reads	2	src/resistance/happenings.gd:420	base::BlockPurpose::BoardedUp
-street-things	GameEnums	BlockPurpose.BOARDED_UP	reads	1	src/city/city.gd:1903	base::BlockPurpose::BoardedUp
+street-things	GameEnums	BlockPurpose.BOARDED_UP	reads	1	src/city/city.gd:1907	base::BlockPurpose::BoardedUp
 city-making	GameEnums	BlockPurpose.BURNT_OUT	reads	1	src/city/city_generator.gd:965	base::BlockPurpose::BurntOut
-street-things	GameEnums	BlockPurpose.BURNT_OUT	reads	1	src/city/city.gd:1905	base::BlockPurpose::BurntOut
+street-things	GameEnums	BlockPurpose.BURNT_OUT	reads	1	src/city/city.gd:1909	base::BlockPurpose::BurntOut
 city-dressing	GameEnums	BlockPurpose.CIVIC	reads	1	src/city/street_spots.gd:41	base::BlockPurpose::Civic
 city-making	GameEnums	BlockPurpose.CIVIC	reads	2	src/city/city_generator.gd:23	base::BlockPurpose::Civic
 houses	GameEnums	BlockPurpose.CIVIC	reads	5	src/city/building.gd:200	base::BlockPurpose::Civic
@@ -288,7 +288,7 @@ street-judge	GameEnums	TileType.PARK	reads	1	src/events/model/street_rules/park_
 city-dressing	GameEnums	TileType.PLAYGROUND	reads	1	src/city/ground_tiles.gd:138	base::TileType::Playground
 city-making	GameEnums	TileType.PLAYGROUND	reads	1	src/city/city_generator.gd:1090	base::TileType::Playground
 street-judge	GameEnums	TileType.PLAYGROUND	reads	1	src/events/model/street_rules/park_ground_rule.gd:67	base::TileType::Playground
-street-things	GameEnums	TileType.PLAYGROUND	reads	1	src/city/city.gd:1814	base::TileType::Playground
+street-things	GameEnums	TileType.PLAYGROUND	reads	1	src/city/city.gd:1818	base::TileType::Playground
 city-dressing	GameEnums	TileType.QUIET_SQUARE	reads	1	src/city/ground_tiles.gd:149	base::TileType::QuietSquare
 city-dressing	GameEnums	TileType.ROAD	reads	2	src/city/ground_tiles.gd:132	base::TileType::Road
 city-making	GameEnums	TileType.ROAD	reads	2	src/city/street_layout.gd:85	base::TileType::Road
@@ -334,9 +334,9 @@ houses	GroundShape	collision_shape	calls	1	src/city/building.gd:970	ports::Solid
 street-things	GroundShape	collision_shape	calls	2	src/city/prop.gd:127	ports::Solid ports::SolidThings::solid_within
 an-event	GroundShape	distance_to_spine	calls	1	src/events/simulation/event_instance.gd:625	base::GroundShape::distance_to_spine
 street-judge	GroundShape	distance_to_spine	calls	1	src/events/model/walk_ground.gd:79	base::GroundShape::distance_to_spine
-an-event	GroundShape	eccentric_distance	calls	2	src/events/simulation/event_instance.gd:1831	base::GroundShape::eccentric_distance
+an-event	GroundShape	eccentric_distance	calls	2	src/events/simulation/event_instance.gd:1838	base::GroundShape::eccentric_distance
 crowd	GroundShape	eccentric_distance	calls	2	src/crowd/crowd_excitement.gd:241	base::GroundShape::eccentric_distance
-an-event	GroundShape	field_distance	calls	1	src/events/simulation/event_instance.gd:1830	base::GroundShape::field_distance
+an-event	GroundShape	field_distance	calls	1	src/events/simulation/event_instance.gd:1837	base::GroundShape::field_distance
 frame-figures	GroundShape	field_outline	calls	1	src/dev/debug_layers.gd:204	base::GroundShape::field_outline
 frame-figures	GroundShape	field_outline_at	calls	3	src/dev/debug_layers.gd:205	base::GroundShape::field_outline_at
 an-event	GroundShape	is_rect	calls	1	src/events/simulation/event_instance.gd:624	base::GroundShape::is_rect
@@ -354,7 +354,7 @@ closures-and-regions	GroundShape	point	calls	1	src/routes/region_planner.gd:661	
 crowd	GroundShape	point	calls	2	src/crowd/lane_strategy.gd:150	base::GroundShape::point
 event-looks	GroundShape	point	calls	1	src/events/simulation/views/event_look.gd:443	base::GroundShape::point
 her	GroundShape	point	calls	2	src/player/stroller.gd:247	base::GroundShape::point
-park-people	GroundShape	point	calls	1	src/city/park_figure.gd:153	base::GroundShape::point
+park-people	GroundShape	point	calls	1	src/city/park_figure.gd:175	base::GroundShape::point
 seals	GroundShape	point	calls	1	src/routes/seal_planner.gd:1347	base::GroundShape::point
 street-judge	GroundShape	point	calls	1	src/events/model/walk_ground.gd:206	base::GroundShape::point
 street-things	GroundShape	point	calls	7	src/city/crossing_light.gd:79	base::GroundShape::point
@@ -365,8 +365,8 @@ picture-tables	GroundShape	reach	calls	1	src/events/simulation/event_footprints.
 street-judge	GroundShape	reach	calls	5	src/events/model/walk_ground.gd:184	base::GroundShape::reach
 city-dressing	GroundShape	rect	calls	2	src/city/garbage_sacks.gd:148	base::GroundShape::rect
 houses	GroundShape	rect	calls	1	src/city/building.gd:969	base::GroundShape::rect
-park-people	GroundShape	rect	calls	1	src/city/park_figure.gd:150	base::GroundShape::rect
-street-things	GroundShape	rect	calls	3	src/city/city.gd:1685	base::GroundShape::rect
+park-people	GroundShape	rect	calls	1	src/city/park_figure.gd:172	base::GroundShape::rect
+street-things	GroundShape	rect	calls	3	src/city/city.gd:1689	base::GroundShape::rect
 houses	GroundShape	rect_half_extents	calls	1	src/city/building.gd:971	base::GroundShape::rect_half_extents
 street-judge	GroundShape	rect_half_extents	calls	1	src/events/model/walk_ground.gd:102	base::GroundShape::rect_half_extents
 an-event	GroundShape	rounding_radius	calls	2	src/events/simulation/event_instance.gd:624	base::GroundShape::rounding_radius
@@ -380,7 +380,7 @@ street-things	GroundShape	segment	calls	1	src/routes/closure_marker.gd:150	base:
 event-looks	GroundShape	shadow_outline	calls	2	src/events/simulation/views/event_look.gd:546	base::GroundShape::shadow_outline
 frame-figures	GroundShape	shadow_outline	calls	1	src/dev/debug_layers.gd:436	base::GroundShape::shadow_outline
 her	GroundShape	shadow_outline	calls	1	src/player/stroller.gd:1350	base::GroundShape::shadow_outline
-park-people	GroundShape	shadow_outline	calls	2	src/city/park_figure.gd:150	base::GroundShape::shadow_outline
+park-people	GroundShape	shadow_outline	calls	2	src/city/park_figure.gd:172	base::GroundShape::shadow_outline
 street-things	GroundShape	shadow_outline	calls	2	src/city/prop.gd:214	base::GroundShape::shadow_outline
 the-cordon	GroundShape	shadow_outline	calls	2	src/resistance/cordon_officer.gd:176	base::GroundShape::shadow_outline
 event-looks	GroundShape	shadow_ovals	calls	3	src/events/simulation/views/event_look.gd:443	base::GroundShape::shadow_ovals
@@ -388,7 +388,7 @@ figures	GroundShape	shadow_ovals	calls	1	src/crowd/agent_look.gd:129	base::Groun
 her	GroundShape	shadow_ovals	calls	2	src/player/stroller.gd:655	base::GroundShape::shadow_ovals
 street-things	GroundShape	shadow_ovals	calls	4	src/city/crossing_light.gd:79	base::GroundShape::shadow_ovals
 an-event	GroundShape	spine_half_length	calls	1	src/events/simulation/behaviours/event_car_driving.gd:501	base::GroundShape::spine_half_length
-event-looks	GroundShape	spine_half_length	calls	1	src/events/simulation/views/event_look.gd:820	base::GroundShape::spine_half_length
+event-looks	GroundShape	spine_half_length	calls	1	src/events/simulation/views/event_look.gd:823	base::GroundShape::spine_half_length
 frame-figures	GroundShape	spine_half_length	calls	1	src/dev/debug_layers.gd:200	base::GroundShape::spine_half_length
 street-judge	GroundShape	spine_half_length	calls	3	src/events/model/walk_ground.gd:92	base::GroundShape::spine_half_length
 an-event	GroundShape	tiles_under	calls	1	src/events/simulation/behaviours/event_barrier_post.gd:133	base::GroundShape::tiles_under
@@ -429,7 +429,7 @@ screens	Palette	BUTTON_SYMBOL	reads	2	src/ui/mode_button.gd:186	base::palette::B
 figures	Palette	CAR_PAINT	reads	1	src/crowd/car_look.gd:218	base::palette::CAR_PAINT
 screens	Palette	CHALK_DONE	reads	1	src/ui/day_summary.gd:104	base::palette::CHALK_DONE
 figures	Palette	COATS	reads	1	src/crowd/walker_look.gd:162	base::palette::COATS
-park-people	Palette	COATS	reads	2	src/city/park_people.gd:291	base::palette::COATS
+park-people	Palette	COATS	reads	2	src/city/park_people.gd:311	base::palette::COATS
 escape-building	Palette	ESCAPE_BASEMENT_GLOOM	reads	1	src/interior/interior_scene.gd:378	base::palette::ESCAPE_BASEMENT_GLOOM
 escape-building	Palette	ESCAPE_EMERGENCY_RED	reads	1	src/interior/interior_scene.gd:376	base::palette::ESCAPE_EMERGENCY_RED
 escape-building	Palette	ESCAPE_FLASH_LIGHT	reads	1	src/interior/interior_scene.gd:380	base::palette::ESCAPE_FLASH_LIGHT
@@ -458,7 +458,7 @@ screens	Palette	OUTLINE	reads	6	src/ui/danger_edge.gd:241	base::palette::OUTLINE
 atlas-and-ground	Palette	ROUTE_KERB_TINT	reads	1	src/visuals/ground_layers.gd:315	base::palette::ROUTE_KERB_TINT
 crowd	Palette	SHADOW	reads	1	src/crowd/crowd_agent.gd:365	base::palette::SHADOW
 her	Palette	SHADOW	reads	1	src/player/stroller.gd:1350	base::palette::SHADOW
-park-people	Palette	SHADOW	reads	2	src/city/park_figure.gd:150	base::palette::SHADOW
+park-people	Palette	SHADOW	reads	2	src/city/park_figure.gd:172	base::palette::SHADOW
 picture-tables	Palette	SHADOW	reads	1	src/events/simulation/views/event_drawer.gd:121	base::palette::SHADOW
 street-things	Palette	SHADOW	reads	6	src/city/city.gd:634	base::palette::SHADOW
 the-cordon	Palette	SHADOW	reads	2	src/resistance/cordon_officer.gd:176	base::palette::SHADOW
@@ -475,20 +475,20 @@ houses	Palette	building_wall	calls	1	src/city/building.gd:1535	base::palette::bu
 houses	Palette	burnt	calls	1	src/city/building.gd:1671	base::palette::burnt
 houses	Palette	burnt_wall	calls	1	src/city/building.gd:1537	base::palette::burnt_wall
 houses	Palette	her_wall	calls	1	src/city/building.gd:1535	base::palette::her_wall
-an-event	PursuitSpec	Start.ARRIVES_CHASING	reads	1	src/events/simulation/behaviours/event_pursuit.gd:331	rows::Start::ArrivesChasing
+an-event	PursuitSpec	Start.ARRIVES_CHASING	reads	1	src/events/simulation/behaviours/event_pursuit.gd:343	rows::Start::ArrivesChasing
 the-event-manager	PursuitSpec	Start.ARRIVES_CHASING	reads	1	src/events/simulation/event_spawner.gd:351	rows::Start::ArrivesChasing
-an-event	PursuitSpec	Start.CHARGES_AT_ONCE	reads	2	src/events/simulation/behaviours/event_pursuit.gd:332	rows::Start::ChargesAtOnce
-an-event	PursuitSpec	Start.NOTICES	reads	1	src/events/simulation/behaviours/event_pursuit.gd:329	rows::Start::Notices
-an-event	PursuitSpec	Start.SETS_OFF_BESIDE_HER	reads	5	src/events/simulation/behaviours/event_pursuit.gd:231	rows::Start::SetsOffBesideHer
+an-event	PursuitSpec	Start.CHARGES_AT_ONCE	reads	2	src/events/simulation/behaviours/event_pursuit.gd:344	rows::Start::ChargesAtOnce
+an-event	PursuitSpec	Start.NOTICES	reads	1	src/events/simulation/behaviours/event_pursuit.gd:341	rows::Start::Notices
+an-event	PursuitSpec	Start.SETS_OFF_BESIDE_HER	reads	5	src/events/simulation/behaviours/event_pursuit.gd:233	rows::Start::SetsOffBesideHer
 an-event	PursuitSpec	is_drawn_over_the_street	calls	1	src/events/simulation/event_instance.gd:919	rows::PursuitSpec::is_drawn_over_the_street
-an-event	PursuitSpec	speed	calls	1	src/events/simulation/behaviours/event_pursuit.gd:166	rows::PursuitSpec::speed
-an-event	PursuitSpec	standoff	calls	1	src/events/simulation/event_instance.gd:1642	base::standoff
-an-event	PursuitSpec	stands_for_its_notice	calls	1	src/events/simulation/event_instance.gd:1570	rows::PursuitSpec::stands_for_its_notice
+an-event	PursuitSpec	speed	calls	1	src/events/simulation/behaviours/event_pursuit.gd:168	rows::PursuitSpec::speed
+an-event	PursuitSpec	standoff	calls	1	src/events/simulation/event_instance.gd:1649	base::standoff
+an-event	PursuitSpec	stands_for_its_notice	calls	1	src/events/simulation/event_instance.gd:1577	rows::PursuitSpec::stands_for_its_notice
 an-event	PursuitSpec	stop_excitement	calls	4	src/events/simulation/behaviours/event_officer.gd:86	rows::PursuitSpec::stop_excitement
-an-event	PursuitSpec	take	calls	3	src/events/simulation/behaviours/event_grab.gd:77	rows::PursuitSpec::take
+an-event	PursuitSpec	take	calls	3	src/events/simulation/behaviours/event_grab.gd:78	rows::PursuitSpec::take
 picture-tables	PursuitSpec	take	calls	1	src/events/simulation/event_footprints.gd:69	rows::PursuitSpec::take
-an-event	PursuitSpec	walk_speed	calls	2	src/events/simulation/behaviours/event_pursuit.gd:353	rows::PursuitSpec::walk_speed
-an-event	PursuitSpec	warns_for	calls	2	src/events/simulation/event_instance.gd:1594	rows::PursuitSpec::warns_for
+an-event	PursuitSpec	walk_speed	calls	2	src/events/simulation/behaviours/event_pursuit.gd:365	rows::PursuitSpec::walk_speed
+an-event	PursuitSpec	warns_for	calls	2	src/events/simulation/event_instance.gd:1601	rows::PursuitSpec::warns_for
 city-dressing	RectBuckets	near	calls	4	src/city/taken_ground.gd:67	base::RectBuckets::near
 dawn-draws	RectBuckets	near	calls	1	src/events/model/day_units.gd:123	base::RectBuckets::near
 street-judge	RectBuckets	near	calls	3	src/events/model/street_rules/route_line_ground.gd:180	base::RectBuckets::near
@@ -515,7 +515,7 @@ street-things	RunTrace	new	makes	1	src/city/city.gd:152	base::RunTrace::new
 the-cordon	RunTrace	new	makes	1	src/resistance/park_cordon.gd:314	base::RunTrace::new
 the-event-manager	RunTrace	new	makes	1	src/city/poster_walls.gd:126	base::RunTrace::new
 the-run-log	RunTrace	new	makes	2	src/telemetry/run_session.gd:32	base::RunTrace::new
-an-event	RunTrace	note	calls	2	src/events/simulation/behaviours/event_grab.gd:160	base::RunTrace::note
+an-event	RunTrace	note	calls	2	src/events/simulation/behaviours/event_grab.gd:178	base::RunTrace::note
 closures-and-regions	RunTrace	note	calls	1	src/routes/closure_planner.gd:88	base::RunTrace::note
 dawn-phases	RunTrace	note	calls	1	src/events/model/dawn_context.gd:263	base::RunTrace::note
 day-flow	RunTrace	note	calls	1	src/run/day_director.gd:315	base::RunTrace::note
@@ -527,7 +527,7 @@ street-things	RunTrace	note	calls	2	src/city/city.gd:1491	base::RunTrace::note
 the-cordon	RunTrace	note	calls	9	src/resistance/park_cordon.gd:548	base::RunTrace::note
 the-event-manager	RunTrace	note	calls	24	src/city/poster_walls.gd:222	base::RunTrace::note
 the-run-log	RunTrace	purpose	calls	1	src/telemetry/telemetry_observer.gd:620	base::run_trace::purpose
-an-event	RunTrace	tile	calls	2	src/events/simulation/behaviours/event_grab.gd:161	base::run_trace::tile
+an-event	RunTrace	tile	calls	2	src/events/simulation/behaviours/event_grab.gd:179	base::run_trace::tile
 closures-and-regions	RunTrace	tile	calls	5	src/routes/closure_planner.gd:186	base::run_trace::tile
 dawn-phases	RunTrace	tile	calls	4	src/events/model/dawn_phases/dawn_roadblocks.gd:46	base::run_trace::tile
 frame-figures	RunTrace	tile	calls	1	src/telemetry/frame_watch.gd:131	base::run_trace::tile
@@ -567,7 +567,7 @@ dawn-draws	StreetLattice	block_rect	calls	1	src/events/model/day_units.gd:227	ba
 day-flow	StreetLattice	block_rect	calls	1	src/day/opening_shot.gd:101	base::StreetLattice::block_rect
 hints	StreetLattice	block_rect	calls	1	src/player/hints/way_to_park_watcher.gd:76	base::StreetLattice::block_rect
 city-making	StreetLattice	block_size	calls	2	src/city/city_generator.gd:157	base::StreetLattice::block_size
-park-people	StreetLattice	block_size	calls	2	src/city/park_people.gd:125	base::StreetLattice::block_size
+park-people	StreetLattice	block_size	calls	2	src/city/park_people.gd:133	base::StreetLattice::block_size
 street-things	StreetLattice	block_size	calls	3	src/city/city.gd:1298	base::StreetLattice::block_size
 city-making	StreetLattice	blocks_rect	calls	4	src/city/city_generator.gd:731	base::StreetLattice::blocks_rect
 escape-building	StreetLattice	blocks_rect	calls	1	src/finale/finale_planner.gd:321	base::StreetLattice::blocks_rect
@@ -712,7 +712,7 @@ city-making	StreetSection	is_road	calls	2	src/city/street_layout.gd:80	base::Str
 crowd	StreetSection	is_road	calls	2	src/crowd/crowd_pockets.gd:184	base::StreetSection::is_road
 routes	StreetSection	is_road	calls	1	src/routes/route_tree.gd:1008	base::StreetSection::is_road
 street-judge	StreetSection	is_road	calls	1	src/events/model/street_rules/route_sidewalk_rule.gd:294	base::StreetSection::is_road
-street-things	StreetSection	is_road	calls	1	src/city/city.gd:2302	base::StreetSection::is_road
+street-things	StreetSection	is_road	calls	1	src/city/city.gd:2317	base::StreetSection::is_road
 the-event-manager	StreetSection	is_road	calls	2	src/events/simulation/pending_warning.gd:239	base::StreetSection::is_road
 the-run-log	StreetSection	is_road	calls	1	src/telemetry/telemetry_observer.gd:601	base::StreetSection::is_road
 an-event	StreetSection	lane	calls	5	src/events/simulation/behaviours/event_car_driving.gd:449	base::StreetSection::lane
@@ -778,7 +778,7 @@ city-making	StreetSection	start_of	calls	3	src/city/city_generator.gd:664	base::
 crowd	StreetSection	start_of	calls	6	src/crowd/streets_coming_in.gd:122	base::StreetSection::start_of
 dawn-phases	StreetSection	start_of	calls	2	src/events/model/mast_sites.gd:187	base::StreetSection::start_of
 escape-building	StreetSection	start_of	calls	1	src/finale/finale_planner.gd:345	base::StreetSection::start_of
-street-things	StreetSection	start_of	calls	1	src/city/city.gd:2302	base::StreetSection::start_of
+street-things	StreetSection	start_of	calls	1	src/city/city.gd:2317	base::StreetSection::start_of
 the-event-manager	StreetSection	start_of	calls	1	src/events/simulation/pending_warning.gd:241	base::StreetSection::start_of
 the-run-log	StreetSection	start_of	calls	1	src/telemetry/telemetry_map.gd:222	base::StreetSection::start_of
 an-event	StreetSection	start_px	calls	1	src/events/simulation/way_on.gd:449	base::StreetSection::start_px
@@ -825,16 +825,16 @@ the-event-manager	TileAxis	index_at	calls	1	src/events/simulation/pending_warnin
 city-dressing	TileAxis	middle_of	calls	1	src/city/street_trees.gd:318	base::TileAxis::middle_of
 crowd	TileAxis	middle_of	calls	4	src/crowd/crowd.gd:711	base::TileAxis::middle_of
 an-event	TileAxis	size_of	calls	1	src/events/simulation/way_on.gd:423	base::TileAxis::size_of
-atlas-and-ground	TileAxis	size_of	calls	2	src/city/scenery_ground.gd:208	base::TileAxis::size_of
+atlas-and-ground	TileAxis	size_of	calls	2	src/city/scenery_ground.gd:202	base::TileAxis::size_of
 crowd	TileAxis	size_of	calls	1	src/crowd/walker_strategy.gd:805	base::TileAxis::size_of
 the-event-manager	TileAxis	size_of	calls	2	src/events/simulation/pending_warning.gd:276	base::TileAxis::size_of
-atlas-and-ground	TileAxis	start_of	calls	2	src/city/scenery_ground.gd:208	base::TileAxis::start_of
+atlas-and-ground	TileAxis	start_of	calls	2	src/city/scenery_ground.gd:202	base::TileAxis::start_of
 street-things	TileAxis	start_of	calls	4	src/city/city.gd:1211	base::TileAxis::start_of
 the-event-manager	TileAxis	start_of	calls	3	src/events/simulation/pending_warning.gd:275	base::TileAxis::start_of
 an-event	TileGrid	axis	calls	1	src/events/simulation/way_on.gd:412	base::TileGrid::axis
 city-dressing	TileGrid	axis	calls	1	src/city/street_trees.gd:318	base::TileGrid::axis
 the-event-manager	TileGrid	axis	calls	1	src/events/simulation/pending_warning.gd:271	base::TileGrid::axis
-atlas-and-ground	TileGrid	columns	calls	2	src/city/scenery_ground.gd:208	base::TileGrid::columns
+atlas-and-ground	TileGrid	columns	calls	2	src/city/scenery_ground.gd:202	base::TileGrid::columns
 street-things	TileGrid	columns	calls	1	src/city/city.gd:1210	base::TileGrid::columns
 finding-the-way	TileGrid	least_tile	calls	2	src/world/navigator.gd:42	base::TileGrid::least_tile
 dawn-phases	TileGrid	middle_of	calls	1	src/events/model/roads_to_a_front.gd:193	base::TileGrid::middle_of
@@ -843,26 +843,27 @@ crowd	TileGrid	most_tiles_in	calls	3	src/crowd/car_strategy.gd:1057	base::TileGr
 finding-the-way	TileGrid	most_tiles_in	calls	2	src/world/spawn_siting.gd:424	base::TileGrid::most_tiles_in
 resistance	TileGrid	most_tiles_in	calls	1	src/resistance/resistance_director.gd:1127	base::TileGrid::most_tiles_in
 the-event-manager	TileGrid	most_tiles_in	calls	1	src/events/simulation/walk_siting.gd:405	base::TileGrid::most_tiles_in
-atlas-and-ground	TileGrid	rect_of	calls	1	src/city/scenery_ground.gd:122	base::TileGrid::rect_of
+atlas-and-ground	TileGrid	rect_of	calls	2	src/city/scenery_ground.gd:78	base::TileGrid::rect_of
 crowd	TileGrid	rect_of	calls	4	src/crowd/car_free_start.gd:44	base::TileGrid::rect_of
 dawn-draws	TileGrid	rect_of	calls	1	src/events/model/day_units.gd:63	base::TileGrid::rect_of
 day-flow	TileGrid	rect_of	calls	2	src/day/opening_shot.gd:101	base::TileGrid::rect_of
 frame-figures	TileGrid	rect_of	calls	1	src/dev/debug_layers.gd:393	base::TileGrid::rect_of
 shadows	TileGrid	rect_of	calls	5	src/city/building_shadows.gd:184	base::TileGrid::rect_of
-water-and-edge	TileGrid	rect_of	calls	2	src/city/sea_wall_splash.gd:60	base::TileGrid::rect_of
-atlas-and-ground	TileGrid	rows	calls	2	src/city/scenery_ground.gd:210	base::TileGrid::rows
-street-things	TileGrid	rows	calls	2	src/city/city.gd:2284	base::TileGrid::rows
+atlas-and-ground	TileGrid	rows	calls	2	src/city/scenery_ground.gd:204	base::TileGrid::rows
+street-things	TileGrid	rows	calls	2	src/city/city.gd:2299	base::TileGrid::rows
 the-cordon	TileGrid	size_beyond	calls	1	src/resistance/park_cordon.gd:602	base::TileGrid::size_beyond
-atlas-and-ground	TileGrid	size_of	calls	1	src/city/scenery_water.gd:42	base::TileGrid::size_of
+atlas-and-ground	TileGrid	size_of	calls	1	src/city/scenery_water.gd:40	base::TileGrid::size_of
 city-dressing	TileGrid	size_of	calls	4	src/city/garbage_sacks.gd:281	base::TileGrid::size_of
 hints	TileGrid	size_of	calls	1	src/player/hints/far_sidewalk.gd:298	base::TileGrid::size_of
 resistance	TileGrid	size_of	calls	2	src/resistance/resistance_director.gd:1455	base::TileGrid::size_of
 shadows	TileGrid	size_of	calls	2	src/city/roof_shadows.gd:127	base::TileGrid::size_of
+water-and-edge	TileGrid	size_of	calls	1	src/city/sea_wall_splash.gd:51	base::TileGrid::size_of
 an-event	TileGrid	span_from	calls	2	src/events/simulation/way_on.gd:561	base::TileGrid::span_from
-atlas-and-ground	TileGrid	start_of	calls	2	src/city/scenery_ground.gd:134	base::TileGrid::start_of
+atlas-and-ground	TileGrid	start_of	calls	2	src/city/scenery_ground.gd:128	base::TileGrid::start_of
 dawn-phases	TileGrid	start_of	calls	2	src/events/model/roads_to_a_front.gd:194	base::TileGrid::start_of
 shadows	TileGrid	start_of	calls	4	src/city/building_shadows.gd:190	base::TileGrid::start_of
-atlas-and-ground	TileGrid	tile_at	calls	2	src/city/scenery_ground.gd:131	base::TileGrid::tile_at
+water-and-edge	TileGrid	start_of	calls	1	src/city/sea_wall_splash.gd:51	base::TileGrid::start_of
+atlas-and-ground	TileGrid	tile_at	calls	2	src/city/scenery_ground.gd:125	base::TileGrid::tile_at
 city-dressing	TileGrid	tile_at	calls	2	src/city/street_fixture_plan.gd:213	base::TileGrid::tile_at
 dawn-phases	TileGrid	tile_at	calls	1	src/events/model/roadblock_pieces.gd:59	base::TileGrid::tile_at
 shadows	TileGrid	tile_at	calls	4	src/city/building_shadows.gd:123	base::TileGrid::tile_at
@@ -916,7 +917,7 @@ frame-figures	Tuning	CAR_STRIKE_MIN_SPEED	reads	1	src/dev/debug_layers.gd:469	ba
 crowd	Tuning	CAR_TURN_SPEED	reads	4	src/crowd/car_strategy.gd:457	base::tuning::CAR_TURN_SPEED
 figures	Tuning	CAR_TURN_SPEED	reads	1	src/crowd/car_look.gd:89	base::tuning::CAR_TURN_SPEED
 crowd	Tuning	CAR_ZEBRA_SIGHT	reads	6	src/crowd/car_strategy.gd:595	base::tuning::CAR_ZEBRA_SIGHT
-an-event	Tuning	CHAT_EXCITEMENT	reads	1	src/events/simulation/event_instance.gd:1706	base::tuning::CHAT_EXCITEMENT
+an-event	Tuning	CHAT_EXCITEMENT	reads	1	src/events/simulation/event_instance.gd:1713	base::tuning::CHAT_EXCITEMENT
 the-event-manager	Tuning	CHAT_EXCITEMENT	reads	1	src/events/simulation/checkpoint_controller.gd:225	base::tuning::CHAT_EXCITEMENT
 dawn-phases	Tuning	CHECKPOINT_EVENT_GAP	reads	1	src/events/model/mast_sites.gd:253	base::tuning::CHECKPOINT_EVENT_GAP
 street-judge	Tuning	CHECKPOINT_EVENT_GAP	reads	1	src/events/model/street_rules/door_clearance_rule.gd:43	base::tuning::CHECKPOINT_EVENT_GAP
@@ -924,7 +925,7 @@ city-dressing	Tuning	CITY_BLOCKS	reads	4	src/city/street_trees.gd:142	base::tuni
 city-making	Tuning	CITY_BLOCKS	reads	21	src/city/city_generator.gd:321	base::tuning::CITY_BLOCKS
 crowd	Tuning	CITY_BLOCKS	reads	6	src/crowd/crowd_field.gd:246	base::tuning::CITY_BLOCKS
 resistance	Tuning	CITY_BLOCKS	reads	4	src/resistance/happenings.gd:413	base::tuning::CITY_BLOCKS
-street-things	Tuning	CLOSURE_BARRIER_DEPTH	reads	4	src/city/city.gd:1760	base::tuning::CLOSURE_BARRIER_DEPTH
+street-things	Tuning	CLOSURE_BARRIER_DEPTH	reads	4	src/city/city.gd:1764	base::tuning::CLOSURE_BARRIER_DEPTH
 the-cordon	Tuning	CLOSURE_BARRIER_DEPTH	reads	1	src/resistance/park_cordon.gd:370	base::tuning::CLOSURE_BARRIER_DEPTH
 resistance	Tuning	COLUMN_SPACING	reads	2	src/resistance/happenings.gd:609	base::tuning::COLUMN_SPACING
 resistance	Tuning	COLUMN_TRUCKS	reads	4	src/resistance/happenings.gd:585	base::tuning::COLUMN_TRUCKS
@@ -992,8 +993,8 @@ the-event-manager	Tuning	PLAYER_BODY_RADIUS	reads	3	src/city/poster_walls.gd:105
 houses	Tuning	POWER_STATION_DAY	reads	1	src/city/building.gd:1846	base::tuning::POWER_STATION_DAY
 routes	Tuning	POWER_STATION_DAY	reads	1	src/routes/route_tree.gd:380	base::tuning::POWER_STATION_DAY
 city-making	Tuning	PRECINCT_BLOCKS	reads	1	src/city/city_generator.gd:355	base::tuning::PRECINCT_BLOCKS
-an-event	Tuning	PURSUIT_MIN_NOTICE	reads	1	src/events/simulation/behaviours/event_pursuit.gd:330	base::tuning::PURSUIT_MIN_NOTICE
-an-event	Tuning	PURSUIT_SHAKEN_OFF	reads	1	src/events/simulation/behaviours/event_pursuit.gd:334	base::tuning::PURSUIT_SHAKEN_OFF
+an-event	Tuning	PURSUIT_MIN_NOTICE	reads	1	src/events/simulation/behaviours/event_pursuit.gd:342	base::tuning::PURSUIT_MIN_NOTICE
+an-event	Tuning	PURSUIT_SHAKEN_OFF	reads	1	src/events/simulation/behaviours/event_pursuit.gd:346	base::tuning::PURSUIT_SHAKEN_OFF
 closures-and-regions	Tuning	REGION_COUNT	reads	2	src/routes/region_planner.gd:404	base::tuning::REGION_COUNT
 screens	Tuning	RESISTANCE_GOAL	reads	1	src/ui/hud.gd:563	base::tuning::RESISTANCE_GOAL
 city-dressing	Tuning	RUN_LENGTH_DAYS	reads	2	src/city/garbage_sacks.gd:328	base::tuning::RUN_LENGTH_DAYS
@@ -1029,11 +1030,11 @@ street-things	Tuning	TILE_SIZE	reads	6	src/city/city.gd:1323	base::tuning::TILE_
 the-cordon	Tuning	TILE_SIZE	reads	9	src/resistance/cordon_tape.gd:29	base::tuning::TILE_SIZE
 the-event-manager	Tuning	TILE_SIZE	reads	27	src/events/simulation/event_director.gd:1294	base::tuning::TILE_SIZE
 the-run-log	Tuning	TILE_SIZE	reads	1	src/telemetry/telemetry_observer.gd:85	base::tuning::TILE_SIZE
-water-and-edge	Tuning	TILE_SIZE	reads	3	src/city/city_edge.gd:60	base::tuning::TILE_SIZE
-atlas-and-ground	Tuning	VIEW_HALF_EXTENT	reads	2	src/city/scenery_residency.gd:102	base::tuning::VIEW_HALF_EXTENT
+water-and-edge	Tuning	TILE_SIZE	reads	2	src/city/city_edge.gd:60	base::tuning::TILE_SIZE
+atlas-and-ground	Tuning	VIEW_HALF_EXTENT	reads	2	src/city/scenery_residency.gd:105	base::tuning::VIEW_HALF_EXTENT
 crowd	Tuning	VIEW_HALF_EXTENT	reads	1	src/crowd/car_strategy.gd:1451	base::tuning::VIEW_HALF_EXTENT
 figures	Tuning	VIEW_HALF_EXTENT	reads	2	src/crowd/pan_timetable.gd:119	base::tuning::VIEW_HALF_EXTENT
-street-things	Tuning	VIEW_HALF_EXTENT	reads	2	src/city/city.gd:2110	base::tuning::VIEW_HALF_EXTENT
+street-things	Tuning	VIEW_HALF_EXTENT	reads	2	src/city/city.gd:2125	base::tuning::VIEW_HALF_EXTENT
 the-event-manager	Tuning	VIEW_HALF_EXTENT	reads	9	src/events/simulation/event_director.gd:1323	base::tuning::VIEW_HALF_EXTENT
 her	Tuning	VIEW_SHAKE_PX	reads	1	src/player/view_shake.gd:36	base::tuning::VIEW_SHAKE_PX
 day-flow	Tuning	WALK_SPEED	reads	3	src/day/door_step_out.gd:98	base::tuning::WALK_SPEED
@@ -1113,7 +1114,7 @@ figures	VehicleFootprint	of	calls	3	src/crowd/car_look.gd:242	base::VehicleFootp
 finding-the-way	VehicleFootprint	of	calls	1	src/world/lane_berth.gd:53	base::VehicleFootprint::of
 frame-figures	VehicleFootprint	of	calls	1	src/dev/debug_layers.gd:461	base::VehicleFootprint::of
 picture-tables	VehicleFootprint	of	calls	1	src/events/simulation/event_footprints.gd:85	base::VehicleFootprint::of
-an-event	VehicleFootprint	on_the_ground	calls	1	src/events/simulation/event_instance.gd:1111	base::VehicleFootprint::on_the_ground
+an-event	VehicleFootprint	on_the_ground	calls	1	src/events/simulation/event_instance.gd:1118	base::VehicleFootprint::on_the_ground
 crowd	VehicleFootprint	on_the_ground	calls	1	src/crowd/long_turn.gd:40	base::VehicleFootprint::on_the_ground
 crowd	VehicleFootprint	place_in_it	calls	1	src/crowd/car_strategy.gd:1269	base::VehicleFootprint::place_in_it
 crowd	VehicleFootprint	reach	calls	3	src/crowd/car_strategy.gd:740	base::VehicleFootprint::reach
@@ -1121,7 +1122,7 @@ finding-the-way	VehicleFootprint	reach	calls	1	src/world/way_past_her.gd:208	bas
 event-looks	VehicleFootprint	seen_from_the_side	calls	1	src/events/simulation/views/modelled_vehicle.gd:83	base::VehicleFootprint::seen_from_the_side
 picture-tables	VehicleFootprint	seen_from_the_side	calls	1	src/events/simulation/event_footprints.gd:25	base::VehicleFootprint::seen_from_the_side
 crowd	VehicleFootprint	shape	calls	2	src/crowd/car_strategy.gd:147	base::VehicleFootprint::shape
-event-looks	VehicleFootprint	southern_reach	calls	3	src/events/simulation/views/event_look.gd:818	base::VehicleFootprint::southern_reach
+event-looks	VehicleFootprint	southern_reach	calls	3	src/events/simulation/views/event_look.gd:821	base::VehicleFootprint::southern_reach
 figures	VehicleFootprint	southern_reach	calls	1	src/crowd/car_look.gd:166	base::VehicleFootprint::southern_reach
 picture-tables	VehicleFootprint	southern_reach	calls	1	src/events/simulation/event_footprints.gd:185	base::VehicleFootprint::southern_reach
 crowd	VehicleFootprint	stop_line_setback	calls	2	src/crowd/crowd.gd:1257	base::VehicleFootprint::stop_line_setback
@@ -1164,7 +1165,7 @@ resistance	AttemptSpendState	scar_position	calls	1	src/resistance/resistance_dir
 houses	AttemptSpendState	scar_positions	calls	1	src/city/city_fronts.gd:75	facts::AttemptSpendState::scar_positions
 the-event-manager	AttemptSpendState	scars	calls	1	src/events/simulation/day_planner.gd:249	facts::AttemptSpendState::scars
 city-making	BlockLayout	Monument.FOUNTAIN	reads	1	src/city/city_generator.gd:1024	facts::Monument::Fountain
-street-things	BlockLayout	Monument.FOUNTAIN	reads	1	src/city/city.gd:1924	facts::Monument::Fountain
+street-things	BlockLayout	Monument.FOUNTAIN	reads	1	src/city/city.gd:1928	facts::Monument::Fountain
 city-making	BlockLayout	Monument.STATUE	reads	1	src/city/city_generator.gd:1025	facts::Monument::Statue
 city-making	BlockLayout	alley_rect	calls	3	src/city/city_generator.gd:1141	facts::BlockLayout::alley_rect
 city-making	BlockLayout	carve_alley	calls	1	src/city/city_generator.gd:1140	facts::BlockLayout::carve_alley
@@ -1173,23 +1174,23 @@ city-making	BlockLayout	carve_open_ground	calls	2	src/city/city_generator.gd:108
 city-making	BlockLayout	carve_passage	calls	1	src/city/city_generator.gd:1109	facts::BlockLayout::carve_passage
 city-making	BlockLayout	carve_playground	calls	1	src/city/city_generator.gd:1089	facts::BlockLayout::carve_playground
 city-making	BlockLayout	carve_square	calls	1	src/city/city_generator.gd:1119	facts::BlockLayout::carve_square
-street-things	BlockLayout	has_monument	calls	2	src/city/city.gd:1921	facts::BlockLayout::has_monument
+street-things	BlockLayout	has_monument	calls	2	src/city/city.gd:1925	facts::BlockLayout::has_monument
 atlas-and-ground	BlockLayout	has_open_ground	calls	1	src/city/ground_paving.gd:109	facts::BlockLayout::has_open_ground
 closures-and-regions	BlockLayout	has_open_ground	calls	1	src/routes/closure_planner.gd:230	facts::BlockLayout::has_open_ground
-park-people	BlockLayout	has_open_ground	calls	1	src/city/park_people.gd:117	facts::BlockLayout::has_open_ground
-street-things	BlockLayout	has_open_ground	calls	2	src/city/city.gd:1917	facts::BlockLayout::has_open_ground
+park-people	BlockLayout	has_open_ground	calls	1	src/city/park_people.gd:125	facts::BlockLayout::has_open_ground
+street-things	BlockLayout	has_open_ground	calls	2	src/city/city.gd:1921	facts::BlockLayout::has_open_ground
 atlas-and-ground	BlockLayout	has_playground	calls	1	src/city/ground_paving.gd:111	facts::BlockLayout::has_playground
 city-making	BlockLayout	has_playground	calls	2	src/city/city_generator.gd:932	facts::BlockLayout::has_playground
-park-people	BlockLayout	has_playground	calls	1	src/city/park_people.gd:136	facts::BlockLayout::has_playground
-street-things	BlockLayout	has_playground	calls	1	src/city/city.gd:1813	facts::BlockLayout::has_playground
-street-things	BlockLayout	monument	calls	1	src/city/city.gd:1924	facts::BlockLayout::monument
-street-things	BlockLayout	monument_rect	calls	2	src/city/city.gd:1925	facts::BlockLayout::monument_rect
+park-people	BlockLayout	has_playground	calls	1	src/city/park_people.gd:144	facts::BlockLayout::has_playground
+street-things	BlockLayout	has_playground	calls	1	src/city/city.gd:1817	facts::BlockLayout::has_playground
+street-things	BlockLayout	monument	calls	1	src/city/city.gd:1928	facts::BlockLayout::monument
+street-things	BlockLayout	monument_rect	calls	2	src/city/city.gd:1929	facts::BlockLayout::monument_rect
 city-making	BlockLayout	new	makes	2	src/city/city_generator.gd:1077	facts::BlockLayout::new
 atlas-and-ground	BlockLayout	open_ground	calls	2	src/city/ground_paving.gd:109	facts::BlockLayout::open_ground
 city-making	BlockLayout	open_ground	calls	4	src/city/city_generator.gd:1109	facts::BlockLayout::open_ground
 closures-and-regions	BlockLayout	open_ground	calls	1	src/routes/closure_planner.gd:231	facts::BlockLayout::open_ground
-park-people	BlockLayout	open_ground	calls	1	src/city/park_people.gd:124	facts::BlockLayout::open_ground
-street-things	BlockLayout	open_ground	calls	5	src/city/city.gd:1949	facts::BlockLayout::open_ground
+park-people	BlockLayout	open_ground	calls	1	src/city/park_people.gd:132	facts::BlockLayout::open_ground
+street-things	BlockLayout	open_ground	calls	5	src/city/city.gd:1955	facts::BlockLayout::open_ground
 city-dressing	BlockLayout	passage_rects	calls	1	src/city/street_spots.gd:108	facts::BlockLayout::passage_rects
 city-making	BlockLayout	passage_rects	calls	1	src/city/city_generator.gd:1114	facts::BlockLayout::passage_rects
 escape-building	BlockLayout	passage_rects	calls	1	src/finale/finale_planner.gd:211	facts::BlockLayout::passage_rects
@@ -1312,7 +1313,7 @@ routes	CityMap	blocks_with_layouts	calls	1	src/routes/archway_tint_end.gd:36	fac
 street-things	CityMap	blocks_with_layouts	calls	1	src/city/city.gd:1266	facts::CityMap::blocks_with_layouts
 atlas-and-ground	CityMap	blocks_with_plans	calls	1	src/city/ground_paving.gd:107	facts::CityMap::blocks_with_plans
 city-making	CityMap	blocks_with_plans	calls	2	src/city/city_generator.gd:950	facts::CityMap::blocks_with_plans
-street-things	CityMap	blocks_with_plans	calls	2	src/city/city.gd:1788	facts::CityMap::blocks_with_plans
+street-things	CityMap	blocks_with_plans	calls	2	src/city/city.gd:1792	facts::CityMap::blocks_with_plans
 city-making	CityMap	building_lots	calls	2	src/city/city_generator.gd:2001	facts::CityMap::building_lots
 street-things	CityMap	building_lots	calls	2	src/city/city.gd:453	facts::CityMap::building_lots
 city-making	CityMap	calm_blocks_now	calls	4	src/city/city_generator.gd:1458	facts::Today::calm_blocks_now
@@ -1332,7 +1333,7 @@ atlas-and-ground	CityMap	city_seed	calls	3	src/city/ground_paving.gd:148	facts::
 city-dressing	CityMap	city_seed	calls	12	src/city/garbage_sacks.gd:378	facts::CityMap::city_seed
 city-making	CityMap	city_seed	calls	6	src/city/city_generator.gd:284	facts::CityMap::city_seed
 closures-and-regions	CityMap	city_seed	calls	3	src/routes/closure_planner.gd:143	facts::CityMap::city_seed
-park-people	CityMap	city_seed	calls	3	src/city/park_people.gd:120	facts::CityMap::city_seed
+park-people	CityMap	city_seed	calls	3	src/city/park_people.gd:128	facts::CityMap::city_seed
 routes	CityMap	city_seed	calls	1	src/routes/route_tree.gd:374	facts::CityMap::city_seed
 street-things	CityMap	city_seed	calls	5	src/city/city.gd:1002	facts::CityMap::city_seed
 the-run-log	CityMap	city_seed	calls	1	src/telemetry/run_session.gd:153	facts::CityMap::city_seed
@@ -1353,19 +1354,19 @@ city-making	CityMap	count_standable	calls	3	src/city/city_generator.gd:2102	fact
 resistance	CityMap	courtyard_lots	calls	1	src/resistance/resistance_director.gd:1674	facts::CityMap::courtyard_lots
 hints	CityMap	distance_at	calls	5	src/player/hints/way_to_route.gd:62	facts::CityMap::distance_at
 resistance	CityMap	distance_at	calls	6	src/resistance/neighbor_starts.gd:82	facts::CityMap::distance_at
-atlas-and-ground	CityMap	doorstep_world_position	calls	1	src/city/scenery_residency.gd:102	facts::CityMap::doorstep_world_position
+atlas-and-ground	CityMap	doorstep_world_position	calls	1	src/city/scenery_residency.gd:105	facts::CityMap::doorstep_world_position
 closures-and-regions	CityMap	doorstep_world_position	calls	2	src/routes/closure_planner.gd:211	facts::CityMap::doorstep_world_position
 dawn-phases	CityMap	doorstep_world_position	calls	2	src/events/model/mast_sites.gd:61	facts::CityMap::doorstep_world_position
 escape-building	CityMap	doorstep_world_position	calls	1	src/finale/finale_planner.gd:334	facts::CityMap::doorstep_world_position
 resistance	CityMap	doorstep_world_position	calls	10	src/resistance/happenings.gd:316	facts::CityMap::doorstep_world_position
 routes	CityMap	doorstep_world_position	calls	1	src/routes/route_tree.gd:1413	facts::CityMap::doorstep_world_position
-street-things	CityMap	doorstep_world_position	calls	1	src/city/city.gd:2110	facts::CityMap::doorstep_world_position
+street-things	CityMap	doorstep_world_position	calls	1	src/city/city.gd:2125	facts::CityMap::doorstep_world_position
 the-event-manager	CityMap	doorstep_world_position	calls	1	src/events/simulation/event_director.gd:1311	facts::CityMap::doorstep_world_position
 city-making	CityMap	drop_last_big_building	calls	1	src/city/city_generator.gd:1798	facts::CityDraft::drop_last_big_building
 day-flow	CityMap	fenced_park_act	calls	1	src/run/day_director.gd:264	facts::Today::fenced_park_act
 closures-and-regions	CityMap	fenced_park_block	calls	1	src/routes/closure_planner.gd:118	facts::Today::fenced_park_block
 day-flow	CityMap	fenced_park_block	calls	1	src/run/day_director.gd:264	facts::Today::fenced_park_block
-street-things	CityMap	fenced_park_block	calls	3	src/city/city.gd:1949	facts::Today::fenced_park_block
+street-things	CityMap	fenced_park_block	calls	3	src/city/city.gd:1955	facts::Today::fenced_park_block
 city-making	CityMap	fill_rect	calls	10	src/city/city_generator.gd:1082	facts::CityDraft::fill_rect
 city-making	CityMap	forget_built_over	calls	1	src/city/city_generator.gd:1799	facts::CityDraft::forget_built_over
 city-making	CityMap	front_yard_lots	calls	1	src/city/city_generator.gd:2011	facts::CityMap::front_yard_lots
@@ -1392,7 +1393,7 @@ seals	CityMap	has_street	calls	1	src/routes/seal_planner.gd:788	facts::CityMap::
 street-judge	CityMap	has_street	calls	1	src/events/model/street_rules/one_sidewalk_open_rule.gd:106	facts::CityMap::has_street
 city-dressing	CityMap	has_stretch	calls	1	src/city/ground_tiles.gd:184	facts::CityMap::has_stretch
 street-things	CityMap	has_stretch	calls	15	src/city/city.gd:456	facts::CityMap::has_stretch
-street-things	CityMap	has_stretch_building_on	calls	1	src/city/city.gd:2137	facts::CityMap::stretch facts::Stretch
+street-things	CityMap	has_stretch_building_on	calls	1	src/city/city.gd:2152	facts::CityMap::stretch facts::Stretch
 city-dressing	CityMap	has_tree_move_from	calls	1	src/city/street_trees.gd:186	facts::AuthoredScene::tree_moves
 crowd	CityMap	held_streets	calls	4	src/crowd/crowd_pockets.gd:191	facts::Today::held_streets
 hints	CityMap	held_streets	calls	1	src/player/hints/shut_streets.gd:36	facts::Today::held_streets
@@ -1500,7 +1501,7 @@ day-flow	CityMap	lattice	calls	3	src/run/day_director.gd:215	facts::CityMap::lat
 escape-building	CityMap	lattice	calls	3	src/finale/finale_planner.gd:321	facts::CityMap::lattice
 hints	CityMap	lattice	calls	8	src/player/hints/far_sidewalk.gd:61	facts::CityMap::lattice
 houses	CityMap	lattice	calls	1	src/city/city_fronts.gd:171	facts::CityMap::lattice
-park-people	CityMap	lattice	calls	2	src/city/park_people.gd:125	facts::CityMap::lattice
+park-people	CityMap	lattice	calls	2	src/city/park_people.gd:133	facts::CityMap::lattice
 resistance	CityMap	lattice	calls	23	src/resistance/happenings.gd:317	facts::CityMap::lattice
 routes	CityMap	lattice	calls	15	src/routes/route_tree.gd:599	facts::CityMap::lattice
 seals	CityMap	lattice	calls	5	src/routes/seal_planner.gd:605	facts::CityMap::lattice
@@ -1519,7 +1520,7 @@ city-making	CityMap	layout_of	calls	3	src/city/city_generator.gd:931	facts::City
 closures-and-regions	CityMap	layout_of	calls	2	src/routes/closure_planner.gd:229	facts::CityMap::layout_of
 escape-building	CityMap	layout_of	calls	1	src/finale/finale_planner.gd:211	facts::CityMap::layout_of
 routes	CityMap	layout_of	calls	1	src/routes/archway_tint_end.gd:37	facts::CityMap::layout_of
-street-things	CityMap	layout_of	calls	4	src/city/city.gd:1812	facts::CityMap::layout_of
+street-things	CityMap	layout_of	calls	4	src/city/city.gd:1816	facts::CityMap::layout_of
 city-making	CityMap	least_building_rows	calls	5	src/city/city_generator.gd:1104	facts::CityMap::least_building_rows
 city-making	CityMap	lot_blocks	calls	6	src/city/city_generator.gd:1459	facts::CityMap::lot_blocks
 escape-building	CityMap	lot_blocks	calls	1	src/finale/finale_planner.gd:320	facts::CityMap::lot_blocks
@@ -1550,15 +1551,15 @@ city-making	CityMap	new	makes	1	src/city/city_generator.gd:240	facts::CityDraft:
 city-making	CityMap	note_diagnostic	calls	5	src/city/city_generator.gd:444	facts::CityDraft::note_diagnostic
 city-making	CityMap	open_tile_for	calls	1	src/city/city_generator.gd:1082	facts::CityMap::open_tile_for
 crowd	CityMap	outside_depth	calls	1	src/crowd/car_strategy.gd:1463	facts::CityMap::outside_depth
-street-things	CityMap	outside_depth	calls	1	src/city/city.gd:2071	facts::CityMap::outside_depth
+street-things	CityMap	outside_depth	calls	1	src/city/city.gd:2086	facts::CityMap::outside_depth
 dawn-phases	CityMap	park_furniture	calls	3	src/events/model/dawn_phases/dawn_ambient.gd:95	facts::CityMap::park_furniture
-park-people	CityMap	park_furniture	calls	1	src/city/park_people.gd:121	facts::CityMap::park_furniture
+park-people	CityMap	park_furniture	calls	1	src/city/park_people.gd:129	facts::CityMap::park_furniture
 street-judge	CityMap	park_furniture	calls	1	src/events/model/street_rules/park_ground_rule.gd:69	facts::CityMap::park_furniture
-street-things	CityMap	park_furniture	calls	3	src/city/city.gd:1815	facts::CityMap::park_furniture
+street-things	CityMap	park_furniture	calls	3	src/city/city.gd:1819	facts::CityMap::park_furniture
 the-cordon	CityMap	park_furniture	calls	1	src/resistance/park_cordon.gd:878	facts::CityMap::park_furniture
 atlas-and-ground	CityMap	park_layout	calls	2	src/city/ground_paving.gd:113	facts::CityMap::park_layout
 city-making	CityMap	park_layout	calls	1	src/city/city_generator.gd:1089	facts::CityMap::park_layout
-park-people	CityMap	park_layout	calls	1	src/city/park_people.gd:128	facts::CityMap::park_layout
+park-people	CityMap	park_layout	calls	1	src/city/park_people.gd:136	facts::CityMap::park_layout
 city-dressing	CityMap	pavement_inward	calls	2	src/city/garbage_sacks.gd:368	facts::CityMap::sidewalk_inward
 dawn-phases	CityMap	pavement_inward	calls	1	src/events/model/roads_to_a_front.gd:97	facts::CityMap::sidewalk_inward
 hints	CityMap	pavement_inward	calls	5	src/player/hints/cross_street_watcher.gd:113	facts::CityMap::sidewalk_inward
@@ -1572,12 +1573,12 @@ city-making	CityMap	plans_by_block	calls	1	src/city/city_generator.gd:928	facts:
 day-flow	CityMap	plans_by_block	calls	1	src/run/day_director.gd:243	facts::CityMap::plans_by_block
 houses	CityMap	plans_by_block	calls	1	src/city/city_fronts.gd:169	facts::CityMap::plans_by_block
 resistance	CityMap	plans_by_block	calls	4	src/resistance/happenings.gd:418	facts::CityMap::plans_by_block
-street-things	CityMap	plans_by_block	calls	2	src/city/city.gd:1789	facts::CityMap::plans_by_block
+street-things	CityMap	plans_by_block	calls	2	src/city/city.gd:1793	facts::CityMap::plans_by_block
 the-event-manager	CityMap	plans_by_block	calls	1	src/events/simulation/event_spawner.gd:301	facts::CityMap::plans_by_block
 the-run-log	CityMap	plans_by_block	calls	1	src/telemetry/telemetry_observer.gd:621	facts::CityMap::plans_by_block
 closures-and-regions	CityMap	playground_rects	calls	1	src/routes/narrow_target_pool.gd:51	facts::Today::playground_rects
 dawn-phases	CityMap	playground_rects	calls	1	src/events/model/dawn_phases/dawn_ambient.gd:58	facts::Today::playground_rects
-street-things	CityMap	post_positions	calls	1	src/city/city.gd:2046	facts::CityMap::post_positions
+street-things	CityMap	post_positions	calls	1	src/city/city.gd:2061	facts::CityMap::post_positions
 city-making	CityMap	power_station_blocks	calls	4	src/city/city_generator.gd:1612	facts::CityMap::power_station_blocks
 street-judge	CityMap	power_station_blocks	calls	1	src/events/model/row_ground.gd:364	facts::CityMap::power_station_blocks
 street-things	CityMap	power_station_blocks	calls	1	src/city/city.gd:1295	facts::CityMap::power_station_blocks
@@ -1599,7 +1600,7 @@ the-cordon	CityMap	reaches	calls	2	src/resistance/park_cordon.gd:623	facts::City
 the-cordon	CityMap	reaches_calm_outside	calls	1	src/resistance/park_cordon.gd:546	facts::CityNow::reaches_calm_outside
 street-things	CityMap	recipe_road_closures	calls	1	src/city/city.gd:1438	facts::CityMap::stretch facts::Stretch
 city-dressing	CityMap	recipe_tree_tiles	calls	1	src/city/street_trees.gd:169	facts::AuthoredScene::trees
-street-things	CityMap	recipe_window	calls	3	src/city/city.gd:2118	facts::CityMap::stretch facts::Stretch
+street-things	CityMap	recipe_window	calls	3	src/city/city.gd:2133	facts::CityMap::stretch facts::Stretch
 resistance	CityMap	recompute_calm	calls	1	src/resistance/happenings.gd:503	facts::Today::recompute_calm
 city-making	CityMap	record_built_over	calls	3	src/city/city_generator.gd:846	facts::CityDraft::record_built_over
 closures-and-regions	CityMap	record_calm_regions	calls	1	src/routes/region_planner.gd:106	facts::CityDraft::record_calm_regions
@@ -1618,7 +1619,7 @@ hints	CityMap	rect_tiles	calls	1	src/player/hints/shut_streets.gd:55	facts::City
 resistance	CityMap	rect_tiles	calls	1	src/resistance/station_way.gd:67	facts::CityMap::rect_tiles
 routes	CityMap	rect_tiles	calls	19	src/routes/route_tree.gd:381	facts::CityMap::rect_tiles
 seals	CityMap	rect_tiles	calls	3	src/routes/seal_planner.gd:605	facts::CityMap::rect_tiles
-street-things	CityMap	rect_tiles	calls	1	src/city/city.gd:2156	facts::CityMap::rect_tiles
+street-things	CityMap	rect_tiles	calls	1	src/city/city.gd:2171	facts::CityMap::rect_tiles
 the-cordon	CityMap	rect_tiles	calls	1	src/resistance/park_cordon_ground.gd:33	facts::CityMap::rect_tiles
 closures-and-regions	CityMap	region_has_calm	calls	1	src/routes/region_planner.gd:555	facts::CityMap::region_has_calm
 closures-and-regions	CityMap	region_of_node	calls	1	src/routes/region_planner.gd:508	facts::CityMap::region_of_node
@@ -1670,14 +1671,14 @@ hints	CityMap	street_runs_along	calls	6	src/player/hints/cross_street_watcher.gd
 city-dressing	CityMap	street_segments	calls	1	src/city/street_fixture_plan.gd:84	facts::CityMap::street_segments
 dawn-draws	CityMap	street_segments	calls	2	src/events/model/day_locations.gd:40	facts::CityMap::street_segments
 the-run-log	CityMap	streets_built_over	calls	2	src/telemetry/telemetry_map.gd:358	facts::CityMap::streets_built_over
-street-things	CityMap	stretch_building_lots	calls	1	src/city/city.gd:2155	facts::CityMap::stretch facts::Stretch
-street-things	CityMap	stretch_building_on	calls	2	src/city/city.gd:1793	facts::CityMap::stretch facts::Stretch
+street-things	CityMap	stretch_building_lots	calls	1	src/city/city.gd:2170	facts::CityMap::stretch facts::Stretch
+street-things	CityMap	stretch_building_on	calls	2	src/city/city.gd:1797	facts::CityMap::stretch facts::Stretch
 city-dressing	CityMap	stretch_crack_at	calls	1	src/city/ground_tiles.gd:185	facts::Stretch::cracks
-street-things	CityMap	stretch_litter_list	calls	2	src/city/city.gd:1888	facts::CityMap::stretch facts::Stretch
-street-things	CityMap	stretch_prop_list	calls	2	src/city/city.gd:1804	facts::CityMap::stretch facts::Stretch
+street-things	CityMap	stretch_litter_list	calls	2	src/city/city.gd:1892	facts::CityMap::stretch facts::Stretch
+street-things	CityMap	stretch_prop_list	calls	2	src/city/city.gd:1808	facts::CityMap::stretch facts::Stretch
 closures-and-regions	CityMap	swing_position	calls	1	src/routes/narrow_target_pool.gd:52	facts::CityMap::swing_position
 resistance	CityMap	swing_position	calls	1	src/resistance/resistance_director.gd:2219	facts::CityMap::swing_position
-street-things	CityMap	swing_position	calls	1	src/city/city.gd:1814	facts::CityMap::swing_position
+street-things	CityMap	swing_position	calls	1	src/city/city.gd:1818	facts::CityMap::swing_position
 atlas-and-ground	CityMap	tile_at	calls	5	src/city/ground_paving.gd:120	facts::CityNow::tile_at
 city-dressing	CityMap	tile_at	calls	13	src/city/garbage_sacks.gd:217	facts::CityNow::tile_at
 city-making	CityMap	tile_at	calls	2	src/city/city_generator.gd:867	facts::CityNow::tile_at
@@ -1727,7 +1728,7 @@ city-making	CityState	new	makes	1	src/city/city_generator.gd:255	facts::CityStat
 resistance	CityState	next_purpose	calls	1	src/resistance/happenings.gd:419	facts::CityState::next_purpose
 houses	CityState	purpose_of	calls	1	src/city/city_fronts.gd:169	facts::CityState::purpose_of
 resistance	CityState	purpose_of	calls	1	src/resistance/happenings.gd:418	facts::CityState::purpose_of
-street-things	CityState	purpose_of	calls	2	src/city/city.gd:1789	facts::CityState::purpose_of
+street-things	CityState	purpose_of	calls	2	src/city/city.gd:1793	facts::CityState::purpose_of
 the-run-log	CityState	purpose_of	calls	1	src/telemetry/telemetry_observer.gd:621	facts::CityState::purpose_of
 resistance	CityState	take	calls	1	src/resistance/happenings.gd:501	facts::CityState::take
 dawn-phases	Corridor	carries_a_route	calls	2	src/events/model/dawn_phases/dawn_roadblock_count.gd:39	facts::Corridor::carries_a_route
@@ -2023,13 +2024,13 @@ the-run-log	EventPlan	walks	calls	1	src/telemetry/telemetry_map.gd:275	facts::Ev
 street-judge	EventPlan	walks_a_beat	calls	3	src/events/model/street_rules/route_ground_rule.gd:73	facts::EventPlan::walks_a_beat
 resistance	EventPlan	where_it_stands_now	calls	1	src/resistance/resistance_director.gd:2009	facts::PlanToday::where_it_stands_now
 the-event-manager	EventPlan	where_it_stands_now	calls	3	src/events/model/walk_events.gd:167	facts::PlanToday::where_it_stands_now
-an-event	EventSave	age	calls	2	src/events/simulation/event_instance.gd:1353	facts::EventSave::age
+an-event	EventSave	age	calls	2	src/events/simulation/event_instance.gd:1360	facts::EventSave::age
 the-event-manager	EventSave	aged	calls	6	src/events/simulation/event_spawner.gd:352	facts::EventSave::aged
 the-event-manager	EventSave	at_age	calls	1	src/events/simulation/event_streaming.gd:290	facts::EventSave::at_age
-an-event	EventSave	new	makes	1	src/events/simulation/event_instance.gd:1335	facts::EventSave::new
-an-event	EventSave	noticed_at	calls	3	src/events/simulation/event_instance.gd:1358	facts::EventSave::noticed_at
-an-event	EventSave	state_of	calls	1	src/events/simulation/event_instance.gd:1348	facts::EventSave::state_of
-an-event	EventSave	travelled	calls	1	src/events/simulation/event_instance.gd:1357	facts::EventSave::travelled
+an-event	EventSave	new	makes	1	src/events/simulation/event_instance.gd:1342	facts::EventSave::new
+an-event	EventSave	noticed_at	calls	3	src/events/simulation/event_instance.gd:1365	facts::EventSave::noticed_at
+an-event	EventSave	state_of	calls	1	src/events/simulation/event_instance.gd:1355	facts::EventSave::state_of
+an-event	EventSave	travelled	calls	1	src/events/simulation/event_instance.gd:1364	facts::EventSave::travelled
 crowd	GateState	ground_point	calls	4	src/crowd/crowd.gd:375	facts::GateState::ground_point
 crowd	GateState	held_for	calls	1	src/crowd/crowd.gd:1264	facts::GateState::held_for
 crowd	GateState	hold_for	calls	1	src/crowd/crowd.gd:1263	facts::GateState::hold_for
@@ -2138,7 +2139,7 @@ an-event	MoveProposal	be_walked_round	calls	1	src/events/simulation/event_instan
 crowd	MoveProposal	body_radius	calls	2	src/crowd/lane_mover.gd:1059	facts::MoveProposal::body_radius
 an-event	MoveProposal	commit	calls	1	src/events/simulation/event_instance.gd:823	facts::MoveProposal::commit
 crowd	MoveProposal	commit	calls	2	src/crowd/lane_mover.gd:1103	facts::MoveProposal::commit
-the-cordon	MoveProposal	commit	calls	1	src/resistance/park_cordon.gd:1203	facts::MoveProposal::commit
+the-cordon	MoveProposal	commit	calls	1	src/resistance/park_cordon.gd:1204	facts::MoveProposal::commit
 an-event	MoveProposal	is_mid_step	calls	1	src/events/simulation/event_instance.gd:698	facts::MoveProposal::is_mid_step
 an-event	MoveProposal	new	makes	1	src/events/simulation/event_instance.gd:803	facts::MoveProposal::new
 crowd	MoveProposal	new	makes	1	src/crowd/lane_mover.gd:1170	facts::MoveProposal::new
@@ -2146,19 +2147,19 @@ the-cordon	MoveProposal	new	makes	1	src/resistance/park_cordon.gd:236	facts::Mov
 an-event	MoveProposal	place	calls	3	src/events/simulation/event_instance.gd:755	facts::MoveProposal::place
 crowd	MoveProposal	place	calls	5	src/crowd/lane_mover.gd:1084	facts::MoveProposal::place
 an-event	MoveProposal	propose	calls	1	src/events/simulation/event_instance.gd:807	facts::MoveProposal::propose
-the-cordon	MoveProposal	propose	calls	1	src/resistance/park_cordon.gd:1183	facts::MoveProposal::propose
+the-cordon	MoveProposal	propose	calls	1	src/resistance/park_cordon.gd:1184	facts::MoveProposal::propose
 crowd	MoveProposal	propose_to	calls	1	src/crowd/lane_mover.gd:1187	facts::MoveProposal::propose_to
 an-event	MoveProposal	stands_at	calls	3	src/events/simulation/behaviours/event_car_driving.gd:183	facts::MoveProposal::stands_at
 crowd	MoveProposal	stands_at	calls	2	src/crowd/car_strategy.gd:854	facts::MoveProposal::stands_at
 an-event	MoveProposal	step_to	calls	2	src/events/simulation/behaviours/event_car_driving.gd:233	facts::MoveProposal::step_to
 crowd	MoveProposal	step_to	calls	3	src/crowd/car_strategy.gd:860	facts::MoveProposal::step_to
-the-cordon	MoveProposal	step_to	calls	1	src/resistance/park_cordon.gd:1202	facts::MoveProposal::step_to
+the-cordon	MoveProposal	step_to	calls	1	src/resistance/park_cordon.gd:1203	facts::MoveProposal::step_to
 an-event	MoveProposal	steps_to	calls	1	src/events/simulation/behaviours/event_car_driving.gd:216	facts::MoveProposal::steps_to
 crowd	MoveProposal	steps_to	calls	9	src/crowd/car_strategy.gd:854	facts::MoveProposal::steps_to
 an-event	MoveProposal	use_a_long_body	calls	1	src/events/simulation/behaviours/event_car_driving.gd:499	facts::MoveProposal::use_a_long_body
 an-event	MoveProposal	use_body_radius	calls	1	src/events/simulation/event_instance.gd:376	facts::MoveProposal::use_body_radius
 crowd	MoveProposal	use_body_radius	calls	1	src/crowd/lane_mover.gd:689	facts::MoveProposal::use_body_radius
-the-cordon	MoveProposal	use_body_radius	calls	1	src/resistance/park_cordon.gd:1705	facts::MoveProposal::use_body_radius
+the-cordon	MoveProposal	use_body_radius	calls	1	src/resistance/park_cordon.gd:1706	facts::MoveProposal::use_body_radius
 crowd	Mover	BODIES	reads	1	src/crowd/car_strategy.gd:159	facts::Mover::BODIES
 street-judge	Mover	BODIES	reads	2	src/events/model/plan_builder.gd:249	facts::Mover::BODIES
 city-dressing	Mover	CLOSED	reads	1	src/city/garbage_sacks.gd:159	facts::Mover::CLOSED
@@ -2209,76 +2210,82 @@ the-event-manager	Mover	on_foot	calls	1	src/events/simulation/event_director.gd:
 resistance	Mover	put_down	calls	2	src/resistance/resistance_director.gd:1121	facts::Mover::put_down
 an-event	Mover	vehicle	calls	1	src/events/simulation/event_instance.gd:607	facts::Mover::vehicle
 the-event-manager	Mover	vehicle	calls	2	src/events/simulation/event_director.gd:1765	facts::Mover::vehicle
-street-things	ParkClosure	POST_HALF	reads	2	src/city/city.gd:1719	facts::ParkFence::POST_HALF
-street-things	ParkClosure	barrier_runs_across	calls	1	src/city/city.gd:1716	facts::RoadClosure::barrier_runs_across
-street-things	ParkClosure	barrier_width	calls	1	src/city/city.gd:1721	facts::RoadClosure::barrier_width
-street-things	ParkClosure	end_turns_a_corner	calls	1	src/city/city.gd:1720	facts::ParkFence::end_turns_a_corner
+street-things	ParkClosure	POST_HALF	reads	2	src/city/city.gd:1723	facts::ParkFence::POST_HALF
+street-things	ParkClosure	barrier_runs_across	calls	1	src/city/city.gd:1720	facts::RoadClosure::barrier_runs_across
+street-things	ParkClosure	barrier_width	calls	1	src/city/city.gd:1725	facts::RoadClosure::barrier_width
+street-things	ParkClosure	end_turns_a_corner	calls	1	src/city/city.gd:1724	facts::ParkFence::end_turns_a_corner
 closures-and-regions	ParkClosure	fence	calls	1	src/routes/closure_planner.gd:120	facts::ParkFence::fence
 the-cordon	ParkClosure	fence	calls	1	src/resistance/park_cordon.gd:419	facts::ParkFence::fence
-street-things	ParkClosure	is	asks	2	src/city/city.gd:1702	facts::ParkFence
-street-things	ParkClosure	outward	calls	1	src/city/city.gd:1743	facts::ParkFence::outward
+street-things	ParkClosure	is	asks	2	src/city/city.gd:1706	facts::ParkFence
+street-things	ParkClosure	outward	calls	1	src/city/city.gd:1747	facts::ParkFence::outward
 the-cordon	ParkClosure	outward	calls	1	src/resistance/park_cordon.gd:450	facts::ParkFence::outward
-street-things	ParkClosure	rail_ends	calls	1	src/city/city.gd:1723	facts::ParkFence::rail_ends
-street-things	ParkClosure	start_turns_a_corner	calls	1	src/city/city.gd:1719	facts::ParkFence::start_turns_a_corner
-street-things	ParkFurniture	BIN	reads	1	src/city/park_thing.gd:55	facts::ParkFurniture::BIN
+street-things	ParkClosure	rail_ends	calls	1	src/city/city.gd:1727	facts::ParkFence::rail_ends
+street-things	ParkClosure	start_turns_a_corner	calls	1	src/city/city.gd:1723	facts::ParkFence::start_turns_a_corner
+street-things	ParkFurniture	BIN	reads	1	src/city/park_thing.gd:62	facts::ParkFurniture::BIN
 dawn-phases	ParkFurniture	ROOM	reads	1	src/events/model/dawn_phases/dawn_ambient.gd:114	facts::ParkFurniture::ROOM
 dawn-phases	ParkFurniture	benches	calls	2	src/events/model/dawn_phases/dawn_ambient.gd:112	facts::ParkFurniture::benches
-park-people	ParkFurniture	benches	calls	1	src/city/park_people.gd:127	facts::ParkFurniture::benches
-street-things	ParkFurniture	benches	calls	1	src/city/city.gd:1939	facts::ParkFurniture::benches
+park-people	ParkFurniture	benches	calls	1	src/city/park_people.gd:135	facts::ParkFurniture::benches
+street-things	ParkFurniture	benches	calls	1	src/city/city.gd:1943	facts::ParkFurniture::benches
 dawn-phases	ParkFurniture	is_free	calls	1	src/events/model/dawn_phases/dawn_ambient.gd:131	facts::ParkFurniture::is_free
 dawn-phases	ParkFurniture	is_on_the_open_lawn	calls	1	src/events/model/dawn_phases/dawn_ambient.gd:125	facts::ParkFurniture::is_on_the_open_lawn
 street-judge	ParkFurniture	leaves_her_way	calls	1	src/events/model/street_rules/park_ground_rule.gd:56	facts::ParkFurniture::leaves_her_way
-street-things	ParkFurniture	others	calls	1	src/city/city.gd:1947	facts::ParkFurniture::others
-park-people	ParkFurniture	pictures	calls	1	src/city/park_people.gd:122	facts::ParkFurniture::pictures
-street-things	ParkFurniture	pieces	calls	1	src/city/city.gd:1815	facts::ParkFurniture::pieces
-park-people	ParkFurniture	playground	calls	1	src/city/park_people.gd:137	facts::ParkFurniture::playground
+street-things	ParkFurniture	others	calls	1	src/city/city.gd:1951	facts::ParkFurniture::others
+park-people	ParkFurniture	pictures	calls	1	src/city/park_people.gd:130	facts::ParkFurniture::pictures
+street-things	ParkFurniture	pieces	calls	1	src/city/city.gd:1819	facts::ParkFurniture::pieces
+park-people	ParkFurniture	playground	calls	1	src/city/park_people.gd:145	facts::ParkFurniture::playground
 street-judge	ParkFurniture	share_hidden	calls	1	src/events/model/street_rules/park_ground_rule.gd:61	facts::ParkFurniture::share_hidden
-street-things	ParkFurniture	solids	calls	1	src/city/city.gd:2020	facts::ParkFurniture::solids
-street-things	ParkFurniture	trees	calls	1	src/city/city.gd:1950	facts::ParkFurniture::trees
-street-things	ParkFurniture	trees_within_a_fence	calls	1	src/city/city.gd:1950	facts::ParkFurniture::trees_within_a_fence
+street-things	ParkFurniture	solids	calls	1	src/city/city.gd:2035	facts::ParkFurniture::solids
+street-things	ParkFurniture	trees	calls	1	src/city/city.gd:1956	facts::ParkFurniture::trees
+street-things	ParkFurniture	trees_within_a_fence	calls	1	src/city/city.gd:1956	facts::ParkFurniture::trees_within_a_fence
 the-cordon	ParkFurniture	way_round_what_stands	calls	1	src/resistance/park_cordon.gd:884	facts::ParkFurniture::way_round_what_stands
 dawn-phases	ParkFurniture.Bench	drawn	calls	1	src/events/model/dawn_phases/dawn_ambient.gd:115	facts::ParkStanding::drawn
-park-people	ParkFurniture.Bench	drawn	calls	1	src/city/park_people.gd:145	facts::ParkStanding::drawn
-park-people	ParkFurniture.Bench	way	calls	1	src/city/park_people.gd:148	facts::ParkStanding::way
-street-things	ParkFurniture.Bench	way	calls	1	src/city/city.gd:1942	facts::ParkStanding::way
-park-people	ParkFurniture.Standing	at	calls	1	src/city/park_people.gd:148	facts::ParkStanding::at
-street-things	ParkFurniture.Standing	at	calls	7	src/city/city.gd:1940	facts::ParkStanding::at
-street-things	ParkFurniture.Standing	get_instance_id	calls	2	src/city/city.gd:2022	away: a thing that is solid is told by its number
-street-things	ParkFurniture.Standing	stops_a_chaser	calls	1	src/city/city.gd:2021	facts::ParkStanding::stops_a_chaser
-street-things	ParkFurniture.Standing	thing	calls	3	src/city/city.gd:1957	facts::ParkStanding::thing
-street-things	ParkFurniture.Standing	tiles_under	calls	1	src/city/city.gd:2023	facts::ParkStanding::tiles_under
+park-people	ParkFurniture.Bench	drawn	calls	1	src/city/park_people.gd:153	facts::ParkStanding::drawn
+park-people	ParkFurniture.Bench	way	calls	1	src/city/park_people.gd:156	facts::ParkStanding::way
+street-things	ParkFurniture.Bench	way	calls	1	src/city/city.gd:1946	facts::ParkStanding::way
+park-people	ParkFurniture.Standing	at	calls	1	src/city/park_people.gd:156	facts::ParkStanding::at
+street-things	ParkFurniture.Standing	at	calls	9	src/city/city.gd:1944	facts::ParkStanding::at
+street-things	ParkFurniture.Standing	get_instance_id	calls	2	src/city/city.gd:2037	away: a thing that is solid is told by its number
+street-things	ParkFurniture.Standing	stops_a_chaser	calls	1	src/city/city.gd:2036	facts::ParkStanding::stops_a_chaser
+street-things	ParkFurniture.Standing	thing	calls	4	src/city/city.gd:1953	facts::ParkStanding::thing
+street-things	ParkFurniture.Standing	tiles_under	calls	1	src/city/city.gd:2038	facts::ParkStanding::tiles_under
 city-making	ParkLayout	SMALL	reads	1	src/city/city_generator.gd:1088	facts::ParkLayout::SMALL
-park-people	ParkLayout	is_clear	calls	1	src/city/park_people.gd:213	facts::ParkLayout::is_clear
+park-people	ParkLayout	is_clear	calls	1	src/city/park_people.gd:221	facts::ParkLayout::is_clear
 atlas-and-ground	ParkLayout	laid_out	calls	1	src/city/ground_paving.gd:113	facts::ParkLayout::laid_out
-park-people	ParkLayout	lawn	calls	1	src/city/park_people.gd:213	facts::ParkLayout::lawn
+park-people	ParkLayout	lawn	calls	1	src/city/park_people.gd:221	facts::ParkLayout::lawn
 atlas-and-ground	ParkLayout	path_side	calls	1	src/city/ground_paving.gd:524	facts::ParkLayout::path_side
 atlas-and-ground	ParkLayout	paths	calls	1	src/city/ground_paving.gd:518	facts::ParkLayout::paths
-park-people	ParkLayout	paths	calls	4	src/city/park_people.gd:159	facts::ParkLayout::paths
-park-people	ParkLayout	play_ground	calls	1	src/city/park_people.gd:157	facts::ParkLayout::play_ground
+park-people	ParkLayout	paths	calls	4	src/city/park_people.gd:167	facts::ParkLayout::paths
+park-people	ParkLayout	play_ground	calls	1	src/city/park_people.gd:165	facts::ParkLayout::play_ground
 city-making	ParkLayout	playground	calls	1	src/city/city_generator.gd:1089	facts::ParkLayout::playground
-park-people	ParkLayout	playground	calls	1	src/city/park_people.gd:156	facts::ParkLayout::playground
+park-people	ParkLayout	playground	calls	1	src/city/park_people.gd:164	facts::ParkLayout::playground
 atlas-and-ground	ParkLayout	way_in	calls	2	src/city/ground_paving.gd:523	facts::ParkLayout::way_in
-park-people	ParkPaths	PLACES	reads	1	src/city/park_people.gd:163	facts::ParkPaths::PLACES
+park-people	ParkPaths	PLACES	reads	1	src/city/park_people.gd:171	facts::ParkPaths::PLACES
 atlas-and-ground	ParkPaths	meets	calls	1	src/city/ground_paving.gd:526	facts::ParkPaths::meets
-park-people	ParkPaths	meets	calls	1	src/city/park_people.gd:164	facts::ParkPaths::meets
+park-people	ParkPaths	meets	calls	1	src/city/park_people.gd:172	facts::ParkPaths::meets
 atlas-and-ground	ParkPaths	openings	calls	1	src/city/ground_paving.gd:528	facts::ParkPaths::openings
 atlas-and-ground	ParkPaths	place	calls	2	src/city/ground_paving.gd:519	facts::ParkPaths::place
-park-people	ParkPaths	place	calls	2	src/city/park_people.gd:162	facts::ParkPaths::place
+park-people	ParkPaths	place	calls	2	src/city/park_people.gd:170	facts::ParkPaths::place
 atlas-and-ground	ParkPaths	runs	calls	2	src/city/ground_paving.gd:521	facts::ParkPaths::runs
-park-people	ParkPaths	runs	calls	1	src/city/park_people.gd:159	facts::ParkPaths::runs
+park-people	ParkPaths	runs	calls	1	src/city/park_people.gd:167	facts::ParkPaths::runs
 atlas-and-ground	ParkPaths.Way	points	calls	4	src/city/ground_paving.gd:566	facts::ParkWay::points
-park-people	ParkPaths.Way	straights	calls	1	src/city/park_people.gd:160	facts::ParkWay::straights
+park-people	ParkPaths.Way	straights	calls	1	src/city/park_people.gd:168	facts::ParkWay::straights
 atlas-and-ground	ParkPaths.Way	toward	calls	4	src/city/ground_paving.gd:567	facts::ParkWay::toward
 the-event-manager	PelicanState	count_a_draw	calls	1	src/events/simulation/event_spawner.gd:197	facts::PelicanState::count_a_draw
 the-event-manager	PelicanState	draws	calls	2	src/events/simulation/event_spawner.gd:212	facts::PelicanState::draws
-park-people	Playground	CHILDS_ROOM	reads	2	src/city/park_people.gd:55	facts::Playground::CHILDS_ROOM
-park-people	Playground	children	calls	1	src/city/park_people.gd:223	facts::Playground::children
+park-people	Playground	BEFORE_THE_FRAME	reads	4	src/city/park_person_look.gd:197	facts::Playground::BEFORE_THE_FRAME
+park-people	Playground	CHILDS_ROOM	reads	3	src/city/park_people.gd:56	facts::Playground::CHILDS_ROOM
+park-people	Playground	Play.IN_THE_SAND	reads	2	src/city/park_people.gd:225	facts::Play::InTheSand
+park-people	Playground	Play.PUSHES	reads	1	src/city/park_people.gd:227	facts::Play::Pushes
+park-people	Playground	Play.SWINGS	reads	1	src/city/park_people.gd:226	facts::Play::Swings
+park-people	Playground	at_the_swings	calls	1	src/city/park_people.gd:241	facts::Playground::at_the_swings
+park-people	Playground	children	calls	1	src/city/park_people.gd:237	facts::Playground::children
 atlas-and-ground	Playground	mat	calls	1	src/city/ground_paving.gd:546	facts::Playground::mat
+street-things	Playground	seat_at	calls	1	src/city/city.gd:1954	facts::Playground::seat_at
 resistance	Playground	swing_reach	calls	1	src/resistance/resistance_director.gd:813	facts::Playground::swing_reach
-park-people	Playground.Spot	at	calls	1	src/city/park_people.gd:226	facts::ChildSpot::at
-park-people	Playground.Spot	is_on_foot	calls	1	src/city/park_people.gd:231	facts::ChildSpot::is_on_foot
-park-people	Playground.Spot	room	calls	1	src/city/park_people.gd:224	facts::ChildSpot::room
-park-people	Playground.Spot	way	calls	1	src/city/park_people.gd:231	facts::ChildSpot::way
+park-people	Playground.Spot	at	calls	3	src/city/park_people.gd:240	facts::ChildSpot::at
+park-people	Playground.Spot	play	calls	2	src/city/park_people.gd:250	facts::ChildSpot::play
+park-people	Playground.Spot	room	calls	2	src/city/park_people.gd:238	facts::ChildSpot::room
+park-people	Playground.Spot	way	calls	1	src/city/park_people.gd:250	facts::ChildSpot::way
 street-things	PosterState	INTACT	reads	1	src/city/poster_art.gd:28	facts::PosterState::INTACT
 houses	PosterState	NONE	reads	1	src/city/building.gd:1644	facts::PosterState::NONE
 the-event-manager	PosterState	count_a_tear	calls	1	src/city/poster_walls.gd:594	facts::PosterState::count_a_tear
@@ -2356,34 +2363,34 @@ the-event-manager	ResistanceRunState	sabotage_went_through	calls	1	src/city/blac
 closures-and-regions	RoadClosure	CRANE_OFFER	reads	1	src/routes/closure_planner.gd:660	facts::RoadClosure::CRANE_OFFER
 closures-and-regions	RoadClosure	KINDS	reads	3	src/routes/closure_draw.gd:62	facts::CLOSURE_KINDS
 closures-and-regions	RoadClosure	Kind.CRANE	reads	2	src/routes/closure_planner.gd:647	facts::ClosureKind::Crane
-street-things	RoadClosure	Kind.CRANE	reads	1	src/city/city.gd:1626	facts::ClosureKind::Crane
+street-things	RoadClosure	Kind.CRANE	reads	1	src/city/city.gd:1630	facts::ClosureKind::Crane
 street-things	RoadClosure	Kind.CRASH	reads	2	src/routes/closure_marker.gd:31	facts::ClosureKind::Crash
 closures-and-regions	RoadClosure	Kind.FALLEN_TREE	reads	3	src/routes/closure_planner.gd:169	facts::ClosureKind::FallenTree
 street-things	RoadClosure	Kind.FALLEN_TREE	reads	2	src/routes/closure_marker.gd:30	facts::ClosureKind::FallenTree
-street-things	RoadClosure	Kind.ROADWORKS	reads	2	src/city/city.gd:1666	facts::ClosureKind::Roadworks
+street-things	RoadClosure	Kind.ROADWORKS	reads	2	src/city/city.gd:1670	facts::ClosureKind::Roadworks
 street-things	RoadClosure	Kind.RUBBLE	reads	2	src/routes/closure_marker.gd:32	facts::ClosureKind::Rubble
 closures-and-regions	RoadClosure	a_crane_may_take	calls	1	src/routes/closure_planner.gd:647	facts::RoadClosure::a_crane_may_take
-street-things	RoadClosure	barrier_runs_across	calls	5	src/city/city.gd:1628	facts::RoadClosure::barrier_runs_across
-street-things	RoadClosure	barrier_width	calls	2	src/city/city.gd:1669	facts::RoadClosure::barrier_width
-street-things	RoadClosure	cause_centre	calls	3	src/city/city.gd:1627	facts::RoadClosure::cause_center
+street-things	RoadClosure	barrier_runs_across	calls	5	src/city/city.gd:1632	facts::RoadClosure::barrier_runs_across
+street-things	RoadClosure	barrier_width	calls	2	src/city/city.gd:1673	facts::RoadClosure::barrier_width
+street-things	RoadClosure	cause_centre	calls	3	src/city/city.gd:1631	facts::RoadClosure::cause_center
 the-cordon	RoadClosure	covers_tile	calls	1	src/resistance/park_cordon.gd:453	facts::RoadClosure::covers_tile
 the-run-log	RoadClosure	display_name	calls	1	src/telemetry/telemetry_observer.gd:1073	facts::RoadClosure::display_name
-street-things	RoadClosure	kind	calls	6	src/city/city.gd:1620	facts::RoadClosure::kind
+street-things	RoadClosure	kind	calls	6	src/city/city.gd:1624	facts::RoadClosure::kind
 the-run-log	RoadClosure	kind	calls	1	src/telemetry/telemetry_observer.gd:1073	facts::RoadClosure::kind
 closures-and-regions	RoadClosure	kinds_on	calls	2	src/routes/closure_draw.gd:60	facts::RoadClosure::kinds_on
-street-things	RoadClosure	mouth_centres	calls	1	src/city/city.gd:1623	facts::RoadClosure::mouth_centers
+street-things	RoadClosure	mouth_centres	calls	1	src/city/city.gd:1627	facts::RoadClosure::mouth_centers
 the-run-log	RoadClosure	mouth_centres	calls	1	src/telemetry/telemetry_observer.gd:1069	maybe: facts::RoadClosure::mouth_centers
 the-run-log	RoadClosure	mouth_rects	calls	1	src/telemetry/telemetry_map.gd:375	facts::RoadClosure::mouth_rects
 closures-and-regions	RoadClosure	new	makes	1	src/routes/closure_planner.gd:168	facts::RoadClosure::of_a_street
 closures-and-regions	RoadClosure	offered_by_street	calls	2	src/routes/closure_draw.gd:61	facts::RoadClosure::offered_by_street
-street-things	RoadClosure	posts	calls	1	src/city/city.gd:1616	facts::RoadClosure::posts
+street-things	RoadClosure	posts	calls	1	src/city/city.gd:1620	facts::RoadClosure::posts
 the-event-manager	RoadClosure	street_key	calls	1	src/events/simulation/day_planner.gd:172	facts::RoadClosure::street_key
 the-run-log	RoadClosure	street_key	calls	1	src/telemetry/telemetry_observer.gd:1066	facts::RoadClosure::street_key
 the-run-log	RoadClosure	street_words	calls	1	src/telemetry/telemetry_observer.gd:1076	facts::RoadClosure::street_words
 closures-and-regions	RoadClosure	takes_a_crane	calls	1	src/routes/closure_planner.gd:656	facts::RoadClosure::takes_a_crane
-street-things	RoadDugUp	filling	calls	3	src/city/city.gd:1682	facts::RoadDugUp::filling
-street-things	RoadDugUp	in_the_street	calls	1	src/city/city.gd:1675	facts::RoadDugUp::in_the_street
-street-things	RoadDugUp	middle	calls	3	src/city/city.gd:1682	facts::RoadDugUp::middle
+street-things	RoadDugUp	filling	calls	3	src/city/city.gd:1686	facts::RoadDugUp::filling
+street-things	RoadDugUp	in_the_street	calls	1	src/city/city.gd:1679	facts::RoadDugUp::in_the_street
+street-things	RoadDugUp	middle	calls	3	src/city/city.gd:1686	facts::RoadDugUp::middle
 an-event	RoadShare	Car	reads	1	src/events/simulation/behaviours/event_car_driving.gd:350	facts::CarOnTheRoad
 crowd	RoadShare	Car	reads	1	src/crowd/crowd.gd:1180	facts::CarOnTheRoad
 crowd	RoadShare	HELD_ACROSS	reads	1	src/crowd/lane_mover.gd:1667	facts::RoadShare::HELD_ACROSS
@@ -2416,7 +2423,7 @@ seals	RouteSource	carries_a_route	calls	4	src/routes/seal_planner.gd:602	facts::
 dawn-phases	RouteSource	corridor	calls	1	src/events/model/dawn_context.gd:184	facts::DayWalk::corridor
 seals	RouteSource	end_tiles	calls	2	src/routes/seal_planner.gd:964	facts::DayWalk::end_tiles
 street-judge	RouteSource	ends	calls	1	src/events/model/walk_ground.gd:159	facts::DayWalk::ends
-street-things	RouteSource	marks_the_kerb_at	calls	1	src/city/city.gd:1571	facts::DayWalk::marks_the_curb_at
+street-things	RouteSource	marks_the_kerb_at	calls	1	src/city/city.gd:1575	facts::DayWalk::marks_the_curb_at
 seals	RouteSource	reaches_the_alley	calls	1	src/routes/seal_planner.gd:1888	facts::DayWalk::reaches_the_alley
 dawn-phases	RouteSource	start	calls	1	src/events/model/dawn_context.gd:309	facts::DayWalk::start
 street-judge	RouteSource	start	calls	2	src/events/model/walk_ground.gd:157	facts::DayWalk::start
@@ -2482,7 +2489,7 @@ resistance	RunState	fail_resistance_step	calls	1	src/resistance/resistance_direc
 screens	RunState	format_clock_hundredths	calls	1	src/ui/hud.gd:463	facts::RunState::format_clock_hundredths
 screens	RunState	format_clock_seconds	calls	1	src/ui/hud.gd:464	facts::RunState::format_clock_seconds
 screens	RunState	has_joined_resistance	calls	1	src/ui/hud.gd:558	facts::RunState::has_joined_resistance
-frame-figures	RunState	header	calls	7	src/telemetry/frame_recorder.gd:164	facts::RunState::header
+frame-figures	RunState	header	calls	7	src/telemetry/frame_recorder.gd:167	facts::RunState::header
 saves-and-counts	RunState	header	calls	2	src/autoload/game_save.gd:393	facts::RunState::header
 screens	RunState	header	calls	4	src/ui/hud.gd:295	facts::RunState::header
 the-event-manager	RunState	header	calls	7	src/city/poster_walls.gd:502	facts::RunState::header
@@ -2745,7 +2752,7 @@ street-judge	WorldMap	fixtures	calls	4	src/events/model/row_ground.gd:283	facts:
 street-things	WorldMap	fixtures	calls	3	src/city/city.gd:670	facts::WorldMap::fixtures
 her	WorldMap	goes_along_a_wall_from	calls	1	src/player/stroller.gd:236	facts::WorldMap::goes_along_a_wall_from
 an-event	WorldMap	grid	calls	3	src/events/simulation/behaviours/event_barrier_post.gd:47	facts::WorldMap::grid
-atlas-and-ground	WorldMap	grid	calls	4	src/city/scenery_ground.gd:81	facts::WorldMap::grid
+atlas-and-ground	WorldMap	grid	calls	4	src/city/scenery_ground.gd:70	facts::WorldMap::grid
 city-dressing	WorldMap	grid	calls	7	src/city/garbage_sacks.gd:281	facts::WorldMap::grid
 crowd	WorldMap	grid	calls	5	src/crowd/car_strategy.gd:1057	facts::WorldMap::grid
 dawn-phases	WorldMap	grid	calls	4	src/events/model/dawn_phases/ruled_roadblock_ground.gd:125	facts::WorldMap::grid
@@ -2795,13 +2802,13 @@ an-event	WorldMap	junction_box_at	calls	1	src/events/simulation/behaviours/event
 an-event	WorldMap	lattice	calls	11	src/events/simulation/behaviours/event_car_driving.gd:169	facts::WorldMap::lattice
 street-judge	WorldMap	lattice	calls	2	src/events/model/plan_builder.gd:99	facts::WorldMap::lattice
 the-event-manager	WorldMap	lattice	calls	2	src/events/simulation/event_spawner.gd:74	facts::WorldMap::lattice
-an-event	WorldMap	list_move	calls	1	src/events/simulation/event_instance.gd:2143	facts::ProposedMoves::join
+an-event	WorldMap	list_move	calls	1	src/events/simulation/event_instance.gd:2150	facts::ProposedMoves::join
 crowd	WorldMap	list_move	calls	1	src/crowd/lane_mover.gd:593	facts::ProposedMoves::join
-the-cordon	WorldMap	list_move	calls	1	src/resistance/park_cordon.gd:1707	facts::ProposedMoves::join
+the-cordon	WorldMap	list_move	calls	1	src/resistance/park_cordon.gd:1708	facts::ProposedMoves::join
 the-event-manager	WorldMap	obstruct_body	calls	1	src/events/simulation/event_spawner.gd:74	maybe: facts::Today::obstruct_body
 day-flow	WorldMap	obstruct_tiles	calls	1	src/day/doorstep_hold.gd:24	maybe: facts::Today::obstruct_tiles
-street-things	WorldMap	obstruct_tiles	calls	2	src/city/city.gd:1876	facts::Today::obstruct_tiles
-the-cordon	WorldMap	obstruct_tiles	calls	1	src/resistance/park_cordon.gd:1552	maybe: facts::Today::obstruct_tiles
+street-things	WorldMap	obstruct_tiles	calls	2	src/city/city.gd:1880	facts::Today::obstruct_tiles
+the-cordon	WorldMap	obstruct_tiles	calls	1	src/resistance/park_cordon.gd:1553	maybe: facts::Today::obstruct_tiles
 resistance	WorldMap	obstructed_tiles	calls	1	src/resistance/resistance_director.gd:2634	facts::WorldMap::obstructed_tiles
 crowd	WorldMap	obstruction_version	calls	5	src/crowd/clear_ground.gd:58	facts::WorldMap::obstruction_version
 finding-the-way	WorldMap	obstruction_version	calls	1	src/world/chase_way.gd:84	facts::WorldMap::obstruction_version
@@ -2820,14 +2827,14 @@ resistance	WorldMap	passable	calls	4	src/resistance/happenings.gd:673	facts::Wor
 street-judge	WorldMap	passable	calls	1	src/events/model/plan_builder.gd:208	facts::WorldMap::passable
 picture-tables	WorldMap	pavement_inward	calls	1	src/events/simulation/event_footprints.gd:332
 day-flow	WorldMap	release_obstruction	calls	1	src/day/doorstep_hold.gd:35	maybe: facts::Today::release_obstruction
-street-things	WorldMap	release_obstruction	calls	2	src/city/city.gd:1881	facts::Today::release_obstruction
+street-things	WorldMap	release_obstruction	calls	2	src/city/city.gd:1885	facts::Today::release_obstruction
 the-cordon	WorldMap	release_obstruction	calls	1	src/resistance/park_cordon.gd:388	maybe: facts::Today::release_obstruction
 the-event-manager	WorldMap	release_obstruction	calls	13	src/events/simulation/event_spawner.gd:327	maybe: facts::Today::release_obstruction
 an-event	WorldMap	road_px_at	calls	1	src/events/simulation/behaviours/event_car_driving.gd:588	facts::WorldMap::road_px_at
 crowd	WorldMap	road_px_at	calls	1	src/crowd/crowd.gd:852	facts::WorldMap::road_px_at
 an-event	WorldMap	road_share	calls	1	src/events/simulation/behaviours/event_car_driving.gd:168	facts::Moves::road
 crowd	WorldMap	road_share	calls	2	src/crowd/car_strategy.gd:1342	facts::Moves::road
-atlas-and-ground	WorldMap	size_in_tiles	calls	2	src/city/ground_paving.gd:164	facts::WorldMap::size_in_tiles
+atlas-and-ground	WorldMap	size_in_tiles	calls	3	src/city/ground_paving.gd:164	facts::WorldMap::size_in_tiles
 city-dressing	WorldMap	size_in_tiles	calls	5	src/city/garbage_sacks.gd:316	facts::WorldMap::size_in_tiles
 city-making	WorldMap	size_in_tiles	calls	12	src/city/street_layout.gd:25	facts::WorldMap::size_in_tiles
 closures-and-regions	WorldMap	size_in_tiles	calls	1	src/routes/closure_planner.gd:380	facts::WorldMap::size_in_tiles
@@ -2838,7 +2845,7 @@ escape-building	WorldMap	size_in_tiles	calls	3	src/finale/finale_planner.gd:346	
 finding-the-way	WorldMap	size_in_tiles	calls	4	src/world/chase_way.gd:206	facts::WorldMap::size_in_tiles
 resistance	WorldMap	size_in_tiles	calls	4	src/resistance/neighbor_starts.gd:47	facts::WorldMap::size_in_tiles
 street-judge	WorldMap	size_in_tiles	calls	7	src/events/model/plan_builder.gd:151	facts::WorldMap::size_in_tiles
-street-things	WorldMap	size_in_tiles	calls	7	src/city/city.gd:2120	facts::WorldMap::size_in_tiles
+street-things	WorldMap	size_in_tiles	calls	7	src/city/city.gd:2135	facts::WorldMap::size_in_tiles
 the-cordon	WorldMap	size_in_tiles	calls	1	src/resistance/kept_walk_field.gd:40	facts::WorldMap::size_in_tiles
 the-run-log	WorldMap	size_in_tiles	calls	2	src/telemetry/telemetry_map.gd:189	facts::WorldMap::size_in_tiles
 her	WorldMap	slope_dir_at	calls	1	src/player/stroller.gd:672	facts::WorldMap::slope_dir_at
@@ -2876,9 +2883,9 @@ the-cordon	WorldMap	tile_to_world	calls	5	src/resistance/park_cordon.gd:911	fact
 the-event-manager	WorldMap	tile_to_world	calls	6	src/events/simulation/sited_ground.gd:113	facts::WorldMap::tile_to_world
 dawn-draws	WorldMap	tiles_shut_to	calls	1	src/events/model/day_reach.gd:98	facts::WorldMap::tiles_shut_to
 hints	WorldMap	tiles_shut_to	calls	1	src/player/hints/way_to_route.gd:123	facts::WorldMap::tiles_shut_to
-an-event	WorldMap	unlist_move	calls	2	src/events/simulation/event_instance.gd:2153	facts::ProposedMoves::leave
+an-event	WorldMap	unlist_move	calls	2	src/events/simulation/event_instance.gd:2160	facts::ProposedMoves::leave
 crowd	WorldMap	unlist_move	calls	1	src/crowd/lane_mover.gd:597	facts::ProposedMoves::leave
-the-cordon	WorldMap	unlist_move	calls	1	src/resistance/park_cordon.gd:1712	facts::ProposedMoves::leave
+the-cordon	WorldMap	unlist_move	calls	1	src/resistance/park_cordon.gd:1713	facts::ProposedMoves::leave
 finding-the-way	WorldMap	walk_tiles	calls	1	src/world/walk_field.gd:91	facts::WorldMap::walk_tiles
 finding-the-way	WorldMap	walkable_lut	calls	1	src/world/walk_field.gd:92	facts::WorldMap::walkable_lut
 frame-figures	WorldMap	wall_between	calls	2	src/dev/debug_layers.gd:326	facts::WorldMap::wall_between
@@ -2916,7 +2923,7 @@ event-looks	BarrierKit	BOOM_CUTS	reads	3	src/events/simulation/views/boom_look.g
 event-looks	BarrierKit	BOOM_FOOT	reads	1	src/events/simulation/views/boom_look.gd:83	rows::barrier_kit::BOOM_FOOT
 event-looks	BarrierKit	BOOM_FOOT_STANDS	reads	1	src/events/simulation/views/boom_look.gd:65	rows::barrier_kit::BOOM_FOOT_STANDS
 event-looks	BarrierKit	BOOM_STEP_SECONDS	reads	2	src/events/simulation/views/boom_look.gd:50	rows::barrier_kit::BOOM_STEP_SECONDS
-an-event	BarrierKit	DOOR_OPEN_SECONDS	reads	1	src/events/simulation/event_instance.gd:2852	rows::barrier_kit::DOOR_OPEN_SECONDS
+an-event	BarrierKit	DOOR_OPEN_SECONDS	reads	1	src/events/simulation/event_instance.gd:2859	rows::barrier_kit::DOOR_OPEN_SECONDS
 an-event	BarrierKit	Force.POLICE	reads	1	src/events/simulation/event_surroundings.gd:42	rows::Force::Police
 picture-tables	BarrierKit	Force.POLICE	reads	4	src/events/simulation/views/event_looks.gd:18	rows::Force::Police
 figures	BarrierKit	PAGE	reads	1	src/player/hints/thought_bubble.gd:46	rows::barrier_kit::PAGE
@@ -3129,9 +3136,9 @@ houses	CityKit.Part	sign_place	calls	1	src/city/building.gd:1993	rows::Part::sig
 houses	CityKit.Part	window_place	calls	1	src/city/public_front.gd:218	rows::Part::window_place
 city-dressing	CoolingMachines	COLUMNS	reads	1	src/city/window_deal.gd:69	rows::cooling_machines::COLUMNS
 city-dressing	CoolingMachines	cage	calls	1	src/city/window_deal.gd:65	rows::cooling_machines::cage
-street-things	CraneLoad	lasts	calls	2	src/city/city.gd:1636	rows::crane_load::lasts
-street-things	CraneLoad	shadow	calls	1	src/city/city.gd:1642	rows::crane_load::shadow
-street-things	CraneLoad	tank	calls	1	src/city/city.gd:1638	rows::crane_load::tank
+street-things	CraneLoad	lasts	calls	2	src/city/city.gd:1640	rows::crane_load::lasts
+street-things	CraneLoad	shadow	calls	1	src/city/city.gd:1646	rows::crane_load::shadow
+street-things	CraneLoad	tank	calls	1	src/city/city.gd:1642	rows::crane_load::tank
 street-things	CraneLoad.Loop	middle	calls	1	src/city/crane_load_sprite.gd:64	rows::Loop::middle
 street-things	CraneLoad.Loop	number_at	calls	2	src/city/crane_load_sprite.gd:26	rows::Loop::number_at
 street-things	CraneLoad.Loop	page	calls	2	src/city/crane_load_sprite.gd:32	rows::Loop::page
@@ -3338,7 +3345,7 @@ picture-tables	EventDef	Look.RIOT_VAN	reads	1	src/events/simulation/views/event_
 event-looks	EventDef	Look.ROADBLOCK	reads	1	src/events/simulation/views/roadblock_look.gd:58	rows::Look::Roadblock
 picture-tables	EventDef	Look.ROADBLOCK	reads	5	src/events/simulation/event_footprints.gd:203	rows::Look::Roadblock
 picture-tables	EventDef	Look.ROADWORKS	reads	1	src/events/simulation/views/event_looks.gd:57	rows::Look::Roadworks
-event-looks	EventDef	Look.ROBBER	reads	1	src/events/simulation/views/pursuer_look.gd:50	rows::Look::Robber
+event-looks	EventDef	Look.ROBBER	reads	1	src/events/simulation/views/pursuer_look.gd:51	rows::Look::Robber
 picture-tables	EventDef	Look.ROBBER	reads	5	src/events/simulation/placement_pictures.gd:21	rows::Look::Robber
 picture-tables	EventDef	Look.ROBBER_GIVING_CHASE	reads	4	src/events/simulation/views/event_looks.gd:45	rows::Look::RobberGivingChase
 picture-tables	EventDef	Look.SCAFFOLDING	reads	1	src/events/simulation/views/event_looks.gd:57	rows::Look::Scaffolding
@@ -3380,13 +3387,13 @@ the-event-manager	EventDef	ahead_of_player_lead	calls	1	src/events/simulation/ev
 dawn-phases	EventDef	ambient_source	calls	1	src/events/model/dawn_phases/dawn_ambient.gd:56	rows::EventDef::ambient_source
 screens	EventDef	announces_its_coming	calls	1	src/ui/danger_edge.gd:197	rows::EventDef::announces_its_coming
 an-event	EventDef	answers_a_call	calls	1	src/events/simulation/event_instance.gd:1051	rows::EventDef::answers_a_call
-an-event	EventDef	approach_speed	calls	1	src/events/simulation/event_instance.gd:1867	rows::EventDef::approach_speed
+an-event	EventDef	approach_speed	calls	1	src/events/simulation/event_instance.gd:1874	rows::EventDef::approach_speed
 screens	EventDef	approach_speed	calls	1	src/ui/danger_edge.gd:198	rows::EventDef::approach_speed
 the-event-manager	EventDef	as_coming_quietly	calls	1	src/events/simulation/event_director.gd:1256	rows::EventDef::as_coming_quietly
 the-event-manager	EventDef	as_sent_ahead	calls	3	src/events/simulation/event_director.gd:467	rows::EventDef::as_sent_ahead
 the-event-manager	EventDef	as_warned_first	calls	1	src/events/simulation/event_spawner.gd:380	rows::EventDef::as_warned_first
 dawn-phases	EventDef	available_on	calls	1	src/events/model/event_scheduler.gd:409	rows::EventDef::available_on
-an-event	EventDef	bird_emission_at	calls	1	src/events/simulation/event_instance.gd:1916	rows::EventDef::bird_emission_at
+an-event	EventDef	bird_emission_at	calls	1	src/events/simulation/event_instance.gd:1923	rows::EventDef::bird_emission_at
 an-event	EventDef	body	calls	6	src/events/simulation/event_instance.gd:190	rows::EventDef::body
 closures-and-regions	EventDef	body	calls	1	src/routes/region_planner.gd:660	rows::EventDef::body
 dawn-phases	EventDef	body	calls	4	src/events/model/event_scheduler.gd:313	rows::EventDef::body
@@ -3399,7 +3406,7 @@ street-judge	EventDef	burns_its_front	calls	5	src/events/model/row_ground.gd:262
 the-event-manager	EventDef	burns_its_front	calls	2	src/events/simulation/sited_ground.gd:65	rows::EventDef::burns_its_front
 closures-and-regions	EventDef	calls_in	calls	1	src/routes/fire_streets.gd:51	rows::EventDef::calls_in
 the-event-manager	EventDef	calls_in	calls	3	src/events/simulation/event_spawner.gd:436	rows::EventDef::calls_in
-an-event	EventDef	catch_shuts_within	calls	1	src/events/simulation/event_instance.gd:2807	rows::EventDef::catch_shuts_within
+an-event	EventDef	catch_shuts_within	calls	1	src/events/simulation/event_instance.gd:2814	rows::EventDef::catch_shuts_within
 an-event	EventDef	charges_counted_as	calls	2	src/events/simulation/event_instance.gd:993	rows::EventDef::charges_counted_as
 an-event	EventDef	chase_speed	calls	6	src/events/simulation/behaviours/event_departure.gd:202	rows::EventDef::chase_speed
 event-looks	EventDef	chase_speed	calls	1	src/events/simulation/views/charging_dog_look.gd:95	rows::EventDef::chase_speed
@@ -3411,16 +3418,16 @@ an-event	EventDef	comes_down_her_line	calls	1	src/events/simulation/behaviours/e
 the-event-manager	EventDef	comes_down_her_line	calls	2	src/events/simulation/events_ahead.gd:764	rows::EventDef::comes_down_her_line
 the-event-manager	EventDef	comes_for_her_one_in	calls	1	src/events/simulation/event_director.gd:1449	rows::EventDef::comes_for_her_one_in
 the-event-manager	EventDef	comes_toward_her	calls	1	src/events/simulation/event_director.gd:1401	rows::EventDef::comes_toward_her
-an-event	EventDef	core_within	calls	3	src/events/simulation/event_instance.gd:2726	rows::EventDef::core_within
+an-event	EventDef	core_within	calls	3	src/events/simulation/event_instance.gd:2733	rows::EventDef::core_within
 dawn-phases	EventDef	core_within	calls	1	src/events/model/dawn_phases/dawn_spoilers.gd:405	rows::EventDef::core_within
 resistance	EventDef	core_within	calls	4	src/resistance/resistance_director.gd:1068	rows::EventDef::core_within
-an-event	EventDef	counts_as_one_barrier	calls	1	src/events/simulation/event_instance.gd:2823	rows::EventDef::counts_as_one_barrier
+an-event	EventDef	counts_as_one_barrier	calls	1	src/events/simulation/event_instance.gd:2830	rows::EventDef::counts_as_one_barrier
 the-event-manager	EventDef	crouch_for_a_run	calls	1	src/events/simulation/event_director.gd:1592	rows::EventDef::crouch_for_a_run
 an-event	EventDef	datum	calls	2	src/events/simulation/event_excitement.gd:148	rows::EventDef::datum
 an-event	EventDef	departure_speed	calls	2	src/events/simulation/behaviours/event_departure.gd:203	rows::EventDef::departure_speed
-an-event	EventDef	detain_distance	calls	1	src/events/simulation/event_instance.gd:2782	rows::EventDef::detain_distance
+an-event	EventDef	detain_distance	calls	1	src/events/simulation/event_instance.gd:2789	rows::EventDef::detain_distance
 an-event	EventDef	detains_again	calls	3	src/events/simulation/event_instance.gd:938	rows::EventDef::detains_again
-an-event	EventDef	detains_for	calls	2	src/events/simulation/event_instance.gd:1706	rows::EventDef::detains_for
+an-event	EventDef	detains_for	calls	2	src/events/simulation/event_instance.gd:1713	rows::EventDef::detains_for
 an-event	EventDef	detains_her	calls	2	src/events/simulation/behaviours/event_behaviours.gd:175	rows::EventDef::detains_her
 dawn-draws	EventDef	drawn_as_often	calls	1	src/events/model/unit_fills.gd:119	rows::EventDef::drawn_as_often
 dawn-phases	EventDef	drawn_as_often	calls	3	src/events/model/dawn_phases/dawn_moments.gd:35	rows::EventDef::drawn_as_often
@@ -3450,7 +3457,7 @@ street-judge	EventDef	ground_kinds	calls	3	src/events/model/row_ground.gd:280	ro
 the-event-manager	EventDef	ground_kinds	calls	1	src/events/simulation/event_director.gd:761	rows::EventDef::ground_kinds
 an-event	EventDef	ground_shape	calls	11	src/events/simulation/behaviours/event_barrier_post.gd:131	rows::EventDef::ground_shape
 picture-tables	EventDef	ground_shape	calls	4	src/events/simulation/event_footprints.gd:171	rows::EventDef::ground_shape
-an-event	EventDef	ground_shape_along	calls	1	src/events/simulation/event_instance.gd:1840	rows::EventDef::ground_shape_along
+an-event	EventDef	ground_shape_along	calls	1	src/events/simulation/event_instance.gd:1847	rows::EventDef::ground_shape_along
 an-event	EventDef	has_a_body	calls	1	src/events/simulation/event_instance.gd:605	rows::EventDef::has_a_body
 picture-tables	EventDef	has_a_body	calls	1	src/events/simulation/event_footprints.gd:172	rows::EventDef::has_a_body
 street-judge	EventDef	has_a_body	calls	2	src/events/model/street_rules/fixture_ground_rule.gd:44	rows::EventDef::has_a_body
@@ -3463,7 +3470,7 @@ screens	EventDef	heard_within	calls	1	src/ui/danger_edge.gd:199	rows::EventDef::
 seals	EventDef	heard_within	calls	1	src/routes/seal_planner.gd:589	rows::EventDef::heard_within
 the-event-manager	EventDef	heard_within	calls	2	src/events/simulation/event_spawner.gd:442	rows::EventDef::heard_within
 an-event	EventDef	hold	calls	1	src/events/simulation/behaviours/event_behaviours.gd:176	rows::EventDef::hold
-an-event	EventDef	holds_still	calls	2	src/events/simulation/event_instance.gd:1584	rows::EventDef::holds_still
+an-event	EventDef	holds_still	calls	2	src/events/simulation/event_instance.gd:1591	rows::EventDef::holds_still
 the-event-manager	EventDef	holds_still	calls	1	src/events/simulation/event_director.gd:1589	rows::EventDef::holds_still
 an-event	EventDef	id	calls	4	src/events/simulation/event_instance.gd:215	rows::EventDef::id
 dawn-draws	EventDef	id	calls	1	src/events/model/ruled_location_ground.gd:250	rows::EventDef::id
@@ -3474,7 +3481,7 @@ the-event-manager	EventDef	id	calls	35	src/events/simulation/event_director.gd:3
 seals	EventDef	in_a_row_from	calls	1	src/routes/seal_planner.gd:1295	rows::EventDef::in_a_row_from
 an-event	EventDef	investigates	calls	3	src/events/simulation/behaviours/event_behaviours.gd:121	rows::EventDef::investigates
 the-event-manager	EventDef	is	asks	3	src/events/simulation/event_director.gd:1149
-an-event	EventDef	is_a_boom	calls	1	src/events/simulation/event_instance.gd:2795	rows::EventDef::is_a_boom
+an-event	EventDef	is_a_boom	calls	1	src/events/simulation/event_instance.gd:2802	rows::EventDef::is_a_boom
 an-event	EventDef	is_a_flock	calls	1	src/events/simulation/behaviours/event_behaviours.gd:148	rows::EventDef::is_a_flock
 picture-tables	EventDef	is_a_flock	calls	1	src/events/simulation/event_footprints.gd:65	rows::EventDef::is_a_flock
 the-event-manager	EventDef	is_a_mast	calls	1	src/events/simulation/sited_ground.gd:91	rows::EventDef::is_a_mast
@@ -3501,13 +3508,13 @@ seals	EventDef	is_solid_in_parts	calls	1	src/routes/seal_planner.gd:870	rows::Ev
 the-event-manager	EventDef	is_warned_in_its_lane	calls	4	src/events/simulation/event_director.gd:1397	rows::EventDef::is_warned_in_its_lane
 an-event	EventDef	keeps_to_the_carriageway	calls	2	src/events/simulation/way_on.gd:104	rows::EventDef::keeps_to_the_carriageway
 the-event-manager	EventDef	keeps_to_the_carriageway	calls	1	src/events/simulation/event_director.gd:1402	rows::EventDef::keeps_to_the_carriageway
-an-event	EventDef	lasts_for	calls	2	src/events/simulation/event_instance.gd:1531	rows::EventDef::lasts_for
+an-event	EventDef	lasts_for	calls	2	src/events/simulation/event_instance.gd:1538	rows::EventDef::lasts_for
 dawn-phases	EventDef	lattice	calls	3	src/events/model/roadblock_pieces.gd:33	rows::EventDef::lattice
 picture-tables	EventDef	lattice	calls	1	src/events/simulation/event_footprints.gd:28	rows::EventDef::lattice
 the-event-manager	EventDef	lattice	calls	2	src/events/simulation/checkpoint_controller.gd:482	rows::EventDef::lattice
-an-event	EventDef	leaves_behind	calls	1	src/events/simulation/event_instance.gd:1468	rows::EventDef::leaves_behind
+an-event	EventDef	leaves_behind	calls	1	src/events/simulation/event_instance.gd:1475	rows::EventDef::leaves_behind
 an-event	EventDef	leaves_its_body	calls	1	src/events/simulation/behaviours/event_behaviours.gd:114	rows::EventDef::leaves_its_body
-an-event	EventDef	left_behind	calls	2	src/events/simulation/event_instance.gd:2604	rows::EventDef::left_behind
+an-event	EventDef	left_behind	calls	2	src/events/simulation/event_instance.gd:2611	rows::EventDef::left_behind
 picture-tables	EventDef	left_behind	calls	1	src/events/simulation/event_footprints.gd:113	rows::EventDef::left_behind
 street-judge	EventDef	left_behind	calls	2	src/events/model/walk_ground.gd:219	rows::EventDef::left_behind
 an-event	EventDef	lethal_reach	calls	4	src/events/simulation/behaviours/event_officer.gd:92	rows::EventDef::lethal_reach
@@ -3542,14 +3549,14 @@ street-judge	EventDef	on_the_street_at	calls	1	src/events/model/row_ground.gd:42
 an-event	EventDef	out_of_sight_beyond	calls	3	src/events/simulation/behaviours/event_behaviours.gd:179	rows::EventDef::out_of_sight_beyond
 the-event-manager	EventDef	out_of_sight_beyond	calls	1	src/events/simulation/shot_events.gd:145	rows::EventDef::out_of_sight_beyond
 seals	EventDef	own_first_day	calls	2	src/routes/seal_planner.gd:879	rows::EventDef::own_first_day
-an-event	EventDef	paces_a_beat	calls	1	src/events/simulation/event_instance.gd:2887	rows::EventDef::paces_a_beat
+an-event	EventDef	paces_a_beat	calls	1	src/events/simulation/event_instance.gd:2894	rows::EventDef::paces_a_beat
 dawn-phases	EventDef	paces_a_beat	calls	1	src/events/model/event_scheduler.gd:494	rows::EventDef::paces_a_beat
-an-event	EventDef	parks_where_it_arrives	calls	1	src/events/simulation/event_instance.gd:1459	rows::EventDef::parks_where_it_arrives
+an-event	EventDef	parks_where_it_arrives	calls	1	src/events/simulation/event_instance.gd:1466	rows::EventDef::parks_where_it_arrives
 an-event	EventDef	passes_walls	calls	1	src/events/simulation/event_excitement.gd:105	rows::EventDef::passes_walls
 the-event-manager	EventDef	passes_walls	calls	1	src/events/simulation/event_spawner.gd:518	rows::EventDef::passes_walls
-an-event	EventDef	peak	calls	3	src/events/simulation/event_instance.gd:1872	rows::EventDef::peak
-an-event	EventDef	peak_through	calls	1	src/events/simulation/event_instance.gd:1713	rows::EventDef::peak_through
-an-event	EventDef	picture	calls	2	src/events/simulation/event_instance.gd:2572	rows::EventDef::picture
+an-event	EventDef	peak	calls	3	src/events/simulation/event_instance.gd:1879	rows::EventDef::peak
+an-event	EventDef	peak_through	calls	1	src/events/simulation/event_instance.gd:1720	rows::EventDef::peak_through
+an-event	EventDef	picture	calls	2	src/events/simulation/event_instance.gd:2579	rows::EventDef::picture
 picture-tables	EventDef	picture	calls	19	src/events/simulation/event_footprints.gd:29	rows::EventDef::picture
 screens	EventDef	picture	calls	1	src/ui/danger_edge.gd:256	rows::EventDef::picture
 an-event	EventDef	pulses_every	calls	3	src/events/simulation/event_instance.gd:159	rows::EventDef::pulses_every
@@ -3575,18 +3582,18 @@ picture-tables	EventDef	sidewalk_lane	calls	1	src/events/simulation/event_footpr
 seals	EventDef	sidewalk_lane	calls	2	src/routes/seal_planner.gd:1766	rows::EventDef::sidewalk_lane
 street-judge	EventDef	sidewalk_lane	calls	8	src/events/model/plan_builder.gd:55	rows::EventDef::sidewalk_lane
 an-event	EventDef	silent_beyond	calls	1	src/events/simulation/event_excitement.gd:86	rows::EventDef::silent_beyond
-an-event	EventDef	solid_reach	calls	1	src/events/simulation/event_instance.gd:2800	rows::EventDef::solid_reach
+an-event	EventDef	solid_reach	calls	1	src/events/simulation/event_instance.gd:2807	rows::EventDef::solid_reach
 crowd	EventDef	solid_reach	calls	1	src/crowd/crowd.gd:375	rows::EventDef::solid_reach
 dawn-phases	EventDef	solid_reach	calls	1	src/events/model/event_scheduler.gd:313	rows::EventDef::solid_reach
 resistance	EventDef	solid_reach	calls	2	src/resistance/resistance_director.gd:810	rows::EventDef::solid_reach
 dawn-phases	EventDef	spawn_mode_on	calls	6	src/events/model/dawn_phases/dawn_lesson.gd:25	rows::EventDef::spawn_mode_on
 the-event-manager	EventDef	spawn_mode_on	calls	4	src/events/simulation/event_director.gd:626	rows::EventDef::spawn_mode_on
-an-event	EventDef	speed	calls	2	src/events/simulation/event_instance.gd:1280	rows::EventDef::speed
+an-event	EventDef	speed	calls	2	src/events/simulation/event_instance.gd:1287	rows::EventDef::speed
 picture-tables	EventDef	speed	calls	1	src/events/simulation/event_footprints.gd:130	rows::EventDef::speed
 resistance	EventDef	speed	calls	1	src/resistance/resistance_director.gd:2589	rows::EventDef::speed
 the-event-manager	EventDef	speed	calls	2	src/events/simulation/event_spawner.gd:366	rows::EventDef::speed
-an-event	EventDef	standoff_reach	calls	2	src/events/simulation/behaviours/event_pursuit.gd:309	rows::EventDef::standoff_reach
-an-event	EventDef	stands_as_a_fixed_body	calls	1	src/events/simulation/event_instance.gd:2812	rows::EventDef::stands_as_a_fixed_body
+an-event	EventDef	standoff_reach	calls	2	src/events/simulation/behaviours/event_pursuit.gd:321	rows::EventDef::standoff_reach
+an-event	EventDef	stands_as_a_fixed_body	calls	1	src/events/simulation/event_instance.gd:2819	rows::EventDef::stands_as_a_fixed_body
 the-event-manager	EventDef	stands_as_a_fixed_body	calls	3	src/events/simulation/event_spawner.gd:64	rows::EventDef::stands_as_a_fixed_body
 the-event-manager	EventDef	stands_at_a_front	calls	2	src/events/simulation/sited_ground.gd:46	rows::EventDef::stands_at_a_front
 street-judge	EventDef	stands_in_ranks	calls	2	src/events/model/street_rules/fixture_ground_rule.gd:44	rows::EventDef::stands_in_ranks
@@ -3594,16 +3601,16 @@ dawn-phases	EventDef	stands_off_its_tile_by	calls	1	src/events/model/event_sched
 dawn-draws	EventDef	stands_off_the_route	calls	1	src/events/model/unit_fills.gd:104	rows::EventDef::stands_off_the_route
 dawn-phases	EventDef	stands_on	calls	1	src/events/model/event_scheduler.gd:477	rows::EventDef::stands_on
 the-event-manager	EventDef	stands_on	calls	2	src/events/simulation/pending_warning.gd:286	rows::EventDef::stands_on
-an-event	EventDef	starts_by	calls	9	src/events/simulation/behaviours/event_pursuit.gd:231	rows::EventDef::starts_by
+an-event	EventDef	starts_by	calls	9	src/events/simulation/behaviours/event_pursuit.gd:233	rows::EventDef::starts_by
 the-event-manager	EventDef	starts_by	calls	1	src/events/simulation/event_spawner.gd:351	rows::EventDef::starts_by
 dawn-phases	EventDef	takes_its_ground	calls	1	src/events/model/dawn_phases/dawn_ambient.gd:48	rows::EventDef::takes_its_ground
 street-judge	EventDef	takes_no_corner	calls	3	src/events/model/row_ground.gd:185	rows::EventDef::takes_no_corner
 dawn-draws	EventDef	takes_of_a_street	calls	2	src/events/model/marble_draw_job.gd:430	rows::EventDef::takes_of_a_street
-an-event	EventDef	telegraphs_for	calls	2	src/events/simulation/event_instance.gd:1596	rows::EventDef::telegraphs_for
+an-event	EventDef	telegraphs_for	calls	2	src/events/simulation/event_instance.gd:1603	rows::EventDef::telegraphs_for
 escape-building	EventDef	telegraphs_for	calls	1	src/finale/building_plan.gd:215	rows::EventDef::telegraphs_for
 the-event-manager	EventDef	telegraphs_for	calls	1	src/events/simulation/event_spawner.gd:365	rows::EventDef::telegraphs_for
 an-event	EventDef	telegraphs_its_coming	calls	1	src/events/simulation/behaviours/event_behaviours.gd:178	rows::EventDef::telegraphs_its_coming
-an-event	EventDef	thought	calls	1	src/events/simulation/event_instance.gd:2586	rows::EventDef::thought
+an-event	EventDef	thought	calls	1	src/events/simulation/event_instance.gd:2593	rows::EventDef::thought
 an-event	EventDef	turns_on	calls	1	src/events/simulation/way_on.gd:337	rows::EventDef::turns_on
 the-event-manager	EventDef	turns_on	calls	1	src/events/simulation/event_spawner.gd:446	rows::EventDef::turns_on
 an-event	EventDef	vehicle_ground	calls	16	src/events/simulation/behaviours/event_car_driving.gd:162	rows::EventDef::vehicle_ground
@@ -3616,9 +3623,9 @@ an-event	EventDef	walks_round_buildings	calls	1	src/events/simulation/event_inst
 the-event-manager	EventDef	warned_for	calls	5	src/events/simulation/event_director.gd:1549	rows::EventDef::warned_for
 an-event	EventDef	warning	calls	2	src/events/simulation/behaviours/event_behaviours.gd:132	rows::EventDef::warning
 the-event-manager	EventDef	warns_before_it_exists	calls	4	src/events/simulation/event_director.gd:1415	rows::EventDef::warns_before_it_exists
-an-event	EventDef	warns_by_the_raised_hand_alone	calls	1	src/events/simulation/event_instance.gd:1578	rows::EventDef::warns_by_the_raised_hand_alone
-an-event	EventDef	warns_quietly	calls	2	src/events/simulation/event_instance.gd:1757	rows::EventDef::warns_quietly
-an-event	EventDef	was_sent_at_her	calls	1	src/events/simulation/event_instance.gd:2707	rows::EventDef::was_sent_at_her
+an-event	EventDef	warns_by_the_raised_hand_alone	calls	1	src/events/simulation/event_instance.gd:1585	rows::EventDef::warns_by_the_raised_hand_alone
+an-event	EventDef	warns_quietly	calls	2	src/events/simulation/event_instance.gd:1764	rows::EventDef::warns_quietly
+an-event	EventDef	was_sent_at_her	calls	1	src/events/simulation/event_instance.gd:2714	rows::EventDef::was_sent_at_her
 dawn-draws	EventDef	weight_on	calls	1	src/events/model/unit_fills.gd:70	rows::EventDef::weight_on
 seals	EventDraft	aftermath	calls	1	src/routes/seal_planner.gd:1765	rows::EventDraft::aftermath
 closures-and-regions	EventDraft	body	calls	1	src/routes/region_planner.gd:660	rows::EventDraft::body
@@ -3636,7 +3643,7 @@ resistance	EventDraft	vehicle	calls	1	src/resistance/happenings.gd:357	rows::Eve
 picture-tables	EventSceneryParts	LAYERS	reads	1	src/events/simulation/event_scenery.gd:52	rows::event_scenery_parts::LAYERS
 an-event	FieldSpec	core_within	calls	1	src/events/simulation/behaviours/event_flock.gd:272	rows::FieldSpec::core_within
 an-event	FieldSpec	heard_within	calls	1	src/events/simulation/behaviours/event_flock.gd:272	rows::FieldSpec::heard_within
-an-event	FieldSpec	into_a_beat	calls	1	src/events/simulation/event_instance.gd:1882	rows::FieldSpec::into_a_beat
+an-event	FieldSpec	into_a_beat	calls	1	src/events/simulation/event_instance.gd:1889	rows::FieldSpec::into_a_beat
 city-dressing	Fixture	Kind	reads	1	src/city/street_spots.gd:121	rows::fixture::Kind
 city-dressing	Fixture	Kind.BICYCLE	reads	1	src/city/street_spots.gd:219	rows::Kind::Bicycle
 city-dressing	Fixture	Kind.BIKE_STAND	reads	3	src/city/street_spots.gd:39	rows::Kind::BikeStand
@@ -3725,7 +3732,7 @@ picture-tables	LookSpec	WarningPicture.ROBBER_ALERT	reads	1	src/events/simulatio
 event-looks	LookSpec	casts_a_shadow	calls	8	src/events/simulation/views/event_look.gd:542	rows::LookSpec::casts_a_shadow
 picture-tables	LookSpec	casts_a_shadow	calls	1	src/events/simulation/event_footprints.gd:171	rows::LookSpec::casts_a_shadow
 street-judge	LookSpec	faces_along_its_street	calls	1	src/events/model/plan_builder.gd:85	rows::LookSpec::faces_along_its_street
-an-event	LookSpec	flashes_as_it_goes_off	calls	1	src/events/simulation/event_instance.gd:2612	rows::LookSpec::flashes_as_it_goes_off
+an-event	LookSpec	flashes_as_it_goes_off	calls	1	src/events/simulation/event_instance.gd:2619	rows::LookSpec::flashes_as_it_goes_off
 an-event	LookSpec	guard_sides	calls	2	src/events/simulation/behaviours/event_barrier_post.gd:144	rows::LookSpec::guard_sides
 event-looks	LookSpec	guard_sides	calls	1	src/events/simulation/views/roadblock_look.gd:158	rows::LookSpec::guard_sides
 picture-tables	LookSpec	guard_sides	calls	1	src/events/simulation/placement_pictures.gd:73	rows::LookSpec::guard_sides
@@ -3742,32 +3749,32 @@ picture-tables	LookSpec	trails_behind	calls	2	src/events/simulation/event_footpr
 an-event	LookSpec	variant_at	calls	2	src/events/simulation/event_instance.gd:405	rows::LookSpec::variant_at
 picture-tables	LookSpec	warning_picture	calls	1	src/events/simulation/event_footprints.gd:301	rows::LookSpec::warning_picture
 an-event	NoticeSpec	within	calls	1	src/events/simulation/behaviours/event_notice_run.gd:48	rows::NoticeSpec::within
-street-things	ParkBin	ATLAS	reads	1	src/city/park_thing.gd:57	rows::park_bin::ATLAS
-street-things	ParkBin	FOOT	reads	1	src/city/park_thing.gd:58	rows::park_bin::FOOT
-street-things	ParkBin	GROUND	reads	1	src/city/park_thing.gd:56	rows::park_bin::GROUND
-street-things	ParkBin	PICTURE	reads	1	src/city/park_thing.gd:56	rows::park_bin::PICTURE
-street-things	ParkBin	SHADOW	reads	1	src/city/park_thing.gd:56	rows::park_bin::SHADOW
-street-things	ParkBin	SHADOW_GROUND	reads	1	src/city/park_thing.gd:56	rows::park_bin::SHADOW_GROUND
+street-things	ParkBin	ATLAS	reads	1	src/city/park_thing.gd:64	rows::park_bin::ATLAS
+street-things	ParkBin	FOOT	reads	1	src/city/park_thing.gd:65	rows::park_bin::FOOT
+street-things	ParkBin	GROUND	reads	1	src/city/park_thing.gd:63	rows::park_bin::GROUND
+street-things	ParkBin	PICTURE	reads	1	src/city/park_thing.gd:63	rows::park_bin::PICTURE
+street-things	ParkBin	SHADOW	reads	1	src/city/park_thing.gd:63	rows::park_bin::SHADOW
+street-things	ParkBin	SHADOW_GROUND	reads	1	src/city/park_thing.gd:63	rows::park_bin::SHADOW_GROUND
 park-people	ParkSeat	EAST	reads	1	src/city/park_person_look.gd:24	rows::park_seat::EAST
 park-people	ParkSeat	NORTH	reads	1	src/city/park_person_look.gd:26	rows::park_seat::NORTH
 park-people	ParkSeat	SOUTH	reads	1	src/city/park_person_look.gd:23	rows::park_seat::SOUTH
 park-people	ParkSeat	WEST	reads	1	src/city/park_person_look.gd:25	rows::park_seat::WEST
-park-people	ParkSeat	foot	calls	1	src/city/park_figure.gd:149	rows::park_seat::foot
-street-things	ParkSeat	foot	calls	1	src/city/park_thing.gd:48	rows::park_seat::foot
-street-things	ParkThings	FEET	reads	2	src/city/park_thing.gd:69	rows::park_things::FEET
+park-people	ParkSeat	foot	calls	1	src/city/park_figure.gd:171	rows::park_seat::foot
+street-things	ParkSeat	foot	calls	1	src/city/park_thing.gd:55	rows::park_seat::foot
+street-things	ParkThings	FEET	reads	2	src/city/park_thing.gd:76	rows::park_things::FEET
 water-and-edge	ParkThings	PICTURE_SECONDS	reads	2	src/city/fountain_water.gd:31	rows::park_things::PICTURE_SECONDS
-street-things	ParkThings	TREES	reads	1	src/city/park_thing.gd:70	rows::park_things::TREES
+street-things	ParkThings	TREES	reads	1	src/city/park_thing.gd:77	rows::park_things::TREES
 water-and-edge	ParkThings	WATER_FRAMES	reads	2	src/city/fountain_water.gd:31	rows::park_things::WATER_FRAMES
-street-things	ParkThings	drawn	calls	1	src/city/park_thing.gd:66	rows::park_things::drawn
-street-things	ParkThings	ground	calls	2	src/city/park_thing.gd:62	rows::park_things::ground
+street-things	ParkThings	drawn	calls	1	src/city/park_thing.gd:73	rows::park_things::drawn
+street-things	ParkThings	ground	calls	2	src/city/park_thing.gd:69	rows::park_things::ground
 water-and-edge	ParkThings	ground	calls	1	src/city/fountain_water.gd:42	rows::park_things::ground
-street-things	ParkThings	picture	calls	4	src/city/park_thing.gd:60	rows::park_things::picture
-street-things	ParkThings	shadow	calls	1	src/city/park_thing.gd:61	rows::park_things::shadow
-street-things	ParkThings	shadow_ground	calls	1	src/city/park_thing.gd:62	rows::park_things::shadow_ground
+street-things	ParkThings	picture	calls	4	src/city/park_thing.gd:67	rows::park_things::picture
+street-things	ParkThings	shadow	calls	1	src/city/park_thing.gd:68	rows::park_things::shadow
+street-things	ParkThings	shadow_ground	calls	1	src/city/park_thing.gd:69	rows::park_things::shadow_ground
 water-and-edge	ParkThings	water	calls	1	src/city/fountain_water.gd:40	rows::park_things::water
-an-event	PasserBy	coat	calls	2	src/events/simulation/behaviours/event_grab.gd:183	rows::PasserBy::coat
-an-event	PasserBy	place	calls	2	src/events/simulation/behaviours/event_grab.gd:182	rows::PasserBy::place
-an-event	PasserBy	standing_at	calls	1	src/events/simulation/behaviours/event_grab.gd:193	rows::PasserBy::standing_at
+an-event	PasserBy	coat	calls	2	src/events/simulation/behaviours/event_grab.gd:201	rows::PasserBy::coat
+an-event	PasserBy	place	calls	2	src/events/simulation/behaviours/event_grab.gd:200	rows::PasserBy::place
+an-event	PasserBy	standing_at	calls	1	src/events/simulation/behaviours/event_grab.gd:211	rows::PasserBy::standing_at
 crowd	PasserBy	standing_at	calls	1	src/crowd/crowd.gd:1748	rows::PasserBy::standing_at
 event-looks	PlacePerson	has_shadows	calls	2	src/events/simulation/views/crash_look.gd:46	rows::PlacePerson::has_shadows
 event-looks	PlacePerson	middle	calls	5	src/events/simulation/views/crash_look.gd:82	rows::PlacePerson::middle
@@ -3918,19 +3925,19 @@ city-dressing	SidewalkStance	HER_WIDTH	reads	1	src/city/garbage_sacks.gd:52	rows
 street-judge	SidewalkStance	HER_WIDTH	reads	2	src/events/model/row_ground.gd:413	rows::sidewalk_stance::HER_WIDTH
 picture-tables	SiteCrew	PAGE	reads	1	src/events/simulation/views/event_pictures.gd:877	rows::site_crew::PAGE
 hints	StreetFilling	barrier	calls	1	src/player/hints/hint_pictures.gd:141	rows::street_filling::barrier
-street-things	StreetFilling	barrier	calls	1	src/city/city.gd:1705	rows::street_filling::barrier
-street-things	StreetFilling	crane	calls	1	src/city/city.gd:1635	rows::street_filling::crane
-street-things	StreetFilling.Picture	ground	calls	1	src/city/city.gd:1683	rows::Picture::ground
-street-things	StreetFilling.Picture	ground_at	calls	2	src/city/city.gd:1647	rows::Picture::ground_at
+street-things	StreetFilling	barrier	calls	1	src/city/city.gd:1709	rows::street_filling::barrier
+street-things	StreetFilling	crane	calls	1	src/city/city.gd:1639	rows::street_filling::crane
+street-things	StreetFilling.Picture	ground	calls	1	src/city/city.gd:1687	rows::Picture::ground
+street-things	StreetFilling.Picture	ground_at	calls	2	src/city/city.gd:1651	rows::Picture::ground_at
 street-things	StreetFilling.Picture	middle	calls	2	src/city/street_filling_sprite.gd:43	rows::Picture::middle
 street-things	StreetFilling.Picture	middle_of_the_shadow	calls	2	src/city/street_filling_sprite.gd:35	rows::Picture::middle_of_the_shadow
 street-things	StreetFilling.Picture	page	calls	2	src/city/street_filling_sprite.gd:25	rows::Picture::page
 hints	StreetFilling.Picture	picture	calls	1	src/player/hints/hint_pictures.gd:141	rows::Picture::picture
 street-things	StreetFilling.Picture	picture	calls	2	src/city/street_filling_sprite.gd:40	rows::Picture::picture
-street-things	StreetFilling.Picture	pieces	calls	2	src/city/city.gd:1637	rows::Picture::pieces
+street-things	StreetFilling.Picture	pieces	calls	2	src/city/city.gd:1641	rows::Picture::pieces
 street-things	StreetFilling.Picture	shadow	calls	2	src/city/street_filling_sprite.gd:35	rows::Picture::shadow
 event-looks	StreetFilling.Piece	foot	calls	2	src/events/simulation/views/street_loop_look.gd:38	rows::Piece::foot
-street-things	StreetFilling.Piece	foot	calls	3	src/city/city.gd:1637	rows::Piece::foot
+street-things	StreetFilling.Piece	foot	calls	3	src/city/city.gd:1641	rows::Piece::foot
 event-looks	StreetFilling.Piece	parts	calls	1	src/events/simulation/views/street_loop_look.gd:42	rows::Piece::parts
 street-things	StreetFilling.Piece	parts	calls	1	src/city/street_filling_sprite.gd:41	rows::Piece::parts
 picture-tables	StreetLoop	drawn_as	calls	2	src/events/simulation/views/event_pictures.gd:705	rows::StreetLoop::drawn_as
@@ -3947,11 +3954,11 @@ event-looks	StreetLoop.Part	moves	calls	1	src/events/simulation/views/street_loo
 event-looks	StreetLoop.Part	picture_at	calls	2	src/events/simulation/views/street_loop_look.gd:24	rows::Part::picture_at
 picture-tables	StreetLoop.Part	pictures	calls	1	src/events/simulation/event_footprints.gd:80	rows::Part::pictures
 event-looks	StreetLoop.Part	piece	calls	3	src/events/simulation/views/street_loop_look.gd:38	rows::Part::piece
-an-event	TakeSpec	contact	calls	3	src/events/simulation/behaviours/event_grab.gd:123	rows::TakeSpec::contact
+an-event	TakeSpec	contact	calls	3	src/events/simulation/behaviours/event_grab.gd:125	rows::TakeSpec::contact
 picture-tables	TakeSpec	contact	calls	1	src/events/simulation/event_footprints.gd:69	rows::TakeSpec::contact
-an-event	TakeSpec	gives_up_after	calls	1	src/events/simulation/behaviours/event_grab.gd:120	rows::TakeSpec::gives_up_after
-an-event	TakeSpec	grabs_within	calls	2	src/events/simulation/behaviours/event_grab.gd:112	rows::TakeSpec::grabs_within
-an-event	TakeSpec	runs_at	calls	1	src/events/simulation/behaviours/event_grab.gd:146	rows::TakeSpec::runs_at
+an-event	TakeSpec	gives_up_after	calls	1	src/events/simulation/behaviours/event_grab.gd:122	rows::TakeSpec::gives_up_after
+an-event	TakeSpec	grabs_within	calls	2	src/events/simulation/behaviours/event_grab.gd:144	rows::TakeSpec::grabs_within
+an-event	TakeSpec	runs_at	calls	1	src/events/simulation/behaviours/event_grab.gd:164	rows::TakeSpec::runs_at
 an-event	TakeSpec	stops_within	calls	1	src/events/simulation/event_instance.gd:576	rows::TakeSpec::stops_within
 screens	Texts	ARROW_HOME	reads	1	src/ui/home_arrow.gd:37	rows::texts::ARROW_HOME
 screens	Texts	ARROW_TASK	reads	1	src/ui/hud.gd:113	rows::texts::ARROW_TASK
@@ -4005,8 +4012,8 @@ day-flow	Texts	crying_reason	calls	2	src/day/day_controller.gd:332	rows::texts::
 screens	Texts	nerve_stars	calls	1	src/ui/hud.gd:619	rows::texts::nerve_stars
 hints	ThoughtSpec	called_as	calls	2	src/player/hints/seen_thing.gd:20	rows::ThoughtSpec::called_as
 hints	ThoughtSpec	may_be_crossed_for	calls	1	src/player/hints/seen_things.gd:316	rows::ThoughtSpec::may_be_crossed_for
-an-event	ThoughtSpec	none	calls	1	src/events/simulation/event_instance.gd:2585	rows::ThoughtSpec::none
-an-event	ThoughtSpec	raises	calls	1	src/events/simulation/event_instance.gd:2590	rows::ThoughtSpec::raises
+an-event	ThoughtSpec	none	calls	1	src/events/simulation/event_instance.gd:2592	rows::ThoughtSpec::none
+an-event	ThoughtSpec	raises	calls	1	src/events/simulation/event_instance.gd:2597	rows::ThoughtSpec::raises
 street-things	TreePictures	drawn_size	calls	1	src/city/prop.gd:219	rows::tree_pictures::drawn_size
 hints	TreePictures	region	calls	1	src/player/hints/hint_pictures.gd:78	rows::tree_pictures::region
 street-things	TreePictures	region	calls	1	src/city/prop.gd:231	rows::tree_pictures::region

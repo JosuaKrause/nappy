@@ -27,11 +27,12 @@ pub const ON_ONE_LEG: Vec2 = Vec2::new(3.0, 6.0);
 pub const ON_BOTH_LEGS: f64 = 0.3;
 
 /// The ways one of the park's people is drawn: seated on a bench, standing, a child kneeling in the sand, a
-/// child on foot.
+/// child on the swing and the one who pushes it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Pose {
     Sitting,
     Standing,
     Child,
-    ChildOnFoot,
+    ChildSwinging,
+    ChildPushing,
 }

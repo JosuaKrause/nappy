@@ -605,7 +605,7 @@ impl Street {
 }
 
 #[test]
-#[ignore = "runs once the bodies of base, rows and facts are in"]
+#[ignore = "runs once the bodies of facts are in"]
 fn a_warned_rider_comes_down_the_line_fixed_as_his_badge_went_up() {
     let mut street = Street::new();
     let rider = street.row(RIDES_AT_HER).as_warned_first();
@@ -627,7 +627,7 @@ fn a_warned_rider_comes_down_the_line_fixed_as_his_badge_went_up() {
 }
 
 #[test]
-#[ignore = "runs once the bodies of base, rows and facts are in"]
+#[ignore = "runs once the bodies of facts are in"]
 fn a_warning_with_no_place_to_begin_is_withdrawn_after_twice_its_time_and_owed_again() {
     let mut street = Street::new();
     let rider = street.row(RIDES_AT_HER).as_warned_first();
@@ -654,7 +654,7 @@ fn a_warning_with_no_place_to_begin_is_withdrawn_after_twice_its_time_and_owed_a
 }
 
 #[test]
-#[ignore = "runs once the bodies of base, rows and facts are in"]
+#[ignore = "runs once the bodies of facts are in"]
 fn a_warning_whose_way_is_not_clear_is_withdrawn_the_moment_its_time_is_over() {
     let mut street = Street::new();
     let rider = street.row(RIDES_AT_HER).as_warned_first();
@@ -698,7 +698,7 @@ impl OwnsWarnings for Called {
 }
 
 #[test]
-#[ignore = "runs once the bodies of base, rows and facts are in"]
+#[ignore = "runs once the bodies of facts are in"]
 fn a_fire_whose_engine_was_withdrawn_is_free_to_call_again() {
     let mut street = Street::new();
     let engine = street.row(RIDES_AT_HER).as_warned_first();
@@ -734,7 +734,7 @@ fn a_fire_whose_engine_was_withdrawn_is_free_to_call_again() {
 }
 
 #[test]
-#[ignore = "runs once the bodies of base, rows and facts are in"]
+#[ignore = "runs once the bodies of facts are in"]
 fn a_plan_left_behind_is_laid_again_with_the_route_and_the_role_of_its_new_place() {
     let mut street = Street::new();
     let walker = street.row(WALKS_A_BEAT);
@@ -768,7 +768,7 @@ fn a_plan_left_behind_is_laid_again_with_the_route_and_the_role_of_its_new_place
 }
 
 #[test]
-#[ignore = "runs once the bodies of base, rows and facts are in"]
+#[ignore = "runs once the bodies of facts are in"]
 fn a_place_no_unit_has_drawn_is_offered_her_walk_before_one_that_was_left_empty() {
     let mut street = Street::new();
     let walker = street.row(WALKS_A_BEAT);
@@ -784,7 +784,7 @@ fn a_place_no_unit_has_drawn_is_offered_her_walk_before_one_that_was_left_empty(
 }
 
 #[test]
-#[ignore = "runs once the bodies of base, rows and facts are in"]
+#[ignore = "runs once the bodies of facts are in"]
 fn a_leg_through_the_field_of_a_plan_that_is_not_spent_may_not_be_gone() {
     let mut street = Street::new();
     let (rider, walker) = (street.row(RIDES_AT_HER), street.row(WALKS_A_BEAT));
@@ -807,7 +807,7 @@ fn a_leg_through_the_field_of_a_plan_that_is_not_spent_may_not_be_gone() {
 }
 
 #[test]
-#[ignore = "runs once the bodies of base, rows and facts are in"]
+#[ignore = "runs once the bodies of facts are in"]
 fn a_unit_she_could_see_is_drawn_and_its_places_are_known_by_their_plans_numbers() {
     let mut street = Street::new();
     let walker = street.row(WALKS_A_BEAT);
@@ -837,7 +837,6 @@ fn a_unit_she_could_see_is_drawn_and_its_places_are_known_by_their_plans_numbers
 }
 
 #[test]
-#[ignore = "runs once the bodies of base, rows and facts are in"]
 fn what_the_picture_shows_leaves_out_the_corners_under_her_thumbs() {
     let corner = |x| Rect::at(Vec2::new(x, 300.0), Vec2::new(100.0, 100.0));
     let view = SeenGround {
@@ -863,7 +862,7 @@ fn what_the_picture_shows_leaves_out_the_corners_under_her_thumbs() {
 }
 
 #[test]
-#[ignore = "runs once the bodies of base, rows and facts are in"]
+#[ignore = "runs once the bodies of facts are in"]
 fn men_get_out_by_the_doors_of_a_vehicle_that_has_stopped() {
     let mut street = Street::new();
     let (car, man) = (street.row(RIDES_AT_HER), street.row(WALKS_A_BEAT));
@@ -886,7 +885,7 @@ fn men_get_out_by_the_doors_of_a_vehicle_that_has_stopped() {
 }
 
 #[test]
-#[ignore = "runs once the bodies of base, rows and facts are in"]
+#[ignore = "runs once the bodies of facts are in"]
 fn what_she_never_met_is_lit_once_and_its_ground_given_back() {
     let mut street = Street::new();
     let place = at(Cell::new(20, 2));

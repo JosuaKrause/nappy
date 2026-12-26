@@ -404,6 +404,7 @@ ParkKit	park-people
 ParkPeople	park-people
 ParkPersonClock	park-people
 ParkPersonLook	park-people
+ParkSwing	park-people
 ParkThing	street-things
 ParkTrees	street-things
 EventDrawer	picture-tables
@@ -464,6 +465,8 @@ TrailerText	rigs
 WalkPlan	rigs
 WeightedField	rigs
 ZoomOutCamera	rigs
+walking_slice	rigs
+walking_trial	rigs
 ArchwayTintEnd	routes
 RouteTree	routes
 TutorialRoute	routes
@@ -646,8 +649,8 @@ WalkerDoorHold	crowd	walkers
 WalkerStrategy	crowd	walkers
 CityEdge	water-and-edge
 FountainWater	water-and-edge
+HarborWater	water-and-edge
+HarborWaves	water-and-edge
 QuayLantern	water-and-edge
 QuayRail	water-and-edge
 SeaWallSplash	water-and-edge
-SeaWallWater	water-and-edge
-SouthWaterTile	water-and-edge

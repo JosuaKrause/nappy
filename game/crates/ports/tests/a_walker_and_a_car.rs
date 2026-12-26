@@ -67,7 +67,7 @@ fn a_body_at(place: Vec2, moves: &mut Moves) -> FakeLaneBody {
 }
 
 #[test]
-#[ignore = "runs once the bodies of base and facts are in"]
+#[ignore = "runs once the bodies of facts are in"]
 fn a_walker_and_a_car_take_the_step_the_list_of_moves_leaves_them() {
     let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
     let rows = [

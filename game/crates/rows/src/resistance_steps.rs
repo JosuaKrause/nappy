@@ -10,6 +10,13 @@
 //!
 //! Replaces `src/resistance/resistance_steps.gd`.
 
+use crate::texts;
+use base::TileType;
+use base::tuning;
+
+#[cfg(test)]
+mod tests;
+
 /// How a perform step's contact is placed once its mark is touched.
 /// - `EVENT` rides a freshly spawned `EventInstance` of `task_event_id`, at a tile from `placement` — the man
 ///   shouting, the van, the roadblock.
@@ -74,13 +81,16 @@ pub const NARROW_KINDS: &[TargetKind] = &[
 ];
 
 pub fn all() -> Vec<Step> {
-    todo!()
+    build()
 }
 
 /// **The row of `day`'s guarded-band task** (`Step::is_a_guarded_band`: day 13's roadblock), whose copies dawn
 /// stands beside her routes (`DawnRoadblocks`), or `""` on a day with none.
 pub fn guarded_row_on(day: i64) -> &'static str {
-    todo!()
+    all()
+        .into_iter()
+        .find(|step| step.day == day && step.is_a_guarded_band)
+        .map_or("", |step| step.task_event_id)
 }
 
 /// Only ever returns a pickup or the finale — a perform step is never offered at dawn, it is activated the
@@ -96,33 +106,44 @@ pub fn for_day(
     goal_met: bool,
     steps: &[Step],
 ) -> Option<Step> {
-    todo!()
+    calendar(steps).into_iter().find(|step| {
+        step.day == day
+            && (step.is_pickup || step.needs_goal)
+            && !completed.contains(&step.index)
+            && !failed.contains(&step.index)
+            && (!step.needs_goal || goal_met)
+    })
 }
 
 /// The step whose task is warning the neighbor — the one `RunState::neighbor_was_taken()` asks about. Null on a
 /// calendar without one.
 pub fn warning_step() -> Option<Step> {
-    todo!()
+    all()
+        .into_iter()
+        .find(|step| step.target_kind == TargetKind::Neighbor)
 }
 
 /// The day of the step whose task is the swing in one park — the day that park is forced open
 /// (`CityGenerator::_plan_the_swing_park()`) — or 0 on a calendar without one.
 pub fn swing_day() -> i64 {
-    todo!()
+    all()
+        .into_iter()
+        .find(|step| step.target_kind == TargetKind::ParkSwing)
+        .map_or(0, |step| step.day)
 }
 
 /// Whether more than one place can answer `step` at once, so the red arrow has a choice to make: the
 /// any-instance tasks (the man shouting, a roadblock) and day 11's mast, whose task any live mast answers
 /// (`ResistanceDirector::_mast_answers()`). Every other task is one place and its arrow has nothing to choose.
 pub fn answers_at_several_places(step: Step) -> bool {
-    todo!()
+    !step.is_pickup && (!step.is_one_place || step.target_kind == TargetKind::Mast)
 }
 
 /// Whether `step`'s contact is a bare point this director computes from today's city rather than a rider — the
 /// narrow kinds and a mast's foot. A mast is not narrow: six of them stand across the city, and the task takes
 /// whichever live one the day's draw lands on.
 pub fn sits_on_a_bare_point(step: Step) -> bool {
-    todo!()
+    NARROW_KINDS.contains(&step.target_kind) || step.target_kind == TargetKind::Mast
 }
 
 /// Whether `step`'s contact may stand on held ground (`CityMap::is_held_at`). A hold keeps a catalogue row off
@@ -134,14 +155,14 @@ pub fn sits_on_a_bare_point(step: Step) -> bool {
 /// because the door on the facade is the task whatever holds the street in front of it. Nothing else asks, so
 /// every other contact keeps the hold as one more refusal.
 pub fn stands_on_held_ground(step: Step) -> bool {
-    todo!()
+    matches!(step.target_kind, TargetKind::Door | TargetKind::StationDoor)
 }
 
 /// The step numbered `index` in `steps`, or in the run's own calendar (`all()`) when none is handed, or `None`.
 ///
 /// Where a caller has none of its own: `steps` is `&[]`.
 pub fn by_index(index: i64, steps: &[Step]) -> Option<Step> {
-    todo!()
+    calendar(steps).into_iter().find(|step| step.index == index)
 }
 
 /// The step on `day` whose contact is one narrow place the day has to keep a route to — day 9's door, day 12's
@@ -156,9 +177,14 @@ pub fn by_index(index: i64, steps: &[Step]) -> Option<Step> {
 /// day's own seals and bodies can ring entirely. These three are what the day's planning keeps a route to
 /// (`docs/CITY.md`, "Guarantees", the day's own half).
 pub fn narrow_target_on(day: i64) -> Option<Step> {
-    todo!()
+    all()
+        .into_iter()
+        .find(|step| step.day == day && !step.is_pickup && NARROW_KINDS.contains(&step.target_kind))
 }
 
+/// **One entry of the calendar**: a mark, the task it unlocks, or the finale. A plain value with every field open, since
+/// the old class's are open and the director reads all of them; a director handed a calendar of its own
+/// (`ResistanceDirector::use_steps()`) builds its entries from `Step::default()`.
 #[derive(Clone, Debug)]
 pub struct Step {
     /// Starts as `0`.
@@ -253,11 +279,279 @@ pub struct Step {
 impl Step {
     /// Makes her walk lay the rigged row just ahead of her.
     pub fn lay_the_rigged_row_just_ahead(&mut self) {
-        todo!()
+        self.lays_its_rigged_row_just_ahead = true;
     }
 
     /// Whether her walk lays the rigged row just ahead of her (`lay_the_rigged_row_just_ahead()`).
     pub fn lays_its_rigged_row_just_ahead(&self) -> bool {
-        todo!()
+        self.lays_its_rigged_row_just_ahead
     }
+}
+
+impl Default for Step {
+    /// A step as the old class starts: it earns progress, its task is one place, and a done one sends a robber.
+    fn default() -> Self {
+        Self {
+            index: 0,
+            title: "",
+            day: 0,
+            is_pickup: false,
+            grants_progress: true,
+            placement: Vec::new(),
+            task_event_id: "",
+            target_kind: TargetKind::Event,
+            is_one_place: true,
+            deadline_fraction: 0.0,
+            needs_goal: false,
+            brief: "",
+            header: "",
+            applies_package_weight: false,
+            completes_at_inner_radius: false,
+            is_a_guarded_band: false,
+            trap_row: "robber_giving_chase",
+            trap_noun: "a robber",
+            at_a_front_door: false,
+            lingers_after_handover: false,
+            rigs_within: 0,
+            lays_its_rigged_row_just_ahead: false,
+        }
+    }
+}
+
+/// The calendar handed in, or the run's own where none is.
+fn calendar(steps: &[Step]) -> Vec<Step> {
+    if steps.is_empty() {
+        all()
+    } else {
+        steps.to_vec()
+    }
+}
+
+/// A chalk mark: it waits in an alley and earns nothing.
+fn mark(index: i64, title: &'static str, day: i64, brief: &'static str) -> Step {
+    Step {
+        index,
+        title,
+        day,
+        is_pickup: true,
+        grants_progress: false,
+        placement: vec![TileType::Alley as i64],
+        brief,
+        ..Step::default()
+    }
+}
+
+/// What a task's step holds beyond the common values.
+struct Perform {
+    index: i64,
+    title: &'static str,
+    day: i64,
+    task_event_id: &'static str,
+    placement: &'static [TileType],
+    is_one_place: bool,
+    target_kind: TargetKind,
+    applies_package_weight: bool,
+    header: &'static str,
+}
+
+impl Perform {
+    fn step(self) -> Step {
+        Step {
+            index: self.index,
+            title: self.title,
+            day: self.day,
+            task_event_id: self.task_event_id,
+            placement: self.placement.iter().map(|&tile| tile as i64).collect(),
+            target_kind: self.target_kind,
+            is_one_place: self.is_one_place,
+            applies_package_weight: self.applies_package_weight,
+            header: self.header,
+            ..Step::default()
+        }
+    }
+}
+
+/// The last night: the power station's front door, offered only at the goal, by the red arrow.
+fn finale(index: i64, title: &'static str, day: i64, header: &'static str) -> Step {
+    Step {
+        index,
+        title,
+        day,
+        target_kind: TargetKind::StationDoor,
+        needs_goal: true,
+        header,
+        ..Step::default()
+    }
+}
+
+/// Day 6, a note for the man shouting, any of them. He is the group's lookout, and the cost is the approach: several
+/// `homeless_yeller` rows are already live, and the one carrying the contact looks exactly like the rest of them.
+fn note_for_a_stranger() -> Step {
+    let mut step = Perform {
+        index: 2,
+        title: texts::NOTE_TITLE,
+        day: 6,
+        task_event_id: "homeless_yeller",
+        placement: &[TileType::Sidewalk, TileType::Square],
+        is_one_place: false,
+        target_kind: TargetKind::Event,
+        applies_package_weight: false,
+        header: texts::NOTE_HEADER,
+    }
+    .step();
+    step.completes_at_inner_radius = true;
+    step.lingers_after_handover = true;
+    step.rigs_within = TASK_CONTACT_WITHIN_THE_NEXT;
+    step.lay_the_rigged_row_just_ahead();
+    step
+}
+
+fn the_package() -> Step {
+    let mut step = Perform {
+        index: 4,
+        title: texts::PACKAGE_TITLE,
+        day: 7,
+        task_event_id: "delivery_van",
+        placement: &[TileType::Sidewalk],
+        is_one_place: true,
+        target_kind: TargetKind::Event,
+        applies_package_weight: true,
+        header: texts::PACKAGE_HEADER,
+    }
+    .step();
+    step.trap_row = "van_guard_giving_chase";
+    step.trap_noun = "a guard";
+    step.rigs_within = VAN_WITHIN_THE_NEXT;
+    step.lay_the_rigged_row_just_ahead();
+    step
+}
+
+fn the_burnt_shell() -> Step {
+    let mut step = Perform {
+        index: 6,
+        title: texts::BURNT_SHELL_TITLE,
+        day: 8,
+        task_event_id: "burnt_shell",
+        placement: &[TileType::Sidewalk],
+        is_one_place: true,
+        target_kind: TargetKind::Scar,
+        applies_package_weight: false,
+        header: texts::BURNT_SHELL_HEADER,
+    }
+    .step();
+    step.at_a_front_door = true;
+    step
+}
+
+fn the_mast() -> Step {
+    let mut step = Perform {
+        index: 12,
+        title: texts::MAST_TITLE,
+        day: 11,
+        task_event_id: "",
+        placement: &[],
+        is_one_place: true,
+        target_kind: TargetKind::Mast,
+        applies_package_weight: false,
+        header: texts::MAST_HEADER,
+    }
+    .step();
+    step.rigs_within = MAST_WITHIN_THE_NEXT;
+    step
+}
+
+fn the_roadblock() -> Step {
+    let mut step = Perform {
+        index: 16,
+        title: texts::ROADBLOCK_TITLE,
+        day: 13,
+        task_event_id: "roadblock",
+        placement: &[TileType::Road, TileType::Crossing],
+        is_one_place: false,
+        target_kind: TargetKind::Event,
+        applies_package_weight: false,
+        header: texts::ROADBLOCK_HEADER,
+    }
+    .step();
+    step.is_a_guarded_band = true;
+    step
+}
+
+/// The run's calendar, in the order the old list holds it.
+fn build() -> Vec<Step> {
+    vec![
+        mark(1, texts::MARK_TITLE, 6, texts::NOTE_BRIEF),
+        note_for_a_stranger(),
+        // Day 7: the package at a delivery van's drop, one place, red arrow. From the group to the neighbor down the
+        // hall; carrying it makes the pram heavier for the rest of the day.
+        mark(3, texts::MARK_TITLE_MORE, 7, texts::PACKAGE_BRIEF),
+        the_package(),
+        // Day 8: leave something at the burnt shell from day 3, one place, red arrow. What she carries is the
+        // neighbor's drawing, left in the stroller overnight, so the words say where it is. The contact rides the run's
+        // own recorded `burnt_shell` scar and stands on the door of the building behind it; a run with no such scar
+        // stands the row on a reachable front the fire could have caught on (`ResistanceDirector::_begin_step()`).
+        mark(5, texts::MARK_TITLE_MORE, 8, texts::BURNT_SHELL_BRIEF),
+        the_burnt_shell(),
+        // Day 9: cross a named region door, one place, red arrow. The districts close that morning
+        // (`tuning::REGION_WALL_FIRST_DAY`) and this is the day she finds out whether a stroller gets through one.
+        mark(7, texts::MARK_TITLE_MORE, 9, texts::CROSSING_BRIEF),
+        Perform {
+            index: 8,
+            title: texts::CROSSING_TITLE,
+            day: 9,
+            task_event_id: "",
+            placement: &[],
+            is_one_place: true,
+            target_kind: TargetKind::Door,
+            applies_package_weight: false,
+            header: texts::CROSSING_HEADER,
+        }
+        .step(),
+        // Day 10: warn the neighbor before the raid, one place, red arrow, and a deadline: the neighbor is out in the
+        // city and walks home into the vans, and the walk is the deadline.
+        mark(9, texts::MARK_TITLE_MORE, 10, texts::NEIGHBOR_BRIEF),
+        Perform {
+            index: 10,
+            title: texts::NEIGHBOR_TITLE,
+            day: 10,
+            task_event_id: "neighbor",
+            placement: &[TileType::Sidewalk],
+            is_one_place: true,
+            target_kind: TargetKind::Neighbor,
+            applies_package_weight: false,
+            header: texts::NEIGHBOR_HEADER,
+        }
+        .step(),
+        // Day 11: silence any live loudspeaker mast, with the red arrow on the closest on foot. The rehearsal: a
+        // mast's feed can be cut by hand, nobody comes, and the masts have no power of their own.
+        mark(11, texts::MARK_TITLE_MORE, 11, texts::MAST_BRIEF),
+        the_mast(),
+        // Day 12: the swing on the playground of one specific park, one place, red arrow. The park is the one the city
+        // chose for it, forced open today whatever its arc has reached.
+        mark(13, texts::MARK_TITLE_MORE, 12, texts::SWING_BRIEF),
+        Perform {
+            index: 14,
+            title: texts::SWING_TITLE,
+            day: 12,
+            task_event_id: "",
+            placement: &[],
+            is_one_place: true,
+            target_kind: TargetKind::ParkSwing,
+            applies_package_weight: false,
+            header: texts::SWING_HEADER,
+        }
+        .step(),
+        // Day 13: walk into a roadblock's band, any of them. A roadblock is solid, so the words ask how close she gets
+        // rather than for a way through it.
+        mark(15, texts::MARK_TITLE_MORE, 13, texts::ROADBLOCK_BRIEF),
+        the_roadblock(),
+        // The finale, offered only to a player who already did the work: the power station's front door, one place, by
+        // the red arrow. She hands the key over there and walks away.
+        finale(
+            17,
+            texts::LAST_NIGHT_TITLE,
+            tuning::RUN_LENGTH_DAYS,
+            texts::LAST_NIGHT_HEADER,
+        ),
+    ]
 }

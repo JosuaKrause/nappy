@@ -29,37 +29,117 @@ pub struct ShutLanes {
 impl ShutLanes {
     /// Nothing shut yet, on `lattice`'s streets, or on none where a map has no lattice.
     pub fn new(lattice: &StreetLattice) -> Self {
-        todo!()
+        Self {
+            lattice: lattice.clone(),
+            up: Vec::new(),
+            across: Vec::new(),
+            walkers: Vec::new(),
+        }
     }
 
     /// The lanes a body given only as the `tiles` it stands on shuts: the ones those tiles name.
     pub fn under(lattice: &StreetLattice, tiles: &[Cell]) -> Self {
-        todo!()
+        let mut lanes = Self::new(lattice);
+        for tile in tiles {
+            for vertical in [true, false] {
+                let street = lattice.streets(vertical);
+                let offset = street.offset_at(i64::from(if vertical { tile.x } else { tile.y }));
+                if street.road_lanes().contains(&offset) {
+                    lanes.shut(vertical, *tile);
+                }
+            }
+        }
+        lanes
     }
 
     /// Shuts what the body `shape` shuts where it stands at `at`, lying along `axis`.
     pub fn shut_by(&mut self, shape: &GroundShape, at: Vec2, axis: Vec2) {
-        todo!()
+        for vertical in [true, false] {
+            for tile in self.covered(vertical, shape, at, axis) {
+                self.shut(vertical, tile);
+            }
+        }
     }
 
     /// The shut tiles of the lanes of the streets running up the screen.
     pub fn up(&self) -> &[Cell] {
-        todo!()
+        &self.up
     }
 
     /// The shut tiles of the lanes of the streets running across the screen.
     pub fn across(&self) -> &[Cell] {
-        todo!()
+        &self.across
     }
 
     /// Shuts the sidewalk lanes `tiles` name to the crowd's walkers, each once.
     pub fn shut_to_walkers(&mut self, tiles: &[Cell]) {
-        todo!()
+        for tile in tiles {
+            if !self.walkers.contains(tile) {
+                self.walkers.push(*tile);
+            }
+        }
     }
 
     /// The tiles of the sidewalk lanes shut to the crowd's walkers beside the body, which stop them as its own
     /// ground does.
     pub fn walkers(&self) -> &[Cell] {
-        todo!()
+        &self.walkers
+    }
+
+    /// The tiles of the lanes along one direction that the body covers: those whose middle it stands on, and the one it
+    /// stands in itself, however small it is.
+    fn covered(&self, vertical: bool, shape: &GroundShape, at: Vec2, axis: Vec2) -> Vec<Cell> {
+        let street = self.lattice.streets(vertical);
+        let rows = self.lattice.grid().axis(vertical);
+        let (across, along) = if vertical {
+            (at.x(), at.y())
+        } else {
+            (at.y(), at.x())
+        };
+        let reach = shape.reach();
+        let own_row = rows.index_at(along);
+        let mut tiles = Vec::new();
+        for index in street.index_at_px(across - reach)..=street.index_at_px(across + reach) {
+            for offset in street.road_lanes() {
+                let lane = street
+                    .lane(*offset)
+                    .expect("a road's lane is one of its own");
+                let line = street.start_px(index) + lane.line();
+                for row in rows.index_at(along - reach)..=rows.index_at(along + reach) {
+                    let middle = rows.middle_of(row);
+                    let place = if vertical {
+                        Vec2::new(line, middle)
+                    } else {
+                        Vec2::new(middle, line)
+                    };
+                    let stands_in_it =
+                        row == own_row && lane.holds(across - street.start_px(index));
+                    if stands_in_it || shape.covers(place, at, axis) {
+                        let named = (street.start_of(index) + offset) as i32;
+                        let row = row as i32;
+                        tiles.push(if vertical {
+                            Cell::new(named, row)
+                        } else {
+                            Cell::new(row, named)
+                        });
+                    }
+                }
+            }
+        }
+        tiles
+    }
+
+    fn shut(&mut self, vertical: bool, tile: Cell) {
+        let tiles = if vertical {
+            &mut self.up
+        } else {
+            &mut self.across
+        };
+        if !tiles.contains(&tile) {
+            tiles.push(tile);
+        }
     }
 }
+
+#[cfg(test)]
+mod tests;
