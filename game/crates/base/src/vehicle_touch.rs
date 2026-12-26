@@ -78,3 +78,6 @@ impl VehicleTouch {
         self.footprint.reach()
     }
 }
+
+#[cfg(test)]
+mod tests;

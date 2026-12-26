@@ -97,3 +97,6 @@ impl std::ops::Mul for Color {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

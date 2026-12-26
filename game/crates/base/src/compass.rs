@@ -17,3 +17,6 @@ pub fn heading_name(heading: Vec2) -> String {
     };
     name.to_string()
 }
+
+#[cfg(test)]
+mod tests;
