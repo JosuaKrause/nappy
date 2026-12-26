@@ -30,6 +30,7 @@ fn every_row_has_a_picture_of_its_own() {
         );
         taken.push((row.picture(), row.id()));
     }
+    assert!(taken.len() >= 25, "{} different pictures", taken.len());
     for id in invisible {
         assert_eq!(row(&rows, id).picture(), Look::None, "{id}");
     }
@@ -192,7 +193,10 @@ fn a_row_with_a_warning_of_its_own_raises_no_thought() {
             assert!(!row.thought().raises(), "{}", row.id());
         }
     }
-    assert!(checked > 0);
+    assert!(
+        checked > 20,
+        "{checked} rows with a warning of their own were asked"
+    );
     for id in ["neighbor", "chatting_mother"] {
         assert!(!row(&rows, id).thought().raises(), "{id}");
     }
