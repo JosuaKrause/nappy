@@ -54,5 +54,5 @@ of all days.
 - "barriers are still placed in odd ways that leave gaps and overlap with other things." (PLAYTEST-22 1): it is as wide as its street, which `tests/test_seals.gd` holds on streets of every width.
 - "the vertical segments look like rotated sideways sections right now." · "the corners don't have a pole that connects the orthogonal pieces together" · "it doesn't read as a fence right now" (amber-otter), of the fence round a park: here the mesh that goes away from her is modelled and seen from its end, with a post and a foot at every joint (`street-across-upper-side.webp`).
 - "road construction can be randomly with and without crew" (inbox #2736 in amber-marten), of the dug-up sidewalk: the fence has no crew; the bed of sand is left clear for one. Whether it was meant for these works too is not said, and is open to their word.
-- "looks good" (inbox #2800 in brisk-alpaca), of the model: it is in the game as approved, to the byte.
+- "the fence round new paving" · "looks good" (inbox #2800 in brisk-alpaca), of the model by the name the page of pictures gave it: it is in the game as approved, to the byte.
 - "what is the barrier in the lst picture? is that a new one? it looks like an old one" (inbox #2847 in gentle-sparrow): it was the old drawing; the game draws the model now.
