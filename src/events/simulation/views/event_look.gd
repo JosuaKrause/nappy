@@ -494,12 +494,20 @@ func _ground_drawn(figure: ModelledFigure, pose: ModelledFigure.Pose) -> float:
 ## Draws `figure` on `canvas` in `pose`, facing `sector` after `ground` px, with him at `at`, drawn from there
 ## where his picture belongs (`ModelledFigure.off_his_ground()`). **Never lifted by the event's bob**, which the canvas carries and this takes off again: his feet
 ## are in his pictures.
+##
+## Where he stands, `stands` says how (`StandingMotion`); his long shadow is the plain stand's, whose feet are his.
 func _draw_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFigure.Pose,
-		sector: int, ground: float, at := Vector2.ZERO) -> void:
-	_drawer.stand(canvas, figure.picture(pose, sector, ground),
+		sector: int, ground: float, at := Vector2.ZERO, stands: StandingMotion = null) -> void:
+	_drawer.stand(canvas, figure.picture(pose, sector, ground, stands),
 			at + figure.off_his_ground(pose, sector, ground) - Vector2(0.0, current_bob()) + figure.foot(),
 			Vector2.ZERO,
 			figure.is_mirrored(pose, sector))
+
+## The motion of one who stands in this event, with waits of his own: `which` tells apart the men of one event.
+func _motion_of(which: int) -> StandingMotion:
+	var motion := StandingMotion.new()
+	motion.take_seed(hash([event.idle_offset(), which]))
+	return motion
 
 ## The shadow of what `_draw_modelled()` draws: the long one rendered from the same model in the same pose,
 ## cast to the event's shadow node from the event's own canvas. Where the event has no node

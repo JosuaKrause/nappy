@@ -353,8 +353,6 @@ src/
 	                      by its look from the baked `crowd` page
 	agent_look.gd         how a crowd member is drawn and what its redraw key reads
 	walker_look.gd        a walker's picture: its sector, and the frame of its walk or of its standing
-	standing_motion.gd    what a walker who stands does and when: a breath, the weight on a leg, a turn
-	                      of the head (`StandingMotion`)
 	walker_figure.gd      one of the city's ordinary people as drawn: five views, the walk of 32
 	                      frames each keeps, the ground a cycle covers, standing (the crowd's
 	                      walkers and the people leaving a closed park)
@@ -900,6 +898,8 @@ src/
 	                      z_index is written, and a long footprint's feet-anchored slices
 	ground_shadow.gd      one object's shadow, its ovals or the long shadow rendered from its model,
 	                      drawn from the shadow page on the shadow layer, a child of the object
+	standing_motion.gd    what somebody who stands does and when, a walker or a man at a barrier: a breath, the
+	                      weight on a leg, a turn of the head, a blink (`StandingMotion`)
 	modelled_figure.gd    somebody drawn from a model (`ModelledFigure`): which picture of him his pose,
 	                      his way and the ground he covered come to, how far from where he is it
 	                      belongs, and the long shadow of it
