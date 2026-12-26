@@ -4,7 +4,13 @@ The [MIT license](LICENSE) covers this repository's **code**: everything under `
 `tools/`, `.claude/`, and the project configuration files (`project.godot`, export presets, and the
 like). Use it, fork it, learn from it, ship things built with it. The patch under
 `tools/web-template/patches/` changes the Godot engine and holds lines of it; Godot's own MIT notice
-([LICENSE.txt](tools/web-template/patches/LICENSE.txt)) stands beside it.
+([LICENSE.txt](tools/web-template/patches/LICENSE.txt)) stands beside it. The new game under
+`game/` is code too, under the MIT license. In `game/crates/base/src/`, `color.rs`, `floats.rs`, `hash.rs`,
+`json.rs`, `polygons.rs`, `random.rs`, `rect.rs`, `screen.rs`, `sort.rs`, `vec2.rs`, `whole.rs` and `words.rs`
+follow Godot's sources and hold them in another language; Godot's MIT notice
+([LICENSE-godot.txt](game/crates/base/LICENSE-godot.txt)) stands beside them, and the notice of the PCG32
+generator `random.rs` follows, under the Apache License 2.0
+([LICENSE-pcg.txt](game/crates/base/LICENSE-pcg.txt)).
 
 **Everything that makes this repository a game rather than a codebase is licensed under Creative
 Commons Attribution-NonCommercial-NoDerivatives 4.0 International**, the full text of which is in

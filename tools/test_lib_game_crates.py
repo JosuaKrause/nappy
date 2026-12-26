@@ -194,6 +194,21 @@ class NamesTests(WorkspaceCase):
         self.replace("Cargo.toml", "[workspace.dependencies]\n", '[workspace.dependencies]\nserde = "=1.0.0"\n')
         self.assert_fails("serde")
 
+    def test_no_manifest_switches_on_a_feature_of_a_contract(self) -> None:
+        for more in (
+            'base = { workspace = true, features = ["old-game-angles"] }\n',
+            "base = { workspace = true, default-features = false }\n",
+        ):
+            with self.subTest(more=more):
+                self.crate("her", more=more)
+                self.assert_fails("crates/her/", "which features base has")
+                self.assertEqual(len(tool.check(self.game, "cars")), 1)
+        self.crate("her", "base", more='[features]\nexact = ["base/old-game-angles"]\n')
+        self.assert_fails("crates/her/", "the feature exact")
+        self.crate("her", *tool.CONTRACTS)
+        self.crate("base", more='[features]\ndefault = ["old-game-angles"]\nold-game-angles = []\n')
+        self.assert_fails("crates/base/", "the feature default")
+
     def test_one_crate_can_be_checked_alone(self) -> None:
         self.crate("her", "base", "cars")
         self.assertEqual(tool.check(self.game, "cars"), [])

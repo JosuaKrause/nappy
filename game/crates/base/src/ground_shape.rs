@@ -1,6 +1,9 @@
 //! Replaces `src/ground_shape.gd`.
 
-use crate::{Cell, Rect, TileGrid, Vec2};
+use crate::angles::{PI, TAU, cos, sin};
+use crate::floats::{clampf, is_zero_approx, maxf, minf};
+use crate::polygons::{closest_between_segments, convex_hull};
+use crate::{Cell, CellRect, Rect, TileGrid, Vec2, field};
 
 /// Which of the three kinds this shape is. A point and a segment could still be told apart by its half-length
 /// being positive, the way this file did before the rectangle existed, but a rectangle needs its own tag —
@@ -27,7 +30,7 @@ pub const BAND_RADIUS: f64 = 24.0;
 /// wide and `radius * SHADOW_SQUASH` tall.
 pub const SHADOW_SQUASH: f64 = 0.4;
 
-const ELLIPSE_SAMPLES: i64 = 28;
+pub(crate) const ELLIPSE_SAMPLES: i64 = 28;
 
 /// Half a pixel: below this every sample of the outline rounds onto the same point.
 pub const MIN_DRAWN_SHADOW_RADIUS: f64 = 0.5;
@@ -54,7 +57,11 @@ pub const WHEEL_DEPTH: f64 = 0.6;
 
 /// How many samples a side each pixel of the baked picture is covered by: 16 samples a pixel, so the edge's
 /// coverage steps are finer than the alpha `palette::SHADOW` draws them at.
-const PICTURE_SUPERSAMPLES: i64 = 4;
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "who draws the shadows' picture is another part")
+)]
+pub(crate) const PICTURE_SUPERSAMPLES: i64 = 4;
 
 /// One ground-plane shape for an object, independent of its picture — the datum the shadow and the collision
 /// body are both derived from. See docs/TODO.md, M61, "one shape per object", and docs/EVENTS.md, "Solid things
@@ -91,48 +98,60 @@ pub struct GroundShape {
 impl GroundShape {
     /// Whether this is a rectangle (a building's lot), which lies its own frame rather than a spine.
     pub fn is_rect(&self) -> bool {
-        todo!()
+        self.kind == Kind::Rect
     }
 
     /// Whether this is a segment: a spine with a rounding around it (a band, a fence, a car).
     pub fn is_segment(&self) -> bool {
-        todo!()
+        self.kind == Kind::Segment
     }
 
     /// The spine's half-length (zero for a point or a rectangle).
     pub fn spine_half_length(&self) -> f64 {
-        todo!()
+        self.half_length
     }
 
     /// The rounding around the spine, the half-thickness across it (zero for a rectangle).
     pub fn rounding_radius(&self) -> f64 {
-        todo!()
+        self.radius
     }
 
     /// A rectangle's half-width and half-depth in its own frame (zero for a point or a segment).
     pub fn rect_half_extents(&self) -> Vec2 {
-        todo!()
+        self.half_extents
     }
 
     pub fn new(half_length_in: f64, radius_in: f64) -> Self {
-        todo!()
+        Self {
+            kind: Kind::Point,
+            half_length: half_length_in,
+            radius: radius_in,
+            half_extents: Vec2::ZERO,
+        }
     }
 
     /// A point shape: the disc every stationary point object in the game already draws and collides as.
     pub fn point(radius_in: f64) -> Self {
-        todo!()
+        Self::new(0.0, radius_in)
     }
 
     /// A segment shape: a spine of `half_length_in` along local +X, rounded by `radius_in` — the capsule a
     /// spread-drawn row or a wide vehicle reduces to.
     pub fn segment(half_length_in: f64, radius_in: f64) -> Self {
-        todo!()
+        Self {
+            kind: Kind::Segment,
+            ..Self::new(half_length_in, radius_in)
+        }
     }
 
     /// A rectangle shape: `half_extents_in` in the object's own frame — the footprint of a building
     /// (`Building`) or of a vehicle (`VehicleFootprint::shape()`), halved.
     pub fn rect(half_extents_in: Vec2) -> Self {
-        todo!()
+        Self {
+            kind: Kind::Rect,
+            half_extents: half_extents_in,
+            ..Self::new(0.0, 0.0)
+        }
     }
 
     /// The shape a row whose silhouette's total reach along its own long axis is `reach` reduces to: a segment
@@ -140,7 +159,11 @@ impl GroundShape {
     /// point of `reach` — "nothing changes" for a row too narrow to be a band in the first place. See
     /// `BAND_RADIUS` for why 24 is the fixed rounding rather than a per-row number.
     pub fn band(reach: f64) -> Self {
-        todo!()
+        if reach > BAND_RADIUS {
+            Self::segment(reach - BAND_RADIUS, BAND_RADIUS)
+        } else {
+            Self::point(reach)
+        }
     }
 
     /// The furthest any point of the shape lies from its own origin — the worst axis a planner has to clear,
@@ -148,7 +171,11 @@ impl GroundShape {
     /// obstruction allowance) is stated over. A rectangle's is its half-diagonal, the corner rather than an
     /// edge.
     pub fn reach(&self) -> f64 {
-        todo!()
+        if self.is_rect() {
+            self.half_extents.length()
+        } else {
+            self.half_length + self.radius
+        }
     }
 
     /// Every tile of the lattice this shape's own body stands on when it is placed at `at` in world space,
@@ -175,7 +202,18 @@ impl GroundShape {
     ///
     /// Where a caller has none of its own: `axis` is `Vec2::RIGHT`.
     pub fn tiles_under(&self, grid: &TileGrid, at: Vec2, axis: Vec2) -> Vec<Cell> {
-        todo!()
+        let along = axis.normalized();
+        let own = grid.tile_at(at);
+        let reach = self.spine_half_extents(along) + Vec2::new(self.radius, self.radius);
+        let low = grid.tile_at(at - reach);
+        let high = grid.tile_at(at + reach);
+        let mut covered = vec![own];
+        covered.extend(
+            CellRect::at(low, high + Cell::ONE - low)
+                .cells()
+                .filter(|here| *here != own && self.covers(grid.middle_of(*here), at, along)),
+        );
+        covered
     }
 
     /// Whether this shape's own body covers `point` when it is placed at `at`, lying along `axis`: exact for
@@ -183,7 +221,7 @@ impl GroundShape {
     ///
     /// Where a caller has none of its own: `axis` is `Vec2::RIGHT`.
     pub fn covers(&self, point: Vec2, at: Vec2, axis: Vec2) -> bool {
-        todo!()
+        self.distance_to_spine((point - at).rotated(-axis.angle())) <= self.radius
     }
 
     /// **The point of this shape's own body nearest `point`**, when it is placed at `at`, lying along `axis`:
@@ -191,7 +229,14 @@ impl GroundShape {
     ///
     /// Where a caller has none of its own: `axis` is `Vec2::RIGHT`.
     pub fn nearest_to(&self, point: Vec2, at: Vec2, axis: Vec2) -> Vec2 {
-        todo!()
+        let along = axis.normalized();
+        if self.is_rect() {
+            let half = self.spine_half_extents(along);
+            return point.clamp(at - half, at + half);
+        }
+        let on_it = clampf((point - at).dot(along), -self.half_length, self.half_length);
+        let on_spine = at + along * on_it;
+        on_spine + (point - on_spine).limit_length(self.radius)
     }
 
     /// **Whether this shape's own body reaches over `ground`**, a world rect, when it is placed at `at`, lying
@@ -200,7 +245,34 @@ impl GroundShape {
     ///
     /// Where a caller has none of its own: `axis` is `Vec2::RIGHT`.
     pub fn reaches_over(&self, ground: Rect, at: Vec2, axis: Vec2) -> bool {
-        todo!()
+        let along = axis.normalized();
+        if self.is_rect() {
+            let half = self.spine_half_extents(along);
+            return Rect::at(at - half, half * 2.0).intersects(ground);
+        }
+        let from = at - along * self.half_length;
+        let to = at + along * self.half_length;
+        if ground.has_point(from) {
+            return true;
+        }
+        let (start, end) = (ground.position, ground.end());
+        let corners = [
+            start,
+            Vec2 {
+                x: end.x,
+                y: start.y,
+            },
+            end,
+            Vec2 {
+                x: start.x,
+                y: end.y,
+            },
+        ];
+        (0..4).any(|side| {
+            let (a, b) = (corners[side], corners[(side + 1) % 4]);
+            let (near, there) = closest_between_segments(from, to, a, b);
+            near.distance_to(there) < self.radius
+        })
     }
 
     /// Distance from a local point to the spine: zero on the spine itself, the perpendicular distance beside a
@@ -210,7 +282,21 @@ impl GroundShape {
     /// body's field is exactly the circle this always gave, and a segment's is the capsule it always gave, the
     /// field's core and outer radii meaning distance from the spine rather than from the centre.
     pub fn distance_to_spine(&self, local: Vec2) -> f64 {
-        todo!()
+        match self.kind {
+            Kind::Rect => {
+                let beyond = |at: f64, half: f64| maxf(at.abs() - half, 0.0);
+                Vec2::new(
+                    beyond(local.x(), self.half_extents.x()),
+                    beyond(local.y(), self.half_extents.y()),
+                )
+                .length()
+            }
+            Kind::Segment => {
+                let on_it = clampf(local.x(), -self.half_length, self.half_length);
+                local.distance_to(Vec2::new(on_it, 0.0))
+            }
+            Kind::Point => local.length(),
+        }
     }
 
     /// The distance `field::falloff()` prices this shape's field at, from `at` (its own centre, in world space)
@@ -221,7 +307,11 @@ impl GroundShape {
     /// — and this is `eccentric_distance()` instead, the emitter itself at one focus of an ellipse rather than
     /// at its centre.
     pub fn field_distance(&self, at: Vec2, axis: Vec2, velocity: Vec2, point: Vec2) -> f64 {
-        todo!()
+        if velocity.is_zero_approx() {
+            self.distance_to_spine((point - at).rotated(-axis.angle()))
+        } else {
+            Self::eccentric_distance(at, velocity, point)
+        }
     }
 
     /// The effective distance under a moving emitter's own field: a conic with its **focus at `from`** — *"the
@@ -239,7 +329,17 @@ impl GroundShape {
     /// Zero `velocity` (or a `point` sitting on `from`) falls back to the plain Euclidean distance a disc
     /// always used.
     pub fn eccentric_distance(from: Vec2, velocity: Vec2, point: Vec2) -> f64 {
-        todo!()
+        if velocity.is_zero_approx() {
+            return from.distance_to(point);
+        }
+        let to_point = point - from;
+        let r = to_point.length();
+        if is_zero_approx(r) {
+            return 0.0;
+        }
+        let e = field::eccentricity(velocity.length());
+        let ahead = velocity.normalized().dot(to_point) / r;
+        r * (1.0 - e * ahead)
     }
 
     /// The level set `field_distance()` reaches `level` at — the actual boundary `field::falloff()` draws for
@@ -258,7 +358,13 @@ impl GroundShape {
         level: f64,
         samples: i64,
     ) -> Vec<Vec2> {
-        todo!()
+        if !velocity.is_zero_approx() {
+            eccentric_field_outline(at, velocity, level, samples)
+        } else if self.is_segment() {
+            self.stadium_field_outline(at, axis, level, samples)
+        } else {
+            circle(at, level, samples)
+        }
     }
 
     /// The field boundary for a point or a moving emitter at `at`, without a body of its own to be offset by —
@@ -267,7 +373,7 @@ impl GroundShape {
     ///
     /// Where a caller has none of its own: `samples` is `ELLIPSE_SAMPLES`.
     pub fn field_outline_at(at: Vec2, velocity: Vec2, level: f64, samples: i64) -> Vec<Vec2> {
-        todo!()
+        Self::point(0.0).field_outline(at, Vec2::RIGHT, velocity, level, samples)
     }
 
     /// The polygon this shape's shadow is, at `at`: what an object fills inside its own drawing
@@ -288,7 +394,17 @@ impl GroundShape {
     ///
     /// Where a caller has none of its own: `axis` is `Vec2::RIGHT`.
     pub fn shadow_outline(&self, at: Vec2, axis: Vec2) -> Vec<Vec2> {
-        todo!()
+        let along = axis.normalized();
+        match self.kind {
+            Kind::Point => Self::oval_outline(self.point_oval(at)),
+            Kind::Rect => self.rect_points(at, along),
+            Kind::Segment => {
+                let end = along * self.half_length;
+                let mut points = circle(at + end, self.radius, ELLIPSE_SAMPLES);
+                points.extend(circle(at - end, self.radius, ELLIPSE_SAMPLES));
+                convex_hull(&points)
+            }
+        }
     }
 
     /// Whether this shape's shadow covers a pixel at all. A radius that has shrunk toward zero — a bird's
@@ -297,7 +413,7 @@ impl GroundShape {
     /// polygon data, triangulation failed" once a frame for as long as it lasts. Nothing is lost by skipping
     /// it: it would have covered no pixel.
     pub fn casts_a_shadow(&self) -> bool {
-        todo!()
+        self.radius >= MIN_DRAWN_SHADOW_RADIUS
     }
 
     /// The ovals a vehicle's shadow is, one per wheel pair (the looks' `shadow_ovals()` hand them to the shadow
@@ -321,19 +437,53 @@ impl GroundShape {
     /// way every standing thing's shadow reaches a little below its feet. A rectangle has no wheels and gives
     /// its ordinary outline.
     pub fn paired_shadow_ovals(&self, at: Vec2, axis: Vec2, ground_line: f64) -> Vec<Rect> {
-        todo!()
+        if self.is_rect() {
+            return Vec::new();
+        }
+        let along = if axis.is_zero_approx() {
+            Vec2::RIGHT
+        } else {
+            axis.normalized()
+        };
+        let across = left_of(along);
+        let (from_center, to_either_side) = if self.is_segment() {
+            (self.half_length, self.radius)
+        } else {
+            let share = self.radius * POINT_WHEEL_SHARE;
+            (share, share)
+        };
+        let along_the_pair = minf(from_center, to_either_side) * WHEEL_OVAL_SHARE;
+        let half = Vec2::new(
+            across.x().abs() * to_either_side + along.x().abs() * along_the_pair,
+            to_either_side * SHADOW_SQUASH,
+        );
+        let nearer = along.y().abs() * from_center;
+        [-1.0, 1.0]
+            .map(|end| {
+                let axle = along * from_center * end;
+                let behind = (axle.y() - nearer) * WHEEL_DEPTH;
+                oval(at + Vec2::new(axle.x(), behind + ground_line), half)
+            })
+            .to_vec()
     }
 
     /// The same ovals as polygons, what the debug view traces and what a drawing that is not on the shadow page
     /// fills; a rectangle has no wheels and gives its ordinary outline.
     pub fn paired_shadow_outlines(&self, at: Vec2, axis: Vec2, ground_line: f64) -> Vec<Vec<Vec2>> {
-        todo!()
+        if self.is_rect() {
+            return vec![self.shadow_outline(at, axis)];
+        }
+        let ovals = self.paired_shadow_ovals(at, axis, ground_line);
+        ovals.into_iter().map(Self::oval_outline).collect()
     }
 
     /// The polygon of a level oval (`_oval()`'s rectangle): the ellipse sampled at `ELLIPSE_SAMPLES` points,
     /// what an object fills when it draws its own shadow and the debug view traces.
     pub fn oval_outline(oval: Rect) -> Vec<Vec2> {
-        todo!()
+        let (center, half) = (oval.center(), oval.size * 0.5);
+        round(ELLIPSE_SAMPLES)
+            .map(|angle| center + Vec2::new(cos(angle) * half.x(), sin(angle) * half.y()))
+            .collect()
     }
 
     /// The level ovals this shape's shadow is with the shape at `at`, for a shape whose shadow is one oval (a
@@ -341,6 +491,97 @@ impl GroundShape {
     /// whose shadows are polygons (`shadow_outline()`) that no picture on the shadow page draws (a capsule's
     /// length and a rectangle's corners are turned to any axis). A vehicle's ovals are `paired_shadow_ovals()`.
     pub fn shadow_ovals(&self, at: Vec2) -> Vec<Rect> {
-        todo!()
+        if self.kind == Kind::Point && self.casts_a_shadow() {
+            vec![self.point_oval(at)]
+        } else {
+            Vec::new()
+        }
+    }
+
+    /// How far the spine, or the whole of a rect, reaches to each side of its middle along the screen's two ways.
+    fn spine_half_extents(&self, along: Vec2) -> Vec2 {
+        match self.kind {
+            Kind::Rect => {
+                let across = left_of(along);
+                let (long, wide) = (self.half_extents.x(), self.half_extents.y());
+                Vec2::new(
+                    along.x().abs() * long + across.x().abs() * wide,
+                    along.y().abs() * long + across.y().abs() * wide,
+                )
+            }
+            Kind::Segment => along.abs() * self.half_length,
+            Kind::Point => Vec2::ZERO,
+        }
+    }
+
+    fn point_oval(&self, center: Vec2) -> Rect {
+        oval(center, Vec2::new(self.radius, self.radius * SHADOW_SQUASH))
+    }
+
+    fn rect_points(&self, at: Vec2, along: Vec2) -> Vec<Vec2> {
+        let across = left_of(along);
+        let Vec2 { x, y } = self.half_extents;
+        let corners = [(-x, -y), (x, -y), (x, y), (-x, y)];
+        corners
+            .map(|(x, y)| {
+                let turned = along * f64::from(x) + across * f64::from(y);
+                at + Vec2::new(turned.x(), turned.y() * SHADOW_SQUASH)
+            })
+            .to_vec()
+    }
+
+    /// Half a circle round each end of the spine, the one it points to first.
+    fn stadium_field_outline(&self, at: Vec2, axis: Vec2, level: f64, samples: i64) -> Vec<Vec2> {
+        let along = axis.normalized();
+        let base = along.angle();
+        let half_samples = (samples / 2).max(2);
+        let half_round = |center: Vec2, from: f64| {
+            (0..=half_samples).map(move |i| {
+                let angle = from + PI * i as f64 / half_samples as f64;
+                center + Vec2::new(cos(angle), sin(angle)) * level
+            })
+        };
+        half_round(at + along * self.half_length, base - PI * 0.5)
+            .chain(half_round(at - along * self.half_length, base + PI * 0.5))
+            .collect()
     }
 }
+
+/// The angles of `samples` places round a circle, from the right-hand way on.
+fn round(samples: i64) -> impl Iterator<Item = f64> {
+    (0..samples).map(move |i| TAU * i as f64 / samples as f64)
+}
+
+fn circle(center: Vec2, radius: f64, samples: i64) -> Vec<Vec2> {
+    round(samples)
+        .map(|angle| center + Vec2::new(cos(angle), sin(angle)) * radius)
+        .collect()
+}
+
+fn eccentric_field_outline(at: Vec2, velocity: Vec2, level: f64, samples: i64) -> Vec<Vec2> {
+    let e = field::eccentricity(velocity.length());
+    let l = level * field::scale(e);
+    let heading = velocity.angle();
+    round(samples)
+        .map(|angle| {
+            let r = l * (1.0 - e) / (1.0 - e * cos(angle));
+            let seen = heading + angle;
+            at + Vec2::new(cos(seen), sin(seen)) * r
+        })
+        .collect()
+}
+
+fn oval(center: Vec2, half: Vec2) -> Rect {
+    Rect::at(center - half, half * 2.0)
+}
+
+/// A quarter turn: `(-y, x)`.
+fn left_of(way: Vec2) -> Vec2 {
+    Vec2 {
+        x: -way.y,
+        y: way.x,
+    }
+}
+
+#[cfg(test)]
+mod tests;

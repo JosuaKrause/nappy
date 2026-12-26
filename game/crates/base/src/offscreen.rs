@@ -5,7 +5,8 @@
 //!
 //! Replaces `src/offscreen.gd`.
 
-use crate::Vec2;
+use crate::floats::{is_zero_approx, minf};
+use crate::{Vec2, tuning};
 
 /// Distance from her to the edge of the view along `heading` — a ray to the edge of the
 /// `tuning::VIEW_HALF_EXTENT` box, the same arithmetic `DangerEdge::_distance_to_edge` already draws the
@@ -15,7 +16,14 @@ use crate::Vec2;
 /// by what she can see instead (`VisibleView::clear_of_sight()`), which is the camera's view and the controls'
 /// corners.
 pub fn boundary(heading: Vec2) -> f64 {
-    todo!()
+    let mut reach = f64::INFINITY;
+    if !is_zero_approx(heading.x()) {
+        reach = minf(reach, tuning::VIEW_HALF_EXTENT.x() / heading.x().abs());
+    }
+    if !is_zero_approx(heading.y()) {
+        reach = minf(reach, tuning::VIEW_HALF_EXTENT.y() / heading.y().abs());
+    }
+    reach
 }
 
 /// The least `boundary()` can be for any heading — the vertical axis, since 180 is smaller than the 320 the
@@ -25,7 +33,7 @@ pub fn boundary(heading: Vec2) -> f64 {
 /// `EventDef::validate()` checks a row's own geometry against the worst case the director could ever site it
 /// in, not the case a given walk happens to produce.
 pub fn min_boundary() -> f64 {
-    todo!()
+    tuning::VIEW_HALF_EXTENT.y()
 }
 
 /// How far out along `heading` something that travels toward her and is created at once starts — a patrol the
@@ -41,7 +49,7 @@ pub fn min_boundary() -> f64 {
 ///
 /// Where a caller has none of its own: `notice` is `tuning::OFFSCREEN_NOTICE`.
 pub fn lead(heading: Vec2, closing_speed: f64, notice: f64) -> f64 {
-    todo!()
+    boundary(heading) + closing_speed * notice
 }
 
 /// The least `lead()` can be for a row closing at `closing_speed` and giving `notice` seconds of it, whichever
@@ -51,5 +59,8 @@ pub fn lead(heading: Vec2, closing_speed: f64, notice: f64) -> f64 {
 ///
 /// Where a caller has none of its own: `notice` is `tuning::OFFSCREEN_NOTICE`.
 pub fn min_lead(closing_speed: f64, notice: f64) -> f64 {
-    todo!()
+    min_boundary() + closing_speed * notice
 }
+
+#[cfg(test)]
+mod tests;
