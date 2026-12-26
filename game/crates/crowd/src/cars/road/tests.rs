@@ -14,7 +14,7 @@ fn a_gap_is_asked_of_the_cars_that_are_there() {
     let mut comes = car(&streets, 200.0, 100.0);
     comes.has_its_turn = true;
     comes.has_stood = 1.0;
-    let mut leaves = car(&streets, -200.0, 100.0);
+    let mut leaves = car(&streets, -500.0, 100.0);
     leaves.id = CrowdId::Car(CarId(1));
     leaves.junction_ahead = None;
     let over = walker(&streets, 60.0, 50.0);

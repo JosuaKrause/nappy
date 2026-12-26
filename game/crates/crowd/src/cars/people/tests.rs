@@ -1,5 +1,5 @@
 use super::*;
-use crate::cars::tests::a_crosswalk::{JUNCTION, across, car, line, streets, walker};
+use crate::cars::tests::a_crosswalk::{JUNCTION, across, car, its_lane, line, streets, walker};
 use base::Vec2;
 use ports::CrowdId;
 
@@ -20,6 +20,15 @@ fn a_car_stands_for_somebody_who_would_still_be_in_its_lane() {
     assert!((road.room - room).abs() < 0.01, "{}", road.room);
     assert!(road.waits_before_the_junction, "it can still stop there");
     assert!(people.told_to_stand().is_empty());
+    // One that turns back in the street is let into no junction, so nothing would hold it there.
+    let mut turns = car(&streets, 180.0, 100.0);
+    let at = line(&streets) - 10.0;
+    let entry = its_lane(&streets);
+    let turn = streets.lays().about_face(entry, across(&streets), at, None);
+    turns.turn = Some(turn.now());
+    turns.run_up = turn.entry_along() - turns.place.y();
+    let (road, _) = before(&turns, &walker(&streets, 30.0, 30.0));
+    assert!(road.room < f64::INFINITY && !road.waits_before_the_junction);
 }
 
 #[test]
@@ -60,7 +69,10 @@ fn a_car_that_stands_behind_another_or_far_off_is_asked_nothing() {
     let mut behind = car(&streets, 180.0, 0.0);
     behind.cruise = 100.0;
     assert_ne!(before(&behind, &over).0, RoadBefore::EMPTY);
-    behind.gap_ahead = 90.0;
+    let before_its_nose = 180.0 + 16.0 + 2.0 * behind.nose;
+    behind.gap_ahead = before_its_nose + 1.0;
+    assert_ne!(before(&behind, &over).0, RoadBefore::EMPTY);
+    behind.gap_ahead = before_its_nose - 1.0;
     assert_eq!(before(&behind, &over).0, RoadBefore::EMPTY);
     behind.leader_speed = 80.0;
     assert_ne!(before(&behind, &over).0, RoadBefore::EMPTY);

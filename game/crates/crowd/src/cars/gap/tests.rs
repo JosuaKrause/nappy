@@ -51,6 +51,9 @@ fn a_car_that_is_past_before_he_comes_to_its_lane_is_let_by() {
     passes.junction_hold = 80.0;
     assert!(!is_there(&[passes.clone()], &far));
     passes.junction_hold = f64::INFINITY;
+    passes.gate_hold = 80.0;
+    assert!(!is_there(&[passes.clone()], &far));
+    passes.gate_hold = f64::INFINITY;
     passes.gap_ahead = 100.0;
     assert!(!is_there(&[passes], &far), "it stands behind the next one");
 }
@@ -84,7 +87,7 @@ fn the_cars_near_a_junction_are_gathered_every_third_step() {
     let road = RoadShare::default();
     let mut gap = GapInTheTraffic::default();
     assert!(gap.is_there(&over, &[], &streets, &lights, &road));
-    for _ in 1..GapInTheTraffic::GATHERS_EVERY {
+    for _ in 0..2 {
         gap.a_step_goes_by();
         assert!(gap.is_there(&over, &comes, &streets, &lights, &road));
     }
