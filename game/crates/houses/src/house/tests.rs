@@ -2,11 +2,14 @@
 
 use super::{Condition, House, Light, Station, Whose, door_bay_from, escapes_from, window_at};
 use crate::a_city::{DAY_LIGHT, DealtWindows, a_house, no_sizes, settled};
+use crate::house::sheets::SheetPlace;
 use crate::laid::Laid;
 use crate::roof_units::TILE;
 use base::{BlockPurpose, Cell, Random, Vec2};
-use ports::WindowPlace;
-use rows::city_kit::{self, BAY, Door, Escape, Trade, WindowLook};
+use facts::{PosterCell, PosterState};
+use ports::{HungNow, TagNow, WindowPlace};
+use rows::city_kit::{self, BAY, Door, Escape, GraffitiSign, Ground, Trade, WindowLook};
+use rows::poster_art::Kind as Kind_;
 use rows::room_moves::Kind;
 
 /// Eight tiles of front with three floors: four bays.
@@ -765,4 +768,177 @@ fn nothing_stands_on_a_lip() {
         !interior.contains(&Cell::new(3, 2)),
         "the north lip: {interior:?}"
     );
+}
+
+fn sheet(under: i64, side: i64) -> PosterCell {
+    PosterCell {
+        kind: Kind_::Rules as i64,
+        tear: PosterState::INTACT,
+        under,
+        under_tear: PosterState::INTACT,
+        side,
+    }
+}
+
+/// Every sheet's place lies on the wall, in a column of the house, clear of its neighbor and of every window whose
+/// glass it would cover.
+#[test]
+fn sheets_hang_on_bare_wall_apart_from_each_other() {
+    let mut met = 0;
+    for district in [
+        BlockPurpose::Residential,
+        BlockPurpose::Commercial,
+        BlockPurpose::Civic,
+    ] {
+        for variant in 0..60 {
+            let house = dealt(a_house((12, 10), 3, district, variant));
+            let places = house.sheet_places();
+            let pipes = house.pipe_ends();
+            for place in &places {
+                assert!(
+                    place.at.x() >= 0.0 && place.at.x() <= house.width(),
+                    "{variant}"
+                );
+                assert_eq!(place.column(), (place.at.x() / TILE).floor() as i64);
+                let from_an_end = |east| if pipes.contains(&east) { 20.0 } else { 11.0 };
+                if place.ground == Ground::Wall {
+                    met += 1;
+                    assert!(place.at.x() >= from_an_end(false), "{variant} {places:?}");
+                    assert!(house.width() - place.at.x() >= from_an_end(true));
+                }
+                assert_eq!(place.is_glass(), place.ground == Ground::Glass);
+            }
+            assert!(
+                places
+                    .windows(2)
+                    .all(|pair| pair[1].at.x() - pair[0].at.x() >= 24.0)
+            );
+        }
+    }
+    assert!(met > 200, "{met}");
+}
+
+/// A boarded house takes sheets on its boards, a shut shop on its shutter and an open one on its glass.
+#[test]
+fn what_a_sheet_sticks_to_is_what_is_there() {
+    let grounds = |house: &House| {
+        let mut all: Vec<Ground> = house.sheet_places().iter().map(|it| it.ground).collect();
+        all.dedup();
+        all
+    };
+    let mut house = dealt(a_house((24, 10), 3, BlockPurpose::Commercial, 9));
+    assert!(grounds(&house).contains(&Ground::Glass));
+    assert!(!grounds(&house).contains(&Ground::Shutter));
+    house.today.day = 14;
+    assert!(grounds(&house).contains(&Ground::Shutter));
+    house.today.condition = Condition::Boarded;
+    let boarded = grounds(&house);
+    assert!(
+        boarded.contains(&Ground::Boards) && !boarded.contains(&Ground::Glass),
+        "{boarded:?}"
+    );
+    let mut windows = dealt(a_house((24, 10), 3, BlockPurpose::Residential, 9));
+    assert!(!grounds(&windows).contains(&Ground::Boards));
+    windows.today.condition = Condition::Boarded;
+    assert!(grounds(&windows).contains(&Ground::Boards));
+}
+
+/// A sheet hangs at its place; an older one shows from under it only where the sheets beside it leave room, and nothing
+/// hangs on a burnt house.
+#[test]
+fn an_older_sheet_shows_only_where_it_covers_nothing() {
+    let mut pairs = 0;
+    let mut alone = 0;
+    for variant in 0..60 {
+        let district = [BlockPurpose::Residential, BlockPurpose::Commercial][variant as usize % 2];
+        let mut house = dealt(a_house((24, 10), 3, district, variant));
+        // A boarded row of shops has boards enough for sheets side by side.
+        if district == BlockPurpose::Commercial {
+            house.today.condition = Condition::Boarded;
+        }
+        let places = house.sheet_places();
+        for (line, place) in places.iter().enumerate() {
+            house.today.hung = HungNow {
+                posters: vec![(place.column(), sheet(Kind_::Leader as i64, -1))],
+                ..HungNow::default()
+            };
+            let hung = house.on_the_wall();
+            let near = |other: &SheetPlace| {
+                other.ground == place.ground && (other.at.x() - place.at.x()).abs() <= TILE
+            };
+            // With several places in one column, the sheet is at the last of them.
+            let last = places.iter().rposition(|it| it.column() == place.column());
+            if last != Some(line) {
+                continue;
+            }
+            let is_in_a_row = line > 0
+                && line + 1 < places.len()
+                && near(&places[line - 1])
+                && near(&places[line + 1]);
+            if is_in_a_row {
+                pairs += 1;
+                let at: Vec<Vec2> = hung.iter().map(|one| one.at).collect();
+                let under = place.at + Vec2::new(4.0, -2.0);
+                assert_eq!(at, [under, place.at + Vec2::new(-4.0, 0.0)]);
+            } else {
+                alone += 1;
+                assert_eq!(hung.len(), 1);
+                assert_eq!(hung[0].at, place.at);
+            }
+        }
+        house.today.condition = Condition::Burnt;
+        assert!(house.on_the_wall().is_empty());
+    }
+    assert!(pairs > 0 && alone > 0, "{pairs} {alone}");
+}
+
+/// What is sprayed lies under the sheets or over them; over a sheet it is on the paper too, and on glass nothing but a
+/// small sprout on the paper.
+#[test]
+fn what_is_sprayed_lies_under_or_over_the_sheets() {
+    let tag = TagNow {
+        sign: GraffitiSign::TwoBirds,
+        picture: 0,
+        shift: 0.0,
+    };
+    let house = |district| dealt(a_house((24, 10), 3, district, 9));
+    let hung = |mut house: House, ground, under: bool, pasted: bool| {
+        let places = house.sheet_places();
+        let column = places
+            .iter()
+            .find(|it| it.ground == ground)
+            .expect("such a place")
+            .column();
+        let tags = vec![(column, tag)];
+        house.today.hung = HungNow {
+            posters: if pasted {
+                vec![(column, sheet(PosterState::NONE, 1))]
+            } else {
+                Vec::new()
+            },
+            over: if under { Vec::new() } else { tags.clone() },
+            under: if under { tags } else { Vec::new() },
+            ..HungNow::default()
+        };
+        names(&house.on_the_wall())
+    };
+    let wall = || house(BlockPurpose::Residential);
+    let is_sheet = |name: &String| name.starts_with("poster");
+    let under = hung(wall(), Ground::Wall, true, true);
+    assert!(
+        under.len() == 2 && !is_sheet(&under[0]) && is_sheet(&under[1]),
+        "{under:?}"
+    );
+    let over = hung(wall(), Ground::Wall, false, true);
+    assert!(
+        over.len() == 3 && is_sheet(&over[0]) && !is_sheet(&over[1]),
+        "{over:?}"
+    );
+    assert_ne!(over[1], over[2]);
+    assert_eq!(hung(wall(), Ground::Wall, false, false).len(), 1);
+    let shop = || house(BlockPurpose::Commercial);
+    assert!(hung(shop(), Ground::Glass, false, false).is_empty());
+    assert!(hung(shop(), Ground::Glass, true, false).is_empty());
+    let on_glass = hung(shop(), Ground::Glass, false, true);
+    assert_eq!(on_glass.len(), 2, "{on_glass:?}");
 }
