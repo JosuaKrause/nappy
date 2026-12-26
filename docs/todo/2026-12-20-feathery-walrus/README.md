@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # feathery-walrus — The shadow sheet is one eight-bit channel, on disk and in memory · filed 2026-12-20
 

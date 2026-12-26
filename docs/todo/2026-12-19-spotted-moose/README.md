@@ -1,4 +1,5 @@
 priority: now
+after: 2026-12-25-sandy-bunny
 
 # spotted-moose — Where the new things of the streets and the parks stand · filed 2026-12-19
 

@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # sunny-goose — What the reviews of the night found · filed 2026-12-24
 

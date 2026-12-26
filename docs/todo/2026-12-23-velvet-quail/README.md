@@ -1,4 +1,5 @@
 priority: next
+after: 2026-12-25-sandy-bunny
 
 # velvet-quail — A car turns its heading where it stands when the lane back is full · filed 2026-12-23
 
