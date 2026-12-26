@@ -6,11 +6,11 @@ pub(crate) mod stand_ins;
 
 use crate::pieces::least_rows_of;
 use crate::street_kinds::precinct_rect;
-use crate::{FAULT, city_with_pins, generate, validation_problems};
+use crate::{CityPins, FAULT, PinnedStation, city_with_pins, generate, validation_problems};
 use base::{BlockPurpose, Cell, CellRect, RunTrace, StreetId, StreetKind, TileType, tuning};
 use facts::{CityDraft, CityMap, CityNow, LessonWalk, RouteTree, TutorialRoute};
 use ports::CityChecks;
-use stand_ins::{NothingRefused, sizes_named, sweep};
+use stand_ins::{NothingRefused, OneRegion, sizes_named, sweep};
 use std::collections::BTreeSet;
 
 fn overlap(lots: &[CellRect]) -> bool {
@@ -243,21 +243,6 @@ fn a_seed_gives_the_same_city_again_and_another_seed_another() {
     assert!(of(8919) != of(16838));
 }
 
-/// Regions that are all one, so that no station's door is ever out of hers.
-struct OneRegion;
-
-impl CityChecks for OneRegion {
-    fn runs_routes(&self, city: CityNow<'_>) -> RouteTree {
-        NothingRefused.runs_routes(city)
-    }
-    fn lesson_route(&self, city: CityNow<'_>, walk: &LessonWalk) -> Option<TutorialRoute> {
-        NothingRefused.lesson_route(city, walk)
-    }
-    fn assign_regions(&self, city: &mut CityDraft, _: &mut base::Random) {
-        city.record_junction_regions(&[0; 144]);
-    }
-}
-
 /// Every candidate for the station is built and taken down again, which leaves the city as it was but for the station, and
 /// after the last seed the search gives what it has and says so.
 #[test]
@@ -291,4 +276,76 @@ fn a_scenes_city_has_no_tutorial() {
     let mut trace = RunTrace::new();
     let city = city_with_pins(1000, &lattice, &pins, &NothingRefused, &mut trace);
     assert!(city.laid().tutorial_ground().is_none());
+}
+
+/// Regions that are all one for the city of one seed, and as `NothingRefused` has them for every other.
+struct RefusedAt(i64);
+
+impl CityChecks for RefusedAt {
+    fn runs_routes(&self, city: CityNow<'_>) -> RouteTree {
+        NothingRefused.runs_routes(city)
+    }
+    fn lesson_route(&self, city: CityNow<'_>, walk: &LessonWalk) -> Option<TutorialRoute> {
+        NothingRefused.lesson_route(city, walk)
+    }
+    fn assign_regions(&self, city: &mut CityDraft, draws: &mut base::Random) {
+        if city.laid().city_seed() == self.0 {
+            OneRegion.assign_regions(city, draws);
+        } else {
+            NothingRefused.assign_regions(city, draws);
+        }
+    }
+}
+
+/// The page takes any seed, and the one after the largest there is is the lowest.
+#[test]
+fn the_seed_after_the_largest_one_is_the_lowest() {
+    let lattice = sizes_named("even");
+    let mut trace = RunTrace::new();
+    let city = generate(i64::MAX, &lattice, &RefusedAt(i64::MAX), &mut trace);
+    assert_eq!(city.laid().city_seed(), i64::MIN);
+}
+
+/// Keeps the state of every stream the regions are asked with.
+struct Streams(std::cell::RefCell<Vec<i64>>);
+
+impl CityChecks for Streams {
+    fn runs_routes(&self, city: CityNow<'_>) -> RouteTree {
+        NothingRefused.runs_routes(city)
+    }
+    fn lesson_route(&self, city: CityNow<'_>, walk: &LessonWalk) -> Option<TutorialRoute> {
+        NothingRefused.lesson_route(city, walk)
+    }
+    fn assign_regions(&self, city: &mut CityDraft, draws: &mut base::Random) {
+        self.0.borrow_mut().push(draws.state());
+        NothingRefused.assign_regions(city, draws);
+    }
+}
+
+/// So that they move nothing else the seed decides, and so that each candidate for the station is asked alike.
+#[test]
+fn the_regions_have_the_seeds_own_stream_at_every_asking() {
+    let asked = Streams(Default::default());
+    generate(1000, &sizes_named("even"), &asked, &mut RunTrace::new());
+    let expected = base::Random::new(base::hash::hash_text("regions:1000")).state();
+    let asked = asked.0.into_inner();
+    assert!(!asked.is_empty());
+    assert!(asked.iter().all(|state| *state == expected));
+}
+
+/// No candidate for the station asks for the regions here, since the pinned one stands on her own block.
+#[test]
+fn a_city_with_no_station_has_its_regions_all_the_same() {
+    let pins = CityPins {
+        power_station: Some(PinnedStation {
+            blocks: CellRect::new(5, 5, 2, 1),
+            door_block: Cell::new(5, 5),
+        }),
+        ..CityPins::default()
+    };
+    let lattice = sizes_named("even");
+    let mut trace = RunTrace::new();
+    let city = city_with_pins(1000, &lattice, &pins, &NothingRefused, &mut trace);
+    assert!(!city.laid().has_power_station());
+    assert!(city.laid().home_region() >= 0);
 }

@@ -137,3 +137,43 @@ fn else_the_chosen_park_waits_to_be_taken_by_her() {
     );
     assert_eq!(with_parks(&[(3, false, false)]).laid().swing_park(), None);
 }
+
+/// Which calm blocks may be taken is drawn first: they are listed by column and then row, whatever order they were
+/// decided in, shuffled, and two fewer of them kept. Then each block draws in the order it was decided, and only one
+/// that may be taken draws for it.
+#[test]
+fn the_blocks_that_may_be_taken_are_drawn_before_any_arc() {
+    let blocks = [(4, 1), (1, 3), (3, 2), (1, 1), (2, 4), (5, 1)].map(|(x, y)| Cell::new(x, y));
+    let purposes: Purposes = blocks
+        .map(|at| (at, BlockPurpose::Park))
+        .into_iter()
+        .collect();
+    let by_place = [(1, 1), (1, 3), (2, 4), (3, 2), (4, 1), (5, 1)].map(|(x, y)| Cell::new(x, y));
+    for seed in 0..20 {
+        let mut draws = Random::new(seed);
+        let mut may_go = by_place.to_vec();
+        shuffle(&mut may_go, &mut draws);
+        may_go.truncate(4);
+        let city = planned(&purposes, seed);
+        for block in blocks {
+            let taken =
+                (may_go.contains(&block) && draws.randf() < 0.55).then(|| draws.randi_range(8, 13));
+            let plan = city.laid().plan_of(block).unwrap();
+            let steps = plan.steps_in_order();
+            let planned = steps.get(1).map(|step| step.earliest_day());
+            assert_eq!(planned, taken, "{seed}: {block:?}");
+        }
+    }
+}
+
+/// Picked by the seed's hash among the parks there are, so that it draws nothing.
+#[test]
+fn the_park_of_the_swing_is_picked_by_the_seeds_hash() {
+    let parks = [1, 2, 3, 4, 5].map(|x| (x, true, false));
+    let number = hash_text("swing park:77");
+    let chosen = parks[posmod(number, 5) as usize].0;
+    assert_eq!(
+        with_parks(&parks).laid().swing_park(),
+        Some(Cell::new(chosen, 2))
+    );
+}

@@ -72,7 +72,8 @@ pub fn generate(
 ) -> CityDraft {
     let mut attempt = 0;
     loop {
-        let city = attempt_at(seed + attempt, lattice, None, checks, trace);
+        // A seed wraps round past the largest number, as the old game's whole numbers do.
+        let city = attempt_at(seed.wrapping_add(attempt), lattice, None, checks, trace);
         let Some(why) = validation::first_problem(city.so_far(), checks) else {
             return city;
         };

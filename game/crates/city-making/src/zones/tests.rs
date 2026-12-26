@@ -67,6 +67,23 @@ fn the_first_zone_is_the_square() {
         }
     }
     assert!(shapes.contains(&Cell::new(2, 1)) && shapes.contains(&Cell::new(1, 2)));
+    let seconds: Vec<Cell> = (0..40)
+        .filter_map(|seed| {
+            let (mut purposes, mut zones) = (Purposes::new(), Zones::new());
+            let mut placing = Placing {
+                map: city.laid(),
+                drawn: &drawn,
+                purposes: &mut purposes,
+                zones: &mut zones,
+            };
+            placing.place_calm_zones(&mut Random::new(seed), 0, false);
+            zones.values().nth(1).map(|zone| zone.size)
+        })
+        .collect();
+    assert!(
+        seconds.iter().any(|shape| *shape != Cell::new(2, 2)),
+        "only the first"
+    );
 }
 
 /// Four streets are gone, and those of an apartment complex are built over.
