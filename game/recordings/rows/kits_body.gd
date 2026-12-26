@@ -7,11 +7,20 @@ var _lines: PackedStringArray = []
 func _put(key: String, value: String) -> void:
 	_lines.append(key + "|" + value)
 
+## A number as its own bits, the bytes of a `float` in hex, so that nothing is rounded on the way.
 func _n(x: float) -> String:
-	return "%.6f" % x
+	var bytes := PackedByteArray()
+	bytes.resize(8)
+	bytes.encode_double(0, x)
+	return bytes.hex_encode()
 
+## A place as the bits of its two parts, four bytes each.
 func _v(p: Vector2) -> String:
-	return "%s,%s" % [_n(p.x), _n(p.y)]
+	var bytes := PackedByteArray()
+	bytes.resize(8)
+	bytes.encode_float(0, p.x)
+	bytes.encode_float(4, p.y)
+	return bytes.hex_encode()
 
 func _r(r: Rect2) -> String:
 	return "%s;%s" % [_v(r.position), _v(r.size)]
@@ -35,9 +44,12 @@ func _part(key: String, p: CityKit.Part) -> void:
 	_put(key, " ".join(PackedStringArray([String(p.picture()), _v(p.ground_point()), str(p.bays()), "o=" + openings,
 			_n(p.bare_west()), _n(p.bare_east()), "s=" + sheets, _v(p.sign_place()), _v(p.window_place()),
 			_v(p.horns_place()), _b(p.goes_over_the_ledge()), _n(p.at_the_end(false, 192.0)), _n(p.at_the_end(true, 192.0)),
-			_r(p.piece_on_a_house(Vector2(256.0, 192.0), -10.0, 192.0)), _r(p.piece_on_a_house(Vector2(96.0, 64.0), 40.0, 64.0))])))
+			_r(p.piece_on_a_house(Vector2(256.0, 192.0), -10.0, 192.0)), _r(p.piece_on_a_house(Vector2(96.0, 64.0), 40.0, 64.0)),
+			_r(p.piece_on_a_house(Vector2(256.3, 192.7), -10.1, 192.3)), _n(p.at_the_end(true, 160.7)),
+			_b(CityKit.stands_beside_corner_stones(p))])))
 
 func write() -> void:
+	_constants()
 	_fixtures()
 	_kits()
 	_rooms()
@@ -48,6 +60,48 @@ func write() -> void:
 	f.store_string("\n".join(_lines) + "\n")
 	f.close()
 	_write_sums()
+
+func _constants() -> void:
+	_put("const city_kit", " ".join(PackedStringArray([_n(CityKit.BAY), _n(CityKit.FLOOR), _n(CityKit.HALF_BAY),
+			_n(CityKit.WALL_FOR_A_SHEET), _n(CityKit.SHEETS_APART), _n(CityKit.WALL_FOR_A_SIGN), _n(CityKit.BESIDE_A_PIPE),
+			_n(CityKit.NOTCHES_OVER_THE_ROOF), String(CityKit.ATLAS_GROUP), str(CityKit.TEARS)])))
+	_put("const ground_kit", "%s %d" % [GroundKit.FOLDER, GroundKit.FIRST_SOURCE])
+	var floors: PackedStringArray = []
+	for source: int in [GroundTiles.ROAD, GroundTiles.SIDEWALK, GroundTiles.SIDEWALK_KERB_N, GroundTiles.SIDEWALK_KERB_S,
+			GroundTiles.SIDEWALK_KERB_E, GroundTiles.SIDEWALK_KERB_W, GroundTiles.GRASS, GroundTiles.PLAY_POURED,
+			GroundTiles.PLAY_TILES, GroundTiles.ALLEY, GroundTiles.PLAZA, GroundTiles.STOOP, GroundTiles.FOREST,
+			GroundTiles.QUIET_SQUARE, GroundTiles.COURTYARD, GroundTiles.SPOILED, GroundTiles.SIDEWALK_KERB_MAIN_N,
+			GroundTiles.SIDEWALK_KERB_MAIN_S, GroundTiles.SIDEWALK_KERB_MAIN_E, GroundTiles.SIDEWALK_KERB_MAIN_W,
+			GroundTiles.PRECINCT, GroundTiles.WATER, GroundTiles.BULKHEAD, GroundTiles.FENCE, GroundTiles.FENCE_EAST,
+			GroundTiles.MOUNTAIN, GroundTiles.MOUNTAIN_FOOT]:
+		floors.append(str(source))
+	_put("const ground_tiles", " ".join(floors))
+	var cracks: PackedStringArray = []
+	for source: int in [GroundTiles.ROAD_CRACKED_HAIRLINE_A, GroundTiles.ROAD_CRACKED_HAIRLINE_B,
+			GroundTiles.ROAD_CRACKED_CRACKED_A, GroundTiles.ROAD_CRACKED_CRACKED_B, GroundTiles.ROAD_CRACKED_BROKEN_A,
+			GroundTiles.ROAD_CRACKED_BROKEN_B, GroundTiles.SIDEWALK_CRACKED_HAIRLINE_A,
+			GroundTiles.SIDEWALK_CRACKED_HAIRLINE_B, GroundTiles.SIDEWALK_CRACKED_CRACKED_A,
+			GroundTiles.SIDEWALK_CRACKED_CRACKED_B, GroundTiles.SIDEWALK_CRACKED_BROKEN_A,
+			GroundTiles.SIDEWALK_CRACKED_BROKEN_B, GroundTiles.ALLEY_CRACKED_HAIRLINE_A,
+			GroundTiles.ALLEY_CRACKED_HAIRLINE_B, GroundTiles.ALLEY_CRACKED_CRACKED_A, GroundTiles.ALLEY_CRACKED_CRACKED_B,
+			GroundTiles.ALLEY_CRACKED_BROKEN_A, GroundTiles.ALLEY_CRACKED_BROKEN_B]:
+		cracks.append(str(source))
+	_put("const cracks", " ".join(cracks))
+	var kerbs: PackedStringArray = []
+	for source: int in GroundTiles.ROUTE_KERB_SOURCES:
+		kerbs.append("%d>%d" % [source, GroundTiles.ROUTE_KERB_TWIN[source]])
+	_put("const kerbs", " ".join(kerbs))
+	var words := ""
+	for way: Vector2i in FixtureKinds.WORDS:
+		words += "%d,%d=%s " % [way.x, way.y, FixtureKinds.WORDS[way]]
+	_put("const words", words)
+	_put("const cooling", "%s %s" % [_n(CoolingMachines.COLUMNS), _n(CoolingMachines.FLOORS)])
+	_put("const room_moves", "%s %d %s %s %s" % [RoomMoves.ATLAS_GROUP, RoomMoves.WINDOWS_TO_A_ROOM,
+			_n(RoomMoves.HOUSES_WITH_A_LIGHT), _r(RoomMoves.THE_GLASS), _n(RoomMoves.STEP)])
+	_put("const park_things", "%s %d %d %d %d %d%d%d%d %s %s" % [_n(ParkThings.PICTURE_SECONDS), ParkThings.BREATH_EVERY,
+			ParkThings.BREATH_STEP, ParkThings.WATER_FRAMES, ParkThings.RIPPLE_FRAMES, ParkThings.WEST, ParkThings.EAST,
+			ParkThings.NORTH, ParkThings.SOUTH, ",".join(PackedStringArray(ParkThings.BREATHS)),
+			",".join(PackedStringArray(ParkThings.TREES))])
 
 func _fixtures() -> void:
 	var ways: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.UP, Vector2i.LEFT]
@@ -69,7 +123,7 @@ func _fixtures() -> void:
 						String(row.picture(w, true)), String(row.glass(w)), _v(row.light_on_ground(w)), _v(row.foot_on_picture(w)),
 						String(row.shadow(w))])))
 			_put("row %d light" % k, String(row.ground_light()) + " " + _v(row.foot_on_shadow()))
-		var made := Fixture.in_a_crossing(k, Vector2(101.5, 40.25), Vector2i(3, 1), Vector2i.LEFT)
+		var made := Fixture.in_a_crossing(k, Vector2(101.3, 40.7), Vector2i(3, 1), Vector2i.LEFT)
 		_put("crossing %d" % k, " ".join(PackedStringArray([str(made.kind()), _v(made.place()), str(made.tile()),
 				_b(made.is_on_a_street()), _b(made.is_on(Vector3i.ZERO)), str(made.faces()), _v(made.refused_extent()),
 				_r(made.foot()), _r(made.hides()), _v(made.lies_along()), _b(made.body() == null), _b(made.side() == null)])))
