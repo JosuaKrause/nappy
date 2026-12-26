@@ -222,6 +222,9 @@ pub struct WindowsAsk {
     pub floors: u32,
     /// Each window by its column and floor, and what may stand in it.
     pub windows: Vec<(Cell, WindowPlace)>,
+    /// Whether anything may move in its rooms, which is dealt last. Not in the power station nor in the low house on a front
+    /// yard, which have no rooms behind their front: nothing is drawn for it there.
+    pub may_move: bool,
     /// What moves in the nearest column of the house to the west ([`Windows::moving_in_column`]).
     pub to_the_west: Vec<(i32, room_moves::Kind)>,
     /// Whether anything may move behind them: not in the power station and in a yard, which have no rooms.
