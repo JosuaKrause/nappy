@@ -15,8 +15,8 @@ use std::rc::Rc;
 const LESSONS: [Lesson; 7] = [
     Lesson::AShutSidewalk,
     Lesson::NoiseWithLessRoom,
-    Lesson::CrossingWithNoCars,
     Lesson::CrossingWithCars,
+    Lesson::CrossingWithNoVan,
     Lesson::TimingTheYeller,
     Lesson::APinchOnHerSidewalk,
     Lesson::CrossingInTraffic,
@@ -288,7 +288,15 @@ impl<'a> City<'a> {
         cells(o, &walk.remembered_park_junction());
         rects(o, &walk.units_past_the_first_block());
         rects(o, &walk.left_open_units());
-        rects(o, &walk.ground_past_the_crossing_with_no_cars());
+        rects(o, &walk.ground_where_the_cars_come_in());
+        rects(o, &walk.ground_where_a_car_waits_for_her());
+        rects(o, &walk.ground_before_the_crossing_with_cars());
+        rects(o, &walk.ground_over_the_crossing_with_cars());
+        let crossed = walk.street_crossed_with_cars();
+        o.yes(crossed.is_some());
+        if let Some(crossed) = crossed {
+            key(o, crossed);
+        }
         rects(o, &walk.quiet_ground());
         rect(o, walk.remembered_park());
         o.yes(walk.is_walked_again());

@@ -10,7 +10,8 @@
 //! | `fires` | `today-painted`, the routes, the walls and doors | `closures-and-regions` | `FireStreets` |
 //! | `closures` | `today-painted` and all of the above | `closures-and-regions` | `Vec<RoadClosure>` |
 //! | `today-closed` | the closures taken out, their streets, the walls', the doors' and the home's held | `Today`, here | `Today` |
-//! | (no file: in the day's plan) the seals | `today-closed` and all of the above | `seals` | plans in the `DayPlan` |
+//! | (no file: asked of the houses that stand) the walls that can fall | the city, on a day that may have a fallen front | `houses` | `FallPlaces` |
+//! | (no file: in the day's plan) the seals | `today-closed` and all of the above | `seals` | plans in the `DayPlan`, and which walls fell in the `FallPlaces` |
 //! | `today-sealed` | the seals' streets held, their soft tiles marked | `Today`, here | `Today` |
 //! | `day-plan` | `today-sealed` and all of the above, the resistance's wishes | `dawn-phases` | `DayPlan` |
 //! | `run` | | `day-flow` | `RunState` |
@@ -33,6 +34,8 @@ pub struct Dawn {
     pub region_plan: Option<RegionPlan>,
     pub fires: Option<FireStreets>,
     pub closures: Option<Vec<RoadClosure>>,
+    /// The walls that can fall today. The seals let some of them fall, and the houses are then shown without those.
+    pub falls: Option<FallPlaces>,
     pub plan: Option<DayPlan>,
 }
 

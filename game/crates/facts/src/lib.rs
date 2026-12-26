@@ -89,6 +89,7 @@ pub mod plan {
     pub mod day_events;
     pub mod day_plan;
     pub mod event_plan;
+    pub mod fall_places;
     pub mod location;
     pub mod placing;
     pub mod plan_today;
@@ -117,8 +118,8 @@ pub use map::{
 };
 pub use moves::{all_moves::*, proposed_moves::*, roads_shared::*, separation::*};
 pub use plan::{
-    barriers::*, body_stance::*, day_events::*, day_plan::*, event_plan::*, location::*,
-    placing::*, plan_today::*, shut_ground::*, standing::*,
+    barriers::*, body_stance::*, day_events::*, day_plan::*, event_plan::*, fall_places::*,
+    location::*, placing::*, plan_today::*, shut_ground::*, standing::*,
 };
 pub use run::calendar::*;
 pub use run::{attempt::*, day_end::*, header::*, news::*, run_state::*, shown::*};

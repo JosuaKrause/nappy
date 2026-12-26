@@ -1,6 +1,6 @@
 extends RefCounted
-## What the old game answers of ground a body shuts (`ShutGround`) and of a picture's box beside a vehicle's
-## (`DrawnBoxes.Drawn`), for `game/crates/facts/tests/old_game`. 
+## What the old game answers of ground a body shuts (`ShutGround`), of a picture's box beside a vehicle's
+## (`DrawnBoxes.Drawn`) and of the walls that can fall into a street (`FallPlaces`), for `game/crates/facts/tests/old_game`. 
 
 const Asking := preload("../base/asking.gd")
 const Inputs := Asking.Inputs
@@ -12,6 +12,7 @@ func record(folder: String, is_large: bool) -> void:
 	asking.ask("shut ground", _shut_ground)
 	asking.ask("tiles of shut ground", _tiles, 10)
 	asking.ask("pictures' boxes", _boxes)
+	asking.ask("walls that can fall", _falls)
 	asking.close()
 
 
@@ -73,6 +74,43 @@ func _tiles(i: Inputs, o: Answers) -> void:
 	o.whole(tiles.size())
 	for tile in tiles:
 		o.cell(tile)
+
+
+## Up to twenty walls of up to six houses on two streets; then for four numbers in turn the walls of either street in the order they
+## are tried, the first of which falls.
+func _falls(i: Inputs, o: Answers) -> void:
+	var streets: Array[Vector3i] = [Vector3i(3, 4, 0), Vector3i(3, 4, 1)]
+	var places := FallPlaces.new()
+	for _one in i.whole(0, 20):
+		var street := i.whole(0, 1)
+		var lot := Rect2i(10 * i.whole(0, 5), 7, 8, 9)
+		var wall := i.whole(0, 3)
+		var x := i.between(3000.0, 4000.0)
+		var y := i.between(3000.0, 4000.0)
+		var floors := i.whole(1, 7)
+		places.add(streets[street], WallFall.new(lot, wall as WallFall.Wall, Vector2(x, y), floors, i.whole(0, 5)))
+	for _turn in 4:
+		var pick := i.whole(0, 4294967295)
+		var offered: Array[WallFall] = []
+		for street in streets:
+			var here := places.on(street, pick)
+			o.whole(here.size())
+			for fall in here:
+				_fall(o, fall)
+			offered.append_array(here)
+		if not offered.is_empty():
+			places.let_fall(offered[0])
+	o.whole(places.fallen().size())
+	for fall in places.fallen():
+		_fall(o, fall)
+
+
+func _fall(o: Answers, fall: WallFall) -> void:
+	o.cell(fall.lot_of_the_house().position)
+	o.whole(fall.side())
+	o.place(fall.middle())
+	o.whole(fall.floors())
+	o.text(fall.heap())
 
 
 func _boxes(i: Inputs, o: Answers) -> void:

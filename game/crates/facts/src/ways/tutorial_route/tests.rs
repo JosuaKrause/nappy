@@ -100,7 +100,7 @@ fn first_walk(map: &CityMap) -> LaidLessonWalk {
         lesson_streets,
         lessons: [
             (Lesson::NoiseWithLessRoom, 0),
-            (Lesson::CrossingWithNoCars, 1),
+            (Lesson::CrossingWithCars, 1),
             (Lesson::TimingTheYeller, 7),
         ]
         .into_iter()
@@ -459,9 +459,9 @@ fn a_lesson_is_on_the_street_it_was_laid_on() {
     let on = |lesson: Lesson| where_it_is(&map, |tile| route.is_on_lesson(&lesson, tile));
     let tiles = |key| tiles_in(&[street(&map, key).tile_rect()]);
     assert_eq!(on(Lesson::NoiseWithLessRoom), tiles(key(2, 2, true)));
-    assert_eq!(on(Lesson::CrossingWithNoCars), tiles(key(2, 3, false)));
+    assert_eq!(on(Lesson::CrossingWithCars), tiles(key(2, 3, false)));
     // One the walk has not, and one on a street past the walk's last.
-    assert!(on(Lesson::CrossingWithCars).is_empty());
+    assert!(on(Lesson::CrossingWithNoVan).is_empty());
     assert!(on(Lesson::TimingTheYeller).is_empty());
     assert!(!route.lies_toward_the_park(&Lesson::TimingTheYeller, Cell::ZERO));
 }
@@ -491,8 +491,8 @@ fn she_comes_to_a_lesson_from_her_door_and_walking_home_from_the_park() {
     );
     // The last street has no street behind it to come home by, only the box.
     let last = [of(key(2, 3, false)), box_at(3, 3)];
-    assert_eq!(coming(Lesson::CrossingWithNoCars, true), tiles_in(&last));
-    assert!(coming(Lesson::CrossingWithCars, true).is_empty());
+    assert_eq!(coming(Lesson::CrossingWithCars, true), tiles_in(&last));
+    assert!(coming(Lesson::CrossingWithNoVan, true).is_empty());
 }
 
 /// In the box she has turned once she heads within a turn of the street, and on the street whichever way she heads.
@@ -528,10 +528,7 @@ fn from_a_lesson_on_the_streets_and_boxes_lie_toward_the_park() {
     let box_at = |x, y| map.lattice().box_rect(Cell::new(x, y));
     let of = |key| street(&map, key).tile_rect();
     let past_the_second = [of(key(2, 3, false)), box_at(2, 3), box_at(3, 3)];
-    assert_eq!(
-        toward(Lesson::CrossingWithNoCars),
-        tiles_in(&past_the_second)
-    );
+    assert_eq!(toward(Lesson::CrossingWithCars), tiles_in(&past_the_second));
     let past_the_first = [&past_the_second[..], &[of(key(2, 2, true)), box_at(2, 2)]].concat();
     assert_eq!(toward(Lesson::NoiseWithLessRoom), tiles_in(&past_the_first));
 }
@@ -556,34 +553,119 @@ fn the_quiet_ground_is_the_loud_lessons_street_with_the_box_at_each_end() {
     );
 }
 
+/// The second walk with its crossing with cars on the lesson street `on`: down, east, east, down.
+fn crossing_with_cars_on(map: &CityMap, on: i64) -> TutorialRoute {
+    let mut laid = second_walk(map);
+    laid.lessons = [(Lesson::CrossingWithCars, on)].into_iter().collect();
+    TutorialRoute::laid(laid, map)
+}
+
+/// The van's street is hers alone: the thought on it sends her over the road where no crosswalk is.
 #[test]
-fn past_the_crossing_with_no_cars_are_its_line_and_all_that_follows() {
+fn the_cars_come_in_past_the_street_she_crosses_with_cars_about() {
     let map = draft().finish();
-    let mut laid = second_walk(&map);
-    laid.lessons = [(Lesson::CrossingWithNoCars, 1)].into_iter().collect();
-    let route = TutorialRoute::laid(laid, &map);
+    let route = crossing_with_cars_on(&map, 1);
     let of = |key| street(&map, key).tile_rect();
-    let bands = map.lattice().sidewalk_bands(of(key(2, 3, false)), true);
     let box_at = |x, y| map.lattice().box_rect(Cell::new(x, y));
-    let wanted = [
-        bands[0],
-        of(key(3, 3, false)),
-        of(key(4, 3, true)),
-        box_at(3, 3),
-        box_at(4, 3),
-        box_at(4, 4),
-    ]
-    .to_vec();
-    // The junction the crossing's own street begins at lies behind her.
-    let found = route.ground_past_the_crossing_with_no_cars();
-    assert_eq!(found[0], wanted[0]);
-    assert_eq!(tiles_in(&found), {
-        let mut all = wanted;
-        all.sort_unstable_by_key(|rect| rect.position);
-        tiles_in(&all)
-    });
+    assert_eq!(route.street_crossed_with_cars(), Some(key(2, 3, false)));
+    let after = [of(key(3, 3, false)), of(key(4, 3, true))];
+    let boxes_after = [box_at(3, 3), box_at(4, 3), box_at(4, 4)];
+    assert_eq!(
+        route.ground_where_the_cars_come_in(),
+        [after.as_slice(), &boxes_after].concat()
+    );
+    // Off the curb she is on the box she crosses in and on the street itself, too.
+    assert_eq!(
+        route.ground_over_the_crossing_with_cars(),
+        [
+            &[of(key(2, 3, false))],
+            after.as_slice(),
+            &[box_at(2, 3)],
+            &boxes_after
+        ]
+        .concat()
+    );
+    // One waits from when she comes onto the street before it.
+    let waits = route.ground_where_a_car_waits_for_her();
+    assert_eq!(waits[0], of(key(2, 2, true)));
+    assert_eq!(waits[4], box_at(2, 2));
+    assert_eq!(waits.len(), 9);
+}
+
+/// Each way a street can lead to the crossing: the third nearer it, and of the box the side across from the line, which is
+/// the curb she steps off.
+#[test]
+fn before_the_crossing_are_the_nearer_third_of_the_street_and_the_curb_she_steps_off() {
+    let map = draft().finish();
+    for (on, before, crossed) in [
+        (1, key(2, 2, true), key(2, 3, false)),
+        (3, key(3, 3, false), key(4, 3, true)),
+    ] {
+        let route = crossing_with_cars_on(&map, on);
+        let (before, crossed) = (street(&map, before), street(&map, crossed));
+        let ground = route.ground_before_the_crossing_with_cars();
+        let (third, curb) = (ground[0], ground[1]);
+        assert_eq!(ground.len(), 2);
+        let whole = before.tile_rect();
+        // She comes down or from the west, so the nearer third is the last one.
+        assert_eq!(third.end(), whole.end());
+        if before.is_horizontal() {
+            assert_eq!(
+                (third.size.x, third.size.y),
+                (whole.size.x / 3, whole.size.y)
+            );
+        } else {
+            assert_eq!(
+                (third.size.x, third.size.y),
+                (whole.size.x, whole.size.y / 3)
+            );
+        }
+        let junction = map.lattice().box_rect(route.arrives_at(&crossed));
+        let van = route.far_sidewalk(&crossed);
+        for tile in junction.cells() {
+            let on_the_vans_side = if crossed.is_horizontal() {
+                (van.position.y..van.end().y).contains(&tile.y)
+            } else {
+                (van.position.x..van.end().x).contains(&tile.x)
+            };
+            assert_eq!(curb.has_cell(tile), on_the_vans_side, "{tile:?}");
+        }
+        assert!(curb.cells().all(|tile| junction.has_cell(tile)));
+    }
+}
+
+/// A street that leads up or to the west has its nearer third at its beginning.
+#[test]
+fn coming_the_other_way_the_nearer_third_is_the_first() {
+    let map = draft().finish();
+    let mut laid = first_walk(&map);
+    laid.junctions = vec![Cell::new(2, 3), Cell::new(2, 2), Cell::new(3, 2)];
+    laid.lesson_streets = vec![key(2, 2, true), key(2, 2, false)];
+    laid.lessons = [(Lesson::CrossingWithCars, 1)].into_iter().collect();
+    let route = TutorialRoute::laid(laid, &map);
+    let whole = street(&map, key(2, 2, true)).tile_rect();
+    let third = route.ground_before_the_crossing_with_cars()[0];
+    assert_eq!(third.position, whole.position);
+    assert_eq!(third.size, Cell::new(whole.size.x, whole.size.y / 3));
+}
+
+#[test]
+fn a_walk_without_the_crossing_brings_no_car_to_it() {
+    let map = draft().finish();
     let without = TutorialRoute::laid(second_walk(&map), &map);
-    assert!(without.ground_past_the_crossing_with_no_cars().is_empty());
+    // A layout may name a street the walk is too short for.
+    for route in [without, crossing_with_cars_on(&map, 4)] {
+        assert!(route.ground_where_the_cars_come_in().is_empty());
+        assert!(route.ground_where_a_car_waits_for_her().is_empty());
+        assert!(route.ground_before_the_crossing_with_cars().is_empty());
+        assert!(route.ground_over_the_crossing_with_cars().is_empty());
+        assert_eq!(route.street_crossed_with_cars(), None);
+    }
+    // On the first street none has a place to wait on her way there.
+    let at_once = crossing_with_cars_on(&map, 0);
+    assert!(at_once.ground_where_a_car_waits_for_her().is_empty());
+    assert!(at_once.ground_before_the_crossing_with_cars().is_empty());
+    assert!(!at_once.ground_over_the_crossing_with_cars().is_empty());
 }
 
 // ------------------------------------------------------------------------------------------------------ its line ---
@@ -657,7 +739,7 @@ fn the_way_toward_her_is_on_the_sidewalk_nearer_her() {
     let half = tuning::TILE_SIZE as f64 / 2.0;
     for (lesson, key) in [
         (Lesson::NoiseWithLessRoom, key(2, 2, true)),
-        (Lesson::CrossingWithNoCars, key(2, 3, false)),
+        (Lesson::CrossingWithCars, key(2, 3, false)),
     ] {
         let segment = street(&map, key);
         let bands = map
@@ -693,7 +775,7 @@ fn the_way_toward_her_is_on_the_sidewalk_nearer_her() {
     }
     assert!(
         route
-            .way_toward_her_along(&Lesson::CrossingWithCars, Vec2::ZERO, false)
+            .way_toward_her_along(&Lesson::CrossingWithNoVan, Vec2::ZERO, false)
             .is_empty()
     );
 }
