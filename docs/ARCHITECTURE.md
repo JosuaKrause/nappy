@@ -255,7 +255,7 @@ src/
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
 	sea_wall_splash.gd    the strips over the wall's foot that draw the water up to there
 	ground_tiles.gd       which ground tile a cell gets
-	playground.gd         how one playground is laid out: which pieces stand on it and where, the mat, the children's places and where
+	playground.gd         how one playground is laid out: which pieces stand on it and where, the mat, the children's places, at the swings and in the sand, and where
 	                      a way in may lead (`Playground`)
 	park_furniture.gd     what stands in one park and where: its playground's pieces, its middle, its open lawn, benches, lamps, trash cans,
 	                      flower beds and trees (`ParkFurniture`)
@@ -282,6 +282,8 @@ src/
 	                      it; it steps away only when a cordon walks it out
 	park_person_look.gd   how one of them is drawn: the pictures of who they are and where each
 	                      lies, at rest, at play and, a child, on foot
+	park_swing.gd         the child on a playground's swing, who pushes it and the seat they move, as pictures
+	                      and as moments, and the empty seat swinging out (`ParkSwing`); pure
 	park_person_clock.gd  when one of them blinks, breathes, turns the head or changes how they
 	                      sit, stand or play; pure, told the time and nothing else
 	tree_pictures.gd      the pictures a tree is drawn as and the ground its trunk takes; the
@@ -1154,6 +1156,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/roof-equipment/  authorized direct PNGs, registered by roof-foot anchor
   illustrated/crowd-walkers/  the crowd's pedestrians, rendered from a Blender model
   illustrated/park-people/  who sits, stands and plays in a park, in parts, rendered from Blender models
+  illustrated/park-swings/  the child on a playground's swing, who pushes it and the seat they move, rendered from Blender models
   illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
   illustrated/policeman-carrying/  the policeman with day 12's poles under his arm, and the arm that drops them
   illustrated/shouter/    the old man who shouts: a walk he mutters over and two he rants over, rendered from a Blender model

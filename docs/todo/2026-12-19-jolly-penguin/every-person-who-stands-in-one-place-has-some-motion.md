@@ -26,7 +26,7 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 | 24 | The food cart's vendor | baked into `food_cart.svg` and `food_cart_end.svg` | nothing | none |
 | 27 | The officer who puts up day 12's barrier round a park, when he stands with its poles | `CordonOfficer`, `CarriedPoles`, `policeman-carrying/{left,right}_{way}_stand.png` | nothing; he has no other picture with the poles. He stays still until the game's rewrite in Rust draws him (inbox #2897) | none |
 
-**Not a person or an animal, so not in the count:** a playground's swings (`Playground`: nobody sits on them and they do not swing). A child on a swing is the entry pebbly-raven's (inbox #2847 in gentle-sparrow).
+**Not a person or an animal, so not in the count:** a playground's empty swings; the one a child swings on moves (pebbly-raven).
 
 **Not drawn at all today, so nothing to move:** people in windows (no front draws a figure), the market stall's vendor, the ice cream truck's seller, a crane's or a road crew's workers, the soldiers of the military convoy and the night raid (their trucks are drawn, the men appear only as the pursuers they let out), the father at the home door (the door scene draws the door and not a person), and the people at the resistance's contact points (a chalk mark is drawn, no person). Each is a figure someone could add; the player's words are about the ones that exist, so none is proposed here.
 

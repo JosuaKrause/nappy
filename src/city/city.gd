@@ -205,9 +205,9 @@ var _holds_garbage := false
 ## Today's park's people (`ParkFigure`), stood by `people_the_parks()` once the day's plan is made
 ## and taken down with yesterday's props (`_dress_blocks()`).
 var _park_people: Array[ParkFigure] = []
-## The parks dressed today, each with its benches by where they stand (`ParkThing`), which people come to sit on.
+## The parks dressed today, each with its benches and its swings by where who sits there is placed (`ParkThing`).
 ## Rebuilt with the props.
-var _park_benches: Dictionary[Vector2i, Dictionary] = {}
+var _park_seats: Dictionary[Vector2i, Dictionary] = {}
 ## The barriers and wreckage that say which streets today closed (`_streets.closures()`). Rebuilt
 ## daily.
 var _closure_nodes: Array[Node] = []
@@ -1781,7 +1781,7 @@ func _dress_blocks(state: CityState) -> void:
 	_garbage.clear()
 	_sacks = null
 	_take_down_the_park_people()
-	_park_benches.clear()
+	_park_seats.clear()
 	if _map.has_stretch():
 		_dress_the_stretch()
 	else:
@@ -1935,23 +1935,25 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 ## only the trees clear of the fence.
 func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
 	var furniture := _map.park_furniture(block)
-	var benches: Dictionary[Vector2, ParkThing] = {}
+	var seats: Dictionary[Vector2, ParkThing] = {}
 	for bench in furniture.benches():
 		if not _recipe_contains(bench.at()):
 			continue
 		var stands := ParkThing.bench(_atlas, _scenery_drawer, bench.way())
 		stands.position = bench.at()
-		benches[bench.at()] = stands
+		seats[bench.at()] = stands
 		_add_prop(stands)
-	_park_benches[block] = benches
+	_park_seats[block] = seats
 	for standing in furniture.others():
-		_stand_in_the_park(standing)
+		var thing := _stand_in_the_park(standing)
+		if standing.thing() == ParkThing.SWINGS and _recipe_contains(standing.at()):
+			seats[Playground.seat_at(standing.at())] = thing
 	var is_fenced := _map.fenced_park_block() == block and ClosurePlanner.calm_area_rect(_map, block) == layout.open_ground()
 	for planted in furniture.trees_within_a_fence(Tuning.CLOSURE_BARRIER_DEPTH) if is_fenced else furniture.trees():
 		_stand_in_the_park(planted)
 
 ## Stands one thing of a park: a lamp hears the street lamps, and a sandbox has its front plank apart.
-func _stand_in_the_park(standing: ParkFurniture.Standing) -> void:
+func _stand_in_the_park(standing: ParkFurniture.Standing) -> ParkThing:
 	var thing := ParkThing.of(_atlas, _scenery_drawer, standing)
 	thing.position = standing.at() + thing.sorts_at()
 	if standing.thing() == ParkThing.LAMP and _recipe_contains(standing.at()):
@@ -1962,6 +1964,7 @@ func _stand_in_the_park(standing: ParkFurniture.Standing) -> void:
 		var plank := ParkThing.front_of_the_sandbox(_atlas, _scenery_drawer)
 		plank.position = standing.at() + plank.sorts_at()
 		_add_prop(plank)
+	return thing
 
 # ----------------------------------------------------------- the park's people ---
 
@@ -1983,19 +1986,27 @@ func _stand_in_the_park(standing: ParkFurniture.Standing) -> void:
 func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> void:
 	_take_down_the_park_people()
 	_record_the_monuments()
-	for block in _park_benches:
+	for block in _park_seats:
 		var layout: BlockLayout = _map.layout_of(block)
 		if block == _map.fenced_park_block() or _is_spoiled(layout.open_ground(), spoiled):
 			continue
-		var benches := _park_benches[block]
+		var seats := _park_seats[block]
+		var who_swings: ParkFigure = null
 		for placed in ParkPeople.placed(_map, block, layout, kept_clear):
-			if not _recipe_contains(placed.at()):
+			var sits := placed.pose() in [ParkPeople.Pose.SITTING, ParkPeople.Pose.CHILD_SWINGING]
+			var pushes := placed.pose() == ParkPeople.Pose.CHILD_PUSHING
+			# A recipe's edge may leave out the seat and not who is placed there, and nobody pushes an empty swing.
+			if not _recipe_contains(placed.at()) or sits and not seats.has(placed.at()) or pushes and who_swings == null:
 				continue
 			var figure := ParkFigure.new()
 			figure.dress(_atlas, placed, _drawn_view, _scenery_drawer)
-			if placed.pose() == ParkPeople.Pose.SITTING:
-				var bench: ParkThing = benches[placed.at()]
-				bench.seat_somebody(true)
+			if sits:
+				var seat: ParkThing = seats[placed.at()]
+				seat.seat_somebody(true)
+			if placed.pose() == ParkPeople.Pose.CHILD_SWINGING:
+				who_swings = figure
+			elif pushes:
+				figure.keep_time_with(who_swings)
 			_park_people.append(figure)
 			add_entity(figure)
 			scenery.register(figure.residence())
@@ -2016,7 +2027,7 @@ func park_people_within(area: Rect2) -> Array[ParkFigure]:
 ## the water. Asked with the people, once the day's plan is made, since the plan begins by clearing that record; asked
 ## again it records them once.
 func _record_the_monuments() -> void:
-	for block in _park_benches:
+	for block in _park_seats:
 		for thing in _map.park_furniture(block).solids():
 			if thing.stops_a_chaser() and _recipe_contains(thing.at()):
 				_map.release_obstruction(thing.get_instance_id())
@@ -2027,9 +2038,9 @@ func _take_down_the_park_people() -> void:
 		if is_instance_valid(figure):
 			figure.queue_free()
 	_park_people.clear()
-	for benches: Dictionary in _park_benches.values():
-		for bench: ParkThing in benches.values():
-			bench.seat_somebody(false)
+	for seats: Dictionary in _park_seats.values():
+		for seat: ParkThing in seats.values():
+			seat.seat_somebody(false)
 
 ## Whether `ground` overlaps any of `spoiled`, the calm areas the day's dawn spoiled.
 static func _is_spoiled(ground: Rect2i, spoiled: Array[Rect2i]) -> bool:

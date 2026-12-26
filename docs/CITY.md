@@ -2864,13 +2864,13 @@ is loud, and the reason a park is quiet.
   of grass, where the squirrels are.
 - **A park has its people all the same, and they make no sound** (inbox #2077 in dappled-otter).
   Every park the day leaves open holds a handful of figures, seated on its benches, standing beside a path,
-  the open place or the playground, and children in its sandbox or beside its swings (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
+  the open place or the playground, and children in its sandbox and at its swings (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
   grown-ups for each block's worth (120 tiles) of its open ground, 3 in a one-block park and 20 in a
   four-block one, whose lot takes in the streets it absorbs, as many as have a reason to stand clear of its trees, and
-  `CHILDREN` children where it has a playground, one more in half of the sandboxes, placed from the city seed as its trees are, so a park holds the same
+  two children at the swings of every playground, one swinging and one pushing, and `CHILDREN` in a sandbox, one more in half of them, placed from the city seed as its trees are, so a park holds the same
   people on a retry and every morning, but for a morning when the squirrels keep some of its ground: somebody
   stands elsewhere then, most of the other grown-ups keep their places and coats but may have another head, and
-  a child whose place they keep is not there. Each has a small motion by a clock of their own, a blink or a breath
+  a child whose place they keep is not there, at the swings neither of the two. Each has a small motion by a clock of their own, a blink or a breath
   (`ParkPersonClock`), that nothing in play sets off. They have no body, no field and no noise, and none is a
   crowd agent, so the park keeps its quiet: the noise floor is the crowd's sum and they are not in
   it. They stand once the day's plan is made and before her first frame
