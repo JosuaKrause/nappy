@@ -283,9 +283,9 @@ fn her_shadow_is_under_her_and_the_strollers_under_the_stroller() {
     her.place_before = her.place;
     let ovals = |her: &HerSeen| -> Vec<Vec2> {
         let posed = rig.look.posed(her, 1.0);
-        rig.look
-            .shadows(her, &posed)
-            .into_iter()
+        let (shadows, count) = rig.look.shadows(her, &posed);
+        shadows[..count]
+            .iter()
             .map(|shadow| match shadow {
                 Shadow::Oval(on) => on.center(),
                 Shadow::Rendered(..) => panic!("an oval"),
@@ -394,7 +394,9 @@ fn the_urgent_cues_flash_and_the_calm_ones_breathe() {
         her.alert_phase = 0.25;
         let breath = if flashes { 0.0 } else { 2.0 };
         assert_eq!(rig.marks(&her)[0].1.y(), at.y() + padding + breath);
-        // 0.7 of a flash at two a second.
+        // 0.56 of a flash at two a second still shows, 0.7 does not.
+        her.alert_phase = 0.28;
+        assert_eq!(rig.marks(&her).len(), 1);
         her.alert_phase = 0.35;
         assert_eq!(rig.marks(&her).is_empty(), flashes);
     }

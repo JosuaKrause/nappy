@@ -221,8 +221,8 @@ pub struct HerLook {
     fuss: Option<Picture>,
     cry: Option<Picture>,
     /// Her shadow and the stroller's in each way, round her own place.
-    her_shadow: Vec<Rect>,
-    stroller_shadows: Vec<Vec<Rect>>,
+    her_shadow: Rect,
+    stroller_shadows: [Rect; 16],
     missing: Vec<String>,
 }
 
@@ -252,7 +252,13 @@ impl HerLook {
                 })
             })
             .collect();
-        let her_shadow = GroundShape::point(HER_SHADOW_RADIUS).shadow_ovals(Vec2::ZERO);
+        let oval = |shape: GroundShape, at| {
+            let ovals = shape.shadow_ovals(at);
+            *ovals
+                .first()
+                .expect("a round shadow this large is one oval")
+        };
+        let her_shadow = oval(GroundShape::point(HER_SHADOW_RADIUS), Vec2::ZERO);
         let stroller_shadow = GroundShape::point(STROLLER_SHADOW_RADIUS);
         Self {
             parents,
@@ -263,10 +269,7 @@ impl HerLook {
             fuss: finder.find(FUSS_PICTURE),
             cry: finder.find(CRY_PICTURE),
             her_shadow,
-            stroller_shadows: STROLLER_PLACES
-                .iter()
-                .map(|place| stroller_shadow.shadow_ovals(*place))
-                .collect(),
+            stroller_shadows: STROLLER_PLACES.map(|place| oval(stroller_shadow, place)),
             missing: finder.missing(),
         }
     }
@@ -310,19 +313,14 @@ impl HerLook {
         }
     }
 
-    /// Her shadow under her and the stroller's under the stroller where it is drawn.
-    fn shadows(&self, her: &HerSeen, posed: &Posed) -> Vec<Shadow> {
-        let stroller: &[Rect] = if her.is_carrying {
-            &[]
-        } else {
-            &self.stroller_shadows[usize::from(her.way) % STROLLER_PLACES.len()]
-        };
+    /// Her shadow under her and the stroller's under the stroller where it is drawn, and how many of the two there are:
+    /// hers alone while the baby is on her arm.
+    fn shadows(&self, her: &HerSeen, posed: &Posed) -> ([Shadow; 2], usize) {
         let moved = posed.at + posed.off;
-        self.her_shadow
-            .iter()
-            .chain(stroller)
-            .map(|oval| Shadow::Oval(Rect::at(oval.position + moved, oval.size)))
-            .collect()
+        let stroller = self.stroller_shadows[usize::from(her.way) % STROLLER_PLACES.len()];
+        let both = [self.her_shadow, stroller]
+            .map(|oval| Shadow::Oval(Rect::at(oval.position + moved, oval.size)));
+        (both, if her.is_carrying { 1 } else { 2 })
     }
 
     /// The parent and the stroller, the farther one first: going up the screen the stroller stands higher on it than from
@@ -500,7 +498,8 @@ impl Look<HerSeen> for HerLook {
             return;
         }
         let posed = self.posed(her, between);
-        paint::cast(&self.shadows(her, &posed), posed.at, pictures, list);
+        let (shadows, count) = self.shadows(her, &posed);
+        paint::cast(&shadows[..count], posed.at, pictures, list);
         self.draw_figures(her, &posed, pictures, list);
         self.draw_marks(her, posed.at, pictures, list);
     }

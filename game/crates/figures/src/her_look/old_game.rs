@@ -237,11 +237,11 @@ fn the_old_game_draws_her_the_same() {
                     lines(&sheets, &list)
                 ));
             }
-            let drawn: Vec<[u64; 4]> = look
-                .shadows(&her, &posed)
-                .into_iter()
+            let (shadows, count) = look.shadows(&her, &posed);
+            let drawn: Vec<[u64; 4]> = shadows[..count]
+                .iter()
                 .map(|shadow| match shadow {
-                    Shadow::Oval(on) => bits(on),
+                    Shadow::Oval(on) => bits(*on),
                     Shadow::Rendered(..) => panic!("an oval"),
                 })
                 .collect();
