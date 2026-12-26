@@ -76,22 +76,22 @@ impl Fixture {
     }
 
     pub fn kind(&self) -> Kind {
-        todo!()
+        self.kind.clone()
     }
 
     /// The world point it stands at, where its feet are drawn.
     pub fn place(&self) -> Vec2 {
-        todo!()
+        self.place
     }
 
     /// The tile it stands on.
     pub fn tile(&self) -> Cell {
-        todo!()
+        self.tile
     }
 
     /// Whether it stands on a street. False for one in a junction's box, which is no street's ground.
     pub fn is_on_a_street(&self) -> bool {
-        todo!()
+        self.is_on_a_street
     }
 
     /// Whether it stands on the street `key`; false for every street where it stands in a junction's box.
@@ -108,26 +108,26 @@ impl Fixture {
     /// Which way it is turned, as a step on the grid: the side of its foot a lamp's arm reaches out to. Zero
     /// for a thing that has no front, a tree.
     pub fn faces(&self) -> Cell {
-        todo!()
+        self.faces
     }
 
     /// How far from its place the ground goes that the day is refused, in px, to either side (`x`) and up and
     /// down (`y`): as far as the widest crown's ground shape for a street tree. Zero refuses the one tile it
     /// stands on.
     pub fn refused_extent(&self) -> Vec2 {
-        todo!()
+        self.refused_extent
     }
 
     /// The ground its foot covers, in px: an empty rect for a street tree, whose whole ground is refused by
     /// tiles (`refused_extent()`).
     pub fn foot(&self) -> Rect {
-        todo!()
+        self.foot.clone()
     }
 
     /// **Its body, or `None` for a thing she walks through**: its foot as drawn, rounded at its two ends so
     /// that she slides off it, lying along `lies_along()` with its middle at `place()`.
     pub fn body(&self) -> Option<GroundShape> {
-        todo!()
+        self.body.clone()
     }
 
     /// The way its foot is longer, along which its body lies.
@@ -138,11 +138,11 @@ impl Fixture {
     /// The ground its picture covers behind it, up the screen from its foot, where nothing that stands still is
     /// put: an empty rect for a thing low or thin enough to hide nobody.
     pub fn hides(&self) -> Rect {
-        todo!()
+        self.hides.clone()
     }
 
     /// The side of the street it stands on, `None` for a street tree and for a thing in a crossing.
     pub fn side(&self) -> Option<&StreetSide> {
-        todo!()
+        self.side.as_ref()
     }
 }
