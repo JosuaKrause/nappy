@@ -12,6 +12,7 @@ publish = false
 
 # Each held to one version; Cargo.lock holds what they bring with them.
 [dependencies]
+log = "=0.4.35"
 png = "=0.18.1"
 resvg = { version = "=0.51.0", default-features = false }
 serde_json = "=1.0.157"

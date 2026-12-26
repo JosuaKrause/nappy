@@ -54,4 +54,5 @@ and shade strips (`art/closures/park_rail_along.svg`, 0.7 and 0.6 wide) are in n
 game does not show them today.
 
 **Not compared:** the `--svg` bake, of which no Godot result was at hand, and the drawings no page
-lists (the program paints them all without stopping, which its tests hold).
+lists. The program paints every one of those but `art/logo.svg` and `art/icon_stroller.svg`, which
+hold text and which it refuses; no bake reads either. Its tests hold both.

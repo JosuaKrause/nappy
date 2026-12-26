@@ -122,6 +122,47 @@ fn only_a_page_an_earlier_bake_listed_is_removed() {
     assert!(into.join("kept.png").exists());
 }
 
+#[test]
+fn a_failed_bake_leaves_the_last_one_as_it_was() {
+    let root = scratch("failed");
+    fs::write(root.join("art/ui/red.svg"), drawing("#ff0000")).unwrap();
+    fs::write(root.join("art/ui/blue.svg"), drawing("#0000ff")).unwrap();
+    fs::write(
+        root.join("assets/atlases/membership.json"),
+        r#"{"version":1,"groups":{
+            "a":{"members":["art/ui/red.svg"]},
+            "b":{"members":["art/ui/blue.svg"]}
+        }}"#,
+    )
+    .unwrap();
+    let into = root.join("out");
+    bake(&root, &into, false).unwrap();
+    let folder = || -> BTreeMap<String, Vec<u8>> {
+        fs::read_dir(&into)
+            .unwrap()
+            .map(|entry| {
+                let entry = entry.unwrap();
+                let name = entry.file_name().into_string().unwrap();
+                (name, fs::read(entry.path()).unwrap())
+            })
+            .collect()
+    };
+    let before = folder();
+    // The first page would change; the second cannot be painted.
+    fs::write(root.join("art/ui/red.svg"), drawing("#00ff00")).unwrap();
+    fs::write(
+        root.join("art/ui/blue.svg"),
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"6\" height=\"5\"><text>b</text></svg>",
+    )
+    .unwrap();
+    let refused = bake(&root, &into, false).err().unwrap();
+    assert!(
+        refused.contains("art/ui/blue.svg") && refused.contains("<text>"),
+        "{refused}"
+    );
+    assert_eq!(folder(), before);
+}
+
 /// The whole table against Godot's bake of this very tree, where there is one:
 /// `NAPPY_GODOT_BAKE=<folder> cargo test -- --ignored`.
 #[test]

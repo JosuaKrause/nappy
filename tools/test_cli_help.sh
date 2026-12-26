@@ -482,6 +482,7 @@ assert_exit "bake-atlases.sh --check --force" nonzero ./tools/bake-atlases.sh --
 assert_exit "bake-atlases.sh --without-godot --check" nonzero ./tools/bake-atlases.sh --without-godot --check
 assert_exit "bake-atlases.sh --without-godot --bogus" nonzero ./tools/bake-atlases.sh --without-godot --bogus
 assert_exit "bake-atlases.sh --without-godot --help" zero ./tools/bake-atlases.sh --without-godot --help
+assert_exit "bake-atlases.sh --test-without-godot --svg" nonzero ./tools/bake-atlases.sh --test-without-godot --svg
 assert_exit "audit-pck.sh --bogus"    nonzero ./tools/audit-pck.sh --bogus
 assert_exit "svg-preview.sh --bogus"  nonzero ./tools/svg-preview.sh --bogus
 assert_exit "svg-preview.sh (no files)" nonzero ./tools/svg-preview.sh --out "$work_dir/prev"

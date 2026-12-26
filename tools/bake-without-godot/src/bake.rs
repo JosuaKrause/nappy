@@ -8,7 +8,8 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
-use std::path::Path;
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value, json};
 
@@ -23,6 +24,8 @@ const CUT_BORDER: i32 = 1;
 const MOST_COLORS: usize = 255;
 /// The rows under a page by number that hold its colors: red, green, blue and alpha.
 const COLOR_ROWS: i32 = 4;
+/// The table of where each picture lies.
+const TABLE: &str = "regions.json";
 
 /// What a bake did, for the one line the program prints.
 pub struct Done {
@@ -40,8 +43,11 @@ struct Page {
 
 /// Bakes every page of `root`'s membership file into `into`.
 ///
+/// Every page and the table are written beside their names first and take them when all are made,
+/// so that a bake that fails leaves the folder's last one as it was.
+///
 /// # Errors
-/// Names the member or group that cannot be baked; no `regions.json` is written then.
+/// Names the member or group that cannot be baked, or the file that cannot be written.
 pub fn bake(root: &Path, into: &Path, svg_mode: bool) -> Result<Done, String> {
     let list = root.join("assets/atlases/membership.json");
     let text = fs::read_to_string(&list)
@@ -49,13 +55,65 @@ pub fn bake(root: &Path, into: &Path, svg_mode: bool) -> Result<Done, String> {
     let groups = membership::read(&text, svg_mode)?;
     fs::create_dir_all(into).map_err(|e| format!("cannot create {}: {e}", into.display()))?;
     let earlier = earlier_pages(into);
+    let files: Vec<String> = groups
+        .keys()
+        .map(|name| format!("{name}.png"))
+        .chain([TABLE.to_owned()])
+        .collect();
 
+    let done = make(root, &groups, into, svg_mode).and_then(|done| {
+        // The old table goes before the first page does, and the new one comes last: a table
+        // never stands beside pages of another bake.
+        remove(&into.join(TABLE))?;
+        for file in &files {
+            let path = into.join(file);
+            fs::rename(beside(into, file), &path)
+                .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+        }
+        Ok(done)
+    });
+    if done.is_err() {
+        for file in &files {
+            // What the bake did not get to is not there, and the failure is the one to tell.
+            let _ = fs::remove_file(beside(into, file));
+        }
+    }
+    let done = done?;
+    // Only a page that an earlier bake of this folder listed is removed, never a file it did not
+    // write.
+    for gone in earlier.iter().filter(|name| !groups.contains_key(*name)) {
+        remove(&into.join(format!("{gone}.png")))?;
+    }
+    Ok(done)
+}
+
+/// Where a file is written until the whole bake is made.
+fn beside(folder: &Path, file: &str) -> PathBuf {
+    folder.join(format!(".new-{file}"))
+}
+
+fn remove(path: &Path) -> Result<(), String> {
+    match fs::remove_file(path) {
+        Err(e) if e.kind() != ErrorKind::NotFound => {
+            Err(format!("cannot remove {}: {e}", path.display()))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Writes every page and the table beside their names.
+fn make(
+    root: &Path,
+    groups: &BTreeMap<String, Group>,
+    into: &Path,
+    svg_mode: bool,
+) -> Result<Done, String> {
     let mut regions = Map::new();
     let mut pages = BTreeMap::new();
-    for (name, group) in &groups {
+    for (name, group) in groups {
         let (page, count) = bake_group(root, name, group, svg_mode, &mut regions)?;
         write_png(
-            &into.join(format!("{name}.png")),
+            &beside(into, &format!("{name}.png")),
             page.width,
             page.height,
             page.color,
@@ -70,19 +128,11 @@ pub fn bake(root: &Path, into: &Path, svg_mode: bool) -> Result<Done, String> {
             }),
         );
     }
-    // Only a page that an earlier bake of this folder listed is removed, never a file it did not
-    // write.
-    for gone in earlier.iter().filter(|name| !groups.contains_key(*name)) {
-        let path = into.join(format!("{gone}.png"));
-        if path.exists() {
-            fs::remove_file(&path).map_err(|e| format!("cannot remove {}: {e}", path.display()))?;
-        }
-    }
     let done = Done {
         regions: regions.len(),
         pages: pages.len(),
     };
-    let table = into.join("regions.json");
+    let table = beside(into, TABLE);
     fs::write(&table, regions_json(svg_mode, pages, regions))
         .map_err(|e| format!("could not write {}: {e}", table.display()))?;
     Ok(done)
@@ -107,7 +157,7 @@ pub fn regions_json(
 
 /// The page names the region table already in `folder` lists.
 fn earlier_pages(folder: &Path) -> Vec<String> {
-    let Ok(text) = fs::read_to_string(folder.join("regions.json")) else {
+    let Ok(text) = fs::read_to_string(folder.join(TABLE)) else {
         return Vec::new();
     };
     let table: Value = serde_json::from_str(&text).unwrap_or_default();
