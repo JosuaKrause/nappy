@@ -241,3 +241,6 @@ pub fn hits(centre: Vec2, heading: Vec2, speed: f64, here: Vec2) -> bool {
         && VehicleFootprint::of(vehicle_footprint::CROWD_CAR)
             .front_covers(centre, heading, here, 1.0)
 }
+
+#[cfg(test)]
+mod tests;

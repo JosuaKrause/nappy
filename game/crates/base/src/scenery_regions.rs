@@ -20,3 +20,6 @@ pub fn bounds(key: Cell, grid: &TileGrid) -> Rect {
         size: Cell::new(CHUNK_TILES, CHUNK_TILES),
     })
 }
+
+#[cfg(test)]
+mod tests;

@@ -61,3 +61,6 @@ pub fn lead(heading: Vec2, closing_speed: f64, notice: f64) -> f64 {
 pub fn min_lead(closing_speed: f64, notice: f64) -> f64 {
     min_boundary() + closing_speed * notice
 }
+
+#[cfg(test)]
+mod tests;

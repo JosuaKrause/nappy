@@ -91,3 +91,6 @@ pub fn tile_type(which: TileType) -> &'static str {
         TileType::Spoiled => "spoiled",
     }
 }
+
+#[cfg(test)]
+mod tests;
