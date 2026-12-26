@@ -15,7 +15,7 @@ description: The visual danger vocabulary — what may be drawn to signal danger
   lamp, and nothing about her moves it ("A lamp shines, and says nothing", below).
 - **The lit lamp of a light for people on foot glows**, and it is a light's color and no danger's mark ("A light for
   people on foot glows", below).
-- **With the power out nothing on a light of the street is red, amber or green**, neither a glow nor the glass (inbox #2703).
+- **With the power out nothing on a light of the street is red, amber or green**, neither a glow nor the glass (inbox #2703 in spry-marten).
 - **Text in play is her thought put into words, never an explanation** (inbox #2073 in striped-hare), "Text in play is her thought and nothing else" in the thought bubble's section.
 - **One picture per row**: no two rows share a look, no two looks a silhouette.
 - **A mark shows what a thing is projected to net her**, computed on its own source, never a second table.
@@ -157,7 +157,7 @@ still, with no badge; it lays nothing on the ground or on anybody; the traffic l
 for the lit figure alone and is off with the power. It is the orchestrating session's pick ("Proposed, not asked for").
 `WalkLight` draws it (`LampShine`, the `_glow` picture of the way it is turned).
 
-**With the power out nothing of any light of the street is red, amber or green** (inbox #2703): no glow, no lit
+**With the power out nothing of any light of the street is red, amber or green** (inbox #2703 in spry-marten): no glow, no lit
 picture, and the glass of a lamp that is off, on both kinds of light, is near black and of no hue, since a dim red or
 green glass reads as lit at the game's size. `tests/test_walk_light.gd` and `tests/test_traffic_light.gd` hold it on
 the pictures' own pixels.

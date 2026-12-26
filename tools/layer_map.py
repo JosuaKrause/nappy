@@ -103,6 +103,7 @@ FILES: dict[str, str] = {
     "src/ground_rule.gd": "data",
     "src/unshortened_ground.gd": "data",
     "src/vehicle_footprint.gd": "data",
+    "src/vehicle_there.gd": "data",
     "src/vehicle_touch.gd": "data",
     "src/web_display.gd": "view",
     # autoload: the balance numbers are data, the signals are the model, and so is what a sitting
