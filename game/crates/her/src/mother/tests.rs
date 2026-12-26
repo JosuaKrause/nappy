@@ -14,12 +14,15 @@ const EAST: Vec2 = Vec2::new(1.0, 0.0);
 const SOUTH: Vec2 = Vec2::new(0.0, 1.0);
 
 fn made(is_carrying: bool) -> Her {
+    stepping(is_carrying, Vec2::new(1.0, 1.0))
+}
+fn stepping(is_carrying: bool, step_rate: Vec2) -> Her {
     let makeup = HerMakeup {
         figure: HerFigure {
             is_the_father: false,
             is_carrying,
         },
-        step_rate: Vec2::new(1.0, 1.0),
+        step_rate,
         lead_grows: Vec2::ZERO,
     };
     Her::new(makeup, HOME, SOUTH)
@@ -275,6 +278,14 @@ fn put_somewhere_at_once_she_stands_there_and_no_picture_glides() {
 }
 
 #[test]
+fn let_out_of_a_hut_she_stands() {
+    let mut her = made(false);
+    free(&mut her, keys(EAST), 30);
+    let out = her.carry_out(&[HerOrder::HideForInspection, HerOrder::ShowAfterInspection]);
+    assert_eq!((out.velocity, out.place.y()), (Vec2::ZERO, HOME.y()));
+}
+
+#[test]
 fn a_day_begins_with_nothing_held_over() {
     let mut her = made(false);
     free(&mut her, run(EAST), 30);
@@ -305,7 +316,9 @@ fn she_is_seen_in_the_doorway_until_both_ends_of_her_step_are_past_the_walls_foo
     let mut her = made(false);
     let doorway = Rect::new(HOME.x() - 15.0, HOME.y() - 40.0, 30.0, 42.0);
     let inside = HOME - SOUTH * 10.0;
+    her.carry_out(&[HerOrder::HideForInspection]);
     her.carry_out(&[HerOrder::ComeFromBehind { doorway, inside }]);
+    assert!(her.seen().is_shown);
     her.carry_out(&[HerOrder::Lead(SOUTH, 60.0)]);
     while her.seen().doorway.is_some() {
         free(&mut her, keys(Vec2::ZERO), 1);
@@ -334,7 +347,39 @@ fn her_steps_go_by_the_ground_her_legs_cover_and_the_wheels_by_the_same() {
     assert!((seen.goes_in_a_cycle.x() - cycle).abs() < 1e-3);
     assert!(!seen.is_running && (seen.gait - 1.0).abs() < 1e-6);
     free(&mut her, run(EAST), 60);
-    assert!(her.seen().is_running && her.seen().gait <= FASTEST_GAIT);
+    // A run is 1.8 times a walk, and her look has steps for 1.6 of one at most.
+    assert!(her.seen().is_running);
+    assert_eq!(her.seen().gait, 1.6);
+}
+
+#[test]
+fn what_makes_her_step_quicker_does_so_at_a_walk_alone() {
+    let steps = |rate: f64, keys: HerKeys| {
+        let mut her = stepping(false, Vec2::new(rate, 1.0));
+        free(&mut her, keys, 60);
+        her.seen().covered_last_step
+    };
+    assert!((steps(1.5, keys(EAST)) / steps(1.0, keys(EAST)) - 1.5).abs() < 1e-6);
+    assert_eq!(steps(1.5, run(EAST)), steps(1.0, run(EAST)));
+}
+
+#[test]
+fn a_push_carries_her_on_and_makes_no_step_of_hers_longer() {
+    let mut her = made(false);
+    free(&mut her, keys(EAST), 60);
+    her.carry_out(&[HerOrder::Shove(EAST * 200.0)]);
+    let before = her.now().place;
+    let pushed = free(&mut her, keys(EAST), 1).place.x() - before.x();
+    assert!(pushed > 2.0 * tuning::WALK_SPEED * STEP, "{pushed}");
+    let cycle = her.makeup.figure.cycle(false);
+    assert!((her.seen().goes_in_a_cycle.x() - cycle).abs() < 1e-3);
+}
+
+#[test]
+fn the_mark_over_her_blinks_once_a_second() {
+    let mut her = made(false);
+    free(&mut her, keys(Vec2::ZERO), 45);
+    assert!((her.seen().alert_phase - 0.5).abs() < 1e-6);
 }
 
 #[test]

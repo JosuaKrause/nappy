@@ -138,6 +138,31 @@ fn onto_a_hut_and_back_it_eases_without_a_jump() {
     assert!(widest < 200.0 * 1.5 * STEP * 2.0 + 1.0, "{widest}");
 }
 
+/// Whatever way she went before the hut, back from it the picture leads her as it does one who begins to walk.
+#[test]
+fn back_from_a_hut_its_lead_begins_anew() {
+    let mut camera = camera();
+    let at = walk(&mut camera, HOME, NORTH, 120);
+    let standing = Followed {
+        went: Vec2::ZERO,
+        ..going(at, NORTH)
+    };
+    camera.focus_on(at + EAST * 40.0);
+    step(&mut camera, &standing);
+    camera.release();
+    for _ in 0..16 {
+        step(&mut camera, &standing);
+    }
+    assert_eq!(camera.place(), at);
+    let mut fresh = Camera::new(at, Vec2::new(60.0, 40.0));
+    for _ in 0..20 {
+        step(&mut camera, &standing);
+        step(&mut fresh, &standing);
+        assert_eq!(camera.place(), fresh.place());
+    }
+    assert!(camera.place().y() < at.y() - 1.0);
+}
+
 #[test]
 fn a_shake_moves_the_picture_and_leaves_no_trace() {
     let (mut one, mut two) = (camera(), camera());
@@ -154,6 +179,10 @@ fn a_shake_moves_the_picture_and_leaves_no_trace() {
 fn it_never_shows_past_an_interiors_walls_and_centers_one_smaller_than_the_picture() {
     let mut camera = camera();
     camera.stays_within(Some(Rect::new(900.0, 700.0, 1000.0, 200.0)));
+    camera.put_down(HOME);
+    assert_eq!(camera.place(), Vec2::new(900.0 + 320.0, 800.0));
+    // A wall between two whole px is taken as at the one nearer to zero.
+    camera.stays_within(Some(Rect::new(900.75, 700.0, 1000.0, 200.0)));
     camera.put_down(HOME);
     assert_eq!(camera.place(), Vec2::new(900.0 + 320.0, 800.0));
     camera.stays_within(None);

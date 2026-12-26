@@ -93,6 +93,46 @@ fn less_far_off_straight_in_than_the_world_says_she_stands() {
     assert!(slipped.to.x() > 3.0, "{slipped:?}");
 }
 
+/// The old engine counts a hundredth of a radian more as straight in than it is told: 15.57 degrees where the city says 15.
+#[test]
+fn a_little_past_the_least_angle_she_still_stands() {
+    let goes = |degrees: f64| {
+        let by = NORTH.rotated(degrees * std::f64::consts::PI / 180.0) * 4.0;
+        walk(Vec2::new(0.0, 14.1), None, by, 5, &vec![wall()]).x()
+    };
+    assert!(goes(15.5) < 0.2, "{}", goes(15.5));
+    assert!(goes(15.65) > 3.0, "{}", goes(15.65));
+}
+
+#[test]
+fn the_least_angle_itself_counts_as_straight_in() {
+    for along_from in [IN_THE_CITY, 5.0 * std::f64::consts::PI / 180.0] {
+        let least = angles::cos_32((along_from + ANGLE_SPARE) as f32);
+        let asks = |cosine: f32| is_straight_in(NORTH, Vec2 { x: 0.3, y: -cosine }, along_from);
+        assert!(asks(least) && !asks(least.next_down()));
+        assert!(!is_straight_in(NORTH, NORTH, 0.0));
+    }
+}
+
+/// A step of the old game's at a trunk, by its bits. A round thing is asked how far it reaches by the direction as it is: with
+/// one made one long again first, she ends a last digit elsewhere.
+#[test]
+fn at_a_trunk_she_ends_on_the_old_games_very_digit() {
+    let place = |x: u32, y: u32| Vec2 {
+        x: f32::from_bits(x),
+        y: f32::from_bits(y),
+    };
+    let trunk = thing(Vec2::new(-6003.0, -5060.0), EAST, SolidShape::Disc(7.0));
+    let slid = BodySlide.slide(
+        place(0xc5bb_2127, 0xc59d_8fe7),
+        Some(place(0xb5a8_0000, 0xc160_0000)),
+        place(0x0000_0000, 0xc084_7ae2),
+        &vec![trunk],
+        IN_THE_CITY,
+    );
+    assert_eq!(slid.to, place(0xc5bb_1b94, 0xc59d_ae3a));
+}
+
 #[test]
 fn in_a_corner_she_stands_still() {
     let side = thing(
@@ -154,6 +194,17 @@ fn a_shove_ends_at_the_first_touch_and_never_goes_along() {
         "{slid:?}"
     );
     assert_eq!(slid.touched, [SolidOf::StreetThing]);
+}
+
+/// She stands a hair within the margin of a wall she is shoved along, and what that presses her out is not gone.
+#[test]
+fn a_shove_along_a_wall_stays_on_its_own_line() {
+    let from = Vec2::new(0.0, PLAYER_BODY_RADIUS + 0.01);
+    let slid = BodySlide.push(from, None, EAST * 4.0, &vec![wall()]);
+    assert_eq!(slid.to, from + EAST * 4.0);
+    // A step of her own does move her out.
+    let stepped = BodySlide.slide(from, None, EAST * 4.0, &vec![wall()], IN_THE_CITY);
+    assert!(stepped.to.y() > from.y() + 0.02, "{stepped:?}");
 }
 
 /// What drove into her presses her out a part of the depth at a time, so that nobody sees her jump.

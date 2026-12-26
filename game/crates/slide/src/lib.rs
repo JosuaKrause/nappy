@@ -3,8 +3,13 @@
 //! [`BodySlide`] moves her circle and the stroller's as the old game's engine did: Godot 4.7's
 //! `CharacterBody2D.move_and_slide()` in its floating mode for a step, `move_and_collide()` for a shove, over
 //! `body_test_motion()`, cut down to two circles against the shapes of [`ports::SolidShape`]. The rules are the
-//! engine's, taken from its source (MIT, `LICENSE-godot.txt` beside this crate), and so is its arithmetic, which is 32
-//! bits wide throughout.
+//! engine's, taken from its source (MIT, `LICENSE-godot.txt` beside this crate), and so is its arithmetic, 32 bits wide and
+//! in the engine's order, so that she ends where the old game had her to the bit.
+//!
+//! **One thing of the engine is not here: the order in which several things she touches at once are gone through.** It is
+//! its own search's, and nobody hands it in; the list's order stands in its place. It matters where two things press on her
+//! together, in a gap too narrow for her or among things that overlap: there a step ends up to 1.3 px elsewhere, and which
+//! way she comes out can hang on it.
 //!
 //! What a step does, in this order: she is moved out of whatever she stands in, a part of the way each time; she goes as
 //! far as nothing is in the way; what is left of the way is laid along what she met. Four times at most.
@@ -41,7 +46,6 @@ impl Slide for BodySlide {
         along_from: f64,
     ) -> Slid {
         let near = Near::of(from, by, solid);
-        let straight_in = angles::cos_32((along_from + ANGLE_SPARE) as f32);
         let against = by.normalized() * -1.0;
         let mut slid = Slid {
             to: from,
@@ -57,7 +61,7 @@ impl Slide for BodySlide {
                 break;
             }
             let along = lay_along(went.remainder, hit.normal);
-            left = if along_from != 0.0 && hit.normal.dot(against) >= f64::from(straight_in) {
+            left = if is_straight_in(hit.normal, against, along_from) {
                 Vec2::ZERO
             } else if turn == 0 {
                 along.normalized() * (left.length() - went.travel.length())
@@ -84,6 +88,14 @@ impl Slide for BodySlide {
 /// `remainder` without its part into the wall.
 fn lay_along(remainder: Vec2, normal: Vec2) -> Vec2 {
     remainder - normal * remainder.dot(normal)
+}
+
+/// Whether a way whose opposite is `against` goes so nearly straight into a wall with this `normal` that she stands. The
+/// engine turns the cosine into an angle and compares that; for the two angles a world has the cosines on its side of the
+/// line are these, the one of the least angle itself among them.
+fn is_straight_in(normal: Vec2, against: Vec2, along_from: f64) -> bool {
+    let least = angles::cos_32((along_from + ANGLE_SPARE) as f32);
+    along_from != 0.0 && normal.dot(against) >= f64::from(least)
 }
 
 fn touch(touched: &mut Vec<SolidOf>, of: SolidOf) {

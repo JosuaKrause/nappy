@@ -144,6 +144,16 @@ fn an_excited_baby_gets_neither_more_nor_less_sleepy() {
     }
 }
 
+/// At the threshold itself it is too excited already: what comes in and what goes out are the same here, so it stays there.
+#[test]
+fn at_the_calm_threshold_itself_it_gets_no_sleepier() {
+    let brim = tuning::EXCITEMENT_CALM_THRESHOLD;
+    let as_much = &mut noise(&[tuning::EXCITEMENT_DECAY_WALKING]);
+    let now = Rig::at(20.0, brim).go(1.0, &walking(), &STREET, as_much);
+    assert_eq!((now.excitement, now.sleepiness), (brim, 20.0));
+    assert_eq!(now.stall, "too excited");
+}
+
 #[test]
 fn walking_calms_by_what_the_ground_quiets_and_running_costs() {
     let left = |her: &HerNow, ground| {
@@ -253,6 +263,23 @@ fn what_went_out_is_never_more_than_the_meter_held() {
     let ran = Rig::new().go(1.0, &running(), &STREET, &mut noise(&[]));
     assert!((ran.from_herself - FROM_RUNNING).abs() < 1e-9);
     assert_eq!(ran.incoming_from_herself, FROM_RUNNING);
+}
+
+/// The caret over a thing is as high as what it gives and nothing takes out again: what goes out a second, and what she puts
+/// on the meter herself.
+#[test]
+fn what_goes_out_a_second_and_what_she_gives_are_there_for_the_carets() {
+    let mut rig = Rig::at(0.0, 50.0);
+    let now = rig.go(STEP, &walking(), &CALM, &mut noise(&[]));
+    let gone = ports::decay_taken_over(&now, &[0.0, 0.0], 0.5);
+    assert!((gone - tuning::EXCITEMENT_DECAY_WALKING * CALM.quiets).abs() < 1e-9);
+    // Asleep it feels her own running less, as it does everything.
+    rig.baby.fall_asleep(&mut rig.told);
+    let ran = rig.go(STEP, &running(), &STREET, &mut noise(&[]));
+    assert_eq!(
+        ran.incoming_from_herself,
+        FROM_RUNNING * SLEEPING_SENSITIVITY
+    );
 }
 
 #[test]
