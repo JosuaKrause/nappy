@@ -15,9 +15,12 @@ extends RefCounted
 ## her own door, and only level with that across it; so the walk's change from one lane of a sidewalk to the other turns
 ## no arrow. Off a street (a junction box, a park) it is the walk's next step. *(The builder's pick, open to the player's
 ## overturn; the alternative is the next step tile by tile, which turns three or four ways in a second beside a body.)*
-## **It is right for as far as she goes before she can answer another arrow**: straight on in her own lane, a tile past
-## where the walk turns, there is no road, no barred row and nothing that stops her or the pram (`HerRoom`). An arrow
-## goes up only where that holds for a second longer than one that stands, so that she has the time to read it.
+## **It is right where she can go on that way in her own lane**, as far as she comes before she could answer that it has
+## gone or to where the walk turns: no road, not even a tile past the turn, where she comes before she has turned, no
+## barred row and nothing that stops her or the pram (`HerRoom`). An arrow goes up only where the walk's next tiles, its
+## turns included, are right for a second longer than that, so that she has the time to read it. **Where it may turn sooner
+## or later it turns where being late to turn does no harm**: onto a crosswalk as soon as one lies beside it, and before the
+## lane at the curb.
 ##
 ## **The walk is swept once the day is planned** (`get_ready()`), while she still waits inside her home; on a start
 ## with no such wait (a developer's) when it is first asked. A sweep looks at the whole city.
@@ -35,10 +38,17 @@ const TILES_A_TICK := 1000
 ## How many tiles straight on a step is right for while an arrow stands: three quarters of a second of her walk, enough
 ## to answer that it has gone.
 const STAYS_RIGHT_FOR := 3
-## The same for an arrow to go up: a second of her walk more (`Tuning.WALK_SPEED`).
+## How many tiles of the walk are right for an arrow to go up: a second of her walk more (`Tuning.WALK_SPEED`).
 const GOES_UP_RIGHT_FOR := 7
-## How many tiles past a turn of the walk she comes before she has answered the arrow that turned.
-const PAST_A_TURN := 1
+## How many tiles of the walk are read for where it turns next, past the whole of a street.
+const _A_STREET := 20
+## How far short of the middle of the tile where the walk turns, in px, the line she walks ends: she is on that tile by
+## then, and the pram before her not past it.
+const _SHORT_OF_A_TURN := 10.0
+## How near before her or the pram something holds her, in px.
+const _HELD_WITHIN := 4.0
+
+const _STEPS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 var _map: CityMap
 ## Takes nothing and answers the walk's `DayReach`, or null where the walk has none.
@@ -53,8 +63,8 @@ var _is_due := false
 ## Whether a question has been asked since the last tick: with none, nothing is worked on.
 var _is_asked := false
 ## How many sweeps have been finished, what the last leg was for (the day's state, the sweeps, the tile, the standing
-## step) and the leg, which stays while none of them changes: asked each tick a thought stands, it is worked out once
-## a tile.
+## step) and the leg, zero where it is not right, which stays while none of them changes: asked each tick a thought
+## stands, it is worked out once a tile.
 var _sweeps := 0
 var _asked := []
 var _leg := Vector2i.ZERO
@@ -90,7 +100,9 @@ func get_ready() -> void:
 ## right, and while the walk from here has been shut and the sweep that goes round it is under way. Of equally short
 ## walks it takes the one that starts along `standing`, the step an arrow already points (zero for none), so that an
 ## arrow does not go back and forth between two that are both true; with none, `WayOnFoot.toward()`'s for `heading`.
-func toward(at: Vector2, heading: Vector2, standing := Vector2i.ZERO) -> Vector2i:
+## **None goes up for her as she walks (`walks`) that would be gone before she could follow it**: where she goes against
+## something that holds her, which her next thought is about, and where a tile further on none is right.
+func toward(at: Vector2, heading: Vector2, standing := Vector2i.ZERO, walks := false) -> Vector2i:
 	var reach: DayReach = _reach.call()
 	if reach == null:
 		return Vector2i.ZERO
@@ -98,64 +110,132 @@ func toward(at: Vector2, heading: Vector2, standing := Vector2i.ZERO) -> Vector2
 		_sweep(reach)
 	_is_asked = true
 	var tile := _map.world_to_tile(at)
-	var asked := [_ground.version(), _sweeps, tile, standing]
+	var goes := Vector2i(HerWay.axis_of(heading)) if walks and standing == Vector2i.ZERO else Vector2i.ZERO
+	var asked := [_ground.version(), _sweeps, tile, standing, goes]
 	if asked != _asked:
 		_asked = asked
-		_leg = _leg_from(tile, heading, standing)
+		_leg = _right_leg_from(tile, heading, standing)
+		if _leg != Vector2i.ZERO and goes != Vector2i.ZERO and not _has_one_further_on(tile + goes, heading):
+			_leg = Vector2i.ZERO
 	var tiles := GOES_UP_RIGHT_FOR if standing == Vector2i.ZERO else STAYS_RIGHT_FOR
-	return _leg.sign() if _leg != Vector2i.ZERO and _is_right(at, tile, tiles) else Vector2i.ZERO
+	if _leg == Vector2i.ZERO or not _has_room(at, tile, _leg, tiles) \
+			or (goes != Vector2i.ZERO and not _room.is_clear(at, goes, _HELD_WITHIN, at)):
+		return Vector2i.ZERO
+	return _leg.sign()
 
 # --------------------------------------------------------------------- the walk ---
 
-## How far she goes one way from `tile` before the walk home turns: a screen step as many times as there are tiles; zero
-## on a road, at her door, where there is no walk, and where it has been shut, which then has it swept anew.
-func _leg_from(tile: Vector2i, heading: Vector2, standing: Vector2i) -> Vector2i:
-	if _map.tile_at(tile) == GameEnums.TileType.ROAD or _way.steps_from(tile) < 0:
+## How far she goes one way from `tile` before the walk home turns, a screen step as many times as there are tiles; zero
+## where that is not right: on a road, at her door, where there is no walk, where it has been shut, which then has it
+## swept anew, and where her own lane is not open as far as an arrow that goes up or stands needs it.
+func _right_leg_from(tile: Vector2i, heading: Vector2, standing: Vector2i) -> Vector2i:
+	if _map.tile_at(tile) == GameEnums.TileType.ROAD or _way.steps_from(tile) <= 0:
 		return Vector2i.ZERO
-	var walk := _way.walk_from(tile, standing if standing != Vector2i.ZERO else _way.toward(tile, heading))
+	var first := standing if standing != Vector2i.ZERO else _way.toward(tile, heading)
+	var walk := _way.walk_from(tile, _next_step(tile, first))
 	if not _ground.is_open(walk):
 		_is_due = true
 		return Vector2i.ZERO
-	return _in_the_large(walk, tile)
+	var leg := _in_the_large(walk, tile)
+	var tiles := GOES_UP_RIGHT_FOR if standing == Vector2i.ZERO else STAYS_RIGHT_FOR
+	if leg == Vector2i.ZERO or not _is_open_ahead(tile, leg, tiles):
+		return Vector2i.ZERO
+	return leg if standing != Vector2i.ZERO or _is_right_past(tile, leg, tiles) else Vector2i.ZERO
+
+## Whether an arrow that went up a tile before `tile` would stand there, pointing one way or another, or she does not come there.
+func _has_one_further_on(tile: Vector2i, heading: Vector2) -> bool:
+	if not _map.is_walkable(tile) or _way.steps_from(tile) == 0:
+		return true
+	var leg := _right_leg_from(tile, heading, _leg.sign())
+	return leg != Vector2i.ZERO and _has_room(_map.tile_to_world(tile), tile, leg, STAYS_RIGHT_FOR)
+
+## The next step of the walk home from `tile`: of those on a shortest one the step onto a crosswalk that lies beside it,
+## else `first`, else any; but not one with a road or a crosswalk right behind the tile it leads to where another will do.
+## Zero at her door.
+func _next_step(tile: Vector2i, first: Vector2i) -> Vector2i:
+	if _way.steps_from(tile) <= 0:
+		return Vector2i.ZERO
+	var is_on_a_crosswalk := _map.is_crossing(tile)
+	var step := _way.walk_from(tile, first, 1)[0] - tile
+	var leads_to_the_curb := _map.is_carriageway(tile + step * 2) and not _map.is_crossing(tile + step)
+	if is_on_a_crosswalk or not _way.reaches(tile):
+		return step
+	for other in _STEPS:
+		if not _way.reaches(tile + other) or _way.steps_from(tile + other) >= _way.steps_from(tile):
+			continue
+		if _map.is_crossing(tile + other):
+			return other
+		if leads_to_the_curb and not _map.is_carriageway(tile + other * 2):
+			step = other
+	return step
+
+## Whether the walk goes on being right after `leg` from `tile`, each turn of it taken where it comes, until `tiles` tiles
+## are walked or she is home.
+func _is_right_past(tile: Vector2i, leg: Vector2i, tiles: int) -> bool:
+	var at := tile
+	var next := leg
+	var left := tiles - _tiles_in(leg)
+	while left > 0:
+		at += next
+		if _way.steps_from(at) <= 0:
+			return _way.reaches(at)
+		var walk := _way.walk_from(at, _next_step(at, next.sign()), _A_STREET)
+		next = _in_the_large(walk, at)
+		if next == Vector2i.ZERO or not _is_open_ahead(at, next, left) or not _has_room(_map.tile_to_world(at), at, next, left):
+			return false
+		left -= _tiles_in(next)
+	return true
 
 ## The leg `walk` from `tile` begins with: on a street, along it as far as the tile the walk leaves it by (its last where
-## it does not), across it where that is level with `tile`; elsewhere, and from a tile that leaves her no room, the
-## walk's first tiles that lie in one line.
+## it does not), across it where that is level with `tile`; elsewhere, and from a tile that leaves her no room, on for as
+## long as the walk's next step is the same, `GOES_UP_RIGHT_FOR` tiles at the most, past which nobody asks.
 func _in_the_large(walk: Array[Vector2i], tile: Vector2i) -> Vector2i:
 	if walk.is_empty():
 		return Vector2i.ZERO
-	var along := _map.street_runs_along(tile)
+	var along := _street_along(tile)
 	if along == Vector2i.ZERO or not _way.reaches(tile):
 		var step := walk[0] - tile
 		var tiles := 1
-		while tiles < walk.size() and walk[tiles] - walk[tiles - 1] == step:
+		while tiles < mini(walk.size(), GOES_UP_RIGHT_FOR) and _next_step(tile + step * tiles, step) == step:
 			tiles += 1
 		return step * tiles
 	var leaves: Vector2i = walk.back()
 	for next in walk:
-		if _map.street_runs_along(next) != along:
+		if _street_along(next) != along:
 			leaves = next
 			break
 	var there := leaves - tile
 	return there * along if there * along != Vector2i.ZERO else there
 
-## Whether she can and should go on the leg's way from `at`, on `tile`, for `tiles` tiles, or for as many as she comes
-## before she answers the arrow that turns where the leg ends.
-func _is_right(at: Vector2, tile: Vector2i, tiles: int) -> bool:
-	var step := _leg.sign()
-	var leg := absi(_leg.x) + absi(_leg.y)
+## The way the street `tile` is on runs; zero off one, on calm ground a street was given up for too.
+func _street_along(tile: Vector2i) -> Vector2i:
+	return _map.street_runs_along(tile) if _map.is_street(tile) else Vector2i.ZERO
+
+## Whether her own lane is open from `tile` along `leg`, for `tiles` tiles or to where it ends, with no road right behind
+## the turn.
+func _is_open_ahead(tile: Vector2i, leg: Vector2i, tiles: int) -> bool:
+	var step := leg.sign()
 	var lane: Array[Vector2i] = []
-	for i in range(1, mini(tiles, leg + PAST_A_TURN) + 1):
+	for i in range(1, mini(tiles, _tiles_in(leg)) + 1):
 		if not _map.is_walkable(tile + step * i):
-			# A wall past the turn stops her where she should turn.
-			if i > leg:
-				break
 			return false
 		lane.append(tile + step * i)
-	if not _ground.is_open(lane):
+	if tiles > lane.size() and _map.tile_at(tile + leg + step) == GameEnums.TileType.ROAD:
 		return false
-	var there := _map.tile_to_world(lane.back() as Vector2i) - at
-	return _room.is_clear(at, step, absf(there.x if step.x != 0 else there.y))
+	return _ground.is_open(lane)
+
+## Whether nothing solid stops her or the pram from `at`, on `tile`, as far along `leg`, or only what she steps clear of
+## in the middle of her lane.
+func _has_room(at: Vector2, tile: Vector2i, leg: Vector2i, tiles: int) -> bool:
+	var step := leg.sign()
+	var until := mini(tiles, _tiles_in(leg))
+	var there := _map.tile_to_world(tile + step * until) - at
+	var px := absf(there.x if step.x != 0 else there.y)
+	var in_the_middle := at + (there - Vector2(step) * there.dot(step))
+	return _room.is_clear(at, step, px if until == tiles else maxf(px - _SHORT_OF_A_TURN, 0.0), in_the_middle)
+
+static func _tiles_in(leg: Vector2i) -> int:
+	return absi(leg.x) + absi(leg.y)
 
 # -------------------------------------------------------------------- the sweep ---
 

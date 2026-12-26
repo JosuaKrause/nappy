@@ -42,6 +42,8 @@ var _is_silent := false
 ## Where she stood and her heading as of the last tick this watcher was asked.
 var _at := Vector2.ZERO
 var _heading := Vector2.ZERO
+## Whether she was steering herself then.
+var _is_walking := false
 ## Whether this watcher's cloud stands, and the way its arrow says, none for no arrow.
 var _stands := false
 var _standing := ThoughtWay.none()
@@ -93,7 +95,7 @@ func _stand(now: ThoughtWay) -> void:
 
 ## The way home from where she stands and faces as last asked, holding to what a standing arrow says.
 func _way_now() -> ThoughtWay:
-	var step := _home.toward(_at, _heading, _standing.direction())
+	var step := _home.toward(_at, _heading, _standing.direction(), _is_walking)
 	if _stands and _standing.is_none() and _alone_for < HintWatch.STAND_SECONDS:
 		return ThoughtWay.none()
 	return ThoughtWay.going(step, _heading, _standing)
@@ -103,6 +105,7 @@ func asks(frame: HintFrame) -> bool:
 	_at = frame.position()
 	_alone_for += frame.delta()
 	_heading = frame.heading()
+	_is_walking = frame.is_walking()
 	_home.carry_on()
 	if _is_silent:
 		return false

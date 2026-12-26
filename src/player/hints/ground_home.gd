@@ -5,8 +5,7 @@ extends RefCounted
 ##
 ## - **every road tile off a crosswalk**, a junction's middle included, where her next thought would be that she
 ##   should not walk in the road (`UseZebraWatcher`);
-## - what stands on the map as the walk begins, and **every tile where something leaves her no room**, her own width
-##   counted: what the walk's reach shuts (`DayReach.leaves_room()`: closures, soft seals and every planned body that
+## - the posts, and **every tile where something leaves her no room**, her own width counted: what the walk's reach shuts (`DayReach.leaves_room()`: closures, soft seals and every planned body that
 ##   blocks the way) and what stands in a park (`ParkFurniture.solids()`);
 ## - **every row across a street where a barrier shuts it to her** (`ShutStreets.barred_rows()`): the rows the turn-back
 ##   thought sends her back from, asked of the same object. With the road shut a street with something on each sidewalk
@@ -20,6 +19,9 @@ extends RefCounted
 ## How many newly shut tiles, and how many streets, are laid in one share of `catch_up()` or `look_again()`.
 const _TILES_A_SHARE := 60
 const _STREETS_A_SHARE := 4
+## How far from what stands in a park the middle of a tile lies for the walk to go over it, in px: her own radius and some, since
+## a park has the room, and she does not walk along the middles of its tiles.
+const _CLEAR_IN_A_PARK := Tuning.PLAYER_BODY_RADIUS + 10.0
 
 var _map: CityMap
 var _streets: ShutStreets
@@ -53,7 +55,7 @@ func begin(reach: DayReach) -> void:
 	_reach = reach
 	_width = _map.size_in_tiles().x
 	_laid = 0
-	_without_rows = _map.ground_for(Mover.on_foot())
+	_without_rows = _map.ground_for(Mover.of(Mover.POSTS))
 	for tile in _map.tiles_of_type(GameEnums.TileType.ROAD):
 		_without_rows[tile.y * _width + tile.x] = WalkField.BLOCKED
 	for block in _map.calm_blocks_now():
@@ -73,7 +75,7 @@ func _shut_what_stands_in_the_park(block: Vector2i) -> void:
 			or _map.tile_at(layout.open_ground().position) != GameEnums.TileType.PARK:
 		return
 	for thing in _map.park_furniture(block).solids():
-		for tile in ShutGround.rect(thing.foot()).tiles_within(_map.grid(), Tuning.PLAYER_BODY_RADIUS):
+		for tile in ShutGround.rect(thing.foot()).tiles_within(_map.grid(), _CLEAR_IN_A_PARK):
 			if _map.in_bounds(tile):
 				_without_rows[tile.y * _width + tile.x] = WalkField.BLOCKED
 

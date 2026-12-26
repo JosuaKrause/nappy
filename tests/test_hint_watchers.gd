@@ -2506,6 +2506,7 @@ class _HomeIn extends WayHome:
 	var walks := 0
 	var made_ready := 0
 	var carried_on := 0
+	var walked := []
 
 	func _init() -> void:
 		super(null, func() -> DayReach: return null, null, null)
@@ -2523,7 +2524,8 @@ class _HomeIn extends WayHome:
 		carried_on += 1
 
 	## Overrides WayHome.toward.
-	func toward(at: Vector2, _heading: Vector2, standing := Vector2i.ZERO) -> Vector2i:
+	func toward(at: Vector2, _heading: Vector2, standing := Vector2i.ZERO, walks := false) -> Vector2i:
+		walked.append(walks)
 		var tile := Lattices.game().grid().tile_at(at)
 		if standing != Vector2i.ZERO and still_true.has(tile):
 			return standing
@@ -2609,6 +2611,11 @@ func _test_head_homes_arrow_is_the_next_step_from_where_she_stands(t: TestRunner
 	watcher.cloud_down()
 	watcher.asks(_frame_at(Vector2i(3, 8)))
 	t.check(watcher.way().direction() == Vector2i.UP, "a cloud that came down leaves no step to keep")
+	home.walked.clear()
+	for walks: bool in [true, false]:
+		watcher.asks(HintFrame.new(_frame_at(Vector2i(3, 8)).position(), Vector2.LEFT, 0.1, walks))
+		watcher.way()
+	t.check(home.walked == [true, false], "and the way is told whether she walks (%s)" % [home.walked])
 
 ## **The symbol and the arrow do not flicker**: an arrow goes the tick there is none, whether it has stood long or not, and
 ## the symbol then stands alone for a second before another comes, however often one was right in between; as it does

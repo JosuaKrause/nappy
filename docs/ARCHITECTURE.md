@@ -98,10 +98,13 @@ src/
 	                        city's walk field from that ground, at once or a slice a tick, WalkField),
 	                        and which of the four steps leads there
 	  way_to_route.gd       that way to day 1's route, the one way the wrong-way arrow points
-	  way_home.gd           that way to her front door, round every barrier or, from behind them, out past one by
-	                        the road: the one way the walk home's arrow points
-	  ground_home.gd        the ground it is worked out over: what the day shuts (DayReach) and the rows its
-	                        barriers stand in (ShutStreets), laid out and kept up a share a tick
+	  way_home.gd           that way to her front door where following it is right, and none anywhere else: the
+	                        one way the walk home's arrow points
+	  ground_home.gd        the ground it is worked out over, laid out and kept up a share a tick: no road off a
+	                        crosswalk, nothing that leaves her no room (DayReach, a park's things), no row a
+	                        barrier stands in (ShutStreets)
+	  her_room.gd           whether she and the pram get along a straight line past everything solid there,
+	                        asked of the world's physics
 	  shut_streets.gd       which streets are shut to her now, both sidewalks blocked or a seal's noise over
 	                        it, and the rows their barriers stand in: what the wrong way's words, the
 	                        turn-back thought and the walk home all ask

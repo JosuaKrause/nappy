@@ -102,12 +102,14 @@ func toward(tile: Vector2i, heading: Vector2) -> Vector2i:
 
 ## **One shortest walk from `tile` to the ground**, tile by tile, `tile` itself left out: empty on the ground and
 ## where no walk exists. It starts out along `first`, a screen step, where that is on a shortest walk, and goes
-## straight on for as long as it can, so of many equally short walks it is one with few turns.
-func walk_from(tile: Vector2i, first: Vector2i) -> Array[Vector2i]:
+## straight on for as long as it can, so of many equally short walks it is one with few turns. `most` is how many tiles of
+## it are wanted, all of them where it is not given.
+func walk_from(tile: Vector2i, first: Vector2i, most := -1) -> Array[Vector2i]:
 	var walk: Array[Vector2i] = []
 	var at := tile
 	var ahead := first
-	for left in range(steps_from(tile) - 1, -1, -1):
+	var steps := steps_from(tile)
+	for left in range(steps - 1, -1 if most < 0 else maxi(steps - 1 - most, -1), -1):
 		if ahead == Vector2i.ZERO or _map.distance_at(_field, at + ahead) != left:
 			for step in _STEPS:
 				if _map.distance_at(_field, at + step) == left:

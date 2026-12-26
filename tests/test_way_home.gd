@@ -65,22 +65,31 @@ class _Streets extends ShutStreets:
 ## Room for her everywhere, or nowhere, and the last line it was asked about.
 class _Room extends HerRoom:
 	var is_free := true
+	## The way she is held, zero for none.
+	var held := Vector2i.ZERO
 	var from := Vector2.ZERO
+	var beside := Vector2.ZERO
+	var along := Vector2i.ZERO
 	var px := 0.0
 
 	func _init() -> void:
 		super(Callable())
 
 	## Overrides HerRoom.is_clear.
-	func is_clear(at: Vector2, _step: Vector2i, how_far: float) -> bool:
+	func is_clear(at: Vector2, step: Vector2i, how_far: float, by_the_side: Vector2) -> bool:
 		from = at
+		along = step
 		px = how_far
-		return is_free
+		beside = by_the_side
+		return is_free and step != held
 
 func run(t: TestRunner) -> void:
 	_test_it_leads_along_the_street_and_up_to_the_door(t)
 	_test_it_never_leads_onto_a_road_but_by_a_crosswalk(t)
 	_test_no_step_past_which_the_road_is_a_tile_away(t)
+	_test_it_turns_onto_a_crosswalk_at_its_near_edge(t)
+	_test_no_step_goes_up_where_the_way_past_the_turn_is_shut(t)
+	_test_none_goes_up_that_she_could_not_follow_as_she_walks(t)
 	_test_a_shut_street_is_walked_round(t)
 	_test_a_body_in_her_lane_takes_the_step_away_before_she_is_at_it(t)
 	_test_a_body_that_stops_her_where_she_stands_in_her_lane_takes_it_away(t)
@@ -163,6 +172,51 @@ func _test_no_step_past_which_the_road_is_a_tile_away(t: TestRunner) -> void:
 		reach.shut_rect(Rect2i(street.position + Vector2i(x, 0), Vector2i.ONE), map)
 	t.check(_step(_home(map, reach), map, mouth, Vector2.DOWN) == Vector2i.ZERO, "but not where that is out to the curb")
 
+## Along the sidewalk across from her door to the crosswalk at its end: the step onto it comes on the first tile that lies
+## beside it, whatever step stands, so that she who is late to turn is on it still.
+func _test_it_turns_onto_a_crosswalk_at_its_near_edge(t: TestRunner) -> void:
+	var map := _city()
+	var home := _home(map, _Reach.new())
+	var street := _street(Vector2i(2, 2))
+	var at := Vector2i(street.position.x + 1, street.position.y + street.size.y - 2)
+	var steps: Array[Vector2i] = []
+	for x: int in [0, -1]:
+		at.x = street.position.x + x
+		steps.append(_step(home, map, at, Vector2.LEFT, Vector2i.LEFT))
+	t.check(steps == ([Vector2i.LEFT, Vector2i.UP] as Array[Vector2i]) and map.is_crossing(at + Vector2i.UP)
+			and map.is_crossing(at + Vector2i(-1, -1)), "on along the street, and up as soon as the crosswalk is beside her (%s)" % [steps])
+
+## Down an alley and along the sidewalk, which a body in the lane beside the houses shuts a few tiles past the turn: the arrow that stands
+## goes on standing, and none goes up that would be gone again at the turn.
+func _test_no_step_goes_up_where_the_way_past_the_turn_is_shut(t: TestRunner) -> void:
+	var map := _city()
+	var street := _street(Vector2i(2, 2))
+	var mouth := street.position + Vector2i(0, -1)
+	map.fill_rect(Rect2i(mouth - Vector2i(0, 1), Vector2i(1, 2)), GameEnums.TileType.ALLEY)
+	var reach := _Reach.new()
+	reach.shut_rect(Rect2i(street.position + Vector2i(3, 0), Vector2i.ONE), map)
+	var home := _home(map, reach)
+	t.check(_step(home, map, mouth, Vector2.DOWN, Vector2i.DOWN) == Vector2i.DOWN, "one that stands does")
+	t.check(_step(home, map, mouth, Vector2.DOWN) == Vector2i.ZERO, "and none goes up")
+	t.check(_step(_home(map, _Reach.new()), map, mouth, Vector2.DOWN) == Vector2i.DOWN, "as one does with the sidewalk free")
+
+## As she walks on down past the mouth of the way home, or against something that holds her, no arrow goes up that would be gone in the next
+## tile or that her next thought would undo; one does as she stands there, and one that stands goes on standing.
+func _test_none_goes_up_that_she_could_not_follow_as_she_walks(t: TestRunner) -> void:
+	var map := _city()
+	var street := _street(Vector2i(2, 2))
+	var at := map.tile_to_world(street.position + Vector2i(0, 1))
+	var room := _Room.new()
+	var home := _home(map, _Reach.new(), _Streets.new(), room)
+	t.check(home.toward(at, Vector2.RIGHT, Vector2i.ZERO, true) == Vector2i.RIGHT, "on the way she goes")
+	t.check(home.toward(at, Vector2.DOWN, Vector2i.ZERO, true) == Vector2i.ZERO, "none as she steps off onto the road")
+	t.check(home.toward(at, Vector2.DOWN) == Vector2i.RIGHT and home.toward(at, Vector2.DOWN, Vector2i.RIGHT, true) == Vector2i.RIGHT,
+			"but as she stands there, and where one stands")
+	t.check(home.toward(at, Vector2.LEFT, Vector2i.ZERO, true) == Vector2i.RIGHT, "one goes up as she walks away from it along the street")
+	room.held = Vector2i.LEFT
+	t.check(home.toward(at, Vector2.LEFT, Vector2i.ZERO, true) == Vector2i.ZERO and home.toward(at, Vector2.LEFT) == Vector2i.RIGHT,
+			"and none as she walks against something")
+
 ## Her street shut ahead of her: across its whole width, on each of its sidewalks with the road open between, and by a
 ## barrier's row with nothing on the sidewalks at all (a seal that shuts it by its noise).
 func _test_a_shut_street_is_walked_round(t: TestRunner) -> void:
@@ -205,7 +259,7 @@ func _test_a_body_in_her_lane_takes_the_step_away_before_she_is_at_it(t: TestRun
 	t.check(stands_before == WayHome.STAYS_RIGHT_FOR + 1 and up_before == WayHome.GOES_UP_RIGHT_FOR + 1,
 			"in the body's lane it stands until %d tiles before it and goes up until %d" % [stands_before, up_before])
 
-## What stops her or the pram is asked from where she stands, to a tile past where the walk turns.
+## What stops her or the pram is asked from where she stands, to where she is on the tile the walk turns on.
 func _test_a_body_that_stops_her_where_she_stands_in_her_lane_takes_it_away(t: TestRunner) -> void:
 	var map := _city()
 	var room := _Room.new()
@@ -213,8 +267,9 @@ func _test_a_body_that_stops_her_where_she_stands_in_her_lane_takes_it_away(t: T
 	var door := map.home_tile_rect()
 	var at := map.tile_to_world(Vector2i(door.position.x, door.end.y)) + Vector2(-5.0, 3.0)
 	t.check(home.toward(at, Vector2.UP) == Vector2i.UP and room.from == at, "with room for her the step is up")
-	t.check(is_equal_approx(room.px, at.y - map.tile_to_world(Vector2i(door.position.x, door.end.y - 2)).y),
-			"asked to a tile past the door's first (%.0f px)" % room.px)
+	var arrives := map.tile_rect_to_world(Rect2i(door.position.x, door.end.y - 1, 1, 1))
+	t.check(at.y - room.px < arrives.end.y and at.y - room.px >= arrives.get_center().y, "asked as far as the door's first tile (%.0f px)" % room.px)
+	t.check(room.beside == Vector2(arrives.get_center().x, at.y), "or from the middle of her lane (%s)" % room.beside)
 	room.is_free = false
 	t.check(home.toward(at, Vector2.UP) == Vector2i.ZERO, "and with none there is no step")
 

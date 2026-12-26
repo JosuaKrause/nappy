@@ -10,9 +10,11 @@ const SMALL := 4.0
 
 ## An event in the tree with nothing of its own but the body the case hands it.
 class _Event extends FakeEvent:
+	## Overrides EventInstance._ready.
 	func _ready() -> void:
 		pass
 
+	## Overrides EventInstance._draw.
 	func _draw() -> void:
 		pass
 
@@ -33,6 +35,7 @@ func run(t: TestRunner) -> void:
 	await _test_she_gets_along_until_the_pram_is_at_the_body()
 	await _test_a_body_beside_her_line_stops_her_by_her_own_width()
 	await _test_what_touches_her_does_not_keep_her_from_leaving()
+	await _test_a_step_to_the_side_clears_her_of_what_no_event_stands_there()
 	await _test_a_hut_and_she_herself_are_nothing_in_her_way()
 	_world.free()
 	# The room's reader holds this suite, which holds the room.
@@ -46,11 +49,11 @@ func _a_body() -> StaticBody2D:
 	return body
 
 ## Whether she gets along from `AT` for `px` on `step` with a body of `radius` standing `off` from her.
-func _is_clear(off: Vector2, radius: float, step: Vector2i, px: float) -> bool:
+func _is_clear(off: Vector2, radius: float, step: Vector2i, px: float, aside := Vector2.ZERO) -> bool:
 	_circle.radius = radius
 	_body.global_position = AT + off
 	await PhysicsTicks.pass_ticks(_t, 1)
-	return _room.is_clear(AT, step, px)
+	return _room.is_clear(AT, step, px, AT + aside)
 
 func _test_she_gets_along_until_the_pram_is_at_the_body() -> void:
 	var until := 100.0 - BIG - PRAM
@@ -70,6 +73,21 @@ func _test_what_touches_her_does_not_keep_her_from_leaving() -> void:
 	var touching := Vector2(BIG + PRAM - 0.5, 0.0)
 	_t.check(await _is_clear(touching, BIG, Vector2i.LEFT, 60.0), "away from a body the pram is against")
 	_t.check(not await _is_clear(touching, BIG, Vector2i.RIGHT, 60.0), "and not on into it")
+
+## A bench or a wall she runs into by a few pixels is no matter where a step to the side takes her past it; an event's body is.
+func _test_a_step_to_the_side_clears_her_of_what_no_event_stands_there() -> void:
+	var ahead := Vector2(50.0, SMALL + HER - 6.0)
+	_t.check(not await _is_clear(ahead, SMALL, Vector2i.RIGHT, 100.0, Vector2(0.0, -3.0)), "not where the step is too small")
+	_t.check(await _is_clear(ahead, SMALL, Vector2i.RIGHT, 100.0, Vector2(0.0, -8.0)), "past it by a step to the side")
+	_t.check(not await _is_clear(Vector2(50.0, 0.0), SMALL, Vector2i.RIGHT, 100.0, Vector2(0.0, -8.0)), "and not where it is in the way there too")
+	var event := _Event.new()
+	_world.remove_child(_body)
+	event.add_child(_body)
+	_world.add_child(event)
+	_t.check(not await _is_clear(ahead, SMALL, Vector2i.RIGHT, 100.0, Vector2(0.0, -8.0)), "an event's body stops her where she stands")
+	event.remove_child(_body)
+	_world.add_child(_body)
+	event.free()
 
 func _test_a_hut_and_she_herself_are_nothing_in_her_way() -> void:
 	var ahead := Vector2(50.0, 0.0)

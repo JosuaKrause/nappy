@@ -6,8 +6,8 @@ extends RefCounted
 ##     AZURE_OWL_DAYS="101:1,2:4" tools/test.sh probes/azure_owl_walked_with_the_stroller.gd     (prints WALKED lines)
 ##
 ## `AZURE_OWL_PLACES` are places to start from in place of the ones the probe picks, each `seed:day:x:y:way` with a way
-## of `l`, `r`, `u` or `d`; `AZURE_OWL_WALKS` how many of each kind it picks on a day (20); `AZURE_OWL_LAG` how long she
-## takes to answer an arrow, in seconds (0.3).
+## of `l`, `r`, `u` or `d`; `AZURE_OWL_WALKS` how many before a barrier it picks on a day (20) and `AZURE_OWL_OTHERS` how many of
+## each other kind (20); `AZURE_OWL_LAG` how long she takes to answer an arrow, in seconds (0.3).
 ##
 ## **The kinds of start.** *before a barrier*: a sidewalk tile six tiles before a barrier that shuts its street, walking
 ## toward it. *calm*: any calm ground. *street*: any sidewalk. The baby falls asleep at once, and as a thought ends the
@@ -19,7 +19,8 @@ extends RefCounted
 ## **What is counted.** Each is a failing of the arrow but *home*:
 ## - *crosswalk*: "I shouldn't walk in the road" goes up while the arrow stands or within `JUST_NOW` of it.
 ## - *turn back*: the same of "I'd better turn back".
-## - *held*: the arrow says a way she goes and cannot, for `HELD` or longer.
+## - *held*: the arrow says a way she goes and cannot, for `HELD` or longer, though she lines herself up with the middle of
+##   her lane.
 ## - *on the road*: walks on which the arrow stood while she was on the carriageway off a crosswalk.
 ## - *flicker*: the house alone gives way to an arrow, or an arrow to the house alone, in under a second.
 ## - *home*: she came to her door.
@@ -31,7 +32,9 @@ const Seat := preload("res://tests/seat.gd")
 const BUS := preload("res://src/autoload/event_bus.gd")
 const SECONDS := 14.0
 const JUST_NOW := 0.6
-const HELD := 0.25
+const HELD := 0.6
+## How long she is held before she lines herself up.
+const HELD_AT_FIRST := 0.1
 const READ := 0.95
 const BEFORE := 6
 const WAYS := {"l": Vector2i.LEFT, "r": Vector2i.RIGHT, "u": Vector2i.UP, "d": Vector2i.DOWN}
@@ -135,7 +138,8 @@ func _stand_the_watch() -> void:
 # ------------------------------------------------------------------ where she starts ---
 
 func _picked(seed_value: int) -> Array[_Start]:
-	var most := int(OS.get_environment("AZURE_OWL_WALKS")) if OS.get_environment("AZURE_OWL_WALKS") != "" else 20
+	var most := _told("AZURE_OWL_WALKS")
+	var others := _told("AZURE_OWL_OTHERS")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var barriers: Array[_Start] = []
@@ -157,7 +161,7 @@ func _picked(seed_value: int) -> Array[_Start]:
 	for kind: String in ["calm", "street"]:
 		var found := 0
 		var tries := 0
-		while found < most and tries < 100000:
+		while found < others and tries < 100000:
 			tries += 1
 			var tile := Vector2i(rng.randi_range(2, _map.size_in_tiles().x - 3), rng.randi_range(2, _map.size_in_tiles().y - 3))
 			if kind == "calm" and not Tile.is_calm(_map.tile_at(tile)):
@@ -170,6 +174,9 @@ func _picked(seed_value: int) -> Array[_Start]:
 				way = [Vector2i.LEFT, Vector2i.UP][rng.randi_range(0, 1)]
 			starts.append(_Start.new(tile, way if rng.randf() < 0.5 else -way, kind))
 	return starts
+
+func _told(name: String) -> int:
+	return int(OS.get_environment(name)) if OS.get_environment(name) != "" else 20
 
 func _is_a_start(tile: Vector2i, type: GameEnums.TileType) -> bool:
 	return _map.tile_at(tile) == type and _map.passable(tile, Mover.on_foot())
@@ -191,7 +198,7 @@ func _a_walk(start: _Start) -> void:
 	_arrow_last = -10.0
 	_said = []
 	_found = {"house": 0.0, "arrow": 0.0}
-	var walk := {"goes": start.way, "to_go": start.way, "due": 0.0, "held": 0.0, "at": _her.global_position}
+	var walk := {"goes": start.way, "to_go": start.way, "due": 0.0, "held": 0.0, "lines_up": false, "at": _her.global_position}
 	_steer(start.way)
 	await PhysicsTicks.pass_ticks_faster(_t, PhysicsTicks.ticks_for(SECONDS), PhysicsTicks.FASTER,
 			func(_ran: int) -> bool: return _a_tick(walk))
@@ -237,10 +244,15 @@ func _a_tick(walk: Dictionary) -> bool:
 	if walk["goes"] != walk["to_go"] and _clock >= float(walk["due"]):
 		walk["goes"] = walk["to_go"]
 		_steer(walk["goes"] as Vector2i)
-	var is_held: bool = _up == &"head_home" and _arrow != Vector2i.ZERO and _arrow == walk["goes"] and moved < 0.3
+	var is_held: bool = _up == &"head_home" and _arrow != Vector2i.ZERO and _arrow == walk["goes"] and moved < 1.0
 	walk["held"] = float(walk["held"]) + delta if is_held else 0.0
 	if float(walk["held"]) >= HELD:
 		_fail("held")
+	if float(walk["held"]) >= HELD_AT_FIRST:
+		_line_her_up(tile, walk["goes"] as Vector2i)
+	elif walk["lines_up"]:
+		_steer(walk["goes"] as Vector2i)
+	walk["lines_up"] = float(walk["held"]) >= HELD_AT_FIRST
 	return false
 
 func _on_up(id: StringName, direction: Vector2i, _about: StringName, _thing: int, _called: StringName) -> void:
@@ -273,6 +285,13 @@ func _steer(way: Vector2i) -> void:
 	_let_go()
 	if KEYS.has(way):
 		Input.action_press(KEYS[way] as String)
+
+## A step to the side, toward the middle of the lane she goes along.
+func _line_her_up(tile: Vector2i, way: Vector2i) -> void:
+	var off := _map.tile_to_world(tile) - _her.global_position
+	var aside := Vector2i(Vector2(signf(off.x), 0.0) if way.x == 0 else Vector2(0.0, signf(off.y)))
+	if KEYS.has(aside):
+		Input.action_press(KEYS[aside] as String)
 
 func _let_go() -> void:
 	for way: Vector2i in KEYS:
