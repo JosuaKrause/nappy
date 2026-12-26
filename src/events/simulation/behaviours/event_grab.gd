@@ -27,7 +27,7 @@ extends EventBehaviour
 enum Stage {
 	## Standing through his notice, his eyes on the one he is after, and for the frame that ends it.
 	WAITING,
-	## Running at the nearest passer-by.
+	## Running at the passer-by he is after.
 	RUNNING,
 	## Holding a passer-by on the walk back to the door.
 	HOLDING,

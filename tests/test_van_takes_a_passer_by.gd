@@ -1,7 +1,7 @@
 extends "res://tests/crowd_street_rig.gd"
 ## **A van takes a passer-by, from the crowd's walker to the man's hands**: a real van drives down a lane of a
-## generated city's street beside three real crowd walkers, stops, lets its man out, and he runs at the nearest
-## walker, takes them and goes in at the van's door.
+## generated city's street beside three real crowd walkers, stops, lets its man out, and he runs at the walker he
+## chose as he got out, takes them and goes in at the van's door.
 ##
 ## **Why this suite combines modules** (**writing-tests**): the guarantee spans the events and the crowd
 ## through the one seam the composition root wires between them (`SimulationBuilder`'s

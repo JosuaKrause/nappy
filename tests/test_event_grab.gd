@@ -1,6 +1,6 @@
 extends RefCounted
 ## **The man a van lets out who takes a passer-by** (`EventGrab`), through the event he is: his notice
-## through, he runs at the nearest passer-by the crowd names, takes the one he reaches and walks back
+## through, he runs at the passer-by he chose as he got out, takes the one he reaches and walks back
 ## with them, or gives up and walks back with nobody, each with one `taken` line. The crowd is a
 ## `PassersBy` whose three answers are this suite's own, as the composition root hands the real ones in
 ## (`PassersBy.use()`); the man is a real event over open ground, stepped by hand, where she stands
