@@ -94,8 +94,11 @@ src/
 	                        the arrow of its way's manner turned to the way's direction, or none);
 	                        hint_sign.gd is the value, a region of the ui page, the direction it points
 	                        and whether it is laid on the picture
-	  way_to_route.gd       which way day 1's route lies from a tile off it and how far (one sweep of the
-	                        city's walk field from the route's ground), the one way the wrong-way arrow points
+	  way_on_foot.gd        which way some ground lies from a tile on foot and how far (one sweep of the
+	                        city's walk field from that ground), and which of the four steps leads there
+	  way_to_route.gd       that way to day 1's route, the one way the wrong-way arrow points
+	  way_home.gd           that way to her front door over the day's open ground (DayReach), the one way the
+	                        walk home's arrow points
 	  shut_streets.gd       which streets are shut to her today, both sidewalks blocked or a seal's noise over
 	                        it: what the wrong way's words and the turn-back thought both ask
 	  way_back.gd           where she can walk back to from a barrier she is pressed against: the street
