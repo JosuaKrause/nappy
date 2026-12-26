@@ -277,10 +277,7 @@ impl ResistanceRunState {
                 "resistance_carrying_package",
                 Json::Bool(self.carrying_package),
             ),
-            (
-                "_dawn_completed_steps",
-                wholes(&self.dawn_completed_steps),
-            ),
+            ("_dawn_completed_steps", wholes(&self.dawn_completed_steps)),
             ("_dawn_failed_steps", wholes(&self.dawn_failed_steps)),
             ("_dawn_progress", Json::Whole(self.dawn_progress)),
             ("_dawn_sabotage_done", Json::Bool(self.dawn_sabotage_done)),
@@ -379,14 +376,15 @@ fn cast_dawn_city_state(data: Option<&Json>) -> Json {
         entries
             .iter()
             .map(|(key, value)| {
-                let cast = list(Some(value))
-                    .iter()
-                    .map(|entry| {
-                        record(["x", "y", "v"].map(|name| {
-                            (name, Json::Whole(whole(entry.get(name)).unwrap_or(0)))
-                        }))
-                    })
-                    .collect();
+                let cast =
+                    list(Some(value))
+                        .iter()
+                        .map(|entry| {
+                            record(["x", "y", "v"].map(|name| {
+                                (name, Json::Whole(whole(entry.get(name)).unwrap_or(0)))
+                            }))
+                        })
+                        .collect();
                 (key.clone(), Json::List(cast))
             })
             .collect(),

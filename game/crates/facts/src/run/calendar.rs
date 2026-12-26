@@ -164,7 +164,10 @@ impl RunState {
             } else {
                 trace.note(
                     "nerve",
-                    format!("spent a nerve in the escape; {} left", self.header().nerves()),
+                    format!(
+                        "spent a nerve in the escape; {} left",
+                        self.header().nerves()
+                    ),
                 );
             }
             if self.header().nerves() <= 0 {
@@ -226,7 +229,8 @@ impl RunState {
     /// Reaching the goal is the qualification; the sabotage is the act. Both are required, so a player who does the
     /// legwork and then skips the last night gets the neutral ending.
     pub fn earned_good_ending(&self) -> bool {
-        self.resistance().progress() >= tuning::RESISTANCE_GOAL && self.resistance().sabotage_went_through()
+        self.resistance().progress() >= tuning::RESISTANCE_GOAL
+            && self.resistance().sabotage_went_through()
     }
 
     /// Deterministic RNG for one day. `stream` separates independent consumers: without it, two systems asking for

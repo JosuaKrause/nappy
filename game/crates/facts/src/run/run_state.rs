@@ -3,7 +3,7 @@
 //! Replaces `src/run/run_state.gd`.
 
 use crate::below::*;
-use crate::record::{merge, record, Form, NotRead, Reading, Recorded, RUN_FORM};
+use crate::record::{Form, NotRead, RUN_FORM, Reading, Recorded, merge, record};
 
 /// Owns the state of a run: the seed, the calendar, nerves and resistance progress. Determinism contract
 /// (docs/ARCHITECTURE.md): nothing gameplay-relevant may call the global `randi()`. The city's layout is generated

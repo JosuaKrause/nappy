@@ -219,11 +219,7 @@ fn check_record(value: &Json, form: &Form, at: &str) -> Result<(), NotRead> {
 
 fn check_written(value: &Json, written: Written, at: &str) -> Result<(), NotRead> {
     let is = |fits: bool, why: &str| {
-        if fits {
-            Ok(())
-        } else {
-            Err(not_read(at, why))
-        }
+        if fits { Ok(()) } else { Err(not_read(at, why)) }
     };
     // A list of exactly `length`, each as `each` says.
     let tuple = |length: usize, each: Written| match value.as_list() {
@@ -251,7 +247,10 @@ fn check_written(value: &Json, written: Written, at: &str) -> Result<(), NotRead
         Written::Street => {
             tuple(3, Written::Whole)?;
             let axis = value.as_list().and_then(|values| values[2].as_i64());
-            is(matches!(axis, Some(0 | 1)), "neither 0 nor 1 for the way it runs")
+            is(
+                matches!(axis, Some(0 | 1)),
+                "neither 0 nor 1 for the way it runs",
+            )
         }
         Written::Bytes => is(
             value.as_str().is_some_and(|text| {
@@ -264,9 +263,10 @@ fn check_written(value: &Json, written: Written, at: &str) -> Result<(), NotRead
             _ => check_written(value, *one, at),
         },
         Written::List(one) => match value.as_list() {
-            Some(values) => values.iter().enumerate().try_for_each(|(nth, value)| {
-                check_written(value, *one, &format!("{at}[{nth}]"))
-            }),
+            Some(values) => values
+                .iter()
+                .enumerate()
+                .try_for_each(|(nth, value)| check_written(value, *one, &format!("{at}[{nth}]"))),
             None => Err(not_read(at, "not a list")),
         },
         Written::Pairs(key, under) => match value.as_list() {

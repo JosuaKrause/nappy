@@ -44,9 +44,7 @@ impl HintLedger {
         let shows = self.shows_of(hint) + 1;
         self.shown.insert(hint.to_owned(), shows);
         if stays_through_a_lost_day {
-            *self
-                .dawn_shown
-                .get_or_insert_with(hint.to_owned(), || 0) += 1;
+            *self.dawn_shown.get_or_insert_with(hint.to_owned(), || 0) += 1;
         }
         shows
     }
@@ -284,7 +282,9 @@ impl PosterState {
         self.pasted_through = walls.pasted_through;
         self.tears = walls.tears;
         self.dawn = match data.get("dawn") {
-            Some(dawn @ Json::Record(entries)) if !entries.is_empty() => Some(walls_from_data(dawn)),
+            Some(dawn @ Json::Record(entries)) if !entries.is_empty() => {
+                Some(walls_from_data(dawn))
+            }
             _ => None,
         };
     }
