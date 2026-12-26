@@ -123,6 +123,16 @@ trap stop_all INT TERM
 wanted() { [[ -z "$only" || " $only " == *" $1 "* ]]; }
 not_run() { printf '%s\t%s\n' "$1" "$2" >> "$skipped"; }
 
+# Runs a command with the interrupt signal as a terminal's own command has it. A shell starts what it
+# puts in the background with that signal ignored, and a check that interrupts what it started
+# (tools/test_cli_help.sh) would wait for ever.
+with_interrupts() {
+    python3 -c 'import os, signal, sys
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+signal.signal(signal.SIGQUIT, signal.SIG_DFL)
+os.execvp(sys.argv[1], sys.argv[1:])' "$@"
+}
+
 # Runs one step: its part, its name, then its command. The output goes to a log of its own, one line
 # goes to the screen when it ends, and a line to the results.
 step() {
@@ -131,7 +141,10 @@ step() {
     if [[ "$list" -eq 1 ]]; then echo "$part: $*"; return 0; fi
     log="$work/$(tr -c 'a-zA-Z0-9\n' '-' <<<"$part-$name").log"
     at="$(date +%s)"
-    "$@" > "$log" 2>&1
+    # In the background and waited for: a trap runs during a `wait`, and not before a command in the
+    # foreground has ended, which would leave a stop unheard for as long as the step takes.
+    with_interrupts "$@" > "$log" 2>&1 &
+    wait "$!"
     status=$?
     word=ok
     [[ "$status" -eq 0 ]] || word=FAILED
@@ -259,7 +272,7 @@ if [[ "$game" -eq 1 && "$booted" -eq 1 ]]; then
     godot_step game "what the runner has to fail" ./tools/test_runner_fixtures.sh
 fi
 if [[ "$booted" -eq 0 ]]; then
-    not_run "shards, the runner's fixtures" "the boot check failed, so no suite can be read"
+    not_run "whatever starts the game" "the boot check failed"
     suites=0
 fi
 
@@ -273,7 +286,7 @@ done
 wait "${lanes[@]}"
 
 if wants_game browser; then
-    if [[ "$booted" -eq 1 ]]; then browser_part; else not_run browser "the boot check failed"; fi
+    if [[ "$booted" -eq 1 ]]; then browser_part; fi
 fi
 
 took="$(($(date +%s) - started))"
