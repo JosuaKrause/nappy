@@ -87,6 +87,14 @@ runs:
       shell: bash
       run: ./tools/build-web-template.sh --jobs 4
 
+    # The engine's own scripts-calling-scripts check: which function a method's name means, in the
+    # patched engine alone, since every suite runs on the stock one (tools/web-template/README.md).
+    - name: Ask the Web engine who answers a method's name
+      shell: bash
+      run: |
+        GODOT="$HOME/godot/godot-bin" ./tools/check-web-engine.sh \
+          --browser /usr/bin/google-chrome --output "$RUNNER_TEMP/engine-check"
+
     # The boot check stays even where `game` already ran it: it is seconds, and its import pass is
     # what leaves the project's resources imported on a fresh runner before the export reads them.
     - name: Check

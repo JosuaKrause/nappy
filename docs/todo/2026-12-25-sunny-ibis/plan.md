@@ -338,8 +338,8 @@ Nothing waits on the player before building: every step leaves what they see and
    every second tick up to 2.8, the halo on every second picture about 2.4 a picture. Each changes the crowd or what is
    seen, so it is theirs. Pick: ask once the first of section 6 is merged and the phone's next record is in.
 
-**The phone's record of 2026-12-25** (build da9c843c2, day 1): 200 people cost 9.6 ms a tick, with the 34 cars the crowd
-costs 16.9 ms, the game shows 12 pictures a second and runs at 81 in 100 of its speed. About half of what the cars cost
+**The phone's record of 2026-12-25** (build da9c843c2, from before the walkers' plans; day 1): 200 people cost 9.6 ms a
+tick at the median (10.7 in the mean), with the 34 cars the crowd costs 16.9 ms (18.8 in the mean), the game shows 12 pictures a second and runs at 81 in 100 of its speed. About half of what the cars cost
 is the crowd's pass over them and not their own steps. Step 3 comes last because it can save 0.3 ms at the most, measured.
 
 ## 10. Least certain
