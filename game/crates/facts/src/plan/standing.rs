@@ -18,41 +18,54 @@ pub struct StandingPiece {
 }
 
 impl StandingPiece {
-    /// `tile_grid` is where the tiles lie on the map the piece stands on (`WorldMap.grid()`).
+    /// A piece of `piece_shape` with its middle at `at` and its spine along `along`.
     pub fn new(at: Vec2, piece_shape: &GroundShape, along: Vec2) -> Self {
-        todo!()
+        Self {
+            center: at,
+            shape: *piece_shape,
+            axis: along,
+            lane_stays_open: false,
+        }
     }
 
     /// The same piece at the edge of a road whose lane the cars go on driving in: it stops her, takes no tile of
     /// the road and shuts no lane. A row of cones is a few px deep where a car's side passes further out.
     pub fn leaves_its_lane_open(&self) -> Self {
-        todo!()
+        Self {
+            lane_stays_open: true,
+            ..self.clone()
+        }
     }
 
     /// Where the piece's middle stands, in world space.
     pub fn center(&self) -> Vec2 {
-        todo!()
+        self.center
     }
 
     /// The piece's shape: a disc, a capsule or a rectangle.
     pub fn ground_shape(&self) -> &GroundShape {
-        todo!()
+        &self.shape
     }
 
     /// The way the piece's spine lies on the ground (`BodyStance.spine_along()`'s answer, a unit vector).
     pub fn axis(&self) -> Vec2 {
-        todo!()
+        self.axis
     }
 
     /// The tiles whose middle the piece covers (`GroundShape.tiles_under()`, which says why the middle is the
     /// rule), the tile its own middle stands on first; none for one that leaves its lane open.
     pub fn tiles(&self, grid: &TileGrid) -> Vec<Cell> {
-        todo!()
+        if self.lane_stays_open {
+            return Vec::new();
+        }
+        self.shape.tiles_under(grid, self.center, self.axis)
     }
 
     /// Adds the lanes of the road the piece shuts to the cars to `shut` (`ShutLanes.shut_by()`).
-    pub fn shut_lanes(&self, grid: &TileGrid, shut: &mut ShutLanes) {
-        todo!()
+    pub fn shut_lanes(&self, shut: &mut ShutLanes) {
+        if !self.lane_stays_open {
+            shut.shut_by(&self.shape, self.center, self.axis);
+        }
     }
 }
 
@@ -84,38 +97,49 @@ impl EventSave {
         noticed_at: f64,
         behaviors: OrderedMap<String, Json>,
     ) -> Self {
-        todo!()
+        Self {
+            age,
+            travelled,
+            noticed_at,
+            behaviors,
+        }
     }
 
     /// The save of an event that arrives `seconds` into its life with nothing else carried: what a plan that starts
     /// over, a warned row and a row the director sends are restored from.
     pub fn aged(seconds: f64) -> Self {
-        todo!()
+        Self {
+            age: seconds,
+            ..Self::default()
+        }
     }
 
     /// A copy of this save at another age: a mast is restored at the broadcast clock, not its own age.
     pub fn at_age(&self, seconds: f64) -> Self {
-        todo!()
+        Self {
+            age: seconds,
+            ..self.clone()
+        }
     }
 
     /// Seconds into its life.
     pub fn age(&self) -> f64 {
-        todo!()
+        self.age
     }
 
     /// Distance covered along its route.
     pub fn travelled(&self) -> f64 {
-        todo!()
+        self.travelled
     }
 
     /// Where on its own clock it noticed her, or `INF` for a row that had not.
     pub fn noticed_at(&self) -> f64 {
-        todo!()
+        self.noticed_at
     }
 
     /// One behaviour's own state, keyed by its class's global name; empty for one this save does not name.
     pub fn state_of(&self, behavior: &str) -> Option<&Json> {
-        todo!()
+        self.behaviors.get(&behavior.to_owned())
     }
 }
 
@@ -133,21 +157,28 @@ impl DrawnBox {
     /// vehicle.
     /// The old default of `may_be_covered`: `0.0`.
     pub fn new(bounds: Rect, sorts_at: f64, may_be_covered: f64) -> Self {
-        todo!()
+        Self {
+            bounds,
+            sorts_at,
+            may_be_covered,
+        }
     }
 
     pub fn bounds(&self) -> Rect {
-        todo!()
+        self.bounds
     }
 
     pub fn sorts_at(&self) -> f64 {
-        todo!()
+        self.sorts_at
     }
 
     /// Whether `vehicle`'s picture hides more of this one than it may: it is drawn after it, and lies over more of
     /// its box than `may_be_covered` of it.
     pub fn is_hidden_by(&self, vehicle: &DrawnBox) -> bool {
-        todo!()
+        if vehicle.sorts_at <= self.sorts_at || !self.bounds.intersects(vehicle.bounds) {
+            return false;
+        }
+        self.bounds.intersection(vehicle.bounds).area() > self.bounds.area() * self.may_be_covered
     }
 }
 
@@ -162,3 +193,6 @@ impl Default for EventSave {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
