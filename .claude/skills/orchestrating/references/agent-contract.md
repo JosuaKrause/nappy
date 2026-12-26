@@ -168,14 +168,20 @@ Run these before committing; each catches a different class of bug:
 ```
 
 `tools/test.sh` refuses a full run (the sharded default, `--serial` or `--record-costs`) while
-another test run is going on the machine, so a refusal is waited out or left to CI, never worked
+another test run is going on the machine, so a refusal is waited out, never worked
 around.
 
-The full suite is CI's, on the merge result, and `PARTIAL RUN` is expected — unless the brief says
-this is one of **verify**'s local-full-run cases. Otherwise, once the touched suites say the change
-is done, push and open the PR, and CI's run is the full run (inbox #870 in minty-dolphin). If CI
-goes red on your PR, reproduce the failing suites locally (the `REPLAY` line in a failed shard's log
-runs its suites in the order they ran) and fix them.
+**Before you hand back, run what CI will run, as far as verify asks of your change** ("What runs
+where"): `tools/ci-local.sh --only gates,hooks,cost-table,game --pr <n>` once the pull request is open,
+and the suites your change touches and their neighbors by name, where `PARTIAL RUN` is expected; all of
+`tools/ci-local.sh` where the change reaches what every suite loads or the brief says so; `--only
+gates,hooks` where nothing the game loads changed. The description names that run, its outcome and what
+it says it did not run.
+
+**No push starts a run at GitHub, so there is none to wait for**: push, open the pull request, hand back
+(snowy-elk). The orchestrator asks for the tests when it lands the pull request. If they come back red,
+reproduce the failing suites here (the `REPLAY` line in a failed shard's log runs its suites in the
+order they ran) and fix them.
 A test's time (a suite's duration, a timed case's bound) is read from CI's run, so a report does not
 list a local miss of one as a failure (inbox #1307 in grassy-trout). A green suite says nothing about whether a run
 behaves or a picture looks right: **verify** says what each check cannot see, and is read whole
@@ -183,19 +189,12 @@ before a capture, an experiment or a new test.
 
 **A long wait gives one notification.** A run that outlasts a foreground call goes to the
 background as one command, and you wait for its exit notification: the run itself, or, for
-something that is not your own command (a tool that detaches its child, a CI check), one
+something that is not your own command (a tool that detaches its child), one
 `until <condition>; do sleep N; done` loop run in the background. What a wait must never do is
 end a turn on every tick, as a loop of turns, a scheduled wakeup or a monitor that prints each
 tick does: each turn you end while waiting notifies the orchestrating session and puts a line on
 the player's screen, so a wait that wakes every minute floods both with nothing to say. Batch
 what you can into one command, so one wait gives one notification.
-
-**CI's state is read through GraphQL, sparingly** (**committing**, "CI's state is read through
-GraphQL"). The read is `gh pr view <n> --json statusCheckRollup`, at most every ten minutes, in the
-one background wait above, and the wait ends when the `test` row has a conclusion and no row is
-unfinished: right after a push the list is empty or short, and a test of "every row finished" holds
-on it. A list still empty at the second read is reported, not waited on, since a push that starts
-no run never fills it. `gh run watch` is never used.
 
 **Headless first.** Any game run carries a dev flag or `--no-save`, since worktrees share the
 player's save. **No agent opens the Godot editor** (inbox #1203 in gentle-owl, inbox #1242 in gentle-owl), a Godot MCP tool
@@ -252,8 +251,6 @@ that did not happen.
 
 - **That a report names the layer the work belongs to** ("Design") is the filer's proposal, made in
   **designing-classes** (plush-kestrel) and open to the player's correction.
-- **The ten minutes between reads of CI's state** ("CI's state is read through GraphQL, sparingly")
-  are the filer's proposal (amber-swan), open to the player's correction.
 - **The order for finishing an item the brief names** ("Read first": record, `Items:` line, read, delete) is
   the orchestrator's way past the hook's refusal of a line that names no file, open to the player's overturn.
 - **The structure of an agent's own helpers** ("Scope": one level, three at once, the model by task,

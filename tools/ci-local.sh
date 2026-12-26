@@ -190,6 +190,7 @@ gates() {
     step gates "the merge tools read JSON" ./tools/test_gh_json_stderr.sh
     step gates "the agent survey" ./tools/test_agent_status.sh
     step gates "the Python tools" ./tools/pycheck.sh
+    step gates "the trial's built pages" python3 trials/rust-and-typescript/check_built.py
     step gates "the layers" uv run python tools/check_layers.py
     step gates "members only tests read" uv run python tools/check_test_only_members.py --base origin/main
     step gates "fields read by another class" uv run python tools/check_field_reads.py --base origin/main

@@ -6,7 +6,8 @@ description: How to verify a change in this project — the verification command
 # Verification
 
 - **Before committing: `./tools/check.sh`, `./tools/test.sh <the suites your change touches>`, `./tools/lint.sh` for a governed doc, `./tools/pycheck.sh` for `tools/*.py`.**
-- **The unfiltered suite is CI's**, on the merge result; a local `PARTIAL RUN` is the expected state.
+- **Before a pull request is handed over: `tools/ci-local.sh`, as far as "What runs where" says.** GitHub's
+  run comes last, on the merge result, when the pull request is landed; no push starts one.
 - **Headless unless the picture is the question**, and an agent's game run always carries a dev flag or `--no-save`.
 - **A green suite says nothing about a run, the page or the picture**: play a minute and read the log back, open the screenshot.
 - **A time a test reports is read from CI's run of the pull request, not a local one; a test-time optimization is compared locally while written and proven by CI's timings.**
@@ -66,15 +67,28 @@ Run these before committing. They are fast and they each catch a different class
 `test_event_manager_units.gd`. Name the file with its `.gd` (`test_event_manager.gd`) to run that suite
 alone, and compare check counts only between runs of the same suites.
 
-**The unfiltered `./tools/test.sh` is CI's job, not yours.** Every branch reaches `main` through a
-pull request, and `main`'s ruleset requires the `test` check, run on the *merge result*. So the
-full run happens on exactly the tree that matters, on a machine that is not yours, whether or not
-anybody remembers to ask for it.
+## What runs where
 
-**Which makes a local full run duplicated cost.** It is the slow thing in the loop by an order of
-magnitude, and what it buys is an answer minutes before the PR gives the same answer about a
-better tree. **A `PARTIAL RUN` marker is the expected state of a local run**, not a failure to
-apologise for.
+**A builder verifies on their own machine; GitHub's run of a branch is asked for once the pull request
+is ready to be merged, to see whether something was missed; `main` runs everything at every commit**
+(snowy-elk). `tools/ci-local.sh` runs what CI runs, by CI's own job names (`--only`), and ends with what
+it did not run. **Name that run and what it left out in the pull request's description**: it is what a
+reviewer reads in place of CI.
+
+**Which of it a builder runs before handing over** goes by how long it takes: everything takes well over
+a quarter of an hour on the machine the builders share (the record snowy-elk has the figures). So:
+
+- **A change to the game:** `tools/ci-local.sh --only gates,hooks,cost-table,game`, and with `./tools/test.sh <names>`
+  the suites the change touches and their neighbors: those of the modules that call what it changed.
+  `PARTIAL RUN` is the expected state of such a run, not a failure to apologize for.
+- **Everything, `tools/ci-local.sh`, where the change reaches what every suite loads:** the runner and
+  its rigs (`tests/run_tests.gd`, `tests/shared_state.gd`, `tools/test.sh`), an autoload, `Tuning`, the
+  generation of the city, the engine's version or `project.godot`.
+- **Only the parts that read it, where nothing the game loads changed** (a tool, a skill, a doc):
+  `--only gates,hooks`, and `cost-table` or `game` where the script changed is one they run.
+
+A run that came back red at GitHub is reproduced here, by the `REPLAY` line below, not by pushing to ask
+a question.
 
 **Every CI shard runs in a shuffled order, and a local run can too.** `tools/test.sh --shuffle SEED`
 runs the chosen suites in an order drawn from SEED (a whole number): the same seed and the same
@@ -84,25 +98,19 @@ chosen suites N times in one process, each pass in its own order when `--shuffle
 failure names its pass (`[pass 2/3] ...`); a repeated run's timings print as `pass K/N | suite  T ms`,
 which the cost readers do not match, and `--record-costs` refuses `--repeat`. Both go with every
 mode and change no shard plan: which suites a shard runs is the cost table's, only the order inside
-its process is the seed's. CI's shards use the run's id as the seed, so an order dependence between
-two suites shows on any pull request: **a shard that fails in CI is replayed by copying the `REPLAY`
+its process is the seed's. CI's shards use the run's id as the seed and `tools/ci-local.sh` a new one each
+time, so an order dependence between two suites shows before it reaches `main`: **a shard that fails in CI is replayed by copying the `REPLAY`
 line out of that shard's log** (it names the suites in the order they ran and needs no cost table),
 or with `TEST_SUITE_COSTS=<the plan job's table> tools/test.sh --shard I/12 --shuffle <run id>`, the
 line the shard's log prints first. An order-dependent failure is fixed in its own pull request, not
 by pinning the order. `--repeat 2 --shuffle N` on a few suites is the cheap way to look for a leak
 between passes (a `static var`, an autoload field) before CI does.
 
-**Two cases where running it locally is still right**, and neither is a gate:
-
-- **You changed the rigs themselves, or something every suite loads**, and want to know the blast
-  radius before you push a red PR for everyone to look at.
-- **CI came back red and you are iterating on the failure.** Reproducing locally beats pushing to
-  ask a question.
-
 ## What `test` means on each kind of pull request
 
 **What a green `test` says depends on the files the pull request changes**, sorted by
-`tools/ci_classify.py` in CI's first job, never by the title:
+`tools/ci_classify.py` in CI's first job, never by the title. There is none until the tests were asked
+for on the head as it stands:
 
 - **On a pull request that touches `src/` or `tests/`, or anything that is not documentation**:
   every check ran and passed — the repository's consistency checks and every test of the game.
@@ -137,8 +145,8 @@ request's own checks, which read its files, its description and its labels:
   record the pull request adds or changes, with something said beside it, or in such a section of an
   item it adds or changes (`tools/ci_model_items.py`);
 - a pull request that adds a record of a queue entry whose `README.md` says `fable-only: true`
-  carries the `fable-only` label, which the check reads through the API when it runs, and a label
-  added or removed starts a new run (`tools/ci_fable_only.py`).
+  carries the `fable-only` label, which the check reads through the API when it runs, so the label is
+  put on before the tests are asked for (`tools/ci_fable_only.py`).
 
 **A new check that compares a doc with the code goes where a docs-only pull request runs it** — a
 `tools/` script in CI's `gates` job, not an assertion inside a suite, which a docs-only pull
@@ -268,6 +276,9 @@ explain, and before changing the runner or its fixtures.
 
 ## Proposed, not asked for
 
+- **Which part of the local run a builder owes** ("What runs where"), everything only where every suite
+  loads what changed because it takes longer than about 15 minutes, is the orchestrator's rule
+  (snowy-elk). The player's words are that builders can verify locally.
 - **That a check of how fast something ran asserts its bound only where `CI=true` and prints its
   time otherwise, that a new one does the same, and that each script does it through one helper**
   ("What each one cannot see") are the filer's proposal, open to the player's correction

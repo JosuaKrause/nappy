@@ -18,7 +18,8 @@ sections below hold the detail and the reasons.
 - **A pull request carries its queue move, its record and every doc it makes false** before it
   merges.
 - **A pull request merges only after a review posted *ready* against its head**, with one approval
-  and a green `test`. Merging is the orchestrating session's: squashed, by auto-merge, confirmed
+  and a green `test`. **Nothing starts a pull request's tests at GitHub but landing it** (or
+  `tools/request-ci.sh`): not a push, not opening it. Merging is the orchestrating session's: squashed, by auto-merge, confirmed
   at no cost in tokens, by a timer or by `tools/await-merge.sh` in the background.
 - **A merged branch is retired at once** with the wrapped `tools/prune-merged.sh` line.
 - **A picture in a description is linked by commit hash and embedded as an image.**
@@ -194,7 +195,8 @@ review (**pr-review**). The standing permission and green CI do not replace it.
 **Two rulesets guard `main`**, and `references/rulesets.md` explains them once. What they come to:
 
 - **A merge needs a green `test` check and one approving review**, from a reviewer bot or the
-  player; green CI alone is not the gate.
+  player; green CI alone is not the gate. A head whose tests nobody asked for has no `test` check and
+  stays blocked.
 - **A push after an approval dismisses it** (inbox #1068 in gentle-walrus), so auto-merge left on
   cannot merge what nobody approved. A merge of `main` that is Git's own may lose the approval too,
   and then needs a re-approval, not a review of new content.
@@ -208,13 +210,19 @@ review (**pr-review**). The standing permission and green CI do not replace it.
 merge, a fix for it is landed on `main`** (freckled-moose #914). Nothing requires landing one at a
 time; the player asks for tests that are isolated and not flaky instead.
 
+**A pull request's tests at GitHub run once it is ready to be merged, to see whether something was
+missed, and every commit of `main` runs all of them** (snowy-elk). Before that a builder runs them on
+their own machine (**verify**). A run belongs to the commit it was asked for on, so a push after it
+needs a new ask, and the old green counts for nothing. A `fable-only` label is on the pull request
+before the ask, since the check reads it then.
+
 **How a merge goes**, once the review is ready:
 
 1. Check mergeability. A conflict is resolved on the PR's branch under **merging-main**, and the
    resolution is reviewed under **pr-review** before anything merges.
-2. **Squash-merge, by auto-merge** (inbox #1068 in gentle-walrus): `gh pr merge <n> --squash --auto`,
-   or `tools/land-prs.sh <n>...`, which does that for a list and merges directly a PR GitHub
-   already calls clean. It handles every PR it is given as the one role it runs under, so docs-only
+2. **Squash-merge, by auto-merge** (inbox #1068 in gentle-walrus), with `tools/land-prs.sh <n>...`,
+   which turns it on for a list, asks GitHub for each one's tests, and merges directly a PR GitHub
+   already calls clean. Auto-merge turned on by hand asks for no tests and waits for ever. It handles every PR it is given as the one role it runs under, so docs-only
    PRs go in a call under `run claude-orchestrator --` and code PRs in one under `run claude-coder
    --`. Then move on: **no polling monitor and no background wait just to trigger the merge**
    (inbox #1068 in gentle-walrus), since GitHub merges the PR when its checks are green and its
@@ -228,7 +236,9 @@ time; the player asks for tests that are isolated and not flaky instead.
    agent holds the wait.
 4. **Act on what the check shows.** A PR that shows MERGED is retired ("Branches"; the main checkout
    pulls `main` first). A red check or a conflict it names is fixed on the branch (a conflict
-   under **merging-main**) and the fix reviewed under **pr-review**: the push dismisses the approval, so auto-merge left on waits for the new one and
+   under **merging-main**), the fix reviewed under **pr-review** and the PR landed again, which asks
+   for the new head's tests (a run that failed for the machine's sake is asked for again with
+   `tools/request-ci.sh --again`): the push dismisses the approval, so auto-merge left on waits for the new one and
    cannot land the fix unseen, and `tools/land-prs.sh` turns auto-merge off on a stop so that the
    new approval does not fire a merge before it is chosen. A PR with auto-merge off or not approved
    is reported at once. One still unmerged when the script's cap runs out is the orchestrator's to
@@ -236,18 +246,18 @@ time; the player asks for tests that are isolated and not flaky instead.
 5. **Watch `main`'s CI run on the last merge commit**, which the script prints once every PR has
    merged, with the read below.
 
-**Never cancel the `ci` run of a commit of `main` whose deploy is still wanted**, to free runners or
-for anything else: the deploy's first job waits on that run's `test` check, so a canceled run fails
-the deploy, which does not start again by itself and takes a second run of both. An older run of
-`main` may be canceled once a newer commit's deploy has published and taken its place.
+**Never cancel a `ci` run of `main`**, to free runners or for anything else (snowy-elk): it is the one
+check of what several merges come to together, and the deploy's first job waits on its `test` check,
+so a canceled run fails the deploy, which does not start again by itself and takes a second run of
+both.
 
 **CI's state is read through GraphQL, sparingly, in every read a session writes itself.** A pull
 request's is `gh pr view <n> --json statusCheckRollup`, and `main`'s is the commit's
 `statusCheckRollup` asked through `gh api graphql`. **`gh run watch` is never used**: it polls
 GitHub's REST API every three seconds, and the account's hourly REST quota is shared by every
 session. A session reads REST once, never in a wait, for what GraphQL does not hold (a job's log, a
-test's time in a shard's log) and to diagnose a push that started no run. `tools/await-merge.sh`
-and `tools/release.sh` make their own reads.
+test's time in a shard's log) and to diagnose an ask that started no run. `tools/request-ci.sh`,
+`tools/await-merge.sh` and `tools/release.sh` make their own reads.
 
 ## Releasing
 
@@ -525,8 +535,8 @@ A message that restates the diff is worth nothing; the diff is right there.
 ## Before committing
 
 Run the verification loop — see the **verify** skill, which owns it: `./tools/check.sh`, the
-suites your change touches, and a screenshot if you touched anything visual. The full suite is CI's
-on the pull request, not a local gate.
+suites your change touches, and a screenshot if you touched anything visual. Before the pull
+request is handed over, run `tools/ci-local.sh` as far as that skill says.
 
 Run `./tools/lint.sh` too if the commit touches a governed doc (`CLAUDE.md`, a skill, `README.md`,
 a top-level `docs/*.md` besides `DECISIONS.md`, a queue file under `docs/todo/` or a review item),
@@ -562,8 +572,10 @@ to the player's correction:
 - **The numbers `tools/await-merge.sh` waits by**, which its `--help` gives: how the end of CI is
   estimated, the undershoot, the time between polls and the cap. The player asked for a better
   estimate, undershot a little, with the rest polled by a script (inbox #1070 in gentle-walrus).
-- **When a `ci` run of `main` may be canceled** ("Merging"): the orchestrating session's, open to the
-  player's correction.
+- **How a run is asked for and how many machines it takes** ("Merging"): the label, that landing puts
+  it on by itself, and at most six shards at once for a pull request beside twelve for `main` are the
+  orchestrator's and the builder's picks (snowy-elk). The player's words are that branches run on
+  demand, once ready for merge, and `main` always.
 - **How CI's state is read** ("Merging": GraphQL, never `gh run watch`, REST read once for what
   GraphQL does not hold), the filer's proposal (amber-swan).
 - **Why a further record of an entry is named with a pair of words and never `-2`**: read as, two

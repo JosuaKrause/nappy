@@ -58,7 +58,8 @@ def evaluate(expression: str, event: dict[str, Any]) -> Any:
 
 
 def commands(text: str) -> set[str]:
-    return set(re.findall(r"tools/[\w/-]+\.(?:sh|py|mjs)", text))
+    """The scripts of this repository a workflow's step or a listed step names, wherever they stand."""
+    return set(re.findall(r"(?:[\w-]+/)+[\w-]+\.(?:sh|py|mjs)", text))
 
 
 class WhenItRunsTests(unittest.TestCase):
