@@ -5,8 +5,8 @@ use super::super::super::turn::CarTurn;
 use super::lent::{Lent, Round, Says};
 use super::*;
 use crate::cars::tests::{bare_streets, drawn_streets};
-use base::{HerGround, TileType};
-use ports::{HerOnTheStreet, PastHerAnswer, RoadBefore};
+use base::{HerGround, Rect, TileType};
+use ports::{HerCrossing, HerOnTheStreet, PastHerAnswer, RoadBefore};
 
 const STEP: f64 = 1.0 / 30.0;
 /// The band of the junction a car of these tests comes to.
@@ -282,11 +282,24 @@ fn it_is_asked_whether_it_may_set_off_only_where_it_could_come_to_her() {
     };
     let ahead = car.sizes.straight_ahead.at(true);
     let reach = travel_speeding_up(2.0, 0.0, lane.cruise);
-    for (on, may) in [(60.0, false), (reach + 100.0, true), (ahead + 2000.0, true)] {
+    // Behind it, with a crosswalk of hers before it: its way is asked for the crosswalk, and it is not held for her.
+    let crosswalk = HerCrossing {
+        ground: Rect::at(lane.place + Vec2::DOWN * 80.0, Vec2::new(32.0, 32.0)),
+        road_runs_up: true,
+        hers_in: 0.0,
+        wants_to_cross: true,
+        steps_out: false,
+    };
+    for (on, may, crossings) in [
+        (60.0, false, Vec::new()),
+        (-60.0, true, vec![crosswalk]),
+        (reach + 100.0, true, Vec::new()),
+        (ahead + 2000.0, true, Vec::new()),
+    ] {
         let her = HerOnTheStreet {
             ground: HerGround::new(lane.place + Vec2::DOWN * on),
             going: Vec2::ZERO,
-            crossings: Vec::new(),
+            crossings,
             horn_seconds: 2.0,
         };
         let answer = round.with(|streets| car.way_past(&lane, streets, &her));
