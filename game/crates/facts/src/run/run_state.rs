@@ -100,7 +100,7 @@ impl RunState {
     }
 
     /// Records a permanent mark, ignoring duplicates from the same spot.
-    pub fn add_scar(&self, id: &str, position: Vec2) {
+    pub fn add_scar(&mut self, id: &str, position: Vec2) {
         todo!()
     }
 
@@ -124,7 +124,12 @@ impl RunState {
     /// `counts_toward_goal` is false for a pickup — the note is not the errand, only the perform half is, so
     /// `Tuning.RESISTANCE_GOAL` must not see the mark as well as the task it unlocked.
     /// The old default of `counts_toward_goal`: `true`.
-    pub fn complete_resistance_step(&self, step: i64, counts_toward_goal: bool, news: &mut Vec<RunNews>) {
+    pub fn complete_resistance_step(
+        &mut self,
+        step: i64,
+        counts_toward_goal: bool,
+        news: &mut Vec<RunNews>,
+    ) {
         todo!()
     }
 

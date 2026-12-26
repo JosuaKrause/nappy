@@ -37,13 +37,55 @@ pub struct ClosureKindRow {
 
 /// The kinds in the order of the draw, which is part of the result.
 pub const CLOSURE_KINDS: [ClosureKindRow; 7] = [
-    ClosureKindRow { kind: ClosureKind::Roadworks, name: "Roadworks", first_day: 1, weight: 1.0, offered_by_street: false },
-    ClosureKindRow { kind: ClosureKind::FallenTree, name: "Fallen tree", first_day: 1, weight: 0.6, offered_by_street: true },
-    ClosureKindRow { kind: ClosureKind::Crash, name: "Accident", first_day: 1, weight: 0.8, offered_by_street: false },
-    ClosureKindRow { kind: ClosureKind::Cordon, name: "Cordoned off", first_day: 4, weight: 1.4, offered_by_street: false },
-    ClosureKindRow { kind: ClosureKind::Rubble, name: "Collapsed", first_day: 12, weight: 1.6, offered_by_street: false },
-    ClosureKindRow { kind: ClosureKind::Park, name: "Park closed", first_day: 1, weight: 0.0, offered_by_street: false },
-    ClosureKindRow { kind: ClosureKind::Crane, name: "Crane", first_day: 1, weight: 0.0, offered_by_street: true },
+    ClosureKindRow {
+        kind: ClosureKind::Roadworks,
+        name: "Roadworks",
+        first_day: 1,
+        weight: 1.0,
+        offered_by_street: false,
+    },
+    ClosureKindRow {
+        kind: ClosureKind::FallenTree,
+        name: "Fallen tree",
+        first_day: 1,
+        weight: 0.6,
+        offered_by_street: true,
+    },
+    ClosureKindRow {
+        kind: ClosureKind::Crash,
+        name: "Accident",
+        first_day: 1,
+        weight: 0.8,
+        offered_by_street: false,
+    },
+    ClosureKindRow {
+        kind: ClosureKind::Cordon,
+        name: "Cordoned off",
+        first_day: 4,
+        weight: 1.4,
+        offered_by_street: false,
+    },
+    ClosureKindRow {
+        kind: ClosureKind::Rubble,
+        name: "Collapsed",
+        first_day: 12,
+        weight: 1.6,
+        offered_by_street: false,
+    },
+    ClosureKindRow {
+        kind: ClosureKind::Park,
+        name: "Park closed",
+        first_day: 1,
+        weight: 0.0,
+        offered_by_street: false,
+    },
+    ClosureKindRow {
+        kind: ClosureKind::Crane,
+        name: "Crane",
+        first_day: 1,
+        weight: 0.0,
+        offered_by_street: true,
+    },
 ];
 
 /// One run of fence along one side of a park: the old `ParkClosure` with its `Edge`.
@@ -83,12 +125,18 @@ impl RoadClosure {
     /// The furthest a crane stands from the building it works on, in tiles, is `Tuning`'s; which streets offer it is
     /// `takes_a_crane()`.
     pub fn of_a_street(kind: ClosureKind, street: Segment) -> Self {
-        Self { kind, closed: Closed::Street(street) }
+        Self {
+            kind,
+            closed: Closed::Street(street),
+        }
     }
 
     /// One side of the fence round a park.
     pub fn of_a_park(fence: ParkFence) -> Self {
-        Self { kind: ClosureKind::Park, closed: Closed::Park(fence) }
+        Self {
+            kind: ClosureKind::Park,
+            closed: Closed::Park(fence),
+        }
     }
 
     /// The street or the fence.
@@ -263,4 +311,3 @@ pub struct Edge {
     /// The one-tile strip of the area's edge this fence stands on.
     run: CellRect,
 }
-

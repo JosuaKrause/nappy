@@ -32,6 +32,9 @@ pub struct SeparationPass {
 }
 
 impl SeparationPass {
+    /// From how far a walker notices one that keeps its course, in px.
+    pub const NOTICE_REACH: f64 = tuning::CROWD_YIELD_DISTANCE;
+
     /// How much further than its body a keeper is taken to reach by whoever counts the steps to it, in px: more
     /// than a sum of many steps is off by its rounding.
     pub const A_HAIR: f64 = 0.05;
@@ -118,7 +121,16 @@ impl SeparationPass {
     /// own travel comes into, the band `half_width` either side of the line, ahead of `at` and within `reach` of
     /// it; `INF` for none.
     /// The old default of `parked_only`: `false`.
-    pub fn edge_ahead(&self, at: Vec2, forward: Vec2, half_width: f64, widest: f64, reach: f64, lead_ticks: f64, parked_only: bool) -> f64 {
+    pub fn edge_ahead(
+        &self,
+        at: Vec2,
+        forward: Vec2,
+        half_width: f64,
+        widest: f64,
+        reach: f64,
+        lead_ticks: f64,
+        parked_only: bool,
+    ) -> f64 {
         todo!()
     }
 

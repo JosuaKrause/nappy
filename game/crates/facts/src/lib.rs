@@ -93,20 +93,20 @@ pub mod run {
 pub mod record;
 
 pub use ids::*;
-pub use stand_ins::*;
 pub use map::{
-    blocks::*, city_draft::*, city_map::*, crowd_lanes::*, fixtures::*, held_streets::*, marks_and_lights::*, mover::*,
-    park_furniture::*, park_layout::*, route_cells::*, street_network::*, tiles::*, today::*, tutorial_ground::*,
-    world_map::*,
+    blocks::*, city_draft::*, city_map::*, crowd_lanes::*, fixtures::*, held_streets::*,
+    marks_and_lights::*, mover::*, park_furniture::*, park_layout::*, route_cells::*,
+    street_network::*, tiles::*, today::*, tutorial_ground::*, world_map::*,
 };
 pub use moves::{all_moves::*, proposed_moves::*, roads_shared::*, separation::*};
 pub use plan::{
-    body_stance::*, day_events::*, day_plan::*, event_plan::*, location::*, placing::*, plan_today::*, shut_ground::*,
-    standing::*,
+    body_stance::*, day_events::*, day_plan::*, event_plan::*, location::*, placing::*,
+    plan_today::*, shut_ground::*, standing::*,
 };
-pub use run::{attempt::*, day_end::*, header::*, news::*, run_state::*, shown::*};
 pub use run::calendar::*;
+pub use run::{attempt::*, day_end::*, header::*, news::*, run_state::*, shown::*};
+pub use stand_ins::*;
 pub use ways::{
-    calm_edge::*, corridor::*, day_streets::*, dug_up::*, reach::*, region_plan::*, road_closure::*, route_tree::*,
-    tutorial_route::*,
+    calm_edge::*, corridor::*, day_streets::*, dug_up::*, reach::*, region_plan::*,
+    road_closure::*, route_tree::*, tutorial_route::*,
 };

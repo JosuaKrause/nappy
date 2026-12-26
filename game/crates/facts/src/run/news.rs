@@ -14,7 +14,10 @@ pub enum RunNews {
     /// The resistance has come this far.
     ResistanceProgressChanged(i64),
     /// A loss went back to the checkpoint: the day she wakes on, and the day she lost on.
-    WentBackToACheckpoint { to_day: i64, lost_on: i64 },
+    WentBackToACheckpoint {
+        to_day: i64,
+        lost_on: i64,
+    },
     ResistanceStepCompleted(i64),
     ResistanceStepFailed(i64),
     RunEnded(Ending),

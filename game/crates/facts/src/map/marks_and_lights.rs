@@ -22,6 +22,9 @@ pub struct ChalkMarks {
 }
 
 impl ChalkMarks {
+    /// Half as wide and half as deep as a mark is drawn, in px.
+    pub const HALF_EXTENT: Vec2 = Vec2::new(16.0, 16.0);
+
     pub fn new(map: &CityMap) -> Self {
         todo!()
     }

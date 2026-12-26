@@ -89,7 +89,13 @@ impl StreetNetwork {
     /// How many distinct routes lead from the doorstep street to a calm area today, counted up to `cap` — asking
     /// for more than the invariant needs is wasted work. Distinct means sharing no street. Two routes may cross at
     /// a junction; if they run down the same street they are one route with a detour in it.
-    pub fn route_count(&self, from: &Segment, access: &[Segment], closed: &StreetSet, cap: i64) -> i64 {
+    pub fn route_count(
+        &self,
+        from: &Segment,
+        access: &[Segment],
+        closed: &StreetSet,
+        cap: i64,
+    ) -> i64 {
         todo!()
     }
 }

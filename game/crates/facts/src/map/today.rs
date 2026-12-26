@@ -139,7 +139,12 @@ impl Today {
 
     /// Records one body's footprint and the lanes of the road it shuts under `owner`, as `obstruct_tiles()` does
     /// one that is known by its tiles alone.
-    pub fn obstruct_body(&mut self, owner: BodyOwner, tiles_covered: &[Cell], lanes_shut: &ShutLanes) {
+    pub fn obstruct_body(
+        &mut self,
+        owner: BodyOwner,
+        tiles_covered: &[Cell],
+        lanes_shut: &ShutLanes,
+    ) {
         todo!()
     }
 

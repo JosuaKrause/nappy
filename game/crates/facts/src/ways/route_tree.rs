@@ -209,7 +209,6 @@ pub struct Branch {
     routes: Vec<Vec<Json>>,
 }
 
-
 /// What a probe to one calm area may not step on (`_is_barred()`), as grid nodes: the area's own ground, the cells
 /// of its streets (both sidewalks and the carriageway) and of its edge, and each of its junctions' boxes (node ->
 /// the box's index), with the keys of its streets.
@@ -229,4 +228,3 @@ pub struct AreaBars {
     /// True for the witness (`for_the_run()`): nothing is barred.
     is_open: bool,
 }
-

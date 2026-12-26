@@ -81,7 +81,12 @@ impl RunState {
     /// Record the outcome of the day. Returns true if the run continues. `spec` says what this day costs and
     /// settles, and an ordinary day is what no `spec` means.
     /// The old default of `spec`: `null`.
-    pub fn finish_day(&mut self, result: DayResult, spec: Option<&DaySpec>, news: &mut Vec<RunNews>) -> bool {
+    pub fn finish_day(
+        &mut self,
+        result: DayResult,
+        spec: Option<&DaySpec>,
+        news: &mut Vec<RunNews>,
+    ) -> bool {
         todo!()
     }
 

@@ -14,7 +14,7 @@ pub struct DayEvents {
     rows: Vec<EventPlan>,
     standing: Vec<EventPlan>,
     /// Calm block -> the rows spoiling it (`Array`EventPlan``), in plan order.
-    spoilers: CellSet,
+    spoilers: OrderedMap<Cell, Vec<PlanId>>,
     pursuits: i64,
 }
 

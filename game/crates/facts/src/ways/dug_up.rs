@@ -48,8 +48,7 @@ impl RoadDugUp {
 /// door's one body on each of the street's bands (`by_bands()`). Arithmetic only: it names no map and no row, and
 /// `SealPlanner` and `RegionPlanner` ask it.
 #[derive(Clone, Debug, PartialEq)]
-pub struct StreetSpread {
-}
+pub struct StreetSpread {}
 
 impl StreetSpread {
     /// The index in `by_bands()`'s answer of the body that stands on the road: the low sidewalk's first, the high

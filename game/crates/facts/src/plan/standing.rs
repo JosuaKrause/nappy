@@ -78,7 +78,12 @@ impl EventSave {
     /// The old default of `travelled`: `0.0`.
     /// The old default of `noticed_at`: `INF`.
     /// The old default of `behaviors`: `{}`.
-    pub fn new(age: f64, travelled: f64, noticed_at: f64, behaviors: OrderedMap<String, Json>) -> Self {
+    pub fn new(
+        age: f64,
+        travelled: f64,
+        noticed_at: f64,
+        behaviors: OrderedMap<String, Json>,
+    ) -> Self {
         todo!()
     }
 
@@ -149,6 +154,11 @@ impl DrawnBox {
 /// An event fresh in the world: no age, nothing traveled, and she not noticed yet (`noticed_at` is infinite).
 impl Default for EventSave {
     fn default() -> Self {
-        Self { age: 0.0, travelled: 0.0, noticed_at: f64::INFINITY, behaviors: OrderedMap::new() }
+        Self {
+            age: 0.0,
+            travelled: 0.0,
+            noticed_at: f64::INFINITY,
+            behaviors: OrderedMap::new(),
+        }
     }
 }

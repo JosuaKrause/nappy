@@ -34,7 +34,10 @@ impl CityDraft {
 
     /// The city as far as it is laid, to be asked.
     pub fn so_far(&self) -> CityNow<'_> {
-        CityNow { map: &self.map, today: &self.before_the_first_day }
+        CityNow {
+            map: &self.map,
+            today: &self.before_the_first_day,
+        }
     }
 
     /// The finished city, which nobody writes to again. Whatever follows from its facts is worked out here, the calm
@@ -192,7 +195,12 @@ impl CityDraft {
 
     /// Records the power station: the pair of blocks it stands over, the street its door opens onto and the
     /// sidewalk tiles in front of the door (`_power_station`, `_power_station_door_key`, `_power_station_door`).
-    pub fn record_power_station(&mut self, pair: CellRect, door_key: StreetId, door_rect: CellRect) {
+    pub fn record_power_station(
+        &mut self,
+        pair: CellRect,
+        door_key: StreetId,
+        door_rect: CellRect,
+    ) {
         todo!()
     }
 

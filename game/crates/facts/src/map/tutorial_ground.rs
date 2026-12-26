@@ -89,7 +89,12 @@ pub struct LessonWalk {
 }
 
 impl LessonWalk {
-    pub fn new(junctions: &[Cell], park_block: Cell, park_street_far: Cell, before: &LessonWalk) -> Self {
+    pub fn new(
+        junctions: &[Cell],
+        park_block: Cell,
+        park_street_far: Cell,
+        before: &LessonWalk,
+    ) -> Self {
         todo!()
     }
 

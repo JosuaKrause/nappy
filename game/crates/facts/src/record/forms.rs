@@ -4,8 +4,15 @@ use super::{Form, FormField, Written as W};
 
 /// Every form a file is written in, in the order of the chain.
 pub const RESULTS: [&Form; 9] = [
-    &CITY_FORM, &TODAY_FORM, &LESSON_WALK_FORM, &ROUTES_FORM, &REGION_PLAN_FORM, &FIRES_FORM, &CLOSURES_FORM,
-    &DAY_PLAN_FORM, &RUN_FORM,
+    &CITY_FORM,
+    &TODAY_FORM,
+    &LESSON_WALK_FORM,
+    &ROUTES_FORM,
+    &REGION_PLAN_FORM,
+    &FIRES_FORM,
+    &CLOSURES_FORM,
+    &DAY_PLAN_FORM,
+    &RUN_FORM,
 ];
 
 const fn field(name: &'static str, written: W, old: &'static str) -> FormField {
@@ -44,7 +51,11 @@ pub const BLOCK_LAYOUT_FORM: Form = Form {
         field("alley", W::Tiles, "alley_rect()"),
         field("passages", W::List(&W::Tiles), "passage_rects()"),
         field("monument", W::Tiles, "monument_rect()"),
-        field("monument_kind", W::Named("BlockLayout.Monument"), "monument()"),
+        field(
+            "monument_kind",
+            W::Named("BlockLayout.Monument"),
+            "monument()",
+        ),
     ],
 };
 
@@ -55,7 +66,11 @@ pub const FIXTURE_FORM: Form = Form {
     fields: &[
         field("kind", W::Named("Fixture.Kind"), "kind()"),
         field("tile", W::Tile, "tile()"),
-        field("street", W::Maybe(&W::Street), "_street, null where it stands in a junction's box"),
+        field(
+            "street",
+            W::Maybe(&W::Street),
+            "_street, null where it stands in a junction's box",
+        ),
     ],
 };
 
@@ -66,29 +81,65 @@ pub const CITY_FORM: Form = Form {
     fields: &[
         field("seed", W::Whole, "city_seed()"),
         field("size", W::Tile, "size_in_tiles()"),
-        field("tiles", W::Bytes, "_tiles, right after the generator is done"),
+        field(
+            "tiles",
+            W::Bytes,
+            "_tiles, right after the generator is done",
+        ),
         field("main_road", W::Whole, "main_road_corridor()"),
         field("home_block", W::Tile, "home_block_coordinate()"),
         field("home_rect", W::Tiles, "home_tile_rect()"),
         field("power_station", W::Tiles, "power_station_blocks()"),
-        field("power_station_door_street", W::Maybe(&W::Street), "_power_station_door_key, null where it is (-1, -1, -1)"),
+        field(
+            "power_station_door_street",
+            W::Maybe(&W::Street),
+            "_power_station_door_key, null where it is (-1, -1, -1)",
+        ),
         field("power_station_door", W::Tiles, "power_station_door_tiles()"),
-        field("block_plans", W::Pairs(&W::Tile, &W::Of(&BLOCK_PLAN_FORM)), "plans_by_block()"),
-        field("block_layouts", W::Pairs(&W::Tile, &W::Of(&BLOCK_LAYOUT_FORM)), "_block_layouts"),
+        field(
+            "block_plans",
+            W::Pairs(&W::Tile, &W::Of(&BLOCK_PLAN_FORM)),
+            "plans_by_block()",
+        ),
+        field(
+            "block_layouts",
+            W::Pairs(&W::Tile, &W::Of(&BLOCK_LAYOUT_FORM)),
+            "_block_layouts",
+        ),
         field("zones", W::Pairs(&W::Tile, &W::Tiles), "_zone_rects"),
-        field("precincts", W::List(&W::List(&W::Whole)), "precinct_stretches(), each its four numbers x, y, z, w"),
+        field(
+            "precincts",
+            W::List(&W::List(&W::Whole)),
+            "precinct_stretches(), each its four numbers x, y, z, w",
+        ),
         field("absent_streets", W::List(&W::Street), "_absent_segments"),
-        field("built_over", W::Pairs(&W::Street, &W::Tiles), "streets_built_over()"),
+        field(
+            "built_over",
+            W::Pairs(&W::Street, &W::Tiles),
+            "streets_built_over()",
+        ),
         field("big_buildings", W::List(&W::Tiles), "big_building_pairs()"),
         field("building_lots", W::List(&W::Tiles), "building_lots()"),
         field("front_yards", W::List(&W::Tiles), "front_yard_lots()"),
         field("alleys", W::List(&W::Tiles), "alley_lots()"),
         field("squares", W::List(&W::Tiles), "square_lots()"),
         field("courtyards", W::List(&W::Tiles), "courtyard_lots()"),
-        field("region_of_junction", W::List(&W::Whole), "_region_of_junction"),
+        field(
+            "region_of_junction",
+            W::List(&W::Whole),
+            "_region_of_junction",
+        ),
         field("region_has_calm", W::List(&W::YesNo), "region_has_calm()"),
-        field("boundary_wall_at_a", W::Pairs(&W::Street, &W::YesNo), "_boundary_wall_at_a"),
-        field("fixtures", W::List(&W::Of(&FIXTURE_FORM)), "fixtures().of_kind() of each FixtureKinds.laid(), one kind after the other"),
+        field(
+            "boundary_wall_at_a",
+            W::Pairs(&W::Street, &W::YesNo),
+            "_boundary_wall_at_a",
+        ),
+        field(
+            "fixtures",
+            W::List(&W::Of(&FIXTURE_FORM)),
+            "fixtures().of_kind() of each FixtureKinds.laid(), one kind after the other",
+        ),
         field("posts", W::List(&W::Tile), "post_tiles()"),
         field("diagnostics", W::List(&W::Text), "recipe_diagnostics()"),
     ],
@@ -103,13 +154,25 @@ pub const TODAY_FORM: Form = Form {
         field("calm_blocks", W::List(&W::Tile), "calm_blocks_now()"),
         field("playgrounds", W::List(&W::Tiles), "playground_rects()"),
         field("shut_calm", W::List(&W::Tile), "shut_calm()"),
-        field("fenced_park", W::Maybe(&W::Tile), "fenced_park_block(), null where it is (-1, -1)"),
+        field(
+            "fenced_park",
+            W::Maybe(&W::Tile),
+            "fenced_park_block(), null where it is (-1, -1)",
+        ),
         field("fenced_park_act", W::Whole, "fenced_park_act()"),
         field("shut_tiles", W::List(&W::Tile), "_shut_tiles"),
         field("fenced_tiles", W::List(&W::Tile), "_fenced_tiles"),
         field("closed_tiles", W::List(&W::Tile), "closed_tile_set()"),
-        field("soft_sealed_tiles", W::List(&W::Tile), "soft_sealed_tiles()"),
-        field("held", W::Pairs(&W::Street, &W::Whole), "held_streets()._reasons, the mask of HeldStreets.Why"),
+        field(
+            "soft_sealed_tiles",
+            W::List(&W::Tile),
+            "soft_sealed_tiles()",
+        ),
+        field(
+            "held",
+            W::Pairs(&W::Street, &W::Whole),
+            "held_streets()._reasons, the mask of HeldStreets.Why",
+        ),
         field("closure_tree_pits", W::List(&W::Tile), "_closure_tree_pits"),
         field("seal_tree_pits", W::List(&W::Tile), "_seal_tree_pits"),
     ],
@@ -130,7 +193,11 @@ pub const MOUTH_FORM: Form = Form {
     name: "mouth",
     old: "TutorialRoute",
     fields: &[
-        field("street", W::Maybe(&W::Street), "the segment's key(), null for an alley"),
+        field(
+            "street",
+            W::Maybe(&W::Street),
+            "the segment's key(), null for an alley",
+        ),
         field("tiles", W::Tiles, "the mouth's rect"),
         field("inward", W::Tile, "the way into it"),
     ],
@@ -179,8 +246,16 @@ pub const LESSON_WALK_FORM: Form = Form {
         field("units", W::List(&W::Of(&UNIT_FORM)), "_units"),
         field("slots", W::List(&W::Of(&SLOT_FORM)), "lesson_slots()"),
         field("bend", W::Maybe(&W::Of(&BEND_FORM)), "bend()"),
-        field("side_street_mouths", W::List(&W::Of(&MOUTH_FORM)), "side_street_mouths()"),
-        field("alley_mouths", W::List(&W::Of(&MOUTH_FORM)), "alley_mouths()"),
+        field(
+            "side_street_mouths",
+            W::List(&W::Of(&MOUTH_FORM)),
+            "side_street_mouths()",
+        ),
+        field(
+            "alley_mouths",
+            W::List(&W::Of(&MOUTH_FORM)),
+            "alley_mouths()",
+        ),
         field("kept_ground", W::List(&W::Tile), "kept_ground()"),
     ],
 };
@@ -201,7 +276,11 @@ pub const CORRIDOR_FORM: Form = Form {
     old: "Corridor",
     fields: &[
         field("node_depth", W::Bytes, "_node_depth"),
-        field("segment_depth", W::Pairs(&W::Street, &W::Whole), "_segment_depth"),
+        field(
+            "segment_depth",
+            W::Pairs(&W::Street, &W::Whole),
+            "_segment_depth",
+        ),
         field("gaps", W::List(&W::Street), "_gaps"),
         field("junctions", W::List(&W::Tile), "route_junctions()"),
         field("home_street", W::Maybe(&W::Street), "street_it_starts_in()"),
@@ -214,8 +293,16 @@ pub const ROUTES_FORM: Form = Form {
     old: "RouteTree",
     fields: &[
         field("branches", W::List(&W::Of(&BRANCH_FORM)), "branches()"),
-        field("parents", W::Pairs(&W::Tile, &W::Maybe(&W::Tile)), "_parent"),
-        field("branches_of_cell", W::Pairs(&W::Tile, &W::List(&W::Whole)), "_colours"),
+        field(
+            "parents",
+            W::Pairs(&W::Tile, &W::Maybe(&W::Tile)),
+            "_parent",
+        ),
+        field(
+            "branches_of_cell",
+            W::Pairs(&W::Tile, &W::List(&W::Whole)),
+            "_colours",
+        ),
         field("home_cells", W::List(&W::Tile), "_home"),
         field("home_street", W::Maybe(&W::Street), "street_it_starts_in()"),
         field("streets", W::List(&W::Street), "streets_on_the_walk()"),
@@ -241,7 +328,11 @@ pub const PLAN_FORM: Form = Form {
         field("is_a_seal", W::YesNo, "_is_a_seal"),
         field("permanent", W::YesNo, "_permanent"),
         field("kept_in_the_world", W::YesNo, "is_kept_in_the_world()"),
-        field("gate", W::Maybe(&W::Whole), "the place of gate() in the list gates, null where it has none"),
+        field(
+            "gate",
+            W::Maybe(&W::Whole),
+            "the place of gate() in the list gates, null where it has none",
+        ),
         field("mast_id", W::Text, "mast_id()"),
         field("silenced", W::YesNo, "is_silenced()"),
         field("repeat_every", W::Bits, "_repeat_every"),
@@ -286,8 +377,16 @@ pub const FIRES_FORM: Form = Form {
     name: "fires",
     old: "FireStreets",
     fields: &[
-        field("may_burn", W::List(&W::Street), "the keys may_burn_on() says yes to, in the order kept"),
-        field("kept_open", W::List(&W::Street), "the keys keeps_open() says yes to, in the order kept"),
+        field(
+            "may_burn",
+            W::List(&W::Street),
+            "the keys may_burn_on() says yes to, in the order kept",
+        ),
+        field(
+            "kept_open",
+            W::List(&W::Street),
+            "the keys keeps_open() says yes to, in the order kept",
+        ),
     ],
 };
 
@@ -312,8 +411,16 @@ pub const CLOSURE_FORM: Form = Form {
     old: "RoadClosure",
     fields: &[
         field("kind", W::Named("RoadClosure.Kind"), "kind()"),
-        field("street", W::Maybe(&W::Street), "street_key(), null for a park's"),
-        field("fence", W::Maybe(&W::Of(&FENCE_FORM)), "the ParkClosure itself"),
+        field(
+            "street",
+            W::Maybe(&W::Street),
+            "street_key(), null for a park's",
+        ),
+        field(
+            "fence",
+            W::Maybe(&W::Of(&FENCE_FORM)),
+            "the ParkClosure itself",
+        ),
     ],
 };
 
@@ -321,22 +428,33 @@ pub const CLOSURE_FORM: Form = Form {
 pub const CLOSURES_FORM: Form = Form {
     name: "closures",
     old: "DayStreets",
-    fields: &[
-        field("closures", W::List(&W::Of(&CLOSURE_FORM)), "closures()"),
-    ],
+    fields: &[field(
+        "closures",
+        W::List(&W::Of(&CLOSURE_FORM)),
+        "closures()",
+    )],
 };
 
-/// A day's plan: the seals, the regions' bodies and the rows, in the order the old manager holds them.
+/// A day's plan. `plans` holds the catalogue's rows, then the seals, the walls' bodies and the doors' bodies, as the old
+/// planner puts them together.
 pub const DAY_PLAN_FORM: Form = Form {
     name: "day-plan",
     old: "DayPlanner.Plan",
     fields: &[
         field("plans", W::List(&W::Of(&PLAN_FORM)), "placements()"),
-        field("gates", W::List(&W::Of(&GATE_FORM)), "the day's region plan's gate_states()"),
+        field(
+            "gates",
+            W::List(&W::Of(&GATE_FORM)),
+            "the day's region plan's gate_states()",
+        ),
         field("doors", W::List(&W::Place), "doors()"),
         field("belongs_to_a_day", W::YesNo, "belongs_to_a_day()"),
         field("calm_blocks", W::List(&W::Tile), "calm().blocks()"),
-        field("calm_rects", W::List(&W::Tiles), "calm().rect_of() of each of them"),
+        field(
+            "calm_rects",
+            W::List(&W::Tiles),
+            "calm().rect_of() of each of them",
+        ),
         field("used", W::List(&W::Tile), "calm().used()"),
         field("besides", W::Tile, "calm().besides()"),
         field("spoiled", W::List(&W::Tiles), "spoiled()"),
@@ -347,7 +465,9 @@ pub const DAY_PLAN_FORM: Form = Form {
 pub const RUN_FORM: Form = Form {
     name: "run",
     old: "RunState",
-    fields: &[
-        field("data", W::Text, "JSON.stringify(run_parts().run_data())"),
-    ],
+    fields: &[field(
+        "data",
+        W::Text,
+        "JSON.stringify(run_parts().run_data())",
+    )],
 };

@@ -48,7 +48,15 @@ impl BodyStance {
     /// Not asked for directly: `of()` and `of_plan()` are how a stance is made.
     /// The old default of `tile_grid`: `null`.
     /// The old default of `street_lattice`: `null`.
-    pub fn new(row: &EventDef, center: Vec2, vertical: bool, side_on: bool, facing: Vec2, tile_grid: Option<&TileGrid>, street_lattice: Option<&StreetLattice>) -> Self {
+    pub fn new(
+        row: &EventDef,
+        center: Vec2,
+        vertical: bool,
+        side_on: bool,
+        facing: Vec2,
+        tile_grid: Option<&TileGrid>,
+        street_lattice: Option<&StreetLattice>,
+    ) -> Self {
         todo!()
     }
 

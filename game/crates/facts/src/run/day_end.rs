@@ -143,8 +143,7 @@ impl DayEnd {
 /// (`DayDirector` does), so every rule here is checked on plain values (`tests/test_loss_cause.gd`). The cause is
 /// `""` for a win or a timeout, whose results already say everything.
 #[derive(Clone, Debug, PartialEq)]
-pub struct LossCause {
-}
+pub struct LossCause {}
 
 impl LossCause {
     /// The cause of a day that ended with `result`. `hard_fail_reason` and `struck_by` are read only for a hard-
@@ -152,7 +151,12 @@ impl LossCause {
     /// The old default of `hard_fail_reason`: `""`.
     /// The old default of `struck_by`: `""`.
     /// The old default of `landed_by_group`: `{}`.
-    pub fn of(result: DayResult, hard_fail_reason: &str, struck_by: &str, landed_by_group: &CellSet) -> String {
+    pub fn of(
+        result: DayResult,
+        hard_fail_reason: &str,
+        struck_by: &str,
+        landed_by_group: &OrderedMap<String, f64>,
+    ) -> String {
         todo!()
     }
 

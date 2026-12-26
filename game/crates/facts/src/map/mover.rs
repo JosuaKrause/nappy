@@ -55,6 +55,19 @@ impl Mover {
     /// (`put_down()`), and by nobody who walks.
     pub const BODIES_THAT_STAY: i64 = 512;
 
+    /// Every layer kept in the day's records rather than read off the ground itself.
+    pub const ON_RECORD: i64 = Self::TODAY
+        | Self::LANES_UP
+        | Self::LANES_ACROSS
+        | Self::WALKER_GROUND
+        | Self::BODIES_THAT_STAY;
+
+    /// The layers a mover already inside of may leave.
+    pub const LEFT_FROM_INSIDE: i64 = Self::TODAY | Self::WALKER_GROUND | Self::BODIES_THAT_STAY;
+
+    /// What stands today: closed ground, soft seals and bodies.
+    pub const TODAY: i64 = Self::CLOSED | Self::SOFT_SEALS | Self::BODIES;
+
     /// The old default of `layers`: `GROUND | POSTS`.
     /// The old default of `body_radius`: `0.0`.
     pub fn new(layers: i64, body_radius: f64) -> Self {
@@ -218,7 +231,13 @@ impl BlockedLayer {
     /// hands back later. Re-recording the same owner replaces its old tiles, so a body that moved or a plan
     /// recorded again on a second day cannot leave tiles behind. One that `gives_way` goes from under a figure put
     /// down on it, so whoever chooses the figure's place overlooks it (`Mover.put_down()`).
-    pub fn obstruct(&mut self, owner: BodyOwner, tiles: &[Cell], shut: Option<&ShutLanes>, gives_way: bool) {
+    pub fn obstruct(
+        &mut self,
+        owner: BodyOwner,
+        tiles: &[Cell],
+        shut: Option<&ShutLanes>,
+        gives_way: bool,
+    ) {
         todo!()
     }
 
