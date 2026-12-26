@@ -3,7 +3,7 @@
 **What it shows:** the line a page opened with `?starttimes=1` puts up, and its figures in headless
 Chrome on the exported release candidate build, with and without the limits of the move's gate 1.
 
-**Source:** commit `8c2f02df6f03b3f38eb99103ab248e0fec68724f`, exported with `CHANNEL=rc
+**Source:** commit `8c2f02df6f03b3f38eb99103ab248e0fec68724f` (`refs/pull/2920/head` holds it), exported with `CHANNEL=rc
 tools/export-web.sh`, served from the same computer with the engine's and the game's files gzipped.
 Chrome 159 headless with its graphics drawn by the processor, the cache off, the counter's script
 blocked. The limits where named: 10 Mbit/s each way with no added latency, and the processor slowed
