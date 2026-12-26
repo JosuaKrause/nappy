@@ -6,6 +6,7 @@
 //! once, when the house is put up** ([`House::settle`]); a day changes only its [`HouseToday`].
 
 mod dressed;
+mod falls;
 mod sheets;
 
 pub(crate) use dressed::{Dressed, Piece, VENT_ROTOR, VENT_ROTOR_B};
@@ -15,6 +16,7 @@ use crate::stone::{self, Look, Stone, window_at};
 use base::hash::{Hashed, hash_list, hash_text};
 use base::{BlockPurpose, Cell, CellRect, FrontGrid, GroundShape, Random, Rect, Vec2, floats};
 use ports::{HungNow, WindowPlace, Windows, WindowsAsk};
+use rows::WallFall;
 use rows::city_kit::{Cage, WindowLook};
 use rows::{PictureSizes, room_moves};
 use std::ops::Range;
@@ -166,6 +168,8 @@ pub(crate) struct HouseToday {
     pub(crate) day: i64,
     /// The bay of the neighbor's window that is boarded up, on the top floor.
     pub(crate) neighbor_window: Option<i64>,
+    /// The wall of this house that lies in the street.
+    pub(crate) fall: Option<WallFall>,
     pub(crate) hung: HungNow,
 }
 
@@ -190,6 +194,8 @@ pub(crate) struct House {
     shops: Vec<Shop>,
     escapes: Vec<Escape>,
     door_bay: Option<i64>,
+    /// The pier, by the bay east of it, about which its front may fall one day.
+    falls_at: Option<i64>,
     /// By window, floor by floor from the ground: what lights it, and how late in the run it breaks.
     lights: Vec<f64>,
     wear: Vec<f64>,
@@ -232,6 +238,7 @@ impl House {
             shops: Vec::new(),
             escapes: Vec::new(),
             door_bay: None,
+            falls_at: None,
             lights: Vec::new(),
             wear: Vec::new(),
             dealt: Vec::new(),
@@ -242,6 +249,7 @@ impl House {
                 condition: Condition::LivedIn,
                 day: 1,
                 neighbor_window: None,
+                fall: None,
                 hung: HungNow::default(),
             },
         }
@@ -271,7 +279,9 @@ impl House {
     ) {
         self.build_the_stone();
         self.roll_the_front();
-        self.door_bay = door_bay_from(self.bays(), &self.open_bays(), &mut self.stream("door:"));
+        let mut for_the_door = self.open_bays();
+        for_the_door.retain(|bay| !self.is_kept_bare(*bay));
+        self.door_bay = door_bay_from(self.bays(), &for_the_door, &mut self.stream("door:"));
         self.deal_the_windows(number, to_the_west, windows);
         let interior = self.roof_interior();
         self.units = roof_units::rolled(self.district, interior, &mut self.stream("roof:"), sizes);
@@ -642,9 +652,10 @@ impl House {
         }
     }
 
-    /// Whether an escape beginning at this bay has no other house's roof under it.
+    /// Whether an escape beginning at this bay has no other house's roof under it and hangs over no bay the front may fall at.
     fn an_escape_hangs_clear_at(&self, first: i64) -> bool {
-        (first..first + ESCAPE_BAYS).all(|bay| self.bay_is_uncovered(bay))
+        (first..first + ESCAPE_BAYS)
+            .all(|bay| self.bay_is_uncovered(bay) && !self.is_kept_bare(bay))
     }
 
     fn is_behind_an_escape(&self, bay: i64, level: i64) -> bool {
