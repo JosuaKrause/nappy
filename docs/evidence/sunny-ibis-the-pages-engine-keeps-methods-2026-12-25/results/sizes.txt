@@ -1,0 +1,4 @@
+stock engine: 29130361 bytes, 7179350 with gzip -9 -n, sha256 18b82d38b7a12f1b55021ac7df5e7234068208085b4fb12d064c47d0d0024f6b
+kept before the mend: 29131289 bytes, 7180216 with gzip -9 -n, sha256 6da24f11c346174b1d6913587a27992c5c55d32008e506cfc0ab200f0cad1977
+hot (on kept before the mend): 29152105 bytes, 7187323 with gzip -9 -n, sha256 0939edb7d04a2f678f14c022fbcf023926c1b0d6675bf49a8861ab554f0bac65
+mended, the patch built in: 29131497 bytes, 7178598 with gzip -9 -n, sha256 49a129e705365a20d5f1c893f087c052ea38841c6dd858f13001e6ca145de446

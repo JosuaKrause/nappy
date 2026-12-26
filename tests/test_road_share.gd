@@ -16,7 +16,7 @@ func _car(at: Vector2, heading: Vector2) -> RoadShare.Car:
 
 ## The way of one that drives on for 300 px from where it is.
 func _straight() -> DrivenWay:
-	var way := DrivenWay.new()
+	var way := DrivenWay.new(_ground())
 	way.goes_straight(Vector2.ZERO, Vector2.RIGHT, 300.0)
 	return way
 
@@ -25,7 +25,7 @@ func _ground() -> VehicleFootprint:
 
 func _told(cars: Array[RoadShare.Car], held := {}) -> RoadShare:
 	var share := RoadShare.new()
-	share.asks(_car(Vector2.ZERO, Vector2.RIGHT), _straight(), _ground())
+	share.asks(_car(Vector2.ZERO, Vector2.RIGHT), _straight())
 	share.tell(cars, held)
 	return share
 
@@ -34,32 +34,32 @@ func _test_the_room_along_a_straight_way(t: TestRunner) -> void:
 	var car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
 	for vertical: bool in [false, true]:
 		var on := Vector2.DOWN if vertical else Vector2.RIGHT
-		var way := DrivenWay.new()
+		var way := DrivenWay.new(truck)
 		way.goes_straight(Vector2.ZERO, on, 500.0)
 		var here := "up the screen" if vertical else "across it"
 		var bumpers := truck.half_length(vertical) + car.half_length(vertical)
 		var before := _told([_car(on * 300.0, on)] as Array[RoadShare.Car])
-		t.close_to(before.room_along(way, truck, 500.0), 300.0 - bumpers, "%s it gets to the bumper of the car before it" % here, 0.01)
+		t.close_to(before.room_along(way, 500.0), 300.0 - bumpers, "%s it gets to the bumper of the car before it" % here, 0.01)
 		var lane := on.orthogonal() * (64.0 if vertical else 48.0)
-		t.check(_told([_car(on * 300.0 + lane, -on)] as Array[RoadShare.Car]).room_along(way, truck, 500.0) == INF,
+		t.check(_told([_car(on * 300.0 + lane, -on)] as Array[RoadShare.Car]).room_along(way, 500.0) == INF,
 				"%s a car in the other lane is no matter" % here)
-		t.check(_told([_car(-on * (bumpers - 4.0), on)] as Array[RoadShare.Car]).room_along(way, truck, 500.0) == INF,
+		t.check(_told([_car(-on * (bumpers - 4.0), on)] as Array[RoadShare.Car]).room_along(way, 500.0) == INF,
 				"%s nor is the one behind it" % here)
-		t.check(before.room_along(way, truck, 100.0) == INF, "%s nor one further off than it looks" % here)
+		t.check(before.room_along(way, 100.0) == INF, "%s nor one further off than it looks" % here)
 
 ## Round a corner it is asked place by place: a car straight ahead that the way turns off from is no matter, and one in the
 ## street it turns into is.
 func _test_the_room_round_a_turn(t: TestRunner) -> void:
 	var truck := VehicleFootprint.of(TRUCK)
-	var way := DrivenWay.new()
+	var way := DrivenWay.new(truck)
 	way.goes_straight(Vector2.ZERO, Vector2.RIGHT, 100.0)
 	for i in 60:
 		var angle := minf(i * 0.05, PI * 0.5)
 		way.passes(Vector2(100.0, 0.0) + Vector2(sin(angle), 1.0 - cos(angle)) * 80.0 + Vector2.DOWN * maxf(0.0, i - 32) * 4.0,
 				Vector2.from_angle(angle))
-	t.check(_told([_car(Vector2(400.0, 0.0), Vector2.LEFT)] as Array[RoadShare.Car]).room_along(way, truck, 400.0) == INF,
+	t.check(_told([_car(Vector2(400.0, 0.0), Vector2.LEFT)] as Array[RoadShare.Car]).room_along(way, 400.0) == INF,
 			"a car straight on past the corner is no matter")
-	var room := _told([_car(Vector2(180.0, 230.0), Vector2.DOWN)] as Array[RoadShare.Car]).room_along(way, truck, 400.0)
+	var room := _told([_car(Vector2(180.0, 230.0), Vector2.DOWN)] as Array[RoadShare.Car]).room_along(way, 400.0)
 	t.check(room > 100.0 and room < 300.0, "one in the street it turns into it meets on its arc (%.0f)" % room)
 
 func _test_who_is_in_the_way_in_a_box(t: TestRunner) -> void:
@@ -74,7 +74,7 @@ func _test_what_was_told_is_let_go(t: TestRunner) -> void:
 	var share := RoadShare.new()
 	var half := VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_extents(Vector2.RIGHT)
 	t.check(not share.is_asked() and share.is_clear_of_it(Vector2.ZERO, Vector2.RIGHT, half, 8.0), "nobody asks at first")
-	share.asks(_car(Vector2.ZERO, Vector2.RIGHT), _straight(), _ground())
+	share.asks(_car(Vector2.ZERO, Vector2.RIGHT), _straight())
 	t.check(not share.is_clear_of_it(Vector2(-2.0 * half.x - 6.0, 0.0), Vector2.RIGHT, half, 8.0)
 			and share.is_clear_of_it(Vector2(-2.0 * half.x - 9.0, 0.0), Vector2.RIGHT, half, 8.0)
 			and share.is_clear_of_it(Vector2(0.0, 48.0), Vector2.RIGHT, half, 8.0), "no car is set down on the one that asks, nor right behind it")
@@ -93,7 +93,7 @@ func _test_the_road_it_is_about_to_drive(t: TestRunner) -> void:
 	var half := _ground().half_extents(Vector2.RIGHT)
 	var at_a_curb := Vector2(200.0, 50.0)
 	t.check(not share.comes_over(at_a_curb, Vector2.UP), "with nobody coming the road is anybody's")
-	share.asks(_car(Vector2.ZERO, Vector2.RIGHT), _straight(), _ground())
+	share.asks(_car(Vector2.ZERO, Vector2.RIGHT), _straight())
 	t.check(not share.is_clear_of_it(Vector2(250.0, 0.0), Vector2.RIGHT, half, 8.0), "no car is set down in its lane before it")
 	t.check(share.is_clear_of_it(Vector2(250.0, 48.0), Vector2.LEFT, half, 8.0), "the lane beside it stays the crowd's")
 	t.check(share.is_clear_of_it(Vector2(300.0 + 2.0 * half.x + 1.0, 0.0), Vector2.RIGHT, half, 8.0), "and so does the road past where it goes")

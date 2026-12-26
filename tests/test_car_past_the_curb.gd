@@ -91,8 +91,8 @@ func _cars_go_by(t: TestRunner, map: CityMap, vertical: bool, goes: Goes, back: 
 		for car in cars:
 			if has_passed.has(car):
 				continue
-			went.nearest = minf(went.nearest, touch.gap(car.position, car.heading(), her.ground()))
-			if car.heading().dot(forward) > 0.99 and touch.is_past(car.position, car.heading(), her.ground()):
+			went.nearest = minf(went.nearest, touch.there(car.position, car.heading()).gap(her.ground()))
+			if car.heading().dot(forward) > 0.99 and touch.there(car.position, car.heading()).is_past(her.ground()):
 				has_passed[car] = true
 		if has_passed.size() == CARS:
 			break
@@ -134,7 +134,7 @@ func _she_runs_up_on_it(t: TestRunner, map: CityMap, vertical: bool, behind: flo
 		her.reset_at(her.global_position + going * TICK, forward)
 		her.velocity = going
 		crowd._physics_process(TICK)
-		if not runs and touch.is_past(car.position, car.heading(), her.ground()):
+		if not runs and touch.there(car.position, car.heading()).is_past(her.ground()):
 			took = tick * TICK
 			break
 	crowd.use_player(null)

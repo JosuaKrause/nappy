@@ -469,6 +469,9 @@ class BuildScratchTests(unittest.TestCase):
         for name in ("godot", "emsdk"):
             source = self.root / name
             source.mkdir()
+            if name == "godot":
+                (source / "engine.cpp").write_text("one\ntwo\nthree\n")
+                (source / "object.h").write_text("\tvirtual Variant callp(const StringName &p_method);\n")
             if name == "emsdk":
                 installer = source / "emsdk"
                 installer.write_text("#!/bin/sh\nexit 0\n")
@@ -502,6 +505,17 @@ class BuildScratchTests(unittest.TestCase):
         file.write_text(content)
         file.chmod(0o755)
 
+    def name_a_patch(self, removed: str, name: str = "godot-1.0-fixture.patch", pin: str | None = None) -> None:
+        """Names an engine patch in pins.env that takes `removed` for the source's second line."""
+        config = self.repo / "tools/web-template"
+        (config / "patches").mkdir()
+        (config / "patches" / "callp-overrides.txt").write_text("# known\n1 object.h\n")
+        patch = config / "patches" / name
+        patch.write_text(f"--- a/engine.cpp\n+++ b/engine.cpp\n@@ -1,3 +1,3 @@\n one\n-{removed}\n+patched\n three\n")
+        pin = pin or hashlib.sha256(patch.read_bytes()).hexdigest()
+        with (config / "pins.env").open("a") as pins:
+            pins.write(f"GODOT_VERSION=1.0\nENGINE_PATCH={name}\nENGINE_PATCH_SHA256={pin}\n")
+
     def build(self, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run([str(self.script), *args], env=self.env, capture_output=True, text=True, check=False)
 
@@ -520,6 +534,46 @@ class BuildScratchTests(unittest.TestCase):
         self.assertIn("scratch retained", result.stderr)
         self.assertTrue(list((self.repo / "build/web-template-work").iterdir()))
         self.assertFalse((self.repo / "build/web-template/.build-lock").exists())
+
+    def test_the_engine_patch_is_on_the_source_that_is_built(self) -> None:
+        self.name_a_patch("two")
+        self.env["FIXTURE_BUILD_FAIL"] = "1"  # The failed build keeps its source, which shows what was built.
+        self.assertNotEqual(self.build().returncode, 0)
+        (source,) = (self.repo / "build/web-template-work").glob("*/godot/engine.cpp")
+        self.assertEqual(source.read_text(), "one\npatched\nthree\n")
+        del self.env["FIXTURE_BUILD_FAIL"]
+        retry = self.build()
+        self.assertEqual(retry.returncode, 0, retry.stdout + retry.stderr)
+
+    def test_an_engine_patch_that_does_not_go_on_builds_nothing(self) -> None:
+        self.name_a_patch("another line")
+        for _attempt in range(2):
+            result = self.build()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("does not go on cleanly", result.stderr)
+        self.assertFalse((self.repo / "build/web-template/template.zip").exists())
+
+    def test_an_engine_patch_other_than_the_pinned_one_is_refused_in_every_mode(self) -> None:
+        self.name_a_patch("two", pin="0" * 64)
+        for args in ((), ("--key",), ("--verify",)):
+            result = self.build(*args)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("not the one pins.env names", result.stderr)
+        self.assertFalse((self.repo / "build").exists())
+
+    def test_a_class_with_a_callp_the_patch_does_not_know_builds_nothing(self) -> None:
+        self.name_a_patch("two")
+        (self.repo / "tools/web-template/patches/callp-overrides.txt").write_text("# known\n1 another.h\n")
+        result = self.build()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("a callp() of their own are not those", result.stderr)
+        self.assertFalse((self.repo / "build/web-template/template.zip").exists())
+
+    def test_an_engine_patch_for_another_godot_is_refused(self) -> None:
+        self.name_a_patch("two", name="godot-0.9-fixture.patch")
+        result = self.build()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("is not written for Godot 1.0", result.stderr)
 
     def test_existing_lock_is_not_removed(self) -> None:
         lock = self.repo / "build/web-template/.build-lock"
