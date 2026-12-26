@@ -147,12 +147,15 @@ pub fn trace_halo(glow: HaloNow, number: u32, from: usize, list: &mut DrawList) 
             let Some(what) = traced(&list.drawn()[line], by) else {
                 continue;
             };
-            let feet = list.drawn()[line].feet;
-            list.add(
-                Drawn::new(Layer::Halo, feet, what)
+            let Drawn {
+                feet, is_smooth, ..
+            } = list.drawn()[line];
+            list.add(Drawn {
+                is_smooth,
+                ..Drawn::new(Layer::Halo, feet, what)
                     .tinted(tint)
-                    .shining(Shine::Halo(number)),
-            );
+                    .shining(Shine::Halo(number))
+            });
         }
     }
 }

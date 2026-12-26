@@ -18,6 +18,8 @@ pub(crate) enum Way {
     Flat = 4,
     /// The harbor's picture, whose colors come times their cover.
     Water = 5,
+    /// [`Way::Outline`] of a picture that is read smooth.
+    SmoothOutline = 6,
 }
 
 /// Added to a [`Way`]: `quad.vert` and `pictures.frag` read them.
@@ -70,7 +72,7 @@ impl Pen {
     /// Lays one quad over what is on the canvas. A call ends only where a seventeenth picture would have to be read.
     pub(crate) fn lay(&mut self, quad: &Quad, from: Option<CardTexture>, work: &mut CardWork) {
         let read = from.map_or(0, |texture| self.read_of(texture, work));
-        self.is_mixed |= matches!(quad.way, Way::Smooth | Way::Water);
+        self.is_mixed |= matches!(quad.way, Way::Smooth | Way::Water | Way::SmoothOutline);
         write(quad, read, work);
     }
 

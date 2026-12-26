@@ -237,10 +237,9 @@ fn program(gl: &Gl, name: &str, vertex: &str, fragment: &str) -> Told<Program> {
         let shader = gl.create_shader(kind).ok_or_else(|| none("shader"))?;
         gl.shader_source(&shader, text);
         gl.compile_shader(&shader);
-        if let Some(log) = gl
-            .get_shader_info_log(&shader)
-            .filter(|log| !log.trim().is_empty())
-        {
+        // A card may say something of a program it takes: only one it did not take is a fault.
+        if gl.get_shader_parameter(&shader, Gl::COMPILE_STATUS) != JsValue::TRUE {
+            let log = gl.get_shader_info_log(&shader).unwrap_or_default();
             return Err(JsValue::from_str(&format!("{name}: {log}")));
         }
         gl.attach_shader(&program, &shader);

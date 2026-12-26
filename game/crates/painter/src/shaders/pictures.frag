@@ -16,7 +16,7 @@ uniform highp sampler2D read4, read5, read6, read7, read8, read9, read10, read11
 out vec4 color;
 
 // The ways of `pen.rs`.
-const uint BY_THE_PX = 0u, SMOOTH = 1u, BY_NUMBER = 2u, OUTLINE = 3u, FLAT = 4u, WATER = 5u;
+const uint BY_THE_PX = 0u, SMOOTH = 1u, BY_NUMBER = 2u, OUTLINE = 3u, FLAT = 4u, WATER = 5u, SMOOTH_OUTLINE = 6u;
 const uint LIGHT = 16u;
 const uint CUT = 64u;
 
@@ -91,6 +91,8 @@ void main() {
 #ifdef MIXED
 	} else if (how == SMOOTH) {
 		seen = smoothly(inside);
+	} else if (how == SMOOTH_OUTLINE) {
+		seen.a = smoothly(inside).a;
 #endif
 	} else if (how == BY_NUMBER) {
 		int number = int(round(px(ivec2(floor(inside))).r * 255.0));

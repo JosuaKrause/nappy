@@ -5,11 +5,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 
-const USAGE = `usage: draw.mjs BUILT ROOT OUT CHROME [PROFILE]
+const USAGE = `usage: draw.mjs [--card] BUILT ROOT OUT CHROME [PROFILE]
 BUILT holds what wasm-bindgen wrote, ROOT is the checkout, OUT gets N.png and told.txt. PROFILE is a folder of Chrome's own.
-compare.sh calls it.`;
+The pictures are drawn by software, or with --card by the graphics card. compare.sh calls it.`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(USAGE); process.exit(0); }
+const card = args[0] === '--card' && args.shift() !== undefined;
 if (args.length < 4 || args.length > 5 || args.some(arg => arg.startsWith('-'))) { console.error(USAGE); process.exit(2); }
 const [built, root, out, chrome, profile] = args;
 
@@ -32,9 +33,11 @@ try {
   page.add_noise(await bitmap('/root/assets/shaders/harbor_noise.png'));
   const gl = canvas.getContext('webgl2');
   for (let n = 0, told; (told = page.draw(n)) !== undefined; n++) {
+    // Asked for before anything is waited for: a canvas drawn by a card is empty once the browser has shown it.
+    const picture = new Promise(done => canvas.toBlob(done));
     const fault = gl.getError();
     await tell('scene ' + n + ': ' + told + (fault ? ', WebGL fault ' + fault : ''));
-    await fetch('/picture/' + n, { method: 'POST', body: await new Promise(done => canvas.toBlob(done)) });
+    await fetch('/picture/' + n, { method: 'POST', body: await picture });
   }
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   await tell('drawn by ' + gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
@@ -45,7 +48,7 @@ try {
     let from = performance.now(); page.paint_only(1000); const painting = (performance.now() - from) / 1000;
     from = performance.now(); page.again(10); const handing = (performance.now() - from) / 10; wait();
     const whole = (performance.now() - from) / 10;
-    await tell('2000 pictures, ' + told + ': painter ' + painting.toFixed(3) + ' ms, with the calls to WebGL ' + handing.toFixed(3) + ' ms, drawn by software ' + whole.toFixed(2) + ' ms');
+    await tell('2000 pictures, ' + told + ': painter ' + painting.toFixed(3) + ' ms, with the calls to WebGL ' + handing.toFixed(3) + ' ms, until drawn ' + whole.toFixed(2) + ' ms');
   }
 } catch (fault) { await tell('FAULT ' + (fault.stack || fault)); }
 await fetch('/done', { method: 'POST' });
@@ -74,8 +77,8 @@ const server = createServer(async (request, answer) => {
 server.keepAliveTimeout = 600000;
 server.listen(0, '127.0.0.1', () => {
   // It goes once the page has loaded, and the page is held loading by a picture that is answered last.
-  const browser = spawn(chrome, ['--headless=new', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-    '--no-first-run', '--disable-extensions', ...(profile ? [`--user-data-dir=${profile}`] : []), '--dump-dom', '--timeout=300000',
+  const drawn = card ? ['--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+  const browser = spawn(chrome, ['--headless=new', ...drawn, '--no-first-run', '--disable-extensions', ...(profile ? [`--user-data-dir=${profile}`] : []), '--dump-dom', '--timeout=300000',
     `http://localhost:${server.address().port}/`], { stdio: 'ignore' });
   browser.on('exit', async () => {
     await writeFile(join(out, 'told.txt'), told.join('\n') + '\n');

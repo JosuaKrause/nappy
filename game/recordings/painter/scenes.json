@@ -339,7 +339,7 @@
   {"do":"picture","p":"buildings/roof","on":[1458,2042,32,32],"tint":[0.72,0.45,0.38,1]},
   {"do":"picture","p":"buildings/roof","on":[1458,2074,32,32],"tint":[0.72,0.45,0.38,1]},
   {"do":"picture","p":"illustrated/house-fronts/sign_closed_eye_1_wall","on":[1458,2106,32,30]},
-  {"do":"picture","p":"illustrated/escape-rooms/smoke_0","on":[1200,2010,130,174]},
-  {"do":"picture","p":"illustrated/escape-rooms/smoke_0","on":[1380,2010,195,261],"tint":[1,1,1,0.5]},
+  {"do":"picture","p":"illustrated/escape-rooms/smoke_0","smooth":true,"on":[1200,2010,130,174]},
+  {"do":"picture","p":"illustrated/escape-rooms/smoke_0","smooth":true,"on":[1380,2010,195,261],"tint":[1,1,1,0.5]},
   {"do":"fill","on":[40,40,400,90],"tint":[0.1,0.1,0.15,0.7],"screen":true},
   {"do":"picture","p":"ui/continue","on":[60,50,64,64],"screen":true}]}]

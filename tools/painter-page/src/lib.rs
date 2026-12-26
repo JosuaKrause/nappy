@@ -322,5 +322,10 @@ fn add(item: &Json, table: &Table, list: &mut DrawList) {
     } else {
         Color::WHITE
     };
-    list.add(Drawn::new(layer, 0.0, what).tinted(tint).shining(shine));
+    let drawn = Drawn::new(layer, 0.0, what).tinted(tint).shining(shine);
+    list.add(if is(item, "smooth") {
+        drawn.smooth()
+    } else {
+        drawn
+    });
 }

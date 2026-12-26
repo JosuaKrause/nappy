@@ -159,3 +159,22 @@ fn which_of_two_carets_lies_over_the_other_hangs_on_their_middle() {
     assert_eq!(tips(true), [-3.5, 5.0]);
     assert_eq!(tips(false), [5.0, -3.5]);
 }
+
+#[test]
+fn the_rim_of_a_thing_drawn_smooth_is_smooth_too() {
+    let table = pictures();
+    let man = table.find("man").expect("in the table");
+    let on = Rect::new(0.0, 0.0, 16.0, 32.0);
+    let mut list = DrawList::default();
+    list.add(Drawn::new(Layer::Entities, 1.0, Shape::picture(man, on)));
+    list.add(Drawn::new(Layer::Entities, 1.0, Shape::picture(man, on)).smooth());
+    let glow = HaloNow {
+        color: Color::WHITE,
+        strength: 1.0,
+    };
+    trace_halo(glow, 0, 0, &mut list);
+    let smooth: Vec<bool> = list.drawn().iter().map(|drawn| drawn.is_smooth).collect();
+    assert_eq!(smooth[..2], [false, true]);
+    assert_eq!(smooth.len(), 2 + 2 * HALO_PLACES);
+    assert!(smooth[2..].chunks(2).all(|pair| pair == [false, true]));
+}

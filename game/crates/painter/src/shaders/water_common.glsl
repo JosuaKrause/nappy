@@ -10,7 +10,7 @@ uniform highp sampler2D read0, read1, read2, read3, read4;
 #define mark read3
 #define noise read4
 // Four numbers in a line, one table for all of the water's programs.
-uniform vec4 numbers[43];
+uniform vec4 numbers[56];
 #define around numbers[0].x
 #define back_step numbers[0].y
 #define wall_row numbers[0].z
@@ -23,9 +23,10 @@ uniform vec4 numbers[43];
 // The waves, one sum: how fast the phase of each grows along the wall and out from it, both together, and how high it is.
 const int WAVES = 27;
 #define wave(i) numbers[2 + (i)]
-// Where each stands now, kept small by the caller, and how fast that grows, a second.
-#define phase(i) numbers[29 + (i) / 4][(i) % 4]
-#define turn(i) numbers[36 + (i) / 4][(i) % 4]
+// Where each stands now, kept small by the caller, and how fast that grows, a second. A line each: a card under Windows works
+// out a part of a line named by a changing number the slow way, and says so.
+#define phase(i) numbers[29 + (i)].x
+#define turn(i) numbers[29 + (i)].y
 
 
 // How much of a wave the wall throws back, and how far from the wall that is lost.

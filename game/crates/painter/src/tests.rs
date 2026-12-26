@@ -21,19 +21,14 @@ impl Pictures for Trimmed {
             is_by_number: picture == NUMBERS,
         }
     }
-    fn name(&self, picture: PictureId) -> &str {
-        if picture == SMOKE {
-            "illustrated/escape-rooms/smoke_3"
-        } else {
-            "a"
-        }
+    fn name(&self, _picture: PictureId) -> &str {
+        "a"
     }
     fn of_the_ground(&self, _source: i64, _which: u32) -> Option<PictureId> {
         None
     }
 }
 const PLAIN: PictureId = PictureId(0);
-const SMOKE: PictureId = PictureId(1);
 const NUMBERS: PictureId = PictureId(2);
 
 const VIEW: Rect = Rect::new(1000.0, 1000.0, 640.0, 360.0);
@@ -188,18 +183,25 @@ fn the_screens_furniture_lies_in_px_of_the_screen() {
 
 #[test]
 fn each_way_of_working_out_a_px_has_its_number() {
-    let way = |picture_id, shine| {
-        let quads = seen(picture(picture_id, ON, Turn::default()).shining(shine));
+    let way = |picture_id, shine, is_smooth| {
+        let mut drawn = picture(picture_id, ON, Turn::default()).shining(shine);
+        drawn.is_smooth = is_smooth;
+        let quads = seen(drawn);
         quads.first().map(|quad| (quad.way, quad.row))
     };
-    assert_eq!(way(SMOKE, Shine::Plain), Some((1, 0)));
-    assert_eq!(way(NUMBERS, Shine::ByNumber(700)), Some((2, 700)));
-    assert_eq!(way(PLAIN, Shine::Halo(3)), Some((3, 0)));
-    assert_eq!(
-        way(NUMBERS, Shine::Halo(3)),
-        None,
-        "a coat of numbers has no rim"
-    );
+    assert_eq!(way(PLAIN, Shine::Plain, false), Some((0, 0)));
+    assert_eq!(way(PLAIN, Shine::Plain, true), Some((1, 0)));
+    assert_eq!(way(PLAIN, Shine::Light, true), Some((1 | 16, 0)));
+    assert_eq!(way(NUMBERS, Shine::ByNumber(700), false), Some((2, 700)));
+    assert_eq!(way(PLAIN, Shine::Halo(3), false), Some((3, 0)));
+    assert_eq!(way(PLAIN, Shine::Halo(3), true), Some((6, 0)));
+    for is_smooth in [false, true] {
+        assert_eq!(
+            way(NUMBERS, Shine::Halo(3), is_smooth),
+            None,
+            "a coat of numbers has no rim"
+        );
+    }
 }
 
 #[test]
@@ -364,4 +366,17 @@ fn every_program_reads_what_it_is_handed() {
     }
     let last = format!("read{}", READS - 1);
     assert!(setup.programs[1].fragment.contains(&last));
+}
+
+/// A browser under Windows answered `sign()` of the canvas's negative height with 1, which put the whole picture below the
+/// canvas. No test draws with that card, so the word is kept out.
+#[test]
+fn no_program_lays_its_quads_by_sign() {
+    for program in setup().programs {
+        let mut code = program
+            .vertex
+            .lines()
+            .filter(|line| !line.trim_start().starts_with("//"));
+        assert!(!code.any(|line| line.contains("sign(")), "{}", program.name);
+    }
 }

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Draws the ten lists of scenes.json with the old game and with the painter, and lays the two side by side.
 #
-#   game/recordings/painter/compare.sh FOLDER
+#   game/recordings/painter/compare.sh [--card] FOLDER
 #
 # FOLDER gets old/N.png, new/N.png, told.txt beside the new ones (what the page says of calls and milliseconds) and
-# pairs.webp. Both are drawn by software, since two graphics cards draw no two pictures alike.
+# pairs.webp. Both are drawn by software, since two graphics cards draw no two pictures alike; --card draws both by the
+# graphics card, as a player sees them (under WSL with GALLIUM_DRIVER=d3d12 for the old game).
 #
 # It needs a screen for Godot (DISPLAY), the sheets baked, node, and three programs, each named by a variable or found:
 #
@@ -17,7 +18,9 @@
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
-usage() { sed -n '2,18s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,19s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+card=""
+if [[ "${1:-}" == --card ]]; then card=--card; shift; fi
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;
     -*) echo "compare.sh: unknown flag: $1" >&2; usage >&2; exit 2 ;;
@@ -39,7 +42,9 @@ folder="$(cd "$1" && pwd)"
     cargo build --release --locked --target wasm32-unknown-unknown --target-dir "$folder/target")
 "$bindgen" --target web --out-dir "$folder/built" "$folder/target/wasm32-unknown-unknown/release/painter_page.wasm"
 
-GALLIUM_DRIVER=llvmpipe LIBGL_ALWAYS_SOFTWARE=1 "${GODOT:-godot}" --path "$root" \
+software=()
+if [[ -z "$card" ]]; then software=(GALLIUM_DRIVER=llvmpipe LIBGL_ALWAYS_SOFTWARE=1); fi
+env ${software[@]+"${software[@]}"} "${GODOT:-godot}" --path "$root" \
     --script res://game/recordings/painter/draw.gd -- "$here/scenes.json" "$folder/old" --no-save
-node "$root/tools/painter-page/draw.mjs" "$folder/built" "$root" "$folder/new" "${CHROME:-google-chrome}" ${CHROME_PROFILE:+"$CHROME_PROFILE"}
+node "$root/tools/painter-page/draw.mjs" $card "$folder/built" "$root" "$folder/new" "${CHROME:-google-chrome}" ${CHROME_PROFILE:+"$CHROME_PROFILE"}
 uv run --project "$root" python "$here/compare.py" "$folder/old" "$folder/new" "$folder/pairs.webp"

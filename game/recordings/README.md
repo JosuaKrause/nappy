@@ -30,7 +30,8 @@ feature.
 
 - **`painter/`** has ten lists of what is drawn (`scenes.json`), which `draw.gd` draws with the old game's own sheets, shaders,
   halo, caret, shade and harbor, and `tools/painter-page/` with the crate `painter` in a headless Chrome. `painter/compare.sh`
-  runs both by software and lays them side by side; it says how many px differ and nothing passes or fails by it, since where
-  a px of the canvas lies on the line between two of a sheet each machine takes the one or the other.
+  runs both by software, or with `--card` both by the graphics card as a player sees them, and lays them side by side; it says
+  how many px differ and nothing passes or fails by it, since where a px of the canvas lies on the line between two of a sheet
+  each machine takes the one or the other.
 - **`paint/`** asks how the old game cuts shade, draws a caret and eases a halo; its answers stand in
   `crates/paint/tests/old_game/` and are part of that crate's tests.

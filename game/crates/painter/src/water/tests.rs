@@ -134,13 +134,13 @@ fn the_shaders_are_told_the_moment_and_what_the_mark_knows() {
     let seconds = 1280.0 * 2.0 + 0.5;
     let first = show(&mut water, view(100.0), seconds);
     let numbers = &first.numbers[draws(&first)[0].numbers.clone()];
-    assert_eq!(numbers.len(), 43);
+    assert_eq!(numbers.len(), 56);
     assert_eq!(numbers[0], [1280.0, 0.1, 118.0, 230.0]);
     assert_eq!(numbers[1], [0.5, 2560.5, 0.0, 0.0], "nothing is known yet");
-    for phases in numbers[29..36].as_flattened() {
-        assert!((0.0..std::f32::consts::TAU).contains(phases));
+    for wave in &numbers[29..] {
+        assert!((0.0..std::f32::consts::TAU).contains(&wave[0]));
     }
-    assert_eq!(numbers[36][0], 2.747_647_8);
+    assert_eq!(numbers[29][1], 2.747_647_8);
     let (mut water, _) = standing(view(100.0));
     let next = show(&mut water, view(1300.0), 5.3);
     let known = next.numbers[1];
