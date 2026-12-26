@@ -188,6 +188,9 @@ class SourceTests(unittest.TestCase):
         lent = "pub struct Around<'a> { pub her: &'a Her, pub told: &'a mut Vec<Told>, pub on: Ground<'a> }"
         self.assertEqual(tool.check_source(lent), [])
         self.assertEqual(len(tool.check_source(lent.replace("pub on: Ground<'a>", "pub steps: u32"))), 1)
+        # A list of words that live for ever is owned all the same.
+        owned = "pub struct Table { pub names: Vec<&'static str> }"
+        self.assertEqual(len(tool.check_source(owned)), 1)
 
     def test_an_open_field_stands_only_on_a_plain_value(self) -> None:
         for text in (

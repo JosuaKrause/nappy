@@ -1,12 +1,15 @@
 //! What is carved into a block, what it becomes over the run, and how far each block has come.
 //!
+//! Every step a block takes is told to the `RunTrace` a call is handed, as the kind `arc`, in the old file's words.
+//!
 //! Replaces `src/city/block_layout.gd`, `src/city/block_plan.gd`, `src/city/city_state.gd`.
 
 use crate::below::*;
 
 /// What stands at a quiet square's centre (`_monument_kind`): nothing, a statue or a fountain.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 pub enum Monument {
+    #[default]
     None,
     Statue,
     Fountain,
@@ -15,7 +18,7 @@ pub enum Monument {
 /// The fixed geometry of one block: which rects were carved out of it at generation. Separating this from
 /// `BlockPurpose` is what lets a block change what it *is* without changing what it *looks like the shape of*. The
 /// layout is decided once, from the run seed; the purpose decides only which ground goes in the open rect.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct BlockLayout {
     /// The block's open ground: the whole lot for a park, a forest or a quiet square; the court for a courtyard
     /// block; empty for a plain built one.
@@ -37,6 +40,11 @@ pub struct BlockLayout {
 }
 
 impl BlockLayout {
+    /// A block with nothing carved into it.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
     /// The same carves as a layout of its own (`CityMap.copy()`).
     pub fn copy(&self) -> Self {
         todo!()
@@ -225,7 +233,7 @@ impl BlockPlan {
     }
 }
 
-/// TODO
+/// One step of a block's arc: what it becomes, from which day on, and what has to happen for it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PlanStep {
     /// What the block becomes.
@@ -261,7 +269,7 @@ impl PlanStep {
 /// `CityMap` is immutable for the run" invariant. The replacement is weaker and still load-bearing: the street
 /// lattice and the block boundaries are fixed for the run; what a block *is* may change, and only ever along the
 /// arc the generator planned for it. The geometry the player learns stays true.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct CityState {
     /// Block -> index into that block's arc (`BlockPlan.step_at()`).
     stage: OrderedMap<Cell, i64>,
@@ -273,6 +281,11 @@ pub struct CityState {
 }
 
 impl CityState {
+    /// The blocks of a run that has not begun: each at the first step of its arc.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
     /// How far each block has come, for the save: what the run's history decides and no plan can say. Old name:
     /// `snapshot`, whose keys and texts the save keeps.
     pub fn to_data(&self) -> Json {
@@ -301,7 +314,7 @@ impl CityState {
     /// is placed, so events are placed into the city the day actually has. Advancing is a loop rather than a single
     /// step because a run can be resumed on a later day (`--day 9`), and a block two scheduled steps behind has to
     /// arrive where it would have been rather than lag by however many days were skipped.
-    pub fn begin_day(&mut self, plans: &BlockPlans, day: i64) {
+    pub fn begin_day(&mut self, plans: &BlockPlans, day: i64, trace: &mut RunTrace) {
         todo!()
     }
 
@@ -314,7 +327,13 @@ impl CityState {
     /// arc takes its `REQUISITIONED` step if that is the step it is waiting on, whatever the step's own cause or
     /// day: a step scheduled for day 13 is taken a day early, and the step `CityGenerator._plan_the_swing_park()`
     /// gave a park whose arc had none waits for exactly this (`BlockCause.TAKEN`).
-    pub fn take(&mut self, plans: &BlockPlans, block: Cell, day: i64) -> bool {
+    pub fn take(
+        &mut self,
+        plans: &BlockPlans,
+        block: Cell,
+        day: i64,
+        trace: &mut RunTrace,
+    ) -> bool {
         todo!()
     }
 
@@ -329,6 +348,7 @@ impl CityState {
         day: i64,
         purpose: BlockPurpose,
         cause: BlockCause,
+        trace: &mut RunTrace,
     ) -> bool {
         todo!()
     }
@@ -347,6 +367,7 @@ impl CityState {
         block: Cell,
         cause: BlockCause,
         day: i64,
+        trace: &mut RunTrace,
     ) -> bool {
         todo!()
     }

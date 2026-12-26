@@ -4,7 +4,8 @@
 
 use crate::{Alert, BabyNow, HerNow, LiveEvents, SourceId};
 use base::{HerGround, Rect, Vec2};
-use facts::WorldMap;
+use facts::{CityNow, EventPlan, WorldMap};
+use rows::EventDef;
 
 /// The junction boxes along a street, by their number from its beginning. Replaces `src/crowd/junction_boxes.gd`:
 /// positions in px along the street, `forward` for one that goes the way they grow.
@@ -135,6 +136,80 @@ pub trait Gives {
     fn strikes(&self, at: Vec2) -> bool;
 }
 
+/// A source that gives the same everywhere for as long as it lasts.
+#[derive(Clone, Copy, Debug)]
+pub struct FakeGives {
+    pub gives: f64,
+    pub lasts: f64,
+    pub strikes: bool,
+}
+
+impl Gives for FakeGives {
+    fn gives_at(&self, _world: &dyn WorldMap, _at: Vec2, after: f64) -> f64 {
+        if after <= self.lasts { self.gives } else { 0.0 }
+    }
+    fn horizon(&self) -> f64 {
+        self.lasts
+    }
+    fn strikes(&self, _at: Vec2) -> bool {
+        self.strikes
+    }
+}
+
+/// The places round which units are drawn ahead for a way that is kept: every eighth tile of it, and its last. Replaces
+/// `WayConfirmation.ground_round()`.
+pub fn ground_round(way: &[base::Cell], world: &dyn WorldMap) -> Vec<Vec2> {
+    let every_eighth = way.iter().step_by(8).chain(way.last());
+    every_eighth
+        .map(|tile| world.tile_to_world(*tile))
+        .collect()
+}
+
+/// Those of `among` whose box comes within `spacing` of `ground`, or within their own field where that is wider, by
+/// their place in the list. The first look every rule takes. Replaces `src/events/model/plan_boxes.gd`; what it kept to
+/// be quick is an implementer's own matter.
+pub fn plans_near(ground: Rect, spacing: f64, among: &[&EventPlan]) -> Vec<usize> {
+    let _ = (ground, spacing, among);
+    todo!()
+}
+
+/// Whether a body of `row` here stands over the foot of a tree or a lamp, or in a tree's pit where it keeps off those.
+/// Replaces `src/events/model/street_rules/fixture_ground_rule.gd`, whose verdict over a plan is this one for a plan that
+/// stands still.
+pub fn stands_over_a_foot(city: CityNow<'_>, row: &EventDef, at: Vec2, facing: Vec2) -> bool {
+    let _ = (city, row, at, facing);
+    todo!()
+}
+
+/// The pit alone, for a wall that may stand over a foot.
+pub fn stands_in_a_pit(city: CityNow<'_>, row: &EventDef, at: Vec2, facing: Vec2) -> bool {
+    let _ = (city, row, at, facing);
+    todo!()
+}
+
+/// Whether the road before a house front is too short for the engine that comes to it, on both sides. The stops
+/// themselves are [`crate::GroundForRows::stops_for`]. Replaces `src/events/model/roads_to_a_front.gd`.
+pub fn is_short_of_road(city: CityNow<'_>, front: base::Cell) -> bool {
+    let _ = (city, front);
+    todo!()
+}
+
+/// Whether a thing at `at` that goes along `path` keeps `reach` px clear of every door of the day. Asked of a place
+/// before it is given and of a leg before it is gone. Replaces `DoorClearanceRule.clear_of_the_doors()`.
+pub fn is_clear_of_the_doors(at: Vec2, path: &[Vec2], doors: &[Vec2], reach: f64) -> bool {
+    let limit = base::tuning::CHECKPOINT_EVENT_GAP + reach;
+    let distance = |door: Vec2| {
+        if path.len() < 2 {
+            return door.distance_to(at);
+        }
+        let to_leg = |leg: &[Vec2]| {
+            door.distance_to(base::polygons::closest_on_segment(door, leg[0], leg[1]))
+        };
+        path.windows(2).map(to_leg).fold(f64::INFINITY, f64::min)
+    };
+    doors.iter().all(|door| distance(*door) >= limit)
+}
+
 /// What one source has put on her meter, kept beside the source by its owner.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Landed {
@@ -207,7 +282,11 @@ impl Default for AskedAgain {
 impl AskedAgain {
     /// Asked again no sooner than this many seconds after a refusal.
     pub fn after(seconds: f64) -> Self {
-        Self { after: seconds, refused_at: None, left: 0.0 }
+        Self {
+            after: seconds,
+            refused_at: None,
+            left: 0.0,
+        }
     }
     pub fn refuse(&mut self, her: Vec2) {
         self.refused_at = Some(her);
@@ -218,7 +297,9 @@ impl AskedAgain {
     }
     /// Whether it may be asked now; asked once a step, since it counts the time.
     pub fn is_due(&mut self, delta: f64, her: Vec2) -> bool {
-        let Some(refused_at) = self.refused_at else { return true };
+        let Some(refused_at) = self.refused_at else {
+            return true;
+        };
         self.left -= delta;
         self.left <= 0.0 && refused_at.distance_to(her) >= TILE
     }
@@ -237,10 +318,17 @@ pub struct WarningClock {
 
 impl WarningClock {
     pub fn start(&mut self, now: f64, lasts: f64) {
-        *self = Self { began: Some(now), lasts, held: 0.0 };
+        *self = Self {
+            began: Some(now),
+            lasts,
+            held: 0.0,
+        };
     }
     pub fn stop(&mut self) {
-        *self = Self { lasts: self.lasts, ..Self::default() };
+        *self = Self {
+            lasts: self.lasts,
+            ..Self::default()
+        };
     }
     pub fn is_running(&self) -> bool {
         self.began.is_some()

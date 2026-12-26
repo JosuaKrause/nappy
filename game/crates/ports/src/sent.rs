@@ -2,54 +2,24 @@
 //! `events-sent-to-her`.
 
 use crate::{
-    BuildsPlans, DawnsDraw, DayReach, EventsAtHand, Fronts, GroundAndPlans, GroundForRows, HerNow,
-    InView, LaysLegs, LocationId, MayGoOn, PlaceBook, PlaceJudge, Spawn, Told, WarnFirst,
-    WayFinder, WhereToStart, WorkClock,
+    BuildsPlans, Comes, DawnsDraw, DayReach, EventsAtHand, Fronts, GroundAndPlans, GroundForRows,
+    HerNow, InView, LaysLegs, LocationId, MayGoOn, Owed, OwnsWarnings, PlaceBook, PlaceJudge, Told,
+    Warned, WarningBoard, WarningId, WayFinder, WhatStands, WhereToStart, WorkClock,
 };
 use base::{Cell, RunTrace, Vec2};
-use facts::{EventPlan, PlanId, RouteTree, RunState, TutorialRoute, WorldMap};
-use rows::{DaySpec, EventCatalogue, EventDef};
+use facts::{EventPlan, PlanId, RouteTree, RunState, TutorialRoute};
+use rows::{DaySpec, EventCatalogue, EventDef, PictureSizes};
 use std::rc::Rc;
 
 /// Everything who sends things to her asks, lent for one call. The root puts it together from the parts it owns in
 /// separate fields; nothing of it is kept.
 ///
-/// **How a place is judged and taken with it.** The plans are read and the judge is asked at once, since they are
-/// separate fields; the plan is laid only when nothing is read any more. This is the heart of the old
-/// `WalkSiting._lay_on_the_first()`:
-///
-/// ```no_run
-/// # use std::rc::Rc;
-/// # use base::Cell;
-/// # use facts::{EventPlan, PlanId};
-/// # use ports::{AroundHer, LocationId};
-/// fn lay_on_the_first(row: &Rc<rows::EventDef>, places: &[LocationId], around: &mut AroundHer<'_>) -> Option<PlanId> {
-///     let city = around.on.ground.city()?;
-///     let plans = &around.on.plans;
-///     let among: Vec<&EventPlan> = plans.ids().iter().filter_map(|id| plans.plan(*id)).collect();
-///     let mut laid = None;
-///     for &place in places {
-///         if around.book.held_by(place).is_some() {
-///             continue;
-///         }
-///         let location = around.book.get(place)?;
-///         let tiles: Vec<Cell> = location.tiles().cells().collect();
-///         let suited = around.judge.suited(city, row, &tiles);
-///         if let Some(plan) = around.judge.offer_on(city, row, location, &suited, &among) {
-///             laid = Some((place, plan));
-///             break;
-///         }
-///     }
-///     let (place, plan) = laid?;
-///     let id = around.on.plans.add(plan);
-///     around.book.take_for_her_walk(place, id);
-///     around.events.stream(&mut around.on, id, true);
-///     Some(id)
-/// }
-/// ```
+/// The three hardest askers stand as calls against it in `tests/sent_to_her.rs` of this crate.
 pub struct AroundHer<'a> {
     pub her: &'a HerNow,
     pub rows: &'a EventCatalogue,
+    /// How large everything is drawn, for whether a thing is out of her picture ([`rows::event_boxes`]).
+    pub sizes: &'a PictureSizes,
     /// The day's routes, as questions: what lies ahead of her on them.
     pub routes: &'a RouteTree,
     /// The first day's way with its lessons; `None` on every other day.
@@ -70,6 +40,8 @@ pub struct AroundHer<'a> {
     pub draw: &'a mut dyn DawnsDraw,
     pub reach: &'a mut dyn DayReach,
     pub events: &'a mut dyn EventsAtHand,
+    /// The warnings that are up.
+    pub warnings: &'a mut WarningBoard,
     pub told: &'a mut Vec<Told>,
     pub trace: &'a mut RunTrace,
 }
@@ -77,8 +49,8 @@ pub struct AroundHer<'a> {
 /// Who sends things to her. The manager calls the first five in its own order ([`crate::EVENTS_STEP`]); the other calls
 /// come from the day's beginning and from the resistance, before the events' step.
 ///
-/// It is also what answers [`MayGoOn`], as the day's rule is made of what is owed to her.
-pub trait SendsToHer: MayGoOn {
+/// It is also what answers [`MayGoOn`], and for the warnings it put up.
+pub trait SendsToHer: MayGoOn + OwnsWarnings {
     /// Units near her are drawn and stand in the world before she can see their ground.
     fn draw_what_comes_near(&mut self, around: &mut AroundHer<'_>);
     /// What her walk is owed is laid on her way ahead, off her picture.
@@ -92,15 +64,6 @@ pub trait SendsToHer: MayGoOn {
 
     /// Which encounters she sees, is touched by and passes, for the counts.
     fn watch_the_encounters(&mut self, delta: f64, around: &mut AroundHer<'_>);
-    /// Where a warned thing would come now, this long before it does; `None` where its place is no longer good. The
-    /// manager asks each step a warning is up, points the badge there and spawns by the last answer.
-    fn where_it_comes(
-        &self,
-        asked: &WarnFirst,
-        seconds_left: f64,
-        around: &AroundHer<'_>,
-    ) -> Option<WarnedNow>;
-
     /// A day begins with her at the door.
     fn begin_day(&mut self, spec: &DaySpec, around: &mut AroundHer<'_>);
     fn end_day(&mut self);
@@ -110,11 +73,31 @@ pub trait SendsToHer: MayGoOn {
     fn ask(&mut self, ask: SendAsk, around: &mut AroundHer<'_>) -> Sent;
 }
 
-/// Where a warned thing comes.
-#[derive(Clone, Debug)]
-pub struct WarnedNow {
-    pub points_at: Vec2,
-    pub spawn: Spawn,
+/// Says whether she can get to a place fixed for her while the city is still being drawn. The ground along her way is
+/// drawn for it, a few passes at most, and after each `still_stands` says whether the place is one to go to after all.
+/// Implemented by `dawn-phases`, asked by `resistance`. Replaces `src/events/model/way_confirmation.gd`.
+pub trait ConfirmsAWay {
+    fn a_way_stands(
+        &mut self,
+        tile: Cell,
+        still_stands: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
+        around: &mut AroundHer<'_>,
+    ) -> bool;
+}
+
+/// Confirms every way, or none, once `still_stands` agrees.
+#[derive(Clone, Copy, Debug)]
+pub struct FakeConfirms(pub bool);
+
+impl ConfirmsAWay for FakeConfirms {
+    fn a_way_stands(
+        &mut self,
+        _tile: Cell,
+        still_stands: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
+        around: &mut AroundHer<'_>,
+    ) -> bool {
+        self.0 && still_stands(around)
+    }
 }
 
 /// What may be asked of who sends things to her.
@@ -158,18 +141,28 @@ pub struct FakeSender {
     pub asked: Vec<SendAsk>,
     pub answer: Option<Sent>,
     pub steps: u32,
+    pub warnings_due: Vec<WarningId>,
 }
 
 impl MayGoOn for FakeSender {
     fn may_take(
         &self,
-        _world: &dyn WorldMap,
+        _on: WhatStands<'_>,
         _rule: crate::GoesOnBy,
         _row: &Rc<EventDef>,
         _leg: &[Vec2],
     ) -> bool {
         true
     }
+}
+
+impl OwnsWarnings for FakeSender {
+    fn comes(&mut self, _warning: &Warned, id: WarningId, _around: &mut AroundHer<'_>) -> Comes {
+        self.warnings_due.push(id);
+        Comes::Never
+    }
+    fn search_again(&mut self, _owed: Owed, _around: &mut AroundHer<'_>) {}
+    fn was_withdrawn(&mut self, _warning: &Warned, _id: WarningId, _around: &mut AroundHer<'_>) {}
 }
 
 impl SendsToHer for FakeSender {
@@ -181,14 +174,6 @@ impl SendsToHer for FakeSender {
     fn watch_what_sets_off(&mut self, _around: &mut AroundHer<'_>) {}
     fn let_the_officers_out(&mut self, _around: &mut AroundHer<'_>) {}
     fn watch_the_encounters(&mut self, _delta: f64, _around: &mut AroundHer<'_>) {}
-    fn where_it_comes(
-        &self,
-        _asked: &WarnFirst,
-        _left: f64,
-        _around: &AroundHer<'_>,
-    ) -> Option<WarnedNow> {
-        None
-    }
     fn begin_day(&mut self, _spec: &DaySpec, _around: &mut AroundHer<'_>) {}
     fn end_day(&mut self) {}
     fn owed(&self) -> u32 {

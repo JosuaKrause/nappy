@@ -13,7 +13,7 @@ use crate::below::*;
 /// bodies the wall and the doors stand as. Built by `RegionPlanner.plan_day()` (and a scene recipe's authored
 /// checkpoint through `RegionPlanner.stand_door()`), which add to it through the `add_*` methods; every other class
 /// asks it through the readers.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct RegionPlan {
     /// Boundary segments that are wall today: the whole day if before `Tuning.REGION_WALL_FIRST_DAY`, since nothing
     /// is drawn before then.
@@ -39,6 +39,11 @@ pub struct RegionPlan {
 }
 
 impl RegionPlan {
+    /// A day with no wall and no door, to be filled.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
     /// The boundary segments that are wall today.
     pub fn wall_segments(&self) -> &[Segment] {
         todo!()

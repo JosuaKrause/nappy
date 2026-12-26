@@ -31,7 +31,8 @@ pub struct AlleyMouth {
     pub at_start: bool,
 }
 
-/// One straight piece of the walk's line: a sidewalk of a street, or a junction's corner.
+/// One piece of the walk: the whole of a street between its two junctions, carriageway and both sidewalks, or a whole
+/// junction box. Which sidewalk her line is on is not here (`LaidLessonWalk::sides`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WalkUnit {
     pub rect: CellRect,
@@ -49,6 +50,12 @@ pub struct LaidLessonWalk {
     pub junctions: Vec<Cell>,
     /// The lesson streets in the order she walks them, the first leaving the doorstep's street.
     pub lesson_streets: Vec<StreetId>,
+    /// Which of the lesson streets each lesson is on, by its place there, lessons that have no slot included: the old
+    /// `Layout._streets`.
+    pub lessons: OrderedMap<Lesson, i64>,
+    /// On which side of each lesson street her line is, in the order of `lesson_streets`: 0 for its upper or left
+    /// sidewalk, 1 for the other. The old `_line()`.
+    pub sides: Vec<i64>,
     /// Streets kept open beside the walk.
     pub also_open: Vec<StreetId>,
     /// Ground beside the walk that is left open, in units.
@@ -66,7 +73,7 @@ pub struct LaidLessonWalk {
     pub alley_mouths: Vec<AlleyMouth>,
     /// The seal picture that stands in a mouth, by the mouth: the street and which end, true at its first junction.
     pub named_mouths: OrderedMap<(StreetId, bool), String>,
-    /// The ground the day places nothing on that is not the lesson's.
+    /// The ground no other branch of the day's tree may use.
     pub kept_ground: CellSet,
 }
 
@@ -381,12 +388,12 @@ impl TutorialRoute {
 /// The corner of the lesson walk where she turns, for the arrow that says so.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Bend {
-    came: Cell,
-    way_on: Cell,
-    corners: Vec<CellRect>,
-    ahead: Vec<CellRect>,
-    ground: Vec<CellRect>,
-    beyond: Vec<CellRect>,
+    pub came: Cell,
+    pub way_on: Cell,
+    pub corners: Vec<CellRect>,
+    pub ahead: Vec<CellRect>,
+    pub ground: Vec<CellRect>,
+    pub beyond: Vec<CellRect>,
 }
 
 impl Bend {
@@ -425,6 +432,7 @@ impl Bend {
 /// `TutorialWalks`, which the part `routes` lays.
 #[derive(Clone, Debug)]
 pub struct TutorialWalks {
-    pub first: TutorialRoute,
-    pub second: TutorialRoute,
+    /// None where the city has no such walk.
+    pub first: Option<TutorialRoute>,
+    pub second: Option<TutorialRoute>,
 }

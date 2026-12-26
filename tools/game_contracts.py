@@ -10,7 +10,8 @@ Three things are read:
 - `game/parts-of-the-old-game.tsv`, for the part that answers for each script;
 - `game/contracts.tsv`, one line a name: the part, its old class, the class it names, the kind (moved, made, trait),
   what meets it, and what of that class is still to be met elsewhere. What meets it is one or more names with a space
-  between, each `crate::name`, `crate::module::name` or `crate::Type::name`.
+  between, each `crate::name`, `crate::module::name` or `crate::Type::name`. A name after a type is looked up in that type's
+own body and its `impl`s, one after a module in that module's file.
 
 What fails: a script in no part or in two, a name with no line, a line for no name (the script no longer takes it), a
 line twice, a line that says something is still to be met, and a name of the last-but-one column that its crate does not
@@ -45,8 +46,11 @@ CLASS_NAME = re.compile(r"^class_name\s+(\w+)", re.M)
 SCRIPT_PATH = re.compile(r"res://(src/[\w/]+\.gd)")
 DEFINES = re.compile(r"\b(?:fn|struct|enum|trait|type|const|static|mod|union)\s+(\w+)")
 RE_EXPORT = re.compile(r"\bpub use [^;]*;")
-# A variant or a field: a name at the beginning of a line, before what a variant or a field goes on with.
-MEMBER = re.compile(r"^\s*(?:pub\s+)?(\w+)\s*(?:[,:({=]|$)", re.M)
+# What has members of its own. An `impl` is named by what it is for.
+HAS_MEMBERS = re.compile(r"\b(struct|enum|trait|union|impl)\b([^;{]*)\{")
+RUST_TEXT = re.compile(r'"(?:\\.|[^"\\])*"', re.S)
+# A field or a variant: a name at the beginning of a piece between two commas.
+MEMBER = re.compile(r"^\s*(?:#\[\s*\]\s*)*(?:pub(?:\(\s*\))?\s+)?(\w+)")
 
 
 @dataclass(frozen=True)
@@ -129,15 +133,79 @@ def taken(source: Path, part_of: dict[str, str]) -> set[Name]:
     return found
 
 
-def names_of(crate: Path) -> set[str]:
-    """Every name the crate's source defines: items, and the variants and fields in them."""
-    found: set[str] = set()
+@dataclass(frozen=True)
+class Crate:
+    """The names a crate defines: all of them, those of each module's file, and the members of each type."""
+
+    names: frozenset[str]
+    modules: dict[str, frozenset[str]]
+    members: dict[str, frozenset[str]]
+
+
+def names_of(crate: Path) -> Crate:
+    """Every name the crate's source defines."""
+    names: set[str] = set()
+    modules: dict[str, frozenset[str]] = {}
+    members: dict[str, set[str]] = collections.defaultdict(set)
     for path in crate.glob("src/**/*.rs"):
         text = "\n".join(line.split("//")[0] for line in path.read_text(encoding="utf-8").splitlines())
-        found |= set(DEFINES.findall(text)) | set(MEMBER.findall(text))
+        text = RUST_TEXT.sub('""', text)
+        here = set(DEFINES.findall(text))
         for shared in RE_EXPORT.findall(text):
-            found |= set(WORD.findall(shared))
-    return found
+            here |= set(WORD.findall(shared))
+        for block in HAS_MEMBERS.finditer(text):
+            kind, head = block.groups()
+            if named := type_of(kind, head):
+                members[named] |= members_in(kind, inside(text, block.end()))
+        module = path.parent.name if path.stem in ("mod", "lib") else path.stem
+        shared_here = {word for shared in RE_EXPORT.findall(text) for word in WORD.findall(shared)}
+        modules[module] = (
+            modules.get(module, frozenset()) | set(DEFINES.findall(outside(text, "{", "}"))) | shared_here
+        )
+        names |= here
+    return Crate(frozenset(names), modules, {named: frozenset(those) for named, those in members.items()})
+
+
+def type_of(kind: str, head: str) -> str:
+    """The type a block belongs to, by what stands before its brace."""
+    if kind == "impl":
+        head = outside(head, "<", ">").split(" where ")[0].split(" for ")[-1]
+        words = WORD.findall(head)
+        return words[-1] if words else ""
+    words = WORD.findall(head)
+    return words[0] if words else ""
+
+
+def inside(text: str, begins: int) -> str:
+    """What stands between a brace that ends before `begins` and the one that closes it."""
+    depth = 1
+    for at in range(begins, len(text)):
+        depth += {"{": 1, "}": -1}.get(text[at], 0)
+        if depth == 0:
+            return text[begins:at]
+    return text[begins:]
+
+
+def outside(text: str, opens: str, closes: str) -> str:
+    """The text without what stands between brackets; the brackets themselves stay."""
+    depth, kept = 0, []
+    for before, sign in zip(" " + text, text, strict=False):
+        if sign in closes and depth and not (sign == ">" and before == "-"):
+            depth -= 1
+        if depth == 0:
+            kept.append(sign)
+        if sign in opens:
+            depth += 1
+    return "".join(kept)
+
+
+def members_in(kind: str, body: str) -> set[str]:
+    """The names a type's block gives it: what a function takes is none, nor what a variant holds."""
+    flat = outside(body, "{([", "})]")
+    if kind in ("impl", "trait"):
+        return set(DEFINES.findall(flat))
+    pieces = outside(flat, "<", ">").split(",")
+    return {found.group(1) for piece in pieces if (found := MEMBER.match(piece))}
 
 
 def check(root: Path) -> list[str]:
@@ -187,15 +255,24 @@ def lines(listed: Path) -> list[Line]:
     ]
 
 
-def missing(name: str, crates: dict[str, set[str]], codes: dict[str, str]) -> str:
+def missing(name: str, crates: dict[str, Crate], codes: dict[str, str]) -> str:
     """What the crate a name starts with lacks of it, or nothing."""
     crate, *path = name.split("::")
     if crate == "the-game":
         return "" if path and path[0] in codes else f"{name}: the old game has no such class"
     if crate not in crates:
         return f"{name}: {crate} is no contract"
-    lacks = [step for step in path if step not in crates[crate]]
-    return f"{crate} has no {'::'.join(lacks)} ({name})" if lacks or not path else ""
+    if not path:
+        return f"{name}: names nothing of {crate}"
+    has = crates[crate]
+    if len(path) > 1:
+        *_, holder, last = path
+        there = has.members.get(holder, has.modules.get(holder))
+        if there is not None and last not in there:
+            return f"{crate}'s {holder} has no {last} ({name})"
+        path = path[:-1] if there is not None else path
+    lacks = [step for step in path if step not in has.names and step not in has.modules]
+    return f"{crate} has no {'::'.join(lacks)} ({name})" if lacks else ""
 
 
 def main() -> int:

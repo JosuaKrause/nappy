@@ -196,7 +196,7 @@ pub trait ExcitementSources {
 /// One thing that costs her.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum SourceId {
-    Event(crate::EventId),
+    Event(facts::EventId),
     Crowd(crate::CrowdId),
     /// A bump's own short burst, by its number in the day.
     Bump(u32),
@@ -231,5 +231,31 @@ impl ExcitementSources for FakeSources {
     }
     fn row_of(&self, _source: SourceId) -> Option<Rc<EventDef>> {
         None
+    }
+}
+
+impl HerNow {
+    /// She as she stands at `place` and looks along `facing`, with no stroller and nothing on: what a test changes from.
+    pub fn standing(place: Vec2, facing: Vec2) -> Self {
+        let still = Vec2::new(0.0, 0.0);
+        Self {
+            place,
+            facing,
+            velocity: still,
+            went: still,
+            steering: still,
+            keys: still,
+            run_excess: 0.0,
+            ground: HerGround::new(place),
+            body: GroundShape::point(base::tuning::PLAYER_BODY_RADIUS),
+            stroller: None,
+            hold: HerHold::Free,
+            is_held_at_a_door: false,
+            is_carrying: false,
+            times_put_down: 0,
+            baby_is_awake: true,
+            alert: Alert::None,
+            has_stepped: true,
+        }
     }
 }

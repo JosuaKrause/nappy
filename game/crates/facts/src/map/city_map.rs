@@ -81,7 +81,8 @@ pub struct CityMap {
     region_has_calm: Vec<bool>,
     /// At which end the wall of a street on a region's boundary stands: true at its first junction.
     boundary_wall_at_a: OrderedMap<StreetId, bool>,
-    tutorial_ground: TutorialGround,
+    /// None in an authored scene and on a drawn map.
+    tutorial_ground: Option<TutorialGround>,
     /// What the generator could not do, in words, for the run log.
     diagnostics: Vec<String>,
     /// What an authored scene lays over the city; none in a run.
@@ -100,6 +101,7 @@ struct DerivedFromTheCity {
     /// The tiles of the precincts' posts.
     posts: CellSet,
     zone_of_block: OrderedMap<Cell, Cell>,
+    /// On a draft each writer that changes calm ground or a street makes these again.
     calm_edges: OrderedMap<Cell, CalmEdge>,
     /// Of every block that is a park at some time in its arc, so that nobody makes one while the game runs.
     park_layouts: OrderedMap<Cell, ParkLayout>,
@@ -249,7 +251,7 @@ impl CityMap {
     }
 
     /// Where day 1's tutorial stands, or none on a map generated without one (`_tutorial_ground`).
-    pub fn tutorial_ground(&self) -> &TutorialGround {
+    pub fn tutorial_ground(&self) -> Option<&TutorialGround> {
         todo!()
     }
 

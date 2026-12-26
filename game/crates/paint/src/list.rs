@@ -7,7 +7,7 @@ use base::{Color, Rect, Vec2};
 #[derive(Clone, Debug, PartialEq)]
 pub struct Drawn {
     pub layer: Layer,
-    /// Where it stands: its feet, by which it is sorted in [`Layer::Entities`]. Its mark, its glow and its shadow carry
+    /// Where it stands: its feet, by which it is sorted where the layer is ([`Layer::is_sorted_by_feet`]). Its mark, its glow and its shadow carry
     /// their owner's feet too.
     pub feet: f64,
     pub what: Shape,
@@ -42,11 +42,23 @@ pub enum Shape {
     Outline(Vec<Vec2>),
     /// A line through these points, this many px wide.
     Line(Vec<Vec2>, f64),
-    /// A line of text already broken, its left end on its base line. The painter lays its letters.
+    /// A picture, or a part of one in its own px, laid on a slant: its upper left corner at `at`, its upper edge along
+    /// `right` and its left edge along `down`, each as long as the side is. The cordon's tape between two poles.
+    Slanted {
+        picture: PictureId,
+        part: Rect,
+        at: Vec2,
+        right: Vec2,
+        down: Vec2,
+    },
+    /// A line of text already broken, its left end on its base line. The painter lays its letters, and under them their
+    /// outline, so many px wide on every side and in this color, where there is one: what makes a line readable over
+    /// the street.
     Text {
         words: String,
         at: Vec2,
         size: f64,
+        outline: Option<(f64, Color)>,
     },
 }
 
@@ -89,7 +101,7 @@ impl DrawList {
         });
     }
 
-    /// Puts the list in the order it is drawn in: by layer, in [`Layer::Entities`] by feet, and what stands level in the
+    /// Puts the list in the order it is drawn in: by layer, in a layer that stands on the ground by feet, and what stands level in the
     /// order it was added. Called once, by the root, when every look has written.
     pub fn sort(&mut self) {
         self.drawn.sort_by(|one, two| {
@@ -114,7 +126,8 @@ impl DrawList {
         for thing in &self.drawn {
             if let Shape::Picture { picture, .. }
             | Shape::Part { picture, .. }
-            | Shape::Tiled { picture, .. } = thing.what
+            | Shape::Tiled { picture, .. }
+            | Shape::Slanted { picture, .. } = thing.what
             {
                 let sheet = pictures.region(picture).sheet;
                 if !met.contains(&sheet) {

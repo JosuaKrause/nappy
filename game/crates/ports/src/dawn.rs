@@ -230,11 +230,15 @@ impl RoomOnTheStreet for FakeStreet {
     ) -> RoomLeft {
         self.room.of(tile)
     }
-    fn begin_room<'a>(
-        &'a mut self,
-        ask: RoomAsk<'a>,
-    ) -> Box<dyn SteppedWork<Done = RoomLeft> + 'a> {
-        Box::new(DoneAtOnce(self.room.of(ask.tile)))
+    fn go_on_with_room(
+        &mut self,
+        city: CityNow<'_>,
+        candidate: &EventPlan,
+        role: BlockerRole,
+        tile: Cell,
+        among: &[&EventPlan],
+    ) -> Option<RoomLeft> {
+        Some(self.room(city, candidate, role, tile, among))
     }
     fn keeps_her_lines(
         &mut self,

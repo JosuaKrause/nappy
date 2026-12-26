@@ -1,5 +1,8 @@
 //! The days of a run: a day begun and finished, a nerve lost and won back, the checkpoint a loss goes back to.
 //!
+//! **The lines of the run log** (`calm`, `nerve`, `ending`) are told to the `RunTrace` a call is handed, word for word as the
+//! old file has them, at the place it has them.
+//!
 //! Replaces `src/run/run_calendar.gd`.
 
 use crate::below::*;
@@ -55,19 +58,19 @@ impl RunState {
 
     /// Called when the baby falls asleep, with the calm block she is standing in. The one place the city learns
     /// anything about how the player actually played.
-    pub fn remember_where_she_settled(&mut self, block: Cell) {
+    pub fn remember_where_she_settled(&mut self, block: Cell, trace: &mut RunTrace) {
         todo!()
     }
 
     /// Begin an attempt at today — the first try of a day, or a retry bought with a nerve.
-    pub fn begin_day(&mut self, news: &mut Vec<RunNews>) {
+    pub fn begin_day(&mut self, news: &mut Vec<RunNews>, trace: &mut RunTrace) {
         todo!()
     }
 
     /// Fixes a new game's mode, from the title's checkbox as it is dismissed (`main._on_title_start()`) or from
     /// `--hard`. A hard run keeps no checkpoint, so one a `--day` boot already took behind the title is dropped
     /// with the choice.
-    pub fn choose_mode(&mut self, hard: bool) {
+    pub fn choose_mode(&mut self, hard: bool, trace: &mut RunTrace) {
         todo!()
     }
 
@@ -86,6 +89,7 @@ impl RunState {
         result: DayResult,
         spec: Option<&DaySpec>,
         news: &mut Vec<RunNews>,
+        trace: &mut RunTrace,
     ) -> bool {
         todo!()
     }

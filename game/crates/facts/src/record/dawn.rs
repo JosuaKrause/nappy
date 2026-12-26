@@ -1,17 +1,22 @@
 //! The chain of a dawn: which result is made from which.
 //!
-//! | Result | Made from | By the part | Kept in |
+//! | File | Made from | By the part | Kept in |
 //! |---|---|---|---|
-//! | the city | the seed and the sizes | `city-making`, its fixtures by `city-dressing` | `CityMap` |
-//! | the regions of the city | the city half made | `closures-and-regions` | `CityMap`, by `CityDraft::record_junction_regions()` |
-//! | the ground today | the city, the run's blocks (`CityState`), what she used | `Today::repaint()`, here | `Today` |
-//! | the lesson walk | the city, the day | `routes` | `TutorialRoute` |
-//! | the routes | the city today, the lesson walk | `routes` | `RouteTree` with its `Corridor` |
-//! | the walls and doors | the city today, the routes | `closures-and-regions`, with the bodies by `seals` | `RegionPlan` |
-//! | the fires' streets | the routes, the walls and doors | `closures-and-regions` | `FireStreets` |
-//! | the closures | all of the above | `closures-and-regions` | `Vec<RoadClosure>` |
-//! | the seals | all of the above | `seals` | plans in the `DayPlan` |
-//! | the day's plan | all of the above, the resistance's wishes | `dawn-phases` | `DayPlan` |
+//! | `city` | the seed and the sizes | `city-making`, its regions by `closures-and-regions`, its fixtures by `city-dressing` | `CityMap` |
+//! | `today-painted` | the city, the run's blocks (`CityState`), what she used | `Today::repaint()`, here | `Today` |
+//! | `lesson-walk` | the city, the day | `routes` | `TutorialRoute` |
+//! | `routes` | `today-painted`, the lesson walk | `routes` | `RouteTree` with its `Corridor` |
+//! | `region-plan` | `today-painted`, the routes | `closures-and-regions`, with `plan::barriers` | `RegionPlan` |
+//! | `fires` | `today-painted`, the routes, the walls and doors | `closures-and-regions` | `FireStreets` |
+//! | `closures` | `today-painted` and all of the above | `closures-and-regions` | `Vec<RoadClosure>` |
+//! | `today-closed` | the closures taken out, their streets, the walls', the doors' and the home's held | `Today`, here | `Today` |
+//! | (no file: in the day's plan) the seals | `today-closed` and all of the above | `seals` | plans in the `DayPlan` |
+//! | `today-sealed` | the seals' streets held, their soft tiles marked | `Today`, here | `Today` |
+//! | `day-plan` | `today-sealed` and all of the above, the resistance's wishes | `dawn-phases` | `DayPlan` |
+//! | `run` | | `day-flow` | `RunState` |
+//!
+//! **`today` is written once for each moment it is read at** (`TODAY_MOMENTS`), since a part that read the ground from after
+//! its own work would read its own answer. `Dawn::today` holds the moment the part is handed.
 //!
 //! A builder reads the files of the rows above theirs and must give the file of their own.
 

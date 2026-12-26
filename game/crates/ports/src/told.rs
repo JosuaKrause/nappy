@@ -6,9 +6,8 @@
 //! a step. Where the old game acted on a signal at once inside the step, that is an order to her
 //! ([`crate::HerOrder`]) or a fixed place in the order of a step, and no line here.
 
-use crate::EventId;
 use base::{BabyState, Cell, DayResult, Ending, Vec2};
-use facts::WalkPlace;
+use facts::{EventId, WalkPlace};
 
 /// One thing that happened. Each variant says which signal it stands for by its name; where an event is meant, the row
 /// stands beside the number, since the event may be gone when the line is read.
@@ -90,10 +89,10 @@ pub enum Told {
         day: u32,
         name: String,
     },
-    PelicanSpawned(EventId),
-    PelicanSighted(EventId),
-    PelicanExcitedHer(EventId),
-    PelicanStruckHer(EventId),
+    PelicanSpawned(EventId, &'static str),
+    PelicanSighted(EventId, &'static str),
+    PelicanExcitedHer(EventId, &'static str),
+    PelicanStruckHer(EventId, &'static str),
     PlayerDetained(&'static str),
     PasserByTaken,
     PosterTorn,
@@ -154,6 +153,138 @@ pub enum Told {
     },
     /// A screen, the page or an authored scene asks for something of the run.
     Asked(ScreenAsk),
+}
+
+impl Told {
+    /// The old signal's name, for the recordings and for nothing else. What the old game told on no bus has the name of
+    /// the class's own signal.
+    pub fn signal(&self) -> &'static str {
+        match self {
+            Self::RunBegun { .. } => "run_begun",
+            Self::RunRestarted { .. } => "run_restarted",
+            Self::RunEnded(_) => "run_ended",
+            Self::RunModeChosen { .. } => "run_mode_chosen",
+            Self::WentBackToACheckpoint { .. } => "went_back_to_a_checkpoint",
+            Self::DayPlanned => "day_planned",
+            Self::WorldStood { .. } => "world_stood",
+            Self::BriefOpened => "brief_opened",
+            Self::DayStarted => "day_started",
+            Self::DayEnded { .. } => "day_ended",
+            Self::NervesChanged(_) => "nerves_changed",
+            Self::ReturnBegan => "return_phase_started",
+            Self::SaveWritten(_) => "save_written",
+            Self::SaveSettled { .. } => "save_write_settled",
+            Self::SaveDeleted(_) => "save_deleted",
+            Self::SaveDeletionSettled { .. } => "save_deletion_settled",
+            Self::BabyStateChanged(_) => "baby_state_changed",
+            Self::EventTelegraphed(..) => "event_telegraphed",
+            Self::EventActivated(..) => "event_activated",
+            Self::EventSighted(_) => "event_sighted",
+            Self::EventLitUnmet(_) => "event_lit_unmet",
+            Self::HardFail(_) => "hard_fail_triggered",
+            Self::PursuitWarned(_) => "pursuit_warned",
+            Self::PursuitBegan(_) => "pursuit_began",
+            Self::PursuitCaught(_) => "pursuit_caught",
+            Self::PursuitCutShort(_) => "pursuit_cut_short",
+            Self::PursuitEnded { .. } => "pursuit_ended",
+            Self::EncounterSeen { .. } => "encounter_seen",
+            Self::EncounterInfluenced { .. } => "encounter_influenced",
+            Self::EncounterPassed { .. } => "encounter_passed",
+            Self::PelicanSpawned(..) => "pelican_spawned",
+            Self::PelicanSighted(..) => "pelican_sighted",
+            Self::PelicanExcitedHer(..) => "pelican_excited_her",
+            Self::PelicanStruckHer(..) => "pelican_struck_her",
+            Self::PlayerDetained(_) => "player_detained",
+            Self::PasserByTaken => "passer_by_taken",
+            Self::PosterTorn => "poster_torn",
+            Self::PosterPursuitSent => "poster_pursuit_sent",
+            Self::DoorCrossed { .. } => "door_crossed",
+            Self::RunBoutBegan { .. } => "run_bout_began",
+            Self::CrowdBumped(_) => "crowd_bumped",
+            Self::CarNearMiss(_) => "car_near_miss",
+            Self::RoadEntered => "road_entered",
+            Self::CalmGroundEntered => "calm_ground_entered",
+            Self::TutorialPlaceEntered(_) => "tutorial_place_entered",
+            Self::ResistanceProgress(_) => "resistance_progress_changed",
+            Self::ResistanceStepCompleted(_) => "resistance_step_completed",
+            Self::ResistanceStepFailed(_) => "resistance_step_failed",
+            Self::ResistanceContactAvailable(_) => "resistance_contact_available",
+            Self::ResistanceMarkSeen(_) => "resistance_mark_seen",
+            Self::CityWentQuiet => "city_went_quiet",
+            Self::CityWentDark => "city_gone_dark",
+            Self::EscapeBegun => "escape_begun",
+            Self::EscapeCityEntered => "escape_city_entered",
+            Self::EscapeLost { .. } => "escape_lost",
+            Self::EscapeOut(_) => "escape_out",
+            Self::CameThroughADoor { .. } => "arrived_through_a_door",
+            Self::ReachedTheExit => "exit_requested",
+            Self::ThoughtPutUp(_) => "thought_put_up",
+            Self::ThoughtTakenDown => "thought_taken_down",
+            Self::ThoughtLeaving { .. } => "thought_leaving",
+            Self::ControlsChosen { .. } => "controls_chosen",
+            Self::Asked(ask) => match ask {
+                ScreenAsk::Start { .. } => "start_requested",
+                ScreenAsk::Continue { .. } => "continued",
+                ScreenAsk::Restart => "restart_requested",
+                ScreenAsk::Quit => "quit_requested",
+                ScreenAsk::ScreenChanged => "screen_changed",
+                ScreenAsk::LeftTheGame => "left_the_game",
+                ScreenAsk::SceneFinished { cut_short: true } => "cut_short",
+                ScreenAsk::SceneFinished { cut_short: false } => "finished",
+                ScreenAsk::WentBlack => "went_black",
+            },
+        }
+    }
+
+    /// The first word the signal carried, or where it carried none its first whole number written out; empty where it
+    /// carried neither (a place, a yes or no, a kind). Of an event it is the row's id.
+    pub fn about(&self) -> String {
+        match self {
+            Self::DayEnded { cause, .. } => cause.clone(),
+            Self::HardFail(why) => why.clone(),
+            Self::EncounterSeen { name, .. }
+            | Self::EncounterInfluenced { name, .. }
+            | Self::EncounterPassed { name, .. } => name.clone(),
+            Self::EventTelegraphed(_, row)
+            | Self::EventActivated(_, row)
+            | Self::PelicanSpawned(_, row)
+            | Self::PelicanSighted(_, row)
+            | Self::PelicanExcitedHer(_, row)
+            | Self::PelicanStruckHer(_, row)
+            | Self::EventSighted(row)
+            | Self::EventLitUnmet(row)
+            | Self::PursuitWarned(row)
+            | Self::PursuitBegan(row)
+            | Self::PursuitCaught(row)
+            | Self::PursuitCutShort(row)
+            | Self::PursuitEnded { row, .. }
+            | Self::PlayerDetained(row) => (*row).to_owned(),
+            Self::ThoughtPutUp(thought) => thought.hint.to_owned(),
+            Self::RunBegun { day, .. }
+            | Self::RunRestarted { day }
+            | Self::RunModeChosen { day, .. }
+            | Self::WentBackToACheckpoint { day, .. }
+            | Self::RunBoutBegan { day } => day.to_string(),
+            Self::SaveWritten(number)
+            | Self::SaveSettled {
+                operation: number, ..
+            }
+            | Self::SaveDeleted(number)
+            | Self::SaveDeletionSettled {
+                operation: number, ..
+            }
+            | Self::ResistanceStepCompleted(number)
+            | Self::ResistanceStepFailed(number)
+            | Self::ResistanceContactAvailable(number)
+            | Self::ResistanceMarkSeen(number)
+            | Self::EscapeLost {
+                section: number, ..
+            }
+            | Self::Asked(ScreenAsk::Continue { raised_in: number }) => number.to_string(),
+            Self::NervesChanged(number) | Self::ResistanceProgress(number) => number.to_string(),
+            _ => String::new(),
+        }
+    }
 }
 
 /// A thought in the cloud over her, and its words.

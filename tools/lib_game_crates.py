@@ -263,7 +263,7 @@ ATTRIBUTE = re.compile(r"#!?\s*\[")
 LETS_PASS = re.compile(r"\b(?:allow|expect|warn)\s*\(([^)]*)\)")
 DERIVES_CLONE = re.compile(r"\bderive\s*\([^)]*\bClone\b")
 OPEN_FIELD = re.compile(r"pub\s+\w")
-LENT = re.compile(r"'[a-z]\w*\b(?!')")
+LENT = re.compile(r"'(?!static\b)[a-z]\w*\b(?!')")
 
 
 def check_source(text: str) -> list[tuple[int, str]]:

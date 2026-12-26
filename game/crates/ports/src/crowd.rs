@@ -43,7 +43,7 @@ pub trait HutLines {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InLine {
     Walker(WalkerId),
-    Event(crate::EventId),
+    Event(facts::EventId),
 }
 
 /// The road is made free for a body laid on it after dawn, and at a day's beginning. `crowd-keeper` implements it.
@@ -399,7 +399,7 @@ impl LaneBody for FakeLaneBody {
     }
     fn nudge(&mut self, by: Vec2) {
         self.nudged.push(by);
-        self.now.place = self.now.place + by;
+        self.now.place += by;
     }
     fn re_enter(&mut self) {
         self.entered_anew += 1;
@@ -431,13 +431,24 @@ impl LaneKind for FakeLaneKind {
     fn may_stand_on(&self, _city: CityNow<'_>, _tile: Cell) -> bool {
         true
     }
-    fn begin_step(&mut self, _body: &mut dyn LaneBody, _streets: &mut Streets<'_>, _delta: f64) -> bool {
+    fn begin_step(
+        &mut self,
+        _body: &mut dyn LaneBody,
+        _streets: &mut Streets<'_>,
+        _delta: f64,
+    ) -> bool {
         true
     }
     fn paced(&mut self, _body: &dyn LaneBody, _streets: &mut Streets<'_>, wanted: Vec2) -> Vec2 {
         wanted
     }
-    fn give_way_on_the_step(&mut self, _body: &mut dyn LaneBody, _streets: &mut Streets<'_>, _delta: f64) {}
+    fn give_way_on_the_step(
+        &mut self,
+        _body: &mut dyn LaneBody,
+        _streets: &mut Streets<'_>,
+        _delta: f64,
+    ) {
+    }
     fn divert(&mut self, _body: &mut dyn LaneBody, _streets: &mut Streets<'_>, _delta: f64) {
         self.diverted += 1;
     }
@@ -516,6 +527,9 @@ pub struct FakeCrowd {
     /// Those an event may choose: number, place, coat.
     pub walkers: Vec<(WalkerId, Vec2, Color)>,
     pub huts: Vec<GateId>,
+    /// Where one goes in at each of them, in the same order; (0, 0) for one past its end.
+    pub huts_stand_at: Vec<Vec2>,
+    pub huts_seen_from: f64,
     pub lines: Vec<(GateId, InLine)>,
     pub inside: Vec<(GateId, InLine)>,
     pub freed: Vec<Rect>,
@@ -565,14 +579,18 @@ impl HutLines for FakeCrowd {
     fn huts(&self) -> &[GateId] {
         &self.huts
     }
-    fn stands_at(&self, _hut: GateId) -> Vec2 {
-        Vec2::default()
+    fn stands_at(&self, hut: GateId) -> Vec2 {
+        let line = self.huts.iter().position(|here| *here == hut);
+        line.and_then(|line| self.huts_stand_at.get(line))
+            .copied()
+            .unwrap_or_default()
     }
     fn seen_from(&self, _hut: GateId) -> f64 {
-        0.0
+        self.huts_seen_from
     }
-    fn in_front_of(&self, _hut: GateId, _at: Vec2, _way: Vec2, _reach: f64) -> Option<f64> {
-        None
+    fn in_front_of(&self, hut: GateId, at: Vec2, way: Vec2, reach: f64) -> Option<f64> {
+        let ahead = (self.stands_at(hut) - at).dot(way);
+        (ahead >= 0.0 && ahead <= reach).then_some(ahead)
     }
     fn join(&mut self, hut: GateId, who: InLine) {
         if self.place_of(hut, who).is_none() {
@@ -673,6 +691,13 @@ impl CurbLines for FakeTraffic {
 /// She means the same to every car, and no vehicle turns.
 #[derive(Clone, Copy, Debug)]
 pub struct FakePastHer(pub PastHerAnswer);
+
+impl Default for FakePastHer {
+    /// She is nothing to anybody.
+    fn default() -> Self {
+        Self(PastHerAnswer::NOTHING)
+    }
+}
 
 impl PastHer for FakePastHer {
     fn of(&self, _: &DrivenWay, _: Brakes, _: &HerOnTheStreet, _: f64) -> PastHerAnswer {

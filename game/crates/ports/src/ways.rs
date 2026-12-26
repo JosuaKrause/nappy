@@ -71,9 +71,18 @@ pub trait WayFinder {
 /// How a thing of this row moves over the ground: a vehicle of its size, or on foot where its row lets it.
 /// Replaces `EventInstance.mover_for()`.
 pub fn mover_for(row: &rows::EventDef) -> Mover {
-    let _ = row;
-    todo!()
+    let is_measured = !row.has_a_body() || row.drives();
+    let shape = row.ground_shape().filter(|_| is_measured);
+    let radius = shape.map_or(FIGURE_RADIUS, |shape| shape.reach());
+    if row.drives() {
+        Mover::vehicle(radius)
+    } else {
+        Mover::on_foot(radius)
+    }
 }
+
+/// How far a figure on foot reaches from its middle, in px: every walker of the events and of the resistance.
+pub const FIGURE_RADIUS: f64 = 9.0;
 
 /// How far a walk came.
 #[derive(Clone, Debug, PartialEq)]
@@ -216,6 +225,8 @@ pub struct FakeWays {
     pub start: Option<Start>,
     /// Places where [`WhereToStart::allows`] says no.
     pub refused: Vec<Vec2>,
+    /// The way a chaser goes to her, her place last; empty where he goes straight at her.
+    pub round: Vec<Vec2>,
 }
 
 impl Default for FakeWays {
@@ -225,6 +236,7 @@ impl Default for FakeWays {
             tile: 32.0,
             start: None,
             refused: Vec::new(),
+            round: Vec::new(),
         }
     }
 }
@@ -364,26 +376,39 @@ impl WayFinder for FakeWays {
     }
 }
 
+fn whole_tiles(tiles: f64) -> u32 {
+    u32::try_from(base::floats::floori(tiles)).unwrap_or(0)
+}
+
 impl ChaseWays for FakeWays {
     fn keep_fresh(&mut self, _world: &dyn WorldMap, _mover: Mover, _her: Vec2, _from: Vec2) {}
-    fn tiles_from(&self, _world: &dyn WorldMap, _mover: Mover, _from: Vec2) -> Option<u32> {
-        None
+    fn tiles_from(&self, _world: &dyn WorldMap, _mover: Mover, from: Vec2) -> Option<u32> {
+        let legs = std::iter::once(&from).chain(&self.round).zip(&self.round);
+        let far: f64 = legs.map(|(one, next)| one.distance_to(*next)).sum();
+        (!self.round.is_empty()).then(|| whole_tiles(far / self.tile))
     }
-    fn tiles_straight_from(&self, _from: Vec2) -> u32 {
-        0
+    fn tiles_straight_from(&self, from: Vec2) -> u32 {
+        let far = self.round.last().map_or(0.0, |her| from.distance_to(*her));
+        whole_tiles(far / self.tile)
     }
     fn way_from(&self, _world: &dyn WorldMap, _mover: Mover, from: Vec2) -> Vec<Vec2> {
-        vec![from]
+        std::iter::once(from)
+            .chain(self.round.iter().copied())
+            .collect()
     }
     fn toward(
         &self,
         _world: &dyn WorldMap,
         _mover: Mover,
-        _from: Vec2,
+        from: Vec2,
         _her: Vec2,
         straight: Vec2,
     ) -> Vec2 {
-        straight
+        let next = self
+            .round
+            .iter()
+            .find(|point| from.distance_to(**point) > 1.0);
+        next.map_or(straight, |point| (*point - from).normalized())
     }
 }
 

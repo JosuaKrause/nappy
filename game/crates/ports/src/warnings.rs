@@ -10,9 +10,9 @@
 //! Replaces `src/events/simulation/warning_board.gd` and what lives on in `pending_warning.gd`; the search for a place is
 //! `events-sent-to-her`'s and `resistance`'s own.
 
-use crate::{AroundHer, AskedAgain, EventId, WarningClock, WarningId};
+use crate::{AroundHer, AskedAgain, WarningClock, WarningId};
 use base::Vec2;
-use facts::PlanId;
+use facts::{EventId, PlanId};
 use rows::EventDef;
 use std::rc::Rc;
 
@@ -52,7 +52,12 @@ pub enum ComesBy {
     HerHeading { direction: Vec2 },
     /// In its lane of her street, going this way, between two bounds along it. The corner it turns at is chosen by where
     /// she stood.
-    ItsLane { lane: Vec2, going: Vec2, low: f64, high: f64 },
+    ItsLane {
+        lane: Vec2,
+        going: Vec2,
+        low: f64,
+        high: f64,
+    },
     /// From out of her sight on foot, from this start as long as it still stands, else searched again on this bearing.
     OutOfSight { start: crate::Start, bearing: Vec2 },
     /// The plan's waiting event sets off.
@@ -137,7 +142,16 @@ impl WarningBoard {
         clock.start(0.0, warned.row.warned_for());
         let (offset, points_at) = (warned.place - warned.her, warned.place);
         let again = AskedAgain::after(0.0);
-        self.up.push(Up { id, warned, offset, points_at, shown: 0.0, clock, again, is_over: false });
+        self.up.push(Up {
+            id,
+            warned,
+            offset,
+            points_at,
+            shown: 0.0,
+            clock,
+            again,
+            is_over: false,
+        });
         id
     }
 
@@ -230,7 +244,11 @@ impl WarningBoard {
 impl Up {
     fn withdraw_after_twice_its_time(&mut self) -> Ticked {
         self.is_over = self.shown >= self.warned.row.warned_for() * 2.0;
-        if self.is_over { Ticked::IsWithdrawn(self.id) } else { Ticked::Up }
+        if self.is_over {
+            Ticked::IsWithdrawn(self.id)
+        } else {
+            Ticked::Up
+        }
     }
 }
 
@@ -246,13 +264,12 @@ pub struct Badge {
     pub shown_for: f64,
 }
 
+/// Gives whoever answers for a warning to a question about it.
+pub type AsksTheOwner<'a> = dyn FnMut(WarnedBy, &mut dyn FnMut(&mut dyn OwnsWarnings)) + 'a;
+
 /// Walks the board for one step: the manager's [`crate::EventsPart::Warnings`]. `owner` gives who answers for a warning.
 /// It stands here and not in the manager, so that a part that owns warnings tests them with the board as it is.
-pub fn run_the_warnings(
-    delta: f64,
-    around: &mut AroundHer<'_>,
-    owner: &mut dyn FnMut(WarnedBy, &mut dyn FnMut(&mut dyn OwnsWarnings)),
-) {
+pub fn run_the_warnings(delta: f64, around: &mut AroundHer<'_>, owner: &mut AsksTheOwner<'_>) {
     let her = around.her.place;
     for owed in around.warnings.owed_now(delta, her) {
         let by = owed.by;
@@ -262,14 +279,26 @@ pub fn run_the_warnings(
     while let Some(ticked) = around.warnings.tick(line, delta, her) {
         let mut ticked = ticked;
         if let Ticked::IsDue(id) = ticked {
-            let warned = around.warnings.get(id).expect("a warning that is up").clone();
+            let warned = around
+                .warnings
+                .get(id)
+                .expect("a warning that is up")
+                .clone();
             let mut comes = Comes::NotYet;
-            owner(warned.by, &mut |owns| comes = owns.comes(&warned, id, around));
+            owner(warned.by, &mut |owns| {
+                comes = owns.comes(&warned, id, around)
+            });
             ticked = around.warnings.answer(line, &comes, her);
         }
         if let Ticked::IsWithdrawn(id) = ticked {
-            let warned = around.warnings.get(id).expect("a warning that is up").clone();
-            owner(warned.by, &mut |owns| owns.was_withdrawn(&warned, id, around));
+            let warned = around
+                .warnings
+                .get(id)
+                .expect("a warning that is up")
+                .clone();
+            owner(warned.by, &mut |owns| {
+                owns.was_withdrawn(&warned, id, around)
+            });
         }
         line += 1;
     }

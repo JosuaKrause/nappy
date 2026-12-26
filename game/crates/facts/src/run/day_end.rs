@@ -113,7 +113,7 @@ impl DayEnd {
 
     /// The body of the one thing that caused the loss (the car, the event), or none when none did or none was
     /// handed on; read only when `has_a_cause_in_view()`.
-    pub fn cause_body(&self) -> CauseBody {
+    pub fn cause_body(&self) -> Option<CauseBody> {
         todo!()
     }
 

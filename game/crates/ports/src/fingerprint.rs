@@ -12,10 +12,25 @@
 //! **A step is taken at its end**, after [`crate::StepPart::ToldIsRead`]. Her orders are those given in the step,
 //! whoever gave them, before they are carried out.
 //!
+//! **What is drawn is taken at the step's own moment**: every thing at its place after the step, none between two
+//! ([`crate::StepPart`]'s end, `between` 1 for a look). That is the one moment both games can give. The old game draws
+//! only what a screen asks for, and its order by feet is not to be read off it, so the recorder works the list out from
+//! the nodes: every canvas item that is visible in the tree and lies in the picture grown by a tile, in the order of
+//! layer, feet and place in the tree, each with the calls its drawing makes. **Two kinds are left out on both sides**:
+//! the still ground (tiles, decals, the houses' shadows), which is dawn's and compared there, and the twelve repeats of
+//! a halo, of which the first alone is written, its strength in the tint. A shadow is written once for each oval or
+//! picture. A line of text is one thing, its outline none.
+//!
+//! **What is not there has a number of its own**: a car that holds no box writes [`NO_CELL`] twice and one with no turn
+//! -1 for what it covered; an event that has no flock writes 0. A place that is nowhere is infinite, as in the old game.
+//!
 //! **A word** (a row, a picture, a cause) is written as Godot's `String.hash()` of it ([`base::hash`]), and the words of
 //! a run stand once in a text file beside the recording, one a line, so that the comparer can say them. A number of
-//! the new game (an [`crate::EventId`]) is in no quantity, since the old game has none: a thing is told by its place in
+//! the new game (an [`facts::EventId`]) is in no quantity, since the old game has none: a thing is told by its place in
 //! the order.
+
+/// Where a car holds no box: a cell no city has.
+pub const NO_CELL: i32 = i32::MIN;
 
 /// How many bytes a quantity takes, and as what they are read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -172,12 +187,14 @@ pub const SECTIONS: [Section; 12] = [
             ("seconds left", F64),
         ],
     },
-    // What was written on the ground in this step: a tile that became shut or open for a mover, in the order written.
+    // What was written on the ground in this step, in the order written: each tile of a body, a post or a closure that
+    // was laid or taken up. "Shut for" is the layers a mover is stopped by there from now on, as the bits of
+    // [`facts::Mover`] (ground 1, posts 2 and on); 0 says that nothing shuts it any more.
     Section {
         name: "ground written",
         quantities: &[("tile.x", I32), ("tile.y", I32), ("shut for", I32)],
     },
-    // What happened, by the old signal's name, and its first word or number as a word.
+    // What happened: [`crate::Told::signal`] and [`crate::Told::about`], the one table of the old names.
     Section {
         name: "told",
         quantities: &[("signal", Word), ("about", Word)],
@@ -188,12 +205,24 @@ pub const SECTIONS: [Section; 12] = [
     Section {
         name: "drawn",
         quantities: &[
+            // Its name in the table of pictures; for a filled shape or a line the word of its kind ("rectangle",
+            // "outline", "line").
             ("picture", Word),
+            // The part of the picture that is laid, in the picture's px; all 0 for the whole.
+            ("part.x", F32),
+            ("part.y", F32),
+            ("part width", F32),
+            ("part height", F32),
             ("layer", U8),
             ("at.x", F32),
             ("at.y", F32),
             ("width", F32),
             ("height", F32),
+            // Clockwise, in radians; for a picture on a slant the angle of its upper edge.
+            ("turned by", F32),
+            ("is mirrored", U8),
+            // The row of colors a picture by numbers is worn in, -1 for one in its own.
+            ("coat", I32),
             // Red, green, blue and alpha, each 0 to 255, the red lowest.
             ("tint", U32),
         ],

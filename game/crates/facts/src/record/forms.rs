@@ -2,6 +2,11 @@
 
 use super::{Form, FormField, Written as W};
 
+/// The moments of a dawn at which the ground today is written, by the name of the file's result, with who reads it:
+/// after the repaint (the routes, the walls and doors, the fires, the closures); after the closures are taken out and
+/// the streets of the closures, the regions and the home are held (the seals); after the seals (the day's plan).
+pub const TODAY_MOMENTS: [&str; 3] = ["today-painted", "today-closed", "today-sealed"];
+
 /// Every form a file is written in, in the order of the chain.
 pub const RESULTS: [&Form; 9] = [
     &CITY_FORM,
@@ -80,7 +85,9 @@ pub const FIXTURE_FORM: Form = Form {
     ],
 };
 
-/// The city of a run, with its regions. The names but the last three are those of the old `CityMap.capture()`.
+/// The city of a run, with its regions. The names but the last three are near those of the old
+/// `CityMap.capture()`. The tutorial's ground is not in it: `TutorialGround::for_city()` makes it again from the main
+/// road, the seed, the home's block and the lattice. Nor are the sizes, which `Reading` hands in.
 pub const CITY_FORM: Form = Form {
     name: "city",
     old: "CityMap",
@@ -151,7 +158,7 @@ pub const CITY_FORM: Form = Form {
     ],
 };
 
-/// The city's ground after a dawn: painted, its closures taken out, its seals and regions held, before a body stands.
+/// The city's ground at one moment of a dawn (`TODAY_MOMENTS`), before a body stands. The day is the file's.
 pub const TODAY_FORM: Form = Form {
     name: "today",
     old: "CityMap",
@@ -269,6 +276,12 @@ pub const LESSON_WALK_FORM: Form = Form {
         field("doorstep_street", W::Street, "doorstep_street().key()"),
         field("junctions", W::List(&W::Tile), "junctions()"),
         field("lesson_streets", W::List(&W::Street), "lesson_streets()"),
+        field(
+            "lessons",
+            W::Pairs(&W::Named("TutorialLessons.Lesson"), &W::Whole),
+            "_layout._streets",
+        ),
+        field("sides", W::List(&W::Whole), "_line()"),
         field("left_open", W::List(&W::Tiles), "left_open_units()"),
         field("also_open", W::List(&W::Street), "_also_open"),
         field("park_block", W::Tile, "park_block()"),
@@ -345,12 +358,59 @@ pub const ROUTES_FORM: Form = Form {
     ],
 };
 
+/// What was done to a row's body after the catalogue made it, each null or false where it was not. More than one may be.
+pub const BODY_CHANGE_FORM: Form = Form {
+    name: "body change",
+    old: "BodySpec",
+    fields: &[
+        field(
+            "point",
+            W::Maybe(&W::Bits),
+            "_shape.rounding_radius(), where reshaped() made it a point: the catalogue's has another shape",
+        ),
+        field(
+            "as_wide_as",
+            W::Maybe(&W::Bits),
+            "the px as_wide_as() was handed, where _shape and _shape_up differ from the catalogue's and _fills_as does not",
+        ),
+        field(
+            "spans_the_road",
+            W::YesNo,
+            "spans() is ROAD and the catalogue's is not",
+        ),
+    ],
+};
+
+/// The row a plan stands with. A seal, a wall, a door and a heated row are copies that keep the id, so the row is
+/// made again: `by_id(id)`, `heated(level)`, then its redraft with every part below put in. **The recorder stops on a row
+/// that still differs from what this makes again**, so that a change nobody named here is found at the first file.
+pub const ROW_FORM: Form = Form {
+    name: "row",
+    old: "EventDef",
+    fields: &[
+        field("id", W::Text, "id()"),
+        field(
+            "level",
+            W::Whole,
+            "the level whose EventCatalogue.at_heat() copy it is or was redrafted from, 0 for none",
+        ),
+        field("lane", W::Named("EventDef.Pavement"), "sidewalk_lane()"),
+        field(
+            "leaves_nothing",
+            W::YesNo,
+            "_aftermath is none and the catalogue's is not",
+        ),
+        field("guard_sides", W::List(&W::Whole), "look().guard_sides()"),
+        field("body", W::Of(&BODY_CHANGE_FORM), "body()"),
+    ],
+};
+
 /// One plan. A plan with no place has `[inf, inf]` by its bits, as the old one has.
 pub const PLAN_FORM: Form = Form {
     name: "plan",
     old: "EventPlan",
     fields: &[
-        field("row", W::Text, "_declared.id()"),
+        field("row", W::Of(&ROW_FORM), "_declared"),
         field("position", W::Place, "placed_at()"),
         field("body_at", W::Place, "body_at()"),
         field("path", W::List(&W::Place), "walks()"),
@@ -360,14 +420,13 @@ pub const PLAN_FORM: Form = Form {
         field("in_the_wall", W::YesNo, "is_in_the_wall()"),
         field("is_a_seal", W::YesNo, "_is_a_seal"),
         field("permanent", W::YesNo, "_permanent"),
-        field("kept_in_the_world", W::YesNo, "is_kept_in_the_world()"),
         field(
             "gate",
             W::Maybe(&W::Whole),
             "the place of gate() in the list gates, null where it has none",
         ),
         field("mast_id", W::Text, "mast_id()"),
-        field("silenced", W::YesNo, "is_silenced()"),
+        field("silent_from_dawn", W::YesNo, "is_silenced()"),
         field("repeat_every", W::Bits, "_repeat_every"),
         field("first_comes_in", W::Bits, "first_comes_in()"),
         field("at_her", W::YesNo, "comes_where_she_stands()"),
@@ -375,7 +434,6 @@ pub const PLAN_FORM: Form = Form {
         field("stepped_on", W::Area, "_stepped_on"),
         field("stays_off", W::Area, "_stays_off"),
         field("comes_after_it", W::Bits, "comes_after_it()"),
-        field("saved_age", W::Bits, "saved().age()"),
     ],
 };
 
@@ -423,13 +481,14 @@ pub const FIRES_FORM: Form = Form {
     ],
 };
 
-/// One side of the fence round a park.
+/// One side of the fence round a park. `_segment` is the closure's own, a `ParkClosure.Edge`.
 pub const FENCE_FORM: Form = Form {
     name: "fence",
     old: "ParkClosure",
     fields: &[
-        field("anchor", W::Tile, "street_key(), its first two numbers"),
-        field("strip", W::Tiles, "tiles as the rect run"),
+        field("anchor", W::Tile, "_segment.a"),
+        field("area", W::Tiles, "_area"),
+        field("strip", W::Tiles, "_segment.run"),
         field("outward", W::Tile, "outward()"),
         field("from_along", W::Bits, "_from_along"),
         field("to_along", W::Bits, "_to_along"),
@@ -447,7 +506,7 @@ pub const CLOSURE_FORM: Form = Form {
         field(
             "street",
             W::Maybe(&W::Street),
-            "street_key(), null for a park's",
+            "street_key(), null for a park's fence, whose key is no street's",
         ),
         field(
             "fence",
@@ -493,7 +552,8 @@ pub const DAY_PLAN_FORM: Form = Form {
     ],
 };
 
-/// The run between two days, as its save has it: the text of `run_data()` read as JSON, whose numbers are not by their bits.
+/// The run between two days, as its save has it: the text of `run_data()` read as JSON, whose numbers are not by their bits: Godot rounds them, so the
+/// seconds of the last day may differ in the last bit, and it sorts the keys. Compared as values, never as text.
 pub const RUN_FORM: Form = Form {
     name: "run",
     old: "RunState",

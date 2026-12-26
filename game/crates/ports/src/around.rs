@@ -262,20 +262,27 @@ pub trait Page {
 
 /// Fronts that are given.
 #[derive(Clone, Debug, Default)]
-pub struct FakeFronts(pub Vec<FrontNow>);
+pub struct FakeFronts(pub Vec<(FrontNow, FrontParts)>);
 
 impl Fronts for FakeFronts {
     fn front_behind(&self, at: Vec2, within: f64) -> Option<FrontNow> {
-        self.0
-            .iter()
-            .find(|front| front.door.distance_to(at) <= within)
-            .copied()
+        let mut fronts = self.0.iter().map(|(front, _)| *front);
+        fronts.find(|front| front.door.distance_to(at) <= within)
     }
-    fn front_at(&self, _tile: Cell) -> Option<FrontNow> {
-        self.0.first().copied()
+    fn front_at(&self, tile: Cell) -> Option<FrontNow> {
+        const TILE: f64 = base::tuning::TILE_SIZE as f64;
+        let mut fronts = self.0.iter().map(|(front, _)| *front);
+        fronts.find(|front| {
+            let before = front.door - front.inward * (TILE / 2.0);
+            Vec2::new(before.x() / TILE, before.y() / TILE)
+                .floor()
+                .to_cell()
+                == tile
+        })
     }
-    fn parts(&self, _front: &FrontNow) -> FrontParts {
-        FrontParts::default()
+    fn parts(&self, front: &FrontNow) -> FrontParts {
+        let its = self.0.iter().find(|(here, _)| here == front);
+        its.map(|(_, parts)| parts.clone()).unwrap_or_default()
     }
 }
 
@@ -370,11 +377,17 @@ pub struct FakePark {
 }
 
 impl ParkFolk for FakePark {
-    fn people_on(&self, _ground: CellRect) -> Vec<(u32, Vec2)> {
-        self.people
+    fn people_on(&self, ground: CellRect) -> Vec<(u32, Vec2)> {
+        const TILE: f64 = base::tuning::TILE_SIZE as f64;
+        let is_on = |at: Vec2| {
+            let tile = Vec2::new(at.x() / TILE, at.y() / TILE).floor().to_cell();
+            ground.has_cell(tile)
+        };
+        let all = self
+            .people
             .iter()
-            .map(|(person, seen)| (*person, seen.place))
-            .collect()
+            .map(|(person, seen)| (*person, seen.place));
+        all.filter(|(_, at)| is_on(*at)).collect()
     }
     fn take(&mut self, person: u32) -> Option<ParkPersonSeen> {
         let line = self.people.iter().position(|(here, _)| *here == person)?;

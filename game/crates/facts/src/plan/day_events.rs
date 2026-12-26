@@ -94,7 +94,7 @@ impl CalmAreas {
     /// The old default of `used`: `[]`.
     /// The old default of `day`: `0`.
     /// The old default of `target`: `[]`.
-    pub fn of(map: &CityMap, used: &[Cell], day: i64, target: &[Cell]) -> Self {
+    pub fn of(map: CityNow<'_>, used: &[Cell], day: i64, target: &[Cell]) -> Self {
         todo!()
     }
 

@@ -54,7 +54,22 @@ class ContractsTest(unittest.TestCase):
     def test_a_name_no_crate_has_is_said_and_a_comment_does_not_give_it(self) -> None:
         said = self.failures(contracts=FILES["game/contracts.tsv"].replace("room_ahead", "has_a_gap"))
         self.assertEqual(len(said), 1)
-        self.assertIn("ports has no has_a_gap", said[0])
+        self.assertIn("Traffic has no has_a_gap", said[0])
+
+    def test_a_member_is_looked_up_in_its_own_type(self) -> None:
+        """Another type's member, an argument and a method taken for a module's own function do not meet a name."""
+        road = (
+            "pub trait Traffic {\n    fn room_ahead(\n        &self,\n        lane: u32,\n    ) -> f64;\n}\n"
+            "pub struct Lane {\n    pub width: f64,\n    pub ends: Vec<(u32, u32)>,\n}\n"
+            "pub enum Side {\n    Left,\n    Right { by: f64 },\n}\n"
+            "pub struct Holder<T>(T);\n"
+            "impl<T: Fn() -> u32> Traffic for Holder<T> {\n    fn length(&self) -> f64 { 0.0 }\n}\n"
+        )
+        line = "walkers\tWalker\tCar\ttrait\tports::{}\t\n"
+        for meets in ("Traffic::room_ahead", "Lane::ends", "Side::Right", "Holder::length", "road::Lane"):
+            self.assertEqual(self.failures(road=road, contracts=line.format(meets)), [], meets)
+        for fails in ("Traffic::lane", "Traffic::width", "Lane::length", "Side::by", "road::room_ahead"):
+            self.assertEqual(len(self.failures(road=road, contracts=line.format(fails))), 1, fails)
 
     def test_what_is_still_to_be_met_fails(self) -> None:
         said = self.failures(contracts=FILES["game/contracts.tsv"].rstrip("\n") + "stand_in_line\n")

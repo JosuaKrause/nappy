@@ -128,7 +128,7 @@ pub struct ParkFurniture {
     benches: Vec<ParkStanding>,
     trees: Vec<ParkStanding>,
     /// The playground, none where the park has none, and its pieces.
-    playground: Playground,
+    playground: Option<Playground>,
     pieces: Vec<ParkStanding>,
     /// What stands in the middle, none for nothing.
     middle: Option<ParkStanding>,
@@ -151,7 +151,12 @@ impl ParkFurniture {
 
     /// The things of the park laid out as `layout`, drawn from `number`; `lots` is how many blocks' worth of ground
     /// it has, and `playground` its playground, none where it has none.
-    pub fn new(layout: &ParkLayout, number: i64, lots: f64, playground: &Playground) -> Self {
+    pub fn new(
+        layout: &ParkLayout,
+        number: i64,
+        lots: f64,
+        playground: Option<&Playground>,
+    ) -> Self {
         todo!()
     }
 
@@ -160,7 +165,7 @@ impl ParkFurniture {
     }
 
     /// The playground, whose pieces are among `others()`; none for a park without one.
-    pub fn playground(&self) -> &Playground {
+    pub fn playground(&self) -> Option<&Playground> {
         todo!()
     }
 
@@ -236,10 +241,17 @@ impl ParkFurniture {
 pub struct ParkStanding {
     at: Vec2,
     thing: String,
+    /// Which way it faces: a bench by the names of `rows::park_seat::FACES`. None for what faces nowhere.
+    way: Option<String>,
 }
 
 impl ParkStanding {
-    pub fn new(at: Vec2, thing: &str) -> Self {
+    /// Which way somebody sits on it and which picture it has; none for what faces nowhere. A bench's `foot()` is by it.
+    pub fn way(&self) -> Option<&str> {
+        todo!()
+    }
+
+    pub fn new(at: Vec2, thing: &str, way: Option<&str>) -> Self {
         todo!()
     }
 

@@ -3,7 +3,7 @@
 /// Every layer, from the bottom. One list for the city and the building, and the only place that says what is drawn over
 /// what. Replaces `src/world/draw_layer.gd` and the nodes that hosted a layer (`WorldLayers`).
 ///
-/// Within [`Layer::Entities`] depth is the feet. A thing longer than a tile whose ground runs away from the camera
+/// Within [`Layer::Entities`] and [`Layer::Buildings`] depth is the feet. A thing longer than a tile whose ground runs away from the camera
 /// cannot sort at one point, so it is drawn as slices, each at its own feet ([`crate::slice_feet`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(u8)]
@@ -40,6 +40,6 @@ impl Layer {
     /// Whether depth within the layer is the feet. In every other the order they were added in is the order they are
     /// drawn in.
     pub const fn is_sorted_by_feet(self) -> bool {
-        matches!(self, Self::Entities)
+        matches!(self, Self::Buildings | Self::Entities)
     }
 }

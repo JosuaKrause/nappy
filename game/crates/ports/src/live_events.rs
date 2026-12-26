@@ -1,13 +1,12 @@
 //! **The seam "the live events"**: what stands and moves in the world as an event, by number.
 //!
-//! Others hold an [`EventId`] and never an event. What they read is one value, [`EventNow`], which `an-event` makes at
+//! Others hold an [`facts::EventId`] and never an event. What they read is one value, [`EventNow`], which `an-event` makes at
 //! the end of each event's own step and the manager keeps; what they want done they ask of [`EventsAtHand`]. What a look
 //! draws is another value, [`EventSeen`]. Replaces what the 45 scripts that name `EventInstance` read of it, and what
 //! `EventManager` gave out.
 
-use crate::EventId;
 use base::{Cell, Color, GroundShape, Rect, ShutLanes, Vec2};
-use facts::{BodyOwner, CityNow, EventPlan, PlanId, PlanToday, WorldMap};
+use facts::{BodyOwner, CityNow, EventId, EventPlan, PlanId, PlanToday, WorldMap};
 use rows::EventDef;
 use std::rc::Rc;
 
@@ -137,12 +136,15 @@ pub trait LiveEvents {
     /// so far off that she has left it behind, as a man still running down the stairs she came down. The doors of the
     /// escape's building turn her back while it holds.
     fn is_chased(&self, her: &crate::HerNow) -> bool {
-        self.ids().iter().filter_map(|id| self.now(*id)).any(|event| {
-            event.is.ending_the_day
-                && event.is.warned_of
-                && event.phase < EventPhase::Leaving
-                && event.place.distance_to(her.place) <= event.reach.out_of_sight
-        })
+        self.ids()
+            .iter()
+            .filter_map(|id| self.now(*id))
+            .any(|event| {
+                event.is.ending_the_day
+                    && event.is.warned_of
+                    && event.phase < EventPhase::Leaving
+                    && event.place.distance_to(her.place) <= event.reach.out_of_sight
+            })
     }
 }
 
@@ -342,7 +344,11 @@ impl FakeEvents {
     }
 
     fn of_plan(&self, plan: PlanId) -> Option<EventId> {
-        let is_its = |id: &&EventId| self.live.get(**id).is_some_and(|event| event.plan == Some(plan));
+        let is_its = |id: &&EventId| {
+            self.live
+                .get(**id)
+                .is_some_and(|event| event.plan == Some(plan))
+        };
         self.live.ids().iter().find(is_its).copied()
     }
 }
@@ -351,7 +357,10 @@ impl EventNow {
     /// An event of `row` that runs at `place`, does nothing and is solid nowhere: what a test changes from.
     pub fn standing(row: &Rc<EventDef>, place: Vec2) -> Self {
         Self {
-            id: EventId { seat: 0, filling: 0 },
+            id: EventId {
+                seat: 0,
+                filling: 0,
+            },
             plan: None,
             row: Rc::clone(row),
             logged_name: row.id().to_owned(),
@@ -382,12 +391,19 @@ impl LiveEvents for FakeEvents {
     }
     fn bodies_on(&self, stretch: Rect) -> Vec<EventId> {
         let on = |id: &&EventId| {
-            self.now(**id).is_some_and(|event| event.solid_box.is_some_and(|solid| solid.intersects(stretch)))
+            self.now(**id).is_some_and(|event| {
+                event
+                    .solid_box
+                    .is_some_and(|solid| solid.intersects(stretch))
+            })
         };
         self.ids().iter().filter(on).copied().collect()
     }
     fn loudest_at(&self, id: EventId, _place: Vec2) -> f64 {
-        self.loudest.iter().find(|line| line.0 == id).map_or(0.0, |line| line.1)
+        self.loudest
+            .iter()
+            .find(|line| line.0 == id)
+            .map_or(0.0, |line| line.1)
     }
     fn mean_at(&self, id: EventId, place: Vec2) -> f64 {
         self.loudest_at(id, place)
@@ -421,7 +437,12 @@ impl EventsAtHand for FakeEvents {
         }
         self.told.push((id, word));
     }
-    fn stream(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId, into_the_world: bool) -> Option<EventId> {
+    fn stream(
+        &mut self,
+        on: &mut GroundAndPlans<'_>,
+        plan: PlanId,
+        into_the_world: bool,
+    ) -> Option<EventId> {
         self.streamed.push((plan, into_the_world));
         if let Some(here) = self.of_plan(plan) {
             if !into_the_world {
@@ -442,7 +463,12 @@ impl EventsAtHand for FakeEvents {
             event.place = at;
         }
     }
-    fn swap_section(&mut self, on: &mut GroundAndPlans<'_>, gone: &[PlanId], new: PlanId) -> Option<EventId> {
+    fn swap_section(
+        &mut self,
+        on: &mut GroundAndPlans<'_>,
+        gone: &[PlanId],
+        new: PlanId,
+    ) -> Option<EventId> {
         self.swapped.push((gone.to_vec(), new));
         for plan in gone {
             self.stream(on, *plan, false);
@@ -453,7 +479,9 @@ impl EventsAtHand for FakeEvents {
         self.may_set_off.contains(&plan)
     }
     fn set_off(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) -> Option<EventId> {
-        self.may_set_off(plan).then(|| self.stream(on, plan, true)).flatten()
+        self.may_set_off(plan)
+            .then(|| self.stream(on, plan, true))
+            .flatten()
     }
     fn let_go_of_the_last(&mut self, _on: &mut GroundAndPlans<'_>, plan: PlanId, _her: Vec2) {
         if let Some(event) = self.of_plan(plan).and_then(|id| self.live.get_mut(id)) {
@@ -498,7 +526,10 @@ pub struct FakePlans {
 
 impl FakePlans {
     fn line(&self, id: PlanId) -> usize {
-        self.ids.iter().position(|here| *here == id).expect("a plan of this day")
+        self.ids
+            .iter()
+            .position(|here| *here == id)
+            .expect("a plan of this day")
     }
 }
 
@@ -522,7 +553,8 @@ impl DaysPlans for FakePlans {
     fn add(&mut self, plan: EventPlan) -> PlanId {
         let id = PlanId(u32::try_from(self.ids.len()).expect("few"));
         self.ids.push(id);
-        self.plans.push((plan, PlanToday::default()));
+        let today = PlanToday::of(&plan);
+        self.plans.push((plan, today));
         id
     }
     fn stand_where(&mut self, id: PlanId, sited: &EventPlan) {
@@ -583,5 +615,66 @@ impl<W: WorldMap> HoldsGround for FakeGround<W> {
     }
     fn release(&mut self, owner: BodyOwner) {
         self.held.retain(|(here, _)| *here != owner);
+    }
+}
+
+/// The city of a test: a map and its day, which a body laid on the ground really changes.
+#[derive(Clone, Debug)]
+pub struct FakeCity {
+    pub map: facts::CityMap,
+    pub today: facts::Today,
+}
+
+impl FakeCity {
+    fn now(&self) -> CityNow<'_> {
+        CityNow {
+            map: &self.map,
+            today: &self.today,
+        }
+    }
+}
+
+impl WorldMap for FakeCity {
+    fn blocked(&self) -> &facts::BlockedLayer {
+        self.today.blocked()
+    }
+    fn has_ground(&self) -> bool {
+        true
+    }
+    fn day_record_version(&self) -> i64 {
+        self.now().day_record_version()
+    }
+    fn fixtures(&self) -> &facts::CityFixtures {
+        self.map.fixtures()
+    }
+    fn lattice(&self) -> Option<&base::StreetLattice> {
+        Some(self.map.lattice())
+    }
+    fn grid(&self) -> &base::TileGrid {
+        self.map.grid()
+    }
+    fn ground_rule(&self) -> &base::GroundRule {
+        self.map.ground_rule()
+    }
+    fn size_in_tiles(&self) -> Cell {
+        self.map.size_in_tiles()
+    }
+    fn is_walkable(&self, tile: Cell) -> bool {
+        self.map.is_walkable(tile)
+    }
+    fn walk_tiles(&self) -> &[u8] {
+        self.today.walk_tiles()
+    }
+}
+
+impl HoldsGround for FakeCity {
+    fn city(&self) -> Option<CityNow<'_>> {
+        Some(self.now())
+    }
+    fn obstruct(&mut self, owner: BodyOwner, tiles: &[Cell], lanes_shut: &ShutLanes) {
+        self.today.obstruct_body(owner, tiles, lanes_shut);
+    }
+    fn release(&mut self, owner: BodyOwner) {
+        self.today.release_obstruction(owner);
     }
 }

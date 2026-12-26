@@ -122,3 +122,39 @@ impl CrowdLanes {
         todo!()
     }
 }
+
+/// One lane the cars drive in along a street: the old `LaneRun`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LaneRun {
+    /// Whether the street runs up the screen.
+    pub vertical: bool,
+    pub corridor: i64,
+    /// The lane's place across the street, in tiles from its first.
+    pub offset: i64,
+    /// 1 down or to the right, -1 up or to the left.
+    pub direction: f64,
+}
+
+/// Every lane the cars drive in along one axis whose line lies between two places across it, both ways of each street,
+/// in the order of the streets. The old `LaneRun.of_the_cars()`.
+pub fn lanes_of_the_cars(
+    lattice: &StreetLattice,
+    vertical: bool,
+    from: f64,
+    to: f64,
+) -> Vec<LaneRun> {
+    todo!()
+}
+
+/// A lane as one number, for a lane nobody is in yet as well: two lanes have the same only if they are the same. The old
+/// `LaneMover.make_lane_key()`, `((corridor + 1) * 64 + lane + 1) * 2 + (1 where vertical)`, that times 4, and the sign
+/// of the direction plus 1.
+pub fn lane_key(vertical: bool, corridor: i64, lane: i64, direction: f64) -> i64 {
+    todo!()
+}
+
+/// Whether what `moved` in a step of `step_length` px is making ground: `base::crowd_numbers::MAKES_GROUND` of it at the
+/// least. The old `Navigator.makes_ground()`.
+pub fn makes_ground(moved: Vec2, step_length: f64) -> bool {
+    todo!()
+}

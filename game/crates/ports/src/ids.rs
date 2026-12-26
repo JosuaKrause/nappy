@@ -1,16 +1,6 @@
-//! The numbers that stand in the place of references. Nobody keeps a reference between two steps, so whoever has to
+//! The numbers that stand in the place of references, beside [`facts::EventId`], [`facts::PlanId`]
+//! and [`facts::GateId`]. Nobody keeps a reference between two steps, so whoever has to
 //! find a thing again keeps its number and asks the one who owns it.
-
-/// The number of a live event: its seat in the list of live events, and how often that seat had been filled when it sat
-/// down. The seat is filled again after an event is gone, so a number kept too long finds nothing rather than a
-/// stranger. This stands for the old game's `is_instance_valid()`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct EventId {
-    /// The seat.
-    pub seat: u32,
-    /// Which filling of the seat, from 1.
-    pub filling: u32,
-}
 
 /// A car of the crowd. A car taken off one edge and set down at another keeps its number.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -40,7 +30,9 @@ pub struct UnitId(pub u32);
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct WarningId(pub u32);
 
-/// Seats with a thing in each, handed out as [`EventId`]s.
+use facts::EventId;
+
+/// Seats with a thing in each, handed out as [`facts::EventId`]s.
 ///
 /// The live events' list is one of these: an event is put in and taken out by number, and the order of the walk over it
 /// is the order the events came in, which decides who is asked first and so belongs to how the game plays.

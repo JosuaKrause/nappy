@@ -54,7 +54,7 @@ pub struct MastSite {
 /// Whether a mast of the row `mast` may stand at `at`: not on the home street, not where its field reaches the doorstep, a
 /// calm area's inside or one of `door_points` (`CityMap::possible_door_points()`), and not on a tile a fixture refuses.
 /// The old `MastSites.is_eligible()`.
-pub fn a_mast_may_stand(mast: &EventDef, at: Vec2, map: &CityMap, door_points: &[Vec2]) -> bool {
+pub fn a_mast_may_stand(mast: &EventDef, at: Vec2, map: CityNow<'_>, door_points: &[Vec2]) -> bool {
     todo!()
 }
 
@@ -68,12 +68,6 @@ pub fn room_around(candidate: &EventPlan, already: &[EventPlan]) -> f64 {
 /// The one-tile strip at one end of a through alley where a barrier stands: at the start of `alley`, or at its end. The
 /// old `SealPlanner.alley_mouth_rect()`.
 pub fn alley_mouth_rect(alley: CellRect, vertical: bool, at_start: bool) -> CellRect {
-    todo!()
-}
-
-/// How far the widest body an alley's mouth takes reaches from its middle, in px. The old
-/// `SealPlanner.alley_mouth_body_reach()`.
-pub fn alley_mouth_body_reach(lattice: &StreetLattice, vertical: bool) -> f64 {
     todo!()
 }
 
@@ -144,5 +138,25 @@ pub fn mark_reach(lattice: &StreetLattice) -> f64 {
 
 /// How far out day 13's roadblock is looked for, in turn. The old `MarkReach.rings()`.
 pub fn mark_rings(lattice: &StreetLattice) -> Vec<f64> {
+    todo!()
+}
+
+/// How far along a road of its own a row that drives to a stop is created: level with her (`level_with_her`, px along the
+/// road from the stop) or further out, never nearer than a tile, in steps of a quarter tile, at the first place
+/// `may_come_from` allows; none where no place up to `length` does. The old `PendingWarning.on_its_route()`.
+///
+/// `may_come_from` is asked with px along the road. The caller answers it with the way-finder of `ports`: out of her
+/// sight there, and the road down from it open where the old call asked for that.
+pub fn place_on_its_road(
+    level_with_her: f64,
+    length: f64,
+    may_come_from: &mut dyn FnMut(f64) -> bool,
+) -> Option<f64> {
+    todo!()
+}
+
+/// How far a warned row's field may reach while its badge shows, with what her lead grows by to the side. The old
+/// `PendingWarning.reach_with_the_growth()`, with `reach_during_the_badge()` and `growth_during_the_badge()` in it.
+pub fn reach_with_the_growth(row: &EventDef) -> f64 {
     todo!()
 }

@@ -5,11 +5,11 @@
 //! ability that needs another asks the core for what the other would do ([`EventCore::begin`]), so no ability names one.
 
 use crate::{
-    BabyNow, ChaseWays, EventPhase, Fronts, HerNow, HerOnTheStreet, HerOrder, HoldsGround,
+    BabyNow, ChaseWays, EventPhase, Fronts, GroundAndPlans, HerNow, HerOnTheStreet, HerOrder,
     HutLines, InView, LaysLegs, MayGoOn, PassersBy, PastHer, Told, Turns, WayFinder,
 };
 use base::{GroundShape, Random, Vec2};
-use facts::EventSave;
+use facts::{EventSave, Moves};
 use rows::{EventCatalogue, EventDef};
 use std::rc::Rc;
 
@@ -93,7 +93,7 @@ pub enum Begin {
 
 /// The core of an event as its abilities see it.
 pub trait EventCore {
-    fn id(&self) -> crate::EventId;
+    fn id(&self) -> facts::EventId;
     fn row(&self) -> &Rc<EventDef>;
     fn place(&self) -> Vec2;
     fn heading(&self) -> Vec2;
@@ -134,12 +134,17 @@ pub trait EventCore {
 
 /// What an event's step is lent: her, the ground, the crowd it may ask, and two lists to tell by.
 pub struct AroundAnEvent<'a> {
-    pub her: &'a HerNow,
+    /// `None` while she is nobody's: behind the title and until she has stepped out of her door. Then nobody notices her.
+    pub her: Option<&'a HerNow>,
     /// What she is to a vehicle, and what has landed on her meter.
     pub on_the_street: &'a HerOnTheStreet,
     pub baby: &'a BabyNow,
     pub rows: &'a EventCatalogue,
-    pub ground: &'a mut dyn HoldsGround,
+    /// The ground and the plans of now: the event's body is written on the one, a leg is judged by both.
+    pub on: GroundAndPlans<'a>,
+    /// Who stands where and means to step where: an event proposes its step here before it takes it, and an event's car
+    /// asks for its road.
+    pub moves: &'a mut Moves,
     pub view: &'a dyn InView,
     pub ways: &'a dyn WayFinder,
     pub chase: &'a mut dyn ChaseWays,
@@ -155,10 +160,47 @@ pub struct AroundAnEvent<'a> {
     pub told: &'a mut Vec<Told>,
 }
 
+/// An ability that writes down when it was stepped and what it was asked to begin.
+#[derive(Clone, Debug)]
+pub struct FakeAbility {
+    pub kind: AbilityKind,
+    pub steps: u32,
+    pub steps_leaving: u32,
+    pub asked: Vec<Begin>,
+    /// Whether it can begin what it is asked.
+    pub can_begin: bool,
+}
+
+impl Ability for FakeAbility {
+    fn kind(&self) -> AbilityKind {
+        self.kind
+    }
+    fn step(&mut self, _core: &mut dyn EventCore, _around: &mut AroundAnEvent<'_>, _delta: f64) {
+        self.steps += 1;
+    }
+    fn step_leaving(
+        &mut self,
+        _core: &mut dyn EventCore,
+        _around: &mut AroundAnEvent<'_>,
+        _delta: f64,
+    ) {
+        self.steps_leaving += 1;
+    }
+    fn begin(
+        &mut self,
+        what: &Begin,
+        _core: &mut dyn EventCore,
+        _around: &mut AroundAnEvent<'_>,
+    ) -> bool {
+        self.asked.push(what.clone());
+        self.can_begin
+    }
+}
+
 /// A core of a test: open fields, every step arrives, and what an ability begins is written down.
 #[derive(Clone, Debug)]
 pub struct FakeCore {
-    pub id: crate::EventId,
+    pub id: facts::EventId,
     pub row: Rc<EventDef>,
     pub place: Vec2,
     pub heading: Vec2,
@@ -183,7 +225,7 @@ impl FakeCore {
     pub fn of(row: &Rc<EventDef>, place: Vec2) -> Self {
         let down = Vec2::new(0.0, 1.0);
         Self {
-            id: crate::EventId {
+            id: facts::EventId {
                 seat: 0,
                 filling: 1,
             },
@@ -208,7 +250,7 @@ impl FakeCore {
 }
 
 impl EventCore for FakeCore {
-    fn id(&self) -> crate::EventId {
+    fn id(&self) -> facts::EventId {
         self.id
     }
     fn row(&self) -> &Rc<EventDef> {

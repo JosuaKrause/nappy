@@ -227,8 +227,8 @@ impl BlockedLayer {
         todo!()
     }
 
-    /// Records one body's tiles, and the lanes it shuts, under `owner`, an `Object.get_instance_id()` the caller
-    /// hands back later. Re-recording the same owner replaces its old tiles, so a body that moved or a plan
+    /// Records one body's tiles, and the lanes it shuts, under `owner`, whom the caller
+    /// names again to give them back. Re-recording the same owner replaces its old tiles, so a body that moved or a plan
     /// recorded again on a second day cannot leave tiles behind. One that `gives_way` goes from under a figure put
     /// down on it, so whoever chooses the figure's place overlooks it (`Mover.put_down()`).
     pub fn obstruct(

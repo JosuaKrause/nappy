@@ -17,7 +17,7 @@
 //! | a place judged and taken | [`PlaceJudge`], [`PlaceBook`] |
 //! | may it go on this way | [`MayGoOn`] |
 //!
-//! **Nothing here outlives a call.** Who has to find a thing again keeps its number ([`EventId`] and its like); what a
+//! **Nothing here outlives a call.** Who has to find a thing again keeps its number ([`facts::EventId`] and its like); what a
 //! step is lent ([`AroundHer`], [`AroundAnEvent`], [`Streets`]) is put together by the root out of separate fields and
 //! is gone when the call returns.
 //!
@@ -42,6 +42,7 @@ mod sent;
 mod shared;
 mod solid;
 mod told;
+mod warnings;
 mod ways;
 
 pub use abilities::*;
@@ -61,4 +62,5 @@ pub use sent::*;
 pub use shared::*;
 pub use solid::*;
 pub use told::*;
+pub use warnings::*;
 pub use ways::*;

@@ -23,17 +23,27 @@ pub trait InView {
 
     /// The picture grown by its margin; one with no size stays so.
     fn picture_to_place_out_of(&self) -> Rect {
-        if self.picture().has_area() { self.picture().grow(self.margin()) } else { self.picture() }
+        if self.picture().has_area() {
+            self.picture().grow(self.margin())
+        } else {
+            self.picture()
+        }
     }
     /// The questions of this trait over the larger picture. The covered corners stay those of the picture itself.
     fn to_place_out_of(&self) -> SeenGround {
-        SeenGround { picture: self.picture_to_place_out_of(), margin: 0.0, covered: self.covered() }
+        SeenGround {
+            picture: self.picture_to_place_out_of(),
+            margin: 0.0,
+            covered: self.covered(),
+        }
     }
 
     /// Whether `place` is in the picture, no margin taken, and under no thumb.
     fn sees(&self, place: Vec2) -> bool {
         self.picture().has_point(place)
-            && !self.covered().is_some_and(|corners| corners.iter().any(|corner| corner.has_point(place)))
+            && !self
+                .covered()
+                .is_some_and(|corners| corners.iter().any(|corner| corner.has_point(place)))
     }
     /// How much of `area` is seen, 0 to 1; 0 for one with no size.
     fn share_seen(&self, area: Rect) -> f64 {
@@ -55,7 +65,9 @@ pub trait InView {
     /// Whether all of `area` is seen.
     fn sees_all(&self, area: Rect) -> bool {
         self.picture().encloses(area)
-            && !self.covered().is_some_and(|corners| corners.iter().any(|corner| area.intersects(*corner)))
+            && !self
+                .covered()
+                .is_some_and(|corners| corners.iter().any(|corner| area.intersects(*corner)))
     }
     /// How far along `way` (of length 1) from `from` a thing that draws `drawing` round its place first stands where
     /// nothing of it is seen, and no less than `at_least`. `from` is any place, as one level with her on another line.
@@ -76,11 +88,15 @@ pub trait InView {
     /// How far along `way` a thing that draws `drawing` comes into the picture, infinite where it never does.
     fn comes_into_view_after(&self, from: Vec2, way: Vec2, drawing: Rect) -> f64 {
         let picture = self.picture();
-        let (low, high) = (picture.position - drawing.end(), picture.end() - drawing.position);
+        let (low, high) = (
+            picture.position - drawing.end(),
+            picture.end() - drawing.position,
+        );
         let (mut enters, mut leaves) = (0.0f64, f64::INFINITY);
-        for (from, way, low, high) in
-            [(from.x(), way.x(), low.x(), high.x()), (from.y(), way.y(), low.y(), high.y())]
-        {
+        for (from, way, low, high) in [
+            (from.x(), way.x(), low.x(), high.x()),
+            (from.y(), way.y(), low.y(), high.y()),
+        ] {
             if base::floats::is_zero_approx(way) {
                 if from <= low || from >= high {
                     return f64::INFINITY;
@@ -91,7 +107,11 @@ pub trait InView {
             enters = enters.max(to_low.min(to_high));
             leaves = leaves.min(to_low.max(to_high));
         }
-        if enters < leaves { enters } else { f64::INFINITY }
+        if enters < leaves {
+            enters
+        } else {
+            f64::INFINITY
+        }
     }
 }
 
@@ -100,7 +120,11 @@ const SIGHT_STEP: f64 = 2.0;
 const CLEAR_MARGIN: f64 = 1.0;
 
 fn leaves(picture: Rect, from: Vec2, way: Vec2, drawing: Rect, at_least: f64) -> f64 {
-    let drawing = if drawing.has_area() { drawing } else { Rect::at(Vec2::new(0.0, 0.0), Vec2::new(0.0, 0.0)) };
+    let drawing = if drawing.has_area() {
+        drawing
+    } else {
+        Rect::at(Vec2::new(0.0, 0.0), Vec2::new(0.0, 0.0))
+    };
     let mut best = f64::INFINITY;
     if way.x() > 0.0 {
         best = best.min((picture.end().x() - drawing.position.x() - from.x()) / way.x());

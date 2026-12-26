@@ -83,12 +83,22 @@ pub trait DawnsDraw {
     /// How far it is worked out among the plans of now.
     fn readiness(&self, unit: UnitId, street: DrawnStreet<'_>) -> Readiness;
     /// Works on toward `unit` until `spent` says that this step's time is over; true once it is worked out.
-    fn work_towards(&mut self, unit: UnitId, street: DrawnStreet<'_>, spent: &mut dyn FnMut() -> bool) -> bool;
+    fn work_towards(
+        &mut self,
+        unit: UnitId,
+        street: DrawnStreet<'_>,
+        spent: &mut dyn FnMut() -> bool,
+    ) -> bool;
     /// Looks again at one worked-out unit whose surroundings may have changed; true where it has to be worked anew.
     fn read_one_again(&mut self, street: DrawnStreet<'_>) -> bool;
     /// Draws the unit, worked out before or not: lays its plans at the end of the day's list, records each of its places
     /// in the book as drawn, with its plan or empty, and answers with the plans' numbers in their order.
-    fn draw(&mut self, unit: UnitId, on: &mut GroundAndPlans<'_>, book: &mut dyn PlaceBook) -> Vec<PlanId>;
+    fn draw(
+        &mut self,
+        unit: UnitId,
+        on: &mut GroundAndPlans<'_>,
+        book: &mut dyn PlaceBook,
+    ) -> Vec<PlanId>;
 }
 
 /// The street a unit is judged on.
@@ -134,19 +144,19 @@ pub trait DayReach {
 /// What work done ahead is timed by; how much of a step it may take is in [`base::work_budgets`]. The shell's clock stands behind it in the game, a fixed one in
 /// a test and in the proof runs, where how far the work came must be the same each run.
 pub trait WorkClock {
-    /// Microseconds since some fixed moment.
-    fn now(&self) -> u64;
+    /// Microseconds since some fixed moment, a number as [`base::work_budgets`]' are.
+    fn now(&self) -> i64;
 }
 
 /// A clock that goes on by the same amount each time it is read.
 #[derive(Clone, Debug, Default)]
 pub struct FakeClock {
-    pub now: std::cell::Cell<u64>,
-    pub a_look_takes: u64,
+    pub now: std::cell::Cell<i64>,
+    pub a_look_takes: i64,
 }
 
 impl WorkClock for FakeClock {
-    fn now(&self) -> u64 {
+    fn now(&self) -> i64 {
         self.now.replace(self.now.get() + self.a_look_takes)
     }
 }
@@ -287,7 +297,12 @@ impl DawnsDraw for FakeDawn {
             _ => Readiness::Ready,
         }
     }
-    fn work_towards(&mut self, unit: UnitId, street: DrawnStreet<'_>, spent: &mut dyn FnMut() -> bool) -> bool {
+    fn work_towards(
+        &mut self,
+        unit: UnitId,
+        street: DrawnStreet<'_>,
+        spent: &mut dyn FnMut() -> bool,
+    ) -> bool {
         let is_stale = self.readiness(unit, street) == Readiness::Stale;
         self.worked_among = street.plans.ids().len();
         let unit = &mut self.units[unit.0 as usize];
@@ -302,7 +317,12 @@ impl DawnsDraw for FakeDawn {
     fn read_one_again(&mut self, _street: DrawnStreet<'_>) -> bool {
         false
     }
-    fn draw(&mut self, unit: UnitId, on: &mut GroundAndPlans<'_>, book: &mut dyn PlaceBook) -> Vec<PlanId> {
+    fn draw(
+        &mut self,
+        unit: UnitId,
+        on: &mut GroundAndPlans<'_>,
+        book: &mut dyn PlaceBook,
+    ) -> Vec<PlanId> {
         let unit = &mut self.units[unit.0 as usize];
         unit.is_drawn = true;
         let lay = |(place, plan): &(LocationId, EventPlan)| {
@@ -314,7 +334,7 @@ impl DawnsDraw for FakeDawn {
     }
 }
 
-/// Everything not named shut is reached, straight from home.
+/// Everything not named shut, nor under a plan laid since, is reached, straight from home.
 #[derive(Clone, Debug, Default)]
 pub struct FakeReach {
     pub shut: Vec<Cell>,
@@ -339,7 +359,8 @@ impl DayReach for FakeReach {
             Vec::new()
         }
     }
-    fn shut_more(&mut self, _city: CityNow<'_>, placed: &[&EventPlan]) {
+    fn shut_more(&mut self, city: CityNow<'_>, placed: &[&EventPlan]) {
+        self.shut.extend(under(city, placed));
         self.laid.extend(placed.iter().map(|plan| (*plan).clone()));
     }
     fn keep_a_way_to(&mut self, tile: Option<Cell>) {
@@ -351,7 +372,17 @@ impl DayReach for FakeReach {
     fn work_ahead(&mut self, _city: CityNow<'_>, _spent: &mut dyn FnMut() -> bool) -> bool {
         true
     }
-    fn would_reach(&self, _city: CityNow<'_>, tile: Cell, _more: &[&EventPlan]) -> bool {
-        self.reaches(tile)
+    fn would_reach(&self, city: CityNow<'_>, tile: Cell, more: &[&EventPlan]) -> bool {
+        self.reaches(tile) && !under(city, more).contains(&tile)
     }
+}
+
+/// The one tile each placed plan with a body shuts here: that it stands on.
+fn under(city: CityNow<'_>, plans: &[&EventPlan]) -> Vec<Cell> {
+    let solid = plans
+        .iter()
+        .filter(|plan| plan.is_placed() && plan.row().has_a_body());
+    solid
+        .map(|plan| facts::WorldMap::world_to_tile(&city, plan.placed_at()))
+        .collect()
 }

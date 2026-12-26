@@ -158,7 +158,7 @@ impl RunState {
         todo!()
     }
 
-    /// Begin a fresh run. Pass a seed to reproduce a previous city, or omit for a new one.
+    /// Begin a fresh run. Pass a seed to reproduce a previous city, or it is always handed in: whoever begins a run draws it.
     /// The old default of `seed_value`: `0`.
     pub fn start_run(&mut self, seed_value: i64, news: &mut Vec<RunNews>) {
         todo!()

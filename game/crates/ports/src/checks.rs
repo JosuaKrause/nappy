@@ -14,24 +14,25 @@ pub trait CityChecks {
     fn falls_into_regions(&self, city: &CityMap) -> bool;
 }
 
-/// Checks that say yes, but for the cities refused by their place in the order they are asked about, as a maker that
-/// has to draw again meets them.
+/// Checks that say yes, but for the cities refused by the seed they were drawn from, each list for its own question, so
+/// that no answer depends on what was asked before.
 #[derive(Clone, Debug, Default)]
 pub struct FakeChecks {
-    /// How many cities are refused before one is taken.
-    pub refuses: std::cell::Cell<u32>,
+    pub without_routes: Vec<i64>,
+    pub without_the_first_days_route: Vec<i64>,
+    pub without_regions: Vec<i64>,
 }
 
 impl CityChecks for FakeChecks {
-    fn has_the_runs_routes(&self, _city: &CityMap) -> bool {
-        let left = self.refuses.get();
-        self.refuses.set(left.saturating_sub(1));
-        left == 0
+    fn has_the_runs_routes(&self, city: &CityMap) -> bool {
+        !self.without_routes.contains(&city.city_seed())
     }
-    fn has_the_first_days_route(&self, _city: &CityMap) -> bool {
-        true
+    fn has_the_first_days_route(&self, city: &CityMap) -> bool {
+        !self
+            .without_the_first_days_route
+            .contains(&city.city_seed())
     }
-    fn falls_into_regions(&self, _city: &CityMap) -> bool {
-        true
+    fn falls_into_regions(&self, city: &CityMap) -> bool {
+        !self.without_regions.contains(&city.city_seed())
     }
 }

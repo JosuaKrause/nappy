@@ -49,7 +49,7 @@ pub enum SolidOf {
     City,
     StreetThing,
     Park,
-    Event(crate::EventId),
+    Event(facts::EventId),
     Cordon,
 }
 
@@ -93,18 +93,42 @@ pub struct Slid {
     pub touched: Vec<SolidOf>,
 }
 
-/// A slide over ground with nothing on it: she arrives.
+/// A slide that goes the whole way or, where that ends in something solid, not at all, and then says what it touched.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FakeSlide;
 
 impl Slide for FakeSlide {
-    fn slide(&self, from: Vec2, _facing: Vec2, by: Vec2, _solid: &SolidNearHer) -> Slid {
-        Slid {
-            to: from + by,
-            touched: Vec::new(),
-        }
+    fn slide(&self, from: Vec2, _facing: Vec2, by: Vec2, solid: &SolidNearHer) -> Slid {
+        let to = from + by;
+        let touched: Vec<SolidOf> = solid
+            .iter()
+            .filter(|thing| thing.holds(to))
+            .map(|thing| thing.of)
+            .collect();
+        let to = if touched.is_empty() { to } else { from };
+        Slid { to, touched }
     }
     fn push(&self, from: Vec2, facing: Vec2, by: Vec2, solid: &SolidNearHer) -> Slid {
         self.slide(from, facing, by, solid)
+    }
+}
+
+impl Solid {
+    /// Whether `place` lies in it, for a fake: a rectangle is taken as unturned, everything else by the disc round it.
+    fn holds(&self, place: Vec2) -> bool {
+        let off = place - self.at;
+        let farthest = |points: &[Vec2]| {
+            points
+                .iter()
+                .map(|point| point.length())
+                .fold(0.0, f64::max)
+        };
+        match &self.shape {
+            SolidShape::Rectangle(half) => off.x().abs() < half.x() && off.y().abs() < half.y(),
+            SolidShape::Disc(radius) => off.length() < *radius,
+            SolidShape::Capsule(half, radius) => off.length() < half + radius,
+            SolidShape::Outline(corners) => off.length() < farthest(corners),
+            SolidShape::Ground(shape) => off.length() < shape.reach(),
+        }
     }
 }
