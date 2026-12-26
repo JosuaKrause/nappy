@@ -1237,3 +1237,6 @@ fn own_pictures(look: Look) -> Vec<&'static str> {
     }
     pictures
 }
+
+#[cfg(test)]
+mod tests;
