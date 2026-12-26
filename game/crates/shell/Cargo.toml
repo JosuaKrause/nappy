@@ -1,0 +1,23 @@
+[package]
+name = "shell"
+description = "The page: loading, keys and touches, the store, sheets on demand, the fault page"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+base.workspace = true
+rows.workspace = true
+facts.workspace = true
+ports.workspace = true
+paint.workspace = true
+js-sys.workspace = true
+wasm-bindgen.workspace = true
+web-sys.workspace = true
+
+[lints]
+workspace = true

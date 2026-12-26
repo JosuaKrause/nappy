@@ -1,0 +1,6 @@
+# What no crate of the game may use. The lints that read these lists are switched on in Cargo.toml.
+
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "its order differs from run to run: use base's ordered map or a BTreeMap" },
+    { path = "std::collections::HashSet", reason = "its order differs from run to run: use base's ordered set or a BTreeSet" },
+]
