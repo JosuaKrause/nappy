@@ -221,6 +221,7 @@ func _ask(row: EventDef, answers: Dictionary) -> void:
 			answers["%s.%s" % [part, question]] = "none" if asked == null else _say(asked.call(question))
 	var take: TakeSpec = row.pursuit().take() if row.pursuit() != null else null
 	answers["pursuit.take"] = _say(take)
+	answers["row.validate"] = _say(row.validate())
 	answers["row.is_of_kind"] = _all(range(4), func(kind: int) -> bool: return row.is_of_kind(kind))
 	answers["row.noun_for"] = _all([1, 2], func(count: int) -> StringName: return row.noun_for(count))
 	answers["row.weight_on"] = _all(range(4), func(kind: int) -> float: return row.weight_on(kind))

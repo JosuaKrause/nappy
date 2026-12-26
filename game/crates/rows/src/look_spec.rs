@@ -100,7 +100,7 @@ impl LookSpec {
             casts_a_shadow: true,
             trails_behind: 0.0,
             may_be_a_pelican: false,
-            guard_sides: Vec::new(),
+            guard_sides: vec![-1, 1],
             flashes: false,
             only_in_its_badge: false,
             variants: 1,
