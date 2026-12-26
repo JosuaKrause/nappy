@@ -20,12 +20,15 @@ extends RefCounted
 func run(t: TestRunner) -> void:
 	_test_a_protest_stays_something_she_can_be_routed_through(t)
 	_test_a_slow_row_down_her_sidewalk_is_not_heard_at_the_far_column(t)
+	_test_a_reach_is_held_to_the_street_of_the_players_that_binds(t)
 	_test_one_barrier_costs_less_than_the_hold_it_stands_at(t)
 	_test_catalogue_is_fair(t)
+	_test_every_row_is_fair_on_both_kinds_of_street(t)
 	_test_every_charger_is_built_from_the_runs_charger_timing(t)
 	_test_every_timing_the_flag_accepts_keeps_every_row_fair(t)
 	_test_a_second_ask_at_the_same_timing_keeps_the_runs_catalogue(t)
 	_test_a_one_shot_is_sited_on_her_way(t)
+	_test_the_cat_lives_long_enough_to_cross_the_widest_street(t)
 	_test_a_row_is_weighed_only_on_ground_it_stands_on(t)
 	_test_every_copy_of_a_row_keeps_its_ground_weights(t)
 	_test_a_warning_first_is_owed_a_flat_minimum(t)
@@ -38,10 +41,11 @@ func run(t: TestRunner) -> void:
 	_test_a_row_sent_ahead_of_her_is_sent_as_its_own_copy(t)
 	_test_spread_classification_follows_every_look_and_copy(t)
 	_test_a_spread_body_fits_the_ground_it_stands_on(t)
-	_test_a_kerbed_body_still_pins_the_frontage(t)
+	_test_a_centred_fence_reaches_past_both_edges_of_its_sidewalk(t)
 	_test_a_roadblock_covers_its_own_sidewalk_and_the_road(t)
 	_test_a_closing_roadblock_covers_all_of_its_street(t)
-	_test_stationary_vehicles_have_a_side_and_an_end_picture(t)
+	_test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is_wide(t)
+	_test_nothing_that_spans_a_street_reaches_past_its_frontages(t)
 	_test_a_wide_scene_faces_its_street(t)
 	_test_a_crash_is_two_cars_solid_inside_the_street_it_closes(t)
 	_test_every_other_row_is_one_body(t)
@@ -50,7 +54,6 @@ func run(t: TestRunner) -> void:
 	_test_the_silhouette_is_the_badges_body_and_wheels(t)
 	_test_every_row_declares_its_thought(t)
 	_test_the_rows_a_lesson_is_taught_on_declare_what_it_needs(t)
-	_test_a_harmless_row_has_a_solid_body(t)
 	_test_a_row_with_a_warning_of_its_own_declares_no_thought(t)
 	_test_the_neighbor_and_the_chatting_mother_declare_no_thought(t)
 	_test_the_explosions_crater_leaves_the_other_lane(t)
@@ -59,6 +62,19 @@ func run(t: TestRunner) -> void:
 	_test_only_the_unmarked_vans_men_keep_a_least_gap(t)
 	_test_the_unmarked_vans_man_takes_a_passer_by_until_its_rung(t)
 	_test_a_catch_by_the_vans_man_is_the_vans(t)
+	_test_the_widest_street_is_the_one_widest_in_px(t)
+	_test_every_row_is_fair_on_every_street_a_run_may_have(t)
+
+## **The cat dashes the whole way across the widest street before it expires**, on the game's
+## lattice and on one whose streets are seven tiles wide up the screen and six across it: its time is
+## the widest street either side of her at its own speed, and 0.2s to spare.
+func _test_the_cat_lives_long_enough_to_cross_the_widest_street(t: TestRunner) -> void:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2)]:
+		var cat := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice).by_id("cat_dash")
+		var crossing := 2.0 * lattice.widest_street_px() / cat.speed()
+		t.close_to(cat.lasts_for(), crossing + 0.2,
+				"the cat lasts its crossing of the widest street (%d tiles) and 0.2s more"
+				% lattice.widest_street(), 0.001)
 
 ## **Every charger is built from the run's charger timing** (`EventCatalogue.new()`, what the
 ## run's catalogue is made from at boot, `--chargers` among it; minty-dolphin #834): made at
@@ -72,7 +88,7 @@ func run(t: TestRunner) -> void:
 func _test_every_charger_is_built_from_the_runs_charger_timing(t: TestRunner) -> void:
 	var shipped := _chargers_of(Shipped.rows())
 	var timing := ChargerTiming.of(1.25, 1.2)
-	var played := _chargers_of(EventCatalogue.new(timing))
+	var played := _chargers_of(EventCatalogue.new(timing, Lattices.game()))
 	for id: String in shipped:
 		var before: Array = shipped[id]
 		var after: Array = played[id]
@@ -93,7 +109,7 @@ func _test_every_charger_is_built_from_the_runs_charger_timing(t: TestRunner) ->
 			t.check(is_equal_approx(field_after - notice_after, field_before - notice_before),
 					"%s keeps %.1fpx of field past its notice (%.1fpx)" % [id,
 					field_before - notice_before, field_after - notice_after])
-	var again := _chargers_of(EventCatalogue.new(EventCatalogue.shipped_charger_timing()))
+	var again := _chargers_of(EventCatalogue.new(EventCatalogue.shipped_charger_timing(), Lattices.game()))
 	for id: String in shipped:
 		t.check(again[id] == shipped[id],
 				"%s is built as shipped by a catalogue made at the shipped timing" % id)
@@ -102,10 +118,10 @@ func _test_every_charger_is_built_from_the_runs_charger_timing(t: TestRunner) ->
 ## recipe's boot configures `main` twice) is handed the catalogue the first built, and a new
 ## timing gets a catalogue of its own.
 func _test_a_second_ask_at_the_same_timing_keeps_the_runs_catalogue(t: TestRunner) -> void:
-	var first := EventCatalogue.of_run(null, ChargerTiming.of(1.5, 1.2))
-	var again := EventCatalogue.of_run(first, ChargerTiming.of(1.5, 1.2))
+	var first := EventCatalogue.of_run(null, ChargerTiming.of(1.5, 1.2), Lattices.game())
+	var again := EventCatalogue.of_run(first, ChargerTiming.of(1.5, 1.2), Lattices.game())
 	t.check(again == first, "the same non-shipped timing keeps the catalogue it was built as")
-	var other := EventCatalogue.of_run(first, ChargerTiming.of(1.25, 1.2))
+	var other := EventCatalogue.of_run(first, ChargerTiming.of(1.25, 1.2), Lattices.game())
 	t.check(other != first and is_equal_approx(other.charger_timing().warning(), 1.25),
 			"a changed timing builds a catalogue of its own")
 
@@ -117,7 +133,7 @@ func _test_a_second_ask_at_the_same_timing_keeps_the_runs_catalogue(t: TestRunne
 func _test_every_timing_the_flag_accepts_keeps_every_row_fair(t: TestRunner) -> void:
 	for warning: float in [Tuning.OFFSCREEN_WARNING_MIN, 2.0]:
 		for reach: float in [ChargerTiming.LEAST_REACH, ChargerTiming.MOST_REACH]:
-			var catalogue := EventCatalogue.new(ChargerTiming.of(warning, reach))
+			var catalogue := EventCatalogue.new(ChargerTiming.of(warning, reach), Lattices.game())
 			var rows: Array[EventDef] = []
 			for def in CatalogueRows.of(catalogue):
 				for level: int in EventCatalogue.heat_levels():
@@ -163,12 +179,12 @@ static func _chargers_of(rows: EventCatalogue) -> Dictionary:
 const _DRAWN_ON_A_BUILDING: Array[String] = ["burning_building", "burnt_shell"]
 
 const _SPREAD_LOOKS: Array[EventDef.Look] = [
-	EventDef.Look.ROADWORKS, EventDef.Look.STALL, EventDef.Look.ROADBLOCK,
+	EventDef.Look.ROADBLOCK,
 	EventDef.Look.CLOSING_ROADBLOCK,
-	EventDef.Look.BARRICADE, EventDef.Look.BURNT_SHELL, EventDef.Look.CAFE,
+	EventDef.Look.BARRICADE, EventDef.Look.BURNT_SHELL,
 	EventDef.Look.PROTEST, EventDef.Look.FIREFIGHT,
-	EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN,
-	EventDef.Look.SCAFFOLDING, EventDef.Look.COLLAPSED_FRONTAGE, EventDef.Look.WORKS_FENCE,
+	EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT,
+	EventDef.Look.COLLAPSED_FRONTAGE,
 ]
 
 ## **Whether a row is a spread is its own data** (`BodySpec.as_a_spread()`), set on exactly the rows
@@ -177,26 +193,26 @@ const _SPREAD_LOOKS: Array[EventDef.Look] = [
 ## along their street without being drawn as a spread (`BodySpec.along_its_street()`). The
 ## geometry, phase and finish checks only guard against a future unrelated writer.
 func _test_spread_classification_follows_every_look_and_copy(t: TestRunner) -> void:
-	var def := EventDraft.new("").build()
-	t.check(not def.lies_as_a_spread(), "a default invisible definition has no spread")
-	var roadworks := EventDraft.new("")
-	roadworks.look(LookSpec.of(EventDef.Look.ROADWORKS))
-	def = roadworks.build()
-	t.check(not def.lies_as_a_spread(), "drawing a spread's picture does not make a row a spread by itself")
+	var def := EventDraft.new("", Lattices.game()).build()
+	t.check(def.body().lies() != BodySpec.Lie.SPREAD, "a default invisible definition has no spread")
+	var barricade := EventDraft.new("", Lattices.game())
+	barricade.look(LookSpec.of(EventDef.Look.BARRICADE))
+	def = barricade.build()
+	t.check(def.body().lies() != BodySpec.Lie.SPREAD, "drawing a spread's picture does not make a row a spread by itself")
 
 	for source in CatalogueRows.every():
 		var expected := _SPREAD_LOOKS.has(source.picture()) \
 				and source.picture() != EventDef.Look.PROTEST and source.picture() != EventDef.Look.FIREFIGHT
-		t.check(source.lies_as_a_spread() == expected,
+		t.check((source.body().lies() == BodySpec.Lie.SPREAD) == expected,
 				"catalogue row '%s' says it is a spread exactly when its picture is one" % source.id())
 
-	var cafe := Shipped.rows().by_id("cafe_tables")
-	var reshaped := cafe.redraft()
-	reshaped.body(cafe.body().reshaped(GroundShape.band(22.0)))
-	reshaped.field(cafe.field().holding_to(15.0).reaching(90.0))
+	var stacked := Shipped.rows().by_id("barricade")
+	var reshaped := stacked.redraft()
+	reshaped.body(stacked.body().reshaped(GroundShape.band(22.0)))
+	reshaped.field(stacked.field().holding_to(15.0).reaching(90.0))
 	def = reshaped.build()
-	t.check(def.lies_as_a_spread(),
-			"changing body and field geometry leaves a café's spread answer true")
+	t.check(def.body().lies() == BodySpec.Lie.SPREAD,
+			"changing body and field geometry leaves a barricade's spread answer true")
 
 	_test_a_copy_of_a_row_lies_as_the_row_does(t)
 	_test_a_solid_body_with_no_shape_is_refused(t)
@@ -207,8 +223,8 @@ func _test_spread_classification_follows_every_look_and_copy(t: TestRunner) -> v
 ## holds a `GroundShape`, a `RefCounted`, which a resource's deep copy cannot store) cannot be
 ## made of it; the last check, the source scan, holds that no game code deep-copies a resource.
 func _test_a_copy_of_a_row_lies_as_the_row_does(t: TestRunner) -> void:
-	var construction := Shipped.rows().by_id("construction")
-	t.check(construction.lies_as_a_spread(), "construction is a spread, so the copies below have an answer to keep")
+	var barricade := Shipped.rows().by_id("barricade")
+	t.check(barricade.body().lies() == BodySpec.Lie.SPREAD, "the barricade is a spread, so the copies below have an answer to keep")
 
 	var drafts: Array[EventDef] = []
 	for source in CatalogueRows.every():
@@ -260,25 +276,24 @@ func _find_deep_copies(folder: String, into: Array[String]) -> void:
 	for sub in DirAccess.get_directories_at(folder):
 		_find_deep_copies("%s/%s" % [folder, sub], into)
 
-## A `SIDEWALK` tile is one lane of a two-lane pavement, `SIDEWALK_WIDTH * TILE_SIZE` (64px) wide
-## in total, and it is one piece of walkable ground rather than two lanes a body has to fit inside
-## one of. `BodyStance._centred_on_the_pavement_band()` moves a stationary, unpinned
+## A `SIDEWALK` tile is one lane of a two-lane pavement, the whole sidewalk wide in total (the narrower
+## of the two directions' here), and it is one piece of walkable ground rather than two lanes a body has to fit inside
+## one of. `BodyStance` moves a stationary, unpinned
 ## (`pavement_side == ANY`) body from the lane tile `EventScheduler` chose to the middle of that
 ## whole band, so this is half of the *band*, not half of a *lane*.
-const _SIDEWALK_SPREAD_CLEARANCE := Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE * 0.5
-## A `ROAD` or `CROSSING` tile sits much further from a building line: `(SIDEWALK_WIDTH + 0.5) *
-## TILE_SIZE`, worst case, because it is one of the carriageway tiles in the middle of the
+static func _sidewalk_spread_clearance() -> float:
+	return Lattices.game().narrowest_sidewalk_px() * 0.5
+
+## A `ROAD` or `CROSSING` tile sits much further from a building line: a sidewalk and the way to its
+## lane's line, worst case, because it is one of the carriageway tiles in the middle of the
 ## corridor rather than at either edge of it. `CityMap.pavement_inward()` answers zero for either,
-## by design, so `_centred_on_the_pavement_band()` leaves such a body where the scheduler put it.
-const _CARRIAGEWAY_SPREAD_CLEARANCE := (Tuning.SIDEWALK_WIDTH + 0.5) * Tuning.TILE_SIZE
-## A row that spans the street stands on the kerb beside its carriageway lane
-## (`EventDef.stands_at_its_kerb()`), so its band has one sidewalk's width to the frontage on its
-## own side and the road's to the far kerb, the same 64px each way: the widest it may be and leave
-## the far sidewalk whole.
-const _KERB_SPREAD_CLEARANCE := Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE
-## A row that stands on the middle of its street (`EventDef.stands_mid_street()`) has the whole
-## half street either way: the widest it may be, and it then closes the street.
-const _MIDDLE_SPREAD_CLEARANCE := Tuning.STREET_WIDTH * Tuning.TILE_SIZE * 0.5
+## by design, so such a body stands on its lane's line (`StreetLane.line()`), the nearer of the two directions' here.
+static func _carriageway_spread_clearance() -> float:
+	var nearest := INF
+	for street: StreetSection in [Lattices.up(), Lattices.across()]:
+		nearest = minf(nearest, street.lane(street.road_start()).line())
+	return nearest
+
 
 ## **A protest has to stay `FRICTION`, and its intensity sits close enough to the line that this
 ## is the check rather than a formality.** *(2026-09-20: "also protesters have very little
@@ -311,7 +326,7 @@ func _test_a_protest_stays_something_she_can_be_routed_through(t: TestRunner) ->
 ## toll, the field is what a door costs and the detention is the decoration — which is the
 ## arrangement the player met coming out of a gate into three roadblocks and a patrol.
 ##
-## The three detainers are already exempt from "nothing is cheaper to walk through than around" for
+## The two detainers are already exempt from "nothing is cheaper to walk through than around" for
 ## exactly this reason, `_PRICED_BY_THEIR_CAPTURE`; this is the same sentence said about the
 ## strongest thing standing at the same place, which is the one that actually bills her.
 func _test_one_barrier_costs_less_than_the_hold_it_stands_at(t: TestRunner) -> void:
@@ -399,7 +414,7 @@ func _test_a_warning_first_is_owed_a_flat_minimum(t: TestRunner) -> void:
 ## The route `route` walks at `speed` and is otherwise the same: its kind, its length, whether it
 ## paces and whether it stops where it arrives.
 func _route_at_another_speed(route: RouteSpec, speed: float) -> RouteSpec:
-	var other := RouteSpec.at(speed, route.kind()).up_to_tiles(route.tiles())
+	var other := RouteSpec.at(speed, route.kind()).up_to_a_side_of(Vector2i(route.tiles(false), route.tiles(true)))
 	if route.paces_a_beat():
 		other = other.pacing()
 	if route.parks_where_it_arrives():
@@ -477,7 +492,7 @@ func _test_the_food_cart_is_a_pinch_she_can_squeeze_past(t: TestRunner) -> void:
 
 ## **The repair van is a wall by fit and by nothing else** *(minty-hedgehog 13: "sewer/cable/electricity
 ## repair van with orange cones and manhole")*: on every day it stands it is placed as a wall
-## (`EventScheduler.role_for()`), since its body at the kerb leaves no line along the sidewalk it
+## (`EventScheduler.role_for()`), since its body parked on its sidewalk leaves no line along the one it
 ## stands on (`EventScheduler.leaves_no_line_along_a_sidewalk()`); and not by cost, since it does not
 ## end the day, walking through it costs under `EventScheduler.WALL_WORTH_OF_COST`, and what it
 ## charges for reaches no far lane (`EventDef.reaches_the_far_lane()`). So the day spreads it along
@@ -495,7 +510,7 @@ func _test_the_repair_van_is_a_wall_by_fit_and_not_by_cost(t: TestRunner) -> voi
 				"day %d: the repair van is placed as a wall (role %d)" % [day, role])
 	t.check(days > 0, "the repair van stands on some day of the run (%d)" % days)
 	t.check(EventScheduler.leaves_no_line_along_a_sidewalk(row),
-			"its %.0fpx body at the kerb leaves no line along its sidewalk" % row.obstructs_within())
+			"its %.0fpx body leaves no line along its sidewalk" % row.obstructs_within())
 	t.check(not row.ends_the_day() and not row.reaches_the_far_lane()
 			and row.walk_through_cost() < EventScheduler.WALL_WORTH_OF_COST,
 			"and it is no wall by cost (%.1f points to walk through it, where %.1f makes a wall)"
@@ -599,62 +614,47 @@ func _test_a_row_sent_ahead_of_her_is_sent_as_its_own_copy(t: TestRunner) -> voi
 ## own — it is a spawn sited wherever `military_convoy` stopped rather than placed by
 ## `ground_kinds()` — so the loop below never sees it and a future regression on its
 ## `obstructs_within()` would pass silently. Checked by hand instead: it lands on `ROAD` (its
-## spawning row's own placement), and 62px sits inside `_CARRIAGEWAY_SPREAD_CLEARANCE`.
+## spawning row's own placement), and 62px sits inside `_carriageway_spread_clearance()`.
 ## (`burnt_shell`, the other row with no placement, has no body to fit.)
 ##
 ## **The same blind spot covers every seal-only row** (`fallen_tree`, `car_accident`,
-## `skip`, `scaffolding`, `burst_water_main`, `works_fence`, `moving_van`, `burnt_out_car`,
+## `skip`, `scaffolding`, `burst_water_main`, `works_fence`, `burnt_out_car`,
 ## `collapsed_frontage`) — none lists a `ground_kinds()` either, since `SealPlanner` sites them
 ## directly from the street lattice rather than through `EventScheduler`'s tile pool. Their
-## clearance is checked in `tests/test_seals.gd` instead, against the street's own 192px width
+## clearance is checked in `tests/test_seals.gd` instead, against the street's own width
 ## rather than a single tile's, which is the ground they actually stand on.
 func _test_a_spread_body_fits_the_ground_it_stands_on(t: TestRunner) -> void:
 	var checked := 0
 	for def in CatalogueRows.every():
 		if not _SPREAD_LOOKS.has(def.picture()) or def.ground_kinds().is_empty():
 			continue
+		# A body that takes its length from its street is as long as the street says, from the kerb it
+		# stands on; `_test_a_roadblock_covers_its_own_sidewalk_and_the_road()` and
+		# `_test_a_closing_roadblock_covers_all_of_its_street()` hold what that length leaves open.
+		if def.body().spans_a_street():
+			continue
 		var half := maxf(11.0, def.obstructs_within())
 		for tile_type in def.ground_kinds():
 			var clearance := INF
 			if tile_type == GameEnums.TileType.SIDEWALK:
-				clearance = _SIDEWALK_SPREAD_CLEARANCE
-			elif def.stands_mid_street() and tile_type == GameEnums.TileType.ROAD:
-				clearance = _MIDDLE_SPREAD_CLEARANCE
-			elif def.stands_at_its_kerb() and tile_type == GameEnums.TileType.ROAD:
-				clearance = _KERB_SPREAD_CLEARANCE
+				clearance = _sidewalk_spread_clearance()
 			elif tile_type == GameEnums.TileType.ROAD or tile_type == GameEnums.TileType.CROSSING:
-				clearance = _CARRIAGEWAY_SPREAD_CLEARANCE
+				clearance = _carriageway_spread_clearance()
 			if clearance == INF:
 				continue
 			checked += 1
 			t.check(half <= clearance,
 					"'%s' draws %.0fpx wide, which fits the %.0fpx that a %d-type tile clears"
 					% [def.id(), half * 2.0, clearance * 2.0, tile_type])
-	t.check(checked >= 6, "and the rule covers the catalogue's spread rows (%d checks)" % checked)
+	t.check(checked > 0, "and the rule covers the catalogue's spread rows (%d checks)" % checked)
 
-## **The kerb exception must not silently regress.** `delivery_van` and `ice_cream_van` are
-## `pavement_side == AT_THE_KERB` on purpose — `EventCatalogue`'s own docstring is "a parked van
-## belongs at the kerb" — so `_centred_on_the_pavement_band()` must leave them flush against it
-## rather than re-centring them onto the pavement band the way `construction` is (where each stands
-## is `tests/test_body_stance.gd`'s). A kerb-parked
-## `VEHICLE_BODY` (44px across) still has to leave a gap to the frontage narrower than the pram, or
-## the row stops being an obstacle: `docs/EVENTS.md`'s `delivery_van` row reads that placement as
-## "a **wall** by physical fit", and the gap is the exact shape of "no line to walk."
-func _test_a_kerbed_body_still_pins_the_frontage(t: TestRunner) -> void:
-	var kerb_edge := Tuning.TILE_SIZE * 0.5
-	var band := Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE
-	var frontage_gap := (band - kerb_edge) - EventCatalogue.VEHICLE_BODY
-	t.check(frontage_gap < Tuning.PLAYER_BODY_RADIUS * 2.0,
-			"a %.0fpx VEHICLE_BODY at the kerb leaves %.0fpx to the frontage, narrower than the "
-			% [EventCatalogue.VEHICLE_BODY, frontage_gap]
-			+ "%.0fpx pram" % (Tuning.PLAYER_BODY_RADIUS * 2.0))
-
+## **A fence centred on its sidewalk is in the way on both its lanes**, stated as the arithmetic that decides it rather
+## than as a distance: with `construction` centred on the band, no point on the pavement is far enough from it to clear
+## `obstructs_within() + PLAYER_BODY_RADIUS`. What every other row that shuts a sidewalk leaves of it is
+## `tests/test_sidewalk_is_shut.gd`'s, the vans parked across theirs included.
+func _test_a_centred_fence_reaches_past_both_edges_of_its_sidewalk(t: TestRunner) -> void:
 	var barrier := Shipped.rows().by_id("construction")
-	# And the payoff, stated as the arithmetic that decides it rather than as a distance: with
-	# `construction` centred on the band, no point on the pavement is far enough from it to clear
-	# `obstructs_within() + PLAYER_BODY_RADIUS` — the pram cannot pass on either lane, which is what
-	# "the only Act I event that is physically in the way" means.
-	var half_band := Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE * 0.5
+	var half_band := Lattices.game().sidewalk() * Tuning.TILE_SIZE * 0.5
 	t.check(barrier.obstructs_within() + Tuning.PLAYER_BODY_RADIUS > half_band,
 			"a centred 'construction' (%.0fpx + %.0fpx pram) reaches past either edge of the %.0fpx "
 			% [barrier.obstructs_within(), Tuning.PLAYER_BODY_RADIUS, half_band * 2.0]
@@ -662,89 +662,208 @@ func _test_a_kerbed_body_still_pins_the_frontage(t: TestRunner) -> void:
 
 ## **A roadblock covers its own sidewalk and the road, and leaves the far sidewalk whole** ("okay
 ## let's use the one sidewalk has to be open and match the roadblocks size to one sidewalk + road",
-## inbox #1465 in spry-plover). On a hand-drawn street of each axis, a roadblock put on either
-## carriageway lane is solid from the frontage on its own side to the far kerb and nowhere past it,
+## inbox #1465 in spry-plover). On a hand-drawn street of each axis, on the game's lattice and on one whose
+## streets are seven tiles wide up the screen and six across it, a roadblock put on either
+## carriageway lane (the row the plan holds for that street) leaves no strip of 28px between the
+## frontage on its own side and the far kerb that she could pass, and leaves the far sidewalk whole,
 ## read along the band's own line through where its body stands (`BodyStance.center()`) and
 ## the shape the row collides as. The map is real because the guarantee is the row's width and
-## where the map stands it together: neither alone says where the band ends.
+## where the map stands it together: neither alone says where the band ends. On a road wider than a
+## sidewalk the band, standing on the kerb, leaves a strip of the road short of the far kerb narrower
+## than she is.
 func _test_a_roadblock_covers_its_own_sidewalk_and_the_road(t: TestRunner) -> void:
-	var row := Shipped.rows().by_id("roadblock")
-	var shape := row.ground_shape()
-	var map := CityMap.new()
-	var off_the_corridor := Tuning.STREET_WIDTH + 3
-	var street := float(Tuning.STREET_WIDTH * Tuning.TILE_SIZE)
-	var sidewalk := float(Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE)
-	for across_x: bool in [true, false]:
-		for offset: int in Tuning.STREET_WIDTH:
-			var tile := Vector2i(offset, off_the_corridor) if across_x \
-					else Vector2i(off_the_corridor, offset)
-			map.set_tile(tile, GameEnums.TileType.ROAD if CityMap.is_road_offset(offset)
-					else GameEnums.TileType.SIDEWALK)
-		var across := Vector2.RIGHT if across_x else Vector2.DOWN
-		for lane: int in [Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH - 1]:
-			var tile := Vector2i(lane, off_the_corridor) if across_x \
-					else Vector2i(off_the_corridor, lane)
-			var placed := map.tile_to_world(tile)
-			var stance := BodyStance.of(map, row, placed, Vector2.RIGHT)
-			var stands := stance.center()
-			var axis := stance.pieces()[0].axis()
-			var own_low := lane * 2 < Tuning.STREET_WIDTH
-			var own_edge := 0.0 if own_low else street
-			var far_kerb := street - sidewalk if own_low else sidewalk
-			var far_edge := street if own_low else 0.0
-			var toward_far := 1.0 if own_low else -1.0
-			var name := "a roadblock in the lane at %.0fpx across %s street" \
-					% [placed.dot(across), "a north-south" if across_x else "an east-west"]
-			t.check(_solid_across(shape, stands, axis, placed, across, own_edge + toward_far * 0.5),
-					"%s covers its own sidewalk to the frontage" % name)
-			t.check(_solid_across(shape, stands, axis, placed, across, far_kerb - toward_far * 0.5),
-					"%s covers the road to the far kerb" % name)
-			var open := 0.0
-			var at_across := far_kerb + toward_far * 0.5
-			while (far_edge - at_across) * toward_far > 0.0:
-				if not _solid_across(shape, stands, axis, placed, across, at_across):
-					open += 1.0
-				at_across += toward_far
-			t.check(open >= sidewalk,
-					"%s leaves the far sidewalk whole: %.0f of its %.0fpx open" % [name, open, sidewalk])
+	for lattice in SpanningStreets.lattices():
+		var map := CityMap.new(lattice)
+		var off_the_corridor := lattice.widest_street() + 3
+		var sidewalk := float(lattice.sidewalk() * Tuning.TILE_SIZE)
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		for across_x: bool in [true, false]:
+			# A street whose width lies along x runs up the screen.
+			var section := lattice.streets(across_x)
+			var street := section.width_px()
+			for offset: int in section.width():
+				var tile := Vector2i(offset, off_the_corridor) if across_x \
+						else Vector2i(off_the_corridor, offset)
+				map.set_tile(tile, GameEnums.TileType.ROAD if section.is_road(offset)
+						else GameEnums.TileType.SIDEWALK)
+			var across := Vector2.RIGHT if across_x else Vector2.DOWN
+			for lane: int in [lattice.sidewalk(), section.width() - lattice.sidewalk() - 1]:
+				var tile := Vector2i(lane, off_the_corridor) if across_x \
+						else Vector2i(off_the_corridor, lane)
+				var placed := map.tile_to_world(tile)
+				var row := EventPlan.new(rows.by_id("roadblock"), placed).row()
+				var shape := row.ground_shape()
+				var stance := BodyStance.of(map, row, placed, Vector2.RIGHT)
+				var stands := stance.center()
+				var axis := stance.pieces()[0].axis()
+				var own_low := lane * 2 < section.width()
+				var own_edge := 0.0 if own_low else street
+				var far_kerb := street - sidewalk if own_low else sidewalk
+				var far_edge := street if own_low else 0.0
+				var toward_far := 1.0 if own_low else -1.0
+				var name := "a roadblock in the lane at %.0fpx across %s street of %d tiles" \
+						% [placed.dot(across), "a north-south" if across_x else "an east-west", section.width()]
+				t.check(_solid_across(shape, stands, axis, placed, across, own_edge + toward_far * 0.5),
+						"%s covers its own sidewalk to the frontage" % name)
+				t.check(not _solid_across(shape, stands, axis, placed, across, own_edge - toward_far * 0.5),
+						"%s stands nothing past its own frontage, over the buildings" % name)
+				var open_run := 0.0
+				var widest_open := 0.0
+				var at_own := own_edge + toward_far * 0.5
+				while (far_kerb - at_own) * toward_far > 0.0:
+					open_run = 0.0 if _solid_across(shape, stands, axis, placed, across, at_own) \
+							else open_run + 1.0
+					widest_open = maxf(widest_open, open_run)
+					at_own += toward_far
+				t.check(widest_open < Tuning.PLAYER_BODY_RADIUS * 2.0,
+						"%s leaves no strip she can pass between its frontage and the far kerb (%.0fpx)"
+						% [name, widest_open])
+				var open := 0.0
+				var at_across := far_kerb + toward_far * 0.5
+				while (far_edge - at_across) * toward_far > 0.0:
+					if not _solid_across(shape, stands, axis, placed, across, at_across):
+						open += 1.0
+					at_across += toward_far
+				t.check(open >= sidewalk,
+						"%s leaves the far sidewalk whole: %.0f of its %.0fpx open" % [name, open, sidewalk])
 
-## **The closing roadblock covers all 192px of its street.** On a hand-drawn street of each axis,
+## **The closing roadblock covers all of its street.** On a hand-drawn street of each axis,
 ## a closing roadblock put on either carriageway lane stands on the street's middle and is solid
 ## from the frontage on one side to the frontage on the other, both sidewalks included.
 func _test_a_closing_roadblock_covers_all_of_its_street(t: TestRunner) -> void:
-	var row := Shipped.rows().by_id("closing_roadblock")
-	t.check(row != null and row.stands_mid_street()
-			and not row.stands_at_its_kerb(), "the catalogue carries a roadblock that closes its street")
-	if row == null:
-		return
-	var shape := row.ground_shape()
-	var map := CityMap.new()
-	var off_the_corridor := Tuning.STREET_WIDTH + 3
-	var street := float(Tuning.STREET_WIDTH * Tuning.TILE_SIZE)
-	for across_x: bool in [true, false]:
-		for offset: int in Tuning.STREET_WIDTH:
-			var tile := Vector2i(offset, off_the_corridor) if across_x \
-					else Vector2i(off_the_corridor, offset)
-			map.set_tile(tile, GameEnums.TileType.ROAD if CityMap.is_road_offset(offset)
-					else GameEnums.TileType.SIDEWALK)
-		var across := Vector2.RIGHT if across_x else Vector2.DOWN
-		for lane: int in [Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH - 1]:
-			var tile := Vector2i(lane, off_the_corridor) if across_x \
-					else Vector2i(off_the_corridor, lane)
-			var placed := map.tile_to_world(tile)
-			var stance := BodyStance.of(map, row, placed, Vector2.RIGHT)
-			var stands := stance.center()
-			var axis := stance.pieces()[0].axis()
-			var name := "a closing roadblock in the lane at %.0fpx" % placed.dot(across)
-			t.check(is_equal_approx(stands.dot(across), street * 0.5),
-					"%s stands on the middle of its street (%.0f)" % [name, stands.dot(across)])
-			var open := 0
-			var at_across := 0.5
-			while at_across < street:
-				if not _solid_across(shape, stands, axis, placed, across, at_across):
-					open += 1
-				at_across += 1.0
-			t.check(open == 0, "%s leaves %d px of its street open" % [name, open])
+	for lattice in SpanningStreets.lattices():
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var catalogue_row := rows.by_id("closing_roadblock")
+		t.check(catalogue_row != null and catalogue_row.stands_mid_street()
+				and not catalogue_row.stands_at_its_kerb(), "the catalogue carries a roadblock that closes its street")
+		if catalogue_row == null:
+			return
+		var map := CityMap.new(lattice)
+		var off_the_corridor := lattice.widest_street() + 3
+		for across_x: bool in [true, false]:
+			var section := lattice.streets(across_x)
+			var street := section.width_px()
+			for offset: int in section.width():
+				var tile := Vector2i(offset, off_the_corridor) if across_x \
+						else Vector2i(off_the_corridor, offset)
+				map.set_tile(tile, GameEnums.TileType.ROAD if section.is_road(offset)
+						else GameEnums.TileType.SIDEWALK)
+			var across := Vector2.RIGHT if across_x else Vector2.DOWN
+			for lane: int in [lattice.sidewalk(), section.width() - lattice.sidewalk() - 1]:
+				var tile := Vector2i(lane, off_the_corridor) if across_x \
+						else Vector2i(off_the_corridor, lane)
+				var placed := map.tile_to_world(tile)
+				var row := EventPlan.new(catalogue_row, placed).row()
+				var shape := row.ground_shape()
+				var stance := BodyStance.of(map, row, placed, Vector2.RIGHT)
+				var stands := stance.center()
+				var axis := stance.pieces()[0].axis()
+				var name := "a closing roadblock in the lane at %.0fpx across a street of %d tiles" \
+						% [placed.dot(across), section.width()]
+				t.check(is_equal_approx(stands.dot(across), street * 0.5),
+						"%s stands on the middle of its street (%.0f)" % [name, stands.dot(across)])
+				var open := 0
+				var at_across := 0.5
+				while at_across < street:
+					if not _solid_across(shape, stands, axis, placed, across, at_across):
+						open += 1
+					at_across += 1.0
+				t.check(open == 0, "%s leaves %d px of its street open" % [name, open])
+				t.check(not _solid_across(shape, stands, axis, placed, across, -0.5)
+						and not _solid_across(shape, stands, axis, placed, across, street + 0.5),
+						"%s stands nothing past either frontage" % name)
+
+## **What spans a street is as long as the street it stands on is wide**: on a lattice whose streets are
+## seven tiles wide up the screen and six across it, a plan of the roadblock, the closing roadblock or the
+## door's boom on a road tile of each direction holds the row as long as that street. The roadblock reaches
+## half the street less a sidewalk's from its kerb, the closing one half the street from its middle and the
+## boom half the road from its own; the row the catalogue holds, before it stands anywhere, is the one for
+## the widest street, and a plan placed nowhere (a junction box) keeps it. Where the two directions' streets are
+## as wide in px, the plan's row is the catalogue's on both.
+func _test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is_wide(t: TestRunner) -> void:
+	for lattice in SpanningStreets.lattices():
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		for id: String in ["roadblock", "closing_roadblock", "checkpoint_gate"]:
+			var row := rows.by_id(id)
+			var widest := lattice.streets(lattice.up().width_px() >= lattice.across().width_px())
+			for vertical: bool in [true, false]:
+				var street := lattice.streets(vertical)
+				var at := lattice.grid().middle_of(_on_a_road_of(lattice, vertical))
+				var plan := EventPlan.new(row, at)
+				var expected := _spanning_reach(id, street)
+				var name := "%s on a street of %d tiles running %s" % [id, street.width(),
+						"up the screen" if vertical else "across it"]
+				t.check(is_equal_approx(plan.obstructs_within(), expected),
+						"%s reaches %.0fpx either way (%.0f)" % [name, expected, plan.obstructs_within()])
+				t.check(is_equal_approx(row.obstructs_within(), plan.obstructs_within())
+						== is_equal_approx(expected, _spanning_reach(id, widest)),
+						"%s: the row the catalogue holds is the one for the widest street" % name)
+				var junction := EventPlan.new(row, lattice.grid().middle_of(lattice.box_rect(Vector2i.ONE).get_center()))
+				t.check(is_equal_approx(junction.obstructs_within(), row.obstructs_within()),
+						"%s: a plan in a junction box keeps the row as it is" % id)
+
+## **Every row keeps its contract on both kinds of street**, cold and at the rungs its heat turns it into a hunter:
+## the row a plan holds there (`EventDef.on_the_street_at()`) is as long as the street makes it, which moves how
+## near she comes to it and so what its catch, its core and its telegraph are held against.
+func _test_every_row_is_fair_on_both_kinds_of_street(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var refitted := 0
+	for def in CatalogueRows.every():
+		for level: int in [0, EventDef.HEAT_HUNTS_LEVEL, Tuning.RESISTANCE_GOAL]:
+			var row := def.at_heat(level, EventCatalogue.shipped_charger_timing())
+			for vertical: bool in [true, false]:
+				var standing := row.on_the_street_at(lattice.grid().middle_of(_on_a_road_of(lattice, vertical)))
+				refitted += int(standing != row)
+				t.check(standing.validate(), "event '%s' at heat %d is fair on a street running %s"
+						% [def.id(), level, "up" if vertical else "across"])
+	t.check(refitted > 0, "some rows are another length on one of them (%d)" % refitted)
+
+## How far `id`, a row that spans its street, reaches either way on `street`: the roadblock half the street less a
+## sidewalk's from its kerb, the closing one half the street from its middle and the boom half the road from its own.
+static func _spanning_reach(id: String, street: StreetSection) -> float:
+	match id:
+		"roadblock":
+			return (street.width_px() - street.sidewalk_px()) * 0.5
+		"closing_roadblock":
+			return street.width_px() * 0.5
+	return street.road_px() * 0.5
+
+## **Nothing that spans a street reaches past its frontages**, whatever the street: every row of the
+## catalogue that takes its length from its street (`BodySpec.spans_a_street()`), as a plan of it
+## stands on a road lane of each street of each lattice (`SpanningStreets`, the widest one a lattice of
+## nine tiles up the screen and eight across it) and where its kind stands it (the kerb's, the
+## middle's, the street's middle for the rest), covers no more than the street's width from the frontage on one side to
+## the one on the other. A reach written for the widest street and left on a narrower one would read
+## over the buildings, which is what the loop over every spanning row hears first.
+func _test_nothing_that_spans_a_street_reaches_past_its_frontages(t: TestRunner) -> void:
+	for lattice in SpanningStreets.lattices():
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var map := CityMap.new(lattice)
+		var off_the_corridor := lattice.widest_street() + 3
+		var spanning := 0
+		for across_x: bool in [true, false]:
+			var section := lattice.streets(across_x)
+			for lane: int in [section.road_start(), section.road_end() - 1]:
+				var tile := Vector2i(lane, off_the_corridor) if across_x \
+						else Vector2i(off_the_corridor, lane)
+				var placed := map.tile_to_world(tile)
+				var across := Vector2.RIGHT if across_x else Vector2.DOWN
+				for def in CatalogueRows.of(rows):
+					if not def.body().spans_a_street():
+						continue
+					spanning += 1
+					var where := placed
+					if not def.stands_at_its_kerb() and not def.stands_mid_street():
+						where += across * (section.width_px() * 0.5 - placed.dot(across))
+					var plan := EventPlan.new(def, where)
+					var stands := BodyStance.of(map, plan.row(), where, Vector2.RIGHT).center()
+					var reach := plan.obstructs_within()
+					var low := stands.dot(across) - reach
+					var high := stands.dot(across) + reach
+					t.check(low >= -0.5 and high <= section.width_px() + 0.5,
+							"'%s' on a street of %d tiles (lane %d) covers %.0f to %.0f of its %.0fpx"
+							% [def.id(), section.width(), lane, low, high, section.width_px()])
+		t.check(spanning >= 12, "the rule covered the rows that span a street (%d)" % spanning)
 
 ## Whether `shape`, standing at `stands` with its spine along `axis`, is solid at the point on the
 ## line across the street through `placed` that lies `at_across` along `across`.
@@ -754,49 +873,6 @@ func _solid_across(shape: GroundShape, stands: Vector2, axis: Vector2, placed: V
 	var local := point - stands
 	var spine := Vector2(local.dot(axis), local.dot(axis.orthogonal()))
 	return shape.distance_to_spine(spine) <= shape.rounding_radius()
-
-## Stationary vehicles have a side picture and an end picture of their own, and a vehicle drawn in
-## several pictures of the same thing (the repair van's three crews, every picture its look draws along
-## a street, `LookSpec.variant_at()`) has both for each, none shared with another. Side art fits the circular body's diameter, while end
-## art keeps the narrower projection instead of stretching into a square. Which of the two a vehicle
-## shows on its street is `tests/test_body_stance.gd`'s, and which crew a repair van is drawn as
-## is `tests/test_event_views.gd`'s.
-func _test_stationary_vehicles_have_a_side_and_an_end_picture(t: TestRunner) -> void:
-	for id: String in ["moving_van", "burnt_out_car", "repair_van"]:
-		var def := Shipped.rows().by_id(id)
-		var drawn: Array[String] = []
-		var crews := _pictures_drawn(def.look())
-		t.check(crews.size() == (3 if id == "repair_van" else 1),
-				"'%s' is drawn in its pictures %s along a street" % [def.id(), crews])
-		for variant in crews:
-			var side := EventPictures.stationary_vehicle_texture(def.picture(), true, variant)
-			var end := EventPictures.stationary_vehicle_texture(def.picture(), false, variant)
-			var side_extent := EventPictures.stationary_vehicle_extent(
-					side, true, def.obstructs_within() * 2.0)
-			var end_extent := EventPictures.stationary_vehicle_extent(
-					end, false, def.obstructs_within() * 2.0)
-			t.check(side != end, "'%s' (%d) has distinct side and end artwork" % [def.id(), variant])
-			t.check(is_equal_approx(side_extent.x, def.obstructs_within() * 2.0),
-					"'%s' (%d) side view fits the diameter of its solid body" % [def.id(), variant])
-			t.check(end_extent.is_equal_approx(EventPictures.native_size(end))
-					and end_extent.x < side_extent.x,
-					"'%s' (%d) end view keeps its narrower authored projection" % [def.id(), variant])
-			for picture: String in [side, end]:
-				t.check(not drawn.has(picture),
-						"'%s' (%d) draws %s in no other of its pictures" % [def.id(), variant, picture])
-				drawn.append(picture)
-
-## **The pictures a look draws along a block of an east-west and of a north-south street**, as the
-## game reads them (`LookSpec.variant_at()`), in order: `[0]` for a look with one picture.
-static func _pictures_drawn(look: LookSpec) -> Array[int]:
-	var drawn: Array[int] = []
-	for i in 12:
-		for tile: Vector2i in [Vector2i(60 + i, 70), Vector2i(70, 60 + i)]:
-			var picture := look.variant_at(tile)
-			if not drawn.has(picture):
-				drawn.append(picture)
-	drawn.sort()
-	return drawn
 
 ## **A whole-scene hard seal has to use a distinct authored picture on either axis.**
 ## `EventPictures.wide_scene_texture` is the pure selector this pins: on an east-west street
@@ -811,28 +887,6 @@ func _test_a_wide_scene_faces_its_street(t: TestRunner) -> void:
 	t.check(vertical == EventPictures.FALLEN_TREE_VERTICAL,
 			"an east-west street draws its directional picture, not the same one relabelled")
 	t.check(horizontal != vertical, "and the two are not the same asset")
-
-	# The other three whole-scene rows carry the same guarantee — checked once each rather than
-	# re-running the segment arithmetic, since `wide_scene_texture`'s own match is what could
-	# regress silently if a future picture forgot its vertical sibling.
-	for look: EventDef.Look in [EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN,
-			EventDef.Look.WORKS_FENCE]:
-		var wide := EventPictures.wide_scene_texture(look, false)
-		var tall := EventPictures.wide_scene_texture(look, true)
-		t.check(not wide.is_empty() and not tall.is_empty() and wide != tall,
-				"look %d has two distinct assets, one per street orientation" % look)
-
-	# `""`, not `null`: a picture is a repository path here, and "no authored contact art" is an
-	# empty one. Asked as `is_empty()` rather than against `null`, which a `String` is never equal
-	# to — the shape that made the fallen tree's check below fail and the crash's pass vacuously.
-	var crash_wide := EventPictures.wide_scene_texture(EventDef.Look.CAR_ACCIDENT, false)
-	var crash_tall := EventPictures.wide_scene_texture(EventDef.Look.CAR_ACCIDENT, true)
-	t.check(not EventPictures.wide_scene_shadow(crash_wide).is_empty()
-			and not EventPictures.wide_scene_shadow(crash_tall).is_empty(),
-			"both crash directions carry contact shadows instead of a street-wide slab")
-	t.check(EventPictures.wide_scene_shadow(
-			EventPictures.wide_scene_texture(EventDef.Look.FALLEN_TREE, false)).is_empty(),
-			"a continuous fallen tree keeps the generic wide-scene shadow")
 
 ## **A crash is two cars, solid to less than the street it closes.** *(2026-09-12: "a car crash
 ## right now has a full bounding box even though there are gaps in the sprite. the bounding box
@@ -901,25 +955,31 @@ func _test_no_two_rows_draw_the_same_picture(t: TestRunner) -> void:
 func _test_the_explosions_crater_leaves_the_other_lane(t: TestRunner) -> void:
 	var crater := Shipped.rows().by_id(Shipped.rows()
 			.by_id("finale_explosion").leaves_behind())
-	var tiles := crater.ground_shape().tiles_under(Vector2(10.5, 7.5) * Tuning.TILE_SIZE)
+	var tiles := crater.ground_shape().tiles_under(TileGrid.even(), Vector2(10.5, 7.5) * Tuning.TILE_SIZE)
 	t.check(crater.has_a_body() and tiles.size() == 1 and tiles[0] == Vector2i(10, 7),
 			"the crater '%s' covers its own lane's tile and no other: %s" % [crater.id(), tiles])
 
 ## **A row that comes down a sidewalk toward her on foot, slower than she walks, is not heard at the far column of
 ## her line**: its line reach stays under the distance from a sidewalk's curb edge to the column against the
-## buildings across the street (`EventDef.WAY_ACROSS_REACH_BOUND`, `WayAcrossRule`'s place across, inbox #2139 in curly-bison), at every heat. The dog walker, the one such row, is under it. The same row widened to the bound is
+## buildings across the street (`WayAcrossRule`'s place across, inbox #2139 in curly-bison), at every heat. The dog walker, the one such row, is under it. The same row widened to the bound is
 ## held and one a hair under is not, the same widened row at her walking speed is not held, nor is a car that keeps
 ## to the carriageway however far it is heard.
 func _test_a_slow_row_down_her_sidewalk_is_not_heard_at_the_far_column(t: TestRunner) -> void:
 	var rows := Shipped.rows()
 	var walker := rows.by_id("dog_walker")
+	# From the curb (the road's first tile's start) to the middle of the column against the buildings across the
+	# street, on whichever of the two directions' streets has it nearer.
+	var far_column := INF
+	for street: StreetSection in [Lattices.up(), Lattices.across()]:
+		far_column = minf(far_column, street.width_px() - street.frontage_tile_px() * 0.5
+				- street.px_of(street.road_start()))
 	for level in range(0, EventCatalogue.heat_levels()):
 		var heated := rows.heated(walker, level)
 		t.check(not heated.is_heard_at_the_far_column(),
 				"the dog walker at heat %d reaches %.1fpx, under the far column's %.1fpx"
-				% [level, heated.line_reach(), EventDef.WAY_ACROSS_REACH_BOUND])
+				% [level, heated.line_reach(), far_column])
 	var low := walker.field().heard_within()
-	var high := EventDef.WAY_ACROSS_REACH_BOUND * 4.0
+	var high := far_column * 4.0
 	for _step in 40:
 		var middle := (low + high) * 0.5
 		if _widened(walker, middle).is_heard_at_the_far_column():
@@ -927,19 +987,82 @@ func _test_a_slow_row_down_her_sidewalk_is_not_heard_at_the_far_column(t: TestRu
 		else:
 			low = middle
 	t.check(_widened(walker, high).is_heard_at_the_far_column() and not _widened(walker, low).is_heard_at_the_far_column()
-			and high - low < 0.01 and _widened(walker, low).line_reach() < EventDef.WAY_ACROSS_REACH_BOUND
-			and _widened(walker, high).line_reach() >= EventDef.WAY_ACROSS_REACH_BOUND,
+			and high - low < 0.01 and _widened(walker, low).line_reach() < far_column
+			and _widened(walker, high).line_reach() >= far_column,
 			"the walker widened to the bound is held and a hair under it is not (outer %.2fpx)" % high)
 	var at_her_pace := _widened(walker, high).redraft()
 	at_her_pace.route(_route_at_another_speed(walker.route(), Tuning.WALK_SPEED))
 	t.check(not at_her_pace.build().is_heard_at_the_far_column(), "the same row at her walking speed is not held")
 	var patrol := rows.by_id("police_patrol")
 	var loud_car := patrol.redraft()
-	loud_car.field(patrol.field().reaching(EventDef.WAY_ACROSS_REACH_BOUND * 4.0))
+	loud_car.field(patrol.field().reaching(far_column * 4.0))
 	var car := loud_car.build()
-	t.check(car.keeps_to_the_carriageway() and car.line_reach() >= EventDef.WAY_ACROSS_REACH_BOUND
+	t.check(car.keeps_to_the_carriageway() and car.line_reach() >= far_column
 			and not car.is_heard_at_the_far_column(),
 			"a car on the carriageway is not held however far it is heard (%.1fpx)" % car.line_reach())
+
+## **What a row reaches and fills is held to the street that binds**, on the widths the player chose, worked out by hand:
+## the far column is 150 px from the curb on a street across (96 of road, 72 of sidewalk less half its tile of 36)
+## and 188 on one up, so a row on foot down her sidewalk is held from 150; two lanes of a sidewalk are 36 px apart on
+## the one and 40 on the other, so a reach of 36 takes the far lane; what fills a sidewalk is 72 wide on
+## the one and 80 on the other; and
+## the leaf blower's loud core covers the 80.
+func _test_a_reach_is_held_to_the_street_of_the_players_that_binds(t: TestRunner) -> void:
+	var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), Lattices.the_players_streets())
+	var walker := rows.by_id("dog_walker")
+	for pair: Array in [[149.0, false], [150.5, true], [187.0, true]]:
+		var reach: float = pair[0]
+		var low := 1.0
+		var high := reach * 8.0
+		for _step in 40:
+			var middle := (low + high) * 0.5
+			if _widened(walker, middle).line_reach() < reach:
+				low = middle
+			else:
+				high = middle
+		t.check(_widened(walker, high).is_heard_at_the_far_column() == bool(pair[1]),
+				"a walker whose line reach is %.1f px %s held" % [reach, "is" if pair[1] else "is not"])
+		t.check(_widened(walker, high).reaches_the_far_lane(), "and takes the far lane of her sidewalk")
+	var site := rows.by_id("construction").body()
+	t.check(site.half_across_its_street(false) == 36.0 and site.half_across_its_street(true) == 40.0,
+			"a dug-up sidewalk is all its sidewalk's width, 72 px on a street across and 80 on one up")
+	t.check(rows.by_id("leaf_blower").field().core_reach() == 80.0, "the leaf blower's core is the wider sidewalk's width")
+
+## **A row written for the widest street is written for the one widest in px, not the one of most tiles**: where one
+## direction's streets are six tiles and 264 px wide and the other's seven tiles and 240, a roadblock across the whole
+## street reaches 132 px either way, whichever direction is which.
+func _test_the_widest_street_is_the_one_widest_in_px(t: TestRunner) -> void:
+	for lattice: StreetLattice in [Lattices.of(10, 2, 3, 2, 72, 96, 80, 104), Lattices.of(10, 2, 2, 3, 80, 104, 72, 96)]:
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var reach := rows.by_id("closing_roadblock").obstructs_within()
+		t.check(reach == 132.0, "with streets up %.0f px wide in %d tiles and across %.0f in %d, the roadblock reaches 132 px (%.0f)"
+				% [lattice.up().width_px(), lattice.up().width(), lattice.across().width_px(), lattice.across().width(), reach])
+
+## **Every row is fair on every street a run may be started on** (`CitySizes`): at the ends of the ranges of a sidewalk
+## and a road, and between, no row is refused as it loads. A sidewalk 4 px wider than the range is one a parked van no
+## longer shuts, which is what ends the range (`tests/probes/city_sizes_rows.gd`).
+func _test_every_row_is_fair_on_every_street_a_run_may_have(t: TestRunner) -> void:
+	for setting: String in ["streets-up", "streets-across"]:
+		for sidewalk: int in [CitySizes.SIDEWALK_PX.x, 80, CitySizes.SIDEWALK_PX.y]:
+			for road: int in [CitySizes.ROAD_PX.x, CitySizes.ROAD_PX.y]:
+				var lattice := Lattices.asked_for({setting: "%d,%d" % [sidewalk, road]})
+				var refused: Array[String] = []
+				for row in CatalogueRows.of(EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)):
+					# As it is written, for the wider of the two streets, and as it stands on each.
+					for tile: Vector2i in [Vector2i.ZERO, _on_a_road_of(lattice, true), _on_a_road_of(lattice, false)]:
+						var standing := row if tile == Vector2i.ZERO \
+								else row.on_the_street_at(lattice.grid().middle_of(tile))
+						if not standing.validate():
+							refused.append(row.id())
+				t.check(refused.is_empty(), "%s of %d and %d: no row is refused (%s)" % [setting, sidewalk, road, refused])
+
+## A tile on the road of a street of `lattice` running up the screen where `vertical` and across it where not, between
+## two crossings.
+func _on_a_road_of(lattice: StreetLattice, vertical: bool) -> Vector2i:
+	var street := lattice.streets(vertical)
+	var road_tile := street.start_of(1) + street.road_start()
+	var block_tile := lattice.streets(not vertical).end_of(1) + 2
+	return Vector2i(road_tile, block_tile) if vertical else Vector2i(block_tile, road_tile)
 
 ## `row` with its field reaching `outer` px, built.
 func _widened(row: EventDef, outer: float) -> EventDef:
@@ -991,7 +1114,7 @@ func _test_every_row_declares_its_thought(t: TestRunner) -> void:
 		if not def.thought().is_declared():
 			undeclared.append(def.id())
 	t.check(undeclared.is_empty(), "every row declares its thought (not declared: %s)" % ", ".join(undeclared))
-	# A row that raises a thought says what she calls the thing, a name `Texts` has, and a loud one the sound it makes.
+	# A row that raises a thought says what she calls the thing, a name `Texts` has, and the sound it makes.
 	var unnamed: Array[String] = []
 	var voiceless: Array[String] = []
 	for def in _every_row_and_copy():
@@ -1000,29 +1123,28 @@ func _test_every_row_declares_its_thought(t: TestRunner) -> void:
 		var called := def.thought().called_as()
 		if not Texts.THING_NAMES.has(called):
 			unnamed.append(def.id())
-		if (def.thought().is_to_avoid() or def.thought().is_harmless_with_room()) != Texts.THING_SOUNDS.has(called):
+		if not Texts.THING_SOUNDS.has(called):
 			voiceless.append(def.id())
 	t.check(unnamed.is_empty(), "every row that raises a thought is called something she has a name for (not: %s)"
 			% ", ".join(unnamed))
-	t.check(voiceless.is_empty(), "and exactly the loud ones have a sound she says (not: %s)" % ", ".join(voiceless))
+	t.check(voiceless.is_empty(), "and has a sound she says (not: %s)" % ", ".join(voiceless))
 	# A door she may walk through says which it is, the key its hint's line is chosen by.
-	t.check(Shipped.rows().by_id("checkpoint_hut").thought().called_as() == WalkThroughHutWatcher.HUT
-			and Shipped.rows().by_id("checkpoint_post").thought().called_as() == WalkThroughHutWatcher.POST,
-			"the checkpoint's hut and the alley's post say which door they are")
+	t.check(Shipped.rows().by_id("checkpoint_hut").thought().called_as() == WalkThroughHutWatcher.HUT,
+			"the checkpoint's hut says which door it is")
 	var nameless_doors: Array[String] = []
 	for def in _every_row_and_copy():
-		if def.detains_again() and not [WalkThroughHutWatcher.HUT, WalkThroughHutWatcher.POST].has(def.thought().called_as()):
+		if def.detains_again() and def.thought().called_as() != WalkThroughHutWatcher.HUT:
 			nameless_doors.append(def.id())
 	t.check(nameless_doors.is_empty(), "every door she may walk through says which it is, as `validate()` requires (not: %s)"
 			% ", ".join(nameless_doors))
-	t.check(ThoughtSpec.to_avoid().called(&"dog").crossed_for().fine_across().called_as() == &"dog",
+	t.check(ThoughtSpec.to_avoid().called(&"dog").crossed_for().called_as() == &"dog",
 			"a refinement of a named thought keeps the name")
-	var bare := EventDraft.new("bare_row").build()
+	var bare := EventDraft.new("bare_row", Lattices.game()).build()
 	t.check(not bare.thought().is_declared() and not bare.thought().raises(),
 			"a draft that does not declare builds a row that is not declared and raises none")
-	var declared := EventDraft.new("declared_row")
-	declared.thought(ThoughtSpec.harmless_quiet())
-	t.check(declared.copy().build().thought().is_harmless_quiet(), "and a copy of a draft keeps its declaration")
+	var declared := EventDraft.new("declared_row", Lattices.game())
+	declared.thought(ThoughtSpec.to_avoid().called(&"dog"))
+	t.check(declared.copy().build().thought().raises(), "and a copy of a draft keeps its declaration")
 
 ## Every row of the shipped catalogue and the copies the game builds of them.
 func _every_row_and_copy() -> Array[EventDef]:
@@ -1033,37 +1155,26 @@ func _every_row_and_copy() -> Array[EventDef]:
 		for level in range(1, EventCatalogue.heat_levels()):
 			found.append(rows.heated(def, level))
 	found.append_array([rows.escape_roadblock(), rows.escape_van(), rows.task_guard(), rows.task_guard_sent(),
-			rows.building_fire(), rows.explosion_outside(), rows.neighbor_heading_home(), rows.mast(),
+			rows.building_fire(), rows.explosion_outside(), rows.building_rat(), rows.neighbor_heading_home(), rows.mast(),
 			rows.mark_guard(), rows.door_guard(), rows.lesson_of(rows.by_id("charging_dog"))])
 	return found
 
 ## **A row that is none of a thing to avoid raises no noise thought, and the rows a lesson is taught on declare what
-## the lesson needs**: the dog walker is crossed for, the market stall is fine from across the street, the man
-## shouting is crossed for, the food cart is the pinch, the crash seal is a thing to avoid and nothing more.
+## the lesson needs**: the dog walker is crossed for, the man
+## shouting is crossed for, the food cart she squeezes past and the vans that shut her sidewalk raise none (no thought
+## says that a thing is harmless), the crash seal is a thing to avoid and nothing more.
 func _test_the_rows_a_lesson_is_taught_on_declare_what_it_needs(t: TestRunner) -> void:
 	var rows := Shipped.rows()
 	t.check(rows.by_id("dog_walker").thought().may_be_crossed_for(), "the dog walker may be crossed for")
-	t.check(rows.by_id(TutorialLessons.NOISE_PASSED_WIDE).thought().may_be_called_fine_across(),
-			"the market stall may be called fine from across the street")
 	t.check(rows.by_id(TutorialLessons.PACES_HER_SIDEWALK).thought().may_be_crossed_for(),
 			"the man shouting may be crossed for: his own thought is to cross (inbox #2080 in dappled-otter)")
-	t.check(rows.by_id(TutorialLessons.A_PINCH).thought().is_harmless_with_room(), "the food cart is harmless with room")
-	t.check(rows.by_id(TutorialLessons.SHUTS_HER_SIDEWALK).thought().is_harmless_quiet(),
-			"the delivery van that shuts her sidewalk is harmless and quiet")
+	t.check(not rows.by_id(TutorialLessons.A_PINCH).thought().raises(), "the food cart raises no thought")
+	for van: String in [TutorialLessons.SHUTS_HER_FIRST_SIDEWALK, TutorialLessons.SHUTS_HER_SIDEWALK]:
+		t.check(not rows.by_id(van).thought().raises(),
+				"nor does '%s', which shuts her sidewalk: cross the street speaks for it" % van)
 	var crash := rows.by_id("car_accident").thought()
-	t.check(crash.is_to_avoid() and not crash.may_be_crossed_for() ,
+	t.check(crash.raises() and not crash.may_be_crossed_for() ,
 			"the crash seal is a thing to avoid and never crossed for")
-
-## **A row that declares a harmless thought has a solid body**: the thought says she passes it on its own sidewalk and
-## leaves it room, which is a claim about a thing in her way, and a figure who walks through no body is none.
-func _test_a_harmless_row_has_a_solid_body(t: TestRunner) -> void:
-	var harmless := 0
-	for def in CatalogueRows.every():
-		if not (def.thought().is_harmless_quiet() or def.thought().is_harmless_with_room()):
-			continue
-		harmless += 1
-		t.check(def.obstructs_within() > 0.0, "'%s' declares a harmless thought and has a solid body" % def.id())
-	t.check(harmless > 0, "the sweep met rows that declare a harmless thought (%d)" % harmless)
 
 ## **A row that pursues her, drives, ends the day, inspects her or is a boom declares none**: each has a warning or a
 ## thought of its own, and a thought of the thing seen about it would be a second one. `SeenThings` asks no
@@ -1126,7 +1237,7 @@ func _test_a_row_is_weighed_only_on_ground_it_stands_on(t: TestRunner) -> void:
 		if def.is_weighed_on_ground_it_cannot_stand_on():
 			stray.append(def.id())
 	t.check(stray.is_empty(), "every catalogue row is weighed only where it stands (%s)" % [stray])
-	var stray_draft := EventDraft.new("bad")
+	var stray_draft := EventDraft.new("bad", Lattices.game())
 	stray_draft.ground([GameEnums.TileType.SIDEWALK] as Array[int])
 	stray_draft.weighed_on(PlacementGround.Kind.ALLEY, 0.5)
 	var bad := stray_draft.build()
@@ -1142,7 +1253,7 @@ func _test_every_copy_of_a_row_keeps_its_ground_weights(t: TestRunner) -> void:
 	var grounds: Array[PlacementGround.Kind] = [PlacementGround.Kind.STREET,
 			PlacementGround.Kind.JUNCTION, PlacementGround.Kind.ALLEY, PlacementGround.Kind.OPEN]
 	var dog := Shipped.rows().by_id("charging_dog")
-	var pressing_draft := EventDraft.new("pressing")
+	var pressing_draft := EventDraft.new("pressing", Lattices.game())
 	pressing_draft.ground([GameEnums.TileType.SIDEWALK] as Array[int])
 	pressing_draft.hunt(HuntSpec.pressing())
 	pressing_draft.weighed_on(PlacementGround.Kind.STREET, 0.25)

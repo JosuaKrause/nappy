@@ -29,7 +29,7 @@ func run(t: TestRunner) -> void:
 		var run := RunCity.started_run(RUN_SEED)
 		var city := RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(seed_value))
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 		var director := ResistanceDirector.new()
 		var player := _start_the_day(t, city, run, director, seed_value)
 		_count_the_dawn(city, seed_value)
@@ -85,7 +85,7 @@ static func _beside(map: CityMap, corridor: Corridor, tile: Vector2i) -> bool:
 		if corridor.carries_a_route(tile_on):
 			return false
 	for junction: Vector2i in [segment.a, segment.b]:
-		var box := Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+		var box := Lattices.game().box_rect(junction)
 		for tile_in in map.rect_tiles(box):
 			if corridor.carries_a_route(tile_in):
 				return true

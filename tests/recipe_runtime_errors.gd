@@ -24,7 +24,7 @@ func errors_of(t: TestRunner, recipe: Dictionary) -> Array:
 	var extent: Dictionary = full.extent
 	if extent.get("scope") == "bounded" and not extent.has("bounds"):
 		full["extent"] = {"scope": "bounded", "bounds": _DEFAULT_BOUNDS}
-	var schema := SceneRecipe.validate(full)
+	var schema := SceneRecipe.validate(full, Lattices.game())
 	t.check(schema.is_empty(), "the recipe under test passes the schema: %s" % [schema])
 	_written += 1
 	var path := "user://recipe_runtime_errors_%d_%d.json" % [OS.get_process_id(), _written]

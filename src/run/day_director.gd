@@ -209,7 +209,11 @@ func start(the_spec: DaySpec, started := Callable(), stood := Callable()) -> Arr
 	use_the_world(world, resistance, _day)
 	# What the walk is won at, as the world it stands in answers it: the ways out, which the clock
 	# reads off the spec it was just handed, and her and her front door's map, which it reads itself.
-	_spec.use_exits(world.exits())
+	var city_map := world.city_map()
+	# Both stand on the main road, which runs up the screen, and its last row at either end of the map is
+	# the outermost tile of the street that runs along that edge.
+	_spec.use_exits(world.exits(), city_map.lattice().up().road_px() if city_map else 0.0,
+			city_map.lattice().across().frontage_tile_px() if city_map else 0.0)
 	_day.use_the_walk(world.home_map(), world.player())
 	# The city becomes today's city before anything is placed in it: the scheduler has to see the
 	# parks that are still parks, not yesterday's.
@@ -289,6 +293,8 @@ func _plan_the_walk(world: DayWorld, today: int) -> void:
 	# tree's own pit. `City.start_day` already emptied the pits its own closures took, so this is
 	# the second half of one refresh rather than a repair of it — see `City.refresh_street_trees`.
 	_dressing.refresh_street_trees()
+	# The garbage, once what stands today is known: it gives way to all of it.
+	_dressing.put_out_the_garbage(_events.plans())
 	# **The park's people stand once the dawn has said which parks it spoils**, so a spoiled park
 	# is empty from the first frame rather than emptied in front of her, and before her first frame,
 	# so nothing in a park is added while she looks. A walk with nobody on its streets (the escape)
@@ -383,7 +389,7 @@ func _start_the_car_free_start() -> void:
 	if not _spec.starts_car_free() or route == null:
 		_crowd.use_car_free_start(null)
 		return
-	var start := CarFreeStart.for_route(route, _crowd.hold_new_cars, _crowd.let_cars_in)
+	var start := CarFreeStart.for_route(route, _city_map.lattice(), _crowd.hold_new_cars, _crowd.let_cars_in)
 	_crowd.use_car_free_start(start)
 	if not _title_in_front:
 		start.hold_now()

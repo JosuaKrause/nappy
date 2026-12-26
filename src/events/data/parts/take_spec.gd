@@ -25,14 +25,15 @@ var _stops_within := 240.0
 ## How near him, as he gets out, a passer-by must stand for him to choose it, and how far from him the one he
 ## looks at or runs at may get before he lets them go, in px.
 var _grabs_within := 320.0
-## How fast he runs at a passer-by, in px/s: the top of the band every pursuer on foot is held to
-## (`Tuning.pursuit_speed_ceiling()`), so he is no faster than the man who comes for her and a man can be
-## outrun.
+## How fast he runs at a passer-by, in px/s: inside the band every pursuer on foot is held to
+## (`Tuning.pursuit_speed_floor()` to `pursuit_speed_ceiling()`), so a man can be outrun, and no faster than the
+## man who comes for her (`Tuning.PURSUER_SPEED`). What it is set against is the crowd's walkers, whose pace is
+## not hers.
 var _runs_at := 148.0
 ## How near him a passer-by is when he has it, in px.
 var _contact := 22.0
 ## How long he runs at one before he gives it up and walks back with nobody, in seconds.
-var _gives_up_after := 7.0
+var _gives_up_after := 8.0
 
 ## The take the unmarked van's man makes.
 static func a_passer_by() -> TakeSpec:

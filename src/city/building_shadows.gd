@@ -28,10 +28,8 @@ extends Node2D
 ## Distant children are freed and rebuilt from the fixed footprints when their areas return. Each
 ## child draws its share of the same tile geometry in world coordinates.
 
-const TILE := float(Tuning.TILE_SIZE)
-
-## Side length, in tiles, for a shadow chunk. At 16 tiles (512px), this sets the area prepared and
-## culled as one item, while scenery residency determines how many such items exist nearby.
+## Side length, in tiles, for a shadow chunk. At 16 tiles (512px of 32 px tiles), this sets the area
+## prepared and culled as one item, while scenery residency determines how many such items exist nearby.
 ## Smaller chunks tighten culling but add renderer items; larger chunks include more off-screen
 ## shadow commands.
 const CHUNK_TILES := 16
@@ -52,6 +50,9 @@ class Tiles extends RefCounted:
 	var fallen := ShadeArea.new()
 
 var _tiles := Tiles.new()
+## Where each tile lies in px: the map's grid (`WorldMap.grid()`), handed in by `use_grid()` before
+## the buildings are.
+var _grid: TileGrid
 ## What falls from the roofs (`RoofShadows`), or null for none. Handed in by `catch_from()`.
 var _roofs: RoofShadows = null
 ## Whether the chunks are prepared near the view as it moves rather than all at once
@@ -63,6 +64,10 @@ var _rects: Array[Rect2i] = []
 ## into its void (`City.build()`): a shadow is ground darkened, and the void has no ground. Handed in
 ## by `use_falls_on()`.
 var _falls_on := Callable()
+
+## Hands in the map's grid (`WorldMap.grid()`), where every tile a shadow falls on lies in px.
+func use_grid(grid: TileGrid) -> void:
+	_grid = grid
 
 ## Has the shadows prepare the chunks near the view as it moves, never the whole city at once.
 func stream_in_chunks() -> void:
@@ -115,11 +120,10 @@ func update_view(load_view: Rect2, retained: Rect2, enqueue := Callable()) -> vo
 		if not retained.intersects(_chunk_bounds(key)):
 			(_resident[key] as Node2D).free()
 			_resident.erase(key)
-	var width := CHUNK_TILES * TILE
-	var lo := Vector2i((load_view.position / width).floor())
-	var hi := Vector2i((load_view.end / width).ceil())
-	for y in range(lo.y, hi.y):
-		for x in range(lo.x, hi.x):
+	var lo := _chunk_of(_grid.tile_at(load_view.position))
+	var hi := _chunk_of(_last_tile_before(load_view.end))
+	for y in range(lo.y, hi.y + 1):
+		for x in range(lo.x, hi.x + 1):
 			var key := Vector2i(x, y)
 			if _resident.has(key):
 				continue
@@ -156,17 +160,17 @@ func _not_shaded_yet(fallen: ShadeArea, tiles: Tiles) -> ShadeArea:
 		return fallen
 	var taken: Array[PackedVector2Array] = []
 	for tile in tiles.full:
-		taken.append(ShadeArea.full_tile(tile))
+		taken.append(ShadeArea.full_tile(tile, _grid))
 	for tile in tiles.triangles:
-		taken.append(ShadeArea.corner_of_tile(tile))
+		taken.append(ShadeArea.corner_of_tile(tile, _grid))
 	if _falls_on.is_valid():
 		var over := fallen.bounds()
-		var lo := Vector2i((over.position / TILE).floor())
-		var hi := Vector2i((over.end / TILE).ceil())
-		for y in range(lo.y, hi.y):
-			for x in range(lo.x, hi.x):
+		var lo := _grid.tile_at(over.position)
+		var hi := _grid.tile_at(over.end)
+		for y in range(lo.y, hi.y + 1):
+			for x in range(lo.x, hi.x + 1):
 				if not _falls_on.call(Vector2i(x, y)):
-					taken.append(ShadeArea.full_tile(Vector2i(x, y)))
+					taken.append(ShadeArea.full_tile(Vector2i(x, y), _grid))
 	return fallen.without(taken)
 
 ## `tiles` less those `_falls_on` refuses.
@@ -177,7 +181,18 @@ func _on_the_ground(tiles: Tiles) -> Tiles:
 	return tiles
 
 func _chunk_bounds(key: Vector2i) -> Rect2:
-	return Rect2(Vector2(key) * CHUNK_TILES * TILE, Vector2.ONE * CHUNK_TILES * TILE)
+	return _grid.rect_of(Rect2i(key * CHUNK_TILES, Vector2i.ONE * CHUNK_TILES))
+
+## The last tile a view ending at `end` covers each way: the one `end` lies in, or the one before it
+## where `end` lies on that tile's start.
+func _last_tile_before(end: Vector2) -> Vector2i:
+	var tile := _grid.tile_at(end)
+	var start := _grid.start_of(tile)
+	return tile - Vector2i(int(is_equal_approx(start.x, end.x)), int(is_equal_approx(start.y, end.y)))
+
+## The chunk `tile` falls in.
+static func _chunk_of(tile: Vector2i) -> Vector2i:
+	return Vector2i(floori(float(tile.x) / CHUNK_TILES), floori(float(tile.y) / CHUNK_TILES))
 
 ## The one `CanvasItem` per occupied chunk that the culling works on. Freed and rebuilt whole rather
 ## than updated, since `set_buildings()` is called once per run with a fixed footprint set and the
@@ -218,7 +233,7 @@ static func split(tiles: Tiles) -> Dictionary:
 	return by_chunk
 
 static func _chunk_for(by_chunk: Dictionary, tile: Vector2i) -> Tiles:
-	var key := Vector2i(floori(float(tile.x) / CHUNK_TILES), floori(float(tile.y) / CHUNK_TILES))
+	var key := _chunk_of(tile)
 	if not by_chunk.has(key):
 		by_chunk[key] = Tiles.new()
 	var chunk: Tiles = by_chunk[key]
@@ -263,4 +278,4 @@ func _draw_chunk(canvas: CanvasItem, tiles: Tiles) -> void:
 	# draws anything, so a frame under the flag differs from an ordinary one by drawing alone.
 	if _skip_draw:
 		return
-	drawer.draw(canvas, tiles)
+	drawer.draw(canvas, tiles, _grid)

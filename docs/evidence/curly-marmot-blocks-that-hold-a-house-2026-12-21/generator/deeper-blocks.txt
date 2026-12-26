@@ -1,0 +1,246 @@
+DEEP == block 10 by 10, least rows 2: map (194, 182) tiles, (6976, 6400) px, 35308 tiles in all
+DEEP seeds that make a city themselves 99 of 100, cities found 100
+DEEP problem on a raw seed: N of N walkable tiles are cut off from the home: 1
+DEEP her door to the nearest calm ground, tiles: median 53, 44 to 67
+DEEP courts: 12x12: 99; 4x4: 189
+DEEP cities with a court inside one block: 92 of 100
+DEEP rows north and south of a court inside a block: 2 and 4: 95; 3 and 3: 48; 4 and 2: 46
+DEEP rows north and south of an alley across a block: 2 and 6: 426; 4 and 4: 390; 6 and 2: 428
+DEEP front yards: none
+DEEP lots of homes, shops and courts, hers left out: 14320
+DEEP their rows: 2: 1277; 3: 165; 4: 1938; 5: 130; 6: 1862; 7: 22; 8: 10; 9: 22; 10: 8698; 11: 20; 12: 176
+DEEP lots of 5 rows or more, which can hold a floor and a roof of 96: 76.4%
+DEEP rows of roof, floors capped to leave 2: 0: 1277; 1: 165; 2: 3806; 3: 161; 4: 4355; 5: 21; 6: 4451; 7: 12; 8: 72
+DEEP houses with a roof of 96 or more, floors capped to leave 2 rows: 63.4%; of 128 or more 62.2%
+DEEP rows of roof, floors capped to leave 3: 0: 1277; 1: 165; 2: 1938; 3: 161; 4: 6223; 5: 21; 6: 4451; 7: 12; 8: 72
+DEEP houses with a roof of 96 or more, floors capped to leave 3 rows: 76.4%; of 128 or more 75.3%
+DEEP houses with a roof of 96 or more as the game draws them today: 76.4%; of 128 or more 69.1%
+DEEP == block 11 by 11, least rows 2: map (205, 193) tiles, (7328, 6752) px, 39565 tiles in all
+DEEP seeds that make a city themselves 99 of 100, cities found 100
+DEEP problem on a raw seed: N of N walkable tiles are cut off from the home: 1
+DEEP her door to the nearest calm ground, tiles: median 55, 46 to 71
+DEEP courts: 13x13: 99; 4x4: 190
+DEEP cities with a court inside one block: 92 of 100
+DEEP rows north and south of a court inside a block: 2 and 5: 57; 3 and 4: 38; 4 and 3: 47; 5 and 2: 48
+DEEP rows north and south of an alley across a block: 2 and 7: 424; 4 and 5: 387; 6 and 3: 425
+DEEP front yards: none
+DEEP lots of homes, shops and courts, hers left out: 14326
+DEEP their rows: 2: 878; 3: 498; 4: 1557; 5: 487; 6: 816; 7: 1175; 8: 20; 9: 15; 10: 16; 11: 8677; 12: 16; 13: 171
+DEEP lots of 5 rows or more, which can hold a floor and a roof of 96: 79.5%
+DEEP rows of roof, floors capped to leave 2: 0: 878; 1: 498; 2: 2382; 3: 1668; 4: 20; 5: 4312; 6: 11; 7: 4462; 8: 12; 9: 83
+DEEP houses with a roof of 96 or more, floors capped to leave 2 rows: 73.8%; of 128 or more 62.1%
+DEEP rows of roof, floors capped to leave 3: 0: 878; 1: 498; 2: 1557; 3: 1668; 4: 845; 5: 4312; 6: 11; 7: 4462; 8: 12; 9: 83
+DEEP houses with a roof of 96 or more, floors capped to leave 3 rows: 79.5%; of 128 or more 67.9%
+DEEP houses with a roof of 96 or more as the game draws them today: 79.5%; of 128 or more 73.2%
+DEEP == block 12 by 12, least rows 2: map (216, 204) tiles, (7680, 7104) px, 44064 tiles in all
+DEEP seeds that make a city themselves 100 of 100, cities found 100
+DEEP problem on a raw seed: none
+DEEP her door to the nearest calm ground, tiles: median 58, 49 to 74
+DEEP courts: 14x14: 99; 4x4: 191
+DEEP cities with a court inside one block: 93 of 100
+DEEP rows north and south of a court inside a block: 2 and 6: 67; 3 and 5: 34; 4 and 4: 34; 5 and 3: 29; 6 and 2: 27
+DEEP rows north and south of an alley across a block: 2 and 8: 287; 4 and 6: 307; 6 and 4: 337; 8 and 2: 309
+DEEP front yards: none
+DEEP lots of homes, shops and courts, hers left out: 14319
+DEEP their rows: 2: 966; 3: 109; 4: 1739; 5: 126; 6: 1074; 7: 102; 8: 1283; 9: 9; 10: 20; 11: 23; 12: 8676; 13: 19; 14: 173
+DEEP lots of 5 rows or more, which can hold a floor and a roof of 96: 80.3%
+DEEP rows of roof, floors capped to leave 2: 0: 966; 1: 109; 2: 3478; 3: 231; 4: 630; 5: 16; 6: 4326; 7: 19; 8: 4451; 9: 13; 10: 80
+DEEP houses with a roof of 96 or more, floors capped to leave 2 rows: 68.2%; of 128 or more 66.6%
+DEEP rows of roof, floors capped to leave 3: 0: 966; 1: 109; 2: 1739; 3: 231; 4: 2369; 5: 16; 6: 4326; 7: 19; 8: 4451; 9: 13; 10: 80
+DEEP houses with a roof of 96 or more, floors capped to leave 3 rows: 80.3%; of 128 or more 78.7%
+DEEP houses with a roof of 96 or more as the game draws them today: 80.3%; of 128 or more 75.8%
+DEEP == block 13 by 13, least rows 2: map (227, 215) tiles, (8032, 7456) px, 48805 tiles in all
+DEEP seeds that make a city themselves 99 of 100, cities found 100
+DEEP problem on a raw seed: N of N walkable tiles are cut off from the home: 1
+DEEP her door to the nearest calm ground, tiles: median 60, 51 to 78
+DEEP courts: 15x15: 99; 4x4: 189
+DEEP cities with a court inside one block: 93 of 100
+DEEP rows north and south of a court inside a block: 2 and 7: 56; 3 and 6: 26; 4 and 5: 22; 5 and 4: 26; 6 and 3: 37; 7 and 2: 22
+DEEP rows north and south of an alley across a block: 2 and 9: 284; 4 and 7: 310; 6 and 5: 336; 8 and 3: 308
+DEEP front yards: none
+DEEP lots of homes, shops and courts, hers left out: 14302
+DEEP their rows: 2: 706; 3: 363; 4: 1431; 5: 375; 6: 679; 7: 507; 8: 294; 9: 1026; 10: 19; 11: 21; 12: 10; 13: 8684; 14: 18; 15: 169
+DEEP lots of 5 rows or more, which can hold a floor and a roof of 96: 82.5%
+DEEP rows of roof, floors capped to leave 2: 0: 706; 1: 363; 2: 2263; 3: 1413; 4: 150; 5: 505; 6: 16; 7: 4413; 8: 14; 9: 4353; 10: 8; 11: 98
+DEEP houses with a roof of 96 or more, floors capped to leave 2 rows: 76.7%; of 128 or more 66.8%
+DEEP rows of roof, floors capped to leave 3: 0: 706; 1: 363; 2: 1431; 3: 1413; 4: 982; 5: 505; 6: 16; 7: 4413; 8: 14; 9: 4353; 10: 8; 11: 98
+DEEP houses with a roof of 96 or more, floors capped to leave 3 rows: 82.5%; of 128 or more 72.6%
+DEEP houses with a roof of 96 or more as the game draws them today: 82.5%; of 128 or more 77.6%
+DEEP == block 14 by 14, least rows 2: map (238, 226) tiles, (8384, 7808) px, 53788 tiles in all
+DEEP seeds that make a city themselves 99 of 100, cities found 100
+DEEP problem on a raw seed: N of N walkable tiles are cut off from the home: 1
+DEEP her door to the nearest calm ground, tiles: median 63, 54 to 81
+DEEP courts: 16x16: 99; 4x4: 191
+DEEP cities with a court inside one block: 93 of 100
+DEEP rows north and south of a court inside a block: 2 and 8: 43; 3 and 7: 24; 4 and 6: 24; 5 and 5: 24; 6 and 4: 28; 7 and 3: 25; 8 and 2: 23
+DEEP rows north and south of an alley across a block: 10 and 2: 255; 2 and 10: 237; 4 and 8: 245; 6 and 6: 248; 8 and 4: 250
+DEEP front yards: none
+DEEP lots of homes, shops and courts, hers left out: 14326
+DEEP their rows: 2: 888; 3: 81; 4: 1568; 5: 81; 6: 784; 7: 155; 8: 584; 9: 40; 10: 1225; 11: 16; 12: 7; 13: 12; 14: 8704; 15: 12; 16: 169
+DEEP lots of 5 rows or more, which can hold a floor and a roof of 96: 82.3%
+DEEP rows of roof, floors capped to leave 2: 0: 888; 1: 81; 2: 2647; 3: 254; 4: 911; 5: 27; 6: 604; 7: 15; 8: 4313; 9: 17; 10: 4482; 11: 3; 12: 84
+DEEP houses with a roof of 96 or more, floors capped to leave 2 rows: 74.8%; of 128 or more 73.0%
+DEEP rows of roof, floors capped to leave 3: 0: 888; 1: 81; 2: 1568; 3: 254; 4: 1990; 5: 27; 6: 604; 7: 15; 8: 4313; 9: 17; 10: 4482; 11: 3; 12: 84
+DEEP houses with a roof of 96 or more, floors capped to leave 3 rows: 82.3%; of 128 or more 80.5%
+DEEP houses with a roof of 96 or more as the game draws them today: 82.3%; of 128 or more 79.0%
+DEEP == block 10 by 10, least rows 4: map (194, 182) tiles, (6976, 6400) px, 35308 tiles in all
+DEEP seeds that make a city themselves 100 of 100, cities found 100
+DEEP problem on a raw seed: none
+DEEP her door to the nearest calm ground, tiles: median 53, 44 to 67
+DEEP courts: 12x12: 99; 4x4: 191
+DEEP cities with a court inside one block: 93 of 100
+DEEP rows north and south of a court inside a block: 3 and 3: 191
+DEEP rows north and south of an alley across a block: 4 and 4: 1240
+DEEP front yards: 4x2: 200
+DEEP lots of homes, shops and courts, hers left out: 14347
+DEEP their rows: 3: 477; 4: 3617; 5: 153; 6: 1152; 8: 31; 10: 8776; 12: 141
+DEEP lots of 5 rows or more, which can hold a floor and a roof of 96: 71.5%
+DEEP rows of roof, floors capped to leave 2: 1: 477; 2: 4785; 3: 153; 4: 4415; 6: 4454; 8: 63
+DEEP houses with a roof of 96 or more, floors capped to leave 2 rows: 63.3%; of 128 or more 62.3%
+DEEP rows of roof, floors capped to leave 3: 1: 477; 2: 3617; 3: 153; 4: 5583; 6: 4454; 8: 63
+DEEP houses with a roof of 96 or more, floors capped to leave 3 rows: 71.5%; of 128 or more 70.4%
+DEEP houses with a roof of 96 or more as the game draws them today: 71.5%; of 128 or more 66.5%
+DEEP == block 11 by 11, least rows 4: map (205, 193) tiles, (7328, 6752) px, 39565 tiles in all
+DEEP seeds that make a city themselves 99 of 100, cities found 100
+DEEP problem on a raw seed: N of N walkable tiles are cut off from the home: 1
+DEEP her door to the nearest calm ground, tiles: median 55, 46 to 71
+DEEP courts: 13x13: 99; 4x4: 191
+DEEP cities with a court inside one block: 93 of 100
+DEEP rows north and south of a court inside a block: 3 and 4: 96; 4 and 3: 95
+DEEP rows north and south of an alley across a block: 4 and 5: 1243
+DEEP front yards: 4x2: 100; 5x2: 100
+DEEP lots of homes, shops and courts, hers left out: 14338
+DEEP their rows: 3: 231; 4: 2708; 5: 1185; 6: 475; 7: 797; 8: 17; 9: 18; 10: 33; 11: 8733; 13: 141
+DEEP lots of 5 rows or more, which can hold a floor and a roof of 96: 79.5%
+DEEP rows of roof, floors capped to leave 2: 1: 231; 2: 3191; 3: 1991; 4: 23; 5: 4358; 6: 19; 7: 4461; 9: 64
+DEEP houses with a roof of 96 or more, floors capped to leave 2 rows: 76.1%; of 128 or more 62.2%
+DEEP rows of roof, floors capped to leave 3: 1: 231; 2: 2708; 3: 1991; 4: 506; 5: 4358; 6: 19; 7: 4461; 9: 64
+DEEP houses with a roof of 96 or more, floors capped to leave 3 rows: 79.5%; of 128 or more 65.6%
+DEEP houses with a roof of 96 or more as the game draws them today: 79.5%; of 128 or more 69.7%
+DEEP == block 12 by 12, least rows 4: map (216, 204) tiles, (7680, 7104) px, 44064 tiles in all
+DEEP seeds that make a city themselves 100 of 100, cities found 100
+DEEP problem on a raw seed: none
+DEEP her door to the nearest calm ground, tiles: median 58, 49 to 75
+DEEP courts: 14x14: 99; 4x4: 191
+DEEP cities with a court inside one block: 93 of 100
+DEEP rows north and south of a court inside a block: 4 and 4: 191
+DEEP rows north and south of an alley across a block: 4 and 6: 594; 6 and 4: 646
+DEEP front yards: 5x2: 200
+DEEP lots of homes, shops and courts, hers left out: 14324
+DEEP their rows: 4: 2921; 5: 96; 6: 1535; 7: 57; 8: 796; 10: 33; 12: 8745; 14: 141
+DEEP lots of 5 rows or more, which can hold a floor and a roof of 96: 79.6%
+DEEP rows of roof, floors capped to leave 2: 2: 4873; 3: 153; 4: 396; 6: 4379; 8: 4452; 10: 71
+DEEP houses with a roof of 96 or more, floors capped to leave 2 rows: 66.0%; of 128 or more 64.9%
+DEEP rows of roof, floors capped to leave 3: 2: 2921; 3: 153; 4: 2348; 6: 4379; 8: 4452; 10: 71
+DEEP houses with a roof of 96 or more, floors capped to leave 3 rows: 79.6%; of 128 or more 78.5%
+DEEP houses with a roof of 96 or more as the game draws them today: 79.6%; of 128 or more 73.7%
+DEEP == block 13 by 13, least rows 4: map (227, 215) tiles, (8032, 7456) px, 48805 tiles in all
+DEEP seeds that make a city themselves 100 of 100, cities found 100
+DEEP problem on a raw seed: none
+DEEP her door to the nearest calm ground, tiles: median 60, 51 to 78
+DEEP courts: 15x15: 99; 4x4: 191
+DEEP cities with a court inside one block: 93 of 100
+DEEP rows north and south of a court inside a block: 4 and 5: 105; 5 and 4: 86
+DEEP rows north and south of an alley across a block: 4 and 7: 594; 6 and 5: 646
+DEEP front yards: 5x2: 100; 6x2: 100
+DEEP lots of homes, shops and courts, hers left out: 14338
+DEEP their rows: 4: 2126; 5: 857; 6: 951; 7: 681; 8: 8; 9: 793; 10: 22; 11: 18; 12: 35; 13: 8706; 15: 141
+DEEP lots of 5 rows or more, which can hold a floor and a roof of 96: 85.2%
+DEEP rows of roof, floors capped to leave 2: 2: 3081; 3: 1947; 4: 14; 5: 394; 6: 28; 7: 4442; 8: 19; 9: 4343; 11: 70
+DEEP houses with a roof of 96 or more, floors capped to leave 2 rows: 78.5%; of 128 or more 64.9%
+DEEP rows of roof, floors capped to leave 3: 2: 2126; 3: 1947; 4: 969; 5: 394; 6: 28; 7: 4442; 8: 19; 9: 4343; 11: 70
+DEEP houses with a roof of 96 or more, floors capped to leave 3 rows: 85.2%; of 128 or more 71.6%
+DEEP houses with a roof of 96 or more as the game draws them today: 85.2%; of 128 or more 76.0%
+DEEP == block 14 by 14, least rows 4: map (238, 226) tiles, (8384, 7808) px, 53788 tiles in all
+DEEP seeds that make a city themselves 99 of 100, cities found 100
+DEEP problem on a raw seed: N of N walkable tiles are cut off from the home: 1
+DEEP her door to the nearest calm ground, tiles: median 63, 54 to 91
+DEEP courts: 16x16: 99; 4x4: 188
+DEEP cities with a court inside one block: 92 of 100
+DEEP rows north and south of a court inside a block: 4 and 6: 88; 5 and 5: 24; 6 and 4: 76
+DEEP rows north and south of an alley across a block: 4 and 8: 489; 6 and 6: 245; 8 and 4: 508
+DEEP front yards: 6x2: 200
+DEEP lots of homes, shops and courts, hers left out: 14311
+DEEP their rows: 4: 2440; 5: 91; 6: 983; 7: 118; 8: 984; 10: 823; 12: 17; 14: 8714; 16: 141
+DEEP lots of 5 rows or more, which can hold a floor and a roof of 96: 83.0%
+DEEP rows of roof, floors capped to leave 2: 2: 3905; 3: 209; 4: 916; 6: 416; 8: 4313; 10: 4480; 12: 72
+DEEP houses with a roof of 96 or more, floors capped to leave 2 rows: 72.7%; of 128 or more 71.3%
+DEEP rows of roof, floors capped to leave 3: 2: 2440; 3: 209; 4: 2381; 6: 416; 8: 4313; 10: 4480; 12: 72
+DEEP houses with a roof of 96 or more, floors capped to leave 3 rows: 83.0%; of 128 or more 81.5%
+DEEP houses with a roof of 96 or more as the game draws them today: 83.0%; of 128 or more 78.8%
+DEEP == block 10 by 10, least rows 2: map (194, 182) tiles, (6976, 6400) px, 35308 tiles in all
+DEEP seeds that make a city themselves 39 of 40, cities found 40
+DEEP problem on a raw seed: N of N walkable tiles are cut off from the home: 1
+DEEP her door to the nearest calm ground, tiles: median 53, 44 to 67
+DEEP courts: 12x12: 39; 4x4: 65
+DEEP cities with a court inside one block: 34 of 40
+DEEP rows north and south of a court inside a block: 2 and 4: 31; 3 and 3: 14; 4 and 2: 20
+DEEP rows north and south of an alley across a block: 2 and 6: 169; 4 and 4: 157; 6 and 2: 177
+DEEP front yards: none
+DEEP tiles inside the blocks, a city: ALLEY: 503; BUILDING: 10426; COURTYARD: 67; FOREST: 280; HOME: 4; PARK: 351; PLAYGROUND: 27; QUIET_SQUARE: 318; SQUARE: 126
+DEEP where a house of under 5 rows stands: 2 rows, beside a court: 100; 2 rows, beside an alley across: 299; 2 rows, over a street: 111; 3 rows, beside a court: 46; 3 rows, over a street: 6; 4 rows, beside a court: 162; 4 rows, beside a plaza: 314; 4 rows, beside an alley across: 270; 4 rows, over a street: 3
+DEEP lots of homes, shops and courts, hers left out: 5702
+DEEP their rows: 2: 510; 3: 52; 4: 749; 5: 48; 6: 761; 7: 11; 8: 7; 9: 10; 10: 3475; 11: 6; 12: 73
+DEEP lots of 5 rows or more, which can hold a floor and a roof of 96: 77.0%
+DEEP rows of roof, floors capped to leave 2: 0: 510; 1: 52; 2: 1514; 3: 63; 4: 1755; 5: 8; 6: 1766; 7: 4; 8: 30
+DEEP houses with a roof of 96 or more, floors capped to leave 2 rows: 63.6%; of 128 or more 62.5%
+DEEP rows of roof, floors capped to leave 3: 0: 510; 1: 52; 2: 749; 3: 63; 4: 2520; 5: 8; 6: 1766; 7: 4; 8: 30
+DEEP houses with a roof of 96 or more, floors capped to leave 3 rows: 77.0%; of 128 or more 75.9%
+DEEP houses with a roof of 96 or more as the game draws them today: 77.0%; of 128 or more 69.6%
+DEEP == block 10 by 10, least rows 4: map (194, 182) tiles, (6976, 6400) px, 35308 tiles in all
+DEEP seeds that make a city themselves 40 of 40, cities found 40
+DEEP problem on a raw seed: none
+DEEP her door to the nearest calm ground, tiles: median 53, 44 to 67
+DEEP courts: 12x12: 39; 4x4: 67
+DEEP cities with a court inside one block: 35 of 40
+DEEP rows north and south of a court inside a block: 3 and 3: 67
+DEEP rows north and south of an alley across a block: 4 and 4: 499
+DEEP front yards: 4x2: 80
+DEEP tiles inside the blocks, a city: ALLEY: 500; BUILDING: 10427; COURTYARD: 63; FOREST: 273; HOME: 4; PARK: 358; PLAYGROUND: 27; QUIET_SQUARE: 323; SQUARE: 126
+DEEP where a house of under 5 rows stands: 3 rows, beside a court: 163; 4 rows, beside a court: 138; 4 rows, beside a plaza: 314; 4 rows, beside an alley across: 870; 4 rows, over a street: 137
+DEEP lots of homes, shops and courts, hers left out: 5718
+DEEP their rows: 3: 163; 4: 1459; 5: 58; 6: 457; 8: 15; 10: 3508; 12: 58
+DEEP lots of 5 rows or more, which can hold a floor and a roof of 96: 71.6%
+DEEP rows of roof, floors capped to leave 2: 1: 163; 2: 1923; 3: 58; 4: 1775; 6: 1773; 8: 26
+DEEP houses with a roof of 96 or more, floors capped to leave 2 rows: 63.5%; of 128 or more 62.5%
+DEEP rows of roof, floors capped to leave 3: 1: 163; 2: 1459; 3: 58; 4: 2239; 6: 1773; 8: 26
+DEEP houses with a roof of 96 or more, floors capped to leave 3 rows: 71.6%; of 128 or more 70.6%
+DEEP houses with a roof of 96 or more as the game draws them today: 71.6%; of 128 or more 66.8%
+DEEP == block 10 by 12, least rows 2: map (194, 204) tiles, (6976, 7104) px, 39576 tiles in all
+DEEP seeds that make a city themselves 40 of 40, cities found 40
+DEEP problem on a raw seed: none
+DEEP her door to the nearest calm ground, tiles: median 53, 47 to 71
+DEEP courts: 12x12: 39; 4x4: 67
+DEEP cities with a court inside one block: 35 of 40
+DEEP rows north and south of a court inside a block: 2 and 6: 30; 3 and 5: 10; 4 and 4: 11; 5 and 3: 9; 6 and 2: 7
+DEEP rows north and south of an alley across a block: 2 and 8: 166; 4 and 6: 155; 6 and 4: 178
+DEEP front yards: none
+DEEP tiles inside the blocks, a city: ALLEY: 547; BUILDING: 12595; COURTYARD: 72; FOREST: 327; HOME: 4; PARK: 434; PLAYGROUND: 28; QUIET_SQUARE: 387; SQUARE: 126
+DEEP where a house of under 5 rows stands: 2 rows, beside a court: 86; 2 rows, beside an alley across: 147; 2 rows, over a street: 119; 3 rows, beside a court: 24; 3 rows, over a street: 4; 4 rows, beside a court: 125; 4 rows, beside a plaza: 316; 4 rows, beside an alley across: 281; 4 rows, over a street: 5
+DEEP lots of homes, shops and courts, hers left out: 5695
+DEEP their rows: 2: 352; 3: 28; 4: 727; 5: 59; 6: 458; 7: 24; 8: 473; 9: 9; 10: 12; 11: 6; 12: 3521; 13: 7; 14: 6; 15: 6; 16: 7
+DEEP lots of 5 rows or more, which can hold a floor and a roof of 96: 80.6%
+DEEP rows of roof, floors capped to leave 2: 0: 352; 1: 28; 2: 1414; 3: 87; 4: 250; 5: 8; 6: 1774; 7: 5; 8: 1755; 9: 7; 10: 6; 11: 4; 12: 5
+DEEP houses with a roof of 96 or more, floors capped to leave 2 rows: 68.5%; of 128 or more 67.0%
+DEEP rows of roof, floors capped to leave 3: 0: 352; 1: 28; 2: 727; 3: 87; 4: 937; 5: 8; 6: 1774; 7: 5; 8: 1755; 9: 7; 10: 6; 11: 4; 12: 5
+DEEP houses with a roof of 96 or more, floors capped to leave 3 rows: 80.6%; of 128 or more 79.0%
+DEEP houses with a roof of 96 or more as the game draws them today: 80.6%; of 128 or more 75.7%
+DEEP == block 10 by 12, least rows 4: map (194, 204) tiles, (6976, 7104) px, 39576 tiles in all
+DEEP seeds that make a city themselves 40 of 40, cities found 40
+DEEP problem on a raw seed: none
+DEEP her door to the nearest calm ground, tiles: median 53, 47 to 71
+DEEP courts: 12x12: 39; 4x4: 67
+DEEP cities with a court inside one block: 35 of 40
+DEEP rows north and south of a court inside a block: 4 and 4: 67
+DEEP rows north and south of an alley across a block: 4 and 6: 321; 6 and 4: 178
+DEEP front yards: 4x2: 80
+DEEP tiles inside the blocks, a city: ALLEY: 548; BUILDING: 12597; COURTYARD: 70; FOREST: 327; HOME: 4; PARK: 434; PLAYGROUND: 28; QUIET_SQUARE: 387; SQUARE: 126
+DEEP where a house of under 5 rows stands: 4 rows, beside a court: 262; 4 rows, beside a plaza: 314; 4 rows, beside an alley across: 433; 4 rows, over a street: 128
+DEEP lots of homes, shops and courts, hers left out: 5693
+DEEP their rows: 4: 1137; 5: 58; 6: 602; 8: 334; 10: 18; 12: 3518; 14: 26
+DEEP lots of 5 rows or more, which can hold a floor and a roof of 96: 80.0%
+DEEP rows of roof, floors capped to leave 2: 2: 1907; 3: 58; 4: 176; 6: 1786; 8: 1753; 10: 13
+DEEP houses with a roof of 96 or more, floors capped to leave 2 rows: 66.5%; of 128 or more 65.5%
+DEEP rows of roof, floors capped to leave 3: 2: 1137; 3: 58; 4: 946; 6: 1786; 8: 1753; 10: 13
+DEEP houses with a roof of 96 or more, floors capped to leave 3 rows: 80.0%; of 128 or more 79.0%
+DEEP houses with a roof of 96 or more as the game draws them today: 80.0%; of 128 or more 74.0%

@@ -45,7 +45,7 @@ class _Route extends TutorialRoute:
 	## Overrides TutorialRoute.far_sidewalk.
 	func far_sidewalk(street: StreetNetwork.Segment) -> Rect2i:
 		var rect := street.tile_rect()
-		return Rect2i(rect.position, Vector2i(rect.size.x, Tuning.SIDEWALK_WIDTH))
+		return Rect2i(rect.position, Vector2i(rect.size.x, Lattices.game().sidewalk()))
 
 	## Overrides TutorialRoute.units_past_the_first_block.
 	func units_past_the_first_block() -> Array[Rect2i]:
@@ -102,7 +102,7 @@ func run(t: TestRunner) -> void:
 	for i in seeds.size():
 		_test_day_one_stands_the_lessons_and_nothing_else_on_the_route(t, seeds[i], i < REPLAYED,
 				stood_on)
-	for row_id: String in [TutorialLessons.NOISE_PASSED_WIDE, TutorialLessons.SHUTS_HER_SIDEWALK,
+	for row_id: String in [TutorialLessons.SHUTS_HER_FIRST_SIDEWALK, TutorialLessons.SHUTS_HER_SIDEWALK,
 			TutorialLessons.PACES_HER_SIDEWALK]:
 		t.check(int(stood_on.get(row_id, 0)) > 0,
 				"%s stands on its slot on some seed (%d of %d)"
@@ -111,13 +111,13 @@ func run(t: TestRunner) -> void:
 	_test_day_two_stands_the_lessons_and_nothing_else_on_the_route(t)
 
 ## **The phase stands the table the route is handed, not day 1's**: a route laid with a table of its own
-## (the stall on the far sidewalk of street 1, the yeller on the line's sidewalk of street 2 from its
-## arrival box, and the van on a street the route does not have) has the stall and the yeller stand
-## on those bands, the van not stand and the dawn note that its slot has no tile, and no row of day 1's
+## (the first lesson's van on the far sidewalk of street 1, the yeller on the line's sidewalk of street 2 from its
+## arrival box, and the fourth lesson's on a street the route does not have) has the van and the yeller stand
+## on those bands, the other van not stand and the dawn note that its slot has no tile, and no row of day 1's
 ## table stand where this one names none.
 func _test_a_table_of_its_own_is_stood_and_a_refused_slot_is_noted(t: TestRunner) -> void:
 	var slots: Array[TutorialLessons.Slot] = [
-		TutorialLessons.Slot.new(TutorialLessons.NOISE_PASSED_WIDE, 1,
+		TutorialLessons.Slot.new(TutorialLessons.SHUTS_HER_FIRST_SIDEWALK, 1,
 				TutorialLessons.Sidewalk.FAR, TutorialLessons.From.MIDDLE),
 		TutorialLessons.Slot.new(TutorialLessons.PACES_HER_SIDEWALK, 2,
 				TutorialLessons.Sidewalk.LINE, TutorialLessons.From.ARRIVAL_BOX),
@@ -150,14 +150,14 @@ func _test_a_table_of_its_own_is_stood_and_a_refused_slot_is_noted(t: TestRunner
 					"seed %d: the van whose slot is on no street of the route does not stand" % seed_value)
 		var refused := false
 		for note in notes:
-			refused = refused or ("delivery_van has no tile of its slot" in note)
+			refused = refused or ("%s has no tile of its slot" % TutorialLessons.SHUTS_HER_SIDEWALK in note)
 		t.check(refused, "seed %d: the dawn notes the slot with no tile (%s)" % [seed_value, notes])
-	for row_id: String in [TutorialLessons.NOISE_PASSED_WIDE, TutorialLessons.PACES_HER_SIDEWALK]:
+	for row_id: String in [TutorialLessons.SHUTS_HER_FIRST_SIDEWALK, TutorialLessons.PACES_HER_SIDEWALK]:
 		t.check(int(stood_on.get(row_id, 0)) > 0, "%s stands on its own table's slot on some seed (%s)"
 				% [row_id, stood_on])
 
 static func _box_centre(junction: Vector2i) -> Vector2:
-	return Vector2(junction * CityMap.period()) + Vector2.ONE * (Tuning.STREET_WIDTH * 0.5)
+	return Lattices.game().box_middle(junction)
 
 ## Where each lesson's row is to stand on `route`: `[row id, its band, its anchor, how far from the
 ## anchor it may be]`, read off the route's slots. A slot that starts at the middle of its sidewalk
@@ -178,7 +178,7 @@ static func _wanted(route: TutorialRoute) -> Array[Array]:
 					_length(band) * 0.25 + mini(band.size.x, band.size.y)])
 		else:
 			wanted.append([slot.row_id(), band, _box_centre(route.arrives_at(street)),
-					_length(band) * 0.5 + Tuning.STREET_WIDTH])
+					_length(band) * 0.5 + (Lattices.up().width() + Lattices.across().width()) * 0.5])
 	return wanted
 
 ## The length of `band`, a sidewalk, along its street, in tiles.
@@ -273,7 +273,7 @@ static func _planned_day_one(seed_value: int, layout: TutorialLessons.Layout = n
 ## far boxes]`.
 static func _planned_day(seed_value: int, day: int, layout: TutorialLessons.Layout = null,
 		trace: RunTrace = null) -> Array:
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	var walk := DaySpec.for_day(day).tutorial_walk()
 	var route := TutorialWalks.on(map).route_for(walk)
 	if day > 1:
@@ -323,13 +323,13 @@ static func _planned_day(seed_value: int, day: int, layout: TutorialLessons.Layo
 func _test_the_quiet_ground_is_told_once_the_lessons_are_judged(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var first := Vector2i(2, 2)
-	var street := StreetNetwork.Segment.new(first, true)
-	var quiet: Array[Rect2i] = [street.tile_rect(), CityMap.junction_box_rect(first),
-			CityMap.junction_box_rect(first + Vector2i.RIGHT)]
+	var street := StreetNetwork.Segment.new(Lattices.game(), first, true)
+	var quiet: Array[Rect2i] = [street.tile_rect(), Lattices.game().box_rect(first),
+			Lattices.game().box_rect(first + Vector2i.RIGHT)]
 	for answers_quiet_ground: bool in [true, false]:
 		var route := _Route.new()
 		route.streets = [street]
-		route.slots = [TutorialLessons.Slot.new(TutorialLessons.NOISE_PASSED_WIDE, 0,
+		route.slots = [TutorialLessons.Slot.new(TutorialLessons.SHUTS_HER_FIRST_SIDEWALK, 0,
 				TutorialLessons.Sidewalk.FAR, TutorialLessons.From.MIDDLE)]
 		if answers_quiet_ground:
 			route.quiet = quiet

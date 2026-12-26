@@ -38,7 +38,7 @@ func run(t: TestRunner) -> void:
 		var events_by := {}
 		var beats_by := {}
 		for i in SEEDS:
-			var map := CityGenerator.generate(BASE + i * STEP)
+			var map := CityGenerator.generate(BASE + i * STEP, Lattices.game())
 			# The run's mast sites, worked out once on the city as built, as the game does.
 			var sites := MastSites.compute(Shipped.rows(), map)
 			var state := CityState.new()
@@ -71,8 +71,6 @@ func run(t: TestRunner) -> void:
 			for segment in region_plan.door_segments():
 				boundary[segment.key()] = true
 			for rect in region_plan.walled_alleys():
-				boundary[rect.position] = true
-			for rect in region_plan.door_alleys():
 				boundary[rect.position] = true
 			var seal_rng := RandomNumberGenerator.new()
 			seal_rng.seed = hash("placement_rows seals:%d:%d" % [i, day])

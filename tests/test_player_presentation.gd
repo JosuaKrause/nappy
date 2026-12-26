@@ -3,14 +3,8 @@ extends RefCounted
 ## keeps it, and the rig draws only the family it is handed.
 
 const STROLLER_SCENE: PackedScene = preload("res://scenes/player/stroller.tscn")
-const VIEWS: Array[String] = ["side", "front_diagonal", "front", "front_diagonal",
-		"side", "back_diagonal", "back", "back_diagonal"]
-const POSES: Array[String] = ["a", "c", "b"]
-
-## The picture of the mother's pose `frame` at the view she is drawn in now, off her pose, read
-## from the library she was handed (`library`).
-func _mother_texture(library: AtlasLibrary, rig: Stroller, frame: int) -> Texture2D:
-	return library.region(StringName(rig.pose(1.0).mother_sources[frame]))
+## Her speeds over her walking speed that every set of pictures is asked at: standing, walking, running.
+const GAITS: Array[float] = [0.0, 1.0, 1.8]
 
 func run(t: TestRunner) -> void:
 	_test_seeded_equal_choice_and_lifetime(t)
@@ -41,62 +35,52 @@ func _test_seeded_equal_choice_and_lifetime(t: TestRunner) -> void:
 ## `tests/test_main.gd`'s** (`_test_main_binds_the_family_before_the_first_draw`).
 func _test_each_family_stays_in_its_own_poses(t: TestRunner) -> void:
 	for male: bool in [false, true]:
-		var rig: Stroller = STROLLER_SCENE.instantiate()
-		rig.draw_as_father(male)
-		var library := AtlasLibrary.new()
-		rig.use_atlas(library)
-		t.add_child(rig)
-		rig.set_physics_process(false)
-		rig.stand_aside()
-		rig.step_back_in()
-		rig.reset_at(Vector2.ZERO)
 		for carrying: bool in [false, true]:
+			var rig: Stroller = STROLLER_SCENE.instantiate()
+			rig.draw_as_father(male)
 			if carrying:
 				rig.use_carrying_rig()
-			for direction in range(8):
-				rig.reset_at(Vector2.ZERO, Vector2.from_angle(direction * PI / 4.0))
-				for frame in range(3):
-					var path := "rig/%s_%s%s_%s" % [
-							"father" if male else "mother", "carrying_" if carrying else "",
-							VIEWS[direction], POSES[frame]]
-					var source := rig.pose(1.0).mother_sources[frame]
-					t.check(source == path, "every pose/state/facing stays in its selected family")
-					t.check(rig.pose(1.0).mirrored == EightDirection.is_mirrored(direction),
-							"both presentations retain the same west-facing mirrors")
-					t.check(rig.pose(1.0).view == direction
-							and _mother_texture(library, rig, frame) != null,
+			rig.use_atlas(AtlasLibrary.new())
+			t.add_child(rig)
+			rig.set_physics_process(false)
+			rig.stand_aside()
+			rig.step_back_in()
+			rig.reset_at(Vector2.ZERO)
+			for direction in 8 if carrying else 16:
+				rig.reset_at(Vector2.ZERO, Vector2.from_angle(direction * PI / (4.0 if carrying else 8.0)))
+				for gait in GAITS:
+					var pose := rig.pose(gait)
+					t.check(pose.parent_source.contains("father" if male else "mother")
+							and not pose.parent_source.contains("mother" if male else "father"),
+							"every gait/state/facing stays in its selected family (%s)" % pose.parent_source)
+					t.check(pose.view == direction and pose.parent_texture() != null,
 							"the facing settles the view and the family resolves a picture for it")
-			t.check(rig.pose(1.0).mother_sources[0].begins_with("rig/father_") == male,
+			t.check(rig.pose(1.0).parent_source.contains("father") == male,
 					"standing aside, continuing, resetting and resolving either state never reroll")
-		rig.free()
+			rig.free()
 
 ## Every path the rig can draw is a name the bake actually knows — the completeness check
-## `assets/atlases/membership.json` wants. **Which page each one is on is
+## `assets/atlases/membership.json` wants; those of a parent carrying the baby are `tests/test_carrying_figure.gd`'s. **Which page each one is on is
 ## `tests/test_atlas_loading.gd`'s**, since that is a claim about what a run loads rather than
 ## about the presentation choice this suite is for; what the pixels of a region owe their caller
 ## is `tests/test_visuals.gd`'s. The marks over her head are on the UI's page, which
 ## `tests/test_atlas_loading.gd` checks.
 func _test_every_family_source_is_a_baked_region(t: TestRunner) -> void:
 	var sources: Array[String] = []
-	for views: Array[String] in [
-			Stroller.MOTHER_FRONT, Stroller.MOTHER_BACK, Stroller.MOTHER_SIDE,
-			Stroller.MOTHER_FRONT_DIAGONAL, Stroller.MOTHER_BACK_DIAGONAL,
-			Stroller.MOTHER_CARRYING_FRONT, Stroller.MOTHER_CARRYING_BACK,
-			Stroller.MOTHER_CARRYING_SIDE, Stroller.MOTHER_CARRYING_FRONT_DIAGONAL,
-			Stroller.MOTHER_CARRYING_BACK_DIAGONAL,
-			Stroller.FATHER_FRONT, Stroller.FATHER_BACK, Stroller.FATHER_SIDE,
-			Stroller.FATHER_FRONT_DIAGONAL, Stroller.FATHER_BACK_DIAGONAL,
-			Stroller.FATHER_CARRYING_FRONT, Stroller.FATHER_CARRYING_BACK,
-			Stroller.FATHER_CARRYING_SIDE, Stroller.FATHER_CARRYING_FRONT_DIAGONAL,
-			Stroller.FATHER_CARRYING_BACK_DIAGONAL]:
-		sources.append_array(views)
-	sources.append_array([Stroller.PRAM_SIDE, Stroller.PRAM_FRONT, Stroller.PRAM_BACK,
-			Stroller.PRAM_FRONT_DIAGONAL, Stroller.PRAM_BACK_DIAGONAL])
-	t.check(not sources.is_empty(), "the family exports at least one source")
-	var families: Dictionary = {}
+	for male: bool in [false, true]:
+		for sector in SixteenDirection.COUNT:
+			for gait in GAITS:
+				var figure := PushingFigure.new(male)
+				for _frame in PushingFigure.WALK_PICTURES:
+					sources.append(figure.parent_picture(sector, gait, gait > 1.0))
+					var a_picture := Vector2.RIGHT * PushingFigure.MOTHERS_WALK_CYCLE / PushingFigure.WALK_PICTURES
+					figure.cover(a_picture, a_picture, false, UnshortenedGround.new(1.0))
+	for sector in SixteenDirection.COUNT:
+		var pushing := PushingFigure.new(false)
+		for _wheels in RollingWheels.PICTURES:
+			sources.append(pushing.stroller_picture(sector))
+			var a_step := Vector2.RIGHT * RollingWheels.STEP
+			pushing.cover(a_step, a_step, false, UnshortenedGround.new(1.0))
 	for path: String in sources:
 		var name := StringName(path)
 		t.check(AtlasTable.baked().has_region(name), "%s is baked" % path)
-		families[path.get_file().split("_")[0]] = true
-	t.check(families.has("father") and families.has("mother") and families.has("pram"),
-			"the family covers both parents and the shared stroller")

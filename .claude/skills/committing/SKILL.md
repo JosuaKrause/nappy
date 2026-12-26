@@ -66,9 +66,15 @@ its reviews `codex-reviewer`'s.
 usable; every command that **writes** to GitHub for that piece of work — a commit, a push, a `gh`
 post — then runs as `uv run python tools/agent-identity.py run <role> -- <command>`, so the commit,
 the push and the pull request all show as `<role>[bot]` and not as the player talking to themself.
-An issue write is the one exception: it runs through `tools/inbox.py`, which takes the role from
-`--role` or `NAPPY_AGENT_ROLE` and wraps each of its own writes itself. A read (`git status`, `gh pr
-view`, ...) runs unwrapped; minting a token for one is wasted work. **Inside an agent worktree,
+Two tools are run unwrapped, since an agent passes them `--role` and they wrap each of their own
+writes: `tools/inbox.py`, which makes every issue write, and `tools/page-branch.py`, which commits
+and pushes to the page of pictures' branch (**session-captures**). A read (`git status`, `gh pr
+view`, ...) runs unwrapped; minting a token for one is wasted work.
+**A command that writes to GitHub has no shell variable in it** (inbox #2590 in tiny-pelican), the
+path of a body file included, and no alias, function or loop: the guard reads the command's text, so
+a write it cannot read there is refused needlessly or slips past it, and one that slips past with no
+wrapper goes out as the player. How far the rule reaches is a reading ("Proposed, not asked for").
+**Inside an agent worktree,
 Claude Code's permission check can refuse the `uv run` form; the same wrapper run by the worktree's
 own interpreter, `.venv/bin/python tools/agent-identity.py run <role> -- <command>`, is the
 fallback** (round-moose 3): the same script, token and identity, which the guard accepts as
@@ -230,6 +236,11 @@ time; the player asks for tests that are isolated and not flaky instead.
 5. **Watch `main`'s CI run on the last merge commit**, which the script prints once every PR has
    merged, with the read below.
 
+**Never cancel the `ci` run of a commit of `main` whose deploy is still wanted**, to free runners or
+for anything else: the deploy's first job waits on that run's `test` check, so a canceled run fails
+the deploy, which does not start again by itself and takes a second run of both. An older run of
+`main` may be canceled once a newer commit's deploy has published and taken its place.
+
 **CI's state is read through GraphQL, sparingly, in every read a session writes itself.** A pull
 request's is `gh pr view <n> --json statusCheckRollup`, and `main`'s is the commit's
 `statusCheckRollup` asked through `gh api graphql`. **`gh run watch` is never used**: it polls
@@ -317,6 +328,16 @@ only and the entry stops being open the moment the PR merges. Another entry's `a
 it stays as it is: the record is what makes the wait count as over (`tools/queue.sh` prints it as
 `<name>, closed`, and the lint accepts it), so closing an entry never edits a second one, and the
 end-of-session pass (**session-cleanup**) deletes the line.
+
+**A model's item hands its words to the record** (inbox #2788 in olive-lemur): the record of a pull request that
+deletes one has the item's section `## What the player said of it` whole, as bullets or table rows, each quoted
+sentence with its citation and, beside it, how it was met,
+`- "<the sentence>" (<citation>): <how it was met, and the picture or test that shows it>`; sentences that share a
+citation and an answer may share the bullet. CI fails the deletion otherwise, naming the sentence
+(`tools/ci_model_items.py`). One that is not met keeps the item open, or goes into the section of the item that
+carries it on; an item that is split hands each sentence to the new item it is about, and one dropped at the
+player's word is named on a line `Dropped: <path> — "<the player's words>"` of the description. An item without
+the section owes the check nothing.
 
 **The queue's order is each entry's band line**, the first lines of its `README.md`
 (`priority: bug|now|next|later|parked`, then any `after:` lines), and `tools/queue.sh` prints it.
@@ -524,6 +545,13 @@ fix the sentence or commit nothing. And `./tools/pycheck.sh` if it touches `tool
 The rules in this file that are the filer's proposal or reading, not the player's words, each open
 to the player's correction:
 
+- **How far the rule on shell variables reaches** ("Who a commit and a pull request are from"). The
+  player proposed telling agents that they cannot use them (inbox #2590 in tiny-pelican) and named no
+  kind of command. Read as: only a command that writes to GitHub, since the guard refused one of
+  those, and there no variable anywhere. That an alias, a function and a loop stay out too is the
+  filer's proposal: the first two hide the write's words as a variable does, and a loop needs a
+  variable for whatever changes from one pass to the next. The plainer alternative is no shell
+  variable in any command.
 - **Moving the root counts as publishing and waits for the player's go-ahead** ("Releasing"), the
   builder's proposal (sunny-hawk): a change to `tools/root-release.txt` changes what every visitor
   plays, and the player chose the root's release themself (inbox #1811 in speckled-elk). The
@@ -534,6 +562,8 @@ to the player's correction:
 - **The numbers `tools/await-merge.sh` waits by**, which its `--help` gives: how the end of CI is
   estimated, the undershoot, the time between polls and the cap. The player asked for a better
   estimate, undershot a little, with the rest polled by a script (inbox #1070 in gentle-walrus).
+- **When a `ci` run of `main` may be canceled** ("Merging"): the orchestrating session's, open to the
+  player's correction.
 - **How CI's state is read** ("Merging": GraphQL, never `gh run watch`, REST read once for what
   GraphQL does not hold), the filer's proposal (amber-swan).
 - **Why a further record of an entry is named with a pair of words and never `-2`**: read as, two

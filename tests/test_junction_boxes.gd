@@ -16,35 +16,35 @@ func run(t: TestRunner) -> void:
 ## a pixel outside it; its middle lies inside it.
 func _test_a_box_holds_its_span(t: TestRunner) -> void:
 	for index: int in [1, 3]:
-		var low := JunctionBoxes.entry(index, true)
-		var high := JunctionBoxes.exit(index, true)
-		t.check(JunctionBoxes.holding(low) == index and JunctionBoxes.holding(high - 1.0) == index
-				and JunctionBoxes.holding(JunctionBoxes.centre(index)) == index,
+		var low := JunctionBoxes.entry(Lattices.up(), index, true)
+		var high := JunctionBoxes.exit(Lattices.up(), index, true)
+		t.check(JunctionBoxes.holding(Lattices.up(), low) == index and JunctionBoxes.holding(Lattices.up(), high - 1.0) == index
+				and JunctionBoxes.holding(Lattices.up(), JunctionBoxes.centre(Lattices.up(), index)) == index,
 				"box %d holds %.0f to %.0f and its middle" % [index, low, high - 1.0])
-		t.check(JunctionBoxes.holding(low - 1.0) == -1 and JunctionBoxes.holding(high) == -1,
+		t.check(JunctionBoxes.holding(Lattices.up(), low - 1.0) == -1 and JunctionBoxes.holding(Lattices.up(), high) == -1,
 				"and not a pixel either side of it")
 
 ## A pixel short of a box, driving either way, the box ahead is that box and the box behind the
 ## one before it, so a leg asked from there crosses it.
 func _test_short_of_a_box_that_box_comes_next(t: TestRunner) -> void:
 	for forward: bool in [true, false]:
-		var along := JunctionBoxes.short_of(2, forward)
+		var along := JunctionBoxes.short_of(Lattices.up(), 2, forward)
 		var before := 1 if forward else 3
-		t.check(JunctionBoxes.ahead(along, forward) == 2
-				and JunctionBoxes.behind(along, forward) == before
-				and JunctionBoxes.past(along, forward) == 2,
+		t.check(JunctionBoxes.ahead(Lattices.up(), along, forward) == 2
+				and JunctionBoxes.behind(Lattices.up(), along, forward) == before
+				and JunctionBoxes.past(Lattices.up(), along, forward) == 2,
 				"short of box 2 driving %s, box 2 is ahead and box %d behind"
 				% ["up" if forward else "down", before])
 
 ## Inside a box she stands in it: it is the box ahead of her and behind her, and the first box
 ## wholly past her is the next one along.
 func _test_inside_a_box_it_is_behind_her_and_the_next_one_past(t: TestRunner) -> void:
-	var along := JunctionBoxes.centre(2)
+	var along := JunctionBoxes.centre(Lattices.up(), 2)
 	for forward: bool in [true, false]:
 		var next := 3 if forward else 1
-		t.check(JunctionBoxes.ahead(along, forward) == 2
-				and JunctionBoxes.behind(along, forward) == 2
-				and JunctionBoxes.past(along, forward) == next,
+		t.check(JunctionBoxes.ahead(Lattices.up(), along, forward) == 2
+				and JunctionBoxes.behind(Lattices.up(), along, forward) == 2
+				and JunctionBoxes.past(Lattices.up(), along, forward) == next,
 				"inside box 2 going %s, it is ahead and behind and box %d is past"
 				% ["up" if forward else "down", next])
 
@@ -52,6 +52,6 @@ func _test_inside_a_box_it_is_behind_her_and_the_next_one_past(t: TestRunner) ->
 ## starts from it.
 func _test_where_a_car_leaves_a_box_that_box_is_behind_it(t: TestRunner) -> void:
 	for forward: bool in [true, false]:
-		var along := JunctionBoxes.exit(2, forward)
-		t.check(JunctionBoxes.behind(along, forward) == 2,
+		var along := JunctionBoxes.exit(Lattices.up(), 2, forward)
+		t.check(JunctionBoxes.behind(Lattices.up(), along, forward) == 2,
 				"leaving box 2 going %s at %.0f, it is behind" % ["up" if forward else "down", along])

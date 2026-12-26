@@ -75,7 +75,7 @@ func excitement_sources_at(world_position: Vector2) -> Array:
 func add_entity(node: Node, layer: int = DrawLayer.Layer.ENTITIES) -> void:
 	layers().node(layer).add_child(node)
 
-## **The park's people standing in `area`** (`ParkFigure`, the still figures every park has) and not
+## **The park's people standing in `area`** (`ParkFigure`, the figures every park has) and not
 ## yet gone, for what empties a park while she walks: day 12's cordon, which walks them out
 ## (`ParkCordon`). None in this base, a world with no parks.
 func park_people_within(_area: Rect2) -> Array[ParkFigure]:
@@ -92,6 +92,15 @@ func layers() -> WorldLayers:
 
 var _layers: WorldLayers
 
+## Where something of this world's frame hangs over whoever stands in the street, so a mark there is drawn
+## over it. The city adds its edge's pieces as it stands them; any other world has none.
+func overhangs() -> Overhangs:
+	if _overhangs == null:
+		_overhangs = Overhangs.new()
+	return _overhangs
+
+var _overhangs: Overhangs
+
 # ------------------------------------------------------------- the player's walk ---
 
 ## **Something going off outside this world's walls**, as a row from outside comes
@@ -100,6 +109,12 @@ var _layers: WorldLayers
 ## street shows nothing for it.
 func bang_outside() -> void:
 	pass
+
+## **The light this world lays over everything it draws**, multiplied over it: what shines by itself wears its
+## inverse to keep its own color (`BuildingRooms.own_light()`). White, no light of its own, but in the
+## building, which is lit part by part.
+func light_over_everything() -> Color:
+	return modulate
 
 ## What this world's ground does to her each frame she walks it, asked by the run flow
 ## (`main`) of the world she walks: the building's doors fade her through and its light follows the

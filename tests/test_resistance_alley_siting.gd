@@ -14,7 +14,8 @@ extends "res://tests/resistance_rig.gd"
 ##
 ## **A real city, for a stated reason**: where a mark and its guard stand is the director's pick over
 ## the alleys a generator made, the closures the day plans on them and the bodies the day's
-## events stand there, so the guarantee spans those and the director; no stand-in holds them. A
+## events stand there, so the guarantee spans those and the director; no stand-in holds them. The one
+## case about a mark moving past a walled alley stands the city on a drawn map (`DrawnStreetMap`). A
 ## bare real `alley_robbery` is also built (`_stays_asleep_walking_in_and_out()`), because what
 ## the cases ask of it is the live event's own notice, whether it wakes as she walks past where
 ## the director put it, and that is the event's answer to where she stands.
@@ -34,6 +35,7 @@ func run(t: TestRunner) -> void:
 	_test_playtest_55_seed_has_no_spawn_kill(t)
 	_test_a_walled_alley_escapes_no_other_check(t)
 	_test_a_walled_alley_never_gets_the_chalk_mark_or_its_guard(t)
+	_test_a_mark_never_moves_into_the_walled_alley_beside_her(t)
 	_free_city()
 
 ## The dawn placement (`start_day()`) skips an alley the run's
@@ -597,7 +599,7 @@ func _test_no_alley_robbery_stands_near_the_doorstep(t: TestRunner) -> void:
 	var checked := 0
 	var seeds: Array[int] = [4242, 90210, 2295276695, 291862120, 314159, 555555]
 	for seed_value: int in seeds.slice(0, RULE_SEEDS):
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var doorstep := map.doorstep_world_position()
 		# The run's mast sites, worked out once on the city as built, as the game does.
 		var sites := MastSites.compute(Shipped.rows(), map)
@@ -723,7 +725,7 @@ func _test_playtest_55_seed_has_no_spawn_kill(t: TestRunner) -> void:
 func _test_a_walled_alley_escapes_no_other_check(t: TestRunner) -> void:
 	var seed_value := 2199579682
 	var day := Tuning.REGION_WALL_FIRST_DAY
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	var tree := RouteTree.for_day(map, day, null)
 	var region_plan := RegionPlanner.plan_day(Shipped.rows(), map,
 			DaySpec.for_day(day), tree)
@@ -750,9 +752,9 @@ func _test_a_walled_alley_escapes_no_other_check(t: TestRunner) -> void:
 ## `Tuning.REGION_WALL_FIRST_DAY` for the same reason `_test_a_walled_alley_escapes_no_other_check`
 ## moved off day 7: neither the mark nor its guard, from `TRAP_FIRST_DAY`, may ever land inside a
 ## walled-off crossing alley. Asked of several dawn draws of the day's mark (each a day of its own
-## stream, every pickup drawing from the one pool of mark tiles) and of a relocation with her
-## standing on each tile of each walled alley (`_relocate_round()`), the alley nearest her being
-## the one the wall shuts: the mark and the guard it stands are read off the street.
+## stream, every pickup drawing from the one pool of mark tiles): the mark and the guard it stands
+## are read off the street. A relocation beside a walled alley is
+## `_test_a_mark_never_moves_into_the_walled_alley_beside_her`'s.
 func _test_a_walled_alley_never_gets_the_chalk_mark_or_its_guard(t: TestRunner) -> void:
 	var seed_value := 2199579682
 	var day := Tuning.REGION_WALL_FIRST_DAY
@@ -786,26 +788,68 @@ func _test_a_walled_alley_never_gets_the_chalk_mark_or_its_guard(t: TestRunner) 
 				"seed %d day %d trial %d" % [seed_value, day, trial])
 	t.check(placed > 0, "some dawn draw actually placed a mark to check (%d)" % placed)
 
-	var player := _rig_player(t, director.contact_position())
-	director.use_player(player)
-	var away: Array[Vector2] = []
-	for tile in _mark_tiles():
-		away.append(map.tile_to_world(tile))
-	var relocated := 0
-	for rect in walled_alleys:
-		for tile in map.rect_tiles(rect):
-			var guards_before := _live(Shipped.rows().mark_guard().id())
-			var to := _relocate_round(director, player, map.tile_to_world(tile), away)
-			if to == Vector2.INF:
-				continue
-			relocated += 1
-			_check_off_the_walled_alleys(t, map, walled_alleys, to,
-					_new_one(Shipped.rows().mark_guard().id(), guards_before),
-					"seed %d day %d, relocated from %s" % [seed_value, day, tile])
-	t.check(relocated > 0, "some relocation from a walled alley actually moved the mark (%d)"
-			% relocated)
-	player.free()
 	director.free()
+
+## The drawn city of the case below: the main road on corridor 8, her home on block `_WALLED_HOME`, and
+## three through-alleys running up the screen, `_WALLED_BLOCK`'s, the one straight across the street
+## north of it, and one far from both for the mark to come from.
+const _WALLED_MAIN_ROAD := 8
+const _WALLED_HOME := Vector2i(2, 8)
+const _WALLED_BLOCK := Vector2i(5, 4)
+const _OPEN_BLOCK := Vector2i(5, 3)
+const _FAR_BLOCK := Vector2i(10, 10)
+
+## **A mark that moves to her passes a walled alley by**, the nearest to her or not
+## (`CityMap.is_in_walled_alley()`): she stands in the street between two alleys, nearer the southern
+## one's mouth. With nothing walled the mark moves into that one, and with it walled off into the one
+## across the street, its guard with it; and from no tile of the walled alley itself does it move in
+## there with her. On a drawn map (`DrawnStreetMap`), handed the day's plan as a rig authors a wall
+## (`DayStreets.replace_region_plan()`), since whether a generated city has a second alley within
+## `NOTICE_RADIUS` of the one its wall shuts is a matter of its seed.
+func _test_a_mark_never_moves_into_the_walled_alley_beside_her(t: TestRunner) -> void:
+	var day := Tuning.REGION_WALL_FIRST_DAY
+	for walled: bool in [false, true]:
+		var map := DrawnStreetMap.drawn(_WALLED_MAIN_ROAD, [], [], _WALLED_HOME, Vector2i(-1, -1),
+				[_WALLED_BLOCK, _OPEN_BLOCK, _FAR_BLOCK])
+		var run := _build_city_on_a_map_in_a_new_run(t, map)
+		GivenRun.completed_steps(run, _completed_through(2 * (day - 6)))
+		map = _city.map()
+		var state := CityState.new()
+		state.begin_day(map.plans_by_block(), day)
+		_city.start_day(state, day, _rng(day, "closures"))
+		var south := map.layout_of(_WALLED_BLOCK).alley_rect()
+		var north := map.layout_of(_OPEN_BLOCK).alley_rect()
+		var plan := RegionPlan.new()
+		if walled:
+			plan.add_walled_alley(south)
+		_city.streets().replace_region_plan(plan)
+		_look_at(Rect2())
+		var director := _director(t)
+		director.start_day(day, _rng(day, "resistance"), 300.0)
+		t.check(director.current_step() != null and director.current_step().is_pickup,
+				"day %d offers a mark on the drawn city" % day)
+		var player := _rig_player(t, director.contact_position())
+		director.use_player(player)
+		var away: Array[Vector2] = []
+		for tile in _mark_tiles():
+			away.append(map.tile_to_world(tile))
+		var beside := map.tile_to_world(south.position + Vector2i(0, -3))
+		var guards_before := _live(Shipped.rows().mark_guard().id())
+		var to := _relocate_round(director, player, beside, away)
+		var guard := _new_one(Shipped.rows().mark_guard().id(), guards_before)
+		var goes_to := north if walled else south
+		t.check(to != Vector2.INF and goes_to.has_point(map.world_to_tile(to)),
+				"with the nearest alley %s, the mark moves into the %s one (%s)"
+				% ["walled off" if walled else "open", "next" if walled else "nearest", map.world_to_tile(to)])
+		t.check(guard != null and goes_to.has_point(map.world_to_tile(guard.global_position)),
+				"and its guard stands in the same alley")
+		if walled:
+			for tile in map.rect_tiles(south):
+				_relocate_round(director, player, map.tile_to_world(tile), away)
+				_check_off_the_walled_alleys(t, map, [south], director.contact_position(), null,
+						"with her on %s of the walled alley" % tile)
+		player.free()
+		director.free()
 
 ## That a mark at `at` and its guard (`guard`, null when unguarded) stand outside every one of
 ## `walled_alleys`.

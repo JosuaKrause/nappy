@@ -193,8 +193,6 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 		boundary[segment.key()] = true
 	for rect in region_plan.walled_alleys():
 		boundary[rect.position] = true
-	for rect in region_plan.door_alleys():
-		boundary[rect.position] = true
 	# **Planned before `build_day`.** `SealPlanner.plan_day` is a pure function of the map, the day,
 	# `tree` and its own RNG stream (`world.run().calendar().day_rng(day, "seals")`, never shared
 	# with the catalogue's), so planning it first changes which seals a day gets not at all —
@@ -204,7 +202,9 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	# fully blocked street").
 	var seals := SealPlanner.plan_day(world.rows(), city_map, spec, tree,
 			world.run().calendar().day_rng(day, "seals"), boundary, city_map.held_streets(),
-			streets.tutorial_route(), region_plan.door_plans())
+			streets.tutorial_route(), region_plan.door_plans(), region_plan.wall_plans(),
+			world.surroundings().fronts().upper_windows(), world.surroundings().fronts().house_doors(),
+			streets.fire_streets())
 	# What a mouth the day's tutorial route names a picture for took, in the run log: the picture, or the
 	# rolled soft pair where its tile was refused.
 	for note in SealPlanner.named_mouth_notes(city_map, seals, streets.tutorial_route(), day):
@@ -249,6 +249,7 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	dawn.use_the_run(consumed, world.run().attempt_spend().scars(), world.run().resistance().progress())
 	dawn.use_the_doors(doors)
 	dawn.use_what_stands(standing)
+	dawn.use_the_fire_streets(streets.fire_streets())
 	dawn.use_mast_sites(world.mast_sites())
 	dawn.use_trace(world.trace())
 	dawn.use_the_roadblock_row(beside)
@@ -262,8 +263,7 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	# wants to know where the wall stands reads `region_plan.wall_plans()` directly rather than
 	# filtering it back out of the whole day's plan.
 	placements.append_array(region_plan.wall_plans())
-	# The door structure — a hut on each pavement and a gate over the road at a street door, a
-	# guard at each mouth of an alley door. Same reasoning as `wall_plans()` just above: kept as
+	# The door structure — a hut on each pavement and a gate over the road. Same reasoning as `wall_plans()` just above: kept as
 	# its own list on `region_plan` and appended here rather than merged into `SealPlanner`'s, so
 	# `region_plan.door_plans()` stays the one place that answers "where do today's doors stand"
 	# without filtering.
@@ -291,13 +291,13 @@ func calm_as_the_map_stands() -> CalmAreas:
 ## The escape city's plan: its walk (`FinalePlanner.route()`) and what stands on and off it
 ## (`plan_the_escape_city()`), on `rng`. **Nothing is held**: a hold keeps the catalogue's own roll
 ## off ground something else has taken, and the escape's seals keep their own record instead, so
-## the day's holds are cleared once the walk is placed rather than left for a rig that ran a day
-## on the same map.
+## the holds of a day that ran on the same map are cleared before anything is planned: the seals skip a street held for a
+## closure (`SealPlanner.plan_day()`), and no street of the escape is closed.
 func _plan_the_escape_city(spec: DaySpec, rng: RandomNumberGenerator) -> Plan:
+	world.city_map().clear_day_holds()
 	var walk := FinalePlanner.route(world.city_map())
 	var result := Plan.new(plan_the_escape_city(world.rows(), world.city_map(), walk, rng, spec,
 			world.plan_builder(), true, world.trace()), walk, PackedVector2Array(), false)
-	world.city_map().clear_day_holds()
 	return result
 
 ## **What the escape puts in the city, on its walk `walk`**: each placed by the day's own code under

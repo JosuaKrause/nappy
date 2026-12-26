@@ -1,17 +1,11 @@
-# busy-koala — Is this the taxi? · 2026-12-14
+# busy-koala — Are there too many taxis, and is the sign right at dusk? · 2026-12-14
 
-No run of the game is needed. The question: is this a taxi at a glance, yes, or what is off?
+Play a minute on an ordinary street. One car in ten is a yellow taxi now, with a cream sign over its roof, and it drives like every other car:
 
-It is one of the cars that drive by, as a yellow taxi: a blank sign and two rails on its roof, mirrors, black bumpers, and the wheels you said yes to. It is made after the real yellow cab in your street photo, and after the toy one. Here it drives among the other cars, at the size on screen:
+![A taxi on the arterial by day, and at dusk](../evidence/taxis-in-the-traffic-2026-12-14/street-day-and-dusk-enlarged.png)
 
-![Two taxis in a line of cars, by day, at dusk, and at dusk with the sign lit](../evidence/busy-koala-blender-taxi-2026-12-14/line.png)
+Three things to judge, and no run of a whole day is needed.
 
-In the eight directions, today's car on the left of each pair and the taxi on the right:
-
-![Today's car and the taxi, straight on](../evidence/busy-koala-blender-taxi-2026-12-14/today-and-new-straight.png)
-
-![Today's car and the taxi, aslant](../evidence/busy-koala-blender-taxi-2026-12-14/today-and-new-aslant.png)
-
-If nothing is said about the sign, it gets dark at dusk with everything else, as in the middle row of the first picture. In the last row it is lit. That looks more like a taxi, but it would be by far the brightest thing on the street at dusk: about seven times as bright as the amber danger mark over a car. The dark sign is also brighter than that mark, but less than twice as bright. So the dark one is the pick.
-
-A yes is to the picture. You have not asked for taxis in the game, so a yes puts none there unless you say that you want them.
+- **How many.** Does one car in ten feel like a city that has taxis, or like too many, or do you hardly meet one? The number is one constant (`CarLook.TAXI_ONE_IN`), so "fewer" or "more" is a word to say and nothing to build.
+- **The sign at dusk.** The sign dims with the city, as in the lower picture, and the taxi is still told by its yellow. The other pick was a sign that stays lit, which is much brighter than the amber danger mark over a car. Is the dim one right, or should it glow?
+- **The rim.** It is the brightest car on the street by day, and a taxi that honks at her wears the game's rim round its yellow, which is told from it less clearly than round a gray car: say if that rim reads badly on one.

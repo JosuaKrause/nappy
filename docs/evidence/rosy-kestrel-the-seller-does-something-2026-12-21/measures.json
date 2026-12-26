@@ -1,0 +1,267 @@
+{
+ "where a small picture's top left corner lies on the truck's picture, and its size": {
+  "east": {
+   "at": [
+    39,
+    49
+   ],
+   "size": [
+    25,
+    24
+   ]
+  },
+  "west": {
+   "at": [
+    86,
+    49
+   ],
+   "size": [
+    25,
+    24
+   ]
+  },
+  "south-east": {
+   "at": [
+    24,
+    71
+   ],
+   "size": [
+    24,
+    25
+   ]
+  },
+  "south-west": {
+   "at": [
+    104,
+    71
+   ],
+   "size": [
+    22,
+    25
+   ]
+  },
+  "north-east": {
+   "at": [
+    63,
+    91
+   ],
+   "size": [
+    24,
+    31
+   ]
+  },
+  "north-west": {
+   "at": [
+    65,
+    91
+   ],
+   "size": [
+    24,
+    31
+   ]
+  },
+  "north_left": {
+   "at": [
+    -5,
+    82
+   ],
+   "size": [
+    11,
+    22
+   ]
+  },
+  "north_right": {
+   "at": [
+    60,
+    82
+   ],
+   "size": [
+    11,
+    22
+   ]
+  },
+  "south_left": {
+   "at": [
+    -5,
+    54
+   ],
+   "size": [
+    11,
+    12
+   ]
+  },
+  "south_right": {
+   "at": [
+    60,
+    54
+   ],
+   "size": [
+    11,
+    12
+   ]
+  }
+ },
+ "pixels that change, of the truck's picture": {
+  "east": {
+   "still": 0,
+   "blink": 8,
+   "looks": 56,
+   "holds_out": 291,
+   "puts_away": 280,
+   "digs_near": 255,
+   "digs_far": 346,
+   "lifts": 182,
+   "fills": 265
+  },
+  "west": {
+   "still": 0,
+   "blink": 9,
+   "looks": 57,
+   "holds_out": 293,
+   "puts_away": 279,
+   "digs_near": 257,
+   "digs_far": 346,
+   "lifts": 181,
+   "fills": 266
+  },
+  "south-east": {
+   "still": 0,
+   "blink": 9,
+   "looks": 42,
+   "holds_out": 277,
+   "puts_away": 222,
+   "digs_near": 208,
+   "digs_far": 260,
+   "lifts": 171,
+   "fills": 239
+  },
+  "south-west": {
+   "still": 0,
+   "blink": 5,
+   "looks": 42,
+   "holds_out": 272,
+   "puts_away": 208,
+   "digs_near": 195,
+   "digs_far": 250,
+   "lifts": 171,
+   "fills": 226
+  },
+  "north-east": {
+   "still": 0,
+   "blink": 10,
+   "looks": 52,
+   "holds_out": 272,
+   "puts_away": 283,
+   "digs_near": 244,
+   "digs_far": 291,
+   "lifts": 162,
+   "fills": 239
+  },
+  "north-west": {
+   "still": 0,
+   "blink": 10,
+   "looks": 56,
+   "holds_out": 242,
+   "puts_away": 251,
+   "digs_near": 261,
+   "digs_far": 270,
+   "lifts": 185,
+   "fills": 253
+  },
+  "north": {
+   "still": 0,
+   "holds_out": 231
+  },
+  "south": {
+   "still": 0,
+   "holds_out": 192
+  }
+ },
+ "what the line tool draws otherwise away from the seller, in the worst step: pixels, and steps of 255": {
+  "east": {
+   "pixels": 5,
+   "by": 47
+  },
+  "west": {
+   "pixels": 8,
+   "by": 47
+  },
+  "south-east": {
+   "pixels": 68,
+   "by": 21
+  },
+  "south-west": {
+   "pixels": 57,
+   "by": 20
+  },
+  "north-east": {
+   "pixels": 2,
+   "by": 2
+  },
+  "north-west": {
+   "pixels": 3,
+   "by": 1
+  },
+  "north": {
+   "pixels": 0,
+   "by": 0
+  },
+  "south": {
+   "pixels": 12,
+   "by": 6
+  }
+ },
+ "pixels of the long shadow that would change with the cone held out": {
+  "east": 0,
+  "west": 0,
+  "south-east": 0,
+  "south-west": 60,
+  "north-east": 64,
+  "north-west": 0,
+  "north": 0,
+  "south": 0
+ },
+ "seconds each step is held, from and to": {
+  "blink": [
+   0.17,
+   0.17
+  ],
+  "looks": [
+   0.9,
+   1.6
+  ],
+  "holds_out": [
+   1.4,
+   2.0
+  ],
+  "back": [
+   0.3,
+   0.5
+  ],
+  "puts_away": [
+   0.35,
+   0.45
+  ],
+  "digs_near": [
+   0.26,
+   0.34
+  ],
+  "digs_far": [
+   0.26,
+   0.34
+  ],
+  "lifts": [
+   0.45,
+   0.6
+  ],
+  "fills": [
+   0.4,
+   0.55
+  ],
+  "still": [
+   1.0,
+   2.2
+  ]
+ },
+ "pixels of all small pictures without the still ones": 31452
+}

@@ -23,7 +23,7 @@ func run(t: TestRunner) -> void:
 	var day_rows := {}
 	var escape_rows := {}
 	for seed_value in range(FIRST_SEED, LAST_SEED + 1):
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var ground := WalkGround.new(map)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var state := CityState.new()

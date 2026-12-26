@@ -13,7 +13,7 @@ const SEED := 4242
 func run(t: TestRunner) -> void:
 	var map := MapCache.of(SEED)
 	var crowd := a_crowd(t, map)
-	var street := a_straight_run(map, Tuning.BLOCK_SIZE)
+	var street := a_straight_run(map, Lattices.across().block())
 	t.check(street.x >= 0, "this city has a straight run of ordinary street to stand walkers on")
 	if street.x >= 0:
 		_test_it_answers_only_a_walker_inside_the_view_and_the_reach(t, crowd, map, street)
@@ -49,17 +49,13 @@ func _test_it_answers_only_a_walker_inside_the_view_and_the_reach(t: TestRunner,
 	t.check(crowd.walker_near(there, 10.0, cut) == Vector2.INF, "a walker whose head is out of the view is not answered")
 	t.check(crowd.walker_near(there, 10.0, Rect2()) == Vector2.INF, "with no view at all nobody is answered")
 	crowd.clear()
-	var car := _place(crowd, map, street, 3.0, CrowdAgent.Kind.CAR, CrowdLanes.road_lane(true, 1.0))
+	var car := _place(crowd, map, street, 3.0, CrowdAgent.Kind.CAR, CrowdLanes.road_lane(Lattices.up(), 1.0))
 	t.check(crowd.walker_near(car.position, 400.0, _view_round(car.position)) == Vector2.INF,
 			"a car is never a passer-by")
 	t.check(crowd.walker_still_near(car.position, 400.0) == Vector2.INF,
 			"nor the one he already runs at")
 	t.check(crowd.give_up_the_walker_at(car.position, 400.0) == null and crowd.agents().has(car),
 			"nor is it given up, and it stays on its lane")
-
-## The tile at the middle of `tile`, in world px.
-static func _centre_of(tile: Vector2i) -> Vector2:
-	return (Vector2(tile) + Vector2(0.5, 0.5)) * float(Tuning.TILE_SIZE)
 
 ## The first tile of `kind` this map has, or `(-1, -1)`.
 static func _a_tile_of(map: CityMap, kind: GameEnums.TileType) -> Vector2i:
@@ -87,7 +83,7 @@ func _test_each_question_answers_the_ground_it_is_asked_on(t: TestRunner, crowd:
 			continue
 		crowd.clear()
 		var walker := _place(crowd, map, street, 3.0)
-		walker.position = _centre_of(tile)
+		walker.position = map.tile_to_world(tile)
 		var there := walker.position
 		t.check(map.tile_type_at_world(there) == kind, "the walker stands on a tile of kind %d" % kind)
 		t.check((crowd.walker_near(there, 10.0, _view_round(there)) == there) == may_be_chosen.has(kind),
@@ -157,13 +153,13 @@ func _test_it_gives_up_nobody_where_nobody_is_in_reach(t: TestRunner, crowd: Cro
 ## walker round instead of removing it (`CrowdField.has_stretch()`): nobody there is a passer-by to take.
 func _test_it_answers_nobody_on_a_stretch(t: TestRunner) -> void:
 	var map := MapCache.of(SEED)
-	var street := a_straight_run(map, Tuning.BLOCK_SIZE)
+	var street := a_straight_run(map, Lattices.across().block())
 	if street.x < 0:
 		return
 	map.begin_stretch()
-	for along in range(street.y - 2, street.y + Tuning.BLOCK_SIZE + 2):
-		for offset in Tuning.STREET_WIDTH:
-			var tile := Vector2i(street.x * CityMap.period() + offset, along)
+	for along in range(street.y - 2, street.y + Lattices.across().block() + 2):
+		for offset in Lattices.up().width():
+			var tile := Vector2i(street.x * Lattices.up().period() + offset, along)
 			map.add_stretch_tile(tile, map.tile_at(tile))
 	map.show_stretch()
 	var crowd := a_crowd(t, map)

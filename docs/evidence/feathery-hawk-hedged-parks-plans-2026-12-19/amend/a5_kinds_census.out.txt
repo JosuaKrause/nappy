@@ -1,0 +1,316 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+A5 block 10, city (11, 11) blocks, parks option '', 60 cities of 60 seeds
+A5 calm areas across the main road: n 60 mean 3.2 median 3 p90 4 max 5
+A5 calm areas on her door's side of the main road: n 60 mean 5.6 median 6 p90 7 max 8
+A5 parks a city: n 60 mean 3.4 median 3 p90 5 max 5
+A5 parks with a playground a city: n 60 mean 3.4 median 3 p90 5 max 5
+A5 the sparing pick: open parks a city: n 60 mean 1.7 median 2 p90 2 max 2
+A5 the sparing pick: parks with four ways in a city: n 60 mean 0.3 median 0 p90 1 max 2
+A5 the sparing pick: parks with two ways in a city: n 60 mean 1.4 median 1 p90 3 max 4
+A5 today's pick: open parks a city: n 60 mean 1.8 median 2 p90 2 max 2
+A5 today's pick: parks with four ways in a city: n 60 mean 0.2 median 0 p90 1 max 2
+A5 today's pick: parks with two ways in a city: n 60 mean 1.4 median 1 p90 3 max 4
+A5 cities where the sparing pick names another park than today's: 13 of 60
+A5 day 1's park has blocks: 1: 60 of 60
+A5 day 2's park has blocks: 1: 60 of 60
+A5 the sparing pick: cities where day 2's park has a hedge with two ways in: 41 of 60
+A5 the sparing pick: cities where the arc takes the swing's park by itself: 47 of 60
+A5 the sparing pick: cities where the swing's park is day 1's: 20 of 60
+A5 the sparing pick: cities where the swing's park is day 2's: 19 of 60
+A5 the sparing pick: cities with all three kinds: 15 of 60
+A5 the sparing pick: cities with no park of four ways in: 43 of 60
+A5 the sparing pick: cities with no park of two ways in: 9 of 60
+A5 the sparing pick: the swing's park has blocks: 1: 58 of 60
+A5 the sparing pick: the swing's park has blocks: 2: 1 of 60
+A5 the sparing pick: the swing's park has blocks: 4: 1 of 60
+A5 today's pick: cities where day 2's park has a hedge with two ways in: 43 of 60
+A5 today's pick: cities where the arc takes the swing's park by itself: 47 of 60
+A5 today's pick: cities where the swing's park is day 1's: 15 of 60
+A5 today's pick: cities where the swing's park is day 2's: 17 of 60
+A5 today's pick: cities with all three kinds: 11 of 60
+A5 today's pick: cities with no park of four ways in: 48 of 60
+A5 today's pick: cities with no park of two ways in: 8 of 60
+A5 today's pick: the swing's park has blocks: 1: 53 of 60
+A5 today's pick: the swing's park has blocks: 2: 2 of 60
+A5 today's pick: the swing's park has blocks: 4: 5 of 60
+A5 ==
+A5 block 10, city (11, 11) blocks, parks option 'p2', 60 cities of 60 seeds
+A5 calm areas across the main road: n 60 mean 3.5 median 4 p90 4 max 5
+A5 calm areas on her door's side of the main road: n 60 mean 5.7 median 6 p90 7 max 8
+A5 parks a city: n 60 mean 4.1 median 4 p90 6 max 8
+A5 parks with a playground a city: n 60 mean 4.1 median 4 p90 6 max 8
+A5 the sparing pick: open parks a city: n 60 mean 1.7 median 2 p90 2 max 2
+A5 the sparing pick: parks with four ways in a city: n 60 mean 1.1 median 1 p90 2 max 2
+A5 the sparing pick: parks with two ways in a city: n 60 mean 1.4 median 1 p90 2 max 4
+A5 today's pick: open parks a city: n 60 mean 1.8 median 2 p90 2 max 2
+A5 today's pick: parks with four ways in a city: n 60 mean 1.0 median 1 p90 2 max 2
+A5 today's pick: parks with two ways in a city: n 60 mean 1.4 median 1 p90 3 max 4
+A5 cities where the sparing pick names another park than today's: 24 of 60
+A5 day 1's park has blocks: 1: 60 of 60
+A5 day 2's park has blocks: 1: 60 of 60
+A5 the sparing pick: cities where day 2's park has a hedge with two ways in: 49 of 60
+A5 the sparing pick: cities where the arc takes the swing's park by itself: 54 of 60
+A5 the sparing pick: cities where the swing's park is day 1's: 20 of 60
+A5 the sparing pick: cities where the swing's park is day 2's: 11 of 60
+A5 the sparing pick: cities with all three kinds: 49 of 60
+A5 the sparing pick: cities with no park of four ways in: 5 of 60
+A5 the sparing pick: cities with no park of two ways in: 6 of 60
+A5 the sparing pick: the swing's park has blocks: 1: 43 of 60
+A5 the sparing pick: the swing's park has blocks: 2: 12 of 60
+A5 the sparing pick: the swing's park has blocks: 4: 5 of 60
+A5 today's pick: cities where day 2's park has a hedge with two ways in: 46 of 60
+A5 today's pick: cities where the arc takes the swing's park by itself: 54 of 60
+A5 today's pick: cities where the swing's park is day 1's: 14 of 60
+A5 today's pick: cities where the swing's park is day 2's: 14 of 60
+A5 today's pick: cities with all three kinds: 41 of 60
+A5 today's pick: cities with no park of four ways in: 11 of 60
+A5 today's pick: cities with no park of two ways in: 8 of 60
+A5 today's pick: the swing's park has blocks: 1: 39 of 60
+A5 today's pick: the swing's park has blocks: 2: 18 of 60
+A5 today's pick: the swing's park has blocks: 4: 3 of 60
+A5 ==
+A5 block 10, city (11, 11) blocks, parks option 'p1', 60 cities of 60 seeds
+A5 calm areas across the main road: n 60 mean 3.1 median 3 p90 4 max 5
+A5 calm areas on her door's side of the main road: n 60 mean 5.5 median 6 p90 7 max 7
+A5 parks a city: n 60 mean 3.8 median 4 p90 5 max 7
+A5 parks with a playground a city: n 60 mean 3.8 median 4 p90 5 max 7
+A5 the sparing pick: open parks a city: n 60 mean 1.4 median 1 p90 2 max 2
+A5 the sparing pick: parks with four ways in a city: n 60 mean 1.2 median 1 p90 2 max 3
+A5 the sparing pick: parks with two ways in a city: n 60 mean 1.2 median 1 p90 2 max 3
+A5 today's pick: open parks a city: n 60 mean 1.7 median 2 p90 2 max 2
+A5 today's pick: parks with four ways in a city: n 60 mean 1.0 median 1 p90 2 max 3
+A5 today's pick: parks with two ways in a city: n 60 mean 1.1 median 1 p90 2 max 3
+A5 cities where the sparing pick names another park than today's: 21 of 60
+A5 day 1's park has blocks: 1: 60 of 60
+A5 day 2's park has blocks: 1: 60 of 60
+A5 the sparing pick: cities where day 2's park has a hedge with two ways in: 52 of 60
+A5 the sparing pick: cities where the arc takes the swing's park by itself: 46 of 60
+A5 the sparing pick: cities where the swing's park is day 1's: 33 of 60
+A5 the sparing pick: cities where the swing's park is day 2's: 8 of 60
+A5 the sparing pick: cities with all three kinds: 53 of 60
+A5 the sparing pick: cities with no park of four ways in: 4 of 60
+A5 the sparing pick: cities with no park of two ways in: 3 of 60
+A5 the sparing pick: the swing's park has blocks: 1: 49 of 60
+A5 the sparing pick: the swing's park has blocks: 2: 7 of 60
+A5 the sparing pick: the swing's park has blocks: 4: 4 of 60
+A5 today's pick: cities where day 2's park has a hedge with two ways in: 49 of 60
+A5 today's pick: cities where the arc takes the swing's park by itself: 46 of 60
+A5 today's pick: cities where the swing's park is day 1's: 20 of 60
+A5 today's pick: cities where the swing's park is day 2's: 11 of 60
+A5 today's pick: cities with all three kinds: 40 of 60
+A5 today's pick: cities with no park of four ways in: 12 of 60
+A5 today's pick: cities with no park of two ways in: 8 of 60
+A5 today's pick: the swing's park has blocks: 1: 40 of 60
+A5 today's pick: the swing's park has blocks: 2: 16 of 60
+A5 today's pick: the swing's park has blocks: 4: 4 of 60
+A5 ==
+A5 block 10, city (13, 11) blocks, parks option 'p2', 60 cities of 60 seeds
+A5 calm areas across the main road: n 60 mean 3.6 median 4 p90 5 max 6
+A5 calm areas on her door's side of the main road: n 60 mean 7.0 median 7 p90 8 max 10
+A5 parks a city: n 60 mean 4.2 median 4 p90 6 max 7
+A5 parks with a playground a city: n 60 mean 4.2 median 4 p90 6 max 7
+A5 the sparing pick: open parks a city: n 60 mean 1.6 median 2 p90 2 max 2
+A5 the sparing pick: parks with four ways in a city: n 60 mean 1.3 median 1 p90 2 max 3
+A5 the sparing pick: parks with two ways in a city: n 60 mean 1.4 median 1 p90 2 max 4
+A5 today's pick: open parks a city: n 60 mean 1.8 median 2 p90 2 max 2
+A5 today's pick: parks with four ways in a city: n 60 mean 1.0 median 1 p90 2 max 2
+A5 today's pick: parks with two ways in a city: n 60 mean 1.4 median 1 p90 2 max 4
+A5 cities where the sparing pick names another park than today's: 33 of 60
+A5 day 1's park has blocks: 1: 60 of 60
+A5 day 2's park has blocks: 1: 60 of 60
+A5 the sparing pick: cities where day 2's park has a hedge with two ways in: 54 of 60
+A5 the sparing pick: cities where the arc takes the swing's park by itself: 56 of 60
+A5 the sparing pick: cities where the swing's park is day 1's: 26 of 60
+A5 the sparing pick: cities where the swing's park is day 2's: 6 of 60
+A5 the sparing pick: cities with all three kinds: 57 of 60
+A5 the sparing pick: cities with no park of four ways in: 2 of 60
+A5 the sparing pick: cities with no park of two ways in: 1 of 60
+A5 the sparing pick: the swing's park has blocks: 1: 43 of 60
+A5 the sparing pick: the swing's park has blocks: 2: 12 of 60
+A5 the sparing pick: the swing's park has blocks: 4: 5 of 60
+A5 today's pick: cities where day 2's park has a hedge with two ways in: 51 of 60
+A5 today's pick: cities where the arc takes the swing's park by itself: 56 of 60
+A5 today's pick: cities where the swing's park is day 1's: 11 of 60
+A5 today's pick: cities where the swing's park is day 2's: 9 of 60
+A5 today's pick: cities with all three kinds: 42 of 60
+A5 today's pick: cities with no park of four ways in: 11 of 60
+A5 today's pick: cities with no park of two ways in: 7 of 60
+A5 today's pick: the swing's park has blocks: 1: 29 of 60
+A5 today's pick: the swing's park has blocks: 2: 25 of 60
+A5 today's pick: the swing's park has blocks: 4: 6 of 60
+A5 ==
+A5 block 10, city (13, 13) blocks, parks option 'p2', 60 cities of 60 seeds
+A5 calm areas across the main road: n 60 mean 3.5 median 3 p90 5 max 6
+A5 calm areas on her door's side of the main road: n 60 mean 7.4 median 7 p90 9 max 10
+A5 parks a city: n 60 mean 4.2 median 4 p90 5 max 6
+A5 parks with a playground a city: n 60 mean 4.2 median 4 p90 5 max 6
+A5 the sparing pick: open parks a city: n 60 mean 1.7 median 2 p90 2 max 2
+A5 the sparing pick: parks with four ways in a city: n 60 mean 1.1 median 1 p90 2 max 3
+A5 the sparing pick: parks with two ways in a city: n 60 mean 1.3 median 1 p90 2 max 3
+A5 today's pick: open parks a city: n 60 mean 1.8 median 2 p90 2 max 2
+A5 today's pick: parks with four ways in a city: n 60 mean 1.1 median 1 p90 2 max 3
+A5 today's pick: parks with two ways in a city: n 60 mean 1.3 median 1 p90 2 max 3
+A5 cities where the sparing pick names another park than today's: 20 of 60
+A5 day 1's park has blocks: 1: 60 of 60
+A5 day 2's park has blocks: 1: 60 of 60
+A5 the sparing pick: cities where day 2's park has a hedge with two ways in: 51 of 60
+A5 the sparing pick: cities where the arc takes the swing's park by itself: 56 of 60
+A5 the sparing pick: cities where the swing's park is day 1's: 17 of 60
+A5 the sparing pick: cities where the swing's park is day 2's: 9 of 60
+A5 the sparing pick: cities with all three kinds: 54 of 60
+A5 the sparing pick: cities with no park of four ways in: 4 of 60
+A5 the sparing pick: cities with no park of two ways in: 2 of 60
+A5 the sparing pick: the swing's park has blocks: 1: 37 of 60
+A5 the sparing pick: the swing's park has blocks: 2: 17 of 60
+A5 the sparing pick: the swing's park has blocks: 4: 6 of 60
+A5 today's pick: cities where day 2's park has a hedge with two ways in: 47 of 60
+A5 today's pick: cities where the arc takes the swing's park by itself: 56 of 60
+A5 today's pick: cities where the swing's park is day 1's: 14 of 60
+A5 today's pick: cities where the swing's park is day 2's: 13 of 60
+A5 today's pick: cities with all three kinds: 46 of 60
+A5 today's pick: cities with no park of four ways in: 6 of 60
+A5 today's pick: cities with no park of two ways in: 8 of 60
+A5 today's pick: the swing's park has blocks: 1: 37 of 60
+A5 today's pick: the swing's park has blocks: 2: 18 of 60
+A5 today's pick: the swing's park has blocks: 4: 5 of 60
+A5 ==
+A5 block 10, city (11, 11) blocks, parks option 'p22', 60 cities of 60 seeds
+A5 calm areas across the main road: n 60 mean 3.5 median 3 p90 4 max 5
+A5 calm areas on her door's side of the main road: n 60 mean 5.8 median 6 p90 7 max 8
+A5 parks a city: n 60 mean 5.2 median 5 p90 7 max 8
+A5 parks with a playground a city: n 60 mean 5.2 median 5 p90 7 max 8
+A5 the sparing pick: open parks a city: n 60 mean 1.7 median 2 p90 2 max 2
+A5 the sparing pick: parks with four ways in a city: n 60 mean 1.9 median 2 p90 3 max 4
+A5 the sparing pick: parks with two ways in a city: n 60 mean 1.5 median 1 p90 3 max 4
+A5 today's pick: open parks a city: n 60 mean 1.8 median 2 p90 2 max 2
+A5 today's pick: parks with four ways in a city: n 60 mean 1.8 median 2 p90 3 max 4
+A5 today's pick: parks with two ways in a city: n 60 mean 1.5 median 1 p90 3 max 4
+A5 cities where the sparing pick names another park than today's: 21 of 60
+A5 day 1's park has blocks: 1: 60 of 60
+A5 day 2's park has blocks: 1: 60 of 60
+A5 the sparing pick: cities where day 2's park has a hedge with two ways in: 53 of 60
+A5 the sparing pick: cities where the arc takes the swing's park by itself: 55 of 60
+A5 the sparing pick: cities where the swing's park is day 1's: 18 of 60
+A5 the sparing pick: cities where the swing's park is day 2's: 7 of 60
+A5 the sparing pick: cities with all three kinds: 59 of 60
+A5 the sparing pick: cities with no park of two ways in: 1 of 60
+A5 the sparing pick: the swing's park has blocks: 1: 36 of 60
+A5 the sparing pick: the swing's park has blocks: 2: 21 of 60
+A5 the sparing pick: the swing's park has blocks: 4: 3 of 60
+A5 today's pick: cities where day 2's park has a hedge with two ways in: 53 of 60
+A5 today's pick: cities where the arc takes the swing's park by itself: 55 of 60
+A5 today's pick: cities where the swing's park is day 1's: 12 of 60
+A5 today's pick: cities where the swing's park is day 2's: 7 of 60
+A5 today's pick: cities with all three kinds: 56 of 60
+A5 today's pick: cities with no park of two ways in: 4 of 60
+A5 today's pick: the swing's park has blocks: 1: 28 of 60
+A5 today's pick: the swing's park has blocks: 2: 29 of 60
+A5 today's pick: the swing's park has blocks: 4: 3 of 60
+A5 ==
+A5 block 10, city (13, 11) blocks, parks option 'p22', 60 cities of 60 seeds
+A5 calm areas across the main road: n 60 mean 3.7 median 4 p90 5 max 7
+A5 calm areas on her door's side of the main road: n 60 mean 7.6 median 8 p90 9 max 10
+A5 parks a city: n 60 mean 5.4 median 5 p90 7 max 7
+A5 parks with a playground a city: n 60 mean 5.4 median 5 p90 7 max 7
+A5 the sparing pick: open parks a city: n 60 mean 1.7 median 2 p90 2 max 2
+A5 the sparing pick: parks with four ways in a city: n 60 mean 2.1 median 2 p90 3 max 4
+A5 the sparing pick: parks with two ways in a city: n 60 mean 1.5 median 1 p90 2 max 3
+A5 today's pick: open parks a city: n 60 mean 1.9 median 2 p90 2 max 2
+A5 today's pick: parks with four ways in a city: n 60 mean 2.0 median 2 p90 3 max 4
+A5 today's pick: parks with two ways in a city: n 60 mean 1.5 median 1 p90 2 max 3
+A5 cities where the sparing pick names another park than today's: 25 of 60
+A5 day 1's park has blocks: 1: 60 of 60
+A5 day 2's park has blocks: 1: 60 of 60
+A5 the sparing pick: cities where day 2's park has a hedge with two ways in: 51 of 60
+A5 the sparing pick: cities where the arc takes the swing's park by itself: 56 of 60
+A5 the sparing pick: cities where the swing's park is day 1's: 17 of 60
+A5 the sparing pick: cities where the swing's park is day 2's: 9 of 60
+A5 the sparing pick: cities with all three kinds: 58 of 60
+A5 the sparing pick: cities with no park of two ways in: 2 of 60
+A5 the sparing pick: the swing's park has blocks: 1: 36 of 60
+A5 the sparing pick: the swing's park has blocks: 2: 20 of 60
+A5 the sparing pick: the swing's park has blocks: 4: 4 of 60
+A5 today's pick: cities where day 2's park has a hedge with two ways in: 49 of 60
+A5 today's pick: cities where the arc takes the swing's park by itself: 56 of 60
+A5 today's pick: cities where the swing's park is day 1's: 9 of 60
+A5 today's pick: cities where the swing's park is day 2's: 11 of 60
+A5 today's pick: cities with all three kinds: 57 of 60
+A5 today's pick: cities with no park of two ways in: 3 of 60
+A5 today's pick: the swing's park has blocks: 1: 30 of 60
+A5 today's pick: the swing's park has blocks: 2: 27 of 60
+A5 today's pick: the swing's park has blocks: 4: 3 of 60
+A5 ==
+A5 block 10, city (11, 11) blocks, parks option 'p222', 60 cities of 60 seeds
+A5 calm areas across the main road: n 60 mean 3.5 median 3 p90 4 max 5
+A5 calm areas on her door's side of the main road: n 60 mean 5.9 median 6 p90 7 max 8
+A5 parks a city: n 60 mean 6.1 median 6 p90 7 max 8
+A5 parks with a playground a city: n 60 mean 6.1 median 6 p90 7 max 8
+A5 the sparing pick: open parks a city: n 60 mean 1.9 median 2 p90 2 max 2
+A5 the sparing pick: parks with four ways in a city: n 60 mean 2.6 median 2 p90 4 max 5
+A5 the sparing pick: parks with two ways in a city: n 60 mean 1.6 median 1 p90 3 max 3
+A5 today's pick: open parks a city: n 60 mean 1.9 median 2 p90 2 max 2
+A5 today's pick: parks with four ways in a city: n 60 mean 2.6 median 2 p90 4 max 5
+A5 today's pick: parks with two ways in a city: n 60 mean 1.5 median 1 p90 3 max 3
+A5 cities where the sparing pick names another park than today's: 30 of 60
+A5 day 1's park has blocks: 1: 60 of 60
+A5 day 2's park has blocks: 1: 60 of 60
+A5 the sparing pick: cities where day 2's park has a hedge with two ways in: 55 of 60
+A5 the sparing pick: cities where the arc takes the swing's park by itself: 56 of 60
+A5 the sparing pick: cities where the swing's park is day 1's: 8 of 60
+A5 the sparing pick: cities where the swing's park is day 2's: 5 of 60
+A5 the sparing pick: cities with all three kinds: 60 of 60
+A5 the sparing pick: the swing's park has blocks: 1: 18 of 60
+A5 the sparing pick: the swing's park has blocks: 2: 40 of 60
+A5 the sparing pick: the swing's park has blocks: 4: 2 of 60
+A5 today's pick: cities where day 2's park has a hedge with two ways in: 54 of 60
+A5 today's pick: cities where the arc takes the swing's park by itself: 56 of 60
+A5 today's pick: cities where the swing's park is day 1's: 6 of 60
+A5 today's pick: cities where the swing's park is day 2's: 6 of 60
+A5 today's pick: cities with all three kinds: 57 of 60
+A5 today's pick: cities with no park of two ways in: 3 of 60
+A5 today's pick: the swing's park has blocks: 1: 17 of 60
+A5 today's pick: the swing's park has blocks: 2: 41 of 60
+A5 today's pick: the swing's park has blocks: 4: 2 of 60
+A5 ==
+A5 block 10, city (13, 13) blocks, parks option 'p222', 60 cities of 60 seeds
+A5 calm areas across the main road: n 60 mean 4.3 median 4 p90 6 max 7
+A5 calm areas on her door's side of the main road: n 60 mean 8.5 median 9 p90 10 max 11
+A5 parks a city: n 60 mean 6.4 median 6 p90 8 max 8
+A5 parks with a playground a city: n 60 mean 6.4 median 6 p90 8 max 8
+A5 the sparing pick: open parks a city: n 60 mean 1.9 median 2 p90 2 max 2
+A5 the sparing pick: parks with four ways in a city: n 60 mean 2.9 median 3 p90 4 max 4
+A5 the sparing pick: parks with two ways in a city: n 60 mean 1.7 median 2 p90 3 max 4
+A5 today's pick: open parks a city: n 60 mean 1.9 median 2 p90 2 max 2
+A5 today's pick: parks with four ways in a city: n 60 mean 2.8 median 3 p90 4 max 4
+A5 today's pick: parks with two ways in a city: n 60 mean 1.7 median 2 p90 3 max 4
+A5 cities where the sparing pick names another park than today's: 34 of 60
+A5 day 1's park has blocks: 1: 60 of 60
+A5 day 2's park has blocks: 1: 60 of 60
+A5 the sparing pick: cities where day 2's park has a hedge with two ways in: 52 of 60
+A5 the sparing pick: cities where the arc takes the swing's park by itself: 58 of 60
+A5 the sparing pick: cities where the swing's park is day 1's: 9 of 60
+A5 the sparing pick: cities where the swing's park is day 2's: 8 of 60
+A5 the sparing pick: cities with all three kinds: 60 of 60
+A5 the sparing pick: the swing's park has blocks: 1: 20 of 60
+A5 the sparing pick: the swing's park has blocks: 2: 37 of 60
+A5 the sparing pick: the swing's park has blocks: 4: 3 of 60
+A5 today's pick: cities where day 2's park has a hedge with two ways in: 53 of 60
+A5 today's pick: cities where the arc takes the swing's park by itself: 58 of 60
+A5 today's pick: cities where the swing's park is day 1's: 6 of 60
+A5 today's pick: cities where the swing's park is day 2's: 7 of 60
+A5 today's pick: cities with all three kinds: 59 of 60
+A5 today's pick: cities with no park of two ways in: 1 of 60
+A5 today's pick: the swing's park has blocks: 1: 16 of 60
+A5 today's pick: the swing's park has blocks: 2: 40 of 60
+A5 today's pick: the swing's park has blocks: 4: 4 of 60
+A5 ==
+-- a5_kinds_census.gd                    353989 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/a5_kinds_census.gd. Not a green build.
+
+real	8m1.192s
+user	5m26.961s
+sys	0m14.716s

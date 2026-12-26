@@ -84,10 +84,18 @@ func refresh_street_trees() -> void:
 	_fake_asked.append("refresh_street_trees")
 	var emptied := 0
 	if _fake_map != null:
-		for pit in StreetTrees.planted(_fake_map):
-			if _fake_map.is_tree_pit_emptied(pit.tile):
+		for pit in _fake_map.fixtures().of_kind(Fixture.Kind.STREET_TREE):
+			if _fake_map.is_tree_pit_emptied(pit.tile()):
 				emptied += 1
 	_fake_emptied_at_refresh.append(emptied)
+
+## Overrides CityDressing.put_out_the_garbage.
+func put_out_the_garbage(plans: Array[EventPlan]) -> void:
+	_fake_asked.append("put_out_the_garbage %d" % plans.size())
+
+## Overrides CityDressing.make_way_for.
+func make_way_for(plan: EventPlan) -> void:
+	_fake_asked.append("make_way_for %s" % plan.row_id())
 
 ## Overrides CityDressing.people_the_parks.
 func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> void:

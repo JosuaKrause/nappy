@@ -25,8 +25,8 @@ extends RefCounted
 ## - **the happenings**: day 10's raid, refused with her view on a van and let through off it, and
 ##   day 13's column sent at her from a few places along the main road;
 ## - **the events' director half**: where a row comes down her line (`down_her_line()`, the
-##   cyclist and the loose dog), along her heading (`along_her_heading()`, the charging dog), on
-##   its route (`on_its_route()`, the fire engine to the kerb `CityMap.kerb_across_from()`
+##   cyclist and the loose dog), along her heading (`kept_down_her_heading()`, the charging dog), on
+##   its route (`on_its_route()`, the fire engine to its stop, `EngineStop.beside()`
 ##   gives), in its lane (`in_its_lane()`, the column), and where the men a hunting van owes get out
 ##   (`let_the_officers_out()`).
 
@@ -51,7 +51,7 @@ func run(t: TestRunner) -> void:
 		var run := RunCity.started_run(RUN_SEED)
 		var city := RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(seed_value))
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 		for day in DAYS:
 			printed += _a_day(t, city, run, seed_value, day)
 		city.free()
@@ -260,12 +260,10 @@ func _convoy_trucks(city: City, before: Array[EventInstance]) -> Array[EventInst
 func _the_column(city: City, director: ResistanceDirector, player: Stroller, label: String) -> int:
 	var happenings := director._happenings
 	var map := city.map()
-	var spine := (float(map.main_road_corridor() * CityMap.period())
-			+ Tuning.STREET_WIDTH * 0.5) \
-			* Tuning.TILE_SIZE
+	var spine := Lattices.up().middle_px(map.main_road_corridor())
 	var printed := 0
 	var hers: Array[Vector2] = [Vector2(spine, 600.0), Vector2(spine + 90.0, 40.0),
-			Vector2(spine - 130.0, map.size_in_tiles().y * Tuning.TILE_SIZE - 50.0),
+			Vector2(spine - 130.0, map.world_size().y - 50.0),
 			Vector2(300.0, 900.0)]
 	for her in hers:
 		_stand(city, player, her)
@@ -310,24 +308,24 @@ func _the_events_ahead(city: City, player: Stroller, label: String) -> int:
 			var line: Array[String] = []
 			for row: EventDef in [cyclist, dog]:
 				line.append(_point(PendingWarning.down_her_line(map, row, her, heading, view)))
-			line.append(_point(PendingWarning.along_her_heading(map, charger, her, heading, view)))
+			line.append(_point(PendingWarning.kept_down_her_heading(map, charger, heading,
+					func() -> VisibleView: return view).call(her)))
 			_print("%s ahead at %s heading %s: cyclist/dog down her line, charger along %s" % [
 					label, tile, heading, line])
 			printed += 1
 		# The road tile against the kerb across from her when she stands on a sidewalk, from either
 		# of its two tiles; none where she is not on one.
-		var kerb := map.kerb_across_from(her)
+		var kerb := EngineStop.beside(map, her)
 		if kerb != Vector2.INF:
 			for travel in headings:
 				_print("%s ahead at %s engine to %s travel %s -> %s" % [label, tile, _point(kerb),
-						travel, _point(PendingWarning.on_its_route(engine, her, kerb, travel,
-								4000.0, view))])
+						travel, _point(PendingWarning.on_its_route(null, engine, her, RoadToAStop.straight(kerb, travel, 4000.0), view))])
 				printed += 1
 		for going: float in [1.0, -1.0]:
 			_print("%s ahead at %s column going %s -> %s" % [label, tile, going,
 					_point(PendingWarning.in_its_lane(column, her, Vector2(her.x - 40.0, 0.0),
 							Vector2(0.0, going), 16.0,
-							map.size_in_tiles().y * Tuning.TILE_SIZE - 16.0, view))])
+							map.world_size().y - 16.0, view))])
 			printed += 1
 		# The men a hunting van owes get out beside it.
 		var hot := Shipped.rows().heated(Shipped.rows().by_id("abduction"),

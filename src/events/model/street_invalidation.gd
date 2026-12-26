@@ -8,7 +8,11 @@ extends RefCounted
 ## junction box she crosses (`WayAcrossRule`), her walked sidewalk, a beat's opening,
 ## and a route's ground off the streets kept free of bodies and of cost), the calm she has not used
 ## and the doors' clear ground, and on a day's walk the main road's carriageway kept free of any body
-## that closes ground (`MainRoadOpenRule`); on a day's walk, one sidewalk of every street of her routes kept
+## that closes ground (`MainRoadOpenRule`), and so is the road of a street kept open for the fire's engine
+## (`KeptRoadRule`); no standing body over the foot of one of the city's fixtures
+## (`FixtureGroundRule`); nothing in a park against a bench or behind a tree (`ParkGroundRule`); no row put down on ground a seal or the region wall's bodies
+## take (`SharedGroundRule`); nobody standing where a parked vehicle is drawn over him, and no vehicle drawn over
+## somebody standing (`InViewRule`); on a day's walk, one sidewalk of every street of her routes kept
 ## open past the bodies drawn on it (`OneSidewalkOpenRule`), and of day 1's walk where the day leaves
 ## it open; the escape's on top, one notice at a
 ## time (`DaySpec.notices_one_at_a_time()`) and its walk kept open (`DaySpec.keeps_her_walk_open()`), its
@@ -39,7 +43,7 @@ var _refusals := {}
 ## asks none of the route rules): `leave_alone` the calm ground she
 ## has not used, `doors` where the region doors' bodies stand, `one_notice` the plan builder where
 ## the spec keeps one waiting guard's notice at a time (it says where each band stands), else null,
-## and `walk` the walk's ground where the spec keeps the walk open, else null. The walk is asked last, since it is the expensive question;
+## and `walk` the walk's ground where the spec keeps the walk open, else null. The walk is asked after every other question about the ground, since it is the expensive one;
 ## it belongs to the escape alone (`DaySpec.keeps_her_walk_open()`), which walks no tutorial route, so
 ## the quiet ground (`keep_quiet()`) and the walk's rule never meet.
 ## `boxes` is the day's one reading of the plans' boxes where a caller keeps one for the same plans
@@ -48,11 +52,13 @@ var _refusals := {}
 ## judges share one, `DawnContext`), else this derives its own.
 ## `keeps_the_main_road_open` is the walk's own answer, `not
 ## DaySpec.seals_off_the_main_road()`: true for every ordinary day's walk, false for the escape's,
-## which seals the main road itself.
+## which seals the main road itself. `fires` is the day's streets kept open for the fire's engine, null for a walk that
+## keeps none. `in_view` answers the boxes of the pictures on the screen, so nobody stands where a parked vehicle
+## covers him (`InViewRule`), null for a judge that asks only her lines.
 func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		doors: PackedVector2Array, one_notice: PlanBuilder, walk: WalkGround = null,
 		keeps_the_main_road_open: bool = true, boxes: PlanBoxes = null,
-		line_ground: RouteLineGround = null) -> void:
+		line_ground: RouteLineGround = null, fires: FireStreets = null, in_view: DrawnBoxes = null) -> void:
 	_boxes = boxes if boxes else PlanBoxes.new()
 	_map = map
 	_corridor = corridor
@@ -60,6 +66,11 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	_rules.append(DoorClearanceRule.new(doors))
 	if keeps_the_main_road_open:
 		_rules.append(MainRoadOpenRule.new(map))
+	if fires and not fires.is_empty():
+		_rules.append(KeptRoadRule.new(map, fires))
+	_rules.append(FixtureGroundRule.new(map))
+	_rules.append(ParkGroundRule.new(map))
+	_rules.append(SharedGroundRule.new())
 	_ground = line_ground if line_ground else RouteLineGround.new(map, corridor)
 	_line_rule = RouteLineRule.new(_ground)
 	_way_rule = WayAcrossRule.new(_ground)
@@ -74,6 +85,9 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		_rules.append(OneNoticeRule.new(one_notice))
 	if walk:
 		_rules.append(WalkOpenRule.new(walk))
+	# After the rules about the ground, so the pictures are read only of a candidate they all allow.
+	if in_view:
+		_rules.append(InViewRule.new(map, in_view))
 
 ## **From here on no row may be loud on `ground`** (world rects, `QuietGroundRule`). Said by the
 ## dawn phase that has stood what the ground is kept for, so those rows were judged without it.
@@ -220,7 +234,7 @@ static func _a_beat_reaches_a_way_out(plan: EventPlan, map: CityMap) -> bool:
 	# past `to` without ever landing on it.
 	var at := from
 	for _step in maxi(absi(to.x - from.x), absi(to.y - from.y)) + 1:
-		if CityMap.junction_at(at) != Vector2i(-1, -1) or _a_side_route_opens_off(map, at):
+		if map.lattice().junction_at(at) != Vector2i(-1, -1) or _a_side_route_opens_off(map, at):
 			return true
 		at += step
 	return false
@@ -241,7 +255,7 @@ static func _a_side_route_opens_off(map: CityMap, tile: Vector2i) -> bool:
 	if inward == Vector2i.ZERO:
 		return false
 	var at := tile
-	for _across in Tuning.SIDEWALK_WIDTH:
+	for _across in map.lattice().sidewalk():
 		at += inward
 		if map.tile_at(at) != GameEnums.TileType.SIDEWALK:
 			break
@@ -253,14 +267,17 @@ static func _a_side_route_opens_off(map: CityMap, tile: Vector2i) -> bool:
 ## `EventScheduler.EVENT_SPACING_SAME`, which is the only rule that bends.
 ##
 ## "Room" is measured against the whole of an event rather than the tile it starts on: a
-## drawn man shouting paces 8 tiles of his street, and a start point with room around it can
+## drawn man shouting paces a block's length of his street, and a start point with room around it can
 ## still walk the length of somebody else's field.
 ##
 ## **Two of the rules are absolute and one is a preference**, and the split is what each one is
 ## protecting:
 ##
 ## - `EventScheduler.EVENT_SPACING_ANY` — nothing is ever drawn inside anything else. Two tiles, thousands of
-##   candidates, so refusing costs a re-roll and nothing else.
+##   candidates, so refusing costs a re-roll and nothing else. Asked here among the placed rows; what
+##   stands besides them, the seals and the region wall's bodies, is `SharedGroundRule`'s to ask of.
+##   A parked vehicle is longer than that either way, so beside one the ground of the two bodies is asked as well
+##   (`EventPlan.shares_ground_with()`).
 ## - **Nothing else happens inside a lethal event's field.** `Tuning.validate_event()` states the
 ##   telegraph contract *per event* and the player experiences the sum, so at one event per block
 ##   "walk out of this radius" can quietly mean "walk into the next one". For a row that only costs
@@ -289,7 +306,7 @@ static func room_around(candidate: EventPlan, already: Array[EventPlan],
 		if not plan.is_placed():
 			continue
 		var gap := candidate.gap_to(plan)
-		if gap < EventScheduler.EVENT_SPACING_ANY:
+		if gap < EventScheduler.EVENT_SPACING_ANY or candidate.shares_ground_with(plan):
 			return -INF
 		if plan.keeps_its_field_clear() and gap < plan.field_reach():
 			return -INF

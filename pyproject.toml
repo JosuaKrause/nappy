@@ -17,16 +17,16 @@ dev = [
     "ruff>=0.15",
 ]
 
-# Ten scripts do not run inside this environment: tools/codex-hooks.py, which Codex invokes with
+# Thirteen scripts do not run inside this environment: tools/codex-hooks.py, which Codex invokes with
 # the host's own `python3` from .codex/hooks.json, tools/lib_machine_setup.py, which tools/machine-setup.sh runs
 # before it has installed anything, and tools/check_citations.py, tools/check_overrides.py,
-# tools/check_closure_writers.py, tools/check_test_paths.py, tools/check_doc_paths.py, tools/check_queue_layout.py, tools/check_evidence_folders.py and tools/check_local_paths.py, which tools/lint.sh runs with the host's
-# `python3` before CI installs uv. All ten stay 3.9-compatible and ruff is told not to modernise them
+# tools/check_closure_writers.py, tools/check_lattice_readers.py, tools/check_tile_arithmetic.py, tools/check_ground_lengths.py, tools/check_test_paths.py, tools/check_doc_paths.py, tools/check_queue_layout.py, tools/check_evidence_folders.py and tools/check_local_paths.py, which tools/lint.sh runs with the host's
+# `python3` before CI installs uv. All thirteen stay 3.9-compatible and ruff is told not to modernise them
 # past that.
 [tool.ruff]
 line-length = 120
 target-version = "py314"
-per-file-target-version = { "tools/codex-hooks.py" = "py39", "tools/lib_machine_setup.py" = "py39", "tools/check_citations.py" = "py39", "tools/check_overrides.py" = "py39", "tools/check_closure_writers.py" = "py39", "tools/check_test_paths.py" = "py39", "tools/check_doc_paths.py" = "py39", "tools/check_queue_layout.py" = "py39", "tools/check_evidence_folders.py" = "py39", "tools/check_local_paths.py" = "py39" }
+per-file-target-version = { "tools/codex-hooks.py" = "py39", "tools/lib_machine_setup.py" = "py39", "tools/check_citations.py" = "py39", "tools/check_overrides.py" = "py39", "tools/check_closure_writers.py" = "py39", "tools/check_lattice_readers.py" = "py39", "tools/check_tile_arithmetic.py" = "py39", "tools/check_ground_lengths.py" = "py39", "tools/check_test_paths.py" = "py39", "tools/check_doc_paths.py" = "py39", "tools/check_queue_layout.py" = "py39", "tools/check_evidence_folders.py" = "py39", "tools/check_local_paths.py" = "py39" }
 extend-exclude = [".godot", "build", "docs", "assets"]
 
 [tool.ruff.lint]

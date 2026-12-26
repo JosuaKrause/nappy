@@ -48,6 +48,7 @@ func run(t: TestRunner) -> void:
 	_test_tracing_a_day_does_not_change_it(t)
 	_test_tracing_the_arcs_does_not_change_them(t)
 	_test_a_day_header_opens_a_day(t)
+	_test_a_run_on_other_settings_names_them(t)
 	_test_the_escape_opens_a_section_so_its_lines_carry_a_time(t)
 	_test_a_picture_writer_is_joined_when_the_log_leaves_the_tree_and_when_another_is_handed_in(t)
 	_test_a_retried_section_restarts_its_snapshot_schedule(t)
@@ -311,6 +312,18 @@ func _test_tracing_the_arcs_does_not_change_them(t: TestRunner) -> void:
 	t.check(lines.size() > 0, "a run's arcs wrote something (%d lines)" % lines.size())
 	t.check(quiet == traced, "the blocks walk their arcs the same way with the log on")
 
+## A trace is of the game it was walked in: a run on other settings than the game's names them in its second line, and one on
+## the game's has no such line (a preamble and nothing more, `_test_a_day_header_opens_a_day()`).
+func _test_a_run_on_other_settings_names_them(t: TestRunner) -> void:
+	_log.configure(RunConfig.parse(PackedStringArray(["--block", "10x13", "--up-the-screen", "0.643", "1"]),
+			"", true))
+	_log.begin_run(0)
+	var lines := _log.current_log().recorded_lines()
+	_log.end_run()
+	_log.configure(null)
+	t.check(lines.size() == 2 and lines[1].contains("block 10x13") and lines[1].contains("up-the-screen 0.643 1"),
+			"the second line names them all (got '%s')" % [lines])
+
 ## A day's entries have to land under that day's header, or a fourteen-day log is one
 ## undifferentiated column and the reader cannot tell day 1 from day 12.
 func _test_a_day_header_opens_a_day(t: TestRunner) -> void:
@@ -455,10 +468,11 @@ func _check_a_precinct_shows_as_paving(t: TestRunner, map: CityMap, image: Image
 	var paving := Tile.ground_colour(GameEnums.TileType.SIDEWALK)
 	for span: Vector4i in map.precinct_stretches():
 		var vertical := span.x == 1
-		var across: int = span.y * CityMap.period()
-		var along: int = (span.z + 1) * CityMap.period() - 2
+		var street := Lattices.game().streets(vertical)
+		var across := street.start_of(span.y)
+		var along := Lattices.game().cross_streets(vertical).start_of(span.z + 1) - 2
 		var paved := true
-		for offset in Tuning.STREET_WIDTH:
+		for offset in street.width():
 			var tile := Vector2i(across + offset, along) if vertical \
 					else Vector2i(along, across + offset)
 			paved = paved and image.get_pixel(tile.x * TelemetryMap.SCALE,
@@ -494,7 +508,7 @@ func _test_the_map_picture_draws_the_corridor(t: TestRunner) -> void:
 
 	var missed := 0
 	for cell: Vector2i in on_the_tree:
-		var tile: Vector2i = cell * ReachabilityGrid.CELL
+		var tile := map.route_cells().rect_of(cell).position
 		var before := plain.get_pixel(tile.x * TelemetryMap.SCALE, tile.y * TelemetryMap.SCALE)
 		var after := drawn.get_pixel(tile.x * TelemetryMap.SCALE, tile.y * TelemetryMap.SCALE)
 		if after == before:
@@ -514,13 +528,13 @@ func _test_the_map_picture_draws_the_corridor(t: TestRunner) -> void:
 
 	var elsewhere := 0
 	var checked := 0
-	for cy in map.size_in_tiles().y / ReachabilityGrid.CELL:
-		for cx in map.size_in_tiles().x / ReachabilityGrid.CELL:
+	for cy in map.route_cells().count().y:
+		for cx in map.route_cells().count().x:
 			var cell := Vector2i(cx, cy)
 			if on_the_tree.has(cell):
 				continue
 			checked += 1
-			var tile := cell * ReachabilityGrid.CELL
+			var tile := map.route_cells().rect_of(cell).position
 			var before := plain.get_pixel(tile.x * TelemetryMap.SCALE, tile.y * TelemetryMap.SCALE)
 			var after := drawn.get_pixel(tile.x * TelemetryMap.SCALE, tile.y * TelemetryMap.SCALE)
 			if after != before:
@@ -580,7 +594,7 @@ func _test_the_map_picture_marks_what_the_day_placed(t: TestRunner) -> void:
 func _what_a_day_placed(map: CityMap) -> Array[EventPlan]:
 	var lethal := _a_row(true)
 	var costly := _a_row(false)
-	var along := CityMap.period() * 3 + 2
+	var along := Lattices.up().period() * 3 + 2
 	var plans: Array[EventPlan] = []
 	for i in 4:
 		var role: GameEnums.BlockerRole = [GameEnums.BlockerRole.WALL,
@@ -1144,14 +1158,13 @@ func _picture_map() -> CityMap:
 	var map := StreetMap.full()
 	map.generated_from(4242)
 	map.record_home_block(Vector2i(1, 1))
-	map.lay_home(Rect2i(CityMap.block_rect(Vector2i(1, 1)).position + Vector2i(2, 2),
+	map.lay_home(Rect2i(Lattices.game().block_rect(Vector2i(1, 1)).position + Vector2i(2, 2),
 			Vector2i(3, 2)))
 	map.recompute_calm(FakeCityState.new().with_calm([Vector2i(8, 8)] as Array[Vector2i]))
-	var period := CityMap.period()
-	map.record_built_over(Vector3i(1, 4, 6), Rect2i(Vector2i(4 * period, 6 * period + 8),
-			Vector2i(Tuning.STREET_WIDTH, 2)))
-	var street := Vector2i(Tuning.STREET_WIDTH, map.size_in_tiles().y)
-	map.fill_rect(Rect2i(Vector2i(7 * period, 0), street), GameEnums.TileType.SIDEWALK)
+	map.record_built_over(Vector3i(1, 4, 6), Rect2i(Lattices.game().box_origin(Vector2i(4, 6)) + Vector2i(0, 8),
+			Vector2i(Lattices.up().width(), 2)))
+	map.fill_rect(Rect2i(Lattices.up().start_of(7), 0, Lattices.up().width(), map.size_in_tiles().y),
+			GameEnums.TileType.SIDEWALK)
 	map.add_precinct(Vector4i(1, 7, 2, 3))
 	return map
 
@@ -1162,10 +1175,10 @@ class _FixedTree extends RouteTree:
 	## Three cells across the vertical street at corridor 3, from the top of the map to well down.
 	static func along_a_street() -> _FixedTree:
 		var tree := _FixedTree.new()
-		var first := CityMap.period() * 3 / ReachabilityGrid.CELL
-		for x in Tuning.STREET_WIDTH / ReachabilityGrid.CELL:
+		var box := RouteCells.new(Lattices.game()).cell_of(Lattices.game().box_origin(Vector2i(3, 0)))
+		for x in 3:
 			for y in range(4, 30):
-				tree.footprint.append(Vector2i(first + x, y))
+				tree.footprint.append(Vector2i(box.x + x, y))
 		return tree
 
 	## Overrides RouteTree.cells.

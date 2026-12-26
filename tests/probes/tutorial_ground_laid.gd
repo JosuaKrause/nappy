@@ -21,7 +21,7 @@ func run(t: TestRunner) -> void:
 			"east": 0, "west": 0, "south": 0, "north": 0, "inland precinct missing": 0,
 			"first precinct span refused": 0, "spans refused in all": 0, "most refused in one city": 0}
 	for seed_value in Cities.seeds():
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		counts["cities"] += 1
 		if CityGenerator._tutorial_ground_problem(map) == "":
 			counts["ground holds"] += 1

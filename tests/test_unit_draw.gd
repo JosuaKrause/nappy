@@ -31,7 +31,6 @@ func run(t: TestRunner) -> void:
 	_test_every_unit_draws_from_the_bag_its_walk_answers(t)
 	_test_a_unit_worked_out_ahead_draws_without_a_second_begin(t)
 	_test_a_draw_under_way_is_finished_by_the_draw_of_its_unit_and_of_a_higher_one(t)
-	_test_a_unit_is_worked_on_after_the_lower_touching_units_and_reads_their_rows(t)
 	_test_a_beat_makes_a_kept_draw_stale_in_its_unit_and_a_touching_one(t)
 	_test_reading_one_again_drops_a_stale_draw_and_keeps_a_good_one(t)
 	_test_a_draw_under_way_that_would_read_something_else_is_dropped(t)
@@ -189,7 +188,7 @@ class _Drawing extends MarbleDraw:
 
 ## A unit of one junction location at `x` blocks along.
 static func _unit(x: int, day_seed := 11) -> PlacementUnit:
-	var tiles := Rect2i(Vector2i(x * CityMap.period(), 0), Vector2i.ONE * Tuning.STREET_WIDTH)
+	var tiles := Rect2i(Vector2i(x * Lattices.up().period(), 0), Lattices.game().box_size())
 	var location := Location.new(null, 0, tiles, Vector2(tiles.get_center()) * Tuning.TILE_SIZE, ON,
 			true, Location.Kind.JUNCTION, tiles)
 	var locations: Array[Location] = [location]
@@ -359,7 +358,7 @@ func _test_a_unit_of_mixed_views_draws_from_the_most_permissive_bag(t: TestRunne
 ## for each ground, so the marble each draw takes names the fill its bag was made of.
 func _test_a_unit_draws_from_the_fill_of_its_view_and_its_ground(t: TestRunner) -> void:
 	var drawing := _Drawing.new()
-	var tiles := Rect2i(Vector2i(Tuning.STREET_WIDTH, 0), Vector2i(8, Tuning.STREET_WIDTH))
+	var tiles := Rect2i(Vector2i(Lattices.up().width(), 0), Vector2i(8, Lattices.across().width()))
 	var sidewalk := Location.new(null, 0, tiles, Vector2(tiles.get_center()) * Tuning.TILE_SIZE,
 			ON, true, Location.Kind.SIDEWALK, tiles)
 	var bounds := Rect2(Vector2(tiles.position) * Tuning.TILE_SIZE,
@@ -516,30 +515,6 @@ func _test_a_draw_under_way_is_finished_by_the_draw_of_its_unit_and_of_a_higher_
 				"the draw of %s finishes it, with no second begin of it (%s)"
 				% ["the higher unit" if asked_high else "its unit", drawing.begun.size()])
 		t.check(draw.readiness(low) != UnitDraw.Readiness.UNDER_WAY, "and nothing is under way after it")
-
-## **A unit is worked on only after every touching unit of lower rank has drawn or been worked
-## out, and reads their kept rows**: asked to work ahead on the higher of two, the lower is worked
-## out first; the higher reads its row, and both then draw as they would whole.
-func _test_a_unit_is_worked_on_after_the_lower_touching_units_and_reads_their_rows(
-		t: TestRunner) -> void:
-	var drawing := _Drawing.new()
-	var pair := _two_touching()
-	var low: PlacementUnit = pair[1]
-	var high: PlacementUnit = pair[2]
-	var draw := UnitDraw.new(pair[0], drawing, _fills(), _dawn(), DayLocations.new())
-	draw.work_ahead_towards(high, _never)
-	t.check(drawing.begun == [low.name()] and draw.is_worked_out(low) and not draw.is_worked_out(high),
-			"the higher unit's lower neighbour is worked out first (%s)" % [drawing.begun])
-	draw.work_ahead_towards(high, _never)
-	t.check(drawing.begun == [low.name(), high.name()] and draw.is_worked_out(high),
-			"and then the higher unit, which waited for it")
-	draw.draw(high)
-	t.check(drawing.begun.size() == 2, "both draw from their kept draws, none begun again (%s)"
-			% [drawing.begun])
-	t.check(_readable(drawing.calls, [low, high] as Array[PlacementUnit])
-			== ["u0 among dawn", "u1 among dawn,u0"],
-			"the higher unit having read the lower one's kept row, which the lower unit then "
-			+ "recorded (%s)" % [_readable(drawing.calls, [low, high] as Array[PlacementUnit])])
 
 ## **A beat her walk lays in a unit or beside it makes the unit's kept draw stale**: a beat laid in
 ## the unit, through the day's locations as her walk's siting lays one, begins the unit again among

@@ -1,0 +1,43 @@
+{
+ "shadow": {
+  "canvas": [
+   107,
+   75
+  ],
+  "anchor": [
+   63,
+   53
+  ],
+  "pictures": 8,
+  "middle": {
+   "east": 15.39,
+   "south-east": 25.44,
+   "south": 22.91,
+   "south-west": 25.44,
+   "west": 15.39,
+   "north-west": 25.44,
+   "north": 22.91,
+   "north-east": 25.44
+  },
+  "empty rows": {
+   "east": 0,
+   "south-east": 1,
+   "south": 2,
+   "south-west": 1,
+   "west": 0,
+   "north-west": 1,
+   "north": 2,
+   "north-east": 1
+  }
+ },
+ "empty rows": {
+  "east": 0,
+  "south-east": 1,
+  "south": 2,
+  "south-west": 1,
+  "west": 0,
+  "north-west": 1,
+  "north": 2,
+  "north-east": 1
+ }
+}

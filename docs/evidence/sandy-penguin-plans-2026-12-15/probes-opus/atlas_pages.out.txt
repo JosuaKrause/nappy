@@ -1,0 +1,13 @@
+buildings.png (390, 608) 0.9 MB RGBA 105 KB file
+crowd.png (508, 534) 1.0 MB RGBA 196 KB file
+decoration.png (190, 220) 0.2 MB RGBA 34 KB file
+events.png (1357, 1468) 7.6 MB RGBA 1327 KB file
+father.png (444, 574) 1.0 MB RGBA 272 KB file
+ground.png (206, 240) 0.2 MB RGBA 61 KB file
+interior.png (428, 326) 0.5 MB RGBA 19 KB file
+mother.png (542, 418) 0.9 MB RGBA 253 KB file
+shadows.png (767, 809) 2.4 MB RGBA 158 KB file
+street_kit.png (534, 392) 0.8 MB RGBA 65 KB file
+stroller.png (212, 174) 0.1 MB RGBA 31 KB file
+ui.png (522, 310) 0.6 MB RGBA 26 KB file
+total RGBA MB 16.2

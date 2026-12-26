@@ -1,0 +1,14 @@
+CITY 4251
+OVER f71 box (9, 4) A (4223.049, 1872.0) h(-1.0, 0.0) v0.0 turning false lane 2584 | B (4170.961, 1897.784) h(0.611491, -0.791252) v60.0 turning true lane 2594
+OVER f72 box (9, 4) A (4223.049, 1872.0) h(-1.0, 0.0) v0.0 turning false lane 2584 | B (4171.548, 1896.974) h(0.560876, -0.8279) v60.0 turning true lane 2594
+OVER f73 box (9, 4) A (4223.049, 1872.0) h(-1.0, 0.0) v0.0 turning false lane 2584 | B (4172.083, 1896.129) h(0.508071, -0.861315) v60.0 turning true lane 2594
+OVER f94 box (9, 4) A (4223.049, 1872.0) h(-1.0, 0.0) v0.0 turning false lane 2584 | B (4169.681, 1876.753) h(-0.702964, -0.711225) v60.0 turning true lane 2594
+OVER f95 box (9, 4) A (4223.049, 1872.0) h(-1.0, 0.0) v0.0 turning false lane 2584 | B (4168.956, 1876.064) h(-0.746014, -0.66593) v60.0 turning true lane 2594
+OVER f96 box (9, 4) A (4223.049, 1872.0) h(-1.0, 0.0) v0.0 turning false lane 2584 | B (4168.19, 1875.422) h(-0.786151, -0.618034) v60.0 turning true lane 2594
+CITY 4261
+OVER f71 box (8, 4) A (3775.049, 1872.0) h(-1.0, 0.0) v0.0 turning false lane 2584 | B (3722.961, 1897.783) h(0.611456, -0.791278) v60.0 turning true lane 2594
+OVER f72 box (8, 4) A (3775.049, 1872.0) h(-1.0, 0.0) v0.0 turning false lane 2584 | B (3723.548, 1896.973) h(0.56084, -0.827924) v60.0 turning true lane 2594
+OVER f73 box (8, 4) A (3775.049, 1872.0) h(-1.0, 0.0) v0.0 turning false lane 2584 | B (3724.083, 1896.129) h(0.508033, -0.861338) v60.0 turning true lane 2594
+OVER f94 box (8, 4) A (3775.049, 1872.0) h(-1.0, 0.0) v0.0 turning false lane 2584 | B (3721.68, 1876.752) h(-0.702995, -0.711194) v60.0 turning true lane 2594
+OVER f95 box (8, 4) A (3775.049, 1872.0) h(-1.0, 0.0) v0.0 turning false lane 2584 | B (3720.955, 1876.063) h(-0.746043, -0.665897) v60.0 turning true lane 2594
+OVER f96 box (8, 4) A (3775.049, 1872.0) h(-1.0, 0.0) v0.0 turning false lane 2584 | B (3720.189, 1875.421) h(-0.786178, -0.618) v60.0 turning true lane 2594

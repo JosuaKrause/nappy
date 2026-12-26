@@ -25,8 +25,9 @@ enum Kind { WALKER, CAR }
 ## How fast an agent closes on its lane centre. Slow enough that a corner reads as a turn.
 const STEER_SPEED := 90.0
 ## How far ahead an agent looks for a street it cannot travel, and how far down a street it
-## checks before turning into one — a corridor's width plus a tile, so a probe fired from
-## *anywhere* inside a junction clears it and lands on the street beyond.
+## checks before turning into one, in tiles — the widest street's width plus a tile, so a probe
+## fired from *anywhere* inside any junction clears it and lands on the street beyond. For the scans
+## that walk tile by tile; see `_look_ahead()`.
 ##
 ## **A probe that only just clears the obstruction turns at the far edge of the junction**, and a
 ## turn takes the coordinate the agent had *along* its old corridor and makes it the one it has
@@ -34,9 +35,17 @@ const STEER_SPEED := 90.0
 ## spends the next three tiles steering back to its lane. Rare with a handful of closures a day;
 ## constant once every calm zone has four dead-end arms on it. Seeing it a street early and turning
 ## in the middle of the junction is what `WalkerStrategy._can_turn_here` is for.
-const LOOKAHEAD := (Tuning.STREET_WIDTH + 1) * Tuning.TILE_SIZE
-## The same distance in tiles, for the scans that walk rather than probe. See `_way_is_blocked`.
-const LOOKAHEAD_TILES := Tuning.STREET_WIDTH + 1
+static func _tiles_looked_ahead(lattice: StreetLattice) -> int:
+	return lattice.widest_street() + 1
+
+## The same distance in px, for the probes: the widest street and a tile of the block beyond it.
+static func lookahead(lattice: StreetLattice) -> float:
+	return maxf(lattice.up().width_px(), lattice.across().width_px()) + Tuning.TILE_SIZE
+
+## What `Lane.blocked_in()` answers where nothing within the look-ahead is in the way: more tiles
+## than any look-ahead reaches.
+const NOTHING_AHEAD := 1 << 20
+
 ## Which kind of agent this is, asked through `is_car()` and `Lane.kind()`. A walker until
 ## `_take_kind()` is told another: by `CrowdAgent`'s constructor, and by `setup()` and
 ## `setup_at()`.
@@ -62,13 +71,12 @@ func is_car() -> bool:
 ## `LaneStrategy`.
 var _strategy: LaneStrategy
 
-## This agent's own ground shape, set once in `setup()`: a point for a walker, a capsule along the
-## travel axis for a car (`CarStrategy._shadow_shape()`). Read for the room the agent takes beside
+## This agent's own ground shape, a point for a walker, and for a car the ground it stands on as its street
+## shows it (`CarStrategy.ground_shape()`). Read for the room the agent takes beside
 ## others and the tiles it stands on, and for the ovals that are its shadow under `--polygon-shadows`;
 ## the long shadow it casts otherwise is rendered from its model (`AgentLook.cast_on()`) and reads no
 ## shape. There is no body for either. It is the ground a car takes up, not what it hits:
-## `will_be_lethal()`'s strike box (the front half of the body, `Tuning.CAR_STRIKE_HALF_LENGTH` and
-## `CAR_STRIKE_HALF_WIDTH`) is the lethal rectangle, since lethal is not noise (M61).
+## `will_be_lethal()`'s strike box (the front half of that ground) is the lethal rectangle, since lethal is not noise (M61).
 var _shape: GroundShape
 
 ## This agent's own ground shape (`GroundShape`): the live one it took at its setup, not a copy,
@@ -109,13 +117,8 @@ var _entry_hold: CarEntryHold = null
 ## it (`Crowd._park_the_held_cars()`).
 var _held_back := false
 
-## Somebody standing in front of this car, or `Vector2.INF` for nobody. Written once per
-## physics frame by `Crowd` for the cars near the player and read here: an agent has no
-## business knowing who the player is, but it does have to decide whether to stop.
-var pedestrian_ahead := Vector2.INF
-
 ## Clear road to the back of the car in front, in px, or INF when there is nobody ahead.
-## Written once per physics frame by `Crowd`, for the same reason `pedestrian_ahead` is: the
+## Written once per physics frame by `Crowd`: the
 ## neighbour search is one pass over the whole crowd, not one per agent.
 var _gap_ahead := INF
 
@@ -146,6 +149,31 @@ var door_ahead: WalkerDoorHold = null
 var door_ahead_along := INF
 
 var _map: CityMap
+## The map's own (`CityMap.lattice()`), kept beside it since every mover asks its street each tick.
+var _lattice: StreetLattice
+## How far it looks ahead, in tiles and px (`_tiles_looked_ahead()`), worked out once where it is handed
+## its map since every strategy asks it each tick.
+var _lookahead_tiles := 0
+## The sections of the streets its lane runs along and of the ones that cross it, for its direction.
+var _street_now: StreetSection
+var _crossing_now: StreetSection
+var _lookahead_px := 0.0
+## **The tile it last asked its map's grid about and the ground that tile covers, in px** (`_hold_the_tile_of()`): a body is in
+## one tile for many ticks, and whether a place is still in it is one look at a rect, where the grid is asked
+## several times a tick for every agent otherwise. No ground at all until it asks, and after it is handed a map.
+var _tile := Vector2i.ZERO
+var _tile_ground := Rect2()
+## The corridor its lane is crossing, `-1` in the block between two, and the stretch of its lane that is true of, from
+## the first px to the one past the last (`Lane.corridor_crossed()`). An empty stretch until it is asked, and after it
+## turns onto the other axis (`_face()`).
+var _crossed := -1
+var _crossed_from := INF
+var _crossed_to := -INF
+## The box ahead (`_box_ahead()`), the ground along the street it holds for and the way it was asked for.
+var _box := -1
+var _box_from := INF
+var _box_to := -INF
+var _box_direction := 0.0
 ## Its own RNG, seeded from the day and its own index. Per-agent rather than shared so a
 ## turn taken at a junction cannot depend on the order agents happen to reach junctions in
 ## — which frame timing would otherwise decide.
@@ -173,6 +201,8 @@ var _turn: CarTurn = null
 ## How much straight lane is left before the arc begins, in px. The car drives its own lane for
 ## this much and then curves, so the approach is ordinary travel with every ordinary rule on it.
 var _turn_run_up := 0.0
+## The junction box it turned in off another street, for as long as some of it is still inside; `(-1, -1)` for none.
+var _turned_in := Vector2i(-1, -1)
 
 ## The speed this agent wants to be doing. A car brakes toward 0 for a crossing somebody is
 ## waiting at and accelerates back to `_cruise` afterwards; walkers never use it.
@@ -183,13 +213,22 @@ var _cruise := 60.0
 var _scan_at := Vector2i(-9999, -9999)
 var _scan_vertical := false
 var _scan_direction := 0.0
-## Tiles to the first thing this agent cannot pass, or `LOOKAHEAD_TILES + 1` for a clear road.
-var _blocked_in := LOOKAHEAD_TILES + 1
+## The bodies that way was worked out over (`WorldMap.obstruction_version()`), and whether one holds this agent where it
+## stands on this tick (`_keep_out_of_a_body()`).
+var _scan_bodies := -1
+var _held_by_a_body := false
+## Tiles to the first thing this agent cannot pass, or `NOTHING_AHEAD` for a clear road.
+var _blocked_in := NOTHING_AHEAD
 
 var _detour := 0.0
 
 ## Seconds this agent has left of the stride it owes its last about-face. See `_turn_round()`.
 var _turn_back_hold := 0.0
+
+## For how many ticks nothing has to be decided for it, and whether it lays such plans at all (`Crowd.use_plans()`).
+## See `step()`.
+var _plan := LanePlan.new()
+var _uses_plans := true
 
 ## **What a lane strategy and the crowd may ask of a lane mover, and tell it.** The mover's lane state
 ## (its axis, corridor, lane, direction, speed, turn and the rest) is its own; this is the narrow view
@@ -237,6 +276,10 @@ class Lane:
 	func turn_run_up() -> float:
 		return _of._turn_run_up
 
+	## Whether it turned into its street in the junction it is still coming out of.
+	func has_just_turned_in() -> bool:
+		return _of._turned_in.x >= 0
+
 	func cruise_speed() -> float:
 		return _of._cruise
 
@@ -248,6 +291,51 @@ class Lane:
 
 	func map() -> CityMap:
 		return _of._map
+
+	## How far it looks ahead, in px (`LaneMover.lookahead()`).
+	func lookahead() -> float:
+		return _of._lookahead_px
+
+	## `LaneMover._tiles_looked_ahead()` for its lane's lattice.
+	func lookahead_tiles() -> int:
+		return _of._lookahead_tiles
+
+	## How the streets of its lane's direction are laid out.
+	func street() -> StreetSection:
+		return _of._street_now
+
+	## How the streets that cross its lane are laid out: where the junctions lie along it.
+	func crossing_street() -> StreetSection:
+		return _of._crossing_now
+
+	## Which of the streets that cross its lane it is on the road of or comes to next (`GiveWay.box_index()`).
+	func box_ahead() -> int:
+		return _of._box_ahead()
+
+	## The corridor it stands in of the streets that cross its lane, or `-1` in the block between two:
+	## `CrowdLanes.corridor_at()` where it stands, asked of every walker every tick, so the street is asked only when
+	## it leaves the corridor or the block it was in.
+	func corridor_crossed() -> int:
+		var along := _of.position.y if _of._vertical else _of.position.x
+		if along < _of._crossed_from or along >= _of._crossed_to:
+			_of._cross_at(along)
+		return _of._crossed
+
+	## How many ticks of `covered` px along its lane, more than none, leave it in the tile its look-ahead was worked out in and
+	## in the corridor or the block it is in, a hair short of the edge: on so many nothing on its way has it decide anything,
+	## and the tick that takes it over the edge is a whole one. None for one who has not looked ahead from where it stands.
+	func ticks_on_this_ground(covered: float) -> int:
+		if not _of._tile_ground.has_point(_of.position) or _of._scan_at != _of._tile \
+				or _of._scan_vertical != _of._vertical or _of._scan_direction != _of._direction:
+			return 0
+		var along := position_along()
+		var ground := _of._tile_ground
+		var room := 0.0
+		if _of._direction > 0.0:
+			room = minf(ground.end.y if _of._vertical else ground.end.x, _of._crossed_to) - along
+		else:
+			room = along - maxf(ground.position.y if _of._vertical else ground.position.x, _of._crossed_from)
+		return maxi(0, floori((room - SeparationPass.A_HAIR) / covered))
 
 	func kind() -> Kind:
 		return _of._kind
@@ -261,9 +349,6 @@ class Lane:
 
 	func leader_speed() -> float:
 		return _of.leader_speed
-
-	func pedestrian_ahead() -> Vector2:
-		return _of.pedestrian_ahead
 
 	func junction_hold() -> float:
 		return _of.junction_hold
@@ -300,6 +385,13 @@ class Lane:
 	func street_is_shut_at(tile: Vector2i) -> bool:
 		return _of._segment_is_shut(tile)
 
+	## How many tiles on from `from`, a `step` each and `limit` at the most, `ClearGround` answers clear for this agent's kind:
+	## none without one to ask.
+	func clear_tiles(from: Vector2i, step: Vector2i, limit: int) -> int:
+		if _of._ground == null:
+			return 0
+		return _of._ground.clear_run(_of._strategy.clear_ground_kind(_of._vertical), from, step, limit)
+
 	## Whether it stands somewhere it could have got to on its own.
 	func stands_on_a_street() -> bool:
 		return _of._stands_on_a_street()
@@ -318,7 +410,7 @@ class Lane:
 	## `lane` of corridor `corridor`, at `pace`. A morning's choice.
 	func start_in_a_lane(vertical: bool, corridor: int, lane: int, direction_along: float,
 			pace: float) -> void:
-		_of._vertical = vertical
+		_of._face(vertical)
 		_of._corridor = corridor
 		_of._lane = lane
 		_of._direction = direction_along
@@ -328,11 +420,21 @@ class Lane:
 	func enter_a_lane(lane: int, pace: float) -> void:
 		_of._lane = lane
 		_of._speed = pace
+		_of.end_the_plan()
 
 	## It has turned round and now keeps to `lane`, with that lane's centre line.
 	func turn_round_into(lane: int) -> void:
 		_of._lane = lane
 		_of._lane_centre = _of._lane_centre_here()
+		_of.end_the_plan()
+
+	## It keeps to `lane` of its street from here on, whose line is at `line` across it, and steers over to
+	## it: a walker at a precinct's end. The line is handed in, since it is the one the lane has further
+	## on and not where the mover stands.
+	func step_over_to(lane: int, line: float) -> void:
+		_of._lane = lane
+		_of._lane_centre = line
+		_of.end_the_plan()
 
 	## **It turns into a corridor**: a walker's corner or a car's landing. It now travels along an axis
 	## that is vertical or not, `direction_along` corridor `corridor`, in lane `lane` (a negative one
@@ -342,13 +444,18 @@ class Lane:
 	## call, so the order of the parts cannot drift.
 	func turn_into(vertical: bool, corridor: int, direction_along: float, lane: int,
 			from_corridor: int) -> void:
-		_of._vertical = vertical
+		_of._face(vertical)
 		_of._corridor = corridor
 		_of._direction = direction_along
-		_of._lane = lane if lane >= 0 else CrowdLanes.nearest_sidewalk(corridor, _of._cross())
+		_of._lane = lane if lane >= 0 else CrowdLanes.nearest_sidewalk(_of._street_now, corridor,
+				_of._cross())
 		_of._lane_centre = _of._lane_centre_here()
 		_of._forget_the_detour()
 		_of._junction = from_corridor
+
+	## It has turned into its street in the junction `box`.
+	func come_round_a_corner_in(box: Vector2i) -> void:
+		_of._turned_in = box
 
 	## It is inside the junction of corridor `corridor`.
 	func be_in_junction(corridor: int) -> void:
@@ -371,30 +478,40 @@ class Lane:
 		_of._set_along(_of._along() + distance * _of._direction)
 
 	## It drives `travel` of its straight run-up before a turn's arc begins and answers how much of
-	## `travel` is left: along its lane, steering across toward the lane's centre line.
+	## `travel` is left: along its lane, steering across toward the lane's centre line and any detour off it.
 	func drive_the_run_up(travel: float, delta: float) -> float:
 		var straight := minf(travel, _of._turn_run_up)
 		drive_on(straight)
-		_of._set_cross(move_toward(_of._cross(), _of._lane_centre, STEER_SPEED * delta))
+		_of._set_cross(move_toward(_of._cross(), _of._lane_centre + _of._detour, STEER_SPEED * delta))
 		_of._turn_run_up -= straight
 		return travel - straight
 
+	## The straight run-up left before its arc is `by` px longer, or shorter for less than nothing.
+	func lengthen_the_run_up(by: float) -> void:
+		_of._turn_run_up += by
+
 	## It walks across its lane to `target`, kept within `band`.
 	func detour_to_within(target: float, band: Vector2) -> void:
-		_of._detour = clampf(target, band.x, band.y) - _of._lane_centre
+		_of._keep_off_its_line(clampf(target, band.x, band.y) - _of._lane_centre)
+
+	## It keeps `by` px off its lane's centre line, less than nothing toward the low side of its street.
+	func keep_off_its_line(by: float) -> void:
+		_of._keep_off_its_line(by)
 
 	## It walks straight again.
 	func end_the_detour() -> void:
-		_of._detour = 0.0
+		_of._keep_off_its_line(0.0)
 
 	## What it looked at ahead is stale, so the next look-ahead scans afresh.
 	func look_ahead_afresh() -> void:
 		_of._scan_at = Vector2i(-9999, -9999)
+		_of.end_the_plan()
 
 	## A hut stands `along` its line ahead of it.
 	func see_a_door_ahead(hut: WalkerDoorHold, along: float) -> void:
 		_of.door_ahead = hut
 		_of.door_ahead_along = along
+		_of.end_the_plan()
 
 	## No hut stands ahead of it.
 	func clear_the_door_ahead() -> void:
@@ -460,15 +577,6 @@ class Lane:
 	func find_no_gate_to_hold_at() -> void:
 		_of.gate_hold = INF
 
-	## The crowd found somebody standing at `at`, near enough to its road to watch
-	## (`Crowd._meet_the_player()`).
-	func see_a_pedestrian_at(at: Vector2) -> void:
-		_of.pedestrian_ahead = at
-
-	## The crowd found nobody near enough to its road to watch.
-	func see_no_pedestrian() -> void:
-		_of.pedestrian_ahead = Vector2.INF
-
 ## Stepped on the physics tick, inside the crowd's own (`step()`), so it is drawn interpolated
 ## between two ticks as she and the events are, and moves as smoothly as they do on a screen drawing
 ## faster than thirty frames a second. It inherits the setting from `City`'s shared, y-sorted
@@ -506,6 +614,10 @@ func use_crowd_parts(day_traffic: TrafficIndex, day_pockets: CrowdPockets, scree
 	_view = screen
 	frame_timing = charge_to
 	_hand_the_strategy_its_parts()
+
+## Says whether it goes on by plans while nobody sees it (`step()`). It walks and drives the same either way.
+func use_plans(now: bool) -> void:
+	_uses_plans = now
 
 ## Hands the mover the crowd's hold on new cars, which a recycle asks of it.
 func use_entry_hold(hold: CarEntryHold) -> void:
@@ -564,17 +676,55 @@ func _install(rules: LaneStrategy) -> void:
 	_scans_from_its_lane = rules.scans_from_its_lane_centre()
 
 ## `_strategy.nose`, `_strategy.acts_within` and `_strategy.scans_from_its_lane`, kept here by
-## `_install()`.
+## `_install()`, the nose again whenever it turns to run the other way (`_face()`).
 var _nose := 0.0
 var _acts_within := 1
 var _scans_from_its_lane := false
 
 ## Takes its kind's ground shape (`shape()`), and the reach round its centre its move carries
-## for whoever gives way or is given way to (`MoveProposal.body_radius()`): once, at either
-## setup, a rolled morning's or a pinned actor's.
+## for whoever gives way or is given way to (`MoveProposal.body_radius()`): at either
+## setup, a rolled morning's or a pinned actor's, and whenever it turns to run the other way.
 func _take_the_shape() -> void:
 	_shape = _strategy.ground_shape()
 	_move.use_body_radius(_shape.reach())
+
+## Takes the map it moves on, at either setup: its streets, how far it looks ahead on them, and nothing held of a tile
+## it stood in before.
+func _take_the_map(map: CityMap) -> void:
+	_map = map
+	_lattice = map.lattice()
+	_lookahead_tiles = _tiles_looked_ahead(_lattice)
+	_lookahead_px = lookahead(_lattice)
+	_tile_ground = Rect2()
+
+## **Makes this mover a surveyor of the ground its kind may be put down on** (`LanePlaces`): it takes the map, the box
+## and its kind's own questions, is asked about lanes from then on (`may_be_put_down_on()`), and joins no crowd.
+func take_a_survey(agent_kind: Kind, map: CityMap, crowd_field: CrowdField) -> void:
+	_take_kind(agent_kind)
+	_take_the_shape()
+	_take_the_map(map)
+	_field = crowd_field
+	_hand_the_strategy_its_parts()
+
+## Whether one of its kind may be put down on the tile `along_tile` along `lane`: everything a placement asks of the
+## ground, which stands still, and nothing of what moves on it. The same for every px of the tile. It leaves this mover
+## standing there, so it is asked of a surveyor (`take_a_survey()`).
+func may_be_put_down_on(lane: LaneRun, along_tile: int) -> bool:
+	_face(lane.is_vertical())
+	_corridor = lane.corridor()
+	_lane = lane.offset()
+	_direction = lane.direction()
+	_set_along(_crossing_now.axis().middle_of(along_tile))
+	_lane_centre = _lane_centre_here()
+	_set_cross(_lane_centre)
+	return _stands_on_a_street() and not _strategy.is_in_a_pocket() and _strategy.can_go_on_from_here()
+
+## The first and the last px along a street that runs up the screen, or across it, where the whole picture of one of its
+## kind is on the map.
+func room_for_its_picture(vertical: bool) -> Vector2:
+	if vertical != _vertical:
+		_face(vertical)
+	return _room_for_its_picture()
 
 ## Constructs a pinned actor through the same initial lane eligibility as a rolled morning.
 ## The cross coordinate must already be the lane center; authoring never snaps a placement.
@@ -582,19 +732,19 @@ func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value
 		at: Vector2, direction: Vector2, speed: float) -> String:
 	_take_kind(agent_kind as Kind)
 	_take_the_shape()
-	_map = map
+	_take_the_map(map)
 	_field = crowd_field
 	_hand_the_strategy_its_parts()
 	_rng.seed = seed_value
 	_strategy.draw_the_door_answer()
-	_vertical = direction.x == 0.0
+	_face(direction.x == 0.0)
 	_direction = direction.y if _vertical else direction.x
 	position = at
-	_corridor = CrowdLanes.corridor_at(_cross())
+	_corridor = CrowdLanes.corridor_at(_street_now, _cross())
 	if _corridor < 0:
 		return "actor is outside a street corridor"
-	_lane = CityMap.corridor_offset(floori(_cross() / Tuning.TILE_SIZE))
-	var offsets := _strategy.lane_offsets_at(floori(_along() / Tuning.TILE_SIZE))
+	_lane = _street_now.offset_at(_street_now.coordinate_at(_cross()))
+	var offsets := _strategy.lane_offsets_at(_crossing_now.coordinate_at(_along()))
 	if not _lane in offsets:
 		return "actor lane is not available to its kind"
 	var problem := _strategy.placement_problem()
@@ -608,7 +758,7 @@ func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value
 	if _speed < range_of_speed.x or _speed > range_of_speed.y:
 		return "actor speed is outside its ordinary generation range"
 	_cruise = _speed
-	if not _stands_on_a_street() or not _within_the_map_with_room_for_its_picture():
+	if not _may_stand_here() or not _within_the_map_with_room_for_its_picture():
 		return "actor placement fails ordinary street/body clearance"
 	if _strategy.is_in_a_pocket():
 		return "car placement is in a closed traffic pocket"
@@ -620,15 +770,54 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 		axis_roll: float) -> void:
 	_take_kind(agent_kind)
 	_take_the_shape()
-	_map = map
+	_take_the_map(map)
 	_field = crowd_field
 	_hand_the_strategy_its_parts()
 	_rng.seed = seed_value
 	# A placement starts the picture's own state afresh (a walker's stride at rest), which keeps a
-	# placement deterministic for a given seed, the same reason `Stroller.reset_at()` zeroes
-	# `_walk_phase` for a new day.
+	# placement deterministic for a given seed, as `Stroller.reset_at()` puts her at the start of a
+	# step for a new day.
 	restart_the_picture()
 	_strategy.draw_the_door_answer()
+	_roll_a_place(axis_roll)
+	_dress()
+
+## **Puts this agent somewhere in the crowd's box as a morning places it**, wherever it stood: for a cut of
+## the view, which hides the jump (`Crowd.place_the_walkers_anew()`). It keeps its coat.
+func place_anew(axis_roll: float) -> void:
+	end_the_plan()
+	_scan_at = Vector2i(-9999, -9999)
+	_strategy.on_recycled()
+	_roll_a_place(axis_roll)
+	_gap_ahead = INF
+	reset_physics_interpolation()
+
+## **Seats this walker on one street**, somewhere between `along`'s two ends, px along it, in a lane and at a
+## pace of its own, and says whether it could: a walker the crowd's box owes a street it comes to
+## (`StreetsComingIn`), never where anybody can see it come unless a cut of the view hides it (`under_a_cut`).
+## One it could not seat stands where it stood.
+func seat_on(vertical: bool, corridor: int, along: Vector2, under_a_cut := false) -> bool:
+	var stood := _placement_taken()
+	for _attempt in SEAT_ROLLS:
+		_face(vertical)
+		_set_along(_rng.randf_range(along.x, along.y))
+		_strategy.choose_lane_of(vertical, corridor)
+		_settle_in_the_lane()
+		_set_cross(_lane_centre)
+		if not _stands_on_a_street() or not _within_the_map_with_room_for_its_picture() \
+				or not (under_a_cut or _out_of_view()):
+			continue
+		_scan_at = Vector2i(-9999, -9999)
+		_strategy.on_recycled()
+		_settle_junction()
+		reset_physics_interpolation()
+		return true
+	_take_the_placement(stood)
+	_settle_junction()
+	return false
+
+## Rolls this agent a street in the crowd's box, a lane of it and a spot along it, and puts it there.
+func _roll_a_place(axis_roll: float) -> void:
 	# Start somewhere along the field rather than at its edge, or the whole crowd arrives from
 	# one side in a wave on the first morning. Re-rolled if it lands somewhere it could not have
 	# walked to: behind a barrier, which reads as the barrier being fake, or in the middle of a
@@ -674,10 +863,11 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 				continue
 			# **A morning's car looks at the box too**: the draw does not consult the cars already
 			# placed, and two cars put into one box from crossing arms are inside each other from the
-			# first frame (`CarStrategy.is_clear_of_crossing_traffic()`). A roll refused for that is
+			# first frame (`CarStrategy.is_clear_of_crossing_traffic()`), and at the road before it, which may be
+			# shut too close to turn round in (`CarStrategy.can_go_on_from_here()`). A roll refused for either is
 			# kept as the fallback the way a pocket is.
 			var in_a_pocket := _strategy.is_in_a_pocket()
-			if not in_a_pocket and _strategy.is_clear_of_crossing_traffic():
+			if not in_a_pocket and _strategy.is_clear_of_crossing_traffic() and _strategy.can_go_on_from_here():
 				placed = true
 				break
 			if in_a_pocket:
@@ -697,7 +887,6 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 		_take_the_placement(pocketed)
 	_settle_junction()
 	_strategy.hold_the_box_here()
-	_dress()
 
 ## Marks the junction this agent is standing in, if it is standing in one, so that it does not
 ## roll a turn on its very first frame.
@@ -709,14 +898,14 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 ## can be the road band, and the walker then strolls out of the junction and up the middle of
 ## the street while it steers back to a pavement. Rare enough that only a reshuffled crowd shows it.
 func _settle_junction() -> void:
-	_junction = CrowdLanes.corridor_at(_along())
+	_junction = CrowdLanes.corridor_at(_crossing_now, _along())
 
 ## Whether this agent is standing somewhere it could have got to on its own: an open street, or
 ## — for a car on the spine, leaving by the tunnel or the bridge — the one place an entry band may
 ## legitimately begin outside the map. Everywhere else outside the map is refused, the same
 ## exception `cannot_go_on()` makes: a walker placed out there would find every direction blocked
 ## and go nowhere, which is worse than the retry `_recycle` already has to make anyway.
-func _stands_on_a_street() -> bool:
+func _may_stand_here() -> bool:
 	var tile := _map.world_to_tile(position)
 	if _segment_is_shut(tile):
 		return false
@@ -734,6 +923,10 @@ func _stands_on_a_street() -> bool:
 		return false
 	return _map.is_street(tile)
 
+## Whether it stands where a roll may leave it: somewhere it may stand, and no ground its kind is never rolled onto.
+func _stands_on_a_street() -> bool:
+	return _may_stand_here() and _strategy.may_be_rolled_onto(_map.world_to_tile(position))
+
 ## **Recycles this agent (`_recycle()`) where nobody can see it go** (`_out_of_view()`): what
 ## `Crowd.recycle_cars_on()` asks of a car a body has landed on. An agent in her view is left as it
 ## is. No rule holds it there: a car on a body's tile is in no pocket (`CarStrategy.begin_frame()`
@@ -747,9 +940,9 @@ func leave_if_unseen() -> void:
 ## **`CrowdField.centre_point()` is the camera.** The crowd puts it on its focus source
 ## (`CrowdFocus`, her in the game) every tick and a rig hands one standing wherever it is looking,
 ## so the distance from it is the distance from the
-## middle of the screen — and `Tuning.OUT_OF_SIGHT` (420px) is the round number outside the
-## viewport's own far corner at this zoom, which is what *nothing vanishes while you are looking at
-## it* has always been measured against.
+## middle of the screen — and `Tuning.OUT_OF_SIGHT` is past the viewport's own far corner at this
+## zoom with the camera's leads, which is what *nothing vanishes while you are looking at
+## it* is measured against.
 ##
 ## The field's own edge is nowhere near this: it is 800px out, so an agent recycled for leaving the
 ## box is out of sight several hundred pixels over. This is for the recycles that can happen
@@ -763,7 +956,7 @@ func _out_of_view() -> bool:
 		return true
 	if _field.has_stretch():
 		return beyond_every_view(position)
-	return position.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT
+	return position.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT + _nose
 
 ## **On a stretch, the camera's own view, in both presentations, with a body's room round it.** A
 ## stretch's ends are often in the picture — the street runs into the void a few tiles from her — so
@@ -775,7 +968,7 @@ func _out_of_view() -> bool:
 ## hand — the played day's radius answers.
 func beyond_every_view(at: Vector2, room := ENTRY_PICTURE_ROOM) -> bool:
 	if _view == null or not is_inside_tree():
-		return at.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT
+		return at.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT + _nose
 	return _view.beyond_every_view(at, room, _field.looking_at())
 
 ## How far past a body's centre its picture may reach, for `beyond_every_view()`: two tiles,
@@ -822,7 +1015,15 @@ var frame_timing: CrowdTiming = null
 ## car's give-way, turn wait and bob, the excitement's jolt) ends on a tick (minty-dolphin #866).
 ## The node is drawn interpolated between two ticks (see `_ready()`). A rig steps the whole crowd
 ## with `Crowd.step()`; a suite may step one agent by hand.
+##
+## **Somebody nobody sees goes on by a plan** (`LanePlan`), laid at the end of a whole step by its kind
+## (`LaneStrategy.lay_a_plan()`): for as many ticks as every question below can only get the answer it got, nothing is left of
+## a tick but the kind's own start of it, the step, the field's edge and the picture's end (`_go_on_by_the_plan()`). A figure
+## that stands was counted when the plan was laid; only one that changed since the last tick is given way to anew. Whatever
+## could change an answer ends the plan (`end_the_plan()`), and the tick it ends on is whole from there on. So it stands
+## where it would without plans on every tick, which `tests/test_crowd_plans_unchanged.gd` holds.
 func step(delta: float) -> void:
+	_catch_up()
 	# The stride an about-face owes its new heading, run down here rather than where it is spent, so
 	# that a body held at a gate or stopped behind a queue works it off too. See `_turn_round()`.
 	_turn_back_hold = maxf(0.0, _turn_back_hold - delta)
@@ -842,28 +1043,125 @@ func step(delta: float) -> void:
 	# game one always does (about 44 stand on every tick of day 1), so the gate saves nothing there;
 	# it saves each agent's call into its strategy in a world with no figure at all, as in the crowd
 	# probes and the rigs.
-	var stood_on := WorldMap.tile_of(position)
-	_propose_the_step(delta)
-	if _map.course_keepers().has_any():
+	var covered := _strategy.paced(_speed) * delta
+	_propose_the_step(covered, delta)
+	if _plan.is_laid() and not _plan.is_for(covered):
+		end_the_plan()
+	var keepers := _map.course_keepers()
+	if _plan.is_laid() and not keepers.has_a_changed_one_near(position):
+		_go_on_by_the_plan(delta)
+		return
+	if keepers.has_any():
 		_strategy.give_way_on_the_step(delta)
-	_keep_out_of_a_body(stood_on)
-	position = _move.commit()
-	_strategy.after_the_step(delta)
+	if _plan.is_laid():
+		# A figure near it changed, or is under way, and left it its step: what it may touch is counted anew.
+		_go_on_by_the_plan(delta)
+		_plan.cut_to(keepers.steps_before_a_touch(position, heading() * covered, _move.body_radius(), NOTHING_AHEAD))
+		return
+	_take_the_step()
 	_look_ahead()
-	if _field.has_stretch() and _walks_off_the_stretch() and _out_of_view():
+	_meet_what_is_ahead(delta)
+	end_the_frame(delta)
+	_lay_a_plan(delta)
+
+## **A whole tick of somebody on a plan while nobody has to be asked anything** (`LanePlan.go_quietly()`): one who walks on, whose
+## curb only counts the ticks until it looks at him again. Whether it took the tick; `step()` does otherwise, and does the same
+## for a tick as long as the ones the plan was laid for. A quiet tick does not check that (`LanePlan.is_for()` is not asked):
+## `delta` runs the clocks here, and the step is the one laid.
+## `keepers`, `inside` (`CrowdField.well_inside()`) and `drawn` (`CrowdView.drawn_box()`) are the same for everybody on
+## a tick, so the crowd asks for them once. Everything here is in one function and not in named parts, since it runs for most of
+## the crowd on every tick and each call costs as much as what it does.
+func goes_on_quietly(delta: float, keepers: SeparationPass, inside: Rect2, drawn: Rect2) -> bool:
+	var to := _plan.go_quietly(position)
+	if to == Vector2.INF:
+		return false
+	if keepers.has_a_changed_one_near(position):
+		_plan.give_the_tick_back()
+		return false
+	if _turn_back_hold > 0.0:
+		_turn_back_hold = maxf(0.0, _turn_back_hold - delta)
+	position = to
+	_move.place(to)
+	if not inside.has_point(to) and _has_left_the_field():
 		_recycle()
 		end_the_frame(delta)
+	elif not _ends_the_frame_unseen(delta, drawn):
+		end_the_frame(0.0)
+	return true
+
+## Tells whoever counts ticks of the ones that went by with nobody asked: the kind's own count, and the picture, which has
+## taken the same step on each of them.
+func _catch_up() -> void:
+	var gone := _plan.take_the_quiet_ticks()
+	if gone > 0:
+		_strategy.let_ticks_pass(gone)
+		advance_the_picture(_plan.step())
+
+## The rest of a tick gone by the plan, once its step is proposed.
+func _go_on_by_the_plan(delta: float) -> void:
+	var stood_at := position
+	position = _move.commit()
+	advance_the_picture(position - stood_at)
+	_plan.pass_a_tick()
+	_plan.be_quiet_for(_strategy.is_quiet_for())
+	if not _field.is_well_inside(position) and _has_left_the_field():
+		_recycle()
+	end_the_frame(delta)
+
+## Has its kind lay a plan where nobody sees it and it holds itself back for nothing: no body it is held at, nothing ahead
+## that it acts on, and no stretch, whose ends are asked about on every tick. The stride an about-face owes runs down on a
+## plan as off it: only another about-face asks for it, and what would have it turn ends the plan.
+func _lay_a_plan(delta: float) -> void:
+	if not _uses_plans or not _is_unseen() or _held_by_a_body or _blocked_in <= _acts_within \
+			or _field.has_stretch():
+		return
+	_strategy.lay_a_plan(_plan, delta)
+	_plan.be_quiet_for(_strategy.is_quiet_for())
+
+## **It takes its whole step on the next tick**: the one way a plan ends before its time, for everything that could have it
+## decide something. Safe at any time, twice, and with no plan laid.
+func end_the_plan() -> void:
+	_catch_up()
+	_plan.end()
+
+## Whether its next tick is gone by a plan.
+func is_on_a_plan() -> bool:
+	return _plan.is_laid()
+
+## **The step proposed, checked against the ground and taken**, with what follows from where it has come to.
+func _take_the_step() -> void:
+	if not _tile_ground.has_point(position):
+		_hold_the_tile_of(position)
+	# A step that stays on the tile it started on is in no body it was not in already, so the check is
+	# asked only of one that leaves the held ground: few do, and it is every agent's every tick.
+	_held_by_a_body = false
+	if not _tile_ground.has_point(_move.steps_to()):
+		_keep_out_of_a_body(_tile)
+	var stood_at := position
+	position = _move.commit()
+	_strategy.after_the_step(position - stood_at)
+	if _turned_in.x >= 0 and junction_occupied() != _turned_in:
+		_turned_in = Vector2i(-1, -1)
+
+## **What it does about the way ahead and about where it has come to**: it leaves a stretch at its end, turns round or
+## off before what it cannot pass, and is recycled once it has left the field.
+func _meet_what_is_ahead(delta: float) -> void:
+	if _field.has_stretch() and _walks_off_the_stretch() and _out_of_view():
+		_recycle()
 		return
 	# A closed tile within reach, or for a car a parked figure in its lane (inbox #909 in freckled-moose): the same
-	# turn round either way.
-	if _blocked_in <= _acts_within or _strategy.blocked_by_a_figure():
+	# turn round either way. Only a car is asked about figures, since a walker turns round at none
+	# (`LaneStrategy.blocked_by_a_figure()`) and there are several walkers to each car.
+	if _blocked_in <= _acts_within or (_kind == Kind.CAR and _strategy.blocked_by_a_figure()):
 		_strategy.divert(delta)
 	# A car with no road either way goes when nobody is looking, which is the rule a body a pocket
 	# has caught already follows. It is the same situation read off the lane instead of off the
-	# junction — see `LaneStrategy.nowhere_to_turn`.
-	if _has_left_the_field() or (_strategy.has_nowhere_to_turn() and _out_of_view()):
+	# junction — see `LaneStrategy.nowhere_to_turn`, which only a car's strategy ever sets.
+	# Almost everybody is well inside the field, and that one look says they have not left it
+	# (`CrowdField.is_well_inside()`), so the whole question is asked of the rest alone.
+	if (not _field.is_well_inside(position) and _has_left_the_field()) \
+			or (_kind == Kind.CAR and _strategy.has_nowhere_to_turn() and _out_of_view()):
 		_recycle()
-	end_the_frame(delta)
 
 ## Its move this tick (`MoveProposal`), its own, on its map's list of moves
 ## (`WorldMap.list_move()`) while it is in the world: a crowd body's, the one kind that gives
@@ -878,19 +1176,20 @@ var _move := MoveProposal.new(true)
 ## a step its move is always where it stands.
 func place_its_move() -> void:
 	_move.place(position)
+	end_the_plan()
 
-## Proposes the tick's step from where it stands (`_move`): along its lane at its kind's pace, and
-## across toward its lane's centre and any detour at `STEER_SPEED`.
-func _propose_the_step(delta: float) -> void:
-	var along := (position.y if _vertical else position.x) \
-			+ _strategy.paced(_speed) * _direction * delta
+## Proposes the tick's step from where it stands (`_move`): `covered` px along its lane, its kind's pace
+## for the tick, and across toward its lane's centre and any detour at `STEER_SPEED`.
+func _propose_the_step(covered: float, delta: float) -> void:
+	var along := (position.y if _vertical else position.x) + covered * _direction
 	var cross := move_toward(position.x if _vertical else position.y, _lane_centre + _detour,
 			STEER_SPEED * delta)
 	_move.propose_to(position, Vector2(cross, along) if _vertical else Vector2(along, cross))
 
 ## **The check on its proposed step**: keeps an agent's own centre out of a tile it may not stand on,
 ## when the step proposed (`_move.steps_to()`) would carry it in. `stood_on` is the tile it was
-## on before that step.
+## on before that step. Asked only of a step that leaves the held ground (`step()`), which is also
+## where `_held_by_a_body` is taken down.
 ##
 ## **A brake and a sidestep are both approaches, and an approach arrives late.** A car easing toward
 ## a blockage overshoots by whatever the last frame's speed bought it, and a walker crossing to the
@@ -905,30 +1204,34 @@ func _propose_the_step(delta: float) -> void:
 ## along the street beside the body and crossing once it is past — which is what a person does. The
 ## along half is given up only when there is nowhere legal left at all, and an agent already
 ## standing somewhere it may not be is left alone, since there is nothing there to preserve.
+##
+## Asked before anything holds another tile, so the ground held (`_tile_ground`) is still the ground of `stood_on`.
 func _keep_out_of_a_body(stood_on: Vector2i) -> void:
-	var now := WorldMap.tile_of(_move.steps_to())
-	if now == stood_on or _strategy.may_stand_on(now) or not _strategy.may_stand_on(stood_on):
+	if _strategy.may_stand_on(_map.world_to_tile(_move.steps_to())) or not _strategy.may_stand_on(stood_on):
 		return
-	_hold_inside_the_tile(stood_on, false)
+	_hold_inside_the_tile(false)
 	if _strategy.may_stand_on(_map.world_to_tile(_move.steps_to())):
 		return
-	_hold_inside_the_tile(stood_on, true)
+	_hold_inside_the_tile(true)
+	_held_by_a_body = true
 
-## Pulls one axis of the proposed step back inside the tile band this agent started the step in. A
+## Pulls one axis of the proposed step back inside the tile this agent started the step in (`_tile_ground`). A
 ## pixel short of the far edge, the same fencepost `_recycle` gives up so a clamp cannot land exactly
 ## on the line and read as the next tile along.
-func _hold_inside_the_tile(stood_on: Vector2i, along_axis: bool) -> void:
-	var band := stood_on.y if (_vertical == along_axis) else stood_on.x
-	var low := float(band * Tuning.TILE_SIZE)
-	var on_y := _vertical == along_axis
-	var held := clampf(_move.steps_to().y if on_y else _move.steps_to().x, low,
-			low + float(Tuning.TILE_SIZE) - 1.0)
+func _hold_inside_the_tile(along_axis: bool) -> void:
 	var held_to := _move.steps_to()
-	if on_y:
-		held_to.y = held
+	if _vertical == along_axis:
+		held_to.y = clampf(held_to.y, _tile_ground.position.y, _tile_ground.end.y - 1.0)
 	else:
-		held_to.x = held
+		held_to.x = clampf(held_to.x, _tile_ground.position.x, _tile_ground.end.x - 1.0)
 	_move.step_to(held_to)
+
+## Holds the tile `place` is in and its ground (`_tile_ground`), asked of the map's grid. What needs the tile of a
+## place looks first whether the ground held has it, where it stands and not in here: it is every agent's every tick,
+## and the call would cost more than the look.
+func _hold_the_tile_of(place: Vector2) -> void:
+	_tile = _map.world_to_tile(place)
+	_tile_ground = _map.tile_rect_to_world(Rect2i(_tile, Vector2i.ONE))
 
 ## How fast it is actually going, for the strike test. A car that has stopped for a crossing
 ## cannot run anybody over.
@@ -938,16 +1241,23 @@ func speed() -> float:
 ## How fast and which way it is actually travelling, for anything predicting where it will be.
 ##
 ## **A walker held at a checkpoint is travelling at nothing**, which is what makes the stopped pose
-## come out right for free: `WalkerLook.frame_at()` and `WalkerLook.picture()` both read this,
-## so a walker standing in a door's line holds its last facing with both feet down the way every stopped
-## walker in the crowd already does, and its own field stops being stretched forward by
-## `Field.scale()`.
+## come out right for free: they have no velocity and, once they have reached their place across the
+## lane, no steering either, so their heading (`WalkerLook.heading_at()`) is nothing and they stand,
+## holding their last facing with both feet down, and their own field stops being stretched forward
+## by `Field.scale()`. The stride does not read this: it takes the ground covered (`step()`).
 ##
 ## **A body a pocket has caught reads the same way**, through `CarStrategy._pocket_factor()`: it is not going
 ## anywhere either, so its field is a plain falloff rather than one stretched forward, and its
 ## projected impact and expected approach both answer "nowhere" the way a stopped body's should.
+##
+## **In a turn it is the speed it is seen at**: the car's wheels keep their pace along an arc that the camera
+## shortens as it runs up the screen (`CarTurn.seen_pace_at()`), and at its whole pace again the frame the arc
+## ends, so the speed seen steps there where the arc meets a street running up the screen.
 func velocity() -> Vector2:
-	return _strategy.paced_velocity(heading() * _speed)
+	if _turn == null:
+		return _strategy.paced_velocity((Vector2(0.0, _direction) if _vertical else Vector2(_direction, 0.0)) * _speed)
+	var pace := _turn.seen_pace_at(_turn.distance_travelled()) if _is_in_the_arc() else 1.0
+	return _strategy.paced_velocity(heading() * _speed * pace)
 
 ## True while travelling along a vertical corridor. What decides whether two cars at the same
 ## junction are crossing each other's path or merely queueing behind one another.
@@ -957,7 +1267,7 @@ func velocity() -> Vector2:
 ## diagonal is across the traffic it was queueing with. It ties to the axis it came in on,
 ## which is the half of the turn it has not yet finished.
 func travelling_vertically() -> bool:
-	if _is_in_the_arc():
+	if _turn != null and _is_in_the_arc():
 		var forward := heading()
 		return absf(forward.y) >= absf(forward.x)
 	return _vertical
@@ -972,7 +1282,7 @@ func travelling_vertically() -> bool:
 # see it. **Look before committing.**
 
 ## The junction this agent's **body** is standing in, or `(-1, -1)`. Nose and tail, not the
-## centre: a car is 52px long against a 192px box, so half a length of it is still in the way
+## centre: a car is 57 or 89px long against a box 240 or 288px across, so half a length of it is still in the way
 ## after its middle has left.
 ##
 ## The end nearer the lattice's origin is asked first and the other second, each written out
@@ -981,20 +1291,33 @@ func travelling_vertically() -> bool:
 func junction_occupied() -> Vector2i:
 	var half := _nose
 	var along := _along()
-	var tile_along := floori((along - half) / float(Tuning.TILE_SIZE))
-	if CityMap.corridor_offset(tile_along) < 0:
-		tile_along = floori((along + half) / float(Tuning.TILE_SIZE))
-		if CityMap.corridor_offset(tile_along) < 0:
+	var crossing := _crossing_now
+	var tile_along := crossing.coordinate_at(along - half)
+	if crossing.offset_at(tile_along) < 0:
+		tile_along = crossing.coordinate_at(along + half)
+		if crossing.offset_at(tile_along) < 0:
 			return Vector2i(-1, -1)
-	return GiveWay.junction_at(CityMap.junction_index(tile_along), _corridor, _vertical)
+	return GiveWay.junction_at(crossing.index_at(tile_along), _corridor, _vertical)
 
 ## The junction this agent is coming to, whether or not it is in it yet.
 func junction_ahead() -> Vector2i:
-	return GiveWay.junction_at(GiveWay.box_index(_along(), _direction), _corridor, _vertical)
+	return GiveWay.junction_at(_box_ahead(), _corridor, _vertical)
 
 ## Distance from this agent's nose to the near edge of that box. Negative once it is inside.
 func distance_to_junction() -> float:
-	return GiveWay.distance_to_box(_along(), _direction, _nose)
+	return (GiveWay.box_near_edge(_crossing_now, _box_ahead(), _direction) - _along()) * _direction - _nose
+
+## Which road's box it is in or comes to next (`GiveWay.box_index()`), kept for as long as it is on the same tile and goes the
+## same way: the crowd, the lane and the brake ask it several times a tick.
+func _box_ahead() -> int:
+	var along := _along()
+	if along <= _box_from or along >= _box_to or _direction != _box_direction:
+		var tile := _crossing_now.coordinate_at(along)
+		_box_from = _crossing_now.px_of(tile)
+		_box_to = _crossing_now.px_of(tile + 1)
+		_box_direction = _direction
+		_box = GiveWay.box_index(_crossing_now, along, _direction)
+	return _box
 
 ## Which way it is pointing, in world space: a unit vector along its actual line of travel,
 ## **continuous through a turn**.
@@ -1007,7 +1330,7 @@ func distance_to_junction() -> float:
 ## that changed the axis without changing this would point every one of them at a car that is not
 ## there.
 func heading() -> Vector2:
-	if _is_in_the_arc():
+	if _turn != null and _is_in_the_arc():
 		return _turn.heading_at(_turn.distance_travelled())
 	return Vector2(0.0, _direction) if _vertical else Vector2(_direction, 0.0)
 
@@ -1018,11 +1341,13 @@ func heading() -> Vector2:
 func take_the_turn(turn: CarTurn, run_up: float) -> void:
 	_turn = turn
 	_turn_run_up = run_up
+	end_the_plan()
 
 ## Gives up the turn it was committed to, if any: back to travelling its lane, `heading()` cardinal.
 func drop_the_turn() -> void:
 	_turn = null
 	_turn_run_up = 0.0
+	end_the_plan()
 
 ## Everything about where this agent is travelling that decides whether another agent is *in
 ## front of it* — the axis, the corridor, the lane and the way it is pointing. Two agents share
@@ -1100,8 +1425,7 @@ func _furthest_back_towards(target: float) -> float:
 		if _strategy.cannot_go_on(_vertical, next):
 			# The edge of the last good tile on the side the car is sliding toward.
 			var band := tile.y if _vertical else tile.x
-			var low := float(band * Tuning.TILE_SIZE)
-			return low if _direction > 0.0 else low + float(Tuning.TILE_SIZE) - 1.0
+			return _crossing_now.px_of(band) if _direction > 0.0 else _crossing_now.px_of(band + 1) - 1.0
 		tile = next
 	return target
 
@@ -1109,6 +1433,14 @@ func _furthest_back_towards(target: float) -> float:
 ## a car does not get out of anybody's way, since the carriageway is hers to stay off.
 func step_aside(away: Vector2, distance: float, seconds: float) -> void:
 	_strategy.step_aside(away, distance, seconds)
+
+## Keeps it `by` px off its lane's line from here on. The same line asked for again, as a curb does on every tick, is
+## nothing that happened.
+func _keep_off_its_line(by: float) -> void:
+	if by == _detour:
+		return
+	_detour = by
+	end_the_plan()
 
 ## Drops any sidestep. A detour is a distance across *this* corridor, so it means nothing once the
 ## agent has changed corridor, changed lane, or swapped its axes at a junction.
@@ -1132,6 +1464,7 @@ func _set_along(value: float) -> void:
 	else:
 		position.x = value
 	_move.place(position)
+	end_the_plan()
 
 ## Stands it at `value` across its lane, outside the step's own move, so its move stands there too
 ## (`place_its_move()`).
@@ -1141,6 +1474,7 @@ func _set_cross(value: float) -> void:
 	else:
 		position.y = value
 	_move.place(position)
+	end_the_plan()
 
 ## Picks a corridor, a lane in it, a direction and a speed — the kind's own roll
 ## (`LaneStrategy.choose_lane()`: a car picks its axis by weight, a walker splits it evenly, and
@@ -1150,23 +1484,55 @@ func _set_cross(value: float) -> void:
 ## falling to a third of what the numbers say.
 func _choose_lane(roll: float) -> void:
 	_strategy.choose_lane(roll)
+	_settle_in_the_lane()
+
+## What follows from the lane just chosen: its line, its pace, and nothing left of the one before it.
+func _settle_in_the_lane() -> void:
 	_cruise = _speed
 	_lane_centre = _lane_centre_here()
 	_junction = -1
 	# A planned turn is about a junction on a corridor this agent is no longer on, and so is the
 	# stride an about-face there was still owed.
 	drop_the_turn()
+	_turned_in = Vector2i(-1, -1)
 	_turn_back_hold = 0.0
 	_forget_the_detour()
 
-## Where this agent travels in its lane. A car sits on the tile centre; a walker is pushed toward
+## Turns it to run along `vertical`: its direction, and with it the two sections it asks every tick
+## (`Lane.street()`, `Lane.crossing_street()`), which are held rather than asked of the lattice each
+## time.
+func _face(vertical: bool) -> void:
+	_vertical = vertical
+	_street_now = _lattice.streets(vertical)
+	_crossing_now = _lattice.cross_streets(vertical)
+	_strategy.run_along(vertical)
+	_nose = _strategy.body_nose()
+	if _shape != null:
+		_take_the_shape()
+	_crossed_to = -INF
+	_box_to = -INF
+	end_the_plan()
+
+## Takes the corridor its lane crosses at `along`, or the block between two, and the stretch of the lane it is.
+func _cross_at(along: float) -> void:
+	var index := _crossing_now.index_at_px(along)
+	if along < _crossing_now.end_px(index):
+		_crossed = index
+		_crossed_from = _crossing_now.start_px(index)
+		_crossed_to = _crossing_now.end_px(index)
+		return
+	_crossed = -1
+	_crossed_from = _crossing_now.end_px(index)
+	_crossed_to = _crossing_now.start_px(index + 1)
+
+## Where this agent travels in its lane. A car sits on its lane's line; a walker is pushed toward
 ## the outer edge of its own footway, which is what leaves a gap between the two lanes of a
 ## pavement worth aiming at. See `CrowdLanes.SIDEWALK_LANE_SPREAD`.
 func _lane_centre_here() -> float:
 	return _strategy.lane_centre_here()
 
 ## How far the way ahead is clear, in tiles, worked out **once per tile** rather than once per
-## frame. `LOOKAHEAD_TILES + 1` means nothing within reach.
+## frame, and once more for one held by a body put down since. `NOTHING_AHEAD` means nothing within reach (`_lookahead_tiles`).
 ##
 ## **Sampling a tile grid by stepping world points aliases, and it aliases where it matters.** A
 ## single probe fired seven tiles out answers *is there something coming up* and cannot answer *is
@@ -1176,34 +1542,42 @@ func _lane_centre_here() -> float:
 ## once, and something in one on 87% of frames.
 ##
 ## **Caching it by tile is what pays for the walk**, and it is exact rather than an approximation:
-## the answer depends on the agent's tile, its axis and its direction, and on a map that is fixed
-## for the day. An agent covers a tile in about twenty frames at walking pace, so seven lookups per
+## the answer depends on the agent's tile, its axis and its direction, and on a map that changes under a crowd
+## only by a body put down or taken away. Whoever walks on meets that change in the next tile's look. **One held at
+## the edge of a body (`_keep_out_of_a_body()`) comes to no next tile**, so it looks again where it stands if a body
+## has changed since it looked, or it would stand there for as long as the body does. Everybody looking again on
+## the tick a body changes would be a hitch. An agent covers a tile in about twenty frames at walking pace, so seven lookups per
 ## tile is cheaper than the one probe per frame it replaces — and the probe was the version that
 ## could not see a wall.
 ##
 ## **Where it is asked from is the kind's** (`LaneStrategy.scans_from_its_lane`): a car asks from its
 ## lane centre and a walker from its body.
 func _look_ahead() -> void:
-	var here := WorldMap.tile_of(CarTurn.world(_vertical, _along(), _lane_centre)) \
-			if _scans_from_its_lane else WorldMap.tile_of(position)
-	if here == _scan_at and _vertical == _scan_vertical and _direction == _scan_direction:
+	var from := CarTurn.world(_vertical, _along(), _lane_centre) if _scans_from_its_lane else position
+	if not _tile_ground.has_point(from):
+		_hold_the_tile_of(from)
+	var here := _tile
+	if here == _scan_at and _vertical == _scan_vertical and _direction == _scan_direction \
+			and not (_held_by_a_body and _scan_bodies != _map.obstruction_version()):
 		return
 	_scan_at = here
+	_scan_bodies = _map.obstruction_version()
 	_scan_vertical = _vertical
 	_scan_direction = _direction
 	_strategy.on_new_scan(here)
-	_blocked_in = LOOKAHEAD_TILES + 1
+	_blocked_in = NOTHING_AHEAD
+	var reach := _lookahead_tiles
 	var step := (Vector2i.DOWN if _vertical else Vector2i.RIGHT) * int(signf(_direction))
 	# The tiles `ClearGround` answers clear need no question: not cut off and not shut, as the walk
 	# below would find. It walks on from the first one it does not.
 	var clear := 0
 	if _ground != null:
 		clear = _ground.clear_run(_strategy.clear_ground_kind(_vertical), here, step,
-				LOOKAHEAD_TILES)
-		if clear == LOOKAHEAD_TILES:
+				reach)
+		if clear == reach:
 			_strategy.on_the_road_clear()
 			return
-	for i in range(clear + 1, LOOKAHEAD_TILES + 1):
+	for i in range(clear + 1, reach + 1):
 		# A stretch's street goes on into the void as far as anybody on it knows: out of her view the
 		# agent walks to its end and leaves the scene there (`_walks_off_the_stretch()`). In her view
 		# the end is a wall like any other — a walker turns round at it and a car turns off before
@@ -1233,6 +1607,7 @@ func _look_ahead() -> void:
 func _turn_round() -> void:
 	if _turn_back_hold > 0.0:
 		return
+	end_the_plan()
 	_turn_back_hold = _stride_seconds()
 	_direction = -_direction
 	_forget_the_detour()
@@ -1243,8 +1618,8 @@ func _turn_round() -> void:
 ##
 ## **A stride is a distance, and each kind already has one.** A walker's is
 ## `WalkerStrategy.STRIDE`, about 35px, and at `Tuning.PEDESTRIAN_SPEED` (46–74px/s) that is half a
-## second or so. A car has no gait and its stride is its own length, the same 52px the body is
-## measured over, which at `Tuning.CAR_SPEED` (130–185px/s) is about a third of a second.
+## second or so. A car has no gait and its stride is its own length as seen, 88.5px across the
+## screen and 57 up it (`VehicleFootprint`), which at `Tuning.CAR_SPEED` (130–185px/s) is a third to two thirds of a second.
 ##
 ## Stated in seconds rather than as a distance travelled, because the agent this exists for is
 ## usually **stopped** — nose to a seal, or braked behind one — and a hold measured in pixels covered
@@ -1288,8 +1663,8 @@ func turning_in() -> Vector2i:
 ## The axes a car holds a junction box on, as `box_held()` states them and `TrafficIndex` counts them:
 ## 1 for the north-south arm, 2 for the east-west one, both for a car in a turn. Bit 4 is not an axis:
 ## it says the car is standing in the box rather than only too close to stop short of it.
-const HOLDS_NORTH_SOUTH := 1
-const HOLDS_EAST_WEST := 2
+const HOLDS_NORTH_SOUTH := RoadShare.HELD_UP
+const HOLDS_EAST_WEST := RoadShare.HELD_ACROSS
 const STANDS_IN_THE_BOX := 4
 
 ## **The one answer to which junction box this car holds, and on which axes**, as
@@ -1328,6 +1703,20 @@ func turn_lane_key() -> int:
 func turn_landing() -> float:
 	return _turn.landing() if _turn else 0.0
 
+## How far behind its landing a turning car keeps the lane free, beyond the usual gap (`CarTurn.room_behind_landing()`).
+func turn_room_behind_landing() -> float:
+	return _turn.room_behind_landing() if _turn else 0.0
+
+## Whether a turning car has the box it turns in (`box_held()`), so that nothing stands between it and its landing
+## but its own arc: from when it is too close to stop short of the box, and from the start for a half turn in the
+## street, which waits for no box.
+func has_the_box_it_turns_in() -> bool:
+	if not _turn:
+		return false
+	var box := _turn.junction_box()
+	var held := box_held()
+	return box.x < 0 or (held.z != 0 and Vector2i(held.x, held.y) == box)
+
 ## Whether this agent has walked out of the patch of city that is being simulated — either off
 ## the map entirely, or out of the box that travels with the player.
 ##
@@ -1335,6 +1724,10 @@ func turn_landing() -> float:
 ## edge it is *heading for*, and gets the depth of the entry band behind the edge it came in at.
 ## The obvious symmetric version — "outside the box" — makes the approach lane uninhabitable,
 ## because anything recycled just outside it qualifies again on the very next frame.
+##
+## **It answers no for everybody `CrowdField.is_well_inside()`**, which `step()` asks first, since that
+## one look settles nearly everybody on nearly every tick. The other callers, a walker held at a hut and
+## a recycle on a stretch, are few and ask only this.
 func _has_left_the_field() -> bool:
 	var extent := _map.world_size()
 	var limit: float = extent.y if _vertical else extent.x
@@ -1355,7 +1748,7 @@ func _has_left_the_field() -> bool:
 	# A street's width of tolerance, so a corridor half in view keeps the people on it rather
 	# than emptying the pavement the player is about to turn onto.
 	if absf((position.x if _vertical else position.y) - lateral) \
-			> half_extent + Tuning.STREET_WIDTH * Tuning.TILE_SIZE:
+			> half_extent + _street_now.width_px():
 		return true
 
 	# Then along it: past the edge it is heading for, or further behind the edge it came in at
@@ -1387,11 +1780,15 @@ func _entry_picture_clearance() -> float:
 ## morning roll lands anywhere in the field's box with no room question asked otherwise, and that
 ## box is already clamped flush to the true edge near one.
 func _within_the_map_with_room_for_its_picture() -> bool:
+	var room := _room_for_its_picture()
+	var at := _along()
+	return at >= room.x and at <= room.y
+
+func _room_for_its_picture() -> Vector2:
 	var extent := _map.world_size()
 	var limit: float = extent.y if _vertical else extent.x
 	var clearance := _entry_picture_clearance()
-	var at := _along()
-	return at >= clearance and at <= limit - clearance
+	return Vector2(clearance, limit - clearance)
 
 ## How far outside the box an agent may enter, in px.
 ##
@@ -1405,11 +1802,16 @@ const ENTRY_SPREAD := 420.0
 ## street though it had no room or was in a pocket.
 const ENTRY_ROLLS := 6
 
-## How many it makes at the most when none of those stood on a street at all: its last roll is then
-## where it comes in, and that can be inside a body (a walker keeps whatever it is placed in until it
-## walks out). Rolls are cheap and an agent that cannot be placed on a street in this many has only
+## How many it makes at the most, for one of two reasons. When none of those stood on a street at all, its
+## last roll is where it comes in, and that can be inside a body (a walker keeps whatever it is placed in
+## until it walks out). When every one that did put a car in a junction somebody is in, it would come down
+## on them. Rolls are cheap and an agent that cannot be placed on a street in this many has only
 ## the fallback after the loop.
 const ENTRY_ROLLS_AT_MOST := 24
+
+## How many spots on a stretch of street a walker is rolled before it is left out of it (`seat_on()`): a
+## stretch may be a park's, or under a body.
+const SEAT_ROLLS := 6
 
 ## Out of the field at one edge and back in at the other. The population is fixed for the day,
 ## so the streets around the player never quietly empty out over five minutes.
@@ -1433,10 +1835,11 @@ const ENTRY_ROLLS_AT_MOST := 24
 ##
 ## And it has to be a piece of road **nobody is on**. A recycled car that cannot see the lane it
 ## lands in leaves the positional resolve to sort it out, which is the resolve doing a placement's
-## job. It is only a preference: after `ENTRY_ROLLS` rolls it takes a roll that stood on a street,
-## and when none did it rolls on, up to `ENTRY_ROLLS_AT_MOST`, because the last roll is what it
-## keeps then and may be inside a body; an entry band with nothing free in it must still put the
-## car somewhere.
+## job. It is only a preference: after `ENTRY_ROLLS` rolls it takes a roll that stood on a street and
+## put no car in a junction somebody is in. When none did it rolls on, up to `ENTRY_ROLLS_AT_MOST`: the
+## last roll is what it keeps if none stood on a street, and may be inside a body, and a car that keeps
+## one in such a junction comes down on whoever is there. An entry band with nothing free in it must
+## still put the car somewhere.
 ##
 ## **And it has to be somewhere with a way out of it.** A spot inside a pocket — a junction whose
 ## four arms are all held — is refused exactly the way a spot with no room is, because an agent put
@@ -1444,12 +1847,17 @@ const ENTRY_ROLLS_AT_MOST := 24
 ## whole of *"or never spawn in the first place"*; `is_in_a_pocket()` is the question and
 ## `CrowdPockets` is what answers it without a search per roll.
 func _recycle() -> void:
+	# A box that outruns its walkers seats them on the streets it comes to: one it has left waits for
+	# that where it is, out of everybody's view.
+	if _kind == Kind.WALKER and _field.outruns_its_walkers() and _has_left_the_field():
+		return
 	# While the crowd holds new cars a car does not come back in: it stays where it left the box
 	# until the crowd parks it, which is out of everybody's view (the box's edge).
 	if _kind == Kind.CAR and _entry_hold != null and _entry_hold.holds() \
 			and not _field.has_stretch():
 		_held_back = true
 		return
+	end_the_plan()
 	# The look-ahead is a cached answer about where this agent was standing, and a recycle puts it
 	# somewhere else; then the kind's own fresh start (a walker's stride, door and answer).
 	_scan_at = Vector2i(-9999, -9999)
@@ -1464,10 +1872,12 @@ func _recycle() -> void:
 		reset_physics_interpolation()
 		return
 	var legal: Array = []
+	var is_clear := false
 	for attempt in ENTRY_ROLLS_AT_MOST:
 		# `ENTRY_ROLLS` are the preference; the rest are only for an agent none of those stood on a
-		# street for, since the last roll is what it keeps then, and that one may be inside a body.
-		if attempt >= ENTRY_ROLLS and not legal.is_empty():
+		# street for, since the last roll is what it keeps then, and that one may be inside a body, and for a car
+		# they all put in a junction somebody is in: it would come down on them.
+		if attempt >= ENTRY_ROLLS and is_clear:
 			break
 		_choose_lane(_rng.randf())
 		var bounds := _field.along_bounds(_vertical)
@@ -1492,11 +1902,13 @@ func _recycle() -> void:
 		if not _entry_band_fits() or not _stands_on_a_street():
 			continue
 		if not _strategy.is_in_a_pocket() and _strategy.has_room_here() \
-				and _strategy.is_clear_of_crossing_traffic():
+				and _strategy.is_clear_of_crossing_traffic() and _strategy.can_go_on_from_here():
 			legal = []
 			break
-		if legal.is_empty():
-			legal = _placement_taken()
+		if not is_clear:
+			is_clear = _strategy.is_clear_of_crossing_traffic()
+			if legal.is_empty() or is_clear:
+				legal = _placement_taken()
 	if not legal.is_empty():
 		_take_the_placement(legal)
 	_strategy.join_the_back_of_the_queue()
@@ -1522,6 +1934,7 @@ func _recycle() -> void:
 		# `world_to_tile` always floors away — so the clamp's own top has to give up a whole
 		# pixel or it can land exactly on the line and read as out of bounds again.
 		_set_along(clampf(_along(), 0.0, limit - 1.0))
+	_come_in_anew()
 	# A recycle is a jump, so the drawing starts again from where it landed rather than being
 	# interpolated across the map from where it left (see `_ready()`).
 	reset_physics_interpolation()
@@ -1532,7 +1945,7 @@ func _recycle() -> void:
 ## there only out of her view (`_out_of_view()`); in it the end is a wall.
 func _walks_off_the_stretch() -> bool:
 	var ahead := Vector2(_lane_centre, _along()) if _vertical else Vector2(_along(), _lane_centre)
-	ahead += (Vector2.DOWN if _vertical else Vector2.RIGHT) * signf(_direction) * Tuning.TILE_SIZE * 0.5
+	ahead += (Vector2.DOWN if _vertical else Vector2.RIGHT) * signf(_direction) * (0.5 * Tuning.TILE_SIZE)
 	return _map.is_cut_off(_map.world_to_tile(ahead))
 
 ## **A recycle on a stretch: in at one of its ends, out of her view.** *(azure-beaver, proposed and
@@ -1548,9 +1961,8 @@ func _enter_at_a_stretch_end() -> void:
 	var before := _placement_taken()
 	var ends: Array[Dictionary] = []
 	for end in _field.ends_of_the_stretch():
-		var along := (float(end.along) + 0.5) * Tuning.TILE_SIZE
-		var across := (float(end.corridor) * CityMap.period() + Tuning.STREET_WIDTH * 0.5) \
-				* Tuning.TILE_SIZE
+		var along := _lattice.cross_streets(end.vertical).axis().middle_of(end.along)
+		var across := _lattice.streets(end.vertical).middle_px(end.corridor)
 		if beyond_every_view(Vector2(across, along) if end.vertical else Vector2(along, across)):
 			ends.append(end)
 	if ends.is_empty():
@@ -1558,18 +1970,19 @@ func _enter_at_a_stretch_end() -> void:
 		return
 	for _attempt in 8:
 		var end: Dictionary = ends[_rng.randi_range(0, ends.size() - 1)]
-		_vertical = end.vertical
+		_face(end.vertical)
 		_corridor = end.corridor
 		_direction = end.direction
 		var along_tile: int = end.along
 		if not _strategy.enter_at_an_end(along_tile):
 			continue
 		_cruise = _speed
-		_set_along((along_tile + 0.5) * Tuning.TILE_SIZE)
+		_set_along(_crossing_now.axis().middle_of(along_tile))
 		_lane_centre = _lane_centre_here()
 		_set_cross(_lane_centre)
 		_junction = -1
 		drop_the_turn()
+		_turned_in = Vector2i(-1, -1)
 		_turn_back_hold = 0.0
 		_forget_the_detour()
 		if not _stands_on_a_street() or _strategy.is_in_a_pocket() or not _strategy.has_room_here():
@@ -1584,6 +1997,7 @@ func _enter_at_a_stretch_end() -> void:
 		_gap_ahead = INF
 		junction_hold = INF
 		gate_hold = INF
+		_come_in_anew()
 		return
 	# No accepted entry is no teleport. The original point was already off camera; turn there.
 	_take_the_placement(before)
@@ -1606,7 +2020,7 @@ func _placement_taken() -> Array:
 
 ## Puts back a placement `_placement_taken()` kept. See that function.
 func _take_the_placement(taken: Array) -> void:
-	_vertical = bool(taken[0])
+	_face(bool(taken[0]))
 	_corridor = int(taken[1])
 	_lane = int(taken[2])
 	_direction = float(taken[3])
@@ -1616,6 +2030,7 @@ func _take_the_placement(taken: Array) -> void:
 	var at: Vector2 = taken[6]
 	position = at
 	_move.place(at)
+	end_the_plan()
 
 ## However the rolls above landed, an entry point may not sit further past the map's true edge
 ## than `entry_room()` allows this kind to arrive at — zero for everybody but a car on the spine —
@@ -1680,14 +2095,29 @@ func _kind_installed() -> void:
 func restart_the_picture() -> void:
 	pass
 
-## Advances the picture's own state by the ground this tick covered — a walker's stride, a car's
-## bob. Asked by the strategies at the point of the frame where their kind advances it.
-func advance_the_picture(_delta: float) -> void:
+## Advances the picture's own state by `covered`, the ground this tick took it over and which way — a
+## walker's stride, a car's bob. Asked by the strategies at the point of the frame where their kind
+## advances it.
+func advance_the_picture(_covered: Vector2) -> void:
 	pass
 
 ## What this mover wears, chosen from its own `_rng` at the end of a placement.
 func _dress() -> void:
 	pass
+
+## Called when the traffic has brought this mover back in at the field's edge, which is where it may be
+## someone else to look at. It draws nothing from `_rng`.
+func _come_in_anew() -> void:
+	pass
+
+## Whether nobody saw it at the end of its last tick, so that it may go on by a plan. Not for a mover with no picture.
+func _is_unseen() -> bool:
+	return false
+
+## Ends a frame of somebody unseen where nothing of his is inside `drawn`, and says whether it did: `end_the_frame()` for him
+## alone, but for the picture, which is caught up with later (`_catch_up()`). Its clocks have run by `delta` either way.
+func _ends_the_frame_unseen(_delta: float, _drawn: Rect2) -> bool:
+	return false
 
 ## Ends every frame that is not skipped, once: the crowd member runs its clocks down by `delta` and
 ## redraws what changed in its picture, answering whether it asked for a redraw. A hook rather than

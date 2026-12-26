@@ -36,15 +36,6 @@ class IdleShadows extends BuildingShadows:
 	func update_view(_load_view: Rect2, _retained: Rect2, _enqueue := Callable()) -> void:
 		pass
 
-## A poster art that counts the sheets the fronts draw through it, as it answers what the real art does.
-class RecordingPosterArt extends PosterArt:
-	var asked := 0
-
-	## Overrides PosterArt.texture_for.
-	func texture_for(atlas: AtlasLibrary, kind: int, tear: int, neighbor_taken: bool) -> Texture2D:
-		asked += 1
-		return super(atlas, kind, tear, neighbor_taken)
-
 ## The decals the residency is handed, asked for a view and drawing none.
 class IdleDecals extends CityDecals:
 	## Overrides CityDecals.update_view.
@@ -63,7 +54,6 @@ class Scene extends RefCounted:
 	var scenery := SceneryResidency.new()
 	var shadows := IdleShadows.new()
 	var decals := IdleDecals.new()
-	var poster_art := RecordingPosterArt.new()
 	var buildings: Array[Building] = []
 
 	## What each tile of the ground is painted from: the map's own answer inside it, water past its
@@ -103,7 +93,7 @@ func run(t: TestRunner) -> void:
 		await _test_pending(t, seed_value)
 		await _test_residency_follows_the_view(t, seed_value)
 		await _test_roof_phase(t, seed_value)
-	_test_a_crane_tower_is_resident_while_only_its_top_is_in_view(t, 4243)
+	_test_a_crane_is_resident_while_only_its_arm_is_in_view(t, 4243)
 
 func _view(at: Vector2) -> Rect2:
 	return Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2)
@@ -130,16 +120,17 @@ func _scene_for(t: TestRunner, seed_value: int) -> Scene:
 		var lot := scene.map.tile_rect_to_world(rect)
 		var drawer := RecordingRoofDrawer.new()
 		drawer.real = RoofDrawer.new(scene.atlas)
-		var building := Building.new()
+		var building := Building.new(FrontGrid.new())
 		var front := RecordingFrontDrawer.new()
 		building.equip(scene.atlas, drawer, front)
 		building.use_scenery_clock(scene.ground)
-		building.use_poster_art(scene.poster_art)
+		# At dusk, when most windows are lit.
+		building.show_daylight(0.0)
 		building.position = Vector2(lot.get_center().x, lot.end.y)
 		building.stand_on(rect, lot.size,
 				absi(hash("%d:%d:%d" % [scene.map.city_seed(), rect.position.x, rect.position.y])),
-				scene.map.starting_purpose(City.block_of(rect)),
-				float(mini(3, maxi(1, rect.size.y - 1)) * Tuning.TILE_SIZE))
+				scene.map.starting_purpose(Lattices.game().block_of(rect.position)),
+				float(mini(2 * FrontGrid.FLOOR_TILES, maxi(1, rect.size.y - 1)) * Tuning.TILE_SIZE))
 		scene.entities.add_child(building)
 		scene.buildings.append(building)
 		scene.scenery.register(building.residence())
@@ -216,13 +207,13 @@ func _test_residency_follows_the_view(t: TestRunner, seed_value: int) -> void:
 			"leaving retention frees actual ground chunks")
 	for tile in cells:
 		if not far.grow(SceneryResidency.RETAIN_MARGIN).intersects(
-				SceneryGround.bounds(SceneryGround.key_for(tile))):
+				SceneryGround.bounds(SceneryGround.key_for(tile), scene.map.grid())):
 			t.check(GroundCells.source_id(scene.ground, tile) == -1, "distant cells have no resident owner")
 	building.show_day(12)
 	building.show_condition(Building.Condition.BOARDED)
 	building.switch_power(false)
 	building.board_neighbor_window_at(2)
-	building.hand_over_posters({1: {"kind": 1, "tear": 0, "under": -1, "under_tear": 0, "side": 1}}, false)
+	building.hand_over_posters({_a_place_on(building): {"kind": 1, "tear": 0, "under": -1, "under_tear": 0, "side": 1}}, false)
 	seed(91234)
 	var expected_rng := randi()
 	seed(91234)
@@ -232,8 +223,15 @@ func _test_residency_follows_the_view(t: TestRunner, seed_value: int) -> void:
 			"residency preserves building identity and its collision resource")
 	building.show_condition(Building.Condition.LIVED_IN)
 	building.switch_power(true)
-	t.check(_window_pictures(building) == windows and _drawer_of(building).drawn() == roof,
+	building.show_day(1)
+	# The neighbor's window, boarded while the building was away, shows no room any more; every other does.
+	var returned := _window_pictures(building)
+	var same := returned.size() == windows.size()
+	for i in mini(returned.size(), windows.size()):
+		same = same and returned[i] in [windows[i], CityKit.window(CityKit.WindowLook.SEALED, false).picture()]
+	t.check(same and _drawer_of(building).drawn() == roof,
 			"returning artwork reconstructs the same seeded window and furniture layout")
+	building.show_day(12)
 	building.show_condition(Building.Condition.BOARDED)
 	building.switch_power(false)
 	_check_roof_ownership(t, scene)
@@ -242,17 +240,15 @@ func _test_residency_follows_the_view(t: TestRunner, seed_value: int) -> void:
 		await _run_the_city_clock(t, scene, Building.VENT_FRAME_INTERVAL * 1.25)
 		scene.scenery.update(target, true)
 		_check_roof_ownership(t, scene)
-	scene.poster_art.asked = 0
 	await _redraw(t, scene)
-	t.check(building.condition() == Building.Condition.BOARDED and building.neighbor_window_col() == 2
-			and scene.poster_art.asked > 0, "changes while unloaded survive reconstruction: boarded, the "
+	t.check(building.condition() == Building.Condition.BOARDED and building.neighbor_window_bay() == 2
+			and _fronts_of(building).pictures().any(_is_a_sheet), "changes while unloaded survive reconstruction: boarded, the "
 			+ "neighbor's window column, a sheet drawn")
 	# The power was switched off while the building stood loaded, and every eviction since leaves it
 	# off: lived in again (a boarded block draws no lit window whatever the power), no window is lit.
 	building.show_condition(Building.Condition.LIVED_IN)
 	await _redraw(t, scene)
-	var lit := [Building.WINDOW_LIT, Building.WINDOW_SHUTTERED_LIT, Building.WINDOW_TALL_LIT]
-	t.check(not _fronts_of(building).pictures().any(func(picture: StringName) -> bool: return picture in lit),
+	t.check(not _fronts_of(building).pictures().any(_is_lit),
 			"and the power switched off survives it: every window stays dark")
 	_check_coverage(t, scene, target)
 	scene.scenery.update(far, true)
@@ -268,7 +264,7 @@ func _test_residency_follows_the_view(t: TestRunner, seed_value: int) -> void:
 	var shore := _view(Vector2(map.world_size().x * 0.5, map.world_size().y + 100))
 	scene.scenery.update(shore, true)
 	var water_count := 0
-	for chunk: TileMapLayer in scene.ground.chunks().values():
+	for chunk: SceneryRegion in scene.ground.chunks().values():
 		for child in chunk.get_children():
 			if child is SceneryWater:
 				water_count += 1
@@ -387,19 +383,32 @@ func _rotors_of(building: Building) -> Array[SceneryLayer]:
 			rotors.append(object.rotor)
 	return rotors
 
-## The picture each wall cell's window shows, row-major: the style and which cells are lit in one list.
+## The picture each of the front's windows shows, in the order they are laid: what each room is and which are lit in one list.
 func _window_pictures(building: Building) -> Array[StringName]:
 	var pictures: Array[StringName] = []
-	for index in building.columns() * building.wall_tiles():
-		pictures.append(building.window_texture(index))
+	if not building.residence().is_resident():
+		return pictures
+	for laid in building.front().laid():
+		if String(laid.part().picture()).get_file().begins_with("window_"):
+			pictures.append(laid.part().picture())
 	return pictures
 
-## How many of the building's wall cells show a lit window.
+## Whether `picture` is a window with a light in it.
+static func _is_lit(picture: StringName) -> bool:
+	return String(picture).get_file().begins_with("window_lit") or String(picture).get_file().begins_with("window_tall_lit")
+
+static func _is_a_sheet(picture: StringName) -> bool:
+	return String(picture).get_file().begins_with("poster_")
+
+## The tile column of the first place a sheet may hang on `building`, or -1 for a front with none.
+static func _a_place_on(building: Building) -> int:
+	return building.sheet_places()[0].column() if not building.sheet_places().is_empty() else -1
+
+## How many of the building's windows are lit.
 func _lit_windows(building: Building) -> int:
-	var lit := [Building.WINDOW_LIT, Building.WINDOW_SHUTTERED_LIT, Building.WINDOW_TALL_LIT]
 	var count := 0
 	for picture in _window_pictures(building):
-		count += int(picture in lit)
+		count += int(_is_lit(picture))
 	return count
 
 ## The physics shape the building keeps for its complete collision, found among its children.
@@ -442,7 +451,6 @@ func _redraw(t: TestRunner, scene: Scene) -> void:
 ## and has lit windows with the power on, so the picture says the day and the power.
 func _check_what_the_front_is_told_survives_eviction(t: TestRunner, scene: Scene, far: Rect2) -> void:
 	var last := Tuning.RUN_LENGTH_DAYS
-	var lit := [Building.WINDOW_LIT, Building.WINDOW_SHUTTERED_LIT, Building.WINDOW_TALL_LIT]
 	for candidate in scene.buildings:
 		if candidate.district() != GameEnums.BlockPurpose.COMMERCIAL:
 			continue
@@ -456,8 +464,7 @@ func _check_what_the_front_is_told_survives_eviction(t: TestRunner, scene: Scene
 		candidate.show_day(last)
 		await _redraw(t, scene)
 		var on_the_last_day := _fronts_of(candidate).pictures()
-		if on_day_one == on_the_last_day or not on_the_last_day.any(
-				func(picture: StringName) -> bool: return picture in lit):
+		if on_day_one == on_the_last_day or not on_the_last_day.any(_is_lit):
 			continue
 		candidate.switch_power(false)
 		await _redraw(t, scene)
@@ -478,13 +485,14 @@ func _check_what_the_front_is_told_survives_eviction(t: TestRunner, scene: Scene
 		t.check(not candidate.residence().is_resident(), "the commercial front is unloaded when it is told")
 		candidate.show_day(last)
 		candidate.switch_power(false)
-		candidate.hand_over_posters({1: {"kind": 1, "tear": 0, "under": -1, "under_tear": 0, "side": 1}}, false)
-		scene.poster_art.asked = 0
+		candidate.hand_over_posters({_a_place_on(candidate): {"kind": 1, "tear": 0, "under": -1, "under_tear": 0, "side": 1}}, false)
 		scene.scenery.update(view, true)
 		await _redraw(t, scene)
-		t.check(_fronts_of(candidate).pictures() == in_the_dark,
+		var told := _fronts_of(candidate).pictures()
+		t.check(told.any(_is_a_sheet), "the sheet handed to it hangs on the rebuilt front")
+		told = told.filter(func(picture: StringName) -> bool: return not _is_a_sheet(picture))
+		t.check(told == in_the_dark,
 				"the day and the power told while unloaded show in the rebuilt front: last day, every window dark")
-		t.check(scene.poster_art.asked > 0, "and the sheets handed over while unloaded are drawn")
 		# The tint and the roof's extension handed while the front is unloaded show in the rebuilt front too.
 		var roof_cells_before := _painted_of(candidate, Building.ROOF).size()
 		var extension: Array[int] = []
@@ -495,7 +503,7 @@ func _check_what_the_front_is_told_survives_eviction(t: TestRunner, scene: Scene
 		candidate.extend_roof_over(extension)
 		scene.scenery.update(view, true)
 		await _redraw(t, scene)
-		var walls := _painted_of(candidate, Building.WALL)
+		var walls := _painted_of(candidate, CityKit.bricks().picture())
 		t.check(not walls.is_empty() and walls[0].colour == Palette.building_wall(7),
 				"the tint told while unloaded shows in the rebuilt front's walls")
 		t.check(_painted_of(candidate, Building.ROOF).size() == roof_cells_before + 2 * candidate.columns(),
@@ -521,7 +529,7 @@ func _use_mode(scene: Scene, mode: SceneryGround.Mode) -> void:
 func _ring_keys(scene: Scene, view: Rect2, count: int) -> Array[Vector2i]:
 	var keys: Array[Vector2i] = []
 	for candidate in scene.ground.keys_in(view.grow(SceneryResidency.LOAD_MARGIN)):
-		if view.grow(SceneryResidency.GUARD_MARGIN).intersects(SceneryGround.bounds(candidate)):
+		if view.grow(SceneryResidency.GUARD_MARGIN).intersects(SceneryGround.bounds(candidate, scene.map.grid())):
 			continue
 		if scene.ground.chunks().has(candidate):
 			scene.ground.release(candidate)
@@ -530,17 +538,16 @@ func _ring_keys(scene: Scene, view: Rect2, count: int) -> Array[Vector2i]:
 			break
 	return keys
 
-## What ALL and ONE build: the region as one layer, so one renderer quadrant and one water surface.
+## What ALL and ONE build: the region as one region, so one water surface.
 func _all_prepared(ground: SceneryGround, keys: Array[Vector2i]) -> bool:
 	return keys.all(func(key: Vector2i) -> bool: return ground.chunks().has(key))
 
 func _check_whole_layout(t: TestRunner, scene: Scene, key: Vector2i) -> void:
-	var layer: TileMapLayer = scene.ground.chunks()[key]
+	var layer: SceneryRegion = scene.ground.chunks()[key]
 	var surfaces := 0
 	for child in layer.get_children():
 		surfaces += int(child is SceneryWater)
-	t.check(layer.rendering_quadrant_size >= SceneryGround.CHUNK_TILES and surfaces <= 1,
-			"a whole-region mode builds one renderer quadrant and at most one water surface")
+	t.check(surfaces <= 1, "a whole-region mode builds at most one water surface")
 
 func _test_all_mode(t: TestRunner, seed_value: int) -> void:
 	var scene := _scene_for(t, seed_value)
@@ -718,7 +725,7 @@ func _test_pending(t: TestRunner, seed_value: int) -> void:
 		ground.release(key)
 	var used := GroundCells.used_cells(ground).size()
 	t.check(not ground.prepare_step(key), "one step leaves a ground region unfinished")
-	var layer: TileMapLayer = _unfinished_layer(ground, key)
+	var layer: SceneryRegion = _unfinished_layer(ground, key)
 	var identity := layer.get_instance_id()
 	t.check(not ground.chunks().has(key) and GroundCells.used_cells(ground).size() == used,
 			"unfinished ground is excluded from every resident-cell query")
@@ -752,7 +759,7 @@ func _test_pending(t: TestRunner, seed_value: int) -> void:
 	# Choose an actual load-ring region and remove it so ordinary maintenance must step it.
 	var view := scene.home_view()
 	for candidate in ground.keys_in(view.grow(SceneryResidency.LOAD_MARGIN)):
-		if view.grow(SceneryResidency.GUARD_MARGIN).intersects(SceneryGround.bounds(candidate)):
+		if view.grow(SceneryResidency.GUARD_MARGIN).intersects(SceneryGround.bounds(candidate, scene.map.grid())):
 			continue
 		if ground.chunks().has(candidate):
 			ground.release(candidate)
@@ -768,7 +775,7 @@ func _test_pending(t: TestRunner, seed_value: int) -> void:
 				"repeated updates in one process frame cannot drain the ground job")
 		var away := view
 		# Put this candidate between the load and retention boundaries, while preserving size.
-		away.position.x = SceneryGround.bounds(key).end.x + SceneryResidency.LOAD_MARGIN + 1
+		away.position.x = SceneryGround.bounds(key, scene.map.grid()).end.x + SceneryResidency.LOAD_MARGIN + 1
 		scene.scenery.use_view(away)
 		scene.scenery.update(away)
 		t.check(ground.pending().has(key) and _step_of(ground, key) == progress \
@@ -781,7 +788,7 @@ func _test_pending(t: TestRunner, seed_value: int) -> void:
 				"canceling a job cannot bypass its region's process-frame step fence")
 	# The destination is pending when the camera arrives, which is the state a half-built region
 	# must not be drawn in: the relocation finishes that same layer rather than skipping it.
-	var destination := Rect2(SceneryGround.bounds(key).get_center() - view.size / 2, view.size)
+	var destination := Rect2(SceneryGround.bounds(key, scene.map.grid()).get_center() - view.size / 2, view.size)
 	ground.prepare_step(key)
 	layer = _unfinished_layer(ground, key)
 	scene.scenery.update(destination, true)
@@ -810,13 +817,13 @@ func _test_pending(t: TestRunner, seed_value: int) -> void:
 	_free(scene)
 
 ## The layer the ground holds for the resident region `key`.
-func _resident_layer(ground: SceneryGround, key: Vector2i) -> TileMapLayer:
+func _resident_layer(ground: SceneryGround, key: Vector2i) -> SceneryRegion:
 	return ground.chunks()[key]
 
 ## The layer the ground holds for the unfinished region `key`.
-func _unfinished_layer(ground: SceneryGround, key: Vector2i) -> TileMapLayer:
+func _unfinished_layer(ground: SceneryGround, key: Vector2i) -> SceneryRegion:
 	var job: Dictionary = ground.pending()[key]
-	return job.layer
+	return job.region
 
 ## How many steps the ground has taken of the unfinished region `key`.
 func _step_of(ground: SceneryGround, key: Vector2i) -> int:
@@ -854,8 +861,8 @@ func _check_chunk(t: TestRunner, scene: Scene, key: Vector2i) -> void:
 							"completed region preserves seeded atlas selection")
 
 func _check_coverage(t: TestRunner, scene: Scene, view: Rect2) -> void:
-	var lo := Vector2i((view.position / Tuning.TILE_SIZE).floor())
-	var hi := Vector2i((view.end / Tuning.TILE_SIZE).ceil())
+	var lo := scene.map.grid().tile_at(view.position)
+	var hi := scene.map.grid().tile_at(view.end) + Vector2i.ONE
 	var wrong := 0
 	var checked := 0
 	for y in range(lo.y, hi.y):
@@ -872,30 +879,31 @@ func _check_coverage(t: TestRunner, scene: Scene, view: Rect2) -> void:
 		if building.residence().bounds().intersects(view):
 			t.check(building.residence().is_resident(), "every intersecting building is prepared")
 
-## **A crane's tower is resident while only its top is in the view.** The tower stands a closure's
-## height and more over its feet (`ClosureMarker.tower_rect()`), and the closed street is read from
-## the next street north by that top alone, so a residency that judged the piece by its feet would
-## leave the one part that matters undrawn. A view far from it leaves it unprepared, so the check is
-## not true of everything.
-func _test_a_crane_tower_is_resident_while_only_its_top_is_in_view(t: TestRunner,
+## **A crane is resident while only the end of its arm is in the view.** The arm stands far over where the crane is sorted
+## (`StreetFillingSprite`), and the tank that hangs from it is all there (`CraneLoadSprite`), so a residency that judged either by
+## its feet would leave them undrawn. A view far from them leaves them unprepared, so the check is not true of everything.
+func _test_a_crane_is_resident_while_only_its_arm_is_in_view(t: TestRunner,
 		seed_value: int) -> void:
 	var scene := _scene_for(t, seed_value)
-	var tower := ClosureMarker.new()
-	tower.stand_as(ClosureMarker.Piece.TOWER, RoadClosure.Kind.CRANE, false)
-	tower.use_atlas(scene.atlas)
-	tower.position = scene.map.doorstep_world_position() + Vector2(0.0, 2400.0)
-	scene.entities.add_child(tower)
-	scene.scenery.register(tower.residence())
+	var middle := scene.map.doorstep_world_position() + Vector2(0.0, 2400.0)
+	var crane := StreetFilling.crane()
+	var truck := crane.pieces()[-1]
+	var sprites: Array[ScenerySprite] = [
+		StreetFillingSprite.new(crane, truck, false, scene.atlas, SceneryDrawer.new()),
+		CraneLoadSprite.new(CraneLoad.tank(), truck.foot(), Color.WHITE, 0.0, scene.atlas, SceneryDrawer.new(), DrawnView.new()),
+	]
+	for sprite in sprites:
+		sprite.position = middle + Vector2(0.0, truck.foot())
+		scene.entities.add_child(sprite)
+		scene.scenery.register(sprite.residence())
 	scene.scenery.update(scene.home_view(), true)
-	t.check(not tower.residence().is_resident(), "a tower far from the view is not resident")
-	var drawn := ClosureMarker.tower_rect(RoadClosure.Kind.CRANE)
-	drawn.position += tower.position
+	for sprite in sprites:
+		t.check(not sprite.residence().is_resident(), "a crane far from the view is not resident")
+	var top := middle.y - CraneLoad.tank().middle().y
 	var size := Tuning.VIEW_HALF_EXTENT * 2.0
-	var bottom := drawn.position.y + 24.0
-	var view := Rect2(Vector2(tower.position.x - size.x * 0.5, bottom - size.y), size)
-	t.check(view.intersects(drawn) and not view.has_point(tower.position)
-			and view.end.y < drawn.position.y + drawn.size.y * 0.5,
-			"the view holds the top of the tower and not its foot (%s, the tower %s)" % [view, drawn])
+	var view := Rect2(Vector2(middle.x - size.x * 0.5, top + 24.0 - size.y), size)
+	t.check(view.end.y < middle.y - 200.0, "the view holds the end of the arm and nothing of the street")
 	scene.scenery.update(view, true)
-	t.check(tower.residence().is_resident(), "the tower is resident with only its top in the view")
+	for sprite in sprites:
+		t.check(sprite.residence().is_resident(), "the crane is resident with only the end of its arm in the view")
 	_free(scene)

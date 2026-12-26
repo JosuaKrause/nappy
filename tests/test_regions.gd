@@ -12,7 +12,7 @@ extends RefCounted
 ## Alleys are not atoms here — see `RegionPlanner._union_atoms`'s own doc for why unioning one's
 ## two bordering streets chained most of the lattice into a single atom on six measured seeds — so
 ## this suite tests them as the second kind of crossing they are instead: the day's
-## `alley_doors`/`alley_walls` split, and the flood with exactly those alleys' mouths shut.
+## walled alleys, and the flood with exactly those alleys' mouths shut.
 
 const SEEDS := 6
 ## How many maps the sweeps that walk every day of a run (`_test_winnability_holds_with_the_
@@ -49,7 +49,7 @@ func _masts_of(map: CityMap) -> Array[MastSites.Site]:
 
 func run(t: TestRunner) -> void:
 	for i in SEEDS:
-		_maps.append(CityGenerator.generate(BASE_SEED + i * 137))
+		_maps.append(CityGenerator.generate(BASE_SEED + i * 137, Lattices.game()))
 	_test_partition_covers_every_real_junction(t)
 	_test_assignment_is_deterministic(t)
 	_test_calm_atoms_are_never_boundary(t)
@@ -65,12 +65,15 @@ func run(t: TestRunner) -> void:
 	_test_alley_wall_bodies_fit_their_own_mouth(t)
 	_test_the_main_road_is_never_walled(t)
 	_test_an_alley_mouth_stands_clear_of_a_main_road_door(t)
+	_test_an_alley_mouth_beside_a_gatehouse_stands_a_tile_deeper(t)
 	_test_winnability_holds_with_the_wall_standing(t)
 	_test_closures_and_seals_never_land_on_a_boundary(t)
 	_test_every_door_has_its_three_bodies(t)
 	_test_door_bodies_stand_on_their_own_ground(t)
 	_test_nothing_the_day_places_reaches_into_a_doors_gap(t)
 	_test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t)
+	_test_the_wall_and_the_doors_stand_by_the_bands_of_a_street_of_any_width(t)
+	_test_the_walls_road_body_spans_its_road(t)
 
 # ------------------------------------------------------------------------ setup ---
 
@@ -85,7 +88,7 @@ func _alley_wall_mouths(plan: RegionPlan) -> Dictionary[Rect2i, Array]:
 				plan.wall_plans()[first + i * 2 + 1]]
 	return mouths
 
-## Whether `body` stands in the mouth `SealPlanner.alley_mouth_body_rect()` gives an alley's end
+## Whether `body` stands in the mouth `SealPlanner.alley_mouth_wall()` gives an alley's end
 ## against `plan`'s doors: the check that `_alley_wall_mouths()` read the right plan entries back for
 ## that alley and end.
 func _stands_in_the_mouth(map: CityMap, plan: RegionPlan, body: EventPlan, rect: Rect2i,
@@ -93,19 +96,14 @@ func _stands_in_the_mouth(map: CityMap, plan: RegionPlan, body: EventPlan, rect:
 	return _mouth_body_world(map, plan, rect, at_start).grow(1.0).has_point(body.placed_at())
 
 ## The world rect an alley-mouth body stands in at one end of `rect`, clear of `plan`'s doors
-## (`SealPlanner.alley_mouth_body_rect()`): the alley's end row, or a tile deeper beside a
-## main-road door.
+## (`SealPlanner.alley_mouth_wall()`, which centres its body in it): the alley's end row, or a tile
+## deeper beside a main-road door.
 func _mouth_body_world(map: CityMap, plan: RegionPlan, rect: Rect2i, at_start: bool) -> Rect2:
-	return map.tile_rect_to_world(SealPlanner.alley_mouth_body_rect(map, rect,
-			rect.size.x < rect.size.y, at_start, _street_door_plans(plan)))
-
-## The plans of `plan`'s street doors alone, three to a door, which an alley's mouth body stands
-## clear of: the posts of an alley door come after them in `door_plans()` and are not what moves a
-## mouth.
-func _street_door_plans(plan: RegionPlan) -> Array[EventPlan]:
-	var street: Array[EventPlan] = []
-	street.assign(plan.door_plans().slice(0, plan.door_segments().size() * 3))
-	return street
+	var vertical := rect.size.x < rect.size.y
+	var size := map.tile_rect_to_world(SealPlanner.alley_mouth_rect(rect, vertical, at_start)).size
+	var centre := SealPlanner.alley_mouth_wall(map, rect, vertical, at_start,
+			Shipped.rows().by_id("roadblock"), plan.door_plans()).placed_at()
+	return Rect2(centre - size / 2.0, size)
 
 func _repaint_for(map: CityMap, day: int) -> void:
 	var state := CityState.new()
@@ -127,8 +125,8 @@ func _main_road_tiles(map: CityMap) -> Dictionary[Vector2i, bool]:
 	var blocked: Dictionary[Vector2i, bool] = {}
 	if map.main_road_corridor() < 0:
 		return blocked
-	var rect := Rect2i(Vector2i(map.main_road_corridor() * CityMap.period(), 0),
-			Vector2i(Tuning.STREET_WIDTH, map.size_in_tiles().y))
+	var rect := Rect2i(Vector2i(map.main_road_corridor() * Lattices.up().period(), 0),
+			Vector2i(Lattices.up().width(), map.size_in_tiles().y))
 	for tile in map.rect_tiles(rect):
 		blocked[tile] = true
 	return blocked
@@ -174,8 +172,6 @@ func _boundary_keys(plan: RegionPlan) -> Dictionary:
 	for segment in plan.door_segments():
 		keys[segment.key()] = true
 	for rect in plan.walled_alleys():
-		keys[rect.position] = true
-	for rect in plan.door_alleys():
 		keys[rect.position] = true
 	return keys
 
@@ -288,34 +284,48 @@ func _wall_at_a(map: CityMap, segment: StreetNetwork.Segment) -> bool:
 			< map.region_of_node(StreetNetwork.node_of(segment.b))
 	return map.wall_stands_at_a(segment.key(), default_at_a)
 
-## The check a segment-level rule cannot do: block every boundary segment's one-tile mouth strip
-## (`Segment.mouth_rect`, at whichever end `map.wall_stands_at_a()` names) and both mouths of every
-## alley the day's plan lists, then flood from a street in **every** region. Every real segment's
-## ground (`RegionPlanner.ground_region_of`, a boundary segment's **far** end) is reached from a
-## region's seed exactly when it belongs to that region, so a crossing alley the plan missed would
-## let one region's flood into another's and fail here, whichever two regions it joins. And each
-## listed alley's two ends lie in different regions' floods, so none is listed that does not cross.
-## A boundary segment's own walled mouth tiles are excluded from the per-tile check: they are
-## blocked ground, reached from neither side.
+## The check a segment-level rule cannot do: block every boundary segment's one-tile strip — a wall's where the day's
+## plan stands its bodies, which may be a few tiles in from its mouth (`SealPlanner.place_hard_on()`), and a door's on
+## its mouth, at whichever end `map.wall_stands_at_a()` names — and both mouths of every alley the plan lists, then flood
+## from a street in **every** region. Every real segment's ground (`RegionPlanner.ground_region_of`, a boundary segment's
+## **far** end) is reached from a region's seed exactly when it belongs to that region, but for the strip before a wall
+## that stands in from its mouth, which belongs to the near region. So a crossing alley the plan missed, or one that
+## opened before a wall, would let one region's flood into another's and fail here, whichever two regions it joins. And
+## each listed alley's two ends lie in different regions' floods, so none is listed that does not cross. A boundary
+## segment's own shut tiles are excluded from the per-tile check: they are blocked ground, reached from neither side.
 func _test_flood_matches_the_partition(t: TestRunner) -> void:
 	var checked_cells := 0
 	var listed_alleys := 0
+	var before_a_wall_tiles := 0
 	for map in _maps:
-		var blocked: Dictionary[Vector2i, bool] = {}
-		var wall_mouth_tiles: Dictionary[Vector2i, bool] = {}
-		for segment in RegionPlanner.boundary_segments(map):
-			var at_a := _wall_at_a(map, segment)
-			for tile in map.rect_tiles(segment.mouth_rect(at_a)):
-				blocked[tile] = true
-				wall_mouth_tiles[tile] = true
-		# Every alley that crosses between regions, door or wall, with both its mouths shut: the day's
-		# plan names them (`alley_doors` and `alley_walls`), and any other alley is left open.
 		var day := Tuning.REGION_WALL_FIRST_DAY
 		_repaint_for(map, day)
 		var plan := RegionPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day),
 				RouteTree.for_day(map, day, null))
+		var stood_in := _tiles_in_of_the_walls(map, plan)
+		var blocked: Dictionary[Vector2i, bool] = {}
+		var shut_tiles: Dictionary[Vector2i, bool] = {}
+		## The tiles before a wall that stands in from its mouth -> the near region, which walks them.
+		var before_a_wall: Dictionary[Vector2i, int] = {}
+		for segment in RegionPlanner.boundary_segments(map):
+			var at_a := _wall_at_a(map, segment)
+			var inward := Vector2i.RIGHT if segment.horizontal else Vector2i.DOWN
+			if not at_a:
+				inward = -inward
+			var mouth := segment.mouth_rect(at_a)
+			var tiles_in: int = stood_in.get(segment.key(), 0)
+			for tile in map.rect_tiles(Rect2i(mouth.position + inward * tiles_in, mouth.size)):
+				blocked[tile] = true
+				shut_tiles[tile] = true
+			var near := map.region_of_node(StreetNetwork.node_of(segment.a if at_a else segment.b))
+			for n in tiles_in:
+				for tile in map.rect_tiles(Rect2i(mouth.position + inward * n, mouth.size)):
+					before_a_wall[tile] = near
+		before_a_wall_tiles += before_a_wall.size()
+		# Every alley that crosses between regions, door or wall, with both its mouths shut: the day's
+		# plan names them (`RegionPlan.walled_alleys()`), and any other alley is left open.
 		var listed: Array[Rect2i] = []
-		listed.assign(plan.door_alleys() + plan.walled_alleys())
+		listed.assign(plan.walled_alleys())
 		for rect in listed:
 			var vertical := rect.size.x < rect.size.y
 			for at_start: bool in [true, false]:
@@ -343,14 +353,15 @@ func _test_flood_matches_the_partition(t: TestRunner) -> void:
 			if region < 0:
 				continue
 			for tile in map.rect_tiles(segment.tile_rect()):
-				if wall_mouth_tiles.has(tile):
+				if shut_tiles.has(tile):
 					continue
+				var walked_from: int = before_a_wall.get(tile, region)
 				for from_region: int in floods:
 					checked_cells += 1
 					var does_reach := grid.reaches(tile, blocked, floods[from_region])
-					t.check(does_reach == (from_region == region),
+					t.check(does_reach == (from_region == walked_from),
 							"seed %d: tile %s of region %d's street %s reached from region %d = %s"
-							% [map.city_seed(), tile, region, segment.key(), from_region, does_reach])
+							% [map.city_seed(), tile, walked_from, segment.key(), from_region, does_reach])
 		for rect in listed:
 			var ends := _alley_end_tiles(rect)
 			var regions: Array[int] = []
@@ -366,6 +377,20 @@ func _test_flood_matches_the_partition(t: TestRunner) -> void:
 					% [map.city_seed(), rect.position, regions[0], regions[1]])
 	t.check(checked_cells > 0, "there were cells to ask (%d)" % checked_cells)
 	t.check(listed_alleys > 0, "and listed alleys to ask about (%d)" % listed_alleys)
+	t.check(before_a_wall_tiles > 0, "and ground before a wall that stands in from its mouth (%d)" % before_a_wall_tiles)
+
+## How many tiles in from its mouth each street's wall of `plan` stands, by segment key: where its bodies are.
+func _tiles_in_of_the_walls(map: CityMap, plan: RegionPlan) -> Dictionary[Vector3i, int]:
+	var found: Dictionary[Vector3i, int] = {}
+	for segment: StreetNetwork.Segment in plan.wall_segments():
+		var mouth := segment.mouth_rect(_wall_at_a(map, segment))
+		var street := map.tile_rect_to_world(segment.tile_rect())
+		for body in plan.wall_plans():
+			if not street.has_point(body.placed_at()):
+				continue
+			var off := map.world_to_tile(body.placed_at()) - mouth.position
+			found[segment.key()] = absi(off.x if segment.horizontal else off.y)
+	return found
 
 ## The two tiles an alley's rect opens onto, one past each end of its length.
 func _alley_end_tiles(rect: Rect2i) -> Array[Vector2i]:
@@ -487,9 +512,8 @@ func _test_the_day_plan_shape(t: TestRunner) -> void:
 			"region had a door on %d of them (the tree crossing it, which the decree says wins)")
 			% [sampled_days, total_walls, total_doors, calmless_region_had_a_door])
 
-## A crossing alley (one whose two ends lie in different regions) is a door exactly when the tree uses
-## one of its own tiles, and a wall otherwise: every alley the day hands the events (`alley_doors`
-## and `alley_walls`) is a door on the day's tree or a wall off it. Which alleys are crossings at all
+## A crossing alley (one whose two ends lie in different regions) is a wall on every day the wall
+## stands, and the day's tree uses no tile of one, since no route goes through an alley. Which alleys are crossings at all
 ## is what `_test_flood_matches_the_partition` holds, by blocking exactly these alleys' mouths and
 ## flooding the ground. Also counts how many alleys the day lists, the measurement the coordinator
 ## asked the generation-time pass to report.
@@ -502,15 +526,7 @@ func _test_crossing_alleys_are_consistent(t: TestRunner) -> void:
 			var plan := RegionPlanner.plan_day(Shipped.rows(), map,
 					DaySpec.for_day(day), tree)
 			if day == Tuning.REGION_WALL_FIRST_DAY:
-				crossing_alleys += plan.door_alleys().size() + plan.walled_alleys().size()
-			for rect in plan.door_alleys():
-				var on_tree := false
-				for tile in map.rect_tiles(rect):
-					if not tree.branches_on(tile).is_empty():
-						on_tree = true
-						break
-				t.check(on_tree, "seed %d day %d: alley door %s is on the day's tree"
-						% [map.city_seed(), day, rect.position])
+				crossing_alleys += plan.walled_alleys().size()
 			for rect in plan.walled_alleys():
 				var on_tree := false
 				for tile in map.rect_tiles(rect):
@@ -521,7 +537,7 @@ func _test_crossing_alleys_are_consistent(t: TestRunner) -> void:
 						% [map.city_seed(), day, rect.position])
 	t.check(crossing_alleys > 0, "at least one alley crosses between regions (%d)" % crossing_alleys)
 	# Not a pass/fail bound — the measurement the coordinator asked for.
-	print("[test_regions] %d alleys are crossings, doors and walls, over %d maps"
+	print("[test_regions] %d alleys are crossings, each a wall, over %d maps"
 			% [crossing_alleys, _maps.size()])
 
 ## The wall's own mouth bodies never reach an alley's mouth tiles — the defect a midpoint band had
@@ -615,7 +631,7 @@ func _test_wall_crossing_posts_four_guards(t: TestRunner) -> void:
 ## the sign convention `RegionPlanner` reads out of `at_start`: the
 ## guard's own feet (`EventFootprints.guard_post_offset()`, at the mouth's own `runs_vertically()`
 ## reading) fall on the street side of the body's own mouth rect (`SealPlanner.
-## alley_mouth_body_rect()`, the alley's end row or a tile deeper beside a main-road door), outside
+## alley_mouth_wall()`, the alley's end row or a tile deeper beside a main-road door), outside
 ## the walled part of the alley, at both mouths.
 func _test_alley_wall_bodies_post_one_guard_each(t: TestRunner) -> void:
 	var checked := 0
@@ -668,7 +684,7 @@ func _test_alley_wall_bodies_post_one_guard_each(t: TestRunner) -> void:
 ## A crossing alley's own wall bodies draw and collide no wider than the alley's own paving — the
 ## defect `docs/playtests/PLAYTEST-57.md`, "Roofs" reported: a barrier band drawn over the roof
 ## edges of the lots either side of an alley mouth, because the wall's body kept the catalogue
-## `roadblock` row's own reach (`GroundShape.band(EventCatalogue.ROADBLOCK_REACH)`, 128px across)
+## `roadblock` row's own reach (a band of half its street less a sidewalk's, 128px across on a street of 192px)
 ## rather than the alley's own 64px width (`Tuning.ALLEY_WIDTH_TILES * Tuning.TILE_SIZE`).
 ## `RegionPlanner._alley_mouth_wall_body()` trims it to a point that draws and collides at exactly
 ## the alley's own width, so this checks the drawn extent (`2 * obstructs_within()`, what
@@ -816,8 +832,9 @@ func _test_closures_and_seals_never_land_on_a_boundary(t: TestRunner) -> void:
 ## *(inbox #1186 in gentle-owl: "traffic on the main road always needs to be able to go from the
 ## tunnel to the bridge unhindered")*. Over every wall day: every crossing of a region boundary on
 ## the spine is a door, whatever the tree says, never a wall; its gate lets the cars through
-## (`GateState.holds_cars()` false, the boom up from the morning); no wall body's circle reaches a
-## tile of the spine's carriageway, and no closure lands on the spine. The wall's bodies are every
+## (`GateState.holds_cars()` false, the boom up from the morning); no wall body's footprint, the tiles
+## its body covers as the day records them (`EventSpawner.footprint_of()`), is a tile of the spine's
+## carriageway, and no closure lands on the spine. The wall's bodies are every
 ## body of the region plan that closes ground, so with them a car meets nothing of the plan's
 ## anywhere along the main road.
 ##
@@ -863,7 +880,8 @@ func _test_the_main_road_is_never_walled(t: TestRunner) -> void:
 						% [map.city_seed(), day, segment.key()])
 			var covered: Dictionary[Vector2i, bool] = {}
 			for body in plan.wall_plans():
-				_add_circle(map, covered, body.placed_at(), body.obstructs_within())
+				for tile in EventSpawner.footprint_of(BodyStance.of_plan(map, body)):
+					covered[tile] = true
 			var on_the_road := 0
 			for tile in covered:
 				if carriageway.has(tile):
@@ -911,44 +929,32 @@ func _check_the_take_in(t: TestRunner, map: CityMap, day: int, plan: RegionPlan)
 				"seed %d day %d: no junction-box sidewalk tile is in reach of main-road door %s (%d)"
 				% [map.city_seed(), day, segment.key(), in_reach])
 
-## The 16 sidewalk tiles of the junction box at `junction`: the four 2x2 corners of its 6x6 tiles,
+## The sidewalk tiles of the junction box at `junction`: its four corners, a sidewalk wide each way,
 ## outside the two crossing carriageways.
 func _junction_box_sidewalk(junction: Vector2i) -> Array[Vector2i]:
-	var origin := junction * CityMap.period()
+	var origin := Lattices.game().box_origin(junction)
 	var found: Array[Vector2i] = []
-	for y in Tuning.STREET_WIDTH:
-		for x in Tuning.STREET_WIDTH:
-			if (x < 2 or x >= Tuning.STREET_WIDTH - 2) and (y < 2 or y >= Tuning.STREET_WIDTH - 2):
+	for y in Lattices.across().width():
+		for x in Lattices.up().width():
+			if not Lattices.up().is_road(x) and not Lattices.across().is_road(y):
 				found.append(origin + Vector2i(x, y))
 	return found
 
-## **No alley's mouth body overlaps a main-road door, and the alley is still reached through that
-## mouth** *(inbox #1186: "move it in so she doesn't accidentally trigger it")*. A main-road door's
-## gatehouses stand `RegionPlanner.MAIN_ROAD_DOOR_INSET` tiles in from the junction, where a
-## through-alley may open (`CityGenerator._alley_rect()`), so a body at that alley's mouth stands a
-## tile deeper (`SealPlanner.alley_mouth_body_rect()`). Over every wall day:
+## **No alley's mouth body overlaps a main-road door** *(inbox #1186: "move it in so she doesn't accidentally trigger
+## it")*, over `RULE_SEEDS` of the game's maps and every wall day:
 ##
-## - every through-alley's mouth, at the rect that function gives against the day's door plans,
-##   holds a body of `SealPlanner.ALLEY_MOUTH_BODY_REACH` clear of every main-road door body, whether
+## - every through-alley's mouth, where `SealPlanner.alley_mouth_wall()` stands its body against the day's door
+##   plans, holds a body of `SealPlanner.alley_mouth_body_reach()` clear of every main-road door body, whether
 ##   or not a wall or a seal lands there today;
-## - every body the region plan and the day's seals stand overlaps no main-road door body;
-## - each mouth that stands a tile deeper still has its end row reached from the street it opens on,
-##   with all of those bodies standing (`ReachabilityGrid`, the alley's other end shut).
+## - every body the region plan and the day's seals stand overlaps no main-road door body.
 ##
 ## **Two planners in one check, for a guarantee between them**: the region plan stands the doors and
 ## the alleys' walls, and the seal planner the alleys' seals, handed the doors' plans as the day
-## hands them. **Seeds with an alley opening beside a gatehouse**: `RULE_SEEDS` maps and generated
-## cities of 44595, 68352, 107947, 115866 and 147542, each found by scanning seeds for an alley end
-## row within the 64px two bodies of that size overlap at. A guard checks that some mouth stood
-## deeper.
+## hands them. No alley of these maps opens beside a gatehouse, since a house of four rows keeps each four rows from the
+## junction: the mouth that moves is `_test_an_alley_mouth_beside_a_gatehouse_stands_a_tile_deeper()`'s, on a map drawn to it.
 func _test_an_alley_mouth_stands_clear_of_a_main_road_door(t: TestRunner) -> void:
-	var maps: Array[CityMap] = []
-	maps.assign(_maps.slice(0, RULE_SEEDS))
-	for seed_value: int in [44595, 68352, 107947, 115866, 147542]:
-		maps.append(MapCache.of(seed_value))
-	var mouths := 0
-	var deeper := 0
-	for map in maps:
+	var asked := 0
+	for map: CityMap in _maps.slice(0, RULE_SEEDS):
 		for day in range(Tuning.REGION_WALL_FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
 			_repaint_for(map, day)
 			var tree := RouteTree.for_day(map, day, null)
@@ -977,37 +983,59 @@ func _test_an_alley_mouth_stands_clear_of_a_main_road_door(t: TestRunner) -> voi
 							"seed %d day %d: %s at %s stands clear of the main-road door's %s at %s (%.0fpx)"
 							% [map.city_seed(), day, body.row_id(), body.placed_at(), door.row_id(),
 							door.placed_at(), apart])
-			var blocked: Dictionary[Vector2i, bool] = {}
-			for body in others:
-				_add_circle(map, blocked, body.placed_at(), body.obstructs_within())
-			for body in on_the_spine:
-				_add_circle(map, blocked, body.placed_at(), body.obstructs_within())
-			var grid: ReachabilityGrid = null
 			for rect in map.alley_lots():
 				if map.tile_at(rect.position) != GameEnums.TileType.ALLEY:
 					continue
 				var vertical := rect.size.x < rect.size.y
 				for at_start: bool in [true, false]:
-					mouths += 1
-					var stood := SealPlanner.alley_mouth_body_rect(map, rect, vertical, at_start,
-							_street_door_plans(plan))
-					var at := map.tile_rect_to_world(stood).get_center()
+					var at := _mouth_body_world(map, plan, rect, at_start).get_center()
 					for door in on_the_spine:
+						asked += 1
 						t.check(at.distance_to(door.placed_at())
-								>= door.obstructs_within() + SealPlanner.ALLEY_MOUTH_BODY_REACH,
+								>= door.obstructs_within() + SealPlanner.alley_mouth_body_reach(map.lattice(), vertical),
 								"seed %d day %d: alley %s's mouth body at %s stands clear of the main-road door's %s at %s"
 								% [map.city_seed(), day, rect, at, door.row_id(), door.placed_at()])
-					var end_row := SealPlanner.alley_mouth_rect(rect, vertical, at_start)
-					if stood == end_row:
-						continue
-					deeper += 1
-					if not grid:
-						grid = ReachabilityGrid.build(map)
-					t.check(_end_row_is_reached(map, grid, blocked, rect, vertical, at_start),
-							"seed %d day %d: alley %s's end row %s is reached from its street, its body a tile deeper"
-							% [map.city_seed(), day, rect, end_row.position])
-	t.check(deeper > 0, "some alley's mouth body stood a tile deeper beside a main-road door (%d of %d mouths)"
-			% [deeper, mouths])
+	t.check(asked > 0, "some alley's mouth was asked against a main-road door (%d)" % asked)
+
+## **An alley that opens beside a main-road door's gatehouse has its mouth's body a tile deeper, and its end row is
+## still reached from the street**, with the door standing and the alley's other end shut. The map is drawn to it: the
+## game's streets with houses of two rows, a size a run can be started on (`--house-rows 2`), a door on the main road
+## two tiles in from the junction, and an alley across the block beside it as many rows from the block's edge as such a
+## house is deep, the nearest the generator lays one (`CityGenerator._alley_rect()`). Its other end opens on a street
+## with no door, and that end's body stands in its end row.
+func _test_an_alley_mouth_beside_a_gatehouse_stands_a_tile_deeper(t: TestRunner) -> void:
+	var lattice := Lattices.housed(Lattices.game(), 2)
+	var map := SpanningStreets.map_of(lattice)
+	var segment := SpanningStreets.street_of(lattice, false)
+	map.lay_main_road(segment.a.x)
+	map.record_wall_ends({segment.key(): true})
+	var block := lattice.block_rect(Vector2i(1, 1))
+	map.fill_rect(block, GameEnums.TileType.BUILDING)
+	var alley := Rect2i(block.position + Vector2i(0, lattice.sizes().house_rows()),
+			Vector2i(block.size.x, Tuning.ALLEY_WIDTH_TILES))
+	map.fill_rect(alley, GameEnums.TileType.ALLEY)
+	map.add_alley(alley)
+	var plan := RegionPlan.new()
+	RegionPlanner.stand_door(EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice), map, segment, plan)
+	var doors := plan.door_plans()
+	var end_row := SealPlanner.alley_mouth_rect(alley, false, true)
+	var wall := Shipped.rows().by_id("roadblock")
+	var at := SealPlanner.alley_mouth_wall(map, alley, false, true, wall, doors).placed_at()
+	var deeper := map.tile_rect_to_world(Rect2i(end_row.position + Vector2i.RIGHT, end_row.size)).get_center()
+	t.check(at.is_equal_approx(deeper),
+			"the mouth's body beside the gatehouse stands a tile into the alley (%s for %s)" % [at, deeper])
+	var blocked: Dictionary[Vector2i, bool] = {}
+	for door in doors:
+		t.check(at.distance_to(door.placed_at())
+				>= door.obstructs_within() + SealPlanner.alley_mouth_body_reach(lattice, false),
+				"and clear of the door's %s (%.0fpx)" % [door.row_id(), at.distance_to(door.placed_at())])
+		_add_circle(map, blocked, door.placed_at(), door.obstructs_within())
+	_add_circle(map, blocked, at, SealPlanner.alley_mouth_body_reach(lattice, false))
+	t.check(_end_row_is_reached(map, ReachabilityGrid.build(map), blocked, alley, false, true),
+			"the end row it leaves open is reached from its street")
+	var far_end := map.tile_rect_to_world(SealPlanner.alley_mouth_rect(alley, false, false)).get_center()
+	t.check(SealPlanner.alley_mouth_wall(map, alley, false, false, wall, doors).placed_at().is_equal_approx(far_end),
+			"the end with no door beside it keeps its end row")
 
 ## Whether a flood from the sidewalks at both ends of the street an alley's mouth opens on reaches
 ## that mouth's end row, with `blocked` standing and the alley's other end shut.
@@ -1043,7 +1071,7 @@ static func _is_one_of(at: Vector2, points: Array[Vector2]) -> bool:
 # ------------------------------------------------------------------- the doors ---
 
 ## Every street door stands exactly three bodies — two `checkpoint_hut` and one `checkpoint_gate`
-## — at its own mouth; every alley door stands exactly two `checkpoint_post`, one at each mouth.
+## — at its own mouth, and no other body is a door's: no alley has a door, since no route goes through one.
 ## Also the measurement the report asked for: doors and bodies per sampled day.
 func _test_every_door_has_its_three_bodies(t: TestRunner) -> void:
 	var sampled := 0
@@ -1058,7 +1086,6 @@ func _test_every_door_has_its_three_bodies(t: TestRunner) -> void:
 			counts[body.row_id()] = counts.get(body.row_id(), 0) + 1
 		var huts: int = counts.get("checkpoint_hut", 0)
 		var gates: int = counts.get("checkpoint_gate", 0)
-		var posts: int = counts.get("checkpoint_post", 0)
 
 		t.check(huts == plan.door_segments().size() * 2,
 				"seed %d day %d: two huts per street door (%d doors, %d huts)"
@@ -1066,9 +1093,9 @@ func _test_every_door_has_its_three_bodies(t: TestRunner) -> void:
 		t.check(gates == plan.door_segments().size(),
 				"seed %d day %d: one gate per street door (%d doors, %d gates)"
 				% [map.city_seed(), day, plan.door_segments().size(), gates])
-		t.check(posts == plan.door_alleys().size() * 2,
-				"seed %d day %d: two posts per alley door (%d alley doors, %d posts)"
-				% [map.city_seed(), day, plan.door_alleys().size(), posts])
+		t.check(plan.door_plans().size() == huts + gates,
+				"seed %d day %d: every door body is a hut or a gate (%d of %d)"
+				% [map.city_seed(), day, huts + gates, plan.door_plans().size()])
 		t.check(plan.gate_states().size() == plan.door_segments().size(),
 				"seed %d day %d: one GateState per street door (%d doors, %d gates)"
 				% [map.city_seed(), day, plan.door_segments().size(),
@@ -1076,8 +1103,7 @@ func _test_every_door_has_its_three_bodies(t: TestRunner) -> void:
 	t.check(sampled > 0, "at least one (seed, day) pair was sampled (%d)" % sampled)
 
 ## No door body stands on tree ground other than the door's own segment: a street door's three
-## bodies land on tiles belonging to that segment and no other, and an alley door's two posts land
-## in that alley's own rect. The check a segment-level assertion alone cannot make — see
+## bodies land on tiles belonging to that segment and no other. The check a segment-level assertion alone cannot make — see
 ## `tests/test_regions.gd`, "The check a segment-level rule cannot do" — is that a body's own
 ## `obstructs_within()` circle never reaches a *different* boundary crossing's ground either.
 func _test_door_bodies_stand_on_their_own_ground(t: TestRunner) -> void:
@@ -1223,11 +1249,11 @@ func _test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t: 
 				continue
 			checked += 1
 			# The carriageway band on the cross-street axis: the middle of the street's own cross-section,
-			# with `Tuning.SIDEWALK_WIDTH` tiles of pavement on either side of it.
+			# with a sidewalk of pavement on either side of it.
+			var section := Lattices.game().streets(not segment.horizontal)
 			var across_low: float = (mouth.position.y if segment.horizontal else mouth.position.x) \
-					+ Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE
-			var road_width: float = (Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH) \
-					* Tuning.TILE_SIZE
+					+ section.sidewalk_px()
+			var road_width: float = section.road_px()
 			var across_high := across_low + road_width
 			var gate_across: float = gate.placed_at().y if segment.horizontal else gate.placed_at().x
 			var gate_along: float = gate.placed_at().x if segment.horizontal else gate.placed_at().y
@@ -1241,3 +1267,87 @@ func _test_a_street_doors_gate_stands_level_with_its_huts_on_the_carriageway(t: 
 					% [map.city_seed(), day] + "(%.1f in %.1f..%.1f)"
 					% [gate_across, across_low, across_high])
 	t.check(checked > 0, "at least one street door's gate was measured (%d)" % checked)
+
+## **The wall and a door stand one body on each sidewalk and one on the road, on a street of any width**,
+## whichever way it runs, on the streets of `SpanningStreets`' lattices (six, seven, eight and nine tiles of 32px, and the
+## widths the player chose):
+## the bodies are placed by the street's bands and not counted by a body's radius, which lays four on 224px
+## and puts a hut on the road. The road's wall body posts no guard, the sidewalks' keep theirs, a hut stands
+## on a sidewalk and the gate on the road, the boom reaches half the road either way, and a door leaves no
+## strip of 28px across the street that nothing covers, no more than the wall does
+## (`_test_the_walls_road_body_spans_its_road`, its widest seam in px). The ground is a hand-laid map of
+## each lattice, since the case is the street's width and no seed lays a street of every width.
+func _test_the_wall_and_the_doors_stand_by_the_bands_of_a_street_of_any_width(t: TestRunner) -> void:
+	for lattice in SpanningStreets.lattices():
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var map := SpanningStreets.map_of(lattice)
+		for horizontal: bool in [true, false]:
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			var section := segment.section()
+			var name := "a street of %d tiles running %s" % [section.width(),
+					"across the screen" if horizontal else "up it"]
+			var wall := SealPlanner.place_hard_on(rows, map, segment, "roadblock", true)
+			var plan := RegionPlan.new()
+			RegionPlanner.stand_door(rows, map, segment, plan)
+			var door := plan.door_plans()
+			t.check(wall.size() == 3 and door.size() == 3,
+					"%s: the wall stands three bodies (%d) and the door three (%d)" % [name, wall.size(), door.size()])
+			if wall.size() != 3 or door.size() != 3:
+				continue
+			for i in 3:
+				var at_wall := SpanningStreets.offset_across(map, segment, wall[i].placed_at())
+				var at_door := SpanningStreets.offset_across(map, segment, door[i].placed_at())
+				t.check(at_wall == at_door and section.is_road(at_wall) == (i == StreetSpread.ROAD),
+						"%s: body %d of the wall and of the door stand on the same tile, on the road only for the road's (%d, %d)"
+						% [name, i, at_wall, at_door])
+				var guards := wall[i].row().look().guard_sides().size()
+				t.check(guards == (0 if i == StreetSpread.ROAD else 2),
+						"%s: the wall's body %d posts %d guards" % [name, i, guards])
+				t.check(door[i].row_id() == ("checkpoint_gate" if i == StreetSpread.ROAD else "checkpoint_hut"),
+						"%s: the door's body %d is %s" % [name, i, door[i].row_id()])
+			t.check(is_equal_approx(door[StreetSpread.ROAD].obstructs_within(), section.road_px() * 0.5),
+					"%s: the boom reaches half the road either way (%.0f of %.0f)"
+					% [name, door[StreetSpread.ROAD].obstructs_within(), section.road_px()])
+			var gap := SpanningStreets.widest_gap(segment, SpanningStreets.reaches_of(map, segment, door))
+			t.check(gap < 28.0, "%s: the door leaves no strip of 28px across it (%.0f)" % [name, gap])
+
+## **The road's body of a region's wall is as long as its road and as deep as a tile's reach either way**, so
+## no strip she could walk through (28px) is left across a walled street and no alley's mouth is
+## covered, on every width of street of `SpanningStreets`' lattices. The numbers are worked out by hand
+## from each street's bands: the body reaches half its road; a sidewalk's body reaches 32px either way from
+## the middle of its sidewalk, so a sidewalk of 64px is covered whole, one of 72 leaves 4px at the
+## buildings and 4 at the curb, and one of 80 leaves 8 and 8. Its spine lies across the street and its
+## rounding, what it is deep, is 32px, so on every street the body is 64px deep along it.
+func _test_the_walls_road_body_spans_its_road(t: TestRunner) -> void:
+	# Each lattice's road and widest seam, for its street running up and then for the one running across.
+	var by_hand: Array[Array] = [
+		[Lattices.square_tiles(), 64.0, 0.0, 64.0, 0.0],
+		[Lattices.seven_up_six_across(8, 2), 96.0, 0.0, 64.0, 0.0],
+		[Lattices.nine_up_eight_across(8, 2), 160.0, 0.0, 128.0, 0.0],
+		[Lattices.the_players_streets(), 128.0, 8.0, 96.0, 4.0],
+	]
+	for row: Array in by_hand:
+		var lattice: StreetLattice = row[0]
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var map := SpanningStreets.map_of(lattice)
+		for horizontal: bool in [false, true]:
+			var road: float = row[3 if horizontal else 1]
+			var seam: float = row[4 if horizontal else 2]
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			var name := "a road of %.0fpx running %s" % [road, "across the screen" if horizontal else "up it"]
+			for at_a: bool in [true, false]:
+				var wall := SealPlanner.place_hard_on(rows, map, segment, "roadblock", at_a)
+				t.check(wall.size() == 3, "%s: the wall stands three bodies (%d)" % [name, wall.size()])
+				if wall.size() != 3:
+					continue
+				var pieces := BodyStance.of_plan(map, wall[StreetSpread.ROAD]).pieces()
+				t.check(pieces.size() == 1, "%s: the wall's road body is one piece (%d)" % [name, pieces.size()])
+				var shape := pieces[0].ground_shape()
+				t.close_to(shape.reach(), road * 0.5, "%s: the wall's road body reaches half the road" % name)
+				t.close_to(shape.rounding_radius(), 32.0, "%s: and is 64px deep along the street" % name)
+				t.check(absf(pieces[0].axis().dot(Vector2.RIGHT if horizontal else Vector2.DOWN)) < 0.001,
+						"%s: with its spine across the street (%s)" % [name, pieces[0].axis()])
+				for i: int in [0, 2]:
+					t.close_to(wall[i].obstructs_within(), 32.0, "%s: the sidewalk's body %d keeps its reach" % [name, i])
+				var gap := SpanningStreets.widest_gap(segment, SpanningStreets.reaches_of(map, segment, wall))
+				t.close_to(gap, seam, "%s: the widest strip left across the walled street" % name)

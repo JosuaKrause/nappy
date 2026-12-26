@@ -26,8 +26,22 @@ extends CanvasLayer
 ## cross-script enum is not the same type as itself as a parameter (the **godot** skill).
 signal continued(raised_in: int)
 signal restart_requested()
+## A screen was put up, one over another included, or dismissed: what `shows_a_loss()` answers may
+## have changed.
+signal screen_changed()
+
+## How dark the screen draws the world behind it, as the alpha of its dim: `DIM` for a won day's
+## screen, a brief and a won ending, `LOSS_DIM` for a loss's, which lets more through so that the
+## world is seen to be grey. `LOSS_DIM` still leaves each of the screen's small words 4.5 to 1 or
+## better over a world pixel that is pure white, the HUD's own lettering included.
+const DIM := 0.86
+const LOSS_DIM := 0.72
+## The black outline round a loss's red heading, in px: the dim alone does not set that red off
+## from a light wall or a crosswalk.
+const LOSS_HEADING_OUTLINE := 10
 
 @onready var _root: Control = $Root
+@onready var _dim: ColorRect = $Root/Dim
 @onready var _heading: Label = $Root/Center/Lines/Heading
 @onready var _title: Label = $Root/Center/Lines/Title
 ## Empty and hidden except on a day brief given a lost-day note (`SummaryModel.note_text()`) — the
@@ -86,7 +100,7 @@ func _ready() -> void:
 	_restart_caption.text = Texts.BUTTON_HOLD_TO_RESTART
 	# Coloured here rather than in the scene so `Palette` stays the one place a runtime colour is
 	# decided — which is what its own class comment asks for.
-	_heading.add_theme_color_override("font_color", Palette.GAME_OVER)
+	_heading.add_theme_color_override("font_outline_color", Color.BLACK)
 	_brief.add_theme_color_override("font_color", Palette.CHALK_DONE)
 	_refresh_buttons()
 	# Fires the instant the disc fills, not on release — see `ModeButton.hold_completed`'s own doc.
@@ -101,6 +115,10 @@ var _continue_shown := true
 
 ## The `RunFlow.Mode` the screen up was raised in, as an `int`, sent back with its continue.
 var _raised_in := 0
+
+## Whether the model the screen was last raised with is a loss's
+## (`SummaryModel.tells_of_a_loss()`).
+var _raised_for_a_loss := false
 
 ## Shown on every device — see `PauseScreen._refresh_buttons()`, the same split on the same
 ## question, now answered the same way here: one control scheme means the same buttons everywhere.
@@ -129,9 +147,16 @@ func _refresh_buttons() -> void:
 ## the continue/restart pair already says what a tap does.
 func show_summary(model: SummaryModel, raised_in: int) -> void:
 	_raised_in = raised_in
+	_raised_for_a_loss = model.tells_of_a_loss()
+	_dim.color.a = LOSS_DIM if _raised_for_a_loss else DIM
+	_heading.add_theme_color_override("font_color",
+			Palette.GAME_OVER_ON_GREY if _raised_for_a_loss else Palette.GAME_OVER)
+	_heading.add_theme_constant_override("outline_size",
+			LOSS_HEADING_OUTLINE if _raised_for_a_loss else 0)
 	_fill(model)
 	_continue_shown = model.offers_continue()
 	_present()
+	screen_changed.emit()
 
 ## **The title as this screen will show it, for the beat before it to put up in the same place**
 ## (`LossReason`): a layer saying the model's title in the title label's size, colour and line breaks,
@@ -185,9 +210,15 @@ func dismiss() -> void:
 	_root.hide()
 	get_tree().paused = false
 	_restart_button.cancel_hold()
+	screen_changed.emit()
 
 func is_showing() -> bool:
 	return _root.visible
+
+## Whether the screen up is a loss's: a lost day's or lost section's outcome screen, or
+## `GAME OVER`.
+func shows_a_loss() -> bool:
+	return is_showing() and _raised_for_a_loss
 
 ## Whether the screen's own layer is presenting rotated — computed fresh rather than pushed in
 ## from `main`, for the same reason `PauseScreen._wants_rotation()` is: `TouchControls` is the only

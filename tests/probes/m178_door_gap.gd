@@ -37,7 +37,7 @@ func run(_t: TestRunner) -> void:
 	var placed_before := 0
 	var placed_after := 0
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 977)
+		var map := CityGenerator.generate(BASE_SEED + i * 977, Lattices.game())
 		for day: int in _days():
 			var state := CityState.new()
 			state.begin_day(map.plans_by_block(), day)

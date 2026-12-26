@@ -8,26 +8,33 @@ extends RefCounted
 ## Each row's event drives along the heading asked about, a real instance stepped by hand over real
 ## frames and drawn through a recording drawer; the pictures' pixels are read off the baked pages.
 
+const BakedRegions := preload("res://tests/baked_regions.gd")
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
 const LongShadowPoints := preload("res://tests/long_shadow_points.gd")
 const STEP := 1.0 / 60.0
+## The pages of the rows drawn from a model as they drive.
+const PAGES: Dictionary[EventDef.Look, StringName] = {
+	EventDef.Look.POLICE_CAR: &"vehicle_police_car", EventDef.Look.FIRE_ENGINE: &"vehicle_fire_truck",
+}
 
 func run(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
-	atlas.acquire(EventPictures.ATLAS_GROUP)
-	var page := AtlasLibrary.new().page_image(EventPictures.ATLAS_GROUP)
+	for page_name: StringName in PAGES.values():
+		atlas.acquire(page_name)
 	var rows := _rows_with_a_model()
 	t.check(not rows.is_empty(), "some row is drawn from a model")
 	for def in rows:
+		var page := AtlasLibrary.new().page_image(PAGES[def.picture()])
 		_test_every_way_has_pictures_of_its_own(t, def)
 		_test_the_picture_decides_nothing_about_her_view(t, def)
 		await _test_each_heading_stands_its_own_pictures(t, def, atlas, page)
 		await _test_each_heading_casts_its_own_long_shadow(t, def, atlas)
 		await _test_the_shadow_stays_on_the_ground_under_a_risen_body(t, def, atlas)
 		await _test_polygon_shadows_fill_its_wheel_pairs(t, def)
-	atlas.release(EventPictures.ATLAS_GROUP)
+	for page_name: StringName in PAGES.values():
+		atlas.release(page_name)
 
 ## Each row of the catalogue whose look is drawn from a model.
 func _rows_with_a_model() -> Array[EventDef]:
@@ -67,28 +74,54 @@ func _stood(instance: EventInstance) -> Array[Dictionary]:
 func _southern_edge(def: EventDef, heading: Vector2) -> float:
 	if not def.drives():
 		return 0.0
-	return def.ground_shape().spine_half_length() * absf(heading.y) + def.ground_shape().rounding_radius()
+	return def.vehicle_ground().southern_reach(heading)
 
-## A body, a pair of wheels on its canvas and a shadow for each way, and no two ways share one, which
-## a mirrored half would.
+## A body, the pictures its wheels roll through on its canvas, and a shadow for each way, and no two
+## ways share one, which a mirrored half would. `pictures()` lists every one but the shadows.
 func _test_every_way_has_pictures_of_its_own(t: TestRunner, def: EventDef) -> void:
 	var modelled := EventPictures.modelled_vehicle(def.picture())
 	var table := AtlasTable.baked()
 	var named := {}
 	for sector in 8:
 		var body := StringName(modelled.body(sector))
-		var wheels := StringName(modelled.wheels(sector))
-		for picture: StringName in [body, wheels, modelled.shadow(sector)]:
-			named[picture] = true
-		t.check(table.group_of(body) == EventPictures.ATLAS_GROUP
-				and table.group_of(wheels) == EventPictures.ATLAS_GROUP,
-				"'%s' sector %d: the body and the wheels are on the events' page" % [def.id(), sector])
-		t.check(table.native_size(body) == table.native_size(wheels),
-				"'%s' sector %d: the wheels share the body's canvas" % [def.id(), sector])
-		t.check(table.group_of(modelled.shadow(sector)) == GroundShape.SHADOW_GROUP,
-				"'%s' sector %d: the shadow is on the shadow page" % [def.id(), sector])
-	t.check(named.size() == 24, "'%s' has three pictures for each of eight ways (%d)"
-			% [def.id(), named.size()])
+		named[body] = true
+		named[modelled.shadow(sector)] = true
+		t.check(table.group_of(body) == PAGES[def.picture()],
+				"'%s' sector %d: the body is on its page" % [def.id(), sector])
+		var steps := {}
+		for step in RollingWheels.PICTURES:
+			var wheels := StringName(modelled.wheels(sector, step * RollingWheels.STEP))
+			steps[wheels] = true
+			t.check(table.group_of(wheels) == PAGES[def.picture()]
+					and table.native_size(body) == table.native_size(wheels),
+					"'%s' sector %d: the wheels' step %d is on the same page and the body's canvas"
+					% [def.id(), sector, step])
+		t.check(steps.size() == (1 if sector in RollingWheels.SEEN_FROM_AN_END else RollingWheels.PICTURES),
+				"'%s' sector %d rolls through %d picture(s)" % [def.id(), sector, steps.size()])
+		named.merge(steps)
+		t.check(table.group_of(modelled.shadow(sector)) == PAGES[def.picture()],
+				"'%s' sector %d: the shadow is on the page of its pictures" % [def.id(), sector])
+	# Eight bodies, eight shadows, and the wheels: one picture from each end and three from the others.
+	t.check(named.size() == 36, "'%s' shares no picture between two ways (%d)" % [def.id(), named.size()])
+	# And its lamps: each that a way shows, on the same page, on a canvas as much wider either side as higher.
+	var lamps := {}
+	var shining := {}
+	for tenth in 40:
+		shining.merge(VehicleLamps.of(def.picture()).shining_at((tenth + 0.5) * 0.1))
+	for sector in 8:
+		for named_lamp: StringName in shining:
+			if not modelled.shows_lamp(sector, named_lamp):
+				continue
+			var lamp := StringName(modelled.lamp(sector, named_lamp))
+			lamps[lamp] = true
+			var grown := table.native_size(lamp) - table.native_size(StringName(modelled.body(sector)))
+			t.check(table.group_of(lamp) == PAGES[def.picture()] and grown.x == 2.0 * grown.y,
+					"'%s' sector %d: '%s' is on the page and lies on the body's foot" % [def.id(), sector, named_lamp])
+	var sitting := 0
+	for sector in 8:
+		sitting += modelled.people(sector).size()
+	t.check(modelled.pictures().size() == 28 + lamps.size() + sitting, "'%s' lists every one the street shows (%d)"
+			% [def.id(), modelled.pictures().size()])
 
 ## The box the game asks about, for a badge going off or an investigating car stopping in her view,
 ## is the size the vehicle says it stands at, whatever canvas its picture is drawn on: a roof drawn
@@ -118,8 +151,7 @@ func _test_each_heading_stands_its_own_pictures(t: TestRunner, def: EventDef, at
 			var lowest := -INF
 			for entry in stood:
 				var rect: Rect2 = entry.rect
-				var ink := page.get_region(AtlasTable.baked().region_rect(StringName(str(entry.picture)))) \
-						.get_used_rect()
+				var ink := BakedRegions.picture(page, StringName(str(entry.picture))).get_used_rect()
 				lowest = maxf(lowest, rect.position.y + ink.end.y)
 			var edge := _southern_edge(def, _heading(sector))
 			t.check(absf(lowest - edge) <= 1.0, "%s touches the ground on its body's southern edge (%.1f against %.1f)"
@@ -171,7 +203,7 @@ func _test_the_shadow_stays_on_the_ground_under_a_risen_body(t: TestRunner, def:
 	for i in 120:
 		instance.step(STEP)
 		await t.get_tree().process_frame
-		var lift := WheelBob.lift(instance.path_travelled()) if instance.gait_is_moving() else 0.0
+		var lift := RollingWheels.lift(instance.path_travelled()) if instance.gait_is_moving() else 0.0
 		var stood := _stood(instance)
 		if stood.size() != 2:
 			continue
@@ -190,7 +222,7 @@ func _test_the_shadow_stays_on_the_ground_under_a_risen_body(t: TestRunner, def:
 func _test_polygon_shadows_fill_its_wheel_pairs(t: TestRunner, def: EventDef) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.use_polygon_shadows(true)
-	atlas.acquire(EventPictures.ATLAS_GROUP)
+	atlas.acquire(PAGES[def.picture()])
 	var instance := await _driving(t, def, Vector2.RIGHT, atlas)
 	t.check(_shadow_of(instance) == null, "'%s' has no shadow node as polygons" % def.id())
 	t.check(DrawnEvent.drawer_of(instance).filled.size() >= 2 and _stood(instance).size() == 2,
@@ -198,4 +230,4 @@ func _test_polygon_shadows_fill_its_wheel_pairs(t: TestRunner, def: EventDef) ->
 			% [def.id(), DrawnEvent.drawer_of(instance).filled.size()])
 	t.check(instance.shadow_outlines(Vector2.ZERO).size() == 2, "and the debug view traces those")
 	instance.free()
-	atlas.release(EventPictures.ATLAS_GROUP)
+	atlas.release(PAGES[def.picture()])

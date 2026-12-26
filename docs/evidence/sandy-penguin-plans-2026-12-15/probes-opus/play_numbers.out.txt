@@ -1,0 +1,129 @@
+constants: WALK_SPEED 92.0, CAR_SPEED (130.0, 185.0), view half (320.0, 180.0), look-ahead 46.0 (x0.7 up)
+
+== today: block 8, street up 6, across 6
+  period across the map, px (walking east): 448
+  period down the map, px (walking north): 448
+  walk a block and a street east, s: 4.87
+  walk a block and a street north, s: 4.87
+  junctions passed a minute (mean of both): 12.32
+  screen in blocks (640x360 over a period's area): 1.15
+  next block seen from a box's middle, east (share of its length): 1.00
+  next block seen from a box's middle, north: 0.45
+  next box first in view, east: px into the block: 0
+  next box first in view, north: px into the block: 43.80
+  going round one block instead of along, extra s (2 periods, mean): 9.74
+  signal cycle, s (2 x 3 x travel, main road up): 17.07
+  main road green, s: 8.07
+  longest wait for the side green, s: 12.07
+  map in tiles (11 blocks): 160 x 160
+  map in px: 5120 x 5120
+  calm zone of 2x2 blocks, px across: 704
+  a median field (outer radius 120) across, share of a period: 0.54
+  home to nearest calm, median tiles (measured, streets 6): 45
+  home to nearest calm, s at WALK_SPEED: 15.65
+  home to second calm, median tiles: 54
+  home to second calm, s: 18.78
+  home to nearest calm, in periods: 3.21
+
+== plan Q (signed): block 8, street up 7, across 6
+  period across the map, px (walking east): 480   (x1.07 of today)
+  period down the map, px (walking north): 448   (x1.00 of today)
+  walk a block and a street east, s: 5.22   (x1.07 of today)
+  walk a block and a street north, s: 4.87   (x1.00 of today)
+  junctions passed a minute (mean of both): 11.90   (x0.97 of today)
+  screen in blocks (640x360 over a period's area): 1.07   (x0.93 of today)
+  next block seen from a box's middle, east (share of its length): 0.99   (x0.99 of today)
+  next block seen from a box's middle, north: 0.45   (x1.00 of today)
+  next box first in view, east: px into the block: 0
+  next box first in view, north: px into the block: 43.80   (x1.00 of today)
+  going round one block instead of along, extra s (2 periods, mean): 10.09   (x1.04 of today)
+  signal cycle, s (2 x 3 x travel, main road up): 17.07   (x1.00 of today)
+  main road green, s: 8.07   (x1.00 of today)
+  longest wait for the side green, s: 12.07   (x1.00 of today)
+  map in tiles (11 blocks): 172 x 160
+  map in px: 5504 x 5120
+  calm zone of 2x2 blocks, px across: 736   (x1.05 of today)
+  a median field (outer radius 120) across, share of a period: 0.52   (x0.97 of today)
+  home to nearest calm, median tiles (measured, streets 6): 45   (x1.00 of today)
+  home to nearest calm, s at WALK_SPEED: 15.65   (x1.00 of today)
+  home to second calm, median tiles: 54   (x1.00 of today)
+  home to second calm, s: 18.78   (x1.00 of today)
+  home to nearest calm, in periods: 3.21   (x1.00 of today)
+
+== blocks of 10: block 10, street up 7, across 6
+  period across the map, px (walking east): 544   (x1.21 of today)
+  period down the map, px (walking north): 512   (x1.14 of today)
+  walk a block and a street east, s: 5.91   (x1.21 of today)
+  walk a block and a street north, s: 5.57   (x1.14 of today)
+  junctions passed a minute (mean of both): 10.45   (x0.85 of today)
+  screen in blocks (640x360 over a period's area): 0.83   (x0.72 of today)
+  next block seen from a box's middle, east (share of its length): 0.79   (x0.79 of today)
+  next block seen from a box's middle, north: 0.36   (x0.80 of today)
+  next box first in view, east: px into the block: 0
+  next box first in view, north: px into the block: 107.80   (x2.46 of today)
+  going round one block instead of along, extra s (2 periods, mean): 11.48   (x1.18 of today)
+  signal cycle, s (2 x 3 x travel, main road up): 19.50   (x1.14 of today)
+  main road green, s: 10.50   (x1.30 of today)
+  longest wait for the side green, s: 14.50   (x1.20 of today)
+  map in tiles (11 blocks): 194 x 182
+  map in px: 6208 x 5824
+  calm zone of 2x2 blocks, px across: 864   (x1.23 of today)
+  a median field (outer radius 120) across, share of a period: 0.45   (x0.85 of today)
+
+== blocks of 12: block 12, street up 7, across 6
+  period across the map, px (walking east): 608   (x1.36 of today)
+  period down the map, px (walking north): 576   (x1.29 of today)
+  walk a block and a street east, s: 6.61   (x1.36 of today)
+  walk a block and a street north, s: 6.26   (x1.29 of today)
+  junctions passed a minute (mean of both): 9.32   (x0.76 of today)
+  screen in blocks (640x360 over a period's area): 0.66   (x0.57 of today)
+  next block seen from a box's middle, east (share of its length): 0.66   (x0.66 of today)
+  next block seen from a box's middle, north: 0.30   (x0.67 of today)
+  next box first in view, east: px into the block: 18.00
+  next box first in view, north: px into the block: 171.80   (x3.92 of today)
+  going round one block instead of along, extra s (2 periods, mean): 12.87   (x1.32 of today)
+  signal cycle, s (2 x 3 x travel, main road up): 21.94   (x1.29 of today)
+  main road green, s: 12.94   (x1.60 of today)
+  longest wait for the side green, s: 16.94   (x1.40 of today)
+  map in tiles (11 blocks): 216 x 204
+  map in px: 6912 x 6528
+  calm zone of 2x2 blocks, px across: 992   (x1.41 of today)
+  a median field (outer radius 120) across, share of a period: 0.41   (x0.76 of today)
+  home to nearest calm, median tiles (measured, streets 6): 55   (x1.22 of today)
+  home to nearest calm, s at WALK_SPEED: 19.13   (x1.22 of today)
+  home to second calm, median tiles: 68   (x1.26 of today)
+  home to second calm, s: 23.65   (x1.26 of today)
+  home to nearest calm, in periods: 3.06   (x0.95 of today)
+
+== blocks of 16: block 16, street up 7, across 6
+  period across the map, px (walking east): 736   (x1.64 of today)
+  period down the map, px (walking north): 704   (x1.57 of today)
+  walk a block and a street east, s: 8.00   (x1.64 of today)
+  walk a block and a street north, s: 7.65   (x1.57 of today)
+  junctions passed a minute (mean of both): 7.67   (x0.62 of today)
+  screen in blocks (640x360 over a period's area): 0.44   (x0.39 of today)
+  next block seen from a box's middle, east (share of its length): 0.50   (x0.50 of today)
+  next block seen from a box's middle, north: 0.23   (x0.50 of today)
+  next box first in view, east: px into the block: 146.00
+  next box first in view, north: px into the block: 299.80   (x6.84 of today)
+  going round one block instead of along, extra s (2 periods, mean): 15.65   (x1.61 of today)
+  signal cycle, s (2 x 3 x travel, main road up): 26.82   (x1.57 of today)
+  main road green, s: 17.82   (x2.21 of today)
+  longest wait for the side green, s: 21.82   (x1.81 of today)
+  map in tiles (11 blocks): 260 x 248
+  map in px: 8320 x 7936
+  calm zone of 2x2 blocks, px across: 1248   (x1.77 of today)
+  a median field (outer radius 120) across, share of a period: 0.33   (x0.62 of today)
+  home to nearest calm, median tiles (measured, streets 6): 65   (x1.44 of today)
+  home to nearest calm, s at WALK_SPEED: 22.61   (x1.44 of today)
+  home to second calm, median tiles: 82   (x1.52 of today)
+  home to second calm, s: 28.52   (x1.52 of today)
+  home to nearest calm, in periods: 2.95   (x0.92 of today)
+
+== what the camera's lead has to be to see the next box as today (blocks of 12, streets 7 up and 6 across)
+  east: the next box's near edge from a box's middle is 496; seen from the middle with a lead of 176 (today 46)
+  north, lead 32: next box first in view 172 px into the block, 45% of it (today 44, 17%); 148 px of the view behind her
+  north, lead 80: next box first in view 124 px into the block, 32% of it (today 44, 17%); 100 px of the view behind her
+  north, lead 120: next box first in view 84 px into the block, 22% of it (today 44, 17%); 60 px of the view behind her
+  north, lead 150: next box first in view 54 px into the block, 14% of it (today 44, 17%); 30 px of the view behind her
+  east, lead 176: 144 px of the view behind her (today 274)

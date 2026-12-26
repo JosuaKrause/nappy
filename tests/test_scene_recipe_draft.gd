@@ -19,16 +19,13 @@ extends RefCounted
 const SCENE := "res://scene-recipes/task-07-package.json"
 ## The day it is walked on.
 const DAY := 7
-## A mark she reads from beside it, at an alley's mouth of the context city, and the alley
-## behind it.
-const MOUTH := Vector2i(92, 69)
 
 ## The diagnostics a builder's answer carries.
 func _errors(result: Dictionary) -> Array[String]:
 	return result.errors
 
 func run(t: TestRunner) -> void:
-	var data: Dictionary = SceneRecipe.load_file(SCENE).data
+	var data: Dictionary = SceneRecipe.load_file(SCENE, Lattices.game()).data
 	_test_the_json_reads_back_as_written(t, data)
 	var built := RecipeCityBuilder.build(Shipped.rows(),
 			SceneRecipeDraft.base_of(data))
@@ -63,18 +60,32 @@ func _test_the_draft_takes_whole_streets(t: TestRunner, made: SceneWorld,
 	for tile in witness.rect_tiles(segment.tile_rect()):
 		whole = whole and (ground.has(tile) or not witness.is_walkable(tile))
 	for end: Vector2i in [segment.a, segment.b]:
-		var box := Rect2i(end * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+		var box := Lattices.game().box_rect(end)
 		for tile in witness.rect_tiles(box):
 			whole = whole and (ground.has(tile) or not witness.is_walkable(tile))
 	t.check(whole and not ground.is_empty(),
 			"a step on a street takes the whole street and the junction at each end")
-	var behind := MOUTH + Vector2i.UP * 4
+	var mouth := _a_mouth(witness)
+	t.check(mouth != Vector2i(-1, -1), "the context city has an alley that opens on a street below it")
+	if mouth == Vector2i(-1, -1):
+		return
+	var behind := mouth + Vector2i.UP * 4
 	var home := witness.world_to_tile(witness.doorstep_world_position())
-	var pinned := _listed(_drafted(made, data, [home], [witness.tile_to_world(MOUTH)]))
-	t.check(pinned.has(MOUTH) and not pinned.has(behind),
+	var pinned := _listed(_drafted(made, data, [home], [witness.tile_to_world(mouth)]))
+	t.check(pinned.has(mouth) and not pinned.has(behind),
 			"a pinned mark brings its own corner, not the alley behind it")
-	var walked := _listed(_drafted(made, data, [home, MOUTH], []))
+	var walked := _listed(_drafted(made, data, [home, mouth], []))
 	t.check(walked.has(behind), "walking in at the same mouth takes the whole alley behind it")
+
+## A mark she reads from beside it: the last tile of an alley of the context city that runs up the
+## screen and opens on a street below it, with five tiles of the alley behind it; (-1, -1) where the
+## city has none.
+func _a_mouth(witness: CityMap) -> Vector2i:
+	for alley in witness.alley_lots():
+		var mouth := Vector2i(alley.position.x, alley.end.y - 1)
+		if alley.size.y >= 5 and witness.is_street(mouth + Vector2i.DOWN):
+			return mouth
+	return Vector2i(-1, -1)
 
 ## The stretch a draft that walked `walked` (tiles, in order) and was pinned `pinned` (world
 ## points) composes for `data`'s recipe over `made`'s world, in a run of its own on `DAY`.

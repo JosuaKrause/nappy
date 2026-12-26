@@ -144,10 +144,10 @@ const TRAVEL_FACTOR := 1.5
 ## travel of its next tick is the last tick's and twice the growth beyond it, not the growth once.
 const GROWTH_WEIGHT := 2.0
 ## What a camera at rest can still move by on its next tick, which no earlier travel foretells: the
-## look-ahead's first step toward its lead (`Stroller.CAMERA_LOOK_AHEAD` at `Stroller.CAMERA_LOOK_AHEAD_EASE`
-## a second on a 30 Hz tick, 4.6 px) on her first step after `Stroller.reset_at()` put her down
+## look-ahead's first step toward its lead (`Tuning.CAMERA_LOOK_AHEAD` at `Stroller.CAMERA_LOOK_AHEAD_EASE`
+## a second on a 30 Hz tick, 6.2 px) on her first step after `Stroller.reset_at()` put her down
 ## standing, and when it comes back onto her after an ease.
-const MARGIN_FLOOR := 5.0
+const MARGIN_FLOOR := 6.5
 
 ## `visible_share()` for `rect` against what `look()` was last told.
 func share_of(rect: Rect2) -> float:
@@ -217,6 +217,25 @@ func _leaves_the_view(from: Vector2, direction: Vector2, box: Rect2, at_least: f
 ## How far past the edge "wholly out of sight" is, in world px: one, so a box whose edge would sit
 ## exactly on the view's edge is not shown by a rounding.
 const CLEAR_MARGIN := 1.0
+
+## **How far a thing goes along `way` (unit) from `from` before any of its `box` is in the view**, its box
+## relative to its feet: 0 where some of it is already, `INF` where its way passes the view by. Asked of a
+## view with no corners (what placement asks, `SpawnSiting.seen_from()`): a covered corner counts as view here.
+func comes_into_view_after(from: Vector2, way: Vector2, box: Rect2) -> float:
+	var low := _view.position - box.end
+	var high := _view.end - box.position
+	var enters := 0.0
+	var leaves := INF
+	for axis: int in [Vector2.AXIS_X, Vector2.AXIS_Y]:
+		if is_zero_approx(way[axis]):
+			if from[axis] <= low[axis] or from[axis] >= high[axis]:
+				return INF
+			continue
+		var to_low := (low[axis] - from[axis]) / way[axis]
+		var to_high := (high[axis] - from[axis]) / way[axis]
+		enters = maxf(enters, minf(to_low, to_high))
+		leaves = minf(leaves, maxf(to_low, to_high))
+	return enters if enters < leaves else INF
 
 static func _box_at(feet: Vector2, box: Rect2) -> Rect2:
 	if not box.has_area():

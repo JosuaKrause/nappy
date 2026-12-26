@@ -18,7 +18,7 @@ extends RefCounted
 ## her when it was laid, and how near her own later walk ever came to it; and whether it was ever
 ## inside her view (`Tuning.VIEW_HALF_EXTENT` round her, the player's unrotated screen). Of each van
 ## laid, too: whether any of what it draws (`EventFootprints.footprint_of()`) was in the camera's
-## view, led `Stroller.CAMERA_LOOK_AHEAD` along her heading, on the tick it was laid; whether its
+## view, led `Tuning.CAMERA_LOOK_AHEAD` along her heading, on the tick it was laid; whether its
 ## tile carries one of the day's routes (`Corridor.carries_a_route()`); and
 ## whether her later walk passed within its body and hers (`obstructs_within()` plus
 ## `Tuning.PLAYER_BODY_RADIUS`) of its feet — stood on the line she walked.
@@ -45,7 +45,7 @@ func _walk_a_day(t: TestRunner, seed_value: int, day: int, row: String) -> Strin
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(seed_value))
+	RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), day)
 	city.start_day(state, day, _rng(seed_value, day, "closures"))
@@ -162,7 +162,7 @@ class Walk extends RefCounted:
 				ahead_at_siting = van.placed_at().distance_to(player.global_position)
 				var box := EventFootprints.footprint_of(van.row())
 				var lead := Vector2(heading_at_siting.x, heading_at_siting.y * Stroller.OBLIQUE_Y) \
-						* Stroller.CAMERA_LOOK_AHEAD
+						* Tuning.CAMERA_LOOK_AHEAD
 				var view := Rect2(player.global_position + lead - Tuning.VIEW_HALF_EXTENT,
 						Tuning.VIEW_HALF_EXTENT * 2.0)
 				drawn_in_view_at_siting = view.intersects(Rect2(van.placed_at() + box.position,

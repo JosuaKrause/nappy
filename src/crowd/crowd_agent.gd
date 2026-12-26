@@ -12,13 +12,17 @@ extends LaneMover
 ## rim and the caret drawn on it, the jolt a contact or a horn leaves, and the drawing.
 
 ## Where a car's own caret sits, and how big it is. Matched to `EventInstance`'s so the two carets
-## are the same cue rather than two similar ones, but lower, because a car is 26px of sprite
-## against a standing figure's 46.
-const MARK_HEIGHT := 30.0
+## are the same cue rather than two similar ones; it is drawn over the car's roof (`CarLook.caret_height()`),
+## and `HIGHEST_MARK` is as high as that is for any heading.
 const MARK_WIDTH := 15.0
+const HIGHEST_MARK := 58.0
 
 ## The coat or paint colour, rolled from its look's palette as it is placed.
 var _colour := Color.WHITE
+
+## The colour `_dress()` rolled, which a look may dress the agent over (`AgentLook.paint()`) and which stays
+## underneath when it does.
+var _rolled := Color.WHITE
 
 ## What this agent is dressed in, the colour its picture is drawn in.
 func clothing_colour() -> Color:
@@ -64,8 +68,9 @@ var touching := false
 
 ## This body as a thing that charges the baby (`CrowdExcitement`): its field, the jolt a contact or
 ## a horn leaves and its share of the field, its clock, its ledger of what it has landed, its
-## projection and its caret's strength. `ExcitementHalo` tells it once a frame where she is, which
-## is the one channel that reaches every body in the crowd whether or not it is near a road.
+## projection and its caret's strength. `ExcitementHalo` tells it once a frame where she is, while it
+## can matter to her (`CrowdExcitement.has_anything_for()`), which is the one channel by which a body
+## in the crowd hears her, whether or not it is near a road.
 var _excitement := CrowdExcitement.new(self)
 
 ## The sector, flip and third term currently drawn, so a redraw only happens when one of them
@@ -85,6 +90,9 @@ var _was_marked := false
 ## True while what this agent shows is not being kept current because none of it can be on the
 ## screen (`CrowdView.drawn_box()`), so the first frame it is back in the box redraws it whatever the key says.
 var _picture_is_stale := false
+## Whether what this agent shows changes between two ticks and some of it may be seen, so that
+## `_process()` draws it anew in every drawn frame (`AgentLook.changes_between_ticks()`).
+var _drawn_every_frame := false
 
 ## The rim `ExcitementHalo` lights on this body (`SourceRim`), handed to its source: built on its
 ## first nonzero glow and given back once faded, so only the handful `ExcitementHalo.MAX_SOURCES`
@@ -95,12 +103,12 @@ var _rim := SourceRim.new(_build_rim)
 ## `end_the_frame()` asks `CrowdView.drawn_box()` about, its long shadow to the west and the south
 ## included, which is therefore there as the agent comes into view. `ENTRY_PICTURE_ROOM` either side, and
 ## above that a car's doubled caret at its tallest (`_draw_mark()`): the upper chevron's top stands
-## `MARK_HEIGHT + 10 + 1.65 × MARK_WIDTH` above the node, about 65px, with its outline's width on top.
-const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(MARK_HEIGHT + 10.0 + MARK_WIDTH * 1.65 + 4.0),
-		ENTRY_PICTURE_ROOM * 2.0, MARK_HEIGHT + 10.0 + MARK_WIDTH * 1.65 + 4.0 + ENTRY_PICTURE_ROOM)
+## `HIGHEST_MARK + 10 + 1.65 × MARK_WIDTH` above the node, about 93px, with its outline's width on top.
+const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(HIGHEST_MARK + 10.0 + MARK_WIDTH * 1.65 + 4.0),
+		ENTRY_PICTURE_ROOM * 2.0, HIGHEST_MARK + 10.0 + MARK_WIDTH * 1.65 + 4.0 + ENTRY_PICTURE_ROOM)
 
 ## Asks for a redraw when what this agent is showing has actually changed, and answers whether it
-## asked.
+## had to be redrawn for this tick.
 ##
 ## Moving a Node2D does not invalidate its draw list — the transform is applied when it is
 ## replayed — so an agent only redraws when its picture actually changes. At this population that
@@ -108,9 +116,12 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(MARK_HEIGHT + 10.0 + MARK_WIDT
 ##
 ## **And only while any of it can be on the screen** (`CrowdView.drawn_box()`, `DRAWN_REACH`). Most
 ## of the crowd is off screen, and those agents were most of the redraws and every car's caret
-## projection; the key is still kept every frame, so nothing about the picture's own state depends
-## on where the camera is, and an agent coming back into the box redraws once on that frame whatever
-## the key says.
+## projection. **Off the screen the key is not worked out**: only what the look's next picture goes by
+## is kept (`AgentLook.advance_unseen()`, `AgentLook.goes_unseen()`), so an agent coming back into the
+## box faces the way it would have, but for a tick now and then, and redraws once on that frame whatever
+## the key says. A walker's stride and what he does while he stands (`StandingMotion`) pause off the
+## screen: he goes on from where he was last seen, and one who has stopped since comes in with both feet
+## down, looking ahead.
 ##
 ## **A term missing from the key is a frozen picture rather than a crash**, the same rule
 ## `EventLook.redraw_if_the_picture_changed()` states for the catalogue's own gate — so the key
@@ -119,44 +130,59 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(MARK_HEIGHT + 10.0 + MARK_WIDT
 ## A car's third term is the step of its wheels with its body's bob instead, which moves once in eight
 ## pixels of road while nothing else about a car in a lane does.
 ## **A car's drawing also reads its live heading, twice**:
-## `CarLook.body_anchor()` registers the picture `26·|heading.y| + 14·|heading.x|` south of the
-## node, and `CarLook.cast_on()` lays the long shadow on that same line. Both are continuous through an arc
-## while the sector is not, so `CarLook.heading_key()` carries the live heading too. A key made only
-## of the quantised half leaves a car that has turned wearing the anchor it last
-## had at a sector boundary — up to 22.5 degrees back, which lands an east- or west-bound car's
+## `CarLook.body_anchor()` registers the picture on its nearest tire's ground line, 13.9 px south of the
+## node heading across the screen and 22.5 heading up it, and `CarLook.cast_on()` lays the long shadow on
+## that same line. Both are continuous through an arc while the sector is not, so `CarLook.heading_key()`
+## carries the live heading too. A key made only of the quantised half leaves a car that has turned wearing the
+## anchor it last had at a sector boundary — up to 22.5 degrees back, which lands an east- or west-bound car's
 ## picture about nine pixels south of its own body for the rest of its run in that lane — while
 ## `EntityHalo`, which re-traces the body every frame it is drawn, stands where the car belongs.
 ##
-## **It runs on the physics tick, at the end of the agent's step, and nothing of the crowd is left to
-## a drawn frame.** Everything the key reads (the velocity, the gait, the bob, the heading, the
+## **It runs on the physics tick, at the end of the agent's step, and next to nothing of the crowd is left
+## to a drawn frame.** Everything the key reads (the velocity, the gait, the bob, the heading, the
 ## excitement's caret) changes only on a tick, and an interpolated node replays the list it was last
 ## drawn with wherever the frame puts it, so a drawn frame between two ticks has nothing to redraw.
 ## The one thing that moves between ticks is the camera, and the drawn box's margin
-## (`DrawnView.MARGIN`, two tiles) is far wider than it moves in a tick. **The one exception is a
-## marked car's caret while its horn runs**, redrawn every drawn frame by `_process()`.
+## (`DrawnView.MARGIN`, two tiles) is far wider than it moves in a tick. **Two things are the exception,
+## and `_process()` redraws them in every drawn frame**: a marked car's caret while its horn runs, and
+## somebody walking on the screen, whose steps are more pictures than there are ticks
+## (`AgentLook.changes_between_ticks()`).
 ##
 ## Overrides LaneMover.end_the_frame.
 func end_the_frame(delta: float) -> bool:
 	# The clocks only a crowd member keeps, its excitement's clock and the seconds of agitation a
 	# contact or a horn left, run here because every tick that is not skipped ends here.
 	_excitement.advance(delta)
-	var picture := _look.picture(velocity())
-	var drawn_heading := _look.heading_key()
-	var changed := picture != _picture or drawn_heading != _drawn_heading
-	_picture = picture
-	_drawn_heading = drawn_heading
 	# Off screen nothing is redrawn and no caret is projected: the picture is left as it was, and
 	# the first frame any of it (`DRAWN_REACH`) is back inside the box the screen shows
 	# (`CrowdView.drawn_box()`) redraws it from what it is now, caret included, which is before the
 	# margin has let any of it onto the screen. An agent with no view, or out of the tree, is always
 	# drawn: a hand-built rig has no screen to be off.
-	if _view != null and is_inside_tree() \
-			and not _view.drawn_box().intersects(
-					Rect2(global_position + DRAWN_REACH.position, DRAWN_REACH.size)):
+	var has_a_screen := _view != null and is_inside_tree()
+	var covers := Rect2()
+	if has_a_screen:
+		covers = Rect2(global_position + DRAWN_REACH.position, DRAWN_REACH.size)
+	if has_a_screen and not _view.drawn_box().intersects(covers):
+		_look.goes_unseen()
 		_picture_is_stale = true
+		_drawn_every_frame = false
 		return false
-	if changed or _picture_is_stale:
-		_picture_is_stale = false
+	# Whoever may be seen takes the whole step, from the next tick on.
+	end_the_plan()
+	var picture := _look.picture(velocity())
+	var drawn_heading := _look.heading_key()
+	var changed := _picture_is_stale or picture != _picture or drawn_heading != _drawn_heading
+	_picture = picture
+	_drawn_heading = drawn_heading
+	_picture_is_stale = false
+	_drawn_every_frame = _look.changes_between_ticks() \
+			and (not has_a_screen or _view.shown_box().intersects(covers))
+	if _drawn_every_frame:
+		# Left to `_process()`, which runs after the tick and before anything is drawn: a redraw asked for
+		# here would be drawn at the end of the tick, and drawn over by that one.
+		set_process(true)
+		return changed
+	if changed:
 		# What this redraw puts up is the mark as it stands now — the same answer `_draw()` asks
 		# for, cached against the clock — so a mark that drops on the next frame is taken off.
 		_was_marked = _carets and _excitement.caret_strength() > 0
@@ -172,11 +198,15 @@ func end_the_frame(delta: float) -> bool:
 		return true
 	return false
 
-## The frames between two ticks of a marked car whose horn is still running: the caret's breathing
-## is redrawn at the screen's rate (`_draw_mark()`), the only crowd drawing that is. A car's bob
-## and the walkers' gait are drawn on the tick (30 times a second): redrawing every car on every
-## frame would cost the per-frame work the crowd's step on the tick gave up.
-##
+## Overrides LaneMover._is_unseen.
+func _is_unseen() -> bool:
+	return _picture_is_stale
+
+## Overrides LaneMover._ends_the_frame_unseen.
+func _ends_the_frame_unseen(delta: float, drawn: Rect2) -> bool:
+	_excitement.advance(delta)
+	return not drawn.intersects(Rect2(position + DRAWN_REACH.position, DRAWN_REACH.size))
+
 ## Overrides LaneMover._ready.
 func _ready() -> void:
 	super._ready()
@@ -185,9 +215,21 @@ func _ready() -> void:
 	if _shadow != null:
 		# `--skip crowd` measures a frame with the crowd's drawing gone, its shadows included.
 		_shadow.visible = not _skip_draw
+		if _shape != null:
+			_look.picture(velocity())
 		_cast_shadow()
 
+## Draws anew, at the screen's rate, what changes between two ticks: somebody walking on the screen, in the
+## picture of the step that belongs where the engine draws them now, their shadow with them; and a marked
+## car whose horn is still running, for its caret's breathing (`_draw_mark()`). Stops itself once there is
+## neither. A car's wheels and bob are drawn on the tick (30 times a second): redrawing every car on every
+## frame would cost the per-frame work the crowd's step on the tick gave up.
 func _process(_delta: float) -> void:
+	if _drawn_every_frame:
+		_look.show_between_ticks(DrawnStep.into_the_tick(self))
+		queue_redraw()
+		_cast_shadow()
+		return
 	if not _excitement.is_startled():
 		set_process(false)
 		return
@@ -226,6 +268,15 @@ var _atlas: AtlasLibrary
 func use_atlas(library: AtlasLibrary) -> void:
 	_atlas = library
 
+## Hands this agent where its world's frame stands over the street (`Overhangs`), as the crowd makes it. An agent
+## handed none draws its caret on its own canvas everywhere.
+func use_overhangs(over_the_street: Overhangs) -> void:
+	_overhangs = over_the_street
+
+var _overhangs: Overhangs = null
+## The node the caret is drawn on over the world's frame, made the first time it is needed.
+var _raised_mark: MarkNode = null
+
 ## The picture region `name` of the atlas this agent's look draws from.
 func picture_region(name: StringName) -> AtlasTexture:
 	return _atlas.region(name)
@@ -255,9 +306,15 @@ func _kind_installed() -> void:
 func restart_the_picture() -> void:
 	_look.restart()
 
+## A tick nobody saw it on is told apart (`AgentLook.advance_unseen()`): the flag is still up on the
+## tick it comes back on, and that tick's redraw follows.
+##
 ## Overrides LaneMover.advance_the_picture.
-func advance_the_picture(delta: float) -> void:
-	_look.advance(velocity(), delta)
+func advance_the_picture(covered: Vector2) -> void:
+	if _picture_is_stale:
+		_look.advance_unseen(covered)
+	else:
+		_look.advance(covered)
 
 ## The coat, or the paintwork. Authored near-white and multiplied, the same trick the buildings use,
 ## so a crowd is not one silhouette in one colour ninety times over.
@@ -265,10 +322,21 @@ func advance_the_picture(delta: float) -> void:
 ## Overrides LaneMover._dress.
 func _dress() -> void:
 	var palette := _look.palette()
-	_colour = palette[_rng.randi_range(0, palette.size() - 1)]
+	_rolled = palette[_rng.randi_range(0, palette.size() - 1)]
 	# Read and not drawn from: what the look picks by it moves no later draw of this agent's, so a
-	# day's crowd stands and walks where it would without it.
+	# day's crowd stands and walks where it would without it. The paint is rolled all the same, so a
+	# car that dresses as a taxi leaves every other draw of its seed where it was.
 	_look.dress(_rng.state)
+	_colour = _look.paint(_rolled)
+
+## The traffic brings the agent in again: a car is a taxi or not afresh, over the paint it rolled.
+##
+## Overrides LaneMover._come_in_anew.
+func _come_in_anew() -> void:
+	_look.come_in_anew(_rng.state)
+	_colour = _look.paint(_rolled)
+	# The key the redraw gate reads does not carry whether this is a taxi.
+	queue_redraw()
 
 ## Overrides LaneMover._entry_picture_clearance.
 func _entry_picture_clearance() -> float:
@@ -318,14 +386,41 @@ func _draw() -> void:
 	if _atlas != null and _atlas.draws_shadows_as_polygons() and shape().casts_a_shadow():
 		_draw_shadow_polygons()
 	var bob := _look.bob()
-	var lift := Transform2D(0.0, Vector2(0.0, bob))
-	Sprites.set_base_transform(self, lift)
-	draw_set_transform_matrix(lift)
-	_look.draw_body(self)
-	Sprites.set_base_transform(self, Transform2D.IDENTITY)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if _carets:
-		_draw_mark()
+	if bob == 0.0:
+		_look.draw_body(self)
+	else:
+		var lift := Transform2D(0.0, Vector2(0.0, bob))
+		Sprites.set_base_transform(self, lift)
+		draw_set_transform_matrix(lift)
+		_look.draw_body(self)
+		Sprites.set_base_transform(self, Transform2D.IDENTITY)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if _carets or _raised_mark != null:
+		_show_the_mark()
+
+## Draws the caret on this car, or has the node over the world's frame draw it where something of the frame
+## stands over the place it is drawn (`Overhangs`), so that nothing of the frame covers it. A car of which nothing is
+## out of the dark in there yet has none (`Overhangs.hides()`).
+func _show_the_mark() -> void:
+	var shown := _carets and _excitement.caret_strength() > 0 \
+			and not (_overhangs != null and _overhangs.hides(shape(), global_position, heading()))
+	var over := shown and _overhangs != null and _overhangs.near(global_position) \
+			and _overhangs.covers(_mark_room())
+	if over and _raised_mark == null:
+		_raised_mark = MarkNode.new(_draw_mark)
+		add_child(_raised_mark)
+		_raised_mark.lift(true)
+	if _raised_mark != null:
+		_raised_mark.visible = over
+		_raised_mark.queue_redraw()
+	if shown and not over:
+		_draw_mark(self)
+
+## The room the doubled caret takes at its tallest, in world px (`_draw_mark()`'s own arithmetic).
+func _mark_room() -> Rect2:
+	var top := _look.caret_height() + 10.0 + MARK_WIDTH * 1.65
+	var bottom := _look.caret_height() - MARK_WIDTH * 0.5
+	return Rect2(global_position + Vector2(-MARK_WIDTH, -top), Vector2(MARK_WIDTH * 2.0, top - bottom))
 
 ## The caret over a car, in the same two strengths `EventInstance` draws.
 ##
@@ -347,7 +442,9 @@ func _draw() -> void:
 ## the one thing a ring does that a discrete symbol does not get for free — and holds full size
 ## the rest of the time, since a projected approach with no jolt running has no envelope of its
 ## own to breathe with.
-func _draw_mark() -> void:
+##
+## Drawn on `canvas`: this body's own, or the node that carries it over the world's frame (`_show_the_mark()`).
+func _draw_mark(canvas: CanvasItem) -> void:
 	var strength := _excitement.caret_strength()
 	if strength <= 0:
 		return
@@ -360,9 +457,9 @@ func _draw_mark() -> void:
 	var swell := _excitement.jolt_swell_after(ahead)
 	set_process(_excitement.is_startled())
 	var scale := 0.55 + 0.45 * swell
-	var at := Vector2(0.0, -(MARK_HEIGHT + 10.0 * swell))
+	var at := Vector2(0.0, -(_look.caret_height() + 10.0 * swell))
 	var colour := Palette.MARK_LETHAL if strength == 2 else Palette.MARK_COSTLY
-	Sprites.draw_caret(self, at, MARK_WIDTH * scale, colour)
+	Sprites.draw_caret(canvas, at, MARK_WIDTH * scale, colour)
 	if strength == 2:
-		Sprites.draw_caret(self, at - Vector2(0.0, MARK_WIDTH * scale * 0.85),
+		Sprites.draw_caret(canvas, at - Vector2(0.0, MARK_WIDTH * scale * 0.85),
 				MARK_WIDTH * scale, colour)

@@ -28,8 +28,8 @@ const SALT := 9
 ## among, and a group's middle three tiles in (112px from the edge at the tile's centre) puts that
 ## whole disc inside the calm ground the unused-calm rule already refuses to every row, so a
 ## group refuses nothing that was not refused. **The park the opening shot shows, on the days it plays
-## one (`DaySpec.opens_on_a_shot()`), takes the least inset that still keeps the disc inside when its
-## lawn is all inside the deeper tiles** (a small park's middle is its playground),
+## one (`DaySpec.opens_on_a_shot()`), takes the least inset that still keeps the disc inside when it has
+## no lawn on the deeper tiles**,
 ## `SQUIRRELS_LEAST_INSET_TILES`: a group two tiles in stands 80px from the edge at the tile's
 ## centre, the disc's 64px inside it, so the guarantee of the calm ground holds, and the park the
 ## player is shown has its group *(inbox #2088 in freckled-owl)*. Every other park keeps the inset of
@@ -90,14 +90,51 @@ static func _on_the_lawns(def: EventDef, context: DawnContext) -> Array[EventPla
 		var lawn := _lawn_of(map, calm.rect_of(block), least)
 		if lawn.is_empty():
 			continue
-		var tile := lawn[mini(int(roll * lawn.size()), lawn.size() - 1)]
-		planned.append(EventPlan.new(def,
-				map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).get_center()))
+		var off_the_things := _off_the_parks_things(lawn, map, block)
+		var plan := _standing(def, map, off_the_things, roll)
+		if _takes_every_bench(plan, map.park_furniture(block)):
+			for offered: Array[Vector2i] in [off_the_things, lawn]:
+				var leaving: Array[Vector2i] = []
+				leaving.assign(offered.filter(func(tile: Vector2i) -> bool:
+					return not _takes_every_bench(_standing(def, map, [tile] as Array[Vector2i], 0.0), map.park_furniture(block))))
+				if not leaving.is_empty():
+					plan = _standing(def, map, leaving, roll)
+					break
+		planned.append(plan)
 	return planned
 
+## `def` at the middle of the one of `tiles` that `roll`, from 0 to 1, falls on.
+static func _standing(def: EventDef, map: CityMap, tiles: Array[Vector2i], roll: float) -> EventPlan:
+	return EventPlan.new(def, map.tile_rect_to_world(Rect2i(tiles[mini(int(roll * tiles.size()), tiles.size() - 1)], Vector2i.ONE)).get_center())
+
+## Whether the ground `plan`'s animals keep reaches every bench of `park`, so that nobody could sit there.
+static func _takes_every_bench(plan: EventPlan, park: ParkFurniture) -> bool:
+	if park == null or park.benches().is_empty():
+		return false
+	var kept := plan.flock_ground(EventPlan.AMBIENT_ROOM).grow(ParkFurniture.ROOM)
+	return park.benches().all(func(bench: ParkFurniture.Bench) -> bool: return bench.drawn().intersects(kept))
+
+## Those of `lawn` on the open lawn of the park at `block`, where nothing else stands (`ParkFurniture`); where none is, those no
+## path runs over and nothing stands on; and all of them where there is none of those either.
+static func _off_the_parks_things(lawn: Array[Vector2i], map: CityMap, block: Vector2i) -> Array[Vector2i]:
+	var park := map.park_furniture(block)
+	if park == null:
+		return lawn
+	var open: Array[Vector2i] = []
+	for tile in lawn:
+		if park.is_on_the_open_lawn(Rect2(map.tile_to_world(tile), Vector2.ZERO)):
+			open.append(tile)
+	if not open.is_empty():
+		return open
+	var free: Array[Vector2i] = []
+	for tile in lawn:
+		if park.is_free(map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))):
+			free.append(tile)
+	return free if not free.is_empty() else lawn
+
 ## **The tiles of `calm_ground` a group may stand on**, in the map's order: park grass that is open
-## ground (`CityMap.is_open()`, which leaves out a statue's or a fountain's footing), so neither a
-## playground nor a path, `SQUIRRELS_INSET_TILES` inside every edge of the calm ground, or where
+## ground (`CityMap.is_open()`, which leaves out a statue's or a fountain's footing), so no
+## playground, `SQUIRRELS_INSET_TILES` inside every edge of the calm ground, or where
 ## that leaves no grass, one tile less at a time down to `least` (the inset itself for a park with no
 ## fallback).
 static func _lawn_of(map: CityMap, calm_ground: Rect2i, least: int) -> Array[Vector2i]:

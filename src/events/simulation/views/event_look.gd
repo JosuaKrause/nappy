@@ -113,6 +113,8 @@ func redraw_if_the_picture_changed() -> bool:
 		move_nodes()
 		return false
 	_update_scenery()
+	_keep_the_mark_node()
+	_into_the_tick = DrawnStep.into_the_tick(event)
 	var key := _picture_key()
 	var changed := key != _picture or _picture_is_stale
 	_picture = key
@@ -120,8 +122,14 @@ func redraw_if_the_picture_changed() -> bool:
 	var asked := changed or _picture_never_settles()
 	if asked:
 		event.queue_redraw()
+		if _mark != null:
+			_mark.queue_redraw()
 	move_nodes(asked)
 	return asked
+
+## How far into the way from its last tick but one to its last the engine draws the event in this frame, 0 to
+## 1. Kept from the drawn frame's own ask, so that the halo and a lost day's copy show the step the body shows.
+var _into_the_tick := 1.0
 
 ## True while what the event shows is not being kept current because none of it can be on the
 ## screen, so the first drawn frame it is back in the box redraws it whatever the key says.
@@ -175,34 +183,23 @@ const SWELL_STEPS := 128.0
 ## instances on a day at most. A **firefight** is not one: its
 ## gunmen and their shadow stand still, and only the muzzle flashes, drawn on its slices' fronts,
 ## are redrawn on every drawn frame (`RankLook._update_scenery()`). A look whose own picture moves
-## in a way no key can name adds itself in its override (`FigureLook`'s
+## in a way no key can name adds itself in its override (`PursuerLook`'s man while he walks, `FigureLook`'s
 ## schoolchildren and street chase while they run, `FireLook`'s fire that burns where it stands).
 func _picture_never_settles() -> bool:
 	return not event.birds().is_empty()
 
-## Which of its two idle frames the event's own picture shows right now, for the key: false for a
-## look whose own canvas draws no idle frame. **Only the looks that actually read an idle timer
-## carry one.** `idle_is_stepping()` is a function of the clock alone and knows nothing about the
-## row asking, so handing it to every instance would flip every seal's key twice a second for an
-## animation it does not have — the gate would then be paying its whole cost and buying nothing. And
-## a frame its own moving layers show (`EventScenery`: the crash's smoke, the burst main's fountain,
-## a café sitter's lean, the busker's strum, a poster crew's brush) is left out too, since swapping
-## it redraws those layers and nothing of the owner's.
-func _idle_frame_in_key() -> bool:
-	return false
+## Whether the stride is in its stepping half, for the key (`gait_is_stepping()`). A look that draws
+## one picture through the whole stride leaves it out.
+func _stride_in_key() -> bool:
+	return gait_is_stepping()
 
 ## Which heading the next draw would pick the event's eight-view sector from.
 ##
-## Ordinarily `EventInstance.facing_now()`. Two exceptions. A robber who has not noticed her yet:
-## `PursuerLook._draw_robber()` picks his view from `robber_waiting_heading()` — her position,
-## whenever anything has told the event where she is and nothing built stands between them — rather
-## than from the alley he was
-## sited facing, so the key has to read the same thing or the one turn in the game that happens
-## without the body moving would never reach the screen. And a roadblock guard still standing at his
-## band, who is drawn facing out from his post (`RoadblockLook._drawn_heading()`).
+## Ordinarily `EventInstance.facing_now()`. Two exceptions, each its own look's: a robber who has not noticed
+## her yet watches her (`PursuerLook._drawn_heading()`), and a roadblock guard still standing at his band is
+## drawn facing out from his post (`RoadblockLook._drawn_heading()`). The key reads the same thing the drawing
+## does, or a turn that happens without the body moving would never reach the screen.
 func _drawn_heading() -> Vector2:
-	if _look.picture() == EventDef.Look.ROBBER and event.is_waiting():
-		return robber_waiting_heading()
 	return event.facing_now()
 
 ## Which pose `RankLook._draw_protest()` is standing its rank in: 0 for anything that is not a
@@ -228,34 +225,29 @@ func _picture_key() -> Vector4i:
 	# The caret's strength is cached against `age` and where she is
 	# (`ExcitementSource.caret_strength()`) and was already asked once per draw through
 	# `_wants_a_mark()`, so asking it here costs a frame exactly what it always cost.
-	var caret := event.source().caret_strength()
+	var caret := event.source().caret_strength() if _wants_a_mark() else 0
 	var picture := _look.picture()
 	var swell := 0.0
 	var flashed_off := false
 	if caret > 0:
 		swell = _share_of_its_peak_now()
 		flashed_off = _mark_is_flashed_off(event.is_telegraphing())
-	var idle := _idle_frame_in_key()
 	var flags := 0
 	flags = flags * 2 + (1 if event.is_gone() else 0)
-	flags = flags * 2 + (1 if EventFootprints.hidden_by_its_hold(event) else 0)
 	flags = flags * 2 + (1 if event.is_on_its_way_out() else 0)
-	flags = flags * 2 + (1 if gait_is_stepping() else 0)
-	# The normal dog alone tells its two steps apart (`EventPictures.dog_picture()`), so only its
-	# two looks carry the stride's half: every other family draws the same picture in both halves.
-	var three_pose_dog := picture in [EventDef.Look.DOG_WALKER, EventDef.Look.LOOSE_DOG]
-	flags = flags * 2 + (1 if three_pose_dog and gait_is_second_half() else 0)
+	flags = flags * 2 + (1 if _stride_in_key() else 0)
 	flags = flags * 2 + (1 if _heading_is_west() else 0)
 	flags = flags * 2 + (1 if event.is_telegraphing() else 0)
 	flags = flags * 2 + (1 if event.is_waiting() else 0)
 	flags = flags * 2 + (1 if event.is_chatting() else 0)
 	flags = flags * 2 + (1 if event.has_stopped_her() else 0)
 	flags = flags * 2 + (1 if event.is_its_guard_inside() else 0)
-	flags = flags * 2 + (1 if idle else 0)
 	flags = flags * 2 + (1 if event.is_raised() else 0)
 	flags = flags * 2 + (1 if event.is_its_guard_warning() else 0)
 	flags = flags * 2 + (1 if EventPictures.gate_runs_north_south(event.facing_now()) else 0)
 	flags = flags * 2 + (1 if flashed_off else 0)
+	# A caret raised over the world's frame is on its own node, so the event draws itself again without it.
+	flags = flags * 2 + (1 if _mark_is_over else 0)
 	# A man holding a passer-by is drawn gripping them, with them beside him (`PursuerLook`).
 	flags = flags * 2 + (1 if event.is_holding_someone() else 0)
 	# A mast's lamp and arcs (`FigureLook._draw_mast()`): amber in the telegraph that opens every
@@ -270,6 +262,8 @@ func _picture_key() -> Vector4i:
 	# crosses into another sector. Whole degrees, above the protest's own poses.
 	var turn := posmod(roundi(rad_to_deg(event.facing_now().angle())),
 			360) if event.drives() else 0
+	# The lamps a car on a call has on, below everything of the ground it covers.
+	flags = flags * LAMPS_STEP + _lamps_in_key()
 	var beside := _beside_the_figure(EventPictures.EIGHT_VIEW_BY_SECTOR[sector],
 			EightDirection.is_mirrored(sector))
 	return Vector4i(
@@ -285,14 +279,22 @@ func _picture_key() -> Vector4i:
 func _beside_the_figure(_view: String, _mirrored: bool) -> int:
 	return 0
 
+## Which of its lamps' drawings a vehicle shows now, for the key, below `LAMPS_STEP`: 0 for every look
+## with no lamp on.
+func _lamps_in_key() -> int:
+	return 0
+
 ## What the ground the event has covered has brought its figure to, for the key: the lift of its bob, in
-## `BOB_STEPS_PER_PX`. A look whose figure walks in pictures answers which of them it is in.
+## `BOB_STEPS_PER_PX`. A look whose figure walks in pictures answers which of them it is in, and one
+## whose wheels roll the drawing those owe (`EventVehicleLook`).
 func _step_in_key() -> int:
 	return roundi(current_bob() * BOB_STEPS_PER_PX)
 
 ## What one step of `_beside_the_figure()` is worth in the key's `y`: above the largest `turn`
 ## (359 * 320) plus the sector, the caret and the protest pose below it.
 const BESIDE_STEP := 131072
+## How many drawings of its lamps the key tells apart (`_lamps_in_key()`).
+const LAMPS_STEP := 64
 
 ## The whole frame on the event's own canvas: the body, lifted by its bob, and the caret over it,
 ## unless a node of the look's own carries the caret over what stands on the event
@@ -322,24 +324,63 @@ func draw() -> void:
 
 ## Gives the event its shadow node, once, when it is made: the shadow of what it draws on its own
 ## canvas is drawn from the shadow page by this child, each draw putting down what it casts
-## (`_draw_body_shadow()`, `_draw_shadow()`). Not for a drawing on another node of the look's own
-## (a slice, the band, the far guard), which fills its polygons itself.
+## (`_draw_body_shadow()`, `_draw_shadow()`). Not for a drawing on another node of the look's own:
+## a slice fills its polygons itself, and a guard standing in the street (`RoadblockLook`) has a
+## shadow node of its own.
 func stand_its_shadow() -> void:
 	if _shadow == null:
 		_shadow = _drawer.shadow_under(event)
 
-## Whether nothing of the event is drawn this frame: under `--skip events`, once it is gone, and
-## while its hold hides it. `--skip events` answers before anything else is asked, so a frame
-## under the flag differs from an ordinary one by drawing alone — the excitement field, the
+## Whether nothing of the event is drawn this frame: under `--skip events`, and once it is gone.
+## `--skip events` answers before anything else is asked, so a frame under the flag differs from an ordinary one by drawing alone — the excitement field, the
 ## telegraph and everything else `EventInstance` does keep running.
 func _draws_nothing_now() -> bool:
-	return _skip_draw or event.is_gone() or EventFootprints.hidden_by_its_hold(event)
+	return _skip_draw or event.is_gone()
 
-## Whether the caret is drawn on a node of the look's own rather than on the event's canvas: a
-## figure whose parts stand as children of the event would otherwise paint over it
-## (`FigureLook`). None here.
+## The node the caret is drawn on instead of the event's canvas, or null while the event draws it itself.
+var _mark: MarkNode = null
+## Whether something of the world's frame stands over the caret where the event is now (`Overhangs`).
+var _mark_is_over := false
+## Whether nothing of the event can be seen where it is now, in the dark of the tunnel (`Overhangs.hides()`).
+var _is_hidden := false
+
+## Whether the caret is drawn on a node of the look's own rather than on the event's canvas.
 func _mark_has_its_own_node() -> bool:
-	return false
+	return _mark != null
+
+## Whether the caret wants a node of its own: while it is over the world's frame.
+func _wants_a_mark_node() -> bool:
+	return _mark_is_over
+
+## Makes, raises or lets go of the node the caret is drawn on, for where the event stands now.
+func _keep_the_mark_node() -> void:
+	var overhangs := event.overhangs()
+	_is_hidden = overhangs != null and overhangs.hides(event.ground_shape(), event.global_position, event.solid_axis())
+	_mark_is_over = overhangs != null and _is_under_one_of(overhangs)
+	if not _wants_a_mark_node():
+		if _mark != null:
+			_mark.queue_free()
+			_mark = null
+		return
+	if _mark == null:
+		_mark = MarkNode.new(draw_the_mark)
+		event.add_child(_mark)
+		_mark.queue_redraw()
+	_mark.lift(_mark_is_over)
+
+## Whether one of `overhangs` stands over where the caret would be drawn.
+func _is_under_one_of(overhangs: Overhangs) -> bool:
+	if not overhangs.near(event.global_position):
+		return false
+	var room := EventPictures.largest_mark_rect()
+	room.position += event.global_position + Vector2(0.0, _picture_drop_now())
+	return overhangs.covers(room)
+
+## The caret on `canvas`, the node that carries it (`MarkNode`), as `draw()` would have put it on the event's
+## own canvas, and nothing on a frame that draws nothing of the event.
+func draw_the_mark(canvas: CanvasItem) -> void:
+	if not _draws_nothing_now():
+		_draw_mark(canvas)
 
 ## **A moving event has to look like it is moving.** Without a gait a dog walker at 32px/s — a
 ## tile a second, against the player's three — slides along without a leg moving and reads as
@@ -355,7 +396,8 @@ func _mark_has_its_own_node() -> bool:
 ## **A vehicle rolls rather than strides**: one that `EventPictures.rolls_on_its_wheels()` rides
 ## `WheelBob.lift()` over the ground it has covered while it is covering any, about a pixel on the
 ## body alone — see `_draw_eight_view()` for the wheels it leaves on the ground — and sits still the
-## tick it stops.
+## tick it stops. One rendered from a model rides that bob on the steps of its wheels
+## (`EventVehicleLook.current_bob()`).
 func current_bob() -> float:
 	if EventPictures.rolls_on_its_wheels(_look.picture()):
 		return WheelBob.lift(event.path_travelled()) if event.gait_is_moving() else 0.0
@@ -376,17 +418,6 @@ func current_bob() -> float:
 ## calling it more than once — the main draw, then once per halo ring — always agrees with itself.
 func gait_is_stepping() -> bool:
 	return event.gait_is_moving() and sin(event.gait_phase() * 2.0) > 0.0
-
-## Whether the stride is in its second half — the half a stepping normal dog takes its opposite
-## step in (`EventPictures.dog_picture()`). `gait_is_stepping()` is true twice per turn of the
-## event's `gait_phase()`, once in
-## each half, so the two together split the turn into four equal beats: step, rest, opposite step,
-## rest, each `PI / 2 / GAIT_RATE` (17.5px) of ground. The dog therefore changes picture exactly
-## when the dog walker's own two frames swap, and a whole four-beat walk is 70px: a beat is 545ms
-## at the dog walker's 32px/s, close to the 450ms the pictures were reviewed at, and 132ms at the
-## loose dog's 132px/s, where the dog is running.
-func gait_is_second_half() -> bool:
-	return event.gait_phase() >= PI
 
 ## Whether the café sitters' or the busker's own idle frame is up right now: a plain 50/50 split of
 ## `period` seconds, offset per event by `idle_offset()` so two placed the same day do not
@@ -439,24 +470,47 @@ func _put_down_shadow(canvas: CanvasItem, ovals: Array[Rect2],
 	for outline in polygons:
 		_drawer.fill_shadow(canvas, outline)
 
-## Draws `figure` on `canvas` in `pose`, facing `sector` after `ground` px, with the ground he stands on at
-## `at`. **Never lifted by the event's bob**, which the canvas carries and this takes off again: his feet
+## The ground that picks `figure`'s picture in `pose` in this frame, for a man who is the event's own body: a
+## walk's is what he had covered where the engine draws him now, between his last two ticks, and every other
+## pose's what he has covered (`ModelledFigure.steps_between_ticks()`).
+func _ground_drawn(figure: ModelledFigure, pose: ModelledFigure.Pose) -> float:
+	var covered := event.path_travelled()
+	if not figure.steps_between_ticks(pose):
+		return covered
+	return DrawnStep.between_ticks(covered, event.covered_in_the_last_tick(), _into_the_tick)
+
+## Draws `figure` on `canvas` in `pose`, facing `sector` after `ground` px, with him at `at`, drawn from there
+## where his picture belongs (`ModelledFigure.off_his_ground()`). **Never lifted by the event's bob**, which the canvas carries and this takes off again: his feet
 ## are in his pictures.
+##
+## Where he stands, `stands` says how (`StandingMotion`); his long shadow is the plain stand's, whose feet are his.
 func _draw_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFigure.Pose,
-		sector: int, ground: float, at := Vector2.ZERO) -> void:
-	_drawer.stand(canvas, figure.picture(pose, sector, ground),
-			at - Vector2(0.0, current_bob()) + figure.foot())
+		sector: int, ground: float, at := Vector2.ZERO, stands: StandingMotion = null) -> void:
+	_drawer.stand(canvas, figure.picture(pose, sector, ground, stands),
+			at + figure.off_his_ground(pose, sector, ground) - Vector2(0.0, current_bob()) + figure.foot(),
+			Vector2.ZERO,
+			figure.is_mirrored(pose, sector))
+
+## The motion of one who stands in this event, with waits of his own: `which` tells apart the men of one event.
+func _motion_of(which: int) -> StandingMotion:
+	var motion := StandingMotion.new()
+	motion.take_seed(hash([event.idle_offset(), which]))
+	return motion
 
 ## The shadow of what `_draw_modelled()` draws: the long one rendered from the same model in the same pose,
 ## cast to the event's shadow node from the event's own canvas. Where the event has no node
-## (`--polygon-shadows`), its body shadow, since a rendered shadow is on the shadow page alone. Nothing on
-## any other canvas, as for every shadow (`_stands_on()`).
+## (`--polygon-shadows`), a shadow filled in its place, since a rendered shadow is on the shadow page alone: its
+## body's, or the disc of `radius` where he is not the event's own body. Nothing on any other canvas, as for
+## every shadow (`_stands_on()`).
 func _cast_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFigure.Pose,
-		sector: int, ground: float, at := Vector2.ZERO) -> void:
-	if _shadow == null:
+		sector: int, ground: float, at := Vector2.ZERO, radius := 0.0) -> void:
+	if _shadow != null:
+		if canvas == event:
+			figure.cast_on(_shadow, pose, sector, ground, at)
+	elif radius > 0.0:
+		_draw_shadow(canvas, at - Vector2(0.0, current_bob()), radius)
+	else:
 		_draw_body_shadow(canvas, at - Vector2(0.0, current_bob()))
-	elif canvas == event:
-		figure.cast_on(_shadow, pose, sector, ground, at)
 
 ## This row's own body shadow: one `GroundShape` shadow per solid piece, at the piece's own offset
 ## along the spread axis (the pieces of its stance, laid out once, and
@@ -471,12 +525,19 @@ func _cast_modelled(canvas: CanvasItem, figure: ModelledFigure, pose: ModelledFi
 func _draw_body_shadow(canvas: CanvasItem, origin := Vector2.ZERO) -> void:
 	_put_down_shadow(canvas, shadow_ovals(origin), shadow_polygons(origin))
 
-## The ground this row's body shadow covers with its node at `origin`, what `_draw_body_shadow()`
-## fills: one `GroundShape` outline per solid piece of its stance, none for a look that casts no
+## The ground this row's shadow covers with its node at `origin`: the long shadows its node casts where its
+## figures are drawn from a model (`_cast_modelled()`), and otherwise what `_draw_body_shadow()`
+## fills, one `GroundShape` outline per solid piece of its stance, none for a look that casts no
 ## shadow (`LookSpec.casts_a_shadow()`). Read by the debug view's shadow layer (`DebugLayers`,
 ## through `EventInstance.shadow_outlines()`) at the event's own position, so the layer and the
 ## shadow cannot disagree.
 func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
+	if _shadow != null and not EventPictures.modelled(_look.picture()).is_empty():
+		return _shadow.outlines(origin)
+	return _body_shadow_outlines(origin)
+
+## `shadow_outlines()` of its body alone, for a look whose figures cast theirs beside it.
+func _body_shadow_outlines(origin: Vector2) -> Array[PackedVector2Array]:
 	var outlines: Array[PackedVector2Array] = []
 	if not _look.casts_a_shadow():
 		return outlines
@@ -538,8 +599,11 @@ func _shadow_pieces() -> Array[StandingPiece]:
 ## beside a still mother; the halo reports what has landed from the moment she is in its field, and
 ## the caret marks what she can still change. The one exception is a pursuer whose catch is a stop (the
 ## man a patrol car lets out), whose stop is counted whole while he is about to land it.
+##
+## **And a thing nobody can see yet carries none**: a car on its way out of the tunnel has its caret from when its nose is
+## out of the dark (`Overhangs.hides()`).
 func _wants_a_mark() -> bool:
-	return event.source().caret_strength() > 0
+	return event.source().caret_strength() > 0 and not _is_hidden
 
 ## The share of its peak (`EventInstance.peak()`) the event emits right now, 0..1, or 1 for a row
 ## with no field: how hard the mark is breathing, and what a family's own picture swells with.
@@ -603,7 +667,7 @@ func _draw_mark(canvas: CanvasItem) -> void:
 	# pulsing event would read as flickering in and out of existence.
 	var scale := 0.55 + 0.45 * swell
 	var width := EventPictures.MARK_WIDTH * scale
-	var at := Vector2(0.0, _picture_drop_now() - (EventPictures.MARK_HEIGHT + 10.0 * swell))
+	var at := _mark_foot() - Vector2(0.0, EventPictures.MARK_HEIGHT + 10.0 * swell)
 	var tips: Array[Vector2] = [at]
 	if event.source().caret_strength() == 2:
 		# Doubled, so lethal reads at a glance and never has to be told apart by hue. Filled, the
@@ -617,6 +681,11 @@ func _draw_mark(canvas: CanvasItem) -> void:
 	for tip in tips:
 		_drawer.caret(canvas, tip, width, _mark_colour(), warning)
 
+## The place on the ground, in the event's own space, that the caret stands over: its own node's, lowered with a picture
+## that is drawn below it (`_picture_drop_now()`).
+func _mark_foot() -> Vector2:
+	return Vector2(0.0, _picture_drop_now())
+
 ## The rectangle, in the event's own space, the caret `_draw_mark()` would draw this frame — its one
 ## or two chevrons at their swell, outline included — or an empty one when no mark is wanted. The
 ## same arithmetic the drawing does, so a test can ask what is actually drawn.
@@ -625,12 +694,12 @@ func mark_rect() -> Rect2:
 		return Rect2()
 	var swell := _share_of_its_peak_now()
 	var width := EventPictures.MARK_WIDTH * (0.55 + 0.45 * swell)
-	var at := Vector2(0.0, _picture_drop_now() - (EventPictures.MARK_HEIGHT + 10.0 * swell))
+	var at := _mark_foot() - Vector2(0.0, EventPictures.MARK_HEIGHT + 10.0 * swell)
 	var top := at.y - width * 0.8
 	if event.source().caret_strength() == 2:
 		top -= width * 0.85
 	var outline := 1.0
-	return Rect2(-width - outline, top - outline, (width + outline) * 2.0,
+	return Rect2(at.x - width - outline, top - outline, (width + outline) * 2.0,
 			at.y + width * 0.5 + outline - (top - outline))
 
 ## The rectangle, in the event's own space, of what it draws this frame: its picture (the box of
@@ -664,15 +733,11 @@ func drawn_rect_now() -> Rect2:
 	if trail > 0.0 and EventPictures.trails_along_its_heading(_look.picture()):
 		# Figures strung out behind it any way round: the box any of them can stand in.
 		rect = rect.grow(trail)
-	elif trail > 0.0:
-		var behind := trail if _heading_is_west() else -trail
-		rect = rect.merge(Rect2(Vector2(minf(behind, 0.0), -8.0),
-				Vector2(absf(behind), 6.0)).grow(1.0))
+	else:
+		trail = 0.0
 	rect.position.y += current_bob()
-	var figure := EventPictures.modelled(_look.picture())
-	if figure != null:
-		# On the ground whatever the bob lifts, and anywhere along a trail he stands on.
-		rect = rect.merge(figure.box().grow(trail))
+	# On the ground whatever the bob lifts, and anywhere along a trail he stands on.
+	rect = rect.merge(_modelled_box(trail))
 	if event.rim() != null:
 		rect = rect.grow(EntityHalo.HALO_MARGIN)
 	var mark := mark_rect()
@@ -681,15 +746,28 @@ func drawn_rect_now() -> Rect2:
 	var front := _front_box()
 	if front.has_area():
 		rect = rect.merge(front)
-	if figure != null:
-		rect = rect.merge(figure.shadow_box().grow(trail))
-	return rect
+	return rect.merge(_long_shadow_box(trail))
+
+## The box every picture of whoever it draws from a model can fill, `trail` px along what it trails, about the event's
+## place; empty where there is nobody.
+func _modelled_box(trail: float) -> Rect2:
+	var box := Rect2()
+	for figure in EventPictures.modelled(_look.picture()):
+		box = box.merge(EventFootprints.wherever_he_stands(event.row(), figure.box()).grow(trail))
+	return box
+
+## The same of their long shadows.
+func _long_shadow_box(trail: float) -> Rect2:
+	var box := Rect2()
+	for figure in EventPictures.modelled(_look.picture()):
+		box = box.merge(EventFootprints.wherever_he_stands(event.row(), figure.shadow_box()).grow(trail))
+	return box
 
 ## Draws the body onto `canvas`: the event itself for the ordinary frame, or `EntityHalo` once per
-## ring offset to trace the silhouette. Nothing while its own hold hides it, and nothing once it is gone,
-## so that a man who is in at his vehicle's door leaves no rim standing for the frame before he is freed.
+## ring offset to trace the silhouette. Nothing once it is gone, so that a man who is in at his vehicle's door leaves no
+## rim standing for the frame before he is freed.
 func draw_body(canvas: CanvasItem) -> void:
-	if event.is_gone() or EventFootprints.hidden_by_its_hold(event):
+	if event.is_gone():
 		return
 	_draw_figure(canvas)
 
@@ -719,8 +797,8 @@ func _draw_simple(picture: String, canvas: CanvasItem,
 ## bottom row is the car's nearest ground contact. The body is its `shape`, a capsule centred on the
 ## node and laid along the heading (`EventDef.drives()`), so its southern reach is its spine's half
 ## length (`GroundShape.spine_half_length()`) times `|heading.y|` plus its rounding
-## (`GroundShape.rounding_radius()`) — the patrol car's 12px driving east or west, 21 north or
-## south — plus the view's own canvas margin (`EventPictures.canvas_margins()`), and the picture
+## (`GroundShape.rounding_radius()`), or, for a car at its real size, what its ground reaches at that heading
+## (`VehicleFootprint.southern_reach()`) — plus the view's own canvas margin (`EventPictures.canvas_margins()`), and the picture
 ## sits over the body she walks into rather than standing in front of it. Read off the live
 ## heading rather than the quantised view, the crowd car's reason: the body turns continuously as a
 ## car rounds a corner, and a picture anchored on the view would jump at every sector boundary. The
@@ -739,6 +817,8 @@ func _ground_line() -> float:
 ## The southern reach of its body, a capsule laid along `EventInstance.solid_axis()`: its spine's
 ## half length times `|axis.y|` plus its rounding.
 func _south_reach() -> float:
+	if event.vehicle_ground() != null:
+		return event.vehicle_ground().southern_reach(event.solid_axis())
 	var shape := event.ground_shape()
 	return shape.spine_half_length() * absf(event.solid_axis().y) + shape.rounding_radius()
 
@@ -864,9 +944,22 @@ func enter_tree() -> void:
 func move_nodes(_redraw := false) -> void:
 	pass
 
-## Lets go of every drawing node, for an event leaving the tree.
+## Lets go of the drawing nodes that stand beside the event in the world, for an event leaving the tree, and of a page it
+## holds. A child of the event goes out and comes back with it, the caret's node (`MarkNode`) among them.
 func release_nodes() -> void:
-	pass
+	if _page != &"":
+		_drawer.let_go(_page)
+	_page = &""
+
+## The page this look holds for itself, none for one whose pictures are on what the events' manager holds.
+var _page := &""
+
+## Holds `group`'s page from its first drawing until `release_nodes()`: what a look draws from a page the events' manager
+## does not hold.
+func _hold_the_page(group: StringName) -> void:
+	if _page == &"":
+		_page = group
+		_drawer.hold(group)
 
 ## The band a roadblock's barrier stands as, or null.
 func band_node() -> Node2D:
@@ -891,11 +984,10 @@ func _shows_its_nodes(_reach: Rect2) -> bool:
 func _update_scenery() -> void:
 	pass
 
-## Whether anything of the event is shown: it is drawn at all (not `--skip events`), it is not
-## gone, and its own hold does not hide it. What a drawing node of its own (a slice, the scenery
-## behind one) is shown by.
+## Whether anything of the event is shown: it is drawn at all (not `--skip events`) and it is not
+## gone. What a drawing node of its own (a slice, a figure's layers) is shown by.
 func _shows_anything() -> bool:
-	return not (_skip_draw or event.is_gone() or EventFootprints.hidden_by_its_hold(event))
+	return not (_skip_draw or event.is_gone())
 
 ## A picture that reaches past the event's footprint, such as a street fire's burning front.
 func _front_box() -> Rect2:

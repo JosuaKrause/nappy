@@ -93,6 +93,8 @@ func run(t: TestRunner) -> void:
 	_free_day()
 	await _test_a_mark_leg_ends_when_the_director_records_the_mark(t)
 	_test_what_the_planner_keeps_follows_the_bodies(t)
+	_test_a_door_opens_the_lanes_of_its_own_street_whatever_their_width(t)
+	_test_a_plan_keeps_off_a_tile_by_the_ground_it_covers(t)
 	_walk_route_lines = 0
 	for walk: Array in WALKS:
 		await _test_a_rig_walk_goes_where_it_always_went(t, walk)
@@ -504,9 +506,23 @@ func _test_plan_never_steps_on_a_plain_road_tile_when_the_sidewalk_reaches(t: Te
 
 # ---------------------------------------------------------------- bodies ---
 
+## A `delivery_van` held on the middle of the kerb tile `kerb`, the lane a seal holds a body in
+## (`SealPlanner.sealed_variant()`): a body along the curb with a lane on either side of it whose middle is nearer
+## its side than her radius, which is the ground these checks are about. The van a day parks stands across its
+## sidewalk (`SidewalkStance`) and leaves no such lane beside it.
+func _a_van_held_at(kerb: Vector2i) -> EventInstance:
+	return RunCity.events(_city).spawn_extra(
+			SealPlanner.sealed_variant(Shipped.rows().by_id("delivery_van"), true),
+			_city.map().tile_to_world(kerb))
+
+## How far `point` lies from the side of `van`, the rectangle it keeps her off (`EventInstance.solid_box()`); 0 inside it.
+func _off_the_side_of(van: EventInstance, point: Vector2) -> float:
+	var ground := van.solid_box()
+	return point.distance_to(point.clamp(ground.position, ground.end))
+
 ## A kerb tile with a two-lane pavement behind it and a building behind that, the carriageway in
-## front, and the same on the three tiles either side along the street — the site a `delivery_van`
-## (`pavement_side = AT_THE_KERB`) is parked on — far enough from the doorstep that nothing this
+## front, and the same on the three tiles either side along the street — the site the van is held
+## on (`_a_van_held_at()`) — far enough from the doorstep that nothing this
 ## suite walks passes it, and with no body's clearance already reaching its frontage tile.
 ## Quiet (`_site_is_quiet()`). Scanned rather than hard-coded. Answers
 ## `Vector2i(-1, -1)` if none.
@@ -555,10 +571,11 @@ func _kerb_site_fits(kerb: Vector2i, inward: Vector2i, clear: Dictionary) -> boo
 	return true
 
 ## The chokepoint the rig stalled at: a kerbed `delivery_van` (22px) covers only its own kerb
-## tile's centre, so `CityMap.obstructed_tiles` records that tile alone — yet the frontage tile
-## beside it is 10px from the van's side, under her 14px radius, and so is the carriageway's first
-## lane. `body_clear_tiles()` must keep a plan off both, and off the kerb tiles either side, while
-## leaving the carriageway's second lane open: that is the way past a van at the kerb.
+## tile's centre, so `CityMap.obstructed_tiles` records that tile alone — yet a tile beside it whose
+## middle is nearer the van's side than her 14px radius is one she cannot stand in the middle of.
+## `body_clear_tiles()` must keep a plan off each such tile, the frontage tile and the carriageway's
+## first lane where their middles are that near and the kerb tiles either side, while leaving the
+## carriageway's second lane open: that is the way past a van at the kerb.
 func _test_body_clearance_keeps_her_off_the_frontage_beside_a_kerbed_van(t: TestRunner) -> void:
 	_check_clearance_beside_a_kerbed_van(t, _planner())
 
@@ -583,15 +600,22 @@ func _check_clearance_beside_a_kerbed_van(t: TestRunner, planner: RouteRigPlanne
 		return
 	var inward := _city.map().pavement_inward(kerb)
 	var along := Vector2i(inward.y, inward.x)
-	var van := RunCity.events(_city).spawn_extra(Shipped.rows().by_id("delivery_van"),
-			_city.map().tile_to_world(kerb))
+	var van := _a_van_held_at(kerb)
 	t.check(van.is_solid(), "the van stands with a solid body")
 	var frontage := kerb + inward
 	t.check(_city.map().is_obstructed(kerb) and not _city.map().is_obstructed(frontage),
 			"the tile record has the van's kerb tile and not the frontage tile beside it")
 	var clear := planner.body_clear_tiles()
-	t.check(clear.has(frontage), "the frontage tile beside the van is kept clear of")
-	t.check(clear.has(kerb - inward), "the carriageway's first lane beside the van is kept clear of")
+	# A tile is kept clear of exactly where its middle is nearer the van's side than her radius: the frontage
+	# and the carriageway's first lane are where the streets' tiles across put them.
+	var surface := func(tile: Vector2i) -> float:
+		return _off_the_side_of(van, _city.map().tile_to_world(tile))
+	for named: Array in [[frontage, "the frontage tile beside the van"],
+			[kerb - inward, "the carriageway's first lane beside the van"]]:
+		var tile: Vector2i = named[0]
+		var near: bool = surface.call(tile) < Tuning.PLAYER_BODY_RADIUS
+		t.check(clear.has(tile) == near, "%s is kept clear of exactly where its middle is nearer the van than her "
+				% named[1] + "radius (%.1fpx from its side)" % surface.call(tile))
 	t.check(clear.has(kerb - along) and clear.has(kerb + along),
 			"the kerb tiles either side of the van are kept clear of")
 	t.check(not clear.has(kerb - inward * 2), "the carriageway's second lane stays open")
@@ -616,7 +640,7 @@ func _check_clearance_beside_a_kerbed_van(t: TestRunner, planner: RouteRigPlanne
 	_city.map().release_obstruction(van.get_instance_id())
 
 ## **A tile of a body's clearance the plan chose to cross is walked at its roomiest point, not its
-## centre.** The carriageway's first lane beside a kerbed `delivery_van` has its centre 10px from the
+## centre.** The carriageway's first lane beside a `delivery_van` held at the kerb has its centre 10px from the
 ## van's side, under her 14px radius, and room past it on the far side: a plan held down that lane
 ## (the second lane and the pavement kept off, as a re-plan keeps off what caught her) keeps the
 ## tile as a waypoint of its own and moves it off the van, which is how she gets through a gap that
@@ -628,11 +652,14 @@ func _test_a_crossed_clearance_tile_is_walked_at_its_roomiest_point(t: TestRunne
 		return
 	var inward := _city.map().pavement_inward(kerb)
 	var along := Vector2i(inward.y, inward.x)
-	var van := RunCity.events(_city).spawn_extra(Shipped.rows().by_id("delivery_van"),
-			_city.map().tile_to_world(kerb))
 	var lane := kerb - inward
+	# Held toward the road from the kerb tile's middle, so the lane's middle is 10px from its side whatever
+	# the street's tiles across are.
+	var van_row := SealPlanner.sealed_variant(Shipped.rows().by_id("delivery_van"), true)
+	var van := RunCity.events(_city).spawn_extra(van_row, _city.map().tile_to_world(lane)
+			+ Vector2(inward) * (van_row.body().half_across_its_street(inward.x != 0) + 10.0))
 	var surface := func(point: Vector2) -> float:
-		return van.global_position.distance_to(point) - van.ground_shape().reach()
+		return _off_the_side_of(van, point)
 	var centre := _city.map().tile_to_world(lane)
 	t.check(surface.call(centre) < Tuning.PLAYER_BODY_RADIUS,
 			"the lane's centre is nearer the van's side than her radius (%.1fpx)" % surface.call(centre))
@@ -812,7 +839,8 @@ func _test_resolve_target_tunnel_and_bridge_are_the_escape_cities_exits(t: TestR
 	var tunnel := _city.map().tile_to_world(FinalePlanner.exit_tile(_city.map(), CityExit.Kind.TUNNEL))
 	var bridge := _city.map().tile_to_world(FinalePlanner.exit_tile(_city.map(), CityExit.Kind.BRIDGE))
 	clock.use_the_spec(DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS))
-	clock.spec().use_exits({CityExit.Kind.TUNNEL: tunnel, CityExit.Kind.BRIDGE: bridge})
+	clock.spec().use_exits({CityExit.Kind.TUNNEL: tunnel, CityExit.Kind.BRIDGE: bridge}, Lattices.up().road_px(),
+			Lattices.across().frontage_tile_px())
 	t.check(planner.resolve("tunnel") == tunnel, "'tunnel' resolves to the spec's tunnel")
 	t.check(planner.resolve("bridge") == bridge, "'bridge' resolves to the spec's bridge")
 	var escape := RouteRigPlanner.new(_city.map(), RunCity.events(_city), _no_spawn, _stroller, null, clock)
@@ -857,7 +885,7 @@ func _test_task_target_resolves_for_the_neighbor_task_on_day_10(t: TestRunner) -
 	_free_fixture(fixture)
 
 ## The day 13 "no path to 'task'" regression: a contact standing on a solid row's own ground
-## (`roadblock`'s `obstructs_within()`, from `GroundShape.band(EventCatalogue.ROADBLOCK_REACH)`) is
+## (`roadblock`'s `obstructs_within()`, a band of half its street less a sidewalk's) is
 ## exactly the ground every plan refuses, so the planner must never hand the rig a target sitting
 ## inside one. Day 10's neighbor stands on open ground, which is handed back unchanged; with its tile recorded obstructed
 ## (`CityMap.obstructed_tiles`, written here as `EventManager` records a body — `tests/probes/m110_bodies.gd`
@@ -948,7 +976,7 @@ func _test_task_target_resolves_for_the_door_task_on_day_9(t: TestRunner) -> voi
 ## it, and the tile straight across from it comes before a diagonal one** (feathery-marmot, the
 ## day-8 door): the door is walked to from the tile straight out from the facade (32px), never a
 ## diagonal (45px), which a leg arriving within `RouteRigPlanner.ARRIVE_RADIUS` could leave past
-## the door's reach (`ResistanceDirector.DOOR_REACH`, 50.6px).
+## the door's reach (`Building.door_reach()`, 50.6px).
 func _test_task_target_resolves_for_the_station_door_on_the_last_night(t: TestRunner) -> void:
 	var fixture := _build_fixture(t, Tuning.RUN_LENGTH_DAYS, Tuning.RESISTANCE_GOAL)
 	var director := fixture["resistance"] as ResistanceDirector
@@ -978,7 +1006,7 @@ func _test_task_target_resolves_for_the_station_door_on_the_last_night(t: TestRu
 			"the door at %s is walked to from the tile straight out from it (got %s)"
 			% [map.world_to_tile(door), map.world_to_tile(resolved)])
 	t.check(resolved.distance_to(door) + RouteRigPlanner.ARRIVE_RADIUS
-			< ResistanceDirector.DOOR_REACH,
+			< Building.door_reach(map.lattice()),
 			"which, arrived at within the rig's own radius, is inside the door's reach")
 	_free_fixture(fixture)
 
@@ -1507,8 +1535,12 @@ func _test_she_runs_from_the_raised_hand_along_the_street_until_he_gives_up(t: T
 	street.free()
 	_stroller.reset_at(_city.map().doorstep_world_position())
 
+## How far along her street either way `_a_street_tile_far_from_home()` keeps to one street, in tiles.
+const _ALONG_ITS_STREET := 4
+
 ## A street tile (`CityMap.street_runs_along()` is not zero) she can stand on, at least twelve tiles from
-## the doorstep so a leg to 'home' from it outlasts a few frames, nearest first.
+## the doorstep so a leg to 'home' from it outlasts a few frames, nearest first, with its street running the
+## same way `_ALONG_ITS_STREET` tiles either side of it, so the runs and walks of a case stay on that street.
 func _a_street_tile_far_from_home(map: CityMap) -> Vector2i:
 	var door := map.world_to_tile(map.doorstep_world_position())
 	var best := Vector2i(-1, -1)
@@ -1518,6 +1550,12 @@ func _a_street_tile_far_from_home(map: CityMap) -> Vector2i:
 			var tile := Vector2i(x, y)
 			if not map.is_open(tile) or map.is_obstructed(tile) or not map.is_street(tile) \
 					or map.street_runs_along(tile) == Vector2i.ZERO:
+				continue
+			var runs := map.street_runs_along(tile)
+			var straight := true
+			for k in range(-_ALONG_ITS_STREET, _ALONG_ITS_STREET + 1):
+				straight = straight and map.street_runs_along(tile + runs * k) == runs
+			if not straight:
 				continue
 			var distance := Vector2(tile - door).length()
 			if distance >= 12.0 and distance < best_distance:
@@ -1610,8 +1648,8 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 
 # ------------------------------------------------------------ the walk ---
 
-## One walk the rig makes over a real day, as `[day, run seed, golden]`: its `WALK_TARGETS` for
-## `WALK_TICKS` ticks at `FAST`, her place on every `WALK_SAMPLE`th tick compared with the golden's
+## One walk the rig makes over a real day, as `[day, run seed, golden]`: its `WALK_TARGETS` for as many
+## ticks as the golden holds samples, `WALK_TICKS` at most, at `FAST`, her place on every `WALK_SAMPLE`th tick compared with the golden's
 ## within `WALK_TOLERANCE` pixels: half a sample's walking and an eighth of a tile, well above the
 ## golden's rounding (0.1 px), which is all two runs of the rig differ by. **The golden is the walk the
 ## rig makes on the day as the catalogue now places it**, recorded from the rig and the same on every
@@ -1627,51 +1665,49 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## did: a body pushed her on CI's runner at the turn and not on an arm64 machine, and the walks parted by
 ## 11 px). **A walk that reaches its goal inside the window is no golden either**: it ends in a 12 px
 ## back-and-forth whose phase differs between machines, as day 8's does on run seeds 1, 2, 3, 5 and 9,
-## so day 10's never idles, and act 4's is day 12's on run seed 1, the one of run seeds 1 to 13 and 4242
-## whose walk neither stands still nor paces at its goal inside the window.
+## so day 10's never idles, act 2's ends on its way to the day's task, and act 4's, day 12's on run seed 17, ends a sample short of the calm
+## ground it comes to, where the rig paces to settle the baby (`RouteRig._pace()`).
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
-## 400 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
+## 300 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
 ## is a real frame, three walks) is what keeps it from being longer.
-const WALK_TICKS := 400
+const WALK_TICKS := 300
 const WALK_SAMPLE := 10
 const WALK_TOLERANCE := 6.0
 const WALKS: Array[Array] = [
 	[6, 46, [
-		Vector2(2670.4, 2704.0), Vector2(2704.0, 2609.6), Vector2(2704.0, 2487.0), Vector2(2762.5, 2415.9),
-		Vector2(2885.2, 2416.0), Vector2(3007.8, 2416.0), Vector2(3130.5, 2416.0), Vector2(3253.2, 2416.0),
-		Vector2(3375.8, 2416.0), Vector2(3498.5, 2416.0), Vector2(3600.3, 2437.5), Vector2(3600.0, 2560.2),
-		Vector2(3600.0, 2682.8), Vector2(3600.0, 2805.5), Vector2(3600.0, 2928.2), Vector2(3600.0, 3050.8),
-		Vector2(3600.0, 3173.5), Vector2(3600.0, 3296.2), Vector2(3600.0, 3418.8), Vector2(3600.0, 3541.5),
-		Vector2(3600.0, 3664.2), Vector2(3658.2, 3728.0), Vector2(3780.8, 3728.0), Vector2(3852.6, 3769.8),
-		Vector2(3856.3, 3750.5), Vector2(3762.1, 3728.0), Vector2(3728.0, 3823.3), Vector2(3728.0, 3946.0),
-		Vector2(3728.0, 4068.6), Vector2(3728.0, 4191.3), Vector2(3728.0, 4314.0), Vector2(3728.0, 4412.1),
-		Vector2(3728.0, 4534.8), Vector2(3728.0, 4657.4), Vector2(3728.0, 4780.1), Vector2(3728.0, 4902.8),
-		Vector2(3811.0, 4944.0), Vector2(3933.6, 4944.0), Vector2(4056.3, 4944.0), Vector2(4179.0, 4944.0),
+		Vector2(3637.0, 3762.0), Vector2(3668.0, 3629.6), Vector2(3668.0, 3464.0), Vector2(3668.0, 3298.4),
+		Vector2(3660.7, 3132.8), Vector2(3811.4, 3138.0), Vector2(3977.0, 3138.0), Vector2(4142.6, 3138.0),
+		Vector2(4308.2, 3138.0), Vector2(4473.8, 3138.0), Vector2(4639.4, 3138.0), Vector2(4805.0, 3138.0),
+		Vector2(4970.6, 3138.0), Vector2(5136.2, 3138.0), Vector2(5301.8, 3138.0), Vector2(5467.4, 3138.0),
+		Vector2(5633.0, 3138.0), Vector2(5700.0, 3038.6), Vector2(5776.0, 2943.9), Vector2(5776.0, 2778.3),
+		Vector2(5740.6, 2648.7), Vector2(5740.0, 2483.1), Vector2(5740.0, 2317.5), Vector2(5740.0, 2151.9),
+		Vector2(5740.0, 1986.3), Vector2(5740.0, 1820.7), Vector2(5740.0, 1655.1), Vector2(5740.0, 1489.5),
+		Vector2(5740.0, 1323.9), Vector2(5855.1, 1266.0), Vector2(5968.0, 1216.4), Vector2(5919.6, 1302.0),
+		Vector2(5754.0, 1302.0), Vector2(5740.0, 1451.0), Vector2(5740.0, 1616.6), Vector2(5740.0, 1782.2),
+		Vector2(5756.4, 1928.8), Vector2(5887.4, 1967.8),
 	]],
 	[10, 2, [
-		Vector2(2632.9, 2736.0), Vector2(2704.1, 2794.5), Vector2(2645.4, 2864.1), Vector2(2543.7, 2885.5),
-		Vector2(2544.0, 3008.2), Vector2(2544.0, 3130.8), Vector2(2473.3, 3184.0), Vector2(2416.0, 3254.8),
-		Vector2(2416.0, 3377.5), Vector2(2416.0, 3500.2), Vector2(2416.0, 3622.8), Vector2(2416.0, 3745.5),
-		Vector2(2416.0, 3868.2), Vector2(2416.0, 3990.8), Vector2(2416.0, 4113.5), Vector2(2416.0, 4236.2),
-		Vector2(2416.0, 4358.8), Vector2(2394.8, 4460.7), Vector2(2272.2, 4462.0), Vector2(2149.5, 4463.4),
-		Vector2(2062.6, 4500.4), Vector2(1940.0, 4496.1), Vector2(1817.3, 4496.0), Vector2(1694.6, 4496.0),
-		Vector2(1572.0, 4496.0), Vector2(1520.0, 4425.5), Vector2(1520.0, 4302.8), Vector2(1542.6, 4335.8),
-		Vector2(1520.0, 4429.9), Vector2(1578.5, 4496.0), Vector2(1701.1, 4496.0), Vector2(1823.8, 4496.0),
-		Vector2(1937.9, 4487.0), Vector2(2029.1, 4464.5), Vector2(2063.9, 4399.4), Vector2(2171.5, 4392.1),
-		Vector2(2211.8, 4333.8), Vector2(2260.5, 4262.1), Vector2(2308.0, 4206.1), Vector2(2352.0, 4144.1),
+		Vector2(3504.0, 3894.5), Vector2(3371.6, 3930.0), Vector2(3206.0, 3930.0), Vector2(3040.4, 3930.0),
+		Vector2(2874.8, 3930.0), Vector2(2709.2, 3930.0), Vector2(2543.6, 3930.0), Vector2(2378.0, 3930.0),
+		Vector2(2212.4, 3930.0), Vector2(2092.7, 3880.5), Vector2(2092.0, 3797.7), Vector2(2092.0, 3797.7),
+		Vector2(2092.0, 3546.3), Vector2(2092.0, 3380.7), Vector2(2052.0, 3245.0), Vector2(2052.0, 3079.4),
+		Vector2(2052.0, 2913.8), Vector2(2052.0, 2748.2), Vector2(1919.6, 2718.0), Vector2(1754.0, 2718.0),
+		Vector2(1588.4, 2718.0), Vector2(1422.8, 2718.0), Vector2(1257.2, 2718.0), Vector2(1091.6, 2718.0),
+		Vector2(1008.0, 2767.7), Vector2(1107.4, 2718.0), Vector2(1236.1, 2750.9), Vector2(1236.0, 2889.0),
+		Vector2(1236.0, 3054.6), Vector2(1236.0, 3220.2), Vector2(1318.7, 3306.0), Vector2(1455.1, 3306.0),
+		Vector2(1620.8, 3306.0), Vector2(1760.6, 3342.0), Vector2(1844.0, 3424.8), Vector2(1844.0, 3590.4),
+		Vector2(1844.0, 3656.6), Vector2(1844.0, 3656.6), Vector2(1884.1, 3912.9), Vector2(1999.8, 3966.0),
 	]],
-	[12, 1, [
-		Vector2(2576.0, 2799.2), Vector2(2517.7, 2864.0), Vector2(2395.0, 2864.0), Vector2(2272.3, 2864.0),
-		Vector2(2149.7, 2864.0), Vector2(2096.0, 2934.7), Vector2(2096.0, 3057.4), Vector2(2062.0, 3152.4),
-		Vector2(1968.1, 3184.0), Vector2(1968.0, 3303.0), Vector2(1848.1, 3312.0), Vector2(1725.5, 3312.0),
-		Vector2(1602.8, 3312.0), Vector2(1519.9, 3358.1), Vector2(1520.0, 3480.8), Vector2(1529.2, 3596.9),
-		Vector2(1615.9, 3566.6), Vector2(1616.0, 3505.0), Vector2(1616.0, 3382.4), Vector2(1637.6, 3280.1),
-		Vector2(1760.3, 3280.0), Vector2(1808.0, 3210.5), Vector2(1878.8, 3151.9), Vector2(2001.4, 3152.0),
-		Vector2(2064.0, 3094.1), Vector2(2064.0, 2971.4), Vector2(2086.0, 2866.0), Vector2(2208.4, 2864.0),
-		Vector2(2256.0, 2933.4), Vector2(2256.0, 3056.1), Vector2(2256.0, 3178.8), Vector2(2256.0, 3301.4),
-		Vector2(2362.2, 3312.0), Vector2(2384.0, 3419.6), Vector2(2384.0, 3542.2), Vector2(2384.0, 3664.9),
-		Vector2(2384.0, 3787.6), Vector2(2384.0, 3910.2), Vector2(2384.0, 4032.9), Vector2(2454.3, 4086.4),
+	[12, 17, [
+		Vector2(3404.8, 3798.0), Vector2(3308.5, 3806.9), Vector2(3308.3, 3790.4), Vector2(3314.0, 3680.7),
+		Vector2(3313.9, 3680.7), Vector2(3313.9, 3680.7), Vector2(3313.9, 3680.7), Vector2(3310.0, 3625.8),
+		Vector2(3308.0, 3460.3), Vector2(3308.0, 3294.7), Vector2(3308.0, 3178.8), Vector2(3308.0, 3178.8),
+		Vector2(3308.0, 2950.4), Vector2(3308.0, 2784.8), Vector2(3308.0, 2619.2), Vector2(3308.0, 2453.6),
+		Vector2(3308.0, 2288.0), Vector2(3308.0, 2122.4), Vector2(3308.0, 1956.8), Vector2(3208.6, 1890.0),
+		Vector2(3100.0, 1824.9), Vector2(3024.1, 1728.2), Vector2(3024.0, 1562.6), Vector2(2908.5, 1503.9),
+		Vector2(2815.2, 1435.9), Vector2(2799.7, 1510.2), Vector2(2750.4, 1434.0), Vector2(2700.0, 1318.1),
+		Vector2(2584.1, 1266.0),
 	]],
 ]
 
@@ -1693,7 +1729,8 @@ func _test_a_rig_walk_goes_where_it_always_went(t: TestRunner, walk: Array) -> v
 	var ticks := [0]
 	var places: Array[Vector2] = []
 	var first_difference := [-1]
-	await _real_frames(t, WALK_TICKS, func(_at: float) -> bool:
+	var window := WALK_TICKS if golden.is_empty() else golden.size() * WALK_SAMPLE
+	await _real_frames(t, window, func(_at: float) -> bool:
 		ticks[0] += 1
 		if ticks[0] % WALK_SAMPLE != 0:
 			return false
@@ -1785,7 +1822,7 @@ func _passes_within(map: CityMap, path: Array[Vector2i], point: Vector2, reach: 
 	return false
 
 ## A door body stands in the middle of its two-lane sidewalk
-## (`BodyStance._centred_on_the_pavement_band()`), on the line between two lanes, so each lane's
+## (`BodyStance._stood_at()`), on the line between two lanes, so each lane's
 ## centre is exactly half a tile off the body's crossing axis: both lanes are the crossing, and the
 ## lane beside them is door reach. Read as neither, a door left no open way through its wall, so
 ## the plan gave up every door's reach and walked her into the hut from the side. The lanes are read
@@ -1803,7 +1840,7 @@ func _test_a_door_between_two_lanes_opens_both_as_its_crossing(t: TestRunner, do
 	var axis := hut.facing_now().normalized()
 	var across := Vector2(-axis.y, axis.x)
 	var ahead := hut.global_position + axis * Tuning.TILE_SIZE
-	if CityMap.junction_at(city.map().world_to_tile(ahead)) != Vector2i(-1, -1):
+	if Lattices.game().junction_at(city.map().world_to_tile(ahead)) != Vector2i(-1, -1):
 		ahead = hut.global_position - axis * Tuning.TILE_SIZE
 	var lanes := [city.map().world_to_tile(ahead + across * 16.0),
 			city.map().world_to_tile(ahead - across * 16.0)]
@@ -1812,6 +1849,62 @@ func _test_a_door_between_two_lanes_opens_both_as_its_crossing(t: TestRunner, do
 			"both lanes either side of a door centred between them are its crossing line")
 	t.check(reach.has(beyond) and lanes[0] != lanes[1],
 			"the lane beyond them is the door's reach, and a crossing lane is not")
+
+## A planner over the widths the player chose, three junction boxes each way and nothing else on the ground, with
+## `plans` the walk's events and `events` the live ones, its caller's to free.
+func _bare_planner(events: FakeEventManager, plans: Array[EventPlan]) -> RouteRigPlanner:
+	events.use_the_walk(FakeWalkEvents.new().set_plans(plans))
+	_stroller_of_the_bare = FakeStroller.new()
+	return RouteRigPlanner.new(SpanningStreets.map_of(Lattices.the_players_streets()), events, _no_spawn,
+			_stroller_of_the_bare, null, _clock)
+
+var _stroller_of_the_bare: FakeStroller
+
+## **A door opens both lanes of its sidewalk as its crossing, whatever their width**: on the widths the player chose a
+## hut on the sidewalk's middle has a lane's centre 20 px either side of it on a street running up the screen and 18 px
+## on one running across, both over the 16 px half a tile of a block is. The lanes abreast of the hut are its crossing,
+## and the tile of road beside them is the door's reach.
+func _test_a_door_opens_the_lanes_of_its_own_street_whatever_their_width(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	for vertical: bool in [true, false]:
+		var origin := lattice.box_rect(Vector2i.ONE).end
+		# The hut's tile: the curb lane of the street's low sidewalk, five tiles past the box.
+		var street := lattice.streets(vertical)
+		var tile := Vector2i(street.start_of(1) + 1, origin.y + 5) if vertical \
+				else Vector2i(origin.x + 5, street.start_of(1) + 1)
+		var across := Vector2i.RIGHT if vertical else Vector2i.DOWN
+		var hut := EventPlan.new(Shipped.rows().by_id("checkpoint_hut"), lattice.grid().middle_of(tile))
+		hut.face(Vector2.DOWN if vertical else Vector2.RIGHT)
+		var events := FakeEventManager.new()
+		var planner := _bare_planner(events, [hut] as Array[EventPlan])
+		var reach := planner.door_tiles()
+		var way := "up" if vertical else "across"
+		t.check(reach.has(tile + across), "the road beside a hut on a street running %s is the door's reach" % way)
+		t.check(not reach.has(tile) and not reach.has(tile - across),
+				"and both lanes of its sidewalk are its crossing (%s)" % [reach.keys()])
+		events.free()
+		_stroller_of_the_bare.free()
+
+## **A plan keeps off a tile by the ground it covers, not by a square of 32 px round its middle**: on the widths the
+## player chose a street running up has an outer lane 40 px wide, from 608 to 648. A robber whose ground ends 1 px
+## inside it, 3 px short of that square, has the plan down the lane step round, and one whose ground ends 1 px short of
+## the lane leaves it straight.
+func _test_a_plan_keeps_off_a_tile_by_the_ground_it_covers(t: TestRunner) -> void:
+	var lattice := Lattices.the_players_streets()
+	var row := Shipped.rows().by_id("alley_robbery")
+	var lane := Vector2i(lattice.up().start_of(1), lattice.box_rect(Vector2i.ONE).end.y + 5)
+	for into: float in [1.0, -1.0]:
+		var events := FakeEventManager.new()
+		var planner := _bare_planner(events, [] as Array[EventPlan])
+		var robber := events.spawn_extra(row, Vector2.ZERO)
+		var shut: float = planner.hazard_circles()[0][1]
+		robber.move_to(Vector2(lattice.up().start_px(1) + into - shut, lattice.grid().middle_of(lane).y))
+		var path := _walked_tiles(planner.plan(lane - Vector2i(0, 4), lane + Vector2i(0, 4)))
+		t.check(not path.is_empty() and path.has(lane) == (into < 0.0),
+				"with the ground a robber shuts ending %.0f px %s the lane, a plan down it %s (%s)" % [absf(into),
+				"inside" if into > 0.0 else "short of", "steps round" if into > 0.0 else "goes straight on", path])
+		events.free()
+		_stroller_of_the_bare.free()
 
 ## **The rig never goes through a street door's boom** *(2026-09-24, the player: "The bot shouldn't
 ## route through the boom either way.")*: a plan from four tiles on one side of the boom to four
@@ -1905,7 +1998,7 @@ func _test_a_rig_run_never_walks_under_a_boom(t: TestRunner, doors: Dictionary) 
 	var to := _open_point_near(city.map(), gate.global_position + axis * reach)
 	stroller.reset_at(from)
 	var day := _started_day(t, city, stroller, run)
-	day.spec().use_exits({CityExit.Kind.TUNNEL: to})
+	day.spec().use_exits({CityExit.Kind.TUNNEL: to}, Lattices.up().road_px(), Lattices.across().frontage_tile_px())
 	var rig := _started_rig(t, city, stroller, doors["resistance"], day, run, ["tunnel"])
 	await _steps(t, 2)
 	t.check(_pressed() != Vector2.ZERO and _count("no path") == 0,

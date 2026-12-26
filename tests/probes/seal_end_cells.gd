@@ -38,7 +38,7 @@ func run(t: TestRunner) -> void:
 	var bodies := 0
 	for i in CITIES:
 		var seed_value := FIRST_SEED + SEED_STEP * i
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var walks := TutorialWalks.on(map)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var spec := DaySpec.for_day(day)
@@ -65,8 +65,6 @@ func run(t: TestRunner) -> void:
 				map.hold_segment(segment.key(), HeldStreets.Why.DOOR)
 				boundary[segment.key()] = true
 			for rect in region.walled_alleys():
-				boundary[rect.position] = true
-			for rect in region.door_alleys():
 				boundary[rect.position] = true
 			if spec.keeps_the_home_streets_clear():
 				for segment in map.street_network().around_blocks(
@@ -128,7 +126,7 @@ func run(t: TestRunner) -> void:
 					unsealed_by_day[day] = int(unsealed_by_day.get(day, 0)) + 1
 			var cells := {}
 			for tile: Vector2i in touched:
-				cells[tile / ReachabilityGrid.CELL] = true
+				cells[map.route_cells().cell_of(tile)] = true
 			cells_by_day[day] = int(cells_by_day.get(day, 0)) + cells.size()
 	var walk_total := 0
 	var ends_total := 0

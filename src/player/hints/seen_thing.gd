@@ -1,8 +1,7 @@
 class_name SeenThing
 extends RefCounted
-## **One thing in sight and what it is**: the live event, its case (`SeenCase`), whether it stands on her
-## own sidewalk, how far from her it stands, the direction her way ran at its nearest point when it
-## was sorted and the street across her way there. A value made by `SeenThings` once a look and read by the watchers that name it.
+## **One thing in sight and what it is**: the live event, its case (`SeenCase`), how far from her it stands, the
+## direction her way ran at its nearest point when it was sorted and the street across her way there. A value made by `SeenThings` once a look and read by the watchers that name it.
 
 var _event: EventInstance
 var _id := 0
@@ -10,20 +9,17 @@ var _row := ""
 var _called := &""
 var _picture: ThoughtPicture = null
 var _case := SeenCase.Kind.NONE
-var _on_her_sidewalk := false
 var _distance := 0.0
 var _way := Vector2.DOWN
 var _place: HerPlace
 
-func _init(event: EventInstance, case: SeenCase.Kind, on_her_sidewalk: bool, distance: float,
-		way: Vector2, place: HerPlace) -> void:
+func _init(event: EventInstance, case: SeenCase.Kind, distance: float, way: Vector2, place: HerPlace) -> void:
 	_event = event
 	_id = event.get_instance_id()
 	_row = event.row_id()
 	_called = event.thought().called_as()
 	_picture = event.thought_picture()
 	_case = case
-	_on_her_sidewalk = on_her_sidewalk
 	_distance = distance
 	_way = way
 	_place = place
@@ -51,10 +47,6 @@ func event() -> EventInstance:
 ## Its case.
 func case() -> SeenCase.Kind:
 	return _case
-
-## Whether it stands on her own sidewalk.
-func is_on_her_sidewalk() -> bool:
-	return _on_her_sidewalk
 
 ## How far from her it stood when it was sorted, in pixels.
 func distance() -> float:

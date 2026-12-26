@@ -3,8 +3,7 @@ extends RefCounted
 ## rule, what a save and a lost day do to them.
 ##
 ## What a picture of a front can judge — whether the sheets read at walking distance — is the
-## stills' job; this holds what a picture cannot: that no sheet is ever on a window, a door, a fire
-## escape or her own block, that nothing is up before day 4 and each day's walls add to the last,
+## stills' job; this holds what a picture cannot: that every sheet is on a place of its own off her own block, that nothing is up before day 4 and each day's walls add to the last,
 ## that a kind never arrives before its day, and that the whole thing is the same from the same
 ## seed and given back whole by a lost day. And the tears: that a push tears and walking past does
 ## not, that the marble bag's shares are exact and its draws reproducible, and that a pursuit marble
@@ -15,23 +14,34 @@ extends RefCounted
 ## key (`Input.action_press()`) and real physics ticks (`tests/physics_ticks.gd`, one tick a
 ## frame), the city's buildings stopping her at the wall. What a test reads is what the game
 ## exposes: the run's `PosterState`, what the fronts are handed to draw
-## (`Building.hand_over_posters()`) and the sheets they draw through the art they are handed, the
+## (`Building.hand_over_posters()`) and the sheets they draw, the
 ## signals the counter listens to and the pursuer the events hold.
 ##
 ## **The walls' own rules are tested on drawn walls** (`_DrawnWalls`): a street map with nothing but
-## streets (`FakeStreetMap`), a wall of fake fronts on it (`_Front`, each answering the blank cells it
+## streets (`FakeStreetMap`), a wall of fake fronts on it (`_Front`, each answering the places for a sheet it
 ## is told) and a real `PosterWalls` over them, so where a sheet may stand and how many cells one
 ## working of a wall takes are exact, and no seed has to be found for them. How many sheets a
 ## generated city gets is a measurement and not a test, so it is not here: `tests/probes/
 ## merry_elk_poster_density.gd` reads it over the generated cities.
 ##
+## **The resistance's tags are worn on the same cells, and the walls own where each lies against the
+## paper**: which cells a tag may stand on and that a tag pastes and tears nothing are held on drawn
+## walls, each front recording the tags it is handed (`_Front`); over or beneath a sheet a crew pasted
+## and a sheet she tore is held in a generated city on the real fronts, each watched through a
+## drawer that records what it paints, its sheets among the rest (`tests/sheets_in_the_record.gd`),
+## since only the order a front draws in says which lies over which. How many tags stand is `Graffiti`'s (`tests/test_graffiti.gd`), and how a front draws a tag
+## it is handed is `tests/test_front_graffiti.gd`'s.
+##
 ## **Its generated cities come from the cache of generated cities** (`tests/city_map_cache.gd`): each
 ## seed's city is generated once in the test process and every case is handed a copy of its own,
 ## the same city `CityGenerator.generate()` builds for the seed. They stand for the cases that
-## need the real buildings: the pushes (a real `Stroller` stopped by a real wall) and the blank
-## wall every front is in front of (`Building.blank_ground_floor_cells()`, the buildings' own).
+## need the real buildings: the pushes (a real `Stroller` stopped by a real wall) and the place for
+## a sheet every front is before (`Building.sheet_places()`, the buildings' own).
 
 const MapCache := preload("res://tests/city_map_cache.gd")
+const FrontReads := preload("res://tests/front_reads.gd")
+const SheetsInTheRecord := preload("res://tests/sheets_in_the_record.gd")
+const UI := preload("res://tests/ui_screens.gd")
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STROLLER_SCENE := preload("res://scenes/player/stroller.tscn")
 const SEEDS := [4248, 90215]
@@ -54,9 +64,6 @@ var _seen := {"torn": 0, "pursuit": 0}
 
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
-	_test_a_tear_is_the_poster_through_the_mask_then_the_overlay(t)
-	_test_a_prepared_art_applies_the_mask_then_the_overlay_to_the_page_it_is_given(t)
-	await _test_the_torn_pictures_belong_to_the_art_a_city_is_handed(t)
 	_test_the_wanted_notice_crosses_out_a_taken_neighbor(t)
 	await _test_the_wall_draws_the_crossed_notice_from_the_run(t)
 	_test_the_state_survives_a_round_trip_and_a_lost_day(t)
@@ -64,7 +71,7 @@ func run(t: TestRunner) -> void:
 	_test_a_working_takes_the_cells_its_kind_takes(t)
 	_test_the_walls_fill_day_by_day_and_a_retry_pastes_the_same_dawn(t)
 	_test_a_burnt_wall_takes_nothing_and_the_walls_before_it_are_unmoved(t)
-	_test_every_front_of_a_generated_city_is_blank_wall(t)
+	_test_every_front_of_a_generated_city_is_a_sheets_place(t)
 	_test_the_marble_bag_is_exact_and_reproducible(t)
 	await _test_a_push_tears_and_walking_past_does_not(t)
 	await _test_a_push_held_off_the_wall_does_not_tear(t)
@@ -72,24 +79,29 @@ func run(t: TestRunner) -> void:
 	await _test_a_held_push_tears_every_sheet_she_slides_past(t)
 	await _test_a_door_in_the_wall_does_not_end_the_slide(t)
 	await _test_a_crew_under_a_covered_corner_does_not_paste(t)
+	_test_a_tag_keeps_clear_of_a_wall_end_and_of_alley_ground(t)
+	_test_a_tag_pastes_and_tears_nothing(t)
+	await _test_a_crew_pastes_over_a_tag_until_the_next_dawn(t)
+	await _test_a_torn_sprayed_sheet_draws_its_marble_and_shows_the_tag(t)
+	_test_the_dawn_leaves_the_wall_places_bare_and_moves_no_other_sheet(t)
+	_test_a_dawn_pastes_over_a_sheet_on_a_wall_place(t)
+	await _test_a_crew_pastes_a_wall_place_like_any_cell(t)
+	_test_the_dawn_leaves_the_wall_behind_a_heap_bare_and_moves_no_other_sheet(t)
+	await _test_a_crew_pastes_no_sheet_behind_a_body(t)
 
 # ----------------------------------------------------------------- the rig ---
 
-## A real city on `seed_value`'s map in the tree, over a run of its own on day `day`, its walls
-## handed `art` where a test hands one (`SimulationBuilder.use_poster_art()`), and a real `Stroller`
+## A real city on `seed_value`'s map in the tree, over a run of its own on day `day`, and a real `Stroller`
 ## in it that the events and the walls are handed, as `main` hands them (`EventManager.use_player()`,
 ## `WorldSimulation.meet_her()`), the crowd keeping out of it. The day is started with every dawn
 ## already pasted, so the walls hold what a test puts on them.
-func _open(t: TestRunner, seed_value: int, day := DAY, art: PosterArt = null) -> void:
+func _open(t: TestRunner, seed_value: int, day := DAY) -> void:
 	_map = MapCache.of(seed_value)
 	_run = RunCity.started_run(seed_value)
 	_library = AtlasLibrary.new()
 	_city = RunCity.new_city(CITY_SCENE)
-	var builder := RunCity.new_builder()
-	if art != null:
-		builder.use_poster_art(art)
 	t.add_child(_city)
-	RunCity.build(_city, _run, _map, builder, false, _library)
+	RunCity.build(_city, _run, _map, RunCity.new_builder(), false, _library)
 	_run.header().set_day(day)
 	GivenRun.pasted_through(_run, day)
 	_walls = RunCity.poster_walls(_city)
@@ -142,16 +154,15 @@ func _stand_at(tile: Vector2i, dx: float, heading: Vector2, depth := 24.0) -> vo
 	_her.reset_at(Vector2(rect.position.x + dx, rect.position.y + depth), Vector2.UP)
 	_steer(heading)
 
-## Every front tile by the building it is in front of, from the buildings' own blank ground-floor
-## cells, each building's tiles west to east: the same cells `PosterWalls` reads, found without it.
+## Every front tile by the building it is in front of, from the buildings' own places for a
+## sheet, each building's tiles west to east: the same cells `PosterWalls` reads, found without it.
 func _fronts_by_building() -> Array[Array]:
 	var fronts := _walls.fronts()
 	var found: Array[Array] = []
 	for building in _city.buildings():
 		var tiles: Array[Vector2i] = []
-		for rect in building.blank_ground_floor_cells():
-			var front := _map.world_to_tile(building.global_position
-					+ Vector2(rect.get_center().x, Building.TILE * 0.5))
+		for place in building.sheet_places():
+			var front := _front_of(building, place, _map)
 			if fronts.has(front):
 				tiles.append(front)
 		if not tiles.is_empty():
@@ -162,11 +173,14 @@ func _fronts_by_building() -> Array[Array]:
 ## The building whose front is `tile`, or null.
 func _building_of(tile: Vector2i) -> Building:
 	for building in _city.buildings():
-		for rect in building.blank_ground_floor_cells():
-			if _map.world_to_tile(building.global_position
-					+ Vector2(rect.get_center().x, Building.TILE * 0.5)) == tile:
+		for place in building.sheet_places():
+			if _front_of(building, place, _map) == tile:
 				return building
 	return null
+
+## The sidewalk tile before `place` on `building`.
+static func _front_of(building: Building, place: Building.SheetPlace, map: CityMap) -> Vector2i:
+	return map.world_to_tile(Vector2(building.front_x(place.at().x), building.global_position.y + Building.TILE * 0.5))
 
 ## The longest stretch of touching front cells in one building, at most `most` of them, west to east.
 func _longest_run(most: int) -> Array[Vector2i]:
@@ -193,296 +207,76 @@ func _torn_in(run: Array[Vector2i]) -> int:
 			n += 1
 	return n
 
-# ---------------------------------------------------------------- the tears ---
-
-func _test_a_tear_is_the_poster_through_the_mask_then_the_overlay(t: TestRunner) -> void:
-	# What a prepared art answers for each torn poster, checked pixel by pixel against the baked
-	# pictures it is made of. Three kinds of pixel are told apart, each required to turn up so the
-	# test cannot pass over a picture that has none: where the overlay is clear and the mask is not
-	# fully opaque the poster shows through the mask's alpha (the mask's branch), where the overlay is
-	# opaque the overlay's own colour is what is left (the overlay's), and where it is partly
-	# transparent the result is the poster over which the overlay is blended with source-over.
-	var atlas := AtlasLibrary.new()
-	atlas.acquire(PosterArt.ATLAS_GROUP)
-	var art := PosterArt.new()
-	art.prepare(atlas)
-	var page := atlas.page_image(PosterArt.ATLAS_GROUP)
-	var table := AtlasTable.baked()
-	var through_mask := 0
-	var under_overlay := 0
-	var blended := 0
-	var wrong := 0
-	for kind: PosterArt.Kind in PosterArt.SHEETS:
-		var poster := page.get_region(table.region_rect(PosterArt.SHEETS[kind]))
-		for tear in PosterArt.TEARS:
-			var torn_texture := art.texture_for(atlas, kind, tear, false)
-			t.check(torn_texture is ImageTexture, "a prepared art answers a composed picture for kind %d tear %d" % [kind, tear])
-			if not torn_texture is ImageTexture:
-				continue
-			var mask := page.get_region(table.region_rect(PosterArt.TEAR_MASKS[tear]))
-			var overlay := page.get_region(table.region_rect(PosterArt.TEAR_OVERLAYS[tear]))
-			var torn := torn_texture.get_image()
-			for y in poster.get_height():
-				for x in poster.get_width():
-					var got := torn.get_pixel(x, y)
-					var paper := poster.get_pixel(x, y)
-					var over := overlay.get_pixel(x, y)
-					var alpha := paper.a * mask.get_pixel(x, y).a
-					if over.a < 0.001:
-						if paper.a > 0.5 and mask.get_pixel(x, y).a < 0.999:
-							through_mask += 1
-						if absf(got.a - alpha) > 0.02 or (alpha > 0.5 and absf(got.r - paper.r) > 0.02):
-							wrong += 1
-					elif over.a > 0.999:
-						under_overlay += 1
-						if absf(got.r - over.r) > 0.02 or absf(got.g - over.g) > 0.02 or got.a < 0.98:
-							wrong += 1
-					else:
-						blended += 1
-						var out_a := over.a + alpha * (1.0 - over.a)
-						if absf(got.a - out_a) > 0.02:
-							wrong += 1
-	t.check(wrong == 0, "every pixel is the poster through the mask, or the overlay over it (%d off)" % wrong)
-	t.check(through_mask + under_overlay + blended > 0,
-			"the baked tears had pixels to compare (%d, %d, %d)" % [through_mask, under_overlay, blended])
-	atlas.release(PosterArt.ATLAS_GROUP)
-
-## No baked tear has a pixel the mask alone decides, so the recipe's two branches are held on a page
-## made for it: a stand-in atlas hands the art a copy of the real page with the RULES poster, tear A's
-## mask and its overlay painted by the test. The poster is solid, the mask's left half keeps the paper
-## and its right half keeps a quarter of it, and the overlay is clear in the top rows, half
-## transparent black in the next and opaque blue in the last. A mask the art ignored, or an overlay it
-## did not blend, gives a different picture at the pixels each row names.
-func _test_a_prepared_art_applies_the_mask_then_the_overlay_to_the_page_it_is_given(t: TestRunner) -> void:
-	var real := AtlasLibrary.new()
-	real.acquire(PosterArt.ATLAS_GROUP)
-	var table := AtlasTable.baked()
-	var page := real.page_image(PosterArt.ATLAS_GROUP)
-	var sheet := table.region_rect(PosterArt.SHEETS[PosterArt.Kind.RULES])
-	var mask_rect := table.region_rect(PosterArt.TEAR_MASKS[0])
-	var overlay_rect := table.region_rect(PosterArt.TEAR_OVERLAYS[0])
-	t.check(sheet.size == mask_rect.size and sheet.size == overlay_rect.size,
-			"the poster, mask and overlay are one size, which the recipe relies on")
-	var w := sheet.size.x
-	var h := sheet.size.y
-	for y in h:
-		for x in w:
-			page.set_pixel(sheet.position.x + x, sheet.position.y + y, Color(0.8, 0.2, 0.1, 1.0))
-			page.set_pixel(mask_rect.position.x + x, mask_rect.position.y + y,
-					Color(1, 1, 1, 1.0 if x < w / 2 else 0.25))
-			var over := Color(0, 0, 0, 0)
-			if y >= h * 3 / 4:
-				over = Color(0, 0, 1, 1)
-			elif y >= h / 2:
-				over = Color(0, 0, 0, 0.5)
-			page.set_pixel(overlay_rect.position.x + x, overlay_rect.position.y + y, over)
-	var atlas := _PageAtlas.new()
-	atlas.page = page
-	var art := PosterArt.new()
-	art.prepare(atlas)
-	var torn := art.texture_for(atlas, PosterArt.Kind.RULES, 0, false).get_image()
-	var left := 1
-	var right := w - 2
-	var clear_row := 1
-	var half_row := h / 2 + 1
-	var blue_row := h - 2
-	var kept := torn.get_pixel(left, clear_row)
-	t.check(absf(kept.r - 0.8) < 0.01 and absf(kept.a - 1.0) < 0.01,
-			"where the mask keeps the paper and the overlay is clear the poster is untouched")
-	t.check(absf(torn.get_pixel(right, clear_row).a - 0.25) < 0.02,
-			"where the mask keeps a quarter and the overlay is clear a quarter of the paper is left (%.2f)"
-					% torn.get_pixel(right, clear_row).a)
-	t.check(absf(torn.get_pixel(left, half_row).a - 1.0) < 0.02
-			and torn.get_pixel(left, half_row).r < 0.5,
-			"a half transparent overlay darkens whole paper and leaves it opaque")
-	t.check(absf(torn.get_pixel(right, half_row).a - 0.625) < 0.02,
-			"a half transparent overlay over a quarter of the paper leaves 0.5 + 0.25 * 0.5 (%.2f)"
-					% torn.get_pixel(right, half_row).a)
-	var blue := torn.get_pixel(right, blue_row)
-	t.check(blue.b > 0.98 and blue.r < 0.02 and blue.a > 0.98,
-			"an opaque overlay is what is left over any paper")
-	real.release(PosterArt.ATLAS_GROUP)
-
-## An atlas whose page is the one the test made, for `PosterArt.prepare()`.
-class _PageAtlas extends AtlasLibrary:
-	var page: Image
-
-	## Overrides AtlasLibrary.page_image.
-	func page_image(_group: StringName) -> Image:
-		return page
-
-## The composed torn pictures belong to the `PosterArt` instance, not to the class: two instances
-## compose their own, a prepared one composes nothing the second time, and a city built with one
-## hands that very one to its walls and every front they dress, so what `main` keeps across days
-## is what the fronts draw through.
-func _test_the_torn_pictures_belong_to_the_art_a_city_is_handed(t: TestRunner) -> void:
-	var atlas := AtlasLibrary.new()
-	atlas.acquire(PosterArt.ATLAS_GROUP)
-	var art := PosterArt.new()
-	var other := PosterArt.new()
-	var kind := PosterArt.Kind.LEADER
-	var intact := atlas.region(PosterArt.SHEETS[kind])
-	t.check(art.texture_for(atlas, kind, 0, false) == intact,
-			"before it is prepared an art answers the intact sheet, never a missing picture")
-	art.prepare(atlas)
-	var composed := art.texture_for(atlas, kind, 0, false)
-	t.check(composed != intact and composed is ImageTexture,
-			"a prepared art answers its composed torn picture")
-	art.prepare(atlas)
-	t.check(art.texture_for(atlas, kind, 0, false) == composed, "preparing again composes nothing")
-	t.check(other.texture_for(atlas, kind, 0, false) == intact,
-			"another art holds none of the first's pictures")
-	_map = MapCache.of(SEEDS[0])
-	_run = RunCity.started_run(SEEDS[0])
-	_city = RunCity.new_city(CITY_SCENE)
-	t.add_child(_city)
-	var recording := RecordingPosterArt.new()
-	var builder := RunCity.new_builder()
-	builder.use_poster_art(recording)
-	RunCity.build(_city, _run, _map, builder, false, atlas)
-	_walls = RunCity.poster_walls(_city)
-	var fronts: Array = _walls.fronts().keys()
-	var housed := not fronts.is_empty()
-	for tile: Vector2i in fronts:
-		var building := _building_of(tile)
-		housed = housed and building != null
-		if building != null:
-			# Its scenery stood up, as the residency stands a building in view up, so it draws.
-			building.residence().set_resident(true)
-		_run.posters().paste(tile, PosterArt.Kind.RULES, false, 1)
-	_walls.refresh()
-	await _frames(t, 2)
-	t.check(housed and recording.asked.size() == fronts.size(),
-			"the city's art reaches every front its walls dress: each draws its sheet through it (%d of %d)"
-			% [recording.asked.size(), fronts.size()])
-	_city.free()
-	atlas.release(PosterArt.ATLAS_GROUP)
+# --------------------------------------------------------------- the sheets ---
 
 ## The wanted notice is the one-X copy until the neighbor has been taken — day 10 behind her and
 ## its warning not among the steps she completed — and the two-X copy after, intact or torn.
 func _test_the_wanted_notice_crosses_out_a_taken_neighbor(t: TestRunner) -> void:
-	var atlas := AtlasLibrary.new()
-	atlas.acquire(PosterArt.ATLAS_GROUP)
 	var run := RunState.new()
 	run.start_run(SEEDS[0])
-	var plain := atlas.region(PosterArt.SHEETS[PosterArt.Kind.WANTED])
-	var crossed := atlas.region(PosterArt.WANTED_CROSSED)
-	t.check(plain != null and crossed != null, "both copies of the wanted notice are baked")
-	var art := PosterArt.new()
-	var intact := PosterState.INTACT
 	run.header().set_day(ResistanceSteps.NEIGHBOR_DAY + 2)
 	GivenRun.completed_steps(run, [ResistanceSteps.warning_step().index])
-	t.check(art.texture_for(atlas, PosterArt.Kind.WANTED, intact, run.neighbor_was_taken()) == plain,
+	t.check(_sheet_of(PosterArt.Kind.WANTED, run) == CityKit.sheet(CityKit.Sheet.WANTED).picture(),
 			"a warned neighbor's face is not crossed out")
 	GivenRun.completed_steps(run, [])
-	t.check(art.texture_for(atlas, PosterArt.Kind.WANTED, intact, run.neighbor_was_taken()) == crossed,
+	t.check(_sheet_of(PosterArt.Kind.WANTED, run) == CityKit.sheet(CityKit.Sheet.WANTED_CROSSED).picture(),
 			"a taken neighbor's face is crossed out")
-	t.check(art.texture_for(atlas, PosterArt.Kind.LEADER, intact, run.neighbor_was_taken())
-			== atlas.region(PosterArt.SHEETS[PosterArt.Kind.LEADER]), "and no other kind changes")
-	atlas.release(PosterArt.ATLAS_GROUP)
+	t.check(_sheet_of(PosterArt.Kind.LEADER, run) == CityKit.sheet(CityKit.Sheet.LEADER).picture(),
+			"and no other kind changes")
+
+## The picture of a whole sheet of `kind` in `run`.
+func _sheet_of(kind: PosterArt.Kind, run: RunState) -> StringName:
+	return PosterArt.part_for(kind, PosterState.INTACT, run.neighbor_was_taken()).picture()
 
 ## **The crossed notice reaches the wall from the run's state.** No front holds a run:
 ## `PosterWalls` asks the run whether the neighbor was taken and hands each `Building` the answer
-## with its cells, at dawn and after a tear, and the building draws its sheets through
-## `PosterArt.texture_for()` with that flag. So a taken neighbor in the run is a crossed notice on
-## the wall, intact at dawn and torn after a tear, and a warned one is the plain notice. What the
-## fronts draw is read off an art that records what each sheet was drawn with, handed to the walls
-## as `main` hands them its own (`SimulationBuilder.use_poster_art()`) and by the walls to every
-## front. The tear is made by
-## a push, on real ticks.
+## with its cells, at dawn and after a tear, and the building lays its sheets by it. So a taken neighbor in the run is
+## a crossed notice on the wall, intact at dawn and torn after a tear, and a warned one is the plain notice. The tear
+## is made by a push, on real ticks.
 func _test_the_wall_draws_the_crossed_notice_from_the_run(t: TestRunner) -> void:
-	var atlas := AtlasLibrary.new()
-	atlas.acquire(PosterArt.ATLAS_GROUP)
 	var day := ResistanceSteps.NEIGHBOR_DAY + 2
-	var art := RecordingPosterArt.new()
-	await _open(t, SEEDS[0], day, art)
+	await _open(t, SEEDS[0], day)
 	var tiles: Array = _walls.fronts().keys()
 	tiles.sort()
 	t.check(not tiles.is_empty(), "there is a front to paste the wanted notice on")
 	if tiles.is_empty():
 		_close()
-		atlas.release(PosterArt.ATLAS_GROUP)
 		return
 	var tile: Vector2i = tiles[0]
-	var building := _building_of(tile)
-	# Its scenery stood up, as the residency stands a building in view up, so it draws.
-	building.residence().set_resident(true)
-	# The fronts draw from the city's library, whose regions are its own pictures.
-	var drawn_from := _library
-	var plain := drawn_from.region(PosterArt.SHEETS[PosterArt.Kind.WANTED])
-	var crossed := drawn_from.region(PosterArt.WANTED_CROSSED)
-	var intact := PosterState.INTACT
+	var building := _watch_the_front_of(tile)
 	_run.posters().paste(tile, PosterArt.Kind.WANTED, false, 1)
 
 	GivenRun.completed_steps(_run, [])
-	var from := art.asked.size()
 	_walls.dress_for(day, DaySpec.for_day(day))
-	await _frames(t, 2)
-	var drawn := _drawn_since(art, from)
-	t.check(not drawn.is_empty() and drawn.all(_drawn_taken),
-			"at dawn, a taken neighbor in the run reaches the fronts (%d sheets drawn)" % drawn.size())
-	t.check(_drew(drawn, PosterArt.Kind.WANTED, intact, crossed),
-			"and a front draws the crossed wanted notice")
+	await UI.frames(t, 2)
+	t.check(_sheets_on(building) == ["poster_wanted_crossed"],
+			"at dawn, a taken neighbor in the run is the crossed notice on the front (%s)" % [_sheets_on(building)])
 
 	GivenRun.completed_steps(_run, [ResistanceSteps.warning_step().index])
-	from = art.asked.size()
 	_walls.dress_for(day, DaySpec.for_day(day))
-	await _frames(t, 2)
-	drawn = _drawn_since(art, from)
-	t.check(not drawn.is_empty() and not drawn.any(_drawn_taken)
-			and _drew(drawn, PosterArt.Kind.WANTED, intact, plain)
-			and not _drew(drawn, PosterArt.Kind.WANTED, intact, crossed),
-			"a warned neighbor's front draws the plain notice at dawn")
+	await UI.frames(t, 2)
+	t.check(_sheets_on(building) == ["poster_wanted"],
+			"a warned neighbor's front has the plain notice at dawn (%s)" % [_sheets_on(building)])
 
 	GivenRun.completed_steps(_run, [])
-	from = art.asked.size()
 	_stand_at(tile, 1.0, Vector2.UP)
 	var torn := await _wait_until(t, func() -> bool: return _run.posters().is_torn(tile), 3.0)
 	t.check(torn, "a push tears the wanted notice")
-	await _frames(t, 2)
-	drawn = _drawn_since(art, from)
+	await UI.frames(t, 2)
 	var which := int(_run.posters().sheet_at(tile)["tear"])
-	t.check(not drawn.is_empty() and drawn.all(_drawn_taken),
-			"after a tear, the run's taken neighbor reaches the fronts")
-	var crossed_torn := art.texture_for(drawn_from, PosterArt.Kind.WANTED, which, true)
-	var plain_torn := art.texture_for(drawn_from, PosterArt.Kind.WANTED, which, false)
-	t.check(crossed_torn != plain_torn and _drew(drawn, PosterArt.Kind.WANTED, which, crossed_torn),
-			"and the torn sheet is the crossed notice torn")
-
+	var scrap := String(CityKit.torn_sheet(CityKit.Sheet.WANTED_CROSSED, which).picture()).get_file()
+	t.check(_sheets_on(building) == [scrap],
+			"after a tear, the torn sheet is the crossed notice torn (%s)" % [_sheets_on(building)])
 	_close()
-	atlas.release(PosterArt.ATLAS_GROUP)
 
-## Lets `count` process frames pass, so what was asked for is drawn.
-func _frames(t: TestRunner, count: int) -> void:
-	for i in count:
-		await t.get_tree().process_frame
-
-## The sheets `art` recorded from its `from`th on.
-func _drawn_since(art: RecordingPosterArt, from: int) -> Array[Dictionary]:
-	var drawn: Array[Dictionary] = []
-	drawn.assign(art.asked.slice(from))
-	return drawn
-
-## Whether a sheet recorded by `RecordingPosterArt` was drawn with the neighbor taken.
-func _drawn_taken(entry: Dictionary) -> bool:
-	return entry["taken"]
-
-## Whether `drawn` holds a sheet of `kind` torn the `tear`th way that was drawn as `picture`.
-func _drew(drawn: Array[Dictionary], kind: int, tear: int, picture: Texture2D) -> bool:
-	return drawn.any(func(entry: Dictionary) -> bool:
-		return entry["kind"] == kind and entry["tear"] == tear and entry["picture"] == picture)
-
-## An art that records each sheet a front draws through it (`texture_for()`): its kind, its tear,
-## whether the neighbor was taken and the picture answered, in order, as `{"kind", "tear", "taken",
-## "picture"}`. It answers what the real art answers.
-class RecordingPosterArt extends PosterArt:
-	var asked: Array[Dictionary] = []
-
-	## Overrides PosterArt.texture_for.
-	func texture_for(atlas: AtlasLibrary, kind: int, tear: int, neighbor_taken: bool) -> Texture2D:
-		var picture := super(atlas, kind, tear, neighbor_taken)
-		asked.append({"kind": kind, "tear": tear, "taken": neighbor_taken, "picture": picture})
-		return picture
+## The names of the sheets `building` last drew, in order.
+func _sheets_on(building: Building) -> Array[String]:
+	var names: Array[String] = []
+	for entry in SheetsInTheRecord.drawn(building):
+		var picture: StringName = entry.picture
+		if SheetsInTheRecord.is_a_sheet(picture):
+			names.append(String(picture).get_file())
+	return names
 
 func _test_the_state_survives_a_round_trip_and_a_lost_day(t: TestRunner) -> void:
 	var state := PosterState.new()
@@ -514,48 +308,48 @@ func _test_the_state_survives_a_round_trip_and_a_lost_day(t: TestRunner) -> void
 
 # ------------------------------------------------------------ the drawn walls ---
 
-## A front of a drawn street: the blank cells of one wall, in one row, and nothing else a building
-## is asked by `PosterWalls` (its blank cells, its width, whether it is burnt out) and nothing it
+## A front of a drawn street: the places for a sheet on one wall, a tile apart, and nothing else a building
+## is asked by `PosterWalls` (those places, its width, whether it is burnt out) and nothing it
 ## is told but the sheets it is handed to draw, which it keeps for the case to read.
 class _Front extends Building:
-	var _drawn_cells: Array[Rect2] = []
+	var _drawn_places: Array[SheetPlace] = []
 	var _drawn_burnt := false
 	var handed: Dictionary = {}
+
+	func _init() -> void:
+		super(FrontGrid.new())
 
 	## Stands the front's `count` cells with the wall's west edge at `west` and its row's top at
 	## `top`, so the cell `PosterWalls` finds in front of each is the tile it names.
 	func stand_as_a_wall(west: float, top: float, count: int, burnt_out: bool) -> void:
 		position = Vector2(west + count * Building.TILE * 0.5, top)
 		_drawn_burnt = burnt_out
+		stand_on(Rect2i(), Vector2(count * Building.TILE, Building.TILE), 0,
+				GameEnums.BlockPurpose.RESIDENTIAL, Building.TILE)
 		for i in count:
-			_drawn_cells.append(Rect2(Vector2((i - count * 0.5) * Building.TILE, -Building.TILE),
-					Vector2(Building.TILE, Building.TILE)))
+			_drawn_places.append(SheetPlace.new(Vector2((i + 0.5) * Building.TILE, 0.0), CityKit.Ground.WALL,
+					0.0 if i > 0 and i < count - 1 else SheetPlace.NO_SIGN))
 
-	## Overrides Building.blank_ground_floor_cells.
-	func blank_ground_floor_cells() -> Array[Rect2]:
-		return _drawn_cells
-
-	## Overrides Building.columns.
-	func columns() -> int:
-		return _drawn_cells.size()
+	## Overrides Building.sheet_places.
+	func sheet_places() -> Array[SheetPlace]:
+		return _drawn_places
 
 	## Overrides Building.is_burnt.
 	func is_burnt() -> bool:
 		return _drawn_burnt
 
-	## Overrides Building.use_poster_art.
-	func use_poster_art(_art: PosterArt) -> void:
-		pass
-
 	## Overrides Building.hand_over_posters.
 	func hand_over_posters(cells: Dictionary, _taken: bool) -> void:
 		handed = cells
 
-## A poster art that composes nothing: the walls' rules decide what is pasted, not what it looks like.
-class _NoArt extends PosterArt:
-	## Overrides PosterArt.prepare.
-	func prepare(_atlas: AtlasLibrary) -> void:
-		pass
+	## The tags it was last handed, over the sheets and beneath them, column -> `GraffitiLook`.
+	var tags_over: Dictionary = {}
+	var tags_under: Dictionary = {}
+
+	## Overrides Building.hand_over_graffiti.
+	func hand_over_graffiti(over: Dictionary, under: Dictionary) -> void:
+		tags_over = over
+		tags_under = under
 
 ## Drawn walls: a street map with nothing but streets (`FakeStreetMap`), `STREETS` east-west streets
 ## of `BLOCKS` blocks each with one wall on every block's north-side frontage (the wall of block
@@ -577,16 +371,18 @@ class _DrawnWalls extends RefCounted:
 	## The tiles a front is on: the walls' and nobody else's.
 	var wanted := {}
 	var decoys: Array[Vector2i] = []
+	## The run's tags the walls wear, once they are handed them (`wear_tags()`).
+	var tags := Graffiti.none()
 
 	## `burnt` is the index of a wall whose building is burnt out, or -1.
 	func _init(run_seed: int, burnt := -1) -> void:
 		run = RunCity.started_run(run_seed)
-		var period := CityMap.period()
+		var period := Lattices.up().period()
 		for street in STREETS + 1:
-			map.lay_a_street(Vector2i(period, period * (street + 1)), period * (BLOCKS + 1), false)
+			map.lay_a_street(Lattices.game().box_origin(Vector2i(1, street + 1)), period * (BLOCKS + 1), false)
 		for street in STREETS:
 			for block in BLOCKS:
-				var first := Vector2i(period * (block + 1) + Tuning.STREET_WIDTH, period * (street + 1))
+				var first := Lattices.game().street_rect(Vector2i(block + 1, street + 1), true).position
 				var cells := 1 + (street + 2 * block) % 8
 				var wall: Array[Vector2i] = []
 				for i in cells:
@@ -594,16 +390,16 @@ class _DrawnWalls extends RefCounted:
 					wanted[first + Vector2i(i, 0)] = true
 				_stand(first, cells, tiles.size() == burnt)
 				tiles.append(wall)
-		var last := period * (STREETS + 1)
-		var inner := Vector2i(period + Tuning.STREET_WIDTH, last)
-		_decoy(inner + Vector2i(0, Tuning.STREET_WIDTH - 1))
+		var last := Lattices.across().start_of(STREETS + 1)
+		var inner := Vector2i(Lattices.up().end_of(1), last)
+		_decoy(inner + Vector2i(0, Lattices.across().width() - 1))
 		_decoy(inner + Vector2i(period, 1))
 		map.lay(inner + Vector2i(2 * period, -1), GameEnums.TileType.PARK)
 		_decoy(inner + Vector2i(2 * period, 0))
 		_decoy(Vector2i(period * 4 + 1, last))
 		var buildings: Array[Building] = []
 		buildings.assign(fronts)
-		walls.equip(RunTrace.new(), _NoArt.new(), AtlasLibrary.new())
+		walls.equip(RunTrace.new())
 		walls.setup(buildings, map, run, DayStreets.new())
 
 	func _decoy(tile: Vector2i) -> void:
@@ -629,6 +425,25 @@ class _DrawnWalls extends RefCounted:
 			if run.posters().has_sheet(tiles[wall][i]):
 				held.append(i)
 		return held
+
+	## Hands the walls the run's tags at `tasks` done, from every cell they say a tag may stand on,
+	## as the city's builder does, counted. Returns what it handed.
+	func wear_tags(tasks: int) -> Graffiti:
+		var resistance := ResistanceRunState.new()
+		resistance.set_progress(tasks)
+		var graffiti := Graffiti.new(GraffitiPlaces.of(walls.cells_for_tags(), Vector2i.ZERO,
+				run.run_rng("graffiti")), resistance)
+		graffiti.count_the_tasks()
+		walls.wear(graffiti)
+		tags = graffiti
+		return graffiti
+
+	## How many tags the fronts were last handed, over and beneath.
+	func tags_handed() -> int:
+		var count := 0
+		for front in fronts:
+			count += front.tags_over.size() + front.tags_under.size()
+		return count
 
 	func release() -> void:
 		for front in fronts:
@@ -771,37 +586,28 @@ func _test_a_burnt_wall_takes_nothing_and_the_walls_before_it_are_unmoved(t: Tes
 	whole.release()
 	charred.release()
 
-## Every front of a generated city is in front of the blank wall of a building, off her block: a
-## generator guarantee over real buildings, which no drawn front holds.
-func _test_every_front_of_a_generated_city_is_blank_wall(t: TestRunner) -> void:
+## Every front of a generated city is before a place its building has for a sheet, off her block and off the power
+## station: a guarantee over real buildings, which no drawn front holds.
+func _test_every_front_of_a_generated_city_is_a_sheets_place(t: TestRunner) -> void:
 	for seed_value: int in SEEDS:
 		var map := MapCache.of(seed_value)
 		var run := RunCity.started_run(seed_value)
 		var city := RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
 		RunCity.build(city, run, map)
-		t.check(RunCity.poster_walls(city).fronts().size() > 0, "seed %d: there are fronts to paste on (%d)"
-				% [seed_value, RunCity.poster_walls(city).fronts().size()])
-		_check_every_front_is_blank_wall(t, city, map, seed_value)
+		var before: Dictionary[Vector2i, Building] = {}
+		for building in city.buildings():
+			for place in building.sheet_places():
+				before[_front_of(building, place, map)] = building
+		var fronts := RunCity.poster_walls(city).fronts()
+		var wrong: Array[String] = []
+		for tile: Vector2i in fronts:
+			var building: Building = before.get(tile)
+			if building == null or building.is_on_home_block() or building.is_power_station():
+				wrong.append(str(tile))
+		t.check(fronts.size() > 0 and wrong.is_empty(), "seed %d: every front is a sheet's place off her block (%d; %s)"
+				% [seed_value, fronts.size(), ", ".join(wrong.slice(0, 5))])
 		city.free()
-## Every front tile is in front of a blank ground-floor cell of a building off her home block, and
-## the cell is a real column of that building — so a sheet is never on a window, a door, a fire
-## escape's column, a storefront or a portico.
-func _check_every_front_is_blank_wall(t: TestRunner, city: City, map: CityMap, seed_value: int) -> void:
-	var blank := {}
-	for building in city.buildings():
-		for rect in building.blank_ground_floor_cells():
-			var front := map.world_to_tile(building.global_position
-					+ Vector2(rect.get_center().x, Building.TILE * 0.5))
-			blank[front] = building
-	var fronts := RunCity.poster_walls(city).fronts()
-	var wrong: Array[String] = []
-	for tile: Vector2i in fronts:
-		var building: Building = blank.get(tile)
-		if building == null or building.is_on_home_block() or building.is_power_station():
-			wrong.append(str(tile))
-	t.check(wrong.is_empty(), "seed %d: every poster cell is blank wall off her block (%s)"
-			% [seed_value, ", ".join(wrong.slice(0, 5))])
 
 # ------------------------------------------------------------- the marble bag ---
 
@@ -947,10 +753,10 @@ func _test_a_push_held_off_the_wall_does_not_tear(t: TestRunner) -> void:
 	bollard.position = Vector2(rect.get_center().x, rect.position.y + 2.0)
 	_city.add_child(bollard)
 	_run.posters().paste(tile, PosterArt.Kind.RULES, false, 1)
-	_stand_at(tile, Tuning.TILE_SIZE * 0.5, Vector2.UP, Tuning.TILE_SIZE - 1.0)
+	_stand_at(tile, rect.size.x * 0.5, Vector2.UP, rect.size.y - 1.0)
 	await _wait(t, 2.0)
 	var back := _her.global_position.y - rect.position.y
-	t.check(back > PosterWalls.PRESS_REACH and back < Tuning.TILE_SIZE,
+	t.check(back > PosterWalls.PRESS_REACH and back < rect.size.y,
 			"she is held on the front tile, back of the push's reach (%.1fpx from the face)" % back)
 	t.check(_run.posters().has_intact_sheet(tile),
 			"a heading into the wall from back on the sidewalk tears nothing")
@@ -1075,14 +881,14 @@ func _test_a_held_push_tears_every_sheet_she_slides_past(t: TestRunner) -> void:
 			"and tears once it has passed")
 
 	# The push a player makes: a diagonal held while walking into the wall, never stopping, slides
-	# her along at walking speed (the wall keeps her speed along it), so the 0.4s covers about 37px,
-	# more than a 32px cell. Entering the wall 20px into the first cell, that sheet is slid past before it elapses and
+	# her along at walking speed (the wall keeps her speed along it), so the 0.4s covers about 50px,
+	# more than a 32px cell. Entering the wall 8px into the first cell, that sheet is slid past before it elapses and
 	# escapes, the second tears, and every sheet after it comes down as she reaches it (the old rule
 	# restarted the count after each tear and so skipped every second one).
 	_steer(Vector2.ZERO)
 	await _wait(t, 0.1)
 	_paste_all(run)
-	_stand_at(run[0], 20.0, diagonal)
+	_stand_at(run[0], 8.0, diagonal)
 	await _wait_until(t, reached_the_last, guard)
 	t.check(_run.posters().has_intact_sheet(run[0]),
 			"the sheet she was already past when the time elapsed escapes the first tear")
@@ -1171,4 +977,300 @@ func _test_a_door_in_the_wall_does_not_end_the_slide(t: TestRunner) -> void:
 	_stand_at(run[2], 1.0, diagonal)
 	await _wait(t, PosterWalls.PRESS_TO_TEAR * 0.75)
 	t.check(_run.posters().has_intact_sheet(run[2]), "walking off the front ends the slide")
+	_close()
+
+# --------------------------------------------------------------- the tags ---
+
+## **A tag stands only on a cell with blank wall on both sides and no alley ground near**: every cell
+## the walls give for a tag is a front whose two neighbors on the same wall are fronts too, with no
+## alley tile within `GRAFFITI_ALLEY_CLEARANCE` of the wall's own tile, and every such cell is given.
+## Alley ground is laid at three walls, one tile in from the street, as a courtyard's passage lies on
+## a map that lists it among no alley lots; a wall end and a cell near that ground are each left out.
+func _test_a_tag_keeps_clear_of_a_wall_end_and_of_alley_ground(t: TestRunner) -> void:
+	var drawn := _DrawnWalls.new(1)
+	var alleys: Array[Vector2i] = []
+	for wall: Array in drawn.tiles:
+		if wall.size() >= 7 and alleys.size() < 3:
+			var at: Vector2i = wall[3]
+			alleys.append(at + Vector2i(0, -1 - PosterWalls.GRAFFITI_ALLEY_CLEARANCE))
+	for tile in alleys:
+		drawn.map.lay(tile, GameEnums.TileType.ALLEY)
+	var given := {}
+	for tile in drawn.walls.cells_for_tags():
+		given[tile] = true
+	var wanted := {}
+	var at_an_end := 0
+	var near_an_alley := 0
+	for wall: Array in drawn.tiles:
+		for i in wall.size():
+			var tile: Vector2i = wall[i]
+			var inside := i > 0 and i < wall.size() - 1
+			var clear := true
+			for alley in alleys:
+				var apart := (alley - (tile + Vector2i.UP)).abs()
+				clear = clear and maxi(apart.x, apart.y) > PosterWalls.GRAFFITI_ALLEY_CLEARANCE
+			at_an_end += 0 if inside else 1
+			near_an_alley += 1 if inside and not clear else 0
+			if inside and clear:
+				wanted[tile] = true
+	t.check(alleys.size() == 3 and at_an_end > 0 and near_an_alley > 0,
+			"the drawn walls have wall ends and cells near alley ground to leave out (%d, %d)"
+			% [at_an_end, near_an_alley])
+	t.check(given.size() > 0 and given == wanted,
+			"a tag's cells are the inside cells of a wall clear of alley ground, and all of them (%d of %d)"
+			% [given.size(), wanted.size()])
+	drawn.release()
+
+## **A tag pastes nothing and tears nothing**: over every dawn from the first poster day to the last,
+## the walls hold the same sheets with eight tasks' tags worn as with none (the wall places kept bare
+## in both), the tags handed to the fronts all the while.
+func _test_a_tag_pastes_and_tears_nothing(t: TestRunner) -> void:
+	var bare := _DrawnWalls.new(1)
+	bare.wear_tags(0)
+	var sprayed := _DrawnWalls.new(1)
+	sprayed.wear_tags(8)
+	var differ: Array[int] = []
+	var handed := 0
+	for day in range(PosterWalls.FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
+		bare.dawn(day)
+		sprayed.dawn(day)
+		handed = maxi(handed, sprayed.tags_handed())
+		if bare.run.posters().to_data() != sprayed.run.posters().to_data():
+			differ.append(day)
+	t.check(handed > 0, "the fronts were handed tags (%d)" % handed)
+	t.check(differ.is_empty(), "the walls hold the same sheets with tags as without (days %s differ)"
+			% [differ])
+	bare.release()
+	sprayed.release()
+
+## A run of the opened city's walls with eight tasks' tags worn, from every cell the walls say a tag
+## may stand on, as the city's builder hands them; the front tiles that wear one, sorted.
+func _wear_every_tag() -> Array[Vector2i]:
+	var resistance := ResistanceRunState.new()
+	resistance.set_progress(Tuning.GRAFFITI_AFTER_TASKS.size() - 1)
+	var graffiti := Graffiti.new(GraffitiPlaces.of(_walls.cells_for_tags(), _map.home_tile(),
+			_run.run_rng("graffiti")), resistance)
+	graffiti.count_the_tasks()
+	_walls.wear(graffiti)
+	var tagged: Array[Vector2i] = []
+	for tile: Vector2i in _walls.fronts():
+		if graffiti.tag_at(tile) != null:
+			tagged.append(tile)
+	tagged.sort()
+	return tagged
+
+## Watches the front `tile` is in front of: what it paints and the sheets it draws, in one record.
+func _watch_the_front_of(tile: Vector2i) -> Building:
+	var building := _building_of(tile)
+	FrontReads.watch(building, _library)
+	return building
+
+## **A sheet a crew pastes over a tag lies over the paint that day, and the paint over it from the
+## next dawn**: a crew stood at a tagged cell, in her view, pastes the cell, and its front draws the
+## tag beneath the sheet; the next morning's walls draw it over.
+func _test_a_crew_pastes_over_a_tag_until_the_next_dawn(t: TestRunner) -> void:
+	await _open(t, SEEDS[0])
+	var tagged := _wear_every_tag()
+	t.check(not tagged.is_empty(), "the city wears tags (%d)" % tagged.size())
+	if tagged.is_empty():
+		_close()
+		return
+	var tile: Vector2i = tagged[0]
+	var building := _watch_the_front_of(tile)
+	_walls.dress_for(DAY, DaySpec.for_day(DAY))
+	var at := _map.tile_to_world(tile)
+	RunCity.events(_city).use_controls(null)
+	var crew := RunCity.events(_city).spawn_extra(Shipped.rows().by_id("poster_crew"), at)
+	_her.teleport_to(at + Vector2(0.0, 3.0 * Tuning.TILE_SIZE))
+	var pasted := await _wait_until(t, func() -> bool: return _run.posters().has_sheet(tile),
+			PosterWalls.FIRST_PASTE_AFTER + 1.0)
+	RunCity.events(_city).retire(crew)
+	await UI.frames(t, 2)
+	var col := SheetsInTheRecord.column_of(building, _map, tile)
+	var that_day := SheetsInTheRecord.tag_against_sheets(building, col)
+	t.check(pasted and that_day == "under",
+			"the crew pasted the tagged cell (%s) and the tag lies beneath its sheet (%s)" % [pasted, that_day])
+	_run.posters().photograph()
+	_walls.dress_for(DAY + 1, DaySpec.for_day(DAY + 1))
+	await UI.frames(t, 2)
+	var next_day := SheetsInTheRecord.tag_against_sheets(building, col)
+	t.check(next_day == "over", "the next dawn the tag lies over the sheet (%s)" % next_day)
+	_close()
+
+## **A sprayed sheet tears like any other, and the tag shows beneath the scrap**: torn one by one,
+## the sheets on the tagged cells draw the same marbles and the same tears with the tags worn as with
+## none, over the pre-bag and a whole bag, so a pursuer comes for one of them; and a torn sprayed
+## sheet's front draws the tag beneath it.
+func _test_a_torn_sprayed_sheet_draws_its_marble_and_shows_the_tag(t: TestRunner) -> void:
+	await _open(t, SEEDS[0])
+	var tagged := _wear_every_tag()
+	var tears := PosterWalls.TEAR_PRE_BAG.size() + PosterWalls.TEAR_BAG.size()
+	t.check(tagged.size() >= tears, "there are tagged cells to tear (%d)" % tagged.size())
+	if tagged.size() < tears:
+		_close()
+		return
+	EventBus.poster_pursuit_sent.connect(_count_a_pursuit)
+	var building := _watch_the_front_of(tagged[0])
+	_run.posters().photograph()
+	var sprayed := await _tear_one_sheet_each(t, tagged, tears)
+	var sprayed_tears: Array[int] = []
+	for i in tears:
+		sprayed_tears.append(int(_run.posters().sheet_at(tagged[i])["tear"]))
+	await UI.frames(t, 2)
+	var shown := SheetsInTheRecord.tag_against_sheets(building,
+			SheetsInTheRecord.column_of(building, _map, tagged[0]))
+	t.check(shown == "under", "a torn sprayed sheet's front draws the tag beneath it (%s)" % shown)
+	_run.posters().give_back()
+	_walls.wear(Graffiti.none())
+	var bare := await _tear_one_sheet_each(t, tagged, tears)
+	var bare_tears: Array[int] = []
+	for i in tears:
+		bare_tears.append(int(_run.posters().sheet_at(tagged[i])["tear"]))
+	t.check(sprayed.count(true) == 1 and sprayed == bare and sprayed_tears == bare_tears,
+			"the sprayed sheets draw the marbles and tears the bare ones do (%s, %s)" % [sprayed, bare])
+	EventBus.poster_pursuit_sent.disconnect(_count_a_pursuit)
+	_close()
+
+# --------------------------------------------------------- the wall places ---
+
+## Hands `drawn`'s walls the run's tags at `tasks` done, from every cell they say a tag may stand
+## on as the city's builder does, and returns the cells the dawn keeps free of a first sheet
+## (`Graffiti.keeps_bare()`), sorted.
+static func _keep_the_wall_places(drawn: _DrawnWalls, tasks: int) -> Array[Vector2i]:
+	var graffiti := drawn.wear_tags(tasks)
+	var kept: Array[Vector2i] = []
+	for tile in drawn.walls.cells_for_tags():
+		if graffiti.keeps_bare(tile):
+			kept.append(tile)
+	kept.sort()
+	return kept
+
+## **The dawn never hangs the first sheet on a wall place, and no other cell's sheet moves**: over
+## every dawn from the first poster day to the last, with no crew, a kept cell holds no sheet at
+## no task and at eight, and every other cell holds the very sheet it holds with no places kept (the
+## kept cell's own rolls are still taken, so no later cell is pasted from a moved stream).
+func _test_the_dawn_leaves_the_wall_places_bare_and_moves_no_other_sheet(t: TestRunner) -> void:
+	var plain := _DrawnWalls.new(1)
+	var at_none := _DrawnWalls.new(1)
+	var at_eight := _DrawnWalls.new(1)
+	var kept := _keep_the_wall_places(at_none, 0)
+	var kept_at_eight := _keep_the_wall_places(at_eight, 8)
+	t.check(kept.size() >= 2 and kept == kept_at_eight,
+			"the same cells are kept at no task and at eight (%d, %d)" % [kept.size(), kept_at_eight.size()])
+	var hung := 0
+	var held: Array[String] = []
+	var moved: Array[String] = []
+	for day in range(PosterWalls.FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
+		plain.dawn(day)
+		at_none.dawn(day)
+		at_eight.dawn(day)
+		var wanted: Dictionary = plain.run.posters().cells().duplicate()
+		for tile in kept:
+			hung += 1 if wanted.has(tile) else 0
+			wanted.erase(tile)
+		for drawn: _DrawnWalls in [at_none, at_eight]:
+			var now: Dictionary = drawn.run.posters().cells()
+			if kept.any(func(tile: Vector2i) -> bool: return now.has(tile)):
+				held.append("day %d" % day)
+			if now != wanted:
+				moved.append("day %d" % day)
+	t.check(hung > 0, "with no place kept the dawns do hang sheets on those cells (%d)" % hung)
+	t.check(held.is_empty(), "no kept cell holds a sheet after a dawn (%s)" % [held])
+	t.check(moved.is_empty(), "every other cell holds the sheet it holds with no place kept (%s)" % [moved])
+	plain.release()
+	at_none.release()
+	at_eight.release()
+
+## The same of the walls a large garbage heap comes to lean on (`PosterWalls.leave_bare()`): no dawn hangs a first sheet
+## there, and every other cell holds the sheet it holds with none left bare.
+func _test_the_dawn_leaves_the_wall_behind_a_heap_bare_and_moves_no_other_sheet(t: TestRunner) -> void:
+	var plain := _DrawnWalls.new(1)
+	var leaving := _DrawnWalls.new(1)
+	var heaps: Array[Vector2i] = []
+	for wall in range(0, leaving.tiles.size(), 3):
+		heaps.append(leaving.tiles[wall][0] as Vector2i)
+	leaving.walls.leave_bare(heaps)
+	var hung := 0
+	for day in range(PosterWalls.FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
+		plain.dawn(day)
+		leaving.dawn(day)
+	var wanted: Dictionary = plain.run.posters().cells().duplicate()
+	for tile in heaps:
+		hung += int(wanted.erase(tile))
+	t.check(hung > 0, "with none left bare the dawns do hang sheets there (%d)" % hung)
+	t.check(leaving.run.posters().cells() == wanted, "left bare, those cells hold none and every other its own")
+	plain.release()
+	leaving.release()
+
+## **A crew leaves out a cell something solid stands before**, a garbage heap or whatever else: she could not get to the sheet.
+func _test_a_crew_pastes_no_sheet_behind_a_body(t: TestRunner) -> void:
+	await _open(t, SEEDS[0])
+	var run := _longest_run(4)
+	t.check(run.size() >= 3, "the opened city has a wall of three cells (%d)" % run.size())
+	if run.size() < 3:
+		_close()
+		return
+	_run.posters().reset()
+	GivenRun.pasted_through(_run, DAY)
+	_map.obstruct_tiles(1, [run[1]] as Array[Vector2i])
+	var at := _map.tile_to_world(run[0])
+	RunCity.events(_city).use_controls(null)
+	var crew := RunCity.events(_city).spawn_extra(Shipped.rows().by_id("poster_crew"), at)
+	_her.teleport_to(at + Vector2(0.0, 3.0 * Tuning.TILE_SIZE))
+	var pasted := await _wait_until(t, func() -> bool: return _run.posters().cells().size() >= 2,
+			PosterWalls.FIRST_PASTE_AFTER + 2.0 * PosterWalls.PASTE_EVERY)
+	t.check(pasted and _run.posters().has_sheet(run[0]) and not _run.posters().has_sheet(run[1]),
+			"the crew pastes its own cell and the one past the body, and none behind it (%s)" % [_run.posters().cells().keys()])
+	RunCity.events(_city).retire(crew)
+	_map.release_obstruction(1)
+	_close()
+
+## **A sheet already on a wall place is pasted over by a dawn like any cell's**: the rule keeps the
+## first sheet off the cell and nothing more, so a sheet a crew hung there is covered, torn or
+## whole, by a later working of its wall.
+func _test_a_dawn_pastes_over_a_sheet_on_a_wall_place(t: TestRunner) -> void:
+	var drawn := _DrawnWalls.new(1)
+	var kept := _keep_the_wall_places(drawn, 0)
+	for tile in kept:
+		drawn.run.posters().paste(tile, PosterArt.Kind.LEADER, false, 1)
+	var first: Dictionary = {}
+	for tile in kept:
+		first[tile] = drawn.run.posters().sheet_at(tile).duplicate()
+	var covered := 0
+	for day in range(PosterWalls.FIRST_DAY, Tuning.RUN_LENGTH_DAYS + 1):
+		drawn.dawn(day)
+	for tile in kept:
+		covered += 0 if drawn.run.posters().sheet_at(tile) == first[tile] else 1
+	t.check(kept.size() >= 2 and covered > 0,
+			"a dawn pasted over a sheet a crew hung on a wall place (%d of %d)" % [covered, kept.size()])
+	drawn.release()
+
+## **A poster crew hangs a sheet on a wall place like on any cell**: in the opened city, which holds
+## no sheet at all (`_open()` marks every dawn pasted, so no dawn has run), a crew stood at a wall
+## place of the city's list pastes it. That the dawn leaves the wall places free is the drawn walls'
+## check above and the builder's (`tests/test_simulation_builder.gd`), not this one's.
+func _test_a_crew_pastes_a_wall_place_like_any_cell(t: TestRunner) -> void:
+	await _open(t, SEEDS[0])
+	var resistance := ResistanceRunState.new()
+	var graffiti := Graffiti.new(GraffitiPlaces.of(_walls.cells_for_tags(), _map.home_tile(),
+			_run.run_rng("graffiti")), resistance)
+	var kept: Array[Vector2i] = []
+	for tile in _walls.cells_for_tags():
+		if graffiti.keeps_bare(tile) and not _run.posters().has_sheet(tile):
+			kept.append(tile)
+	kept.sort()
+	t.check(not kept.is_empty(), "the opened city has wall places among its cells (%d)" % kept.size())
+	if kept.is_empty():
+		_close()
+		return
+	var tile: Vector2i = kept[0]
+	_walls.dress_for(DAY, DaySpec.for_day(DAY))
+	var at := _map.tile_to_world(tile)
+	RunCity.events(_city).use_controls(null)
+	var crew := RunCity.events(_city).spawn_extra(Shipped.rows().by_id("poster_crew"), at)
+	_her.teleport_to(at + Vector2(0.0, 3.0 * Tuning.TILE_SIZE))
+	var pasted := await _wait_until(t, func() -> bool: return _run.posters().has_sheet(tile),
+			PosterWalls.FIRST_PASTE_AFTER + 1.0)
+	RunCity.events(_city).retire(crew)
+	t.check(pasted, "the crew hung a sheet on the wall place")
 	_close()

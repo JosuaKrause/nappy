@@ -42,6 +42,9 @@ func run(t: TestRunner) -> void:
 	_test_a_cars_shadow_is_its_own_node_on_the_shadow_layer(t)
 	await _test_a_placed_cars_shadow_is_drawn_and_follows_its_turn(t)
 	_test_the_shadow_falls_to_the_south_west_from_under_the_car(t)
+	_test_about_one_car_in_ten_is_a_taxi(t)
+	await _test_a_taxi_draws_its_own_pictures_through_every_view(t)
+	_test_a_car_is_a_taxi_or_not_afresh_each_time_it_comes_in(t)
 	_rig.release_atlas()
 
 ## A car the game placed on a lane running along `heading` (`CrowdAgent.setup()`), at the pace that
@@ -102,17 +105,20 @@ func _test_cardinal_headings_select_the_expected_view(t: TestRunner) -> void:
 
 ## A quarter-turn arc into an arm of the crossing (`CarTurn.into_an_arm()`, the arc a car plans),
 ## built on the lanes alone rather than by planning through a `CityMap` a focused view-selection rig
-## has no business building, and left `degrees` of the way round it: the heading a car on it points
-## at is its entry heading turned that far toward the arm. East-bound and turning south
-## (`direction` 1, `turning` 1) is the south-east quarter.
+## has no business building, and left where the heading a car on it points at is its entry heading turned
+## `degrees` toward the arm, under a quarter turn. East-bound and turning south (`direction` 1, `turning` 1) is
+## the south-east quarter.
+##
+## The arc is a circle on the ground, and ground running up the screen is seen at 0.643 of its length, so a car
+## seen at 45 degrees has turned 57.3 of them.
 func _arc_turned(degrees: float, direction := 1.0, turning := 1.0) -> CarTurn:
-	var lane := CrowdLanes.road_lane(false, direction)
-	var turn := CarTurn.into_an_arm(false, direction, 0, CrowdLanes.lane_centre(0, lane), 0,
-			CrowdLanes.ROAD_OFFSETS[0], turning, Vector2i.ZERO)
-	turn.travel_on(turn.length() * degrees / 90.0)
+	var lane := CrowdLanes.road_lane(Lattices.across(), direction)
+	var turn := CarTurn.into_an_arm(Lattices.game(), false, direction, 0, CrowdLanes.lane_centre(Lattices.across(), 0, lane), 0,
+			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO, TheCar.footprint())
+	turn.travel_on(turn.length() * atan(tan(deg_to_rad(degrees)) / 0.643) / (PI * 0.5))
 	return turn
 
-## A turn whose tangent is exactly `sector`'s own 45-degree-multiple centre: halfway round a quarter
+## A turn whose tangent is exactly `sector`'s own 45-degree-multiple centre: part way round a quarter
 ## turn from an east-west lane, the heading is the diagonal between the lane's and the arm's.
 func _turn_facing(sector: int) -> CarTurn:
 	# SE=1: east-bound into the south arm; SW=3: west-bound into the south arm; NW=5: west-bound into
@@ -197,7 +203,7 @@ func _test_a_fresh_heading_clears_the_previous_hold_in_one_step(t: TestRunner) -
 
 ## The pin the M110 footprint test made for the old two-view end/side family, generalised to all
 ## five authored views through every one of `EightDirection`'s eight sectors: the strike box
-## (`Tuning.CAR_STRIKE_HALF_LENGTH`/`CAR_STRIKE_HALF_WIDTH`, centred on the node and rotated onto
+## (the front half of its ground, `VehicleFootprint`, centred on the node and rotated onto
 ## the heading) and the drawn picture's own footprint agree at every sector, not only the two the
 ## old family drew. Sampled the way `Sprites.draw_standing` itself builds the rect, rather than by
 ## rasterising a frame.
@@ -205,11 +211,12 @@ func _test_a_fresh_heading_clears_the_previous_hold_in_one_step(t: TestRunner) -
 ## **One rule for all five views**, stated over the heading: the drawn content's bottom edge is the
 ## car's nearest ground contact and lands on the strike box's own southernmost point. The side view
 ## is in it on the same terms as the rest — an east-facing car's box reaches
-## `CAR_STRIKE_HALF_WIDTH` south of the node and its picture's wheels belong there, not on the node.
+## its own half width south of the node and its picture's wheels belong there, not on the node. Each is asked at the
+## heading it is rendered at: every 45 degrees on the ground, which the camera shows flatter.
 func _test_every_sector_picture_agrees_with_the_strike_box(t: TestRunner) -> void:
 	for sector in range(8):
 		var view: String = CarLook.VIEW_BY_SECTOR[sector]
-		var heading := Vector2.from_angle(deg_to_rad(sector * 45.0))
+		var heading := (Vector2.from_angle(deg_to_rad(sector * 45.0)) * Vector2(1.0, Tuning.PICTURES_UP_THE_SCREEN)).normalized()
 		var anchor := CarLook.body_anchor(view, heading)
 		var extent := Vector2(AtlasTable.baked().native_size(
 				StringName(CarLook.BODY_BY_VIEW[view])))
@@ -219,18 +226,15 @@ func _test_every_sector_picture_agrees_with_the_strike_box(t: TestRunner) -> voi
 		t.check(drawn.position.y < 0.0 and drawn.end.y > 0.0,
 				"sector %d's node falls inside its own drawn footprint (%.1f, %.1f)"
 				% [sector, drawn.position.y, drawn.end.y])
-		# The rotated strike box's own southernmost point — `HALF_LENGTH * |heading.y| + HALF_WIDTH
-		# * |heading.x|`, which is 26 along a vertical lane, 14 along a horizontal one and
-		# `(L+W)/sqrt(2)` at exactly 45 degrees — plus whatever empty canvas that view leaves below
-		# its own alpha content, so it is the drawn corner that lands on the box rather than the edge.
-		var south_reach := Tuning.CAR_STRIKE_HALF_LENGTH * absf(heading.y) \
-				+ Tuning.CAR_STRIKE_HALF_WIDTH * absf(heading.x)
+		# The lowest row it draws, over the empty canvas that view leaves below it, is the foot of its nearest tire: as
+		# far below the middle as the render has it for this heading, and inside the ground the car stands on.
 		var margin: float = CarLook.CANVAS_BOTTOM_MARGIN[view]
-		t.check(is_equal_approx(anchor.y, south_reach + margin),
-				("sector %d's %s anchor sits the rotated strike box's own south point, plus that "
-				+ "canvas's own alpha margin, south of the node (%.2f)") % [sector, view, anchor.y])
-		t.check(is_equal_approx(drawn.end.y - margin, south_reach),
-				"so sector %d's drawn content lands exactly on the box's south point" % sector)
+		var foot := drawn.end.y - margin
+		var rendered := LongShadowPoints.middle("car", GroundShadow.WAYS[sector])
+		t.check(absf(foot - rendered) < 0.01,
+				"sector %d's %s stands on the render's own ground line (%.2f, not %.2f)" % [sector, view, foot, rendered])
+		t.check(foot <= TheCar.footprint().southern_reach(heading),
+				"and sector %d's tire is on the ground the car covers (%.2f)" % [sector, foot])
 		if view == "side":
 			# The along-track axis is screen-horizontal for a side view, centred by
 			# `Sprites.draw_standing`'s own width handling — pinned so a correction added to the
@@ -717,15 +721,15 @@ func _test_a_driving_car_draws_its_wheels_rolling(t: TestRunner) -> void:
 	agent.end_the_frame(0.0)
 	var one_step := RollingWheels.STEP / Tuning.CAR_SPEED.x
 	# Half a step in, so that no check stands on the line between two steps.
-	agent.advance_the_picture(one_step * 0.5)
+	agent.advance_the_picture(agent.velocity() * one_step * 0.5)
 	agent.end_the_frame(0.0)
 	var shown: Array[StringName] = await _wheels_drawn(t, atlas)
-	t.check(shown == ([&"crowd/car_side_wheels"] as Array[StringName]),
+	t.check(shown == ([&"illustrated/crowd-car/car_side_wheels"] as Array[StringName]),
 			"a car that has just set off shows its wheels as they start (%s)" % [shown])
-	var in_order: Array[StringName] = [&"crowd/car_side_wheels", &"crowd/car_side_wheels_1",
-			&"crowd/car_side_wheels_2"]
+	var in_order: Array[StringName] = [&"illustrated/crowd-car/car_side_wheels", &"illustrated/crowd-car/car_side_wheels_1",
+			&"illustrated/crowd-car/car_side_wheels_2"]
 	for step in range(1, roundi(RollingWheels.CYCLE / RollingWheels.STEP) + 2):
-		agent.advance_the_picture(one_step)
+		agent.advance_the_picture(agent.velocity() * one_step)
 		agent.end_the_frame(0.0)
 		shown = await _wheels_drawn(t, atlas)
 		var wheels := in_order[step % in_order.size()]
@@ -737,7 +741,7 @@ func _test_a_driving_car_draws_its_wheels_rolling(t: TestRunner) -> void:
 	agent.mood().advance(60.0)
 	agent.end_the_frame(0.0)
 	await _wheels_drawn(t, atlas)
-	agent.advance_the_picture(one_step * 3.0)
+	agent.advance_the_picture(agent.velocity() * one_step * 3.0)
 	agent.end_the_frame(0.0)
 	shown = await _wheels_drawn(t, atlas)
 	t.check(shown.is_empty(), "and one that stands draws nothing more (%s)" % [shown])
@@ -769,7 +773,7 @@ func _test_a_moving_car_bobs_and_a_stopped_car_sits_still(t: TestRunner) -> void
 	var ticks := int(ceil(1.5 * WheelBob.WAVELENGTH / (Tuning.CAR_SPEED.x * step)))
 	var top_tick := 0
 	for i in ticks:
-		look.advance(agent.velocity(), step)
+		look.advance(agent.velocity() * step)
 		var bob := look.bob()
 		t.check(bob <= 0.0 and bob >= -WheelBob.HEIGHT - 0.001,
 				"tick %d's bob %.3f stays between the wheels and one height above them" % [i, bob])
@@ -787,9 +791,9 @@ func _test_a_moving_car_bobs_and_a_stopped_car_sits_still(t: TestRunner) -> void
 	# its wheels.
 	var topped := ViewRig.car_look(agent)
 	for i in top_tick + 1:
-		topped.advance(agent.velocity(), step)
+		topped.advance(agent.velocity() * step)
 	var top := topped.bob()
-	topped.advance(Vector2.ZERO, step)
+	topped.advance(Vector2.ZERO)
 	t.check(is_equal_approx(top, lowest) and is_equal_approx(topped.bob(), top),
 			"a tick that covers no ground does not move its phase (%.4f, then %.4f)"
 			% [top, topped.bob()])
@@ -807,8 +811,8 @@ func _test_the_bob_is_driven_by_ground_covered(t: TestRunner) -> void:
 	var slow_look := ViewRig.car_look(slow)
 	var fast_look := ViewRig.car_look(fast)
 	var distance := WheelBob.WAVELENGTH * 0.4
-	slow_look.advance(slow.velocity(), distance / Tuning.CAR_SPEED.x)
-	fast_look.advance(fast.velocity(), distance / Tuning.CAR_SPEED.y)
+	slow_look.advance(slow.velocity() * distance / Tuning.CAR_SPEED.x)
+	fast_look.advance(fast.velocity() * distance / Tuning.CAR_SPEED.y)
 	t.check(is_equal_approx(slow_look.bob(), fast_look.bob()),
 			"two cars that covered %.0fpx ride the same lift (%.3f and %.3f)"
 			% [distance, slow_look.bob(), fast_look.bob()])
@@ -829,16 +833,16 @@ func _test_the_halo_rides_the_bob(t: TestRunner) -> void:
 		return
 	var look := ViewRig.car_look(agent)
 	var up_the_rise := WheelBob.WAVELENGTH * 0.5 / Tuning.CAR_SPEED.x
-	agent.advance_the_picture(up_the_rise)
-	look.advance(agent.velocity(), up_the_rise)
+	agent.advance_the_picture(agent.velocity() * up_the_rise)
+	look.advance(agent.velocity() * up_the_rise)
 	var bob := look.bob()
 	t.check(bob < -0.5 * WheelBob.HEIGHT, "the car is well up its rise (%.3f)" % bob)
 	var atlas := _lit_and_traced(t, agent)
 	_check_the_copies_ride(t, await _next_whole_pass(t, atlas), bob, "up its rise")
 	# The car drives on and the lift it rides moves with it, and the ring with the lift.
 	var on := WheelBob.WAVELENGTH * 0.25 / Tuning.CAR_SPEED.x
-	agent.advance_the_picture(on)
-	look.advance(agent.velocity(), on)
+	agent.advance_the_picture(agent.velocity() * on)
+	look.advance(agent.velocity() * on)
 	t.check(look.bob() != bob, "the bob follows the car as it drives on")
 	_check_the_copies_ride(t, await _next_whole_pass(t, atlas), look.bob(), "once it has driven on")
 	agent.free()
@@ -883,8 +887,8 @@ func _test_the_redraw_gate_follows_the_bob(t: TestRunner) -> void:
 	var keys := {}
 	var ticks := int(ceil(WheelBob.WAVELENGTH / (Tuning.CAR_SPEED.x * step)))
 	for i in ticks:
-		agent.advance_the_picture(step)
-		look.advance(agent.velocity(), step)
+		agent.advance_the_picture(agent.velocity() * step)
+		look.advance(agent.velocity() * step)
 		var key := look.picture(agent.velocity())
 		var asked := agent.end_the_frame(0.0)
 		t.check(look.bob() == risen or key != previous,
@@ -903,8 +907,8 @@ func _test_the_redraw_gate_follows_the_bob(t: TestRunner) -> void:
 	var parked := look.picture(agent.velocity())
 	var asked_while_parked := false
 	for i in 30:
-		agent.advance_the_picture(step)
-		look.advance(agent.velocity(), step)
+		agent.advance_the_picture(agent.velocity() * step)
+		look.advance(agent.velocity() * step)
 		asked_while_parked = agent.end_the_frame(0.0) or asked_while_parked
 	t.check(look.picture(agent.velocity()) == parked and look.bob() == 0.0 and not asked_while_parked,
 			"a stopped car's key stays where it is, its body on its wheels")
@@ -919,7 +923,7 @@ func _test_a_car_that_stops_at_the_top_of_its_bob_is_drawn_settled(t: TestRunner
 		return
 	# Half a step past the top, so that the check does not stand on the line between two steps.
 	var to_the_top := (WheelBob.WAVELENGTH + RollingWheels.STEP) * 0.5 / Tuning.CAR_SPEED.x
-	agent.advance_the_picture(to_the_top)
+	agent.advance_the_picture(agent.velocity() * to_the_top)
 	agent.end_the_frame(0.0)
 	t.check(not agent.end_the_frame(0.0), "a car at the top of its bob is drawn as it stands there")
 	agent.crashed_into()
@@ -952,3 +956,111 @@ func _test_the_shadow_never_reaches_above_the_roof(t: TestRunner) -> void:
 		t.check(highest > roof, "sector %d's shadow stays below its %s picture's roof (%.1f > %.1f)"
 				% [sector, view, highest, roof])
 		agent.free()
+
+
+## A car the game placed that came out a taxi (its paint is the taxi's yellow), or one that did not, the first the
+## placements by seed offer, or null when none of `ViewRig.ROLLS` did.
+func _placed_car(t: TestRunner, a_taxi: bool) -> CrowdAgent:
+	for seed_value in range(1, ViewRig.ROLLS):
+		var agent := _rig.rolled(CrowdAgent.Kind.CAR, seed_value)
+		if (agent.clothing_colour() == Palette.TAXI_PAINT) == a_taxi:
+			return agent
+		agent.free()
+	t.check(false, "a placed car that %s a taxi is found" % ("is" if a_taxi else "is not"))
+	return null
+
+## **One car in `CarLook.TAXI_ONE_IN` is dressed as a taxi**, in the yellow, over cars the game places by seed: the
+## share is the constant's, within the spread of that many draws, and the cars that are not taxis keep one of the six
+## paints.
+func _test_about_one_car_in_ten_is_a_taxi(t: TestRunner) -> void:
+	var taxis := 0
+	var others_in_their_paints := true
+	var placed := 0
+	for seed_value in range(1, ViewRig.ROLLS):
+		var agent := _rig.rolled(CrowdAgent.Kind.CAR, seed_value)
+		placed += 1
+		if agent.clothing_colour() == Palette.TAXI_PAINT:
+			taxis += 1
+		elif not agent.clothing_colour() in Palette.CAR_PAINT:
+			others_in_their_paints = false
+		agent.free()
+	var expected := float(placed) / float(CarLook.TAXI_ONE_IN)
+	# Four standard deviations of that many draws at that share.
+	var spread := 4.0 * sqrt(expected * (1.0 - 1.0 / float(CarLook.TAXI_ONE_IN)))
+	t.check(absf(float(taxis) - expected) <= spread,
+			"%d of %d cars are taxis, near one in %d" % [taxis, placed, CarLook.TAXI_ONE_IN])
+	t.check(others_in_their_paints, "every car that is not a taxi wears one of the six paints")
+
+## **A taxi draws the taxi's body and trim in every view a car is drawn in, on the crowd's own wheels**, as a car
+## placed that way and turned through the diagonals does; a car that is not a taxi draws the crowd car's, and neither
+## draws the other's.
+func _test_a_taxi_draws_its_own_pictures_through_every_view(t: TestRunner) -> void:
+	for a_taxi: bool in [true, false]:
+		var agent := _placed_car(t, a_taxi)
+		if agent == null:
+			continue
+		var atlas := RecordingAtlas.new()
+		atlas.acquire(Crowd.ATLAS_GROUP)
+		agent.use_atlas(atlas)
+		t.add_child(agent)
+		var seen: Array[StringName] = await _all_drawn(t, atlas, agent)
+		for sector: int in [1, 3, 5, 7]:
+			agent.take_the_turn(_turn_facing(sector), 0.0)
+			seen.append_array(await _all_drawn(t, atlas, agent))
+		var taxi_pictures := 0
+		var ordinary_pictures := 0
+		for name in seen:
+			if name.begins_with("illustrated/crowd-taxi/"):
+				taxi_pictures += 1
+			elif name.begins_with("illustrated/crowd-car/car_") and not "_wheels" in name:
+				ordinary_pictures += 1
+		var who := "a taxi" if a_taxi else "a car that is not"
+		if a_taxi:
+			t.check(taxi_pictures > 0 and ordinary_pictures == 0,
+					"%s draws only the taxi's pictures (%d, beside %d of the crowd car's)" % [who, taxi_pictures, ordinary_pictures])
+			t.check(agent.clothing_colour() == Palette.TAXI_PAINT, "%s tints its body in the taxi yellow" % who)
+		else:
+			t.check(taxi_pictures == 0 and ordinary_pictures > 0,
+					"%s draws only the crowd car's pictures (%d taxi, %d crowd car's)" % [who, taxi_pictures, ordinary_pictures])
+			t.check(agent.clothing_colour() in Palette.CAR_PAINT, "%s tints its body in one of the six paints" % who)
+		var wheels_are_the_crowd_cars := true
+		for name in seen:
+			if "_wheels" in name and not name.begins_with("illustrated/crowd-car/car_"):
+				wheels_are_the_crowd_cars = false
+		t.check(wheels_are_the_crowd_cars, "%s rolls on the crowd car's wheels" % who)
+		var diagonal := "illustrated/crowd-taxi/taxi_front_diagonal_body" in seen \
+				or "illustrated/crowd-taxi/taxi_back_diagonal_body" in seen
+		t.check(diagonal == a_taxi, "%s keeps its look through its turns (diagonals: %s)" % [who, diagonal])
+		agent.free()
+		atlas.release(Crowd.ATLAS_GROUP)
+
+## Every picture a car in the tree asks its atlas for over the next two drawn frames, once its picture is asked to be
+## redrawn.
+static func _all_drawn(t: TestRunner, atlas: RecordingAtlas, agent: CrowdAgent) -> Array[StringName]:
+	atlas.pictures_asked()
+	agent.end_the_frame(0.0)
+	await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	return atlas.pictures_asked()
+
+## **A car the traffic brings in again is a taxi or not afresh** (`LaneMover.re_enter()` is the game's recycle): over
+## many comings in a car is both, and whenever it is not a taxi it wears the paint it rolled when it was placed, which a
+## taxi's yellow only lay over.
+func _test_a_car_is_a_taxi_or_not_afresh_each_time_it_comes_in(t: TestRunner) -> void:
+	var agent := _placed_car(t, false)
+	if agent == null:
+		return
+	var rolled := agent.clothing_colour()
+	var taxis := 0
+	var plain := 0
+	var paint_kept := true
+	for _coming_in in range(200):
+		agent.re_enter()
+		if agent.clothing_colour() == Palette.TAXI_PAINT:
+			taxis += 1
+		else:
+			plain += 1
+			paint_kept = paint_kept and agent.clothing_colour() == rolled
+	t.check(taxis > 0 and plain > 0, "a car is a taxi on some comings in and not on others (%d, %d)" % [taxis, plain])
+	t.check(paint_kept, "a car that is not a taxi wears the paint it rolled, whatever it was before")
+	agent.free()

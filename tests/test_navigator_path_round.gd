@@ -1,7 +1,8 @@
 extends RefCounted
 ## `Navigator.path_round()`, the way outside a rect or along its edge row, which a walker that must
-## keep off the rect is laid by. A yard of sidewalk drawn by hand with a rect in it (the navigator is
-## the real one over that map: what is held is the choice between its two searches, so the slack's
+## keep off the rect is laid by. A yard of sidewalk drawn by hand with a rect in it, on square tiles of
+## `Tuning.TILE_SIZE` (`Lattices.square_tiles()`), which the cases' pixels are worked out on (the
+## navigator is the real one over that map: what is held is the choice between its two searches, so the slack's
 ## limit is built where it is exact, from the two ways' own lengths).
 
 const TILE := float(Tuning.TILE_SIZE)
@@ -17,7 +18,7 @@ func run(t: TestRunner) -> void:
 	_test_the_same_rect_for_both_asks_the_way_outside(t)
 
 func _yard() -> CityMap:
-	var map := CityMap.new(SIZE)
+	var map := CityMap.new(Lattices.square_tiles(), SIZE)
 	map.fill_rect(Rect2i(Vector2i.ZERO, SIZE), GameEnums.TileType.SIDEWALK)
 	return map
 

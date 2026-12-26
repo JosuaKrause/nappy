@@ -7,7 +7,7 @@ extends RefCounted
 ## The answer goes **by where the place stands** (`a_way_stands()`), not by who fixed it:
 ##
 ## - **Inside the ground drawn round her**, the place stands as it is, with no search and nothing
-##   drawn: her own paths reach it from where she stands without coming within `CLEAR` of an
+##   drawn: her own paths reach it from where she stands without coming within `_clear_by()` of an
 ##   undrawn unit (`drawn_round` says how far the nearest is). She walked to where she stands, and
 ##   the walk keeps the units round her drawn (`EventsAhead.draw_what_comes_near()`), so the way
 ##   she came has drawn too.
@@ -15,13 +15,13 @@ extends RefCounted
 ##   against what it draws. Up to `PASSES` times: a shortest way from home to the place over the
 ##   ground open now (`DayReach.way_from_home()`), none refusing the place; the units round every
 ##   `STEP`th tile of the way and round the place itself drawn (`draws_round`, out to
-##   `Tuning.EVENT_DRAW_AHEAD` each); and **a pass that draws no unit lets the place stand**, on
+##   `UnitDraw.draw_ahead()` each); and **a pass that draws no unit lets the place stand**, on
 ##   the way that pass walked. A pass that drew may have shut the way it walked, since whoever
 ##   draws tells the reach what now stands in the way (`DayReach.shut_more()`), so the next pass
 ##   walks the ground as it stands then: down another way where there is one, and to a refusal
 ##   where there is none.
 ##
-## Either way no undrawn unit is left within `CLEAR` of the way, which is beyond the widest reach
+## Either way no undrawn unit is left within `_clear_by()` of the way, which is beyond the widest reach
 ## a placement rule asks (a lethal field of 270px), so nothing drawn later is judged against the
 ## way or the place, stands on either, or reaches either with its field.
 ##
@@ -39,12 +39,13 @@ const PASSES := 8
 ## Every how many tiles of the way the units round it are drawn: every tile of the way is then
 ## within half this of one drawn round.
 const STEP := 8
-## **How far from a way that stands the nearest undrawn unit lies, at least**: 320px. A unit a
-## pass leaves undrawn is more than `Tuning.EVENT_DRAW_AHEAD` (448px) from every `STEP`th tile of
-## the way, each tile of which is within half a `STEP`, 128px, of one of those; and her own paths
+## **How far from a way that stands the nearest undrawn unit lies, at least**: 440px. A unit a
+## pass leaves undrawn is more than `UnitDraw.draw_ahead()` (624px) from every `STEP`th tile of
+## the way, each tile of which is within half a `STEP`, four tiles and at most 168px, of one of those; and her own paths
 ## are walked only this far short of the nearest undrawn unit. Beyond the widest reach a placement
 ## rule asks (a lethal field of 270px).
-const CLEAR := Tuning.EVENT_DRAW_AHEAD - STEP * Tuning.TILE_SIZE / 2.0
+static func _clear_by(lattice: StreetLattice) -> float:
+	return UnitDraw.draw_ahead(lattice) - STEP * maxi(lattice.sizes().tile().x, lattice.sizes().tile().y) / 2.0
 
 var _map: CityMap
 var _reach: DayReach
@@ -74,7 +75,7 @@ func a_way_stands(tile: Vector2i, her: Vector2, still_stands: Callable) -> bool:
 
 ## Whether the place at `tile` lies inside the ground drawn round `her`: her paths, walked from
 ## her own tile over the ground the reach leaves open (`DayReach.paths_within()`), reach it
-## without coming within `CLEAR` of the nearest undrawn unit; a place only a way round through
+## without coming within `_clear_by()` of the nearest undrawn unit; a place only a way round through
 ## undrawn ground reaches is asked from home. With no unit left to draw every way is over drawn
 ## ground, so the place stands where it is reached from home, or is the tile she stands on. Draws
 ## nothing.
@@ -85,12 +86,13 @@ func _her_own_way_stands(tile: Vector2i, her: Vector2) -> bool:
 	var drawn: float = _drawn_round.call(her)
 	if is_inf(drawn):
 		return tile == her_tile or _reach.reaches(tile)
-	if _map.tile_to_world(tile).distance_to(her) >= drawn - CLEAR:
+	var clear := _clear_by(_map.lattice())
+	if _map.tile_to_world(tile).distance_to(her) >= drawn - clear:
 		return false
 	var from: Array[Vector2i] = [her_tile]
-	return _reach.path_reaches_within(_map, from, her, drawn - CLEAR, tile)
+	return _reach.path_reaches_within(_map, from, her, drawn - clear, tile)
 
-## **The points a pass draws the units round**, each out to `Tuning.EVENT_DRAW_AHEAD`: every `STEP`th
+## **The points a pass draws the units round**, each out to `UnitDraw.draw_ahead()`: every `STEP`th
 ## tile of `way`, home first, and the place at its end. What the events' work ahead works the draws out
 ## round before the touch (`EventsAhead`), so it is the pass's own list.
 static func ground_round(way: Array[Vector2i], map: CityMap) -> PackedVector2Array:
@@ -110,7 +112,7 @@ func _a_way_from_home_stands(tile: Vector2i, still_stands: Callable) -> bool:
 			return false
 		var drew := false
 		for point in ground_round(way, _map):
-			drew = _draws_round.call(point, Tuning.EVENT_DRAW_AHEAD) or drew
+			drew = _draws_round.call(point, UnitDraw.draw_ahead(_map.lattice())) or drew
 		if not drew:
 			return still_stands.call(tile)
 	return false

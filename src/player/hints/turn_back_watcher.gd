@@ -17,7 +17,7 @@ extends HintWatcher
 ## (`EventInstance.holds_off()`: the shape of a solid piece of its body, as it stops her), so a body
 ## standing to her side, or further along the street than that, does not ask. The barrier is a
 ## closed tile (`CityMap.is_closed()`) under the rectangle `DEPTH` deep in front of her body, or a live
-## solid body on a tile that shuts its street (`WayBack.shuts_its_street()`). A body on a street held
+## solid body that shuts its street (`ShutStreets.shuts_its_street()`). A body on a street held
 ## for the catalogue only (a café, a district door's hut), or one that does not hold her, is no
 ## barrier, and does not hide one behind it: every body on the stretch is asked. Armed again once
 ## nothing presses her.
@@ -33,7 +33,9 @@ extends HintWatcher
 ## she stands along the body says only which half of it she touched; and where `WayBack` answers none
 ## (a barrier on no street, the fenced park's ground, a box she came into out of a shut street, a box
 ## whose other streets are all shut) no direction is true. In each of those the bubble stands with the
-## barrier's picture and no arrow. The arrow, or its absence, is decided on the tick the bubble goes up.
+## barrier's picture and no arrow. The arrow, or its absence, is decided on the tick a press completes: the
+## tick the bubble goes up, and again for a press into a barrier while that bubble stands, whose way the bubble
+## then takes (`stands_again()`; `way()` states the press asked last, `is_over()` judges the press that stands).
 ## The watcher hands `WayBack` her tile on every tick and keeps no memory of where she has been but the
 ## point the press asked at.
 ##
@@ -75,26 +77,30 @@ const NO_TILE := Vector2i(-1000000, -1000000)
 var _map: CityMap
 var _events: EventManager
 var _way: WayBack
+var _streets: ShutStreets
 var _armed := true
 var _pressed := 0.0
-## The pictures of the body she is against, empty for a closure or for none.
+## The pictures of the body or the park's fence she is against, empty for a closed street or for none.
 var _subject := ThoughtPicture.new()
 ## The barrier she was last pressed against: its tile and where it stands, and where she stands now.
 var _barrier_tile := NO_TILE
 var _barrier_at := Vector2.ZERO
 var _her := Vector2.ZERO
-## The way back as of the tick the bubble went up.
+## The way back as of the press asked last (the candidate `way()` states), and as of the press the cloud
+## standing now carries (`shown()`, `stands_again()`), which `is_over()` judges.
 var _way_at_press := Vector2i.ZERO
+var _way_standing := Vector2i.ZERO
 ## Where she stood the tick the bubble went up, whether a press has asked yet, and whether she is
 ## pressed into a barrier this tick.
 var _press_at := Vector2.ZERO
 var _has_press := false
 var _held := false
 
-func _init(map: CityMap, events: EventManager, way: WayBack) -> void:
+func _init(map: CityMap, events: EventManager, way: WayBack, streets: ShutStreets) -> void:
 	_map = map
 	_events = events
 	_way = way
+	_streets = streets
 
 ## Overrides HintWatcher.kind.
 func kind() -> HintKind.Kind:
@@ -111,32 +117,32 @@ func begin_walk(_route: TutorialRoute) -> void:
 	_subject = ThoughtPicture.new()
 	_barrier_tile = NO_TILE
 	_way_at_press = Vector2i.ZERO
+	_way_standing = Vector2i.ZERO
 	_has_press = false
 	_held = false
 	_way.begin_walk()
 
-## The body she is against, as its row's silhouette: empty at a road closure, whose barrier is the fixed picture
-## (`HintPictures`), and never a body that closes nothing.
+## The body she is against, as its row's silhouette, or the shut park's fence (`HintPictures.the_parks_fence()`): empty at a closed
+## street, whose barriers are the fixed picture (`HintPictures`), and never a body that closes nothing.
 ##
 ## Overrides HintWatcher.subject.
 func subject() -> ThoughtPicture:
 	return _subject
 
-## The way back, on the screen, for the barrier she was last pressed against (`WayBack.from()`); zero
-## for none, and for a press that had no true arrow when it began.
+## The way back, on the screen, for the barrier she was last pressed against (`WayBack.from()`); none
+## for a press that had no true arrow when it began. The candidate: the press asked last, which is the
+## cloud's own once it stands (`shown()`, `stands_again()`).
 ##
-## Overrides HintWatcher.direction.
-func direction() -> Vector2i:
-	if _barrier_tile == NO_TILE or _way_at_press == Vector2i.ZERO:
-		return Vector2i.ZERO
-	return _way.from(_barrier_tile)
+## Overrides HintWatcher.way.
+func way() -> ThoughtWay:
+	return ThoughtWay.back(_way_back_now(_way_at_press))
 
-## Whether its arrow has stopped being true: no way back, or not the way it was when the press began.
-## A press that began with no arrow has none to lose (`direction()` stays zero).
+## Whether the arrow of the press that stands has stopped being true: no way back, or not the way it was when
+## that press began. A press that began with no arrow has none to lose.
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(_frame: HintFrame) -> bool:
-	return direction() != _way_at_press
+	return _way_back_now(_way_standing) != _way_standing
 
 ## Whether she has walked away, `WALKED_AWAY_PIXELS` from where she was pressed with nothing pressing her
 ## into the barrier now (read by `asks()`, which `HintWatch` runs every tick before this): she already
@@ -167,6 +173,14 @@ func asks(frame: HintFrame) -> bool:
 ## Overrides HintWatcher.shown.
 func shown() -> void:
 	_armed = false
+	_way_standing = _way_at_press
+
+## A second press while the cloud stands is the press the cloud carries from then on, as the first was.
+##
+## Overrides HintWatcher.stands_again.
+func stands_again() -> bool:
+	_way_standing = _way_at_press
+	return true
 
 func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 	var step := _step_along(frame.heading())
@@ -176,13 +190,13 @@ func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 	var ahead := _rect_ahead(at, step)
 	var closed := _closed_tile_under(ahead)
 	if closed != NO_TILE:
-		_subject = ThoughtPicture.new()
+		_subject = HintPictures.the_parks_fence() if _map.is_in_the_fenced_park(closed) else ThoughtPicture.new()
 		_stand_barrier(closed, _map.tile_to_world(closed))
 		return true
 	var along := Vector2(step)
 	for body in _events.bodies_on(ahead):
 		var tile := _map.world_to_tile(body.body_position())
-		if not _way.shuts_its_street(tile):
+		if not _streets.shuts_its_street(tile):
 			continue
 		if body.holds_off(at + along * SLACK, Tuning.PLAYER_BODY_RADIUS) \
 				or body.holds_off(at + along * (Tuning.PLAYER_BODY_RADIUS + SLACK),
@@ -191,6 +205,13 @@ func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 			_stand_barrier(tile, body.body_position())
 			return true
 	return false
+
+## The way back, on the screen, for the barrier she was last pressed against as the map gives it now; zero
+## where the press `pressed` was one that had no true arrow when it began.
+func _way_back_now(pressed: Vector2i) -> Vector2i:
+	if _barrier_tile == NO_TILE or pressed == Vector2i.ZERO:
+		return Vector2i.ZERO
+	return _way.from(_barrier_tile)
 
 ## The way back for the press into the barrier when the press is head-on: she walks toward the barrier
 ## along its street, from `HEAD_ON_PIXELS` or more of it. Zero for a press that is not, and where

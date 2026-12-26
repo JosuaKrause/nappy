@@ -6,11 +6,10 @@ extends RefCounted
 ##
 ## A shape is a **spine** plus a **radius**: the spine is either a point or a segment of
 ## half-length along local +X, and the radius is the rounding around it. That gives a disc
-## (point spine) and a capsule (segment spine). **A third kind, a rectangle, exists only because
-## a building's footprint is one** — its half extents, an axis-aligned box in the object's own
-## frame — and nothing else in the game uses it: every other obstructing thing reduces to a
-## point or a band, which is why `band()` below still hands out only those two. There is still
-## no polygon.
+## (point spine) and a capsule (segment spine). **A third kind, a rectangle, is a building's
+## footprint and a parked vehicle's** (`BodySpec.vehicle()`) — its half extents, a box in the object's
+## own frame. Every other obstructing thing reduces to a point or a band, which is why `band()` below
+## hands out only those two. There is no polygon.
 ##
 ## **The excitement field is the Minkowski sum of this datum and a kernel** — `field_distance()`
 ## and `field_outline()` below, read by an event's field (`EventInstance.field_at()`), a crowd
@@ -76,9 +75,8 @@ static func segment(half_length_in: float, radius_in: float) -> GroundShape:
 	shape._kind = Kind.SEGMENT
 	return shape
 
-## A rectangle shape: `half_extents_in` in the object's own frame — a building's footprint, halved.
-## The only caller today is `Building`; nothing else in the game has a footprint that is not
-## already a point or a band.
+## A rectangle shape: `half_extents_in` in the object's own frame — the footprint of a building
+## (`Building`) or of a vehicle (`VehicleFootprint.shape()`), halved.
 static func rect(half_extents_in: Vector2) -> GroundShape:
 	var shape := GroundShape.new(0.0, 0.0)
 	shape._kind = Kind.RECT
@@ -86,8 +84,8 @@ static func rect(half_extents_in: Vector2) -> GroundShape:
 	return shape
 
 ## The fixed rounding a spread-drawn or stationary-vehicle row's segment carries, whatever its own
-## reach — see `band()`. **Both halves of why 24, together**: a 48px-thick band on a 64px
-## pavement band leaves 8px a side, under her 14px `Tuning.PLAYER_BODY_RADIUS`, so every pavement
+## reach — see `band()`. **Both halves of why 24, together**: a 48px-thick band on the middle of a
+## pavement of 72px or 80px leaves 12px or 16px a side, under the 28px she is wide (`Tuning.PLAYER_BODY_RADIUS`), so every pavement
 ## a band blocks today stays blocked; and a capsule of a given reach lies entirely inside the disc
 ## of the same reach it replaces (a capsule's every point is within `reach()` of its own centre,
 ## same as a circle's), so every reachability guarantee stated over `obstructs_within()` as a disc
@@ -118,12 +116,12 @@ func reach() -> float:
 ## crowd can ask about a body it cannot see.
 ##
 ## **A tile is in when the body covers the middle of it, and the middle is the whole of the rule.**
-## Every lane in this city is travelled down its own centre line: a car sits on its lane centre,
-## which is a tile centre, and a walker on one `CrowdLanes.SIDEWALK_LANE_SPREAD` (8px) either side
-## of one. So a tile whose centre the body leaves clear still has a line down it to walk or drive,
-## and a tile whose centre it covers has none — which is exactly the question the crowd asks of
-## this record. Counting every tile a body merely *touches* reads a van parked at the kerb, whose
-## 22px body reaches six pixels past a lane centre 16px from the kerb, as a whole 32px lane of
+## A walker goes down a lane a tile wide, `CrowdLanes.SIDEWALK_LANE_SPREAD` (8px) either side of its
+## middle, so a tile whose centre the body leaves clear still has a line down it to walk,
+## and a tile whose centre it covers has none — which is exactly the question a walker asks of
+## this record. A car's lane may be wider than a tile and is asked by its own line, the same rule read
+## for a lane (`ShutLanes`). Counting every tile a body merely *touches* reads a 22px body
+## whose middle is 18px from the kerb, and which reaches four pixels over it, as a whole lane of
 ## carriageway taken, and turns every car on the street for something standing on the pavement.
 ##
 ## **The tile the body's own centre stands on is always in**, whatever its rounding reaches: a
@@ -132,26 +130,58 @@ func reach() -> float:
 ##
 ## **Exact for any `axis`**, cardinal or not: the tile centre is rotated into the shape's own frame
 ## and measured against the spine, the same `distance_to_spine()` the field is priced over, rather
-## than against the spine's axis-aligned bounding box.
-func tiles_under(at: Vector2, axis: Vector2 = Vector2.RIGHT) -> Array[Vector2i]:
+## than against the spine's axis-aligned bounding box. **The tiles are those of `grid`**,
+## the grid of the map the body stands on (`WorldMap.grid()`): a street's tiles need not be 32 px.
+func tiles_under(grid: TileGrid, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> Array[Vector2i]:
 	var along := axis.normalized()
 	var core := _spine_half_extents(along)
-	var tile := float(Tuning.TILE_SIZE)
 	var covered: Array[Vector2i] = []
-	covered.append(Vector2i(floori(at.x / tile), floori(at.y / tile)))
-	var low := Vector2i(floori((at.x - core.x - _radius) / tile),
-			floori((at.y - core.y - _radius) / tile))
-	var high := Vector2i(floori((at.x + core.x + _radius) / tile),
-			floori((at.y + core.y + _radius) / tile))
+	covered.append(grid.tile_at(at))
+	var reach := core + Vector2(_radius, _radius)
+	var low := grid.tile_at(at - reach)
+	var high := grid.tile_at(at + reach)
 	for y in range(low.y, high.y + 1):
 		for x in range(low.x, high.x + 1):
 			var here := Vector2i(x, y)
 			if here == covered[0]:
 				continue
-			var centre := Vector2((float(x) + 0.5) * tile, (float(y) + 0.5) * tile)
-			if distance_to_spine((centre - at).rotated(-along.angle())) <= _radius:
+			if covers(grid.middle_of(here), at, along):
 				covered.append(here)
 	return covered
+
+## Whether this shape's own body covers `point` when it is placed at `at`, lying along `axis`: exact for any
+## `axis`, as `tiles_under()` asks it of the middle of every tile.
+func covers(point: Vector2, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> bool:
+	return distance_to_spine((point - at).rotated(-axis.angle())) <= _radius
+
+## **The point of this shape's own body nearest `point`**, when it is placed at `at`, lying along `axis`: `point`
+## itself where the body covers it. Asked of a point or a segment, as `reaches_over()` is.
+func nearest_to(point: Vector2, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> Vector2:
+	if _kind == Kind.RECT:
+		var half := _spine_half_extents(axis.normalized())
+		return point.clamp(at - half, at + half)
+	var along := axis.normalized()
+	var on_spine := at + along * clampf((point - at).dot(along), -_half_length, _half_length)
+	return on_spine + (point - on_spine).limit_length(_radius)
+
+## **Whether this shape's own body reaches over `ground`**, a world rect, when it is placed at `at`, lying
+## along `axis`: exact for any `axis`, and false where the two only touch. A rectangle is asked
+## lying along the screen's own axes, as a parked vehicle does.
+func reaches_over(ground: Rect2, at: Vector2, axis: Vector2 = Vector2.RIGHT) -> bool:
+	if _kind == Kind.RECT:
+		var half := _spine_half_extents(axis.normalized())
+		return Rect2(at - half, half * 2.0).intersects(ground)
+	var from := at - axis.normalized() * _half_length
+	var to := at + axis.normalized() * _half_length
+	if ground.has_point(from):
+		return true
+	var corners: Array[Vector2] = [ground.position, Vector2(ground.end.x, ground.position.y), ground.end,
+			Vector2(ground.position.x, ground.end.y)]
+	for i in 4:
+		var between := Geometry2D.get_closest_points_between_segments(from, to, corners[i], corners[(i + 1) % 4])
+		if between[0].distance_to(between[1]) < _radius:
+			return true
+	return false
 
 ## The half-extents, in world axes, of the box the rounding is applied around: the origin for a
 ## point, the spine for a segment, the whole rectangle for a rect (which carries its rounding in

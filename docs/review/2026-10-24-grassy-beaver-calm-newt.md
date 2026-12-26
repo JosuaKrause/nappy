@@ -1,13 +1,10 @@
-# grassy-beaver — The lessons on day 1's route: five choices open to overturn · 2026-11-26
+# grassy-beaver — The lessons on day 1's route: four choices open to overturn · 2026-11-26
 
 Play day 1 from the doorstep to the tutorial park and back along the street she came by, and watch
-what stands on the way. Five choices the build made are not the player's words and wait on this run
+what stands on the way. Four choices the build made are not the player's words and wait on this run
 (the record grassy-beaver-golden-puffin has the reasons and the counts).
 
-The second lesson, a noise source she can pass wide, is the market stall on the sidewalk across
-the street from the one she walks, where the design had the leaf blower: the day's rule that keeps
-her own sidewalk free of cost refuses the leaf blower everywhere, since his noise reaches across the
-carriageway. The yeller, the sixth lesson, paces her sidewalk on the street before the park's
+The yeller, the sixth lesson, paces her sidewalk on the street before the park's
 rather than the park's own street, since nothing may make noise onto a park she has not used yet.
 The junction where the route leaves her own street is left empty, and so is every other place along
 the route past the first block, so nothing but the lessons stands between them. And the director
@@ -16,8 +13,7 @@ route to the park, but for the dog walker of the third lesson, who comes toward 
 lesson's street; on the walk home it holds back again until the second dog walker has come toward
 her on that same street, after which the day runs at its ordinary pace.
 
-The question a run answers: does each lesson read as one thing after another, does the stall teach
-passing a noise wide as the leaf blower was meant to, does the yeller still read as the last lesson
+The question a run answers: does each lesson read as one thing after another, does the yeller still read as the last lesson
 one street short of the park, and does the empty route with nothing sent along it feel authored or
 merely empty. On every day the yeller stands, he paces onto the zebra of the fifth lesson, the
 crossing with cars, so she meets him on the crossing rather than after it (the bursts in
@@ -30,8 +26,9 @@ used to be dropped, more of them on day 11 (the record has the counts), which a 
 can watch for. A choice that does not read is overturned to the plainer alternative the record
 names, and that goes to the board as its own decision.
 
-The yeller, the man shouting who paces her sidewalk on the street before the park, is not placed on 29 of
-450 game seeds (1 to 150 and 1000 to 1299): the rule that nothing makes noise onto a park she has not used
+The yeller, the man shouting who paces her sidewalk on the street before the park, is not placed on 12 of
+144 game seeds (the city suites' 24 and 1 to 120, on the sidewalk he paces now; the record grassy-kestrel). Counted on
+the sidewalk across, on 29 of 450 (1 to 150 and 1000 to 1299): the rule that nothing makes noise onto a park she has not used
 refuses all his tiles on 22 of them, and on the other 7 the rule that keeps her line free at the junction
 refuses most or half of his tiles and the park rule the rest. On those days the walk to the park has no timing
 lesson. The measured alternatives stay those of the record

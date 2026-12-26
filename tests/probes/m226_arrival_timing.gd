@@ -38,7 +38,7 @@ func run(t: TestRunner) -> void:
 		# Rotate the factory's (-48,150) kerb and southbound travel through a quarter turn.
 		var kerb := Vector2(-150.0, -Tuning.TILE_SIZE * 1.5)
 		var where := func(her: Vector2) -> Vector2:
-			return PendingWarning.on_its_route(row, her, kerb, Vector2.LEFT, 4000.0)
+			return PendingWarning.on_its_route(null, row, her, RoadToAStop.straight(kerb, Vector2.LEFT, 4000.0))
 		var route := func(place: Vector2, _her: Vector2) -> PackedVector2Array:
 			return PackedVector2Array([place, kerb])
 		encounters.append(M207Lead._warned(row, "warned, on its road to the fire, horizontal",
@@ -154,7 +154,7 @@ static func collect(t: Node, encounter: Dictionary, answer: int, pelican: bool) 
 	return result
 
 ## Drawing geometry for precisely this probe's four looks. Reads the same selected frame and
-## native texture size as EventLook._draw_eight_view()/FigureLook._draw_loose_dog(), never
+## native texture size as EventLook._draw_eight_view(), and for a dog what its model's picture and shadow fill, never
 ## footprint_of/drawn_box.
 ## Texture quads include transparent padding; this is geometric entry, not pixel-alpha sampling.
 ## No halo is enabled in the isolated encounter. Each primitive is tested separately, so empty
@@ -174,25 +174,28 @@ static func drawing_parts(instance: EventInstance) -> Array[Rect2]:
 					else [EventPictures.CYCLIST_BY_VIEW, EventPictures.CYCLIST_BY_VIEW_B]
 			picture = rider[1 if look.gait_is_stepping() else 0][view]
 		EventDef.Look.LOOSE_DOG:
-			picture = EventPictures.dog_picture(view, look.gait_is_stepping(), look.gait_is_second_half())
-			# FigureLook._draw_loose_dog() draws this slack lead, 2px wide, trailing
-			# EventCatalogue.LOOSE_LEAD_REACH (26px) behind the dog.
-			var behind := 26.0 if look._heading_is_west() else -26.0
-			parts.append(Rect2(minf(behind, 0.0) - 1.0, -9.0 + bob, absf(behind) + 2.0, 8.0))
+			var dog := ModelledFigure.loose_dog()
+			var running := ModelledFigure.Pose.RUNNING
+			var sector := EightDirection.nearest(instance.facing_now())
+			parts.append(dog.filled(running, sector, instance.path_travelled()))
+			parts.append(dog.shadow_filled(running, sector, instance.path_travelled()))
+			# The leash LooseDogLook lays along the ground it ran, EventCatalogue.LOOSE_LEAD_REACH (26px) long.
+			parts.append(Rect2(-instance.facing_now() * 26.0, Vector2.ZERO).expand(Vector2.ZERO).grow(1.0))
 		EventDef.Look.FIRE_ENGINE:
 			picture = EventPictures.FIRE_ENGINE_BY_VIEW[view]
 		EventDef.Look.ARMY_TRUCK:
 			picture = EventPictures.ARMY_TRUCK_BY_VIEW[view]
 		EventDef.Look.CHARGING_DOG:
-			picture = (EventPictures.CHARGING_DOG_BY_VIEW_B if look.gait_is_stepping()
-					else EventPictures.CHARGING_DOG_BY_VIEW)[view]
+			parts.append(look._modelled_box(0.0))
+			parts.append(look._long_shadow_box(0.0))
 		_:
 			assert(false, "arrival collector has no drawing observer for this look")
-	parts.append(_picture_rect(picture, bob))
+	if not picture.is_empty():
+		parts.append(_picture_rect(picture, bob))
 	var wheels: Dictionary = EventPictures.WHEELS_BY_LOOK.get(def.picture(), {})
 	if not wheels.is_empty():
 		parts.append(_picture_rect(wheels[view], 0.0))
-	if def.look().casts_a_shadow():
+	if def.look().casts_a_shadow() and not picture.is_empty():
 		for piece in def.body().pieces():
 			var points: PackedVector2Array = piece.ground_shape().shadow_outline(Vector2.ZERO)
 			var shadow := Rect2(points[0], Vector2.ZERO)

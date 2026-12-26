@@ -1,0 +1,10 @@
+# main (41f6959f5), the branch standing still, the branch moving: park_times.py over three runs of each
+rec-main-1: 1530 frames at [(1030, 1107)], scenery redraws 5.3/s, rest of the process step 1.181 ms, draw 0.388 ms, render 6.106 ms, draw calls 327, objects 2052, work median 10.05 ms, 95th 19.31 ms
+rec-main-2: 1449 frames at [(1030, 1107)], scenery redraws 5.3/s, rest of the process step 1.266 ms, draw 0.402 ms, render 6.341 ms, draw calls 327, objects 2049, work median 10.37 ms, 95th 19.75 ms
+rec-main-3: 1609 frames at [(1030, 1107)], scenery redraws 5.3/s, rest of the process step 1.099 ms, draw 0.383 ms, render 5.936 ms, draw calls 327, objects 2051, work median 9.53 ms, 95th 18.88 ms
+rec-still-1: 1546 frames at [(1030, 1107)], scenery redraws 5.3/s, rest of the process step 1.152 ms, draw 0.389 ms, render 6.071 ms, draw calls 327, objects 2065, work median 9.84 ms, 95th 18.92 ms
+rec-still-2: 1496 frames at [(1030, 1107)], scenery redraws 5.3/s, rest of the process step 1.187 ms, draw 0.403 ms, render 6.222 ms, draw calls 327, objects 2065, work median 10.11 ms, 95th 19.34 ms
+rec-still-3: 1509 frames at [(1030, 1107)], scenery redraws 5.3/s, rest of the process step 1.174 ms, draw 0.394 ms, render 6.177 ms, draw calls 327, objects 2065, work median 9.99 ms, 95th 19.14 ms
+rec-moving-1: 1546 frames at [(1030, 1107)], scenery redraws 40.1/s, rest of the process step 1.191 ms, draw 0.401 ms, render 6.062 ms, draw calls 327, objects 2053, work median 9.89 ms, 95th 18.98 ms
+rec-moving-2: 1484 frames at [(1030, 1107)], scenery redraws 40.0/s, rest of the process step 1.246 ms, draw 0.414 ms, render 6.225 ms, draw calls 327, objects 2053, work median 10.16 ms, 95th 19.34 ms
+rec-moving-3: 1526 frames at [(1030, 1107)], scenery redraws 40.0/s, rest of the process step 1.210 ms, draw 0.406 ms, render 6.082 ms, draw calls 327, objects 2053, work median 9.92 ms, 95th 18.99 ms

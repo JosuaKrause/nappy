@@ -15,7 +15,7 @@ func run(t: TestRunner) -> void:
 	_test_no_region_plan_has_no_door_to_stand_at(t)
 
 func _map() -> CityMap:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	map.record_home_block(HOME_BLOCK)
 	return map
 

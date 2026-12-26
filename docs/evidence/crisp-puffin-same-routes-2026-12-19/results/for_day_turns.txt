@@ -1,0 +1,6 @@
+round 1 main load 19.71 -> 25.79 -> 23.29 | TIME for_day mean 1431655 us over 50
+round 1 head load 23.29 -> 22.06 -> 20.96 | TIME for_day mean 749387 us over 50
+round 2 head load 20.96 -> 19.23 -> 17.84 | TIME for_day mean 601950 us over 50
+round 2 main load 17.84 -> 18.55 -> 20.98 | TIME for_day mean 1023968 us over 50
+round 3 main load 20.98 -> 23.10 -> 23.00 | TIME for_day mean 1250712 us over 50
+round 3 head load 23.00 -> 21.62 -> 21.52 | TIME for_day mean 686321 us over 50

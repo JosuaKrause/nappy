@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## On a hand-drawn map (`StreetMap.full()`, the streets and nothing on them) with one thing laid at
 ## a time on one tile of a street, which is what keeps each answer attributable: a soft seal, a hold,
-## a closure and a body each shut the tile to the kinds they stop and to no others, each is seen
+## a closure and a body (or the lane it shuts) each shut the tile to the kinds they stop and to no others, each is seen
 ## only after `refresh()` (the answer is kept, and a suite that did not refresh would read it
 ## stale) and each is forgotten once it is taken off; a precinct, the void round an authored scene's
 ## stretch and the map's edge each end a run for the kinds they stop. The whole tick on real cities is
@@ -13,14 +13,14 @@ extends RefCounted
 ## One tile of an ordinary vertical street's footway, well inside a segment, with the street going
 ## on down from it for a few rows.
 func _tile() -> Vector2i:
-	return Vector2i(CityMap.period() + 1, 7)
+	return Vector2i(Lattices.up().period() + 1, 7)
 
 func run(t: TestRunner) -> void:
 	_test_nothing_on_a_street_is_clear_to_every_kind(t)
 	_test_a_hold_shuts_a_street_to_every_kind_once_refreshed(t)
 	_test_a_closure_shuts_a_tile_to_every_kind_once_refreshed(t)
 	_test_a_soft_seal_shuts_a_tile_to_a_walker_and_not_a_car(t)
-	_test_a_body_shuts_a_tile_to_every_kind_and_a_run_stops_at_it(t)
+	_test_a_body_ends_the_run_of_the_kinds_it_stops(t)
 	_test_a_precinct_is_a_street_to_a_walker_and_a_wall_to_a_car(t)
 	_test_the_void_round_a_stretch_ends_a_run(t)
 	_test_the_map_edge_ends_a_run(t)
@@ -57,7 +57,7 @@ func _test_nothing_on_a_street_is_clear_to_every_kind(t: TestRunner) -> void:
 			"no kind (0) is never clear, so a kind with no lookup asks every tile")
 	t.check(ground.clear_run(ClearGround.WALKER, tile + Vector2i.UP, Vector2i.DOWN, 4) == 4,
 			"a run along a clear street is as long as it is asked for")
-	var building := Vector2i(Tuning.STREET_WIDTH + 2, Tuning.STREET_WIDTH + 2)
+	var building := Vector2i(Lattices.up().width() + 2, Lattices.across().width() + 2)
 	t.check(not map.is_street(building) and _none_clear(ground, building),
 			"a building is clear to no kind")
 
@@ -108,24 +108,29 @@ func _test_a_soft_seal_shuts_a_tile_to_a_walker_and_not_a_car(t: TestRunner) -> 
 	ground.refresh(map)
 	t.check(_all_kinds_clear(ground, tile), "the seals cleared, the tile is clear to a walker again")
 
-func _test_a_body_shuts_a_tile_to_every_kind_and_a_run_stops_at_it(t: TestRunner) -> void:
+## A walker is stopped by the ground under a body and a car by its lane where a body shuts it: one on a footway ends
+## a walker's run and no car's, one in a lane the runs of both, and not that of a car going across the street.
+func _test_a_body_ends_the_run_of_the_kinds_it_stops(t: TestRunner) -> void:
 	var map := StreetMap.full()
-	var tile := _tile()
 	var ground := _refreshed(map)
-	var from := tile + Vector2i.UP
-	t.check(ground.clear_run(ClearGround.CAR_VERTICAL, from, Vector2i.DOWN, 5) == 5,
-			"fixture: five clear tiles down the street")
-	var third := tile + Vector2i.DOWN * 2
-	map.obstruct_tiles(1, [third] as Array[Vector2i])
-	ground.refresh(map)
-	t.check(ground.clear_run(ClearGround.CAR_VERTICAL, from, Vector2i.DOWN, 5) == 2,
-			"a body on the third tile ends a car's run after two")
-	t.check(ground.clear_run(ClearGround.WALKER, from, Vector2i.DOWN, 5) == 2,
-			"and a walker's")
-	map.release_obstruction(1)
-	ground.refresh(map)
-	t.check(ground.clear_run(ClearGround.CAR_VERTICAL, from, Vector2i.DOWN, 5) == 5,
-			"the body taken off, the run is whole again")
+	var lane := Vector2i(Lattices.up().start_of(1) + Lattices.up().road_lanes()[0], _tile().y)
+	for body: Array in [[_tile(), 2, 5], [lane, 2, 2]]:
+		var from: Vector2i = body[0] + Vector2i.UP
+		t.check(ground.clear_run(ClearGround.CAR_VERTICAL, from, Vector2i.DOWN, 5) == 5
+				and ground.clear_run(ClearGround.WALKER, from, Vector2i.DOWN, 5) == 5,
+				"fixture: five clear tiles down the street from %s" % from)
+		map.obstruct_tiles(1, [from + Vector2i.DOWN * 3] as Array[Vector2i])
+		ground.refresh(map)
+		t.check(ground.clear_run(ClearGround.WALKER, from, Vector2i.DOWN, 5) == body[1],
+				"a body on the third tile ends a walker's run after two")
+		t.check(ground.clear_run(ClearGround.CAR_VERTICAL, from, Vector2i.DOWN, 5) == body[2]
+				and ground.clear_run(ClearGround.CAR_HORIZONTAL, from, Vector2i.DOWN, 5) == 5,
+				"and a car's down the street where it is in its lane: %s" % from)
+		map.release_obstruction(1)
+		ground.refresh(map)
+		t.check(ground.clear_run(ClearGround.CAR_VERTICAL, from, Vector2i.DOWN, 5) == 5
+				and ground.clear_run(ClearGround.WALKER, from, Vector2i.DOWN, 5) == 5,
+				"the body taken off, the runs are whole again")
 
 func _test_a_precinct_is_a_street_to_a_walker_and_a_wall_to_a_car(t: TestRunner) -> void:
 	var map := StreetMap.full()
@@ -158,5 +163,5 @@ func _test_the_map_edge_ends_a_run(t: TestRunner) -> void:
 	var ground := _refreshed(map)
 	t.check(ground.clear_run(ClearGround.WALKER, Vector2i(size.x - 1, 7), Vector2i.RIGHT, 3) == 0,
 			"the first tile off the map's east edge is clear to nobody")
-	t.check(ground.clear_run(ClearGround.CAR_VERTICAL, Vector2i(CityMap.period() + 1, 0),
+	t.check(ground.clear_run(ClearGround.CAR_VERTICAL, Vector2i(Lattices.up().period() + 1, 0),
 			Vector2i.UP, 3) == 0, "nor the first tile off its north edge")

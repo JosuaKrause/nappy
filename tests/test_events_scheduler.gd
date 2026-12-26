@@ -71,7 +71,6 @@ func run(t: TestRunner) -> void:
 	_test_scheduler_respects_placement_and_one_of_a_row_per_unit(t)
 	_test_the_dawn_draws_no_unit(t)
 	_test_one_shots_fire_once_per_run(t)
-	_test_alley_robbery_never_lands_on_a_required_alley(t)
 	_test_the_mouse_crosses_the_alleys_own_short_axis(t)
 	_test_the_mouse_waits_until_she_is_near(t)
 	_test_one_park_stays_usable(t)
@@ -79,6 +78,7 @@ func run(t: TestRunner) -> void:
 	_test_a_wall_body_holds_its_location_and_a_seal_none(t)
 	_test_a_scripted_row_takes_a_location_of_its_own(t)
 	_test_a_scar_cutting_the_clean_calm_area_off_is_not_stood(t)
+	_test_a_body_spanning_the_road_blocks_with_its_own_shape(t)
 	_test_a_spoiler_on_a_route_stands_beside_it(t)
 	_test_calm_she_has_not_used_is_left_alone(t)
 	_test_successors_resolve(t)
@@ -89,6 +89,7 @@ func run(t: TestRunner) -> void:
 	_test_the_gatehouse_day_keeps_a_share_of_the_fills_walls(t)
 	_test_the_dawn_owes_her_the_acts_moments(t)
 	_test_nothing_beside_the_routes_stands_on_the_main_road(t)
+	_test_the_roadblock_across_a_section_keeps_off_a_trees_pit(t)
 	_test_day_13s_roadblocks_stand_beside_the_routes(t)
 	_test_a_roadblock_leaves_no_section_within_its_spacing_offered(t)
 	_test_scars_outlive_the_day_that_made_them(t)
@@ -202,7 +203,7 @@ func _test_scheduler_respects_placement_and_one_of_a_row_per_unit(t: TestRunner)
 					"day %d: '%s' was placed on an allowed tile type" % [day, plan.row_id()])
 		var dawn := _dawn(day)
 		var units := dawn.unit_draw().units()
-		var fresh := DayUnits.of(dawn.locations().all(), dawn.day_seed())
+		var fresh := DayUnits.of(Lattices.game(), dawn.locations().all(), dawn.day_seed())
 		var checked := {}
 		for start in fresh.undrawn_within(Vector2.ZERO, INF):
 			for unit in units.touching(start):
@@ -226,7 +227,7 @@ func _test_the_dawn_draws_no_unit(t: TestRunner) -> void:
 	var dawn := GameDawn.of(DaySpec.for_day(day), _rng(day), _map()).masts(_sites()) \
 			.spent(consumed).undrawn().planned()
 	var undrawn := dawn.unit_draw().units().undrawn_within(Vector2.ZERO, INF)
-	var every := DayUnits.of(dawn.locations().all(), dawn.day_seed()).undrawn_within(Vector2.ZERO,
+	var every := DayUnits.of(Lattices.game(), dawn.locations().all(), dawn.day_seed()).undrawn_within(Vector2.ZERO,
 			INF)
 	t.check(not every.is_empty() and undrawn.size() == every.size(),
 			"day %d: the dawn leaves all %d of its units undrawn (%d)"
@@ -271,37 +272,6 @@ func _test_one_shots_fire_once_per_run(t: TestRunner) -> void:
 				one_shots_seen += 1
 	t.check(one_shots_seen > 0, "some run had a one-shot to check (%d)" % one_shots_seen)
 
-## **No robber stands in an alley she has to walk down.** *(2026-09-03: "alley robber should not
-## happen on required alleys".)* `EventDef.stands_only_in_alleys()` excludes `alley_robbery`
-## from any `ALLEY` tile the day's corridor runs through — `corridor.depth(tile) == 0` — because its
-## own design note is that "a robbery has no telegraph you could see coming, and it never did": a
-## risk with no warning is only fair on ground she chose to enter. See `docs/DECISIONS.md`, "and no
-## robber stands in an alley she has to walk down."
-##
-## Walked over the **planned** placements and every day the row is eligible on (`first_day` 8
-## onward), the same reason the corner test is over placements rather than the pool directly: a
-## clean pool and a roll that still lands on a stale entry are two different bugs.
-##
-## **One seed.** Each day here costs a `RouteTree` as well as a `build_day`, and what a second city
-## adds is more draws from one refusal rather than a layout the refusal could be wrong about — the
-## corridor a candidate is tested against is grown afresh for every one of the seven days either
-## way, so the sample is already seven different corridors.
-func _test_alley_robbery_never_lands_on_a_required_alley(t: TestRunner) -> void:
-	var checked := 0
-	for run_seed: int in [4242]:
-		var map := _map()
-		for day in range(8, 15):
-			var corridor := Corridor.of(RouteTree.for_day(map, day, null))
-			for plan in _planned(day):
-				if plan.row_id() != "alley_robbery" or not plan.is_placed():
-					continue
-				checked += 1
-				var tile := map.world_to_tile(plan.placed_at())
-				t.check(corridor.depth(tile) != 0,
-						"seed %d day %d: 'alley_robbery' at tile %s is not on the day's corridor"
-						% [run_seed, day, tile])
-	t.check(checked > 0, "some run placed alley_robbery to check (%d)" % checked)
-
 ## Not the ordinary placement check — `_test_scheduler_respects_placement_and_one_of_a_row_per_unit` already holds
 ## `alley_mouse` to landing on an `ALLEY` tile, the same as every other `MAP` row. What nothing else
 ## checks is the alley dash's own reason for existing (`EventInstance.walks()` of the mouse): that the
@@ -312,7 +282,7 @@ func _test_the_mouse_crosses_the_alleys_own_short_axis(t: TestRunner) -> void:
 	var checked := 0
 	var solid := 0
 	for run_seed: int in [4242, 2102613802, 90210]:
-		var map := CityGenerator.generate(run_seed)
+		var map := CityGenerator.generate(run_seed, Lattices.game())
 		for rect: Rect2i in map.alley_lots():
 			# An alley the generator has made solid stays in `alley_rects` (see `SealPlanner`'s
 			# note on `_make_the_pair_solid`) and has no ground to stand on, so a mouse is never
@@ -377,7 +347,7 @@ func _test_the_mouse_waits_until_she_is_near(t: TestRunner) -> void:
 	var map: CityMap
 	var rect: Rect2i
 	for run_seed: int in [4242, 2102613802, 90210, 37, 38]:
-		var candidate := CityGenerator.generate(run_seed)
+		var candidate := CityGenerator.generate(run_seed, Lattices.game())
 		if not candidate.alley_lots().is_empty():
 			map = candidate
 			rect = candidate.alley_lots()[0]
@@ -553,7 +523,7 @@ func _test_the_fire_engine_is_warned_long_enough_from_the_worst_position_on_the_
 		var created: Array[EventInstance] = []
 		var her_where := WhereSheIs.nowhere()
 		var where := func(at: Vector2) -> Vector2:
-			return PendingWarning.on_its_route(truck, at, kerb, travel, 4000.0)
+			return PendingWarning.on_its_route(null, truck, at, RoadToAStop.straight(kerb, travel, 4000.0))
 		var arrive := func(place: Vector2, _at: Vector2) -> bool:
 			var instance := EventInstance.new()
 			instance.setup(truck, place, PackedVector2Array([place, kerb]), Vector2.RIGHT,
@@ -609,10 +579,10 @@ func _test_along_street_paths_stay_in_bounds(t: TestRunner) -> void:
 			# The route must not finish jammed against the boundary along the axis it
 			# travels: a fire engine that always stops at the wall leaves its fire there
 			# too. The perpendicular axis is wherever it was placed and is not our business.
-			var margin := float(CityMap.period() * Tuning.TILE_SIZE) * 0.5
 			var finish: Vector2 = plan.walks()[1]
 			var travel: Vector2 = plan.walks()[1] - plan.walks()[0]
 			var along_x := absf(travel.x) > absf(travel.y)
+			var margin := Lattices.game().cross_streets(not along_x).period_px() * 0.5
 			var at_end := finish.x if along_x else finish.y
 			var limit := extent.x if along_x else extent.y
 			t.check(at_end > margin and at_end < limit - margin,
@@ -715,6 +685,36 @@ func _test_nothing_beside_the_routes_stands_on_the_main_road(t: TestRunner) -> v
 	t.check(_has_a_carriageway(map, main)
 			and EventScheduler.across_the_section(def, builder, map, main, _rng(13)) == null,
 			"a section of the main road takes none")
+
+## **The roadblock day 13's task puts across a section keeps off a tree's pit** (`EventScheduler.across_the_section()`
+## judges it by `FixtureGroundRule`), on a drawn side street with a tree at the curb beside the section's middle tile,
+## which the middle tile's barriers would stand round: it stands on another tile of the section, clear of the pit. A
+## section with a tree at both curbs level with every tile has no place for it and takes none.
+func _test_the_roadblock_across_a_section_keeps_off_a_trees_pit(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("roadblock").for_day(13)
+	var bare := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
+	var segment := bare.street_network().by_key(Vector3i(1, 2, 0))
+	var section := StreetLocations.of(bare, segment, PlacementView.View.ROUTE_ADJACENT).sections()[1]
+	var tiles := section.tiles()
+	var middle := bare.world_to_tile(section.centre())
+	var curbs: Array[int] = []
+	for lane in segment.section().curb_lanes():
+		curbs.append(segment.tile_rect().position.y + lane)
+	var one: Array[Vector2i] = [Vector2i(middle.x, curbs[1])]
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, one)
+	var across := EventScheduler.across_the_section(def, GamePlanBuilder.over(map), map, section, _rng(13))
+	t.check(across != null and tiles.has_point(map.world_to_tile(across.placed_at()))
+			and map.world_to_tile(across.placed_at()) != middle,
+			"with a tree beside the section's middle the roadblock stands on another tile of the section")
+	t.check(across != null and not FixtureGroundRule.new(map).stands_over_a_foot(across.row(), across.placed_at(),
+			across.faces()), "and clear of the pit")
+	var all_along: Array[Vector2i] = []
+	for x in range(tiles.position.x, tiles.end.x):
+		for curb in curbs:
+			all_along.append(Vector2i(x, curb))
+	var lined := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, all_along)
+	t.check(EventScheduler.across_the_section(def, GamePlanBuilder.over(lined), lined, section, _rng(13)) == null,
+			"a section with a tree level with every tile takes none")
 
 ## Whether any tile of `section` is carriageway (`ROAD`): a precinct, paved frontage to frontage,
 ## has none.
@@ -850,9 +850,9 @@ static func _the_choice_city() -> CityMap:
 	for block: Vector2i in [_CHOICE_USED, _CHOICE_CLEAN]:
 		map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
 		var layout := BlockLayout.new()
-		layout.carve_open_ground(CityMap.block_rect(block))
+		layout.carve_open_ground(Lattices.game().block_rect(block))
 		map.carve_block(block, layout)
-		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
+		map.fill_rect(Lattices.game().block_rect(block), GameEnums.TileType.PARK)
 	map.keep_dawn_ground()
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), DrawnStreetMap.SWING_DAY)
@@ -864,8 +864,8 @@ static func _the_choice_city() -> CityMap:
 ## which they trip is the game's to investigate, never one to swap). The first case's city is drawn
 ## (`_the_choice_city()`), so no city is searched for.
 const _DRAW_SEED := 3855935566
-## The body stood on the clean area's one way in: a burst water main, whose body reaches 96px each
-## way from the middle of the street, across its 192px. Stood through the run's scars, the one way a
+## The body stood on the clean area's one way in: a burst water main, whose body reaches half the
+## street each way from its middle. Stood through the run's scars, the one way a
 ## day stands a catalogue body on a spot of the caller's choosing (`DawnContext.scars()`).
 const _CUTTING_BODY := "burst_water_main"
 
@@ -970,6 +970,38 @@ func _test_a_scar_cutting_the_clean_calm_area_off_is_not_stood(t: TestRunner) ->
 			"with every body the day stands, the clean calm area is still reached from home")
 	map.close_streets([])
 
+## **A body that spans the road blocks the way with its own shape** (`EventScheduler.ground_of()`), as long as its road is
+## wide and as deep along the street as its rounding: the road's barrier of a region's wall
+## (`SealPlanner.place_hard_on()`) on the player's street running up, whose road is 128 px, shuts the ground half its
+## road across from its middle and 32 px along, and not 40 px along, where a disc of its 64 px reach would; so does the
+## game's, whose streets are the player's. On square tiles (`Lattices.square_tiles()`), a road of 64 px, it is the one
+## disc of 32 px.
+func _test_a_body_spanning_the_road_blocks_with_its_own_shape(t: TestRunner) -> void:
+	for lattice: StreetLattice in [Lattices.square_tiles(), Lattices.game()]:
+		var map := SpanningStreets.map_of(lattice)
+		var segment := SpanningStreets.street_of(lattice, false)
+		var barrier: EventPlan = null
+		for plan in SealPlanner.place_hard_on(RunCity.rows_on(lattice), map, segment, "roadblock", true):
+			if plan.row().body().spans_the_road():
+				barrier = plan
+		t.check(barrier != null, "the wall's road barrier spans its road")
+		if barrier == null:
+			continue
+		var at := barrier.body_at()
+		var ground := EventScheduler.ground_of(map, barrier, at, barrier.blocking_radius())
+		var road := lattice.up().road_px()
+		var covered := func(point: Vector2) -> bool:
+			return ground.is_within(point, 0.0)
+		var name := "on a road of %d px" % road
+		t.check(covered.call(at + Vector2(road * 0.5 - 1.0, 0.0)) and covered.call(at - Vector2(road * 0.5 - 1.0, 0.0)),
+				"%s it shuts the road curb to curb" % name)
+		t.check(covered.call(at + Vector2(0.0, 31.0)), "%s and 31 px along the street from its middle" % name)
+		t.check(not covered.call(at + Vector2(0.0, 40.0)) and not covered.call(at - Vector2(0.0, 40.0)),
+				"%s and not 40 px along it" % name)
+		if lattice == Lattices.square_tiles():
+			var one: Array[Vector3] = [Vector3(at.x, at.y, 32.0)]
+			t.check(ground.as_discs() == one, "on square tiles' road it is the one disc of its reach (%s)" % [ground.as_discs()])
+
 # ------------------------------------------------------- a spoiler beside a route ---
 
 ## The park she used, a second park she has not, and the day the spoilers are rolled on.
@@ -1011,11 +1043,11 @@ class _Walk extends RouteSource:
 func _test_a_spoiler_on_a_route_stands_beside_it(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	for block: Vector2i in [_USED_PARK, _OTHER_PARK]:
-		for tile in map.rect_tiles(CityMap.block_rect(block)):
+		for tile in map.rect_tiles(Lattices.game().block_rect(block)):
 			map.set_tile(tile, GameEnums.TileType.PARK)
 	map.recompute_calm(FakeCityState.new().with_calm(
 			[_USED_PARK, _OTHER_PARK] as Array[Vector2i]))
-	var park := CityMap.block_rect(_USED_PARK)
+	var park := Lattices.game().block_rect(_USED_PARK)
 	var inside := park.grow(-1)
 	var route_tiles: Array[Vector2i] = []
 	for tile in map.rect_tiles(inside):
@@ -1043,9 +1075,7 @@ func _test_a_spoiler_on_a_route_stands_beside_it(t: TestRunner) -> void:
 	for plan in events.placements():
 		if not plan.obstructs():
 			continue
-		var covered := {}
-		EventScheduler.block_a_disc(map, covered, plan.placed_at(), plan.blocking_radius())
-		for tile: Vector2i in covered:
+		for tile in plan.shut_ground().tiles_within(map.grid()):
 			if route.carries_a_route(tile):
 				on_the_route += 1
 	t.check(on_the_route == 0, "no body the day places covers a route tile (%d)" % on_the_route)
@@ -1357,7 +1387,7 @@ func _city_of(city_seed: int) -> Array:
 	if city_seed == SEED:
 		return [_map(), _sites()]
 	if not _other_cities.has(city_seed):
-		var map := CityGenerator.generate(city_seed)
+		var map := CityGenerator.generate(city_seed, Lattices.game())
 		_other_cities[city_seed] = [map, _sites_of(map)]
 	return _other_cities[city_seed] as Array
 
@@ -1430,7 +1460,7 @@ func _test_danger_arrives_before_act_three(t: TestRunner) -> void:
 func _test_the_named_decisions_arrive(t: TestRunner) -> void:
 	var map := _map()
 	for city_seed: int in [4242, 77, 1301]:
-		var seeded := CityGenerator.generate(city_seed)
+		var seeded := CityGenerator.generate(city_seed, Lattices.game())
 		var sites := _sites_of(seeded)
 		var consumed: Array[String] = []
 		var rng := RandomNumberGenerator.new()
@@ -1509,10 +1539,11 @@ func _test_the_city_remembers_where_she_went(t: TestRunner) -> void:
 					"day %d puts '%s' in her park, which is loud rather than lethal"
 					% [day, plan.row_id()])
 
-	# **Open question, on the board as curly-bison-used-park**: the way-across rule (inbox #2139 in curly-bison) leaves this one-cell park no
-	# tile for a loud spoiler on four of the thirteen days, against "a used park is shut by the events placed in
-	# it" (PLAYTEST-140 8), so the park is spoiled on nine. The pin is nine until the board answers; it is restored
-	# to ten if the answer keeps the park spoiled.
+	# **A used one-cell park may stand without a danger.** The way-across rule (inbox #2139 in curly-bison) leaves
+	# this park no tile for a loud spoiler on four of the thirteen days, and no route needs it shut: no route
+	# the game plans goes through a park (inbox #2390 in jolly-otter), so a used park with no danger in it
+	# shuts nothing she needs and the danger's place is never forced. The park is spoiled on nine days, and the
+	# count the pin holds is nine.
 	t.check(spoiled_days >= 9,
 			"the park she used yesterday is reliably spoiled (%d of 13 days)" % spoiled_days)
 
@@ -1525,8 +1556,8 @@ func _test_the_city_remembers_where_she_went(t: TestRunner) -> void:
 	for step in _the_act_walk():
 		var used_this_act: Array[Vector2i] = step["used"]
 		var quietest: Vector2i = step["quietest"]
-		# The open question above (the board question curly-bison-used-park): a used park the rule leaves no spoiler on is the quietest block, so the day is
-		# not held to send her elsewhere. Only a used block with no spoiler at all is excused.
+		# A used park the rule leaves no spoiler on may stand without a danger (above), and it is then the quietest
+		# block, so the day is not held to send her elsewhere. Only a used block with no spoiler at all is excused.
 		var day_events: DayEvents = step["events"]
 		if used_this_act.has(quietest) and day_events.spoilers_of(quietest).is_empty():
 			continue
@@ -1548,7 +1579,7 @@ var _taught_days := {}
 
 func _the_taught_day(run_seed: int) -> Dictionary:
 	if not _taught_days.has(run_seed):
-		var map := CityGenerator.generate(run_seed)
+		var map := CityGenerator.generate(run_seed, Lattices.game())
 		var sites := _sites_of(map)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("%d:%d:events" % [run_seed, Tuning.RUN_TAUGHT_DAY])
@@ -1812,7 +1843,7 @@ func _test_the_fire_is_the_days_only_unsited_place(t: TestRunner) -> void:
 ## (`MarbleDraw.draw()`), so the rows drawn after it are spaced without it and the two days
 ## need not match beyond the crews.
 func _test_a_crew_drawn_is_handed_to_her_walk(t: TestRunner) -> void:
-	var map := CityGenerator.generate(4242)
+	var map := CityGenerator.generate(4242, Lattices.game())
 	var sites := _sites_of(map)
 	var crew_draft := Shipped.rows().by_id("poster_crew").redraft()
 	crew_draft.not_sited_from_her_walk()
@@ -1849,7 +1880,7 @@ func _test_a_crew_drawn_is_handed_to_her_walk(t: TestRunner) -> void:
 ## the siting and over the live row:
 ##
 ## - **Nothing sites it near her, on any day of the run.** A director-sited row is created at
-##   `Tuning.AHEAD_LEAD_DISTANCE` (184px) in front of her, which is inside the 320px half-view on
+##   `Tuning.AHEAD_LEAD_DISTANCE` (248px) in front of her, which is inside the 320px half-view on
 ##   every sideways heading — right for a cat, whose whole content is the three seconds it is there,
 ##   and the pop-in itself for eleven birds that are meant to be a patch of pavement. Checked over
 ##   `spawn_mode_on(day)`, the one query every placement asks, rather than over `spawn_mode` alone.

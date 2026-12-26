@@ -87,7 +87,7 @@ func run(t: TestRunner) -> void:
 
 ## Day 1 of `seed_value` dawned as `DayPlanner` does it; null where the city has no route.
 func _dawn(seed_value: int) -> _Day:
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	var route := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
 	if route == null:
 		return null
@@ -113,8 +113,6 @@ func _dawn(seed_value: int) -> _Day:
 		boundary[segment.key()] = true
 	for rect in region.walled_alleys():
 		boundary[rect.position] = true
-	for rect in region.door_alleys():
-		boundary[rect.position] = true
 	if spec.keeps_the_home_streets_clear():
 		for segment in map.street_network().around_blocks(Rect2i(map.home_block_coordinate(), Vector2i.ONE)):
 			map.hold_segment(segment.key(), HeldStreets.Why.HOME)
@@ -135,7 +133,7 @@ func _frame(map: CityMap, tile: Vector2i, seconds: float, heading: Vector2) -> H
 	return HintFrame.new(map.tile_to_world(tile), heading, seconds)
 
 func _watcher(map: CityMap, route: TutorialRoute) -> BackToRouteWatcher:
-	var watcher := BackToRouteWatcher.new(map, WayToRoute.new(map))
+	var watcher := BackToRouteWatcher.new(map, WayToRoute.new(map), ShutStreets.new(map))
 	watcher.begin_walk(route)
 	return watcher
 
@@ -209,7 +207,7 @@ func _every_way_off(map: CityMap, route: TutorialRoute, counts: Dictionary, kind
 			var watcher := _watcher(map, route)
 			watcher.asks(_frame(map, tile, 0.1, Vector2(step)))
 			watcher.asks(_frame(map, out, 0.3, Vector2(step)))
-			if not watcher.asks(_frame(map, out, 0.4, Vector2(step))) or watcher.direction() == Vector2i.ZERO:
+			if not watcher.asks(_frame(map, out, 0.4, Vector2(step))) or watcher.way().is_none():
 				counts["off_unanswered"] += 1
 
 func _follow_every_arrow(day: _Day, counts: Dictionary) -> void:
@@ -219,7 +217,7 @@ func _follow_every_arrow(day: _Day, counts: Dictionary) -> void:
 	way.begin_walk(route)
 	var soft := map.soft_sealed_tiles()
 	var from := Rect2i(Vector2i.ZERO, map.size_in_tiles())
-	var reach := FOLLOW_BLOCKS * CityMap.period()
+	var reach := FOLLOW_BLOCKS * roundi(Lattices.game().longest_period_px() / Tuning.TILE_SIZE)
 	for tile in map.rect_tiles(from):
 		var steps := way.steps_from(tile)
 		if steps <= 0 or steps > reach or not map.is_walkable(tile) or soft.has(tile) or map.is_closed(tile):
@@ -267,5 +265,5 @@ func _walk_it_backwards(map: CityMap, route: TutorialRoute, counts: Dictionary) 
 				break
 		var behind := route.steps_along(lane[i]) - route.steps_along(lane[maxi(asked_at, 0)])
 		if asked_at < 0 or behind != BackToRouteWatcher.BACK_TILES \
-				or watcher.direction() != route.way_on(lane[asked_at]):
+				or watcher.way().direction() != route.way_on(lane[asked_at]):
 			counts["back_wrong"] += 1

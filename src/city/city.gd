@@ -15,68 +15,41 @@ extends CityDressing
 ## edge is right on every side of the building. What reaches over a lot's edge from the ground
 ## beside it is what is wide: a lorry's picture (60px, against the 16px from a tile's centre to the
 ## edge), her pram drawn 24px out in front of her, a shadow cast to the west. A person's picture
-## (18px) from a tile's centre does not.
+## (18px) from a tile's centre does not. **Behind the building it is the roof that reaches over the
+## ground**, `CitySizes.roof_reach()` px over the sidewalk there (`_roof_reach_over()`), and hides the feet of
+## whoever walks along it.
 ##
 ## **What warns is drawn over the buildings**: her own marks and the thought over her are on
 ## `DrawLayer.Layer.WARNING`. Roof equipment and the power station's two stacks are children of
 ## their building, so they sort with it.
 
-## Wall height per district, in whole tiles. Heights are quantised because the facade is
-## assembled from 32px tiles now; a float height would mean a stretched tile. Clamped
-## against the lot depth so a roof always shows.
-const _HEIGHT_TILES := {
+## How many floors a building rolls, by its district: one to three for every house and public building
+## *(inbox #2568: "I think one to three floors are okay. four might be too much")*. The lot's depth takes floors
+## from it, never the roof's rows (`LEAST_ROOF_ROWS`).
+const _FLOORS := {
 	GameEnums.BlockPurpose.RESIDENTIAL: Vector2i(2, 3),
 	GameEnums.BlockPurpose.COURTYARD: Vector2i(2, 3),
 	GameEnums.BlockPurpose.COMMERCIAL: Vector2i(2, 3),
 	GameEnums.BlockPurpose.INDUSTRIAL: Vector2i(1, 2),
-	GameEnums.BlockPurpose.CIVIC: Vector2i(3, 4),
+	GameEnums.BlockPurpose.CIVIC: Vector2i(3, 3),
 	# The tallest thing in the city, and it is meant to be: a big building is what a player
-	# navigates by. Both ends are above the depth cap on its own lot, so it always renders at
-	# the cap — which is the point, rather than an accident to tidy up.
+	# navigates by, so its lowest is higher than any other district's highest.
 	GameEnums.BlockPurpose.BIG_BUILDING: Vector2i(5, 6),
 	GameEnums.BlockPurpose.PARK: Vector2i(1, 1),
 	GameEnums.BlockPurpose.FOREST: Vector2i(1, 1),
 	GameEnums.BlockPurpose.QUIET_SQUARE: Vector2i(1, 1),
 }
-## A building never takes more than this share of its lot depth, so a roof remains.
-const MAX_HEIGHT_FRACTION := 0.55
-## Wall rows the door's own home-block building always gets — fixed rather than rolled
-## (`docs/DECISIONS.md`, M185, a ground floor is blank wall or shops), so the block looks the same
-## on every seed, and one for each floor of the escape's building from the street up: the lobby,
-## which is the ground floor, and its three hallways above it (`tests/test_home_block.gd` counts them off the escape's own plan). The
-## ground floor is row 0, so four rows reach the third floor, where she lives
-## and where the escape begins (PLAYTEST-131) — the same floor `Building.neighbor_window_row()`
-## boards the neighbor's window on, down the hall from her own door. It is in frame from the first
-## frame, since she starts just below her door with the view centred on her and the building's
-## whole front above her (PLAYTEST-134, statement 4 revisited). `_home_building_height()` does not apply
-## `MAX_HEIGHT_FRACTION` to this lot on purpose: four rows of six is more wall than that ratio
-## would allow, and what actually keeps a roof showing is `Building.wall_tiles()`'s own hard clamp
-## to `rows() - 1`, which this still goes through.
-const HOME_BUILDING_WALL_ROWS := 4
-## Wall rows every other home-block building (the two lots flanking the door notch) gets, fixed
-## the same way. Each lot is only `CityGenerator.HOME_SIZE_TILES.y` (2) deep, so `Building.wall_tiles()`'s
-## own cap (`rows() - 1`) always clamps this down to one row regardless of the value here — the
-## constant only has to be something that cap can act on.
-const HOME_FLANKING_WALL_ROWS := 2
+## **The fewest rows of roof a building keeps**, whatever height its district rolls: a house is as deep as its
+## roof, and three rows are 5.5 m, a room and a hallway behind the front *(inbox #2506: "the block sizes need
+## to be bigger to fit some reasonable house size")*. The wall gives way, but never its one floor,
+## so a lot of four rows keeps two of each.
+const LEAST_ROOF_ROWS := 3
+## How many floors her own building has, fixed rather than rolled, so the block looks the same on every seed,
+## and one for each floor of the escape's building from the street up: the lobby and the two hallways over it
+## (`tests/test_home_block.gd` counts them off the escape's own plan), the top one hers, where the escape
+## begins (PLAYTEST-131), and the neighbor's (`Building.neighbor_window_floor()`).
+const HOME_BUILDING_FLOORS := 3
 const BOUNDARY_THICKNESS := 64.0
-
-## Trees per *block* of open ground, by what the block currently is. A forest is a park with
-## more trees in it and no swings, which is most of what the difference between them is on the
-## ground.
-##
-## Per block rather than per lot: a four-block calm zone is seven and a half blocks'
-## worth of ground once the absorbed streets are counted, and ten trees spread over that is a
-## field with some shrubs in it rather than a park. `_dress_block` scales by the lot's area.
-const _TREES := {
-	GameEnums.BlockPurpose.PARK: 10,
-	GameEnums.BlockPurpose.FOREST: 22,
-	GameEnums.BlockPurpose.QUIET_SQUARE: 4,
-	GameEnums.BlockPurpose.COURTYARD: 3,
-}
-
-
-## The smallest and largest scale a park tree's `scale_factor()` is rolled at in `_dress_block()`.
-const PARK_TREE_SCALES := Vector2(0.75, 1.25)
 
 const EXCITEMENT_DECAY_ALLEY_MULTIPLIER := 0.58
 
@@ -164,6 +137,9 @@ func navigator() -> Navigator:
 ## closures and the region a siting reads. Made with the city, written only by the city's dawn
 ## (`_close_streets()`, `start_recipe_day()`), and handed to whoever asks (`streets()`).
 var _streets := DayStreets.new()
+## How every building's front is divided into bays and floors: the city's one grid, handed to each
+## building as it is made (`Building._init()`).
+var _front_grid := FrontGrid.new()
 ## The run's laid tutorial walks, worked out once for the run's city in the composition root and handed
 ## in before `build()` (`use_tutorial_walks()`), or null for a city handed none.
 var _tutorial_walks: TutorialWalks = null
@@ -197,6 +173,12 @@ var _timing := FrameTiming.new()
 ## advanced by `Crowd`, which is the thing a rig steps — see `Crowd.step()`.
 var _signals: TrafficSignals
 var _daylight: CanvasModulate
+## How many times a day more of the city's windows light up, and the step of the light they last did at.
+const _LIGHT_STEPS := 12.0
+var _windows_lit_for := -1.0
+## Whether the street lamps are lit and how strong their light is, which each of them hears
+## (`_spawn_street_lamps()`).
+var _street_lamps := StreetLamps.new()
 ## The light of the day (`set_daylight()`) and how far a blast lifts it (`light_the_sky()`), which
 ## the daylight's colour is made of (`_show_the_light()`).
 var _light_of_the_day := Color.WHITE
@@ -215,18 +197,26 @@ var scenery: SceneryResidency
 var _tinted_route: RouteSource = null
 ## Rebuilt every day from the block purposes; freed and replaced wholesale.
 var _props: Array[Node2D] = []
+## Today's garbage, null until it is put out (`put_out_the_garbage()`), and the prop each sack and heap of it is drawn as.
+var _sacks: GarbageSacks = null
+var _garbage: Dictionary[GarbageSacks.Placed, Prop] = {}
+## Whether this city holds the garbage's page.
+var _holds_garbage := false
 ## Today's park's people (`ParkFigure`), stood by `people_the_parks()` once the day's plan is made
 ## and taken down with yesterday's props (`_dress_blocks()`).
 var _park_people: Array[ParkFigure] = []
-## What each park dressed today already stands, its trees and its swing frame, each the ground its
-## picture is drawn over (`Array[Rect2]`), keyed by block: what `people_the_parks()` keeps the
-## park's people clear of. Only a park is keyed. Rebuilt with the props.
-var _park_pictures := {}
+## The parks dressed today, each with its benches by where they stand (`ParkThing`), which people come to sit on.
+## Rebuilt with the props.
+var _park_benches: Dictionary[Vector2i, Dictionary] = {}
 ## The barriers and wreckage that say which streets today closed (`_streets.closures()`). Rebuilt
 ## daily.
 var _closure_nodes: Array[Node] = []
+## The ground under today's barriers, roads dug up and cranes, which the garbage keeps off (`put_out_the_garbage()`).
+var _ground_shut_off: Array[Rect2] = []
 ## Fixed for the run — only their condition changes.
 var _buildings: Array[Building] = []
+## What moves behind their windows, null in a city with no house.
+var _room_runner: RoomRunner = null
 ## The run the city stands in, handed in rather than reached for through a global: what is
 ## pasted on the walls (`posters`), the scars and block arcs a lost day gives back
 ## (`attempt_spend`), whether the pram carries the package (`resistance`), and the seed and day
@@ -243,13 +233,15 @@ var _ground_recipe := GroundRecipe.new()
 ## exits, lights, markers, ground and decals. `main` and `RunCity` hand it in; `build()` refuses a
 ## city never equipped.
 var _atlas: AtlasLibrary = null
-## What the decals, every vent's turning rotor and every closure piece lay their pictures through
-## (`SceneryDrawer`): the one drawer, handed to the decals, to every closure piece and, inside the
-## roof drawer, to every building.
+## What the screen shows, for what of the city moves on its own (`use_the_drawn_view()`).
+var _drawn_view := DrawnView.new()
+## What the decals, every vent's turning rotor, every closure piece and the park's people lay their
+## pictures through (`SceneryDrawer`): the one drawer, handed to the decals, to every closure piece, to
+## each of those people and, inside the roof drawer, to every building.
 var _scenery_drawer := SceneryDrawer.new()
 ## What every shadow of the buildings and the roofs is filled through. See `draw_shadows_through()`.
 var _shadow_drawer := ShadowDrawer.new()
-## Fixed for the run, from `StreetTrees.planted()` — unlike `_props`, never rebuilt daily: a
+## Fixed for the run, from the map's fixtures (`CityMap.fixtures()`) — unlike `_props`, never rebuilt daily: a
 ## street tree is frontage, not a block's own purpose, so it stands whatever the block behind it
 ## becomes.
 var _street_trees: Array[Prop] = []
@@ -258,20 +250,18 @@ var _street_trees: Array[Prop] = []
 ## the planners hand back, and a float position is not a key.
 var _street_tree_pits := {}
 
-## Region name of the door's own picture in the "decoration" atlas group.
-const DOOR_TEXTURE := &"props/door"
-## Region name of her street door once day 10's raid has sealed it — `art/buildings/
-## home_door_sealed.svg`, the same 26×34 canvas and feet anchor as `DOOR_TEXTURE` (`docs/
-## GRAPHICS.md`), so swapping `_home_door`'s texture needs no change to its offset or position.
-const SEALED_DOOR_TEXTURE := &"buildings/home_door_sealed"
-## Region name of her street door standing open, for the moment she steps out of it as a day begins
-## (`DoorOpening`) — `art/buildings/home_door_open.svg`, the same 26×34 canvas and feet anchor as
-## `DOOR_TEXTURE`, so the swing needs no change to the sprite's offset either.
-const OPEN_DOOR_TEXTURE := &"buildings/home_door_open"
-## Region name of the sealed door standing open (`SEALED_DOOR_TEXTURE`'s own swing), which she steps
-## out of on every day from day 11: `art/buildings/home_door_sealed_open.svg`, on the same canvas and
-## anchor, with the frame halves of the cut seal strips left on the jamb.
-const SEALED_OPEN_DOOR_TEXTURE := &"buildings/home_door_sealed_open"
+## The main road's traffic lights' heads, keyed by where each stands: a day's region wall may take one down
+## (`_show_the_signal_heads()`).
+var _signal_heads: Dictionary[Vector2, TrafficLight] = {}
+
+## Her street door, shut.
+const DOOR_TEXTURE := &"illustrated/house-fronts/her_door_shut"
+## The same door sealed after the raid, on the same canvas (`CityKit.her_door()`).
+const SEALED_DOOR_TEXTURE := &"illustrated/house-fronts/her_door_sealed"
+## It standing open.
+const OPEN_DOOR_TEXTURE := &"illustrated/house-fronts/her_door_open"
+## The sealed one standing open for her to step out of, in its own state.
+const SEALED_OPEN_DOOR_TEXTURE := &"illustrated/house-fronts/her_door_sealed_open"
 ## `run.attempt_spend().scars()` id for the sealed street door, recorded at the doorstep by
 ## `ResistanceHappenings._maybe_raid()` once the raid actually arrives. No `since_day` comparison
 ## is needed the way `DawnMasts.SILENCED_MAST` reads one: `_spawn_home()` and `start_day()`'s
@@ -292,14 +282,19 @@ var _fronts: CityFronts
 
 ## The sealed/unsealed fact survives unloading; only the Sprite's texture reference is resident.
 class HomeDoor extends Sprite2D:
+	## How much of the opening in the wall the window over the leaf takes, in px, which nobody comes out through.
+	const LIGHT_OVER_IT := 7.0
 	## The city's library, handed before `picture` is first set.
 	var atlas: AtlasLibrary
 	## Its standing with the scenery residency, which the city registers it with (`residence()`).
 	var _residence := SceneryResidence.new(self, _scenery_bounds, _apply_residence)
+	## Which of its four states it stands in, named by that state's lit picture; with the power out it shows the
+	## same state's dark one (`switch_power()`).
 	var picture: StringName:
 		set(value):
 			picture = value
-			texture = atlas.region(picture) if _residence.is_resident() else null
+			_apply_residence(_residence.is_resident())
+	var _powered := true
 
 	## What the scenery residency asks of the door: whether its picture is resident, the ground it
 	## covers, and the switch between the two.
@@ -309,10 +304,24 @@ class HomeDoor extends Sprite2D:
 	## Takes the door's picture back from the atlas when it turns resident, and drops it when it
 	## stops being.
 	func _apply_residence(resident: bool) -> void:
-		texture = atlas.region(picture) if resident else null
+		texture = atlas.region(_shown()) if resident else null
 
 	func _scenery_bounds() -> Rect2:
 		return Rect2(global_position + offset, Vector2(AtlasTable.baked().native_size(picture)))
+
+	## Puts the lamps behind its panes out, or back on.
+	func switch_power(on: bool) -> void:
+		_powered = on
+		_apply_residence(_residence.is_resident())
+
+	## The way through its open leaf, in world px, from under the light over it down to the foot of the wall it is in.
+	func doorway() -> Rect2:
+		var opening: Rect2 = CityKit.her_door(true, false).openings()[0].grow_side(SIDE_TOP, -LIGHT_OVER_IT)
+		return Rect2(global_position + opening.position - Vector2(CityKit.BAY * 0.5, 0.0), opening.size)
+
+	func _shown() -> StringName:
+		return CityKit.her_door(picture in [OPEN_DOOR_TEXTURE, SEALED_OPEN_DOOR_TEXTURE],
+				picture in [SEALED_DOOR_TEXTURE, SEALED_OPEN_DOOR_TEXTURE], not _powered).picture()
 
 	## Shows the door standing open for her to step out of: the ordinary door as `OPEN_DOOR_TEXTURE`,
 	## the sealed one as `SEALED_OPEN_DOOR_TEXTURE`, so the raid's seal is never lost to a swing.
@@ -366,6 +375,11 @@ func use_tutorial_walks(walks: TutorialWalks) -> void:
 func use_run(the_run: RunState) -> void:
 	_run = the_run
 
+## Hands in the one drawn view of the screen (`DrawnView`), which the park's people ask before they draw a
+## motion, before `people_the_parks()`. A city handed none has no screen, and everything of it moves.
+func use_the_drawn_view(view: DrawnView) -> void:
+	_drawn_view = view
+
 ## The two ways the scenery's preparation is scheduled: how a needed ground region is scheduled
 ## (`--ground-mode`), and whether a scripted recipe's playback is locked to frames.
 func schedule_scenery(mode: SceneryGround.Mode, frame_locked: bool) -> void:
@@ -377,9 +391,9 @@ func schedule_scenery(mode: SceneryGround.Mode, frame_locked: bool) -> void:
 func leave_out(shadows: bool) -> void:
 	_skip_shadows = shadows
 
-## What the decals, every vent's turning rotor and every closure piece lay their pictures through,
-## in place of the one the city makes; before `build()`. The game uses the default, a suite hands
-## a recording drawer.
+## What the decals, every vent's turning rotor, every closure piece and the park's people lay their
+## pictures through, in place of the one the city makes; before `build()`. The game uses the default, a
+## suite hands a recording drawer.
 func draw_scenery_through(drawer: SceneryDrawer) -> void:
 	_scenery_drawer = drawer
 
@@ -405,16 +419,27 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	scenery.setup(self, _map, scenery_ground, _building_shadows, _decals)
 	add_child(scenery)
 	scenery_ground.use_mode(_ground_mode)
+	_decals.use_grid(_map.grid())
 	_decals.use_atlas(_atlas)
 	_decals.draw_through(_scenery_drawer)
+	scenery_ground.draw_through(_scenery_drawer)
 	_decals.stream_in_chunks()
 	_building_shadows.stream_in_chunks()
+	_building_shadows.use_grid(_map.grid())
 	_building_shadows.draw_through(_shadow_drawer)
 	_building_shadows.skip_drawing(_skip_shadows)
 	# The street's decoration, acquired before the first day is drawn. The baked "decoration" page
 	# loads synchronously on `acquire()`, so every draw below already has a region to ask for —
 	# see `AtlasLibrary`.
 	_atlas.acquire(CityDecals.DECORATION_ATLAS)
+	# And the bollards' (`Prop.BOLLARD`), which the street's fixtures hold only where there is one.
+	_atlas.acquire(FixtureSprite.GROUP)
+	_atlas.acquire(ParkThing.PARK_ATLAS)
+	# Her door, its steps and its gardens are the city's own nodes, whatever buildings it stands.
+	_atlas.acquire(CityKit.ATLAS_GROUP)
+	# And the garbage's where a recipe's stretch lists any: it may be of a day `main` holds no garbage for, and
+	# this is inside the boot's loading window, which the day's dressing is not.
+	_hold_the_garbage_page()
 	_paint_ground()
 	# Buildings first: the door sits in the wall of the building above the notch, at exactly
 	# the same y. A y-sort tie is broken by tree order, so the door has to be added second
@@ -435,6 +460,7 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 		_spawn_home()
 	_fronts = CityFronts.over(_buildings, _home_door, _door_world_x_range(), _map, _run, _trace)
 	_spawn_street_trees()
+	_spawn_street_lamps()
 	_spawn_boundary()
 	if _map.has_stretch():
 		_spawn_the_void_edge()
@@ -449,13 +475,20 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	scenery.update(_home_scenery_view(), true)
 	queue_redraw()
 
-## Hands the decoration atlas back. `build()`'s `acquire()` is the city's one reference on the
-## group, so a city freed without the matching `release()` here would leave the page counted, and
-## resident, for a city that no longer exists. The event families are `EventManager`'s own and are
+## Hands the decoration atlas, the fronts' and the parks' page back. `build()`'s `acquire()` is the city's one
+## reference on each group, so a city freed without the matching `release()` here would leave the page counted,
+## and resident, for a city that no longer exists. The event families are `EventManager`'s own and are
 ## released by its own `_exit_tree()`.
 func _exit_tree() -> void:
 	if _atlas != null:
+		if _room_runner != null:
+			_atlas.release(RoomMoves.ATLAS_GROUP)
+		_atlas.release(CityKit.ATLAS_GROUP)
 		_atlas.release(CityDecals.DECORATION_ATLAS)
+		_atlas.release(FixtureSprite.GROUP)
+		_atlas.release(ParkThing.PARK_ATLAS)
+		if _holds_garbage:
+			_atlas.release(TrashKit.ATLAS_GROUP)
 
 ## Which act's cast the city is under. See Palette.act_tint.
 ##
@@ -474,6 +507,13 @@ func set_daylight(fraction: float) -> void:
 	var tint := Palette.act_tint(_act)
 	_light_of_the_day = Color(light.r * tint.r, light.g * tint.g, light.b * tint.b)
 	_show_the_light()
+	# The windows' lights go on in steps, since a front that changes is drawn again.
+	var step := ceilf(fraction * _LIGHT_STEPS) / _LIGHT_STEPS
+	if step != _windows_lit_for:
+		_windows_lit_for = step
+		for building in _buildings:
+			building.show_daylight(step)
+	_street_lamps.use_daylight(fraction)
 
 ## **The sky lit by a blast**, `level` of the way from the day's own light to
 ## `Palette.ESCAPE_FLASH_LIGHT`, the light a hallway of the escape's building lifts to while its
@@ -497,36 +537,14 @@ func _show_the_light() -> void:
 ## 1.0 off calm ground, and `Tuning.sleepiness_calm_multiplier` on it — which is a function of **how
 ## many blocks the lot has**, not of the tile. A single park block and one corner of a four-block
 ## zone are the same grass, so this is the one ground question that cannot be answered from the tile
-## type alone, and that is the reason for the cache below.
+## type alone. It is asked of the lot the tile lies in (`CityMap.lot_holding()`), so that a long park fills at one
+## rate from end to end: the lot with the nearest middle is, along its rim, a house block across the street.
 ##
 ## Overrides WorldContext.sleepiness_multiplier.
 func sleepiness_multiplier(world_position: Vector2) -> float:
-	if not _map:
+	if not _map or not Tile.is_calm(_map.tile_type_at_world(world_position)):
 		return 1.0
-	var tile := _map.world_to_tile(world_position)
-	if tile != _sleepiness_tile:
-		_sleepiness_tile = tile
-		_sleepiness_answer = _sleepiness_on(tile)
-	return _sleepiness_answer
-
-## The last tile this was asked about and what it answered.
-##
-## **Cached because the question is about a lot and `block_at` is a search.** Every other ground
-## question is a tile lookup; this one walks the block list to find which lot the tile belongs to,
-## and it is asked every physics frame. She covers a tile in about ten frames at a walk, so caching
-## the tile turns a hundred-and-twenty-block scan per frame into one per tile entered.
-##
-## Cleared at dawn rather than never: `map.repaint` can turn a park into `SPOILED` overnight, and a
-## cached answer that outlives the ground it was about is the shape of bug this project keeps
-## finding — see `RowGround`'s note that a ground lives exactly one walk.
-var _sleepiness_tile := Vector2i(-1, -1)
-var _sleepiness_answer := 1.0
-
-func _sleepiness_on(tile: Vector2i) -> float:
-	if not Tile.is_calm(_map.tile_at(tile)):
-		return 1.0
-	return Tuning.sleepiness_calm_multiplier(_map.calm_lot_blocks(
-			_map.block_at(_map.tile_to_world(tile))))
+	return Tuning.sleepiness_calm_multiplier(_map.calm_lot_blocks(_map.lot_holding(world_position)))
 
 ## What the ground she is standing on does to her recovery: calm, precinct, ordinary, alley, main
 ## road, best to worst — and then, for the rest of a day she is carrying the resistance's package,
@@ -592,14 +610,29 @@ func _spawn_home() -> void:
 	_home_door.centered = false
 	# Both door pictures share one canvas (`SEALED_DOOR_TEXTURE`'s own doc), so this size and
 	# offset stay correct whichever one is showing, today or after a live swap.
-	var door_size := AtlasTable.baked().native_size(DOOR_TEXTURE)
-	_home_door.offset = Vector2(-door_size.x * 0.5, -door_size.y)
+	_home_door.offset = -CityKit.her_door(false, false).ground_point() - Vector2(CityKit.BAY * 0.5, 0.0)
 	# Same centre-x `_door_world_x_range()` hands the building behind it, so the sprite and the
-	# blanked window column can never disagree about where the door actually is.
+	# bays without a window can never disagree about where the door actually is.
 	var x_range := _door_world_x_range()
 	_home_door.position = Vector2((x_range.x + x_range.y) * 0.5, stoop.position.y)
 	add_entity(_home_door)
 	scenery.register(_home_door.residence())
+	_lay_the_shadow_of_her_yards(stoop)
+
+## The shadow her two front yards throw on the sidewalk, on the ground under whoever walks there. The yards
+## themselves are the lots' own (`Building.show_as_a_front_yard()`), and the steps between them the ground's
+## (`GroundPaving`).
+func _lay_the_shadow_of_her_yards(stoop: Rect2) -> void:
+	if _map.front_yard_lots().is_empty():
+		return
+	var part := CityKit.her_gardens_shadow()
+	var laid := Sprite2D.new()
+	laid.name = "ShadowOfHerYards"
+	laid.texture = _atlas.region(part.picture())
+	laid.centered = false
+	laid.position = Vector2(stoop.get_center().x - CityKit.BAY * 2.5, stoop.end.y) - part.ground_point()
+	laid.modulate = Palette.SHADOW
+	add_entity(laid, DrawLayer.Layer.GROUND_MARKS)
 
 ## Her street door, which opens for her to step out of at the start of every day and shuts behind her
 ## (`DoorOpening`, handed it by `main`).
@@ -620,43 +653,55 @@ func _sync_home_door() -> void:
 	if _home_door:
 		_home_door.picture = _door_texture_for_today()
 
-## The door's own world-space x-span, `[min, max)` — `DOOR_TEXTURE`'s native width, centred on
-## `map.home_tile_rect()` the way `_spawn_home()`'s own sprite is. Read before the door itself
-## exists (`_spawn_buildings()` runs first — see `build()`), so it stands on
-## `map.home_tile_rect()` and `AtlasTable` rather than on the door node, and handed to every
-## home-block `Building` so it can blank the ground-floor column(s) standing behind the door
-## instead of drawing a window there.
+## The door's own world-space x-span, `[min, max)`: the width of the opening in its picture (`CityKit.her_door()`),
+## centred on `map.home_tile_rect()` the way `_spawn_home()`'s own sprite is. Read before the door itself
+## exists (`_spawn_buildings()` runs first, see `build()`), so it stands on the map and the kit's table rather
+## than on the door node, and handed to every home-block `Building` so it can leave the window out of the
+## ground-floor bays standing behind the door.
 func _door_world_x_range() -> Vector2:
 	var centre_x := _map.tile_rect_to_world(_map.home_tile_rect()).get_center().x
-	var half_width := AtlasTable.baked().native_size(DOOR_TEXTURE).x * 0.5
+	var half_width := CityKit.her_door(false, false).openings()[0].size.x * 0.5
 	return Vector2(centre_x - half_width, centre_x + half_width)
 
-## `StreetTrees.planted()`'s own positions, drawn as `Prop`s once for the whole run — never
+## The street trees among the map's fixtures, drawn as `Prop`s once for the whole run — never
 ## rebuilt in `_dress_blocks()`, unlike a park's trees, because a street tree belongs to the
 ## street's own frontage rather than to what the block behind it currently is.
 func _spawn_street_trees() -> void:
-	var edges := _map.witness_only()
-	var planted_trees := StreetTrees.planted(_map)
-	_map.restore_edges(edges)
+	var trees := _map.fixtures().of_kind(Fixture.Kind.STREET_TREE)
 	if _map.has_stretch():
 		# Only the stretch's own trees and their pits: a pit drawn out in the void is ground. The
 		# authored tree positions supply drawing, pits and clearance from one list.
-		var shown: Array[StreetTrees.Planted] = []
-		for planted_tree in planted_trees:
-			if _recipe_contains(planted_tree.position):
-				shown.append(planted_tree)
-		planted_trees = shown
-	_decals.set_street_tree_pits(planted_trees, _map)
-	for planted_tree in planted_trees:
-		if not _recipe_contains(planted_tree.position):
+		var shown: Array[Fixture] = []
+		for standing in trees:
+			if _recipe_contains(standing.place()):
+				shown.append(standing)
+		trees = shown
+	_decals.set_street_tree_pits(trees, _map)
+	for standing in trees:
+		if not _recipe_contains(standing.place()):
 			continue
 		var tree := Prop.new()
-		tree.dress(_atlas, Prop.Kind.STREET_TREE, hash(planted_tree.position))
-		tree.position = planted_tree.position
+		tree.dress(_atlas, Prop.Kind.STREET_TREE, hash(standing.place()))
+		tree.position = standing.place()
 		add_entity(tree)
 		scenery.register(tree.residence())
 		_street_trees.append(tree)
-		_street_tree_pits[planted_tree.tile] = tree
+		_street_tree_pits[standing.tile()] = tree
+
+## The lamps among the map's fixtures (`StreetFixturePlan`), each drawn as a `FixtureSprite` once for the whole
+## run: a lamp belongs to its crossing, whatever the blocks round it become.
+func _spawn_street_lamps() -> void:
+	for standing in _map.fixtures().of_kind(Fixture.Kind.STREET_LAMP):
+		if not _recipe_contains(standing.place()):
+			continue
+		var lamp := FixtureSprite.new(standing, FixtureKinds.of(standing.kind()), _atlas, _scenery_drawer)
+		add_entity(lamp)
+		scenery.register(lamp.residence())
+		_street_lamps.glowing.connect(lamp.shine)
+
+## Overrides CityDressing.street_lamps.
+func street_lamps() -> StreetLamps:
+	return _street_lamps
 
 ## Hides the street tree in every pit today's plan emptied, and shows every other one — so the
 ## tree lying across a closed street is the one missing from the row beside it.
@@ -704,6 +749,7 @@ func start_the_signals(into_the_cycle: float, dark: bool) -> void:
 	_signals.advance(into_the_cycle)
 	if dark:
 		_signals.use_power(false)
+		_street_lamps.switch_power(false)
 
 ## What is on the far side of the streets that run along the boundary.
 ##
@@ -736,39 +782,40 @@ func _spawn_the_edge_of_the_city() -> void:
 ## **The rail runs as far as anything can be seen from her**: past each end of the map by
 ## `Tuning.OUT_OF_SIGHT`, further than her camera looks from the corner of the promenade and
 ## further than the border band `camera_bounds()` frames, so no view finds the rail stopping short.
-## It is laid in two runs, one each side of the spine's corridor, where the bridge deck and its
-## parapets stand in the bulkhead row instead.
+## It is laid in two runs, one each side of the stone the bridge comes ashore on, and ends at it on either side.
 ##
 ## **A lantern stands opposite the axis of every street and the middle of every block**, half a
 ## lattice period apart, so the ones opposite a street end line up with the street; the spine's own
 ## axis is the bridge, and has none.
 func _fit_out_the_bulkhead() -> void:
-	var tile := float(Tuning.TILE_SIZE)
 	var edge := _map.world_size().y
-	var reach := ceili(Tuning.OUT_OF_SIGHT / tile)
-	var spine_west := _map.main_road_corridor() * CityMap.period()
-	var spine_east := spine_west + Tuning.STREET_WIDTH
-	var runs: Array[Vector2i] = [Vector2i(-reach, spine_west),
-		Vector2i(spine_east, _map.size_in_tiles().x + reach)]
+	var reach := ceilf(Tuning.OUT_OF_SIGHT)
+	var up := _map.lattice().up()
+	var bridge := _spine_centre_x()
+	var runs: Array[Vector2] = [Vector2(-reach, bridge - CityEdge.BRIDGE_ENDS_HALF),
+		Vector2(bridge + CityEdge.BRIDGE_ENDS_HALF, _map.world_size().x + reach)]
 	for run in runs:
 		var rail := QuayRail.new()
-		rail.dress(_atlas, (run.y - run.x) * tile)
-		rail.position = Vector2(run.x * tile, edge + QuayRail.FOOT_BELOW_EDGE)
+		rail.dress(_atlas, _scenery_drawer, run.y - run.x)
+		rail.position = Vector2(run.x, edge + QuayRail.FOOT_BELOW_EDGE)
 		add_entity(rail)
 		scenery.register(rail.residence())
-	var spacing := CityMap.period() * 0.5
-	var axis := Tuning.STREET_WIDTH * 0.5
+	var spacing := up.period_px() * 0.5
+	var axis := up.middle_px(0)
 	var first := ceili((-reach - axis) / spacing)
-	var last := floori((_map.size_in_tiles().x + reach - axis) / spacing)
+	var last := floori((_map.world_size().x + reach - axis) / spacing)
 	for step in range(first, last + 1):
-		var x := (axis + step * spacing) * tile
+		var x := axis + step * spacing
 		if is_equal_approx(x, _spine_centre_x()):
 			continue
 		var lantern := QuayLantern.new()
-		lantern.dress(_atlas)
+		lantern.dress(_atlas, _scenery_drawer)
 		lantern.position = Vector2(x, edge + QuayLantern.ANCHOR_BELOW_EDGE)
 		add_entity(lantern)
+		_add_overhang(lantern.position, lantern.covered_area())
 		scenery.register(lantern.residence())
+		_street_lamps.glowing.connect(lantern.shine)
+		lantern.shine(_street_lamps.strength())
 
 ## The two ways the spine leaves: a tunnel under the mountain to the north, a bridge over the water
 ## to the south.
@@ -782,15 +829,15 @@ func _fit_out_the_bulkhead() -> void:
 ## lethal for the same reason every other carriageway is. See `CityEdge` — *the city goes on and
 ## this is how you would leave it*.
 func _spawn_spine_exits() -> void:
-	_spawn_exit(CityEdge.Piece.TUNNEL, tunnel_world_position())
-	_spawn_exit(CityEdge.Piece.TUNNEL_DARK, tunnel_world_position())
-	_spawn_exit(CityEdge.Piece.BRIDGE, bridge_world_position())
+	for piece: CityEdge.Piece in [CityEdge.Piece.TUNNEL, CityEdge.Piece.TUNNEL_INSIDE, CityEdge.Piece.TUNNEL_OVER]:
+		_spawn_exit(piece, tunnel_world_position())
+	for piece: CityEdge.Piece in [CityEdge.Piece.BRIDGE, CityEdge.Piece.BRIDGE_ENDS, CityEdge.Piece.BRIDGE_OVER]:
+		_spawn_exit(piece, bridge_world_position())
 
 ## The spine's own centre line, in world space — where both exits are anchored, and the one place
 ## that arithmetic lives now that the finale asks where the ways out are as well as drawing them.
 func _spine_centre_x() -> float:
-	return (_map.main_road_corridor() * CityMap.period()
-			+ Tuning.STREET_WIDTH * 0.5) * float(Tuning.TILE_SIZE)
+	return _map.lattice().up().middle_px(_map.main_road_corridor())
 
 ## The tunnel mouth, at the north end of the spine.
 func tunnel_world_position() -> Vector2:
@@ -800,20 +847,24 @@ func tunnel_world_position() -> Vector2:
 func bridge_world_position() -> Vector2:
 	return Vector2(_spine_centre_x(), _map.world_size().y)
 
-## The dark inside the tunnel goes in a layer of its own above the entities, so it lands on a car
-## as the car drives in; the portal's face is y-sorted with them; the bridge and the road are
-## ground and go under them. `CityEdge` says why the dark cannot be y-sorted too.
+## Tells the world what of its frame stands over the street (`Overhangs`): `area`, in the space of a node at `at`,
+## or nothing for an empty one, and `dark` the part of it where nothing can be seen, if any.
+func _add_overhang(at: Vector2, area: Rect2, dark: Rect2 = Rect2()) -> void:
+	if area.has_area():
+		overhangs().add(Rect2(at + area.position, area.size), Rect2(at + dark.position, dark.size))
+
+## Each piece says which layer it is in (`CityEdge.layer()`, which says why), and its lamps hear the city's switch.
 func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 	var exit := CityEdge.new()
-	exit.dress(_atlas, piece)
+	exit.dress(_atlas, _scenery_drawer, piece)
 	exit.position = at
-	if exit.overhangs():
-		add_entity(exit, DrawLayer.Layer.OVERHEAD)
-	elif exit.occludes():
-		add_entity(exit)
-	else:
-		add_entity(exit, DrawLayer.Layer.BUILDINGS)
+	add_entity(exit, exit.layer())
+	_add_overhang(at, exit.covered_area(), exit.full_dark())
 	scenery.register(exit.residence())
+	if exit.has_lanterns():
+		_street_lamps.glowing.connect(exit.shine)
+		exit.shine(_street_lamps.strength())
+	_street_lamps.powered.connect(exit.use_power)
 
 ## A signal head on every arm of every junction the spine passes through.
 ##
@@ -824,42 +875,45 @@ func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 ## that approach's right, which is where a driver would look for it and where a person waiting to
 ## cross that road is already standing.
 ##
-## **The across-offset is measured from the kerb, not from the corridor's edge**, and that is the
-## trap: `half - inset` is 80px from the centre line of a 192px corridor, 2.5 tiles out on a
-## pavement that starts at 1.0, so every head stands hard against the **frontage** — the full width
-## of the footway away from the road it is talking about, which is a light that has stopped saying
-## which road it means. From the kerb it is half the carriageway plus half a tile of pavement, so
-## the post stands on the footway rather than in the gutter.
+## `TrafficSignals.heads()` answers the places, measured **from the kerb and not from the frontage**: a
+## head standing against the frontage is the full width of the footway away from the road it is
+## talking about, which is a light that has stopped saying which road it means. Half a tile of
+## pavement out from the carriageway, the post stands on the footway rather than in the gutter.
 ##
-## Only the spine's junctions are signalled, so this is a few dozen nodes that redraw two or three
-## times a minute each. Fixed for the run: a light is part of the lattice, not part of the day.
+## Only the spine's junctions are signalled, so these are the lights of one road, each redrawn only when
+## the lamp it shows changes, a few times a minute. Fixed for the run: a light is part of the lattice,
+## not part of the day.
+##
+## **And the lights for people on foot** (`WalkLight`), four to a junction, where the map's fixtures say.
 func _spawn_signal_heads() -> void:
-	var inset := Tuning.TILE_SIZE * 0.5
-	var half := Tuning.STREET_WIDTH * float(Tuning.TILE_SIZE) * 0.5
-	var kerb := Tuning.carriageway_width() * 0.5 + inset
-	# One drawer for every head: it holds nothing but the atlas the heads draw from.
+	# One drawer for every light: it holds nothing but the atlas the lights draw from.
 	var drawer := TrafficLightDrawer.new(_atlas)
-	for x in CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.x):
-		for y in CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.y):
-			var junction := Vector2i(x, y)
-			if not _signals.has_lights(junction):
-				continue
-			var centre := Vector2(x * CityMap.period() + Tuning.STREET_WIDTH * 0.5,
-					y * CityMap.period() + Tuning.STREET_WIDTH * 0.5) * float(Tuning.TILE_SIZE)
-			var arms: Array[Vector2] = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
-			for heading in arms:
-				var right := Vector2(-heading.y, heading.x)
-				var at := centre - heading * (half + inset) + right * kerb
-				if not _recipe_contains(at):
-					continue
-				if not _map.is_walkable(_map.world_to_tile(at)):
-					continue
-				var light := TrafficLight.new()
-				light.mount(_atlas, drawer, junction, _signals)
-				light.faces(heading)
-				light.position = at
-				add_entity(light)
-				scenery.register(light.residence())
+	for head in _signals.heads():
+		if not _recipe_contains(head.place()):
+			continue
+		var light := TrafficLight.new()
+		light.mount(_atlas, drawer, head.junction(), _signals)
+		light.faces(head.heading())
+		light.position = head.place()
+		_signal_heads[head.place()] = light
+		add_entity(light)
+		scenery.register(light.residence())
+	for standing in _map.fixtures().of_kind(Fixture.Kind.WALK_LIGHT):
+		if not _recipe_contains(standing.place()):
+			continue
+		var walk := WalkLight.new()
+		walk.mount(_atlas, drawer, _map.lattice().junction_at(standing.tile()), _signals)
+		walk.faces(standing.faces())
+		walk.shines_through(_scenery_drawer)
+		walk.position = standing.place()
+		add_entity(walk)
+		scenery.register(walk.residence())
+
+## **The lots a `Building` stands on**: the map's building lots, and after them the front yards beside her doorstep, which
+## have no picture of their own, so a low building stands there as it does on sizes whose pieces hold one, and the
+## ground nobody walks on is solid and drawn.
+func _lots_with_a_building() -> Array[Rect2i]:
+	return _map.building_lots() + _map.front_yard_lots()
 
 func _spawn_buildings() -> void:
 	# A stretch's buildings are measured against the city they were cut from — which of their
@@ -872,25 +926,27 @@ func _spawn_buildings() -> void:
 	var roof_drawer := RoofDrawer.new(_atlas, _scenery_drawer)
 	var front_drawer := FrontDrawer.new(_atlas)
 	if not _skip_shadows:
-		_roof_shadows = RoofShadows.new(RoofSilhouettes.new(_atlas, Building.CASTS_ITS_OUTLINE))
+		_roof_shadows = RoofShadows.new(RoofSilhouettes.new(_atlas, Building.CASTS_ITS_OUTLINE), _map.grid())
 	var buildings: Array[Building] = []
-	for rect in _map.building_lots():
+	var lots := _lots_with_a_building()
+	for rect in lots:
 		var world := _map.tile_rect_to_world(rect)
-		var building := Building.new()
+		var building := Building.new(_front_grid)
 		building.equip(_atlas, roof_drawer, front_drawer)
 		building.use_scenery_clock(scenery_ground)
 		# Origin is the south edge centre of the lot (see building.gd).
 		building.position = Vector2(world.get_center().x, world.end.y)
-		building.stand_on(rect, world.size, _variant_for(rect), _map.starting_purpose(block_of(rect)),
-				_height_for(rect, rect.size.y))
+		building.stand_on(rect, world.size, _variant_for(rect), _map.starting_purpose(_block_of(rect)),
+				_height_for(rect, _rows_of_wall_and_roof(rect)))
 		# A stretch's authored values are the inputs to its geometry, not a repaint after it: the
 		# height decides the roof extension a touching lot needs, and the variant decides the tint
 		# shared by pieces of one courtyard. Ordinary generated cities have no listed values, so
 		# this changes nothing for them.
 		_draw_as_the_recipe_says(building)
 		# Every lot on the home block is hers — the door's own notch carves no `Building` of its
-		# own, so this is every wall standing around it.
-		building.stand_on_home_block(block_of(rect) == _map.home_block_coordinate())
+		# own, so this is every wall standing around it. The wall across a dead end beside her block stands
+		# in the street and is not.
+		building.stand_on_home_block(_map.is_on_home_block(rect.position))
 		if building.is_on_home_block():
 			# Only the one lot the door notch's own footprint overlaps is hers — every other
 			# home-block lot's world x sits entirely outside the door's span, since
@@ -900,6 +956,8 @@ func _spawn_buildings() -> void:
 		# `assign_roof_extensions()` needs to know which buildings are the power station to keep an
 		# extension off its yard (no roof stands there to extend).
 		_dress_the_power_station(building, rect)
+		if _map.front_yard_lots().has(rect):
+			building.show_as_a_front_yard(world.get_center().x > _door_world_x_range().y)
 		buildings.append(building)
 	# Coverage and the roof extension it needs both read every lot's own `wall_tiles()`, fixed by
 	# the generated or authored values above, so both run before any of them enters the tree — see
@@ -908,18 +966,24 @@ func _spawn_buildings() -> void:
 	# as home and stays as it is, and the home block's own doorstep already exempts it from the
 	# route-redundancy guarantee the same way.
 	for i in buildings.size():
+		buildings[i].stand_at_an_alley(_alley_cols(buildings[i]))
 		if not buildings[i].is_on_home_block():
-			buildings[i].mark_covered_ground_cols(_covered_ground_cols(_map.building_lots()[i]))
-	var courtyard_of := _courtyard_lot_of(_map.building_lots())
+			buildings[i].mark_covered_ground_cols(
+					_covered_ground_cols(buildings[i], lots[i]))
+	var courtyard_of := _courtyard_lot_of(lots)
 	assign_roof_extensions(buildings, courtyard_of)
 	_share_courtyard_tint(buildings, courtyard_of)
+	for building in buildings:
+		building.reach_over_the_sidewalk(_roof_reach_over(building))
+	_dress_the_public_buildings(buildings)
 	_map.restore_edges(edges)
+	_let_rooms_move(buildings)
 	for i in buildings.size():
 		var building := buildings[i]
 		if not _recipe_shows_building(building.lot_rect()):
 			building.free()
 			continue
-		if _roof_shadows != null:
+		if _roof_shadows != null and not building.is_a_front_yard():
 			_roof_shadows.add(building.as_a_roof(courtyard_of[i]))
 			building.stand_in_the_light(_roof_shadows, _shadow_drawer)
 		# Among the entities, at the south edge of its lot — see the note at the top of this file.
@@ -933,35 +997,98 @@ func _spawn_buildings() -> void:
 			stack.name = "StationStack%d" % at
 			building.stand_on_roof(stack, feet[at])
 			scenery.register(stack.residence())
+	if not _buildings.is_empty():
+		_atlas.acquire(RoomMoves.ATLAS_GROUP)
+		_room_runner = RoomRunner.new(_buildings, scenery.view, front_drawer, RoomRunner.begins_in(_map.city_seed()))
+		add_child(_room_runner)
 
-## `Building.covered_ground_cols()` for `rect`: true at column `col` where the tile directly south of
-## `rect`'s own front row — one row below its south edge, the row a passer-by would stand on — is
+## Lets something move in the rooms of `buildings`, each knowing the one wall to wall with it on the west.
+func _let_rooms_move(buildings: Array[Building]) -> void:
+	var by_foot: Dictionary[Vector2i, Building] = {}
+	for building in buildings:
+		if _recipe_shows_building(building.lot_rect()):
+			by_foot[building.lot_rect().end] = building
+	for building in buildings:
+		var lot := building.lot_rect()
+		building.let_rooms_move(by_foot.get(Vector2i(lot.position.x, lot.end.y)))
+
+## `Building.covered_ground_cols()` for `building` on `rect`: true at column `col` where any tile
+## under it (`_tiles_under()`) directly south of `rect`'s own front row — one row below its south edge, the row a passer-by would stand on — is
 ## `GameEnums.TileType.BUILDING` rather than walkable ground. `map.is_walkable()` is the fixed
 ## lattice fact the **city** skill asks for — "no purpose change may move a walkable tile" — never
 ## `is_open()`'s per-day closures, so this is computed once here rather than in `start_day()`. This
 ## is the candidate set only: `assign_roof_extensions()` keeps a column covered only where a roof
 ## actually reaches it, so a south tile past the map's own edge (`CityMap.tile_at()` reads it as
 ## `BUILDING`) or a power station's yard leaves its front's facade standing.
-func _covered_ground_cols(rect: Rect2i) -> Array[bool]:
+func _covered_ground_cols(building: Building, rect: Rect2i) -> Array[bool]:
 	var result: Array[bool] = []
 	var south_row := rect.position.y + rect.size.y
-	for col in rect.size.x:
-		result.append(not _map.is_walkable(Vector2i(rect.position.x + col, south_row)))
+	for col in building.columns():
+		var covered := false
+		for x in _tiles_under(building, col):
+			covered = covered or not _map.is_walkable(Vector2i(x, south_row))
+		result.append(covered)
 	return result
 
+## `Building.stand_at_an_alley()` for `building`: true at each column of its front where any tile right before it is
+## alley ground, a through-alley's or a courtyard's passage, which are one kind of tile. The court itself is
+## another, so a wall on it stays a front.
+func _alley_cols(building: Building) -> Array[bool]:
+	var result: Array[bool] = []
+	var before := building.lot_rect().end.y
+	for col in building.columns():
+		result.append(_tiles_under(building, col).any(
+				func(x: int) -> bool: return Tile.is_alley(_map.tile_at(Vector2i(x, before)))))
+	return result
+
+## **How far `building`'s roof reaches over what lies right behind it**, in px for each column of its front
+## (`Building.reach_over_the_sidewalk()`): the city's own reach (`CitySizes.roof_reach()`) where a sidewalk lies behind all of the column, and
+## nothing over an alley, a courtyard, a square, a park, another building or the map's edge. **A lot with a
+## road anywhere behind it**, the wall that shuts a street at its far end, has no reach at all, so its roof
+## ends in one straight line across the street and its sidewalks.
+func _roof_reach_over(building: Building) -> Array[float]:
+	var lot := building.lot_rect()
+	var behind := lot.position.y - 1
+	var past := float(_map.lattice().sizes().roof_reach())
+	var road := false
+	for x in range(lot.position.x, lot.end.x):
+		road = road or _map.is_carriageway(Vector2i(x, behind))
+	var reach: Array[float] = []
+	for col in building.columns():
+		var sidewalk := not road
+		for x in _tiles_under(building, col):
+			sidewalk = sidewalk and _map.tile_at(Vector2i(x, behind)) == GameEnums.TileType.SIDEWALK
+		reach.append(past if sidewalk else 0.0)
+	return reach
+
+## The columns of the map's tiles that front cell `col` of `building` stands over, any part of them: one
+## for one over a block, whose tiles are as wide as a cell, and over a street, whose tiles are wider
+## (`StreetLattice.grid()`), the one or two it lies across.
+func _tiles_under(building: Building, col: int) -> Array[int]:
+	var span := building.column_span(col)
+	var tiles: Array[int] = []
+	var south := building.position.y - 1.0
+	var last := _map.world_to_tile(Vector2(span.y - 1.0, south)).x
+	for x in range(_map.world_to_tile(Vector2(span.x + 1.0, south)).x, last + 1):
+		tiles.append(x)
+	return tiles
+
 ## `Building.extend_roof_over()` and the courtyard seams (`Building.mark_courtyard_seams()`) for every
-## building in `buildings` (parallel to `map.building_lots()`): wherever a building's own
+## building in `buildings` (parallel to `_lots_with_a_building()`): wherever a building's own
 ## `covered_ground_cols()` marks a column covered, the tile directly south of it belongs to some
-## other lot's rect — the one whose roof now has to reach up to meet the covered building's own
-## roof — found by a tile lookup over every rect rather than a spatial search, since the whole set
-## is small and built once per run. The extension at that column is exactly the covered
-## building's own `wall_tiles()`: precisely enough rows to reach the world row its roof already
-## starts at, edge to edge. A power
+## other lot's rect — the one whose roof now has to reach up the covered building's wall — found by a
+## tile lookup over every rect rather than a spatial search, since the whole set
+## is small and built once per run. **How far up is the front house's own height**, a floor for each floor
+## (`Building.rows_up_the_wall_of()`): to the world row the covered building's roof starts at, edge to
+## edge, where that one is no higher, and to a floor line of a higher one, whose upper floors show above
+## it. Each covered column is told how far up its own wall that is, so a front behind houses of several
+## heights is right column by column. A power
 ## station's yard columns (`hall_cols()`, read after `_dress_the_power_station()` above has made
-## it the station, `is_power_station()`) are skipped since no roof stands there to extend — the yard is fenced ground,
-## not a building mass.
+## it the station, `is_power_station()`) are skipped on both sides, since the yard is fenced ground and
+## not a building mass: no roof stands there to extend, and no wall for the roof of a house south of it to
+## run up, so that one ends with its own lot, in its raised edge.
 ##
-## **A front column draws no facade only where a roof actually covers it.** Once every extension
+## **A front column loses its ground floor only where a roof actually covers it.** Once every extension
 ## is placed, each building's `covered_ground_cols()` is narrowed to the columns an extension
 ## reached; a column nothing covers — a yard's, a tile past the map's edge, any south tile no lot
 ## owns — keeps its facade, since a column with neither a facade nor a roof over it shows the dark
@@ -972,21 +1099,23 @@ func _covered_ground_cols(rect: Rect2i) -> Array[bool]:
 ## apartment-complex courtyard is cut into up to four rectangles around its hole
 ## (`CityGenerator._build_block()`'s own `COURTYARD` branch, `_subtract_all()`), each its own
 ## `Building` — so a covered seam between two of them is two pieces of one physical building, not
-## a front covering a genuinely separate one behind it, and the extension that fills it reads as
-## the *same* roof continuing rather than stopping in a parapet. `courtyard_of` maps each building
+## a front covering a genuinely separate one behind it, and the extension that fills it covers all of the
+## wall and reads as the *same* roof continuing, with no lip between the two. `courtyard_of` maps each building
 ## index to whichever courtyard's own `map.lot_rect(block)` encloses it, or -1
-## (`_courtyard_lot_of()`). Both sides of a seamless seam are marked — the covering piece's column
-## as its extension's seam, the covered piece's as its covered column's
-## (`Building.mark_courtyard_seams()`) — and `Building._roof_cell_edges()` withholds both lips there.
+## (`_courtyard_lot_of()`). The covered piece's column is marked (`Building.mark_courtyard_seams()`), and
+## `Building._roof_cell_edges()` withholds its front lip there; an extension has none of its own anywhere.
 func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]) -> void:
 	var tile_to_index := {}
-	for i in _map.building_lots().size():
-		var rect: Rect2i = _map.building_lots()[i]
+	# Per building, the cells of its front over each column of the map's tiles.
+	var cells_over: Array[Dictionary] = []
+	var lots := _lots_with_a_building()
+	for i in lots.size():
+		var rect := lots[i]
+		cells_over.append(_cells_over_tiles(buildings[i]))
 		for x in rect.size.x:
 			for y in rect.size.y:
 				tile_to_index[Vector2i(rect.position.x + x, rect.position.y + y)] = i
 	var extensions: Array[Array] = []
-	var seamless: Array[Array] = []
 	var seamless_below: Array[Array] = []
 	for building in buildings:
 		var zeros: Array[int] = []
@@ -996,10 +1125,14 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 		var falses: Array[bool] = []
 		falses.resize(building.columns())
 		falses.fill(false)
-		seamless.append(falses)
-		seamless_below.append(falses.duplicate())
+		seamless_below.append(falses)
 	var covered: Array[Array] = []
 	var reached: Array[Array] = []
+	var in_part: Array[Dictionary] = []
+	# Per building and column of its front, how far up it the roofs in front go (`Building.mark_covered_ground_cols()`).
+	var rows_up: Array[Array] = []
+	# Per building, the columns of the map's tiles its roof runs on north over.
+	var roofed_over: Array[Dictionary] = []
 	for building in buildings:
 		var cols := building.covered_ground_cols()
 		covered.append(cols)
@@ -1007,41 +1140,96 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 		none.resize(cols.size())
 		none.fill(false)
 		reached.append(none)
+		in_part.append({})
+		var no_rows: Array[Vector2i] = []
+		no_rows.resize(cols.size())
+		no_rows.fill(Vector2i.ZERO)
+		rows_up.append(no_rows)
+		roofed_over.append({})
 	for i in buildings.size():
 		var back := buildings[i]
 		var back_covered: Array[bool] = covered[i]
 		if back_covered.is_empty():
 			continue
-		var rect: Rect2i = _map.building_lots()[i]
-		for col in back_covered.size():
+		var rect := lots[i]
+		var walled := back.hall_cols()
+		for col in range(walled.x, mini(walled.y, back_covered.size())):
 			if not back_covered[col]:
 				continue
-			var south := Vector2i(rect.position.x + col, rect.position.y + rect.size.y)
-			var front_index: int = tile_to_index.get(south, -1)
-			if front_index < 0:
-				continue
-			var front := buildings[front_index]
-			var front_rect: Rect2i = _map.building_lots()[front_index]
-			var local_col := south.x - front_rect.position.x
-			if front.is_power_station():
-				var hall := front.hall_cols()
-				if local_col < hall.x or local_col >= hall.y:
+			var met: Array[int] = []
+			var under := _tiles_under(back, col)
+			var seam := courtyard_of[i] >= 0
+			var least := back.wall_tiles()
+			var most := 0
+			for x in under:
+				var front_index: int = tile_to_index.get(Vector2i(x, rect.end.y), -1)
+				var over := Vector2i.ZERO
+				if front_index >= 0:
+					over = _roofed_cells(buildings[front_index], cells_over[front_index], x)
+				if over.x >= over.y:
 					continue
-			var front_extension: Array[int] = extensions[front_index]
-			front_extension[local_col] = back.wall_tiles()
+				met.append(x)
+				roofed_over[front_index][x] = true
+				var one_roof := courtyard_of[i] >= 0 and courtyard_of[i] == courtyard_of[front_index]
+				seam = seam and one_roof
+				var up := buildings[front_index].rows_up_the_wall_of(back, one_roof)
+				least = mini(least, up)
+				most = maxi(most, up)
+				var front_extension: Array[int] = extensions[front_index]
+				for cell in range(over.x, over.y):
+					front_extension[cell] = maxi(front_extension[cell], up)
 			var back_reached: Array[bool] = reached[i]
-			back_reached[col] = true
-			if courtyard_of[i] >= 0 and courtyard_of[i] == courtyard_of[front_index]:
-				var front_seamless: Array[bool] = seamless[front_index]
-				front_seamless[local_col] = true
-				var back_seamless: Array[bool] = seamless_below[i]
-				back_seamless[col] = true
+			back_reached[col] = met.size() == under.size()
+			var back_rows: Array[Vector2i] = rows_up[i]
+			back_rows[col] = Vector2i(least if back_reached[col] else 0, most)
+			if not met.is_empty() and met.size() < under.size():
+				in_part[i][col] = _back_from(back.column_span(col), met)
+			var back_seamless: Array[bool] = seamless_below[i]
+			back_seamless[col] = not met.is_empty() and seam
 	for i in buildings.size():
-		buildings[i].extend_roof_over(extensions[i])
-		buildings[i].mark_courtyard_seams(seamless[i], seamless_below[i])
+		var shifts: Dictionary[int, float] = {}
+		for col in buildings[i].columns():
+			var bare: Array[int] = []
+			for x in _tiles_under(buildings[i], col):
+				if not roofed_over[i].has(x):
+					bare.append(x)
+			if not bare.is_empty() and extensions[i][col] > 0:
+				shifts[col] = _back_from(buildings[i].column_span(col), bare)
+		buildings[i].extend_roof_over(extensions[i], shifts)
+		buildings[i].mark_courtyard_seams(seamless_below[i])
 		var narrowed: Array[bool] = reached[i]
-		if covered[i] != narrowed:
-			buildings[i].mark_covered_ground_cols(narrowed)
+		var partly: Dictionary[int, float] = {}
+		partly.assign(in_part[i])
+		if not narrowed.is_empty():
+			var up: Array[Vector2i] = rows_up[i]
+			buildings[i].mark_covered_ground_cols(narrowed, partly, up)
+
+## How far, in px, a cell that lies over `span` is moved along its front to stand clear of the columns of the
+## map's tiles in `taken`, which lie under one end of it.
+func _back_from(span: Vector2, taken: Array[int]) -> float:
+	var columns := _map.grid().columns()
+	var west := columns.start_of(taken[0])
+	var east := columns.start_of(taken[-1] + 1)
+	return east - span.x if west <= span.x else west - span.y
+
+## The cells of `building`'s front over each column of the map's tiles it stands on, `[first, end)` by
+## the tile's x: `_tiles_under()` read the other way.
+func _cells_over_tiles(building: Building) -> Dictionary:
+	var over := {}
+	for col in building.columns():
+		for x in _tiles_under(building, col):
+			var first: int = over[x].x if over.has(x) else col
+			over[x] = Vector2i(first, col + 1)
+	return over
+
+## The cells of `front` over tile column `x` that a roof stands on, `[first, end)`, none where it is a
+## power station's yard.
+func _roofed_cells(front: Building, over: Dictionary, x: int) -> Vector2i:
+	var cells: Vector2i = over.get(x, Vector2i.ZERO)
+	if not front.is_power_station():
+		return cells
+	var hall := front.hall_cols()
+	return Vector2i(maxi(cells.x, hall.x), mini(cells.y, hall.y))
 
 ## Gives every piece of one courtyard lot one tint (`Building.share_tint()`), so the rectangles a
 ## courtyard is cut into read as the one building they are rather than as three or four neighbours.
@@ -1050,7 +1238,7 @@ func assign_roof_extensions(buildings: Array[Building], courtyard_of: Array[int]
 ## supplies the tint instead; a hidden witness piece must not choose the visible colour. A tint
 ## rather than a shared variant (`Building.look_variant()`), which would erase the other authored
 ## rolls the buildings keep.
-## `courtyard_of` is `_courtyard_lot_of()`'s answer for `map.building_lots()`.
+## `courtyard_of` is `_courtyard_lot_of()`'s answer for `_lots_with_a_building()`.
 func _share_courtyard_tint(buildings: Array[Building], courtyard_of: Array[int]) -> void:
 	var first_variant := {}
 	if _map.has_stretch():
@@ -1088,20 +1276,36 @@ func _courtyard_lot_of(rects: Array[Rect2i]) -> Array[int]:
 		result.append(found)
 	return result
 
+## Has every public building wear one of its seven fronts (`PublicFront`), no two alike to whoever stands before them.
+func _dress_the_public_buildings(buildings: Array[Building]) -> void:
+	var lots: Array[Rect2i] = []
+	var choices: Array[Array] = []
+	for building in buildings:
+		lots.append(building.lot_rect())
+		choices.append(building.looks_it_may_wear())
+	var looks := PublicFront.dealt(lots, choices, _map.city_seed())
+	for i in buildings.size():
+		if looks[i] >= 0:
+			buildings[i].wear(looks[i] as PublicFront.Look)
+
 ## Makes `building` the power station when `rect` is its mass: the door over the pavement
 ## `CityMap.power_station_door_tiles()` names, and the transformer yard over the other block — the hall is
 ## the door's block and the street the mass was built across.
 func _dress_the_power_station(building: Building, rect: Rect2i) -> void:
-	if not _map.has_power_station() or rect != CityMap.blocks_tile_rect(_map.power_station_blocks()):
+	if not _map.has_power_station() or rect != _map.lattice().blocks_rect(_map.power_station_blocks()):
 		return
-	var door_col := _map.power_station_door_tiles().position.x - rect.position.x
-	var door_is_west := door_col < Tuning.BLOCK_SIZE
-	building.dress_as_power_station(door_col,
-			Vector2i(rect.size.x - Tuning.BLOCK_SIZE if door_is_west else 0, Tuning.BLOCK_SIZE))
+	var door := _map.power_station_door_tiles().position.x
+	var block := _map.lattice().block_size().x
+	var yard := rect.position.x if door - rect.position.x >= block else rect.end.x - block
+	var over := _cells_over_tiles(building)
+	var door_cells: Vector2i = over[door]
+	var yard_cells: Vector2i = over[yard]
+	var last_yard_cells: Vector2i = over[yard + block - 1]
+	building.dress_as_power_station(door_cells.x, Vector2i(yard_cells.x, last_yard_cells.y - yard_cells.x))
 
 ## The block a lot belongs to — the city's own lots and the fronts' (`CityFronts`).
-static func block_of(rect: Rect2i) -> Vector2i:
-	return (rect.position - Vector2i.ONE * Tuning.STREET_WIDTH) / CityMap.period()
+func _block_of(rect: Rect2i) -> Vector2i:
+	return _map.lattice().block_of(rect.position)
 
 ## A home-block building's own fixed choice, keyed on nothing but the lot's own tile position —
 ## never `map.city_seed()` — so its wall/roof colour and `Building._build_windows()`'s own window
@@ -1109,22 +1313,30 @@ static func block_of(rect: Rect2i) -> Vector2i:
 ## since `CityMap.home_block_coordinate()` and every constant the lattice is built from are the same on every
 ## seed) no longer depend on the seed either. A non-home building keeps the per-seed roll.
 func _variant_for(rect: Rect2i) -> int:
-	if block_of(rect) == _map.home_block_coordinate():
+	if _map.is_on_home_block(rect.position):
 		return absi(hash("home:%d:%d" % [rect.position.x, rect.position.y]))
 	return absi(hash("%d:%d:%d" % [_map.city_seed(), rect.position.x, rect.position.y]))
 
+## How many rows of 32 px, the size of a wall's and a roof's picture, the depth of the lot `rect` is: its own rows of
+## tiles where a tile is 32 px high, and never fewer than one of wall and one of roof.
+func _rows_of_wall_and_roof(rect: Rect2i) -> int:
+	return maxi(mini(rect.size.y, 2), roundi(rect.size.y * _map.lattice().sizes().tile().y / float(Tuning.TILE_SIZE)))
+
 func _height_for(rect: Rect2i, lot_depth_tiles: int) -> float:
-	if block_of(rect) == _map.home_block_coordinate():
+	if _map.is_on_home_block(rect.position):
 		return _home_building_height(rect, lot_depth_tiles)
-	var range_tiles: Vector2i = _HEIGHT_TILES[_map.starting_purpose(block_of(rect))]
+	var floors: Vector2i = _FLOORS[_map.starting_purpose(_block_of(rect))]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("h:%d:%d:%d" % [_map.city_seed(), rect.position.x, rect.position.y])
-	var tiles := rng.randi_range(range_tiles.x, range_tiles.y)
-	# Shallow lots left beside an alley or a plaza are capped to a low wall rather than letting
-	# the extrusion swallow the whole roof. No lot the generator makes is one row deep
-	# (`CityGenerator.MIN_BUILDING_ROWS`), so the cap always leaves a roof row.
-	var cap := mini(lot_depth_tiles - 1, floori(lot_depth_tiles * MAX_HEIGHT_FRACTION))
-	return mini(tiles, cap) * float(Tuning.TILE_SIZE)
+	return _wall_of(rng.randi_range(floors.x, floors.y), lot_depth_tiles)
+
+## The height of a wall of `floors` floors on a lot of `rows` rows, in px: as many whole ones as leave
+## `LEAST_ROOF_ROWS` of roof and never less than one, whose lot keeps what is left of it for a roof. A lot no floor
+## and roof fit on (a front yard beside her door) stands one row high.
+func _wall_of(floors: int, rows: int) -> float:
+	if rows <= _front_grid.tiles_of_floors(1):
+		return Building.TILE
+	return mini(floors, maxi(1, _front_grid.floors_in(rows - LEAST_ROOF_ROWS))) * _front_grid.floor_height()
 
 ## Whether the lot `rect` is the one the door's own world-space span stands in front of, which is
 ## her building: the one place the city works that out, read by the height and handed to the
@@ -1136,18 +1348,10 @@ func _is_door_lot(rect: Rect2i) -> bool:
 	var door_x_range := _door_world_x_range()
 	return world.position.x < door_x_range.y and world.end.x > door_x_range.x
 
-## `HOME_BUILDING_WALL_ROWS` for the one lot the door's own world-space span stands in front of,
-## `HOME_FLANKING_WALL_ROWS` for the other home-block lots — fixed, never rolled, so
-## `_height_for()`'s home branch moves no RNG stream at all. The lot depth
-## this is measured against (`lot_depth_tiles`) is `CityGenerator`'s own carve of the home
-## block, six tiles for the door building on every seed tested — comfortably clear of the four
-## wall rows plus at least one roof row this asks for; a seed where it were not would have to be
-## reported as a fork rather than silently losing the roof, which is why this clamps to
-## `rows() - 1` rather than reaching for `MAX_HEIGHT_FRACTION` as well.
+## `HOME_BUILDING_FLOORS` for the lot her door stands in front of, one for the home block's others: fixed, so
+## `_height_for()`'s home branch moves no RNG stream at all.
 func _home_building_height(rect: Rect2i, lot_depth_tiles: int) -> float:
-	var tiles := HOME_BUILDING_WALL_ROWS if _is_door_lot(rect) else HOME_FLANKING_WALL_ROWS
-	var cap := maxi(1, lot_depth_tiles - 1)
-	return mini(tiles, cap) * float(Tuning.TILE_SIZE)
+	return _wall_of(HOME_BUILDING_FLOORS if _is_door_lot(rect) else 1, lot_depth_tiles)
 
 ## The city today. Repaints the ground from the block purposes `state` currently holds,
 ## then re-dresses it: the props a block has and the condition its buildings are in both
@@ -1183,6 +1387,8 @@ func start_day(state: CityState, day: int, rng: RandomNumberGenerator,
 		# Last, and after the repaint: which blocks are calm is what the closure invariant is
 		# stated over, and a requisitioned park is not one of them.
 		_close_streets(spec, rng)
+	else:
+		_show_the_signal_heads(null)
 	# And after the closures, since a `FALLEN_TREE` closure is what empties a pit. The day's start
 	# runs it once more after the day's seals are planned — see `refresh_street_trees()`.
 	refresh_street_trees()
@@ -1197,14 +1403,13 @@ func start_day(state: CityState, day: int, rng: RandomNumberGenerator,
 func _dress(state: CityState, day: int) -> void:
 	scenery.use_view(_home_scenery_view())
 	_map.repaint(state, _trace)
-	# Before anything reads the ground again: a park that burnt down last night is not calm today.
-	_sleepiness_tile = Vector2i(-1, -1)
 	_day = day
 	# After `RunCalendar.begin_day()`'s own dawn photograph (`main.gd` calls this after
 	# that), so a lost day 10's scar is already given back by the time this reads the run's
 	# scars.
 	_sync_home_door()
 	_paint_ground()
+	_hold_the_garbage_page()
 	_decals.set_placed(_recipe_litter(day))
 	_dress_blocks(state)
 
@@ -1228,13 +1433,14 @@ func start_recipe_day(state: CityState, day: int, _rng: RandomNumberGenerator,
 	var edges := _map.witness_only()
 	var walk := _tutorial_route_for(spec)
 	var tree := RouteTree.for_day(_map, day, walk)
-	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree)
+	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree, _fronts.house_doors())
 	_map.restore_edges(edges)
 	var closures: Array[RoadClosure] = _map.recipe_road_closures().duplicate()
 	_streets.begin_day(tree, plan, closures, walk)
-	_map.close_streets(closures)
-	for closure in closures:
-		_spawn_closure(closure)
+	_show_the_signal_heads(plan)
+	var dug_up := _roads_dug_up(closures)
+	_map.close_streets(closures, dug_up)
+	_stand_what_shuts_the_streets(closures, dug_up)
 	if _map.has_stretch():
 		_run.posters().mark_pasted_through(day)
 	day_dressed.emit(day, spec)
@@ -1254,6 +1460,15 @@ func _tutorial_route_for(spec: DaySpec) -> TutorialRoute:
 		return route
 	return null if route.has_its_park_among(_run.calendar().settled_this_act()) else route
 
+## Shows every traffic light's head but those `plan` takes down for the day (`RegionPlan.lights_taken_down()`); every
+## head on a day with no region plan.
+func _show_the_signal_heads(plan: RegionPlan) -> void:
+	var down: Array[Vector2] = []
+	if plan != null:
+		down = plan.lights_taken_down()
+	for place: Vector2 in _signal_heads:
+		_signal_heads[place].visible = not down.has(place)
+
 ## The closed streets of the day `spec` describes. The whole street comes out of the network; the
 ## barriers stand at its two mouths, where they can be seen from the junction rather than found half
 ## way down.
@@ -1272,15 +1487,29 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 	tint_the_route(tree)
 	# Before the closures too: a closure may not land on a region boundary (wall or door), which
 	# `ClosurePlanner.plan_day` needs handed to it rather than recomputing — see its own doc.
-	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree)
+	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree, _fronts.house_doors())
 	_trace.note("plan", "regions: %d boundary, %d wall, %d door, calm by region: %s"
 			% [plan.wall_segments().size() + plan.door_segments().size(), plan.wall_segments().size(),
 			plan.door_segments().size(), RegionPlanner.regions_with_calm(_map)])
-	var closures := ClosurePlanner.plan_day(_rows, _map, spec, rng, tree, plan, _trace)
-	_streets.begin_day(tree, plan, closures, walk)
-	_map.close_streets(closures)
+	# Before anything shuts a street: where a house may burn today, and the streets its engine comes by, which the closures
+	# here and the seals and the day's rows after them leave open.
+	var fires := FireStreets.plan_day(_rows, _map, spec, tree, plan)
+	if not fires.is_empty():
+		_trace.note("plan", fires.summary_words())
+	var closures := ClosurePlanner.plan_day(_rows, _map, spec, rng, tree, plan, _trace, fires)
+	_streets.begin_day(tree, plan, closures, walk, fires)
+	_show_the_signal_heads(plan)
+	var dug_up := _roads_dug_up(closures)
+	_map.close_streets(closures, dug_up)
+	_stand_what_shuts_the_streets(closures, dug_up)
+
+## Stands what is seen of the closed streets and of the roads dug up in them, with the bodies that stop her.
+func _stand_what_shuts_the_streets(closures: Array[RoadClosure], dug_up: Array[RoadDugUp]) -> void:
+	_ground_shut_off.clear()
 	for closure in closures:
 		_spawn_closure(closure)
+	for road in dug_up:
+		_dig_up(road)
 
 ## The route's own curbstones, tinted — a trial of whether a faint hint on the ground can stay under
 ## the threshold of being noticed as one; see `docs/CITY.md`, "Guiding her to the calm". **One tint
@@ -1290,8 +1519,8 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 ## it be different in the last section?")*
 ##
 ## No second layer: `GroundLayers.build_tile_set()` already gave every kerb source
-## (`GroundTiles.ROUTE_KERB_SOURCES`) a tinted twin (`GroundTiles.route_twin_of`), composed with the
-## `curbstone` component (or, where the bake carries whole authored tiles, the stone's own fill) blended toward
+## (`GroundTiles.ROUTE_KERB_SOURCES`) a tinted twin (`GroundTiles.route_twin_of`), and every curb picture
+## one whose three px along the road (`GroundKit.tinted_part()`) are blended toward
 ## `Palette.ROUTE_KERB_TINT` by `GroundLayers.ROUTE_KERB_TINT_ALPHA` — so the paving around the stone is
 ## untouched. This only ever decides *which* cells qualify and re-sets each straight onto `scenery_ground`
 ## at its twin, same atlas coordinates: the two can never disagree about a cell's coordinates,
@@ -1302,14 +1531,16 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 ## **A kerb tile qualifies when the walk marks it** (`RouteSource.marks_the_kerb_at()`) **— the mark
 ## says *this street*, not *this sidewalk*.** Both pavements of every street the walk runs along are
 ## tinted, from intersection to intersection, whichever of the street's own cells the walk actually
-## used: a tree that only uses part of a segment — leaving it through an alley or a park — still tints
-## the whole segment, and a chain tints every street it walks
+## used: a tree that only uses part of a segment — leaving it over a square, say — still tints the
+## whole segment (but past a courtyard's archway that no route walks past, on trial:
+## `ArchwayTintEnd`; no route leaves a street by an alley: `RouteTree`), and a chain tints every
+## street it walks
 ## (`SealPlanner.runs_through()`), the same set the escape's events stand on and its seals spare.
 ##
 ## **Never the street a route to a park ends beside** (the end cell on it is route ground, not a route
 ## street: the yellow stops at the box on the park's corner), **never a street the walk only crosses
 ## at a junction, and never an unwalked stretch of the main road.** A junction cell resolves to no segment at all (`StreetNetwork.segment_containing`), so
-## crossing one — a route switching pavements, or cutting through from a park or an alley — marks
+## crossing one — a route switching pavements, or cutting through from a square — marks
 ## no street; `RouteTree.junctions()`'s own doc says the same thing from the other side, that such a
 ## crossing "contributes a junction no on-tree street names", and a chain's street it only turns at
 ## is sealed and carries no tint. And the main road's own cells, anywhere but at a junction, are off
@@ -1389,86 +1620,132 @@ func _spawn_closure(closure: RoadClosure) -> void:
 		post.stand_as(ClosureMarker.Piece.POST, closure.kind(), true)
 		post.position = feet
 		_add_closure_node(post, true)
-	for mouth in closure.mouth_centres(_map):
-		_spawn_barrier(closure, mouth)
-	# What lies in the road, then what stands up from it (the crane's tower), both on the street's
-	# middle, so the tower sorts with its base among everything standing on the ground.
-	var across := closure.barrier_runs_across()
-	if ClosureMarker.cause_picture(closure.kind(), across) != &"":
-		_stand_closure_piece(closure, ClosureMarker.Piece.CAUSE)
-	if ClosureMarker.tower_picture(closure.kind(), across) != &"":
-		_stand_closure_piece(closure, ClosureMarker.Piece.TOWER)
+	var mouths := closure.mouth_centres(_map)
+	for n in mouths.size():
+		_spawn_barrier(closure, mouths[n], n == 0)
+	if closure.kind() == RoadClosure.Kind.CRANE:
+		_stand_the_crane(closure.cause_centre(_map))
+	elif ClosureMarker.cause_picture(closure.kind(), closure.barrier_runs_across()) != &"":
+		_stand_the_cause(closure)
 
-## Stands one `piece` of what closed the street on the street's middle.
-func _stand_closure_piece(closure: RoadClosure, piece: ClosureMarker.Piece) -> void:
+## Stands the crane on the middle of its street, `middle`, with what hangs from it (`CraneLoad`): the tank right behind the crane,
+## and what it shades of the street. It needs no body, since no way opens on its street between the barriers
+## (`RoadClosure.takes_a_crane()`).
+func _stand_the_crane(middle: Vector2) -> void:
+	var crane := StreetFilling.crane()
+	var begins_at := fposmod(middle.x + middle.y, CraneLoad.lasts())
+	var foot := crane.pieces()[-1].foot()
+	var tank := CraneLoadSprite.new(CraneLoad.tank(), foot, Color.WHITE, begins_at, _atlas, _scenery_drawer, _drawn_view)
+	tank.position = middle + Vector2(0.0, foot)
+	_add_closure_node(tank, true)
+	if not _atlas.draws_shadows_as_polygons():
+		var shade := CraneLoadSprite.new(CraneLoad.shadow(), 0.0, Palette.SHADOW, begins_at, _atlas, _scenery_drawer, _drawn_view)
+		shade.position = middle
+		_add_closure_node(shade, true)
+		DrawLayer.draw_on(shade, DrawLayer.Layer.SHADOWS)
+	_fill_the_street(crane, middle)
+	_ground_shut_off.append(crane.ground_at(middle))
+
+## Lays `shown` across a closed street, the middle of the street at `middle`: each of its pieces at its own foot
+## (`DrawLayer.add_slices()`), the furthest with the shadow of them all.
+func _fill_the_street(shown: StreetFilling.Picture, middle: Vector2) -> void:
+	var slices: Array[Node2D] = []
+	var feet := PackedVector2Array()
+	for piece in shown.pieces():
+		slices.append(StreetFillingSprite.new(shown, piece, slices.is_empty(), _atlas, _scenery_drawer))
+		feet.append(middle + Vector2(0.0, piece.foot()))
+	DrawLayer.add_slices(self, slices, feet)
+	for slice in slices:
+		_track_closure_node(slice)
+
+## The roads dug up in the streets `closures` closes for roadworks (`RoadDugUp`): each where it keeps clear of the doors of the
+## houses above it, whose fronts the pictures of a street running across meet.
+func _roads_dug_up(closures: Array[RoadClosure]) -> Array[RoadDugUp]:
+	var found: Array[RoadDugUp] = []
+	for closure in closures:
+		if closure.kind() != RoadClosure.Kind.ROADWORKS:
+			continue
+		var middle := closure.cause_centre(_map)
+		var wall := middle.y - closure.barrier_width() * 0.5
+		var doors: Array[float] = []
+		if not closure.barrier_runs_across():
+			for building in _buildings:
+				if absf(building.global_position.y - wall) < 2.0:
+					doors.append(building.to_global(building.way_in_local_point(building.to_local(middle).x)).x)
+		var dug_up := RoadDugUp.in_the_street(closure, _map, doors)
+		if dug_up != null:
+			found.append(dug_up)
+	return found
+
+## Digs a road up: its picture, and the body that stops her at it as its closed tiles stop everybody else.
+func _dig_up(road: RoadDugUp) -> void:
+	_fill_the_street(road.filling(), road.middle())
+	var ground := road.filling().ground()
+	_ground_shut_off.append(road.filling().ground_at(road.middle()))
+	var body := Footprint.new().add(GroundShape.rect(ground.size * 0.5), ground.get_center()).body()
+	body.position = road.middle()
+	_add_closure_node(body, false)
+
+## Lays what closed the street on the street's middle.
+func _stand_the_cause(closure: RoadClosure) -> void:
 	var marker := ClosureMarker.new()
 	marker.use_atlas(_atlas)
 	marker.draw_through(_scenery_drawer)
-	marker.stand_as(piece, closure.kind(), closure.barrier_runs_across())
+	marker.stand_as(ClosureMarker.Piece.CAUSE, closure.kind(), closure.barrier_runs_across())
 	marker.position = closure.cause_centre(_map)
 	_add_closure_node(marker, true)
 
-## A line of barrier panels across the mouth, with the sign on the middle one, and one static
-## body behind the whole line. The panels are the line's slices (`DrawLayer.add_slices()`), each
-## standing at its own feet, so a barrier running away from the camera y-sorts panel by panel
-## against the player; the collision is one box, because collision does not care what order things
-## are drawn in.
-##
-## **The line's width is the closure's own** (`barrier_width()`), a street's width for an ordinary
-## closure and one calm area's own edge for a `ParkClosure` — so a run longer or shorter than a
-## street's mouth still tiles panels edge to edge across its own real length rather than a fixed
-## one, with no overlap and no gap to overshoot a corner with. The panels run the barrier's own
-## footprint end to end (`_barrier_footprint()`, `DrawLayer.run_of()`), and a park's fence post to
-## post (`ParkClosure.rail_ends()`).
-func _spawn_barrier(closure: RoadClosure, at: Vector2) -> void:
-	var across := closure.barrier_runs_across()
-	var width := closure.barrier_width()
+## What stands across one end of a closed street or along one run of a shut park's edge, `at_a` the upper or left end of a street:
+## its picture, and one static body behind the whole line, which is what she and everybody else is stopped by.
+func _spawn_barrier(closure: RoadClosure, at: Vector2, at_a: bool) -> void:
 	var footprint := _barrier_footprint(closure)
-	var picture_width := width
-	var picture_at := at
-	var ends := DrawLayer.run_of(footprint, at)
 	if closure is ParkClosure:
-		var fence := closure as ParkClosure
-		# An open end's post is inset on its own ground. Rails end on that post, while
-		# the collision below continues to cover the entire entrance as planned.
-		var start_inset := 0.0 if fence.start_turns_a_corner() else ParkClosure.POST_HALF
-		var end_inset := 0.0 if fence.end_turns_a_corner() else ParkClosure.POST_HALF
-		picture_width -= start_inset + end_inset
-		picture_at += (Vector2.RIGHT if across else Vector2.DOWN) * (start_inset - end_inset) * 0.5
-		ends = fence.rail_ends()
-	var pitch := float(AtlasTable.baked().native_size(ClosureMarker.FENCE_ACROSS).x)
-	if closure is ParkClosure and not across:
-		pitch = 44.0
-	var panels := maxi(1, roundi(picture_width / pitch))
-	var span := picture_width / panels
+		_stand_the_fence(closure as ParkClosure, at)
+	else:
+		_fill_the_street(StreetFilling.barrier(closure.barrier_runs_across(), at_a), at)
+	var body := footprint.body()
+	body.position = at
+	_add_closure_node(body, false)
+	var size := _barrier_size(closure)
+	_ground_shut_off.append(Rect2(at - size * 0.5, size))
+
+## The panels of one run of a shut park's fence, with the sign on the middle one. The panels are the run's slices
+## (`DrawLayer.add_slices()`), each standing at its own feet, so a run going away from the camera y-sorts panel by panel against
+## her. They run post to post (`ParkClosure.rail_ends()`), edge to edge across the run's real length.
+func _stand_the_fence(fence: ParkClosure, at: Vector2) -> void:
+	var across := fence.barrier_runs_across()
+	# An open end's post is inset on its own ground. Rails end on that post, while
+	# the collision continues to cover the entire entrance as planned.
+	var start_inset := 0.0 if fence.start_turns_a_corner() else ParkClosure.POST_HALF
+	var end_inset := 0.0 if fence.end_turns_a_corner() else ParkClosure.POST_HALF
+	var width := fence.barrier_width() - start_inset - end_inset
+	var middle := at + (Vector2.RIGHT if across else Vector2.DOWN) * (start_inset - end_inset) * 0.5
+	var ends := fence.rail_ends()
+	var pitch := float(AtlasTable.baked().native_size(ClosureMarker.FENCE_ACROSS).x) if across else 44.0
+	var panels := maxi(1, roundi(width / pitch))
+	var span := width / panels
 	var sign_panel := panels / 2
-	if closure is ParkClosure and not across:
+	if not across:
 		# This is the nearest panel whose elevated rail can cross the sign. Draw the
 		# composite after that rail; later panels start at or below the sign's feet.
-		var sign_from_start := at.y - (picture_at.y - picture_width * 0.5)
+		var sign_from_start := at.y - (middle.y - width * 0.5)
 		sign_panel = mini(panels - 1,
 				ceili((sign_from_start + ParkFenceMarker.UPPER_RISE) / span) - 1)
 	var feet := DrawLayer.slice_feet(ends[0], ends[1], panels)
 	var slices: Array[Node2D] = []
 	for i in panels:
-		var panel := ParkFenceMarker.new() if closure is ParkClosure else ClosureMarker.new()
+		var panel := ParkFenceMarker.new()
 		panel.use_atlas(_atlas)
 		panel.draw_through(_scenery_drawer)
 		panel.stand_as(ClosureMarker.Piece.SIGN if i == sign_panel else ClosureMarker.Piece.FENCE,
-				closure.kind(), across)
-		panel.cover_slice(span, closure.end_on_rise())
-		if panel is ParkFenceMarker:
-			(panel as ParkFenceMarker).mount_rail(i < panels - 1,
-					-(closure as ParkClosure).outward().x * 4.0)
-			(panel as ParkFenceMarker).mount_sign(at - feet[i])
+				fence.kind(), across)
+		panel.cover_slice(span)
+		panel.mount_rail(i < panels - 1, -fence.outward().x * 4.0)
+		panel.mount_sign(at - feet[i])
 		slices.append(panel)
 	DrawLayer.add_slices(self, slices, feet)
 	for panel in slices:
 		_track_closure_node(panel)
-
-	var body := footprint.body()
-	body.position = at
-	_add_closure_node(body, false)
 
 ## **A closure's barrier line as a solid**: one box `barrier_width()` long and
 ## `Tuning.CLOSURE_BARRIER_DEPTH` deep, laid across the street or along the park's edge, its origin
@@ -1476,10 +1753,12 @@ func _spawn_barrier(closure: RoadClosure, at: Vector2) -> void:
 ## the line stands on a mouth the closure takes (`CityMap.close_streets()`), so every other mover is
 ## stopped by the same line.
 static func _barrier_footprint(closure: RoadClosure) -> Footprint:
+	return Footprint.of(GroundShape.rect(_barrier_size(closure) * 0.5))
+
+static func _barrier_size(closure: RoadClosure) -> Vector2:
 	var width := closure.barrier_width()
-	var size := Vector2(width, Tuning.CLOSURE_BARRIER_DEPTH) if closure.barrier_runs_across() \
+	return Vector2(width, Tuning.CLOSURE_BARRIER_DEPTH) if closure.barrier_runs_across() \
 			else Vector2(Tuning.CLOSURE_BARRIER_DEPTH, width)
-	return Footprint.of(GroundShape.rect(size * 0.5))
 
 func _add_closure_node(node: Node, y_sorted: bool) -> void:
 	if y_sorted:
@@ -1498,8 +1777,11 @@ func _dress_blocks(state: CityState) -> void:
 	for prop in _props:
 		prop.queue_free()
 	_props.clear()
+	# Yesterday's went with the props; today's is put out once the day is planned.
+	_garbage.clear()
+	_sacks = null
 	_take_down_the_park_people()
-	_park_pictures.clear()
+	_park_benches.clear()
 	if _map.has_stretch():
 		_dress_the_stretch()
 	else:
@@ -1507,33 +1789,111 @@ func _dress_blocks(state: CityState) -> void:
 			var purpose := state.purpose_of(_map.plans_by_block(), block)
 			_dress_block(block, purpose)
 		_dress_precincts()
-		_place_garbage_sacks()
 	for building in _buildings:
 		var listed: Dictionary = _map.stretch_building_on(building.lot_rect())
 		building.show_condition(int(listed.condition) as Building.Condition if not listed.is_empty() \
-				else condition_for(state.purpose_of(_map.plans_by_block(), block_of(building.lot_rect()))))
+				else condition_for(state.purpose_of(_map.plans_by_block(), _block_of(building.lot_rect()))))
 		building.show_day(_day)
 	_fronts.mark_the_burnt_frontage()
 
-## A stretch's props are its recipe's (`CityMap.stretch_prop_list()`): every tree, swing frame, bollard
-## and sack where the recipe puts it, in place of the rolls a day's blocks and streets would make.
+## A stretch's props are its recipe's (`CityMap.stretch_prop_list()`): every tree and bollard where the
+## recipe puts it, in place of the rolls a day's blocks and streets would make, and its sacks with the garbage
+## (`put_out_the_garbage()`). A playground on it has its
+## pieces, since where they stand is told by its ground.
 func _dress_the_stretch() -> void:
 	for listed in _map.stretch_prop_list():
+		if int(listed.kind) in [Prop.Kind.SACK, Prop.Kind.SACK_PILE]:
+			continue
 		var prop := Prop.new()
 		prop.dress(_atlas, int(listed.kind) as Prop.Kind, int(listed.variant), float(listed.scale))
 		prop.position = listed.at
 		_add_prop(prop)
+	for block: Vector2i in _map.blocks_with_plans():
+		var layout := _map.layout_of(block)
+		if layout != null and layout.has_playground() \
+				and _map.tile_type_at_world(_map.swing_position(block)) == GameEnums.TileType.PLAYGROUND:
+			for piece in _map.park_furniture(block).pieces():
+				_stand_in_the_park(piece)
 
-## Today's garbage sacks — `GarbageSacks.placed()` re-rolled from the day, unlike the trees above:
-## the city degrades over the run, so unlike a park's planting this is not the same every morning.
-## Each is a `Prop` with a `GroundShape` for its shadow and no body, exactly as decorative as a
-## bollard.
-func _place_garbage_sacks() -> void:
-	for entry in GarbageSacks.placed(_map, _day):
-		var sack := Prop.new()
-		sack.dress(_atlas, Prop.Kind.SACK_PILE if entry.pile else Prop.Kind.SACK)
-		sack.position = entry.position
-		_add_prop(sack)
+## **Today's garbage put out** (`GarbageSacks`): on the tiles the day rolls, or on a stretch where the recipe lists it,
+## clear of what `plans` stand there, of the street's fixtures, of the houses' ways in and of what shuts a street. Asked once the day's plan is
+## made, before the first frame of the day, as the parks' people are. Asked again it is put out anew.
+##
+## Overrides CityDressing.put_out_the_garbage.
+func put_out_the_garbage(plans: Array[EventPlan]) -> void:
+	for placed: GarbageSacks.Placed in _garbage:
+		_take_away(placed)
+	_garbage.clear()
+	var kept_open: Array[Rect2] = []
+	if _day >= GarbageSacks.LARGE_DAY:
+		kept_open = _fronts.sheet_ground()
+	_sacks = GarbageSacks.new(_map, _day,
+			TakenGround.new(_map, plans, _fronts.doorways() + _ground_shut_off, kept_open))
+	for placed in _sacks.put_out(_garbage_sites()):
+		_add_garbage(placed)
+
+## Asked once the city is built. A stretch leaves none bare: its garbage and its posters are its recipe's.
+##
+## Overrides CityDressing.before_a_large_heap.
+func before_a_large_heap() -> Array[Vector2i]:
+	if _map.has_stretch():
+		return []
+	return GarbageSacks.before_a_large_heap(_map, TakenGround.new(_map, [] as Array[EventPlan], _fronts.doorways()))
+
+## **The garbage on the ground of `plan`, a row of the day put down after it, stands elsewhere** (`GarbageSacks`). She sees
+## neither go nor come: a unit's rows are put down outside the radius the events stream in, and a row put on her way out of
+## her sight.
+##
+## Overrides CityDressing.make_way_for.
+func make_way_for(plan: EventPlan) -> void:
+	if _sacks == null:
+		return
+	var moved := _sacks.make_way_for(plan)
+	for placed: GarbageSacks.Placed in moved:
+		if _garbage.has(placed):
+			_take_away(placed)
+			_garbage.erase(placed)
+		if moved[placed] != null:
+			_add_garbage(moved[placed])
+
+func _garbage_sites() -> Array[GarbageSacks.Site]:
+	if not _map.has_stretch():
+		return GarbageSacks.sites_on(_map, _day)
+	var sites: Array[GarbageSacks.Site] = []
+	for listed in _map.stretch_prop_list():
+		if int(listed.kind) in [Prop.Kind.SACK, Prop.Kind.SACK_PILE]:
+			sites.append(GarbageSacks.site_at(_map, listed.at, int(listed.kind) == Prop.Kind.SACK_PILE))
+	return sites
+
+func _add_garbage(placed: GarbageSacks.Placed) -> void:
+	if not _recipe_contains(placed.at()):
+		return
+	var sack := Prop.new()
+	sack.dress_as_garbage(_atlas, placed)
+	_garbage[placed] = sack
+	_add_prop(sack)
+	if placed.stops_her():
+		_map.obstruct_tiles(placed.get_instance_id(), placed.tiles_under(_map.grid()), true)
+
+## Takes `placed` out of the city, and a large heap off the map's record of solid bodies, where `_add_garbage()` put it so
+## that the crowd, whoever chases her, the red arrow and a task's place all go by it.
+func _take_away(placed: GarbageSacks.Placed) -> void:
+	_map.release_obstruction(placed.get_instance_id())
+	var prop := _garbage[placed]
+	_props.erase(prop)
+	prop.queue_free()
+
+## The page of the garbage held on a day that has any and let go on one that has none, a recipe's stretch by what it lists.
+func _hold_the_garbage_page() -> void:
+	var has_any := TrashKit.is_out_on(_day) or not _map.stretch_litter_list().is_empty() \
+			or (_map.has_stretch() and not _garbage_sites().is_empty())
+	if has_any == _holds_garbage:
+		return
+	_holds_garbage = has_any
+	if has_any:
+		_atlas.acquire(TrashKit.ATLAS_GROUP)
+	else:
+		_atlas.release(TrashKit.ATLAS_GROUP)
 
 ## What a block's buildings look like now. A boarded-up street and a burnt-out one are the
 ## same footprints and very different places. The dawn dressing's and the fronts' own
@@ -1547,7 +1907,7 @@ static func condition_for(purpose: GameEnums.BlockPurpose) -> Building.Condition
 		_:
 			return Building.Condition.LIVED_IN
 
-## Trees, swings and a quiet square's statue or fountain, placed from the *city* seed rather than
+## A park's things, trees and a quiet square's statue or fountain, placed from the *city* seed rather than
 ## the day's, so a park looks the same every morning. A fixed city the player can learn has to include
 ## its trees. The statue or the fountain stands wherever the layout carved its footing, whatever the
 ## block is today: its footing is solid for the whole run (`CityMap.index_posts()`), so a requisitioned
@@ -1556,103 +1916,57 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 	var layout: BlockLayout = _map.layout_of(block)
 	if not layout or not layout.has_open_ground():
 		return
-	# What the park's people keep clear of (`people_the_parks()`): only a park has them.
-	var pictures: Array[Rect2] = []
 	if purpose == GameEnums.BlockPurpose.PARK:
-		_park_pictures[block] = pictures
-	var monument_at := Vector2.INF
+		_furnish_the_park(block, layout)
 	if layout.has_monument():
-		monument_at = _map.tile_rect_to_world(layout.monument_rect()).get_center()
 		var monument := Prop.new()
 		monument.dress(_atlas, Prop.Kind.FOUNTAIN
 				if layout.monument() == BlockLayout.Monument.FOUNTAIN else Prop.Kind.STATUE)
-		monument.position = monument_at
+		monument.position = _map.tile_rect_to_world(layout.monument_rect()).get_center()
 		_add_prop(monument)
-	if purpose == GameEnums.BlockPurpose.PARK and layout.has_playground():
-		var playground := _map.tile_rect_to_world(layout.playground_rect())
-		var frame := Prop.new()
-		frame.dress(_atlas, Prop.Kind.PLAYGROUND_FRAME, block.x * 31 + block.y)
-		frame.position = Vector2(playground.get_center().x, playground.end.y - 8.0)
-		_add_prop(frame)
-		pictures.append(Sprites.standing_rect(Vector2(playground.get_center().x, playground.end.y - 8.0),
-				Vector2(AtlasTable.baked().native_size(Prop.SWING_FRAME))))
 
-	var per_block: int = _TREES.get(purpose, 0)
-	if per_block == 0:
-		return
-	# A block's worth of open ground is the unit the table above is written in, so the count
-	# follows the area actually being dressed. Clamped at one block from below rather than
-	# scaled down: a courtyard is a quarter of a block and its three trees are what makes it
-	# read as a court rather than as a yard, which is a tuned number and not an area.
-	var block_area := float(Tuning.BLOCK_SIZE * Tuning.BLOCK_SIZE)
-	var open := layout.open_ground()
-	var lots := maxf(1.0, float(open.size.x * open.size.y) / block_area)
-	var wanted := roundi(per_block * lots)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("props:%d:%d:%d" % [_map.city_seed(), block.x, block.y])
-	var lot := _map.tile_rect_to_world(layout.open_ground())
-	var placed := 0
-	var attempts := 0
-	# Every tree already placed in this lot, so a candidate too close to one of them is rejected
-	# the same way one landing off calm ground already is — checked before it is ever added rather
-	# than thinned out afterwards, the same rule closures and events are already held to.
-	var planted: Array[Vector2] = []
-	var spacing := _min_tree_spacing()
-	# **The one exception to "the same every morning" is the one park this run ever fences.**
-	# `ParkClosure`'s line stands on the lot's own edge row, and a tree seeded there before the
-	# fence existed would stand on the fence line — cleared for the barrier the same way the
-	# ground itself was, on the one occasion the ground changes at all. `margin` only widens past
-	# the ordinary 16px inset while `block` is `map.fenced_park_block()`, so every other park's trees are
-	# untouched by this at every reading.
-	var margin := 16.0
-	if _map.fenced_park_block() == block and ClosurePlanner.calm_area_rect(_map, block) == layout.open_ground():
-		margin += Tuning.CLOSURE_BARRIER_DEPTH
-	while placed < wanted and attempts < wanted * 8:
-		attempts += 1
-		var at := Vector2(rng.randf_range(lot.position.x + margin, lot.end.x - margin),
-				rng.randf_range(lot.position.y + margin, lot.end.y - margin))
-		# Keep the playground clear so the swing frame reads.
-		if not Tile.is_calm(_map.tile_type_at_world(at)):
-			continue
-		if _map.tile_type_at_world(at) == GameEnums.TileType.PLAYGROUND:
-			continue
-		if _too_close_to_a_planted_tree(at, planted, spacing):
-			continue
-		# Clear of the statue or the fountain by a whole canopy past its base, so no tree stands
-		# in front of it or grows out of it: rejected before it is planted, like the two above.
-		if at.distance_to(monument_at) < Prop.MONUMENT_FOOTING_RADIUS + spacing:
-			continue
+	for planted in ParkTrees.planted(_map, block, purpose):
 		var tree := Prop.new()
-		var variant := rng.randi()
-		var scaled := rng.randf_range(PARK_TREE_SCALES.x, PARK_TREE_SCALES.y)
-		tree.dress(_atlas, Prop.Kind.TREE, variant, scaled)
-		tree.position = at
+		tree.dress(_atlas, Prop.Kind.TREE, planted.variant(), planted.scale())
+		tree.position = planted.at()
 		_add_prop(tree)
-		planted.append(at)
-		pictures.append(Sprites.standing_rect(at, TreePictures.drawn_size(variant, scaled)))
-		placed += 1
 
-## The least two trees in one lot may stand apart, centre to centre — read off the pictures rather
-## than asked for: the widest tree picture at its own size (`TreePictures.widest_canopy()`) times
-## the largest scale `_dress_block()` rolls (`PARK_TREE_SCALES`), the widest either canopy is ever
-## drawn. Two canopies planted any closer than their own width overlap and read as one shape rather
-## than as two trees, which is the clump this spacing exists to stop.
-static func _min_tree_spacing() -> float:
-	return TreePictures.widest_canopy() * PARK_TREE_SCALES.y
+## Stands the park's benches, its trees and everything else of it where its one owner has them (`CityMap.park_furniture()`); in the park this run fences,
+## only the trees clear of the fence.
+func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
+	var furniture := _map.park_furniture(block)
+	var benches: Dictionary[Vector2, ParkThing] = {}
+	for bench in furniture.benches():
+		if not _recipe_contains(bench.at()):
+			continue
+		var stands := ParkThing.bench(_atlas, _scenery_drawer, bench.way())
+		stands.position = bench.at()
+		benches[bench.at()] = stands
+		_add_prop(stands)
+	_park_benches[block] = benches
+	for standing in furniture.others():
+		_stand_in_the_park(standing)
+	var is_fenced := _map.fenced_park_block() == block and ClosurePlanner.calm_area_rect(_map, block) == layout.open_ground()
+	for planted in furniture.trees_within_a_fence(Tuning.CLOSURE_BARRIER_DEPTH) if is_fenced else furniture.trees():
+		_stand_in_the_park(planted)
 
-## Whether `at` lands within `spacing` (`_min_tree_spacing()`) of a tree this lot has already
-## planted — pulled out from the loop above so the spacing rule is one line to read.
-static func _too_close_to_a_planted_tree(at: Vector2, planted: Array[Vector2],
-		spacing: float) -> bool:
-	for other in planted:
-		if at.distance_to(other) < spacing:
-			return true
-	return false
+## Stands one thing of a park: a lamp hears the street lamps, and a sandbox has its front plank apart.
+func _stand_in_the_park(standing: ParkFurniture.Standing) -> void:
+	var thing := ParkThing.of(_atlas, _scenery_drawer, standing)
+	thing.position = standing.at() + thing.sorts_at()
+	if standing.thing() == ParkThing.LAMP and _recipe_contains(standing.at()):
+		_street_lamps.glowing.connect(thing.shine)
+		thing.shine(_street_lamps.strength())
+	_add_prop(thing)
+	if standing.thing() == ParkThing.SANDBOX:
+		var plank := ParkThing.front_of_the_sandbox(_atlas, _scenery_drawer)
+		plank.position = standing.at() + plank.sorts_at()
+		_add_prop(plank)
 
 # ----------------------------------------------------------- the park's people ---
 
 ## **The park's people stood in every park the day leaves open** (`ParkPeople`, `ParkFigure`):
-## every park dressed today (`_dress_block()`), kept clear of its trees and its swing frame, unless
+## every park dressed today (`_dress_block()`), on its benches and beside its paths, unless
 ## it is the park this run fences, whose fence is the whole of what it shows, or calm ground today's
 ## dawn spoils (`spoiled`, tile rects: `EventManager.spoiled_ground()`), whose things standing in
 ## it are what the park is busy with today, so the spoiler empties it from the first frame rather
@@ -1668,18 +1982,20 @@ static func _too_close_to_a_planted_tree(at: Vector2, planted: Array[Vector2],
 ## Overrides CityDressing.people_the_parks.
 func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> void:
 	_take_down_the_park_people()
-	for block: Vector2i in _park_pictures:
+	_record_the_monuments()
+	for block in _park_benches:
 		var layout: BlockLayout = _map.layout_of(block)
 		if block == _map.fenced_park_block() or _is_spoiled(layout.open_ground(), spoiled):
 			continue
-		var standing: Array[Rect2] = []
-		standing.assign(_park_pictures[block])
-		standing.append_array(kept_clear)
-		for placed in ParkPeople.placed(_map, block, layout, standing):
+		var benches := _park_benches[block]
+		for placed in ParkPeople.placed(_map, block, layout, kept_clear):
 			if not _recipe_contains(placed.at()):
 				continue
 			var figure := ParkFigure.new()
-			figure.dress(_atlas, placed)
+			figure.dress(_atlas, placed, _drawn_view, _scenery_drawer)
+			if placed.pose() == ParkPeople.Pose.SITTING:
+				var bench: ParkThing = benches[placed.at()]
+				bench.seat_somebody(true)
 			_park_people.append(figure)
 			add_entity(figure)
 			scenery.register(figure.residence())
@@ -1695,11 +2011,25 @@ func park_people_within(area: Rect2) -> Array[ParkFigure]:
 			found.append(figure)
 	return found
 
+## **The fountain, the statue and the slide of every park dressed today are on the map's record of solid bodies**
+## (`CityMap.obstruct_tiles()`), as what the day stands is, so that whoever chases her comes round one and does not run across
+## the water. Asked with the people, once the day's plan is made, since the plan begins by clearing that record; asked
+## again it records them once.
+func _record_the_monuments() -> void:
+	for block in _park_benches:
+		for thing in _map.park_furniture(block).solids():
+			if thing.stops_a_chaser() and _recipe_contains(thing.at()):
+				_map.release_obstruction(thing.get_instance_id())
+				_map.obstruct_tiles(thing.get_instance_id(), thing.tiles_under(_map.grid()))
+
 func _take_down_the_park_people() -> void:
 	for figure in _park_people:
 		if is_instance_valid(figure):
 			figure.queue_free()
 	_park_people.clear()
+	for benches: Dictionary in _park_benches.values():
+		for bench: ParkThing in benches.values():
+			bench.seat_somebody(false)
 
 ## Whether `ground` overlaps any of `spoiled`, the calm areas the day's dawn spoiled.
 static func _is_spoiled(ground: Rect2i, spoiled: Array[Rect2i]) -> bool:
@@ -1734,11 +2064,11 @@ func _add_prop(prop: Node2D) -> void:
 ## stands, and the ground past the edge is painted for whatever view asks
 ## (`scenery_ground_source()`). The rectangle is the map grown by the band painted outside it,
 ## less `look_ahead`, the reach a glance toward a corner costs, which the caller hands in because it
-## is the player camera's own number (`Stroller.CAMERA_LOOK_AHEAD`), not the city's.
+## is the player camera's own number (`Tuning.CAMERA_LOOK_AHEAD`), not the city's.
 func camera_bounds(look_ahead: float) -> Rect2:
 	if _map.has_recipe_exterior() or _map.has_stretch():
 		return Rect2(-100000000, -100000000, 200000000, 200000000)
-	var depth := CityMap.OUTSIDE_DEPTH_TILES * float(Tuning.TILE_SIZE)
+	var depth := _map.outside_depth() * float(Tuning.TILE_SIZE)
 	return Rect2(Vector2.ZERO, _map.world_size()).grow(depth - look_ahead)
 
 ## Walls just outside the map, so the player cannot walk off the edge of the world.
@@ -1767,9 +2097,8 @@ func _spawn_boundary() -> void:
 
 ## Configures the ground from `assets/ground_tileset.tres` and prepares its initial nearby chunks.
 ##
-## Kerbs, centre lines and zebra crossings are authored art, chosen per cell by GroundTiles, so
-## they can be edited in a drawing program instead of by changing arithmetic, and they have one
-## place.
+## Which floor a cell has, whether it is cracked and which curb runs on it is GroundTiles'; the curbs,
+## lines and crossings that lie on the floors are pictures laid by the px of the street (GroundPaving).
 func _paint_ground() -> void:
 	_tinted_route = null
 	scenery_ground.configure(_map, scenery_ground_source, _composed_ground_tile_set())
@@ -1792,9 +2121,7 @@ func scenery_ground_source(tile: Vector2i) -> int:
 		return _paint_outside_the_map(tile)
 	var source := GroundTiles.source_for(_map, tile, _day)
 	if source in GroundTiles.ROUTE_KERB_SOURCES and _is_on_the_tinted_route(tile):
-		var twin := GroundTiles.route_twin_of(source)
-		if twin >= 0 and scenery_ground.tile_set().has_source(twin):
-			return twin
+		return GroundTiles.route_twin_of(source)
 	return source
 
 func _recipe_contains(at: Vector2) -> bool:
@@ -1891,7 +2218,7 @@ func _composed_ground_tile_set() -> TileSet:
 
 ## What the city stops at, on each of its four sides.
 ##
-## The resident tilemap covers only the current view. Outside the finite city, this continues the
+## The resident ground covers only the current view. Outside the finite city, this continues the
 ## landscape far enough for that view without continuing the city itself: no roads, walkable cells
 ## or collision are added.
 ##
@@ -1907,21 +2234,22 @@ func _composed_ground_tile_set() -> TileSet:
 ## - **East and west — a fence, then grass going into forest.** The city runs out into open
 ##   country rather than stopping at anything, which is why the fence is palings and not a wall:
 ##   it has to say *the city ends here* without saying *you are shut in*.
-## - **North — scree, then the mountainside.** The one side that is a wall, and it should read as
-##   one: the city backs onto rock.
+## - **North — a low wall, then the mountainside.** The one side that is a wall, and it should read as
+##   one: the city backs onto rock. One picture 640 px wide comes round along the edge, counted from the
+##   tunnel's middle (`GroundPaving.floor_from()`), so the front's own piece of mountain takes the place of one.
 ##
 ## **Two exceptions, and they are the whole reason the exits exist.** The spine leaves by a tunnel
 ## north and a bridge south, so at the spine's own width the carriageway carries on through the
-## border instead of being buried in it — see `_spawn_spine_exits`, and `CityEdge._swallow_the_road`
+## border instead of being buried in it — see `_spawn_spine_exits`, and `CityEdge.Piece.TUNNEL_OVER`
 ## for the road going into the dark. Take the exceptions away and `CityEdge`'s whole sentence — *the
 ## city goes on and this is how you would leave it* — is a tunnel mouth set into a cliff with no
 ## road reaching it. **The two exceptions are not the same depth.** The bridge carries the road as
-## far as any view asks (the deck is `CityEdge.BRIDGE_DECK_PX` long), because a deck is in the open; the tunnel carries it only as far as the
-## portal's opening (`CityEdge.TUNNEL_DEPTH_TILES`), because past the mouth the road is inside the
+## far as any view asks (the deck is drawn over it, past `CityEdge.BRIDGE_DECK_PX`), because a deck is in the open; the tunnel carries it only as far as the
+## portal's opening (`CityEdge.DARK_FROM_PX`), because past the mouth the road is inside the
 ## mountain and what is on top of it is rock.
 ##
-## Nothing here is walkable and none of it has a `GameEnums.TileType`: this paints the tilemap
-## and the separate animated water surface,
+## Nothing here is walkable and none of it has a `GameEnums.TileType`: this names the ground's
+## pictures and where the separate animated water lies,
 ## and `CityMap` is untouched, so the walkable set and every guarantee stated over it are identical
 ## tile for tile. The boundary wall is still what stops her.
 func _paint_outside_the_map(tile: Vector2i) -> int:
@@ -1940,7 +2268,7 @@ func _paint_outside_the_map(tile: Vector2i) -> int:
 ##
 ## So **a band runs the full width of the map**, and the east and west bands are what is left in
 ## between. A mountain that carries on past the last street is a mountain; a fence that stops where
-## the scree starts is a fence meeting a hillside, which is what a fence does. What this cannot do,
+## the mountain starts is a fence meeting a hillside, which is what a fence does. What this cannot do,
 ## and deliberately does not, is anything *at* the corner: no headland, no bay, no new terrain.
 ##
 ## The order below is the whole rule. North first, then south, then whatever is left.
@@ -1952,22 +2280,23 @@ func _border_source(x: int, y: int) -> int:
 
 	if _leaves_by_the_spine(x):
 		var on_to_the_bridge := south > 0
-		var into_the_tunnel := north > 0 and north <= CityEdge.TUNNEL_DEPTH_TILES
+		# The rows that lie under the portal's opening, whose depth is the picture's and not a count of the city's rows.
+		var into_the_tunnel := north > 0 and _map.grid().rows().start_of(y + 1) \
+				> -CityEdge.DARK_FROM_PX
 		if on_to_the_bridge or into_the_tunnel:
 			return GroundTiles.source_for(_map, Vector2i(x, clampi(y, 0, _map.size_in_tiles().y - 1)), _day)
 	if north > 0:
-		return GroundTiles.SCREE if north == 1 else GroundTiles.MOUNTAIN
+		return GroundTiles.MOUNTAIN_FOOT if _map.grid().rows().start_of(y) >= -GroundPaving.MOUNTAIN_HIGH_PX else GroundTiles.MOUNTAIN
 	if south > 0:
 		return GroundTiles.BULKHEAD if south == 1 else GroundTiles.WATER
 	var out := maxi(west, east)
 	if out == 1:
-		return GroundTiles.FENCE
+		return GroundTiles.FENCE if west > east else GroundTiles.FENCE_EAST
 	return GroundTiles.GRASS if out <= 3 else GroundTiles.FOREST
 
 ## Whether this column is the carriageway of the spine, which is the one thing that crosses the
 ## border rather than stopping at it. The kerbs either side stop with the city: a pavement running
 ## into a tunnel would be an invitation, and what is out there is lethal by design.
 func _leaves_by_the_spine(x: int) -> bool:
-	var offset := x - _map.main_road_corridor() * CityMap.period()
-	return offset >= Tuning.SIDEWALK_WIDTH \
-			and offset < Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
+	var up := _map.lattice().up()
+	return up.is_road(x - up.start_of(_map.main_road_corridor()))

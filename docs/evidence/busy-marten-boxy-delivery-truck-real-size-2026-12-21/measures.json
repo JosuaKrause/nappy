@@ -1,0 +1,37 @@
+{
+ "a metre": 25.0,
+ "footprint, long and wide, over the bumpers and the tires": [
+  148.0,
+  54.2
+ ],
+ "long": 148.0,
+ "wide over its box": 54.4,
+ "wide over its mirrors": 61.2,
+ "high, to the roof": 80.0,
+ "high, with the vent": 83.2,
+ "the cab's door, wide and high": [
+  21.0,
+  51.6
+ ],
+ "the opening behind, wide and high": [
+  45.2,
+  52.5
+ ],
+ "the room, long, wide and high": [
+  85.5,
+  51.2,
+  58.0
+ ],
+ "the aisle between the shelves, wide": 26.4,
+ "its floor over the ground": 17.0,
+ "free on either side, long and high": [
+  91.5,
+  50.6
+ ],
+ "free from, to, foot and top": [
+  -66.5,
+  25.0,
+  24.0,
+  74.6
+ ]
+}

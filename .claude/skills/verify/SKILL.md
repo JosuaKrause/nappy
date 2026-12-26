@@ -13,7 +13,7 @@ description: How to verify a change in this project — the verification command
 - **Evidence about anything that moves is a burst, not a still.**
 - **A suite leaves the shared state as it found it and never quits the tree, and an engine error or a leak at exit fails the run.**
 - **A check that compares a doc with the code is a `tools/` script in CI's `gates` job**, never an assertion in a suite.
-- **Evidence a doc points at is committed under `docs/evidence/`, and kept compact: no new file over 1 MB as stored (golden-owl-olive-bison); older evidence is left as it is.**
+- **Evidence a doc points at is committed under `docs/evidence/`, and kept small: the format and size of a new picture or clip, and the cap of every file, are session-captures'.**
 
 ## Headless unless a window is the only way
 
@@ -57,7 +57,7 @@ Run these before committing. They are fast and they each catch a different class
 ./tools/test.sh crowd events  # just the suites your change touches, in seconds
 ./tools/lint.sh               # the governed docs, if you moved one
 ./tools/pycheck.sh            # ruff, mypy and the unit tests for tools/*.py, if you touched one
-./tools/shot.sh out.png 3     # renders 3 seconds of real gameplay to a PNG
+./tools/shot.sh out.webp 3    # renders 3 seconds of real gameplay to a WebP (--png: a PNG)
 ./tools/telemetry.sh          # what the last run actually did, in order
 ```
 
@@ -133,6 +133,9 @@ request's own checks, which read its files, its description and its labels:
   (`tools/ci_queue_update.py`);
 - on a pull request touching `src/`, `tests/` or `tools/`, its description answers the
   architecture questions or says `No new piece or dependency: <what>` (`tools/ci_pr_questions.py`);
+- a deleted item with a section `## What the player said of it` leaves every sentence quoted there in a
+  record the pull request adds or changes, with something said beside it, or in such a section of an
+  item it adds or changes (`tools/ci_model_items.py`);
 - a pull request that adds a record of a queue entry whose `README.md` says `fable-only: true`
   carries the `fable-only` label, which the check reads through the API when it runs, and a label
   added or removed starts a new run (`tools/ci_fable_only.py`).
@@ -252,6 +255,9 @@ How a test is written — what it builds, what it mocks, what it holds — is **
   exit 0, and `tools/test.sh` exits non-zero on such a line and prints it. The engine does not say
   which suite left it, so the report lists the suites the process ran and one is found by running
   them alone. There is no allow-list: the suite that leaks frees what it took.
+- **A log past 50 MB stops the run**: `tools/test.sh` kills the process, removes the log and
+  names the first error lines, and a script under `src/` that does not compile ends the run before
+  any suite.
 - **A run is read through `tools/test.sh`'s verdict and from a file, never through `tail`**: an
   error in a suite's own `run()` counts no failure, and `tail` prints nothing until the end.
 - **Every tool's import pass (shell or Python) runs through `godot_import`** (`tools/lib_godot_import.sh`), so the editor it

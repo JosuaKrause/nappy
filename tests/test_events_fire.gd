@@ -404,7 +404,7 @@ func _test_a_rig_meets_the_three_things_that_arrive(t: TestRunner) -> void:
 		instance.free()
 
 func _test_hard_fail_only_when_active(t: TestRunner) -> void:
-	var draft := EventDraft.new("test_hard_fail")
+	var draft := EventDraft.new("test_hard_fail", Lattices.game())
 	draft.body(BodySpec.none().walked_round().going_on())
 	draft.field(FieldSpec.of(20.0, 40.0, 120.0))
 	draft.lethal(LethalSpec.at_its_core())

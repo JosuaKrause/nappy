@@ -4,8 +4,7 @@ priority: later
 
 **Where this comes from.** The orchestrator found two defects in `tests/probes/ground_frames.gd`, a
 parked probe that runs only when called by path (`tools/test.sh probes/ground_frames.gd`) and never in
-the runner's own sweep or in CI. It compares the ground's quadrant, row and atomic scheduling and
-checks the ground's residency against real process frames. Nobody asked for this entry; it is filed so
+the runner's own sweep or in CI. It checks the ground's residency against real process frames. Nobody asked for this entry; it is filed so
 the defects are not lost.
 
 *Not asked for:* this entry is not the player's request. The defects come from reading the probe and

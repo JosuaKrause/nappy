@@ -23,7 +23,7 @@ func run(t: TestRunner) -> void:
 	var under := 0
 	var nearest_of_all := INF
 	for seed_value in range(1, SEEDS + 1):
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		own_run.attempt_spend().block_arcs().begin_day(map.plans_by_block(), 1)
 		map.repaint(own_run.attempt_spend().block_arcs())
 		var rng := RandomNumberGenerator.new()

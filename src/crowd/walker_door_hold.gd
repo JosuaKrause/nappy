@@ -4,7 +4,7 @@ extends RefCounted
 ## for it.
 ##
 ## A region door stands a hut on each sidewalk and a boom over the road (`RegionPlan.
-## door_plans()`), and an alley door a single guard at each mouth. The boom is the cars' —
+## door_plans()`). The boom is the cars' —
 ## `Crowd._stop_for_gates()` raises and lowers it — and this is the sidewalk's own equivalent: the
 ## shared state a queue of walkers needs, which is exactly *one body may be inside at a time* and
 ## *these are the people waiting*.
@@ -20,8 +20,8 @@ extends RefCounted
 ## lookup and nothing here knows what a `CrowdAgent` is beyond identity, which is what keeps the two
 ## scripts from referring to each other in a circle.
 
-## The hut's own ground point, in world space — the same position its `checkpoint_hut` (or
-## `checkpoint_post`) instance stands at, and what `Crowd` measures a walker's distance from.
+## The hut's own ground point, in world space — the same position its `checkpoint_hut`
+## instance stands at, and what `Crowd` measures a walker's distance from.
 var position := Vector2.ZERO
 
 ## The walker inside the hut right now, or `null`. One at a time, so the queue behind it is the
@@ -36,8 +36,25 @@ var _inside: Node2D = null
 var queue: Array[Node2D] = []
 
 ## **How far a hut may stand off a body's line and still be on it**, in px: what makes a door's two
-## huts one each rather than both belonging to everybody, and leaves the boom to the cars.
+## huts one each rather than both belonging to everybody, and leaves the boom to the cars. A hut stands on the
+## middle line of its sidewalk and a walker's lane runs half a tile and `CrowdLanes.SIDEWALK_LANE_SPREAD` off it:
+## 26px on a sidewalk of two 36px tiles and 28px on one of two 40px ones. The boom, on the middle of the road, is
+## 58px or more off the lane nearest to it.
 const LANE_TOLERANCE := 32.0
+
+var _lattice: StreetLattice
+var _seen_from: float
+
+## Handed how the city's streets are laid out, which says whether the hut stands in one
+## (`in_front_of()`) and how far off it is seen (`seen_from()`).
+func _init(lattice: StreetLattice) -> void:
+	_lattice = lattice
+	_seen_from = LaneMover.lookahead(lattice)
+
+## How far off a body walking toward the hut sees it, in px: the crowd's own look-ahead
+## (`LaneMover.lookahead()`).
+func seen_from() -> float:
+	return _seen_from
 
 ## **How far ahead of `place` this hut stands as the hut in front of a body walking along `forward`**,
 ## or `INF` where it is not in front: behind it, past `reach`, further than `LANE_TOLERANCE` off its
@@ -45,11 +62,10 @@ const LANE_TOLERANCE := 32.0
 ## is across its line. **The one place the question is answered**, for a crowd walker and for an event
 ## figure that queues as a walker does.
 ##
-## **The hut has to stand in a corridor** (`CityMap.corridor_offset()` of the tile across the body's
-## line). An alley door's guards stand at the alley's two mouths, inside the block rather than on the
-## street, a tile past the corridor's own edge, which is also about a tile from the nearest sidewalk
-## lane: without this test a guard at an alley mouth stops the people walking past it on the street
-## outside, who are not crossing anything.
+## **The hut has to stand in a corridor** (`StreetSection.offset_at()` of the tile across the body's
+## line). A door's huts stand at the mouth of their street, half a tile past the junction box, within
+## `LANE_TOLERANCE` of the crossing street's nearest sidewalk lane: without this test a hut stops the
+## people walking past it on that street, who are not crossing anything.
 func in_front_of(place: Vector2, forward: Vector2, vertical: bool, reach: float) -> float:
 	var offset := position - place
 	var along := offset.dot(forward)
@@ -57,8 +73,8 @@ func in_front_of(place: Vector2, forward: Vector2, vertical: bool, reach: float)
 		return INF
 	if (offset - forward * along).length() > LANE_TOLERANCE:
 		return INF
-	var across := position.x if vertical else position.y
-	if CityMap.corridor_offset(floori(across / float(Tuning.TILE_SIZE))) < 0:
+	var street := _lattice.streets(vertical)
+	if street.offset_at(street.coordinate_at(position.x if vertical else position.y)) < 0:
 		return INF
 	return along
 

@@ -4,13 +4,15 @@ extends RefCounted
 ## (`CityDecals`) lay their pictures through: one `draw()` call per picture, told which canvas,
 ## which texture, the rectangle it fills and the part of the texture drawn into it. The city builds
 ## one and hands it to its decals (`CityDecals.drawer`), to every closure piece
-## (`ClosureMarker.draw_through()`), and through its roof drawer (`RoofDrawer`) to every vent's
-## turning rotor; an event's drawer (`EventDrawer`) holds one of its
-## own and hands it to the scenery of every crash and burst main it builds (`EventScenery.draw_through()`).
+## (`ClosureMarker.draw_through()`), to each of the park's people (`ParkFigure.dress()`), and through
+## its roof drawer (`RoofDrawer`) to every vent's turning rotor; an event's drawer (`EventDrawer`) holds one of its
+## own and hands it to the layers of every figure it builds them for (`EventScenery.draw_through()`).
 ## Each owner hands it on to the layers it makes (`SceneryLayer.drawer`).
 ##
+## The splash at the sea wall's foot is filled through it as well (`SeaWallSplash`, `fill()`).
+##
 ## The layer decides which texture stands where and when (the alternate frame of a rotor or a
-## splash, a slice's part of a wide scene, a chunk's litter and tree beds); this decides how a
+## splash, a chunk's litter and tree beds); this decides how a
 ## texture is laid on the canvas. Kept apart so each is tested apart: a test hands an owner a drawer
 ## that records what it is told to lay instead of laying it, and checks the textures a layer stood,
 ## without reading what the layer holds. It holds nothing, so one serves every layer, and a draw
@@ -37,6 +39,11 @@ func draw(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2,
 	canvas.draw_set_transform(rect.get_center(), turns * PI * 0.5, Vector2.ONE)
 	_lay(canvas, texture, Rect2(-size * 0.5, size), source, tint)
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## Fills `rect` of `canvas`, in `canvas`'s own space, with `color`: a strip whose picture is the canvas's own
+## shader's.
+func fill(canvas: CanvasItem, rect: Rect2, color: Color) -> void:
+	canvas.draw_rect(rect, color)
 
 func _lay(canvas: CanvasItem, texture: Texture2D, rect: Rect2, source: Rect2, tint: Color) -> void:
 	if source.has_area():

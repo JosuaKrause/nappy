@@ -1,0 +1,14 @@
+dog_walker       outer   105 dearest line x1.250 (mean line x1.133 across, x1.143 up) | through today  42.7 | factor at which it is 48.0: 0.899; 16.0: 0.500
+protest          outer   269 dearest line x1.161 (mean line x1.133 across, x1.143 up) | through today  46.4 | factor at which it is 48.0: 0.894; 16.0: 0.556
+leaf_blower      outer   190 dearest line x1.168 (mean line x1.133 across, x1.143 up) | through today  52.9 | factor at which it is 48.0: 0.816; 16.0: 0.500
+cyclist          outer    90 dearest line x1.250 (mean line x1.133 across, x1.143 up) | through today  16.0 | factor at which it is 48.0: 1.500; 16.0: 0.841
+homeless_yeller  outer   210 dearest line x1.152 (mean line x1.133 across, x1.143 up) | through today  40.0 | factor at which it is 48.0: 0.984; 16.0: 0.572
+loudspeaker      outer   210 dearest line x1.152 (mean line x1.133 across, x1.143 up) | through today  40.0 | factor at which it is 48.0: 0.984; 16.0: 0.572
+dog walker k 0.850: through on the dearest line  44.6, on the mean line of a street up  40.7
+dog walker k 0.882: through on the dearest line  46.8, on the mean line of a street up  42.8
+dog walker k 0.884: through on the dearest line  47.0, on the mean line of a street up  42.9
+dog walker k 0.890: through on the dearest line  47.4, on the mean line of a street up  43.3
+dog walker k 0.899: through on the dearest line  48.0, on the mean line of a street up  43.9
+dog walker k 0.900: through on the dearest line  48.1, on the mean line of a street up  44.0
+leaf blower at 0.884: through 54.2 (wall line 48)
+loose dog mean emission a second: today 28.8, at 0.878 25.3 (runs past at 28.3)

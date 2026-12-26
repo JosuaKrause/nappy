@@ -1,0 +1,59 @@
+{
+ "version": 1,
+ "name": "Day 9: the unmarked van's guard takes a passer-by and walks them to the van",
+ "seed": 1,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "van": {
+   "world": [
+    1200,
+    2800
+   ]
+  },
+  "start": {
+   "world": [
+    1776,
+    2864
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 9,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "west"
+  },
+  "background": {
+   "crowd": true,
+   "uniform_walkers": true,
+   "walker_multiplier": 2
+  },
+  "events": [
+   {
+    "name": "van",
+    "row": "abduction",
+    "at": "van"
+   }
+  ]
+ },
+ "playback": {
+  "walk": "1w20p",
+  "duration": 13.0,
+  "capture_at": 1,
+  "camera": {
+   "fixed": true,
+   "fixed_offset": [
+    -130,
+    -20
+   ]
+  },
+  "observations": []
+ }
+}

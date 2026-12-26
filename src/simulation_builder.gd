@@ -29,8 +29,6 @@ var _timing: FrameTiming = null
 ## The bus the events, the crowd, the poster walls and the blackout report on; none, and they tell
 ## nobody.
 var _bus: _BUS = null
-## The torn posters' textures, composed once a boot and handed to every city's walls.
-var _poster_art := PosterArt.new()
 ## What the crowd is handed of the screen and of the frame record: no screen (always drawn) and
 ## the null sink until handed others.
 var _crowd_view: CrowdView = null
@@ -53,6 +51,10 @@ var _blackout_forced := false
 ## the city's simulation, so `main` hands this narrow reader of it (`use_the_mark()`) for the thought
 ## bubble that hints at the mark; none until then.
 var _the_mark := func() -> Vector2: return Vector2.INF
+## Whether the baby she carries is asleep: takes nothing. She stands outside every world's simulation, so
+## `main` hands this narrow reader of her (`use_the_babys_sleep()`) for the thought about the walk home;
+## awake until then.
+var _the_baby_sleeps := func() -> bool: return false
 
 ## A builder of the run's catalogue `rows` (`EventCatalogue`), what every world's events and
 ## crowd read their rows from: the composition root's own, built once at boot
@@ -72,13 +74,14 @@ func equip(trace: RunTrace, atlas: AtlasLibrary, timing: FrameTiming) -> void:
 func use_the_mark(where: Callable) -> void:
 	_the_mark = where
 
+## Hands the builder whether the baby is asleep (`sleeps`: takes nothing, answers a `bool`), for the
+## thought bubble about the walk home in every city it stands.
+func use_the_babys_sleep(sleeps: Callable) -> void:
+	_the_baby_sleeps = sleeps
+
 ## Hands the builder the bus the events, the crowd, the poster walls and the blackout report on.
 func use_bus(bus: _BUS) -> void:
 	_bus = bus
-
-## Hands the builder the torn posters' textures every city's walls draw through.
-func use_poster_art(art: PosterArt) -> void:
-	_poster_art = art
 
 ## Hands the builder the one drawn view of the screen (`DrawnView`) every live event of a world is
 ## set up with.
@@ -125,7 +128,7 @@ func force_the_blackout() -> void:
 ## hands the same to the resistance).
 ##
 ## `world` is told what charges her on its streets, and its day's dressing is what the walls paste
-## by (`CityDressing.day_dressed`).
+## by (`CityDressing.day_dressed`), the resistance's tags on them counted first on the same word.
 func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, streets: DayStreets,
 		signals: TrafficSignals, buildings: Array[Building], run: RunState,
 		dark_from_the_start := false) -> WorldSimulation:
@@ -133,10 +136,19 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 
 	var posters := PosterWalls.new()
 	posters.name = "Posters"
-	posters.equip(_trace, _poster_art, _atlas)
+	posters.equip(_trace)
 	posters.use_bus(_bus)
 	simulation.add_child(posters)
 	posters.setup(buildings, map, run, streets)
+	# The resistance's tags on the walls, counted at each dawn before the walls are dressed, on the
+	# same word, so the walls hand the fronts the dawn's count and the run's live one never moves a
+	# tag she is looking at.
+	var places := GraffitiPlaces.of(posters.cells_for_tags(), map.home_tile(),
+			run.run_rng("graffiti"))
+	var graffiti := Graffiti.new(places, run.resistance())
+	posters.wear(graffiti)
+	posters.leave_bare(world.before_a_large_heap())
+	world.day_dressed.connect(graffiti.count_the_tasks.unbind(2))
 	world.day_dressed.connect(posters.dress_for)
 
 	var events := _new_events(_the_events_surroundings(world).in_the_city(map)
@@ -155,6 +167,10 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	crowd.setup(_rows, world, map, signals, streets, navigator)
 	# A body placed on her walk that stands on a lane takes the car there away, where she cannot see.
 	events.use_body_listener(crowd.recycle_cars_on)
+	# And the garbage that stands where a row is put down stands elsewhere.
+	events.use_row_listener(world.make_way_for)
+	# The events' cars wait at a crosswalk for what the crowd's cars wait for.
+	events.use_crosswalk_wish(crowd.crosswalk_wish())
 	# The morning neighbor queues at a checkpoint hut as a walker does.
 	events.door_holds().use(crowd.door_holds)
 	# The man a van lets out for a passer-by asks the crowd for the walker he runs at and is handed the one it
@@ -165,8 +181,8 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	blackout.name = "Blackout"
 	blackout.use_bus(_bus)
 	simulation.add_child(blackout)
-	blackout.setup(map, buildings, signals, events, run.resistance(), _blackout_forced,
-			dark_from_the_start)
+	blackout.setup(map, world.fronts(), signals, world.street_lamps(), events, run.resistance(),
+			_blackout_forced, dark_from_the_start)
 
 	var hints := HintWatch.new()
 	hints.name = "Hints"
@@ -203,35 +219,35 @@ func in_the_building(world: WorldContext, map: WorldMap, navigator: Navigator,
 	return simulation
 
 ## **The thought-bubble watchers of a city, in the order they win in**: turn back; back to day 1's
-## tutorial route; use the zebra crossing; a thing to avoid on her own sidewalk; cross the street; a thing to
-## avoid elsewhere; a harmless thing; the way to the park; the chalk mark; walk through the hut
-## (the plan's order of what is shown at once). The three about a thing she has seen share one look
-## at what is in her view (`SeenThings`). Turn back goes first because at a day-1 mouth
+## tutorial route; use the zebra crossing; a thing to avoid; cross the street; the walk home once the
+## baby sleeps; the way to the park; the chalk mark; walk through the hut
+## (the plan's order of what is shown at once). The thing to avoid and cross the street share one answer to her way
+## (`SeenThings`). Turn back goes first because at a day-1 mouth
 ## she is against the seal and off the route's ground within the same second, and a higher bubble
 ## replaces a lower one: the barrier she is against must stay up its full length. Back to the
 ## route is next because going the wrong way is answered with the turn-around and never with the
 ## crosswalk (inbox #1951 in mossy-hare), it is the one the player asked to show every time (gentle-owl #1253) and
 ## the others are about a street it tells her to leave; the zebra after it because it is the one
-## about a car, and it stays down off day 1's route before the park. The two about the route are handed today's tutorial route at each walk's start
+## about a car, and it stays down off day 1's route before the park. Turn here follows, before the two about
+## things in the street: at the bend the barriers ahead are its reason, and turning is the answer to them. The walk
+## home is below every thought that corrects what she does now or is about a thing on the street, and above the
+## rest; it waits its turn, since it is asked for as long as the baby sleeps and she has not seen it. The two about the route are handed today's tutorial route at each walk's start
 ## (`HintWatch.begin_walk()`) and apply only on a walk that has one; the way to the park is also
 ## handed the view, to know when the park comes into sight.
 func _hint_watchers(map: CityMap, events: EventManager) -> Array[HintWatcher]:
 	var crossings := NearestCrossing.new(map)
-	var things := SeenThings.new(events, map, crossings, OpenStreet.new(map, WayBack.new(map)))
-	var avoided := SeenCase.to_avoid()
-	var avoided_here: Array[SeenCase.Kind] = [SeenCase.Kind.CROSS, SeenCase.Kind.KEEP_AWAY]
-	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events, WayBack.new(map)),
-			BackToRouteWatcher.new(map, WayToRoute.new(map)), UseZebraWatcher.new(map, crossings),
-			SeenThingWatcher.new(things, HintKind.Kind.WALK_WIDE, avoided_here,
-					SeenThings.Where.HER_SIDEWALK),
+	var things := SeenThings.new(events, map, crossings)
+	var seen := SeenThingWatcher.new(things)
+	var shut := ShutStreets.new(map)
+	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events, WayBack.new(map, shut), shut),
+			BackToRouteWatcher.new(map, WayToRoute.new(map), shut), UseZebraWatcher.new(map, crossings, seen),
+			TurnHereWatcher.new(map, events),
+			seen,
 			CrossStreetWatcher.new(map, events, crossings, things),
-			SeenThingWatcher.new(things, HintKind.Kind.WALK_WIDE, avoided,
-					SeenThings.Where.ELSEWHERE),
-			SeenThingWatcher.new(things, HintKind.Kind.WALK_PAST, SeenCase.harmless(),
-					SeenThings.Where.ANYWHERE),
+			HeadHomeWatcher.new(map, _the_baby_sleeps),
 			WayToParkWatcher.new(map, events.visible_view()),
 			ChalkMarkWatcher.new(events.visible_view(), _the_mark),
-			WalkThroughHutWatcher.new(events)]
+			WalkThroughHutWatcher.new(events, things)]
 	return watchers
 
 ## The simulation's own node, under the world it stands in. A builder handed no atlas makes one

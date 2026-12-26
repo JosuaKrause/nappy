@@ -58,7 +58,7 @@ func _walk(t: TestRunner, seed_value: int) -> Array:
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(seed_value))
+	RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 	# What the events tell the run log: a place is put on her route when a line says so.
 	var put_down: Array[String] = []
 	RunCity.events(city).world.surroundings().tracing_to(RecordingTrace.new(put_down))
@@ -81,6 +81,7 @@ func _walk(t: TestRunner, seed_value: int) -> Array:
 	var camera := Camera2D.new()
 	camera.name = "Camera2D"
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.enabled = false  # no frame moves a current camera: her view is drawn from her
 	player.add_child(camera)
 	t.add_child(player)
 	player.set_physics_process(false)
@@ -170,12 +171,12 @@ func _in_the_world(events: EventManager, man: EventPlan) -> String:
 	return "kept"
 
 ## Whether any of what the man draws, standing where he was laid, meets the camera's view round
-## `her`, led `Stroller.CAMERA_LOOK_AHEAD` along her `heading` as the camera leads her.
+## `her`, led `Tuning.CAMERA_LOOK_AHEAD` along her `heading` as the camera leads her.
 func _in_the_cameras_view(man: EventPlan, her: Vector2, heading: Vector2) -> bool:
 	var box := EventFootprints.footprint_of(man.row())
 	var drawn := Rect2(man.placed_at() + box.position, box.size) if box.has_area() \
 			else Rect2(man.placed_at(), Vector2.ZERO)
-	var lead := Vector2(heading.x, heading.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
+	var lead := Stroller.lead_for(heading)
 	return Rect2(her + lead - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0) \
 			.intersects(drawn, true)
 

@@ -1,24 +1,25 @@
 class_name ParkLeaver
 extends Node2D
 ## **One of a park's people walking out of day 12's park ahead of the cordon's tape**
-## (`ParkCordon`): the still figure (`ParkFigure`) got up and on its way. A grown-up is drawn as the
-## crowd's walkers are (`WalkerFigure`: five views, a walk of eight frames) in their own coat, so
-## whoever sat on the bench walks away as one of the city's ordinary people; a child, for whom the
-## crowd has no picture, is their own still picture walking with a bob.
+## (`ParkCordon`): somebody at rest there (`ParkFigure`) got up and on its way. A grown-up is drawn as the
+## crowd's walkers are (`WalkerFigure`, stepping between two ticks as they do) in their own coat, so
+## whoever sat on the bench walks away as one of the city's ordinary people; a child is the child who
+## played (`ParkPersonLook`), up on their feet and walking by the ground they cover.
 ##
 ## **A figure, not an event and not a crowd agent**: no body, no field, no noise, moved by the
 ## cordon rather than by anything of its own.
 
-## A child's bob: half a turn of a sine every this many pixels walked, this high.
-const BOB_PER_PX := PI / 34.0
-const BOB_HEIGHT := 1.5
-## The radius of the oval under a grown-up (their shadow under `--polygon-shadows`) and under a child.
+## The radius of the shadow under a grown-up and under a child while shadows are drawn as polygons
+## (`--polygon-shadows`).
 const SHADOW := 6.5
 const CHILD_SHADOW := 4.5
 
 var _atlas: AtlasLibrary = null
-var _pose := ParkPeople.Pose.STANDING
+## Who got up.
+var _look: ParkPersonLook = null
 var _coat := Color.WHITE
+## What lays a child's pictures on the canvas.
+var _drawer := SceneryDrawer.new()
 var _heading := Vector2.DOWN
 var _sector := EightDirection.nearest(Vector2.DOWN)
 var _travelled := 0.0
@@ -28,11 +29,11 @@ var _moving := false
 ## The shadow (`GroundShadow`), or null while the library draws shadows as polygons.
 var _shadow: GroundShadow = null
 
-## Dresses the walker before it is added: drawn from `library` as one of the park's people of
-## `pose`, in `coat`.
-func dress(library: AtlasLibrary, pose: ParkPeople.Pose, coat: Color) -> void:
+## Dresses the walker before it is added: drawn from `library` as `look`, one of the park's people, in
+## `coat`.
+func dress(library: AtlasLibrary, look: ParkPersonLook, coat: Color) -> void:
 	_atlas = library
-	_pose = pose
+	_look = look
 	_coat = coat
 
 func _enter_tree() -> void:
@@ -62,35 +63,48 @@ func walk(heading: Vector2, moved: float) -> void:
 	var sector := EightDirection.update(_sector, _heading)
 	if _moving or was_moving or sector != _sector:
 		_sector = sector
-		queue_redraw()
-		_cast_shadow()
+		# A grown-up on the way is left to `_process()`, or each tick would be drawn twice.
+		if not _steps_between_ticks():
+			queue_redraw()
+			_cast_shadow()
 
-## A grown-up's shadow is the long one of the person drawn (`WalkerFigure.cast_on()`), a child's the
-## oval under them.
+## **A grown-up who walks is drawn anew in every drawn frame**, in the picture of the step that belongs
+## where the engine draws them now, as the crowd's walkers are (`CrowdAgent._process()`).
+func _process(_delta: float) -> void:
+	if not _steps_between_ticks():
+		return
+	_figure.show_between_ticks(DrawnStep.into_the_tick(self))
+	queue_redraw()
+	_cast_shadow()
+
+func _steps_between_ticks() -> bool:
+	return _moving and not _is_a_child()
+
+## The long shadow of whoever is drawn, in the same step.
 func _cast_shadow() -> void:
 	if _shadow == null:
 		return
-	if _pose == ParkPeople.Pose.CHILD:
-		_shadow.cast(_shape().shadow_ovals(Vector2.ZERO))
+	if _is_a_child():
+		_look.cast_on_foot(_shadow, _sector, _frame())
 	else:
 		_figure.cast_on(_shadow, _sector, _frame())
 
-## The frame a grown-up is drawn at: the walk's own while they move.
+## The frame they are drawn at: their walk's own while they move.
 func _frame() -> int:
+	if _is_a_child():
+		return ParkPersonLook.walking_frame(_travelled) if _moving else ParkPersonLook.STANDING_FRAME
 	return _figure.walking_frame() if _moving else WalkerFigure.STANDING
 
+func _is_a_child() -> bool:
+	return _look.kind() in [ParkPeople.Pose.CHILD, ParkPeople.Pose.CHILD_ON_FOOT]
+
 func _shape() -> GroundShape:
-	return GroundShape.point(CHILD_SHADOW if _pose == ParkPeople.Pose.CHILD else SHADOW)
+	return GroundShape.point(CHILD_SHADOW if _is_a_child() else SHADOW)
 
 func _draw() -> void:
 	if _shadow == null:
 		draw_colored_polygon(_shape().shadow_outline(Vector2.ZERO), Palette.SHADOW)
-	if _pose == ParkPeople.Pose.CHILD:
-		var lift := absf(sin(_travelled * BOB_PER_PX)) * BOB_HEIGHT if _moving else 0.0
-		var flip := _heading.x < 0.0
-		Sprites.draw_standing(self, _atlas.region(ParkPeople.body_of(_pose)), Vector2(0.0, -lift),
-				Vector2.ZERO, flip, _coat)
-		Sprites.draw_standing(self, _atlas.region(ParkPeople.trim_of(_pose)), Vector2(0.0, -lift),
-				Vector2.ZERO, flip)
+	if _is_a_child():
+		_look.draw_on_foot(self, _drawer, _atlas.region, _sector, _frame(), _coat)
 		return
 	_figure.draw_on(self, _atlas.region, _sector, _frame(), _coat)

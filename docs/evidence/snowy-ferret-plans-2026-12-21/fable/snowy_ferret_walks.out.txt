@@ -1,0 +1,49 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+W1 24 cities of the new streets ((194, 182) tiles)
+W1 her door to the nearest calm area, s, speed share 1.000, blocks 320 deep: least 17.27, median 21.40, mean 21.59, most 26.45
+W1 her door to the nearest calm area, s, speed share 1.000, blocks 368 deep: least 18.41, median 21.85, mean 22.29, most 27.50
+W1 her door to the nearest calm area, s, speed share 1.000, blocks 416 deep: least 18.97, median 21.96, mean 22.83, most 28.33
+W1 her door to the nearest calm area, s, speed share 0.800, blocks 320 deep: least 18.99, median 22.57, mean 23.40, most 29.41
+W1 her door to the nearest calm area, s, speed share 0.800, blocks 368 deep: least 19.09, median 22.92, mean 24.06, most 31.50
+W1 her door to the nearest calm area, s, speed share 0.800, blocks 416 deep: least 19.19, median 24.34, mean 24.67, most 33.57
+W1 her door to the nearest calm area, s, speed share 0.643, blocks 320 deep: least 19.21, median 26.21, mean 25.26, most 35.31
+W1 her door to the nearest calm area, s, speed share 0.643, blocks 368 deep: least 19.33, median 26.91, mean 26.00, most 37.55
+W1 her door to the nearest calm area, s, speed share 0.643, blocks 416 deep: least 19.45, median 27.07, mean 26.71, most 40.15
+W1 her door to every calm area, s, speed share 1.000, blocks 320 deep: least 17.27, median 32.23, mean 33.26, most 56.16
+W1 her door to every calm area, s, speed share 1.000, blocks 368 deep: least 18.41, median 33.70, mean 34.57, most 58.82
+W1 her door to every calm area, s, speed share 1.000, blocks 416 deep: least 18.97, median 35.04, mean 35.88, most 61.52
+W1 her door to every calm area, s, speed share 0.800, blocks 320 deep: least 18.99, median 36.45, mean 37.20, most 63.44
+W1 her door to every calm area, s, speed share 0.800, blocks 368 deep: least 19.09, median 37.76, mean 38.83, most 66.82
+W1 her door to every calm area, s, speed share 0.800, blocks 416 deep: least 19.19, median 39.84, mean 40.47, most 70.20
+W1 her door to every calm area, s, speed share 0.643, blocks 320 deep: least 19.21, median 41.58, mean 42.00, most 72.38
+W1 her door to every calm area, s, speed share 0.643, blocks 368 deep: least 19.33, median 43.95, mean 44.03, most 76.58
+W1 her door to every calm area, s, speed share 0.643, blocks 416 deep: least 19.45, median 45.74, mean 46.08, most 80.80
+W1 share of the quickest walk to the nearest calm area that runs up or down, in px, speed share 1.000, blocks 320 deep: least 0.04, median 0.72, mean 0.45, most 0.90
+W1 cities whose nearest calm area is another one than at share 1 and 320 deep, speed share 1.000, blocks 320 deep: 0 of 24
+W1 share of the quickest walk to the nearest calm area that runs up or down, in px, speed share 1.000, blocks 368 deep: least 0.04, median 0.23, mean 0.34, most 0.90
+W1 cities whose nearest calm area is another one than at share 1 and 320 deep, speed share 1.000, blocks 368 deep: 5 of 24
+W1 share of the quickest walk to the nearest calm area that runs up or down, in px, speed share 1.000, blocks 416 deep: least 0.05, median 0.25, mean 0.33, most 0.91
+W1 cities whose nearest calm area is another one than at share 1 and 320 deep, speed share 1.000, blocks 416 deep: 6 of 24
+W1 share of the quickest walk to the nearest calm area that runs up or down, in px, speed share 0.800, blocks 320 deep: least 0.04, median 0.21, mean 0.31, most 0.90
+W1 cities whose nearest calm area is another one than at share 1 and 320 deep, speed share 0.800, blocks 320 deep: 6 of 24
+W1 share of the quickest walk to the nearest calm area that runs up or down, in px, speed share 0.800, blocks 368 deep: least 0.04, median 0.16, mean 0.29, most 0.90
+W1 cities whose nearest calm area is another one than at share 1 and 320 deep, speed share 0.800, blocks 368 deep: 7 of 24
+W1 share of the quickest walk to the nearest calm area that runs up or down, in px, speed share 0.800, blocks 416 deep: least 0.05, median 0.16, mean 0.30, most 0.91
+W1 cities whose nearest calm area is another one than at share 1 and 320 deep, speed share 0.800, blocks 416 deep: 7 of 24
+W1 share of the quickest walk to the nearest calm area that runs up or down, in px, speed share 0.643, blocks 320 deep: least 0.04, median 0.15, mean 0.28, most 0.90
+W1 cities whose nearest calm area is another one than at share 1 and 320 deep, speed share 0.643, blocks 320 deep: 7 of 24
+W1 share of the quickest walk to the nearest calm area that runs up or down, in px, speed share 0.643, blocks 368 deep: least 0.04, median 0.16, mean 0.27, most 0.90
+W1 cities whose nearest calm area is another one than at share 1 and 320 deep, speed share 0.643, blocks 368 deep: 8 of 24
+W1 share of the quickest walk to the nearest calm area that runs up or down, in px, speed share 0.643, blocks 416 deep: least 0.05, median 0.16, mean 0.28, most 0.91
+W1 cities whose nearest calm area is another one than at share 1 and 320 deep, speed share 0.643, blocks 416 deep: 8 of 24
+-- snowy_ferret_walks.gd                  76654 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/snowy_ferret_walks.gd. Not a green build.
+
+real	1m25.053s
+user	1m20.688s
+sys	0m1.731s

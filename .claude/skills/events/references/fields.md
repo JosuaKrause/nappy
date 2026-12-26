@@ -42,9 +42,16 @@ convoy, are sent ahead of her by the director (`EventDef.is_sent_ahead()`) and d
 **`obstructs_within()` is not a decision.** If it stands still and it is drawn, it is solid at half
 its silhouette.
 
-**`pavement_side` usually is not one either** — `ANY` is right for most rows. A kerb
-(`AT_THE_KERB`) is for what parks at the road's edge, a van or a skip; a wall
-(`AGAINST_THE_BUILDING`) is for what belongs to a frontage, a lorry backing in or a poster crew.
+**`pavement_side` usually is not one either** — `ANY` is right for most rows. `PARKED` is for a vehicle or a
+skip standing on a sidewalk, which it stands across so that she cannot pass; a kerb (`AT_THE_KERB`) is for a
+small thing at the road's edge that leaves her the lane beside it; a wall (`AGAINST_THE_BUILDING`) is for what
+belongs to a frontage, a lorry backing in or a poster crew.
+
+**A row standing still on a sidewalk leaves her no lane of it, or says that it does.** Where its body stands across
+the sidewalk, and the strip it leaves on either side, is `SidewalkStance`'s for every street width, never worked out
+again beside it. `EventDef.validate()` refuses an object or a vehicle that leaves 28px on one kind of street and
+does not call `EventDraft.leaves_a_lane()`, and one that calls it and leaves less; change the body or the lane it
+wants, not the check. `tests/test_sidewalk_is_shut.gd` finds the row by the rules and walks her at it.
 
 **`departs_at` is only a decision for a stationary event with a `duration`.** Anything mobile
 already leaves at its own speed, and anything without a duration never ends.

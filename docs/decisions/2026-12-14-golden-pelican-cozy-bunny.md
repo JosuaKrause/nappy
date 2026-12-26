@@ -1,0 +1,15 @@
+# golden-pelican — A route's cell is one band of the streets' lattice · 2026-12-15
+
+A step of the signed plan for real-size vehicles on streets sized to them (`docs/todo/2026-12-14-golden-pelican/plan.md`, section 3.2), on the streets' layout as one object (the record golden-pelican-busy-rabbit). Nothing she sees changes. It is there because the streets running up the screen get seven tiles wide: a route cell was two tiles by two, counted from the map's corner, and on a street of seven such a cell lies half on the sidewalk and half on the road, which the search for her routes cannot stand.
+
+**Built** (#2386). `RouteCells`, one per map and handed out by `CityMap.route_cells()`, cuts the map along the lattice's bands: across a street of seven the cells are 2, 3 and 2 tiles wide, across one of six 2, 2 and 2, across a block of eight four of 2. A junction's box is three cells by three on any lattice. `ReachabilityGrid` takes cells of any size, one node for each piece of a cell whose walkable tiles touch. `ReachabilityGrid.CELL` and five copies of its arithmetic are gone.
+
+**Nothing changed, and how that was seen.** On 48 cities, all 14 days and the escapes, the grid's nodes and edges, the floods, the route trees cell by cell, the corridors, the closures and the seals print the same lines before and after (`tests/probes/route_fingerprint.gd`). On both lattices the grid's flood answers what the tile by tile walk answers on every tile of 12 cities, and the route tree's suite runs on streets of seven and six as well. The grid takes as long to build as before, and a flood about a third less (`tests/probes/route_grid_cost.gd`).
+
+**Alleys** need no new rule for their place: 1,020 of 1,020 in 40 seeds start on a cell's boundary and are one cell wide, on both lattices, since an even offset from the lot is one from the block's edge. The plan's corrected sentence says so.
+
+**Choices of the builder, open to overturn.** A block with an odd side ends in one cell of three tiles; no block has one. The map holds the cells and not the grid, since some readers have no grid. One case of the route tree's suite is pinned to another roll (191, not 87), since 87 sets its situation up on the game's lattice alone.
+
+**Left for the step that widens the streets**, in the plan's section 13: the growth of a route's tree draws its next step among the pairs of touching tiles, so on a road of three it steps over a three-tile edge 3 times for every 2 over a two-tile one. Drawing among the cells instead would have changed every route of today's cities.
+
+**Rejected.** Keeping cells of two tiles counted from the map's corner, which the Opus planner proposed: the grid still answers as the tile by tile walk does, but the route tree rests on cells that are wholly sidewalk or wholly road, and its suite fails on a street of seven with them (`docs/evidence/golden-pelican-plans-2026-12-15/probes-fable/route_tree_at_7.out.txt`). Both planners settled on the bands (`discussion/r1-fable.md` there).

@@ -43,21 +43,26 @@ func run(t: TestRunner) -> void:
 		_test_a_catch_by_the_vans_man_is_lost_to_the_van,
 		_test_the_instance_behind_a_crying_loss_landed_the_most,
 		_test_an_event_waits_until_she_is_near_it,
-		_test_a_row_held_live_in_an_area_stays_until_it_is_let_go,
 		_test_an_ambient_group_answers_the_ground_it_stands_on,
 		_test_an_event_that_has_run_does_not_run_again,
 		_test_an_ambient_row_that_has_run_stays_spent,
 		_test_a_running_event_comes_back_where_it_got_to,
 		_test_a_streamed_pursuer_resumes_the_chase,
+		_test_none_comes_on_ground_it_stays_off,
+		_test_she_is_chased_while_one_sent_at_her_is_near,
+		_test_one_let_go_of_for_a_fresh_one_ends_its_charge_once,
 		_test_a_walk_starts_with_nobody_told_where_she_is,
 		_test_a_row_warned_down_her_line_arrives_at_its_own_intensity,
 		_test_the_first_dog_of_the_run_day_is_the_lesson,
 		_test_a_moved_guard_keeps_what_he_is_in_the_middle_of,
+		_test_what_stands_outside_the_plan_is_told,
 		_test_a_recipes_bodies_are_in_its_way_on,
 		_test_a_recipes_walk_sites_on_the_ground_it_is_handed,
 		_test_a_siting_is_told_by_the_walks_own_spec_whether_it_keeps_the_main_road_open,
 		_test_a_recipes_walk_sites_over_the_tree_and_locations_it_is_handed,
 		_test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight,
+		_test_every_rows_body_is_answered_over_the_box_its_row_and_stance_give,
+		_test_a_barrier_is_answered_where_it_stands_once_its_guard_has_left,
 		_test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_wholly_in_it,
 		_test_what_she_can_see_is_taken_from_the_place_the_view_focus_answers,
 	]
@@ -72,6 +77,7 @@ func run(t: TestRunner) -> void:
 		_test_a_waiting_row_stands_outside_its_trigger_at_the_spawn_target,
 		_test_the_walk_is_handed_the_ground_the_dawn_made,
 		_test_what_is_sited_on_her_walk_asks_the_ground_the_walk_carries,
+		_test_the_bodies_on_a_stretch_are_those_a_walked_day_has_there,
 	]
 	for test in on_the_generated_map:
 		_stage = Rig.build_stage(t)
@@ -194,18 +200,17 @@ func _test_a_recipes_bodies_are_in_its_way_on(t: TestRunner) -> void:
 	var nothing: Array[EventPlan] = []
 	events.start_recipe(nothing, DaySpec.for_day(day), day, Vector2.ZERO)
 	var patrol := Shipped.rows().by_id("police_patrol").as_sent_ahead()
-	var period := CityMap.period()
 	var tile := float(Tuning.TILE_SIZE)
-	var boxes := (map.size_in_tiles().x - Tuning.STREET_WIDTH) / period + 1
+	var boxes := Lattices.game().streets_before(map.size_in_tiles() - Vector2i.ONE) + Vector2i.ONE
 	var at := Vector2.INF
 	var beyond := Vector2.INF
 	var far_edge := 0.0
-	for row in range(1, boxes - 1):
-		for column in range(0, boxes - 3):
-			var lane := CrowdLanes.lane_centre(row, CrowdLanes.road_lane(false, 1.0))
-			var from := Vector2((column * period + Tuning.STREET_WIDTH + 2.5) * tile, lane)
+	for row in range(1, boxes.y - 1):
+		for column in range(0, boxes.x - 3):
+			var lane := CrowdLanes.lane_centre(Lattices.across(), row, CrowdLanes.road_lane(Lattices.across(), 1.0))
+			var from := Vector2((Lattices.up().end_of(column) + 2.5) * tile, lane)
 			var leg := events.way_on().next_leg(patrol, from, Vector2.RIGHT, Vector2.INF)
-			far_edge = ((column + 1) * period + Tuning.STREET_WIDTH) * tile
+			far_edge = Lattices.up().end_px(column + 1)
 			if leg.size() == 2 and is_equal_approx(leg[1].x, far_edge):
 				at = from
 				beyond = Vector2(far_edge + 4.5 * tile, lane)
@@ -384,8 +389,8 @@ func _test_the_summary_names_what_the_day_planned(t: TestRunner) -> void:
 func _a_dog_walker_laid_in_the_world(others: Array[EventPlan] = []) -> EventPlan:
 	var map := _stage.map()
 	var size := map.size_in_tiles()
-	for y in range(Tuning.STREET_WIDTH, size.y - Tuning.STREET_WIDTH):
-		for x in range(Tuning.STREET_WIDTH, size.x - Tuning.STREET_WIDTH):
+	for y in range(Lattices.across().width(), size.y - Lattices.across().width()):
+		for x in range(Lattices.up().width(), size.x - Lattices.up().width()):
 			var tile := Vector2i(x, y)
 			var inward := map.pavement_inward(tile)
 			if inward == Vector2i.ZERO:
@@ -604,8 +609,166 @@ func _test_the_bubbles_are_answered_a_body_on_a_stretch_and_the_doors_in_sight(t
 	events.use_player(null)
 	rig.free()
 
+## **The box `bodies_on()` answers from, whose size the row and the stance keep, is the one they give now**, for every
+## row of the catalogue, cold and hot: the disc of `solid_reach()` round where its body stands, or a parked vehicle's
+## own rectangle, both worked out anew here from the row's pieces and the stance's. Each row is stood on a sidewalk of a
+## street running up the screen and of one running across, then moved to the other (`move_extra()`), and answers for a
+## stretch just inside each side of that box.
+##
+## **It does not say the box covers a body**: the car accident, the burnt-out car, the reversing lorry and the repair van
+## have solid parts outside it, on which nothing is asked (docs/decisions/2026-12-25-sunny-ibis-spotted-bunny.md).
+func _test_every_rows_body_is_answered_over_the_box_its_row_and_stance_give(t: TestRunner) -> void:
+	var events := _stage.events()
+	var map := _stage.map()
+	var up := CrowdLanes.arterial_pavement(map)
+	var across := _a_sidewalk_across(map)
+	var rows: Array[EventDef] = []
+	for def in CatalogueRows.every():
+		rows.append(def)
+		var hot := Shipped.rows().heated(def, Tuning.RESISTANCE_GOAL)
+		if hot != def:
+			rows.append(hot)
+	var asked := 0
+	var missed := PackedStringArray()
+	for def in rows:
+		for places: Array in [[up, across], [across, up]]:
+			var from: Vector2 = places[0]
+			var to: Vector2 = places[1]
+			var body := events.spawn_extra(def.on_the_street_at(from), from)
+			for moved: bool in [false, true]:
+				if moved:
+					events.move_extra(body, to)
+				var ground := _the_box_worked_out_anew(body)
+				if not body.is_solid() or not ground.has_area():
+					continue
+				var middle := ground.get_center()
+				var half := ground.size * 0.5 - Vector2(0.25, 0.25)
+				for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+					asked += 1
+					var here := Rect2(middle + side * half - Vector2(0.2, 0.2), Vector2(0.4, 0.4))
+					if not events.bodies_on(here).has(body):
+						missed.append("%s on the %s side" % [def.id(), side])
+			events.retire(body)
+	t.check(asked > rows.size(), "there were sides of boxes to ask (%d of %d rows)" % [asked, rows.size()])
+	t.check(missed.is_empty(), "every row is answered for over the box its row and stance give: %s" % [
+			", ".join(missed)])
+
+## The box `instance`'s row and the way it stands give its body, worked out from their pieces rather than read off what
+## either keeps: a parked vehicle's first piece as a rectangle on the screen, and for any other body the furthest of its
+## row's pieces each way from where it stands (all it closes, for what shuts its street from house to house).
+static func _the_box_worked_out_anew(instance: EventInstance) -> Rect2:
+	var body := instance.row().body()
+	if body.stands_on_its_ground():
+		var piece := instance.stance().pieces()[0]
+		var half := piece.ground_shape().rect_half_extents()
+		if absf(piece.axis().y) > absf(piece.axis().x):
+			half = Vector2(half.y, half.x)
+		return Rect2(piece.center() - half, half * 2.0)
+	var reach := 0.0
+	if body.obstructs_within() > 0.0:
+		if body.loops_as() != &"":
+			reach = body.obstructs_within()
+		else:
+			for piece: BodyPiece in body.pieces():
+				reach = maxf(reach, piece.reach())
+	return Rect2(instance.body_position(), Vector2.ZERO).grow(reach)
+
+## **A roadblock whose guard has gone after her is answered where its barrier stands, not where he is**: the event's own
+## place goes with him (`EventBarrierPost`) and the body stays, so the box is asked round where the body is.
+func _test_a_barrier_is_answered_where_it_stands_once_its_guard_has_left(t: TestRunner) -> void:
+	var events := _stage.events()
+	var at := CrowdLanes.arterial_pavement(_stage.map())
+	var hot := Shipped.rows().heated(Shipped.rows().by_id("roadblock"), Tuning.RESISTANCE_GOAL).on_the_street_at(at)
+	var her := at + Vector2(0.0, hot.notice_within() - 10.0)
+	var rig := Rig.walker(t, _stage, her)
+	var guard := events.spawn_extra(hot, at)
+	var post := guard.body_position()
+	var box := guard.solid_box()
+	# She walks away up the street as he comes, until he is well outside the barrier's box.
+	for step in 900:
+		if guard.global_position.distance_to(post) > box.size.y * 0.5 + 16.0:
+			break
+		if not guard.is_telegraphing() and not guard.is_waiting():
+			rig.global_position += Vector2(0.0, Tuning.WALK_SPEED * STEP)
+		events.step_the_encounters(STEP)
+	var away := guard.global_position.distance_to(post)
+	t.check(away > box.size.y * 0.5 + 16.0 and guard.body_position().is_equal_approx(post),
+			"he has left the barrier, which stands where it was built (%.0fpx away)" % away)
+	var small := Vector2(4.0, 4.0)
+	t.check(events.bodies_on(Rect2(post - small * 0.5, small)).has(guard), "the barrier is answered where it stands")
+	t.check(not events.bodies_on(Rect2(guard.global_position - small * 0.5, small)).has(guard),
+			"and nothing is answered where its guard has got to")
+	events.retire(guard)
+	events.use_player(null)
+	rig.free()
+
+## The middle of a sidewalk tile of a street running across the screen, near the middle of `map`.
+static func _a_sidewalk_across(map: CityMap) -> Vector2:
+	var middle := map.size_in_tiles() / 2
+	for dy in range(0, middle.y):
+		var tile := Vector2i(middle.x, middle.y + dy)
+		if map.street_runs_along(tile) == Vector2i.RIGHT and map.tile_at(tile) == GameEnums.TileType.SIDEWALK:
+			return map.tile_to_world(tile)
+	return Vector2.INF
+
+## **The bubble's question has one answer however it is reached**: along a walk of day 9, with what streams in and
+## goes, `bodies_on()` answers for stretches round her and at every body what asking each event in turn whether it is
+## there, solid and on the stretch answers, its box worked out anew from its row and the way it stands.
+func _test_the_bodies_on_a_stretch_are_those_a_walked_day_has_there(t: TestRunner) -> void:
+	var events := _stage.events()
+	var day := 9
+	Rig.start(_stage, day)
+	events.stream_within(Tuning.EVENT_STREAM_RADIUS)
+	var route := Rig.longest_route_out(_stage, day)
+	var rig := Rig.walker(t, _stage, route[0])
+	var stride := 24.0
+	var next := 0
+	var asked := 0
+	var found := 0
+	var differ := PackedStringArray()
+	for step in 300:
+		while next < route.size() and route[next].distance_to(rig.global_position) <= stride:
+			next += 1
+		if next >= route.size():
+			break
+		var heading := (route[next] - rig.global_position).normalized()
+		rig.velocity = heading * Tuning.WALK_SPEED
+		rig.global_position += heading * stride
+		events.step_what_is_ahead(stride / Tuning.WALK_SPEED)
+		events.step_the_encounters(stride / Tuning.WALK_SPEED)
+		for stretch in _stretches_to_ask(events, rig.global_position):
+			var there: Array[EventInstance] = []
+			for instance in events.instances():
+				if instance.is_gone() or not instance.is_solid():
+					continue
+				if stretch.intersects(_the_box_worked_out_anew(instance)):
+					there.append(instance)
+			asked += 1
+			found += there.size()
+			if events.bodies_on(stretch) != there:
+				differ.append("step %d %s" % [step, stretch])
+	t.check(asked > 1000 and found > 300, "the walk asked and met bodies (%d asked, %d met)" % [asked, found])
+	t.check(differ.is_empty(), "every stretch is answered the same: %s" % [", ".join(differ.slice(0, 5))])
+	events.use_player(null)
+	rig.free()
+
+## The four stretches ahead of her the turn-back bubble asks, one for each way she may face, and a small one over each
+## side of every body in the world.
+static func _stretches_to_ask(events: EventManager, her: Vector2) -> Array[Rect2]:
+	var radius := Tuning.PLAYER_BODY_RADIUS
+	var depth := TurnBackWatcher.DEPTH
+	var stretches: Array[Rect2] = [
+		Rect2(her.x, her.y - radius, depth, radius * 2.0), Rect2(her.x - depth, her.y - radius, depth, radius * 2.0),
+		Rect2(her.x - radius, her.y, radius * 2.0, depth), Rect2(her.x - radius, her.y - depth, radius * 2.0, depth),
+	]
+	for instance in events.instances():
+		var box := instance.solid_box()
+		for point: Vector2 in [box.position, box.end]:
+			stretches.append(Rect2(point - Vector2(2.0, 2.0), Vector2(4.0, 4.0)))
+	return stretches
+
 ## **What a thought about a thing in sight asks of the events**: the rows with a picture any part of which is in
-## her view (`rows_in_sight()`), whether the whole of a row's box is (`sees_the_whole_of()`), the solid bodies whose
+## her view (`rows_in_sight()`), whether the whole of a row's box is (`sees_plainly()`), the solid bodies whose
 ## centre stands on a stretch, never one that only reaches it (`bodies_centred_on()`), and of a live row what its field
 ## is at the top of its beat at a point (`loudest_at()`).
 func _test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_wholly_in_it(t: TestRunner) -> void:
@@ -617,7 +780,20 @@ func _test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_who
 	var cyclist := events.spawn_extra(Shipped.rows().by_id("cyclist"), her + Vector2(0.0, 64.0))
 	events.visible_view().look(VisibleView.around(her, null).camera_view(), null)
 	t.check(events.rows_in_sight().has(hut), "a row with a picture in her view is in sight")
-	t.check(events.sees_the_whole_of(hut), "and its box is wholly in it")
+	t.check(events.sees_plainly(hut) and events.sees_half_of(hut), "and its box is wholly in it")
+	var box := hut.drawn_rect()
+	var half := Tuning.VIEW_HALF_EXTENT
+	events.visible_view().look(Rect2(Vector2(box.position.x + 1.0, her.y - half.y), half * 2.0), null)
+	t.check(events.rows_in_sight().has(hut) and not events.sees_plainly(hut) and events.sees_half_of(hut),
+			"one pixel past the picture's edge she does not see it plainly, though most of it is in view")
+	events.visible_view().look(Rect2(Vector2(box.end.x - 2.0, her.y - half.y), half * 2.0), null)
+	t.check(events.rows_in_sight().has(hut) and not events.sees_plainly(hut) and not events.sees_half_of(hut),
+			"and a sliver at the edge is not half of it")
+	events.visible_view().look(VisibleView.around(her, null).camera_view(), null)
+	hut.visible = false
+	t.check(not events.sees_plainly(hut) and not events.sees_half_of(hut),
+			"one that is not drawn (inside a checkpoint's hut) is not seen, wherever it stands")
+	hut.visible = true
 	var stretch := Rect2(hut.body_position() - Vector2(8.0, 8.0), Vector2(16.0, 16.0))
 	var centred := events.bodies_centred_on(stretch)
 	t.check(centred.size() == 1 and centred[0] == hut, "the hut's centre is on the stretch it stands on")
@@ -627,7 +803,7 @@ func _test_the_things_in_sight_are_the_rows_with_a_picture_in_view_and_a_box_who
 	t.check(cyclist.loudest_at(cyclist.body_position()) > 0.0 and cyclist.loudest_at(her + Vector2(5000.0, 0.0)) == 0.0,
 			"a row with a field is loud at its own feet and silent far off")
 	events.visible_view().look(VisibleView.around(her + Vector2(5000.0, 5000.0), null).camera_view(), null)
-	t.check(not events.rows_in_sight().has(hut) and not events.sees_the_whole_of(hut),
+	t.check(not events.rows_in_sight().has(hut) and not events.sees_plainly(hut),
 			"and out of her view it is neither in sight nor wholly seen")
 	events.retire(hut)
 	events.retire(cyclist)
@@ -719,37 +895,6 @@ func _test_an_event_waits_until_she_is_near_it(t: TestRunner) -> void:
 			% [Tuning.EVENT_STREAM_RADIUS, _widest_field()]
 			+ "never already on top of her when it appears")
 
-## **A row held live inside an area is in the world wherever she is, and only that row's plan inside
-## it** (`EventManager.keep_live_within()`, for the opening shot's view of a park she is not at): a
-## row of another kind standing beside it, and the same row elsewhere, stay out until she is near,
-## and once it is let go of (`let_go_of_within()`) streaming is by her again.
-func _test_a_row_held_live_in_an_area_stays_until_it_is_let_go(t: TestRunner) -> void:
-	_stage.events().stream_within(Tuning.EVENT_STREAM_RADIUS)
-	var at := CrowdLanes.arterial_pavement(_stage.map())
-	var area := Rect2(at - Vector2(60.0, 60.0), Vector2(400.0, 120.0))
-	var held := EventPlan.new(Shipped.rows().by_id("squirrels"), at)
-	var beside := EventPlan.new(Shipped.rows().by_id("burning_building"), at + Vector2(200.0, 0.0))
-	var elsewhere := EventPlan.new(Shipped.rows().by_id("squirrels"),
-			at + Vector2(0.0, Tuning.EVENT_STREAM_RADIUS * 1.5))
-	var away := at - Vector2(Tuning.EVENT_STREAM_RADIUS * 4.0, 0.0)
-	_stage.events().start_recipe([beside, held, elsewhere] as Array[EventPlan], DaySpec.for_day(1),
-			1, away)
-	t.check(not held.is_in_the_world() and not beside.is_in_the_world(),
-			"she is far from all three, so none is in the world")
-	var live := _stage.events().keep_live_within("squirrels", area)
-	t.check(live != null and held.is_in_the_world() and _live(held) == live,
-			"holding the row in the area puts its plan there in the world now")
-	t.check(not beside.is_in_the_world() and not elsewhere.is_in_the_world(),
-			"and nothing else: not another row beside it, not the row elsewhere")
-	_stage.events().stream_around(away)
-	t.check(held.is_in_the_world() and _live(held) == live,
-			"it stays while she is far away, the very instance")
-	t.check(_stage.events().keep_live_within("burning_building", Rect2(at + Vector2(900.0, 900.0),
-			Vector2.ONE)) == null, "an area with none of the row in it holds nothing")
-	_stage.events().let_go_of_within("squirrels", area)
-	_stage.events().stream_around(away)
-	t.check(not held.is_in_the_world(), "let go of, it goes out as she is beyond its radius")
-
 ## **The ground the day's ambient animals stand on** in an asked-for area is a rect round each flock of
 ## an ambient row (the squirrels) standing in it and round nothing else: a flock outside the area, a
 ## one-body ambient row (a playground) and a one-shot stand on none, which is what the city keeps the
@@ -771,7 +916,7 @@ func _test_an_ambient_group_answers_the_ground_it_stands_on(t: TestRunner) -> vo
 		return
 	t.check(ground[0].has_point(at + Vector2(spread, 0.0)) and ground[0].has_point(at - Vector2(0.0, spread)),
 			"it takes in the whole of the group's spread round its middle")
-	t.check(not ground[0].has_point(at + Vector2(spread + EventManager.AMBIENT_ROOM + 2.0, 0.0)),
+	t.check(not ground[0].has_point(at + Vector2(spread + EventPlan.AMBIENT_ROOM + 2.0, 0.0)),
 			"and goes no further than the animals' pictures")
 
 func _widest_field() -> float:
@@ -951,7 +1096,9 @@ func _test_a_day_started_through_the_manager_is_planned_on_its_streets(t: TestRu
 ## hand is deterministic where waiting for the scheduler to place one on some day would not be.
 func _test_a_streamed_pursuer_resumes_the_chase(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("alley_robbery")
-	var plan := EventPlan.new(def, Vector2(500.0, 500.0))
+	# On the sidewalk at a corner of the second junction's box, open ground she is seen across.
+	var corner := Vector2(Lattices.up().start_of(1) + 1, Lattices.across().start_of(1) + 1)
+	var plan := EventPlan.new(def, Lattices.px_at(corner + Vector2(0.5, 0.5)))
 	_stage.events().stream_within(Tuning.EVENT_STREAM_RADIUS)
 	_stage.events().start_recipe([plan] as Array[EventPlan], DaySpec.for_day(1), 1,
 			plan.placed_at())
@@ -983,6 +1130,120 @@ func _test_a_streamed_pursuer_resumes_the_chase(t: TestRunner) -> void:
 				"streamed back in through EventManager it is still chasing, not waiting")
 		t.close_to(_live(plan).save().noticed_at(), noticed_at_before,
 				"and the notice kept the start it was carried with rather than restarting at it", 0.05)
+
+## **An explosion outside does not come on ground it stays off** (`EventPlan.stay_off()`): the first,
+## falling due there, comes its stated wait after she has left it, where she then is; a later one is left
+## out, also with the place the last one came at near her; and the next is at its own time.
+func _test_none_comes_on_ground_it_stays_off(t: TestRunner) -> void:
+	const FIRST := 0.2
+	# Longer than one lasts with its wait, so the next is never held up by the one before it.
+	const EVERY := 6.0
+	const AFTER := 0.5
+	const ON_IT := 1.0
+	const BACK_ON_IT := 5.0
+	const OFF_AGAIN := 7.0
+	var here := CrowdLanes.arterial_pavement(_stage.map())
+	var her := _her_at(t, here)
+	var row := Shipped.rows().explosion_outside()
+	var bang := EventPlan.new(row, Vector2.INF)
+	bang.come_where_she_stands()
+	bang.come_first_in(FIRST)
+	bang.come_again_every(EVERY)
+	bang.arrive_aged(row.telegraphs_for())
+	bang.stay_off(Rect2(here, Vector2.ZERO).grow(50.0), AFTER)
+	_stage.events().start_recipe([bang] as Array[EventPlan], DaySpec.for_day(1), 1, here)
+	var step := 1.0 / Engine.physics_ticks_per_second
+	var came: Array[float] = []
+	var at: Array[Vector2] = []
+	var seen := {"last": 0}
+	var watch := func(ticks: int) -> bool:
+		if is_equal_approx(ticks * step, ON_IT) or is_equal_approx(ticks * step, OFF_AGAIN):
+			her.global_position = here + Vector2(0.0, 200.0)
+		elif is_equal_approx(ticks * step, BACK_ON_IT):
+			her.global_position = here
+		var live := _stage.events().event_of(bang)
+		if live != null and live.get_instance_id() != seen["last"]:
+			seen["last"] = live.get_instance_id()
+			came.append(ticks * step)
+			at.append(live.global_position)
+		return false
+	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(FIRST + 2.0 * EVERY + 0.5), PhysicsTicks.FASTER, watch)
+	t.check(came.size() == 2, "two come in the time, the first and the third (%s)" % [came])
+	if came.size() == 2:
+		t.check(came[0] >= ON_IT + AFTER and came[0] < ON_IT + AFTER + 0.2 and at[0] == her.global_position,
+				"the first %.1fs after she has left the ground, where she is by then (at %.2fs)" % [AFTER, came[0]])
+		t.close_to(came[1], FIRST + 2.0 * EVERY, "and the third at its own time", 0.1)
+	_stage.events().use_player(null)
+	her.free()
+
+## **She is chased while one sent at her from out of her sight is near enough to be watched**
+## (`EventManager.is_chased()`): the masked man running at her, and nobody once she is far from him, as
+## through a door, or once he is gone.
+func _test_she_is_chased_while_one_sent_at_her_is_near(t: TestRunner) -> void:
+	var here := CrowdLanes.arterial_pavement(_stage.map())
+	var her := _her_at(t, here)
+	_stage.events().start_recipe([] as Array[EventPlan], DaySpec.for_day(1), 1, here)
+	t.check(not _stage.events().is_chased(), "with nobody in the world she is not chased")
+	var row := Shipped.rows().by_id("masked_pursuer")
+	var man := _stage.events().spawn_warned(row,
+			PackedVector2Array([here + Vector2(0.0, 200.0), here + Vector2(0.0, -200.0)]))
+	t.check(_stage.events().is_chased(), "the masked man running at her is after her")
+	her.global_position = here + Vector2(0.0, 200.0 + man.out_of_sight_beyond() + 10.0)
+	t.check(not _stage.events().is_chased(), "out of reach of being watched, he is not")
+	her.global_position = here
+	_stage.events().retire(man)
+	t.check(not _stage.events().is_chased(), "nor once he is over")
+	_stage.events().use_player(null)
+	her.free()
+
+## **One let go of so that a fresh one may come ends its charge once** (`EventStreaming.let_go_of_the_last()`):
+## her second step onto the ground that sends the masked man takes the first out of the world, his charge
+## counted outlasted and never again, and the second's is still running, cut short as the walk ends.
+func _test_one_let_go_of_for_a_fresh_one_ends_its_charge_once(t: TestRunner) -> void:
+	var here := CrowdLanes.arterial_pavement(_stage.map())
+	var beside := here + Vector2(0.0, Tuning.TILE_SIZE)
+	var row := Shipped.rows().by_id("masked_pursuer")
+	var start := here + Vector2(0.0, row.out_of_sight_beyond() + 400.0)
+	var plan := EventPlan.new(row, start, PackedVector2Array([start, start + Vector2(0.0, 300.0)]))
+	plan.come_whenever_she_steps_on(Rect2(here, Vector2.ZERO).grow(Tuning.TILE_SIZE * 0.5))
+	var counted: Array[String] = []
+	var began := func(_id: String) -> void: counted.append("chased")
+	var ended := func(_id: String, _shaken_off: bool) -> void: counted.append("outlasted")
+	var cut_short := func(_id: String) -> void: counted.append("cut short")
+	EventBus.pursuit_began.connect(began)
+	EventBus.pursuit_ended.connect(ended)
+	EventBus.pursuit_cut_short.connect(cut_short)
+	var her := _her_at(t, beside)
+	_stage.events().start_recipe([plan] as Array[EventPlan], DaySpec.for_day(1), 1, here)
+	await PhysicsTicks.pass_ticks(t, 1)
+	var men: Array[EventInstance] = []
+	for _time in 2:
+		her.global_position = here
+		# His badge is up alone first, and he comes as it has run.
+		await PhysicsTicks.pass_ticks(t, PhysicsTicks.ticks_for(row.warned_for()) + 2)
+		men.append(_stage.events().event_of(plan))
+		her.global_position = beside
+		await PhysicsTicks.pass_ticks(t, 2)
+	t.check(men[1] != null and men[1] != men[0], "her second step sends a fresh one")
+	t.check(counted == (["chased", "outlasted", "chased"] as Array[String]),
+			"the first's charge has ended once, outlasted (%s)" % [counted])
+	_stage.events().stand_down()
+	t.check(counted == (["chased", "outlasted", "chased", "cut short"] as Array[String]),
+			"and the walk's end cuts short only the second's (%s)" % [counted])
+	EventBus.pursuit_began.disconnect(began)
+	EventBus.pursuit_ended.disconnect(ended)
+	EventBus.pursuit_cut_short.disconnect(cut_short)
+	_stage.events().use_player(null)
+	her.free()
+
+## A stand-in for her at `at`, handed to the stage's manager: it asks only where she is.
+func _her_at(t: TestRunner, at: Vector2) -> Node2D:
+	var her := Node2D.new()
+	her.add_to_group("player")
+	t.add_child(her)
+	her.global_position = at
+	_stage.events().use_player(her)
+	return her
 
 ## **A row warned of down her line is created with its telegraph spent, at its own intensity from
 ## its first frame.** *(2026-09-20: "unleashed dog still has too little influence -- needs to be more
@@ -1135,9 +1396,9 @@ func _live(plan: EventPlan) -> EventInstance:
 ## sidewalk and steps out onto the carriageway and back:
 ##
 ## - **the badge is up with nothing in the world**, for no more than `Tuning.WARNING_ALONE_MAX`;
-## - **the badge holds still**: its place keeps the same offset from her every frame, so it moves
-##   only with her own walking and never jumps to another piece of ground;
-## - **he is created once his second is up, on a sidewalk, wholly out of sight, with his telegraph
+## - **the badge holds still**: its place keeps the same offset up the street from her every frame, on the
+##   sidewalk he comes down, so it moves only with her own walking and never jumps to another piece of ground;
+## - **he is created once his second is up, on a sidewalk, at a place wholly out of her sight, with his telegraph
 ##   spent**, and he comes into sight as soon as he moves — or, where the ground just out of sight is
 ##   a cross street's carriageway and his sidewalk is beyond it, as soon as he has ridden that far —
 ##   which takes the badge down.
@@ -1181,9 +1442,11 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 	edge.setup(manager, player)
 	manager.visible_view().look(VisibleView.around(her, null).camera_view(), null)
 	var created: Array[EventInstance] = []
-	var where := func(at: Vector2) -> Vector2:
-		return PendingWarning.down_her_line(map, def, at, Vector2.UP, VisibleView.around(at, null))
+	var placed: Array[Vector2] = []
+	var where := PendingWarning.kept_down_her_line(map, def, Vector2.UP,
+			func() -> VisibleView: return VisibleView.around(player.global_position, null))
 	var arrive := func(place: Vector2, at: Vector2) -> bool:
+		placed.append(place)
 		var path := PendingWarning.route_down_her_line(map, place, at, Vector2.UP)
 		# Created as the game's own arrival creates him (`EventSpawner.spawn_warned()`), so he is
 		# in the manager's own list and the edge measures him as it does the game's own badge.
@@ -1191,6 +1454,8 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 		return true
 	var warning := manager.warn_first(def, her, where, arrive)
 	t.check(warning != null, "the cyclist's warning goes up on the sidewalk she is walking")
+	if warning:
+		warning.keep_to_the_line(Vector2.UP)
 	if not warning:
 		manager.free()
 		holder.free()
@@ -1219,7 +1484,7 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 			walked["came_at"] = walked["elapsed"]
 			return true
 		walked["looked"] += 1
-		if not (warning.points_at() - from).is_equal_approx(offset):
+		if not warning.points_at().is_equal_approx(Vector2(her.x, from.y) + offset):
 			walked["jumped"] += 1
 		# North up the sidewalk, then a stride out onto the carriageway and back.
 		var step := Vector2.UP
@@ -1241,18 +1506,19 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 	var jumped: int = walked["jumped"]
 	var came_at: float = walked["came_at"]
 	t.check(looked > 0 and jumped == 0,
-			"it was watched (%d frames) and its place kept its offset from her every frame (%d not)"
+			"it was watched (%d frames) and its place kept its offset up the street from her every frame (%d not)"
 			% [looked, jumped])
 	t.check(created.size() == 1 and came_at <= Tuning.WARNING_ALONE_MAX + 2.0 * STEP,
 			"he is created once his %.2fs badge is over (%.2fs)" % [def.warned_for(), came_at])
 	if created.size() == 1:
 		var bike := created[0]
 		var view := VisibleView.around(her, null)
-		t.check(ground.has(map.tile_at(map.world_to_tile(bike.global_position))),
-				"on a sidewalk")
+		# Where he is created, before the step of the same frame that starts him onto the screen: from the last
+		# pixels of a sidewalk that step takes him onto the crosswalk he rides over to her.
+		t.check(ground.has(map.tile_at(map.world_to_tile(placed[0]))), "on a sidewalk")
 		t.check(SpawnSiting.is_out_of_sight(view, EventFootprints.footprint_of(def), her,
-				bike.global_position),
-				"wholly out of sight the frame he exists")
+				placed[0]),
+				"at a place wholly out of sight the frame he exists (%s, now %s)" % [placed[0], bike.global_position])
 		t.check(not bike.is_telegraphing(), "with his telegraph already spent, so he can end the day")
 		# He rides on under the manager's own ticks, she standing where she was left.
 		var seen := {"since": 0.0, "into_sight": INF, "gone": INF}
@@ -1319,9 +1585,9 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 		probe_edge.free()
 	t.check(measured >= 2, "the cyclist was walked on both axes (%d)" % measured)
 
-## **A parked engine closes no street.** The engine parks on the carriageway's near tile across from
-## the fire (`CityMap.kerb_across_from()`), its body a capsule along the street. On drawn streets, at
-## every such kerb tried, every tile the body overlaps at all is blocked, and the street it stands in
+## **A parked engine closes no street.** The engine parks on the road before the fire
+## (`RoadsToAFront.stops_for()`), its body a capsule along the street. On drawn streets, at
+## every such place tried, every tile the body overlaps at all is blocked, and the street it stands in
 ## counts as closed unless a way along it past the body is left inside its own corridor. The same check
 ## run with a body the street's whole width finds the street closed, which is what shows it can fail.
 ## Not closing a street is the part of the route-redundancy guarantee (the **city** skill: distinct routes
@@ -1334,15 +1600,13 @@ func _test_a_parked_body_closes_no_street(t: TestRunner) -> void:
 	var truck := Shipped.rows().by_id("fire_truck").ground_shape()
 	var closed := _streets_closed(map, kerbs, truck)
 	t.check(closed == 0, "with the parked engine's tiles blocked, no street is closed (%d)" % closed)
-	var street := float(Tuning.STREET_WIDTH * Tuning.TILE_SIZE)
+	var street := Lattices.game().widest_street_px()
 	var wide := _streets_closed(map, kerbs, GroundShape.segment(truck.spine_half_length(), street))
 	t.check(wide > 0, "and a body the street's whole width closes the street it stands in (%d of %d kerbs)"
 			% [wide, kerbs.size()])
 
-## The kerbs a summoned engine can park at on `map`, as `[park, along]`: the carriageway tile
-## against the kerb across from every sidewalk tile beside a carriageway
-## (`CityMap.kerb_across_from()`, the same tile from either sidewalk tile of a kerb), sampled across
-## the map, and the street's own axis there.
+## The places a summoned engine can park at on `map`, as `[park, along]`: before the sidewalk tiles beside a road
+## (`EngineStop.beside()`), sampled across the map, and the street's own axis there.
 func _kerbs(map: CityMap) -> Array[Array]:
 	var kerbs: Array[Array] = []
 	var tile_count := map.size_in_tiles().x * map.size_in_tiles().y
@@ -1352,7 +1616,7 @@ func _kerbs(map: CityMap) -> Array[Array]:
 		var inward := map.pavement_inward(tile)
 		if inward == Vector2i.ZERO:
 			continue
-		var park := map.kerb_across_from(map.tile_to_world(tile))
+		var park := EngineStop.beside(map, map.tile_to_world(tile))
 		if park == Vector2.INF or not Tile.is_road(map.tile_type_at_world(park)):
 			continue
 		kerbs.append([park, Vector2(absf(float(inward.y)), absf(float(inward.x)))])
@@ -1398,7 +1662,8 @@ func _passes(map: CityMap, at: Vector2, along: Vector2, body: GroundShape,
 	var vertical := along.y > 0.5
 	var tile := map.world_to_tile(at)
 	var cross := tile.x if vertical else tile.y
-	var first := cross - CityMap.corridor_offset(cross)
+	var street := Lattices.game().streets(vertical)
+	var first := cross - street.offset_at(cross)
 	var down := tile.y if vertical else tile.x
 	var span := ceili((body.spine_half_length() + body.rounding_radius())
 			/ float(Tuning.TILE_SIZE)) + 2
@@ -1408,7 +1673,7 @@ func _passes(map: CityMap, at: Vector2, along: Vector2, body: GroundShape,
 		return map.in_bounds(at_tile) and map.is_walkable(at_tile) and not blocked.has(at_tile)
 	var seen := {}
 	var queue: Array[Vector2i] = []
-	for c in range(first, first + Tuning.STREET_WIDTH):
+	for c in range(first, first + street.width()):
 		var start: Vector2i = make.call(down - span, c)
 		if open.call(start):
 			seen[start] = true
@@ -1425,7 +1690,7 @@ func _passes(map: CityMap, at: Vector2, along: Vector2, body: GroundShape,
 			var a_next := next.y if vertical else next.x
 			var c_next := next.x if vertical else next.y
 			if a_next < down - span or a_next > down + span or c_next < first \
-					or c_next >= first + Tuning.STREET_WIDTH:
+					or c_next >= first + street.width():
 				continue
 			if seen.has(next) or not open.call(next):
 				continue
@@ -1449,3 +1714,18 @@ func _test_every_pursuer_sent_from_off_screen_is_warned_first(t: TestRunner) -> 
 				"'%s' is warned first, its badge alone %.2fs, at most %.2fs"
 				% [def.id(), warned.warned_for(), Tuning.WARNING_ALONE_MAX])
 	t.check(sent >= 3, "the dog and the resistance's two are among them (%d)" % sent)
+
+## Who is told where a row comes to stand is told of one outside the day's plan too, as it is made and as it is moved, and
+## of none that walks: the robber beside a chalk mark has his ground, and a dog walker sent ahead of her takes none.
+func _test_what_stands_outside_the_plan_is_told(t: TestRunner) -> void:
+	var events := _stage.events()
+	var told: Array[EventPlan] = []
+	events.use_row_listener(func(plan: EventPlan) -> void: told.append(plan))
+	var at := CrowdLanes.arterial_pavement(_stage.map())
+	var robber := events.spawn_extra(Shipped.rows().mark_guard(), at)
+	t.check(told.size() == 1 and told[0].standing_ground().is_within(at, 0.0), "the robber beside a mark has his ground")
+	events.move_extra(robber, at + Vector2(0.0, 32.0))
+	t.check(told.size() == 2 and told[1].standing_ground().is_within(at + Vector2(0.0, 32.0), 0.0), "and has it where he is moved to")
+	events.spawn_extra(Shipped.rows().by_id("dog_walker"), at, PackedVector2Array([at, at + Vector2(0.0, 64.0)]))
+	t.check(told.size() == 2, "who walks takes none")
+	events.retire(robber)

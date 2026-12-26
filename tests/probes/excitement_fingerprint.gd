@@ -55,7 +55,7 @@ func _a_day(t: TestRunner, seed_value: int, day: int) -> int:
 	var city: City = RunCity.new_city(CITY_SCENE)
 	run.header().set_day(day)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(seed_value), _builder(t))
+	RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()), _builder(t))
 	run.attempt_spend().block_arcs().begin_day(city.map().plans_by_block(), day)
 	city.start_day(run.attempt_spend().block_arcs(), day, run.calendar().day_rng(day,
 			"closures"), spec)
@@ -81,7 +81,7 @@ func _the_escape_city(t: TestRunner, seed_value: int) -> int:
 	var city: City = RunCity.new_city(CITY_SCENE)
 	run.header().set_day(day)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(seed_value), _builder(t))
+	RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()), _builder(t))
 	run.attempt_spend().block_arcs().begin_day(city.map().plans_by_block(), day)
 	city.start_day(run.attempt_spend().block_arcs(), day, run.calendar().day_rng(day,
 			"closures"), spec)

@@ -8,7 +8,7 @@ func _errors(result: Dictionary) -> Array[String]:
 
 func _recipe() -> Dictionary:
 	return {"version": 1, "name": "construction check", "seed": 7,
-			"extent": {"scope": "full"}, "city": {"context_seed": 1917501},
+			"extent": {"scope": "full"}, "city": {"context_seed": 1917503},
 			"anchors": {"start": "doorstep"}, "setup": {}, "playback": {}}
 
 func run(t: TestRunner) -> void:
@@ -59,14 +59,14 @@ func run(t: TestRunner) -> void:
 	t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(), pinned)).is_empty(),
 			"changed context refuses ineligible station/dead-end pins instead of moving them")
 	input["typo"] = true
-	t.check(not SceneRecipe.validate(input).is_empty(), "unknown top-level data is rejected")
+	t.check(not SceneRecipe.validate(input, Lattices.game()).is_empty(), "unknown top-level data is rejected")
 	input.erase("typo")
 	var city: Dictionary = input.city
 	city["tiles"] = []
-	t.check(not SceneRecipe.validate(input).is_empty(), "post-generation tile patches are unsupported")
+	t.check(not SceneRecipe.validate(input, Lattices.game()).is_empty(), "post-generation tile patches are unsupported")
 	city.erase("tiles")
 	input.version = 99
-	t.check(not SceneRecipe.validate(input).is_empty(), "unsupported versions fail before construction")
+	t.check(not SceneRecipe.validate(input, Lattices.game()).is_empty(), "unsupported versions fail before construction")
 	input.version = 1
 	input.classification = "fixture"
 	input.expected_violations = ["city.guarantee:imaginary failure"]
@@ -83,7 +83,8 @@ func run(t: TestRunner) -> void:
 	t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(), input)).is_empty(),
 			"home street cannot become an authored dead end")
 	city.erase("dead_ends")
-	input.extent = {"scope": "bounded", "bounds": [112, 0, 34, 56]}
+	input.city.power_station = {"blocks": [8, 1, 2, 1], "door_block": [8, 1]}
+	input.extent = {"scope": "bounded", "bounds": [136, 0, 41, 72]}
 	input.anchors = {"door": "power_station_door"}
 	var bounded := RecipeCityBuilder.build(Shipped.rows(), input)
 	t.check(_errors(bounded).is_empty(), "bounded context retains whole footprints: %s" % [bounded.errors])
@@ -99,18 +100,18 @@ func run(t: TestRunner) -> void:
 ## is listed under `trees`, the shared placement source, never under `props`.
 func _test_the_stretch_schema(t: TestRunner) -> void:
 	var data: Dictionary = SceneRecipe.load_file(
-			"res://scene-recipes/task-07-package.json").data
+			"res://scene-recipes/task-07-package.json", Lattices.game()).data
 	var bare := data.duplicate(true)
 	bare.erase("stretch")
-	t.check("\n".join(SceneRecipe.validate(bare)).contains("come together"),
+	t.check("\n".join(SceneRecipe.validate(bare, Lattices.game())).contains("come together"),
 			"a stretch scope needs its stretch")
 	var walled := data.duplicate(true)
 	walled.stretch.tiles["building"] = [[0, 0, 0]]
-	t.check("\n".join(SceneRecipe.validate(walled)).contains("not a walkable tile type"),
+	t.check("\n".join(SceneRecipe.validate(walled, Lattices.game())).contains("not a walkable tile type"),
 			"a stretch lists ground, never a building tile")
 	var prop := data.duplicate(true)
 	(prop.stretch.props as Array).append({"kind": "street_tree", "at": [0, 0]})
-	t.check("\n".join(SceneRecipe.validate(prop)).contains("stretch.props"),
+	t.check("\n".join(SceneRecipe.validate(prop, Lattices.game())).contains("stretch.props"),
 			"a street tree is listed under trees, the shared placement source")
 
 func _test_station_pins(t: TestRunner) -> void:
@@ -125,16 +126,20 @@ func _test_station_pins(t: TestRunner) -> void:
 	input.city.power_station.door_block = [7, 1]
 	t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(), input)).is_empty(),
 			"a door outside the station pair is refused without choosing another door")
-	input.city.power_station = {"blocks": [2, 1, 2, 1], "door_block": [2, 1]}
+	# A pair of another city, whose blocks there may hold it.
+	input.city.context_seed = 1917501
+	input.city.power_station = {"blocks": [1, 2, 2, 1], "door_block": [1, 2]}
 	accepted = RecipeCityBuilder.build(Shipped.rows(), input)
 	t.check(_errors(accepted).is_empty(), "eligible authored pair overrides industrial preference: %s" % [accepted.errors])
 	if _errors(accepted).is_empty():
 		var map: CityMap = accepted.map
-		t.check(map.power_station_blocks() == Rect2i(2, 1, 2, 1),
+		t.check(map.power_station_blocks() == Rect2i(1, 2, 2, 1),
 				"explicit station footprint survives candidate ranking")
 
 func _test_fixture(t: TestRunner) -> void:
 	var input := _recipe()
+	# A city whose lots of two blocks may hold both parks.
+	input.city.context_seed = 1917501
 	input.city.lots = [
 		{"blocks": [1, 1, 2, 1], "purpose": "park"},
 		{"blocks": [8, 8, 2, 1], "purpose": "park"}]
@@ -159,9 +164,9 @@ func _test_malformed_file(t: TestRunner) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string("{\"version\":")
 	file.close()
-	t.check(not _errors(SceneRecipe.load_file(path)).is_empty(), "malformed JSON returns a diagnostic without engine errors")
+	t.check(not _errors(SceneRecipe.load_file(path, Lattices.game())).is_empty(), "malformed JSON returns a diagnostic without engine errors")
 	DirAccess.remove_absolute(path)
-	t.check(not _errors(SceneRecipe.load_file(path)).is_empty(), "missing file returns a diagnostic without engine errors")
+	t.check(not _errors(SceneRecipe.load_file(path, Lattices.game())).is_empty(), "missing file returns a diagnostic without engine errors")
 
 func _test_closures(t: TestRunner, map: CityMap) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -255,7 +260,7 @@ func _test_a_closure_must_fit_a_bounded_window(t: TestRunner, map: CityMap) -> v
 
 func _test_examples(t: TestRunner) -> void:
 	for side: String in ["hall", "yard"]:
-		var loaded := SceneRecipe.load_file("res://scene-recipes/power-station-%s.json" % side)
+		var loaded := SceneRecipe.load_file("res://scene-recipes/power-station-%s.json" % side, Lattices.game())
 		t.check(_errors(loaded).is_empty(), "%s example parses" % side)
 		var built := RecipeCityBuilder.build(Shipped.rows(), loaded.data)
 		t.check(_errors(built).is_empty(), "%s example is a possible normal scene: %s" % [side, built.errors])

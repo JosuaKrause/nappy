@@ -29,7 +29,7 @@ const GRAIN := 16.0
 
 func run(t: TestRunner) -> void:
 	for city_seed in SEEDS:
-		var map := CityGenerator.generate(city_seed)
+		var map := CityGenerator.generate(city_seed, Lattices.game())
 		var run := RunCity.started_run(city_seed)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)

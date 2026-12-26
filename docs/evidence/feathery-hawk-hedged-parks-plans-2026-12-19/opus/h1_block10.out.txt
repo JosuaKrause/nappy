@@ -1,0 +1,65 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+H1 block 10, 16 seeds, days 1-14
+H1 census COURTYARD 1x1                            24
+H1 census COURTYARD 2x2                            16
+H1 census FOREST 1x1                               10
+H1 census FOREST 1x2                               2
+H1 census FOREST 2x1                               1
+H1 census FOREST 2x2                               6
+H1 census PARK 1x1                                 6
+H1 census PARK 1x1 swing                           7
+H1 census PARK 1x1 tutorial                        26
+H1 census PARK 1x1 tutorial swing                  6
+H1 census PARK 1x2 swing                           1
+H1 census PARK 2x2                                 3
+H1 census PARK 2x2 swing                           2
+H1 census QUIET_SQUARE 1x1                         16
+H1 census QUIET_SQUARE 1x2                         2
+H1 census QUIET_SQUARE 2x1                         2
+H1 census QUIET_SQUARE 2x2                         6
+H1 parks of one block that are neither a tutorial's nor the swing's, per city: n 16 mean 1.0 median 1 p90 2 max 3  [3, 0, 1, 0, 0, 1, 2, 1, 2, 1, 1, 1, 0, 1, 1, 1]
+H1 == open
+H1   tree: areas 1036, with no branch 0 (of 154 hedged: 0), second route 658, probes grown again through another park 0
+H1   cells of a route to such a park: n 305 mean 87.1 median 66 p90 170 max 292
+H1   fresh calm areas reached under the day's closures, wall and seals: n 168 mean 6.1 median 6 p90 9 max 10; days with fewer than 2: 3
+H1   days such a park is the nearest fresh calm area from her door: 31 of 168
+H1   closures 312, seal bodies 43603
+H1   door to such a park, tiles, empty streets: n 154 mean 85.2 median 83 p90 113 max 128
+H1   door to such a park, tiles, the day's streets: n 154 mean 88.3 median 83 p90 128 max 144; never reached 0
+H1   from a corner of the block into it, tiles, empty streets: n 616 mean 2.0 median 2 p90 2 max 2
+H1   worst corner less best corner: n 154 mean 0.0 median 0 p90 0 max 0
+H1   from a corner into it, the day's streets: n 616 mean 2.0 median 2 p90 2 max 2; over 40 or never 0
+H1   steps lost by walking to the nearest corner first: n 154 mean 0.0 median 0 p90 0 max 0; none lost 154; over 40 or never 0
+H1   ways in that lead home by themselves: {  }
+H1 == cor2opp
+H1   tree: areas 1036, with no branch 0 (of 154 hedged: 0), second route 650, probes grown again through another park 0
+H1   cells of a route to such a park: n 298 mean 98.3 median 82 p90 186 max 338
+H1   fresh calm areas reached under the day's closures, wall and seals: n 168 mean 6.1 median 6 p90 9 max 10; days with fewer than 2: 3
+H1   days such a park is the nearest fresh calm area from her door: 28 of 168
+H1   closures 312, seal bodies 43276
+H1   door to such a park, tiles, empty streets: n 154 mean 88.6 median 84 p90 120 max 136
+H1   door to such a park, tiles, the day's streets: n 154 mean 90.7 median 85 p90 123 max 165; never reached 0
+H1   from a corner of the block into it, tiles, empty streets: n 616 mean 6.0 median 10 p90 10 max 10
+H1   worst corner less best corner: n 154 mean 8.0 median 8 p90 8 max 8
+H1   from a corner into it, the day's streets: n 587 mean 6.1 median 2 p90 10 max 31; over 40 or never 29
+H1   steps lost by walking to the nearest corner first: n 147 mean 0.2 median 0 p90 0 max 7; none lost 142; over 40 or never 7
+H1   ways in that lead home by themselves: { 2: 154 }
+H1 == cor2adj
+H1   tree: areas 1036, with no branch 0 (of 154 hedged: 0), second route 649, probes grown again through another park 0
+H1   cells of a route to such a park: n 296 mean 97.2 median 72 p90 192 max 354
+H1   fresh calm areas reached under the day's closures, wall and seals: n 168 mean 6.1 median 6 p90 9 max 10; days with fewer than 2: 3
+H1   days such a park is the nearest fresh calm area from her door: 25 of 168
+H1   closures 312, seal bodies 43346
+H1   door to such a park, tiles, empty streets: n 154 mean 87.0 median 83 p90 113 max 128
+H1   door to such a park, tiles, the day's streets: n 154 mean 90.5 median 83 p90 127 max 138; never reached 0
+H1   from a corner of the block into it, tiles, empty streets: n 616 mean 6.0 median 10 p90 10 max 10
+H1   worst corner less best corner: n 154 mean 8.0 median 8 p90 8 max 8
+H1   from a corner into it, the day's streets: n 559 mean 6.8 median 2 p90 16 max 39; over 40 or never 57
+H1   steps lost by walking to the nearest corner first: n 147 mean 0.2 median 0 p90 0 max 11; none lost 142; over 40 or never 7
+H1   ways in that lead home by themselves: { 2: 154 }
+-- h1_ways_in.gd                        1022666 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/h1_ways_in.gd. Not a green build.

@@ -29,20 +29,22 @@ var _centre := Vector2.ZERO:
 			_centre = _map.world_size() * 0.5 if _city_view and _map else at
 			radius = maxf(_map.world_size().x, _map.world_size().y) * 0.5 \
 					if _city_view and _map else _grown_for(at)
+			_find_the_inside()
 			return
 		_centre = _stretch_box.get_center()
 		radius = maxf(_stretch_box.size.x, _stretch_box.size.y) * 0.5 + Tuning.TILE_SIZE
+		_find_the_inside()
 ## Half-extent of the box. Read by everything that places or recycles an agent; never set from
 ## outside, because it is a function of where the centre is.
 var radius := Tuning.CROWD_FIELD_RADIUS
-## The view a seating is narrowed to and how far a car drives before it is seen there
-## (`seat_within()`); empty when placements are over the whole box.
-var _seating_view := Rect2()
-var _seating_reach := 0.0
+## The ground of the box that lies on the map, a px short of every edge (`is_well_inside()`).
+var _inside := Rect2()
 var _map: CityMap
 ## A recipe's city overview simulates every visible street at the ordinary field density.
 ## The normal moving field remains the default, including after another day is started.
 var _city_view := false
+## Whether the box travels faster than anybody walks (`outrun_the_walkers()`).
+var _outruns_its_walkers := false
 ## Authored scenes may give every pedestrian corridor equal weight; cars keep the street hierarchy.
 var _uniform_walkers := false
 ## Where the camera is looking: the point the box is asked to centre on, which a stretch's box
@@ -74,6 +76,23 @@ func centre_point() -> Vector2:
 func half_extent() -> float:
 	return radius
 
+## Whether `at` is on the map and in the box by both axes, and off their very edges: nobody there has left the box, whichever
+## way they go (`LaneMover.step()`, which asks `_has_left_the_field()` of the others). The one look that answers for
+## nearly everybody on nearly every tick.
+func is_well_inside(at: Vector2) -> bool:
+	return _inside.has_point(at)
+
+## The ground `is_well_inside()` answers for.
+func well_inside() -> Rect2:
+	return _inside
+
+func _find_the_inside() -> void:
+	if _map == null:
+		return
+	var box := Rect2(_centre - Vector2(radius, radius), Vector2(radius, radius) * 2.0)
+	var land := box.intersection(Rect2(Vector2.ZERO, _map.world_size()))
+	_inside = land.grow(-1.0) if land.size.x > 2.0 and land.size.y > 2.0 else Rect2()
+
 ## Whether the box covers the whole city, as a recipe's overview asks.
 func is_city_view() -> bool:
 	return _city_view
@@ -89,6 +108,21 @@ func use_city_view(now: bool) -> void:
 ## Gives every pedestrian corridor equal weight, or the street hierarchy's.
 func use_uniform_walkers(now: bool) -> void:
 	_uniform_walkers = now
+
+## Says whether the box travels faster than anybody walks, as it does under day 1's opening shot: a walker
+## it leaves behind then waits for a street the box comes to (`StreetsComingIn`) instead of re-entering at
+## its edge, where nobody would reach the picture before it has moved on.
+func outrun_the_walkers(now: bool) -> void:
+	_outruns_its_walkers = now
+
+func outruns_its_walkers() -> bool:
+	return _outruns_its_walkers
+
+## Whether the box has left `at` behind: outside it by more than the width of a street, which is the room
+## a street half in the box keeps its walkers in.
+func has_left(at: Vector2) -> bool:
+	var off := (at - _centre).abs()
+	return maxf(off.x, off.y) > radius + _map.lattice().widest_street_px()
 
 ## Where a stretch's streets run into the void, as the places the crowd enters it.
 func ends_of_the_stretch() -> Array[Dictionary]:
@@ -125,6 +159,7 @@ func looking_at() -> Vector2:
 static func _stretch_ends_of(stretch_map: CityMap) -> Array[Dictionary]:
 	var ends: Array[Dictionary] = []
 	var seen := {}
+	var lattice := stretch_map.lattice()
 	for y in stretch_map.size_in_tiles().y:
 		for x in stretch_map.size_in_tiles().x:
 			var tile := Vector2i(x, y)
@@ -132,19 +167,20 @@ static func _stretch_ends_of(stretch_map: CityMap) -> Array[Dictionary]:
 				continue
 			for vertical: bool in [true, false]:
 				var cross: int = tile.x if vertical else tile.y
-				if CityMap.corridor_offset(cross) < 0:
+				if lattice.streets(vertical).offset_at(cross) < 0:
 					continue
 				var step := Vector2i.DOWN if vertical else Vector2i.RIGHT
+				var box := lattice.cross_streets(vertical).width()
 				for outward: int in [-1, 1]:
 					if not stretch_map.is_cut_off(tile + step * outward):
 						continue
 					var run := 0
-					while run <= Tuning.STREET_WIDTH and stretch_map.in_stretch(tile - step * outward * (run + 1)):
+					while run <= box and stretch_map.in_stretch(tile - step * outward * (run + 1)):
 						run += 1
-					if run < Tuning.STREET_WIDTH:
+					if run < box:
 						continue
 					var along: int = tile.y if vertical else tile.x
-					var corridor := CityMap.junction_index(cross)
+					var corridor := lattice.streets(vertical).index_at(cross)
 					var key := Vector4i(int(vertical), corridor, along, -outward)
 					if seen.has(key):
 						continue
@@ -192,36 +228,29 @@ func _city_area(at: Vector2, half: float) -> float:
 	return maxf(0.0, across) * maxf(0.0, down)
 
 ## The lowest and highest coordinate the box spans along an axis, clamped to the map. Agents
-## enter at one of these and leave at the other. While a seating is under way (`seat_within()`) the
-## stretch a seated car can reach the view from, where that meets the box.
+## enter at one of these and leave at the other.
 func along_bounds(vertical: bool) -> Vector2:
 	var extent := _map.world_size()
 	var here: float = _centre.y if vertical else _centre.x
 	var limit: float = extent.y if vertical else extent.x
-	var bounds := Vector2(maxf(0.0, here - radius), minf(limit, here + radius))
-	if not _seating_view.has_area():
-		return bounds
-	var from := (_seating_view.position.y if vertical else _seating_view.position.x) - _seating_reach
-	var to := (_seating_view.end.y if vertical else _seating_view.end.x) + _seating_reach
-	var seated := Vector2(maxf(bounds.x, from), minf(bounds.y, to))
-	return seated if seated.x < seated.y else bounds
+	return Vector2(maxf(0.0, here - radius), minf(limit, here + radius))
 
-## **Narrows the stretch a placement rolls along to what can reach `view`** (a car's seating for a view
-## that is elsewhere, `Crowd.seat_cars_for_the_shot()`): along each street, `view`'s own length grown
-## by `reach`, the farthest a car drives before it is seen. A placement rolled along the whole box
-## lands in a view that is a tenth of it only now and then, and seating by chance until one does is a
-## cost on a frame the player waits through. The street itself is still drawn from every one the box
-## holds, weighted as ever: narrowing the streets to the ones crossing the view as well leaves some
-## cities too few lanes to seat the pan's cars on. Ended by `end_seating()`; where the narrowing and
-## the box do not meet, the box stands.
-func seat_within(view: Rect2, reach: float) -> void:
-	_seating_view = view
-	_seating_reach = reach
+## The corridors of one axis some of whose width lies between two px across them, first and last; the first
+## past the last for none.
+func streets_between(vertical: bool, from: float, to: float) -> Vector2i:
+	var street := _map.lattice().streets(vertical)
+	# `index_at_px()` names the street before a block for a place in the block, which does not lie there.
+	var first := street.index_at_px(from)
+	if from >= street.end_px(first):
+		first += 1
+	var blocks: int = Tuning.CITY_BLOCKS.x if vertical else Tuning.CITY_BLOCKS.y
+	return Vector2i(maxi(first, 0), mini(street.index_at_px(to), CrowdLanes.corridor_count(blocks) - 1))
 
-## Ends `seat_within()`: placements are over the whole box again.
-func end_seating() -> void:
-	_seating_view = Rect2()
-	_seating_reach = 0.0
+## The corridors of one axis some of whose width lies in the box, first and last. `corridor_range()` also
+## names the one before a block the box's edge lies in, which is up to a block outside it.
+func corridors_in_the_box(vertical: bool) -> Vector2i:
+	var here: float = _centre.x if vertical else _centre.y
+	return streets_between(vertical, here - radius, here + radius)
 
 ## The corridors of one axis that the box overlaps, as an inclusive index range.
 ##
@@ -235,10 +264,14 @@ func end_seating() -> void:
 ## true is `_grown_for` — the range still clamps, and the box it clamps is now big enough that
 ## the streets left in it hold the population at the density they hold it at mid-map.
 func corridor_range(vertical: bool) -> Vector2i:
+	# The cross-axis coordinate is what picks a corridor: a vertical corridor is a range of x.
+	return corridor_range_round(vertical, _centre.x if vertical else _centre.y)
+
+## `corridor_range()` as it would be with the box centred on `here`, px across the corridors.
+func corridor_range_round(vertical: bool, here: float) -> Vector2i:
 	var blocks: int = Tuning.CITY_BLOCKS.x if vertical else Tuning.CITY_BLOCKS.y
 	var last := CrowdLanes.corridor_count(blocks) - 1
-	# The cross-axis coordinate is what picks a corridor: a vertical corridor is a range of x.
-	var here: float = _centre.x if vertical else _centre.y
-	var lo := floori((here - radius) / float(CityMap.period() * Tuning.TILE_SIZE))
-	var hi := floori((here + radius) / float(CityMap.period() * Tuning.TILE_SIZE))
+	var street := _map.lattice().streets(vertical)
+	var lo := street.index_at_px(here - radius)
+	var hi := street.index_at_px(here + radius)
 	return Vector2i(clampi(lo, 0, last), clampi(hi, 0, last))

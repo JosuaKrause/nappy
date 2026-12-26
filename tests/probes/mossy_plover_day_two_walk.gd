@@ -51,7 +51,7 @@ func _walk(t: TestRunner, seed_value: int) -> Dictionary:
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	RunCity.build(city, run, map)
 	var walks := TutorialWalks.on(city.map())
 	var first := walks.route_for(DaySpec.TutorialWalk.FIRST)
@@ -86,7 +86,7 @@ func _walk(t: TestRunner, seed_value: int) -> Dictionary:
 	player.add_child(baby)
 	baby.set_physics_process(false)
 	player.global_position = city.map().doorstep_world_position()
-	var follow := Rig.FollowCamera.new(camera, Rig.AS_IN_PLAY, Rig._smoothing_speed())
+	var follow := Rig.FollowCamera.new(camera, Rig.AS_IN_PLAY)
 	var peak := [0.0]
 	var tick := func() -> void:
 		RunCity.events(city).step_what_is_ahead(STEP)

@@ -16,7 +16,7 @@ func _diagnostics(result: Dictionary) -> Array[String]:
 func run(t: TestRunner) -> void:
 	var rig := Rig.new()
 	await rig.run_part(t, "field")
-	var data: Dictionary = SceneRecipe.load_file(SCENE).data
+	var data: Dictionary = SceneRecipe.load_file(SCENE, Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), data)
 	t.check(_diagnostics(built).is_empty(),
 			"day 7's stretch loads explicit context: %s" % [built.errors])
@@ -24,27 +24,7 @@ func run(t: TestRunner) -> void:
 		return
 	var map: CityMap = built.map
 	_test_the_crowd_enters_at_the_ends(t, map)
-	_test_a_seating_narrows_the_roll_to_what_reaches_the_view(t, map)
-
-## **A seating's rolls are drawn along the stretch of each street that can reach the view it seats for**
-## (`CrowdField.seat_within()`), not along the whole box, and the box is whole again once it ends; the
-## streets the roll draws from are the box's own throughout.
-func _test_a_seating_narrows_the_roll_to_what_reaches_the_view(t: TestRunner, map: CityMap) -> void:
-	var centre := map.world_size() * 0.5
-	var field := CrowdField.new(map, centre)
-	var box_across := field.corridor_range(true)
-	var box_along := field.along_bounds(true)
-	var view := Rect2(centre - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
-	var reach := 100.0
-	field.seat_within(view, reach)
-	var along := field.along_bounds(true)
-	t.check(along.is_equal_approx(Vector2(view.position.y - reach, view.end.y + reach)),
-			"a seating's stretch along a street is the view's, grown by what a car drives (%s)" % along)
-	t.check(along.y - along.x < box_along.y - box_along.x, "and it is narrower than the box's")
-	t.check(field.corridor_range(true) == box_across,
-			"the streets a seating draws from are the box's own (%s)" % field.corridor_range(true))
-	field.end_seating()
-	t.check(field.along_bounds(true) == box_along, "the whole box is the field's again once the seating ends")
+	_test_nobody_goes_on_by_a_plan_where_a_street_ends(t, map)
 
 func _test_the_crowd_enters_at_the_ends(t: TestRunner, map: CityMap) -> void:
 	var field := CrowdField.new(map, Vector2.ZERO)
@@ -56,14 +36,15 @@ func _test_the_crowd_enters_at_the_ends(t: TestRunner, map: CityMap) -> void:
 		var step := Vector2i.DOWN if end.vertical else Vector2i.RIGHT
 		var inward := step * int(end.direction)
 		var lane_end := false
-		for offset in Tuning.STREET_WIDTH:
-			var cross := int(end.corridor) * CityMap.period() + offset
+		var street := Lattices.game().streets(end.vertical)
+		for offset in street.width():
+			var cross := street.start_of(int(end.corridor)) + offset
 			var at := Vector2i(cross,
 					int(end.along)) if end.vertical else Vector2i(int(end.along), cross)
 			var run := 0
 			while map.in_stretch(at + inward * run):
 				run += 1
-			lane_end = lane_end or (map.is_cut_off(at - inward) and run > Tuning.STREET_WIDTH)
+			lane_end = lane_end or (map.is_cut_off(at - inward) and run > Lattices.game().cross_streets(end.vertical).width())
 		sound = sound and lane_end
 	t.check(sound,
 			"each end is a lane end with void beyond it and more than a junction behind it")
@@ -72,3 +53,38 @@ func _test_the_crowd_enters_at_the_ends(t: TestRunner, map: CityMap) -> void:
 	t.check(field.has_stretch() and field.looking_at() == looking
 			and field.centre_point() != looking,
 			"the field stays over the whole stretch while the camera moves")
+
+## **Nobody walks off the end of a stretch by a plan** (`LanePlan`), which knows of no such end: whoever is on one as the
+## field becomes the stretch takes a whole step next, and none is laid from then on.
+func _test_nobody_goes_on_by_a_plan_where_a_street_ends(t: TestRunner, map: CityMap) -> void:
+	var world := WorldContext.new()
+	t.add_child(world)
+	var crowd := Crowd.new()
+	world.add_child(crowd)
+	crowd.equip(ElsewhereView.new(), CrowdTiming.new(), null)
+	crowd.setup(Shipped.rows(), world, map, TrafficSignals.new(map), DayStreets.new())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	crowd.start_day(1, rng, map.world_size() * 0.5)
+	var on_a_plan := func() -> int:
+		return crowd.agents().filter(func(agent: CrowdAgent) -> bool: return agent.is_on_a_plan()).size()
+	for _tick in 30:
+		crowd.step(1.0 / 60.0)
+	var before: int = on_a_plan.call()
+	crowd.use_stretch()
+	var after: int = on_a_plan.call()
+	for _tick in 30:
+		crowd.step(1.0 / 60.0)
+		after += on_a_plan.call() as int
+	t.check(before > 0 and after == 0, "on a stretch nobody goes on by a plan (%d did before it was one, %d after)" % [before, after])
+	world.free()
+
+## A picture that shows none of the city.
+class ElsewhereView extends CrowdView:
+	## Overrides CrowdView.drawn_box.
+	func drawn_box() -> Rect2:
+		return Rect2(-5000.0, -5000.0, 640.0, 360.0)
+
+	## Overrides CrowdView.camera_square.
+	func camera_square() -> Rect2:
+		return drawn_box()

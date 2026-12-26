@@ -1,0 +1,98 @@
+== streets, periods, the map (11 by 11 blocks, a street on every side)
+today   block 256 px; street up 64+64+64 = 192; across 64+64+64 = 192; period along a street across 448 px, 4.87 s; along one up 448 px, 4.87 s; map 5120 by 5120 px
+signed  block 320 px; street up 64+96+64 = 224; across 64+64+64 = 192; period along a street across 544 px, 5.91 s; along one up 512 px, 5.57 s; map 6208 by 5824 px
+here    block 320 px; street up 80+128+80 = 288; across 72+96+72 = 240; period along a street across 608 px, 6.61 s; along one up 560 px, 6.09 s; map 6976 by 6400 px
+here against today: period across 1.357, up 1.250, mean 1.304
+here against signed: period across 1.118, up 1.094, mean 1.106
+
+== crossing, in seconds at 92 px/s
+today   the road of a street up 0.70, the whole street 2.09; the road of a street across 0.70, the whole street 2.09
+signed  the road of a street up 1.04, the whole street 2.43; the road of a street across 0.70, the whole street 2.09
+here    the road of a street up 1.39, the whole street 3.13; the road of a street across 1.04, the whole street 2.61
+
+== a calm zone of two by two blocks, corner to corner; the crowd's box of 1,600 px
+today   zone 996 px, 10.82 s; street in the box 11429 px
+signed  zone 1199 px, 13.04 s; street in the box 9706 px
+here    zone 1279 px, 13.90 s; street in the box 8782 px
+
+== the horn (road width x 2 / 92), its watch at 185 px/s, the lights (3 blocks' travel, twice)
+road 64: the horn owes 1.39 s; the fastest car covers 257 px in it
+road 96: the horn owes 2.09 s; the fastest car covers 386 px in it
+road 128: the horn owes 2.78 s; the fastest car covers 515 px in it
+today   junctions of the main road 448 px apart: cycle 17.1 s, the main road's green 8.1 s (47%), her longest wait to cross it 10.1 s
+signed  junctions of the main road 512 px apart: cycle 19.5 s, the main road's green 10.5 s (54%), her longest wait to cross it 12.5 s
+here    junctions of the main road 560 px apart: cycle 21.3 s, the main road's green 12.3 s (58%), her longest wait to cross it 14.3 s
+the amber: a car at 130 px/s that commits as it begins has its front half out of the box after
+  today: 1.88 s
+  signed: 1.90 s
+  here, a car of 3.5 m: 2.27 s
+  here, a car of 4.5 m: 2.33 s
+
+== parked: in the middle of 80 on a street up; on a street across 27 behind it and the rest of 72 in front
+vehicle | free each side, street up | deep as seen | behind, in front, street across | shut
+car, taxi (3.5 m)                    |  16.6 |  30.0 | 27,  15.0 | yes
+car at 4.5 m                         |  16.6 |  30.0 | 27,  15.0 | yes
+police car                           |  16.6 |  30.0 | 27,  15.0 | yes
+delivery van of 5.6 m, a tad wider   |  12.4 |  35.4 | 27,   9.6 | yes
+ice cream truck                      |  15.3 |  31.8 | 27,  13.2 | yes
+repair van                           |  14.9 |  32.3 | 27,  12.7 | yes
+fire truck                           |  13.4 |  34.2 | 27,  10.8 | yes
+unmarked van                         |  15.3 |  31.8 | 27,  13.2 | yes
+army truck                           |  15.3 |  31.8 | 27,  13.2 | yes
+a wreck lying across a street running across: 56.9 deep, more than 45: centered, 7.5 on each side
+the narrowest footprint that still shuts: wider than 24 on a street up; deeper than 17.0 as seen (26.4 on the ground) on a street across
+
+== driving: free on each side in its half of the road
+car, taxi (3.5 m)                    | street up, half 64:   8.6 | street across, half 48:   9.0
+car at 4.5 m                         | street up, half 64:   8.6 | street across, half 48:   9.0
+police car                           | street up, half 64:   8.6 | street across, half 48:   9.0
+delivery van of 5.6 m, a tad wider   | street up, half 64:   4.4 | street across, half 48:   6.3
+ice cream truck                      | street up, half 64:   7.3 | street across, half 48:   8.1
+repair van                           | street up, half 64:   6.9 | street across, half 48:   7.9
+fire truck                           | street up, half 64:   5.4 | street across, half 48:   6.9
+unmarked van                         | street up, half 64:   7.3 | street across, half 48:   8.1
+army truck                           | street up, half 64:   7.3 | street across, half 48:   8.1
+
+== the corner: a vehicle on the tile beside a junction, its middle 16 px from the box
+vehicle | on a street across: reaches into the corner, leaves of its 80 | on a street up: reaches, leaves of 72
+car, taxi (3.5 m)                    |  28.2,  51.8 |  12.5,  59.5
+car at 4.5 m                         |  40.2,  39.8 |  20.2,  51.8
+police car                           |  25.4,  54.6 |  10.6,  61.4
+delivery van of 5.6 m, a tad wider   |  54.0,  26.0  SHUT |  29.0,  43.0
+ice cream truck                      |  26.5,  53.5 |  11.4,  60.6
+repair van                           |  28.6,  51.4 |  12.7,  59.3
+fire truck                           |  39.6,  40.4 |  19.8,  52.2
+unmarked van                         |  27.7,  52.3 |  12.1,  59.9
+army truck                           |  37.2,  42.8 |  18.2,  53.8
+the longest that leaves her the corner from the first tile: 136 px on a street across, 187 on a street up; from the second tile 200 and 286
+
+== a lane's cars: a block and its box, less nothing, over a car's least gap (its length and a nose of 14)
+today   car of 3.5 m: along a street across 4.4, along one up 6.3
+today   car of 4.5 m: along a street across 3.5, along one up 5.2
+signed  car of 3.5 m: along a street across 5.3, along one up 7.2
+signed  car of 4.5 m: along a street across 4.3, along one up 5.9
+here    car of 3.5 m: along a street across 5.9, along one up 7.9
+here    car of 4.5 m: along a street across 4.8, along one up 6.5
+
+== tiles: a tile in a street is its band over its count
+road of 2 tiles: 64.0 wide on a street up, 48.0 deep on one across
+road of 3 tiles: 42.7 wide on a street up, 32.0 deep on one across
+road of 4 tiles: 32.0 wide on a street up, 24.0 deep on one across
+sidewalk of 2 tiles: 40 wide on a street up, 36 deep on one across
+
+== what else stands on a sidewalk (golden-pelican 5.2): free toward the curb / toward the house, she needs 28
+body | on 64 today or signed | on 80, street up | on 72, street across
+skip, disc 44 at the curb                      | -6 / 26 | -6 / 42 open | -6 / 34 open
+skip, in the middle                            | 10 / 10 | 18 / 18 | 14 / 14
+scaffolding, roadworks, hut, crater: 64 across | 0 / 0 | 8 / 8 | 4 / 4
+market stall 56                                | 4 / 4 | 12 / 12 | 8 / 8
+cafe tables 48                                 | 8 / 8 | 16 / 16 | 12 / 12
+burning building's front 60                    | 2 / 2 | 10 / 10 | 6 / 6
+steam vent, crater in a lane 32                | 16 / 16 | 24 / 24 | 20 / 20
+leaf blower's man, a solid person 22           | 21 / 21 | 29 / 29 open | 25 / 25
+food cart 28 at the curb (leaves a lane)       | 2 / 34 open | 2 / 50 open | 2 / 42 open
+poster crew 22 at the wall (leaves a lane)     | 37 / 5 open | 53 / 5 open | 45 / 5 open
+the truck backing in, 110.6 long across a sidewalk of 80, nose at the road's line: 30.6 inside the building's front (46.6 on 64)
+the far sidewalk's middle from her own sidewalk's middle: 168 px on a street across, 208 on one up (128 today; signed 128 and 160)
+the way across (from her curb to the middle of the lane against the far houses): 150 on a street across, 188 on one up (112 today)
+two lanes of a sidewalk apart: 36 and 40 px (32 today)

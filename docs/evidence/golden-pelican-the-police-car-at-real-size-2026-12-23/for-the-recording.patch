@@ -1,0 +1,165 @@
+diff --git a/src/city/city.gd b/src/city/city.gd
+index 7fea7fe6e..8f1f0e54f 100644
+--- a/src/city/city.gd
++++ b/src/city/city.gd
+@@ -1697,6 +1697,7 @@ func _dress_the_stretch() -> void:
+ ## Each is a `Prop` with a `GroundShape` for its shadow and no body, exactly as decorative as a
+ ## bollard.
+ func _place_garbage_sacks() -> void:
++	return
+ 	for entry in GarbageSacks.placed(_map, _day):
+ 		var sack := Prop.new()
+ 		sack.dress(_atlas, Prop.Kind.SACK_PILE if entry.pile else Prop.Kind.SACK)
+diff --git a/src/city/city_decals.gd b/src/city/city_decals.gd
+index fa61b5bdc..a54959ff9 100644
+--- a/src/city/city_decals.gd
++++ b/src/city/city_decals.gd
+@@ -56,6 +56,7 @@ func stream_in_chunks() -> void:
+ 	streamed = true
+ 
+ func set_placed(placed: Array[Litter.Placed]) -> void:
++	placed = []
+ 	_placed = placed
+ 	_refresh_chunks()
+ 	queue_redraw()
+diff --git a/src/dev/debug_mode_note.gd b/src/dev/debug_mode_note.gd
+index 1bb9ed2a1..0d07b4892 100644
+--- a/src/dev/debug_mode_note.gd
++++ b/src/dev/debug_mode_note.gd
+@@ -55,4 +55,5 @@ func _ready() -> void:
+ 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+ 	label.add_theme_constant_override("outline_size", 5)
+ 	label.add_theme_font_size_override("font_size", 14)
++	label.visible = false
+ 	add_child(label)
+diff --git a/src/dev/debug_readout.gd b/src/dev/debug_readout.gd
+index 8d4edbe7c..fbe3cb574 100644
+--- a/src/dev/debug_readout.gd
++++ b/src/dev/debug_readout.gd
+@@ -276,6 +276,7 @@ static func _graph_starts_on(spikes_requested: bool, layers: Array[int]) -> bool
+ ## The one place the label's visibility is set. It does not touch the graph: the graph's switch is
+ ## `6`, not `4`.
+ func _set_readout_visible(shown: bool) -> void:
++	shown = false
+ 	_status.visible = shown
+ 
+ # ----------------------------------------------------------------- the readout ---
+diff --git a/src/events/model/event_scheduler.gd b/src/events/model/event_scheduler.gd
+index b1b186d83..862a779e6 100644
+--- a/src/events/model/event_scheduler.gd
++++ b/src/events/model/event_scheduler.gd
+@@ -426,7 +426,7 @@ static func recipe_placement(def: EventDef, day: int, map: CityMap, builder: Pla
+ 	def = def.for_day(day)
+ 	var tile := map.world_to_tile(at)
+ 	if not map.tile_to_world(tile).is_equal_approx(at):
+-		why.append("%s is not at the middle of a tile" % def.id())
++		why.append("%s is not at the middle of a tile, which is %s" % [def.id(), map.tile_to_world(tile)])
+ 		return null
+ 	if locations == null:
+ 		locations = DayLocations.lay_out(map, corridor if corridor else Corridor.of(null))
+diff --git a/src/events/simulation/behaviours/event_investigation.gd b/src/events/simulation/behaviours/event_investigation.gd
+index a09742a84..4818da304 100644
+--- a/src/events/simulation/behaviours/event_investigation.gd
++++ b/src/events/simulation/behaviours/event_investigation.gd
+@@ -75,7 +75,29 @@ func take_its_car(car: EventCarDriving) -> void:
+ ## One tick: notice, stop and owe its men; wait for them; then drive its route again.
+ ##
+ ## Overrides EventBehaviour.step.
++## Seconds since its door began to open for its men, -1 before; and that way through it.
++var _door_for := -1.0
++var _through: VehicleDoor.Passage = null
++var _door := 0
++
++static func delta_of_a_tick() -> float:
++	return 1.0 / Engine.physics_ticks_per_second
++
++func door_shown() -> int:
++	return _door
++
++func _open_the_door(delta: float) -> void:
++	if _officers_owed <= 0 and _door_for < 0.0:
++		return
++	if _door_for < 0.0:
++		_through = VehicleDoor.of(EventDef.Look.POLICE_CAR, _figure.solid_axis()).passage()
++		_door_for = 0.0
++	else:
++		_door_for += delta
++	_door = _through.picture(_door_for)
++
+ func step(delta: float) -> void:
++	_open_the_door(delta)
+ 	_investigate()
+ 	if runs_its_route() and _course.moves() and _figure.walks().size() > 1:
+ 		_route.advance(delta)
+@@ -163,6 +185,8 @@ func all_back() -> bool:
+ 
+ ## How many men it has stopped for and still owes.
+ func officers_owed() -> int:
++	if _door_for < VehicleDoor.THROUGH_AFTER - delta_of_a_tick():
++		return 0
+ 	return _officers_owed if not _figure.is_gone() and not _figure.is_on_its_way_out() else 0
+ 
+ ## Takes one man `EventManager` put down at its door, so it stands until he is back; his event
+diff --git a/src/events/simulation/event_instance.gd b/src/events/simulation/event_instance.gd
+index 839226fb0..665a36f53 100644
+--- a/src/events/simulation/event_instance.gd
++++ b/src/events/simulation/event_instance.gd
+@@ -1813,6 +1813,13 @@ func field_shape() -> GroundShape:
+ func ground_shape() -> GroundShape:
+ 	return _def.ground_shape_along(solid_axis())
+ 
++func door_shown() -> int:
++	var investigation := _composed.investigation()
++	return investigation.door_shown() if investigation != null else 0
++
++func side_she_is_on() -> Vector2:
++	return _side_she_is_on()
++
+ ## The ground it covers at every heading, a car that drives (`EventDef.vehicle_ground()`); null for every other row.
+ func vehicle_ground() -> VehicleFootprint:
+ 	return _def.vehicle_ground()
+diff --git a/src/events/simulation/views/event_vehicle_look.gd b/src/events/simulation/views/event_vehicle_look.gd
+index 874179b86..5f982a447 100644
+--- a/src/events/simulation/views/event_vehicle_look.gd
++++ b/src/events/simulation/views/event_vehicle_look.gd
+@@ -134,6 +134,16 @@ func _draw_modelled_vehicle(canvas: CanvasItem) -> void:
+ 				Vector2(0.0, _ground_line()) - _modelled.ground_point_on_the_shadow())
+ 	_drawer.stand(canvas, _modelled.body(_view_sector), at)
+ 	_drawer.stand(canvas, _modelled.wheels(_view_sector, event.path_travelled()), at + back_down)
++	if event.door_shown() > 0:
++		var way: String = GroundShadow.WAYS[_view_sector]
++		var side := event.side_she_is_on()
++		var left := event.facing_now().orthogonal().dot(side) > 0.0
++		var body := _modelled.body(_view_sector)
++		for door in VehicleKit.of(&"police_car").doors(way):
++			if door.picture().contains("left") == left:
++				var size := EventPictures.native_size(body)
++				_drawer.paint(canvas, door.picture(), Rect2(at - Vector2(size.x * 0.5, size.y) + door.at(),
++						EventPictures.native_size(door.picture())))
+ 	var shining := _shining_on(canvas)
+ 	var lit: Array[Lit] = []
+ 	for lamp in shining:
+diff --git a/src/ui/hud.gd b/src/ui/hud.gd
+index a003f568d..8d8b3cd20 100644
+--- a/src/ui/hud.gd
++++ b/src/ui/hud.gd
+@@ -96,6 +96,7 @@ const _STATE_TEXT := {
+ }
+ 
+ func _ready() -> void:
++	_root.modulate.a = 0.0
+ 	ScreenOrientation.pin_to_design_box(_root)
+ 	_sleepiness.use_look(Texts.METER_SLEEPINESS, Color("4a5f9e"), Color("8fb4d9"))
+ 
+diff --git a/src/ui/touch_controls.gd b/src/ui/touch_controls.gd
+index 65a71c069..e7b7602fa 100644
+--- a/src/ui/touch_controls.gd
++++ b/src/ui/touch_controls.gd
+@@ -330,6 +330,7 @@ func _init() -> void:
+ 	set_meta(FrameTiming.DRAW_KIND_META, FrameTiming.Draw.OTHER)
+ 
+ func _ready() -> void:
++	modulate.a = 0.0
+ 	add_to_group(HelpText.CONTROLS_GROUP)
+ 	process_mode = Node.PROCESS_MODE_ALWAYS
+ 	mouse_filter = Control.MOUSE_FILTER_IGNORE

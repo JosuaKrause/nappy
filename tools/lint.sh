@@ -22,11 +22,15 @@
 # which are history and primary sources and are allowed to say what was true then, and
 # docs/evidence/README.md, whose job is filenames that embed hashes.
 #
-# Three checks read the code rather than a doc: every override of a project class carries its
+# Four checks read the code rather than a doc: every override of a project class carries its
 # `## Overrides Class.method.` line (tools/check_overrides.py); no street is closed, nor the closed
 # ground written, anywhere under src/ the closure planner does not reach
-# (tools/check_closure_writers.py); and no doc or code comment names a file under tests/ that does
-# not exist (tools/check_test_paths.py), which reads the governed docs but DECISIONS.md and the
+# (tools/check_closure_writers.py); none of the numbers the streets are laid out by is read anywhere but
+# in the street lattice (tools/check_lattice_readers.py); no place under src/ is turned into a tile, or a tile into a
+# place, by arithmetic on the tile's size anywhere but in the tile grid (tools/check_tile_arithmetic.py); no way is
+# measured in the screen's px where the ground rule should be asked (tools/check_ground_lengths.py); and no doc
+# or code comment names a file under
+# tests/ that does not exist (tools/check_test_paths.py), which reads the governed docs but DECISIONS.md and the
 # queue's and review list's files, and the comments of every .gd file under src/, tests/ and tools/.
 #
 # One check reads the governed docs for a path that is not there: every backticked token shaped like
@@ -42,8 +46,9 @@
 # GENERATION.md or manifest, the "N files" of a README's footprint line is the folder's count, a folder dated
 # 2026-12-12 or later names a commit in full (40 hex digits) in it; and no
 # file is over 1 MB as stored in a folder dated 2026-12-12 or later, or added or changed by the pull request
-# (evidence from before that day, archive/ and the loose files are left as they are, unless a pull request
-# rewrites one). It reads the folders from git, so a sparse checkout, where docs/evidence/ is absent, reads
+# (evidence from before that day, archive/ and the loose files are not swept, unless a pull request
+# rewrites one); and in a folder dated 2026-12-27 or later a picture or clip that is no WebP is named in the
+# README with its reason, a still is at most 300 KB and a clip at most 1 MB. It reads the folders from git, so a sparse checkout, where docs/evidence/ is absent, reads
 # the same as a full one; a clone that lacks the blobs (CI's gates job) sizes a pull request's changed files,
 # named by --base origin/$GITHUB_BASE_REF, and on a push to main the dated folders' files from GitHub's tree.
 #
@@ -96,13 +101,21 @@ tools/queue.sh --check), a README naming an item file that is gone and a queue l
 method of a project class carries its `## Overrides Class.method.` doc line and every such line is true
 (tools/check_overrides.py; run on a full lint and when a .gd file is named), that nothing under src/
 closes a street or writes the closed ground where the closure planner does not reach
-(tools/check_closure_writers.py; run on a full lint and when a .gd file under src/ is named), and
+(tools/check_closure_writers.py; run on a full lint and when a .gd file under src/ is named), that
+none of the numbers the city's streets are laid out by is read anywhere but in the street lattice
+(tools/check_lattice_readers.py; run on a full lint and when a .gd file is named), that
+no place under src/ is divided by a tile's size and floored and no tile's number multiplied by it anywhere but in the tile grid
+(tools/check_tile_arithmetic.py; run on a full lint and when a .gd file under src/ is named), that
+no way under src/ is measured in the screen's px where the ground rule should be asked
+(tools/check_ground_lengths.py; the same scope), and
 that no doc or .gd comment names a tests/ file that does not exist (tools/check_test_paths.py; on a
 full lint over everything it covers, else over the named files it covers), and that no governed doc
 names in backticks a path of this repository that does not exist (tools/check_doc_paths.py; the same scope), and that every
 evidence folder directly under docs/evidence/ dated on or after the day the README rule landed has a README or manifest and
 no README footprint line states a wrong file count and, from 2026-12-12 on, the README names a commit in full (40 hex digits) and no file is over 1 MB as stored in a folder dated 2026-12-12 or later or
-added or changed by the pull request, older evidence being left as it is (tools/check_evidence_folders.py;
+added or changed by the pull request, older evidence not being swept, and that in a folder dated 2026-12-27 or later
+a picture or clip that is no WebP is named in the README with its reason, a still is at most 300 KB and a clip at most 1 MB
+(tools/check_evidence_folders.py;
 on a full lint over all folders, else over the folders of the named files under docs/evidence/; in a pull request's CI run the
 sizes of the files it changed are read as well, where the clone lacks the blobs, and on a push to main the dated folders' files are sized from GitHub's tree), and that no committed doc names a path only one machine has (a /Users/<name>, /tmp/,
 /private/tmp/, /private/var/ or /var/folders/ path, $CLAUDE_JOB_DIR, or a file inside the git-ignored .claude/briefs/) in
@@ -539,6 +552,87 @@ lint_closure_writers() {
     fi
 }
 
+# None of the numbers the city's streets are laid out by is read anywhere but in the street lattice
+# (tools/check_lattice_readers.py, under the host's python3, reading src/, tests/ and tools/ as text).
+# It reads all three, so it runs on a full lint and when a `.gd` file under one of them is named.
+lint_lattice_readers() {
+    local f run=0 out status
+    [[ $# -eq 0 ]] && run=1
+    for f in "$@"; do
+        [[ "$f" == src/*.gd || "$f" == tests/*.gd || "$f" == tools/*.gd ]] && run=1
+    done
+    [[ "$run" -eq 0 ]] && return
+    if ! command -v python3 >/dev/null 2>&1; then
+        echo "tools/lint.sh: python3 is needed to check the lattice readers and was not found" >&2
+        hits=$((hits + 1))
+        return
+    fi
+    out="$(python3 tools/check_lattice_readers.py 2>&1)"
+    status=$?
+    if [[ "$status" -ne 0 ]]; then
+        while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
+            printf '%s\n' "$line"
+            # The script's own summary line is not a hit; each `path:line:` line is.
+            [[ "$line" == tools/check_lattice_readers.py:* ]] || hits=$((hits + 1))
+        done <<< "$out"
+    fi
+}
+
+# No place under src/ is turned into a tile, or a tile into a place, by arithmetic on the tile's size anywhere
+# but in the tile grid (tools/check_tile_arithmetic.py, under the host's python3, reading src/ as text), so it
+# runs on a full lint and when a `.gd` file under src/ is named.
+lint_tile_arithmetic() {
+    local f run=0 out status
+    [[ $# -eq 0 ]] && run=1
+    for f in "$@"; do
+        [[ "$f" == src/*.gd ]] && run=1
+    done
+    [[ "$run" -eq 0 ]] && return
+    if ! command -v python3 >/dev/null 2>&1; then
+        echo "tools/lint.sh: python3 is needed to check the tile arithmetic and was not found" >&2
+        hits=$((hits + 1))
+        return
+    fi
+    out="$(python3 tools/check_tile_arithmetic.py 2>&1)"
+    status=$?
+    if [[ "$status" -ne 0 ]]; then
+        while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
+            printf '%s\n' "$line"
+            # The script's own summary line is not a hit; each `path:line:` line is.
+            [[ "$line" == tools/check_tile_arithmetic.py:* ]] || hits=$((hits + 1))
+        done <<< "$out"
+    fi
+}
+
+# No way under src/ is measured in the screen's own px but where the check's tables hold it: the run's ground
+# rule is asked (tools/check_ground_lengths.py, under the host's python3, reading src/ as text), so it runs on a
+# full lint and when a `.gd` file under src/ is named.
+lint_ground_lengths() {
+    local f run=0 out status
+    [[ $# -eq 0 ]] && run=1
+    for f in "$@"; do
+        [[ "$f" == src/*.gd ]] && run=1
+    done
+    [[ "$run" -eq 0 ]] && return
+    if ! command -v python3 >/dev/null 2>&1; then
+        echo "tools/lint.sh: python3 is needed to check the ground lengths and was not found" >&2
+        hits=$((hits + 1))
+        return
+    fi
+    out="$(python3 tools/check_ground_lengths.py 2>&1)"
+    status=$?
+    if [[ "$status" -ne 0 ]]; then
+        while IFS= read -r line; do
+            [[ -z "$line" ]] && continue
+            printf '%s\n' "$line"
+            # The script's own summary line is not a hit; each `path:line:` line is.
+            [[ "$line" == tools/check_ground_lengths.py:* ]] || hits=$((hits + 1))
+        done <<< "$out"
+    fi
+}
+
 # No doc or code comment names a tests/ file that does not exist (tools/check_test_paths.py, under
 # the host's python3). On a full lint it reads everything it covers; given files, the ones of them
 # it covers (a governed doc, or a .gd file under src/, tests/ or tools/).
@@ -753,6 +847,9 @@ lint_svgs "$@"
 lint_overrides "$@"
 if [[ $# -eq 0 ]]; then
     lint_closure_writers
+    lint_lattice_readers
+    lint_tile_arithmetic
+    lint_ground_lengths
     lint_test_paths
     lint_doc_paths
     lint_queue_layout
@@ -760,6 +857,9 @@ if [[ $# -eq 0 ]]; then
     lint_local_paths
 else
     lint_closure_writers "${files[@]}"
+    lint_lattice_readers "${files[@]}"
+    lint_tile_arithmetic "${files[@]}"
+    lint_ground_lengths "${files[@]}"
     lint_test_paths "${files[@]}"
     lint_doc_paths "${files[@]}"
     lint_queue_layout "${files[@]}"

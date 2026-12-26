@@ -1,0 +1,19 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+H5 block 10, cities 100, day 2's park hedged by the rule in 70; not hedged: { "the swing\'s park": 30 }
+H5 the side of the park the line ends on: { "south": 37, "north": 33 }
+H5 two sides that meet, the line's side has a gap: tiles from the end cell onto a gap: n 140 mean 4.0 median 4 p90 4 max 4
+H5 two sides that meet, only the other side at the line's corner has one: tiles from the end cell onto a gap: n 70 mean 7.0 median 7 p90 7 max 7
+H5 two sides that meet, neither (the back corner): tiles from the end cell onto a gap: n 70 mean 15.0 median 15 p90 15 max 15
+H5 two sides that meet, the turn rolled from the seed: { "the line\'s side has a gap": 38, "only the other side at the line\'s corner has one": 17, "neither (the back corner)": 15 }
+H5 facing sides, north and south: tiles from the end cell onto a gap: n 70 mean 4.0 median 4 p90 4 max 4; { "the line\'s side has a gap": 70 }
+H5 facing sides, east and west: tiles from the end cell onto a gap: n 70 mean 7.0 median 7 p90 7 max 7; { "only the other side at the line\'s corner has one": 70 }
+-- h5_day_two_line.gd                    101380 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/h5_day_two_line.gd. Not a green build.
+
+real	1m51.823s
+user	1m50.175s
+sys	0m1.886s

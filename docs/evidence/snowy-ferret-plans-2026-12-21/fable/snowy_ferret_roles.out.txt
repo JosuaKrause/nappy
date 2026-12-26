@@ -1,0 +1,17 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+R1 far lane: street up 40 px, street across 36 px seen, 56 on the ground; the bound today 36, on the ground 40
+R1 rows with a loud reach: 57
+R1 rows whose loud reach is at or over today's bound and under the ground's (a wall by reach today, not then): 2: scaffolding 36.0, construction 36.0
+R1 rows within 8 px of either bound: checkpoint_hut 32.0, checkpoint_post 32.0, moving_van 28.0, impact_crater 32.0, food_cart 29.9
+R2 the way across: street up 188, street across seen 150, on the ground 233; slow rows with a loud reach of 100 or more: homeless_yeller 183.0 at 30 px/s, police_patrol 133.2 at 74 px/s
+-- snowy_ferret_roles.gd                   1987 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/snowy_ferret_roles.gd. Not a green build.
+
+real	0m10.637s
+user	0m9.190s
+sys	0m1.701s

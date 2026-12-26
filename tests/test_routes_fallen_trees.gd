@@ -16,7 +16,7 @@ var _plan_cache := {}
 
 func run(t: TestRunner) -> void:
 	for i in SEEDS:
-		_maps.append(CityGenerator.generate(BASE_SEED + i * 13))
+		_maps.append(CityGenerator.generate(BASE_SEED + i * 13, Lattices.game()))
 	_test_a_fallen_tree_only_falls_where_a_tree_stood(t)
 	_test_a_day_with_no_tree_lined_street_still_closes_its_quota(t)
 
@@ -62,7 +62,7 @@ func _plan_uncached(map: CityMap, day: int) -> Array[RoadClosure]:
 func _test_a_fallen_tree_only_falls_where_a_tree_stood(t: TestRunner) -> void:
 	var felled := 0
 	for map: CityMap in _maps.slice(0, 8):
-		var lined := StreetTrees.segment_keys_with_trees(map)
+		var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			for closure in _plan_uncached(map, day):
 				if closure.kind() != RoadClosure.Kind.FALLEN_TREE:
@@ -75,14 +75,14 @@ func _test_a_fallen_tree_only_falls_where_a_tree_stood(t: TestRunner) -> void:
 				# Exactly one pit of that street is empty, and it is the one nearest the middle of
 				# the street — the tree that fell is the one that is missing, and only that one.
 				var centre := closure.cause_centre(map)
-				var wanted := StreetTrees.pit_nearest(map, key, centre)
+				var wanted := map.fixtures().nearest(Fixture.Kind.STREET_TREE, key, centre)
 				var empty := 0
-				for pit in StreetTrees.planted(map):
-					if pit.segment_key == key and map.is_tree_pit_emptied(pit.tile):
+				for pit in map.fixtures().of_kind(Fixture.Kind.STREET_TREE):
+					if pit.street() == key and map.is_tree_pit_emptied(pit.tile()):
 						empty += 1
-						t.check(wanted != null and pit.tile == wanted.tile,
+						t.check(wanted != null and pit.tile() == wanted.tile(),
 								"seed %d day %d: %s's empty pit is %s, not the one nearest the wreck"
-								% [map.city_seed(), day, key, pit.tile])
+								% [map.city_seed(), day, key, pit.tile()])
 				t.check(empty == 1,
 						"seed %d day %d: %s has %d empty pits, want exactly one"
 						% [map.city_seed(), day, key, empty])
@@ -100,7 +100,7 @@ func _test_a_day_with_no_tree_lined_street_still_closes_its_quota(t: TestRunner)
 	var bare_closures := 0
 	var bare_days := 0
 	for map in _maps:
-		var lined := StreetTrees.segment_keys_with_trees(map)
+		var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
 			var closures := _plan(map, day)
 			var any_lined := false

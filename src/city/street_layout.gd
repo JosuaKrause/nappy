@@ -18,14 +18,15 @@ static func lay(map: CityMap) -> void:
 	_seal_border_stubs(map)
 
 static func _lay_streets(map: CityMap) -> void:
+	var lattice := map.lattice()
 	# The offsets are a modulo and the kinds are a short scan of the precinct list, so both are
 	# hoisted per row and per column rather than asked once per tile of a lattice this size.
 	var x_offsets := PackedInt32Array()
 	x_offsets.resize(map.size_in_tiles().x)
 	for x in map.size_in_tiles().x:
-		x_offsets[x] = CityMap.corridor_offset(x)
+		x_offsets[x] = lattice.up().offset_at(x)
 	for y in map.size_in_tiles().y:
-		var y_offset := CityMap.corridor_offset(y)
+		var y_offset := lattice.across().offset_at(y)
 		# The kind of each corridor *at this row*: a precinct is three blocks of a street, so a
 		# vertical corridor's kind changes as the row moves down it.
 		var x_kinds := PackedByteArray()
@@ -37,7 +38,7 @@ static func _lay_streets(map: CityMap) -> void:
 			if x_offset < 0 and y_offset < 0:
 				map.set_tile(Vector2i(x, y), GameEnums.TileType.BUILDING)
 			else:
-				map.set_tile(Vector2i(x, y), _street_tile(x_offset,
+				map.set_tile(Vector2i(x, y), _street_tile(lattice, x_offset,
 						x_kinds[x] as GameEnums.StreetKind, y_offset,
 						map.street_kind_at(false, Vector2i(x, y))))
 
@@ -69,15 +70,15 @@ static func _lay_streets(map: CityMap) -> void:
 ##   the picture and nothing else. Every rule that reads `CROSSING`, from the traffic's give-way scan
 ##   to where an event may stand, means what it means on both.
 ##   `GroundTiles._crossing_variant` is where the two dotted lines are drawn.
-static func _street_tile(x_offset: int, x_kind: GameEnums.StreetKind,
+static func _street_tile(lattice: StreetLattice, x_offset: int, x_kind: GameEnums.StreetKind,
 		y_offset: int, y_kind: GameEnums.StreetKind) -> GameEnums.TileType:
 	# Either corridor being a precinct removes the carriageway from the **whole** box, not only
 	# from its own band — a junction belongs to both corridors at once, and a precinct is ground
 	# with no asphalt on it whichever axis you ask from.
 	var pedestrian := (x_offset >= 0 and x_kind == GameEnums.StreetKind.PEDESTRIAN) \
 			or (y_offset >= 0 and y_kind == GameEnums.StreetKind.PEDESTRIAN)
-	var x_road := x_offset >= 0 and not pedestrian and CityMap.is_road_offset(x_offset)
-	var y_road := y_offset >= 0 and not pedestrian and CityMap.is_road_offset(y_offset)
+	var x_road := x_offset >= 0 and not pedestrian and lattice.up().is_road(x_offset)
+	var y_road := y_offset >= 0 and not pedestrian and lattice.across().is_road(y_offset)
 
 	if x_offset >= 0 and y_offset >= 0:
 		if x_road and y_road:
@@ -96,21 +97,21 @@ static func _street_tile(x_offset: int, x_kind: GameEnums.StreetKind,
 ##
 ## Stated over **a side of the map**, not four rects written out by hand: the first pass to touch
 ## this wrote one border at a time, which is one bug per side waiting to happen. Every tile within
-## `SIDEWALK_WIDTH` of any edge that came out `CROSSING` becomes pavement instead, the same repair
+## a sidewalk's width of any edge that came out `CROSSING` becomes pavement instead, the same repair
 ## `CityGenerator._seal_stub_crossings` makes over a specific rect of ground that stopped being a street.
 ##
 ## **Except the spine's own two exits.** The tunnel to the north and the bridge to the south are
 ## real road — a car genuinely goes on there, see `City._spawn_spine_exits` — so their crossing and
-## the carriageway under it are left alone, over the main road's own `STREET_WIDTH` band at those
+## the carriageway under it are left alone, over the main road's own width at those
 ## two edges only. There is no third or fourth exit: an east-west spine sits on a corridor that is
 ## an arterial nowhere else in the game, so no such exception exists on the west or east border.
 ##
 ## Turning a `CROSSING` to `SIDEWALK` moves no walkable tile — both are walkable — so this cannot
 ## touch the guarantee `tests/test_blocks.gd` holds across a block's whole arc.
 static func _seal_border_stubs(map: CityMap) -> void:
-	var band := Tuning.SIDEWALK_WIDTH
-	var spine_lo := map.main_road_corridor() * CityMap.period()
-	var spine_hi := spine_lo + Tuning.STREET_WIDTH
+	var band := map.lattice().sidewalk()
+	var spine_lo := map.lattice().up().start_of(map.main_road_corridor())
+	var spine_hi := map.lattice().up().end_of(map.main_road_corridor())
 	var strips := [
 		Rect2i(0, 0, map.size_in_tiles().x, band),
 		Rect2i(0, map.size_in_tiles().y - band, map.size_in_tiles().x, band),

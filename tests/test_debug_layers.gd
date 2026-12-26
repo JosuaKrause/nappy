@@ -472,9 +472,10 @@ func _test_collision_nodes_under_finds_the_shape_and_the_polygon_at_every_depth(
 
 # ----------------------------------------------------------------- the fields layer's cut ---
 
-## A `width`×`height` map of sidewalk with the given tiles built on.
+## A `width`×`height` map of sidewalk with the given tiles built on, on square tiles of
+## `Tuning.TILE_SIZE` (`Lattices.square_tiles()`), which the cases' pixels are worked out on.
 func _map_with(buildings: Array[Vector2i], width := 12, height := 12) -> CityMap:
-	var map := CityMap.new(Vector2i(width, height))
+	var map := CityMap.new(Lattices.square_tiles(), Vector2i(width, height))
 	map.fill_rect(Rect2i(0, 0, width, height), GameEnums.TileType.SIDEWALK)
 	for tile in buildings:
 		map.set_tile(tile, GameEnums.TileType.BUILDING)
@@ -614,7 +615,7 @@ class _CountingMap extends CityMap:
 	var asked := 0
 
 	static func of(map: CityMap) -> _CountingMap:
-		var counting := _CountingMap.new(map.size_in_tiles())
+		var counting := _CountingMap.new(map.lattice(), map.size_in_tiles())
 		var whole := Rect2i(Vector2i.ZERO, map.size_in_tiles())
 		counting.fill_rect(whole, GameEnums.TileType.SIDEWALK)
 		for y in map.size_in_tiles().y:

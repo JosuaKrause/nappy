@@ -8,8 +8,8 @@ extends RefCounted
 ##
 ## Made by `DayLocations.lay_out()` and asked through it. Pure state: no node, nothing that runs.
 
-## Where a street's sections end, as shares of its length: three sections, the middle one shorter
-## on a block of 8 tiles (3, 2 and 3), so a roadblock across the street's middle has a middle to
+## Where a street's sections end, as shares of its length: three sections, the middle one longer
+## on a block of 10 tiles (3, 4 and 3), so a roadblock across the street's middle has a middle to
 ## stand in.
 const SECTION_ENDS: Array[float] = [1.0 / 3.0, 2.0 / 3.0, 1.0]
 
@@ -33,7 +33,7 @@ static func of(map: CityMap, segment: StreetNetwork.Segment, view: int) -> Stree
 		var available := _is_open(map, whole)
 		street._sections.append(_located(map, segment, index, whole, view, available,
 				Location.Kind.SECTION))
-		for band in Corridor.sidewalk_bands(whole, segment.horizontal):
+		for band in map.lattice().sidewalk_bands(whole, segment.horizontal):
 			street._sidewalks.append(_located(map, segment, index, band, view, available,
 					Location.Kind.SIDEWALK))
 		start = end

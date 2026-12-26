@@ -1,0 +1,56 @@
+# crowd.step ms summed over the 24 bodies of tests/probes/curly_marmot_crowd_at_vans_on_real_days.gd, in the order run
+# first series: main at 948017aedf39347c29da341ddb3c7b152752272d against this branch at d0e3b2e857ea33754bfd5c62ca02a45fa1f57dd6, whose walkers asked two layers (the bodies and the walker lanes) before they were folded into one
+main 1 75683
+branch 1 75600
+main 2 75310
+branch 2 76110
+main 3 75181
+branch 3 75877
+branch 4 76837
+main 4 76046
+branch 5 75895
+main 5 75954
+branch 6 76297
+main 6 75918
+# second series: main against this branch at 7e9619afb7a65855bb701a8a8bb8c7c4f781afc9, one layer for the walkers' ground
+main 1 74574
+branch 1 76238
+branch 2 75039
+main 2 74504
+main 3 74818
+branch 3 74853
+branch 4 74792
+main 4 74906
+main 5 74649
+branch 5 75586
+branch 6 75207
+main 6 76269
+# third series: main against this branch at 7e9619afb7a65855bb701a8a8bb8c7c4f781afc9 with the spawner's shut_to_walkers() line taken out, which walks the crowd exactly as main does
+main 1 74885
+toggled 1 74721
+toggled 2 75387
+main 2 74860
+main 3 75007
+toggled 3 75245
+toggled 4 75391
+main 4 74549
+# fourth series: the real-days probe as it now takes its bodies (only those whose strip shuts a lane), main with the probe copied in against this branch at 52a134e81a683e224935e69c10c64508a2f1de38 (a pushed walker kept off the strip, and the walkers' pockets)
+branch 1 76129
+main 1 74685
+main 2 74725
+branch 2 76992
+branch 3 75611
+main 3 75138
+main 4 75045
+branch 4 76294
+# one run of this branch at 52a134e81a683e224935e69c10c64508a2f1de38 with the walkers' pockets left empty (CrowdPockets._short_footways() not called), after the fourth series
+nopockets 1 75344
+# fifth series: the same probe, main with the probe copied in against this branch at 70b9154cbcb1d3978bd64ac9e2f32d6e8be21eae (the pushed walker kept off the strip; the walkers' pocket of the fourth series taken out)
+branch 1 76510
+main 1 75202
+main 2 75818
+branch 2 75277
+branch 3 75200
+main 3 75015
+main 4 75423
+branch 4 74936

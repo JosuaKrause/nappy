@@ -1,0 +1,35 @@
+{
+ "pitch": 25.0,
+ "length": 0.5,
+ "guard": {
+  "canvas": [
+   44,
+   50
+  ],
+  "anchor": [
+   22,
+   43
+  ]
+ },
+ "long-shadows": {
+  "canvas": [
+   51,
+   31
+  ],
+  "anchor": [
+   37,
+   6
+  ]
+ },
+ "pictures": 175,
+ "shadows": 280,
+ "pixels a mirrored picture gets wrong, at most": {
+  "stand": 1,
+  "alert": 1,
+  "lunge": 0,
+  "walk": 1,
+  "jog": 0,
+  "sprint": 0,
+  "hold": 1
+ }
+}

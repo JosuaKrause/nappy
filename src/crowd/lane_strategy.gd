@@ -32,7 +32,7 @@ var nose := 0.0
 ## that needs a junction box to fit in, and reversing where it stands is the last resort with no
 ## path in it, so a car that drove up to a wall would stand there nose-on and take the street behind
 ## it with it. It has to decide while the last junction is still in front of it, which is what
-## `LaneMover.LOOKAHEAD_TILES` is measured to reach.
+## `LaneMover.Lane.lookahead_tiles()` is measured to reach.
 ##
 ## **A walker acts only on the next tile, because its answer costs a stride.** *(2026-09-19:
 ## "pedestrians should only avoid the area if they cannot reach it physically. right now they give
@@ -116,6 +116,11 @@ func take_parts(map: CityMap, field: CrowdField, traffic: TrafficIndex, pockets:
 	_rng = rng
 	_move = move
 
+## Told whenever its mover comes to run up the screen (`vertical`) or across it: a body is seen as long and as wide as
+## its street shows it.
+func run_along(_vertical: bool) -> void:
+	pass
+
 ## Half the length of the body along its line of travel (`nose`).
 func body_nose() -> float:
 	return nose
@@ -169,6 +174,15 @@ func may_stand_off_the_map(_tile: Vector2i) -> bool:
 func may_be_placed_on(_tile: Vector2i) -> bool:
 	return true
 
+## Whether a roll of the crowd's own may put this kind there too, of the ground it may be placed on: a place written into a
+## scene (`LaneMover.setup_at()`) is not asked.
+func may_be_rolled_onto(_tile: Vector2i) -> bool:
+	return true
+
+## Hands this agent the curbs, the gaps in the traffic and the people on the roads, for a kind that waits at a curb.
+func use_curbs(_curbs: CurbPlaces, _gap: GapInTheTraffic, _people: PeopleOnTheRoad) -> void:
+	pass
+
 ## Whether a region door's segment, held for today, is shut to this agent.
 func door_is_shut(_key: Vector3i) -> bool:
 	return false
@@ -183,6 +197,20 @@ func is_in_a_pocket() -> bool:
 func begin_frame(_delta: float) -> bool:
 	return false
 
+## Lays `plan` for as many ticks from the next one on as nothing this kind asks on a tick can get another answer, or leaves it
+## as it is, which is ended (`LaneMover.step()`). `delta` is the length of a tick.
+func lay_a_plan(_plan: LanePlan, _delta: float) -> void:
+	pass
+
+## For how many ticks from the next one on `begin_frame()` would only count one down for somebody on a plan, and his pace is
+## the plan's.
+func is_quiet_for() -> int:
+	return 0
+
+## `ticks` ticks have gone by that `begin_frame()` was not called for (`is_quiet_for()`).
+func let_ticks_pass(_ticks: int) -> void:
+	pass
+
 ## The speed the lane step advances at this frame, from the speed the agent travels at.
 func paced(speed: float) -> float:
 	return speed
@@ -191,8 +219,9 @@ func paced(speed: float) -> float:
 func paced_velocity(moving: Vector2) -> Vector2:
 	return moving
 
-## This kind's own part of a frame after the lane step and before the look-ahead.
-func after_the_step(_delta: float) -> void:
+## This kind's own part of a frame after the lane step and before the look-ahead. `covered` is the ground the
+## step took the body over, as it was committed: nothing for one held where it stands.
+func after_the_step(_covered: Vector2) -> void:
 	pass
 
 ## Told when the look-ahead starts a fresh scan from `here`.
@@ -234,6 +263,11 @@ func stride_length() -> float:
 func choose_lane(_roll: float) -> void:
 	pass
 
+## Puts the mover in a lane of one corridor, where it stands along it: `choose_lane()` with the street
+## already picked. Only a walker is placed on a street somebody else picks (`LaneMover.seat_on()`).
+func choose_lane_of(_vertical: bool, _corridor: int) -> void:
+	pass
+
 ## Where this agent travels in its lane, across its corridor.
 func lane_centre_here() -> float:
 	return 0.0
@@ -259,6 +293,18 @@ func blocked_by_a_figure() -> bool:
 ## Gets out of the way of somebody at `here` going `velocity`, for a kind that does.
 func make_way_for(_here: Vector2, _velocity: Vector2) -> void:
 	pass
+
+## **The crowd found her on the road** (`Crowd._horn()`), `_ahead` px ahead of its centre and `_across` px to the side
+## of its line (toward `Vector2(-heading.y, heading.x)`, and less than nothing the other way), where her road's horn
+## is `_seconds` long: told before it is asked whether it sounds its horn, for a kind that answers to her by what it
+## does next. Nothing, for a kind that does not.
+func find_her_ahead(_ahead: float, _across: float, _seconds: float) -> void:
+	pass
+
+## **Whether it sounds its horn at her**, where her road's horn is `_seconds` long, once told where she is
+## (`find_her_ahead()`): never, for a kind with no horn.
+func sounds_its_horn_at(_seconds: float) -> bool:
+	return false
 
 ## **Gives way, on this step, to the movers that keep their course** — event figures, event cars and
 ## cordon officers (`SeparationPass`, the map's): changes the step its mover has proposed
@@ -303,7 +349,8 @@ func is_held_at_a_door() -> bool:
 func enter_at_an_end(_along_tile: int) -> bool:
 	return false
 
-## Moves a fresh entry behind whatever already stands in its lane, for a kind that queues.
+## Moves a fresh entry that has no room where it was put behind whatever already stands in its lane, short of a
+## junction box it could not leave, for a kind that queues.
 func join_the_back_of_the_queue() -> void:
 	pass
 
@@ -320,6 +367,47 @@ func hold_the_box_here() -> void:
 func is_clear_of_crossing_traffic() -> bool:
 	return true
 
-## Whether this agent stands in a piece of its own lane nobody else is in.
+## Whether an agent put down here has a way to go on from: the road before it, or room to turn round.
+func can_go_on_from_here() -> bool:
+	return true
+
+## Whether this agent stands in a piece of its own lane nobody else is in, and could leave the junction box it
+## stands in.
 func has_room_here() -> bool:
 	return true
+
+## The crowd worked out what she means to it on its way this tick (`WayPastHer`). Nothing, for a kind that is no danger to
+## her.
+func be_told_of_her(_answer: WayPastHer) -> void:
+	pass
+
+## What she means to it on its way, as it was last told: nothing, for a kind that is no danger to her.
+func past_her() -> WayPastHer:
+	return WayPastHer.new()
+
+## What she means to it on the way it will drive from here: nothing, for a kind that is no danger to her.
+func way_past(_her: HerOnTheStreet) -> WayPastHer:
+	return WayPastHer.new()
+
+## The px a car may still drive for whoever of the crowd is on the road before it, `INF` for nobody, and whether it waits
+## before the junction for them (`PeopleOnTheRoad`): told once a tick.
+func be_told_of_the_people(_room: float, _waits_before_the_junction: bool) -> void:
+	pass
+
+## Whether nothing but people of the crowd keeps it out of the junction ahead, and whether its light there is red: told once a
+## tick to a car that comes to one.
+func be_told_of_the_junction(_is_free_but_for_people: bool, _is_red: bool) -> void:
+	pass
+
+## Whether it has its turn: it has stood its time before the junction, and nothing but people of the crowd keeps it there.
+## Whoever comes to the curb lets it go.
+func has_its_turn() -> bool:
+	return false
+
+## Whether it waits before the junction for somebody of the crowd.
+func waits_for_people() -> bool:
+	return false
+
+## Seconds a car has stood first before the junction it is at with no red light, or in it for people of the crowd.
+func has_stood_before_the_junction() -> float:
+	return 0.0

@@ -191,6 +191,11 @@ if [[ -e "$work_dir/measured-command-ran" ]]; then
     echo "FAIL measure-disk-peak.sh ran its command on invalid arguments" >&2
     failures=$((failures + 1))
 fi
+assert_exit "check-web-engine.sh --help" zero ./tools/check-web-engine.sh --help
+assert_exit "check-web-engine.sh -h" zero ./tools/check-web-engine.sh -h
+assert_exit "check-web-engine.sh unknown" nonzero ./tools/check-web-engine.sh --not-a-flag
+assert_exit "check-web-engine.sh missing value" nonzero ./tools/check-web-engine.sh --browser
+assert_exit "check-web-engine.sh without a browser" nonzero ./tools/check-web-engine.sh --output "$work_dir/engine-check"
 assert_exit "browser-check.mjs help" zero node ./tools/web-template/browser-check.mjs --help
 assert_exit "browser-check.mjs unknown" nonzero node ./tools/web-template/browser-check.mjs --not-a-flag
 assert_exit "browser-check.mjs missing value" nonzero node ./tools/web-template/browser-check.mjs --export
@@ -227,7 +232,7 @@ fi
 template_repo="$work_dir/template-repo"
 mkdir -p "$template_repo/tools/web-template"
 cp tools/build-web-template.sh "$template_repo/tools/"
-cp tools/web-template/profile.args tools/web-template/pins.env "$template_repo/tools/web-template/"
+cp -R tools/web-template/profile.args tools/web-template/pins.env tools/web-template/patches "$template_repo/tools/web-template/"
 template_key="$("$template_repo/tools/build-web-template.sh" --key)"
 checks=$(( checks + 1 ))
 if [[ -e "$template_repo/build" ]] || "$template_repo/tools/build-web-template.sh" --verify >/dev/null 2>&1; then
@@ -301,6 +306,14 @@ assert_exit "audit-pck.sh --help"    zero ./tools/audit-pck.sh --help
 assert_exit "svg-preview.sh --help"  zero ./tools/svg-preview.sh --help
 assert_exit "svg-preview.sh -h"      zero ./tools/svg-preview.sh -h
 assert_exit "audit-pck.sh -h"        zero ./tools/audit-pck.sh -h
+# Its help and its refusals are its Python file's own, so they need uv.
+if command -v uv >/dev/null 2>&1; then
+    assert_exit "render-models.sh --help"  zero ./tools/render-models.sh --help
+    assert_exit "render-models.sh --bogus" nonzero ./tools/render-models.sh --bogus
+    assert_exit "render-models.sh (unknown family)" nonzero ./tools/render-models.sh nobody
+else
+    echo "skip render-models.sh --help and refusals (no uv on PATH; CI's game job runs them)"
+fi
 assert_exit "cost-table.sh --help"   zero ./tools/cost-table.sh --help
 assert_exit "cost-table.sh -h"       zero ./tools/cost-table.sh -h
 assert_exit "prune-merged.sh --help" zero ./tools/prune-merged.sh --help
@@ -378,7 +391,7 @@ assert_exit "sound-lab.sh (bad port)" nonzero ./tools/sound-lab.sh notaport
 assert_exit "release.sh --bogus"      nonzero ./tools/release.sh --bogus
 assert_exit "release.sh rc minor (no candidate tag is cut)" nonzero ./tools/release.sh rc minor
 assert_exit "run.sh --bogus"          nonzero ./tools/run.sh --bogus
-assert_exit "shot.sh --bogus"         nonzero ./tools/shot.sh "$work_dir/shot-out.png" 1 --bogus
+assert_exit "shot.sh --bogus"         nonzero ./tools/shot.sh "$work_dir/shot-out.webp" 1 --bogus
 assert_exit "trailer.sh --bogus"      nonzero ./tools/trailer.sh --bogus
 assert_exit "trailer.sh --shot (missing name)" nonzero ./tools/trailer.sh --shot
 assert_exit "trailer.sh --check-load (missing name)" nonzero ./tools/trailer.sh --check-load
@@ -464,6 +477,18 @@ assert_exit "svg-preview.sh (no files)" nonzero ./tools/svg-preview.sh --out "$w
 assert_exit "svg-preview.sh (missing file)" nonzero ./tools/svg-preview.sh --out "$work_dir/prev" "$work_dir/none.svg"
 assert_exit "svg-preview.sh (two SVGs of one name)" nonzero ./tools/svg-preview.sh --out "$work_dir/prev" art/icon_stroller.svg art/icon_stroller.svg
 assert_exit "svg-preview.sh (zero scale)" nonzero ./tools/svg-preview.sh --out "$work_dir/prev" --scale 0 art/icon_stroller.svg
+
+# shot.sh writes WebP, the format of a picture kept as evidence; a PNG is asked for with --png, and the name
+# has to say the same as the switch, so nothing is written under another name.
+assert_exit "shot.sh out.png (no --png)"  nonzero ./tools/shot.sh "$work_dir/shot-format.png" 1
+assert_exit "shot.sh --png out.webp"      nonzero ./tools/shot.sh --png "$work_dir/shot-format.webp" 1
+assert_exit "shot.sh out.jpg"             nonzero ./tools/shot.sh "$work_dir/shot-format.jpg" 1
+assert_exit "shot.sh --png alone"         nonzero ./tools/shot.sh --png
+assert_exit "scene-recipes.sh --png --bogus" nonzero ./tools/scene-recipes.sh --png --bogus
+assert_exit "svg-preview.sh --png (no files)" nonzero ./tools/svg-preview.sh --png --out "$work_dir/prev"
+assert_exit "clip.sh --crop (missing value)"  nonzero ./tools/clip.sh --crop
+assert_exit "clip.sh --crop (not four numbers)" nonzero ./tools/clip.sh --crop 1,2 burst
+assert_exit "clip.sh --mp4 --crop"            nonzero ./tools/clip.sh --mp4 --crop 0,0,8,8 burst
 assert_exit "audit-pck.sh (two packs)" nonzero ./tools/audit-pck.sh one.pck two.pck
 assert_exit "cost-table.sh --bogus"   nonzero ./tools/cost-table.sh --bogus
 assert_exit "prune-merged.sh --bogus" nonzero ./tools/prune-merged.sh --bogus feature/x
@@ -579,19 +604,32 @@ else
     echo "skip run.sh -- --overview (no import cache or no current atlases in this checkout; CI's game job runs it)"
 fi
 if atlases_current; then
-    assert_launch "shot.sh ... -- --overview (separator dropped)" ./tools/shot.sh "$work_dir/shot-sep.png" 1 -- --overview
+    assert_launch "shot.sh ... -- --overview (separator dropped)" ./tools/shot.sh --png "$work_dir/shot-sep.png" 1 -- --overview
 else
     echo "skip shot.sh ... -- --overview (no current atlases in this checkout; CI's game job runs it)"
 fi
 # And only there: a `--` after a flag is not a separator, it is a stray word.
 assert_exit "run.sh --overview -- (late separator)"  nonzero ./tools/run.sh --overview -- --debug
-assert_exit "shot.sh ... --overview -- (late separator)" nonzero ./tools/shot.sh "$work_dir/shot-sep2.png" 1 --overview --
+assert_exit "shot.sh ... --overview -- (late separator)" nonzero ./tools/shot.sh "$work_dir/shot-sep2.webp" 1 --overview --
 
 # A run.sh / shot.sh dev flag missing its required value is the other rejected shape -- checked
 # once each here since lib_dev_flags.sh's own arity handling already has a focused smoke test in
 # its validate_dev_flags() cases; this only proves the two callers actually wired it in.
 assert_exit "run.sh --seed (missing value)"  nonzero ./tools/run.sh --seed
-assert_exit "shot.sh --meters (missing values)" nonzero ./tools/shot.sh "$work_dir/shot-out2.png" 1 --meters 3
+# A setting's value (dev_flags.gd's DEV_FLAG_VALUES) is refused before Godot starts where it has another form.
+assert_exit "run.sh --up-the-screen (missing value)"   nonzero ./tools/run.sh --up-the-screen 0.643
+assert_exit "run.sh --up-the-screen (under its range)" nonzero ./tools/run.sh --up-the-screen 0.39 1
+assert_exit "run.sh --up-the-screen (over its range)"  nonzero ./tools/run.sh --up-the-screen 1 1.01
+assert_exit "run.sh --up-the-screen (no number)"       nonzero ./tools/run.sh --up-the-screen 1 fast
+assert_exit "run.sh --block (under its range)"         nonzero ./tools/run.sh --block 9x13
+assert_exit "run.sh --block (one number)"              nonzero ./tools/run.sh --block 13
+assert_exit "run.sh --block (no whole number)"         nonzero ./tools/run.sh --block 10x12.5
+assert_exit "run.sh --streets-up (over its range)"     nonzero ./tools/run.sh --streets-up 80,210
+assert_exit "run.sh --lead-grows (over its range)"     nonzero ./tools/run.sh --lead-grows 200
+assert_exit "run.sh --lead-grows (under its range)"    nonzero ./tools/run.sh --lead-grows -1
+assert_exit "run.sh --lead-grows (no number)"          nonzero ./tools/run.sh --lead-grows far
+assert_exit "run.sh --lead-grows (over its range down)" nonzero ./tools/run.sh --lead-grows 80 46
+assert_exit "shot.sh --meters (missing values)" nonzero ./tools/shot.sh "$work_dir/shot-out2.webp" 1 --meters 3
 
 # -------------------------------------------- --route + --screenshot: refused, not raced ---
 # M195: RouteRig (src/dev/route_rig.gd) quits the process itself the moment she arrives, which can
@@ -699,7 +737,7 @@ else
 fi
 
 rm -f "$GODOT_MARKER"
-out="$(./tools/shot.sh "$work_dir/shot-route.png" 1 --route mark 2>&1)"
+out="$(./tools/shot.sh "$work_dir/shot-route.webp" 1 --route mark 2>&1)"
 status=$?
 checks=$(( checks + 1 ))
 if [[ $status -eq 0 ]]; then
@@ -734,7 +772,7 @@ assert_exit "test.sh --repeat 0"                 nonzero ./tools/test.sh --repea
 assert_exit "test.sh --repeat (twice)"           nonzero ./tools/test.sh --repeat 1 --repeat 2 crowd
 assert_exit "test.sh --record-costs --repeat"    nonzero ./tools/test.sh --record-costs --repeat 2
 
-if [[ -e "$work_dir/shot-out.png" || -e "$work_dir/shot-out2.png" ]]; then
+if [[ -e "$work_dir/shot-out.webp" || -e "$work_dir/shot-out2.webp" ]]; then
     echo "FAIL: a rejected shot.sh run wrote its output file anyway" >&2
     failures=$(( failures + 1 ))
 fi
@@ -823,10 +861,44 @@ fi
 exit 0
 EOF
 chmod +x "$recipe_stub"
+# The default path: the game's PNG goes to a scratch file and the converter makes the named WebP from it. The
+# converter itself is tools/test_evidence_picture.py's; here a stand-in for uv records what it is handed.
+fake_uv="$work_dir/fake-uv"
+mkdir -p "$fake_uv"
+cat > "$fake_uv/uv" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$@" > "$NAPPY_FAKE_UV_ARGS"
+: > "${@: -1}"
+EOF
+chmod +x "$fake_uv/uv"
+export NAPPY_FAKE_UV_ARGS="$work_dir/fake-uv-args"
+checks=$(( checks + 1 ))
+rm -f "$NAPPY_FAKE_UV_ARGS" "$work_dir/wired.webp"
+if PATH="$fake_uv:$PATH" "$recipe_project/tools/shot.sh" "$work_dir/wired.webp" 1 >"$work_dir/wired.log" 2>&1 \
+        && grep -q '/tools/evidence_picture.py$' "$NAPPY_FAKE_UV_ARGS" \
+        && grep -q '/nappy-shot\..*/shot.png$' "$NAPPY_FAKE_UV_ARGS" \
+        && grep -qx "$work_dir/wired.webp" "$NAPPY_FAKE_UV_ARGS" \
+        && [[ ! -e "$(grep '/shot.png$' "$NAPPY_FAKE_UV_ARGS")" ]]; then
+    echo "ok   shot.sh converts the game's PNG into the named WebP and removes the scratch file"
+else
+    echo "FAIL shot.sh did not hand its PNG to the WebP writer" >&2
+    cat "$work_dir/wired.log" >&2
+    failures=$(( failures + 1 ))
+fi
+checks=$(( checks + 1 ))
+rm -f "$NAPPY_FAKE_UV_ARGS"
+if PATH="$fake_uv:$PATH" "$recipe_project/tools/shot.sh" --png "$work_dir/wired.png" 1 >"$work_dir/wired.log" 2>&1 \
+        && [[ -f "$work_dir/wired.png" && ! -e "$NAPPY_FAKE_UV_ARGS" ]]; then
+    echo "ok   shot.sh --png keeps the game's PNG and converts nothing"
+else
+    echo "FAIL shot.sh --png" >&2
+    cat "$work_dir/wired.log" >&2
+    failures=$(( failures + 1 ))
+fi
 for diagnostic in 'ERROR: denied' 'SCRIPT ERROR: failed' 'Parse Error: invalid'; do
     for action_path in action capture; do
         checks=$((checks + 1))
-        if NAPPY_RECIPE_TEST_ERROR="$diagnostic" NAPPY_RECIPE_TEST_PATH="$action_path" \
+        if PATH="$fake_uv:$PATH" NAPPY_RECIPE_TEST_ERROR="$diagnostic" NAPPY_RECIPE_TEST_PATH="$action_path" \
                 NAPPY_RECIPE_TEST_LOG="$work_dir/recipe-run.log" GODOT="$recipe_stub" \
                 "$recipe_project/tools/scene-recipes.sh" --recipe "$work_dir/relative.json" \
                 --output "$work_dir/recipe-diagnostic" --screenshots > "$work_dir/diagnostic.log" 2>&1; then
@@ -998,6 +1070,236 @@ check_that "test.sh --plan gives the light shard a lower limit" \
     '[[ "$tsl_plan" == *"~  0s  limit  120s"* ]]'
 check_that "TEST_SHARD_TIMEOUT_S replaces every shard's limit in --plan" \
     '[[ "$(GODOT=/usr/bin/true TEST_SUITE_COSTS="$tsl_costs" TEST_SHARDS=2 TEST_SHARD_TIMEOUT_S=77 ./tools/test.sh --plan 2>&1)" == *"limit   77s"*"limit   77s"* ]]'
+
+# ------------------------------------------------- test.sh stops a run whose log passes the limit ---
+# A stand-in engine behaves as STUB_MODE says, and starts its children as a suite that launches the
+# game does: in a session of their own where there is a `setsid`, in a process group of their own
+# otherwise (macOS). Every process of a run writes its pid to STUB_PIDS, and none may be alive once
+# test.sh has returned, while a bystander started beside them must be. What any of them writes is
+# bounded, so no regression fills a disk, and one that is not stopped waits `lim_wait` seconds. Run
+# in the scratch project above, with a TMPDIR of its own that must be empty afterwards, by each
+# path: named suites (`tee`), one shard, and the local shards.
+: > "$pt_root/tests/test_a.gd"
+: > "$pt_root/tests/test_b.gd"
+printf 'test_a.gd 1000\ntest_b.gd 1000\n' > "$pt_root/tests/suite_costs.txt"
+# The `[` holds the search for the run's pipe to comparing paths as text, never as a pattern.
+lim_tmp="$work_dir/limit-tmp[1]"
+lim_pids="$work_dir/limit-pids"
+lim_wait=60
+lim_stub="$work_dir/limit-stub.sh"
+cat > "$lim_stub" <<'STUB'
+#!/usr/bin/env bash
+case " $* " in *" --import "*|*" --version "*) exit 0 ;; esac
+echo $$ >> "$STUB_PIDS"
+echo "-- test_a.gd 1 ms"
+own_session() {
+    if command -v setsid >/dev/null 2>&1; then
+        setsid "$@" &
+    else
+        set -m
+        "$@" &
+        set +m
+    fi
+}
+# A child that prints past a 1 MB limit, about 7 MB in all, and then waits, holding the output.
+loud='echo $$ >> "$STUB_PIDS"
+for (( n = 0; n < 100; n++ )); do yes "SCRIPT ERROR: limit child sentinel" | head -n 2000; sleep 0.1; done
+exec sleep "$STUB_WAIT"'
+quiet='echo $$ >> "$STUB_PIDS"; exec sleep "$STUB_WAIT"'
+case "$STUB_MODE" in
+    flood) yes 'SCRIPT ERROR: limit stub sentinel' | head -n 100000 ;;
+    child) own_session bash -c "$loud" ;;
+    orphan) own_session bash -c "$loud"; exit 0 ;;
+    quiet-orphan) own_session bash -c "$quiet"; sleep 0.5; exit 0 ;;
+    # The same after a closing line, so that a shard has its count.
+    counted-orphan) own_session bash -c "$quiet"; sleep 0.5; echo "1 checks, 0 failures"; exit 0 ;;
+    # One child that holds the output and one that redirected its own, which only the process
+    # table connects to the run.
+    wait-children)
+        own_session bash -c "$quiet"
+        own_session bash -c "$quiet" >/dev/null 2>&1
+        ;;
+esac
+exec sleep "$STUB_WAIT"
+STUB
+chmod +x "$lim_stub"
+sleep 600 &
+lim_bystander=$!
+
+# Whether any process named in STUB_PIDS is still alive, waiting a moment for a killed one to be
+# reaped by whoever adopted it.
+lim_alive() {
+    local pid i
+    while read -r pid; do
+        for (( i = 0; i < 20; i++ )); do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 0.1
+        done
+        kill -0 "$pid" 2>/dev/null && return 0
+    done < "$lim_pids"
+    return 1
+}
+
+# $1 label  $2 passed (0 or 1)  $3 what to show when it did not
+lim_verdict() {
+    checks=$(( checks + 1 ))
+    if [[ $2 -eq 1 ]]; then
+        echo "ok   $1"
+    else
+        echo "FAIL $1: left in TMPDIR: $(ls -A "$lim_tmp" | tr '\n' ' ')" >&2
+        printf '%s\n' "$3" | head -n 40 | cut -c1-200 | sed 's/^/    /' >&2
+        failures=$(( failures + 1 ))
+    fi
+}
+
+# $1 label  $2 stub mode  $3 the arguments of test.sh, one word each  $4 log limit in MB
+# $5 what the output must hold  $6 NAPPY_PLATFORM (empty for this machine's own)
+# $7 expected exit status (1 when absent)
+assert_run_ended() {
+    local out status started=$SECONDS passed=0
+    rm -rf "$lim_tmp" "$lim_pids"
+    mkdir -p "$lim_tmp"
+    # shellcheck disable=SC2086
+    out="$(GODOT="$lim_stub" STUB_PIDS="$lim_pids" STUB_MODE="$2" STUB_WAIT="$lim_wait" TMPDIR="$lim_tmp" \
+        TEST_LOG_LIMIT_MB="$4" TEST_ALLOW_PARALLEL_RUN=1 TEST_SHARDS=2 NAPPY_PLATFORM="${6:-}" \
+        "$pt_root/tools/test.sh" $3 2>&1)"
+    status=$?
+    if [[ $status -eq ${7:-1} && "$out" == *"$5"* && -z "$(ls -A "$lim_tmp")" \
+            && $(( SECONDS - started )) -lt $lim_wait ]] && ! lim_alive; then
+        passed=1
+    fi
+    lim_verdict "$1" "$passed" "exit $status"$'\n'"$out"
+}
+over="the log passed 1 MB: the run repeats an error"
+assert_run_ended "test.sh stops a named suite's run at the log limit" flood "test_a" 1 "$over"
+assert_run_ended "test.sh stops --serial at the log limit" flood "--serial" 1 "$over"
+assert_run_ended "test.sh stops one shard at the log limit" flood "--shard 1/2" 1 "$over"
+assert_run_ended "test.sh stops the local shards at the log limit" flood "" 1 "$over"
+assert_run_ended "a printing child ends with a named suite's run" child "test_a" 1 "$over"
+assert_run_ended "a printing child ends with --serial" child "--serial" 1 "$over"
+assert_run_ended "a printing child ends with one shard" child "--shard 1/2" 1 "$over"
+assert_run_ended "a printing child ends with the local shards" child "" 1 "$over"
+assert_run_ended "a printing child the engine left behind is stopped at the limit" orphan "test_a" 1 "$over"
+assert_run_ended "a printing child a shard's engine left behind is stopped at the limit" orphan "" 1 "$over"
+assert_run_ended "a silent child the engine left behind is killed" \
+    quiet-orphan "test_a" 50 "still held its output"
+assert_run_ended "a silent child a shard's engine left behind is killed" \
+    quiet-orphan "--shard 1/2" 50 "still held its output"
+assert_run_ended "the local shards say so when every shard has its count" \
+    counted-orphan "" 50 "still held its output" "" 0
+# macOS reads the pipe's holders through `lsof`, which this machine may have too.
+if command -v lsof >/dev/null 2>&1; then
+    assert_run_ended "a printing child left behind is found through lsof, as on macOS" \
+        orphan "test_a" 1 "$over" darwin
+else
+    echo "skip the lsof path of test.sh (no lsof here)"
+fi
+
+check_that "test.sh refuses a TEST_LOG_LIMIT_MB that is not whole MB before any work" \
+    '[[ "$(GODOT=/nonexistent TEST_LOG_LIMIT_MB=0 ./tools/test.sh 2>&1; echo "rc $?")" == *"TEST_LOG_LIMIT_MB must be"*"rc 2" ]]'
+
+# A run that is stopped from outside takes its engine, what the engine started and its scratch with
+# it. `set -m` gives the background job a process group of its own, without which bash starts it
+# with INT ignored; the signal goes to the script alone, so what ends the rest is the script's own
+# trap.
+# $1 label  $2 signal  $3 expected exit status  $4 arguments  $5 processes to wait for
+# $6 NAPPY_PLATFORM (empty for this machine's own)
+assert_stopped_run() {
+    local run status i started=$SECONDS passed=0
+    rm -rf "$lim_tmp" "$lim_pids"
+    mkdir -p "$lim_tmp"
+    : > "$lim_pids"
+    set -m
+    # shellcheck disable=SC2086
+    GODOT="$lim_stub" STUB_PIDS="$lim_pids" STUB_MODE=wait-children STUB_WAIT="$lim_wait" TMPDIR="$lim_tmp" \
+        TEST_ALLOW_PARALLEL_RUN=1 TEST_SHARDS=2 NAPPY_PLATFORM="${6:-}" \
+        "$pt_root/tools/test.sh" $4 >/dev/null 2>&1 &
+    run=$!
+    set +m
+    for (( i = 0; i < 200; i++ )); do
+        [[ "$(wc -l < "$lim_pids")" -ge "$5" ]] && break
+        sleep 0.1
+    done
+    kill -"$2" "$run" 2>/dev/null
+    wait "$run" 2>/dev/null
+    status=$?
+    if [[ $status -eq $3 && "$(wc -l < "$lim_pids")" -ge "$5" && -z "$(ls -A "$lim_tmp")" \
+            && $(( SECONDS - started )) -lt $lim_wait ]] && ! lim_alive; then
+        passed=1
+    fi
+    lim_verdict "$1" "$passed" "exit $status (want $3)"
+}
+assert_stopped_run "test.sh stopped by TERM leaves no process and no scratch" TERM 143 "test_a" 3
+assert_stopped_run "test.sh stopped by INT leaves no process and no scratch" INT 130 "test_a" 3
+assert_stopped_run "test.sh stopped by HUP leaves no process and no scratch" HUP 129 "--shard 1/2" 3
+assert_stopped_run "the local shards stopped by TERM leave no process and no scratch" TERM 143 "" 6
+if command -v lsof >/dev/null 2>&1; then
+    assert_stopped_run "test.sh stopped by TERM leaves no process, as on macOS" TERM 143 "test_a" 3 darwin
+fi
+
+checks=$(( checks + 1 ))
+if kill -0 "$lim_bystander" 2>/dev/null; then
+    echo "ok   test.sh ends nothing that is not of its run"
+else
+    echo "FAIL a process that was no part of any run was ended with one" >&2
+    failures=$(( failures + 1 ))
+fi
+kill "$lim_bystander" 2>/dev/null
+wait "$lim_bystander" 2>/dev/null
+
+# The shard timeout still ends a shard that only waits, and names why.
+lim_out="$(GODOT="$lim_stub" STUB_PIDS="$lim_pids" STUB_MODE=wait STUB_WAIT="$lim_wait" \
+    TEST_SHARD_TIMEOUT_S=1 TEST_ALLOW_PARALLEL_RUN=1 TEST_SHARDS=1 "$pt_root/tools/test.sh" 2>&1)"
+check_that "test.sh kills a shard at its timeout and says so" \
+    '[[ "$lim_out" == *"killed at the shard timeout (1s)"* ]]'
+
+# ------------------------------------------ a measuring run's readings leave no folder behind ---
+# In the scratch project above that has a no-op atlas bake. A `uv` that only sleeps holds the
+# reading before the run, and the whole group is interrupted there, as Ctrl-C does it.
+cp tools/run.sh tools/lib_godot_import.sh "$recipe_project/tools/"
+# run.sh imports first when a declared class is missing from the cache or an imported file is missing,
+# so the scratch project has a cache and one import of its own.
+mkdir -p "$recipe_project/.godot/imported" "$recipe_project/assets" "$recipe_project/scenes"
+printf '"class": &"DevFlags"\n' > "$recipe_project/.godot/global_script_class_cache.cfg"
+printf 'dest_files=["res://.godot/imported/icon"]\n' > "$recipe_project/icon.svg.import"
+: > "$recipe_project/.godot/imported/icon"
+qm_tmp="$work_dir/quiet-tmp"
+mkdir -p "$work_dir/quiet-bin"
+printf '#!/usr/bin/env bash\nexec sleep 60\n' > "$work_dir/quiet-bin/uv"
+chmod +x "$work_dir/quiet-bin/uv"
+# $1 label  $2.. the command
+assert_interrupted_reading() {
+    local label="$1" run i made=0 passed=0
+    shift
+    rm -rf "$qm_tmp"
+    mkdir -p "$qm_tmp"
+    set -m
+    PATH="$work_dir/quiet-bin:$PATH" TMPDIR="$qm_tmp" "$@" >/dev/null 2>&1 &
+    run=$!
+    set +m
+    for (( i = 0; i < 100; i++ )); do
+        [[ -z "$(ls -d "$qm_tmp"/quiet-machine.* 2>/dev/null)" ]] || { made=1; break; }
+        sleep 0.1
+    done
+    kill -INT -- "-$run" 2>/dev/null
+    wait "$run" 2>/dev/null
+    [[ $made -eq 1 && -z "$(ls -d "$qm_tmp"/quiet-machine.* 2>/dev/null)" ]] && passed=1
+    checks=$(( checks + 1 ))
+    if [[ $passed -eq 1 ]]; then
+        echo "ok   $label"
+    else
+        echo "FAIL $label: folder made: $made, left: $(ls -A "$qm_tmp" | tr '\n' ' ')" >&2
+        failures=$(( failures + 1 ))
+    fi
+}
+assert_interrupted_reading "shot.sh interrupted in the reading before the run leaves no quiet-machine folder" \
+    "$recipe_project/tools/shot.sh" "$work_dir/quiet.webp" 1 --frame-record
+assert_interrupted_reading "run.sh interrupted in the reading before the run leaves no quiet-machine folder" \
+    "$recipe_project/tools/run.sh" --walk north --frame-record --after 5
+mkdir -p "$work_dir/inherited-quiet"
+: > "$work_dir/inherited-quiet/kept"
+QUIET_MACHINE_DIR="$work_dir/inherited-quiet" "$recipe_project/tools/shot.sh" "$work_dir/quiet.webp" 1 >/dev/null 2>&1
+check_that "an inherited QUIET_MACHINE_DIR is not removed" '[[ -f "$work_dir/inherited-quiet/kept" ]]'
 
 # ------------------------------------------------ audit-pck.sh reads the artefact, not the tree ---
 # A minimal format-4 pack keeps this regression independent of Godot and export templates while
@@ -1185,7 +1487,8 @@ check_that "new-name.sh offline says so and draws from its own tree" \
 # TODO.md to an entry folder that is not there are each a hit.
 cp "$root/tools/lint.sh" "$root/tools/check_citations.py" "$root/tools/check_test_paths.py" "$root/tools/check_doc_paths.py" \
     "$root/tools/check_queue_layout.py" "$root/tools/check_evidence_folders.py" "$root/tools/check_local_paths.py" \
-    "$root/tools/check_closure_writers.py" "$names_repo/tools/"
+    "$root/tools/check_closure_writers.py" "$root/tools/check_lattice_readers.py" \
+    "$root/tools/check_tile_arithmetic.py" "$root/tools/check_ground_lengths.py" "$names_repo/tools/"
 lint_in_names_repo() {
     (cd "$names_repo" && ./tools/lint.sh "$@" >/dev/null 2>&1)
 }
@@ -1556,6 +1859,82 @@ for gi_script in check test cost-table bake-atlases; do
         'grep -Fq "tools/lib_godot_import.sh\"" "$root/tools/$gi_script.sh" \
          && grep -Fq -e "$gi_call" "$root/tools/$gi_script.sh"'
 done
+
+# ------------------- bake-atlases.sh runs the import pass when its class cache is behind the tree ---
+# A scratch project with the real script and its libraries, one group list and a stub for Godot. The
+# stub's import pass writes a cache naming every class_name; its bake behaves as the engine does
+# with a cache that lacks one: script errors, a manifest that stops before the last group, exit 0.
+bk_root="$work_dir/bake-cache"
+mkdir -p "$bk_root/tools" "$bk_root/src" "$bk_root/assets/atlases"
+cp tools/bake-atlases.sh tools/lib_godot_import.sh tools/lib_platform.sh tools/lib_disk_headroom.sh "$bk_root/tools/"
+printf '{"version": 1, "groups": {"aaa": {}, "zzz": {}}}\n' > "$bk_root/assets/atlases/membership.json"
+echo 'class_name BkOld' > "$bk_root/src/bk_old.gd"
+echo 'class_name BkNew extends RefCounted' > "$bk_root/src/bk_new.gd"
+bk_stub="$work_dir/bake-cache-godot.sh"
+cat > "$bk_stub" <<'STUB'
+#!/usr/bin/env bash
+if [[ "$1" == "--version" ]]; then echo "4.7.2.stable.official.0000000"; exit 0; fi
+project=""
+while [[ $# -gt 0 ]]; do
+    if [[ "$1" == "--path" ]]; then project="$2"; fi
+    if [[ "$1" == "--import" ]]; then mode="import"; fi
+    shift
+done
+cache="$project/.godot/global_script_class_cache.cfg"
+if [[ "${mode:-}" == "import" ]]; then
+    echo import >> "$BK_LOG"
+    mkdir -p "$project/.godot"
+    printf '"class": &"BkOld",\n"class": &"BkNew",\n"path": "current"\n' > "$cache"
+    exit 0
+fi
+echo bake >> "$BK_LOG"
+pages="aaa zzz"
+if ! grep -q '"path": "current"' "$cache" || [[ -n "${BK_BROKEN:-}" ]]; then
+    pages="aaa"
+    echo 'SCRIPT ERROR: Parse Error: Identifier "BkNew" not declared in the current scope.'
+fi
+baked="$project/assets/atlases/baked"
+mkdir -p "$baked"
+outputs=""
+for page in $pages; do
+    : > "$baked/$page.png"
+    outputs="$outputs\"assets/atlases/baked/$page.png\", "
+done
+printf '{"version": 1, "mode": "png", "outputs": [%s"assets/atlases/baked/bake_manifest.json"]}\n' \
+    "$outputs" > "$baked/bake_manifest.json"
+exit 0
+STUB
+chmod +x "$bk_stub"
+# Runs the scratch bake with a cache of the given lines ("none" for no cache file at all).
+bk_run() {
+    rm -rf "$bk_root/.godot" "$bk_root/assets/atlases/baked"
+    if [[ "$1" != "none" ]]; then
+        mkdir -p "$bk_root/.godot"
+        printf '%b' "$1" > "$bk_root/.godot/global_script_class_cache.cfg"
+    fi
+    : > "$work_dir/bake-cache-log"
+    out="$(BK_LOG="$work_dir/bake-cache-log" GODOT="$bk_stub" "$bk_root/tools/bake-atlases.sh" --force 2>&1)"
+    status=$?
+    bk_calls="$(tr '\n' ' ' < "$work_dir/bake-cache-log")"
+}
+bk_run '"class": &"BkOld",\n'
+check_that "bake-atlases.sh imports first, and says so, when the class cache lacks a class_name" \
+    '[[ $status -eq 0 && "$bk_calls" == "import bake " && "$out" == *"the class cache lacks BkNew"* && "$out" != *"SCRIPT ERROR"* ]]'
+bk_run '"class": &"BkOld",\n"class": &"BkNew",\n"path": "current"\n'
+check_that "bake-atlases.sh starts no import pass when the class cache is current" \
+    '[[ $status -eq 0 && "$bk_calls" == "bake " && "$out" != *"import pass"* ]]'
+bk_run none
+check_that "bake-atlases.sh imports silently when there is no class cache" \
+    '[[ $status -eq 0 && "$bk_calls" == "import bake " && "$out" != *"import pass"* ]]'
+bk_run '"class": &"BkOld",\n"class": &"BkNew",\n"path": "moved"\n'
+check_that "bake-atlases.sh imports and bakes once more when the bake fails with script errors" \
+    '[[ $status -eq 0 && "$bk_calls" == "bake import bake " && "$out" == *"baking once more"* ]]'
+BK_BROKEN=1 bk_run '"class": &"BkOld",\n"class": &"BkNew",\n"path": "current"\n'
+check_that "bake-atlases.sh retries a failing bake once, then fails and says so" \
+    '[[ $status -ne 0 && "$bk_calls" == "bake import bake " && "$out" == *"baking once more"* && "$out" == *"FAILED: the bake ran and its outputs are still stale"* ]]'
+BK_BROKEN=1 bk_run none
+check_that "bake-atlases.sh fails a bake that exits 0 without every group's page" \
+    '[[ $status -ne 0 && "$bk_calls" == "import bake " && "$out" == *"groups with no page: zzz"* ]]'
 
 # ------------------- ci-costs-merge.sh blends, and refuses a run that did not measure every suite ---
 cm_dir="$work_dir/ci-costs-merge"

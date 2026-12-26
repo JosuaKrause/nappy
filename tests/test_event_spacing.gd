@@ -82,7 +82,7 @@ func _test_stationary_fast_paths_match_the_symmetric_oracle_in_both_orders(t: Te
 ## kind may stand closer than `EVENT_SPACING_SAME` where two touching units each drew one; that a
 ## unit draws one of a row is `tests/test_events_scheduler.gd`'s.
 func _test_no_two_events_are_drawn_inside_each_other(t: TestRunner) -> void:
-	var map := CityGenerator.generate(SEED)
+	var map := CityGenerator.generate(SEED, Lattices.game())
 	var sites := MastSites.compute(Shipped.rows(), map)
 	var pairs := 0
 	for day: int in [1, 8, 14]:

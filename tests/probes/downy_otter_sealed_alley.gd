@@ -28,7 +28,7 @@ func run(t: TestRunner) -> void:
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(seed_value))
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 		for day in range(6, 14):
 			GivenRun.alley_tiles(run, [])
 			var done: Array[int] = []

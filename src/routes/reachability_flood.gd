@@ -8,7 +8,7 @@ extends RefCounted
 ##
 ## **It floods the `blocked` dictionary it was handed, not a copy of it**: the caller that goes on
 ## shutting ground in that dictionary drops the flood before it does, since the keys it has reached
-## and the dirty cells it works over are those of the ground as it stood when the flood began.
+## and the dirty nodes it works over are those of the ground as it stood when the flood began.
 ## Model: no node.
 
 ## How many keys a step takes up: a fraction of a millisecond on the day's ground, so a caller that
@@ -23,7 +23,7 @@ var _queue: Array[int] = []
 var _head := 0
 
 ## `seeds` are the query keys the flood starts from (`ReachabilityGrid.begin_flood()` finds them),
-## `dirty` the cells `blocked` touches.
+## `dirty` the nodes `blocked` touches.
 func _init(grid: ReachabilityGrid, blocked: Dictionary, dirty: Dictionary, seeds: Array[int]) -> void:
 	_grid = grid
 	_blocked = blocked

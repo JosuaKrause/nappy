@@ -1,0 +1,59 @@
+# tools/test.sh probes/placement_rows.gd, 6 cities, days 3 7 11 14, under refused-ground.patch; FURN names the rule
+## FURN=base6
+RD 3 6 580 156
+RD 7 6 634 162
+RD 11 6 487 174
+RD 14 6 540 192
+## FURN=corners
+RD 3 6 581 156
+RD 7 6 632 162
+RD 11 6 485 174
+RD 14 6 540 192
+## FURN=half
+RD 3 6 579 156
+RD 7 6 634 162
+RD 11 6 487 174
+RD 14 6 540 192
+## FURN=one
+RD 3 6 580 156
+RD 7 6 633 162
+RD 11 6 487 174
+RD 14 6 540 192
+## FURN=two
+RD 3 6 580 156
+RD 7 6 632 162
+RD 11 6 485 174
+RD 14 6 540 192
+## FURN=half3
+RD 3 6 578 156
+RD 7 6 634 162
+RD 11 6 484 174
+RD 14 6 539 192
+## FURN=one3
+RD 3 6 572 156
+RD 7 6 624 162
+RD 11 6 483 174
+RD 14 6 536 192
+# kinds of ground, baseline, summed: other 61, open 124, sidewalk 1392, junction 456, alley 99, carriageway 109
+# tools/test.sh probes/furniture_curb.gd
+FC 1 6 24288 726 815 72 161 bodies 363 sides 3036 288
+FC 3 6 24288 807 867 84 161 bodies 410 sides 3036 318
+FC 5 6 24288 791 864 192 161 bodies 434 sides 3036 298
+FC 7 6 24288 827 857 200 161 bodies 409 sides 3036 295
+FC 9 6 24288 749 718 168 161 bodies 302 sides 3036 242
+FC 11 6 24288 661 671 132 161 bodies 289 sides 3036 232
+FC 12 6 24288 1084 992 164 161 bodies 434 sides 3036 409
+FC 14 6 24288 1049 930 128 161 bodies 361 sides 3036 373
+FK curb 0 48576 1715
+FK curb 1 48576 1957
+FK curb 2 48576 1626
+FK curb 3 48576 1396
+FK house 0 48576 1826
+FK house 1 48576 1928
+FK house 2 48576 1583
+FK house 3 48576 1377
+# main, 18 cities, days 1-4 (run stopped there)
+RD 1 18 1750 468
+RD 2 18 1615 468
+RD 3 18 1592 470
+RD 4 18 1814 486

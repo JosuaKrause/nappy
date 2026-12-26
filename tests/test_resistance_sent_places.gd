@@ -3,7 +3,7 @@ extends "res://tests/resistance_rig.gd"
 ## asked of the contact that stands, whichever search placed it. A unit of the day's locations
 ## draws as she comes near it, so a place fixed ahead of her walk has to lie inside the ground
 ## already drawn round her, her own paths reaching it there, or have no undrawn unit within
-## `Tuning.EVENT_DRAW_AHEAD` of it and a way from home whose ground has drawn; otherwise a unit
+## `UnitDraw.draw_ahead()` of it and a way from home whose ground has drawn; otherwise a unit
 ## drawn later can stand a body on it or shut the way it was found reachable by
 ## (`ResistanceDirector._she_can_be_sent_to()`, `WayConfirmation`).
 ##
@@ -43,9 +43,11 @@ const OUT_OF_REACH := "out of her reach"
 const NO_WAY := "no way over drawn ground"
 
 ## How far from a way that stands the nearest undrawn unit lies, at least, worked out here from
-## what a confirmation draws: `Tuning.EVENT_DRAW_AHEAD` round every `WayConfirmation.STEP`th tile,
+## what a confirmation draws: `UnitDraw.draw_ahead()` round every `WayConfirmation.STEP`th tile,
 ## each tile of the way within half a step of one. What her own paths keep from an undrawn unit.
-const CLEAR := Tuning.EVENT_DRAW_AHEAD - WayConfirmation.STEP * Tuning.TILE_SIZE / 2.0
+static func _clear() -> float:
+	return UnitDraw.draw_ahead(Lattices.game()) - WayConfirmation.STEP * Tuning.TILE_SIZE / 2.0
+
 
 ## How many tiles round a contact the ground she touches it from is looked for in, and round a
 ## door she crosses, whose pool is the middle of its street.
@@ -118,7 +120,7 @@ func _ask_the_task(t: TestRunner, day: int, seed_value: int, scar_at: Vector2,
 				("%s: the contact, %.0fpx from where she read the mark, lies inside the ground " +
 				"drawn round her, or has no undrawn unit within %.0fpx and a way from home over " +
 				"drawn ground") % [label, director.contact_position().distance_to(mark),
-				Tuning.EVENT_DRAW_AHEAD])
+				UnitDraw.draw_ahead(Lattices.game())])
 		# Only a burnt building where the fire burned may stand where she cannot be sent: its
 		# place is the run's record, not a pick.
 		t.check(how != OUT_OF_REACH or scar_at != Vector2.INF,
@@ -258,11 +260,11 @@ func _fronts_across_the_city() -> Array[Vector2i]:
 
 ## **How a way stands to the contact `director` has standing, with her at `her`**, worked out
 ## from the city and the day's units by walks the director does not run. **Clear ground** is
-## ground more than `CLEAR` from every undrawn unit: nothing drawn later is judged against it,
+## ground more than `_clear()` from every undrawn unit: nothing drawn later is judged against it,
 ## stands on it or reaches it with its field. `INSIDE` where a walk from her own tile over clear
 ## ground, no further from her than the ground round her has drawn (`_drawn_round()`), reaches
 ## ground she touches the contact from; `FROM_HOME` where a walk from home over clear ground
-## reaches such ground with no undrawn unit within `Tuning.EVENT_DRAW_AHEAD` of it;
+## reaches such ground with no undrawn unit within `UnitDraw.draw_ahead()` of it;
 ## `OUT_OF_REACH` where no ground she can stand on and reach touches it at all; `NO_WAY`
 ## otherwise.
 func _how_a_way_stands(director: ResistanceDirector, her: Vector2) -> String:
@@ -285,7 +287,7 @@ func _how_a_way_stands(director: ResistanceDirector, her: Vector2) -> String:
 	var units := RunCity.events(_city).walk_events().unit_draw().units()
 	for ground in grounds:
 		if from_home.has(ground) and units.undrawn_within(map.tile_to_world(ground),
-				Tuning.EVENT_DRAW_AHEAD).is_empty():
+				UnitDraw.draw_ahead(Lattices.game())).is_empty():
 			return FROM_HOME
 	return NO_WAY
 
@@ -311,23 +313,23 @@ func _drawn_round(at: Vector2) -> float:
 	return at.distance_to(Vector2(clampf(at.x, bounds.position.x, bounds.end.x),
 			clampf(at.y, bounds.position.y, bounds.end.y)))
 
-## **The ground within `CLEAR` of an undrawn unit**, a byte a tile in rows (`y * width + x`), 1
+## **The ground within `_clear()` of an undrawn unit**, a byte a tile in rows (`y * width + x`), 1
 ## where the tile's centre is that near the bounds of a unit that has not drawn.
 func _the_ground_near_an_undrawn_unit() -> PackedByteArray:
 	var size := _city.map().size_in_tiles()
 	var near := PackedByteArray()
 	near.resize(size.x * size.y)
-	var tile_size := float(Tuning.TILE_SIZE)
+	var map := _city.map()
 	for unit in RunCity.events(_city).walk_events().unit_draw().units().undrawn_within(Vector2.ZERO, INF):
 		var bounds := unit.bounds()
-		var low := Vector2i(((bounds.position - Vector2(CLEAR, CLEAR)) / tile_size).floor())
-		var high := Vector2i(((bounds.end + Vector2(CLEAR, CLEAR)) / tile_size).floor())
+		var low := map.world_to_tile(bounds.position - Vector2(_clear(), _clear()))
+		var high := map.world_to_tile(bounds.end + Vector2(_clear(), _clear()))
 		for y in range(maxi(low.y, 0), mini(high.y, size.y - 1) + 1):
 			for x in range(maxi(low.x, 0), mini(high.x, size.x - 1) + 1):
-				var centre := (Vector2(x, y) + Vector2(0.5, 0.5)) * tile_size
+				var centre := map.tile_to_world(Vector2i(x, y))
 				var nearest := Vector2(clampf(centre.x, bounds.position.x, bounds.end.x),
 						clampf(centre.y, bounds.position.y, bounds.end.y))
-				if centre.distance_to(nearest) <= CLEAR:
+				if centre.distance_to(nearest) <= _clear():
 					near[y * size.x + x] = 1
 	return near
 

@@ -1,0 +1,12 @@
+TF today: block 8, street up 6 tiles, across 6; map (160, 160) tiles, 5120 by 5120 px; period 448 px across the map, 448 px down it
+TF today: 40 of 40 seeds make a city (1573 ms a city); 6326 building lots, by rows deep 2: 891, 3: 53, 4: 1237, 5: 31, 6: 182, 7: 13, 8: 3827, 9: 15, 10: 72, 22: 5; calm areas a city: least 7, median 9, most 11
+TF today: door to the nearest calm area: median 44 steps, 1408 px, 15.3 s (mean 1432 px, ninth decile 1728 px); 32.0 px a step
+TF today: door to the second nearest: median 54 steps, 1728 px, 18.8 s (mean 1702 px, ninth decile 1856 px)
+TF signed: block 10, street up 7 tiles, across 6; map (194, 182) tiles, 6208 by 5824 px; period 544 px across the map, 512 px down it
+TF signed: 40 of 40 seeds make a city (2090 ms a city); 6238 building lots, by rows deep 3: 163, 4: 1567, 5: 58, 6: 468, 8: 55, 10: 3863, 12: 58, 26: 6; calm areas a city: least 7, median 9, most 11
+TF signed: door to the nearest calm area: median 52 steps, 1664 px, 18.1 s (mean 1681 px, ninth decile 1984 px); 32.0 px a step
+TF signed: door to the second nearest: median 63 steps, 2016 px, 21.9 s (mean 1995 px, ninth decile 2176 px)
+TF banded: block 10, street up 6 tiles, across 6; map (182, 182) tiles, 6976 by 6400 px; period 608 px across the map, 560 px down it
+TF banded: 40 of 40 seeds make a city (2069 ms a city); 6226 building lots, by rows deep 3: 163, 4: 1567, 5: 58, 6: 468, 8: 55, 10: 3850, 12: 58, 26: 7; calm areas a city: least 7, median 9, most 11
+TF banded: door to the nearest calm area: median 49 steps, 1902 px, 20.7 s (mean 1885 px, ninth decile 2194 px); 37.4 px a step
+TF banded: door to the second nearest: median 61 steps, 2258 px, 24.5 s (mean 2210 px, ninth decile 2366 px)

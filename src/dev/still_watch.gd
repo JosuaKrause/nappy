@@ -35,13 +35,13 @@ extends Node
 ## catches her then.
 ##
 ## - **`Stroller.is_detained()`** — the one gate every `EventDef.detains_for()` row goes through,
-##   so this alone covers `chatting_mother` ("Another mother" and her pram, 5s) and both checkpoint
-##   rows that inspect her (`checkpoint_hut`, `checkpoint_post`; the boom never does) for the whole
+##   so this alone covers `chatting_mother` ("Another mother" and her pram, 5s) and the checkpoint
+##   row that inspects her (`checkpoint_hut`; the boom never does) for the whole
 ##   of the controls-locked part of their hold. It is the single call site
 ##   (`CheckpointController.check_detentions()` → `body.detain()`) every input-taking mechanic
 ##   in the catalogue runs through, so nothing else in the game needs a query of its own.
-## - **`CheckpointController.door_holding_her_at()`** — only a `detains_again()` row (the two
-##   checkpoint ones) ever needs this on top of `is_detained()`, because a checkpoint's own hold
+## - **`CheckpointController.door_holding_her_at()`** — only a `detains_again()` row (the
+##   checkpoint hut) ever needs this on top of `is_detained()`, because a checkpoint's own hold
 ##   is a clock on the instance (`EventInstance.is_chatting()`, stepped on the events' physics
 ##   tick) and the input lock is a separate clock on `Stroller` (ticked in its own
 ##   `_physics_process()`); see
@@ -224,8 +224,8 @@ func _feed(position: Vector2, delta: float, active: bool, held: bool = false) ->
 ## (`TrafficSignals._offset()`), so two junctions on screen can disagree, and "the intersection" in
 ## the player's own sentence is singular.
 ##
-## **"Visible" means the junction's `Tuning.STREET_WIDTH` (6) tile box — both corridors' full width
-## where they overlap, the same box `route_tree.gd` and `CityMap.junction_at()` already treat as one
+## **"Visible" means the junction's box (`StreetLattice.box_rect()`) — both corridors' full width
+## where they overlap, the same box `route_tree.gd` and `StreetLattice.junction_at()` already treat as one
 ## piece of ground — intersects `view`.**
 ##
 ## **Which arm is asked is fixed, not read off her heading.** The only signalled junctions are on
@@ -240,7 +240,7 @@ static func facing_a_red_light(map: CityMap, signals: TrafficSignals, position: 
 		return false
 	return signals.green_for(junction, true) or signals.amber_for(junction, true)
 
-## The signalled junction whose `Tuning.STREET_WIDTH` tile box intersects `view` and sits closest —
+## The signalled junction whose box intersects `view` and sits closest —
 ## by the box's own centre — to `position`, or `(-1, -1)` when no signalled junction is visible at
 ## all. The candidate range is `view`'s own tile footprint widened by one junction period on every
 ## side, so a box that starts just outside the tile range `world_to_tile` rounds `view` down to is
@@ -249,10 +249,11 @@ static func _nearest_visible_signalled_junction(map: CityMap, signals: TrafficSi
 		position: Vector2, view: Rect2) -> Vector2i:
 	var top_left := map.world_to_tile(view.position)
 	var bottom_right := map.world_to_tile(view.end)
-	var min_junction := Vector2i(CityMap.junction_index(top_left.x) - 1,
-			CityMap.junction_index(top_left.y) - 1)
-	var max_junction := Vector2i(CityMap.junction_index(bottom_right.x) + 1,
-			CityMap.junction_index(bottom_right.y) + 1)
+	var lattice := map.lattice()
+	var min_junction := Vector2i(lattice.up().index_at(top_left.x) - 1,
+			lattice.across().index_at(top_left.y) - 1)
+	var max_junction := Vector2i(lattice.up().index_at(bottom_right.x) + 1,
+			lattice.across().index_at(bottom_right.y) + 1)
 	var nearest := Vector2i(-1, -1)
 	var nearest_distance := INF
 	for jx in range(maxi(min_junction.x, 0), mini(max_junction.x, Tuning.CITY_BLOCKS.x) + 1):
@@ -260,7 +261,7 @@ static func _nearest_visible_signalled_junction(map: CityMap, signals: TrafficSi
 			var junction := Vector2i(jx, jy)
 			if not signals.is_signalled(junction):
 				continue
-			var box := map.tile_rect_to_world(CityMap.junction_box_rect(junction))
+			var box := map.tile_rect_to_world(lattice.box_rect(junction))
 			if not view.intersects(box):
 				continue
 			var distance := position.distance_to(box.get_center())

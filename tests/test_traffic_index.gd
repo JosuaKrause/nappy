@@ -14,6 +14,7 @@ func run(t: TestRunner) -> void:
 	_test_a_claim_is_for_its_own_lane(t)
 	_test_giving_back_drops_the_nearest_claim_only(t)
 	_test_the_rearmost_car_is_the_smallest_position(t)
+	_test_the_next_car_ahead_is_the_nearest_larger_position(t)
 	_test_a_box_is_held_across_by_the_crossing_axis_only(t)
 	_test_a_hold_taken_since_the_rebuild_is_seen(t)
 	_test_the_negotiations_tally_is_copied(t)
@@ -65,6 +66,13 @@ func _test_giving_back_drops_the_nearest_claim_only(t: TestRunner) -> void:
 	t.check(not index.room_at(LANE, 400.0, CLEARANCE), "and another one stays")
 	index.give_back(OTHER_LANE, 400.0)
 	t.check(not index.room_at(LANE, 400.0, CLEARANCE), "a lane with nothing in it gives nothing back")
+
+func _test_the_next_car_ahead_is_the_nearest_larger_position(t: TestRunner) -> void:
+	var index := _an_index_with([300.0, -40.0, 120.0])
+	t.close_to(index.next_ahead(LANE, 0.0), 120.0, "the next car ahead is the nearest one with a larger position", 0.001)
+	t.close_to(index.next_ahead(LANE, 120.0), 300.0, "a car standing at the point is not ahead of it", 0.001)
+	t.check(is_inf(index.next_ahead(LANE, 300.0)), "nobody is ahead of the first")
+	t.check(is_inf(index.next_ahead(OTHER_LANE, 0.0)), "nor in an empty lane")
 
 func _test_the_rearmost_car_is_the_smallest_position(t: TestRunner) -> void:
 	var index := _an_index_with([300.0, -40.0, 120.0])

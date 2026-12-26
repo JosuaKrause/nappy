@@ -39,7 +39,7 @@ func run(t: TestRunner) -> void:
 	var mouths := 0
 	var precinct_mouths := 0
 	for seed_value in _all_seeds():
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var route := TutorialRoute.on(map, map.tutorial_ground().walks()[0])
 		if route == null:
 			print("LAID seed %d: no route" % seed_value)
@@ -60,7 +60,7 @@ func run(t: TestRunner) -> void:
 	var open := 0
 	var cities := 0
 	for seed_value in _suite_seeds():
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var route := TutorialRoute.on(map, map.tutorial_ground().walks()[0])
 		if route == null:
 			continue

@@ -11,7 +11,7 @@ var roofs_asked := 0
 var streets_asked := 0
 
 func _init() -> void:
-	super(null)
+	super(null, TileGrid.even())
 
 ## Overrides RoofShadows.on_roof.
 func on_roof(_lot: Rect2i) -> ShadeArea:

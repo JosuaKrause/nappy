@@ -1,0 +1,30 @@
+ROW homeless_yeller body 0 ranks 0
+ROW delivery_van body 1 ranks 0
+ROW burnt_shell body 0 ranks 0
+ROW alley_robbery body 0 ranks 0
+ROW roadblock body 1 ranks 0
+ROW loudspeaker body 1 ranks 0
+ROW night_raid body 1 ranks 0
+ROW police_patrol body 0 ranks 0
+ROW neighbor body 0 ranks 0
+
+# the three city-days whose task moved (before, then after), of 240 city-days on days 6 and 7 over seeds 7000 to 7119
+before LV 7002 7 delivery_van (15, 57) 1 pieces 1
+after  LV 7002 7 delivery_van (19, 55) 0 pieces 1
+before LV 7052 7 delivery_van (74, 74) 1 pieces 1
+after  LV 7052 7 delivery_van (98, 98) 0 pieces 1
+before LV 7060 7 delivery_van (60, 102) 1 pieces 1
+after  LV 7060 7 delivery_van (62, 84) 0 pieces 1
+
+before (days 6 and 7) LV_TOTAL cities 120 asked 240 lost 0 reached 3
+after (days 6, 7 on 120 cities; 8, 13 on 40) LV_TOTAL cities 120 asked 320 lost 0 reached 0
+
+# TILES on seeds 7000 to 7002 (tiles of the city a body of the row would reach a foot from, of those the
+# tiles' type offers; "outside" are those the fixtures' own refused tiles leave open to a placer)
+TILES 7000 mast 119(0 outside the refused tiles)/10760 van 357(238 outside the refused tiles)/10760 roadblock 119(119 outside the refused tiles)/4476
+TILES 7001 mast 119(0 outside the refused tiles)/10788 van 357(238 outside the refused tiles)/10788 roadblock 119(119 outside the refused tiles)/4492
+TILES 7002 mast 119(0 outside the refused tiles)/10664 van 357(238 outside the refused tiles)/10664 roadblock 119(119 outside the refused tiles)/4432
+
+# RAID on seed 7000: where day 10's two raid vans stand, and how many tiles from a junction's box
+RAID 7000 (77, 88) 0 junction 2 tiles away
+RAID 7000 (83, 88) 0 junction 1 tiles away

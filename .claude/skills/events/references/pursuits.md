@@ -63,19 +63,19 @@ on, and verifying escape with the actual Baby meter.
   never under a corner the joystick's controls cover); an instance stepped directly with no view
   told to it gets the radius alone, so a test of the view tells it one (`WhereSheIs.tell()` with a
   `VisibleView`; `tests/escape_roadblock_rig.gd`, `view_round()`). **The masked man does not
-  wait for her**: he runs a line rather than pursuing, and a place sets him off
-  (`EventDef.is_set_off_by_a_place()`, `SetOffWatch`; minty-dolphin #852): he is not in the world
-  until she comes within his `EventDef.sets_off_within()` of the foot of his shaft, and is then
-  warned of first (`warned-first.md`) and comes running, with no warning clock where she walks into
-  the place and `Tuning.WARNING_ALONE_MAX` alone where she is inside it already (inbox #788 in
-  minty-lemur). In the stairwell his coming is off screen, which the player accepted (inbox #782
-  in minty-lemur), so a clock before he runs is no heads-up she can see.
+  wait for her**: he runs a line rather than pursuing, and her step onto the door to his stairs sends
+  him (`EventPlan.come_whenever_she_steps_on()`, `SetOffWatch`; minty-dolphin #852): he is not in the
+  world until then, and comes running from the top flight of the stairs once his badge has been up for
+  `EventCatalogue.MASKED_PURSUER_BADGE_ALONE`, inside the door's black, with no
+  warning clock (`warned-first.md`). She cannot set off until the picture of his stairs is there, so his start and hers are both told from it. **He is no pursuer on
+  purpose**: `PURSUIT_SHAKEN_OFF`'s third of a second of running would end his chase halfway down the
+  first flight, and she has to run to the door (inbox #764 in minty-lemur).
 - **The checkpoint guard is the one pursuer exempt from the stand-off, by the player's choice**
   (inbox #764 in minty-lemur, inbox #788 in minty-lemur). His warning comes before he exists — from the frame she crosses a
-  door's line, the hut's guard across the road (or the post's; the nearer hut's where the far one's
+  door's line, the hut's guard across the road (the nearer hut's where the far one's
   hand would not be all in sight) raises his hand for every
   charger's warning (`ChargerTiming.warning()`); back across first, it is called off — and once it has run with her
-  still across he charges from that hut or post, inside his own stand-off
+  still across he charges from that hut, inside his own stand-off
   (`PursuitSpec.Start.CHARGES_AT_ONCE`: no notice of his own, telegraph 0). So his charge is not met at the
   stand-off: the answer is the warning — go back, or go on running — which
   `tests/test_checkpoints.gd` walks. **No other row may start `CHARGES_AT_ONCE` without the player's

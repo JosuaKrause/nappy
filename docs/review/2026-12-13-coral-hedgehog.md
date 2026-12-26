@@ -6,7 +6,7 @@
 
 ![The crossing with the ovals and with the long shadows](../evidence/coral-hedgehog-long-shadows-2026-12-14/crowded.png)
 
-**The questions a run answers.** Is the length right, half a person's height to the west and half to the south, and is the darkness? Can the mix be lived with for now: the mother, the stroller, the soldiers and guards, the robbers and the stalls keep their ovals until they are modelled?
+**The questions a run answers.** Is the length right, half a person's height to the west and half to the south, and is the darkness? Can the mix be lived with for now: the soldiers and guards, the robbers and the stalls keep their ovals until they are modelled, and the mother, the father and the stroller, who are modelled, keep theirs until their long shadows are rendered?
 
 And where two people's shadows lie over each other, is the darker patch fine, as it is built (a)? It can be kept as dark as one shadow (b), at the price of hard edges and of a copy of the whole screen in every frame, which was not measured on a phone. With (b) a shadow that lies inside a building's is still as dark as it is now, so that darker patch stays.
 

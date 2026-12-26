@@ -1,0 +1,304 @@
+{
+ "where a small picture's top left corner lies on the picture of the van, and its size": {
+  "east": {
+   "at": [
+    16,
+    57
+   ],
+   "size": [
+    24,
+    28
+   ]
+  },
+  "west": {
+   "at": [
+    160,
+    70
+   ],
+   "size": [
+    24,
+    29
+   ]
+  },
+  "north": {
+   "at": [
+    13,
+    150
+   ],
+   "size": [
+    29,
+    33
+   ]
+  },
+  "south_ahead": {
+   "at": [
+    13,
+    150
+   ],
+   "size": [
+    29,
+    33
+   ]
+  },
+  "south_alone": {
+   "at": [
+    30,
+    27
+   ],
+   "size": [
+    29,
+    28
+   ]
+  }
+ },
+ "pixels in which he shows": {
+  "east": {
+   "gone": 0,
+   "up_00": 19,
+   "up_01": 29,
+   "up_02": 47,
+   "up_03": 68,
+   "up_04": 84,
+   "up_05": 93,
+   "up_06": 107,
+   "up_07": 125,
+   "up_08": 141,
+   "up_09": 164,
+   "up_10": 186,
+   "up_11": 207,
+   "up_12": 217,
+   "still": 236,
+   "brings": 267,
+   "over": 276,
+   "lays": 287,
+   "lets_go": 291,
+   "grips": 289,
+   "pushes": 302,
+   "rises": 319,
+   "top": 332,
+   "looks_left": 332,
+   "looks_right": 330
+  },
+  "west": {
+   "gone": 0,
+   "up_00": 16,
+   "up_01": 35,
+   "up_02": 55,
+   "up_03": 74,
+   "up_04": 92,
+   "up_05": 101,
+   "up_06": 104,
+   "up_07": 112,
+   "up_08": 122,
+   "up_09": 144,
+   "up_10": 170,
+   "up_11": 193,
+   "up_12": 206,
+   "still": 232,
+   "brings": 266,
+   "over": 258,
+   "lays": 274,
+   "lets_go": 286,
+   "grips": 286,
+   "pushes": 295,
+   "rises": 310,
+   "top": 326,
+   "looks_left": 323,
+   "looks_right": 322
+  },
+  "north": {
+   "gone": 0,
+   "up_00": 31,
+   "up_01": 48,
+   "up_02": 70,
+   "up_03": 86,
+   "up_04": 91,
+   "up_05": 101,
+   "up_06": 116,
+   "up_07": 141,
+   "up_08": 164,
+   "up_09": 189,
+   "up_10": 213,
+   "up_11": 225,
+   "up_12": 243,
+   "still": 275,
+   "brings": 285,
+   "over": 285,
+   "lays": 317,
+   "lets_go": 338,
+   "grips": 353,
+   "pushes": 360,
+   "rises": 386,
+   "top": 402,
+   "looks_left": 398,
+   "looks_right": 403
+  },
+  "south_ahead": {
+   "gone": 0,
+   "up_00": 31,
+   "up_01": 51,
+   "up_02": 71,
+   "up_03": 86,
+   "up_04": 91,
+   "up_05": 102,
+   "up_06": 116,
+   "up_07": 141,
+   "up_08": 166,
+   "up_09": 188,
+   "up_10": 211,
+   "up_11": 222,
+   "up_12": 241,
+   "still": 277,
+   "brings": 287,
+   "over": 286,
+   "lays": 318,
+   "lets_go": 341,
+   "grips": 354,
+   "pushes": 362,
+   "rises": 385,
+   "top": 403,
+   "looks_left": 402,
+   "looks_right": 403
+  },
+  "south_alone": {
+   "gone": 0,
+   "up_00": 10,
+   "up_01": 27,
+   "up_02": 45,
+   "up_03": 63,
+   "up_04": 80,
+   "up_05": 102,
+   "up_06": 117,
+   "up_07": 137,
+   "up_08": 163,
+   "up_09": 181,
+   "up_10": 215,
+   "up_11": 237,
+   "up_12": 270,
+   "still": 298,
+   "brings": 314,
+   "over": 323,
+   "lays": 329,
+   "lets_go": 366,
+   "grips": 362,
+   "pushes": 377,
+   "rises": 376,
+   "top": 389,
+   "looks_left": 393,
+   "looks_right": 392
+  }
+ },
+ "off the whole render in the box, in the worst step: pixels, and steps of 255": {
+  "east": {
+   "pixels": 2,
+   "by": 18
+  },
+  "west": {
+   "pixels": 1,
+   "by": 11
+  },
+  "north": {
+   "pixels": 3,
+   "by": 20
+  },
+  "south_ahead": {
+   "pixels": 2,
+   "by": 14
+  },
+  "south_alone": {
+   "pixels": 4,
+   "by": 31
+  }
+ },
+ "the most the line tool draws otherwise outside the box, in steps of 255": {
+  "east": 1,
+  "west": 1,
+  "north": 1,
+  "south_ahead": 1,
+  "south_alone": 0
+ },
+ "pixels of the long shadow that change from the still step": {
+  "east": {
+   "gone": 77,
+   "top": 69
+  },
+  "west": {
+   "gone": 83,
+   "top": 117
+  },
+  "north": {
+   "gone": 0,
+   "top": 3
+  },
+  "south_ahead": {
+   "gone": 99,
+   "top": 110
+  },
+  "south_alone": {
+   "gone": 94,
+   "top": 121
+  }
+ },
+ "small pictures": 120,
+ "their pixels": 98256,
+ "their bytes in memory, four for a pixel": 393024,
+ "their bytes as PNG files": 102598,
+ "seconds each step is held, from and to": {
+  "still": [
+   0.5,
+   0.9
+  ],
+  "brings": [
+   0.18,
+   0.18
+  ],
+  "over": [
+   0.18,
+   0.18
+  ],
+  "lays": [
+   0.34,
+   0.44
+  ],
+  "lets_go": [
+   0.18,
+   0.18
+  ],
+  "grips": [
+   0.28,
+   0.38
+  ],
+  "pushes": [
+   0.16,
+   0.16
+  ],
+  "rises": [
+   0.16,
+   0.16
+  ],
+  "top": [
+   0.5,
+   1.1
+  ],
+  "looks_left": [
+   0.7,
+   1.3
+  ],
+  "looks_right": [
+   0.7,
+   1.3
+  ],
+  "gone": [
+   3.5,
+   6.0
+  ],
+  "a pull": [
+   0.12,
+   0.12
+  ],
+  "a rest on a rung": [
+   0.26,
+   0.36
+  ]
+ }
+}

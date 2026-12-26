@@ -27,8 +27,9 @@ extends RefCounted
 ## - `CLEAR_OF_THE_BOUNDARY`: the straight line from there to her passes through no body of the
 ##   day's region wall or of a district door (`runs_through()`) — a man walking through the
 ##   checkpoint she was inspected at is no run at her;
-## - `CLEAR_RUN`: the straight line from there to her crosses only ground the thing may enter
-##   (`Navigator.clear_line()`), since a pursuer chases in a straight line;
+## - `CLEAR_RUN`: it stands on ground open to it and its way straight from there to her is open, since a pursuer
+##   chases in a straight line. What `comes_to_her()` asks of a thing that passes her, for one whose run ends at her:
+##   a solid on her own tile, the van she stands against, is not in his way (`Navigator.clear_line()`);
 ## - `REACHES_HER`: the chase the thing takes from there reaches her within the ground a start
 ##   beside her would take, never through the boundary (`Navigator.reaches()`).
 ##
@@ -52,9 +53,8 @@ enum Rule {
 	REACHES_HER,
 }
 
-## The rules a start a pursuer is sent from passes to be one at all, in the order they are asked:
-## a start that passes them and has a clear run at her decides a search, and the first that passes
-## them without one stands in where none has (`start_out_of_sight()`).
+## The rules a start a pursuer is sent from passes before his way to her is asked, in the order they are asked
+## (`start_out_of_sight()`).
 const STANDS: Array[Rule] = [Rule.LEGAL_GROUND, Rule.OFF_THE_VIEW, Rule.CLEAR_OF_THE_BOUNDARY]
 
 ## The rules a contact, a guard, a mast's foot or a neighbor's start passes to stand where it does:
@@ -65,19 +65,44 @@ const CONTACT_GROUND: Array[Rule] = [Rule.LEGAL_GROUND, Rule.OPEN_TO_IT]
 const HELD_CONTACT_GROUND: Array[Rule] = [Rule.GROUND_EVEN_IF_HELD, Rule.OPEN_TO_IT]
 
 ## **What the day's region shuts**, as the city hands it (`DayStreets.siting_region()`): the
-## crossing alleys a wall closes, and each body of the wall and of the district doors as a disc,
+## crossing alleys a wall closes, and each body of the wall and of the district doors as discs,
 ## kerb to kerb across a street (`RegionPlanner._add_door_bodies()`,
 ## `SealPlanner.place_hard_on()`), so a line through a door or the wall passes through one of
-## them wherever it crosses.
+## them wherever it crosses. A body is the disc of its reach, but one that spans the road (the
+## wall's road barrier, a door's boom) is its own shape, as the day's rules read it
+## (`EventScheduler.ground_of()`): a disc of its reach would stand half its road along the street, so
+## on a wide road she would stand inside it before the body stops her.
 class Region:
 	extends RefCounted
 	## The walled-off crossing alleys (`RegionPlan.walled_alleys()`).
 	var walled_alleys: Array[Rect2i] = []
-	## Where each body of the wall and the doors stands, in world px.
+	## The middle of each disc, in world px.
 	var centres := PackedVector2Array()
-	## How far each body's disc reaches from its centre (`EventDef.obstructs_within()`), paired with
-	## `centres` index for index.
+	## How far each disc reaches from its middle, paired with `centres` index for index.
 	var radii := PackedFloat64Array()
+	## The bodies of the wall and the doors, laid as discs on the map by `laid_on()`.
+	var _bodies: Array[EventPlan] = []
+
+	## A region of the wall's and the doors' `bodies` and the crossing alleys `walled`.
+	func _init(bodies: Array[EventPlan] = [], walled: Array[Rect2i] = []) -> void:
+		_bodies = bodies
+		walled_alleys = walled
+
+	## **The region with its bodies laid as discs on `map`**, once (`EventScheduler.ground_of()`, each where it was
+	## placed, `EventPlan.placed_at()`): itself, its discs added to any written in already. Without a map a body that
+	## spans the road has no street to be read on, and is the disc of its reach. **The first lay is the only one**: it
+	## hands its bodies over, so whatever map asks first decides how a region that is handed out again (`DayStreets`
+	## keeps the day's) is laid. The game asks only from `SpawnSiting._region_today()`, always with the siting's map.
+	func laid_on(map: WorldMap) -> Region:
+		for body in _bodies:
+			var ground := ShutGround.disc(body.placed_at(), body.obstructs_within())
+			if map != null:
+				ground = EventScheduler.ground_of(map, body, body.placed_at(), body.obstructs_within())
+			for disc in ground.as_discs():
+				centres.append(Vector2(disc.x, disc.y))
+				radii.append(disc.z)
+		_bodies = []
+		return self
 
 ## **What one placement asks**, worked out once for her standing where she is: the camera's whole
 ## view placed against, what the thing draws and how it walks, how far a start beside her is, and
@@ -151,9 +176,10 @@ func _init(map: CityMap, navigator: Navigator, view := Callable(), region := Cal
 func map() -> CityMap:
 	return _map
 
-## Today's region as the city hands it, or null.
+## Today's region as the city hands it, its bodies laid on this siting's map (`Region.laid_on()`), or null.
 func _region_today() -> Region:
-	return _region.call() if _region.is_valid() else null
+	var today: Region = _region.call() if _region.is_valid() else null
+	return today.laid_on(_map) if today != null else null
 
 ## What a placement of something drawing `box` and walking as `mover` asks with her standing at
 ## `her` (`Ask`).
@@ -220,7 +246,7 @@ func allows(rule: Rule, asked: Ask, at: Vector2) -> bool:
 		Rule.CLEAR_OF_THE_BOUNDARY:
 			return not runs_through(at, asked.her, asked.centres, asked.radii)
 		Rule.CLEAR_RUN:
-			return _navigator.clear_line(at, asked.her, asked.mover)
+			return allows(Rule.OPEN_TO_IT, asked, at) and _navigator.clear_line(at, asked.her, asked.mover)
 		Rule.REACHES_HER:
 			return _navigator.reaches(at, asked.her, asked.mover, asked.beside,
 					func(from: Vector2, to: Vector2) -> bool:
@@ -239,6 +265,23 @@ func is_open_where_legal(asked: Ask, tile: Vector2i) -> bool:
 	if asked.mover.is_blocked_by(Mover.STREETS):
 		return allows(Rule.OPEN_TO_IT, asked, _map.tile_to_world(tile))
 	return _map.is_clear_today(tile, asked.mover)
+
+## **Whether a thing created at `at` and going `way` (unit) comes to her**: its way crosses her view, and is open to
+## it until it is level with her. What closes the way behind her is not asked, and one
+## that passes her view by never comes. *("He's only placed where his way to her is open, with nothing beyond a closed
+## street considered. -- yes please", inbox #2481 in cozy-puffin.)* It holds what a warning promises too: a thing
+## stopped before her view is a badge with nothing after it (minty-dolphin #852).
+func comes_to_her(asked: Ask, at: Vector2, way: Vector2) -> bool:
+	var seen_after := asked.view.comes_into_view_after(at, way, asked.box)
+	if seen_after == INF:
+		return false
+	# On a slant it can cross a corner of her view past her level: then it is asked that far.
+	return _navigator.is_open_way(at, at + way * maxf((asked.her - at).dot(way), seen_after), asked.mover)
+
+## Whether the way straight from `from` to `to` is open to the thing `asked` is about (`Navigator.is_open_way()`):
+## what a placement asks of ground past the place itself.
+func is_open_way(asked: Ask, from: Vector2, to: Vector2) -> bool:
+	return _navigator.is_open_way(from, to, asked.mover)
 
 ## Whether `at` passes every rule of `rules` for `asked`, asked in order.
 func allows_every(rules: Array[Rule], asked: Ask, at: Vector2) -> bool:
@@ -339,22 +382,29 @@ static func runs_through(from: Vector2, to: Vector2, centres: PackedVector2Array
 
 ## **A start just out of sight of her, tried along `bearings` in order**: the first whose start
 ## (`just_out_of_sight()` along it) passes `STANDS` and has a clear run at her (`CLEAR_RUN`), since
-## a pursuer chases in a straight line, sliding along whatever wall is in the way, and a start
-## behind a building is a man stuck against its back wall while the badge says he is coming; where
-## none has one, the first that passes `STANDS` stands in, and he may never reach her. `beside` is
-## set for a clear start along a bearing straight along her street. The bearings are the caller's —
+## a pursuer chases in a straight line and a start behind a building or a barrier is a man stuck against it
+## while the badge says he is coming. **Where none has one there is no start** and the caller asks again as she walks
+## on (`WarningBoard.send_from_out_of_sight()`): "(the areas behind) blocked off streets should not be considered for
+## placement" (inbox #2481 in cozy-puffin). `may_walk_round` takes a start below her too whose own chase, sliding along
+## the walls, reaches her (`REACHES_HER`), as one across the street at a front door does (`across_the_street()`).
+## `beside` is set for a start along a bearing straight along her street. The bearings are the caller's —
 ## drawn from its own stream, or a hash — so nothing here draws.
-func start_out_of_sight(asked: Ask, bearings: Array[Vector2]) -> Start:
-	var fallback := Vector2.INF
+func start_out_of_sight(asked: Ask, bearings: Array[Vector2], may_walk_round := false) -> Start:
 	for bearing in bearings:
 		var candidate := just_out_of_sight(asked.view, asked.box, asked.her, bearing)
 		if not allows_every(STANDS, asked, candidate):
 			continue
 		if allows(Rule.CLEAR_RUN, asked, candidate):
 			return Start.new(candidate, true, is_zero_approx(bearing.y))
-		if fallback == Vector2.INF:
-			fallback = candidate
-	return Start.new(fallback)
+		if may_walk_round and candidate.y > asked.her.y and allows(Rule.REACHES_HER, asked, candidate):
+			return Start.new(candidate, false, false, true)
+	return Start.new()
+
+## **Whether a start chosen a moment ago is still one for her where `asked` has her now**: out of her sight, and every
+## rule of `STANDS`, the one its search asked of it. His way to her is not asked again: what has shut since, or her having
+## gone round a corner, his chase takes its own short way round (`EventPursuit`).
+func still_stands(asked: Ask, at: Vector2) -> bool:
+	return allows(Rule.OUT_OF_SIGHT, asked, at) and allows_every(STANDS, asked, at)
 
 ## **Across the street at a front door**: on the far side of her street, below her, out of view,
 ## with a walk at her — he comes out of the block opposite and crosses at her. The nearest tile
@@ -371,7 +421,7 @@ func start_out_of_sight(asked: Ask, bearings: Array[Vector2]) -> Start:
 func across_the_street(asked: Ask) -> Vector2:
 	var her := asked.her
 	var furthest := asked.beside
-	var reach := ceili(furthest / Tuning.TILE_SIZE) + 1
+	var reach := _map.grid().most_tiles_in(furthest) + 1
 	var at := _map.world_to_tile(her)
 	var candidates: Array[Vector2] = []
 	for dy in range(1, reach + 1):

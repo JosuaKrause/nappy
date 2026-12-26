@@ -147,15 +147,16 @@ static func _snap_to_ground(map: CityMap, from: Vector2) -> Vector2:
 static func _junction_sites(map: CityMap) -> Array[Vector2]:
 	var found: Array[Vector2] = []
 	var count := StreetNetwork.junction_count()
-	var period := CityMap.period()
-	var corners: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(Tuning.STREET_WIDTH, -1),
-			Vector2i(-1, Tuning.STREET_WIDTH), Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH)]
+	var lattice := map.lattice()
+	var past := lattice.box_size()
+	var corners: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(past.x, -1), Vector2i(-1, past.y),
+			past]
 	for jy in count.y:
 		for jx in count.x:
 			var junction := Vector2i(jx, jy)
 			if not StreetNetwork.in_bounds(junction):
 				continue
-			var box_origin := junction * period
+			var box_origin := lattice.box_origin(junction)
 			for corner in corners:
 				var snapped := _snap_to_ground(map, map.tile_to_world(box_origin + corner))
 				if snapped != Vector2.INF:
@@ -182,18 +183,20 @@ static func _main_road_sites(map: CityMap) -> Array[Vector2]:
 	var found: Array[Vector2] = []
 	if map.main_road_corridor() < 0:
 		return found
-	var period := CityMap.period()
-	var x := map.main_road_corridor() * period + Tuning.STREET_WIDTH / 2
+	var up := map.lattice().up()
+	var x := up.start_of(map.main_road_corridor()) + up.width() / 2
 	var count := StreetNetwork.junction_count()
 	for jy in maxi(count.y - 1, 0):
-		var y := jy * period + Tuning.STREET_WIDTH + Tuning.BLOCK_SIZE / 2
+		var y := map.lattice().across().block_middle(jy)
 		var snapped := _snap_to_ground(map, map.tile_to_world(Vector2i(x, y)))
 		if snapped != Vector2.INF:
 			found.append(snapped)
 	return found
 
-## Refuses the home street, a field reaching the doorstep or a calm interior, and a field reaching
-## where a region door could ever stand. Every margin is generous on purpose — a site excluded here
+## Refuses the home street, a field reaching the doorstep or a calm interior, a field reaching
+## where a region door could ever stand, and a tile one of the city's fixtures refuses
+## (`CityFixtures.refused_tiles()`: a tree's pit, a crossing's lamp), so no mast's foot is drawn in
+## one's. Every margin is generous on purpose — a site excluded here
 ## is simply not offered to the farthest-point sampling above, so refusing a little too much costs
 ## variety and refusing too little costs a guarantee.
 ##
@@ -202,13 +205,14 @@ static func _main_road_sites(map: CityMap) -> Array[Vector2]:
 ## empty, it is computed for this one call.
 static func is_eligible(rows: EventCatalogue, at: Vector2, map: CityMap,
 		door_points := PackedVector2Array()) -> bool:
-	if _too_close_to_home(at, map) or _reaches_a_calm_interior(rows, at, map):
+	if _too_close_to_home(at, map) or _reaches_a_calm_interior(rows, at, map) \
+			or map.fixtures().refused_tiles().has(map.world_to_tile(at)):
 		return false
 	var points := door_points if not door_points.is_empty() else possible_door_points(map)
 	return not _reaches_a_possible_door(rows, at, points)
 
 static func _too_close_to_home(at: Vector2, map: CityMap) -> bool:
-	var margin := MAST_HOME_STREET_MARGIN * float(CityMap.period()) * Tuning.TILE_SIZE
+	var margin := MAST_HOME_STREET_MARGIN * map.lattice().longest_period_px()
 	return at.distance_to(map.doorstep_world_position()) < margin \
 			or at.distance_to(map.home_world_position()) < margin
 
@@ -240,10 +244,8 @@ static func _reaches_a_calm_interior(rows: EventCatalogue, at: Vector2, map: Cit
 ## exactly as day-independent as `MastSites` itself, and refusing near it here keeps "the same
 ## places every day" rather than trading it for a per-day check. The three points a street door
 ## would stand at (two huts and a gate) are `RegionPlanner.door_positions()`, the same call the
-## door's bodies are stood from; an alley door is not checked here, since a through-alley's
-## own crossing needs `RegionPlanner`'s private detection of which alleys actually cross a
-## boundary — `DawnMasts`'s own `DoorClearanceRule.clear_of_the_doors()` check is the safety net
-## for that and for anything this misses, exactly as it is for held ground.
+## door's bodies are stood from; `DawnMasts`'s own `DoorClearanceRule.clear_of_the_doors()` check is
+## the safety net for anything this misses, exactly as it is for held ground.
 ## *(2026-09-23, CI on PR 292, tests/test_checkpoints.gd: "nothing the day placed reaches inside a
 ## door's 176px gap" — the gap this had never checked at all.)*
 static func _reaches_a_possible_door(rows: EventCatalogue, at: Vector2,

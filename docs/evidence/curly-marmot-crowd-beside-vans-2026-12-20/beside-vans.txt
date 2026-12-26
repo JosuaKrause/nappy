@@ -1,0 +1,19 @@
+# main at 948017aedf39347c29da341ddb3c7b152752272d
+BESIDE today up low free 10.0/10.0 narrow 1 1 inside 0 passes 0 beside 1 near 12671 contacts 1045
+BESIDE today up high free 10.0/10.0 narrow 0 0 inside 0 passes 0 beside 0 near 10797 contacts 454
+BESIDE today across low free 20.0/0.0 narrow 1185 67 inside 0 passes 70 beside 67 near 13583 contacts 1107
+BESIDE today across high free 20.0/0.0 narrow 1250 73 inside 0 passes 73 beside 73 near 14124 contacts 654
+BESIDE players up low free 18.0/18.0 narrow 0 0 inside 0 passes 0 beside 1 near 11360 contacts 555
+BESIDE players up high free 18.0/18.0 narrow 0 0 inside 0 passes 0 beside 0 near 14186 contacts 989
+BESIDE players across low free 27.0/1.0 narrow 367 54 inside 0 passes 56 beside 55 near 10666 contacts 573
+BESIDE players across high free 27.0/1.0 narrow 675 96 inside 0 passes 97 beside 96 near 18049 contacts 1227
+
+# this branch
+BESIDE today up low free 10.0/10.0 narrow 1 1 inside 0 passes 0 beside 1 near 12671 contacts 1045
+BESIDE today up high free 10.0/10.0 narrow 0 0 inside 0 passes 0 beside 0 near 10797 contacts 454
+BESIDE today across low free 20.0/0.0 narrow 0 0 inside 0 passes 0 beside 0 near 10331 contacts 681
+BESIDE today across high free 20.0/0.0 narrow 0 0 inside 0 passes 0 beside 0 near 11049 contacts 534
+BESIDE players up low free 18.0/18.0 narrow 0 0 inside 0 passes 0 beside 1 near 11360 contacts 555
+BESIDE players up high free 18.0/18.0 narrow 0 0 inside 0 passes 0 beside 0 near 14186 contacts 989
+BESIDE players across low free 27.0/1.0 narrow 0 0 inside 0 passes 0 beside 0 near 8153 contacts 511
+BESIDE players across high free 27.0/1.0 narrow 0 0 inside 0 passes 0 beside 0 near 13399 contacts 1125

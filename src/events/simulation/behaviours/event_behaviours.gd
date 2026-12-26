@@ -8,6 +8,7 @@ extends RefCounted
 ## Every behaviour of the event, in the order it ticks.
 var _ticking: Array[EventBehaviour] = []
 var _barrier_post: EventBarrierPost = null
+var _bump: EventBump = null
 var _car: EventCarDriving = null
 var _departure: EventDeparture = null
 var _flock: EventFlock = null
@@ -18,11 +19,16 @@ var _notice_run: EventNoticeRun = null
 var _on_foot: EventOfficer = null
 var _pursuit: EventPursuit = null
 var _route: EventRouteWalk = null
+var _seen_warning: EventSeenWarning = null
 var _trail: EventTrail = null
 
 ## A barrier its guards stand at and walk out of, null for a row with no post.
 func barrier_post() -> EventBarrierPost:
 	return _barrier_post
+
+## Its being walked into, null for a row she does not bump into.
+func bump() -> EventBump:
+	return _bump
 
 ## A car's driving, null for anything that does not drive.
 func car() -> EventCarDriving:
@@ -59,6 +65,10 @@ func pursuit() -> EventPursuit:
 ## Following its route or pacing its beat, null for a row that does not move.
 func route() -> EventRouteWalk:
 	return _route
+
+## A warning that begins when she sees it, null for a row whose warning runs from the moment it exists.
+func seen_warning() -> EventSeenWarning:
+	return _seen_warning
 
 ## The ground it covered, which what it trails stands along, null for a row whose look trails
 ## nothing along its heading.
@@ -119,6 +129,10 @@ static func compose(row: EventDef, where: WhereSheIs, figure: EventInstance.Figu
 	if investigation != null and car != null:
 		investigation.take_its_car(car)
 	var out: Array[EventBehaviour] = []
+	if row.warning().begins_when_she_sees_it():
+		made._seen_warning = EventSeenWarning.new(figure, where, row.warning(),
+				map.ground_rule() if map != null else GroundRule.shipped())
+		out.append(made._seen_warning)
 	made._departure = EventDeparture.new(figure, where, row, row.route(), map, navigator, mover,
 			barrier_post, on_foot)
 	out.append(made._departure)
@@ -164,8 +178,15 @@ static func compose(row: EventDef, where: WhereSheIs, figure: EventInstance.Figu
 	if row.comes_down_her_line() and not row.telegraphs_its_coming():
 		out.append(EventUnreachable.new(figure, where, row.out_of_sight_beyond()))
 	if row.look().trails_behind() > 0.0 \
-			and EventPictures.trails_along_its_heading(row.look().picture()):
+			and EventPictures.lies_where_it_ran(row.look().picture()):
 		made._trail = EventTrail.new(figure, row.look().trails_behind())
+	if row.is_bumped_into():
+		made._bump = EventBump.new(figure, navigator, mover, map, route != null and not row.pursues(),
+				FigureLook.followers(row.look().picture(), row.look().trails_behind()), made._trail)
+		out.append(made._bump)
+		if route != null:
+			route.step_aside_by(made._bump)
+	if made._trail != null:
 		out.append(made._trail)
 	made._ticking = out
 	return made

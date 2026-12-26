@@ -1,0 +1,37 @@
+{
+ "a metre": 25.0,
+ "van and site, long": 196.0,
+ "the van, long over its bumpers": 138.0,
+ "the van, wide over its box": 54.4,
+ "the van, wide over its tires": 53.4,
+ "the van, wide over its mirrors": 61.6,
+ "the van, high to the roof": 75.0,
+ "the van, high over the pipes on it": 84.8,
+ "the van's cab, high": 55.0,
+ "the site, long": 57.7,
+ "the site, wide over its cones and feet": 59.5,
+ "inside the barrier, long and wide": [
+  46.0,
+  50.0
+ ],
+ "the hole, across": 21.0,
+ "the rail over it, across and high": [
+  24.0,
+  27.0
+ ],
+ "the cab's door, wide and high": [
+  20.9,
+  38.0
+ ],
+ "the opening at the rear, wide and high": [
+  42.0,
+  47.0
+ ],
+ "the room inside, long, wide and high": [
+  46.3,
+  51.2,
+  50.0
+ ],
+ "the worker over the ground, with the hat": 19.2,
+ "the middle of the van in front of the spot": 29.0
+}

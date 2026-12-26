@@ -1,0 +1,200 @@
+FOUR seed 4400
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 6, 12) 3; house (8, 0, 2, 12) 2; alley (6, 0, 2, 12)
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 6) 1; house (0, 8, 10, 4) 1; alley (0, 6, 10, 2)
+FOUR seed 4431
+FOUR   north-west CIVIC: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR seed 4462
+FOUR   north-west RESIDENTIAL: house (0, 0, 6, 12) 2; house (8, 0, 2, 12) 3; alley (6, 0, 2, 12)
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west INDUSTRIAL: house (0, 0, 10, 6) 1; house (0, 8, 10, 4) 1; alley (0, 6, 10, 2)
+FOUR   south-east COMMERCIAL: house (0, 0, 10, 8) 2; house (4, 8, 6, 4) 1; plaza (0, 8, 4, 4)
+FOUR seed 4493
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   south-east RESIDENTIAL: house (0, 0, 2, 12) 2; house (4, 0, 6, 12) 3; alley (2, 0, 2, 12)
+FOUR seed 4524
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   south-east INDUSTRIAL: house (0, 0, 10, 6) 1; house (0, 8, 10, 4) 1; alley (0, 6, 10, 2)
+FOUR seed 4555
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east COMMERCIAL: house (0, 4, 10, 8) 2; house (4, 0, 6, 4) 1; plaza (0, 0, 4, 4)
+FOUR seed 4586
+FOUR   north-west COMMERCIAL: house (0, 4, 10, 8) 2; house (4, 0, 6, 4) 1; plaza (0, 0, 4, 4)
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR seed 4617
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 4) 1; house (0, 6, 10, 6) 1; alley (0, 4, 10, 2)
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR seed 4648
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR seed 4679
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east RESIDENTIAL: house (0, 0, 2, 12) 2; house (4, 0, 6, 12) 2; alley (2, 0, 2, 12)
+FOUR seed 4710
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 4) 1; house (0, 6, 10, 6) 1; alley (0, 4, 10, 2)
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 2, 12) 3; house (4, 0, 6, 12) 2; alley (2, 0, 2, 12)
+FOUR   south-east RESIDENTIAL: house (0, 0, 2, 12) 3; house (4, 0, 6, 12) 3; alley (2, 0, 2, 12)
+FOUR seed 4741
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 2, 12) 3; house (4, 0, 6, 12) 2; alley (2, 0, 2, 12)
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 4) 1; house (0, 6, 10, 6) 1; alley (0, 4, 10, 2)
+FOUR seed 4772
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   south-east RESIDENTIAL: house (0, 0, 4, 12) 3; house (6, 0, 4, 12) 2; alley (4, 0, 2, 12)
+FOUR seed 4803
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR seed 4834
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 6, 12) 3; house (8, 0, 2, 12) 3; alley (6, 0, 2, 12)
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR seed 4865
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 4, 12) 3; house (6, 0, 4, 12) 2; alley (4, 0, 2, 12)
+FOUR   south-east INDUSTRIAL: house (0, 0, 10, 12) 1
+FOUR seed 4896
+FOUR   north-west INDUSTRIAL: house (0, 0, 10, 12) 1
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east COMMERCIAL: house (0, 0, 10, 8) 2; house (4, 8, 6, 4) 1; plaza (0, 8, 4, 4)
+FOUR seed 4927
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR seed 4958
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR seed 4989
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 4, 12) 2; house (6, 0, 4, 12) 2; alley (4, 0, 2, 12)
+FOUR   south-east INDUSTRIAL: house (0, 0, 6, 12) 2; house (8, 0, 2, 12) 1; alley (6, 0, 2, 12)
+FOUR seed 5020
+FOUR   north-west RESIDENTIAL: house (0, 0, 4, 12) 2; house (6, 0, 4, 12) 3; alley (4, 0, 2, 12)
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR seed 5051
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR seed 5082
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west COMMERCIAL: house (0, 4, 10, 8) 2; house (0, 0, 6, 4) 1; plaza (6, 0, 4, 4)
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR seed 5113
+FOUR   north-west RESIDENTIAL: house (0, 0, 6, 12) 2; house (8, 0, 2, 12) 2; alley (6, 0, 2, 12)
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR seed 5144
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR seed 5175
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west INDUSTRIAL: house (0, 0, 10, 6) 1; house (0, 8, 10, 4) 1; alley (0, 6, 10, 2)
+FOUR   south-east COMMERCIAL: house (0, 0, 10, 8) 2; house (0, 8, 6, 4) 1; plaza (6, 8, 4, 4)
+FOUR seed 5206
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   south-east RESIDENTIAL: house (0, 0, 6, 12) 2; house (8, 0, 2, 12) 2; alley (6, 0, 2, 12)
+FOUR seed 5237
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR seed 5268
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east RESIDENTIAL: house (0, 0, 4, 12) 2; house (6, 0, 4, 12) 2; alley (4, 0, 2, 12)
+FOUR seed 5299
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR seed 5330
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west COMMERCIAL: house (0, 4, 10, 8) 2; house (0, 0, 6, 4) 1; plaza (6, 0, 4, 4)
+FOUR   south-east RESIDENTIAL: house (0, 0, 2, 12) 3; house (4, 0, 6, 12) 2; alley (2, 0, 2, 12)
+FOUR seed 5361
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   south-east RESIDENTIAL: house (0, 0, 2, 12) 3; house (4, 0, 6, 12) 2; alley (2, 0, 2, 12)
+FOUR seed 5392
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east RESIDENTIAL: house (0, 0, 4, 12) 3; house (6, 0, 4, 12) 3; alley (4, 0, 2, 12)
+FOUR seed 5423
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 4) 1; house (0, 6, 10, 6) 1; alley (0, 4, 10, 2)
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west COMMERCIAL: house (0, 0, 10, 8) 2; house (4, 8, 6, 4) 1; plaza (0, 8, 4, 4)
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR seed 5454
+FOUR   north-west RESIDENTIAL: house (0, 0, 2, 12) 3; house (4, 0, 6, 12) 3; alley (2, 0, 2, 12)
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR seed 5485
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR seed 5516
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR seed 5547
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 3; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR seed 5578
+FOUR   north-west RESIDENTIAL: house (0, 0, 10, 12) 2
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west RESIDENTIAL: house (0, 0, 10, 12) 3
+FOUR   south-east COMMERCIAL: house (0, 4, 10, 8) 2; house (4, 0, 6, 4) 1; plaza (0, 0, 4, 4)
+FOUR seed 5609
+FOUR   north-west INDUSTRIAL: house (0, 0, 10, 12) 1
+FOUR   north-east RESIDENTIAL: house (0, 0, 10, 10) 2; yard (0, 10, 4, 2); yard (6, 10, 4, 2)
+FOUR   south-west INDUSTRIAL: house (0, 0, 10, 4) 1; house (0, 6, 10, 6) 1; alley (0, 4, 10, 2)
+FOUR   south-east RESIDENTIAL: house (0, 0, 10, 12) 2

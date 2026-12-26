@@ -83,7 +83,11 @@ const BACK_FROM_THE_BOX: Array[int] = [0, 6]
 ## its row to be created, and the most it watches one.
 const FIRST_AFTER := 0.5
 const WAIT_FOR_ONE := 3.0
-const WATCH_FOR := 36.0
+const WATCH_FOR := 48.0
+## The most it watches one toward a lethal row's field. A dog walker sent ahead comes down her own side
+## (`PendingWarning.down_her_line()`), so it walks the two streets to the box where its leg past the lorry is refused,
+## at little more than 30px a second, and is leaving for the last of the watch: about 49s in and 7s more.
+const WATCH_FOR_TOWARD_A_FIELD := 64.0
 ## Watched longer than this, a row was followed a good while.
 const LONG_WATCH := 15.0
 ## How long a car leaving may stand in her view before it counts as standing.
@@ -331,6 +335,7 @@ func _watch(t: TestRunner, events: EventManager, map: CityMap, spec: DaySpec, ro
 	var step := FAST_SCALE / Engine.physics_ticks_per_second
 	var waited: Array[float] = [0.0]
 	var on_foot := Mover.on_foot()
+	var watch_for := WATCH_FOR_TOWARD_A_FIELD if spot.place == Place.TOWARD_A_FIELD else WATCH_FOR
 	var each := func(_n: int) -> bool:
 		waited[0] += step
 		var going := her[1]
@@ -380,9 +385,9 @@ func _watch(t: TestRunner, events: EventManager, map: CityMap, spec: DaySpec, ro
 			car.was_seen = seen
 		if watched.is_empty():
 			return waited[0] >= FIRST_AFTER + WAIT_FOR_ONE
-		return all_gone or waited[0] >= FIRST_AFTER + WATCH_FOR
+		return all_gone or waited[0] >= FIRST_AFTER + watch_for
 	await PhysicsTicks.pass_ticks_faster(t,
-			PhysicsTicks.ticks_for(FIRST_AFTER + WAIT_FOR_ONE + WATCH_FOR, FAST_SCALE),
+			PhysicsTicks.ticks_for(FIRST_AFTER + WAIT_FOR_ONE + watch_for, FAST_SCALE),
 			TICKS_FASTER, each, FAST_SCALE)
 	return watched
 
@@ -401,9 +406,10 @@ static func _waits_for(at: Vector2, going: Vector2, leader: Watched) -> bool:
 	var ahead := (at - leader.instance.global_position).dot(leader.instance.facing_now())
 	if ahead <= KEEP:
 		return false
-	var along := at.y if absf(going.y) > absf(going.x) else at.x
+	var vertical := absf(going.y) > absf(going.x)
+	var along := at.y if vertical else at.x
 	for off: float in [-2.0 * Tuning.TILE_SIZE, 0.0, 2.0 * Tuning.TILE_SIZE]:
-		if CrowdLanes.corridor_at(along + off) >= 0:
+		if CrowdLanes.corridor_at(Lattices.game().cross_streets(vertical), along + off) >= 0:
 			return false
 	return true
 
@@ -430,7 +436,7 @@ static func _look_at(car: Watched, map: CityMap, place: Vector2, step: float) ->
 	car.seen_for += step
 	if car.instance.is_on_its_way_out():
 		car.seen_leaving_for += step
-	var in_a_box := CrowdLanes.corridor_at(place.x) >= 0 and CrowdLanes.corridor_at(place.y) >= 0
+	var in_a_box := CrowdLanes.corridor_at(Lattices.up(), place.x) >= 0 and CrowdLanes.corridor_at(Lattices.across(), place.y) >= 0
 	if car.in_a_box and not in_a_box:
 		car.boxes_left += 1
 	car.in_a_box = in_a_box
@@ -493,7 +499,7 @@ static func _plain(map: CityMap) -> Array[Spot]:
 				continue
 			var vertical := inward.x != 0
 			var outer := map.tile_at(tile - inward) == GameEnums.TileType.SIDEWALK
-			var road := tile - inward * (Tuning.SIDEWALK_WIDTH if outer else 1)
+			var road := tile - inward * (Lattices.game().sidewalk() if outer else 1)
 			if not map.in_bounds(road) or map.tile_at(road) != GameEnums.TileType.ROAD \
 					or not map.is_driveable_at(vertical, road):
 				continue
@@ -556,18 +562,17 @@ static func _before_dead_ends(map: CityMap) -> Array[Spot]:
 ## every arm whose carriageway is a car's right up to the box and whose box is paved.
 static func _past_paved_boxes(map: CityMap) -> Array[Spot]:
 	var spots: Array[Spot] = []
-	var period := CityMap.period()
-	var size := map.size_in_tiles()
-	var side := Tuning.SIDEWALK_WIDTH - 1
-	for bx in range(0, size.x, period):
-		for by in range(0, size.y, period):
-			var origin := Vector2i(bx, by)
+	var boxes := _boxes(map)
+	var side := Lattices.game().sidewalk() - 1
+	for column in boxes.x:
+		for row in boxes.y:
+			var box := Lattices.game().box_rect(Vector2i(column, row))
 			for out: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 				var vertical := out.x == 0
 				var across := Vector2i(1, 0) if vertical else Vector2i(0, 1)
-				var rim := origin + (Vector2i.ZERO if out.x + out.y < 0
-						else out * (Tuning.STREET_WIDTH - 1))
-				var edge := rim + across * Tuning.SIDEWALK_WIDTH
+				var rim := box.position + (Vector2i.ZERO if out.x + out.y < 0
+						else out * (box.size - Vector2i.ONE))
+				var edge := rim + across * Lattices.game().sidewalk()
 				var outside := edge + out
 				if not map.in_bounds(outside) or map.tile_at(outside) != GameEnums.TileType.ROAD \
 						or not map.is_driveable_at(vertical, outside) \
@@ -588,10 +593,10 @@ static func _past_paved_boxes(map: CityMap) -> Array[Spot]:
 static func _toward_fields(map: CityMap) -> Array[Spot]:
 	var spots: Array[Spot] = []
 	var boxes := _boxes(map)
-	var period := CityMap.period()
 	for out: Vector2i in [Vector2i.DOWN, Vector2i.RIGHT]:
 		var found := 0
 		var vertical := out.x == 0
+		var street := Lattices.game().streets(vertical)
 		for y in range(boxes.y - 1, -1, -1):
 			for x in range(boxes.x - 1, -1, -1):
 				if found >= FIELDS_EACH_AXIS:
@@ -607,13 +612,13 @@ static func _toward_fields(map: CityMap) -> Array[Spot]:
 				if her.size() == 0:
 					continue
 				var second := first + out
-				var past := (second.y if vertical else second.x) * period + Tuning.STREET_WIDTH \
+				var past := Lattices.game().cross_streets(vertical).end_of(second.y if vertical else second.x) \
 						+ LORRY_PAST - 1
 				var her_offset: int = her[1]
 				var far_side: Array[int] = [1, 0]
-				if her_offset < Tuning.SIDEWALK_WIDTH:
-					far_side = [Tuning.STREET_WIDTH - 2, Tuning.STREET_WIDTH - 1]
-				var corridor := (second.x if vertical else second.y) * period
+				if her_offset < Lattices.game().sidewalk():
+					far_side = [street.width() - 2, street.width() - 1]
+				var corridor := street.start_of(second.x if vertical else second.y)
 				var lorry := Vector2i(-1, -1)
 				for offset in far_side:
 					var tile := Vector2i(corridor + offset, past) if vertical \
@@ -633,15 +638,15 @@ static func _toward_fields(map: CityMap) -> Array[Spot]:
 ## from**: `[her place, the corridor offset of her sidewalk tile]` on a plain sidewalk tile of the
 ## street through `box` along `out`, `back` tiles short of the box, or empty where there is none.
 static func _short_of(map: CityMap, box: Vector2i, out: Vector2i, back: int) -> Array:
-	var period := CityMap.period()
 	var vertical := out.x == 0
+	var street := Lattices.game().streets(vertical)
+	var cross := Lattices.game().cross_streets(vertical)
 	var along_index := box.y if vertical else box.x
 	var forward := (out.y if vertical else out.x) > 0
-	var near := along_index * period if forward \
-			else along_index * period + Tuning.STREET_WIDTH - 1
+	var near := cross.start_of(along_index) if forward else cross.end_of(along_index) - 1
 	var along := near - back if forward else near + back
-	var corridor := (box.x if vertical else box.y) * period
-	for offset: int in [1, Tuning.STREET_WIDTH - 2, 0, Tuning.STREET_WIDTH - 1]:
+	var corridor := street.start_of(box.x if vertical else box.y)
+	for offset: int in [1, street.width() - 2, 0, street.width() - 1]:
 		var tile := Vector2i(corridor + offset, along) if vertical \
 				else Vector2i(along, corridor + offset)
 		if map.in_bounds(tile) and map.tile_at(tile) == GameEnums.TileType.SIDEWALK \
@@ -652,11 +657,12 @@ static func _short_of(map: CityMap, box: Vector2i, out: Vector2i, back: int) -> 
 ## Whether the lanes in the middle of junction box `box`, as a car driving `out` crosses it, are a
 ## precinct's paving (`CityMap.is_driveable_at()`).
 static func _is_paved(map: CityMap, box: Vector2i, out: Vector2i) -> bool:
-	var period := CityMap.period()
 	var vertical := out.y != 0
-	var middle := (box.y if vertical else box.x) * period + Tuning.STREET_WIDTH / 2
-	for lane: int in CrowdLanes.ROAD_OFFSETS:
-		var across := (box.x if vertical else box.y) * period + lane
+	var street := Lattices.game().streets(vertical)
+	var cross := Lattices.game().cross_streets(vertical)
+	var middle := cross.start_of(box.y if vertical else box.x) + cross.width() / 2
+	for lane: int in street.road_lanes():
+		var across := street.start_of(box.x if vertical else box.y) + lane
 		var tile := Vector2i(across, middle) if vertical else Vector2i(middle, across)
 		if map.in_bounds(tile) and not map.is_driveable_at(vertical, tile):
 			return true
@@ -664,10 +670,7 @@ static func _is_paved(map: CityMap, box: Vector2i, out: Vector2i) -> bool:
 
 ## How many junction boxes the lattice has each way, numbered by their corridors.
 static func _boxes(map: CityMap) -> Vector2i:
-	var size := map.size_in_tiles()
-	var period := CityMap.period()
-	return Vector2i((size.x - Tuning.STREET_WIDTH) / period + 1,
-			(size.y - Tuning.STREET_WIDTH) / period + 1)
+	return Lattices.game().streets_before(map.size_in_tiles() - Vector2i.ONE) + Vector2i.ONE
 
 static func _on_the_lattice(box: Vector2i, boxes: Vector2i) -> bool:
 	return box.x >= 0 and box.y >= 0 and box.x < boxes.x and box.y < boxes.y
@@ -686,16 +689,16 @@ static func _ways_out(map: CityMap, box: Vector2i, boxes: Vector2i) -> int:
 ## map, and ground a vehicle may stand on (`CityMap.passable()`). Where she stands is chosen by this
 ## rather than by `ThroughRoads`, so that a change to the through roads cannot move her.
 static func _is_a_cars(map: CityMap, box: Vector2i, out: Vector2i) -> bool:
-	var period := CityMap.period()
 	var vertical := out.y != 0
+	var street := Lattices.game().streets(vertical)
+	var cross := Lattices.game().cross_streets(vertical)
 	var from := box if (out.x + out.y) > 0 else box + out
-	var first: int = CrowdLanes.ROAD_OFFSETS[0]
-	var last: int = CrowdLanes.ROAD_OFFSETS[CrowdLanes.ROAD_OFFSETS.size() - 1]
-	var along_from := (from.y if vertical else from.x) * period + first
-	var across := (from.x if vertical else from.y) * period
+	var along_index := from.y if vertical else from.x
+	var across := street.start_of(from.x if vertical else from.y)
 	var vehicle := Mover.vehicle()
-	for lane: int in CrowdLanes.ROAD_OFFSETS:
-		for along in range(along_from, along_from + period + (last - first) + 1):
+	for lane: int in street.road_lanes():
+		for along in range(cross.start_of(along_index) + cross.road_start(),
+				cross.start_of(along_index + 1) + cross.road_end()):
 			var tile := Vector2i(across + lane, along) if vertical else Vector2i(along, across + lane)
 			if not map.in_bounds(tile) or not map.is_carriageway(tile) \
 					or not map.is_driveable_at(vertical, tile) or not map.passable(tile, vehicle):

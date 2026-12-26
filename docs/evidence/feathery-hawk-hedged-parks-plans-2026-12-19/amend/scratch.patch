@@ -1,0 +1,81 @@
+diff --git a/src/autoload/tuning.gd b/src/autoload/tuning.gd
+index edd8040ed..37543484d 100644
+--- a/src/autoload/tuning.gd
++++ b/src/autoload/tuning.gd
+@@ -227,7 +227,10 @@ const ROAD_TILES_UP := 2
+ ## Everything downstream of this is stated over it — the event locations per street, the crowd
+ ## population per corridor, the arterial index — so a change here is a change to the whole density
+ ## table. **Re-measure rather than convert.**
+-const CITY_BLOCKS := Vector2i(11, 11)
++# SCRATCH (feathery-hawk amend probes): the city's blocks from A_COLS and A_ROWS, 11 by 11 when unset.
++var CITY_BLOCKS := Vector2i(
++		11 if OS.get_environment("A_COLS") == "" else OS.get_environment("A_COLS").to_int(),
++		11 if OS.get_environment("A_ROWS") == "" else OS.get_environment("A_ROWS").to_int())
+ 
+ 
+ # ------------------------------------------------------------- street trees ---
+diff --git a/src/city/city_generator.gd b/src/city/city_generator.gd
+index 0a1245fff..a3227b0c2 100644
+--- a/src/city/city_generator.gd
++++ b/src/city/city_generator.gd
+@@ -415,6 +415,9 @@ static func _assign_purposes(map: CityMap, rng: RandomNumberGenerator, choices:
+ 	_place_apartment_complexes(purposes, zones, shuffled, rng, map, pinned_complexes)
+ 
+ 	var calm_target := rng.randi_range(MIN_CALM_BLOCKS, Tuning.MAX_CALM_BLOCKS)
++	# SCRATCH: with A_PARKS p2 the added park is on top of the calm areas a city rolls, not one of them.
++	if OS.get_environment("A_PARKS").begins_with("p2"):
++		calm_target += OS.get_environment("A_PARKS").count("2")
+ 	for block: Vector2i in shuffled:
+ 		if areas >= calm_target:
+ 			break
+@@ -483,6 +486,17 @@ static func _place_calm_zones(purposes: Dictionary, zones: Dictionary,
+ 			if _place_one_zone(purposes, zones, shuffled, rng, map, shape):
+ 				made += 1
+ 				break
++	# SCRATCH (feathery-hawk amend probes): A_PARKS p1 and p2 add one park of two blocks to every city,
++	# p22 two of them and p222 three.
++	var option := OS.get_environment("A_PARKS")
++	if option == "p1" or option.begins_with("p2"):
++		for _extra in maxi(1, option.count("2")):
++			var strips: Array[Vector2i] = [Vector2i(Tuning.CALM_ZONE_BLOCKS, 1), Vector2i(1, Tuning.CALM_ZONE_BLOCKS)]
++			_shuffle(strips, rng)
++			for shape in strips:
++				if _place_one_zone(purposes, zones, shuffled, rng, map, shape, GameEnums.BlockPurpose.PARK):
++					made += 1
++					break
+ 	return made
+ 
+ ## The footprints this zone will try, in order. The first zone of a city tries the square and
+@@ -499,12 +513,17 @@ static func _shapes_to_try(index: int, rng: RandomNumberGenerator) -> Array[Vect
+ ## Puts one zone of exactly this shape down, at the first anchor that will take it. False when
+ ## nowhere in the city will.
+ static func _place_one_zone(purposes: Dictionary, zones: Dictionary, shuffled: Array[Vector2i],
+-		rng: RandomNumberGenerator, map: CityMap, shape: Vector2i) -> bool:
++		rng: RandomNumberGenerator, map: CityMap, shape: Vector2i, forced: int = -1) -> bool:
+ 	for anchor in shuffled:
+ 		var footprint := Rect2i(anchor, shape)
+ 		if not _zone_fits(purposes, footprint, map):
+ 			continue
+ 		var purpose := _OPEN_CALM[rng.randi_range(0, _OPEN_CALM.size() - 1)]
++		# SCRATCH: a zone whose kind is given, and with A_PARKS p3 the first zone, the square, is a park.
++		if forced >= 0:
++			purpose = forced as GameEnums.BlockPurpose
++		elif OS.get_environment("A_PARKS") == "p3" and shape == Vector2i.ONE * Tuning.CALM_ZONE_BLOCKS and zones.is_empty():
++			purpose = GameEnums.BlockPurpose.PARK
+ 		for block in _blocks_in(footprint):
+ 			purposes[block] = purpose
+ 		zones[anchor] = footprint
+diff --git a/src/city/street_lattice.gd b/src/city/street_lattice.gd
+index e46948e4b..57b1d4078 100644
+--- a/src/city/street_lattice.gd
++++ b/src/city/street_lattice.gd
+@@ -42,6 +42,9 @@ var _narrowest: int
+ 
+ ## The lattice the game is played on, as `Tuning` has it.
+ static func of_the_game() -> StreetLattice:
++	# SCRATCH (feathery-hawk amend probes): H_BLOCK makes the game's lattice the earlier probes' lattice of that block.
++	if OS.get_environment("H_BLOCK") != "":
++		return StreetLattice.new(OS.get_environment("H_BLOCK").to_int(), 2, 2, 3)
+ 	return StreetLattice.new(Tuning.BLOCK_SIZE, Tuning.SIDEWALK_WIDTH, Tuning.ROAD_TILES_ACROSS,
+ 			Tuning.ROAD_TILES_UP)
+ 

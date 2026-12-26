@@ -50,6 +50,10 @@ var _badge_notice := Tuning.OFFSCREEN_NOTICE
 ## them apart before they run.
 var _by_the_raised_hand_alone := false
 
+## **How near her it may come before its warning is over, in px, for a warning that begins when she sees it**
+## (`from_the_moment_she_sees_it()`); negative for one whose clock runs from the moment the row exists.
+var _seen_until_within := -1.0
+
 ## A warning that lasts `seconds`: announced, moving through it, not warned of first, with the
 ## default notice.
 static func lasting(seconds: float) -> WarningSpec:
@@ -88,6 +92,17 @@ func by_the_raised_hand_alone() -> WarningSpec:
 	spec._by_the_raised_hand_alone = true
 	return spec
 
+## **The same warning, run from the tick she sees the whole of the thing, for `seconds`, or until it is within `near`
+## px of her, whichever comes first** (`EventSeenWarning`): what comes toward her quietly and is loud a moment later.
+## The two numbers are one setting. The dog the director sends her on day 1's tutorial street is the one that asks for it.
+func from_the_moment_she_sees_it(seconds: float, near: float) -> WarningSpec:
+	assert(seconds > 0.0, "a warning is a stretch of time")
+	assert(near >= 0.0, "how near is a distance")
+	var spec := _copy()
+	spec._seconds = seconds
+	spec._seen_until_within = near
+	return spec
+
 ## The same warning, no longer than `seconds`: the copy warned first has its badge cut to
 ## `Tuning.WARNING_ALONE_MAX`.
 func cut_to(seconds: float) -> WarningSpec:
@@ -102,6 +117,14 @@ func telegraphs_for() -> float:
 ## Whether it holds still through its telegraph.
 func holds_still() -> bool:
 	return _holds_still
+
+## Whether its warning begins when she sees the whole of it rather than when it exists.
+func begins_when_she_sees_it() -> bool:
+	return _seen_until_within >= 0.0
+
+## How near her it may come, in px, before a warning that begins when she sees it is over.
+func over_within() -> float:
+	return _seen_until_within
 
 ## Whether its coming is announced at the screen edge.
 func telegraphs_its_coming() -> bool:
@@ -127,4 +150,5 @@ func _copy() -> WarningSpec:
 	spec._warned_first = _warned_first
 	spec._badge_notice = _badge_notice
 	spec._by_the_raised_hand_alone = _by_the_raised_hand_alone
+	spec._seen_until_within = _seen_until_within
 	return spec

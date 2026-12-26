@@ -200,7 +200,7 @@ like, are `references/rare-traps.md`, "Imports".
 ## Pausing
 
 **`process_mode` is inherited, so one `PROCESS_MODE_ALWAYS` exempts a whole subtree.** `main.gd`
-sets it on itself so Esc still quits while the summary has the tree paused — and every descendant
+sets it on itself so Esc still answers while a won day's summary has the tree paused — and every descendant
 defaults to `PROCESS_MODE_INHERIT`, so the city, the player, the crowd, the events and the deadline
 all inherit the exemption and `get_tree().paused = true` pauses nothing.
 
@@ -211,6 +211,14 @@ The title screen's split the other way round (the city running while the day doe
 paused `Camera2D` that never arrives are `references/rare-traps.md`, "Pausing".
 
 ## Physics and drawing
+
+**A `_process()` delta can be below zero.** Raising `Engine.physics_ticks_per_second` in mid run
+while few ticks may run in a frame (`Engine.max_physics_steps_per_frame`), as
+`PhysicsTicks.pass_ticks_faster()` does in a suite, takes the ticks the engine will not run off the
+next frame's delta, `Engine.time_scale` times over; a slow frame alone does not. `fmod()` and `%`
+keep the sign, so a clock that picks a picture by them takes no negative delta (`maxf(delta, 0.0)`),
+or uses `fposmod()` and `posmod()`. `_physics_process()`'s delta is the tick's own length and is not
+affected.
 
 **`move_and_slide()` owns `velocity`, so do not put anything else in it.** Folding a deflection into
 `velocity` before the slide means `is_idle()` and `run_excess_ratio()` — the only two questions the
@@ -242,6 +250,23 @@ city ground) is fine, but anything animated must call `queue_redraw()` itself.
 
 Y-sorting against a thing whose mass extends away from its origin, and the sixteen canvas items
 that can carry a readable `instance uniform`, are `references/rare-traps.md`, "Drawing".
+
+## Cameras
+
+**A camera the engine makes current after another is freed does not process.** Freeing the current
+`Camera2D` only points the viewport at another enabled one. Under physics interpolation that one
+stopped processing when it lost the view and is not started again, so its picture moves only while
+something else redraws it (an `offset` still changing, a `reset_smoothing()`) and then stands still,
+with no error. **Retire a camera that may hold the view with `CameraHandover.retire()`**
+(`src/world/camera_handover.gd`), never a bare `free()`: it makes the engine's pick current, which
+starts it.
+
+Two things hide it. A headless run's camera is the steady one (no interpolation), which processes
+whether or not it is current, so a test of it boots a windowed configuration
+(`RunConfig.is_headless()` false); **a scene recipe is the exception**, since
+`SceneRecipeRuntime` gives her the drawn camera headless too, so a headless recipe does stand still.
+And `reset_physics_interpolation()` on the camera, or a hide and
+show of its parent, starts it again, so a path that does either looks sound.
 
 ## Code style
 

@@ -78,9 +78,10 @@ pixel stays byte for byte, and before/after crops with the changed pixels marked
 Freeze each accepted direction and state with hashes before the next edit. Verify untouched
 frames byte-for-byte, native canvas and anchors, protected lower-body alpha, and restored upper
 pixels outside the moved edge. Rebuild from frozen inputs to check reproducibility. Review both
-pushing and carrying as clean eight-direction A/C/B/C PNG sheets and GIFs: an unchanged carrying
-preview cannot demonstrate a carrying correction. Use nearest-neighbor enlargement and recorded
-phase timing; include both native and enlarged views. Keep diagnostic overlays separate.
+pushing and carrying as clean eight-direction A/C/B/C sheets and clips, in **session-captures**'
+formats: an unchanged carrying preview cannot demonstrate a carrying correction. Use
+nearest-neighbor enlargement and recorded phase timing; include both native and enlarged views.
+Keep diagnostic overlays separate.
 
 Install only the accepted family. Keep original generation records immutable and use explicit
 manifest overrides for accepted derivatives; verify runtime bytes against those derivatives,

@@ -102,15 +102,15 @@ const STEERING_REACH := 2.0 / 3.0
 ##
 ## **Deliberately excludes the visible pram's side-view centre.** *(Playtest 34 finding 6: "if I
 ## click on the stroller it shouldn't stop only when I click on the body of the player.")* The
-## stop circle is lifted 23px above her feet while the side-view pram shares her ground line;
-## together with its 24px horizontal offset, its centre is about 33px from this circle's centre,
+## stop circle is lifted 23px above her feet while the side-view pram stands 2px over her ground line;
+## together with its 27px horizontal offset, its centre is about 34px from this circle's centre,
 ## outside this radius. Still a little wider than `Tuning.PLAYER_BODY_RADIUS` (14px), for a pointer
 ## that does not land on the same world pixel twice.
 const TAP_STOP_RADIUS := DEAD_ZONE_RADIUS / 2.0
 
 ## How far above her feet `_near_her()` centres the stop circle — half `Stroller.FIGURE_HEIGHT`
-## (46px, her own drawn height from the ground point her sprite is anchored at, over the 24x46
-## `mother_front_a.svg`). *(Playtest 35 finding 1: "the stop circle for the player is at her feet --
+## (46px, how tall she is taken to be from the ground point her sprite is anchored at; pushing, her
+## pictures reach 44px up from it). *(Playtest 35 finding 1: "the stop circle for the player is at her feet --
 ## should be at the center of the sprite -- right now I can click below her to stop.")* `Sprites`'
 ## own doc states the anchoring: "a node's position is where its feet are, and its art rises from
 ## there." Centred on her feet, the circle would cover pavement below her while her head sat
@@ -306,6 +306,11 @@ var _drag_pointer_index := -1
 var _drag_run := false
 
 var _was_paused := false
+## Whether her door holds the start of a day, and the pointers pressed since it began to: where each is now, and
+## the drawn frame it went down in (`wait_at_her_door()`).
+var _waits_at_her_door := false
+var _held_at_her_door: Dictionary[int, Vector2] = {}
+var _went_down_in: Dictionary[int, int] = {}
 ## The baked atlas pages the controls draw from (`AtlasLibrary`), handed by `main` before they
 ## enter the tree (`use_atlas()`); controls nobody handed one (a suite's) make their own when they
 ## first enter it.
@@ -374,6 +379,25 @@ func match_the_pause() -> bool:
 		_release_all()
 	_was_paused = paused
 	return showing
+
+## **Her door holds the start of a day from now**: a finger that goes down from here on and is still down when
+## control begins walks her then (`walk_with_the_held_finger()`), without being lifted and put down again. A finger
+## already down is the press that dismissed a screen, and stays forgotten.
+func wait_at_her_door() -> void:
+	_waits_at_her_door = true
+	_held_at_her_door.clear()
+	_went_down_in.clear()
+
+## **Control begins**: each finger that went down at her door and is still down presses now, where it is. One
+## that went down in this very frame does not, since it is the press that cut the opening shot short and started
+## play. Nothing when her door did not hold the start.
+func walk_with_the_held_finger() -> void:
+	if not _waits_at_her_door:
+		return
+	_waits_at_her_door = false
+	for index: int in _held_at_her_door:
+		if _went_down_in[index] != Engine.get_process_frames():
+			_on_pointer(_held_at_her_door[index], true, index)
 
 ## Every real touch, always; a mouse click stands in for one too, on every build including a
 ## release export — *(2026-09-06, on a laptop: "I still need to press space even in mouse mode",
@@ -445,6 +469,9 @@ func _on_pointer(position: Vector2, pressed: bool, index: int) -> void:
 			# as (2, 1)px, which is why the report reads as *always* rather than *sometimes* on
 			# a real touchscreen, where a finger held for even a couple of frames essentially
 			# never reports the exact same point twice.
+			if _waits_at_her_door:
+				_held_at_her_door[index] = position
+				_went_down_in[index] = Engine.get_process_frames()
 			return
 		# The one correction a rotated presentation needs on the input side — see
 		# `ScreenOrientation`'s own doc for why this is the only file in `src/ui/` that needs it.
@@ -479,6 +506,7 @@ func _on_pointer(position: Vector2, pressed: bool, index: int) -> void:
 		# world never saw is exactly the M127 leak: see the guard above this call.
 		_drag_pointer_index = index
 		return
+	_held_at_her_door.erase(index)
 	if index == _drag_pointer_index:
 		if _mode == ControlsMode.Mode.JOYSTICK:
 			# The release is the drag's last position. *(2026-10-10, the player: "make sure swiping
@@ -613,6 +641,8 @@ func _near_her(world: Vector2) -> bool:
 ## more with the release position in `Mode.JOYSTICK`, so the heading locks in toward where the
 ## pointer lifted.
 func _on_drag(screen_position: Vector2, index: int) -> void:
+	if _held_at_her_door.has(index):
+		_held_at_her_door[index] = screen_position
 	if index != _drag_pointer_index or get_tree().paused:
 		return
 	if not _rig:
@@ -655,8 +685,7 @@ func _set_direction(target: Vector2, run: bool, from := Vector2.INF) -> void:
 		return
 	_direction = direction
 	_walking = true
-	set_axis(&"move_left", &"move_right", direction.x)
-	set_axis(&"move_up", &"move_down", direction.y)
+	_press_the_direction()
 	_run_active = run
 	if run or _run_held:
 		Input.action_press(&"run")
@@ -665,6 +694,16 @@ func _set_direction(target: Vector2, run: bool, from := Vector2.INF) -> void:
 	# The ring and the Run disc read `_direction` and `run` straight off this node — see
 	# `_draw_focus_circles()` — and `_draw()` only re-runs on request.
 	queue_redraw()
+
+## Presses the actions that walk her along `_direction` on the screen, exactly where the finger points: what is pressed
+## is a heading on the ground, which the rig turns it into (`Stroller.press_for()`). A rig that is no `Stroller` is pressed
+## the direction itself, as `current_heading()` reads one.
+func _press_the_direction() -> void:
+	var press := _direction
+	if _rig != null and _rig.has_method(&"press_for"):
+		press = _rig.call(&"press_for", _direction)
+	set_axis(&"move_left", &"move_right", press.x)
+	set_axis(&"move_up", &"move_down", press.y)
 
 ## Lets go of whatever direction and `run` were held, with nothing pressed in their place — the
 ## door every one of `_on_tap()`'s own stop conditions goes through.
@@ -755,7 +794,7 @@ func _yield_to_the_keyboard(key: InputEventKey) -> void:
 	queue_redraw()
 
 ## Exactly the `move_*` actions this node itself currently holds pressed, derived from `_direction`
-## rather than kept as a second copy of it — `set_axis()` is what `_set_direction()` presses these
+## rather than kept as a second copy of it — `set_axis()` is what `_press_the_direction()` presses these
 ## through, and it presses at most one of each opposing pair, matching `_direction`'s own sign on
 ## each axis. Empty once `_direction` is `Vector2.ZERO`, which `_stop()` and `_release_all()` both
 ## already set.
@@ -894,8 +933,7 @@ func resume_after_pause() -> void:
 		return
 	_direction = _direction_before_pause
 	_walking = true
-	set_axis(&"move_left", &"move_right", _direction.x)
-	set_axis(&"move_up", &"move_down", _direction.y)
+	_press_the_direction()
 	_run_active = _run_before_pause
 	if _run_active:
 		Input.action_press(&"run")
@@ -990,10 +1028,9 @@ func _draw_focus_circles() -> void:
 
 ## The heading she is actually walking this instant, whichever of the two doors set it: a press or
 ## drag through `_set_direction()` (`set_axis()` presses these same four actions), or a real key
-## through `_yield_to_the_keyboard()` overriding it. `Input.get_vector()` on `move_left`/
-## `move_right`/`move_up`/`move_down` is the read `Stroller._physics_process()` makes to decide her
-## own velocity, and the rig's `Stroller.input_she_moves_by()` is what this defers to when the rig has it, so this is not a second,
-## independent notion of "what is pressed" that could disagree with it — `.normalized()` on top guarantees a unit vector or exactly
+## through `_yield_to_the_keyboard()` overriding it. The rig's `Stroller.input_she_moves_by()` is the read
+## `Stroller._physics_process()` makes to decide her own velocity, and what this defers to when the rig has it (a rig
+## that has not is read as `Input.get_vector()` on the four), so this is not a second, independent notion of "what is pressed" that could disagree with it — `.normalized()` on top guarantees a unit vector or exactly
 ## `Vector2.ZERO`, matching `_heading_to()`'s own convention, rather than trusting whatever length a
 ## diagonal keyboard press or a partial controller strength happens to produce.
 ##

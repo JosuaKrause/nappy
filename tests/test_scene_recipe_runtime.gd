@@ -217,7 +217,7 @@ func _probe_the_camera() -> void:
 	var settled := hers.get_screen_center_position()
 	var fixed := get_viewport().get_camera_2d()
 	hers.position += Vector2(200, 100)
-	if hers.offset != Vector2(Stroller.CAMERA_LOOK_AHEAD, 0) or fixed == hers \
+	if hers.offset != Vector2(Tuning.CAMERA_LOOK_AHEAD, 0) or fixed == hers \
 			or not settled.is_equal_approx(player.global_position + hers.offset) \
 			or not fixed.position.is_equal_approx(settled + Vector2(200, 0)) or fixed.zoom != hers.zoom:
 		get_tree().quit(18)
@@ -261,6 +261,7 @@ func run(t: TestRunner) -> void:
 	await _test_inputs(t)
 	_test_real_argv_and_failure(t)
 	await _test_appeared_requires_sight(t)
+	await _test_a_crowd_is_met_at_some_time_in_the_play(t)
 
 ## A stretch recipe's runtime refusals, asked as the game asks them (`RecipeErrors`, loading the
 ## recipe through `SceneRecipeRuntime.load_recipe()`), of day 7's task scene: a stretch's crowd
@@ -268,7 +269,7 @@ func run(t: TestRunner) -> void:
 ## a row the director sites that day, and a crowd observation asks about the picture round her.
 func _test_a_stretch_recipes_runtime_refusals(t: TestRunner) -> void:
 	var data: Dictionary = SceneRecipe.load_file(
-			"res://scene-recipes/task-07-package.json").data
+			"res://scene-recipes/task-07-package.json", Lattices.game()).data
 	var crowd := data.duplicate(true)
 	crowd.setup["background"] = {"crowd": true}
 	t.check("\n".join(_errors.errors_of(t, crowd)).contains("authored actors"),
@@ -286,6 +287,20 @@ func _test_a_stretch_recipes_runtime_refusals(t: TestRunner) -> void:
 			{"tick": 1, "subject": "mark", "condition": "crowd", "walkers": 1})
 	t.check("\n".join(_errors.errors_of(t, asked)).contains("round the player"),
 			"a crowd observation asks about the picture round her")
+	var timed := data.duplicate(true)
+	(timed.playback.observations as Array).append(
+			{"tick": 1, "subject": "player", "condition": "crowd", "walkers": 1})
+	t.check("\n".join(_errors.errors_of(t, timed)).contains("takes no tick"),
+			"a crowd observation names no tick: it is watched over the whole play")
+	var nobody := data.duplicate(true)
+	(nobody.playback.observations as Array).append({"subject": "player", "condition": "crowd"})
+	t.check("\n".join(_errors.errors_of(t, nobody)).contains("at least one"),
+			"a crowd observation that asks for nobody would hold nothing, and is refused")
+	var worded := data.duplicate(true)
+	(worded.playback.observations as Array).append(
+			{"subject": "player", "condition": "crowd", "walkers": "two"})
+	t.check("\n".join(_errors.errors_of(t, worded)).contains("observation.walkers must be numeric"),
+			"a count that is not a number is refused, not compared with one")
 
 ## `hold` reproduces a plain walk away, so it is refused for every row whose departure is anything
 ## else, with a reason that fits the row.
@@ -323,7 +338,7 @@ func _test_a_held_departure_places_its_move(t: TestRunner) -> void:
 	own_run.header().set_day(3)
 	var city: City = CITY_SCENE.instantiate()
 	t.add_child(city)
-	RunCity.build(city, own_run, CityGenerator.generate(4242))
+	RunCity.build(city, own_run, CityGenerator.generate(4242, Lattices.game()))
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), 3)
 	city.start_day(state, 3, own_run.calendar().day_rng(3, "closures"))
@@ -514,7 +529,7 @@ func _test_heat_installs_the_heated_row(t: TestRunner) -> void:
 	own_run.header().set_day(6)
 	var city: City = CITY_SCENE.instantiate()
 	t.add_child(city)
-	RunCity.build(city, own_run, CityGenerator.generate(4242))
+	RunCity.build(city, own_run, CityGenerator.generate(4242, Lattices.game()))
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), own_run.header().day())
 	city.start_day(state, own_run.header().day(), own_run.calendar().day_rng(own_run.header().day(), "closures"))
@@ -523,13 +538,13 @@ func _test_heat_installs_the_heated_row(t: TestRunner) -> void:
 	var baby: Baby = player.get_node("Baby")
 	var installed := {}
 	for heat: Variant in [null, EventDef.HEAT_INVESTIGATES_LEVEL]:
-		var entry := {"name": "car", "row": "police_patrol", "at": [4560, 3984]}
+		var entry := {"name": "car", "row": "police_patrol", "at": [6182, 5504]}
 		if heat != null:
 			entry["heat"] = heat
 		var runtime := SceneRecipeRuntime.new()
 		runtime.configure(Shipped.rows(),
 				{"data": {"setup": {"day": own_run.header().day(), "events": [entry],
-				"player": {"at": [4624, 3728]}}}, "manifest": {}, "anchors": {}, "map": city.map()},
+				"player": {"at": [6308, 5178]}}}, "manifest": {}, "anchors": {}, "map": city.map()},
 				_recipe_config(false), own_run)
 		var errors := runtime.install(RunCity.world_of(city, player, baby),
 				DaySpec.for_day(own_run.header().day(), Tuning.DAY_LENGTH_SECONDS))
@@ -566,7 +581,7 @@ func _test_the_per_day_cap_binds_only_a_row_no_unit_draws(t: TestRunner) -> void
 	own_run.header().set_day(13)
 	var city: City = CITY_SCENE.instantiate()
 	t.add_child(city)
-	RunCity.build(city, own_run, CityGenerator.generate(4242))
+	RunCity.build(city, own_run, CityGenerator.generate(4242, Lattices.game()))
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), own_run.header().day())
 	city.start_day(state, own_run.header().day(), own_run.calendar().day_rng(own_run.header().day(), "closures"))
@@ -591,7 +606,7 @@ func _test_the_per_day_cap_binds_only_a_row_no_unit_draws(t: TestRunner) -> void
 		var runtime := SceneRecipeRuntime.new()
 		runtime.configure(Shipped.rows(),
 				{"data": {"setup": {"day": own_run.header().day(), "events": entries,
-				"player": {"at": [4624, 3728]}}}, "manifest": {}, "anchors": {},
+				"player": {"at": [4624, 4112]}}}, "manifest": {}, "anchors": {},
 				"map": city.map()}, _recipe_config(false), own_run)
 		var errors := runtime.install(RunCity.world_of(city, player, baby),
 				DaySpec.for_day(own_run.header().day(), Tuning.DAY_LENGTH_SECONDS))
@@ -713,9 +728,9 @@ func _recipe_config(scripted: bool, manifest_path := "") -> RunConfig:
 ## the day-7 and day-10 scenes start at, and the one the day-10 scene pins its neighbor's start near
 ## home with: a sidewalk a block from her door, nowhere near the walk the day draws a start from.
 const CONTEXT := 1917501
-const MOUTH := Vector2i(92, 69)
-const MARK := Vector2i(92, 68)
-const NEAR_HOME := Vector2i(62, 84)
+const MOUTH := Vector2i(115, 89)
+const MARK := Vector2i(115, 88)
+const NEAR_HOME := Vector2i(75, 108)
 
 ## A task scene installed and begun as `main` begins one: the context city on `day`, in a run of its
 ## own with the recipes' seed, a real director handed to the runtime's `install()` as the day director
@@ -750,7 +765,7 @@ func _task_scene(t: TestRunner, day: int, task: Dictionary) -> TaskScene:
 	var mark := map.tile_to_world(MARK)
 	var pinned := {"mark": [mark.x, mark.y]}
 	if task.get("neighbor", false):
-		mark = map.tile_to_world(AlleyMarks.mark_tile_of_mouth(map, Vector2i(66, 146)))
+		mark = map.tile_to_world(AlleyMarks.mark_tile_of_mouth(map, Vector2i(79, 186)))
 		var near := map.tile_to_world(NEAR_HOME)
 		pinned = {"mark": [mark.x, mark.y], "neighbor": [near.x, near.y]}
 	var start := map.tile_to_world(MOUTH)
@@ -899,33 +914,33 @@ func _test_appeared_requires_sight(t: TestRunner) -> void:
 	var context: CityMap = RecipeCityBuilder.build(Shipped.rows(), {"version": 1,
 			"name": "sight", "seed": 1,
 			"extent": {"scope": "full"}, "city": {"context_seed": CONTEXT}}).map
-	var seen := await _sight(t, context, 1.0, 2)
+	var seen := await _sight(t, context, 1.0, 64.0)
 	t.check(seen == [0],
 			"at the default camera zoom, an actor in view counts once it enters view: %s"
 			% [seen])
-	var far := await _sight(t, context, 1.0, 36)
+	var far := await _sight(t, context, 1.0, 1152.0)
 	t.check(far == [1],
 			"an existing actor that never enters the camera does not satisfy appeared: %s"
 			% [far])
-	# At zoom 4 the real half-width is 160px of a 1280px window; an actor 7 tiles (224px) out
-	# has its body (32px) wholly outside it although inside `Tuning.VIEW_HALF_EXTENT.x` (320px),
-	# the stale constant this regression replaces.
-	var close := await _sight(t, context, 4.0, 7)
+	# At zoom 4 the real half-width is 160px of a 1280px window; an actor 224px out has its body
+	# (32px) wholly outside it although inside `Tuning.VIEW_HALF_EXTENT.x` (320px), the stale
+	# constant this regression replaces.
+	var close := await _sight(t, context, 4.0, 224.0)
 	t.check(close == [1],
 			"at zoom 4, an actor wholly outside the actual camera half-width does not count: %s"
 			% [close])
-	# At zoom 0.5 the half-width is 1280px; 36 tiles (1152px) out the body is wholly inside it.
-	var wide := await _sight(t, context, 0.5, 36)
+	# At zoom 0.5 the half-width is 1280px; 1152px out the body is wholly inside it.
+	var wide := await _sight(t, context, 0.5, 1152.0)
 	t.check(wide == [0], "zoomed out, an actor the actual camera includes counts: %s" % [wide])
 
 ## The exit statuses a scripted scene ends its game with: a free-standing walker
-## (`setup.actors`) `tiles` tiles east of her on a sidewalk, a camera of hers at `zoom` in a
+## (`setup.actors`) `px` east of her on a sidewalk, a camera of hers at `zoom` in a
 ## 1280x720 viewport, and the observation that the walker `appeared` by the fifth tick, left to
 ## its own ticks past the scene's half second. Her and the world round her are the stand-ins of
 ## `SceneWorld`, her camera the engine's: `FakeStroller` is given the `Camera2D` the stroller
 ## scene gives her, named as the scene names it, and nothing else of the scene. The
 ## world is made over a copy of `context`, which the day begun on it changes.
-func _sight(t: TestRunner, context: CityMap, zoom: float, tiles: int) -> Array[int]:
+func _sight(t: TestRunner, context: CityMap, zoom: float, px: float) -> Array[int]:
 	var own_run := RunState.new()
 	own_run.start_run(4242)
 	own_run.header().set_day(3)
@@ -934,20 +949,20 @@ func _sight(t: TestRunner, context: CityMap, zoom: float, tiles: int) -> Array[i
 	var from := Vector2i.ZERO
 	var found := false
 	for tile in map.tiles_of_type(GameEnums.TileType.SIDEWALK):
-		var along := tile + Vector2i(tiles, 0)
+		var along := map.world_to_tile(map.tile_to_world(tile) + Vector2(px, 0.0))
 		if map.tile_at(along) == GameEnums.TileType.SIDEWALK and map.is_open(tile) \
 				and map.is_open(along) \
-						and CityMap.corridor_offset(along.y) in CrowdLanes.SIDEWALK_OFFSETS:
+						and Lattices.across().offset_at(along.y) in Lattices.across().sidewalk_lanes():
 			from = tile
 			found = true
 			break
-	t.check(found, "a sidewalk tile with a sidewalk %d tiles east of it" % tiles)
+	t.check(found, "a sidewalk tile with a sidewalk %.0fpx east of it" % px)
 	var her := map.tile_to_world(from)
-	var there := map.tile_to_world(from + Vector2i(tiles, 0))
+	var there := her + Vector2(px, 0.0)
 	# A walker pinned on a sidewalk stands exactly on its lane (`SceneRecipeRuntime` never snaps
 	# it).
-	there.y = CrowdLanes.walker_lane_centre(CrowdLanes.corridor_at(there.y),
-			CityMap.corridor_offset(from.y), CrowdLanes.SIDEWALK_OFFSETS)
+	there.y = CrowdLanes.walker_lane_centre(Lattices.across(), CrowdLanes.corridor_at(Lattices.across(), there.y),
+			Lattices.across().offset_at(from.y), Lattices.across().sidewalk_lanes())
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(1280, 720)
 	t.add_child(viewport)
@@ -983,3 +998,121 @@ func _sight(t: TestRunner, context: CityMap, zoom: float, tiles: int) -> Array[i
 	viewport.free()
 	made.free_all()
 	return ended
+
+## A `crowd` observation is answered at the play's end, of every tick of the play: it holds when
+## the two walkers it asks for moved in the picture at once on one of them and the car on one, and
+## fails,
+## saying how many it met, for a scene with no crowd, one whose crowd stands still and one whose
+## crowd never comes into the picture. A scripted recipe installed into a world of stand-ins
+## (`tests/scene_world.gd`) in a viewport of its own, whose crowd is this suite's `Goer`s, ends the
+## game with status 0 when the observation holds and 1 when it does not.
+func _test_a_crowd_is_met_at_some_time_in_the_play(t: TestRunner) -> void:
+	var context: CityMap = RecipeCityBuilder.build(Shipped.rows(), {"version": 1,
+			"name": "crowd", "seed": 1,
+			"extent": {"scope": "full"}, "city": {"context_seed": CONTEXT}}).map
+	var none := await _crowd_play(t, context, [], [NEAR, NEAR, NEAR])
+	t.check(none.status == [1] and str(none.said).contains("the crowd held none"),
+			"a scene with no crowd fails, saying it held none: %s" % [none])
+	var still := await _crowd_play(t, context, _goers(Vector2.ZERO), [NEAR, NEAR, NEAR])
+	t.check(still.status == [1] and str(still.said).contains("none in the picture ever moved"),
+			"a crowd that stands still in the picture is not met: %s" % [still])
+	var far := await _crowd_play(t, context, _goers(Vector2.RIGHT), [FAR, FAR, FAR])
+	t.check(far.status == [1] and str(far.said).contains("ever came into the picture"),
+			"a crowd that never comes into the picture is not met: %s" % [far])
+	# In view only as the walk begins, before the crowd has had a step, where a body's velocity is
+	# its pace whether or not it moves.
+	var before := await _crowd_play(t, context, _goers(Vector2.RIGHT), [FAR, FAR, FAR], NEAR)
+	t.check(before.status == [1] and str(before.said).contains("ever came into the picture"),
+			"the first look, before anything has moved, is not counted: %s" % [before])
+	# In view for the middle of the play only: not at its first tick and not at the one it is
+	# answered on.
+	var passing := await _crowd_play(t, context, _goers(Vector2.RIGHT), [FAR, NEAR, FAR])
+	t.check(passing.status == [0] and str(passing.said).contains("2 walkers asked and met on ")
+			and str(passing.said).contains("1 car asked and met on "),
+			"a crowd that passes through the picture during the play is met, and the record says "
+			+ "how many and when: %s" % [passing])
+
+## Two walkers and a car going `velocity` a second.
+func _goers(velocity: Vector2) -> Array[Goer]:
+	var goers: Array[Goer] = []
+	for kind: CrowdAgent.Kind in [CrowdAgent.Kind.WALKER, CrowdAgent.Kind.WALKER,
+			CrowdAgent.Kind.CAR]:
+		goers.append(Goer.new(kind, velocity * 40.0))
+	return goers
+
+## A scripted scene of one second asked for two walkers and a car, its crowd `goers`, each put
+## `stages[i]` px east of her for the i-th third of the play, and `first_look` px east (where
+## `stages[0]` is, when none is given) as the walk begins. The exit statuses it ended with and what
+## its manifest says it met.
+func _crowd_play(t: TestRunner, context: CityMap, goers: Array[Goer],
+		stages: Array[float], first_look := INF) -> Dictionary:
+	var own_run := RunState.new()
+	own_run.start_run(4242)
+	own_run.header().set_day(3)
+	var map := context.copy()
+	var made := SceneWorld.over(map, 3)
+	var her := map.doorstep_world_position()
+	for goer in goers:
+		made.crowd.holds(goer)
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	t.add_child(viewport)
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	made.player.add_child(camera)
+	viewport.add_child(made.player)
+	camera.make_current()
+	var ended: Array[int] = []
+	var manifest_path := RecipeManifest.scratch_path("crowd")
+	var runtime := SceneRecipeRuntime.new()
+	runtime.configure(Shipped.rows(), {"data": {"name": "crowd", "setup": {"day": 3,
+			"player": {"at": [her.x, her.y]}},
+			"playback": {"duration": 1.0, "settled_camera": true, "observations": [
+			{"subject": "player", "condition": "crowd", "walkers": 2, "cars": 1}]}},
+			"manifest": {}, "anchors": {}, "map": map},
+			_recipe_config(true, manifest_path), own_run,
+			func(code: int) -> void: ended.append(code))
+	viewport.add_child(runtime)
+	var errors := runtime.install(made.world, DaySpec.for_day(3, Tuning.DAY_LENGTH_SECONDS))
+	t.check(errors.is_empty(), "the crowd scene is installed: %s" % [errors])
+	var said := ""
+	if errors.is_empty():
+		for index in goers.size():
+			var at := stages[0] if is_inf(first_look) else first_look
+			goers[index].position = her + Vector2(at, 16.0 * index)
+		runtime.begin()
+		var third := Engine.physics_ticks_per_second / 3
+		for stage in stages.size():
+			for index in goers.size():
+				goers[index].position = her + Vector2(stages[stage], 16.0 * index)
+			await PhysicsTicks.pass_ticks(t, third)
+		await PhysicsTicks.pass_ticks(t, third)
+		var observed: Array = RecipeManifest.read(manifest_path).get("observations", [])
+		if observed.size() == 1:
+			var entry: Dictionary = observed[0]
+			var record: Dictionary = entry.get("crowd", {})
+			said = str(record.get("said", ""))
+	RecipeManifest.remove(manifest_path)
+	viewport.remove_child(made.player)
+	viewport.free()
+	made.free_all()
+	return {"status": ended, "said": said}
+
+## Where a `Goer` is put for a part of a crowd play: inside the picture at her camera's zoom of 1,
+## and far outside it.
+const NEAR := 96.0
+const FAR := 3000.0
+
+## A body of the crowd that says it moves at the velocity it was made with and stands where the
+## suite puts it.
+class Goer extends CrowdAgent:
+	var _going: Vector2
+
+	func _init(agent_kind: CrowdAgent.Kind, going: Vector2) -> void:
+		super(agent_kind)
+		_going = going
+
+	## Overrides LaneMover.velocity.
+	func velocity() -> Vector2:
+		return _going

@@ -1,0 +1,48 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+H3 block 10, cities 10, parks 13
+H3 == mid2opp
+H3   park days: 167
+H3   two routes: 155
+H3   two routes to two ways in: 155
+H3   ways in held: 334
+H3   held, park never reached: 2
+H3   turned back, no way: 2
+H3   not reached by the streets: 2
+H3   held, longer from her door: n 332 mean 7.7 median 0 p90 17 max 90
+H3   turned back 8 tiles short, walk to the other: n 330 mean 30.0 median 25 p90 55 max 125
+H3 == mid2adj
+H3   park days: 167
+H3   two routes: 156
+H3   two routes to two ways in: 156
+H3   ways in held: 334
+H3   held, park never reached: 2
+H3   turned back, no way: 2
+H3   not reached by the streets: 2
+H3   held, longer from her door: n 332 mean 2.7 median 0 p90 11 max 20
+H3   turned back 8 tiles short, walk to the other: n 330 mean 13.7 median 14 p90 25 max 30
+H3 == cor2opp
+H3   park days: 167
+H3   two routes: 148
+H3   two routes to two ways in: 148
+H3   ways in held: 334
+H3   held, park never reached: 1
+H3   turned back, no way: 1
+H3   not reached by the streets: 1
+H3   held, longer from her door: n 333 mean 8.3 median 0 p90 22 max 87
+H3   turned back 8 tiles short, walk to the other: n 332 mean 38.5 median 28 p90 82 max 150
+H3 == cor2adj
+H3   park days: 167
+H3   two routes: 151
+H3   two routes to two ways in: 151
+H3   ways in held: 334
+H3   held, park never reached: 0
+H3   turned back, no way: 0
+H3   not reached by the streets: 0
+H3   held, longer from her door: n 334 mean 5.7 median 1 p90 11 max 48
+H3   turned back 8 tiles short, walk to the other: n 334 mean 24.7 median 16 p90 51 max 127
+-- h3_the_other_gap.gd                   771223 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/h3_the_other_gap.gd. Not a green build.

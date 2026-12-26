@@ -44,7 +44,6 @@ func run(t: TestRunner) -> void:
 	await _test_day_finished_shows_the_summary_with_no_observer_in_the_tree(t)
 	_test_the_day_brief_shows_the_days_own_line(t)
 	_test_the_summary_shows_when_the_day_ended(t)
-	_test_the_summary_shows_the_coming_days_number(t)
 	_test_nerves_are_stars_never_numbers(t)
 	_test_the_epilogue_carries_no_brief_note(t)
 	_test_the_day_7_brief_breaks_before_the_same_face(t)
@@ -92,11 +91,7 @@ func _at_home() -> void:
 	_player.global_position = _map.home_world_position()
 
 func _away_from_home() -> void:
-	_player.global_position = _map.tile_to_world(
-		Vector2i(map_edge_tile(), map_edge_tile()))
-
-func map_edge_tile() -> int:
-	return Tuning.STREET_WIDTH / 2
+	_player.global_position = _map.tile_to_world(Lattices.game().box_rect(Vector2i.ZERO).get_center())
 
 # ------------------------------------------------------------------- phases ---
 
@@ -379,18 +374,18 @@ func _test_the_city_learns_where_she_settled(t: TestRunner) -> void:
 	# Asleep on calm ground records the block she is standing in.
 	_build(t)
 	_day.start(300.0)
-	# The first calm block whose middle is calm ground: a courtyard's open ground may not be.
+	# On the corner tile of a park of several blocks, which every city has: the middle of the house block across the
+	# street is nearer there than the park's own, and it is the park she used.
 	var calm := Vector2i(-1, -1)
 	for block in _map.calm_blocks_now():
-		var middle := _map.tile_rect_to_world(CityMap.block_rect(block)).get_center()
-		if Tile.is_calm(_map.tile_at(_map.world_to_tile(middle))):
+		if _map.lot_blocks(block).get_area() > 1 and Tile.is_calm(_map.tile_at(_map.lot_rect(block).position)):
 			calm = block
 			break
-	t.check(calm != Vector2i(-1, -1), "the city has a calm block to settle in")
-	_player.global_position = _map.tile_rect_to_world(CityMap.block_rect(calm)).get_center()
+	t.check(calm != Vector2i(-1, -1), "the city has a park of several blocks to settle in")
+	_player.global_position = _map.tile_to_world(_map.lot_rect(calm).position)
 	EventBus.return_phase_started.emit()
 	t.check(GivenRun.settled_on(run, 1) == calm,
-			"the calm block she settled in is remembered")
+			"the park she settled in is remembered, on its rim too")
 
 	run.header().set_day(2)
 	t.check(run.calendar().settled_this_act() == [calm],
@@ -512,34 +507,6 @@ func _test_the_summary_shows_when_the_day_ended(t: TestRunner) -> void:
 	t.check(not "3:00" in _line(summary, "Title").text,
 			"and the day's own length is not printed back at it, since dusk already is the whole "
 			+ "day ('%s')" % _line(summary, "Title").text)
-
-	summary.free()
-	t.get_tree().paused = saved_paused
-
-## The day number the summary prints is the run's day — the day about to start — never the day
-## that just ended. A win has already moved `run.header().day()` on by the time the summary comes up
-## (`DayDirector.finish_day()` calls `run.calendar().finish_day()` first), so day 4's own win shows
-## day 5; a loss with nerves left leaves `run.header().day()` on the day being retried, so it shows the
-## same day again, with the retry line naming it too.
-func _test_the_summary_shows_the_coming_days_number(t: TestRunner) -> void:
-	var run := _fresh_run()
-	var saved_paused: bool = t.get_tree().paused
-	var summary: Boot.DaySummaryScript = DAY_SUMMARY_SCENE.instantiate()
-	t.add_child(summary)
-
-	run.header().set_day(5)
-	run.header().set_nerves(3)
-	_show_day(summary, run, _ended(GameEnums.DayResult.WON, "", 84.0))
-	t.check("Day 5 of %d" % Tuning.RUN_LENGTH_DAYS in _line(summary, "Body").text,
-			"a win shows the day it moved on to, not the day it left ('%s')" % _line(summary, "Body").text)
-	t.check(not "Day 4" in _line(summary, "Body").text, "never the day that just ended")
-
-	run.header().set_day(4)
-	run.header().set_nerves(2)
-	_show_day(summary, run, _ended(GameEnums.DayResult.LOST_CRYING, "She would not settle.", 84.0))
-	t.check("Day 4 of %d" % Tuning.RUN_LENGTH_DAYS in _line(summary, "Body").text,
-			"a retry shows the same day again ('%s')" % _line(summary, "Body").text)
-	t.check("You try day 4 again." in _line(summary, "Body").text, "and says so")
 
 	summary.free()
 	t.get_tree().paused = saved_paused

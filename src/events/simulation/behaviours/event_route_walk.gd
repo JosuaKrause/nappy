@@ -13,11 +13,20 @@ extends EventBehaviour
 
 ## Its row: asked only for a further leg when the walk runs out of route (`WayOn.next_leg()`).
 var _row: EventDef
+## The ground of its vehicle, which its way is laid for (`its_way()`); null for a row that is none.
+var _vehicle: VehicleFootprint
 ## How it travels (`RouteSpec`): how fast it walks and whether it paces a beat.
 var _course: RouteSpec
 ## How it moves along its route: every step through the navigator, as what it walks as.
 var _navigator: Navigator
 var _mover: Mover
+## What moves it aside of its route while she is in its way (`EventBump`), null for a row she does not
+## bump into.
+var _bump: EventBump = null
+## How it goes past her at the curb (`EventCarBerth`), null for what keeps to its route's line at its own speed.
+var _berth: EventCarBerth = null
+## Which way it faces, for a long vehicle whose back follows its middle (`TrailingBack`), null for what faces its way.
+var _back: TrailingBack = null
 ## What gives it a further leg at the end of its route (`WayOn`), or null for a row whose route ends
 ## where it ends.
 var _way_on: WayOn = null
@@ -29,10 +38,6 @@ var _queue: EventDoorQueue = null
 var _into_the_doorway := Vector2.INF
 ## How many times it has been given a way again.
 var _reroutes := 0
-## **Seconds it has stood to look at her** (`RouteSpec.looks_for()`): 0 before it first stood, and the
-## whole stop once it has stood or been let off it, so it stops once.
-var _stood_for := 0.0
-
 ## How many times a figure going to a door is given a way again, at most: a way is only asked
 ## again where ground shut on the one it had, so a figure stopped over and over where the search
 ## finds ground open is not asked for ever.
@@ -45,6 +50,7 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, cours
 	_figure = figure
 	_where = where
 	_row = row
+	_vehicle = row.vehicle_ground()
 	_course = course
 	_navigator = navigator
 	_mover = mover
@@ -62,14 +68,17 @@ func step(delta: float) -> void:
 func advance(delta: float) -> void:
 	if _steps_into_the_doorway(delta):
 		return
-	if _queue != null and _queue.holds_still(delta):
+	if _bump != null and _bump.steps_back(delta):
 		return
-	if _stands_to_look(delta):
+	if _queue != null and _queue.holds_still(delta):
 		return
 	var path := _figure.walks()
 	# Movement starts when the telegraph does, so an approaching siren is audible and
 	# visible while it is still far away — which is what makes the warning usable.
-	_figure.walk_on(_course.speed() * delta)
+	var walked := _course.speed() * delta if _berth == null else _berth.pace(_course.speed(), delta) * delta
+	_figure.walk_on(walked)
+	if _berth != null:
+		_berth.drives(walked)
 	var remaining := _figure.travelled()
 	# **A beat rather than a journey.** The distance covered is folded back and forth over
 	# the route, so the same walk up and down happens for ever and the end of the path is never
@@ -88,16 +97,19 @@ func advance(delta: float) -> void:
 		var segment := path[i] - path[i - 1]
 		var segment_length := segment.length()
 		if remaining <= segment_length:
-			var heading := segment.normalized()
+			var heading := segment.normalized() if _back == null else _back.facing(path, i, remaining)
 			# Facing the way it is actually walking. Without this a man pacing a pavement moons
 			# along it backwards for half of every beat, which is worse than not moving at all.
 			if back:
 				heading = -heading
 			_figure.turn_to(heading)
-			_keep_to(path[i - 1] + segment.normalized() * remaining)
+			_keep_to(path[i - 1] + segment.normalized() * remaining, delta)
 			return
 		remaining -= segment_length
-	if not _keep_to(path[path.size() - 1]):
+	# Its end, a door or the start of a further leg, is come to on its route and not beside it.
+	if _bump != null and not _course.paces_a_beat() and _bump.goes_back_to(path[path.size() - 1]):
+		return
+	if not _keep_to(path[path.size() - 1], delta):
 		return
 	if _course.paces_a_beat():
 		return
@@ -110,42 +122,26 @@ func advance(delta: float) -> void:
 	# dead on the pavement she is walking down. See `EventInstance._end_its_route()`.
 	_figure.end_its_route()
 
-## **Whether it stands still this tick to look at her** (`RouteSpec.stopping_to_look()`): from the first
-## tick `looks_from_share()` of its drawn box is in her view and it is on a sidewalk, for the stop's
-## seconds, once. Its field goes on while it stands and its speed is its row's, so the cost of a pass and
-## the caret's projection are those of a thing that is coming, which it is within the stop.
-##
-## **It walks on the moment she is inside its noise** (`EventDef.heard_within()`): it has had its look,
-## and a pass of it is a pass of a row that walks. **A stand begins only off the carriageway and off a
-## crossing**: a third of it in view while it is on one, it walks on and stands on the first tile past
-## it if enough of it is still in view and she is not yet inside its noise; a stand once begun is where
-## it is. A row that walks may stand still with no solid body (**events**): it is still that row, stopped
-## for seconds, and not held back by its telegraph, which is spent.
-##
-## The stand does not say it has seen her: his thought (`SeenThings`) goes up on part of him in view for
-## half a second and is rationed with the other thoughts, the stand is not, and a thought held back
-## never changes how he walks.
-func _stands_to_look(delta: float) -> bool:
-	var stop := _course.looks_for()
-	if delta <= 0.0 or stop <= 0.0 or _stood_for >= stop:
-		return false
-	var her: Vector2 = _where.at()
-	if her != Vector2.INF and _figure.place().distance_to(her) <= _row.heard_within():
-		_stood_for = stop
-		return false
-	if _stood_for == 0.0 and (_figure.stands_on_the_road()
-			or _figure.share_in_her_view() < _course.looks_from_share()):
-		return false
-	_stood_for += delta
-	return true
-
 ## **Moves this figure to `on_the_route`, the point its route has reached, through the navigator**:
 ## the whole way where nothing solid stands between (`Navigator.move_to()`), which is every frame of
 ## a route checked before it was accepted. Where a solid put down since stands in the way, a figure
 ## that paces a beat holds where it is until the beat brings the point back to its side, and any
 ## other has come to the end of its route there (`EventInstance._end_its_route()`), leaving from it the way every route
 ## that runs out leaves. Answers whether it reached the point.
-func _keep_to(on_the_route: Vector2) -> bool:
+##
+## One she has bumped into goes as far beside its route as it has stepped (`EventBump.beside()`), and nowhere on
+## a tick it has to walk back to it. A car goes as far beside it as it keeps over for her (`EventCarBerth`).
+func _keep_to(on_the_route: Vector2, delta: float) -> bool:
+	if _berth != null:
+		_berth.faces(_figure.heading())
+		on_the_route += _berth.beside()
+	if _bump != null:
+		var beside := _bump.beside(on_the_route, delta)
+		if beside == Vector2.INF:
+			return false
+		if beside != on_the_route:
+			_figure.arrive_at(beside)
+			return true
 	var reached: Vector2 = _navigator.move_to(_figure.place(), on_the_route, _mover)
 	_figure.arrive_at(reached)
 	if reached == on_the_route:
@@ -160,6 +156,22 @@ func _keep_to(on_the_route: Vector2) -> bool:
 func go_in_at(way_in: WayIn, holds: DoorHolds) -> void:
 	_way_in = way_in
 	_queue = EventDoorQueue.new(_figure, holds)
+
+## Has it walk as far beside its route as `bump` says, told as its event is composed.
+func step_aside_by(bump: EventBump) -> void:
+	_bump = bump
+
+## Has it go past her at the curb as `berth` says, told as its car is made.
+func keep_over_by(berth: EventCarBerth) -> void:
+	_berth = berth
+
+## Has its back follow its middle as `back` says, told as its car is made.
+func pull_its_back_by(back: TrailingBack) -> void:
+	_back = back
+
+## Where its route is beside it: where it is, for all but a car that keeps over.
+func _on_its_route() -> Vector2:
+	return _figure.place() if _berth == null else _figure.place() - _berth.beside()
 
 ## Gives back the hut it stands in the line of, if any: a way out of the world is one too.
 func let_go_of_the_hut() -> void:
@@ -219,27 +231,69 @@ func _goes_on() -> bool:
 	var her: Vector2 = _where.at()
 	if her == Vector2.INF or _figure.place().distance_to(her) > Tuning.OUT_OF_SIGHT:
 		return false
-	var leg := _way_on.next_leg(_row, _figure.place(), _figure.heading(), her)
+	var leg := _way_on.next_leg(_row, _on_its_route(), _figure.heading(), her)
 	if leg.size() < 2:
 		return false
 	_figure.walk_further(leg)
 	return true
 
-## Its own state for a plan carried out of the world: how long it has stood to look at her, so a dog
-## walker streamed out mid-stand finishes the rest of it and one streamed out after it does not stand again.
-## A walk whose stop has neither begun nor been spent keeps nothing.
+## **The way it will drive from `at`, where it is**, for whoever asks what is on it (`DrivenWay`): what is left of its route,
+## its corners with it, up to `sees` px in all, and straight on past the end of a route it does not stop at. A beat turns
+## round at its end and goes back over it.
 ##
-## Overrides EventBehaviour.save.
-func save() -> Dictionary:
-	if _stood_for == 0.0:
-		return {}
-	return {"stood_for": _stood_for}
+## It turns onto a street where the route comes along one that crosses the last it went along, from there on until it has
+## gone `leaves_after` px down it: so long it is still coming out of the junction it turned in.
+func its_way(at: Vector2, sees: float, leaves_after: float) -> DrivenWay:
+	var way := DrivenWay.new(_vehicle)
+	var points := _figure.walks().duplicate()
+	var left := _figure.travelled()
+	if _course.paces_a_beat():
+		left = fmod(left, maxf(1.0, length() * 2.0))
+		for i in range(points.size() - 2, -1, -1):
+			points.append(points[i])
+	var was := Vector2.ZERO
+	var heading := _figure.heading()
+	var from := at if _berth == null else at - _berth.beside()
+	var swings_on := 0.0
+	for i in range(1, points.size()):
+		var leg := points[i - 1].distance_to(points[i])
+		if leg <= 0.0:
+			continue
+		var along := points[i - 1].direction_to(points[i])
+		if maxf(absf(along.x), absf(along.y)) > 0.99:
+			if was != Vector2.ZERO and absf(along.dot(was)) < 0.5 and left <= leaves_after:
+				way.turns_onto(absf(along.y) > absf(along.x))
+			was = along
+		if left < leg:
+			heading = along
+			if _back == null or _back.is_straight(points, i, maxf(left, 0.0)):
+				_lay(way, from, heading, leg - maxf(left, 0.0))
+			else:
+				swings_on = _lay_a_swing(way, points, i, maxf(left, 0.0), swings_on)
+			from = points[i]
+			if way.length() >= sees:
+				return way
+		left -= leg
+	_lay(way, from, heading, 0.0 if _course.parks_where_it_arrives() else sees - way.length())
+	return way
 
-## Puts back what `save()` gave.
-##
-## Overrides EventBehaviour.restore.
-func restore(state: Dictionary) -> void:
-	_stood_for = float(state.get("stood_for", 0.0))
+## Lays what is left of the piece of its route that ends at `points[piece]`, `on` px along it, as places it goes through
+## (`DrivenWay.passes()`), facing off its way at each. The first is `first` px further on, and the answer is how far into the
+## next piece the next one is.
+func _lay_a_swing(way: DrivenWay, points: PackedVector2Array, piece: int, on: float, first: float) -> float:
+	var leg := points[piece - 1].distance_to(points[piece])
+	var along := points[piece - 1].direction_to(points[piece])
+	var here := on + first
+	while here < leg:
+		way.passes(points[piece - 1] + along * here, _back.facing(points, piece, here))
+		here += DrivenWay.PLACES_EVERY
+	return here - leg
+
+func _lay(way: DrivenWay, from: Vector2, heading: Vector2, length: float) -> void:
+	if _berth == null:
+		way.goes_straight(from, heading, length)
+	else:
+		_berth.lay(way, from, heading, length)
 
 ## The length of the whole route, in px.
 func length() -> float:

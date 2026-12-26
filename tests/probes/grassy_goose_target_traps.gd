@@ -8,6 +8,12 @@ extends RefCounted
 ##
 ##     tools/test.sh probes/grassy_goose_target_traps.gd
 ##
+## **In parts**: `GRASSY_GOOSE_FROM` (the first seed, 1) and `GRASSY_GOOSE_SEEDS` (how many, `SEEDS_TO_SWEEP`) sweep a
+## part of the seeds. With `GRASSY_GOOSE_LATE=1` it prints instead **how late each trap comes**: each case is sent
+## through the day's warning board (`WarningBoard.send_from_out_of_sight()`) with her walking from there to her own
+## doorstep and standing on it, or, where no whole way home is found, walking the streets, for `LATE_FOR` seconds, and counted is how long after the task his badge first went
+## up, whether he came at all, and whether his straight run at her was clear as he did.
+##
 ## **The rig.** Per seed and day, a real city through the real day order (`CityState.begin_day()`,
 ## `City.start_day()`, `EventManager.start_day()`, then the director), the mark read so the task is
 ## placed, and her standing where the trap is sent from:
@@ -38,6 +44,9 @@ extends RefCounted
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const SEEDS_TO_SWEEP := 30
 const DAYS: Array[int] = [8, 9, 11, 12, 14]
+## How long after the task a trap is waited for, in seconds, and the step it is watched at.
+const LATE_FOR := 120.0
+const LATE_STEP := 0.05
 const STEP := 1.0 / 60.0
 ## The seed each city's run starts from: fixed, so the probe measures the same runs on every machine.
 const RUN_SEED := 2
@@ -63,11 +72,18 @@ func run(t: TestRunner) -> void:
 	for day in DAYS:
 		starts[day] = [0, 0, 0, 0, 0, 0]
 		walks[day] = [0, 0, 0, 0]
-	for seed_value in range(1, SEEDS_TO_SWEEP + 1):
+	var from := maxi(1, int(OS.get_environment("GRASSY_GOOSE_FROM")))
+	var seeds := int(OS.get_environment("GRASSY_GOOSE_SEEDS"))
+	seeds = seeds if seeds > 0 else SEEDS_TO_SWEEP
+	var late := OS.get_environment("GRASSY_GOOSE_LATE") == "1"
+	var delays := {}
+	for day in DAYS:
+		delays[day] = []
+	for seed_value in range(from, from + seeds):
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(seed_value))
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 		for day in DAYS:
 			var tally: Array = starts[day]
 			var walked: Array = walks[day]
@@ -105,6 +121,12 @@ func run(t: TestRunner) -> void:
 			var front_door := task.target_kind == ResistanceSteps.TargetKind.STATION_DOOR \
 					or task.task_event_id == "burnt_shell"
 			for her: Vector2 in _where_she_stands(city, director, day):
+				if late:
+					var came := _how_late(city, director, her, def, front_door)
+					(delays[day] as Array).append(came[0])
+					print("GG LATE seed %d day %d: badge %.1fs, came %.1fs, clear %d" % [seed_value, day, came[0],
+							came[1], came[2]])
+					continue
 				var result := _draw(director, her, def, front_door)
 				var start := result.at
 				if start == Vector2.INF:
@@ -135,6 +157,20 @@ func run(t: TestRunner) -> void:
 							% [seed_value, day, ", ".join(escaped), start - her])
 			director.free()
 		city.free()
+	if late:
+		for day in DAYS:
+			var all: Array = delays[day]
+			var at_once := 0
+			var never := 0
+			var worst := 0.0
+			for seconds: float in all:
+				at_once += int(seconds >= 0.0 and seconds < LATE_STEP * 1.5)
+				never += int(seconds < 0.0)
+				worst = maxf(worst, seconds)
+			print("GG LATE day %d: %d cases, badge at once %d, later %d, never %d, latest %.1fs" % [day, all.size(),
+					at_once, all.size() - at_once - never, never, worst])
+		t.check(true, "probe ran")
+		return
 	print("\n== grassy-goose: where a touched target's robber starts, %d seeds ==" % SEEDS_TO_SWEEP)
 	print("| day | across the street | above/below, clear run | beside, clear run | no clear run at all | no legal start | no task |")
 	print("|---|---|---|---|---|---|---|")
@@ -176,6 +212,53 @@ func _draw(director: ResistanceDirector, her: Vector2, def: EventDef,
 	director._events.visible_view().look(Rect2(her - Tuning.VIEW_HALF_EXTENT,
 			Tuning.VIEW_HALF_EXTENT * 2.0), null)
 	return director._draw_arrival_position(director._rng, her, def, front_door)
+
+## The trap sent as the director sends it, with her walking home from `her`: `[seconds to his badge, seconds to him,
+## whether his run at her was clear as he came]`, -1 for a badge or a man that never did.
+func _how_late(city: City, director: ResistanceDirector, her: Vector2, def: EventDef,
+		front_door: bool) -> Array:
+	var events := RunCity.events(city)
+	var walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
+	var navigator := Navigator.new(city.map())
+	var route := navigator.path(her, city.map().doorstep_world_position(), walks)
+	var at := [her]
+	events.visible_view().look(Rect2(her - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), null)
+	events._warnings.clear()
+	var came := [-1.0, -1.0, 0]
+	var clock := [0.0]
+	var search := func(standing: Vector2, prefer: Vector2) -> SpawnSiting.Start:
+		return director._draw_arrival_position(director._rng, standing, def, front_door, prefer)
+	var arrive := func(place: Vector2, standing: Vector2, _start: SpawnSiting.Start) -> void:
+		came[1] = clock[0]
+		came[2] = int(navigator.clear_line(place, standing, Mover.on_foot(EventInstance.FIGURE_RADIUS)))
+	var badge := func() -> void: came[0] = clock[0]
+	events._warnings.send_from_out_of_sight(def, her, events.spawn_siting(), search, arrive, badge)
+	var leg := 0
+	# Where no whole way home is found (the search is bounded), she walks the streets instead, turning where hers ends.
+	var heading := Vector2.LEFT if her.x > city.map().doorstep_world_position().x else Vector2.RIGHT
+	while clock[0] < LATE_FOR and came[1] < 0.0:
+		clock[0] += LATE_STEP
+		var pace := Tuning.WALK_SPEED * LATE_STEP
+		while pace > 0.0 and leg < route.size():
+			var to: Vector2 = route[leg]
+			var gap: float = (at[0] as Vector2).distance_to(to)
+			if gap <= pace:
+				at[0] = to
+				pace -= gap
+				leg += 1
+			else:
+				at[0] += (at[0] as Vector2).direction_to(to) * pace
+				pace = 0.0
+		if route.is_empty():
+			var step := _her_step(city.map(), at[0], heading * Tuning.WALK_SPEED * LATE_STEP)
+			if step.length() < 0.5:
+				heading = heading.orthogonal()
+			at[0] += step
+		var here: Vector2 = at[0]
+		events.visible_view().look(Rect2(here - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0), null)
+		events._warnings.run(LATE_STEP, here)
+	events._warnings.clear()
+	return came
 
 ## Whether the straight run from `start` to `her` crosses the line of any of today's district-door
 ## bodies, the question `CheckpointController.watch_the_door_lines()` asks of her own steps.

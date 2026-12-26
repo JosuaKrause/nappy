@@ -11,7 +11,7 @@ func _ready() -> void:
 	# The recipe the boot plays, loaded as `main` loads it (`SceneRecipeRuntime.load_recipe()`): its
 	# data and the places it names. The booted game's parts are read off its scene tree.
 	var config := RunConfig.at_boot()
-	var loaded := SceneRecipeRuntime.load_recipe(EventCatalogue.new(config.charger_timing()),
+	var loaded := SceneRecipeRuntime.load_recipe(EventCatalogue.new(config.charger_timing(), Lattices.game()),
 			config.recipe_path(), config.dev_flag_words())
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	var main := packed.instantiate()
@@ -70,13 +70,15 @@ func _ready() -> void:
 			return
 	if setup.has("seals"):
 		for plan in RunCity.events(city).plans():
-			if plan.row_id() == "cafe_tables" and not is_equal_approx(plan.placed_at().x, 2576):
+			if plan.row_id() == "cafe_tables" and not is_equal_approx(plan.placed_at().x, 3504):
 				fail("restaurant guests did not move exactly one block east")
 				return
 	if setup.has("barriers"):
+		# Between the two edges of the street across that she walks: the band shuts it.
+		var streets := city.map().lattice().across()
 		for plan in RunCity.events(city).plans():
-			if plan.row_id() == "roadblock" and (not is_equal_approx(plan.placed_at().x, 1552)
-					or plan.placed_at().y < 2240 or plan.placed_at().y > 2432):
+			if plan.row_id() == "roadblock" and (not is_equal_approx(plan.placed_at().x, 2128)
+					or plan.placed_at().y < streets.start_px(2) or plan.placed_at().y > streets.end_px(2)):
 				fail("truck barrier is not a vertical band across the left street")
 				return
 	if setup.has("posters"):
@@ -88,9 +90,12 @@ func _ready() -> void:
 				return
 	if anchors.has("gate"):
 		var found := false
+		# The gate stands on the road's middle, the hut it is read from on the middle of its sidewalk.
+		var across := city.map().lattice().across()
+		var gate_below := (across.sidewalk_px() + across.road_px()) * 0.5
 		for body in city.streets().region_plan().door_plans():
 			if body.row_id() == "checkpoint_gate" and body.placed_at().is_equal_approx(
-					anchors.gate + Vector2(0, 64)):
+					anchors.gate + Vector2(0, gate_below)):
 				found = not EventPictures.gate_runs_north_south(body.faces())
 		if not found:
 			fail("the father's horizontal approach does not meet the standard vertical gate")

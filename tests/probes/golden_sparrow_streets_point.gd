@@ -7,7 +7,7 @@ extends RefCounted
 ## the camera shows (`Tuning.VIEW_HALF_EXTENT`, 640x360 px: about 20 tiles wide and 11 tall, so a street across the
 ## screen reaches 10 tiles either side and one running up or down only about 5.6), read from three
 ## camera places: on the junction box's centre, on the box's centre led 46 px toward the street
-## (`Stroller.CAMERA_LOOK_AHEAD`, which is where the camera sits once she faces the street), and on
+## (`Tuning.CAMERA_LOOK_AHEAD`, squashed up and down the screen, without the further reach up it), and on
 ## a tile behind the box's centre, away from the street (no lead). A seal counts when all its
 ## bodies are in view, streets across the screen apart from streets up or down.
 ##
@@ -59,7 +59,7 @@ func run(t: TestRunner) -> void:
 		seen[direction] = {"seals": 0, "on the box": 0, "facing the street": 0,
 				"from a tile behind the box": 0}
 	for seed_value in _seeds():
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var state := CityState.new()
 		state.begin_day(map.plans_by_block(), 1)
 		map.repaint(state)
@@ -81,7 +81,7 @@ func run(t: TestRunner) -> void:
 		for mouth in route.side_street_mouths():
 			var segment: StreetNetwork.Segment = mouth[0]
 			var junction: Vector2i = segment.a if bool(mouth[1]) else segment.b
-			var box := Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+			var box := Lattices.game().box_rect(junction)
 			counts["mouths"] += 1
 			if not sealed.has(segment.key()):
 				print("STREETS_POINT seed %d: side street %s at %s carries no seal" % [
@@ -99,14 +99,14 @@ func run(t: TestRunner) -> void:
 				if on == null or on.key() != segment.key():
 					continue
 				var other := segment.b if bool(mouth[1]) else segment.a
-				var other_box := Rect2i(other * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH)
+				var other_box := Lattices.game().box_rect(other)
 				if _gap(box, tile) > _gap(other_box, tile):
 					continue
 				bodies += 1
 				var body := plan.body_at()
 				var centre := Vector2(box.get_center() ) * float(Tuning.TILE_SIZE)
 				var far_side := centre - toward * float(Tuning.TILE_SIZE)
-				var lead := Vector2(toward.x, toward.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
+				var lead := Vector2(toward.x, toward.y * Stroller.OBLIQUE_Y) * Tuning.CAMERA_LOOK_AHEAD
 				in_view["on the box"] = bool(in_view["on the box"]) and _in_view(centre, body)
 				in_view["facing the street"] = bool(in_view["facing the street"]) \
 						and _in_view(centre + lead, body)

@@ -30,6 +30,11 @@ The rules the orchestrating session must not miss, one line each; the sections b
 - **The model is the table's.**
 - **One task per agent, in its own sparse worktree** from `tools/agent-setup.sh`, with its brief
   written to `.claude/briefs/` before it is spawned and its GitHub role named in it.
+- **A brief names the work items of the models it works on, on an `Items:` line, and the item is read
+  whole before a model is worked on, shown or asked about** (inbox #2788 in olive-lemur; "The task description is
+  the contract").
+- **Pictures reach the player on the standing pull request of pictures, never in the chat**
+  (`references/visual-attempts.md`, "The page of pictures").
 - **One mechanism per pull request, and one fresh builder per pull request** (inbox #2106 in
   azure-stork): a plan with several steps is split into one brief per step before any builder is
   spawned, and a builder never takes the next step.
@@ -317,6 +322,23 @@ per pull request holds. `references/writing-a-brief.md` says what each of those 
 and how a task is sized so that it finishes well under an agent's limit: read it before writing a
 brief.
 
+**A brief names its work items on a line of its own** (inbox #2788 in olive-lemur):
+`Items: docs/todo/<entry>/<item>.md, docs/todo/<entry>/<other>.md`. `.claude/hooks/project-rules.sh` refuses
+every edit in the brief's worktree until the agent making it has read each whole, with the Read tool
+or a plain `cat`, and again when an item has changed since or the agent's context was compacted, so
+that what the player says in the middle of the work reaches the builder once the worktree has it.
+Every such line of a brief counts, an amendment's too. A line that names nothing the hook can find,
+and an item that is no file there (renamed, split, finished, mistyped), refuse every edit as well, and
+**the agent corrects that line in its brief itself**, from the files the refusal names. It refuses
+every edit of a model's source (`art/`, `assets/atlases/`, a Blender script under `docs/evidence/`)
+while the brief has no such line; a brief that works on no model but edits one of those says
+`Items: none, <reason>`. `references/writing-a-brief.md` has the exact form. The hook sees
+edits alone, so **the orchestrating session reads the item itself, whole, before it shows the model to the
+player or asks about it** (**playtest-feedback**, "Every model has a work item of its own").
+
+**Where a brief's item is gone because the brief's own branch built it and deleted it, the orchestrating session
+also points the `Items:` line at the record that replaced it**, and changes nothing else of the brief (inbox #2895 in plush-hedgehog).
+
 Every later `SendMessage` that changes the agent's scope or task is appended to the brief under
 `## Amendment <ISO date>`, so the file on disk stays what the agent was actually told. **Any agent
 started into an existing worktree gets its `agent:` line appended the moment its id is known**
@@ -589,6 +611,13 @@ coming. **Run `tools/agent-status.sh` before touching anything**, then follow
 The rules in this file that are the filer's proposal or reading, not the player's words, each open
 to the player's correction:
 
+- **How the `Items:` line is held** ("The task description is the contract"): the player's words are
+  that an item actually gets read before work on it goes on (inbox #2788 in olive-lemur). The orchestrator's reading:
+  that no number of attempts lets an unread item through, that a changed one is read again, as is one
+  read before a compaction, that a line or an item the hook cannot find refuses too and the agent
+  corrects its line, and what counts as a read. The builder's proposals: that a missing line is refused without end too; that a
+  Blender script under `docs/evidence/` is a model's source beside `art/` and `assets/atlases/`; and
+  `Items: none, <reason>`.
 - **What a slow machine calls for instead of a pause** ("Running agents in parallel"): the player's
   words are that the orchestrator does not need to pause things (inbox #2131 in calm-magpie). The
   orchestrator's readings, open to the player's overturn: that the rule covers stopping a running

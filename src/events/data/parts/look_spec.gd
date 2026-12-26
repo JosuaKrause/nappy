@@ -2,7 +2,7 @@ class_name LookSpec
 extends RefCounted
 ## **How a row is drawn and what its drawing owes**, as one value: its picture, the warning picture
 ## it stands in while it warns, whether a shadow is put down under its body, how far behind it what
-## it trails reaches, whether its own hold hides the whole of it, whether a rider of it may be the run's
+## it trails reaches, whether a rider of it may be the run's
 ## pelican, which sides of its band a guard stands on, and how many pictures of it there are. A row
 ## holds one (`EventDef.look()`); nothing changes it once it exists (a refinement returns a new
 ## value), so a row's copies share it by reference. `none()` is a row with no picture of its own.
@@ -19,7 +19,7 @@ enum WarningPicture {
 	GUARD_ALERT,
 	## The charging dog's alert.
 	DOG_ALERT,
-	## The alley robber's two alert frames.
+	## The alley robber warning her: the size he is taken to fill, 26 by 44 (`EventPictures.ROBBER_WARNS_AS`).
 	ROBBER_ALERT,
 }
 
@@ -31,7 +31,7 @@ var _picture := EventDef.Look.NONE
 var _warning_picture := WarningPicture.GUARD_ALERT
 
 ## Whether a shadow is put down under its body. `true` for most rows; each that writes
-## `casting_no_shadow()` says why beside it: `burst_water_main` is a crater sunk into the road,
+## `casting_no_shadow()` says why beside it: `burst_water_main` is ground torn open,
 ## `burning_building` and `burnt_shell` are drawn on the building they stand against, the
 ## `squirrels` are a flock whose animals each put down a shadow of their own, the
 ## `schoolchildren` are a pack whose children each put down one, and the `repair_van`'s contact
@@ -49,11 +49,6 @@ var _casts_a_shadow := true
 ## Whether what trails is a lead or figures, and which way it lies, is the picture's
 ## (`EventPictures.trails_along_its_heading()`), drawn by the look the picture picks.
 var _trails_behind := 0.0
-
-## **Whether its own hold hides the whole of it**: `checkpoint_post`, one guard at an alley mouth
-## and nothing else, who goes in with her (`EventFootprints.hidden_by_its_hold()`). A hut or a
-## gate is a structure, drawn through its hold.
-var _vanishes_into_its_hold := false
 
 ## **Whether a rider on it may be drawn as the pelican** (`EventSpawner.rolls_a_pelican()`): the
 ## cyclist, about one in 400 drawn as a pelican on the same bike. Only the picture changes.
@@ -90,12 +85,15 @@ var _flashes := false
 ## know whether that picture stands on the street.
 var _only_in_its_badge := false
 
-## **How many pictures of the same thing the look is drawn in** (`in_variants()`): 1 for every look
-## but the repair van's, whose one row is drawn as a sewer, a cable or a power crew's van. Which of them a live
+## **How many pictures of the same thing the look is drawn in** (`in_variants()`): 1 for a look drawn as
+## one thing; more for the delivery van, repair van and burnt-out car rows, each drawn as one of several vehicles. Which of them a live
 ## event is drawn in is read off its tile (`variant_at()`) and held by the event
 ## (`EventInstance.picture_variant()`), so the same van is the same trade every time it streams in;
 ## the row keeps one look and one badge silhouette whatever it is drawn in.
 var _variants := 1
+
+## Whether somebody who stands still faces along his street rather than east (`facing_along_its_street()`).
+var _along_its_street := false
 
 ## A row with no picture of its own: nothing is drawn for it.
 static func none() -> LookSpec:
@@ -120,23 +118,10 @@ func casting_no_shadow() -> LookSpec:
 	spec._casts_a_shadow = false
 	return spec
 
-## The same look with a shadow put down under its body: a copy of a row that casts none, drawn where
-## its shadow is wanted.
-func casting_a_shadow() -> LookSpec:
-	var spec := _copy()
-	spec._casts_a_shadow = true
-	return spec
-
 ## The same look drawing something it trails up to `reach` px behind its body.
 func trailing(reach: float) -> LookSpec:
 	var spec := _copy()
 	spec._trails_behind = reach
-	return spec
-
-## The same look, its whole figure hidden while its hold has it.
-func hiding_in_its_hold() -> LookSpec:
-	var spec := _copy()
-	spec._vanishes_into_its_hold = true
 	return spec
 
 ## The same look, a rider of it drawn as the pelican about one time in 400.
@@ -170,6 +155,13 @@ func guarded_on(sides: Array[int]) -> LookSpec:
 	spec._guard_sides = sides.duplicate()
 	return spec
 
+## Standing so that it faces along its street, the way the traffic of the lane beside it goes (`PlanBuilder.parked_heading()`):
+## the man with the leaf blower, who sweeps the tube over the sidewalk ahead of him and not over the road.
+func facing_along_its_street() -> LookSpec:
+	var made := _copy()
+	made._along_its_street = true
+	return made
+
 ## The picture it is drawn as, which is the silhouette its badge carries
 ## (`EventPictures.icon_for()`).
 func picture() -> EventDef.Look:
@@ -196,10 +188,6 @@ func casts_a_shadow() -> bool:
 func trails_behind() -> float:
 	return _trails_behind
 
-## Whether its own hold hides the whole of it: one guard at an alley mouth.
-func vanishes_into_its_hold() -> bool:
-	return _vanishes_into_its_hold
-
 ## Whether a rider of it may be the run's one pelican: the cyclist, which is the only row that
 ## draws from the run's pelican bag.
 func may_be_drawn_as_a_pelican() -> bool:
@@ -218,6 +206,10 @@ func variant_at(tile: Vector2i) -> int:
 	if _variants <= 1:
 		return 0
 	return _tile_hash(tile) % _variants
+
+## Whether it stands facing along its street.
+func faces_along_its_street() -> bool:
+	return _along_its_street
 
 ## The sides of its band a guard stands on, `-1`/`+1` (a copy: nothing changes the look's own).
 func guard_sides() -> Array[int]:
@@ -240,10 +232,10 @@ func _copy() -> LookSpec:
 	spec._warning_picture = _warning_picture
 	spec._casts_a_shadow = _casts_a_shadow
 	spec._trails_behind = _trails_behind
-	spec._vanishes_into_its_hold = _vanishes_into_its_hold
 	spec._may_be_a_pelican = _may_be_a_pelican
 	spec._guard_sides = _guard_sides.duplicate()
 	spec._flashes = _flashes
 	spec._only_in_its_badge = _only_in_its_badge
 	spec._variants = _variants
+	spec._along_its_street = _along_its_street
 	return spec

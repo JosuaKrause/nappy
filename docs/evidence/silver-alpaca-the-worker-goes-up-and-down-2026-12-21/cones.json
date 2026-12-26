@@ -1,0 +1,158 @@
+{
+ "the van heading right or left": {
+  "the tipped one, counted from 0 at the rear": 2,
+  "each cone from the rear: from and to along the row, from and to out from the edge of the road": [
+   [
+    -95.9,
+    -88.1,
+    0.0,
+    7.8
+   ],
+   [
+    -65.2,
+    -57.5,
+    0.0,
+    7.8
+   ],
+   [
+    -39.2,
+    -22.1,
+    0.0,
+    8.0
+   ],
+   [
+    -3.9,
+    3.9,
+    0.0,
+    7.8
+   ],
+   [
+    26.8,
+    34.5,
+    0.0,
+    7.8
+   ],
+   [
+    57.5,
+    65.2,
+    0.0,
+    7.8
+   ],
+   [
+    88.1,
+    95.9,
+    0.0,
+    7.8
+   ]
+  ],
+  "the widest gap between two, on the ground": 23.0,
+  "the row, long": 191.8,
+  "the row, out into the road": 8.0,
+  "the row, back over the curb": 0.0,
+  "a cone, high": 16.4
+ },
+ "heading down": {
+  "the tipped one, counted from 0 at the rear": 3,
+  "each cone from the rear: from and to along the row, from and to out from the edge of the road": [
+   [
+    -95.9,
+    -88.1,
+    0.0,
+    7.8
+   ],
+   [
+    -65.2,
+    -57.5,
+    0.0,
+    7.8
+   ],
+   [
+    -34.5,
+    -26.8,
+    0.0,
+    7.8
+   ],
+   [
+    -4.0,
+    4.0,
+    -9.4,
+    7.8
+   ],
+   [
+    26.8,
+    34.5,
+    0.0,
+    7.8
+   ],
+   [
+    57.5,
+    65.2,
+    0.0,
+    7.8
+   ],
+   [
+    88.1,
+    95.9,
+    0.0,
+    7.8
+   ]
+  ],
+  "the widest gap between two, on the ground": 23.0,
+  "the row, long": 191.8,
+  "the row, out into the road": 7.8,
+  "the row, back over the curb": 9.4,
+  "a cone, high": 16.4
+ },
+ "heading any other way": {
+  "the tipped one, counted from 0 at the rear": 2,
+  "each cone from the rear: from and to along the row, from and to out from the edge of the road": [
+   [
+    -95.9,
+    -88.1,
+    0.0,
+    7.8
+   ],
+   [
+    -65.2,
+    -57.5,
+    0.0,
+    7.8
+   ],
+   [
+    -34.6,
+    -26.7,
+    -9.4,
+    7.8
+   ],
+   [
+    -3.9,
+    3.9,
+    0.0,
+    7.8
+   ],
+   [
+    26.8,
+    34.5,
+    0.0,
+    7.8
+   ],
+   [
+    57.5,
+    65.2,
+    0.0,
+    7.8
+   ],
+   [
+    88.1,
+    95.9,
+    0.0,
+    7.8
+   ]
+  ],
+  "the widest gap between two, on the ground": 23.0,
+  "the row, long": 191.8,
+  "the row, out into the road": 7.8,
+  "the row, back over the curb": 9.4,
+  "a cone, high": 16.4
+ }
+}

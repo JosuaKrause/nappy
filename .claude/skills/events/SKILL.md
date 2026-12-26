@@ -13,6 +13,10 @@ description: Rules for adding or changing an event in the catalogue — the fair
 - **A lethal radius its own solid body covers never fires.** `EventDef.validate()` refuses it.
 - **Anything that stands still and is drawn is solid at half its silhouette**, never a balance value.
 - **A new row owes a drawing of its own.** No two rows share a picture or a badge silhouette.
+- **A row's new figure moves while it stands, sits or waits** (**illustrated-png**, "Whoever lives
+  moves").
+- **What a row draws on a sidewalk is measured on the whole sidewalk** (**city**, "The sidewalk is measured
+  whole").
 - **Whether a row telegraphs its coming is the rule's question**, never switched to pass a contract.
 - **Nothing appears in her view and nothing vanishes while she is looking at it**, but for a figure
   going in at a door, drawn as stepping into the doorway (`EventInstance.go_in_at()`, the morning
@@ -21,6 +25,8 @@ description: Rules for adding or changing an event in the catalogue — the fair
 - **A charger is off screen or on screen** (velvet-marten #699, #705; bouncy-owl #1774): off screen,
   a badge and then her view entered already charging; on screen, no badge ever, and a warning in
   her view before any charge.
+- **Something may happen in the tutorial alone only if it teaches a lesson that holds in general**
+  (inbox #2392 in jolly-otter), as the first dog walker's stop does.
 - **Excitement is a pure query.** Nothing outside `Baby` feeds her excitement meter.
 - **A guarantee about a day is decided at dawn or by a unit's own draw (`UnitDraw`)**, never in the
   streaming.
@@ -56,15 +62,15 @@ share a picture or two looks share a silhouette.
 **A new row's thought is judged under the cues rule** (**cues**, "The thought bubble is a cloud, a picture and
 at most one sign"; inbox #2066 in velvet-kestrel), and its line goes in `docs/EVENTS.md`, "What each thought
 teaches": the lesson, and how its picture, sign and words teach it. **Every row declares its thought**
-(`row.thought(...)`, and `EventDef.validate()` refuses a row that does not): `ThoughtSpec.to_avoid()` with the answers true of
-it (`.crossed_for()`, `.fine_across()`), `harmless_with_room()`, `harmless_quiet()`, or `none()` for a figure who is
+(`row.thought(...)`, and `EventDef.validate()` refuses a row that does not): `ThoughtSpec.to_avoid()` with the answer true of
+it (`.crossed_for()`), or `none()` for a harmless thing (no thought says that a thing is harmless, inbox #2587 in tiny-pelican), for a figure who is
 neither to avoid nor to point at and for every row that has a warning or a thought of its own; its reason stands in a
 `# **Thought**:` comment above the line; a row that raises one also says what she calls the thing (`.called(&"key")`, a key of `Texts.THING_NAMES`, and of `Texts.THING_SOUNDS` where it is loud), and `validate()` refuses one that does not. `SeenThings` names a thing only by the cases its row declares, and no thought comes from
 a rule that sorts every row alike, which is the generalizing the player objected to (inbox #2066 in velvet-kestrel).
 
 How a row is drawn is a `LookSpec` (`EventDef.look()`): its picture, the picture it warns in,
 whether a shadow goes under it, how far behind it what it trails reaches (a lead, a pack), whether
-its hold hides it, whether a rider of it may be drawn as the pelican and a roadblock's guard sides. The looks are handed that part and the
+a rider of it may be drawn as the pelican and a roadblock's guard sides. The looks are handed that part and the
 row's body part when they are made and read their settings from them; what a picture needs of the
 live event's field or route is the event's to answer.
 
@@ -87,7 +93,8 @@ changes. In one line each:
   as what it does.
 - **The role is not a decision.** `EventScheduler.role_for()` reads it off the def, and a row that
   wants another role needs a change there, not a new field.
-- **`obstructs_within()` is not a decision**, and `pavement_side` usually is not one either.
+- **`obstructs_within()` is not a decision**, and `pavement_side` usually is not one either. A row standing still
+  on a sidewalk leaves her no lane of it or says that it does (`leaves_a_lane()`), and load refuses the row in between.
 - **A flock (`FlockSpec`) changes what a row *is***, and `departs_at` matters only for a stationary event
   with a `duration`.
 
@@ -132,7 +139,9 @@ off to make a contract pass**: whether it telegraphs is the rule's question, not
 `Tuning.WARNING_ALONE_MAX`, and is then created just out of sight** (PLAYTEST-145 2; busy-quail
 #569; calm-kestrel #559), with **no pop-in** (olive-hedgehog #598), which `tests/test_no_pop_in.gd`
 holds. **The warning time is the row's own number** (PLAYTEST-145 1): nothing about where a thing is
-created is derived from its telegraph. **No pursuer gives up on a walker** (olive-hedgehog #598).
+created is derived from its telegraph. **No pursuer gives up on a walker** (olive-hedgehog #598),
+but one something shut holds with no short way round in her view, which stares and turns away
+(`docs/EVENTS.md`, "A chase never stands running against something shut").
 The design is `docs/EVENTS.md`, "Everything arrives from off screen"; the contract such a row is
 held to, what is created with its telegraph spent, and the one thing that is not warned first is
 `references/warned-first.md`.

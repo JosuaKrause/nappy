@@ -14,6 +14,7 @@ extends RefCounted
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 ## The seed of the run the city is handed (`RunCity.started_run()`).
 const RUN_SEED := 2
+const RecipeTreeMoves := preload("res://tests/recipe_tree_moves.gd")
 const FrontReads := preload("res://tests/front_reads.gd")
 const UI := preload("res://tests/ui_screens.gd")
 const PARTIAL_COURTYARD_SCENE := "res://scene-recipes/task-14-last-night.json"
@@ -24,7 +25,7 @@ func _errors(result: Dictionary) -> Array[String]:
 
 func _recipe() -> Dictionary:
 	return {"version": 1, "name": "construction check", "seed": 7,
-			"extent": {"scope": "full"}, "city": {"context_seed": 1917501},
+			"extent": {"scope": "full"}, "city": {"context_seed": 1917503},
 			"anchors": {"door": "power_station_door"}, "setup": {}, "playback": {}}
 
 func run(t: TestRunner) -> void:
@@ -38,13 +39,16 @@ func run(t: TestRunner) -> void:
 ## planting has its pit now: the street tree the city draws stands at the destination pit's tile
 ## and not at the source's, and is the real street-tree prop.
 func _test_the_props_stand_a_relocated_tree(t: TestRunner) -> void:
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var recipe := RecipeTreeMoves.with_a_tree_moved(
+			SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data as Dictionary)
+	t.check((recipe.city as Dictionary).has("tree_moves"), "the recipe's city has a tree that may be moved")
 	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
 	if not _errors(built).is_empty():
 		t.check(false, "opposite-curb tree recipe constructs: %s" % [built.errors])
 		return
-	var source := Vector2i(50, 74)
-	var destination := Vector2i(50, 71)
+	var move: Dictionary = (recipe.city.tree_moves as Array)[0]
+	var source := Vector2i(int(move.from[0]), int(move.from[1]))
+	var destination := Vector2i(int(move.to[0]), int(move.to[1]))
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
@@ -64,7 +68,7 @@ func _test_the_props_stand_a_relocated_tree(t: TestRunner) -> void:
 ## **The city hides the street tree whose pit the day emptied** when it refreshes its trees, and
 ## shows every tree again once no pit is emptied: a fallen tree stands where the street tree stood.
 func _test_a_street_tree_with_an_emptied_pit_is_hidden(t: TestRunner) -> void:
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
 	if not _errors(built).is_empty():
 		t.check(false, "street-tree recipe constructs: %s" % [built.errors])
@@ -103,7 +107,10 @@ func _test_a_street_tree_with_an_emptied_pit_is_hidden(t: TestRunner) -> void:
 
 func _test_the_bounded_context(t: TestRunner) -> void:
 	var input := _recipe()
-	input.extent = {"scope": "bounded", "bounds": [112, 0, 34, 56]}
+	input.extent = {"scope": "bounded", "bounds": [136, 0, 41, 72]}
+	# The station and the dead end the hall's example pins, so a building adjoins the hall in this city too.
+	input.city.power_station = {"blocks": [8, 1, 2, 1], "door_block": [8, 1]}
+	input.city.dead_ends = [{"segment": [8, 1, 0], "end": "a"}]
 	var bounded := RecipeCityBuilder.build(Shipped.rows(), input)
 	t.check(_errors(bounded).is_empty(), "bounded context retains whole footprints: %s" % [bounded.errors])
 	if not _errors(bounded).is_empty():
@@ -132,7 +139,7 @@ func _test_the_bounded_context(t: TestRunner) -> void:
 
 func _test_the_examples(t: TestRunner) -> void:
 	for side: String in ["hall", "yard"]:
-		var loaded := SceneRecipe.load_file("res://scene-recipes/power-station-%s.json" % side)
+		var loaded := SceneRecipe.load_file("res://scene-recipes/power-station-%s.json" % side, Lattices.game())
 		var built := RecipeCityBuilder.build(Shipped.rows(), loaded.data)
 		if not _errors(built).is_empty():
 			t.check(false, "%s example builds: %s" % [side, built.errors])
@@ -143,7 +150,7 @@ func _test_the_examples(t: TestRunner) -> void:
 		city.schedule_scenery(SceneryGround.Mode.ONE, true)
 		t.add_child(city)
 		RunCity.build(city, run, map)
-		var wall_tile := Vector2i(118 if side == "hall" else 132, 14)
+		var wall_tile := Vector2i(143 if side == "hall" else 160, 18)
 		var found := false
 		for building in city.buildings():
 			if building.lot_rect().position != wall_tile:
@@ -165,7 +172,7 @@ func _test_the_examples(t: TestRunner) -> void:
 ## the ground, the buildings and the wall are the recipe's alone.
 func _test_a_stretchs_city(t: TestRunner) -> void:
 	var data: Dictionary = SceneRecipe.load_file(
-			"res://scene-recipes/task-07-package.json").data
+			"res://scene-recipes/task-07-package.json", Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), data)
 	t.check(_errors(built).is_empty(),
 			"day 7's stretch loads explicit context: %s" % [built.errors])
@@ -213,15 +220,15 @@ func _test_the_days_preparation_keeps_the_manual_ground(t: TestRunner,
 	city.free()
 
 ## Authored values are construction inputs, not a visual override applied after construction.
-## The day-7 rear lot touches the two-column front lot: making its wall four rows high makes the
-## live front roof extend four rows to meet it.
+## The day-7 rear lot touches the three-column front lot: with both walls made four rows high the
+## live front roof extends four rows to meet the rear one's.
 func _test_authored_building_values_drive_live_joins(t: TestRunner,
 		day_seven: Dictionary) -> void:
 	var edited := day_seven.duplicate(true)
-	var back_lot := Rect2i(90, 56, 2, 6)
-	var front_lot := Rect2i(90, 62, 2, 8)
+	var back_lot := Rect2i(109, 72, 3, 6)
+	var front_lot := Rect2i(109, 78, 3, 12)
 	for spec: Dictionary in edited.stretch.buildings:
-		if SceneRecipe.rect(spec.lot) == back_lot:
+		if SceneRecipe.rect(spec.lot) in [back_lot, front_lot]:
 			spec.height = 4
 	var built := RecipeCityBuilder.build(Shipped.rows(), edited)
 	t.check(_errors(built).is_empty(), "the adjacent-height edit builds: %s" % [built.errors])
@@ -244,9 +251,9 @@ func _test_authored_building_values_drive_live_joins(t: TestRunner,
 			FrontReads.watch(front, library)
 			await UI.frames(t, 2)
 			var drawn_extension := FrontReads.look(front).roof_extension()
-			var expected_extension: Array[int] = [4, 4]
+			var expected_extension: Array[int] = [4, 4, 4]
 			t.check(back.wall_tiles() == 4 and drawn_extension == expected_extension,
-					"the front roof reaches the edited rear wall: %s" % [drawn_extension])
+					"the front roof reaches the head of the edited rear wall: %s" % [drawn_extension])
 		city.free()
 
 ## A stretch keeps the complete courtyard as hidden context but draws only its authored members.
@@ -254,10 +261,10 @@ func _test_authored_building_values_drive_live_joins(t: TestRunner,
 ## earlier member cannot override it, and the second visible member retains its own authored
 ## roll.
 func _test_authored_partial_courtyard_controls_live_tint(t: TestRunner) -> void:
-	var courtyard_data: Dictionary = SceneRecipe.load_file(PARTIAL_COURTYARD_SCENE).data
+	var courtyard_data: Dictionary = SceneRecipe.load_file(PARTIAL_COURTYARD_SCENE, Lattices.game()).data
 	var edited := courtyard_data.duplicate(true)
-	var tint_source_lot := Rect2i(118, 34, 13, 4)
-	var visible_sibling_lot := Rect2i(132, 34, 8, 4)
+	var tint_source_lot := Rect2i(143, 42, 16, 7)
+	var visible_sibling_lot := Rect2i(160, 42, 10, 7)
 	var authored_variant := 123456789
 	var sibling_variant := -1
 	for spec: Dictionary in edited.stretch.buildings:
@@ -290,8 +297,8 @@ func _test_authored_partial_courtyard_controls_live_tint(t: TestRunner) -> void:
 			FrontReads.watch(tint_source, library)
 			FrontReads.watch(visible_sibling, library)
 			await UI.frames(t, 2)
-			var source_wall := FrontReads.look(tint_source).colour_of(Building.WALL)
-			var sibling_wall := FrontReads.look(visible_sibling).colour_of(Building.WALL)
+			var source_wall: Color = FrontReads.look(tint_source).parts_named(["bricks"])[0].colour as Color
+			var sibling_wall: Color = FrontReads.look(visible_sibling).parts_named(["bricks"])[0].colour as Color
 			var authored_wall := Palette.building_wall(authored_variant)
 			t.check(source_wall == authored_wall and sibling_wall == authored_wall,
 					"the first visible piece controls the courtyard's live tint: %s, %s"

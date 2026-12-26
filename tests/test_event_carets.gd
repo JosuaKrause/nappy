@@ -28,6 +28,8 @@ var _atlas := AtlasLibrary.new()
 
 func run(t: TestRunner) -> void:
 	_atlas.acquire(&"events")
+	_atlas.acquire(SidewalkFilling.PAGE)
+	_atlas.acquire(SidewalkPeople.PAGE)
 	await _test_a_stationary_thing_she_stands_in_is_unmarked(t)
 	_test_walking_toward_a_stationary_thing_earns_a_caret(t)
 	_test_the_caret_matches_the_halo_after_the_horizon(t)
@@ -42,6 +44,9 @@ func run(t: TestRunner) -> void:
 	await _test_the_man_a_patrol_car_lets_out_carries_the_amber_caret_before_his_stop(t)
 	await _test_the_mark_still_breathes(t)
 	await _test_a_figure_in_parts_carries_its_caret_over_them(t)
+	await _test_a_caret_under_an_overhang_is_drawn_over_it(t)
+	_atlas.release(SidewalkPeople.PAGE)
+	_atlas.release(SidewalkFilling.PAGE)
 	_atlas.release(&"events")
 
 # ------------------------------------------------------------------- the mark ---
@@ -104,8 +109,10 @@ func _test_walking_toward_a_stationary_thing_earns_a_caret(t: TestRunner) -> voi
 func _test_the_caret_matches_the_halo_after_the_horizon(t: TestRunner) -> void:
 	var horizon := Tuning.EXPECTED_IMPACT_HORIZON
 	var nominal := Tuning.EXCITEMENT_DECAY_WALKING * horizon
-	var late := -535.0
-	var loaded_start := -230.0
+	# The late pass ends 75px short of the field's middle, the loaded one half the horizon's walk past it.
+	var ground := Tuning.WALK_SPEED * horizon
+	var late := -ground - 75.0
+	var loaded_start := -ground * 0.5
 
 	var calm := _the_pass(late, 0.0, false)
 	var calm_gross: float = calm["gross"]
@@ -151,7 +158,7 @@ func _test_the_caret_matches_the_halo_after_the_horizon(t: TestRunner) -> void:
 ## reference bar. Answers the caret, the gross, the steady thing's caret, the rim's net after the
 ## walk and the bar's rise.
 func _the_pass(start_x: float, bar: float, with_a_steady_thing: bool) -> Dictionary:
-	var draft := EventDraft.new("caret_matches_halo")
+	var draft := EventDraft.new("caret_matches_halo", Lattices.game())
 	draft.field(FieldSpec.of(30.0, 40.0, 200.0))
 	draft.warning(WarningSpec.lasting(0.0))
 	var newcomer := _instance(draft.build())
@@ -159,8 +166,8 @@ func _the_pass(start_x: float, bar: float, with_a_steady_thing: bool) -> Diction
 	var steady: EventInstance = null
 	var instances: Array[EventInstance] = [newcomer]
 	if with_a_steady_thing:
-		var steady_draft := EventDraft.new("caret_steady_beside")
-		steady_draft.field(FieldSpec.of(3.0, 600.0, 800.0))
+		var steady_draft := EventDraft.new("caret_steady_beside", Lattices.game())
+		steady_draft.field(FieldSpec.of(3.0, 800.0, 1000.0))
 		steady_draft.warning(WarningSpec.lasting(0.0))
 		steady = _instance(steady_draft.build())
 		steady.global_position = Vector2(0.0, -20.0)
@@ -259,11 +266,14 @@ func _decay_given_back(bar: float, series: PackedFloat64Array, decay_rate: float
 ## projects the identical flat mean (`0.625` of the field's peak, `def.peak()`), checked directly rather than only
 ## through its own later average. `busker`'s 7s pulse against the same 5s horizon does not share
 ## that coincidence, so its four phases are expected to differ from each other.
+##
+## Both are asked half again as loud as their rows (`_louder()`): a pass at her walk has to land more than the
+## whole decay of the horizon at every phase, or there is no gain left whose mean could be compared.
 func _test_the_caret_follows_a_pulse_across_its_horizon(t: TestRunner) -> void:
 	var horizon := Tuning.EXPECTED_IMPACT_HORIZON
 	var phases := 4
 	for id: String in ["homeless_yeller", "busker"]:
-		var def: EventDef = Shipped.rows().by_id(id)
+		var def := _louder(id)
 		t.check(def != null and def.pulses_every() > 0.0, "%s pulses" % id)
 		if not def:
 			continue
@@ -344,11 +354,11 @@ func _test_the_caret_follows_a_pulse_across_its_horizon(t: TestRunner) -> void:
 func _test_two_sources_share_the_decay_the_way_the_halo_does(t: TestRunner) -> void:
 	var horizon := Tuning.EXPECTED_IMPACT_HORIZON
 
-	var draft_a := EventDraft.new("share_decay_a")
+	var draft_a := EventDraft.new("share_decay_a", Lattices.game())
 	draft_a.field(FieldSpec.of(30.0, 40.0, 200.0))
 	draft_a.warning(WarningSpec.lasting(0.0))
 	var def_a := draft_a.build()
-	var draft_b := EventDraft.new("share_decay_b")
+	var draft_b := EventDraft.new("share_decay_b", Lattices.game())
 	draft_b.field(FieldSpec.of(30.0, 40.0, 200.0))
 	draft_b.warning(WarningSpec.lasting(0.0))
 	var def_b := draft_b.build()
@@ -421,7 +431,7 @@ func _test_schoolchildren_are_marked_as_their_projection_says(t: TestRunner) -> 
 	var def := Shipped.rows().by_id("schoolchildren")
 	var impacts: Array[float] = []
 	var marked: Array[bool] = []
-	var across := float(Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH - 1) * Tuning.TILE_SIZE
+	var across := float(Lattices.across().road_end() - 1) * Tuning.TILE_SIZE
 	for offset: float in [0.0, across]:
 		var where := WhereSheIs.nowhere()
 		var instance := _instance(def, PackedVector2Array([Vector2.ZERO, Vector2(2000.0, 0.0)]), where)
@@ -473,6 +483,51 @@ func _test_the_street_chase_running_at_her_is_never_red(t: TestRunner) -> void:
 	t.check(not lethal, "nothing about the pair ever reaches a radius that ends the day")
 	t.check(not red, "and no frame draws a chevron in the lethal colour")
 	t.check(as_projected, "its caret is drawn exactly as its projection says, every frame")
+
+## Where the world has something hanging over the street (`Overhangs`, the city edge's tunnel front), the caret over an
+## event under it is drawn on a node of its own on the warning layer, and elsewhere on the event itself. Wholly in the dark
+## there it is drawn nowhere.
+func _test_a_caret_under_an_overhang_is_drawn_over_it(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("cyclist")
+	if not def:
+		return
+	var route := PackedVector2Array([Vector2.ZERO, Vector2(1000.0, 0.0)])
+	var everywhere := Rect2(-2000.0, -2000.0, 4000.0, 4000.0)
+	for case: Array in [[true, false], [false, false], [true, true]]:
+		var hung_over: bool = case[0]
+		var in_the_dark: bool = case[1]
+		var world := WorldContext.new()
+		t.add_child(world)
+		if hung_over:
+			world.overhangs().add(everywhere, everywhere if in_the_dark else Rect2())
+		var where := WhereSheIs.nowhere()
+		var instance := EventInstance.new()
+		instance.setup(def, Vector2.ZERO, route, Vector2.RIGHT, EventSurroundings.new().reading(Shipped.rows()) \
+				.drawn_from(_atlas).drawn_in(world).hearing(where) \
+				.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new(_atlas))))
+		_advance(instance, def.telegraphs_for() + STEP)
+		where.tell(instance.global_position + Vector2(def.heard_within(), 0.0))
+		t.add_child(instance)
+		await t.get_tree().process_frame
+		await t.get_tree().process_frame
+		var carets := await _carets(t, instance)
+		var marks := instance.get_children().filter(func(child: Node) -> bool: return child is MarkNode)
+		if in_the_dark:
+			t.check(instance.source().caret_strength() > 0 and carets.is_empty(),
+					"with nothing of it to be seen no caret is drawn anywhere (%d)" % carets.size())
+		elif hung_over:
+			var reference := Node2D.new()
+			DrawLayer.draw_on(reference, DrawLayer.Layer.WARNING)
+			t.check(marks.size() == 1 and (marks[0] as MarkNode).z_index == reference.z_index
+					and not (marks[0] as MarkNode).z_as_relative, "under an overhang the caret is on the warning layer")
+			t.check(not carets.is_empty() and carets.all(func(each: Dictionary) -> bool:
+					return each["canvas"] == marks[0]), "and is drawn there, not on the event (%d)" % carets.size())
+			reference.free()
+		else:
+			t.check(marks.is_empty() and not carets.is_empty() and carets.all(func(each: Dictionary) -> bool:
+					return each["canvas"] == instance), "and elsewhere the event draws it itself (%d)" % carets.size())
+		instance.free()
+		world.free()
 
 ## The doubled caret's own question, on the row the vocabulary keeps the doubling for: a hard-fail
 ## row on a course that reaches her lethal radius is red, and the same row on a course that misses
@@ -747,9 +802,10 @@ func _is_hollow(entry: Dictionary) -> bool:
 	return entry["hollow"] == true
 
 ## The one property the ring had that a symbol does not get for free. Without it a pulsing event
-## stops being something to time a pass through and becomes something that hurts at random.
+## stops being something to time a pass through and becomes something that hurts at random. Asked of the
+## yeller half again as loud (`_louder()`), who is above the caret's line for his whole beat.
 func _test_the_mark_still_breathes(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("homeless_yeller")
+	var def := _louder("homeless_yeller")
 	t.check(def != null and def.pulses_every() > 0.0, "the yeller pulses")
 	if not def:
 		return
@@ -780,9 +836,10 @@ func _test_the_mark_still_breathes(t: TestRunner) -> void:
 ## drawn there would be under his head as the chevron shrinks between beats. Walked toward until
 ## he earns a caret, sited facing east and facing west (the mirrored view): every chevron is drawn
 ## on a child of the event that comes after his layers in the tree, the order the engine paints
-## siblings in, and none on the event's own canvas.
+## siblings in, and none on the event's own canvas. The busker is half again as loud as his row (`_louder()`),
+## since where the caret goes is the question and not whether his noise earns one.
 func _test_a_figure_in_parts_carries_its_caret_over_them(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("busker")
+	var def := _louder("busker")
 	for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
 		var where := WhereSheIs.nowhere()
 		var instance := _instance(def, PackedVector2Array(), where, heading)
@@ -811,6 +868,14 @@ func _test_a_figure_in_parts_carries_its_caret_over_them(t: TestRunner) -> void:
 		t.check(over and on_the_event.is_empty(),
 				"and its caret is drawn over his layers, never under them on the event (%d over, %d under)"
 						% [carets.size() if over else 0, on_the_event.size()])
+		# Taken out of the tree and put back, as an event never is in play today: the layers and the caret's node come
+		# back with it.
+		t.remove_child(instance)
+		t.add_child(instance)
+		var back := await _carets(t, instance)
+		t.check(not back.is_empty() and back.all(func(entry: Dictionary) -> bool:
+				return (entry["canvas"] as Node).get_parent() == instance and (entry["canvas"] as Node).get_index() > parts_at),
+				"and back in the tree his caret is over his layers as before (%d)" % back.size())
 		instance.free()
 
 ## The danger carets `instance` asks its drawer for, drawn in a real frame: it is put in the tree,
@@ -833,6 +898,14 @@ func _carets(t: TestRunner, instance: EventInstance) -> Array[Dictionary]:
 func _is_the_doubled_red(carets: Array[Dictionary]) -> bool:
 	return carets.size() == 2 and carets.all(func(each: Dictionary) -> bool:
 			return each["colour"] == Palette.MARK_LETHAL)
+
+## The row `id` half again as loud, everything else its own: for a case about the caret of something loud
+## enough to earn one, which no row's loudness may decide.
+func _louder(id: String) -> EventDef:
+	var row := Shipped.rows().by_id(id)
+	var draft := row.redraft()
+	draft.field(row.field().at_peak(row.peak() * 1.5))
+	return draft.build()
 
 ## `def` live at the origin along `route`, handed a recording drawer before `setup()`, as its
 ## manager's spawner hands the real one, so `_carets()` reads what its look draws. `where` is the

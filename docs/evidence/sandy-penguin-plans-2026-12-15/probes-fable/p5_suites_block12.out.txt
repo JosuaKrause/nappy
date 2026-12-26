@@ -1,0 +1,35 @@
+The city's suites on a block of 12 tiles, nothing else changed
+(scratch export of main at 94d9ef2d7; Tuning.BLOCK_SIZE 8 -> 12; streets of 6 as on main)
+command: tools/test.sh --serial test_generator test_blocks test_route_tree test_reachability_grid test_routes_lattice test_home_block test_tuning_fairness test_regions
+
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  quiet squares: 4 dressed, 3 asked again once requisitioned
+-- test_blocks.gd                         28932 ms
+-- test_generator.gd                     130947 ms
+-- test_home_block.gd                     44987 ms
+-- test_reachability_grid.gd              12212 ms
+[test_regions] junctions per region, one line per seed: ["seed 260917: [41, 41, 33, 27]", "seed 261054: [39, 37, 29, 37]", "seed 261191: [41, 41, 21, 39]", "seed 261328: [39, 32, 30, 41]", "seed 261465: [40, 35, 29, 37]", "seed 261602: [39, 50, 15, 37]"]
+[test_regions] over 36 sampled (seed, day) pairs: 792 walls, 504 doors; a calm-less region had a door on 6 of them (the tree crossing it, which the decree says wins)
+[test_regions] 11 alleys are crossings, doors and walls, over 6 maps
+[test_regions] reachable without the main road too, with the wall standing: 42 of 42
+-- test_regions.gd                       261976 ms
+-- test_route_tree.gd                     54205 ms
+-- test_routes_lattice.gd                  7452 ms
+-- test_tuning_fairness.gd                   47 ms
+
+FAIL  test_generator.gd: and a zone is still not a whole meter in one traverse (14.8s of 11.3s)
+FAIL  test_generator.gd: and neither size is filled by one traverse (1.0, 0.8)
+FAIL  test_generator.gd: a 2x1 calm zone costs about what the other two do per traverse of itself (0.8 laps, against 1.0 and 0.8)
+FAIL  test_home_block.gd: lot [P: (96, 96), S: (12, 10)]: no roof furniture on either seed
+1459455 checks, 4 failures
+PARTIAL RUN — only suites matching test_generator, test_blocks, test_route_tree, test_reachability_grid, test_routes_lattice, test_home_block, test_tuning_fairness, test_regions. Not a green build.
+exit 1
+
+Read: 1,459,455 checks, 4 failures.
+- three are one relation in test_generator.gd (_test_a_calm_zone_is_a_route_rather_than_a_lap): a calm zone of 2 by 2 blocks is 960 px a side, its corner-to-corner walk 14.8 s, and the meter fills there in 11.3 s (SLEEPINESS_CALM_ZONE_MULTIPLIER 21), so one traverse fills it (today 10.8 s of 11.3 s). A single block: 5.9 s walk, 5.7 s fill. The strip of 2 by 1: 10.4 s walk, 8.0 s fill.
+- one is her building's lot in test_home_block.gd: at 12 by 10 tiles with today's four wall rows its roof is six rows deep and takes roof furniture; with eight wall rows (four storeys of two rows) the roof is two rows again and takes none.
+- every other check of the eight suites holds on the larger lattice: the generator over its seeds, the blocks, the route tree, the cells, the regions, the fairness relations.
+
+With the multiplier at 14 (21 x 8/12), worked out, not run: zone fill 17.0 s against 14.8 s (1.15 traverses; today 1.05), one block 8.5 s against 5.9 s (1.44; today 1.44), the strip 12.0 s against 10.4 s (1.15; today 1.05).

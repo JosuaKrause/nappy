@@ -1,0 +1,30 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STAND blocks of 8, 6 and 6, 24 cities: in a box 99, on a street 43, off the streets 2
+STAND blocks of 10, up 7 across 6, 24 cities: in a box 87, on a street 55, off the streets 2
+LONG rows with a noise priced from a long body: { "burnt_shell": "drives false, holds still false, moves false", "market_stall": "drives false, holds still false, moves false", "police_patrol": "drives true, holds still false, moves true", "abduction": "drives true, holds still false, moves true", "protest": "drives false, holds still false, moves false", "firefight": "drives false, holds still false, moves false", "car_accident": "drives false, holds still false, moves false" }
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+AXIS long noisy bodies at dawn 145, off an axis 0
+-- zz_azure_elk_r2.gd                     99981 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/zz_azure_elk_r2.gd. Not a green build.
+
+real	1m51.900s
+user	1m49.458s
+sys	0m2.372s

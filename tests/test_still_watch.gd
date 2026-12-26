@@ -258,7 +258,7 @@ func _test_a_red_light_on_screen_holds_the_watch_and_a_green_one_does_not(t: Tes
 	var box := _junction_box(rig.map, _main_junction(rig.map, 0))
 	rig.viewport.canvas_transform = Transform2D(0.0, -box.position + Vector2(8, 8))
 	var here := box.get_center()
-	var green := Tuning.signal_main_green_seconds() + Tuning.SIGNAL_AMBER_SECONDS + 0.1
+	var green := _main_green() + Tuning.signal_amber_seconds(Lattices.across().width_px()) + 0.1
 	# She walks up to the junction with the light green for her, which arms the watch.
 	rig.signals.restart_cycle()
 	rig.signals.advance(green)
@@ -282,7 +282,7 @@ var _map: CityMap
 
 func _signalled_map() -> CityMap:
 	if _map == null:
-		_map = CityGenerator.generate(_SEED)
+		_map = CityGenerator.generate(_SEED, Lattices.game())
 	return _map
 
 ## The signalled junction `row` blocks down the main road. At row 0 `TrafficSignals._offset()`
@@ -291,16 +291,20 @@ func _main_junction(map: CityMap, row: int) -> Vector2i:
 	return Vector2i(map.main_road_corridor(), row)
 
 ## The tile `offset` tiles into a junction's box from its corner. Offset (1, 1) sits on both
-## corridors' sidewalk band (`SIDEWALK_WIDTH` is 2) and (3, 3) on both corridors' road band, the same
+## corridors' sidewalk band (two tiles) and (3, 3) on both corridors' road band, the same
 ## corner and the same carriageway `route_tree.gd`'s own note keeps as one piece of ground, used to
 ## prove her own tile no longer decides anything.
 func _tile_in(junction: Vector2i, offset: Vector2i) -> Vector2i:
-	return junction * CityMap.period() + offset
+	return Lattices.game().box_origin(junction) + offset
 
-## The world rect of a junction's own `Tuning.STREET_WIDTH` tile box.
+## The world rect of a junction's own box.
 func _junction_box(map: CityMap, junction: Vector2i) -> Rect2:
 	return map.tile_rect_to_world(
-			Rect2i(junction * CityMap.period(), Vector2i.ONE * Tuning.STREET_WIDTH))
+			Lattices.game().box_rect(junction))
+
+## How long the main road's light stays green on the game's streets, in seconds.
+func _main_green() -> float:
+	return Tuning.signal_main_green_seconds(Lattices.across().period_px(), Lattices.across().width_px())
 
 func _test_facing_a_red_light_true_for_the_nearest_visible_junction_wherever_she_stands(
 		t: TestRunner) -> void:
@@ -313,7 +317,7 @@ func _test_facing_a_red_light_true_for_the_nearest_visible_junction_wherever_she
 			"the main road's own green is a red light for the pedestrian crossing it, wherever " +
 			"on screen she is standing")
 	signals.restart_cycle()
-	signals.advance(Tuning.signal_main_green_seconds() + 0.1)
+	signals.advance(_main_green() + 0.1)
 	t.check(StillWatch.facing_a_red_light(map, signals, far_away, view),
 			"and so is its amber — the crossing arm stays red through the clearance period")
 
@@ -321,7 +325,7 @@ func _test_facing_a_red_light_false_when_the_visible_junction_shows_green(t: Tes
 	var map := _signalled_map()
 	var signals := TrafficSignals.new(map)
 	signals.restart_cycle()
-	signals.advance(Tuning.signal_main_green_seconds() + Tuning.SIGNAL_AMBER_SECONDS + 0.1)
+	signals.advance(_main_green() + Tuning.signal_amber_seconds(Lattices.across().width_px()) + 0.1)
 	var view := _junction_box(map, _main_junction(map, 0)).grow(20.0)
 	t.check(not StillWatch.facing_a_red_light(map, signals, map.tile_to_world(_tile_in(_main_junction(map, 0), Vector2i(1, 1))), view),
 			"the side arm's own green is what lets her cross the main road")

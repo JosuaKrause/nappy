@@ -5,8 +5,7 @@ extends HintWatcher
 ## than her own width), the far sidewalk is open and a zebra crossing lies within reach of her
 ## (`NearestCrossing`, the gate the zebra bubble has); the bubble shows the crosswalk (curly-moose #819,
 ## "a hint to cross the street"). **Not for a body beside her sidewalk**, in an alley or at the curb with
-## room left (inbox #2045 in teal-gecko: the thoughts about a thing in sight say which are to avoid and
-## which are harmless, and a body she can pass is neither this thought's): her sidewalk is looked along
+## room left (a body she can pass asks no move, and no thought says that a thing is harmless, `SeenCase`): her sidewalk is looked along
 ## straight on through a junction box (`HerWay.straight_on()`), and a body counts where its centre stands
 ## on it.
 ##
@@ -33,10 +32,10 @@ extends HintWatcher
 ## crossing within ten tiles shows no hint at all, though crossing the street is still the lesson
 ## there.
 ##
-## **A body that is a checkpoint's hut or post she may walk through (`EventInstance.inspects_her()`) or its
+## **A body that is a checkpoint's hut she may walk through (`EventInstance.inspects_her()`) or its
 ## boom (`EventInstance.is_a_boom()`), closes her own sidewalk for nothing**: the hut has a bubble of its
 ## own. A roadblock closes it, and with the far sidewalk open crossing is the true move. The far sidewalk
-## is open only with no body centred on its stretch that leaves her no room, a hut, post or boom always
+## is open only with no body centred on its stretch that leaves her no room, a hut or boom always
 ## included; whether the far stretch can be walked is the map's (`FarSidewalk.is_a_way_across()`). Armed again once the moment is over.
 
 ## How closely her heading runs along the street, or across it where it is the test of stepping toward the
@@ -47,15 +46,18 @@ var _map: CityMap
 var _events: EventManager
 var _crossings: NearestCrossing
 var _armed := true
+## Whether this watcher's own cloud stands (`shown()`, `cloud_down()`): it is about the street it went up on, so no other
+## street is read as hers while it does, whichever way she turns to obey it.
+var _stands := false
 var _direction := Vector2i.ZERO
 var _shown_direction := Vector2i.ZERO
 ## Where she stands relative to her own street, the street last looked along; null before one was.
 var _place: HerPlace = null
-## What answers where the tutorial route's line leads her, null where there is none to ask.
+## What answers her way, null for her own sidewalk straight on.
 var _things: SeenThings = null
 
-## A watcher over `map`, handed the events, the nearest crosswalk and `things`, which answers where the route's line leads
-## her on a walk that has a tutorial route (`SeenThings.route_way()`); null for none.
+## A watcher over `map`, handed the events, the nearest crosswalk and `things`, which answers her way
+## (`SeenThings.her_way()`); null for her own sidewalk straight on.
 func _init(map: CityMap, events: EventManager, crossings: NearestCrossing, things: SeenThings = null) -> void:
 	_map = map
 	_events = events
@@ -69,17 +71,25 @@ func kind() -> HintKind.Kind:
 ## Overrides HintWatcher.begin_walk.
 func begin_walk(_route: TutorialRoute) -> void:
 	_armed = true
+	_stands = false
 	_direction = Vector2i.ZERO
 	_shown_direction = Vector2i.ZERO
 	_place = null
 
-## The way across the street as of the last tick this watcher was asked; zero for none.
+## The way across the street as of the last tick this watcher was asked, one she walks on; none where no
+## sidewalk has been read.
 ##
-## Overrides HintWatcher.direction.
-func direction() -> Vector2i:
+## Overrides HintWatcher.way.
+func way() -> ThoughtWay:
+	return ThoughtWay.walk(_direction)
+
+## The way across the street, which lays the crosswalk's stripes the way its street runs.
+##
+## Overrides HintWatcher.across_the_street.
+func across_the_street() -> Vector2i:
 	return _direction
 
-## Whether the way across is no longer the one the bubble went up with.
+## Whether the way across is no longer the one the bubble went up with (`way()`, as it went up).
 ##
 ## Overrides HintWatcher.is_over.
 func is_over(_frame: HintFrame) -> bool:
@@ -92,29 +102,33 @@ func is_over(_frame: HintFrame) -> bool:
 func is_obsolete(frame: HintFrame) -> bool:
 	return _crosses(frame)
 
+## Whether her sidewalk is still shut ahead of her as she faces now, as it had to be for the thought to go up.
+##
+## Overrides HintWatcher.comes_back.
+func comes_back(frame: HintFrame) -> bool:
+	return not is_obsolete(frame) and _shut_ahead_and_open_across(frame)
+
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
 	var across := -_map.pavement_inward(_map.world_to_tile(frame.position()))
 	if across != Vector2i.ZERO:
 		_direction = across
+	_look_along(frame)
 	var applies := not _crosses(frame) and _shut_ahead_and_open_across(frame) \
 			and _crossings.is_near(_map.world_to_tile(frame.position()))
 	if not applies:
 		_armed = true
 	return applies and _armed
 
-## Overrides HintWatcher.replaces_one_that_asks_no_move_at_once.
-func replaces_one_that_asks_no_move_at_once() -> bool:
-	return false
-
-## Overrides HintWatcher.is_a_cross_thought.
-func is_a_cross_thought() -> bool:
-	return true
-
 ## Overrides HintWatcher.shown.
 func shown() -> void:
 	_armed = false
+	_stands = true
 	_shown_direction = _direction
+
+## Overrides HintWatcher.cloud_down.
+func cloud_down() -> void:
+	_stands = false
 
 ## Whether she already crosses her own street, read from her own street's `HerPlace` and nothing else: between its two
 ## sidewalks (its carriageway or its stripes, whatever her heading: she gets there only by leaving her sidewalk toward
@@ -134,35 +148,59 @@ func _crosses(frame: HintFrame) -> bool:
 		return true
 	return street.is_headed_across(frame.heading())
 
+## Whether her sidewalk is shut ahead and the far one open: asked along her way (`SeenThings.her_way()`) from where its
+## sidewalk begins. **On a junction's corner square that is the sidewalk past the box she faces**, so a body that shuts it is
+## spoken of while the crosswalk is still beside her and not once she is past it (inbox #2578), and the street
+## ahead is then the one she stands beside (`_place`).
 func _shut_ahead_and_open_across(frame: HintFrame) -> bool:
-	var inward := _map.pavement_inward(_map.world_to_tile(frame.position()))
-	if inward == Vector2i.ZERO:
+	var tile := _map.world_to_tile(frame.position())
+	if _map.tile_at(tile) != GameEnums.TileType.SIDEWALK:
 		return false
-	var along := Vector2(absi(inward.y), absi(inward.x))
-	if absf(frame.heading().dot(along)) < ALONG_COSINE:
+	var way := _her_way(frame)
+	var from := way.first_sidewalk(_map)
+	if from == Vector2.INF or absf(frame.heading().dot(way.direction_at(from))) < ALONG_COSINE \
+			or _map.street_runs_along(_map.world_to_tile(from)) != way.street_runs():
 		return false
+	var street := FarSidewalk.new(_map, from, way.direction_at(from))
+	if not street.is_on_a_sidewalk():
+		return false
+	var length := way.length() - from.distance_to(way.start())
+	if not _is_shut_by_a_body(street, length, frame) or not street.is_a_way_across(_events, _crossings, 0.0, length):
+		return false
+	if not _stands and _map.pavement_inward(tile) == Vector2i.ZERO:
+		_direction = street.way_across()
+	return true
+
+func _her_way(frame: HintFrame) -> HerWay:
+	return _things.her_way(frame) if _things != null \
+			else HerWay.straight_on(_map, frame.position(), frame.heading())
+
+## **Reads the street she walks, or on a junction's corner square the one she faces, as hers** (`_place`), while no thought
+## of this kind stands: one that stands is about the street it went up on.
+func _look_along(frame: HintFrame) -> void:
+	var tile := _map.world_to_tile(frame.position())
+	if _stands or _map.tile_at(tile) != GameEnums.TileType.SIDEWALK:
+		return
 	var way := HerWay.straight_on(_map, frame.position(), frame.heading())
-	var street := FarSidewalk.new(_map, way.start(), way.direction_at(way.start()))
+	var from := way.first_sidewalk(_map)
+	if from == Vector2.INF or absf(frame.heading().dot(way.direction_at(from))) < ALONG_COSINE \
+			or _map.street_runs_along(_map.world_to_tile(from)) != way.street_runs():
+		return
+	var street := FarSidewalk.new(_map, from, way.direction_at(from))
 	if street.is_on_a_sidewalk():
 		_place = HerPlace.new(street, _map)
-	var goes_on := _as_far_as_her_way_goes_on(frame.position(), way)
-	return street.is_on_a_sidewalk() and _is_shut_by_a_body(street, goes_on.length()) \
-			and street.is_a_way_across(_events, _crossings, 0.0, goes_on.length())
 
-## **Her sidewalk straight on, as far as her way goes on along her street**: where the route's line turns onto a crossing
-## street (`ALONG_COSINE`), the sidewalk past that corner is not on her way, and a body that shuts it is no reason to cross
-## now, with the street she is turning onto to cross there. Where the line only changes side and goes on, or on a walk
-## with no route line, it is the whole of it.
-func _as_far_as_her_way_goes_on(at: Vector2, straight: HerWay) -> HerWay:
-	var route := _things.route_way(at) if _things != null else null
-	return straight if route == null else straight.until_it_turns_off(route, ALONG_COSINE)
-
-## Whether a solid body in view stands on her sidewalk's stretch and leaves her no room: not a checkpoint's
-## hut, post or boom, which are answered at the door and not by crossing.
-func _is_shut_by_a_body(street: FarSidewalk, length: float) -> bool:
+## Whether a solid body she sees (`EventManager.sees_half_of()`) stands on her sidewalk's stretch ahead of her
+## (`SeenThings.is_ahead()`: one she stands alongside shuts nothing she faces; `SeenThings.is_left_behind()`: nor does one she
+## is walking away from) and leaves her no room: not a checkpoint's
+## hut or boom, which are answered at the door and not by crossing.
+func _is_shut_by_a_body(street: FarSidewalk, length: float, frame: HintFrame) -> bool:
+	var along := HerWay.axis_of(frame.heading())
 	for body in _events.bodies_centred_on(street.her_stretch(length)):
-		if body.inspects_her() or body.is_a_boom() or not _events.sees(body.global_position):
+		if body.inspects_her() or body.is_a_boom() or not _events.sees_half_of(body) \
+				or not SeenThings.is_ahead(body.body_position(), frame) \
+				or (_things != null and _things.is_left_behind(body, along, frame)):
 			continue
-		if street.room_beside(body.body_position(), body.solid_reach()) < SeenThings.ROOM:
+		if street.room_beside(body.solid_box()) < FarSidewalk.ROOM:
 			return true
 	return false

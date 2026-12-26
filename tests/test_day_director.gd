@@ -37,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_a_crying_day_is_named_by_what_landed_the_most(t)
 	_test_a_day_lost_to_the_pelican_names_the_pelican(t)
 	_test_a_hard_fail_is_named_by_its_reason(t)
+	_test_a_hard_fail_hands_on_what_the_events_say_struck_her(t)
 	_test_a_loss_is_shown_with_what_caused_it(t)
 	_test_a_won_day_moves_the_calendar_on(t)
 	_test_a_won_last_day_with_every_task_done_hands_over(t)
@@ -56,6 +57,7 @@ func run(t: TestRunner) -> void:
 	_test_the_day_hands_the_map_the_runs_fence_and_remembers_the_first_choice(t)
 	_test_the_start_flags_decide_only_a_walk_from_her_doorstep(t)
 	_test_the_start_hands_on_the_ways_out_of_the_world(t)
+	_test_the_start_hands_on_the_width_of_the_road_out(t)
 	_test_the_start_hands_the_clock_her_and_her_front_door(t)
 	_test_the_scenery_round_her_is_prepared_where_she_is_put_down(t)
 	_test_a_won_walk_home_lights_the_fire_she_never_met(t)
@@ -157,14 +159,37 @@ func _test_a_day_lost_to_the_pelican_names_the_pelican(t: TestRunner) -> void:
 		events.stand_down()
 		_put_away(rig)
 
+## The director asks `LossCause` for the name of a hard fail, handing it the reason the day holds
+## (the row that struck her); how the name is written is that suite's.
 func _test_a_hard_fail_is_named_by_its_reason(t: TestRunner) -> void:
 	var rig := _rig(t)
 	var director: DayDirector = rig["director"]
 	var clock: EndedClock = rig["clock"]
 	clock.struck_by = "charging_dog"
 	director.finish_day(GameEnums.DayResult.LOST_HARD_FAIL)
-	t.check(_cause_sent() == "charging-dog",
-			"a hard fail is named by the row that struck her")
+	t.check(_cause_sent() == LossCause.of(GameEnums.DayResult.LOST_HARD_FAIL, "charging_dog"),
+			"a hard fail is named as LossCause names the row that struck her (%s)" % _cause_sent())
+	_put_away(rig)
+
+## The director also hands `LossCause` what the events say struck her (`EventManager.what_struck_her()`),
+## which names the day in place of the reason where there is one: the pelican a cyclist row's reach
+## ended the day is `pelican`, the reason alone `cyclist`. Whether it wins over the reason is that
+## suite's; here the events answer `pelican` and the cause sent is what `LossCause` names for it.
+func _test_a_hard_fail_hands_on_what_the_events_say_struck_her(t: TestRunner) -> void:
+	var rig := _rig(t)
+	var director: DayDirector = rig["director"]
+	var clock: EndedClock = rig["clock"]
+	var events := _Striker.new("pelican")
+	events.name = "StrikerEvents"
+	t.add_child(events)
+	var nodes: Array = rig["nodes"]
+	nodes.append(events)
+	director.use_the_world(DayWorld.in_the_building(WorldMap.open_ground(), events, null, null,
+			Vector2.ZERO, Vector2.DOWN, null), null, clock)
+	clock.struck_by = "cyclist"
+	director.finish_day(GameEnums.DayResult.LOST_HARD_FAIL)
+	t.check(_cause_sent() == LossCause.of(GameEnums.DayResult.LOST_HARD_FAIL, "cyclist", "pelican"),
+			"a hard fail is named as LossCause names what the events say struck her (%s)" % _cause_sent())
 	_put_away(rig)
 
 ## The end hands on whether the game shows the loss and where its one cause stands, read in the
@@ -302,7 +327,7 @@ func _start(director: DayDirector, spec: DaySpec) -> Array[String]:
 ## two ways out (`EXITS`) on a walk out of the city. `scene` is an authored scene to play, or null.
 ## Returns the director and the parts a check reads.
 func _start_rig(t: TestRunner, spec: DaySpec, in_building := false, scene: AuthoredScene = null,
-		tutorial: TutorialRoute = null) -> Dictionary:
+		tutorial: TutorialRoute = null, lattice := Lattices.game()) -> Dictionary:
 	_run = RunState.new()
 	_run.start_run(SEED)
 	_asked.clear()
@@ -325,7 +350,7 @@ func _start_rig(t: TestRunner, spec: DaySpec, in_building := false, scene: Autho
 	else:
 		city = FakeCityDressing.new(_asked)
 		city.name = "City"
-		map = _FakeMap.new(Vector2i(8, 8))
+		map = _FakeMap.new(lattice, Vector2i(8, 8))
 		crowd = FakeCrowd.new(_asked)
 		posters = FakePosterWalls.new()
 		var home_map: CityMap = map if spec.goal_kind() == DaySpec.Goal.HOME else null
@@ -390,7 +415,7 @@ func _test_a_day_starts_in_its_order(t: TestRunner) -> void:
 	var errors := _start(director, spec)
 	t.check(errors.is_empty(), "a day's start stands")
 	t.check(_asked_in_order(["started 1", "stand %d" % spec.day_number(), "stood", "dress start_day",
-			"set_act 1", "plan %s" % spec.day_number(), "refresh_street_trees",
+			"set_act 1", "plan %s" % spec.day_number(), "refresh_street_trees", "put_out_the_garbage 0",
 			"people_the_parks %s" % [[SPOILED_LOT]], "resistance 1 210",
 			"draw (100.0, 200.0)", "stream (100.0, 200.0)", "crowd start_day",
 			"reset_at (100.0, 200.0) (0.0, 1.0)", "baby reset"]),
@@ -444,10 +469,10 @@ func _test_the_shots_park_people_keep_clear_of_its_group_alone(t: TestRunner) ->
 ## A tutorial route whose first junction lies east of the doorstep the rig puts her down at
 ## (100, 200): along the doorstep's street, which runs east and west, it leaves toward the east.
 func _route_to_the_east() -> TutorialRoute:
-	var home := StreetNetwork.Segment.new(Vector2i(0, 0), true)
-	var streets: Array[StreetNetwork.Segment] = [StreetNetwork.Segment.new(Vector2i(1, 0), true)]
+	var home := StreetNetwork.Segment.new(Lattices.game(), Vector2i(0, 0), true)
+	var streets: Array[StreetNetwork.Segment] = [StreetNetwork.Segment.new(Lattices.game(), Vector2i(1, 0), true)]
 	var junctions: Array[Vector2i] = [Vector2i(1, 0)]
-	return TutorialRoute.new(CityMap.new(), home, streets, junctions, Vector2i.ZERO, Rect2i())
+	return TutorialRoute.new(CityMap.new(Lattices.game()), home, streets, junctions, Vector2i.ZERO, Rect2i())
 
 ## **She is put down facing south, out of her door, on every day**, the days that walk a route
 ## included, whose way east the route's own answer would give (`TutorialRoute.facing_from()`): the game
@@ -551,7 +576,7 @@ class _InAPlaceOffTheDoorstep extends TutorialRoute:
 	var _doorstep := Vector2i.ZERO
 
 	func _init(doorstep: Vector2i) -> void:
-		super(null, StreetNetwork.Segment.new(Vector2i.ZERO, true), [] as Array[StreetNetwork.Segment],
+		super(null, StreetNetwork.Segment.new(Lattices.game(), Vector2i.ZERO, true), [] as Array[StreetNetwork.Segment],
 				[] as Array[Vector2i], Vector2i.ZERO, Rect2i())
 		_doorstep = doorstep
 
@@ -572,7 +597,8 @@ func _test_the_clock_is_handed_the_route_of_a_day_that_walks_one(t: TestRunner) 
 	EventBus.tutorial_place_entered.connect(on_place)
 	for day: int in [1, 2, 3]:
 		var spec := DaySpec.for_day(day, 210.0)
-		var route := _InAPlaceOffTheDoorstep.new(WorldMap.tile_of(Vector2(100.0, 200.0)))
+		# The tile of (100, 200), where the rig's day puts her down.
+		var route := _InAPlaceOffTheDoorstep.new(Lattices.game().grid().tile_at(Vector2(100.0, 200.0)))
 		var rig := _start_rig(t, spec, false, null, route)
 		_start(rig["director"], spec)
 		var clock: DayController = rig["clock"]
@@ -812,6 +838,23 @@ func _test_the_start_hands_on_the_ways_out_of_the_world(t: TestRunner) -> void:
 			% [clock.is_running(), clock.exit_taken()])
 	_put_the_start_away(rig)
 
+## **The road out is the spine's own width, and its last row as deep as the street it ends on has it**: the walk out of the
+## city is handed the width of the road its two ways out stand on, which is the street running up the screen's, and the depth of
+## the row they are the middle of, the tile against the buildings of the street running across: 96 px and 32 on a lattice whose
+## streets up are seven tiles wide and whose streets across are six, 128 and 36 on the widths the player chose.
+func _test_the_start_hands_on_the_width_of_the_road_out(t: TestRunner) -> void:
+	for streets: Array in [[Lattices.seven_up_six_across(8, 2), 96.0, 32.0], [Lattices.the_players_streets(), 128.0, 36.0]]:
+		var spec := DaySpec.for_section(DaySpec.Section.CITY, 180.0)
+		var lattice: StreetLattice = streets[0]
+		var rig := _start_rig(t, spec, false, null, null, lattice)
+		var director: DayDirector = rig["director"]
+		director.start(spec)
+		var wide: float = streets[1]
+		var deep: float = streets[2]
+		t.check(is_equal_approx(spec.exit_road_px(), wide), "the road out is %.0f px wide (%.0f)" % [wide, spec.exit_road_px()])
+		t.check(is_equal_approx(spec.exit_row_px(), deep), "its last row is %.0f px deep (%.0f)" % [deep, spec.exit_row_px()])
+		_put_the_start_away(rig)
+
 ## **Her and her front door's map are the clock's from the world.** A day is won at her own front door
 ## with the baby asleep, checked by the day's clock on the map the door is on (`DayWorld.home_map()`):
 ## with the clock set up as the main scene sets it up, handed only the run, the start hands it her and
@@ -975,6 +1018,19 @@ class _FakeMap extends CityMap:
 	func choose_when_dressed(block: Vector2i, act: int) -> void:
 		_chosen_block = block
 		_chosen_act = act
+
+## Events that say what struck her, as the real manager does once an event's reach has ended the day.
+class _Striker extends EventManager:
+	var _struck := ""
+
+	## The real manager's parts, idle over an empty world.
+	func _init(struck: String) -> void:
+		super(Shipped.rows(), EventSurroundings.new())
+		_struck = struck
+
+	## Overrides EventManager.what_struck_her.
+	func what_struck_her() -> String:
+		return _struck
 
 ## Events that note how they are planned and streamed, and plan nothing.
 class _FakeEvents extends EventManager:

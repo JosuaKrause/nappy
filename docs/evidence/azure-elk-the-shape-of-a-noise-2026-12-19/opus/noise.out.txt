@@ -1,0 +1,160 @@
+42 rows make a noise
+
+1. the copy against docs/COSTS.md, awake
+  cat_dash             20px    4.6   -0.9   120px    0.0    0.0   through   17.6   17.6
+  dog_walker           20px   15.3   15.3   120px    0.0    0.0   through   42.7   42.7
+  cafe_tables          20px    0.4    0.5   120px    0.0    0.0   through    6.1    6.1
+  homeless_yeller      20px   10.9   11.0   120px    2.1    2.2   through   40.0   40.0
+  busker               20px   11.9   12.0   120px    0.0   -0.1   through   34.7   34.7
+  fire_truck           20px   31.7   31.5   120px   26.6   26.4   through   97.0   97.0
+  burnt_shell          20px   -6.9   -6.3   120px    0.0    0.0   through   -6.9   -6.9
+  loose_dog            20px   28.0   23.7   120px    2.3    2.1   through   69.3   69.3
+  schoolchildren       20px   13.4   13.4   120px    0.0    0.0   through   32.0   32.0
+  street_chase         20px    7.9    7.8   120px    0.0    0.0   through   21.3   21.3
+  market_stall         20px    1.8    2.5   120px    0.0    0.0   through    8.5    8.5
+  leaf_blower          20px   22.5   22.6   120px    0.0   -0.1   through   52.9   52.9
+  cyclist              20px    5.4    5.3   120px    0.0    0.0   through   16.0   16.0
+  ice_cream_van        20px   -0.3   -0.3   120px   -5.6   -5.5   through   18.4   18.4
+  food_cart            20px    0.5    0.6   120px    0.0    0.0   through    1.7    1.7
+  reversing_lorry      20px    5.5    5.6   120px   -4.2   -4.1   through   23.1   23.1
+  chatting_mother      20px   -2.1   -2.1   120px    0.0    0.0   through   -2.7   -2.7
+  police_patrol        20px    3.3    3.1   120px   -2.0   -1.9   through    5.9    5.9
+  poster_crew          20px   -5.2   -5.3   120px    0.0    0.0   through   -5.3   -5.3
+  poster_crew_square   20px   -5.2   -5.3   120px    0.0    0.0   through   -5.3   -5.3
+  loudspeaker          20px   14.5   14.4   120px    2.9    2.8   through   40.0   40.0
+  curfew_announce      20px   73.0   54.6   120px   38.3   27.1   through   73.7   73.7
+  checkpoint_hut       20px   -4.5   -4.6   120px    0.0    0.0   through   -4.7   -4.7
+  checkpoint_post      20px   -4.5   -4.6   120px    0.0    0.0   through   -4.7   -4.7
+  abduction            20px    2.2      —   120px   -0.3      —   through    5.5    5.5
+  night_raid           20px   36.3   36.2   120px   27.3   27.2   through   83.9   83.9
+  military_convoy      20px   29.6   29.7   120px   23.1   23.2   through   68.6   68.6
+  protest              20px   22.9   26.0   120px   12.9   15.3   through   46.4   46.4
+  firefight            20px   66.3   66.4   120px   56.4   56.4   through  132.1  132.1
+  car_accident         20px   62.5   90.2   120px    0.0    0.0   through   65.7   65.7
+
+2. both passes: her own sidewalk (20 px) and the middle of the far one (128 px; 160 on a wide street running up)
+   today: blocks of 8, fall 6.0. Others: blocks of 10, fall 5.4. circle kept = radii as today, peak as today.
+   plan = 14 rows x6/5 all round, peak x0.87. shape = a block counts as 8 tiles, peak set per row so that the 20 px pass is today's.
+   [a..b]: the least and the most by where along the block the two pass.
+   row                  peakx | near: today circle  plan shape  [a..b]      | far: today circle  plan  shape [a..b]        | far, wide street: circle shape
+   dog_walker           0.847 |       15.3   16.3   16.3   15.3 [ 14.5.. 15.6] |       0.0    0.0    0.0    0.0 [  0.0..  0.0] |       0.0    0.0
+   cafe_tables          0.891 |        0.4    1.2    1.2    0.4 [  0.4..  0.5] |       0.0    0.0    0.0    0.0 [  0.0..  0.0] |       0.0    0.0
+   homeless_yeller      0.869 |       10.9   13.0   10.6   10.9 [ 10.1.. 11.4] |       0.9    2.6    3.6    0.6 [  0.5..  0.8] |      -2.4   -4.3
+   busker               0.870 |       11.9   14.4   11.9   11.9 [ 11.2.. 12.7] |      -1.6    0.2    1.8   -2.0 [ -2.0.. -1.8] |      -5.2   -7.4
+   fire_truck           0.866 |       31.7   33.1   32.4   31.7 [ 30.1.. 32.5] |      25.5   26.8   28.4   25.8 [ 24.3.. 26.8] |      23.2   21.8
+   burnt_shell          1.038 |       -6.9   -5.9   -5.9   -6.9 [ -7.2.. -6.6] |       0.0    0.0    0.0    0.0 [  0.0..  0.0] |       0.0    0.0
+   loose_dog            0.836 |       28.0   28.7   28.7   28.0 [ 26.3.. 28.7] |       0.2    0.5    0.5   -0.0 [ -0.2..  0.1] |       0.0    0.0
+   schoolchildren       0.842 |       13.4   14.1   14.1   13.4 [ 12.8.. 13.8] |       0.0    0.0    0.0    0.0 [  0.0..  0.0] |       0.0    0.0
+   street_chase         0.861 |        7.9    8.4    8.4    7.9 [  7.5..  8.2] |       0.0    0.0    0.0    0.0 [  0.0..  0.0] |       0.0    0.0
+   market_stall         0.881 |        1.8    2.6    2.6    1.8 [  1.8..  1.9] |       0.0    0.0    0.0    0.0 [  0.0..  0.0] |       0.0    0.0
+   leaf_blower          0.857 |       22.5   25.0   23.2   22.5 [ 21.3.. 23.5] |      -1.6    0.2    1.8   -2.2 [ -2.3.. -2.1] |      -5.2   -7.5
+   cyclist              0.851 |        5.4    5.8    5.8    5.4 [  5.0..  5.4] |       0.0    0.0    0.0    0.0 [  0.0..  0.0] |       0.0    0.0
+   ice_cream_van        0.880 |       -0.3    2.8   -1.5   -0.3 [ -1.0..  0.1] |      -6.2   -3.6   -5.5   -6.6 [ -6.9.. -6.2] |      -6.8   -9.8
+   food_cart            0.844 |        0.5    0.9    0.9    0.5 [  0.5..  0.5] |       0.0    0.0    0.0    0.0 [  0.0..  0.0] |       0.0    0.0
+   reversing_lorry      0.875 |        5.5    7.8    4.6    5.5 [  5.1..  6.1] |      -5.1   -3.6   -3.4   -5.7 [ -6.0.. -5.5] |      -6.0   -7.7
+   police_patrol        0.884 |        3.3    4.6    2.9    3.3 [  3.1..  3.4] |      -2.5   -1.5   -1.3   -2.8 [ -2.9.. -2.6] |      -3.6   -4.7
+   poster_crew          0.941 |       -5.2   -3.8   -3.8   -5.2 [ -5.5.. -5.0] |       0.0    0.0    0.0    0.0 [  0.0..  0.0] |       0.0    0.0
+   poster_crew_square   0.941 |       -5.2   -3.8   -3.8   -5.2 [ -5.5.. -5.0] |       0.0    0.0    0.0    0.0 [  0.0..  0.0] |       0.0    0.0
+   loudspeaker          0.874 |       14.5   17.3   14.2   14.5 [ 13.8.. 15.3] |       1.3    3.5    4.7    1.0 [  0.6..  1.4] |      -3.1   -5.4
+   curfew_announce      0.863 |       73.0   75.7   75.3   73.0 [ 70.6.. 75.0] |      33.5   35.6   47.0   33.6 [ 31.9.. 35.1] |      14.8   12.9
+   abduction            0.879 |        2.2    3.6    1.8    2.2 [  2.0..  2.4] |      -0.6    0.5   -0.1   -0.8 [ -0.9.. -0.7] |      -1.2   -2.6
+   night_raid           0.887 |       36.3   40.5   36.2   36.3 [ 35.7.. 36.8] |      25.9   29.8   29.2   26.3 [ 25.4.. 27.0] |      23.0   19.7
+   military_convoy      0.859 |       29.6   31.3   30.4   29.6 [ 28.0.. 30.9] |      22.3   23.8   25.4   22.2 [ 20.8.. 23.3] |      18.6   17.2
+   protest              0.902 |       22.9   26.4   21.5   22.9 [ 22.4.. 23.2] |      11.4   14.5   13.6   11.4 [ 11.0.. 11.8] |       7.7    4.7
+   firefight            0.894 |       66.3   71.2   65.3   66.3 [ 66.2.. 66.6] |      54.6   59.2   56.9   55.1 [ 54.9.. 55.5] |      51.5   47.6
+
+3. roles and lines. through = walk_through_cost() with the line laid along the middle of a block; loud = px across at which the peak meets the fall (far lane 32, way across 112)
+   cat_dash               none      peak  17.0 ->  14.4  through   17.6 ->   17.5 (plan's 48)  loud  102.4 ->  101.1  mean  12.8 ->  10.8 (runs past at 28.3)
+   alley_mouse            friction  peak  21.0 ->  17.8  through   12.7 ->   13.0 (plan's 48)  loud   53.0 ->   52.6  mean  15.8 ->  13.4 (runs past at 28.3)
+   dog_walker             friction  peak  33.0 ->  27.9  through   42.7 ->   44.3 (plan's 48)  loud   97.5 ->   97.0  mean  24.7 ->  20.9 (runs past at 28.3)
+   cafe_tables            wall      peak  12.0 ->  10.7  through    6.1 ->    6.7 (plan's 48)  loud   56.4 ->   56.3  mean  10.4 ->   9.2 (runs past at 28.3)
+   homeless_yeller        friction  peak  20.0 ->  17.4  through   40.0 ->   39.1 (plan's 48)  loud  183.0 ->  182.0  mean  14.8 ->  12.8 (runs past at 28.3)
+   busker                 friction  peak  19.3 ->  16.8  through   34.7 ->   34.3 (plan's 48)  loud  165.4 ->  164.4  mean  14.4 ->  12.5 (runs past at 28.3)
+   fire_truck             wall      peak  26.0 ->  22.5  through   97.0 ->   96.2 (plan's 48)  loud  306.8 ->  305.4  mean  19.1 ->  16.5 (runs past at 28.3)
+   burnt_shell            friction  peak   2.5 ->   2.6  through   -6.9 ->   -7.2 (plan's 48)  loud    0.0 ->    0.0  mean   1.9 ->   2.0 (runs past at 28.3)
+   loose_dog              none      peak  39.0 ->  32.6  through   69.3 ->   69.8 (plan's 48)  loud  131.2 ->  130.5  mean  28.8 ->  24.1 (runs past at 28.3)
+   schoolchildren         none      peak  24.0 ->  20.2  through   32.0 ->   32.5 (plan's 48)  loud  108.5 ->  107.6  mean  18.3 ->  15.4 (runs past at 28.3)
+   street_chase           none      peak  20.0 ->  17.2  through   21.3 ->   22.2 (plan's 48)  loud   96.3 ->   95.6  mean  14.9 ->  12.8 (runs past at 28.3)
+   market_stall           wall      peak  14.0 ->  12.3  through    8.5 ->    9.1 (plan's 48)  loud   57.7 ->   57.5  mean  12.1 ->  10.7 (runs past at 28.3)
+   leaf_blower            wall      peak  19.3 ->  16.5  through   52.9 ->   51.7 (plan's 48)  loud  165.4 ->  164.0  mean  18.8 ->  16.1 (runs past at 28.3)
+   pigeon_flock           none      peak  42.0 ->  35.7  through   88.3 ->   88.0 (plan's 48)  loud  157.5 ->  156.8  mean  30.2 ->  25.6 (runs past at 28.3)
+   cyclist                none      peak  18.0 ->  15.3  through   16.0 ->   16.3 (plan's 48)  loud   79.5 ->   78.9  mean  14.2 ->  12.1 (runs past at 28.3)
+   ice_cream_van          wall      peak  13.0 ->  11.4  through   18.4 ->   17.7 (plan's 48)  loud  188.9 ->  187.5  mean   9.5 ->   8.4 (runs past at 28.3)
+   food_cart              friction  peak  10.0 ->   8.4  through    1.7 ->    1.5 (plan's 48)  loud   29.9 ->   29.2  mean   8.1 ->   6.8 (runs past at 28.3)
+   reversing_lorry        wall      peak  16.0 ->  14.0  through   23.1 ->   23.2 (plan's 48)  loud  148.0 ->  147.1  mean  12.1 ->  10.6 (runs past at 28.3)
+   charging_dog           none      peak  12.0 ->  10.2  through   10.2 ->    8.8 (plan's 48)  loud  136.7 ->  133.4  mean   8.6 ->   7.3 (runs past at 28.3)
+   chatting_mother        friction  peak   4.5 ->   4.3  through   -2.7 ->   -2.7 (plan's 48)  loud    0.0 ->    0.0  mean   4.2 ->   4.0 (runs past at 28.3)
+   police_patrol          friction  peak  10.0 ->   8.8  through    5.9 ->    5.6 (plan's 48)  loud  133.2 ->  132.0  mean   7.5 ->   6.6 (runs past at 28.3)
+   poster_crew            friction  peak   5.0 ->   4.7  through   -5.3 ->   -5.5 (plan's 48)  loud    0.0 ->    0.0  mean   3.8 ->   3.6 (runs past at 28.3)
+   poster_crew_square     friction  peak   5.0 ->   4.7  through   -5.3 ->   -5.5 (plan's 48)  loud    0.0 ->    0.0  mean   3.8 ->   3.6 (runs past at 28.3)
+   loudspeaker            friction  peak  20.0 ->  17.5  through   40.0 ->   39.5 (plan's 48)  loud  183.0 ->  182.2  mean  14.8 ->  12.9 (runs past at 28.3)
+   curfew_announce        wall      peak  30.0 ->  25.9  through   73.7 ->   72.1 (plan's 48)  loud  192.6 ->  191.8  mean  22.1 ->  19.1 (runs past at 28.3)
+   checkpoint_hut         friction  peak   4.0 ->   3.8  through   -4.7 ->   -4.8 (plan's 48)  loud    0.0 ->    0.0  mean   3.8 ->   3.6 (runs past at 28.3)
+   checkpoint_post        friction  peak   4.0 ->   3.8  through   -4.7 ->   -4.8 (plan's 48)  loud    0.0 ->    0.0  mean   3.8 ->   3.6 (runs past at 28.3)
+   door_guard             wall      peak  18.0 ->  15.3  through   19.3 ->   19.5 (plan's 48)  loud  103.1 ->  102.0  mean  13.4 ->  11.4 (runs past at 28.3)
+   abduction              friction  peak   9.5 ->   8.4  through    5.5 ->    4.8 (plan's 48)  loud  173.0 ->  170.5  mean   7.0 ->   6.2 (runs past at 28.3)
+   alley_robbery          wall      peak  16.0 ->  13.6  through   27.9 ->   25.1 (plan's 48)  loud  199.1 ->  196.1  mean  11.2 ->   9.5 (runs past at 28.3)
+   night_raid             wall      peak  24.0 ->  21.3  through   83.9 ->   86.1 (plan's 48)  loud  295.2 ->  294.6  mean  17.7 ->  15.7 (runs past at 28.3)
+   military_convoy        wall      peak  22.0 ->  18.9  through   68.6 ->   66.4 (plan's 48)  loud  267.0 ->  265.3  mean  16.5 ->  14.2 (runs past at 28.3)
+   protest                friction  peak  19.5 ->  17.6  through   46.4 ->   48.1 (plan's 48)  loud  230.4 ->  230.5  mean  13.9 ->  12.6 (runs past at 28.3)
+   firefight              wall      peak  30.0 ->  26.8  through  132.1 ->  138.0 (plan's 48)  loud  343.4 ->  343.2  mean  22.2 ->  19.9 (runs past at 28.3)
+   car_accident           wall      peak  50.0 ->  41.6  through   65.7 ->   67.3 (plan's 48)  loud   91.5 ->   91.2  mean  37.5 ->  31.2 (runs past at 28.3)
+   robber_giving_chase    wall      peak  16.0 ->  13.6  through   23.3 ->   21.5 (plan's 48)  loud  163.6 ->  161.1  mean  11.4 ->   9.7 (runs past at 28.3)
+   van_guard_giving_chase wall      peak  18.0 ->  15.3  through   19.3 ->   19.5 (plan's 48)  loud  103.1 ->  102.0  mean  13.4 ->  11.4 (runs past at 28.3)
+   policeman_giving_chase wall      peak  16.0 ->  13.6  through   23.3 ->   21.5 (plan's 48)  loud  163.6 ->  161.1  mean  11.4 ->   9.7 (runs past at 28.3)
+   guardsman_giving_chase wall      peak  16.0 ->  13.6  through   23.3 ->   21.5 (plan's 48)  loud  163.6 ->  161.1  mean  11.4 ->   9.7 (runs past at 28.3)
+   finale_explosion       wall      peak  24.0 ->  20.4  through  165.2 ->  156.5 (plan's 48)  loud  490.5 ->  488.6  mean  20.6 ->  17.5 (runs past at 28.3)
+   masked_pursuer         wall      peak  18.0 ->  15.3  through   19.3 ->   19.5 (plan's 48)  loud  103.1 ->  102.0  mean  13.4 ->  11.4 (runs past at 28.3)
+   basement_steam         friction  peak  25.0 ->  21.2  through   25.2 ->   26.1 (plan's 48)  loud   81.5 ->   81.0  mean  18.9 ->  16.1 (runs past at 28.3)
+
+4. furthest px heard along a street, today and with the shape, and the telegraph a standing or moving row owes
+   cat_dash               reach   120 forward   231 ->   288   owes  2.51 ->  3.14 s
+   alley_mouse            reach    60 forward   100 ->   125   owes  1.09 ->  1.36 s
+   dog_walker             reach   105 forward   112 ->   140   owes  0.92 ->  1.15 s
+   cafe_tables            reach    64 forward    64 ->    80   owes  0.28 ->  0.35 s
+   homeless_yeller        reach   210 forward   223 ->   279   owes  1.91 ->  2.38 s
+   busker                 reach   190 forward   190 ->   238   owes  1.58 ->  1.97 s
+   fire_truck             reach   340 forward   548 ->   637   owes  5.96 ->  6.93 s
+   burnt_shell            reach    78 forward    78 ->    98   owes  0.59 ->  0.73 s
+   loose_dog              reach   140 forward   190 ->   238   owes  2.07 ->  2.58 s
+   schoolchildren         reach   120 forward   158 ->   197   owes  1.72 ->  2.15 s
+   street_chase           reach   110 forward   157 ->   196   owes  1.71 ->  2.14 s
+   market_stall           reach    64 forward    64 ->    80   owes  0.28 ->  0.35 s
+   leaf_blower            reach   190 forward   190 ->   238   owes  1.58 ->  1.97 s
+   pigeon_flock           reach   168 forward   168 ->   210   owes  1.54 ->  1.93 s
+   cyclist                reach    90 forward   134 ->   168   owes  1.46 ->  1.83 s
+   ice_cream_van          reach   240 forward   240 ->   300   owes  2.09 ->  2.61 s
+   food_cart              reach    38 forward    38 ->    48   owes  0.24 ->  0.30 s
+   reversing_lorry        reach   175 forward   175 ->   219   owes  1.40 ->  1.75 s
+   charging_dog           reach   182 forward   247 ->   308   owes  2.68 ->  3.35 s
+   chatting_mother        reach    70 forward    74 ->    92   owes  0.16 ->  0.20 s
+   police_patrol          reach   185 forward   217 ->   271   owes  1.80 ->  2.25 s
+   poster_crew            reach   110 forward   110 ->   138   owes  0.87 ->  1.09 s
+   poster_crew_square     reach   110 forward   110 ->   138   owes  0.87 ->  1.09 s
+   loudspeaker            reach   210 forward   210 ->   262   owes  1.79 ->  2.24 s
+   curfew_announce        reach   210 forward   210 ->   262   owes  1.79 ->  2.24 s
+   checkpoint_hut         reach    98 forward    98 ->   122   owes  0.15 ->  0.19 s
+   checkpoint_post        reach    98 forward    98 ->   122   owes  0.15 ->  0.19 s
+   door_guard             reach   120 forward   162 ->   203   owes  1.76 ->  2.20 s
+   abduction              reach   250 forward   338 ->   402   owes  3.67 ->  4.37 s
+   alley_robbery          reach   245 forward   331 ->   395   owes  3.60 ->  4.29 s
+   night_raid             reach   330 forward   330 ->   394   owes  2.83 ->  3.52 s
+   military_convoy        reach   300 forward   395 ->   459   owes  4.29 ->  4.99 s
+   protest                reach   269 forward   269 ->   333   owes  2.50 ->  3.12 s
+   firefight              reach   374 forward   374 ->   438   owes  3.15 ->  3.85 s
+   car_accident           reach    96 forward    96 ->   120   owes  0.78 ->  0.98 s
+   robber_giving_chase    reach   200 forward   270 ->   334   owes  2.94 ->  3.63 s
+   van_guard_giving_chase reach   120 forward   162 ->   203   owes  1.76 ->  2.20 s
+   policeman_giving_chase reach   200 forward   270 ->   334   owes  2.94 ->  3.63 s
+   guardsman_giving_chase reach   200 forward   270 ->   334   owes  2.94 ->  3.63 s
+   finale_explosion       reach   520 forward   520 ->   602   owes  2.39 ->  2.99 s
+   masked_pursuer         reach   120 forward   162 ->   203   owes  1.76 ->  2.20 s
+   basement_steam         reach    90 forward    90 ->   112   owes  0.72 ->  0.90 s
+
+5. share of a period in which a standing row is heard on its own sidewalk (its middle line)
+   homeless_yeller    today 94%  circle kept 77%  shape across 89%  up 94%
+   busker             today 85%  circle kept 70%  shape across 81%  up 86%
+   dog_walker         today 47%  circle kept 39%  shape across 46%  up 49%
+   schoolchildren     today 54%  circle kept 44%  shape across 53%  up 56%
+   poster_crew        today 49%  circle kept 40%  shape across 48%  up 51%
+   leaf_blower        today 85%  circle kept 70%  shape across 81%  up 86%

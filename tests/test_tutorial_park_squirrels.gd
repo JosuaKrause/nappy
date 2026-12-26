@@ -4,7 +4,7 @@ extends RefCounted
 ## of generated cities, the dawn's ambient phase (`DawnAmbient`), given the tutorial route of day 1,
 ## stands one group on the park the route shows, on park grass and inside its calm ground by the
 ## least inset; and the groups of every other park stand on the tiles they stand on when the dawn is
-## given no route. The park is the generator's own (an eight-tile square with its playground in the
+## given no route. The park is the generator's own (a block's square with its playground in the
 ## middle, whose lawn two tiles in is what a group takes where none is three in), the day is day 1 and
 ## nothing is settled. What the phase does on a hand-drawn map is `test_dawn_ambient.gd`'s.
 

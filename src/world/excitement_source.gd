@@ -90,8 +90,8 @@ func _init(the_body: Node2D) -> void:
 
 ## Where the caret measures her from (`caret_strength()`): where this source hears she is, or
 ## `Vector2.INF` for nowhere. A source with no account of its own measures from nowhere; a crowd
-## body is told the point once a frame (`CrowdExcitement.set_her_at()`) and an event hears it from
-## its manager's word (`WhereSheIs`).
+## body is told the point once a frame while it can matter (`CrowdExcitement.set_her_at()`,
+## `CrowdExcitement.has_anything_for()`) and an event hears it from its manager's word (`WhereSheIs`).
 func _her_at() -> Vector2:
 	return Vector2.INF
 
@@ -103,7 +103,7 @@ var _player_velocity := Vector2.ZERO
 var player_decay_rate := 0.0
 var _player_sensitivity := 1.0
 
-## What `ExcitementHalo` tells every source once a frame through `set_expected_horizon()`: the
+## What `ExcitementHalo` tells each candidate once a frame through `set_expected_horizon()`: the
 ## points every candidate is projected to land over the horizon, and the decay the bar would give
 ## back meanwhile. `-1.0`, the default, means nobody has, and `expected_impact_at()` nets the whole
 ## nominal decay against this source alone.
@@ -292,7 +292,7 @@ var _expected_landed_cache := 0.0
 ##
 ## **The reach is asked before whether it projects at all** (`_projects()`): every check before the
 ## sampling answers zero, and most of a day's sources are out of reach, so the type's question is
-## asked only of the few near enough to matter. The halo asks this of every source every drawn
+## asked only of the few near enough to matter. The halo asks this of every candidate every drawn
 ## frame. What each check leaves in the series is `projected_series()`'s: nothing for a source
 ## outranked or out of reach, its present rate held for one in reach that is not sampled.
 ##
@@ -374,12 +374,13 @@ func _hold_the_present(rate: float) -> void:
 		_series_held_rate = rate
 	_series_from = _Series.HELD
 
-## Only the future integral is reusable. Projecting the source forward by `velocity * t` and asking
-## its field at her own projected place is the same number as holding the source still and asking
-## at the pair's relative offset, so the field is asked at the translated point
-## (`_projected_field()`); **the field translates, a wall does not**, so the wall is asked between
-## the two bodies' own projected places. Each sample's rate, after the wall check, is also written into
-## the series `projected_series()` reads.
+## Only the future integral is reusable. Each sample asks the field at the two places the pair will
+## stand at that moment, where the source will be (`its_place`) and where she will be
+## (`her_place`), and `_projected_field()` prices them as it prices the pair at the present. The
+## walls are asked between the same two places (`WorldMap.wall_between()`): a wall stays where it is,
+## so it is asked about the two bodies themselves and never about a point slid to stand for one.
+## Each sample's rate, after the wall check, is also written into the series `projected_series()`
+## reads.
 func _sample_expected_landed(player_position: Vector2, velocity: Vector2) -> float:
 	var dt := SAMPLE_STEP
 	var steps := sample_count(Tuning.EXPECTED_IMPACT_HORIZON)
@@ -391,10 +392,10 @@ func _sample_expected_landed(player_position: Vector2, velocity: Vector2) -> flo
 	var grid := wall_grid()
 	for i in steps:
 		var t := float(i + 1) * dt
-		var sample := player_position + _player_velocity * t - velocity * t
-		var rate := _projected_field(sample, velocity)
-		if rate > 0.0 and grid != null and grid.wall_between(from + velocity * t,
-				player_position + _player_velocity * t):
+		var its_place := from + velocity * t
+		var her_place := player_position + _player_velocity * t
+		var rate := _projected_field(its_place, her_place, velocity)
+		if rate > 0.0 and grid != null and grid.wall_between(its_place, her_place):
 			rate = 0.0
 		_series_sampled[i] = rate
 		integral += rate * dt
@@ -497,8 +498,10 @@ func _begin_the_projection(_velocity: Vector2) -> void:
 func _projection_key(_player_position: Vector2, _velocity: Vector2) -> Array:
 	return []
 
-## The field at a translated sample point, for the projection.
-func _projected_field(_sample: Vector2, _velocity: Vector2) -> float:
+## The field at one sample of the projection: the source at `its_place` moving at `velocity`, her
+## at `her_place`. A type whose field is priced by a distance between the two places asks them both;
+## one whose field lives in plain px may slide her by what the source has moved.
+func _projected_field(_its_place: Vector2, _her_place: Vector2, _velocity: Vector2) -> float:
 	return 0.0
 
 ## Whether this source's course puts her where it ends the day before the horizon is out, her

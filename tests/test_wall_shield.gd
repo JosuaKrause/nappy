@@ -13,6 +13,7 @@ extends RefCounted
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const HaloRig := preload("res://tests/halo_rig.gd")
+const UnevenMap := preload("res://tests/uneven_map.gd")
 const _SIZE := float(Tuning.TILE_SIZE)
 
 ## Lines whose two directions answered differently, checked once every hand-built case has run.
@@ -29,15 +30,65 @@ func run(t: TestRunner) -> void:
 	_test_her_body_in_a_wall_is_not_shielded(t)
 	_test_a_corner_open_only_diagonally_is_shallow_round_its_point(t)
 	_test_exact_geometry_agrees_with_a_sampled_depth(t)
+	_test_the_exact_walk_on_uneven_tiles_agrees_with_a_sampled_depth(t)
+	_test_the_walk_on_tiles_of_different_sizes_agrees_with_the_even_one(t)
 	await _test_the_halo_picks_the_car_that_reaches_her(t)
 	_test_a_crowd_body_is_silent_behind_a_wall(t)
 	_test_the_caret_asks_the_wall_where_the_bodies_will_be(t)
 	t.check(_asymmetric == 0, "every hand-built line answers the same both ways (%d did not)"
 			% _asymmetric)
 
-## A `width`×`height` map of sidewalk with the given tiles built on.
+## `wall_between()` has one walk for tiles of one size and one for tiles of different sizes (`_wall_between_uneven()`), and they are one answer:
+## on a map whose tiles are all 32 px the second is the first, for segments inside the map and far outside it, and on
+## tiles that differ the answer is the same both ways along a line.
+func _test_the_walk_on_tiles_of_different_sizes_agrees_with_the_even_one(t: TestRunner) -> void:
+	var buildings: Array[Vector2i] = []
+	for tile in _rect_tiles(Rect2i(3, 3, 3, 2)) + _rect_tiles(Rect2i(8, 6, 1, 4)):
+		buildings.append(tile)
+	var map := _map_with(buildings)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var differ := 0
+	var blocked := 0
+	for i in 400:
+		var from := Vector2(rng.randf_range(-900.0, 1300.0), rng.randf_range(-900.0, 1300.0)) if i % 4 == 0 \
+				else Vector2(rng.randf_range(0.0, 384.0), rng.randf_range(0.0, 384.0))
+		var to := from + Vector2(rng.randf_range(-320.0, 320.0), rng.randf_range(-320.0, 320.0))
+		var even := map.wall_between(from, to)
+		var held := map._wall_between_uneven(from, to, Tuning.WALL_SHIELD_DEPTH, Tuning.THIN_WALL_SHIELD_DEPTH)
+		if even != held:
+			differ += 1
+		if even:
+			blocked += 1
+	t.check(differ == 0, "the walk over held lines answers the walk over equal tiles on 400 segments (%d differ)" % differ)
+	t.check(blocked > 20 and blocked < 380, "the segments are blocked and open both (%d blocked)" % blocked)
+	var uneven := UnevenMap.new(Lattices.game(), Vector2i(12, 12))
+	uneven.fill_rect(Rect2i(0, 0, 12, 12), GameEnums.TileType.SIDEWALK)
+	for tile in buildings:
+		uneven.set_tile(tile, GameEnums.TileType.BUILDING)
+	var asymmetric := 0
+	var wall_seen := 0
+	for i in 400:
+		var from := Vector2(rng.randf_range(-600.0, 1000.0), rng.randf_range(-600.0, 1000.0))
+		var to := from + Vector2(rng.randf_range(-320.0, 320.0), rng.randf_range(-320.0, 320.0))
+		var there := uneven.wall_between(from, to)
+		if there != uneven.wall_between(to, from):
+			asymmetric += 1
+		if there:
+			wall_seen += 1
+	t.check(asymmetric == 0 and wall_seen > 10,
+			"on tiles of 36 to 48 px a line answers the same both ways (%d do not, %d blocked)" % [asymmetric, wall_seen])
+	# The wall's tiles are 3 to 6 columns by 3 to 5 rows: a line across its middle on these tiles is blocked, and one
+	# above it is not, wherever the tiles of 32 px would have put it.
+	var middle := Vector2(uneven.grid().columns().middle_of(4), uneven.grid().rows().middle_of(3))
+	t.check(uneven.wall_between(middle - Vector2(300.0, 0.0), middle + Vector2(300.0, 0.0)),
+			"a line across the middle of the wall on uneven tiles is blocked")
+	t.check(not uneven.wall_between(Vector2(40.0, 20.0), Vector2(440.0, 20.0)), "a line across the open ground is not")
+
+## A `width`×`height` map of sidewalk with the given tiles built on, on streets of square tiles
+## (`Lattices.square_tiles()`), which every case's pixels are worked out by hand on.
 func _map_with(buildings: Array[Vector2i], width := 12, height := 12) -> CityMap:
-	var map := CityMap.new(Vector2i(width, height))
+	var map := CityMap.new(Lattices.square_tiles(), Vector2i(width, height))
 	map.fill_rect(Rect2i(0, 0, width, height), GameEnums.TileType.SIDEWALK)
 	for tile in buildings:
 		map.set_tile(tile, GameEnums.TileType.BUILDING)
@@ -187,7 +238,7 @@ func _test_a_corner_open_only_diagonally_is_shallow_round_its_point(t: TestRunne
 			"and one ending 35px from it reaches a tile deep")
 
 ## The depth of a point inside a building: its distance to the nearest open tile among the 5×5
-## around it, or `INF` where none is, which is deeper than any depth this suite asks about.
+## around it, each tile's rectangle read off the map's grid, or `INF` where none is, which is deeper than any depth this suite asks about.
 func _depth(map: CityMap, at: Vector2) -> float:
 	var tile := map.world_to_tile(at)
 	if map.is_walkable(tile):
@@ -198,7 +249,7 @@ func _depth(map: CityMap, at: Vector2) -> float:
 			var other := tile + Vector2i(dx, dy)
 			if not map.is_walkable(other):
 				continue
-			var rect := Rect2(Vector2(other) * _SIZE, Vector2(_SIZE, _SIZE))
+			var rect := map.tile_rect_to_world(Rect2i(other, Vector2i.ONE))
 			nearest = minf(nearest, at.clamp(rect.position, rect.end).distance_to(at))
 	return nearest
 
@@ -207,10 +258,10 @@ func _depth(map: CityMap, at: Vector2) -> float:
 ## pattern `CityMap` reads, so the two are independent.
 func _is_thick(map: CityMap, tile: Vector2i) -> bool:
 	for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
-		var at := Vector2(tile + corner) * _SIZE
+		var at := map.grid().start_of(tile + corner)
 		# A point on a tile edge belongs to every tile it touches; the nudge reads it from inside.
 		var inside := at + (Vector2(0.5, 0.5) - Vector2(corner)) * 0.001
-		if _depth(map, inside) >= _SIZE - 0.01:
+		if _depth(map, inside) >= Tuning.WALL_SHIELD_DEPTH - 0.01:
 			return true
 	return false
 
@@ -224,7 +275,7 @@ func _needed_at(map: CityMap, at: Vector2, thick: Dictionary) -> float:
 		for dx in range(-1, 1):
 			var tile := base + Vector2i(dx, dy)
 			if map.is_walkable(tile) \
-					or not Rect2(Vector2(tile) * _SIZE, Vector2(_SIZE, _SIZE)).grow(0.001).has_point(at):
+					or not map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).grow(0.001).has_point(at):
 				continue
 			if not thick.has(tile):
 				thick[tile] = _is_thick(map, tile)
@@ -232,24 +283,45 @@ func _needed_at(map: CityMap, at: Vector2, thick: Dictionary) -> float:
 					else Tuning.THIN_WALL_SHIELD_DEPTH)
 	return needed
 
-## **The exact walk against a sampled one, on a real city.** Seeded segments from open ground near
-## buildings, in every direction and up to the widest field's reach, each sampled every pixel for
-## how far its deepest point inside a building gets past the depth that point's own tile asks. The
-## depth moves at most a pixel per pixel, so inside one tile the true margin is within half a pixel
-## above the sampled one: a sample at or past its depth must be blocked, one more than half a pixel
-## short must not, and the sliver between is set aside. The guards count both answers, so a sweep
-## that only met open ground or only walls cannot pass.
+## **The exact walk against a sampled one, on a real city.** `_sweep_against_the_sampled_depth()` over the generated
+## city of seed 4242.
 func _test_exact_geometry_agrees_with_a_sampled_depth(t: TestRunner) -> void:
-	var map := MapCache.of(4242)
+	var found := _sweep_against_the_sampled_depth(MapCache.of(4242), 554, 300)
+	t.check(int(found["blocked"]) > 30, "the sweep crossed walls (%d of %d)" % [found["blocked"], found["asked"]])
+	t.check(int(found["grazed"]) > 10,
+			"and grazed buildings without reaching their middle (%d)" % found["grazed"])
+	t.check(int(found["disagreed"]) == 0, "the exact walk and the sampled depth agree (%d did not)" % found["disagreed"])
+
+## **The same sweep on tiles that are not 32 px**, a map of 12 by 12 tiles of 32 to 48 px with a thick block, a wall one
+## tile thick and a block with two tiles open inside it that meet at one corner, every tile's rectangle read off
+## its grid. A walk that takes a tile for 32 px anywhere, a closed tile's low corner or the lines between rows for the
+## columns', answers differently from the sampled depth on a share of these segments.
+func _test_the_exact_walk_on_uneven_tiles_agrees_with_a_sampled_depth(t: TestRunner) -> void:
+	var map := UnevenMap.new(Lattices.game(), Vector2i(12, 12))
+	map.lay_the_city()
+	var found := _sweep_against_the_sampled_depth(map, 7, 300)
+	t.check(int(found["blocked"]) > 30, "on uneven tiles the sweep crossed walls (%d of %d)" % [found["blocked"], found["asked"]])
+	t.check(int(found["grazed"]) > 10,
+			"and grazed buildings without reaching their middle (%d)" % found["grazed"])
+	t.check(int(found["disagreed"]) == 0,
+			"the exact walk and the sampled depth agree on uneven tiles (%d did not)" % found["disagreed"])
+
+## Seeded segments from open ground near buildings, in every direction and up to the widest field's reach, each
+## sampled every pixel for how far its deepest point inside a building gets past the depth that point's own tile asks.
+## The depth moves at most a pixel per pixel, so inside one tile the true margin is within half a pixel above the sampled
+## one: a sample at or past its depth must be blocked, one more than half a pixel short must not, and the sliver between
+## is set aside. Counts `asked` segments, how many were `blocked`, how many `grazed` a building without being blocked and
+## how many `disagreed` with the exact walk, so a sweep that only met open ground or only walls cannot pass.
+func _sweep_against_the_sampled_depth(map: CityMap, seed: int, to_ask: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 554
+	rng.seed = seed
 	var buildings := map.tiles_of_type(GameEnums.TileType.BUILDING)
 	var thick := {}
 	var asked := 0
 	var blocked := 0
-	var clear_through_buildings := 0
+	var grazed := 0
 	var disagreed := 0
-	while asked < 300:
+	while asked < to_ask:
 		var near: Vector2i = buildings[rng.randi_range(0, buildings.size() - 1)]
 		var from := map.tile_to_world(near) + Vector2(rng.randf_range(-80.0, 80.0),
 				rng.randf_range(-80.0, 80.0))
@@ -272,13 +344,10 @@ func _test_exact_geometry_agrees_with_a_sampled_depth(t: TestRunner) -> void:
 		if exact:
 			blocked += 1
 		elif deepest > 0.0:
-			clear_through_buildings += 1
+			grazed += 1
 		if exact != (margin >= 0.0):
 			disagreed += 1
-	t.check(blocked > 30, "the sweep crossed walls (%d of %d)" % [blocked, asked])
-	t.check(clear_through_buildings > 10,
-			"and grazed buildings without reaching their middle (%d)" % clear_through_buildings)
-	t.check(disagreed == 0, "the exact walk and the sampled depth agree (%d did not)" % disagreed)
+	return {"asked": asked, "blocked": blocked, "grazed": grazed, "disagreed": disagreed}
 
 ## Two cars with the same lane and the same distance to her, one with a building between them: the
 ## halo picks the one that reaches her and not the one behind the wall.

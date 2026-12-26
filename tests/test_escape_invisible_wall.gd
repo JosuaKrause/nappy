@@ -96,23 +96,21 @@ func _test_nothing_but_the_city_stands_on_the_escape_streets(t: TestRunner, main
 	var first := ""
 	var owners := {}
 	for cell: Vector2i in plan.open_cells:
-		for dy in ReachabilityGrid.CELL:
-			for dx in ReachabilityGrid.CELL:
-				var tile := cell * ReachabilityGrid.CELL + Vector2i(dx, dy)
-				if not city.map().is_walkable(tile):
+		for tile in city.map().rect_tiles(city.map().route_cells().rect_of(cell)):
+			if not city.map().is_walkable(tile):
+				continue
+			asked += 1
+			query.transform = Transform2D(0.0, city.map().tile_to_world(tile))
+			for found in space.intersect_shape(query, 8):
+				var body := found["collider"] as Node
+				if body == null or city.is_ancestor_of(body):
 					continue
-				asked += 1
-				query.transform = Transform2D(0.0, city.map().tile_to_world(tile))
-				for found in space.intersect_shape(query, 8):
-					var body := found["collider"] as Node
-					if body == null or city.is_ancestor_of(body):
-						continue
-					foreign += 1
-					var path := _owner_path(main, body)
-					owners[path.get_slice("/", 0)] = true
-					if first == "":
-						first = "%s at tile %s" % [path, tile]
-					break
+				foreign += 1
+				var path := _owner_path(main, body)
+				owners[path.get_slice("/", 0)] = true
+				if first == "":
+					first = "%s at tile %s" % [path, tile]
+				break
 	t.check(asked > 0, "there were walkable tiles on the escape's open cells to ask (%d)" % asked)
 	t.check(foreign == 0,
 			"no body outside the city stands on them (%d of %d tiles, under %s; first %s)"
@@ -135,7 +133,7 @@ func _test_nothing_of_the_building_is_drawn_in_the_city(t: TestRunner, main: Nod
 			continue
 		stack.append_array(node.get_children())
 		var item := node as CanvasItem
-		if item == null or not (item is Sprite2D or item is TileMapLayer):
+		if item == null or not (item is Sprite2D or item is SceneryRegion):
 			continue
 		asked += 1
 		if item.is_visible_in_tree():
@@ -153,8 +151,8 @@ func _test_nothing_of_the_building_is_drawn_in_the_city(t: TestRunner, main: Nod
 ## release and a second load.
 static func _her_page_lives(pages: PageLog, player: Stroller) -> Array[Vector2i]:
 	var lives: Array[Vector2i] = []
-	var father := player.pose(1.0).mother_sources[0].begins_with("rig/father_")
-	for group: StringName in [Stroller.parent_atlas(father), Stroller.STROLLER_ATLAS,
+	var father := player.pose(1.0).parent_source.contains("father")
+	for group: StringName in [Stroller.parent_atlas(father, true), Stroller.STROLLER_ATLAS,
 			Stroller.INDICATOR_ATLAS]:
 		lives.append(Vector2i(pages.loads(group), pages.releases(group)))
 	return lives

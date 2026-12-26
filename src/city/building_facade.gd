@@ -1,50 +1,41 @@
 class_name BuildingFacade
 extends RefCounted
 ## **What shows on the front of one building**, as plain numbers: how wide and how high its wall
-## is, which of its columns another building's roof covers, where each window stands, where its
-## entrance and its shops are, what stands out from the wall, and what stands on the roof. The
+## is, where another building's roof covers all of it, where each window, its door, its shops and its
+## portico stand, what stands out from the wall, and what stands on the roof. The
 ## building answers it (`Building.facade()`) and the city's fronts find the one behind a sidewalk
 ## (`CityFronts.facade_behind()`), for whatever is drawn over a front without being part of it: the
 ## burning building of day 3 (`BuildingFire`). A value: it says how the front stood when it was asked
 ## for, and holds no building.
 ##
 ## **Every place in it is measured from `foot()`**, the west end of the wall's ground line, x to the
-## east and y down the screen, so a point of the wall has a negative y. Rows are counted from the
-## ground, row 0 the ground floor, and columns from the west.
+## east and y down the screen, so a point of the wall has a negative y. The wall and the roof are
+## handed in lot tiles and answered in pixels, and a part of the front (`CityKit`) is told by where its ground
+## point lies: how the building divides its front into bays and floors (`FrontGrid`) is in none of it but the
+## names of the windows, so whatever is drawn over a front asks no grid of its own.
 
 const TILE := float(Tuning.TILE_SIZE)
-
-## A picture that stands out from the wall in front of its windows (`standing_out()`): a fire
-## escape's balcony, a civic front's portico.
-class Overlay extends RefCounted:
-	var _picture: StringName
-	var _foot: Vector2
-
-	func _init(picture: StringName, foot: Vector2) -> void:
-		_picture = picture
-		_foot = foot
-
-	## The picture it is, a region of the `buildings` atlas group.
-	func shows() -> StringName:
-		return _picture
-
-	## Where the middle of its bottom edge stands, from the front's `foot()`.
-	func foot() -> Vector2:
-		return _foot
 
 var _foot: Vector2
 var _wall_rows: int
 var _roof_rows: int
 var _open: Array[Vector2i] = []
+var _width := INF
 var _windows: Dictionary[Vector2i, Vector2] = {}
-var _tall_windows := false
-var _entrance := INF
-var _shops := PackedFloat32Array()
-var _standing_out: Array[Overlay] = []
+var _tall: Array[Vector2i] = []
+var _left_out: Array[Vector2i] = []
+var _entrance := Vector2.INF
+var _portico := Vector2.INF
+var _in_stone: Array[Vector2i] = []
+var _stone_entrance := Vector2.INF
+var _which_entrance := CityKit.Entrance.WITH_A_VASE
+var _shops: Array[Vector2] = []
+var _standing_out: Array[HouseFront.Laid] = []
 var _roof_units: Array[Vector2i] = []
 
 ## A front whose wall's ground line begins at `foot` in the world, `wall_rows` tiles of wall under
-## `roof_rows` tiles of roof, drawn over `open` (`open_runs()`).
+## `roof_rows` tiles of roof, drawn over the stretches of tile columns `open`, each from its first to
+## the one after its last (`open_wall()`).
 func _init(foot: Vector2, wall_rows: int, roof_rows: int, open: Array[Vector2i]) -> void:
 	_foot = foot
 	_wall_rows = wall_rows
@@ -53,26 +44,50 @@ func _init(foot: Vector2, wall_rows: int, roof_rows: int, open: Array[Vector2i])
 
 # ------------------------------------------------------------------- built with ---
 
-## The windows, each by its column and row with the top-left corner of its picture, and whether
-## they are the tall ones. The front as it stands: only the windows that are drawn.
-func with_windows(windows: Dictionary[Vector2i, Vector2], tall: bool) -> BuildingFacade:
+## The windows, each by its bay and floor with its ground point, which of them are `tall`, and which are
+## `left_out` of a fire (`KitFire.leaves_out()`). The front as it stands: only the windows that are drawn.
+func with_windows(windows: Dictionary[Vector2i, Vector2], tall: Array[Vector2i],
+		left_out: Array[Vector2i]) -> BuildingFacade:
 	_windows = windows
-	_tall_windows = tall
+	_tall = tall
+	_left_out = left_out
 	return self
 
-## An entrance door in the column that begins at `west`.
-func with_an_entrance(west: float) -> BuildingFacade:
-	_entrance = west
+## A wall that ends `width` px from its foot. A lot over a street is no whole number of columns, so its last column
+## is drawn back to the lot's edge (`Building.column_span()`), and what is told in columns ends there too.
+func ending_at(width: float) -> BuildingFacade:
+	_width = width
 	return self
 
-## Its shops, each two columns wide, by where each begins.
-func with_shops(wests: PackedFloat32Array) -> BuildingFacade:
-	_shops = wests
+## An entrance door, by its ground point.
+func with_an_entrance(door: Vector2) -> BuildingFacade:
+	_entrance = door
+	return self
+
+## A public building's portico, by its ground point.
+func with_a_portico(portico_at: Vector2) -> BuildingFacade:
+	_portico = portico_at
+	return self
+
+## A public building's entrance `which`, by its ground point, in the place of a portico.
+func with_a_stone_entrance(which: CityKit.Entrance, entrance_at: Vector2) -> BuildingFacade:
+	_which_entrance = which
+	_stone_entrance = entrance_at
+	return self
+
+## Which of its windows have heavy stone round them or an entrance under them, by bay and floor.
+func with_windows_in_stone(cells: Array[Vector2i]) -> BuildingFacade:
+	_in_stone = cells
+	return self
+
+## Its shops, by the ground point of each.
+func with_shops(shops_at: Array[Vector2]) -> BuildingFacade:
+	_shops = shops_at
 	return self
 
 ## What stands out from the wall, in the order it is drawn.
-func with_standing_out(overlays: Array[Overlay]) -> BuildingFacade:
-	_standing_out = overlays
+func with_standing_out(pieces: Array[HouseFront.Laid]) -> BuildingFacade:
+	_standing_out = pieces
 	return self
 
 ## The roof cells its equipment stands on, by column and by row over the wall's head.
@@ -94,34 +109,62 @@ func head() -> float:
 func roof_rows() -> int:
 	return _roof_rows
 
-## The stretches of the front that are drawn, each from its first column to the one after its last,
-## from the west: the whole width, or what another building's roof leaves of it.
-func open_runs() -> Array[Vector2i]:
-	return _open
+## The stretches along the front whose wall shows up to its head, each as its west end and its east end, from
+## the west: the whole width but where another building's roof covers all of the wall, and never past the
+## wall's own end. Where a lower house's roof covers its lower floors alone, the stretch is there; which
+## floors show is told by `windows()`.
+func open_wall() -> Array[Vector2]:
+	var stretches: Array[Vector2] = []
+	for run in _open:
+		stretches.append(Vector2(_west_of(run.x), minf(run.y * TILE, _width)))
+	return stretches
 
-## Every window drawn on the wall: its column and row, and the top-left corner of its picture.
+## Every window drawn on the wall: its bay and floor, the ground floor's floor being 0, and its ground point.
 func windows() -> Dictionary[Vector2i, Vector2]:
 	return _windows
 
-## Whether the windows are the tall ones, which reach lower than the others.
-func has_tall_windows() -> bool:
-	return _tall_windows
+## Whether the window at `cell`, its bay and floor, is a tall one, which reaches lower than the others.
+func has_a_tall_window(cell: Vector2i) -> bool:
+	return cell in _tall
 
-## Where the column of the entrance door begins, or `INF` with none.
-func entrance() -> float:
+## Whether a fire leaves the window at `cell` out: it stays on the wall as it is.
+func leaves_out_of_a_fire(cell: Vector2i) -> bool:
+	return cell in _left_out
+
+## The entrance door's ground point, `INF` with none.
+func entrance() -> Vector2:
 	return _entrance
 
-## Where each shop begins, two columns wide.
-func shops() -> PackedFloat32Array:
+## The portico's ground point, `INF` with none.
+func portico() -> Vector2:
+	return _portico
+
+## The ground point of a public building's entrance of stone, `INF` with none, and which it is (`which_entrance()`).
+func stone_entrance() -> Vector2:
+	return _stone_entrance
+
+func which_entrance() -> CityKit.Entrance:
+	return _which_entrance
+
+## Whether the window at `cell` has stone round it that stays whole while it burns.
+func has_a_window_in_stone(cell: Vector2i) -> bool:
+	return cell in _in_stone
+
+## The ground point of each shop.
+func shops() -> Array[Vector2]:
 	return _shops
 
 ## What stands out from the wall in front of its windows, in the order it is drawn.
-func standing_out() -> Array[Overlay]:
+func standing_out() -> Array[HouseFront.Laid]:
 	return _standing_out
 
 ## Whether no roof equipment stands on row `row` of the roof between `west` and `east`.
 func roof_is_free(row: int, west: float, east: float) -> bool:
 	for cell in _roof_units:
-		if cell.y == row and cell.x * TILE < east and (cell.x + 1) * TILE > west:
+		if cell.y == row and _west_of(cell.x) < east and _west_of(cell.x) + TILE > west:
 			return false
 	return true
+
+## Where column `col` begins: the last one is drawn back to the wall's end.
+func _west_of(col: int) -> float:
+	return minf(col * TILE, _width - TILE)

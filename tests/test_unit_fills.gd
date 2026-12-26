@@ -48,7 +48,7 @@ static func _by_cost(ids: Array[String]) -> Callable:
 ## `role` says otherwise: `"friction"` a quiet row, `"wall"` one whose field is too costly to walk
 ## through, `"lethal"` one that ends the day.
 static func _row(id: String, placement: Array[int], role := "scenery") -> EventDef:
-	var draft := EventDraft.new(id)
+	var draft := EventDraft.new(id, Lattices.game())
 	draft.ground(placement)
 	draft.drawn(1.0, 1)
 	match role:
@@ -81,7 +81,7 @@ static func _street_unit(x: int, day_seed: int) -> PlacementUnit:
 ## A unit of `ground` with one location in `view`, `x` blocks along, on the day seed `day_seed`.
 static func _unit_of(ground: PlacementGround.Kind, view: PlacementView.View, x: int,
 		day_seed: int) -> PlacementUnit:
-	var tiles := Rect2i(Vector2i(x * CityMap.period(), 0), Vector2i(8, Tuning.STREET_WIDTH))
+	var tiles := Rect2i(Vector2i(x * Lattices.up().period(), 0), Vector2i(8, Lattices.across().width()))
 	var kind := Location.Kind.SIDEWALK if ground == STREET else Location.Kind.OPEN
 	var location := Location.new(null, 0, tiles, Vector2(tiles.get_center()) * Tuning.TILE_SIZE,
 			view, true, kind, tiles)

@@ -1,0 +1,32 @@
+tools/test.sh --serial test_generator test_home_block test_blocks, on main with Tuning.BLOCK_SIZE 12 and j2_rows_rule.patch (streets of 6)
+-- test_blocks.gd                         28705 ms
+-- test_generator.gd                     136293 ms
+-- test_home_block.gd                     47344 ms
+145346 checks, 281 failures
+real	3m38.591s
+
+the failures by kind (numbers and seeds replaced by # and N):
+     80 FAIL  test_generator.gd: seed N: the wall in (..) is at one end of it
+     64 FAIL  test_generator.gd: seed N: the pieces still cover every BUILDING tile exactly once
+     40 FAIL  test_generator.gd: seed N: dead end (..) is walled # tiles deep (found #)
+     40 FAIL  test_generator.gd: seed N: block (..): the home's notch leaves three (got #)
+     40 FAIL  test_generator.gd: seed N: block (..): its buildings and holes make up the lot (# + # of #)
+     12 FAIL  test_generator.gd: seed N: building rects cover every BUILDING tile exactly once
+      1 FAIL  test_home_block.gd: lot [P: (..), S: (..)]: no roof furniture on either seed
+      1 FAIL  test_home_block.gd: both seeds build all three home-block buildings (# vs #)
+      1 FAIL  test_generator.gd: and neither size is filled by one traverse (#, #)
+      1 FAIL  test_generator.gd: and a zone is still not a whole meter in one traverse (#s of #s)
+      1 FAIL  test_generator.gd: a #x# calm zone costs about what the other two do per traverse of itself (# laps, against # and #)
+
+one of each kind, as printed:
+FAIL  test_generator.gd: seed 1000: the wall in (11, 1, 1) is at one end of it
+FAIL  test_generator.gd: seed 1000: the pieces still cover every BUILDING tile exactly once
+FAIL  test_generator.gd: seed 1000: dead end (11, 1, 1) is walled 2 tiles deep (found 4)
+FAIL  test_generator.gd: seed 1000: block (5, 5): the home's notch leaves three (got 1)
+FAIL  test_generator.gd: seed 1000: block (5, 5): its buildings and holes make up the lot (120 + 4 of 144)
+FAIL  test_generator.gd: seed 1000: building rects cover every BUILDING tile exactly once
+FAIL  test_home_block.gd: lot [P: (96, 96), S: (12, 10)]: no roof furniture on either seed
+FAIL  test_home_block.gd: both seeds build all three home-block buildings (1 vs 1)
+FAIL  test_generator.gd: and neither size is filled by one traverse (1.0, 0.8)
+FAIL  test_generator.gd: and a zone is still not a whole meter in one traverse (14.8s of 11.3s)
+FAIL  test_generator.gd: a 2x1 calm zone costs about what the other two do per traverse of itself (0.8 laps, against 1.0 and 0.8)

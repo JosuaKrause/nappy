@@ -34,6 +34,7 @@ func run(t: TestRunner) -> void:
 	_test_no_row_is_city_wide(t)
 	_test_the_sites_are_the_same_geometry_every_time(t)
 	_test_a_mast_never_reaches_the_doorstep_or_a_calm_interior(t)
+	_test_no_mast_is_offered_a_tile_a_fixture_stands_on(t)
 	_test_a_door_a_recipe_stands_is_a_point_a_mast_keeps_clear_of(t)
 	_test_the_field_is_zero_outside_its_reach_and_falls_off_inside_it(t)
 	_build_manager(t)
@@ -70,7 +71,7 @@ func _start(with_the_announcement := false) -> void:
 ## that no longer exists: `Object.get()` is the dynamic accessor, and it answers `null` for a
 ## property nobody declared rather than raising the parse error a static `def.city_wide` would.
 func _test_no_row_is_city_wide(t: TestRunner) -> void:
-	t.check(EventDraft.new("").build().get("city_wide") == null,
+	t.check(EventDraft.new("", Lattices.game()).build().get("city_wide") == null,
 			"EventDef carries no city_wide field any more")
 	var loudspeaker := Shipped.rows().by_id("loudspeaker")
 	var curfew := Shipped.rows().by_id("curfew_announce")
@@ -101,7 +102,7 @@ func _test_a_mast_never_reaches_the_doorstep_or_a_calm_interior(t: TestRunner) -
 		var reach := Shipped.rows().by_id("loudspeaker").heard_within()
 		var doorstep := map.doorstep_world_position()
 		var home := map.home_world_position()
-		var home_margin := MastSites.MAST_HOME_STREET_MARGIN * float(CityMap.period()) * Tuning.TILE_SIZE
+		var home_margin := MastSites.MAST_HOME_STREET_MARGIN * Lattices.game().longest_period_px()
 		for site in MastSites.compute(Shipped.rows(), map):
 			checked += 1
 			var tile_type := map.tile_at(map.world_to_tile(site.foot()))
@@ -131,6 +132,24 @@ func _test_a_mast_never_reaches_the_doorstep_or_a_calm_interior(t: TestRunner) -
 						% [seed_value, site.id(), block])
 	t.check(checked == Tuning.MAST_COUNT * SITE_SEEDS.size(),
 			"and every mast on every seed was actually checked (%d)" % checked)
+
+## **No mast is offered the tile of a tree's pit or of a crossing's lamp** (`CityFixtures.refused_tiles()`):
+## of every lamp's corner, the lamp's own tile is refused, while on many of them the tile beside it on the
+## same corner is a place a mast may stand, so what refuses the first is the lamp.
+func _test_no_mast_is_offered_a_tile_a_fixture_stands_on(t: TestRunner) -> void:
+	var rows := Shipped.rows()
+	var points := MastSites.possible_door_points(_map)
+	var offered := 0
+	var beside := 0
+	for lamp in _map.fixtures().of_kind(Fixture.Kind.STREET_LAMP):
+		if MastSites.is_eligible(rows, _map.tile_to_world(lamp.tile()), _map, points):
+			offered += 1
+		var middle := _map.lattice().box_middle(_map.lattice().junction_at(lamp.tile()))
+		var outward := Vector2i(1 if lamp.tile().x > middle.x else -1, 0)
+		if MastSites.is_eligible(rows, _map.tile_to_world(lamp.tile() + outward), _map, points):
+			beside += 1
+	t.check(offered == 0, "no lamp's tile is offered a mast (%d are)" % offered)
+	t.check(beside > 0, "the tile beside a lamp's is offered at some crossings (%d)" % beside)
 
 ## The street door a recipe's `setup.gates` stands is the one the day's own plan stands
 ## (`RegionPlanner.stand_door()`), at the points `MastSites` keeps a mast's field clear of: so a

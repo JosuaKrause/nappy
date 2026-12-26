@@ -1,0 +1,157 @@
+{
+ "car": {
+  "1.00": {
+   "wide": 24.6,
+   "long": 46.6,
+   "wide as seen on a street from west to east": 15.8,
+   "left of the lane, and between two that meet": 7.4,
+   "between it and one at the curb": 5.7
+  },
+  "1.25": {
+   "wide": 30.8,
+   "long": 58.2,
+   "wide as seen on a street from west to east": 19.8,
+   "left of the lane, and between two that meet": 1.2,
+   "between it and one at the curb": 2.6
+  },
+  "1.90": {
+   "wide": 46.7,
+   "long": 88.5,
+   "wide as seen on a street from west to east": 30.1,
+   "left of the lane, and between two that meet": -14.7,
+   "between it and one at the curb": -5.4
+  }
+ },
+ "police_car": {
+  "1.00": {
+   "wide": 24.6,
+   "long": 43.6,
+   "wide as seen on a street from west to east": 15.8,
+   "left of the lane, and between two that meet": 7.4,
+   "between it and one at the curb": 5.7
+  },
+  "1.25": {
+   "wide": 30.8,
+   "long": 54.5,
+   "wide as seen on a street from west to east": 19.8,
+   "left of the lane, and between two that meet": 1.2,
+   "between it and one at the curb": 2.6
+  },
+  "1.90": {
+   "wide": 46.7,
+   "long": 82.8,
+   "wide as seen on a street from west to east": 30.1,
+   "left of the lane, and between two that meet": -14.7,
+   "between it and one at the curb": -5.4
+  }
+ },
+ "delivery_van": {
+  "1.00": {
+   "wide": 26.4,
+   "long": 45.2,
+   "wide as seen on a street from west to east": 17.0,
+   "left of the lane, and between two that meet": 5.6,
+   "between it and one at the curb": 4.8,
+   "from it to the house, at the curb": 35.6
+  },
+  "1.25": {
+   "wide": 33.0,
+   "long": 56.5,
+   "wide as seen on a street from west to east": 21.2,
+   "left of the lane, and between two that meet": -1.0,
+   "between it and one at the curb": 1.5,
+   "from it to the house, at the curb": 29.0
+  },
+  "1.90": {
+   "wide": 50.2,
+   "long": 85.9,
+   "wide as seen on a street from west to east": 32.3,
+   "left of the lane, and between two that meet": -18.2,
+   "between it and one at the curb": -7.1,
+   "from it to the house, at the curb": 11.8
+  }
+ },
+ "delivery_truck": {
+  "1.00": {
+   "wide": 26.4,
+   "long": 45.2,
+   "wide as seen on a street from west to east": 17.0,
+   "from it to the house, at the curb": 35.6
+  },
+  "1.25": {
+   "wide": 33.0,
+   "long": 56.5,
+   "wide as seen on a street from west to east": 21.2,
+   "from it to the house, at the curb": 29.0
+  },
+  "1.90": {
+   "wide": 50.2,
+   "long": 85.9,
+   "wide as seen on a street from west to east": 32.3,
+   "from it to the house, at the curb": 11.8
+  }
+ },
+ "fire_truck": {
+  "1.00": {
+   "wide": 28.0,
+   "long": 58.6,
+   "wide as seen on a street from west to east": 18.0,
+   "left of the lane, and between two that meet": 4.0,
+   "between it and one at the curb": 4.0
+  },
+  "1.25": {
+   "wide": 35.0,
+   "long": 73.2,
+   "wide as seen on a street from west to east": 22.5,
+   "left of the lane, and between two that meet": -3.0,
+   "between it and one at the curb": 0.5
+  },
+  "1.90": {
+   "wide": 53.2,
+   "long": 111.3,
+   "wide as seen on a street from west to east": 34.2,
+   "left of the lane, and between two that meet": -21.2,
+   "between it and one at the curb": -8.6
+  }
+ },
+ "ice_cream_van": {
+  "1.00": {
+   "wide": 26.0,
+   "long": 44.8,
+   "wide as seen on a street from west to east": 16.7,
+   "from it to the house, at the curb": 36.0
+  },
+  "1.25": {
+   "wide": 32.5,
+   "long": 56.0,
+   "wide as seen on a street from west to east": 20.9,
+   "from it to the house, at the curb": 29.5
+  },
+  "1.90": {
+   "wide": 49.4,
+   "long": 85.1,
+   "wide as seen on a street from west to east": 31.8,
+   "from it to the house, at the curb": 12.6
+  }
+ },
+ "repair_van": {
+  "1.00": {
+   "wide": 42.8,
+   "long": 47.0,
+   "wide as seen on a street from west to east": 27.5,
+   "from it to the house, at the curb": 19.2
+  },
+  "1.25": {
+   "wide": 53.5,
+   "long": 58.8,
+   "wide as seen on a street from west to east": 34.4,
+   "from it to the house, at the curb": 8.5
+  },
+  "1.90": {
+   "wide": 81.3,
+   "long": 89.3,
+   "wide as seen on a street from west to east": 52.3,
+   "from it to the house, at the curb": -19.3
+  }
+ }
+}

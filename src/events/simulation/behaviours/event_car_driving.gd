@@ -47,17 +47,22 @@ extends EventBehaviour
 ##   standing behind a car driving away from her into one standing in front of it, struck with none
 ##   of the warning she is owed (minty-hedgehog).
 ## - **A car that has stood drives on only once she is out of its way**: on its route it goes on
-##   standing while she is in its lane within its warning, so it never pulls away into her; one that
+##   standing while its way touches her within its warning, or she walks into it (`WayPastHer.may_set_off()`), so it never
+##   pulls away into her; one that
 ##   stood for its men goes on standing while she is in its lane within the radius it stopped for
 ##   her at, which can reach past its warning (`stand_for_her()`).
-## - **It gives way where the crowd's cars do** (`_room_to_its_line()`): short of a zebra she is
-##   waiting at on a street whose traffic gives way, and at a red light. A step past that line is
+## - **It gives way where the crowd's cars do** (`_room_to_its_line()`): for her at a crosswalk its way goes over, by the
+##   crowd's own answer (`WayPastHer`), and at a red light. A step past that line is
 ##   refused and the car stands, so the zebra stays the safe way over and the light the main road's
 ##   contract.
 ##
-## **The give-way is the crowd's cars' own** (`GiveWay`, the world's street rules): the junction
-## box, the red light, the zebra and its exemption for the main road are asked of it, and what is
+## **The give-way is the crowd's cars' own** (`GiveWay`, the world's street rules, and `WayPastHer`): the junction
+## box, the red light and what she means to its way are asked of them, and what is
 ## the event car's alone stays here, the refusal of a step past the line.
+##
+## **It goes past somebody at the curb as the crowd's cars do** (`EventCarBerth`), one at its real size: over toward the
+## middle by what leaves her clear (`LaneBerth.beside()`), and at the crowd's crawl where she could step into
+## its side (`WayPastHer.of()`), so it never stands there for as long as she does.
 ##
 ## **It saves nothing across a stream-out**: whether it stands is decided again every step, and a
 ## car comes into the world standing, streamed back in as when it is first made.
@@ -75,6 +80,10 @@ const PATROL_STRIKE_LEAD := 0.1
 ## hair short of the contact her own collision already rests at rather than on it.
 const DRIVEN_CLEARANCE := 0.5
 
+## How long before its turn a long vehicle is to be on its lane's line again, in px: more than it takes to steer back from as
+## far over as it may be (`LaneBerth.beside()`).
+const BACK_ON_ITS_LINE_WITHIN := 72.0
+
 ## Whether the car is standing: its last step's movement was taken back — it would have put the
 ## body into her, turned her into its path, or crossed a stop line it gives way at — or, on its
 ## route, she is still in its lane within its warning. **A car is made standing**, so it drives
@@ -91,9 +100,23 @@ var _travelled := 0.0
 var _gait_phase := 0.0
 var _was := INF
 var _line := INF
+## What she means to it on its way, and where it was asked (`_asks_its_way()`).
+var _past_her := WayPastHer.new()
+var _asked_at := Vector2.ZERO
 var _left := INF
 var _warning := 0.0
 var _known := false
+## When it could touch her (`VehicleTouch`), of its row's ground; null for a row with none.
+var _touch: VehicleTouch
+## How it goes past her at the curb; null for one whose picture is not at its real size yet.
+var _berth: EventCarBerth = null
+## Whether it turns as a long vehicle does (`LongTurn`).
+var _is_long := false
+## What it knows of the crowd's cars, for one that keeps behind them and takes a junction whole (`RoadShare`): the long
+## one. Null for one that keeps its course among them.
+var _share: RoadShare = null
+## How far it may go before it is in one of them.
+var _room_behind_a_car := INF
 var _ahead_before := false
 var _was_leaving := false
 ## How far past the touch, in px, a car that stood for its men goes on standing while she is in its
@@ -136,6 +159,14 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, cours
 	_investigation = investigation
 	_move = move
 	_lights = lights
+	_touch = VehicleTouch.new(row.vehicle_ground()) if row.vehicle_ground() != null else null
+	if row.drives_at_its_real_size() and route != null:
+		_berth = EventCarBerth.new()
+		route.keep_over_by(_berth)
+		if map.has_street_lattice() and LongTurn.is_for(row.vehicle_ground()):
+			_is_long = true
+			_share = map.road_share()
+			route.pull_its_back_by(TrailingBack.new(map.lattice().ground_rule().drawn()))
 
 ## **Stands it for her while she is in its lane within `within` px ahead**: a car that stood for its
 ## men (`EventInvestigation`), which pulls away only once she is out of its way. `within` is the
@@ -154,13 +185,21 @@ func note_the_pose() -> void:
 	_travelled = _figure.travelled()
 	_gait_phase = _figure.gait_phase()
 	_was = gap_to_her(at, _heading_was)
-	_line = _room_to_its_line(at, _heading_was)
 	# Never further than the end of a route it stops at (`route_left()`): it never stands for her,
 	# nor turns onto her, where it cannot reach her.
 	_left = route_left(_travelled)
-	_warning = short_of_its_stop(PATROL_STRIKE_LEAD + Tuning.CAR_HORN_TIME, _left)
 	_known = _where.at() != Vector2.INF
+	_warning = short_of_its_stop(_warns_for(_where.at()), _left) if _known else 0.0
 	_ahead_before = _known and meets_her(at, _heading_was, _where.at(), _warning)
+	if _berth != null:
+		_berth.note()
+		_berth.keep(_berth_for_her(at))
+	_past_her = _asks_its_way(at)
+	_room_behind_a_car = _asks_for_room(at)
+	if _berth != null:
+		_berth.go_at(minf(_past_her.pace(), _pace_behind_a_car()))
+	_line = minf(_room_to_its_line(at, _heading_was), _room_behind_a_car)
+	_asked_at = at
 	_was_leaving = _figure.is_on_its_way_out()
 
 ## **Checks the pose its event's tick proposed** (`MoveProposal.steps_to()`, the event's own
@@ -179,16 +218,17 @@ func check(ends_its_route: bool) -> bool:
 	var on_its_route := drives_its_route() and not ends_its_route
 	var now := gap_to_her(to, departing)
 	var into_her := now < DRIVEN_CLEARANCE and now < _was - 0.001
-	var in_its_way := _standing and on_its_route \
-			and (_ahead_before or _stood_for_her_ahead(at))
+	var in_its_way := on_its_route and _stands_on_for_her(at)
 	var turns_onto_her := on_its_route and _known and not _ahead_before \
 			and not departing.is_equal_approx(_heading_was) \
 			and meets_her(to, departing, _where.at(), _warning)
 	var past_its_line := on_its_route and _line < INF \
 			and (to - at).dot(_heading_was) > maxf(_line, 0.0) + 0.001
 	if not (into_her or in_its_way or turns_onto_her or past_its_line):
-		_standing = false
-		_stands_for_her_within = 0.0
+		# One that stands and has no pace proposes no step that could be refused, and stands on.
+		_standing = _standing and to == at and departing == _heading_was
+		if not _standing:
+			_stands_for_her_within = 0.0
 		return true
 	_move.step_to(at)
 	var facing := _heading_was
@@ -199,11 +239,18 @@ func check(ends_its_route: bool) -> bool:
 			and gap_to_her(at, departing) >= minf(_was, DRIVEN_CLEARANCE) - 0.001:
 		facing = departing
 	_figure.take_back_its_step(facing, _travelled, _gait_phase)
+	if _berth != null:
+		_berth.take_back()
 	var strikes_her := into_her and on_its_route and not _standing and not turns_onto_her \
 			and not past_its_line and meets_her(at, _heading_was, _where.at(),
 					short_of_its_stop(PATROL_STRIKE_LEAD, _left))
 	_standing = not strikes_her
 	return false
+
+## Whether it stands at `at` and does not set off for her: its way touches her (`WayPastHer.may_set_off()`), she is in its
+## lane ahead within the radius it stopped for her at, or she is so near before its nose that it would strike her.
+func _stands_on_for_her(at: Vector2) -> bool:
+	return _standing and (not _past_her.may_set_off() or _stood_for_her_ahead(at) or _would_strike_her_at_once(at))
 
 ## Whether she is in its lane ahead of it at `at`, within the radius it stopped for her at, when it
 ## stood for its men (`stand_for_her()`): asked as the step is checked, since the stop for her can
@@ -213,6 +260,12 @@ func _stood_for_her_ahead(at: Vector2) -> bool:
 		return false
 	return meets_her(at, _heading_was, _where.at(),
 			short_of_its_stop(_stands_for_her_within / _course.speed(), _left))
+
+## Whether she is so near before its nose that it would strike her as it sets off: within twice its strike's lead, since it
+## creeps on while she still walks out of its way. One that is over for her at the curb steers back as it sets off, so its
+## way may leave her clear where its nose still points at her.
+func _would_strike_her_at_once(at: Vector2) -> bool:
+	return _known and meets_her(at, _heading_was, _where.at(), short_of_its_stop(PATROL_STRIKE_LEAD * 2.0, _left))
 
 ## **Whether it strikes her at `her` now**: driving, with her in front of its nose on the carriageway
 ## within `PATROL_STRIKE_LEAD` of its travel past the touch, short of the end of a route it
@@ -232,7 +285,7 @@ func will_strike(her: Vector2) -> bool:
 	var at := _figure.place()
 	var heading := _figure.heading()
 	var horizon := speed * Tuning.EXPECTED_IMPACT_HORIZON
-	var line := _room_to_its_line(at, heading)
+	var line := _left_to_its_line()
 	if line < INF:
 		horizon = minf(horizon, maxf(line, 0.0))
 	var left := route_left(_figure.travelled())
@@ -245,76 +298,168 @@ func will_strike(her: Vector2) -> bool:
 			return true
 	return false
 
-## **How far the car's centre may still go before the line it gives way at**, the crowd car's own
-## two lines: `INF` when there is none ahead, or once its nose is past it (the crowd's commit rule —
-## a car that has reached the paint clears it rather than stopping on it).
+## **How far the car's centre may still go before it stands for a light or for her**, asked once a step at the pose before
+## it (`note_the_pose()`): `INF` when nothing holds it, or once its nose is past the junction's line, which it then clears.
 ##
-## - **A red light**, at a signalled junction ahead whose arm is not green
-##   (`TrafficSignals.green_for()`; amber is not green, as it is not for a crowd car): the nose stops
-##   `Tuning.CAR_STOP_LINE_SETBACK` short of the junction box, where `Crowd._give_way_at_junctions()`
-##   holds the crowd's cars.
-## - **A zebra she is waiting at**, on a street whose traffic gives way (not the main road, whose
-##   crossings the light keeps), within `Tuning.CAR_ZEBRA_SIGHT` ahead, her within half a street of
-##   the car's line and `GiveWay.CAR_ZEBRA_WAIT_RADIUS` along of the paint: the centre stops
-##   `CAR_STOP_LINE_SETBACK` short of the paint's near edge (`GiveWay.stop_line()`, the crowd car's
-##   own line) — **unless the zebra is on the far side of the junction box ahead**, where that
-##   line would stand it inside the box: then it holds at the box's entry line, as at a red light,
-##   and that is decided from `Tuning.CAR_JUNCTION_SIGHT` short of the box, wherever she waits along
-##   that zebra, rather than from the zebra's own sight circle.
+## - **At the box's entry line**, `_stands_short_by()` short of the junction ahead, where
+##   `Crowd._give_way_at_junctions()` holds the crowd's cars: a red light (amber is not green), and her on ground its way
+##   goes over (`WayPastHer.holds_before_the_junction()`), round whichever corner its route takes. That is decided from
+##   `Tuning.CAR_JUNCTION_SIGHT` short of the box, since nothing enters a box it cannot leave: the crowd's cars on the
+##   crossing street stop short of a standing event car in their lane.
+## - **Where it is**, where she could touch it before it stood (`WayPastHer.pace()`), and short of the ground she walks over
+##   on its way (`WayPastHer.room()`).
 ##
-## Only on its route and along a street's own axis, which is every route a patrol drives, and only
-## on a map laid out on the street lattice (`WorldMap.has_street_lattice()`).
+## The light and the line only along a street's own axis, and all of it only on a map laid out on the street lattice
+## (`WorldMap.has_street_lattice()`).
 func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 	if not _map.has_street_lattice() or not drives_its_route():
 		return INF
+	var room := 0.0 if _past_her.pace() <= 0.0 else _past_her.room()
 	var vertical := absf(heading.y) > absf(heading.x)
 	if absf(heading.y if vertical else heading.x) < 0.99:
-		return INF
+		return room
 	var direction := signf(heading.y if vertical else heading.x)
 	var along := at.y if vertical else at.x
-	var cross := at.x if vertical else at.y
-	var nose := _row.ground_shape().reach()
-	var room := INF
-	# The junction box this car is coming to: the crossing street's whole corridor, its zebras
-	# included. `to_the_box` is from the nose to its near edge.
-	var index := GiveWay.box_index(along, direction)
-	var near := GiveWay.box_near_edge(index, direction)
-	var to_the_box := GiveWay.distance_to_box(along, direction, nose)
-	var box_line := GiveWay.stop_line(to_the_box)
-	var within_sight_of_the_box := to_the_box >= 0.0 and to_the_box <= Tuning.CAR_JUNCTION_SIGHT
-	# The red light.
-	if within_sight_of_the_box:
-		var corridor := CityMap.junction_index(floori(cross / float(Tuning.TILE_SIZE)))
-		if GiveWay.is_red(_lights, GiveWay.junction_at(index, corridor, vertical), vertical):
-			room = minf(room, box_line)
-	var gives_way := GiveWay.owes_her_way(_map, vertical, at, _where.at())
-	# **The zebra on the far side of the box ahead is decided at the box's entry line**, wherever
-	# she is along it rather than within a sight circle: decided any later, the nose is already in
-	# the box and the car would stand there, short of that zebra — and nothing enters a box it
-	# cannot leave (the **crowd-traffic** skill): the crowd's cars on the crossing street stop short of a
-	# standing event car in their lane, so a car standing in the box holds that street up.
-	# So from `CAR_JUNCTION_SIGHT` out, with her waiting at either tile of that zebra, it holds at the
-	# box's entry line, where a red light stops it.
-	if gives_way and within_sight_of_the_box \
-			and GiveWay.waits_past_the_box(_map, index, direction, cross, vertical,
-					_where.at()):
-		room = minf(room, box_line)
-	# The zebra she is waiting at.
-	if gives_way and at.distance_to(_where.at()) <= Tuning.CAR_ZEBRA_SIGHT:
-		var edge := GiveWay.zebra_edge_ahead(_map, at, vertical, direction, _where.at())
-		if edge < INF:
-			var to_the_paint := (edge - along) * direction
-			# A zebra on the far side of the box ahead would stand the car inside the box, where the
-			# crossing traffic stops short of it and waits (`CarStrategy.road_before_a_figure()`), so
-			# the crossing street is held up for as long as she waits; it holds at the box's entry
-			# line instead. A car whose nose is already in the box has committed, and stands short
-			# of the paint: driving on out of the box would take a driving car over the zebra she
-			# waits at, which is a strike if she walks out in front of it (`strikes()`).
-			if to_the_box >= 0.0 and GiveWay.lies_past_the_box(edge, near, direction):
-				room = minf(room, box_line)
-			elif to_the_paint - nose >= 0.0:
-				room = minf(room, GiveWay.stop_line(to_the_paint))
+	var crossing := _map.lattice().cross_streets(vertical)
+	# From the nose to the near edge of the box this car comes to: the crossing street's whole corridor, its zebras included.
+	var to_the_box := GiveWay.distance_to_box(crossing, along, direction, _row.vehicle_ground().half_length(vertical))
+	if to_the_box < 0.0 or to_the_box > Tuning.CAR_JUNCTION_SIGHT:
+		return room
+	var box := GiveWay.junction_at(GiveWay.box_index(crossing, along, direction),
+			_map.lattice().streets(vertical).index_at_px(at.x if vertical else at.y), vertical)
+	if GiveWay.is_red(_lights, box, vertical) or _past_her.holds_before_the_junction() or _finds_a_car_in(box, vertical, to_the_box):
+		room = minf(room, GiveWay.stop_line(to_the_box, _stands_short_by()))
 	return room
+
+# --------------------------------------------------------------------------- among the crowd's cars ---
+
+## How far it may drive on its way before it is in one of the crowd's cars, less the few px it keeps from it, and the
+## junctions it takes for itself: each its body is in, and the next on its way from as far off as the crowd's cars need to be out
+## of it, once no car of theirs is in its lane before it and neither the light nor she holds it at the line. Until then those before
+## it have the next one, and the one after that on either way (`_clears_its_way()`). **One she stands still, or that does not
+## set off for her, has no junction ahead of it**, takes none and clears none, and comes over nobody's road, however long she
+## is there: the crossing streets drive on. `INF` for a car that keeps its course among them.
+func _asks_for_room(at: Vector2) -> float:
+	if _share == null or _route == null or not drives_its_route():
+		return INF
+	var ground := _row.vehicle_ground()
+	var street := _map.lattice().widest_street_px()
+	var clears_in := (street + 2.0 * VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_length(false)) / Tuning.CAR_SPEED.x
+	var from := clears_in * _course.speed()
+	var way := _route.its_way(at, minf(from + street, _left), 0.0)
+	_share.asks(RoadShare.Car.new(at, _heading_was, ground.half_extents(_heading_was)), way)
+	var room := _share.room_along(way, from + street)
+	for end: float in [-1.0, 0.0, 1.0]:
+		var box := _map.lattice().junction_at(_map.world_to_tile(at + _heading_was * ground.half_extents(_heading_was).x * end))
+		if box.x >= 0:
+			_share.takes(box)
+	var is_held_by_her := _past_her.pace() <= 0.0 or _stands_on_for_her(at)
+	var is_held := false
+	var vertical := absf(_heading_was.y) > absf(_heading_was.x)
+	if absf(_heading_was.y if vertical else _heading_was.x) > 0.99:
+		var direction := signf(_heading_was.y if vertical else _heading_was.x)
+		var along := at.y if vertical else at.x
+		var crossing := _map.lattice().cross_streets(vertical)
+		var to_the_box := GiveWay.distance_to_box(crossing, along, direction, ground.half_length(vertical))
+		var box := GiveWay.junction_at(GiveWay.box_index(crossing, along, direction),
+				_map.lattice().streets(vertical).index_at_px(at.x if vertical else at.y), vertical)
+		var is_red := GiveWay.is_red(_lights, box, vertical)
+		is_held = to_the_box >= 0.0 and (is_red and to_the_box < Tuning.CAR_JUNCTION_SIGHT or _past_her.holds_before_the_junction())
+		# One past where it stops matters only for a queue that stands back from it into its way.
+		if to_the_box >= 0.0 and to_the_box < from and (to_the_box < _left or room < INF) and not is_red and not is_held_by_her:
+			if to_the_box < minf(room, _left) and not _past_her.holds_before_the_junction():
+				_share.takes(box)
+			_clears_its_way(box, _heading_was.round(), way)
+	_share.is_held(is_held or is_held_by_her)
+	return room - CarStrategy.FIGURE_SETBACK
+
+## The cars before it go first: at `box`, the next it comes to driving along `heading`, at the one after it straight on, where
+## their queue stands, and at the first one on the street its `way` turns into.
+func _clears_its_way(box: Vector2i, heading: Vector2, way: DrivenWay) -> void:
+	_share.clears(box, heading)
+	_share.clears(box + Vector2i(heading), heading)
+	if way.turns_after() < INF:
+		var out := way.pieces()[-1].heading()
+		if maxf(absf(out.x), absf(out.y)) > 0.99:
+			_share.clears(box + Vector2i(out.round()), out.round())
+
+## Whether a car of the crowd is in its way in `box`, `to_the_box` px ahead, which it comes to `vertical` or not: any car
+## where it turns there, one of the crossing street's where it goes straight on.
+func _finds_a_car_in(box: Vector2i, vertical: bool, to_the_box: float) -> bool:
+	if _share == null:
+		return false
+	var turns := _route.its_way(_move.stands_at(), to_the_box + _map.lattice().widest_street_px(), 0.0).turns_after() < INF
+	return _share.is_in_the_way_in(box, vertical, turns)
+
+## The fastest it may go and still stand behind the car before it.
+func _pace_behind_a_car() -> float:
+	return INF if _room_behind_a_car == INF else sqrt(2.0 * Tuning.CAR_BRAKE * maxf(0.0, _room_behind_a_car))
+
+## How far short of the box's entry line its nose stands: the crowd's cars' own (`Tuning.CAR_STOP_LINE_SPARE`) for one
+## at its real size.
+func _stands_short_by() -> float:
+	return Tuning.CAR_STOP_LINE_SPARE if _row.drives_at_its_real_size() else Tuning.CAR_STOP_LINE_SETBACK
+
+## **What she means to it on the way it will drive from `at`** (`WayPastHer`), the crowd's own question and answer: asked
+## only on its route, since one that is leaving or stands for its men cannot end the day. One that stands is asked too
+## whether it sets off, within its warning's reach (`_warning`), however far a fast one's is.
+func _asks_its_way(at: Vector2) -> WayPastHer:
+	if _touch == null or _route == null or not _known or not drives_its_route():
+		return WayPastHer.new()
+	var her := _where.ground()
+	var street := _map.lattice().widest_street_px() if _map.has_street_lattice() else 0.0
+	var half := _touch.reach()
+	var sees := Tuning.CAR_JUNCTION_SIGHT + street + GiveWay.CAR_ZEBRA_WAIT_RADIUS + half
+	var answer := WayPastHer.new()
+	if not _touch.is_out_of_reach(at, her, sees + GiveWay.CAR_ZEBRA_WAIT_RADIUS, 0.0):
+		var notices_in := _course.speed() * WayPastHer.NOTICES_WITHIN
+		var brakes := WayPastHer.StandsAtOnce.new(notices_in) if _berth == null else WayPastHer.StandsAtOnce.new(notices_in,
+				CarStrategy.CAR_ZEBRA_APPROACH_BRAKE, CarStrategy.CRAWLS_AT)
+		answer = WayPastHer.of(_route.its_way(at, sees, street + half), brakes, her, _where.going(), _where.crossings())
+	var warns := _course.speed() * _warning
+	if _standing and not _touch.is_out_of_reach(at, her, warns, _where.going().length() * VehicleTouch.SEES_HER_COME):
+		answer.ask_to_set_off(_route.its_way(at, warns, street + half), her, _where.going(), warns)
+	return answer
+
+## How far over it keeps for her at the curb of a street its way goes along, from `at` on: the first stretch of its route
+## that is beside her says it, round a corner too, so it comes out of its turn as far over as it is to be.
+func _berth_for_her(at: Vector2) -> float:
+	if not _known or not _map.has_street_lattice() or not drives_its_route():
+		return 0.0
+	# As far as its warning reaches at the least, or a fast one that stands would find no way past her and never set off.
+	var sees := maxf(Tuning.CAR_JUNCTION_SIGHT + _map.lattice().widest_street_px(), _course.speed() * _warning)
+	if at.distance_to(_where.at()) > sees + _touch.reach() + _where.ground().reach():
+		return 0.0
+	var way := _route.its_way(at, sees, 0.0)
+	# A long vehicle's turn takes the whole road and leaves none to keep over in, so it comes to it on its lane's line.
+	if _is_long and way.turns_after() < BACK_ON_ITS_LINE_WITHIN:
+		return 0.0
+	for piece in way.pieces():
+		if _is_long and piece.begins_after() >= way.turns_after():
+			return 0.0
+		var heading := piece.heading()
+		if maxf(absf(heading.x), absf(heading.y)) < 0.99:
+			continue
+		var up := absf(heading.y) > absf(heading.x)
+		var street := _map.lattice().streets(up)
+		var from := piece.place(0.0)
+		var lane := CrowdLanes.road_lane(street, heading.y if up else heading.x)
+		# The lane it is in, which one that paces before a door goes back in against the traffic.
+		for offset in street.road_lanes():
+			if street.lane(offset).holds(street.into_px(from.x if up else from.y)):
+				lane = offset
+		var line := CrowdLanes.lane_centre(street, street.index_at_px(from.x if up else from.y), lane)
+		var by := LaneBerth.beside(_where.ground(), _row.vehicle_ground(), street.lane(lane), up, line, from, heading, piece.length(),
+				_where.going())
+		if by > 0.0:
+			_berth.lies_in_its_lane(heading, lane != CrowdLanes.road_lane(street, heading.y if up else heading.x))
+			return by
+	return 0.0
+
+## What is left of the line of this step (`_line`) from where the car is now: its warning and its strike read the one
+## answer of the pose before the step.
+func _left_to_its_line() -> float:
+	return INF if _line == INF else _line - _asked_at.distance_to(_figure.place())
 
 ## `seconds` of the car's travel past the touch, cut to what it can cover before the line it gives
 ## way at (`_room_to_its_line()`) and before the end of a route it stops at (`route_left()`): a
@@ -322,7 +467,7 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 ## her nor reads as lethal to her, since it never reaches her.
 func short_of_its_line(seconds: float) -> float:
 	var cut := short_of_its_stop(seconds, route_left(_figure.travelled()))
-	var line := _room_to_its_line(_figure.place(), _figure.heading())
+	var line := _left_to_its_line()
 	if line == INF or _course.speed() <= 0.0:
 		return cut
 	return minf(cut, PATROL_STRIKE_LEAD + maxf(line, 0.0) / _course.speed())
@@ -349,6 +494,10 @@ func short_of_its_stop(seconds: float, left: float) -> float:
 ## (`Figure.turn_its_body_to()`, which turns nothing before the body is down). A capsule turns; a
 ## point would not need to.
 func turn_the_body() -> void:
+	if _row.drives_at_its_real_size():
+		_figure.lay_its_body_on(_row.vehicle_ground(), _figure.solid_axis())
+		_move.use_a_long_body(_row.vehicle_ground().half_extents(_figure.solid_axis()), _figure.solid_axis())
+		return
 	if _row.ground_shape() == null or _row.ground_shape().spine_half_length() <= 0.0:
 		return
 	_figure.turn_its_body_to(_figure.solid_axis().angle() - PI * 0.5)
@@ -357,17 +506,12 @@ func turn_the_body() -> void:
 ## `heading`: the smaller gap, negative where they would overlap, `INF` for anything that does not
 ## drive or with nobody told where she is.
 func gap_to_her(at: Vector2, heading: Vector2) -> float:
-	if _row.ground_shape() == null or _where.at() == Vector2.INF:
+	if _touch == null or _where.at() == Vector2.INF:
 		return INF
-	var gap := _gap_to(at, heading, _where.at(), Tuning.PLAYER_BODY_RADIUS)
-	if _where.pram_at() != Vector2.INF:
-		gap = minf(gap, _gap_to(at, heading, _where.pram_at(), Stroller.PRAM_BODY_RADIUS))
-	return gap
-
-func _gap_to(at: Vector2, heading: Vector2, centre: Vector2, radius: float) -> float:
-	var local := (centre - at).rotated(-heading.angle())
-	var shape := _row.ground_shape()
-	return shape.distance_to_spine(local) - shape.rounding_radius() - radius
+	# The corners of a long one come up to 15 px further in a turn than the rectangle `VehicleThere.gap()` takes it for.
+	if _is_long and absf(heading.x) > 0.01 and absf(heading.y) > 0.01:
+		return _touch.gap_in_a_turn(at, heading, _where.ground())
+	return _touch.there(at, heading).gap(_where.ground())
 
 ## Whether this car is driving right now: the one state its warning and its strike are live in. On
 ## its route (`drives_its_route()`) and not standing (`_standing`).
@@ -400,11 +544,13 @@ func drives_its_route() -> bool:
 func _in_front(at: Vector2, heading: Vector2, centre: Vector2, radius: float,
 		seconds: float) -> bool:
 	var local := (centre - at).rotated(-heading.angle())
-	var nose := _row.ground_shape().spine_half_length()
-	var rounding := _row.ground_shape().rounding_radius()
+	var ground := _row.vehicle_ground()
+	var nose := ground.core_extents(heading).x
+	var rounding := ground.half_extents(heading).y
+	var past := ground.half_extents(heading).x
 	if local.x <= nose or absf(local.y) > rounding + radius:
 		return false
-	return local.x <= nose + rounding + radius + _course.speed() * seconds
+	return local.x <= past + radius + _course.speed() * seconds
 
 ## Whether her body or her pram, with her at `her`, is in front of a car at `at` facing `heading`
 ## within `seconds` of its travel past the touch, **with her on the carriageway** — the crowd car's
@@ -426,12 +572,17 @@ func _on_the_carriageway(at: Vector2) -> bool:
 	return _map.is_carriageway(_map.world_to_tile(at))
 
 ## **The car's warning, a horn said with the mark over her head**: true while it drives at her where
-## she stands on the carriageway, within `Tuning.CAR_HORN_TIME` of its travel of the strike — so the
-## warning comes that long before the strike whatever the car's speed, the crowd car's contract
-## (`tests/test_tuning_fairness.gd`'s traffic check, which holds it against walking off the carriageway with the
-## doubled margin). `WarningBoard.warn_about_the_ground_she_is_on()` raises the mark from it. Not
+## she stands on the carriageway, the horn of the road she is on (`Tuning.car_horn_time()`) or less from
+## the strike, in seconds of its travel — so the warning comes that long before the strike whatever the
+## car's speed, the crowd car's contract (`tests/test_tuning_fairness.gd`'s traffic check, which holds it
+## against walking off the carriageway with the doubled margin). `WarningBoard.warn_about_the_ground_she_is_on()` raises the mark from it. Not
 ## while a line it gives way at, or the end of a route it parks at, stands between them
 ## (`short_of_its_line()`): it will stop there.
 func closes_on(her: Vector2) -> bool:
 	return _is_driving() and meets_her(_figure.place(), _figure.heading(), her,
-			short_of_its_line(PATROL_STRIKE_LEAD + Tuning.CAR_HORN_TIME))
+			short_of_its_line(_warns_for(her)))
+
+## How long before the touch it warns somebody at `her`, in seconds of its travel: the horn of the road
+## she stands on, and the lead its strike has over the touch, so that the horn is whole before the strike.
+func _warns_for(her: Vector2) -> float:
+	return PATROL_STRIKE_LEAD + Tuning.car_horn_time(_map.road_px_at(_map.world_to_tile(her)))

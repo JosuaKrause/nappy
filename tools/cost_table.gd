@@ -39,9 +39,11 @@ const DISTANCE_HEADERS: Array[String] = ["0px", "25px", "50px", "75px", "100px",
 ## The pass offsets are `M174Pass.OFFSETS` itself, read live rather than copied, so the two can
 ## never silently disagree about which px a column is. `PASS_COLS`/`PASS_HEADERS` still have to
 ## be declared here in the matching order; `_assert_pass_offsets_match()` checks that pairing
-## once at start-up instead of trusting it.
-const PASS_COLS: Array[String] = ["p0", "p20", "p40", "p80", "p120"]
-const PASS_HEADERS: Array[String] = ["0px", "20px", "40px", "80px", "120px"]
+## once at start-up instead of trusting it. The last column is the far sidewalk: the offset the
+## lattice gives (`M174Pass.far_sidewalk_offset()`), not one of `OFFSETS`.
+const PASS_COLS: Array[String] = ["p0", "p20", "p40", "p80", "p120", "far"]
+const PASS_HEADERS: Array[String] = ["0px", "20px", "40px", "80px", "120px", "far sidewalk"]
+const FAR_COL := "far"
 
 const GEOMETRY_COLS: Array[String] = ["role", "intensity", "core_intensity", "core_radius",
 		"inner_radius", "outer_radius", "pulse_period", "pulse_trough", "speed",
@@ -57,6 +59,9 @@ const TITLE_PASS_AWAKE := "The pass — awake"
 const TITLE_PASS_ASLEEP := "The pass — asleep"
 
 const ID_WIDTH := 20
+
+## The lattice every row is placed on and the far sidewalk is measured from.
+var _lattice := StreetLattice.new(CitySizes.of_the_game())
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -98,7 +103,7 @@ func _ready() -> void:
 ## real edge like any other row's — see `docs/EVENTS.md`, "No row is `city_wide`".
 func _included_rows() -> Array[EventDef]:
 	var out: Array[EventDef] = []
-	for def in EventCatalogue.new(EventCatalogue.shipped_charger_timing()).all():
+	for def in EventCatalogue.new(EventCatalogue.shipped_charger_timing(), _lattice).all():
 		out.append(def)
 	return out
 
@@ -145,9 +150,10 @@ func _assert_distances_clear_every_outer_radius(rows: Array[EventDef]) -> bool:
 
 func _assert_pass_offsets_match() -> bool:
 	var offsets: Array = M174Pass.OFFSETS
-	if offsets.size() != PASS_COLS.size():
-		push_error("tools/cost_table.gd: M174Pass.OFFSETS has %d entries, PASS_COLS has %d — "
-				% [offsets.size(), PASS_COLS.size()] + "keep them declared in the same order")
+	if offsets.size() + 1 != PASS_COLS.size() or PASS_COLS[PASS_COLS.size() - 1] != FAR_COL:
+		push_error("tools/cost_table.gd: M174Pass.OFFSETS has %d entries, PASS_COLS has %d "
+				% [offsets.size(), PASS_COLS.size()] + "(the offsets in the same order, then the "
+				+ "far sidewalk's)")
 		return false
 	return true
 
@@ -220,7 +226,8 @@ func _pass_row(def: EventDef, sensitivity: float) -> Dictionary:
 		for key in PASS_COLS:
 			row[key] = "—"
 		return row
-	var offsets: Array = M174Pass.OFFSETS
+	var offsets: Array = M174Pass.OFFSETS.duplicate()
+	offsets.append(M174Pass.far_sidewalk_offset(_lattice))
 	for i in offsets.size():
 		var offset: float = offsets[i]
 		var key: String = PASS_COLS[i]
@@ -357,8 +364,8 @@ func _header_text() -> String:
 			"(`EventDef.emission_at()`, which is what `contribution_at()` charges) averaged over " +
 			"the row's own pulse, times the sleeping sensitivity where the baby is asleep, less " +
 			"the walking decay. A pure query on the row's own data — no instance, no notice or " +
-			"chase state — so every included row gets a real number here, pursuers and the three " +
-			"detainers (`chatting_mother`, `checkpoint_hut`, `checkpoint_post`) included, the same " +
+			"chase state — so every included row gets a real number here, pursuers and the two " +
+			"detainers (`chatting_mother`, `checkpoint_hut`) included, the same " +
 			"way `walk_through_cost()` already prices them: a detainer's real cost is " +
 			"`Tuning.CHAT_EXCITEMENT` over the hold rather than this field, so its figures here are " +
 			"notional, exactly as `docs/EVENTS.md` already says of its own column.")
@@ -380,6 +387,14 @@ func _header_text() -> String:
 			"for such a row. The 0px column is dashed for a row with a solid, still body " +
 			"(`obstructs_within() > 0.0`) — she cannot walk the same line as a thing she cannot walk " +
 			"through.")
+	lines.append("")
+	lines.append("**The `far sidewalk` column of the pass is what the same walk costs from the middle " +
+			"of the sidewalk across the street**, a street running across the screen, as the other " +
+			"columns are measured: the offset is the lattice's own, from the middle of her sidewalk " +
+			"to the middle of the far one (`StreetSection.sidewalk_middle_px()`), never a number written " +
+			"here. It is what a pass on the far side costs beside what the near columns say, so a " +
+			"change that makes a noise reach across a street, or stop short of it, shows in this " +
+			"column alone.")
 	lines.append("")
 	lines.append("**A row that comes at her is met the moment it is created, its telegraph " +
 			"already spent.** A `TOWARD_PLAYER` row (`loose_dog`, `schoolchildren`, `street_chase`, " +
@@ -449,14 +464,12 @@ func _parse_table(text: String, t: TableModel, problems: Array[String]) -> Dicti
 	var parsed := {}
 	var seen_header := false
 	var seen_sep := false
+	# The file's own column names, in its own order: a column the table has gained is absent
+	# here, and is reported once by name where the rows are compared rather than as a row of
+	# the wrong width.
+	var file_headers: Array[String] = []
 	for line in section.split("\n"):
 		if not line.begins_with("|"):
-			continue
-		if not seen_header:
-			seen_header = true
-			continue
-		if not seen_sep:
-			seen_sep = true
 			continue
 		var cells := line.split("|")
 		# A well-formed `| a | b | c |` splits into an empty leading piece, the cells, and an
@@ -465,14 +478,24 @@ func _parse_table(text: String, t: TableModel, problems: Array[String]) -> Dicti
 			continue
 		cells.remove_at(0)
 		cells.remove_at(cells.size() - 1)
-		if cells.size() != t.cols.size() + 1:
+		if not seen_header:
+			seen_header = true
+			for i in range(1, cells.size()):
+				file_headers.append(cells[i].strip_edges())
+			continue
+		if not seen_sep:
+			seen_sep = true
+			continue
+		if cells.size() != file_headers.size() + 1:
 			problems.append("'%s': a row in docs/COSTS.md has %d cells, wanted %d — regenerate it"
-					% [t.title, cells.size(), t.cols.size() + 1])
+					% [t.title, cells.size(), file_headers.size() + 1])
 			continue
 		var id := cells[0].strip_edges()
 		var row := {}
 		for i in t.cols.size():
-			row[t.cols[i]] = cells[i + 1].strip_edges()
+			var at := file_headers.find(t.headers[i])
+			if at >= 0:
+				row[t.cols[i]] = cells[at + 1].strip_edges()
 		parsed[id] = row
 	return parsed
 
@@ -499,6 +522,11 @@ func _check(tables: Array[TableModel], fresh_content: String) -> int:
 			continue
 		var old_ids: Array = old_rows.keys()
 		var new_ids: Array = t.order
+		if not old_ids.is_empty():
+			var first: Dictionary = old_rows[old_ids[0]]
+			for i in t.cols.size():
+				if t.cols[i] not in first:
+					moved.append("'%s': new column '%s'" % [t.title, t.headers[i]])
 		for id: String in new_ids:
 			if id not in old_rows:
 				moved.append("'%s': new row '%s'" % [t.title, id])
@@ -507,7 +535,9 @@ func _check(tables: Array[TableModel], fresh_content: String) -> int:
 			var new_row: Dictionary = t.rows[id]
 			for i in t.cols.size():
 				var col: String = t.cols[i]
-				var old_value: String = String(old_row.get(col, "?"))
+				if col not in old_row:
+					continue
+				var old_value: String = String(old_row[col])
 				var new_value: String = String(new_row[col])
 				if old_value != new_value:
 					moved.append("'%s': %s · %s: %s → %s"

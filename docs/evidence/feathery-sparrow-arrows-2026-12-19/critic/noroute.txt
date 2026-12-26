@@ -1,0 +1,708 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=1
+DOGSENT day 1 seed 1 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 368 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 1 [bare] LINE: up at 6.9, her tile (97, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (107, 88), 318 px
+BLOCKED day 1 seed 1 [bare] LINE: up at 7.8, her tile (99, 90), way across (0, 0) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by NO BODY FOUND
+DOGTHOUGHT day 1 seed 1 [bare] LINE: cross at 8.0, he is 150 px away, her tile (99, 90); the nearest market stall is 233 px away, 183 px behind along her heading
+ARROW day 1 seed 1 [bare] LINE: at 8.0 dog_walker her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 150.0) place 0 far_on_route 1 gap 150
+STEPSON day 1 seed 1 [bare] LINE: at 8.0 dog_walker dir (1, 0): bare road after 1
+TURN day 1 seed 1 [bare] LINE: at 8.0 dog_walker dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 1 [bare] LINE: at 10.9 leaf_blower her_sidewalk true dir (0, 1) heading (1.0, 0.0) hdot -0.00 toward_far 144 street_axis (1.0, 0.0) dog_rel (336.0, 0.0) place 0 far_on_route 0 gap 336
+STEPSON day 1 seed 1 [bare] LINE: at 10.9 leaf_blower dir (0, 1): stripes after 1
+TURN day 1 seed 1 [bare] LINE: at 10.9 leaf_blower dir (0, 1) heading (1.0, 0.0): E=cross(0, 1) SE=cross(0, 1) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=none(1, 0)
+FOLLOWED day 1 seed 1 [bare] LINE: at 12.7 place 1 arrow_off_before false
+WHOLEPEAK day 1 seed 1 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1 [bare] LINE: walk_past/fine_far/market_stall 2.3..6.3 | cross_street/-/- 6.9..7.8 | cross_street/-/- 7.8..8.0 | walk_wide/cross/dog_walker 8.0..10.5 | walk_wide/cross/leaf_blower 10.9..13.8 | walk_wide/keep_away/homeless_yeller 16.5..20.3
+PICTURES day 1 seed 1 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 1 [bare] LINE: dog_walker drawn 8.5..10.1, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1 [bare] LINE: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1 [bare] LINE: nothing
+[RunState] run started, seed=1
+DOGSENT day 1 seed 1 [bare] HIS: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 368 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 1 [bare] HIS: up at 6.9, her tile (97, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (107, 88), 318 px
+BLOCKED day 1 seed 1 [bare] HIS: up at 7.8, her tile (99, 90), way across (0, 0) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by NO BODY FOUND
+DOGTHOUGHT day 1 seed 1 [bare] HIS: cross at 8.0, he is 150 px away, her tile (99, 90); the nearest market stall is 233 px away, 183 px behind along her heading
+ARROW day 1 seed 1 [bare] HIS: at 8.0 dog_walker her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 150.0) place 0 far_on_route 1 gap 150
+STEPSON day 1 seed 1 [bare] HIS: at 8.0 dog_walker dir (1, 0): bare road after 1
+TURN day 1 seed 1 [bare] HIS: at 8.0 dog_walker dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+HISCROSS day 1 seed 1 [bare] HIS: at 9.6 he walks the street she is on (34 px off her line): her own street's crossing
+REACHPEAK day 1 seed 1 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 1 [bare] HIS: the crossing begun at 8.0 s, the stripes 103 px off, his noise on her then true; at the stripes after 2.7 s, his noise on her false; landed after 4.1 s, his noise on her false; his noise first on her after 1.6 s
+WHOLEPEAK day 1 seed 1 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 1 [bare] HIS: walk_past/fine_far/market_stall 2.3..6.3 | cross_street/-/- 6.9..7.8 | cross_street/-/- 7.8..8.0 | walk_wide/cross/dog_walker 8.0..10.5 | walk_wide/keep_away/leaf_blower 10.8..14.8 | walk_wide/keep_away/homeless_yeller 18.7..21.8
+PICTURES day 1 seed 1 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 1 [bare] HIS: dog_walker drawn 8.5..10.1, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 1 [bare] HIS: homeless_yeller drawn 19.0..24.9, 6.0 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 1 [bare] HIS: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 1 [bare] HIS: nothing
+[RunState] run started, seed=2
+DOGSENT day 1 seed 2 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+ARROW day 1 seed 2 [bare] LINE: at 12.2 market_stall her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-322.0, 0.0) place 0 far_on_route 0 gap 322
+STEPSON day 1 seed 2 [bare] LINE: at 12.2 market_stall dir (0, 1): bare road after 1
+TURN day 1 seed 2 [bare] LINE: at 12.2 market_stall dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 2 [bare] LINE: at 16.4 homeless_yeller her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (-16.0, -165.0) place 0 far_on_route 1 gap 166
+STEPSON day 1 seed 2 [bare] LINE: at 16.4 homeless_yeller dir (1, 0): stripes after 2
+TURN day 1 seed 2 [bare] LINE: at 16.4 homeless_yeller dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=none(0, 0) N=cross(1, 0) NE=cross(1, 0)
+WHOLEPEAK day 1 seed 2 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 2 [bare] LINE: walk_past/fine_far/market_stall 1.4..5.4 | walk_wide/keep_away/cafe_tables 6.1..10.1 | walk_wide/cross/market_stall 12.2..16.2 | walk_wide/cross/homeless_yeller 16.4..20.2
+PICTURES day 1 seed 2 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/keep_away/cafe_tables [events/cafe_sitter_side+events/cafe_table] | walk_wide/cross/market_stall [events/stall] | walk_wide/cross/homeless_yeller [events/yeller]
+RIM day 1 seed 2 [bare] LINE: dog_walker drawn 7.4..9.0, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 2 [bare] LINE: homeless_yeller drawn 16.0..21.4, 5.5 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 2 [bare] LINE: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+SAID day 1 seed 2 [bare] LINE: nothing
+[RunState] run started, seed=2
+DOGSENT day 1 seed 2 [bare] HIS: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+ARROW day 1 seed 2 [bare] HIS: at 12.2 market_stall her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-322.0, 0.0) place 0 far_on_route 0 gap 322
+STEPSON day 1 seed 2 [bare] HIS: at 12.2 market_stall dir (0, 1): bare road after 1
+TURN day 1 seed 2 [bare] HIS: at 12.2 market_stall dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 2 [bare] HIS: at 16.4 homeless_yeller her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (-16.0, -165.0) place 0 far_on_route 1 gap 166
+STEPSON day 1 seed 2 [bare] HIS: at 16.4 homeless_yeller dir (1, 0): stripes after 2
+TURN day 1 seed 2 [bare] HIS: at 16.4 homeless_yeller dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=none(0, 0) N=cross(1, 0) NE=cross(1, 0)
+WHOLEPEAK day 1 seed 2 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 2 [bare] HIS: walk_past/fine_far/market_stall 1.4..5.4 | walk_wide/keep_away/cafe_tables 6.1..10.1 | walk_wide/cross/market_stall 12.2..16.2 | walk_wide/cross/homeless_yeller 16.4..20.2
+PICTURES day 1 seed 2 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | walk_wide/keep_away/cafe_tables [events/cafe_sitter_side+events/cafe_table] | walk_wide/cross/market_stall [events/stall] | walk_wide/cross/homeless_yeller [events/yeller]
+RIM day 1 seed 2 [bare] HIS: dog_walker drawn 7.4..9.0, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 2 [bare] HIS: homeless_yeller drawn 16.0..21.4, 5.5 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 2 [bare] HIS: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+SAID day 1 seed 2 [bare] HIS: nothing
+[RunState] run started, seed=3
+DOGSENT day 1 seed 3 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 368 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 3 [bare] LINE: up at 6.3, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by scaffolding at (105, 89), 308 px
+DOGTHOUGHT day 1 seed 3 [bare] LINE: cross at 7.7, he is 178 px away, her tile (99, 89); the nearest market stall is 212 px away, 156 px behind along her heading
+ARROW day 1 seed 3 [bare] LINE: at 7.7 dog_walker her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 3 [bare] LINE: at 7.7 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 3 [bare] LINE: at 7.7 dog_walker dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+WHOLEPEAK day 1 seed 3 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 3 [bare] LINE: walk_past/fine_far/market_stall 2.3..6.3 | cross_street/-/- 6.3..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/keep_away/homeless_yeller 16.5..20.3
+PICTURES day 1 seed 3 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 3 [bare] LINE: dog_walker drawn 8.5..10.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 3 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 3 [bare] LINE: leaf_blower drawn 18.8..21.2, 2.5 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 3 [bare] LINE: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 3 [bare] LINE: nothing
+[RunState] run started, seed=3
+DOGSENT day 1 seed 3 [bare] HIS: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 368 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 3 [bare] HIS: up at 6.3, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by scaffolding at (105, 89), 308 px
+DOGTHOUGHT day 1 seed 3 [bare] HIS: cross at 7.7, he is 178 px away, her tile (99, 89); the nearest market stall is 212 px away, 156 px behind along her heading
+ARROW day 1 seed 3 [bare] HIS: at 7.7 dog_walker her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 3 [bare] HIS: at 7.7 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 3 [bare] HIS: at 7.7 dog_walker dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+HISCROSS day 1 seed 3 [bare] HIS: at 9.3 he walks the street she is on (0 px off her line): her own street's crossing
+REACHPEAK day 1 seed 3 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 3 [bare] HIS: the crossing begun at 7.7 s, the stripes 130 px off, his noise on her then true; at the stripes after 3.0 s, his noise on her false; landed after 4.4 s, his noise on her false; his noise first on her after 1.6 s
+WHOLEPEAK day 1 seed 3 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 3 [bare] HIS: walk_past/fine_far/market_stall 2.3..6.3 | cross_street/-/- 6.3..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/keep_away/leaf_blower 12.6..16.6 | walk_wide/keep_away/homeless_yeller 18.7..21.8
+PICTURES day 1 seed 3 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 3 [bare] HIS: dog_walker drawn 8.5..10.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 3 [bare] HIS: homeless_yeller drawn 19.0..24.9, 6.0 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 3 [bare] HIS: leaf_blower drawn 21.7..24.0, 2.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 3 [bare] HIS: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 3 [bare] HIS: nothing
+[RunState] run started, seed=4
+DOGSENT day 1 seed 4 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+BLOCKED day 1 seed 4 [bare] LINE: up at 5.7, her tile (95, 84), way across (0, 1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (105, 85), 309 px
+DOGTHOUGHT day 1 seed 4 [bare] LINE: cross at 6.8, he is 163 px away, her tile (99, 84); the nearest market stall is 193 px away, 128 px behind along her heading
+ARROW day 1 seed 4 [bare] LINE: at 6.8 dog_walker her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot -0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (0.0, -163.0) place 0 far_on_route 1 gap 163
+STEPSON day 1 seed 4 [bare] LINE: at 6.8 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 4 [bare] LINE: at 6.8 dog_walker dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=none(0, 1) N=cross(1, 0) NE=cross(1, 0)
+WHOLEPEAK day 1 seed 4 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 4 [bare] LINE: walk_past/fine_far/market_stall 1.7..5.7 | cross_street/-/- 5.7..6.8 | walk_wide/cross/dog_walker 6.8..9.4 | walk_past/fine_quiet/delivery_van 11.7..12.8 | walk_wide/keep_away/leaf_blower 12.8..16.8 | walk_wide/keep_away/homeless_yeller 16.9..18.5
+PICTURES day 1 seed 4 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_past/fine_quiet/delivery_van [events/delivery_van] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 4 [bare] LINE: dog_walker drawn 7.5..9.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 4 [bare] LINE: homeless_yeller drawn 16.2..19.9, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 4 [bare] LINE: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 4 [bare] LINE: nothing
+[RunState] run started, seed=4
+DOGSENT day 1 seed 4 [bare] HIS: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+BLOCKED day 1 seed 4 [bare] HIS: up at 5.7, her tile (95, 84), way across (0, 1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (105, 85), 309 px
+DOGTHOUGHT day 1 seed 4 [bare] HIS: cross at 6.8, he is 163 px away, her tile (99, 84); the nearest market stall is 193 px away, 128 px behind along her heading
+ARROW day 1 seed 4 [bare] HIS: at 6.8 dog_walker her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot -0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (0.0, -163.0) place 0 far_on_route 1 gap 163
+STEPSON day 1 seed 4 [bare] HIS: at 6.8 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 4 [bare] HIS: at 6.8 dog_walker dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=none(0, 1) N=cross(1, 0) NE=cross(1, 0)
+HISCROSS day 1 seed 4 [bare] HIS: at 8.4 he walks the street she is on (15 px off her line): her own street's crossing
+REACHPEAK day 1 seed 4 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 4 [bare] HIS: the crossing begun at 6.8 s, the stripes 130 px off, his noise on her then true; at the stripes after 3.2 s, his noise on her true; landed after 4.6 s, his noise on her false; his noise first on her after 1.6 s
+ARROW day 1 seed 4 [bare] HIS: at 16.2 leaf_blower her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-336.0, 0.0) place 0 far_on_route 0 gap 336
+STEPSON day 1 seed 4 [bare] HIS: at 16.2 leaf_blower dir (0, 1): stripes after 1
+TURN day 1 seed 4 [bare] HIS: at 16.2 leaf_blower dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+WHOLEPEAK day 1 seed 4 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 4 [bare] HIS: walk_past/fine_far/market_stall 1.7..5.7 | cross_street/-/- 5.7..6.8 | walk_wide/cross/dog_walker 6.8..9.4 | walk_past/fine_quiet/moving_van 11.4..15.4 | walk_wide/cross/leaf_blower 16.2..20.2 | walk_wide/keep_away/homeless_yeller 20.7..24.5
+PICTURES day 1 seed 4 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_past/fine_quiet/moving_van [events/moving_van] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 4 [bare] HIS: dog_walker drawn 7.5..11.1, 3.7 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 4 [bare] HIS: homeless_yeller drawn 21.4..27.6, 6.3 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 4 [bare] HIS: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 4 [bare] HIS: nothing
+[RunState] run started, seed=5
+DOGSENT day 1 seed 5 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 368 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 5 [bare] LINE: up at 6.3, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by scaffolding at (105, 89), 308 px
+DOGTHOUGHT day 1 seed 5 [bare] LINE: cross at 7.7, he is 178 px away, her tile (99, 89); the nearest market stall is 212 px away, 156 px behind along her heading
+ARROW day 1 seed 5 [bare] LINE: at 7.7 dog_walker her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 5 [bare] LINE: at 7.7 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 5 [bare] LINE: at 7.7 dog_walker dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 5 [bare] LINE: at 17.7 leaf_blower her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-322.0, 0.0) place 0 far_on_route 0 gap 322
+STEPSON day 1 seed 5 [bare] LINE: at 17.7 leaf_blower dir (0, 1): bare road after 1
+TURN day 1 seed 5 [bare] LINE: at 17.7 leaf_blower dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+FOLLOWED day 1 seed 5 [bare] LINE: at 19.0 place 1 arrow_off_before false
+WHOLEPEAK day 1 seed 5 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 5 [bare] LINE: walk_past/fine_far/market_stall 2.3..6.3 | cross_street/-/- 6.3..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/keep_away/cafe_tables 10.9..14.9 | walk_wide/keep_away/homeless_yeller 16.5..17.7 | walk_wide/cross/leaf_blower 17.7..20.1
+PICTURES day 1 seed 5 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/cafe_tables [events/cafe_sitter_side+events/cafe_table] | walk_wide/keep_away/homeless_yeller [events/yeller] | walk_wide/cross/leaf_blower [events/leaf_blower]
+RIM day 1 seed 5 [bare] LINE: dog_walker drawn 8.5..10.1, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 5 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 5 [bare] LINE: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 5 [bare] LINE: nothing
+[RunState] run started, seed=5
+DOGSENT day 1 seed 5 [bare] HIS: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 368 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 5 [bare] HIS: up at 6.3, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by scaffolding at (105, 89), 308 px
+DOGTHOUGHT day 1 seed 5 [bare] HIS: cross at 7.7, he is 178 px away, her tile (99, 89); the nearest market stall is 212 px away, 156 px behind along her heading
+ARROW day 1 seed 5 [bare] HIS: at 7.7 dog_walker her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 5 [bare] HIS: at 7.7 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 5 [bare] HIS: at 7.7 dog_walker dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+HISCROSS day 1 seed 5 [bare] HIS: at 9.3 he walks the street she is on (0 px off her line): her own street's crossing
+REACHPEAK day 1 seed 5 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 5 [bare] HIS: the crossing begun at 7.7 s, the stripes 130 px off, his noise on her then true; at the stripes after 3.0 s, his noise on her false; landed after 4.4 s, his noise on her false; his noise first on her after 1.6 s
+ARROW day 1 seed 5 [bare] HIS: at 20.6 leaf_blower her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-322.0, 0.0) place 0 far_on_route 0 gap 322
+STEPSON day 1 seed 5 [bare] HIS: at 20.6 leaf_blower dir (0, 1): bare road after 1
+TURN day 1 seed 5 [bare] HIS: at 20.6 leaf_blower dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+FOLLOWED day 1 seed 5 [bare] HIS: at 21.9 place 1 arrow_off_before false
+WHOLEPEAK day 1 seed 5 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 5 [bare] HIS: walk_past/fine_far/market_stall 2.3..6.3 | cross_street/-/- 6.3..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/keep_away/cafe_tables 10.8..14.8 | walk_wide/keep_away/homeless_yeller 18.7..20.6 | walk_wide/cross/leaf_blower 20.6..23.0
+PICTURES day 1 seed 5 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/cafe_tables [events/cafe_sitter_side+events/cafe_table] | walk_wide/keep_away/homeless_yeller [events/yeller] | walk_wide/cross/leaf_blower [events/leaf_blower]
+RIM day 1 seed 5 [bare] HIS: dog_walker drawn 8.5..10.1, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 5 [bare] HIS: homeless_yeller drawn 19.0..24.9, 6.0 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 5 [bare] HIS: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 5 [bare] HIS: nothing
+[RunState] run started, seed=6
+DOGSENT day 1 seed 6 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+ARROW day 1 seed 6 [bare] LINE: at 6.1 cafe_tables her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-336.0, 0.0) place 0 far_on_route 0 gap 336
+STEPSON day 1 seed 6 [bare] LINE: at 6.1 cafe_tables dir (0, 1): bare road after 2
+TURN day 1 seed 6 [bare] LINE: at 6.1 cafe_tables dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 6 [bare] LINE: at 12.2 leaf_blower her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-322.0, 0.0) place 0 far_on_route 0 gap 322
+STEPSON day 1 seed 6 [bare] LINE: at 12.2 leaf_blower dir (0, 1): bare road after 1
+TURN day 1 seed 6 [bare] LINE: at 12.2 leaf_blower dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 6 [bare] LINE: at 16.4 homeless_yeller her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (-16.0, -165.0) place 0 far_on_route 1 gap 166
+STEPSON day 1 seed 6 [bare] LINE: at 16.4 homeless_yeller dir (1, 0): stripes after 2
+TURN day 1 seed 6 [bare] LINE: at 16.4 homeless_yeller dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=none(0, 0) N=cross(1, 0) NE=cross(1, 0)
+WHOLEPEAK day 1 seed 6 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 6 [bare] LINE: walk_past/fine_far/market_stall 1.4..5.4 | walk_wide/cross/cafe_tables 6.1..10.1 | walk_wide/cross/leaf_blower 12.2..16.2 | walk_wide/cross/homeless_yeller 16.4..20.2
+PICTURES day 1 seed 6 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/cafe_tables [events/cafe_sitter_side+events/cafe_table] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/cross/homeless_yeller [events/yeller]
+RIM day 1 seed 6 [bare] LINE: dog_walker drawn 7.4..9.0, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 6 [bare] LINE: homeless_yeller drawn 16.0..21.4, 5.5 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 6 [bare] LINE: leaf_blower drawn 20.3..22.5, 2.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 6 [bare] LINE: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+SAID day 1 seed 6 [bare] LINE: nothing
+[RunState] run started, seed=6
+DOGSENT day 1 seed 6 [bare] HIS: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+ARROW day 1 seed 6 [bare] HIS: at 6.1 cafe_tables her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-336.0, 0.0) place 0 far_on_route 0 gap 336
+STEPSON day 1 seed 6 [bare] HIS: at 6.1 cafe_tables dir (0, 1): bare road after 2
+TURN day 1 seed 6 [bare] HIS: at 6.1 cafe_tables dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 6 [bare] HIS: at 12.2 leaf_blower her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-322.0, 0.0) place 0 far_on_route 0 gap 322
+STEPSON day 1 seed 6 [bare] HIS: at 12.2 leaf_blower dir (0, 1): bare road after 1
+TURN day 1 seed 6 [bare] HIS: at 12.2 leaf_blower dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 6 [bare] HIS: at 16.4 homeless_yeller her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (-16.0, -165.0) place 0 far_on_route 1 gap 166
+STEPSON day 1 seed 6 [bare] HIS: at 16.4 homeless_yeller dir (1, 0): stripes after 2
+TURN day 1 seed 6 [bare] HIS: at 16.4 homeless_yeller dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=none(0, 0) N=cross(1, 0) NE=cross(1, 0)
+WHOLEPEAK day 1 seed 6 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 6 [bare] HIS: walk_past/fine_far/market_stall 1.4..5.4 | walk_wide/cross/cafe_tables 6.1..10.1 | walk_wide/cross/leaf_blower 12.2..16.2 | walk_wide/cross/homeless_yeller 16.4..20.2
+PICTURES day 1 seed 6 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/cafe_tables [events/cafe_sitter_side+events/cafe_table] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/cross/homeless_yeller [events/yeller]
+RIM day 1 seed 6 [bare] HIS: dog_walker drawn 7.4..9.0, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 6 [bare] HIS: homeless_yeller drawn 16.0..21.4, 5.5 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 6 [bare] HIS: leaf_blower drawn 20.3..22.5, 2.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 6 [bare] HIS: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+SAID day 1 seed 6 [bare] HIS: nothing
+[RunState] run started, seed=7
+DOGSENT day 1 seed 7 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 368 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 7 [bare] LINE: up at 6.3, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by scaffolding at (105, 89), 308 px
+DOGTHOUGHT day 1 seed 7 [bare] LINE: cross at 7.7, he is 178 px away, her tile (99, 89); the nearest market stall is 212 px away, 156 px behind along her heading
+ARROW day 1 seed 7 [bare] LINE: at 7.7 dog_walker her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 7 [bare] LINE: at 7.7 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 7 [bare] LINE: at 7.7 dog_walker dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+WHOLEPEAK day 1 seed 7 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 7 [bare] LINE: walk_past/fine_far/market_stall 2.3..6.3 | cross_street/-/- 6.3..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/keep_away/homeless_yeller 16.5..20.3
+PICTURES day 1 seed 7 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 7 [bare] LINE: dog_walker drawn 8.5..10.1, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 7 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 7 [bare] LINE: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 7 [bare] LINE: nothing
+[RunState] run started, seed=7
+DOGSENT day 1 seed 7 [bare] HIS: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 368 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 7 [bare] HIS: up at 6.3, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by scaffolding at (105, 89), 308 px
+DOGTHOUGHT day 1 seed 7 [bare] HIS: cross at 7.7, he is 178 px away, her tile (99, 89); the nearest market stall is 212 px away, 156 px behind along her heading
+ARROW day 1 seed 7 [bare] HIS: at 7.7 dog_walker her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 7 [bare] HIS: at 7.7 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 7 [bare] HIS: at 7.7 dog_walker dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+HISCROSS day 1 seed 7 [bare] HIS: at 9.3 he walks the street she is on (0 px off her line): her own street's crossing
+REACHPEAK day 1 seed 7 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 7 [bare] HIS: the crossing begun at 7.7 s, the stripes 130 px off, his noise on her then true; at the stripes after 3.0 s, his noise on her false; landed after 4.4 s, his noise on her false; his noise first on her after 1.6 s
+WHOLEPEAK day 1 seed 7 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 7 [bare] HIS: walk_past/fine_far/market_stall 2.3..6.3 | cross_street/-/- 6.3..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/keep_away/homeless_yeller 18.7..21.8
+PICTURES day 1 seed 7 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 7 [bare] HIS: dog_walker drawn 8.5..10.1, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 7 [bare] HIS: homeless_yeller drawn 19.0..24.9, 6.0 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 7 [bare] HIS: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 7 [bare] HIS: nothing
+[RunState] run started, seed=8
+DOGSENT day 1 seed 8 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+WHOLEPEAK day 1 seed 8 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 8 [bare] LINE: walk_past/fine_far/market_stall 1.7..5.7 | walk_wide/keep_away/cafe_tables 6.1..10.1
+PICTURES day 1 seed 8 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/keep_away/cafe_tables [events/cafe_sitter_side+events/cafe_table]
+RIM day 1 seed 8 [bare] LINE: dog_walker drawn 7.5..9.0, 1.6 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 8 [bare] LINE: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+SAID day 1 seed 8 [bare] LINE: nothing
+[RunState] run started, seed=8
+DOGSENT day 1 seed 8 [bare] HIS: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+WHOLEPEAK day 1 seed 8 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 8 [bare] HIS: walk_past/fine_far/market_stall 1.7..5.7 | walk_wide/keep_away/cafe_tables 6.1..10.1
+PICTURES day 1 seed 8 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | walk_wide/keep_away/cafe_tables [events/cafe_sitter_side+events/cafe_table]
+RIM day 1 seed 8 [bare] HIS: dog_walker drawn 7.5..9.0, 1.6 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 8 [bare] HIS: longest unbroken stretch 10.0 s from 0.1; frames holding two texts 0
+SAID day 1 seed 8 [bare] HIS: nothing
+[RunState] run started, seed=9
+DOGSENT day 1 seed 9 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 368 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 9 [bare] LINE: up at 6.3, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by scaffolding at (105, 89), 308 px
+DOGTHOUGHT day 1 seed 9 [bare] LINE: cross at 7.7, he is 178 px away, her tile (99, 89); the nearest market stall is 212 px away, 156 px behind along her heading
+ARROW day 1 seed 9 [bare] LINE: at 7.7 dog_walker her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 9 [bare] LINE: at 7.7 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 9 [bare] LINE: at 7.7 dog_walker dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 9 [bare] LINE: at 17.7 leaf_blower her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-322.0, 0.0) place 0 far_on_route 0 gap 322
+STEPSON day 1 seed 9 [bare] LINE: at 17.7 leaf_blower dir (0, 1): bare road after 1
+TURN day 1 seed 9 [bare] LINE: at 17.7 leaf_blower dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+FOLLOWED day 1 seed 9 [bare] LINE: at 19.0 place 1 arrow_off_before false
+WHOLEPEAK day 1 seed 9 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 9 [bare] LINE: walk_past/fine_far/market_stall 2.3..6.3 | cross_street/-/- 6.3..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/keep_away/homeless_yeller 16.5..17.7 | walk_wide/cross/leaf_blower 17.7..20.1
+PICTURES day 1 seed 9 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/homeless_yeller [events/yeller] | walk_wide/cross/leaf_blower [events/leaf_blower]
+RIM day 1 seed 9 [bare] LINE: dog_walker drawn 8.5..10.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 9 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 9 [bare] LINE: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 9 [bare] LINE: nothing
+[RunState] run started, seed=9
+DOGSENT day 1 seed 9 [bare] HIS: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 368 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 9 [bare] HIS: up at 6.3, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by scaffolding at (105, 89), 308 px
+DOGTHOUGHT day 1 seed 9 [bare] HIS: cross at 7.7, he is 178 px away, her tile (99, 89); the nearest market stall is 212 px away, 156 px behind along her heading
+ARROW day 1 seed 9 [bare] HIS: at 7.7 dog_walker her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 9 [bare] HIS: at 7.7 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 9 [bare] HIS: at 7.7 dog_walker dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+HISCROSS day 1 seed 9 [bare] HIS: at 9.3 he walks the street she is on (0 px off her line): her own street's crossing
+REACHPEAK day 1 seed 9 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 9 [bare] HIS: the crossing begun at 7.7 s, the stripes 130 px off, his noise on her then true; at the stripes after 3.0 s, his noise on her false; landed after 4.4 s, his noise on her false; his noise first on her after 1.6 s
+ARROW day 1 seed 9 [bare] HIS: at 12.6 leaf_blower her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot -0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-318.0, 0.0) place 0 far_on_route 0 gap 318
+STEPSON day 1 seed 9 [bare] HIS: at 12.6 leaf_blower dir (0, 1): stripes after 1
+TURN day 1 seed 9 [bare] HIS: at 12.6 leaf_blower dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+FOLLOWED day 1 seed 9 [bare] HIS: at 15.6 place 1 arrow_off_before false
+WHOLEPEAK day 1 seed 9 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 9 [bare] HIS: walk_past/fine_far/market_stall 2.3..6.3 | cross_street/-/- 6.3..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/cross/leaf_blower 12.6..16.6 | walk_wide/keep_away/homeless_yeller 18.7..21.8
+PICTURES day 1 seed 9 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 9 [bare] HIS: dog_walker drawn 8.5..10.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 9 [bare] HIS: homeless_yeller drawn 19.0..24.9, 6.0 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 9 [bare] HIS: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 9 [bare] HIS: nothing
+[RunState] run started, seed=10
+DOGSENT day 1 seed 10 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 368 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 10 [bare] LINE: up at 6.2, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (54, 88), 318 px
+DOGTHOUGHT day 1 seed 10 [bare] LINE: cross at 7.7, he is 178 px away, her tile (61, 89); the nearest market stall is 235 px away, 156 px behind along her heading
+ARROW day 1 seed 10 [bare] LINE: at 7.7 dog_walker her_sidewalk true dir (-1, 0) heading (0.0, 1.0) hdot 0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 10 [bare] LINE: at 7.7 dog_walker dir (-1, 0): stripes after 2
+TURN day 1 seed 10 [bare] LINE: at 7.7 dog_walker dir (-1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(-1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 10 [bare] LINE: at 16.9 homeless_yeller her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot 0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (-16.0, 185.0) place 0 far_on_route 1 gap 186
+STEPSON day 1 seed 10 [bare] LINE: at 16.9 homeless_yeller dir (1, 0): stripes after 2
+TURN day 1 seed 10 [bare] LINE: at 16.9 homeless_yeller dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+WHOLEPEAK day 1 seed 10 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 10 [bare] LINE: walk_past/fine_far/market_stall 1.8..5.8 | cross_street/-/- 6.2..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/cross/homeless_yeller 16.9..19.6
+PICTURES day 1 seed 10 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/homeless_yeller [events/yeller]
+RIM day 1 seed 10 [bare] LINE: dog_walker drawn 8.5..10.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 10 [bare] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 10 [bare] LINE: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 10 [bare] LINE: nothing
+[RunState] run started, seed=10
+DOGSENT day 1 seed 10 [bare] HIS: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 368 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 10 [bare] HIS: up at 6.2, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (54, 88), 318 px
+DOGTHOUGHT day 1 seed 10 [bare] HIS: cross at 7.7, he is 178 px away, her tile (61, 89); the nearest market stall is 235 px away, 156 px behind along her heading
+ARROW day 1 seed 10 [bare] HIS: at 7.7 dog_walker her_sidewalk true dir (-1, 0) heading (0.0, 1.0) hdot 0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 10 [bare] HIS: at 7.7 dog_walker dir (-1, 0): stripes after 2
+TURN day 1 seed 10 [bare] HIS: at 7.7 dog_walker dir (-1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(-1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+HISCROSS day 1 seed 10 [bare] HIS: at 9.3 he walks the street she is on (0 px off her line): her own street's crossing
+REACHPEAK day 1 seed 10 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 10 [bare] HIS: the crossing begun at 7.7 s, the stripes 130 px off, his noise on her then true; at the stripes after 3.0 s, his noise on her false; landed after 4.4 s, his noise on her false; his noise first on her after 1.6 s
+ARROW day 1 seed 10 [bare] HIS: at 12.6 leaf_blower her_sidewalk true dir (0, 1) heading (1.0, 0.0) hdot -0.00 toward_far 144 street_axis (1.0, 0.0) dog_rel (318.0, 0.0) place 0 far_on_route 0 gap 318
+STEPSON day 1 seed 10 [bare] HIS: at 12.6 leaf_blower dir (0, 1): stripes after 1
+TURN day 1 seed 10 [bare] HIS: at 12.6 leaf_blower dir (0, 1) heading (1.0, 0.0): E=cross(0, 1) SE=cross(0, 1) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=none(1, 0)
+FOLLOWED day 1 seed 10 [bare] HIS: at 15.6 place 1 arrow_off_before false
+WHOLEPEAK day 1 seed 10 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 10 [bare] HIS: walk_past/fine_far/market_stall 1.8..5.8 | cross_street/-/- 6.2..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/cross/leaf_blower 12.6..16.6 | walk_wide/keep_away/homeless_yeller 19.1..21.8
+PICTURES day 1 seed 10 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 10 [bare] HIS: dog_walker drawn 8.5..10.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 10 [bare] HIS: homeless_yeller drawn 19.0..22.1, 3.2 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 10 [bare] HIS: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 10 [bare] HIS: nothing
+[RunState] run started, seed=11
+DOGSENT day 1 seed 11 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 11 [bare] LINE: cross at 6.8, he is 163 px away, her tile (61, 84); the nearest market stall is 218 px away, 128 px behind along her heading
+ARROW day 1 seed 11 [bare] LINE: at 6.8 dog_walker her_sidewalk true dir (-1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (0.0, -163.0) place 0 far_on_route 1 gap 163
+STEPSON day 1 seed 11 [bare] LINE: at 6.8 dog_walker dir (-1, 0): stripes after 2
+TURN day 1 seed 11 [bare] LINE: at 6.8 dog_walker dir (-1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=none(0, 1) N=cross(-1, 0) NE=cross(-1, 0)
+ARROW day 1 seed 11 [bare] LINE: at 16.6 homeless_yeller her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (-16.0, -149.0) place 0 far_on_route 1 gap 150
+STEPSON day 1 seed 11 [bare] LINE: at 16.6 homeless_yeller dir (1, 0): stripes after 2
+TURN day 1 seed 11 [bare] LINE: at 16.6 homeless_yeller dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=keep_away(0, -1) N=cross(1, 0) NE=cross(1, 0)
+WHOLEPEAK day 1 seed 11 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 11 [bare] LINE: walk_past/fine_far/market_stall 1.4..5.4 | walk_wide/cross/dog_walker 6.8..9.4 | walk_past/fine_quiet/delivery_van 11.7..15.7 | walk_wide/cross/homeless_yeller 16.6..19.0
+PICTURES day 1 seed 11 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_past/fine_quiet/delivery_van [events/delivery_van] | walk_wide/cross/homeless_yeller [events/yeller]
+RIM day 1 seed 11 [bare] LINE: dog_walker drawn 7.5..9.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 11 [bare] LINE: homeless_yeller drawn 16.1..19.4, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 11 [bare] LINE: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 11 [bare] LINE: nothing
+[RunState] run started, seed=11
+DOGSENT day 1 seed 11 [bare] HIS: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 11 [bare] HIS: cross at 6.8, he is 163 px away, her tile (61, 84); the nearest market stall is 218 px away, 128 px behind along her heading
+ARROW day 1 seed 11 [bare] HIS: at 6.8 dog_walker her_sidewalk true dir (-1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (0.0, -163.0) place 0 far_on_route 1 gap 163
+STEPSON day 1 seed 11 [bare] HIS: at 6.8 dog_walker dir (-1, 0): stripes after 2
+TURN day 1 seed 11 [bare] HIS: at 6.8 dog_walker dir (-1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=none(0, 1) N=cross(-1, 0) NE=cross(-1, 0)
+HISCROSS day 1 seed 11 [bare] HIS: at 8.4 he walks the street she is on (15 px off her line): her own street's crossing
+REACHPEAK day 1 seed 11 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 11 [bare] HIS: the crossing begun at 6.8 s, the stripes 130 px off, his noise on her then true; at the stripes after 3.2 s, his noise on her true; landed after 4.6 s, his noise on her false; his noise first on her after 1.6 s
+ARROW day 1 seed 11 [bare] HIS: at 16.2 leaf_blower her_sidewalk true dir (0, 1) heading (1.0, 0.0) hdot 0.00 toward_far 144 street_axis (1.0, 0.0) dog_rel (336.0, 0.0) place 0 far_on_route 0 gap 336
+STEPSON day 1 seed 11 [bare] HIS: at 16.2 leaf_blower dir (0, 1): stripes after 1
+TURN day 1 seed 11 [bare] HIS: at 16.2 leaf_blower dir (0, 1) heading (1.0, 0.0): E=cross(0, 1) SE=cross(0, 1) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=none(1, 0)
+ARROW day 1 seed 11 [bare] HIS: at 21.1 homeless_yeller her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (-16.0, -142.0) place 0 far_on_route 1 gap 143
+STEPSON day 1 seed 11 [bare] HIS: at 21.1 homeless_yeller dir (1, 0): bare road after 2
+TURN day 1 seed 11 [bare] HIS: at 21.1 homeless_yeller dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=unsorted(uncovered) N=cross(1, 0) NE=cross(1, 0)
+WHOLEPEAK day 1 seed 11 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 11 [bare] HIS: walk_past/fine_far/market_stall 1.4..5.4 | walk_wide/cross/dog_walker 6.8..9.4 | walk_wide/cross/leaf_blower 16.2..20.2 | walk_wide/cross/homeless_yeller 21.1..23.6
+PICTURES day 1 seed 11 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/cross/homeless_yeller [events/yeller]
+RIM day 1 seed 11 [bare] HIS: dog_walker drawn 7.5..11.1, 3.7 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 11 [bare] HIS: homeless_yeller drawn 20.5..25.9, 5.5 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 11 [bare] HIS: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 11 [bare] HIS: nothing
+[RunState] run started, seed=12
+DOGSENT day 1 seed 12 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 368 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 12 [bare] LINE: up at 6.9, her tile (97, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (107, 88), 318 px
+BLOCKED day 1 seed 12 [bare] LINE: up at 7.8, her tile (99, 90), way across (0, 0) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by NO BODY FOUND
+DOGTHOUGHT day 1 seed 12 [bare] LINE: cross at 8.0, he is 150 px away, her tile (99, 90); the nearest market stall is 233 px away, 183 px behind along her heading
+ARROW day 1 seed 12 [bare] LINE: at 8.0 dog_walker her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 150.0) place 0 far_on_route 1 gap 150
+STEPSON day 1 seed 12 [bare] LINE: at 8.0 dog_walker dir (1, 0): bare road after 1
+TURN day 1 seed 12 [bare] LINE: at 8.0 dog_walker dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+WHOLEPEAK day 1 seed 12 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 12 [bare] LINE: walk_past/fine_far/market_stall 2.3..6.3 | cross_street/-/- 6.9..7.8 | cross_street/-/- 7.8..8.0 | walk_wide/cross/dog_walker 8.0..10.5 | walk_wide/keep_away/homeless_yeller 16.5..20.3
+PICTURES day 1 seed 12 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 12 [bare] LINE: dog_walker drawn 8.5..10.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 12 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 12 [bare] LINE: leaf_blower drawn 19.8..20.6, 0.9 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 12 [bare] LINE: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 12 [bare] LINE: nothing
+[RunState] run started, seed=12
+DOGSENT day 1 seed 12 [bare] HIS: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 368 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 12 [bare] HIS: up at 6.9, her tile (97, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (107, 88), 318 px
+BLOCKED day 1 seed 12 [bare] HIS: up at 7.8, her tile (99, 90), way across (0, 0) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by NO BODY FOUND
+DOGTHOUGHT day 1 seed 12 [bare] HIS: cross at 8.0, he is 150 px away, her tile (99, 90); the nearest market stall is 233 px away, 183 px behind along her heading
+ARROW day 1 seed 12 [bare] HIS: at 8.0 dog_walker her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 150.0) place 0 far_on_route 1 gap 150
+STEPSON day 1 seed 12 [bare] HIS: at 8.0 dog_walker dir (1, 0): bare road after 1
+TURN day 1 seed 12 [bare] HIS: at 8.0 dog_walker dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+HISCROSS day 1 seed 12 [bare] HIS: at 9.6 he walks the street she is on (34 px off her line): her own street's crossing
+REACHPEAK day 1 seed 12 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 12 [bare] HIS: the crossing begun at 8.0 s, the stripes 103 px off, his noise on her then true; at the stripes after 2.7 s, his noise on her false; landed after 4.1 s, his noise on her false; his noise first on her after 1.6 s
+ARROW day 1 seed 12 [bare] HIS: at 12.6 leaf_blower her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot -0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-318.0, 0.0) place 0 far_on_route 0 gap 318
+STEPSON day 1 seed 12 [bare] HIS: at 12.6 leaf_blower dir (0, 1): stripes after 1
+TURN day 1 seed 12 [bare] HIS: at 12.6 leaf_blower dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+FOLLOWED day 1 seed 12 [bare] HIS: at 15.6 place 1 arrow_off_before false
+WHOLEPEAK day 1 seed 12 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 12 [bare] HIS: walk_past/fine_far/market_stall 2.3..6.3 | cross_street/-/- 6.9..7.8 | cross_street/-/- 7.8..8.0 | walk_wide/cross/dog_walker 8.0..10.5 | walk_wide/cross/leaf_blower 12.6..16.6 | walk_wide/keep_away/homeless_yeller 18.7..21.8
+PICTURES day 1 seed 12 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 12 [bare] HIS: dog_walker drawn 8.5..10.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 12 [bare] HIS: homeless_yeller drawn 19.0..24.9, 6.0 s in all, 1.4 s of them on a crosswalk
+RIM day 1 seed 12 [bare] HIS: leaf_blower drawn 22.3..23.0, 0.8 s in all, 0.3 s of them on a crosswalk
+TEXT day 1 seed 12 [bare] HIS: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 12 [bare] HIS: nothing
+[RunState] run started, seed=13
+DOGSENT day 1 seed 13 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+ARROW day 1 seed 13 [bare] LINE: at 6.5 cafe_tables her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-331.0, 0.0) place 0 far_on_route 0 gap 331
+STEPSON day 1 seed 13 [bare] LINE: at 6.5 cafe_tables dir (0, 1): stripes after 2
+TURN day 1 seed 13 [bare] LINE: at 6.5 cafe_tables dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 13 [bare] LINE: at 16.6 homeless_yeller her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (-16.0, -149.0) place 0 far_on_route 1 gap 150
+STEPSON day 1 seed 13 [bare] LINE: at 16.6 homeless_yeller dir (1, 0): stripes after 2
+TURN day 1 seed 13 [bare] LINE: at 16.6 homeless_yeller dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=keep_away(0, -1) N=cross(1, 0) NE=cross(1, 0)
+WHOLEPEAK day 1 seed 13 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 13 [bare] LINE: walk_past/fine_far/market_stall 1.4..5.4 | walk_wide/cross/cafe_tables 6.5..10.5 | walk_wide/cross/homeless_yeller 16.6..19.0 | walk_past/fine_far/pigeon_flock 24.2..25.5
+PICTURES day 1 seed 13 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/cafe_tables [events/cafe_sitter_side+events/cafe_table] | walk_wide/cross/homeless_yeller [events/yeller] | walk_past/fine_far/pigeon_flock [events/pigeon]
+RIM day 1 seed 13 [bare] LINE: dog_walker drawn 7.4..9.0, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 13 [bare] LINE: homeless_yeller drawn 16.1..19.4, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 13 [bare] LINE: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 13 [bare] LINE: nothing
+[RunState] run started, seed=13
+DOGSENT day 1 seed 13 [bare] HIS: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+ARROW day 1 seed 13 [bare] HIS: at 6.5 cafe_tables her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-331.0, 0.0) place 0 far_on_route 0 gap 331
+STEPSON day 1 seed 13 [bare] HIS: at 6.5 cafe_tables dir (0, 1): stripes after 2
+TURN day 1 seed 13 [bare] HIS: at 6.5 cafe_tables dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 13 [bare] HIS: at 16.6 homeless_yeller her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (-16.0, -149.0) place 0 far_on_route 1 gap 150
+STEPSON day 1 seed 13 [bare] HIS: at 16.6 homeless_yeller dir (1, 0): stripes after 2
+TURN day 1 seed 13 [bare] HIS: at 16.6 homeless_yeller dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=keep_away(0, -1) N=cross(1, 0) NE=cross(1, 0)
+WHOLEPEAK day 1 seed 13 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 13 [bare] HIS: walk_past/fine_far/market_stall 1.4..5.4 | walk_wide/cross/cafe_tables 6.5..10.5 | walk_wide/cross/homeless_yeller 16.6..19.0 | walk_past/fine_far/pigeon_flock 24.2..25.5
+PICTURES day 1 seed 13 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/cafe_tables [events/cafe_sitter_side+events/cafe_table] | walk_wide/cross/homeless_yeller [events/yeller] | walk_past/fine_far/pigeon_flock [events/pigeon]
+RIM day 1 seed 13 [bare] HIS: dog_walker drawn 7.4..9.0, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 13 [bare] HIS: homeless_yeller drawn 16.1..19.4, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 13 [bare] HIS: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 13 [bare] HIS: nothing
+[RunState] run started, seed=14
+DOGSENT day 1 seed 14 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 368 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 14 [bare] LINE: up at 6.2, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (54, 88), 318 px
+DOGTHOUGHT day 1 seed 14 [bare] LINE: cross at 7.7, he is 178 px away, her tile (61, 89); the nearest market stall is 235 px away, 156 px behind along her heading
+ARROW day 1 seed 14 [bare] LINE: at 7.7 dog_walker her_sidewalk true dir (-1, 0) heading (0.0, 1.0) hdot 0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 14 [bare] LINE: at 7.7 dog_walker dir (-1, 0): stripes after 2
+TURN day 1 seed 14 [bare] LINE: at 7.7 dog_walker dir (-1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(-1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 14 [bare] LINE: at 16.9 homeless_yeller her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot 0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (-16.0, 185.0) place 0 far_on_route 1 gap 186
+STEPSON day 1 seed 14 [bare] LINE: at 16.9 homeless_yeller dir (1, 0): stripes after 2
+TURN day 1 seed 14 [bare] LINE: at 16.9 homeless_yeller dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+WHOLEPEAK day 1 seed 14 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 14 [bare] LINE: walk_past/fine_far/market_stall 1.8..5.8 | cross_street/-/- 6.2..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/keep_away/leaf_blower 11.4..15.4 | walk_wide/cross/homeless_yeller 16.9..19.6
+PICTURES day 1 seed 14 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | walk_wide/cross/homeless_yeller [events/yeller]
+RIM day 1 seed 14 [bare] LINE: cafe_tables drawn 2.3..2.9, 0.7 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 14 [bare] LINE: dog_walker drawn 8.5..10.1, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 14 [bare] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 14 [bare] LINE: leaf_blower drawn 21.5..22.2, 0.8 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 14 [bare] LINE: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 14 [bare] LINE: nothing
+[RunState] run started, seed=14
+DOGSENT day 1 seed 14 [bare] HIS: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 368 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 14 [bare] HIS: up at 6.2, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (54, 88), 318 px
+DOGTHOUGHT day 1 seed 14 [bare] HIS: cross at 7.7, he is 178 px away, her tile (61, 89); the nearest market stall is 235 px away, 156 px behind along her heading
+ARROW day 1 seed 14 [bare] HIS: at 7.7 dog_walker her_sidewalk true dir (-1, 0) heading (0.0, 1.0) hdot 0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 14 [bare] HIS: at 7.7 dog_walker dir (-1, 0): stripes after 2
+TURN day 1 seed 14 [bare] HIS: at 7.7 dog_walker dir (-1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(-1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+HISCROSS day 1 seed 14 [bare] HIS: at 9.3 he walks the street she is on (0 px off her line): her own street's crossing
+REACHPEAK day 1 seed 14 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 14 [bare] HIS: the crossing begun at 7.7 s, the stripes 130 px off, his noise on her then true; at the stripes after 3.0 s, his noise on her false; landed after 4.4 s, his noise on her false; his noise first on her after 1.6 s
+WHOLEPEAK day 1 seed 14 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 14 [bare] HIS: walk_past/fine_far/market_stall 1.8..5.8 | cross_street/-/- 6.2..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/keep_away/leaf_blower 11.3..15.3 | walk_wide/keep_away/homeless_yeller 19.1..21.8
+PICTURES day 1 seed 14 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 14 [bare] HIS: cafe_tables drawn 2.3..2.9, 0.7 s in all, 0.1 s of them on a crosswalk
+RIM day 1 seed 14 [bare] HIS: dog_walker drawn 8.5..10.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 14 [bare] HIS: homeless_yeller drawn 19.0..22.1, 3.2 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 14 [bare] HIS: leaf_blower drawn 24.8..25.0, 0.3 s in all, 0.0 s of them on a crosswalk
+TEXT day 1 seed 14 [bare] HIS: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 14 [bare] HIS: nothing
+[RunState] run started, seed=15
+DOGSENT day 1 seed 15 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+BLOCKED day 1 seed 15 [bare] LINE: up at 5.6, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (54, 85), 318 px
+ARROW day 1 seed 15 [bare] LINE: at 6.7 cafe_tables her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-281.0, 0.0) place 0 far_on_route 0 gap 281
+STEPSON day 1 seed 15 [bare] LINE: at 6.7 cafe_tables dir (0, 1): stripes after 2
+TURN day 1 seed 15 [bare] LINE: at 6.7 cafe_tables dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 15 [bare] LINE: at 16.3 leaf_blower her_sidewalk false dir (1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (-144.0, -155.0) place 0 far_on_route 1 gap 212
+STEPSON day 1 seed 15 [bare] LINE: at 16.3 leaf_blower dir (1, 0): stripes after 2
+TURN day 1 seed 15 [bare] LINE: at 16.3 leaf_blower dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=keep_away(0, 0) NW=keep_away(0, 0) N=cross(1, 0) NE=unsorted(behind)
+ARROW day 1 seed 15 [bare] LINE: at 17.4 homeless_yeller her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (-16.0, -104.0) place 0 far_on_route 1 gap 105
+STEPSON day 1 seed 15 [bare] LINE: at 17.4 homeless_yeller dir (1, 0): stripes after 1
+TURN day 1 seed 15 [bare] LINE: at 17.4 homeless_yeller dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=keep_away(0, 0) N=cross(1, 0) NE=cross(1, 0)
+WHOLEPEAK day 1 seed 15 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 15 [bare] LINE: walk_past/fine_far/market_stall 1.4..5.4 | cross_street/-/- 5.6..6.7 | walk_wide/cross/cafe_tables 6.7..10.7 | walk_wide/cross/leaf_blower 16.3..17.4 | walk_wide/cross/homeless_yeller 17.4..20.2 | walk_past/fine_far/cafe_tables 23.2..25.5
+PICTURES day 1 seed 15 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/cafe_tables [events/cafe_sitter_side+events/cafe_table] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/cross/homeless_yeller [events/yeller] | walk_past/fine_far/cafe_tables [events/cafe_sitter_side+events/cafe_table]
+RIM day 1 seed 15 [bare] LINE: dog_walker drawn 7.5..9.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 15 [bare] LINE: homeless_yeller drawn 16.0..21.4, 5.5 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 15 [bare] LINE: leaf_blower drawn 16.8..19.0, 2.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 15 [bare] LINE: longest unbroken stretch 10.6 s from 0.1; frames holding two texts 0
+SAID day 1 seed 15 [bare] LINE: nothing
+[RunState] run started, seed=15
+DOGSENT day 1 seed 15 [bare] HIS: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+BLOCKED day 1 seed 15 [bare] HIS: up at 5.6, her tile (64, 84), way across (0, 1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (54, 85), 318 px
+ARROW day 1 seed 15 [bare] HIS: at 6.7 cafe_tables her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-281.0, 0.0) place 0 far_on_route 0 gap 281
+STEPSON day 1 seed 15 [bare] HIS: at 6.7 cafe_tables dir (0, 1): stripes after 2
+TURN day 1 seed 15 [bare] HIS: at 6.7 cafe_tables dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 15 [bare] HIS: at 16.3 leaf_blower her_sidewalk false dir (1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (-144.0, -155.0) place 0 far_on_route 1 gap 212
+STEPSON day 1 seed 15 [bare] HIS: at 16.3 leaf_blower dir (1, 0): stripes after 2
+TURN day 1 seed 15 [bare] HIS: at 16.3 leaf_blower dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=keep_away(0, 0) NW=keep_away(0, 0) N=cross(1, 0) NE=unsorted(behind)
+ARROW day 1 seed 15 [bare] HIS: at 17.4 homeless_yeller her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (-16.0, -104.0) place 0 far_on_route 1 gap 105
+STEPSON day 1 seed 15 [bare] HIS: at 17.4 homeless_yeller dir (1, 0): stripes after 1
+TURN day 1 seed 15 [bare] HIS: at 17.4 homeless_yeller dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=keep_away(0, 0) N=cross(1, 0) NE=cross(1, 0)
+WHOLEPEAK day 1 seed 15 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 15 [bare] HIS: walk_past/fine_far/market_stall 1.4..5.4 | cross_street/-/- 5.6..6.7 | walk_wide/cross/cafe_tables 6.7..10.7 | walk_wide/cross/leaf_blower 16.3..17.4 | walk_wide/cross/homeless_yeller 17.4..20.2 | walk_past/fine_far/cafe_tables 23.2..25.5
+PICTURES day 1 seed 15 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/cafe_tables [events/cafe_sitter_side+events/cafe_table] | walk_wide/cross/leaf_blower [events/leaf_blower] | walk_wide/cross/homeless_yeller [events/yeller] | walk_past/fine_far/cafe_tables [events/cafe_sitter_side+events/cafe_table]
+RIM day 1 seed 15 [bare] HIS: dog_walker drawn 7.5..9.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 15 [bare] HIS: homeless_yeller drawn 16.0..21.4, 5.5 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 15 [bare] HIS: leaf_blower drawn 16.8..19.0, 2.3 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 15 [bare] HIS: longest unbroken stretch 10.6 s from 0.1; frames holding two texts 0
+SAID day 1 seed 15 [bare] HIS: nothing
+[RunState] run started, seed=16
+DOGSENT day 1 seed 16 [bare] LINE: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 368 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 16 [bare] LINE: up at 6.2, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by scaffolding at (54, 89), 318 px
+DOGTHOUGHT day 1 seed 16 [bare] LINE: cross at 7.7, he is 178 px away, her tile (61, 89); the nearest market stall is 235 px away, 156 px behind along her heading
+ARROW day 1 seed 16 [bare] LINE: at 7.7 dog_walker her_sidewalk true dir (-1, 0) heading (0.0, 1.0) hdot 0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 16 [bare] LINE: at 7.7 dog_walker dir (-1, 0): stripes after 2
+TURN day 1 seed 16 [bare] LINE: at 7.7 dog_walker dir (-1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(-1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 16 [bare] LINE: at 16.9 homeless_yeller her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot 0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (-16.0, 185.0) place 0 far_on_route 1 gap 186
+STEPSON day 1 seed 16 [bare] LINE: at 16.9 homeless_yeller dir (1, 0): stripes after 2
+TURN day 1 seed 16 [bare] LINE: at 16.9 homeless_yeller dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+ARROW day 1 seed 16 [bare] LINE: at 22.9 cafe_tables her_sidewalk true dir (0, 1) heading (1.0, 0.0) hdot 0.00 toward_far 144 street_axis (1.0, 0.0) dog_rel (327.0, 0.0) place 0 far_on_route 0 gap 327
+STEPSON day 1 seed 16 [bare] LINE: at 22.9 cafe_tables dir (0, 1): stripes after 1
+TURN day 1 seed 16 [bare] LINE: at 22.9 cafe_tables dir (0, 1) heading (1.0, 0.0): E=cross(0, 1) SE=cross(0, 1) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=none(0, 0)
+FOLLOWED day 1 seed 16 [bare] LINE: at 23.9 place 1 arrow_off_before false
+WHOLEPEAK day 1 seed 16 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 16 [bare] LINE: walk_past/fine_far/market_stall 1.8..3.2 | walk_wide/keep_away/homeless_yeller 3.2..5.2 | cross_street/-/- 6.2..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/cross/homeless_yeller 16.9..19.6 | walk_wide/cross/cafe_tables 22.9..25.0
+PICTURES day 1 seed 16 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/keep_away/homeless_yeller [events/yeller] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/homeless_yeller [events/yeller] | walk_wide/cross/cafe_tables [events/cafe_sitter_side+events/cafe_table]
+RIM day 1 seed 16 [bare] LINE: homeless_yeller drawn 2.9..5.2, 2.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 16 [bare] LINE: dog_walker drawn 8.5..10.1, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 16 [bare] LINE: homeless_yeller drawn 16.7..20.0, 3.4 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 16 [bare] LINE: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 16 [bare] LINE: nothing
+[RunState] run started, seed=16
+DOGSENT day 1 seed 16 [bare] HIS: at 4.7 he is created at tile (61, 97), she is at tile (68, 89), 368 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 90), S: (6, 8)], [P: (56, 104), S: (6, 8)], [P: (56, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 16 [bare] HIS: up at 6.2, her tile (64, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by scaffolding at (54, 89), 318 px
+DOGTHOUGHT day 1 seed 16 [bare] HIS: cross at 7.7, he is 178 px away, her tile (61, 89); the nearest market stall is 235 px away, 156 px behind along her heading
+ARROW day 1 seed 16 [bare] HIS: at 7.7 dog_walker her_sidewalk true dir (-1, 0) heading (0.0, 1.0) hdot 0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 16 [bare] HIS: at 7.7 dog_walker dir (-1, 0): stripes after 2
+TURN day 1 seed 16 [bare] HIS: at 7.7 dog_walker dir (-1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(-1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+HISCROSS day 1 seed 16 [bare] HIS: at 9.3 he walks the street she is on (0 px off her line): her own street's crossing
+REACHPEAK day 1 seed 16 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 16 [bare] HIS: the crossing begun at 7.7 s, the stripes 130 px off, his noise on her then true; at the stripes after 3.0 s, his noise on her false; landed after 4.4 s, his noise on her false; his noise first on her after 1.6 s
+ARROW day 1 seed 16 [bare] HIS: at 25.8 cafe_tables her_sidewalk true dir (0, 1) heading (1.0, 0.0) hdot 0.00 toward_far 144 street_axis (1.0, 0.0) dog_rel (327.0, 0.0) place 0 far_on_route 0 gap 327
+STEPSON day 1 seed 16 [bare] HIS: at 25.8 cafe_tables dir (0, 1): stripes after 1
+TURN day 1 seed 16 [bare] HIS: at 25.8 cafe_tables dir (0, 1) heading (1.0, 0.0): E=cross(0, 1) SE=cross(0, 1) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=none(0, 0)
+FOLLOWED day 1 seed 16 [bare] HIS: at 26.8 place 1 arrow_off_before false
+WHOLEPEAK day 1 seed 16 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 16 [bare] HIS: walk_past/fine_far/market_stall 1.8..3.2 | walk_wide/keep_away/homeless_yeller 3.2..5.2 | cross_street/-/- 6.2..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/keep_away/homeless_yeller 19.1..21.8 | walk_wide/cross/cafe_tables 25.8..27.9
+PICTURES day 1 seed 16 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | walk_wide/keep_away/homeless_yeller [events/yeller] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/homeless_yeller [events/yeller] | walk_wide/cross/cafe_tables [events/cafe_sitter_side+events/cafe_table]
+RIM day 1 seed 16 [bare] HIS: homeless_yeller drawn 2.9..5.2, 2.4 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 16 [bare] HIS: dog_walker drawn 8.5..10.1, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 16 [bare] HIS: homeless_yeller drawn 19.0..22.1, 3.2 s in all, 0.7 s of them on a crosswalk
+TEXT day 1 seed 16 [bare] HIS: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 16 [bare] HIS: nothing
+[RunState] run started, seed=17
+DOGSENT day 1 seed 17 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 17 [bare] LINE: cross at 6.8, he is 163 px away, her tile (99, 84); the nearest market stall is 193 px away, 128 px behind along her heading
+ARROW day 1 seed 17 [bare] LINE: at 6.8 dog_walker her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot -0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (0.0, -163.0) place 0 far_on_route 1 gap 163
+STEPSON day 1 seed 17 [bare] LINE: at 6.8 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 17 [bare] LINE: at 6.8 dog_walker dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=none(0, 1) N=cross(1, 0) NE=cross(1, 0)
+WHOLEPEAK day 1 seed 17 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 17 [bare] LINE: walk_past/fine_far/market_stall 1.7..5.7 | walk_wide/cross/dog_walker 6.8..9.4 | walk_past/fine_quiet/delivery_van 11.7..12.8 | walk_wide/keep_away/leaf_blower 12.8..16.8 | walk_wide/keep_away/homeless_yeller 16.9..18.5
+PICTURES day 1 seed 17 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_past/fine_quiet/delivery_van [events/delivery_van] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 17 [bare] LINE: dog_walker drawn 7.4..9.0, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 17 [bare] LINE: homeless_yeller drawn 16.2..19.9, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 17 [bare] LINE: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 17 [bare] LINE: nothing
+[RunState] run started, seed=17
+DOGSENT day 1 seed 17 [bare] HIS: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 17 [bare] HIS: cross at 6.8, he is 163 px away, her tile (99, 84); the nearest market stall is 193 px away, 128 px behind along her heading
+ARROW day 1 seed 17 [bare] HIS: at 6.8 dog_walker her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot -0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (0.0, -163.0) place 0 far_on_route 1 gap 163
+STEPSON day 1 seed 17 [bare] HIS: at 6.8 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 17 [bare] HIS: at 6.8 dog_walker dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=none(0, 1) N=cross(1, 0) NE=cross(1, 0)
+HISCROSS day 1 seed 17 [bare] HIS: at 8.4 he walks the street she is on (15 px off her line): her own street's crossing
+ARROW day 1 seed 17 [bare] HIS: at 10.6 cafe_tables her_sidewalk true dir (0, 1) heading (1.0, 0.0) hdot 0.00 toward_far 144 street_axis (1.0, 0.0) dog_rel (322.0, 16.0) place 0 far_on_route 0 gap 322
+STEPSON day 1 seed 17 [bare] HIS: at 10.6 cafe_tables dir (0, 1): stripes after 1
+TURN day 1 seed 17 [bare] HIS: at 10.6 cafe_tables dir (0, 1) heading (1.0, 0.0): E=cross(0, 1) SE=cross(0, 1) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=none(1, 0)
+REACHPEAK day 1 seed 17 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 17 [bare] HIS: the crossing begun at 6.8 s, the stripes 130 px off, his noise on her then true; at the stripes after 3.2 s, his noise on her true; landed after 4.6 s, his noise on her false; his noise first on her after 1.6 s
+WHOLEPEAK day 1 seed 17 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 17 [bare] HIS: walk_past/fine_far/market_stall 1.7..5.7 | walk_wide/cross/dog_walker 6.8..9.4 | walk_wide/cross/cafe_tables 10.6..14.6 | walk_past/fine_quiet/delivery_van 16.6..18.5 | walk_wide/keep_away/leaf_blower 18.5..22.5 | walk_wide/keep_away/homeless_yeller 22.6..24.5
+PICTURES day 1 seed 17 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/cafe_tables [events/cafe_sitter_side+events/cafe_table] | walk_past/fine_quiet/delivery_van [events/delivery_van] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 17 [bare] HIS: dog_walker drawn 7.4..11.2, 3.9 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 17 [bare] HIS: homeless_yeller drawn 21.4..27.6, 6.3 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 17 [bare] HIS: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 17 [bare] HIS: nothing
+[RunState] run started, seed=18
+DOGSENT day 1 seed 18 [bare] LINE: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 368 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 18 [bare] LINE: up at 6.3, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (105, 88), 309 px
+DOGTHOUGHT day 1 seed 18 [bare] LINE: cross at 7.7, he is 178 px away, her tile (99, 89); the nearest market stall is 212 px away, 156 px behind along her heading
+ARROW day 1 seed 18 [bare] LINE: at 7.7 dog_walker her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 18 [bare] LINE: at 7.7 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 18 [bare] LINE: at 7.7 dog_walker dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+WHOLEPEAK day 1 seed 18 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 18 [bare] LINE: walk_past/fine_far/market_stall 2.3..6.3 | cross_street/-/- 6.3..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/keep_away/leaf_blower 11.1..15.1 | walk_wide/keep_away/homeless_yeller 16.5..20.3
+PICTURES day 1 seed 18 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 18 [bare] LINE: dog_walker drawn 8.5..10.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 18 [bare] LINE: homeless_yeller drawn 16.9..20.6, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 18 [bare] LINE: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 18 [bare] LINE: nothing
+[RunState] run started, seed=18
+DOGSENT day 1 seed 18 [bare] HIS: at 4.7 he is created at tile (99, 97), she is at tile (91, 89), 368 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 90), S: (6, 8)], [P: (98, 104), S: (6, 8)], [P: (98, 118), S: (6, 8)] | mark 4.7 late 0.0 past 1 aside 0
+BLOCKED day 1 seed 18 [bare] HIS: up at 6.3, her tile (95, 89), way across (0, -1) (the crossing at the dog walker went (0, 0)) NOCROSS, asked for by moving_van at (105, 88), 309 px
+DOGTHOUGHT day 1 seed 18 [bare] HIS: cross at 7.7, he is 178 px away, her tile (99, 89); the nearest market stall is 212 px away, 156 px behind along her heading
+ARROW day 1 seed 18 [bare] HIS: at 7.7 dog_walker her_sidewalk true dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (0.0, 178.0) place 0 far_on_route 1 gap 178
+STEPSON day 1 seed 18 [bare] HIS: at 7.7 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 18 [bare] HIS: at 7.7 dog_walker dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=none(0, 0) S=cross(1, 0) SW=none(0, 0) W=unsorted(behind) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+HISCROSS day 1 seed 18 [bare] HIS: at 9.3 he walks the street she is on (0 px off her line): her own street's crossing
+REACHPEAK day 1 seed 18 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 18 [bare] HIS: the crossing begun at 7.7 s, the stripes 130 px off, his noise on her then true; at the stripes after 3.0 s, his noise on her false; landed after 4.4 s, his noise on her false; his noise first on her after 1.6 s
+WHOLEPEAK day 1 seed 18 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 18 [bare] HIS: walk_past/fine_far/market_stall 2.3..6.3 | cross_street/-/- 6.3..7.7 | walk_wide/cross/dog_walker 7.7..10.5 | walk_wide/keep_away/leaf_blower 11.0..15.0 | walk_wide/keep_away/homeless_yeller 18.7..21.8
+PICTURES day 1 seed 18 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | cross_street/-/- [] | walk_wide/cross/dog_walker [events/dog] | walk_wide/keep_away/leaf_blower [events/leaf_blower] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 18 [bare] HIS: dog_walker drawn 8.5..10.0, 1.6 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 18 [bare] HIS: homeless_yeller drawn 19.0..24.9, 6.0 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 18 [bare] HIS: longest unbroken stretch 10.4 s from 0.1; frames holding two texts 0
+SAID day 1 seed 18 [bare] HIS: nothing
+[RunState] run started, seed=19
+DOGSENT day 1 seed 19 [bare] LINE: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 19 [bare] LINE: cross at 6.8, he is 163 px away, her tile (99, 84); the nearest market stall is 193 px away, 128 px behind along her heading
+ARROW day 1 seed 19 [bare] LINE: at 6.8 dog_walker her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot -0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (0.0, -163.0) place 0 far_on_route 1 gap 163
+STEPSON day 1 seed 19 [bare] LINE: at 6.8 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 19 [bare] LINE: at 6.8 dog_walker dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=none(0, 1) N=cross(1, 0) NE=cross(1, 0)
+WHOLEPEAK day 1 seed 19 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 19 [bare] LINE: walk_past/fine_far/market_stall 1.7..5.7 | walk_wide/cross/dog_walker 6.8..9.4 | walk_past/fine_quiet/delivery_van 11.7..15.7 | walk_wide/keep_away/homeless_yeller 16.2..18.5
+PICTURES day 1 seed 19 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_past/fine_quiet/delivery_van [events/delivery_van] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 19 [bare] LINE: dog_walker drawn 7.4..9.0, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 19 [bare] LINE: homeless_yeller drawn 16.2..19.9, 3.8 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 19 [bare] LINE: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 19 [bare] LINE: nothing
+[RunState] run started, seed=19
+DOGSENT day 1 seed 19 [bare] HIS: at 4.1 he is created at tile (99, 78), she is at tile (91, 84), 321 px away; lesson streets [P: (90, 84), S: (8, 6)], [P: (98, 76), S: (6, 8)], [P: (98, 62), S: (6, 8)], [P: (98, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 19 [bare] HIS: cross at 6.8, he is 163 px away, her tile (99, 84); the nearest market stall is 193 px away, 128 px behind along her heading
+ARROW day 1 seed 19 [bare] HIS: at 6.8 dog_walker her_sidewalk true dir (1, 0) heading (0.0, -1.0) hdot -0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (0.0, -163.0) place 0 far_on_route 1 gap 163
+STEPSON day 1 seed 19 [bare] HIS: at 6.8 dog_walker dir (1, 0): stripes after 1
+TURN day 1 seed 19 [bare] HIS: at 6.8 dog_walker dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=none(0, 1) N=cross(1, 0) NE=cross(1, 0)
+HISCROSS day 1 seed 19 [bare] HIS: at 8.4 he walks the street she is on (15 px off her line): her own street's crossing
+REACHPEAK day 1 seed 19 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 19 [bare] HIS: the crossing begun at 6.8 s, the stripes 130 px off, his noise on her then true; at the stripes after 3.2 s, his noise on her true; landed after 4.6 s, his noise on her false; his noise first on her after 1.6 s
+ARROW day 1 seed 19 [bare] HIS: at 17.0 market_stall her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-326.0, 0.0) place 0 far_on_route 0 gap 326
+STEPSON day 1 seed 19 [bare] HIS: at 17.0 market_stall dir (0, 1): bare road after 1
+TURN day 1 seed 19 [bare] HIS: at 17.0 market_stall dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+WHOLEPEAK day 1 seed 19 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 19 [bare] HIS: walk_past/fine_far/market_stall 1.7..5.7 | walk_wide/cross/dog_walker 6.8..9.4 | walk_past/fine_quiet/skip 11.4..15.4 | walk_wide/cross/market_stall 17.0..21.0 | walk_wide/keep_away/homeless_yeller 21.1..24.5
+PICTURES day 1 seed 19 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_past/fine_quiet/skip [events/skip] | walk_wide/cross/market_stall [events/stall] | walk_wide/keep_away/homeless_yeller [events/yeller]
+RIM day 1 seed 19 [bare] HIS: dog_walker drawn 7.4..11.2, 3.9 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 19 [bare] HIS: homeless_yeller drawn 21.4..27.6, 6.3 s in all, 1.4 s of them on a crosswalk
+TEXT day 1 seed 19 [bare] HIS: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 19 [bare] HIS: nothing
+[RunState] run started, seed=20
+DOGSENT day 1 seed 20 [bare] LINE: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 20 [bare] LINE: cross at 6.8, he is 163 px away, her tile (61, 84); the nearest market stall is 218 px away, 128 px behind along her heading
+ARROW day 1 seed 20 [bare] LINE: at 6.8 dog_walker her_sidewalk true dir (-1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (0.0, -163.0) place 0 far_on_route 1 gap 163
+STEPSON day 1 seed 20 [bare] LINE: at 6.8 dog_walker dir (-1, 0): stripes after 2
+TURN day 1 seed 20 [bare] LINE: at 6.8 dog_walker dir (-1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=none(0, 1) N=cross(-1, 0) NE=cross(-1, 0)
+ARROW day 1 seed 20 [bare] LINE: at 21.2 leaf_blower her_sidewalk false dir (1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (-144.0, -155.0) place 0 far_on_route 1 gap 212
+STEPSON day 1 seed 20 [bare] LINE: at 21.2 leaf_blower dir (1, 0): stripes after 2
+TURN day 1 seed 20 [bare] LINE: at 21.2 leaf_blower dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=keep_away(0, 0) NW=keep_away(0, 0) N=cross(1, 0) NE=unsorted(behind)
+FOLLOWED day 1 seed 20 [bare] LINE: at 23.3 place 1 arrow_off_before false
+WHOLEPEAK day 1 seed 20 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 20 [bare] LINE: walk_past/fine_far/market_stall 1.4..5.4 | walk_wide/cross/dog_walker 6.8..9.4 | walk_past/fine_quiet/delivery_van 11.7..15.7 | walk_wide/cross/leaf_blower 21.2..24.4
+PICTURES day 1 seed 20 [bare] LINE: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_past/fine_quiet/delivery_van [events/delivery_van] | walk_wide/cross/leaf_blower [events/leaf_blower]
+RIM day 1 seed 20 [bare] LINE: dog_walker drawn 7.4..9.0, 1.7 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 20 [bare] LINE: leaf_blower drawn 16.0..16.8, 0.9 s in all, 0.0 s of them on a crosswalk
+RIM day 1 seed 20 [bare] LINE: leaf_blower drawn 21.7..23.3, 1.7 s in all, 0.8 s of them on a crosswalk
+TEXT day 1 seed 20 [bare] LINE: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 20 [bare] LINE: nothing
+[RunState] run started, seed=20
+DOGSENT day 1 seed 20 [bare] HIS: at 4.1 he is created at tile (61, 78), she is at tile (68, 84), 321 px away; lesson streets [P: (62, 84), S: (8, 6)], [P: (56, 76), S: (6, 8)], [P: (56, 62), S: (6, 8)], [P: (56, 48), S: (6, 8)] | mark 4.1 late 0.0 past -67 aside 0
+DOGTHOUGHT day 1 seed 20 [bare] HIS: cross at 6.8, he is 163 px away, her tile (61, 84); the nearest market stall is 218 px away, 128 px behind along her heading
+ARROW day 1 seed 20 [bare] HIS: at 6.8 dog_walker her_sidewalk true dir (-1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (0.0, -163.0) place 0 far_on_route 1 gap 163
+STEPSON day 1 seed 20 [bare] HIS: at 6.8 dog_walker dir (-1, 0): stripes after 2
+TURN day 1 seed 20 [bare] HIS: at 6.8 dog_walker dir (-1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=none(0, 1) N=cross(-1, 0) NE=cross(-1, 0)
+HISCROSS day 1 seed 20 [bare] HIS: at 8.4 he walks the street she is on (15 px off her line): her own street's crossing
+ARROW day 1 seed 20 [bare] HIS: at 10.6 cafe_tables her_sidewalk true dir (0, 1) heading (-1.0, 0.0) hdot 0.00 toward_far 144 street_axis (-1.0, 0.0) dog_rel (-322.0, 16.0) place 0 far_on_route 0 gap 322
+STEPSON day 1 seed 20 [bare] HIS: at 10.6 cafe_tables dir (0, 1): stripes after 1
+TURN day 1 seed 20 [bare] HIS: at 10.6 cafe_tables dir (0, 1) heading (-1.0, 0.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=cross(0, 1) W=cross(0, 1) NW=cross(0, 1) N=unsorted(behind) NE=unsorted(behind)
+REACHPEAK day 1 seed 20 [bare] HIS: his loudest on her from the thought to the landing 33.0 a second (the walking decay is 6.0)
+REACH day 1 seed 20 [bare] HIS: the crossing begun at 6.8 s, the stripes 130 px off, his noise on her then true; at the stripes after 3.2 s, his noise on her true; landed after 4.6 s, his noise on her false; his noise first on her after 1.6 s
+ARROW day 1 seed 20 [bare] HIS: at 27.1 leaf_blower her_sidewalk false dir (1, 0) heading (0.0, -1.0) hdot 0.00 toward_far 144 street_axis (0.0, -1.0) dog_rel (-144.0, -155.0) place 0 far_on_route 1 gap 212
+STEPSON day 1 seed 20 [bare] HIS: at 27.1 leaf_blower dir (1, 0): stripes after 2
+TURN day 1 seed 20 [bare] HIS: at 27.1 leaf_blower dir (1, 0) heading (0.0, -1.0): E=unsorted(behind) SE=unsorted(behind) S=unsorted(behind) SW=unsorted(behind) W=keep_away(0, 0) NW=keep_away(0, 0) N=cross(1, 0) NE=unsorted(behind)
+FOLLOWED day 1 seed 20 [bare] HIS: at 29.2 place 1 arrow_off_before false
+WHOLEPEAK day 1 seed 20 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 33.0 a second (the walking decay is 6.0)
+SHOWS day 1 seed 20 [bare] HIS: walk_past/fine_far/market_stall 1.4..5.4 | walk_wide/cross/dog_walker 6.8..9.4 | walk_wide/cross/cafe_tables 10.6..14.6 | walk_past/fine_quiet/delivery_van 16.6..20.6 | walk_wide/cross/leaf_blower 27.1..30.3
+PICTURES day 1 seed 20 [bare] HIS: walk_past/fine_far/market_stall [events/stall] | walk_wide/cross/dog_walker [events/dog] | walk_wide/cross/cafe_tables [events/cafe_sitter_side+events/cafe_table] | walk_past/fine_quiet/delivery_van [events/delivery_van] | walk_wide/cross/leaf_blower [events/leaf_blower]
+RIM day 1 seed 20 [bare] HIS: dog_walker drawn 7.4..11.1, 3.8 s in all, 0.7 s of them on a crosswalk
+RIM day 1 seed 20 [bare] HIS: leaf_blower drawn 22.0..23.1, 1.2 s in all, 0.3 s of them on a crosswalk
+RIM day 1 seed 20 [bare] HIS: leaf_blower drawn 27.7..29.2, 1.6 s in all, 0.8 s of them on a crosswalk
+TEXT day 1 seed 20 [bare] HIS: longest unbroken stretch 9.3 s from 0.1; frames holding two texts 0
+SAID day 1 seed 20 [bare] HIS: nothing
+-- zz_critic_arrows.gd                   129349 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/zz_critic_arrows.gd. Not a green build.

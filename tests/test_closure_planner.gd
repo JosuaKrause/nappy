@@ -18,7 +18,8 @@ extends RefCounted
 ##
 ## **The map is a real `CityMap` with a hand-drawn tile grid, not a mock of one**: a strip of
 ## sidewalk with the home at its west end, and a park on each of three blocks of the first row, as
-## many of them connected to the strip as a case wants. `calm_to_shut` asks the grid itself
+## many of them connected to the strip as a case wants, on square tiles (`Lattices.square_tiles()`), the
+## rows and columns the cases draw. `calm_to_shut` asks the grid itself
 ## (`walk_field`, `reaches`, `rect_tiles`), and a fake would have to answer those from the same
 ## tiles, so the tiles are drawn and swept as the game sweeps them, in the hand-drawn shape
 ## `test_city_map_calm_reach` uses. The one answer a subclass gives is which blocks are calm
@@ -36,7 +37,7 @@ class _CalmMap extends CityMap:
 	var _mock_calm: Array[Vector2i] = []
 
 	func _init(size: Vector2i, calm: Array[Vector2i]) -> void:
-		super(size)
+		super(Lattices.square_tiles(), size)
 		_mock_calm = calm
 
 	## Overrides CityMap.calm_blocks_now.
@@ -72,7 +73,7 @@ func _map(calm: Array[Vector2i], third_joined: bool) -> CityMap:
 	map.fill_rect(Rect2i(0, 3, WIDTH if third_joined else 32, 3), GameEnums.TileType.SIDEWALK)
 	var blocks: Array[Vector2i] = [BLOCK_A, BLOCK_B, BLOCK_C]
 	for block: Vector2i in blocks:
-		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
+		map.fill_rect(Lattices.square_tiles().block_rect(block), GameEnums.TileType.PARK)
 	map.lay_home(Rect2i(0, 2, 1, 1))
 	return map
 
@@ -140,7 +141,7 @@ func _test_a_closure_may_not_cut_the_days_narrow_target_off(t: TestRunner) -> vo
 func _closed_ground(blocks: Array[Vector2i]) -> Dictionary:
 	var closed := {}
 	for block in blocks:
-		var rect := CityMap.block_rect(block)
+		var rect := Lattices.square_tiles().block_rect(block)
 		for y in range(rect.position.y, rect.end.y):
 			for x in range(rect.position.x, rect.end.x):
 				closed[Vector2i(x, y)] = true
@@ -152,6 +153,6 @@ func _closed_map(calm: Array[Vector2i], closed: Dictionary) -> CityMap:
 	map.fill_rect(Rect2i(0, 3, WIDTH, 3), GameEnums.TileType.SIDEWALK)
 	var blocks: Array[Vector2i] = [BLOCK_A, BLOCK_B, BLOCK_C]
 	for block: Vector2i in blocks:
-		map.fill_rect(CityMap.block_rect(block), GameEnums.TileType.PARK)
+		map.fill_rect(Lattices.square_tiles().block_rect(block), GameEnums.TileType.PARK)
 	map.lay_home(Rect2i(0, 2, 1, 1))
 	return map

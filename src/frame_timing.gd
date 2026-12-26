@@ -23,10 +23,9 @@ const PHYSICS_REST := 0
 ## scenery animation, the debug readout itself.
 const PROCESS_REST := 1
 ## `SceneryResidency.update()`: the scenery queue under its 2ms budget, guard preparations
-## included, and what its jobs left to the engine's deferred flush — a new region's tile map
-## update, a newly shown building's, shadow chunk's or decal's first draw (see
-## `FrameLedger.deferred_scenery_begins()`). What the renderer then does with the new pictures is
-## `draw`'s.
+## included, and what its jobs left to the engine's deferred flush — the first draw of a new region,
+## a newly shown building, a shadow chunk or a decal (see `FrameLedger.deferred_scenery_begins()`).
+## What the renderer then does with the new pictures is `draw`'s.
 const SCENERY := 2
 ## The crowd's tick: `Crowd._physics_process()`, every agent's step inside it (`LaneMover.step()`).
 const CROWD := 3

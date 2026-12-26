@@ -1,6 +1,6 @@
 extends RefCounted
-## The region door's own structure: `checkpoint_hut`/`checkpoint_gate`/`checkpoint_post`, placed by
-## `RegionPlanner._add_door_bodies`/`_add_alley_door_bodies`, detained and released by
+## The region door's own structure: `checkpoint_hut`/`checkpoint_gate`, placed by
+## `RegionPlanner._add_door_bodies`, detained and released by
 ## `EventManager`, and the gate a car stops for in `Crowd._stop_for_gates()`.
 ##
 ## `docs/CITY.md`, "Regions and the wall" and `docs/EVENTS.md`, "Checkpoints" are the design;
@@ -29,11 +29,12 @@ extends RefCounted
 ## plan the city's own dawn grew (`City.start_day()`, on `CityGenerator.generate(BASE_SEED)`), because that
 ## the dawn hands its plan to the manager is the wiring it holds, so it rests on that seed laying a door on
 ## day `Tuning.REGION_WALL_FIRST_DAY` (a check says so before the rest); the drawn map has no region
-## plan the dawn grew. `_test_the_three_rows_validate_and_are_never_rolled()` asks the scheduler's roll over
+## plan the dawn grew. `_test_the_door_rows_validate_and_are_never_rolled()` asks the scheduler's roll over
 ## every day on drawn streets (`StreetMap.full()`): the catalogue's flag that no checkpoint row is rolled
 ## is a rule of the scheduler and not of a map's shape, so the exact result (none rolled) is the same on
 ## any city and no seed is pinned for it; it is not a sweep of generated cities.
 
+const BakedRegions := preload("res://tests/baked_regions.gd")
 const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 const HaloRig := preload("res://tests/halo_rig.gd")
 const StrollerSpy := preload("res://tests/stroller_interpolation_spy.gd")
@@ -72,7 +73,8 @@ class RecordingStroller extends Stroller:
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
 	await _test_the_boom_bars_the_carriageway(t)
-	_test_the_three_rows_validate_and_are_never_rolled(t)
+	_test_a_doors_bodies_stand_on_their_own_ground_on_a_street_of_any_width(t)
+	_test_the_door_rows_validate_and_are_never_rolled(t)
 	_test_the_manager_actually_places_the_door_structure(t)
 	_test_spawn_door_with_no_door_in_the_plan_falls_back_to_the_doorstep(t)
 	_test_door_target_lands_on_the_approach_side_of_a_hut(t)
@@ -99,7 +101,6 @@ func run(t: TestRunner) -> void:
 	_test_a_car_is_never_held_at_a_gate_whose_boom_stays_up(t)
 	await _test_the_boom_never_inspects_her(t)
 	await _test_pressing_into_the_boom_off_its_centre_line_holds_her_flat(t)
-	await _test_a_raised_boom_casts_the_oval_and_a_lowered_one_the_band(t)
 	_test_the_arm_never_comes_down_on_her(t)
 	await _test_walking_under_the_boom_sets_a_guard_on_her(t)
 	await _test_the_guard_steps_out_on_the_side_she_crossed_to_going_the_other_way(t)
@@ -139,13 +140,14 @@ func _spawn_at_a_door(map: CityMap, plan: RegionPlan, target: String) -> Vector2
 func _a_street_door_by_hand(north_south := false) -> RegionPlan:
 	var axis := Vector2.DOWN if north_south else Vector2.RIGHT
 	var across := Vector2(-axis.y, axis.x)
-	var gate_at := STREET_DOOR_ON_A_NORTH_SOUTH_STREET if north_south else STREET_DOOR_ON_AN_EAST_WEST_STREET
+	var gate_at := _street_door_at(north_south)
 	var state := GateState.new(gate_at)
 	var plan := RegionPlan.new()
 	plan.add_gate(state)
 	plan.add_door_plan(_door_plan("checkpoint_gate", gate_at, axis, state))
 	for side: float in [-1.0, 1.0]:
-		plan.add_door_plan(_door_plan("checkpoint_hut", gate_at + across * side * STREET_DOOR_HUT_OFFSET, axis))
+		plan.add_door_plan(_door_plan("checkpoint_hut", gate_at + across * side * _street_door_hut_offset(north_south),
+				axis))
 	return plan
 
 ## **`--spawn door` with no door in the day's plan** falls back to the doorstep: on a day too early for
@@ -178,7 +180,7 @@ func _test_door_target_lands_on_the_approach_side_of_a_hut(t: TestRunner) -> voi
 	t.check(closer.distance_to(hut.placed_at()) < at.distance_to(hut.placed_at()),
 			"walking one tile in the hut's own facing direction closes the distance to it")
 
-## `--spawn event:checkpoint_hut` (and the post and the gate) stands her outside the row's whole
+## `--spawn event:checkpoint_hut` (and the gate) stands her outside the row's whole
 ## hold, not on its tile: a hut takes her in from `detain_distance()` (its body and the detain
 ## reach), nearer than the 60% of its field the step across the street covers, so a spawn inside
 ## it is inspected on the first frame. The door's bodies are stood in a manager on drawn streets, as
@@ -278,10 +280,10 @@ func _test_the_boom_bars_the_carriageway(t: TestRunner) -> void:
 				huts.append(body)
 		var way := "north-south" if north_south else "east-west"
 		# The carriageway band on the cross-street axis: the middle of the street's own cross-section
-		# between `Tuning.SIDEWALK_WIDTH` tiles of pavement on either side, which the gate stands in the
+		# between a sidewalk of pavement on either side, which the gate stands in the
 		# middle of.
 		var gate_across: float = gate.placed_at().x if north_south else gate.placed_at().y
-		var road_width: float = (Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH) * Tuning.TILE_SIZE
+		var road_width: float = Lattices.game().streets(north_south).road_px()
 		var across_low := gate_across - road_width / 2.0
 		var across_high := gate_across + road_width / 2.0
 		var span := await _drawn_boom_span(t, gate)
@@ -307,6 +309,43 @@ func _test_the_boom_bars_the_carriageway(t: TestRunner) -> void:
 				"the arm never reaches past the door's own solid line (%.1f..%.1f over %.1f..%.1f)"
 				% [arm_near, arm_far, solid_low, solid_high])
 
+## **What a door stands on the street it is on stands on that street's own ground**, on a street of six
+## tiles and of seven, of the game's widths and of the player's, running either way (`SpanningStreets`): each hut's body covers only sidewalk
+## tiles, the boom's body (its arm laid across the street, half the road either way) covers every road
+## tile of the street and no sidewalk tile. The door is stood as the planner stands it, on hand-laid
+## ground, since the case is the street's width and no seed lays a street seven tiles wide. The picture
+## of the arm is one scene wide and is measured on the game's own streets by
+## `_test_the_boom_bars_the_carriageway()`.
+func _test_a_doors_bodies_stand_on_their_own_ground_on_a_street_of_any_width(t: TestRunner) -> void:
+	for lattice in SpanningStreets.lattices():
+		var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+		var map := SpanningStreets.map_of(lattice)
+		for horizontal: bool in [true, false]:
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			var section := segment.section()
+			var plan := RegionPlan.new()
+			RegionPlanner.stand_door(rows, map, segment, plan)
+			var name := "the door on a street of %d tiles running %s" % [section.width(),
+					"across the screen" if horizontal else "up it"]
+			var across_it := Vector2.DOWN if horizontal else Vector2.RIGHT
+			for body in plan.door_plans():
+				var is_the_boom := body.row_id() == "checkpoint_gate"
+				var axis := across_it if is_the_boom else Vector2.RIGHT
+				var covered := {}
+				for tile in body.row().ground_shape().tiles_under(map.grid(), body.placed_at(), axis):
+					covered[SpanningStreets.offset_across(map, segment, map.tile_to_world(tile))] = true
+				var every_road_tile := true
+				for offset in section.width():
+					if section.is_road(offset) and not covered.has(offset):
+						every_road_tile = false
+				var only_its_own := true
+				for offset: int in covered:
+					if section.is_road(offset) != is_the_boom:
+						only_its_own = false
+				t.check(only_its_own and (every_road_tile or not is_the_boom),
+						"%s: its %s covers %s only (%s)" % [name, "boom" if is_the_boom else "hut",
+						"road tiles, all of them" if is_the_boom else "sidewalk tiles", covered.keys()])
+
 ## How far the lowered boom a gate planned like `gate` draws reaches to either side of its ground
 ## point, across the road it bars: `x` the near edge (negative), `y` the far edge, along the
 ## cross-street axis. The gate is made as the game makes one (`EventInstance.setup()`, a lowered
@@ -315,7 +354,7 @@ func _test_the_boom_bars_the_carriageway(t: TestRunner) -> void:
 ## pixels of that picture along the cross axis, bar and posts together, so that is what is measured.
 func _drawn_boom_span(t: TestRunner, gate: EventPlan) -> Vector2:
 	var atlas := AtlasLibrary.new()
-	atlas.acquire(EventPictures.ATLAS_GROUP)
+	atlas.acquire(BarrierKit.PAGE)
 	var drawer := RecordingEventDrawer.new(atlas)
 	var instance := EventInstance.new()
 	instance.setup(gate.row(), Vector2.ZERO, PackedVector2Array(), gate.faces(),
@@ -324,8 +363,10 @@ func _drawn_boom_span(t: TestRunner, gate: EventPlan) -> Vector2:
 				.drawn_from(atlas) \
 				.drawing_through(drawer))
 	t.add_child(instance)
-	await t.get_tree().process_frame
-	var boom: Array[String] = [EventPictures.BOOM_GATE_NS_LOWERED, EventPictures.BOOM_GATE_EW_LOWERED]
+	for frame in 3:
+		await t.get_tree().process_frame
+	var over_a_street_up := BarrierKit.boom(true, 0).picture()
+	var boom: Array[String] = [over_a_street_up, BarrierKit.boom(false, 0).picture()]
 	var drawn: Dictionary = {}
 	for entry in drawer.draws:
 		if entry["picture"] in boom:
@@ -333,9 +374,8 @@ func _drawn_boom_span(t: TestRunner, gate: EventPlan) -> Vector2:
 	t.check(not drawn.is_empty(), "the gate draws a lowered boom")
 	var span := Vector2.ZERO
 	if not drawn.is_empty():
-		var texture := atlas.region(StringName(drawn["picture"]))
-		var image := texture.atlas.get_image().get_region(Rect2i(texture.region))
-		var across_x: bool = drawn["picture"] == EventPictures.BOOM_GATE_NS_LOWERED
+		var image := BakedRegions.picture(atlas.page_image(BarrierKit.PAGE), StringName(drawn["picture"]))
+		var across_x: bool = drawn["picture"] == over_a_street_up
 		var lo := 1 << 30
 		var hi := -1
 		for y in image.get_height():
@@ -344,11 +384,12 @@ func _drawn_boom_span(t: TestRunner, gate: EventPlan) -> Vector2:
 					var along := x if across_x else y
 					lo = mini(lo, along)
 					hi = maxi(hi, along + 1)
-		var origin: Vector2 = (drawn["rect"] as Rect2).position
-		var first := origin.x if across_x else origin.y
-		span = Vector2(first + lo, first + hi)
+		var rect := RecordingEventDrawer.rect_about(drawn, instance)
+		var first := rect.position.x if across_x else rect.position.y
+		var stretch := rect.size.x / image.get_width() if across_x else rect.size.y / image.get_height()
+		span = Vector2(first + lo * stretch, first + hi * stretch)
 	instance.free()
-	atlas.release(EventPictures.ATLAS_GROUP)
+	atlas.release(BarrierKit.PAGE)
 	return span
 
 ## The three rows exist and the ordinary catalogue roll never schedules one, over several days.
@@ -363,8 +404,8 @@ func _drawn_boom_span(t: TestRunner, gate: EventPlan) -> Vector2:
 ## was 25.5s of the suite's ~39s, all four seeds paying for the same question. The day still runs
 ## the full `REGION_WALL_FIRST_DAY..RUN_LENGTH_DAYS` range, because *that* axis is real — a
 ## scripted-availability window is a fact about the day, not the map.
-func _test_the_three_rows_validate_and_are_never_rolled(t: TestRunner) -> void:
-	for id: String in ["checkpoint_hut", "checkpoint_gate", "checkpoint_post"]:
+func _test_the_door_rows_validate_and_are_never_rolled(t: TestRunner) -> void:
+	for id: String in ["checkpoint_hut", "checkpoint_gate"]:
 		t.check(Shipped.rows().by_id(id) != null, "'%s' is in the catalogue" % id)
 
 	var map := StreetMap.full()
@@ -383,7 +424,7 @@ func _test_the_three_rows_validate_and_are_never_rolled(t: TestRunner) -> void:
 	t.check(scheduled > 0,
 			"the scheduler actually placed something to ask the question of (%d plans)" % scheduled)
 	t.check(rolled == 0,
-			"the ordinary scheduler roll never places a checkpoint_hut/gate/post (%d)" % rolled)
+			"the ordinary scheduler roll never places a checkpoint_hut or gate (%d)" % rolled)
 
 ## The wiring bug a data-level test cannot see: `RegionPlanner.plan_day()` building the right
 ## bodies is not the same as `EventManager` ever placing them. `region_plan.door_plans()` has
@@ -393,7 +434,7 @@ func _test_the_three_rows_validate_and_are_never_rolled(t: TestRunner) -> void:
 ## live here are wiring bugs."
 func _test_the_manager_actually_places_the_door_structure(t: TestRunner) -> void:
 	var day := Tuning.REGION_WALL_FIRST_DAY
-	var map := CityGenerator.generate(BASE_SEED)
+	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
@@ -554,7 +595,7 @@ func _arm_lies_across(gate: EventInstance, along: Vector2) -> bool:
 	return absf(gate.solid_axis().normalized().dot(along)) < 0.01
 
 ## A whole street door across an east-west street at (5200, 5200) — the northern hut, the gate and
-## the southern hut, a tile apart across the street, the geometry `RegionPlanner._add_door_bodies`
+## the southern hut, a hut on the middle of each sidewalk, the geometry `RegionPlanner._add_door_bodies`
 ## builds — in a manager with a real stroller, the gate's shared boom state `gate_state` where one is
 ## handed. `_free_door_rig()` frees all of it.
 func _door_rig(t: TestRunner, gate_state: GateState = null) -> Dictionary:
@@ -564,9 +605,9 @@ func _door_rig(t: TestRunner, gate_state: GateState = null) -> Dictionary:
 	manager.use_player(stroller)
 	var road := Vector2(5200.0, 5200.0)
 	var doors := _stand(manager, [
-		_door_plan("checkpoint_hut", road - Vector2(0.0, 64.0), axis),
+		_door_plan("checkpoint_hut", road - Vector2(0.0, _street_door_hut_offset(false)), axis),
 		_door_plan("checkpoint_gate", road, axis, gate_state),
-		_door_plan("checkpoint_hut", road + Vector2(0.0, 64.0), axis)] as Array[EventPlan])
+		_door_plan("checkpoint_hut", road + Vector2(0.0, _street_door_hut_offset(false)), axis)] as Array[EventPlan])
 	t.check(_arm_lies_across(doors[1], axis), "the rig's boom lies across its street, as in a city")
 	return {"manager": manager, "stroller": stroller, "doors": doors}
 
@@ -830,7 +871,7 @@ func _test_the_hold_charges_only_its_toll(t: TestRunner) -> void:
 ## **A boundary's structures are one barrier, not five.** *(2026-09-20, the player: "since two
 ## gates can be adjacent to each other their influence shouldn't add up".)* The rig is the corner
 ## day 7 of the run died at, with the region wall's three `roadblock` bodies a tile apart across
-## one street stood in for by three alley-door `checkpoint_post`s (a roadblock's band costs
+## one street stood in for by three more `checkpoint_hut`s (a roadblock's band costs
 ## nothing, so the wall's own bodies would overlap nothing), and a door's hut and gate across the
 ## cross street, with her standing where the release sets her down.
 ##
@@ -846,9 +887,9 @@ func _test_a_boundarys_structures_charge_as_one(t: TestRunner) -> void:
 	var here := Vector2(6400.0, 6400.0)
 	var kit_plans: Array[EventPlan] = []
 	for i in 3:
-		kit_plans.append(_door_plan("checkpoint_post",
+		kit_plans.append(_door_plan("checkpoint_hut",
 				here + Vector2(-56.0, -32.0 + i * 32.0), axis, null,
-				Shipped.rows().by_id("checkpoint_post").telegraphs_for() + 1.0))
+				Shipped.rows().by_id("checkpoint_hut").telegraphs_for() + 1.0))
 	kit_plans.append(_door_plan("checkpoint_hut", here + Vector2(0.0, 54.0), axis))
 	kit_plans.append(_door_plan("checkpoint_gate", here + Vector2(64.0, 54.0), axis))
 	var kit := _stand(manager, kit_plans)
@@ -1353,44 +1394,33 @@ func _test_a_stroller_stopped_against_the_hut_is_detained(t: TestRunner) -> void
 ##
 ## **The hut is not the guard, and only the guard goes in** — *(PLAYTEST-57: "the checkpoint house
 ## disappears ... all this is incorrect".)* A building that blinks out while she is inside it reads
-## as the door having been taken away rather than as her having gone through it. An alley post is
-## the one row where the two are the same thing: he is all it draws, so when he goes in there is
-## nothing left. `is_its_guard_inside()` and `EventFootprints.hidden_by_its_hold()` are the two
-## conditions `_draw_checkpoint_hut()`, `_draw()` and `draw_body()` (the halo's own re-draw entry
-## point) gate on, so asserting them here is asserting what the halo and the picture actually do
-## without a canvas.
+## as the door having been taken away rather than as her having gone through it. She and
+## `is_its_guard_inside()` are what `CheckpointLook` reads, so asserting them here is
+## asserting what the picture does without a canvas.
 func _test_she_and_the_guard_are_gone_during_the_hold(t: TestRunner) -> void:
-	var ids: Array[String] = ["checkpoint_hut", "checkpoint_post"]
-	for id in ids:
-		var manager := _manager(t)
-		var stroller := _real_stroller(t)
-		manager.use_player(stroller)
+	var manager := _manager(t)
+	var stroller := _real_stroller(t)
+	manager.use_player(stroller)
 
-		var axis := Vector2.RIGHT
-		var centre := Vector2(4200.0, 4200.0)
-		var door := _door_instance(manager, id, centre, axis)
-		var is_a_guard_alone: bool = id == "checkpoint_post"
+	var axis := Vector2.RIGHT
+	var centre := Vector2(4200.0, 4200.0)
+	var hut := _door_instance(manager, "checkpoint_hut", centre, axis)
 
-		t.check(stroller.visible, "%s: she is visible before the hold starts" % id)
-		t.check(not door.is_its_guard_inside(), "%s: and its guard is outside" % id)
-		t.check(not EventFootprints.hidden_by_its_hold(door), "%s: and it is drawn" % id)
-		stroller.global_position = centre + axis * 60.0
-		await PhysicsTicks.pass_ticks(t, 1)
-		t.check(door.is_chatting(), "%s: the hold starts" % id)
-		t.check(not stroller.visible, "%s: and she is hidden the instant it does" % id)
-		t.check(door.is_its_guard_inside(), "%s: with the guard, who takes her in" % id)
-		t.check(EventFootprints.hidden_by_its_hold(door) == is_a_guard_alone,
-				("%s: and the rest of it stays exactly where it is, unless the guard was the " +
-				"whole of it") % id)
+	t.check(stroller.visible, "she is visible before the hold starts")
+	t.check(not hut.is_its_guard_inside(), "and the hut's guard is outside")
+	stroller.global_position = centre + axis * 60.0
+	await PhysicsTicks.pass_ticks(t, 1)
+	t.check(hut.is_chatting(), "the hold starts")
+	t.check(not stroller.visible, "and she is hidden the instant it does")
+	t.check(hut.is_its_guard_inside(), "with the guard, who takes her in")
 
-		await _pass_the_hold(t, EventCatalogue.CHECKPOINT_DETAIN_SECONDS)
-		t.check(not door.is_chatting(), "%s: the hold ends" % id)
-		t.check(stroller.visible, "%s: and she is visible again the same frame" % id)
-		t.check(not door.is_its_guard_inside(), "%s: with the guard back at his post" % id)
-		t.check(not EventFootprints.hidden_by_its_hold(door), "%s: and the whole of it drawn" % id)
+	await _pass_the_hold(t, EventCatalogue.CHECKPOINT_DETAIN_SECONDS)
+	t.check(not hut.is_chatting(), "the hold ends")
+	t.check(stroller.visible, "and she is visible again the same frame")
+	t.check(not hut.is_its_guard_inside(), "with the guard back at his post")
 
-		stroller.free()
-		_free_manager(manager)
+	stroller.free()
+	_free_manager(manager)
 
 ## The whole hold's ticks: the manager steps every live instance's own clock, starts and releases the
 ## hold, and her tick moves her camera, in the order a real tick runs them. A camera fault is
@@ -1403,8 +1433,8 @@ func _advance_hold(t: TestRunner, seconds: float, scale := 1.0) -> void:
 ## doesn't move at all after the 2s. also, if I don't move I get sent back afterwards. all this is
 ## incorrect."*
 ##
-## It stands a real street door — two huts and the gate between them, a tile apart across the
-## street, the geometry `RegionPlanner._add_door_bodies` builds — and walks her into it from where
+## It stands a real street door — two huts and the gate between them, a hut on the middle of each
+## sidewalk, the geometry `RegionPlanner._add_door_bodies` builds — and walks her into it from where
 ## her own body actually stops, so the approach, the trigger, the two seconds, the camera and the
 ## release are all one run rather than four checks of four pieces.
 func _test_the_whole_hold_reads_as_one_move(t: TestRunner) -> void:
@@ -1418,9 +1448,9 @@ func _test_the_whole_hold_reads_as_one_move(t: TestRunner) -> void:
 	var axis := Vector2.RIGHT
 	var road := Vector2(5600.0, 5600.0)
 	var street_door := _stand(manager, [
-		_door_plan("checkpoint_hut", road - Vector2(0.0, 64.0), axis),
+		_door_plan("checkpoint_hut", road - Vector2(0.0, _street_door_hut_offset(false)), axis),
 		_door_plan("checkpoint_gate", road, axis),
-		_door_plan("checkpoint_hut", road + Vector2(0.0, 64.0), axis)] as Array[EventPlan])
+		_door_plan("checkpoint_hut", road + Vector2(0.0, _street_door_hut_offset(false)), axis)] as Array[EventPlan])
 	var hut := street_door[0]
 	var gate := street_door[1]
 	var far_hut := street_door[2]
@@ -1459,7 +1489,6 @@ func _test_the_whole_hold_reads_as_one_move(t: TestRunner) -> void:
 			+ "that is already smoothing the move")
 
 	# **The hut vanishing.** Only the guard goes in with her.
-	t.check(not EventFootprints.hidden_by_its_hold(hut), "the hut is still drawn through the hold")
 	t.check(hut.is_its_guard_inside(), "and its guard is not")
 
 	# And no second body picks the hold up on the next real tick, which is a different rule from the
@@ -1552,9 +1581,9 @@ func _test_crossing_the_street_at_the_door_still_puts_her_through_it(t: TestRunn
 		var axis := Vector2.RIGHT
 		var road := Vector2(5200.0, 5200.0)
 		var doors := _stand(manager, [
-			_door_plan("checkpoint_hut", road - Vector2(0.0, 64.0), axis),
+			_door_plan("checkpoint_hut", road - Vector2(0.0, _street_door_hut_offset(false)), axis),
 			_door_plan("checkpoint_gate", road, axis),
-			_door_plan("checkpoint_hut", road + Vector2(0.0, 64.0), axis)] as Array[EventPlan])
+			_door_plan("checkpoint_hut", road + Vector2(0.0, _street_door_hut_offset(false)), axis)] as Array[EventPlan])
 		var caught_by := doors[0]
 		var entry := road + from_road
 
@@ -1579,7 +1608,7 @@ func _test_crossing_the_street_at_the_door_still_puts_her_through_it(t: TestRunn
 		_free_manager(manager)
 
 ## *"It works in both directions with the same cost each time."* Having just been released on the
-## far side, **leaving** the post's own reach re-arms it, and walking back in costs her the same
+## far side, **leaving** the hut's own reach re-arms it, and walking back in costs her the same
 ## hold and returns her to the original side. The two halves are the whole of the latch's contract:
 ## standing where she was let out is free, and the walk out and back is what pays again.
 func _test_walking_back_redetains_her(t: TestRunner) -> void:
@@ -1589,27 +1618,27 @@ func _test_walking_back_redetains_her(t: TestRunner) -> void:
 
 	var axis := Vector2.DOWN
 	var centre := Vector2(5000.0, 5000.0)
-	var post := _door_instance(manager, "checkpoint_post", centre, axis)
+	var hut := _door_instance(manager, "checkpoint_hut", centre, axis)
 
 	stroller.global_position = centre + axis * 60.0
 	await PhysicsTicks.pass_ticks(t, 1)
-	t.check(post.is_chatting(), "the first approach detains her")
+	t.check(hut.is_chatting(), "the first approach detains her")
 	await _pass_the_hold(t, EventCatalogue.CHECKPOINT_DETAIN_SECONDS)
 	var first_release := stroller.global_position
 	var out_side := (first_release - centre).normalized()
 	t.check((first_release - centre).dot(axis) < 0.0, "released on the far side, first crossing")
 
-	# Standing where she was let out, inside the post's own reach, is free for as long as she likes.
+	# Standing where she was let out, inside the hut's own reach, is free for as long as she likes.
 	await _pass_the_hold(t, EventCatalogue.CHECKPOINT_DETAIN_SECONDS * 3.0)
-	t.check(not post.is_chatting(), "and standing there is not a second toll")
+	t.check(not hut.is_chatting(), "and standing there is not a second toll")
 
 	# Walking out of its reach re-arms it, and walking back in pays again.
-	stroller.global_position = centre + out_side * (post.detain_distance() + 4.0)
+	stroller.global_position = centre + out_side * (hut.detain_distance() + 4.0)
 	await PhysicsTicks.pass_ticks(t, 1)
-	t.check(not post.is_chatting(), "one step outside its reach is not a toll either")
+	t.check(not hut.is_chatting(), "one step outside its reach is not a toll either")
 	stroller.global_position = centre + out_side * 60.0
 	await PhysicsTicks.pass_ticks(t, 1)
-	t.check(post.is_chatting(), "but walking back in from there detains her again — detains_again(), in "
+	t.check(hut.is_chatting(), "but walking back in from there detains her again — detains_again(), in "
 			+ "either direction")
 	await _pass_the_hold(t, EventCatalogue.CHECKPOINT_DETAIN_SECONDS)
 	var second_release := stroller.global_position
@@ -1717,7 +1746,7 @@ func _test_a_car_stops_at_a_closed_gate_and_passes_once_it_opens(t: TestRunner) 
 		RunCity.crowd(city).step(STEP)
 		elapsed += STEP
 		var ahead := (gate.ground_point() - car.global_position).dot(car.heading())
-		if ahead > 0.0 and ahead < Tuning.CAR_STOP_LINE_SETBACK + 20.0:
+		if ahead > 0.0 and ahead < TheCar.footprint().stop_line_setback(car.travelling_vertically()) + 20.0:
 			if car.speed() < Tuning.CAR_STOPPED_SPEED:
 				ever_stopped = true
 				stopped_seconds += STEP
@@ -1748,8 +1777,7 @@ func _test_a_car_stops_at_a_closed_gate_and_passes_once_it_opens(t: TestRunner) 
 ## **A gate whose boom stays up for the traffic (the main road's) never holds a car**: the same car
 ## and the same rig as the closed-gate case above, with a gate that does not hold cars
 ## (`GateState.holds_cars()` false, raised from the start) standing 150px ahead of it. The crowd is
-## handed the gate as `main` hands it the day's, and the car drives through at speed: it never
-## comes to a stop at the gate's line, and the boom is up the whole way and never lowers. A gate
+## handed the gate as `main` hands it the day's, and the car drives through, never held for the gate, and the boom is up the whole way and never lowers. A gate
 ## that does hold cars is the case above, so the two cannot both pass unless the crowd asks the gate.
 ##
 ## **Why a real `City`: this is the crowd's own gate handling** (`Crowd.set_gates()` and
@@ -1782,7 +1810,7 @@ func _test_a_car_is_never_held_at_a_gate_whose_boom_stays_up(t: TestRunner) -> v
 	var gates: Array[GateState] = [gate]
 	RunCity.crowd(city).set_gates(gates)
 
-	var slowest := INF
+	var ever_held := false
 	var ever_lowered := false
 	var passed := false
 	var elapsed := 0.0
@@ -1790,13 +1818,12 @@ func _test_a_car_is_never_held_at_a_gate_whose_boom_stays_up(t: TestRunner) -> v
 		RunCity.crowd(city).step(STEP)
 		elapsed += STEP
 		var ahead := (gate.ground_point() - car.global_position).dot(car.heading())
-		if ahead > -20.0 and ahead < Tuning.CAR_STOP_LINE_SETBACK + 20.0:
-			slowest = minf(slowest, car.speed())
+		ever_held = ever_held or car.lane().gate_hold() < INF
 		ever_lowered = ever_lowered or not gate.is_boom_up()
 		passed = ahead <= -20.0
 	t.check(passed, "the car drives past the gate (%.1fs)" % elapsed)
-	t.check(slowest >= Tuning.CAR_STOPPED_SPEED,
-			"and never comes to a stop on the way (slowest %.1f px/s)" % slowest)
+	# A light or the traffic ahead may stop it near the gate all the same.
+	t.check(not ever_held, "and is never held for it on the way")
 	t.check(not ever_lowered, "and the boom stays up the whole way")
 
 	city.free()
@@ -1852,8 +1879,8 @@ func _test_the_boom_never_inspects_her(t: TestRunner) -> void:
 func _test_pressing_into_the_boom_off_its_centre_line_holds_her_flat(t: TestRunner) -> void:
 	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD)
 	var gates: Array[EventPlan] = [
-		_door_plan("checkpoint_gate", STREET_DOOR_ON_AN_EAST_WEST_STREET, Vector2.RIGHT),
-		_door_plan("checkpoint_gate", STREET_DOOR_ON_A_NORTH_SOUTH_STREET, Vector2.DOWN)]
+		_door_plan("checkpoint_gate", _street_door_at(false), Vector2.RIGHT),
+		_door_plan("checkpoint_gate", _street_door_at(true), Vector2.DOWN)]
 	for gate in gates:
 		await _press_into_the_boom_of(t, map, gate)
 
@@ -1870,10 +1897,11 @@ func _press_into_the_boom_of(t: TestRunner, map: CityMap, planned: EventPlan) ->
 	manager.use_player(stroller)
 	# Her own physics tick is not what is under test, and nothing moves her but the walk below.
 	stroller.set_physics_process(false)
+	var huts_off := _street_door_hut_offset(absf(along.y) > absf(along.x))
 	var doors := _stand(manager, [
-		_door_plan("checkpoint_hut", at - across * 64.0, along),
+		_door_plan("checkpoint_hut", at - across * huts_off, along),
 		_door_plan("checkpoint_gate", at, along, state),
-		_door_plan("checkpoint_hut", at + across * 64.0, along)] as Array[EventPlan])
+		_door_plan("checkpoint_hut", at + across * huts_off, along)] as Array[EventPlan])
 	var gate := doors[1]
 	t.check(_arm_lies_across(gate, along), "the boom lies across the street %s" % along)
 	var reach := planned.solid_reach()
@@ -1917,35 +1945,6 @@ func _walk_up_to_the_boom(t: TestRunner, stroller: Stroller, from: Vector2, alon
 				stroller.move_and_collide(slide)
 	var gone := stroller.global_position - boom
 	return Vector2(gone.dot(along), gone.dot(Vector2(-along.y, along.x)))
-
-## **The lowered arm's shadow is its body's band, and a raised arm casts the oval the disc cast**: a
-## band across the carriageway under an empty road would be the shadow of nothing. Read through the
-## shadow the look puts down (`EventInstance.shadow_outlines()`, what the debug layer draws and what is
-## cast), the same ground as the disc of the boom's reach when it is up and a different one when down.
-func _test_a_raised_boom_casts_the_oval_and_a_lowered_one_the_band(t: TestRunner) -> void:
-	var state := GateState.new(Vector2(5200.0, 5200.0))
-	var rig := _door_rig(t, state)
-	var gate: EventInstance = (rig["doors"] as Array)[1]
-	var disc := _bounds_of(GroundShape.point(gate.solid_reach()).shadow_outline(Vector2.ZERO))
-	for raised: bool in [false, true]:
-		state.set_boom_up(raised)
-		await PhysicsTicks.pass_ticks(t, 1)
-		var outlines := gate.shadow_outlines(Vector2.ZERO)
-		t.check(outlines.size() == 1, "a boom casts one shadow (%d)" % outlines.size())
-		if outlines.size() != 1:
-			continue
-		var bounds := _bounds_of(outlines[0])
-		t.check(bounds.size.is_equal_approx(disc.size) == raised,
-				"the arm %s casts %s the disc's ground (%s against %s)"
-				% ["up" if raised else "down", "exactly" if raised else "not", bounds.size, disc.size])
-	_free_door_rig(rig)
-
-## The box round an outline's points.
-func _bounds_of(outline: PackedVector2Array) -> Rect2:
-	var box := Rect2(outline[0], Vector2.ZERO)
-	for point in outline:
-		box = box.expand(point)
-	return box
 
 ## **The arm never comes down on her.** A raised boom's body goes back down with the arm, so an arm
 ## lowered with her rig beneath it would put a solid body around her. `Crowd._stop_for_gates()`
@@ -1992,7 +1991,7 @@ func _test_a_raised_boom_does_not_open_the_checkpoint_for_her(t: TestRunner) -> 
 
 	var axis := Vector2.RIGHT
 	var centre := Vector2(7000.0, 7000.0)
-	var gate := GateState.new(centre + Vector2(0.0, 64.0))
+	var gate := GateState.new(centre + Vector2(0.0, _street_door_hut_offset(false)))
 	gate.set_boom_up(true)
 	var hut := _stand(manager, [_door_plan("checkpoint_hut", centre, axis),
 			_door_plan("checkpoint_gate", gate.ground_point(), axis, gate)] as Array[EventPlan])[0]
@@ -2015,7 +2014,7 @@ func _test_a_raised_boom_does_not_open_the_checkpoint_for_her(t: TestRunner) -> 
 
 ## A street door on drawn streets (`DrawnStreetMap`) — its gate and the two huts on its line, laid
 ## the way `RegionPlanner._add_door_bodies` lays one (read off a generated city's door: the gate
-## on the middle of the carriageway, a hut a tile and a half either side of it across the street,
+## on the middle of the carriageway, a hut on the middle of each sidewalk either side of it,
 ## all three facing along the street) — stood up live in a real `City`'s manager, with a real
 ## stroller. A real city because what a walk under the boom sets off is added to it like any
 ## unplanned event, and asks its map for walkable ground. The door is on an east-west street, or on
@@ -2031,14 +2030,14 @@ func _street_door_rig(t: TestRunner, along := Vector2.ZERO, park := Vector2i(-1,
 	var north_south := absf(along.y) > absf(along.x)
 	var axis := Vector2.DOWN if north_south else Vector2.RIGHT
 	var across := Vector2(-axis.y, axis.x)
-	var gate_at := STREET_DOOR_ON_A_NORTH_SOUTH_STREET if north_south else STREET_DOOR_ON_AN_EAST_WEST_STREET
-	t.check(map.is_walkable(map.world_to_tile(gate_at + across * STREET_DOOR_HUT_OFFSET)),
+	var gate_at := _street_door_at(north_south)
+	t.check(map.is_walkable(map.world_to_tile(gate_at + across * _street_door_hut_offset(north_south))),
 			"the door's huts stand on the sidewalks either side of its carriageway")
 	var state := GateState.new(gate_at)
 	var gate_plan := _door_plan("checkpoint_gate", gate_at, axis, state)
 	var hut_plans: Array[EventPlan] = [
-		_door_plan("checkpoint_hut", gate_at - across * STREET_DOOR_HUT_OFFSET, axis),
-		_door_plan("checkpoint_hut", gate_at + across * STREET_DOOR_HUT_OFFSET, axis)]
+		_door_plan("checkpoint_hut", gate_at - across * _street_door_hut_offset(north_south), axis),
+		_door_plan("checkpoint_hut", gate_at + across * _street_door_hut_offset(north_south), axis)]
 	var bodies: Array[EventPlan] = [gate_plan]
 	bodies.append_array(hut_plans)
 	_stand(RunCity.events(city), bodies)
@@ -2055,14 +2054,20 @@ func _street_door_rig(t: TestRunner, along := Vector2.ZERO, park := Vector2i(-1,
 			"the rig stood a gate and the two huts on its line (%d huts)" % huts.size())
 	return {"city": city, "gate": gate, "huts": huts, "stroller": stroller, "state": state, "map": map}
 
-## The middle of the carriageway of the east-west street whose rows are 28 to 33, in the span of
-## tiles 34 to 41 between two junction boxes, and of the north-south street whose columns are the
-## same, in the same span of rows: where `_street_door_rig()` lays a door's gate.
-const STREET_DOOR_ON_AN_EAST_WEST_STREET := Vector2(1232.0, 992.0)
-const STREET_DOOR_ON_A_NORTH_SOUTH_STREET := Vector2(992.0, 1232.0)
-## How far either side of the gate, across its street, a hut of the door stands: a tile and a half
-## short of the street's kerbs.
-const STREET_DOOR_HUT_OFFSET := 64.0
+## The middle of the carriageway of the third street running across the screen (street 2), level with the middle of
+## the block after its third junction box; of the third running up the screen where `north_south`, level with the
+## middle of the same block: where `_street_door_rig()` lays a door's gate.
+static func _street_door_at(north_south: bool) -> Vector2:
+	var street := Lattices.game().streets(north_south)
+	var cross := Lattices.game().cross_streets(north_south)
+	var along := (cross.end_px(2) + cross.start_px(3)) * 0.5
+	return Vector2(street.middle_px(2), along) if north_south else Vector2(along, street.middle_px(2))
+
+## How far either side of the gate, across its street, a hut of the door stands: on the middle of each sidewalk, as
+## `StreetSpread.by_bands()` lays them, half the road and half a sidewalk from the street's middle.
+static func _street_door_hut_offset(north_south: bool) -> float:
+	var street := Lattices.game().streets(north_south)
+	return 0.5 * (street.road_px() + street.sidewalk_px())
 
 func _free_street_door_rig(rig: Dictionary) -> void:
 	(rig["stroller"] as Stroller).free()
@@ -2198,7 +2203,9 @@ func _test_walking_under_the_boom_sets_a_guard_on_her(t: TestRunner) -> void:
 	await _step_her_to(t, rig, lane + axis * 20.0)
 	await _stand_for(t, rig, Shipped.rows().charger_timing().warning() - 0.1)
 	t.check(_door_guard_after_her(RunCity.events(city)) == null, "staying across, nobody comes before it runs")
-	await _stand_for(t, rig, 0.2)
+	# Up to the tick he is set on her and no further, so where he stepped out is read before his charge moves him.
+	await _ticks_until(t, func() -> bool: return _door_guard_after_her(RunCity.events(city)) != null,
+			int(round(0.2 / STEP)))
 	EventBus.pursuit_warned.disconnect(on_warned)
 	t.check(warned == ["door_guard", "door_guard"],
 			"and the page counts each crossing's warning once (%s)" % [warned])
@@ -2303,7 +2310,7 @@ func _test_the_guard_steps_out_on_the_side_she_crossed_to_going_the_other_way(t:
 ## corners the joystick's controls cover are not in sight; bouncy-owl #1774: a charger already in the
 ## world warns her where she can see him; inbox #788 in minty-lemur: the warning starts at the
 ## crossing, so it is not held). At a door on a north-south street, whose huts stand west and east
-## of the road with their guards posted 22px east of each (`EventFootprints.hut_guard_beside()`),
+## of the road with their guards posted before each (`EventFootprints.hut_guard_beside()`),
 ## she crosses the door's line northward under the raised boom 28px west of the road's middle, so
 ## the east hut is the far one. Her camera stands up and to the left of her, as her look-ahead
 ## facing up and to the left and the camera's smoothing trailing a run can put it, with the far
@@ -2416,15 +2423,15 @@ func _test_the_guard_who_warned_is_the_guard_who_comes(t: TestRunner) -> void:
 			if guard else "nobody came"))
 	_free_street_door_rig(rig)
 
-## **The answer to a crossing, walked at the door's own geometry**, a street door's and an alley
-## door's. Once she has crossed, `ChargerTiming.warning()` runs (the hand across the road, or the
-## post's, raised) and then the guard steps out of that hut or post and charges at once; going back
+## **The answer to a crossing, walked at the door's own geometry.** Once she has crossed,
+## `ChargerTiming.warning()` runs (the hand across the road raised) and then the guard steps out of
+## that hut and charges at once; going back
 ## within it is the answer that brings nobody (`_test_walking_under_the_boom_sets_a_guard_on_her`).
 ## Staying across, what she does through the warning decides it: walking on is caught, standing is
 ## caught, and going on at a run — on along the street, or away across it — escapes, and he gives up
-## rather than tailing her. From a street door's far hut he steps out 32px along the street from its
-## centre, 80px across from the near lane she crossed in; from an alley's post, 32px along, 16px to
-## 48px across.
+## rather than tailing her. From the far hut he steps out 32px along the street from its
+## centre, 80px across from the near lane she crossed in; from the nearer hut, which warns where the
+## far one's hand would be hidden, 32px along and 16px to 48px across.
 func _test_the_guard_leaves_room_to_answer(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("door_guard")
 	t.check(def != null and def.pursues() and def.ends_the_day() and def.starts_by(PursuitSpec.Start.CHARGES_AT_ONCE),
@@ -2463,7 +2470,7 @@ func _guard_rig(def: EventDef, guard_at: Vector2, her_at: Vector2, heading: Vect
 	var elapsed := 0.0
 	while elapsed < head_start:
 		var early := speed if elapsed >= reaction else minf(speed, Tuning.WALK_SPEED)
-		moving = move_toward(moving, early, Tuning.ACCELERATION * STEP)
+		moving = move_toward(moving, early, Tuning.quickness(Vector2(moving, 0.0), Vector2(early, 0.0)) * STEP)
 		her += heading * moving * STEP
 		elapsed += STEP
 	var guard_where := WhereSheIs.nowhere()
@@ -2473,7 +2480,7 @@ func _guard_rig(def: EventDef, guard_at: Vector2, her_at: Vector2, heading: Vect
 	var result := {"caught": false, "gave_up": false, "lethal_in_notice": false, "ended_at": INF}
 	while elapsed < 12.0 + head_start and not guard.is_gone() and not guard.is_on_its_way_out():
 		var wanted := speed if elapsed >= reaction else minf(speed, Tuning.WALK_SPEED)
-		moving = move_toward(moving, wanted, Tuning.ACCELERATION * STEP)
+		moving = move_toward(moving, wanted, Tuning.quickness(Vector2(moving, 0.0), Vector2(wanted, 0.0)) * STEP)
 		her += heading * moving * STEP
 		guard_where.tell(her, Vector2.INF, null, moving > Tuning.WALK_SPEED)
 		guard.step(STEP)

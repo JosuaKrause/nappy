@@ -20,6 +20,8 @@ extends RefCounted
 # ----------------------------------------------------------------- the row's own ---
 
 var _id := ""
+## The streets the row stands on: what its reaches across a street are worked out from.
+var _lattice: StreetLattice
 var _kind := GameEnums.EventKind.RECURRING
 var _ambient_source := EventDef.AmbientSource.NONE
 var _noun := ""
@@ -33,7 +35,6 @@ var _max_per_day := 1
 var _ground_weights := {}
 var _placement: Array[int] = []
 var _repeat_every := 0.0
-var _repeat_after := 0.0
 var _duration := 0.0
 var _spawn_mode := EventDef.SpawnMode.MAP
 var _from_day_after: DaySwitch = null
@@ -41,6 +42,7 @@ var _on_her_way: OnHerWay = null
 var _sent_ahead: SentAhead = null
 var _departs_at := 0.0
 var _pavement_side := EventDef.Pavement.ANY
+var _leaves_a_lane := false
 var _spans_the_street := false
 var _closes_its_street := false
 var _drawn_to_sack_piles := false
@@ -68,15 +70,16 @@ var _aftermath := Aftermath.none()
 var _thought := ThoughtSpec.undeclared()
 
 
-## A draft of the row called `row_id`.
-func _init(row_id: String) -> void:
+## A draft of the row called `row_id`, for a city whose streets are laid out on `lattice`.
+func _init(row_id: String, lattice: StreetLattice) -> void:
 	_id = row_id
+	_lattice = lattice
 
 
 ## A draft holding every setting and part this one holds, so writing the copy never writes this
 ## one (the dictionary and the array are copied; a part is a value and is shared).
 func copy() -> EventDraft:
-	var twin := EventDraft.new(_id)
+	var twin := EventDraft.new(_id, _lattice)
 	twin._kind = _kind
 	twin._ambient_source = _ambient_source
 	twin._noun = _noun
@@ -88,7 +91,6 @@ func copy() -> EventDraft:
 	twin._weight = _weight
 	twin._max_per_day = _max_per_day
 	twin._repeat_every = _repeat_every
-	twin._repeat_after = _repeat_after
 	twin._duration = _duration
 	twin._spawn_mode = _spawn_mode
 	twin._from_day_after = _from_day_after
@@ -96,6 +98,7 @@ func copy() -> EventDraft:
 	twin._sent_ahead = _sent_ahead
 	twin._departs_at = _departs_at
 	twin._pavement_side = _pavement_side
+	twin._leaves_a_lane = _leaves_a_lane
 	twin._spans_the_street = _spans_the_street
 	twin._closes_its_street = _closes_its_street
 	twin._drawn_to_sack_piles = _drawn_to_sack_piles
@@ -184,6 +187,11 @@ func in_the_lane(side: EventDef.Pavement) -> void:
 	_pavement_side = side
 
 
+## The row leaves her a lane of its sidewalk on purpose (`EventDef.leaves_a_lane()`).
+func leaves_a_lane() -> void:
+	_leaves_a_lane = true
+
+
 ## The row takes a whole section of its street rather than one sidewalk location.
 func spanning_the_street() -> void:
 	_spans_the_street = true
@@ -235,10 +243,9 @@ func leaves_at(speed: float) -> void:
 	_departs_at = speed
 
 
-## Seconds from one of its instances coming to the next, and from one being done to the next.
-func comes_again(every: float, after: float) -> void:
+## Seconds from one of its instances coming to the next.
+func comes_again(every: float) -> void:
 	_repeat_every = every
-	_repeat_after = after
 
 
 ## How the row is sited.
@@ -275,7 +282,9 @@ func plays(part: EventDef.Role) -> void:
 
 
 ## A place sets the row off: it is not in the world until she comes within `radius` of where it
-## starts, and then comes under its warning (`EventDef.is_set_off_by_a_place()`).
+## starts, and then comes under its warning (`EventDef.is_set_off_by_a_place()`). For a row whose plan
+## her step onto a piece of ground sends (`EventPlan.come_whenever_she_steps_on()`), `radius` is how far
+## from where it starts that step puts her.
 func set_off_within(radius: float) -> void:
 	_set_off_within = radius
 
@@ -376,6 +385,9 @@ func drafted_ground() -> Array[int]:
 func drafted_id() -> String:
 	return _id
 
+func drafted_lattice() -> StreetLattice:
+	return _lattice
+
 
 func drafted_kind() -> GameEnums.EventKind:
 	return _kind
@@ -421,10 +433,6 @@ func drafted_repeat_every() -> float:
 	return _repeat_every
 
 
-func drafted_repeat_after() -> float:
-	return _repeat_after
-
-
 func drafted_duration() -> float:
 	return _duration
 
@@ -451,6 +459,10 @@ func drafted_departs_at() -> float:
 
 func drafted_lane() -> EventDef.Pavement:
 	return _pavement_side
+
+
+func drafted_leaves_a_lane() -> bool:
+	return _leaves_a_lane
 
 
 func drafted_spans_the_street() -> bool:

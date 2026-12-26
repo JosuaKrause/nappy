@@ -37,7 +37,7 @@ func _masts_of(map: CityMap) -> Array[MastSites.Site]:
 
 func run(t: TestRunner) -> void:
 	for i in SEEDS:
-		_maps.append(CityGenerator.generate(BASE_SEED + i * 37))
+		_maps.append(CityGenerator.generate(BASE_SEED + i * 37, Lattices.game()))
 		_mast_sites[_maps[i].city_seed()] = MastSites.compute(Shipped.rows(),
 				_maps[i])
 	_test_a_used_area_is_taken_off_the_tree_and_stays_open(t)
@@ -216,10 +216,9 @@ func _test_a_used_area_is_taken_off_the_tree_and_stays_open(t: TestRunner) -> vo
 			var shut_tiles := _shut_rect_tiles(map)
 			var through := 0
 			for cell in tree.cells():
-				for dy in 2:
-					for dx in 2:
-						if shut_tiles.has(cell * 2 + Vector2i(dx, dy)):
-							through += 1
+				for tile in map.rect_tiles(map.route_cells().rect_of(cell)):
+					if shut_tiles.has(tile):
+						through += 1
 			t.check(through == 0, "seed %d day %d: no route of the day runs through a used area "
 					% [map.city_seed(), day] + "taken off the tree (%d tiles)" % through)
 			for branch in tree.branches():
@@ -557,7 +556,7 @@ func _a_body_stands_inside(map: CityMap, events: DayEvents, calm: CalmAreas, blo
 ## the day's plan. (That the pass never offers a row her walk sites is the case after the catalogue
 ## below.)
 func _test_a_used_courtyard_keeps_what_was_put_in_it(t: TestRunner) -> void:
-	var map := CityGenerator.generate(61028)
+	var map := CityGenerator.generate(61028, Lattices.game())
 	var day := 14
 	var block := Vector2i(6, 8)
 	var used: Array[Vector2i] = [block]
@@ -586,7 +585,7 @@ func _test_a_used_courtyard_keeps_what_was_put_in_it(t: TestRunner) -> void:
 ## crew) and no others, so that a park's spoil pass has nothing to offer but a row her walk sites.
 class OnlyWhatHerWalkSites extends EventCatalogue:
 	func _init() -> void:
-		super(EventCatalogue.shipped_charger_timing())
+		super(EventCatalogue.shipped_charger_timing(), Lattices.game())
 
 	## Overrides EventCatalogue.of_kind.
 	func of_kind(kind: GameEnums.EventKind, day: int, heat: int = 0) -> Array[EventDef]:
@@ -607,7 +606,7 @@ class OnlyWhatHerWalkSites extends EventCatalogue:
 ## pass stands nothing in the lot, and without it the crew would stand in it. The courtyard is held
 ## to be a counted, unfenced calm area that day first, so a lot no park stands on fails the case.
 func _test_a_row_her_walk_sites_is_not_offered_as_a_park_spoiler(t: TestRunner) -> void:
-	var map := CityGenerator.generate(61028)
+	var map := CityGenerator.generate(61028, Lattices.game())
 	var day := 14
 	var block := Vector2i(6, 8)
 	var used: Array[Vector2i] = [block]
@@ -701,7 +700,7 @@ func _test_a_carried_fence_keeps_two_calm_areas_on_the_tree(t: TestRunner) -> vo
 	var short := 0
 	var act_three := range(Tuning.ACT_START_DAYS[2], Tuning.ACT_START_DAYS[3])
 	for i in CARRIED_SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 37)
+		var map := CityGenerator.generate(BASE_SEED + i * 37, Lattices.game())
 		var home := map.world_to_tile(map.doorstep_world_position())
 		for every_area_used: bool in [false, true]:
 			var fenced := Vector2i(-1, -1)
@@ -781,42 +780,37 @@ func _test_shutting_is_deterministic_and_forgotten_by_the_next_repaint(t: TestRu
 					"seed %d day %d: a repaint with nothing handed over shuts and fences nothing"
 					% [cmap.city_seed(), day])
 
-## A street closure's pieces keep the street barrier renderer: every piece standing at one of
-## the day's street closures' mouths (within half the barrier's width of its centre) is no
-## `ParkFenceMarker`, lays none of the park pictures and lays a street barrier picture (a panel,
-## a sign or a cause; a street's line runs wall to wall and has no end posts). A street piece wrongly built as a park piece lays the park's
-## pictures instead.
+## A closed street has its own barriers and never the park's: at either end stands the picture of that end
+## (`StreetFilling.barrier()`), every piece of it at its own foot, and no piece of a park's fence.
 func _check_street_pieces_keep_their_own_renderer(t: TestRunner, city: City,
 		markers: Array[ClosureMarker], recording: RecordingSceneryDrawer,
 		library: AtlasLibrary) -> void:
-	var street: Array[Texture2D] = []
-	for picture: StringName in [ClosureMarker.FENCE_ACROSS, ClosureMarker.FENCE_ALONG,
-			ClosureMarker.SIGN]:
-		street.append(library.region(picture))
-	var causes: Array = ClosureMarker.CAUSES.values() + ClosureMarker.CAUSES_VERTICAL.values()
-	for picture: StringName in causes:
-		street.append(library.region(picture))
-	var park: Array[Texture2D] = []
-	for picture: StringName in [ParkFenceMarker.JOINT, ParkFenceMarker.MOUNTED_SIGN,
-			ParkFenceMarker.RAIL_ALONG]:
-		park.append(library.region(picture))
+	var fillings := city.find_children("*", "StreetFillingSprite", true, false)
+	for node in fillings:
+		(node as StreetFillingSprite).residence().set_resident(true)
+	await t.get_tree().process_frame
+	await t.get_tree().process_frame
 	var checked := 0
 	for closure in city.streets().closures():
 		if closure is ParkClosure:
 			continue
-		for mouth in closure.mouth_centres(city.map()):
-			for marker in markers:
-				if marker.position.distance_to(mouth) > closure.barrier_width() * 0.5 + 1.0:
-					continue
-				checked += 1
-				var laid_street := false
-				var laid_park := false
-				for entry in recording.shown_on(marker):
-					laid_street = laid_street or entry.texture in street
-					laid_park = laid_park or entry.texture in park
-				t.check(not marker is ParkFenceMarker and laid_street and not laid_park,
-						"a street closure's piece at %s keeps the street renderer" % [mouth])
-	t.check(checked > 0, "the day has a street closure's pieces to check (%d)" % checked)
+		var mouths := closure.mouth_centres(city.map())
+		for n in mouths.size():
+			var wanted := StreetFilling.barrier(closure.barrier_runs_across(), n == 0)
+			var standing := 0
+			for piece in wanted.pieces():
+				standing += 1 if fillings.any(func(node: Node) -> bool:
+					return (node as Node2D).position.is_equal_approx(mouths[n] + Vector2(0.0, piece.foot())) \
+							and recording.shown_on(node as CanvasItem).any(func(laid: Dictionary) -> bool:
+								return laid.texture == library.region(wanted.picture()) and piece.parts().has(laid.source))) else 0
+			checked += 1
+			t.check(standing == wanted.pieces().size(),
+					"the closed street's end at %s has its own barrier, each piece at its foot (%d of %d)"
+					% [mouths[n], standing, wanted.pieces().size()])
+			t.check(not markers.any(func(marker: ClosureMarker) -> bool:
+				return marker is ParkFenceMarker and marker.position.distance_to(mouths[n]) < closure.barrier_width() * 0.5),
+					"and no piece of a park's fence")
+	t.check(checked > 0, "the day has a closed street's ends to check (%d)" % checked)
 
 ## Makes every marker resident, the way the scenery residency does for the ones near her, and
 ## lets a frame draw them, so the recording drawer holds what each laid.
@@ -872,7 +866,7 @@ func _test_the_city_stands_a_barrier_body_along_the_fenced_park(t: TestRunner) -
 	city.draw_scenery_through(recording)
 	var library := AtlasLibrary.new()
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(BASE_SEED), null, false, library)
+	RunCity.build(city, run, CityGenerator.generate(BASE_SEED, Lattices.game()), null, false, library)
 	var day := 9
 	var state := CityState.new()
 	state.begin_day(city.map().plans_by_block(), day)
@@ -914,7 +908,7 @@ func _test_the_city_stands_a_barrier_body_along_the_fenced_park(t: TestRunner) -
 			t.check(near_the_park.has_point(marker.position),
 					"a connected-fence piece stands within a tile of the fenced park")
 	t.check(park_pictures > 0, "the fenced park has runtime pictures to check")
-	_check_street_pieces_keep_their_own_renderer(t, city, markers, recording, library)
+	await _check_street_pieces_keep_their_own_renderer(t, city, markers, recording, library)
 	await PhysicsTicks.pass_ticks(t, 1)
 	var block := city.map().fenced_park_block()
 	var rect := ClosurePlanner.calm_area_rect(city.map(), block)
@@ -946,8 +940,8 @@ func _test_the_fence_pieces_stand_in_draw_order(t: TestRunner,
 	city.draw_scenery_through(recording)
 	var library := AtlasLibrary.new()
 	t.add_child(city)
-	var map := CityGenerator.generate(BASE_SEED)
-	var short_run := ParkClosure.new(Vector2i.ZERO, Rect2i(117, 121, 4, 4),
+	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
+	var short_run := ParkClosure.new(Lattices.game(), Vector2i.ZERO, Rect2i(117, 121, 4, 4),
 			Rect2i(120, 122, 1, 1), Vector2i.RIGHT)
 	for closure in fenced:
 		map.add_recipe_closure(closure)

@@ -1,0 +1,5 @@
+--- a/src/autoload/tuning.gd
++++ b/src/autoload/tuning.gd
+@@ -193 +193 @@
+-const STREET_WIDTH := 6
++const STREET_WIDTH := 7

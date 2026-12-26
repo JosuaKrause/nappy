@@ -22,8 +22,9 @@ extends Node
 ## the same file each time, so a quit or a restart leaves the whole record: the
 ## file's path is kept on the `Sitting` `main` hands in, which outlives the restart's reload.
 ##
-## Frames are kept only while a day is being played — not paused, not the title, not a summary —
-## but every frame is timed, so the phases stay in step across a pause. The record survives a
+## Frames are kept while a day is being played — not paused, not the title, not a summary — and
+## while day 1's opening shot runs, whose rows say so (`FrameLedger.OPENING_SHOT`);
+## every frame is timed, so the phases stay in step across a pause. The record survives a
 ## restart (the `FrameRecord` and its ledger are the `Sitting`'s), so a recording that caught a
 ## stutter is not lost to the restart that followed it. **The timing runs only while a recorder is
 ## in the tree**: the escape builds none, so leaving the day switches the record off and hides the page's
@@ -60,6 +61,9 @@ var _record: FrameRecord
 ## Whether the title is up, asked of whoever runs the screen and handed in by `setup()`: a frame
 ## behind the title is not kept, since nobody is playing it.
 var _in_the_title: Callable
+## Whether day 1's opening shot is running, asked and handed in the same way: its frames are kept and
+## marked, though the title's mode and the paused tree stand behind it.
+var _in_the_opening_shot: Callable
 var _events: EventManager
 var _crowd: Crowd
 ## How the ground is scheduled this run, written into a record's metadata: `Mode.ONE` until
@@ -85,13 +89,14 @@ var _records_dir := ""
 ## `_add_page_button()`.
 var _save_callback: JavaScriptObject
 
-func setup(in_the_title: Callable, events: EventManager, crowd: Crowd,
+func setup(in_the_title: Callable, in_the_opening_shot: Callable, events: EventManager, crowd: Crowd,
 		ground_mode: SceneryGround.Mode, player: Stroller, day: DayController,
 		run: RunState, sitting: Sitting, records_dir: String) -> void:
 	_run = run
 	_records_dir = records_dir
 	_sitting = sitting
 	_in_the_title = in_the_title
+	_in_the_opening_shot = in_the_opening_shot
 	_events = events
 	_crowd = crowd
 	_ground_mode = ground_mode
@@ -147,7 +152,9 @@ func _process(_delta: float) -> void:
 ## the start of drawing. The counters are read here, before the clock moves to `draw`, so their
 ## own cost is the process step's.
 func at_process_end() -> void:
-	ledger.keep_this_frame(not get_tree().paused and not _in_the_title.call() and _day.is_running())
+	var in_the_shot: bool = _in_the_opening_shot.call()
+	ledger.keep_this_frame(in_the_shot
+			or (not get_tree().paused and not _in_the_title.call() and _day.is_running()))
 	if ledger.is_keeping():
 		var here := _player.global_position
 		ledger.set_counter(FrameLedger.CROWD_AGENTS, _crowd.agent_count())
@@ -156,6 +163,7 @@ func at_process_end() -> void:
 		ledger.set_counter(FrameLedger.PLAYER_Y, roundi(here.y))
 		ledger.set_counter(FrameLedger.DAY, _run.header().day())
 		ledger.set_counter(FrameLedger.PROCESS_FRAME, Engine.get_process_frames())
+		ledger.set_counter(FrameLedger.OPENING_SHOT, int(in_the_shot))
 	ledger.process_end(Time.get_ticks_usec())
 
 ## The renderer is about to do its own work: `draw` ends and `render` begins.
@@ -200,13 +208,13 @@ static func _draw_kind(node: Node) -> int:
 		return -1
 	if node is Prop or node is Building or node is Building.RoofObject \
 			or node is Building.StationStack or node is SceneryLayer or node is SceneryWater \
-			or node is CityDecals or node is CityEdge:
+			or node is CityDecals or node is CityEdge or node is ParkFigure or node is FixtureSprite:
 		return FrameTiming.Draw.SCENERY
 	if node is EventInstance:
 		return FrameTiming.Draw.EVENTS
 	if node is Stroller:
 		return FrameTiming.Draw.PLAYER
-	if node is ParkFenceMarker or node is ClosureMarker or node is TrafficLight \
+	if node is ParkFenceMarker or node is ClosureMarker or node is StreetFillingSprite or node is TrafficLight \
 			or node is ContactPoint:
 		return FrameTiming.Draw.OTHER
 	return node.get_meta(FrameTiming.DRAW_KIND_META, -1)
@@ -473,7 +481,7 @@ static func _bucket_notes() -> Dictionary:
 		"process_rest": "process work no named system claims: main, HUD, day clock, "
 			+ "scenery animation, the debug readout",
 		"scenery": "SceneryResidency.update(): the scenery queue under its 2ms budget, guard "
-			+ "preparations included, and the tile map work and first draws its jobs left to the "
+			+ "preparations included, and the first draws its jobs left to the "
 			+ "deferred flush (also counted as scenery_deferred_usec); the renderer's own work on "
 			+ "the new pictures is draw's",
 		"crowd": "the crowd's tick: Crowd._physics_process(), every agent's step inside it (LaneMover.step())",

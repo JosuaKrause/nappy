@@ -28,12 +28,12 @@ func run(t: TestRunner) -> void:
 	var totals := {"plans": 0, "bodies": 0, "agree": 0}
 	for day in range(1, 15):
 		for i in SEEDS:
-			var map := CityGenerator.generate(BASE + i * STEP)
+			var map := CityGenerator.generate(BASE + i * STEP, Lattices.game())
 			_sweep(map, _plan(map, day, i), str(day), BASE + i * STEP, totals)
 	var own_run := RunState.new()
 	own_run.start_run(ESCAPE_RUN_SEED)
 	for seed_value in ESCAPE_SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		own_run.attempt_spend().block_arcs().begin_day(map.plans_by_block(), 1)
 		map.repaint(own_run.attempt_spend().block_arcs())
 		var rng := RandomNumberGenerator.new()
@@ -81,7 +81,7 @@ func _sweep(map: CityMap, plans: Array[EventPlan], label: String, seed_value: in
 		var rasterised: Array[Vector2i] = []
 		for k in mini(own, solids.size()):
 			var solid: WalkGround.Solid = solids[k]
-			for tile in solid.shape.tiles_under(solid.centre, solid.axis):
+			for tile in solid.shape.tiles_under(TileGrid.even(), solid.centre, solid.axis):
 				if not rasterised.has(tile):
 					rasterised.append(tile)
 		if rasterised == tiles:
@@ -119,8 +119,6 @@ func _plan(map: CityMap, day: int, i: int) -> Array[EventPlan]:
 	for segment in region_plan.door_segments():
 		boundary[segment.key()] = true
 	for rect in region_plan.walled_alleys():
-		boundary[rect.position] = true
-	for rect in region_plan.door_alleys():
 		boundary[rect.position] = true
 	var seal_rng := RandomNumberGenerator.new()
 	seal_rng.seed = hash("placement_rows seals:%d:%d" % [i, day])

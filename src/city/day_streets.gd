@@ -31,17 +31,20 @@ var _sited_region: SpawnSiting.Region = null
 var _sited_from: RegionPlan = null
 ## Today's closed streets. The barriers and wreckage that say so are the city's.
 var _closures: Array[RoadClosure] = []
+## Where a house may burn today and the streets kept open for its engine, picked before the closures.
+var _fires := FireStreets.new()
 ## Today's tutorial route, on a day whose spec walks one and whose park is unused, or null.
 var _tutorial: TutorialRoute = null
 
 # ------------------------------------------------------------------- writes ---
 
 ## Today's streets, as dawn grew them: the tree, the region plan grown from it and the closures
-## placed off both, with today's tutorial route where the day has one. The plan is not edited once
-## handed over (`siting_region()`).
+## placed off both, with today's tutorial route where the day has one and the streets a house may burn on (`fires`, none
+## where it is left out). The plan is not edited once handed over (`siting_region()`).
 func begin_day(tree: RouteTree, plan: RegionPlan,
-		closures: Array[RoadClosure], tutorial: TutorialRoute = null) -> void:
+		closures: Array[RoadClosure], tutorial: TutorialRoute = null, fires: FireStreets = null) -> void:
 	_tutorial = tutorial
+	_fires = fires if fires else FireStreets.new()
 	_tree = tree
 	_region_plan = plan
 	_closures = closures
@@ -69,6 +72,11 @@ func tutorial_route() -> TutorialRoute:
 func region_plan() -> RegionPlan:
 	return _region_plan
 
+## Where a house may burn today, and the streets kept open for the engine it calls; empty on a day nothing burns and for
+## a rig that begins its day without them.
+func fire_streets() -> FireStreets:
+	return _fires
+
 ## Today's closed streets; empty until a day closes some.
 func closures() -> Array[RoadClosure]:
 	return _closures
@@ -83,13 +91,13 @@ func closure_summary() -> String:
 	return ", ".join(parts) if not parts.is_empty() else "none"
 
 ## Today's region as a siting reads it (`SpawnSiting.Region`): the crossing alleys the wall closes,
-## and each body of the wall and of the district doors as a disc, its centre and its
-## `obstructs_within()`; null before a day has grown a region plan.
+## and each body of the wall and of the district doors, which the siting lays as discs on its map
+## (`SpawnSiting.Region.laid_on()`); null before a day has grown a region plan.
 ##
 ## **Built once for the plan and handed again until the plan is another plan**: the resistance asks
 ## for it for every candidate tile of a relocation (`ResistanceDirector._nearest_alley_within()`,
 ## "cheap enough for every frame"), and a hundred-odd discs rebuilt on each ask were most of that
-## cost. A plan is never edited once handed over; whoever changes a day's wall, doors or alleys
+## cost, so the region lays them once. A plan is never edited once handed over; whoever changes a day's wall, doors or alleys
 ## builds another plan and hands it over (`begin_day()` or `replace_region_plan()`).
 func siting_region() -> SpawnSiting.Region:
 	if not _region_plan:
@@ -98,11 +106,9 @@ func siting_region() -> SpawnSiting.Region:
 		return null
 	if _sited_region != null and _sited_from == _region_plan:
 		return _sited_region
-	var region := SpawnSiting.Region.new()
-	region.walled_alleys = _region_plan.walled_alleys()
-	for body: EventPlan in _region_plan.wall_plans() + _region_plan.door_plans():
-		region.centres.append(body.placed_at())
-		region.radii.append(body.obstructs_within())
-	_sited_region = region
+	var bodies: Array[EventPlan] = []
+	bodies.append_array(_region_plan.wall_plans())
+	bodies.append_array(_region_plan.door_plans())
+	_sited_region = SpawnSiting.Region.new(bodies, _region_plan.walled_alleys())
 	_sited_from = _region_plan
-	return region
+	return _sited_region

@@ -45,7 +45,7 @@ func _test_the_body_covers_the_footing_the_map_records(t: TestRunner) -> void:
 	var prop := _prop(t, Prop.Kind.FOUNTAIN, CENTRE)
 	var circle := prop.body_shape() as CircleShape2D
 	var covered := {}
-	for tile in GroundShape.point(circle.radius).tiles_under(CENTRE):
+	for tile in GroundShape.point(circle.radius).tiles_under(TileGrid.even(), CENTRE):
 		covered[tile] = true
 	var side := CityGenerator.MONUMENT_FOOTING_TILES
 	var corner := Vector2i(CENTRE / Tuning.TILE_SIZE)

@@ -132,7 +132,7 @@ func let_go_of_every_event() -> void:
 	_instances.clear()
 	_doors_are_known = false
 
-## **The live instances that are part of a door** (a hut, a post, a boom, or anything else that
+## **The live instances that are part of a door** (a hut, a boom, or anything else that
 ## holds her when she comes to it), in the order `instances()` has them. What the doors' watch
 ## visits each tick in place of every instance: a row holds her, or is a boom, by its definition, so
 ## no other instance can pass any of the doors' tests. Sorted again from `instances()` the first time it
@@ -209,6 +209,10 @@ func day_stream(for_day: int, stream: String) -> RandomNumberGenerator:
 ## Hands the world the city's plan builder. See `plan_builder()`.
 func use_plan_builder(builder: PlanBuilder) -> void:
 	_plan_builder = builder
+
+## The fronts of the city's buildings (`EventSurroundings.fronts()`), of which a world with no city has none.
+func fronts() -> CityFronts:
+	return _surroundings.fronts()
 
 ## How every figure made here moves over the map (`EventSurroundings.navigator()`).
 func navigator() -> Navigator:

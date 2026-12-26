@@ -1,0 +1,41 @@
+what the city's lengths count to a noise (px): period along a street across / up; middle of her sidewalk to the far one's, street across / up
+  today                          448 /   448      128 /   128
+  signed, street 1               480 /   448      128 /   160
+  these streets, street 1        544 /   496      168 /   208
+  these streets, street 0.8      486 /   448      134 /   166
+
+peak = the factor at which the pass on her own sidewalk costs today's; pass = points, near (20 px) and from the middle of the far sidewalk
+row                 today near far |  signed peak far far up |  street 1: peak far far up | street .8: peak far far up
+homeless_yeller       10.9     0.9 |    0.837     0.9   -3.9 |    0.837    -4.9   -2.9 |    0.831    -0.3   -5.0
+busker                11.9    -1.6 |    0.837    -1.5   -6.9 |    0.837    -7.4    0.0 |    0.827    -3.5   -7.6
+leaf_blower           22.5    -1.6 |    0.832    -1.7   -6.9 |    0.832    -7.4    0.0 |    0.816    -3.7   -7.7
+ice_cream_van         -0.3    -6.2 |    0.831    -6.2   -9.2 |    0.831    -9.9  -11.5 |    0.853    -7.2  -10.4
+loudspeaker           14.5     1.3 |    0.842     1.4   -4.9 |    0.842    -6.2   -3.9 |    0.830    -0.7   -6.6
+curfew_announce       73.0    33.5 |    0.849    34.0   13.5 |    0.849     8.5   -3.7 |    0.811    28.6    8.4
+protest               22.9    11.4 |    0.871    11.7    5.2 |    0.871     3.4   -5.1 |    0.848     9.6    2.7
+police_patrol          3.3    -2.5 |    0.844    -2.6   -4.4 |    0.844    -4.3    0.0 |    0.843    -3.3   -4.3
+military_convoy       29.6    22.3 |    0.841    22.3   17.3 |    0.841    16.0    8.3 |    0.817    21.2   15.8
+abduction              2.2    -0.6 |    0.837    -0.7   -2.4 |    0.837    -2.7   -4.4 |    0.837    -1.2   -2.9
+night_raid            36.3    25.9 |    0.860    26.5   20.2 |    0.858    18.4    8.4 |    0.827    24.2   17.3
+fire_truck            31.7    25.5 |    0.850    25.8   21.9 |    0.850    21.0   14.8 |    0.815    24.7   20.7
+firefight             66.3    54.6 |    0.873    55.3   47.8 |    0.875    45.9   33.7 |    0.823    53.0   44.5
+reversing_lorry        5.5    -5.1 |    0.836    -5.3   -7.3 |    0.836    -5.9    0.0 |    0.834    -6.6   -6.4
+dog_walker            15.3     0.0 |    0.827     0.0    0.0 |    0.827     0.0    0.0 |    0.813     0.0    0.0
+poster_crew           -5.2     0.0 |    0.862     0.0    0.0 |    0.862     0.0    0.0 |    0.877     0.0    0.0
+food_cart              0.5     0.0 |    0.801     0.0    0.0 |    0.801     0.0    0.0 |    0.744     0.0    0.0
+cafe_tables            0.4     0.0 |    0.844     0.0    0.0 |    0.844     0.0    0.0 |    0.825     0.0    0.0
+market_stall           1.8     0.0 |    0.840     0.0    0.0 |    0.840     0.0    0.0 |    0.819     0.0    0.0
+schoolchildren        13.4     0.0 |    0.825     0.0    0.0 |    0.825     0.0    0.0 |    0.810     0.0    0.0
+cyclist                5.4     0.0 |    0.829     0.0    0.0 |    0.829     0.0    0.0 |    0.815     0.0    0.0
+
+lines at a street share of 0.8, in px on the ground: loud reach (peak meets the fall) against the far lane (36 across, 40 up) and the way across (150, 188)
+  food_cart        today   29.9  peak kept   39.2  peak 0.744:   35.4   street 1, peak kept   31.4
+  poster_crew      today    0.0  peak kept    0.0  peak 0.877:    0.0   street 1, peak kept    0.0
+  cafe_tables      today   56.4  peak kept   72.1  peak 0.825:   70.1   street 1, peak kept   57.7
+  market_stall     today   57.7  peak kept   73.4  peak 0.819:   71.7   street 1, peak kept   58.7
+  dog_walker       today   97.5  peak kept  123.3  peak 0.813:  121.4   street 1, peak kept   98.6
+  schoolchildren   today  108.5  peak kept  137.9  peak 0.810:  134.8   street 1, peak kept  110.3
+  cyclist          today   79.5  peak kept  101.6  peak 0.815:   98.8   street 1, peak kept   81.3
+
+row's reach in px, today and at 0.8 everywhere: homeless_yeller 210->262, busker 190->238, leaf_blower 190->238, ice_cream_van 240->300, loudspeaker 210->262, curfew_announce 210->262, protest 269->336, police_patrol 185->231, military_convoy 300->375, abduction 250->312, night_raid 330->412, fire_truck 340->425, firefight 374->468, reversing_lorry 175->219
+widest forward reach at 0.8 everywhere: (685.4838709677418, 'fire_truck') against a stream of 900

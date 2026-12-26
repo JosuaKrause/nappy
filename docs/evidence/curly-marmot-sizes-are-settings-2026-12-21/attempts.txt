@@ -1,0 +1,20 @@
+CITY_SIZES_OF 'block=10x12,house-rows=4' cities 20 of 20, attempts 1.0 a seed, at most 1, walk least 47 mean 54 tiles 1730 px
+CITY_SIZES_DAYS 'block=10x12,house-rows=4' 60 days planned, 0 leave her fewer calm areas than a day may
+CITY_SIZES_OF 'block=12x12,house-rows=4' cities 20 of 20, attempts 1.0 a seed, at most 1, walk least 49 mean 58 tiles 1846 px
+CITY_SIZES_DAYS 'block=12x12,house-rows=4' 60 days planned, 0 leave her fewer calm areas than a day may
+CITY_SIZES_OF 'block=10x13,house-rows=4,archways=2' cities 20 of 20, attempts 1.0 a seed, at most 1, walk least 47 mean 55 tiles 1752 px
+CITY_SIZES_DAYS 'block=10x13,house-rows=4,archways=2' 60 days planned, 0 leave her fewer calm areas than a day may
+CITY_SIZES_OF 'block=10x14,tile=48x28,archways=2' cities 20 of 20, attempts 1.0 a seed, at most 1, walk least 47 mean 55 tiles 2107 px
+CITY_SIZES_DAYS 'block=10x14,tile=48x28,archways=2' 60 days planned, 0 leave her fewer calm areas than a day may
+CITY_SIZES_OF 'block=14x10,tile=28x48,house-rows=4' cities 20 of 20, attempts 1.6 a seed, at most 4, walk least 58 mean 66 tiles 2521 px
+CITY_SIZES_DAYS 'block=14x10,tile=28x48,house-rows=4' 60 days planned, 0 leave her fewer calm areas than a day may
+CITY_SIZES_WHY 'block=14x10,tile=28x48,house-rows=4' x11 the tutorial's first walk: its park (#, #) stands where calm ground may not
+CITY_SIZES_WHY 'block=14x10,tile=28x48,house-rows=4' x1 # of # walkable tiles are cut off from the home
+CITY_SIZES_OF 'block=14x14,house-rows=6' cities 20 of 20, attempts 1.0 a seed, at most 1, walk least 54 mean 63 tiles 2022 px
+CITY_SIZES_DAYS 'block=14x14,house-rows=6' 60 days planned, 0 leave her fewer calm areas than a day may
+CITY_SIZES_OF 'block=10x10,tile=28x28,streets-up=64+64,streets-across=64+64' cities 20 of 20, attempts 1.1 a seed, at most 2, walk least 44 mean 51 tiles 1436 px
+CITY_SIZES_DAYS 'block=10x10,tile=28x28,streets-up=64+64,streets-across=64+64' 60 days planned, 0 leave her fewer calm areas than a day may
+CITY_SIZES_WHY 'block=10x10,tile=28x28,streets-up=64+64,streets-across=64+64' x1 # of # walkable tiles are cut off from the home
+CITY_SIZES_OF 'block=14x14,tile=48x48,streets-up=96+208,streets-across=96+208' cities 20 of 20, attempts 1.1 a seed, at most 2, walk least 60 mean 68 tiles 3283 px
+CITY_SIZES_DAYS 'block=14x14,tile=48x48,streets-up=96+208,streets-across=96+208' 60 days planned, 0 leave her fewer calm areas than a day may
+CITY_SIZES_WHY 'block=14x14,tile=48x48,streets-up=96+208,streets-across=96+208' x1 # of # walkable tiles are cut off from the home

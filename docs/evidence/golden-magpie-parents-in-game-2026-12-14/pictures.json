@@ -1,0 +1,282 @@
+{
+ "mother": {
+  "east": {
+   "canvas": [
+    34,
+    50
+   ],
+   "ground": [
+    17,
+    44
+   ]
+  },
+  "south-east": {
+   "canvas": [
+    28,
+    50
+   ],
+   "ground": [
+    14,
+    44
+   ]
+  },
+  "south": {
+   "canvas": [
+    14,
+    50
+   ],
+   "ground": [
+    7,
+    44
+   ]
+  },
+  "south-west": {
+   "canvas": [
+    28,
+    50
+   ],
+   "ground": [
+    14,
+    44
+   ]
+  },
+  "west": {
+   "canvas": [
+    34,
+    50
+   ],
+   "ground": [
+    17,
+    44
+   ]
+  },
+  "north-west": {
+   "canvas": [
+    28,
+    50
+   ],
+   "ground": [
+    14,
+    44
+   ]
+  },
+  "north": {
+   "canvas": [
+    14,
+    50
+   ],
+   "ground": [
+    7,
+    44
+   ]
+  },
+  "north-east": {
+   "canvas": [
+    28,
+    50
+   ],
+   "ground": [
+    14,
+    44
+   ]
+  }
+ },
+ "father": {
+  "east": {
+   "canvas": [
+    36,
+    50
+   ],
+   "ground": [
+    18,
+    44
+   ]
+  },
+  "south-east": {
+   "canvas": [
+    30,
+    50
+   ],
+   "ground": [
+    15,
+    44
+   ]
+  },
+  "south": {
+   "canvas": [
+    16,
+    50
+   ],
+   "ground": [
+    8,
+    44
+   ]
+  },
+  "south-west": {
+   "canvas": [
+    30,
+    50
+   ],
+   "ground": [
+    15,
+    44
+   ]
+  },
+  "west": {
+   "canvas": [
+    36,
+    50
+   ],
+   "ground": [
+    18,
+    44
+   ]
+  },
+  "north-west": {
+   "canvas": [
+    30,
+    50
+   ],
+   "ground": [
+    15,
+    44
+   ]
+  },
+  "north": {
+   "canvas": [
+    16,
+    50
+   ],
+   "ground": [
+    8,
+    44
+   ]
+  },
+  "north-east": {
+   "canvas": [
+    30,
+    50
+   ],
+   "ground": [
+    15,
+    44
+   ]
+  }
+ },
+ "stroller": {
+  "east": {
+   "canvas": [
+    38,
+    41
+   ],
+   "ground": [
+    19,
+    34
+   ]
+  },
+  "south-east": {
+   "canvas": [
+    40,
+    41
+   ],
+   "ground": [
+    20,
+    34
+   ]
+  },
+  "south": {
+   "canvas": [
+    24,
+    41
+   ],
+   "ground": [
+    12,
+    34
+   ]
+  },
+  "south-west": {
+   "canvas": [
+    40,
+    41
+   ],
+   "ground": [
+    20,
+    34
+   ]
+  },
+  "west": {
+   "canvas": [
+    38,
+    41
+   ],
+   "ground": [
+    19,
+    34
+   ]
+  },
+  "north-west": {
+   "canvas": [
+    40,
+    41
+   ],
+   "ground": [
+    20,
+    34
+   ]
+  },
+  "north": {
+   "canvas": [
+    24,
+    41
+   ],
+   "ground": [
+    12,
+    34
+   ]
+  },
+  "north-east": {
+   "canvas": [
+    40,
+    41
+   ],
+   "ground": [
+    20,
+    34
+   ]
+  }
+ },
+ "stroller's place": {
+  "east": [
+   27,
+   -2
+  ],
+  "south-east": [
+   19,
+   6
+  ],
+  "south": [
+   0,
+   10
+  ],
+  "south-west": [
+   -19,
+   6
+  ],
+  "west": [
+   -27,
+   -2
+  ],
+  "north-west": [
+   -19,
+   -10
+  ],
+  "north": [
+   0,
+   -13
+  ],
+  "north-east": [
+   19,
+   -10
+  ]
+ }
+}

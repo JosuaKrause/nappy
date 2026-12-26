@@ -1,0 +1,193 @@
+{
+ "what this is": "Where everybody stands round the parked truck at real size, in pixels of the game from the truck's middle, east and south: the layout of burning-building-firefighters-2026-12-14 grown by firetruck.py. The truck heads west in its lane at the curb; the house's front is 80 north of its middle and the curb 16 north. The truck stops in the middle of a tile and a window is in the middle of its tile, so the window the water reaches is five tiles west of it.",
+ "men": {
+  "lead": {
+   "at": [
+    -104.3,
+    -33
+   ],
+   "pose": "lead",
+   "facing": "north-west"
+  },
+  "second": {
+   "at": [
+    -72.3,
+    -19
+   ],
+   "pose": "second",
+   "facing": "north-west"
+  },
+  "standing": {
+   "at": [
+    15.2,
+    -43.0
+   ],
+   "pose": "standing",
+   "facing": "north"
+  },
+  "pacing": {
+   "at": [
+    [
+     72.5,
+     -25
+    ],
+    [
+     156.5,
+     -25
+    ]
+   ],
+   "pose": "ax",
+   "facing": "east"
+  }
+ },
+ "arrival": {
+  "what this is": "How each comes to his place: seconds after the truck has stopped, and his way, which begins where the truck's picture hides him. The second goes round the nose to the truck's side, takes the end of the hose there, and lays the hose by walking along it, up to behind the first. From there he steps back to his place. The way he lays the hose along is worked out from the hose's line at real size (firetruck.py), and is not here.",
+  "lead": {
+   "after": 0.4,
+   "way": [
+    [
+     -15.2,
+     31.1
+    ],
+    [
+     -38.0,
+     -2
+    ],
+    [
+     -104.3,
+     -33
+    ]
+   ]
+  },
+  "second": {
+   "after": 0.9,
+   "way": [
+    [
+     -7.6,
+     31.1
+    ],
+    [
+     -34.2,
+     -3
+    ],
+    [
+     -66.3,
+     -4
+    ],
+    [
+     -73.3,
+     6.2
+    ],
+    [
+     -64.3,
+     19.9
+    ],
+    [
+     -13.3,
+     19.9
+    ]
+   ]
+  },
+  "standing": {
+   "after": 3.2,
+   "way": [
+    [
+     15.2,
+     31.1
+    ],
+    [
+     15.2,
+     -43.0
+    ]
+   ]
+  },
+  "pacing": {
+   "after": 3.7,
+   "way": [
+    [
+     26.6,
+     31.1
+    ],
+    [
+     56.5,
+     -2
+    ],
+    [
+     72.5,
+     -25
+    ]
+   ]
+  }
+ },
+ "hose": {
+  "what this is": "The hose on the ground from the second man's hands to the truck's side: east, south, and the height of its underside.",
+  "points": [
+   [
+    -62.4,
+    -11.3,
+    0
+   ],
+   [
+    -65.8,
+    -5.5,
+    0.0
+   ],
+   [
+    -68.8,
+    1.2,
+    0.0
+   ],
+   [
+    -67.8,
+    9.9,
+    0.0
+   ],
+   [
+    -61.8,
+    16.0,
+    0.0
+   ],
+   [
+    -51.3,
+    18.3,
+    0.0
+   ],
+   [
+    -30.4,
+    18.5,
+    0.0
+   ],
+   [
+    -11.4,
+    18.5,
+    0.0
+   ],
+   [
+    -0.9,
+    17.9,
+    3.8
+   ],
+   [
+    3.8,
+    16.9,
+    19.0
+   ]
+  ],
+  "up to the first man": [
+   [
+    -81.9,
+    -22.8
+   ],
+   [
+    -76.4,
+    -17.3
+   ]
+  ]
+ },
+ "water": {
+  "window": [
+   -160.0,
+   -158
+  ]
+ }
+}

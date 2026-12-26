@@ -23,7 +23,7 @@ func run(t: TestRunner) -> void:
 ## through the real drawer it makes for itself.
 func _roof(t: TestRunner, footprint: Vector2, height: float, district: int,
 		drawer: RoofDrawer = null) -> Building:
-	var building := Building.new()
+	var building := Building.new(FrontGrid.new())
 	building.stand_on(Rect2i(), footprint, building.look_variant(), district as GameEnums.BlockPurpose,
 			height)
 	if drawer != null:

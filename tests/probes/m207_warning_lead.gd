@@ -24,7 +24,7 @@ extends RefCounted
 ## the row's own warning, siting and speed decides the numbers. A row that is **warned of before
 ## it exists** — the cyclist, the
 ## day-3 dog, the fire engine, day 13's column — is a real `PendingWarning` first, with the
-## same place function the game gives it (`PendingWarning.down_her_line()`, `along_her_heading()`,
+## same place function the game gives it (`PendingWarning.down_her_line()`, `kept_down_her_heading()`,
 ## `on_its_route()`, `in_its_lane()`, each with the camera on her) and nothing in the world; the
 ## instance is created where it then points, just out of sight, once its badge alone is over, the way
 ## `EventManager.spawn_warned()` creates it: a non-pursuer with its telegraph spent, a pursuer with
@@ -145,7 +145,7 @@ static func gold_encounters() -> Array[Dictionary]:
 ## One pursuer met with one answer: `{created_at, seen_at, point_seen_at, chase_at, caught_at, ...}`,
 ## seconds from the first warning, `INF` where it never happened. The badge goes up with nothing in
 ## the world (the first warning) and she answers on that frame; once the badge's own time is up the
-## pursuer is created just out of sight along her heading (`PendingWarning.along_her_heading()` on
+## pursuer is created just out of sight along her heading (`PendingWarning.kept_down_her_heading()` on
 ## open ground, as the game places the day-3 dog, and the resistance's own pursuers where nothing is
 ## in the way). The dog's approach still runs; a sent robber or guard arrives chasing.
 static func gold(encounter: Dictionary, answer: Answer, edge: DangerEdge) -> Dictionary:
@@ -156,7 +156,8 @@ static func gold(encounter: Dictionary, answer: Answer, edge: DangerEdge) -> Dic
 			"chase_for": INF, "chase_seen": 0.0, "ends": "30s", "caught": false, "caught_at": INF}
 	var instance: EventInstance = null
 	var where := func(at: Vector2) -> Vector2:
-		return PendingWarning.along_her_heading(null, def, at, heading)
+		return PendingWarning.kept_down_her_heading(null, def, heading,
+				func() -> VisibleView: return null).call(at)
 	var made: Array[EventInstance] = []
 	var created_where := WhereSheIs.nowhere()
 	var arrive := func(place: Vector2, _at: Vector2) -> bool:
@@ -237,12 +238,12 @@ static func encounters() -> Array[Dictionary]:
 	var right := Vector2.RIGHT
 
 	# `cat_dash`: `EventDirector.crossing_ahead_of()` — across her line, `ahead_of_player_lead()` in
-	# front of her, from one side `CROSSING_REACH_TILES` away.
+	# front of her, from one side a street's width away.
 	var cat := Shipped.rows().by_id("cat_dash")
 	for heading: Vector2 in [up, right]:
 		var centre := heading * cat.ahead_of_player_lead()
 		var across := Vector2(-heading.y, heading.x) \
-				* float(EventDirector.CROSSING_REACH_TILES * Tuning.TILE_SIZE)
+				* Lattices.game().widest_street_px()
 		list.append({"def": cat, "how": "director, across her line, %s" % _axis(heading),
 				"path": PackedVector2Array([centre - across, centre + across]),
 				"her": Vector2.ZERO, "heading": heading, "warm": 0.0})
@@ -261,9 +262,12 @@ static func encounters() -> Array[Dictionary]:
 	# it carries no badge: its lead is the sight of it down the street, not a siting rule.
 	var convoy := Shipped.rows().by_id("military_convoy")
 	var streamed_from := Vector2(0.0, -Tuning.EVENT_STREAM_RADIUS)
+	# On a street running up the screen, from the line of the road's lane against its curb to the line between the
+	# two tiles of that side's sidewalk: how far beside a lane she walks on the sidewalk next to it.
+	var beside_the_lane := Lattices.up().lane(Lattices.up().road_start()).line() - Lattices.up().px_of(1)
 	list.append({"def": convoy, "how": "streamed in down her street",
 			"path": PackedVector2Array([streamed_from, streamed_from + Vector2(0.0, 4000.0)]),
-			"her": Vector2(Tuning.TILE_SIZE * 1.5, 0.0), "heading": up, "warm": 0.0})
+			"her": Vector2(beside_the_lane, 0.0), "heading": up, "warm": 0.0})
 
 	# `loose_dog` does not telegraph: sent down her line unannounced (`EventsAhead.
 	# _send_down_her_line()`), created at once just out of sight, its telegraph spent.
@@ -291,16 +295,16 @@ static func encounters() -> Array[Dictionary]:
 	# She is on the sidewalk beside that road, a little past the kerb it stops at, looking up the
 	# road it comes down — so it drives at her and stops behind her.
 	var truck := Shipped.rows().by_id("fire_truck")
-	var kerb := Vector2(-Tuning.TILE_SIZE * 1.5, 150.0)
+	var kerb := Vector2(-beside_the_lane, 150.0)
 	var truck_where := func(her: Vector2) -> Vector2:
-		return PendingWarning.on_its_route(truck, her, kerb, Vector2.DOWN, 4000.0)
+		return PendingWarning.on_its_route(null, truck, her, RoadToAStop.straight(kerb, Vector2.DOWN, 4000.0))
 	var truck_route := func(place: Vector2, _her: Vector2) -> PackedVector2Array:
 		return PackedVector2Array([place, kerb])
 	list.append(_warned(truck, "warned, on its road to the fire", truck_where, truck_route, up))
 
 	# Day 13's column: warned in its lane of the main road, level with her; the front truck, driving
 	# south at her as she walks north beside the lane.
-	var lane_x := -Tuning.TILE_SIZE * 1.5
+	var lane_x := -beside_the_lane
 	# The copy of the row the column is made of (`EventSpawner.as_warned()`), held to the minimum a
 	# warning first owes.
 	var column := EventSpawner.as_warned(convoy)
@@ -324,7 +328,8 @@ static func encounters() -> Array[Dictionary]:
 	var sent_dog := EventSpawner.as_warned(dog)
 	for heading: Vector2 in [up, right]:
 		var dog_where := func(her: Vector2) -> Vector2:
-			return PendingWarning.along_her_heading(null, sent_dog, her, heading)
+			return PendingWarning.kept_down_her_heading(null, sent_dog, heading,
+					func() -> VisibleView: return null).call(her)
 		var dog_route := func(place: Vector2, _her: Vector2) -> PackedVector2Array:
 			return PackedVector2Array([place])
 		list.append(_warned(sent_dog, "day 3, warned, down her heading, %s" % _axis(heading),
@@ -341,8 +346,8 @@ static func encounters() -> Array[Dictionary]:
 	# `CrowdLanes.road_lane()` says runs west.
 	# The copy the director sends ahead of her (`EventDef.as_sent_ahead()`), at no heat.
 	var patrol := Shipped.rows().by_id("police_patrol").as_sent_ahead()
-	var lane := CrowdLanes.road_lane(false, -1.0)
-	var lateral := float(lane - 1) * Tuning.TILE_SIZE
+	var lane := CrowdLanes.road_lane(Lattices.across(), -1.0)
+	var lateral := Lattices.across().lane(lane).line() - Lattices.across().lane(1).line()
 	var patrol_at := PendingWarning.in_its_lane(patrol, Vector2.ZERO, Vector2(0.0, lateral),
 			Vector2.LEFT, -INF, INF)
 	list.append({"def": patrol, "how": "director, down the road toward her",
@@ -350,9 +355,11 @@ static func encounters() -> Array[Dictionary]:
 			"her": Vector2.ZERO, "heading": right, "warm": 0.0})
 
 	# `door_guard`: steps out of the hut beside her, at the door geometry
-	# `tests/test_checkpoints.gd` walks — 32px along the street, 48px across.
+	# `tests/test_checkpoints.gd` walks — 32px along the street (the hut's reach), and across it from her, 16px off
+	# the gate's line in the near lane, to the hut on the middle of the sidewalk (half the road and half a sidewalk
+	# from the street's middle).
 	var guard := Shipped.rows().by_id("door_guard")
-	var guard_at := Vector2(32.0, 48.0)
+	var guard_at := Vector2(32.0, 0.5 * (Lattices.across().road_px() + Lattices.across().sidewalk_px()) - 16.0)
 	list.append({"def": guard, "how": "steps out of the hut beside her",
 			"path": PackedVector2Array(), "spawn": guard_at, "her": Vector2(1.0, 0.0),
 			"heading": (guard_at - Vector2(1.0, 0.0)).normalized(), "warm": 0.0})
@@ -363,12 +370,12 @@ static func encounters() -> Array[Dictionary]:
 			"spawn": Vector2.ZERO, "her": Vector2(0.0, robber.notice_within() + 200.0),
 			"heading": up, "warm": 0.0})
 
-	# `masked_pursuer`: waits at the foot of the stairwell until she is in it, stands out his
-	# notice, then runs up the shaft — her line.
+	# `masked_pursuer`: sent down his stairs by her step onto the door to the middle of them, so he is
+	# running from his first tick, as far above her as his row says.
 	var masked := Shipped.rows().by_id("masked_pursuer")
-	list.append({"def": masked, "how": "waits at the foot of the stairwell",
-			"path": PackedVector2Array([Vector2.ZERO, Vector2(0.0, -1600.0)]),
-			"her": Vector2(0.0, -(masked.notice_within() + 100.0)), "heading": Vector2.DOWN,
+	list.append({"def": masked, "how": "runs down the stairs at her",
+			"path": PackedVector2Array([Vector2.ZERO, Vector2(0.0, 1600.0)]),
+			"her": Vector2(0.0, masked.sets_off_within()), "heading": Vector2.UP,
 			"warm": 0.0})
 	return list
 

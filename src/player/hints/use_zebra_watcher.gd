@@ -9,8 +9,11 @@ extends HintWatcher
 ## not ask, and one that is up is obsolete (`is_obsolete()`) and goes after its second, whether she
 ## has stepped onto the stripes or on to the sidewalk beyond.
 ##
-## It claims no direction of her own and carries no sign, but the crosswalk is laid the way the street
-## she stands on runs on the screen (`direction()`: the way across that street, up or down for one
+## **Not while she crosses as a thought told her to** (`SeenThingWatcher.sent_her_across()`): "I'll cross the street" about a
+## dog and "I shouldn't walk in the road" a second later would each undo the other's lesson.
+##
+## It names no way and carries no sign, but the crosswalk is laid the way the street
+## she stands on runs on the screen (`across_the_street()`: the way across that street, up or down for one
 ## that runs across the screen, left or right for one that runs up it; zero in a junction's box,
 ## where the crosswalk is laid upright), read from the street's own corridor and never from her
 ## heading.
@@ -33,10 +36,13 @@ var _armed := true
 var _across := Vector2i.ZERO
 var _route: TutorialRoute = null
 var _stood_in_the_park := false
+## The thought that may have sent her across, null where nothing tells her to cross.
+var _things: SeenThingWatcher
 
-func _init(map: CityMap, crossings: NearestCrossing) -> void:
+func _init(map: CityMap, crossings: NearestCrossing, things: SeenThingWatcher = null) -> void:
 	_map = map
 	_crossings = crossings
+	_things = things
 
 ## Overrides HintWatcher.kind.
 func kind() -> HintKind.Kind:
@@ -54,8 +60,8 @@ func begin_walk(route: TutorialRoute) -> void:
 
 ## The way across the street she stands on, as of the last tick this watcher was asked.
 ##
-## Overrides HintWatcher.direction.
-func direction() -> Vector2i:
+## Overrides HintWatcher.across_the_street.
+func across_the_street() -> Vector2i:
 	return _across
 
 ## Overrides HintWatcher.asks.
@@ -74,6 +80,8 @@ func asks(frame: HintFrame) -> bool:
 	elif offsets.y >= 0 and offsets.x < 0:
 		_across = Vector2i.DOWN
 	if not _armed or _is_going_the_wrong_way(tile) or _heads_for_the_stripes(tile, frame.heading()):
+		return false
+	if _things != null and _things.sent_her_across(frame):
 		return false
 	return _crossings.is_near(tile)
 

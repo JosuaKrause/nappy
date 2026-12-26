@@ -15,7 +15,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_chimneys_fall_on_the_street(t)
 	await _test_every_roof_with_something_on_it_draws_a_shadow(t)
 	await _test_a_roof_furnished_anew_is_lit_anew(t)
-	await _test_the_low_roofs_beside_the_homes_steps_are_shaded(t)
+	await _test_her_front_gardens_take_no_roofs_shade(t)
 	await _test_the_pieces_round_a_courtyard_shade_each_other_nowhere(t)
 
 func _city(t: TestRunner, skip: bool, pen: ShadowDrawer) -> City:
@@ -124,33 +124,18 @@ func _test_a_roof_furnished_anew_is_lit_anew(t: TestRunner) -> void:
 	t.check(pen.draws.size() > worked_out, "and the street under it is worked out again")
 	city.free()
 
-## Every day starts at the steps between two low buildings at the foot of the home's front: each has
-## the strip of shade the steps between them have.
-func _test_the_low_roofs_beside_the_homes_steps_are_shaded(t: TestRunner) -> void:
+## **The two front gardens beside her steps are no roofs**: a garden's picture has the front's shade in it, so none is
+## laid on them, however high her building stands behind them.
+func _test_her_front_gardens_take_no_roofs_shade(t: TestRunner) -> void:
 	var pen := RecordingShadowDrawer.new()
 	var city := _city(t, false, pen)
-	var home := city.map().home_block_coordinate()
-	var tall: Building = null
-	var low: Array[Building] = []
-	for building in city.buildings():
-		if City.block_of(building.lot_rect()) != home:
-			continue
+	var gardens := city.buildings().filter(func(building: Building) -> bool: return building.is_a_front_yard())
+	for building: Building in gardens:
 		building.residence().set_resident(true)
-		if tall == null or building.wall_tiles() > tall.wall_tiles():
-			tall = building
-	for building in city.buildings():
-		if City.block_of(building.lot_rect()) == home \
-				and building.lot_rect().position.y == tall.lot_rect().end.y:
-			low.append(building)
 	await t.get_tree().process_frame
-	t.check(low.size() == 2, "two low buildings stand at the foot of the home's front (%d)" % low.size())
-	for building in low:
-		var width := building.columns() * Building.TILE
-		var top := -building.lot_rect().size.y * Building.TILE
-		var shade := _shade_of(pen, building)
-		t.check(ShadeReads.drawn(shade) >= (building.columns() - 0.5) * Building.TILE * Building.TILE - 1.0
-				and shade.bounds().is_equal_approx(Rect2(-width * 0.5, top, width, Building.TILE)),
-				"the roof on %s is shaded along the front's foot (%s)" % [building.lot_rect(), shade.bounds()])
+	t.check(gardens.size() == 2, "a garden lies on each side of her steps (%d)" % gardens.size())
+	for building: Building in gardens:
+		t.check(_shade_of(pen, building).is_empty(), "no roof's shade lies on %s" % building.lot_rect())
 	city.free()
 
 ## The pieces a courtyard's ring is cut into are one roof, of different wall heights as they are: with

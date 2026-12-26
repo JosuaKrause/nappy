@@ -1,0 +1,77 @@
+{
+ "K px per metre": 25.0,
+ "pitch": 40.0,
+ "parts": {
+  "walker, 1.75 m": 33.51,
+  "mother, 1.68 m (the model's 46 BU; drawn at 25 degrees, 42 px)": 32.17,
+  "door with frame, 2.2 m": 42.13,
+  "door leaf, 1.0 m wide": 25.0,
+  "window, 1.5 m tall": 28.73,
+  "window, 1.0 m wide": 25.0,
+  "storey, 3.34 m": 63.96,
+  "storey, 3.0 m": 57.45,
+  "shop front, 5.12 m wide": 128.0,
+  "parapet and cornice, 0.8 m": 15.32,
+  "water tower on its stand, 9 m": 172.36,
+  "water tank, 4 m across": 100.0,
+  "water tank, 4 m deep": 64.28,
+  "street tree, young, 5 m": 95.76,
+  "street tree, grown, 9 m": 172.36,
+  "street lamp, 4.5 m": 86.18,
+  "signal pole, 3.5 m": 67.03,
+  "bollard, 0.9 m": 17.24,
+  "hydrant, 0.75 m": 14.36,
+  "paving slab, 0.64 m east-west": 16.0,
+  "paving slab, 0.664 m north-south": 10.67,
+  "a tile east-west, 1.28 m": 32.0,
+  "a tile north-south, 1.99 m": 31.98,
+  "curb top, 0.15 m": 2.41,
+  "crosswalk stripe, 0.5 m": 8.03,
+  "building 12 m deep (roof as seen)": 192.84
+ },
+ "factors": {
+  "height on screen per metre": 19.151,
+  "east-west on screen per metre": 25.0,
+  "north-south on screen per metre": 16.07
+ },
+ "shadows": {
+  "a 3-storey front (10.8 m) on the street, its foot": [
+   -135.0,
+   86.8
+  ],
+  "a 9 m water tower's top on its roof": [
+   -112.5,
+   72.3
+  ],
+  "a 5 m tree on the sidewalk": [
+   -62.5,
+   40.2
+  ],
+  "a 1.75 m walker": [
+   -21.9,
+   14.1
+  ]
+ },
+ "lots": {
+  "1 storeys, front wall px": 79.3,
+  "1 storeys, 4 m deep: rows of 32": 4.49,
+  "1 storeys, 8 m deep: rows of 32": 6.5,
+  "1 storeys, 12 m deep: rows of 32": 8.5,
+  "2 storeys, front wall px": 143.3,
+  "2 storeys, 4 m deep: rows of 32": 6.49,
+  "2 storeys, 8 m deep: rows of 32": 8.49,
+  "2 storeys, 12 m deep: rows of 32": 10.5,
+  "3 storeys, front wall px": 207.2,
+  "3 storeys, 4 m deep: rows of 32": 8.48,
+  "3 storeys, 8 m deep: rows of 32": 10.49,
+  "3 storeys, 12 m deep: rows of 32": 12.5,
+  "4 storeys, front wall px": 271.2,
+  "4 storeys, 4 m deep: rows of 32": 10.48,
+  "4 storeys, 8 m deep: rows of 32": 12.49,
+  "4 storeys, 12 m deep: rows of 32": 14.5,
+  "5 storeys, front wall px": 335.1,
+  "5 storeys, 4 m deep: rows of 32": 12.48,
+  "5 storeys, 8 m deep: rows of 32": 14.49,
+  "5 storeys, 12 m deep: rows of 32": 16.5
+ }
+}

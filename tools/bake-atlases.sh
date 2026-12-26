@@ -19,6 +19,10 @@
 # a second and a half and defeat the point. A default bake is also stale when an illustrated PNG
 # has appeared beside an SVG it baked from, since that PNG has no recorded hash to disagree with.
 #
+# A group with no page in the manifest counts as staleness: a script error partway through a bake
+# ends one group's bake without ending the run, so the engine exits 0 and writes a manifest that
+# stops short of the groups after it. Its hashes all agree, so only the list of groups shows it.
+#
 # A page no current group names counts as staleness too. Folding one group into another leaves
 # its page on disk, where every input hash still agrees and nothing says otherwise -- and because
 # assets/atlases/baked/ is an imported folder, the engine imports that page and exports it into
@@ -34,14 +38,21 @@
 # leaves this tree up to date. The ground is the group that needs it: a default bake composes 46
 # of its tiles out of layers, so those tiles' whole pictures are on an --svg page only.
 #
-# **The bake starts from a built class cache.** This runs Godot with --script, which loads every
-# autoload first whatever the script references. On a checkout with no .godot/global_script_class_cache.cfg
-# -- every fresh clone and every new worktree -- no class_name resolves, every autoload fails to
-# parse and the engine prints its own ERROR: and SCRIPT ERROR: lines for the cascade (about 70 of
-# them) right after a bake that wrote every page correctly. So when the cache file is missing this
-# script first runs one quiet `--headless --import` pass, which builds it; the bake's output is then
-# as clean as a second run's, and any ERROR: it still prints is a real one. The pass prints nothing
-# unless it fails, and it runs only when the cache is missing and a bake is about to happen.
+# **The bake starts from a class cache that is built and current.** This runs Godot with --script,
+# which loads every autoload first whatever the script references. A class_name the cache at
+# .godot/global_script_class_cache.cfg does not hold resolves nowhere, so the scripts that name it
+# fail to parse and the engine prints a cascade of ERROR: and SCRIPT ERROR: lines. With no cache at
+# all -- every fresh clone and every new worktree -- every autoload fails while the pages still bake
+# whole; with a cache made before a class_name was added, a script the bake draws with can fail, and
+# the bake then stops partway.
+#
+# So one `--headless --import` pass, which builds the cache, runs first when the file is missing, or
+# when a class_name declared under src/ or tests/ is not in it (godot_missing_classes,
+# tools/lib_godot_import.sh). And when no pass has run and the bake itself fails with script errors --
+# a cache that holds every name and is behind some other way, such as a class script that moved --
+# the pass runs and the bake is tried once more. Each pass prints nothing of its own unless it fails;
+# the one for a cache that is there and behind is announced in one line. A bake with a current cache
+# starts no pass. An ERROR: the bake still prints after a pass is a real one.
 set -uo pipefail
 
 # shellcheck source=tools/lib_platform.sh
@@ -141,10 +152,22 @@ for output in outputs:
         print("missing output: %s" % output)
         sys.exit(1)
 
+# A group the bake never reached. A membership file that does not read is left to the input
+# hashes below, and to the bake, which names what is wrong with it.
+pages = set(os.path.basename(o) for o in outputs if o.endswith(".png"))
+try:
+    with open(os.path.join(root, "assets/atlases/membership.json"), encoding="utf-8") as handle:
+        groups = list(json.load(handle)["groups"])
+except (OSError, ValueError, KeyError, TypeError):
+    groups = []
+unbaked = sorted(group for group in groups if group + ".png" not in pages)
+if unbaked:
+    print("groups with no page: %s" % ", ".join(unbaked))
+    sys.exit(1)
+
 # A page whose group is gone. `outputs` is exactly what the last bake wrote, so anything else
 # under the baked folder is a leftover -- and the bake is what deletes it, which is why this is
 # reported as staleness rather than as its own kind of failure.
-pages = set(os.path.basename(o) for o in outputs if o.endswith(".png"))
 orphans = sorted(
     name for name in os.listdir(baked)
     if (name.endswith(".png") or name.endswith(".png.import"))
@@ -234,36 +257,63 @@ headroom_preflight tools/bake-atlases.sh "$PROJECT_DIR/assets/atlases/baked" "" 
 source "$PROJECT_DIR/tools/lib_godot_import.sh"
 
 echo "atlases: baking ($mode mode) -- $reason"
-# Builds the class cache a fresh checkout lacks, so the bake below prints no cascade of parse errors
-# (see the header). Quiet unless it fails.
-if [[ ! -f "$PROJECT_DIR/.godot/global_script_class_cache.cfg" ]]; then
-    import_output="$(godot_import "$GODOT" "$PROJECT_DIR" 2>&1)" || {
-        echo "$import_output"
+
+# The import pass: quiet unless it fails, and at most one per call.
+imported=0
+import_pass() {
+    local output
+    output="$(godot_import "$GODOT" "$PROJECT_DIR" 2>&1)" || {
+        echo "$output"
         echo "FAILED: the import pass that builds the class cache did not succeed" >&2
         exit 1
     }
-fi
+    imported=1
+}
+
 bake_args=()
 if [[ "$mode" == "svg" ]]; then
     bake_args+=(--svg)
 fi
-# Captured and echoed right after, so the engine's own lines land on stdout in order, stderr
-# folded in, before the bake's status is read.
-bake_output="$("$GODOT" --headless --path "$PROJECT_DIR" --script tools/bake_atlases.gd -- \
-        ${bake_args[@]+"${bake_args[@]}"} 2>&1)"
-bake_status=$?
-echo "$bake_output"
-if [[ $bake_status -ne 0 ]]; then
-    echo "FAILED: the atlas bake did not succeed" >&2
-    exit 1
+
+# One run of the bake. Sets bake_output and bake_status; returns non-zero unless the bake is done.
+# It is only done when its own manifest says the tree it just read is the tree on disk -- a page
+# written from a half-read source would otherwise look exactly like a fresh bake.
+run_bake() {
+    # Captured and echoed right after, so the engine's own lines land on stdout in order, stderr
+    # folded in, before the bake's status is read.
+    bake_output="$("$GODOT" --headless --path "$PROJECT_DIR" --script tools/bake_atlases.gd -- \
+            ${bake_args[@]+"${bake_args[@]}"} 2>&1)"
+    bake_status=$?
+    echo "$bake_output"
+    [[ $bake_status -eq 0 ]] && staleness_reason >/dev/null
+}
+
+# The class cache (see the header). A missing one is every fresh checkout's and is built silently.
+if [[ ! -f "$PROJECT_DIR/.godot/global_script_class_cache.cfg" ]]; then
+    import_pass
+else
+    missing="$(godot_missing_classes "$PROJECT_DIR")"
+    if [[ -n "$missing" ]]; then
+        echo "atlases: running the import pass first, the class cache lacks ${missing//$'\n'/, }"
+        import_pass
+    fi
 fi
 
-# The bake is only done when its own manifest says the tree it just read is the tree on disk --
-# a page written from a half-read source would otherwise look exactly like a fresh bake.
-if ! staleness_reason >/dev/null; then
-    echo "FAILED: the bake ran and its outputs are still stale" >&2
-    staleness_reason >&2
-    exit 1
+if ! run_bake; then
+    if [[ $imported -eq 0 ]] && grep -q "SCRIPT ERROR:" <<<"$bake_output"; then
+        echo "atlases: the bake failed with script errors, running the import pass and baking once more"
+        import_pass
+        run_bake
+    fi
+    if [[ $bake_status -ne 0 ]]; then
+        echo "FAILED: the atlas bake did not succeed" >&2
+        exit 1
+    fi
+    if ! staleness_reason >/dev/null; then
+        echo "FAILED: the bake ran and its outputs are still stale" >&2
+        staleness_reason >&2
+        exit 1
+    fi
 fi
 
 # No edit hook sees a picture being written, so the tool that writes one names its rules.

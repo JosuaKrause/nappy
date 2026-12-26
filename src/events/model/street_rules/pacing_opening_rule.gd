@@ -31,6 +31,10 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 ## question and this is asked in both: a pacing row is refused ground where the rows already there
 ## would close its opening, and a standing row is refused the opening a pacing row already leaves.
 ##
+## **A body is counted as she meets it**: where it stands on its street, with her own body beside it, so a van across
+## its sidewalk shuts that sidewalk though what it charges her for covers one of its tiles. `RouteSidewalkRule` reads a
+## body the same way and through the same functions.
+##
 ## **It is scoped to the streets a pacing row actually stands on**, which is what keeps it from
 ## being a second, wider copy of the width rule. Two standing rows closing a street between them is
 ## a different shape with a different answer, and the milestone does not write a rule for it.
@@ -38,7 +42,7 @@ static func _leaves_a_pacing_beats_opening(candidate: EventPlan, map: CityMap, c
 		already: Array[EventPlan]) -> bool:
 	if not corridor or not candidate.counts_against_the_line():
 		return true
-	var reach := candidate.line_reach()
+	var reach := RouteSidewalkRule.lane_reach_of(candidate.row())
 	var streets := {}
 	var here := map.street_network().segment_containing(map.world_to_tile(candidate.placed_at()))
 	if candidate.paces_a_beat() and here and corridor.depth(here.tile_rect().position) == 0:
@@ -59,7 +63,7 @@ static func _leaves_a_pacing_beats_opening(candidate: EventPlan, map: CityMap, c
 		for plan in already:
 			if plan == candidate or not plan.counts_against_the_line():
 				continue
-			if plan.reach_touches(rect, plan.line_reach()):
+			if plan.reach_touches(rect, RouteSidewalkRule.lane_reach_of(plan.row())):
 				standing.append(plan)
 		if _closes_the_street(map, segment, standing):
 			return false
@@ -70,10 +74,10 @@ static func _leaves_a_pacing_beats_opening(candidate: EventPlan, map: CityMap, c
 ## Stated over the street's own ground — both pavements, the carriageway between the kerbs left out
 ## because a line may not cross there anyway (*"in-block crossings are possible in game but
 ## shouldn't be counted on by the routing algorithm"*) — and over a four-connected walk, so a
-## barrier laid diagonally counts as closing a street exactly as a straight band does. This is
-## `tests/probes/m129_zero_cost_line.gd`'s own question, asked at placement time instead of after
-## the fact, which is what makes the probe's number the measurement of the rule rather than a
-## second opinion about it.
+## barrier laid diagonally counts as closing a street exactly as a straight band does. What the rows
+## charge her for and their bodies are asked of one walk: the beat takes one sidewalk and the van the
+## other, and neither shuts the street alone.
 static func _closes_the_street(map: CityMap, segment: StreetNetwork.Segment,
 		rows: Array[EventPlan]) -> bool:
-	return RouteSidewalkRule.closes_the_run(map, segment.tile_rect(), segment.horizontal, rows)
+	return RouteSidewalkRule.closes_the_run(map, segment.tile_rect(), segment.horizontal, rows,
+			RouteSidewalkRule.bodies_of(map, rows))

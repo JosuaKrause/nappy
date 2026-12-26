@@ -1,0 +1,59 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+NF cafe_tables 016 37
+NF cafe_tables 048 34
+NF cafe_tables 080 20
+NF cafe_tables 112 26
+NF chatting_mother 016 2
+NF chatting_mother 048 5
+NF chatting_mother 080 3
+NF chatting_mother 112 2
+NF curfew_announce 048 6
+NF curfew_announce 112 2
+NF food_cart 016 6
+NF food_cart 048 3
+NF food_cart 080 6
+NF food_cart 112 4
+NF homeless_yeller 016 13
+NF homeless_yeller 048 13
+NF homeless_yeller 080 15
+NF homeless_yeller 112 13
+NF ice_cream_van 016 8
+NF ice_cream_van 048 3
+NF ice_cream_van 080 3
+NF ice_cream_van 112 6
+NF leaf_blower 016 13
+NF leaf_blower 048 16
+NF leaf_blower 080 11
+NF leaf_blower 112 5
+NF loudspeaker 048 11
+NF loudspeaker 112 4
+NF market_stall 016 12
+NF market_stall 048 15
+NF market_stall 080 16
+NF market_stall 112 8
+NF pigeon_flock 016 5
+NF pigeon_flock 048 3
+NF pigeon_flock 080 3
+NF pigeon_flock 112 5
+NF reversing_lorry 016 2
+NF reversing_lorry 048 5
+NF reversing_lorry 080 2
+NF reversing_lorry 112 2
+-- noise_critique_fade.gd                 68470 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/noise_critique_fade.gd. Not a green build.
+
+real	3m42.721s
+user	0m28.262s
+sys	0m17.998s

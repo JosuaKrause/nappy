@@ -1,0 +1,87 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=2
+A4 the first city's nodes by class: CollisionShape2D 173, Building 169, GroundShadow 69, TrafficLight 46, Node2D 38, QuayLantern 26, TileMapLayer 24, Prop 23, SceneryLayer 7, StaticBody2D 4, CityEdge 3, QuayRail 2, PosterWalls 1, EventManager 1
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+A4 block 10, city (11, 11) blocks, parks option '', 2 cities, days [2, 6, 10, 13]
+A4 nodes under the built city: n 8 mean 592.0 median 597 p90 597 max 597
+A4 of it within the stream radius of her door: n 8 mean 6.8 median 7 p90 10 max 10
+A4 roadblock and wall bodies standing before the dawn: n 8 mean 283.2 median 299 p90 335 max 335
+A4 streets the city has: n 8 mean 246.5 median 247 p90 247 max 247
+A4 the city and its day built, ms: n 8 mean 1717.9 median 1776 p90 1902 max 1902
+A4 the dawn placed, ms: n 8 mean 1179.4 median 965 p90 2254 max 2254
+A4 the same for every hundred streets: n 8 mean 54.9 median 54 p90 67 max 67
+A4 what the dawn holds once it has placed: n 8 mean 136.6 median 135 p90 167 max 167
+A4 ==
+[RunState] run started, seed=2
+A4 the first city's nodes by class: CollisionShape2D 191, Building 187, GroundShadow 69, TrafficLight 45, Node2D 38, QuayLantern 30, Prop 24, TileMapLayer 20, StaticBody2D 4, CityEdge 3, QuayRail 2, CanvasModulate 1, WorldSimulation 1, PosterWalls 1
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+A4 block 10, city (13, 11) blocks, parks option '', 2 cities, days [2, 6, 10, 13]
+A4 nodes under the built city: n 8 mean 636.0 median 645 p90 645 max 645
+A4 of it within the stream radius of her door: n 8 mean 5.9 median 7 p90 9 max 9
+A4 roadblock and wall bodies standing before the dawn: n 8 mean 330.5 median 371 p90 404 max 404
+A4 streets the city has: n 8 mean 290.0 median 291 p90 291 max 291
+A4 the city and its day built, ms: n 8 mean 2079.6 median 2101 p90 2301 max 2301
+A4 the dawn placed, ms: n 8 mean 1584.5 median 1149 p90 3330 max 3330
+A4 the same for every hundred streets: n 8 mean 51.5 median 50 p90 62 max 62
+A4 what the dawn holds once it has placed: n 8 mean 150.6 median 147 p90 180 max 180
+A4 ==
+[RunState] run started, seed=2
+A4 the first city's nodes by class: CollisionShape2D 229, Building 225, GroundShadow 77, TrafficLight 53, Node2D 40, QuayLantern 30, Prop 24, TileMapLayer 20, SceneryLayer 8, StaticBody2D 4, CityEdge 3, QuayRail 2, PosterWalls 1, EventManager 1
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+A4 block 10, city (13, 13) blocks, parks option '', 2 cities, days [2, 6, 10, 13]
+A4 nodes under the built city: n 8 mean 735.0 median 742 p90 742 max 742
+A4 of it within the stream radius of her door: n 8 mean 8.4 median 10 p90 12 max 12
+A4 roadblock and wall bodies standing before the dawn: n 8 mean 421.1 median 476 p90 520 max 520
+A4 streets the city has: n 8 mean 349.0 median 351 p90 351 max 351
+A4 the city and its day built, ms: n 8 mean 2305.8 median 2316 p90 2635 max 2635
+A4 the dawn placed, ms: n 8 mean 1821.2 median 1289 p90 3928 max 3928
+A4 the same for every hundred streets: n 8 mean 49.8 median 49 p90 60 max 60
+A4 what the dawn holds once it has placed: n 8 mean 175.2 median 173 p90 211 max 211
+A4 ==
+[RunState] run started, seed=2
+A4 the first city's nodes by class: CollisionShape2D 152, Building 148, GroundShadow 69, TrafficLight 45, Node2D 42, QuayLantern 26, TileMapLayer 24, Prop 24, SceneryLayer 7, StaticBody2D 4, CityEdge 3, QuayRail 2, PosterWalls 1, EventManager 1
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+[RunState] run started, seed=2
+A4 block 10, city (11, 11) blocks, parks option 'p2', 2 cities, days [2, 6, 10, 13]
+A4 nodes under the built city: n 8 mean 565.0 median 571 p90 571 max 571
+A4 of it within the stream radius of her door: n 8 mean 6.8 median 7 p90 9 max 9
+A4 roadblock and wall bodies standing before the dawn: n 8 mean 278.0 median 304 p90 314 max 314
+A4 streets the city has: n 8 mean 247.0 median 250 p90 250 max 250
+A4 the city and its day built, ms: n 8 mean 1738.8 median 1742 p90 2085 max 2085
+A4 the dawn placed, ms: n 8 mean 1043.2 median 935 p90 2092 max 2092
+A4 the same for every hundred streets: n 8 mean 55.0 median 55 p90 64 max 64
+A4 what the dawn holds once it has placed: n 8 mean 136.5 median 135 p90 157 max 157
+A4 ==
+-- a4_built_city.gd                      152725 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/a4_built_city.gd. Not a green build.
+
+real	4m37.866s
+user	1m53.663s
+sys	0m15.032s

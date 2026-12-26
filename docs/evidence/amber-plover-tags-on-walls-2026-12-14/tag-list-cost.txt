@@ -1,0 +1,106 @@
+COST seed 1 candidates 222 places 32 read 4.92 ms list 1.06 ms total 5.98 ms
+COST seed 2 candidates 218 places 32 read 9.85 ms list 1.60 ms total 11.45 ms
+COST seed 3 candidates 191 places 32 read 4.15 ms list 0.95 ms total 5.10 ms
+COST seed 4 candidates 242 places 32 read 5.45 ms list 1.23 ms total 6.68 ms
+COST seed 5 candidates 229 places 32 read 4.91 ms list 1.09 ms total 6.00 ms
+COST seed 6 candidates 249 places 32 read 5.43 ms list 1.18 ms total 6.62 ms
+COST seed 7 candidates 231 places 32 read 4.86 ms list 1.05 ms total 5.91 ms
+COST seed 8 candidates 210 places 32 read 4.65 ms list 0.99 ms total 5.64 ms
+COST seed 9 candidates 212 places 32 read 4.62 ms list 1.01 ms total 5.63 ms
+COST seed 4242 candidates 239 places 32 read 5.16 ms list 1.11 ms total 6.27 ms
+
+# machine before
+{
+  "load_1min": 13.00830078125,
+  "cores": 24,
+  "memory_level": 1,
+  "memory_free_percent": 64,
+  "processes": [
+    {
+      "cpu_percent": 638.0,
+      "pid": 267211,
+      "name": "blender",
+      "godot": false
+    },
+    {
+      "cpu_percent": 100.0,
+      "pid": 282446,
+      "name": "godot-bin",
+      "godot": true
+    },
+    {
+      "cpu_percent": 93.8,
+      "pid": 221786,
+      "name": "godot-bin",
+      "godot": true
+    },
+    {
+      "cpu_percent": 75.0,
+      "pid": 282620,
+      "name": "python",
+      "godot": false
+    },
+    {
+      "cpu_percent": 6.6,
+      "pid": 969,
+      "name": "2.1.346",
+      "godot": false
+    }
+  ],
+  "taken_at": 1797297961.8628604,
+  "load_per_core": 0.542,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 13.01 on 24 cores is 0.54 per core, above 0.25"
+  ]
+}
+
+# machine after
+{
+  "load_1min": 13.83984375,
+  "cores": 24,
+  "memory_level": 1,
+  "memory_free_percent": 64,
+  "processes": [
+    {
+      "cpu_percent": 635.0,
+      "pid": 267211,
+      "name": "blender",
+      "godot": false
+    },
+    {
+      "cpu_percent": 97.9,
+      "pid": 282446,
+      "name": "godot-bin",
+      "godot": true
+    },
+    {
+      "cpu_percent": 94.0,
+      "pid": 221786,
+      "name": "godot-bin",
+      "godot": true
+    },
+    {
+      "cpu_percent": 75.0,
+      "pid": 283583,
+      "name": "python",
+      "godot": false
+    },
+    {
+      "cpu_percent": 6.6,
+      "pid": 969,
+      "name": "2.1.346",
+      "godot": false
+    }
+  ],
+  "taken_at": 1797297979.3850913,
+  "load_per_core": 0.577,
+  "max_load_per_core": 0.25,
+  "max_memory_level": 1,
+  "quiet": false,
+  "busy_reasons": [
+    "CPU load 13.84 on 24 cores is 0.58 per core, above 0.25"
+  ]
+}

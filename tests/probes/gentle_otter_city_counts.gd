@@ -34,7 +34,7 @@ func run(t: TestRunner) -> void:
 	var big_short := 0
 	for i in CITIES:
 		var seed_value := 1000 + i * 7919
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var dead_ends := 0
 		var built_over := map.streets_built_over()
 		for key: Vector3i in built_over:

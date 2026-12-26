@@ -1,0 +1,37 @@
+diff --git a/src/crowd/lane_mover.gd b/src/crowd/lane_mover.gd
+index 5c3d52088..9cb6a668b 100644
+--- a/src/crowd/lane_mover.gd
++++ b/src/crowd/lane_mover.gd
+@@ -920,13 +920,30 @@ var _move := MoveProposal.new(true)
+ func place_its_move() -> void:
+ 	_move.place(position)
+ 
++static var probe_at: Array[Vector2] = []
++static var probe_reach := 0.0
++
++func _probe_bent(target: float) -> float:
++	if probe_reach <= 0.0 or not _vertical or _kind != Kind.WALKER:
++		return target
++	for thing in probe_at:
++		var off := absf(position.y - thing.y)
++		if off > 60.0 or absf(position.x - thing.x) > 64.0:
++			continue
++		var want := probe_reach * clampf((44.0 - off) / 32.0, 0.0, 1.0)
++		var side := signf(thing.x)
++		# thing.x is the road's edge of an east sidewalk, the house to its east
++		if target < thing.x + want and side > 0.0:
++			return thing.x + want
++	return target
++
+ ## Proposes the tick's step from where it stands (`_move`): along its lane at its kind's pace, and
+ ## across toward its lane's centre and any detour at `STEER_SPEED`.
+ func _propose_the_step(delta: float) -> void:
+ 	var along := (position.y if _vertical else position.x) \
+ 			+ _strategy.paced(_speed) * _direction * delta
+-	var cross := move_toward(position.x if _vertical else position.y, _lane_centre + _detour,
+-			STEER_SPEED * delta)
++	var cross := move_toward(position.x if _vertical else position.y,
++			_probe_bent(_lane_centre + _detour), STEER_SPEED * delta)
+ 	_move.propose_to(position, Vector2(cross, along) if _vertical else Vector2(along, cross))
+ 
+ ## **The check on its proposed step**: keeps an agent's own centre out of a tile it may not stand on,

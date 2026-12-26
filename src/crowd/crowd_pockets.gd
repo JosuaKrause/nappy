@@ -39,6 +39,8 @@ extends RefCounted
 ## `CityMap.walk_field` indexes its own sweep and for the same reason: this is asked once per car
 ## per frame and a `Vector2i` key hashes a Variant to answer what an index answers.
 var _cars := PackedByteArray()
+## The rectangle in px round every tile of `_cars` that is in a pocket, and empty where none is.
+var _round_them := Rect2()
 var _size := Vector2i.ZERO
 ## The day-record version the answer above was built from, so `refresh()` is a single integer
 ## comparison on the frames — which is all of them but a handful — where nothing has moved. `-1` is
@@ -59,6 +61,15 @@ func refresh(map: CityMap) -> void:
 	_built_from = map.day_record_version()
 	_size = map.size_in_tiles()
 	_cars = _flood(map)
+	_round_them = map.grid().rect_of(_tiles_round(_cars))
+
+## **Whether the ground at `place` can be in a pocket at all**: false outside the rectangle round every
+## tile today's seals have shut in, so whoever would work its tile out to ask `holds()` asks this first.
+## Most days have some such tile, so asking only whether there is one would save little: the rectangle
+## leaves out everybody outside it, and everybody on a day without a pocket. Pockets far apart make it
+## wide, and ground between them is asked of `holds()`.
+func may_hold(place: Vector2) -> bool:
+	return _round_them.has_point(place)
 
 ## Whether a tile is in a pocket. False for anything that is not carriageway a car travels at all —
 ## a pavement, a tile off the map — because "there is nowhere to go from here" is a statement about
@@ -71,6 +82,17 @@ func holds(tile: Vector2i) -> bool:
 	return _cars[tile.y * _size.x + tile.x] == 1
 
 # ------------------------------------------------------------------- the flood ---
+
+## The smallest rect of tiles holding every `1` of `pockets`, empty where there is none.
+func _tiles_round(pockets: PackedByteArray) -> Rect2i:
+	var tiles := Rect2i()
+	var index := pockets.find(1)
+	while index >= 0:
+		var y := floori(float(index) / float(_size.x))
+		var one := Rect2i(index - y * _size.x, y, 1, 1)
+		tiles = tiles.merge(one) if tiles.has_area() else one
+		index = pockets.find(1, index + 1)
+	return tiles
 
 ## Paint the carriageway, take away what today has shut, and label every connected piece that
 ## reaches at most one junction.
@@ -109,7 +131,7 @@ func _flood(map: CityMap) -> PackedByteArray:
 			# a warning is an error in this project's parse.
 			var y := floori(float(index) / float(width))
 			var x := index - y * width
-			var junction := CityMap.junction_at(Vector2i(x, y))
+			var junction := map.lattice().junction_at(Vector2i(x, y))
 			if junction.x >= 0:
 				if first.x < 0:
 					first = junction
@@ -151,14 +173,15 @@ func _is_a_lane(map: CityMap, tile: Vector2i) -> bool:
 		return false
 	if not map.is_driveable_at(true, tile):
 		return false
-	var across_x := CityMap.corridor_offset(tile.x)
-	var across_y := CityMap.corridor_offset(tile.y)
+	var offsets := map.corridor_offsets(tile)
+	var across_x := offsets.x
+	var across_y := offsets.y
 	if across_x >= 0 and across_y >= 0:
 		return true
 	if across_x < 0 and across_y < 0:
 		return false
 	var offset := across_x if across_x >= 0 else across_y
-	return CityMap.is_road_offset(offset)
+	return map.lattice().streets(across_x >= 0).is_road(offset)
 
 ## Takes today's held segments out of the open ground — a hard seal's street, a region wall's, a
 ## closure's — except the ones the crowd is carved out of. Painted from the segments themselves

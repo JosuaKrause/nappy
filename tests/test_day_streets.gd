@@ -18,7 +18,7 @@ func run(t: TestRunner) -> void:
 
 ## A row whose body reaches `radius` from its centre, the one thing of its row the region reads.
 func _row(radius: float) -> EventDef:
-	var draft := EventDraft.new("")
+	var draft := EventDraft.new("", Lattices.game())
 	draft.body(BodySpec.solid(GroundShape.point(radius)))
 	return draft.build()
 
@@ -33,7 +33,7 @@ func _a_walled_plan() -> RegionPlan:
 
 func _closures_on(junction: Vector2i) -> Array[RoadClosure]:
 	var closures: Array[RoadClosure] = [
-		RoadClosure.new(RoadClosure.Kind.ROADWORKS, StreetNetwork.Segment.new(junction, true))]
+		RoadClosure.new(RoadClosure.Kind.ROADWORKS, StreetNetwork.Segment.new(Lattices.game(), junction, true))]
 	return closures
 
 ## The escape's city never begins a day, and a city's first dawn has not yet run: no tree, no plan,
@@ -82,6 +82,7 @@ func _test_the_siting_region_is_built_once_for_a_plan(t: TestRunner) -> void:
 	var first := streets.siting_region()
 	t.check(first != null, "a day with a wall gives a siting a region")
 	t.check(streets.siting_region() == first, "asked again, it is handed the same region")
+	first.laid_on(null)
 	t.check(first.centres == PackedVector2Array([Vector2(10.5, 3.5) * TILE,
 			Vector2(20.5, 9.5) * TILE, Vector2(22.5, 9.5) * TILE]),
 			"its discs stand where the wall's body and then the doors' bodies stand (%s)"
@@ -96,13 +97,13 @@ func _test_the_siting_region_is_built_once_for_a_plan(t: TestRunner) -> void:
 	streets.replace_region_plan(other)
 	var changed := streets.siting_region()
 	var other_alley: Array[Rect2i] = [Rect2i(8, 2, 1, 3)]
-	t.check(changed != first and changed.centres.is_empty() and changed.walled_alleys == other_alley,
+	t.check(changed != first and changed.laid_on(null).centres.is_empty() and changed.walled_alleys == other_alley,
 			"another plan is another region, built from that plan")
 	t.check(streets.siting_region() == changed, "itself handed again")
 
 	streets.replace_region_plan(walled)
 	var again := streets.siting_region()
-	t.check(again != first and again != changed and again.centres == first.centres,
+	t.check(again != first and again != changed and again.laid_on(null).centres == first.centres,
 			"the first plan handed over again is built afresh from it")
 	streets.begin_day(null, walled, no_closures)
 	t.check(streets.siting_region() == again,

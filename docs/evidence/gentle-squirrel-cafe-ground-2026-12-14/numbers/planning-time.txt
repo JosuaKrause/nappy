@@ -1,0 +1,61 @@
+# What the rule costs to plan, one machine, one run after another (load average in each header).
+# head: the rule asking every plan of the list (code commit 69710d5ac0eb70a34c1901161e729fd139e3c502);
+# none: that commit with the rule not composed; kept: the rule asking what stands, kept by cells across lists.
+#
+# The escape's plan, tools/test.sh probes/escape_replan_time.gd (8 cities, a first plan and 3 restarts each):
+== head round 1 load 1.55 1.36 1.49
+ESCAPE_REPLAN | 8 seeds | first 263-464 ms, median 373 | restarts 262-472 ms, median 370
+== none round 1 load 1.66 1.41 1.51
+ESCAPE_REPLAN | 8 seeds | first 203-292 ms, median 257 | restarts 202-294 ms, median 249
+== kept round 1 load 1.60 1.41 1.50
+ESCAPE_REPLAN | 8 seeds | first 224-336 ms, median 280 | restarts 223-340 ms, median 279
+== head round 2 load 1.57 1.42 1.50
+ESCAPE_REPLAN | 8 seeds | first 267-468 ms, median 370 | restarts 262-480 ms, median 368
+== none round 2 load 1.44 1.40 1.49
+ESCAPE_REPLAN | 8 seeds | first 202-288 ms, median 248 | restarts 201-294 ms, median 244
+== kept round 2 load 1.31 1.37 1.48
+ESCAPE_REPLAN | 8 seeds | first 233-347 ms, median 290 | restarts 228-349 ms, median 291
+#
+# The two cuts that were tried and rejected, the same probe and the same 8 cities, one run each (no load recorded):
+# reads: the rule read once a list (StreetRule.reads_among()), asking every plan of it afterwards;
+# stands: the rule asking only what stands, not the placed rows.
+== reads
+ESCAPE_REPLAN | 8 seeds | first 277-449 ms, median 360 | restarts 268-444 ms, median 359
+== stands
+ESCAPE_REPLAN | 8 seeds | first 283-541 ms, median 427 | restarts 278-547 ms, median 420
+#
+# The dawn, SG_SEEDS=6 SG_DAYS=2,5,8,11,14 tools/test.sh probes/shared_ground.gd, SGTIME per day (ms):
+# day seed head none kept
+2 0 836.3 705.5 734.4
+2 1 654.2 599.1 615.0
+2 2 825.5 731.5 744.9
+2 3 759.5 655.4 687.0
+2 4 856.9 724.5 764.6
+2 5 641.0 541.0 576.9
+5 0 946.2 800.5 814.9
+5 1 905.3 793.3 796.7
+5 2 792.2 630.9 684.1
+5 3 1074.4 948.5 963.2
+5 4 990.6 837.2 844.6
+5 5 796.3 689.1 675.5
+8 0 989.2 793.4 811.3
+8 1 1027.2 864.4 907.4
+8 2 857.4 838.7 746.9
+8 3 796.3 704.5 727.0
+8 4 721.8 611.1 632.6
+8 5 969.4 763.0 820.8
+11 0 564.4 482.4 503.1
+11 1 311.5 285.4 287.1
+11 2 672.2 597.0 611.4
+11 3 623.3 556.2 564.3
+11 4 455.8 421.9 435.4
+11 5 466.6 420.8 432.8
+14 0 555.6 485.9 488.5
+14 1 335.4 296.0 308.7
+14 2 606.8 540.0 548.3
+14 3 537.3 493.2 494.5
+14 4 434.8 377.5 402.6
+14 5 624.1 545.7 551.4
+# mean head none kept
+720.9 624.5 639.2 
+# The kept rule's plans: every SGDAY hash and every SG and SGROW line of the 30 days the same as the head's.

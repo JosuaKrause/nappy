@@ -1,0 +1,30 @@
+{
+ "canvas": [
+  46,
+  51
+ ],
+ "anchor": [
+  23,
+  44
+ ],
+ "shadow": {
+  "canvas": [
+   52,
+   37
+  ],
+  "anchor": [
+   41,
+   6
+  ]
+ },
+ "ways": [
+  "east",
+  "south-east",
+  "south",
+  "north",
+  "north-east"
+ ],
+ "pictures": 320,
+ "in a round": 64,
+ "shadows": 256
+}

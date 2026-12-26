@@ -2,19 +2,24 @@ class_name FakeCorridor
 extends Corridor
 ## A stand-in for the day's corridor whose answers a check sets: the streets her routes run along,
 ## the junctions they cross, the tiles a route runs along, the streets beside the routes and the
-## street they start in, on the city's whole lattice (`StreetNetwork`), so a street rule is asked
+## street they start in, on the city's whole lattice (`StreetNetwork`, the game's streets unless it is made on
+## others, `_init()`), so a street rule is asked
 ## on a hand-drawn map without a route tree grown on a city. Every street not set is one turning
 ## off the routes and off the route; a tile on no street is on the routes only where its tile is
 ## set. What it answers from those (`walked_sidewalks()`) is the real corridor's own reading. The
 ## real corridor is checked in `tests/test_route_tree.gd`. A helper, not a suite: the runner loads
 ## only `test_*.gd`.
 
-var _lattice := StreetNetwork.new()
+var _lattice: StreetNetwork
 var _route_streets := {}
 var _beside := {}
 var _route_tiles := {}
 var _crossed: Array[Vector2i] = []
 var _home: StreetNetwork.Segment = null
+
+## A corridor on the streets of `lattice`, the game's where none is given.
+func _init(lattice: StreetLattice = null) -> void:
+	_lattice = StreetNetwork.new(lattice if lattice != null else Lattices.game())
 
 ## Sets the streets her routes run along (`StreetNetwork.Segment.key()`), the junctions they cross
 ## and the tiles a route runs along (a walked sidewalk's, an alley's).

@@ -1,7 +1,7 @@
 extends RefCounted
 ## The stroller, the head indicators and the crowd draw from `AtlasLibrary` regions rather than
 ## from individually preloaded textures or a runtime packer. `tests/test_stroller.gd`,
-## `tests/test_stroller_gait.gd`, `tests/test_walker_views.gd` and `tests/test_car_views.gd` pin
+## `tests/test_pushing_figure.gd`, `tests/test_carrying_figure.gd`, `tests/test_walker_views.gd` and `tests/test_car_views.gd` pin
 ## the drawing selection itself; this suite holds the two things specific to the move onto the
 ## atlas that none of those files has a natural home for: a consumer's own group is acquired for
 ## exactly the lifetime `assets/atlases/membership.json` states for it, and a day's crowd does not
@@ -51,15 +51,15 @@ func _rig(t: TestRunner, atlas: AtlasLibrary) -> Stroller:
 func _test_stroller_acquires_for_the_whole_run_and_releases_on_exit(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	var pages := PageLog.new(atlas)
-	var groups: Array[StringName] = [Stroller.parent_atlas(false), Stroller.STROLLER_ATLAS,
+	var groups: Array[StringName] = [Stroller.parent_atlas(false, false), Stroller.STROLLER_ATLAS,
 			Stroller.INDICATOR_ATLAS]
 	var rig := _rig(t, atlas)
-	t.check(rig.pose(1.0).mother_sources[0].begins_with("rig/mother_"),
+	t.check(rig.pose(1.0).parent_source.contains("/mother/"),
 			"the rig this file builds draws the mother's page")
 	for group in groups:
 		t.check(pages.held(group),
 				"'%s' is acquired the moment she is ready" % group)
-	t.check(pages.loads(Stroller.parent_atlas(true)) == 0,
+	t.check(pages.loads(Stroller.parent_atlas(true, false)) == 0,
 			"and the parent she is not is never read at all")
 	rig.free()
 	for group in groups:

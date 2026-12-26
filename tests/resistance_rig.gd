@@ -592,7 +592,7 @@ func _obstruction_but_the_task(director: ResistanceDirector) -> Dictionary:
 	return preload("res://tests/resistance_reads.gd").day_reachability(_city, near)[1]
 
 ## `[edge, inside]`, each `tile -> true`: walked tile by tile from her tile at `her` over walkable
-## ground the day's obstruction leaves open, going on only from a tile inside the `NEAR_THE_MARK`
+## ground the day's obstruction leaves open, going on only from a tile inside the `MarkReach.near()`
 ## circle round her — a tile at or past its edge is where that path reaches the edge. The
 ## obstruction is the day's, built independently of the director (`_day_reachability()`).
 func _edge_of_her_circle(director: ResistanceDirector, her: Vector2) -> Array:
@@ -610,7 +610,7 @@ func _edge_of_her_circle(director: ResistanceDirector, her: Vector2) -> Array:
 			if inside.has(next) or edge.has(next) or not map.is_walkable(next) \
 					or blocked.has(next):
 				continue
-			if map.tile_to_world(next).distance_to(centre) >= ResistanceDirector.NEAR_THE_MARK:
+			if map.tile_to_world(next).distance_to(centre) >= MarkReach.near(Lattices.game()):
 				edge[next] = true
 			else:
 				inside[next] = true
@@ -653,7 +653,7 @@ func _paths_reach_between(director: ResistanceDirector, her: Vector2, near: floa
 
 ## **Whether the ground along a way from home to `tile` has drawn**, as a place the director
 ## confirmed has it (`WayConfirmation`): no undrawn unit of the day lies within
-## `Tuning.EVENT_DRAW_AHEAD` of every `WayConfirmation.STEP`th tile of a shortest way from home
+## `UnitDraw.draw_ahead()` of every `WayConfirmation.STEP`th tile of a shortest way from home
 ## over the walk's reach (`DayReach.way_from_home()`), nor of `tile` itself. False where the walk's
 ## reach has no way to it.
 func _the_way_has_drawn(tile: Vector2i) -> bool:
@@ -666,7 +666,7 @@ func _the_way_has_drawn(tile: Vector2i) -> bool:
 	for k in range(0, way.size(), WayConfirmation.STEP):
 		asked.append(way[k])
 	for at in asked:
-		if not units.undrawn_within(_city.map().tile_to_world(at), Tuning.EVENT_DRAW_AHEAD) \
+		if not units.undrawn_within(_city.map().tile_to_world(at), UnitDraw.draw_ahead(Lattices.game())) \
 				.is_empty():
 			return false
 	return true
@@ -717,6 +717,23 @@ func _read_the_mark_on(t: TestRunner, day: int, seed_value: int, trace_into: Arr
 	# The view was the mark's for placing the task; what the test does next looks through her own.
 	_look_at(Rect2())
 	return [director, mark, player]
+
+## Plans `day` on the test city as `_start_the_day_on()` does and reads the day's mark where a played
+## day's first tick leaves it: she is set down at the doorstep, the director ticks once (which moves a
+## mark she is not near to the one nearest her that the day's refusals leave alone), then she walks to
+## the mark, her screen round it, and reads it. Answers `[director with the task active, her rig]`,
+## the task standing where a read from there put it.
+func _read_the_mark_the_first_tick_leaves(t: TestRunner, day: int, seed_value: int) -> Array:
+	var director := _start_the_day_on(t, day, seed_value)
+	var player := _rig_player(t, _city.map().doorstep_world_position())
+	director.use_player(player)
+	director.tick(STEP)
+	var mark := director.contact_position()
+	player.global_position = mark
+	_watch_the_screen_round(director, mark)
+	_read_the_mark(director)
+	_look_at(Rect2())
+	return [director, player]
 
 const REACHABILITY_SWEEP_DAYS := [6, 7, 8, 9, 10, 11, 12, 13]
 

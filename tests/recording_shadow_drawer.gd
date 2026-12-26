@@ -14,7 +14,7 @@ var draws: Array[Dictionary] = []
 var shades: Array[Dictionary] = []
 
 ## Overrides ShadowDrawer.draw.
-func draw(canvas: CanvasItem, tiles: BuildingShadows.Tiles) -> void:
+func draw(canvas: CanvasItem, tiles: BuildingShadows.Tiles, _grid: TileGrid) -> void:
 	draws.append({"canvas": canvas, "full": tiles.full.duplicate(),
 		"triangles": tiles.triangles.duplicate(), "fallen": tiles.fallen})
 

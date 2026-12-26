@@ -22,7 +22,7 @@ func run(t: TestRunner) -> void:
 
 func _events_per_street_by_band() -> void:
 	print("\n== streets and events per band, %d seeds x days %s ==" % [SEEDS, SAMPLE_DAYS])
-	var lattice := StreetNetwork.new().segments().size()
+	var lattice := StreetNetwork.new(Lattices.game()).segments().size()
 	# depth bucket 0 = on the tree, 1 = rim, 2 = everything further out.
 	var streets := [0, 0, 0]
 	var events := [0, 0, 0]
@@ -32,7 +32,7 @@ func _events_per_street_by_band() -> void:
 	var on_street_total := 0
 
 	for i in SEEDS:
-		var map := CityGenerator.generate(90210 + i * 31)
+		var map := CityGenerator.generate(90210 + i * 31, Lattices.game())
 		for day: int in SAMPLE_DAYS:
 			var state := CityState.new()
 			state.begin_day(map.plans_by_block(), day)

@@ -3,12 +3,13 @@ extends RefCounted
 ## **The one place that says which in-game picture each hint shows**, taken from where the street
 ## takes it so that the bubble over her shows the thing as she sees it in the street, not an icon in
 ## its likeness (speckled-elk #1811: "the graphics don't look like the in-game counterparts so that's
-## very confusing"). A baked region of the atlas pages (a tree, the closure's barrier and sign, the
+## very confusing"). A baked region of the atlas pages (a tree, a closed street's barriers and sign, the
 ## chalk mark, an event's silhouette); for the crosswalk alone, its stripes are a glyph of their own on
 ## the `ui` page in the crosswalk tile's colours, since the street's own tiles did not read at the
 ## bubble's size (inbox #1952 in woolly-plover: "the zebra crossing does not make a good glyph. is
 ## there a better way?"), and the pram standing on them is the pram's own region, as the bake draws
-## it, so nothing in the picture is a copy of a thing in the street.
+## it, so nothing in the picture is a copy of a thing in the street. The walk home's picture is that pram
+## with the sleeping mark beside it, both the regions the street draws while the baby sleeps.
 ##
 ## **A subject wins**: the very thing a hint is about, handed as a `ThoughtPicture` (regions, back to
 ## front, each laid where it says), when the watcher has one: the barrier she is against and the door in
@@ -25,10 +26,12 @@ extends RefCounted
 ## shape at the bubble's size); and one glyph on every street, a signalled crossing on the main road
 ## included, since the glyph says *cross here* and not which crossing the street paints.
 
-## How many panels of the closure's barrier the closure picture stands side by side.
-const CLOSURE_PANELS := 3
-## How far below the middle panel's foot the closure's sign stands, as `ClosureMarker` stands it.
-const SIGN_DROP := 2.0
+## The part of a closed street's barriers the bubble shows, on the picture of the ones at the lower end of a street running up the
+## screen (`StreetFilling.barrier()`): the two across the road, lamp to lamp, and the sign behind them. The whole row, wall to wall,
+## is too wide to read at the bubble's size.
+const CLOSED_ROAD := Rect2(82.0, 1.0, 126.0, 78.0)
+## How many panels of its fence a shut park's picture stands side by side.
+const FENCE_PANELS := 3
 ## The part of the chalk mark's region the bubble shows: the paper boat and a pixel of margin round it.
 ## The region is larger, since the boat stands high in it, over the room her line takes once she has
 ## touched the mark.
@@ -43,11 +46,18 @@ const CROSSWALK_UPRIGHT := &"ui/hint_crosswalk_upright"
 const CROSSWALK_STACKED := &"ui/hint_crosswalk_stacked"
 const CROSSWALK_BAND_UPRIGHT := &"ui/hint_crosswalk_band_upright"
 const CROSSWALK_BAND_STACKED := &"ui/hint_crosswalk_band_stacked"
-## Where the pram's own region stands on its band, centred across it: the line its foot is on, in the
-## band's canvas, so its wheels lie on the stripes. In profile (`Stroller.PRAM_SIDE`) on the upright
-## band, from the front (`Stroller.PRAM_FRONT`) on the stacked one, as she pushes it across each.
-const PRAM_FOOT_UPRIGHT := 32.0
-const PRAM_FOOT_STACKED := 37.0
+## Where the pram's own region stands on its band, centred across it: the line its lower edge is on, in
+## the band's canvas, so its wheels lie on the stripes. The region has a few empty rows under the
+## wheels and over the hood, and only empty ones lie over the top of the canvas. In profile on the
+## upright band, from the front on the stacked one, as she pushes it across each.
+const PRAM_FOOT_UPRIGHT := 39.0
+const PRAM_FOOT_STACKED := 40.0
+## The ways the pram faces on the two bands, `SixteenDirection`'s sectors east and south.
+const PRAM_FACES_UPRIGHT := 0
+const PRAM_FACES_STACKED := 4
+## Where the sleeping mark stands beside the pram in the picture of the walk home: its canvas's corner from
+## the pram's, over the pram's front and climbing away from it, the two z's a little into the pram's canvas.
+const SLEEPING_MARK_AT := Vector2(30.0, -4.0)
 
 var _atlas: AtlasLibrary
 
@@ -56,28 +66,28 @@ func _init(atlas: AtlasLibrary) -> void:
 	_atlas = atlas
 
 ## The picture hint `kind` shows, over `subject` where the watcher has one, each layer as the atlas draws it;
-## null where neither answers. `direction` is the way across the street for the two crosswalk hints,
-## which lay the crosswalk glyph the way its street runs on the screen: up or down (the street runs
-## across the screen) or left or right (it runs up the screen); zero, where none is known, lays it
-## upright.
-func of(kind: HintKind.Kind, subject: ThoughtPicture, direction := Vector2i.ZERO) -> HintPicture:
+## null where neither answers. `across` is the step across the street (`HintWatcher.across_the_street()`)
+## for the two crosswalk hints, which lay the crosswalk glyph the way its street runs on the screen: up or
+## down (the street runs across the screen) or left or right (it runs up the screen); zero, where none is
+## known, lays it upright.
+func of(kind: HintKind.Kind, subject: ThoughtPicture, across := Vector2i.ZERO) -> HintPicture:
 	if not subject.is_empty():
 		return _laid(subject)
 	match kind:
 		HintKind.Kind.WAY_TO_PARK, HintKind.Kind.BACK_TO_ROUTE:
 			return _alone(TreePictures.region(0))
 		HintKind.Kind.USE_ZEBRA:
-			if direction.y != 0:
-				return _pram_on(CROSSWALK_BAND_STACKED, StringName(Stroller.PRAM_FRONT),
-						PRAM_FOOT_STACKED)
-			return _pram_on(CROSSWALK_BAND_UPRIGHT, StringName(Stroller.PRAM_SIDE),
-					PRAM_FOOT_UPRIGHT)
+			if across.y != 0:
+				return _pram_on(CROSSWALK_BAND_STACKED, PRAM_FACES_STACKED, PRAM_FOOT_STACKED)
+			return _pram_on(CROSSWALK_BAND_UPRIGHT, PRAM_FACES_UPRIGHT, PRAM_FOOT_UPRIGHT)
 		HintKind.Kind.CROSS_STREET:
-			return _alone(CROSSWALK_STACKED if direction.y != 0 else CROSSWALK_UPRIGHT)
+			return _alone(CROSSWALK_STACKED if across.y != 0 else CROSSWALK_UPRIGHT)
 		HintKind.Kind.TURN_BACK:
 			return _closure()
 		HintKind.Kind.CHALK_MARK:
 			return _chalk_mark()
+		HintKind.Kind.HEAD_HOME:
+			return _sleeping_pram()
 	return null
 
 ## The parts of `subject`, back to front, each the region the atlas draws laid where the subject says;
@@ -99,12 +109,12 @@ func _alone(name: StringName) -> HintPicture:
 		return null
 	return HintPicture.new(layer.get_size()).with_layer(layer, Rect2(Vector2.ZERO, layer.get_size()))
 
-## The crosswalk's `band` with the pram's own region `pram` standing on it at its own size, centred
-## across the band and its foot on the line `foot`: whichever pram the bake drew, the illustrated one
-## or the SVG, so the bubble's pram is the one she pushes.
-func _pram_on(band: StringName, pram: StringName, foot: float) -> HintPicture:
+## The crosswalk's `band` with the pram's own region facing `sector` standing on it at its own size,
+## centred across the band and its lower edge on the line `foot`, so the bubble's pram is the one she
+## pushes.
+func _pram_on(band: StringName, sector: int, foot: float) -> HintPicture:
 	var ground := _atlas.region(band)
-	var body := _atlas.region(pram)
+	var body := _atlas.region(StringName(PushingFigure.stroller_region(sector)))
 	if ground == null or body == null:
 		return null
 	var at := Vector2((ground.get_size().x - body.get_size().x) * 0.5, foot - body.get_size().y)
@@ -112,22 +122,35 @@ func _pram_on(band: StringName, pram: StringName, foot: float) -> HintPicture:
 			.with_layer(ground, Rect2(Vector2.ZERO, ground.get_size())) \
 			.with_layer(body, Rect2(at, body.get_size()))
 
-## The closure's barrier, `CLOSURE_PANELS` panels edge to edge, with its closed sign standing on
-## the middle one.
-func _closure() -> HintPicture:
-	var panel := _atlas.region(ClosureMarker.FENCE_ACROSS)
-	var sign_picture := _atlas.region(ClosureMarker.SIGN)
-	if panel == null or sign_picture == null:
+## The pram in profile with the sleeping mark beside it, as the street shows the baby asleep: the pram's own
+## region and the mark that floats over it (`Stroller.BABY_ZZZ`), each at its own size.
+func _sleeping_pram() -> HintPicture:
+	var body := _atlas.region(StringName(PushingFigure.stroller_region(PRAM_FACES_UPRIGHT)))
+	var mark := _atlas.region(StringName(Stroller.BABY_ZZZ))
+	if body == null or mark == null:
 		return null
-	var foot := maxf(panel.get_size().y, sign_picture.get_size().y - SIGN_DROP)
-	var picture := HintPicture.new(Vector2(panel.get_size().x * CLOSURE_PANELS, foot + SIGN_DROP))
-	for i in CLOSURE_PANELS:
-		picture.with_layer(panel, Rect2(Vector2(panel.get_size().x * i, foot - panel.get_size().y),
-				panel.get_size()))
-	var middle := panel.get_size().x * (CLOSURE_PANELS / 2) \
-			+ (panel.get_size().x - sign_picture.get_size().x) * 0.5
-	return picture.with_layer(sign_picture, Rect2(
-			Vector2(middle, foot + SIGN_DROP - sign_picture.get_size().y), sign_picture.get_size()))
+	var pram := Rect2(Vector2(0.0, -minf(SLEEPING_MARK_AT.y, 0.0)), body.get_size())
+	var zzz := Rect2(pram.position + SLEEPING_MARK_AT, mark.get_size())
+	var whole := pram.merge(zzz)
+	return HintPicture.new(whole.size) \
+			.with_layer(body, pram) \
+			.with_layer(mark, zzz)
+
+## A closed street's barriers across the road with the sign behind them (`CLOSED_ROAD`).
+func _closure() -> HintPicture:
+	var barriers := _atlas.region(StreetFilling.barrier(true, false).picture())
+	if barriers == null:
+		return null
+	return HintPicture.new(CLOSED_ROAD.size).with_layer(barriers, Rect2(-CLOSED_ROAD.position, barriers.get_size()))
+
+## A shut park's fence, `FENCE_PANELS` panels edge to edge with the park's sign on the middle one, as `ParkFenceMarker` stands it:
+## what a watcher whose barrier is that fence hands as its subject.
+static func the_parks_fence() -> ThoughtPicture:
+	var fence := ThoughtPicture.new()
+	for i in FENCE_PANELS:
+		fence.beside(ClosureMarker.FENCE_ACROSS, EventPictures.native_size(String(ClosureMarker.FENCE_ACROSS)))
+	return fence.before_the_middle(ParkFenceMarker.MOUNTED_SIGN,
+			EventPictures.native_size(String(ParkFenceMarker.MOUNTED_SIGN)))
 
 ## The chalk mark alone, the picture the game lays on the alley's floor, in the outline's near-black:
 ## chalk is off-white and cannot be seen on the bubble's paper, so the layer tint (a multiply) turns

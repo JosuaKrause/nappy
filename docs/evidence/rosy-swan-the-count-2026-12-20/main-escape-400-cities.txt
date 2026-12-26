@@ -1,0 +1,69 @@
+ESCAPE day 1's ground seed 720219: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE day 1's ground seed 720908: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE day 1's ground seed 720961: a chain holds 11 cells of a park that is none of its stops
+ESCAPE day 1's ground seed 721279: a chain holds 12 cells of a park that is none of its stops
+ESCAPE day 1's ground seed 721385: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE day 1's ground seed 721438: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE the last day's ground seed 721438: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE day 1's ground seed 721703: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE the last day's ground seed 721703: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE day 1's ground seed 722074: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE day 1's ground seed 722339: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE the last day's ground seed 722551: a chain walks 7 nodes of the other chain's parks
+ESCAPE the last day's ground seed 722551: a chain holds 7 cells of a park that is none of its stops
+ESCAPE day 1's ground seed 722975: a chain meets its own stops as [0, 2, 1, 2], not in order
+ESCAPE day 1's ground seed 723664: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE day 1's ground seed 724671: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE the last day's ground seed 724671: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE day 1's ground seed 725519: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE the last day's ground seed 725519: a chain meets its own stops as [0, 1, 0], not in order
+ESCAPE day 1's ground seed 725731: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE the last day's ground seed 725731: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE the last day's ground seed 725784: a chain walks 4 nodes of the other chain's parks
+ESCAPE the last day's ground seed 725784: a chain holds 4 cells of a park that is none of its stops
+ESCAPE day 1's ground seed 726420: a chain meets its own stops as [0, 2, 1, 2], not in order
+ESCAPE the last day's ground seed 727427: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE day 1's ground seed 727745: a chain holds 13 cells of a park that is none of its stops
+ESCAPE day 1's ground seed 727957: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE day 1's ground seed 728063: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE the last day's ground seed 728063: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE day 1's ground seed 728540: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE day 1's ground seed 729123: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE day 1's ground seed 729441: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE the last day's ground seed 729441: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE day 1's ground seed 729706: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE day 1's ground seed 729865: a chain holds 13 cells of a park that is none of its stops
+ESCAPE the last day's ground seed 730448: a chain walks 3 nodes of the other chain's parks
+ESCAPE the last day's ground seed 730448: a chain holds 3 cells of a park that is none of its stops
+ESCAPE the last day's ground seed 731985: a chain walks 3 nodes of the other chain's parks
+ESCAPE the last day's ground seed 731985: a chain holds 3 cells of a park that is none of its stops
+ESCAPE day 1's ground seed 732197: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE day 1's ground seed 732303: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE day 1's ground seed 732886: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE day 1's ground seed 733257: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE day 1's ground seed 734423: a chain meets its own stops as [0, 1, 2, 1], not in order
+ESCAPE day 1's ground seed 734794: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE the last day's ground seed 736225: a chain is cut short
+ESCAPE the last day's ground seed 736225: a chain meets its own stops as [], not in order
+ESCAPE day 1's ground seed 736808: a chain meets its own stops as [0, 2, 1, 2], not in order
+ESCAPE day 1's ground seed 738239: a chain meets its own stops as [0, 2, 1, 2], not in order
+ESCAPE day 1's ground seed 738345: a chain holds 11 cells of a park that is none of its stops
+ESCAPE the last day's ground seed 738345: a chain meets its own stops as [0, 1, 0, 2], not in order
+ESCAPE the last day's ground seed 738557: a chain walks 3 nodes of the other chain's parks
+ESCAPE the last day's ground seed 738557: a chain holds 3 cells of a park that is none of its stops
+ESCAPE the last day's ground seed 739299: a chain meets its own stops as [0, 2, 1, 2], not in order
+ESCAPE the last day's ground seed 740147: a chain walks 3 nodes of the other chain's parks
+ESCAPE the last day's ground seed 740147: a chain holds 3 cells of a park that is none of its stops
+ESCAPE day 1's ground seed 740359: a chain holds 11 cells of a park that is none of its stops
+ESCAPE the last day's ground seed 740359: a chain walks 10 nodes of the other chain's parks
+ESCAPE the last day's ground seed 740359: a chain holds 10 cells of a park that is none of its stops
+== no route through a park: 400 cities, lattice game, days 2 to 14 (0 city-days) ==
+PLANNED 0 routes of 0 branches | open areas with no branch 0 | days with fewer than two open areas (the city's own arcs) 0
+ACROSS routes holding a cell of another park { "unused": 0, "used, kept open": 0, "used, taken off": 0 } (cells { "unused": 0, "used, kept open": 0, "used, taken off": 0 }) | cells of the trunk or the spur { "unused": 0, "used, kept open": 0, "used, taken off": 0 } | days with one 0
+ALONG routes walking a street beside another open park 0 (0 cells, the trunk's and the spur's included)
+RUNS probes grown again without the park rule 0, on 0 days | days with a used park kept open 0
+TUTORIAL 800 walks, tiles of the line on another park's ground 0
+ESCAPE on day 1's ground: 800 chains, 6 holding a cell of a park that is none of their stops (71 cells), 0 cut short, 27 meet their own stops out of order, 0 walk the other chain's parks, the longest 209 nodes
+ESCAPE on the last day's ground: 800 chains, 7 holding a cell of a park that is none of their stops (33 cells), 1 cut short, 11 meet their own stops out of order, 7 walk the other chain's parks, the longest 258 nodes
+FALLBACKS days on which each fell back { "the trunk, on a park\'s street": 0, "the trunk, on the main road": 0, "the spur, on a park\'s street": 0, "the spur, on the main road": 0 } | days the trunk added a cell 0
+DOOR 0 last days, 0 on which the tree does not reach the power station's door, 0 with the door on a park's street

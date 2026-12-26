@@ -23,6 +23,7 @@ func _init(the_world: EventWorld, warnings: WarningBoard) -> void:
 ## Forgets the day: what has been summoned and sighted, and the pelicans not yet seen.
 func clear() -> void:
 	_sighted.clear()
+	_summons.clear()
 	_sight_reported.clear()
 	_unseen_pelicans.clear()
 
@@ -32,6 +33,8 @@ func clear() -> void:
 ## `EventPlan` rather than by instance for exactly that reason, and cleared with the rest of the
 ## day in `clear()`.
 var _sighted: Dictionary = {}
+## When the row a sighted plan calls in is asked again, by plan (`AskedAgain`).
+var _summons: Dictionary = {}
 
 ## Which planned events have already told `EventBus.event_sighted` they were seen — kept apart from
 ## `_sighted` above because that one only marks a *successful* summon and keeps retrying every frame
@@ -68,8 +71,20 @@ func record_the_body(owner: int, def: EventDef, at: Vector2, facing: Vector2) ->
 ## recorded, none for a row the record leaves out.
 func record_the_stance(owner: int, stance: BodyStance) -> Array[Vector2i]:
 	var tiles := footprint_of(stance)
-	world.map().obstruct_tiles(owner, tiles)
+	world.map().obstruct_body(owner, tiles, lanes_shut_by(world.map().lattice(), stance))
 	return tiles
+
+## The lanes of `lattice`'s roads a row's own solid body shuts to the cars as its `stance` says it stands,
+## piece by piece as `footprint_of()` reads its tiles, and the lanes of its sidewalk it shuts to the crowd's walkers
+## by leaving her too narrow a strip beside it (`BodyStance.lanes_beside_it_she_cannot_pass()`); none where
+## `footprint_of()` has none.
+static func lanes_shut_by(lattice: StreetLattice, stance: BodyStance) -> ShutLanes:
+	var shut := ShutLanes.new(lattice)
+	if stance.row().stands_as_a_fixed_body():
+		for piece in stance.pieces():
+			piece.shut_lanes(shut)
+		shut.shut_to_walkers(stance.lanes_beside_it_she_cannot_pass())
+	return shut
 
 ## The tiles a row's own solid body stands on as its `stance` says it stands, or an empty list
 ## for anything `CityMap.obstructed_tiles` deliberately leaves out — a mobile row, a door body,
@@ -105,12 +120,32 @@ static func footprint_of(stance: BodyStance) -> Array[Vector2i]:
 	return covered
 
 ## Adds an event outside the day's plan and outside the streaming, at a path the caller chose.
-## The director's cats arrive this way, and so does the resistance's robbery.
+## The director's cats arrive this way, and so does the resistance's robbery. A parked vehicle placed
+## this way, day 7's task van or a raid's van, is headed as a planned one is
+## (`PlanBuilder.parked_heading()`).
 func spawn(def: EventDef, at: Vector2,
 		path := PackedVector2Array()) -> EventInstance:
-	var instance := create(def, at, path)
+	var facing := PlanBuilder.unplanned_heading(world.map(), def, at)
+	_tell_where_it_stands(def, at, facing)
+	var instance := create(def, at, path, true, facing)
 	world.take_in(instance)
 	return instance
+
+## Who is told where a thing outside the day's plan comes to stand (`use_row_listener()`).
+var _row_listener := Callable()
+
+## **Tells `listener` everything outside the day's plan that comes to stand somewhere**, `func(plan: EventPlan)`, as
+## `EventStreaming.use_row_listener()` tells it the plan's own rows: the robber who waits beside a chalk mark, the pigeons a
+## task sends, a raid's van. What walks or runs is not told: its way is laid over the map's record of bodies already.
+func use_row_listener(listener: Callable) -> void:
+	_row_listener = listener
+
+func _tell_where_it_stands(def: EventDef, at: Vector2, facing: Vector2) -> void:
+	if not _row_listener.is_valid():
+		return
+	var plan := EventPlan.as_it_stands(def, at, facing)
+	if not plan.standing_ground().is_empty():
+		_row_listener.call(plan)
 
 # ------------------------------------------------------------------------ the pelican ---
 # *(minty-hedgehog, statement 8: "One in ~400 bikers should be a pelican riding a bicycle instead.
@@ -291,6 +326,7 @@ func move_extra(instance: EventInstance, at: Vector2) -> void:
 		return
 	world.map().release_obstruction(instance.get_instance_id())
 	instance.move_to(at)
+	_tell_where_it_stands(instance.row(), at, PlanBuilder.unplanned_heading(world.map(), instance.row(), at))
 	record_the_stance(instance.get_instance_id(), instance.stance())
 
 ## Creates `def` on `path`, for a row whose warning ran before it existed, placed where the warning
@@ -351,7 +387,7 @@ static func as_warned(def: EventDef) -> EventDef:
 ## Whether a live instance whose def calls a row in has been seen yet, and if it just
 ## has, creates the row it names entering along its own street. Run every frame there is a
 ## player, as `EventsAhead.place_what_is_owed_ahead()` is.
-func summon_what_has_been_sighted(plans: Array[EventPlan]) -> void:
+func summon_what_has_been_sighted(delta: float, plans: Array[EventPlan]) -> void:
 	for plan in plans:
 		if not plan.is_in_the_world() or plan.calls_in() == "" or _sighted.get(plan, false):
 			continue
@@ -364,22 +400,36 @@ func summon_what_has_been_sighted(plans: Array[EventPlan]) -> void:
 		if not _sight_reported.get(plan, false):
 			_sight_reported[plan] = true
 			world.reports().tell_event_sighted(plan.row_id())
+		# A fire with no road open for its engine is asked again as an owed pursuer is, not each tick.
+		if not _summons.has(plan):
+			_summons[plan] = AskedAgain.new()
+		var again: AskedAgain = _summons[plan]
+		var her := world.player().global_position
+		if not again.is_due(delta, her):
+			continue
 		if _summon_the_sighted_row(plan.row(), plan.where_it_stands_now(), plan):
 			_sighted[plan] = true
+		else:
+			again.refuse(her)
 
 ## Warns of the row `source.calls_in()` names, coming along `at`'s own street to `at` — `at`
 ## is a sidewalk point (`burning_building` is placed `AT_THE_FRONT`), so the along-street
 ## axis is `CityMap.pavement_inward()` turned a quarter turn, the construction
 ## `EventDirector._onto_her_side()` uses for the same reason: it is the corridor's own axis, not
 ## whichever way she happens to be facing. Which end it comes from is a coin flip on the day's own
-## stream. Returns false, and puts nothing up, when neither way along that axis has any road off
-## screen to wait on.
+## stream. **Where neither way along the street is open it comes round the corner of the next crossing**, up the street
+## first the coin's way and then the other, from either side of it (`_roads_to()`). **No road it may come by runs over a
+## pedestrian street's paving** (`RoadToAStop.short_of_paving()`), and a fire on or beside one has its engine at the end of
+## the road nearest it (`RoadsToAFront.stops_for()`, each stop asked in turn). Returns false, and puts nothing up,
+## when none of those roads has a place off screen from which its way to the kerb is open: she keeps the fire in sight and
+## it is asked again as she walks (`AskedAgain`), so a road shut every way where she stands calls the engine from where one
+## of them is open.
 ##
 ## **Warned first, like everything else that arrives from off screen** (`_warnings.warn_first()`):
 ## the badge goes up the moment the fire is seen, with no engine in the world, pointing up the road
 ## it will come down, and once its second is up the engine is created on that road, on its way to
-## the fire, just out of sight from her (`PendingWarning.on_its_route()`), and drives to the kerb
-## (`CityMap.kerb_across_from()`), where it parks. A warning withdrawn for want of road out of
+## the fire, just out of sight from her (`PendingWarning.on_its_route()`), and drives to its stop, with its
+## middle before the middle of what burns wherever a road leads there and its body clear of the crosswalks, where it parks. A warning withdrawn for want of road out of
 ## sight is summoned again (`PendingWarning.when_withdrawn()`).
 func _summon_the_sighted_row(source: EventDef, at: Vector2,
 		sighted_by: EventPlan = null) -> bool:
@@ -387,28 +437,64 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 	if not summoned:
 		push_error("event '%s' summons unknown '%s' on sight" % [source.id(), source.calls_in()])
 		return false
-	var inward := world.map().pavement_inward(world.map().world_to_tile(at))
-	if inward == Vector2i.ZERO:
-		return false
-	var along := Vector2(inward.y, inward.x)
-	var road_at := world.city_map().kerb_across_from(at)
-	var headings: Array[Vector2] = [along, -along]
-	if world.run().calendar().day_rng(world.day(), "sighted:%s" % source.id()).randf() < 0.5:
-		headings.reverse()
+	var the_other_way := world.run().calendar().day_rng(world.day(), "sighted:%s" % source.id()).randf() < 0.5
 	var her := world.player().global_position if world.player() else at
-	for heading in headings:
-		var reach := _road_left(road_at, heading)
-		var travel := -heading
-		var where := func(standing: Vector2) -> Vector2:
-			return PendingWarning.on_its_route(summoned, standing, road_at, travel, reach, world.visible_view())
-		var arrive := func(place: Vector2, _standing: Vector2) -> bool:
-			spawn_warned(summoned, PackedVector2Array([place, road_at]))
-			return true
-		var warning := _warnings.warn_first(summoned, her, where, arrive)
-		if warning:
-			warning.when_withdrawn(func() -> void: _sighted.erase(sighted_by))
-			return true
+	for stop in RoadsToAFront.new(world.city_map()).stops_for(at, summoned.heard_within(), _seen_burning(at)):
+		var headings := stop.ways_out()
+		if the_other_way:
+			headings.reverse()
+		for road in _roads_to(stop, headings, summoned.turns_on()):
+			var where := _on_its_road(summoned, road)
+			var arrive := func(place: Vector2, _standing: Vector2) -> bool:
+				spawn_warned(summoned, road.way_down(road.level_with(place)))
+				return true
+			var warning := _warnings.warn_first(summoned, her, where, arrive)
+			if warning:
+				warning.when_withdrawn(func() -> void: _sighted.erase(sighted_by))
+				return true
 	return false
+
+## The middle of what is seen to burn on the front at `at` (`BuildingFire.middle()`), a fire standing on any one tile of a
+## front it burns the whole width of; `at` itself with no building behind it.
+func _seen_burning(at: Vector2) -> Vector2:
+	var facade := world.fronts().facade_behind(at)
+	var middle := BuildingFire.new(facade).middle() if facade else INF
+	return Vector2(facade.foot().x + middle, at.y) if middle != INF else at
+
+## The roads a car may come to `stop` by, in the order they are tried: straight up its street each of `headings`, then
+## up it that way to the next crossing and round the corner there, from either side. Each only as far as it stays a road
+## for `vehicle` (`RoadToAStop.short_of_paving()`), and none that leaves nothing.
+func _roads_to(stop: RoadsToAFront.Stop, headings: Array[Vector2], vehicle: VehicleFootprint) -> Array[RoadToAStop]:
+	var roads: Array[RoadToAStop] = []
+	for heading in headings:
+		roads.append(RoadToAStop.straight(stop.at(heading), -heading, _road_left(stop.at(heading), heading)))
+	for heading in headings:
+		for along_it: Vector2 in [heading.orthogonal(), -heading.orthogonal()]:
+			var round_the_corner := RoadToAStop.round_the_next_crossing(world.city_map(), stop.at(heading), -heading, along_it,
+					vehicle, stop.furthest_on(heading))
+			if round_the_corner:
+				roads.append(round_the_corner)
+	var on_the_road: Array[RoadToAStop] = []
+	for road in roads:
+		var kept := road.short_of_paving(world.city_map(), vehicle.half_length(false))
+		if kept:
+			on_the_road.append(kept)
+	return on_the_road
+
+## **The `_where` of the fire engine's warning**, `func(her: Vector2) -> Vector2`: the first answer is
+## `PendingWarning.on_its_route()`'s with its way down `road` open, and with the road open on past it for as far as her
+## view can come while the badge is up (`PendingWarning.reach_with_the_growth()` and a tile); every later one is the
+## same road's first point out of her sight, whatever has shut since, so the badge does not come down with no engine
+## (minty-dolphin #852).
+func _on_its_road(row: EventDef, road: RoadToAStop) -> Callable:
+	var chosen := [false]
+	return func(her: Vector2) -> Vector2:
+		if chosen[0]:
+			return PendingWarning.on_its_route(world.city_map(), row, her, road, world.visible_view(), 0.0, false)
+		var at := PendingWarning.on_its_route(world.city_map(), row, her, road, world.visible_view(),
+				PendingWarning.reach_with_the_growth(row) + Tuning.TILE_SIZE)
+		chosen[0] = at != Vector2.INF
+		return at
 
 ## How far the road runs from `from` along the axis-aligned `heading` before the map's edge, less
 ## half a tile — as far up its street as a summoned row may wait.

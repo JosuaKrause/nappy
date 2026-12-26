@@ -6,8 +6,8 @@ extends CanvasLayer
 ## closed and the day's opening shot is put up behind the black, so the park's first frame, its cars,
 ## its squirrels and its scenery are all in place before any of it shows and nothing appears during
 ## the fade. Flow layer: it draws a rectangle and counts a clock, and holds no input, no clock of the
-## day and nothing of the shot's engagement, so play begins on the frame it would without it; a skip of
-## the shot (`OpeningShot.finished`) ends it at once on the normal picture.
+## day and nothing of the shot's engagement, so play begins on the frame it would without it; a press that cuts
+## the shot to her door (`OpeningShot.cut_short`) ends it at once on the normal picture.
 ##
 ## Lives under `Main`, runs while the tree is paused as the title and the shot do, and frees itself
 ## when the clock is done.
@@ -32,11 +32,11 @@ func _init(clock: MorningFadeClock) -> void:
 	_cover.color = clock.cover()
 	add_child(_cover)
 
-## Ends the fade on the normal picture when `shot` hands the view to her, whenever that is.
+## Ends the fade on the normal picture when `shot` is cut to her door, whenever that is.
 func watch(shot: OpeningShot) -> void:
-	shot.finished.connect(_on_the_shot_finished)
+	shot.cut_short.connect(_on_the_shot_is_cut)
 
-func _on_the_shot_finished() -> void:
+func _on_the_shot_is_cut() -> void:
 	_clock.skip()
 	_show()
 

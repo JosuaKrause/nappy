@@ -102,10 +102,11 @@ const ROUTE_BAG_SHARE_OF := {"charging_dog": 2.0 / 16.0}
 ## its bag's end.
 const ROUTE_BAG_MARBLES_PER_WEIGHT := 2.0
 
-## How far to either side of the crossing point the run reaches at most. A street's width, so the
-## cat comes out of one kerb and is gone into the other; a run is cut where something solid stands
-## sooner (`crossing_ahead_of()`).
-const CROSSING_REACH_TILES := Tuning.STREET_WIDTH
+## How far to either side of the crossing point the run reaches at most, in px. The widest street's
+## width, so the cat comes out of one kerb and is gone into the other on any street; a run is cut
+## where something solid stands sooner (`crossing_ahead_of()`).
+static func _crossing_reach(lattice: StreetLattice) -> float:
+	return lattice.widest_street_px()
 
 ## **How many tiles further up its lane the convoy may set off than just out of sight**, where its
 ## leg from there cannot be driven (`_past_her_through_the_next_box()`): an explosion's crater a lane
@@ -182,7 +183,7 @@ var _nearby: NearbyPlans = null
 ## The box round each of the walk's plans, for a director with no siting (a rig's walk): the siting's own
 ## where there is one (`_plan_boxes()`), so the day holds one reading of the plans' boxes.
 var _own_boxes := PlanBoxes.new()
-## Where today's region-door bodies stand — a hut, a boom or an alley post. Read off the day's own
+## Where today's region-door bodies stand — a hut or a boom. Read off the day's own
 ## plan in `start_day()` below, so the director needs no second channel to the region plan, and
 ## used by `due()` to refuse a siting whose path would run through a door's own clear ground. Empty
 ## on every day before `Tuning.REGION_WALL_FIRST_DAY`.
@@ -284,8 +285,8 @@ func start_day(day: int, walk: WalkEvents,
 	for plan in walk.plans():
 		# A door body is read off the same list, so "where do today's doors stand" is answered once,
 		# by the plan (`EventPlan.is_door()`), rather than by a second wire from the region planner to
-		# here. The huts and posts are the bodies that inspect her and the boom is the one that does
-		# not; all three keep their clear ground.
+		# here. The huts are the bodies that inspect her and the boom is the one that does
+		# not; all of them keep their clear ground.
 		if plan.is_door() and plan.is_placed():
 			_doors.append(plan.placed_at())
 		# A place the day planned and left unsited, read off the same list for the same reason.
@@ -905,9 +906,9 @@ const ON_HER_WAY_LOOK := 1.0
 ## recorded its scar and moved its block along its arc (`EventSpawner.create`), so the city already
 ## remembers it burning there; moving it then would mean repairing a fact, which is the one thing
 ## this repository does not do to a guarantee. `EventPlan.has_been_in_the_world()` is that line, and it
-## is drawn at the streaming radius rather than at the screen edge — which is 900px out against a view half
-## diagonal of about 367, so in practice it stops moving a good six seconds of walking before she
-## could ever have seen it.
+## is drawn at the streaming radius rather than at the screen edge — which is 900px out against a view that
+## never reaches `Tuning.OUT_OF_SIGHT` from her, about 550, so in practice it stops moving a good two and a half
+## seconds of walking before she could ever have seen it.
 ##
 ## **Nothing is moved to satisfy the guarantee, and nothing is ever sited off the path.** When the
 ## branch ahead of her offers no legal tile of the row's own ground — she has stepped off the tree
@@ -922,10 +923,9 @@ func site_what_is_on_her_way(delta: float, at: Vector2,
 		velocity: Vector2) -> Array[EventPlan]:
 	var moved: Array[EventPlan] = []
 	_forget_what_is_real()
-	var speed := velocity.length()
 	# The same clock `due()` runs on and for the same reason: a direction is something she is
 	# travelling in, not something she is facing, and a player standing still has neither.
-	if speed < Tuning.AHEAD_MIN_SPEED:
+	if not is_under_way(_map, velocity):
 		return moved
 	# Counted while nothing waits as well: a place a marble hands over mid-day
 	# (`_place_on_her_route()`) is sited on a walk that has been under way all along.
@@ -941,7 +941,7 @@ func site_what_is_on_her_way(delta: float, at: Vector2,
 	_since_the_last_look = 0.0
 	if at.distance_to(_map.home_world_position()) < ON_HER_WAY_BEYOND_HOME:
 		return moved
-	var heading := velocity / speed
+	var heading := velocity / velocity.length()
 	# One look reads one way ahead for every copy it asks about (`WalkSiting.begin_look()`). A
 	# placed plan is asked about without its own body, which every other ask counts, and the siting
 	# does that itself.
@@ -1093,6 +1093,13 @@ func _handed_from_the_route() -> void:
 	if _patrol_bag_left == 0:
 		_rig_the_next_patrol()
 
+## **Whether she is going somewhere on `map`, seen to go at `velocity`**: at `Tuning.AHEAD_MIN_SPEED` or more, which is
+## asked of the ground she covers and not of the screen, since up and down it a walk is seen to go at the share of
+## speeds. What every clock of what is put ahead of her runs on (`due()`, `site_what_is_on_her_way()`, `EventsAhead`,
+## `ResistanceHappenings`).
+static func is_under_way(map: WorldMap, velocity: Vector2) -> bool:
+	return map.ground_rule().travel().length(velocity) >= Tuning.AHEAD_MIN_SPEED
+
 ## Advances the clock and returns the event to place plus the path to place it on, or null when
 ## nothing is due. `heading` is the direction she is actually travelling, not the way she is
 ## facing: something that crosses in front of a player standing still is not in front of
@@ -1115,14 +1122,13 @@ func due(delta: float, at: Vector2, velocity: Vector2, view: VisibleView = null)
 		_tutorial_park_reached = true
 	if _owed.is_empty() and _sent_waiting.is_empty():
 		return []
-	var speed := velocity.length()
 	# The clock only runs while she is going somewhere. A player who stops to let the meter
 	# recover is not owed a cat for waiting, and one who spends the day in a park should not
 	# come back to the pavement and be handed four of them at once: nothing is sent but on the
 	# clock's turn, what waited for room included (`_send_what_waited()`).
-	if speed < Tuning.AHEAD_MIN_SPEED:
+	if not is_under_way(_map, velocity):
 		return []
-	var heading := velocity / speed
+	var heading := velocity / velocity.length()
 	if _holds_the_tutorial_route(_map.world_to_tile(at)):
 		return _send_the_lessons_dog_walker(delta, at, heading, view)
 	_next_in -= delta
@@ -1201,16 +1207,13 @@ func _holds_the_tutorial_route(tile: Vector2i) -> bool:
 ## (`_holds_the_tutorial_route()`): the rig's first dog walker (`_rig_day_one()`) sent toward her on
 ## lesson (3)'s street on her way to the park, and the second on that street again on her walk home,
 ## rather than on the clock's turn, each asked again every `LESSON_SEND_RETRY` of walking while it has no
-## room; going to the park the row handed out stops to look at the pram (`EventDef.as_stopping_to_look()`,
-## `LESSON_WALKER_STOP_SECONDS`), walking home it does not; answered as `due()` answers, and created on the path answered
+## room; going to the park his dog is quiet at first (`EventDef.as_coming_quietly()`,
+## `LESSON_DOG_QUIET_SECONDS`), walking home it is not; answered as `due()` answers, and created on the path answered
 ## (`EventsAhead._send_down_her_line()`), so it is counted as sent only on a path it is created on.
-## On the street it is sent down her line as any is (`_sited()`). Where that has no room, and from
-## the route's start to the street, it comes down the line's sidewalk of lesson (3)'s street from its
-## far end or the edge of her view, going to the park searched from the corner past the far end
-## (`_down_the_lessons_street()`), created at the first point out of her sight searched every
-## `LESSON_WALKER_SEARCH_STEP` from there: in her view before she is on his street when she walks, a
-## runner exempt (the seven-tile send is a count of tiles, which a runner covers in little more than half
-## the time). A street a block long is shorter than the view is wide, so down her line from the street is
+## Going to the park it is sent once she has turned onto lesson (3)'s street (`TutorialRoute.has_turned_onto_lesson()`) and comes
+## down the sidewalk she took there from the street's far end (`_down_the_lessons_street()`), where it stays if she
+## changes sides, and down her line as any is (`_sited()`) only where that has
+## no room and she is on the street already. Walking home the two are asked in the other order. A street a block long is shorter than the view is wide, so down her line from the street is
 ## often past its far end, where a T or a calm zone has no sidewalk.
 ## With the camera leading her as it does in play, the record grassy-beaver-golden-puffin counts
 ## lesson (3)'s met on its street on all but a few of its seeds and the second before her door on
@@ -1224,7 +1227,8 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
 	if (_homeward_dog_walker_sent if homeward else _lessons_dog_walker_sent) \
 			or not _tutorial.is_coming_to_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile,
 					homeward) \
-			or (not homeward and _is_far_from_the_end_of_the_stalls_street(tile)):
+			or (not homeward and not _tutorial.has_turned_onto_lesson(
+					TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile, heading)):
 		return []
 	_lessons_dog_walker_retry -= delta
 	if _lessons_dog_walker_retry > 0.0 or _owed.is_empty() or _owed[0] != null:
@@ -1232,11 +1236,14 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
 	var next := _next_on_the_route()
 	if not next or next.id() != DAY_ONE_DOG_WALKER:
 		return []
+	var is_on_his_street := _tutorial.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile)
 	var sited := [PackedVector2Array(), 0.0, null]
-	if _tutorial.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile):
+	if homeward and is_on_his_street:
 		sited = _sited(next, at, heading, view)
 	if (sited[0] as PackedVector2Array).is_empty():
 		sited = [_down_the_lessons_street(next, at, view, homeward), 0.0, null]
+	if not homeward and is_on_his_street and (sited[0] as PackedVector2Array).is_empty():
+		sited = _sited(next, at, heading, view)
 	if (sited[0] as PackedVector2Array).is_empty():
 		_lessons_dog_walker_retry = LESSON_SEND_RETRY
 		return []
@@ -1246,120 +1253,84 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
 		_lessons_dog_walker_sent = true
 	var handed := _hand_out(next, true)
 	if not homeward:
-		handed = handed.as_stopping_to_look(LESSON_WALKER_STOP_SECONDS, LESSON_WALKER_STOP_SHARE)
+		handed = handed.as_coming_quietly(LESSON_DOG_QUIET_SECONDS, LESSON_DOG_QUIET_WITHIN, LESSON_DOG_CALLED)
 	return [handed, sited[0], sited[1], sited[2]]
 
-## **Whether she is more than `LESSON_WALKER_SEND_TILES` short of the end of lesson (2)'s street**, the stall's: going
-## to the park, lesson (3)'s dog walker is not sent until she is within that many tiles of the corner his street
-## begins at. Sent from her front step he comes into whole view while she is still beside the stall, and his thought
-## goes up in the middle of the stall's, so that the crossing it asks for lands her on the stall's sidewalk, where the
-## stall's noise sends her back. False where the route has no lesson (2), where she is past the street, and off the route.
-func _is_far_from_the_end_of_the_stalls_street(tile: Vector2i) -> bool:
-	return _tutorial.steps_short_of(TutorialLessons.Lesson.NOISE_PASSED_WIDE, tile) > LESSON_WALKER_SEND_TILES
-
-## **Lesson (3)'s dog walker coming down its street toward her**, along the line's sidewalk as she
-## walks (`homeward` or not) to the end she comes onto it at and on past it as far again, cut to the
-## ground it walks (`TutorialRoute.way_toward_her_along()`). **Going to the park he is created as far
-## along that way as the way stays out of her sight**: the first point of it she can see ends the run
-## that starts at the corner past the street's far end (`TutorialRoute.the_ground_his_way_may_be_searched_from()`;
-## the far end where the route has no such point or it is not out of her sight) and is looked at every
-## `LESSON_WALKER_SEARCH_STEP`, and he is created on the last point before it, at the edge of
-## her view (`PendingWarning.furthest_out_of_sight_along()`), so that he walks into it wholly while she
-## is still on the street before the street's junction box, where its crosswalk is, as soon as any of
-## his street is in her view, and not only after he has walked its length. **Searched from the corner,
-## where she stands across her sidewalk does not move where he is created**: his drawing a px or two in her
-## view at the far end puts him on the corner past it, not nowhere until she has turned onto his street.
-## **Where none of his way is in her view yet, and walking home always,** he is created at the far end. The place he is created at
-## (a run the ground stopped included) is no further from the view's centre than
-## `_lesson_walker_reach()`, so it is still on the street when she meets it. Empty where the far end is
+## **Lesson (3)'s dog walker coming down its street toward her**, along the sidewalk on her side of it
+## (`TutorialRoute.way_toward_her_along()`) to the end she comes onto it at and on past it as far again, cut to the
+## ground it walks. He is created at the street's far end, further down it than she sees from the corner she turns at, and
+## walks from there, so that he comes into the picture walking toward her on the sidewalk she took *(inbox #2662: "I would
+## place the dog further down"; inbox #2688: "it should be walking towards her not standing")*. Empty where the far end is
 ## in her sight, or where the path would come through a region door or, walking home, a placed plan's room
 ## (`clear_to_send()`); going to the park the start's spacing from a placed plan is not asked, only the doors
-## and the fields a plan keeps clear (`clear_to_go_on()`). **The reach is the view's, not hers**: in play her camera leads her by its
-## look-ahead less its smoothing's lag (`Stroller.CAMERA_LOOK_AHEAD`), toward the corner, so a reach
-## measured from her closes the window between the far end leaving her reach and coming into sight.
+## and the fields a plan keeps clear (`clear_to_go_on()`). **Walking home** the far end is no further from the view's centre
+## than `_lesson_walker_reach()`, so he is still on the street when she meets him.
 func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 		homeward: bool) -> PackedVector2Array:
-	var way := _tutorial.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, homeward)
-	if way.size() < 2:
+	var way := _tutorial.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, at, homeward)
+	if way.size() < 2 or not PendingWarning.may_stand_out_of_sight(_map, def, at, way[0], view):
 		return PackedVector2Array()
-	var start := Vector2.INF
-	var corner := Vector2.INF if homeward \
-			else _tutorial.the_ground_his_way_may_be_searched_from(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM)
-	if corner != Vector2.INF:
-		start = PendingWarning.furthest_out_of_sight_along(_map, def, at, corner, way[1], view,
-				LESSON_WALKER_SEARCH_STEP)
-	if start == Vector2.INF:
-		start = PendingWarning.furthest_out_of_sight_along(_map, def, at, way[0], way[1], view)
-	if start == Vector2.INF:
+	if homeward:
+		var centre := view.camera_view().get_center() \
+				if view and view.camera_view().has_area() else at
+		if way[0].distance_to(centre) > _lesson_walker_reach():
+			return PackedVector2Array()
+	var path := _his_path_from(def, way[0], way)
+	if path.is_empty():
 		return PackedVector2Array()
-	# Walking home, and where none of his way is in her view, he is created at the far end; otherwise
-	# at the last point before her view, or before whatever stopped the run on the ground, which may be
-	# the corner past the far end he is searched from. Either way the place must be within reach of the
-	# view's centre.
-	if homeward or start.is_equal_approx(way[1]):
-		start = way[0]
-	var centre := view.camera_view().get_center() \
-			if view and view.camera_view().has_area() else at
-	if start.distance_to(centre) > _lesson_walker_reach(homeward):
-		return PackedVector2Array()
-	var path := _navigator.trim(PackedVector2Array([start, way[1] * 2.0 - way[0]]),
-			EventInstance.mover_for(def))
-	if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE:
-		return PackedVector2Array()
-	# **Going to the park his one place and one moment, the last point of his sidewalk out of her sight at
-	# the seven-tile mark, are not ones the siting can move**, so a placed plan standing within
-	# `EventScheduler.EVENT_SPACING_ANY` of the point (a scaffolding, which is silent) would send him
-	# three seconds late, into his noise on a player who reads his thought: he is asked what a further leg
-	# is asked (`clear_to_go_on()`), the doors and the kept fields. He is never created inside a thing
-	# (`Navigator.trim()` answered an empty route for a first point that is not ground he may stand on),
-	# and the dawn keeps what is loud off his street (`QuietGroundRule`). Walking home he is created at
-	# the far end with the whole street between them and asked again every `LESSON_SEND_RETRY`, so he
-	# keeps `clear_to_send()`.
+	# Going to the park he has one place, so a silent plan standing near it (a scaffolding) does not hold him back: he is
+	# asked what a further leg is asked. He is never created inside a thing (`Navigator.trim()` answers an empty route
+	# for a first point that is not ground he may stand on), and the dawn keeps what is loud off his street
+	# (`QuietGroundRule`). Walking home he is asked again every `LESSON_SEND_RETRY` and keeps `clear_to_send()`.
 	if not (clear_to_go_on(path, def) if not homeward else clear_to_send(path, def)):
 		return PackedVector2Array()
 	return path
 
-## **How far from the centre of her view the far end of lesson (3)'s street may be when its dog
-## walker sets off from there**, in world px: the camera's half diagonal and two tiles, the nearest a
-## point round the corner she has still to turn is out of sight from, and, going to the park, the ground
-## she walks in `LESSON_WALKER_HEAD_START`. Further, and at its 32px/s it walks off its street before she
-## turns onto it, to be met on the street before.
-static func _lesson_walker_reach(homeward: bool) -> float:
-	var reach := Tuning.VIEW_HALF_EXTENT.length() + Tuning.TILE_SIZE * 2.0
-	return reach if homeward else reach + LESSON_WALKER_HEAD_START * Tuning.WALK_SPEED
+## The path of lesson (3)'s dog walker, `def`, from `start` along `way`, the way he comes down his street: to
+## its end and as far again past it, cut to the ground he walks; empty where he has no room to walk.
+func _his_path_from(def: EventDef, start: Vector2, way: PackedVector2Array) -> PackedVector2Array:
+	var path := _navigator.trim(PackedVector2Array([start, way[1] * 2.0 - way[0]]),
+			EventInstance.mover_for(def))
+	if path.size() < 2 or path[0].distance_to(path[1]) < Tuning.TILE_SIZE:
+		return PackedVector2Array()
+	return path
 
-## **How many seconds of her walking before the far end of lesson (3)'s street comes into her view
-## its dog walker sets off from there, going to the park**: the time he walks, out of her sight, from the far end to
-## where his street comes into view, so that he is already walking into it when it does and is in view before she is
-## on his street, which holds for walking and not for a runner. Measured by `tests/probes/sunny_tapir_dog_walker.gd`
-## over the 24 seeds of the city suites.
-const LESSON_WALKER_HEAD_START := 2.5
+## **What this will send her on the tutorial route on her way to the park, as it stands before she sets
+## off**, each as a plan of its own that is in no walk: lesson (3)'s dog walker, coming down his street from
+## its far end, the one handout there while the route is held (`_holds_the_tutorial_route()`). Read by the
+## opening shot, which shows him where he will come from (`ShotEvents`); nothing is drawn, spent or sent by
+## asking. Where along the street he is created is her walk's to decide (`_down_the_lessons_street()`), so
+## it is not known here, nor is anything her bag hands out once she leaves the route or walks home. Empty on
+## a day with no such lesson, and once he has been sent.
+func what_the_route_will_send() -> Array[EventPlan]:
+	var sent: Array[EventPlan] = []
+	var def: EventDef = _route_rows.get(DAY_ONE_DOG_WALKER)
+	if _tutorial == null or _day != 1 or _lessons_dog_walker_sent or def == null:
+		return sent
+	var way := _tutorial.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM,
+			_map.doorstep_world_position())
+	if way.size() < 2:
+		return sent
+	var path := _his_path_from(def, way[0], way)
+	if not path.is_empty():
+		sent.append(EventPlan.new(def, path[0], path))
+	return sent
 
-## **How many tiles short of the end of lesson (2)'s street she is when lesson (3)'s dog walker is sent**, going to
-## the park: seven. His thought then goes up as the stall's comes down, 73 or 137 px before the corner his street
-## begins at, with the crosswalk over his street straight ahead of her. Sent earlier he is at the corner before she is
-## and his noise is on her first; sent later she has less of the street to reach the stripes in (the measurement is
-## the decision record's, `docs/decisions/2026-12-08-feathery-sparrow.md`).
-const LESSON_WALKER_SEND_TILES := 7
+## **How far from the centre of her view the far end of lesson (3)'s street may be when its dog walker sets off from
+## there on her walk home**, in world px: the camera's half diagonal and two tiles, the nearest a point round the corner
+## she has still to turn is out of sight from.
+static func _lesson_walker_reach() -> float:
+	return Tuning.VIEW_HALF_EXTENT.length() + Tuning.TILE_SIZE * 2.0
 
-## **How long lesson (3)'s dog walker stands to look at the pram**, going to the park, in seconds: long
-## enough that a reader who stands two seconds where she first sees him is across his street before his noise
-## is on the crosswalk (the relationship `tests/test_event_route_walk.gd` holds), and half a second more than
-## the least that clears the standing reader of the gate, for a reader slower than it.
-const LESSON_WALKER_STOP_SECONDS := 2.5
+## **How long the dog of lesson (3) is quiet**, going to the park, in seconds from the tick she sees the whole of him: long
+## enough that whoever crosses as the thought says is over the street before it barks.
+const LESSON_DOG_QUIET_SECONDS := 2.5
 
-## **How much of lesson (3)'s dog walker is in her view when he stops**: a third of his drawn box. Enough of
-## him to be seen standing, and early enough that where the whole of him comes into view only after she has
-## turned the corner toward him he is already standing before she turns. A half passes the gate too, the whole
-## of him does not (it grazes his noise where his street runs down the screen).
-const LESSON_WALKER_STOP_SHARE := 1.0 / 3.0
+## **How near she may come before it barks all the same**, in px: whoever walks on toward it has it bark in front of her.
+const LESSON_DOG_QUIET_WITHIN := 32.0
 
-## **How far apart the points of lesson (3)'s dog walker's way are looked at for the edge of her view**, going to the
-## park: 4 px, so that where he is created follows the edge of her view to within 4 px wherever she walks
-## across her sidewalk. A half tile (`PendingWarning.furthest_out_of_sight_along()`'s step) puts his start on a
-## 16 px grid while the edge moves with her, and his thought then goes up a tenth of a second or more later or earlier
-## with her place.
-const LESSON_WALKER_SEARCH_STEP := 4.0
+## What she calls the dog of lesson (3) while it is quiet (`Texts.THING_NAMES`): it is about to bark.
+const LESSON_DOG_CALLED := &"quiet_dog"
 
 ## **How soon a turn of the clock that sent nothing is asked again**: a second of her walking, the
 ## cadence every siting that waits for ground is asked again on, lesson (3)'s dog walker excepted
@@ -1382,11 +1353,6 @@ const LESSON_SEND_RETRY := 0.2
 ## were drawn: their slots and marbles spent, each sent on a later turn of the clock that finds it
 ## room (`_send_what_waited()`). Emptied by `start_day()`.
 var _sent_waiting: Array[EventDef] = []
-
-## Where she may stand under a cyclist's badge and a row has no place down her line, the last time
-## `_has_a_route_while_its_badge_is_up()` refused one: the spot its next ask starts with. Where
-## the ask starts, nothing more; no answer is read from it.
-var _badge_found_no_ground_at := Vector2.INF
 
 ## **What waited for room takes the clock's turn** (`due()`, once its wait is over): the first row of
 ## `_sent_waiting` that has room now, asked in the order they were drawn, answered as `due()` answers
@@ -1446,10 +1412,8 @@ func _sited(next: EventDef, at: Vector2, heading: Vector2, view: VisibleView) ->
 		crossing_point = crossing[2]
 	if not path.is_empty() and not clear_to_send(path, next):
 		path = PackedVector2Array()
-	# The dearest question last: a refusal the doors or a plan's room give is the cheaper one, and
-	# the row is refused whichever of the two says so.
 	if not path.is_empty() and toward_her_on_foot and next.warns_before_it_exists() \
-			and not _has_a_route_while_its_badge_is_up(next, at, straightened):
+			and not _passes_the_doors_while_its_badge_is_up(next, path[0], at, straightened):
 		path = PackedVector2Array()
 	return [path, crouch, crossing_point]
 
@@ -1546,8 +1510,8 @@ func _roll_interval() -> float:
 ## sited while she walked east or west had no offscreen phase at all — it appeared already on
 ## screen. `Offscreen.lead()`, asked for the heading, the closing speed and `def.warned_for()`, asks the real
 ## question instead: how far to the edge of the view *this* heading actually reaches, plus how far
-## it and she together cover in the row's own notice — for `charging_dog` at 130px/s pursuing,
-## closing at 130 + `WALK_SPEED` (92) = 222px/s, `EventDef.warned_for()` of 0.5s buys 111px, sized
+## it and she together cover in the row's own notice — for `charging_dog` at 175.5px/s pursuing,
+## closing at 175.5 + `WALK_SPEED` (124) = 300px/s, `EventDef.warned_for()` of 0.5s buys 150px, sized
 ## against playtest 20's own measurement of how much closing an evasion needed. `WarningSpec`'s badge
 ## notice (`_badge_notice`) says why the dog carries a different notice than the rest of the catalogue,
 ## and its own `telegraphs_for()` is what pays for the longer approach.
@@ -1562,7 +1526,7 @@ func _roll_interval() -> float:
 ## **The site is a direction and a check, not where the pursuer is created.** `EventManager` warns
 ## of it first (`EventsAhead._warn_down_her_heading()`, M226): its badge is up alone for its own
 ## `warned_for()`, pointing down the way this site lies from her, and it is then created just out
-## of sight that way on walkable ground (`PendingWarning.along_her_heading()`), its approach still to
+## of sight that way on walkable ground (`PendingWarning.kept_down_her_heading()`), its approach still to
 ## run. The lunge is still fired by **proximity** (`EventPursuit`).
 ##
 ## **This function only ever sites `charging_dog` on `Tuning.RUN_TAUGHT_DAY`.** Every day after,
@@ -1591,7 +1555,7 @@ func _crossing_with_its_crouch(at: Vector2, heading: Vector2, def: EventDef = nu
 		return none
 	if def and def.pursues():
 		return [PackedVector2Array([centre]), 0.0, centre]
-	var across := Vector2(-heading.y, heading.x) * float(CROSSING_REACH_TILES * Tuning.TILE_SIZE)
+	var across := Vector2(-heading.y, heading.x) * _crossing_reach(_map.lattice())
 	# The side it comes from is a coin flip, so a player cannot learn to watch one shoulder.
 	if _rng.randf() < 0.5:
 		across = -across
@@ -1670,60 +1634,42 @@ func _toward_her(at: Vector2, site_heading: Vector2, def: EventDef,
 		return PackedVector2Array()
 	return path
 
-## **Whether a row warned of first, sent down her line, still has a route to be created on once its
-## badge has been up**, wherever she may stand then: its badge is up alone for `warned_for()` and
-## the thing is created just out of sight of where she is then
-## (`EventsAhead._warn_down_her_line()`), a place that moves with her. She can be on any ground within
-## `PendingWarning.reach_during_the_badge()` of where she is now: along her line, where the map's edge
-## takes the place off the map, and across it, where she turns into a cross street and the place has
-## no sidewalk to stand on. Her own spot and the centre of every other tile of that ground she may
-## stand on, taken alternately (the tiles of one colour on a chessboard: every strip of ground two
-## tiles wide holds some), are each asked for a place down her line and a route of two points that
-## `Navigator.keeps_a_leg()` keeps, what the arrival asks of its trim, so a row is refused at siting,
-## before any badge goes up, where any of them has none. A badge is never raised for a thing that
-## cannot come: "a badge shouldn't disappear
-## before the entity is visible" (minty-dolphin #852). Ground within that distance but a building
-## away is asked too, which can refuse a cyclist he would not need to be. Only the ground is asked:
-## the region doors and a placed plan's room are `clear_to_send()`'s, which refuses nothing drawn here
-## (inbox #1836 in crisp-hedgehog). `direction` is the line the thing comes down. The shifted places
-## are asked against the view round her, the camera not being where it will be.
-##
-## **Asked one spot at a time, stopping at the first that refuses**: the answer is that every spot has
-## a place and a route, so it does not depend on the order they are asked in, and a refusal ends the
-## question at the first spot that gives it. A row refused here is asked again every second while she
-## walks (`due()`). `_badge_found_no_ground_at`, the spot that refused last, is asked first, **but
-## only where it is among this ask's spots**: they are the tiles of one colour of a chessboard
-## anchored to her own tile, so her tile moved by an even sum of tiles and the spot still within the
-## badge's reach. After a step of one tile, or a spot out of reach, the ask starts where a fresh one
-## does. It is where the next ask starts and never what it answers, and the speed-up it gives is not
-## separated here from asking the doors first (`_sited()`) and the early stop.
-func _has_a_route_while_its_badge_is_up(def: EventDef, at: Vector2, direction: Vector2) -> bool:
-	var she_walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
-	var reach := PendingWarning.reach_during_the_badge(def)
-	var spots: Array[Vector2] = [at]
-	var start := _map.world_to_tile(at)
-	var span := int(ceil(reach / Tuning.TILE_SIZE))
-	for dy in range(-span, span + 1):
-		for dx in range(-span, span + 1):
-			var tile := start + Vector2i(dx, dy)
-			if (dx + dy) % 2 != 0 or not _map.in_bounds(tile) or not _map.passable(tile, she_walks):
-				continue
-			var spot := _map.tile_to_world(tile)
-			if spot.distance_to(at) <= reach:
-				spots.append(spot)
-	var refused_before := spots.find(_badge_found_no_ground_at)
-	if refused_before > 0:
-		spots.remove_at(refused_before)
-		spots.push_front(_badge_found_no_ground_at)
-	var place_from := PendingWarning.down_her_line_from_each_spot(_map, def, direction)
-	var mover := EventInstance.mover_for(def)
-	for spot in spots:
-		var place: Vector2 = place_from.call(spot)
-		if place == Vector2.INF or not _navigator.keeps_a_leg(
-				PendingWarning.route_down_her_line(_map, place, spot, direction), mover):
-			_badge_found_no_ground_at = spot
+## **Whether a row warned of first, sent down her line from `place`, stays out of the clear ground round today's region
+## doors wherever along that line it is created once its badge has been up.** The arrival asks the doors again of the
+## route it is created on (`EventsAhead._warn_down_her_line()`), and a door she has walked nearer to would take the
+## badge down with nothing after it: "a badge shouldn't disappear before the entity is visible" (minty-dolphin #852).
+## Its street and sidewalk are the ones its badge chose, so only her going along the line, `direction`, moves the place
+## (`PendingWarning.further_along_the_line()`): each half tile of that is asked, back and on, to
+## `PendingWarning.reach_during_the_badge()` and as far again as her view's lead can grow along it
+## (`PendingWarning.growth_during_the_badge()`). **That the line has a place wherever she goes is asked as it is chosen**
+## (`PendingWarning.down_her_line()`), and so before any badge goes up. Nothing drawn refuses him
+## (inbox #1836 in crisp-hedgehog).
+func _passes_the_doors_while_its_badge_is_up(def: EventDef, place: Vector2, at: Vector2, direction: Vector2) -> bool:
+	if _doors.is_empty():
+		return true
+	var reach := PendingWarning.reach_during_the_badge(def) + PendingWarning.growth_during_the_badge(direction)
+	# The one line every such route lies on, which is nearly always clear of the doors: from the furthest place to as
+	# far past the furthest back she may be.
+	var furthest := PendingWarning.further_along_the_line(_map, def, place, at, at + direction * reach, direction)
+	if furthest != Vector2.INF and clear_to_send(PackedVector2Array([furthest,
+			furthest - direction * (((furthest - at).dot(direction) + reach) * 2.0)]), def):
+		return true
+	var shift := -reach
+	while shift <= reach:
+		var her := at + direction * shift
+		var from := PendingWarning.further_along_the_line(_map, def, place, at, her, direction)
+		if from != Vector2.INF and not _may_come_past_the_doors(def, from, her, direction):
 			return false
+		shift += Tuning.TILE_SIZE * 0.5
 	return true
+
+## Whether the route a row is created on from `place`, down her line for her standing at `her`, stays out of the
+## clear ground round today's region doors (`clear_to_send()`): the whole line first, which is nearly always clear
+## of them, and only where it is not, the line cut at the first solid, as the arrival cuts it.
+func _may_come_past_the_doors(def: EventDef, place: Vector2, her: Vector2, direction: Vector2) -> bool:
+	var route := PendingWarning.route_down_her_line(_map, place, her, direction)
+	return clear_to_send(route, def) \
+			or clear_to_send(_navigator.trim(route, EventInstance.mover_for(def)), def)
 
 ## **How old a row the director sends ahead of her down her line is as it is created** (the dog
 ## walker, `EventDef.is_sent_ahead()`; `EventsAhead._send_down_her_line()`): its telegraph spent, at
@@ -1863,7 +1809,8 @@ func _toward_her_on_the_road(at: Vector2, heading: Vector2, def: EventDef,
 	var component := heading.dot(along)
 	if is_zero_approx(component):
 		return PackedVector2Array()
-	var index := CrowdLanes.corridor_at(at.x if vertical else at.y)
+	var index := CrowdLanes.corridor_at(_map.lattice().streets(vertical),
+			at.x if vertical else at.y)
 	if index < 0:
 		return PackedVector2Array()
 	# The car drives opposite her own along-corridor heading — coming down the street as she
@@ -1903,7 +1850,8 @@ func _in_the_lane_beside_her(at: Vector2, heading: Vector2, def: EventDef,
 		if not _stands_in_a_box(tile):
 			return PackedVector2Array()
 		vertical = absf(heading.y) > absf(heading.x)
-	var index := CrowdLanes.corridor_at(at.x if vertical else at.y)
+	var index := CrowdLanes.corridor_at(_map.lattice().streets(vertical),
+			at.x if vertical else at.y)
 	if index < 0:
 		return PackedVector2Array()
 	var along := Vector2.DOWN if vertical else Vector2.RIGHT
@@ -1939,8 +1887,9 @@ func _across_the_next_box(at: Vector2, walking: Vector2, def: EventDef,
 	var vertical := absf(walking.y) > absf(walking.x)
 	var mine := at.y if vertical else at.x
 	var forward := (walking.y if vertical else walking.x) > 0.0
-	var box := JunctionBoxes.past(mine, forward)
-	var ahead := (JunctionBoxes.entry(box, forward) - mine) * (1.0 if forward else -1.0)
+	var crossing := _map.lattice().cross_streets(vertical)
+	var box := JunctionBoxes.past(crossing, mine, forward)
+	var ahead := (JunctionBoxes.entry(crossing, box, forward) - mine) * (1.0 if forward else -1.0)
 	if ahead > (Tuning.VIEW_HALF_EXTENT.y if vertical else Tuning.VIEW_HALF_EXTENT.x):
 		return PackedVector2Array()
 	var across := Vector2.RIGHT if vertical else Vector2.DOWN
@@ -1958,8 +1907,9 @@ func _across_the_next_box(at: Vector2, walking: Vector2, def: EventDef,
 func _down_the_lane(at: Vector2, going: Vector2, index: int, def: EventDef,
 		view: VisibleView, walking: Vector2) -> PackedVector2Array:
 	var vertical := absf(going.y) > absf(going.x)
-	var lane := CrowdLanes.lane_centre(index,
-			CrowdLanes.road_lane(vertical, going.y if vertical else going.x))
+	var street := _map.lattice().streets(vertical)
+	var lane := CrowdLanes.lane_centre(street, index,
+			CrowdLanes.road_lane(street, going.y if vertical else going.x))
 	var lane_point := Vector2(lane, at.y) if vertical else Vector2(at.x, lane)
 	var ends := PendingWarning.lane_ends(_map, going)
 	var place := PendingWarning.in_its_lane(def, at, lane_point, going, ends.x, ends.y, view)
@@ -1973,7 +1923,8 @@ func _down_the_lane(at: Vector2, going: Vector2, index: int, def: EventDef,
 ## **Whether a row warned of first in its lane could be created from wherever the camera is once its
 ## badge has been up**: the thing is created just out of sight of where the camera is then
 ## (`EventsAhead._warn_in_its_lane()`), its place level with her along its lane, and she may have
-## walked or run by up to `PendingWarning.reach_during_the_badge()`,
+## walked or run by up to `PendingWarning.reach_during_the_badge()`, and as much further along the lane as the
+## camera's lead can grow (`PendingWarning.growth_during_the_badge()`),
 ## along her street, `walking` (a unit), or, for a lane that crosses her street, along that lane
 ## too: across her own street, or up or down the crossing street from the box. Its place moves with
 ## her by as much of each shift as lies along its lane: all of a shift along her street in the lane
@@ -1989,8 +1940,10 @@ func _holds_while_its_badge_is_up(def: EventDef, place: Vector2, at: Vector2,
 	if is_zero_approx(walking.dot(going)):
 		ways.append(going)
 	for way: Vector2 in ways:
-		var shift := -reach
-		while shift <= reach:
+		var furthest := reach if is_zero_approx(way.dot(going)) \
+				else reach + PendingWarning.growth_during_the_badge(going)
+		var shift := -furthest
+		while shift <= furthest:
 			var by := way * shift
 			var leg := leg_in_the_lane(def, place + going * by.dot(going), at + by, going, at)
 			if leg.is_empty() or not clear_to_send(leg, def):
@@ -2004,7 +1957,7 @@ func _holds_while_its_badge_is_up(def: EventDef, place: Vector2, at: Vector2,
 ## row is sited (`due()`) and again as a row warned of first is created a second later
 ## (`EventsAhead`), from where she is then.
 ##
-## **It runs down the lane past her.** A row warned of first in its lane (the convoy, 120px/s) runs
+## **It runs down the lane past her.** A row warned of first in its lane (the convoy, 152px/s) runs
 ## to the point of the lane level with her and on through the next junction box the way the day's
 ## `WayOn` leaves it (`_past_her_through_the_next_box()`), setting off up to `SETS_OFF_BACK` tiles
 ## further up the lane than `place` where the leg from `place` cannot be driven. **In a lane that crosses her street
@@ -2047,10 +2000,11 @@ func leg_in_the_lane(def: EventDef, place: Vector2, her: Vector2,
 ## its corridor is not the one she stood in along that axis, so it meets her street at a junction
 ## box she was not standing in (`_across_the_next_box()`). The lane beside her, sited for her
 ## standing in a box included, runs along her street.
-static func _crosses_her_street(place: Vector2, going: Vector2, sited_at: Vector2) -> bool:
+func _crosses_her_street(place: Vector2, going: Vector2, sited_at: Vector2) -> bool:
 	var vertical := absf(going.y) > absf(going.x)
-	return CrowdLanes.corridor_at(place.x if vertical else place.y) \
-			!= CrowdLanes.corridor_at(sited_at.x if vertical else sited_at.y)
+	var street := _map.lattice().streets(vertical)
+	return CrowdLanes.corridor_at(street, place.x if vertical else place.y) \
+			!= CrowdLanes.corridor_at(street, sited_at.x if vertical else sited_at.y)
 
 ## **The convoy's leg round the corner into her street** from `place`, in the lane of a crossing
 ## street driving `going`, with her at `her` and sited at `sited_at`: down the lane to the junction
@@ -2067,11 +2021,12 @@ static func _crosses_her_street(place: Vector2, going: Vector2, sited_at: Vector
 func _round_the_corner_toward(def: EventDef, place: Vector2, going: Vector2, sited_at: Vector2,
 		her: Vector2) -> PackedVector2Array:
 	var vertical := absf(going.y) > absf(going.x)
-	var box := JunctionBoxes.holding(sited_at.y if vertical else sited_at.x)
+	var crossing := _map.lattice().cross_streets(vertical)
+	var box := JunctionBoxes.holding(crossing, sited_at.y if vertical else sited_at.x)
 	if box < 0:
 		return PackedVector2Array()
 	var forward := (going.y if vertical else going.x) > 0.0
-	var edge := JunctionBoxes.short_of(box, forward)
+	var edge := JunctionBoxes.short_of(crossing, box, forward)
 	var short := Vector2(place.x, edge) if vertical else Vector2(edge, place.y)
 	var from := place
 	if (short - place).dot(going) < Tuning.TILE_SIZE:
@@ -2125,14 +2080,15 @@ func _past_her_through_the_next_box(def: EventDef, place: Vector2, level: Vector
 ## past it but a sealed street: from a point in or past the box the leg would drive straight on into
 ## that street and be refused, where from short of it the truck turns there toward the street she
 ## came by.
-static func _short_of_her_box(level: Vector2, going: Vector2, sited_at: Vector2) -> Vector2:
+func _short_of_her_box(level: Vector2, going: Vector2, sited_at: Vector2) -> Vector2:
 	var vertical := absf(going.y) > absf(going.x)
 	var forward := (going.y if vertical else going.x) > 0.0
-	var box := JunctionBoxes.ahead(sited_at.y if vertical else sited_at.x, forward)
-	var entry := JunctionBoxes.entry(box, forward)
+	var crossing := _map.lattice().cross_streets(vertical)
+	var box := JunctionBoxes.ahead(crossing, sited_at.y if vertical else sited_at.x, forward)
+	var entry := JunctionBoxes.entry(crossing, box, forward)
 	if (entry - (level.y if vertical else level.x)) * (1.0 if forward else -1.0) > 0.0:
 		return level
-	var short := JunctionBoxes.short_of(box, forward)
+	var short := JunctionBoxes.short_of(crossing, box, forward)
 	return Vector2(level.x, short) if vertical else Vector2(short, level.y)
 
 ## `laid` as the day's `WayOn` drives it (`WayOn.driven()`: round a crater in its lane by the

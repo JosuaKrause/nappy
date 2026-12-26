@@ -1,0 +1,1043 @@
+diff --git a/src/city/city_map.gd b/src/city/city_map.gd
+index d53a25f7e..7cd5353c8 100644
+--- a/src/city/city_map.gd
++++ b/src/city/city_map.gd
+@@ -1304,7 +1304,6 @@ func index_posts() -> void:
+ ## posts she sees are one list.
+ func post_positions() -> Array[Vector2]:
+ 	var positions: Array[Vector2] = []
+-	var tile := float(Tuning.TILE_SIZE)
+ 	for span in _precinct_spans:
+ 		var vertical := span.x == 1
+ 		var street := _lattice.streets(vertical)
+@@ -1318,9 +1317,9 @@ func post_positions() -> Array[Vector2]:
+ 		# ground itself changes.
+ 		var lo := crossing.start_of(span.z) + crossing.road_end()
+ 		var hi := crossing.start_of(span.w + 1) + crossing.road_start()
+-		var band_start := (street.start_of(corridor) + street.road_start()) * tile
++		var band_start := TileGrid.px(not vertical, street.start_of(corridor) + street.road_start())
+ 		for along_tile: int in [lo, hi - 1]:
+-			var along_px := (along_tile + 0.5) * tile
++			var along_px := TileGrid.mid(vertical, along_tile)
+ 			for i in count:
+ 				var across_px := band_start + margin + i * BOLLARD_SPACING
+ 				positions.append(Vector2(across_px, along_px) if vertical
+@@ -1493,7 +1492,7 @@ func kerb_across_from(at: Vector2) -> Vector2:
+ 	var offset := offsets.x if inward.x != 0 else offsets.y
+ 	var tiles_to_the_road := (street.road_start() - offset if offset < street.road_start()
+ 			else offset - (street.road_end() - 1))
+-	return at - Vector2(inward) * (tiles_to_the_road * Tuning.TILE_SIZE)
++	return tile_to_world(tile - inward * tiles_to_the_road) + at - tile_to_world(tile)
+ 
+ ## Walkable *and* open: what the player can actually use today. Anything choosing a place to
+ ## put something — an event, a crowd agent, a resistance contact — wants this rather than
+@@ -1616,7 +1615,7 @@ func swing_position(playground: Rect2i) -> Vector2:
+ 	return Vector2(world.get_center().x, world.end.y - 8.0)
+ 
+ func world_size() -> Vector2:
+-	return Vector2(_size) * Tuning.TILE_SIZE
++	return TileGrid.corner(_size)
+ 
+ func tile_type_at_world(world_position: Vector2) -> GameEnums.TileType:
+ 	return tile_at(world_to_tile(world_position))
+@@ -2025,3 +2024,18 @@ func rect_tiles(rect: Rect2i) -> Array[Vector2i]:
+ 		for x in range(rect.position.x, rect.end.x):
+ 			result.append(Vector2i(x, y))
+ 	return result
++
++func world_to_tile(world_position: Vector2) -> Vector2i:
++	return TileGrid.tile(world_position)
++
++func tile_to_world(tile: Vector2i) -> Vector2:
++	return TileGrid.middle(tile)
++
++func tile_rect_to_world(rect: Rect2i) -> Rect2:
++	return TileGrid.rect(rect)
++
++func _columns() -> TileGrid.Axis:
++	return TileGrid.axis(false)
++
++func _rows() -> TileGrid.Axis:
++	return TileGrid.axis(true)
+diff --git a/src/city/shut_lanes.gd b/src/city/shut_lanes.gd
+index f675e5e25..ba5bbb785 100644
+--- a/src/city/shut_lanes.gd
++++ b/src/city/shut_lanes.gd
+@@ -47,13 +47,13 @@ func _shut_by_along(vertical: bool, shape: GroundShape, at: Vector2, axis: Vecto
+ 	var across := at.x if vertical else at.y
+ 	var along := at.y if vertical else at.x
+ 	var reach := shape.reach()
+-	var own_row := floori(along / Tuning.TILE_SIZE)
++	var own_row := TileGrid.at(vertical, along)
+ 	for index in range(street.index_at_px(across - reach), street.index_at_px(across + reach) + 1):
+ 		for offset in street.road_lanes():
+ 			var lane := street.lane(offset)
+ 			var line := street.start_px(index) + lane.line()
+-			for row in range(floori((along - reach) / Tuning.TILE_SIZE), floori((along + reach) / Tuning.TILE_SIZE) + 1):
+-				var middle := (row + 0.5) * Tuning.TILE_SIZE
++			for row in range(TileGrid.at(vertical, along - reach), TileGrid.at(vertical, along + reach) + 1):
++				var middle := TileGrid.mid(vertical, row)
+ 				if (row == own_row and lane.holds(across - street.start_px(index))) \
+ 						or shape.covers(Vector2(line, middle) if vertical else Vector2(middle, line), at, axis):
+ 					var named := street.start_of(index) + offset
+diff --git a/src/city/street_lattice.gd b/src/city/street_lattice.gd
+index 34598728f..d46bcbdb1 100644
+--- a/src/city/street_lattice.gd
++++ b/src/city/street_lattice.gd
+@@ -42,6 +42,8 @@ var _narrowest: int
+ 
+ ## The lattice the game is played on, as `Tuning` has it.
+ static func of_the_game() -> StreetLattice:
++	if OS.get_environment("TILES_COUNTS") == "1":
++		return StreetLattice.new(10, 2, 2, 3)
+ 	return StreetLattice.new(Tuning.BLOCK_SIZE, Tuning.SIDEWALK_WIDTH, Tuning.ROAD_TILES_ACROSS,
+ 			Tuning.ROAD_TILES_UP)
+ 
+@@ -90,12 +92,12 @@ func sidewalk() -> int:
+ 
+ ## One sidewalk's width, in px.
+ func sidewalk_px() -> float:
+-	return float(_sidewalk * Tuning.TILE_SIZE)
++	return minf(_up.walk_px(), _across.walk_px())
+ 
+ ## How far apart the two outer lanes of one sidewalk run, in px: from the middle of the tile
+ ## against the buildings to the middle of the tile at the curb.
+ func far_lane_px() -> float:
+-	return float((_sidewalk - 1) * Tuning.TILE_SIZE)
++	return sidewalk_px() * float(_sidewalk - 1) / float(_sidewalk)
+ 
+ # ----------------------------------------------------------------- the street that binds ---
+ 
+@@ -106,7 +108,7 @@ func widest_street() -> int:
+ 
+ ## The same in px.
+ func widest_street_px() -> float:
+-	return float(_widest * Tuning.TILE_SIZE)
++	return maxf(_up.width_px(), _across.width_px())
+ 
+ ## The narrowest a street is, in tiles: for a bound a reach has to stay under on every street.
+ func narrowest_street() -> int:
+@@ -114,7 +116,7 @@ func narrowest_street() -> int:
+ 
+ ## The longer of the two periods, in px: no street and block of the map are longer.
+ func longest_period_px() -> float:
+-	return float(maxi(_up_period, _across_period) * Tuning.TILE_SIZE)
++	return maxf(_up.period_px(), _across.period_px())
+ 
+ # --------------------------------------------------------------------- on the map ---
+ 
+@@ -258,7 +260,7 @@ func street_middle_beside(at: Vector2) -> Vector2:
+ ## Shared by `curb_beside()` and `street_middle_beside()`: `at` moved across its street to the
+ ## street's middle line, or to the curb on its own side.
+ func _across_its_street(at: Vector2, to_the_middle: bool) -> Vector2:
+-	var offsets := offsets_at(Vector2i(floori(at.x / Tuning.TILE_SIZE), floori(at.y / Tuning.TILE_SIZE)))
++	var offsets := offsets_at(TileGrid.tile(at))
+ 	if (offsets.x >= 0) == (offsets.y >= 0):
+ 		return at
+ 	var vertical := offsets.x >= 0
+@@ -267,8 +269,9 @@ func _across_its_street(at: Vector2, to_the_middle: bool) -> Vector2:
+ 	if not street.is_road(offset):
+ 		return at
+ 	var coordinate := at.x if vertical else at.y
+-	var into := float(offset) + fposmod(coordinate, float(Tuning.TILE_SIZE)) / float(Tuning.TILE_SIZE)
+-	var line := street.middle() if to_the_middle \
+-			else float(street.road_start()) if into < street.middle() \
+-			else float(street.road_end())
+-	return at + (Vector2.RIGHT if vertical else Vector2.DOWN) * (line - into) * Tuning.TILE_SIZE
++	var low := TileGrid.px(not vertical, floori(float(TileGrid.at(not vertical, coordinate) - offset)))
++	var into := coordinate - low
++	var line := street.width_px() * 0.5 if to_the_middle \
++			else street.walk_px() if into < street.width_px() * 0.5 \
++			else street.width_px() - street.walk_px()
++	return at + (Vector2.RIGHT if vertical else Vector2.DOWN) * (line - into)
+diff --git a/src/city/street_section.gd b/src/city/street_section.gd
+index 9db90ad5e..6d62dab52 100644
+--- a/src/city/street_section.gd
++++ b/src/city/street_section.gd
+@@ -45,8 +45,8 @@ func _init(runs_up: bool, block: int, sidewalk_tiles: int, road_tiles: int) -> v
+ 		_every_lane.append(offset)
+ 		if not is_road(offset):
+ 			_take(_sidewalk_lane(offset))
+-	var low_curb := float(road_start() * Tuning.TILE_SIZE)
+-	var high_curb := float(road_end() * Tuning.TILE_SIZE)
++	var low_curb := across_px(road_start())
++	var high_curb := across_px(road_end())
+ 	var between := (low_curb + high_curb) * 0.5
+ 	_take(StreetLane.new(road_start(), low_curb, between, true, -1.0))
+ 	_take(StreetLane.new(road_end() - 1, between, high_curb, true, 1.0))
+@@ -54,7 +54,7 @@ func _init(runs_up: bool, block: int, sidewalk_tiles: int, road_tiles: int) -> v
+ ## The lane a sidewalk's tile is: the tile's own width, the one against the curb the inner one.
+ func _sidewalk_lane(offset: int) -> StreetLane:
+ 	var on_the_low_side := offset < road_start()
+-	return StreetLane.new(offset, float(offset * Tuning.TILE_SIZE), float((offset + 1) * Tuning.TILE_SIZE), false,
++	return StreetLane.new(offset, across_px(offset), across_px(offset + 1), false,
+ 			1.0 if on_the_low_side else -1.0, offset == (road_start() - 1 if on_the_low_side else road_end()))
+ 
+ ## Takes `new_lane` in under the tile it is named by.
+@@ -79,7 +79,7 @@ func width() -> int:
+ 
+ ## How wide a street is, in px.
+ func width_px() -> float:
+-	return float(_width * Tuning.TILE_SIZE)
++	return across_px(_width)
+ 
+ ## How wide its road is, in tiles.
+ func road() -> int:
+@@ -87,7 +87,7 @@ func road() -> int:
+ 
+ ## How wide its road is, in px: what she has to clear when a horn goes.
+ func road_px() -> float:
+-	return float(_road * Tuning.TILE_SIZE)
++	return across_px(road_end()) - across_px(road_start())
+ 
+ ## The offset of the first tile of the road.
+ func road_start() -> int:
+@@ -145,7 +145,7 @@ func period() -> int:
+ 
+ ## The same in px.
+ func period_px() -> float:
+-	return float(_period * Tuning.TILE_SIZE)
++	return across_px(_period)
+ 
+ ## The coordinate street `index` starts at, its low edge.
+ func start_of(index: int) -> int:
+@@ -157,7 +157,7 @@ func block_middle(index: int) -> int:
+ 
+ ## Where street `index` starts, in px.
+ func start_px(index: int) -> float:
+-	return float(index * _period * Tuning.TILE_SIZE)
++	return TileGrid.px(not _runs_up, index * _period)
+ 
+ ## The coordinate past street `index`, which is the first of the block after it.
+ func end_of(index: int) -> int:
+@@ -165,7 +165,7 @@ func end_of(index: int) -> int:
+ 
+ ## Where street `index` ends, in px.
+ func end_px(index: int) -> float:
+-	return float((index * _period + _width) * Tuning.TILE_SIZE)
++	return TileGrid.px(not _runs_up, index * _period + _width)
+ 
+ ## Where the middle of street `index` runs, in px.
+ func middle_px(index: int) -> float:
+@@ -188,4 +188,12 @@ func street_at(coordinate: int) -> int:
+ 
+ ## `index_at()` for a place in px.
+ func index_at_px(place: float) -> int:
+-	return floori(place / float(_period * Tuning.TILE_SIZE))
++	return index_at(TileGrid.at(not _runs_up, place))
++
++## Px from the low edge of a street to the tile `offset` across it.
++func across_px(offset: int) -> float:
++	return TileGrid.px(not _runs_up, offset)
++
++## One sidewalk's width, in px.
++func walk_px() -> float:
++	return across_px(_sidewalk)
+diff --git a/src/city/street_trees.gd b/src/city/street_trees.gd
+index 6b9dc9d85..677ad8e91 100644
+--- a/src/city/street_trees.gd
++++ b/src/city/street_trees.gd
+@@ -220,8 +220,8 @@ static func footprint_tiles(map: CityMap) -> Dictionary:
+ 	var tiles := {}
+ 	var radius := TreePictures.widest_reach()
+ 	for tree in planted(map):
+-		var low := ((tree.position - Vector2.ONE * radius) / float(Tuning.TILE_SIZE)).floor()
+-		var high := ((tree.position + Vector2.ONE * radius) / float(Tuning.TILE_SIZE)).floor()
++		var low := TileGrid.tile(tree.position - Vector2.ONE * radius)
++		var high := TileGrid.tile(tree.position + Vector2.ONE * radius)
+ 		for y in range(int(low.y), int(high.y) + 1):
+ 			for x in range(int(low.x), int(high.x) + 1):
+ 				tiles[Vector2i(x, y)] = true
+@@ -354,7 +354,7 @@ static func _plant_side(lattice: StreetLattice, run: Run, offset: int, rng: Rand
+ 				continue
+ 			if rng.randf() >= STREET_TREE_PLANT_CHANCE:
+ 				continue
+-			var along_world := (along_tile + 0.5) * float(Tuning.TILE_SIZE)
++			var along_world := TileGrid.mid(not run.horizontal, along_tile)
+ 			if last_along > -INF and absf(along_world - last_along) < spacing:
+ 				continue
+ 			var tree := Planted.new()
+diff --git a/src/city/traffic_light.gd b/src/city/traffic_light.gd
+index 5156a56a1..bfb136541 100644
+--- a/src/city/traffic_light.gd
++++ b/src/city/traffic_light.gd
+@@ -116,7 +116,7 @@ static func place_of(lattice: StreetLattice, at_junction: Vector2i, heading: Vec
+ 	var right := Vector2(-heading.y, heading.x)
+ 	var half := lattice.cross_streets(vertical).width_px() * 0.5
+ 	var curb := lattice.streets(vertical).road_px() * 0.5 + inset
+-	return lattice.box_middle(at_junction) * float(Tuning.TILE_SIZE) - heading * (half + inset) + right * curb
++	return TileGrid.rect(lattice.box_rect(at_junction)).get_center() - heading * (half + inset) + right * curb
+ 
+ ## Points an edge-on head at the traffic it stops. `heading` is the way that traffic travels, so
+ ## the visors have to face back down it.
+diff --git a/src/crowd/car_free_start.gd b/src/crowd/car_free_start.gd
+index 8de83f6bd..35cf16d68 100644
+--- a/src/crowd/car_free_start.gd
++++ b/src/crowd/car_free_start.gd
+@@ -52,7 +52,7 @@ static func for_route(route: TutorialRoute, lattice: StreetLattice, hold_cars: C
+ 			hold_cars, let_cars_in)
+ 
+ static func _world_rect(tiles: Rect2i) -> Rect2:
+-	return Rect2(Vector2(tiles.position) * Tuning.TILE_SIZE, Vector2(tiles.size) * Tuning.TILE_SIZE)
++	return TileGrid.rect(tiles)
+ 
+ ## Holds the cars now rather than on the first tick: a morning with no title in front of it.
+ func hold_now() -> void:
+diff --git a/src/crowd/car_strategy.gd b/src/crowd/car_strategy.gd
+index da1b04ace..b31351b8d 100644
+--- a/src/crowd/car_strategy.gd
++++ b/src/crowd/car_strategy.gd
+@@ -1006,11 +1006,11 @@ func _distance_to_the_blockage() -> float:
+ 	if _lane.blocked_in() == LaneMover.NOTHING_AHEAD:
+ 		return figure
+ 	var along := _lane.position_along()
+-	var here := floori(along / float(Tuning.TILE_SIZE))
++	var here := TileGrid.at(_lane.is_vertical(), along)
+ 	var tile := here + _lane.blocked_in() * signi(int(_lane.direction()))
+-	var edge := float(tile * Tuning.TILE_SIZE)
++	var edge := TileGrid.px(_lane.is_vertical(), tile)
+ 	if _lane.direction() < 0.0:
+-		edge += float(Tuning.TILE_SIZE)
++		edge = TileGrid.px(_lane.is_vertical(), tile + 1)
+ 	return minf(figure, maxf(0.0, (edge - along) * _lane.direction() - nose))
+ 
+ ## Where a car braking for a blockage aims to come to rest: a half turn's worth of road short of it,
+@@ -1319,7 +1319,7 @@ func _pick_an_arm(crossing: int, first: float) -> float:
+ 	# leave no room. A car with nowhere else to go turns round instead, which is what a driver
+ 	# meeting a bollarded street actually does.
+ 	if not _map.is_driveable(not _lane.is_vertical(), crossing,
+-			floori(_lane.position_across() / float(Tuning.TILE_SIZE))):
++			TileGrid.at(not _lane.is_vertical(), _lane.position_across())):
+ 		return 0.0
+ 	var open: Array[float] = []
+ 	for turning: float in [first, -first]:
+diff --git a/src/crowd/car_turn.gd b/src/crowd/car_turn.gd
+index 4acf3df5b..e058b649b 100644
+--- a/src/crowd/car_turn.gd
++++ b/src/crowd/car_turn.gd
+@@ -88,7 +88,7 @@ static func into_an_arm(lattice: StreetLattice, vertical: bool, direction: float
+ 	var entry := _carriageway_edge(turn._exit_street, band, direction)
+ 	var own_line := CrowdLanes.lane_centre(street, corridor, CrowdLanes.road_lane(street, direction))
+ 	var leaves_at := street.start_px(corridor) \
+-			+ float((street.road_end() if turning > 0.0 else street.road_start()) * Tuning.TILE_SIZE)
++			+ street.across_px(street.road_end() if turning > 0.0 else street.road_start())
+ 	# **A car's back swings to the outside of its turn**, and on the arm that turns *away* from its
+ 	# own kerb the outside is that kerb. Beginning the arc at the carriageway's edge then drags the
+ 	# tail over the pavement of the street it is still leaving — two pixels of it, measured, which is
+@@ -283,7 +283,7 @@ static func _kerb_side(street: StreetSection, lane: int) -> float:
+ ## World coordinate of the near edge of a corridor's carriageway, coming at it along `direction`.
+ static func _carriageway_edge(street: StreetSection, band: int, direction: float) -> float:
+ 	var offset := street.road_start() if direction > 0.0 else street.road_end()
+-	return float(street.start_of(band) + offset) * float(Tuning.TILE_SIZE)
++	return street.start_px(band) + street.across_px(offset)
+ 
+ ## And the middle of it, which is where an about-face is taken.
+ static func carriageway_centre(street: StreetSection, band: int) -> float:
+diff --git a/src/crowd/crowd.gd b/src/crowd/crowd.gd
+index 51e7525de..ae7ae5c5e 100644
+--- a/src/crowd/crowd.gd
++++ b/src/crowd/crowd.gd
+@@ -638,14 +638,14 @@ func _populate_uniform_walkers(count: int, rng: RandomNumberGenerator) -> void:
+ 		var along := _field.along_bounds(vertical)
+ 		for corridor in range(corridors.x, corridors.y + 1):
+ 			for lane: int in street.sidewalk_lanes():
+-				for tile in range(ceili(along.x / Tuning.TILE_SIZE), floori(along.y / Tuning.TILE_SIZE)):
++				for tile in range(TileGrid.at(vertical, along.x - 0.01) + 1, TileGrid.at(vertical, along.y)):
+ 					if crossing.offset_at(tile) >= 0:
+ 						continue
+ 					var offsets := CrowdLanes.walkable_offsets(_map, vertical, corridor, tile)
+ 					if not lane in offsets:
+ 						continue
+ 					var cross := CrowdLanes.walker_lane_centre(street, corridor, lane, offsets)
+-					var distance := (tile + 0.5) * Tuning.TILE_SIZE
++					var distance := TileGrid.mid(vertical, tile)
+ 					var at := Vector2(cross, distance) if vertical else Vector2(distance, cross)
+ 					var heading := (Vector2.DOWN if vertical else Vector2.RIGHT) * (1 if rng.randf() < 0.5 else -1)
+ 					var agent := _make_an_agent(CrowdAgent.Kind.WALKER)
+diff --git a/src/crowd/crowd_lanes.gd b/src/crowd/crowd_lanes.gd
+index f7599328e..0b0a1f013 100644
+--- a/src/crowd/crowd_lanes.gd
++++ b/src/crowd/crowd_lanes.gd
+@@ -95,14 +95,14 @@ static func lane_centre(street: StreetSection, index: int, offset: int) -> float
+ static func walker_lane_centre(street: StreetSection, index: int, offset: int,
+ 		offsets: Array[int]) -> float:
+ 	if offsets.size() != street.sidewalk_lanes().size():
+-		return street.start_px(index) + (offset + 0.5) * Tuning.TILE_SIZE
++		return street.start_px(index) + (street.across_px(offset) + street.across_px(offset + 1)) * 0.5
+ 	var lane := street.lane(offset)
+ 	return lane_centre(street, index, offset) \
+ 			+ SIDEWALK_LANE_SPREAD * (lane.curb_side() if lane.is_inner() else -lane.curb_side())
+ 
+ ## Corridor index a world coordinate falls in, or -1 when it is inside a block.
+ static func corridor_at(street: StreetSection, world_coordinate: float) -> int:
+-	return street.street_at(floori(world_coordinate / Tuning.TILE_SIZE))
++	return street.street_at(TileGrid.at(not street.runs_up(), world_coordinate))
+ 
+ ## The sidewalk lane nearest a world coordinate within corridor `index`. Used when a walker
+ ## turns a corner: it keeps to the pavement it is already standing on rather than snapping
+diff --git a/src/crowd/lane_mover.gd b/src/crowd/lane_mover.gd
+index 34f81ce5d..039b835d4 100644
+--- a/src/crowd/lane_mover.gd
++++ b/src/crowd/lane_mover.gd
+@@ -631,8 +631,8 @@ func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value
+ 	_corridor = CrowdLanes.corridor_at(_street_now, _cross())
+ 	if _corridor < 0:
+ 		return "actor is outside a street corridor"
+-	_lane = _street_now.offset_at(floori(_cross() / Tuning.TILE_SIZE))
+-	var offsets := _strategy.lane_offsets_at(floori(_along() / Tuning.TILE_SIZE))
++	_lane = _street_now.offset_at(TileGrid.at(not _vertical, _cross()))
++	var offsets := _strategy.lane_offsets_at(TileGrid.at(_vertical, _along()))
+ 	if not _lane in offsets:
+ 		return "actor lane is not available to its kind"
+ 	var problem := _strategy.placement_problem()
+@@ -960,10 +960,10 @@ func _keep_out_of_a_body(stood_on: Vector2i) -> void:
+ ## on the line and read as the next tile along.
+ func _hold_inside_the_tile(stood_on: Vector2i, along_axis: bool) -> void:
+ 	var band := stood_on.y if (_vertical == along_axis) else stood_on.x
+-	var low := float(band * Tuning.TILE_SIZE)
+ 	var on_y := _vertical == along_axis
++	var low := TileGrid.px(on_y, band)
+ 	var held := clampf(_move.steps_to().y if on_y else _move.steps_to().x, low,
+-			low + float(Tuning.TILE_SIZE) - 1.0)
++			low + TileGrid.size(on_y, band) - 1.0)
+ 	var held_to := _move.steps_to()
+ 	if on_y:
+ 		held_to.y = held
+@@ -1027,9 +1027,9 @@ func junction_occupied() -> Vector2i:
+ 	var half := _nose
+ 	var along := _along()
+ 	var crossing := _crossing_now
+-	var tile_along := floori((along - half) / float(Tuning.TILE_SIZE))
++	var tile_along := TileGrid.at(_vertical, along - half)
+ 	if crossing.offset_at(tile_along) < 0:
+-		tile_along = floori((along + half) / float(Tuning.TILE_SIZE))
++		tile_along = TileGrid.at(_vertical, along + half)
+ 		if crossing.offset_at(tile_along) < 0:
+ 			return Vector2i(-1, -1)
+ 	return GiveWay.junction_at(crossing.index_at(tile_along), _corridor, _vertical)
+@@ -1147,8 +1147,8 @@ func _furthest_back_towards(target: float) -> float:
+ 		if _strategy.cannot_go_on(_vertical, next):
+ 			# The edge of the last good tile on the side the car is sliding toward.
+ 			var band := tile.y if _vertical else tile.x
+-			var low := float(band * Tuning.TILE_SIZE)
+-			return low if _direction > 0.0 else low + float(Tuning.TILE_SIZE) - 1.0
++			var low := TileGrid.px(_vertical, band)
++			return low if _direction > 0.0 else low + TileGrid.size(_vertical, band) - 1.0
+ 		tile = next
+ 	return target
+ 
+@@ -1615,7 +1615,7 @@ func _enter_at_a_stretch_end() -> void:
+ 	var before := _placement_taken()
+ 	var ends: Array[Dictionary] = []
+ 	for end in _field.ends_of_the_stretch():
+-		var along := (float(end.along) + 0.5) * Tuning.TILE_SIZE
++		var along := TileGrid.mid(end.vertical, end.along)
+ 		var across := _lattice.streets(end.vertical).middle_px(end.corridor)
+ 		if beyond_every_view(Vector2(across, along) if end.vertical else Vector2(along, across)):
+ 			ends.append(end)
+@@ -1631,7 +1631,7 @@ func _enter_at_a_stretch_end() -> void:
+ 		if not _strategy.enter_at_an_end(along_tile):
+ 			continue
+ 		_cruise = _speed
+-		_set_along((along_tile + 0.5) * Tuning.TILE_SIZE)
++		_set_along(TileGrid.mid(_vertical, along_tile))
+ 		_lane_centre = _lane_centre_here()
+ 		_set_cross(_lane_centre)
+ 		_junction = -1
+diff --git a/src/crowd/walker_door_hold.gd b/src/crowd/walker_door_hold.gd
+index cf6108cf3..5e10950bb 100644
+--- a/src/crowd/walker_door_hold.gd
++++ b/src/crowd/walker_door_hold.gd
+@@ -72,7 +72,7 @@ func in_front_of(place: Vector2, forward: Vector2, vertical: bool, reach: float)
+ 	if (offset - forward * along).length() > LANE_TOLERANCE:
+ 		return INF
+ 	var across := position.x if vertical else position.y
+-	if _lattice.streets(vertical).offset_at(floori(across / float(Tuning.TILE_SIZE))) < 0:
++	if _lattice.streets(vertical).offset_at(TileGrid.at(not vertical, across)) < 0:
+ 		return INF
+ 	return along
+ 
+diff --git a/src/crowd/walker_strategy.gd b/src/crowd/walker_strategy.gd
+index b0c834f27..d42cbf214 100644
+--- a/src/crowd/walker_strategy.gd
++++ b/src/crowd/walker_strategy.gd
+@@ -281,7 +281,7 @@ func choose_lane(roll: float) -> void:
+ 		corridor = CrowdLanes.pick_corridor_in_range(_rng, _map, vertical, corridors, false)
+ 	var along: float = _mover.position.y if vertical else _mover.position.x
+ 	var offsets := CrowdLanes.walkable_offsets(_map, vertical, corridor,
+-			floori(along / float(Tuning.TILE_SIZE)))
++			TileGrid.at(vertical, along))
+ 	var lane := offsets[_rng.randi_range(0, offsets.size() - 1)]
+ 	var direction := 1.0 if _rng.randf() < 0.5 else -1.0
+ 	_lane.start_in_a_lane(vertical, corridor, lane, direction,
+@@ -294,7 +294,7 @@ func choose_lane(roll: float) -> void:
+ func lane_centre_here() -> float:
+ 	return CrowdLanes.walker_lane_centre(_lane.street(), _lane.corridor_index(), _lane.lane_index(),
+ 			CrowdLanes.walkable_offsets(_map, _lane.is_vertical(), _lane.corridor_index(),
+-			floori(_lane.position_along() / float(Tuning.TILE_SIZE))))
++			TileGrid.at(_lane.is_vertical(), _lane.position_along())))
+ 
+ ## Overrides LaneStrategy.forget_the_detour.
+ func forget_the_detour() -> void:
+@@ -718,13 +718,12 @@ const _FIGURE_NOTICE_SQUARED := SeparationPass.NOTICE_REACH * SeparationPass.NOT
+ ## put somebody 48px into the road to get out of her way, which is a pedestrian under a car.
+ func _pavement_band() -> Vector2:
+ 	var offsets := CrowdLanes.walkable_offsets(_map, _lane.is_vertical(), _lane.corridor_index(),
+-			floori(_lane.position_along() / float(Tuning.TILE_SIZE)))
++			TileGrid.at(_lane.is_vertical(), _lane.position_along()))
+ 	# A precinct has one footway and it is the whole street, so there is no far side to be on.
+ 	var footway := _footway_of(_lane.street(), offsets, _lane.lane_index())
+ 	# A footway is whole tiles, so it reaches from the low edge of its first to the high edge of its last.
+-	var tile := float(Tuning.TILE_SIZE)
+ 	return Vector2.ONE * _lane.street().start_px(_lane.corridor_index()) \
+-			+ Vector2(footway[0] * tile, (footway[footway.size() - 1] + 1) * tile)
++			+ Vector2(_lane.street().across_px(footway[0]), _lane.street().across_px(footway[footway.size() - 1] + 1))
+ 
+ ## How fast this walker is going right now as a fraction of its own pace: hurrying across in front
+ ## of her, waiting for her to pass, or simply walking. See `step_aside()`.
+@@ -751,7 +750,7 @@ var _crossing_here := -1
+ ## rather than stepping across the carriageway to do it.
+ func _consider_turning() -> void:
+ 	var along := _lane.position_along()
+-	var tile := floori(along / Tuning.TILE_SIZE)
++	var tile := TileGrid.at(_lane.is_vertical(), along)
+ 	if tile != _crossing_tile:
+ 		_crossing_tile = tile
+ 		_crossing_here = CrowdLanes.corridor_at(_lane.crossing_street(), along)
+@@ -1055,7 +1054,7 @@ func _sidewalk_after_a_turn(vertical: bool, corridor: int, direction: float) ->
+ 	var lane := CrowdLanes.nearest_sidewalk(street, corridor, cross)
+ 	if not _map.has_solid_bodies():
+ 		return lane
+-	var along_tile := floori(along / float(Tuning.TILE_SIZE))
++	var along_tile := TileGrid.at(vertical, along)
+ 	var offsets := CrowdLanes.walkable_offsets(_map, vertical, corridor, along_tile)
+ 	if not offsets.has(lane):
+ 		return lane
+@@ -1107,7 +1106,7 @@ func _stop_going_round_a_body() -> void:
+ ## its exit lane exactly, so where it may start from is the arc's own geometry rather than a band.
+ func _can_turn_here() -> bool:
+ 	var crossing := _lane.crossing_street()
+-	var offset := crossing.offset_at(floori(_lane.position_along() / float(Tuning.TILE_SIZE)))
++	var offset := crossing.offset_at(TileGrid.at(_lane.is_vertical(), _lane.position_along()))
+ 	if offset < 0:
+ 		return false
+ 	return not crossing.is_road(offset)
+diff --git a/src/day/opening_shot.gd b/src/day/opening_shot.gd
+index 27e6ac9d7..6f6b9c308 100644
+--- a/src/day/opening_shot.gd
++++ b/src/day/opening_shot.gd
+@@ -99,9 +99,9 @@ func _ready() -> void:
+ static func line_for(route: TutorialRoute, lattice: StreetLattice) -> Array[Vector2]:
+ 	var junctions := route.junctions()
+ 	var park := Rect2(lattice.block_rect(route.park_block()))
+-	var line: Array[Vector2] = [park.get_center() * Tuning.TILE_SIZE]
++	var line: Array[Vector2] = [TileGrid.rect(Rect2i(park)).get_center()]
+ 	for i in range(junctions.size() - 1, -1, -1):
+-		line.append(lattice.box_middle(junctions[i]) * Tuning.TILE_SIZE)
++		line.append(TileGrid.rect(lattice.box_rect(junctions[i])).get_center())
+ 	return line
+ 
+ ## Cuts the view from `drawing`, the current camera showing her now, to the first point of `line`
+diff --git a/src/dev/debug_layers.gd b/src/dev/debug_layers.gd
+index 07672a109..80d9c5120 100644
+--- a/src/dev/debug_layers.gd
++++ b/src/dev/debug_layers.gd
+@@ -382,7 +382,6 @@ static func _where_the_wall_starts(open: Vector2, shut: Vector2, source: Vector2
+ ## take more away. A line from the source to the outline lies inside the outline's bounds with the
+ ## source added, so where this is false no line on it can be walled and none need be asked.
+ static func _deep_ground_meets(grid: WorldMap, rect: Rect2) -> bool:
+-	var size := float(Tuning.TILE_SIZE)
+ 	var depth := minf(Tuning.THIN_WALL_SHIELD_DEPTH, Tuning.WALL_SHIELD_DEPTH)
+ 	var first := grid.world_to_tile(rect.position)
+ 	var last := grid.world_to_tile(rect.end)
+@@ -391,8 +390,8 @@ static func _deep_ground_meets(grid: WorldMap, rect: Rect2) -> bool:
+ 			var tile := Vector2i(x, y)
+ 			if grid.is_walkable(tile):
+ 				continue
+-			var low := Vector2(tile) * size
+-			var high := low + Vector2(size, size)
++			var low := grid.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).position
++			var high := grid.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).end
+ 			if grid.is_walkable(Vector2i(x - 1, y)):
+ 				low.x += depth
+ 			if grid.is_walkable(Vector2i(x + 1, y)):
+diff --git a/src/events/data/event_def.gd b/src/events/data/event_def.gd
+index 486cc982c..4a722ccd5 100644
+--- a/src/events/data/event_def.gd
++++ b/src/events/data/event_def.gd
+@@ -353,7 +353,7 @@ func on_the_street_at(at: Vector2) -> EventDef:
+ 	if not _body.spans_a_street() or not at.is_finite():
+ 		return self
+ 	var offsets := _lattice.offsets_at(
+-			Vector2i(floori(at.x / Tuning.TILE_SIZE), floori(at.y / Tuning.TILE_SIZE)))
++			TileGrid.tile(at))
+ 	if (offsets.x >= 0) == (offsets.y >= 0):
+ 		return self
+ 	var street := _lattice.streets(offsets.x >= 0)
+@@ -2114,7 +2114,7 @@ func is_heard_at_the_far_column() -> bool:
+ ## every line of hers. Measured on the narrowest street of the city, where the far column is
+ ## nearest, so a row under it is out of reach on every street.
+ func _way_across_reach_bound() -> float:
+-	return float(_lattice.narrowest_street() * Tuning.TILE_SIZE) - _lattice.sidewalk_px() - Tuning.TILE_SIZE * 0.5
++	return minf(_lattice.up().width_px() - 1.25 * _lattice.up().walk_px(), _lattice.across().width_px() - 1.25 * _lattice.across().walk_px())
+ 
+ ## How far a row denies ground: **the disc it charges for**, `obstructs_within()` wherever it has a
+ ## body, the larger of the two where both apply. A row that neither charges nor obstructs (the
+diff --git a/src/events/model/body_stance.gd b/src/events/model/body_stance.gd
+index ac96a157f..dbfe8da13 100644
+--- a/src/events/model/body_stance.gd
++++ b/src/events/model/body_stance.gd
+@@ -99,18 +99,17 @@ static func stands_without_a_map(row: EventDef, at: Vector2) -> Vector2:
+ ## came from.
+ static func _in_from_the_kerb(lattice: StreetLattice, kerb: Vector2) -> Vector2:
+ 	var offsets := lattice.offsets_at(
+-			Vector2i(floori(kerb.x / Tuning.TILE_SIZE), floori(kerb.y / Tuning.TILE_SIZE)))
++			TileGrid.tile(kerb))
+ 	if (offsets.x >= 0) == (offsets.y >= 0):
+ 		return kerb
+ 	var vertical := offsets.x >= 0
+ 	var street := lattice.streets(vertical)
+ 	var coordinate := kerb.x if vertical else kerb.y
+-	var across := (float(offsets.x if vertical else offsets.y)
+-			+ fposmod(coordinate, float(Tuning.TILE_SIZE)) / float(Tuning.TILE_SIZE))
++	var across := coordinate - street.start_px(street.index_at_px(coordinate))
+ 	var toward_the_road := Vector2.ZERO
+-	if is_equal_approx(across, float(street.road_start())):
++	if is_equal_approx(across, street.across_px(street.road_start())):
+ 		toward_the_road = Vector2.RIGHT if vertical else Vector2.DOWN
+-	elif is_equal_approx(across, float(street.road_end())):
++	elif is_equal_approx(across, street.across_px(street.road_end())):
+ 		toward_the_road = Vector2.LEFT if vertical else Vector2.UP
+ 	var sidewalk_px := 0.5 * (street.width_px() - street.road_px())
+ 	return kerb + toward_the_road * 0.5 * (street.road_px() - sidewalk_px)
+@@ -227,14 +226,15 @@ static func _centred_on_the_pavement_band(map: WorldMap, at: Vector2) -> Vector2
+ 	var offsets := map.corridor_offsets(tile)
+ 	var x_offset := offsets.x
+ 	var offset := x_offset if x_offset >= 0 else offsets.y
+-	var band_offset := map.lattice().streets(x_offset >= 0).sidewalk_middle(offset)
++	var street := map.lattice().streets(x_offset >= 0)
++	var band_offset := street.walk_px() * 0.5 if offset < street.road_start() else street.width_px() - street.walk_px() * 0.5
+ 	var across := Vector2.RIGHT if x_offset >= 0 else Vector2.DOWN
+ 	# Worked out from the coordinate, as `StreetLattice.curb_beside()` is, not from the tile: the point's
+ 	# place across the street in tiles is its tile's offset plus how far into the tile it lies, and
+ 	# it moves by what is left to the band's middle, so a point already there moves nothing.
+ 	var coordinate := at.x if x_offset >= 0 else at.y
+-	var into := float(offset) + fposmod(coordinate, float(Tuning.TILE_SIZE)) / float(Tuning.TILE_SIZE)
+-	return at + across * (band_offset - into) * Tuning.TILE_SIZE
++	var into := coordinate - street.start_px(street.index_at_px(coordinate))
++	return at + across * (band_offset - into)
+ 
+ ## **A spread's rotation is a property of the street it stands on**, not a field on the row: a
+ ## barrier that lies correctly across a north-south street lies along the kerb — parallel to the
+diff --git a/src/events/model/day_units.gd b/src/events/model/day_units.gd
+index 7adef8489..92f443de5 100644
+--- a/src/events/model/day_units.gd
++++ b/src/events/model/day_units.gd
+@@ -60,8 +60,7 @@ static func of(lattice: StreetLattice, locations: Array[Location], day_seed: int
+ 		(grouped[key] as Array[Location]).append(location)
+ 	for key in keys:
+ 		var tiles: Rect2i = kinds[key]
+-		var bounds := Rect2(Vector2(tiles.position) * Tuning.TILE_SIZE,
+-				Vector2(tiles.size) * Tuning.TILE_SIZE)
++		var bounds := TileGrid.rect(tiles)
+ 		var unit := PlacementUnit.new(key.x as PlacementGround.Kind, tiles, bounds,
+ 				grouped[key] as Array[Location], day_seed)
+ 		units._units[unit.name()] = unit
+diff --git a/src/events/model/event_scheduler.gd b/src/events/model/event_scheduler.gd
+index 25b01a0b8..29cd76495 100644
+--- a/src/events/model/event_scheduler.gd
++++ b/src/events/model/event_scheduler.gd
+@@ -518,9 +518,9 @@ static func _closes_the_band_by_its_own_placement(def: EventDef) -> bool:
+ static func _band_offset_of(pavement_side: int, band: float) -> float:
+ 	match pavement_side:
+ 		EventDef.Pavement.AT_THE_KERB:
+-			return Tuning.TILE_SIZE * 0.5
++			return band * 0.25
+ 		EventDef.Pavement.AGAINST_THE_BUILDING:
+-			return band - Tuning.TILE_SIZE * 0.5
++			return band * 0.75
+ 		_:
+ 			return band * 0.5
+ 
+diff --git a/src/events/model/walk_ground.gd b/src/events/model/walk_ground.gd
+index ecd2563c7..0c52511ad 100644
+--- a/src/events/model/walk_ground.gd
++++ b/src/events/model/walk_ground.gd
+@@ -134,8 +134,8 @@ var _stood := {}
+ func _init(map: CityMap, standing: Array[EventPlan] = [],
+ 		route: RouteSource = null) -> void:
+ 	_map = map
+-	_columns = ceili(float(map.size_in_tiles().x * Tuning.TILE_SIZE) / STEP) + 1
+-	_rows = ceili(float(map.size_in_tiles().y * Tuning.TILE_SIZE) / STEP) + 1
++	_columns = ceili(map.world_size().x / STEP) + 1
++	_rows = ceili(map.world_size().y / STEP) + 1
+ 	_fits.resize(_columns * _rows)
+ 	_tiles.resize(map.size_in_tiles().x * map.size_in_tiles().y)
+ 	for plan in standing:
+diff --git a/src/events/simulation/events_ahead.gd b/src/events/simulation/events_ahead.gd
+index 5df0123bb..508299f19 100644
+--- a/src/events/simulation/events_ahead.gd
++++ b/src/events/simulation/events_ahead.gd
+@@ -498,7 +498,7 @@ func draw_what_comes_near(at: Vector2, stream_radius: float) -> void:
+ 	if not draw:
+ 		return
+ 	var began := _now_usec()
+-	var tile := Vector2i((at / Tuning.TILE_SIZE).floor())
++	var tile := TileGrid.tile(at)
+ 	if tile != _asked_at or _still_wanted:
+ 		_asked_at = tile
+ 		_draw_what_is_wanted(draw, at, stream_radius)
+@@ -542,7 +542,7 @@ func _work_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, began: int)
+ ## **Works the units' draws ahead** (`_work_ahead()`), nearest first.
+ func _work_the_units_ahead(draw: UnitDraw, at: Vector2, stream_radius: float, began: int) -> void:
+ 	var dropped := draw.read_one_again()
+-	var tile := Vector2i((at / Tuning.TILE_SIZE).floor())
++	var tile := TileGrid.tile(at)
+ 	if _nothing_to_work_out and tile == _scanned_at and not dropped:
+ 		return
+ 	var spent := func() -> bool:
+diff --git a/src/events/simulation/pending_warning.gd b/src/events/simulation/pending_warning.gd
+index dc7e201ae..c0e52db94 100644
+--- a/src/events/simulation/pending_warning.gd
++++ b/src/events/simulation/pending_warning.gd
+@@ -304,7 +304,7 @@ static func lane_ends(map: CityMap, going: Vector2) -> Vector2:
+ 	var vertical := absf(going.y) > absf(going.x)
+ 	var size := map.size_in_tiles()
+ 	var tiles := size.y if vertical else size.x
+-	return Vector2(Tuning.TILE_SIZE * 0.5, tiles * Tuning.TILE_SIZE - Tuning.TILE_SIZE * 0.5)
++	return Vector2(Tuning.TILE_SIZE * 0.5, TileGrid.px(vertical, tiles) - Tuning.TILE_SIZE * 0.5)
+ 
+ # ------------------------------------------------------- what a caller asks ---
+ 
+diff --git a/src/events/simulation/way_on.gd b/src/events/simulation/way_on.gd
+index ddab23b2b..600b81d1a 100644
+--- a/src/events/simulation/way_on.gd
++++ b/src/events/simulation/way_on.gd
+@@ -409,7 +409,6 @@ func _stretch_round(path: PackedVector2Array, start: int, end: int, way: Vector2
+ ## the run and both swerves, is carriageway `mover` may stand on; any other run is left in the
+ ## stretch, which `_drives_clear()` then refuses.
+ func _swerves_on(from: Vector2, to: Vector2, way: Vector2, mover: Mover) -> Array[Vector2]:
+-	var tile := float(Tuning.TILE_SIZE)
+ 	var step := Vector2i(roundi(way.x), roundi(way.y))
+ 	var first := _map.world_to_tile(from)
+ 	var span := _map.world_to_tile(to) - first
+@@ -420,10 +419,11 @@ func _swerves_on(from: Vector2, to: Vector2, way: Vector2, mover: Mover) -> Arra
+ 		if not _map.in_bounds(here) or (_stands_on(here, mover) and _lane_is_open(way.y != 0.0, here)):
+ 			continue
+ 		var middle := (_map.tile_to_world(here) - from).dot(way)
+-		if not runs.is_empty() and middle - tile * 0.5 - runs[runs.size() - 1].y < 2.0 * SWERVE:
+-			runs[runs.size() - 1] = Vector2(runs[runs.size() - 1].x, middle + tile * 0.5)
++		var half := TileGrid.size(way.y != 0.0, here.y if way.y != 0.0 else here.x) * 0.5
++		if not runs.is_empty() and middle - half - runs[runs.size() - 1].y < 2.0 * SWERVE:
++			runs[runs.size() - 1] = Vector2(runs[runs.size() - 1].x, middle + half)
+ 		else:
+-			runs.append(Vector2(middle - tile * 0.5, middle + tile * 0.5))
++			runs.append(Vector2(middle - half, middle + half))
+ 	var length := from.distance_to(to)
+ 	var swerves: Array[Vector2] = []
+ 	var aside := _to_the_other_lane(from, way)
+diff --git a/src/ground_shape.gd b/src/ground_shape.gd
+index d554abfc0..17dab421b 100644
+--- a/src/ground_shape.gd
++++ b/src/ground_shape.gd
+@@ -136,19 +136,16 @@ func reach() -> float:
+ func tiles_under(at: Vector2, axis: Vector2 = Vector2.RIGHT) -> Array[Vector2i]:
+ 	var along := axis.normalized()
+ 	var core := _spine_half_extents(along)
+-	var tile := float(Tuning.TILE_SIZE)
+-	var covered: Array[Vector2i] = []
+-	covered.append(Vector2i(floori(at.x / tile), floori(at.y / tile)))
+-	var low := Vector2i(floori((at.x - core.x - _radius) / tile),
+-			floori((at.y - core.y - _radius) / tile))
+-	var high := Vector2i(floori((at.x + core.x + _radius) / tile),
+-			floori((at.y + core.y + _radius) / tile))
++	var reach := core + Vector2.ONE * _radius
++	var covered: Array[Vector2i] = [TileGrid.tile(at)]
++	var low := TileGrid.tile(at - reach)
++	var high := TileGrid.tile(at + reach)
+ 	for y in range(low.y, high.y + 1):
+ 		for x in range(low.x, high.x + 1):
+ 			var here := Vector2i(x, y)
+ 			if here == covered[0]:
+ 				continue
+-			if covers(Vector2((float(x) + 0.5) * tile, (float(y) + 0.5) * tile), at, along):
++			if distance_to_spine((TileGrid.middle(here) - at).rotated(-along.angle())) <= _radius:
+ 				covered.append(here)
+ 	return covered
+ 
+diff --git a/src/player/hints/seen_things.gd b/src/player/hints/seen_things.gd
+index e9f2a5ee7..16e76b0d9 100644
+--- a/src/player/hints/seen_things.gd
++++ b/src/player/hints/seen_things.gd
+@@ -307,10 +307,10 @@ func _is_quiet_where_her_route_turns(event: EventInstance, way: HerWay, straight
+ 	var tile := _map.world_to_tile(straight.start() if corner == Vector2.INF else corner)
+ 	var junction := _map.junction_box_at(tile)
+ 	var box := Rect2i(tile, Vector2i.ONE) if junction == NO_BOX else _map.lattice().box_rect(junction)
+-	var step := float(Tuning.TILE_SIZE) / float(BOX_SAMPLES_PER_TILE)
++	var box_px := TileGrid.rect(box)
+ 	for x in range(0, box.size.x * BOX_SAMPLES_PER_TILE + 1):
+ 		for y in range(0, box.size.y * BOX_SAMPLES_PER_TILE + 1):
+-			var point := Vector2(box.position * Tuning.TILE_SIZE) + Vector2(float(x), float(y)) * step
++			var point := box_px.position + box_px.size * Vector2(float(x) / (box.size.x * BOX_SAMPLES_PER_TILE), float(y) / (box.size.y * BOX_SAMPLES_PER_TILE))
+ 			if event.loudest_at(point) > Tuning.EXCITEMENT_DECAY_WALKING:
+ 				return false
+ 	return true
+diff --git a/src/resistance/happenings.gd b/src/resistance/happenings.gd
+index 63b08b82c..d8913544a 100644
+--- a/src/resistance/happenings.gd
++++ b/src/resistance/happenings.gd
+@@ -568,7 +568,7 @@ func _road_top() -> float:
+ 
+ ## The last y a truck's centre may stand at on the main road, half a tile in from the map's edge.
+ func _road_bottom() -> float:
+-	return _map.size_in_tiles().y * Tuning.TILE_SIZE - Tuning.TILE_SIZE * 0.5
++	return _map.world_size().y - Tuning.TILE_SIZE * 0.5
+ 
+ ## Whether a column coming `going` (1 south, -1 north) with its front truck at `place` stands in
+ ## the main road's lane, its front and its back both on the map.
+diff --git a/src/routes/park_closure.gd b/src/routes/park_closure.gd
+index 6023e569e..45ef9f22f 100644
+--- a/src/routes/park_closure.gd
++++ b/src/routes/park_closure.gd
+@@ -100,10 +100,9 @@ func _init(lattice: StreetLattice, anchor: Vector2i, calm_rect: Rect2i, strip: R
+ 	_outward = out
+ 	_joined_start = start_turns
+ 	_joined_end = end_turns
+-	var tile := float(Tuning.TILE_SIZE)
+ 	var horizontal := out.y != 0
+-	_from_along = (strip.position.x if horizontal else strip.position.y) * tile
+-	_to_along = (strip.end.x if horizontal else strip.end.y) * tile
++	_from_along = TileGrid.px(not horizontal, strip.position.x if horizontal else strip.position.y)
++	_to_along = TileGrid.px(not horizontal, strip.end.x if horizontal else strip.end.y)
+ 	if _joined_start:
+ 		_from_along = _line(calm_rect, Vector2i.LEFT if horizontal else Vector2i.UP)
+ 	if _joined_end:
+@@ -167,8 +166,7 @@ static func _any_covers(strips: Array[Rect2i], tile: Vector2i) -> bool:
+ ## The world coordinate of the fence line on `rect`'s `out` side, across that side: half a
+ ## barrier's depth inside the area's edge. A y for a north or south side, an x for a west or east.
+ static func _line(rect: Rect2i, out: Vector2i) -> float:
+-	var world := Rect2(Vector2(rect.position) * Tuning.TILE_SIZE,
+-			Vector2(rect.size) * Tuning.TILE_SIZE)
++	var world := TileGrid.rect(rect)
+ 	var inset := Tuning.CLOSURE_BARRIER_DEPTH * 0.5
+ 	if out == Vector2i.UP:
+ 		return world.position.y + inset
+diff --git a/src/routes/route_cells.gd b/src/routes/route_cells.gd
+index e7ebfffb8..8fb9572bf 100644
+--- a/src/routes/route_cells.gd
++++ b/src/routes/route_cells.gd
+@@ -91,4 +91,4 @@ func rect_of(cell: Vector2i) -> Rect2i:
+ ## The middle of `cell` on the ground, in px.
+ func middle_of(cell: Vector2i) -> Vector2:
+ 	var rect := rect_of(cell)
+-	return (Vector2(rect.position) + Vector2(rect.size) * 0.5) * Tuning.TILE_SIZE
++	return TileGrid.rect(rect).get_center()
+diff --git a/src/routes/street_spread.gd b/src/routes/street_spread.gd
+index 091e5407b..cd59547f1 100644
+--- a/src/routes/street_spread.gd
++++ b/src/routes/street_spread.gd
+@@ -44,9 +44,9 @@ static func by_reach(world: Rect2, horizontal: bool, radius_in: float) -> Array[
+ ## road.
+ static func by_bands(world: Rect2, horizontal: bool, street: StreetSection) -> Array[Vector2]:
+ 	var offsets: Array[float] = [
+-		street.sidewalk_middle(0) * Tuning.TILE_SIZE,
+-		street.middle() * Tuning.TILE_SIZE,
+-		street.sidewalk_middle(street.width() - 1) * Tuning.TILE_SIZE,
++		street.walk_px() * 0.5,
++		street.width_px() * 0.5,
++		street.width_px() - street.walk_px() * 0.5,
+ 	]
+ 	return _laid(world, horizontal, offsets)
+ 
+diff --git a/src/world/give_way.gd b/src/world/give_way.gd
+index 79973034a..e21cae636 100644
+--- a/src/world/give_way.gd
++++ b/src/world/give_way.gd
+@@ -26,7 +26,7 @@ const CAR_ZEBRA_WAIT_RADIUS := 56.0
+ ## along the axis: inside a corridor the one it is in, in the block band between two the one that
+ ## lies the way it is pointing.
+ static func box_index(crossing: StreetSection, along: float, direction: float) -> int:
+-	var along_tile := floori(along / float(Tuning.TILE_SIZE))
++	var along_tile := TileGrid.at(crossing.runs_up() == false, along)
+ 	var index := crossing.index_at(along_tile)
+ 	if crossing.offset_at(along_tile) < 0 and direction > 0.0:
+ 		index += 1
+@@ -105,11 +105,11 @@ static func zebra_edge_ahead(map: WorldMap, at: Vector2, vertical: bool, directi
+ 			run_start = along_index
+ 		# Distance along the street, not straight-line: somebody at the far kerb of a wide
+ 		# corridor is beside the crossing, not two tiles from it.
+-		if absf(waiting_along - float(along_index) * tile) > CAR_ZEBRA_WAIT_RADIUS:
++		if absf(waiting_along - TileGrid.px(vertical, along_index)) > CAR_ZEBRA_WAIT_RADIUS:
+ 			continue
+ 		# The near edge of the run: its lowest coordinate going one way and its highest going the
+ 		# other, since the scan starts at the end nearest the car.
+-		return float(run_start + (0 if direction > 0.0 else 1)) * tile
++		return TileGrid.px(vertical, run_start + (0 if direction > 0.0 else 1))
+ 	return INF
+ 
+ ## **Whether a zebra edge lies past the box ahead**: further along than the box's near edge `near`
+@@ -125,15 +125,14 @@ static func lies_past_the_box(edge: float, near: float, direction: float) -> boo
+ ## within a sight circle of the zebra: any later the nose is already in the box.
+ static func waits_past_the_box(map: WorldMap, index: int, direction: float, cross: float,
+ 		vertical: bool, her: Vector2) -> bool:
+-	var tile := float(Tuning.TILE_SIZE)
+ 	var her_along := her.y if vertical else her.x
+ 	var crossing := map.lattice().cross_streets(vertical)
+ 	var first := crossing.start_of(index) + (crossing.road_end() if direction > 0.0 else 0)
+-	var lane_index := floori(cross / tile)
++	var lane_index := TileGrid.at(not vertical, cross)
+ 	for k in map.lattice().sidewalk():
+ 		var zebra := Vector2i(lane_index, first + k) if vertical \
+ 				else Vector2i(first + k, lane_index)
+ 		if map.is_crossing(zebra) \
+-				and absf(her_along - float(first + k) * tile) <= CAR_ZEBRA_WAIT_RADIUS:
++				and absf(her_along - TileGrid.px(vertical, first + k)) <= CAR_ZEBRA_WAIT_RADIUS:
+ 			return true
+ 	return false
+diff --git a/src/world/world_map.gd b/src/world/world_map.gd
+index a34770aa7..2127ba2c7 100644
+--- a/src/world/world_map.gd
++++ b/src/world/world_map.gd
+@@ -90,25 +90,30 @@ func has_ground() -> bool:
+ ## The tile a world point is on: tiles are `Tuning.TILE_SIZE` square from the world origin in both
+ ## worlds, so this is the one conversion every reader uses.
+ static func tile_of(world_position: Vector2) -> Vector2i:
+-	return Vector2i(floori(world_position.x / Tuning.TILE_SIZE),
+-			floori(world_position.y / Tuning.TILE_SIZE))
++	return TileGrid.tile(world_position)
+ 
+ ## The centre of a tile in world space.
+ static func centre_of(tile: Vector2i) -> Vector2:
+-	return (Vector2(tile) + Vector2(0.5, 0.5)) * Tuning.TILE_SIZE
++	return TileGrid.middle(tile)
+ 
+ func world_to_tile(world_position: Vector2) -> Vector2i:
+-	return tile_of(world_position)
++	return Vector2i((world_position / 32.0).floor())
+ 
+ ## Centre of a tile in world space.
+ func tile_to_world(tile: Vector2i) -> Vector2:
+-	return centre_of(tile)
++	return (Vector2(tile) + Vector2(0.5, 0.5)) * 32.0
+ 
+ func tile_rect_to_world(rect: Rect2i) -> Rect2:
+ 	return Rect2(Vector2(rect.position) * Tuning.TILE_SIZE,
+ 			Vector2(rect.size) * Tuning.TILE_SIZE)
+ 
+ ## The map's size in tiles; zero for open ground, which has no edge.
++func _columns() -> TileGrid.Axis:
++	return TileGrid.axis(false, false)
++
++func _rows() -> TileGrid.Axis:
++	return TileGrid.axis(true, false)
++
+ func size_in_tiles() -> Vector2i:
+ 	return _size
+ 
+@@ -245,20 +250,17 @@ func _line_is_clear(from: Vector2, to: Vector2, mover: Mover, to_somebody: bool,
+ 	var leaving := today != 0 and _blocked.blocks(tile, today) and not own_tiles.has(tile)
+ 	var last := world_to_tile(to)
+ 	var delta := to - from
+-	var tile_size := float(Tuning.TILE_SIZE)
++	var gx := _columns()
++	var gy := _rows()
+ 	var step := Vector2i(int(signf(delta.x)), int(signf(delta.y)))
+ 	# The fraction of the segment at which it next crosses a vertical (x) or horizontal (y) tile
+ 	# boundary, and how much of the segment one whole tile takes on each axis.
+ 	var next_x := INF
+-	var each_x := INF
+ 	if step.x != 0:
+-		next_x = (float(tile.x + maxi(step.x, 0)) * tile_size - from.x) / delta.x
+-		each_x = tile_size / absf(delta.x)
++		next_x = (gx.px(tile.x + maxi(step.x, 0)) - from.x) / delta.x
+ 	var next_y := INF
+-	var each_y := INF
+ 	if step.y != 0:
+-		next_y = (float(tile.y + maxi(step.y, 0)) * tile_size - from.y) / delta.y
+-		each_y = tile_size / absf(delta.y)
++		next_y = (gy.px(tile.y + maxi(step.y, 0)) - from.y) / delta.y
+ 	while minf(next_x, next_y) <= 1.0:
+ 		if is_equal_approx(next_x, next_y):
+ 			for side: Vector2i in [tile + Vector2i(step.x, 0), tile + Vector2i(0, step.y)]:
+@@ -268,14 +270,14 @@ func _line_is_clear(from: Vector2, to: Vector2, mover: Mover, to_somebody: bool,
+ 						and not own_tiles.has(side) and not (to_somebody and side == last):
+ 					return false
+ 			tile += step
+-			next_x += each_x
+-			next_y += each_y
++			next_x = (gx.px(tile.x + maxi(step.x, 0)) - from.x) / delta.x
++			next_y = (gy.px(tile.y + maxi(step.y, 0)) - from.y) / delta.y
+ 		elif next_x < next_y:
+ 			tile.x += step.x
+-			next_x += each_x
++			next_x = (gx.px(tile.x + maxi(step.x, 0)) - from.x) / delta.x
+ 		else:
+ 			tile.y += step.y
+-			next_y += each_y
++			next_y = (gy.px(tile.y + maxi(step.y, 0)) - from.y) / delta.y
+ 		if not _ground_lets(tile, layers) and _ground_stops(tile, layers, from, to):
+ 			return false
+ 		if today == 0:
+@@ -326,24 +328,21 @@ func wall_between(from: Vector2, to: Vector2, depth := Tuning.WALL_SHIELD_DEPTH,
+ 		thin_depth := Tuning.THIN_WALL_SHIELD_DEPTH) -> bool:
+ 	if not has_ground():
+ 		return false
+-	var tile_size := float(Tuning.TILE_SIZE)
+-	var x := floori(from.x / tile_size)
+-	var y := floori(from.y / tile_size)
++	var gx := _columns()
++	var gy := _rows()
++	var x := gx.at(from.x)
++	var y := gy.at(from.y)
+ 	var delta := to - from
+ 	var step_x := int(signf(delta.x))
+ 	var step_y := int(signf(delta.y))
+ 	# The fraction of the segment at which it next crosses a vertical (x) or horizontal (y) tile
+ 	# boundary, and how much of the segment one whole tile takes on each axis.
+ 	var next_x := INF
+-	var each_x := INF
+ 	if step_x != 0:
+-		next_x = (float(x + maxi(step_x, 0)) * tile_size - from.x) / delta.x
+-		each_x = tile_size / absf(delta.x)
++		next_x = (gx.px(x + maxi(step_x, 0)) - from.x) / delta.x
+ 	var next_y := INF
+-	var each_y := INF
+ 	if step_y != 0:
+-		next_y = (float(y + maxi(step_y, 0)) * tile_size - from.y) / delta.y
+-		each_y = tile_size / absf(delta.y)
++		next_y = (gy.px(y + maxi(step_y, 0)) - from.y) / delta.y
+ 	while true:
+ 		if not _open(x, y) \
+ 				and _reaches_the_middle_of(Vector2i(x, y), from, delta, depth, thin_depth):
+@@ -354,15 +353,15 @@ func wall_between(from: Vector2, to: Vector2, depth := Tuning.WALL_SHIELD_DEPTH,
+ 		# segment, and the diagonal tile asked next holds that point too.
+ 		if next_x < next_y:
+ 			x += step_x
+-			next_x += each_x
++			next_x = (gx.px(x + maxi(step_x, 0)) - from.x) / delta.x
+ 		elif next_y < next_x:
+ 			y += step_y
+-			next_y += each_y
++			next_y = (gy.px(y + maxi(step_y, 0)) - from.y) / delta.y
+ 		else:
+ 			x += step_x
+ 			y += step_y
+-			next_x += each_x
+-			next_y += each_y
++			next_x = (gx.px(x + maxi(step_x, 0)) - from.x) / delta.x
++			next_y = (gy.px(y + maxi(step_y, 0)) - from.y) / delta.y
+ 	return false
+ 
+ ## Whether the segment `from + t * delta`, `t` in [0, 1], meets the part of closed tile `tile` that
+@@ -373,9 +372,8 @@ func wall_between(from: Vector2, to: Vector2, depth := Tuning.WALL_SHIELD_DEPTH,
+ ## strictly inside one of them.
+ func _reaches_the_middle_of(tile: Vector2i, from: Vector2, delta: Vector2, depth: float,
+ 		thin_depth: float) -> bool:
+-	var tile_size := float(Tuning.TILE_SIZE)
+-	var low := Vector2(tile) * tile_size
+-	var high := low + Vector2(tile_size, tile_size)
++	var low := Vector2(_columns().px(tile.x), _rows().px(tile.y))
++	var high := Vector2(_columns().px(tile.x + 1), _rows().px(tile.y + 1))
+ 	var open_west := _open(tile.x - 1, tile.y)
+ 	var open_east := _open(tile.x + 1, tile.y)
+ 	var open_north := _open(tile.x, tile.y - 1)

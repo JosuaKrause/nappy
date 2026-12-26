@@ -36,6 +36,7 @@ func run(t: TestRunner) -> void:
 	await _test_every_guarded_target_sends_a_robber_from_off_screen(t)
 	await _test_the_handover_sets_a_robber_on_her_from_off_screen(t)
 	await _test_the_van_handover_sets_a_guard_on_her_from_off_screen(t)
+	await _test_no_trap_comes_from_behind_something_shut(t)
 	await _test_a_director_handed_no_siting_sites_the_trap_on_the_maps_navigator(t)
 	await _test_a_trap_rechecks_the_camera_when_its_warning_expires(t)
 	await _test_the_robber_after_her_is_announced_before_he_can_catch_her(t)
@@ -345,10 +346,21 @@ func _test_every_guarded_target_sends_a_robber_from_off_screen(t: TestRunner) ->
 			continue
 		# A door on a facade (the burnt building's, the station's) stands on the building's own
 		# ground-floor tile, which nobody can stand on: she touches it from the sidewalk tile
-		# straight below, inside its `DOOR_REACH`.
+		# straight below, inside its `door_reach()`.
 		var her := director.contact_position()
 		if not _city.map().is_walkable(_city.map().world_to_tile(her)):
 			her += Vector2(0.0, Tuning.TILE_SIZE)
+		# A mast's foot is its pole's own ground: she touches it from the first tile beside the foot,
+		# left, right, up or down, that is open to her, as the task sends her
+		# (`ResistanceDirector._ground_beside_a_mast()`).
+		if task.target_kind == ResistanceSteps.TargetKind.MAST:
+			var siting := RunCity.spawn_siting(_city)
+			var foot := _city.map().world_to_tile(her)
+			for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var beside := _city.map().tile_to_world(foot + side)
+				if siting.allows_every(SpawnSiting.CONTACT_GROUND, siting.ask_of_ground(), beside):
+					her = beside
+					break
 		t.check(_city.map().is_walkable(_city.map().world_to_tile(her))
 				and her.distance_to(director.contact_position()) <= director.contact().touch_reach(),
 				"day %d: she stands on open ground within the touch's reach" % day)
@@ -380,8 +392,7 @@ func _test_a_dawn_guard_keeps_clear_of_where_she_steps_out(t: TestRunner) -> voi
 			continue
 		_build_the_least_in_a_new_run(t, seed_value)
 		var door := waits_at + Vector2(0.0, 245.0)
-		_least_map.lay_home(Rect2i(roundi(door.x / Tuning.TILE_SIZE - 1.0),
-				roundi((door.y - Tuning.TILE_SIZE * 0.5) / Tuning.TILE_SIZE), 2, 2))
+		_least_map.lay_home(Rect2i(_least_map.world_to_tile(door), Vector2i(2, 2)))
 		var start := _least_map.stepping_out_position()
 		t.check(waits_at.distance_to(start) <= clearance
 				and waits_at.distance_to(_least_map.doorstep_world_position())
@@ -475,7 +486,7 @@ func _check_day_nines_trap_from_where_she_is_let_out(t: TestRunner, first: Resis
 
 ## When a done task sends nobody (the director found no start for him), none of the fixed starts
 ## — just out of sight straight above, straight below, and either side along her street
-## (`_fixed_starts()`) — was legal ground whose run at her keeps out of the region's wall and doors,
+## (`_fixed_starts()`) — was legal ground whose run at her is open and keeps out of the region's wall and doors,
 ## so the director passed over none it could have taken.
 func _check_no_start_was_passed_over(t: TestRunner, her: Vector2, label: String) -> void:
 	var def := Shipped.rows().by_id("robber_giving_chase")
@@ -483,7 +494,8 @@ func _check_no_start_was_passed_over(t: TestRunner, her: Vector2, label: String)
 	var asked := siting.ask(EventFootprints.footprint_of(def), Mover.on_foot(EventInstance.FIGURE_RADIUS), her)
 	for candidate in _fixed_starts(def, her):
 		t.check(not (siting.allows(SpawnSiting.Rule.LEGAL_GROUND, asked, candidate)
-				and siting.allows(SpawnSiting.Rule.CLEAR_OF_THE_BOUNDARY, asked, candidate)),
+				and siting.allows(SpawnSiting.Rule.CLEAR_OF_THE_BOUNDARY, asked, candidate)
+				and siting.allows(SpawnSiting.Rule.CLEAR_RUN, asked, candidate)),
 				"%s: nobody is sent, and no start %v off her was passed over" % [label, candidate - her])
 
 ## The four starts `_draw_arrival_position()` tries before any drawn bearing: just out of sight
@@ -612,13 +624,7 @@ func _check_the_trap_comes_from_off_screen(t: TestRunner, her: Vector2, row_id: 
 	t.check(siting.allows(SpawnSiting.Rule.LEGAL_GROUND, asked, start),
 			"%s: on walkable ground nothing refuses" % label)
 	var clear := siting.allows(SpawnSiting.Rule.CLEAR_RUN, asked, start)
-	if not clear and not across:
-		for candidate in _fixed_starts(chaser.row(), her):
-			t.check(not (siting.allows(SpawnSiting.Rule.LEGAL_GROUND, asked, candidate)
-					and siting.allows(SpawnSiting.Rule.CLEAR_RUN, asked, candidate)
-					and siting.allows(SpawnSiting.Rule.CLEAR_OF_THE_BOUNDARY, asked, candidate)),
-					"%s: with no clear run from %s, none from %v off her either"
-					% [label, _city.map().world_to_tile(start), candidate - her])
+	t.check(clear or across, "%s: from %s his way to her is open" % [label, _city.map().world_to_tile(start)])
 	t.check(not chaser.is_waiting(), "%s: never waiting, even before his first frame" % label)
 	# The tick that made him stepped him once: that step is his first frame.
 	var closed := start.distance_to(her) - chaser.global_position.distance_to(her)
@@ -705,7 +711,8 @@ func _test_the_van_handover_sets_a_guard_on_her_from_off_screen(t: TestRunner) -
 	for attempt in 2:
 		_build_city_in_a_new_run(t)
 		var director := _director_on_the_van_perform(t)
-		var her := director.contact_position()
+		var her := _beside_the_van(director.rider())
+		t.check(her != Vector2.INF, "there is ground beside the van to hand it over from")
 		_watch_the_screen_round(director, her)
 		var player := _rig_player(t, her)
 		director.use_player(player)
@@ -718,6 +725,51 @@ func _test_the_van_handover_sets_a_guard_on_her_from_off_screen(t: TestRunner) -
 				t.close_to(start.distance_to(starts[0]), 0.0,
 						"the same handover sends him from the same place", 0.01)
 			starts.append(start)
+		player.free()
+		director.free()
+
+## Ground she can stand on against a side of `van`'s body, at the middle of that side, where she hands
+## the package over: the contact is at the middle of the van, under its body, where she never stands.
+## `Vector2.INF` when none of its four sides has walkable ground.
+func _beside_the_van(van: EventInstance) -> Vector2:
+	var box := van.solid_box()
+	var round_it := box.grow(Tuning.PLAYER_BODY_RADIUS + 2.0)
+	var middle := box.get_center()
+	for at: Vector2 in [Vector2(round_it.position.x, middle.y), Vector2(round_it.end.x, middle.y),
+			Vector2(middle.x, round_it.position.y), Vector2(middle.x, round_it.end.y)]:
+		if _city.map().is_walkable(_city.map().world_to_tile(at)):
+			return at
+	return Vector2.INF
+
+## The robber and the van's guard with something shut all round her as she hands it over: no badge and nobody, and once it
+## is open and she has walked a tile, the badge, since the trap is owed and not lost.
+func _test_no_trap_comes_from_behind_something_shut(t: TestRunner) -> void:
+	for row_id: String in ["robber_giving_chase", "van_guard_giving_chase"]:
+		_build_city_in_a_new_run(t)
+		var director := _director_on_the_yeller_perform(t) if row_id == "robber_giving_chase" \
+				else _director_on_the_van_perform(t)
+		var her := director.contact_position() if row_id == "robber_giving_chase" else _beside_the_van(director.rider())
+		_watch_the_screen_round(director, her)
+		var player := _rig_player(t, her)
+		director.use_player(player)
+		var events := RunCity.events(_city)
+		RingedIn.shut(_city.map(), her)
+		await _step_a_frame(t)
+		t.check(director.contact().is_finished(), "%s: she hands it over" % row_id)
+		t.check(_warning_for(events, row_id) == null and _live(row_id).is_empty(),
+				"%s: with every way to her shut, no badge goes up and nobody is sent" % row_id)
+		RingedIn.open(_city.map())
+		var on := her
+		for way: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+			var there := her + way * Tuning.TILE_SIZE * 2.0
+			if on == her and _city.map().passable(_city.map().world_to_tile(there), Mover.on_foot()):
+				on = there
+		var body := _her_for_the_events(_city, on)
+		events.use_player(body)
+		await _let_the_events_tick(AskedAgain.AFTER * 3.0, func(_ticks: int) -> bool:
+			return _warning_for(events, row_id) != null)
+		t.check(_warning_for(events, row_id) != null, "%s: opened, he is still owed and his badge goes up" % row_id)
+		_let_her_go(body)
 		player.free()
 		director.free()
 
@@ -853,7 +905,7 @@ func _assert_a_trap_row_is_announced_before_it_can_catch_her(t: TestRunner, id: 
 ## bare instance of `def` (`robber_giving_chase` or `van_guard_giving_chase`) created at `start`
 ## from her, the moment his warning is over, as `EventManager.spawn_warned()` creates him: already
 ## chasing. A walk is under way when he appears (the handover does not stop her); a run
-## gets up to speed at `Tuning.ACCELERATION`. `turn_to_run_after`, if given, reverses her into a run
+## gets up to speed at `Tuning.quickness()`. `turn_to_run_after`, if given, reverses her into a run
 ## away from him that many seconds after he appears. The real Baby charges this run, awake at zero
 ## excitement with no world noise or recovery; crying ends the attempt rather than counting as escape.
 ##
@@ -891,7 +943,7 @@ func _walk_the_trap(t: TestRunner, def: EventDef, start: Vector2, speed: float,
 		var wanted := speed
 		if elapsed >= turn_to_run_after:
 			wanted = -Tuning.RUN_SPEED
-		velocity = move_toward(velocity, wanted, Tuning.ACCELERATION * STEP)
+		velocity = move_toward(velocity, wanted, Tuning.quickness(Vector2(velocity, 0.0), Vector2(wanted, 0.0)) * STEP)
 		her += bearing * velocity * STEP
 		stroller.position = her
 		stroller.velocity = bearing * velocity
@@ -926,23 +978,27 @@ func _walk_the_trap(t: TestRunner, def: EventDef, start: Vector2, speed: float,
 	return result
 
 ## How many times faster than the wall clock a trap walk runs its ticks (`_walk_ticks()`), at most:
-## a slow frame runs no more than `Engine.max_physics_steps_per_frame` of them, which only slows the
+## a slow frame runs no more than `WALK_TICKS_A_FRAME` of them, which only slows the
 ## walk, never changes it.
 const WALK_SPEED_UP := 60.0
+## More than a frame of the game runs, so that a walk is over sooner.
+const WALK_TICKS_A_FRAME := 8
 
 ## Sets the engine's ticks to `STEP` of game time each, `WALK_SPEED_UP` times as many a second:
 ## `Engine.time_scale` times the tick's length is the delta every `_physics_process()` is handed.
 ## Answers what it changed, for `_give_the_ticks_back()`.
 func _walk_ticks() -> Array:
-	var held := [Engine.physics_ticks_per_second, Engine.time_scale]
+	var held := [Engine.physics_ticks_per_second, Engine.time_scale, Engine.max_physics_steps_per_frame]
 	Engine.physics_ticks_per_second = int(round(WALK_SPEED_UP / STEP))
 	Engine.time_scale = WALK_SPEED_UP
+	Engine.max_physics_steps_per_frame = WALK_TICKS_A_FRAME
 	return held
 
 ## Puts back the ticks `_walk_ticks()` changed.
 func _give_the_ticks_back(held: Array) -> void:
 	Engine.physics_ticks_per_second = held[0]
 	Engine.time_scale = held[1]
+	Engine.max_physics_steps_per_frame = held[2]
 
 ## Spawned only by the director: no day of the run, at any heat, offers the row to the scheduler's
 ## roll, its stream or its budget — `EventCatalogue.available_on()` is the pool all
@@ -964,7 +1020,7 @@ func _assert_a_trap_row_is_never_the_schedulers(t: TestRunner, id: String) -> vo
 			for def in Shipped.rows().available_on(day, heat):
 				t.check(def.id() != id,
 						"day %d at heat %d does not offer '%s'" % [day, heat, id])
-	var map := CityGenerator.generate(SEED)
+	var map := CityGenerator.generate(SEED, Lattices.game())
 	var consumed: Array[String] = []
 	var plans := GameDawn.of(DaySpec.for_day(ResistanceDirector.TRAP_FIRST_DAY),
 			_rng(ResistanceDirector.TRAP_FIRST_DAY, "events"), map).spent(consumed) \

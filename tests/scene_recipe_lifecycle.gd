@@ -1,11 +1,8 @@
 extends RefCounted
-## **The lifecycle behind `test_scene_recipe_lifecycle_trailers.gd`, `_tasks.gd` and `_scenes.gd`;
-## not a suite itself.** Boots the actual Main scene, in this process, on real frames
-## (`tests/booted_main.gd`): free input, bounded travel and escape retry must work through the same
-## world and signals as interactive play. Each suite runs the recipes whose file name begins with
-## its prefix (`PREFIX_TRAILER`, `PREFIX_TASK`) or, for the scenes suite, all the others
-## (`PREFIX_OTHER`), so no suite runs two minutes serial; the later-day boot of the power station
-## hall belongs to the scenes suite.
+## **The lifecycle behind `test_scene_recipe_lifecycle.gd`; not a suite itself.** Boots the actual
+## Main scene, in this process, on real frames (`tests/booted_main.gd`): free input, bounded travel
+## and escape retry must work through the same world and signals as interactive play, for every
+## recipe under `scene-recipes/` and, once more, for the power station hall on a later day.
 ##
 ## **What a recipe is checked for.** Booted scripted, then booted free, it starts from the same
 ## actors, day and seed (the manifest the runtime writes at `begin()`, `RecipeManifest`); booted free it starts
@@ -27,10 +24,6 @@ extends RefCounted
 
 const Boot := preload("res://tests/booted_main.gd")
 
-const PREFIX_TRAILER := "trailer-"
-const PREFIX_TASK := "task-"
-const PREFIX_OTHER := ""
-
 ## How long a walk towards a point may take before it is called blocked, how long a scene is walked
 ## towards the void's edge, and how long real input is held to move her, in seconds of game time.
 const WALK_SECONDS := 4.0
@@ -44,17 +37,11 @@ const WALK_SCALE := 2.0
 ## that the game ended, not with what status).
 var _quits: Array[int] = []
 
-## Whether `filename` belongs to the part named by `prefix`.
-static func belongs(filename: String, prefix: String) -> bool:
-	if prefix == PREFIX_OTHER:
-		return not filename.begins_with(PREFIX_TRAILER) and not filename.begins_with(PREFIX_TASK)
-	return filename.begins_with(prefix)
-
-func lifecycle(t: TestRunner, prefix: String) -> void:
+func lifecycle(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
 	var tested := 0
 	for filename in DirAccess.get_files_at("res://scene-recipes"):
-		if not filename.ends_with(".json") or not belongs(filename, prefix):
+		if not filename.ends_with(".json"):
 			continue
 		var path := "res://scene-recipes/" + filename
 		var scripted := await _scripted_boot(t, path, filename)
@@ -65,11 +52,9 @@ func lifecycle(t: TestRunner, prefix: String) -> void:
 	t.check(tested > 0, "lifecycle discovery exercises saved recipes")
 	RecipeManifest.remove(_manifest_path("scripted"))
 	RecipeManifest.remove(_manifest_path("free"))
-	if prefix != PREFIX_OTHER:
-		return
 	var stem := "user://scene_recipe_lifecycle_%d" % OS.get_process_id()
 	var later_day_path := stem + "_later_power-station-hall.json"
-	var later_day: Dictionary = SceneRecipe.load_file("res://scene-recipes/power-station-hall.json").data
+	var later_day: Dictionary = SceneRecipe.load_file("res://scene-recipes/power-station-hall.json", Lattices.game()).data
 	later_day.setup.day = 13
 	var later_day_file := FileAccess.open(later_day_path, FileAccess.WRITE)
 	later_day_file.store_string(JSON.stringify(later_day))
@@ -295,6 +280,9 @@ func _go_out_and_back(t: TestRunner, main: Node, map: CityMap, label: String) ->
 	if path.is_empty():
 		t.check(false, "%s: bounded scene has a route to its exterior" % label)
 		return false
+	# The tile she starts on is not walked to where a park's thing has its middle: she is on it already.
+	if not _she_can_stand_at_the_middle(map, path[0]):
+		path.pop_front()
 	for tile in path:
 		if not await _walk_to(t, player, map.tile_to_world(tile), label):
 			return false
@@ -371,7 +359,7 @@ func _press(direction: Vector2) -> void:
 ## loads (`SceneRecipeRuntime.load_recipe()`), and no suite here boots a draft, the one run that
 ## changes it.
 static func _authored(path: String) -> Dictionary:
-	var recipe: Dictionary = SceneRecipe.load_file(path)["data"]
+	var recipe: Dictionary = SceneRecipe.load_file(path, Lattices.game())["data"]
 	return recipe
 
 static func scene_of(main: Node) -> SceneRecipeRuntime:
@@ -380,6 +368,7 @@ static func scene_of(main: Node) -> SceneRecipeRuntime:
 			return child
 	return null
 
+## The tiles from `start` to the nearest beyond a bounded scene's ground, round whatever solid stands on the way.
 func exterior_path(map: CityMap, start: Vector2i) -> Array[Vector2i]:
 	var pending: Array[Vector2i] = [start]
 	var previous := {start: start}
@@ -395,12 +384,27 @@ func exterior_path(map: CityMap, start: Vector2i) -> Array[Vector2i]:
 			return path
 		for offset: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var next := tile + offset
-			if not previous.has(next) and map.is_open(next):
+			if not previous.has(next) and map.is_open(next) and not _is_at_a_body(map, next) \
+					and _she_can_stand_at_the_middle(map, next):
 				previous[next] = tile
 				pending.append(next)
 	return []
 
-## The open tiles from `start` to the cut-off tile (`CityMap.is_cut_off()`) nearest it through the
+## Whether nothing solid of a park reaches the middle of `tile`, which the walk out goes by: a trunk or a bench
+## is a fraction of a tile, so the map holds the tile open and she walks past beside its middle.
+static func _she_can_stand_at_the_middle(map: CityMap, tile: Vector2i) -> bool:
+	if not map.tile_at(tile) in [GameEnums.TileType.PARK, GameEnums.TileType.PLAYGROUND]:
+		return true
+	var middle := map.tile_to_world(tile)
+	var park := map.park_furniture(map.lot_holding(middle))
+	return park == null or park.solids().all(func(thing: ParkFurniture.Standing) -> bool:
+		return not thing.foot().grow(Tuning.PLAYER_BODY_RADIUS).has_point(middle))
+
+## Whether something solid stands on `tile` or ends at one beside it across the screen, where her own width does not fit.
+func _is_at_a_body(map: CityMap, tile: Vector2i) -> bool:
+	return map.is_obstructed(tile) or map.is_obstructed(tile + Vector2i.LEFT) or map.is_obstructed(tile + Vector2i.RIGHT)
+
+## The open tiles with no body on them from `start` to the cut-off tile (`CityMap.is_cut_off()`) nearest it through the
 ## stretch's own ground, the cut-off tile last; empty when none is reached.
 func path_to_the_void(map: CityMap, start: Vector2i) -> Array[Vector2i]:
 	var pending: Array[Vector2i] = [start]
@@ -420,7 +424,7 @@ func path_to_the_void(map: CityMap, start: Vector2i) -> Array[Vector2i]:
 					path.push_front(tile)
 				path.append(next)
 				return path
-			if map.in_stretch(next) and map.is_open(next):
+			if map.in_stretch(next) and map.is_open(next) and not map.is_obstructed(next):
 				previous[next] = tile
 				pending.append(next)
 	return []

@@ -1,0 +1,35 @@
+# Run on the same scratch export (main at 26f9d0cb7, Tuning.STREET_WIDTH 6 -> 7), outside the repository:
+#   tools/test.sh test_regions test_checkpoints test_resistance_reach_narrow
+
+-- test_checkpoints.gd                    55985 ms
+-- test_regions.gd                       425056 ms
+-- test_resistance_reach_narrow.gd       101815 ms
+635637 checks, 1284 failures
+
+Failures by kind (numbers collapsed to N):
+    460 FAIL  test_regions.gd: seed N day N: door (N, N, N) stands on the mouth row
+    258 FAIL  test_regions.gd: seed N day N: the wall's road body posts no guard (N)
+    258 FAIL  test_regions.gd: seed N day N: a wall crossing stands three bodies (N)
+    258 FAIL  test_regions.gd: seed N day N: a wall crossing posts four guards between its bodies (N)
+     36 FAIL  test_regions.gd: seed N day N: two huts per street door (N doors, N huts)
+      7 FAIL  test_regions.gd: seed N day N: no junction-box sidewalk tile is in reach of main-road door (N, N, N) (N)
+      2 FAIL  test_checkpoints.gd: the door's huts stand on the sidewalks either side of its carriageway
+      1 FAIL  test_resistance_reach_narrow.gd: seed N day N: step N's contact stands on reachable ground at (-N, -N)
+      1 FAIL  test_resistance_reach_narrow.gd: seed N day N: some tile of step N's target is legal, unobstructed and reachable from home (N of N)
+      1 FAIL  test_regions.gd: at least one street door's gate was measured (N)
+      1 FAIL  test_checkpoints.gd: the lowered arm of a north-south door crosses the whole carriageway (N.N..N.N over N.N..N.N)
+      1 FAIL  test_checkpoints.gd: the lowered arm of a east-west door crosses the whole carriageway (N.N..N.N over N.N..N.N)
+
+The first of each kind, as printed:
+FAIL  test_regions.gd: seed 260917 day 9: door (6, 3, 1) stands on the mouth row
+FAIL  test_regions.gd: seed 260917 day 9: the wall's road body posts no guard (2)
+FAIL  test_regions.gd: seed 260917 day 9: a wall crossing stands three bodies (4)
+FAIL  test_regions.gd: seed 260917 day 9: a wall crossing posts four guards between its bodies (8)
+FAIL  test_regions.gd: seed 260917 day 9: two huts per street door (11 doors, 33 huts)
+FAIL  test_regions.gd: seed 261054 day 10: no junction-box sidewalk tile is in reach of main-road door (4, 5, 1) (4)
+FAIL  test_checkpoints.gd: the door's huts stand on the sidewalks either side of its carriageway
+FAIL  test_resistance_reach_narrow.gd: seed 355218 day 14: step 17's contact stands on reachable ground at (-1, -1)
+FAIL  test_resistance_reach_narrow.gd: seed 355218 day 14: some tile of step 17's target is legal, unobstructed and reachable from home (0 of 2)
+FAIL  test_regions.gd: at least one street door's gate was measured (0)
+FAIL  test_checkpoints.gd: the lowered arm of a north-south door crosses the whole carriageway (947.5..1037.5 over 944.0..1040.0)
+FAIL  test_checkpoints.gd: the lowered arm of a east-west door crosses the whole carriageway (943.0..1034.0 over 944.0..1040.0)

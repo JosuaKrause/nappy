@@ -15,7 +15,7 @@ func run(t: TestRunner) -> void:
 	_test_the_answer_is_a_copy(t)
 
 func _map() -> CityMap:
-	var map := CityMap.new(Vector2i(8, 8))
+	var map := CityMap.new(Lattices.game(), Vector2i(8, 8))
 	map.mark_street_absent(ABSENT)
 	return map
 

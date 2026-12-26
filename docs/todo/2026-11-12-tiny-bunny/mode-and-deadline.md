@@ -13,9 +13,9 @@ city builds. The probe would then need a run in each mode to cover what its head
 
 **A full run does not finish inside its own deadline.** The probe stops itself after two minutes
 (`ground_frames exceeded its two-minute deadline`). One full run, by the orchestrating session before the
-one that filed this, hit that stop. It was not run again to see whether the machine's load played a part.
-A fix either cuts the work (fewer warm-up passes, fewer comparison modes per run, or a shorter
-itinerary than its `rate * 30` frames a leg) or gives the deadline the time a full run measures.
+one that filed this, hit that stop, while the probe still compared three ways of laying the ground as
+well; without them it is shorter, and is run again first. If it still hits the stop, a fix takes a shorter
+itinerary than its `rate * 30` frames a leg or gives the deadline the time a full run measures.
 
 **Deleting it instead** loses the one check of the ground's residency against real process frames
 outside `tests/test_scenery_residency.gd`. That suite hands each mode in itself

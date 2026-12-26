@@ -10,6 +10,7 @@ func run(t: TestRunner) -> void:
 	_test_everything_but_leaves_out_the_plan_being_placed(t)
 	_test_clearing_forgets_the_walk(t)
 	_test_a_point_is_clear_of_the_walk_past_each_plans_clearance(t)
+	_test_a_body_solid_on_a_rectangle_keeps_its_whole_circle_clear(t)
 	_test_the_walk_asks_only_the_plans_that_keep_ground_clear_and_keeps_up_with_the_walk(t)
 	_test_what_stands_inside_an_area(t)
 	_test_the_plans_placed_and_not_yet_spent(t)
@@ -44,7 +45,7 @@ func _test_everything_but_leaves_out_the_plan_being_placed(t: TestRunner) -> voi
 
 func _test_clearing_forgets_the_walk(t: TestRunner) -> void:
 	var walk := WalkEvents.new()
-	var draw := UnitDraw.new(DayUnits.of([] as Array[Location], 1), null,
+	var draw := UnitDraw.new(DayUnits.of(Lattices.game(), [] as Array[Location], 1), null,
 			UnitFills.new({}, 1, 1.0, RowGround.Weights.of(1, 1, 1, 1, 1), Callable()),
 			[] as Array[EventPlan], DayLocations.new())
 	walk.take([_row("busker", Vector2(64, 64))] as Array[EventPlan], CalmAreas.new(),
@@ -75,6 +76,27 @@ func _test_a_point_is_clear_of_the_walk_past_each_plans_clearance(t: TestRunner)
 	var unplaced := _row("barricade", Vector2.INF)
 	walk.take([unplaced] as Array[EventPlan])
 	t.check(walk.is_clear_at(near, her), "nor one the day never placed")
+
+## **A body solid on a rectangle keeps the whole circle round it clear too** (`EventPlan.clearance()`): a point past the
+## ground it covers and inside the circle is not clear: what shuts a street,
+## a parked vehicle and what fills a sidewalk.
+func _test_a_body_solid_on_a_rectangle_keeps_its_whole_circle_clear(t: TestRunner) -> void:
+	var her := 14.0
+	var asked := 0
+	for id: String in ["burst_water_main", "delivery_van", "market_stall", "cafe_tables"]:
+		var plan := _row(id, Vector2(320, 320))
+		t.check(plan.stands_on_its_ground(), "a %s is solid on a rectangle" % id)
+		var walk := WalkEvents.new()
+		walk.take([plan] as Array[EventPlan])
+		var reach := plan.clearance(her)
+		for toward: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
+			var point := plan.placed_at() + toward * (reach - 2.0)
+			if plan.shut_ground().is_within(point, her):
+				continue
+			asked += 1
+			t.check(not walk.is_clear_at(point, her),
+					"a point past the ground of a %s and inside the circle round it is not clear" % id)
+	t.check(asked > 0, "there were such points to ask (%d)" % asked)
 
 ## **Only the plans that keep ground clear are asked, and the ones kept follow the walk**
 ## (`is_clear_at()`): a plan placed while she walks is asked from the next question on, a new walk

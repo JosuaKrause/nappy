@@ -47,6 +47,9 @@ const STALL_FRAMES_ALLOWED := 3
 ## How far from her a taper must be for a frame he stands still to count as a stall: tapers wait for
 ## her only beside a stretch she is within reach of.
 const STALL_AWAY := Tuning.TILE_SIZE * 4.0
+## How near the last gap a taper stands still by design: he stops beside it while it is open, at the pole at the
+## end of a gap up to two stretches wide. That it closes when it is due is what holds the round itself there.
+const BESIDE_THE_GAP := Tuning.TILE_SIZE * 2.0
 ## Where in the park a busker stands for the walked-out runs, as a share of the park's size from its
 ## north-west corner, plus a pixel offset from there: the suite's own spot, and three in the park's
 ## edge rows — near the south edge (half way along, 94% down), and the middles of the east and north
@@ -148,7 +151,7 @@ func measure(t: TestRunner, seed_value: int) -> Dictionary:
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
 	var library := AtlasLibrary.new()
-	RunCity.build(city, run, CityGenerator.generate(seed_value), null, false, library)
+	RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()), null, false, library)
 	GivenRun.completed_steps(run, [])
 	GivenRun.failed_steps(run, [])
 	run.resistance().set_progress(0)
@@ -385,7 +388,7 @@ func _measure_the_gap(city: City, director: ResistanceDirector, cordon: ParkCord
 ## (the one he stands on left out, since anyone may walk off a solid he stands in), and, when
 ## `watch_stalls` (nobody in the park, so no taper waits for a person), every frame a taper's figure
 ## stood where it stood a frame before, after it had first moved and with the cordon open, while she
-## was farther than `STALL_AWAY` from him: tapers never wait for each other, so he is held up by
+## was farther than `STALL_AWAY` from him and he not `BESIDE_THE_GAP`: tapers never wait for each other, so he is held up by
 ## something he cannot get round.
 func _play(city: City, cordon: ParkCordon, her: Array, shows: Callable, walks: bool,
 		watch_stalls: bool) -> Dictionary:
@@ -421,7 +424,8 @@ func _play(city: City, cordon: ParkCordon, her: Array, shows: Callable, walks: b
 					continue
 				if not officer.global_position.is_equal_approx(before[officer]):
 					started[officer] = true
-				elif started.has(officer) and officer.global_position.distance_to(her[0]) > STALL_AWAY:
+				elif started.has(officer) and officer.global_position.distance_to(her[0]) > STALL_AWAY \
+						and officer.global_position.distance_to(gap) > BESIDE_THE_GAP:
 					stalled += 1
 	EventBus.hard_fail_triggered.disconnect(listen)
 	return {"first_seen": first_seen, "closed_at": clock if cordon.is_closed() else -1.0,

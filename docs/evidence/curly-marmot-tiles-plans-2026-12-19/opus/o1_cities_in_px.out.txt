@@ -1,0 +1,28 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+O1 map (194, 182) tiles, 6976 by 6400 px; signed 6208 by 5824 px
+O1 24 cities, 812 ms each to make
+O1 lots by rows deep: { 6: 282, 4: 919, 10: 2341, 8: 35, 5: 36, 12: 32, 3: 104, 26: 3 }; courts 65, plazas 192
+O1 calm areas a city: [8, 8, 10, 8, 9, 8, 9, 8, 8, 7, 10, 8, 7, 9, 8, 9, 8, 10, 9, 10, 9, 9, 11, 8]
+O1 calm area: 1 blocks (10, 10) tiles (320, 320) px x150
+O1 calm area: 1 blocks (27, 26) tiles (928, 880) px x23
+O1 calm area: 4 blocks (27, 26) tiles (928, 880) px x25
+O1 calm area: 2 blocks (10, 26) tiles (320, 880) px x5
+O1 calm area: 2 blocks (27, 10) tiles (928, 320) px x5
+O1 door to the nearest calm area, px: least 1588.0, median 1968.0, most 2432.0
+O1 the same at 32 a tile: least 1440.0, median 1760.0, most 2176.0
+O1 the same in tiles: least 45.0, median 55.0, most 68.0
+O1 px a tile walked, door to each calm area: least 34.3, median 35.6, most 36.4
+O1 two calm areas of one city, nearer by tiles but not by px: 2 of 801 pairs
+O1 routes a city: [15, 13, 16, 13, 16, 15, 16, 14, 14, 12, 17, 13]
+O1 a route, px: least 1120.0, median 5052.0, most 20392.0
+O1 the same at 32 a tile: least 1024.0, median 4480.0, most 18080.0
+-- o1_cities_in_px.gd                     33997 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/o1_cities_in_px.gd. Not a green build.
+
+real	0m46.203s
+user	0m43.261s
+sys	0m2.225s

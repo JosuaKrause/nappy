@@ -6,8 +6,9 @@ extends RefCounted
 ##
 ## **It is the half of `cannot_go_on()` that does not depend on who asks.** A tile is clear to a
 ## kind when the ground is street, today's closures hold nothing on it, no hold lies on its street
-## segment, and the layers that stop that kind (a walker: the soft seals and every body; a car: every
-## body, and carriageway a car may drive) hold nothing on it. For such a tile
+## segment, and the layers that stop that kind (a walker: the soft seals, every body and the sidewalk
+## lanes a body leaves her too narrow a strip on; a car: the lanes the bodies shut along its own axis,
+## and carriageway a car may drive) hold nothing on it. For such a tile
 ## `WalkerStrategy.cannot_go_on()` and `CarStrategy.cannot_go_on()` answer false for every agent
 ## whatever its lane or its door, so a scan that meets one need not ask the kind. A tile that is not
 ## clear is not answered here: the scan asks the kind, which knows the segment's door, a footway's
@@ -34,8 +35,9 @@ const _KNOWN := 128
 
 ## The layers that stop a walker, a car, and both first.
 var _closed_today := Mover.of(Mover.CLOSED)
-var _walker_today := Mover.of(Mover.CLOSED | Mover.SOFT_SEALS | Mover.BODIES)
-var _car_today := Mover.of(Mover.CLOSED | Mover.BODIES)
+var _walker_today := Mover.of(Mover.CLOSED | Mover.SOFT_SEALS | Mover.WALKER_GROUND)
+var _car_up_today := Mover.in_a_lane(true, Mover.CLOSED)
+var _car_across_today := Mover.in_a_lane(false, Mover.CLOSED)
 
 ## The map whose tiles are answered; null before the first `refresh()`.
 var _map: CityMap = null
@@ -87,11 +89,10 @@ func _work_out(index: int, tile: Vector2i) -> int:
 	if _is_street_nothing_lies_on(tile):
 		if _map.passable(tile, _walker_today):
 			bits |= WALKER
-		if _map.passable(tile, _car_today):
-			if _map.is_driveable_at(true, tile):
-				bits |= CAR_VERTICAL
-			if _map.is_driveable_at(false, tile):
-				bits |= CAR_HORIZONTAL
+		if _map.passable(tile, _car_up_today) and _map.is_driveable_at(true, tile):
+			bits |= CAR_VERTICAL
+		if _map.passable(tile, _car_across_today) and _map.is_driveable_at(false, tile):
+			bits |= CAR_HORIZONTAL
 	_bits[index] = bits
 	return bits
 

@@ -24,7 +24,7 @@ func run(t: TestRunner) -> void:
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(city_seed))
+		RunCity.build(city, run, CityGenerator.generate(city_seed, Lattices.game()))
 		var day := 1
 		var state := CityState.new()
 		state.begin_day(city.map().plans_by_block(), day)

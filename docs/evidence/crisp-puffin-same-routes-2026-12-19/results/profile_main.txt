@@ -1,0 +1,22 @@
+load 17.06
+PROFILE for_day mean 1119924 us over 50
+LAP TOTAL for_day                  1195142 us/tree         1 calls/tree
+LAP a_blocked_segments                  15 us/tree         1 calls/tree
+LAP a_grow_into                    1021898 us/tree         1 calls/tree
+LAP a_growable_areas                  6089 us/tree         1 calls/tree
+LAP a_home_street                       55 us/tree         1 calls/tree
+LAP a_lattice_grid                  166336 us/tree         1 calls/tree
+LAP b_bars_all_areas                 12226 us/tree         1 calls/tree
+LAP c_tutorial                        3221 us/tree         1 calls/tree
+LAP d_branches                     1002803 us/tree         1 calls/tree
+LAP e_trunk                           3548 us/tree         1 calls/tree
+LAP f2_reach_home                   485036 us/tree         7 calls/tree
+LAP f2_reach_nodes                   30725 us/tree         7 calls/tree
+LAP f_starts_of (incl reach)        488550 us/tree         9 calls/tree
+LAP g_walk_home                     430418 us/tree         9 calls/tree
+LAP h_shortest_home                  57913 us/tree         9 calls/tree
+LAP i_adopt                          25478 us/tree        15 calls/tree
+LAP m_end_is_clear                   26422 us/tree       337 calls/tree
+LAP t_resettle_tails                 24109 us/tree        16 calls/tree
+LAP w_ways_uncached                 237551 us/tree      5163 calls/tree
+load 20.26

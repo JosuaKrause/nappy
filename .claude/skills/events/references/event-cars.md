@@ -16,14 +16,21 @@ rather than stands.
 
 ## It gives way where the crowd's cars do
 
-This file owns the event car's give-way rule; the **crowd-traffic** skill points here. An event car
-gives way short of a zebra she is waiting at off the main road, and at a red light, so the zebra
-stays the safe way over, and **never inside a junction box**: for a zebra beyond the box it holds at
-the box's entry line, since a car standing there holds up the crossing street: the crowd's cars stop short of a standing event car in their lane (`CarStrategy.road_before_a_figure()`). **Decide that before the nose
-reaches the box**, from the box's own sight and wherever she waits along that zebra: a car that
-looks for the far zebra through the zebra's own sight circle (`Tuning.CAR_ZEBRA_SIGHT`) sees her
-standing out on its second tile only once its nose is in the box, counts itself committed, and
-stands there.
+This file owns the event car's give-way rule; the **crowd-traffic** skill points here. An event car asks what the crowd's
+cars ask (`WayPastHer`), of the way its route takes it (`EventRouteWalk.its_way()`, its corners included and straight on past
+its last known point), against the same ground of hers (`WhereSheIs.crossings()`), **once a step, at the pose before it**, and
+its warning and its strike read that answer after the step. It stands at once from any speed
+(`WayPastHer.StandsAtOnce`), so its pace is all or nothing, **but past somebody at the curb's very edge**, where a car at its
+real size keeps over inside its lane and goes by at the crowd's crawl (`EventCarBerth`), as **crowd-traffic** has it. What walks its
+route is beside the route by that much, so whatever asks where on its route it is takes it off first
+(`EventRouteWalk._on_its_route()`). It holds at a red light, and **never inside a junction box** for
+somebody it can wait for before it: it holds at the box's entry line, since a car standing there holds up the crossing street
+(the crowd's cars stop short of a standing event car in their lane, `CarStrategy.road_before_a_figure()`). **The long car** (the fire
+engine) waits at that line for the crowd's cars too, and behind them in its lane, while everybody not before it there makes way (`RoadShare`, **crowd-traffic**). One already in the
+box drives on past somebody who only stands at the curb, and stands where it is for one who steps out in front of it. **No
+branch by street, corner or distance belongs here**: a car asked about every crosswalk of its street stands blocks away for
+her, and one asked about the first corner alone stands in the box of the second. One that is leaving (`EventDeparture`) asks nothing: it
+cannot end the day.
 
 ## Seven traps
 
@@ -31,7 +38,7 @@ stands there.
   same switched-off kill as a lethal radius inside a body. The lead past the touch is what keeps it
   live.
 - **A car that has stood must not pull away into her.** It goes on standing while she is in its
-  lane within its warning, so every strike comes after `Tuning.CAR_HORN_TIME` of warning or from
+  lane within its warning, so every strike comes after a whole horn (`Tuning.car_horn_time()`) of warning or from
   her stepping into a moving car's path — the crowd car's contract, the carriageway and the horn,
   which is the one it keeps instead of a telegraph (**crowd-traffic**, "The traffic fairness
   contract").
@@ -40,7 +47,8 @@ stands there.
   its travel past a touch that counts its body and hers, reaches further than the view's half
   height up a north-south street and its half width across an east-west one — so one driving from
   its first frame strikes her inside the time it takes to walk off the road. A car that drives is made standing
-  (`EventCarDriving`), so it waits until she is out of its way, as a car that has stood does.
+  (`EventCarDriving`), so it waits until she is out of its way, as a car that has stood does. **That is asked as far
+  as its warning reaches** (`EventCarDriving._asks_its_way()`), some 570 px past the engine's nose, further than the way a give-way needs.
 - **A car that parks where it arrives must not reach past where it parks.** Its warning, strike,
   doubled caret and standing for her are stated in seconds of its travel, and the fire engine's
   route ends at its kerb, so they end at the touch it would make parked

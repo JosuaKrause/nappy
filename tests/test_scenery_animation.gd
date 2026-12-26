@@ -10,7 +10,6 @@ const PageLog := preload("res://tests/atlas_page_log.gd")
 func run(t: TestRunner) -> void:
 	await _test_roof_rotors(t)
 	_test_both_rotor_phases_share_one_registration(t)
-	await _test_event_parts(t)
 	await _test_figure_parts(t)
 
 ## A roof that is told what to stand through a recording drawer (`tests/recording_roof_drawer.gd`,
@@ -33,7 +32,7 @@ func _test_roof_rotors(t: TestRunner) -> void:
 	var drawer := RecordingRoofDrawer.new()
 	var scenery := RecordingSceneryDrawer.new()
 	drawer.real = RoofDrawer.new(atlas, scenery)
-	var building := Building.new()
+	var building := Building.new(FrontGrid.new())
 	building.equip(atlas, drawer, FrontDrawer.new(atlas))
 	building.stand_on(Rect2i(), Vector2(256, 256), building.look_variant(),
 			GameEnums.BlockPurpose.INDUSTRIAL, 64)
@@ -171,139 +170,22 @@ func _test_both_rotor_phases_share_one_registration(t: TestRunner) -> void:
 	t.check(authored.size() == 2 and authored[0] == authored[1],
 			"both rotor phases share one registration in the housing canvas")
 
-## A crash and a burst main are drawn in slices, each holding its part's scenery
-## (`SpreadLook.Slice`, `EventScenery`), so what is asked here is asked of every slice's. The
-## axis it spreads on is the street it stands on (`EastWestStreet` is one running east-west), the
-## way the game hands `setup()` a map. What each layer of the scenery stands is read off a recording
-## scenery drawer, handed to the scenery by the event's drawer (`EventSurroundings.drawer()`, as its
-## manager's spawner hands the real one) the way the real one hands its own.
-func _test_event_parts(t: TestRunner) -> void:
-	var atlas := AtlasLibrary.new()
-	atlas.acquire(&"events")
-	for id: String in ["car_accident", "burst_water_main"]:
-		for vertical: bool in [false, true]:
-			var instance := EventInstance.new()
-			var laid := RecordingSceneryDrawer.new()
-			var pictures := RecordingEventDrawer.new(atlas)
-			pictures.scenery_drawer = laid
-			instance.setup(Shipped.rows().by_id(id), Vector2.ZERO,
-					PackedVector2Array(), Vector2.RIGHT,
-					EventSurroundings.new().reading(Shipped.rows()) \
-					.on(EastWestStreet.new() if vertical else WorldMap.open_ground()) \
-						.drawn_from(atlas) \
-						.drawing_through(pictures))
-			t.add_child(instance)
-			t.check(instance.runs_vertically() == vertical, "%s stands on the axis asked for" % id)
-			# The slices go into the world on the idle frame after the instance is made.
-			await t.get_tree().process_frame
-			instance.step(instance.telegraphs_for() + 0.01)
-			var sceneries := _sceneries_of(pictures)
-			# The redraw gate is asked of a look made round a fake event of the same row on the
-			# same axis, so that animation leaving the static key alone is asked of the gate on
-			# its own: its first ask after nothing was drawn is a draw.
-			var gated := FakeEvent.new()
-			gated.vertical = vertical
-			var gate := gated.look_for(Shipped.rows().by_id(id))
-			var first_ask := gate.redraw_if_the_picture_changed()
-			# The layers are drawn on the frame after they are made.
-			await t.get_tree().process_frame
-			var moving: Array[SceneryLayer] = []
-			var still: Array[SceneryLayer] = []
-			# The instance's own process frame shows its clock's frame on every scenery, so it is
-			# held while each frame is shown in turn.
-			instance.set_process(false)
-			for scenery: EventScenery in sceneries:
-				var split: Array = await _split_by_animation(t, scenery, laid)
-				moving.append_array(split[0])
-				still.append_array(split[1])
-			instance.set_process(true)
-			t.check(sceneries.size() > 1 and not moving.is_empty(),
-					"%s/%s has independently moving detail across its slices" % [id, vertical])
-			var body := _body_of(instance)
-			var centers := _centres_of(instance)
-			t.check(body != null and instance.is_solid(), "%s/%s stands a solid body" % [id, vertical])
-			t.check(first_ask,
-					"the event's first drawn frame asks for its draw, so the gate is live for the check below")
-			var period := EventPictures.CAR_ACCIDENT_SMOKE_PERIOD if id == "car_accident" \
-					else EventPictures.BURST_MAIN_SPLASH_PERIOD
-			var before := {}
-			for layer: SceneryLayer in moving + still:
-				before[layer] = _pictures_on(laid, layer)
-			instance.step(period * 0.5)
-			gated.tick(period * 0.5, 0.0)
-			var asked := gate.redraw_if_the_picture_changed()
-			gated.free()
-			await t.get_tree().process_frame
-			for layer in moving:
-				var turned := _pictures_on(laid, layer)
-				var earlier: Array[Texture2D] = before[layer]
-				t.check(not turned.is_empty() and turned.size() == earlier.size()
-						and _all_differ(turned, earlier),
-						"the existing event clock advances each detail: every moving detail stands"
-						+ " its alternate picture once its frame flips")
-			# Nothing flips a stationary layer's frame, so each shows its first; turned to its
-			# alternate here through the call its scenery turns a moving one's with, it is drawn
-			# again with the same pictures.
-			var passes := {}
-			for layer in still:
-				passes[layer] = laid.passes_of(layer)
-				layer.show_frame_b(true)
-			await t.get_tree().process_frame
-			for layer in still:
-				var earlier: Array[Texture2D] = before[layer]
-				t.check(laid.passes_of(layer) > passes[layer]
-						and not earlier.is_empty()
-						and _pictures_on(laid, layer) == earlier,
-						"stationary surroundings have no alternate picture")
-				layer.show_frame_b(false)
-			t.check(not asked, "animation leaves the static event key alone")
-			t.check(_body_of(instance) == body and _centres_of(instance) == centers,
-					"animation preserves both collision resource and placement")
-			# Detached, it takes its slices and their scenery with it; back in the tree, it builds
-			# them again once it has settled.
-			t.remove_child(instance)
-			await t.get_tree().process_frame
-			t.check(sceneries.all(func(scenery: Variant) -> bool:
-					return not is_instance_valid(scenery)),
-					"detaching the event releases its scenery and its retained atlas regions")
-			t.add_child(instance)
-			await t.get_tree().process_frame
-			var rebound := false
-			instance.set_process(false)
-			for scenery in _sceneries_of(pictures):
-				# The look's frame is held, so its layers are drawn and their pictures read.
-				var split: Array = await _split_by_animation(t, scenery, laid)
-				var animated: Array = split[0]
-				rebound = rebound or not animated.is_empty()
-			instance.set_process(true)
-			t.check(rebound, "reentry rebinds event scenery regions")
-			var again := _sceneries_of(pictures)
-			instance.free()
-			await t.get_tree().process_frame
-			t.check(again.all(func(scenery: Variant) -> bool:
-					return not is_instance_valid(scenery)),
-					"removing an event releases its scenery")
-	atlas.release(&"events")
-
 ## A figure whose idle frame moves only part of it (the busker's strumming arm, a poster crew's
-## brush pasting at the wall it faces, a café sitter's lean) stands as layers of its own
-## (`EventScenery`) on its event, or on its table's slice for a café, in its view's mirror. What is
+## brush pasting at the wall it faces) stands as layers of its own
+## (`EventScenery`) on its event, in its view's mirror. What is
 ## held is the player's guarantee (sunny-lynx): the frame swaps the moving layers' pictures, and
-## the stationary layers, the event's own canvas and a café's slice and table are not drawn again
+## the stationary layers, the event's own canvas are not drawn again
 ## for it. Counted off each canvas's `draw` signal, which a headless run emits like any other.
 func _test_figure_parts(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
 	# The row, the heading it is sited along, the street it stands on, the period it swaps on and
-	# whether its view is the mirrored one: 1 for mirrored, 0 for not, -1 for a café, whose sitters
-	# each face their own table (`tests/test_event_views.gd` holds which way).
+	# whether its view is the mirrored one: 1 for mirrored, 0 for not.
 	var cases: Array = [
 		["busker", Vector2.RIGHT, false, EventPictures.BUSKER_STRUM_PERIOD, 0],
 		["busker", Vector2.LEFT, false, EventPictures.BUSKER_STRUM_PERIOD, 1],
 		["busker", Vector2.DOWN, false, EventPictures.BUSKER_STRUM_PERIOD, 0],
 		["poster_crew", Vector2.UP, false, EventPictures.POSTER_CREW_PASTE_PERIOD, 0],
-		["cafe_tables", Vector2.RIGHT, false, EventPictures.SITTER_IDLE_PERIOD, -1],
-		["cafe_tables", Vector2.RIGHT, true, EventPictures.SITTER_IDLE_PERIOD, -1],
 	]
 	for case: Array in cases:
 		var id: String = case[0]
@@ -330,7 +212,6 @@ func _test_figure_parts(t: TestRunner) -> void:
 		instance.step(instance.telegraphs_for() + 0.01)
 		await t.get_tree().process_frame
 		var sceneries := _sceneries_of(pictures)
-		# The busker and a crew stand one figure; a café one sitter per table.
 		t.check(not sceneries.is_empty(), "%s stands its figures as layers of their own (%d)"
 				% [what, sceneries.size()])
 		var owners: Array[CanvasItem] = [instance]
@@ -417,7 +298,7 @@ func _all_differ(a: Array[Texture2D], b: Array[Texture2D]) -> bool:
 
 ## The layers `scenery` holds as `[moving, still]`: the moving ones are the layers whose pictures
 ## its `set_frame()` turns to their alternate, read off what each stands through `laid`; the still
-## ones the rest (its contact shadow and its static spans). Each frame is shown and drawn in turn,
+## ones the rest (its static spans). Each frame is shown and drawn in turn,
 ## and the frame it showed is put back and drawn; the event's own process frame, which shows its
 ## clock's frame, is held by the caller meanwhile.
 func _split_by_animation(t: TestRunner, scenery: EventScenery, laid: RecordingSceneryDrawer) -> Array:
@@ -443,25 +324,10 @@ func _split_by_animation(t: TestRunner, scenery: EventScenery, laid: RecordingSc
 	await t.get_tree().process_frame
 	return [moving, still]
 
-## The scenery behind each slice, in the slices' order, that `pictures` was handed to build and that
-## still stands: the layers of a slice it was drawn behind.
+## Every scenery `pictures` was handed to build that still stands.
 func _sceneries_of(pictures: RecordingEventDrawer) -> Array[EventScenery]:
 	var found: Array[EventScenery] = []
 	for entry in pictures.draws:
 		if entry.kind == &"scenery" and is_instance_valid(entry.canvas):
 			found.append(entry.canvas as EventScenery)
 	return found
-
-## Where each of an instance's solid pieces stands, in world space.
-func _centres_of(instance: EventInstance) -> PackedVector2Array:
-	var centres := PackedVector2Array()
-	for piece in instance.standing_pieces():
-		centres.append(piece.center())
-	return centres
-
-## The one solid body the instance stands, or null.
-func _body_of(instance: EventInstance) -> StaticBody2D:
-	for child in instance.get_children():
-		if child is StaticBody2D:
-			return child
-	return null

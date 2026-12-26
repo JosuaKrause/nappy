@@ -27,7 +27,9 @@ var _row: EventDef
 var _center := Vector2.ZERO
 ## Whether it lies down the screen rather than across it, the street's own direction.
 var _vertical := false
-## Whether a vehicle standing still shows its side rather than its end.
+## Whether a vehicle standing still shows its side rather than its end: the moving van stands
+## along its street while the burnt car lies across it, and a junction, off-street ground or
+## open ground follows its facing.
 var _side_on := true
 ## The way it was sited facing, which a car that drives lies along and a body on a junction or on
 ## ground outside the lattice takes its side from.
@@ -37,16 +39,45 @@ var _street_spine := Vector2.RIGHT
 ## The pieces it is made of laid round the origin along its street's spine, made the first time
 ## they are asked for and kept: a body that does not drive never turns.
 var _round_the_origin: Array[StandingPiece] = []
+## What `parked_ground()` answers for a body that stands on its ground, worked out the first time it is asked for and
+## kept: a stance never changes, and every event's box is asked on every tick. No area until then.
+var _parked_ground := Rect2()
+## Where the tiles lie on the map the stance was made on, `null` for a stance made with no map, whose pieces
+## then name no tiles.
+var _grid: TileGrid
+## Where the streets lie on that map, `null` for a stance made with no map or on a map with no streets.
+var _lattice: StreetLattice
+## How far up the screen its solid body reaches past its footprint (`SidewalkStance.hidden_behind()`).
+var _hidden_behind := 0.0
+## From its middle to the middle of the row that stands on the road beside it (`row_on_the_road()`), and that row's
+## ground; `null` where there is none.
+var _to_the_row := Vector2.ZERO
+var _row_ground: GroundShape
+## Its sidewalk from the houses to the curb and as far along as the vehicle backed into the house beside it is wide
+## (`backs_in_over()`), round its middle as the origin; no area for every other body.
+var _backs_in_over := Rect2()
+
+## Whether it stands on a street with no road (`WorldMap.street_kind_at()`): false for a stance made with no map.
+var _is_paved := false
 
 ## Not asked for directly: `of()` and `of_plan()` are how a stance is made.
 func _init(row: EventDef, center: Vector2, vertical: bool, side_on: bool,
-		facing: Vector2) -> void:
+		facing: Vector2, tile_grid: TileGrid = null, street_lattice: StreetLattice = null) -> void:
+	_grid = tile_grid
+	_lattice = street_lattice
 	_row = row
 	_center = center
 	_vertical = vertical
 	_side_on = side_on
 	_facing = facing
 	_street_spine = _spine_on_its_street(row, vertical, side_on)
+	if row.body().stands_on_its_ground():
+		var on_it := _on_its_sidewalk()
+		_hidden_behind = on_it.hidden_behind() if on_it != null else 0.0
+		if on_it != null and row.body().row_on_the_road() != &"":
+			_stand_the_row_on_the_road()
+	elif not row.body().vehicles().is_empty() and row.sidewalk_lane() == EventDef.Pavement.AGAINST_THE_BUILDING:
+		_back_into_the_house()
 
 ## **How a body of `row` built at `at` and sited facing `facing` stands**: its center where
 ## the row stands it (`_stood_at()`), and, read at that point, the way its street runs
@@ -56,8 +87,25 @@ func _init(row: EventDef, center: Vector2, vertical: bool, side_on: bool,
 ## yet built, so a body moved after dawn stands where the record says it does.
 static func of(map: WorldMap, row: EventDef, at: Vector2, facing: Vector2) -> BodyStance:
 	var center := _stood_at(map, row, at)
-	return BodyStance.new(row, center, lies_vertically_at(map, center),
-			_stands_side_on(row.body(), map, center, facing), facing)
+	var stance := BodyStance.new(row, center, lies_vertically_at(map, center),
+			_stands_side_on(row.body(), map, center, facing), facing, map.grid(), map.lattice())
+	if row.body().loops_as() != &"":
+		stance._is_paved = map.street_kind_at(stance.runs_up(), map.world_to_tile(center)) == GameEnums.StreetKind.PEDESTRIAN
+	return stance
+
+## **How a body of `row` built at `at` stands, as far as the lattice says without a map**: the stance `of()` gives it on
+## a sidewalk beside a road, where every parked vehicle stands. What a plan, holding no map, reads the ground of its body
+## from (`EventPlan.shut_ground()`, `EventPlan.body_ground()`). Two bodies are read a little off: one across the mouth of
+## an alley that runs across the screen is laid along it, and one on the road stands on its tile's middle and not on its
+## lane's line, up to 16 px off.
+static func by_the_lattice(row: EventDef, at: Vector2, facing: Vector2) -> BodyStance:
+	var lattice := row.lattice()
+	var center := stands_without_a_map(row, at)
+	if row.stands_on_its_band_middle():
+		center = _across_its_sidewalk(lattice, lattice.offsets_at(lattice.grid().tile_at(at)), row, at)
+	var offsets := lattice.offsets_at(lattice.grid().tile_at(center))
+	return BodyStance.new(row, center, offsets.y >= 0 and offsets.x < 0,
+			_shows_its_side(row.body(), offsets, facing), facing, lattice.grid(), lattice)
 
 ## **How a planned body stands once it is built**: `of()` of where its plan was placed
 ## (`EventPlan.placed_at()`) and the way it is sited facing (`EventPlan.faces()`), the one
@@ -71,20 +119,70 @@ static func of_plan(map: WorldMap, plan: EventPlan) -> BodyStance:
 
 ## **Where a body of `row` built at `at` stands, as far as the lattice says without a map**: on
 ## the kerb beside its carriageway lane when the row stands at its kerb
-## (`EventDef.stands_at_its_kerb()`, the open roadblock, `CityMap.kerb_beside()`), on the middle
+## (`EventDef.stands_at_its_kerb()`, the open roadblock, `StreetLattice.curb_beside()`), on the middle
 ## of its street when the row stands there (`EventDef.stands_mid_street()`, the closing roadblock,
-## `CityMap.street_middle_beside()`), otherwise `at`. The one place that decides the kerb and the
-## street's middle: `of()` starts from it, and the plan's own reading of
+## `StreetLattice.street_middle_beside()`), across its sidewalk as the row is parked or backs into a
+## building (`EventDef.stands_by_its_lane()`, `SidewalkStance`), otherwise `at`. The one place that
+## decides these: `of()` starts from it, and the plan's own reading of
 ## where its body stands (`EventPlan.body_at()`) asks it. **A plan's own reading stays without
-## the move onto a sidewalk band's middle**: the move needs the pavement, which a plan holds no
-## map to read, keeps a body on its own sidewalk, at most half a tile across it, and the day's
+## the move onto a sidewalk band's middle**: that move needs the pavement, which a plan holds no
+## map to read (a parked vehicle is only ever put on a sidewalk beside a road, so the lattice is enough
+## for one), keeps a body on its own sidewalk, at most half a tile across it, and the day's
 ## disc readings of a plan read a sidewalk body where it was placed; the kerb changes what a band
-## covers, the street's far sidewalk, and so is read here. Where the half tile decides whether a
-## sidewalk stays walkable, a reader that holds the map asks `of_plan()` (`OneSidewalkOpenRule`).
+## covers, the street's far sidewalk, and so is read here. Where that half tile decides whether a
+## sidewalk stays walkable, a reader that holds the map asks `of_plan()` (`OneSidewalkOpenRule`,
+## `RouteSidewalkRule`).
 static func stands_without_a_map(row: EventDef, at: Vector2) -> Vector2:
 	if row.stands_mid_street():
-		return CityMap.street_middle_beside(at)
-	return CityMap.kerb_beside(at) if row.stands_at_its_kerb() else at
+		return row.lattice().street_middle_beside(at)
+	if row.stands_at_its_kerb():
+		return _in_from_the_kerb(row.lattice(), row.lattice().curb_beside(at))
+	if row.stands_by_its_lane():
+		return _across_its_sidewalk(row.lattice(), row.lattice().offsets_at(row.lattice().grid().tile_at(at)), row, at)
+	return at
+
+## **`at` moved across its sidewalk to where a body of `row` stands on it** (`SidewalkStance`), kept where it is
+## along the street; `at` itself on no one street's sidewalk (a junction box, the road, ground off the streets).
+## `offsets` is how far into its streets the tile under `at` lies.
+## Worked out from the coordinate and not from the tile, as `StreetLattice.curb_beside()` is, so a point already
+## there moves nothing.
+static func _across_its_sidewalk(lattice: StreetLattice, offsets: Vector2i, row: EventDef,
+		at: Vector2) -> Vector2:
+	if (offsets.x >= 0) == (offsets.y >= 0):
+		return at
+	var vertical := offsets.x >= 0
+	var street := lattice.streets(vertical)
+	var offset := offsets.x if vertical else offsets.y
+	if street.is_road(offset):
+		return at
+	var into := street.into_px(at.x if vertical else at.y)
+	return at + (Vector2.RIGHT if vertical else Vector2.DOWN) \
+			* (SidewalkStance.of(row, street, offset).middle_px() - into)
+
+## **A body that stands at its kerb stands half its run in from the frontage on its side**, so that
+## its band, which reaches its own sidewalk and the road (`BodySpec.Span.KERB_AND_ROAD`: half the
+## street less a sidewalk's either way), runs from the frontage to the far kerb and no further:
+## `kerb`, a point on a curb line, moved toward the road by half of what the road is wider than a
+## sidewalk. That is nothing on a street whose road is as wide as its sidewalk and puts the body
+## further into the road the wider the road is, as on the game's streets, whose roads are wider than
+## their sidewalks. A point on no curb line of one street
+## (a junction box, ground off the streets) is kept. **Asking twice gives the same point**: a point
+## so moved is still on the road, and `StreetLattice.curb_beside()` takes it back to the curb it
+## came from.
+static func _in_from_the_kerb(lattice: StreetLattice, kerb: Vector2) -> Vector2:
+	var offsets := lattice.offsets_at(lattice.grid().tile_at(kerb))
+	if (offsets.x >= 0) == (offsets.y >= 0):
+		return kerb
+	var vertical := offsets.x >= 0
+	var street := lattice.streets(vertical)
+	var coordinate := kerb.x if vertical else kerb.y
+	var across := street.into_px(coordinate)
+	var toward_the_road := Vector2.ZERO
+	if is_equal_approx(across, street.px_of(street.road_start())):
+		toward_the_road = Vector2.RIGHT if vertical else Vector2.DOWN
+	elif is_equal_approx(across, street.px_of(street.road_end())):
+		toward_the_road = Vector2.LEFT if vertical else Vector2.UP
+	return kerb + toward_the_road * 0.5 * (street.road_px() - street.sidewalk_px())
 
 # ------------------------------------------------------------------ questions ---
 
@@ -92,10 +190,10 @@ static func stands_without_a_map(row: EventDef, at: Vector2) -> Vector2:
 func row() -> EventDef:
 	return _row
 
-## Where its center stands: the build point moved to the middle of its pavement band when the
-## row is a stationary solid body that `pavement_side` does not pin to an edge and that does not
-## span the street (`EventDef.stands_on_its_band_middle()`), to the kerb beside its carriageway
-## lane for a row that stands at its kerb, and the build point itself for any other.
+## Where its center stands: the build point moved across its sidewalk to where the row stands on one
+## (`SidewalkStance`: a parked vehicle, a body nothing pins to an edge), onto the line of its lane for a body
+## in the road, to the kerb beside its carriageway lane for a row that stands at its kerb, and the build
+## point itself for any other.
 func center() -> Vector2:
 	return _center
 
@@ -106,11 +204,84 @@ func center() -> Vector2:
 func lies_vertically() -> bool:
 	return _vertical
 
-## Whether a vehicle standing still shows its side rather than its end: the moving van stands
-## along its street while the burnt car lies across it, and a junction, off-street ground or
-## open ground follows its facing.
-func stands_side_on() -> bool:
-	return _side_on
+## **Which of the four sidewalks it stands on**, for a thing that is drawn for each (`SidewalkFilling`): the upper one where
+## its middle is on no one street's sidewalk (a junction box, open ground), as that picture faces her, or the left one where
+## it faces up or down the screen there (the mouth of an alley).
+func sidewalk_place() -> SidewalkFilling.Place:
+	if _on_its_sidewalk() == null:
+		return SidewalkFilling.Place.UPPER if _side_on else SidewalkFilling.Place.LEFT
+	var offsets := _lattice.offsets_at(_grid.tile_at(_center))
+	if offsets.x >= 0:
+		return SidewalkFilling.Place.LEFT if offsets.x < _lattice.streets(true).road_start() else SidewalkFilling.Place.RIGHT
+	return SidewalkFilling.Place.UPPER if offsets.y < _lattice.streets(false).road_start() else SidewalkFilling.Place.LOWER
+
+## The picture of what fills its sidewalk there, the way it faces; null for every other body.
+func filling_picture() -> SidewalkFilling.Picture:
+	if _row.body().fills_as() == &"":
+		return null
+	return SidewalkFilling.of(_row.body().fills_as()).at(sidewalk_place(), _facing)
+
+## What it is drawn from there, for what shuts its whole street; null for every other body.
+func street_loop() -> StreetLoop.Loop:
+	if _row.body().loops_as() == &"":
+		return null
+	return StreetLoop.of(_row.body().loops_as()).on_a_street(runs_up(), _is_paved)
+
+## Whether the ground of what stands on it lies along a street running up the screen (`BodySpec.shape_on()`).
+func runs_up() -> bool:
+	return not _side_on
+
+## **The rectangle a parked vehicle, or what fills its sidewalk, keeps her off**, the strip hidden behind it included; no area for any other body.
+func parked_ground() -> Rect2:
+	if not _row.body().stands_on_its_ground():
+		return Rect2()
+	if not _parked_ground.has_area():
+		var piece := pieces()[0]
+		var half := piece.ground_shape().rect_half_extents()
+		if absf(piece.axis().y) > absf(piece.axis().x):
+			half = Vector2(half.y, half.x)
+		_parked_ground = Rect2(piece.center() - half, half * 2.0)
+	return _parked_ground
+
+## **The ground a parked vehicle covers**, round its own middle in world space, without the strip hidden behind it: its
+## footprint as seen on its street. No area for any other body.
+func footprint() -> Rect2:
+	var ground := parked_ground()
+	return ground.grow_side(SIDE_TOP, -_hidden_behind) if ground.has_area() else ground
+
+## **The ground its body covers as it is seen to stand there**: its pieces (`pieces()`), a parked vehicle without the
+## strip hidden behind it, and what stands on the road beside it. What nothing else is put down on
+## (`EventPlan.shares_ground_with()`).
+func ground_it_covers() -> ShutGround:
+	var discs: Array[Vector3] = []
+	var rects: Array[Rect2] = []
+	for piece in pieces():
+		var shape := piece.ground_shape()
+		if not shape.is_rect():
+			discs.append_array(WalkGround.Solid.new(piece.center(), shape, piece.axis()).discs())
+			continue
+		var half := shape.rect_half_extents()
+		if absf(piece.axis().y) > absf(piece.axis().x):
+			half = Vector2(half.y, half.x)
+		rects.append(Rect2(piece.center() - half, half * 2.0))
+	if _row.body().stands_on_its_ground():
+		rects[0] = footprint()
+	return ShutGround.new(discs, rects)
+
+## The sidewalk a vehicle backed into the house beside it stands across, from the houses to the curb, round its own middle
+## as the origin; no area for every other body.
+func backs_in_over() -> Rect2:
+	return _backs_in_over
+
+## The box of the row that stands on the road beside it (`BodySpec.row_on_the_road()`), round its own middle as the
+## origin; no area where there is none.
+func row_on_the_road() -> Rect2:
+	if _row_ground == null:
+		return Rect2()
+	var half := _row_ground.rect_half_extents()
+	if is_zero_approx(_to_the_row.y):
+		half = Vector2(half.y, half.x)
+	return Rect2(_to_the_row - half, half * 2.0)
 
 ## The direction its spine lies along while it heads along `heading`: the heading for a car that
 ## drives (`EventDef.drives()`; the way it is driving, turned by
@@ -151,67 +322,161 @@ func round_the_origin() -> Array[StandingPiece]:
 		_round_the_origin = _laid_out(Vector2.ZERO, _street_spine)
 	return _round_the_origin
 
+## **The sidewalk lanes it leaves her a strip too narrow to pass on**, as the tiles that name them: on the sidewalk its
+## center stands on, each lane whose line lies in a strip it leaves free narrower than she is
+## (`SidewalkStance.lanes_she_cannot_pass()`, read where across the sidewalk its center stands), in every row along the
+## street where its pieces stand on that sidewalk (`pieces()`). The crowd's walkers keep off them
+## (`ShutLanes.walkers()`), so that a walker turns round at a parked van where she has to, and does not pass behind it.
+## None where its center is on no one street's sidewalk (a junction box, a road, ground off the streets), and none for
+## a stance made with no map.
+func lanes_beside_it_she_cannot_pass() -> Array[Vector2i]:
+	var shut: Array[Vector2i] = []
+	var on_it := _on_its_sidewalk()
+	if on_it == null or on_it.lanes_she_cannot_pass().is_empty():
+		return shut
+	var lanes := on_it.lanes_she_cannot_pass()
+	var own := _grid.tile_at(_center)
+	var offsets := _lattice.offsets_at(own)
+	var vertical := offsets.x >= 0
+	var street := _lattice.streets(vertical)
+	var offset := offsets.x if vertical else offsets.y
+	var index := street.index_at(own.x if vertical else own.y)
+	var low_side := offset < street.road_start()
+	var rows: Array[int] = []
+	for piece in pieces():
+		for tile in piece.tiles():
+			var across := tile.x if vertical else tile.y
+			var on := street.offset_at(across)
+			var row := tile.y if vertical else tile.x
+			if street.index_at(across) == index and on >= 0 and not street.is_road(on) \
+					and (on < street.road_start()) == low_side and not rows.has(row):
+				rows.append(row)
+	var base := street.start_of(index)
+	for row in rows:
+		for lane in lanes:
+			shut.append(Vector2i(base + lane, row) if vertical else Vector2i(row, base + lane))
+	return shut
+
 # ---------------------------------------------------------------- private ---
+
+## Where it stands across the sidewalk under its middle, or null where that is no sidewalk of one street.
+func _on_its_sidewalk() -> SidewalkStance:
+	if _lattice == null or _grid == null:
+		return null
+	var offsets := _lattice.offsets_at(_grid.tile_at(_center))
+	if (offsets.x >= 0) == (offsets.y >= 0):
+		return null
+	var vertical := offsets.x >= 0
+	var street := _lattice.streets(vertical)
+	var offset := offsets.x if vertical else offsets.y
+	if street.is_road(offset):
+		return null
+	return SidewalkStance.standing_at(_row, street, offset, street.into_px(_center.x if vertical else _center.y))
+
+## Reads the sidewalk a vehicle with its back in the house beside it stands across, its nose at the curb. Only a street
+## running up has such a house, east or west of it (`RowGround`).
+func _back_into_the_house() -> void:
+	if _on_its_sidewalk() == null:
+		return
+	var offsets := _lattice.offsets_at(_grid.tile_at(_center))
+	if offsets.x < 0:
+		return
+	var street := _lattice.streets(true)
+	var wide := VehicleFootprint.of(_row.body().vehicles()[0]).half_width(false)
+	var low := street.sidewalk_middle_px(offsets.x) - street.sidewalk_px() * 0.5 - street.into_px(_center.x)
+	_backs_in_over = Rect2(low, -wide, street.sidewalk_px(), wide * 2.0)
+
+## Stands what the row has on the road beside it (`BodySpec.row_on_the_road()`) along the curb, on the road, beside its
+## middle.
+func _stand_the_row_on_the_road() -> void:
+	var offsets := _lattice.offsets_at(_grid.tile_at(_center))
+	var vertical := offsets.x >= 0
+	var street := _lattice.streets(vertical)
+	var is_low := (offsets.x if vertical else offsets.y) < street.road_start()
+	_row_ground = VehicleFootprint.of(_row.body().row_on_the_road()).shape(vertical)
+	var deep := _row_ground.rect_half_extents().y
+	var curb := street.px_of(street.road_start() if is_low else street.road_end())
+	var across := curb + (deep if is_low else -deep) - street.into_px(_center.x if vertical else _center.y)
+	_to_the_row = Vector2(across, 0.0) if vertical else Vector2(0.0, across)
 
 ## The pieces of its body each offset along its street's axis from `center`, their spines along
 ## `spine`.
 func _laid_out(center: Vector2, spine: Vector2) -> Array[StandingPiece]:
 	var laid: Array[StandingPiece] = []
+	if _row.body().stands_on_its_ground():
+		var ground := _row.body().shape_on(not _side_on)
+		if _hidden_behind > 0.0:
+			ground = GroundShape.rect(ground.rect_half_extents() + Vector2(0.0, _hidden_behind * 0.5))
+		laid.append(StandingPiece.new(center + Vector2.UP * _hidden_behind * 0.5, ground, spine, _grid))
+		if _row_ground != null:
+			laid.append(StandingPiece.new(center + _to_the_row, _row_ground, spine, _grid).leaves_its_lane_open())
+		return laid
+	if _backs_in_over.has_area():
+		# What is behind the wall's line is in the house, which is solid itself.
+		laid.append(StandingPiece.new(center + _backs_in_over.get_center(),
+				GroundShape.rect(_backs_in_over.size * 0.5), Vector2.RIGHT, _grid))
+		return laid
+	if _row.body().is_one_of_a_row():
+		# A wreck is seen from an end on both kinds of street, beside the next one from house to house.
+		laid.append(StandingPiece.new(center, VehicleFootprint.of(_row.body().vehicles()[0]).shape(true),
+				Vector2.DOWN, _grid))
+		return laid
+	if _row.drives_at_its_real_size():
+		laid.append(StandingPiece.new(center, _row.ground_shape_along(spine), spine, _grid))
+		return laid
 	for piece in _row.body().pieces():
-		var offset := piece.offset_for(_vertical)
-		laid.append(StandingPiece.new(
-				center + (Vector2(0.0, offset) if _vertical else Vector2(offset, 0.0)),
-				piece.ground_shape(), spine))
+		laid.append(_standing(piece, center, spine))
+	for somebody in _row.body().people_beside():
+		laid.append(_standing(somebody, center, spine))
 	return laid
 
-## Where a body of `row` built at `at` stands: `at` moved to the middle of its pavement band
-## (`_centred_on_the_pavement_band()`) when the row stands on its band's middle, otherwise where
-## the lattice puts it (`stands_without_a_map()`).
-static func _stood_at(map: WorldMap, row: EventDef, at: Vector2) -> Vector2:
-	if row.stands_on_its_band_middle():
-		return _centred_on_the_pavement_band(map, at)
-	return stands_without_a_map(row, at)
+## `piece` of a body whose middle is `center`, as it lies on the kind of street the body stands on: a spread lies across
+## its street, so one that lies down the screen (`lies_vertically()`) is on a street running across it.
+func _standing(piece: BodyPiece, center: Vector2, spine: Vector2) -> StandingPiece:
+	return StandingPiece.new(center + piece.middle_on(not _vertical), piece.shape_on(not _vertical),
+			spine if piece.lies_as_its_street() else Vector2.RIGHT, _grid)
 
-## **A pavement is one piece of walkable ground, not two lanes a body has to fit inside one of.**
-## `EventScheduler` places a stationary body at `map.tile_to_world(tile)` — the centre of whichever
-## of the pavement's two lanes the scheduler happened to choose, 16px from that lane's own edge and
-## 48px from the far one — so a body sized against the *pavement* rather than the *lane* overhangs
-## by exactly the asymmetry between those two numbers (PLAYTEST-19).
+## Where a body of `row` built at `at` stands: for a row that stands on its band's middle
+## (`EventDef.stands_on_its_band_middle()`) across the sidewalk it is on, or on its lane's line where it is
+## in the road; otherwise where the lattice puts it (`stands_without_a_map()`).
 ##
-## The remedy is the position, not a smaller radius: this shifts a stationary, unpinned body from
-## the lane tile the scheduler chose to the middle of the two-lane band it belongs to, so a body may
-## be up to the full `SIDEWALK_WIDTH * TILE_SIZE` (64px) wide and exactly fill the pavement.
-##
-## **Exempt: anything `pavement_side` pins to an edge on purpose.** `delivery_van` belongs at the
-## kerb and `reversing_lorry` belongs against the building — re-centring either would undo the one
-## thing `pavement_side` exists to do. Both stay exactly where `PlanBuilder.build()`
-## put them, still measured against the same 64px band: a kerbed `VEHICLE_BODY` (44px) leaves a
-## 26px gap to the frontage, narrower than the 28px pram, which is how `docs/EVENTS.md`'s
-## `delivery_van` row reads that placement — a **wall** by physical fit, so a van at the kerb is
-## *also* "no line to walk," on purpose.
-static func _centred_on_the_pavement_band(map: WorldMap, at: Vector2) -> Vector2:
+## **A pavement is one piece of walkable ground, not two lanes a body has to fit inside one of.** A planner places a
+## body on the middle of one of the sidewalk's tiles, so a body sized against the sidewalk would overhang by what
+## lies between that tile's middle and the sidewalk's (PLAYTEST-19). The remedy is the position, not a smaller
+## radius, so a body may be as wide as its sidewalk and exactly fill it.
+static func _stood_at(map: WorldMap, row: EventDef, at: Vector2) -> Vector2:
+	if not row.stands_on_its_band_middle():
+		return stands_without_a_map(row, at)
 	var tile := map.world_to_tile(at)
-	if map.pavement_inward(tile) == Vector2i.ZERO:
-		# Not a pavement tile at all, or a junction belonging to both corridors at once — nothing
-		# here has one band to be centred on.
+	if map.pavement_inward(tile) != Vector2i.ZERO:
+		return _across_its_sidewalk(map.lattice(), map.corridor_offsets(tile), row, at)
+	# Not a pavement tile, or a junction belonging to both corridors at once, where nothing has one band to be centred
+	# on.
+	return _on_its_lane(map, at) if map.has_street_lattice() and map.is_carriageway(tile) else at
+
+## **`at` moved across its road onto the line of the lane it is in** (`StreetLane.line()`), where a car's own middle
+## runs: on a road wider than two tiles the tile at the curb has its middle nearer the curb than that. `at` itself in a
+## junction box and on a tile that names no lane, the middle one of three, and where `at` is not the middle of its tile:
+## a body is put on a tile or on a place of its own, and a door's boom on the middle of its road is the second.
+static func _on_its_lane(map: WorldMap, at: Vector2) -> Vector2:
+	var offsets := map.corridor_offsets(map.world_to_tile(at))
+	if (offsets.x >= 0) == (offsets.y >= 0):
 		return at
-	var offsets := map.corridor_offsets(tile)
-	var x_offset := offsets.x
-	var offset := x_offset if x_offset >= 0 else offsets.y
-	var band_offset := Tuning.SIDEWALK_WIDTH * 0.5 if offset < Tuning.SIDEWALK_WIDTH \
-			else float(Tuning.STREET_WIDTH) - Tuning.SIDEWALK_WIDTH * 0.5
-	var across := Vector2.RIGHT if x_offset >= 0 else Vector2.DOWN
-	# Worked out from the coordinate, as `CityMap.kerb_beside()` is, not from the tile: the point's
-	# place across the street in tiles is its tile's offset plus how far into the tile it lies, and
-	# it moves by what is left to the band's middle, so a point already there moves nothing.
-	var coordinate := at.x if x_offset >= 0 else at.y
-	var into := float(offset) + fposmod(coordinate, float(Tuning.TILE_SIZE)) / float(Tuning.TILE_SIZE)
-	return at + across * (band_offset - into) * Tuning.TILE_SIZE
+	var vertical := offsets.x >= 0
+	var street := map.lattice().streets(vertical)
+	var offset := offsets.x if vertical else offsets.y
+	var lane := street.lane(offset)
+	if lane == null or not lane.is_road():
+		return at
+	var across := street.into_px(at.x if vertical else at.y)
+	if not is_equal_approx(across, (street.px_of(offset) + street.px_of(offset + 1)) * 0.5):
+		return at
+	return at + (Vector2.RIGHT if vertical else Vector2.DOWN) * (lane.line() - across)
 
 ## **A spread's rotation is a property of the street it stands on**, not a field on the row: a
 ## barrier that lies correctly across a north-south street lies along the kerb — parallel to the
 ## traffic, blocking nothing — on an east-west one, unless the direction it spreads in changes with
-## the street. `CityMap.corridor_offset` answers which axis a tile's corridor runs on without
+## the street. `StreetLattice.offsets_at()` answers which axis a tile's corridor runs on without
 ## caring what the tile's *type* is, so a `ROAD` tile (`checkpoint`, a barricade seal across a
 ## street) is asked exactly the way a `SIDEWALK` tile is, with no second lookup for either
 ## (`WorldMap.corridor_offsets()`).
@@ -239,7 +504,10 @@ static func lies_vertically_at(map: WorldMap, at: Vector2) -> bool:
 ## supplies the coherent default: for a boom, whose facing is its street's along-axis, that lays the
 ## arm along the road, which is why a boom stands only on a street.
 static func _stands_side_on(body: BodySpec, map: WorldMap, at: Vector2, face: Vector2) -> bool:
-	var offsets := map.corridor_offsets(map.world_to_tile(at))
+	return _shows_its_side(body, map.corridor_offsets(map.world_to_tile(at)), face)
+
+## The same of a point `offsets` into its streets.
+static func _shows_its_side(body: BodySpec, offsets: Vector2i, face: Vector2) -> bool:
 	var on_a_north_south_street := offsets.x >= 0
 	var on_an_east_west_street := offsets.y >= 0
 	if on_a_north_south_street != on_an_east_west_street:

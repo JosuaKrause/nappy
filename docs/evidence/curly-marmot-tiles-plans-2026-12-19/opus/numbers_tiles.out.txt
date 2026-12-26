@@ -1,0 +1,66 @@
+== today: street across 192 high, street up 192 wide; map 5120 by 5120 px, 160 by 160 tiles
+  period along a street across 448 px 4.87 s (x1.00), up 448 px 4.87 s (x1.00), mean 448 (x1.00); px a tile 32.0 and 32.0
+  crossing a road 0.70 s across, 0.70 s up; from sidewalk middle to middle 1.39 s, 1.39 s (128, 128 px)
+  calm x21 at 0.42: 8.82/s, zone 704x704 fills in 11.3 s against 10.8 across: laps zone 1.05, block 1.44, strip 1.05
+  calm x17 at 0.42: 7.14/s, zone 704x704 fills in 14.0 s against 10.8 across: laps zone 1.29, block 1.78, strip 1.29
+  calm x16 at 0.42: 6.72/s, zone 704x704 fills in 14.9 s against 10.8 across: laps zone 1.38, block 1.89, strip 1.38
+  calm x15.5 at 0.42: 6.51/s, zone 704x704 fills in 15.4 s against 10.8 across: laps zone 1.42, block 1.95, strip 1.42
+  a period of quiet street gives back, at a fall of 6.0 / 5.4 / 5.0 / 4.8 less the floor of 2.2: 18.5 / 15.6 / 13.6 / 12.7
+  street in the crowd's box of 1,600 px: 11429 px (x1.00): walkers [200, 150, 42, 70]
+  lights, wave of 3, amber 2.0: cycle 17.1 s, main green 8.1 s (47%), her longest wait 10.1 s = 2.1 periods
+  lights, wave of 3, amber 2.3: cycle 17.1 s, main green 7.5 s (44%), her longest wait 9.8 s = 2.0 periods
+  lights, wave of 2, amber 2.3: cycle 11.4 s, main green 1.8 s (16%), her longest wait 4.1 s = 0.8 periods
+  horn on a road across of 64: 1.39 s asked (twice the walk over it); watch at 185 px/s and a half-length of 44: 301 px
+  horn on a road up of 64: 1.39 s asked (twice the walk over it); watch at 185 px/s and a half-length of 44: 301 px
+  amber: the junction box along the main road is 192 px: 1.90 s
+  dog walker: 30 tiles cover 2.14 periods, 36 cover 2.57;  police patrol: 40 tiles cover 2.86 periods, 48 cover 3.43;  unmarked van, army column: 50 tiles cover 3.57 periods, 60 cover 4.29;  no length written: 24 tiles cover 1.71 periods, 28 cover 2.00;  least walk to a park: 30 tiles cover 2.14 periods, 36 cover 2.57;  crossing looked for: 10 tiles cover 0.71 periods, 12 cover 0.86;
+  real-size cars in a lane: 4.4 over a period across, 6.3 up
+  the screen is 360 high: from her sidewalk's middle the far sidewalk's outer edge is 160 px off, 180 are shown; camera holding the whole street stands at least 12 px over its lower edge (over 27.5 to clear the meter bars); its far road edge at least 0, half its far sidewalk 0; thumbs allow 23.5 today, 63.5 with the lower rings
+== signed: street across 192 high, street up 224 wide; map 6208 by 5824 px, 194 by 182 tiles
+  period along a street across 544 px 5.91 s (x1.21), up 512 px 5.57 s (x1.14), mean 528 (x1.18); px a tile 32.0 and 32.0
+  crossing a road 0.70 s across, 1.04 s up; from sidewalk middle to middle 1.39 s, 1.74 s (128, 160 px)
+  calm x21 at 0.42: 8.82/s, zone 864x832 fills in 11.3 s against 13.0 across: laps zone 0.87, block 1.15, strip 0.85
+  calm x17 at 0.42: 7.14/s, zone 864x832 fills in 14.0 s against 13.0 across: laps zone 1.07, block 1.42, strip 1.05
+  calm x16 at 0.42: 6.72/s, zone 864x832 fills in 14.9 s against 13.0 across: laps zone 1.14, block 1.51, strip 1.12
+  calm x15.5 at 0.42: 6.51/s, zone 864x832 fills in 15.4 s against 13.0 across: laps zone 1.18, block 1.56, strip 1.16
+  a period of quiet street gives back, at a fall of 6.0 / 5.4 / 5.0 / 4.8 less the floor of 2.2: 21.8 / 18.4 / 16.1 / 14.9
+  street in the crowd's box of 1,600 px: 9706 px (x0.85): walkers [170, 127, 36, 59]
+  lights, wave of 3, amber 2.0: cycle 19.5 s, main green 10.5 s (54%), her longest wait 12.5 s = 2.2 periods
+  lights, wave of 3, amber 2.3: cycle 19.5 s, main green 9.9 s (51%), her longest wait 12.2 s = 2.2 periods
+  lights, wave of 2, amber 2.3: cycle 13.0 s, main green 3.4 s (26%), her longest wait 5.7 s = 1.0 periods
+  horn on a road across of 64: 1.39 s asked (twice the walk over it); watch at 185 px/s and a half-length of 44: 301 px
+  horn on a road up of 96: 2.09 s asked (twice the walk over it); watch at 185 px/s and a half-length of 44: 430 px
+  amber: the junction box along the main road is 192 px: 1.90 s
+  dog walker: 30 tiles cover 1.82 periods, 36 cover 2.18;  police patrol: 40 tiles cover 2.42 periods, 48 cover 2.91;  unmarked van, army column: 50 tiles cover 3.03 periods, 60 cover 3.64;  no length written: 24 tiles cover 1.45 periods, 28 cover 1.70;  least walk to a park: 30 tiles cover 1.82 periods, 36 cover 2.18;  crossing looked for: 10 tiles cover 0.61 periods, 12 cover 0.73;
+  real-size cars in a lane: 5.3 over a period across, 7.2 up
+  the screen is 360 high: from her sidewalk's middle the far sidewalk's outer edge is 160 px off, 180 are shown; camera holding the whole street stands at least 12 px over its lower edge (over 27.5 to clear the meter bars); its far road edge at least 0, half its far sidewalk 0; thumbs allow 23.5 today, 63.5 with the lower rings
+== these: street across 240 high, street up 288 wide; map 6976 by 6400 px, 194 by 182 tiles
+  period along a street across 608 px 6.61 s (x1.36), up 560 px 6.09 s (x1.25), mean 584 (x1.30); px a tile 35.8 and 35.0
+  crossing a road 1.04 s across, 1.39 s up; from sidewalk middle to middle 1.83 s, 2.26 s (168, 208 px)
+  calm x21 at 0.42: 8.82/s, zone 928x880 fills in 11.3 s against 13.9 across: laps zone 0.82, block 1.15, strip 0.79
+  calm x17 at 0.42: 7.14/s, zone 928x880 fills in 14.0 s against 13.9 across: laps zone 1.01, block 1.42, strip 0.98
+  calm x16 at 0.42: 6.72/s, zone 928x880 fills in 14.9 s against 13.9 across: laps zone 1.07, block 1.51, strip 1.04
+  calm x15.5 at 0.42: 6.51/s, zone 928x880 fills in 15.4 s against 13.9 across: laps zone 1.11, block 1.56, strip 1.08
+  a period of quiet street gives back, at a fall of 6.0 / 5.4 / 5.0 / 4.8 less the floor of 2.2: 24.1 / 20.3 / 17.8 / 16.5
+  street in the crowd's box of 1,600 px: 8782 px (x0.77): walkers [154, 115, 32, 54]
+  lights, wave of 3, amber 2.0: cycle 21.3 s, main green 12.3 s (58%), her longest wait 14.3 s = 2.4 periods
+  lights, wave of 3, amber 2.3: cycle 21.3 s, main green 11.7 s (55%), her longest wait 14.0 s = 2.3 periods
+  lights, wave of 2, amber 2.3: cycle 14.2 s, main green 4.6 s (32%), her longest wait 6.9 s = 1.1 periods
+  horn on a road across of 96: 2.09 s asked (twice the walk over it); watch at 185 px/s and a half-length of 44: 430 px
+  horn on a road up of 128: 2.78 s asked (twice the walk over it); watch at 185 px/s and a half-length of 44: 559 px
+  amber: the junction box along the main road is 240 px: 2.16 s
+  dog walker: 30 tiles cover 1.82 periods, 36 cover 2.18;  police patrol: 40 tiles cover 2.42 periods, 48 cover 2.91;  unmarked van, army column: 50 tiles cover 3.03 periods, 60 cover 3.64;  no length written: 24 tiles cover 1.45 periods, 28 cover 1.70;  least walk to a park: 30 tiles cover 1.82 periods, 36 cover 2.18;  crossing looked for: 10 tiles cover 0.61 periods, 12 cover 0.73;
+  real-size cars in a lane: 5.9 over a period across, 7.9 up
+  the screen is 360 high: from her sidewalk's middle the far sidewalk's outer edge is 204 px off, 180 are shown; camera holding the whole street stands at least 60 px over its lower edge (over 75.5 to clear the meter bars); its far road edge at least 0, half its far sidewalk 24; thumbs allow 23.5 today, 63.5 with the lower rings
+
+== parked vehicles, px free up the screen (behind) / in front on a street across of 72; each side on a street up of 80; a corner left when centered on the tile beside a box
+  car, 3.5 m                                          30.0 deep: 27 /  15.0; centered  21.0 /  21.0; up  16.6 /  16.6; corner left  51.8 of 80,  59.5 of 72
+  car, 4.5 m                                          30.0 deep: 27 /  15.0; centered  21.0 /  21.0; up  16.6 /  16.6; corner left  39.8 of 80,  51.8 of 72
+  delivery van, the player's                          35.4 deep: 27 /   9.6; centered  18.3 /  18.3; up  12.5 /  12.5; corner left  26.0 of 80,  43.0 of 72
+  ice cream truck                                     31.8 deep: 27 /  13.2; centered  20.1 /  20.1; up  15.3 /  15.3; corner left  53.5 of 80,  60.6 of 72
+  repair van                                          32.3 deep: 27 /  12.7; centered  19.9 /  19.9; up  14.9 /  14.9; corner left  51.4 of 80,  59.3 of 72
+  repair van, hole behind it                          32.3 deep: 27 /  12.7; centered  19.9 /  19.9; up  14.9 /  14.9; corner left  35.4 of 80,  49.0 of 72
+  fire truck                                          34.2 deep: 27 /  10.8; centered  18.9 /  18.9; up  13.4 /  13.4; corner left  40.4 of 80,  52.2 of 72
+  riot van                                            38.0 deep: 27 /   7.0; centered  17.0 /  17.0; up  10.5 /  10.5; corner left  48.5 of 80,  57.5 of 72
+  wreck lying across, street across; along, street up  56.9 deep: 27 / -11.9; centered   7.5 /   7.5; up  16.6 /  16.6; corner left  72.7 of 80,  73.0 of 72
+  the rule holds (front under 28 and not over the curb) for depths of 17 to 45 px

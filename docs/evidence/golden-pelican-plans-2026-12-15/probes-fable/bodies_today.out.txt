@@ -1,0 +1,60 @@
+atlases: baking (png mode) -- no bake manifest: nothing has been baked yet
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+bake_atlases: buildings          82 members  390x608  extrude padding  87% fill
+bake_atlases: crowd             198 members  508x534  transparent padding  95% fill
+bake_atlases: decoration         17 members  190x220  transparent padding  73% fill
+bake_atlases: events            841 members  1357x1449  transparent padding  95% fill
+bake_atlases: father             30 members  168x242  transparent padding  96% fill
+bake_atlases: ground             42 members  206x240  extrude padding  98% fill
+bake_atlases: interior           33 members  428x326  extrude padding  96% fill
+bake_atlases: mother             30 members  168x242  transparent padding  96% fill
+bake_atlases: shadows           361 members  722x841  transparent padding  95% fill
+bake_atlases: street_kit         26 members  534x392  transparent padding  85% fill
+bake_atlases: stroller            5 members  104x66  transparent padding  83% fill
+bake_atlases: ui                 22 members  522x310  transparent padding  96% fill
+bake_atlases: 1687 regions over 12 pages in png mode, 24865 ms
+The rules for an atlas page: .claude/skills/illustrated-png/SKILL.md
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BT id | look | shape | reach | lies | side | ground | spans | drives | role | EW curb/house | NS curb/house
+BT cafe_tables | CAFE | point r24 | 24 | SPREAD | ANY | [1] | false | false | WALL | 8/8 (covers 48) | 8/8 (covers 48)
+BT delivery_van | DELIVERY_VAN | point r22 | 22 | AS_IT_FACES | AT_THE_KERB | [1] | false | false | WALL | -6/26 (covers 44) | -6/26 (covers 44)
+BT busker | BUSKER | point r11 | 11 | AS_IT_FACES | ANY | [4, 5] | false | false | FRICTION | 21/21 (covers 22) | 21/21 (covers 22)
+BT construction | ROADWORKS | segment 8+r24 | 32 | SPREAD | ANY | [1] | false | false | WALL | 0/0 (covers 64) | 0/0 (covers 64)
+BT repair_van | REPAIR_VAN | point r24 | 24 | AS_IT_FACES | AT_THE_KERB | [1] | false | false | WALL | -8/24 (covers 48) | -8/24 (covers 48)
+BT market_stall | STALL | segment 4+r24 | 28 | SPREAD | ANY | [1, 5] | false | false | WALL | 4/4 (covers 56) | 4/4 (covers 56)
+BT leaf_blower | LEAF_BLOWER | point r11 | 11 | AS_IT_FACES | ANY | [1, 4, 5] | false | false | WALL | 21/21 (covers 22) | 21/21 (covers 22)
+BT ice_cream_van | ICE_CREAM_VAN | point r24 | 24 | AS_IT_FACES | AT_THE_KERB | [1] | false | false | WALL | -8/24 (covers 48) | -8/24 (covers 48)
+BT food_cart | FOOD_CART | point r14 | 14 | AS_IT_FACES | AT_THE_KERB | [1] | false | false | FRICTION | 2/34 (covers 28) | 2/34 (covers 28)
+BT reversing_lorry | LORRY | point r28 | 28 | AS_IT_FACES | AGAINST_THE_BUILDING | [1] | false | false | WALL | 20/-12 (covers 56) | 20/-12 (covers 56)
+BT poster_crew | POSTER_CREW | point r11 | 11 | AS_IT_FACES | AGAINST_THE_BUILDING | [1] | false | false | FRICTION | 37/5 (covers 22) | 37/5 (covers 22)
+BT poster_crew_square | POSTER_CREW_SQUARE | point r11 | 11 | AS_IT_FACES | ANY | [5] | false | false | FRICTION | 21/21 (covers 22) | 21/21 (covers 22)
+BT loudspeaker | LOUDSPEAKER_MAST | point r6 | 6 | AS_IT_FACES | ANY | [] | false | false | FRICTION | 26/26 (covers 12) | 26/26 (covers 12)
+BT roadblock | ROADBLOCK | segment 40+r24 | 64 | SPREAD | ANY | [2] | true | false | FRICTION | -32/-32 (covers 128) | -32/-32 (covers 128)
+BT closing_roadblock | CLOSING_ROADBLOCK | segment 72+r24 | 96 | SPREAD | ANY | [2] | true | false | FRICTION | -64/-64 (covers 192) | -64/-64 (covers 192)
+BT checkpoint_hut | CHECKPOINT_HUT | point r32 | 32 | AS_IT_FACES | ANY | [] | false | false | FRICTION | 0/0 (covers 64) | 0/0 (covers 64)
+BT checkpoint_gate | CHECKPOINT_GATE | segment 20+r12 | 32 | ACROSS | ANY | [] | false | false | FRICTION | 0/0 (covers 64) | 0/0 (covers 64)
+BT checkpoint_post | CHECKPOINT_POST | point r32 | 32 | AS_IT_FACES | ANY | [] | false | false | FRICTION | 0/0 (covers 64) | 0/0 (covers 64)
+BT night_raid | RIOT_VAN | point r44 | 44 | AS_IT_FACES | ANY | [1] | false | false | WALL | -12/-12 (covers 88) | -12/-12 (covers 88)
+BT barricade | BARRICADE | segment 38+r24 | 62 | SPREAD | ANY | [] | false | false | FRICTION | -30/-30 (covers 124) | -30/-30 (covers 124)
+BT protest | PROTEST | segment 31+r24 | 55 | ALONG | ANY | [5, 3] | false | false | FRICTION | -23/-23 (covers 110) | -23/-23 (covers 110)
+BT firefight | FIREFIGHT | segment 6+r24 | 30 | ALONG | ANY | [3, 5] | false | false | WALL | 2/2 (covers 60) | 2/2 (covers 60)
+BT fallen_tree | FALLEN_TREE | segment 72+r24 | 96 | SPREAD | ANY | [] | false | false | FRICTION | -64/-64 (covers 192) | -64/-64 (covers 192)
+BT car_accident | CAR_ACCIDENT | segment 72+r24 | 96 | SPREAD | ANY | [] | false | false | WALL | 6/8 (covers 49) | -4/12 (covers 56)
+BT skip | SKIP | point r22 | 22 | AS_IT_FACES | AT_THE_KERB | [] | false | false | FRICTION | -6/26 (covers 44) | -6/26 (covers 44)
+BT scaffolding | SCAFFOLDING | segment 8+r24 | 32 | SPREAD | ANY | [] | false | false | FRICTION | 0/0 (covers 64) | 0/0 (covers 64)
+BT burst_water_main | BURST_MAIN | segment 72+r24 | 96 | SPREAD | ANY | [] | false | false | FRICTION | -64/-64 (covers 192) | -64/-64 (covers 192)
+BT moving_van | MOVING_VAN | segment 4+r24 | 28 | AS_IT_FACES | AT_THE_KERB | [] | false | false | FRICTION | -8/24 (covers 48) | -8/24 (covers 48)
+BT burnt_out_car | BURNT_OUT_CAR | point r24 | 24 | ACROSS | ANY | [] | false | false | FRICTION | 8/8 (covers 48) | 8/8 (covers 48)
+BT collapsed_frontage | COLLAPSED_FRONTAGE | segment 72+r24 | 96 | SPREAD | ANY | [] | false | false | FRICTION | -64/-64 (covers 192) | -64/-64 (covers 192)
+BT works_fence | WORKS_FENCE | segment 72+r24 | 96 | SPREAD | ANY | [] | false | false | FRICTION | -64/-64 (covers 192) | -64/-64 (covers 192)
+BT lane_crater | LANE_CRATER | point r16 | 16 | AS_IT_FACES | ANY | [] | false | false | FRICTION | 16/16 (covers 32) | 16/16 (covers 32)
+BT impact_crater | IMPACT_CRATER | point r32 | 32 | AS_IT_FACES | ANY | [] | false | false | FRICTION | 0/0 (covers 64) | 0/0 (covers 64)
+BT basement_steam | STEAM | point r16 | 16 | AS_IT_FACES | ANY | [] | false | false | FRICTION | 16/16 (covers 32) | 16/16 (covers 32)
+BT roadblock | ROADBLOCK | segment 40+r24 | 64 | SPREAD | ANY | [2] | true | false | WALL | -32/-32 (covers 128) | -32/-32 (covers 128)
+BT burning_building | BURNING_BUILDING | point r30 | 30 | AS_IT_FACES | AT_THE_FRONT | [1] | false | false | WALL | 2/2 (covers 60) | 2/2 (covers 60)
+-- bodies_today.gd                         1904 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes_fable/bodies_today.gd. Not a green build.

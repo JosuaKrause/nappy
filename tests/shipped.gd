@@ -11,8 +11,17 @@ static var _shipped: EventCatalogue = null
 ## The shipped catalogue.
 static func rows() -> EventCatalogue:
 	if _shipped == null:
-		_shipped = EventCatalogue.new(EventCatalogue.shipped_charger_timing())
+		_shipped = EventCatalogue.new(EventCatalogue.shipped_charger_timing(), Lattices.game())
 	return _shipped
+
+## **The same catalogue on streets of square tiles** (`Lattices.square_tiles()`): what a case worked out by hand in tiles
+## and px of such streets hands the pieces it builds, its rows fitted to those streets.
+static func square_tile_rows() -> EventCatalogue:
+	if _square_tiles == null:
+		_square_tiles = EventCatalogue.new(EventCatalogue.shipped_charger_timing(), Lattices.square_tiles())
+	return _square_tiles
+
+static var _square_tiles: EventCatalogue = null
 
 ## **Whether `def` is on the lethal rung of the heat ladder**, read off what its copy at the heat that
 ## hunts does: the roadblock's guard pursues, a vehicle lets out men whose catch ends the day. The

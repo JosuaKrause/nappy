@@ -1,24 +1,20 @@
 shader_type canvas_item;
-// The water's white splashed a little way up the sea wall's face. A strip over the wall's last
-// `reach` pixels reads, for each column, the south water's own pixel on the first row of water
-// below the wall's foot, from the same tile in the same world coordinates, and draws white up
-// the wall as high as that pixel is white: full white reaches `reach` pixels, a dimmer value
-// proportionally less. Only the strip's few rows run this shader; the water below it is still the
-// tile's one draw.
+// The south water risen up the foot of the sea wall's face. Under its edge it is the water's own tile, read in the world's
+// coordinates and filtered as the water below reads it (`SceneryWater`), so the two are one water and an outline
+// crosses the waterline without a seam. Where that edge stands, the splash over it and the wet stone are
+// `SeaWallWater`'s picture's.
 
-// `SouthWaterTile`'s texture: the tile's lines drawn a texel a world pixel.
-uniform sampler2D lines : filter_linear, repeat_enable;
-// Every value below is set by `SeaWallSplash` from the water's and the ground's own constants.
-// The tile's side in texels, and a ground cell's side in world pixels.
-uniform float tile_side;
-uniform float cell_size;
-// The wall's face to splash, in world pixels above its foot, at full white.
-uniform float reach;
-// The red of the water's base and of its fullest line, which a texel's whiteness is read between.
-uniform float base_red;
-uniform float line_red;
-// The splash's colour: the water's line colour.
-uniform vec4 splash_color : source_color;
+uniform sampler2D water : filter_linear, repeat_enable;
+uniform sampler2D wall_water : filter_linear, repeat_enable;
+// The water's blue and its outlines' white with their opacity in the alpha, as its tile has them.
+uniform vec4 base_color : source_color;
+uniform vec4 line_color : source_color;
+// The two pictures' sizes in world pixels, where the wall's foot is, and the row of the wall's picture it lies at:
+// `SeaWallSplash` sets them.
+uniform vec2 water_size;
+uniform vec2 picture_size;
+uniform float foot;
+uniform float foot_row;
 
 varying vec2 world;
 
@@ -27,14 +23,10 @@ void vertex() {
 }
 
 void fragment() {
-	// The wall's foot is the bottom of the ground cell this pixel is in; the water's first row
-	// starts there, and its centre is half a pixel on.
-	float foot = (floor(world.y / cell_size) + 1.0) * cell_size;
-	float red = texture(lines, vec2(world.x, foot + 0.5) / tile_side).r;
-	float whiteness = clamp((red - base_red) / max(line_red - base_red, 1e-4), 0.0, 1.0);
-	// Pixels above the foot, at this pixel's centre; the splash covers a pixel by how much of it
-	// lies below the height this column reaches.
-	float height = foot - world.y;
-	float coverage = clamp(whiteness * reach - height + 0.5, 0.0, 1.0);
-	COLOR = vec4(splash_color.rgb, splash_color.a * coverage);
+	// How white, how much of the water's own drawing, how much covered, and how dark the stone.
+	vec4 wall = texture(wall_water, vec2(world.x, world.y - foot + foot_row) / picture_size);
+	// No outline of the water's shows through the splash.
+	vec3 color = mix(base_color.rgb, texture(water, world / water_size).rgb, wall.g);
+	color = mix(color, line_color.rgb, wall.r * line_color.a);
+	COLOR = vec4(color * wall.b / max(wall.b + wall.a, 1e-4), wall.b + wall.a);
 }

@@ -22,8 +22,10 @@ extends RefCounted
 ##     How dangerous a thing is has to be visible from looking at *the thing*.
 
 func run(t: TestRunner) -> void:
-	_atlas.acquire(&"events")
+	for page in PAGES:
+		_atlas.acquire(page)
 	_test_a_car_on_course_is_red_one_beside_her_line_is_not(t)
+	await _test_a_cars_caret_under_an_overhang_is_raised(t)
 	_test_a_walker_brushing_past_is_unmarked(t)
 	_test_the_arterial_at_ordinary_density_marks_nobody(t)
 	await _test_a_warning_cannot_be_cleared_by_somebody_who_cannot_see_it(t)
@@ -35,15 +37,17 @@ func run(t: TestRunner) -> void:
 	_test_the_pram_says_how_the_baby_is(t)
 	_test_the_babys_cue_only_steps_aside_for_something(t)
 	_test_the_carried_babys_cue_stays_over_her_head(t)
-	_atlas.release(&"events")
+	for page in PAGES:
+		_atlas.release(page)
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const CrowdStreetRig := preload("res://tests/crowd_street_rig.gd")
 
 const STEP := 1.0 / 60.0
 
-## The events' atlas page, held for the suite: an event or a badge in the tree is drawn on real
-## frames, and the game hands each the library it draws from.
+## The atlas pages of what is drawn here, the events' and the fire engine's own, held for the suite: an event or a badge
+## in the tree is drawn on real frames, and the game hands each the library it draws from.
+const PAGES: Array[StringName] = [&"events", &"vehicle_fire_truck"]
 var _atlas := AtlasLibrary.new()
 
 # ------------------------------------------------------------------- the mark ---
@@ -58,7 +62,7 @@ func _test_a_car_on_course_is_red_one_beside_her_line_is_not(t: TestRunner) -> v
 		return
 	var crowd: Crowd = street.crowd
 	var car: CrowdAgent = _street_rig.place_on(crowd, street.map, CrowdAgent.Kind.CAR, street.corridor,
-			CrowdLanes.road_lane(true, 1.0), street.along, 1.0, true, CrowdLanes.SIDEWALK_OFFSETS,
+			CrowdLanes.road_lane(Lattices.up(), 1.0), street.along, 1.0, true, Lattices.up().sidewalk_lanes(),
 			Tuning.CAR_SPEED.x)
 	var in_its_lane := car.global_position + Vector2(0.0, 60.0)
 	car.mood().set_her_at(in_its_lane)
@@ -68,6 +72,52 @@ func _test_a_car_on_course_is_red_one_beside_her_line_is_not(t: TestRunner) -> v
 	car.mood().set_her_at(beside_its_line)
 	t.check(not car.mood().will_be_lethal(beside_its_line),
 			"the same car passing beside her — she would have to step into it herself — is not")
+	_street_rig.free_crowd(crowd)
+
+## A car under something that hangs over the street (`Overhangs`, the bridge's beams) draws its caret on a node of its
+## own on the warning layer, and one with nothing over it on its own canvas. One still wholly in the dark there, as deep in
+## the tunnel, has none raised until its nose is out. The car is placed as the test above places
+## its own, with her standing in its lane.
+func _test_a_cars_caret_under_an_overhang_is_raised(t: TestRunner) -> void:
+	var street := _a_street(t)
+	if street.is_empty():
+		return
+	var crowd: Crowd = street.crowd
+	var car: CrowdAgent = _street_rig.place_on(crowd, street.map, CrowdAgent.Kind.CAR, street.corridor,
+			CrowdLanes.road_lane(Lattices.up(), 1.0), street.along, 1.0, true, Lattices.up().sidewalk_lanes(),
+			Tuning.CAR_SPEED.x)
+	# The crowd holds still, or a tick would tell the car there is nobody there.
+	crowd.set_physics_process(false)
+	car.mood().set_her_at(car.global_position + Vector2(0.0, 60.0))
+	var raised := func() -> Array: return car.get_children().filter(
+			func(child: Node) -> bool: return child is MarkNode and (child as MarkNode).visible)
+	car.queue_redraw()
+	await t.get_tree().process_frame
+	t.check(car.mood().caret_strength() == 2 and (raised.call() as Array).is_empty(),
+			"with nothing over it a car draws its caret itself")
+	var overhangs := Overhangs.new()
+	overhangs.add(Rect2(car.global_position - Vector2(200.0, 200.0), Vector2(400.0, 400.0)))
+	car.use_overhangs(overhangs)
+	car.queue_redraw()
+	await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	var reference := Node2D.new()
+	DrawLayer.draw_on(reference, DrawLayer.Layer.WARNING)
+	var marks: Array = raised.call()
+	t.check(marks.size() == 1 and (marks[0] as MarkNode).z_index == reference.z_index,
+			"and under an overhang on the warning layer")
+	reference.free()
+	for out: float in [-1.0, 1.0]:
+		var tunnel := Overhangs.new()
+		var over := Rect2(car.global_position - Vector2(200.0, 200.0), Vector2(400.0, 400.0))
+		var nose := 200.0 + TheCar.half_length(Vector2.DOWN)
+		tunnel.add(over, Rect2(over.position, Vector2(400.0, nose - out)))
+		car.use_overhangs(tunnel)
+		car.queue_redraw()
+		await t.get_tree().process_frame
+		await t.get_tree().process_frame
+		t.check(car.mood().caret_strength() == 2 and (raised.call() as Array).size() == (1 if out > 0.0 else 0),
+				"with its nose %s the dark its caret is %s" % (["out of", "raised"] if out > 0.0 else ["still in", "not up"]))
 	_street_rig.free_crowd(crowd)
 
 ## `PEDESTRIAN_INTENSITY` (4.2/s) times `Tuning.EXPECTED_IMPACT_HORIZON` (5s) is 21, under
@@ -96,7 +146,7 @@ func _a_street(t: TestRunner) -> Dictionary:
 	rng.seed = hash("test_danger:street")
 	crowd.start_day(1, rng, Vector2.ZERO)
 	crowd.clear()
-	var run: Vector2i = _street_rig.a_straight_run(map, Tuning.BLOCK_SIZE)
+	var run: Vector2i = _street_rig.a_straight_run(map, Lattices.across().block())
 	t.check(run.x >= 0, "this city has a straight stretch of street to place a body on")
 	if run.x < 0:
 		_street_rig.free_crowd(crowd)
@@ -386,23 +436,36 @@ func _test_the_babys_cue_only_steps_aside_for_something(t: TestRunner) -> void:
 	# side of the line — so south-east and south-west took the southward lift off a pram that was
 	# 24px to one side of her and never behind anything.
 	#
-	# All eight are held here rather than the three that have been reported, because this cue has
-	# been adjusted in M32, M37, M39 and now M43, and each of the last three was a facing the
+	# All sixteen ways are held here rather than the ones that have been reported, because this cue has
+	# been adjusted in M32, M37, M39 and M43, and each of the last three was a facing the
 	# previous fix had not been asked about.
-	for facing: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT,
-			Vector2(1, 1).normalized(), Vector2(-1, 1).normalized(),
-			Vector2(1, -1).normalized(), Vector2(-1, -1).normalized()]:
+	var across: Array[float] = []
+	for way in 16:
+		var facing := Vector2.from_angle(way * TAU / 16.0)
 		rig.reset_at(Vector2.ZERO, facing)
-		var in_column := is_zero_approx(facing.x)
+		# Straight up or down the screen and the way to either side: the pram is before or beyond her.
+		var in_column := way % 8 in [3, 4, 5]
 		t.check(is_zero_approx(rig.baby_cue_aside()),
-				"facing %v with nothing happening, the cue sits on the pram" % facing)
-		t.check((rig.baby_cue_lift() > Stroller.BABY_CUE_LIFT)
-				== (in_column and facing.y > 0.0),
-				"facing %v is lifted over her only when the pram is due south of her" % facing)
+				"way %d with nothing happening, the cue sits on the pram" % way)
+		t.check((rig.baby_cue_lift() > Stroller.BABY_CUE_LIFT) == (in_column and facing.y > 0.0),
+				"way %d is lifted over her only when the pram is south of her" % way)
 		rig.warn(Stroller.Alert.SOON, 1.0, &"test")
 		t.check(not is_zero_approx(rig.baby_cue_aside()) == in_column,
-				"facing %v steps out of the mark's column only when it shares one" % facing)
+				"way %d steps out of the mark's column only when it shares one" % way)
+		across.append(absf(rig.pram_draw_offset().x + rig.baby_cue_aside()))
 		rig.stand_down(&"test")
+	# With a mark up, how far the cue stands from her in a turn from straight down or up to a diagonal: it
+	# comes in evenly, one way to the next, and never goes out again on the way.
+	for straight: int in [4, 12]:
+		t.check(is_equal_approx(across[straight], Stroller.BABY_CUE_ASIDE),
+				"way %d, straight, it stands the whole step from her (%.1f)" % [straight, across[straight]])
+		for side: int in [-1, 1]:
+			var beside := across[straight + side]
+			var diagonal := across[straight + 2 * side]
+			t.check(beside < across[straight] and beside > diagonal
+					and absf(beside - (across[straight] + diagonal) * 0.5) < 1.0,
+					"from way %d to way %d it comes in evenly (%.1f, %.1f, %.1f px)"
+					% [straight, straight + 2 * side, across[straight], beside, diagonal])
 	rig.free()
 
 ## Carrying, the cue sits over her head on all eight facings and steps aside to one fixed shoulder,

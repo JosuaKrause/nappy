@@ -14,6 +14,9 @@ extends RefCounted
 ## door, so every question answers as a city with no fronts would, and a test hands a fake of its
 ## own (`tests/fake_city_fronts.gd`) where it needs to see what was asked.
 
+## How wide and how deep the ground before a way in is, in px: a door with its steps.
+const _DOORWAY := Vector2(48.0, 24.0)
+
 ## Every building the city built, fixed for the run: the city's own list, not a copy.
 var _buildings: Array[Building] = []
 ## Her street door, or null where an authored scene shows no home.
@@ -76,15 +79,14 @@ func mark_the_burnt_frontage() -> void:
 
 ## The way in of the building directly north of the sidewalk point `sidewalk` — the same lot
 ## `mark_the_burnt_frontage()` burns behind a scar — as a world point half a tile up its ground
-## floor, on the door (`Building.way_in_local_x()`, the one nearest `sidewalk` on a front with
+## floor, on the door (`Building.way_in_local_point()`, the one nearest `sidewalk` on a front with
 ## several storefronts). `Vector2.INF` with no building there. Day 8's red arrow and its task's
 ## contact end here: *"or better to the door"* (sandy-egret).
 func way_in_behind(sidewalk: Vector2) -> Vector2:
 	var building := _building_behind(sidewalk)
 	if building == null:
 		return Vector2.INF
-	var x := building.way_in_local_x(sidewalk.x - building.position.x)
-	return building.position + Vector2(x, -Tuning.TILE_SIZE * 0.5)
+	return building.position + building.way_in_local_point(sidewalk.x - building.position.x)
 
 ## What shows on the front of the building directly north of the sidewalk point `sidewalk`
 ## (`Building.facade()`), the one `mark_the_burnt_frontage()` burns behind a scar left there: what day
@@ -92,6 +94,59 @@ func way_in_behind(sidewalk: Vector2) -> Vector2:
 func facade_behind(sidewalk: Vector2) -> BuildingFacade:
 	var building := _building_behind(sidewalk)
 	return building.facade() if building != null else null
+
+## The windows a dumpster's chute can hang from, over every front of the city (`Building.windows_to_hang_from()`).
+func upper_windows() -> FrontPlaces:
+	var found := FrontPlaces.new()
+	for building in _buildings:
+		for x in building.windows_to_hang_from():
+			found.add(Vector2(x, building.position.y))
+	return found
+
+## The doors people go in by, over every front of the city that shows one (`Building.house_door()`).
+func house_doors() -> FrontPlaces:
+	var found := FrontPlaces.new()
+	for building in _buildings:
+		if building.has_a_house_door():
+			found.add(Vector2(building.house_door(), building.position.y))
+	return found
+
+## **The ground before every way into a house**, world rects as wide as a door and its steps: what nothing that is put
+## down for looks stands on (`TakenGround`).
+func doorways() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	for building in _buildings:
+		for x in building.ways_in():
+			found.append(Rect2(x - _DOORWAY.x * 0.5, building.position.y, _DOORWAY.x, _DOORWAY.y))
+	return found
+
+## **Where she stands to tear a sheet that hangs today**, world rects: a strip up the middle of the sidewalk tile in front of
+## each (`PosterWalls`), since with that free, half the tile and all of the next are hers to stand on. Asked once the dawn has
+## pasted. A place with no sheet on it, or a torn one, is not among them: who pastes one later keeps off a wall that something
+## stands before (`SitedGround.takes()`, `PosterWalls._job_for()`).
+func sheet_ground() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	if _run == null:
+		return found
+	for building in _buildings:
+		for place in building.sheet_places():
+			var tile := front_tile(_map, building, place)
+			if is_a_front(_map, tile) and _run.posters().has_intact_sheet(tile):
+				var ground := _map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))
+				found.append(ground.grow_individual(1.0 - ground.size.x * 0.5, 0.0, 1.0 - ground.size.x * 0.5, 0.0))
+	return found
+
+## The sidewalk tile `place` on the front of `building` hangs over, which names the sheet's cell (`PosterWalls`); no front where
+## `is_a_front()` says so.
+static func front_tile(map: CityMap, building: Building, place: Building.SheetPlace) -> Vector2i:
+	return map.world_to_tile(Vector2(building.front_x(place.at().x), building.position.y + Building.TILE * 0.5))
+
+## Whether `tile` is the sidewalk directly in front of a building's front: the frontage lane of an
+## east-west street's north sidewalk, with the building's lot just north of it. A lot's south edge
+## can face an alley, a park or a courtyard instead, and nobody pastes or tears from there.
+static func is_a_front(map: CityMap, tile: Vector2i) -> bool:
+	return map.pavement_inward(tile) == Vector2i.UP \
+			and map.tile_at(tile + Vector2i.UP) == GameEnums.TileType.BUILDING
 
 ## The building whose lot holds the tile directly north of the sidewalk point `sidewalk`, or null.
 func _building_behind(sidewalk: Vector2) -> Building:
@@ -113,38 +168,35 @@ func present_block(block: Vector2i, state: CityState) -> void:
 		return
 	var condition := City.condition_for(state.purpose_of(_map.plans_by_block(), block))
 	for building in _buildings:
-		if City.block_of(building.lot_rect()) == block:
+		if _map.lattice().block_of(building.lot_rect().position) == block:
 			building.show_condition(condition)
 	mark_the_burnt_frontage()
 
-## Boards the neighbor's window for the rest of the run: the third-floor window — row index
-## 3, ground floor is row 0 — nearest above her own door (her building draws a window in every column
-## of an upper floor, so the column nearest her door), on the one home-block `Building` the
-## door notch actually stands in front of (`_home_door_building()`). Her own floor, the top one at
-## this height, down the hall from her own door. It stands above the top of the screen at the
-## normal camera on her doorstep, facing away down the street — turning to face the building
-## brings it into frame (PLAYTEST-134, statement 4 revisited). Idempotent, so
+## Boards the neighbor's window for the rest of the run: the top floor's window
+## (`Building.neighbor_window_floor()`) nearest above her own door (her building draws a window in every bay
+## of an upper floor, so the bay nearest her door), on the one home-block `Building` the
+## door notch actually stands in front of (`_home_door_building()`). Her own floor, the one the escape
+## begins on, down the hall from her own door. Idempotent, so
 ## `ResistanceHappenings.start_day()` calling it every day from day 11 on costs nothing once it is
-## set. That building always has at least four wall rows (`City.HOME_BUILDING_WALL_ROWS`), fixed
-## rather than rolled, so there is no shorter front here for a topmost row to stand in for it.
+## set. That building's floors are fixed rather than rolled (`City.HOME_BUILDING_FLOORS`).
 func board_neighbor_window() -> void:
 	var building := _home_door_building()
-	if not building or building.neighbor_window_col() >= 0:
+	if not building or building.neighbor_window_bay() >= 0:
 		return
 	var door_centre_x := (_door_x_range.x + _door_x_range.y) * 0.5
-	var best_col := 0
+	var best_bay := 0
 	var best_distance := INF
-	for col in building.columns():
-		if not building.has_window_at(building.neighbor_window_row(), col):
+	for bay in building.bays():
+		if not building.has_window_at(building.neighbor_window_floor(), bay):
 			continue
-		var distance := absf(building.column_centre_x(col) - door_centre_x)
+		var distance := absf(building.bay_centre_x(bay) - door_centre_x)
 		if distance < best_distance:
 			best_distance = distance
-			best_col = col
-	building.board_neighbor_window_at(best_col)
+			best_bay = bay
+	building.board_neighbor_window_at(best_bay)
 	_trace.note("contact",
-			"the neighbor's window is boarded at column %d, row %d (the third floor)"
-			% [best_col, building.neighbor_window_row()])
+			"the neighbor's window is boarded at column %d, row %d (the top floor)"
+			% [best_bay, building.neighbor_window_floor()])
 
 ## The one `Building` the door stands in front of, her own, as the city told it
 ## (`Building.is_her_building()`).
@@ -161,3 +213,11 @@ func _home_door_building() -> Building:
 func seal_home_door() -> void:
 	if _home_door:
 		_home_door.picture = City.SEALED_DOOR_TEXTURE
+
+## Puts every light in the city's houses out, or back on: the windows, doors and shops of each building and her
+## own street door, which is a sprite of its own.
+func switch_power(on: bool) -> void:
+	for building in _buildings:
+		building.switch_power(on)
+	if _home_door:
+		_home_door.switch_power(on)

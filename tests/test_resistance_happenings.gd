@@ -35,14 +35,30 @@ const RUN_SEED := 2
 const STEP := 1.0 / 60.0
 
 func run(t: TestRunner) -> void:
+	_test_the_pages_of_a_day_are_held_on_that_day_alone(t)
 	_test_the_raid_seals_her_street_door(t)
-	_test_the_raid_waits_at_her_building_with_the_doorstep_open(t)
+	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2), Lattices.of(8, 2, 3, 2)]:
+		_test_the_raid_waits_at_her_building_with_the_doorstep_open(t, lattice)
 	_test_the_raid_waits_for_the_patrol_cars_beat_to_be_out_of_her_view(t)
 	_test_the_raid_waits_for_each_van_to_be_out_of_her_view(t)
-	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t)
+	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t, GroundRules.plain(), Vector2.RIGHT)
+	_test_the_market_goes_where_the_route_tree_says_she_is_heading(t, GroundRule.new(GroundRule.LEAST, 1.0), Vector2.DOWN)
+	_test_the_column_stands_in_a_lane_of_the_main_road_whose_width_is_its_own(t)
 	_test_the_market_falls_back_to_the_nearest_block_out_of_her_sight(t)
 	_test_the_market_waits_while_she_can_see_it(t)
 	_test_the_neighbors_window_is_boarded_from_day_eleven(t)
+
+## The raid's vans are drawn on the day of the raid and the men carrying the barrier's poles on the day of the park, so
+## each page is held on that day alone (`ResistanceHappenings.pages_of()`).
+func _test_the_pages_of_a_day_are_held_on_that_day_alone(t: TestRunner) -> void:
+	var alone: Dictionary[StringName, int] = {CarriedPoles.ATLAS_GROUP: ResistanceSteps.swing_day(),
+			VehicleKit.of(&"riot_van").page(): ResistanceSteps.NEIGHBOR_DAY}
+	for page in alone:
+		var days: Array[int] = []
+		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+			if page in ResistanceHappenings.pages_of(day):
+				days.append(day)
+		t.check(days == [alone[page]], "%s is held on its own day alone (%s)" % [page, days])
 
 ## Her street door: ordinary at day 10's start, sealed the moment the raid actually arrives, out
 ## of her sight (PLAYTEST-131), and the scar it leaves is what every later day and a reloaded save
@@ -72,9 +88,12 @@ func _test_the_raid_seals_her_street_door(t: TestRunner) -> void:
 ## Day 11: **the market is boarded up where the route tree says she is going.** Two blocks wait to
 ## board up, both out of her sight; the tree names a cell of the one further from her, so that is the
 ## one that goes, and the nearer one, which the happenings fall back to when the tree says nothing
-## (`ResistanceHappenings._market_out_of_her_sight()`), stays as it is.
-func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunner) -> void:
-	var map := _drawn_city()
+## (`ResistanceHappenings._market_out_of_her_sight()`), stays as it is. She walks `heading` under `rule`: down the
+## screen at the least share of speeds she is seen to go slower than `Tuning.AHEAD_MIN_SPEED`, and has chosen her way
+## after as long, since she covers her walk.
+func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunner, rule: GroundRule,
+		heading: Vector2) -> void:
+	var map := _drawn_city(Lattices.under(rule))
 	var run_state := RunState.new()
 	run_state.start_run(RUN_SEED)
 	run_state.header().set_day(ResistanceHappenings.MARKET_DAY)
@@ -89,7 +108,7 @@ func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunne
 			< _distance_to_rect(door, _frontage_of(map, further)),
 			"both blocks are out of her sight and the first is nearer, or this test checks nothing")
 	var frontage := _frontage_of(map, further)
-	var cell := map.world_to_tile(frontage.get_center()) / ReachabilityGrid.CELL
+	var cell := map.route_cells().cell_of(map.world_to_tile(frontage.get_center()))
 	var tree := FakeRouteTree.new(map).set_cells_ahead({cell: 100.0})
 	t.check(frontage.has_point(tree.cell_centre(cell)),
 			"the cell the tree names lies in the further block's frontage")
@@ -101,9 +120,9 @@ func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunne
 	happenings.setup(Shipped.rows(), map, run_state, events, streets,
 			FakeCityFronts.new(), null, null)
 	happenings.start_day(ResistanceHappenings.MARKET_DAY)
-	happenings.tick(EventDirector.ON_HER_WAY_AFTER, door, Vector2.RIGHT * Tuning.WALK_SPEED)
+	happenings.tick(EventDirector.ON_HER_WAY_AFTER, door, rule.travel().step(heading, Tuning.WALK_SPEED))
 	t.check(state.purpose_of(map.plans_by_block(), further) == GameEnums.BlockPurpose.BOARDED_UP,
-			"the block the tree's cells reach is boarded up")
+			"under %s, the block the tree's cells reach is boarded up" % rule.words())
 	t.check(state.purpose_of(map.plans_by_block(), nearer) == GameEnums.BlockPurpose.COMMERCIAL,
 			"and the nearer block, which the happenings fall back to, is not")
 	events.free()
@@ -112,8 +131,8 @@ func _test_the_market_goes_where_the_route_tree_says_she_is_heading(t: TestRunne
 ## door, and never on her own sidewalk — the doorstep stays reachable along it. The siting the
 ## raid is held to is built over the map with a view the case aims (`SpawnSiting.new()`), as the
 ## game builds it over the city's.
-func _test_the_raid_waits_at_her_building_with_the_doorstep_open(t: TestRunner) -> void:
-	var map := _drawn_city()
+func _test_the_raid_waits_at_her_building_with_the_doorstep_open(t: TestRunner, lattice: StreetLattice) -> void:
+	var map := _drawn_city(lattice)
 	var view := VisibleView.new()
 	var siting := SpawnSiting.new(map, Navigator.new(map), func() -> VisibleView: return view)
 	var events := FakeEventManager.new()
@@ -137,13 +156,22 @@ func _test_the_raid_waits_at_her_building_with_the_doorstep_open(t: TestRunner) 
 		if instance.row_id() == "night_raid":
 			vans += 1
 			t.check(not instance.pursues(), "a van at her door does not hunt")
+			t.check(instance.facing_now() == CrowdLanes.way_beside(map,
+					map.world_to_tile(instance.global_position)),
+					"and is parked the way the lane beside it goes (%s)" % instance.facing_now())
 			for tile in EventSpawner.footprint_of(BodyStance.of(map, instance.row(),
 					instance.global_position, Vector2.RIGHT)):
-				t.check(tile.y > door_tile.y + Tuning.SIDEWALK_WIDTH - 1,
+				t.check(tile.y > door_tile.y + Lattices.game().sidewalk() - 1,
 						"a van's body is off her own sidewalk (%s)" % tile)
 		elif instance.row_id() == "police_patrol":
 			patrols += 1
 			t.check(instance.ground_shape() != null, "the patrol car keeps its shape")
+			t.check(instance.is_on_a_call(), "and it is on a call as it paces before her door")
+			var road := lattice.across()
+			var on := road.into_px(instance.global_position.y)
+			var half := instance.row().vehicle_ground().half_width(false)
+			t.check(road.lane(CrowdLanes.road_lane(road, -1.0)).line() == on, "on the line of its lane (%.1f px into the street, %.1f)" % [on, road.lane(CrowdLanes.road_lane(road, -1.0)).line()])
+			t.check(on - half > road.sidewalk_px(), "and with its side off her sidewalk (%.1f px)" % (on - half - road.sidewalk_px()))
 	t.check(vans == 2 and patrols == 1, "two vans and a patrol at her building (%d, %d)"
 			% [vans, patrols])
 	for instance in raid:
@@ -169,9 +197,9 @@ func _test_the_raid_waits_for_the_patrol_cars_beat_to_be_out_of_her_view(t: Test
 	var happenings := _raid_happenings(map, events, siting)
 	var door := map.doorstep_world_position()
 	var door_tile := map.world_to_tile(door)
-	var corridor := door_tile.y - CityMap.corridor_offset(door_tile.y)
-	var far_side := corridor + Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
-	var lane := corridor + Tuning.SIDEWALK_WIDTH
+	var corridor := door_tile.y - Lattices.across().offset_at(door_tile.y)
+	var far_side := corridor + Lattices.across().width() - Lattices.game().sidewalk()
+	var lane := corridor + Lattices.game().sidewalk()
 	var beat_end := map.tile_to_world(
 			Vector2i(door_tile.x + ResistanceHappenings.RAID_PATROL_REACH_TILES, lane))
 	var van_box := EventFootprints.footprint_of(Shipped.rows().by_id("night_raid"))
@@ -206,9 +234,9 @@ func _test_the_raid_waits_for_each_van_to_be_out_of_her_view(t: TestRunner) -> v
 	var map := _drawn_city()
 	var door := map.doorstep_world_position()
 	var door_tile := map.world_to_tile(door)
-	var corridor := door_tile.y - CityMap.corridor_offset(door_tile.y)
-	var far_side := corridor + Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
-	var lane := corridor + Tuning.SIDEWALK_WIDTH
+	var corridor := door_tile.y - Lattices.across().offset_at(door_tile.y)
+	var far_side := corridor + Lattices.across().width() - Lattices.game().sidewalk()
+	var lane := corridor + Lattices.game().sidewalk()
 	var van_box := EventFootprints.footprint_of(Shipped.rows().by_id("night_raid"))
 	var car_box := EventFootprints.footprint_of(Shipped.rows().by_id("police_patrol"))
 	var away := door + Vector2(0.0, Tuning.OUT_OF_SIGHT + 64.0)
@@ -219,7 +247,9 @@ func _test_the_raid_waits_for_each_van_to_be_out_of_her_view(t: TestRunner) -> v
 		var happenings := _raid_happenings(map, events, siting)
 		var van_at := map.tile_to_world(
 				Vector2i(door_tile.x + side * ResistanceHappenings.RAID_VAN_OFFSET_TILES, far_side))
-		view.look(Rect2(van_at + van_box.position, van_box.size), null)
+		# The van's middle alone: its end lies beside the car at the end of its beat.
+		view.look(Rect2(van_at + Vector2(van_box.get_center().x - 8.0, van_box.position.y),
+				Vector2(16.0, van_box.size.y)), null)
 		var beat_in_view := false
 		for end: int in [-1, 1]:
 			var beat_end := map.tile_to_world(Vector2i(
@@ -244,7 +274,9 @@ func _raid_happenings(map: CityMap, events: FakeEventManager, siting: SpawnSitin
 	run_state.start_run(RUN_SEED)
 	run_state.header().set_day(ResistanceSteps.NEIGHBOR_DAY)
 	var happenings := ResistanceHappenings.new()
-	happenings.setup(Shipped.rows(), map, run_state, events, DayStreets.new(),
+	# The rows of the map's own streets, since a van stands at the curb of the street it is written for.
+	var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), map.lattice())
+	happenings.setup(rows, map, run_state, events, DayStreets.new(),
 			FakeCityFronts.new(), null, null, null, siting)
 	happenings.start_day(ResistanceSteps.NEIGHBOR_DAY)
 	return happenings
@@ -315,7 +347,7 @@ func _test_the_market_waits_while_she_can_see_it(t: TestRunner) -> void:
 		state.begin_day(map.plans_by_block(), ResistanceHappenings.MARKET_DAY)
 		var block: Vector2i = [NEARER_MARKET, FURTHER_MARKET][which]
 		var her := _frontage_of(map, block).get_center()
-		var cell := map.world_to_tile(her) / ReachabilityGrid.CELL
+		var cell := map.route_cells().cell_of(map.world_to_tile(her))
 		var tree := FakeRouteTree.new(map).set_cells_ahead({cell: 100.0})
 		t.check(_frontage_of(map, block).has_point(tree.cell_centre(cell)),
 				"the cell the tree names lies in the block's frontage")
@@ -356,7 +388,7 @@ func _test_the_neighbors_window_is_boarded_from_day_eleven(t: TestRunner) -> voi
 
 ## A block's lot and the sidewalk round it, in world space: what a market on it stands in.
 func _frontage_of(map: CityMap, block: Vector2i) -> Rect2:
-	return map.tile_rect_to_world(map.lot_rect(block).grow(Tuning.SIDEWALK_WIDTH))
+	return map.tile_rect_to_world(map.lot_rect(block).grow(Lattices.game().sidewalk()))
 
 ## How far `point` is from `rect`, zero inside it.
 func _distance_to_rect(point: Vector2, rect: Rect2) -> float:
@@ -364,10 +396,38 @@ func _distance_to_rect(point: Vector2, rect: Rect2) -> float:
 			clampf(point.y, rect.position.y, rect.end.y))
 	return point.distance_to(nearest)
 
-## The drawn city: streets, her home on `HOME_BLOCK`, and the two market blocks with their arcs.
-static func _drawn_city() -> CityMap:
-	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], HOME_BLOCK)
+## The drawn city on `lattice`: streets, her home on `HOME_BLOCK`, and the two market blocks with their arcs.
+static func _drawn_city(lattice := Lattices.game()) -> CityMap:
+	var map := DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], HOME_BLOCK, Vector2i(-1, -1), [], Vector2i.ONE, [], lattice)
 	for block: Vector2i in [NEARER_MARKET, FURTHER_MARKET]:
 		map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.COMMERCIAL).then(
 				GameEnums.BlockPurpose.BOARDED_UP, BOARDING_DAY, GameEnums.BlockCause.SCHEDULED))
 	return map
+
+## Day 13's column drives in a lane of the main road: its trucks stand on the line of the lane that drives south or
+## north, which on a road of three tiles is half the road from its curb, 24 px in from each (a street's lanes are its
+## road's halves). The middle of the road is neither's. The column is sent once she has walked a while within
+## `COLUMN_WITHIN` of that middle.
+func _test_the_column_stands_in_a_lane_of_the_main_road_whose_width_is_its_own(t: TestRunner) -> void:
+	var map := _drawn_city(Lattices.seven_up_six_across(8, 2))
+	var run_state := RunState.new()
+	run_state.start_run(RUN_SEED)
+	var events := FakeEventManager.new()
+	var happenings := ResistanceHappenings.new()
+	happenings.setup(Shipped.rows(), map, run_state, events, DayStreets.new(), FakeCityFronts.new(), null, null)
+	var middle := float(map.size_in_tiles().y) * 0.5 * Tuning.TILE_SIZE
+	var street := map.lattice().up()
+	var south := CrowdLanes.lane_centre(street, StreetMap.MAIN_ROAD, CrowdLanes.road_lane(street, 1.0))
+	var north := CrowdLanes.lane_centre(street, StreetMap.MAIN_ROAD, CrowdLanes.road_lane(street, -1.0))
+	t.check(south < north and happenings.column_fits_at(Vector2(south, middle), 1.0),
+			"a column going south stands in the road's first lane, x = %.0f" % south)
+	t.check(happenings.column_fits_at(Vector2(north, middle), -1.0), "and one going north in its last, x = %.0f" % north)
+	t.check(not happenings.column_fits_at(Vector2((south + north) * 0.5, middle), 1.0), "and neither in the middle of the road")
+	happenings.start_day(ResistanceHappenings.COLUMN_DAY)
+	var far := Vector2(2512.0 + ResistanceHappenings.COLUMN_WITHIN + 10.0, middle)
+	happenings.tick(EventDirector.ON_HER_WAY_AFTER, far, Vector2.UP * Tuning.WALK_SPEED)
+	t.check(events.pending_warnings().is_empty(), "no column is warned of while she is further from the road's middle than it comes")
+	var near := Vector2(2512.0 + ResistanceHappenings.COLUMN_WITHIN - 10.0, middle)
+	happenings.tick(STEP, near, Vector2.UP * Tuning.WALK_SPEED)
+	t.check(events.pending_warnings().size() == 1, "and one once she is within it of the road's middle, x = 2512")
+	events.free()

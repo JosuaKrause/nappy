@@ -1,0 +1,87 @@
+1. the fall alone: walk_through_cost() of every row within 8 points of the line of 48
+   row                         role   at 6.0   at 5.1  at 4.75   at 4.5
+   dog_walker              friction     42.7     44.8     45.6     46.1 
+   homeless_yeller         friction     40.0     44.1     45.7     46.8 
+   busker                  friction     34.7     38.4     39.9     40.9 
+   leaf_blower                 wall     52.9     56.6     58.1     59.1 
+   pigeon_flock                none     44.9     48.2*    49.5*    50.4*
+   loudspeaker             friction     40.0     44.1     45.7     46.8 
+   protest                 friction     46.4     51.7*    53.7*    55.2*
+   * = on the other side of 48 than today
+
+2. line_reach() (px from its centre where the peak emission crosses the fall), rows that emit
+   row                         role     6.0     5.1    4.75     4.5 | 5.1 with the 14 rows scaled
+   cat_dash                    none   102.4   105.3   106.4   107.2 |   105.3  
+   alley_mouse             friction    53.0    54.2    54.6    54.9 |    54.2  
+   dog_walker              friction    97.5    98.6    99.1    99.4 |    98.6  
+   cafe_tables                 wall    56.4    57.7    58.2    58.6 |    57.7  
+   homeless_yeller         friction   183.0   187.4   189.1   190.3 |   241.6  
+   busker                  friction   165.4   169.4   170.9   172.0 |   218.2  
+   fire_truck                  wall   306.8   312.1   314.1   315.5 |   406.1  
+   burnt_shell             friction     0.0     0.0     0.0     0.0 |     0.0  
+   loose_dog                   none   131.2   132.6   133.1   133.5 |   132.6  
+   schoolchildren              none   108.5   110.3   111.0   111.5 |   110.3  
+   street_chase                none    96.3    98.5    99.3    99.9 |    98.5  
+   market_stall                wall    57.7    58.7    59.1    59.4 |    58.7  
+   leaf_blower                 wall   165.4   169.4   170.9   172.0 |   218.2  
+   pigeon_flock                none   157.5   159.1   159.7   160.2 |   159.1  
+   cyclist                     none    79.5    81.3    81.9    82.4 |    81.3  
+   ice_cream_van               wall   188.9   197.7   201.0   203.3 |   246.8  
+   food_cart               friction    29.9    31.4    31.9    32.3 |    31.4  crosses the far lane, 32 at a fall of 4.5
+   reversing_lorry             wall   148.0   152.5   154.2   155.4 |   191.3  
+   charging_dog                none   136.7   144.7   147.6   149.7 |   144.7  
+   chatting_mother         friction     0.0     0.0     0.0     0.0 |     0.0  
+   police_patrol           friction   133.2   142.7   146.2   148.6 |   171.9  
+   poster_crew             friction     0.0     0.0    47.9    55.3 |     0.0  crosses the far lane, 32 at a fall of 4.75
+   poster_crew_square      friction     0.0     0.0    47.9    55.3 |     0.0  crosses the far lane, 32 at a fall of 4.75
+   loudspeaker             friction   183.0   187.4   189.1   190.3 |   241.6  
+   curfew_announce             wall   192.6   195.3   196.4   197.1 |   255.2  
+   checkpoint_hut          friction     0.0     0.0     0.0     0.0 |     0.0  
+   checkpoint_post         friction     0.0     0.0     0.0     0.0 |     0.0  
+   door_guard                  wall   103.1   105.9   106.9   107.7 |   105.9  
+   abduction               friction   173.0   187.4   192.6   196.2 |   221.9  
+   alley_robbery               wall   199.1   206.8   209.6   211.7 |   206.8  
+   night_raid                  wall   295.2   300.7   302.9   304.4 |   390.4  
+   military_convoy             wall   267.0   272.3   274.3   275.8 |   353.0  
+   protest                 friction   230.4   236.6   239.0   240.7 |   303.6  
+   firefight                   wall   343.4   348.2   350.1   351.4 |   452.0  
+   car_accident                wall    91.5    92.2    92.5    92.7 |    92.2  
+   robber_giving_chase         wall   163.6   169.6   171.9   173.5 |   169.6  
+   van_guard_giving_chase      wall   103.1   105.9   106.9   107.7 |   105.9  
+   policeman_giving_chase      wall   163.6   169.6   171.9   173.5 |   169.6  
+   guardsman_giving_chase      wall   163.6   169.6   171.9   173.5 |   169.6  
+   finale_explosion            wall   490.5   495.2   497.0   498.3 |   495.2  
+   masked_pursuer              wall   103.1   105.9   106.9   107.7 |   105.9  
+   basement_steam          friction    81.5    82.9    83.4    83.8 |    82.9  
+   rows that cross a line: food_cart (crosses the far lane, 32 at a fall of 4.5); poster_crew (crosses the far lane, 32 at a fall of 4.75); poster_crew_square (crosses the far lane, 32 at a fall of 4.75)
+
+3. a peak between the falls: rows the hints stop calling quiet (peak <= 6.0 and > the new fall)
+   fall 5.1: none
+   fall 4.75: poster_crew 5.0, poster_crew_square 5.0
+   fall 4.5: poster_crew 5.0, poster_crew_square 5.0
+   the nearest peak under 5.1: (5.0, 'poster_crew_square')
+
+4. the telegraph a standing row owes, (outer - inner) / 92 s, for the 14 rows if scaled
+   (a row faster than she walks owes its whole outer radius times its forward stretch instead)
+   homeless_yeller    stand  1.79 s ->  2.39 s
+   busker             stand  1.58 s ->  2.10 s
+   fire_truck         fast   3.70 s ->  4.93 s (times its forward stretch)
+   leaf_blower        stand  1.58 s ->  2.10 s
+   ice_cream_van      stand  2.09 s ->  2.78 s
+   reversing_lorry    stand  1.40 s ->  2.04 s
+   police_patrol      stand  1.53 s ->  2.04 s
+   loudspeaker        stand  1.79 s ->  2.39 s
+   curfew_announce    stand  1.79 s ->  2.39 s
+   abduction          fast   2.72 s ->  3.62 s (times its forward stretch)
+   night_raid         stand  2.83 s ->  3.77 s
+   military_convoy    fast   3.26 s ->  4.35 s (times its forward stretch)
+   protest            stand  2.50 s ->  3.33 s
+   firefight          stand  3.15 s ->  4.51 s
+
+5. the widest field against the stream radius (Tuning.EVENT_STREAM_RADIUS, 900 px)
+   today finale_explosion 520; with the 14 rows scaled finale_explosion 520 (a moving row reaches up to twice its radius ahead at the cap)
+   moving and scaled: homeless_yeller  280 px at 30 px/s
+   moving and scaled: fire_truck       453 px at 190 px/s
+   moving and scaled: police_patrol    247 px at 74 px/s
+   moving and scaled: abduction        333 px at 130 px/s
+   moving and scaled: military_convoy  400 px at 120 px/s

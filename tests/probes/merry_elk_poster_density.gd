@@ -12,6 +12,8 @@ extends RefCounted
 ##   worst     fewest distinct sheets any route passes, over all seeds
 ##   bare      share of routes passing fewer than 3 sheets
 ##   underfoot sheets whose sidewalk tile is on the route: the ones a push could tear
+##   minute    distinct sheets passed in view in a minute of walking, over all routes: the figure to hold one city
+##             against another by, since their routes are not equally long
 ##   MERRY_ELK_SEED lines give each city's own figures on the first poster day and the last day: the
 ##   share of route cells with a sheet in view and the fewest sheets any one route passes (the figures
 ##   the density floors of `tests/test_posters.gd` once held), the sheets on the walls on the first
@@ -24,11 +26,11 @@ extends RefCounted
 ##
 ## **Its figures are stale when any of these changes**: `PosterWalls`' dawn (`DAWN_SHARE_ON_ROUTES`,
 ## `DAWN_SHARE_OFF_ROUTES`, `ACT_MORNING_SHARE`, `KIND_WEIGHTS`, `KIND_FIRST_DAY`, `OVERPASTE_SHARE`,
-## `_sheets_for()`), what counts as a front (`PosterWalls._is_a_front()`, `Building.
-## blank_ground_floor_cells()`), the city generator (the lots and streets a wall stands on), the route
+## `_sheets_for()`, the cells the dawn leaves free of a first sheet: `Graffiti.keeps_bare()`, `PosterWalls.leave_bare()`), what counts as a front (`CityFronts.is_a_front()`, `Building.
+## sheet_places()`), the city generator (the lots and streets a wall stands on), the route
 ## tree a dawn weighs by (`RouteTree`, `Corridor`) or `Tuning.VIEW_HALF_EXTENT`. Run it again and put
 ## the figures in a new folder under `docs/evidence/` (the last one is
-## `docs/evidence/gentle-otter-poster-density-2026-12-13/`).
+## `docs/evidence/polite-moose-poster-density-2026-12-22/`).
 ## Run: tools/test.sh probes/merry_elk_poster_density.gd   (prints MERRY_ELK lines)
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
@@ -46,7 +48,7 @@ const PURSUIT_PER_TEAR := 0.1
 func run(t: TestRunner) -> void:
 	var rows := {}
 	for seed_value: int in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var run := RunCity.started_run(seed_value)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
@@ -78,10 +80,10 @@ func run(t: TestRunner) -> void:
 		under /= maxi(1, (r["underfoot"] as Array).size())
 		print("MERRY_ELK_TEARS day %2d  underfoot per route %5.1f  tears/walk %4.2f  pursuits/walk %5.3f"
 				% [day, under, under * ACCIDENT_SHARE, under * ACCIDENT_SHARE * PURSUIT_PER_TEAR])
-		print("MERRY_ELK day %2d  city %6.1f  view %5.2f  empty %5.1f%%  route %5.1f  worst %3d  bare %5.1f%%"
+		print("MERRY_ELK day %2d  city %6.1f  view %5.2f  empty %5.1f%%  route %5.1f  worst %3d  bare %5.1f%%  minute %5.1f"
 				% [day, float(r["city"]) / SEEDS.size(), float(r["view_sum"]) / maxi(1, int(r["cells"])),
 				100.0 * float(r["empty"]) / maxi(1, int(r["cells"])), sum / maxi(1, routes.size()),
-				worst, 100.0 * bare / maxi(1, routes.size())])
+				worst, 100.0 * bare / maxi(1, routes.size()), sum / maxf(0.01, float(r["minutes"]))])
 	t.check(rows.size() > 0, "measured")
 
 ## One city's own figures on `day`.
@@ -102,7 +104,7 @@ func _print_the_city(city: City, run: RunState, map: CityMap, seed_value: int, d
 func _measure(city: City, run: RunState, map: CityMap, day: int, rows: Dictionary) -> void:
 	if not rows.has(day):
 		rows[day] = {"city": 0, "view_sum": 0, "cells": 0, "empty": 0, "route_counts": [],
-				"underfoot": []}
+				"underfoot": [], "minutes": 0.0}
 	var r: Dictionary = rows[day]
 	for tile: Vector2i in run.posters().cells():
 		r["city"] = int(r["city"]) + (1 if run.posters().has_intact_sheet(tile) else 0)
@@ -112,3 +114,5 @@ func _measure(city: City, run: RunState, map: CityMap, day: int, rows: Dictionar
 	r["empty"] = int(r["empty"]) + int(w["cells"]) - int(w["with_sheet"])
 	(r["route_counts"] as Array).append_array(w["routes"])
 	(r["underfoot"] as Array).append_array(w["underfoot"])
+	for minutes: float in w["minutes"]:
+		r["minutes"] = float(r["minutes"]) + minutes

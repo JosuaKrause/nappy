@@ -4,16 +4,16 @@ extends Node
 ## guard is synchronous; ordinary offscreen preparation is bounded and nearest-first. A jump
 ## or a changed view prepares the destination before the renderer sees it.
 
-## An eight-cell batch is 256px; at 168px/s it takes 1.52s to cross the load margin.
-## The 96px emergency guard covers a full 92px facing reversal plus a physics step;
-## the remaining 160px normally gives about 0.95s to drain bounded preparation work.
-## The wider retention boundary gives another 1.52s of reversal tolerance. These are visual
-## scheduling distances, not gameplay reach.
-const LOAD_MARGIN := 256.0
-const RETAIN_MARGIN := 512.0
-const GUARD_MARGIN := 96.0
-## Soft CPU preparation limit: finish the current job or ground quadrant, including its
-## TileMap renderer preparation. GPU drawing and water redraw are separate; guards are synchronous.
+## How far outside the camera's view the artwork is prepared: what she runs in 1.52 s, so 345px.
+## The guard covers the 92px the view swings by as she turns about plus a running step of 8px (the part of the
+## lead that grows swings further, over seconds, and slower than the load margin allows for); the remaining
+## 241px gives about a second to drain bounded preparation work. The wider retention boundary gives another
+## 1.52s of reversal tolerance. These are visual scheduling distances, not gameplay reach.
+const LOAD_MARGIN := 1.52 * Tuning.RUN_SPEED
+const RETAIN_MARGIN := 2.0 * LOAD_MARGIN
+const GUARD_MARGIN := 104.0
+## Soft CPU preparation limit: finish the current job or ground quadrant. Drawing the laid ground and the
+## water's redraw are separate; guards are synchronous.
 ## Each update runs at least one job, so the queue always advances, and whatever is left waits for
 ## the next frame's update under a budget of its own, and so on, never dumped whole into one frame.
 ## *(2026-10-03, the player, on keeping it for ground mode 1: "if we keep the 2ms budget then it
@@ -91,7 +91,7 @@ func register(residence: SceneryResidence) -> void:
 func _process(_delta: float) -> void:
 	if _world and _world.is_visible_in_tree():
 		var next := _camera_view()
-		# The guard remains at least 80px ahead between these 16px maintenance steps.
+		# The guard remains at least 88px ahead between these 16px maintenance steps.
 		if _pending or next.size != _view.size \
 				or next.get_center().distance_to(_view.get_center()) >= 16.0:
 			update(next)
@@ -112,7 +112,7 @@ func update(next_view: Rect2, immediate := false) -> void:
 	# The frame record's `scenery` (`FrameTiming`): the whole update, guard preparations included,
 	# with the jobs it ran counted by kind and what it spent past `budget_usec` kept apart. The
 	# deferred window's two ends go into the engine's deferred queue either side of everything this
-	# update queues there, so the tile map work and first draws it leaves behind are scenery's too.
+	# update queues there, so the first draws it leaves behind are scenery's too.
 	var recording := _timing.is_on()
 	var outer := 0
 	if recording:
@@ -128,18 +128,18 @@ func update(next_view: Rect2, immediate := false) -> void:
 	var guard := load_view if immediate or relocated else _view.grow(GUARD_MARGIN)
 	var ground := _ground
 	for key: Vector2i in ground.chunks().keys():
-		if not retained.intersects(SceneryGround.bounds(key)):
+		if not retained.intersects(SceneryGround.bounds(key, _map.grid())):
 			ground.release(key)
 	# Keep unfinished allocations through the wider retention ring too. They pause outside
 	# the load boundary, so reversing there resumes the same work without allocation churn.
 	for key: Vector2i in ground.pending().keys():
-		if not retained.intersects(SceneryGround.bounds(key)):
+		if not retained.intersects(SceneryGround.bounds(key, _map.grid())):
 			ground.cancel(key)
 	var pending: Array[Dictionary] = []
 	for key: Vector2i in ground.keys_in(load_view):
 		if ground.chunks().has(key):
 			continue
-		var bounds := SceneryGround.bounds(key)
+		var bounds := SceneryGround.bounds(key, _map.grid())
 		if guard.intersects(bounds):
 			if not immediate and not relocated:
 				ordinary_guard_preparations += 1

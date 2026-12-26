@@ -1,0 +1,47 @@
+{
+ "version": 1,
+ "name": "Day 3: the thief and the policeman behind him",
+ "seed": 1,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    1536,
+    2384
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 3,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "east"
+  },
+  "background": {
+   "crowd": true,
+   "uniform_walkers": true,
+   "walker_multiplier": 3
+  },
+  "route_bag": {
+   "marbles": [
+    "street_chase",
+    "street_chase"
+   ],
+   "owed": 2,
+   "first_after": 1.5
+  }
+ },
+ "playback": {
+  "walk": "6e9p",
+  "duration": 4.0,
+  "capture_at": 1,
+  "observations": []
+ }
+}

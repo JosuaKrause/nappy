@@ -16,11 +16,9 @@ extends RefCounted
 ## centre, real alpha where the source had it — and that is what `_transfer_rules` below gates. An
 ## SVG bake carries the thing being transferred *from*, where the same three are deliberately not
 ## true: an authored `tiles/layers/*.svg` is a whole opaque tile, because an SVG bake composes
-## nothing (`GroundLayers._layer_recipe()` returns `{}` for one); the authored `props/garbage_sack`
-## leaves a pixel under its own feet; and the authored `rig/pram_side` is drawn two pixels left of
-## its canvas centre. The authored vectors are judged by eye under the **svg-art** skill. Every
-## release and every CI run is a default bake, so the gated half is asked on every tree that
-## matters and the suite says out loud when it is not.
+## nothing (`GroundLayers._layer_recipe()` returns `{}` for one). The authored vectors are judged by
+## eye under the **svg-art** skill. Every release and every CI run is a default bake, so the gated half
+## is asked on every tree that matters and the suite says out loud when it is not.
 ##
 ## The rest are about *placement and coverage* and hold for either bake.
 
@@ -32,24 +30,22 @@ const ANCHOR_TOLERANCE := 1.5
 ## the compositor's own arithmetic wrong in a way reading its constant back could not catch.
 const LAYER_CANVAS := Vector2i(32, 32)
 
-## **How many whole ground tiles there are to ask about is the bake's.** An `--svg` bake carries
-## all 57; a default bake carries the eleven whose source the compositor composes nothing for, and
-## the other 46 are composed from layers rather than drawn. This is the smaller of the two, so the
+## **How many whole ground tiles there are to ask about is the bake's.** Both carry the
+## modelled floors and the tiles drawn as SVGs; an `--svg` bake has the grass and the forest whole too, which a default
+## bake composes from layers. This is the smaller of the two, so the
 ## sweep below stays a guard against having found nothing rather than a second copy of the
 ## per-mode membership `tests/test_atlas_ground.gd` already pins exactly.
 const FEWEST_WHOLE_GROUND_TILES := 11
-## And how many layer components there are: 31 in a default bake, none at all in an `--svg` one,
+## And how many layer components there are: the grass's four in a default bake, none at all in an `--svg` one,
 ## which composes nothing and carries no layer in return.
-const FEWEST_GROUND_COMPONENTS := 25
+const FEWEST_GROUND_COMPONENTS := 4
 
 ## The props whose placement is a contract their caller relies on, by region name. Each is drawn
-## by `Prop`, `Litter` or `CityDecals` on a point — a ground decal on its own centre, a standing
+## by `Prop` or `CityDecals` on a point — a ground decal on its own centre, a standing
 ## object on its feet — so a picture that drifts inside its canvas moves in the world without
 ## anything in the code changing.
-const CENTRED_PROPS: Array[StringName] = [&"props/bollard", &"props/litter_apple",
-		&"props/litter_bag", &"props/litter_can", &"props/litter_cup", &"props/litter_newspaper"]
-const STANDING_PROPS: Array[StringName] = [&"props/garbage_sack", &"props/garbage_sacks_pile",
-		&"props/tree_a", &"props/tree_b"]
+const CENTRED_PROPS: Array[StringName] = [&"props/bollard"]
+const STANDING_PROPS: Array[StringName] = [&"props/tree_a", &"props/tree_b"]
 ## The one prop that is ground rather than an object on it: the pit a street tree stands in, drawn
 ## flat under the tree, so a transparent pixel in it would show the paving through the soil.
 const OPAQUE_PROP := &"props/tree_pit"
@@ -68,49 +64,47 @@ func run(t: TestRunner) -> void:
 	if not _transfer_rules:
 		print("test_visuals: %s bake — the transfer registration rules are not asked of the "
 				% AtlasTable.baked().bake_mode() + "authored vectors; see this file's own note")
-	_test_the_rig_stands_on_its_canvas_bottom(t)
+	_test_the_parents_and_the_stroller_stand_on_their_ground(t)
 	_test_ground_tiles_cover_their_cell(t)
 	_test_ground_components_keep_their_canvas(t)
 	_test_props_keep_the_placement_their_callers_draw_on(t)
 	_test_baby_cues_keep_a_transparent_border(t)
+	_test_the_strollers_wheels_end_level_with_the_shoes(t)
+	_test_no_dark_bar_stands_over_the_hood_going_south(t)
 
 # ------------------------------------------------------------------- the rig ---
 
-## Every mother, father and pram view is an upright figure the game draws feet-down on a point
-## (`Sprites.draw_standing()`), so its artwork has to reach the bottom of its own canvas and sit
-## centred across it — otherwise she floats or walks beside herself when she turns. Each also has
-## to carry real transparency *inside* its own bounds: the gaps between an arm and a body, and
-## between a pram's wheels, are what stop a figure reading as a filled block.
-func _test_the_rig_stands_on_its_canvas_bottom(t: TestRunner) -> void:
+## A parent, pushing the stroller or carrying the baby, and the stroller are drawn by the point of the ground they stand on,
+## which is the same few rows over the lower edge of every picture of a figure (`PushingFigure`, `CarryingFigure`): a
+## standing parent's shoes and the stroller's wheels reach down to it, and nothing is cut by an edge.
+func _test_the_parents_and_the_stroller_stand_on_their_ground(t: TestRunner) -> void:
 	var checked := 0
 	for name: StringName in BakedRegions.names():
-		if not String(name).begins_with("rig/"):
+		var text := String(name)
+		var carrying := text.begins_with("illustrated/mother-carrying/") or text.begins_with("illustrated/father-carrying/")
+		var parent := carrying or text.begins_with("illustrated/mother/") or text.begins_with("illustrated/father/")
+		if not parent and not text.begins_with("illustrated/stroller/"):
 			continue
 		var image := _region_image(name)
-		if image == null:
-			t.check(false, "%s reads back off its page" % name)
-			continue
 		checked += 1
-		var bounds := _visible_bounds(image)
-		t.check(bounds.has_area(), "%s has visible artwork" % name)
-		if not bounds.has_area():
+		if image == null or image.is_invisible():
+			t.check(false, "%s reads back off its page with a picture on it" % name)
 			continue
-		t.check(bounds.end.y == image.get_height(),
-				"%s keeps its canvas-bottom ground anchor" % name)
-		t.check(_has_a_clear_pixel_inside(image, bounds),
-				"%s keeps real transparency within its own artwork bounds" % name)
-		if _transfer_rules:
-			var visible_centre := float(bounds.position.x) + float(bounds.size.x) / 2.0
-			t.check(absf(visible_centre - float(image.get_width()) / 2.0) <= ANCHOR_TOLERANCE,
-					"%s stays centred on its ground anchor" % name)
-	t.check(checked >= 60, "there were rig views to ask about (%d)" % checked)
+		if parent and not text.contains("/stand_"):
+			continue
+		var below := PushingFigure.STROLLER_BELOW_THE_GROUND
+		if parent:
+			below = CarryingFigure.BELOW_THE_GROUND if carrying else PushingFigure.PARENT_BELOW_THE_GROUND
+		t.check(_visible_bounds(image).end.y > image.get_height() - int(below),
+				"%s reaches down to the ground it stands on" % name)
+	t.check(checked >= 1000, "there were pictures of them to ask about (%d)" % checked)
 
 # ---------------------------------------------------------------- the ground ---
 
 ## A ground picture is the floor of a cell, so every pixel of it is opaque: the TileSet draws one
 ## per cell with nothing behind it, and a hole shows the void. The layer components below are the
 ## exception and are excluded here by name — those are drawn *over* a base and are supposed to be
-## mostly transparent. The sea wall (`GroundTiles.BULKHEAD`) is a whole tile like any other: the
+## mostly transparent. The sea wall (`GroundTiles.BULKHEAD`) and the mountainside are whole like any other: the
 ## south water begins on the row below it, and nothing is drawn beneath it.
 ##
 ## **How many whole tiles there are to ask about is the bake's** — see
@@ -120,7 +114,7 @@ func _test_ground_tiles_cover_their_cell(t: TestRunner) -> void:
 	var holed: Array[String] = []
 	for name: StringName in BakedRegions.names():
 		var text := String(name)
-		if not text.begins_with("tiles/") or text.begins_with("tiles/layers/"):
+		if text.begins_with("tiles/layers/") or not (text.begins_with("tiles/") or name in _family_floors()):
 			continue
 		var image := _region_image(name)
 		if image == null:
@@ -177,7 +171,18 @@ func _test_ground_components_keep_their_canvas(t: TestRunner) -> void:
 		return
 	t.check(checked >= FEWEST_GROUND_COMPONENTS,
 			"there were ground components to ask about (%d)" % checked)
-	t.check(bases >= 4, "and the shared bases were among them (%d)" % bases)
+	t.check(bases >= 1, "and the shared base was among them (%d)" % bases)
+
+## The floors of the modelled ground: the regions of its family that the authored tile set names.
+func _family_floors() -> Array[StringName]:
+	var floors: Array[StringName] = []
+	var authored: TileSet = load("res://assets/ground_tileset.tres")
+	for index in authored.get_source_count():
+		var named := authored.get_source(authored.get_source_id(index)).resource_name
+		if named.begins_with(GroundKit.FOLDER) or GroundPieces.kind_of(authored.get_source_id(index)) == GroundPieces.Kind.EDGE \
+				or named.ends_with("/mountain"):
+			floors.append(StringName(named))
+	return floors
 
 # ----------------------------------------------------------------- the props ---
 
@@ -240,7 +245,47 @@ func _test_baby_cues_keep_a_transparent_border(t: TestRunner) -> void:
 					break
 		t.check(clear, "%s keeps its outermost row and column transparent" % name)
 
+## From the side the stroller's near wheels end on the row the parent's shoes end on, put down as
+## `Stroller.pose()` puts the two down (PLAYTEST-65).
+func _test_the_strollers_wheels_end_level_with_the_shoes(t: TestRunner) -> void:
+	for sector: int in [0, 8]:
+		var stroller := _solid_bottom(StringName(PushingFigure.stroller_region(sector))) \
+				+ PushingFigure.STROLLER_BELOW_THE_GROUND + PushingFigure.stroller_place(sector).y
+		for father: bool in [false, true]:
+			var standing := PushingFigure.new(father).parent_picture(sector, 0.0, false)
+			var shoes := _solid_bottom(StringName(standing)) + PushingFigure.PARENT_BELOW_THE_GROUND
+			t.check(stroller == shoes, "the wheels end on the row %s ends on (%.0f and %.0f px under the ground)"
+					% [standing, stroller, shoes])
+
+## Going south the stroller is drawn without its bar, which stood as a black edge over the hood
+## (minty-hedgehog #442): nothing in the hood's upper half is as dark as the bar is.
+func _test_no_dark_bar_stands_over_the_hood_going_south(t: TestRunner) -> void:
+	var image := _region_image(StringName(PushingFigure.stroller_region(4)))
+	t.check(image != null, "the stroller going south is a baked region")
+	if image == null:
+		return
+	var bounds := _visible_bounds(image)
+	var darkest := 1.0
+	for y in range(bounds.position.y, bounds.position.y + 8):
+		for x in image.get_width():
+			var color := image.get_pixel(x, y)
+			if color.a >= 0.5:
+				darkest = minf(darkest, color.v)
+	t.check(darkest > 0.3, "nothing over the hood is as dark as the bar (%.2f)" % darkest)
+
 # ----------------------------------------------------------------- the pixels ---
+
+## How far the lowest row of the region `name` that is at least half covered ends from the picture's
+## lower edge, in px, up being negative.
+func _solid_bottom(name: StringName) -> float:
+	var image := _region_image(name)
+	if image == null:
+		return NAN
+	for y in range(image.get_height() - 1, -1, -1):
+		for x in image.get_width():
+			if image.get_pixel(x, y).a >= 0.5:
+				return float(y + 1 - image.get_height())
+	return NAN
 
 ## One region's own pixels, read out of its group's page. The page is loaded for the read and
 ## dropped again, so this suite leaves nothing acquired behind it — and it is read per region
@@ -251,7 +296,7 @@ func _region_image(name: StringName) -> Image:
 	var page := _atlas.page_image(AtlasTable.baked().group_of(name))
 	if page == null:
 		return null
-	return page.get_region(AtlasTable.baked().region_rect(name))
+	return BakedRegions.picture(page, name)
 
 func _is_opaque(image: Image) -> bool:
 	for y in image.get_height():
@@ -269,13 +314,6 @@ func _has_opaque_and_clear(image: Image) -> bool:
 			opaque = opaque or alpha >= 0.95
 			clear = clear or alpha <= 0.01
 	return opaque and clear
-
-func _has_a_clear_pixel_inside(image: Image, bounds: Rect2i) -> bool:
-	for y in range(bounds.position.y, bounds.end.y):
-		for x in range(bounds.position.x, bounds.end.x):
-			if image.get_pixel(x, y).a <= 0.01:
-				return true
-	return false
 
 func _visible_bounds(image: Image) -> Rect2i:
 	var min_x := image.get_width()

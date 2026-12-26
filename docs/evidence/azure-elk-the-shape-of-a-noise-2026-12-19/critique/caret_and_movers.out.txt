@@ -1,0 +1,27 @@
+112 schoolchildren caret frozen-true, frozen, true, x0, ahead (5.6, 7.6, 2.1, 0, 600)
+112 street_chase caret frozen-true, frozen, true, x0, ahead (3.5, 3.8, 0.3, 176, 220)
+112 loose_dog caret frozen-true, frozen, true, x0, ahead (5.7, 12.5, 6.8, 0, 660)
+112 police_patrol caret frozen-true, frozen, true, x0, ahead (2.6, 12.8, 10.2, 40, 680)
+112 military_convoy caret frozen-true, frozen, true, x0, ahead (1.7, 40.9, 39.2, 184, 320)
+112 fire_truck caret frozen-true, frozen, true, x0, ahead (1.5, 51.2, 49.7, 0, 1140)
+128 schoolchildren caret frozen-true, frozen, true, x0, ahead (3.7, 3.7, 0.0, 0, 620)
+128 street_chase caret frozen-true, frozen, true, x0, ahead (-1.1, 0.0, 1.1, 528, 1220)
+128 loose_dog caret frozen-true, frozen, true, x0, ahead (6.1, 8.7, 2.7, 0, 580)
+128 police_patrol caret frozen-true, frozen, true, x0, ahead (-3.3, 7.8, 11.1, 512, 280)
+128 military_convoy caret frozen-true, frozen, true, x0, ahead (2.4, 42.6, 40.2, 152, 380)
+128 fire_truck caret frozen-true, frozen, true, x0, ahead (2.0, 50.1, 48.1, 40, 1080)
+schoolchildren 128 px across: mid-block 0 in box 5.9 fade takes 0.27 s
+street_chase 128 px across: mid-block 0 in box 1.3 fade takes 0.21 s
+loose_dog 128 px across: mid-block 4.3 in box 10.7 fade takes 0.24 s
+police_patrol 128 px across: mid-block 5.7 in box 7.1 fade takes 0.43 s
+military_convoy 128 px across: mid-block 17.9 in box 18.5 fade takes 0.27 s
+fire_truck 128 px across: mid-block 21.2 in box 21.8 fade takes 0.17 s
+dog_walker 112 0 7.76
+dog_walker 128 0 0
+whole share of a street: across 0.47058823529411764 up 0.5 box across 0.4117647058823529 up 0.375
+schoolchildren far pass today 0 oval only 0 by place -1.5 -0.4 0
+street_chase far pass today 0 oval only 0 by place -1.1 -0.5 0
+loose_dog far pass today -1.0 oval only -1.2 by place -2.2 0.3 2.6
+police_patrol far pass today -1.6 oval only -2.9 by place -3.4 -2.0 -0.7
+military_convoy far pass today 26.4 oval only 22.1 by place 22.5 23.3 24.1
+fire_truck far pass today 29.1 oval only 25.5 by place 26.1 26.5 26.8

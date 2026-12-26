@@ -46,7 +46,7 @@ func run(t: TestRunner) -> void:
 ## are on the building.
 func _new_fixture(t: TestRunner, district: GameEnums.BlockPurpose, drawer: RoofDrawer = null,
 		clock: SceneryGround = null, stand := false) -> Dictionary:
-	var building := Building.new()
+	var building := Building.new(FrontGrid.new())
 	building.name = "Building"
 	var atlas := AtlasLibrary.new()
 	building.equip(atlas, drawer if drawer != null else RoofDrawer.new(atlas), FrontDrawer.new(atlas))
@@ -403,7 +403,7 @@ func _test_the_shade_on_a_roof_is_drawn_once_worked_out(t: TestRunner) -> void:
 	var shadows := FakeRoofShadows.new()
 	shadows.roof_shade.lay(ShadeArea.corners(Rect2(300, 200, 20, 10)))
 	var pen := RecordingShadowDrawer.new()
-	var building := Building.new()
+	var building := Building.new(FrontGrid.new())
 	var atlas := AtlasLibrary.new()
 	building.equip(atlas, RecordingRoofDrawer.new(), FrontDrawer.new(atlas))
 	building.stand_in_the_light(shadows, pen)
@@ -449,9 +449,18 @@ class OrderedFront extends FrontDrawer:
 	func paint(_canvas: CanvasItem, picture: StringName, _at: Vector2, _colour := Color.WHITE) -> void:
 		order.append(picture)
 
+	## Overrides FrontDrawer.paint_top.
+	func paint_top(_canvas: CanvasItem, picture: StringName, _at: Vector2, _height: float,
+			_colour := Color.WHITE) -> void:
+		order.append(picture)
+
 	## Overrides FrontDrawer.stand.
 	func stand(_canvas: CanvasItem, picture: StringName, _foot: Vector2, _mirrored := false) -> void:
 		order.append(picture)
+
+	## Overrides FrontDrawer.lay.
+	func lay(_canvas: CanvasItem, laid: HouseFront.Laid, _foot: Vector2) -> void:
+		order.append(laid.part().picture())
 
 class OrderedShade extends ShadowDrawer:
 	const SHADE := &"the shade"
@@ -468,7 +477,7 @@ func _test_the_shade_lies_over_the_roof_and_under_what_stands_on_it(t: TestRunne
 	var order: Array[StringName] = []
 	var shadows := FakeRoofShadows.new()
 	shadows.roof_shade.lay(ShadeArea.corners(Rect2(300, 200, 20, 10)))
-	var building := Building.new()
+	var building := Building.new(FrontGrid.new())
 	var atlas := AtlasLibrary.new()
 	building.equip(atlas, RoofDrawer.new(atlas), OrderedFront.new(order))
 	building.stand_in_the_light(shadows, OrderedShade.new(order))

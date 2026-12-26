@@ -1,25 +1,11 @@
 # Player SVG authoring sources
 
-This is the active authoring directory for both player presentations. The female sources preserve
-the high-fidelity F (carrying) and P2 (pushing) artwork used to create the accepted PNG sprites.
-The male sources supply a short-haired parent in a blue overshirt, with the same functional
-registration and complete pushing/carrying pose matrix. The runtime catalogue supplies the game's
-vector artwork. Every state contains contact and together poses for every authored direction.
+The drawings of both parents that their models were made after. The game draws the parents from the models, pushing the
+stroller and carrying the baby (`docs/GRAPHICS.md`, "The modelled parents and the stroller" and "The modelled parents
+carrying the baby"), and no picture of the game is paired with a drawing here. The female sources are the high-fidelity F
+(carrying) and P2 (pushing) artwork; the male ones are a short-haired parent in a blue overshirt, with the same poses.
 
-The runtime SVGs under `art/rig/` are what a `tools/bake-atlases.sh --svg` bake carries, and the
-accepted PNG counterparts beside them are what the default bake takes when their dimensions
-match. Keeping
-the authoring copies under `docs/graphics-creation/player/` prevents high-fidelity generation
-references from becoming an implicit runtime fallback.
-
-`manifest.json` records the byte hashes, native canvases, runtime-to-authoring pairing, frame
-roles, accepted PNG hashes, and the generation recipe for both complete families.
-The six player-approved final father B overrides record their accepted generated source and the
-preserved original registered PNG, so provenance does not rewrite historical output. The existing
-pushing and carrying front-diagonal SVGs remain editable fallbacks: their same-side leg tracks
-were aligned after the approved raster removed the rejected crossed pose, so neither is claimed
-as the raster's generation source.
-The recipe links point to the retained P2 pushing, F carrying and
-[male player records](../../evidence/male-player-2026-09-19/GENERATION.md), which preserve source
-inputs and reproduction instructions. Male authoring SVGs and runtime fallbacks are byte-identical;
-the female high-fidelity creation references remain separate from their runtime fallback artwork.
+`manifest.json` records the byte hashes, the canvases, the frame roles and the recipe of both carrying families, and pairs
+each drawing with the SVG and the PNG made from it, which are in the
+[archive of rejected graphics](../../evidence/archive/rejected-graphics/parents-carrying-the-baby-2026-12-24/README.md). The
+[male player records](../../evidence/male-player-2026-09-19/GENERATION.md) preserve his inputs and how they were made.

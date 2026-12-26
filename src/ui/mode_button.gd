@@ -21,7 +21,7 @@ extends Button
 ##
 ## **Every button shares one neutral fill (`Palette.BUTTON_FILL`/`BUTTON_HOVER`/`BUTTON_PRESSED`)
 ## rather than a colour per symbol.** A hue in this project already means something
-## (`Palette.SIGNAL_RED`/`AMBER`/`GREEN` are the lights, `MARK_COSTLY`/`MARK_LETHAL` are what an
+## (`Palette.SIGNAL_AMBER`/`GREEN` are the mast's lamps, `MARK_COSTLY`/`MARK_LETHAL` are what an
 ## event costs), and spending a saturated hue on which button is which teaches a distinction that
 ## means nothing anywhere else in the game — the **cues** rule against a second hand-drawn
 ## vocabulary, aimed at colour instead of a shape. The glyph carries the whole difference.

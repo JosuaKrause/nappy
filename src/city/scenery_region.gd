@@ -1,0 +1,136 @@
+class_name SceneryRegion
+extends Node2D
+## **One region of the ground, drawn into the rectangles the grid gives its tiles**: every tile laid here is a
+## picture of the composed sheet (`GroundSheet`) drawn into its own rectangle, by what the picture is
+## (`GroundPieces`: a floor repeats by its place in the city and is cut at the rectangle, an edge lies flush on its line, a
+## mark lies on the middle), and on it the parts of whatever lies over that tile (`put()`). A region holds the pieces it was laid with and draws them through
+## the drawer it was handed, retained until it is laid more.
+##
+## It keeps which source and which cell of its picture each tile was laid with (`source_at()`), which the pieces
+## it draws do not say: two sources can share a picture, as the grass and the forest do.
+
+func _init() -> void:
+	set_meta(FrameTiming.DRAW_KIND_META, FrameTiming.Draw.SCENERY)
+
+## What every piece is laid through, handed by the ground that makes the region before it enters the tree.
+var _drawer: SceneryDrawer
+var _sheet: GroundSheet
+## Each laid tile's source and the cell of its picture, `Vector3i(source, x, y)`.
+var _laid: Dictionary = {}
+## The rectangle each piece fills, and the rectangle of the sheet it is drawn from, in laying order.
+var _into: Array[Rect2] = []
+var _from: Array[Rect2] = []
+
+## Hands the region what its pieces are laid through and the sheet they come from, before it enters the tree.
+func use_sheet(sheet: GroundSheet, drawer: SceneryDrawer) -> void:
+	_sheet = sheet
+	_drawer = drawer
+
+## Lays the tile `tile` as source `source`, with cell `coords` of its picture, into `rect`, the rectangle it has. The
+## repeats of its floor start at `floor_from`. A source `GroundPieces` has no row for is an engine error and leaves the
+## tile bare.
+func lay(tile: Vector2i, rect: Rect2, source: int, coords: Vector2i, floor_from := Vector2.ZERO) -> void:
+	if not GroundPieces.has_row(source):
+		push_error("the ground source %d has no row in GroundPieces, so tile %s is not laid" % [source, tile])
+		assert(false, "every ground source has a row in GroundPieces")
+		return
+	_laid[tile] = Vector3i(source, coords.x, coords.y)
+	match GroundPieces.kind_of(source):
+		GroundPieces.Kind.FLOOR:
+			_lay_floor_under(rect, source, floor_from)
+		GroundPieces.Kind.EDGE:
+			_lay_edge(rect, source, coords)
+		GroundPieces.Kind.OPEN_EDGE:
+			_lay_floor_under(rect, source)
+			_lay_edge(rect, source, coords, true)
+		GroundPieces.Kind.MARK:
+			_lay_mark(rect, source, coords)
+	queue_redraw()
+
+## Lays picture `picture_source` over what is laid already, repeated into `rect` from `anchor`: a part of a strip or of
+## a thing that lies over the tile `rect` is in.
+func put(picture_source: int, rect: Rect2, anchor: Vector2) -> void:
+	_repeat(rect, _sheet.picture(picture_source, Vector2i.ZERO), anchor)
+	queue_redraw()
+
+## The source tile `tile` was laid with, or -1 where this region laid none.
+func source_at(tile: Vector2i) -> int:
+	var laid: Vector3i = _laid.get(tile, Vector3i(-1, -1, -1))
+	return laid.x
+
+## The cell of its source's picture tile `tile` was laid with, or (-1, -1) where this region laid none.
+func atlas_at(tile: Vector2i) -> Vector2i:
+	var laid: Vector3i = _laid.get(tile, Vector3i(-1, -1, -1))
+	return Vector2i(laid.y, laid.z)
+
+## Every tile this region laid.
+func laid_tiles() -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
+	tiles.assign(_laid.keys())
+	return tiles
+
+## Draws `picture` repeated into `rect`, its repeats starting at `anchor`, one piece for each repeat the
+## rectangle crosses. A picture the sheet does not have draws nothing.
+func _repeat(rect: Rect2, picture: Rect2, anchor: Vector2) -> void:
+	if not picture.has_area():
+		return
+	# The rectangle that is one whole repeat of the picture, every tile of a block, is the picture itself.
+	if rect.size == picture.size and RectCut.offset_of(rect.position, picture.size, anchor) == Vector2.ZERO:
+		_into.append(rect)
+		_from.append(picture)
+		return
+	for part in RectCut.parts(rect, picture.size, anchor):
+		_into.append(part)
+		_from.append(Rect2(picture.position + RectCut.offset_of(part.position, picture.size, anchor),
+				part.size))
+
+## An edge: the picture, 32 px across, flush with the side of `rect` its line is on, and the floor it lies
+## beside in what is left of the rectangle. A rectangle narrower than the picture has the part of it at the
+## line. Along the line it is laid by its place in the world, as a floor is, so the line runs on over a tile's
+## joint whatever the tiles along it measure. With `is_floored` the floor lies under all of it already.
+func _lay_edge(rect: Rect2, source: int, coords: Vector2i, is_floored := false) -> void:
+	var picture := _sheet.picture(source, coords)
+	if not picture.has_area():
+		return
+	var side := GroundPieces.line_side(source)
+	var edge := rect
+	var rest := rect
+	var anchor := Vector2.ZERO
+	if side.x != 0:
+		anchor.x = rect.end.x - picture.size.x if side.x > 0 else rect.position.x
+		if rect.size.x > picture.size.x:
+			edge.position.x = anchor.x
+			edge.size.x = picture.size.x
+			rest.size.x = rect.size.x - picture.size.x
+			rest.position.x = rect.position.x if side.x > 0 else edge.end.x
+	else:
+		anchor.y = rect.end.y - picture.size.y if side.y > 0 else rect.position.y
+		if rect.size.y > picture.size.y:
+			edge.position.y = anchor.y
+			edge.size.y = picture.size.y
+			rest.size.y = rect.size.y - picture.size.y
+			rest.position.y = rect.position.y if side.y > 0 else edge.end.y
+	if rest != rect and not is_floored:
+		_lay_floor_under(rest, source)
+	_repeat(edge, picture, anchor)
+
+## A mark: its picture on the middle of `rect`, over its floor wherever that is not the whole rectangle.
+func _lay_mark(rect: Rect2, source: int, coords: Vector2i) -> void:
+	var picture := _sheet.picture(source, coords)
+	if not picture.has_area():
+		return
+	if rect.size != picture.size:
+		_lay_floor_under(rect, source)
+	var at := rect.get_center() - picture.size * 0.5
+	var shown := Rect2(at, picture.size).intersection(rect)
+	_into.append(shown)
+	_from.append(Rect2(picture.position + shown.position - at, shown.size))
+
+## The floor `source` lies on, repeated into `rect` from `floor_from`.
+func _lay_floor_under(rect: Rect2, source: int, floor_from := Vector2.ZERO) -> void:
+	_repeat(rect, _sheet.picture(GroundPieces.floor_under(source), Vector2i.ZERO), floor_from)
+
+func _draw() -> void:
+	var texture := _sheet.texture()
+	for index in _into.size():
+		_drawer.draw(self, texture, _into[index], _from[index])

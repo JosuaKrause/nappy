@@ -50,7 +50,7 @@ const TURN_FOLLOW_RATE := 1.5
 ## velocity and the clock of the tick that has just been stepped, however the tree is ordered.
 const PHYSICS_PRIORITY := 100
 
-## How close to a barrier counts as having seen it. A street is six tiles wide, so this is
+## How close to a barrier counts as having seen it. A street is 240 or 288px wide, so this is
 ## roughly "standing at the junction it is visible from", which is where a closure is meant
 ## to become a decision.
 const CLOSURE_SIGHT := 200.0
@@ -86,8 +86,8 @@ const TRAIL_SAMPLE_DISTANCE := float(Tuning.TILE_SIZE)
 
 ## How long on the road stops being a crossing and starts being a walk down it.
 ##
-## The carriageway is two tiles of a six-tile corridor, so crossing one costs about 0.7s at
-## walking pace and a whole junction about two. Anything past this was not on its way to the
+## The carriageway is 96px of a street running across and 128px of one running up, so crossing one costs
+## 1.0s or 1.4s at walking pace and a whole junction about two. Anything past this was not on its way to the
 ## other side — which means **the presence of a `road` entry is itself the finding**, and the
 ## reader does not have to judge a duration to see it.
 const ROAD_LINGER := 2.5
@@ -156,6 +156,8 @@ var _edge_badges := EdgeBadges.new()
 
 # Tile and ground state, so a transition can be spotted.
 var _was_calm := false
+## The lot of the calm ground she last came onto, so that the line on her leaving names the park and not the street.
+var _calm_lot := Vector2i(-1, -1)
 var _was_road := false
 var _was_frozen := false
 
@@ -170,12 +172,13 @@ var _carriageway := 0.0
 ## same tree. Null in the escape, whose chains are not a route tree, which keeps `path` silent.
 var _tree: RouteTree
 ## The tile-level translation of `_tree` — since M69 the tree grows on `ReachabilityGrid` cells, so
-## a park cut or an alley the tree actually took answers `on` here exactly like a street would.
+## a square's cut the tree actually took answers `on` here exactly like a street would. An alley never
+## does: no route goes through one.
 var _corridor: Corridor
 ## `on` the corridor, `off` it, or `away` from ground the grid cannot reach today. Held across a
 ## junction rather than answered there: `_corridor.depth` still answers for one, but the state is
 ## carried through so the transition line lands on the street either side of it rather than on the
-## four tiles of the crossing itself.
+## tiles of the crossing itself.
 var _path_state := ""
 ## When the current state began, for the transition line, and when it was last totalled, for the
 ## share. They are different numbers: one spans a stretch and the other spans a frame.
@@ -244,6 +247,10 @@ var _contact_seen := false
 ## What the frames are costing: the `frame` line once a second and, under `--spikes`, the `spike`
 ## line, written into the run log (`FrameWatch`), built over the log this observer is handed.
 var _frames: FrameWatch
+## Which frame was watched last (`Engine.get_process_frames()`), and the machine's clock at it, in
+## microseconds: what the next one's length is measured from (`_watch_the_frame()`).
+var _watched_frame := -1
+var _watched_at_usec := 0
 
 ## Whether `--spikes` was given, handed in through `setup()` so a builder cannot leave it out —
 ## the frame watch must cost nothing but this one check while the flag is off.
@@ -328,6 +335,7 @@ func start(restarted: bool) -> void:
 ## state is only read where there is a map to read it from.
 func _forget_the_walk() -> void:
 	_was_calm = _map.is_calm_zone(_player.global_position) if _map else false
+	_calm_lot = _map.lot_holding(_player.global_position) if _was_calm else Vector2i(-1, -1)
 	_was_road = _map != null and Tile.is_road(_map.tile_type_at_world(_player.global_position))
 	_was_frozen = false
 	_road_since = 0.0
@@ -438,7 +446,19 @@ func _process(delta: float) -> void:
 	_watch_the_contact(here)
 	_watch_the_trail(here)
 	_watch_met_events(here)
-	_frames.watch(delta, _spikes_on, _spike_scene)
+	_watch_the_frame()
+
+## Hands the frame watch how long the frame before this one really took, on the machine's clock:
+## `_process()`'s delta is the world's time, which leaves out the ticks a slow frame does not catch up
+## on, so the longest frames would read short. The first frame after a stretch that was not watched (a
+## pause, a day that is over) has none to be measured from and is not handed on.
+func _watch_the_frame() -> void:
+	var frame := Engine.get_process_frames()
+	var now := Time.get_ticks_usec()
+	if frame == _watched_frame + 1:
+		_frames.watch((now - _watched_at_usec) / 1000000.0, _spikes_on, _spike_scene)
+	_watched_frame = frame
+	_watched_at_usec = now
 
 ## **What depends only on her ticked movement is watched once a physics tick**, never once a drawn
 ## frame: the tick is the walk's own step (the same fixed length on every machine, counted by the day's
@@ -541,7 +561,7 @@ static func _shares_a_branch(a: Array[int], b: Array[int]) -> bool:
 ## `away` is calm ground — a destination rather than a route choice, so a won day spent in a park
 ## does not count as leaving the corridor (see `_flush_corridor`). Everything else answers `on` or
 ## `off` straight from `_corridor.depth`, which M69 gives a real answer at every cell rather than
-## only on a named street: a junction or an alley the tree actually uses now reads `on` directly,
+## only on a named street: a junction or a square's cut the tree actually uses now reads `on` directly,
 ## where it used to hold whatever state she was already in for lack of a segment to ask.
 func _corridor_state(here: Vector2) -> String:
 	var tile := _map.world_to_tile(here)
@@ -576,8 +596,9 @@ func _watch_the_ground(here: Vector2, delta: float) -> void:
 			# reader looking for the wrong bug.
 			var where := "mid-block"
 			if type == GameEnums.TileType.CROSSING:
+				var up := _map.lattice().up()
 				where = "at a signalled crossing" if _map.street_kind_at(
-						CityMap.is_road_offset(CityMap.corridor_offset(_road_from.x)),
+						up.is_road(up.offset_at(_road_from.x)),
 						_road_from) == GameEnums.StreetKind.MAIN else "at a zebra"
 			_log.note("cross", "stepped into the road at %s, %s"
 					% [RunTrace.tile(_road_from), where])
@@ -594,11 +615,12 @@ func _watch_the_ground(here: Vector2, delta: float) -> void:
 	# answers *"same park every day?"*, which it can only do if every arrival counts.
 	var calm := _map.is_calm_zone(here)
 	if calm != _was_calm:
-		var block := _map.block_at(here)
+		if calm:
+			_calm_lot = _map.lot_holding(here)
 		var what := RunTrace.purpose(
-				_run.attempt_spend().block_arcs().purpose_of(_map.plans_by_block(), block))
+				_run.attempt_spend().block_arcs().purpose_of(_map.plans_by_block(), _calm_lot))
 		_log.note("calm" if calm else "left", "%s %s %s, sleep %.0f" % [
-			"entered" if calm else "left", what, RunTrace.tile(block),
+			"entered" if calm else "left", what, RunTrace.tile(_calm_lot),
 			_baby.sleepiness_level()])
 	_was_calm = calm
 

@@ -75,17 +75,26 @@ func _her_at() -> Vector2:
 func _contribution_stamp() -> float:
 	return _event.age()
 
-## **A source beyond `EventDef.silent_beyond()` of the point answers zero before anything else is
-## asked** — its intensity, its velocity, its shape — since its field is zero there by construction.
-## Not for a flock or anything leaving: a flock's birds and a guard's band stand away from the node.
+## **The distance from where the event stands past which its field is exactly zero**, whatever its
+## rate, course or phase: its row's `EventDef.silent_beyond()`, or `INF` while no such distance holds
+## round the node, for a flock, whose birds carry the field elsewhere, and for anything leaving,
+## whose guard may have walked away from his band. The present rate (`_field()`) and the projection's
+## skip (`_projection_silent_squared()`) both ask here.
+func _silent_from_where_it_stands() -> float:
+	if _event.is_on_its_way_out() or not _event.birds().is_empty():
+		return INF
+	return _row.silent_beyond()
+
+## **A source beyond `_silent_from_where_it_stands()` of the point answers zero before anything else
+## is asked** — its intensity, its velocity, its shape — since its field is zero there by
+## construction.
 ##
 ## Overrides ExcitementSource._field.
 func _field(at: Vector2) -> float:
-	if not _event.is_on_its_way_out() and _event.birds().is_empty():
-		var reach := _row.silent_beyond()
-		if _event.global_position.distance_squared_to(at) > reach * reach:
-			return 0.0
-	return _event.field_at(at, -1.0, Vector2.INF)
+	var reach := _silent_from_where_it_stands()
+	if _event.global_position.distance_squared_to(at) > reach * reach:
+		return _event.startle_at(at)
+	return _event.field_at(at, -1.0, Vector2.INF) + _event.startle_at(at)
 
 ## The map the event stands on, its buildings outdoors and the building's walls indoors — open
 ## ground for a row no wall stops (`EventDef.passes_walls()`), so the debug view's fields layer cuts
@@ -112,6 +121,15 @@ func _projection_velocity() -> Vector2:
 ## Overrides ExcitementSource._projection_reach.
 func _projection_reach() -> float:
 	return _row.field_reach()
+
+## So that a row she and it never come within its silent distance of each other is not sampled,
+## which is most of a day's rows: they are inside the reach the pair could close and have every
+## sample zero.
+##
+## Overrides ExcitementSource._projection_silent_squared.
+func _projection_silent_squared() -> float:
+	var reach := _silent_from_where_it_stands()
+	return reach * reach
 
 ## **The row's live rate** (`EventInstance.caret_intensity_over_horizon()`): its telegraph's damping
 ## undone, its pulse at the horizon's mean. And the field's datum, so that each sample is the kernel
@@ -144,15 +162,17 @@ func _projection_key(player_position: Vector2, velocity: Vector2) -> Array:
 	return [_from, player_position, _player_velocity, velocity,
 		_live_intensity, row.field(), _axis, row.ground_shape()]
 
-## The field at the translated point, at the live rate, its ellipse oriented by the source's own
-## velocity rather than the pair's relative heading.
+## The field of the source at `its_place` and her at `her_place`, at the live rate, its ellipse
+## oriented by the source's own velocity rather than the pair's relative heading. A flock's birds
+## are each their own field about the instance's present place, so a flock is asked at her place slid
+## by what the source has moved: the one case that holds the thing still.
 ##
 ## Overrides ExcitementSource._projected_field.
-func _projected_field(sample: Vector2, velocity: Vector2) -> float:
+func _projected_field(its_place: Vector2, her_place: Vector2, velocity: Vector2) -> float:
 	if not _direct:
-		return _event.field_at(sample, _live_intensity, velocity)
+		return _event.field_at(her_place - (its_place - _from), _live_intensity, velocity)
 	return _row.emission_at_distance(
-			_event.field_distance_from(_from, _shape, _axis, sample, velocity), _live_intensity)
+			_event.field_distance_from(its_place, _shape, _axis, her_place, velocity), _live_intensity)
 
 ## Whether this event's own course puts her inside the radius that ends the day before the horizon
 ## is out, her position held fixed: `EventInstance.is_lethal_at()`'s straight-line reach,

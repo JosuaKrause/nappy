@@ -15,12 +15,14 @@ extends RefCounted
 ## `tests/test_blocks.gd` already say about the tunnel and the bridge.
 ##
 ## **Each chain is service exit → calm → calm → calm → edge.** One street-walk between consecutive
-## stops and nothing else open: the legs are shortest paths on the `ReachabilityGrid`, the same
-## two-tile cells a day's routes are grown on, so every geometric fact about a park's frontage, an
-## alley's width or a courtyard's one archway falls out of the tiles the way it does everywhere
+## stops and nothing else open: the legs are shortest paths on the `ReachabilityGrid`, over the
+## cells a day's routes are grown on (`RouteCells`), so every geometric fact about a park's frontage or
+## a courtyard's one archway falls out of the tiles the way it does everywhere
 ## else. The tunnel chain goes north, the bridge chain goes south, and the second is grown with
 ## every cell of the first forbidden — so they part at the exit, or as near it as the lattice
-## allows, and share no cell afterwards.
+## allows, and share no cell afterwards. **Neither goes through an alley**, as no route of a day does
+## (`RouteTree`; inbox #2668 in fluffy-panda, the player: "let's take the alleys out of the route
+## planning"): every through-alley's cells are forbidden to both.
 ##
 ## **The calm on the way is what the parks are for**, in the brief's own words — *"the player can
 ## use them to calm down or get the baby back to sleep if it wakes up"* — so a stop is any
@@ -73,8 +75,13 @@ class Plan extends RouteSource:
 	var _ends: Array[Vector2] = []
 	## `open_streets`' keys, for the kerb tint's question about a tile.
 	var _open_keys := {}
+	## The tiles of a court's archways that carry a chain, for each court a chain goes through
+	## (`_archways_walked_through()`), which mark the streets where a seal keeps clear of the walk (`end_tiles()`).
+	var _archway_tiles := {}
 	## The escape city's street lattice (`CityMap.street_network()`), which names the street a tile is on.
 	var _network: StreetNetwork
+	## The escape city's route cells (`CityMap.route_cells()`), which `open_cells` are named in.
+	var _cells: RouteCells
 
 	## Overrides RouteSource.streets_on_the_walk.
 	func streets_on_the_walk() -> Array[StreetNetwork.Segment]:
@@ -85,24 +92,11 @@ class Plan extends RouteSource:
 	##
 	## Overrides RouteSource.walks_the_street.
 	func walks_the_street(segment: StreetNetwork.Segment, along := -1) -> bool:
-		return SealPlanner.runs_through(segment, open_cells, along)
-
-	## **A chain that is in an alley at all is through it**: an alley is two tiles wide and has no
-	## midpoint worth distinguishing. A cell is two tiles square and every cell is wholly street or
-	## wholly block (see `ReachabilityGrid`), so this is an exact question rather than an overlap
-	## test. An alley the chains do not take is a second way through, so it is not reached.
-	##
-	## Overrides RouteSource.reaches_the_alley.
-	func reaches_the_alley(_map: CityMap, rect: Rect2i) -> bool:
-		for y in range(rect.position.y, rect.end.y):
-			for x in range(rect.position.x, rect.end.x):
-				if open_cells.has(Vector2i(x, y) / ReachabilityGrid.CELL):
-					return true
-		return false
+		return SealPlanner.runs_through(segment, _cells, open_cells, along)
 
 	## Overrides RouteSource.carries_a_route.
 	func carries_a_route(tile: Vector2i) -> bool:
-		return open_cells.has(tile / ReachabilityGrid.CELL)
+		return open_cells.has(_cells.cell_of(tile))
 
 	## **The same grain as a day's**: both kerb lines of every street either chain runs through,
 	## from intersection to intersection. A street a chain only turns at is sealed and carries no
@@ -112,6 +106,20 @@ class Plan extends RouteSource:
 	func marks_the_kerb_at(tile: Vector2i) -> bool:
 		var segment := _network.segment_containing(tile)
 		return segment != null and _open_keys.has(segment.key())
+
+	## **The mouths of a court the walk goes through**: a chain turns off a street into an archway at a
+	## tile that need not be the street's midpoint, where a seal stands and `walks_the_street()` looks,
+	## and a court with two archways is walked in by one street and out by the other. The archways' own
+	## tiles mark the street: on a street that holds one a seal's bodies, with hers beside them, are kept
+	## off every cell the walk carries there, the sidewalk in front of the mouth included
+	## (`SealPlanner._covers_the_walk()`), the way they are at the end of a route to a park on a day, so
+	## that a calm stop of the walk is a place she can get into; a street with none is sealed
+	## where its midpoint asks. Clear of the archway's tiles alone is not enough: a seal on the sidewalk in front of a
+	## mouth reaches none of them and shuts the court.
+	##
+	## Overrides RouteSource.end_tiles.
+	func end_tiles() -> Dictionary:
+		return _archway_tiles
 
 	## Overrides RouteSource.street_it_starts_in.
 	func street_it_starts_in() -> StreetNetwork.Segment:
@@ -149,6 +157,7 @@ static func route(map: CityMap) -> Plan:
 	var areas := calm_areas(map, grid)
 	var result := Plan.new()
 	result._network = map.street_network()
+	result._cells = map.route_cells()
 	# Sorted north to south, so the tunnel chain takes the calm nearest the top of the map and the
 	# bridge chain the calm nearest the bottom. The home lot sits between the two ends of the
 	# spine, so neither exit is trivially nearer and neither chain is the short one.
@@ -163,15 +172,18 @@ static func route(map: CityMap) -> Plan:
 	northern.reverse()
 	var southern := areas.slice(areas.size() - per_chain)
 
+	var grounds := _grounds_of(areas)
+	var alleys := _through_alley_cells(map)
 	var tunnel := _grow(grid, start, northern, exit_tile(map, CityExit.Kind.TUNNEL),
-			CityExit.Kind.TUNNEL, {})
+			CityExit.Kind.TUNNEL, alleys, grounds)
 	# The tunnel chain's own cells are forbidden to the bridge chain, except the cell she starts
 	# in: *"they part at the service exit, or as near it as the lattice allows"*, and the door
 	# itself is one cell that both walks have to leave from.
 	var taken := tunnel.cells.duplicate()
-	taken.erase(_cell_of(start))
+	taken.erase(map.route_cells().cell_of(start))
+	taken.merge(alleys)
 	var bridge := _grow(grid, start, southern, exit_tile(map, CityExit.Kind.BRIDGE),
-			CityExit.Kind.BRIDGE, taken)
+			CityExit.Kind.BRIDGE, taken, grounds)
 
 	result.chains = [tunnel, bridge]
 	for chain in result.chains:
@@ -180,17 +192,53 @@ static func route(map: CityMap) -> Plan:
 	result.open_streets = _streets_covering(map, result.open_cells)
 	for segment in result.open_streets:
 		result._open_keys[segment.key()] = true
+	result._archway_tiles = _archways_walked_through(map, result.open_cells)
 	result._start = map.tile_to_world(start)
 	result._starts_in = map.street_network().segment_containing(start)
 	result._ends = [map.tile_to_world(exit_tile(map, CityExit.Kind.TUNNEL)),
 			map.tile_to_world(exit_tile(map, CityExit.Kind.BRIDGE))]
 	return result
 
+## The tiles of the archways of every court that a chain's cells carry (tile -> `true`), with one
+## archway as with two. A seal may not stand over a court's mouth: a court is one of the calm places
+## the escape passes, and a chain that goes in and out by the one archway still needs it open, though
+## the street outside leads on whichever way she goes. `open_cells` are the chains', as cells of
+## `CityMap.route_cells()`.
+static func _archways_walked_through(map: CityMap, open_cells: Dictionary) -> Dictionary:
+	var tiles := {}
+	var cells := map.route_cells()
+	for block: Vector2i in map.blocks_with_layouts():
+		for archway in map.layout_of(block).passage_rects():
+			for tile in map.rect_tiles(archway):
+				if open_cells.has(cells.cell_of(tile)):
+					tiles[tile] = true
+	return tiles
+
+## The cells of every through-alley (cell -> `true`), which no chain may enter.
+static func _through_alley_cells(map: CityMap) -> Dictionary:
+	var found := {}
+	for rect in map.alley_lots():
+		for tile in map.rect_tiles(rect):
+			if map.is_in_a_through_alley(tile):
+				found[map.route_cells().cell_of(tile)] = true
+	return found
+
+## Grid node -> the calm area whose ground it covers, for every calm area (`grounds` below).
+static func _grounds_of(areas: Array[CalmArea]) -> Dictionary:
+	var found := {}
+	for area in areas:
+		for node in area.nodes:
+			found[node] = area
+	return found
+
 ## One chain: the door, each stop in turn, then the edge. Each leg is a shortest walk on the grid
 ## with `forbidden` cells treated as wall, and every leg's cells join the chain — so a chain that
-## has to double back out of a courtyard carries that ground once.
+## has to double back out of a courtyard carries that ground once. **A leg walks the ground of no
+## calm area but the one it leaves and the one it goes to** (`grounds`, from `_grounds_of()`): no
+## route goes through a park (inbox #2390 in jolly-otter, the player: "parks are not meant as cut
+## through. A route shouldn't go through it in the first place"), the escape's included.
 static func _grow(grid: ReachabilityGrid, start: Vector2i, stops: Array,
-		exit: Vector2i, exit_kind: int, forbidden: Dictionary) -> Chain:
+		exit: Vector2i, exit_kind: int, forbidden: Dictionary, grounds: Dictionary) -> Chain:
 	var chain := Chain.new()
 	chain.exit_kind = exit_kind
 	var here := grid.node_at(start)
@@ -199,23 +247,26 @@ static func _grow(grid: ReachabilityGrid, start: Vector2i, stops: Array,
 		return chain
 	chain.nodes.append(here)
 	chain.cells[grid.cell_of(here)] = true
+	var left: CalmArea = null
 	for stop: CalmArea in stops:
 		chain.stops.append(stop)
-		here = _walk(grid, chain, here, stop.nodes, forbidden)
+		here = _walk(grid, chain, here, stop.nodes, forbidden, grounds, [left, stop])
+		left = stop
 		if here < 0:
 			chain.complete = false
 			return chain
 	var exit_node := grid.node_at(exit)
-	if exit_node < 0 or _walk(grid, chain, here, [exit_node], forbidden) < 0:
+	if exit_node < 0 or _walk(grid, chain, here, [exit_node], forbidden, grounds, [left]) < 0:
 		chain.complete = false
 	return chain
 
 ## Walks from `from` to the nearest of `targets`, appending every node on the way to `chain` and
 ## returning where it ended — or `ReachabilityGrid.NONE` when no walk exists. **A chain's own cells
 ## stop being forbidden to itself**: `blocked` is the other chain's ground, never this one's, or a
-## leg could not leave the stop the previous leg arrived at.
+## leg could not leave the stop the previous leg arrived at. The ground of every calm area in
+## `grounds` is wall too, but the areas in `allowed`.
 static func _walk(grid: ReachabilityGrid, chain: Chain, from: int, targets: Array,
-		blocked: Dictionary) -> int:
+		blocked: Dictionary, grounds: Dictionary, allowed: Array) -> int:
 	var wanted := {}
 	for node: int in targets:
 		wanted[node] = true
@@ -231,6 +282,8 @@ static func _walk(grid: ReachabilityGrid, chain: Chain, from: int, targets: Arra
 		for edge: Array in grid.neighbours(node):
 			var next: int = edge[0]
 			if previous.has(next) or blocked.has(grid.cell_of(next)):
+				continue
+			if grounds.has(next) and not allowed.has(grounds[next]):
 				continue
 			previous[next] = node
 			if wanted.has(next):
@@ -250,9 +303,6 @@ static func _walk(grid: ReachabilityGrid, chain: Chain, from: int, targets: Arra
 		chain.cells[grid.cell_of(node)] = true
 	return found
 
-static func _cell_of(tile: Vector2i) -> Vector2i:
-	return tile / ReachabilityGrid.CELL
-
 # ------------------------------------------------------- where the walk starts and ends ---
 
 ## Where she comes out of the building: the pavement beside the home block, on the side away from
@@ -268,7 +318,7 @@ static func _cell_of(tile: Vector2i) -> Vector2i:
 ## she can stand on.
 static func _service_exit_tile(map: CityMap) -> Vector2i:
 	var lot := map.lot_blocks(map.home_block_coordinate())
-	var tiles := CityMap.blocks_tile_rect(lot)
+	var tiles := map.lattice().blocks_rect(lot)
 	var row := tiles.position.y + tiles.size.y / 2
 	var west := Vector2i(tiles.position.x - 1, row)
 	var east := Vector2i(tiles.end.x, row)
@@ -291,12 +341,13 @@ static func service_exit_world_position(map: CityMap) -> Vector2:
 ## stand (`Main._the_city_exits()` puts the threshold on its row; `EscapeWalkIn` walks her on). `City.tunnel_world_position()` draws the
 ## picture at the same place; this is the tile the chain has to reach to be standing in it.
 static func exit_tile(map: CityMap, exit_kind: int) -> Vector2i:
-	var column := map.main_road_corridor() * CityMap.period() + Tuning.SIDEWALK_WIDTH
+	var spine := map.lattice().up()
+	var column := spine.start_of(map.main_road_corridor()) + spine.road_start()
 	var row := 0 if exit_kind == CityExit.Kind.TUNNEL else map.size_in_tiles().y - 1
 	var step := 1 if exit_kind == CityExit.Kind.TUNNEL else -1
 	# The outermost rows are painted as the border band rather than as city, so the first walkable
 	# tile inward is the one the walk can actually end on.
-	for i in Tuning.STREET_WIDTH:
+	for i in map.lattice().across().width():
 		var tile := Vector2i(column, row + i * step)
 		if map.is_walkable(tile):
 			return tile
@@ -368,6 +419,6 @@ static func _flood_calm(map: CityMap, grid: ReachabilityGrid, from: Vector2i,
 static func _streets_covering(map: CityMap, open_cells: Dictionary) -> Array[StreetNetwork.Segment]:
 	var found: Array[StreetNetwork.Segment] = []
 	for segment in map.street_network().segments():
-		if map.has_street(segment.key()) and SealPlanner.runs_through(segment, open_cells):
+		if map.has_street(segment.key()) and SealPlanner.runs_through(segment, map.route_cells(), open_cells):
 			found.append(segment)
 	return found

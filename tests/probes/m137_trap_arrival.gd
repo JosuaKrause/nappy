@@ -51,7 +51,7 @@ func _measure(t: TestRunner, row_id: String, day: int, mark_step_index: int) -> 
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(seed_value))
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 		var director := ResistanceDirector.new()
 		t.add_child(director)
 		director.set_process(false)

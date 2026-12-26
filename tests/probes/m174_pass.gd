@@ -68,6 +68,14 @@ const PHASE_SAMPLES := 8
 ## not one of these three) plus a margin for how far either body moves during the crossing.
 const LEAD := 500.0
 
+## **How far the middle of the far sidewalk lies from the middle of her own**, in px, across a street
+## running across the screen, which is the street this rig walks along: the pass's `offset` for a
+## walk down the far side. Asked of the lattice's section, never written as a number, so a street of
+## another width moves it.
+static func far_sidewalk_offset(lattice: StreetLattice) -> float:
+	var street := lattice.across()
+	return street.sidewalk_middle_px(street.road_end()) - street.sidewalk_middle_px(0)
+
 func run(t: TestRunner) -> void:
 	_row("homeless_yeller")
 	_row("loose_dog")

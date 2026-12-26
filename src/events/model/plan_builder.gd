@@ -1,7 +1,7 @@
 class_name PlanBuilder
 extends RefCounted
 ## Builds one event's plan (`EventPlan`) at one tile on the map it is handed: a standing row faced
-## out of the wall it backs against, a moving row given its route down the street it
+## out of the wall it backs against, a parked vehicle headed with the lane beside it, a man facing along his street, a moving row given its route down the street it
 ## stands on, a plan sited only where the plans already standing leave it room, and where a built
 ## plan's body stands.
 ##
@@ -19,24 +19,31 @@ var _walks_as: Callable
 ## `(candidate: EventPlan, already: Array[EventPlan]) -> float`: the candidate's room among the
 ## placed plans, `-INF` for none.
 var _room_among: Callable
+## The boxes of the pictures a placement asks about (`drawn_boxes()`).
+var _boxes: DrawnBoxes
 ## Whether a route passes today's bodies (`without_todays_bodies()`).
 var _passes_todays_bodies := false
 
 ## A builder over `map` that asks `walks_as` what stops a moving row and `room_among` the room a
-## candidate has among placed plans.
-func _init(map: CityMap, walks_as: Callable, room_among: Callable) -> void:
+## candidate has among placed plans, and that hands `boxes` to whoever judges what it builds.
+func _init(map: CityMap, walks_as: Callable, room_among: Callable, boxes: DrawnBoxes) -> void:
 	_map = map
 	_walks_as = walks_as
 	_room_among = room_among
+	_boxes = boxes
 
 ## **A builder like this one whose routes are not stopped by today's bodies** (`Mover.BODIES`
 ## cleared from what stops a row, its body's reach kept): a route laid on the map as the dawn left
 ## it. At dawn no body is on the map, so it builds what this one does; while she walks it keeps
 ## what was sited or is live from changing a unit's draw (`DawnDraw`).
 func without_todays_bodies() -> PlanBuilder:
-	var builder := PlanBuilder.new(_map, _walks_as, _room_among)
+	var builder := PlanBuilder.new(_map, _walks_as, _room_among, _boxes)
 	builder._passes_todays_bodies = true
 	return builder
+
+## The boxes of the pictures on the screen, for the day's rules (`InViewRule`).
+func drawn_boxes() -> DrawnBoxes:
+	return _boxes
 
 ## One candidate placement on a given tile, with its route built if it moves. `within`, where it
 ## has area, bounds a route along the street: it stops at the last tile inside it, as at a closure.
@@ -49,6 +56,7 @@ func build(def: EventDef, tile: Vector2i, rng: RandomNumberGenerator,
 			# Backing in, so it faces *out* of the wall it is against: the box is the end that is
 			# coming towards you and it has to be the end that is in the yard.
 			placed.face(-Vector2(_map.pavement_inward(tile)))
+		park_along(_map, placed)
 		return placed
 	match def.route().kind():
 		RouteSpec.Kind.ALONG_STREET:
@@ -58,6 +66,62 @@ func build(def: EventDef, tile: Vector2i, rng: RandomNumberGenerator,
 			return null if route.is_empty() else EventPlan.new(def, at, route)
 		_:
 			return EventPlan.new(def, at)
+
+## **Turns `plan` the way a parked vehicle stands on its street** (`parked_heading()`), for what
+## `build()` sites and for the seals' vans, which `SealPlanner` places by itself.
+static func park_along(map: WorldMap, plan: EventPlan) -> void:
+	plan.face(parked_heading(map, plan.row(), plan.placed_at(), plan.faces()))
+
+## **The heading of `row` standing at `at`**: where the row is a parked vehicle
+## (`EventDef.is_parked_along_its_street()`), the way the traffic of the lane beside its sidewalk
+## goes (`CrowdLanes.way_beside()`); `otherwise` for any other row, and for a vehicle standing where
+## there is no one curb. A person who stands facing along his street (`LookSpec.facing_along_its_street()`)
+## is headed that way too, and away from the road where there is no one curb (`_along_its_street()`).
+## The one rule either heading is decided by, asked for a plan (`park_along()`) and for an event placed with none (`EventSpawner.spawn()`, day 7's task van and
+## the raid's vans at her door); it draws nothing, so a seed's day is the same day.
+static func parked_heading(map: WorldMap, row: EventDef, at: Vector2, otherwise: Vector2) -> Vector2:
+	if row.body().fills_as() != &"" and SidewalkFilling.of(row.body().fills_as()).turns():
+		return _toward_the_nearer_junction(map, at, otherwise)
+	if row.look().faces_along_its_street():
+		return _along_its_street(map, at)
+	if not row.is_parked_along_its_street():
+		return otherwise
+	var way := CrowdLanes.way_beside(map, map.world_to_tile(at))
+	return way if way != Vector2.ZERO else otherwise
+
+## The way along its street from `at` to the junction that is nearer, which is where the market stall's front looks; on open
+## ground the way to the nearer side of its block, and `otherwise` in a junction box.
+static func _toward_the_nearer_junction(map: WorldMap, at: Vector2, otherwise: Vector2) -> Vector2:
+	var offsets := map.corridor_offsets(map.world_to_tile(at))
+	if offsets.x >= 0 and offsets.y >= 0:
+		return otherwise
+	var vertical := offsets.x >= 0
+	var crossing := map.lattice().cross_streets(vertical)
+	var along := at.y if vertical else at.x
+	var before := crossing.index_at_px(along)
+	var is_nearer_the_one_before := along - crossing.end_px(before) < crossing.start_px(before + 1) - along
+	if vertical:
+		return Vector2.UP if is_nearer_the_one_before else Vector2.DOWN
+	return Vector2.LEFT if is_nearer_the_one_before else Vector2.RIGHT
+
+## The way the traffic of the lane beside `at` goes. Where there is no one curb it is a way across the screen: on a
+## junction's corner the one that turns its back on the road running up, so to the left on the two western corners, and
+## to the right anywhere else.
+static func _along_its_street(map: WorldMap, at: Vector2) -> Vector2:
+	var tile := map.world_to_tile(at)
+	var beside := CrowdLanes.way_beside(map, tile)
+	if beside != Vector2.ZERO:
+		return beside
+	var into := map.corridor_offsets(tile)
+	var is_on_a_western_corner := into.x >= 0 and into.y >= 0 and into.x * 2 < map.lattice().streets(true).width()
+	return Vector2.LEFT if is_on_a_western_corner else Vector2.RIGHT
+
+## **The heading of `row` stood at `at` with no plan**: `parked_heading()` with the way a body faces
+## when nothing sited it, to the right. The one answer for an event placed by hand
+## (`EventSpawner.spawn()`) and for whoever asks where such a body will stand before it is placed
+## (`ResistanceDirector`'s task van).
+static func unplanned_heading(map: WorldMap, row: EventDef, at: Vector2) -> Vector2:
+	return parked_heading(map, row, at, Vector2.RIGHT)
 
 ## The placement a recipe or a planner puts at one site, or null: the candidate `build()` sites on
 ## `tile` that the handed room among placed plans (the game's `StreetInvalidation.room_around()`)
@@ -81,7 +145,7 @@ func body_stands_at(plan: EventPlan) -> Vector2:
 ## Distance in tiles from a tile to the edge of the map along a direction, less a
 ## one-block margin so a route always ends inside the city rather than against the wall.
 func room_along(tile: Vector2i, direction: Vector2i) -> int:
-	var margin := CityMap.period()
+	var margin := _map.lattice().cross_streets(direction.y != 0).period()
 	var room := 0
 	if direction.x > 0:
 		room = _map.size_in_tiles().x - 1 - tile.x
@@ -101,27 +165,35 @@ func room_along(tile: Vector2i, direction: Vector2i) -> int:
 ## the engine leaves behind out on the boundary every single time.
 func _along_street_path(tile: Vector2i, def: EventDef,
 		rng: RandomNumberGenerator, within := Rect2i()) -> PackedVector2Array:
-	var vertical_corridor := CityMap.corridor_offset(tile.x) >= 0
+	var vertical_corridor := _map.corridor_offsets(tile).x >= 0
 	var forward := Vector2i.DOWN if vertical_corridor else Vector2i.RIGHT
 	var backward := -forward
 
+	var most := def.route().tiles(vertical_corridor)
 	var forward_room := room_along(tile, forward)
 	var backward_room := room_along(tile, backward)
 	var along := forward
 	var room := forward_room
 	# Prefer whichever way fits the whole route; if both do, or neither, flip a coin.
-	if backward_room > forward_room and backward_room >= def.route().tiles():
+	if backward_room > forward_room and backward_room >= most:
 		along = backward
 		room = backward_room
-	elif forward_room >= def.route().tiles() and backward_room >= def.route().tiles():
+	elif forward_room >= most and backward_room >= most:
 		if rng.randf() < 0.5:
 			along = backward
 			room = backward_room
 	elif backward_room > forward_room:
 		along = backward
 		room = backward_room
+	# A car at its real size has no choice of its way: it drives the way of the lane it stands in. The others take theirs by
+	# the draw until theirs is installed, since every day's and the escape's plan follows from which ways are refused.
+	var lane := _lane_it_drives_in(tile, vertical_corridor) if def.drives_at_its_real_size() else -1
+	if lane >= 0:
+		along = forward if CrowdLanes.road_direction(_map.lattice().streets(vertical_corridor), lane) > 0.0 \
+				else backward
+		room = room_along(tile, along)
 
-	var length := mini(def.route().tiles(), room)
+	var length := mini(most, room)
 	# Stop short of anything that stops the row (`CityMap.passable()`, as it moves: a closure's
 	# barrier, a seal, a body standing today) rather than walking or driving through it — and short
 	# of a calm zone's absorbed corridor as well. A corridor that ends in a park is not a corridor a
@@ -148,13 +220,28 @@ func _along_street_path(tile: Vector2i, def: EventDef,
 	# a re-roll; `tests/test_events_scheduler.gd`'s `_test_along_street_paths_stay_in_bounds`
 	# checks it over all fourteen days.
 	var finish := tile + along * length
-	var edge := CityMap.period()
+	var edge := _map.lattice().cross_streets(along.y != 0).period()
 	var at_end: int = finish.x if along.x != 0 else finish.y
 	var limit: int = _map.size_in_tiles().x if along.x != 0 else _map.size_in_tiles().y
 	if at_end < edge or at_end > limit - edge:
 		return PackedVector2Array()
 
-	return PackedVector2Array([_map.tile_to_world(tile), _map.tile_to_world(finish)])
+	var from := _map.tile_to_world(tile)
+	var to := _map.tile_to_world(finish)
+	if lane >= 0:
+		var street := _map.lattice().streets(vertical_corridor)
+		var axis := Vector2.AXIS_X if vertical_corridor else Vector2.AXIS_Y
+		var line := CrowdLanes.lane_centre(street, CrowdLanes.corridor_at(street, from[axis]), lane)
+		from[axis] = line
+		to[axis] = line
+	return PackedVector2Array([from, to])
+
+## The lane of the carriageway `tile` names in the street it lies on, for a car that drives down it: -1 on the middle tile
+## of a road of three, on a sidewalk and off the streets.
+func _lane_it_drives_in(tile: Vector2i, vertical_corridor: bool) -> int:
+	var offsets := _map.corridor_offsets(tile)
+	var offset := offsets.x if vertical_corridor else offsets.y
+	return offset if offset in _map.lattice().streets(vertical_corridor).road_lanes() else -1
 
 ## `mover` as this builder's routes are stopped: as it is, or with today's bodies left out where
 ## the builder passes them (`without_todays_bodies()`).

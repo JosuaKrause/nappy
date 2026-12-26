@@ -45,7 +45,7 @@ func run(t: TestRunner) -> void:
 	_run = RunCity.started_run(RUN_SEED)
 	_city = RunCity.new_city(CITY_SCENE)
 	t.add_child(_city)
-	RunCity.build(_city, _run, CityGenerator.generate(SEED))
+	RunCity.build(_city, _run, CityGenerator.generate(SEED, Lattices.game()))
 	_build_rig(t)
 
 	await _test_a_calm_park_still_settles_her(t)

@@ -14,7 +14,6 @@ extends RefCounted
 ## own feet (`slice_feet()`, `add_slices()`), each sorting against her on its own.
 ##
 ## The layers, from the bottom:
-## - `BACKDROP`: the building's stairwell walls, drawn behind its own floor.
 ## - `GROUND`: the ground, its decals, the buildings' shadows and anything lying flat on the floor,
 ##   at the engine's default `z_index` of 0, which a world's own ground nodes already draw at.
 ## - `BUILDINGS`: the escape building's walls, which nothing on its floors can stand behind, and in
@@ -22,6 +21,8 @@ extends RefCounted
 ##   building is not here**: it stands among the `ENTITIES`.
 ## - `DOORS`: the building's doors and thresholds, always under her *(minty-lemur #789: "the escape
 ##   doors should be in a way that the graphics is always under her")*.
+## - `GROUND_LIGHT`: the soft light a lit street lamp lays on the ground (`FixtureSprite`), over the
+##   ground and what lies in it and under every mark, halo, shadow and standing thing.
 ## - `GROUND_MARKS`: a mark on the ground she reads standing on it, the resistance's chalk, under
 ##   everything that stands there, her included.
 ## - `HALO`: the glow of what is charging the meter, a picture of the ground under everything
@@ -36,19 +37,21 @@ extends RefCounted
 ##   buildings included, y-sorted. A building's feet are the south edge of its lot (`Building`), so
 ##   whatever stands beside or behind it is under its wall and its roof and whatever stands in front
 ##   is over both (docs/CITY.md, "Rendering").
+## - `OVERHANGS`: what stands over everybody in the street and under every mark: the city edge's
+##   tunnel front with the dark inside it, and the towers, plate and cables of its bridge (`CityEdge`).
 ## - `WARNING`: what must not be hidden while it warns, drawn over the street's other figures and
 ##   over every building: a figure that stands for its warning (the warning roadblock guard,
 ##   `EventInstance`), and her exclamation mark and the baby's cue (`Stroller`) and the thought bubble
-##   over her (`ThoughtBubble`), each a node that draws on this layer wherever its parent stands.
-## - `OVERHEAD`: what is drawn over everything standing in the street, the dark inside the tunnel
-##   that lands on a car as it drives in, and the building's chandeliers, which hang from
+##   over her (`ThoughtBubble`), each a node that draws on this layer wherever its parent stands; and the
+##   caret over a car or an event while something of the world's frame stands over it (`MarkNode`, `Overhangs`).
+## - `OVERHEAD`: what is drawn over everything, the marks included: the building's chandeliers, which hang from
 ##   the ceiling over her wherever she stands.
 ## - `DEBUG`: the debug view's overlays, over everything in the world, since a box drawn under what
 ##   it outlines cannot be read.
 
 ## The layers, in draw order: a layer later in the list is drawn over every earlier one.
-enum Layer { BACKDROP, GROUND, BUILDINGS, DOORS, GROUND_MARKS, HALO, SHADOWS, ENTITIES, WARNING,
-		OVERHEAD, DEBUG }
+enum Layer { GROUND, BUILDINGS, DOORS, GROUND_LIGHT, GROUND_MARKS, HALO, SHADOWS, ENTITIES,
+		OVERHANGS, WARNING, OVERHEAD, DEBUG }
 
 ## The `z_index` a layer draws at: its place in the list, counted from `GROUND` at 0. Every layer
 ## draws at an absolute z, never one relative to its parent, so a layer means the same depth
@@ -67,6 +70,17 @@ static func draw_on(item: CanvasItem, layer: int) -> void:
 	if item.z_as_relative or item.z_index != z:
 		item.z_as_relative = false
 		item.z_index = z
+
+## Whether `item` draws on `layer` by itself, whatever layer its parent is on (`draw_on()`).
+static func is_drawn_on(item: CanvasItem, layer: int) -> bool:
+	return not item.z_as_relative and item.z_index == _z_of(layer)
+
+## Draws `item` as a part of its parent again, on whatever layer the parent is on: what takes back a
+## `draw_on()` for a node that is raised only for a while (`MarkNode`).
+static func draw_with_parent(item: CanvasItem) -> void:
+	if not item.z_as_relative or item.z_index != 0:
+		item.z_as_relative = true
+		item.z_index = 0
 
 ## Makes `node` a world's node for `layer` (`WorldLayers`): drawn on the layer, and y-sorted when
 ## what it holds stands on the ground and sorts at its feet.

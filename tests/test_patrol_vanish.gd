@@ -26,7 +26,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_leaving_car_streamed_out_does_not_come_back(t)
 
 func _rig(t: TestRunner, day: int) -> Array:
-	var map := CityGenerator.generate(SEED)
+	var map := CityGenerator.generate(SEED, Lattices.game())
 	var run := RunCity.started_run(SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
@@ -77,7 +77,7 @@ func _a_lane(map: CityMap, tiles := 8) -> Array:
 		while x < size.x - 12:
 			var start := x
 			while x < size.x - 12 and map.tile_at(Vector2i(x, y)) == GameEnums.TileType.ROAD \
-					and CityMap.junction_at(Vector2i(x, y)) == Vector2i(-1, -1) \
+					and Lattices.game().junction_at(Vector2i(x, y)) == Vector2i(-1, -1) \
 					and map.tile_at(Vector2i(x, y - 1)) == GameEnums.TileType.SIDEWALK:
 				x += 1
 			if x - start >= tiles and not map.is_on_home_block(Vector2i(start, y - 1)):

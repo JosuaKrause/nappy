@@ -28,7 +28,7 @@ extends RefCounted
 ## place one properly and guide to that -- just make sure it's closeby"; inbox #1185 in gentle-owl)*: on several
 ## cities, reading the mark takes a roadblock the day placed, or swaps one in for one of the day's
 ## events wholly out of her view, within the widest ring it is looked for in
-## (`ResistanceDirector.ROADBLOCK_WIDER_REACH`), and with it standing she can still walk home and to
+## (`MarkReach.rings()`), and with it standing she can still walk home and to
 ## a calm area from where she read the mark.
 ##
 ## **The guard's walk round a building is drawn** (`_test_the_guard_walks_round_a_building_to_her()`, on
@@ -44,7 +44,8 @@ extends RefCounted
 ## and the day's roadblocks, the task's guard and the arrow are what the day's order plans on a
 ## generated city: no drawn street holds a day 13. **No case rests on a city's luck**: the walk of a
 ## guard who comes round the buildings is bounded by the streets' walk to her over his speed
-## (`_the_walk_between()`), so it holds on any city, and the placement and the far side are asserted over several cities
+## (`_the_walk_between()`), and he is parked on a city where that walk outlasts his chase and on one
+## where it does not (`PARKED_SEEDS`); the placement and the far side are asserted over several cities
 ## (`PLACEMENT_SEEDS`, and the two cities of the probes' days on which a guard once stood on her
 ## only way), a guarantee of every city the generator makes; a seed that fails is investigated.
 ##
@@ -66,6 +67,10 @@ const DAY := 13
 ## The cities day 13's own roadblock is placed on, each under the day's rules
 ## (`tests/probes/calm_pelican_day13_roadblock.gd` measures the share over more).
 const PLACEMENT_SEEDS: Array[int] = [4242, 90210, 555, 271828]
+## The cities a guard parked at another roadblock is set on her in: on the first every other roadblock is a
+## longer walk from him than his chase lasts, on the second there is one he reaches within it, the day's own or,
+## where the day placed none that near, one put across a section of hers as the task puts its own.
+const PARKED_SEEDS: Array[int] = [SEED, 271828]
 ## The seed of the run each test's city stands in (`_build_city()`): the one the runner starts the
 ## live run on between suites, so the posters and everything else the run decides are what they
 ## were when these cities stood in that run. Nothing the director places reads it: each day's
@@ -103,8 +108,12 @@ func run(t: TestRunner) -> void:
 	for seed_value: int in [1234567, 314159]:
 		_test_the_guard_stands_on_the_far_side_from_her(t, seed_value)
 	_streams = "day13-guard:"
-	_test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t, true)
-	_test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t, false)
+	var came_all_the_way := 0
+	for seed_value: int in PARKED_SEEDS:
+		came_all_the_way += int(_test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t, true, seed_value,
+				seed_value != SEED))
+	t.check(came_all_the_way > 0, "on some city a guard parked elsewhere has the time to come all the way to her")
+	_test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t, false, SEED)
 	_test_out_of_her_view_the_done_task_sends_him_under_a_badge(t)
 	_test_half_in_her_sight_the_done_task_waits(t)
 	_test_a_guard_warning_her_when_the_task_is_done_still_charges(t)
@@ -114,6 +123,7 @@ func run(t: TestRunner) -> void:
 	_test_with_none_close_by_a_section_is_taken(t)
 	_test_a_section_across_the_city_is_confirmed(t)
 	_test_a_swap_replaces_what_the_section_holds(t)
+	_test_a_heap_keeps_him_from_no_place(t)
 
 func _test_the_guard_follows_her_to_the_roadblock_she_approaches(t: TestRunner) -> void:
 	var city := _build_city(t, SEED)
@@ -178,7 +188,7 @@ func _test_the_guard_follows_her_to_the_roadblock_she_approaches(t: TestRunner) 
 	# director's own ticks, one `ARROW_RETARGET_SECONDS` choice at a time.
 	var robbery := Shipped.rows().by_id("alley_robbery")
 	var band_edge := robbery.notice_within() + ContactPoint.body_reach(other)
-	var band_seen := Vector2.ONE * (band_edge + 48.0)
+	var band_seen := Vector2.ONE * band_edge
 	_view = Rect2(around - band_seen, band_seen * 2.0)
 	t.check(not _guard_in_view(where), "he stands out of the band's view himself")
 	_choose_again(director)
@@ -472,7 +482,7 @@ func _test_a_roadblock_streamed_out_and_in_keeps_its_side(t: TestRunner) -> void
 	player.global_position = second
 	# The new instance's walk is swept a slice a tick before the arrow can turn back to it, so the
 	# arrow's choices run until it does, and a few after.
-	for i in ARROW_TURN_CHOICES:
+	for i in _arrow_turn_choices():
 		_choose_again(director)
 	t.check(again != null
 			and ResistanceReads.pointed_at(director, [again] as Array[EventInstance]) != null,
@@ -554,40 +564,73 @@ func _test_set_on_her_inside_his_stand_off_he_holds(t: TestRunner) -> void:
 	guard.free()
 
 ## The arrow's choices, as `main`'s ticks make them (`_choose_again()`), until `guard` is moved or
-## `ARROW_TURN_CHOICES` have been made: whether he was. The arrow turns to another roadblock only
+## `_arrow_turn_choices()` have been made: whether he was. The arrow turns to another roadblock only
 ## once the walk to the one it points at is swept, a slice a tick, so a turn takes several choices;
 ## the move follows the turn on the same tick.
-static func _follows_the_arrow(director: ResistanceDirector, guard: EventInstance) -> bool:
+func _follows_the_arrow(director: ResistanceDirector, guard: EventInstance) -> bool:
 	var was := guard.global_position
-	for i in ARROW_TURN_CHOICES:
+	for i in _arrow_turn_choices():
 		_choose_again(director)
 		if guard.global_position != was:
 			return true
 	return false
 
 ## How many of the arrow's choices `_follows_the_arrow()` waits through for a move: more than the
-## slices the walk to a roadblock is swept in on a test city.
-const ARROW_TURN_CHOICES := 24
+## slices the walk to a roadblock is swept in on the test city, one slice
+## (`ResistanceDirector.ARROW_SWEEP_TILES_PER_TICK` tiles) a choice over every tile she may walk, and
+## `ARROW_SPARE_CHOICES` more.
+func _arrow_turn_choices() -> int:
+	var map := _city.map()
+	var walkable := 0
+	for y in map.size_in_tiles().y:
+		for x in map.size_in_tiles().x:
+			if map.is_walkable(Vector2i(x, y)):
+				walkable += 1
+	return ceili(float(walkable) / ResistanceDirector.ARROW_SWEEP_TILES_PER_TICK) + ARROW_SPARE_CHOICES
 
-## How many tiles she would walk from `from` to `to` on foot, round the buildings, as the sweep the guard's
+## The arrow's choices `_arrow_turn_choices()` waits through past the sweep's own slices.
+const ARROW_SPARE_CHOICES := 4
+
+## How far in px she would walk from `from` to `to` on foot, round the buildings, as the sweep the guard's
 ## way round is made from reads it (`WalkField` over `WalkField.ground_for()`, the four-way walk of the
-## city's streets): the length of the way the guard's walk follows, at most, since he cuts the corners it
-## takes. The case bounds his time by this length over his chase speed.
-func _the_walk_between(map: CityMap, from: Vector2, to: Vector2) -> int:
+## city's streets): its tiles walked down the field one step nearer at a time, each step as long as the
+## lattice lays the two tiles apart, or `INF` where she cannot walk there. The length of the way the guard's walk follows, at most, since he cuts
+## the corners it takes. The case bounds his time by this length over his chase speed.
+func _the_walk_between(map: CityMap, from: Vector2, to: Vector2) -> float:
 	var target: Array[Dictionary] = [{"key": 0, "at": to, "reach": 0.0, "beat": PackedVector2Array()}]
 	var field := WalkField.start(map, target, Vector2i(map.day_record_version(), map.obstruction_version()))
 	var ground := WalkField.ground_for(map)
 	while not field.is_done():
 		field.advance(map, ground, 5000)
-	return field.length_at(map.world_to_tile(from))
+	var tile := map.world_to_tile(from)
+	var left := field.length_at(tile)
+	if left < 0:
+		return INF
+	var walked := 0.0
+	while left > 0:
+		var next := tile
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if field.length_at(tile + step) == left - 1:
+				next = tile + step
+				break
+		if next == tile:
+			break
+		walked += map.tile_to_world(tile).distance_to(map.tile_to_world(next))
+		tile = next
+		left -= 1
+	return walked
 
 ## **The done task sets the guard on her, wherever he stands.** With `parked`, she touches another
 ## live roadblock while the guard is held at the task's own by her view on him; without, he has
 ## already noticed her at the task's own before she touches it, and is warning her by sight in her
-## view: the task's own second of warning replaces his.
-func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner, parked: bool) -> void:
-	var city := _build_city(t, SEED)
-	var director := _start_the_day(t, city, SEED)
+## view: the task's own second of warning replaces his. He comes all the way to her where his
+## chase (`EventDef.lasts_for()`) outlasts the walk to her, and she touches a roadblock that near him
+## where the city has one; where it has none, he walks her way until his chase ends. Answers whether
+## he came all the way.
+func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner, parked: bool,
+		seed_value: int, needs_one_in_time := false) -> bool:
+	var city := _build_city(t, seed_value)
+	var director := _start_the_day(t, city, seed_value)
 	var player := _rig_player(t, director, director.contact_position())
 	_view = Rect2()
 	var mark := director.current_step()
@@ -595,12 +638,12 @@ func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner,
 		director.contact().complete_now()
 	var step := director.current_step()
 	var guard: EventInstance = _task_guard()
-	var what := "parked at another roadblock" if parked else "already after her"
+	var what := ("parked at another roadblock" if parked else "already after her") + ", seed %d" % seed_value
 	t.check(step != null and guard != null and guard.is_waiting(),
 			"(%s) the task offers a roadblock, guarded by a waiting guard" % what)
 	if step == null or guard == null:
 		_tear_down(player, director, city)
-		return
+		return false
 	var map := city.map()
 	var touched: EventInstance = director.rider()
 	if parked:
@@ -608,11 +651,18 @@ func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner,
 		var held := guard.global_position
 		_view = Rect2(held - Vector2(64.0, 64.0), Vector2(128.0, 128.0))
 		_settle_the_arrow(director)
-		touched = _her_way_to_another_roadblock(director, player, director.rider())
+		var in_his_time := func(roadblock: EventInstance) -> bool:
+			var beside := _beside(map, roadblock.body_position(), ContactPoint.body_reach(roadblock))
+			return beside != Vector2.INF and _seconds_to_walk(map, guard, beside) <= guard.row().lasts_for()
+		touched = _her_way_to_another_roadblock(director, player, director.rider(), in_his_time)
+		if touched == null and needs_one_in_time:
+			touched = _stand_a_roadblock_within_his_time(director, player, guard, in_his_time)
+		if touched == null:
+			touched = _her_way_to_another_roadblock(director, player, director.rider())
 		t.check(touched != null, "(%s) there is another live roadblock to touch" % what)
 		if touched == null:
 			_tear_down(player, director, city)
-			return
+			return false
 		_choose_again(director)
 		t.check(_task_guard() == guard and guard.global_position == held
 				and guard.is_waiting()
@@ -656,27 +706,69 @@ func _test_the_done_task_sets_the_guard_on_her_wherever_he_stands(t: TestRunner,
 		guard.step(0.2)
 		t.check(not guard.is_telegraphing(), "(%s) and charges once it has run" % what)
 		_tear_down(player, director, city)
-		return
+		return false
 	var start := guard.global_position.distance_to(at)
 	var standoff := PursuitSpec.standoff(guard.row().chase_speed(), guard.row().standoff_reach())
 	var nearest := start
 	var walked := 0.0
 	var lethal := false
 	# The walk of the streets between them, at his speed, and a second for the tenth-second steps.
-	var street_walk := float(_the_walk_between(map, guard.global_position, at)) * Tuning.TILE_SIZE
-	var walk_for := street_walk / guard.row().chase_speed() + 1.0
+	var street_walk := _the_walk_between(map, guard.global_position, at)
+	var walk_for := _seconds_to_walk(map, guard, at)
+	var last_at := guard.global_position
 	while walked < walk_for and not lethal and not guard.is_gone():
 		RunCity.events(city).world.where_she_is().tell(at)
+		last_at = guard.global_position
 		guard.step(0.1)
 		walked += 0.1
 		nearest = minf(nearest, guard.global_position.distance_to(at))
 		lethal = guard.is_lethal_at(at)
 	# He walks round the buildings between them (`EventInstance._chase_way`), so he comes all
-	# the way to her stand-off however many blocks stood between them.
-	t.check(lethal or nearest <= standoff + 1.0,
-			"(%s) he comes from %.0fpx away to her (nearest %.0fpx, stand-off %.0fpx, caught %s, %.1fs)"
-			% [what, start, nearest, standoff, lethal, walked])
+	# the way to her stand-off however many blocks stood between them, within his chase.
+	var has_the_time := walk_for <= guard.row().lasts_for()
+	if has_the_time:
+		t.check(lethal or nearest <= standoff + 1.0,
+				"(%s) he comes from %.0fpx away to her (nearest %.0fpx, stand-off %.0fpx, caught %s, %.1fs)"
+				% [what, start, nearest, standoff, lethal, walked])
+	else:
+		# Her way is longer than his chase: by its end he has walked more than half the way to her.
+		var left := _the_walk_between(map, last_at, at)
+		t.check(guard.is_gone() and left < street_walk * 0.5,
+				"(%s) his chase ends on the way to her, %.0fpx of the %.0fpx walk still to go (%.1fs, gone %s)"
+				% [what, left, street_walk, walked, guard.is_gone()])
 	_tear_down(player, director, city)
+	return has_the_time
+
+## Puts one more roadblock across a route-adjacent section, as day 13's task puts its own across one
+## (`EventManager.swap_in_a_section()`), over the sections nearest `guard` first whose roadblock is past his band and a
+## walk his chase lasts for, until the arrow points at one `accept` takes. That one, or null.
+func _stand_a_roadblock_within_his_time(director: ResistanceDirector, player: Stroller, guard: EventInstance,
+		accept: Callable) -> EventInstance:
+	var city := _city
+	var map := city.map()
+	var def := Shipped.rows().by_id("roadblock").for_day(DAY)
+	var sections := RunCity.events(city).walk_events().locations().sections_in(PlacementView.View.ROUTE_ADJACENT)
+	sections.sort_custom(func(a: Location, b: Location) -> bool:
+		return a.centre().distance_to(guard.global_position) < b.centre().distance_to(guard.global_position))
+	var band := Shipped.rows().by_id("alley_robbery").notice_within() + map.lattice().longest_period_px() * 0.25
+	for section in sections:
+		var across := EventScheduler.across_the_section(def, GamePlanBuilder.over(map), map, section,
+				RandomNumberGenerator.new())
+		if across == null or across.body_at().distance_to(guard.global_position) <= band \
+				or _the_walk_between(map, guard.global_position, across.body_at()) \
+				> guard.row().chase_speed() * guard.row().lasts_for() * 0.75:
+			continue
+		if RunCity.events(city).swap_in_a_section(section, across) == null:
+			continue
+		var touched := _her_way_to_another_roadblock(director, player, director.rider(), accept)
+		if touched != null:
+			return touched
+	return null
+
+## How long `guard` takes to walk the streets from where he stands to `at` at his chase's speed, and a
+## second for the tenth-second steps he is walked in.
+func _seconds_to_walk(map: CityMap, guard: EventInstance, at: Vector2) -> float:
+	return _the_walk_between(map, guard.global_position, at) / guard.row().chase_speed() + 1.0
 
 ## **Out of her view, the done task sends him at her under a badge** *(inbox #764 in minty-lemur, the player: "yes,
 ## we can do a 1s on screen and 1s off-screen warning if they were not visible")*: the waiting guard
@@ -864,7 +956,7 @@ func _test_the_guard_walks_round_a_building_to_her(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var run := RunCity.started_run(RUN_SEED)
 	var events := StreetEvents.over(t, map, run, DayStreets.new())
-	var block := CityMap.block_rect(ACROSS_BLOCK)
+	var block := Lattices.game().block_rect(ACROSS_BLOCK)
 	var from := map.tile_to_world(Vector2i(block.position.x + block.size.x / 2, block.position.y - 2))
 	var at := map.tile_to_world(Vector2i(block.position.x + block.size.x / 2, block.end.y + 1))
 	var guard := events.spawn_extra(Shipped.rows().task_guard(), from)
@@ -969,7 +1061,7 @@ func _test_the_roadblock_is_placed_under_the_rules_close_by(t: TestRunner, seed_
 	var away := roadblock.global_position.distance_to(her)
 	# A found one she touches from ground her paths reach within the widest ring, a tile and a half
 	# from its body at most; a section the swap takes is the nearest along her paths, however far.
-	var widest: float = ResistanceDirector.ROADBLOCK_WIDER_REACH.back()
+	var widest: float = MarkReach.widest(Lattices.game())
 	var touch := EventPlan.new(roadblock.row(), Vector2.ZERO).blocking_radius() \
 			+ Tuning.TILE_SIZE * 2.0
 	t.check(swapped or away <= widest + touch,
@@ -1078,7 +1170,7 @@ func _test_a_section_across_the_city_is_confirmed(t: TestRunner) -> void:
 			continue
 		chosen = section
 		chosen_distance = distance
-	t.check(chosen != null and chosen_distance > ResistanceDirector.ROADBLOCK_WIDER_REACH.back(),
+	t.check(chosen != null and chosen_distance > MarkReach.widest(Lattices.game()),
 			"(across) a route-adjacent section on undrawn ground stands %.0fpx from her and "
 			% chosen_distance + "from her door, past the widest ring a roadblock is looked for in")
 	if chosen == null:
@@ -1102,7 +1194,7 @@ func _test_a_section_across_the_city_is_confirmed(t: TestRunner) -> void:
 	_tear_down(player, director, city)
 
 ## Whether the ground along a way from home to `tile` has drawn, as a place the director confirmed
-## has it (`WayConfirmation`): no undrawn unit of the day lies within `Tuning.EVENT_DRAW_AHEAD` of
+## has it (`WayConfirmation`): no undrawn unit of the day lies within `UnitDraw.draw_ahead()` of
 ## every `WayConfirmation.STEP`th tile of a shortest way from home over the walk's reach
 ## (`DayReach.way_from_home()`), nor of `tile` itself. False where the walk's reach has no way.
 static func _the_way_has_drawn(city: City, tile: Vector2i) -> bool:
@@ -1115,7 +1207,7 @@ static func _the_way_has_drawn(city: City, tile: Vector2i) -> bool:
 	for k in range(0, way.size(), WayConfirmation.STEP):
 		asked.append(way[k])
 	for at in asked:
-		if not units.undrawn_within(city.map().tile_to_world(at), Tuning.EVENT_DRAW_AHEAD) \
+		if not units.undrawn_within(city.map().tile_to_world(at), UnitDraw.draw_ahead(Lattices.game())) \
 				.is_empty():
 			return false
 	return true
@@ -1203,6 +1295,44 @@ func _test_a_swap_replaces_what_the_section_holds(t: TestRunner) -> void:
 			"(content) the map keeps no body or shut tile of anything the section held")
 	_tear_down(player, director, city)
 
+## **A garbage heap keeps him from no place** (`Mover.put_down()`): the same city's day 13 twice, the second time with a
+## body that gives way on the tile he stood on and one across his line to the roadblock, recorded before she reads the
+## mark as a large heap's tiles are (`City._add_garbage()`). He stands where he stood.
+func _test_a_heap_keeps_him_from_no_place(t: TestRunner) -> void:
+	var stood := Vector2i.ZERO
+	var across := Vector2i.ZERO
+	var rode := Vector2.INF
+	for heaped: bool in [false, true]:
+		var city := _build_city(t, SEED)
+		var director := _start_the_day(t, city, SEED)
+		var player := _rig_player(t, director, director.contact_position())
+		_view = Rect2(player.global_position - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
+		var map := city.map()
+		if heaped:
+			var under: Array[Vector2i] = [stood]
+			var between: Array[Vector2i] = [across]
+			map.obstruct_tiles(1, under, true)
+			map.obstruct_tiles(2, between, true)
+		if director.contact():
+			director.contact().complete_now()
+		var guard := _task_guard()
+		var rider := director.rider()
+		t.check(guard != null and rider != null, "(heap) the task rides a roadblock, guarded")
+		if guard == null or rider == null:
+			_tear_down(player, director, city)
+			return
+		if not heaped:
+			stood = map.world_to_tile(guard.global_position)
+			rode = rider.body_position()
+			across = map.world_to_tile(rode.lerp(guard.global_position, 0.75))
+			t.check(across != stood and not map.is_obstructed(across) and not map.is_obstructed(stood),
+					"(heap) there is open ground for one under him and one across his line (%s, %s)" % [stood, across])
+		else:
+			t.check(rider.body_position() == rode and map.world_to_tile(guard.global_position) == stood,
+					"(heap) with a heap under him and one across his line he stands where he stood (%s, without %s)"
+					% [map.world_to_tile(guard.global_position), stood])
+		_tear_down(player, director, city)
+
 ## Every tile she can walk to from `from` today, around every closure, sealed way and standing body.
 static func _walkable_from(map: CityMap, from: Vector2) -> Dictionary:
 	var start := map.world_to_tile(from)
@@ -1272,21 +1402,36 @@ static func _on_one_street_line(map: CityMap, a: Vector2, b: Vector2) -> bool:
 ## stand on past its band, out to `ResistanceDirector.task_guard_farthest()`, with a clear line back
 ## to it: a far side with room for him on the ring a move takes while the band is in her view. Asked
 ## of the city's siting (`SpawnSiting.CONTACT_GROUND`), the ground a guard's spot is asked of, and
-## of the line his notice takes (`CityMap.clear_line()`, which anything standing between hides).
+## of the line his notice takes (`CityMap.clear_line()`, which anything standing between hides). And ground in the
+## band itself on that side, where he stands once nothing is in her view: a street held for the day right behind
+## the roadblock has none, and he stands on the ring there.
 func _a_street_beyond(map: CityMap, centre: Vector2i, direction: Vector2i) -> bool:
 	var siting: SpawnSiting = RunCity.spawn_siting(_city)
 	var ground := siting.ask_of_ground(ResistanceDirector.GUARD_BOX)
 	var body := map.tile_to_world(centre)
 	var across := Vector2i(direction.y, direction.x)
-	# Past the view a move's band test sets (the band's edge and 48px) and the guard's own half-width.
+	# Past the view a move's band test sets (the band's edge) and the guard's own half-width.
 	var reach := ContactPoint.REACH + 110.0
-	var nearest := ceili((Shipped.rows().by_id("alley_robbery").notice_within()
-			+ reach + 48.0 + 14.0) / Tuning.TILE_SIZE) + 1
+	var robbery := Shipped.rows().by_id("alley_robbery")
+	var nearest := robbery.notice_within() + reach + 14.0
+	var in_the_band := false
 	var reaches := ResistanceDirector.task_guard_farthest(Shipped.rows(), reach)
-	var farthest := floori(reaches / Tuning.TILE_SIZE)
-	for k in range(nearest, farthest + 1):
+	var k := 1
+	while map.in_bounds(centre + direction * k) \
+			and map.tile_to_world(centre + direction * k).distance_to(body) <= reaches:
+		# The whole tile past that, as wide along the street as the lattice lays it.
+		var out_tile := map.tile_rect_to_world(Rect2i(centre + direction * k, Vector2i.ONE))
+		var near_edge := map.tile_to_world(centre + direction * k).distance_to(body) \
+				- absf(Vector2(direction).dot(out_tile.size)) * 0.5
+		k += 1
+		var off := map.tile_to_world(centre + direction * (k - 1)).distance_to(body)
+		if off >= robbery.core_within() + reach and off <= robbery.notice_within():
+			in_the_band = in_the_band or siting.allows_every(SpawnSiting.CONTACT_GROUND, ground,
+					map.tile_to_world(centre + direction * (k - 1)))
+		if near_edge < nearest or not in_the_band:
+			continue
 		for side in range(-3, 4):
-			var tile := centre + direction * k + across * side
+			var tile := centre + direction * (k - 1) + across * side
 			var spot := map.tile_to_world(tile)
 			if map.in_bounds(tile) and spot.distance_to(body) <= reaches \
 					and siting.allows_every(SpawnSiting.CONTACT_GROUND, ground, spot) \
@@ -1321,7 +1466,7 @@ func _build_city(t: TestRunner, seed_value: int) -> City:
 	_run = RunCity.started_run(RUN_SEED)
 	_city = RunCity.new_city(CITY_SCENE)
 	t.add_child(_city)
-	RunCity.build(_city, _run, CityGenerator.generate(seed_value))
+	RunCity.build(_city, _run, CityGenerator.generate(seed_value, Lattices.game()))
 	return _city
 
 func _start_the_day(t: TestRunner, city: City, seed_value: int) -> ResistanceDirector:

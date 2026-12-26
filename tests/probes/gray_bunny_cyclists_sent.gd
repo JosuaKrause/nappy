@@ -52,7 +52,7 @@ func _measure() -> int:
 	var by_day := {}
 	var sent_total := 0
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 31)
+		var map := CityGenerator.generate(BASE_SEED + i * 31, Lattices.game())
 		var sites := MastSites.compute(Shipped.rows(), map)
 		var navigator := Navigator.new(map)
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):

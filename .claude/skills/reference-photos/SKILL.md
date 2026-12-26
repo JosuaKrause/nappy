@@ -16,10 +16,10 @@ description: How a real-world photo or video gets into the repo as drawing refer
 - **Import first, then write about it**, by the name it is committed under (woolly-walrus #516).
 - **Never commit a file there is no right to redistribute, or a recognisable person who did not
   agree to it.**
-- **Look at every file at the size it is committed, and cover each face and each license plate
-  that could be recognized before it is committed** (inbox #2211 in woolly-yak): the person who
-  sends the photos neither sorts nor crops them, and "What must not be committed at all" says
-  what counts and that a cover is no bigger than the thing.
+- **Nothing unreviewed is pushed** (inbox #2400 in rosy-walrus): the importer covers before the
+  first commit, a second agent that did not import looks through every file, and nothing leaves
+  the machine before that look and the orchestrator's sheets. "What must not be committed at all"
+  has the order and what counts; the person who sends the photos neither sorts nor crops them.
 - **A partial run is a failure**: read the script's output.
 - **An agent's sparse worktree leaves both folders out**: a new file there is committed with
   `git add --sparse <path>`.
@@ -158,23 +158,45 @@ the face. If the useful part of the picture is a posture, a fold of cloth or a p
 furniture, that is what to keep in frame.
 
 **A face or a license plate that could be recognized, uncovered** (inbox #2211 in woolly-yak).
-Whoever imports a file, an agent included, looks at every picture at the size it is committed
-(zoomed on anything that might hold a face or a plate) and at every stretch of a video that shows
-people or cars, then covers what could be recognized, before the commit. The person who sends the
-photos does not sort or crop them. What counts:
+**Nothing unreviewed is pushed** (inbox #2400 in rosy-walrus), and a push carries every commit
+before it, so the order goes before the agent contract's "commit and push after each item":
 
-- **A face is covered when somebody who knows the person would know it in the committed file**,
-  however far off the camera stood, and whoever it is: a bystander's as much as the subject's. **A
-  face seen from as far off as the street photos, or from high above, is not one** and gets no
-  cover (inbox #2211 in woolly-yak).
+1. The importer looks at every picture at the size it is committed (zoomed on anything that might
+   hold a face, a plate or lettering) and at every stretch of a video that shows people or cars, and
+   covers what counts, below, before the first commit.
+2. Nothing is pushed yet.
+3. A second agent, which did not import, looks through every file on this machine and reports the
+   rectangles; the importer lays them (a covered file is made again with all its covers in one run),
+   or the second agent does if the importer has ended.
+4. The orchestrator looks at sheets of all the files, and what they show is covered too.
+5. The commits are made one, after the last cover, so that no uncovered version is in the history.
+6. Then the first push.
+
+**Proposed, not asked for:** the player's words are that nothing unreviewed is pushed; the second
+agent, the enlarging and the sheets are the orchestrator's way of doing it, in force until the
+player overturns them. The second agent enlarges every person to 3 to 8 times, far ones and
+reflections too, looks at every plate, sign, notice and sticker, and goes through every clip's whole
+length on stills of its frames. If something was pushed uncovered, the branch is rewritten to one
+commit without it, which needs the player's word, and nothing else is done unless they ask.
+
+**What counts**, the player's words and the proposals told apart in each point:
+
+- **A face is covered when somebody could recognize it**, whoever it is, a bystander's as much as
+  the subject's, and a reflection's too. One the camera stood too far from to be recognized needs
+  none; both are the player's words (inbox #2211 in woolly-yak). Which of the two a far face is,
+  is judged on the picture enlarged, and that is the proposal's.
 - **A plate is covered when its characters can be read or guessed.** One that is a smear a few
   pixels wide needs nothing; a doubtful plate is covered, since a cover costs a rectangle and a leak
   cannot be taken back.
-- **A telephone number on a sign is covered like a plate.** That is proposed, not asked for: the
-  builder's addition, since a number names a person as a face does.
-- **An address is covered where the player asks for it**, with the lettering that names the same
-  building; a street sign, or the address of a construction site, stays (inbox #2211 in
-  woolly-yak).
+- **A telephone number, a QR code, a personal name and a taxi's or vehicle's number are covered
+  like a plate.** That is proposed, not asked for: a number or a name points at a person as a face
+  does.
+- **What says where somebody lives is covered**: the name of a home's building or complex, its
+  address, and a street sign that places it, with the lettering that names the same building. The
+  player asked it of one building's address (inbox #2211 in woolly-yak); that it holds for every
+  home, unasked, is the proposal's. Any other street sign stays, which the player never settled and
+  is the proposal's too. The address of a construction site stays, by the player's word (inbox #2211
+  in woolly-yak).
 
 **The cover is no bigger than the thing it covers** (inbox #2211 in woolly-yak): the face and not
 the head, the plate and not the car, the number and not the sign. A walk filmed for its movement is

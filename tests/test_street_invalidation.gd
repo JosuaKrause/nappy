@@ -7,7 +7,9 @@ extends RefCounted
 ## (`StreetMap.full()`) under a fake corridor that names the routes, and with a fake walk's ground
 ## that keeps nothing (the escape's own rule, `WalkGround`, has its suite): a day with a corridor
 ## asks the line rule and the one-sidewalk rule, each naming itself among the refusals, and a walk
-## kept open asks the one-sidewalk rule nowhere. **A real `PlanBoxes` is built in the room's own case**,
+## kept open asks the one-sidewalk rule nowhere; both ask what stands for its ground. The hand-drawn map's
+## streets are of square tiles (`Lattices.square_tiles()`, the rows fitted to them, `Shipped.square_tile_rows()`), which
+## the tiles the cases name are worked out on. **A real `PlanBoxes` is built in the room's own case**,
 ## since what it holds is that `room_around()` with boxes answers what it answers without them, a
 ## guarantee that spans the two objects and that a stand-in box keeper would not hold.
 
@@ -35,7 +37,7 @@ static func _refused_by_the_ground_alone(rules: StreetInvalidation, candidate: E
 func run(t: TestRunner) -> void:
 	_test_the_room_among_the_plans_near_is_the_room_among_every_plan(t)
 	_test_a_candidates_own_field_is_kept_clear_past_every_spacing(t)
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var cafe := Shipped.rows().by_id("cafe_tables")
 	var calm := Rect2(Vector2(1000, 1000), Vector2(256, 256))
 	var rules := StreetInvalidation.new(map, null, [calm] as Array[Rect2], PackedVector2Array(), null)
@@ -76,6 +78,11 @@ func run(t: TestRunner) -> void:
 	_test_the_ground_is_told_the_announced_list_once(t)
 	_test_a_day_and_the_escape_compose_their_rules(t)
 	_test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t)
+	_test_every_walk_keeps_a_standing_body_off_a_lamps_foot(t)
+	_test_every_walk_keeps_a_park_open_past_its_benches(t)
+	_test_every_walk_keeps_a_row_off_what_stands(t)
+	_test_no_vehicle_is_put_down_in_the_end_of_another(t)
+	_test_a_judge_handed_the_pictures_keeps_a_man_in_view(t)
 
 ## **A way across is asked, and counted under its own rule** (inbox #2139 in curly-bison): her route comes
 ## along the east street's north sidewalk and goes up the north street's east sidewalk, and a leaf blower on
@@ -84,18 +91,18 @@ func run(t: TestRunner) -> void:
 ## `RouteLineRule`; a walk with no route tree is not asked; `keeps_her_lines()`, the question of a plan that
 ## is no draw's candidate, refuses it and lets cafe tables on the same tile stand.
 func _test_the_way_across_is_asked_and_counted_under_its_own_rule(t: TestRunner) -> void:
-	var map := StreetMap.full()
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
 	var tiles: Array[Vector2i] = []
 	for rect: Rect2i in [Rect2i(48, 42, 8, 2), Rect2i(46, 42, 2, 2), Rect2i(46, 34, 2, 8)]:
 		for y in range(rect.position.y, rect.end.y):
 			for x in range(rect.position.x, rect.end.x):
 				tiles.append(Vector2i(x, y))
-	var corridor := FakeCorridor.new().set_routes(
+	var corridor := FakeCorridor.new(Lattices.square_tiles()).set_routes(
 			[Vector3i(3, 3, 0), Vector3i(3, 2, 1)] as Array[Vector3i],
 			[Vector2i(3, 3)] as Array[Vector2i], tiles)
 	var at := Vector2i(41, 43)
 	var day := StreetInvalidation.new(map, corridor, [] as Array[Rect2], PackedVector2Array(), null)
-	var blower := EventPlan.new(Shipped.rows().by_id("leaf_blower"), map.tile_to_world(at))
+	var blower := EventPlan.new(Shipped.square_tile_rows().by_id("leaf_blower"), map.tile_to_world(at))
 	t.check(day.room(blower, GameEnums.BlockerRole.WALL, at, NONE, NONE) == -INF
 			and day.refusals().get("WayAcrossRule", 0) == 1 and not day.refusals().has("RouteLineRule"),
 			"a leaf blower that takes the last way across is refused, counted under the way rule alone")
@@ -103,7 +110,7 @@ func _test_the_way_across_is_asked_and_counted_under_its_own_rule(t: TestRunner)
 	t.check(bare.room(blower, GameEnums.BlockerRole.WALL, at, NONE, NONE) > -INF,
 			"a walk with no route tree is not asked")
 	var judge := StreetInvalidation.new(map, corridor, [] as Array[Rect2], PackedVector2Array(), null)
-	var tables := EventPlan.new(Shipped.rows().by_id("cafe_tables"), map.tile_to_world(at))
+	var tables := EventPlan.new(Shipped.square_tile_rows().by_id("cafe_tables"), map.tile_to_world(at))
 	t.check(not judge.keeps_her_lines(blower, NONE) and judge.keeps_her_lines(tables, NONE),
 			"keeps_her_lines() refuses the leaf blower and lets cafe tables on the same tile stand")
 
@@ -113,10 +120,10 @@ func _test_the_way_across_is_asked_and_counted_under_its_own_rule(t: TestRunner)
 ## refuses, the way rule is not asked; a list it was not told is not read as announced, and announcing another tells
 ## the ground again.
 func _test_the_ground_is_told_the_announced_list_once(t: TestRunner) -> void:
-	var map := StreetMap.full()
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
 	var at := Vector2i(41, 43)
-	var blower := EventPlan.new(Shipped.rows().by_id("leaf_blower"), map.tile_to_world(at))
-	var told: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("cafe_tables"), Vector2(1408.0, 1408.0))]
+	var blower := EventPlan.new(Shipped.square_tile_rows().by_id("leaf_blower"), map.tile_to_world(at))
+	var told: Array[EventPlan] = [EventPlan.new(Shipped.square_tile_rows().by_id("cafe_tables"), Vector2(1600.0, 1408.0))]
 	var other: Array[EventPlan] = []
 	var ground := FakeRouteLineGround.new().touching([0] as Array[int])
 	var day := StreetInvalidation.new(map, null, [] as Array[Rect2], PackedVector2Array(), null, null,
@@ -149,8 +156,8 @@ func _test_the_ground_is_told_the_announced_list_once(t: TestRunner) -> void:
 ## the calm ground refuses it; and a pacing man whose beat walls a route's sidewalk is done before a
 ## step is taken. A rule that answers in steps (the line rule) is stepped a piece at a time inside it.
 func _test_a_room_is_asked_a_rule_at_a_time(t: TestRunner) -> void:
-	var map := CityMap.new()
-	var cafe := Shipped.rows().by_id("cafe_tables")
+	var map := CityMap.new(Lattices.game())
+	var cafe := Shipped.square_tile_rows().by_id("cafe_tables")
 	var calm := Rect2(Vector2(1000, 1000), Vector2(256, 256))
 	var rules := StreetInvalidation.new(map, null, [calm] as Array[Rect2], PackedVector2Array(), null)
 	var clear := EventPlan.new(cafe, Vector2(3000, 3000))
@@ -174,17 +181,17 @@ func _test_a_room_is_asked_a_rule_at_a_time(t: TestRunner) -> void:
 			"a candidate the first rule refuses is over after one step, by the ground alone, and counted")
 	refused.advance()
 	t.check(rules.refusals().get("UnusedCalmRule", 0) == 1, "a step on an ask that is over counts nothing")
-	var seam := StreetMap.full()
+	var seam := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
 	var tiles: Array[Vector2i] = []
 	for x in range(34, 48):
 		tiles.append_array([Vector2i(x, 46), Vector2i(x, 47)] as Array[Vector2i])
 	for y in range(48, 56):
 		tiles.append_array([Vector2i(46, y), Vector2i(47, y)] as Array[Vector2i])
-	var corridor := FakeCorridor.new().set_routes(
+	var corridor := FakeCorridor.new(Lattices.square_tiles()).set_routes(
 			[Vector3i(2, 3, 0), Vector3i(3, 3, 1)] as Array[Vector3i],
 			[Vector2i(3, 3)] as Array[Vector2i], tiles)
 	var day := StreetInvalidation.new(seam, corridor, [] as Array[Rect2], PackedVector2Array(), null)
-	var blower := EventPlan.new(Shipped.rows().by_id("leaf_blower"), seam.tile_to_world(Vector2i(51, 46)))
+	var blower := EventPlan.new(Shipped.square_tile_rows().by_id("leaf_blower"), seam.tile_to_world(Vector2i(51, 46)))
 	var line := day.begin_room(blower, GameEnums.BlockerRole.WALL, Vector2i(51, 46), NONE, NONE)
 	var line_steps := 0
 	while not line.is_done():
@@ -193,7 +200,7 @@ func _test_a_room_is_asked_a_rule_at_a_time(t: TestRunner) -> void:
 	t.check(line.room() == -INF and not line.was_refused_by_the_ground_alone()
 			and day.refusals().has("RouteLineRule") and line_steps >= 2,
 			"a candidate the line rule refuses is refused after the rules before it answered, among plans")
-	var pacer := EventPlan.new(Shipped.rows().by_id("homeless_yeller"),
+	var pacer := EventPlan.new(Shipped.square_tile_rows().by_id("homeless_yeller"),
 			seam.tile_to_world(Vector2i(37, 47)), PackedVector2Array([
 			seam.tile_to_world(Vector2i(35, 47)), seam.tile_to_world(Vector2i(40, 47))]))
 	var walled := day.begin_room(pacer, GameEnums.BlockerRole.FRICTION, Vector2i(37, 47), NONE, NONE)
@@ -205,7 +212,7 @@ func _test_a_room_is_asked_a_rule_at_a_time(t: TestRunner) -> void:
 ## hand-drawn lattice whose spine is corridor `SPINE`, has no room on a day and names the rule among
 ## the refusals, and has room on the escape's walk. The rule's own suite holds what it refuses.
 func _test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t: TestRunner) -> void:
-	var map := StreetMap.full()
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
 	map.lay_main_road(SPINE)
 	var ordinary := DaySpec.for_day(Tuning.REGION_WALL_FIRST_DAY)
 	var escape := DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS)
@@ -216,8 +223,8 @@ func _test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t: TestRunner)
 			not ordinary.seals_off_the_main_road())
 	var night := StreetInvalidation.new(map, null, none, PackedVector2Array(), null, null,
 			not escape.seals_off_the_main_road())
-	var tile := Vector2i(SPINE * CityMap.period() + 3, 20)
-	var roadblock := EventPlan.new(Shipped.rows().by_id("roadblock"), map.tile_to_world(tile))
+	var tile := Vector2i(SPINE * Lattices.square_tiles().up().period() + 3, 20)
+	var roadblock := EventPlan.new(Shipped.square_tile_rows().by_id("roadblock"), map.tile_to_world(tile))
 	t.check(day.room(roadblock, GameEnums.BlockerRole.WALL, tile, NONE, NONE) == -INF
 			and day.refusals().has("MainRoadOpenRule"),
 			"a day's walk refuses a roadblock across the main road, by the main-road rule")
@@ -225,27 +232,75 @@ func _test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t: TestRunner)
 			and not night.refusals().has("MainRoadOpenRule"),
 			"the escape's walk does not ask that rule")
 
+## **Every walk keeps a standing body off a lamp's foot**, the day's and the escape's: the riot van on the
+## tile beside a lamp's has no room, the refusal counted under `FixtureGroundRule`. The rule's own suite holds
+## what it refuses.
+func _test_every_walk_keeps_a_standing_body_off_a_lamps_foot(t: TestRunner) -> void:
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
+	map.lay_fixtures()
+	var tile := map.fixtures().of_kind(Fixture.Kind.STREET_LAMP)[40].tile() + Vector2i(1, 0)
+	var van := EventPlan.new(Shipped.square_tile_rows().by_id("night_raid"), map.tile_to_world(tile))
+	var none: Array[Rect2] = []
+	for keeps_the_main_road: bool in [true, false]:
+		var rules := StreetInvalidation.new(map, null, none, PackedVector2Array(), null, null, keeps_the_main_road)
+		t.check(rules.room(van, GameEnums.BlockerRole.WALL, tile, NONE, NONE) == -INF
+				and rules.refusals().has("FixtureGroundRule"), "a van beside a lamp has no room, by the fixtures' rule")
+
+## **Every walk keeps what it stands in a park off its benches**: a musician on a bench's tile has no room, the refusal
+## counted under `ParkGroundRule`. The rule's own suite holds what it refuses.
+func _test_every_walk_keeps_a_park_open_past_its_benches(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var block := Vector2i(4, 4)
+	var layout := BlockLayout.new()
+	layout.carve_open_ground(Lattices.game().block_rect(block))
+	map.carve_block(block, layout)
+	map.fill_rect(Lattices.game().block_rect(block), GameEnums.TileType.PARK)
+	var tile := map.world_to_tile(map.park_furniture(block).benches()[0].at())
+	var musician := EventPlan.new(Shipped.rows().by_id("busker"), map.tile_to_world(tile))
+	var none: Array[Rect2] = []
+	for keeps_the_main_road: bool in [true, false]:
+		var rules := StreetInvalidation.new(map, null, none, PackedVector2Array(), null, null, keeps_the_main_road)
+		t.check(rules.room(musician, GameEnums.BlockerRole.FRICTION, tile, NONE, NONE) == -INF
+				and rules.refusals().has("ParkGroundRule"), "a musician on a bench has no room, by the park's rule")
+
+## **What stands besides the placed rows is asked for its ground** by every walk, the day's and the
+## escape's: cafe tables on the tile of a van that stands have no room though nothing is placed near
+## them, the refusal counted under `SharedGroundRule`. The rule's own suite holds what it refuses.
+func _test_every_walk_keeps_a_row_off_what_stands(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game())
+	var none: Array[Rect2] = []
+	var at := Vector2(3000, 3000)
+	var tables := EventPlan.new(Shipped.rows().by_id("cafe_tables"), at)
+	var standing: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("moving_van"), at)]
+	var day := StreetInvalidation.new(map, null, none, PackedVector2Array(), null)
+	var escape := StreetInvalidation.new(map, null, none, PackedVector2Array(), null,
+			_OpenWalk.new(map), false)
+	for walk: StreetInvalidation in [day, escape]:
+		t.check(walk.room(tables, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, standing) == -INF
+				and walk.refusals().get("SharedGroundRule", 0) == 1,
+				"a walk refuses tables on the ground of a van that stands, by the shared-ground rule")
+
 ## A route along the west street's south sidewalk of junction (3, 3), across its box and down the
 ## south street's east sidewalk; the street east of the box beside it. A robbery on the walked
 ## sidewalk is a body no line rule asks, so a stall across from it is the one-sidewalk rule's.
 func _test_a_day_and_the_escape_compose_their_rules(t: TestRunner) -> void:
-	var map := StreetMap.full()
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
 	var tiles: Array[Vector2i] = []
 	for x in range(34, 48):
 		tiles.append_array([Vector2i(x, 46), Vector2i(x, 47)] as Array[Vector2i])
 	for y in range(48, 56):
 		tiles.append_array([Vector2i(46, y), Vector2i(47, y)] as Array[Vector2i])
-	var corridor := FakeCorridor.new().set_routes(
+	var corridor := FakeCorridor.new(Lattices.square_tiles()).set_routes(
 			[Vector3i(2, 3, 0), Vector3i(3, 3, 1)] as Array[Vector3i],
 			[Vector2i(3, 3)] as Array[Vector2i], tiles).set_beside([Vector3i(3, 3, 0)] as Array[Vector3i])
 	var none: Array[Rect2] = []
 	var day := StreetInvalidation.new(map, corridor, none, PackedVector2Array(), null)
 	var escape := StreetInvalidation.new(map, corridor, none, PackedVector2Array(), null,
 			_OpenWalk.new(map))
-	var robbery := EventPlan.new(Shipped.rows().by_id("alley_robbery"),
+	var robbery := EventPlan.new(Shipped.square_tile_rows().by_id("alley_robbery"),
 			map.tile_to_world(Vector2i(37, 47)))
 	var first: Array[EventPlan] = [robbery]
-	var across := EventPlan.new(Shipped.rows().by_id("market_stall"),
+	var across := EventPlan.new(Shipped.square_tile_rows().by_id("market_stall"),
 			map.tile_to_world(Vector2i(37, 42)))
 	t.check(robbery.obstructs() and not robbery.counts_against_the_line(),
 			"the robbery is a body the line rules do not ask")
@@ -257,14 +312,14 @@ func _test_a_day_and_the_escape_compose_their_rules(t: TestRunner) -> void:
 	day.reads_among(first)
 	t.check(day.room(across, GameEnums.BlockerRole.WALL, Vector2i(37, 42), first, first) == -INF,
 			"a day told the list it judges among refuses the same stall as before")
-	var blower := EventPlan.new(Shipped.rows().by_id("leaf_blower"),
+	var blower := EventPlan.new(Shipped.square_tile_rows().by_id("leaf_blower"),
 			map.tile_to_world(Vector2i(51, 46)))
 	t.check(day.room(blower, GameEnums.BlockerRole.WALL, Vector2i(51, 46), NONE, NONE) == -INF
 			and day.refusals().has("RouteLineRule"),
 			"a day refuses a leaf blower cutting her line at the box's seam, by the line rule")
 	# A man pacing a stretch of the walked sidewalk, his beat reaching no junction box and no side
 	# route, walls it: refused on ground a route runs along, whatever stands round him.
-	var pacer := EventPlan.new(Shipped.rows().by_id("homeless_yeller"),
+	var pacer := EventPlan.new(Shipped.square_tile_rows().by_id("homeless_yeller"),
 			map.tile_to_world(Vector2i(37, 47)), PackedVector2Array([
 			map.tile_to_world(Vector2i(35, 47)), map.tile_to_world(Vector2i(40, 47))]))
 	t.check(day.room(pacer, GameEnums.BlockerRole.FRICTION, Vector2i(37, 47), NONE, NONE) == -INF
@@ -336,12 +391,12 @@ func _test_the_room_among_the_plans_near_is_the_room_among_every_plan(t: TestRun
 ## bound that no row of the catalogue puts to the test, since none reaches further than the same-row
 ## spacing (`EVENT_SPACING_SAME`) and the fields of the plans.
 func _test_a_candidates_own_field_is_kept_clear_past_every_spacing(t: TestRunner) -> void:
-	var bare := EventDraft.new("lethal_by_hand").build()
+	var bare := EventDraft.new("lethal_by_hand", Lattices.game()).build()
 	var draft := bare.redraft()
 	draft.lethal(LethalSpec.at_its_core())
 	draft.field(bare.field().holding_to(30.0).reaching(500.0))
 	var lethal := draft.build()
-	var other := EventDraft.new("quiet_by_hand").build()
+	var other := EventDraft.new("quiet_by_hand", Lattices.game()).build()
 	var boxes := PlanBoxes.new()
 	var plans: Array[EventPlan] = [EventPlan.new(other, Vector2(3000, 3000))]
 	var candidate := EventPlan.new(lethal, Vector2(3000, 3000 - 480.0))
@@ -357,24 +412,62 @@ func _test_a_candidates_own_field_is_kept_clear_past_every_spacing(t: TestRunner
 			and StreetInvalidation.room_around(beyond, plans, boxes) == INF,
 			"and one just outside the field leaves all the room there is")
 
-## **`keep_quiet()` adds a refusal from the moment it is said**: before it a leaf blower loud on the
+## **Two parked vehicles are never put down in each other, though their middles are further apart than the spacing**: from
+## end to end they are longer than it, so the ground of the two is asked, among the plans near as among every plan; and so
+## is a stall in a van's end. End to end with a px between them they are let.
+func _test_no_vehicle_is_put_down_in_the_end_of_another(t: TestRunner) -> void:
+	# On the upper sidewalk of a street running across, a tile past the crossing.
+	var lattice := Lattices.game()
+	var tile := Vector2i(0, 0)
+	while lattice.offsets_at(tile).y != 0 or lattice.offsets_at(tile).x >= 0 or lattice.offsets_at(tile - Vector2i(2, 0)).x < 0:
+		tile += Vector2i(0, 1) if lattice.offsets_at(tile).y != 0 else Vector2i(1, 0)
+	var here := lattice.grid().middle_of(tile)
+	for pair: Array in [["moving_van", "moving_van"], ["ice_cream_van", "repair_van"], ["market_stall", "ice_cream_van"],
+			["moving_van", "roadblock"]]:
+		var standing: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id(pair[1] as String), here)]
+		var row := Shipped.rows().by_id(pair[0] as String)
+		var its_end := standing[0].body_ground().box().end.x
+		var apart := its_end - EventPlan.new(row, here).body_ground().box().position.x
+		for boxes: PlanBoxes in [null, PlanBoxes.new()]:
+			var into := EventPlan.new(row, here + Vector2(apart - 2.0, 0.0))
+			t.check(apart > EventScheduler.EVENT_SPACING_ANY + 2.0
+					and StreetInvalidation.room_around(into, standing, boxes) == -INF,
+					"%s 2 px in the end of %s is refused, past the spacing" % pair)
+			var clear := EventPlan.new(row, here + Vector2(apart + 2.0, 0.0))
+			t.check(StreetInvalidation.room_around(clear, standing, boxes) > -INF, "%s past the end of %s is let" % pair)
+
+## **`keep_quiet()` adds a refusal from the moment it is said**: before it a street musician loud on the
 ## ground has room, after it none, refused by the ground alone and counted under the rule's name,
 ## and one standing past its loud reach keeps all its room.
 func _test_the_quiet_ground_is_kept_from_the_moment_it_is_told(t: TestRunner) -> void:
-	var leaf := Shipped.rows().by_id("leaf_blower")
+	var busker := Shipped.rows().by_id("busker")
 	var ground := Rect2(Vector2(3000, 3000), Vector2(256, 256))
 	var middle := ground.get_center().y
-	var loud := EventPlan.new(leaf, Vector2(ground.position.x - leaf.loud_within() * 0.5, middle))
-	var past := EventPlan.new(leaf, Vector2(ground.position.x - leaf.loud_within() - 40.0, middle))
-	var rules := StreetInvalidation.new(CityMap.new(), null, [] as Array[Rect2], PackedVector2Array(), null)
+	var loud := EventPlan.new(busker, Vector2(ground.position.x - busker.loud_within() * 0.5, middle))
+	var past := EventPlan.new(busker, Vector2(ground.position.x - busker.loud_within() - 40.0, middle))
+	var rules := StreetInvalidation.new(CityMap.new(Lattices.game()), null, [] as Array[Rect2], PackedVector2Array(), null)
 	t.check(rules.room(loud, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE) == INF,
-			"before the quiet ground is told a leaf blower beside it has all the room there is")
+			"before the quiet ground is told a street musician beside it has all the room there is")
 	rules.keep_quiet([ground] as Array[Rect2])
 	t.check(rules.room(loud, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE) == -INF,
-			"after it, the same leaf blower has none")
+			"after it, the same musician has none")
 	t.check(_refused_by_the_ground_alone(rules, loud, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO,
 			NONE, NONE), "and is refused by the ground alone, among any plans")
 	t.check(int(rules.refusals().get("QuietGroundRule", 0)) >= 1,
 			"the refusal is counted under the rule's name")
 	t.check(rules.room(past, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE) == INF,
 			"one standing past its loud reach keeps its room")
+
+## **A judge handed the pictures' boxes asks them** (`InViewRule`), in both orders: a man is refused behind a standing
+## van and a van in front of a standing man, each counted under that rule, while the same two with the van up the
+## street are both allowed.
+func _test_a_judge_handed_the_pictures_keeps_a_man_in_view(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var rules := StreetInvalidation.new(map, null, [] as Array[Rect2], PackedVector2Array(), null, null, true,
+			null, null, null, DrawnBoxesByRow.new())
+	var answers := DrawnBoxesByRow.answers_of(rules, map)
+	t.check(not answers["man_behind"], "a man is not put down behind a standing van")
+	t.check(not answers["van_in_front"], "a van is not put down in front of a standing man")
+	t.check(answers["man_in_front"], "a van up the street of him covers nothing")
+	t.check(rules.refusals().get("InViewRule", 0) == 2, "both are the in-view rule's refusals (%s)"
+			% [rules.refusals()])

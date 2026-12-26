@@ -21,11 +21,10 @@ extends RefCounted
 ## **The gate is asked of a look made round a fake event** (`FakeEvent.look_for()`): the suite
 ## writes what the event would answer after each tick (its age, its clock, the ground it has
 ## covered, and the stride that ground makes, `WALK`) and reads whether the gate asks for a
-## draw, so a live event, its row's behaviours and its street are no part of what is tested. Three
+## draw, so a live event, its row's behaviours and its street are no part of what is tested. Two
 ## cases ask a real event over real frames, because what they hold is what the game's own frames
 ## do: `_test_the_gate_stores_the_key_it_compared` (after a settled draw the frames after it
-## draw nothing), `_test_the_normal_dogs_opposite_step_is_another_picture` (which pictures a
-## real dog is told to stand in the two halves of its stride) and
+## draw nothing) and
 ## `_test_a_firefights_flashes_move_without_its_gunmen` (which of a firefight's canvases its frames
 ## draw again).
 
@@ -45,24 +44,16 @@ const WALK: PackedVector2Array = [
 	Vector2(122.5, 4.7418), Vector2(131.25, 5.5293), Vector2(140.0, 0.0336),
 ]
 
-## What a real dog sent off (`leave_for_a_completed_task()`) answers once it has walked to the
-## top of a step's bob (17px) and to the opposite step (51.9px, half a turn of the stride
-## further), the same for the normal dog, the loose dog and the charging dog: the ground covered
-## (x) and the stride's phase (y).
-const TOP_OF_THE_BOB := Vector2(17.0, 1.53)
-const OPPOSITE_STEP := Vector2(51.907, 4.6716)
-
 func run(t: TestRunner) -> void:
 	_test_a_standing_seal_holds_one_key_for_its_whole_life(t)
 	await _test_the_gate_stores_the_key_it_compared(t)
 	_test_a_striding_event_moves_its_key(t)
 	_test_a_bobbing_event_moves_its_key(t)
-	_test_the_normal_dogs_opposite_step_moves_its_key(t)
-	await _test_the_normal_dogs_opposite_step_is_another_picture(t)
 	_test_a_telegraphing_cat_moves_its_key_when_the_crouch_ends(t)
 	_test_the_marks_flash_is_in_the_key(t)
 	_test_the_caret_strength_is_in_the_key(t)
 	_test_separated_details_keep_the_owner_key_stable(t)
+	_test_the_steam_is_drawn_again_for_each_of_its_pictures(t)
 	_test_a_waiting_robber_turning_to_face_her_moves_the_key(t)
 	_test_a_chatting_mother_moves_her_key_while_frozen(t)
 	_test_a_raised_boom_moves_the_gates_key(t)
@@ -128,12 +119,12 @@ func _test_the_gate_stores_the_key_it_compared(t: TestRunner) -> void:
 
 # ------------------------------------------------------------- what still moves ---
 
-## `dog_walker` at 32px/s crosses into its mid-stride frame and back within a few seconds of walking
+## `chatting_mother` crosses into its mid-stride frame and back within a few seconds of walking
 ## (`tests/test_event_strides.gd` pins the alternation itself). Every one of those flips has to
 ## reach the screen, so every one of them has to move the key.
 func _test_a_striding_event_moves_its_key(t: TestRunner) -> void:
-	var event := _walker("dog_walker")
-	var look := event.look_for(Shipped.rows().by_id("dog_walker"))
+	var event := _walker("chatting_mother")
+	var look := event.look_for(Shipped.rows().by_id("chatting_mother"))
 	var stepping_changed_the_key := true
 	var was_stepping := look.gait_is_stepping()
 	_asks(look)
@@ -156,8 +147,8 @@ func _test_a_striding_event_moves_its_key(t: TestRunner) -> void:
 ## than the traffic. Asserted over a tick where the stride frame did *not* change, so the only
 ## thing left that could have moved the key is the lift.
 func _test_a_bobbing_event_moves_its_key(t: TestRunner) -> void:
-	var event := _walker("dog_walker")
-	var look := event.look_for(Shipped.rows().by_id("dog_walker"))
+	var event := _walker("chatting_mother")
+	var look := event.look_for(Shipped.rows().by_id("chatting_mother"))
 	_walk_to(event, WALK[1])
 	var moved_on_bob_alone := false
 	var was_stepping := look.gait_is_stepping()
@@ -176,93 +167,6 @@ func _test_a_bobbing_event_moves_its_key(t: TestRunner) -> void:
 			"a walking event's lift moves the key on a tick where its stride frame did not")
 	t.check(absf(look.current_bob()) > 0.0, "and the walker was actually bobbing")
 	event.free()
-
-## The normal dog's first and opposite steps are both `gait_is_stepping()` and can sit on the same
-## bob, so the half of the stride is its own term in the key (`EventPictures.dog_picture()`): two
-## states that differ in nothing else still draw different pictures and must not share a key. The
-## charging dog has one stepping picture per view, so the same two states are one key for it.
-##
-## **The two states are the ground a half-stride apart whose bobs are the same**: the bob is
-## `|sin|` of the ground covered over 34px, so a walk that ends at the top of the bob (17px) and
-## one that goes on a half-turn of the stride further (`PI / GAIT_RATE`, 34.9px) both lift the
-## body the same, to the eighth of a pixel the key reads it. The gate is asked of a look made
-## round a fake event standing at those two places with the stride a real dog answers there
-## (`TOP_OF_THE_BOB`, `OPPOSITE_STEP`); the pictures each state is drawn with are what the real
-## dog, walked to the same two places and drawn over real frames, is told to stand.
-func _test_the_normal_dogs_opposite_step_moves_its_key(t: TestRunner) -> void:
-	for id: String in ["dog_walker", "loose_dog", "charging_dog"]:
-		var def := Shipped.rows().by_id(id)
-		var event := _walker(id)
-		var look := event.look_for(def)
-		_asks(look)
-		_walk_to(event, TOP_OF_THE_BOB)
-		var asked_first := _asks(look)
-		var bob := look.current_bob()
-		var first_half := look.gait_is_second_half()
-		var stepping := look.gait_is_stepping()
-		_walk_to(event, OPPOSITE_STEP)
-		var asked_opposite := _asks(look)
-		t.check(stepping and look.gait_is_stepping()
-				and look.gait_is_second_half() != first_half,
-				"%s is on a step in both states, in the two halves of the stride" % id)
-		t.check(roundi(look.current_bob() * EventLook.BOB_STEPS_PER_PX)
-				== roundi(bob * EventLook.BOB_STEPS_PER_PX),
-				"%s's two states lift the body the same" % id)
-		if id == "charging_dog":
-			t.check(not asked_opposite,
-					"the charging dog's two halves of a stride are one key (%s, %s)"
-							% [asked_first, asked_opposite])
-		else:
-			t.check(asked_opposite,
-					"%s's first step and opposite step are two keys" % id)
-		event.free()
-
-## The pictures a normal dog and a charging dog are told to stand in the two states above, read
-## off a real one walked to the same two places (`leave_for_a_completed_task()`, then `step()`
-## as its manager steps it) and drawn over real frames, which the recording drawer holds: the
-## first step and the opposite step are two pictures, and two draws, for the normal dog; the
-## charging dog has one stepping picture per view, so its two states are one picture and no
-## second draw. The engine's own count of times it drew the event (its `draw` signal) is what is
-## counted.
-func _test_the_normal_dogs_opposite_step_is_another_picture(t: TestRunner) -> void:
-	var to_the_top_of_the_bob := PI / EventPictures.BOB_PER_PX * 0.5
-	var half_a_turn := PI / EventInstance.GAIT_RATE
-	for id: String in ["dog_walker", "loose_dog", "charging_dog"]:
-		var instance: EventInstance = await DrawnEvent.stand(t,
-				Shipped.rows().by_id(id), false)
-		var drawn := [0]
-		instance.draw.connect(func() -> void: drawn[0] += 1)
-		instance.leave_for_a_completed_task()
-		var speed := instance.departure_speed()
-		t.check(speed > 0.0, "%s walks on once sent off" % id)
-		if speed <= 0.0:
-			instance.free()
-			continue
-		instance.step(to_the_top_of_the_bob / speed)
-		await DrawnEvent.frames(t)
-		var first := _the_dog_drawn(instance)
-		var before: int = drawn[0]
-		instance.step(half_a_turn / speed)
-		await DrawnEvent.frames(t)
-		var opposite := _the_dog_drawn(instance)
-		var moved_it: bool = drawn[0] > before
-		if id == "charging_dog":
-			t.check(not moved_it and opposite == first,
-					"the charging dog's two halves of a stride are one picture and one key")
-		else:
-			t.check(moved_it and opposite != first,
-					"%s's first step and opposite step are two keys, and two pictures (%s, %s)"
-							% [id, first, opposite])
-		instance.free()
-
-## The pictures of the dog (`events/dog…`) that `instance` was last drawn with.
-func _the_dog_drawn(instance: EventInstance) -> Array[String]:
-	var pictures: Array[String] = []
-	for entry in DrawnEvent.shown(instance):
-		var picture: String = entry.picture
-		if picture.begins_with("events/dog") or picture.begins_with("events/charging_dog"):
-			pictures.append(picture)
-	return pictures
 
 ## The crouch *is* the telegraph (`_draw_cat` swaps the whole family at `is_telegraphing()`), so the
 ## tick the dash starts has to move the key even though nothing about the cat has moved yet.
@@ -342,19 +246,12 @@ func _test_the_caret_strength_is_in_the_key(t: TestRunner) -> void:
 
 # ---------------------------------------------------------- the idle animations ---
 
-## The crash's smoke, the burst main's fountain, the busker's strum, a café sitter's lean, a poster
-## crew's brush and the basement vent's steam alternate two frames off `idle_is_stepping()` while
-## standing perfectly still: none of them moves an inch or covers any ground, so a distance-driven
-## key would have silenced every one. The cloud-only steam moves its owner's key; the others keep
-## theirs stable because their small moving layers (`EventScenery`) own each swap.
+## The busker's strum and a poster crew's brush alternate two frames off `idle_is_stepping()` while standing perfectly still.
+## They keep their owner's key stable because their small moving layers (`EventScenery`) own each swap.
 func _test_separated_details_keep_the_owner_key_stable(t: TestRunner) -> void:
 	var periods := {
-		"car_accident": EventPictures.CAR_ACCIDENT_SMOKE_PERIOD,
-		"burst_water_main": EventPictures.BURST_MAIN_SPLASH_PERIOD,
 		"busker": EventPictures.BUSKER_STRUM_PERIOD,
-		"cafe_tables": EventPictures.SITTER_IDLE_PERIOD,
 		"poster_crew": EventPictures.POSTER_CREW_PASTE_PERIOD,
-		"basement_steam": EventPictures.STEAM_BILLOW_PERIOD,
 	}
 	for id: String in periods:
 		var period: float = periods[id]
@@ -375,25 +272,34 @@ func _test_separated_details_keep_the_owner_key_stable(t: TestRunner) -> void:
 					silent_swaps += 1
 			was = now
 		t.check(swaps >= 2, "%s swapped frames at least twice while live (%d)" % [id, swaps])
-		if id == "basement_steam":
-			t.check(silent_swaps == 0, "every cloud-only steam swap moves its owner's key")
-		else:
-			t.check(silent_swaps == swaps, "%s's small-detail swaps leave its owner key alone" % id)
+		t.check(silent_swaps == swaps, "%s's small-detail swaps leave its owner key alone" % id)
 		event.free()
-	# The crash's two frames stand on the same ground contacts, so the second frame keeps the shadow.
-	for vertical: bool in [false, true]:
-		var a := EventPictures.wide_scene_texture(EventDef.Look.CAR_ACCIDENT, vertical)
-		var b := EventPictures.wide_scene_texture(EventDef.Look.CAR_ACCIDENT, vertical, true)
-		t.check(a != b, "the crash has its own second frame (vertical %s)" % vertical)
-		t.check(EventPictures.wide_scene_shadow(b) == EventPictures.wide_scene_shadow(a),
-				"and it draws the first frame's shadow (vertical %s)" % vertical)
-		t.check(EventPictures.wide_scene_texture(EventDef.Look.BURST_MAIN, vertical, true)
-				!= EventPictures.wide_scene_texture(EventDef.Look.BURST_MAIN, vertical),
-				"the burst main has its own second frame (vertical %s)" % vertical)
+
+## A blow of steam stands still and is another picture ten times a second as it comes up and twenty while it blows: it is drawn
+## again as often, and not on the ticks between.
+func _test_the_steam_is_drawn_again_for_each_of_its_pictures(t: TestRunner) -> void:
+	var event := FakeEvent.new()
+	var row := Shipped.rows().by_id("basement_steam")
+	var look := event.look_for(row)
+	_asks(look)
+	var ticks := roundi((row.telegraphs_for() + EventCatalogue.FINALE_STEAM_BLOWS_FOR) / STEP)
+	var drawn := 0
+	var still := 0
+	var longest := 0
+	for i in ticks:
+		event.tick(STEP, 0.0)
+		still += 1
+		if _asks(look):
+			drawn += 1
+			still = 0
+		longest = maxi(longest, still)
+	t.check(longest * STEP <= 0.21, "no picture of the steam stands longer than its first wisp (%d ticks)" % longest)
+	t.check(drawn < ticks / 2.0, "and it is not drawn on every tick (%d of %d)" % [drawn, ticks])
+	event.free()
 
 # ------------------------------------------------------- what turns without moving ---
 
-## `_draw_robber()` picks a waiting man's view from `robber_waiting_heading()` — where she is —
+## `PursuerLook` draws a waiting robber facing `robber_waiting_heading()` — where she is —
 ## rather than from the alley he was sited facing, so he turns to watch her while standing perfectly
 ## still. Nothing else in the game changes its picture with neither a step nor a clock behind it,
 ## and a key reading `_heading` alone would have frozen him facing his siting for ever.
@@ -481,7 +387,10 @@ func _test_the_flock_and_the_drawn_flames_are_never_gated(t: TestRunner) -> void
 	firefight.free()
 
 	var stall := FakeEvent.new()
-	t.check(not _never_settles(stall.look_for(Shipped.rows().by_id("market_stall"))),
+	var stall_look := stall.look_for(Shipped.rows().by_id("market_stall"))
+	# The event tells its look how it stands as it is set up: who is at the stall goes by the sidewalk it is on.
+	stall_look.stand_as(BodyStance.of(WorldMap.open_ground(), Shipped.rows().by_id("market_stall"), Vector2.ZERO, Vector2.RIGHT))
+	t.check(not _never_settles(stall_look),
 			"and a market stall is gated like any other scenery")
 	stall.free()
 
@@ -575,8 +484,8 @@ func _test_a_firefights_flashes_move_without_its_gunmen(t: TestRunner) -> void:
 ## tick always answers the same way — the same contract `gait_is_stepping()` owes the halo, which
 ## re-runs `draw_body()` a dozen times per frame of its own.
 func _test_the_key_is_stable_within_a_tick(t: TestRunner) -> void:
-	var event := _walker("dog_walker")
-	var look := event.look_for(Shipped.rows().by_id("dog_walker"))
+	var event := _walker("chatting_mother")
+	var look := event.look_for(Shipped.rows().by_id("chatting_mother"))
 	for i in WALK.size():
 		_walk_to(event, WALK[i])
 		_asks(look)

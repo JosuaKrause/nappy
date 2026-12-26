@@ -48,6 +48,9 @@ var _readout_requested := false
 ## The validated `--skip` words, for the readout's own `skip` line beneath the seed, so a picture
 ## taken under `--skip` says what it measured.
 var _skip_words: Array[String] = []
+## The settings the run was started on in place of the game's own, for the readout's own lines beneath the seed, or why
+## the ones it was given were refused. Empty on the game's own.
+var _settings_lines: Array[String] = []
 ## `--layers`, which starts overlays on without a keypress.
 var _layers_override: Array[int] = []
 ## `--spikes`, which starts the graph on.
@@ -109,10 +112,21 @@ func configure(config: RunConfig) -> void:
 	_debug = config.is_debug_build()
 	_readout_requested = config.asks_for_the_readout()
 	_skip_words = config.skip_words()
+	_settings_lines = _lines_of_the_settings(config)
 	_layers_override = config.layers_override()
 	_layer_readout_on = not config.asks_for_the_player_view() or config.asks_for_the_readout()
 	_spikes_requested = config.asks_for_spikes()
 	_charger_timing = config.charger_timing()
+
+static func _lines_of_the_settings(config: RunConfig) -> Array[String]:
+	var lines: Array[String] = []
+	if config.settings_refusal() != "":
+		lines.append("settings refused, the game's own used:")
+		lines.append(config.settings_refusal())
+	# One setting a line: the column is a few words wide.
+	for setting in config.settings_in_words():
+		lines.append("set  %s" % setting)
+	return lines
 
 ## Builds what the gate allows on the readout's label and layer, and shows the readout in the shape
 ## this build should have. `run` is the run whose seed and calendar day it names (`run.header()`),
@@ -215,6 +229,13 @@ func open_the_title() -> void:
 func close_the_title() -> void:
 	_in_the_title = false
 
+## The readout stands on its layer with its lines written once, for a caller that holds it transparent until
+## the day begins (`SoftArrival`): the first draw of all that text is a long frame, and it is the title's.
+func stand_ready() -> void:
+	_set_readout_visible(_gate() and _layer_readout_on)
+	if _status.visible and _player and _baby and _day:
+		_write_the_readout()
+
 ## Takes the readout and the graph off the screen without changing either one's own switch.
 func hide_for_a_screen() -> void:
 	_set_readout_visible(false)
@@ -278,8 +299,11 @@ func _process(delta: float) -> void:
 	if not _gate() or not _layer_readout_on:
 		_readout_wait = 0.0
 		return
-	if not _readout_due(delta):
-		return
+	if _readout_due(delta):
+		_write_the_readout()
+
+## Writes the readout's lines as they read now.
+func _write_the_readout() -> void:
 	if _build_text == "":
 		_build_text = BuildInfo.build_text()
 	var header := [
@@ -290,6 +314,7 @@ func _process(delta: float) -> void:
 	]
 	if not _skip_words.is_empty():
 		header.append("skip  %s" % ", ".join(_skip_words))
+	header.append_array(_settings_lines)
 	var phase: String = GameEnums.DayPhase.keys()[_day.phase()]
 	_status.text = "\n".join(header + [
 		"phase %s  %.0fs left" % [phase.to_lower(), _day.seconds_left()],

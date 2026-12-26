@@ -35,9 +35,10 @@ var _maps: Array[CityMap] = []
 
 ## The maps `first` to `first + count - 1` of the sweep, each generated from the seed it has in the
 ## whole sweep (`BASE_SEED + index * 13`), so a part sees the cities the one suite saw.
-func prepare(first: int, count: int) -> void:
+func prepare(first: int, count: int, archways: int = Lattices.game().sizes().archways()) -> void:
 	for i in range(first, first + count):
-		_maps.append(CityGenerator.generate(BASE_SEED + i * 13))
+		_maps.append(CityGenerator.generate(BASE_SEED + i * 13,
+				Lattices.housed(Lattices.game(), Lattices.game().sizes().house_rows(), archways)))
 
 
 ## The whole point. Every seed, every day, after the planner has taken what it wants.
@@ -216,40 +217,40 @@ func case_a_crane_names_a_kind_without_reading_the_planners_stream(t: TestRunner
 			"the sweep named cranes (%d) and kept cordons and collapses offered a crane (%d)"
 			% [cranes, kept])
 
-## **A crane stands only where one can, and its tower stands over nothing she can walk on.** Every
-## crane the planner stands over the sweep is on a street that takes one (`RoadClosure.
-## takes_a_crane()`), which is an east-west street, and every tile under the tower's drawn rectangle
-## (`ClosureMarker.tower_rect()` about the street's middle) is ground of the closed street itself or
-## ground nobody can stand on; the tower's top stays inside the block north of the street. Asked of
-## the real plans rather than of a rule written again here, so a street the rule let through that a
-## tower would draw over a walkable tile fails.
-func case_a_crane_stands_only_where_its_tower_fits(t: TestRunner) -> void:
+## **A crane stands only where there is room for it, and its arm stands over nothing she can walk on.** Of every crane the planner
+## stands over the sweep: its street runs east to west between houses with no way in or out of it but its two ends, all of its
+## tiles are closed ground, no tree and no fixture stands in the crane, and every tile under its whole picture and under the
+## tank's is the closed street's own or ground nobody can stand on. The arm ends inside the block north of the street. Asked of
+## the real plans rather than of a rule written again here.
+func case_a_crane_stands_only_where_it_fits(t: TestRunner) -> void:
 	var cranes := 0
+	var pictures := AtlasTable.baked()
 	for map in _maps:
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
-			for closure in _plan(map, day):
+			var closures := _plan(map, day)
+			for closure in closures:
 				if closure.kind() != RoadClosure.Kind.CRANE:
 					continue
 				cranes += 1
 				var label := "seed %d day %d crane %s" % [map.city_seed(), day, closure.street_words()]
-				var street := map.street_network().by_key(closure.street_key())
-				t.check(street.horizontal and RoadClosure.takes_a_crane(map, street),
-						"%s stands on an east-west street with building lots behind it" % label)
-				var drawn := ClosureMarker.tower_rect(closure.kind())
-				drawn.position += closure.cause_centre(map)
-				var block_top := float(street.tile_rect().position.y - Tuning.BLOCK_SIZE) \
-						* Tuning.TILE_SIZE
-				t.check(drawn.position.y >= block_top,
-						"%s's tower tops out inside the block north of its street (%.0f, the block %.0f)"
-						% [label, drawn.position.y, block_top])
-				var under := Rect2i(Vector2i((drawn.position / Tuning.TILE_SIZE).floor()),
-						Vector2i.ZERO)
-				under = under.expand(Vector2i((drawn.end / Tuning.TILE_SIZE).ceil()))
-				for tile in map.rect_tiles(under):
-					if closure.covers_tile(tile) or not map.is_walkable(tile):
-						continue
-					t.check(false, "%s's tower stands over walkable %s outside its street"
-							% [label, tile])
+				var middle := closure.cause_centre(map)
+				var crane := StreetFilling.crane()
+				t.check(not closure.barrier_runs_across() and not closure.is_a_precinct(map),
+						"%s stands on an east-west street with a road" % label)
+				t.check(not map.fixtures().stand_on(crane.ground_at(middle), map.grid()), "%s stands in no tree and no fixture" % label)
+				map.close_streets(closures)
+				t.check(closure.tiles(map).all(func(tile: Vector2i) -> bool: return map.is_closed(tile)),
+						"%s: nobody can come to stand between its barriers" % label)
+				var block := map.street_network().by_key(closure.street_key()).tile_rect().position.y - Lattices.across().block()
+				for drawn: Rect2 in [Rect2(middle - crane.middle(), pictures.native_size(crane.picture())),
+						Rect2(middle - CraneLoad.tank().middle(), pictures.native_size(CraneLoad.tank().picture(0)))]:
+					t.check(drawn.position.y >= map.grid().rows().start_of(block),
+							"%s ends inside the block north of its street" % label)
+					var under := Rect2i(map.world_to_tile(drawn.position), Vector2i.ONE)
+					under = under.expand(map.world_to_tile(drawn.end - Vector2.ONE * 0.001) + Vector2i.ONE)
+					for tile in map.rect_tiles(under):
+						if map.is_walkable(tile) and not closure.covers_tile(tile):
+							t.check(false, "%s stands over walkable %s outside its street" % [label, tile])
 	t.check(cranes > 0, "the sweep stood cranes to look at (%d)" % cranes)
 
 ## Both mouths always come out, and nothing a closure marks closed ever stops being walkable —
@@ -455,6 +456,33 @@ func case_a_closure_never_lands_on_a_calm_areas_own_access(t: TestRunner) -> voi
 						% [map.city_seed(), day, closure.street_key()])
 	t.check(checked > 0, "some closures were planned to check (%d)" % checked)
 
+## **A court with two archways keeps both its streets**: a closure never lands on either street of a court
+## with two archways, the refusal of every calm area's access streets (`ClosurePlanner`) applied to a court
+## that has two, while it is calm: each day's courts are read on that day's ground, since a court the arc has
+## taken is calm ground no more. Over cities laid by two archways, some court has two streets to ask, so a
+## court that is never reached cannot pass it, and a planner that let the second street be closed fails it.
+func case_a_closure_never_lands_on_either_street_of_a_court_with_two_archways(t: TestRunner) -> void:
+	var streets := 0
+	var closures := 0
+	for map in _maps:
+		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+			var planned := _plan(map, day)
+			var access := {}
+			for area in ClosurePlanner.calm_areas(map):
+				var layout := map.layout_of(area.block)
+				if layout == null or layout.passage_rects().size() < 2:
+					continue
+				for segment in area.access:
+					access[segment.key()] = true
+			streets += access.size()
+			for closure in planned:
+				closures += 1
+				t.check(not access.has(closure.street_key()),
+						"seed %d day %d: closure at %s is not a street of a court with two archways"
+						% [map.city_seed(), day, closure.street_key()])
+	t.check(streets > 0, "some court had two archways to ask (%d streets)" % streets)
+	t.check(closures > 0, "some closures were planned to check (%d)" % closures)
+
 ## `ClosurePlanner._invariant_holds`, restated here rather than exposed from it: a test that asks
 ## the code under test what the right answer is has not checked anything. `closed` is the
 ## candidate street on its own — the streets a calm zone absorbed need no barrier of their own,
@@ -519,6 +547,29 @@ func case_a_wall_off_the_corridor_never_fails_the_invariant(t: TestRunner) -> vo
 					"seed %d day %d: %d off-corridor streets would have cut the calm"
 					% [map.city_seed(), day, refused])
 
+## The streets a case has the day keep open for the fire's engine.
+class _Kept extends FireStreets:
+	var keys := {}
+
+	## Overrides FireStreets.keeps_open.
+	func keeps_open(key: Vector3i) -> bool:
+		return keys.has(key)
+
+## **A street kept open for the fire's engine is not closed, and another is in its place**: the day planned again with every
+## street it closed kept open closes as many others.
+func case_a_street_kept_open_is_closed_elsewhere(t: TestRunner) -> void:
+	var day := 3
+	for map in _maps:
+		var kept := _Kept.new()
+		var closed := _closed_set(_plan_uncached(map, day))
+		kept.keys = closed
+		var again := _closed_set(_plan_uncached(map, day, kept))
+		var shut := 0
+		for key: Vector3i in again:
+			shut += int(closed.has(key))
+		t.check(not closed.is_empty() and shut == 0 and again.size() == closed.size(),
+				"seed %d: %d streets closed, none of the %d kept open" % [map.city_seed(), again.size(), closed.size()])
+
 ## A day, planned the way the game plans it: the city becomes today's city first, because
 ## which blocks are calm is what the invariant is stated over.
 ##
@@ -563,12 +614,12 @@ func case_a_spawn_beside_a_closure_lands_on_walkable_ground(t: TestRunner) -> vo
 ## The real thing, with no memory of having been asked before — what `case_closures_are_
 ## deterministic` calls twice to find out whether `ClosurePlanner.plan_day` itself repeats itself,
 ## rather than whether a cache does.
-func _plan_uncached(map: CityMap, day: int) -> Array[RoadClosure]:
+func _plan_uncached(map: CityMap, day: int, kept: FireStreets = null) -> Array[RoadClosure]:
 	_repaint_for(map, day)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("closures:%d:%d" % [map.city_seed(), day])
 	return ClosurePlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), rng,
-			RouteTree.for_day(map, day, _tutorial_for(map, day)))
+			RouteTree.for_day(map, day, _tutorial_for(map, day)), null, null, kept)
 
 ## Today's city, and then today's corridor grown on it — the order `City.start_day` uses.
 ## Memoized for the same reason `_plan` is: several functions below ask for the same seed's same

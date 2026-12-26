@@ -22,13 +22,13 @@ const VIEWS: Array[String] = ["front", "back", "side", "front_diagonal", "back_d
 ## Families whose "side" view is its own named file (`<family>_side.svg`), matching the humanoid
 ## and café/busker convention already live in `EventInstance`.
 const NAMED_SIDE_FAMILIES: Array[String] = [
-	"person", "yeller", "robber_lunging", "protester", "leaf_blower",
-	"chatting_mother_walking", "cafe_sitter", "busker",
+	"protester",
+	"chatting_mother_walking", "busker",
 ]
 ## Families whose side view is the older unsuffixed source (`<family>.svg`), matching every
 ## animal/rider family `docs/GRAPHICS.md` already documents that way.
 const UNSUFFIXED_SIDE_FAMILIES: Array[String] = [
-	"dog", "cat_running", "charging_dog", "cyclist", "mouse",
+	"cat_running", "cyclist", "mouse",
 ]
 
 func run(_t: TestRunner) -> void:

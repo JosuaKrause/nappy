@@ -26,7 +26,7 @@ const SEED := 4242
 const SAMPLES := 150
 
 func run(t: TestRunner) -> void:
-	var map := CityGenerator.generate(SEED)
+	var map := CityGenerator.generate(SEED, Lattices.game())
 	_diagnose_recycle(map)
 	_diagnose_day_start(t, map)
 
@@ -69,7 +69,7 @@ func _diagnose_recycle(map: CityMap) -> void:
 					# A spine car exists past the true edge by design (M94, M120): on its way out
 					# by `CarStrategy.TUNNEL_ROOM` (into the tunnel's dark) or `CarStrategy.BRIDGE_RUN`
 					# (along the bridge deck), and on its way in by up to
-					# `CarStrategy.TUNNEL_ENTRY_ROOM` (under the tunnel's roof) or at least
+					# `CarStrategy.entry_room()` (under the tunnel's roof) or at least
 					# `CarStrategy.BRIDGE_ENTRY_MIN` (beyond the camera's reach on the deck). That is
 					# the tunnel and the bridge, not this defect, so it is left out of the tally
 					# rather than counted as "unsafe".
@@ -148,7 +148,7 @@ func _picture_clearance(kind: CrowdAgent.Kind, vertical: bool) -> float:
 		if vertical:
 			var body := AtlasTable.baked().native_size(
 					StringName(CarLook.BODY_BY_VIEW["front"]))
-			var south_reach := Tuning.CAR_STRIKE_HALF_LENGTH \
+			var south_reach := TheCar.half_length(Vector2.DOWN) \
 					+ float(CarLook.CANVAS_BOTTOM_MARGIN["front"])
 			return maxf(south_reach, float(body.y) - south_reach)
 		var side := AtlasTable.baked().native_size(

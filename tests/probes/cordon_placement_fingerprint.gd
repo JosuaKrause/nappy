@@ -38,7 +38,7 @@ func _a_seed(t: TestRunner, seed_value: int, walks: bool) -> int:
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(seed_value))
+	RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 	var day := ResistanceSteps.swing_day()
 	run.header().set_day(day)
 	var state := run.attempt_spend().block_arcs()

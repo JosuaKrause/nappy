@@ -1,0 +1,21 @@
+Scratch export of main (0f0df04a2) with Tuning.BLOCK_SIZE 12, CityGenerator.MIN_BUILDING_ROWS 3, Tuning.SLEEPINESS_CALM_ZONE_MULTIPLIER 14; streets of 6 as on main.
+command: tools/test.sh --serial test_generator test_home_block test_meters (XDG data, config and cache in a scratch folder of its own), under timeout 1500 s
+
+result: killed by the timeout (exit 124) after 25 minutes, inside test_generator.gd; no suite finished.
+CityGenerator warnings 'no seed near N satisfied every guarantee': 54
+  the lot named in each, by depth:
+     54 is 2 row deep
+  by size:
+     50 S: (6, 2)
+      3 S: (12, 2)
+      1 S: (19, 2)
+  asked from:
+     39 _test_a_blocks_buildings_are_what_its_holes_leave
+     15 _test_guarantees_hold_across_seeds
+
+first three:
+WARNING: CityGenerator: no seed near 1000 satisfied every guarantee (building lot [P: (162, 196), S: (6, 2)] is 2 row deep, a building has a wall row and a roof row)
+WARNING: CityGenerator: no seed near 8919 satisfied every guarantee (building lot [P: (108, 60), S: (6, 2)] is 2 row deep, a building has a wall row and a roof row)
+WARNING: CityGenerator: no seed near 16838 satisfied every guarantee (building lot [P: (198, 70), S: (6, 2)] is 2 row deep, a building has a wall row and a roof row)
+
+Read: with a storey of two rows as the fewest rows a building has, every map the suite asked for exhausted its seed search on a lot two rows deep that CityGenerator._join_one_row_piece() cannot join; none was made. The calm relation at 14 was not reached by this run (c_calm_rate.out.txt has it as arithmetic).

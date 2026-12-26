@@ -23,8 +23,8 @@ const EVENT_PRECINCT_WEIGHT := 4
 ## enough that a café and a shouting man can share a corner, far enough that neither is drawn
 ## inside the other.
 const EVENT_SPACING_ANY := 64.0
-## Two events of the same kind never land closer than this. A block is 256px across, so this
-## is "not on the same stretch of pavement" — the objection was never to seeing a second dog
+## Two events of the same kind never land closer than this. A block is 320px across and 384 up, so this is
+## most of one: "not on the same stretch of pavement" — the objection was never to seeing a second dog
 ## walker, it is to seeing it thirty pixels from the first, which reads as a duplicate rather
 ## than as a second incident.
 const EVENT_SPACING_SAME := 256.0
@@ -91,42 +91,24 @@ const WALL_DEEP_WEIGHT := 4
 ## from 69.6 placements to 27.8 of 113. The ground off the paths is what was asked to be closed;
 ## nobody asked for the paths to be cleared.
 ##
-## The line is set by two rows instead, and by the right two. **`dog_walker` costs 42.7 and has to
-## stay friction**: the dog-walker decision arriving twice on day one is the route decision this
-## game is made of, and a dog walker that is never on her route is that decision deleted. **And
-## `leaf_blower` at 52.9 has to stay a wall**, because without it the non-lethal half of the range
-## is act III and later rows only, and *"very costly to deadly"* stops being a range anybody meets
-## — `tests/test_events_placement.gd` samples five days and counts both kinds. The line goes
-## between them, same as it always has — what moved is where the two rows themselves sit.
+## The line is set by two rows instead, and by the right two: **`dog_walker` has to stay friction**, since the
+## dog walker arriving twice on day one is the route decision this game is made of, and one that is never on
+## her route is that decision deleted; **and `leaf_blower` has to stay a wall**, because without it the
+## non-lethal half of the range is act III and later rows only, and *"very costly to deadly"* stops being a
+## range anybody meets (`tests/test_events_placement.gd` samples five days and counts both kinds). The line goes
+## between them, with `protest`, friction at its start, just under it; `docs/COSTS.md` prices all three.
 ##
-## **It is in points of the meter, so it moves when the meter's own arithmetic does, and it moved
-## again for a different reason than the walking decay this time.** *(2026-09-20: "restore fully
-## now, raising leaf_blower by what the decay took from it and moving the line to sit between the
-## two again".)* `homeless_yeller` and `dog_walker` both lost the net gain a real pass past them
-## used to land once M117 raised the walking decay from 3.5 to 6.0/s, and restoring either of them
-## fully pushes its own `walk_through_cost()` past where the line used to sit — the intensity a
-## full restoration needs costs more than a dog walker used to, on its own numbers, before this
-## row is even touched. Raising the two rows without moving the line would have made one of them a
-## wall; raising the line without also raising `leaf_blower` would have let the non-lethal half of
-## the range go empty again. Both moved together, `leaf_blower`'s own core answering the same
-## walking-decay loss the other two rows answer, at `Tuning.EXCITEMENT_DECAY_WALKING`'s current
-## rate — this reading is not itself a re-derivation for the decay's own sake, only for the two
-## rows either side of it.
-##
-## **Raising the walking decay still lowers every row's cost unevenly**, the netting-off-over-time
-## effect this line's own history already carries: that is why `protest` (269px of 15/s) fell from
-## 42.3 to 27.6 and crossed under `dog_walker`'s **old** number (105px of 26/s), which no threshold
-## can undo — a protest now genuinely costs less to walk through than a dog walker's old field did,
-## so it is on the routes with the rest of the ordinary expensive city regardless of where this
-## line sits.
+## **It is in points of the meter, so it moves when the meter's own arithmetic does**: with the walking decay,
+## which lowers every row's cost unevenly (a wide quiet field loses most), and with her walking speed, which
+## lowers every row's alike, a pass being the shorter the faster she walks. Walking faster is no reason for a
+## row to change sides, so the line comes down with it and the day is planned as before.
 ##
 ## What that leaves on the corridor is `cafe_tables`, `market_stall`, `homeless_yeller`,
 ## `delivery_van`, `protest` and the dog walker, and what it puts off it is `leaf_blower`,
 ## `burning_building`, `pigeon_flock`, `loose_dog`, `military_convoy`, `night_raid`, `fire_truck`
-## and every lethal row — the same two lists as before this line moved, checked catalogue-wide
-## rather than assumed: nothing else crosses it either way. Re-measure with
-## `tests/probes/m117_decay.gd` if the cost table moves; do not re-derive it.
-const WALL_WORTH_OF_COST := Tuning.METER_MAX * 0.48
+## and every lethal row. Re-measure with `tests/probes/m117_decay.gd` if the cost table moves; do not
+## re-derive it.
+const WALL_WORTH_OF_COST := Tuning.METER_MAX * 0.36
 
 ## **Plans what stands on the walk the dawn's context describes** (`DawnContext`): which rows, how
 ## they are drawn, and which placement rules apply are all the spec's (`DaySpec`, "how its events
@@ -195,8 +177,9 @@ static func is_on_the_main_road(map: CityMap, section: Location) -> bool:
 	return map.is_main_road(not segment.horizontal, segment.a.x)
 
 ## **`def`, an event that spans the street, standing across `section`**: on the carriageway tile of
-## the section nearest its middle, built as any placement is (`builder`, `PlanBuilder.build()`), or
-## null where the section is on the main road (`is_on_the_main_road()`) or has no carriageway. Nothing is judged:
+## the section nearest its middle where it stands over none of the city's fixtures
+## (`FixtureGroundRule`), built as any placement is (`builder`, `PlanBuilder.build()`), or null where
+## the section is on the main road (`is_on_the_main_road()`) or has no such tile. Nothing else is judged:
 ## day 13's task replaces the section's whole content with it, a route-adjacent section being valid
 ## ground under the route-adjacent rules already (inbox #1185 in gentle-owl); what the section held is spent by
 ## the caller (`EventStreaming.swap_section()`).
@@ -206,18 +189,21 @@ static func across_the_section(def: EventDef, builder: PlanBuilder, map: CityMap
 		return null
 	var tiles := section.tiles()
 	var middle := map.world_to_tile(section.centre())
-	var best := Vector2i(-1, -1)
+	var roads: Array[Vector2i] = []
 	for y in range(tiles.position.y, tiles.end.y):
 		for x in range(tiles.position.x, tiles.end.x):
-			var tile := Vector2i(x, y)
-			if map.tile_at(tile) != GameEnums.TileType.ROAD:
-				continue
-			if best == Vector2i(-1, -1) \
-					or (tile - middle).length_squared() < (best - middle).length_squared():
-				best = tile
-	if best == Vector2i(-1, -1):
-		return null
-	return builder.build(def, best, rng)
+			if map.tile_at(Vector2i(x, y)) == GameEnums.TileType.ROAD:
+				roads.append(Vector2i(x, y))
+	roads.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da := (a - middle).length_squared()
+		var db := (b - middle).length_squared()
+		return da < db or (da == db and (a.y < b.y or (a.y == b.y and a.x < b.x))))
+	var rule := FixtureGroundRule.new(map)
+	for tile in roads:
+		var plan := builder.build(def, tile, rng)
+		if plan != null and not rule.stands_over_a_foot(plan.row(), plan.placed_at(), plan.faces()):
+			return plan
+	return null
 
 ## **`plan`'s row, unplaced, for her walk to site** (`EventDirector.site_what_is_on_her_way()`):
 ## what a recurring row handed to her walk (`EventDef.is_handed_to_her_walk()`, the poster crew)
@@ -289,12 +275,11 @@ static func row_ground(map: CityMap, corridor: Corridor = null,
 ## How far from the tile she is put down on a row of this kind may not be offered ground — the
 ## wider of the two things she can arrive *inside* of: a body, and a lethal field.
 ##
-## **A body is her body plus its body.** The half tile on top of it is not a margin of taste: a
-## stationary, unpinned body is moved from the lane tile the scheduler chose to the middle of the
-## pavement band by `BodyStance._centred_on_the_pavement_band()` when the instance is built, and
-## the two lane centres sit `TILE_SIZE * 0.5` either side of that middle — so the ground a
-## placement finally stands on is up to half a tile from the tile this loop is looking at, and the
-## exclusion has to cover where it *ends up* rather than where it is rolled.
+## **A body is her body plus its body.** The room on top of it is not a margin of taste: a
+## body that stands still is moved across its sidewalk from the tile the scheduler chose to where the row stands on
+## one (`EventDef.stands_off_its_tile_by()`, `SidewalkStance`), so the exclusion has to cover where it *ends up*
+## rather than where it is rolled. **It is never under half a block's tile**, the room a row that is not moved is
+## given too: one that walks has come nearer than its tile by the time she sees it.
 ##
 ## **A lethal field is its whole `outer radius`**, which is a different and much wider question.
 ## *(2026-09-19: "I still spawn with flashing !!! in the city.")* The doubled exclamation mark over
@@ -309,19 +294,23 @@ static func row_ground(map: CityMap, corridor: Corridor = null,
 ## So the ground she is put down on is not ground a lethal row is ever offered either. Refused here
 ## rather than cleared up afterwards, for the reason `street_ground()` gives: a pass that placed a
 ## van on her and a later one that moved it would leave the guarantee resting on the repair. The
-## half tile is carried for a lethal row too, since the same recentring moves it.
+## room on top is carried for a lethal row too, since it is moved the same way.
 ##
 ## A row with neither a body nor a lethal field needs none of this: nothing about it can be stood
 ## inside, and nothing about it raises the mark.
 static func clearance_around_her(def: EventDef) -> float:
 	var reach := 0.0
 	if def.obstructs_within() > 0.0:
-		reach = def.obstructs_within() + Tuning.PLAYER_BODY_RADIUS
+		reach = _body_reach_round_a_point(def) + Tuning.PLAYER_BODY_RADIUS
 	if def.ends_the_day():
 		reach = maxf(reach, def.heard_within())
 	if reach <= 0.0:
 		return 0.0
-	return reach + Tuning.TILE_SIZE * 0.5
+	return reach + maxf(Tuning.TILE_SIZE * 0.5, def.stands_off_its_tile_by())
+
+## The furthest a body of `def` reaches from its middle: to a corner of its rectangle for a parked vehicle.
+static func _body_reach_round_a_point(def: EventDef) -> float:
+	return def.solid_reach() if def.body().stands_on_its_ground() else def.obstructs_within()
 
 ## What the day is placing a row **for**, which is the only thing that makes *wall* and *friction*
 ## mean anything. See `docs/CITY.md`, "The words for it".
@@ -353,8 +342,8 @@ static func clearance_around_her(def: EventDef) -> float:
 ## **And a wall is also what cannot be walked past.** *(PLAYTEST-77: "a wall is also when you
 ## physically cannot walk through".)* Cost and passability are different questions and the cheap
 ## answer to the second one is not the first: a market stall costs 8.5 points to walk through, well
-## under `WALL_WORTH_OF_COST`, and denies 58px of a 64px sidewalk, so there is no line past it on
-## the sidewalk it stands on at any price. `_takes_a_whole_sidewalk` is that reading, taken from the
+## under `WALL_WORTH_OF_COST`, and denies 58px of a sidewalk of 72px or 80px, which leaves 22px at the most where she
+## needs 28, so there is no line past it on the sidewalk it stands on at any price. `_takes_a_whole_sidewalk` is that reading, taken from the
 ## row's own numbers exactly as the cost one is. What it buys is the placement: friction is aimed at
 ## the route, and a row aimed at the route she is meant to walk has to be one she can get past
 ## there.
@@ -384,7 +373,7 @@ static func role_for(def: EventDef, day: int = 0) -> GameEnums.BlockerRole:
 ## once it became a wall: "A. No (my recommendation). -- do that")* `EVENT_WALL_RIM_WEIGHT`
 ## is for the rows meant to be seen from a distance before she commits to a street — lethal, or
 ## costly enough to cross `WALL_WORTH_OF_COST` — and `delivery_van` is neither: silent, and a wall
-## only because its own body leaves no lane (`_closes_the_band_by_its_own_placement`), which the
+## only because its own body leaves no lane (`EventDef.shuts_its_sidewalk()`), which the
 ## cost clause (`EventDef.reaches_the_far_lane()`) never sees. A row that is a wall by fit alone is
 ## spread along streets the way friction is instead: the day's ground is handed this question
 ## (`row_ground()`) and asks it before deciding which
@@ -398,7 +387,8 @@ static func _is_a_wall_by_cost(def: EventDef) -> bool:
 ## **An authored scene's row at the location its tile names**, or null with the reason appended to
 ## `why`. A recipe keeps its data: `at` names the tile, and so the location holding it
 ## (`DayLocations.holding()`, of the ground under it), which is asked once, as a dawn phase asks a
-## location: the tile is one the location takes for the row (`LocationFit`), the candidate built
+## location: the tile is one the location takes for the row (`LocationFit`), or a front her walk may lay a
+## fire on as its second choice (`RowGround.fronts_short_of_road()`), the candidate built
 ## there on a private stream (`route_seed`, so unrelated actors cannot move a required path), a
 ## recurring row's route kept on its location's run as the day's unit draw keeps it
 ## (`Location.run()`), and the day's rules allow it (`StreetInvalidation`, the calm `calm` says
@@ -431,7 +421,7 @@ static func recipe_placement(def: EventDef, day: int, map: CityMap, builder: Pla
 		why.append("no location holds tile %s" % tile)
 		return null
 	var fit := LocationFit.new(day, map, builder, ground)
-	if not tile in fit.tiles(def, location):
+	if not tile in fit.tiles(def, location) and not tile in ground.fronts_short_of_road(def):
 		why.append("the location holding tile %s does not take %s there" % [tile, def.id()])
 		return null
 	var rng := RandomNumberGenerator.new()
@@ -447,7 +437,7 @@ static func recipe_placement(def: EventDef, day: int, map: CityMap, builder: Pla
 	var around := already.duplicate()
 	around.append_array(standing)
 	var rules := StreetInvalidation.new(map, corridor, calm.unused_ground(), doors, null, null,
-			keeps_the_main_road_open)
+			keeps_the_main_road_open, null, null, null, builder.drawn_boxes())
 	if rules.room(candidate, role_for(def, day), tile, already, around) == -INF:
 		why.append("the day's rules refuse %s on tile %s" % [def.id(), tile])
 		return null
@@ -472,6 +462,14 @@ static func recipe_placement(def: EventDef, day: int, map: CityMap, builder: Pla
 ## a park instead is still the same row with the same field, and being a wall costs it nothing
 ## there: the role only ever decides which ground it is offered.
 ##
+## **And a body leaves no line where she fits past it on neither side** (`EventDef.shuts_its_sidewalk()`,
+## `SidewalkStance`: no strip of `SidewalkStance.HER_WIDTH` beside it as it stands), whatever it charges. *(PLAYTEST-94,
+## 2026-09-19: "I still get hard walls on the side of the sidewalk that is on the path -- how can this be so hard
+## to do correctly?")* The two can disagree: `delivery_van` is silent and its 22px body stays under the far lane's
+## distance, so the cost clause reads it as friction, and there is nowhere beside it for her to stand. Read off the body
+## and the lane the row wants rather than off an id, so the next row this narrow is caught without anybody adding it
+## to a list.
+##
 ## The five rows outside the line reading entirely — a pursuer, a door, a city-wide row, scenery, a
 ## mobile row that does not pace — are outside this too, by asking `EventDef.has_a_line_to_avoid()` rather
 ## than repeating the list.
@@ -480,49 +478,7 @@ static func leaves_no_line_along_a_sidewalk(def: EventDef) -> bool:
 		return false
 	if not def.has_a_line_to_avoid():
 		return false
-	if def.reaches_the_far_lane():
-		return true
-	return _closes_the_band_by_its_own_placement(def)
-
-## **Whether the row's own body, stood exactly where `pavement_side` puts it, leaves no edge-to-edge
-## gap of `RouteSidewalkRule.HER_LANE_CLEARANCE` anywhere across the sidewalk band** — a second, physical reading of
-## "leaves no way past it" beside `EventDef.line_reach()`'s cost-based one above. *(PLAYTEST-94, 2026-09-19:
-## "I still get hard walls on the side of the sidewalk that is on the path -- how can this be so hard
-## to do correctly?")* The cost clause asks what a row bills a passer-by for being near it; this asks
-## whether a passer-by has anywhere left to stand at all, and the two can disagree: `delivery_van`
-## is silent and its 22px `obstructs_within()` stays under the far-lane distance (`EventDef._THE_FAR_LANE`, one tile, 32px), so the cost clause
-## reads it as friction — but pinned `AT_THE_KERB`, 16px in from the kerb edge, it leaves only
-## `(SIDEWALK_WIDTH * TILE_SIZE - TILE_SIZE * 0.5) - 22 = 26px` to the frontage, narrower than the
-## 28px she needs, which `tests/test_events_catalogue.gd`'s
-## `_test_a_kerbed_body_still_pins_the_frontage` already measures by hand for this one row. Read
-## off `obstructs_within()` and `pavement_side` rather than off an id, so the next row this
-## narrow is caught the same way without anybody adding it to a list — and a row whose reach
-## already clears the far-lane distance (`EventDef.reaches_the_far_lane()`) never reaches this,
-## so nothing already a wall is asked twice.
-static func _closes_the_band_by_its_own_placement(def: EventDef) -> bool:
-	var reach := def.obstructs_within()
-	if reach <= 0.0:
-		return false
-	var band := float(Tuning.SIDEWALK_WIDTH) * Tuning.TILE_SIZE
-	var pos := _band_offset_of(def.sidewalk_lane(), band)
-	var near_gap := pos - reach
-	var far_gap := band - (pos + reach)
-	return maxf(near_gap, far_gap) < RouteSidewalkRule.HER_LANE_CLEARANCE
-
-## Where `pavement_side` stands a body across a sidewalk band, as an offset from the kerb edge —
-## the same geometry `BodyStance._centred_on_the_pavement_band()` and its kerb/frontage
-## exemptions produce, read here off the def alone because a role is decided before any tile exists
-## to ask the map about. `pavement_side` is typed `int` rather than `EventDef.Pavement`: a
-## cross-script enum parameter does not always match the type Godot infers for a value read off
-## another script's property, so the wider type is the one that always parses.
-static func _band_offset_of(pavement_side: int, band: float) -> float:
-	match pavement_side:
-		EventDef.Pavement.AT_THE_KERB:
-			return Tuning.TILE_SIZE * 0.5
-		EventDef.Pavement.AGAINST_THE_BUILDING:
-			return band - Tuning.TILE_SIZE * 0.5
-		_:
-			return band * 0.5
+	return def.reaches_the_far_lane() or def.shuts_its_sidewalk()
 
 ## The clause as the **role** asks it, which is of a def with no tile yet — so a pacing row is not
 ## answered here at all.
@@ -539,25 +495,36 @@ static func _takes_a_whole_sidewalk(def: EventDef) -> bool:
 
 # ---------------------------------------------------------------- park rules ---
 
-## Today's closures plus every blocker's own obstruction circle, each where its body stands
+## Today's closures plus the ground every blocker blocks the way with (`ground_of()`: its obstruction circle, a parked
+## vehicle's rectangle, or a body that spans the road as its own shape), each where its body stands
 ## (`EventPlan.body_at()`: a roadblock's band on the kerb beside its lane), as the `blocked` set
 ## `ReachabilityGrid.flood()` takes. Public because the probes that measure what a day closes paint
 ## the same set, and a second copy of this loop would be a second answer to the same question.
 static func blocked_by(map: CityMap, blockers: Array[EventPlan]) -> Dictionary:
 	var blocked := map.closed_tile_set().duplicate()
 	for plan in blockers:
-		block_a_disc(map, blocked, plan.body_at(), plan.blocking_radius())
+		for tile in ground_of(map, plan, plan.body_at(), plan.blocking_radius()).tiles_within(map.grid()):
+			blocked[tile] = true
 	return blocked
 
-## Paints one disc of ground into a `blocked` set — a body's obstruction, or a field treated as
-## ground she will not walk through.
-static func block_a_disc(map: CityMap, blocked: Dictionary, at: Vector2, radius: float) -> void:
-	if radius <= 0.0:
-		return
-	var reach := ceili(radius / float(Tuning.TILE_SIZE))
-	var centre := map.world_to_tile(at)
-	for dy in range(-reach, reach + 1):
-		for dx in range(-reach, reach + 1):
-			var tile := centre + Vector2i(dx, dy)
-			if map.tile_to_world(tile).distance_to(at) <= radius:
-				blocked[tile] = true
+## **The ground `plan` blocks the way with**, as the day's rules read a body: the plan's own answer for a parked vehicle
+## and a burnt-out car (`EventPlan.shut_ground()`), and the one disc of `radius` round `at`, where the reader reads the plan, for every other
+## body but one that takes its length from the road (`BodySpec.spans_the_road()`: a door's boom, the road's barrier of a region's wall). That one is its own pieces
+## (`BodyStance.pieces()`), moved by as much as `at` lies off where its body stands and covered by discs as
+## `WalkGround.Solid.discs()` lays them, with the disc of `radius` added where `radius` reaches past the body (a catch
+## that shuts more ground). A disc of its reach would stand half its road along the street where the body is only as
+## deep as its rounding: on a road of 128 px, 64 px where it is 32 for the barrier and 12 for the boom. On a road
+## of 64 px the barrier is the one disc it always was.
+static func ground_of(map: WorldMap, plan: EventPlan, at: Vector2, radius: float) -> ShutGround:
+	if plan.shuts_a_rectangle():
+		return plan.shut_ground().moved(at - plan.body_at())
+	if not plan.row().body().spans_the_road():
+		return ShutGround.disc(at, radius)
+	var found: Array[Vector3] = []
+	if radius > plan.obstructs_within():
+		found.append(Vector3(at.x, at.y, radius))
+	var stance := BodyStance.of_plan(map, plan)
+	for piece in stance.pieces():
+		var solid := WalkGround.Solid.new(piece.center() - stance.center() + at, piece.ground_shape(), piece.axis())
+		found.append_array(solid.discs())
+	return ShutGround.discs(found)

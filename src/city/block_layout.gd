@@ -25,11 +25,11 @@ var _playground := Rect2i()
 var _square := Rect2i()
 ## The through-alley, if this block has one.
 var _alley := Rect2i()
-## The archway from a courtyard out to the street. A court with no way in is a hole in the
-## map, which is exactly what the first version of this was — the connectivity check caught
-## it on every seed. It is paved as an alley on purpose: reaching hidden calm costs a few
-## seconds of somewhere you would rather not be.
-var _passage := Rect2i()
+## The archways from a courtyard out to the streets, in the order they were cut (the first is the one
+## every court has). A court with no way in is a hole in the map, which is exactly what the first
+## version of this was — the connectivity check caught it on every seed. Each is paved as an alley on
+## purpose: reaching hidden calm costs a few seconds of somewhere you would rather not be.
+var _passages: Array[Rect2i] = []
 ## The footing of the statue or the fountain at a quiet square's centre: the tiles its base stands
 ## on, solid for the whole run (`CityMap.index_posts()` records them with the precincts' posts).
 ## Only a quiet square has one, and it stays when the square is requisitioned: the lattice is fixed,
@@ -45,7 +45,7 @@ func copy() -> BlockLayout:
 	twin._playground = _playground
 	twin._square = _square
 	twin._alley = _alley
-	twin._passage = _passage
+	twin._passages = _passages.duplicate()
 	twin._monument = _monument
 	twin._monument_kind = _monument_kind
 	return twin
@@ -98,17 +98,15 @@ func has_alley() -> bool:
 func carve_alley(rect: Rect2i) -> void:
 	_alley = rect
 
-## The archway from a courtyard to the street (`_passage`), empty on a block with none.
-func passage_rect() -> Rect2i:
-	return _passage
+## The archways from a courtyard to the streets (`_passages`), in the order they were cut: empty on a
+## block with none, one rect on a court with one way in and two on a court with two. Every reader of a
+## court's ways in asks this list, never for "the" archway.
+func passage_rects() -> Array[Rect2i]:
+	return _passages.duplicate()
 
-## Whether the block has an archway.
-func has_passage() -> bool:
-	return _has(_passage)
-
-## Carves the archway out of the block at generation.
+## Carves one more archway out of the block at generation.
 func carve_passage(rect: Rect2i) -> void:
-	_passage = rect
+	_passages.append(rect)
 
 ## The footing of the statue or the fountain at a quiet square's centre (`_monument`), empty on any
 ## other block.
@@ -129,12 +127,17 @@ func carve_monument(rect: Rect2i, kind: Monument) -> void:
 	_monument_kind = kind
 
 ## The carves by name, each a tile rect, empty where the block has none: `open_rect`, `playground`,
-## `square`, `alley`, `passage` and `monument`, with `monument_kind` the `Monument` standing on
-## the last. What an authored scene saves of the block (`CityMap.capture()`) and `restored()` makes
-## the same layout from.
+## `square`, `alley`, `passage` (the court's first archway) and `monument`, with `monument_kind` the
+## `Monument` standing on the last, and `more_passages` (a list of rects) the archways after the first,
+## named only where the court has more than one. What an authored scene saves of the block
+## (`CityMap.capture()`) and `restored()` makes the same layout from.
 func capture() -> Dictionary:
-	return {"open_rect": _open_rect, "playground": _playground, "square": _square, "alley": _alley,
-			"passage": _passage, "monument": _monument, "monument_kind": _monument_kind}
+	var carves := {"open_rect": _open_rect, "playground": _playground, "square": _square,
+			"alley": _alley, "passage": _passages[0] if not _passages.is_empty() else Rect2i(),
+			"monument": _monument, "monument_kind": _monument_kind}
+	if _passages.size() > 1:
+		carves["more_passages"] = _passages.slice(1)
+	return carves
 
 ## The layout `carves` describes, as `capture()` names them. A saved scene from before the squares had
 ## monuments names no `monument`, and its layout has none.
@@ -144,7 +147,12 @@ static func restored(carves: Dictionary) -> BlockLayout:
 	layout._playground = carves["playground"]
 	layout._square = carves["square"]
 	layout._alley = carves["alley"]
-	layout._passage = carves["passage"]
+	var first: Rect2i = carves["passage"]
+	if _has(first):
+		layout._passages.append(first)
+	var more: Array = carves.get("more_passages", [])
+	for rect: Rect2i in more:
+		layout._passages.append(rect)
 	layout._monument = carves.get("monument", Rect2i())
 	layout._monument_kind = int(carves.get("monument_kind", Monument.NONE)) as Monument
 	return layout

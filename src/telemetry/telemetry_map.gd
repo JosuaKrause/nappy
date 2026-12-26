@@ -24,9 +24,9 @@ extends RefCounted
 ##   below and the marks: a picture that needs a key is a picture that gets opened once.
 
 ## Pixels per tile. Four is chosen against the thing that has to be legible at the smallest scale
-## in the picture — a **street** is `STREET_WIDTH` tiles, so a corridor is 24px and the two
+## in the picture — a **street** is six or seven tiles, so a corridor is 24 or 28px and the two
 ## pavements either side of the carriageway are still distinct bands. At two it is a smear; at
-## eight the map is 1280px square and stops fitting on a screen next to the log.
+## eight the map is over 1,500px wide and stops fitting on a screen next to the log.
 const SCALE := 4
 
 ## The marks laid over the ground, none of which is a tile type.
@@ -163,7 +163,7 @@ static func render(map: CityMap, closures: Array[RoadClosure] = [],
 	# Under the calm, the closures and the home on purpose: those three are what the corridor is
 	# drawn to be read *against* — where it arrives, what it had to go round, where it starts —
 	# and a plan that covers them would be answering its own question.
-	_mark_the_corridor(image, tree)
+	_mark_the_corridor(image, map, tree)
 	# Over the corridor, because a placement is read *against* it and the pair has to be seen at
 	# once — and under the four below for the same reason the corridor is: where she arrives, what
 	# was shut and where she starts are the picture's fixed points, and a hundred and twenty event
@@ -218,8 +218,9 @@ static func _ground(map: CityMap) -> Image:
 static func _mark_the_spine(image: Image, map: CityMap) -> void:
 	if map.main_road_corridor() < 0:
 		return
-	var corridor := map.main_road_corridor() * CityMap.period()
-	for offset: int in [0, Tuning.STREET_WIDTH - 1]:
+	var spine := map.lattice().up()
+	var corridor := spine.start_of(map.main_road_corridor())
+	for offset: int in [0, spine.width() - 1]:
 		_fill_tiles(image, Rect2i(Vector2i(corridor + offset, 0), Vector2i(1, map.size_in_tiles().y)),
 				SPINE_MARK)
 
@@ -230,7 +231,7 @@ static func _mark_the_spine(image: Image, map: CityMap) -> void:
 ##
 ## **Cells rather than a stroke down the middle of every street, since M69.** A tree made of whole
 ## streets could only ever be drawn as one; a tree grown on `ReachabilityGrid` cells can cut a
-## corner through a park or take an alley, and the picture has to be able to show exactly that
+## corner over a square and end at one cell of a park, and the picture has to be able to show exactly that
 ## ground rather than the two-tile-wide street it happens to run beside. `RouteTree.cells()` is the
 ## whole of the tree's footprint, so this is every one of them filled at cell size.
 ##
@@ -242,12 +243,11 @@ static func _mark_the_spine(image: Image, map: CityMap) -> void:
 ## in which nothing is shared is a tree that has quietly become a star* — and that has to be read
 ## somewhere else now: `tests/test_route_tree.gd`, which asserts the
 ## sharing directly rather than by eye.
-static func _mark_the_corridor(image: Image, tree: RouteTree) -> void:
+static func _mark_the_corridor(image: Image, map: CityMap, tree: RouteTree) -> void:
 	if not tree:
 		return
 	for cell in tree.cells():
-		var rect := Rect2i(cell * ReachabilityGrid.CELL, Vector2i.ONE * ReachabilityGrid.CELL)
-		_blend_tiles(image, rect, CORRIDOR_MARK, CORRIDOR_ALPHA)
+		_blend_tiles(image, map.route_cells().rect_of(cell), CORRIDOR_MARK, CORRIDOR_ALPHA)
 
 ## Everything the day sited, each carrying what it is: **colour is the role, shape is the effect,
 ## and a white pip is whether she actually met it.**

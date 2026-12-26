@@ -51,7 +51,7 @@ func run(t: TestRunner) -> void:
 	t.check(true, "a probe asserts nothing")
 
 func _measure(t: TestRunner, seed_value: int) -> void:
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	var walks := TutorialWalks.on(map)
 	var first := walks.route_for(DaySpec.TutorialWalk.FIRST)
 	var route := walks.route_for(DaySpec.TutorialWalk.SECOND)
@@ -155,8 +155,7 @@ func _first_in_view(t: TestRunner, line: Array[Vector2], plans: Array[EventPlan]
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.enabled = false
 	player.add_child(camera)
-	var follow := TutorialWalkRig.FollowCamera.new(camera, TutorialWalkRig.AS_IN_PLAY,
-			TutorialWalkRig._smoothing_speed())
+	var follow := TutorialWalkRig.FollowCamera.new(camera, TutorialWalkRig.AS_IN_PLAY)
 	t.add_child(player)
 	player.set_physics_process(false)
 	player.global_position = line[0]

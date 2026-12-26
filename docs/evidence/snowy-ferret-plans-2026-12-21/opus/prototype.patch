@@ -1,0 +1,317 @@
+diff --git a/src/crowd/car_strategy.gd b/src/crowd/car_strategy.gd
+index e3b459c88..1edfeb316 100644
+--- a/src/crowd/car_strategy.gd
++++ b/src/crowd/car_strategy.gd
+@@ -402,9 +402,9 @@ func _axis_weight(vertical: bool) -> float:
+ func _give_way(delta: float) -> void:
+ 	var wanted := _lane.cruise_speed()
+ 	if _lane.junction_hold() < INF:
+-		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * _lane.junction_hold()))
++		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * UnshortenedGround.ground_along(_lane.is_vertical(), _lane.junction_hold())))
+ 	if _lane.gate_hold() < INF:
+-		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * _lane.gate_hold()))
++		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * UnshortenedGround.ground_along(_lane.is_vertical(), _lane.gate_hold())))
+ 	# A turn it has committed to: ease toward the speed the arc is taken at over whatever run-up is
+ 	# left, and hold that speed for the whole curve. When the junction came into sight too late for
+ 	# the easing to finish — which the lookahead makes the ordinary case rather than the unlucky one
+@@ -412,19 +412,19 @@ func _give_way(delta: float) -> void:
+ 	# does. See `Tuning.CAR_TURN_SPEED`.
+ 	if _mover.is_turning():
+ 		wanted = minf(wanted, sqrt(Tuning.CAR_TURN_SPEED * Tuning.CAR_TURN_SPEED
+-				+ 2.0 * CAR_ZEBRA_APPROACH_BRAKE * _lane.turn_run_up()))
++				+ 2.0 * CAR_ZEBRA_APPROACH_BRAKE * UnshortenedGround.ground_along(_lane.is_vertical(), _lane.turn_run_up())))
+ 	# And the wall itself, for the car that has no manoeuvre that fits. Nothing used to brake for a
+ 	# blockage at all, because reversing on the spot was always available; refusing that has to leave
+ 	# the car somewhere it could have stopped.
+ 	var blockage := _room_to_stop_in()
+ 	if blockage < INF:
+-		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * blockage))
++		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * UnshortenedGround.ground_along(_lane.is_vertical(), blockage)))
+ 	# **An event figure in its lane ahead, or coming into it** (inbox #884 in plaid-raven: the crowd
+ 	# yields): braked for like a stop line, so the car stands short of the figure's body rather than
+ 	# driving through it. See `_distance_to_a_figure()`.
+ 	var figure := _distance_to_a_figure()
+ 	if figure < INF:
+-		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * figure))
++		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * UnshortenedGround.ground_along(_lane.is_vertical(), figure)))
+ 	var to_line := _distance_to_stop_line()
+ 	if to_line < INF:
+ 		# The speed that runs out exactly at the line at the *approach* rate. **Braking toward a
+@@ -432,7 +432,7 @@ func _give_way(delta: float) -> void:
+ 		# the curve happens to end, which is most of a block early.
+ 		# The gentle rate is what makes the easing start in sight of the kerb — see
+ 		# `CAR_ZEBRA_APPROACH_BRAKE` for what shaping it with `Tuning.CAR_BRAKE` does instead.
+-		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * to_line))
++		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * UnshortenedGround.ground_along(_lane.is_vertical(), to_line)))
+ 	wanted = minf(wanted, _following_speed())
+ 	if _her_within_reach < INF:
+ 		wanted = _stand_for_her(wanted, delta)
+@@ -480,7 +480,7 @@ func _stand_for_her(wanted: float, delta: float) -> float:
+ ##
+ ## Overrides LaneStrategy.find_her_ahead.
+ func find_her_ahead(ahead: float, across: float, seconds: float) -> void:
+-	var reach := travel_speeding_up(seconds, _mover.speed(), _lane.cruise_speed())
++	var reach := UnshortenedGround.along(_lane.is_vertical(), travel_speeding_up(seconds, _mover.speed(), _lane.cruise_speed()))
+ 	_way_to_her = _way_to(ahead, across, reach, Tuning.CAR_STRIKE_HALF_WIDTH)
+ 	_way_to_horn = _way_to(ahead, across, reach, HORN_HALF_WIDTH)
+ 	var straight := _way_to_horn == CarStrike.straight_on_until(ahead, across, HORN_HALF_WIDTH)
+@@ -527,9 +527,9 @@ func _way_to(ahead: float, across: float, within: float, half_width: float) -> f
+ func sounds_its_horn_at(seconds: float) -> bool:
+ 	var speed := _mover.speed()
+ 	if _speeding_up and (speed >= Tuning.CAR_STRIKE_MIN_SPEED or _way_to_her < INF):
+-		return _way_to_horn <= travel_speeding_up(seconds, speed, _lane.cruise_speed())
++		return _way_to_horn <= UnshortenedGround.along(_lane.is_vertical(), travel_speeding_up(seconds, speed, _lane.cruise_speed()))
+ 	var counted := _way_to_horn if speed >= Tuning.CAR_STRIKE_MIN_SPEED else _horn_from_its_middle
+-	if counted <= speed * seconds:
++	if counted <= UnshortenedGround.along(_lane.is_vertical(), speed * seconds):
+ 		return true
+ 	return _her_within_reach < INF and _stood_for_her >= (STANDS_FOR_HER_HORNS - 1.0) * seconds
+ 
+@@ -550,7 +550,7 @@ func _distance_to_stop_line() -> float:
+ 	# the rule exists to prevent. Written the other way round — commit when it cannot stop at
+ 	# the *line* — a car that has come to rest exactly there has a braking distance of nothing,
+ 	# decides it is too late, and drives off over the crossing it just stopped for.
+-	if crossing < braking_distance(_mover.speed()):
++	if crossing < UnshortenedGround.along(_lane.is_vertical(), braking_distance(_mover.speed())):
+ 		return INF
+ 	return maxf(0.0, GiveWay.stop_line(crossing))
+ 
+@@ -664,7 +664,7 @@ func give_way_on_the_step(delta: float) -> void:
+ func _following_speed() -> float:
+ 	if _lane.gap_ahead() == INF:
+ 		return _lane.cruise_speed()
+-	return maxf(0.0, (_lane.gap_ahead() - Tuning.CAR_GAP_MIN) / Tuning.CAR_HEADWAY_TIME)
++	return maxf(0.0, UnshortenedGround.ground_along(_lane.is_vertical(), _lane.gap_ahead() - Tuning.CAR_GAP_MIN) / Tuning.CAR_HEADWAY_TIME)
+ 
+ ## Distance along the street to the **near edge** of the first crossing ahead that somebody is
+ ## standing at, or `INF` for none.
+diff --git a/src/crowd/lane_mover.gd b/src/crowd/lane_mover.gd
+index f12bb3faf..96396f37e 100644
+--- a/src/crowd/lane_mover.gd
++++ b/src/crowd/lane_mover.gd
+@@ -423,15 +423,17 @@ class Lane:
+ 
+ 	## It drives `distance` straight on down its lane, the way it points.
+ 	func drive_on(distance: float) -> void:
+-		_of._set_along(_of._along() + distance * _of._direction)
++		_of._set_along(_of._along() + UnshortenedGround.along(_of._vertical, distance) * _of._direction)
+ 
+ 	## It drives `travel` of its straight run-up before a turn's arc begins and answers how much of
+ 	## `travel` is left: along its lane, steering across toward the lane's centre line.
+ 	func drive_the_run_up(travel: float, delta: float) -> float:
+-		var straight := minf(travel, _of._turn_run_up)
++		var straight := minf(travel, UnshortenedGround.ground_along(_of._vertical, _of._turn_run_up))
+ 		drive_on(straight)
+-		_of._set_cross(move_toward(_of._cross(), _of._lane_centre, STEER_SPEED * delta))
+-		_of._turn_run_up -= straight
++		_of._set_cross(move_toward(_of._cross(), _of._lane_centre, UnshortenedGround.along(not _of._vertical, STEER_SPEED) * delta))
++		_of._turn_run_up -= UnshortenedGround.along(_of._vertical, straight)
++		if _of._turn_run_up < 0.0001:
++			_of._turn_run_up = 0.0
+ 		return travel - straight
+ 
+ 	## It walks across its lane to `target`, kept within `band`.
+@@ -949,9 +951,9 @@ func place_its_move() -> void:
+ ## across toward its lane's centre and any detour at `STEER_SPEED`.
+ func _propose_the_step(delta: float) -> void:
+ 	var along := (position.y if _vertical else position.x) \
+-			+ _strategy.paced(_speed) * _direction * delta
++			+ UnshortenedGround.along(_vertical, _strategy.paced(_speed)) * _direction * delta
+ 	var cross := move_toward(position.x if _vertical else position.y, _lane_centre + _detour,
+-			STEER_SPEED * delta)
++			UnshortenedGround.along(not _vertical, STEER_SPEED) * delta)
+ 	_move.propose_to(position, Vector2(cross, along) if _vertical else Vector2(along, cross))
+ 
+ ## **The check on its proposed step**: keeps an agent's own centre out of a tile it may not stand on,
+@@ -1022,7 +1024,8 @@ func speed() -> float:
+ ## shortens as it runs up the screen (`CarTurn.seen_pace_at()`), and at its whole pace again the frame the arc
+ ## ends, so the speed seen steps there where the arc meets a street running up the screen.
+ func velocity() -> Vector2:
+-	var pace := _turn.seen_pace_at(_turn.distance_travelled()) if _is_in_the_arc() else 1.0
++	var pace := _turn.seen_pace_at(_turn.distance_travelled()) if _is_in_the_arc() \
++			else UnshortenedGround.along(_vertical, 1.0)
+ 	return _strategy.paced_velocity(heading() * _speed * pace)
+ 
+ ## True while travelling along a vertical corridor. What decides whether two cars at the same
+@@ -1370,7 +1373,7 @@ func steering_added_to(along: Vector2) -> Vector2:
+ 	var cross_gap := _lane_centre + _detour - (position.x if _vertical else position.y)
+ 	if is_zero_approx(cross_gap):
+ 		return along
+-	var cross_speed := signf(cross_gap) * STEER_SPEED
++	var cross_speed := signf(cross_gap) * UnshortenedGround.along(not _vertical, STEER_SPEED)
+ 	return along + (Vector2(cross_speed, 0.0) if _vertical else Vector2(0.0, cross_speed))
+ 
+ ## Whether it is on a turn's arc, past the run-up that comes first.
+@@ -1412,7 +1415,7 @@ func box_held() -> Vector3i:
+ 	if inside.x >= 0:
+ 		return Vector3i(inside.x, inside.y, axis | STANDS_IN_THE_BOX)
+ 	var distance := distance_to_junction()
+-	if distance <= Tuning.CAR_JUNCTION_SIGHT and distance < CarStrategy.braking_distance(_speed):
++	if distance <= Tuning.CAR_JUNCTION_SIGHT and distance < UnshortenedGround.along(_vertical, CarStrategy.braking_distance(_speed)):
+ 		var ahead := junction_ahead()
+ 		return Vector3i(ahead.x, ahead.y, axis)
+ 	return Vector3i(-1, -1, 0)
+diff --git a/src/events/simulation/behaviours/event_pursuit.gd b/src/events/simulation/behaviours/event_pursuit.gd
+index 73df8e2b2..08f4ac03c 100644
+--- a/src/events/simulation/behaviours/event_pursuit.gd
++++ b/src/events/simulation/behaviours/event_pursuit.gd
+@@ -93,7 +93,7 @@ func _chase(delta: float) -> void:
+ 	if her == Vector2.INF or _figure.is_telegraphing_still() or _figure.is_only_its_barrier():
+ 		return
+ 	var toward: Vector2 = her - _figure.place()
+-	var range_to_her := toward.length()
++	var range_to_her := UnshortenedGround.reach_of(toward).length()
+ 	if range_to_her < 1.0:
+ 		return
+ 	# From what ends her day (`EventDef.standoff_reach()`, its catch unless the row keeps its lunge
+@@ -105,7 +105,7 @@ func _chase(delta: float) -> void:
+ 	# Out of its warning radius it stops warning and waits again where it stands, measured from where
+ 	# it noticed her (`body_place()`, the band's centre for a roadblock's guard at his post).
+ 	if _figure.is_telegraphing() and _figure.warns_by_radius() \
+-			and _figure.body_place().distance_to(her) > _row.notice_within():
++			and UnshortenedGround.reach_of(_figure.body_place() - her).length() > _row.notice_within():
+ 		_stop_warning()
+ 		return
+ 	# A raised hand that is the indicator of a charge to come is a warning too: the man a vehicle
+@@ -146,7 +146,7 @@ func _chase(delta: float) -> void:
+ 	# whichever single axis is still open**, the larger first, rather than stopping dead the instant
+ 	# it grazes a corner: a chase that gives up meters before the wall does was never really
+ 	# following her round it.
+-	var moved: Vector2 = _navigator.step(_figure.place(), _figure.heading() * step, _mover)
++	var moved: Vector2 = _navigator.step(_figure.place(), _figure.heading() * (step / UnshortenedGround.pace_of(_figure.heading())), _mover)
+ 	_figure.step_by(moved)
+ 	# Ground covered, not ground gained: sliding along a wall is still moving.
+ 	_figure.walk_on(moved.length())
+@@ -169,7 +169,7 @@ func _stop_warning() -> void:
+ ## stand-off, which only a wall can do since the notice is wider than the stand-off on every
+ ## row, the wall held the lunge back too.
+ func _notice(toward: Vector2, standoff: float) -> void:
+-	var range_to_her := toward.length()
++	var range_to_her := UnshortenedGround.reach_of(toward).length()
+ 	if range_to_her > _row.notice_within() or not _figure.clear_line_to(_where.at()) \
+ 			or not _figure.would_stand_in_her_view():
+ 		return
+@@ -210,7 +210,7 @@ func is_at_her() -> bool:
+ 	var her: Vector2 = _where.at()
+ 	return _grab == null and her != Vector2.INF and _figure.is_past_its_warning() \
+ 			and not _on_foot.has_stopped_her() \
+-			and _figure.place().distance_to(her) <= _row.standoff_reach()
++			and UnshortenedGround.reach_of(_figure.place() - her).length() <= _row.standoff_reach()
+ 
+ ## Forgets how long she has been running from it (`_outrun_for`), so it does not give up yet: a
+ ## scene recipe's relentless pursuer, through its event (`EventInstance.forget_her_run()`).
+diff --git a/src/events/simulation/behaviours/event_route_walk.gd b/src/events/simulation/behaviours/event_route_walk.gd
+index 2984fd9a5..6fef3003a 100644
+--- a/src/events/simulation/behaviours/event_route_walk.gd
++++ b/src/events/simulation/behaviours/event_route_walk.gd
+@@ -86,7 +86,7 @@ func advance(delta: float) -> void:
+ 		remaining = beat * 2.0 - cycle if back else cycle
+ 	for i in range(1, path.size()):
+ 		var segment := path[i] - path[i - 1]
+-		var segment_length := segment.length()
++		var segment_length := UnshortenedGround.pace_of(segment)
+ 		if remaining <= segment_length:
+ 			var heading := segment.normalized()
+ 			# Facing the way it is actually walking. Without this a man pacing a pavement moons
+@@ -94,7 +94,7 @@ func advance(delta: float) -> void:
+ 			if back:
+ 				heading = -heading
+ 			_figure.turn_to(heading)
+-			_keep_to(path[i - 1] + segment.normalized() * remaining)
++			_keep_to(path[i - 1] + segment * (remaining / maxf(segment_length, 0.001)))
+ 			return
+ 		remaining -= segment_length
+ 	if not _keep_to(path[path.size() - 1]):
+@@ -246,5 +246,5 @@ func length() -> float:
+ 	var path := _figure.walks()
+ 	var total := 0.0
+ 	for i in range(1, path.size()):
+-		total += path[i].distance_to(path[i - 1])
++		total += UnshortenedGround.pace_of(path[i] - path[i - 1])
+ 	return total
+diff --git a/src/events/simulation/event_instance.gd b/src/events/simulation/event_instance.gd
+index 2d3cd4638..c35dbc5d7 100644
+--- a/src/events/simulation/event_instance.gd
++++ b/src/events/simulation/event_instance.gd
+@@ -1159,9 +1159,9 @@ func travel_velocity() -> Vector2:
+ 	if _def.pursues():
+ 		if is_waiting() or is_telegraphing():
+ 			return Vector2.ZERO
+-		return _heading * _def.chase_speed()
++		return _heading * (_def.chase_speed() / UnshortenedGround.pace_of(_heading))
+ 	if _def.moves() and _def.speed() > 0.0 and _path.size() > 1 and not is_telegraphing_still():
+-		return _heading * _def.speed()
++		return _heading * (_def.speed() / UnshortenedGround.pace_of(_heading))
+ 	return Vector2.ZERO
+ 
+ ## `travel_velocity()`'s own answer, except for a pursuer that has been noticed and is holding
+diff --git a/src/ground_shape.gd b/src/ground_shape.gd
+index 15d32bf6b..71da3f81c 100644
+--- a/src/ground_shape.gd
++++ b/src/ground_shape.gd
+@@ -231,7 +231,13 @@ func distance_to_spine(local: Vector2) -> float:
+ ## emitter itself at one focus of an ellipse rather than at its centre.
+ func field_distance(at: Vector2, axis: Vector2, velocity: Vector2, point: Vector2) -> float:
+ 	if velocity.is_zero_approx():
+-		return distance_to_spine((point - at).rotated(-axis.angle()))
++		if _kind != Kind.SEGMENT:
++			if _kind == Kind.POINT:
++				return UnshortenedGround.reach_of(point - at).length()
++			return distance_to_spine((point - at).rotated(-axis.angle()))
++		var half := UnshortenedGround.reach_of(axis.normalized() * _half_length)
++		var to := UnshortenedGround.reach_of(point - at)
++		return to.distance_to(Geometry2D.get_closest_point_to_segment(to, -half, half))
+ 	return eccentric_distance(at, velocity, point)
+ 
+ ## The effective distance under a moving emitter's own field: a conic with its **focus at `from`**
+@@ -249,14 +255,15 @@ func field_distance(at: Vector2, axis: Vector2, velocity: Vector2, point: Vector
+ ## only `_eccentric_field_outline()` below calls it directly. Zero `velocity` (or a `point` sitting
+ ## on `from`) falls back to the plain Euclidean distance a disc always used.
+ static func eccentric_distance(from: Vector2, velocity: Vector2, point: Vector2) -> float:
++	var to_point := UnshortenedGround.reach_of(point - from)
+ 	if velocity.is_zero_approx():
+-		return from.distance_to(point)
+-	var to_point := point - from
++		return to_point.length()
+ 	var r := to_point.length()
+ 	if is_zero_approx(r):
+ 		return 0.0
+-	var e := Field.eccentricity(velocity.length())
+-	var cos_theta := velocity.normalized().dot(to_point) / r
++	var going := Vector2(velocity.x, velocity.y / UnshortenedGround.pace_share)
++	var e := Field.eccentricity(going.length())
++	var cos_theta := going.normalized().dot(to_point) / r
+ 	return r * (1.0 - e * cos_theta)
+ 
+ ## The level set `field_distance()` reaches `level` at — the actual boundary `Field.falloff()`
+diff --git a/src/unshortened_ground.gd b/src/unshortened_ground.gd
+index ba145a0a6..8ea3b4dfd 100644
+--- a/src/unshortened_ground.gd
++++ b/src/unshortened_ground.gd
+@@ -27,3 +27,26 @@ static func length_of_seen(vertical: bool, length: float) -> float:
+ ## How long `length` on the ground is seen, running up the screen where `vertical` and across it otherwise.
+ static func seen_length(vertical: bool, length: float) -> float:
+ 	return length * UP_THE_SCREEN if vertical else length
++
++## PROTOTYPE of the plan snowy-ferret: how much of a pace, and of a reach, going up the screen is seen at.
++static var pace_share := 1.0
++static var reach_share := 1.0
++
++static func use(pace: float, reach: float) -> void:
++	pace_share = pace
++	reach_share = reach
++
++static func paced(way: Vector2) -> Vector2:
++	return Vector2(way.x, way.y * pace_share)
++
++static func along(vertical: bool, length: float) -> float:
++	return length * pace_share if vertical else length
++
++static func ground_along(vertical: bool, seen_px: float) -> float:
++	return seen_px / pace_share if vertical else seen_px
++
++static func pace_of(velocity: Vector2) -> float:
++	return Vector2(velocity.x, velocity.y / pace_share).length()
++
++static func reach_of(offset: Vector2) -> Vector2:
++	return Vector2(offset.x, offset.y / reach_share)

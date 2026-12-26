@@ -31,7 +31,8 @@ func make(day: int, tree: RouteTree, ground: RowGround,
 	if _world.poster_walls():
 		fronts = _world.poster_walls().fronts()
 	return _assemble(_world.rows(), day, _world.city_map(), tree, _walk, _world.plan_builder(),
-			ground, fronts, _world.day_stream(day, "siting").seed, keeps_the_main_road_open)
+			ground, fronts, _world.day_stream(day, "siting").seed, keeps_the_main_road_open,
+			_world.streets().fire_streets() if _world.streets() else null)
 
 ## **A siting from pieces** (`make()` hands it the world's). `base` seeds the streams its judge
 ## builds candidates on. Builds, in order: the corridor made of the day's tree, which its caller
@@ -44,17 +45,17 @@ func make(day: int, tree: RouteTree, ground: RowGround,
 ## by room) and a route kept on its location's run (`DawnDraw.ROUTES_STAY_ON_THE_RUN`); the
 ## locations, the walk's or, for a walk that carries none (a rig's recipe walk), laid out
 ## here; the tiles a row may stand on (`SitedGround`) over `fronts`, the fronts a crew may paste
-## (empty for a walk with no city).
+## (empty for a walk with no city), and `fires`, the streets a house may burn on, whose road the day's rules keep free.
 static func _assemble(rows: EventCatalogue, day: int, map: CityMap, tree: RouteTree,
 		walk: WalkEvents,
 		builder: PlanBuilder, ground: RowGround, fronts: Dictionary, base: int,
-		keeps_the_main_road_open: bool) -> WalkSiting:
+		keeps_the_main_road_open: bool, fires: FireStreets) -> WalkSiting:
 	var corridor := tree.corridor() if tree else Corridor.of(null)
 	var calm := walk.calm()
 	var leave_alone: Array[Rect2] = calm.unused_ground() if calm else ([] as Array[Rect2])
 	var boxes := PlanBoxes.new()
 	var rules := StreetInvalidation.new(map, corridor, leave_alone, walk.doors(), null, null,
-			keeps_the_main_road_open, boxes)
+			keeps_the_main_road_open, boxes, null, fires, builder.drawn_boxes())
 	var fit := LocationFit.new(day, map, builder, ground)
 	var standing: Array[EventPlan] = []
 	var judge := RuledLocationGround.new(day, base, map, standing, corridor, fit, rules, ground,
@@ -63,4 +64,4 @@ static func _assemble(rows: EventCatalogue, day: int, map: CityMap, tree: RouteT
 	if not locations:
 		locations = DayLocations.lay_out(map, corridor)
 	return WalkSiting.new(map, tree, walk, locations, judge,
-			SitedGround.new(rows, map, ground, fronts), boxes)
+			SitedGround.new(rows, map, ground, fronts, fires), boxes)

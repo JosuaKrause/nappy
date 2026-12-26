@@ -9,7 +9,7 @@ extends RefCounted
 ## A row with a field of no reach (nothing about it matters beyond the spacing) and one whose field
 ## reaches `reach`.
 func _quiet() -> EventDef:
-	return EventDraft.new("quiet_by_hand").build()
+	return EventDraft.new("quiet_by_hand", Lattices.game()).build()
 
 func _loud(reach: float) -> EventDef:
 	var bare := _quiet()

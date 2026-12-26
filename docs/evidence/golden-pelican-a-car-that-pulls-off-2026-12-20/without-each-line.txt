@@ -1,0 +1,300 @@
+# The five suites of the traffic contract (test_tuning_fairness.gd, test_car_strike.gd, test_tuning_fairness_table_64.gd,
+# _96.gd and _128.gd)
+# run with one line of the change taken out at a time. Each section: the line taken out, the checks that fail,
+# those of the table counted by road, way and what went wrong, then the failures themselves, one a kind
+# and way, the first of each.
+
+== the change as it stands
+   4335 checks, 0 failures, on 2c50d761c, against which the first twelve sections below were run
+   4530 checks, 0 failures, with the check that a car inching off beside her is silent added, against which the
+   last section was run
+
+== without the stand (find_her_ahead() notes her for no stand)
+   (596 checks fail)
+     16  test_tuning_fairness.gd  -  a check of the suite, the first below
+     34  test_tuning_fairness_table_128.gd  INTO_A_SIDE_STREET  struck her, warned late or not at all
+     28  test_tuning_fairness_table_128.gd  IN_ITS_ARC  struck her, warned late or not at all
+     48  test_tuning_fairness_table_128.gd  ROUND_LATER  struck her, warned late or not at all
+     34  test_tuning_fairness_table_128.gd  ROUND_SOON  struck her, warned late or not at all
+     50  test_tuning_fairness_table_128.gd  STRAIGHT  struck her, warned late or not at all
+     34  test_tuning_fairness_table_64.gd  INTO_A_SIDE_STREET  struck her, warned late or not at all
+     16  test_tuning_fairness_table_64.gd  IN_ITS_ARC  struck her, warned late or not at all
+     48  test_tuning_fairness_table_64.gd  ROUND_LATER  struck her, warned late or not at all
+     34  test_tuning_fairness_table_64.gd  ROUND_SOON  struck her, warned late or not at all
+     50  test_tuning_fairness_table_64.gd  STRAIGHT  struck her, warned late or not at all
+     30  test_tuning_fairness_table_96.gd  INTO_A_SIDE_STREET  struck her, warned late or not at all
+     30  test_tuning_fairness_table_96.gd  IN_ITS_ARC  struck her, warned late or not at all
+     56  test_tuning_fairness_table_96.gd  ROUND_LATER  struck her, warned late or not at all
+     38  test_tuning_fairness_table_96.gd  ROUND_SOON  struck her, warned late or not at all
+     50  test_tuning_fairness_table_96.gd  STRAIGHT  struck her, warned late or not at all
+
+   test_tuning_fairness.gd: a car of 130px/s standing 40px from her in lane 2 of a road of 64px warns her 0.70s before it strikes her, 0.73s after it is let go, at least the 1.39s to walk the road
+   test_tuning_fairness_table_128.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 128px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.78s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_128.gd: a car let go IN_ITS_ARC in lane 2 of a road of 128px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.78s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_LATER in lane 2 of a road of 128px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.78s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_SOON in lane 2 of a road of 128px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.78s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_128.gd: a car let go STRAIGHT in lane 2 of a road of 128px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.78s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_64.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 64px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 1.39s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_64.gd: a car let go IN_ITS_ARC in lane 2 of a road of 64px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 1.39s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_LATER in lane 2 of a road of 64px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 1.39s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_SOON in lane 2 of a road of 64px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 1.39s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_64.gd: a car let go STRAIGHT in lane 2 of a road of 64px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 1.39s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_96.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 96px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.09s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_96.gd: a car let go IN_ITS_ARC in lane 2 of a road of 96px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.09s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_LATER in lane 2 of a road of 96px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.09s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_SOON in lane 2 of a road of 96px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.09s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_96.gd: a car let go STRAIGHT in lane 2 of a road of 96px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.09s to walk the road (strike 0.13s)
+
+== without the horn while it stands (a car standing for her sounds no horn before it drives off)
+   (593 checks fail)
+     13  test_tuning_fairness.gd  -  a check of the suite, the first below
+     34  test_tuning_fairness_table_128.gd  INTO_A_SIDE_STREET  struck her, warned late or not at all
+     28  test_tuning_fairness_table_128.gd  IN_ITS_ARC  struck her, warned late or not at all
+     48  test_tuning_fairness_table_128.gd  ROUND_LATER  struck her, warned late or not at all
+     34  test_tuning_fairness_table_128.gd  ROUND_SOON  struck her, warned late or not at all
+     50  test_tuning_fairness_table_128.gd  STRAIGHT  struck her, warned late or not at all
+     34  test_tuning_fairness_table_64.gd  INTO_A_SIDE_STREET  struck her, warned late or not at all
+     16  test_tuning_fairness_table_64.gd  IN_ITS_ARC  struck her, warned late or not at all
+     48  test_tuning_fairness_table_64.gd  ROUND_LATER  struck her, warned late or not at all
+     34  test_tuning_fairness_table_64.gd  ROUND_SOON  struck her, warned late or not at all
+     50  test_tuning_fairness_table_64.gd  STRAIGHT  struck her, warned late or not at all
+     30  test_tuning_fairness_table_96.gd  INTO_A_SIDE_STREET  struck her, warned late or not at all
+     30  test_tuning_fairness_table_96.gd  IN_ITS_ARC  struck her, warned late or not at all
+     56  test_tuning_fairness_table_96.gd  ROUND_LATER  struck her, warned late or not at all
+     38  test_tuning_fairness_table_96.gd  ROUND_SOON  struck her, warned late or not at all
+     50  test_tuning_fairness_table_96.gd  STRAIGHT  struck her, warned late or not at all
+
+   test_tuning_fairness.gd: a car of 130px/s standing 40px from her in lane 2 of a road of 64px warns her 0.70s before it strikes her, 3.93s after it is let go, at least the 1.39s to walk the road
+   test_tuning_fairness_table_128.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 128px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.78s to walk the road (strike 5.93s)
+   test_tuning_fairness_table_128.gd: a car let go IN_ITS_ARC in lane 2 of a road of 128px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.78s to walk the road (strike 5.93s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_LATER in lane 2 of a road of 128px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.78s to walk the road (strike 5.93s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_SOON in lane 2 of a road of 128px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.78s to walk the road (strike 5.93s)
+   test_tuning_fairness_table_128.gd: a car let go STRAIGHT in lane 2 of a road of 128px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.78s to walk the road (strike 5.93s)
+   test_tuning_fairness_table_64.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 64px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 1.39s to walk the road (strike 3.33s)
+   test_tuning_fairness_table_64.gd: a car let go IN_ITS_ARC in lane 2 of a road of 64px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 1.39s to walk the road (strike 3.33s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_LATER in lane 2 of a road of 64px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 1.39s to walk the road (strike 3.33s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_SOON in lane 2 of a road of 64px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 1.39s to walk the road (strike 3.33s)
+   test_tuning_fairness_table_64.gd: a car let go STRAIGHT in lane 2 of a road of 64px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 1.39s to walk the road (strike 3.33s)
+   test_tuning_fairness_table_96.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 96px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.09s to walk the road (strike 5.93s)
+   test_tuning_fairness_table_96.gd: a car let go IN_ITS_ARC in lane 2 of a road of 96px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.09s to walk the road (strike 4.53s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_LATER in lane 2 of a road of 96px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.09s to walk the road (strike 4.53s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_SOON in lane 2 of a road of 96px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.09s to walk the road (strike 4.53s)
+   test_tuning_fairness_table_96.gd: a car let go STRAIGHT in lane 2 of a road of 96px, her 0px from its nose and 0px beside its line strikes her and warns her 0.10s before, at least the 2.09s to walk the road (strike 4.53s)
+
+== without the horn while it speeds up (counted at the speed it has, as on main)
+   (12 checks fail)
+     12  test_tuning_fairness.gd  -  a check of the suite, the first below
+
+   test_tuning_fairness.gd: a car of 130px/s standing 154px from her in lane 2 of a road of 64px warns her 1.03s before it strikes her, 1.60s after it is let go, at least the 1.39s to walk the road
+
+== without the patience (a car stands for her for as long as she stays)
+   (518 checks fail)
+     27  test_tuning_fairness.gd  -  a check of the suite, the first below
+     10  test_tuning_fairness_table_128.gd  -  the table had no case of one kind
+     24  test_tuning_fairness_table_128.gd  INTO_A_SIDE_STREET  missed her, but stood or sounded for her
+     20  test_tuning_fairness_table_128.gd  IN_ITS_ARC  missed her, but stood or sounded for her
+     38  test_tuning_fairness_table_128.gd  ROUND_LATER  missed her, but stood or sounded for her
+     25  test_tuning_fairness_table_128.gd  ROUND_SOON  missed her, but stood or sounded for her
+     40  test_tuning_fairness_table_128.gd  STRAIGHT  missed her, but stood or sounded for her
+     10  test_tuning_fairness_table_64.gd  -  the table had no case of one kind
+     24  test_tuning_fairness_table_64.gd  INTO_A_SIDE_STREET  missed her, but stood or sounded for her
+      8  test_tuning_fairness_table_64.gd  IN_ITS_ARC  missed her, but stood or sounded for her
+     56  test_tuning_fairness_table_64.gd  ROUND_LATER  missed her, but stood or sounded for her
+     26  test_tuning_fairness_table_64.gd  ROUND_SOON  missed her, but stood or sounded for her
+     40  test_tuning_fairness_table_64.gd  STRAIGHT  missed her, but stood or sounded for her
+     10  test_tuning_fairness_table_96.gd  -  the table had no case of one kind
+     20  test_tuning_fairness_table_96.gd  INTO_A_SIDE_STREET  missed her, but stood or sounded for her
+     22  test_tuning_fairness_table_96.gd  IN_ITS_ARC  missed her, but stood or sounded for her
+     46  test_tuning_fairness_table_96.gd  ROUND_LATER  missed her, but stood or sounded for her
+     32  test_tuning_fairness_table_96.gd  ROUND_SOON  missed her, but stood or sounded for her
+     40  test_tuning_fairness_table_96.gd  STRAIGHT  missed her, but stood or sounded for her
+
+   test_tuning_fairness.gd: a car of 130px/s standing 40px from her in lane 2 of a road of 64px is let go, warns her and reaches her (horn 1.60s, strike -1.00s)
+   test_tuning_fairness_table_128.gd: STRAIGHT in lane 2 of a road of 128px strikes her in some cases (0) and is clear of her in others (60; 5 touched her)
+   test_tuning_fairness_table_128.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 128px, her 10px from its nose and 0px beside its line does not strike her (its box 10.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 2.93s, moves -1.00s)
+   test_tuning_fairness_table_128.gd: a car let go IN_ITS_ARC in lane 2 of a road of 128px, her 10px from its nose and 10px beside its line does not strike her (its box 10.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 2.93s, moves -1.00s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_LATER in lane 2 of a road of 128px, her 10px from its nose and 0px beside its line does not strike her (its box 10.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 2.93s, moves -1.00s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_SOON in lane 2 of a road of 128px, her 10px from its nose and 0px beside its line does not strike her (its box 10.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 2.93s, moves -1.00s)
+   test_tuning_fairness_table_128.gd: a car let go STRAIGHT in lane 2 of a road of 128px, her 10px from its nose and 0px beside its line does not strike her (its box 10.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 2.93s, moves -1.00s)
+   test_tuning_fairness_table_64.gd: STRAIGHT in lane 2 of a road of 64px strikes her in some cases (0) and is clear of her in others (60; 5 touched her)
+   test_tuning_fairness_table_64.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 64px, her 10px from its nose and 0px beside its line does not strike her (its box 10.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 1.60s, moves -1.00s)
+   test_tuning_fairness_table_64.gd: a car let go IN_ITS_ARC in lane 2 of a road of 64px, her 0px from its nose and 15px beside its line does not strike her (its box 1.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 1.60s, moves -1.00s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_LATER in lane 2 of a road of 64px, her 10px from its nose and 0px beside its line does not strike her (its box 10.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 1.60s, moves -1.00s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_SOON in lane 2 of a road of 64px, her 10px from its nose and 0px beside its line does not strike her (its box 10.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 1.60s, moves -1.00s)
+   test_tuning_fairness_table_64.gd: a car let go STRAIGHT in lane 2 of a road of 64px, her 10px from its nose and 0px beside its line does not strike her (its box 10.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 1.60s, moves -1.00s)
+   test_tuning_fairness_table_96.gd: STRAIGHT in lane 2 of a road of 96px strikes her in some cases (0) and is clear of her in others (60; 5 touched her)
+   test_tuning_fairness_table_96.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 96px, her 10px from its nose and 0px beside its line does not strike her (its box 10.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 2.93s, moves -1.00s)
+   test_tuning_fairness_table_96.gd: a car let go IN_ITS_ARC in lane 2 of a road of 96px, her 10px from its nose and 0px beside its line does not strike her (its box 10.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 2.20s, moves -1.00s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_LATER in lane 2 of a road of 96px, her 10px from its nose and 0px beside its line does not strike her (its box 10.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 2.20s, moves -1.00s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_SOON in lane 2 of a road of 96px, her 10px from its nose and 0px beside its line does not strike her (its box 10.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 2.20s, moves -1.00s)
+   test_tuning_fairness_table_96.gd: a car let go STRAIGHT in lane 2 of a road of 96px, her 10px from its nose and 0px beside its line does not strike her (its box 10.00px from her at the nearest), so drives off at once (-1.00s after) and sounds nothing at her while it stands (horn 2.20s, moves -1.00s)
+
+== without the horn at its own speed (a car not speeding up sounds only from a stand it made)
+   (9 checks fail)
+      9  test_tuning_fairness.gd  -  a check of the suite, the first below
+
+   test_tuning_fairness.gd: a car at 130px/s warns her -1.00s before it strikes, at least the 1.39s to walk 64px of road
+
+== without the way of a car committed to a turn (asked as if it drove straight on)
+   (463 checks fail)
+      6  test_tuning_fairness.gd  -  a check of the suite, the first below
+     30  test_tuning_fairness_table_128.gd  INTO_A_SIDE_STREET  missed her, but stood or sounded for her
+     16  test_tuning_fairness_table_128.gd  INTO_A_SIDE_STREET  struck her, warned late or not at all
+     31  test_tuning_fairness_table_128.gd  IN_ITS_ARC  missed her, but stood or sounded for her
+     18  test_tuning_fairness_table_128.gd  IN_ITS_ARC  struck her, warned late or not at all
+     10  test_tuning_fairness_table_128.gd  ROUND_LATER  missed her, but stood or sounded for her
+      8  test_tuning_fairness_table_128.gd  ROUND_LATER  struck her, warned late or not at all
+     30  test_tuning_fairness_table_128.gd  ROUND_SOON  missed her, but stood or sounded for her
+     16  test_tuning_fairness_table_128.gd  ROUND_SOON  struck her, warned late or not at all
+     30  test_tuning_fairness_table_64.gd  INTO_A_SIDE_STREET  missed her, but stood or sounded for her
+     16  test_tuning_fairness_table_64.gd  INTO_A_SIDE_STREET  struck her, warned late or not at all
+     36  test_tuning_fairness_table_64.gd  IN_ITS_ARC  missed her, but stood or sounded for her
+      9  test_tuning_fairness_table_64.gd  IN_ITS_ARC  struck her, warned late or not at all
+     10  test_tuning_fairness_table_64.gd  ROUND_LATER  missed her, but stood or sounded for her
+      8  test_tuning_fairness_table_64.gd  ROUND_LATER  struck her, warned late or not at all
+     30  test_tuning_fairness_table_64.gd  ROUND_SOON  missed her, but stood or sounded for her
+     16  test_tuning_fairness_table_64.gd  ROUND_SOON  struck her, warned late or not at all
+     30  test_tuning_fairness_table_96.gd  INTO_A_SIDE_STREET  missed her, but stood or sounded for her
+     12  test_tuning_fairness_table_96.gd  INTO_A_SIDE_STREET  struck her, warned late or not at all
+     25  test_tuning_fairness_table_96.gd  IN_ITS_ARC  missed her, but stood or sounded for her
+     18  test_tuning_fairness_table_96.gd  IN_ITS_ARC  struck her, warned late or not at all
+      4  test_tuning_fairness_table_96.gd  ROUND_LATER  missed her, but stood or sounded for her
+     10  test_tuning_fairness_table_96.gd  ROUND_LATER  struck her, warned late or not at all
+     26  test_tuning_fairness_table_96.gd  ROUND_SOON  missed her, but stood or sounded for her
+     18  test_tuning_fairness_table_96.gd  ROUND_SOON  struck her, warned late or not at all
+
+   test_tuning_fairness.gd: a car let go 154px from her on a road of 64px, to turn round 10px on, drives off (0.13s after) with no horn (0.03s) and no strike (-1.00s), where with no turn it sounds its horn (0.03s)
+   test_tuning_fairness_table_128.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 128px, her 40px from its nose and 0px beside its line does not strike her (its box 14.04px from her at the nearest), so drives off at once (5.93s after) and sounds nothing at her while it stands (horn 2.93s, moves 5.83s)
+   test_tuning_fairness_table_128.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 128px, her 0px from its nose and -15px beside its line strikes her and warns her 0.37s before, at least the 2.78s to walk the road (strike 0.40s)
+   test_tuning_fairness_table_128.gd: a car let go IN_ITS_ARC in lane 2 of a road of 128px, her 40px from its nose and 0px beside its line does not strike her (its box 20.65px from her at the nearest), so drives off at once (5.93s after) and sounds nothing at her while it stands (horn 2.93s, moves 5.83s)
+   test_tuning_fairness_table_128.gd: a car let go IN_ITS_ARC in lane 2 of a road of 128px, her 0px from its nose and 14px beside its line strikes her and warns her 0.10s before, at least the 2.78s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_LATER in lane 2 of a road of 128px, her 90px from its nose and 0px beside its line does not strike her (its box 6.95px from her at the nearest), so drives off at once (5.93s after) and sounds nothing at her while it stands (horn 2.93s, moves 5.83s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_LATER in lane 2 of a road of 128px, her 60px from its nose and 15px beside its line strikes her and warns her 1.10s before, at least the 2.78s to walk the road (strike 1.13s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_SOON in lane 2 of a road of 128px, her 40px from its nose and 0px beside its line does not strike her (its box 14.00px from her at the nearest), so drives off at once (5.93s after) and sounds nothing at her while it stands (horn 2.93s, moves 5.83s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_SOON in lane 2 of a road of 128px, her 0px from its nose and 15px beside its line strikes her and warns her 0.37s before, at least the 2.78s to walk the road (strike 0.40s)
+   test_tuning_fairness_table_64.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 64px, her 40px from its nose and 0px beside its line does not strike her (its box 16.43px from her at the nearest), so drives off at once (3.33s after) and sounds nothing at her while it stands (horn 1.60s, moves 3.23s)
+   test_tuning_fairness_table_64.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 64px, her 0px from its nose and -15px beside its line strikes her and warns her 0.33s before, at least the 1.39s to walk the road (strike 0.37s)
+   test_tuning_fairness_table_64.gd: a car let go IN_ITS_ARC in lane 2 of a road of 64px, her 10px from its nose and 0px beside its line does not strike her (its box 2.33px from her at the nearest), so drives off at once (3.33s after) and sounds nothing at her while it stands (horn 1.60s, moves 3.23s)
+   test_tuning_fairness_table_64.gd: a car let go IN_ITS_ARC in lane 2 of a road of 64px, her 0px from its nose and 14px beside its line strikes her and warns her 0.23s before, at least the 1.39s to walk the road (strike 0.27s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_LATER in lane 2 of a road of 64px, her 90px from its nose and 0px beside its line does not strike her (its box 9.51px from her at the nearest), so drives off at once (3.33s after) and sounds nothing at her while it stands (horn 1.60s, moves 3.23s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_LATER in lane 2 of a road of 64px, her 60px from its nose and 15px beside its line strikes her and warns her 1.10s before, at least the 1.39s to walk the road (strike 1.13s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_SOON in lane 2 of a road of 64px, her 40px from its nose and 0px beside its line does not strike her (its box 16.48px from her at the nearest), so drives off at once (3.33s after) and sounds nothing at her while it stands (horn 1.60s, moves 3.23s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_SOON in lane 2 of a road of 64px, her 0px from its nose and 15px beside its line strikes her and warns her 0.33s before, at least the 1.39s to walk the road (strike 0.37s)
+   test_tuning_fairness_table_96.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 96px, her 40px from its nose and 0px beside its line does not strike her (its box 5.66px from her at the nearest), so drives off at once (5.93s after) and sounds nothing at her while it stands (horn 2.93s, moves 5.83s)
+   test_tuning_fairness_table_96.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 96px, her 0px from its nose and -15px beside its line strikes her and warns her 0.40s before, at least the 2.09s to walk the road (strike 0.43s)
+   test_tuning_fairness_table_96.gd: a car let go IN_ITS_ARC in lane 2 of a road of 96px, her 40px from its nose and 0px beside its line does not strike her (its box 10.05px from her at the nearest), so drives off at once (4.53s after) and sounds nothing at her while it stands (horn 2.20s, moves 4.43s)
+   test_tuning_fairness_table_96.gd: a car let go IN_ITS_ARC in lane 2 of a road of 96px, her 0px from its nose and 15px beside its line strikes her and warns her 0.13s before, at least the 2.09s to walk the road (strike 0.17s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_LATER in lane 2 of a road of 96px, her 90px from its nose and -10px beside its line does not strike her (its box 4.53px from her at the nearest), so drives off at once (4.53s after) and sounds nothing at her while it stands (horn 2.20s, moves 4.43s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_LATER in lane 2 of a road of 96px, her 60px from its nose and 15px beside its line strikes her and warns her 1.13s before, at least the 2.09s to walk the road (strike 1.17s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_SOON in lane 2 of a road of 96px, her 40px from its nose and 0px beside its line does not strike her (its box 4.15px from her at the nearest), so drives off at once (4.53s after) and sounds nothing at her while it stands (horn 2.20s, moves 4.43s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_SOON in lane 2 of a road of 96px, her 0px from its nose and 15px beside its line strikes her and warns her 0.40s before, at least the 2.09s to walk the road (strike 0.43s)
+
+== without the arc (the rest of the arc not asked, only the lane it lands in)
+   (201 checks fail)
+     24  test_tuning_fairness_table_128.gd  INTO_A_SIDE_STREET  struck her, warned late or not at all
+     22  test_tuning_fairness_table_128.gd  IN_ITS_ARC  struck her, warned late or not at all
+      8  test_tuning_fairness_table_128.gd  ROUND_LATER  struck her, warned late or not at all
+     20  test_tuning_fairness_table_128.gd  ROUND_SOON  struck her, warned late or not at all
+     18  test_tuning_fairness_table_64.gd  INTO_A_SIDE_STREET  struck her, warned late or not at all
+     10  test_tuning_fairness_table_64.gd  IN_ITS_ARC  struck her, warned late or not at all
+      8  test_tuning_fairness_table_64.gd  ROUND_LATER  struck her, warned late or not at all
+     16  test_tuning_fairness_table_64.gd  ROUND_SOON  struck her, warned late or not at all
+     16  test_tuning_fairness_table_96.gd  INTO_A_SIDE_STREET  struck her, warned late or not at all
+     23  test_tuning_fairness_table_96.gd  IN_ITS_ARC  struck her, warned late or not at all
+     16  test_tuning_fairness_table_96.gd  ROUND_LATER  struck her, warned late or not at all
+     20  test_tuning_fairness_table_96.gd  ROUND_SOON  struck her, warned late or not at all
+
+   test_tuning_fairness_table_128.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 128px, her 10px from its nose and 0px beside its line strikes her and warns her with no horn before, at least the 2.78s to walk the road (strike 0.37s)
+   test_tuning_fairness_table_128.gd: a car let go IN_ITS_ARC in lane 2 of a road of 128px, her 10px from its nose and 10px beside its line strikes her and warns her with no horn before, at least the 2.78s to walk the road (strike 0.43s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_LATER in lane 2 of a road of 128px, her 60px from its nose and 15px beside its line strikes her and warns her 1.10s before, at least the 2.78s to walk the road (strike 1.13s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_SOON in lane 2 of a road of 128px, her 10px from its nose and 0px beside its line strikes her and warns her with no horn before, at least the 2.78s to walk the road (strike 0.37s)
+   test_tuning_fairness_table_64.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 64px, her 10px from its nose and 0px beside its line strikes her and warns her with no horn before, at least the 1.39s to walk the road (strike 0.37s)
+   test_tuning_fairness_table_64.gd: a car let go IN_ITS_ARC in lane 2 of a road of 64px, her 0px from its nose and 14px beside its line strikes her and warns her with no horn before, at least the 1.39s to walk the road (strike 0.27s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_LATER in lane 2 of a road of 64px, her 60px from its nose and 15px beside its line strikes her and warns her 1.10s before, at least the 1.39s to walk the road (strike 1.13s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_SOON in lane 2 of a road of 64px, her 0px from its nose and 15px beside its line strikes her and warns her 0.33s before, at least the 1.39s to walk the road (strike 0.37s)
+   test_tuning_fairness_table_96.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 96px, her 10px from its nose and 0px beside its line strikes her and warns her with no horn before, at least the 2.09s to walk the road (strike 0.37s)
+   test_tuning_fairness_table_96.gd: a car let go IN_ITS_ARC in lane 2 of a road of 96px, her 10px from its nose and 0px beside its line strikes her and warns her with no horn before, at least the 2.09s to walk the road (strike 0.37s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_LATER in lane 2 of a road of 96px, her 90px from its nose and 0px beside its line strikes her and warns her with no horn before, at least the 2.09s to walk the road (strike 1.43s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_SOON in lane 2 of a road of 96px, her 40px from its nose and 14px beside its line strikes her and warns her with no horn before, at least the 2.09s to walk the road (strike 0.90s)
+
+== without the straight beyond the arc (the lane it lands in not asked)
+   (3 checks fail)
+      3  test_tuning_fairness.gd  -  a check of the suite, the first below
+
+   test_tuning_fairness.gd: a car turning round on a road of 64px comes back at her 60px behind it and warns her 0.73s before it strikes (strike 1.93s), at least the 1.39s to walk the road
+
+== without the straight run-up (a car committed to a turn asks its arc alone)
+   (94 checks fail)
+      1  test_tuning_fairness_table_128.gd  INTO_A_SIDE_STREET  struck her, warned late or not at all
+     30  test_tuning_fairness_table_128.gd  ROUND_LATER  struck her, warned late or not at all
+      1  test_tuning_fairness_table_64.gd  INTO_A_SIDE_STREET  struck her, warned late or not at all
+     30  test_tuning_fairness_table_64.gd  ROUND_LATER  struck her, warned late or not at all
+     31  test_tuning_fairness_table_96.gd  ROUND_LATER  struck her, warned late or not at all
+      1  test_tuning_fairness_table_96.gd  ROUND_SOON  struck her, warned late or not at all
+
+   test_tuning_fairness_table_128.gd: a car let go INTO_A_SIDE_STREET in lane 4 of a road of 128px, her 0px from its nose and 14px beside its line strikes her and warns her 0.10s before, at least the 2.78s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_LATER in lane 2 of a road of 128px, her 0px from its nose and 0px beside its line strikes her and warns her with no horn before, at least the 2.78s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_64.gd: a car let go INTO_A_SIDE_STREET in lane 3 of a road of 64px, her 0px from its nose and 14px beside its line strikes her and warns her 0.10s before, at least the 1.39s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_LATER in lane 2 of a road of 64px, her 0px from its nose and 0px beside its line strikes her and warns her with no horn before, at least the 1.39s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_LATER in lane 2 of a road of 96px, her 0px from its nose and 0px beside its line strikes her and warns her with no horn before, at least the 2.09s to walk the road (strike 0.13s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_SOON in lane 2 of a road of 96px, her 0px from its nose and -14px beside its line strikes her and warns her 0.10s before, at least the 2.09s to walk the road (strike 0.13s)
+
+== without the strike's width for the stand (the horn's band of 28px instead)
+   (485 checks fail)
+     14  test_tuning_fairness_table_128.gd  INTO_A_SIDE_STREET  missed her, but stood or sounded for her
+     15  test_tuning_fairness_table_128.gd  IN_ITS_ARC  missed her, but stood or sounded for her
+     70  test_tuning_fairness_table_128.gd  ROUND_LATER  missed her, but stood or sounded for her
+     15  test_tuning_fairness_table_128.gd  ROUND_SOON  missed her, but stood or sounded for her
+     80  test_tuning_fairness_table_128.gd  STRAIGHT  missed her, but stood or sounded for her
+     14  test_tuning_fairness_table_64.gd  INTO_A_SIDE_STREET  missed her, but stood or sounded for her
+     22  test_tuning_fairness_table_64.gd  IN_ITS_ARC  missed her, but stood or sounded for her
+     12  test_tuning_fairness_table_64.gd  ROUND_LATER  missed her, but stood or sounded for her
+      4  test_tuning_fairness_table_64.gd  ROUND_SOON  missed her, but stood or sounded for her
+     50  test_tuning_fairness_table_64.gd  STRAIGHT  missed her, but stood or sounded for her
+     26  test_tuning_fairness_table_96.gd  INTO_A_SIDE_STREET  missed her, but stood or sounded for her
+     24  test_tuning_fairness_table_96.gd  IN_ITS_ARC  missed her, but stood or sounded for her
+     56  test_tuning_fairness_table_96.gd  ROUND_LATER  missed her, but stood or sounded for her
+     18  test_tuning_fairness_table_96.gd  ROUND_SOON  missed her, but stood or sounded for her
+     65  test_tuning_fairness_table_96.gd  STRAIGHT  missed her, but stood or sounded for her
+
+   test_tuning_fairness_table_128.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 128px, her 0px from its nose and 15px beside its line does not strike her (its box 1.00px from her at the nearest), so drives off at once (5.93s after) and sounds nothing at her while it stands (horn 2.93s, moves 5.83s)
+   test_tuning_fairness_table_128.gd: a car let go IN_ITS_ARC in lane 2 of a road of 128px, her 10px from its nose and -10px beside its line does not strike her (its box 3.88px from her at the nearest), so drives off at once (5.93s after) and sounds nothing at her while it stands (horn 2.93s, moves 5.83s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_LATER in lane 2 of a road of 128px, her 90px from its nose and 0px beside its line does not strike her (its box 6.95px from her at the nearest), so drives off at once (5.93s after) and sounds nothing at her while it stands (horn 2.93s, moves 5.83s)
+   test_tuning_fairness_table_128.gd: a car let go ROUND_SOON in lane 2 of a road of 128px, her 0px from its nose and -15px beside its line does not strike her (its box 1.00px from her at the nearest), so drives off at once (5.93s after) and sounds nothing at her while it stands (horn 2.93s, moves 5.83s)
+   test_tuning_fairness_table_128.gd: a car let go STRAIGHT in lane 2 of a road of 128px, her 0px from its nose and 15px beside its line does not strike her (its box 1.00px from her at the nearest), so drives off at once (5.93s after) and sounds nothing at her while it stands (horn 2.93s, moves 5.83s)
+   test_tuning_fairness_table_64.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 64px, her 0px from its nose and 15px beside its line does not strike her (its box 1.00px from her at the nearest), so drives off at once (3.33s after) and sounds nothing at her while it stands (horn 1.60s, moves 3.23s)
+   test_tuning_fairness_table_64.gd: a car let go IN_ITS_ARC in lane 2 of a road of 64px, her 10px from its nose and 0px beside its line does not strike her (its box 2.33px from her at the nearest), so drives off at once (3.33s after) and sounds nothing at her while it stands (horn 1.60s, moves 3.23s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_LATER in lane 2 of a road of 64px, her 0px from its nose and 15px beside its line does not strike her (its box 1.00px from her at the nearest), so drives off at once (3.33s after) and sounds nothing at her while it stands (horn 1.60s, moves 3.23s)
+   test_tuning_fairness_table_64.gd: a car let go ROUND_SOON in lane 2 of a road of 64px, her 0px from its nose and -15px beside its line does not strike her (its box 1.00px from her at the nearest), so drives off at once (3.33s after) and sounds nothing at her while it stands (horn 1.60s, moves 3.23s)
+   test_tuning_fairness_table_64.gd: a car let go STRAIGHT in lane 2 of a road of 64px, her 0px from its nose and 15px beside its line does not strike her (its box 1.00px from her at the nearest), so drives off at once (3.33s after) and sounds nothing at her while it stands (horn 1.60s, moves 3.23s)
+   test_tuning_fairness_table_96.gd: a car let go INTO_A_SIDE_STREET in lane 2 of a road of 96px, her 40px from its nose and 0px beside its line does not strike her (its box 5.66px from her at the nearest), so drives off at once (5.93s after) and sounds nothing at her while it stands (horn 2.93s, moves 5.83s)
+   test_tuning_fairness_table_96.gd: a car let go IN_ITS_ARC in lane 2 of a road of 96px, her 40px from its nose and 10px beside its line does not strike her (its box 6.70px from her at the nearest), so drives off at once (4.53s after) and sounds nothing at her while it stands (horn 2.20s, moves 4.43s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_LATER in lane 2 of a road of 96px, her 0px from its nose and 15px beside its line does not strike her (its box 1.00px from her at the nearest), so drives off at once (4.53s after) and sounds nothing at her while it stands (horn 2.20s, moves 4.43s)
+   test_tuning_fairness_table_96.gd: a car let go ROUND_SOON in lane 2 of a road of 96px, her 40px from its nose and 0px beside its line does not strike her (its box 4.15px from her at the nearest), so drives off at once (4.53s after) and sounds nothing at her while it stands (horn 2.20s, moves 4.43s)
+   test_tuning_fairness_table_96.gd: a car let go STRAIGHT in lane 2 of a road of 96px, her 0px from its nose and 15px beside its line does not strike her (its box 1.00px from her at the nearest), so drives off at once (4.53s after) and sounds nothing at her while it stands (horn 2.20s, moves 4.43s)
+
+== without the horn's band for the horn (the strike's width of 14px instead)
+   (195 checks fail)
+     80  test_tuning_fairness_table_128.gd  STRAIGHT  beside its line on the road, no horn as it passed
+     50  test_tuning_fairness_table_64.gd  STRAIGHT  beside its line on the road, no horn as it passed
+     65  test_tuning_fairness_table_96.gd  STRAIGHT  beside its line on the road, no horn as it passed
+
+   test_tuning_fairness_table_128.gd: a car let go STRAIGHT in lane 2 of a road of 128px, her 0px from its nose and 15px beside its line, on the road inside its horn's band of 28px, hears its horn as it passes her (horn -1.00s)
+   test_tuning_fairness_table_64.gd: a car let go STRAIGHT in lane 2 of a road of 64px, her 0px from its nose and 15px beside its line, on the road inside its horn's band of 28px, hears its horn as it passes her (horn -1.00s)
+   test_tuning_fairness_table_96.gd: a car let go STRAIGHT in lane 2 of a road of 96px, her 0px from its nose and 15px beside its line, on the road inside its horn's band of 28px, hears its horn as it passes her (horn -1.00s)
+
+== without the horn's way for a car committed to a turn (its band asked straight on, as on main)
+   (3 checks fail)
+      3  test_tuning_fairness.gd  -  a check of the suite, the first below
+
+   test_tuning_fairness.gd: a car let go 154px from her on a road of 64px, to turn round 10px on, drives off (0.13s after) with no horn (0.03s) and no strike (-1.00s), where with no turn it sounds its horn (0.03s)
+
+== without main's silence for a car inching off beside her (a car under 20 px/s speeding up counts its horn speeding up)
+   (117 checks fail)
+   48  test_tuning_fairness_table_128.gd  STRAIGHT  beside its path, a horn while it inched off below 20 px/s
+   30  test_tuning_fairness_table_64.gd  STRAIGHT  beside its path, a horn while it inched off below 20 px/s
+   39  test_tuning_fairness_table_96.gd  STRAIGHT  beside its path, a horn while it inched off below 20 px/s
+
+   test_tuning_fairness_table_128.gd: a car let go STRAIGHT in lane 2 of a road of 128px, her 40px from its nose and 15px beside its line, beside its path, hears no horn while it inches off below a speed that can strike (horn 0.03s, fast enough 0.13s)
+   test_tuning_fairness_table_64.gd: a car let go STRAIGHT in lane 2 of a road of 64px, her 40px from its nose and 15px beside its line, beside its path, hears no horn while it inches off below a speed that can strike (horn 0.03s, fast enough 0.13s)
+   test_tuning_fairness_table_96.gd: a car let go STRAIGHT in lane 2 of a road of 96px, her 40px from its nose and 15px beside its line, beside its path, hears no horn while it inches off below a speed that can strike (horn 0.03s, fast enough 0.13s)

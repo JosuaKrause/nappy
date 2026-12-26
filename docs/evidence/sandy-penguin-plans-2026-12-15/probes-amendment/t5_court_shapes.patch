@@ -1,0 +1,122 @@
+--- a/src/city/city_generator.gd
++++ b/src/city/city_generator.gd
+@@ -97,7 +97,7 @@
+ ## The fewest rows deep a building piece is: one row of wall and one row of roof. Every cut the
+ ## generator makes keeps to it (`_court_rect()`, `_without_one_row_pieces()`), and
+ ## `CityGenerator`'s suite holds every piece of every seed to it.
+-const MIN_BUILDING_ROWS := 2
++const MIN_BUILDING_ROWS := 4
+ 
+ ## Chance a calm block that *may* be taken is scheduled to be, and the earliest day it can
+ ## happen. Act III, when the vans start: the parks go at the same time the people do.
+@@ -135,7 +135,7 @@
+ ## it sits with every other calm area at about one traverse per meter.
+ ##
+ ## One per city at most. It is a landmark and a secret, and two of them in a city is neither.
+-const APARTMENT_COURT_TILES := 10
++const APARTMENT_COURT_TILES := 12
+ 
+ ## How deep the wall across a dead end is, in tiles. Two rather than one: a one-tile slab is a
+ ## line rather than a building, and what has to read from the far end of the street is *this does
+@@ -174,7 +174,7 @@
+ const MAX_BIG_BUILDINGS := 2
+ 
+ ## Walking distance in tiles, not straight-line: the calm has to be earned.
+-const MIN_HOME_TO_PARK_TILES := 30
++const MIN_HOME_TO_PARK_TILES := 36
+ 
+ ## The home is a notch in the south edge of a residential block.
+ const HOME_SIZE_TILES := Vector2i(2, 2)
+@@ -1078,9 +1078,31 @@
+ ## the one cut no other piece can take over: it spans the whole lot, with the court below it and a
+ ## street above. The south edge never needs it, since `_inset_rect()` already keeps two tiles of
+ ## building there. The draw is made as it always was, so no other court of any seed moves.
++## Probe only: how a one-block court is cut, from the environment.
++static func _probe_court() -> Vector3i:
++	var w := OS.get_environment("COURT_WIDE")
++	var d := OS.get_environment("COURT_DEEP")
++	var k := OS.get_environment("COURT_KEEPS")
++	return Vector3i(int(w) if w != "" else 4, int(d) if d != "" else 4, int(k) if k != "" else 4)
++
+ static func _court_rect(lot: Rect2i, size: int, rng: RandomNumberGenerator) -> Rect2i:
+ 	var court := _inset_rect(lot, size, rng)
+-	court.position.y = maxi(court.position.y, lot.position.y + MIN_BUILDING_ROWS)
++	var one_block := lot.size.x <= Tuning.BLOCK_SIZE
++	var probe := _probe_court()
++	var keeps := probe.z if one_block else MIN_BUILDING_ROWS
++	var wide := probe.x if one_block else size
++	var deep := mini(probe.y if one_block else size, lot.size.y - 2 * keeps)
++	if not one_block:
++		deep -= deep % 2
++	var least := lot.position.y + keeps
++	var most := lot.end.y - deep - keeps
++	var y := clampi(court.position.y, least, maxi(least, most))
++	if not one_block:
++		y -= (y - lot.position.y) % 2
++	court.position.y = maxi(y, least)
++	court.size = Vector2i(wide, deep)
++	if wide > size:
++		court.position.x = clampi(court.position.x, lot.position.x + 2, lot.end.x - wide - 2)
+ 	return court
+ 
+ ## A rect of `size` tiles somewhere inside `lot`, never touching its edge.
+@@ -1139,7 +1161,9 @@
+ 	if rng.randf() < 0.5:
+ 		return Rect2i(Vector2i(lot.position.x + offset, lot.position.y),
+ 				Vector2i(width, lot.size.y))
+-	return Rect2i(Vector2i(lot.position.x, lot.position.y + offset),
++	var across := clampi(offset, MIN_BUILDING_ROWS, maxi(MIN_BUILDING_ROWS, lot.size.y - width - MIN_BUILDING_ROWS))
++	across -= across % 2
++	return Rect2i(Vector2i(lot.position.x, lot.position.y + across),
+ 			Vector2i(lot.size.x, width))
+ 
+ ## An even integer rolled from `low` to `high` inclusive, both ends pulled inward to the nearest
+@@ -1208,7 +1232,7 @@
+ 	while again:
+ 		again = false
+ 		for i in pieces.size():
+-			if pieces[i].size.y >= MIN_BUILDING_ROWS:
++			if pieces[i].size.y >= mini(MIN_BUILDING_ROWS, _probe_court().z):
+ 				continue
+ 			if _join_one_row_piece(pieces, i):
+ 				again = true
+@@ -1235,7 +1259,7 @@
+ 				return true
+ 			var aligned_west := other.position.x == row.position.x and other.end.x > row.end.x
+ 			var aligned_east := other.end.x == row.end.x and other.position.x < row.position.x
+-			if not strip_only or not (aligned_west or aligned_east) or other.size.y < MIN_BUILDING_ROWS:
++			if not strip_only or not (aligned_west or aligned_east) or other.size.y < mini(MIN_BUILDING_ROWS, _probe_court().z):
+ 				continue
+ 			var strip := Rect2i(Vector2i(row.position.x, other.position.y), Vector2i(row.size.x, other.size.y))
+ 			var rest_x := other.position.x + row.size.x if aligned_west else other.position.x
+@@ -1278,7 +1302,11 @@
+ 	map.fill_rect(home, GameEnums.TileType.HOME)
+ 	map.lay_home(home)
+ 	map.record_home_block(block)
+-	block_rects[block] = _keep_nonempty(_subtract_all(block_rects[block], home))
++	var kept: Array[Rect2i] = []
++	for piece: Rect2i in _keep_nonempty(_subtract_all(block_rects[block], home)):
++		if piece.size.y >= MIN_BUILDING_ROWS:
++			kept.append(piece)
++	block_rects[block] = kept
+ 
+ # ----------------------------------------------------------- hard blockers ---
+ 
+@@ -1802,7 +1830,7 @@
+ 	# Grown *into* the street, never into the junction: the crossroads keeps its zebras and its
+ 	# lights, and what is walled is the road beyond it. A wall inside the junction would take the
+ 	# crossing with it, which is a pedestrian route that has nothing to do with this street.
+-	var into := CUL_DE_SAC_WALL_TILES - 1
++	var into := (CUL_DE_SAC_WALL_TILES if segment.horizontal else MIN_BUILDING_ROWS) - 1
+ 	var along := Vector2i.RIGHT if segment.horizontal else Vector2i.DOWN
+ 	if not at_a:
+ 		wall.position -= along * into
+@@ -1832,7 +1860,7 @@
+ 	# A piece the join pass could not join is a one-row building, and the seed moves on
+ 	# (`generate()`): a strip is not a building, and dropping it would leave solid tiles bare.
+ 	for lot in map.building_lots():
+-		if lot.size.y < MIN_BUILDING_ROWS:
++		if lot.size.y < mini(MIN_BUILDING_ROWS, _probe_court().z):
+ 			problems.append("building lot %s is %d row deep, a building has a wall row and a roof row"
+ 					% [lot, lot.size.y])
+ 			if not all_problems:

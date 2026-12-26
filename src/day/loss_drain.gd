@@ -1,6 +1,7 @@
 class_name LossDrain
 extends CanvasLayer
-## The colour a lost day's frozen frame loses while the beat on its cause runs (`LossHold`): a
+## The colour a lost day's frozen frame loses, while the beat on its cause runs (`LossHold`) and
+## then behind the loss's screen for as long as it is up (`Main`, one of these each): a
 ## full-screen rectangle drawn over the world and under the HUD whose shader reads the screen and
 ## mixes it toward grey (`assets/shaders/loss_drain.gdshader`), and darkens the corners (the
 ## vignette). **A drain, not a tint**: nothing is added to the picture, so every cue in it keeps its

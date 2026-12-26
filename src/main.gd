@@ -25,7 +25,8 @@ const PAUSE_SCREEN := preload("res://scenes/ui/pause_screen.tscn")
 const TITLE_SCREEN := preload("res://scenes/ui/title_screen.tscn")
 const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 
-## Every baked atlas page any day can draw, taken at boot and held for the life of the process.
+## Every baked atlas page an ordinary day can draw, taken at boot and held for the life of the process. A
+## page only one day draws is held for that day alone (`_hold_the_days_own_pages()`).
 ##
 ## *(PLAYTEST-109: "we probably could preload everything. or at least load everything needed for a
 ## day during the day brief. and everything that might always be needed at startup" · "don't
@@ -39,12 +40,26 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## taken beside it in `_hold_every_page_a_day_draws()`. **Nor is `interior`**, which no ordinary
 ## day enters a building to draw; the escape's own boot takes that one.
 ##
-## **`events` is the biggest page and is held like every other one.** It carries the whole
-## catalogue, the checkpoint kit and the finale's crater, and a day can stream any row in it into
-## reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
+## **`events`, `men`, `dogs` and `BarrierKit.PAGE` are held like every other one.** They carry the drawn things of the catalogue and
+## the finale's crater; the policeman, the guard and the robber; the dogs (the dog walker is out on every day); and the roadblocks and the checkpoint's
+## booths and boom. A day can stream any row drawn from them into reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
+##
+## **The five pages of the vehicles that park are held on every day**, about 4.4 MB of texture in all: the delivery and
+## moving vans come from day 1, the repair van and the ice cream truck from day 2, and each comes on every day after its
+## first. The backing truck (from day 3, 0.3 MB) and the burnt-out cars (from act II, 0.4 MB) are the two an early day
+## cannot draw, and letting them go there would save under a megabyte on two or three days of the run.
+##
+## **The crane's three pages are not in this list**, about 2 MB that only a day with a crane in a street draws. Which day that
+## is, is known only once its streets are shut, so `_start()` builds a day with a loading window open, and what stands in them
+## takes and gives back its own pages there.
 const RESIDENT_GROUPS: Array[StringName] = [
-	&"ui", &"stroller", &"buildings", &"street_kit", &"ground", &"decoration", &"crowd", &"events",
-	&"shadows",
+	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"city_edge", &"ground", &"decoration", &"crowd", &"park",
+	&"events", &"men", &"dogs", &"front_fire", &"shadows",
+	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van",
+	&"vehicle_backing_truck", &"vehicle_burnt_out_cars", &"vehicle_police_car", &"vehicle_fire_truck",
+	SidewalkFilling.PAGE, SiteCrew.PAGE, BarrierKit.PAGE, CarCrash.PAGE, SidewalkPeople.PAGE,
+	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
+	&"burst_water_main_paved_up", &"burst_water_main_still",
 ]
 ## What an ordinary day's boot holds on top of `RESIDENT_GROUPS`: nothing. Declared rather than
 ## written as a literal at the call site, because an untyped `[]` passed into an
@@ -54,6 +69,8 @@ const NO_FURTHER_GROUPS: Array[StringName] = []
 ## And what a boot into the escape holds on top of them: the building's pictures, which no day
 ## enters a building to draw.
 const ESCAPE_ONLY_GROUPS: Array[StringName] = [&"interior"]
+## And what one that opens in the building holds until she has walked out of it: the modelled rooms.
+const BUILDING_ONLY_GROUPS: Array[StringName] = [&"interior", BuildingRooms.GROUP]
 
 @onready var _status: Label = $CanvasLayer/Status
 @onready var _status_layer: CanvasLayer = $CanvasLayer
@@ -107,11 +124,13 @@ var _interior: InteriorScene
 ## a boot (`_simulation_builder()`), handed what every part is equipped with and what the
 ## developer's flags decide, and asked for the city's simulation and the building's.
 var _simulations: SimulationBuilder
+## The drawn view of this boot's screen (`_the_drawn_view()`), null until something is handed it.
+var _drawn_view: DrawnView = null
 ## The simulation standing in `_city` (`WorldSimulation`): the day's events, the crowd, the poster
 ## walls and the blackout. Stood with the city, by `_build_the_city()`; null before.
 var _city_simulation: WorldSimulation
 ## The simulation standing in the escape's building: its events — the fire, the masked man, the
-## mouse, the steam and the explosions outside — run by the day's own `EventManager` on the
+## rat, the steam and the explosions outside — run by the day's own `EventManager` on the
 ## building's map, from the building's own placements (`BuildingPlan`).
 var _building_simulation: WorldSimulation
 ## The seed the building's placements and its night are drawn from, once a boot
@@ -130,7 +149,13 @@ var _step_out: DoorStepOut
 ## `_open_her_door_for_the_day()` runs at every other start of a day at her door. Built when first
 ## needed, once the city's door stands (`_the_door_opening()`); null before.
 var _door_opening: DoorOpening
+## The sidewalk below her door, kept clear of the crowd until she has walked off it
+## (`_keep_the_crowd_off_her_doorstep()`); null before the first start of a day at her door.
+var _doorstep_hold: DoorstepHold = null
 var _resistance: ResistanceDirector
+## Where the hands of the officers who put up day 12's barrier are in their pictures, read with their page
+## (`_hold_the_days_own_pages()`); null before the first day that needs it.
+var _hand_places: HandPlaces = null
 ## The run log's owner for this boot — see `RunSession`. Built first in `_ready()`; null for a
 ## script-only `main` a test drives with no boot behind it.
 var _session: RunSession
@@ -153,32 +178,34 @@ var _halo: ExcitementHalo
 ## carries its line, the last slow frame's three largest costs, so a stutter caught on a phone shows
 ## as caught.
 var _frame_recorder: FrameRecorder
-## The torn posters' textures, composed from the baked page by the first city this boot builds and
-## handed to every day's city after it (`PosterArt`), so a city rebuilt daily does not compose them
-## again. Held here, not on the `Sitting`: a scene reload composes them once more.
-var _poster_art := PosterArt.new()
 ## The pointer controls, on their own layer for the same reason the danger edge is: they have to
 ## sit above the world they are drawn over. Built in `_ready()`, alongside `_touch_layer`.
 var _touch_controls: TouchControls
+## What brings the HUD, the pause button and the developer's readout in softly as a day begins.
+var _arrival: SoftArrival
 ## Built in `_ready()` for `_touch_controls` to live on — `_apply_orientation()` needs somewhere to
 ## rotate, the same reason it exists before the controls question used to be answered.
 var _touch_layer: CanvasLayer
 var _summary: DaySummaryScript
 var _pause: PauseScreen
-## The beat a lost day holds on its cause before the summary (`_show_the_day_over()`), while it
-## runs; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
+## The beat a lost day holds on its cause before the summary (`_show_the_day_over()`). **It is kept
+## after it has run out, until the next walk starts here** (`_hand_back_the_loss_view()`), since its
+## camera holds the framing behind the lost day's screen; null otherwise. Whether the beat runs is
+## `is_running()`'s answer, which focus loss asks (`_pause_on_focus_lost()`).
 var _loss_hold: LossHold
 ## The loss's sentence while the beat runs, turned with the other screens if the window turns mid-beat.
 var _loss_reason: LossReason
+## The grey the world stays in behind a loss's screen, or null while no such screen is up
+## (`_keep_the_world_grey_behind_a_loss()`).
+var _loss_screen_grey: LossDrain
+## Whether the screen-edge badges were up when the loss's screen took them down.
+var _edge_was_up_before_the_loss := false
 ## Day 1's opening shot (`OpeningShot`) while it runs, between the title's dismissal and the first
 ## step; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
 var _opening_shot: OpeningShot
 ## The morning fade from the title to the park (`MorningFade`) while the title is going to black;
 ## null before and after, when the fade only draws.
 var _morning_fade: MorningFade
-## The tutorial park's ground in world pixels while day 1's opening shot holds its squirrels in the
-## world (`EventManager.keep_live_within()`); empty otherwise.
-var _opening_shot_park := Rect2()
 ## Whether the window lost focus while the title went to black, the opening shot ran or her door held
 ## the start of the day, so the pause opens when play begins.
 var _focus_lost_in_the_shot := false
@@ -220,8 +247,14 @@ const FRAME_RECORDS_DIR := "user://frame-records"
 var _frame_records_dir := FRAME_RECORDS_DIR
 
 ## Where the maps this boot's cities are built on come from (`use_city_maps()`): asked with the
-## run's seed, it returns a map of its own. The generator, unless a suite hands another.
+## run's seed and the streets' layout (`_lattice`), it returns a map of its own. The generator, unless a
+## suite hands another.
 var _city_maps: Callable = CityGenerator.generate
+
+## **How this game's streets and blocks are laid out**, made once by `configure()` of the run's own sizes
+## (`RunConfig.city_sizes()`) under its ground rule (`RunConfig.ground_rule()`) and handed to everything that asks: the
+## maps this boot's cities are built on and the rows of the catalogue.
+var _lattice: StreetLattice = null
 
 ## What `_reload_the_scene()` calls in place of reloading the scene, set only by `use_reload()`. An
 ## empty `Callable`, the default, reloads normally.
@@ -303,10 +336,13 @@ class Worlds extends DayWorldSource:
 ## recipe's boot hands it the same run with the recipe on top.
 func configure(run_config: RunConfig) -> void:
 	config = run_config
+	if _lattice == null or _lattice.sizes().words() != config.city_sizes().words() \
+			or not _lattice.ground_rule().same_as(config.ground_rule()):
+		_lattice = StreetLattice.new(config.city_sizes(), config.ground_rule())
 	# Before anything is built from a catalogue row: every row as this run plays its chargers,
 	# built once here and handed to every reader of a row. A second configure() at the same
 	# timing (a recipe's boot) keeps the catalogue the first one built.
-	_rows = EventCatalogue.of_run(_rows, config.charger_timing())
+	_rows = EventCatalogue.of_run(_rows, config.charger_timing(), _lattice)
 	_escape_scene_requested = config.starts_in_the_escape()
 	_no_focus_pause = config.skips_the_focus_pause()
 	_touch_available = TouchInput.available(config)
@@ -349,7 +385,7 @@ func use_frame_records_dir(dir: String) -> void:
 	_frame_records_dir = dir
 
 ## Hands this boot where the maps its cities are built on come from, in place of the generator
-## (`CityGenerator.generate`): `source.call(seed)` returns a `CityMap` this boot owns from then
+## (`CityGenerator.generate`): `source.call(seed, lattice)` returns a `CityMap` this boot owns from then
 ## on, asked once for each city it builds (the day's and the escape's), since each is repainted and
 ## closed on its own. A suite hands a cache of generated cities (`tests/city_map_cache.gd`), so a
 ## boot does not generate the city its seed already generated in the same process. The run's
@@ -359,6 +395,8 @@ func use_city_maps(source: Callable) -> void:
 	_city_maps = source
 
 func _ready() -> void:
+	if config.settings_refusal() != "" and _refuse_the_settings():
+		return
 	# Before anything reads what the sitting kept: the run carried over, the title's answer, the
 	# save symbol a reload carried, the save itself.
 	_take_the_sitting()
@@ -388,12 +426,12 @@ func _ready() -> void:
 	_save.use_trace(_session.trace())
 	_sitting.atlas().use_trace_note(_session.trace().note)
 	_sitting.atlas().use_polygon_shadows(config.draws_shadows_as_polygons())
-	# Esc has to work even while the summary has the tree paused, so this node keeps running
-	# through a pause. Everything under it that *is* the game is put back to pausable as it is
-	# created — see `_pauses_with_the_game()`. A child left on the default INHERIT inherits
-	# ALWAYS from here, and then the pause does nothing to it: the summary sets
-	# `get_tree().paused` while the player walks, the crowd drives and the resistance deadline
-	# runs out behind a screen saying the day is over.
+	# Esc has to work even while a summary has the tree paused (a won day's or a won ending's),
+	# so this node keeps running through a pause. Everything under it that *is* the game is put
+	# back to pausable as it is created — see `_pauses_with_the_game()`. A child left on the
+	# default INHERIT inherits ALWAYS from here, and then the pause does nothing to it: the
+	# summary sets `get_tree().paused` while the player walks, the crowd drives and the
+	# resistance deadline runs out behind a screen saying the day is over.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# As early as this scene's own script can act — see `RigLock`'s own doc for why nothing earlier
 	# is reachable from GDScript at all.
@@ -451,9 +489,10 @@ func _ready() -> void:
 	# rule the moment exists for is satisfied here instead, at the one point in the sequence where
 	# nobody is watching a frame, and no ordinary day pays for those pictures.
 	if first.section_kind() == DaySpec.Section.NONE:
-		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_STARTUP, NO_FURTHER_GROUPS)
+		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_STARTUP, NO_FURTHER_GROUPS, false)
 	else:
-		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_ESCAPE, ESCAPE_ONLY_GROUPS)
+		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_ESCAPE, BUILDING_ONLY_GROUPS
+				if first.section_kind() == DaySpec.Section.BUILDING else ESCAPE_ONLY_GROUPS, true)
 	# A save whose day was under way when it was written loses that day, through the same code
 	# path an ordinary lost day takes — one nerve, the resistance given back, the same day again,
 	# and the last nerve doing exactly what it does there: a hard run ends, a normal one goes back
@@ -515,6 +554,7 @@ func _ready() -> void:
 		_pauses_with_the_game(_resistance)
 		_resistance.use_trace(_the_trace())
 		_resistance.use_atlas(_sitting.atlas())
+		_resistance.use_hand_places(_hand_places)
 		_resistance.use_bus(EventBus)
 		_resistance.use_frame_timing(_sitting.kept_frame_timing())
 		var events := _city_simulation.events()
@@ -530,6 +570,7 @@ func _ready() -> void:
 	_day = DayController.new()
 	_day.name = "Day"
 	_day.set_invincible(config.is_invincible())
+	_day.set_daylight_at_the_start(config.daylight())
 	add_child(_day)
 	_pauses_with_the_game(_day)
 	_day.setup(_run)
@@ -557,7 +598,7 @@ func _ready() -> void:
 	if walks_a_day and config.asks_for_a_frame_record():
 		_frame_recorder = FrameRecorder.new()
 		add_child(_frame_recorder)
-		_frame_recorder.setup(_flow.in_the_title, _event_source(), _crowd_now(),
+		_frame_recorder.setup(_flow.in_the_title, _in_the_opening_shot, _event_source(), _crowd_now(),
 				_city.ground_mode_in_force(), _player, _day,
 				_run, _sitting, _frame_records_dir)
 		_readout.watch_frames(_frame_recorder)
@@ -583,12 +624,12 @@ func _ready() -> void:
 		# pass.
 		_apply_orientation()
 	# `_player.reset_at()` above has just put her own camera exactly where the boot camera was
-	# standing in for it, so freeing it now hands the viewport's current camera straight to hers —
-	# see `_new_boot_camera()`'s own doc for why freeing is what does that.
+	# standing in for it, so retiring it now hands the viewport's current camera straight to hers —
+	# see `_new_boot_camera()`'s own doc.
 	_retire_the_boot_camera()
 
 	if config.asks_for_the_overview() and _city:
-		DevRig.make_overview_camera(self, _city.camera_bounds(Stroller.CAMERA_LOOK_AHEAD), get_viewport_rect().size)
+		DevRig.make_overview_camera(self, _city.camera_bounds(Tuning.CAMERA_LOOK_AHEAD), get_viewport_rect().size)
 	if walks_a_day:
 		_dev_rig.setup_follow_camera(self, config.follow_target(), config.zoom_override())
 	_add_trailer_rigs()
@@ -799,6 +840,12 @@ func _build_the_screens() -> void:
 	# above, so `_touch_controls` exists by now.
 	_pause.set_touch_controls(_touch_controls)
 
+	_arrival = SoftArrival.new()
+	add_child(_arrival)
+	_arrival.use(_hud.whole())
+	_arrival.use(_touch_controls)
+	_arrival.use(_status)
+
 	_connect_summary_and_pause_signals()
 
 	# Same reasoning, one screen further out. See `TitleScreen`.
@@ -875,7 +922,7 @@ func _add_trailer_rigs() -> void:
 	var seconds := config.zoom_out_seconds()
 	var bounds := Rect2()
 	if _city:
-		bounds = _city.camera_bounds(Stroller.CAMERA_LOOK_AHEAD)
+		bounds = _city.camera_bounds(Tuning.CAMERA_LOOK_AHEAD)
 	elif _interior:
 		bounds = _interior.camera_bounds()
 	if seconds > 0.0 and bounds.has_area():
@@ -900,8 +947,10 @@ func _make_player() -> Stroller:
 	var player: Stroller = STROLLER.instantiate()
 	player.use_atlas(_sitting.atlas())
 	player.draw_as_father(_run.header().parent_is_father())
+	player.step_at(config.step_rate())
 	# A screen draws her camera eased; a run with none, or one asked for it, looks from the tick's own place.
-	player.use_a_steady_camera(config.forces_steady_camera() or DisplayServer.get_name() == "headless")
+	player.use_a_steady_camera(config.forces_steady_camera() or config.is_headless())
+	player.use_lead_growth(config.lead_growth())
 	var baby := player.get_node("Baby") as Baby
 	baby.use_bus(EventBus)
 	baby.use_frame_timing(_sitting.kept_frame_timing())
@@ -922,7 +971,10 @@ func _build_the_city(dark_from_the_start := false) -> void:
 	# The tutorial's walks, each read once as a route from the ground the generator laid on the run's
 	# city and handed down in the city, which hands each day its own.
 	_city.use_tutorial_walks(TutorialWalks.on(map))
+	# The city takes the one page it holds for itself alone, what moves behind its windows, as it is built.
+	_sitting.atlas().open_loading_window(AtlasLibrary.MOMENT_ESCAPE if dark_from_the_start else AtlasLibrary.MOMENT_STARTUP)
 	_city.build(_rows, map)
+	_sitting.atlas().close_loading_window()
 	_city_simulation = _simulation_builder().in_the_city(_city, _city.map(), _city.navigator(),
 			_city.streets(), _city.traffic_signals(), _city.buildings(), _run, dark_from_the_start)
 
@@ -931,6 +983,10 @@ func _build_the_city(dark_from_the_start := false) -> void:
 ## (`ResistanceDirector.mark_on_offer()`).
 func _todays_mark() -> Vector2:
 	return _resistance.mark_on_offer() if _resistance else Vector2.INF
+
+## Whether the baby she carries is asleep, false before there is one.
+func _the_babys_sleep() -> bool:
+	return is_instance_valid(_baby) and _baby.is_asleep()
 
 ## **The boot's simulation builder**, made the first time a world needs one: equipped with this
 ## boot's trace, atlas and frame timing, the bus, the torn posters' textures, the drawn view of
@@ -945,8 +1001,9 @@ func _simulation_builder() -> SimulationBuilder:
 	# The thought bubble that hints at the chalk mark asks the resistance where today's mark is, and
 	# the resistance stands after the city's simulation: a narrow reader, read when it is asked.
 	_simulations.use_the_mark(_todays_mark)
-	_simulations.use_poster_art(_poster_art)
-	var drawn := DrawnView.on(self)
+	# The thought about the walk home asks whether the baby sleeps, of whichever one she carries then.
+	_simulations.use_the_babys_sleep(_the_babys_sleep)
+	var drawn := _the_drawn_view()
 	_simulations.use_the_drawn_view(drawn)
 	_simulations.use_the_crowds_screen(ScreenCrowdView.new(self, drawn),
 			FrameRecordTiming.new(_sitting.kept_frame_timing()))
@@ -959,6 +1016,13 @@ func _simulation_builder() -> SimulationBuilder:
 		_simulations.force_the_blackout()
 	return _simulations
 
+## The one drawn view of this boot's screen (`DrawnView`), made the first time something is handed it: the
+## events, the crowd and the city's own moving scenery ask the same object.
+func _the_drawn_view() -> DrawnView:
+	if _drawn_view == null:
+		_drawn_view = DrawnView.on(self)
+	return _drawn_view
+
 ## A city node in the tree, handed what decides how it draws and schedules its own ground and
 ## scenery before `build()` reads it.
 func _new_city() -> City:
@@ -966,6 +1030,7 @@ func _new_city() -> City:
 	city.equip(_the_trace(), _sitting.atlas(), _sitting.kept_frame_timing())
 	city.use_ground_recipe(_sitting.ground_recipe())
 	city.use_run(_run)
+	city.use_the_drawn_view(_the_drawn_view())
 	city.schedule_scenery(config.ground_mode() as SceneryGround.Mode,
 			config.plays_the_recipe_scripted())
 	city.leave_out(config.leaves_out_the_shadows())
@@ -981,7 +1046,7 @@ func _the_run_city() -> CityMap:
 	var authored := _flow.authored_map()
 	if authored:
 		return authored
-	return _city_maps.call(_run.header().run_seed())
+	return _city_maps.call(_run.header().run_seed(), _lattice)
 
 ## **The world `spec` is walked in, standing** (`DayWorldSource.stand()`, which `Worlds` answers
 ## through this): built the first time a section asks for it, and the world already standing on
@@ -1003,7 +1068,7 @@ func _the_run_city() -> CityMap:
 ## `InteriorScene` holds the black at full opacity from the moment she reaches the door, and
 ## `_start()` clears it once she has been put down on the street, so nothing of the city is seen
 ## being assembled. The building's own events stop rather than playing on to an empty map — the
-## vents, the window flashes and the masked man who comes up the shaft every few seconds would
+## vents, the window flashes and the masked man on the stairs would
 ## otherwise run for the rest of the sequence, unseen and in the log.
 ##
 ## The world answers what its walk is won at — on a walk home the map her front door is on, on a walk
@@ -1035,6 +1100,7 @@ func _the_world_of(spec: DaySpec) -> DayWorld:
 		_build_the_escape_city(spec)
 		if _interior:
 			_interior.put_the_pictures_away()
+			_sitting.atlas().stop_holding(BuildingRooms.GROUP)
 		_add_the_route_rig_in_the_city()
 	if _building_simulation:
 		_building_simulation.events().stand_down()
@@ -1140,10 +1206,11 @@ func _build_the_escape_building() -> void:
 	add_child(_interior)
 	_pauses_with_the_game(_interior)
 	_interior.build()
+	_interior.map().use_ground_rule(config.ground_rule())
 	_interior.exit_requested.connect(_day.reach_the_exit)
 
 	_player = _make_player()
-	_interior.arrived_through_a_door.connect(_player.reset_at)
+	_interior.arrived_through_a_door.connect(_player.come_out_of_a_door)
 	_player.use_carrying_rig()
 	_interior.add_entity(_player)
 	_player.set_camera_limits(_interior.camera_bounds())
@@ -1155,10 +1222,10 @@ func _build_the_escape_building() -> void:
 	_building_simulation = _simulation_builder().in_the_building(_interior, _interior.map(),
 			_interior.navigator(), _run)
 	_building_simulation.events().use_player(_player)
+	_interior.let_her_turn_back_while(_building_simulation.events().is_chased)
 	_building_simulation.events().use_view_focus(StrollerViewFocus.new(_player))
 	_hand_the_controls_cover_to_the_events()
 	_building_seed = _run.calendar().day_rng(_run.header().day(), "finale-interior").randi()
-	SteamGrates.lay(BuildingPlan.grates(_interior.map()), _interior, _sitting.atlas())
 	# The building shows what the city shows: the same badge, halo and debug view, reading its
 	# events as a day reads the city's — see `_event_source()`. The city's own build calls the same
 	# three again when she walks out, which points them at the street.
@@ -1238,7 +1305,7 @@ func _exit_point(exit_kind: int) -> Vector2:
 	return Vector2(spine.x, row.y)
 
 ## `--start-escape`'s raw word (`config.start_escape_at()`), mapped onto a building part's waypoint to
-## teleport to before the first frame — `"hallway_third"`, her own door, for every word this does
+## teleport to before the first frame — `"hallway_second"`, her own door, for every word this does
 ## not recognise, which covers both "not given" and a typo alike; `InteriorScene.part_world_
 ## position()` falls back the same way for a part name it does not recognise, so the two defaults
 ## agree without one calling the other. Kept here rather than in `DevFlags`, since mapping a word
@@ -1246,7 +1313,7 @@ func _exit_point(exit_kind: int) -> Vector2:
 ##
 ## `"city"` is the one answer that is not a part of the building: it boots section two on its own,
 ## with no building built at all, so a rig or a person can look at the finale's streets without
-## walking down three floors first. `_the_first_day()` is what reads it that way.
+## walking down the building first. `_the_first_day()` is what reads it that way.
 func _escape_start_part() -> String:
 	return _escape_part_for(config.start_escape_at())
 
@@ -1263,12 +1330,10 @@ static func _escape_part_for(raw: String) -> String:
 			return "lobby"
 		"basement":
 			return "basement"
-		"floor:2":
-			return "hallway_second"
 		"floor:1":
 			return "hallway_first"
 		_:
-			return "hallway_third"
+			return "hallway_second"
 
 ## `--route`'s walker (`RouteRig`, `src/dev/route_rig.gd`) on the city as it stands, started afresh
 ## by every `day_planned` from here on. `resistance` is null in the escape, which has no subquest.
@@ -1346,6 +1411,7 @@ func _finale_start_position() -> Vector2:
 func _connect_summary_and_pause_signals() -> void:
 	_summary.continued.connect(_on_summary_continued)
 	_summary.restart_requested.connect(_restart_run)
+	_summary.screen_changed.connect(_keep_the_world_grey_behind_a_loss)
 	_pause.quit_requested.connect(_quit)
 	_pause.restart_requested.connect(_restart_run)
 
@@ -1427,10 +1493,10 @@ func _open_the_title() -> void:
 		_city.process_mode = Node.PROCESS_MODE_ALWAYS
 		_player.process_mode = Node.PROCESS_MODE_PAUSABLE
 		_player.stand_aside()
-	_hud.visible = false
-	_edge_layer.visible = false
+	_hold_the_hud_back()
 	if _readout:
 		_readout.open_the_title()
+		_readout.stand_ready()
 	_title.open(again, _resume.is_empty(), not _resume.is_empty())
 
 ## The title screen has been pressed, which is also the start: hand the city back to the day it
@@ -1523,31 +1589,30 @@ func _begin_the_day() -> void:
 		_engage_the_day()
 
 ## The tutorial route day 1's opening shot follows, or null when there is no shot: a day that does
-## not open on one, a city with no route. The title's press asks it before the choice of
+## not open on one, a city with no route, a start the developer's `--spawn` has put away from her door, which the
+## shot ends at. The title's press asks it before the choice of
 ## controls is announced, and it holds on a resumed
 ## day 1 too, since a resumed day starts at her door at dawn as a fresh one does.
 func _the_opening_shot_route() -> TutorialRoute:
-	if not _flow.spec().opens_on_a_shot():
+	if not _flow.spec().opens_on_a_shot() or not _stands_at_her_door():
 		return null
 	return _city.streets().tutorial_route() if _city and _city.streets() else null
 
-## **Day 1's opening shot**, an experiment the player tries before it is kept (`OpeningShot`): the
+## **Day 1's opening shot** (`OpeningShot`): the
 ## view cuts to the tutorial park and comes back along `route` to her door, which opens for her to
-## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera, cars
-## are seated to be in view across the pan and kept coming (`Crowd.seat_cars_for_the_shot()`), and
-## the picture the shot ends on, grown by what a car covers before the hand-over, is held for new cars
+## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera, the streets it
+## comes to get their people before they are in view (`Crowd.seat_walkers_for_the_shot()`), cars
+## are seated to be in view all along the pan (`Crowd.seat_cars_for_the_shot()`), and
+## the picture the shot ends on, with the ground a car could drive to it from before the hand-over, is held for new cars
 ## from the first frame, in that order (the box measures what is out of sight from where it stands,
 ## so held before it moves the cars at her door would still be in sight), so none is near her door
 ## when the view comes back and none stands in it from when it comes into view
 ## (`Crowd.hold_new_cars_in()`); the whole city's hold takes over at the hand-over
-## (`_on_opening_shot_finished()`, then the car-free start's own). The park's squirrels are held in
-## the world for the shot's length (`EventManager.keep_live_within()`). A fresh run's shot is put up
-## under the morning fade (`_fade_from_the_title_to_the_park()`). The walking
-## line said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree
-## is paused.
-## **To take it out**, delete this function, the shot's branch of `_begin_the_day()`,
-## `_the_opening_shot_route()`, `_on_opening_shot_finished()`, and the focus-loss guard; nothing else
-## leans on it. The door's sequence stays (`DoorOpening`, `City.home_door()`, the swing and its pictures):
+## (`_on_opening_shot_finished()`, then the car-free start's own). What the day has on the way stands in the
+## picture as the camera passes, for show, and the day is not touched by it (`EventManager.show_along()`). A
+## fresh run's shot is put up under the morning fade (`_fade_from_the_title_to_the_park()`). The walking line
+## said at the title's choice waits whole behind the shot: no HUD line's clock runs while the tree is paused.
+## The door's sequence is not the shot's own (`DoorOpening`, `City.home_door()`, the swing and its pictures):
 ## every day's door is opened through it, and the shot only ends in it.
 ## **A resumed shot differs from a fresh one in one way**: the flow is already `WALKING` while it
 ## runs, so the events around her door are not restocked until she steps in.
@@ -1556,78 +1621,89 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 	# unpauses it as it is dismissed (`SummaryScreen.dismiss()`), so it is stopped again here.
 	get_tree().paused = true
 	print("[Main] opening shot begun")
-	var line := OpeningShot.line_for(route)
+	var line := OpeningShot.line_for(route, _lattice)
 	var crowd := _crowd_now()
 	var shot := OpeningShot.new()
 	shot.name = "OpeningShot"
 	_opening_shot = shot
 	add_child(shot)
+	shot.cut_short.connect(_on_the_shot_is_cut_to_her_door)
 	shot.finished.connect(_on_opening_shot_finished.bind(shot))
-	shot.closed.connect(shot.queue_free)
-	# Her camera looks at her, no look-ahead yet (`Stroller.reset_at()`), so the shot ends on her
-	# door's foot, centred on where she appears, and her view does not slide once she is shown.
-	shot.begin(_player.camera(), line, _the_door_opening())
+	shot.finished.connect(shot.queue_free)
+	# Her camera rests where play begins and she waits inside (`DoorStepOut.wait_behind()`), so the shot ends on the
+	# picture she walks out into, and nothing in it moves but her.
+	_have_her_wait_inside()
+	# The rest is counted from the picture's being whole, so a shot put up under the fade's black waits for it.
+	shot.begin(_player.camera(), line, _the_door_opening(),
+			MorningFadeClock.IN_SECONDS if is_instance_valid(_morning_fade) else 0.0)
 	# The park's ground and buildings are prepared before its first frame draws, over what the
 	# shot's camera shows (turned and clamped as it is), as the day's start does round her.
 	_city.prepare_scenery_in(CameraView.shown_by(shot.camera(), get_viewport_rect().size))
+	# What the day has on the way stands there as the camera passes, the park's squirrels from the first
+	# frame, until the hand-over (`_on_opening_shot_finished()`): her own distance leaves it out of the world.
+	# Before the crowd's people and cars are put down, so that none is put on the ground it takes.
+	var events := _event_source()
+	if events:
+		events.show_along(line, shot.camera_point_in)
 	if crowd:
 		# The box is on the park first, so the cars left at her door are out of sight, and the hold of
 		# her view's patch parks them at once rather than leaving them to drive on, unseen, in a box
 		# that has left them. Every other car drives the pan.
 		crowd.use_focus(shot.focus())
+		_keep_the_crowd_off_her_doorstep()
+		var walkers := RandomNumberGenerator.new()
+		walkers.seed = hash("opening_shot_walkers:%d" % _city.map().city_seed())
+		crowd.seat_walkers_for_the_shot(walkers)
 		var picture := CameraView.shown_by(_player.camera(), get_viewport_rect().size)
 		var pan_cars := RandomNumberGenerator.new()
 		pan_cars.seed = hash("opening_shot_cars:%d" % _city.map().city_seed())
-		crowd.seat_cars_for_the_shot(OpeningShot.PAN_CARS, pan_cars,
-				func(at: Vector2, velocity: Vector2, lead: float, unseen: bool) -> bool:
-					return shot.suits_a_car(at, velocity, lead, picture, unseen),
-				shot.camera_point_in, OpeningShot.CAR_SEATING_SPAN)
+		crowd.seat_cars_for_the_shot(shot.way_past_the_cars(picture), pan_cars)
 		shot.car_patch_changed.connect(crowd.hold_new_cars_in)
 		shot.keep_cars_off(picture)
-	# The park's squirrels sit in it from the shot's first frame, held in the world until the
-	# hand-over (`_on_opening_shot_finished()`): the park is in view only during the shot, and her own
-	# distance would leave them out of the world while it shows.
+
+## A press cut the shot to her door from somewhere on the way: everything that picture needs is put there with
+## the cut, which hides it. The cars in it go, the crowd's box, which goes with the shot's camera, has its
+## people on her street, and her ground and buildings are prepared before it is drawn: the way back had left the
+## scenery to the view it moved through, which a frame drawn first would show black.
+func _on_the_shot_is_cut_to_her_door() -> void:
 	var events := _event_source()
 	if events:
-		_opening_shot_park = _city.map().tile_rect_to_world(
-				ClosurePlanner.calm_area_rect(_city.map(), route.park_block()))
-		events.keep_live_within("squirrels", _opening_shot_park)
+		events.show_no_more()
+	var picture := CameraView.shown_by(_opening_shot.camera(), get_viewport_rect().size)
+	var crowd := _crowd_now()
+	if crowd:
+		crowd.park_cars_in(picture)
+		crowd.place_the_walkers_anew()
+	_city.prepare_scenery_in(picture)
 
-## The shot ran out or was skipped: her own camera has the view back, she steps out of her open
-## door, and play begins, which hands her to the crowd (`StrollerFocus` replaces the shot's focus).
-## The shot stays until her door has shut behind her (`OpeningShot.closed`), pausing with the game
-## from here, as the walk it is now part of does.
+## The shot ran out or was skipped: her own camera has the view back, showing what the shot's last frame
+## showed, and play begins, which hands her to the crowd (`StrollerFocus` replaces the shot's focus). The shot is
+## then done and freed.
 func _on_opening_shot_finished(shot: OpeningShot) -> void:
-	_pauses_with_the_game(shot)
-	_pauses_with_the_game(_door_opening)
 	if _opening_shot == shot:
 		_opening_shot = null
 	var events := _event_source()
-	if events and _opening_shot_park.has_area():
-		# Streaming is by her again: the group goes out of the world once she is beyond its radius,
-		# out of her view.
-		events.let_go_of_within("squirrels", _opening_shot_park)
-	_opening_shot_park = Rect2()
+	if events:
+		# What stood for the shot alone goes, all of it out of the view that is hers again; what stands
+		# round her door is the day's own and stays.
+		events.show_no_more()
 	_player.camera().reset_smoothing()
 	# The whole city's hold takes over the patch's before play begins: the cars out of sight are
 	# parked, the ones in view drive on and leave, and none comes in, as the car-free start holds
 	# them from here (`CarFreeStart`).
 	var crowd := _crowd_now()
 	if crowd:
-		# The view is cut to hers, so what stands in her picture, a skip's cars, is taken out with it:
-		# the cut is what hides it. A shot that ran its length has none there.
-		crowd.park_cars_in(CameraView.shown_by(_player.camera(), get_viewport_rect().size))
 		# The pan's own cars go with the shot, the ones just off her screen too: left in sight (the
 		# crowd's radius reaches past the screen) they would drive into her first picture.
 		crowd.let_go_of_the_shot_cars()
 		crowd.hold_new_cars()
-	# Her ground and buildings are prepared before the frame she is shown in draws, over what her
-	# camera shows: a skip cuts straight from the middle of the way back to her, and the shot's
-	# travel has left the scenery round her door to the view it moved through, which a frame drawn
-	# first would show black.
-	_city.prepare_scenery_in(CameraView.shown_by(_player.camera(), get_viewport_rect().size))
+		crowd.let_go_of_the_shot_walkers()
 	_engage_the_day()
 	_pause_if_the_window_was_left_while_waiting()
+
+## Whether day 1's opening shot is running.
+func _in_the_opening_shot() -> bool:
+	return is_instance_valid(_opening_shot) and _opening_shot.is_running()
 
 ## The window lost focus while the shot ran or her door held the start of the day: the pause it would
 ## have opened opens now that play has begun, as it does for a day whose window is left.
@@ -1656,11 +1732,10 @@ func _show_the_resume_gate() -> void:
 		return
 	_flow.open_brief()
 	# The second of the two moments a page may load in, open for as long as the brief is up and
-	# shut again by the continue that dismisses it (`_on_summary_continued()`). **Nothing loads
-	# here today** — the boot above already holds every group a day draws — and it is opened
-	# anyway because this is the screen a page the boot could not have known about belongs behind:
-	# a group whose membership depends on the day would be acquired between these two lines.
+	# shut again by the continue that dismisses it (`_on_summary_continued()`): the boot holds every
+	# group an ordinary day draws, and a page only this day draws loads behind this screen.
 	_sitting.atlas().open_loading_window(AtlasLibrary.MOMENT_DAY_BRIEF)
+	_hold_the_days_own_pages()
 	_summary.show_summary(SummaryModel.brief_for(_run, _resume_gate_note(), _flow.spec().title()),
 			_flow.mode())
 
@@ -1694,12 +1769,18 @@ func _resume_gate_note() -> String:
 ## known to have lost its stretch of the run's total time (`RunFacts.total_time_is_short()`).
 func _engage_the_day() -> void:
 	_flow.engage()
+	_everybody_pauses_with_the_game_again()
 	_player.step_back_in()
+	# Where she stands above her doorstep the ground is given back here, before anything of the day asks for a way
+	# to her home, which leads over it.
+	if _doorstep_hold:
+		_doorstep_hold.watch_her(_player.global_position)
 	_hand_the_streets_her()
 	if _city:
 		_pauses_with_the_game(_city)
 	_hud.visible = true
 	_edge_layer.visible = true
+	_arrival.come_in()
 	if _readout:
 		_readout.show_for_the_walk()
 	if is_inside_tree():
@@ -1708,6 +1789,7 @@ func _engage_the_day() -> void:
 	# unpaused: a press that ends the opening shot can land after the controls' own step has run.
 	if _touch_controls:
 		_touch_controls.match_the_pause()
+		_touch_controls.walk_with_the_held_finger()
 	if _flow.spec().title() != "":
 		_hud.say_once(_flow.spec().title())
 	if _flow.spec().is_saved_as_under_way():
@@ -1715,11 +1797,21 @@ func _engage_the_day() -> void:
 	elif _flow.spec().section_kind() != DaySpec.Section.NONE:
 		_save_now(false, true)
 
+## The day has not begun: the HUD, the pause button and the readout stand transparent until it does
+## (`SoftArrival`). The HUD and the readout are drawn all the same, so that the day's first frame draws no text for
+## the first time (the pause button is hidden while the tree is paused and is first drawn as play begins); the
+## badges at the screen's edge are off.
+func _hold_the_hud_back() -> void:
+	_hud.visible = true
+	_arrival.hold_back()
+	_edge_layer.visible = false
+
 ## **Her door opens as a day that starts at it begins, and she steps out of it** (`DoorOpening`;
-## inbox #2153 in misty-llama: "no, the door opening should happen every day."): she stands aside
-## with the view on the spot just below the door, the game waits, the door opens and stands open for
-## `DoorOpening.OPEN_SECONDS`, and then she is shown, the day begins
-## (`_on_she_steps_out_of_her_door()`) and the door shuts behind her. Day 1's opening shot ends in the
+## inbox #2153 in misty-llama: "no, the door opening should happen every day."): she waits inside
+## with the view on the spot play begins on, the game waits, the door opens and stands open for
+## `DoorOpening.OPEN_SECONDS`, she walks out of it, it shuts once nothing of her is drawn over it, and once she is where
+## play begins the day begins
+## (`_on_she_steps_out_of_her_door()`). Day 1's opening shot ends in the
 ## same sequence (`OpeningShot`), so this is every other start at her door: the next day after a
 ## day's end, a resumed day's brief continued, a checkpoint carried on. **True when it took the start**,
 ## and the day is engaged when she steps out; false leaves it to the caller, for a start that is not
@@ -1735,32 +1827,68 @@ func _open_her_door_for_the_day() -> bool:
 	# `_engage_the_day()` makes the city pause with the game again.
 	_city.process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
-	_player.process_mode = Node.PROCESS_MODE_PAUSABLE
-	_player.stand_aside()
-	_hud.visible = false
-	_edge_layer.visible = false
+	_hold_the_hud_back()
+	_have_her_wait_inside()
+	_keep_the_crowd_off_her_doorstep()
 	if not opening.stepped_out.is_connected(_on_she_steps_out_of_her_door):
 		opening.stepped_out.connect(_on_she_steps_out_of_her_door, CONNECT_ONE_SHOT)
 	opening.begin()
 	return true
 
 ## Her street door's sequence, made when first needed from the city's own door, and kept running
-## while the tree is paused (its open beat runs behind the day's pause;
-## `_on_she_steps_out_of_her_door()` and `_on_opening_shot_finished()` let it pause with the game once
-## she is out). Null when the city has no door to open.
+## while the tree is paused: its open beat runs behind the day's pause, and a pause that opens as she
+## steps out does not hold the door open behind her. Null when the city has no door to open.
 func _the_door_opening() -> DoorOpening:
 	if _door_opening == null:
 		_door_opening = DoorOpening.new()
 		_door_opening.name = "DoorOpening"
 		add_child(_door_opening)
 		_door_opening.use_the_door(_city.home_door())
-	_door_opening.process_mode = Node.PROCESS_MODE_ALWAYS
+		_door_opening.use_the_walk(_step_out)
+		_door_opening.use_her(_player)
+		_door_opening.process_mode = Node.PROCESS_MODE_ALWAYS
 	return _door_opening
 
-## The door's open beat is over: she is shown and the day begins, with the door still open and shutting
-## behind her as she walks on.
+## **She waits inside her home for her door to open** (`DoorStepOut.wait_behind()`), out of the world, her view at
+## rest on the spot she will walk to: on a day that walks a tutorial route (days 1 and 2,
+## `DaySpec.walks_the_tutorial()`) the sidewalk, facing the way the route goes, and on every other day the
+## spot before her door the day was planned from, facing south. She and her walk run while the tree is
+## paused, and the baby, who is a child of hers, does not, so that no meter moves before the day does.
+func _have_her_wait_inside() -> void:
+	var map := _city.map()
+	var to := map.stepping_out_position()
+	var facing := Vector2.DOWN
+	var route: TutorialRoute = _city.streets().tutorial_route() \
+			if _flow.spec().walks_the_tutorial() and _city.streets() else null
+	if route != null:
+		to.y = map.doorstep_world_position().y
+		facing = route.facing_from(map.doorstep_world_position())
+	_the_door_opening()
+	if _touch_controls:
+		_touch_controls.wait_at_her_door()
+	_player.stand_aside()
+	_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	_baby.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_step_out.process_mode = Node.PROCESS_MODE_ALWAYS
+	_city_simulation.get_ready_for_her()
+	_step_out.wait_behind(_player, _city.home_door().doorway(), to, facing)
+
+## The day begins: a real pause stops her, her baby and a walk out of her door again.
+func _everybody_pauses_with_the_game_again() -> void:
+	_player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_baby.process_mode = Node.PROCESS_MODE_INHERIT
+	if _step_out:
+		_step_out.process_mode = Node.PROCESS_MODE_PAUSABLE
+
+## Nobody walks where she comes out, nor into her while she stands there: the crowd goes round the sidewalk below
+## her door until she has walked off it (`DoorstepHold`, told of her as play begins and by every tick of it).
+func _keep_the_crowd_off_her_doorstep() -> void:
+	if _doorstep_hold:
+		_doorstep_hold.give_back()
+	_doorstep_hold = DoorstepHold.new(_city.map(), _city.map().doorstep_tiles())
+
+## She has walked out of her door and stands where play begins: the day begins.
 func _on_she_steps_out_of_her_door() -> void:
-	_pauses_with_the_game(_door_opening)
 	_engage_the_day()
 	_pause_if_the_window_was_left_while_waiting()
 
@@ -1771,7 +1899,7 @@ func _stands_at_her_door() -> bool:
 	return _city != null and _city.home_door() != null \
 			and _player.global_position.distance_to(_city.map().stepping_out_position()) <= 1.0
 
-## **The game walks her out of her door** on a day that walks a tutorial route (days 1 and 2,
+## **The game walks her down from her door in the running day, for a start that has no door sequence** (a rig's), on a day that walks a tutorial route (days 1 and 2,
 ## `DaySpec.walks_the_tutorial()`) when she stands where her door puts her
 ## (`CityMap.stepping_out_position()`; the developer's `--spawn` starts her elsewhere and she is
 ## left there): down onto the sidewalk, turned to the way the route goes, before the first press is
@@ -1893,12 +2021,11 @@ func _world_now() -> Node2D:
 ## included, until the title is drawn. On a first boot the window still has the project's
 ## 1280x720 box, which the same call swaps before the first frame.
 ##
-## **Freeing it is what hands the viewport's current camera to the player's own.** A `Camera2D`
-## that exits the tree while it is the viewport's current one looks for another enabled camera on
-## the same canvas and makes that one current in its place, and the stroller's own `Camera2D`
-## (`scenes/player/stroller.tscn`) — sitting dormant since it entered the tree while this one was
-## already current — is the only other camera the boot ever has in the tree by then.
-## `_retire_the_boot_camera()` is that free, and forgets it for `_apply_orientation()` too.
+## **Retiring it is what hands the viewport's current camera to the player's own**
+## (`CameraHandover.retire()`): the stroller's own `Camera2D` (`scenes/player/stroller.tscn`),
+## sitting dormant since it entered the tree while this one was already current, is the only other
+## camera the boot ever has in the tree by then. `_retire_the_boot_camera()` is that hand-over, and
+## forgets this one for `_apply_orientation()` too.
 func _new_boot_camera(ground: Vector2) -> Camera2D:
 	var camera := Camera2D.new()
 	camera.name = "BootCamera"
@@ -1918,11 +2045,11 @@ func _new_boot_camera(ground: Vector2) -> Camera2D:
 	camera.make_current()
 	return camera
 
-## Frees the boot camera once her own stands where it stood — see `_new_boot_camera()` for why
-## freeing is what hands the view over — and forgets it, so `_apply_orientation()` stops turning a
-## camera that is gone.
+## Retires the boot camera once her own stands where it stood, handing her camera the view
+## (`CameraHandover`, and `_new_boot_camera()` for why hers is the one), and forgets it, so
+## `_apply_orientation()` stops turning a camera that is gone.
 func _retire_the_boot_camera() -> void:
-	_boot_camera.free()
+	CameraHandover.retire(_boot_camera)
 	_boot_camera = null
 	if _player:
 		var camera: Camera2D = _player.get_node("Camera2D")
@@ -1931,6 +2058,27 @@ func _retire_the_boot_camera() -> void:
 		camera.force_update_scroll()
 		camera.reset_smoothing()
 		camera.force_update_scroll()
+
+## Holds the pages that only the run's day draws (`ResistanceHappenings.pages_of()`) and lets go of those of
+## another day, and the garbage's (`TrashKit.is_out_on()`), inside the loading window that is open: the boot's, a resumed day's brief's, or the one at the
+## end of the day before. The table of the officers' hands is read with their page and handed to the resistance,
+## so the touch that sends for them reads nothing.
+func _hold_the_days_own_pages() -> void:
+	var atlas := _sitting.atlas()
+	var today := ResistanceHappenings.pages_of(_run.header().day())
+	for group in ResistanceHappenings.every_days_pages():
+		if group in today:
+			atlas.hold_for_the_process(group)
+		else:
+			atlas.stop_holding(group)
+	if TrashKit.is_out_on(_run.header().day()):
+		atlas.hold_for_the_process(TrashKit.ATLAS_GROUP)
+	else:
+		atlas.stop_holding(TrashKit.ATLAS_GROUP)
+	if CarriedPoles.ATLAS_GROUP in today and _hand_places == null:
+		_hand_places = HandPlaces.new()
+	if _resistance:
+		_resistance.use_hand_places(_hand_places)
 
 ## Takes every baked page this boot will ever need, inside a named loading window, and holds it
 ## for the life of the process. *(PLAYTEST-109: "we cannot start loading something in the frame we
@@ -1945,11 +2093,11 @@ func _retire_the_boot_camera() -> void:
 ##
 ## **The parent is known by now on every path**, which is why it is taken here rather than in a
 ## first day brief: `RunState.start_run()` rolls it (`_ready()`, a few lines above the call) and
-## a resumed run reads it off the save in the same place, both before the city is built. The other
-## parent's page is dropped rather than left held, because the held restart (`_restart_run()`)
-## reloads the scene into the same process and rerolls the choice — without this, one process that
-## restarted once would be holding both.
-func _hold_every_page_a_day_draws(moment: StringName, also: Array[StringName]) -> void:
+## a resumed run reads it off the save in the same place, both before the city is built. They have
+## one page pushing the stroller and one `carrying` the baby, which the escape alone draws, and the boot holds the one it
+## draws. The three other pages a parent has are dropped rather than left held, because the held restart
+## (`_restart_run()`) and the escape reload the scene into the same process, and without this it would hold two.
+func _hold_every_page_a_day_draws(moment: StringName, also: Array[StringName], carrying: bool) -> void:
 	var elapsed := Time.get_ticks_msec()
 	var atlas := _sitting.atlas()
 	atlas.claim_the_loading_moments(moment)
@@ -1957,13 +2105,21 @@ func _hold_every_page_a_day_draws(moment: StringName, also: Array[StringName]) -
 		atlas.hold_for_the_process(group)
 	for group in also:
 		atlas.hold_for_the_process(group)
-	atlas.stop_holding(Stroller.parent_atlas(not _run.header().parent_is_father()))
-	atlas.hold_for_the_process(Stroller.parent_atlas(_run.header().parent_is_father()))
+	var parent := Stroller.parent_atlas(_run.header().parent_is_father(), carrying)
+	for page in Stroller.every_parent_atlas():
+		if page != parent:
+			atlas.stop_holding(page)
+	atlas.hold_for_the_process(parent)
+	_hold_the_days_own_pages()
 	atlas.close_loading_window()
 	# Beside "city generated in N ms" for the same reason that one is printed: a reader working
 	# out where a boot went belongs next to the other numbers.
+	# The resident pages, what this boot takes on top, the run's parent and the day's own.
+	var pages := RESIDENT_GROUPS.size() + also.size() + 1 \
+			+ ResistanceHappenings.pages_of(_run.header().day()).size() \
+			+ int(TrashKit.is_out_on(_run.header().day()))
 	print("[Main] %d atlas pages held from %s in %d ms"
-			% [RESIDENT_GROUPS.size() + also.size() + 1, moment, Time.get_ticks_msec() - elapsed])
+			% [pages, moment, Time.get_ticks_msec() - elapsed])
 
 ## Hands the loading moments back, so a scene reload — the held restart — boots into a fresh
 ## claim rather than into this instance's closed window. The residency itself is deliberately not
@@ -1974,15 +2130,19 @@ func _exit_tree() -> void:
 	if _sitting:
 		_sitting.atlas().release_the_loading_moments()
 
-## Gets the Compatibility renderer to compile the halo, shoreline and lost-day grey shader programs
+## Gets the Compatibility renderer to compile the halo, shoreline, sea wall and lost-day grey shader programs
 ## before their first real drawings. **Godot 4.7 has no precompile call for this renderer** — `RenderingServer`'s own
 ## pipeline cache is a Forward+/Mobile (RenderingDevice) feature, and the engine's own proposal
 ## tracker still carries "Add shader precompilation to the Compatibility rendering method" as an
-## open request — so the only lever left is a real draw call. Three throwaway `Node2D`s draw the
-## halo material, the lost-day grey and the south water's lines (`SouthWaterTile.lines_material()`, the material its
-## tile draws with), then are freed after the frame reaches the renderer. Their shader outputs are
-## transparent (the water's draws a transparent colour its shader multiplies in), so the boot
-## cannot flash either probe even though both sit inside the visible canvas.
+## open request — so the only lever left is a real draw call. Throwaway `Node2D`s draw the
+## halo material, the lost-day grey, the south water's lines (`SouthWaterTile.lines_material()`, the material its
+## tile draws with), the doorway she comes out through, the colors of a picture held by number
+## (`AtlasLibrary.warm_material()`, the burst water main's) and a lit street lamp's two (`LampShine.warm_materials()`, which every lamp shares), then
+## are freed after the frame reaches the renderer. Their shader outputs are
+## transparent (all but the halo's and the grey's draw a transparent colour), so the boot
+## cannot flash any probe even though all sit inside the visible canvas. The sea wall's shaders
+## (`SeaWallSplash.warm_materials()`) write their own opacity whatever they are drawn in, so they draw into a
+## small viewport of their own, which nothing shows.
 ##
 ## **At `ground`, not off in the distance.** A canvas item outside the camera's visible rect is
 ## culled before it reaches the renderer — see M139, "one atlas for the crowd", on why an
@@ -2019,6 +2179,19 @@ func _warm_the_canvas_shaders(ground: Vector2) -> void:
 	_pauses_with_the_game(water_probe)
 	water_probe.queue_redraw()
 
+	var wall_probe := SubViewport.new()
+	wall_probe.name = "SeaWallWarm"
+	wall_probe.size = Vector2i(2, 2)
+	wall_probe.gui_disable_input = true
+	wall_probe.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for drawing in SeaWallSplash.warm_materials():
+		var cover := ColorRect.new()
+		cover.size = Vector2(wall_probe.size)
+		cover.material = drawing
+		wall_probe.add_child(cover)
+	add_child(wall_probe)
+	_pauses_with_the_game(wall_probe)
+
 	# The grey a lost day's beat reads the screen with: it draws the pixel under it as it is.
 	var grey_probe := Node2D.new()
 	grey_probe.name = "GreyWarm"
@@ -2029,11 +2202,30 @@ func _warm_the_canvas_shaders(ground: Vector2) -> void:
 	add_child(grey_probe)
 	_pauses_with_the_game(grey_probe)
 	grey_probe.queue_redraw()
+
+	var lamp_probes: Array[Node2D] = []
+	# The lamps' lights, the doorway she comes out of her home through, and the colors of a picture held by number.
+	var shone: Array[Material] = [Stroller.doorway_material(), AtlasLibrary.warm_material()]
+	shone.append_array(LampShine.warm_materials())
+	for shining in shone:
+		var lamp_probe := Node2D.new()
+		lamp_probe.name = "LampWarm%d" % lamp_probes.size()
+		lamp_probe.global_position = ground
+		lamp_probe.material = shining
+		lamp_probe.draw.connect(func() -> void:
+			lamp_probe.draw_rect(Rect2(Vector2.ZERO, Vector2.ONE), Color.TRANSPARENT))
+		add_child(lamp_probe)
+		_pauses_with_the_game(lamp_probe)
+		lamp_probe.queue_redraw()
+		lamp_probes.append(lamp_probe)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	halo_probe.queue_free()
 	water_probe.queue_free()
+	wall_probe.queue_free()
 	grey_probe.queue_free()
+	for lamp_probe in lamp_probes:
+		lamp_probe.queue_free()
 
 ## The developer's furniture over the run — see `DebugReadout`, which is handed the run's
 ## configuration, the readout's label and layer from this scene, the run, the session its snapshots
@@ -2192,8 +2384,9 @@ func _apply_orientation() -> void:
 		return
 	_rotated = rotate
 	ScreenOrientation.apply_to_camera(_player.camera(), rotate)
-	if _loss_hold and _loss_hold.is_running():
-		# The beat's own camera draws the world meanwhile: turned and framed for the new shape.
+	if _loss_hold:
+		# The beat's own camera draws the world, through the beat and behind the screen after it:
+		# turned and framed for the new shape.
 		_loss_hold.turn(_player.camera(), Vector2(ScreenOrientation.content_scale_size(rotate)))
 	_touch_controls.use_rotated(rotate)
 	# `_edge` (the screen-edge badge) is built with the first world the boot builds — see
@@ -2233,9 +2426,17 @@ func _pauses_with_the_game(node: Node) -> void:
 ## carries and what the next boot reads, is written here, the one place every walk of every boot
 ## passes through. **The clock runs from here**: every screen that can stand in front of the walk
 ## pauses the tree, and the day's clock pauses with it. Whatever screen comes next is the caller's.
+##
+## **A day is built with a loading window open.** Its streets are shut as it is built, and what only today's streets draw (the
+## crane) reads its page then, at the boot or between two days, before a frame of the day is walked.
 func _start(spec: DaySpec, restarted := false) -> bool:
+	# Before she is put down, so it is her camera that the start sets on her.
+	_hand_back_the_loss_view()
 	_facts.set_escape_section(spec.section_kind())
+	if spec.section_kind() == DaySpec.Section.NONE:
+		_sitting.atlas().open_loading_window(AtlasLibrary.MOMENT_STARTUP if _first_day else AtlasLibrary.MOMENT_DAY_BRIEF)
 	var errors := _flow.start(_new_director(), spec, restarted)
+	_sitting.atlas().close_loading_window()
 	_first_day = false
 	if not errors.is_empty():
 		_scene_failed(errors)
@@ -2385,6 +2586,9 @@ func _on_day_finished(result: GameEnums.DayResult) -> void:
 func _show_the_day_over(end: DayEnd, section_title := "") -> void:
 	# Worked out once: the beat's sentence and the screen are the same model's.
 	var model := SummaryModel.day_over(_run, end, section_title)
+	# A day ended again under its own screen, as only a suite ends one, would otherwise leave the
+	# earlier beat's camera holding the view.
+	_hand_back_the_loss_view()
 	if end.shows_its_cause() and is_inside_tree() and _player:
 		var hold := LossHold.new()
 		hold.name = "LossHold"
@@ -2402,10 +2606,43 @@ func _show_the_day_over(end: DayEnd, section_title := "") -> void:
 			hold.hold_on_her(_player.camera(), _player.global_position, get_viewport_rect().size,
 					focus, reason, reason.bottom())
 		await hold.finished
-		_loss_hold = null
 		_loss_reason = null
-		hold.queue_free()
 	_summary.show_summary(model, _flow.mode())
+
+## **A lost day's framing stays behind its screen** (`LossHold`'s camera holds the view), and goes
+## here, when the next walk starts on this boot: her camera takes the view back and follows her. A
+## screen that ends in a scene reload needs none of this, the beat being freed with this node.
+func _hand_back_the_loss_view() -> void:
+	if _loss_hold:
+		_loss_hold.hand_the_view_back()
+		_loss_hold.queue_free()
+		_loss_hold = null
+
+## **The world is grey for as long as a loss's screen is up** (`DaySummary.shows_a_loss()`: a lost
+## day, a lost section of the escape, `GAME OVER`), with a `LossDrain` of its own that goes up as the
+## screen does, in the same call the beat ends in, so no frame in colour comes between them. It
+## follows the screen rather than the beat, so every way to another screen or to the walk gives the
+## colour back, the ending that follows a last nerve keeps it, and a `GAME OVER` reached with no beat
+## has it too. A scene reload (the restart, a normal run back at its checkpoint) frees it with this
+## node. The screen's panel and the HUD are on layers above it and keep their colour; the cause's own
+## picture and the corners' vignette are the beat's and end with it. The screen-edge badges, which are
+## a layer above the grey and are down through the beat, stay down as long as it does.
+func _keep_the_world_grey_behind_a_loss() -> void:
+	var wanted := _summary.shows_a_loss()
+	if wanted == (_loss_screen_grey != null):
+		return
+	if wanted:
+		_loss_screen_grey = LossDrain.new()
+		_loss_screen_grey.drain_to(1.0)
+		add_child(_loss_screen_grey)
+		if _edge_layer:
+			_edge_was_up_before_the_loss = _edge_layer.visible
+			_edge_layer.visible = false
+	else:
+		_loss_screen_grey.free()
+		_loss_screen_grey = null
+		if _edge_layer:
+			_edge_layer.visible = _edge_was_up_before_the_loss
 
 ## What the beat on a lost day marks and takes away: every source in the world, and the one behind
 ## `end`'s cause among them (none when no one thing caused it).
@@ -2505,7 +2742,7 @@ func _walk_out_of_the_city(end: DayEnd) -> void:
 	_baby.process_mode = Node.PROCESS_MODE_PAUSABLE
 	var threshold: Vector2 = _day.spec().exit_points()[end.exit_taken()]
 	_walk_in.arrived.connect(_on_walked_in.bind(end), CONNECT_ONE_SHOT)
-	_walk_in.begin(_player, end.exit_taken(), threshold)
+	_walk_in.begin(_player, end.exit_taken(), threshold, _day.spec().exit_row_px())
 
 ## She is in the tunnel or across the bridge: the world is handed back to the pause and the
 ## epilogue comes up over it.
@@ -2549,6 +2786,12 @@ func _on_summary_continued(raised_in: int) -> void:
 			_start(_flow.spec(), true)
 			_show_the_section_brief()
 		RunFlow.Step.NEXT_DAY:
+			# The end of a day is a loading moment too, its screen still up: what the next day alone draws is
+			# read here and the last day's let go, since no brief stands between the two.
+			var atlas := _sitting.atlas()
+			atlas.open_loading_window(AtlasLibrary.MOMENT_DAY_BRIEF)
+			_hold_the_days_own_pages()
+			atlas.close_loading_window()
 			_summary.dismiss()
 			_start(_day_spec(config, _run.header().day()))
 			# No gate stands between one day's own end-of-day message and the next day's dawn, so
@@ -2755,6 +2998,8 @@ func _physics_process(delta: float) -> void:
 			and _day.is_running() \
 			and not _tree_is_paused():
 		_run.header().count_a_play_tick()
+		if _doorstep_hold:
+			_doorstep_hold.watch_her(_player.global_position)
 		# The resistance first, as the tree order always had it (`Resistance` is added before `Day`):
 		# the tick a day ends on does not tick the resistance once more after the end.
 		if _resistance:
@@ -2833,22 +3078,21 @@ func _somebody_is_playing() -> bool:
 ## every frame of every day, so the pause screen never opens at all, and both a green suite and a
 ## screenshot pass it: nothing in either presses a key. `--press` is how a rig can.
 ##
-## It opens **over** the summary too. Two things fighting over `get_tree().paused` is how a pause
-## stops meaning anything, which is an argument for care rather than for refusing — `PauseScreen`
-## puts back the paused state it found rather than setting `false`, so the two compose. Somebody who
-## has just lost a day and wants out of the game should not have to find the one screen where the
-## key works.
-## It does **not** open over the title screen, which is the one screen with nothing behind it to
-## pause: the game has not started, `Esc` would stop a stopped tree, and the way out of the title is
-## the two keys it already offers. See `TitleScreen`.
+## **It does nothing over a loss's screen**: a lost day's, a lost section of the escape's, which
+## is the same screen, and `GAME OVER`, the ending of a run lost. The key is taken and opens
+## nothing (tall-goose #2484), and the restart is on the screen itself. Which screens those are
+## is asked of the screen (`DaySummary.shows_a_loss()`). It opens **over** a won day's summary
+## and over a won run's ending; `PauseScreen` puts back the paused state it found rather than
+## setting `false`, so the two pauses compose. It does **not** open over the title screen, which
+## is the one screen with nothing behind it to pause: the game has not started, `Esc` would stop
+## a stopped tree, and the way out of the title is the two keys it already offers. See
+## `TitleScreen`.
 ##
-## **The escape's brief and its epilogue are the one exception to "opens over the summary too".**
+## **Nor does it open over the escape's brief or its epilogue.**
 ## Each stands between her and something that has not started yet — a section's walk, or the title
 ## behind the epilogue's own continue — so a second screen stacked over either reads as answering a
-## question nobody asked, the same reason focus loss never opens over any `_summary` at all. A lost
-## section's outcome screen is not among them: it is the day's own screen, and Esc opens over it as
-## it does over a lost day's (minty-lemur #785, nothing should be different). Asked of the day being
-## walked (`_flow.spec()`), so the guard never reaches a day's own summary.
+## question nobody asked, the same reason focus loss never opens over any `_summary` at all. Asked
+## of the day being walked (`_flow.spec()`), so this guard never reaches a day's own summary.
 ##
 ## A rig's run never reaches this with a real key: `RigLock` marks every real event handled in the
 ## `_input` phase, ahead of this one. The debug keys are `DebugReadout`'s own.
@@ -2861,8 +3105,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _pause.is_open() or _title.is_open() or _walk_in.is_walking():
 		return
-	# The escape's own guard — see this function's own doc, "The escape's brief and its epilogue
-	# are the one exception": a section's brief up, whichever way it came, or the epilogue.
+	# Over a loss's screen Esc is taken and does nothing.
+	if _summary and _summary.shows_a_loss():
+		get_viewport().set_input_as_handled()
+		return
+	# The escape's own guard — see this function's own doc: a section's brief up, whichever way it
+	# came, or the epilogue.
 	if _flow.escape_screen_waits() and _summary and _summary.is_showing():
 		return
 	# Nor over the beat a lost day holds, which nothing skips and nothing pauses: Esc is taken and
@@ -2870,7 +3118,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _loss_hold and _loss_hold.is_running():
 		get_viewport().set_input_as_handled()
 		return
-	# Nor over the beat her door holds the start of a day for, which is half a second: Esc is taken.
+	# Nor over the time her door holds the start of a day for, its open beat and her walk out: Esc is taken.
 	if _door_opening and _door_opening.is_holding():
 		get_viewport().set_input_as_handled()
 		return
@@ -2883,15 +3131,15 @@ func _unhandled_input(event: InputEvent) -> void:
 ## its `left_the_game`, on `NOTIFICATION_APPLICATION_FOCUS_OUT` and `NOTIFICATION_APPLICATION_PAUSED`,
 ## is connected here in `_add_the_return_window()`.
 ##
-## **Unlike Esc, this does not open over the day summary or the ending.** Both live behind
-## `_summary.is_showing()`, which `_unhandled_input()`'s own Esc guard above does not even ask —
-## Esc is a choice the player made to open a second screen over the one already up, and focus loss
-## is not a choice at all, so opening over a screen already asking for the player's attention would
-## read as the game answering a question nobody asked. The title screen and an already-open pause
-## are excluded for the same reason `_unhandled_input()` excludes them. **Nor does it open over the
-## beat a lost day holds on its cause** (`LossHold`), which asks for the same attention as the
-## summary it leads to; Esc in the beat does nothing either (`_unhandled_input()` takes it), since
-## nothing skips the beat.
+## **This does not open over any screen `_summary` shows**, the ones Esc does open over included
+## (a won day's summary and a won run's ending): Esc is a choice the player made to open a
+## second screen over the one already up, and focus loss is not a choice at all, so opening over
+## a screen already asking for the player's attention would read as the game answering a
+## question nobody asked. The title screen and an already-open pause are excluded for the same
+## reason `_unhandled_input()` excludes them. **Nor does it open over the beat a lost day holds
+## on its cause** (`LossHold`), which asks for the same attention as the summary it leads to;
+## Esc in the beat does nothing either (`_unhandled_input()` takes it), since nothing skips the
+## beat.
 ##
 ## **Getting focus back does not resume the day.** The pause screen stays up until the player
 ## continues, the way it does after Esc: somebody coming back to the window has not yet looked at
@@ -2910,7 +3158,7 @@ func _pause_on_focus_lost() -> void:
 		return
 	# `_summary.is_showing()` already excludes every screen the escape raises (a section's brief,
 	# a lost section's outcome screen and the epilogue) on exactly the same terms it excludes a
-	# day's own summary and ending — nothing escape-specific to add here, unlike Esc.
+	# day's own summary and ending — nothing escape-specific to add here.
 	# The title stays up, going to black, for the morning fade's first phase and the shot is put up
 	# only under the black: a loss in that gap is remembered as one in the shot is.
 	if is_instance_valid(_morning_fade):
@@ -2926,9 +3174,9 @@ func _pause_on_focus_lost() -> void:
 	if _loss_hold and _loss_hold.is_running():
 		return
 	# Nor over the opening shot, which takes any key as its skip: the loss is remembered, and the
-	# pause opens when the shot ends and play begins (`_on_opening_shot_finished()`). **An
-	# experiment's choice, open to the player's overturn.**
-	if _opening_shot and _opening_shot.is_running():
+	# pause opens when the shot ends and play begins (`_on_opening_shot_finished()`). **A choice
+	# beyond what was asked, open to the player's overturn.**
+	if _in_the_opening_shot():
 		_focus_lost_in_the_shot = true
 		return
 	# Nor over the beat her door holds the start of a day for: the pause opens when she steps out.
@@ -2976,6 +3224,16 @@ func _end_with(code: int) -> void:
 		_quit_override.call()
 		return
 	get_tree().quit(code)
+
+## Says in one line why the run is not started on the settings asked for, before anything is built, and ends the game,
+## which it answers. Where the game cannot end itself (a page) it says so and goes on with the game's own, which the
+## readout names as such.
+func _refuse_the_settings() -> bool:
+	print("[Main] settings refused: %s" % config.settings_refusal())
+	if not QuitOption.available(config):
+		return false
+	_end_with(1)
+	return true
 
 func _quit() -> void:
 	if _session:

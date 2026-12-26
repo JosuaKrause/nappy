@@ -46,18 +46,20 @@ func run(t: TestRunner) -> void:
 	_test_where_a_group_stands_is_the_days_and_the_parks_alone(t)
 	_test_no_other_placement_is_refused_for_a_group(t)
 	_test_the_park_the_opening_shot_shows_reaches_deeper_and_no_other_group_moves(t)
+	_test_a_group_stands_on_the_open_lawn_and_leaves_the_benches(t)
+	_test_the_shown_parks_group_leaves_a_bench_in_a_small_park(t)
 	_test_a_day_past_the_rows_days_has_none(t)
 	_test_a_group_whose_field_reaches_a_doors_clear_ground_is_not_made(t)
 
 ## The hand map: every park and the courtyard painted on bare ground.
 static func _map() -> CityMap:
-	var map := CityMap.new()
-	map.fill_rect(CityMap.blocks_tile_rect(Rect2i(WIDE, Vector2i(2, 2))), GameEnums.TileType.PARK)
+	var map := CityMap.new(Lattices.game())
+	map.fill_rect(Lattices.game().blocks_rect(Rect2i(WIDE, Vector2i(2, 2))), GameEnums.TileType.PARK)
 	var one_block: Array[Vector2i] = [USED, SMALL, PLAY, TINY]
 	for park in one_block:
-		map.fill_rect(CityMap.block_rect(park), GameEnums.TileType.PARK)
-	map.fill_rect(CityMap.block_rect(COURT), GameEnums.TileType.COURTYARD)
-	var lawn := CityMap.block_rect(PLAY).grow(-DawnAmbient.SQUIRRELS_INSET_TILES)
+		map.fill_rect(Lattices.game().block_rect(park), GameEnums.TileType.PARK)
+	map.fill_rect(Lattices.game().block_rect(COURT), GameEnums.TileType.COURTYARD)
+	var lawn := Lattices.game().block_rect(PLAY).grow(-DawnAmbient.SQUIRRELS_INSET_TILES)
 	map.fill_rect(lawn, GameEnums.TileType.PLAYGROUND)
 	map.set_tile(lawn.position + PLAY_GRASS, GameEnums.TileType.PARK)
 	return map
@@ -67,19 +69,19 @@ static func _map() -> CityMap:
 ## `TINY`'s is a four-tile square, which has none.
 static func _calm(map: CityMap, used: Array[Vector2i]) -> FakeCalmAreas:
 	var calm := FakeCalmAreas.new()
-	var small := Rect2i(CityMap.block_rect(SMALL).position + Vector2i.ONE, Vector2i(6, 6))
-	var tiny := Rect2i(CityMap.block_rect(TINY).position + Vector2i(2, 2), Vector2i(4, 4))
+	var small := Rect2i(Lattices.game().block_rect(SMALL).position + Vector2i.ONE, Vector2i(6, 6))
+	var tiny := Rect2i(Lattices.game().block_rect(TINY).position + Vector2i(2, 2), Vector2i(4, 4))
 	var rects := {
 		TINY: tiny,
-		WIDE: CityMap.blocks_tile_rect(Rect2i(WIDE, Vector2i(2, 2))),
-		USED: CityMap.block_rect(USED),
+		WIDE: Lattices.game().blocks_rect(Rect2i(WIDE, Vector2i(2, 2))),
+		USED: Lattices.game().block_rect(USED),
 		SMALL: small,
-		COURT: CityMap.block_rect(COURT),
-		PLAY: CityMap.block_rect(PLAY),
+		COURT: Lattices.game().block_rect(COURT),
+		PLAY: Lattices.game().block_rect(PLAY),
 	}
 	for block: Vector2i in rects:
 		var rect: Rect2i = rects[block]
-		calm.set_area(block, map.tile_rect_to_world(rect), used.has(block))
+		calm.set_area(block, map.tile_rect_to_world(rect), used.has(block)).set_tiles(block, rect)
 	return calm
 
 ## The groups the phase stands on `map` for `day` and `seed_value`, she having settled in
@@ -159,7 +161,7 @@ func _test_a_park_she_has_not_used_has_one_group_well_inside_on_grass(t: TestRun
 				"and on park grass, never a playground (%s)" % tile)
 		t.check(group.placed_at() == map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).get_center(),
 				"at the middle of its tile")
-	var grass := CityMap.block_rect(PLAY).grow(-DawnAmbient.SQUIRRELS_INSET_TILES).position \
+	var grass := Lattices.game().block_rect(PLAY).grow(-DawnAmbient.SQUIRRELS_INSET_TILES).position \
 			+ PLAY_GRASS
 	for group in groups:
 		if _area_at(map, calm, group.placed_at()) == PLAY:
@@ -297,3 +299,61 @@ func _test_a_day_past_the_rows_days_has_none(t: TestRunner) -> void:
 	var none: Array[Vector2i] = []
 	t.check(not _groups(map, none).is_empty(), "day %d has groups" % DAY)
 	t.check(_groups(map, none, 12).is_empty(), "day 12 has none")
+
+## **In a park that is laid out the group stands on its open lawn**, so on none of its paths, trees and benches, and somebody can
+## sit in the park the opening shot shows: on every seed one bench at the least is out of the ground the animals keep.
+func _test_a_group_stands_on_the_open_lawn_and_leaves_the_benches(t: TestRunner) -> void:
+	var map := _map()
+	var used: Array[Vector2i] = [USED]
+	var calm := _calm(map, used)
+	var layout := BlockLayout.new()
+	layout.carve_open_ground(calm.rect_of(WIDE))
+	map.carve_block(WIDE, layout)
+	var park := map.park_furniture(WIDE)
+	var asked := 0
+	var elsewhere: Array[Vector2] = []
+	for number in range(1, 40):
+		for plan in _groups(map, used, DAY, number):
+			var at := plan.placed_at()
+			if not calm.ground_of(WIDE).has_point(at):
+				continue
+			asked += 1
+			var free := park.benches().filter(func(bench: ParkFurniture.Bench) -> bool:
+				return not bench.drawn().intersects(plan.flock_ground(EventPlan.AMBIENT_ROOM)))
+			if not park.is_on_the_open_lawn(Rect2(at, Vector2.ZERO)) or not park.is_free(Rect2(at, Vector2.ZERO)) or free.is_empty():
+				elsewhere.append(at)
+	t.check(asked > 0 and elsewhere.is_empty(), "each of %d groups stands on the open lawn and leaves a bench (not %s)" % [asked, elsewhere])
+
+## **The animals of the opening shot's park leave a bench, however small the park**: in parks of one block, each laid out from its
+## own number with its playground, the group of the park the shot shows stands on none of the benches' ground but one at the most.
+func _test_the_shown_parks_group_leaves_a_bench_in_a_small_park(t: TestRunner) -> void:
+	var asked := 0
+	var without: Array[Vector2i] = []
+	var room := Lattices.game().block_size()
+	for column in range(0, Tuning.CITY_BLOCKS.x):
+		for row in range(0, Tuning.CITY_BLOCKS.y):
+			var block := Vector2i(column, row)
+			var map := CityMap.new(Lattices.game())
+			var lot := Rect2i(Lattices.game().block_rect(block).position, room)
+			map.fill_rect(lot, GameEnums.TileType.PARK)
+			var layout := BlockLayout.new()
+			layout.carve_open_ground(lot)
+			map.carve_block(block, layout)
+			layout.carve_playground(map.park_layout(block).playground())
+			map.fill_rect(layout.playground_rect(), GameEnums.TileType.PLAYGROUND)
+			var calm := FakeCalmAreas.new()
+			calm.set_area(block, map.tile_rect_to_world(lot), false).set_tiles(block, lot)
+			var context := DawnContext.new(Shipped.rows(), DaySpec.for_day(1), SEED, map, RouteSource.new(), calm, null, Callable())
+			context.use_the_run([], [], 0)
+			context.use_the_tutorial_route(_Shown.new(block))
+			context.use_the_doors(PackedVector2Array())
+			DawnAmbient.new().run(context)
+			for plan in context.events().placements():
+				if plan.row_id() != ROW:
+					continue
+				asked += 1
+				var animals := plan.flock_ground(EventPlan.AMBIENT_ROOM).grow(ParkPeople.ROOM)
+				var benches := map.park_furniture(block).benches()
+				if benches.all(func(bench: ParkFurniture.Bench) -> bool: return bench.drawn().intersects(animals)):
+					without.append(block)
+	t.check(asked > 50 and without.is_empty(), "each of %d groups leaves a bench of its park free (not in %s)" % [asked, without])

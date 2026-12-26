@@ -122,12 +122,18 @@ class _Rules extends StreetInvalidation:
 		super(around)
 
 class _Map extends CityMap:
+	func _init() -> void:
+		super(Lattices.game())
+
 	## Overrides CityMap.street_kind_at.
 	func street_kind_at(_vertical: bool, _tile: Vector2i) -> GameEnums.StreetKind:
 		return GameEnums.StreetKind.ORDINARY
 
 ## A map every street of which is a precinct.
 class _PrecinctMap extends CityMap:
+	func _init() -> void:
+		super(Lattices.game())
+
 	## Overrides CityMap.street_kind_at.
 	func street_kind_at(_vertical: bool, _tile: Vector2i) -> GameEnums.StreetKind:
 		return GameEnums.StreetKind.PEDESTRIAN
@@ -137,6 +143,9 @@ class _PrecinctMap extends CityMap:
 ## on every run. No street of it is a precinct.
 class _AlleyMap extends CityMap:
 	const ALLEYS := 16
+
+	func _init() -> void:
+		super(Lattices.game())
 
 	## Overrides WorldMap.size_in_tiles.
 	func size_in_tiles() -> Vector2i:
@@ -168,7 +177,7 @@ class _GapCorridor extends Corridor:
 		return true
 
 static func _location() -> Location:
-	var segment := StreetNetwork.Segment.new(Vector2i(1, 1), true)
+	var segment := StreetNetwork.Segment.new(Lattices.game(), Vector2i(1, 1), true)
 	var tiles := Rect2i(segment.tile_rect().position, Vector2i(3, 2))
 	return Location.new(segment, 0, tiles, Vector2(tiles.position) * Tuning.TILE_SIZE,
 			PlacementView.View.ON_THE_ROUTE, true, Location.Kind.SIDEWALK)
@@ -176,7 +185,7 @@ static func _location() -> Location:
 ## A section of the carriageway, the street's whole width, as `StreetLocations` lays one: where a
 ## row that takes a section stands.
 static func _section() -> Location:
-	var segment := StreetNetwork.Segment.new(Vector2i(1, 1), true)
+	var segment := StreetNetwork.Segment.new(Lattices.game(), Vector2i(1, 1), true)
 	var rect := segment.tile_rect()
 	var tiles := Rect2i(rect.position, Vector2i(3, rect.size.y))
 	return Location.new(segment, 0, tiles, Vector2(tiles.get_center()) * Tuning.TILE_SIZE,
@@ -243,7 +252,7 @@ func _test_a_route_is_built_inside_its_run(t: TestRunner) -> void:
 ## street (`EventDraft.weighed_on()`) scales at one on an ordinary sidewalk location, since its weight
 ## on a kind of ground is in the bag's fill already (`UnitFills`) and is not counted again here.
 func _test_a_locations_weight_is_its_grounds_alone(t: TestRunner) -> void:
-	var draft := EventDraft.new("light")
+	var draft := EventDraft.new("light", Lattices.game())
 	draft.plays(EventDef.Role.SCENERY)
 	draft.ground([GameEnums.TileType.SIDEWALK] as Array[int])
 	draft.weighed_on(PlacementGround.Kind.STREET, 0.5)

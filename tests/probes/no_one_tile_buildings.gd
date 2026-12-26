@@ -22,7 +22,7 @@ func run(t: TestRunner) -> void:
 	var drawn := {}
 	for i in SEEDS:
 		var seed_value := 1000 + i * 7919
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var found := false
 		print("NOT_DEEP_FP %d tiles %d lots %d" % [seed_value, hash(map.tile_types()), hash(str(map.building_lots()))])
 		for lot in map.building_lots():
@@ -35,7 +35,7 @@ func run(t: TestRunner) -> void:
 			var south := _name(map, lot.position + Vector2i(lot.size.x / 2, 1))
 			var key := "%s/%s w%d" % [north, south, mini(lot.size.x, 3)]
 			by_sides[key] = int(by_sides.get(key, 0)) + 1
-			var purpose: GameEnums.BlockPurpose = map.starting_purpose(City.block_of(lot))
+			var purpose: GameEnums.BlockPurpose = map.starting_purpose(Lattices.game().block_of(lot.position))
 			var tagged := "%s %s" % [key, str(GameEnums.BlockPurpose.keys()[purpose])]
 			by_sides[tagged] = int(by_sides.get(tagged, 0)) + 1
 			if int(drawn.get(key, 0)) < 2:
@@ -54,8 +54,8 @@ func run(t: TestRunner) -> void:
 ## The block's tiles one character each (B building, S sidewalk, a alley, c courtyard, h home,
 ## s square, r road), the shallow lot's own tiles as #.
 func _ascii(map: CityMap, lot: Rect2i) -> String:
-	var block := City.block_of(lot)
-	var around := CityMap.block_rect(block).grow(1)
+	var block := Lattices.game().block_of(lot.position)
+	var around := Lattices.game().block_rect(block).grow(1)
 	var text := ""
 	for y in range(around.position.y, around.end.y):
 		for x in range(around.position.x, around.end.x):

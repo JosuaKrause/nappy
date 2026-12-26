@@ -1,0 +1,78 @@
+diff --git a/src/city/street_trees.gd b/src/city/street_trees.gd
+index 6b9dc9d85..fa8f19a01 100644
+--- a/src/city/street_trees.gd
++++ b/src/city/street_trees.gd
+@@ -225,8 +225,55 @@ static func footprint_tiles(map: CityMap) -> Dictionary:
+ 		for y in range(int(low.y), int(high.y) + 1):
+ 			for x in range(int(low.x), int(high.x) + 1):
+ 				tiles[Vector2i(x, y)] = true
++	_probe_furniture(map, tiles)
+ 	return tiles
+ 
++## PROBE ONLY (spotted-moose placement plan): curb ground refused to the day's events as if a
++## piece of street furniture stood there, by the rule the environment variable FURN names.
++static func _probe_furniture(map: CityMap, tiles: Dictionary) -> void:
++	var mode := OS.get_environment("FURN")
++	if mode.is_empty():
++		return
++	for segment in map.street_network().segments():
++		var section := segment.section()
++		var rect := segment.tile_rect()
++		var length: int = rect.size.x if segment.horizontal else rect.size.y
++		for offset in section.curb_lanes():
++			var rng := RandomNumberGenerator.new()
++			rng.seed = hash("furn:%d:%s:%d" % [map.city_seed(), segment.key(), offset])
++			var ks: Array[int] = []
++			var deep := false
++			match mode:
++				"corners":
++					ks = [0, length - 1]
++				"one":
++					ks = [rng.randi_range(2, length - 3)]
++				"half":
++					if rng.randf() < 0.5:
++						ks = [rng.randi_range(2, length - 3)]
++				"two":
++					ks = [rng.randi_range(1, 3), rng.randi_range(4, length - 2)]
++				"one3":
++					var k := rng.randi_range(2, length - 3)
++					ks = [k - 1, k, k + 1]
++					deep = true
++				"half3":
++					if rng.randf() < 0.5:
++						var k := rng.randi_range(2, length - 3)
++						ks = [k - 1, k, k + 1]
++						deep = true
++			var offsets: Array[int] = [offset]
++			if deep:
++				for other in section.sidewalk_lanes():
++					if absi(other - offset) == 1:
++						offsets.append(other)
++			for k in ks:
++				for across in offsets:
++					var tile := Vector2i(rect.position.x + k, rect.position.y + across) \
++							if segment.horizontal \
++							else Vector2i(rect.position.x + across, rect.position.y + k)
++					tiles[tile] = true
++
+ ## The pits on `segment_key`, the one nearest `to` first: which tree falls when the nearest pit's
+ ## fallen tree would stand where it may not (`SealPlanner._seal_along_tile()`).
+ static func pits_nearest_first(map: CityMap, segment_key: Vector3i, to: Vector2) -> Array[Planted]:
+diff --git a/tests/probes/placement_rows.gd b/tests/probes/placement_rows.gd
+index f87c6110a..41bdfb690 100644
+--- a/tests/probes/placement_rows.gd
++++ b/tests/probes/placement_rows.gd
+@@ -20,11 +20,11 @@ extends RefCounted
+ ## `DayPlanner` does, at heat 0 like every baseline reading, and the street trees refreshed
+ ## after the dawn (`PlacementProbeDay`, which both placement probes plan through).
+ 
+-const SEEDS := 18
++const SEEDS := 6
+ const KINDS := ["sidewalk", "carriageway", "alley", "open", "junction", "other"]
+ 
+ func run(t: TestRunner) -> void:
+-	for day in range(1, 15):
++	for day: int in [3, 7, 11, 14]:
+ 		var by_view := {}
+ 		var by_kind := {}
+ 		var placed := 0

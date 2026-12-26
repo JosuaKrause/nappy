@@ -36,11 +36,15 @@ var _spec: DaySpec
 var corridor: Corridor
 var _doors := PackedVector2Array()
 var _seals: Array[EventPlan] = []
+var _closures: Array[RoadClosure] = []
 var _standing: Array[EventPlan] = []
+var _door_plans: Array[EventPlan] = []
 var _sites: Array[MastSites.Site] = []
 var _day := 0
 var _i := 0
 var _with_route := false
+var _uses_parks := false
+var _used: Array[Vector2i] = []
 var _route: TutorialRoute = null
 var _calm: CalmAreas = null
 
@@ -53,21 +57,37 @@ var _calm: CalmAreas = null
 ## it, the dawn handed it and, on a day whose route remembers a park, that park settled in and spent
 ## first (`CityMap.set_spent_calm()`), so the lessons, the named mouth and the route's seals stand as
 ## they do in play. Without it the day is planned as the baseline probes plan it, with none.
+##
+## **`uses_parks`** has every second calm area of the day settled in and spent already (`used()`), so the spoilers and the
+## units stand things in them, as they do late in an act.
 static func prepared(day: int, i: int, tag: String, parent: Node,
-		with_route := false) -> PlacementProbeDay:
+		with_route := false, uses_parks := false) -> PlacementProbeDay:
 	var the_day := PlacementProbeDay.new()
 	the_day._day = day
 	the_day._i = i
 	the_day._with_route = with_route
+	the_day._uses_parks = uses_parks
 	the_day._prepare(tag, parent)
 	return the_day
+
+## The calm areas she has settled in, in the map's order (`uses_parks`).
+func used() -> Array[Vector2i]:
+	return _used
+
+## The streets closed for the day.
+func closures() -> Array[RoadClosure]:
+	return _closures
+
+## The day's seals.
+func seals() -> Array[EventPlan]:
+	return _seals
 
 ## The route tree the day was planned on.
 func tree() -> RouteTree:
 	return _tree
 
 func _prepare(tag: String, parent: Node) -> void:
-	map = CityGenerator.generate(BASE + _i * STEP)
+	map = CityGenerator.generate(BASE + _i * STEP, Lattices.game())
 	city = RunCity.new_city(CITY_SCENE)
 	parent.add_child(city)
 	RunCity.build(city, RunCity.started_run(RUN_SEED), map)
@@ -85,16 +105,23 @@ func _prepare(tag: String, parent: Node) -> void:
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), _day)
 	map.repaint(state)
+	if _uses_parks:
+		var calm := map.calm_blocks_now()
+		for number in range(0, calm.size(), 2):
+			_used.append(calm[number])
+		map.set_spent_calm(_used)
+		map.repaint(state)
 	_tree = RouteTree.for_day(map, _day, _route)
 	# The day's own closures, holds, region wall and seals, planned as the game plans them
 	# (`City.start_day()`, `DayPlanner._plan_a_day()`), so the seals and the wall's bodies
 	# stand as the day's standing and hold their locations.
-	var region_plan := RegionPlanner.plan_day(Shipped.rows(), map, _spec, _tree)
+	var region_plan := RegionPlanner.plan_day(Shipped.rows(), map, _spec, _tree, city.fronts().house_doors())
 	var closure_rng := RandomNumberGenerator.new()
 	closure_rng.seed = hash("%s closures:%d:%d" % [tag, _i, _day])
 	var closures := ClosurePlanner.plan_day(Shipped.rows(), map, _spec, closure_rng,
 			_tree, region_plan)
-	map.close_streets(closures)
+	map.close_streets(closures, city._roads_dug_up(closures))
+	_closures = closures
 	map.clear_day_holds()
 	for closure: RoadClosure in closures:
 		map.hold_segment(closure.street_key(), HeldStreets.Why.CLOSURE)
@@ -112,24 +139,42 @@ func _prepare(tag: String, parent: Node) -> void:
 		boundary[segment.key()] = true
 	for rect in region_plan.walled_alleys():
 		boundary[rect.position] = true
-	for rect in region_plan.door_alleys():
-		boundary[rect.position] = true
 	var seal_rng := RandomNumberGenerator.new()
 	seal_rng.seed = hash("%s seals:%d:%d" % [tag, _i, _day])
 	_seals = SealPlanner.plan_day(Shipped.rows(), map, _spec, _tree, seal_rng,
-			boundary, map.held_streets(), _route)
-	if _route != null and not first_parks.is_empty():
+			boundary, map.held_streets(), _route, region_plan.door_plans(), region_plan.wall_plans(),
+			city.fronts().upper_windows(), city.fronts().house_doors())
+	if _uses_parks:
+		_calm = CalmAreas.of(map, _used, _day, ResistanceDirector.target_ground(map, _day, region_plan))
+	elif _route != null and not first_parks.is_empty():
 		_calm = CalmAreas.of(map, first_parks, _day,
 				ResistanceDirector.target_ground(map, _day, region_plan))
 	for seal in _seals:
 		seal.stand_as_a_seal()
 	for body in region_plan.door_plans():
 		_doors.append(body.placed_at())
+		_door_plans.append(body)
 	_standing.append_array(_seals)
 	_standing.append_array(region_plan.wall_plans())
 	for body in region_plan.wall_plans():
 		body.stand_in_the_wall()
 	corridor = Corridor.of(_tree)
+
+## The region wall's doors: each door's huts and booms, which the day stands beside its dawn.
+func door_plans() -> Array[EventPlan]:
+	return _door_plans
+
+## Where the bodies of the region wall's doors stand.
+func doors() -> PackedVector2Array:
+	return _doors
+
+## The tutorial route the day was planned with, or null.
+func tutorial_route() -> TutorialRoute:
+	return _route
+
+## What stands for the day before the dawn places anything: the seals and the region wall's bodies.
+func standing() -> Array[EventPlan]:
+	return _standing.duplicate()
 
 ## The dawn's placements, planned on the stream both probes use (`placement_view_mix:i:day`),
 ## the street trees refreshed once it has placed.

@@ -9,6 +9,7 @@ const DIRECTIONS := {"north": Vector2.UP, "south": Vector2.DOWN,
 const OWNED_FLAGS := ["--seed", "--day", "--spawn", "--parent", "--meters", "--walk",
 		"--flee", "--route", "--force", "--follow", "--zoom", "--zoom-out", "--caption",
 		"--title-card", "--start-escape", "--blackout", "--overview", "--day-length",
+		"--daylight",
 		"--press", "--tap", "--ending", "--quit-when-still", "--skip", "--smooth-walk"]
 
 var _data: Dictionary = {}
@@ -67,6 +68,8 @@ var _trace := RunTrace.new()
 ## The recipe's `playback.walk`, pressed tick by tick (`playback.smooth` smooths its turns).
 var _plan: WalkPlan
 var _observations: Array = []
+## The watch of each `crowd` observation (`RecipeCrowdWatch`), by its place in `_observations`.
+var _crowd_watches: Dictionary = {}
 var _duration_ticks := 0
 var _active := false
 ## A free-play scene under way: nothing is observed or pressed, but the ticks still count and the
@@ -88,7 +91,7 @@ var _written: Dictionary = {}
 ## (`RecipeCityBuilder.build()`), or its errors.
 static func load_recipe(rows: EventCatalogue, path: String,
 		args: PackedStringArray) -> Dictionary:
-	var loaded := SceneRecipe.load_file(path, "--recipe-draft" in args)
+	var loaded := SceneRecipe.load_file(path, rows.lattice(), "--recipe-draft" in args)
 	var load_errors: Array = loaded.errors
 	if not load_errors.is_empty():
 		return loaded
@@ -176,9 +179,9 @@ static func _validate_runtime(rows: EventCatalogue, recipe: Dictionary) -> Array
 	elif progression.has("escape_part"):
 		errors.append("setup.progression.escape_part requires kind escape")
 	_number(setup.get("signal_time", 0), "setup.signal_time", 0, 86400, errors)
-	# No map is built yet, so the keys are checked against a lattice of their own: the same streets
+	# No map is built yet, so the keys are checked against a network of their own: the same streets
 	# every city's map holds (`CityMap.street_network()`).
-	var lattice := StreetNetwork.new()
+	var network := StreetNetwork.new(rows.lattice())
 	var structure_streets := {}
 	for collection: String in ["seals", "gates", "barriers"]:
 		if not setup.get(collection, []) is Array:
@@ -198,7 +201,7 @@ static func _validate_runtime(rows: EventCatalogue, recipe: Dictionary) -> Array
 				errors.append("setup.%s requires segment [x,y,axis]" % collection)
 				continue
 			var key := Vector3i(int(entry.segment[0]), int(entry.segment[1]), int(entry.segment[2]))
-			if not lattice.by_key(key) or seen.has(key):
+			if not network.by_key(key) or seen.has(key):
 				errors.append("setup.%s has an unknown or duplicate street" % collection)
 			seen[key] = true
 			if structure_streets.has(key):
@@ -374,8 +377,12 @@ static func _validate_runtime(rows: EventCatalogue, recipe: Dictionary) -> Array
 			var check: Dictionary = check_value
 			_keys(check, ["tick", "subject", "condition", "at", "distance", "half", "walkers", "cars"],
 					"observation", errors)
-			_number(check.get("tick"), "observation.tick", 0,
-					float(playback.get("duration", 5)) * Engine.physics_ticks_per_second, errors, true)
+			# A crowd is met at some time in the play, not on a tick the recipe names.
+			if check.get("condition") != "crowd":
+				_number(check.get("tick"), "observation.tick", 0,
+						float(playback.get("duration", 5)) * Engine.physics_ticks_per_second, errors, true)
+			elif check.has("tick"):
+				errors.append("observation.tick: crowd is watched over the whole play and takes no tick")
 			var subject: Variant = check.get("subject")
 			if not names.has(subject) and not (subject is String
 					and str(subject).begins_with(ROW_SUBJECT)
@@ -401,8 +408,13 @@ static func _validate_runtime(rows: EventCatalogue, recipe: Dictionary) -> Array
 			if check.get("condition") == "crowd":
 				if subject != "player":
 					errors.append("observation.condition crowd asks about the picture round the player")
+				var refused := errors.size()
 				for key: String in ["walkers", "cars"]:
 					_number(check.get(key, 0), "observation." + key, 0, 1000, errors, true)
+				# Asked only of two numbers: a count of another type cannot be compared with one.
+				if errors.size() == refused and float(check.get("walkers", 0)) == 0.0 \
+						and float(check.get("cars", 0)) == 0.0:
+					errors.append("observation.walkers or cars: crowd asks for at least one of either")
 			elif check.has("walkers") or check.has("cars"):
 				errors.append("observation.walkers and cars belong to crowd")
 	return errors
@@ -557,8 +569,15 @@ func configure(rows: EventCatalogue, result: Dictionary, config: RunConfig, run:
 		var at: Vector2 = result.anchors[label]
 		_manifest.anchors[label] = [at.x, at.y]
 	_plan = WalkPlan.make(AutoScreenshot.parse_script(str(_playback().get("walk", ""))),
-			Engine.physics_ticks_per_second, bool(_playback().get("smooth", false)))
+			Engine.physics_ticks_per_second, bool(_playback().get("smooth", false)),
+			_config.ground_rule().travel())
 	_observations = _playback().get("observations", [])
+	_crowd_watches = {}
+	for index in _observations.size():
+		var check: Dictionary = _observations[index]
+		if check.condition == "crowd":
+			_crowd_watches[index] = RecipeCrowdWatch.new(int(check.get("walkers", 0)),
+					int(check.get("cars", 0)))
 	_duration_ticks = roundi(float(_playback().get("duration", 5)) * Engine.physics_ticks_per_second)
 	if config.screenshot_path() != "":
 		_capture_tick = ceili(maxf(config.rig_after(), 0.0) * Engine.physics_ticks_per_second
@@ -656,6 +675,7 @@ func _install(world: DayWorld, spec: DaySpec, resistance: ResistanceDirector) ->
 	world.events().start_recipe(plans, spec, _run.header().day(), at, calm, _ground,
 			_route_tree, _locations if _route_tree else null)
 	world.dressing().refresh_street_trees()
+	world.dressing().put_out_the_garbage(world.events().plans())
 	map.restore_edges(edges)
 	if not errors.is_empty():
 		return errors
@@ -947,8 +967,8 @@ func _segment_inside_extent(segment: StreetNetwork.Segment) -> bool:
 func _authored_seals(errors: Array[String]) -> Array[EventPlan]:
 	var plans: Array[EventPlan] = []
 	var map := _world.city_map()
-	var trees := StreetTrees.footprint_tiles(map)
-	var lined := StreetTrees.segment_keys_with_trees(map)
+	var trees := map.fixtures().refused_tiles()
+	var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 	var emptied: Array[Vector2i] = []
 	var route := _world.streets().route_tree()
 	for entry: Dictionary in _list(_setup(), "seals"):
@@ -968,7 +988,7 @@ func _authored_seals(errors: Array[String]) -> Array[EventPlan]:
 			errors.append("setup.seals: candidate is unavailable on this day or street")
 			continue
 		var sited := SealPlanner.seal_street(_rows, map, segment, candidate, route, trees,
-				emptied, not _walk_spec.seals_off_the_main_road())
+				emptied, not _walk_spec.seals_off_the_main_road(), _world.streets().region_plan().wall_plans())
 		plans.append_array(sited.bodies())
 		sited.stand_whole(map)
 	map.set_seal_tree_pits(emptied)
@@ -981,7 +1001,7 @@ func _event_plans(player_at: Vector2, errors: Array[String], calm: CalmAreas,
 	var map := _world.city_map()
 	# The scene's plan builder over the city's map, made here as the event manager makes the city's.
 	var builder := PlanBuilder.new(map, EventInstance.mover_for,
-			StreetInvalidation.room_around)
+			StreetInvalidation.room_around, PlacementPictures.new())
 	var tree := _world.streets().route_tree()
 	var corridor: Corridor = Corridor.of(tree) if tree else null
 	var doors := PackedVector2Array()
@@ -1363,7 +1383,7 @@ func _physics_process(_delta: float) -> void:
 	_apply_input()
 
 func _apply_input() -> void:
-	WalkPlan.press(_plan.input_at(_tick))
+	_plan.press(_plan.input_at(_tick))
 
 ## Overrides AuthoredScene.elapsed.
 func elapsed() -> float:
@@ -1454,7 +1474,7 @@ func _snapshot() -> Dictionary:
 			var stroller := actor as Stroller
 			result[label]["carrying"] = stroller.is_carrying()
 			result[label]["speed"] = snappedf(stroller.current_speed(), 0.0001)
-			result[label]["gait_frame"] = stroller.mother_gait_frame(
+			result[label]["gait_frame"] = stroller.gait_frame(
 					stroller.current_speed() / Tuning.WALK_SPEED)
 		elif actor is ContactPoint:
 			result[label]["done"] = (actor as ContactPoint).is_finished()
@@ -1473,8 +1493,14 @@ func _observe() -> void:
 			var watched := _subject_of(str(check.subject))
 			if watched and _she_can_see(watched):
 				_appeared[check.subject] = _tick
-	for check: Dictionary in _observations:
-		if int(check.tick) != _tick:
+	# Not at tick 0 (`begin()`): the crowd has had no step yet, so each body's velocity is its pace
+	# whether or not it will move.
+	if _tick > 0 and not _crowd_watches.is_empty():
+		_watch_who_moves_in_the_picture()
+	for index in _observations.size():
+		var check: Dictionary = _observations[index]
+		# A crowd is answered once, on the play's last tick, of every tick watched.
+		if _tick != (_duration_ticks if check.condition == "crowd" else int(check.tick)):
 			continue
 		var actor := _subject_of(str(check.subject))
 		var passed := actor != null
@@ -1486,14 +1512,12 @@ func _observe() -> void:
 				"visible":
 					passed = _in_the_picture(actor.global_position)
 				"crowd":
-					var moving := _moving_in_the_picture()
-					passed = moving.walkers >= int(check.get("walkers", 0)) \
-							and moving.cars >= int(check.get("cars", 0))
+					passed = (_crowd_watches[index] as RecipeCrowdWatch).met()
 				"moving":
 					passed = _last_positions.has(check.subject) and actor.global_position.distance_to(
 							_last_positions[check.subject]) > 0.01
 				"running":
-					passed = actor is Stroller and (actor as Stroller).current_speed() > Tuning.WALK_SPEED
+					passed = actor is Stroller and (actor as Stroller).run_excess_ratio() > 0.0
 				"carrying":
 					passed = actor is Stroller and (actor as Stroller).is_carrying()
 				"asleep", "awake":
@@ -1536,6 +1560,8 @@ func _observe() -> void:
 		record["passed"] = passed
 		if check.condition == "appeared" and passed:
 			record["first_in_the_picture"] = _appeared[check.subject]
+		if check.condition == "crowd":
+			record["crowd"] = (_crowd_watches[index] as RecipeCrowdWatch).record()
 		record["state"] = _snapshot().get(check.subject, {})
 		if is_instance_valid(_player):
 			record["player_at"] = [snappedf(_player.global_position.x, 0.01),
@@ -1600,15 +1626,17 @@ func _camera_world_rect() -> Rect2:
 	world = world.expand(to_world * Vector2(screen.position.x, screen.end.y))
 	return world
 
-## How many walkers and cars are moving in the picture now.
-func _moving_in_the_picture() -> Dictionary:
-	var counts := {"walkers": 0, "cars": 0}
-	if not _world or not _world.crowd():
-		return counts
-	for agent in _world.crowd().agents():
-		if not agent.velocity().is_zero_approx() and _in_the_picture(agent.global_position):
-			counts["cars" if agent.is_car() else "walkers"] += 1
-	return counts
+## Hands each `crowd` watch this tick's walkers and cars: how many the crowd holds, how many of
+## them are in the picture and how many of those move.
+func _watch_who_moves_in_the_picture() -> void:
+	var walkers := RecipeCrowdWatch.Seen.new()
+	var cars := RecipeCrowdWatch.Seen.new()
+	if _world and _world.crowd():
+		for agent in _world.crowd().agents():
+			var seen := cars if agent.is_car() else walkers
+			seen.add(_in_the_picture(agent.global_position), not agent.velocity().is_zero_approx())
+	for watch: RecipeCrowdWatch in _crowd_watches.values():
+		watch.see(_tick, walkers, cars)
 
 ## The node an observation names: a named actor, or for `row:<id>` the first live, unfinished
 ## instance of that catalogue row in the world. Null when there is none.

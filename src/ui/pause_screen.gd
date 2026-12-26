@@ -120,9 +120,8 @@ func is_open() -> bool:
 
 ## Whether the tree was *already* paused when this opened — the between-days summary pauses it too.
 ##
-## Putting back what was found rather than setting `false` is what lets the pause open **over** the
-## summary. The alternative, and the first version, was refusing to open there at all, which reads
-## as the key being broken on the one screen where somebody most wants it.
+## The pause opens **over** a won day's summary and a won run's ending, and puts back the paused
+## state it found rather than setting `false`, so closing it leaves that screen's pause standing.
 var _was_paused := false
 
 ## Where the run stands, at the top and in the largest type after the title.
@@ -318,10 +317,10 @@ func _acknowledge_and_resume() -> void:
 ## toggle should untoggle.
 ##
 ## **`R` restarts the run**, and it is the other half of the dead end the title screen closes. With
-## the ending offering `Esc`, `Esc` opening this, and this offering `Esc` and `Q`, there are two
-## screens and four keys and no way to play again. A run is also abandonable long before it has
-## ended — a day gone wrong on a city you do not want to walk any more is exactly when somebody
-## reaches for the pause — so the key belongs here and not only on the ending.
+## a won run's ending offering `Esc`, `Esc` opening this, and this offering only `Esc` and `Q`,
+## there would be two screens and no key that plays again. A run is also abandonable long before
+## it has ended — a day gone wrong on a city you do not want to walk any more is exactly when
+## somebody reaches for the pause — so the key belongs here and not only on the ending.
 ##
 ## It is deliberately not confirmed. `R` clears the save the same way the held restart button does
 ## (`GameSave.clear()`, wired through `main._restart_run()`) and starts the run over; `R` is not

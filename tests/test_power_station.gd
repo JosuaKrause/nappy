@@ -91,7 +91,7 @@ func _test_the_front_door_is_on_its_long_south_side(t: TestRunner) -> void:
 		var pair := map.power_station_blocks()
 		t.check(pair.size == Vector2i(2, 1),
 				"seed %d: the station is two blocks wide and one deep (%s)" % [map.city_seed(), pair])
-		var mass := CityMap.blocks_tile_rect(pair)
+		var mass := Lattices.game().blocks_rect(pair)
 		var door := map.power_station_door_tiles()
 		t.check(door.size == Vector2i(CityMap.POWER_STATION_DOOR_TILES, 1),
 				"seed %d: the door is %d tiles wide (%s)"
@@ -176,8 +176,7 @@ func _test_the_door_is_reached_on_its_day_through_a_region_door(t: TestRunner) -
 				"seed %d day %d: the corridor reaches the door's street" % [map.city_seed(), day])
 		var region_plan := RegionPlanner.plan_day(Shipped.rows(), map,
 				DaySpec.for_day(day), tree)
-		t.check(not (region_plan.door_segments().is_empty()
-				and region_plan.door_alleys().is_empty()),
+		t.check(not region_plan.door_segments().is_empty(),
 				"seed %d day %d: the wall has a door in it" % [map.city_seed(), day])
 		var closure_rng := RandomNumberGenerator.new()
 		closure_rng.seed = hash("closures:%d:%d" % [map.city_seed(), day])
@@ -190,8 +189,6 @@ func _test_the_door_is_reached_on_its_day_through_a_region_door(t: TestRunner) -
 		for segment in region_plan.door_segments():
 			boundary[segment.key()] = true
 		for rect in region_plan.walled_alleys():
-			boundary[rect.position] = true
-		for rect in region_plan.door_alleys():
 			boundary[rect.position] = true
 		var seal_rng := RandomNumberGenerator.new()
 		seal_rng.seed = hash("seals:%d:%d" % [map.city_seed(), day])
@@ -217,11 +214,6 @@ func _test_the_door_is_reached_on_its_day_through_a_region_door(t: TestRunner) -
 			var at_a: bool = map.wall_stands_at_a(segment.key(), default_at_a)
 			for tile in map.rect_tiles(segment.mouth_rect(at_a)):
 				shut[tile] = true
-		for rect in region_plan.door_alleys():
-			var vertical := rect.size.x < rect.size.y
-			for at_start: bool in [true, false]:
-				for tile in map.rect_tiles(SealPlanner.alley_mouth_rect(rect, vertical, at_start)):
-					shut[tile] = true
 		var reached_shut := grid.flood([map.home_tile_rect().position], shut)
 		t.check(not _reaches_any(grid, reached_shut, shut, door),
 				"seed %d day %d: with the region doors shut the front door is out of reach"
@@ -294,7 +286,7 @@ func _test_an_older_save_with_the_station_block_advanced_still_loads(t: TestRunn
 	t.check(state.purpose_of(map.plans_by_block(), block) == GameEnums.BlockPurpose.BIG_BUILDING,
 			"and stays the station once the day's arcs have advanced")
 	var solid := true
-	for tile in map.rect_tiles(CityMap.blocks_tile_rect(map.power_station_blocks())):
+	for tile in map.rect_tiles(Lattices.game().blocks_rect(map.power_station_blocks())):
 		if map.is_walkable(tile):
 			solid = false
 			break
@@ -334,7 +326,7 @@ func _test_the_stacks_stand_in_the_entities_depth_order(t: TestRunner) -> void:
 	t.check(not station.y_sort_enabled and stacks.all(func(stack: Node2D) -> bool:
 			return stack.z_index == 0 and stack.z_as_relative),
 			"and the stacks sort with the station, at the lot's south edge, and not each at its own foot")
-	var lot := city.map().tile_rect_to_world(CityMap.blocks_tile_rect(
+	var lot := city.map().tile_rect_to_world(Lattices.game().blocks_rect(
 			city.map().power_station_blocks()))
 	var height := float(AtlasTable.baked().native_size(Building.POWER_STATION_STACK).y)
 	for i in mini(stacks.size(), feet.size()):
@@ -362,7 +354,7 @@ func _test_the_stacks_stand_in_the_entities_depth_order(t: TestRunner) -> void:
 ## drawer that records its front, as the city hands it the real one; what is checked is the clerestory
 ## band the front was drawn with. What puts the light out on the last night is `tests/test_blackout.gd`'s.
 func _test_the_hall_is_lit_only_on_the_last_night(t: TestRunner) -> void:
-	var hall := Building.new()
+	var hall := Building.new(FrontGrid.new())
 	var front := RecordingFrontDrawer.new()
 	var atlas := AtlasLibrary.new()
 	hall.equip(atlas, RoofDrawer.new(atlas), front)
@@ -382,6 +374,12 @@ func _test_the_hall_is_lit_only_on_the_last_night(t: TestRunner) -> void:
 			"on the last night, with the power on, the hall is lit (%s)" % [band])
 	var yards := front.pictures().count(Building.POWER_STATION_YARD)
 	t.check(yards == 1, "and its yard is stood beside it, once (%d)" % yards)
+	var gravel := {}
+	for entry in front.shown():
+		if entry.colour == Palette.STATION_YARD_GRAVEL:
+			gravel[entry.at] = true
+	t.check(gravel.size() == 8 * 8, "on gravel that covers the whole of its block (%d cells of %d)"
+			% [gravel.size(), 8 * 8])
 	front.draws.clear()
 	hall.switch_power(false)
 	await UI.frames(t, 2)
@@ -410,7 +408,7 @@ func _clerestory_band(front: RecordingFrontDrawer) -> Array[StringName]:
 ## draw kind tag at the moment it enters the tree: the frame recorder classifies a node as it is
 ## added, so a tag put on afterwards would leave the layer's draws uncounted.
 func _test_the_yard_layer_is_tagged_scenery_as_it_enters_the_tree(t: TestRunner) -> void:
-	var station := Building.new()
+	var station := Building.new(FrontGrid.new())
 	station.stand_on(Rect2i(), Vector2(96.0, 256.0), 0, GameEnums.BlockPurpose.INDUSTRIAL, 64.0)
 	station.dress_as_power_station(0, Vector2i.ZERO)
 	station.equip(null, null, null)

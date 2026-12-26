@@ -394,13 +394,18 @@ func _test_draws_are_counted_by_listening(t: TestRunner) -> void:
 	record.start(ledger)
 	# Each node of a counted class lands on the counter of its kind when it draws; one that is
 	# not counted (a label) lands on none. Every node enters the tree, as the game's do.
-	var nodes: Array[CanvasItem] = [Prop.new(), SceneryLayer.new(), SceneryWater.new(),
+	var someone := ParkFigure.new()
+	someone.dress(AtlasLibrary.new(), ParkPeople.Placed.new(Vector2.ZERO, Color.WHITE,
+			ParkPersonLook.new(ParkPeople.Pose.STANDING, &"brown", ParkPersonLook.SOUTH), 0))
+	var nodes: Array[CanvasItem] = [someone, Prop.new(), SceneryLayer.new(), SceneryWater.new(),
 		TrafficLight.new(), ParkFenceMarker.new(), MeterBar.new(), HomeArrow.new(),
-		ModeButton.new(), DangerEdge.new(), Label.new()]
+		ModeButton.new(), DangerEdge.new(), FixtureSprite.new(Fixture.in_a_crossing(Fixture.Kind.STREET_LAMP,
+		Vector2.ZERO, Vector2i.ZERO, Vector2i.RIGHT), FixtureKinds.of(Fixture.Kind.STREET_LAMP),
+		AtlasLibrary.new(), SceneryDrawer.new()), Label.new()]
 	var expected: Array[int] = [FrameTiming.Draw.SCENERY, FrameTiming.Draw.SCENERY,
-		FrameTiming.Draw.SCENERY, FrameTiming.Draw.OTHER, FrameTiming.Draw.OTHER,
+		FrameTiming.Draw.SCENERY, FrameTiming.Draw.SCENERY, FrameTiming.Draw.OTHER, FrameTiming.Draw.OTHER,
 		FrameTiming.Draw.OTHER, FrameTiming.Draw.OTHER, FrameTiming.Draw.OTHER,
-		FrameTiming.Draw.BADGES, -1]
+		FrameTiming.Draw.BADGES, FrameTiming.Draw.SCENERY, -1]
 	for i in nodes.size():
 		var node := nodes[i]
 		t.add_child(node)
@@ -679,13 +684,17 @@ func _test_a_sittings_recorders_write_one_file(t: TestRunner) -> void:
 	rig.recorder.free()
 	rig.recorder = FrameRecorder.new()
 	t.add_child(rig.recorder)
-	rig.recorder.setup(func() -> bool: return false, null, null, SceneryGround.Mode.ONE, null, null,
+	rig.recorder.setup(_no, _no, null, null, SceneryGround.Mode.ONE, null, null,
 			RunState.new(), rig.sitting, _SCRATCH_RECORDERS)
 	t.remove_child(rig.recorder)
 	t.check(rig.sitting.frame_record_file() == kept
 			and FileAccess.get_file_as_string(kept).contains("nappy-frame-record"),
 			"and the next recorder of the sitting rewrites the file it keeps")
 	rig.free_all()
+
+## The answer of a screen that is not up.
+func _no() -> bool:
+	return false
 
 ## A recorder in the tree on `record`, set up as `main` sets one up with no world to count, and its
 ## sitting's records handed a scratch folder so that a save, or leaving the tree, writes there and not
@@ -696,7 +705,7 @@ func _rig(t: TestRunner, record: FrameRecord) -> _Rig:
 	rig.sitting.use_frame_timing(record)
 	rig.recorder = FrameRecorder.new()
 	t.add_child(rig.recorder)
-	rig.recorder.setup(func() -> bool: return false, null, null, SceneryGround.Mode.ONE, null, null,
+	rig.recorder.setup(_no, _no, null, null, SceneryGround.Mode.ONE, null, null,
 			RunState.new(), rig.sitting, _SCRATCH_RECORDERS)
 	return rig
 

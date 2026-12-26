@@ -24,6 +24,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_guard_whose_time_runs_out_leaves_the_barrier_standing(t)
 	await _test_a_guard_who_is_gone_does_not_come_back(t)
 	await _test_he_is_never_removed_in_view_while_she_stays_near(t)
+	await _test_the_far_guard_who_leaves_between_two_drawn_frames_is_not_left_posted(t)
 	await _test_the_barrier_rim_survives_the_departure(t)
 	await _test_a_streamed_out_barrier_comes_back_as_only_the_barrier(t)
 	_test_a_posted_guard_sees_and_charges_her_across_his_own_band(t)
@@ -83,18 +84,18 @@ func _its_body(guard: EventInstance) -> StaticBody2D:
 	return null
 
 ## The barrier's own node, which its look stands beside the guard (`RoadblockLook.RoadblockBand`),
-## as the recording drawer saw it drawn on, or null.
-func _band_of(drawer: RecordingEventDrawer) -> Node2D:
-	for canvas in drawer.canvases():
-		if canvas is RoadblockLook.RoadblockBand:
-			return canvas as Node2D
+## or null.
+func _band_of(guard: EventInstance) -> Node2D:
+	for sibling in guard.get_parent().get_children():
+		if sibling is RoadblockLook.RoadblockBand:
+			return sibling as Node2D
 	return null
 
 ## The rim lit round the barrier's band while its guard walks away: the `EntityHalo` standing behind
-## the band's picture, on the band's first slice or on the band when it has no slice (the nodes the
-## drawer saw it drawn on), or null.
-func _band_halo(drawer: RecordingEventDrawer) -> EntityHalo:
-	var holder := _band_of(drawer)
+## the band's picture, on the band's first slice (the nodes the drawer saw it drawn on) or on the band
+## when it has no slice, or null.
+func _band_halo(guard: EventInstance, drawer: RecordingEventDrawer) -> EntityHalo:
+	var holder := _band_of(guard)
 	for canvas in drawer.canvases():
 		if canvas is SpreadLook.Slice and canvas.is_inside_tree():
 			holder = canvas as Node2D
@@ -105,6 +106,15 @@ func _band_halo(drawer: RecordingEventDrawer) -> EntityHalo:
 		if child is EntityHalo:
 			return child
 	return null
+
+## What of the barrier is drawn standing: where each of its slices and each guard still posted at it
+## stand, by node. The band's own node draws nothing, so these are what a player sees stay.
+func _barrier_nodes(guard: EventInstance) -> Array[Node2D]:
+	var found: Array[Node2D] = []
+	for sibling in guard.get_parent().get_children():
+		if sibling is SpreadLook.Slice or sibling is RoadblockLook.PostedGuard:
+			found.append(sibling as Node2D)
+	return found
 
 ## The picture is moved on the drawn frame, not the tick (`EventInstance._process()`), so the guard
 ## is stepped as his manager steps him and a real frame passes after each step.
@@ -121,31 +131,31 @@ func _test_the_barrier_is_drawn_at_its_body_on_every_frame_of_the_chase(t: TestR
 	var her: Vector2 = made[1]
 	t.check(_has_set_off(guard), "he has set off")
 	var worst := 0.0
-	var lifted := false
 	guard.set_process(true)
-	var band := _band_of(recording)
+	var band := _band_of(guard)
 	t.check(band != null and band.is_inside_tree() and band.get_parent() == guard.get_parent(),
 			"the band is its own node beside the guard, so it sorts at its own feet")
-	# What the look lifts his canvas by is asked of a look made round a fake event that answers, each
-	# frame, whether the guard pursues and is on his way out, and the ground he has covered.
-	var fake := FakeEvent.new()
-	var lift := fake.look_for(guard.row())
+	var nodes := _barrier_nodes(guard)
+	var stood: Array[Vector2] = []
+	for node in nodes:
+		stood.append(node.global_position)
+	t.check(not nodes.is_empty(), "the barrier is drawn on slices (%d nodes)" % nodes.size())
+	var drifted := 0.0
 	for i in int(6.0 / STEP):
 		her = guard.global_position + Vector2(0.0, 200.0) # keeps him walking, never catches her
 		where.tell(her)
 		guard.step(STEP)
 		await t.get_tree().process_frame
-		fake.travelled = guard.path_travelled()
-		fake.pursuing = guard.pursues()
-		fake.on_its_way_out = guard.is_on_its_way_out()
-		lifted = lifted or absf(lift.current_bob()) > 0.1
 		worst = maxf(worst, band.global_position.distance_to(post))
+		for index in nodes.size():
+			if is_instance_valid(nodes[index]) and not nodes[index].is_queued_for_deletion():
+				drifted = maxf(drifted, nodes[index].global_position.distance_to(stood[index]))
 		if guard.is_gone():
 			break
-	t.check(lifted, "the chaser's stride does lift his own canvas (the bob is the thing undone)")
 	t.check(guard.global_position.distance_to(post) > 20.0, "and he has walked away from the post")
 	t.check(worst < 0.001, "the band stays on its body on every frame (off by %.3fpx)" % worst)
-	fake.free()
+	t.check(drifted < 0.001, "and what is drawn of the barrier, its slices and the guard still "
+			+ "posted, stands where it stood on every frame (off by %.3fpx)" % drifted)
 	stage.close()
 	atlas.release(&"events")
 
@@ -261,6 +271,40 @@ func _test_he_is_never_removed_in_view_while_she_stays_near(t: TestRunner) -> vo
 			% last_leaving_at.distance_to(post))
 	stage.close()
 
+## **Who is posted follows the far guard's leaving, not his walk**: with her more than
+## `Tuning.OUT_OF_SIGHT` from him he is gone on his first step, so the tick that sends him off and
+## that step can fall between two drawn frames, and no walk is seen between them. Both ways two ticks
+## can fall on a frame are tried.
+func _test_the_far_guard_who_leaves_between_two_drawn_frames_is_not_left_posted(t: TestRunner) -> void:
+	for lead: int in [0, 1]:
+		var made := await _chasing(t, Vector2(400.0, 0.0))
+		var guard: EventInstance = made[0]
+		var stage: RoadblockRig.Stage = made[2]
+		var where := stage.manager.world.where_she_is()
+		guard.set_process(true)
+		await t.get_tree().process_frame
+		var ticks := 0
+		while guard.is_on_its_way_out() or not guard.has_given_up():
+			# She runs far from him and from the far post, two ticks between each drawn frame.
+			where.tell(guard.global_position + Vector2(0.0, Tuning.OUT_OF_SIGHT + 70.0),
+					Vector2.INF, null, true)
+			guard.step(STEP)
+			ticks += 1
+			if ticks % 2 == lead:
+				await t.get_tree().process_frame
+			if guard.is_only_its_barrier() or ticks > int(90.0 / STEP):
+				break
+		await t.get_tree().process_frame
+		await t.get_tree().process_frame
+		var posted := 0
+		for sibling in guard.get_parent().get_children():
+			if sibling is RoadblockLook.PostedGuard and not sibling.is_queued_for_deletion():
+				posted += 1
+		t.check(guard.is_only_its_barrier() and posted == 0,
+				"no guard stands posted at the barrier once both have left (%d, lead %d)"
+				% [posted, lead])
+		stage.close()
+
 ## The band's rim is one object, lit on every frame he walks away, and the man holds none.
 func _test_the_barrier_rim_survives_the_departure(t: TestRunner) -> void:
 	var post := Vector2(400.0, 0.0)
@@ -283,7 +327,7 @@ func _test_the_barrier_rim_survives_the_departure(t: TestRunner) -> void:
 	while guard.is_on_its_way_out() and frames < int(30.0 / STEP):
 		where.tell(beside)
 		source.set_strength(0.8, Color.RED)
-		var banded := _band_halo(recording)
+		var banded := _band_halo(guard, recording)
 		if rim == null:
 			rim = banded
 		same = same and rim != null and banded == rim
@@ -306,7 +350,7 @@ func _test_a_streamed_out_barrier_comes_back_as_only_the_barrier(t: TestRunner) 
 	var run := RunCity.started_run(4242)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(4242))
+	RunCity.build(city, run, CityGenerator.generate(4242, Lattices.game()))
 	# A post on open street with a clear line to where she stands: the notice needs one.
 	var post := Vector2.INF
 	var reach := _hot_roadblock().notice_within() - 10.0
@@ -478,6 +522,8 @@ func _test_his_catch_does_not_reach_through_his_own_band(t: TestRunner) -> void:
 	# The catalogue's own row with its arms lengthened for the case, a row of its own.
 	var lengthening := _hot_roadblock().redraft()
 	lengthening.lethal(LethalSpec.within(90.0))
+	# A catch lies inside its field's core (`EventDef.validate()`), so the core goes out with it.
+	lengthening.field(FieldSpec.of(0.0, 91.0, 179.0).as_one_barrier())
 	var def := lengthening.build()
 	var stage := RoadblockRig.Stage.new(t, map)
 	var guard := stage.stand(EventPlan.new(def, Vector2(2128.0, 80.0)))
@@ -539,11 +585,14 @@ func _test_the_guard_leaves_the_barrier_standing_and_catches_at_a_mans_reach(t: 
 	# A drawn frame passes with it in the tree, its own `_process()` and drawing with it.
 	await t.get_tree().process_frame
 	await t.get_tree().process_frame
-	var segments := 0
+	var pieces := 0
+	var its: Array[String] = []
+	for picture in BarrierKit.drawn_as(cold.picture()):
+		its.append(picture.picture())
 	for entry in DrawnEvent.drawer_of(band).draws:
-		if entry.picture == EventPictures.roadblock_segment_texture(band.runs_vertically()):
-			segments += 1
-	t.check(segments > 0, "the band was drawn in the frames that passed (%d segments)" % segments)
+		if entry.picture in its:
+			pieces += 1
+	t.check(pieces > 0, "the band was drawn in the frames that passed (%d pieces)" % pieces)
 	t.check(band.is_solid(), "a cold roadblock is a solid band")
 	t.check(not band.is_lethal_at(band_where.at()) and not band.is_lethal_at(post),
 			"and it takes nobody, at its own edge or standing in it")

@@ -1,0 +1,5 @@
+CROSSWALK no stripes tile whole in that view: 278 of 47332 (0.6%)
+CROSSWALK seeds 1 to 12: 47332 carriageway tiles of a street, 47332 with stripes within 10 tiles
+CROSSWALK the nearest stripes not whole in a view centred on her: 278 of 47332 (0.6%); by the way her street runs: { "up the screen": 278, "across the screen": 0 } of { "up the screen": 23860, "across the screen": 23472 }
+CROSSWALK the nearest stripes on her own street (no more than 5 tiles across it): 47332 of 47332; of those not in view: 278 of 278
+CROSSWALK the nearest stripes: 82 px away on average, 322 px at most

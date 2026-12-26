@@ -36,10 +36,14 @@ static func act_tint(act: int) -> Color:
 ## basement and maybe emergency (red?) lighting in the stairs".)* Multiplied over the whole part she
 ## is standing in, her included, since she is standing in the same dark. See `InteriorScene._lighting_at()`.
 ##
-## The hallways and the lobby: what comes in through the windows from a dark city, cold and dim.
+## The hallways: what comes in through the windows from a dark city, cold and dim. Their pictures are dark
+## themselves (`BuildingRooms`), so it is lighter than the lobby's, or she is hard to see on a phone.
+const ESCAPE_HALLWAY_GLOOM := Color(0.70, 0.72, 0.86)
+## The lobby, whose drawings are not dark themselves: the same light, laid on harder.
 const ESCAPE_GLOOM := Color(0.46, 0.48, 0.62)
-## The basement has no windows at all, so it is darker again.
-const ESCAPE_BASEMENT_GLOOM := Color(0.33, 0.34, 0.44)
+## The basement's own: its picture is dark already, lit by its battery lamps and the sign over the exit alone, and this is the
+## light the approved pictures of it were laid under, in which she and the way are seen at a glance.
+const ESCAPE_BASEMENT_GLOOM := Color(0.76, 0.77, 0.84)
 ## The stairwells run on the emergency lighting, a battery lamp's red.
 const ESCAPE_EMERGENCY_RED := Color(0.86, 0.34, 0.32)
 ## A hallway while its windows flash: the blast outside lights the corridor as well as the glass,
@@ -57,10 +61,13 @@ const GRASS := Color("6d9159")
 const ALLEY_FLOOR := Color("3c3a42")
 const SQUARE_STONE := Color("9a9184")
 const HOME_STOOP := Color("b8836a")
-const SAND := Color("cbb083")
+## Lighter than either floor a playground has, so that it shows on a map between a lawn and a street.
+const PLAYGROUND := Color("cbb083")
 const FOREST_FLOOR := Color("4d6b45")
 const QUIET_STONE := Color("7f8a86")
 const COURTYARD_STONE := Color("9b9384")
+## The gravel of the power station's yard, the ground of its picture (`power_station_yard.svg`).
+const STATION_YARD_GRAVEL := Color("8f8b82")
 ## What calm ground looks like once it has been taken or burnt: churned, colourless.
 const SPOILED_GROUND := Color("6b6357")
 
@@ -94,7 +101,7 @@ const MARK_HOLLOW_MIDDLE := BUTTON_SYMBOL
 ## **Not `MARK_COSTLY`/`MARK_LETHAL`.** A mark colour is drawn small and opaque over a caret; a
 ## glow that dark under an entity reads as a shadow on the ground rather than as a glow around it,
 ## which is the whole reason this ramp needs its own two constants rather than reaching for the
-## danger marks it otherwise resembles in *purpose*. **Not `SIGNAL_RED`/`AMBER`/`GREEN` either**,
+## danger marks it otherwise resembles in *purpose*. **Not `SIGNAL_AMBER`/`GREEN` either**,
 ## for the reason given beside them below: a lamp says whether she may go and this ramp says what
 ## a thing has already cost her, and borrowing between the two vocabularies is exactly what that
 ## note exists to stop.
@@ -110,15 +117,14 @@ const HALO_STRONG := Color("cf4235")
 ## other two) that `ExcitementHalo._colour_for()` lerps *through* rather than *past*.
 const HALO_MID := Color("e8791a")
 
-## The three lamps of a signal head. **Not** the mark colours, deliberately: a caret says how bad
-## a thing is and a lamp says whether you may go, and borrowing `MARK_LETHAL` for a red light
-## would make the one instruction in the game that is about permission look like a threat. These
-## are lamp colours — saturated, self-lit, and readable against the asphalt at dusk. The one
-## other place `SIGNAL_RED`'s red is drawn is the strike on the save symbol
-## (`art/ui/save_unavailable.svg`), which keeps the lamp's red rather than a red of its own
-## because the player chose "Keep signal red" for it (cozy-pelican, 2026-10-02) — a decided
-## exception, not a licence for other pictures to borrow it.
-const SIGNAL_RED := Color("e04a3f")
+## The two lamp colours the code still draws, for the loudspeaker mast's lamp (`FigureLook`). The traffic
+## lights' lamps are in their pictures (`signal_<way>_<red, amber, green>` of `art/illustrated/street-fixtures/`).
+## **Not** the mark colours, deliberately: a caret says how bad a thing is and a lamp says whether
+## you may go, and borrowing `MARK_LETHAL` for a red light would make the one instruction in the
+## game that is about permission look like a threat. These are lamp colours — saturated, self-lit,
+## and readable against the asphalt at dusk. The strike on the save symbol (`art/ui/save_unavailable.svg`)
+## is a red of its own in the picture, the lamp's red kept because the player chose "Keep signal red"
+## for it (cozy-pelican, 2026-10-02) — a decided exception, not a licence for other pictures to borrow it.
 const SIGNAL_AMBER := Color("f0a92e")
 const SIGNAL_GREEN := Color("5fc46a")
 
@@ -143,6 +149,9 @@ const ROUTE_KERB_TINT := Color("f2e07a")
 ## two vocabularies genuinely mean the same thing.
 const TITLE_TEXT := Color("d2765a")
 const GAME_OVER := Color("b2434a")
+## `GAME_OVER` as a loss's screen draws it, a step lighter, inside a black outline: 4.5 to 1 or
+## better against that outline.
+const GAME_OVER_ON_GREY := Color("db6a6e")
 
 ## The touched mark's own text colour elsewhere on the HUD (`save_indicator.gd`,
 ## `day_summary.gd`) — the mark itself now turns `chalk_mark_touched.svg` rather than this
@@ -154,14 +163,14 @@ const HOME_ARROW := Color("8fb4d9")
 ## has while it is active; the last night's task is active from dawn because it has no mark.
 ## *(PLAYTEST-117: "a red arrow (like the blue home arrow but red) to point to tasks where we need
 ## to go to a specific location"; busy-quail: "yeah let's just always do arrows".)* Distinct from
-## every other red in this file — `SIGNAL_RED`, `MARK_LETHAL`, `GAME_OVER` — since none of those
+## every other red in this file — `MARK_LETHAL`, `GAME_OVER` — since none of those
 ## is about a place to walk to.
 const TASK_ARROW := Color("d1453a")
 
 # ------------------------------------------------------------------ buttons ---
 # `ModeButton` draws a solid filled disc with a white glyph on top — one shared, neutral fill
 # regardless of which symbol a button carries, because a hue in this file means something
-# (`SIGNAL_RED`/`AMBER`/`GREEN` are the lights, `MARK_COSTLY`/`MARK_LETHAL` are what an event
+# (`SIGNAL_AMBER`/`GREEN` are the mast's lamps, `MARK_COSTLY`/`MARK_LETHAL` are what an event
 # costs) and a screen that spent a saturated hue telling two buttons apart would teach a
 # distinction that means nothing anywhere else in the game — the cues rule against a second
 # hand-drawn vocabulary, aimed at colour instead of a shape. The glyph is meant to carry the whole
@@ -189,7 +198,7 @@ const BUTTON_PRESSED := Color(0.95, 0.93, 0.88, 0.95)
 const BUTTON_SYMBOL := Color(0.97, 0.96, 0.94, 1.0)
 
 # --------------------------------------------------------------- buildings ---
-# One asset set covers every building: the near-white wall and roof tiles are multiplied by
+# One asset set covers every building: the near-white bricks and roof tiles are multiplied by
 # the variant's colour. These therefore still decide what a building looks like.
 
 const _ROOFS: Array[Color] = [
@@ -201,9 +210,22 @@ const _ROOFS: Array[Color] = [
 static func building_roof(variant: int) -> Color:
 	return _ROOFS[posmod(variant, _ROOFS.size())]
 
-## The visible front face is the roof colour in shade.
+## The bricks of the houses, one for each variant's roof: yellow, red and brown ones, the yellow and the red of
+## the fronts the player said yes to (inbox #2608 in dappled-stork) and a darker one of each. They are drawn near
+## white with their own shading and multiplied by this, and stay darker than the sidewalk and duller than any
+## cue's color, so whoever walks before them and a mark over them read first.
+const _WALLS: Array[Color] = [
+	Color("b08a5c"), Color("a3746a"), Color("83715f"),
+	Color("9a7a50"), Color("9a6a55"), Color("937c68"),
+]
+
+## The colour of a house's bricks for a building variant index.
 static func building_wall(variant: int) -> Color:
-	return building_roof(variant).darkened(0.42)
+	return _WALLS[posmod(variant, _WALLS.size())]
+
+## The bricks of her own house: its roof's brown in shade, which no other house wears.
+static func her_wall(variant: int) -> Color:
+	return building_roof(variant).darkened(0.22)
 
 ## A burnt-out block keeps its own colour underneath, drained and darkened, so the corner is
 ## recognisably the corner it was — which is the whole point of a scar.
@@ -211,11 +233,23 @@ static func burnt(colour: Color) -> Color:
 	return colour.lerp(Color("2e2a2c"), 0.72)
 
 ## A burnt building's front wall: drained to ash rather than blackened outright, so the soot over
-## its burnt-out windows and door (`Building.WINDOW_BURNT`, `ENTRANCE_DOOR_BURNT`) is black against
+## its burnt-out windows and door (`CityKit.WindowLook.BURNT`, `CityKit.Door.BURNT`) is black against
 ## it. A wall as dark as the soot hides the one mark that says the building burned, and reads as a
 ## building merely left dark. The roof above it keeps `burnt()`.
 static func burnt_wall(colour: Color) -> Color:
 	return colour.lerp(Color("5b5550"), 0.62)
+
+## **The four color pairs the resistance's tags are sprayed in**, each the fill and then the
+## outline, which tint the sign's two white layers (`art/graffiti/`): pink in pale green, violet in
+## sand, peach in dark teal, dark green in rose. Two colors with drips are what tell a tag from the
+## chalk mark, one pale color on an alley's ground; none of the eight is a danger cue's amber or
+## red, so a tag never borrows what a color means in the vocabulary.
+const GRAFFITI_PAIRS: Array[Array] = [
+	[Color("c4708f"), Color("9fcab0")],
+	[Color("5a4580"), Color("d2a684")],
+	[Color("e89f80"), Color("1f474a")],
+	[Color("2f6b50"), Color("e8a9c0")],
+]
 
 # --------------------------------------------------------------- the crowd ---
 # Walkers and cars are drawn as a near-white body plus a full-colour trim overlay, the same
@@ -230,6 +264,10 @@ const CAR_PAINT: Array[Color] = [
 	Color("8d9299"), Color("6d7a86"), Color("8a6f60"), Color("5f6b5c"),
 	Color("9a9384"), Color("57606b"),
 ]
+
+## The one yellow of a taxi among the crowd's cars, tinted onto its white body as `CAR_PAINT`'s six are. Brighter than
+## any of them on purpose: it is the paint that says taxi at the size on screen.
+const TAXI_PAINT := Color("e3a21c")
 
 # ---------------------------------------------------------------- entities ---
 # The rig, the props and the event bodies are sprites; their colours are in the SVGs. The

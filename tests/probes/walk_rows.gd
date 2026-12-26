@@ -12,7 +12,7 @@ extends RefCounted
 ## `EventsAhead.draw_what_comes_near()` draws them**: asked again on a tick she stands on another
 ## tile or a unit was still wanted, every undrawn unit within the stream radius of her
 ## (`Tuning.EVENT_STREAM_RADIUS`) drawn whole, with every unit it waits for, else one unit towards
-## the nearest unit within `Tuning.EVENT_DRAW_AHEAD` beyond it; what a draw places joins her walk,
+## the nearest unit within `UnitDraw.draw_ahead()` beyond it; what a draw places joins her walk,
 ## a row handed to her walk owed to the director (`EventDirector.owe_on_her_way()`). Every tick
 ## the director sites what it sites on her way (`EventDirector.due()`,
 ## `site_what_is_on_her_way()`), a beat taking a location of the nearest unit on her way that has
@@ -203,7 +203,7 @@ class _Drawing extends RefCounted:
 				longest_pull = maxi(longest_pull, pull)
 		else:
 			var wanted := units.undrawn_within(at,
-					Tuning.EVENT_STREAM_RADIUS + Tuning.EVENT_DRAW_AHEAD)
+					Tuning.EVENT_STREAM_RADIUS + UnitDraw.draw_ahead(Lattices.game()))
 			if not wanted.is_empty():
 				var nearest := wanted[0]
 				placed.append_array(_one_towards(nearest))
@@ -212,16 +212,16 @@ class _Drawing extends RefCounted:
 				if nearest.is_drawn():
 					longest_pull = maxi(longest_pull, pull)
 		_wanted = not units.undrawn_within(at,
-				Tuning.EVENT_STREAM_RADIUS + Tuning.EVENT_DRAW_AHEAD).is_empty()
+				Tuning.EVENT_STREAM_RADIUS + UnitDraw.draw_ahead(Lattices.game())).is_empty()
 		return placed
 
-	## **The start's draw**: every unit within the stream radius of `at` and `EventsAhead.START_DRAW_AHEAD`
+	## **The start's draw**: every unit within the stream radius of `at` and two of `UnitDraw.draw_ahead()`
 	## beyond it, drawn whole before the walk's first tick (`EventsAhead.draw_round_her_start()`).
 	## Answers what was placed.
 	func at_the_start(at: Vector2) -> Array[EventPlan]:
 		var placed: Array[EventPlan] = []
 		for unit in draw.units().undrawn_within(at,
-				Tuning.EVENT_STREAM_RADIUS + EventsAhead.START_DRAW_AHEAD):
+				Tuning.EVENT_STREAM_RADIUS + 2.0 * UnitDraw.draw_ahead(Lattices.game())):
 			while not unit.is_drawn():
 				placed.append_array(_one_towards(unit))
 		return placed
@@ -278,7 +278,7 @@ class _Day extends RefCounted:
 	## the wall's bodies handed in as standing, then its dawn, its units left undrawn.
 	static func planned(day: int, i: int) -> _Day:
 		var the_day := _Day.new()
-		var map := CityGenerator.generate(BASE + i * STEP)
+		var map := CityGenerator.generate(BASE + i * STEP, Lattices.game())
 		# The run's mast sites, worked out once on the city as built, as the game does.
 		var sites := MastSites.compute(Shipped.rows(), map)
 		var state := CityState.new()
@@ -311,8 +311,6 @@ class _Day extends RefCounted:
 		for segment in region_plan.door_segments():
 			boundary[segment.key()] = true
 		for rect in region_plan.walled_alleys():
-			boundary[rect.position] = true
-		for rect in region_plan.door_alleys():
 			boundary[rect.position] = true
 		var seal_rng := RandomNumberGenerator.new()
 		seal_rng.seed = hash("placement_rows seals:%d:%d" % [i, day])
@@ -698,18 +696,17 @@ static func _what_it_drew(map: CityMap, unit: PlacementUnit) -> String:
 ## itself.
 static func _count_both_closed(map: CityMap, corridor: Corridor, plans: Array[EventPlan],
 		counts: Array[int]) -> void:
-	var bodies: Array = []
-	var fixed: Array = []
+	var bodies: Array[ShutGround] = []
+	var fixed: Array[ShutGround] = []
 	for plan in plans:
 		if not plan.obstructs():
 			continue
-		var at := plan.body_at()
-		var body := Vector3(at.x, at.y, plan.blocking_radius())
+		var body := plan.shut_ground()
 		bodies.append(body)
 		if plan.is_a_fixed_part() or plan.row().spans_the_street():
 			fixed.append(body)
 	for segment in map.street_segments():
-		var bands := Corridor.sidewalk_bands(segment.tile_rect(), segment.horizontal)
+		var bands := Lattices.game().sidewalk_bands(segment.tile_rect(), segment.horizontal)
 		if _closes_both(map, bands, segment.horizontal, fixed):
 			continue
 		var view := corridor.view_of(segment)
@@ -719,7 +716,7 @@ static func _count_both_closed(map: CityMap, corridor: Corridor, plans: Array[Ev
 
 ## Whether `bodies` leave neither of `bands` walkable junction to junction.
 static func _closes_both(map: CityMap, bands: Array[Rect2i], horizontal: bool,
-		bodies: Array) -> bool:
+		bodies: Array[ShutGround]) -> bool:
 	for band in bands:
 		if not RouteSidewalkRule.closes_a_walked_sidewalk_band(map, band, horizontal, bodies):
 			return false
@@ -745,7 +742,7 @@ static func _unit_draw_reaching(dawn: DawnContext, reach: float) -> UnitDraw:
 			dawn.corridor(),
 			LocationFit.new(day, map, dawn.builder().without_todays_bodies(), ground),
 			dawn.rules(), ground, false, DawnDraw.ROUTES_STAY_ON_THE_RUN)
-	return UnitDraw.new(DayUnits.of(dawn.locations().all(), dawn.day_seed(), reach),
+	return UnitDraw.new(DayUnits.of(Lattices.game(), dawn.locations().all(), dawn.day_seed(), reach),
 			MarbleDraw.new(dawn.locations(), rows, judged),
 			UnitFills.new(rows, day, dawn.spec().share_of_walls_drawn(), ground.weights(),
 					ground.is_a_wall_by_cost), events.placements(), dawn.locations())
@@ -818,7 +815,7 @@ static func _costs(ticks: Array[int]) -> String:
 			sorted[mini(sorted.size() - 1, int(sorted.size() * 0.99))], sorted[-1], total]
 
 static func _kind_of(map: CityMap, tile: Vector2i) -> String:
-	if CityMap.junction_at(tile) != Vector2i(-1, -1):
+	if Lattices.game().junction_at(tile) != Vector2i(-1, -1):
 		return "junction"
 	match map.tile_at(tile):
 		GameEnums.TileType.ALLEY:

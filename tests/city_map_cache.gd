@@ -9,8 +9,9 @@ extends RefCounted
 ## closes or stands on its map reaches no other suite and no later caller. The kept map itself is
 ## never handed out.
 ##
-## **The key is the seed and nothing else**, because the generator reads nothing else:
-## `CityGenerator.generate()` is a function of its seed and of constants (`Tuning`, the generator's
+## **Every city here is on the game's lattice** (`Lattices.game()`), **and the key is the seed and nothing
+## else**, because the generator reads nothing else:
+## `CityGenerator.generate()` is a function of its seed, the lattice and of constants (`Tuning`, the generator's
 ## own), and no run, flag or autoload reaches it. A map the generator built with other choices
 ## (`CityGenerator._attempt()` with a choice forced) is not a generated city of that seed, and is not
 ## asked for here.
@@ -29,11 +30,15 @@ static var _generated := {}
 static func of(seed_value: int, generate: Callable = CityGenerator.generate) -> CityMap:
 	var kept: CityMap = _generated.get(seed_value)
 	if kept == null:
-		kept = generate.call(seed_value)
+		kept = generate.call(seed_value, Lattices.game())
 		_generated[seed_value] = kept
 	return kept.copy()
 
 ## The source a booted `main` is handed (`main.use_city_maps()`): asked for the run's seed each time
-## `main` builds a city, it hands back a copy of that seed's city from this cache.
+## `main` builds a city, it hands back a copy of that seed's city from this cache. The lattice `main`
+## hands with it is the game's, which the cache's cities are on.
 static func source() -> Callable:
-	return of
+	return _for_a_boot
+
+static func _for_a_boot(seed_value: int, _lattice: StreetLattice) -> CityMap:
+	return of(seed_value)

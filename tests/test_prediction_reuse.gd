@@ -148,6 +148,7 @@ class ReferenceCrowd extends CrowdAgent:
 
 func run(t: TestRunner) -> void:
 	_test_catalogue_and_mutations(t)
+	_test_both_places_agree_with_sliding_far_from_the_origin(t)
 	_test_a_cored_row(t)
 	_test_crowd_mutations(t)
 	_test_event_key_fields(t)
@@ -161,6 +162,34 @@ func run(t: TestRunner) -> void:
 	_test_a_cached_series_is_a_fresh_one(t)
 	_test_consumer_order(t)
 	await _test_halo_and_removal(t)
+
+## **At a city's distances the two places give what sliding gives, to the rounding of a `Vector2`
+## there.** The parity above is bit for bit on places near the origin, where the sums are exact; the
+## game's places are thousands of px out, where one `Vector2` step is about half a thousandth of a
+## px, so the two ways of reaching the same distance differ in the last digits and nowhere else.
+func _test_both_places_agree_with_sliding_far_from_the_origin(t: TestRunner) -> void:
+	var far := Vector2(5000.0, 3000.0)
+	var worst := 0.0
+	var compared := 0
+	for definition: EventDef in CatalogueRows.every():
+		var source := _swept_event(t, definition, WhereSheIs.nowhere())
+		source.restore(EventSave.aged(4.0))
+		source.position += far
+		source.source().set_her_motion(Vector2(92.0, 0.0), 6.0, 0.8)
+		for offset: Vector2 in [Vector2(-170.0, 30.0), Vector2(20.0, 30.0), Vector2(120.0, -40.0)]:
+			var at := far + offset
+			source.source().expected_gross_at(at)
+			var series := source.source().projected_series()
+			var reference := Reference.event_series(source, at, Vector2(92.0, 0.0))
+			for i in maxi(series.size(), reference.size()):
+				var got := series[i] if i < series.size() else 0.0
+				var want := reference[i] if i < reference.size() else 0.0
+				worst = maxf(worst, absf(got - want))
+				compared += 1
+		source.free()
+	t.check(compared > 0, "there were samples to compare (%d)" % compared)
+	t.check(worst < 0.002, "no sample of any row's projection is further than a rounding from "
+			+ "sliding at a city's distances (%.6f)" % worst)
 
 func _same_bits(a: float, b: float) -> bool:
 	return var_to_bytes(a) == var_to_bytes(b)
@@ -204,7 +233,7 @@ func _rows_differing_in_one_setting(definition: EventDef) -> Dictionary:
 ## The route `route` walks at `speed` and is otherwise the same: its kind, its length, whether it
 ## paces and whether it stops where it arrives.
 func _route_at_another_speed(route: RouteSpec, speed: float) -> RouteSpec:
-	var other := RouteSpec.at(speed, route.kind()).up_to_tiles(route.tiles())
+	var other := RouteSpec.at(speed, route.kind()).up_to_a_side_of(Vector2i(route.tiles(false), route.tiles(true)))
 	if route.paces_a_beat():
 		other = other.pacing()
 	if route.parks_where_it_arrives():
@@ -263,18 +292,31 @@ func _event_parity(t: TestRunner, source: CountedEvent, at: Vector2, label: Stri
 	if source.birds().is_empty():
 		t.check(source.sampling_runs == runs, label + " repeats without sampling")
 
-func _crowd_parity(t: TestRunner, source: CountedCrowd, at: Vector2, label: String) -> void:
+func _crowd_parity(t: TestRunner, source: CountedCrowd, at: Vector2, label: String, rounding := 0.0) -> void:
 	var told := source.mood() as ToldCrowdSource
 	var expected := Reference.crowd_gross(source, at, told.told_velocity, told.told_sensitivity)
-	t.check(_same_bits(source.mood().expected_gross_at(at), expected), label + " matches reference")
 	var series := Reference.crowd_series(source, at, told.told_velocity)
-	t.check(Reference.same_series(source.mood().projected_series(), series),
-			label + " series matches reference")
+	if rounding > 0.0:
+		t.check(absf(source.mood().expected_gross_at(at) - expected) <= rounding, label + " matches reference to a rounding")
+		t.check(_series_within(source.mood().projected_series(), series, rounding),
+				label + " series matches reference to a rounding")
+	else:
+		t.check(_same_bits(source.mood().expected_gross_at(at), expected), label + " matches reference")
+		t.check(Reference.same_series(source.mood().projected_series(), series),
+				label + " series matches reference")
 	var runs := source.sampling_runs
-	t.check(_same_bits(source.mood().expected_gross_at(at), expected), label + " repeats exactly")
-	t.check(Reference.same_series(source.mood().projected_series(), series),
+	var first := source.mood().expected_gross_at(at)
+	t.check(_same_bits(source.mood().expected_gross_at(at), first), label + " repeats exactly")
+	t.check(Reference.same_series(source.mood().projected_series(), source.mood().projected_series()),
 			label + " series repeats exactly")
 	t.check(source.sampling_runs == runs, label + " repeats without sampling")
+
+## Whether two series differ nowhere by more than `rounding`.
+func _series_within(a: PackedFloat64Array, b: PackedFloat64Array, rounding: float) -> bool:
+	for i in maxi(a.size(), b.size()):
+		if absf((a[i] if i < a.size() else 0.0) - (b[i] if i < b.size() else 0.0)) > rounding:
+			return false
+	return true
 
 ## **The core's two settings, held where they can be told apart**: on the one row that has a core
 ## (the leaf blower), at a point inside its inner radius (where the core's rate is the price) and at
@@ -489,7 +531,7 @@ func _test_crowd_mutations(t: TestRunner) -> void:
 			# the way the crowd's tick walks it in: seen ahead, joined and waited at.
 			var walker := source.lane().strategy()
 			walker.forget_the_detour()
-			var hut := WalkerDoorHold.new()
+			var hut := WalkerDoorHold.new(Lattices.game())
 			hut.stand_at(source.position)
 			source.lane().see_a_door_ahead(hut, 0.0)
 			walker.advance_the_door_hold(0.0)
@@ -500,12 +542,14 @@ func _test_crowd_mutations(t: TestRunner) -> void:
 			walker.advance_the_door_hold(0.0)
 			_crowd_parity(t, source, at, "crowd door release")
 		# An about-face, the half turn of 16px radius between the two lanes of one carriageway.
-		var turn := CarTurn.about_face(false, 1.0, 0, CrowdLanes.road_lane(false, 1.0), 0.0, 0.0,
-				CrowdLanes.road_lane(false, -1.0), Vector2i(-1, -1))
+		var turn := CarTurn.about_face(Lattices.game(), false, 1.0, 0, CrowdLanes.road_lane(Lattices.across(), 1.0), 0.0, 0.0,
+				CrowdLanes.road_lane(Lattices.across(), -1.0), Vector2i(-1, -1), TheCar.footprint())
 		source.take_the_turn(turn, 0.0)
+		# The turn's tangent is slanted, and the projection's two ways of placing the car and her round a slanted heading
+		# apart by up to 0.000008 on a rate (0.000003 on a sum of about 190), so these compare to a rounding.
 		for distance: float in [0.0, 3.0, 9.0, 15.0]:
 			turn.travel_on(distance - turn.distance_travelled())
-			_crowd_parity(t, source, at, "crowd changing turn tangent")
+			_crowd_parity(t, source, at, "crowd changing turn tangent", 0.0001)
 		source.drop_the_turn()
 		source.mood().set_her_motion(Vector2(0.0, 92.0))
 		_crowd_parity(t, source, at, "crowd player velocity")
@@ -880,6 +924,8 @@ static func _rim_target(rim: HaloRig.ToldRim) -> Array:
 func _test_halo_and_removal(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
+	atlas.acquire(SidewalkFilling.PAGE)
+	atlas.acquire(SidewalkPeople.PAGE)
 	var managers: Array[EventManager] = []
 	var halos: Array[ExcitementHalo] = []
 	var sources: Array[EventInstance] = []
@@ -949,4 +995,6 @@ func _test_halo_and_removal(t: TestRunner) -> void:
 		manager.free()
 	player.free()
 	baby.free()
+	atlas.release(SidewalkPeople.PAGE)
+	atlas.release(SidewalkFilling.PAGE)
 	atlas.release(&"events")

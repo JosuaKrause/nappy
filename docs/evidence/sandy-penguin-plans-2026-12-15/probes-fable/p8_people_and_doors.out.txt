@@ -1,0 +1,36 @@
+== every figure standing: its picture, and its top above its ground point (px) ==
+the camera each is rendered from, degrees down: the parents 25 (mother.py), the policeman 25 (policeman.py; the guard and the robber are built on him), the crowd's walker and every vehicle 40 (walker.py, car.py)
+mother, from the front               picture 14 x 45, top 43 above the ground point, 2 rows below it
+mother, from behind                  picture 14 x 46, top 44 above the ground point, 2 rows below it
+father, from the front               picture 16 x 45, top 43 above the ground point, 2 rows below it
+father, from behind                  picture 16 x 47, top 44 above the ground point, 3 rows below it
+policeman on foot, from the front    picture 22 x 42, top 39 above the ground point, 3 rows below it
+policeman on foot, from behind       picture 22 x 43, top 41 above the ground point, 2 rows below it
+crowd walker, from the front         picture 20 x 39, top 34 above the ground point, 5 rows below it
+crowd walker, from the back          picture 20 x 37, top 34 above the ground point, 3 rows below it
+
+== at each door: how far the figure's top is under (+) or over (-) the opening's top ==
+plan-opus.md: K = 25, opening 25 x 40, frame 28 x 42
+  mother, from the front               in the doorway  -3 (the door is 0.93 of the figure); on the sidewalk 14 px out +11
+  mother, from behind                  in the doorway  -4 (the door is 0.91 of the figure); on the sidewalk 14 px out +10
+  father, from the front               in the doorway  -3 (the door is 0.93 of the figure); on the sidewalk 14 px out +11
+  father, from behind                  in the doorway  -4 (the door is 0.91 of the figure); on the sidewalk 14 px out +10
+  policeman on foot, from the front    in the doorway  +1 (the door is 1.03 of the figure); on the sidewalk 14 px out +15
+  policeman on foot, from behind       in the doorway  -1 (the door is 0.98 of the figure); on the sidewalk 14 px out +13
+  crowd walker, from the front         in the doorway  +6 (the door is 1.18 of the figure); on the sidewalk 14 px out +20
+  crowd walker, from the back          in the doorway  +6 (the door is 1.18 of the figure); on the sidewalk 14 px out +20
+design-fable.md: opening 32 x 54, frame 36 x 56
+  mother, from the front               in the doorway +11 (the door is 1.26 of the figure); on the sidewalk 14 px out +25
+  mother, from behind                  in the doorway +10 (the door is 1.23 of the figure); on the sidewalk 14 px out +24
+  father, from the front               in the doorway +11 (the door is 1.26 of the figure); on the sidewalk 14 px out +25
+  father, from behind                  in the doorway +10 (the door is 1.23 of the figure); on the sidewalk 14 px out +24
+  policeman on foot, from the front    in the doorway +15 (the door is 1.38 of the figure); on the sidewalk 14 px out +29
+  policeman on foot, from behind       in the doorway +13 (the door is 1.32 of the figure); on the sidewalk 14 px out +27
+  crowd walker, from the front         in the doorway +20 (the door is 1.59 of the figure); on the sidewalk 14 px out +34
+  crowd walker, from the back          in the doorway +20 (the door is 1.59 of the figure); on the sidewalk 14 px out +34
+
+a real door of 2.03 m over a person of 1.68 m is 1.21 of the person; over one of 1.75 m, 1.16
+
+sheet p8_people_and_doors.png (the game's pixels) and -x4.png (hard pixels): rows from the top are
+  plan-opus.md's door with each figure in the doorway, then 14 px out on the sidewalk;
+  design-fable.md's door the same two ways. Columns: mother, from the front; mother, from behind; father, from the front; father, from behind; policeman on foot, from the front; policeman on foot, from behind; crowd walker, from the front; crowd walker, from the back

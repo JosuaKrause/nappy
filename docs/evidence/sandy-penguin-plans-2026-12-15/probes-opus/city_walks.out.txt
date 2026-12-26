@@ -1,0 +1,69 @@
+MAP tiles=(160, 160) period=14
+SEED 4400 calm_areas=8 walk_tiles=[54, 54, 68, 68, 73, 73, 82, 105] home_to_nearest_calm=54
+SEED 4431 calm_areas=8 walk_tiles=[39, 49, 54, 67, 82, 87, 87, 97] home_to_nearest_calm=39
+SEED 4462 calm_areas=10 walk_tiles=[39, 53, 54, 54, 54, 68, 71, 82, 86, 91] home_to_nearest_calm=39
+SEED 4493 calm_areas=8 walk_tiles=[47, 54, 58, 59, 66, 82, 87, 96] home_to_nearest_calm=51
+SEED 4524 calm_areas=9 walk_tiles=[48, 54, 54, 59, 59, 68, 73, 87, 87] home_to_nearest_calm=50
+SEED 4555 calm_areas=8 walk_tiles=[52, 54, 59, 59, 68, 87, 87, 96] home_to_nearest_calm=54
+SEED 4586 calm_areas=9 walk_tiles=[45, 54, 59, 73, 75, 87, 96, 101, 115] home_to_nearest_calm=45
+SEED 4617 calm_areas=9 walk_tiles=[59, 59, 68, 78, 80, 85, 87, 100, 110] home_to_nearest_calm=59
+SEED 4648 calm_areas=8 walk_tiles=[39, 54, 54, 73, 75, 82, 96, 113] home_to_nearest_calm=39
+SEED 4679 calm_areas=7 walk_tiles=[52, 54, 68, 73, 82, 82, 91] home_to_nearest_calm=54
+SEED 4710 calm_areas=10 walk_tiles=[40, 40, 45, 54, 71, 82, 82, 87, 92, 122] home_to_nearest_calm=40
+SEED 4741 calm_areas=8 walk_tiles=[54, 66, 68, 71, 73, 82, 100, 110] home_to_nearest_calm=54
+SEED 4772 calm_areas=7 walk_tiles=[54, 54, 59, 59, 68, 82, 95] home_to_nearest_calm=54
+SEED 4803 calm_areas=9 walk_tiles=[40, 53, 59, 68, 73, 87, 90, 95, 110] home_to_nearest_calm=40
+SEED 4834 calm_areas=8 walk_tiles=[45, 45, 54, 59, 68, 87, 106, 114] home_to_nearest_calm=45
+SEED 4865 calm_areas=9 walk_tiles=[40, 56, 59, 63, 68, 71, 73, 87, 100] home_to_nearest_calm=40
+SEED 4896 calm_areas=8 walk_tiles=[40, 54, 59, 59, 77, 87, 99, 122] home_to_nearest_calm=40
+SEED 4927 calm_areas=10 walk_tiles=[39, 54, 68, 73, 73, 76, 82, 86, 101, 110] home_to_nearest_calm=39
+SEED 4958 calm_areas=9 walk_tiles=[54, 54, 58, 59, 62, 80, 82, 87, 113] home_to_nearest_calm=54
+SEED 4989 calm_areas=10 walk_tiles=[54, 59, 59, 68, 73, 80, 82, 95, 100, 113] home_to_nearest_calm=54
+SEED 5020 calm_areas=9 walk_tiles=[39, 40, 54, 79, 82, 82, 86, 114, 123] home_to_nearest_calm=39
+SEED 5051 calm_areas=9 walk_tiles=[54, 57, 59, 68, 72, 86, 87, 87, 96] home_to_nearest_calm=54
+SEED 5082 calm_areas=11 walk_tiles=[40, 49, 59, 59, 68, 73, 82, 87, 92, 104, 122] home_to_nearest_calm=40
+SEED 5113 calm_areas=8 walk_tiles=[40, 54, 63, 75, 80, 82, 86, 101] home_to_nearest_calm=40
+SEED 5144 calm_areas=7 walk_tiles=[40, 40, 54, 54, 82, 82, 108] home_to_nearest_calm=40
+SEED 5175 calm_areas=8 walk_tiles=[54, 54, 59, 68, 68, 78, 82, 122] home_to_nearest_calm=54
+SEED 5206 calm_areas=10 walk_tiles=[48, 59, 63, 68, 71, 73, 81, 82, 87, 101] home_to_nearest_calm=48
+SEED 5237 calm_areas=8 walk_tiles=[45, 54, 59, 59, 68, 76, 87, 110] home_to_nearest_calm=45
+SEED 5268 calm_areas=8 walk_tiles=[40, 59, 59, 80, 80, 87, 94, 96] home_to_nearest_calm=40
+SEED 5299 calm_areas=9 walk_tiles=[39, 54, 54, 68, 73, 81, 87, 87, 99] home_to_nearest_calm=39
+SEED 5330 calm_areas=9 walk_tiles=[45, 54, 56, 59, 68, 72, 82, 87, 101] home_to_nearest_calm=45
+SEED 5361 calm_areas=9 walk_tiles=[45, 59, 68, 70, 82, 86, 87, 100, 113] home_to_nearest_calm=45
+SEED 5392 calm_areas=8 walk_tiles=[39, 48, 59, 77, 80, 87, 96, 97] home_to_nearest_calm=39
+SEED 5423 calm_areas=8 walk_tiles=[45, 47, 52, 54, 54, 73, 82, 114] home_to_nearest_calm=45
+SEED 5454 calm_areas=9 walk_tiles=[45, 54, 57, 59, 66, 68, 73, 82, 96] home_to_nearest_calm=45
+SEED 5485 calm_areas=9 walk_tiles=[39, 54, 56, 63, 72, 73, 82, 87, 96] home_to_nearest_calm=39
+SEED 5516 calm_areas=8 walk_tiles=[45, 54, 59, 59, 68, 87, 100, 116] home_to_nearest_calm=45
+SEED 5547 calm_areas=10 walk_tiles=[39, 54, 59, 68, 68, 81, 87, 93, 110, 113] home_to_nearest_calm=39
+SEED 5578 calm_areas=10 walk_tiles=[45, 54, 59, 60, 71, 80, 82, 87, 105, 110] home_to_nearest_calm=45
+SEED 5609 calm_areas=9 walk_tiles=[45, 54, 54, 59, 61, 71, 73, 82, 96] home_to_nearest_calm=45
+NEAREST median=45 min=39 max=59
+SECOND median=54 min=40 max=66
+LOT_DEPTH 2 891 of 6326
+LOT_DEPTH 3 53 of 6326
+LOT_DEPTH 4 1237 of 6326
+LOT_DEPTH 5 31 of 6326
+LOT_DEPTH 6 182 of 6326
+LOT_DEPTH 7 13 of 6326
+LOT_DEPTH 8 3827 of 6326
+LOT_DEPTH 9 15 of 6326
+LOT_DEPTH 10 72 of 6326
+LOT_DEPTH 22 5 of 6326
+LOT_WIDTH 1 37 of 6326
+LOT_WIDTH 2 744 of 6326
+LOT_WIDTH 3 157 of 6326
+LOT_WIDTH 4 851 of 6326
+LOT_WIDTH 5 17 of 6326
+LOT_WIDTH 6 149 of 6326
+LOT_WIDTH 7 17 of 6326
+LOT_WIDTH 8 4195 of 6326
+LOT_WIDTH 9 12 of 6326
+LOT_WIDTH 10 15 of 6326
+LOT_WIDTH 11 6 of 6326
+LOT_WIDTH 12 2 of 6326
+LOT_WIDTH 13 5 of 6326
+LOT_WIDTH 14 4 of 6326
+LOT_WIDTH 15 6 of 6326
+LOT_WIDTH 22 109 of 6326

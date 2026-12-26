@@ -38,9 +38,9 @@ extends RefCounted
 ##
 ## **Keeps clear of a solid body by the body's own outline, not by the tile it stands on.**
 ## `CityMap.obstructed_tiles` records a tile only where a body covers the tile's centre — right for
-## the crowd, which walks a lane's centre line, and not enough for her: a kerbed `delivery_van`
-## (22px) covers only its own kerb tile, yet leaves the frontage tile beside it a 26px gap to the
-## wall for her 28px body, so a plan that read only the record walked her flush into the van.
+## the crowd, which walks a lane's centre line, and not enough for her: a `delivery_van` on a street running
+## across (22px) covers only the tile nearer the road's south side, yet leaves the other tile of its sidewalk a 20px
+## gap for her 28px body, so a plan that read only the record would walk her flush into the van.
 ## `body_clear_tiles()` adds every tile whose centre lies within `Tuning.PLAYER_BODY_RADIUS` of a
 ## stationary body's own surface, measured against the body's real shape, and every plan crosses
 ## those only where going round is dearer (see `plan()` for the price of each). **Every body and
@@ -150,7 +150,7 @@ func resolve(word: String) -> Vector2:
 ## for exactly as long as `mark` itself would have, on a day with a task still to walk to. **A
 ## contact on a wall or on a body is walked to from the open ground nearest it**
 ## (`_reachable_point_near()`): every contact stands on its item, so day 8's and the last night's
-## stand on a door on a facade, a building tile no plan can end on, which `DOOR_REACH` (about
+## stand on a door on a facade, a building tile no plan can end on, which `door_reach()` (about
 ## 50.6px) completes from the tile straight below (32px); the van's and a mast's stand on their own
 ## body's tile, which a plan cannot end on either and which their body reach completes from beside.
 func _task_target() -> Vector2:
@@ -194,8 +194,8 @@ func _nearest_live_instance(event_id: String) -> Vector2:
 	return _reachable_point_near(_task_instance.global_position)
 
 ## How far outward `_reachable_point_near()` searches, in tiles, before giving up and handing back
-## `centre` unchanged — past `roadblock`'s own solid reach (`EventDef.obstructs_within()`, 64px,
-## two tiles) with room to spare, so a body this catalogue actually places is always found well
+## `centre` unchanged — past `roadblock`'s own solid reach (`EventDef.obstructs_within()`, 84px on
+## a street running across and 104 on one running up, three tiles) with room to spare, so a body this catalogue actually places is always found well
 ## inside the budget and only a malformed future row would ever exhaust it.
 const _NEAREST_OPEN_SEARCH_RADIUS := 6
 
@@ -205,7 +205,7 @@ const _NEAREST_OPEN_SEARCH_RADIUS := 6
 ## they resolve.
 ##
 ## **A solid row's own centre is exactly the ground `plan()` refuses.** `roadblock`'s body is a
-## band (`GroundShape.band(EventCatalogue.ROADBLOCK_REACH)`), so `EventManager` rasterises its
+## band (`GroundShape.band(...)` of half its street less a sidewalk's), so `EventManager` rasterises its
 ## footprint into `CityMap.obstructed_tiles` the same way any parked body is
 ## (`_blocked_for_phase()`'s own doc), and unlike a hazard's own margin — which `_cheapest()` explicitly drops for the tile a leg is
 ## walking to — an obstructed tile is never exempted for either end of a plan, because a body is
@@ -216,8 +216,8 @@ const _NEAREST_OPEN_SEARCH_RADIUS := 6
 ## **Walking to the nearest open ground next to the body reaches the row exactly as reliably as
 ## the real game's own random-bearing offset does, without reproducing its RNG draw.**
 ## `ResistanceDirector._touch_reach()` completes an any-instance task from its body's reach plus
-## `Tuning.PLAYER_BODY_RADIUS` plus `ContactPoint.REACH` of the instance's centre (114px for
-## `roadblock`, 64 + 14 + 36) — comfortably past where the solid edge itself sits (64px) — so
+## `Tuning.PLAYER_BODY_RADIUS` plus `ContactPoint.REACH` of the instance's centre (134px for a
+## `roadblock` on a street running across, 84 + 14 + 36) — comfortably past where the solid edge itself sits (84px) — so
 ## standing on the closest ground the body actually leaves open is always well inside that reach,
 ## whichever side of it she approaches from.
 ##
@@ -241,7 +241,7 @@ func _reachable_point_near(centre: Vector2) -> Vector2:
 ## The tiles of the square ring `radius` out from a tile, as offsets, **nearest first**: the four
 ## straight across before anything diagonal. Scanned row by row instead, the ring's first open tile
 ## below a door was its diagonal (45px from the door's point) rather than the tile straight below it
-## (32px), and arriving within `ARRIVE_RADIUS` of that could leave her past day 8's `DOOR_REACH`
+## (32px), and arriving within `ARRIVE_RADIUS` of that could leave her past day 8's `door_reach()`
 ## (50.6px), so the leg ended without the touch. Ties keep the row-by-row order, so the search is the
 ## same every time.
 static func _ring_nearest_first(radius: int) -> Array[Vector2i]:
@@ -480,7 +480,7 @@ func _hazard_tiles() -> Dictionary:
 			continue
 		var reach := instance.catch_shuts_within() + _HAZARD_MARGIN
 		var centre := _map.world_to_tile(instance.global_position)
-		var radius_tiles := ceili(reach / Tuning.TILE_SIZE) + 1
+		var radius_tiles := _map.grid().most_tiles_in(reach) + 1
 		for dy in range(-radius_tiles, radius_tiles + 1):
 			for dx in range(-radius_tiles, radius_tiles + 1):
 				var tile := centre + Vector2i(dx, dy)
@@ -488,22 +488,18 @@ func _hazard_tiles() -> Dictionary:
 					blocked[tile] = true
 	return blocked
 
-## The shortest distance from `point` to any point inside `tile`'s own square — `0.0` when `point`
+## The shortest distance from `point` to any point inside `tile`'s own ground — `0.0` when `point`
 ## is over the tile at all, otherwise the distance to whichever edge or corner is nearest. The test
 ## `_hazard_tiles()` needs: not whether the tile's *centre* is far enough from a hazard, but
 ## whether *any ground on the tile* is close enough to end the day.
 func _tile_nearest_distance(tile: Vector2i, point: Vector2) -> float:
-	var centre := _map.tile_to_world(tile)
-	var half := Tuning.TILE_SIZE / 2.0
-	var dx := maxf(absf(point.x - centre.x) - half, 0.0)
-	var dy := maxf(absf(point.y - centre.y) - half, 0.0)
-	return Vector2(dx, dy).length()
+	var ground := _map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))
+	return point.distance_to(point.clamp(ground.position, ground.end))
 
 ## How near a tile's centre may come to a solid body's own surface and still be planned through —
 ## her own `Tuning.PLAYER_BODY_RADIUS` (14px). A plan walks her down tile centres, so a centre
-## nearer a body than her radius is a step she can only take by pressing into it: the frontage tile
-## beside a kerbed `delivery_van` is 10px from the van's side, and so is the first lane of road
-## beside it. Her pram (`Stroller.PRAM_BODY_RADIUS`, 8px, on her circumference ahead of her) adds
+## nearer a body than her radius is a step she can only take by pressing into it: the tile behind a
+## `delivery_van` on a street running across is 4px from the van's side. Her pram (`Stroller.PRAM_BODY_RADIUS`, 8px, on her circumference ahead of her) adds
 ## nothing sideways, and ahead of her `ARRIVE_RADIUS` (10px) already turns her toward the next
 ## waypoint before it could touch.
 const _BODY_CLEARANCE := Tuning.PLAYER_BODY_RADIUS
@@ -511,7 +507,7 @@ const _BODY_CLEARANCE := Tuning.PLAYER_BODY_RADIUS
 ## How far round the body that caught her a leg keeps off afterwards, measured the same way — her
 ## radius plus half a tile (30px). Wider than `_BODY_CLEARANCE` because a stall proves the ordinary
 ## clearance was not enough here, and narrow enough to leave a street's second lane open past a
-## kerbed van: that lane's centre is 42px from the van's side.
+## parked van: that lane's centre is 48px or more from the van's side.
 const _CAUGHT_CLEARANCE := Tuning.PLAYER_BODY_RADIUS + Tuning.TILE_SIZE * 0.5
 
 ## Every tile whose centre lies within `_BODY_CLEARANCE` of a standing body's own surface — see that
@@ -610,9 +606,10 @@ func _planned_body_tiles(plan: EventPlan) -> Dictionary:
 func _planned_pieces(plan: EventPlan) -> Array[StandingPiece]:
 	return BodyStance.of_plan(_map, plan).pieces()
 
-## The angle a piece's spine lies at: its axis for a shape with a spine, none for a disc.
+## The angle a piece lies at: its axis for a shape with a spine and for a rectangle, none for a disc.
 func _angle_of(piece: StandingPiece) -> float:
-	return piece.axis().angle() if piece.ground_shape().spine_half_length() > 0.0 else 0.0
+	var shape := piece.ground_shape()
+	return piece.axis().angle() if shape.is_rect() or shape.spine_half_length() > 0.0 else 0.0
 
 ## Where a door body stands now: its live event's place while it is in the world
 ## (`EventPlan.where_it_stands_now()`), where its instance will stand otherwise
@@ -622,7 +619,7 @@ func _door_now(plan: EventPlan) -> Vector2:
 			else BodyStance.of_plan(_map, plan).center()
 
 ## Every tile whose centre lies within a door's reach — `EventPlan.detain_distance()` from a
-## `checkpoint_hut` or `checkpoint_post` (`EventPlan.detains_again()`, the two that inspect her),
+## `checkpoint_hut` (`EventPlan.detains_again()`, the one that inspects her),
 ## plus `ARRIVE_RADIUS` for the corner she cuts at a waypoint — except the tiles on any door body's own
 ## crossing line, the row or column through it along its facing, which is the axis the door sets her
 ## down across. Every door of the day, for the streaming reason `body_clear_tiles()` gives: a door
@@ -717,8 +714,7 @@ func _latched_door_bodies() -> Dictionary:
 ## (`_blocked_for_phase()`), because **the rig never goes through the boom**, raised or
 ## lowered *(2026-09-24, the player: "The bot shouldn't route through the boom either way.")*: a
 ## raised boom is ground she may walk under, and the walk sets a guard on her
-## (`CheckpointController.watch_the_door_lines()`), so a door is crossed at a hut or an alley
-## post. Stated over the bodies rather than over a trigger, since the boom inspects nobody. A
+## (`CheckpointController.watch_the_door_lines()`), so a door is crossed at a hut. Stated over the bodies rather than over a trigger, since the boom inspects nobody. A
 ## hut stands on each sidewalk a lane's width from the road, so both of its crossing lanes are
 ## nearer the hut than the boom and stay open. Worked out once a day, since doors do not move.
 func _gate_ground() -> Dictionary:
@@ -727,7 +723,7 @@ func _gate_ground() -> Dictionary:
 	_gate_ground_ready = true
 	_gate_ground_tiles = {}
 	var doors: Array[EventPlan] = []
-	# Every door body (`EventPlan.is_door()`: the huts, the posts and the boom), since the ground
+	# Every door body (`EventPlan.is_door()`: the huts and the boom), since the ground
 	# kept off is the ground nearer the boom than any of the others.
 	for plan: EventPlan in _events.walk_events().placed_and_unspent():
 		if plan.is_door():
@@ -738,7 +734,7 @@ func _gate_ground() -> Dictionary:
 		var at := BodyStance.of_plan(_map, gate).center()
 		var reach := gate.solid_reach() + Tuning.PLAYER_BODY_RADIUS + ARRIVE_RADIUS
 		var centre_tile := _map.world_to_tile(at)
-		var span := ceili(reach / Tuning.TILE_SIZE) + 1
+		var span := _map.grid().most_tiles_in(reach) + 1
 		for dy in range(-span, span + 1):
 			for dx in range(-span, span + 1):
 				var tile := centre_tile + Vector2i(dx, dy)
@@ -765,20 +761,26 @@ func _add_door_reach(door: Vector2, facing: Vector2, reach: float, near: Diction
 		lines: Dictionary) -> void:
 	var axis := facing.normalized()
 	var centre_tile := _map.world_to_tile(door)
-	var span := ceili(reach / Tuning.TILE_SIZE) + 1
+	var span := _map.grid().most_tiles_in(reach) + 1
 	for dy in range(-span, span + 1):
 		for dx in range(-span, span + 1):
 			var tile := centre_tile + Vector2i(dx, dy)
 			var offset := _map.tile_to_world(tile) - door
 			if offset.length() > reach:
 				continue
-			# At most half a tile, not under it: a door body stands in the middle of its two-lane
-			# sidewalk or its carriageway, on the line between two lanes, so both lanes' centres
-			# are exactly half a tile off it and both are the crossing.
-			if axis != Vector2.ZERO and absf(offset.cross(axis)) <= Tuning.TILE_SIZE * 0.5 + 0.01:
+			# At most half the tile across, not under it: a door body stands in the middle of its
+			# two-lane sidewalk or its carriageway, on the line between two lanes, so both lanes'
+			# centres are exactly half their own width off it and both are the crossing.
+			if axis != Vector2.ZERO and absf(offset.cross(axis)) <= _half_across(tile, axis) + 0.01:
 				lines[tile] = true
 			else:
 				near[tile] = true
+
+## Half of how wide `tile` is across `axis`, in px: a street's tiles are not all as wide as a block's, so a lane's
+## centre lies half its own tile off the line beside it.
+func _half_across(tile: Vector2i, axis: Vector2) -> float:
+	var size := _map.grid().size_of(tile)
+	return (size.x * absf(axis.y) + size.y * absf(axis.x)) * 0.5
 
 ## A live instance `body_clear_tiles()` keeps clear of — the same rows a placed plan is kept clear of
 ## (`EventInstance.stands_as_a_fixed_body()`), while the instance is solid
@@ -805,15 +807,15 @@ func _tiles_near_body(instance: EventInstance, margin: float) -> Dictionary:
 	return _tiles_near_pieces(instance.standing_pieces(), margin)
 
 ## The tiles whose centre lies within `margin` of any of a body's `StandingPiece`s, each measured
-## against its real shape: a segment turned along its axis the way `EventBody.go_down()` turns its
-## capsule, and a rectangle left square.
+## against its real shape: a segment or a rectangle turned along its axis the way `EventBody.go_down()` turns
+## its body.
 func _tiles_near_pieces(pieces: Array[StandingPiece], margin: float) -> Dictionary:
 	var near := {}
 	for piece in pieces:
 		var shape := piece.ground_shape()
 		var angle := _angle_of(piece)
 		var centre_tile := _map.world_to_tile(piece.center())
-		var span := ceili((shape.reach() + margin) / Tuning.TILE_SIZE) + 1
+		var span := _map.grid().most_tiles_in(shape.reach() + margin) + 1
 		for dy in range(-span, span + 1):
 			for dx in range(-span, span + 1):
 				var tile := centre_tile + Vector2i(dx, dy)
@@ -826,7 +828,7 @@ func _tiles_near_pieces(pieces: Array[StandingPiece], margin: float) -> Dictiona
 func _tiles_near_point(point: Vector2, margin: float) -> Dictionary:
 	var near := {}
 	var centre_tile := _map.world_to_tile(point)
-	var span := ceili(margin / Tuning.TILE_SIZE) + 1
+	var span := _map.grid().most_tiles_in(margin) + 1
 	for dy in range(-span, span + 1):
 		for dx in range(-span, span + 1):
 			var tile := centre_tile + Vector2i(dx, dy)
@@ -935,7 +937,7 @@ func _post_tiles() -> Dictionary:
 ## ordinary walking on top of the step itself. **A door's reach costs most**, since walking into it
 ## is a crossing she did not mean to make: a hold, a far side to plan from and a way back. **A
 ## body's clearance next**, since a step there presses her against the body, and it has to cost more
-## than going round the body on the carriageway — past a kerbed van, the far lane and the steps out
+## than going round the body on the carriageway — past a parked van, the far lane and the steps out
 ## to it and back are about five tiles of road. **The carriageway least**, and enough that a street
 ## is crossed at a zebra up to `_ROAD_STEP_COST` tiles along rather than straight over its two lanes.
 ## `_AVOID_STEP_COST`, the ground round what already caught her, sits between the road and the
@@ -1166,9 +1168,8 @@ const _NUDGE_STEP := 2.5
 
 ## The point of `tile` farthest from every standing body's surface and every wall beside it, or
 ## its centre where nothing is near. **A plan walks tile centres, and a gap can fit her only off
-## them**: two vans at the kerb either side of a two-lane road leave 48px between their sides, 10px
-## either side of her 28px body if she walks the line between the lanes, and 8px short of her
-## radius on either lane's centre, so walking a lane she scrapes one van and stalls against it.
+## them**: where two bodies leave less than two tiles between their sides, the line between two lanes may clear
+## both and either lane's centre scrape one, and walking that lane she stalls against it.
 ## Asked only of a tile the plan crosses in a body's clearance; everywhere else a tile's centre is
 ## already at least `_BODY_CLEARANCE` from every body.
 func _roomiest_point(tile: Vector2i) -> Vector2:
@@ -1265,7 +1266,7 @@ func unstick_order(away: Vector2, reach: float) -> Array[Vector2]:
 	return clear_of_doors
 
 ## Whether `point` lies inside the circle a door body takes her in from
-## (`EventPlan.detain_distance()` of a hut or a post, `EventPlan.detains_again()`).
+## (`EventPlan.detain_distance()` of a hut, `EventPlan.detains_again()`).
 func _into_a_door(point: Vector2) -> bool:
 	for planned: EventPlan in _events.walk_events().placed_and_unspent():
 		if not planned.detains_again():

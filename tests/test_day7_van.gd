@@ -46,7 +46,7 @@ func _a_mark_puts_a_van_on_her_way(t: TestRunner, seed_value: int) -> bool:
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(seed_value))
+	RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 	# What the events tell the run log: a place is put on her route when a line says so.
 	var put_down: Array[String] = []
 	RunCity.events(city).world.surroundings().tracing_to(RecordingTrace.new(put_down))
@@ -87,6 +87,7 @@ func _a_mark_puts_a_van_on_her_way(t: TestRunner, seed_value: int) -> bool:
 	var camera := Camera2D.new()
 	camera.name = "Camera2D"
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.enabled = false  # no frame moves a current camera: her view is drawn from her
 	player.add_child(camera)
 	t.add_child(player)
 	player.set_physics_process(false)
@@ -138,10 +139,10 @@ func _a_mark_puts_a_van_on_her_way(t: TestRunner, seed_value: int) -> bool:
 		var where_laid := plan.placed_at()
 		var tile := map.world_to_tile(where_laid)
 		# What it draws, where it is drawn, against the camera's view as it leads her
-		# (`Stroller.CAMERA_LOOK_AHEAD` along her heading, `Stroller.OBLIQUE_Y` of it up or down).
+		# (`Tuning.CAMERA_LOOK_AHEAD` along her heading, `Stroller.OBLIQUE_Y` of it up or down).
 		var box := EventFootprints.footprint_of(plan.row())
 		var drawn := Rect2(where_laid + box.position, box.size)
-		var lead := Vector2(heading.x, heading.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
+		var lead := Stroller.lead_for(heading)
 		var view := Rect2(her + lead - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 		t.check(not view.intersects(drawn, true),
 				"seed %d: no part of it is in the camera's view on the tick it is laid, so it is never seen to appear (%s, view %s)"
@@ -204,9 +205,8 @@ static func _routes_it_cuts(city: City, body: Array[Vector2i]) -> Vector2i:
 				continue
 			var ground := {}
 			for cell: Vector2i in route:
-				for dy in ReachabilityGrid.CELL:
-					for dx in ReachabilityGrid.CELL:
-						ground[cell * ReachabilityGrid.CELL + Vector2i(dx, dy)] = true
+				for tile in map.rect_tiles(map.route_cells().rect_of(cell)):
+					ground[tile] = true
 			var first: Vector2i = route[0]
 			var last: Vector2i = route[route.size() - 1]
 			if not _along_route(map, ground, first, last, its):
@@ -226,17 +226,15 @@ static func _along_route(map: CityMap, ground: Dictionary, first: Vector2i, last
 				and (not map.is_obstructed(tile) or ignoring.has(tile))
 	var queue: Array[Vector2i] = []
 	var reached := {}
-	for dy in ReachabilityGrid.CELL:
-		for dx in ReachabilityGrid.CELL:
-			var tile := first * ReachabilityGrid.CELL + Vector2i(dx, dy)
-			if open.call(tile):
-				reached[tile] = true
-				queue.append(tile)
+	for tile in map.rect_tiles(map.route_cells().rect_of(first)):
+		if open.call(tile):
+			reached[tile] = true
+			queue.append(tile)
 	var head := 0
 	while head < queue.size():
 		var tile: Vector2i = queue[head]
 		head += 1
-		if Vector2i(tile.x / ReachabilityGrid.CELL, tile.y / ReachabilityGrid.CELL) == last:
+		if map.route_cells().cell_of(tile) == last:
 			return true
 		for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var next := tile + side

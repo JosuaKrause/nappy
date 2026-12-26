@@ -30,7 +30,7 @@ func run(t: TestRunner) -> void:
 		var c := {"placed": 0, "live_max": 0, "screen_max": 0, "screen_sum": 0, "cells": 0,
 				"routes": 0, "met": 0, "meeting": 0}
 		for i in SEEDS:
-			_measure(CityGenerator.generate(BASE_SEED + i * 31), day, c)
+			_measure(CityGenerator.generate(BASE_SEED + i * 31, Lattices.game()), day, c)
 		print("CART %d %d %.2f %d %d %.3f %d %.3f %.3f" % [day, int(c["placed"]),
 				float(c["placed"]) / SEEDS, int(c["live_max"]), int(c["screen_max"]),
 				float(c["screen_sum"]) / maxf(float(c["cells"]), 1.0), int(c["routes"]),
@@ -56,8 +56,8 @@ func _measure(map: CityMap, day: int, c: Dictionary) -> void:
 		for route in branch.routes:
 			var met := {}
 			for cell: Vector2i in route:
-				var origin: Vector2i = cell * ReachabilityGrid.CELL
-				var at := map.tile_to_world(origin + Vector2i.ONE)
+				var ground := map.route_cells().rect_of(cell)
+				var at := map.tile_to_world(ground.position + Vector2i.ONE)
 				var view := Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 				var live := 0
 				var shown := 0
@@ -66,8 +66,7 @@ func _measure(map: CityMap, day: int, c: Dictionary) -> void:
 						live += 1
 					if view.intersects(Rect2(carts[i] + PICTURE.position, PICTURE.size)):
 						shown += 1
-					var f := tiles[i] - origin
-					if f.x >= 0 and f.y >= 0 and f.x < ReachabilityGrid.CELL and f.y < ReachabilityGrid.CELL:
+					if ground.has_point(tiles[i]):
 						met[i] = true
 				c["live_max"] = maxi(int(c["live_max"]), live)
 				c["screen_max"] = maxi(int(c["screen_max"]), shown)

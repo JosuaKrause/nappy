@@ -41,7 +41,7 @@ func run(t: TestRunner) -> void:
 		_the_sent_robbers_starts(t, seed_value)
 
 func _clear_line_starts(seed_value: int) -> void:
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	var robbery := Shipped.rows().by_id("alley_robbery")
 	var standoff := PursuitSpec.standoff(robbery.chase_speed(), robbery.standoff_reach())
 	var rng := RandomNumberGenerator.new()

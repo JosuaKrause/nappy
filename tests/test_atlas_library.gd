@@ -20,6 +20,9 @@ const MANIFEST_PATH := "res://assets/atlases/baked/bake_manifest.json"
 ## A page is a few hundred pictures. Well under what the tree actually holds, and far enough
 ## above nought that a table that failed to load cannot pass this suite by sweeping nothing.
 const FEWEST_CREDIBLE_REGIONS := 400
+## The same guard for the pictures drawn by hand that have a file of their own to be compared with: a diagonal's vector or
+## a transfer. Their number falls with every drawing a model replaces, since a model's pictures are none of them.
+const FEWEST_DRAWN_BY_HAND := 40
 
 func run(t: TestRunner) -> void:
 	var membership := _read_json(MEMBERSHIP_PATH)
@@ -27,9 +30,11 @@ func run(t: TestRunner) -> void:
 	_test_the_bake_is_not_stale(t)
 	_test_every_member_has_a_region(t, membership)
 	_test_a_transfer_only_ever_stands_in_for_its_own_source(t, membership)
+	_test_every_view_has_a_transfer_path_of_its_own(t)
 	_test_regions_do_not_overlap(t)
 	_test_geometry_needs_nothing_acquired(t)
 	_test_a_page_arrives_and_leaves_with_its_references(t)
+	_test_a_page_by_number_is_gray_and_answers_the_colors_of_its_pictures(t, membership)
 	_test_pages_meet_a_fill_floor(t)
 	_test_pages_meet_an_aspect_ceiling(t)
 
@@ -109,15 +114,15 @@ func _check_the_drawn_pictures(t: TestRunner, group: String) -> int:
 	return 1
 
 ## **A transfer PNG stands in for its own SVG and for nothing else, so a view that has no transfer
-## of its own draws its own vector rather than a neighbour's picture.** The eight-view families
-## gain diagonals and frames at different times from their transfers — a mother's diagonal can have
-## a PNG while a walker's diagonal has none — and the one way a cardinal transfer could take a
-## diagonal's place, or a frame-a transfer a frame b's, is a lookup that maps two sources to one
-## PNG. So two things are asked. `AtlasLibrary.illustrated_path_for()` is one-to-one over the whole
-## membership and keeps each source's own file name, state suffix included. And every region a
-## diagonal or a transfer could be confused over — every `_diagonal` member, and every member that
-## has a transfer — is, pixel for pixel, the raster of its own source: its own PNG where the
-## default bake finds one, its own SVG where it does not or where the bake is `--svg`. Pixels rather
+## of its own draws its own vector rather than a neighbour's picture.** An eight-view family can
+## gain diagonals and frames at different times from their transfers, one view having a PNG while
+## its neighbour has none, and the one way a cardinal transfer could take a diagonal's place, or a
+## frame-a transfer a frame b's, is a lookup that maps two sources to one PNG. So two things are
+## asked. `AtlasLibrary.illustrated_path_for()` is one-to-one over the whole membership and keeps
+## each source's own file name, state suffix included. And every region a diagonal or a transfer
+## could be confused over — every `_diagonal` member, and every member that has a transfer — is,
+## pixel for pixel, the raster of its own source: its own PNG where the default bake finds one, its
+## own SVG where it does not or where the bake is `--svg`. Pixels rather
 ## than a size, because a swapped picture of the same canvas would keep the size and lose the view.
 func _test_a_transfer_only_ever_stands_in_for_its_own_source(t: TestRunner, membership: Dictionary) -> void:
 	var groups: Dictionary = membership.get("groups", {})
@@ -130,7 +135,6 @@ func _test_a_transfer_only_ever_stands_in_for_its_own_source(t: TestRunner, memb
 	var differing: Array[String] = []
 	var asked := 0
 	var diagonals_from_their_own_svg := 0
-	var diagonals_from_their_own_png := 0
 	for group: String in groups.keys():
 		var record: Dictionary = groups[group]
 		var members: Array = (record.get("members", []) as Array).duplicate()
@@ -154,15 +158,10 @@ func _test_a_transfer_only_ever_stands_in_for_its_own_source(t: TestRunner, memb
 			if page == null:
 				page = atlas.page_image(StringName(group))
 			var name := AtlasLibrary.region_name_for(member)
-			var baked := page.get_region(AtlasTable.baked().region_rect(name))
 			asked += 1
-			if diagonal:
-				if from_png:
-					diagonals_from_their_own_png += 1
-				else:
-					diagonals_from_their_own_svg += 1
-			if expected == null or baked.get_size() != expected.get_size() \
-					or baked.get_data() != expected.get_data():
+			if diagonal and not from_png:
+				diagonals_from_their_own_svg += 1
+			if expected == null or not _is_the_picture(page, name, expected):
 				differing.append("%s (from its own %s)" % [member, "png" if from_png else "svg"])
 	t.check(shared.is_empty(), "no two sources share one transfer path (%s)"
 			% ", ".join(shared.slice(0, 5)))
@@ -170,18 +169,35 @@ func _test_a_transfer_only_ever_stands_in_for_its_own_source(t: TestRunner, memb
 			% ", ".join(renamed.slice(0, 5)))
 	t.check(differing.is_empty(), "every region asked about is its own source's raster (%s)"
 			% ", ".join(differing.slice(0, 5)))
-	# The guards that the sweep asked about both halves of the question: diagonals drawn from their
-	# own vector beside a transfer family, and — in the default bake — diagonals drawn from their
-	# own transfer.
+	# The guard that the sweep asked about diagonals drawn from their own vector.
 	t.check(diagonals_from_their_own_svg > 0,
 			"there were diagonals drawn from their own SVG to ask about (%d)"
 			% diagonals_from_their_own_svg)
-	if png_bake:
-		t.check(diagonals_from_their_own_png > 0,
-				"there were diagonals drawn from their own transfer to ask about (%d)"
-				% diagonals_from_their_own_png)
-	t.check(asked >= FEWEST_CREDIBLE_REGIONS / 4,
+	t.check(asked >= FEWEST_DRAWN_BY_HAND,
 			"there were regions to compare (%d)" % asked)
+
+## **A diagonal or a second frame has a transfer path of its own, never its cardinal's or its first
+## frame's.** Asked of made-up names, so it holds whether or not the tree has such a picture with a
+## transfer: the bake takes whatever PNG stands at the path this answers, for every name alike.
+func _test_every_view_has_a_transfer_path_of_its_own(t: TestRunner) -> void:
+	for view: String in ["thing_side", "thing_side_b", "thing_front_diagonal",
+			"thing_front_diagonal_b"]:
+		var transfer := AtlasLibrary.illustrated_path_for("art/made_up/%s.svg" % view)
+		t.check(transfer == "res://art/illustrated/svg-transfer/made_up/%s.png" % view,
+				"%s stands in from its own transfer path (%s)" % [view, transfer])
+
+## Whether region `name` of `page`, laid on its canvas, is `expected`: the canvas is as large, the part
+## the page holds is the same bytes as the same part of `expected`, and what the page leaves out is
+## empty with an empty pixel to spare, so that no filtered sample of the picture misses any of it.
+static func _is_the_picture(page: Image, name: StringName, expected: Image) -> bool:
+	var table := AtlasTable.baked()
+	var rect := table.region_rect(name)
+	var part := Rect2i(table.part_at(name), rect.size)
+	var canvas := Rect2i(Vector2i.ZERO, expected.get_size())
+	var drawn := expected.get_used_rect()
+	return table.native_size(name) == expected.get_size() and canvas.encloses(part) \
+			and page.get_region(rect).get_data() == expected.get_region(part).get_data() \
+			and (not drawn.has_area() or part.encloses(drawn.grow(1).intersection(canvas)))
 
 ## One source rasterised the way `tools/bake_atlases.gd`'s own `_rasterize()` does it — an SVG at
 ## scale 1, a PNG as it is, RGBA8, `fix_alpha_edges()` — so a region and its source compare as
@@ -219,8 +235,9 @@ func _test_regions_do_not_overlap(t: TestRunner) -> void:
 			var rect := AtlasTable.baked().region_rect(name)
 			if not page.encloses(rect.grow(AtlasLibrary.PADDING)):
 				outside.append(String(name))
-			if AtlasTable.baked().native_size(name) != rect.size:
-				outside.append(String(name) + " (size disagrees with its rect)")
+			if not Rect2i(Vector2i.ZERO, AtlasTable.baked().native_size(name)).encloses(
+					Rect2i(AtlasTable.baked().part_at(name), rect.size)):
+				outside.append(String(name) + " (its part is not on its own canvas)")
 			padded.append(rect.grow(AtlasLibrary.PADDING))
 		t.check(outside.is_empty(), "%s: every region and its padding is on the page (%s)"
 				% [group, ", ".join(outside.slice(0, 5))])
@@ -231,6 +248,59 @@ func _test_regions_do_not_overlap(t: TestRunner) -> void:
 					overlaps += 1
 		t.check(overlaps == 0, "%s: no two padded regions overlap (%d pairs do)"
 				% [group, overlaps])
+
+## **A page by number reaches the card as it was baked**: gray, one byte a pixel, with no smaller copies of itself, since
+## an import that made it anything else would mix two numbers or take the memory back that it saves. And each number stands
+## for the color its source has there, which is asked of one picture a page, as every picture of a page shares its colors.
+func _test_a_page_by_number_is_gray_and_answers_the_colors_of_its_pictures(t: TestRunner, membership: Dictionary) -> void:
+	var table := AtlasTable.baked()
+	var groups: Dictionary = membership.get("groups", {})
+	var asked := 0
+	var atlas := AtlasLibrary.new()
+	var canvas := Node2D.new()
+	for group: String in groups.keys():
+		var record: Dictionary = groups[group]
+		t.check((record.members as Array).all(func(one: String) -> bool:
+			return atlas.is_by_number(AtlasLibrary.region_name_for(one)) == bool(record.get("by_number", false))),
+				"%s: the library knows which of its pictures are by number" % group)
+		if not record.get("by_number", false):
+			continue
+		asked += 1
+		var texture: Texture2D = load(AtlasLibrary.BAKED_ROOT + group + ".png")
+		var page := texture.get_image()
+		t.check(page.get_format() == Image.FORMAT_L8 and not page.has_mipmaps(),
+				"%s: one byte a pixel and no smaller copies" % group)
+		var numbers := page.get_data()
+		var wide := page.get_width()
+		var colors := table.region_rect(StringName(AtlasLibrary.COLORS_OF % group)).position
+		var member: String = (record.members as Array)[0]
+		var name := AtlasLibrary.region_name_for(member)
+		var source := Image.new()
+		t.check(source.load_png_from_buffer(FileAccess.get_file_as_bytes("res://" + member)) == OK, "%s is readable" % member)
+		source.convert(Image.FORMAT_RGBA8)
+		var part := Rect2i(table.part_at(name), table.region_rect(name).size)
+		var pixels := source.get_region(part).get_data()
+		var at := table.region_rect(name).position
+		var others := 0
+		for pixel in part.size.x * part.size.y:
+			var number := numbers[(at.y + pixel / part.size.x) * wide + at.x + pixel % part.size.x]
+			if pixels[pixel * 4 + 3] == 0:
+				others += int(number != 0)
+				continue
+			for channel in 4:
+				if numbers[(colors.y + channel) * wide + number] != pixels[pixel * 4 + channel]:
+					others += 1
+					break
+		t.check(others == 0, "%s: every pixel of %s has its own color (%d have another)" % [group, member, others])
+		atlas.acquire(StringName(group))
+		canvas.material = atlas.material_of(name)
+		var cut := atlas.region_by_number(name, canvas)
+		t.check(cut != null and cut.region == Rect2(table.region_rect(name)) and atlas.region_by_number(name, canvas) == cut,
+				"%s: a canvas that wears its colors draws %s" % [group, member])
+		canvas.material = null
+		atlas.release(StringName(group))
+	canvas.free()
+	t.check(asked > 0, "there were pages by number to ask about (%d)" % asked)
 
 # -------------------------------------------------------------- the lifetime ---
 
@@ -273,8 +343,20 @@ func _test_a_page_arrives_and_leaves_with_its_references(t: TestRunner) -> void:
 		pages.stop()
 		return
 	t.check(region.filter_clip, "a region clips its own filtering")
-	t.check(region.get_size() == Vector2(AtlasTable.baked().native_size(name)),
-			"a region reports the picture's own size, not the page's")
+	var table := AtlasTable.baked()
+	var cut := 0
+	var misreported: Array[String] = []
+	for other in BakedRegions.on(&"ui"):
+		var picture := atlas.region(other)
+		if picture.region.size != picture.get_size():
+			cut += 1
+		if picture.get_size() != Vector2(table.native_size(other)) \
+				or picture.margin.position != Vector2(table.part_at(other)):
+			misreported.append(String(other))
+	t.check(misreported.is_empty(),
+			"a region reports the picture's own size and lies at its place on it, not the page's (%s)"
+			% ", ".join(misreported.slice(0, 5)))
+	t.check(cut > 0, "there were pictures cut to their outline to ask about (%d)" % cut)
 	t.check(atlas.region(name) == region, "a region is handed out once and cached")
 	atlas.acquire(&"ui")
 	t.check(pages.loads(&"ui") == 1, "a second acquire reads nothing more")
@@ -327,7 +409,7 @@ static func _group_shapes() -> Dictionary:
 		if not shapes.has(group):
 			shapes[group] = _GroupShape.new()
 		var shape: _GroupShape = shapes[group]
-		var size := AtlasTable.baked().native_size(name)
+		var size := AtlasTable.baked().region_rect(name).size
 		shape.count += 1
 		var bordered := size + Vector2i.ONE * (2 * AtlasLibrary.PADDING)
 		shape.bordered_area += bordered.x * bordered.y

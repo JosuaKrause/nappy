@@ -20,11 +20,8 @@ Inspect it and both `docs/style-references/graphics-reference-urban-01.jpeg` and
 only: omit their interface and debug annotations. Do not substitute a different character identity,
 projection or composition. Archived experiments and unapproved outputs are not style references.
 
-Player generation targets and the runtime SVG in `art/rig/` have separate roles. Preserve the
-creation-reference family in `docs/graphics-creation/player/`; its manifest links each
-creation SVG, runtime SVG and illustrated PNG. Both families provide contact and together poses.
-Use the preserved creation target when
-reproducing its high-fidelity PNG, and keep the original source hashes and authoring order.
+The parents are rendered from models, pushing the stroller and carrying the baby, and no picture of them is generated. The
+drawings the models were made after are preserved in `docs/graphics-creation/player/`.
 
 ## Directions, frames and variants form one family
 
@@ -48,11 +45,9 @@ does not change who the character appears to be. Canvas registration does not pr
 faces, clothing or interior placement. Update this workflow with observed results;
 record experiments and rejected options in a decision record under `docs/decisions/`.
 
-For the illustrated stroller, direction means travel direction: N/NE/NW show the baby and canopy
-opening; S/SE/SW show the outside of the hood; E/W use the original side picture. Preserve this
-visual contract when generating or assigning views. Upstream front/back filenames do not override
-it. The final assignment recipe is `docs/evidence/stroller-view-assignment-2026-09-12/GENERATION.md`;
-it reads frozen originals. Never apply another N/S or opposite-diagonal swap to installed textures.
+For the stroller, direction means travel direction: N/NE/NW show the baby and canopy opening;
+S/SE/SW show the outside of the hood. Its pictures are rendered from a model ("Rendered from a model"
+in the skill), so none is generated or assigned here.
 
 For walking figures, preserve identity and continuous articulation through the pelvis, coat hem,
 thighs and knees. See the

@@ -1,0 +1,20 @@
+== the picture a water tower makes through the vehicles' camera (px) ==
+plan-opus.md: 9 m to the top, tank 4 m across, stand as wide as the tank: 100.0 wide, 236.6 high from the front of its foot to the far rim of its top; a roof at least 8 rows deep and 4 columns of roof holds it whole
+plan-opus.md: 9 m to the top on a stand 3 m square, tank 4 m across: 100.0 wide, 228.6 high from the front of its foot to the far rim of its top; a roof at least 8 rows deep and 4 columns of roof holds it whole
+design-fable.md: 84 units to the tip, tank 38 across, legs 24 apart: 38.0 wide, 84.3 high from the front of its foot to the far rim of its top; a roof at least 3 rows deep and 2 columns of roof holds it whole
+
+== which lots have such a roof (probe 6 at a block of 12: 6312 lots over 40 cities) ==
+plan-opus.md's height rule: a storey is two rows; a lot four rows deep or more keeps two rows of roof
+  plan-opus.md: 9 m to the top; a front of 2 storeys, anywhere on the roof: 3615 of 6312 lots (57.3%)
+  plan-opus.md: 9 m to the top; a front of 2 storeys, off the roof's outermost columns, as today: 3364 of 6312 lots (53.3%)
+  plan-opus.md: 9 m to the top; a front of 3 storeys, anywhere on the roof: 29 of 6312 lots (0.5%)
+  plan-opus.md: 9 m to the top; a front of 3 storeys, off the roof's outermost columns, as today: 29 of 6312 lots (0.5%)
+  plan-opus.md: 9 m to the top on a stand 3 m square; a front of 2 storeys, anywhere on the roof: 3615 of 6312 lots (57.3%)
+  plan-opus.md: 9 m to the top on a stand 3 m square; a front of 2 storeys, off the roof's outermost columns, as today: 3364 of 6312 lots (53.3%)
+  plan-opus.md: 9 m to the top on a stand 3 m square; a front of 3 storeys, anywhere on the roof: 29 of 6312 lots (0.5%)
+  plan-opus.md: 9 m to the top on a stand 3 m square; a front of 3 storeys, off the roof's outermost columns, as today: 29 of 6312 lots (0.5%)
+  design-fable.md: 84 units to the tip; a front of 2 storeys, anywhere on the roof: 4537 of 6312 lots (71.9%)
+  design-fable.md: 84 units to the tip; a front of 2 storeys, off the roof's outermost columns, as today: 4275 of 6312 lots (67.7%)
+  design-fable.md: 84 units to the tip; a front of 3 storeys, anywhere on the roof: 3973 of 6312 lots (62.9%)
+  design-fable.md: 84 units to the tip; a front of 3 storeys, off the roof's outermost columns, as today: 3721 of 6312 lots (59.0%)
+lots as deep as the block (12 rows): 3821 of 6312 (60.5%); on those a front of 2 storeys leaves a roof of 8 rows, of 3 storeys 6 rows

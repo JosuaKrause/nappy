@@ -2,7 +2,7 @@ class_name SceneRecipe
 extends RefCounted
 ## Construction schema only. Runtime validates setup and playback before exposing a scene.
 
-static func load_file(path: String, drafting := false) -> Dictionary:
+static func load_file(path: String, lattice: StreetLattice, drafting := false) -> Dictionary:
 	var errors: Array[String] = []
 	if not FileAccess.file_exists(path):
 		errors.append("recipe.file: cannot read %s" % path)
@@ -15,9 +15,10 @@ static func load_file(path: String, drafting := false) -> Dictionary:
 		errors.append("recipe.schema: root must be an object")
 		return {"data": {}, "errors": errors}
 	var data: Dictionary = parser.data
-	return {"data": data, "errors": validate(SceneRecipeDraft.base_of(data) if drafting else data)}
+	return {"data": data,
+			"errors": validate(SceneRecipeDraft.base_of(data) if drafting else data, lattice)}
 
-static func validate(data: Dictionary) -> Array[String]:
+static func validate(data: Dictionary, lattice: StreetLattice) -> Array[String]:
 	var errors: Array[String] = []
 	_keys(data, ["version", "name", "seed", "kind", "classification", "expected_violations",
 			"extent", "city", "anchors", "setup", "playback", "stretch", "draft", "context"], "recipe", errors)
@@ -59,7 +60,7 @@ static func validate(data: Dictionary) -> Array[String]:
 		if not data.has("context"):
 			errors.append("context: a stretch requires explicit saved city context; draft it first")
 		else:
-			errors.append_array(RecipeCityContext.validate(data["context"]))
+			errors.append_array(RecipeCityContext.validate(data["context"], lattice))
 	elif data.has("context"):
 		errors.append("context: saved city context belongs to a stretch")
 	if data.get("draft", {}) is Dictionary:
@@ -74,7 +75,7 @@ static func validate(data: Dictionary) -> Array[String]:
 			errors.append("extent.bounds: expected [x,y,width,height] in integer tiles")
 		else:
 			var bounds := rect(extent["bounds"])
-			if not bounds.has_area() or not Rect2i(Vector2i.ZERO, CityMap.map_tiles()).encloses(bounds):
+			if not bounds.has_area() or not Rect2i(Vector2i.ZERO, lattice.map_tiles()).encloses(bounds):
 				errors.append("extent.bounds: expected positive bounds inside the city lattice")
 	elif extent.has("bounds"):
 		errors.append("extent.bounds: only a bounded scope has bounds")
@@ -214,12 +215,12 @@ static func prop_kind_names() -> Array[String]:
 			names.append(key.to_lower())
 	return names
 
-## The litter a stretch places, by the picture's own name (`Litter.TEXTURES`, `props/litter_cup`
+## The litter a stretch places, by the picture's own name (`Litter.TEXTURES`, `illustrated/garbage/litter_cup`
 ## as `cup`).
 static func litter_names() -> Array[String]:
 	var names: Array[String] = []
 	for texture in Litter.TEXTURES:
-		names.append(str(texture).trim_prefix("props/litter_"))
+		names.append(str(texture).get_file().trim_prefix("litter_"))
 	return names
 
 ## The shape of `stretch` (`docs/SCENE_RECIPES.md`, "The task scenes"); whether each piece fits the
@@ -260,6 +261,8 @@ static func _validate_stretch(stretch: Dictionary, errors: Array[String]) -> voi
 				or not integer(building.get("variant")) or not integer(building.get("height")) \
 				or int(building.get("height", 0)) < 1 or not building.get("condition") in conditions:
 			errors.append("stretch.buildings: requires lot [x,y,w,h], a district, an integer variant, a height in tiles and a condition")
+		elif int(building.height) > 1 and int(building.height) % FrontGrid.FLOOR_TILES != 0:
+			errors.append("stretch.buildings: a height is whole floors of %d tiles, or a front yard's one" % FrontGrid.FLOOR_TILES)
 	for tree: Variant in stretch.get("trees", []):
 		if not tuple(tree, 2, true):
 			errors.append("stretch.trees: a street tree is its pit tile [x,y]")

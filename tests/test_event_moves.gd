@@ -153,7 +153,7 @@ func _a_manager_with_a_live_event(t: TestRunner, at: Vector2) -> Dictionary:
 	t.add_child(world)
 	var run := RunState.new()
 	run.start_run(SEED)
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var manager := EventManager.new(Shipped.rows(), EventSurroundings.new()
 			.on(map).drawn_in(world))
 	manager.setup(run)

@@ -1,6 +1,6 @@
 # minty-plover: streets route-adjacent only through the far end of a route street (the probe's figures)
 
-Evidence for the queue entry minty-plover (`docs/todo/2026-12-12-minty-plover/`), filed from the record tawny-moose. It measures how many streets the
+Evidence for the record minty-plover (`docs/decisions/2026-12-12-minty-plover.md`), a queue entry the player has since decided, filed from the record tawny-moose. It measures how many streets the
 corridor calls route-adjacent (`Corridor.view_of()`, which `_is_beside_the_routes()` decides from every box `RouteTree.junctions()` lists) only because
 of a box no route cell stands in, the far end of a route street that the route leaves early by an alley or a park cut, and where day 13's roadblock
 phase stands its roadblocks among them.

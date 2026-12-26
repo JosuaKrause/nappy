@@ -4,7 +4,7 @@ extends RefCounted
 ## through), and nothing once it is down. A picture alone is fitted into the middle of the cloud's paper
 ## and a picture with a sign beside it into a narrower box, by one scale for all its layers, never above
 ## 1; a picture too wide for the least scale is cut to its middle (the source rectangle the drawer is
-## given). A sign is laid at its own size in a seat beside the picture, the pair centred on the paper.
+## given), one too tall for it is laid whole. A sign is laid at its own size in a seat beside the picture, the pair centred on the paper.
 ## The pictures are plain textures of the sizes the cases name: which in-game picture and sign each
 ## hint shows is `HintPictures`' and `HintSigns`' suites; the frame and the signs are the baked `ui`
 ## page's (`AtlasLibrary`).
@@ -61,12 +61,14 @@ func run(t: TestRunner) -> void:
 	await _test_the_frame_comes_first_then_every_layer_inside_the_paper(t, bubble, recorder, frame)
 	await _test_one_scale_for_every_layer_never_above_one(t, bubble, recorder)
 	await _test_a_picture_too_wide_is_cut_to_its_middle(t, bubble, recorder)
+	await _test_a_picture_too_tall_for_the_least_scale_is_laid_whole(t, bubble, recorder)
 	await _test_a_layer_is_laid_in_its_tint(t, bubble, recorder)
 	await _test_a_picture_alone_stands_in_the_middle_of_the_paper(t, bubble, recorder)
 	await _test_a_sign_stands_beside_the_picture_at_its_own_size(t, bubble, recorder, atlas)
 	await _test_a_wide_picture_beside_a_sign_is_cut_and_the_pair_still_fits(t, bubble, recorder)
 	await _test_an_arrow_is_turned_to_point_and_stands_on_the_side_it_points(t, bubble, recorder, atlas)
 	await _test_a_move_is_laid_on_the_picture_at_its_middle(t, bubble, recorder, atlas)
+	await _test_the_seat_is_as_wide_as_the_sign_laid_in_it_never_under_the_least(t, bubble, recorder, atlas)
 	await _test_the_same_picture_and_sign_again_lays_nothing(t, bubble, recorder)
 	await _test_a_bubble_taken_down_lays_nothing(t, bubble, recorder)
 	await _test_a_bubble_fades_by_its_share_and_a_put_up_makes_it_whole(t, bubble, recorder)
@@ -84,6 +86,10 @@ func _box(size: Vector2) -> Rect2:
 
 func _paper() -> Rect2:
 	return _box(ThoughtBubble.PAPER)
+
+## The box a picture is fitted in beside a sign whose seat is `seat` wide: what the paper leaves of the gap and the seat.
+func _beside(seat: float) -> Vector2:
+	return Vector2(ThoughtBubble.PAPER.x - ThoughtBubble.SIGN_GAP - seat, ThoughtBubble.PAPER.y)
 
 func _show(t: TestRunner, bubble: ThoughtBubble, recorder: _Recorder, picture: HintPicture,
 		beside := HintSign.new()) -> void:
@@ -149,6 +155,19 @@ func _test_a_picture_too_wide_is_cut_to_its_middle(t: TestRunner, bubble: Though
 	await _show(t, bubble, recorder, wide)
 	t.check(recorder.laid().size() == 2, "a layer outside the middle is not laid (%d)" % recorder.laid().size())
 
+## **A picture whose height alone takes it under the least scale is laid whole**, alone and beside a sign: a vehicle at
+## real size, which a cut would leave without its ends.
+func _test_a_picture_too_tall_for_the_least_scale_is_laid_whole(t: TestRunner, bubble: ThoughtBubble,
+		recorder: _Recorder) -> void:
+	var truck := _texture(Vector2(150.0, 98.0))
+	var picture := HintPicture.new(Vector2(150.0, 98.0)).with_layer(truck, Rect2(Vector2.ZERO, Vector2(150.0, 98.0)))
+	for sign: HintSign in [HintSign.new(), HintSign.new(HintSign.NOISE)]:
+		await _show(t, bubble, recorder, picture, sign)
+		var laid := recorder.rects()[1]
+		t.check(recorder.sources()[1] == Rect2(), "a 150x98 picture is laid whole (%s)" % [recorder.sources()[1]])
+		t.check(is_equal_approx(laid.size.x / laid.size.y, 150.0 / 98.0) and _paper().encloses(laid),
+				"in its own proportions, inside the paper (%s)" % [laid])
+
 ## **A layer is laid in the colour its picture gives it**, the frame and an untinted layer in white: a
 ## chalk mark is off-white in its art and the bubble lays it in ink.
 func _test_a_layer_is_laid_in_its_tint(t: TestRunner, bubble: ThoughtBubble, recorder: _Recorder) -> void:
@@ -188,8 +207,8 @@ func _test_a_sign_stands_beside_the_picture_at_its_own_size(t: TestRunner, bubbl
 	t.check(recorder.laid() == wanted, "the frame, the picture, then the sign (%s)" % [recorder.laid()])
 	var laid := recorder.rects()[1]
 	var seen := recorder.rects()[2]
-	t.check(laid.size.x <= ThoughtBubble.PICTURE_BESIDE.x + 0.001 and is_equal_approx(laid.size.x, 28.0)
-			and laid.size.y <= ThoughtBubble.PICTURE_BESIDE.y,
+	t.check(laid.size.x <= _beside(ThoughtBubble.SIGN_SEAT).x + 0.001 and is_equal_approx(laid.size.x, 28.0)
+			and laid.size.y <= _beside(ThoughtBubble.SIGN_SEAT).y,
 			"a 44-wide picture is fitted 28 wide in the box beside a sign (%s)" % [laid])
 	t.check(seen.size == atlas.region(HintSign.NOISE).get_size(),
 			"the sign is laid at its own size, never scaled (%s)" % [seen.size])
@@ -223,7 +242,7 @@ func _test_a_wide_picture_beside_a_sign_is_cut_and_the_pair_still_fits(t: TestRu
 	var picture := HintPicture.new(Vector2(200.0, 50.0)).with_layer(scene, Rect2(Vector2.ZERO,
 			Vector2(200.0, 50.0)))
 	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.NOISE))
-	var kept_width := ThoughtBubble.PICTURE_BESIDE.x / ThoughtBubble.LEAST_SCALE
+	var kept_width := _beside(ThoughtBubble.SIGN_SEAT).x / ThoughtBubble.LEAST_SCALE
 	t.check(recorder.sources()[1] == Rect2((200.0 - kept_width) * 0.5, 0.0, kept_width, 50.0),
 			"a 200x50 scene lays its middle, 70 wide (%s)" % [recorder.sources()[1]])
 	t.check(_paper().encloses(recorder.rects()[1].merge(recorder.rects()[2])),
@@ -271,7 +290,7 @@ func _test_a_move_is_laid_on_the_picture_at_its_middle(t: TestRunner, bubble: Th
 	var move := atlas.region(HintSign.MOVE)
 	await _show(t, bubble, recorder, picture)
 	var alone := recorder.rects()[1]
-	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.RIGHT))
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.RIGHT, true))
 	t.check(recorder.laid()[2] == move and recorder.turns() == ([0, 0, 0] as Array[int]),
 			"the slim arrow pointing right, as it is drawn, is laid unturned (%s)" % [recorder.turns()])
 	t.check(recorder.rects()[1] == alone, "the picture is the size it is alone: the sign takes no seat")
@@ -279,11 +298,11 @@ func _test_a_move_is_laid_on_the_picture_at_its_middle(t: TestRunner, bubble: Th
 			and recorder.rects()[2].get_center().distance_to(alone.get_center()) <= 0.5,
 			"the sign is at its own size, at the picture's middle (%s on %s)" % [recorder.rects()[2], alone])
 	t.check(alone.encloses(recorder.rects()[2]), "inside the picture")
-	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.DOWN))
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.DOWN, true))
 	t.check(recorder.turns()[2] == 1 and recorder.rects()[2].size == Vector2(move.get_size().y, move.get_size().x)
 			and _paper().encloses(recorder.rects()[2]),
 			"pointing down it is turned a quarter turn and fills its rectangle turned (%s)" % [recorder.rects()[2]])
-	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.LEFT))
+	await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, Vector2i.LEFT, true))
 	t.check(recorder.turns()[2] == 2 and recorder.rects()[2].get_center().distance_to(alone.get_center()) <= 0.5,
 			"pointing left it is turned a half turn and still lies at the middle, not to the left")
 
@@ -325,3 +344,33 @@ func _test_a_bubble_fades_by_its_share_and_a_put_up_makes_it_whole(t: TestRunner
 	await _show(t, bubble, recorder, picture)
 	t.check(is_equal_approx(bubble.modulate.a, 1.0), "put up again, the same picture and sign, it is whole")
 	bubble.take_down()
+
+## **The seat is as wide as the sign laid in it, never under 14**: the slim arrow pointing sideways is 18 wide, so beside it
+## the picture's box is the 24 the paper leaves, and a picture wider than six to five of that shrinks (a dog of 26 by 20 to 24
+## by 18.5); stood up it is 8 wide and the seat stays 14, the box 28. The pair is centred on the paper and inside it either way
+## round.
+func _test_the_seat_is_as_wide_as_the_sign_laid_in_it_never_under_the_least(t: TestRunner, bubble: ThoughtBubble,
+		recorder: _Recorder, atlas: AtlasLibrary) -> void:
+	var dog := _texture(Vector2(26.0, 20.0))
+	var picture := HintPicture.new(Vector2(26.0, 20.0)).with_layer(dog, Rect2(Vector2.ZERO, Vector2(26.0, 20.0)))
+	var slim := atlas.region(HintSign.MOVE).get_size()
+	t.check(slim.x > ThoughtBubble.SIGN_SEAT, "the slim arrow is wider than the least seat (%s)" % [slim])
+	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT]:
+		await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, direction))
+		var laid := recorder.rects()[1]
+		var seen := recorder.rects()[2]
+		t.check(seen.size == slim, "pointing %s the arrow is laid at its own size, never scaled (%s)" % [direction, seen.size])
+		t.close_to(laid.size.x, _beside(slim.x).x, "beside it the dog is fitted into the 24 the paper leaves")
+		t.close_to(laid.size.y, 20.0 * _beside(slim.x).x / 26.0, "and shrinks, aspect kept (%s)" % [laid.size])
+		var pair := laid.merge(seen)
+		t.check(_paper().encloses(pair) and is_equal_approx(pair.get_center().x, _paper().get_center().x),
+				"the pair is inside the paper and centred on it (%s)" % [pair])
+		t.close_to(absf(seen.get_center().x - laid.get_center().x), (laid.size.x + slim.x) * 0.5 + ThoughtBubble.SIGN_GAP,
+				"a gap apart, on the side it points (%s)" % [direction])
+		t.check((seen.get_center().x < laid.get_center().x) == (direction == Vector2i.LEFT), "to the left for left, to the right otherwise")
+	for direction: Vector2i in [Vector2i.UP, Vector2i.DOWN]:
+		await _show(t, bubble, recorder, picture, HintSign.new(HintSign.MOVE, direction))
+		var laid := recorder.rects()[1]
+		t.check(recorder.rects()[2].size == Vector2(slim.y, slim.x), "stood up (%s) it is 8 wide" % [direction])
+		t.close_to(laid.size.x, 26.0, "and the seat stays the least, the dog laid whole in the 28 it leaves")
+		t.check(_paper().encloses(laid.merge(recorder.rects()[2])), "the pair inside the paper")

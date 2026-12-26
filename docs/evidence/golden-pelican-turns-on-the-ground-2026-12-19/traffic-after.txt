@@ -1,0 +1,31 @@
+FLOOR main 8.697 quiet 1.609 crossing 21.82
+CITY 4242 inside 0 bodies 0 of them turning 0 stopped 0.2173 turns 0 walked 05aa86bc4a1275de
+CITY 4243 inside 0 bodies 0 of them turning 0 stopped 0.2096 turns 2 walked cc406a1e7308b9af
+CITY 4244 inside 0 bodies 0 of them turning 0 stopped 0.6446 turns 18 walked f71861db9c00c4fb
+CITY 4245 inside 0 bodies 0 of them turning 0 stopped 0.2506 turns 6 walked e24b569bb2d48ff4
+CITY 4246 inside 0 bodies 0 of them turning 0 stopped 0.2185 turns 17 walked b2327799d01696df
+CITY 4247 inside 0 bodies 4 of them turning 0 stopped 0.1994 turns 37 walked 101cd341605e0a08
+CITY 4248 inside 0 bodies 0 of them turning 0 stopped 0.2232 turns 5 walked 667997b2bb4822f8
+CITY 4249 inside 0 bodies 0 of them turning 0 stopped 0.2205 turns 3 walked 5b36bd94d4566555
+CITY 4250 inside 0 bodies 0 of them turning 0 stopped 0.2650 turns 3 walked 99319c8c51c187e0
+CITY 4251 inside 0 bodies 7 of them turning 7 stopped 0.2626 turns 12 walked c2272e6674b3deac
+CITY 4252 inside 0 bodies 0 of them turning 0 stopped 0.2497 turns 9 walked cbc0491470ba51c9
+CITY 4253 inside 0 bodies 0 of them turning 0 stopped 0.2206 turns 18 walked 5a3b99d3eee5f4d2
+CITY 4254 inside 0 bodies 0 of them turning 0 stopped 0.2686 turns 3 walked eacf9ed8cac8dc57
+CITY 4255 inside 0 bodies 0 of them turning 0 stopped 0.2619 turns 11 walked e9f6a4bce487a330
+CITY 4256 inside 0 bodies 0 of them turning 0 stopped 0.2310 turns 3 walked 369121ef040e2615
+CITY 4257 inside 0 bodies 0 of them turning 0 stopped 0.2527 turns 13 walked 673c9ac98072df87
+CITY 4258 inside 0 bodies 0 of them turning 0 stopped 0.2089 turns 0 walked 9903b8b45ec28c25
+CITY 4259 inside 0 bodies 0 of them turning 0 stopped 0.2105 turns 0 walked 1e51225cd6f78b62
+CITY 4260 inside 0 bodies 0 of them turning 0 stopped 0.2599 turns 0 walked 276810d112810772
+CITY 4261 inside 0 bodies 7 of them turning 7 stopped 0.2708 turns 20 walked 109da8112a51b1d0
+CITIES in all: inside 0, bodies 18 of them turning 14, stopped 0.2573 of 2448000 car frames, 180 turns
+SHUT 4242 inside 0 bodies 0 of them turning 0 stopped 0.1680 turns 0 walked f2c440131e3bbaee
+SHUT 4243 inside 0 bodies 0 of them turning 0 stopped 0.2142 turns 3 walked 2ac5d8dffc570060
+SHUT 4244 inside 0 bodies 0 of them turning 0 stopped 0.4526 turns 10 walked 34d13ecfd53f2071
+SHUT 4245 inside 0 bodies 0 of them turning 0 stopped 0.2445 turns 3 walked fcb3205425fbbb04
+SHUT 4246 inside 0 bodies 0 of them turning 0 stopped 0.1610 turns 5 walked 9877e7c6c85cf999
+SHUT 4247 inside 0 bodies 0 of them turning 0 stopped 0.2003 turns 7 walked 3f3a7e71d68fbd4d
+SHUT in all: inside 0, bodies 0 of them turning 0, stopped 0.2401 of 172800 car frames, 28 turns
+LAID 6 up, 6 across: inside 0 bodies 0 of them turning 0 stopped 0.2099 turns 0 walked c321b727dfe69493
+LAID 7 up, 6 across: inside 0 bodies 0 of them turning 0 stopped 0.2279 turns 0 walked 2263089186c0db6b

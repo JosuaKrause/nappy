@@ -16,8 +16,8 @@ extends DawnPhase
 ## stands the roadblock where it fits in the section and asks today's placement rules of it
 ## (`StreetInvalidation`), never on the main road (inbox #1186 in gentle-owl); close by is the
 ## walk her paths take from the ground she touches it from without leaving the circle of
-## `RuledRoadblockGround.TASK_ROW_CLOSE_BY` round it (`DayReach.paths_over()`), the widest the
-## task searches (`ResistanceDirector.ROADBLOCK_WIDER_REACH`).
+## `MarkReach.widest()` round it (`DayReach.paths_over()`), the widest the
+## task searches (`MarkReach.rings()`).
 ##
 ## **What it does not promise.** Close by is measured over the ground as it stands when this
 ## runs: the scripted rows, the one-shots and the spoilers after it shut more, and so does each

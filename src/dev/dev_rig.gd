@@ -35,10 +35,20 @@ func setup_follow_camera(parent: Node, follow_id: String, zoom: float) -> void:
 ## Scales `camera`'s own zoom by `factor` — relative to whatever zoom the camera is authored with, so
 ## `0.5` on her camera is half her normal zoom whatever that is. A no-op for a factor of one or no
 ## camera.
+##
+## **The camera is then made to draw it.** Her camera smooths its position under physics
+## interpolation, and once it is settled on a spot the viewport takes a new zoom from it only when
+## something moves it: a day she stands still through (a rig's day 3 on, with no `--walk`) leaves
+## the picture at the zoom she plays at while the camera's own `zoom` already says otherwise.
+## Updating the scroll alone leaves the old zoom drawn on that frame and blends the new one in over
+## the next ticks; resetting the interpolation alone has it a tick late. Both together put the
+## zoom on the viewport at once.
 static func apply_zoom(camera: Camera2D, factor: float) -> void:
 	if not camera or is_equal_approx(factor, 1.0):
 		return
 	camera.zoom *= factor
+	camera.reset_physics_interpolation()
+	camera.force_update_scroll()
 
 func _setup_follow(parent: Node, follow_id: String) -> void:
 	_follow_id = follow_id
@@ -108,7 +118,7 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 		var keys := map.zone_anchors()
 		var which := clampi(int(target.get_slice(":", 1)), 0, keys.size() - 1)
 		var anchor: Vector2i = keys[which]
-		var corner := CityMap.blocks_tile_rect(map.zone_footprint(anchor)).position
+		var corner := map.lattice().blocks_rect(map.zone_footprint(anchor)).position
 		return _nearest_walkable(map, map.tile_to_world(corner - Vector2i.ONE * 2))
 	# Just north of the first quiet square's statue or fountain, past its footing and her own body,
 	# so the picture stands in front of her and is drawn over her: the one view that shows both its
@@ -132,7 +142,7 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 			push_warning("this city has no big building")
 			return map.home_world_position()
 		var pair: Rect2i = map.big_building_pairs()[0]
-		var mass := CityMap.blocks_tile_rect(pair)
+		var mass := map.lattice().blocks_rect(pair)
 		# Off the **long** side, which is the one the joined seam runs the width of: a mass two
 		# blocks wide is looked at from the north, a mass two blocks deep from the west. Two tiles
 		# out and not three, because a corridor is `sidewalk | road | sidewalk` and three tiles off
@@ -141,9 +151,10 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 		# And a little off the middle of that side, because the middle of the mass is where the
 		# built-over street was, so the tile facing it across the corridor is a junction — which is
 		# somewhere a camera may stand and a pram should not.
-		var beside := Vector2i(mass.get_center().x - Tuning.STREET_WIDTH, mass.position.y - 2) \
+		var beside := Vector2i(mass.get_center().x - map.lattice().up().width(), mass.position.y - 2) \
 				if pair.size.x == 2 \
-				else Vector2i(mass.position.x - 2, mass.get_center().y - Tuning.STREET_WIDTH)
+				else Vector2i(mass.position.x - 2,
+						mass.get_center().y - map.lattice().across().width())
 		return _nearest_walkable(map, map.tile_to_world(beside))
 	# The power station's front door, stood on its own pavement a door's width east of it so the
 	# door is in frame beside her rather than behind the pram. The door is on the station's south
@@ -155,6 +166,19 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 		var door := map.power_station_door_position()
 		return _nearest_walkable(map,
 				door + Vector2.RIGHT * CityMap.POWER_STATION_DOOR_TILES * Tuning.TILE_SIZE)
+	# The way in of a public building, stood on the sidewalk a little west of its door; `public:<n>` picks which, in
+	# the order of the map's lots, since each of a city's wears another front (`PublicFront`).
+	if target.begins_with("public"):
+		var ways_in: Array[Vector2] = []
+		for lot in map.building_lots():
+			if map.starting_purpose(map.lattice().block_of(lot.position)) == GameEnums.BlockPurpose.CIVIC:
+				var ground := map.tile_rect_to_world(lot)
+				ways_in.append(Vector2(ground.get_center().x, ground.end.y))
+		if ways_in.is_empty():
+			push_warning("this city has no public building")
+			return map.home_world_position()
+		var which := clampi(int(target.get_slice(":", 1)), 0, ways_in.size() - 1)
+		return _nearest_walkable(map, ways_in[which] + Vector2(-4.5, 1.0) * Tuning.TILE_SIZE)
 	# A signalled junction on the spine, stood a little back down the side street, so that the
 	# main road, its lights and one of its zebras are all in the same frame. The lights
 	# are the only cue in the game whose whole content is *when*, so they cannot be judged from a
@@ -164,16 +188,18 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 		var down := clampi(Tuning.CITY_BLOCKS.y / 2, 1, Tuning.CITY_BLOCKS.y - 1)
 		# On the side street's own pavement, a couple of tiles east of the junction: the block
 		# east of corridor `spine` is block `spine`, and offset 1 of a corridor is footway.
-		var corner := Vector2i(CityMap.block_rect(Vector2i(spine, 0)).position.x + 2,
-				down * CityMap.period() + 1)
+		var corner := Vector2i(map.lattice().block_rect(Vector2i(spine, 0)).position.x + 2,
+				map.lattice().across().start_of(down) + 1)
 		return _nearest_walkable(map, map.tile_to_world(corner))
 	# The mouth of the tunnel the main road leaves by, from a few tiles down the spine. `edge:s`
 	# is the bridge at the other end and `edge:e` / `edge:w` the road simply running out.
 	if target.begins_with("edge"):
 		var side := target.get_slice(":", 1)
-		var spine_x := map.main_road_corridor() * CityMap.period() + Tuning.STREET_WIDTH / 2
-		var spine_y := CrowdLanes.arterial_index(Tuning.CITY_BLOCKS.y) * CityMap.period() \
-				+ Tuning.STREET_WIDTH / 2
+		var up := map.lattice().up()
+		var street := map.lattice().across()
+		var spine_x := up.start_of(map.main_road_corridor()) + up.width() / 2
+		var spine_y := street.start_of(CrowdLanes.arterial_index(Tuning.CITY_BLOCKS.y)) \
+				+ street.width() / 2
 		# Beside the carriageway, not on it: the exits are lethal, which is the point of them.
 		var at := Vector2i(spine_x - 2, 1)
 		match side:
@@ -188,8 +214,9 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 			push_warning("this city has no precinct")
 			return map.home_world_position()
 		var span: Vector4i = map.precinct_stretches()[0]
-		var across := span.y * CityMap.period() + Tuning.STREET_WIDTH / 2
-		var along := (span.z + span.w) / 2 * CityMap.period() + Tuning.STREET_WIDTH
+		var street := map.lattice().streets(span.x == 1)
+		var across := street.start_of(span.y) + street.width() / 2
+		var along := map.lattice().cross_streets(span.x == 1).end_of((span.z + span.w) / 2)
 		return _nearest_walkable(map, map.tile_to_world(
 				Vector2i(across, along) if span.x == 1 else Vector2i(along, across)))
 	# A corner of the map, stood a couple of tiles inside it, so that two of the border's four
@@ -202,11 +229,11 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 	if target.begins_with("corner"):
 		var which := target.get_slice(":", 1)
 		# The outermost pavement and not the outermost tile: the corridor is `sidewalk | road |
-		# sidewalk`, so anything past `SIDEWALK_WIDTH` is the carriageway of the boundary street
+		# sidewalk`, so anything past the sidewalk's width is the carriageway of the boundary street
 		# and `_nearest_walkable` will happily leave her standing on it — a shot taken from there
 		# is a shot of the day ending, which is the trap the `landmark` target has too.
-		var near := Tuning.SIDEWALK_WIDTH - 1
-		var far := map.size_in_tiles() - Vector2i.ONE * Tuning.SIDEWALK_WIDTH
+		var near := map.lattice().sidewalk() - 1
+		var far := map.size_in_tiles() - Vector2i.ONE * map.lattice().sidewalk()
 		var at := Vector2i(near, near)
 		match which:
 			"ne": at = Vector2i(far.x, near)
@@ -228,7 +255,7 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 	# `--walk` in the direction it faces (`faces()`) closes the distance toward it — the trailer's
 	# "walking towards a gatehouse" shot. Doors exist only from `Tuning.REGION_WALL_FIRST_DAY`;
 	# `door:<n>` picks which one of the day's, the way `closure:<n>` and `zone:<n>` already do.
-	# `checkpoint_gate` (the boom over the road) and `checkpoint_post` (an alley mouth) are
+	# `checkpoint_gate` (the boom over the road) is
 	# skipped: the hut is the picture, standing on the pavement rather than the carriageway.
 	if target.begins_with("door"):
 		var huts: Array[EventPlan] = []
@@ -287,7 +314,7 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 ## width of clearance, so a rig can photograph the silence before it notices her rather than
 ## always finding it already noticing.
 ##
-## **A row that detains her** (`EventPlan.detains_her()`, a checkpoint's hut or post) stands back
+## **A row that detains her** (`EventPlan.detains_her()`, a checkpoint's hut) stands back
 ## along its facing axis, a tile outside the longest hold beside it: that is nearer than its
 ## field's step, and clear of the other bodies of its door.
 ##
@@ -348,7 +375,7 @@ static func _hold_beside(events: EventManager, plan: EventPlan) -> float:
 ## The step from a found event's position to somewhere just off it, **across the street it stands
 ## on** rather than along local Y unconditionally. A fixed `Vector2(0.0, radius * scale)` is a step
 ## along the street's own length on a north-south street — which never leaves the carriageway a
-## north-south corridor's width is measured across (`CityMap.corridor_offset(tile.x)`) — and only
+## north-south corridor's width is measured across (`StreetLattice.offsets_at()`) — and only
 ## happens to clear the road on an east-west one, whose width runs the other way.
 ## `BodyStance.lies_vertically_at()` is the one place that already answers which axis a street's *width* is on — it is the same
 ## question `EventInstance.spread_at()` asks to lay an obstruction across the carriageway it blocks

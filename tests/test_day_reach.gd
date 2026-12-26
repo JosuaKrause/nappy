@@ -34,7 +34,7 @@ func run(t: TestRunner) -> void:
 ## A grid of sidewalks two tiles wide, every fourteen tiles, over buildings, home at the west end of
 ## the first row: ground with a way round wherever one street is cut.
 func _grid_of_streets() -> CityMap:
-	var map := CityMap.new(Vector2i(48, 32))
+	var map := CityMap.new(Lattices.game(), Vector2i(48, 32))
 	map.fill_rect(Rect2i(0, 0, 48, 32), GameEnums.TileType.BUILDING)
 	for k in 3:
 		map.fill_rect(Rect2i(0, 5 + k * 12, 48, 2), GameEnums.TileType.SIDEWALK)
@@ -48,7 +48,7 @@ func _on(map: CityMap, tile: Vector2i) -> EventPlan:
 			map.tile_to_world(tile) + Vector2(0, Tuning.TILE_SIZE * 0.5))
 
 func _street() -> CityMap:
-	var map := CityMap.new(Vector2i(40, 12))
+	var map := CityMap.new(Lattices.game(), Vector2i(40, 12))
 	map.fill_rect(Rect2i(0, 0, 40, 12), GameEnums.TileType.BUILDING)
 	map.fill_rect(Rect2i(0, 5, 40, 2), GameEnums.TileType.SIDEWALK)
 	map.lay_home(Rect2i(0, 5, 1, 1))
@@ -192,7 +192,7 @@ func _test_the_way_from_home_goes_round_by_the_shortest(t: TestRunner) -> void:
 ## back north, five steps from home; `n` is three steps from home along the middle row, and the
 ## way through it is the six steps the corner-to-corner walk asks.
 func _test_a_tile_found_by_a_longer_walk_is_walked_to_by_the_shorter(t: TestRunner) -> void:
-	var map := CityMap.new(Vector2i(6, 6))
+	var map := CityMap.new(Lattices.game(), Vector2i(6, 6))
 	map.fill_rect(Rect2i(0, 0, 6, 6), GameEnums.TileType.BUILDING)
 	map.fill_rect(Rect2i(0, 1, 5, 3), GameEnums.TileType.SIDEWALK)
 	map.fill_rect(Rect2i(3, 1, 1, 1), GameEnums.TileType.BUILDING)
@@ -259,7 +259,7 @@ func _test_the_first_question_after_a_draw_does_not_flood(t: TestRunner) -> void
 ## A long sidewalk, home at its west end: a flood over it takes several steps
 ## (`ReachabilityFlood.KEYS_A_STEP` keys each).
 func _long_street() -> CityMap:
-	var map := CityMap.new(Vector2i(1200, 12))
+	var map := CityMap.new(Lattices.game(), Vector2i(1200, 12))
 	map.fill_rect(Rect2i(0, 0, 1200, 12), GameEnums.TileType.BUILDING)
 	map.fill_rect(Rect2i(0, 5, 1200, 2), GameEnums.TileType.SIDEWALK)
 	map.lay_home(Rect2i(0, 5, 1, 1))

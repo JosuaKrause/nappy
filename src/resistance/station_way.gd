@@ -28,10 +28,11 @@ extends WayIn
 ## goes.
 
 ## What a carriageway tile costs to walk, against one for any other walkable tile.
-const ROAD_COST := 24
-## The most tiles one re-plan may take off the queue: several times what a detour round a body
-## takes, bounded so a ground with no way out never costs a frame more than this.
-const REPLAN_EXPANSIONS := 500
+const ROAD_COST := 27
+## The most tiles one re-plan may take off the queue: more than the longest detour round a street that shut takes
+## on the cities `tests/test_resistance_neighbor_walks.gd` walks, bounded so a ground with no way out never costs
+## a frame more than this. A longer way round can still be missed (`tests/probes/leafy_osprey_neighbor_gives_up.gd`).
+const REPLAN_EXPANSIONS := 600
 
 const _STEPS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 const _UNREACHED := -1
@@ -86,12 +87,12 @@ func is_at_the_door(at: Vector2) -> bool:
 ## Overrides WayIn.into_the_door.
 ##
 ## The doorway is the edge of the building's tile beside the door's pavement: the door is in the
-## building's front, so a figure on the pavement steps half a tile toward it.
+## building's front, so a figure on the pavement steps half of its tile, along the way the building lies, toward it.
 func into_the_door(at: Vector2) -> Vector2:
 	var tile := _map.world_to_tile(at)
 	for step in _STEPS:
 		if _map.in_bounds(tile + step) and _map.tile_at(tile + step) == GameEnums.TileType.BUILDING:
-			return _map.tile_to_world(tile) + Vector2(step) * (Tuning.TILE_SIZE * 0.5)
+			return _map.tile_to_world(tile) + Vector2(step) * _map.grid().size_of(tile) * 0.5
 	return Vector2.INF
 
 ## Overrides WayIn.way_from.

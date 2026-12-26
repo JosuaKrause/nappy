@@ -21,9 +21,9 @@ const ResistanceReads := preload("res://tests/resistance_reads.gd")
 ## The context city every task scene is built on, so a mark here is a mark there.
 const CONTEXT := 1917501
 ## An alley mouth of that city, the mark most task scenes start at.
-const MOUTH := Vector2i(92, 69)
+const MOUTH := Vector2i(115, 89)
 ## The tile one step into that alley from the mouth, where its mark stands.
-const MARK := Vector2i(92, 68)
+const MARK := Vector2i(115, 88)
 ## The seed a recipe boot starts its run on.
 const RECIPE_SEED := 11
 
@@ -147,8 +147,8 @@ func _test_a_pinned_mark_is_read_and_its_task_placed_near_it(t: TestRunner) -> v
 	t.check(task != null and task.task_event_id == "delivery_van" and not task.is_pickup,
 			"and the day's task is on offer")
 	var target := director.contact_position()
-	t.check(target.distance_to(mark) >= ResistanceDirector.NEAR_THE_MARK
-			and target.distance_to(mark) < ResistanceDirector.NEAR_THE_MARK + Tuning.TILE_SIZE,
+	t.check(target.distance_to(mark) >= MarkReach.near(Lattices.game())
+			and target.distance_to(mark) < MarkReach.near(Lattices.game()) + Tuning.TILE_SIZE,
 			"placed where a path from the mark first reaches the circle round her (%.0fpx)"
 			% target.distance_to(mark))
 	t.check(director.red_arrow_target() == target, "with its arrow on the van")
@@ -240,10 +240,10 @@ func _test_a_neighbor_start_the_day_could_not_draw_is_refused(t: TestRunner) -> 
 	var director := stand.director
 	var own_run := stand.run
 	var map := stand.map
-	var mark := map.tile_to_world(AlleyMarks.mark_tile_of_mouth(map, Vector2i(66, 146)))
+	var mark := map.tile_to_world(AlleyMarks.mark_tile_of_mouth(map, Vector2i(79, 186)))
 	# A sidewalk a block from her door: a few tiles of walk from home, nowhere near the band of
 	# about `ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS` of walk the day draws a start from.
-	var near_home := Vector2i(62, 84)
+	var near_home := Vector2i(75, 108)
 	t.check(map.tile_at(near_home) == GameEnums.TileType.SIDEWALK, "the probe stands on a sidewalk")
 	var errors := director.start_recipe_task(10, own_run.calendar().day_rng(10, "resistance"), 300.0, mark,
 			map.tile_to_world(near_home))
@@ -273,6 +273,6 @@ func _test_day_eleven_puts_up_a_mast_where_no_mast_stands_at_all(t: TestRunner) 
 	var mast := ResistanceReads.mast_at(director, stand.events)
 	var foot := stand.events.mast_foot(mast)
 	t.check(mast != "" and foot != Vector2.INF
-			and foot.distance_to(mark) >= ResistanceDirector.NEAR_THE_MARK,
+			and foot.distance_to(mark) >= MarkReach.near(Lattices.game()),
 			"a mast put up for it on the circle round her")
 	stand.free_all()

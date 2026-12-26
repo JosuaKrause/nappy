@@ -1,39 +1,36 @@
-# golden-magpie — Is this the mother, and may she take the place of today's pictures? · 2026-12-14
+# golden-magpie — Does the modelled mother move as she should, and may the modelled stroller stay? · 2026-12-14
 
-No run of the game is needed. The question: is this the mother, moving as she should, and may she take the place of today's pictures?
+Run `tools/run.sh --seed 4242 --spawn arterial --parent mother --invincible`, which puts her on a busy street and lets nothing end the day. Walk her round in all eight directions, stop, turn back and forth, and run. She and the stroller are drawn from the models, with the chins and the place of her head you said yes to.
 
-She has the ponytail you liked. You said that her head was stretched out forward from the side, "which looks like craning". It is set back by two pixels of the game's picture. The line goes straight up through the middle of her shoulders. Is her head in the right place now?
+**That she stays is settled, as I read you:** "I like the new player model" (inbox #2388 in jolly-otter), said of her with her back upright from the side. Her back, before and after:
 
-![Her head from the side, before and now, with a line through the middle of her shoulders](../evidence/golden-magpie-front-diagonals-2026-12-14/mother-side.png)
+![Her back from the side in the game, before and after](../evidence/amber-tapir-her-torso-upright-2026-12-15/in-game.png)
 
-Her chin fell back in the front diagonals, like his. It comes forward a little, below her nose, and is still small. On the left is the large drawing. "First" is the chin before that, and "Before" is what you saw with the ponytail. Is it right?
+**The stroller is still a question.** You said "turning looks good now" (inbox #2219 in sandy-ibis) of it, and "the new player model" stood with the stroller in every picture, but you have not said it of the stroller itself. It stays in the game as modelled unless you say otherwise. May it?
 
-![Her chin in the front diagonals: the drawing, first, before and now](../evidence/golden-magpie-front-diagonals-2026-12-14/mother-chin.png)
+**Two things you had asked for before are kept.** "The wheels of the stroller and the feet of the woman" are "on the same height": the stroller is 7% smaller, and the bar stays in her hands. And going south "the black bar" is gone: her hands rest on the hood.
 
-**Does she look at the baby?** You picked the mother who looks at the baby. In the picture you picked, her head was 28 degrees down on a neck that leaned forward. With the neck upright she nods by 12, which is A and is in every other picture here. On the old neck she seemed to look ahead over the hood at 11, and at the baby from 22 on. With the new head I cannot say it for you. B is 17 degrees and C is 22. Does she look at the baby in A, or should it be B or C?
+![The wheels and the shoes from the side, and the hood going south, before and new; her back in it is the one before it was made upright](../evidence/golden-magpie-parents-in-game-2026-12-14/wheels-and-bar.png)
 
-![Three sizes of nod, large and at the size on screen](../evidence/golden-magpie-front-diagonals-2026-12-14/mother-nod.png)
+**Does she move as she should, and do her hands stay on the bar, in a turn as well?** These are picks of ours, and one word from you changes each:
 
-Her head is made after the large drawing that her pictures in the game come from, as you asked. Below, the drawing is above and the model is under it, equally large. Apart from the ponytail, is this the woman of the drawing?
+- **Her nod.** Her head is 12 degrees down, which was A of the three you were shown. Does she look at the baby, or should it be B (17) or C (22)?
+- **Her ponytail hangs still** as she walks. The other choice is that it swings by about a pixel to either side, which shows from behind and hardly from the side.
+- **Her run** is posed from scratch, at 2.97 cycles a second, and you have not judged it yet. Does she run as she should?
+- **Her arms** are a fifth shorter than when you called them a little too long. They are bent more since her back is upright, because her shoulders are nearer the bar: at the elbow 71 degrees for 59 as she walks, and 85 for 73 as she runs. Are they right?
+- **The stroller's wheels turn** as it rolls. You can hardly see it: the spokes are muted and a wheel is eight pixels wide, and going north and south nothing inside a wheel shows at all. They could as well stand still.
+- **Going south-east and south-west the near wheel covers the tip of her front shoe**, since the camera looks down a little and the wheel is nearer to it.
 
-![The large drawing of her head, and the model from the same five sides](../evidence/golden-magpie-front-diagonals-2026-12-14/mother-drawing.png)
+How she walks and runs now, beside the back she had before:
 
-![Her head in the eight directions: today's, and now](../evidence/golden-magpie-front-diagonals-2026-12-14/mother-heads.png)
+![Walking, her old back and her new one](../evidence/amber-tapir-her-torso-upright-2026-12-15/walk.webp)
 
-**Should the ponytail swing as she walks?** It hangs still in every other picture. Here it is still in the first row and swings in the second, by about a pixel to either side. That shows from behind and hardly from the side.
+![Running, her old back and her new one](../evidence/amber-tapir-her-torso-upright-2026-12-15/run.webp)
 
-![Walking east and north, the ponytail still and swinging](../evidence/golden-magpie-front-diagonals-2026-12-14/mother-swing.webp)
+**The three clips below show her with the back she had before it was made upright.** They are here for her steps, the turn and the stroller beside the drawn ones, which are the same now.
 
-Here she is whole, with the stroller, and at the size on screen. You found her arms a little too long, and they are a fifth shorter now. Are they right?
+![Walking in all eight directions, before and after](../evidence/golden-magpie-parents-in-game-2026-12-14/mother-walk.webp)
 
-![Her standing in the eight directions: today's and now, and the size on screen](../evidence/golden-magpie-front-diagonals-2026-12-14/mother-standing.png)
+![Turning once round on the spot and stopping, before and after](../evidence/golden-magpie-parents-in-game-2026-12-14/mother-turn.webp)
 
-Then the clips. Her run has not been judged yet: it is posed from scratch, at 2.2 cycles a second. The rate of the walk and the turning of the stroller you have said yes to. Does she run as she should?
-
-![Running east, south-east, south and south-west](../evidence/golden-magpie-front-diagonals-2026-12-14/mother-run.webp)
-
-![Walking east, south-east, south and south-west](../evidence/golden-magpie-front-diagonals-2026-12-14/mother-walk.webp)
-
-Three things in them go against what you asked for before, or may look wrong, and each is yours to accept or not. From the side the stroller's near wheels stand about 2 pixels under her shoes, where you wanted wheels and feet on the same height. Going south-east and south-west, the near wheel covers the tip of her front shoe. Going south, the bar and her hands show above the hood, where you once asked for the handle to be hidden. All three come from drawing her and one solid stroller with the same camera, which looks down a little.
-
-Every single picture of her, and the bob that the ponytail replaced, is in [the folder of these heads](../evidence/golden-magpie-front-diagonals-2026-12-14/README.md). How she was modelled, and her run beside today's, are in [the first folder](../evidence/golden-magpie-blender-mother-2026-12-13/README.md), with an older head.
+![Running in all eight directions, before and after](../evidence/golden-magpie-parents-in-game-2026-12-14/mother-run.webp)

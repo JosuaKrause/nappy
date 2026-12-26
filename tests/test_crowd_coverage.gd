@@ -17,7 +17,7 @@ const MAP_SEED := 1917501
 var _rig := Rig.new()
 
 func run(t: TestRunner) -> void:
-	var map := CityGenerator.generate(MAP_SEED)
+	var map := CityGenerator.generate(MAP_SEED, Lattices.game())
 	var crowd := _rig.a_crowd(t, map)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
@@ -112,7 +112,7 @@ static func _walkers_by_corridor(crowd: Crowd) -> Dictionary:
 ## divide between the corridors, which way each heads and that each walks, on a uniform day and on an
 ## ordinary one, are the cases after it, on a hand-drawn map.
 func _test_a_uniform_population_and_the_ordinary_day(t: TestRunner) -> void:
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
 	var build_errors: Array = built.errors
 	t.check(build_errors.is_empty(), "the recipe's map builds: %s" % [build_errors])
@@ -160,9 +160,11 @@ func _test_a_uniform_day_rolls_each_walkers_heading(t: TestRunner) -> void:
 		var corridors := field.corridor_range(vertical)
 		var along := field.along_bounds(vertical)
 		for corridor in range(corridors.x, corridors.y + 1):
-			for lane: int in CrowdLanes.SIDEWALK_OFFSETS:
-				for tile in range(ceili(along.x / Tuning.TILE_SIZE), floori(along.y / Tuning.TILE_SIZE)):
-					if CityMap.corridor_offset(tile) >= 0 \
+			var section := Lattices.game().streets(vertical)
+			var crossing := Lattices.game().cross_streets(vertical)
+			for lane: int in section.sidewalk_lanes():
+				for tile in range(crossing.coordinate_at(along.x - 0.5) + 1, crossing.coordinate_at(along.y)):
+					if crossing.offset_at(tile) >= 0 \
 							or not lane in CrowdLanes.walkable_offsets(map, vertical, corridor, tile):
 						continue
 					rolled[[vertical, corridor, lane, tile]] = 1 if oracle.randf() < 0.5 else -1
@@ -174,7 +176,7 @@ func _test_a_uniform_day_rolls_each_walkers_heading(t: TestRunner) -> void:
 			continue
 		walkers += 1
 		var parts := LANE_KEYS.parts_of(agent.lane_key())
-		var along_tile := floori((agent.position.y if parts[0] else agent.position.x) / Tuning.TILE_SIZE)
+		var along_tile := Lattices.game().cross_streets(parts[0]).coordinate_at(agent.position.y if parts[0] else agent.position.x)
 		matched += int(rolled.get([parts[0], parts[1], parts[2], along_tile], 0) == parts[3])
 	t.check(walkers > 0 and matched == walkers,
 			"each walker of a uniform day walks the heading its place rolls (%d of %d)" % [matched, walkers])
@@ -353,15 +355,17 @@ static func _spans_the_map(crowd: Crowd, map: CityMap) -> bool:
 	for agent in crowd.agents():
 		lo = lo.min(agent.global_position)
 		hi = hi.max(agent.global_position)
-	var block := float(CityMap.period() * Tuning.TILE_SIZE)
-	return lo.x < block and lo.y < block and hi.x > map.world_size().x - block \
-			and hi.y > map.world_size().y - block
+	var block := Vector2(Lattices.up().period_px(), Lattices.across().period_px())
+	return lo.x < block.x and lo.y < block.y and hi.x > map.world_size().x - block.x \
+			and hi.y > map.world_size().y - block.y
 
 ## How far from `at` a body of a field centred there may legitimately be: the field's half extent
-## there (`CrowdField.half_extent()`), plus the depth of the band bodies enter through, plus a tile
-## of slack, as `tests/crowd_rig.gd` measures the field she walks.
+## there (`CrowdField.half_extent()`), plus the longer of two: the depth of the band bodies enter through and a tile
+## of slack, or a street and its block, since a day also peoples the street before a block the box's edge lies in
+## (`CrowdField.corridor_range()`), as `tests/crowd_rig.gd` measures the field she walks.
 static func _reach(map: CityMap, at: Vector2) -> float:
-	return CrowdField.new(map, at).half_extent() + CrowdAgent.ENTRY_SPREAD + Tuning.TILE_SIZE
+	return CrowdField.new(map, at).half_extent() \
+			+ maxf(CrowdAgent.ENTRY_SPREAD + Tuning.TILE_SIZE, map.lattice().longest_period_px())
 
 ## The larger of the two axis distances between two points, the distance the field's box measures.
 static func _offset(a: Vector2, b: Vector2) -> float:

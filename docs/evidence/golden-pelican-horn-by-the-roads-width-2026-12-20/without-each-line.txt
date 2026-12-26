@@ -1,0 +1,59 @@
+## the crowd's horn timed from the middle
+a car at 130px/s warns her 2.70s before it strikes, at least the 2.78s to walk 128px of road
+a car at 185px/s warns her 2.77s before it strikes, at least the 2.78s to walk 128px of road
+a car at 130px/s warns her 2.00s before it strikes, at least the 2.09s to walk 96px of road
+a car at 185px/s warns her 2.07s before it strikes, at least the 2.09s to walk 96px of road
+driven across a box at her, a car warns her 2.77s, at least the 2.78s to walk the wider road's 128px
+48 checks, 5 failures
+## the crowd's horn always a 64 px road's
+a car at 130px/s warns her 1.60s before it strikes, at least the 2.78s to walk 128px of road
+a car at 185px/s warns her 1.60s before it strikes, at least the 2.78s to walk 128px of road
+a car at 130px/s warns her 1.60s before it strikes, at least the 2.09s to walk 96px of road
+a car at 185px/s warns her 1.60s before it strikes, at least the 2.09s to walk 96px of road
+driven across a box at her, a car warns her 1.60s, at least the 2.78s to walk the wider road's 128px
+48 checks, 5 failures
+## a box answers the road running across
+driven across a box at her, a car warns her 2.20s, at least the 2.78s to walk the wider road's 128px
+48 checks, 1 failures
+## the watch without the half-length
+Unfair traffic: the crowd watches 296px out < 322px the fastest car needs on a road of 64px
+Unfair traffic: the crowd watches 536px out < 562px the fastest car needs on a road of 128px
+a car at 185px/s warns her 2.77s before it strikes, at least the 2.78s to walk 128px of road
+driven across a box at her, a car warns her 2.77s, at least the 2.78s to walk the wider road's 128px
+48 checks, 4 failures
+## the watch a fixed 322 px
+Unfair traffic: the crowd watches 322px out < 562px the fastest car needs on a road of 128px
+a car at 130px/s warns her 2.30s before it strikes, at least the 2.78s to walk 128px of road
+a car at 185px/s warns her 1.60s before it strikes, at least the 2.78s to walk 128px of road
+a car at 185px/s warns her 1.60s before it strikes, at least the 2.09s to walk 96px of road
+driven across a box at her, a car warns her 1.60s, at least the 2.78s to walk the wider road's 128px
+48 checks, 5 failures
+## the horn a fixed 1.6 s
+Unfair traffic: a horn of 1.60s < required 2.78s (carriageway 128px)
+Unfair traffic: a horn of 1.60s < required 2.09s (carriageway 96px)
+a car at 130px/s warns her 1.60s before it strikes, at least the 2.78s to walk 128px of road
+a car at 185px/s warns her 1.60s before it strikes, at least the 2.78s to walk 128px of road
+a car at 130px/s warns her 1.60s before it strikes, at least the 2.09s to walk 96px of road
+a car at 185px/s warns her 1.60s before it strikes, at least the 2.09s to walk 96px of road
+driven across a box at her, a car warns her 1.60s, at least the 2.78s to walk the wider road's 128px
+police_patrol warns her 1.60s before it strikes, at least the 2.78s to walk 128px of road
+police_patrol warns her 1.60s before it strikes, at least the 2.09s to walk 96px of road
+fire_truck warns her 1.60s before it strikes, at least the 2.78s to walk 128px of road
+fire_truck warns her 1.60s before it strikes, at least the 2.09s to walk 96px of road
+abduction warns her 1.60s before it strikes, at least the 2.78s to walk 128px of road
+abduction warns her 1.60s before it strikes, at least the 2.09s to walk 96px of road
+48 checks, 13 failures
+## the amber a fixed 2 s
+Unfair signal: a car drives 260px in an amber of 2.00s < the 292px out of a box of 240px
+48 checks, 1 failures
+## the events' cars always a 64 px road's
+police_patrol warns her 1.60s before it strikes, at least the 2.78s to walk 128px of road
+police_patrol warns her 1.60s before it strikes, at least the 2.09s to walk 96px of road
+fire_truck warns her 1.60s before it strikes, at least the 2.78s to walk 128px of road
+fire_truck warns her 1.60s before it strikes, at least the 2.09s to walk 96px of road
+abduction warns her 1.60s before it strikes, at least the 2.78s to walk 128px of road
+abduction warns her 1.60s before it strikes, at least the 2.09s to walk 96px of road
+48 checks, 6 failures
+## the side green 2.5 s
+Unfair signal: side green 2.50s < 2.78s needed to cross 128px of carriageway
+48 checks, 1 failures

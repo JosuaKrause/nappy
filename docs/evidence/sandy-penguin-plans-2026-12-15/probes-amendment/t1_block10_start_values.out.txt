@@ -1,0 +1,29 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+T1 lattice: BLOCK_SIZE 10 STREET_WIDTH 6 CITY_BLOCKS (11, 11) map (182, 182) tiles, period 16 tiles; MIN_BUILDING_ROWS 4; court 4, apartment court 12, plaza 4, park at least 36 tiles off
+T1 seeds that make a city themselves: 39 of 40; cities found near a seed: 40 of 40; seeds tried in all 41, the farthest city 1 seeds on
+T1   problem named on a raw seed: 120 of 22068 walkable tiles are cut off from the home, 1 times
+T1 her block: block (10, 10), doorstep (2, 2) at (4, 8) in it; lots (wide x deep at offset): 10x8 at (0, 0)
+T1 courts (wide x deep): 12x12, 39 times
+T1 courts (wide x deep): 4x2, 66 times
+T1 cities with a one-block court: 35 of 40; one-block courts in all 66
+T1 plazas (wide x deep): 4x4, 320 times
+T1 an alley across a block: 4 rows from the north edge of a lot 10 deep, 501 times
+T1 her door to the nearest calm ground, tiles walked: median 50, least 44, most 66
+T1 a beat of 8 tiles from a sidewalk tile of a street, each way (8 seeds): 163408 beats, 137084 pass a junction box or a side route (83.9%)
+T1 a beat of 10 tiles from a sidewalk tile of a street, each way (8 seeds): 163408 beats, 163408 pass a junction box or a side route (100.0%)
+T1 a beat of 12 tiles from a sidewalk tile of a street, each way (8 seeds): 163408 beats, 163408 pass a junction box or a side route (100.0%)
+T1 ground in the made cities, tiles: { "sidewalk": 512412, "road": 296448, "alley": 19820 }
+T1 shade, one tile: sidewalk 15.7%, road 0.1%, alley 45.1% of its tiles
+T1 street trees planted in a city: median 28, least 24, most 32
+T1 lots 6194, depth x width : count  4x1:12 4x2:12 4x3:8 4x4:63 4x5:9 4x6:434 4x7:1 4x8:1 4x10:1021 4x11:3 4x14:3 4x15:2 4x17:1 4x18:1 4x26:20 5x1:7 5x2:11 5x3:8 5x4:14 5x5:5 5x6:1 5x7:1 5x8:2 5x9:1 5x10:2 5x12:5 6x1:15 6x2:153 6x3:20 6x4:30 6x5:11 6x6:1 6x7:1 6x8:3 6x9:2 6x10:316 6x11:2 6x12:5 6x14:2 6x16:1 6x17:1 6x26:8 8x8:1 8x9:1 8x10:40 8x11:1 8x14:1 8x16:1 8x17:1 8x26:9 10x2:336 10x4:340 10x6:336 10x7:2 10x8:1 10x9:1 10x10:2756 10x12:1 10x13:1 10x16:1 10x17:1 10x18:2 10x26:73 12x1:2 12x2:7 12x3:3 12x4:5 12x5:6 12x6:6 12x7:1 12x8:5 12x9:5 12x10:6 12x11:5 12x12:2 12x13:5 26x10:11
+T1 lots of homes and shops, depth x width : count  4x1:12 4x2:12 4x3:8 4x4:63 4x5:9 4x6:421 4x7:1 4x8:1 4x10:917 4x11:3 4x14:3 4x15:2 4x17:1 4x18:1 4x26:20 5x1:7 5x2:11 5x3:8 5x4:14 5x5:5 5x6:1 5x7:1 5x8:2 5x9:1 5x10:2 5x12:5 6x1:15 6x2:141 6x3:20 6x4:30 6x5:11 6x6:1 6x7:1 6x8:3 6x9:2 6x10:316 6x11:2 6x12:5 6x14:2 6x16:1 6x17:1 6x26:8 8x8:1 8x9:1 8x10:40 8x11:1 8x14:1 8x16:1 8x17:1 8x26:9 10x2:292 10x4:302 10x6:292 10x7:2 10x8:1 10x9:1 10x10:2577 10x12:1 10x13:1 10x16:1 10x17:1 10x18:2 10x26:22 12x1:2 12x2:7 12x3:3 12x4:5 12x5:6 12x6:6 12x7:1 12x8:5 12x9:5 12x10:6 12x11:5 12x12:2 12x13:5
+-- t1_city_at_10.gd                       76680 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/t1_city_at_10.gd. Not a green build.
+
+real	3m26.594s
+user	0m45.875s
+sys	0m15.912s

@@ -37,7 +37,7 @@ extends RefCounted
 ## - whether either end of the jump was inside `Tuning.VIEW_HALF_EXTENT` (320 × 180 px, the
 ##   1280×720 viewport at the play zoom of 2) around the crowd field's centre, which is where the
 ##   camera is — `CrowdField.centre_point()` is what `CrowdAgent._out_of_view()` measures against, and
-##   `Tuning.OUT_OF_SIGHT` (420px) is the radius outside that box's own far corner (367px).
+##   `Tuning.OUT_OF_SIGHT` is a radius outside that box's own far corner (367px).
 ##
 ## The rig is a real generated city on a real day — closures planned, the day's events placed, so
 ## the hard seals and the pockets they make are the ones a player meets.
@@ -103,7 +103,7 @@ func run(t: TestRunner) -> void:
 			% [_jump_threshold(), STEP, Tuning.VIEW_HALF_EXTENT])
 	for rig: Array in rig_days():
 		var city_seed: int = rig[0]
-		var map := CityGenerator.generate(city_seed)
+		var map := CityGenerator.generate(city_seed, Lattices.game())
 		var run := RunCity.started_run(RUN_SEED)
 		var city: City = RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
@@ -389,6 +389,8 @@ static func _refusal_name(refusal: int) -> String:
 			return "-"
 		CarStrategy.TurnRefusal.LANDING_TAKEN:
 			return "landing-taken"
+		CarStrategy.TurnRefusal.SHE_IS_THERE:
+			return "she-is-there"
 		CarStrategy.TurnRefusal.OUT_OF_SIGHT:
 			return "out-of-sight"
 		CarStrategy.TurnRefusal.PAST_THE_BLOCKAGE:
@@ -408,11 +410,11 @@ static func _bucket(value: float) -> String:
 		return "inf"
 	if value < 1.0:
 		return "0"
-	if value < Tuning.CAR_STRIKE_HALF_LENGTH:
+	if value < TheCar.half_length(Vector2.DOWN):
 		return "<nose"
-	if value < CarTurn.about_face_reach():
+	if value < CarTurn.about_face_reach(Lattices.up(), Lattices.game().ground_rule().drawn(), TheCar.footprint(), true):
 		return "<reach"
-	if value < Tuning.CAR_GAP_MIN:
+	if value < TheCar.least_gap(Vector2.DOWN):
 		return "<gap"
 	return ">gap"
 

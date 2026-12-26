@@ -1,0 +1,10 @@
+== no route through a park: 26 cities, lattice game, days 2 to 14 (338 city-days) ==
+PLANNED 3362 routes of 1992 branches | open areas with no branch 0 | days with fewer than two open areas (the city's own arcs) 42
+ACROSS routes holding a cell of another park { "unused": 0, "used, kept open": 0, "used, taken off": 0 } (cells { "unused": 0, "used, kept open": 0, "used, taken off": 0 }) | cells of the trunk or the spur { "unused": 0, "used, kept open": 0, "used, taken off": 0 } | days with one 0
+ALONG routes walking a street beside another open park 0 (0 cells, the trunk's and the spur's included)
+RUNS probes grown again without the park rule 0, on 0 days | days with a used park kept open 24
+TUTORIAL 52 walks, tiles of the line on another park's ground 0
+ESCAPE on day 1's ground: 52 chains, 0 holding a cell of a park that is none of their stops (0 cells), 0 cut short, 0 meet their own stops out of order, 0 walk the other chain's parks, the longest 200 nodes
+ESCAPE on the last day's ground: 52 chains, 0 holding a cell of a park that is none of their stops (0 cells), 0 cut short, 0 meet their own stops out of order, 0 walk the other chain's parks, the longest 212 nodes
+FALLBACKS days on which each fell back { "the trunk, on a park\'s street": 0, "the trunk, on the main road": 0, "the spur, on a park\'s street": 0, "the spur, on the main road": 0 } | days the trunk added a cell 0
+DOOR 26 last days, 0 on which the tree does not reach the power station's door, 1 with the door on a park's street

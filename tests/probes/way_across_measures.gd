@@ -155,7 +155,7 @@ func _count_the_walls(mode: String, the_day: PlacementProbeDay, plans: Array[Eve
 	var boxes: Array[Rect2i] = []
 	var home := the_day.corridor.street_it_starts_in()
 	for junction in the_day.corridor.route_junctions():
-		var rect := CityMap.junction_box_rect(junction)
+		var rect := Lattices.game().box_rect(junction)
 		var crossed := home != null and (home.a == junction or home.b == junction)
 		for tile in map.rect_tiles(rect):
 			if the_day.corridor.carries_a_route(tile):

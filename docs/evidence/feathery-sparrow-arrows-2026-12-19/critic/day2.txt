@@ -1,0 +1,1055 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=1
+WHOLEPEAK day 2 seed 1 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 1 [bare] LINE: walk_past/fine_room/food_cart 5.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 1 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1 [bare] LINE: thing 814735171163 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 1 [bare] LINE: food_cart drawn 9.4..10.0, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 1 [bare] LINE: ice_cream_van drawn 17.4..17.6, 0.3 s in all, 0.1 s of them on a crosswalk
+TEXT day 2 seed 1 [bare] LINE: longest unbroken stretch 5.2 s from 5.9; frames holding two texts 0
+SAID day 2 seed 1 [bare] LINE: nothing
+[RunState] run started, seed=1
+WHOLEPEAK day 2 seed 1 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 1 [bare] HIS: walk_past/fine_room/food_cart 5.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 1 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 1 [bare] HIS: thing 1535887023733 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 1 [bare] HIS: food_cart drawn 9.4..10.0, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 1 [bare] HIS: ice_cream_van drawn 17.4..17.6, 0.3 s in all, 0.1 s of them on a crosswalk
+TEXT day 2 seed 1 [bare] HIS: longest unbroken stretch 5.2 s from 5.9; frames holding two texts 0
+SAID day 2 seed 1 [bare] HIS: nothing
+[RunState] run started, seed=2
+WHOLEPEAK day 2 seed 2 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 2 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 2 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 2 [bare] LINE: thing 2273413445959 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 2 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 2 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 2 [bare] LINE: nothing
+[RunState] run started, seed=2
+WHOLEPEAK day 2 seed 2 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 2 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 2 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 2 [bare] HIS: thing 2977033100512 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 2 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 2 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 2 [bare] HIS: nothing
+[RunState] run started, seed=3
+WHOLEPEAK day 2 seed 3 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 3 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 3 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 3 [bare] LINE: thing 3677498651947 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 3 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 3 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 3 [bare] LINE: nothing
+[RunState] run started, seed=3
+WHOLEPEAK day 2 seed 3 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 3 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 3 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 3 [bare] HIS: thing 4388634505547 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 3 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 3 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 3 [bare] HIS: nothing
+[RunState] run started, seed=4
+WHOLEPEAK day 2 seed 4 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 4 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 4 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 4 [bare] LINE: thing 5151897168399 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 4 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 4 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 4 [bare] LINE: nothing
+[RunState] run started, seed=4
+WHOLEPEAK day 2 seed 4 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 4 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 4 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 4 [bare] HIS: thing 5912072823957 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 4 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 4 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 4 [bare] HIS: nothing
+[RunState] run started, seed=5
+WHOLEPEAK day 2 seed 5 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 5 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 5 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 5 [bare] LINE: thing 6662937126307 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 5 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 5 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 5 [bare] LINE: nothing
+[RunState] run started, seed=5
+WHOLEPEAK day 2 seed 5 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 5 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 5 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 5 [bare] HIS: thing 7400933297372 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 5 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 5 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 5 [bare] HIS: nothing
+[RunState] run started, seed=6
+WHOLEPEAK day 2 seed 6 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 6 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 6 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 6 [bare] LINE: thing 8081333296981 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 6 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 6 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 6 [bare] LINE: nothing
+[RunState] run started, seed=6
+WHOLEPEAK day 2 seed 6 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 6 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 6 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 6 [bare] HIS: thing 8776648240910 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 6 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 6 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 6 [bare] HIS: nothing
+[RunState] run started, seed=7
+WHOLEPEAK day 2 seed 7 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 7 [bare] LINE: walk_past/fine_room/food_cart 5.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 7 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 7 [bare] LINE: thing 9537226555063 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 7 [bare] LINE: food_cart drawn 9.4..10.0, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 7 [bare] LINE: longest unbroken stretch 5.2 s from 5.9; frames holding two texts 0
+SAID day 2 seed 7 [bare] LINE: nothing
+[RunState] run started, seed=7
+WHOLEPEAK day 2 seed 7 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 7 [bare] HIS: walk_past/fine_room/food_cart 5.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 7 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 7 [bare] HIS: thing 10325034286610 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 7 [bare] HIS: food_cart drawn 9.4..10.0, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 7 [bare] HIS: longest unbroken stretch 5.2 s from 5.9; frames holding two texts 0
+SAID day 2 seed 7 [bare] HIS: nothing
+[RunState] run started, seed=8
+WHOLEPEAK day 2 seed 8 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 8 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 8 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 8 [bare] LINE: thing 11109218132780 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 8 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 8 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 8 [bare] LINE: nothing
+[RunState] run started, seed=8
+WHOLEPEAK day 2 seed 8 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 8 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 8 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 8 [bare] HIS: thing 11856341118180 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 8 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 8 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 8 [bare] HIS: nothing
+[RunState] run started, seed=9
+WHOLEPEAK day 2 seed 9 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 9 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 9 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 9 [bare] LINE: thing 12607524189617 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 9 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 9 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 9 [bare] LINE: nothing
+[RunState] run started, seed=9
+WHOLEPEAK day 2 seed 9 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 9 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 9 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 9 [bare] HIS: thing 13372196135566 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 9 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 9 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 9 [bare] HIS: nothing
+[RunState] run started, seed=10
+WHOLEPEAK day 2 seed 10 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 10 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 10 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 10 [bare] LINE: thing 14157537611863 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 10 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 10 [bare] LINE: ice_cream_van drawn 11.6..14.3, 2.8 s in all, 1.1 s of them on a crosswalk
+TEXT day 2 seed 10 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 10 [bare] LINE: nothing
+[RunState] run started, seed=10
+WHOLEPEAK day 2 seed 10 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 10 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 10 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 10 [bare] HIS: thing 14931017607564 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 10 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 10 [bare] HIS: ice_cream_van drawn 11.6..14.3, 2.8 s in all, 1.1 s of them on a crosswalk
+TEXT day 2 seed 10 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 10 [bare] HIS: nothing
+[RunState] run started, seed=11
+WHOLEPEAK day 2 seed 11 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 11 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 11 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 11 [bare] LINE: thing 15738958008943 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 11 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 11 [bare] LINE: ice_cream_van drawn 9.8..12.5, 2.8 s in all, 1.2 s of them on a crosswalk
+TEXT day 2 seed 11 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 11 [bare] LINE: nothing
+[RunState] run started, seed=11
+WHOLEPEAK day 2 seed 11 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 11 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 11 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 11 [bare] HIS: thing 16532117659611 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 11 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 11 [bare] HIS: ice_cream_van drawn 9.8..12.5, 2.8 s in all, 1.2 s of them on a crosswalk
+TEXT day 2 seed 11 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 11 [bare] HIS: nothing
+[RunState] run started, seed=12
+ARROW day 2 seed 12 [bare] LINE: at 23.5 leaf_blower her_sidewalk false dir (0, 1) heading (1.0, 0.0) hdot 0.00 toward_far 144 street_axis (1.0, 0.0) dog_rel (320.0, -144.0) place 0 far_on_route 1 gap 351
+TURN day 2 seed 12 [bare] LINE: at 23.5 leaf_blower dir (0, 1) heading (1.0, 0.0): E=cross(0, 1) SE=cross(0, 1) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=unsorted(behind) N=none(0, 1) NE=none(0, 1)
+FOLLOWED day 2 seed 12 [bare] LINE: at 27.4 place 1 arrow_off_before false
+WHOLEPEAK day 2 seed 12 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 12 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_wide/cross/leaf_blower 23.5..27.5 | way_to_park/-/- 27.6..29.6
+PICTURES day 2 seed 12 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 12 [bare] LINE: thing 17267832149350 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 12 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 12 [bare] LINE: leaf_blower drawn 16.6..17.4, 0.9 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 12 [bare] LINE: leaf_blower drawn 25.8..27.3, 1.6 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 12 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 12 [bare] LINE: nothing
+[RunState] run started, seed=12
+ARROW day 2 seed 12 [bare] HIS: at 23.5 leaf_blower her_sidewalk false dir (0, 1) heading (1.0, 0.0) hdot 0.00 toward_far 144 street_axis (1.0, 0.0) dog_rel (320.0, -144.0) place 0 far_on_route 1 gap 351
+TURN day 2 seed 12 [bare] HIS: at 23.5 leaf_blower dir (0, 1) heading (1.0, 0.0): E=cross(0, 1) SE=cross(0, 1) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=unsorted(behind) N=none(0, 1) NE=none(0, 1)
+FOLLOWED day 2 seed 12 [bare] HIS: at 27.4 place 1 arrow_off_before false
+WHOLEPEAK day 2 seed 12 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 12 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_wide/cross/leaf_blower 23.5..27.5 | way_to_park/-/- 27.6..29.6
+PICTURES day 2 seed 12 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 12 [bare] HIS: thing 18046362078588 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 12 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 12 [bare] HIS: leaf_blower drawn 16.6..17.4, 0.9 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 12 [bare] HIS: leaf_blower drawn 25.8..27.3, 1.6 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 12 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 12 [bare] HIS: nothing
+[RunState] run started, seed=13
+WHOLEPEAK day 2 seed 13 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 13 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 13 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 13 [bare] LINE: thing 18903845587245 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 13 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 13 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 13 [bare] LINE: nothing
+[RunState] run started, seed=13
+WHOLEPEAK day 2 seed 13 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 13 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 13 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 13 [bare] HIS: thing 19730391906840 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 13 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 13 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 13 [bare] HIS: nothing
+[RunState] run started, seed=14
+WHOLEPEAK day 2 seed 14 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 14 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 14 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 14 [bare] LINE: thing 20491104438341 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 14 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 14 [bare] LINE: leaf_blower drawn 10.3..10.9, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 14 [bare] LINE: leaf_blower drawn 13.1..13.8, 0.8 s in all, 0.3 s of them on a crosswalk
+TEXT day 2 seed 14 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 14 [bare] LINE: nothing
+[RunState] run started, seed=14
+WHOLEPEAK day 2 seed 14 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 14 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 14 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 14 [bare] HIS: thing 21278157184761 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 14 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 14 [bare] HIS: leaf_blower drawn 10.3..10.9, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 14 [bare] HIS: leaf_blower drawn 13.1..13.8, 0.8 s in all, 0.3 s of them on a crosswalk
+TEXT day 2 seed 14 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 14 [bare] HIS: nothing
+[RunState] run started, seed=15
+WHOLEPEAK day 2 seed 15 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 15 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 15 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 15 [bare] LINE: thing 22042325833422 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 15 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 15 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 15 [bare] LINE: nothing
+[RunState] run started, seed=15
+WHOLEPEAK day 2 seed 15 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 15 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 15 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 15 [bare] HIS: thing 22775775389606 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 15 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 15 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 15 [bare] HIS: nothing
+[RunState] run started, seed=16
+WHOLEPEAK day 2 seed 16 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 16 [bare] LINE: walk_past/fine_room/food_cart 5.6..9.6 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 16 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | way_to_park/-/- []
+RIM day 2 seed 16 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 16 [bare] LINE: longest unbroken stretch 4.0 s from 23.6; frames holding two texts 0
+SAID day 2 seed 16 [bare] LINE: nothing
+[RunState] run started, seed=16
+WHOLEPEAK day 2 seed 16 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 16 [bare] HIS: walk_past/fine_room/food_cart 5.6..9.6 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 16 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | way_to_park/-/- []
+RIM day 2 seed 16 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 16 [bare] HIS: longest unbroken stretch 4.0 s from 23.6; frames holding two texts 0
+SAID day 2 seed 16 [bare] HIS: nothing
+[RunState] run started, seed=17
+WHOLEPEAK day 2 seed 17 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 17 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 17 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 17 [bare] LINE: thing 25010936748453 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 17 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 17 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 17 [bare] LINE: nothing
+[RunState] run started, seed=17
+WHOLEPEAK day 2 seed 17 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 17 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 17 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 17 [bare] HIS: thing 25777135434427 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 17 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 17 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 17 [bare] HIS: nothing
+[RunState] run started, seed=18
+WHOLEPEAK day 2 seed 18 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 18 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 18 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 18 [bare] LINE: thing 26507414084900 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 18 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 18 [bare] LINE: ice_cream_van drawn 12.3..14.8, 2.6 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 18 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 18 [bare] LINE: nothing
+[RunState] run started, seed=18
+WHOLEPEAK day 2 seed 18 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 18 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 18 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 18 [bare] HIS: thing 27236048592595 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 18 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 18 [bare] HIS: ice_cream_van drawn 12.3..14.8, 2.6 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 18 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 18 [bare] HIS: nothing
+[RunState] run started, seed=19
+WHOLEPEAK day 2 seed 19 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 19 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 19 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 19 [bare] LINE: thing 28051102527807 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 19 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 19 [bare] LINE: leaf_blower drawn 10.5..12.0, 1.6 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 19 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 19 [bare] LINE: nothing
+[RunState] run started, seed=19
+WHOLEPEAK day 2 seed 19 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 19 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 19 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 19 [bare] HIS: thing 28883269218334 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 19 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 19 [bare] HIS: leaf_blower drawn 10.5..12.0, 1.6 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 19 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 19 [bare] HIS: nothing
+[RunState] run started, seed=20
+WHOLEPEAK day 2 seed 20 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 20 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 20 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 20 [bare] LINE: thing 29611148731926 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 20 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 20 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 20 [bare] LINE: nothing
+[RunState] run started, seed=20
+WHOLEPEAK day 2 seed 20 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 20 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 20 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 20 [bare] HIS: thing 30342903779690 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 20 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 20 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 20 [bare] HIS: nothing
+[RunState] run started, seed=21
+WHOLEPEAK day 2 seed 21 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 21 [bare] LINE: walk_past/fine_room/food_cart 4.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 21 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 21 [bare] LINE: thing 31093013113064 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 21 [bare] LINE: food_cart drawn 8.3..8.9, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 21 [bare] LINE: leaf_blower drawn 12.2..12.7, 0.6 s in all, 0.1 s of them on a crosswalk
+TEXT day 2 seed 21 [bare] LINE: longest unbroken stretch 6.2 s from 4.9; frames holding two texts 0
+SAID day 2 seed 21 [bare] LINE: nothing
+[RunState] run started, seed=21
+WHOLEPEAK day 2 seed 21 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 21 [bare] HIS: walk_past/fine_room/food_cart 4.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 21 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 21 [bare] HIS: thing 31848809915658 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 21 [bare] HIS: food_cart drawn 8.3..8.9, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 21 [bare] HIS: leaf_blower drawn 12.2..12.7, 0.6 s in all, 0.1 s of them on a crosswalk
+TEXT day 2 seed 21 [bare] HIS: longest unbroken stretch 6.2 s from 4.9; frames holding two texts 0
+SAID day 2 seed 21 [bare] HIS: nothing
+[RunState] run started, seed=22
+WHOLEPEAK day 2 seed 22 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 22 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 22 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 22 [bare] LINE: thing 32688744435112 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 22 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 22 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 22 [bare] LINE: nothing
+[RunState] run started, seed=22
+WHOLEPEAK day 2 seed 22 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 22 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 22 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 22 [bare] HIS: thing 33506365283233 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 22 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 22 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 22 [bare] HIS: nothing
+[RunState] run started, seed=23
+WHOLEPEAK day 2 seed 23 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 23 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 23 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 23 [bare] LINE: thing 34250132846703 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 23 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 23 [bare] LINE: ice_cream_van drawn 12.3..14.8, 2.6 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 23 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 23 [bare] LINE: nothing
+[RunState] run started, seed=23
+WHOLEPEAK day 2 seed 23 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 23 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 23 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 23 [bare] HIS: thing 34962896067180 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 23 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 23 [bare] HIS: ice_cream_van drawn 12.3..14.8, 2.6 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 23 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 23 [bare] HIS: nothing
+[RunState] run started, seed=24
+WHOLEPEAK day 2 seed 24 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 24 [bare] LINE: walk_past/fine_room/food_cart 4.6..8.6 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 24 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | way_to_park/-/- []
+RIM day 2 seed 24 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 24 [bare] LINE: ice_cream_van drawn 12.8..14.2, 1.5 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 24 [bare] LINE: leaf_blower drawn 16.0..16.8, 0.9 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 24 [bare] LINE: longest unbroken stretch 4.0 s from 24.4; frames holding two texts 0
+SAID day 2 seed 24 [bare] LINE: nothing
+[RunState] run started, seed=24
+WHOLEPEAK day 2 seed 24 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 24 [bare] HIS: walk_past/fine_room/food_cart 4.6..8.6 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 24 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | way_to_park/-/- []
+RIM day 2 seed 24 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 24 [bare] HIS: ice_cream_van drawn 12.8..14.2, 1.5 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 24 [bare] HIS: leaf_blower drawn 16.0..16.8, 0.9 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 24 [bare] HIS: longest unbroken stretch 4.0 s from 24.4; frames holding two texts 0
+SAID day 2 seed 24 [bare] HIS: nothing
+[RunState] run started, seed=25
+WHOLEPEAK day 2 seed 25 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 25 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 25 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 25 [bare] LINE: thing 37221713323337 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 25 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 25 [bare] LINE: ice_cream_van drawn 10.5..11.2, 0.8 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 25 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 25 [bare] LINE: nothing
+[RunState] run started, seed=25
+WHOLEPEAK day 2 seed 25 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 25 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 25 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 25 [bare] HIS: thing 38010863253833 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 25 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 25 [bare] HIS: ice_cream_van drawn 10.5..11.2, 0.8 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 25 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 25 [bare] HIS: nothing
+[RunState] run started, seed=26
+WHOLEPEAK day 2 seed 26 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 26 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 26 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 26 [bare] LINE: thing 38699970616643 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 26 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 26 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 26 [bare] LINE: nothing
+[RunState] run started, seed=26
+WHOLEPEAK day 2 seed 26 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 26 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 26 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 26 [bare] HIS: thing 39437648015255 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 26 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 26 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 26 [bare] HIS: nothing
+[RunState] run started, seed=27
+ARROW day 2 seed 27 [bare] LINE: at 23.5 leaf_blower her_sidewalk false dir (0, 1) heading (1.0, 0.0) hdot 0.00 toward_far 144 street_axis (1.0, 0.0) dog_rel (320.0, -144.0) place 0 far_on_route 1 gap 351
+TURN day 2 seed 27 [bare] LINE: at 23.5 leaf_blower dir (0, 1) heading (1.0, 0.0): E=cross(0, 1) SE=cross(0, 1) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=unsorted(behind) N=none(0, 1) NE=none(0, 1)
+FOLLOWED day 2 seed 27 [bare] LINE: at 27.4 place 1 arrow_off_before false
+WHOLEPEAK day 2 seed 27 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 27 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_wide/cross/leaf_blower 23.5..27.5 | way_to_park/-/- 27.6..29.6
+PICTURES day 2 seed 27 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 27 [bare] LINE: thing 40207067912364 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 27 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 27 [bare] LINE: leaf_blower drawn 11.9..13.4, 1.6 s in all, 0.8 s of them on a crosswalk
+RIM day 2 seed 27 [bare] LINE: leaf_blower drawn 25.8..27.3, 1.6 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 27 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 27 [bare] LINE: nothing
+[RunState] run started, seed=27
+ARROW day 2 seed 27 [bare] HIS: at 23.5 leaf_blower her_sidewalk false dir (0, 1) heading (1.0, 0.0) hdot 0.00 toward_far 144 street_axis (1.0, 0.0) dog_rel (320.0, -144.0) place 0 far_on_route 1 gap 351
+TURN day 2 seed 27 [bare] HIS: at 23.5 leaf_blower dir (0, 1) heading (1.0, 0.0): E=cross(0, 1) SE=cross(0, 1) S=unsorted(behind) SW=unsorted(behind) W=unsorted(behind) NW=unsorted(behind) N=none(0, 1) NE=none(0, 1)
+FOLLOWED day 2 seed 27 [bare] HIS: at 27.4 place 1 arrow_off_before false
+WHOLEPEAK day 2 seed 27 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 27 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | walk_wide/cross/leaf_blower 23.5..27.5 | way_to_park/-/- 27.6..29.6
+PICTURES day 2 seed 27 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 27 [bare] HIS: thing 40937094938905 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 27 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 27 [bare] HIS: leaf_blower drawn 11.9..13.4, 1.6 s in all, 0.8 s of them on a crosswalk
+RIM day 2 seed 27 [bare] HIS: leaf_blower drawn 25.8..27.3, 1.6 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 27 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 27 [bare] HIS: nothing
+[RunState] run started, seed=28
+WHOLEPEAK day 2 seed 28 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 28 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 28 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 28 [bare] LINE: thing 41672054426038 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 28 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 28 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 28 [bare] LINE: nothing
+[RunState] run started, seed=28
+WHOLEPEAK day 2 seed 28 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 28 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 28 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 28 [bare] HIS: thing 42414983119697 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 28 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 28 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 28 [bare] HIS: nothing
+[RunState] run started, seed=29
+WHOLEPEAK day 2 seed 29 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 29 [bare] LINE: walk_past/fine_room/food_cart 5.2..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 29 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 29 [bare] LINE: thing 43179202073087 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 29 [bare] LINE: food_cart drawn 8.7..9.3, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 29 [bare] LINE: ice_cream_van drawn 12.0..13.8, 1.9 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 29 [bare] LINE: longest unbroken stretch 5.9 s from 5.2; frames holding two texts 0
+SAID day 2 seed 29 [bare] LINE: nothing
+[RunState] run started, seed=29
+WHOLEPEAK day 2 seed 29 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 29 [bare] HIS: walk_past/fine_room/food_cart 5.2..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 29 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 29 [bare] HIS: thing 43970851796478 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 29 [bare] HIS: food_cart drawn 8.7..9.3, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 29 [bare] HIS: ice_cream_van drawn 12.0..13.8, 1.9 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 29 [bare] HIS: longest unbroken stretch 5.9 s from 5.2; frames holding two texts 0
+SAID day 2 seed 29 [bare] HIS: nothing
+[RunState] run started, seed=30
+ARROW day 2 seed 30 [bare] LINE: at 10.2 leaf_blower her_sidewalk false dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (-144.0, 192.0) place 0 far_on_route 1 gap 240
+TURN day 2 seed 30 [bare] LINE: at 10.2 leaf_blower dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=unsorted(behind) S=cross(1, 0) SW=none(1, 0) W=none(1, 0) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+FOLLOWED day 2 seed 30 [bare] LINE: at 11.3 place 1 arrow_off_before false
+WHOLEPEAK day 2 seed 30 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 30 [bare] LINE: walk_past/fine_room/food_cart 5.2..9.2 | walk_wide/cross/leaf_blower 10.2..12.4 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 30 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+RIM day 2 seed 30 [bare] LINE: food_cart drawn 8.7..9.3, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 30 [bare] LINE: longest unbroken stretch 4.0 s from 23.6; frames holding two texts 0
+SAID day 2 seed 30 [bare] LINE: nothing
+[RunState] run started, seed=30
+ARROW day 2 seed 30 [bare] HIS: at 10.2 leaf_blower her_sidewalk false dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (-144.0, 192.0) place 0 far_on_route 1 gap 240
+TURN day 2 seed 30 [bare] HIS: at 10.2 leaf_blower dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=unsorted(behind) S=cross(1, 0) SW=none(1, 0) W=none(1, 0) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+FOLLOWED day 2 seed 30 [bare] HIS: at 11.3 place 1 arrow_off_before false
+WHOLEPEAK day 2 seed 30 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 30 [bare] HIS: walk_past/fine_room/food_cart 5.2..9.2 | walk_wide/cross/leaf_blower 10.2..12.4 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 30 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/cross/leaf_blower [events/leaf_blower] | way_to_park/-/- []
+RIM day 2 seed 30 [bare] HIS: food_cart drawn 8.7..9.3, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 30 [bare] HIS: longest unbroken stretch 4.0 s from 23.6; frames holding two texts 0
+SAID day 2 seed 30 [bare] HIS: nothing
+[RunState] run started, seed=31
+WHOLEPEAK day 2 seed 31 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 31 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 31 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 31 [bare] LINE: thing 46370647991461 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 31 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 31 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 31 [bare] LINE: nothing
+[RunState] run started, seed=31
+WHOLEPEAK day 2 seed 31 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 31 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 31 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 31 [bare] HIS: thing 47084166197107 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 31 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 31 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 31 [bare] HIS: nothing
+[RunState] run started, seed=32
+WHOLEPEAK day 2 seed 32 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 32 [bare] LINE: walk_past/fine_room/food_cart 5.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 32 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 32 [bare] LINE: thing 47820484677271 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 32 [bare] LINE: food_cart drawn 9.4..10.0, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 32 [bare] LINE: longest unbroken stretch 5.2 s from 5.9; frames holding two texts 0
+SAID day 2 seed 32 [bare] LINE: nothing
+[RunState] run started, seed=32
+WHOLEPEAK day 2 seed 32 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 32 [bare] HIS: walk_past/fine_room/food_cart 5.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 32 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 32 [bare] HIS: thing 48559068050654 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 32 [bare] HIS: food_cart drawn 9.4..10.0, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 32 [bare] HIS: longest unbroken stretch 5.2 s from 5.9; frames holding two texts 0
+SAID day 2 seed 32 [bare] HIS: nothing
+[RunState] run started, seed=33
+WHOLEPEAK day 2 seed 33 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 33 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 33 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 33 [bare] LINE: thing 49355331478990 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 33 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 33 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 33 [bare] LINE: nothing
+[RunState] run started, seed=33
+WHOLEPEAK day 2 seed 33 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 33 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 33 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 33 [bare] HIS: thing 50151292965857 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 33 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 33 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 33 [bare] HIS: nothing
+[RunState] run started, seed=34
+WHOLEPEAK day 2 seed 34 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 34 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 34 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 34 [bare] LINE: thing 50932557573113 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 34 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 34 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 34 [bare] LINE: nothing
+[RunState] run started, seed=34
+WHOLEPEAK day 2 seed 34 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 34 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 34 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 34 [bare] HIS: thing 51718150716569 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 34 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 34 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 34 [bare] HIS: nothing
+[RunState] run started, seed=35
+WHOLEPEAK day 2 seed 35 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 35 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 35 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 35 [bare] LINE: thing 52450761378525 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 35 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 35 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 35 [bare] LINE: nothing
+[RunState] run started, seed=35
+WHOLEPEAK day 2 seed 35 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 35 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 35 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 35 [bare] HIS: thing 53164078289730 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 35 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 35 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 35 [bare] HIS: nothing
+[RunState] run started, seed=36
+WHOLEPEAK day 2 seed 36 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 36 [bare] LINE: walk_past/fine_room/food_cart 4.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 36 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 36 [bare] LINE: thing 53928280493435 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 36 [bare] LINE: food_cart drawn 8.3..8.9, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 36 [bare] LINE: ice_cream_van drawn 16.1..18.8, 2.8 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 36 [bare] LINE: longest unbroken stretch 6.2 s from 4.9; frames holding two texts 0
+SAID day 2 seed 36 [bare] LINE: nothing
+[RunState] run started, seed=36
+WHOLEPEAK day 2 seed 36 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 36 [bare] HIS: walk_past/fine_room/food_cart 4.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 36 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 36 [bare] HIS: thing 54724560713399 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 36 [bare] HIS: food_cart drawn 8.3..8.9, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 36 [bare] HIS: ice_cream_van drawn 16.1..18.8, 2.8 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 36 [bare] HIS: longest unbroken stretch 6.2 s from 4.9; frames holding two texts 0
+SAID day 2 seed 36 [bare] HIS: nothing
+[RunState] run started, seed=37
+WHOLEPEAK day 2 seed 37 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 37 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 37 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 37 [bare] LINE: thing 55538490561872 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 37 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 37 [bare] LINE: leaf_blower drawn 9.7..10.8, 1.2 s in all, 0.2 s of them on a crosswalk
+TEXT day 2 seed 37 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 37 [bare] LINE: nothing
+[RunState] run started, seed=37
+WHOLEPEAK day 2 seed 37 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 37 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 37 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 37 [bare] HIS: thing 56354886688039 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 37 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 37 [bare] HIS: leaf_blower drawn 9.7..10.8, 1.2 s in all, 0.2 s of them on a crosswalk
+TEXT day 2 seed 37 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 37 [bare] HIS: nothing
+[RunState] run started, seed=38
+WHOLEPEAK day 2 seed 38 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 38 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 38 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 38 [bare] LINE: thing 57152307767377 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 38 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 38 [bare] LINE: leaf_blower drawn 13.1..13.8, 0.8 s in all, 0.3 s of them on a crosswalk
+TEXT day 2 seed 38 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 38 [bare] LINE: nothing
+[RunState] run started, seed=38
+WHOLEPEAK day 2 seed 38 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 38 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 38 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 38 [bare] HIS: thing 57936978149605 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 38 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 38 [bare] HIS: leaf_blower drawn 13.1..13.8, 0.8 s in all, 0.3 s of them on a crosswalk
+TEXT day 2 seed 38 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 38 [bare] HIS: nothing
+[RunState] run started, seed=39
+WHOLEPEAK day 2 seed 39 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 39 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 39 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 39 [bare] LINE: thing 58654472557481 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 39 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 39 [bare] LINE: ice_cream_van drawn 13.1..13.2, 0.2 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 39 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 39 [bare] LINE: nothing
+[RunState] run started, seed=39
+WHOLEPEAK day 2 seed 39 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 39 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 39 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 39 [bare] HIS: thing 59354183151077 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 39 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 39 [bare] HIS: ice_cream_van drawn 13.1..13.2, 0.2 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 39 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 39 [bare] HIS: nothing
+[RunState] run started, seed=40
+WHOLEPEAK day 2 seed 40 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 40 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 40 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 40 [bare] LINE: thing 60092380658145 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 40 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 40 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 40 [bare] LINE: nothing
+[RunState] run started, seed=40
+WHOLEPEAK day 2 seed 40 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 40 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 40 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 40 [bare] HIS: thing 60906797054015 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 40 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 40 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 40 [bare] HIS: nothing
+[RunState] run started, seed=41
+WHOLEPEAK day 2 seed 41 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 41 [bare] LINE: walk_past/fine_room/food_cart 5.2..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 41 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 41 [bare] LINE: thing 61704268460053 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 41 [bare] LINE: food_cart drawn 8.7..9.3, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 41 [bare] LINE: ice_cream_van drawn 25.8..27.2, 1.5 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 41 [bare] LINE: longest unbroken stretch 5.9 s from 5.2; frames holding two texts 0
+SAID day 2 seed 41 [bare] LINE: nothing
+[RunState] run started, seed=41
+WHOLEPEAK day 2 seed 41 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 41 [bare] HIS: walk_past/fine_room/food_cart 5.2..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 41 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 41 [bare] HIS: thing 62421846751829 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 41 [bare] HIS: food_cart drawn 8.7..9.3, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 41 [bare] HIS: ice_cream_van drawn 25.8..27.2, 1.5 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 41 [bare] HIS: longest unbroken stretch 5.9 s from 5.2; frames holding two texts 0
+SAID day 2 seed 41 [bare] HIS: nothing
+[RunState] run started, seed=42
+WHOLEPEAK day 2 seed 42 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 42 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 42 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 42 [bare] LINE: thing 63133402048952 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 42 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 42 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 42 [bare] LINE: nothing
+[RunState] run started, seed=42
+WHOLEPEAK day 2 seed 42 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 42 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 42 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 42 [bare] HIS: thing 63896815712654 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 42 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 42 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 42 [bare] HIS: nothing
+[RunState] run started, seed=43
+WHOLEPEAK day 2 seed 43 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 43 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 43 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 43 [bare] LINE: thing 64735710067043 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 43 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 43 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 43 [bare] LINE: nothing
+[RunState] run started, seed=43
+WHOLEPEAK day 2 seed 43 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 43 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 43 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 43 [bare] HIS: thing 65518937617677 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 43 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 43 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 43 [bare] HIS: nothing
+[RunState] run started, seed=44
+WHOLEPEAK day 2 seed 44 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 44 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 44 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 44 [bare] LINE: thing 66221231882801 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 44 [bare] LINE: homeless_yeller drawn 3.0..4.8, 1.9 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 44 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 44 [bare] LINE: ice_cream_van drawn 16.4..19.1, 2.8 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 44 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 44 [bare] LINE: nothing
+[RunState] run started, seed=44
+WHOLEPEAK day 2 seed 44 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 44 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 44 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 44 [bare] HIS: thing 66958271759902 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 44 [bare] HIS: homeless_yeller drawn 3.0..4.8, 1.9 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 44 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 44 [bare] HIS: ice_cream_van drawn 16.4..19.1, 2.8 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 44 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 44 [bare] HIS: nothing
+[RunState] run started, seed=45
+WHOLEPEAK day 2 seed 45 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 45 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 45 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 45 [bare] LINE: thing 67737606992151 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 45 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 45 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 45 [bare] LINE: nothing
+[RunState] run started, seed=45
+WHOLEPEAK day 2 seed 45 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 45 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 45 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 45 [bare] HIS: thing 68507345645407 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 45 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 45 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 45 [bare] HIS: nothing
+[RunState] run started, seed=46
+WHOLEPEAK day 2 seed 46 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 46 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 46 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 46 [bare] LINE: thing 69314463971654 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 46 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 46 [bare] LINE: homeless_yeller drawn 13.0..13.4, 0.5 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 46 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 46 [bare] LINE: nothing
+[RunState] run started, seed=46
+WHOLEPEAK day 2 seed 46 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 46 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 46 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 46 [bare] HIS: thing 70181426606851 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 46 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 46 [bare] HIS: homeless_yeller drawn 13.0..13.4, 0.5 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 46 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 46 [bare] HIS: nothing
+[RunState] run started, seed=47
+ARROW day 2 seed 47 [bare] LINE: at 10.0 ice_cream_van her_sidewalk false dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (-144.0, 194.0) place 0 far_on_route 1 gap 242
+TURN day 2 seed 47 [bare] LINE: at 10.0 ice_cream_van dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=unsorted(behind) S=cross(1, 0) SW=none(1, 0) W=none(1, 0) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+FOLLOWED day 2 seed 47 [bare] LINE: at 11.3 place 1 arrow_off_before false
+WHOLEPEAK day 2 seed 47 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 47 [bare] LINE: walk_past/fine_room/food_cart 5.6..9.6 | walk_wide/cross/ice_cream_van 10.0..12.4 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 47 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/cross/ice_cream_van [events/ice_cream_van] | way_to_park/-/- []
+RIM day 2 seed 47 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 47 [bare] LINE: ice_cream_van drawn 10.5..11.2, 0.8 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 47 [bare] LINE: longest unbroken stretch 4.0 s from 23.6; frames holding two texts 0
+SAID day 2 seed 47 [bare] LINE: nothing
+[RunState] run started, seed=47
+ARROW day 2 seed 47 [bare] HIS: at 10.0 ice_cream_van her_sidewalk false dir (1, 0) heading (0.0, 1.0) hdot -0.00 toward_far 144 street_axis (0.0, 1.0) dog_rel (-144.0, 194.0) place 0 far_on_route 1 gap 242
+TURN day 2 seed 47 [bare] HIS: at 10.0 ice_cream_van dir (1, 0) heading (0.0, 1.0): E=unsorted(behind) SE=unsorted(behind) S=cross(1, 0) SW=none(1, 0) W=none(1, 0) NW=unsorted(behind) N=unsorted(behind) NE=unsorted(behind)
+FOLLOWED day 2 seed 47 [bare] HIS: at 11.3 place 1 arrow_off_before false
+WHOLEPEAK day 2 seed 47 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 47 [bare] HIS: walk_past/fine_room/food_cart 5.6..9.6 | walk_wide/cross/ice_cream_van 10.0..12.4 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 47 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/cross/ice_cream_van [events/ice_cream_van] | way_to_park/-/- []
+RIM day 2 seed 47 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 47 [bare] HIS: ice_cream_van drawn 10.5..11.2, 0.8 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 47 [bare] HIS: longest unbroken stretch 4.0 s from 23.6; frames holding two texts 0
+SAID day 2 seed 47 [bare] HIS: nothing
+[RunState] run started, seed=48
+WHOLEPEAK day 2 seed 48 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 48 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 48 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 48 [bare] LINE: thing 72344831837456 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 48 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 48 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 48 [bare] LINE: nothing
+[RunState] run started, seed=48
+WHOLEPEAK day 2 seed 48 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 48 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 48 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 48 [bare] HIS: thing 73073684420783 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 48 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 48 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 48 [bare] HIS: nothing
+[RunState] run started, seed=49
+WHOLEPEAK day 2 seed 49 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 49 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 49 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 49 [bare] LINE: thing 73837467191599 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 49 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 49 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 49 [bare] LINE: nothing
+[RunState] run started, seed=49
+WHOLEPEAK day 2 seed 49 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 49 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 49 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 49 [bare] HIS: thing 74653225765988 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 49 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 49 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 49 [bare] HIS: nothing
+[RunState] run started, seed=50
+WHOLEPEAK day 2 seed 50 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 50 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 50 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 50 [bare] LINE: thing 75440530179754 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 50 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 50 [bare] LINE: cafe_tables drawn 18.2..18.9, 0.8 s in all, 0.1 s of them on a crosswalk
+TEXT day 2 seed 50 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 50 [bare] LINE: nothing
+[RunState] run started, seed=50
+WHOLEPEAK day 2 seed 50 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 50 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 50 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 50 [bare] HIS: thing 76158964118285 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 50 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 50 [bare] HIS: cafe_tables drawn 18.2..18.9, 0.8 s in all, 0.1 s of them on a crosswalk
+TEXT day 2 seed 50 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 50 [bare] HIS: nothing
+[RunState] run started, seed=51
+WHOLEPEAK day 2 seed 51 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 51 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 51 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 51 [bare] LINE: thing 76865335251063 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 51 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 51 [bare] LINE: ice_cream_van drawn 12.8..14.2, 1.5 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 51 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 51 [bare] LINE: nothing
+[RunState] run started, seed=51
+WHOLEPEAK day 2 seed 51 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 51 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 51 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 51 [bare] HIS: thing 77570867507126 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 51 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 51 [bare] HIS: ice_cream_van drawn 12.8..14.2, 1.5 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 51 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 51 [bare] HIS: nothing
+[RunState] run started, seed=52
+WHOLEPEAK day 2 seed 52 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 52 [bare] LINE: walk_past/fine_room/food_cart 5.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 52 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 52 [bare] LINE: thing 78304317024960 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 52 [bare] LINE: food_cart drawn 9.4..10.0, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 52 [bare] LINE: longest unbroken stretch 5.2 s from 5.9; frames holding two texts 0
+SAID day 2 seed 52 [bare] LINE: nothing
+[RunState] run started, seed=52
+WHOLEPEAK day 2 seed 52 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 52 [bare] HIS: walk_past/fine_room/food_cart 5.9..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 52 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 52 [bare] HIS: thing 79056003455079 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 52 [bare] HIS: food_cart drawn 9.4..10.0, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 52 [bare] HIS: longest unbroken stretch 5.2 s from 5.9; frames holding two texts 0
+SAID day 2 seed 52 [bare] HIS: nothing
+[RunState] run started, seed=53
+WHOLEPEAK day 2 seed 53 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 53 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 53 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 53 [bare] LINE: thing 79799217349133 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 53 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 53 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 53 [bare] LINE: nothing
+[RunState] run started, seed=53
+WHOLEPEAK day 2 seed 53 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 53 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 53 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 53 [bare] HIS: thing 80534780827305 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 53 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 53 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 53 [bare] HIS: nothing
+[RunState] run started, seed=54
+WHOLEPEAK day 2 seed 54 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 54 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 54 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 54 [bare] LINE: thing 81260697403757 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 54 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 54 [bare] LINE: leaf_blower drawn 12.2..12.7, 0.6 s in all, 0.1 s of them on a crosswalk
+RIM day 2 seed 54 [bare] LINE: leaf_blower drawn 25.0..25.8, 0.9 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 54 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 54 [bare] LINE: nothing
+[RunState] run started, seed=54
+WHOLEPEAK day 2 seed 54 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 54 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 54 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 54 [bare] HIS: thing 81998894913710 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 54 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 54 [bare] HIS: leaf_blower drawn 12.2..12.7, 0.6 s in all, 0.1 s of them on a crosswalk
+RIM day 2 seed 54 [bare] HIS: leaf_blower drawn 25.0..25.8, 0.9 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 54 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 54 [bare] HIS: nothing
+[RunState] run started, seed=55
+WHOLEPEAK day 2 seed 55 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 55 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 55 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 55 [bare] LINE: thing 82731941775212 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 55 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 55 [bare] LINE: ice_cream_van drawn 9.1..11.7, 2.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 55 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 55 [bare] LINE: nothing
+[RunState] run started, seed=55
+WHOLEPEAK day 2 seed 55 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 55 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 55 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 55 [bare] HIS: thing 83439235681569 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 55 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 55 [bare] HIS: ice_cream_van drawn 9.1..11.7, 2.7 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 55 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 55 [bare] HIS: nothing
+[RunState] run started, seed=56
+WHOLEPEAK day 2 seed 56 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 56 [bare] LINE: walk_wide/keep_away/homeless_yeller 2.2..4.0 | walk_past/fine_room/food_cart 6.0..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 56 [bare] LINE: walk_wide/keep_away/homeless_yeller [events/yeller] | walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 56 [bare] LINE: thing 84183959505545 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 56 [bare] LINE: homeless_yeller drawn 1.7..4.4, 2.8 s in all, 0.7 s of them on a crosswalk
+RIM day 2 seed 56 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 56 [bare] LINE: longest unbroken stretch 5.1 s from 6.0; frames holding two texts 0
+SAID day 2 seed 56 [bare] LINE: nothing
+[RunState] run started, seed=56
+WHOLEPEAK day 2 seed 56 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 56 [bare] HIS: walk_wide/keep_away/homeless_yeller 2.2..4.0 | walk_past/fine_room/food_cart 6.0..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 56 [bare] HIS: walk_wide/keep_away/homeless_yeller [events/yeller] | walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 56 [bare] HIS: thing 84939454291606 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 56 [bare] HIS: homeless_yeller drawn 1.7..4.4, 2.8 s in all, 0.7 s of them on a crosswalk
+RIM day 2 seed 56 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 56 [bare] HIS: longest unbroken stretch 5.1 s from 6.0; frames holding two texts 0
+SAID day 2 seed 56 [bare] HIS: nothing
+[RunState] run started, seed=57
+WHOLEPEAK day 2 seed 57 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 57 [bare] LINE: walk_past/fine_room/food_cart 4.6..8.6 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 57 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | way_to_park/-/- []
+RIM day 2 seed 57 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 57 [bare] LINE: leaf_blower drawn 11.2..11.7, 0.6 s in all, 0.2 s of them on a crosswalk
+RIM day 2 seed 57 [bare] LINE: ice_cream_van drawn 16.4..19.1, 2.8 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 57 [bare] LINE: longest unbroken stretch 4.0 s from 24.4; frames holding two texts 0
+SAID day 2 seed 57 [bare] LINE: nothing
+[RunState] run started, seed=57
+WHOLEPEAK day 2 seed 57 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 57 [bare] HIS: walk_past/fine_room/food_cart 4.6..8.6 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 57 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | way_to_park/-/- []
+RIM day 2 seed 57 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 57 [bare] HIS: leaf_blower drawn 11.2..11.7, 0.6 s in all, 0.2 s of them on a crosswalk
+RIM day 2 seed 57 [bare] HIS: ice_cream_van drawn 16.4..19.1, 2.8 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 57 [bare] HIS: longest unbroken stretch 4.0 s from 24.4; frames holding two texts 0
+SAID day 2 seed 57 [bare] HIS: nothing
+[RunState] run started, seed=58
+WHOLEPEAK day 2 seed 58 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 58 [bare] LINE: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 58 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 58 [bare] LINE: thing 87121784241027 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 58 [bare] LINE: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 58 [bare] LINE: leaf_blower drawn 10.3..10.9, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 58 [bare] LINE: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 58 [bare] LINE: nothing
+[RunState] run started, seed=58
+WHOLEPEAK day 2 seed 58 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 58 [bare] HIS: walk_past/fine_room/food_cart 5.6..7.1 | walk_wide/not_that_way/car_accident 7.1..11.1 | way_to_park/-/- 23.6..27.6
+PICTURES day 2 seed 58 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 58 [bare] HIS: thing 87867380513576 car_accident sorted at 7.1, thought said at 7.1 | kept
+RIM day 2 seed 58 [bare] HIS: food_cart drawn 9.0..9.6, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 58 [bare] HIS: leaf_blower drawn 10.3..10.9, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 58 [bare] HIS: longest unbroken stretch 5.5 s from 5.6; frames holding two texts 0
+SAID day 2 seed 58 [bare] HIS: nothing
+[RunState] run started, seed=59
+WHOLEPEAK day 2 seed 59 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 59 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 59 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 59 [bare] LINE: thing 88597306848262 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 59 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 59 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 59 [bare] LINE: nothing
+[RunState] run started, seed=59
+WHOLEPEAK day 2 seed 59 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 59 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 59 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 59 [bare] HIS: thing 89339581223301 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 59 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+TEXT day 2 seed 59 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 59 [bare] HIS: nothing
+[RunState] run started, seed=60
+WHOLEPEAK day 2 seed 60 [bare] LINE: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 60 [bare] LINE: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 60 [bare] LINE: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 60 [bare] LINE: thing 90110326528256 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 60 [bare] LINE: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 60 [bare] LINE: leaf_blower drawn 10.5..12.0, 1.6 s in all, 0.7 s of them on a crosswalk
+RIM day 2 seed 60 [bare] LINE: ice_cream_van drawn 16.4..19.1, 2.8 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 60 [bare] LINE: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 60 [bare] LINE: nothing
+[RunState] run started, seed=60
+WHOLEPEAK day 2 seed 60 [bare] HIS: his loudest on her at any tick from his thought to the end of the walk 0.0 a second (the walking decay is 6.0)
+SHOWS day 2 seed 60 [bare] HIS: walk_past/fine_room/food_cart 4.6..6.5 | walk_wide/not_that_way/car_accident 6.5..10.5 | way_to_park/-/- 24.4..28.4
+PICTURES day 2 seed 60 [bare] HIS: walk_past/fine_room/food_cart [events/food_cart] | walk_wide/not_that_way/car_accident [events/car_accident] | way_to_park/-/- []
+NOTTHATWAY day 2 seed 60 [bare] HIS: thing 90838742921841 car_accident sorted at 6.5, thought said at 6.5 | kept
+RIM day 2 seed 60 [bare] HIS: food_cart drawn 8.1..8.7, 0.7 s in all, 0.0 s of them on a crosswalk
+RIM day 2 seed 60 [bare] HIS: leaf_blower drawn 10.5..12.0, 1.6 s in all, 0.7 s of them on a crosswalk
+RIM day 2 seed 60 [bare] HIS: ice_cream_van drawn 16.4..19.1, 2.8 s in all, 0.7 s of them on a crosswalk
+TEXT day 2 seed 60 [bare] HIS: longest unbroken stretch 5.9 s from 4.6; frames holding two texts 0
+SAID day 2 seed 60 [bare] HIS: nothing
+-- zz_critic_arrows.gd                   453637 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/zz_critic_arrows.gd. Not a green build.

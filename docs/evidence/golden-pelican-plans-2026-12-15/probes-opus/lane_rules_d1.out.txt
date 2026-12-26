@@ -1,0 +1,14 @@
+fire truck's width (53.2) centred in the near lane: covers -2.6..50.6
+  line-or-band rule (draft 3.4) shuts ['near']
+  shared middle tile rule shuts      ['near', 'far']
+  overlap with each lane's car ground {'near': 46.7, 'far': 1.95}
+disc of 12 at 38 from the curb: covers 26.0..50.0
+  line-or-band rule (draft 3.4) shuts ['near']
+  shared middle tile rule shuts      ['near', 'far']
+  overlap with each lane's car ground {'near': 21.35, 'far': 1.35}
+the firefight's 18 to 78: covers 18.0..78.0
+  line-or-band rule (draft 3.4) shuts ['near', 'far']
+  shared middle tile rule shuts      ['near', 'far']
+  overlap with each lane's car ground {'near': 29.35, 'far': 29.35}
+today: a body reaching to just short of 48 overlaps the far car's ground by 14 of its 28 (half its width) without shutting that lane
+Q, line rule: a body reaching to just short of 72 overlaps the far car's ground by 23.35 of its 46.7 (half its width): the same share

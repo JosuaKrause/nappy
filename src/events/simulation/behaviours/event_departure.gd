@@ -7,8 +7,10 @@ extends EventBehaviour
 ##
 ## A departure goes down a way it was given (day 12's park people walked out through the cordon's
 ## last gap), back along a man's trail to the vehicle that let him out (`EventOfficer`), or on the
-## way it was going; **something solid straight ahead turns it onto a way out** planned over walkable
-## ground from where she is now, rather than holding it against the solid in her view.
+## way it was going; **something solid ahead turns it onto a way out** planned over walkable ground from
+## where she is now, rather than holding it against the solid in her view: at once where no step is left
+## to it, and after `Navigator.LOOKS_ROUND_AFTER` where it only slides along the solid without making
+## ground (`Navigator.makes_ground()`), as at a wall met nearly square-on.
 ##
 ## **A row whose route is worked out as it goes leaves by legs of the same** (`go_on_by()`, a row the
 ## director sent ahead of her): a car drives on through roads from junction box to junction box,
@@ -24,6 +26,9 @@ const LEGS_IN_A_STEP := 2
 
 ## How long it has been leaving, in seconds.
 var _leaving_for := 0.0
+## How long, walking straight on, something solid has kept it from making ground, in seconds; put back to
+## zero by ground made.
+var _stood_for := 0.0
 ## **Whether `LEAVING_GIVES_UP` may not end it while she could still be watching**: a completed
 ## task's departure, which starts with her beside it, a car that drives (whose body she can stand
 ## against, so a departure can be held up beside her), a guard walking away from his barrier, who is
@@ -38,6 +43,8 @@ var _way_on := PackedVector2Array()
 var _way_avoids := Rect2i()
 var _walks_a_way := false
 var _way_speed := 0.0
+## How long it still stands facing her before it goes (`stands_facing_her_first()`), in seconds.
+var _stands_for := 0.0
 ## Whether this departure has begun (`begin()`, `for_a_completed_task()`, `along()`) and not been
 ## cleared since (`reset()`): what `save()` carries only then.
 var _begun := false
@@ -80,6 +87,7 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, cours
 func begin() -> void:
 	_begun = true
 	_leaving_for = 0.0
+	_stood_for = 0.0
 	var her: Vector2 = _where.at()
 	if not (_course.moves() and _figure.walks().size() > 1) and her != Vector2.INF \
 			and not _figure.place().is_equal_approx(her):
@@ -114,6 +122,22 @@ func begin() -> void:
 		# **A man a vehicle let out walks back to it** rather than away from her, in her view as he
 		# goes, so he is gone only at its door or out of her sight.
 		_must_clear_sight = true
+
+## **It stands facing her for `seconds` before it goes**: a chaser whose way to her is shut, who stares at her over the
+## barrier and then turns away (`EventPursuit`).
+func stands_facing_her_first(seconds: float) -> void:
+	_stands_for = seconds
+	_face_her()
+
+## Whether it is standing facing her before it goes.
+func is_facing_her() -> bool:
+	return _stands_for > 0.0
+
+## Turns it toward her, or away from her for `toward` -1.
+func _face_her(toward := 1.0) -> void:
+	var her: Vector2 = _where.at()
+	if her != Vector2.INF and not _figure.place().is_equal_approx(her):
+		_figure.turn_to((her - _figure.place()).normalized() * toward)
 
 ## **Makes its departure one by legs** (`WayOn`), told by whoever sends its row ahead of her
 ## (`EventInstance.go_on_by()`).
@@ -184,6 +208,10 @@ func speed() -> float:
 ## player to be out of sight of — after `LEAVING_GIVES_UP`. A guard leaving his barrier is not gone:
 ## his instance goes back to being the barrier (`EventBarrierPost.stand_as_the_barrier()`).
 func leave(delta: float) -> void:
+	if is_facing_her():
+		_stands_for -= delta
+		_face_her(1.0 if is_facing_her() else -1.0)
+		return
 	_leaving_for += delta
 	var step := speed() * delta
 	var her: Vector2 = _where.at()
@@ -195,7 +223,9 @@ func leave(delta: float) -> void:
 	else:
 		var wanted: Vector2 = _figure.heading() * step
 		var moved: Vector2 = _navigator.step(_figure.place(), wanted, _mover)
-		if moved.is_zero_approx() and not wanted.is_zero_approx() and her != Vector2.INF:
+		_stood_for = 0.0 if Navigator.makes_ground(moved, step) else _stood_for + delta
+		var is_shut: bool = moved.is_zero_approx() or _stood_for >= Navigator.LOOKS_ROUND_AFTER
+		if is_shut and not wanted.is_zero_approx() and her != Vector2.INF:
 			_walks_a_way = true
 			_way = PackedVector2Array()
 			_way_on = PackedVector2Array()
@@ -218,6 +248,8 @@ func reset() -> void:
 	_walks_a_way = false
 	_way_avoids = Rect2i()
 	_leaving_for = 0.0
+	_stood_for = 0.0
+	_stands_for = 0.0
 	_must_clear_sight = false
 
 ## **The rest of a way out from `at`, planned from where she is now** (`Navigator.way_out()`): the
@@ -321,13 +353,15 @@ func save() -> Dictionary:
 		return {}
 	return {"leaving_for": _leaving_for, "must_clear_sight": _must_clear_sight, "way": _way,
 			"way_on": _way_on, "way_avoids": _way_avoids, "walks_a_way": _walks_a_way,
-			"way_speed": _way_speed}
+			"way_speed": _way_speed, "stands_for": _stands_for, "stood_for": _stood_for}
 
 ## Overrides EventBehaviour.restore.
 func restore(state: Dictionary) -> void:
 	if state.is_empty():
 		return
 	_begun = true
+	_stands_for = float(state.get("stands_for", 0.0))
+	_stood_for = float(state.get("stood_for", 0.0))
 	_leaving_for = float(state.get("leaving_for", 0.0))
 	_must_clear_sight = bool(state.get("must_clear_sight", false))
 	_way = state.get("way", PackedVector2Array())

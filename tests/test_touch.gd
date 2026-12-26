@@ -40,12 +40,14 @@ func run(t: TestRunner) -> void:
 	await _test_a_tap_during_a_pause_does_nothing(t)
 	await _test_a_pause_force_releases_a_held_direction(t)
 	await _test_a_press_while_paused_is_never_the_first_heading(t)
+	await _test_a_finger_held_from_her_door_walks_her_as_control_begins(t)
 	await _test_a_mouse_click_stands_in_for_a_tap(t)
 	await _test_a_touch_devices_own_emulated_click_is_ignored(t)
 	await _test_a_press_on_the_pause_button_is_not_also_a_direction(t)
 	await _test_a_mouse_click_on_the_pause_button_is_not_also_a_direction(t)
 	await _test_the_corner_is_an_ordinary_direction_press_where_the_button_is_not_drawn(t)
 	await _test_no_input_path_presses_a_vector_shorter_than_one(t)
+	await _test_a_finger_presses_what_walks_her_where_it_points(t)
 	await _test_a_keyboard_press_resets_a_clicked_heading(t)
 	await _test_the_steering_half_reaches_two_thirds_toward_run(t)
 	await _test_the_dead_zone_is_tighter_than_the_ring_and_only_on_steering(t)
@@ -452,8 +454,8 @@ func _test_a_mouse_click_within_the_stop_radius_of_her_stops_her(t: TestRunner) 
 
 	# The west-facing pram's live centre remains outside TAP_STOP_RADIUS of the lifted stop centre:
 	# the pram is not her, even with the hand touching the handle.
-	var pram_centre := Vector2(200.0, 200.0) + Vector2(
-			-Stroller.PRAM_HORIZONTAL_DISTANCE, Stroller.PRAM_VERTICAL_LIFT)
+	var pram_centre := Vector2(200.0, 200.0) + PushingFigure.stroller_place(
+			SixteenDirection.nearest(Vector2.LEFT))
 	_click_once(controls, transform * pram_centre)
 	t.check(Input.is_action_pressed("move_left"),
 			"a click on the pram is not a click on her any more -- it sets a direction instead")
@@ -619,6 +621,52 @@ func _test_a_press_while_paused_is_never_the_first_heading(t: TestRunner) -> voi
 	rig.free()
 	_release_actions()
 
+## **A finger that goes down while her door holds the start of a day and is still down when control begins walks
+## her then, where it has got to**, without being lifted. One that was lifted again, one that was down before the
+## door held the start (the press that dismissed a screen) and one that went down in the very frame control began
+## (the press that cut the opening shot short) walk nobody.
+func _test_a_finger_held_from_her_door_walks_her_as_control_begins(t: TestRunner) -> void:
+	var rig := _rig_at(t, Vector2.ZERO)
+	var controls := await _controls(t)
+	controls.use_touch(true)
+	controls.set_mode(ControlsMode.Mode.TAP)
+	var walks := func(before: bool, lifted: bool, same_frame: bool) -> Vector2:
+		t.get_tree().paused = true
+		await UIScreens.frames(t)
+		if not before:
+			controls.wait_at_her_door()
+		if not same_frame:
+			_finger(controls, 3, _screen(controls, Vector2(0.0, 100.0)), true)
+			_finger_drag(controls, 3, _screen(controls, Vector2(100.0, 0.0)))
+		if before:
+			controls.wait_at_her_door()
+		if lifted:
+			_finger(controls, 3, _screen(controls, Vector2(100.0, 0.0)), false)
+		await UIScreens.frames(t)
+		t.check(_pressed() == Vector2.ZERO, "nothing walks while her door holds the start")
+		t.get_tree().paused = false
+		controls.match_the_pause()
+		if same_frame:
+			t.get_tree().paused = true
+			_finger(controls, 3, _screen(controls, Vector2(100.0, 0.0)), true)
+			t.get_tree().paused = false
+		controls.walk_with_the_held_finger()
+		await UIScreens.frames(t)
+		var heading := _pressed()
+		_finger(controls, 3, _screen(controls, Vector2(100.0, 0.0)), false)
+		return heading
+	var held: Vector2 = await walks.call(false, false, false)
+	t.check(held.is_equal_approx(Vector2.RIGHT), "held, it walks her to where it now is (%s)" % held)
+	for never: Array in [[false, true, false, "lifted before control"], [true, false, false, "down before her door"],
+			[false, false, true, "down in the frame control begins"]]:
+		t.get_tree().paused = true
+		await UIScreens.frames(t)
+		var heading: Vector2 = await walks.call(never[0], never[1], never[2])
+		t.check(heading == Vector2.ZERO, "%s, it walks nobody (%s)" % [never[3], heading])
+	controls.free()
+	rig.free()
+	_release_actions()
+
 ## "On non-mobile we can try clicking with the mouse instead of tapping" -- a left click reaches
 ## `_on_tap()` exactly the way a finger's own `InputEventScreenTouch` does. This suite's own process
 ## is always a debug build, the same as every other dev-only path in this project, so the gate
@@ -752,6 +800,42 @@ func _test_no_input_path_presses_a_vector_shorter_than_one(t: TestRunner) -> voi
 				"a press at %d degrees still presses a full unit vector (got length %.4f)"
 						% [degrees, pressed.length()])
 
+	controls.free()
+	rig.free()
+	_release_actions()
+
+## A rig on ground that counts more up the screen than across it, as `Stroller` answers there: a press is a heading on
+## the ground, and she says what to press for a heading on the screen.
+class ShortenedRig extends Node2D:
+	var _ground := UnshortenedGround.new(0.643)
+
+	func press_for(heading: Vector2) -> Vector2:
+		return _ground.heading_of_seen(heading)
+
+	func input_she_moves_by() -> Vector2:
+		return _ground.heading_seen(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
+
+## A finger walks her exactly where it points whatever the ground's shares are: every press goes through what she says to
+## press for that heading, a press resumed after a pause too, and the knob shows where the finger pointed.
+func _test_a_finger_presses_what_walks_her_where_it_points(t: TestRunner) -> void:
+	var rig := ShortenedRig.new()
+	rig.add_to_group("player")
+	t.add_child(rig)
+	var controls := await _controls(t)
+	for degrees in range(0, 360, 30):
+		var pointed := Vector2.RIGHT.rotated(deg_to_rad(float(degrees)))
+		_click_once(controls, _screen(controls, pointed * 200.0))
+		t.check(_pressed().distance_to(rig.press_for(pointed)) < 0.001
+				and TouchControls.current_heading(rig).distance_to(pointed) < 0.001,
+				"a press at %d degrees presses the heading on the ground that walks her there (%s)" % [degrees, _pressed()])
+	var held := _pressed()
+	controls.remember_before_pause()
+	t.get_tree().paused = true
+	await UIScreens.frames(t)
+	t.get_tree().paused = false
+	await UIScreens.frames(t)
+	controls.resume_after_pause()
+	t.check(held != Vector2.ZERO and _pressed().distance_to(held) < 0.001, "and so does the heading taken up again after a pause")
 	controls.free()
 	rig.free()
 	_release_actions()

@@ -219,6 +219,33 @@ class CheckCitationsTests(unittest.TestCase):
         self.skill("A rule (PLAYTEST-05 3).\n")
         self.assertEqual(self.run_check()[0], 0)
 
+    def test_a_number_in_a_findings_table_is_a_statement(self) -> None:
+        table = (
+            '# P\n\n| # | What the player said | Kind |\n|---|---|---|\n| 1 | "a" | x |\n'
+            '| n/a | "c" | z |\n| **8** | "b" | y |\n| 10 | "d" | y |\n'
+        )
+        self.write("docs/playtests/PLAYTEST-07.md", table)
+        self.skill("A rule (PLAYTEST-07 8). Both (PLAYTEST-07 1, 8). After a row without a number (PLAYTEST-07 10).\n")
+        self.assertEqual(self.run_check()[0], 0)
+        self.skill("A rule (PLAYTEST-07 9). A bare one (PLAYTEST-07).\n")
+        code, out, _ = self.run_check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("has no statement 9", out)
+        self.assertIn("has several statements", out)
+
+    def test_a_table_under_another_header_or_in_a_fence_holds_no_statements(self) -> None:
+        self.write(
+            "docs/playtests/PLAYTEST-07.md",
+            "# P\n\n| # | Said |\n|---|---|\n| 1 | a |\n\n| day | cost |\n|---|---|\n| 5 | 3 |\n\n"
+            "| | before | after |\n|---|---|---|\n| 6 | 1 | 2 |\n\n"
+            "```\n| # | Said |\n|---|---|\n| 7 | a |\n```\n",
+        )
+        self.skill("(PLAYTEST-07 5)\n(PLAYTEST-07 6)\n(PLAYTEST-07 7)\n(PLAYTEST-07 1)\n")
+        code, out, _ = self.run_check()
+        self.assertEqual(code, 1, out)
+        self.assertEqual([n for n in "567" if f"no statement {n}" in out], ["5", "6", "7"])
+        self.assertNotIn("no statement 1", out)
+
     def test_code_spans_fences_and_lint_allow_are_not_read_for_citations(self) -> None:
         self.skill(
             "Run `tools/x.sh (not-a-name)` here.\n```\n(also-not-a-name)\n```\n"

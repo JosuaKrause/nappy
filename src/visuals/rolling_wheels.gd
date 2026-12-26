@@ -4,7 +4,7 @@ extends RefCounted
 ## drawn again: the same for the crowd's cars and for any vehicle that takes these wheels.
 ##
 ## *(2026-12-14, the player: "if you draw the spokes they need to be turning".)* A wheel has
-## `PICTURES` pictures, each rolled on by a third of the way from one of its five spokes to the next,
+## `PICTURES` pictures, each rolled on by a third of the way from one of its spokes to the next,
 ## and takes the next one once in `STEP` pixels of road. **The eye joins a spoke to the nearest one in
 ## the next picture, which is a third ahead and never two thirds behind, so the wheel rolls forward
 ## at every speed the cars drive at.** Turned by the road it truly covers, the same wheel would flicker or run
@@ -13,7 +13,7 @@ extends RefCounted
 ## no tick skips a step.
 ##
 ## **That holds on the screen while the game draws at least as many frames a second as it has ticks**
-## (`Engine.physics_ticks_per_second`). A slower game draws two ticks or more in one frame, and a car
+## (`Engine.physics_ticks_per_second`). A slower game draws two ticks in one frame, and a car
 ## that covers more than `STEP` in that time can take two steps at once. Two steps on look like one
 ## back, so a fast car's wheels then flicker or seem to roll backward for a moment.
 ##
@@ -49,8 +49,12 @@ static func _stretch(travelled: float) -> int:
 ## The name of the wheels' picture for a vehicle that has covered `travelled` px and is seen in
 ## `sector`: `name` as the wheels start, `name` with `_1` or `_2` behind it once they have rolled on.
 static func picture(name: String, sector: int, travelled: float) -> String:
+	return name if sector in SEEN_FROM_AN_END else rolled(name, travelled)
+
+## The same for a vehicle seen from a way that shows its wheels' inside, however many ways it is drawn in.
+static func rolled(name: String, travelled: float) -> String:
 	var rolled_on := posmod(_stretch(travelled), PICTURES)
-	return name if rolled_on == 0 or sector in SEEN_FROM_AN_END else "%s_%d" % [name, rolled_on]
+	return name if rolled_on == 0 else "%s_%d" % [name, rolled_on]
 
 ## The body's vertical offset, `WheelBob.lift()` where the stretch of road under it began, so it
 ## changes only where the wheels take a step, or as `amplitude` does.

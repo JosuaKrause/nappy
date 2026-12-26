@@ -17,7 +17,7 @@ func run(t: TestRunner) -> void:
 ## Sidewalk along two rows, three parks off them, one of which a wall of buildings shuts off, and
 ## home at the west end of the upper row.
 func _lattice() -> CityMap:
-	var map := CityMap.new(Vector2i(WIDTH, HEIGHT))
+	var map := CityMap.new(Lattices.game(), Vector2i(WIDTH, HEIGHT))
 	map.fill_rect(Rect2i(0, 0, WIDTH, HEIGHT), GameEnums.TileType.BUILDING)
 	map.fill_rect(Rect2i(0, 2, WIDTH, 1), GameEnums.TileType.SIDEWALK)
 	map.fill_rect(Rect2i(0, 6, WIDTH, 1), GameEnums.TileType.SIDEWALK)

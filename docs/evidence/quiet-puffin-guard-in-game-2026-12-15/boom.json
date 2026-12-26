@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "name": "Day 13: she walks under a raised boom; the hut's guard raises his hand, and one steps out beside him and has her",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    3440,
+    2784
+   ]
+  },
+  "gate": {
+   "world": [
+    3568,
+    2784
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 13,
+  "parent": "father",
+  "player": {
+   "at": "start",
+   "facing": "east"
+  },
+  "gates": [
+   {
+    "segment": [
+     7,
+     6,
+     0
+    ]
+   }
+  ],
+  "background": {
+   "crowd": true
+  }
+ },
+ "playback": {
+  "walk": "9.5p1.0e1.6p1.8e8p",
+  "duration": 14.97,
+  "capture_at": 1,
+  "observations": []
+ }
+}

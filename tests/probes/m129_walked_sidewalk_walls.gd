@@ -14,7 +14,7 @@ extends RefCounted
 ##
 ## `EventScheduler.leaves_no_line_along_a_sidewalk` asks two questions of a row's own numbers now:
 ## a **cost** one (`EventDef.reaches_the_far_lane()`, "what does this row bill a passer-by")
-## and a **physical** one (`_closes_the_band_by_its_own_placement`, "does a passer-by have anywhere
+## and a **physical** one (`EventDef.shuts_its_sidewalk()`, "does a passer-by have anywhere
 ## left to stand"), and either is enough to make the row a wall — refused a route cell entirely by
 ## `RowGround._times_for_role()`. Both are asked once, from the def alone, before a tile is ever chosen, by the
 ## placement's own ground (`RowGround.offers_for_role()`). This probe checks the result of that decision against the day as
@@ -180,7 +180,7 @@ func _measure() -> void:
 
 	for i in SEEDS:
 		var seed_used := BASE_SEED + i * 97
-		var map := CityGenerator.generate(seed_used)
+		var map := CityGenerator.generate(seed_used, Lattices.game())
 		for day in DAYS:
 			var act: int = Tuning.act_for_day(day)
 			var tree := _plan_the_day(map, day)
@@ -301,8 +301,6 @@ func _gather_bodies(map: CityMap, day: int, tree: RouteTree) -> Dictionary:
 		boundary[segment.key()] = true
 	for rect: Rect2i in region_plan.walled_alleys():
 		boundary[rect.position] = true
-	for rect: Rect2i in region_plan.door_alleys():
-		boundary[rect.position] = true
 
 	var seals := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree,
 			_rng(map, day, "seals"), boundary, map.held_streets())
@@ -389,7 +387,7 @@ func _stands_on_a_route_streets_far_sidewalk(map: CityMap, corridor: Corridor,
 	var segment := map.street_network().segment_containing(tile)
 	if not segment or corridor.depth(segment.tile_rect().position) != 0:
 		return false
-	for band: Rect2i in Corridor.sidewalk_bands(segment.tile_rect(), segment.horizontal):
+	for band: Rect2i in Lattices.game().sidewalk_bands(segment.tile_rect(), segment.horizontal):
 		if not band.has_point(tile):
 			continue
 		# A band is walked when the corridor keeps it among its walked sidewalks.
@@ -410,10 +408,10 @@ func _bodies_touching(world: Rect2, bodies: Array[Body]) -> Array[Body]:
 
 ## `Body` instances as `[position.x, position.y, radius]`, the shape
 ## `RouteSidewalkRule.closes_a_walked_sidewalk_band()` asks for.
-func _as_vectors(bodies: Array[Body]) -> Array:
-	var found: Array = []
+func _as_vectors(bodies: Array[Body]) -> Array[ShutGround]:
+	var found: Array[ShutGround] = []
 	for body: Body in bodies:
-		found.append(Vector3(body.position.x, body.position.y, body.radius))
+		found.append(ShutGround.disc(body.position, body.radius))
 	return found
 
 ## The fewest of `candidates` that close this band on their own — one body first, then a pair, then
@@ -511,8 +509,7 @@ func _report(tally: Dictionary, by_row: Dictionary, closed_examples: Array[Close
 		var at := record.band.position
 		for culprit: Body in record.culprits:
 			names.append("%s (%s)" % [culprit.id, _SOURCE_NAMES[culprit.source]])
-			at = Vector2i(int(culprit.position.x / float(Tuning.TILE_SIZE)),
-					int(culprit.position.y / float(Tuning.TILE_SIZE)))
+			at = Lattices.game().grid().tile_at(culprit.position)
 		print("   seed %d day %d (act %d): street %s, band %s closed by [%s]"
 				% [record.seed_used, record.day, record.act, record.segment_key, record.band,
 				", ".join(names)])

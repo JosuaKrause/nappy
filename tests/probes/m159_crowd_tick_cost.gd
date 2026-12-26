@@ -63,7 +63,7 @@ func run(t: TestRunner) -> void:
 		var drawn := DrawnView.on(t)
 		builder.use_the_drawn_view(drawn)
 		builder.use_the_crowds_screen(ScreenCrowdView.new(t, drawn), CrowdTiming.new())
-		RunCity.build(city, run, CityGenerator.generate(city_seed), builder)
+		RunCity.build(city, run, CityGenerator.generate(city_seed, Lattices.game()), builder)
 		for day in DAYS:
 			for walk in WALKS:
 				for repetition in REPETITIONS:

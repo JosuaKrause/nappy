@@ -16,6 +16,8 @@ class _Siting:
 	extends SpawnSiting
 	var not_legal := {}
 	var not_open := {}
+	## The tiles on which any of what the neighbor draws would be in her view.
+	var in_view := {}
 	var legal_asked: Array[Vector2i] = []
 	var open_asked: Array[Vector2i] = []
 
@@ -25,6 +27,8 @@ class _Siting:
 	## Overrides SpawnSiting.allows.
 	func allows(rule: Rule, _asked: Ask, at: Vector2) -> bool:
 		var tile := map().world_to_tile(at)
+		if rule == Rule.DRAWING_OFF_THE_VIEW:
+			return not in_view.has(tile)
 		if rule == Rule.LEGAL_GROUND:
 			legal_asked.append(tile)
 			return not not_legal.has(tile)
@@ -39,6 +43,7 @@ class _Siting:
 func run(t: TestRunner) -> void:
 	_test_the_band_of_the_walk_is_offered_in_the_order_of_the_sidewalk(t)
 	_test_a_tile_near_her_or_refused_by_either_half_of_the_ground_is_left_out(t)
+	_test_a_tile_in_her_view_is_left_out_however_far_off_it_is(t)
 	_test_is_offered_answers_as_offered_lists(t)
 	_test_the_dawns_ask_is_the_ground_asked_once_and_the_answer_the_same(t)
 	_test_what_the_day_shuts_after_the_dawn_is_still_asked(t)
@@ -46,7 +51,7 @@ func run(t: TestRunner) -> void:
 	_test_a_day_record_written_after_the_dawn_asks_the_ground_again(t)
 
 func _street() -> CityMap:
-	var map := CityMap.new(Vector2i(40, 12))
+	var map := CityMap.new(Lattices.game(), Vector2i(40, 12))
 	map.fill_rect(Rect2i(0, 0, 40, 12), GameEnums.TileType.BUILDING)
 	map.fill_rect(Rect2i(0, 5, 40, 2), GameEnums.TileType.SIDEWALK)
 	map.lay_home(Rect2i(0, 5, 1, 1))
@@ -98,6 +103,22 @@ func _test_a_tile_near_her_or_refused_by_either_half_of_the_ground_is_left_out(t
 			wanted_offered += 1
 	t.check(offered.size() == wanted_offered,
 			"every other tile of the band is (%d, wanted %d)" % [offered.size(), wanted_offered])
+
+## **Nobody appears in her view**: a start whose drawing would show is left out of the list and of the single
+## question, though it lies further from her than a start has to; with no one to see it, it is one.
+func _test_a_tile_in_her_view_is_left_out_however_far_off_it_is(t: TestRunner) -> void:
+	var map := _street()
+	var siting := _Siting.new(map)
+	var starts := NeighborStarts.new(map, siting, BAND, CLEAR)
+	var field := _field(map)
+	var ask := SpawnSiting.Ask.new()
+	var seen := _band_of(map)[-1]
+	var her := map.tile_to_world(seen) - Vector2(CLEAR * 2.0, 0.0)
+	t.check(starts.offered(field, WANTED, ask, her).has(seen), "out of her view it is offered")
+	siting.in_view[seen] = true
+	t.check(not starts.offered(field, WANTED, ask, her).has(seen)
+			and not starts.is_offered(field, WANTED, seen, ask, her), "in her view it is not")
+	t.check(starts.offered(field, WANTED, ask, Vector2.INF).has(seen), "with nobody there to see it, it is")
 
 func _test_is_offered_answers_as_offered_lists(t: TestRunner) -> void:
 	var map := _street()

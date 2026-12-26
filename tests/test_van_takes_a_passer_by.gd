@@ -18,7 +18,7 @@ const STEP := 1.0 / 60.0
 ## How far along the street the van starts from the place it stops near, and where she stands: down the
 ## street from the van's stop, in px.
 const VAN_STARTS_BEHIND := 260.0
-const SHE_STANDS_AHEAD := 145.0
+const SHE_STANDS_AHEAD := 172.0
 
 func run(t: TestRunner) -> void:
 	var map := MapCache.of(SEED)
@@ -28,19 +28,19 @@ func run(t: TestRunner) -> void:
 		_test_the_walker_the_crowd_gives_up_is_the_one_the_man_holds(t, map, street)
 
 ## The corridor and the first along tile of a block of a straight run of ordinary street with a junction box
-## behind it, which the van drives out of: the van stops, her view holding it whole and her 120px or more from
+## behind it, which the van drives out of: the van stops, her view holding it whole and her his least gap (`PursuitSpec.least_gap_beside_her()`, 138px) or more from
 ## where its man gets out, in the block's first tiles. `Vector2i(-1, -1)` for none.
 func _a_street_with_room(map: CityMap) -> Vector2i:
 	var length := 24
 	var run := a_straight_run(map, length)
 	if run.x < 0:
 		return Vector2i(-1, -1)
-	for along in range(run.y + 1, run.y + length - Tuning.BLOCK_SIZE):
-		if CityMap.corridor_offset(along - 1) < 0:
+	for along in range(run.y + 1, run.y + length - Lattices.across().block()):
+		if Lattices.across().offset_at(along - 1) < 0:
 			continue
 		var clear := true
-		for tile in range(along, along + Tuning.BLOCK_SIZE):
-			clear = clear and CityMap.corridor_offset(tile) < 0
+		for tile in range(along, along + Lattices.across().block()):
+			clear = clear and Lattices.across().offset_at(tile) < 0
 		if clear:
 			return Vector2i(run.x, along)
 	return Vector2i(-1, -1)
@@ -50,9 +50,9 @@ func _test_the_walker_the_crowd_gives_up_is_the_one_the_man_holds(t: TestRunner,
 	var crowd := a_crowd(t, map)
 	# Where the van's door is, about, when it stops: a little way into the block it drives into.
 	var up := float(street.y) * Tuning.TILE_SIZE + 28.0
-	var lane := CrowdLanes.road_lane(true, 1.0)
-	var road_x := CrowdLanes.lane_centre(street.x, lane)
-	var sidewalk_x := CrowdLanes.walker_lane_centre(street.x, 0, CrowdLanes.SIDEWALK_OFFSETS)
+	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var road_x := CrowdLanes.lane_centre(Lattices.up(), street.x, lane)
+	var sidewalk_x := CrowdLanes.walker_lane_centre(Lattices.up(), street.x, 0, Lattices.up().sidewalk_lanes())
 	# Walking up the street toward the van's stop, so that one is beside its door when it stops.
 	for behind_her_spot: float in [25.0, 50.0, 85.0]:
 		place_on(crowd, map, CrowdAgent.Kind.WALKER, street.x, 0, up + SHE_STANDS_AHEAD + behind_her_spot, -1.0)

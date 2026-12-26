@@ -1,0 +1,21 @@
+# main at 948017aedf39347c29da341ddb3c7b152752272d
+STILL street (1, 1, 0) van at (784.0, 618.0), 42px from the curb
+STILL frame-0 at 6.0s: walkers beside the van at (63, 56), (-67, 8)
+STILL frame-1 at 7.0s: walkers beside the van at (8, 8), (71, 8)
+STILL frame-2 at 8.0s: walkers beside the van at (-40, 8), (-11, 8)
+STILL frame-3 at 9.0s: walkers beside the van at (-16, 8), (61, 8)
+STILL frame-4 at 10.0s: walkers beside the van at (23, 20), (-47, 8), (43, 8)
+STILL frame-5 at 11.0s: walkers beside the van at (43, 38), (11, 8), (-16, 8), (-25, 8)
+STILL frame-6 at 12.0s: walkers beside the van at (-58, 8)
+STILL frame-7 at 13.0s: walkers beside the van at (64, 56)
+
+# this branch at 52a093d0b5fae6ce845d270b17ad479648410bfa
+STILL street (1, 1, 0) van at (784.0, 618.0), 42px from the curb
+STILL frame-0 at 6.0s: walkers beside the van at (63, 56), (-67, 8)
+STILL frame-1 at 7.0s: walkers beside the van at (-54, 56)
+STILL frame-2 at 8.0s: walkers beside the van at (-54, 8)
+STILL frame-3 at 9.0s: walkers beside the van at (67, 56), (54, 56)
+STILL frame-4 at 10.0s: walkers beside the van at (-47, 56)
+STILL frame-5 at 11.8s: walkers beside the van at (71, 56)
+STILL frame-6 at 13.1s: walkers beside the van at (-72, 56), (-71, 56)
+STILL frame-7 at 14.1s: walkers beside the van at (-70, 56)

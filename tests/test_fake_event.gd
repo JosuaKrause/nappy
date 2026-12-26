@@ -11,8 +11,9 @@ extends RefCounted
 ## asked by offset, so a copy of one answer would not be a copy of the spread, and the two
 ## `add_` calls record what a look put beside it and answer nothing, and `core_reaches` is asked
 ## about a point and answers what the suite sets, so no copy of one answer is a copy of the disc.
+## `is_solid_within` is asked about a point too, and answers from the body and the box that are copied.
 const NOT_COPIED: Array[String] = ["spread_at", "add_beside_it", "add_slices_beside_it",
-		"core_reaches", "loudest_at"]
+		"core_reaches", "loudest_at", "is_solid_within"]
 
 const SOURCE := "res://tests/fake_event.gd"
 

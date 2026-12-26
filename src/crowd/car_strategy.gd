@@ -16,14 +16,15 @@ enum TurnCandidate { NEAR_ARM, FAR_ARM, BOX_ABOUT_FACE, STREET_ABOUT_FACE }
 ## What turned one candidate arc away — the answer `_commit_to_a_turn()` gives back.
 ##
 ## **Read the list in two halves, and the split is the whole point of naming them.** `LANDING_TAKEN`
-## is another car standing where this one wants to stop, and another car drives away; everything
-## below it is the ground, the geometry or the map, and none of those changes while the car waits
+## is another car standing where this one wants to stop, and another car drives away, and `SHE_IS_THERE` is her, whom it
+## waits for as long as she stands; everything below them is the ground, the geometry or the map, and none of those changes while the car waits
 ## where it is. So a refusal from the first half means *ask again next frame* and one from the
 ## second means *this arc will never fit from here*.
 enum TurnRefusal {
 	FITS,              ## Not a refusal: the car is committed to this arc.
 	NOT_TRIED,         ## The planner stopped before this slot, or there is no such arm at all.
 	LANDING_TAKEN,     ## Somebody is parked where the arc ends. Temporary.
+	SHE_IS_THERE,      ## She stands where a half turn in the street would come. Temporary.
 	OUT_OF_SIGHT,      ## The run-up is longer than a car can see a junction from.
 	PAST_THE_BLOCKAGE, ## The run-up would drive through the thing being turned away from.
 	TOO_TIGHT,         ## What is left of the junction is a tighter arc than a car can turn.
@@ -38,9 +39,22 @@ enum TurnRoundCause {
 	STOPPED_NO_ROOM,  ## At rest with less than a nose's length of manoeuvring room in front.
 }
 
+## How hard a car speeds up, in px/s each second: what its horn counts the way it covers by while it speeds up
+## (`travel_speeding_up()`).
 const CAR_ACCELERATE := 150.0
 
-## The deceleration a car *aims* at when it eases up to a stop line, as opposed to `CAR_BRAKE`,
+## **How many times as wide as the car its horn's band is**, twice the strike: the box a car sounds
+## its horn by (`sounds_its_horn_at()`), the strike's own length in front of its centre and this wide, so somebody
+## about to step into its path hears it before she is in it. Narrower, to the strike's own width, and somebody stepping
+## into a moving car's lane hears its horn later or not at all.
+const HORN_WIDTHS := 2.0
+
+## The speed a car stands from at once when she could be in its way, in px/s: a px a tick, so slow that nobody sees it
+## stop dead. It goes past her at least this fast or not at all: braking down to nothing beside her instead, it takes ten
+## seconds and more over a crosswalk she stands near the edge of, and the street behind it waits for as long.
+const CRAWLS_AT := 30.0
+
+## The deceleration a car *aims* at when it eases up to a stop line, as opposed to `Tuning.CAR_BRAKE`,
 ## which is the hardest it can push. Giving way has to be **visible from the kerb**, which is why
 ## the looking starts at `Tuning.CAR_ZEBRA_SIGHT` rather than at the line, and why the approach is shaped
 ## by a gentle rate with only the emergency using the hard one.
@@ -51,16 +65,14 @@ const CAR_ACCELERATE := 150.0
 ## then grabbing the brake at the last legal instant.
 ##
 ## **Getting this wrong in the obvious way makes no car ever stop**: shaping the approach with
-## `CAR_BRAKE` itself puts the onset of braking and the commit point at the *same* moment, so a car
+## `Tuning.CAR_BRAKE` itself puts the onset of braking and the commit point at the *same* moment, so a car
 ## glides up to the line at full speed, decides it can no longer stop, and drives through. The test
 ## that catches it is the one that says *where* a car stops rather than whether.
 const CAR_ZEBRA_APPROACH_BRAKE := 90.0
 
-## Deceleration when a car gives way at a crossing, and how far ahead it looks for one. The
-## relationship that matters is `Tuning.CAR_ZEBRA_SIGHT > braking_distance(Tuning.CAR_SPEED.y) +
-## Tuning.CAR_STOP_LINE_SETBACK`: a car always has room to stop **at the line** for a zebra it can see,
-## so giving way is never a screech.
-const CAR_BRAKE := 320.0
+## How long it stands before a junction until whoever of the crowd is at a curb lets it go, in seconds (`has_its_turn()`).
+const STANDS_FOR_PEOPLE := 4.0
+const NOWHERE := Vector2i(-1, -1)
 
 ## Why each arc `_plan_a_turn()` tried on its last run was refused, one `TurnRefusal` per
 ## `TurnCandidate` slot — the planner's own record of a decision that otherwise leaves no trace.
@@ -85,60 +97,132 @@ var _turned_on_this_approach := false
 ## Seconds this car has stood at a barrier with an arc that fits everywhere but in the lane it would
 ## land in. Runs while it waits and is put back to zero the moment anything about the situation
 ## changes — a turn taken, the road ahead clear again, or a refusal that waiting cannot mend. See
-## `TURN_WAIT_SECONDS`.
+## `_turn_wait_seconds()`.
 var _waited_to_turn := 0.0
 
+## Whether this car's last give-way sped it up (`_give_way()`): what its horn is counted by
+## (`sounds_its_horn_at()`). The tick's own crowd asks before the car steps, so it reads the last tick's answer.
+var _speeding_up := false
 
-## The layers a car is stopped by today: closures and bodies. A soft seal takes only the pavements,
-## so its carriageway stays open to a car.
-static var _car_today := Mover.of(Mover.CLOSED | Mover.BODIES)
+## What she means to it on its way this tick (`be_told_of_her()`), one that asks nothing of it for nobody near.
+var _past_her := WayPastHer.new()
+## Whether it stood or came down for her in front of it at its last give-way.
+var _stopped_for_her := false
+## Whether it stood and has not come to its lane's own speed since: until then it stands again for somebody who turns back
+## into its way, braking as hard as it can.
+var _has_only_begun := false
+## Seconds it has stood for her in its way while nothing else held it: what it sounds its horn by there
+## (`sounds_its_horn_at()`).
+var _stood_for_her := 0.0
+## How far over toward the middle of the road it keeps for somebody at the curb (`_keep_over_for()`).
+var _berth := LaneBerth.new()
+var _over_for_her := 0.0
+## What whoever of the crowd is on the road asks of it (`be_told_of_the_people()`), how long it has stood before the junction
+## it is at, and what else it is told of that one (`be_told_of_the_junction()`).
+var _room_before_people := INF
+var _waits_for_people := false
+var _has_stood := 0.0
+var _stood_at := NOWHERE
+var _is_free_but_for_people := false
+var _is_at_red := false
+## What the crowd last told of her, `null` before it did.
+var _her: HerOnTheStreet = null
+## How it comes down from its speed for her.
+var _brakes := WayPastHer.Brakes.new(Tuning.CAR_BRAKE, CAR_ZEBRA_APPROACH_BRAKE, CRAWLS_AT)
+
+## How far this car goes along its own way before its strike first covers her, where the crowd last found her
+## (`find_her_ahead()`, `_way_to()` at the strike's half width), or `INF` for not within the reach it counts: what tells its
+## horn whether it only passes her (`sounds_its_horn_at()`).
+var _way_to_her := INF
+
+## How far this car goes along the same way before its horn's band (`HORN_WIDTHS`) first covers her, or
+## `INF` for not within the reach it counts: what its horn is timed by (`sounds_its_horn_at()`, asked right after),
+## and `_horn_from_its_middle` the same counted from its middle, for a car too slow to strike.
+var _way_to_horn := INF
+var _horn_from_its_middle := INF
+
+## The ground a car stands on, a taxi's the same.
+var _car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
+## That ground as a shape as seen, by whether it runs up the screen.
+var _shapes: Dictionary[bool, GroundShape] = {true: _car.shape(true), false: _car.shape(false)}
+
+## When it could touch her (`VehicleTouch`), of the ground it stands on.
+var _touch := VehicleTouch.new(_car)
+
+## What stands in a car's way today along a street that runs up the screen, and along one that runs across
+## it: the closures and its own lane where a body shuts it (`ShutLanes`). A soft seal takes only the
+## pavements, so its carriageway stays open to a car.
+var _up_a_street_today := Mover.in_a_lane(true, Mover.CLOSED)
+var _across_a_street_today := Mover.in_a_lane(false, Mover.CLOSED)
+## The bodies themselves, tile by tile: what the body of a car in a turn may not sweep over, since an arc
+## is in no lane.
+var _bodies_today := Mover.of(Mover.BODIES)
 
 func _init(mover: LaneMover) -> void:
 	super(mover)
-	nose = Tuning.CAR_STRIKE_HALF_LENGTH
-	acts_within = LaneMover.LOOKAHEAD_TILES
+	run_along(false)
+	# Everything the look-ahead finds, however far it looks on this city's streets.
+	acts_within = LaneMover.NOTHING_AHEAD - 1
 	shut_by_a_hold = true
 	scans_from_its_lane = true
-	today = _car_today
 
 # -------------------------------------------------- the mover's questions ---
 
-## The along-track length and across-track width of the car's ground shape — fixed constants rather
-## than read off a texture, so a picture cannot resize the ground a car takes up.
-const SHADOW_ALONG := 52.0
-const SHADOW_ACROSS := 30.0
+## Its nose is as far ahead of its middle as its street shows it: half its length heading across the screen, less up it.
+##
+## Overrides LaneStrategy.run_along.
+func run_along(vertical: bool) -> void:
+	nose = _car.half_length(vertical)
+	_least_gap = _car.least_gap(vertical)
+
+## The least gap it keeps to the car in front on the street it runs along (`VehicleFootprint.least_gap()`).
+var _least_gap := 0.0
 
 ## Distance a car needs to stop from a given speed. Used by the crossing logic and asserted
 ## against `Tuning.CAR_ZEBRA_SIGHT` in `tests/crowd_rig.gd`.
 static func braking_distance(speed: float) -> float:
-	return speed * speed / (2.0 * CAR_BRAKE)
+	return speed * speed / (2.0 * Tuning.CAR_BRAKE)
 
-## A car's ground shape — a capsule along its travel axis, sized from `SHADOW_ALONG` and
-## `SHADOW_ACROSS`: `radius` is half the across measurement and `half_length` is what is left of
-## half the along once the two end caps are accounted for.
+## **How far a car going `speed` drives in `seconds` if it speeds up to its own speed `own`** at
+## `CAR_ACCELERATE` and holds it there: `speed × seconds` for a car already at its own speed. What a car's horn
+## counts while it speeds up, and the reach a car that is not speeding up does not begin to speed up within
+## (`find_her_ahead()`), so the horn of a car pulling off is as long before its strike reaches her as at its speed.
+static func travel_speeding_up(seconds: float, speed: float, own: float) -> float:
+	if speed >= own:
+		return speed * seconds
+	var speeding := (own - speed) / CAR_ACCELERATE
+	if seconds <= speeding:
+		return speed * seconds + CAR_ACCELERATE * seconds * seconds * 0.5
+	return (own * own - speed * speed) / (2.0 * CAR_ACCELERATE) + own * (seconds - speeding)
+
+## The ground it stands on (`VehicleFootprint`), as its street shows it.
 ##
 ## **No body for a car.** A car's lethality is `TrafficIndex`'s, not a field's, and a `StaticBody2D`
 ## here would change the crowd's own collision rules rather than only how it looks — see
 ## docs/EVENTS.md and the **crowd-traffic** skill on why separation between bodies is positional,
-## never a shape a car could get pinned against. This shape is the room the car keeps from a figure,
-## the tiles it stands on and its ovals under `--polygon-shadows`; its long shadow is a picture
-## (`CarLook.cast_on()`), and the lethal rectangle is `will_be_lethal()`'s strike box
-## (`Tuning.CAR_STRIKE_HALF_LENGTH` and `CAR_STRIKE_HALF_WIDTH`).
-static func _shadow_shape() -> GroundShape:
-	var radius := SHADOW_ACROSS * 0.5
-	return GroundShape.segment(SHADOW_ALONG * 0.5 - radius, radius)
-
+## never a shape a car could get pinned against. This shape is the room the car keeps from a figure
+## and the tiles it stands on; its long shadow is a picture (`CarLook.cast_on()`).
+##
 ## Overrides LaneStrategy.ground_shape.
 func ground_shape() -> GroundShape:
-	return _shadow_shape()
+	return _shapes[_lane.is_vertical()]
+
+## The lane it drives is the one that has to be clear, whatever else of the road a body takes.
+##
+## Overrides LaneStrategy.ground_stopped_today.
+func ground_stopped_today() -> Mover:
+	return _along_the_street_today(_lane.is_vertical())
+
+func _along_the_street_today(vertical: bool) -> Mover:
+	return _up_a_street_today if vertical else _across_a_street_today
 
 ## Overrides LaneStrategy.lane_offsets_at.
 func lane_offsets_at(_along_tile: int) -> Array[int]:
-	return CrowdLanes.ROAD_OFFSETS
+	return _lane.street().road_lanes()
 
 ## Overrides LaneStrategy.placement_problem.
 func placement_problem() -> String:
-	if _lane.direction() != CrowdLanes.road_direction(_lane.is_vertical(), _lane.lane_index()):
+	if _lane.direction() != CrowdLanes.road_direction(_lane.street(), _lane.lane_index()):
 		return "car direction contradicts right-hand traffic"
 	return ""
 
@@ -178,8 +262,12 @@ func may_be_placed_on(tile: Vector2i) -> bool:
 ##
 ## Overrides LaneStrategy.begin_frame.
 func begin_frame(delta: float) -> bool:
-	_mover.advance_the_picture(delta)
+	_mover.advance_the_picture(_mover.velocity() * delta)
 	_give_way(delta)
+	if not _lane.is_in_the_arc():
+		_berth.keep(_over_for_her)
+		_berth.drives(_mover.speed() * delta)
+		_lane.keep_off_its_line(-_curb_side() * _berth.over())
 	if _mover.is_turning():
 		_follow_the_turn(delta)
 		_claim_the_turn()
@@ -198,6 +286,12 @@ func begin_frame(delta: float) -> bool:
 func paced_velocity(moving: Vector2) -> Vector2:
 	return moving * _pocket_factor()
 
+## Its berth is its steering offset, and is gone with it.
+##
+## Overrides LaneStrategy.forget_the_detour.
+func forget_the_detour() -> void:
+	_berth.begin_at()
+
 ## Nothing in the way any more, so whatever this car did about the last thing that was is over and
 ## the next blockage is a fresh approach. See `_turned_on_this_approach` and `nowhere_to_turn`.
 ##
@@ -214,14 +308,33 @@ func on_the_road_clear() -> void:
 ##
 ## Overrides LaneStrategy.on_turned_round.
 func on_turned_round() -> void:
-	_lane.turn_round_into(CrowdLanes.road_lane(_lane.is_vertical(), _lane.direction()))
+	_lane.turn_round_into(CrowdLanes.road_lane(_lane.street(), _lane.direction()))
 	claim_the_road_here()
 
-## A car has no gait, and its stride is its own length, the same 52px the body is measured over.
+## A car that leaves the field and comes back in elsewhere has stood for nobody and sped up from nothing there.
+##
+## Overrides LaneStrategy.on_recycled.
+func on_recycled() -> void:
+	_room_before_people = INF
+	_waits_for_people = false
+	_has_stood = 0.0
+	_is_free_but_for_people = false
+	_speeding_up = false
+	_past_her = WayPastHer.new()
+	_stopped_for_her = false
+	_has_only_begun = false
+	_stood_for_her = 0.0
+	_way_to_her = INF
+	_way_to_horn = INF
+	_horn_from_its_middle = INF
+	_her = null
+	_over_for_her = 0.0
+
+## A car has no gait, and its stride is its own length, the length the body is seen at.
 ##
 ## Overrides LaneStrategy.stride_length.
 func stride_length() -> float:
-	return 2.0 * Tuning.CAR_STRIKE_HALF_LENGTH
+	return 2.0 * nose
 
 ## **A car picks its axis by weight**, rather than splitting it evenly as a walker does. An even
 ## split silently caps the main road: the axis is decided *before* the corridor, so `busyness` can
@@ -236,21 +349,22 @@ func choose_lane(_roll: float) -> void:
 	var vertical := _pick_axis_by_weight()
 	var corridor := CrowdLanes.pick_corridor_in_range(_rng, _map, vertical,
 			_field.corridor_range(vertical), true)
-	var lane: int = CrowdLanes.ROAD_OFFSETS[_rng.randi_range(0, 1)]
-	_lane.start_in_a_lane(vertical, corridor, lane, CrowdLanes.road_direction(vertical, lane),
+	var street := _map.lattice().streets(vertical)
+	var lane: int = street.road_lanes()[_rng.randi_range(0, 1)]
+	_lane.start_in_a_lane(vertical, corridor, lane, CrowdLanes.road_direction(street, lane),
 			_rng.randf_range(Tuning.CAR_SPEED.x, Tuning.CAR_SPEED.y))
 
-## A car sits on the tile centre of its lane.
+## A car sits on the line of its lane.
 ##
 ## Overrides LaneStrategy.lane_centre_here.
 func lane_centre_here() -> float:
-	return CrowdLanes.lane_centre(_lane.corridor_index(), _lane.lane_index())
+	return CrowdLanes.lane_centre(_lane.street(), _lane.corridor_index(), _lane.lane_index())
 
 ## A car at a stretch's end enters on the lane that drives that way, at its ordinary speed.
 ##
 ## Overrides LaneStrategy.enter_at_an_end.
 func enter_at_an_end(_along_tile: int) -> bool:
-	_lane.enter_a_lane(CrowdLanes.road_lane(_lane.is_vertical(), _lane.direction()),
+	_lane.enter_a_lane(CrowdLanes.road_lane(_lane.street(), _lane.direction()),
 			_rng.randf_range(Tuning.CAR_SPEED.x, Tuning.CAR_SPEED.y))
 	return true
 
@@ -275,7 +389,8 @@ func enter_at_an_end(_along_tile: int) -> bool:
 ##
 ## Overrides LaneStrategy.is_in_a_pocket.
 func is_in_a_pocket() -> bool:
-	if _pockets == null:
+	# No tile is worked out for a car that is nowhere near a pocket.
+	if _pockets == null or not _pockets.may_hold(_mover.position):
 		return false
 	return _pockets.holds(_map.world_to_tile(_mover.position))
 
@@ -289,7 +404,7 @@ func is_in_a_pocket() -> bool:
 ## so a car whose step simply stopped advancing would still be drawn and predicted as travelling.
 ## Reading `velocity()` down to zero here is the same trick a door hold already relies on.
 func _pocket_factor() -> float:
-	if _pockets == null:
+	if _pockets == null or not _pockets.may_hold(_mover.position):
 		return 1.0
 	return 0.0 if _pockets.holds(_map.world_to_tile(_mover.position)) else 1.0
 
@@ -347,44 +462,309 @@ func _give_way(delta: float) -> void:
 	var blockage := _room_to_stop_in()
 	if blockage < INF:
 		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * blockage))
+	# Somebody of the crowd on the crosswalk it drives over (`PeopleOnTheRoad`): it stands short of him. Before the junction
+	# its hold there says so.
+	if _room_before_people < INF and not _waits_for_people:
+		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * _room_before_people))
+	if _mover.junction_ahead() != _stood_at:
+		_stood_at = _mover.junction_ahead()
+		_has_stood = 0.0
+	if not VehicleTouch.moves(_mover.speed()) and (_room_before_people < INF or _lane.junction_hold() < INF and not _is_at_red):
+		_has_stood += delta
+	var beside_her := _room_to_turn_round_beside_her()
+	if beside_her < INF:
+		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * beside_her))
 	# **An event figure in its lane ahead, or coming into it** (inbox #884 in plaid-raven: the crowd
 	# yields): braked for like a stop line, so the car stands short of the figure's body rather than
 	# driving through it. See `_distance_to_a_figure()`.
 	var figure := _distance_to_a_figure()
 	if figure < INF:
 		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * figure))
-	var to_line := _distance_to_stop_line()
-	if to_line < INF:
-		# The speed that runs out exactly at the line at the *approach* rate. **Braking toward a
-		# point rather than toward zero** is the whole of it: aiming at zero stops the car wherever
-		# the curve happens to end, which is most of a block early.
-		# The gentle rate is what makes the easing start in sight of the kerb — see
-		# `CAR_ZEBRA_APPROACH_BRAKE` for what shaping it with `CAR_BRAKE` does instead.
-		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * to_line))
 	wanted = minf(wanted, _following_speed())
-	var rate := CAR_BRAKE if wanted < _mover.speed() else CAR_ACCELERATE
-	_lane.ease_speed_toward(wanted, rate * delta)
+	# **She may be on its way before it could stand** (`WayPastHer`): it goes no faster than it stands from in time, and
+	# for her on the road in front of it, it stands short of where she walks, or where it is. One that came too fast for
+	# that, since she has only now come, clears the crosswalk.
+	var past_her := _past_her.pace()
+	var room := _past_her.room()
+	_stopped_for_her = room < INF and (_stopped_for_her or _mover.speed() <= past_her + 1.0 \
+			or braking_distance(_mover.speed()) <= room)
+	if _stopped_for_her:
+		past_her = minf(past_her, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * room))
+	var stands_at_once := past_her < 1.0 and _mover.speed() <= CRAWLS_AT + 1.0
+	wanted = minf(wanted, past_her)
+	var speed := _mover.speed()
+	_has_only_begun = speed < VehicleTouch.MOVES_FROM or (_has_only_begun and speed < _lane.cruise_speed() - 1.0)
+	# **Its way touches her** (`WayPastHer.may_set_off()`): it stays where it stands for as long as she is there, one that
+	# has not come to its speed since stands again, and one that drives goes no faster.
+	if _past_her.may_set_off():
+		_stood_for_her = 0.0
+	else:
+		_stood_for_her = _stood_for_her + delta if _has_only_begun and wanted >= Tuning.CAR_STRIKE_MIN_SPEED else 0.0
+		wanted = minf(wanted, 0.0 if _has_only_begun or speed < Tuning.CAR_STRIKE_MIN_SPEED else speed)
+	_speeding_up = wanted > speed
+	var rate := Tuning.CAR_BRAKE if wanted < speed else CAR_ACCELERATE
+	_lane.ease_speed_toward(wanted, CRAWLS_AT + 1.0 if stands_at_once else rate * delta)
 
-## How far this car has to the stop line of a crossing it should give way at, or `INF` when
-## there is nothing to give way to — nobody waiting, or **it is already too late to stop**.
+## The crowd worked out what she means to it on its way this tick.
 ##
-## The second half is the **commit rule**. A car that arrives at the paint as the player reaches the
-## kerb and brakes anyway parks on the zebra; there is only one safe thing it can do that late, and
-## it is to clear the crossing. `CAR_ZEBRA_SIGHT`
-## is nearly four times the distance a car needs to stop, so this only ever fires for somebody
-## who stepped up *after* the car had committed, and never for a player who was waiting there.
-func _distance_to_stop_line() -> float:
-	var crossing := _crossing_ahead_somebody_is_waiting_at()
-	if crossing == INF:
+## Overrides LaneStrategy.be_told_of_her.
+func be_told_of_her(answer: WayPastHer) -> void:
+	_past_her = answer
+
+## Overrides LaneStrategy.be_told_of_the_people.
+func be_told_of_the_people(room: float, waits_before_the_junction: bool) -> void:
+	_room_before_people = room
+	_waits_for_people = waits_before_the_junction
+
+## Overrides LaneStrategy.be_told_of_the_junction.
+func be_told_of_the_junction(is_free_but_for_people: bool, is_red: bool) -> void:
+	_is_free_but_for_people = is_free_but_for_people
+	_is_at_red = is_red
+
+## Overrides LaneStrategy.has_its_turn.
+func has_its_turn() -> bool:
+	return _is_free_but_for_people and _has_stood >= STANDS_FOR_PEOPLE
+
+## Overrides LaneStrategy.waits_for_people.
+func waits_for_people() -> bool:
+	return _waits_for_people
+
+## Overrides LaneStrategy.has_stood_before_the_junction.
+func has_stood_before_the_junction() -> float:
+	return _has_stood
+
+## Overrides LaneStrategy.past_her.
+func past_her() -> WayPastHer:
+	return _past_her
+
+## What she means to it on the way it will drive from here.
+##
+## **One that is not speeding up does not begin to while its way touches her within the reach its speeding up would have**
+## in her street's horn (`travel_speeding_up()`): no horn that starts as a car moves can be as early as the contract asks for
+## her standing that near it (the traffic fairness contract, the **crowd-traffic** skill). One already speeding up goes on,
+## since it began with her out of that reach, so its horn (`sounds_its_horn_at()`) comes a whole horn before its strike
+## reaches her. **But until it has come to its speed it stands again for her where it would be within
+## `VehicleTouch.SEES_HER_COME`**: somebody it stood for who turns back into its way.
+##
+## Overrides LaneStrategy.way_past.
+func way_past(her: HerOnTheStreet) -> WayPastHer:
+	_her = her
+	# Most cars near her drive over none of her ground and not at her, and their way is not laid.
+	var ahead := _ground_ahead()
+	if not her.is_near(ahead):
+		_over_for_her = 0.0
+		return WayPastHer.new()
+	_keep_over_for(her.ground(), her.going())
+	var speed := _mover.speed()
+	var queues := not _lane.is_in_the_arc() and _lane.gap_ahead() < INF and _lane.leader_speed() < VehicleTouch.MOVES_FROM
+	if queues:
+		ahead = Rect2(_mover.position, Vector2.ZERO).expand(_mover.position + _mover.heading() * _lane.gap_ahead()).grow(nose)
+	var reach := travel_speeding_up(VehicleTouch.SEES_HER_COME if _speeding_up else her.horn_seconds(), speed, _lane.cruise_speed())
+	var sets_off := (not _speeding_up or _has_only_begun) and ahead.grow(her.comes_to()).has_point(her.ground().middle()) \
+			and not _touch.is_out_of_reach(_mover.position, her.ground(), reach + her.going().length() * VehicleTouch.SEES_HER_COME,
+			VehicleTouch.TOUCHES_WITHIN)
+	var turns := _lane.turn() != null or _lane.has_just_turned_in()
+	var near: Array[HerCrossing] = []
+	for crossing in her.crossings():
+		if crossing.seconds_until_hers(turns) < INF and ahead.intersects(her.leans_over(crossing)):
+			near.append(crossing)
+	if near.is_empty() and not sets_off:
+		return WayPastHer.behind_one_that_stands() if queues else WayPastHer.new()
+	var way := its_way()
+	var answer := WayPastHer.of(way, _brakes, her.ground(), her.going(), near)
+	# One that has no pace at all stands whatever else is asked.
+	if sets_off and answer.pace() > 0.0:
+		answer.ask_to_set_off(way, her.ground(), her.going(), reach)
+	return answer
+
+## **It keeps over for `her` at the curb beside its way** (`LaneBerth.beside()`): in the lane it drives as far as it drives
+## straight on, and in the one it turns into, by where its arc ends, until the arc has begun. She is `going` as she does.
+func _keep_over_for(her: HerGround, going: Vector2) -> void:
+	var turn := _lane.turn()
+	var is_in_the_arc := _lane.is_in_the_arc()
+	var runs := 0.0 if is_in_the_arc else _straight_ahead() if turn == null else _lane.turn_run_up()
+	_over_for_her = LaneBerth.beside(her, _car, _lane.street().lane(_lane.lane_index()), _lane.is_vertical(), _lane.lane_centre(), _mover.position,
+			_mover.heading(), runs, going)
+	_berth.keep(_over_for_her)
+	if turn == null or is_in_the_arc or turn.is_about_face():
+		return
+	var up := turn.exits_vertically()
+	var joins := _map.lattice().streets(up).lane(turn.exit_lane_index())
+	var line := CrowdLanes.lane_centre(_map.lattice().streets(up), turn.exit_corridor_index(), turn.exit_lane_index())
+	_end_the_turn_off_its_line(-joins.curb_side() * LaneBerth.beside(her, _car, joins, up, line, turn.lands_at(), turn.landing_heading(),
+			Tuning.CAR_ZEBRA_SIGHT, going))
+
+## Has the turn it has not begun end `off` px off its lane's line, where it has the run-up for that and sweeps nothing but
+## road; as it was otherwise.
+func _end_the_turn_off_its_line(off: float) -> void:
+	var turn := _lane.turn()
+	var was := turn.off_its_line()
+	if off == was:
+		return
+	var further_on := turn.land_off_its_line(off)
+	if _lane.turn_run_up() + further_on > 0.0 and _the_ground_a_turn_sweeps_is_clear(turn):
+		_lane.lengthen_the_run_up(further_on)
+	else:
+		turn.land_off_its_line(was)
+
+## **How far it may go of a half turn in the street before it would come over her**, in px, `INF` for all of it and for any
+## other turn, whose body stays where no sidewalk is. It does not begin one while she stands where it could touch her
+## (`_would_turn_into_her()`), and stands on its arc before she and it meet there: a car on that arc comes to within a hair
+## of both curbs, and her ground reaches out over the one she stands at. **One that stood on its arc does not set off
+## while she touches it**, whichever way it would go; one that drives when she walks into it goes on where only driving on takes it away
+## from her.
+func _room_to_turn_round_beside_her() -> float:
+	var turn := _lane.turn()
+	if _her == null or turn == null or not turn.is_in_the_street():
 		return INF
-	# Measured against the **paint**, not against the line. The setback is a comfort margin, so
-	# ending up inside it is a car stopped a little close; ending up on the zebra is the thing
-	# the rule exists to prevent. Written the other way round — commit when it cannot stop at
-	# the *line* — a car that has come to rest exactly there has a braking distance of nothing,
-	# decides it is too late, and drives off over the crossing it just stopped for.
-	if crossing < braking_distance(_mover.speed()):
+	var here := turn.distance_travelled()
+	if here == 0.0:
+		return maxf(0.0, _lane.turn_run_up() - 1.0) if _would_turn_into_her(turn) else INF
+	var her := _her.ground()
+	var between := _touch.gap_in_a_turn(turn.point_at(here), turn.heading_at(here), her)
+	if between <= 0.0 and (_has_only_begun or _mover.speed() < VehicleTouch.MOVES_FROM):
+		return 0.0
+	var clear := minf(LaneBerth.KEEPS_CLEAR, between) - 0.01
+	var on := DrivenWay.PLACES_EVERY
+	while here + on < turn.length():
+		var walked := _her.going() * minf(on / Tuning.CAR_TURN_SPEED, VehicleTouch.SEES_HER_COME)
+		if _touch.gap_in_a_turn(turn.point_at(here + on), turn.heading_at(here + on), her.moved_to(her.middle() + walked)) < clear:
+			return maxf(0.0, on - 2.0 * DrivenWay.PLACES_EVERY)
+		on += DrivenWay.PLACES_EVERY
+	return INF
+
+## Whether a half turn in the street comes within `LaneBerth.KEEPS_CLEAR` of her somewhere on its arc, however she turns her stroller
+## where she stands, or where she walks to within `VehicleTouch.SEES_HER_COME`.
+func _would_turn_into_her(turn: CarTurn) -> bool:
+	if _her == null:
+		return false
+	var going := _her.going()
+	var stands := _her.ground().turned_every_way()
+	if _touch.is_out_of_reach(turn.point_at(0.0), stands, turn.length() + going.length() * VehicleTouch.SEES_HER_COME, LaneBerth.KEEPS_CLEAR):
+		return false
+	var steps := ceili(going.length() * VehicleTouch.SEES_HER_COME / stands.reach())
+	for step in steps + 1:
+		var there := stands.moved_to(stands.middle() + going * VehicleTouch.SEES_HER_COME * float(step) / maxf(1.0, steps))
+		for i in ceili(turn.length() / DrivenWay.PLACES_EVERY) + 1:
+			var at := minf(i * DrivenWay.PLACES_EVERY, turn.length())
+			if _touch.gap_in_a_turn(turn.point_at(at), turn.heading_at(at), there) < LaneBerth.KEEPS_CLEAR:
+				return true
+	return false
+
+## Which way across its street its lane's curb lies, `-1.0` or `1.0`.
+func _curb_side() -> float:
+	return _lane.street().lane(_lane.lane_index()).curb_side()
+
+## Ground that holds all it will drive over (`its_way()`), without laying its arc: no place of an arc is further than half
+## its length from one of its ends.
+func _ground_ahead() -> Rect2:
+	var here := Rect2(_mover.position, Vector2.ZERO)
+	var turn := _lane.turn()
+	if turn == null:
+		return here.expand(_mover.position + _mover.heading() * _straight_ahead()).grow(nose)
+	var lands := turn.lands_at()
+	var arc := turn.length() - turn.distance_travelled()
+	var run_up := 0.0 if _lane.is_in_the_arc() else _lane.turn_run_up()
+	return here.expand(_mover.position + _mover.heading() * run_up).expand(lands) \
+			.expand(lands + turn.landing_heading() * Tuning.CAR_ZEBRA_SIGHT).grow(nose + arc * 0.5)
+
+## How far on a car that turns nowhere asks about her: over the junction it comes to within `Tuning.CAR_JUNCTION_SIGHT` and
+## the ground past it she may be waited for on.
+func _straight_ahead() -> float:
+	var vertical := _lane.is_vertical()
+	if not _straight_ahead_by.has(vertical):
+		_straight_ahead_by[vertical] = Tuning.CAR_JUNCTION_SIGHT + _lane.crossing_street().width_px() + GiveWay.CAR_ZEBRA_WAIT_RADIUS + nose
+	return _straight_ahead_by[vertical]
+
+## `_straight_ahead()` by whether its street runs up the screen.
+var _straight_ahead_by: Dictionary[bool, float] = {}
+
+## **The way it will drive from here**: straight on over the junction it comes to within `Tuning.CAR_JUNCTION_SIGHT`, or its
+## run-up, its arc and the lane it lands in as far as it sees her.
+func its_way() -> DrivenWay:
+	var way := DrivenWay.new(_car)
+	var turn := _lane.turn()
+	if _lane.has_just_turned_in():
+		way.turns_onto(_lane.is_vertical())
+	if turn == null:
+		_lay_its_lane(way, _straight_ahead())
+		return way
+	if turn.exits_vertically() != _lane.is_vertical():
+		way.turns_onto(turn.exits_vertically())
+	if not _lane.is_in_the_arc():
+		_lay_its_lane(way, _lane.turn_run_up())
+		# The arc begins as far over as it is by then.
+		turn.begin_at(_lane.lane_centre() - _curb_side() * _berth.over_after(_lane.turn_run_up()))
+	var left := turn.length() - turn.distance_travelled()
+	for i in ceili(left / DrivenWay.PLACES_EVERY):
+		way.passes(turn.place_further_on(i * DrivenWay.PLACES_EVERY), turn.heading_further_on(i * DrivenWay.PLACES_EVERY))
+	way.goes_straight(turn.lands_at(), turn.landing_heading(), Tuning.CAR_ZEBRA_SIGHT)
+	return way
+
+## `length` px of its own lane from here, as far over as it is by then.
+func _lay_its_lane(way: DrivenWay, length: float) -> void:
+	var heading := _mover.heading()
+	_berth.lay(way, _mover.position - LaneBerth.toward_the_middle(heading) * _berth.over(), heading, length)
+
+## **The crowd found her on the road**, `ahead` px in front of its centre and `across` px to the side of its line:
+## how far its own way goes before its box covers her is worked out once a width (`_way_to()`), within the furthest
+## any of its answers reads, its reach speeding up to its own speed in her road's horn (`travel_speeding_up()`):
+## at the strike's half width, and at its horn's band (`HORN_WIDTHS`) for whether it sounds its horn. Counted from its
+## middle, the horn's way is `ahead` on a straight, as far as its middle is from her along its line, and half a car
+## more than its nose's anywhere else.
+##
+## Overrides LaneStrategy.find_her_ahead.
+func find_her_ahead(ahead: float, across: float, seconds: float) -> void:
+	var reach := travel_speeding_up(seconds, _mover.speed(), _lane.cruise_speed())
+	_way_to_her = _way_to(ahead, across, reach, 1.0)
+	_way_to_horn = _way_to(ahead, across, reach, HORN_WIDTHS)
+	var straight := _way_to_horn == CarStrike.straight_on_until(_lane.is_vertical(), ahead, across, HORN_WIDTHS)
+	_horn_from_its_middle = ahead if straight and _way_to_horn < INF else _way_to_horn + nose
+
+## **How far this car goes along its own way before its box `widths` times its width
+## (`CarStrike.covers()`) first covers somebody `ahead` px in front of its centre and `across` px to the side of its
+## line**, or `INF` for not within `within` px. Its way is the way it will drive from here: straight on, for a car on
+## no turn (`CarStrike.straight_on_until()`, the box asked along a straight line, worked out); for one committed to a
+## turn, the straight run-up left to it, then the rest of its arc and the lane it lands in (`CarTurn.covered_after()`),
+## its arc already begun included. So a car that turns round or into a side street short of her on its line never
+## covers her, and one whose arc swings its box over her beside its line does. Nobody further from it than the way
+## plus the box's corner is asked about the arc at all.
+func _way_to(ahead: float, across: float, within: float, widths: float) -> float:
+	var straight := CarStrike.straight_on_until(_lane.is_vertical(), ahead, across, widths)
+	var turn := _lane.turn()
+	if turn == null:
+		return straight if straight <= within else INF
+	var run_up := 0.0 if _lane.is_in_the_arc() else _lane.turn_run_up()
+	if straight <= run_up:
+		return straight if straight <= within else INF
+	if Vector2(ahead, across).length() > within + _car.reach() * widths:
 		return INF
-	return maxf(0.0, GiveWay.stop_line(crossing))
+	var forward := _mover.heading()
+	var here := _mover.position + forward * ahead + Vector2(-forward.y, forward.x) * across
+	return run_up + turn.covered_after(here, within - run_up, widths)
+
+## **Whether it sounds its horn at her**, where its horn is `seconds` long (`Tuning.car_horn_time()`), **timed by
+## how far its own way goes before its horn's band covers her** (`find_her_ahead()` worked it out this tick,
+## `_way_to()` at `HORN_WIDTHS`): silent where its way does not bring the band over her within any
+## reach it counts, beside it or past where its turn takes it off its line, whatever its speed. **While it speeds
+## up, over the way it covers speeding up to its own speed** (`travel_speeding_up()`), so a car pulling off sounds a
+## whole horn before its strike reaches her, as a car at its speed does; otherwise over the speed it has. **A car
+## slower than one that can strike (`Tuning.CAR_STRIKE_MIN_SPEED`) and not speeding up counts from its middle**: the
+## nose of a car that rolls to a stand in a queue is no danger to her beside it, and would sound at her every time it
+## stops. **So does one that slow speeding up with her beside its strike's way**, where only its horn's band covers
+## her: a car inching into a gap in a queue sounds at her beside it no sooner than one at that speed would, until it
+## is fast enough to strike. **A car that stands for her in its way sounds once it has stood a horn's length for her** while nothing else
+## holds it, for as long again, and so on in turns: it does not set off while she is there.
+##
+## Overrides LaneStrategy.sounds_its_horn_at.
+func sounds_its_horn_at(seconds: float) -> bool:
+	var speed := _mover.speed()
+	if _speeding_up and (speed >= Tuning.CAR_STRIKE_MIN_SPEED or _way_to_her < INF):
+		return _way_to_horn <= travel_speeding_up(seconds, speed, _lane.cruise_speed())
+	var counted := _way_to_horn if speed >= Tuning.CAR_STRIKE_MIN_SPEED else _horn_from_its_middle
+	if counted <= speed * seconds:
+		return true
+	return _stood_for_her > 0.0 and fmod(_stood_for_her, 2.0 * seconds) >= seconds
 
 ## **How far this car has to the point it stands at for an event figure**, or `INF` for none: a
 ## figure, an event car or a cordon officer in its lane ahead, or coming into it within
@@ -420,23 +800,23 @@ func road_before_a_figure(reach := Tuning.CAR_ZEBRA_SIGHT) -> float:
 	var separation := _map.course_keepers()
 	if not separation.has_keepers_for_cars() or _lane.is_in_the_arc():
 		return INF
-	var edge := separation.edge_ahead(_mover.global_position, _mover.heading(), SHADOW_ACROSS * 0.5,
-			FIGURE_WIDEST, reach, FIGURE_LEAD_TICKS)
+	var edge := separation.edge_ahead(_mover.global_position, _mover.heading(), _car.half_width(_lane.is_vertical()),
+			_car.half_width(_lane.is_vertical()), reach, FIGURE_LEAD_TICKS)
 	if edge == INF:
 		return INF
 	return edge - nose
 
 ## **The clear road from its nose to the near edge of a parked figure in its lane ahead**
 ## (`MoveProposal.has_parked()`, inbox #909 in freckled-moose), or `INF` for none: a blockage
-## like a closed tile, met at the distance a car meets a wall at (`LaneMover.LOOKAHEAD`), since
+## like a closed tile, met at the distance a car meets a wall at (`LaneMover.lookahead()`), since
 ## what it does about one is the same turn round. Read into `_distance_to_the_blockage()`, so
 ## the brake that leaves it room to turn and every arc the planner tries stop short of it.
 func road_before_a_parked_figure() -> float:
 	var separation := _map.course_keepers()
 	if not separation.has_keepers_for_cars() or _lane.is_in_the_arc():
 		return INF
-	var edge := separation.edge_ahead(_mover.global_position, _mover.heading(), SHADOW_ACROSS * 0.5,
-			FIGURE_WIDEST, float(LaneMover.LOOKAHEAD), 0.0, true)
+	var edge := separation.edge_ahead(_mover.global_position, _mover.heading(), _car.half_width(_lane.is_vertical()),
+			_car.half_width(_lane.is_vertical()), _lane.lookahead(), 0.0, true)
 	if edge == INF:
 		return INF
 	return maxf(0.0, edge - nose)
@@ -456,12 +836,6 @@ const FIGURE_SETBACK := 6.0
 ## second, so a dog running across the carriageway is braked for before it is in the lane, while a
 ## figure ambling along the kerb is not stood for on every tick it might step off it.
 const FIGURE_LEAD_TICKS := 15.0
-## The most of a figure's reach a car counts across its lane, in px: a crowd car's strike half width
-## (`Tuning.CAR_STRIKE_HALF_WIDTH`). A figure's reach is the circle round its whole body, which is
-## a dog's or a man's width but an event car's length, and an event car passing in the next lane,
-## one lane width off, is not in this one.
-const FIGURE_WIDEST := Tuning.CAR_STRIKE_HALF_WIDTH
-
 ## **Holds its proposed step short of an event figure's body ahead** (the map's
 ## `SeparationPass.room_ahead()`, over its own capsule): the guarantee under the brake in
 ## `_give_way()`, since a brake aims at a point and arrives late (the **crowd-traffic** skill). Only
@@ -480,8 +854,7 @@ func give_way_on_the_step(delta: float) -> void:
 	var step := (move.steps_to() - move.stands_at()).dot(forward)
 	if step <= 0.0:
 		return
-	var room := separation.room_ahead(move.stands_at(), forward, _lane.shape().spine_half_length(),
-			_lane.shape().rounding_radius(), FIGURE_WIDEST)
+	var room := separation.room_ahead(move.stands_at(), forward, _car.half_extents(forward))
 	if room >= step:
 		return
 	move.step_to(move.steps_to() - forward * (step - room))
@@ -490,43 +863,13 @@ func give_way_on_the_step(delta: float) -> void:
 ## The fastest this car may go and still keep `CAR_HEADWAY_TIME` of clear road in front of it.
 ##
 ## A time headway rather than a fixed distance, because a fixed one either tailgates at speed
-## or leaves a bus-length gap in a jam. `CAR_GAP_MIN` is the standstill distance underneath it:
+## or leaves a bus-length gap in a jam. `_least_gap` is the standstill distance underneath it:
 ## without it the arithmetic asks for zero speed at zero gap, which is a car parked inside
 ## another car rather than behind it.
 func _following_speed() -> float:
 	if _lane.gap_ahead() == INF:
 		return _lane.cruise_speed()
-	return maxf(0.0, (_lane.gap_ahead() - Tuning.CAR_GAP_MIN) / Tuning.CAR_HEADWAY_TIME)
-
-## Distance along the street to the **near edge** of the first crossing ahead that somebody is
-## standing at, or `INF` for none.
-##
-## The near edge rather than the tile centre, because a zebra is several tiles deep and a car
-## that stops a setback short of the middle of one is standing on the first half of it.
-##
-## `pedestrian_ahead` is only ever set for the handful of cars near the player, so this probe
-## does not run for the other hundred.
-##
-## Which zebra, and whether this street gives way to her at all (**a main road does not**: its
-## crossings are the light's), is `GiveWay`'s, the one answer the event cars read too.
-func _crossing_ahead_somebody_is_waiting_at() -> float:
-	if _lane.pedestrian_ahead() == Vector2.INF:
-		return INF
-	# **A car mid-turn is inside the box and has nothing to give way at.** The scan below walks
-	# tiles down one axis from the car's own tile, which is a question about a lane the car is not
-	# in while it is on an arc — and stopping there would be stopping in the junction, which is the
-	# one thing the box rules exist to prevent. The zebras a turn crosses are at the box's own edges
-	# and the car gave way at them, or committed, on the way in.
-	if _lane.is_in_the_arc():
-		return INF
-	if not GiveWay.owes_her_way(_map, _lane.is_vertical(), _mover.global_position,
-			_lane.pedestrian_ahead()):
-		return INF
-	var edge := GiveWay.zebra_edge_ahead(_map, _mover.global_position, _lane.is_vertical(),
-			_lane.direction(), _lane.pedestrian_ahead())
-	if edge == INF:
-		return INF
-	return (edge - _lane.position_along()) * _lane.direction()
+	return maxf(0.0, (_lane.gap_ahead() - _least_gap) / Tuning.CAR_HEADWAY_TIME)
 
 ## Whether the street `distance` ahead along an axis is one this agent cannot travel: shut for
 ## the day, or not a street at all.
@@ -543,8 +886,7 @@ func _crossing_ahead_somebody_is_waiting_at() -> float:
 ## to watch is the pavement she is walking towards near an edge**: a body that turns round at the
 ## boundary instead of recycling is one fewer arriving from that side, and whether the edge
 ## streets read thinner for it is a played question rather than a tested one.
-func _blocked_ahead(vertical: bool, direction: float, distance: float,
-		from := Vector2.INF) -> bool:
+func _blocked_ahead(vertical: bool, direction: float, distance: float, from: Vector2) -> bool:
 	return cannot_go_on(vertical, _lane.tile_ahead(vertical, direction, distance, from))
 
 ## Whether the lane this car would land in has a car's length of road to spare where it would land.
@@ -555,12 +897,12 @@ func _has_room_to_turn(crossing: int, turning: float) -> bool:
 	if not _traffic:
 		return true
 	var vertical := not _lane.is_vertical()
-	var lane := CrowdLanes.road_lane(vertical, turning)
+	var lane := CrowdLanes.road_lane(_lane.crossing_street(), turning)
 	# After the turn the axes swap: what is currently the coordinate *across* this corridor becomes
 	# the one *along* the new one, which is where in that queue the car would appear.
 	var landing := _lane.position_across() * turning
 	return _traffic.room_at(LaneMover.make_lane_key(vertical, crossing, lane, turning),
-			landing, Tuning.CAR_GAP_MIN)
+			landing, _car.least_gap(vertical))
 
 # -------------------------------------------------------------- car turns ---
 # **A turn is a path a car has to be able to take, and both halves of that were missing.** It used
@@ -587,19 +929,15 @@ func _has_room_to_turn(crossing: int, turning: float) -> bool:
 ## the order of preference among places to turn rather than a single answer:
 ##
 ## 1. **The arm it picked**, as a quarter turn taken from the junction's own carriageway entry.
-## 2. **The other arm**, which is a wider arc — the far-side lane is three times the radius away —
+## 2. **The other arm**, which has another radius, the far-side lane being the further away,
 ##    and so fits in some junctions where the near one does not.
 ## 3. **An about-face in the middle of the junction box**, where the crossing street's own
-##    carriageway is the room a half turn needs.
-## 4. **An about-face in the street**, short of whatever is blocking it. This is the one manoeuvre
-##    in the game whose swept body crosses a kerb, and it is a fact about the city rather than a
-##    concession: the two lanes of a carriageway are 32px apart, so a half turn between them is a
-##    16px arc and a car's own corners then reach 40px from the centre of it — 8px past a kerb that
-##    is 32px away. There is no rounder way to do it, the alternative manoeuvre is a three-point
-##    turn the traffic has no reverse gear for, and refusing it outright parks a third of the
-##    traffic: measured over ninety seconds, stopped cars at the end went 10 → 33 of 34, because one
-##    car nose-to-wall in a dead end takes its whole street with it. Nothing else is relaxed — the
-##    wall, the closure, the seal and the building are all still refused.
+##    carriageway is the room a half turn needs; before its far curb for a street that ends there, and where the arms are
+##    shut and leave no such room, as in the street.
+## 4. **An about-face in the street**, short of whatever is blocking it, which stays between the two curbs
+##    (`CarTurn._lay_it_between_the_curbs()`) and does not begin while she stands where it would come (`_would_turn_into_her()`).
+##    Refusing it outright parks a third of the traffic: measured over ninety seconds, stopped cars at the end went 10 → 33
+##    of 34, because one car nose-to-wall in a dead end takes its whole street with it.
 func _plan_a_turn(delta: float) -> void:
 	if _mover.is_turning():
 		return
@@ -612,22 +950,24 @@ func _plan_a_turn(delta: float) -> void:
 		_lane.turn_round_where_it_stands()
 		return
 	var along := _lane.position_along()
-	var band := GiveWay.box_index(along, _lane.direction())
+	var band := GiveWay.box_index(_lane.crossing_street(), along, _lane.direction())
 	if band < 0:
 		return
 	var box := _mover.junction_ahead()
-	var probe := CarTurn.world(_lane.is_vertical(), CarTurn.carriageway_centre(band), _lane.position_across())
 	var first := 1.0 if _rng.randf() < 0.5 else -1.0
-	var turning := _pick_an_arm(band, first, probe)
+	var turning := _pick_an_arm(band, first)
 	if turning != 0.0:
-		if _try_a_turn(TurnCandidate.NEAR_ARM, _arm_turn(band, turning, box)):
+		if _try_an_arm(TurnCandidate.NEAR_ARM, band, turning, box):
 			return
-		var other := _pick_an_arm(band, -turning, probe)
+		var other := _pick_an_arm(band, -turning)
 		if other != 0.0 and other != turning \
-				and _try_a_turn(TurnCandidate.FAR_ARM, _arm_turn(band, other, box)):
+				and _try_an_arm(TurnCandidate.FAR_ARM, band, other, box):
 			return
-	if _try_a_turn(TurnCandidate.BOX_ABOUT_FACE, _about_face_at(CarTurn.carriageway_centre(band),
-			box)):
+	if _try_a_turn(TurnCandidate.BOX_ABOUT_FACE, _about_face_at(CarTurn.carriageway_centre(_lane.crossing_street(), band), box)) \
+			or _turn_refusals[TurnCandidate.BOX_ABOUT_FACE] == TurnRefusal.SWEEP_BLOCKED \
+			and _try_a_turn(TurnCandidate.BOX_ABOUT_FACE, _about_face_at(_before_the_far_curb(band, false), box)) \
+			or _turn_refusals[TurnCandidate.BOX_ABOUT_FACE] == TurnRefusal.SWEEP_BLOCKED \
+			and _try_a_turn(TurnCandidate.BOX_ABOUT_FACE, _about_face_at(_before_the_far_curb(band, true), Vector2i(-1, -1))):
 		return
 	var blockage := _distance_to_the_blockage()
 	if blockage == INF:
@@ -635,18 +975,22 @@ func _plan_a_turn(delta: float) -> void:
 	# **Clamped to where the car already is, because an entry a hair behind it is not a tighter
 	# arc.** A car that has braked for the barrier has come to rest at exactly this point, give or
 	# take whatever fraction of a pixel its last frame bought, and a negative run-up sends the arc
-	# to `tighten_to`, which an about-face can never satisfy — its radius is half the distance
-	# between the two lanes and there is no other value that lands on one. Clamping makes the
+	# to `tighten_to`, which an about-face can never satisfy: a tighter one ends short of the lane it
+	# joins, or is no longer the one that fits between the curbs. Clamping makes the
 	# question the one that actually matters: from here, is the ground the body sweeps still clear.
-	if _try_a_turn(TurnCandidate.STREET_ABOUT_FACE,
-			_about_face_at(along + maxf(0.0, blockage - CarTurn.about_face_reach()) * _lane.direction(),
-			Vector2i(-1, -1)), true):
+	var turns_at := along + maxf(0.0, blockage - _half_turn_reach(_lane.is_vertical())) * _lane.direction()
+	if _try_a_turn(TurnCandidate.STREET_ABOUT_FACE, _about_face_at(turns_at, Vector2i(-1, -1))):
 		return
 	# **Nothing fits, and everything below is about the car that has run out of road to look with.** A
 	# car still rolling keeps asking and nothing else happens to it, since a few pixels further on
 	# the answer changes; one that has come to rest a half turn short of the barrier has arrived
 	# where its own brake was aiming and has nowhere left to ask from.
 	if _mover.speed() >= Tuning.CAR_STOPPED_SPEED or _room_to_stop_in() >= nose:
+		return
+	# **She stands where it would turn, and it waits for as long as she does**: nothing else it could do here leaves her
+	# clear, and a heading reversed where it stands is no turn.
+	if _turn_refusals[TurnCandidate.STREET_ABOUT_FACE] == TurnRefusal.SHE_IS_THERE:
+		_waited_to_turn = 0.0
 		return
 	# **But "no arc fitted this frame" is not "no arc can fit here".** The lane a half turn lands in
 	# is the other side of this carriageway, and the traffic on it is going somewhere: a car standing
@@ -660,11 +1004,11 @@ func _plan_a_turn(delta: float) -> void:
 	# never clears is a car that never moves again, and a car that never moves again holds the
 	# junction it is standing in and takes the whole street behind it: 33 of 34 cars at a standstill
 	# in ninety seconds, measured, which is the reason this manoeuvre exists at all. See
-	# `TURN_WAIT_SECONDS` for how long is long enough to tell passing traffic from a queue that is
+	# `_turn_wait_seconds()` for how long is long enough to tell passing traffic from a queue that is
 	# waiting on something else.
 	if _an_arc_may_yet_fit():
 		_waited_to_turn += delta
-		if _waited_to_turn < TURN_WAIT_SECONDS:
+		if _waited_to_turn < _turn_wait_seconds():
 			return
 	_waited_to_turn = 0.0
 	# **And the way back has to be a way.** Reversing into a lane whose own road runs out inside a
@@ -688,7 +1032,8 @@ func _plan_a_turn(delta: float) -> void:
 ## at is the speed a turn is taken at. A landing still taken after that long is taken by something
 ## that is not driving away at all — and a car that waits on a stopped car is the beginning of a
 ## deadlock, which is the failure this whole manoeuvre exists to avoid.
-const TURN_WAIT_SECONDS := Tuning.CAR_GAP_MIN / Tuning.CAR_TURN_SPEED
+func _turn_wait_seconds() -> float:
+	return _least_gap / Tuning.CAR_TURN_SPEED
 
 ## Whether any arc the planner has just tried was turned away by something that will move on its
 ## own. See `TurnRefusal`: a lane that is occupied empties, and nothing else on that list does.
@@ -705,15 +1050,27 @@ func _an_arc_may_yet_fit() -> bool:
 ## flicker: the reversal costs a stride (`_turn_round()`), the stride runs out, the state is
 ## unchanged, and the car reverses again for ever.
 func _no_road_the_other_way() -> bool:
-	var lane := CrowdLanes.road_lane(_lane.is_vertical(), -_lane.direction())
-	var centre := CrowdLanes.lane_centre(_lane.corridor_index(), lane)
+	var lane := CrowdLanes.road_lane(_lane.street(), -_lane.direction())
+	var centre := CrowdLanes.lane_centre(_lane.street(), _lane.corridor_index(), lane)
 	var from := _map.world_to_tile(CarTurn.world(_lane.is_vertical(), _lane.position_along(), centre))
 	var step := (Vector2i.DOWN if _lane.is_vertical() else Vector2i.RIGHT) * -int(signf(_lane.direction()))
-	var needed := ceili((CarTurn.about_face_reach() + nose) / float(Tuning.TILE_SIZE))
+	var needed := _map.grid().most_tiles_in((_half_turn_reach(_lane.is_vertical()) + nose))
 	for i in range(1, needed + 1):
 		if cannot_go_on(_lane.is_vertical(), from + step * i):
 			return true
 	return false
+
+## How much road a half turn in the street swallows on one running up the screen where `vertical`, or across it
+## (`CarTurn.about_face_reach()`), worked out once for each, since a car asks it on every frame it has something
+## ahead.
+func _half_turn_reach(vertical: bool) -> float:
+	if not _half_turn_reaches.has(vertical):
+		_half_turn_reaches[vertical] = CarTurn.about_face_reach(_map.lattice().streets(vertical),
+				_map.ground_rule().drawn(), _car, true)
+	return _half_turn_reaches[vertical]
+
+## `_half_turn_reach()` by whether the street runs up the screen.
+var _half_turn_reaches: Dictionary[bool, float] = {}
 
 ## Empties the record of what the planner last decided, so that every entry in it is about the run
 ## that is about to happen rather than a leftover from the approach before.
@@ -727,22 +1084,44 @@ func _forget_the_last_plan() -> void:
 	_turn_refusals.fill(TurnRefusal.NOT_TRIED)
 
 ## Tries one candidate arc, writes down what happened to it, and says whether the car took it.
-func _try_a_turn(slot: TurnCandidate, turn: CarTurn, over_the_kerb := false) -> bool:
-	var refusal := _commit_to_a_turn(turn, over_the_kerb)
+func _try_a_turn(slot: TurnCandidate, turn: CarTurn) -> bool:
+	var refusal := _commit_to_a_turn(turn)
 	_turn_refusals[slot] = refusal
 	return refusal == TurnRefusal.FITS
 
-## The half turn back down the other lane, taken at a given point along this corridor.
+## Tries the arc into one arm, and where no road takes its body, the same arc ending as far over toward the middle of the road
+## it joins as its lane has room for: where the street it leaves ends at the junction, its nose would come over the
+## sidewalk there.
+func _try_an_arm(slot: TurnCandidate, band: int, turning: float, box: Vector2i) -> bool:
+	if _try_a_turn(slot, _arm_turn(band, turning, box)):
+		return true
+	if _turn_refusals[slot] != TurnRefusal.SWEEP_BLOCKED:
+		return false
+	var turn := _arm_turn(band, turning, box)
+	var joins := _lane.crossing_street().lane(turn.exit_lane_index())
+	turn.land_off_its_line(-joins.curb_side() * LaneBerth.spare_in(joins, _car.half_width(turn.exits_vertically())))
+	return _try_a_turn(slot, turn)
+
+## Where a half turn in the junction of corridor `band` begins for the car to stay before the far curb of the road there,
+## for a street that ends at it: one from lane to lane, or `as_in_the_street`.
+func _before_the_far_curb(band: int, as_in_the_street: bool) -> float:
+	var crossing := _lane.crossing_street()
+	return CarTurn.carriageway_centre(crossing, band) \
+			+ _lane.direction() * (crossing.road_px() * 0.5 - CarTurn.INSIDE_THE_CURB
+			- CarTurn.about_face_reach(_lane.street(), _map.ground_rule().drawn(), _car, as_in_the_street))
+
+## The half turn back down the other lane, taken at a given point along this corridor, from where the car is across it.
 func _about_face_at(at_along: float, box: Vector2i) -> CarTurn:
-	return CarTurn.about_face(_lane.is_vertical(), _lane.direction(), _lane.corridor_index(), _lane.lane_index(), _lane.position_across(), at_along,
-			CrowdLanes.road_lane(_lane.is_vertical(), -_lane.direction()), box)
+	return CarTurn.about_face(_map.lattice(), _lane.is_vertical(), _lane.direction(), _lane.corridor_index(), _lane.lane_index(),
+			_lane.position_across(), at_along,
+			CrowdLanes.road_lane(_lane.street(), -_lane.direction()), box, _car)
 
 ## The arc into one arm of the junction ahead. The lane it lands in is the one on its own right for
 ## the way it will then be pointing, which is the **new** axis's answer — driving on the right flips
 ## with the axis, exactly as it did when this was a lane swap.
 func _arm_turn(band: int, turning: float, box: Vector2i) -> CarTurn:
-	return CarTurn.into_an_arm(_lane.is_vertical(), _lane.direction(), _lane.corridor_index(), _lane.position_across(), band,
-			CrowdLanes.road_lane(not _lane.is_vertical(), turning), turning, box)
+	return CarTurn.into_an_arm(_map.lattice(), _lane.is_vertical(), _lane.direction(), _lane.corridor_index(), _lane.position_across(), band,
+			CrowdLanes.road_lane(_lane.crossing_street(), turning), turning, box, _car)
 
 ## Takes a planned turn if it fits, and says what turned it away if it does not.
 ##
@@ -755,7 +1134,9 @@ func _arm_turn(band: int, turning: float, box: Vector2i) -> CarTurn:
 ## **Which check said no is part of the answer rather than a diagnostic afterthought**, because the
 ## caller's next move depends on it: the lane the arc lands in empties by itself and the ground it
 ## sweeps does not. See `TurnRefusal`.
-func _commit_to_a_turn(turn: CarTurn, over_the_kerb := false) -> TurnRefusal:
+func _commit_to_a_turn(turn: CarTurn) -> TurnRefusal:
+	if not turn.has_a_circle():
+		return TurnRefusal.TOO_TIGHT
 	var along := _lane.position_along()
 	var run_up := (turn.entry_point_along() - along) * _lane.direction()
 	# Further off than the car watches a junction from is further off than it can know the road is
@@ -772,12 +1153,15 @@ func _commit_to_a_turn(turn: CarTurn, over_the_kerb := false) -> TurnRefusal:
 	if run_up < 0.0:
 		# Past the entry the geometry would have chosen — a car that only found out it was turning
 		# once it was already in the box. What is left of the junction is a tighter arc, and one
-		# tighter than `CarTurn.CAR_TURN_RADIUS_MIN` is refused rather than squeezed.
+		# tighter than these streets' tightest (`StreetLattice.tightest_turn()`) is refused rather than
+		# squeezed.
 		if not turn.tighten_to(along, _lane.position_across()):
 			return TurnRefusal.TOO_TIGHT
 		run_up = 0.0
-	if not _the_ground_a_turn_sweeps_is_clear(turn, over_the_kerb):
+	if not _the_ground_a_turn_sweeps_is_clear(turn):
 		return TurnRefusal.SWEEP_BLOCKED
+	if turn.is_in_the_street() and _would_turn_into_her(turn):
+		return TurnRefusal.SHE_IS_THERE
 	if not _the_exit_has_room_to_leave(turn):
 		return TurnRefusal.EXIT_PLUGGED
 	if not _has_room_to_land(turn):
@@ -829,7 +1213,7 @@ func _follow_the_turn(delta: float) -> void:
 ##
 ## What can still be too close when the car gets there is that **follower**, and only ever from
 ## behind: a brake aims at a point and arrives late, so it settles a little inside
-## `Tuning.CAR_GAP_MIN` rather than outside it. A body too close behind the arrival is the queue's
+## `VehicleFootprint.least_gap()` rather than outside it. A body too close behind the arrival is the queue's
 ## business and the queue already has the rule for it —
 ## `Crowd.space_out_the_traffic()` resolves front to back and moves the car *behind*, by the
 ## overlap. **Sending the arrival to `join_the_back_of_the_queue()` instead is the trap here**: it
@@ -849,29 +1233,28 @@ func _land_the_turn() -> void:
 		_traffic.give_back(_mover.turn_lane_key(), turn.landing())
 	_mover.position = turn.point_at(turn.length())
 	_mover.place_its_move()
+	var over := turn.lands_over_by()
 	_lane.turn_into(turn.exits_vertically(), turn.exit_corridor_index(), turn.exit_heading(),
 			turn.exit_lane_index(), turn.entry_corridor_index())
+	_berth.begin_at(over)
+	if not turn.is_about_face():
+		_lane.come_round_a_corner_in(turn.junction_box())
 	_mover.drop_the_turn()
 	_lane.look_ahead_afresh()
 	claim_the_road_here()
 
 ## Whether every tile the car's own body passes over during the arc is road it may drive on.
 ##
-## **The car's body is the datum** — the 52×28px rectangle whose front half is the strike box — swept along the
+## **The car's body is the datum** — the ground it stands on, whose front half is the strike box — swept along the
 ## curve and sampled at its own corners and the points between them. It is deliberately the same
 ## rectangle the game already tells the player is the dangerous part of a car, rather than a second
 ## footprint nobody can see.
 ##
-## What it adds to `cannot_go_on` is the **kerb**. Going straight, a car is kept off the pavement by
+## What it adds to `cannot_go_on` is the **kerb** and the bodies beside the lanes. Going straight, a car is kept off the pavement by
 ## lane arithmetic and `cannot_go_on` never had to say so — a sidewalk tile is a perfectly good
 ## street. A curve has no lane to be in the middle of, so the pavement has to be refused explicitly
 ## or the first tight turn puts a car's back wheels through a bus queue.
-##
-## `over_the_kerb` is the one exemption, and it is only ever granted to the about-face of last
-## resort: see `_plan_a_turn` for why a half turn between two lanes of one carriageway cannot be
-## contained by it. Everything a car may not *be* on — a wall, a closure, a seal, a precinct's
-## paving, the ground outside the map — is refused either way.
-func _the_ground_a_turn_sweeps_is_clear(turn: CarTurn, over_the_kerb: bool) -> bool:
+func _the_ground_a_turn_sweeps_is_clear(turn: CarTurn) -> bool:
 	var seen := {}
 	var length := turn.length()
 	var steps := maxi(1, ceili(length / TURN_SWEEP_STEP))
@@ -879,25 +1262,22 @@ func _the_ground_a_turn_sweeps_is_clear(turn: CarTurn, over_the_kerb: bool) -> b
 		var at := length * float(i) / float(steps)
 		var centre := turn.point_at(at)
 		var forward := turn.heading_at(at)
-		var side := Vector2(-forward.y, forward.x)
 		for a in TURN_BODY_SAMPLES.x:
 			var along := lerpf(-1.0, 1.0, float(a) / float(TURN_BODY_SAMPLES.x - 1))
 			for b in TURN_BODY_SAMPLES.y:
 				var across := lerpf(-1.0, 1.0, float(b) / float(TURN_BODY_SAMPLES.y - 1))
-				var tile := _map.world_to_tile(centre
-						+ forward * (along * Tuning.CAR_STRIKE_HALF_LENGTH)
-						+ side * (across * Tuning.CAR_STRIKE_HALF_WIDTH))
+				var tile := _map.world_to_tile(centre + _car.place_in_it(forward, Vector2(along, across)))
 				if seen.has(tile):
 					continue
 				seen[tile] = true
-				if _cannot_drive_over(tile, over_the_kerb):
+				if _cannot_drive_over(tile):
 					return false
 	return true
 
-## How finely the swept body is sampled: a pose every `TURN_SWEEP_STEP` px of arc, and the strike
+## How finely the swept body is sampled: a pose every `TURN_SWEEP_STEP` px the wheels roll, and the strike
 ## box itself on a grid that includes its own four corners.
 ##
-## Four pixels is a seventh of the tightest arc's own quarter turn, which is fine enough that the
+## Four pixels of ground is a seventh of a quarter turn on a circle of 16, which is fine enough that the
 ## body cannot pass a whole tile between two poses. It is not free — a rejected turn is a hundred-odd
 ## tile questions — but a turn is a thing a car does a few times a minute, not a thing it does every
 ## frame, and the tiles are deduplicated because consecutive samples mostly land on the same one.
@@ -906,12 +1286,11 @@ const TURN_SWEEP_STEP := 4.0
 const TURN_BODY_SAMPLES := Vector2i(5, 3)
 
 ## Whether a tile is carriageway this car may sweep over: open today, in bounds, not a precinct's
-## paving, and road rather than pavement. See `_the_ground_a_turn_sweeps_is_clear` for why the last
-## one is asked here and nowhere else.
-func _cannot_drive_over(tile: Vector2i, over_the_kerb: bool) -> bool:
-	if cannot_go_on(_lane.is_vertical(), tile):
-		return true
-	return not over_the_kerb and not Tile.is_road(_map.tile_at(tile))
+## paving, under no body, and road rather than pavement. See `_the_ground_a_turn_sweeps_is_clear` for why
+## the last one is asked here and nowhere else.
+func _cannot_drive_over(tile: Vector2i) -> bool:
+	return _is_shut_ground(_lane.is_vertical(), tile) or not _map.passable(tile, _bodies_today) \
+			or not Tile.is_road(_map.tile_at(tile))
 
 ## Whether there is enough road past the end of the arc for the car to have got itself out of the
 ## turn — *nothing enters a junction it cannot leave*, asked of the street it is leaving into.
@@ -930,10 +1309,12 @@ func _the_exit_has_room_to_leave(turn: CarTurn) -> bool:
 	var end := turn.point_at(turn.length())
 	var forward := turn.heading_at(turn.length())
 	var step := Vector2i(roundi(forward.x), roundi(forward.y))
-	var needed := ceili((CarTurn.about_face_reach() + nose) / float(Tuning.TILE_SIZE))
+	var needed := _map.grid().most_tiles_in((_half_turn_reach(turn.exits_vertically()) + _car.half_length(turn.exits_vertically())))
 	var here := _map.world_to_tile(end)
 	for i in range(1, needed + 1):
-		if _cannot_drive_over(here + step * i, false):
+		var tile := here + step * i
+		if _is_shut_ground(_lane.is_vertical(), tile) or not Tile.is_road(_map.tile_at(tile)) \
+				or not _map.passable(tile, _along_the_street_today(turn.exits_vertically())):
 			return false
 	return true
 
@@ -946,8 +1327,19 @@ func _the_exit_has_room_to_leave(turn: CarTurn) -> bool:
 func _has_room_to_land(turn: CarTurn) -> bool:
 	if not _traffic:
 		return true
-	return _traffic.room_at(LaneMover.make_lane_key(turn.exits_vertically(), turn.exit_corridor_index(),
-			turn.exit_lane_index(), turn.exit_heading()), turn.landing(), Tuning.CAR_GAP_MIN)
+	var key := LaneMover.make_lane_key(turn.exits_vertically(), turn.exit_corridor_index(),
+			turn.exit_lane_index(), turn.exit_heading())
+	# The whole stretch the turn needs, with the gap kept at both ends: at the landing, and further back where a half turn's
+	# body sweeps (`CarTurn.room_behind_landing()`).
+	var clear := _car.least_gap(turn.exits_vertically())
+	return _traffic.room_at(key, turn.landing(), clear) \
+			and _traffic.room_at(key, turn.landing() - turn.room_behind_landing(), clear) \
+			and _is_clear_of_a_long_car(turn.lands_at(), turn.landing_heading())
+
+## Whether the lane at `at`, driven along `heading`, has room there beside the event's car that is as long as a queue
+## (`RoadShare`).
+func _is_clear_of_a_long_car(at: Vector2, heading: Vector2) -> bool:
+	return _map.road_share().is_clear_of_it(at, heading, _car.half_extents(heading), Tuning.CAR_STOP_LINE_SPARE)
 
 ## Holds the piece of road a committed turn is going to land on, once a frame for as long as the
 ## manoeuvre lasts.
@@ -976,14 +1368,13 @@ func _distance_to_the_blockage() -> float:
 	if _lane.is_in_the_arc():
 		return INF
 	var figure := road_before_a_parked_figure()
-	if _lane.blocked_in() > LaneMover.LOOKAHEAD_TILES:
+	if _lane.blocked_in() == LaneMover.NOTHING_AHEAD:
 		return figure
 	var along := _lane.position_along()
-	var here := floori(along / float(Tuning.TILE_SIZE))
-	var tile := here + _lane.blocked_in() * signi(int(_lane.direction()))
-	var edge := float(tile * Tuning.TILE_SIZE)
-	if _lane.direction() < 0.0:
-		edge += float(Tuning.TILE_SIZE)
+	var crossing := _lane.crossing_street()
+	var tile := crossing.coordinate_at(along) + _lane.blocked_in() * signi(int(_lane.direction()))
+	# The edge of that tile the car comes to: its low one going up the axis, its high one going down.
+	var edge := crossing.px_of(tile if _lane.direction() >= 0.0 else tile + 1)
 	return minf(figure, maxf(0.0, (edge - along) * _lane.direction() - nose))
 
 ## Where a car braking for a blockage aims to come to rest: a half turn's worth of road short of it,
@@ -1000,7 +1391,7 @@ func _room_to_stop_in() -> float:
 	var blockage := _distance_to_the_blockage()
 	if blockage == INF:
 		return INF
-	return maxf(0.0, blockage - CarTurn.about_face_reach() - TURN_ROOM_MARGIN)
+	return maxf(0.0, blockage - _half_turn_reach(_lane.is_vertical()) - TURN_ROOM_MARGIN)
 
 ## How much more road than the arc needs a car aims to leave itself when it brakes for a barrier.
 ##
@@ -1008,10 +1399,9 @@ func _room_to_stop_in() -> float:
 ## late, the sweep is sampled rather than solved, and both of those are worth a fraction of a pixel
 ## — so a car that comes to rest with precisely `CarTurn.about_face_reach()` in front of it finds
 ## its own about-face refused, either as an arc starting behind the car or as a swept body clipping
-## the tile the barrier is on. Stated as the slack the geometry already has: a 28px body in a 32px
-## lane, which is the one spare distance anywhere in a turn and the same four pixels the arc's own
-## entry is offset by where it swings its tail toward its kerb.
-const TURN_ROOM_MARGIN := float(Tuning.TILE_SIZE) - 2.0 * Tuning.CAR_STRIKE_HALF_WIDTH
+## the tile the barrier is on. Those fractions are the brake's and the sweep's and no street's, so the margin is
+## a few px however wide the lane is.
+const TURN_ROOM_MARGIN := 4.0
 
 ## Whether this car has gone further past the edge of the map than it may before it stops existing.
 ##
@@ -1046,30 +1436,32 @@ func has_left_the_map(at: float, limit: float) -> bool:
 	return at < -north_room or at > limit + south_room
 
 ## How far past the map's north edge a car departing into the tunnel exists: the depth of the
-## dark opening (`CityEdge.TUNNEL_DEPTH_TILES`, opaque at its far end) plus half a car, so the
+## dark opening (`CityEdge.DARK_FROM_PX`, opaque at its far end) plus half a car, so the
 ## car's rear is inside the dark before the car stops existing.
-const TUNNEL_ROOM := float(CityEdge.TUNNEL_DEPTH_TILES * Tuning.TILE_SIZE) \
-		+ Tuning.CAR_STRIKE_HALF_LENGTH
+const TUNNEL_ROOM := CityEdge.DARK_FROM_PX + _LONG_ON_THE_SPINE * 0.5
 
 ## How far past the map's south edge a car on the spine exists: the length of the bridge deck
 ## (`CityEdge.BRIDGE_DECK_PX`) less a car, so it is never driving off the end of the deck.
-const BRIDGE_RUN := CityEdge.BRIDGE_DECK_PX - 2.0 * Tuning.CAR_STRIKE_HALF_LENGTH
-
-## How far past the north edge a car coming out of the tunnel may be put: the roof over the
-## portal (`CityMap.OUTSIDE_DEPTH_TILES` rows of mountain drawn over the traffic) less half a car,
-## so it exists only under the roof or in the dark, never in the open. `TUNNEL_ROOM` is how
-## shallow it may be put: front and rear already inside the opaque dark.
-const TUNNEL_ENTRY_ROOM := float(CityMap.OUTSIDE_DEPTH_TILES * Tuning.TILE_SIZE) \
-		- Tuning.CAR_STRIKE_HALF_LENGTH
+const BRIDGE_RUN := CityEdge.BRIDGE_DECK_PX - _LONG_ON_THE_SPINE
 
 ## How far past the south edge a car coming onto the bridge is put at the least: further than
-## the player's camera reaches past the edge (half the view's height, the look-ahead and a car),
+## the player's camera reaches past the edge (half the view's height, the look-ahead, what it grows by down
+## the screen and a car),
 ## so a car is never put onto the deck where anybody standing at the map's edge can see it arrive.
-const BRIDGE_ENTRY_MIN := Tuning.VIEW_HALF_EXTENT.y + Stroller.CAMERA_LOOK_AHEAD \
-		+ 2.0 * Tuning.CAR_STRIKE_HALF_LENGTH + 24.0
+const BRIDGE_ENTRY_MIN := Tuning.VIEW_HALF_EXTENT.y + Tuning.CAMERA_LOOK_AHEAD \
+		+ Tuning.CAMERA_LEAD_GROWS_DOWN + _LONG_ON_THE_SPINE + 24.0
 
+## How long a car is seen on the spine, which runs up the screen.
+const _LONG_ON_THE_SPINE := VehicleFootprint.CROWD_CAR_LONG * Tuning.PICTURES_UP_THE_SCREEN
+
+## How far past the map's edge a car on the spine may be put coming in: onto the bridge deck to the
+## south, and to the north under the roof over the portal (as deep as the border band, `CityMap.outside_depth()`, and no
+## deeper than the mountain drawn over the traffic, `CityEdge.ROOF_PX`) less half a car, so it exists only under the roof or in the
+## dark, never in the open. `TUNNEL_ROOM` is how shallow it may be put there: front and rear already
+## inside the opaque dark.
 func _spine_room(south: bool) -> float:
-	return BRIDGE_RUN if south else TUNNEL_ENTRY_ROOM
+	return BRIDGE_RUN if south else minf(_map.outside_depth() * float(Tuning.TILE_SIZE), CityEdge.ROOF_PX) \
+			- _car.half_length(true)
 
 ## Pushes a spine car that has just rolled its entry past the map's edge out of anybody's sight:
 ## into the tunnel's dark and no deeper than the roof, or beyond the camera on the bridge deck.
@@ -1090,7 +1482,7 @@ func hide_the_spine_entry() -> void:
 ## `has_left_the_map()`: ordinary agents get one tile, northbound cars stop inside the dark.
 ##
 ## **A departure's tile of slack is never seen**: it happens at the edge of the field's own box,
-## hundreds of pixels from the camera, so the one frame it is a tile into the scree changes
+## hundreds of pixels from the camera, so the one frame it is a tile into the mountain changes
 ## nothing anybody is looking at. An entry is the one placement that can be the very first frame
 ## on screen, and the plain boundary is exactly where a player standing at the edge of the map is
 ## looking — so an ordinary walker or car may not land past it at all. A car arriving on the
@@ -1127,17 +1519,31 @@ func entry_room(south: bool) -> float:
 ##
 ## Overrides LaneStrategy.join_the_back_of_the_queue.
 func join_the_back_of_the_queue() -> void:
-	if not _traffic or has_room_here():
+	if not _traffic or (has_room_here() and is_clear_of_crossing_traffic()):
 		return
 	var last := _traffic.rearmost(_mover.lane_key())
-	if last == INF:
-		return
-	var target := (last - Tuning.CAR_GAP_MIN) * _lane.direction()
+	if last < INF:
+		_go_back_to(last - _least_gap)
+	# Behind the last car can be a junction box, and a car put down in one it cannot leave, or that a
+	# crossing car holds, is past the point where the box rule keeps it out. So it comes in where it can
+	# still stop at the box's line.
+	if not _can_leave_the_box_it_holds() or not is_clear_of_crossing_traffic():
+		var held := _mover.box_held()
+		var direction := _lane.direction()
+		var edge := GiveWay.box_near_edge(_lane.crossing_street(), held.y if _lane.is_vertical() else held.x, direction)
+		_go_back_to(GiveWay.stop_line(edge * direction - nose - braking_distance(_mover.speed()),
+				Tuning.CAR_STOP_LINE_SPARE))
+
+## Puts this car `at` along its queue (`LaneMover.queue_position()`), unless that is ground it could not
+## have driven onto, and **never ahead of where it was put**: it was rolled at the edge of the field, out of her
+## view, and nothing may appear in it. The last car of a lane stands anywhere along it, on her screen included, so
+## where a junction box is why the roll was refused, the place behind that car can be ahead of the roll.
+func _go_back_to(at: float) -> void:
+	var target := minf(at, _mover.queue_position()) * _lane.direction()
 	var across := _lane.position_across()
 	var probe := Vector2(across, target) if _lane.is_vertical() else Vector2(target, across)
-	if cannot_go_on(_lane.is_vertical(), _map.world_to_tile(probe)):
-		return
-	_lane.be_placed_along(target)
+	if not cannot_go_on(_lane.is_vertical(), _map.world_to_tile(probe)):
+		_lane.be_placed_along(target)
 
 ## Tells the index this car is here, so that another one recycling or turning later in the same
 ## frame does not choose the same piece of road. See `TrafficIndex.claim()`.
@@ -1178,13 +1584,67 @@ func is_clear_of_crossing_traffic() -> bool:
 	var held := _mover.box_held()
 	return held.z == 0 or not _traffic.box_is_held_across(Vector2i(held.x, held.y), held.z & 3)
 
-## Whether this car is standing in a piece of its own lane that no other car is in.
+## **A car is put down only where it can come away from again**: with the road before it a half turn in the street takes,
+## and, where the road is shut further on within what it looks ahead, as much on the lane it would come back in. Nearer to
+## what shuts the road, or in a junction whose other arms are shut, it has no turn that fits. A place refused for that is
+## kept as the last one there is, as a box is.
+##
+## Overrides LaneStrategy.can_go_on_from_here.
+func can_go_on_from_here() -> bool:
+	var vertical := _lane.is_vertical()
+	var from := _map.world_to_tile(CarTurn.world(vertical, _lane.position_along(), _lane.lane_centre()))
+	var step := (Vector2i.DOWN if vertical else Vector2i.RIGHT) * int(signf(_lane.direction()))
+	var needed := _map.grid().most_tiles_in(_half_turn_reach(vertical) + nose)
+	for i in range(1, _lane.lookahead_tiles() + 1):
+		var ahead := from + step * i
+		if _map.is_cut_off(ahead):
+			return true
+		# A street that ends at a junction ends at the curb across it, where nothing stops a car but its own turn.
+		if cannot_go_on(vertical, ahead) or _map.in_bounds(ahead) and not Tile.is_road(_map.tile_at(ahead)):
+			return i > needed and not _no_road_the_other_way()
+	return true
+
+## Whether this car is standing in a piece of its own lane that no other car is in, and not in a junction
+## box it could not leave: a car put down in a box behind a queue is past the point where the box rule can
+## keep it out (`Crowd._can_clear_the_box()`), and stands there for as long as the queue does.
 ##
 ## Overrides LaneStrategy.has_room_here.
 func has_room_here() -> bool:
 	if not _traffic:
 		return true
-	return _traffic.room_at(_mover.lane_key(), _mover.queue_position(), Tuning.CAR_GAP_MIN)
+	return _traffic.room_at(_mover.lane_key(), _mover.queue_position(), _least_gap) \
+			and _is_clear_of_a_long_car(_mover.global_position, _mover.heading()) and _can_leave_the_box_it_holds()
+
+## Whether the car next ahead of where this one is put leaves it room past the box it holds
+## (`LaneMover.box_held()`: it stands in it, or is too close to stop short of it). True where it holds none.
+## The index knows where a car is and not how fast it goes, so no speed is credited.
+func _can_leave_the_box_it_holds() -> bool:
+	var held := _mover.box_held()
+	if held.z == 0:
+		return true
+	var at := _mover.queue_position()
+	var direction := _lane.direction()
+	# A box's far side is the near edge of a car coming the other way.
+	var far_edge := GiveWay.box_near_edge(_lane.crossing_street(), held.y if _lane.is_vertical() else held.x, -direction)
+	return has_room_past_a_box(_lane.is_vertical(), far_edge * direction - at - nose,
+			_traffic.next_ahead(_mover.lane_key(), at) - at)
+
+## **Whether a car running up the screen where `vertical`, or across it, has room to stand clear of a junction box,
+## behind the car in front**: `far_side` is from
+## its nose to the box's far side, `gap` from its middle to the middle of the car in front (`INF` for none),
+## as a queue measures one, and `pace` how fast that one goes. So the road between the two is the gap less a
+## car's length, and clear of the box is a car's length and the least gap past its far side.
+##
+## **A gap is a snapshot**, so the way the car in front still rolls counts as room too, but only once it is
+## past the box itself: counted sooner, a car follows it *into* the box. That way is no further than it goes in
+## one headway, and **no further than it rolls while it eases to a stand** (`CAR_ZEBRA_APPROACH_BRAKE`): one
+## that comes up slowly to the end of a queue stops sooner than a headway of its speed.
+static func has_room_past_a_box(vertical: bool, far_side: float, gap: float, pace := 0.0) -> bool:
+	var car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
+	var room := gap - 2.0 * car.half_length(vertical)
+	if room >= far_side:
+		room += minf(pace * Tuning.CAR_HEADWAY_TIME, pace * pace / (2.0 * CAR_ZEBRA_APPROACH_BRAKE))
+	return room >= far_side + car.least_gap(vertical)
 
 ## Whether this car's own centre may be on a tile: its whole predicate, the same one its
 ## look-ahead and its turns use.
@@ -1207,6 +1667,20 @@ func clear_ground_kind(vertical: bool) -> int:
 ##
 ## Overrides LaneStrategy.cannot_go_on.
 func cannot_go_on(vertical: bool, tile: Vector2i) -> bool:
+	if _is_shut_ground(vertical, tile):
+		return true
+	# A stationary solid body standing in the street — a café, a construction band, a parked van.
+	# **A car has nowhere to step**: one lane per direction and the oncoming one is not an option,
+	# so a body that shuts its own lane is a wall to it and it turns at the last junction the way it
+	# does for a closure. The oncoming lane is named by a different tile and is untouched, which is the
+	# whole difference between a body and a seal. Which lanes a body shuts is worked out where it is put
+	# down (`ShutLanes`), so this is one lookup of the tile that names this car's lane. A soft seal
+	# takes only the pavements, so it is not asked here.
+	return not _map.passable(tile, _along_the_street_today(vertical))
+
+## Whether a tile is ground no car may be on today whatever lane it is in: never a street, closed, or on a
+## street held for the day.
+func _is_shut_ground(vertical: bool, tile: Vector2i) -> bool:
 	if _never_a_street_here(vertical, tile):
 		return true
 	if not _map.passable(tile, _closed_today):
@@ -1216,15 +1690,7 @@ func cannot_go_on(vertical: bool, tile: Vector2i) -> bool:
 	# `_segment_is_shut`: a car has to turn at the last junction because it cannot turn round
 	# against a barrier. A region door is carved out: it is a crossing the day means to keep open,
 	# not a wall with a picture on it, and a car queues for its boom.
-	if _lane.street_is_shut_at(tile):
-		return true
-	# A stationary solid body standing in the street — a café, a construction band, a kerbed van.
-	# **A car has nowhere to step**: one lane per direction and the oncoming one is not an option,
-	# so a body on its own lane tile is a wall to it and it turns at the last junction the way it
-	# does for a closure. The oncoming lane is a different tile and is untouched, which is the whole
-	# difference between a body and a seal. A soft seal takes only the pavements, so it is not
-	# asked here.
-	return not _map.passable(tile, _car_today)
+	return _lane.street_is_shut_at(tile)
 
 ## Whether a tile is ground a car could never travel, whatever today has or has not placed on it:
 ## off the map, not a street at all, or a precinct.
@@ -1277,20 +1743,24 @@ func divert(delta: float) -> void:
 ## was avoiding. When both arms are full it takes the first one anyway and the resolve does what it
 ## can — which makes the jump the rare case instead of the usual one.
 ##
-## `from` is where the two probes are fired from, and it matters because a car asks this question
+## Each arm is probed down the lane the car would drive it in, from where that lane crosses its own,
+## and that matters because a car asks this question
 ## **before** it reaches the junction rather than from inside it: fired from where the car happens
 ## to be standing, a probe across the axis lands in the block beside it and reports both arms shut.
-func _pick_an_arm(crossing: int, first: float, from := Vector2.INF) -> float:
+func _pick_an_arm(crossing: int, first: float) -> float:
 	# A precinct is not an arm a car has. Neither of the two questions below would catch it: it is
 	# paved end to end, so the tile map says it is a street, and there is never a car in it to
 	# leave no room. A car with nowhere else to go turns round instead, which is what a driver
 	# meeting a bollarded street actually does.
 	if not _map.is_driveable(not _lane.is_vertical(), crossing,
-			floori(_lane.position_across() / float(Tuning.TILE_SIZE))):
+			_lane.street().coordinate_at(_lane.position_across())):
 		return 0.0
 	var open: Array[float] = []
 	for turning: float in [first, -first]:
-		if not _blocked_ahead(not _lane.is_vertical(), turning, LaneMover.LOOKAHEAD, from):
+		var arm := CrowdLanes.lane_centre(_lane.crossing_street(), crossing,
+				CrowdLanes.road_lane(_lane.crossing_street(), turning))
+		if not _blocked_ahead(not _lane.is_vertical(), turning, _lane.lookahead(),
+				CarTurn.world(_lane.is_vertical(), arm, _lane.position_across())):
 			open.append(turning)
 	if open.is_empty():
 		return 0.0

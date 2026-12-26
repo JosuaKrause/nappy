@@ -206,7 +206,7 @@ class _Bag extends ViewBag:
 ## then each section's two sidewalk locations, the near side's first (so `locations()[3 + 2 * s]`
 ## is section `s`'s near sidewalk and the one after it its far one), on the day `day_seed`.
 static func _street(day_seed := 7) -> PlacementUnit:
-	var segment := StreetNetwork.Segment.new(Vector2i(1, 1), true)
+	var segment := StreetNetwork.Segment.new(Lattices.game(), Vector2i(1, 1), true)
 	var rect := segment.tile_rect()
 	var starts: Array[int] = [0, 3, 5]
 	var lengths: Array[int] = [3, 2, 3]
@@ -216,7 +216,7 @@ static func _street(day_seed := 7) -> PlacementUnit:
 				Vector2i(lengths[section], rect.size.y))
 		locations.append(_at(segment, section, tiles, Location.Kind.SECTION))
 	for section in 3:
-		for band in Corridor.sidewalk_bands(Rect2i(rect.position + Vector2i(starts[section], 0),
+		for band in Lattices.game().sidewalk_bands(Rect2i(rect.position + Vector2i(starts[section], 0),
 				Vector2i(lengths[section], rect.size.y)), true):
 			locations.append(_at(segment, section, band, Location.Kind.SIDEWALK))
 	return PlacementUnit.new(PlacementGround.Kind.STREET, rect, Rect2(), locations, day_seed)

@@ -1,106 +1,67 @@
 class_name CheckpointLook
 extends EventLook
-## The checkpoint kit at a region door: the hut with its guard, the boom gate and the alley post.
-## `docs/GRAPHICS.md` binds each row to the file it draws; `RegionPlanner` says where the bodies
-## stand and `CheckpointController` holds her at them.
+## The booth of a region door with its guard (`BarrierKit.booth()`): its picture for the sidewalk it stands on, the door
+## open while a guard comes out of it and its lamps out where the city has no power. `RegionPlanner` says where it stands and `CheckpointController` holds her at it. The
+## boom between two of them is `BoomLook`'s.
 
-## Overrides EventLook._draw_figure.
-func _draw_figure(canvas: CanvasItem) -> void:
-	match _look.picture():
-		EventDef.Look.CHECKPOINT_HUT:
-			_draw_checkpoint_hut(canvas)
-		EventDef.Look.CHECKPOINT_GATE:
-			_draw_checkpoint_gate(canvas)
-		EventDef.Look.CHECKPOINT_POST:
-			# The guard's own picture is person-scale, but his shape is the checkpoint's own —
-			# one body covers the whole 64px alley mouth, same as `checkpoint_hut`'s hut. See
-			# `EventCatalogue._checkpoint_post`.
-			_draw_body_shadow(canvas)
-			_draw_at_anchor(canvas,
-					EventPictures.GUARD_ALERT_BY_VIEW["front"] if event.is_its_guard_warning() \
-							else EventPictures.GUARD_STANDING,
-					EventPictures.GUARD_ANCHOR)
+## The disc under its guard where his long shadow cannot be drawn (`--polygon-shadows`).
+const GUARD_SHADOW_RADIUS := 8.0
 
-## **A raised arm casts the 32px oval it has always cast, not the band its lowered body casts.** The
-## lowered arm's shadow is its body's own capsule laid along the arm, across the carriageway; raised, the
-## arm stands up beside its post and a band across the road under the empty carriageway would be a
-## shadow of nothing. The oval is the disc the boom's body was, at the body's reach, so the pole's
-## ground reads as before and the debug shadow layer (`shadow_outlines()`) agrees with what is drawn.
-func _is_a_raised_boom() -> bool:
-	return _look.picture() == EventDef.Look.CHECKPOINT_GATE and event.is_raised()
+## The guard who stands at it, drawn from his model.
+var _guard := ModelledFigure.guard()
 
-## Overrides EventLook.shadow_outlines.
-func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
-	if not _is_a_raised_boom() or not _look.casts_a_shadow():
-		return super(origin)
-	var outlines: Array[PackedVector2Array] = [GroundShape.point(event.solid_reach()).shadow_outline(origin)]
-	return outlines
+## What he does while he stands, made once the event is on its street (`_stands()`).
+var _motion: StandingMotion
 
-## Overrides EventLook.shadow_ovals.
-func shadow_ovals(origin := Vector2.ZERO) -> Array[Rect2]:
-	if not _is_a_raised_boom() or not _look.casts_a_shadow():
-		return super(origin)
-	return GroundShape.point(event.solid_reach()).shadow_ovals(origin)
+## Which way he faces: he never turns, since his booth never moves.
+static func _toward_the_viewer() -> int:
+	return EightDirection.nearest(Vector2.DOWN)
 
-## Overrides EventLook.shadow_polygons.
-func shadow_polygons(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
-	if not _is_a_raised_boom():
-		return super(origin)
-	var none: Array[PackedVector2Array] = []
-	return none
+## The guard with his feet at `at`, over his long shadow: standing with a small motion (`StandingMotion`), and with his hand
+## raised while he warns her of a crossing of his door (`EventInstance.is_its_guard_warning()`), from whatever he was at. He
+## faces the viewer.
+func _draw_its_guard(canvas: CanvasItem, at: Vector2) -> void:
+	var pose := ModelledFigure.Pose.ALERT if event.is_its_guard_warning() else ModelledFigure.Pose.STANDING
+	_cast_modelled(canvas, _guard, pose, _toward_the_viewer(), 0.0, at, GUARD_SHADOW_RADIUS)
+	_draw_modelled(canvas, _guard, pose, _toward_the_viewer(), 0.0, at, _motion)
 
-## The hut's own doorway direction (`EventFootprints.hut_doorway()`), facing the carriageway.
-func _hut_doorway() -> Vector2i:
-	return EventFootprints.hut_doorway(event.world_map(), event.global_position)
+func _picture_now() -> BarrierKit.Picture:
+	var doorway := EventFootprints.hut_doorway(event.world_map(), event.global_position)
+	return BarrierKit.booth(EventFootprints.hut_place(doorway), event.is_its_door_open(), event.has_power())
 
-func _hut_texture(doorway: Vector2i) -> String:
-	if doorway == Vector2i.UP:
-		return EventPictures.HUT_NORTH
-	if doorway == Vector2i.LEFT:
-		return EventPictures.HUT_WEST
-	if doorway == Vector2i.RIGHT:
-		return EventPictures.HUT_EAST
-	return EventPictures.HUT_SOUTH
-
-## The hut, doorway facing the carriageway, with a guard posted beside it on the pavement rather
-## than in the doorway itself, where `EventInstance.its_guards_feet()` says he stands
-## (`EventFootprints.hut_guard_beside()`), so the two never overlap whichever of the four the
-## doorway turns out to be.
+## The booth and the guard posted at it, where `EventInstance.its_guards_feet()` says he stands
+## (`EventFootprints.hut_guard_beside()`).
 ##
-## **The guard is the only part of it that goes inside for a hold.** The hut is a building: it
+## **The guard is the only part of it that goes inside for a hold.** The booth is a building: it
 ## stays exactly where it is, casting the same shadow, so the two seconds read as her having gone
 ## in rather than as the checkpoint having vanished.
-func _draw_checkpoint_hut(canvas: CanvasItem) -> void:
-	var doorway := _hut_doorway()
-	_draw_body_shadow(canvas)
-	_draw_at_anchor(canvas, _hut_texture(doorway), EventPictures.HUT_ANCHOR)
+##
+## Overrides EventLook._draw_figure.
+func _draw_figure(canvas: CanvasItem) -> void:
+	var here := _picture_now()
+	if _shadow == null:
+		_draw_body_shadow(canvas)
+	elif _stands_on(canvas):
+		_shadow.cast_picture_more(here.shadow(), -here.middle_of_the_shadow())
+	_drawer.paint(canvas, here.picture(), Rect2(-here.middle(), EventPictures.native_size(here.picture())))
 	if event.is_its_guard_inside():
 		return
-	var beside := event.its_guards_feet() - event.global_position
-	# The guard's own shadow, not the row's shape — a per-part point beside the hut, same as the
-	# dog beside a dog walker.
-	_draw_shadow(canvas, beside, 8.0)
-	_draw_at_anchor(canvas,
-			EventPictures.GUARD_ALERT_BY_VIEW["front"] if event.is_its_guard_warning() \
-					else EventPictures.GUARD_STANDING,
-			EventPictures.GUARD_ANCHOR, beside)
+	_draw_its_guard(canvas, event.its_guards_feet() - event.global_position)
 
-## The boom, raised or lowered (`is_raised()`, which reads as lowered before `Crowd` has ever touched
-## it, the safe default), over whichever axis of road `facing_now()` says this door's street
-## runs — `EventInstance.facing_now()` is the street's own along-axis here, not a direction this
-## stationary body ever turns to face, see `facing_now()`'s own doc.
-func _draw_checkpoint_gate(canvas: CanvasItem) -> void:
-	var raised := event.is_raised()
-	var runs_north_south := EventPictures.gate_runs_north_south(event.facing_now())
-	var picture: String
-	var anchor: Vector2
-	if runs_north_south:
-		picture = EventPictures.BOOM_GATE_NS_RAISED if raised \
-				else EventPictures.BOOM_GATE_NS_LOWERED
-		anchor = EventPictures.BOOM_NS_ANCHOR
-	else:
-		picture = EventPictures.BOOM_GATE_EW_RAISED if raised \
-				else EventPictures.BOOM_GATE_EW_LOWERED
-		anchor = EventPictures.BOOM_EW_ANCHOR
-	_draw_body_shadow(canvas)
-	_draw_at_anchor(canvas, picture, anchor)
+## Its door open or shut, its lamps lit or out, and what its guard has come to while he stands.
+##
+## Overrides EventLook._step_in_key.
+func _step_in_key() -> int:
+	var here := (2 if event.is_its_door_open() else 0) + (1 if event.has_power() else 0)
+	if _motion == null:
+		_motion = _motion_of(0)
+	var stands := not event.is_its_guard_warning() and not event.is_its_guard_inside()
+	_motion.follow(stands, event.clock())
+	return here + (4 * _guard.standing_step(_toward_the_viewer(), _motion) if stands else 0)
+
+## What it shows above its ground, from its feet.
+##
+## Overrides EventLook._front_box.
+func _front_box() -> Rect2:
+	var here := _picture_now()
+	return Rect2(-here.middle(), EventPictures.native_size(here.picture()))

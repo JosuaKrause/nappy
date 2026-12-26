@@ -2,10 +2,10 @@ class_name DawnTutorial
 extends DawnPhase
 ## **The lessons, stood on the tutorial route at dawn** (`TutorialRoute`, handed in on the day
 ## whose spec walks one, `DawnContext.tutorial_route()`), the rows its walk's table names
-## (`TutorialRoute.lesson_slots()`, `TutorialLessons`; `_tiles_for()` reads each slot's tiles). Day 1's: the market stall on the sidewalk across
-## from the line for (2), a noise she can pass wide; the delivery van shutting the line's sidewalk just
-## past the box where the line crosses for (4); the yeller pacing the line's sidewalk for (6), the
-## last street before the park. (3)'s dog walker is sent toward her by the director, never placed
+## (`TutorialRoute.lesson_slots()`, `TutorialLessons`; `_tiles_for()` reads each slot's tiles). Day 1's: the moving van for (2), shutting
+## her sidewalk halfway along the first street; the delivery van shutting it just past the box for (4); the yeller pacing for (6), on the last street
+## before the park. **Each stands on the sidewalk she comes onto its street by**, across the street from the route's line, which
+## crosses there (`TutorialLessons.TAKES_THE_SIDEWALK_SHE_COMES_BY`). (3)'s dog walker is sent toward her by the director, never placed
 ## (`EventDirector`), and (5) is the crossing where the cars start, the far end of (4)'s street,
 ## where the line crosses a carriageway again (`TutorialRoute`). The second walk's table is empty:
 ## nothing is placed on its route, and every one of its locations is drawn empty all the same.
@@ -64,7 +64,7 @@ func run(context: DawnContext) -> void:
 		var row_id := slot.row_id()
 		var def := context.rows().heated(context.rows().by_id(row_id),
 				context.heat()).for_day(day)
-		var plan := _stand(def, _tiles_for(route, slot), map, ground, locations, judged, events)
+		var plan := _stand(def, _tiles_for(route, slot, map.lattice()), map, ground, locations, judged, events)
 		context.note("plan", "day %d's tutorial: %s %s" % [day, row_id,
 				("at " + RunTrace.tile(map.world_to_tile(plan.placed_at()))) if plan
 				else "has no tile of its slot the day's rules allow"])
@@ -86,7 +86,8 @@ func run(context: DawnContext) -> void:
 ## its street (the line's or the far one), nearest the place its offers start from (the middle of the
 ## sidewalk, or the junction box she comes onto the street by), ties in reading
 ## order. Empty where the route has no such street.
-static func _tiles_for(route: TutorialRoute, slot: TutorialLessons.Slot) -> Array[Vector2i]:
+static func _tiles_for(route: TutorialRoute, slot: TutorialLessons.Slot,
+		lattice: StreetLattice) -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []
 	var streets := route.lesson_streets()
 	if slot.street() < 0 or slot.street() >= streets.size():
@@ -96,7 +97,7 @@ static func _tiles_for(route: TutorialRoute, slot: TutorialLessons.Slot) -> Arra
 			else route.far_sidewalk(street)
 	var from := Vector2(band.get_center())
 	if slot.from() == TutorialLessons.From.ARRIVAL_BOX:
-		from = _box_centre(route.arrives_at(street))
+		from = lattice.box_middle(route.arrives_at(street))
 	for y in range(band.position.y, band.end.y):
 		for x in range(band.position.x, band.end.x):
 			tiles.append(Vector2i(x, y))
@@ -105,10 +106,6 @@ static func _tiles_for(route: TutorialRoute, slot: TutorialLessons.Slot) -> Arra
 		var db := (Vector2(b) - from).length_squared()
 		return da < db or (da == db and (a.y < b.y or (a.y == b.y and a.x < b.x))))
 	return tiles
-
-## The centre of `junction`'s box, in tiles.
-static func _box_centre(junction: Vector2i) -> Vector2:
-	return Vector2(junction * CityMap.period()) + Vector2.ONE * (Tuning.STREET_WIDTH * 0.5)
 
 ## Stands `def` on the first tile of `tiles` that is its ground for the day and that the day's
 ## rules allow, assigned to the location holding it; answers the plan, or null where none is.

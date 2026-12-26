@@ -1,0 +1,54 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+P6 lattice: BLOCK_SIZE 8 STREET_WIDTH 6 CITY_BLOCKS (11, 11) map (160, 160) tiles, period 14 tiles
+P6 seed 4400: walk to the calm areas, tiles [54, 54, 68, 68, 73, 73, 82, 105]; day 1 tree's shortest route 1792 px
+P6 seed 4431: walk to the calm areas, tiles [39, 49, 54, 67, 82, 87, 87, 97]; day 1 tree's shortest route 1024 px
+P6 seed 4462: walk to the calm areas, tiles [39, 53, 54, 54, 54, 68, 71, 82, 86, 91]; day 1 tree's shortest route 1024 px
+P6 seed 4493: walk to the calm areas, tiles [47, 54, 58, 59, 66, 82, 87, 96]; day 1 tree's shortest route 1984 px
+P6 seed 4524: walk to the calm areas, tiles [48, 54, 54, 59, 59, 68, 73, 87, 87]; day 1 tree's shortest route 1536 px
+P6 seed 4555: walk to the calm areas, tiles [52, 54, 59, 59, 68, 87, 87, 96]; day 1 tree's shortest route 1664 px
+P6 seed 4586: walk to the calm areas, tiles [45, 54, 59, 73, 75, 87, 96, 101, 115]; day 1 tree's shortest route 1088 px
+P6 seed 4617: walk to the calm areas, tiles [59, 59, 68, 78, 80, 85, 87, 100, 110]; day 1 tree's shortest route 1664 px
+P6 seed 4648: walk to the calm areas, tiles [39, 54, 54, 73, 75, 82, 96, 113]; day 1 tree's shortest route 896 px
+P6 seed 4679: walk to the calm areas, tiles [52, 54, 68, 73, 82, 82, 91]; day 1 tree's shortest route 1536 px
+P6 seed 4710: walk to the calm areas, tiles [40, 40, 45, 54, 71, 82, 82, 87, 92, 122]; day 1 tree's shortest route 1152 px
+P6 seed 4741: walk to the calm areas, tiles [54, 66, 68, 71, 73, 82, 100, 110]; day 1 tree's shortest route 1856 px
+P6 seed 4772: walk to the calm areas, tiles [54, 54, 59, 59, 68, 82, 95]; day 1 tree's shortest route 1536 px
+P6 seed 4803: walk to the calm areas, tiles [40, 53, 59, 68, 73, 87, 90, 95, 110]; day 1 tree's shortest route 1216 px
+P6 seed 4834: walk to the calm areas, tiles [45, 45, 54, 59, 68, 87, 106, 114]; day 1 tree's shortest route 1536 px
+P6 seed 4865: walk to the calm areas, tiles [40, 56, 59, 63, 68, 71, 73, 87, 100]; day 1 tree's shortest route 1216 px
+P6 seed 4896: walk to the calm areas, tiles [40, 54, 59, 59, 77, 87, 99, 122]; day 1 tree's shortest route 1536 px
+P6 seed 4927: walk to the calm areas, tiles [39, 54, 68, 73, 73, 76, 82, 86, 101, 110]; day 1 tree's shortest route 1536 px
+P6 seed 4958: walk to the calm areas, tiles [54, 54, 58, 59, 62, 80, 82, 87, 113]; day 1 tree's shortest route 1856 px
+P6 seed 4989: walk to the calm areas, tiles [54, 59, 59, 68, 73, 80, 82, 95, 100, 113]; day 1 tree's shortest route 2048 px
+P6 seed 5020: walk to the calm areas, tiles [39, 40, 54, 79, 82, 82, 86, 114, 123]; day 1 tree's shortest route 1408 px
+P6 seed 5051: walk to the calm areas, tiles [54, 57, 59, 68, 72, 86, 87, 87, 96]; day 1 tree's shortest route 1792 px
+P6 seed 5082: walk to the calm areas, tiles [40, 49, 59, 59, 68, 73, 82, 87, 92, 104, 122]; day 1 tree's shortest route 1344 px
+P6 seed 5113: walk to the calm areas, tiles [40, 54, 63, 75, 80, 82, 86, 101]; day 1 tree's shortest route 1664 px
+P6 seed 5144: walk to the calm areas, tiles [40, 40, 54, 54, 82, 82, 108]; day 1 tree's shortest route 1088 px
+P6 seed 5175: walk to the calm areas, tiles [54, 54, 59, 68, 68, 78, 82, 122]; day 1 tree's shortest route 1664 px
+P6 seed 5206: walk to the calm areas, tiles [48, 59, 63, 68, 71, 73, 81, 82, 87, 101]; day 1 tree's shortest route 1344 px
+P6 seed 5237: walk to the calm areas, tiles [45, 54, 59, 59, 68, 76, 87, 110]; day 1 tree's shortest route 1344 px
+P6 seed 5268: walk to the calm areas, tiles [40, 59, 59, 80, 80, 87, 94, 96]; day 1 tree's shortest route 1216 px
+P6 seed 5299: walk to the calm areas, tiles [39, 54, 54, 68, 73, 81, 87, 87, 99]; day 1 tree's shortest route 1216 px
+P6 seed 5330: walk to the calm areas, tiles [45, 54, 56, 59, 68, 72, 82, 87, 101]; day 1 tree's shortest route 1536 px
+P6 seed 5361: walk to the calm areas, tiles [45, 59, 68, 70, 82, 86, 87, 100, 113]; day 1 tree's shortest route 1408 px
+P6 seed 5392: walk to the calm areas, tiles [39, 48, 59, 77, 80, 87, 96, 97]; day 1 tree's shortest route 1344 px
+P6 seed 5423: walk to the calm areas, tiles [45, 47, 52, 54, 54, 73, 82, 114]; day 1 tree's shortest route 1408 px
+P6 seed 5454: walk to the calm areas, tiles [45, 54, 57, 59, 66, 68, 73, 82, 96]; day 1 tree's shortest route 1088 px
+P6 seed 5485: walk to the calm areas, tiles [39, 54, 56, 63, 72, 73, 82, 87, 96]; day 1 tree's shortest route 960 px
+P6 seed 5516: walk to the calm areas, tiles [45, 54, 59, 59, 68, 87, 100, 116]; day 1 tree's shortest route 1088 px
+P6 seed 5547: walk to the calm areas, tiles [39, 54, 59, 68, 68, 81, 87, 93, 110, 113]; day 1 tree's shortest route 1536 px
+P6 seed 5578: walk to the calm areas, tiles [45, 54, 59, 60, 71, 80, 82, 87, 105, 110]; day 1 tree's shortest route 1536 px
+P6 seed 5609: walk to the calm areas, tiles [45, 54, 54, 59, 61, 71, 73, 82, 96]; day 1 tree's shortest route 1344 px
+P6 cities made: 40 of 40
+P6 nearest calm area, tiles walked: median 45, least 39, most 59 (n 40); in px 1440, in s 15.7; in periods 3.21
+P6 second calm area, tiles walked: median 54, least 40, most 66; in s 18.8
+P6 day 1 route tree's shortest route: median 1408 px (15.3 s), least 896, most 2048 (n 40)
+P6 a beat of 8 tiles from a sidewalk tile of a street, each way (8 seeds): 131040 beats, 131040 pass a junction box (100.0%), 131040 pass a box or a side route (100.0%)
+P6 lots 6326, depth x width : count  2x1:6 2x2:23 2x3:120 2x4:31 2x5:9 2x6:131 2x7:6 2x8:557 2x22:8 3x1:6 3x2:23 3x3:9 3x6:1 3x8:2 3x13:2 3x15:1 3x22:9 4x1:22 4x2:60 4x3:20 4x4:316 4x5:2 4x6:4 4x7:1 4x8:801 4x9:2 4x10:3 4x22:6 5x2:1 5x3:1 5x4:4 5x5:2 5x6:5 5x7:1 5x8:2 5x9:3 5x10:3 5x12:1 5x13:1 5x15:1 5x22:6 6x2:134 6x8:40 6x22:8 7x6:1 7x7:1 7x8:1 7x10:1 7x11:1 7x13:1 7x14:1 7x15:1 7x22:5 8x2:495 8x4:495 8x7:1 8x8:2778 8x10:1 8x11:1 8x14:1 8x22:55 9x6:1 9x7:1 9x8:1 9x13:1 9x14:1 9x15:1 9x22:9 10x1:3 10x2:8 10x3:7 10x4:5 10x5:4 10x6:6 10x7:6 10x8:8 10x9:7 10x10:7 10x11:4 10x12:1 10x14:1 10x15:2 10x22:3 22x8:5
+-- p6_city_at_block.gd                    40590 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/p6_city_at_block.gd. Not a green build.

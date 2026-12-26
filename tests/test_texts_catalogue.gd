@@ -27,6 +27,7 @@ const _ALLOWED_FILES := {
 	"res://src/autoload/telemetry.gd": "the run log's own lines",
 	"res://src/autoload/game_save.gd": "the save's own log and error lines",
 	"res://src/run/run_calendar.gd": "log notes about nerves and resistance work",
+	"res://src/city/city_sizes.gd": "the sizes' own words and why they are refused, for the run log, the readout and main's print",
 	"res://src/city/building.gd": "map validation errors and recipe checks, reported to a developer",
 	"res://src/city/city_generator.gd": "map validation errors and recipe checks, reported to a developer",
 	"res://src/city/recipe_city_builder.gd": "map validation errors and recipe checks, reported to a developer",
@@ -38,6 +39,7 @@ const _ALLOWED_FILES := {
 	"res://src/visuals/atlas_library.gd": "atlas and ground-layer errors reported to a developer",
 	"res://src/visuals/ground_layers.gd": "atlas and ground-layer errors reported to a developer",
 	"res://src/events/model/event_scheduler.gd": "placement reasons written to the run log",
+	"res://src/events/data/sidewalk_stance.gd": "why a row may not stand on a sidewalk, which the error on load says",
 	"res://src/events/simulation/events_ahead.gd": "log notes about what is placed while she walks",
 	"res://src/events/simulation/walk_siting.gd": "the reasons her walk's siting waited, written to the run log",
 	"res://src/events/simulation/warning_board.gd": "log notes about a warning withdrawn",
@@ -68,6 +70,27 @@ const _ALLOWED_LITERALS := {
 	"res://src/routes/seal_planner.gd": {
 		"day %d's tutorial: the %s is refused its tile at the mouth of street %s":
 				"a run-log line saying a named seal picture was refused its tile",
+	},
+	"res://src/routes/fire_streets.gd": {
+		"a house may burn on %d streets, %d kept open for its engine": "the day's plan line, written to the run log",
+	},
+	"res://src/city/street_section.gd": {
+		"%d px in %d tiles makes one of %d px, and a search that steps %d px passes it over":
+				"the engine error that refuses a street's width, pushed by the lattice",
+		"%d px in %d tiles makes one of %d px, and from %d px she fits beside a body in one tile":
+				"the same error, for a tile too wide",
+		"%d px cannot be shared out among %d tiles alike on both sides of the middle":
+				"the same error, for a width that does not divide alike",
+	},
+	"res://src/ground_rule.gd": {
+		"two numbers from %.1f to 1, the speeds and the distances, as 0.643,1":
+				"how `--up-the-screen` is written, in its refusal",
+		"%s '%s' is not %s": "the refusal of `--up-the-screen`'s words, printed by main and shown in the debug readout",
+	},
+	"res://src/run_config.gd": {
+		"up-the-screen %s": "the setting as the run log and the debug readout name it",
+		"a scene recipe is written for the game's own settings, not for %s":
+				"the refusal of a setting beside a scene recipe, printed by main and shown in the debug readout",
 	},
 	"res://src/ui/hud.gd": {
 		"asleep - go home": "the debug HUD's state line",

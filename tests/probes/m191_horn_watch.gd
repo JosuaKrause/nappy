@@ -1,19 +1,19 @@
 extends RefCounted
 ## First-horn distance and time per car speed, before and after M191: the crowd used to watch a
 ## car for its horn and its strike over the same reach, `Tuning.CAR_ZEBRA_SIGHT` (200px), so a
-## horn capped at 200px of travel arrived later than `CAR_HORN_TIME` (1.6s) for every car in
-## `Tuning.CAR_SPEED`'s range — even the slowest, at 130px/s, already wants 208px. `Crowd.
-## _physics_process` now checks the horn against its own watch (`Crowd.CAR_HORN_SIGHT`, 296px)
-## instead, so the horn sounds the full `CAR_HORN_TIME` out at every speed in the city.
+## horn capped at 200px of travel arrived later than `Tuning.car_horn_time()` for every car in
+## `Tuning.CAR_SPEED`'s range, the slowest included. `Crowd._meet_the_player()` checks the horn
+## against its own watch (`Tuning.car_horn_watch()`) instead, so the whole horn sounds at every speed
+## in the city.
 ##
-## **Pure arithmetic, not a live crowd.** `Crowd._horn()`'s own cap is `speed * CAR_HORN_TIME` and
-## has no watch inside it at all — the watch is entirely the distance gate in
-## `_physics_process` (`distance <= watch` before `_horn()` is even called), so the first-horn
-## distance a car actually gets is `min(speed * CAR_HORN_TIME, watch)` and the time is that over
-## speed. Computing it directly against the two watches is honest about the same formula the code
+## **Pure arithmetic, not a live crowd.** `Crowd._horn()`'s own cap is the car's travel in the horn's
+## seconds, from its nose, and has no watch inside it at all — the watch is entirely the distance gate in
+## `_meet_the_player()` (`distance <= watch` before `_horn()` is even called), so the first-horn
+## distance a car actually gets is the smaller of the two, to its middle, and the time is that less the
+## half of it in front, over speed. Computing it directly against the two watches is honest about the same formula the code
 ## uses rather than a second copy of it; `tests/crowd_rig.gd`'s
 ## `_test_the_horn_watches_further_than_the_strike_does` is the probe for the code path itself,
-## driving the real `Crowd._physics_process`.
+## driving the real crowd.
 ##
 ## Run it with `tools/test.sh probes/m191_horn_watch.gd`.
 
@@ -29,55 +29,56 @@ const _HORN_CALLS := 200000
 func run(t: TestRunner) -> void:
 	print("\n== M191 — first horn distance and time, per car speed ==")
 	var old_watch := Tuning.CAR_ZEBRA_SIGHT
-	var new_watch := Crowd.CAR_HORN_SIGHT
-	print("CAR_HORN_TIME %.2fs, old watch (CAR_ZEBRA_SIGHT) %.0fpx, new watch (CAR_HORN_SIGHT) %.0fpx"
-			% [Tuning.CAR_HORN_TIME, old_watch, new_watch])
+	var road := Lattices.widest_road_px()
+	var horn := Tuning.car_horn_time(road)
+	var new_watch := Tuning.car_horn_watch(road)
+	print("a horn of %.2fs, old watch (CAR_ZEBRA_SIGHT) %.0fpx, new watch %.0fpx" % [horn, old_watch, new_watch])
 
 	print("\nBEFORE — horn shared the strike's own watch:")
 	print("speed(px/s)  distance(px)  time(s)")
 	var clipped_before := 0
 	for speed in _SPEEDS:
-		var wanted: float = speed * Tuning.CAR_HORN_TIME
+		var wanted: float = speed * horn + TheCar.half_length(Vector2.RIGHT)
 		var distance: float = minf(wanted, old_watch)
 		var clipped := distance < wanted - 0.01
 		if clipped:
 			clipped_before += 1
-		print("%9.0f  %10.0f  %6.2f%s" % [speed, distance, distance / speed,
-				"  (clipped short of CAR_HORN_TIME)" if clipped else ""])
+		print("%9.0f  %10.0f  %6.2f%s" % [speed, distance, (distance - TheCar.half_length(Vector2.RIGHT)) / speed,
+				"  (clipped short of the horn)" if clipped else ""])
 
 	print("\nAFTER — horn gets its own, wider watch:")
 	print("speed(px/s)  distance(px)  time(s)")
 	var clipped_after := 0
 	for speed in _SPEEDS:
-		var wanted: float = speed * Tuning.CAR_HORN_TIME
+		var wanted: float = speed * horn + TheCar.half_length(Vector2.RIGHT)
 		var distance: float = minf(wanted, new_watch)
 		var clipped := distance < wanted - 0.01
 		if clipped:
 			clipped_after += 1
-		print("%9.0f  %10.0f  %6.2f%s" % [speed, distance, distance / speed,
-				"  (clipped short of CAR_HORN_TIME)" if clipped else ""])
+		print("%9.0f  %10.0f  %6.2f%s" % [speed, distance, (distance - TheCar.half_length(Vector2.RIGHT)) / speed,
+				"  (clipped short of the horn)" if clipped else ""])
 
 	t.check(clipped_before == _SPEEDS.size(),
 			"the old watch clipped every speed tested (%d of %d)"
 			% [clipped_before, _SPEEDS.size()])
 	t.check(clipped_after == 0,
 			"the new watch clips none of them (%d of %d)" % [clipped_after, _SPEEDS.size()])
-	t.check(new_watch >= Tuning.CAR_SPEED.y * Tuning.CAR_HORN_TIME,
+	t.check(new_watch >= Tuning.CAR_SPEED.y * horn,
 			"and covers the fastest car in the city with room to spare (%.0fpx/s)"
 			% Tuning.CAR_SPEED.y)
 
 	_measure_cost(t)
 
-## What the wider watch actually costs. The query itself — `agent.global_position.distance_to
-## (here)` in `Crowd._physics_process` — already ran for every live car every frame before M191;
-## widening the horn's own comparison from `<= CAR_ZEBRA_SIGHT` to `<= CAR_HORN_SIGHT` adds no new
+## What the wider watch actually costs. The query itself — the distance from her to the car in
+## `Crowd._meet_the_player()` — already ran for every live car every frame before M191;
+## widening the horn's own comparison from `<= CAR_ZEBRA_SIGHT` to `<= _horn_watch` adds no new
 ## query, only a wider band of cars for which `_horn()` itself now runs. So the added cost per
 ## frame is bounded by (live cars) × (one `_horn()` call), measured directly rather than guessed.
 func _measure_cost(t: TestRunner) -> void:
 	var run := RunCity.started_run(RUN_SEED)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(4242))
+	RunCity.build(city, run, CityGenerator.generate(4242, Lattices.game()))
 	RunCity.crowd(city).start_day(1, RandomNumberGenerator.new())
 	RunCity.crowd(city).use_bus(EventBus)
 	var live_cars := 0
@@ -95,9 +96,10 @@ func _measure_cost(t: TestRunner) -> void:
 		return
 	sample._speed = Tuning.CAR_SPEED.y
 	var at: Vector2 = sample.global_position + sample.heading() * 250.0
+	var horn := Tuning.car_horn_time(Lattices.widest_road_px())
 	var start := Time.get_ticks_usec()
 	for i in _HORN_CALLS:
-		RunCity.crowd(city)._horn(sample, at)
+		RunCity.crowd(city)._horn(sample, at, horn)
 	var per_call_us := float(Time.get_ticks_usec() - start) / float(_HORN_CALLS)
 	var frame_budget_us := 1000000.0 / 60.0
 	print("_horn() costs %.3fus a call (measured over %d calls)" % [per_call_us, _HORN_CALLS])

@@ -27,11 +27,11 @@ extends RefCounted
 ##
 ## **A page may only be read from disk in a loading window.** `load()` blocks the frame that
 ## calls it, so a page that arrives on the frame it is first drawn in is a stutter the player
-## sees — *"we cannot start loading something in the frame we need it"*. A boot sequence opens a
-## window, names the moment it is (`MOMENT_STARTUP`, `MOMENT_DAY_BRIEF`, `MOMENT_ESCAPE`), takes
-## what it wants and closes it again; an `acquire()` that finds its page unloaded with no window
-## open loads it anyway and reports `MOMENT_OUTSIDE` with a `push_error`, which makes the test
-## gate red. See `moment_for_a_load()` for the third state, before any boot has claimed the
+## sees — *"we cannot start loading something in the frame we need it"*. A boot, a resumed day's
+## brief and the end of a day each open a window, name the moment it is
+## (`MOMENT_STARTUP`, `MOMENT_DAY_BRIEF`, `MOMENT_ESCAPE`), take what is wanted and close it
+## again; an `acquire()` that finds its page unloaded with no window open loads it anyway and
+## reports `MOMENT_OUTSIDE` with a `push_error`, which makes the test gate red. See `moment_for_a_load()` for the third state, before any boot has claimed the
 ## moments at all.
 ##
 ## The bake shares this file's `region_name_for()`, `illustrated_path_for()` and `plan()`, so
@@ -46,6 +46,11 @@ const BAKED_ROOT := "res://assets/atlases/baked/"
 ## this file in a headless `--script` run, where a checkout with no `.godot/` has no class-name
 ## cache for a `class_name` to resolve against.
 const AtlasTableScript := preload("res://src/visuals/atlas_table.gd")
+## Where the colors of a group lie on its page, for one that holds numbers in place of colors
+## (`by_number` in `assets/atlases/membership.json`): the name of a region only such a group has.
+const COLORS_OF := "%s_colors"
+## Turns the numbers of a page into their colors (`material_of()`).
+const COLORS_BY_NUMBER: Shader = preload("res://assets/shaders/colors_by_number.gdshader")
 ## Where the authoring pictures live. `art/` carries a `.gdignore`, so the engine imports nothing
 ## under it and exports nothing from it; these two constants are read by the bake alone, through
 ## `FileAccess`, and never by a `load()`. The running game never sees a constituent picture.
@@ -112,6 +117,11 @@ class Page extends RefCounted:
 	var loaded_at_usec := -1
 	## The region names handed out over this page (`AtlasLibrary._textures`), dropped with it.
 	var handed_out: Array[StringName] = []
+	## What a page of numbers is drawn with (`AtlasLibrary.material_of()`), null until it is asked for.
+	var by_number: ShaderMaterial = null
+	## The regions of a page of numbers, by name (`AtlasLibrary.region_by_number()`), apart from every other, so that
+	## `region()` never answers one.
+	var of_numbers: Dictionary[StringName, AtlasTexture] = {}
 
 ## `--polygon-shadows`: whether the objects drawing from this library fill their shadows as polygons
 ## inside their own drawing instead of drawing them from the shadow page (`GroundShadow.under()`
@@ -179,10 +189,13 @@ static func illustrated_path_for(source_path: String) -> String:
 ## checking more candidates per placement — cheap next to the bake's own rasterizing.
 ##
 ## `regions[i]` is where `sizes[i]` goes, in the caller's own order. **Deterministic**: members
-## are placed largest padded area first, ties broken by the caller's own array order — which the
-## bake already sorts alphabetically — so two bakes of the same tree place every member the same
+## are placed tallest first, then by padded area, ties broken by the caller's own array order — which
+## the bake already sorts alphabetically — so two bakes of the same tree place every member the same
 ## way, and the free-rectangle list a placement leaves is itself a pure function of the placements
-## before it.
+## before it. **Tallest first and not largest area first**: a page of some thousand pictures cut to what is
+## drawn on them holds hardly two of one size, and neighbors of one height leave nothing between them that is too
+## low for anything to come. A page grows by the height of the member that finds no room, so what stands beside
+## it is as high as it or lower and the smaller ones still go into every rest.
 ##
 ## **The square root is where the search starts, not the answer.** A single width can leave an
 ## obvious hole a wider page would not: `street_kit` packed at its own square-root width (366)
@@ -228,6 +241,8 @@ static func plan(sizes: Array[Vector2i]) -> Dictionary:
 	for index in sizes.size():
 		order.append(index)
 	order.sort_custom(func(a: int, b: int) -> bool:
+		if padded[a].y != padded[b].y:
+			return padded[a].y > padded[b].y
 		var area_a := padded[a].x * padded[a].y
 		var area_b := padded[b].x * padded[b].y
 		if area_a != area_b:
@@ -376,39 +391,47 @@ static func _aspect_ceiling(sizes: Array[Vector2i]) -> float:
 
 ## Removes `placed` from the free space `plan()` can still offer: every free rectangle `placed`
 ## overlaps is replaced by the up-to-four slabs of itself `placed` does not cover (left, right,
-## top, bottom, in that order), and a slab another slab already wholly encloses is dropped, since
-## a placement can only ever search it and find the larger one first. Exact duplicates are
-## collapsed before the containment check, or two equal rectangles would each call the other
-## redundant and both would be dropped.
+## top, bottom, in that order), and a slab another free rectangle already wholly encloses is dropped,
+## since a placement can only ever search it and find the larger one first. Of slabs that are equal
+## the first is kept, or each would call the other redundant and both would be dropped.
+##
+## **Only the slabs are asked whether they are redundant.** No free rectangle encloses another when this
+## starts (this function leaves none that does, and a page grows downward into room none of them reaches),
+## and a slab is a part of a rectangle that was there, so it can enclose none that is left. Asking every
+## rectangle of every other gives the same answer and takes most of a bake on a page of a thousand
+## pictures.
 static func _split_free_rects(free_rects: Array[Rect2i], placed: Rect2i) -> void:
 	var kept: Array[Rect2i] = []
+	# Where in `kept` each slab is.
+	var slabs: Array[int] = []
 	for free in free_rects:
 		if not free.intersects(placed):
 			kept.append(free)
 			continue
 		if placed.position.x > free.position.x:
+			slabs.append(kept.size())
 			kept.append(Rect2i(free.position, Vector2i(placed.position.x - free.position.x, free.size.y)))
 		if placed.end.x < free.end.x:
+			slabs.append(kept.size())
 			kept.append(Rect2i(Vector2i(placed.end.x, free.position.y),
 					Vector2i(free.end.x - placed.end.x, free.size.y)))
 		if placed.position.y > free.position.y:
+			slabs.append(kept.size())
 			kept.append(Rect2i(free.position, Vector2i(free.size.x, placed.position.y - free.position.y)))
 		if placed.end.y < free.end.y:
+			slabs.append(kept.size())
 			kept.append(Rect2i(Vector2i(free.position.x, placed.end.y),
 					Vector2i(free.size.x, free.end.y - placed.end.y)))
-	var deduped: Array[Rect2i] = []
-	for rect in kept:
-		if not deduped.has(rect):
-			deduped.append(rect)
-	free_rects.clear()
-	for i in deduped.size():
-		var redundant := false
-		for j in deduped.size():
-			if i != j and deduped[j] != deduped[i] and deduped[j].encloses(deduped[i]):
-				redundant = true
+	var redundant: Dictionary[int, bool] = {}
+	for i in slabs:
+		for j in kept.size():
+			if j != i and kept[j].encloses(kept[i]) and (kept[j] != kept[i] or j < i):
+				redundant[i] = true
 				break
-		if not redundant:
-			free_rects.append(deduped[i])
+	free_rects.clear()
+	for i in kept.size():
+		if not redundant.has(i):
+			free_rects.append(kept[i])
 
 
 # ----------------------------------------------------------- the two moments ---
@@ -425,8 +448,8 @@ func claim_the_loading_moments(moment: StringName) -> void:
 	_moments_claimed = true
 	_window = moment
 
-## Opens a window inside an existing claim, and names the moment it is. The day brief's own two
-## lines are the caller.
+## Opens a window inside an existing claim, and names the moment it is. `main` is the caller: round
+## the pages one day alone draws, between two days, and round the building of a day.
 ##
 ## **A no-op where no boot has claimed the moments**, rather than a second way to claim them: a
 ## test that drives the day brief's screen on a hand-built `main` would otherwise turn the rule
@@ -467,9 +490,10 @@ func hold_for_the_process(group: StringName) -> void:
 	_resident[group] = true
 	acquire(group)
 
-## Gives back a residency taken earlier. The one caller is a boot whose run draws the *other*
-## parent than the last one did — a held restart rerolls the choice inside one process — and
-## dropping a page nothing in the new run will draw is the whole point of splitting the two.
+## Gives back a residency taken earlier. Its callers are a boot whose run draws the *other*
+## parent than the last one did — a held restart rerolls the choice inside one process — since
+## dropping a page nothing in the new run will draw is the whole point of splitting the two, and
+## `main` for a page only one day draws, once that day is over.
 func stop_holding(group: StringName) -> void:
 	if not _resident.has(group):
 		return
@@ -559,6 +583,8 @@ func release(group: StringName) -> void:
 		_textures.erase(name)
 	page.handed_out.clear()
 	page.texture = null
+	page.by_number = null
+	page.of_numbers.clear()
 	var held := Time.get_ticks_usec() - page.loaded_at_usec
 	page.loaded_at_usec = -1
 	note("texture", "atlas page '%s' released after %.1f s: %d x %d"
@@ -566,9 +592,16 @@ func release(group: StringName) -> void:
 
 # ---------------------------------------------------------------- the regions ---
 
-## The picture to draw, as an `AtlasTexture` over its group's page: its region's own size is
+## The picture to draw, as an `AtlasTexture` over its group's page: the picture's own size is
 ## what `get_size()` answers, so scale, offsets, mirroring, anchors and y-sort read exactly the
 ## number they read from a single-picture texture.
+##
+## **The page may hold less than the picture**: a sprite is baked as the part of its canvas that is
+## not empty, and the texture's `margin` is the rest, which the engine adds to the size it answers
+## and leaves empty in every way a canvas draws a texture, whole or a rectangle of it. The texture's
+## own `region` is therefore the part on the page, not the picture: whoever draws by coordinates on
+## the page (`EventDrawer.paint_faded()`) needs a picture the bake keeps whole, which its group lists
+## under `whole` in `assets/atlases/membership.json`.
 ##
 ## **Null when the group is not acquired**, with an error naming the region — see the class
 ## note. The `AtlasTexture` is cached per name and dropped with the page, so a draw call costs a
@@ -585,14 +618,66 @@ func region(name: StringName) -> AtlasTexture:
 	if page == null or page.texture == null:
 		push_error("Region '%s' asked for while its group '%s' is not acquired" % [name, group])
 		return null
-	var texture := AtlasTexture.new()
-	texture.atlas = page.texture
-	texture.region = Rect2(_table.region_rect(name))
-	# So a neighbour's pixel is never sampled across a region's own edge — see `PADDING`.
-	texture.filter_clip = true
+	if is_by_number(name):
+		push_error("Region '%s' holds numbers in place of colors: draw it through region_by_number()" % name)
+		return null
+	var texture := _cut(name, page)
 	_textures[name] = texture
 	page.handed_out.append(name)
 	return texture
+
+## **The region of the picture `name` for `canvas` to draw, whose page holds numbers in place of colors**, and the only way to
+## one: `region()` refuses it, since whoever lays it as any other picture shows noise. Null, with an error, where the page is
+## not acquired and where `canvas` does not wear `material_of(name)`.
+func region_by_number(name: StringName, canvas: CanvasItem) -> AtlasTexture:
+	var page: Page = _pages.get(_table.group_of(name))
+	if page == null or page.texture == null:
+		push_error("Region '%s' asked for while its group '%s' is not acquired" % [name, _table.group_of(name)])
+		return null
+	if canvas.material == null or canvas.material != material_of(name):
+		push_error("Region '%s' holds numbers in place of colors, and '%s' does not wear material_of() it" % [name, canvas.name])
+		return null
+	if not page.of_numbers.has(name):
+		page.of_numbers[name] = _cut(name, page)
+	return page.of_numbers[name]
+
+## Whether the page of the picture `name` holds numbers in place of colors.
+func is_by_number(name: StringName) -> bool:
+	return _table.has_region(StringName(COLORS_OF % _table.group_of(name)))
+
+## A new region over `page`, the part of it that is the picture `name`.
+func _cut(name: StringName, page: Page) -> AtlasTexture:
+	var texture := AtlasTexture.new()
+	texture.atlas = page.texture
+	var part := _table.region_rect(name)
+	texture.region = Rect2(part)
+	texture.margin = Rect2(_table.part_at(name), _table.native_size(name) - part.size)
+	# So a neighbour's pixel is never sampled across a region's own edge — see `PADDING`.
+	texture.filter_clip = true
+	return texture
+
+## **What a canvas item that draws the picture `name` has to be drawn with**, for a picture whose page holds
+## numbers in place of colors (`assets/shaders/colors_by_number.gdshader`), and null for every other. One
+## for each page, dropped with it, so any number of things drawn from one page share it. The page has to
+## be acquired, as for `region()`.
+func material_of(name: StringName) -> ShaderMaterial:
+	if not is_by_number(name):
+		return null
+	var group := _table.group_of(name)
+	var colors := StringName(COLORS_OF % group)
+	var page: Page = _pages.get(group)
+	if page.by_number == null:
+		page.by_number = ShaderMaterial.new()
+		page.by_number.shader = COLORS_BY_NUMBER
+		page.by_number.set_shader_parameter("colors_row", _table.region_rect(colors).position.y)
+	return page.by_number
+
+## A material with the shader of `material_of()`, for the boot to draw once (`main._warm_the_canvas_shaders()`), so that it is
+## not compiled in the frame the first such picture comes into her view.
+static func warm_material() -> ShaderMaterial:
+	var warm := ShaderMaterial.new()
+	warm.shader = COLORS_BY_NUMBER
+	return warm
 
 ## The whole page as a CPU image, for the ground compositor, which composes its TileSet out of
 ## the page's pixels rather than drawing regions. Loaded on demand and **not cached**: it is a

@@ -58,7 +58,7 @@ func _reproduce_zero_density_visits() -> void:
 	const MAX_EXAMPLES := 6
 
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 31)
+		var map := CityGenerator.generate(BASE_SEED + i * 31, Lattices.game())
 		for settle_day: int in SETTLE_DAYS:
 			var day: int = settle_day + 1
 			if day > Tuning.RUN_LENGTH_DAYS:

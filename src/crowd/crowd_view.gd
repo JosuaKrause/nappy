@@ -2,8 +2,8 @@ class_name CrowdView
 extends RefCounted
 ## What the crowd is handed of the screen: the one place an agent learns where the camera looks and
 ## which world the viewport shows, so neither the agent nor the crowd reaches for the viewport or
-## names a view-layer class. **The crowd's own idea of "the screen"**, two reads and the rule built
-## on them; the answers come from whoever implements it (`ScreenCrowdView`, `src/ui/`, which reads
+## names a view-layer class. **The crowd's own idea of "the screen"**, two reads and what is worked
+## out from them; the answers come from whoever implements it (`ScreenCrowdView`, `src/ui/`, which reads
 ## the viewport's camera and the `DrawnView` it is handed), handed to the simulation's builder by
 ## `main._simulation_builder()`.
 ##
@@ -28,6 +28,12 @@ extends RefCounted
 ## could be inside. A view with no screen answers an empty rectangle.
 func drawn_box() -> Rect2:
 	return Rect2()
+
+## The world the current camera shows and no more: `drawn_box()` without its margin. What is drawn anew in
+## every frame, and not only with a tick, is what may be seen, and an agent's reach
+## (`CrowdAgent.DRAWN_REACH`) is wider than anybody's picture by far more than a tick moves the two.
+func shown_box() -> Rect2:
+	return drawn_box().grow(-DrawnView.MARGIN)
 
 ## The square centred where the camera looks, as wide and as tall as the larger side of the design
 ## box at the camera's zoom (640x640 world pixels at zoom 2). That is stricter than the real view:

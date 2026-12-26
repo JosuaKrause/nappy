@@ -1,0 +1,46 @@
+{
+ "a metre": 25.0,
+ "long, over its shackles": 172.0,
+ "wide over its bed": 55.0,
+ "wide over its tires": 55.0,
+ "wide, all but its mirrors": 56.4,
+ "wide over its mirrors": 60.8,
+ "high, its canvas": 71.9,
+ "high, its cab": 62.9,
+ "high, its hood": 43.6,
+ "a wheel, high": 26.0,
+ "the cab's door, wide and high": [
+  23.6,
+  35.6
+ ],
+ "the door's step and foot over the ground": [
+  13.4,
+  22.0
+ ],
+ "the cab inside, high": 35.6,
+ "the bed's floor and the top of its tailgate over the ground": [
+  30.0,
+  41.0
+ ],
+ "the bed inside, long and wide": [
+  87.6,
+  51.6
+ ],
+ "the room in it, floor to cloth and to a hoop": [
+  40.6,
+  38.9
+ ],
+ "the way in over the tailgate, high": 27.9,
+ "a bench, long, deep and over the floor": [
+  85.0,
+  9.8,
+  11.5
+ ],
+ "over a bench to the hoop above a head": 24.2,
+ "between the benches": 29.2,
+ "from the front axle to the middle of the rear ones": 103.0,
+ "from that middle to the nose, and to the tail": [
+  129.0,
+  43.0
+ ]
+}

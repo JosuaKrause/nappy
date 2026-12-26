@@ -1,0 +1,10 @@
+homeless_yeller far today 1.2 across x1.0: near 14.5 far 0.7 across x1.1: near 14.5 far 3.1 across x1.2: near 14.6 far 5.0
+leaf_blower far today -1.5 across x1.0: near 22.7 far -2.3 across x1.1: near 22.9 far -0.0 across x1.2: near 23.0 far 1.9
+loudspeaker far today 1.2 across x1.0: near 14.5 far 0.7 across x1.1: near 14.5 far 3.1 across x1.2: near 14.6 far 5.0
+curfew_announce far today 33.3 across x1.0: near 72.8 far 32.8 across x1.1: near 73.0 far 39.9 across x1.2: near 73.1 far 45.5
+cafe_tables far today 0.0 across x1.0: near 0.5 far 0.0 across x1.1: near 0.5 far 0.0 across x1.2: near 0.5 far 0.0
+curfew from a square 192 today 6.2 fable 13.1 ours 7.1
+curfew from a square 208 today 0.7 fable 10.1 ours 3.5
+curfew from a square 224 today 0.0 fable 6.7 ours 0.0
+dog walker 112 rate in box 7.8 at mean beat 4.9
+dog walker 128 rate in box 0.0 at mean beat 0.0

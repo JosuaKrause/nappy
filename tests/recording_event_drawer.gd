@@ -5,8 +5,7 @@ extends EventDrawer
 ## picture an event shows where is the look's to decide, and how a picture looks on a canvas is the
 ## real drawer's.
 ##
-## The scenery of a partly animated picture (a crash's or a burst main's slices, a café sitter, the
-## busker, a poster crew pasting) is built for real, since the look stands it as a node: a drawer
+## The scenery of a partly animated picture (the busker, a poster crew pasting) is built for real, since the look stands it as a node: a drawer
 ## handed the atlas the scenery is cut from builds it, and one handed none builds a scenery that
 ## lays nothing (`InertScenery`), which is still recorded. The scenery lays its pictures through the
 ## real drawer's own, or through `scenery_drawer` when a test hands one.
@@ -52,6 +51,14 @@ func stand(canvas: CanvasItem, picture: String, foot: Vector2, size := Vector2.Z
 	_record(canvas, &"stand", picture, Rect2(foot - Vector2(extent.x * 0.5, extent.y), extent),
 			foot, extent, mirrored, colour)
 
+## A part of a house's front, with its ground point where its foot is.
+##
+## Overrides EventDrawer.lay.
+func lay(canvas: CanvasItem, laid: HouseFront.Laid, foot: Vector2) -> void:
+	var at := foot + laid.at()
+	_record(canvas, &"lay", String(laid.part().picture()), Rect2(at, Vector2.ZERO), at, Vector2.ZERO, false,
+			laid.color())
+
 ## Overrides EventDrawer.paint.
 func paint(canvas: CanvasItem, picture: String, rect: Rect2, colour := Color.WHITE) -> void:
 	_record(canvas, &"paint", picture, rect, rect.position, rect.size, false, colour)
@@ -77,13 +84,12 @@ func caret(canvas: CanvasItem, at: Vector2, width: float, colour: Color, hollow:
 			at, Vector2(width, width), false, colour, Rect2(), hollow)
 
 ## Overrides EventDrawer.scenery.
-func scenery(picture: String, extent: Vector2, anchor: Vector2, shadow: String,
-		band: Rect2, mirrored := false) -> EventScenery:
-	var built: EventScenery = super(picture, extent, anchor, shadow, band, mirrored) \
-			if _atlas != null else InertScenery.new()
-	draws.append({"canvas": built, "kind": &"scenery", "picture": picture, "foot": anchor,
-		"size": extent, "rect": Rect2(anchor - Vector2(extent.x * 0.5, extent.y), extent),
-		"mirrored": mirrored, "colour": Color.WHITE, "band": band, "outline": PackedVector2Array(), "pass": 0,
+func scenery(picture: String, mirrored := false) -> EventScenery:
+	var built: EventScenery = super(picture, mirrored) if _atlas != null else InertScenery.new()
+	var size := EventPictures.native_size(picture)
+	draws.append({"canvas": built, "kind": &"scenery", "picture": picture, "foot": Vector2.ZERO,
+		"size": size, "rect": Rect2(-Vector2(size.x * 0.5, size.y), size),
+		"mirrored": mirrored, "colour": Color.WHITE, "band": Rect2(), "outline": PackedVector2Array(), "pass": 0,
 		"frame": Engine.get_process_frames(), "hollow": false})
 	return built
 
@@ -184,15 +190,12 @@ func canvases() -> Array[CanvasItem]:
 	return found
 
 ## The slices a long picture was drawn in (`SpreadLook.Slice`, the nodes a look stands beside its
-## event): each one drawn on, and each one a scenery was drawn behind (a crash's slice paints
-## nothing of its own), in their order in the tree. A slice is drawn the frame after it is put in,
+## event): each one drawn on, in their order in the tree. A slice is drawn the frame after it is put in,
 ## so a check asks after that frame.
 func slices() -> Array[SpreadLook.Slice]:
 	var found: Array[SpreadLook.Slice] = []
 	for canvas in canvases():
 		var slice := canvas as SpreadLook.Slice
-		if slice == null and canvas is EventScenery:
-			slice = canvas.get_parent() as SpreadLook.Slice
 		if slice != null and is_instance_valid(slice) and not found.has(slice):
 			found.append(slice)
 	found.sort_custom(func(first: SpreadLook.Slice, second: SpreadLook.Slice) -> bool:
@@ -214,6 +217,11 @@ static func rect_about(entry: Dictionary, instance: EventInstance) -> Rect2:
 	if canvas != null and canvas != instance:
 		rect.position += canvas.global_position - instance.global_position
 	return rect
+
+## The outline a faded picture is cut to, in `instance`'s own space (`rect_about()`).
+static func outline_about(entry: Dictionary, instance: EventInstance) -> PackedVector2Array:
+	var from: Vector2 = rect_about(entry, instance).position - (entry.rect as Rect2).position
+	return Transform2D(0.0, from) * (entry.outline as PackedVector2Array)
 
 ## `entry`'s foot in `instance`'s own space (`rect_about()`).
 static func foot_about(entry: Dictionary, instance: EventInstance) -> Vector2:

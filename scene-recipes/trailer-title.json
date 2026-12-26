@@ -1,13 +1,25 @@
 {
-  "version": 1, "name": "Title transition walking inside the park beside a street", "seed": 11,
-  "extent": {"scope": "full"}, "city": {"context_seed": 1917501},
-  "anchors": {"start": {"world": [1296, 1712]}},
-  "setup": {"tutorial_complete": true, "day": 1, "parent": "father", "player": {"at": "start", "facing": "south"},
-    "background": {"crowd": true},
-    "events": [{"name": "dog_walker", "row": "dog_walker", "at": [1488, 1680], "age": 1.4}],
-    "roof_fixtures": [{"lot": [48, 48, 8, 8], "fixtures": [
-      {"cell": [2, 4], "kind": "water_tank"}, {"cell": [5, 2], "kind": "vent"}]}]},
-  "playback": {"settled_camera": true, "walk": "2.5s", "duration": 2.5, "capture_at": 1.5, "title": "Nappy",
-    "observations": [{"tick": 30, "subject": "player", "condition": "visible"},
-      {"tick": 45, "subject": "player", "condition": "moving"}]}
+  "version": 1,
+  "name": "Title transition walking inside the park beside a street",
+  "seed": 11,
+  "extent": {"scope":"full"},
+  "city": {"context_seed":1917501},
+  "anchors": {"start":{"world":[1776,2384]}},
+  "setup": {
+    "tutorial_complete": true,
+    "day": 1,
+    "parent": "father",
+    "player": {"at":"start","facing":"south"},
+    "background": {"crowd":true},
+    "events": [{"name":"dog_walker","row":"dog_walker","at":[2052,2352],"age":1.4}],
+    "roof_fixtures": [{"lot":[58,60,10,12],"fixtures":[{"cell":[3,4],"kind":"water_tank"},{"cell":[6,2],"kind":"vent"}]}]
+  },
+  "playback": {
+    "settled_camera": true,
+    "walk": "2.45s",
+    "duration": 2.45,
+    "capture_at": 1.47,
+    "title": "Nappy",
+    "observations": [{"tick":30,"subject":"player","condition":"visible"},{"tick":44,"subject":"player","condition":"moving"}]
+  }
 }

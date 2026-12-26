@@ -1,0 +1,208 @@
+{
+ "canvas": {
+  "south": [
+   [
+    60,
+    48
+   ],
+   [
+    30,
+    34
+   ]
+  ],
+  "north": [
+   [
+    60,
+    48
+   ],
+   [
+    30,
+    34
+   ]
+  ],
+  "east": [
+   [
+    44,
+    56
+   ],
+   [
+    22,
+    36
+   ]
+  ],
+  "west": [
+   [
+    44,
+    56
+   ],
+   [
+    22,
+    36
+   ]
+  ]
+ },
+ "shadow canvas": {
+  "south": [
+   [
+    84,
+    44
+   ],
+   [
+    52,
+    18
+   ]
+  ],
+  "north": [
+   [
+    84,
+    44
+   ],
+   [
+    52,
+    18
+   ]
+  ],
+  "east": [
+   [
+    64,
+    60
+   ],
+   [
+    40,
+    24
+   ]
+  ],
+  "west": [
+   [
+    64,
+    60
+   ],
+   [
+    40,
+    24
+   ]
+  ]
+ },
+ "covers": {
+  "south": {
+   "bench": {
+    "west": 24.0,
+    "east": 24.0,
+    "north": 6.8,
+    "south": 5.2,
+    "high": 22.9
+   },
+   "rests": {
+    "west": 24.0,
+    "east": 24.0,
+    "north": 6.8,
+    "south": 9.8,
+    "high": 33.6
+   },
+   "leans": {
+    "west": 24.0,
+    "east": 24.0,
+    "north": 6.8,
+    "south": 9.4,
+    "high": 32.0
+   },
+   "crosses": {
+    "west": 24.0,
+    "east": 24.0,
+    "north": 6.8,
+    "south": 12.0,
+    "high": 33.6
+   }
+  },
+  "east": {
+   "bench": {
+    "west": 10.5,
+    "east": 8.1,
+    "north": 15.4,
+    "south": 15.4,
+    "high": 22.9
+   },
+   "rests": {
+    "west": 10.5,
+    "east": 15.2,
+    "north": 15.4,
+    "south": 15.4,
+    "high": 33.6
+   },
+   "leans": {
+    "west": 10.5,
+    "east": 14.6,
+    "north": 15.4,
+    "south": 15.4,
+    "high": 32.0
+   },
+   "crosses": {
+    "west": 10.5,
+    "east": 18.7,
+    "north": 15.4,
+    "south": 15.4,
+    "high": 33.6
+   }
+  },
+  "west": {
+   "bench": {
+    "west": 8.1,
+    "east": 10.5,
+    "north": 15.4,
+    "south": 15.4,
+    "high": 22.9
+   },
+   "rests": {
+    "west": 15.2,
+    "east": 10.5,
+    "north": 15.4,
+    "south": 15.4,
+    "high": 33.6
+   },
+   "leans": {
+    "west": 14.6,
+    "east": 10.5,
+    "north": 15.4,
+    "south": 15.4,
+    "high": 32.0
+   },
+   "crosses": {
+    "west": 18.7,
+    "east": 10.5,
+    "north": 15.4,
+    "south": 15.4,
+    "high": 33.6
+   }
+  },
+  "north": {
+   "bench": {
+    "west": 24.0,
+    "east": 24.0,
+    "north": 5.2,
+    "south": 6.8,
+    "high": 22.9
+   },
+   "rests": {
+    "west": 24.0,
+    "east": 24.0,
+    "north": 9.8,
+    "south": 6.8,
+    "high": 33.6
+   },
+   "leans": {
+    "west": 24.0,
+    "east": 24.0,
+    "north": 9.4,
+    "south": 6.8,
+    "high": 32.0
+   },
+   "crosses": {
+    "west": 24.0,
+    "east": 24.0,
+    "north": 12.0,
+    "south": 6.8,
+    "high": 33.6
+   }
+  }
+ }
+}

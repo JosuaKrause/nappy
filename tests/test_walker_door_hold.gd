@@ -12,7 +12,7 @@ func _a_walker() -> Node2D:
 	return Node2D.new()
 
 func _test_a_hut_takes_one_walker_at_a_time_in_order(t: TestRunner) -> void:
-	var hold := WalkerDoorHold.new()
+	var hold := WalkerDoorHold.new(Lattices.game())
 	var first := _a_walker()
 	var second := _a_walker()
 	hold.join(first)
@@ -29,7 +29,7 @@ func _test_a_hut_takes_one_walker_at_a_time_in_order(t: TestRunner) -> void:
 ## the hut forgets them both, so the next day's first walker is let in rather than finding the hut
 ## occupied by somebody who is not there.
 func _test_a_hut_emptied_with_somebody_inside_takes_the_next_walker(t: TestRunner) -> void:
-	var hold := WalkerDoorHold.new()
+	var hold := WalkerDoorHold.new(Lattices.game())
 	var inside := _a_walker()
 	var waiting := _a_walker()
 	var next := _a_walker()

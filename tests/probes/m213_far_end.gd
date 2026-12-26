@@ -46,7 +46,7 @@ func run(t: TestRunner) -> void:
 	# a catalogue of its own (`EventCatalogue.new()`), handed to everything the probe
 	# builds.
 	for reach: float in [EventCatalogue.CHARGER_REACH, 1.0]:
-		_rows = EventCatalogue.new(ChargerTiming.of(EventCatalogue.CHARGER_WARNING, reach))
+		_rows = EventCatalogue.new(ChargerTiming.of(EventCatalogue.CHARGER_WARNING, reach), Lattices.game())
 		var notice := _rows.mark_guard().notice_within()
 		print("== robber notice %.0fpx (reach %.2f) ==" % [notice, reach])
 		_on_screen(t)
@@ -65,7 +65,7 @@ func _task_guards(t: TestRunner) -> void:
 		t.add_child(city)
 		var builder := SimulationBuilder.new(_rows)
 		builder.use_bus(EventBus)
-		RunCity.build(city, run, CityGenerator.generate(seed_value), builder)
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()), builder)
 		for day: int in [13]:
 			GivenRun.alley_tiles(run, [])
 			var done: Array[int] = []
@@ -134,7 +134,7 @@ func _reachability(t: TestRunner) -> void:
 	var unguarded := {"through": [0], "passage": [0]}
 	var too_close: Array[int] = [0]
 	for seed_value in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var director := ResistanceDirector.new()
 		director.setup(_rows, map, own_run, null, null, null, null)
 		var rng := RandomNumberGenerator.new()
@@ -187,7 +187,7 @@ func _on_screen(t: TestRunner) -> void:
 	var unguarded := 0
 	var relocations := 0
 	for seed_value in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var director := ResistanceDirector.new()
 		director.setup(_rows, map, own_run, null, null, null, null, null,
 				SpawnSiting.new(map, Navigator.new(map), func() -> VisibleView: return view))
@@ -236,7 +236,7 @@ func _moves_from_everywhere(t: TestRunner) -> void:
 	var unguarded := 0
 	var landed := 0.0
 	for seed_value in MOVE_SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var director := ResistanceDirector.new()
 		director.setup(_rows, map, own_run, null, null, null, null, null,
 				SpawnSiting.new(map, Navigator.new(map), func() -> VisibleView: return view))

@@ -17,7 +17,7 @@ func run(t: TestRunner) -> void:
 		if not filename.ends_with(".json"):
 			continue
 		var path := "res://scene-recipes/" + filename
-		var data: Dictionary = SceneRecipe.load_file(path).data
+		var data: Dictionary = SceneRecipe.load_file(path, Lattices.game()).data
 		var extent: Dictionary = data.get("extent", {})
 		if extent.get("scope") != "stretch":
 			continue
@@ -134,17 +134,18 @@ func _walk_every_end_off(crowd: Crowd, map: CityMap, camera: Camera2D, view: Cro
 		ends: Array[Dictionary], looking: Vector2, label: String, watch: Dictionary) -> void:
 	var bodies: Array[Dictionary] = []
 	for end: Dictionary in ends:
+		var street := map.lattice().streets(end.vertical)
 		var outward := -float(end.direction)
 		var heading := Vector2(0.0, outward) if end.vertical else Vector2(outward, 0.0)
-		var along := (float(end.along) + 0.5) * Tuning.TILE_SIZE
-		var lanes := [["car", CrowdAgent.Kind.CAR, [CrowdLanes.road_lane(end.vertical, outward)],
+		var along := map.grid().axis(end.vertical).middle_of(end.along)
+		var lanes := [["car", CrowdAgent.Kind.CAR, [CrowdLanes.road_lane(street, outward)],
 				Tuning.CAR_SPEED.x], ["walker", CrowdAgent.Kind.WALKER,
-				CrowdLanes.SIDEWALK_OFFSETS, Tuning.PEDESTRIAN_SPEED.x]]
+				street.sidewalk_lanes(), Tuning.PEDESTRIAN_SPEED.x]]
 		for lane_of: Array in lanes:
 			for lane: int in lane_of[2]:
-				var centre := CrowdLanes.lane_centre(end.corridor, lane) \
+				var centre := CrowdLanes.lane_centre(street, end.corridor, lane) \
 						if lane_of[1] == CrowdAgent.Kind.CAR else \
-						CrowdLanes.walker_lane_centre(end.corridor, lane, CrowdLanes.SIDEWALK_OFFSETS)
+						CrowdLanes.walker_lane_centre(street, end.corridor, lane, street.sidewalk_lanes())
 				var at := Vector2(centre, along) if end.vertical else Vector2(along, centre)
 				var placed := crowd.add_recipe_actor("%s-%d" % [lane_of[0], bodies.size()],
 						lane_of[1], at, heading, lane_of[3], hash("stretch:%s:%d" % [label, bodies.size()]))
@@ -152,7 +153,11 @@ func _walk_every_end_off(crowd: Crowd, map: CityMap, camera: Camera2D, view: Cro
 					continue
 				var body: CrowdAgent = placed.actor
 				bodies.append({"agent": body, "from": body.position,
+						# In view where it stands and a tile on, past where it leaves: one put down at the
+						# view's edge has walked out of it by then, and may leave.
 						"seen": not view.beyond_every_view(body.position,
+								CrowdAgent.ENTRY_PICTURE_ROOM, looking) \
+								and not view.beyond_every_view(body.position + heading * Tuning.TILE_SIZE,
 								CrowdAgent.ENTRY_PICTURE_ROOM, looking)})
 				break
 	# Marked once all are placed: placing a body resets every drawing in the crowd.
@@ -210,9 +215,8 @@ const HER_ZOOM := 2.0
 ## The middle of a stretch end's street, at the end's own tile along it: where
 ## `CrowdAgent._enter_at_a_stretch_end()` asks whether the end is in view.
 func _middle_of(end: Dictionary) -> Vector2:
-	var along := (float(end.along) + 0.5) * Tuning.TILE_SIZE
-	var across := (float(end.corridor) * CityMap.period() + Tuning.STREET_WIDTH * 0.5) \
-			* Tuning.TILE_SIZE
+	var along := Lattices.game().grid().axis(end.vertical).middle_of(end.along)
+	var across := Lattices.game().streets(end.vertical).middle_px(end.corridor)
 	return Vector2(across, along) if end.vertical else Vector2(along, across)
 
 ## Whether a body at `at`, `CrowdAgent.ENTRY_PICTURE_ROOM` either side, lies wholly outside the

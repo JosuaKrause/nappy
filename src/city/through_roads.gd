@@ -40,10 +40,8 @@ static func _key(box: Vector2i, toward: Vector2i) -> Vector3i:
 ## Finds every stretch a car may drive, then drops, until none is left to drop, each box with fewer
 ## than two of them and its stretches with it: what is left is where a car always has a way on.
 func _survey(map: CityMap, as_it_drives: Mover) -> void:
-	var period := CityMap.period()
-	var size := map.size_in_tiles()
-	var boxes := Vector2i((size.x - Tuning.STREET_WIDTH) / period + 1,
-			(size.y - Tuning.STREET_WIDTH) / period + 1)
+	# One box more each way than the blocks the map's size holds.
+	var boxes := map.lattice().block_of(map.size_in_tiles()) + Vector2i.ONE
 	var ways: Dictionary[Vector2i, Array] = {}
 	for y in boxes.y:
 		for x in boxes.x:
@@ -77,20 +75,20 @@ func _survey(map: CityMap, as_it_drives: Mover) -> void:
 		for other: Vector2i in ways[box]:
 			_stretches[_key(box, other - box)] = true
 
-## Whether both lanes from the middle of `box` to the middle of the next box `toward` are a car's:
+## Whether the whole road from the middle of `box` to the middle of the next box `toward` is a car's:
 ## carriageway (`CityMap.is_carriageway()`, so not a street a calm zone absorbed), no precinct's
 ## paving (`CityMap.is_driveable_at()`), on the map, and ground `as_it_drives` may stand on.
 static func _is_a_cars(map: CityMap, as_it_drives: Mover, box: Vector2i,
 		toward: Vector2i) -> bool:
-	var period := CityMap.period()
 	var vertical := toward.y != 0
-	var first: int = CrowdLanes.ROAD_OFFSETS[0]
-	var last: int = CrowdLanes.ROAD_OFFSETS[CrowdLanes.ROAD_OFFSETS.size() - 1]
-	var along_from := (box.y if vertical else box.x) * period + first
-	var along_to := along_from + period + (last - first)
-	var across := (box.x if vertical else box.y) * period
-	for lane: int in CrowdLanes.ROAD_OFFSETS:
-		for along in range(along_from, along_to + 1):
+	var street := map.lattice().streets(vertical)
+	var crossing := map.lattice().cross_streets(vertical)
+	var along_box := box.y if vertical else box.x
+	var along_from := crossing.start_of(along_box) + crossing.road_start()
+	var along_to := crossing.start_of(along_box + 1) + crossing.road_end()
+	var across := street.start_of(box.x if vertical else box.y)
+	for lane in range(street.road_start(), street.road_end()):
+		for along in range(along_from, along_to):
 			var tile := Vector2i(across + lane, along) if vertical \
 					else Vector2i(along, across + lane)
 			if not map.in_bounds(tile) or not map.is_carriageway(tile) \

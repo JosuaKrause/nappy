@@ -96,7 +96,7 @@ var _raid_beat := PackedVector2Array()
 
 ## How long today has run, and how much of it she has spent walking rather than standing — a
 ## happening sited on her way waits for her to have chosen a way, as day 3's fire does, on the same
-## clock (`EventDirector.site_what_is_on_her_way()`: seconds at `Tuning.AHEAD_MIN_SPEED` or more).
+## clock (`EventDirector.site_what_is_on_her_way()`: seconds of going somewhere, `EventDirector.is_under_way()`).
 var _elapsed := 0.0
 var _walked := 0.0
 ## The way she is going, read off her own velocity while she moves.
@@ -105,6 +105,28 @@ var _heading := Vector2.ZERO
 var _look_in := 0.0
 ## Whether today still owes the market.
 var _market_owed := false
+## Where the hands of the officers who put up the park's barrier are in their pictures, read by whoever holds
+## their page and handed on to the cordon; null until handed.
+var _hand_places: HandPlaces = null
+## The atlas pages `day` draws and no other: the raid's vans, on the day they come, and the policemen carrying the
+## barrier's poles, on the day of the park. `main` holds them for that day, taken at its boot, at a resumed day's brief or at the end of the day
+## before, and lets them go at the end of that day, so none is read while she walks; the day's events hold them too
+## (`EventManager.hold_the_days_pages()`), whoever builds the city.
+static func pages_of(day: int) -> Array[StringName]:
+	var pages: Array[StringName] = []
+	if day == ResistanceSteps.NEIGHBOR_DAY:
+		pages.append(VehicleKit.of(&"riot_van").page())
+	if day == ResistanceSteps.swing_day():
+		pages.append(CarriedPoles.ATLAS_GROUP)
+	return pages
+
+## Every page some day draws alone (`pages_of()`): what `main` lets go of on the others.
+static func every_days_pages() -> Array[StringName]:
+	var pages: Array[StringName] = []
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		pages.append_array(pages_of(day))
+	return pages
+
 ## Day 12's park closing: the police cordon round it, from the touch of its swing for the rest of
 ## the day, or null. Kept for the tests.
 var cordon: ParkCordon = null
@@ -165,6 +187,10 @@ func setup(rows: EventCatalogue, map: CityMap, run: RunState, events: EventManag
 	if not _park_ground and map:
 		_park_ground = ParkCordonGround.new(map)
 
+## Hands the happenings the table of the officers' hands, read before the day begins, for the park's cordon.
+func use_hand_places(places: HandPlaces) -> void:
+	_hand_places = places
+
 ## Hands the happenings the ground outside day 12's park to work out ahead and hand the cordon,
 ## where they would make their own (`setup()`).
 func use_park_ground(ground: ParkCordonGround) -> void:
@@ -179,6 +205,8 @@ func use_park_ground(ground: ParkCordonGround) -> void:
 ## 12's park is taken when its swing is reached (`take_the_park()`).
 func start_day(day: int, with_its_events := true) -> void:
 	_day = day
+	if _events:
+		_events.hold_the_days_pages(pages_of(day))
 	_rng = _run.calendar().day_rng(day, "happenings")
 	morning_neighbor = null
 	_raid.clear()
@@ -211,7 +239,7 @@ func start_day(day: int, with_its_events := true) -> void:
 ## position, `Vector2.INF` with no player, and `velocity` hers.
 func tick(delta: float, her: Vector2, velocity: Vector2) -> void:
 	_elapsed += delta
-	if her != Vector2.INF and velocity.length() >= Tuning.AHEAD_MIN_SPEED:
+	if her != Vector2.INF and EventDirector.is_under_way(_map, velocity):
 		_heading = velocity.normalized()
 		_walked += delta
 	if not _raid_vans.is_empty() and _raid.is_empty():
@@ -277,26 +305,24 @@ func _make_the_park_ground_current(reach: DayReach) -> void:
 
 ## Where day 10's raid stands at her building: **vans in the street at her building with a patrol,
 ## and the doorstep stays reachable** (PLAYTEST-122). Two `night_raid` vans on the far sidewalk of
-## her own street, `RAID_VAN_OFFSET_TILES` either side of her door, and a patrol car pacing the
-## carriageway between them. The far sidewalk rather than hers, because a van body closes the
-## sidewalk it stands on (44px against a 64px band), and on her own side two of them would leave the
+## her own street, `RAID_VAN_OFFSET_TILES` either side of her door (`RaidVans.stand_on()`), and a patrol car pacing the
+## lane between them, on its line, as every car drives. The far sidewalk rather than hers, because a van's body closes the
+## sidewalk it stands on (`SidewalkStance`), and on her own side two of them would leave the
 ## door reachable only across the traffic; on the far side her own sidewalk runs past the door
 ## open both ways, and the vans are across the street from it, facing it.
 func _plan_the_raid() -> void:
 	if not _map:
 		return
 	var door := _map.world_to_tile(_map.doorstep_world_position())
-	var corridor := door.y - CityMap.corridor_offset(door.y)
-	var far_side := corridor + Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH
-	for side: int in [-1, 1]:
-		var tile := Vector2i(door.x + side * RAID_VAN_OFFSET_TILES, far_side)
-		if _map.tile_at(tile) == GameEnums.TileType.SIDEWALK and not _map.is_closed(tile):
-			_raid_vans.append(_map.tile_to_world(tile))
-	var lane := corridor + Tuning.SIDEWALK_WIDTH
-	var from := Vector2i(door.x - RAID_PATROL_REACH_TILES, lane)
-	var to := Vector2i(door.x + RAID_PATROL_REACH_TILES, lane)
+	var street := _map.lattice().across()
+	var corridor := door.y - street.offset_at(door.y)
+	_raid_vans = RaidVans.stand_on(_map, _rows.by_id("night_raid"))
+	var lane := CrowdLanes.road_lane(street, -1.0)
+	var from := Vector2i(door.x - RAID_PATROL_REACH_TILES, corridor + lane)
+	var to := Vector2i(door.x + RAID_PATROL_REACH_TILES, corridor + lane)
 	if _map.is_walkable(from) and _map.is_walkable(to):
-		_raid_beat = PackedVector2Array([_map.tile_to_world(from), _map.tile_to_world(to)])
+		var line := CrowdLanes.lane_centre(street, street.index_at(door.y), lane)
+		_raid_beat = PackedVector2Array([Vector2(_map.tile_to_world(from).x, line), Vector2(_map.tile_to_world(to).x, line)])
 
 ## **What she comes home to**: the raid arrives once she has left, is `Tuning.OUT_OF_SIGHT` from
 ## her door and none of it would be on screen — each van's and the patrol car's whole drawing, at
@@ -328,6 +354,7 @@ func _maybe_raid(her: Vector2) -> void:
 	if _raid_beat.size() == 2:
 		var pacing := row.redraft()
 		pacing.route(row.route().pacing())
+		pacing.vehicle(VehicleSpec.driving().on_the_ground_of(&"police_car").called_to_a_scene())
 		var patrol := pacing.build()
 		_raid.append(_events.spawn_extra(patrol, _raid_beat[0], _raid_beat))
 	# What she comes home to besides the raid itself: her own street door, sealed, out of her
@@ -444,7 +471,7 @@ func board_up(block: Vector2i) -> bool:
 
 ## A block's lot and the sidewalk round it, in world space: what a market on it stands in.
 func _frontage_of(block: Vector2i) -> Rect2:
-	return _map.tile_rect_to_world(_map.lot_rect(block).grow(Tuning.SIDEWALK_WIDTH))
+	return _map.tile_rect_to_world(_map.lot_rect(block).grow(_map.lattice().sidewalk()))
 
 static func _distance_to_rect(point: Vector2, rect: Rect2) -> float:
 	var nearest := Vector2(clampf(point.x, rect.position.x, rect.end.x),
@@ -482,6 +509,7 @@ func take_the_park(blocked: Dictionary = {}) -> bool:
 	cordon.use_trace(trace)
 	cordon.use_bus(_bus)
 	cordon.use_ground(_park_ground)
+	cordon.use_hands(_hand_places)
 	_park_ahead = Vector2i(-1, -1)
 	trace.note("contact", "the park at block %s is being taken: the police are sent to cordon it"
 			% park)
@@ -514,8 +542,7 @@ func _maybe_the_column(her: Vector2) -> void:
 
 ## The main road's middle, across it.
 func _spine_x() -> float:
-	return (float(_map.main_road_corridor() * CityMap.period()) + Tuning.STREET_WIDTH * 0.5) \
-			* Tuning.TILE_SIZE
+	return _map.lattice().up().middle_px(_map.main_road_corridor())
 
 ## Puts up the column's warning, coming down the main road toward the point level with `her` from
 ## whichever end the day's stream picks, and returns it — or null when there is no main road or no
@@ -552,13 +579,17 @@ func _send_the_column(her: Vector2) -> PendingWarning:
 		return true
 	var warning := _events.warn_first(def, her, where, arrive)
 	if warning:
+		# Her running up the road for the whole of it can leave the lane no place: then it is owed again.
+		warning.when_withdrawn(func() -> void: _column_owed = true)
 		trace.note("contact", "a column of %d trucks is coming down the main road %s" % [
 			Tuning.COLUMN_TRUCKS, "south" if going > 0.0 else "north"])
 	return warning
 
 ## The x of the main road's lane a column coming `going` (1 south, -1 north) drives in.
 func _column_lane(going: float) -> float:
-	return CrowdLanes.lane_centre(_map.main_road_corridor(), CrowdLanes.road_lane(true, going))
+	var spine := _map.lattice().up()
+	return CrowdLanes.lane_centre(spine, _map.main_road_corridor(),
+			CrowdLanes.road_lane(spine, going))
 
 ## The first y a truck's centre may stand at on the main road, half a tile in from the map's edge.
 func _road_top() -> float:
@@ -566,7 +597,7 @@ func _road_top() -> float:
 
 ## The last y a truck's centre may stand at on the main road, half a tile in from the map's edge.
 func _road_bottom() -> float:
-	return _map.size_in_tiles().y * Tuning.TILE_SIZE - Tuning.TILE_SIZE * 0.5
+	return _map.world_size().y - Tuning.TILE_SIZE * 0.5
 
 ## Whether a column coming `going` (1 south, -1 north) with its front truck at `place` stands in
 ## the main road's lane, its front and its back both on the map.
@@ -632,13 +663,13 @@ func _send_the_neighbor_to_work() -> EventInstance:
 	var east := _builder.room_along(tile, Vector2i.RIGHT)
 	var west := _builder.room_along(tile, Vector2i.LEFT)
 	var along := Vector2i.RIGHT if east >= west else Vector2i.LEFT
-	if mini(east, west) >= CityMap.period() and _rng.randf() < 0.5:
+	if mini(east, west) >= _map.lattice().up().period() and _rng.randf() < 0.5:
 		along = -along
 	var mover := EventInstance.mover_for(def)
 	for step in range(1, maxi(east, west) + 1):
 		if (step - 1) % WayConfirmation.STEP == 0:
 			_events.draw_the_ground_round(_map.tile_to_world(tile + along * step),
-					Tuning.EVENT_DRAW_AHEAD)
+					UnitDraw.draw_ahead(_map.lattice()))
 		if not _map.passable(tile + along * step, mover):
 			break
 	var start := door + Vector2(along) * NEIGHBOR_BESIDE_HER
@@ -650,9 +681,9 @@ func _send_the_neighbor_to_work() -> EventInstance:
 	instance.go_in_at(station_way, _events.door_holds())
 	var walk := 0.0
 	for k in way.size() - 1:
-		walk += way[k].distance_to(way[k + 1])
+		walk += _map.ground_rule().travel().length(way[k + 1] - way[k])
 	trace.note("contact", "the neighbor leaves for work, %d tiles of walk %s" % [
-			roundi(walk / float(Tuning.TILE_SIZE)),
+			roundi(walk / _map.mean_tile_of_walk()),
 			"to the station door" if station_way.reaches_the_door() \
 			else "ending short of the station door"])
 	return instance

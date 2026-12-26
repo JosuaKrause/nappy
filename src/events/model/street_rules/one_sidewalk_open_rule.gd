@@ -58,14 +58,16 @@ var _bodies := {}
 const _MOST_BODIES := 4096
 
 ## **What this rule has read of one plan**: whether it blocks the way (`EventPlan.obstructs()`),
-## the disc it blocks with and where its body stands (`BodyStance.of_plan()`'s centre), as of the
-## plan's version. The three follow from where the plan stands, its row and whether it is a
+## and the ground it blocks with, where its body stands (`BodyStance.of_plan()`'s centre), as of the
+## plan's version. Both follow from where the plan stands, its row and whether it is a
 ## door's, which the version covers.
 class _Body extends RefCounted:
 	var version := 0
 	var blocks := false
-	var radius := 0.0
-	var at := Vector2.ZERO
+	## The ground it blocks the way with (`EventScheduler.ground_of()`).
+	var ground := ShutGround.nothing()
+	## The box round what of it keeps her centre off.
+	var box := Rect2()
 
 	func _init(of_version: int) -> void:
 		version = of_version
@@ -91,13 +93,11 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 			return false
 	return true
 
-## The streets a body's disc reaches a tile of, with her own radius on it: a body stops her
-## `blocking_radius() + PLAYER_BODY_RADIUS` from where it stands. The streets this city has only.
+## The streets the ground a body shuts reaches a tile of, with her own radius on it. The streets this city has only.
 func _streets_reached_by(plan: EventPlan) -> Array[StreetNetwork.Segment]:
-	var reach := plan.blocking_radius() + Tuning.PLAYER_BODY_RADIUS
-	var at := plan.body_at()
-	var from := _map.world_to_tile(at - Vector2.ONE * reach)
-	var to := _map.world_to_tile(at + Vector2.ONE * reach)
+	var box := plan.shut_ground().box(Tuning.PLAYER_BODY_RADIUS)
+	var from := _map.world_to_tile(box.position)
+	var to := _map.world_to_tile(box.end)
 	var found: Array[StreetNetwork.Segment] = []
 	var seen := {}
 	for y in range(from.y, to.y + 1):
@@ -120,18 +120,18 @@ func _closes_its_last_sidewalk(street: StreetNetwork.Segment, candidate: EventPl
 		around: Array[EventPlan]) -> bool:
 	var rect := street.tile_rect()
 	var world := _map.tile_rect_to_world(rect)
-	var bodies: Array = []
+	var bodies: Array[ShutGround] = []
 	for plan in around:
 		if plan == candidate:
 			continue
 		var body: _Body = _body_of(plan)
-		if body.blocks and world.grow(body.radius + Tuning.PLAYER_BODY_RADIUS).has_point(body.at):
-			bodies.append(Vector3(body.at.x, body.at.y, body.radius))
-	var bands := Corridor.sidewalk_bands(rect, street.horizontal)
+		if body.blocks and world.intersects(body.box, true):
+			bodies.append(body.ground)
+	var bands := _map.lattice().sidewalk_bands(rect, street.horizontal)
 	if not _one_is_open(bands, street.horizontal, bodies):
 		return false
 	var stands := BodyStance.of_plan(_map, candidate).center()
-	bodies.append(Vector3(stands.x, stands.y, candidate.blocking_radius()))
+	bodies.append(EventScheduler.ground_of(_map, candidate, stands, candidate.blocking_radius()))
 	return not _one_is_open(bands, street.horizontal, bodies)
 
 ## **What `plan` blocks the way with and where**, read once a plan: `around` is every plan the day
@@ -148,13 +148,14 @@ func _body_of(plan: EventPlan) -> _Body:
 		body = _Body.new(plan.line_version())
 		body.blocks = plan.obstructs()
 		if body.blocks:
-			body.radius = plan.blocking_radius()
-			body.at = BodyStance.of_plan(_map, plan).center()
+			body.ground = EventScheduler.ground_of(_map, plan, BodyStance.of_plan(_map, plan).center(),
+					plan.blocking_radius())
+			body.box = body.ground.box(Tuning.PLAYER_BODY_RADIUS)
 		_bodies[plan] = body
 	return body
 
 ## Whether one of `bands` can be walked junction to junction past `bodies`.
-func _one_is_open(bands: Array[Rect2i], horizontal: bool, bodies: Array) -> bool:
+func _one_is_open(bands: Array[Rect2i], horizontal: bool, bodies: Array[ShutGround]) -> bool:
 	for band in bands:
 		if not RouteSidewalkRule.closes_a_walked_sidewalk_band(_map, band, horizontal, bodies):
 			return true

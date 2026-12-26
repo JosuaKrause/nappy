@@ -16,8 +16,11 @@ func run(t: TestRunner) -> void:
 	_test_the_raised_hand_alone_holds_the_doubled_caret_down(t)
 	_test_an_outranked_source_projects_nothing(t)
 	_test_a_sampled_source_leaves_the_series_its_gross_is_worked_from(t)
+	_test_each_sample_asks_the_field_at_both_places_the_pair_will_stand(t)
 	_test_a_source_in_reach_that_is_not_sampled_holds_its_present_rate(t)
 	_test_a_source_that_lands_nothing_leaves_an_empty_series(t)
+	_test_the_silent_distance_skip_answers_what_sampling_would(t)
+	_test_a_flock_is_never_skipped_by_the_distance_of_its_node(t)
 	_test_a_told_horizon_nets_the_shared_arithmetic(t)
 	_test_no_caret_is_ever_lost(t)
 	_test_a_crowd_body_is_never_cached(t)
@@ -31,6 +34,46 @@ class Clocked extends ExcitementSource:
 	## Overrides ExcitementSource.clock.
 	func clock() -> float:
 		return now
+
+## A source on a course whose field depends on where each of the two stands, never only on how far
+## apart they are, so a sample that holds either one still answers another number.
+class Placed extends ExcitementSource:
+	var its_velocity := Vector2.ZERO
+
+	## Overrides ExcitementSource._projection_velocity.
+	func _projection_velocity() -> Vector2:
+		return its_velocity
+
+	## Overrides ExcitementSource._projection_reach.
+	func _projection_reach() -> float:
+		return 1.0e6
+
+	## Overrides ExcitementSource._projected_field.
+	func _projected_field(its_place: Vector2, her_place: Vector2, _velocity: Vector2) -> float:
+		return 1.0 + its_place.x * 0.001 + her_place.y * 0.002
+
+## An event's source on a course the test sets, whatever its instance is doing, and at a rate no
+## row carries, whatever phase it is in: the projection runs on the velocity and the rate it is
+## handed, and a row quiet or still today is loud or moving a few seconds later.
+class Coursed extends EventExcitement:
+	var course := Vector2.ZERO
+	var loud := 0.0
+
+	## Overrides EventExcitement._projection_velocity.
+	func _projection_velocity() -> Vector2:
+		return course
+
+	## Overrides EventExcitement._begin_the_projection.
+	func _begin_the_projection(velocity: Vector2) -> void:
+		super(velocity)
+		_live_intensity = loud
+
+## The same source with the silent-distance skip off, so every source in reach is sampled: what the
+## skip has to answer as.
+class Sampled extends Coursed:
+	## Overrides EventExcitement._projection_silent_squared.
+	func _projection_silent_squared() -> float:
+		return INF
 
 ## A set of fixed pairs that holds her alone or not, as a test says.
 class Fixed extends ExcitementSources:
@@ -46,7 +89,7 @@ class Fixed extends ExcitementSources:
 		return alone
 
 func _def(id: String, intensity: float, inner := 40.0, outer := 150.0) -> EventDef:
-	var draft := EventDraft.new(id)
+	var draft := EventDraft.new(id, Lattices.game())
 	draft.field(FieldSpec.of(intensity, inner, outer))
 	draft.warning(WarningSpec.lasting(0.0))
 	return draft.build()
@@ -239,6 +282,29 @@ func _test_a_sampled_source_leaves_the_series_its_gross_is_worked_from(t: TestRu
 	t.check(landing * sensitivity >= gross, "so its whole landing is at least its gross")
 	instance.free()
 
+## **Each sample asks the field where the source will be and where she will be**, both moved along
+## their courses by the sample's time: the source from where it stands by its velocity, she from
+## where she is by hers. A sample that held either one still would answer another number here.
+func _test_each_sample_asks_the_field_at_both_places_the_pair_will_stand(t: TestRunner) -> void:
+	var body := Node2D.new()
+	body.position = Vector2(100.0, 50.0)
+	var source := Placed.new(body)
+	source.its_velocity = Vector2(80.0, -40.0)
+	source.set_her_motion(Vector2(0.0, -60.0), 6.0, 1.0)
+	source.expected_gross_at(Vector2(0.0, 300.0))
+	var series := source.projected_series()
+	t.check(series.size() == ExcitementSource.sample_count(Tuning.EXPECTED_IMPACT_HORIZON),
+			"the projection took a sample for each step of the horizon (%d)" % series.size())
+	var worst := 0.0
+	for i in series.size():
+		var time := float(i + 1) * ExcitementSource.SAMPLE_STEP
+		var its_place := Vector2(100.0, 50.0) + Vector2(80.0, -40.0) * time
+		var her_place := Vector2(0.0, 300.0) + Vector2(0.0, -60.0) * time
+		worst = maxf(worst, absf(series[i] - (1.0 + its_place.x * 0.001 + her_place.y * 0.002)))
+	t.check(worst < 1e-4, "each sample is the field at the two places they stand at its time (%.6f off)"
+			% worst)
+	body.free()
+
 ## **Both bodies still beside a steady field**: the gross stays 0 (nothing changes), and the series
 ## holds the present rate at every sample, since the thing keeps landing on her.
 func _test_a_source_in_reach_that_is_not_sampled_holds_its_present_rate(t: TestRunner) -> void:
@@ -275,6 +341,96 @@ func _test_a_source_that_lands_nothing_leaves_an_empty_series(t: TestRunner) -> 
 			and walker.mood().projected_series().is_empty(),
 			"a line that passes beyond a crowd body's silent distance leaves an empty series")
 	walker.free()
+
+## **The skip by silent distance changes no answer**, for every row of the catalogue: a source that
+## skips and one that samples every time, on the same instance, give the same gross and the same
+## series, with the pair's closest approach in the horizon at, just inside and just outside the
+## row's `EventDef.silent_beyond()`, and well inside it where the field is heard, at the start, the
+## middle and the end of the five seconds, abeam of and ahead of its course, standing and fast, she
+## still, walking and running. An empty series and one of zeros are one answer: the halo sums it. The
+## same two sources are asked over and over, far and near by turns, as she is carried about.
+func _test_the_silent_distance_skip_answers_what_sampling_would(t: TestRunner) -> void:
+	var node := Vector2(300.0, -200.0)
+	var courses: Array[Vector2] = [Vector2.ZERO, Vector2(90.0, 0.0), Vector2(0.0, -320.0)]
+	var hers: Array[Vector2] = [Vector2.ZERO, Vector2(Tuning.WALK_SPEED, 0.0),
+			Vector2(1.0, 1.0).normalized() * Tuning.RUN_SPEED]
+	var shares: Array[float] = [1.02, 1.001, 0.999, 0.9, 0.75, 0.6, 0.45, 0.3, 0.0]
+	var times: Array[float] = [ExcitementSource.SAMPLE_STEP, 2.5, Tuning.EXPECTED_IMPACT_HORIZON]
+	var rows := 0
+	var heard_rows := 0
+	var skipped := 0
+	var differed := PackedStringArray()
+	for def: EventDef in CatalogueRows.every():
+		if def.is_a_flock():
+			continue
+		rows += 1
+		var instance := EventInstance.new()
+		instance.setup(def, node, PackedVector2Array(), Vector2.RIGHT)
+		var skipping := Coursed.new(instance)
+		var sampling := Sampled.new(instance)
+		for source: Coursed in [skipping, sampling]:
+			source.use_row_and_where_she_is(def, WhereSheIs.nowhere())
+			source.loud = maxf(maxf(def.peak(), def.field().core_rate()), 1.0) * 2.0
+		var heard := false
+		for course in courses:
+			for her_velocity in hers:
+				var closing := her_velocity - course
+				if closing.is_zero_approx():
+					continue
+				for source: Coursed in [skipping, sampling]:
+					source.course = course
+					source.set_her_motion(her_velocity)
+				var along := closing.normalized()
+				for aside: Vector2 in [along.orthogonal(), -along.orthogonal(), -along, along]:
+					for share in shares:
+						for time in times:
+							var her := node + aside * def.silent_beyond() * share - closing * time
+							var gross := skipping.expected_gross_at(her)
+							var series := skipping.projected_series()
+							var full := sampling.expected_gross_at(her)
+							var full_series := sampling.projected_series()
+							heard = heard or full > 0.0
+							if series.is_empty() and not full_series.is_empty():
+								skipped += 1
+							if gross != full or not _same_landing(series, full_series):
+								differed.append("%s at %.3f of its silent distance" % [def.id(), share])
+		if heard:
+			heard_rows += 1
+		instance.free()
+	t.check(rows > 0 and heard_rows > rows / 2 and skipped > 0,
+			"the sweep asked %d rows, %d of them heard, and left %d projections out"
+			% [rows, heard_rows, skipped])
+	t.check(differed.is_empty(),
+			"skipped or sampled, the answer is the same (%d differed: %s)"
+			% [differed.size(), ", ".join(differed.slice(0, 3))])
+
+## Whether two series land the same: equal, or one empty and the other all zeros.
+static func _same_landing(a: PackedFloat64Array, b: PackedFloat64Array) -> bool:
+	if a.size() == b.size():
+		return a == b
+	for rate: float in (b if a.is_empty() else a):
+		if rate != 0.0:
+			return false
+	return a.is_empty() or b.is_empty()
+
+## A flock's birds charge from away from its node, so the node's silent distance says nothing of
+## what she will walk into: one with a bird far past it is still projected.
+func _test_a_flock_is_never_skipped_by_the_distance_of_its_node(t: TestRunner) -> void:
+	var flock := EventInstance.new()
+	flock.setup(Shipped.rows().by_id("pigeon_flock"), Vector2.ZERO)
+	t.add_child(flock)
+	flock.set_process(false)
+	var bird := Vector2(flock.row().silent_beyond() * 1.2, 0.0)
+	flock.birds()[0].place(bird)
+	var source := flock.source()
+	source.set_her_motion(Vector2(0.0, -Tuning.WALK_SPEED))
+	source.expected_gross_at(bird + Vector2(0.0, Tuning.WALK_SPEED))
+	var landing := 0.0
+	for rate: float in source.projected_series():
+		landing += rate
+	t.check(landing > 0.0,
+			"walking onto a bird far past its flock's silent distance, she is projected to hear it")
+	flock.free()
 
 ## **Told a horizon, the net is the shared arithmetic exactly**: `net_landed()` of the gross, the
 ## total landing and the decay taken; untold, the gross less the whole nominal decay.

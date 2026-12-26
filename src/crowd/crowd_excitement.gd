@@ -36,14 +36,14 @@ extends ExcitementSource
 ## one corridor it prices and this one is not.
 ##
 ## **"Two tiles away" is true of one walker and is only reachable if the lanes are spread.** A
-## footway is two tiles, so lanes on their tile centres are 32px apart — and the midline, the only
-## line with no head-on contact on it, is then 16px from two lane centres and inside the
+## footway is two tiles, so lanes on their tile centres are 36px or 40px apart — and the midline, the only
+## line with no head-on contact on it, is then 18px or 20px from two lane centres and inside the
 ## **full-intensity core** of both — the careful line for contacts and the careless one for noise,
 ## which is why `CrowdLanes.SIDEWALK_LANE_SPREAD` moves the lanes apart instead of narrowing this
-## radius: at 48px apart the midline is **24px from each lane and outside `Tuning.PEDESTRIAN_INNER_RADIUS`**,
-## worth 56 points per forty seconds against 74 unspread. **That is the one change to make if this
+## radius: at 52px or 56px apart the midline is **26px or 28px from each lane and outside `Tuning.PEDESTRIAN_INNER_RADIUS`**
+## (on tiles of 32px, where it is 24px, that was measured as 56 points per forty seconds against 74 unspread). **That is the one change to make if this
 ## stops being true** — the intensity and the radii are pinned by the arterial floor and the shoulder,
-## and the geometry is not. A pass at that 24px still reads as close to full intensity even at the
+## and the geometry is not. A pass at 26px still reads three quarters of the full intensity even at the
 ## shorter outer radius, which is why `WalkerStrategy.CROWD_YIELD_LATERAL` below widens far enough to send a walker
 ## holding that lane out of it rather than leaving the noise floor to the radius alone.
 const PEDESTRIAN_INTENSITY := 4.2
@@ -58,11 +58,12 @@ const PEDESTRIAN_INTENSITY := 4.2
 ## arterial has to stay between the walking decay and three times it, which is `tests/crowd_rig.gd`
 ## and is the one place the noise floor is pinned to anything.
 ##
-## **And 104 is still wider than the street it is on.** A corridor is six tiles — 192px — and a
-## car's field is 208px across, so every tile of both footways is inside it, and the frontage lane,
-## the furthest place from a carriageway there is, sits 64px from the nearer lane centre. Nowhere on
-## an ordinary street is out of the traffic's earshot, which is most of why the noise floor measures
-## flat across a pavement.
+## **And 104 still reaches across the sidewalk beside the car.** A street is 240 or 288px and a
+## car's field 208px across, so from the nearer lane's line it covers the whole sidewalk of a
+## street running across, whose fronts are 96px away, and all but the last 8px along the fronts of one
+## running up, which are 112px away. The middle of the tile there is 92px away, so with cars both ways the
+## middle of every tile of both footways is inside one. Nowhere on an ordinary street is out of the traffic's earshot, which is most of why
+## the noise floor measures flat across a pavement.
 const CAR_INTENSITY := 5.4
 
 var _agent: CrowdAgent
@@ -116,9 +117,40 @@ var _reach_scale := 1.0
 var _her_at_now := Vector2.INF
 
 ## Where `ExcitementHalo` last said she is, once a drawn frame: a crowd body hears no manager's
-## word, so this is the one point its caret measures from.
+## word, so this is the one point its caret measures from. A body the halo leaves out of a frame
+## (`has_anything_for()`) keeps the point it was last told, which nothing in the game reads: only a
+## car draws a caret, and a car is never left out.
 func set_her_at(at: Vector2) -> void:
 	_her_at_now = at
+
+## The time of the projection's last sample, which `has_anything_for()` looks along.
+var _window := _sample_window(Tuning.EXPECTED_IMPACT_HORIZON)
+
+## Whether the halo has anything to ask of this body in a frame with her at `her_at`, going on at
+## `her_velocity` (`ExcitementSources.every_source_with_anything_for()`). **A car always has**: it
+## carries a caret, whose doubled form is a claim about its own course that this does not work out.
+## **So has a walker with points still in his window or a rim held.** Any other walker has something
+## only if the two of them, each going straight on, come within his field's silent distance of each
+## other before the horizon is out; where they never do, his field where she is, his projection and
+## any caret measured from there are all zero.
+##
+## **The first test asks him only where he stands and how fast he can go**, his pace and the hurry
+## she can put him in (`WalkerStrategy.YIELD_HURRY`): at any time up to the horizon she is no further
+## from where her course ends than her speed times the time left, and he no further from where he
+## stands than his top speed times the time gone, so somebody further from the end of her course
+## than the faster of the two over the whole horizon, and the silent distance, is never within it.
+## **Only somebody it lets through is asked which way he walks** (`CrowdAgent.velocity()`).
+func has_anything_for(her_at: Vector2, her_velocity: Vector2) -> bool:
+	if _car or not _landed_history.is_empty() or (_rim != null and _rim.is_held()):
+		return true
+	var silent_squared := _projection_silent_squared()
+	var from := _agent.global_position
+	var fastest := maxf(_agent.speed() * WalkerStrategy.YIELD_HURRY, her_velocity.length())
+	# The same hundredth and square pixel over the silent distance as `_never_closes_within()`.
+	var furthest := fastest * _window + sqrt(silent_squared * 1.01 + 1.0)
+	return from.distance_squared_to(her_at + her_velocity * _window) <= furthest * furthest \
+			and not _never_closes_within(her_at - from, her_velocity - _agent.velocity(),
+					silent_squared, _window)
 
 ## Overrides ExcitementSource._her_at.
 func _her_at() -> Vector2:
@@ -179,7 +211,7 @@ func jolt_radii() -> Vector2:
 ## between two ticks (`CrowdAgent._draw_mark()`), and with `0.0` what is left right now. Draw-only:
 ## nothing in the simulation calls it and it changes nothing.
 func jolt_swell_after(seconds: float) -> float:
-	return clampf((_jolt - seconds) / _jolt_for, 0.0, 1.0) if _jolt > 0.0 else 1.0
+	return Bump.startle_left(_jolt - seconds, _jolt_for) if _jolt > 0.0 else 1.0
 
 ## Excitement per second this body puts out at a point, with no wall asked. The kernel is
 ## `GroundShape.eccentric_distance()`, eccentric while moving and the plain distance the instant it
@@ -191,9 +223,9 @@ func jolt_swell_after(seconds: float) -> float:
 ## cost twice. **The same distance prices both**: the horn or the bump is the same source being
 ## louder, not a second one, so no wall lets it through either.
 ##
-## **Every number it reads is its own member but the body's place and velocity**, because the whole
-## crowd is asked this every drawn frame by `ExcitementHalo` and a member read is several times
-## cheaper than asking another object.
+## **Every number it reads is its own member but the body's place and velocity**, because the meter
+## asks it of every body in earshot every tick and `ExcitementHalo` of every candidate every drawn
+## frame, and a member read is several times cheaper than asking another object.
 ##
 ## Overrides ExcitementSource._field.
 func _field(at: Vector2) -> float:
@@ -212,7 +244,7 @@ func _field(at: Vector2) -> float:
 func _falloff_at(distance: float) -> float:
 	var total := Field.falloff(distance, _intensity, _inner, _outer)
 	if _jolt > 0.0:
-		total += Field.falloff(distance, _jolt_intensity * (_jolt / _jolt_for), _jolt_inner,
+		total += Field.falloff(distance, _jolt_intensity * Bump.startle_left(_jolt, _jolt_for), _jolt_inner,
 				_jolt_outer)
 	return total
 
@@ -267,11 +299,13 @@ func _begin_the_projection(_velocity: Vector2) -> void:
 	_projected_from = _agent.global_position
 	_projected_silent_squared = _projection_silent_squared()
 
-## The field at the translated point, the same as `_field()` there; the body translates with it, so
-## its own velocity, the one the projection runs on, orients it.
+## The field at one sample of the projection, the same as `_field()` there. A crowd body's field
+## lives in plain px, so it is asked at her place slid back by what the body has moved, and the
+## body's own velocity, the one the projection runs on, orients it.
 ##
 ## Overrides ExcitementSource._projected_field.
-func _projected_field(sample: Vector2, velocity: Vector2) -> float:
+func _projected_field(its_place: Vector2, her_place: Vector2, velocity: Vector2) -> float:
+	var sample := her_place - (its_place - _projected_from)
 	if _projected_from.distance_squared_to(sample) > _projected_silent_squared:
 		return 0.0
 	return _falloff_at(GroundShape.eccentric_distance(_projected_from, velocity, sample))
@@ -288,18 +322,9 @@ func will_be_lethal(player_position: Vector2) -> bool:
 		return false
 	var vel := agent.velocity()
 	var forward := agent.heading()
-	var side := Vector2(-forward.y, forward.x)
-	var offset := player_position - agent.global_position
-	if absf(offset.dot(side)) > Tuning.CAR_STRIKE_HALF_WIDTH:
-		return false
-	# The box is the car's front half, 26px long, and a fast car covers more than that between two
-	# samples, so the question is answered on the line rather than by stepping: the car closes on
-	# her at `closing` px/s along its heading, and she is struck when the distance ahead of its
-	# centre falls into [0, CAR_STRIKE_HALF_LENGTH] within the horizon.
-	var ahead := offset.dot(forward)
-	if ahead < 0.0:
-		return false
-	var closing := vel.dot(forward)
-	if closing <= 0.0:
-		return ahead <= Tuning.CAR_STRIKE_HALF_LENGTH
-	return (ahead - Tuning.CAR_STRIKE_HALF_LENGTH) / closing <= Tuning.EXPECTED_IMPACT_HORIZON
+	# A fast car covers more than its front half between two samples, so the question is answered on
+	# the line rather than by stepping: slid along its heading, the box covers her from its nose
+	# backwards, so she is struck when the way to its nose is driven within the horizon.
+	var drives := maxf(0.0, vel.dot(forward)) * Tuning.EXPECTED_IMPACT_HORIZON
+	return VehicleFootprint.of(VehicleFootprint.CROWD_CAR).front_comes_over(agent.global_position, forward,
+			player_position, drives)

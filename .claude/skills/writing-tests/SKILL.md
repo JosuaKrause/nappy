@@ -189,8 +189,8 @@ the real build nor the step that read it off survives into the pull request.
   flash curve's shape `FINALE_DISTANT_FLASH_SHAPE_B` is solved from the mean wait
   `FINALE_DISTANT_FLASH_MEAN_SECONDS` between the building's distant window flashes, and the test
   catches the two going out of step) all stay; a test that only restates one setting's
-  value goes. `CAR_HORN_TIME >= required_horn_time()` fails when somebody lowers the horn time
-  below what is fair, because it encodes *why* the number has a floor rather than what the number
+  value goes. `car_horn_time(road) >= required_horn_time(road)` fails when somebody shortens the
+  horn below what is fair, because it encodes *why* the number has a floor rather than what the number
   is: it says **"you broke the thing the number was for"**, never **"you changed a number"**.
 
   Three that look prunable and are not: a **guard that a sweep was not vacuous** (`"there were cells
@@ -213,7 +213,7 @@ the real build nor the step that read it off survives into the pull request.
   game shows** (inbox #1095 in curly-rabbit). It stays only when both hold: the information cannot
   be had another way, and the test needs it to confirm the behavior; such a case may hint that its
   module's design is suboptimal. Its line goes in a kept group of `tools/test_only_members.txt` with
-  the reason (the fairness helpers `Tuning.required_horn_time`, `required_horn_sight` and
+  the reason (the fairness helpers `Tuning.required_horn_time` and
   `sleepiness_gain_calm` are there, since the relationship tests above rest on them). The rule also
   reaches a var, a signal or a constant with no use anywhere under `src/`,
   a constant nothing reads being the same dead weight.
@@ -269,8 +269,10 @@ the kind is, what it holds, what to write instead and one example in the tree.
   each is made by running the code and keeping what came out, so it passes on the code that made it,
   fails on every change to that code or to anything the code reads, and is cured by recording again,
   which no reader can tell from a defect hidden; a restatement doubles the work of a change
-  (PLAYTEST-67). It says nothing about what the output is for. (The route rig's recorded walk is not decided here:
-  what replaces it waits on the player's answer.) **Write the property the recording
+  (PLAYTEST-67). It says nothing about what the output is for. (The route rig's recorded walk stays, the one
+  recording kept by the player's choice: it is the only suite that notices a change in where events are placed, so it
+  is re-recorded when placement changes on purpose until another suite notices that, and a walk run only now and
+  then is no substitute, since it would be forgotten and never run; inbox #2491 in mossy-lark.) **Write the property the recording
   stood in for**: for a log, the lines the module under test writes for each event it handles and
   their order, leaving every other module's lines to its own suite; for a seed, the hand-drawn map
   built to the case, since a case that needs a seed to come out right is a case to mock ("Which map
@@ -375,8 +377,8 @@ words, and hold until the player corrects them. The citation is the player's wor
   relationship the reason names, a reference copy stays where the module has no path without the
   optimization, an outside literal stays as written text, and an approved number stays as the
   behavior the player approved, read from the player's words that tests only restating numbers in
-  tables can be removed (PLAYTEST-67). What the section leaves to the player, asked on the board with
-  the pull request: what replaces the route rig's recorded walk.
+  tables can be removed (PLAYTEST-67). The route rig's recorded walk, which stays, is the player's
+  choice and no proposal (inbox #2491 in mossy-lark).
 - **A hand-in stays public, in a kept group**, a clock with a wall-clock default only tests replace
   included, open to the player's overturn: read strictly, the seam rule would rule those setters
   out and replace them with real time and short waits (minty-lemur #794; inbox #1095 in

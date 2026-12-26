@@ -36,10 +36,13 @@ var _kind := Kind.NONE
 ## Route length for `ALONG_STREET`, in tiles, at most: a route a unit draws is also bounded by its
 ## location's run (`Location.run()`, inbox #1460 in silky-lemur: such as the far side of the
 ## junction box at its street's end, the box itself for a row drawn in a box, or a square's lot), so
-## a long row always stops sooner there. A short beat (the shouting man, the chatting mother, 8
-## tiles) keeps its length only where the run's edge is that far off: one drawn in a junction box is
-## at most 5 tiles, and one on the last two tiles of a street before the box it heads for is 6 or 7.
+## a long row always stops sooner there. A short beat (the shouting man, the chatting mother, a block's side)
+## keeps its length only where the run's edge is that far off: one drawn in a junction box is
+## at most 5 tiles, and one on the last tiles of a street before the box it heads for is cut at the box's far side.
 var _tiles := DEFAULT_TILES
+
+## The same on a street running up the screen, whose blocks may be deeper than they are wide.
+var _tiles_up := DEFAULT_TILES
 
 ## **Walks its route and turns round at the ends, for ever.**
 ##
@@ -67,15 +70,6 @@ var _paces := false
 ## exclamation mark over her reads that as a closing speed).
 var _parks := false
 
-## **Seconds it stands still to look at her, once, and walks on** (`stopping_to_look()`): 0 for a row
-## that never stops. Its field goes on while it stands, so a stop is time given to her, not a quieter
-## street. The stop is one setting with `_looks_from_share`, which says when it begins.
-var _looks_for := 0.0
-
-## **How much of its drawn box is in her view when the stop begins**, above 0 and at most 1; 0 for a
-## row that never stops.
-var _looks_from_share := 0.0
-
 ## A row that stays where it is placed.
 static func none() -> RouteSpec:
 	return RouteSpec.new()
@@ -89,10 +83,16 @@ static func at(speed: float, kind := Kind.NONE) -> RouteSpec:
 	spec._kind = kind
 	return spec
 
-## The same route at most `tiles` tiles long (`ALONG_STREET`).
+## The same route at most `count` tiles long (`ALONG_STREET`), whichever way its street runs.
 func up_to_tiles(count: int) -> RouteSpec:
+	return up_to_a_side_of(Vector2i(count, count))
+
+## The same route at most as long as the side of `block` its street runs along: its width on a street running
+## across the screen, its depth on one running up.
+func up_to_a_side_of(block: Vector2i) -> RouteSpec:
 	var spec := _copy()
-	spec._tiles = count
+	spec._tiles = block.x
+	spec._tiles_up = block.y
 	return spec
 
 ## The same route walked as a beat: to and fro, for ever.
@@ -109,18 +109,6 @@ func parking_where_it_arrives() -> RouteSpec:
 	spec._parks = true
 	return spec
 
-## **The same route, stood still for `seconds` the first time `share` of the thing that walks it is in
-## her view**, and then walked on: a refinement that returns a copy, as `pacing()` and
-## `parking_where_it_arrives()` do. The two numbers are one setting.
-func stopping_to_look(seconds: float, share: float) -> RouteSpec:
-	assert(_moves, "a row that never moves has no walk to stop")
-	assert(seconds > 0.0, "a stop is a stretch of time")
-	assert(share > 0.0 and share <= 1.0, "a stop begins when some of it, and at most all of it, is in view")
-	var spec := _copy()
-	spec._looks_for = seconds
-	spec._looks_from_share = share
-	return spec
-
 ## Whether it moves along a route of its own.
 func moves() -> bool:
 	return _moves
@@ -133,9 +121,9 @@ func speed() -> float:
 func kind() -> Kind:
 	return _kind
 
-## The most tiles a route along its street runs.
-func tiles() -> int:
-	return _tiles
+## The most tiles a route runs along its street, one running up the screen or one across it.
+func tiles(running_up: bool) -> int:
+	return _tiles_up if running_up else _tiles
 
 ## Whether it walks its route to and fro rather than once.
 func paces_a_beat() -> bool:
@@ -145,23 +133,13 @@ func paces_a_beat() -> bool:
 func parks_where_it_arrives() -> bool:
 	return _parks
 
-## Seconds it stands still to look at her the first time `looks_from_share()` of it is in her view, or 0
-## for a route that never stops.
-func looks_for() -> float:
-	return _looks_for
-
-## How much of its drawn box is in her view when its stop begins, or 0 for a route that never stops.
-func looks_from_share() -> float:
-	return _looks_from_share
-
 func _copy() -> RouteSpec:
 	var spec := RouteSpec.new()
 	spec._moves = _moves
 	spec._speed = _speed
 	spec._kind = _kind
 	spec._tiles = _tiles
+	spec._tiles_up = _tiles_up
 	spec._paces = _paces
 	spec._parks = _parks
-	spec._looks_for = _looks_for
-	spec._looks_from_share = _looks_from_share
 	return spec

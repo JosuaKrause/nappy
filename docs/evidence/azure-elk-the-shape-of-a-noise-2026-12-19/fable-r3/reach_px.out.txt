@@ -1,0 +1,14 @@
+reach | furthest (along a street) | most in any direction | bound = reach/share
+the cat: 120 | 150.0 | 150.0 | 150.0
+the man who shouts: 210 | 262.5 | 262.5 | 262.5
+a reach of 256: 256 | 320.0 | 320.0 | 320.0
+the protest: 269 | 333.0 | 336.2 | 336.2
+the convoy: 300 | 364.0 | 375.0 | 375.0
+the night raid: 330 | 394.0 | 412.5 | 412.5
+the firefight's mark, from its middle: 374 | 438.0 | 464.5 | 467.5
+the firefight's field: 380 | 444.0 | 470.5 | 475.0
+
+point 1, at a share of 1.0
+the dog walker: disc 105.0, the field ahead of him 105/(1-e) = 112.2
+the patrol car: disc 185 + its body's reach; the field behind it 185/(1+e) = 161.1
+the firefight: disc 374 from its middle; the field 374 from a spine of half-length 6 = 380 along its body

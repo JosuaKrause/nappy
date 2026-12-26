@@ -3,9 +3,10 @@ extends Node
 ## The posters on the city's walls: where they can go, what goes up each dawn, what a crew pastes
 ## while she watches, and the sheet she tears down by pushing against it.
 ##
-## **Only blank ground-floor wall carries a poster**, one row to a wall — `Building.
-## blank_ground_floor_cells()`, never a window, a door, a storefront, a portico, a fire escape's
-## column or her own home block (M185, a ground floor is blank wall or shops). A front is the south
+## **A poster hangs where `Building.sheet_places()` has a place for one**, in one row ("why do you want two rows of
+## posters? that looks wrong", inbox #2663 in silky-bison): side by side on the bare brick between windows and doors, on
+## a shop's shutter or its boards, on an open shop's glass, and over the boards of a house's window or door that is
+## boarded up, never on a window with glass, bars or a cage in sight or a door in use and never on her own home block. A front is the south
 ## face of a lot, the only face the city draws, so every poster faces an east-west street and is
 ## pasted and torn from the sidewalk tile directly in front of it. That tile is what names a cell
 ## everywhere: `PosterState` keys by it, a crew is sited on it, she pushes from it.
@@ -23,14 +24,23 @@ extends Node
 ##   of the walls from the day's own `posters` stream, so some are already up that first morning
 ##   and each day's walls add to the last. What kind goes up, and how much of a wall, follows the
 ##   progression in the poster paragraph of `docs/CITY.md` (`KIND_FIRST_DAY`, `KIND_WEIGHTS`, `_sheets_for()`).
-## - **A crew on her way.** `poster_crew` is sited on her walk, in front of a blank cell
+## - **A crew on her way.** `poster_crew` is sited on her walk, in front of such a place
 ##   (`WalkSiting`, `fronts()`), and pastes its wall a sheet at a time while it is in
 ##   her view — see `_work_the_crews()`.
-## - **Pasting over.** A new sheet on an old one covers it exactly most of the time and shows it
-##   beneath, offset enough to read, the rest (`OVERPASTE_SHARE`).
+## - **Pasting over.** A new sheet on an old one covers it exactly most of the time and keeps it
+##   beneath, offset enough to read, the rest (`OVERPASTE_SHARE`); the front shows the older one only where
+##   both have room (`Building._paste()`).
 ##
 ## What takes one down is her, and nothing else: **pushing against the wall** — see
 ## `_push_to_tear()`. A torn sheet stays torn until a crew or a dawn pastes that wall again.
+##
+## **The resistance's tags are worn on the same cells** (`wear()`, `Graffiti`): this hands each
+## front the tags that stand on its cells with its sheets, and says whether each lies over its
+## sheet or beneath it, by one rule of paint and paper. The paint lies over bare wall and over a
+## sheet that is whole and hung at dawn, and beneath a sheet that is torn or a crew pasted today:
+## sprayed in the night, it is over what the night found on the wall, and a sheet pasted since or
+## torn since shows the wall behind. A tag pastes nothing and tears nothing, and the policeman a
+## tear may bring minds the tearing, not the paint.
 
 ## The first day any poster is on a wall — the first day `poster_crew` is in the catalogue.
 const FIRST_DAY := 4
@@ -58,13 +68,12 @@ const KIND_WEIGHTS := [
 ## them. Denser towards the end, and weighted to "the streets she uses most" — which are the day's
 ## own routes, the one reading of that a morning can make. A front faces an east-west street and
 ## the main road runs north-south, so act IV's "most walls on a main street" is read as the routes
-## too. Raised after a playtest ("on the first day with posters it's very hard to find one --
-## increase the probability throughout"): measured along the routes she walks (`tests/probes/
-## merry_elk_poster_density.gd`), a sheet is in view along at least 45% of the way, pooled over
-## the routes, on the first poster day (one route can pass as few as one sheet); the probe prints
-## that figure for every city it reads, and no test holds it. Taste, open to overturn.
-const DAWN_SHARE_ON_ROUTES := [0.0, 0.55, 0.65, 0.80]
-const DAWN_SHARE_OFF_ROUTES := [0.0, 0.30, 0.35, 0.40]
+## too. How many sheets that puts in her view `tests/probes/merry_elk_poster_density.gd` prints, and no test holds a
+## number: the player's wish that "the poster density should be higher" (inbox #563 in busy-quail) is withdrawn for these
+## houses, it "obviously doesn't apply anymore since the fundamentals have changed" (inbox #2664 in silky-bison). Taste, open to
+## overturn.
+const DAWN_SHARE_ON_ROUTES := [0.0, 0.65, 0.90, 0.95]
+const DAWN_SHARE_OFF_ROUTES := [0.0, 0.40, 0.65, 0.70]
 ## Extra share of the walls the first morning of each act beyond the first works, on top of the
 ## above: day 4 is the city's first posters ("some are already up that first morning"), day 8 the
 ## uniform sheets going up edge to edge, day 12 the wanted notice. On the routes and off them alike.
@@ -102,6 +111,12 @@ const PRESS_REACH := Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS + 4.0
 const TEAR_PRE_BAG: Array[bool] = [false]
 const TEAR_BAG: Array[bool] = [true, false, false, false, false, false, false, false, false, false]
 
+## How many tiles round a wall's own tile hold no alley ground for a tag to stand there
+## (`cells_for_tags()`): the 7 by 7 round it. An alley's ground, a courtyard's passage included, is
+## where the chalk mark tells a task, and the chalk stays the one sign of the resistance at an
+## alley's mouth, so a tag never reads as a second way to find one.
+const GRAFFITI_ALLEY_CLEARANCE := 3
+
 ## The events, whose poster crews paste and whose pursuer a tear sends, handed over once they stand
 ## (`watch_events()`), after `setup()`.
 var _events: EventManager
@@ -109,11 +124,14 @@ var _map: CityMap
 ## Where the walls write their own account for the run log — a crew pasting, a sheet torn and the
 ## marble it draws; the run's, handed in before `setup()` (`equip()`).
 var trace := RunTrace.new()
-## One entry per front with a blank cell: `{"building": Building, "cols": Array[int],
-## "tiles": Array[Vector2i]}`, the cells in column order, west to east.
+## One entry per front with a place for a sheet: `{"building": Building, "cols": Array[int],
+## "tiles": Array[Vector2i], "signs": Array[bool], "glass": Array[bool]}`,
+## the cells in column order, west to east, with whether a sign may go on each and whether it is an open shop's glass.
 var _walls: Array[Dictionary] = []
 ## Front tile -> `Vector2i(wall index, cell index)`.
 var _by_tile: Dictionary = {}
+## The city's buildings, asked each dawn where a sheet may hang on them.
+var _buildings: Array[Building] = []
 var _day := 0
 ## Whether a day is being played, rather than the escape or nothing at all. Crews and tears only
 ## run inside one.
@@ -140,24 +158,38 @@ var _sliding := false
 var _run: RunState = null
 ## What is on the walls: the run's `PosterState`, taken off the run by `setup()`.
 var posters: PosterState = null
-## The torn pictures the fronts draw their sheets through, handed in before `setup()` (`equip()`) and
-## on to every front (`Building.use_poster_art()`).
-var _art := PosterArt.new()
-## The baked atlas pages the city draws from (`AtlasLibrary`), handed in (`equip()`) before
-## `setup()`: the torn sheets are composed from its `buildings` page.
-var atlas: AtlasLibrary = null
 
-## Hands the walls what they write to, what they take art from and what they draw from, before
-## `setup()`. See `trace`, `_art` and `atlas`.
-func equip(sink: RunTrace, poster_art: PosterArt, library: AtlasLibrary) -> void:
+## Hands the walls the run log they write to, before `setup()`.
+func equip(sink: RunTrace) -> void:
 	trace = sink
-	_art = poster_art
-	atlas = library
 
 ## The bag the run's tears draw from, rebuilt from `PosterState.tears_made()` whenever it disagrees with
 ## the run — a save loaded, a lost day given back, a new run. See `_the_bag()`.
 var _bag: MarbleBag = null
 var _bag_seed := 0
+
+## The resistance's tags the walls wear, handed in by `wear()`; none until then. Kept here because
+## the city's signal that counts it holds only a callable, which keeps no `RefCounted` alive.
+var _graffiti := Graffiti.none()
+## The front tiles a large garbage heap comes to stand on in the run, as a set (`leave_bare()`).
+var _behind_heaps := {}
+## The cells a crew pasted since the day was dressed, front tile -> true: a tag lies beneath a
+## sheet pasted today (see the class's rule of paint and paper). Emptied each dawn.
+var _pasted_today: Dictionary = {}
+
+## Hands the walls the resistance's tags they wear (`Graffiti`), counted at each dawn before the
+## walls are dressed (`SimulationBuilder`). **What it hands decides the pasting as well as the
+## tags**: the dawn leaves the wall places free of a first sheet (`Graffiti.keeps_bare()`), so it
+## comes before the first `dress_for()`.
+func wear(graffiti: Graffiti) -> void:
+	_graffiti = graffiti
+
+## Has no dawn hang a first sheet before `tiles`, where a large garbage heap comes to lean on the wall
+## (`CityDressing.before_a_large_heap()`): she could not get to the sheet behind it. Before the first `dress_for()`, as `wear()`.
+func leave_bare(tiles: Array[Vector2i]) -> void:
+	_behind_heaps.clear()
+	for tile in tiles:
+		_behind_heaps[tile] = true
 
 ## The events the crews are read from and a tear's pursuer is sent through.
 func watch_events(events: EventManager) -> void:
@@ -176,13 +208,21 @@ func use_player(player: Stroller) -> void:
 ## against today's route tree where the walk pastes (`_start_day()`), and only shown where it does
 ## not (`show_only()`, the escape's city).
 func dress_for(day: int, spec: DaySpec) -> void:
+	_pasted_today.clear()
+	_day = day
+	_read_the_places()
 	if spec.pastes_the_posters():
 		_start_day(day, _streets.route_tree())
 	else:
 		show_only()
+	var standing := _graffiti.standing()
+	# How many, because nothing else records it: the count is the dawn's, and a tag is drawn, never
+	# met, so no other line names one.
+	if standing > 0:
+		trace.note("scar", "%d tags of the resistance stand" % standing)
 
-## Reads every building's blank ground-floor cells. Called once by whoever stands the city's
-## simulation (`SimulationBuilder`), the buildings being fixed for the run; `streets` are today's,
+## Hands over the city's buildings and reads where a sheet may hang on each. Called once by whoever stands the
+## city's simulation (`SimulationBuilder`), the buildings being fixed for the run; `streets` are today's,
 ## whose route tree a dawn's pasting reads (`dress_for()`).
 func setup(buildings: Array[Building], map: CityMap, run: RunState,
 		streets: DayStreets) -> void:
@@ -190,34 +230,35 @@ func setup(buildings: Array[Building], map: CityMap, run: RunState,
 	_run = run
 	posters = run.posters()
 	_map = map
+	_buildings = buildings
+	_read_the_places()
+
+## Reads every place a sheet may hang today, each dawn before anything is pasted: a shop that shut or was boarded
+## up overnight has its places before its door and no longer on its glass (`Building.sheet_places()`). A sheet
+## whose place is gone went with it: it is drawn nowhere and cannot be torn.
+func _read_the_places() -> void:
 	_walls.clear()
 	_by_tile.clear()
-	for building in buildings:
+	for building in _buildings:
 		var cols: Array[int] = []
 		var tiles: Array[Vector2i] = []
-		for rect in building.blank_ground_floor_cells():
-			var col := roundi((rect.position.x + building.columns() * Building.TILE * 0.5)
-					/ Building.TILE)
-			var front := map.world_to_tile(building.global_position
-					+ Vector2(rect.get_center().x, Building.TILE * 0.5))
-			if not _is_a_front(map, front):
+		var signs: Array[bool] = []
+		var glass: Array[bool] = []
+		for place in building.sheet_places():
+			var col := place.column()
+			var front := CityFronts.front_tile(_map, building, place)
+			# Over a street a park took in, a tile is wider than a column, and two places can lie before one tile.
+			if not CityFronts.is_a_front(_map, front) or tiles.has(front):
 				continue
 			cols.append(col)
 			tiles.append(front)
+			signs.append(place.takes_a_sign())
+			glass.append(place.ground() == CityKit.Ground.GLASS)
 		if cols.is_empty():
 			continue
 		for i in tiles.size():
 			_by_tile[tiles[i]] = Vector2i(_walls.size(), i)
-		building.use_poster_art(_art)
-		_walls.append({"building": building, "cols": cols, "tiles": tiles})
-	_art.prepare(atlas)
-
-## Whether `tile` is the sidewalk directly in front of a building's front: the frontage lane of an
-## east-west street's north sidewalk, with the building's lot just north of it. A lot's south edge
-## can face an alley, a park or a courtyard instead, and nobody pastes or tears from there.
-static func _is_a_front(map: CityMap, tile: Vector2i) -> bool:
-	return map.pavement_inward(tile) == Vector2i.UP \
-			and map.tile_at(tile + Vector2i.UP) == GameEnums.TileType.BUILDING
+		_walls.append({"building": building, "cols": cols, "tiles": tiles, "signs": signs, "glass": glass})
 
 ## Every front tile a crew may stand on to paste, as a set — what `SitedGround`
 ## narrows `poster_crew`'s ground to.
@@ -227,13 +268,35 @@ func fronts() -> Dictionary:
 		found[tile] = true
 	return found
 
+## **The cells a tag of the resistance may stand on**, each named by its front tile, read once when
+## the city is stood (`SimulationBuilder`, for `GraffitiPlaces`): the places of a sheet that have room for a sign
+## (`Building.SheetPlace.takes_a_sign()`), on bare brick and on a shop, with no alley ground within
+## `GRAFFITI_ALLEY_CLEARANCE` tiles of the wall's own tile.
+func cells_for_tags() -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for wall in _walls:
+		var signs: Array[bool] = wall["signs"]
+		var tiles: Array[Vector2i] = wall["tiles"]
+		for i in tiles.size():
+			if signs[i] and _clear_of_alleys(tiles[i] + Vector2i.UP):
+				found.append(tiles[i])
+	return found
+
+## Whether no tile within `GRAFFITI_ALLEY_CLEARANCE` of `wall_tile`, across or down, is alley ground.
+func _clear_of_alleys(wall_tile: Vector2i) -> bool:
+	var reach := GRAFFITI_ALLEY_CLEARANCE
+	for dy in range(-reach, reach + 1):
+		for dx in range(-reach, reach + 1):
+			if _map.tile_at(wall_tile + Vector2i(dx, dy)) == GameEnums.TileType.ALLEY:
+				return false
+	return true
+
 ## Today's walls. Pastes every dawn from `FIRST_DAY` up to `day` not yet pasted — one on an
 ## ordinary morning, all of them on a run started later under `--day`. `tree` is the day's route
 ## tree, what "the streets she uses most" is read against. Called on the city's word that the day
 ## is dressed (`dress_for()`), after the day's closures, which is after
 ## `RunState.calendar().begin_day()` photographed the walls, so a retry pastes the same dawn again.
 func _start_day(day: int, tree: RouteTree) -> void:
-	_day = day
 	_day_running = true
 	_jobs.clear()
 	_pressed_for = 0.0
@@ -253,8 +316,9 @@ func show_only() -> void:
 	refresh()
 
 ## Hands every front the cells it draws, and whether the neighbor was taken, which its wanted notices
-## are drawn by. Asked here, at each dawn and each tear, because a front holds no run; the answer
-## moves only with the calendar, so what a front was last handed is today's.
+## are drawn by, and the tags that stand on its cells, over or beneath the paper. Asked here, at each
+## dawn, each crew's sheet and each tear, because a front holds no run; the answer moves only with
+## the calendar, so what a front was last handed is today's.
 func refresh() -> void:
 	for i in _walls.size():
 		_refresh_wall(i)
@@ -264,12 +328,24 @@ func _refresh_wall(index: int) -> void:
 	var state := posters
 	var taken := _run.neighbor_was_taken()
 	var cells := {}
+	var over := {}
+	var under := {}
 	for i in (wall["tiles"] as Array).size():
 		var tile: Vector2i = wall["tiles"][i]
-		if state.has_sheet(tile):
-			cells[wall["cols"][i]] = state.sheet_at(tile)
+		var col: int = wall["cols"][i]
+		var hangs := state.has_sheet(tile)
+		if hangs:
+			cells[col] = state.sheet_at(tile)
+		var tag := _graffiti.tag_at(tile)
+		if tag == null:
+			continue
+		if hangs and (state.is_torn(tile) or _pasted_today.has(tile)):
+			under[col] = tag
+		else:
+			over[col] = tag
 	var building := wall["building"] as Building
 	building.hand_over_posters(cells, taken)
+	building.hand_over_graffiti(over, under)
 
 # ------------------------------------------------------------------- dawn ---
 
@@ -293,13 +369,22 @@ func _paste_the_dawn(day: int, corridor: Corridor) -> void:
 		# retry and a save paste the same dawn because the burnt set is the same.
 		var roll := rng.randf()
 		var kind := _kind_for(day, rng)
-		if roll >= share or building.is_burnt():
+		if building.is_burnt():
+			continue
+		# A tag on glass is painted on the sheet before it, so the first dawn hangs one there whatever the roll: like
+		# the walls it keeps bare, this reads the run's list and never how many tags stand.
+		for i_cell in (wall["tiles"] as Array).size():
+			var tile: Vector2i = wall["tiles"][i_cell]
+			if wall["glass"][i_cell] and _graffiti.has_a_place_at(tile) and not posters.has_sheet(tile):
+				_paste_one(tile, kind, rng)
+		if roll >= share:
 			continue
 		var tiles: Array = wall["tiles"]
 		var count := _sheets_for(kind, act, tiles.size(), rng)
 		var start := rng.randi_range(0, tiles.size() - count)
 		for c in range(start, start + count):
-			_paste_one(tiles[c], kind, rng)
+			_paste_one(tiles[c], kind, rng, not _behind_heaps.has(tiles[c]) \
+					and (wall["glass"][c] or not _graffiti.keeps_bare(tiles[c])))
 		# A wall worked again is worked whole: its torn sheets go under the new paste as well.
 		for tile: Vector2i in tiles:
 			if posters.is_torn(tile):
@@ -342,9 +427,17 @@ static func _sheets_for(kind: int, act: int, cells: int, rng: RandomNumberGenera
 ## Pastes `kind` on one cell, over whatever is there: exactly, most of the time, and offset so the
 ## older sheet shows the rest — never a sheet over the same kind offset, which would read as one
 ## poster drawn twice. Always consumes two values.
-func _paste_one(tile: Vector2i, kind: int, rng: RandomNumberGenerator) -> void:
+##
+## `may_hang_the_first` is false for the dawn's pasting of a wall place of the resistance's tags
+## (`Graffiti.keeps_bare()`) and of a wall a garbage heap comes to lean on (`leave_bare()`): the two values are still taken, so no later roll moves, and the cell
+## is left alone where no sheet hangs on it. A sheet already there is pasted over as on any cell,
+## and a crew's call is never refused.
+func _paste_one(tile: Vector2i, kind: int, rng: RandomNumberGenerator,
+		may_hang_the_first := true) -> void:
 	var offset_roll := rng.randf()
 	var side := 1 if rng.randf() < 0.5 else -1
+	if not may_hang_the_first and not posters.has_sheet(tile):
+		return
 	var state := posters
 	var old := state.sheet_at(tile)
 	var offset := offset_roll < OVERPASTE_SHARE and not old.is_empty() \
@@ -388,6 +481,8 @@ func _work_the_crews(delta: float) -> void:
 		job["next_in"] = PASTE_EVERY
 		var cell: Vector2i = queue.pop_front()
 		_paste_one(cell, int(job["kind"]), job["rng"])
+		# Before the wall is handed over: a sheet pasted while she watches covers the paint.
+		_pasted_today[cell] = true
 		job["pasted"] = int(job["pasted"]) + 1
 		_refresh_wall(_by_tile[tile].x)
 		# Where and what, because nothing else records it: the crew was sited on her walk, and
@@ -400,7 +495,8 @@ func _work_the_crews(delta: float) -> void:
 			trace.note("scar", "the poster crew at %s has pasted its wall: %d %s sheets"
 					% [RunTrace.tile(tile), int(job["pasted"]), what])
 
-## A crew's work: which kind it carries and which cells, in the order it pastes them.
+## A crew's work: which kind it carries and which cells, in the order it pastes them: none but its own that a solid body
+## stands before, since she could not get to the sheet.
 func _job_for(tile: Vector2i) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d:%d:%d:%d:poster-crew" % [_run.header().run_seed(), _day, tile.x, tile.y])
@@ -411,12 +507,12 @@ func _job_for(tile: Vector2i) -> Dictionary:
 	var queue: Array[Vector2i] = []
 	for step in tiles.size() * 2:
 		var index := at.y + ((step + 1) >> 1) * (1 if step % 2 == 1 else -1)
-		if index < 0 or index >= tiles.size() or queue.has(tiles[index]):
+		if index < 0 or index >= tiles.size() or queue.has(tiles[index]) or (index != at.y and _map.is_obstructed(tiles[index])):
 			continue
 		if queue.size() < count:
 			queue.append(tiles[index])
 	for other: Vector2i in tiles:
-		if posters.is_torn(other) and not queue.has(other):
+		if posters.is_torn(other) and not queue.has(other) and not _map.is_obstructed(other):
 			queue.append(other)
 	return {"queue": queue, "kind": kind, "next_in": FIRST_PASTE_AFTER, "pasted": 0,
 			"total": queue.size(), "rng": rng}
@@ -444,7 +540,7 @@ func _push_to_tear(delta: float, at: Vector2, steering: Vector2) -> void:
 		# A door, a portico or a fire escape's column is part of the building's front but carries
 		# no sheet: a push held across it goes on (crossing one takes under 0.4s, and starting the
 		# count again there would let the next sheet escape). Only leaving the front ends it.
-		if _is_a_front(_map, tile) and _presses_into_the_front(tile, at, steering):
+		if CityFronts.is_a_front(_map, tile) and _presses_into_the_front(tile, at, steering):
 			return
 		_pressed_for = 0.0
 		_sliding = false

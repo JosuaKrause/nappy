@@ -34,6 +34,7 @@ func run(t: TestRunner) -> void:
 	_test_neither_is_ever_the_schedulers(t)
 	await _test_day_8_is_a_policeman_and_day_9_a_guardsman(t)
 	await _test_a_pursuit_marble_sends_him_at_once_from_off_screen_already_chasing(t)
+	await _test_no_pursuer_comes_from_behind_something_shut(t)
 	await _test_a_second_marble_while_he_is_after_her_sends_nobody(t)
 	await _test_a_tear_and_its_pursuer_move_nothing_the_day_draws(t)
 	_test_walking_away_is_caught_before_the_cap_and_running_shakes_him_off(t)
@@ -74,13 +75,27 @@ func _city_with_her(t: TestRunner, day: int) -> Array:
 	her.global_position = _a_sidewalk(map)
 	return [city, her]
 
-## The centre of a sidewalk tile on an east-west street, well inside the map and off the home block.
+## How far along her street from her the home block is nowhere beside it (`_a_sidewalk()`), in tiles.
+const _AWAY_FROM_HOME := 6
+
+## Whether no tile within `_AWAY_FROM_HOME` along the row of `tile`, nor on the rows either side of it, is on
+## the home block.
+static func _away_from_home(map: CityMap, tile: Vector2i) -> bool:
+	for dx in range(-_AWAY_FROM_HOME, _AWAY_FROM_HOME + 1):
+		for dy in range(-1, 2):
+			if map.is_on_home_block(tile + Vector2i(dx, dy)):
+				return false
+	return true
+
+## The centre of a sidewalk tile on an east-west street, well inside the map and off the home block,
+## with the home block nowhere beside it for `_AWAY_FROM_HOME` tiles along the street either way, so
+## nothing a case stands along from her stands at the home's door.
 func _a_sidewalk(map: CityMap) -> Vector2:
 	var middle := map.size_in_tiles() / 2
 	for radius in range(0, 40):
 		for dx in range(-radius, radius + 1):
 			var tile := middle + Vector2i(dx, radius)
-			if map.tile_at(tile) == GameEnums.TileType.SIDEWALK and not map.is_on_home_block(tile) \
+			if map.tile_at(tile) == GameEnums.TileType.SIDEWALK and _away_from_home(map, tile) \
 					and map.pavement_inward(tile).y != 0:
 				return map.tile_to_world(tile)
 	return map.tile_to_world(middle)
@@ -141,8 +156,8 @@ func _ticks_in_a_second() -> int:
 
 # ------------------------------------------------------------------ the rows ---
 
-## Every number of each is the task robber's (`robber_giving_chase`): his field, his 130px/s, his
-## 26px catch and 116px lunge, the dog's half-second badge, no telegraph, the 30s cap — and his
+## Every number of each is the task robber's (`robber_giving_chase`): his field, his 175.5px/s, his
+## 26px catch and 143px lunge, the dog's half-second badge, no telegraph, the 30s cap — and his
 ## catch that ends the day. Only the picture and the id are their own.
 func _test_the_two_rows_are_the_task_robbers_chase_in_a_uniform(t: TestRunner) -> void:
 	var robber := Shipped.rows().by_id("robber_giving_chase")
@@ -203,6 +218,24 @@ func _test_day_8_is_a_policeman_and_day_9_a_guardsman(t: TestRunner) -> void:
 		_done(city, her)
 
 # --------------------------------------------------------------- at once ---
+
+## A pursuit marble drawn with something shut all round her: no badge and nobody, and once it is open and she has walked a
+## tile, the badge, since he is owed.
+func _test_no_pursuer_comes_from_behind_something_shut(t: TestRunner) -> void:
+	var rig := _city_with_her(t, 6)
+	var city: City = rig[0]
+	var her: Node2D = rig[1]
+	var events := RunCity.events(city)
+	RingedIn.shut(city.map(), her.global_position)
+	events.send_a_pursuer()
+	t.check(events.pending_warnings().is_empty() and _the_pursuer_sent(city) == null,
+			"with every way to her shut, no badge goes up and nobody is sent")
+	RingedIn.open(city.map())
+	her.global_position += Vector2(0.0, Tuning.TILE_SIZE * 1.5)
+	await PhysicsTicks.pass_ticks_faster(t, _ticks_in_a_second() * 3, PhysicsTicks.FASTER, func(_ticks: int) -> bool:
+		return not events.pending_warnings().is_empty(), _scale())
+	t.check(events.pending_warnings().size() == 1, "opened, he is still owed and his badge goes up")
+	_done(city, her)
 
 ## **At once, from off screen, already chasing**: the badge is up the moment the marble is drawn,
 ## with her standing still at the wall — no wait for a heading or a street — and nothing in the
@@ -611,6 +644,8 @@ func _test_an_investigating_car_stops_on_its_road_and_a_policeman_gets_out(t: Te
 		var car_moved := 0.0
 		var turned_round := false
 		var drove_on := 0.0
+		var called_while_driving := 0
+		var not_called_while_out := 0
 		var struck := [""]
 		var on_struck := func(id: String) -> void: struck[0] = id
 		EventBus.hard_fail_triggered.connect(on_struck)
@@ -633,7 +668,7 @@ func _test_an_investigating_car_stops_on_its_road_and_a_policeman_gets_out(t: Te
 				t.check(events.pending_warnings().is_empty(),
 						"day %d: he gets out with no off-screen badge" % day)
 				var reach := door.distance_to(car.global_position)
-				t.check(reach <= car.ground_shape().rounding_radius() + officer.ground_shape().reach() + 2.0,
+				t.check(reach <= car.vehicle_ground().half_extents(car.facing_now()).y + officer.ground_shape().reach() + 2.0,
 						"day %d: at the car's door (%.0fpx from its middle)" % [day, reach])
 			if officer and is_instance_valid(officer):
 				if stopped_her_at == INF and officer.has_stopped_her():
@@ -643,8 +678,12 @@ func _test_an_investigating_car_stops_on_its_road_and_a_policeman_gets_out(t: Te
 				var out := officer != null and is_instance_valid(officer) and not officer.is_gone()
 				if out:
 					car_moved = maxf(car_moved, car.global_position.distance_to(stopped_at))
+					not_called_while_out += 0 if car.is_on_a_call() else 1
 				else:
 					drove_on = car.global_position.x - stopped_at.x
+			if stopped_at == Vector2.INF or drove_on > 0.0:
+				# The one frame it stops on may come before the frame its man is out.
+				called_while_driving += 1 if car.is_on_a_call() and car.covered_in_the_last_tick() > 0.0 else 0
 		EventBus.hard_fail_triggered.disconnect(on_struck)
 		var expected := "guardsman_giving_chase" if day >= 9 else "policeman_giving_chase"
 		t.check(off_its_lane < 0.01, "day %d: the car kept to its lane (%.2fpx off it)"
@@ -656,6 +695,9 @@ func _test_an_investigating_car_stops_on_its_road_and_a_policeman_gets_out(t: Te
 		t.check(officer != null and is_instance_valid(officer) and officer.row_id() == expected,
 				"day %d: and %s got out" % [day, expected])
 		t.check(car_moved < 0.01, "day %d: the car stood while he was out" % day)
+		t.check(not_called_while_out == 0 and called_while_driving == 0,
+				"day %d: it is on a call while he is out and on none as it drives (%d ticks out without, %d driving with)"
+				% [day, not_called_while_out, called_while_driving])
 		var named_by_its_row := told.filter(func(line: String) -> bool:
 			return line.begins_with("ahead police_patrol stops at ") and line.ends_with("and a %s gets out"
 					% Shipped.rows().on_foot_on(DaySpec.for_day(day)).noun_for(1)))
@@ -695,14 +737,13 @@ func _test_the_whole_encounter_from_calm_costs_what_its_lane_gives(t: TestRunner
 	var hot := Shipped.rows().heated(Shipped.rows().by_id("police_patrol"),
 			Tuning.RESISTANCE_GOAL)
 	var map := StreetMap.full()
-	var from := map.tile_to_world(LANE_FROM)
-	var route := PackedVector2Array([from, from + Vector2(LANE_LENGTH, 0.0)])
+	var route := PackedVector2Array([map.tile_to_world(LANE_FROM), map.tile_to_world(LANE_TO)])
 	for day: int in [8, 9]:
-		var rig := _manager_with_her(t, map, day, HER_BESIDE_THE_LANE)
+		var rig := _manager_with_her(t, map, day, _her_beside_the_lane())
 		var events: EventManager = rig[0]
 		var her: Node2D = rig[1]
 		var man := Shipped.rows().man_out_of(Shipped.investigating_patrol(), DaySpec.for_day(day))
-		var gives := _what_the_lane_gives(hot, man, route, HER_BESIDE_THE_LANE)
+		var gives := _what_the_lane_gives(hot, man, route, _her_beside_the_lane())
 		var played := await _the_whole_encounter(t, events, her, hot, route)
 		var landed: float = played["landed"]
 		t.check(landed >= 0.0, "day %d: the car stopped for her, the man got out and was done, and the car "
@@ -717,9 +758,9 @@ func _test_the_whole_encounter_from_calm_costs_what_its_lane_gives(t: TestRunner
 			t.check(stopped.distance_to(should_stop) <= LANE_STOP_TOLERANCE,
 					"day %d: the car stopped where she first came inside its notice (%.1fpx off)"
 					% [day, stopped.distance_to(should_stop)])
-			var nose := Vector2(hot.ground_shape().reach(), 0.0)
-			t.check(CityMap.junction_at(map.world_to_tile(stopped - nose)) == Vector2i(-1, -1)
-					and CityMap.junction_at(map.world_to_tile(stopped + nose)) == Vector2i(-1, -1),
+			var nose := Vector2(hot.vehicle_ground().half_length(false), 0.0)
+			t.check(Lattices.game().junction_at(map.world_to_tile(stopped - nose)) == Vector2i(-1, -1)
+					and Lattices.game().junction_at(map.world_to_tile(stopped + nose)) == Vector2i(-1, -1),
 					"day %d: and it stood clear of every junction box" % day)
 			t.check(landed < Tuning.METER_MAX - ENCOUNTER_MARGIN,
 					"day %d: it lands %.1f, under the whole meter by %.0f" % [day, landed, ENCOUNTER_MARGIN])
@@ -738,20 +779,20 @@ const LANE_TOLERANCE := 0.01
 ## How far the car's stop may stand from where the lane's geometry stops it: the rounding of floats.
 const LANE_STOP_TOLERANCE := 0.01
 
-## The lane, on the drawn streets of `StreetMap.full()` (a junction box every fourteen tiles, six
-## tiles across): it starts at the first tile past the box at the map's corner, on the carriageway row of
-## the street at tile row 16, and runs east 960px, over the boxes at tiles 14 to 19 and 28 to 33 and out
-## the other side, so a car that leaves her field has room to.
-const LANE_FROM := Vector2i(6, 16)
-const LANE_LENGTH := 960.0
+## The lane, on the drawn streets of `StreetMap.full()` (a junction box every seventeen tiles, seven
+## tiles across): it starts at the box at the map's corner, on the carriageway row of
+## the street at tile rows 18 to 23, and runs east to the middle of tile 43, over the boxes at tiles 17 to 23 and 34 to 40
+## and out the other side, so a car that leaves her field has room to.
+const LANE_FROM := Vector2i(6, 20)
+const LANE_TO := Vector2i(43, 20)
 
-## Where she stands: on the far sidewalk of the lane's street (two tiles of road and a sidewalk tile
-## from the lane's row), in the clear stretch between the boxes at tiles 14 to 19 and 28 to 33. The patrol
-## first comes inside its notice distance of her 174px short of her, with its body (21px to each end) clear
-## of the first box, which ends at 640px; and 58px short of the second box's near zebra paint, which is
-## just outside the 56px she must be within to be waiting at it (`GiveWay.CAR_ZEBRA_WAIT_RADIUS`), so the
-## car is never held at that box's entry line beside her.
-const HER_BESIDE_THE_LANE := Vector2(838.0, 592.0)
+## Where she stands: on the middle of the far sidewalk's tile against the road (two tiles of road from the lane's
+## row), in the clear stretch between the boxes at tiles 17 to 23 and 34 to 40, 220px past the first box's end. The
+## patrol first comes inside its notice distance of her 174px short of her, with its body (43px to each end) clear of
+## the first box; and she stands further than 56px (`GiveWay.CAR_ZEBRA_WAIT_RADIUS`) from the second box's near zebra
+## paint, so nobody takes her to want that crosswalk and the car is never held at that box's entry line beside her.
+static func _her_beside_the_lane() -> Vector2:
+	return Vector2(Lattices.up().end_px(1) + 220.0, Lattices.px_at(Vector2(0.0, 22.5)).y)
 
 ## The cost of the whole encounter that the lane's geometry gives, worked out apart from the manager from
 ## the lane's distances and speeds and the shape of a field, tick by tick as the manager lands it
@@ -780,10 +821,12 @@ func _what_the_lane_gives(hot: EventDef, man: EventDef, route: PackedVector2Arra
 	var at := route[0]
 	while at.distance_to(her) > hot.notice_within():
 		at += drive * STEP
-		cost += hot.emission_at_distance(hot.ground_shape().field_distance(at, along, drive, her)) * STEP
+		cost += hot.emission_at_distance(GroundShape.eccentric_distance(at, drive, her)) * STEP
 	var stops_at := at
 	var across := along.orthogonal() * (1.0 if (her - at).dot(along.orthogonal()) > 0.0 else -1.0)
-	var door := at + across * (hot.ground_shape().rounding_radius() + man.ground_shape().reach() + 1.0)
+	var his_reach := man.ground_shape().reach()
+	var door := at + across * (hot.vehicle_ground().half_width(false) + his_reach + 1.0) \
+			+ along * VehicleDoor.of(EventDef.Look.POLICE_CAR, along).stands_at(his_reach).x
 	var at_him := (her - door).normalized()
 	var quiet := man.emission_at_distance(man.ground_shape().field_distance(door, at_him, Vector2.ZERO, her),
 			man.peak() * EventInstance.TELEGRAPH_INTENSITY_FRACTION)
@@ -841,15 +884,15 @@ func _the_whole_encounter(t: TestRunner, events: EventManager, her: Node2D, hot:
 ## **It never stops in a junction box** *(sunny-finch: nothing enters a box it cannot leave)*, on
 ## drawn streets (`StreetMap.full()`, the lattice's junction boxes and nothing else) and not a
 ## generated city: the rule is about one stretch of carriageway through junction boxes. A heated patrol
-## is driven down each of `_LANES` at full heat, the lane the director sends it down, her standing on
+## is driven down each of `_lanes()` at full heat, the lane the director sends it down, her standing on
 ## the sidewalk beside the lane at each of `_PLACES`, and the case drives all sixteen pairs, which
 ## the drawn streets make exact: `_OUTCOMES` names what each pair does, and the case asserts every
 ## pair does that and no other. A car that is first inside its notice distance on a clear line with
 ## its body clear of every box stops there (`STOPS`); one that is first in notice with its body in a
 ## box drives on and stops once it is out (`STOPS_AFTER_A_BOX`); a car that never stops for her in
 ## the minute it is given has been held at a box's entry line, as at a red light (`HELD_AT_THE_LINE`):
-## the zebra give-way rule (`EventCarDriving._room_to_its_line()`) holds it from the box's sight
-## distance out whenever she waits at the zebra beyond, wherever it noticed her from, and the line is
+## the crosswalk give-way rule (`EventCarDriving._room_to_its_line()`) holds it from the box's sight
+## distance out whenever she stands at the end of the zebra beyond, and not a few steps along the block from it, wherever it noticed her from, and the line is
 ## short of the box by a nose, beyond its notice distance, so it never reaches her; and a place with no
 ## sidewalk beside the lane is no pair (`NO_SIDEWALK`), which is a place inside a junction box. Wherever a car stops or is held, no part of
 ## its body, spine and width, is on a junction's tiles, the crossing street's corridor with its
@@ -860,18 +903,19 @@ func _test_an_investigating_car_never_stops_in_a_junction_box(t: TestRunner) -> 
 			Tuning.RESISTANCE_GOAL)
 	var map := StreetMap.full()
 	var in_a_box := 0
-	for lane_index in _LANES.size():
-		var lane: Array = _LANES[lane_index]
+	var lanes := _lanes()
+	for lane_index in lanes.size():
+		var lane: Array = lanes[lane_index]
 		var route := PackedVector2Array([map.tile_to_world(lane[0]), map.tile_to_world(lane[1])])
 		var along := (route[1] - route[0]).normalized()
 		for place_index in _PLACES.size():
-			var her := _beside(map, route[0].lerp(route[1], _PLACES[place_index]), along)
+			var place := _place_along(lane, _PLACES[place_index])
+			var her := _beside(map, place, along)
 			var outcome := Outcome.NO_SIDEWALK
 			if her == Vector2.INF:
 				# Interior of a junction box: the lane's place is on the box's own tiles, where no
 				# sidewalk tile lies across the lane.
-				var place := route[0].lerp(route[1], _PLACES[place_index])
-				t.check(CityMap.junction_at(map.world_to_tile(place)) != Vector2i(-1, -1),
+				t.check(Lattices.game().junction_at(map.world_to_tile(place)) != Vector2i(-1, -1),
 						"lane %d, place %d: with no sidewalk beside it, the place is inside a junction box"
 						% [lane_index, place_index])
 			else:
@@ -897,39 +941,57 @@ func _test_an_investigating_car_never_stops_in_a_junction_box(t: TestRunner) -> 
 ## What a drive of `_test_an_investigating_car_never_stops_in_a_junction_box()` ends in.
 enum Outcome { NO_SIDEWALK, DROVE_PAST, HELD_AT_THE_LINE, STOPS, STOPS_AFTER_A_BOX }
 
-## Where along a lane her place is, as a fraction of the lane's length.
+## Where along a lane her place is, as a fraction of the lane's length counted in tiles from the middle of its first
+## tile to the middle of its last (`_place_along()`), so a place is on the same tile whatever px its tiles are.
 const _PLACES: Array[float] = [0.35, 0.55, 0.75, 0.9]
+
+## The place `fraction` of the way along `lane` (`[from tile, to tile]`), counted in tiles and laid on the game's grid.
+static func _place_along(lane: Array, fraction: float) -> Vector2:
+	var from: Vector2i = lane[0]
+	var to: Vector2i = lane[1]
+	return Lattices.px_at(Vector2(from).lerp(Vector2(to), fraction) + Vector2(0.5, 0.5))
 
 ## The outcome of each lane's four places, read off the drive of every pair on these streets once.
 const _OUTCOMES: Array[Array] = [
-	[Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.STOPS, Outcome.HELD_AT_THE_LINE],
-	[Outcome.STOPS, Outcome.HELD_AT_THE_LINE, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS_AFTER_A_BOX],
-	[Outcome.HELD_AT_THE_LINE, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.NO_SIDEWALK],
-	[Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.NO_SIDEWALK, Outcome.HELD_AT_THE_LINE],
+	[Outcome.STOPS, Outcome.STOPS, Outcome.STOPS, Outcome.HELD_AT_THE_LINE],
+	[Outcome.HELD_AT_THE_LINE, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.STOPS],
+	[Outcome.NO_SIDEWALK, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.NO_SIDEWALK],
+	[Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.HELD_AT_THE_LINE, Outcome.STOPS_AFTER_A_BOX],
 ]
 
 ## The lanes of `_test_an_investigating_car_never_stops_in_a_junction_box()`, each `[from tile, to
 ## tile]` of a carriageway lane, the way the director sends a patrol ahead of her on real cities: a
 ## straight lane a street's span long that crosses a junction box. The first is the first corridor's
-## west lane running south over the box of the next street, the second the east-west street at row
-## 17 running east over two boxes; each is also driven the other way, from a tile outside the box.
-const _LANES: Array[Array] = [
-	[Vector2i(2, 6), Vector2i(2, 20)],
-	[Vector2i(2, 22), Vector2i(2, 6)],
-	[Vector2i(10, 17), Vector2i(32, 17)],
-	[Vector2i(32, 17), Vector2i(10, 17)],
-]
+## west lane running south from the first block over the box of the next street to the block past it,
+## the second the second east-west street's eastbound lane running east from the middle of the first
+## block, over the next box, to the sidewalk's first tile past the road in the box after; each is also
+## driven the other way.
+static func _lanes() -> Array[Array]:
+	var up := Lattices.up()
+	var across := Lattices.across()
+	var west_lane := up.road_start()
+	var east_lane := across.start_of(1) + across.road_end() - 1
+	var past_the_road := up.start_of(2) + up.road_end()
+	var in_the_block := up.end_of(0) + 4
+	return [
+		[Vector2i(west_lane, across.end_of(0)), Vector2i(west_lane, across.end_of(1))],
+		[Vector2i(west_lane, across.end_of(1) + 2), Vector2i(west_lane, across.end_of(0))],
+		[Vector2i(in_the_block, east_lane), Vector2i(past_the_road, east_lane)],
+		[Vector2i(past_the_road, east_lane), Vector2i(in_the_block, east_lane)],
+	]
 
 ## A walkable sidewalk point beside `at` across a route running `along`: the nearest sidewalk tile
 ## to either side within a street's width, or `Vector2.INF`.
 func _beside(map: CityMap, at: Vector2, along: Vector2) -> Vector2:
-	var across := along.orthogonal()
-	for k in range(1, Tuning.STREET_WIDTH + 1):
-		for side: float in [1.0, -1.0]:
-			var point := at + across * side * float(k) * Tuning.TILE_SIZE
-			if map.in_bounds(map.world_to_tile(point)) \
-					and map.tile_at(map.world_to_tile(point)) == GameEnums.TileType.SIDEWALK:
-				return point
+	var across := Vector2i(along.orthogonal().round())
+	var from := map.world_to_tile(at)
+	var on_its_line := Vector2(absf(along.x), absf(along.y)) * at
+	for k in range(1, Lattices.game().widest_street() + 1):
+		for side: int in [1, -1]:
+			var tile := from + across * side * k
+			if map.in_bounds(tile) and map.tile_at(tile) == GameEnums.TileType.SIDEWALK:
+				var middle := map.tile_to_world(tile)
+				return on_its_line + Vector2(absf(float(across.x)), absf(float(across.y))) * middle
 	return Vector2.INF
 
 ## Drives a fresh heated patrol down `route` on `map` with her standing at `her` until it stops for
@@ -939,6 +1001,9 @@ func _beside(map: CityMap, at: Vector2, along: Vector2) -> Vector2:
 func _drive_until_it_stops(t: TestRunner, hot: EventDef, route: PackedVector2Array, map: CityMap,
 		her: Vector2) -> Array:
 	var car_where := WhereSheIs.nowhere()
+	# She stands at the curb for as long as the case takes, wanting to cross where that is a crosswalk's.
+	var wish := CrosswalkWish.new(map)
+	wish.follow(0.0, her, Vector2.ZERO)
 	var car := EventInstance.new()
 	car.setup(hot, route[0], route, (route[1] - route[0]).normalized(),
 			EventSurroundings.new().reading(Shipped.rows()).on(map) \
@@ -949,7 +1014,7 @@ func _drive_until_it_stops(t: TestRunner, hot: EventDef, route: PackedVector2Arr
 	var seen_her := false
 	var elapsed := 0.0
 	while elapsed < 60.0 and car.is_waiting() and not car.is_on_its_way_out() and not car.is_gone():
-		car_where.tell(her)
+		car_where.tell(her, Vector2.INF, null, false, true, false, wish)
 		# What the car notices her by, asked as it is about to step: inside its notice distance on
 		# a clear line, the condition `EventInvestigation` asks of a frame it stops on while the
 		# car waits; a condition added there has to be added here too. Still waiting after the
@@ -969,20 +1034,21 @@ func _drive_until_it_stops(t: TestRunner, hot: EventDef, route: PackedVector2Arr
 ## Whether a junction box lies within 40px past the car's nose along its heading: it stands short of
 ## the box's entry line, as a car held at a red light does.
 func _a_box_lies_just_ahead(map: CityMap, car: EventInstance) -> bool:
-	var ahead := car.global_position + car.facing_now().normalized() * (car.ground_shape().reach() + 40.0)
-	return CityMap.junction_at(map.world_to_tile(ahead)) != Vector2i(-1, -1)
+	var ahead := car.global_position + car.facing_now().normalized() * (car.vehicle_ground().half_extents(car.facing_now()).x + 40.0)
+	return Lattices.game().junction_at(map.world_to_tile(ahead)) != Vector2i(-1, -1)
 
 ## Whether any tile under the car's body — along its spine from tail to nose, and across its width
-## — is on a junction: inside the crossing corridor as well as its own (`CityMap.junction_at()`).
+## — is on a junction: inside the crossing corridor as well as its own (`StreetLattice.junction_at()`).
 func _body_on_a_junction(map: CityMap, car: EventInstance) -> bool:
 	var axis := car.facing_now().normalized()
-	var reach := car.ground_shape().reach()
+	var half := car.vehicle_ground().half_extents(car.facing_now())
+	var reach := half.x
 	for i in 17:
 		for j in 3:
 			var point := car.global_position + axis * lerpf(-reach, reach, float(i) / 16.0) \
-					+ axis.orthogonal() * lerpf(-car.ground_shape().rounding_radius(), car.ground_shape().rounding_radius(),
+					+ axis.orthogonal() * lerpf(-half.y, half.y,
 					float(j) / 2.0)
-			if CityMap.junction_at(map.world_to_tile(point)) != Vector2i(-1, -1):
+			if Lattices.game().junction_at(map.world_to_tile(point)) != Vector2i(-1, -1):
 				return true
 	return false
 
@@ -1206,10 +1272,14 @@ class StreetWorld extends WorldContext:
 		return sources
 
 ## Where she stands along the block of the hand-drawn street, as tiles from the map's start: the block
-## between two junction boxes is tiles 34 to 41 (a lattice period is `CityMap.period()`, the box at the
-## start of each), and she walks toward smaller tiles, so the box ahead of her is the one at 28 to 33.
+## past the junction box of the third street crossing hers (a lattice period is `StreetSection.period()`,
+## the box at the start of each), and she walks toward smaller tiles, so that box is the one ahead of her.
 ## The three places are the block's far end, its middle and its near end, as the box ahead lies.
-const BLOCK_PLACES: Array[int] = [41, 38, 35]
+static func _block_places(vertical: bool) -> Array[int]:
+	var crossing := Lattices.game().streets(not vertical)
+	var first := crossing.end_of(2)
+	var last := first + crossing.period() - crossing.width() - 1
+	return [last, first + (last - first + 1) / 2, first + 1]
 ## How she answers the raised hand: walking toward the van until `reaction` seconds after it, then turning into
 ## a run away from the man (`RUN_AWAY`); running toward the van at `Tuning.RUN_SPEED` through its arrival and
 ## stop, then turning into a run away after the same seconds (`RUN_AT_HIM`, the case the least gap does not
@@ -1225,7 +1295,7 @@ const RUNNING_REACTIONS: Array[float] = [0.0, 0.44, 0.6, 0.85]
 ## escape van (whose man comes for her) is sent down the lane toward her from out of her view at each of three
 ## places she can be along the block, and she walks toward it at `WALK_SPEED` through its arrival, its stop
 ## and the raised-hand second; when his hand goes up she reacts after 0 s and after
-## `PursuitSpec.PURSUIT_REACTION`, turning into a run under `Tuning.ACCELERATION`, with a real `Baby` on her
+## `PursuitSpec.PURSUIT_REACTION`, turning into a run under `Tuning.quickness()`, with a real `Baby` on her
 ## real `Stroller` stepped on real physics ticks and charged by the van's and the man's fields. The badge's
 ## second is not played: the van starts in its lane with her at her place.
 ##
@@ -1235,9 +1305,8 @@ const RUNNING_REACTIONS: Array[float] = [0.0, 0.44, 0.6, 0.85]
 ## **Reported, not held** (the gap is priced for a walk): her running toward the van when the hand goes up, then
 ## turning away after her reaction, printed only from the stops that are ahead of her. Where the van stops behind
 ## her she runs away from him the whole walk, and the walk is labelled so and is not that case. He gets out at the
-## van's door beside her line, so at the 133px place a runner passes him outside his catch in his raised-hand
-## second, when he cannot catch; at the 216px place her closest approach comes during his charge, 9px outside his
-## 26px catch.
+## van's door beside her line, so a runner passes him in his raised-hand second, when he cannot catch, or during
+## his charge; the report prints how close she comes.
 func _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t: TestRunner) -> void:
 	var man_def := Shipped.rows().man_out_of(Shipped.rows().escape_van(), DaySpec.for_day(10))
 	var gap := man_def.gets_out_no_nearer_than()
@@ -1251,7 +1320,7 @@ func _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t: TestRunner
 	var held_up: Array[String] = []
 	var report := {}
 	for vertical: bool in [true, false]:
-		for place: int in BLOCK_PLACES:
+		for place: int in _block_places(vertical):
 			var name := "%s street, tile %d" % ["north-south" if vertical else "east-west", place]
 			for reaction: float in [0.0, PursuitSpec.PURSUIT_REACTION]:
 				var ran := await _street_walk(t, vertical, place, Answer.RUN_AWAY, reaction)
@@ -1304,7 +1373,7 @@ func _test_walking_into_the_van_mans_raised_hand_on_the_real_meter(t: TestRunner
 			"the meter never fills from an empty start (peak %.1f of %.0f)" % [worst_meter, Tuning.METER_MAX])
 	t.check(worst_rise < 30.0, "her running costs under 30 points on the real meter (at most %.1f)" % worst_rise)
 	print("WALKING_TEST least gap seen %.0fpx; %d stops over 2 orientations and %d places; meter peak %.1f, running rise %.1f at most"
-			% [worst_gap, stops, BLOCK_PLACES.size(), worst_meter, worst_rise])
+			% [worst_gap, stops, _block_places(true).size(), worst_meter, worst_rise])
 	for key: String in report:
 		var seen: Dictionary = report[key]
 		var latest: float = seen["escaped"]
@@ -1330,9 +1399,9 @@ func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, rea
 	var man_def := Shipped.rows().man_out_of(van_row, DaySpec.for_day(10))
 	var axis := Vector2.DOWN if vertical else Vector2.RIGHT
 	var cross := Vector2.RIGHT if vertical else Vector2.DOWN
-	var across := (float(Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH) + 0.5) * Tuning.TILE_SIZE
-	var along := (float(place) + 0.5) * Tuning.TILE_SIZE
-	var lane := CrowdLanes.lane_centre(0, CrowdLanes.road_lane(vertical, 1.0))
+	var across := Lattices.game().grid().axis(not vertical).middle_of(Lattices.game().streets(vertical).road_end())
+	var along := Lattices.game().grid().axis(vertical).middle_of(place)
+	var lane := CrowdLanes.lane_centre(Lattices.game().streets(vertical), 0, CrowdLanes.road_lane(Lattices.game().streets(vertical), 1.0))
 	var path := PackedVector2Array([cross * lane + axis * (along - 420.0), cross * lane + axis * (along + 200.0)])
 	var world := StreetWorld.new()
 	t.add_child(world)
@@ -1351,6 +1420,7 @@ func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, rea
 	var where := WhereSheIs.nowhere()
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
+	atlas.acquire(ModelledFigure.ATLAS_GROUP)
 	var surroundings := EventSurroundings.new().reading(Shipped.rows()).hearing(where).on(map) \
 			.drawn_from(atlas).drawing_through(EventDrawer.new(atlas))
 	var van := EventInstance.new()
@@ -1375,7 +1445,7 @@ func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, rea
 				and not man.is_on_its_way_out():
 			var away := 1.0 if (her - man.global_position).dot(axis) >= 0.0 else -1.0
 			wanted = away * Tuning.RUN_SPEED
-		state["speed"] = move_toward(float(state["speed"]), wanted, Tuning.ACCELERATION * dt)
+		state["speed"] = move_toward(float(state["speed"]), wanted, Tuning.quickness(Vector2(float(state["speed"]), 0.0), Vector2(wanted, 0.0)) * dt)
 		her += axis * float(state["speed"]) * dt
 		state["her"] = her
 		rig.global_position = her
@@ -1423,23 +1493,16 @@ func _street_walk(t: TestRunner, vertical: bool, place: int, answer: Answer, rea
 	van.free()
 	world.free()
 	atlas.release(&"events")
+	atlas.release(ModelledFigure.ATLAS_GROUP)
 	return result
 
 ## One street a lattice period wide running north-south, or turned to run east-west: its sidewalk, its
-## carriageway and its other sidewalk (`CityMap.corridor_offset()` 0 to 5), buildings round it, 84 tiles
+## carriageway and its other sidewalk (`StreetSection.offset_at()` 0 to 5), buildings round it, 84 tiles
 ## long, so the junction boxes stand at the lattice's own places.
 func _drawn_street(vertical: bool) -> CityMap:
 	var length := 84
-	var size := Vector2i(CityMap.period(), length)
-	var map := CityMap.new(size if vertical else Vector2i(size.y, size.x))
+	var period := Lattices.game().streets(vertical).period()
+	var map := CityMap.new(Lattices.game(), Vector2i(period, length) if vertical else Vector2i(length, period))
 	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
-	var bands: Array[Array] = [
-		[0, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK],
-		[Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH, GameEnums.TileType.ROAD],
-		[Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.SIDEWALK_WIDTH, GameEnums.TileType.SIDEWALK]]
-	for band in bands:
-		var from: int = band[0]
-		var wide: int = band[1]
-		var kind: GameEnums.TileType = band[2]
-		map.fill_rect(Rect2i(from, 0, wide, length) if vertical else Rect2i(0, from, length, wide), kind)
+	Lattices.lay_a_street(map, Vector2i.ZERO, length, vertical)
 	return map

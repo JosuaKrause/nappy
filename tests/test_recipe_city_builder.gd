@@ -7,6 +7,8 @@ extends RefCounted
 ## what the city draws of the map is `tests/test_recipe_city_drawing.gd`'s and what the crowd
 ## does on it is `tests/test_crowd_coverage.gd`'s.
 
+const RecipeTreeMoves := preload("res://tests/recipe_tree_moves.gd")
+
 ## The diagnostics a builder's answer carries.
 func _errors(result: Dictionary) -> Array[String]:
 	return result.errors
@@ -14,23 +16,32 @@ func _errors(result: Dictionary) -> Array[String]:
 func run(t: TestRunner) -> void:
 	_test_a_tree_moves_across_the_road_and_nothing_else(t)
 	_test_a_recipe_city_has_no_tutorial_ground(t)
+	_test_a_precinct_across_the_main_road_is_refused(t)
 	_test_the_titles_capture_stays_in_its_park(t)
 	_test_a_stretch_is_built_as_its_recipe_lists_it(t)
 
 func _test_a_tree_moves_across_the_road_and_nothing_else(t: TestRunner) -> void:
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var recipe := RecipeTreeMoves.with_a_tree_moved(
+			SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data as Dictionary)
+	t.check((recipe.city as Dictionary).has("tree_moves"), "the recipe's city has a tree that may be moved")
 	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
 	t.check(_errors(built).is_empty(), "opposite-curb tree recipe constructs: %s" % [built.errors])
 	if not _errors(built).is_empty():
 		return
-	var source := Vector2i(50, 74)
-	var destination := Vector2i(50, 71)
+	var move: Dictionary = (recipe.city.tree_moves as Array)[0]
+	var source := Vector2i(int(move.from[0]), int(move.from[1]))
+	var destination := Vector2i(int(move.to[0]), int(move.to[1]))
 	var pits := {}
-	for tree in StreetTrees.planted(built.map):
-		pits[tree.tile] = tree
+	var map: CityMap = built.map
+	for tree in map.fixtures().of_kind(Fixture.Kind.STREET_TREE):
+		pits[tree.tile()] = tree
 	t.check(not pits.has(source) and pits.has(destination),
 			"planning moves the original tree pit across the road")
-	for target: Array in [[50, 73], [51, 71]]:
+	# The road beside the pit, and the sidewalk beside where it goes.
+	var over := (destination - source).sign()
+	var on_the_road := source + over
+	var beside := destination + Vector2i(over.y, over.x)
+	for target: Array in [[on_the_road.x, on_the_road.y], [beside.x, beside.y]]:
 		var invalid: Dictionary = recipe.duplicate(true)
 		invalid.city.tree_moves[0].to = target
 		t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(),
@@ -39,14 +50,31 @@ func _test_a_tree_moves_across_the_road_and_nothing_else(t: TestRunner) -> void:
 ## A recipe city is made from exact pins, so it lays no tutorial ground: the city an authored scene
 ## stands in is the one its recipe lists and nothing the generator's own first placement adds.
 func _test_a_recipe_city_has_no_tutorial_ground(t: TestRunner) -> void:
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), recipe)
 	var map: CityMap = built.map
 	t.check(map != null and map.tutorial_ground() == null,
 			"a recipe city carries no tutorial ground")
 
+## **A recipe authors no precinct across the main road**, on the shore or inland, as the generator lays
+## none: each is refused in a line that says why, and the same spans moved to end at the main road are not.
+func _test_a_precinct_across_the_main_road_is_refused(t: TestRunner) -> void:
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
+	# Main road 5 runs between blocks 4 and 5: `[start, end]` 4 to 6 lies across it, 5 to 7 ends at it.
+	for spans: Array in [[[4, 6], [5, 7], 1], [[5, 7], [4, 6], 1], [[4, 6], [4, 6], 2], [[5, 7], [2, 4], 0]]:
+		var authored: Dictionary = recipe.duplicate(true)
+		authored.city["main_road"] = 5
+		authored.city["precincts"] = [[0, Tuning.CITY_BLOCKS.y, spans[0][0], spans[0][1]],
+				[0, 3, spans[1][0], spans[1][1]]]
+		var refused := 0
+		for error in _errors(RecipeCityBuilder.build(Shipped.rows(), authored)):
+			if error.begins_with("precinct.across:") and error.contains("main road"):
+				refused += 1
+		t.check(refused == spans[2], "shore blocks %s and inland blocks %s: %d refused as across the main road (%d)"
+				% [spans[0], spans[1], spans[2], refused])
+
 func _test_the_titles_capture_stays_in_its_park(t: TestRunner) -> void:
-	var title: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-title.json").data
+	var title: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-title.json", Lattices.game()).data
 	var park := RecipeCityBuilder.build(Shipped.rows(), title)
 	var park_map: CityMap = park.map
 	var anchors: Dictionary = park.anchors
@@ -63,7 +91,7 @@ func _test_the_titles_capture_stays_in_its_park(t: TestRunner) -> void:
 ## `tests/test_recipe_city_drawing.gd`'s.
 func _test_a_stretch_is_built_as_its_recipe_lists_it(t: TestRunner) -> void:
 	var data: Dictionary = SceneRecipe.load_file(
-			"res://scene-recipes/task-07-package.json").data
+			"res://scene-recipes/task-07-package.json", Lattices.game()).data
 	var built := RecipeCityBuilder.build(Shipped.rows(), data)
 	t.check(_errors(built).is_empty(),
 			"day 7's stretch loads explicit context: %s" % [built.errors])
@@ -71,6 +99,7 @@ func _test_a_stretch_is_built_as_its_recipe_lists_it(t: TestRunner) -> void:
 		return
 	var map: CityMap = built.map
 	_test_the_stretch_is_the_only_ground(t, map, data)
+	_test_the_stretchs_parks_have_their_edges_laid(t, map)
 	_test_the_saved_layout_ignores_the_drafting_inputs(t, data)
 	_test_a_hand_edited_tile_survives_the_dawns_repaint(t, data)
 	_test_a_resized_lot_and_a_planted_tree_are_the_authors(t, data)
@@ -79,8 +108,21 @@ func _test_a_stretch_is_built_as_its_recipe_lists_it(t: TestRunner) -> void:
 	t.check("\n".join(_errors(twice)).contains("listed twice"),
 			"a tile listed twice is refused")
 	var strip := RecipeCityBuilder.build(Shipped.rows(), _with_a_one_row_lot(data))
-	t.check("\n".join(_errors(strip)).contains("one row deep"),
+	t.check("\n".join(_errors(strip)).contains("1 rows deep"),
 			"a building one row deep is refused")
+
+## **The builder lays the calm areas' edges again after it has written the stretch's ground**, so a
+## whole-city rule of the scene is handed one object a park and none works it out again (`CityMap.calm_edge()`).
+func _test_the_stretchs_parks_have_their_edges_laid(t: TestRunner, map: CityMap) -> void:
+	var edges := map.witness_only()
+	var asked := 0
+	var laid := 0
+	for block: Vector2i in map.plans_by_block():
+		if map.layout_of(block).has_open_ground():
+			asked += 1
+			laid += 1 if is_same(map.calm_edge(block), map.calm_edge(block)) else 0
+	map.restore_edges(edges)
+	t.check(asked > 0 and laid == asked, "every one of the %d parks' edges is laid (%d)" % [asked, laid])
 
 ## The live map against the recipe's own lists, never against a generated city *(mossy-marmot,
 ## inbox #618, the player's choice: "Finish fully handcrafted layouts now")*: each stretch tile
@@ -92,7 +134,7 @@ func _test_the_stretch_is_the_only_ground(t: TestRunner, map: CityMap,
 		data: Dictionary) -> void:
 	t.check(map.has_stretch() and map.is_void(Vector2i.ZERO),
 			"the scene's map shows its stretch")
-	var context := RecipeCityContext.restore(data.context)
+	var context := RecipeCityContext.restore(data.context, Lattices.game())
 	_check_the_ground(t, map, data, context, "the saved scene")
 	var edited := data.duplicate(true)
 	var road: Array = edited.stretch.tiles.road
@@ -211,7 +253,11 @@ func _test_a_resized_lot_and_a_planted_tree_are_the_authors(t: TestRunner,
 	var first: Dictionary = building.stretch.buildings[0]
 	first.lot[1] = int(first.lot[1]) + 1
 	first.lot[3] = int(first.lot[3]) - 1
-	first.height = int(first.height) + 1
+	var tall := int(first.height)
+	first.height = tall + 1
+	t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(), building)).is_empty(),
+			"a wall that is no whole number of floors is refused")
+	first.height = tall + FrontGrid.FLOOR_TILES
 	var rebuilt := RecipeCityBuilder.build(Shipped.rows(), building)
 	var rebuilt_map: CityMap = rebuilt.map
 	t.check(_errors(rebuilt).is_empty()
@@ -221,7 +267,7 @@ func _test_a_resized_lot_and_a_planted_tree_are_the_authors(t: TestRunner,
 	var tree := data.duplicate(true)
 	var run: Array = tree.stretch.tiles.sidewalk[0]
 	var planted := Vector2i(int(run[1]), int(run[0]))
-	var lattice := StreetNetwork.new()
+	var lattice := StreetNetwork.new(Lattices.game())
 	while not lattice.segment_containing(planted) and planted.x < int(run[2]):
 		planted.x += 1
 	tree.stretch.trees = [[planted.x, planted.y]]
@@ -229,9 +275,9 @@ func _test_a_resized_lot_and_a_planted_tree_are_the_authors(t: TestRunner,
 	t.check(_errors(treed).is_empty(), "manually planted tree loads: %s" % [treed.errors])
 	if _errors(treed).is_empty():
 		var treed_map: CityMap = treed.map
-		var shown := StreetTrees.planted(treed_map).filter(
-				func(item: StreetTrees.Planted) -> bool: return treed_map.in_stretch(item.tile))
-		t.check(shown.size() == 1 and shown[0].tile == planted,
+		var shown := treed_map.fixtures().of_kind(Fixture.Kind.STREET_TREE).filter(
+				func(item: Fixture) -> bool: return treed_map.in_stretch(item.tile()))
+		t.check(shown.size() == 1 and (shown[0] as Fixture).tile() == planted,
 				"the authored tree list supplies the placement drawing and clearance use")
 
 ## `data` with its first building's lot cut down to one row, the south one, so it still fronts the

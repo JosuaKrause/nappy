@@ -41,6 +41,19 @@ var _left_what_it_leaves := false
 func arrive_from_its_warning() -> void:
 	_came_under_a_warning = true
 
+## How long nothing of it is here once it is over, before its plan sends the next (`EventPlan.rests_for()`); `INF` where none
+## comes on a clock.
+var _rests_for := INF
+
+## Tells it how long its place rests once it is over (`rests_afterwards_for()`).
+func rest_afterwards_for(seconds: float) -> void:
+	_rests_for = seconds
+
+## Seconds from its end to the next of its plan, `INF` where none comes on a clock: what is left in the air of a blow of steam
+## is gone well before that (`SteamLook`).
+func rests_afterwards_for() -> float:
+	return _rests_for
+
 ## **Makes its route one worked out as it goes** (`WayOn`): at the end of its route it is given
 ## a further leg while she could be watching it (`EventRouteWalk`), and once it is over it
 ## leaves by legs of the same, held to her sight (`EventDeparture`). Told by whoever sends it
@@ -132,8 +145,19 @@ func age() -> float:
 ## **A telegraph or notice that has run its time is over**: asked wherever the notice clock or
 ## the age moves, so the stored phase is never behind the clock.
 func _settle_the_notice() -> void:
-	if _phase == Phase.WARNING and _chase_age() >= _notice_time():
+	if _phase != Phase.WARNING:
+		return
+	var seen := _composed.seen_warning() if _composed else null
+	if seen.is_over() if seen else _chase_age() >= _notice_time():
 		_transition(Phase.ACTIVE)
+		if seen:
+			_age = _next_top_of_its_beat()
+
+## Its age at the next top of its beat, its own age for a row that does not pulse: a warning that begins when she sees the thing
+## ends with the noise at its loudest, so that whoever walks on toward it is never let past between two barks.
+func _next_top_of_its_beat() -> float:
+	var beat := _def.pulses_every()
+	return (ceilf(_age / beat - 0.5) + 0.5) * beat if beat > 0.0 else _age
 
 ## Whether this cyclist is drawn as the pelican (`EventPictures.PELICAN_BY_VIEW`) rather than the
 ## kid. Set once, by `EventManager` as it creates the rider, and never changed afterwards, so a
@@ -163,7 +187,8 @@ var _excitement := EventExcitement.new(self)
 func drawn_box() -> Rect2:
 	if not _drawn_box_known:
 		_drawn_box_known = true
-		_drawn_box = EventFootprints.drawn_box_of(_def, _body.runs_vertically())
+		_drawn_box = EventFootprints.parked_box_of(stance()) if _def.body().stands_on_its_ground() \
+				else EventFootprints.drawn_box_of(_def, _body.runs_vertically())
 	return _drawn_box
 
 var _drawn_box := Rect2()
@@ -171,7 +196,7 @@ var _drawn_box_known := false
 
 ## **The box `drawn_box()` is, in the world**: where this instance stands plus the box, with no area where
 ## the row draws nothing. The one reading of it that what is seen of a thing in her view is judged on
-## (`EventManager.rows_in_sight()`, `sees_the_whole_of()`, `_would_let_its_men_out_in()`,
+## (`EventManager.rows_in_sight()`, `sees_plainly()`, `_would_let_its_men_out_in()`,
 ## `SeenThings`, and `_share_in_her_view()`).
 func drawn_rect() -> Rect2:
 	var box := drawn_box()
@@ -247,11 +272,13 @@ var _activation_announced := false
 ## One gait phase per instance, advanced by the distance actually covered this frame at `GAIT_RATE`.
 ## Reset in `setup()` and `restore()` so a stride never starts mid-cycle — see `_advance_gait()`.
 var _gait_phase := 0.0
-## Whether this instance actually covered ground on its most recent step (`step()`) — the gate that
+## The ground this instance actually covered on its most recent step (`step()`), in px. None is the gate that
 ## makes a stopped figure (a queue, a give-way, a waiting robber, a chatting mother, a stationary
 ## yeller, the dog walker's own stop) hold frame a rather than whatever `_gait_phase` last landed
 ## on. See `_advance_gait()` and `EventLook.gait_is_stepping()`.
-var _gait_moving := false
+var _covered_last := 0.0
+## How long the last tick was, in seconds; 0 before the first.
+var _last_tick := 0.0
 ## A deterministic 0..1 drawn once, in `setup()`, from this instance's own siting position — the
 ## same position-hash approach `EventFlock._roll()` uses, since the day's own RNG is not reachable
 ## from here and streaming an instance out and back in must not draw twice from it. Offsets the café
@@ -357,7 +384,8 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_heading = face
 	_look = EventLooks.for_row(self, definition.look(), definition.body(),
 			_surroundings.drawer(), not _surroundings.draws(),
-			_surroundings.drawn_view(), _composed.barrier_post(), _composed.trail())
+			_surroundings.drawn_view(), _composed.barrier_post(), _composed.trail(),
+			_surroundings.whose_roadblocks(), _surroundings.guards_walk_the_city())
 	_look.face(face)
 	_look.stand_as(stance)
 	if _look is SpreadLook:
@@ -372,9 +400,9 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_move.be_parked(_body.has_parked_from_the_start())
 	# A stride never starts mid-cycle — the mother's own `reset_at()` precedent.
 	_gait_phase = 0.0
-	_gait_moving = false
+	_covered_last = 0.0
 	_idle_phase_offset = _position_roll(101)
-	_picture_variant = definition.look().variant_at(WorldMap.tile_of(position))
+	_picture_variant = definition.look().variant_at(_map.world_to_tile(position))
 	# A row that waits has not noticed her yet; any other is in its telegraph from now, or past a
 	# telegraph of no length.
 	if definition.waits_for_her():
@@ -391,7 +419,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 
 ## The alley (`WorldMap.alley_at()`) that `at` falls inside, in **world** space, or an empty
 ## `Rect2` when it is not inside any — open ground, the building, or a placement that has fallen
-## off the lattice. `corridor_offset` cannot answer this the way `BodyStance.lies_vertically_at()`
+## off the lattice. `StreetSection.offset_at()` cannot answer this the way `BodyStance.lies_vertically_at()`
 ## does: an alley is cut into the middle of a block rather than laid on the periodic street
 ## pattern that function reads, so its own tiles are never on a corridor at all.
 static func _alley_rect_at(map: WorldMap, at: Vector2) -> Rect2:
@@ -448,6 +476,21 @@ func body_position() -> Vector2:
 	var post := _composed.barrier_post()
 	return post.body_position() if post else global_position
 
+## The box round the ground its body keeps her off: a parked vehicle's own rectangle (`BodyStance.parked_ground()`), and
+## `solid_reach()` each way from where its body stands for every other.
+func solid_box() -> Rect2:
+	if _def.body().stands_on_its_ground():
+		return stance().parked_ground()
+	return Rect2(body_position(), Vector2.ZERO).grow(solid_reach())
+
+## Whether its body reaches within `reach` of `at`: the rectangle of a parked vehicle, and the circle of `solid_reach()`
+## round where its body stands for every other.
+func is_solid_within(at: Vector2, reach: float) -> bool:
+	if _def.body().stands_on_its_ground():
+		var ground := stance().parked_ground()
+		return at.distance_to(at.clamp(ground.position, ground.end)) <= reach
+	return at.distance_to(body_position()) <= solid_reach() + reach
+
 ## **Whether a waiting charger would raise his warning in her view**: the whole of his warning
 ## picture (`warning_rect()`) in sight this frame (`VisibleView.sees_all()` on `WhereSheIs.view()`;
 ## inbox #788 in minty-lemur): inside the camera's view, look-ahead and trailing included, and in the
@@ -480,7 +523,7 @@ func _would_stand_in_her_view() -> bool:
 
 ## **How much of its drawn box is in her view this tick**, 0 to 1 (`VisibleView.share_of()` on
 ## `WhereSheIs.view()`, the day's one view, the corners the touch controls cover left out as that view
-## leaves them out): what a route that stops to look at her waits for (`RouteSpec.looks_from_share()`).
+## leaves them out): what a warning that begins when she sees it runs on (`EventSeenWarning`).
 ## 0 where nobody has handed the instance a view, or the row draws nothing: a row nobody looks at is
 ## not one she has seen.
 func _share_in_her_view() -> float:
@@ -488,15 +531,6 @@ func _share_in_her_view() -> float:
 	if view == null or not view.camera_view().has_area():
 		return 0.0
 	return view.share_of(drawn_rect())
-
-## **Whether it stands on carriageway or on a crossing** (`WorldMap.is_carriageway()`, `is_crossing()`),
-## where nobody stops to look at anything. False off the streets, where a map answers the carriageway
-## question for a car and has neither.
-func _stands_on_the_road() -> bool:
-	if _map == null:
-		return false
-	var tile := _map.world_to_tile(global_position)
-	return _map.is_street(tile) and (_map.is_carriageway(tile) or _map.is_crossing(tile))
 
 ## Whether this vehicle and every place each of its men may get out stand whole in sight in `view`
 ## (`_would_stand_in_her_view()`).
@@ -609,11 +643,9 @@ func _build_halo() -> EntityHalo:
 	holder.add_child(halo)
 	halo.position = global_position - holder.global_position
 	# **First child, so first of the behind-parent drawers.** The rim opts into
-	# `show_behind_parent`, and so does the scenery a crash's or a burst main's slice holds
-	# (`SpreadLook`); siblings that do are painted in tree order, so a rim after that scenery, which
-	# `_ready()` builds long before any pick, would paint over the pictures it is meant to outline.
-	# A figure's layers and a café sitter's stand in front of their holder, so the rim is behind them
-	# in any order.
+	# `show_behind_parent`; siblings that do are painted in tree order, so a rim after one that is
+	# built before any pick would paint over the picture it is meant to outline. A figure's layers
+	# stand in front of their holder, so the rim is behind them in any order.
 	holder.move_child(halo, 0)
 	return halo
 
@@ -722,6 +754,7 @@ func walk_on_by_hand(delta: float) -> void:
 	position += _heading * step
 	_move.place(position)
 	_path_travelled += step
+	_last_tick = delta
 	_advance_gait(step)
 
 ## **One physics tick of the event**, which its manager runs in a fixed order
@@ -739,6 +772,28 @@ func step(delta: float) -> void:
 	_propose_the_step()
 	_tick(delta)
 	_commit_the_step()
+
+## **She walks into it, standing at `her`** (`EventBump.meet()`): it is moved apart from her as a walker
+## of the crowd is. Answers the way she is pushed, zero for a row she does not bump into, a figure
+## inside a hut, and one who stops her to talk until he has.
+func meet_her(her: Vector2) -> Vector2:
+	if _composed.bump() == null or is_gone() or not visible or is_chatting() \
+			or (detains_her() and not has_chatted()):
+		return Vector2.ZERO
+	var was := position
+	var push := _composed.bump().meet(her, _tell_of_the_bump.bind(her))
+	if position != was:
+		_move.place(position)
+	return push
+
+## A contact begins: her baby hears it from this tick on, and the run hears of it.
+func _tell_of_the_bump(her: Vector2) -> void:
+	_excitement.invalidate_contribution()
+	_reports.tell_crowd_bumped(her)
+
+## How much whoever she walked into excites the baby at `point`, a second (`EventBump.startle_at()`).
+func startle_at(point: Vector2) -> float:
+	return _composed.bump().startle_at(point) if _composed.bump() != null else 0.0
 
 ## Its move this tick (`MoveProposal`), its own, on its map's list of moves
 ## (`WorldMap.list_move()`) while it is in the world: one that keeps its course rather than
@@ -776,6 +831,7 @@ func _commit_the_step() -> void:
 
 ## What it does in one tick, run by `step()`.
 func _tick(delta: float) -> void:
+	_last_tick = delta
 	_clock += delta
 	_age += delta
 	_hold_the_notice_clock(delta)
@@ -808,7 +864,7 @@ func _tick(delta: float) -> void:
 		# are locked by `Stroller.detain()`, and here only the hold's clock runs.
 		_composed.hold().step(delta)
 		# Frozen, so no distance is covered — `_advance_gait(0.0)` marks the frame stopped rather
-		# than leaving `_gait_moving` at whatever it read the tick before the conversation started.
+		# than leaving `_covered_last` at whatever it read the tick before the conversation started.
 		_advance_gait(0.0)
 		return
 
@@ -848,9 +904,9 @@ func _tick(delta: float) -> void:
 	var post := _composed.barrier_post()
 	if post and post.has_left_its_body() and not _guard_spent:
 		# The body is a child of a node that is walking away, so it is re-pinned on every frame he
-		# moves. The band's picture is its own node (`RoadblockLook.RoadblockBand`), which stands at
-		# the body and needs no redraw for it. A spent guard moves nothing, so there is nothing to
-		# re-pin.
+		# moves. The band's picture is its slices and the guards still posted, nodes of their own
+		# (`SpreadLook.Slice`, `RoadblockLook.PostedGuard`) standing at the body, which need no redraw
+		# for it. A spent guard moves nothing, so there is nothing to re-pin.
 		post.keep_the_body()
 
 ## **A pursuer that warns over the street is drawn on the warning layer for the whole of its
@@ -875,15 +931,14 @@ func is_chatting() -> bool:
 
 ## Whether the guard this instance draws is inside with her for its own hold right now — he is the
 ## one taking her in, so he is not also standing in the street, see
-## `Stroller.hide_for_inspection()`. `HoldSpec.detains_again()` is the flag only `checkpoint_hut` and
-## `checkpoint_post` carry (the boom, `checkpoint_gate`, blocks rather than inspects), so
-## `chatting_mother`, which holds her by the same mechanism without it, keeps her ordinary
+## `Stroller.hide_for_inspection()`. `HoldSpec.detains_again()` is the flag only `checkpoint_hut` carries
+## (the boom, `checkpoint_gate`, blocks rather than inspects), so `chatting_mother`, which holds her by the same mechanism without it, keeps her ordinary
 ## talking posture for the whole of her own conversation instead.
 func is_its_guard_inside() -> bool:
 	return _def.detains_again() and is_chatting()
 
 ## Whether this is a district door's body that takes her in for an inspection and lets her out on
-## its far side, so she may walk through it: a checkpoint hut or post (`HoldSpec.detains_again()`).
+## its far side, so she may walk through it: a checkpoint hut (`HoldSpec.detains_again()`).
 func inspects_her() -> bool:
 	return _def.detains_again()
 
@@ -913,13 +968,16 @@ var _charge: ChargeRecord
 ## **A checkpoint hut's guard raising his hand**: true while a crossing of this hut's door is
 ## warning her and this hut is the one whose guard warns her
 ## (`CheckpointController._hut_that_warns()`: across the road from her, or the nearer where that
-## hand would be hidden from her), or this alley post's
+## hand would be hidden from her)
 ## (`CheckpointController.warn_at_the_doors()`, which sets it every frame, through
 ## `raise_its_guards_hand()`); once the crossing's warning has run with her still across, this hut's
 ## guard comes out and charges at once (`PursuitSpec.Start.CHARGES_AT_ONCE`). Drawn with
-## `guard_alert_front` beside the hut instead of `guard_standing`
-## (`CheckpointLook._draw_checkpoint_hut()`, asking `is_its_guard_warning()`).
+## his raised hand beside the hut instead of his arms down
+## (`CheckpointLook._draw_its_guard()`, asking `is_its_guard_warning()`).
 var _guard_warns_her := false
+
+## When a guard last came out of this booth's door, on its own clock (`let_a_guard_out()`).
+var _door_opened_at := -INF
 
 ## **Whether this instance has a charging counter**: every pursuer, and a row a place sets off to
 ## run its line at her (`EventDef.is_set_off_by_a_place()`, the masked man in the escape's
@@ -954,10 +1012,16 @@ func report_the_charge_cut_short() -> void:
 	if counts_a_charge() and not is_gone():
 		_charge.cut_short()
 
+## **Its charge ran out without catching her** because it is taken out of the world still running
+## (`EventStreaming.let_go_of_the_last()`): counted as outlasted, as one that ran its line to the end is.
+## Telemetry only.
+func report_the_charge_outlasted() -> void:
+	if counts_a_charge():
+		_charge.end(false)
+
 ## Sends `EventBus.pursuit_warned` once for this instance: its warning has gone up. Never for one
-## that charges at once (the checkpoint guard): his warning was the hut's or the post's guard's
-## raised hand, counted where it went up (`CheckpointController`), so a crossing counts one warning
-## at an alley's door as at a boom.
+## that charges at once (the checkpoint guard): his warning was the hut guard's
+## raised hand, counted where it went up (`CheckpointController`), so a crossing counts one warning.
 func _report_the_warning() -> void:
 	if counts_a_charge() and not _def.starts_by(PursuitSpec.Start.CHARGES_AT_ONCE):
 		_charge.warn()
@@ -977,6 +1041,14 @@ func _its_notice_is_a_warning() -> bool:
 func is_quiet_for_its_man() -> bool:
 	var investigation := _composed.investigation()
 	return investigation != null and investigation.is_quiet_for_its_man()
+
+## **Whether it is a car on a call** (`EventDef.answers_a_call()`), which is when the lamps on its roof
+## flash: standing at its scene included, and no longer once it leaves.
+func is_on_a_call() -> bool:
+	if is_gone() or is_on_its_way_out():
+		return false
+	var investigation := _composed.investigation()
+	return _def.answers_a_call(investigation != null and investigation.stands_for_her())
 
 ## How many men this vehicle has stopped for and still owes (`EventInvestigation`). Read by
 ## `EventsAhead.let_the_officers_out()`.
@@ -1034,10 +1106,16 @@ func lets_men_out() -> bool:
 ## is beside the body's flank, clear of it by his own reach (`row`'s body), and `OFFICER_SPACING`
 ## apart along its length from the next man's. `EventsAhead.let_the_officers_out()` puts him at
 ## the first his ground allows; `_would_stand_in_her_view()` asks every one, so the vehicle stops
-## only where each of them is in her view.
+## only where each of them is in her view. **A parked vehicle is solid, so none of its places is its own**
+## (`_places_round_its_body()`).
 func where_its_officer_may_get_out(row: EventDef, i: int, count: int) -> PackedVector2Array:
-	var along := (float(i) - float(count - 1) * 0.5) * OFFICER_SPACING
 	var his_reach := row.ground_shape().reach() if row.ground_shape() else 0.0
+	if _def.body().stands_on_its_ground():
+		return _places_round_its_body(his_reach, i, count)
+	var along := (float(i) - float(count - 1) * 0.5) * OFFICER_SPACING
+	if _def.drives_at_its_real_size():
+		var before := VehicleDoor.of(_def.look().picture(), _heading).stands_at(his_reach, i, count)
+		along = before.x * _def.vehicle_ground().half_extents(_heading).x * 2.0 / _def.vehicle_ground().on_the_ground().x
 	return PackedVector2Array([_door_at(his_reach, 1.0, along), _door_at(his_reach, -1.0, along),
 			global_position])
 
@@ -1045,17 +1123,56 @@ func where_its_officer_may_get_out(row: EventDef, i: int, count: int) -> PackedV
 ## a body and a half of a man apart, so neither stands in the other.
 const OFFICER_SPACING := 28.0
 
+## **Where the `i`th of `count` men gets out of a parked vehicle, in the order they are tried**, each place with his feet
+## clear of the ground it keeps her off (`solid_box()`): across the screen through its sliding door on her side, then on
+## the other, then behind it and before it; on a street running up through the two doors at its back, then on her side of
+## it, on the other, and before it. Which door it is and how two stand before it is `VehicleDoor`'s.
+func _places_round_its_body(his_reach: float, i: int, count: int) -> PackedVector2Array:
+	var door := VehicleDoor.of(_def.look().picture(), _heading)
+	var before_the_door := door.stands_at(his_reach, i, count)
+	var aside := (float(i) - float(count - 1) * 0.5) * OFFICER_SPACING
+	var clear := his_reach + VehicleDoor.CLEAR + door.stands_proud()
+	var her_side := _side_she_is_on()
+	if absf(_heading.y) > absf(_heading.x):
+		return PackedVector2Array([_outside_its_body(-_heading, clear) + her_side * before_the_door.y,
+				_outside_its_body(her_side, clear) + _heading * aside,
+				_outside_its_body(-her_side, clear) + _heading * aside,
+				_outside_its_body(_heading, clear) + her_side * aside])
+	return PackedVector2Array([_outside_its_body(her_side, clear) + _heading * before_the_door.x,
+			_outside_its_body(-her_side, clear) + _heading * before_the_door.x,
+			_outside_its_body(-_heading, clear) + her_side * aside,
+			_outside_its_body(_heading, clear) + her_side * aside])
+
+## The point `clear` px past the edge of its solid ground from its middle along `way`, one of the screen's four ways.
+func _outside_its_body(way: Vector2, clear: float) -> Vector2:
+	var ground := solid_box()
+	var to_the_edge := ground.end - global_position if way.x + way.y > 0.0 else global_position - ground.position
+	return global_position + way * (absf(way.x) * to_the_edge.x + absf(way.y) * to_the_edge.y + clear)
+
+## Straight out of the vehicle's flank toward her, or out of either with nobody to look for.
+func _side_she_is_on() -> Vector2:
+	var across := _heading.orthogonal()
+	var her := _where.at()
+	return -across if her != Vector2.INF and (her - global_position).dot(across) < 0.0 else across
+
 ## Where a man whose body reaches `his_reach` round his feet gets out beside the body's flank,
 ## `along` px from its middle along its length — `side` 1 for her side, -1 for the other.
 func _door_at(his_reach: float, side: float, along: float) -> Vector2:
-	var across := _heading.orthogonal()
-	var her := _where.at()
-	if her != Vector2.INF and (her - global_position).dot(across) < 0.0:
-		across = -across
-	var reach := _def.ground_shape().rounding_radius() + his_reach + 1.0
-	return global_position + across * side * reach + _heading * along
+	var side_of_it := _def.vehicle_ground().half_extents(_heading).y if _def.vehicle_ground() != null \
+			else _def.ground_shape().rounding_radius()
+	var reach := side_of_it + his_reach + 1.0
+	return global_position + _side_she_is_on() * side * reach + _heading * along
 
 # ------------------------------------------------------------------- the stop ---
+
+## How long a chaser whose way to her is shut stands facing her before it turns away, in seconds: the dog stares at her
+## over the barrier. It emits nothing and carries no caret by then, as nothing that is over does.
+const FACES_HER_SHUT_OFF := 1.2
+
+## Whether its chase was shut off and it still stands facing her (`Figure.is_shut_off()`), which the dog is drawn
+## alert in.
+func is_facing_her_shut_off() -> bool:
+	return is_on_its_way_out() and _composed.departure().is_facing_her()
 
 ## Whether this man has reached her and stopped her (`EventOfficer`, `PursuitSpec.stop_excitement()`).
 func has_stopped_her() -> bool:
@@ -1119,15 +1236,15 @@ func notice_her_at(her: Vector2, notice := -1.0, stand := false) -> void:
 # ------------------------------------------------------------- the way round to her ---
 
 ## The way he walks to her round buildings rather than straight at her (`ChaseWay`, made by
-## `Navigator.way_to()`), or null for a pursuer who chases straight. Two pursuers have one: the
+## `Navigator.way_to()`), or null for a pursuer who chases straight. Two pursuers have one from the first: the
 ## roadblock's posted guard, from `setup()`, since his row asks for it
 ## (`EventDef.walks_round_buildings()`), so a walker who turns the next corner past his post is
 ## caught as a straight walker is; and day 13's task guard, from `notice_her_at()`, which only the
 ## done task calls, for the waiting guard it sets on her from wherever he stands — at another
 ## roadblock, a city away, with blocks between them. Every other pursuer starts within sight of her
 ## or just off screen with a straight run at her, so it keeps the straight line its step through the
-## navigator slides along walls (`EventPursuit`, `Navigator.step()`). *Proposed, not asked for:* the
-## way round is for these two guards alone.
+## navigator slides along walls (`Navigator.step()`) until something shut stops it, and looks for one
+## then, which it takes only where it is short and in her view (`EventPursuit._is_a_short_way()`).
 var _chase_way: ChaseWay
 ## Whether `notice_her_at()` set it on her, by what she did rather than by what it saw (day 13's
 ## task guard): a pursuer set on her so keeps a timed notice rather than warning by radius
@@ -1193,9 +1310,9 @@ func caret_velocity() -> Vector2:
 
 ## Which way this instance was sited facing (`setup()`'s own `face`), unmoved for anything
 ## stationary that never turns. A door body's own facing is the street's along-axis rather than
-## the direction it is drawn — `RegionPlanner` sites every `checkpoint_hut`/`checkpoint_gate`/
-## `checkpoint_post` at a crossing facing the same way — so `EventManager`'s detention teleport can
-## read this back as which side of the crossing she is on, whichever of the three bodies actually
+## the direction it is drawn — `RegionPlanner` sites every `checkpoint_hut`/`checkpoint_gate`
+## at a crossing facing the same way — so `EventManager`'s detention teleport can
+## read this back as which side of the crossing she is on, whichever of the door's bodies actually
 ## detained her.
 func facing_now() -> Vector2:
 	return _heading
@@ -1263,7 +1380,7 @@ func _restore_the_moment(saved: EventSave) -> void:
 	# a fresh object, so this is normally already true, but the rule is stated at both entry points
 	# rather than left to rely on that.
 	_gait_phase = 0.0
-	_gait_moving = false
+	_covered_last = 0.0
 	if _def.moves() and _path.size() > 1:
 		_composed.route().advance(0.0)
 	# Put back where it was, not slid there from wherever it was made.
@@ -1280,7 +1397,7 @@ func move_to(at: Vector2) -> void:
 	_body.land_at(stance)
 	_look.stand_as(stance)
 	_idle_phase_offset = _position_roll(101)
-	_picture_variant = _def.look().variant_at(WorldMap.tile_of(position))
+	_picture_variant = _def.look().variant_at(_map.world_to_tile(position))
 	_excitement.invalidate_contribution()
 	reset_physics_interpolation()
 	queue_redraw()
@@ -1327,8 +1444,8 @@ static var _NO_BIRDS: Array[EventFlock.Bird] = []
 ## event with an `aftermath.leaves_behind()` stops **where the thing it leaves belongs** — the escape's
 ## explosion left its crater where it went off, and goes no further. Anything with no departure
 ## speed has no way to go anywhere; a café that closes is simply over. And a row with
-## `EventDef.route().parks_where_it_arrives()` **parks**: the fire engine is sent to the near kerb
-## across from the building (`CityMap.kerb_across_from()`) and stays there for the
+## `EventDef.route().parks_where_it_arrives()` **parks**: the fire engine is sent to the road
+## before the burning building (`RoadsToAFront.stops_for()`) and stays there for the
 ## rest of the day, because a standing field beside a fire she was led to is the cost that makes the
 ## pair a street to turn round on rather than one to hurry past.
 ##
@@ -1542,6 +1659,9 @@ func _charge_radius() -> float:
 func _hold_the_notice_clock(delta: float) -> void:
 	if _telegraph_ended or is_waiting():
 		return
+	if _composed.seen_warning():
+		_composed.seen_warning().run_on(delta)
+		return
 	var her := _where.at()
 	if warns_by_radius() and _def.pursues() and her != Vector2.INF \
 			and _chase_age() >= _notice_time() and _chase_age() - delta < _notice_time() \
@@ -1568,6 +1688,10 @@ func current_intensity(pulse_multiplier_override := -1.0) -> float:
 		# the thing itself has left. See the field's own doc.
 		return 0.0
 	if is_quiet_for_its_man():
+		return 0.0
+	if _composed.seen_warning() and _composed.seen_warning().is_quiet():
+		# No noise at all rather than a warning's share of it: a rim says what costs her, and a dog that has not barked
+		# yet, or that she is getting out of the way of, costs her nothing.
 		return 0.0
 	if has_stopped_her():
 		# **The stop** (`PursuitSpec.stop_excitement()`): from twice its mean rate to nothing over
@@ -1673,9 +1797,10 @@ func caret_intensity_over_horizon() -> float:
 ## `intensity_override` (`< 0.0` means "not given") replaces `current_intensity()`: the projection
 ## passes `caret_intensity_over_horizon()`, the row's live rate, in place of whatever a telegraph has
 ## it damped to. `velocity_override` (`Vector2.INF` means "not given") replaces `travel_velocity()`
-## for the kernel: the projection translates the sample point by `caret_velocity()`, and the ellipse
-## that point is measured against has to be oriented by that same velocity — a pursuer holding its
-## stand-off is still, and about to lunge.
+## for the kernel: the projection moves the source along `caret_velocity()`, and the ellipse its
+## field is measured against has to be oriented by that same velocity — a pursuer holding its
+## stand-off is still, and about to lunge. A flock, whose birds stand about the instance's present
+## place, is asked at her point slid back by what the source has moved.
 func field_at(world_position: Vector2, intensity_override: float,
 		velocity_override: Vector2) -> float:
 	if is_gone():
@@ -1717,9 +1842,13 @@ func field_distance_from(centre: Vector2, shape: GroundShape, axis: Vector2,
 func field_shape() -> GroundShape:
 	return _def.datum()
 
-## Its row's ground shape (`EventDef.ground_shape()`), or null for a row with no picture.
+## Its row's ground shape as it heads now (`EventDef.ground_shape_along()`), or null for a row with no picture.
 func ground_shape() -> GroundShape:
-	return _def.ground_shape()
+	return _def.ground_shape_along(solid_axis())
+
+## The ground it covers at every heading, a car that drives (`EventDef.vehicle_ground()`); null for every other row.
+func vehicle_ground() -> VehicleFootprint:
+	return _def.vehicle_ground()
 
 ## The ground its body shadow covers with its node at `origin` (`EventLook.shadow_outlines()`), none
 ## before its look is built: what the debug view's shadow layer traces (`DebugLayers`).
@@ -1753,6 +1882,11 @@ func peak() -> float:
 ## (`EventDef.pulses_every()`).
 func pulses_every() -> float:
 	return _def.pulses_every()
+
+## How far into a beat of its field's pulse it is now, 0 to 1, loudest at 0.5 (`FieldSpec.into_a_beat()`). 0, where a beat
+## is quietest, for one on its way out, which makes no noise any more.
+func into_its_beat() -> float:
+	return 0.0 if is_on_its_way_out() else _def.field().into_a_beat(_age)
 
 ## **The rate its field lands at `point` at the top of its beat**, in points a second: its peak
 ## through the same kernel the meter prices it in (`field_at()`, the body's own shape and the way it
@@ -1875,19 +2009,18 @@ func is_telegraphing_still() -> bool:
 # The event half of "every living thing that moves has a stride" — a two-frame alternation: the
 # stride is kept here, by the ground the event covers, and read by whichever look draws a second frame (`EventLook.gait_is_stepping()`).
 
-## Radians of gait phase per pixel walked: the mother's own rate (`Stroller.GAIT_RATE`), so a figure
-## drawn in her idiom steps as she does. Stated here rather than read from her, since how fast an
-## event's figure steps is the event's own.
+## Radians of gait phase per pixel walked: one cycle of two steps in about 70 px of ground. Stated
+## here, since how fast an event's figure steps is the event's own.
 const GAIT_RATE := 0.09
 
 ## Advances `_gait_phase` by `moved` (px covered this tick, positive or exactly zero — `_tick()`
-## passes `_path_travelled`'s own delta, which is never negative) and records whether anything moved
-## at all, which is the "stopped" gate `EventLook.gait_is_stepping()` reads. Called once per tick, at
+## passes `_path_travelled`'s own delta, which is never negative) and records it: whether anything moved
+## at all is the "stopped" gate `EventLook.gait_is_stepping()` reads. Called once per tick, at
 ## every exit from `_tick()`, the same "add the distance once, however the caller reached this
 ## point" shape `WalkerLook.advance()` has — asking `EventLook.draw_body()` to do it would double
 ## the addition once per halo ring, exactly the trap that function's own doc names.
 func _advance_gait(moved: float) -> void:
-	_gait_moving = moved > 0.0
+	_covered_last = moved
 	_gait_phase = wrapf(_gait_phase + moved * GAIT_RATE, 0.0, TAU)
 
 ## A deterministic 0..1 from this instance's own siting position, an index and a salt — the same
@@ -2055,6 +2188,15 @@ func add_slices_beside_it(slices: Array[Node2D], feet: PackedVector2Array) -> vo
 	else:
 		DrawLayer.add_slices_beside(self, slices, feet)
 
+## Where the world this instance is drawn in has its frame stand over the street (`WorldContext.overhangs()`), or null
+## for one no world draws.
+func overhangs() -> Overhangs:
+	return _drawn_in.overhangs() if _is_drawn_in_a_world() else null
+
+## The light laid over everything the world this instance is drawn in draws, white where no world draws it.
+func light_over_it() -> Color:
+	return _drawn_in.light_over_everything() if _is_drawn_in_a_world() else Color.WHITE
+
 ## Whether a world draws this instance and is still standing.
 func _is_drawn_in_a_world() -> bool:
 	return _drawn_in != null and is_instance_valid(_drawn_in)
@@ -2069,17 +2211,23 @@ func spread_at(offset: float) -> Vector2:
 func runs_vertically() -> bool:
 	return _body.runs_vertically()
 
-## Whether a stationary vehicle shows its side rather than its end (`EventBody.stands_side_on()`).
-func stands_side_on() -> bool:
-	return _body.stands_side_on()
-
 ## The stride's phase, in radians of `GAIT_RATE` per pixel walked (`_advance_gait()`).
 func gait_phase() -> float:
 	return _gait_phase
 
 ## Whether the last tick covered any ground.
 func gait_is_moving() -> bool:
-	return _gait_moving
+	return _covered_last > 0.0
+
+## The part of `path_travelled()` that the last tick covered, which a drawn frame between two ticks has only
+## a share of (`DrawnStep`).
+func covered_in_the_last_tick() -> float:
+	return _covered_last
+
+## How fast it went in the last tick, in px/s of ground covered: next to nothing for a chaser something shut holds, whatever
+## its own speed.
+func pace_in_the_last_tick() -> float:
+	return _covered_last / _last_tick if _last_tick > 0.0 else 0.0
 
 ## Seconds this instance has been stepped, the idle animations' clock.
 func clock() -> float:
@@ -2217,10 +2365,6 @@ class Figure:
 	func share_in_her_view() -> float:
 		return _of._share_in_her_view()
 
-	## Whether it stands on carriageway or a crossing (`EventInstance._stands_on_the_road()`).
-	func stands_on_the_road() -> bool:
-		return _of._stands_on_the_road()
-
 	## Whether every place the men a vehicle lets out may get out is at least his least gap from her
 	## (`EventInstance._would_let_its_men_out_clear_of_her()`).
 	func would_let_its_men_out_clear_of_her() -> bool:
@@ -2346,6 +2490,17 @@ class Figure:
 		_of._gave_up = true
 		_of._be_done()
 
+	## It looks for a way round what has stopped it (`ChaseWay`).
+	func looks_for_a_way_round() -> void:
+		_of._chase_way = _of._navigator.way_to(_of._mover, _of._sight)
+
+	## Its way to her is shut: its chase is over (`EventInstance._be_done()`), and it stands facing her for
+	## `FACES_HER_SHUT_OFF` before it turns away. She has not outrun it, so `has_given_up()` stays false.
+	func is_shut_off() -> void:
+		_of._be_done()
+		if _of.is_on_its_way_out():
+			_of._composed.departure().stands_facing_her_first(FACES_HER_SHUT_OFF)
+
 	## Its notice's clock is held for `delta` seconds of its age: that much of it does not count.
 	func hold_the_notice(delta: float) -> void:
 		_of._notice.hold(delta)
@@ -2379,13 +2534,17 @@ class Figure:
 	func turn_its_body_to(angle: float) -> void:
 		_of._body.turn_to(angle)
 
+	## Its body lies on `ground` heading along `heading` (`EventBody.lie_on()`); nothing before its body is down.
+	func lay_its_body_on(ground: VehicleFootprint, heading: Vector2) -> void:
+		_of._body.lie_on(ground, heading)
+
 	## Its step was taken back: it faces `heading`, has covered `travelled` px of its way and its
 	## stride is at `gait_phase` again, and it stood still this tick.
 	func take_back_its_step(heading: Vector2, travelled: float, gait_phase: float) -> void:
 		_of._heading = heading
 		_of._path_travelled = travelled
 		_of._gait_phase = gait_phase
-		_of._gait_moving = false
+		_of._covered_last = 0.0
 
 	## It is drawn from where it now stands at once, not slid there between two ticks.
 	func appear_where_it_stands() -> void:
@@ -2417,14 +2576,14 @@ func row() -> EventDef:
 func silhouette() -> Array[StringName]:
 	if _def == null:
 		return []
-	return EventPictures.silhouette_of(_def.picture())
+	return EventPictures.silhouette_of(_def.picture(), _surroundings.whose_roadblocks())
 
 ## **The picture a thought about this thing shows**: the part of the thing that is the lesson, laid as the
 ## street lays it (`EventPictures.thought_picture_of()`). No parts for an instance with no row.
 func thought_picture() -> ThoughtPicture:
 	if _def == null:
 		return ThoughtPicture.new()
-	return EventPictures.thought_picture_of(_def.picture())
+	return EventPictures.thought_picture_of(_def.picture(), _surroundings.whose_roadblocks())
 
 ## **The thought its row declares about a thing seen** (`EventDef.thought()`); none for an instance with no
 ## row.
@@ -2620,7 +2779,7 @@ func has_given_up() -> bool:
 	return _gave_up
 
 ## Whether it holds her when she comes to it (`EventDef.detains_her()`): a chatting mother's
-## conversation, a door's hut or post.
+## conversation, a door's hut.
 func detains_her() -> bool:
 	return _def.detains_her()
 
@@ -2633,7 +2792,7 @@ func detain_distance() -> float:
 func detains_for() -> float:
 	return _def.detains_for()
 
-## Whether it is a door's hut or post, armed again once she has been let out and has walked away
+## Whether it is a door's hut, armed again once she has been let out and has walked away
 ## (`EventDef.detains_again()`).
 func detains_again() -> bool:
 	return _def.detains_again()
@@ -2683,15 +2842,25 @@ func raise_its_guards_hand(on: bool) -> void:
 func is_its_guard_warning() -> bool:
 	return _guard_warns_her
 
-## **Where its guard stands**, in world px: a checkpoint hut's beside the hut on the pavement
-## (`EventFootprints.hut_guard_beside()`, where `CheckpointLook` draws him), anyone else's, an alley
-## post's, on its own place. Where the hand he raises at her stands
+## **Where a checkpoint hut's guard stands**, in world px: beside the hut on the pavement
+## (`EventFootprints.hut_guard_beside()`, where `CheckpointLook` draws him). Where the hand he raises
+## at her stands
 ## (`CheckpointController`, which raises only a hand she can see all of).
 func its_guards_feet() -> Vector2:
-	if _def.picture() != EventDef.Look.CHECKPOINT_HUT:
-		return global_position
 	return global_position + EventFootprints.hut_guard_beside(
 			EventFootprints.hut_doorway(_map, global_position))
+
+## A guard comes out of this booth to go after her (`CheckpointController._set_a_guard_on_her()`): its door opens.
+func let_a_guard_out() -> void:
+	_door_opened_at = _clock
+
+## Whether its door stands open for him.
+func is_its_door_open() -> bool:
+	return _clock - _door_opened_at < BarrierKit.DOOR_OPEN_SECONDS
+
+## Whether the city has power, which its lamps burn on.
+func has_power() -> bool:
+	return _surroundings.has_power()
 
 ## Whether it is a mast that has been reached and silenced (`silence()`): it still stands, with no
 ## arcs and no field.

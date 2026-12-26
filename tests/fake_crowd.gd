@@ -4,8 +4,8 @@ extends Crowd
 ## scene) in place of the real one, so the check builds no city and places nobody. It records what
 ## it is asked and answers what a suite sets: `start_day()`'s arguments, `set_gates()`,
 ## `use_stretch()`; `agent_count()` what it is set to; `add_recipe_actor()` an agent at the point
-## asked, or the error it is set to answer; `agents()` the actors it made; `recipe_coverage()` an
-## empty count. A helper, not a suite: the runner loads only `test_*.gd`.
+## asked, or the error it is set to answer; `agents()` the actors it made and those a suite adds
+## (`holds()`); `recipe_coverage()` an empty count. A helper, not a suite: the runner loads only `test_*.gd`.
 ##
 ## **Read off a real crowd once** (writing-tests): `add_recipe_actor()` answers the shape the real
 ## one does, `{"actor": <the agent>, "error": ""}` or `{"error": <why>}`; the count a scene's
@@ -22,8 +22,7 @@ var _fake_started: Array[Dictionary] = []
 var _fake_gates: Array[GateState] = []
 var _fake_stretches := 0
 var _fake_car_free_start: CarFreeStart = null
-var _fake_patches: Array[Rect2] = []
-var _fake_seated: Array[int] = []
+var _fake_patches: Array[HeldGround] = []
 
 ## A crowd that notes its asks as lines of `asked`, the list a suite shares among its stand-ins.
 func _init(asked: Array[String] = []) -> void:
@@ -38,6 +37,10 @@ func count_is(count: int) -> FakeCrowd:
 func refuse_actors_with(error: String) -> FakeCrowd:
 	_fake_failure = error
 	return self
+
+## Puts `agent`, a suite's own, among what `agents()` answers. The crowd frees it with the rest.
+func holds(agent: CrowdAgent) -> void:
+	_fake_made.append(agent)
 
 ## What each `start_day()` was handed, in order: `day`, `focus`, `populate`, `city_view`,
 ## `uniform_walkers`, `walker_multiplier` and `car_multiplier`.
@@ -66,7 +69,7 @@ func hold_new_cars() -> void:
 	_fake_asked.append("crowd hold_new_cars")
 
 ## Overrides Crowd.hold_new_cars_in.
-func hold_new_cars_in(patch: Rect2) -> void:
+func hold_new_cars_in(patch: HeldGround) -> void:
 	_fake_asked.append("crowd hold_new_cars_in")
 	_fake_patches.append(patch)
 
@@ -79,16 +82,11 @@ func park_cars_in(_area: Rect2) -> void:
 	_fake_asked.append("crowd park_cars_in")
 
 ## Overrides Crowd.seat_cars_for_the_shot.
-func seat_cars_for_the_shot(count: int, _rng: RandomNumberGenerator, _suits: Callable,
-		_aim: Callable, _span: float) -> void:
-	_fake_seated.append(count)
-
-## How many cars each `seat_cars_for_the_shot()` asked for, in order.
-func cars_seated() -> Array[int]:
-	return _fake_seated
+func seat_cars_for_the_shot(_way: CameraWay, _rng: RandomNumberGenerator) -> void:
+	_fake_asked.append("crowd seat_cars_for_the_shot")
 
 ## The patches `hold_new_cars_in()` was asked for, in order.
-func patches_held() -> Array[Rect2]:
+func patches_held() -> Array[HeldGround]:
 	return _fake_patches
 
 ## Overrides Crowd.let_cars_in.

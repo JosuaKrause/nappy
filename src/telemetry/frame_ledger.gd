@@ -28,8 +28,8 @@ const CAPACITY := 18000
 ## Per-frame counters, after the buckets in a row. The scenery jobs are counted by kind as the
 ## queue ran them; the guard preparations (the synchronous ones a region or item needs before it
 ## can be seen) are counted apart, whatever their kind. `SCENERY_DEFERRED` is the part of the
-## frame's `scenery` that ran in the engine's deferred flush: the tile map work and first draws
-## the queue's jobs left behind them (see `deferred_scenery_begins()`).
+## frame's `scenery` that ran in the engine's deferred flush: the first draws the queue's
+## jobs left behind them (see `deferred_scenery_begins()`).
 const PHYSICS_STEPS := 0
 const TIMER_CALLS := 1
 const SCENERY_UPDATES := 2
@@ -60,12 +60,14 @@ const RENDER_CPU_USEC := 21
 ## events, the danger halos' rims, scenery, the danger badges, her own stroller, and every other),
 ## so a kind's counter is `DRAWS_CROWD + kind` (`FrameRecord.drew()`).
 const DRAWS_CROWD := 22
+## 1 in a frame of day 1's opening shot, 0 in a frame of play.
+const OPENING_SHOT := 29
 const COUNTER_NAMES: Array[String] = ["physics_steps", "timer_calls", "scenery_updates",
 	"scenery_over_budget_usec", "scenery_deferred_usec", "jobs_ground", "jobs_building",
 	"jobs_prop", "jobs_shadow", "jobs_decal", "guard_preparations", "drawn", "draw_calls",
 	"render_objects", "primitives", "crowd_agents", "live_events", "player_x", "player_y", "day",
 	"process_frame", "render_cpu_usec", "draws_crowd", "draws_events", "draws_halos",
-	"draws_scenery", "draws_badges", "draws_player", "draws_other"]
+	"draws_scenery", "draws_badges", "draws_player", "draws_other", "opening_shot"]
 ## The summary's name for a slow frame whose callbacks fit inside one display budget.
 const OUTSIDE_CALLBACKS := "outside_callbacks"
 ## The readout's short names, so three costs fit the readout's width.
@@ -79,7 +81,7 @@ const FRAME := 1
 const SLOW := 2
 const FIRST_BUCKET := 3
 const FIRST_COUNTER := FIRST_BUCKET + 14
-const WIDTH := FIRST_COUNTER + 29
+const WIDTH := FIRST_COUNTER + 30
 
 enum Phase { NONE, IN_FRAME, AFTER_PROCESS, AFTER_DRAW }
 
@@ -157,10 +159,10 @@ func enter(bucket: int, now: int) -> int:
 	return switch_to(bucket, now)
 
 ## The scenery queue's deferred window opens: the engine's flush is about to run what an update
-## left behind it — a new region's tile map update, a newly shown building's, shadow chunk's or
-## decal's first draw — and that is charged to `scenery` until the window closes. `SceneryResidency`
+## left behind it — the first draw of a new region, a newly shown building, a shadow chunk or a
+## decal — and that is charged to `scenery` until the window closes. `SceneryResidency`
 ## queues both ends as deferred calls around its update, so whatever the update queued runs
-## between them, in modes 1 and 2 as much as in mode 3, which already flushes inside its timer.
+## between them, whichever ground mode queued it.
 func deferred_scenery_begins(now: int) -> void:
 	_deferred_outer = switch_to(FrameRecord.SCENERY, now)
 	_deferred_since = now

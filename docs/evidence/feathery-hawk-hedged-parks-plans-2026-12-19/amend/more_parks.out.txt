@@ -1,0 +1,348 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+A1 block 10, city (11, 11) blocks, parks option 'p1', map (194, 182) tiles ((6208, 5824) px), 144 junctions, 40 cities of 40 seeds, 0 of them failing a guarantee
+A1 a city made, ms: n 40 mean 492.9 median 481 p90 509 max 916
+A1 seeds tried a city: n 40 mean 1.1 median 1 p90 1 max 2
+A1 census COURTYARD 1x1                  71  (1.77 a city)
+A1 census COURTYARD 2x2                  34  (0.85 a city)
+A1 census FOREST 1x1                     25  (0.62 a city)
+A1 census FOREST 1x2                      2  (0.05 a city)
+A1 census FOREST 2x1                      6  (0.15 a city)
+A1 census FOREST 2x2                     17  (0.42 a city)
+A1 census PARK 1x1                       99  (2.48 a city)
+A1 census PARK 1x2                       17  (0.42 a city)
+A1 census PARK 2x1                       25  (0.62 a city)
+A1 census PARK 2x2                        8  (0.20 a city)
+A1 census QUIET_SQUARE 1x1               19  (0.47 a city)
+A1 census QUIET_SQUARE 1x2                2  (0.05 a city)
+A1 census QUIET_SQUARE 2x1                2  (0.05 a city)
+A1 census QUIET_SQUARE 2x2               22  (0.55 a city)
+A1 a city, calm areas: n 40 mean 8.7 median 9 p90 10 max 11; cities with none 0
+A1 a city, open calm areas (no courtyard): n 40 mean 6.1 median 6 p90 7 max 7; cities with none 0
+A1 a city, parks: n 40 mean 3.7 median 4 p90 5 max 7; cities with none 0
+A1 a city, parks of one block: n 40 mean 2.5 median 2 p90 4 max 4; cities with none 0
+A1 a city, parks of two blocks: n 40 mean 1.1 median 1 p90 1 max 2; cities with none 0
+A1 a city, parks of four blocks: n 40 mean 0.2 median 0 p90 1 max 1; cities with none 32
+A1 a city, calm areas of two blocks or more: n 40 mean 3.4 median 3 p90 4 max 4; cities with none 0
+A1 a city, calm ground, tiles: n 40 mean 1655.0 median 1588 p90 2012 max 2164; cities with none 0
+A1 a city, park ground, tiles: n 40 mean 667.1 median 560 p90 1172 max 1642; cities with none 0
+A1 a city, parks of one block that are neither day 1's nor the swing's: n 40 mean 1.1 median 1 p90 2 max 3; cities with none 7
+A1 a city, parks of two blocks or more that are not the swing's: n 40 mean 0.9 median 1 p90 2 max 2; cities with none 9
+A1 a city, day 2's park is the swing's (1) or not (0): n 40 mean 0.2 median 0 p90 1 max 1; cities with none 31
+A1 a city, the swing's park has two blocks or more (1) or not (0): n 40 mean 0.3 median 0 p90 1 max 1; cities with none 28
+A1 blocks that start as PARK: n 40 mean 5.4 median 5 p90 8 max 12
+A1 blocks that start as FOREST: n 40 mean 2.7 median 3 p90 5 max 6
+A1 blocks that start as QUIET_SQUARE: n 40 mean 2.9 median 4 p90 6 max 8
+A1 blocks that start as COURTYARD: n 40 mean 5.2 median 5 p90 7 max 7
+A1 blocks that start as RESIDENTIAL: n 40 mean 86.8 median 86 p90 89 max 91
+A1 blocks that start as COMMERCIAL: n 40 mean 7.9 median 8 p90 8 max 8
+A1 blocks that start as INDUSTRIAL: n 40 mean 5.3 median 5 p90 6 max 6
+A1 blocks that start as CIVIC: n 40 mean 1.9 median 2 p90 2 max 2
+A1 blocks that start as REQUISITIONED: n 40 mean 0.0 median 0 p90 0 max 0
+A1 blocks that start as BOARDED_UP: n 40 mean 0.0 median 0 p90 0 max 0
+A1 blocks that start as BURNT_OUT: n 40 mean 0.0 median 0 p90 0 max 0
+A1 blocks that start as BIG_BUILDING: n 40 mean 3.0 median 4 p90 4 max 4
+A1 calm areas within 120 tiles of her door: n 40 mean 8.0 median 8 p90 9 max 11
+A1 calm areas within 160 tiles of her door: n 40 mean 8.7 median 9 p90 10 max 11
+A1 calm areas within 80 tiles of her door: n 40 mean 4.5 median 4 p90 6 max 7
+A1 her door to a park of two blocks or more, tiles (one line a park): n 50 mean 69.3 median 64 p90 101 max 112
+A1 her door to the farthest calm area, tiles: n 40 mean 123.2 median 127 p90 138 max 146
+A1 her door to the inland precinct, tiles: n 40 mean 69.2 median 71 p90 105 max 122
+A1 her door to the main road, tiles: n 40 mean 21.3 median 22 p90 40 max 40
+A1 her door to the middle calm area of the city, tiles: n 40 mean 83.2 median 85 p90 97 max 104
+A1 her door to the nearest calm area, tiles: n 40 mean 52.5 median 52 p90 63 max 67
+A1 her door to the nearest park, tiles: n 40 mean 58.6 median 61 p90 66 max 67
+A1 her door to the park with the swing, tiles: n 40 mean 74.9 median 66 p90 101 max 128
+A1 her door to the power station's door, tiles: n 40 mean 86.5 median 81 p90 114 max 114
+A1 her door to the second nearest, tiles: n 40 mean 60.2 median 61 p90 66 max 67
+A1 her door to the third nearest, tiles: n 40 mean 65.3 median 66 p90 68 max 80
+A1 her door to the waterfront's precinct, tiles: n 40 mean 99.7 median 93 p90 127 max 127
+A1 streets a calm zone or a building took: n 40 mean 16.7 median 17 p90 19 max 21
+A1 streets the city has: n 40 mean 247.3 median 248 p90 250 max 253
+A1 the escape planned, ms: n 40 mean 141.9 median 142 p90 147 max 152
+A1 the escape's chain to the bridge, calm areas passed: n 40 mean 3.0 median 3 p90 3 max 3
+A1 the escape's chain to the bridge, cells: n 40 mean 143.3 median 142 p90 173 max 210
+A1 the escape's chain to the bridge, incomplete (1) or whole (0): n 40 mean 0.0 median 0 p90 0 max 0
+A1 the escape's chain to the tunnel, calm areas passed: n 40 mean 3.0 median 3 p90 3 max 3
+A1 the escape's chain to the tunnel, cells: n 40 mean 133.8 median 131 p90 157 max 181
+A1 the escape's chain to the tunnel, incomplete (1) or whole (0): n 40 mean 0.0 median 0 p90 0 max 0
+A1 the escape's open streets: n 40 mean 28.9 median 29 p90 34 max 37
+A1 the main road's street, blocks east (+) or west (-) of her block's west side: n 40 mean 0.3 median 0 p90 3 max 3
+A1 tiles she can stand on: n 40 mean 24601.5 median 24600 p90 24932 max 25001
+A1 ==
+A1 block 10, city (11, 11) blocks, parks option 'p22', map (194, 182) tiles ((6208, 5824) px), 144 junctions, 40 cities of 40 seeds, 0 of them failing a guarantee
+A1 a city made, ms: n 40 mean 503.6 median 476 p90 529 max 1032
+A1 seeds tried a city: n 40 mean 1.1 median 1 p90 1 max 2
+A1 census COURTYARD 1x1                  38  (0.95 a city)
+A1 census COURTYARD 2x2                  28  (0.70 a city)
+A1 census FOREST 1x1                     35  (0.88 a city)
+A1 census FOREST 1x2                      3  (0.07 a city)
+A1 census FOREST 2x1                      5  (0.12 a city)
+A1 census FOREST 2x2                     17  (0.42 a city)
+A1 census PARK 1x1                      107  (2.67 a city)
+A1 census PARK 1x2                       38  (0.95 a city)
+A1 census PARK 2x1                       44  (1.10 a city)
+A1 census PARK 2x2                        8  (0.20 a city)
+A1 census QUIET_SQUARE 1x1               24  (0.60 a city)
+A1 census QUIET_SQUARE 1x2                2  (0.05 a city)
+A1 census QUIET_SQUARE 2x1                2  (0.05 a city)
+A1 census QUIET_SQUARE 2x2               21  (0.53 a city)
+A1 a city, calm areas: n 40 mean 9.3 median 9 p90 10 max 12; cities with none 0
+A1 a city, open calm areas (no courtyard): n 40 mean 7.7 median 8 p90 9 max 9; cities with none 0
+A1 a city, parks: n 40 mean 4.9 median 5 p90 6 max 7; cities with none 0
+A1 a city, parks of one block: n 40 mean 2.7 median 3 p90 4 max 4; cities with none 0
+A1 a city, parks of two blocks: n 40 mean 2.0 median 2 p90 2 max 3; cities with none 0
+A1 a city, parks of four blocks: n 40 mean 0.2 median 0 p90 1 max 1; cities with none 32
+A1 a city, calm areas of two blocks or more: n 40 mean 4.2 median 4 p90 5 max 5; cities with none 0
+A1 a city, calm ground, tiles: n 40 mean 1931.2 median 1902 p90 2334 max 2534; cities with none 0
+A1 a city, park ground, tiles: n 40 mean 951.9 median 830 p90 1532 max 1812; cities with none 0
+A1 a city, parks of one block that are neither day 1's nor the swing's: n 40 mean 1.4 median 1 p90 2 max 3; cities with none 3
+A1 a city, parks of two blocks or more that are not the swing's: n 40 mean 1.7 median 2 p90 3 max 4; cities with none 0
+A1 a city, day 2's park is the swing's (1) or not (0): n 40 mean 0.1 median 0 p90 1 max 1; cities with none 35
+A1 a city, the swing's park has two blocks or more (1) or not (0): n 40 mean 0.5 median 1 p90 1 max 1; cities with none 19
+A1 blocks that start as PARK: n 40 mean 7.6 median 7 p90 11 max 13
+A1 blocks that start as FOREST: n 40 mean 3.0 median 3 p90 6 max 7
+A1 blocks that start as QUIET_SQUARE: n 40 mean 2.9 median 3 p90 6 max 8
+A1 blocks that start as COURTYARD: n 40 mean 3.8 median 4 p90 5 max 7
+A1 blocks that start as RESIDENTIAL: n 40 mean 85.3 median 85 p90 87 max 89
+A1 blocks that start as COMMERCIAL: n 40 mean 7.9 median 8 p90 8 max 8
+A1 blocks that start as INDUSTRIAL: n 40 mean 5.5 median 6 p90 6 max 6
+A1 blocks that start as CIVIC: n 40 mean 1.9 median 2 p90 2 max 2
+A1 blocks that start as REQUISITIONED: n 40 mean 0.0 median 0 p90 0 max 0
+A1 blocks that start as BOARDED_UP: n 40 mean 0.0 median 0 p90 0 max 0
+A1 blocks that start as BURNT_OUT: n 40 mean 0.0 median 0 p90 0 max 0
+A1 blocks that start as BIG_BUILDING: n 40 mean 3.0 median 4 p90 4 max 4
+A1 calm areas within 120 tiles of her door: n 40 mean 8.8 median 9 p90 10 max 11
+A1 calm areas within 160 tiles of her door: n 40 mean 9.3 median 9 p90 10 max 12
+A1 calm areas within 80 tiles of her door: n 40 mean 5.1 median 5 p90 6 max 7
+A1 her door to a park of two blocks or more, tiles (one line a park): n 90 mean 71.7 median 68 p90 102 max 112
+A1 her door to the farthest calm area, tiles: n 40 mean 120.6 median 118 p90 135 max 145
+A1 her door to the inland precinct, tiles: n 40 mean 71.6 median 72 p90 105 max 122
+A1 her door to the main road, tiles: n 40 mean 21.0 median 22 p90 40 max 45
+A1 her door to the middle calm area of the city, tiles: n 40 mean 79.1 median 79 p90 96 max 100
+A1 her door to the nearest calm area, tiles: n 40 mean 51.1 median 48 p90 61 max 64
+A1 her door to the nearest park, tiles: n 40 mean 56.6 median 61 p90 66 max 72
+A1 her door to the park with the swing, tiles: n 40 mean 77.0 median 68 p90 111 max 129
+A1 her door to the power station's door, tiles: n 40 mean 87.8 median 82 p90 113 max 120
+A1 her door to the second nearest, tiles: n 40 mean 58.5 median 61 p90 65 max 67
+A1 her door to the third nearest, tiles: n 40 mean 64.2 median 64 p90 68 max 79
+A1 her door to the waterfront's precinct, tiles: n 40 mean 100.2 median 93 p90 127 max 127
+A1 streets a calm zone or a building took: n 40 mean 17.3 median 17 p90 20 max 22
+A1 streets the city has: n 40 mean 246.7 median 247 p90 250 max 253
+A1 the escape planned, ms: n 40 mean 138.8 median 141 p90 146 max 152
+A1 the escape's chain to the bridge, calm areas passed: n 40 mean 3.0 median 3 p90 3 max 3
+A1 the escape's chain to the bridge, cells: n 40 mean 141.4 median 143 p90 169 max 179
+A1 the escape's chain to the bridge, incomplete (1) or whole (0): n 40 mean 0.0 median 0 p90 0 max 0
+A1 the escape's chain to the tunnel, calm areas passed: n 40 mean 3.0 median 3 p90 3 max 3
+A1 the escape's chain to the tunnel, cells: n 40 mean 134.0 median 129 p90 166 max 197
+A1 the escape's chain to the tunnel, incomplete (1) or whole (0): n 40 mean 0.0 median 0 p90 0 max 0
+A1 the escape's open streets: n 40 mean 28.1 median 27 p90 35 max 38
+A1 the main road's street, blocks east (+) or west (-) of her block's west side: n 40 mean 0.3 median 0 p90 3 max 3
+A1 tiles she can stand on: n 40 mean 24868.1 median 24875 p90 25167 max 25325
+A1 ==
+A1 block 10, city (11, 11) blocks, parks option 'p222', map (194, 182) tiles ((6208, 5824) px), 144 junctions, 40 cities of 40 seeds, 0 of them failing a guarantee
+A1 a city made, ms: n 40 mean 515.1 median 486 p90 555 max 1070
+A1 seeds tried a city: n 40 mean 1.1 median 1 p90 1 max 2
+A1 census COURTYARD 1x1                  15  (0.38 a city)
+A1 census COURTYARD 2x2                  20  (0.50 a city)
+A1 census FOREST 1x1                     31  (0.78 a city)
+A1 census FOREST 1x2                      3  (0.07 a city)
+A1 census FOREST 2x1                      5  (0.12 a city)
+A1 census FOREST 2x2                     16  (0.40 a city)
+A1 census PARK 1x1                      109  (2.73 a city)
+A1 census PARK 1x2                       57  (1.43 a city)
+A1 census PARK 2x1                       64  (1.60 a city)
+A1 census PARK 2x2                        9  (0.23 a city)
+A1 census QUIET_SQUARE 1x1               21  (0.53 a city)
+A1 census QUIET_SQUARE 1x2                2  (0.05 a city)
+A1 census QUIET_SQUARE 2x1                2  (0.05 a city)
+A1 census QUIET_SQUARE 2x2               21  (0.53 a city)
+A1 a city, calm areas: n 40 mean 9.4 median 9 p90 11 max 11; cities with none 0
+A1 a city, open calm areas (no courtyard): n 40 mean 8.5 median 9 p90 10 max 10; cities with none 0
+A1 a city, parks: n 40 mean 6.0 median 6 p90 7 max 8; cities with none 0
+A1 a city, parks of one block: n 40 mean 2.7 median 3 p90 4 max 4; cities with none 0
+A1 a city, parks of two blocks: n 40 mean 3.0 median 3 p90 3 max 4; cities with none 0
+A1 a city, parks of four blocks: n 40 mean 0.2 median 0 p90 1 max 1; cities with none 31
+A1 a city, calm areas of two blocks or more: n 40 mean 5.0 median 5 p90 6 max 6; cities with none 0
+A1 a city, calm ground, tiles: n 40 mean 2148.1 median 2108 p90 2504 max 2684; cities with none 0
+A1 a city, park ground, tiles: n 40 mean 1233.0 median 1100 p90 1802 max 2082; cities with none 0
+A1 a city, parks of one block that are neither day 1's nor the swing's: n 40 mean 1.6 median 1 p90 3 max 3; cities with none 1
+A1 a city, parks of two blocks or more that are not the swing's: n 40 mean 2.5 median 2 p90 4 max 5; cities with none 0
+A1 a city, day 2's park is the swing's (1) or not (0): n 40 mean 0.1 median 0 p90 0 max 1; cities with none 37
+A1 a city, the swing's park has two blocks or more (1) or not (0): n 40 mean 0.7 median 1 p90 1 max 1; cities with none 12
+A1 blocks that start as PARK: n 40 mean 9.7 median 9 p90 13 max 15
+A1 blocks that start as FOREST: n 40 mean 2.8 median 2 p90 7 max 8
+A1 blocks that start as QUIET_SQUARE: n 40 mean 2.8 median 2 p90 7 max 9
+A1 blocks that start as COURTYARD: n 40 mean 2.4 median 4 p90 4 max 5
+A1 blocks that start as RESIDENTIAL: n 40 mean 85.0 median 85 p90 88 max 89
+A1 blocks that start as COMMERCIAL: n 40 mean 7.8 median 8 p90 8 max 8
+A1 blocks that start as INDUSTRIAL: n 40 mean 5.4 median 6 p90 6 max 6
+A1 blocks that start as CIVIC: n 40 mean 2.0 median 2 p90 2 max 2
+A1 blocks that start as REQUISITIONED: n 40 mean 0.0 median 0 p90 0 max 0
+A1 blocks that start as BOARDED_UP: n 40 mean 0.0 median 0 p90 0 max 0
+A1 blocks that start as BURNT_OUT: n 40 mean 0.0 median 0 p90 0 max 0
+A1 blocks that start as BIG_BUILDING: n 40 mean 3.0 median 4 p90 4 max 4
+A1 calm areas within 120 tiles of her door: n 40 mean 8.9 median 9 p90 10 max 11
+A1 calm areas within 160 tiles of her door: n 40 mean 9.4 median 9 p90 11 max 11
+A1 calm areas within 80 tiles of her door: n 40 mean 5.7 median 6 p90 7 max 7
+A1 her door to a park of two blocks or more, tiles (one line a park): n 130 mean 74.0 median 68 p90 102 max 113
+A1 her door to the farthest calm area, tiles: n 40 mean 119.7 median 118 p90 134 max 145
+A1 her door to the inland precinct, tiles: n 40 mean 71.3 median 72 p90 105 max 122
+A1 her door to the main road, tiles: n 40 mean 21.3 median 22 p90 40 max 40
+A1 her door to the middle calm area of the city, tiles: n 40 mean 75.9 median 78 p90 85 max 97
+A1 her door to the nearest calm area, tiles: n 40 mean 49.9 median 48 p90 61 max 63
+A1 her door to the nearest park, tiles: n 40 mean 54.2 median 52 p90 66 max 67
+A1 her door to the park with the swing, tiles: n 40 mean 79.9 median 78 p90 102 max 129
+A1 her door to the power station's door, tiles: n 40 mean 89.3 median 81 p90 113 max 130
+A1 her door to the second nearest, tiles: n 40 mean 57.6 median 60 p90 65 max 67
+A1 her door to the third nearest, tiles: n 40 mean 63.3 median 63 p90 67 max 69
+A1 her door to the waterfront's precinct, tiles: n 40 mean 99.5 median 92 p90 127 max 127
+A1 streets a calm zone or a building took: n 40 mean 17.3 median 18 p90 20 max 21
+A1 streets the city has: n 40 mean 246.7 median 247 p90 251 max 252
+A1 the escape planned, ms: n 40 mean 135.9 median 135 p90 144 max 149
+A1 the escape's chain to the bridge, calm areas passed: n 40 mean 3.0 median 3 p90 3 max 3
+A1 the escape's chain to the bridge, cells: n 40 mean 142.7 median 142 p90 173 max 182
+A1 the escape's chain to the bridge, incomplete (1) or whole (0): n 40 mean 0.0 median 0 p90 0 max 0
+A1 the escape's chain to the tunnel, calm areas passed: n 40 mean 3.0 median 3 p90 3 max 3
+A1 the escape's chain to the tunnel, cells: n 40 mean 133.0 median 131 p90 161 max 177
+A1 the escape's chain to the tunnel, incomplete (1) or whole (0): n 40 mean 0.0 median 0 p90 0 max 0
+A1 the escape's open streets: n 40 mean 27.5 median 27 p90 32 max 35
+A1 the main road's street, blocks east (+) or west (-) of her block's west side: n 40 mean 0.3 median 0 p90 3 max 3
+A1 tiles she can stand on: n 40 mean 25063.2 median 25114 p90 25324 max 25474
+A1 ==
+A1 block 10, city (13, 11) blocks, parks option 'p222', map (228, 182) tiles ((7296, 5824) px), 168 junctions, 40 cities of 40 seeds, 0 of them failing a guarantee
+A1 a city made, ms: n 40 mean 564.8 median 559 p90 612 max 666
+A1 seeds tried a city: n 40 mean 1.0 median 1 p90 1 max 1
+A1 census COURTYARD 1x1                  75  (1.88 a city)
+A1 census COURTYARD 2x2                  34  (0.85 a city)
+A1 census FOREST 1x1                     31  (0.78 a city)
+A1 census FOREST 1x2                      1  (0.03 a city)
+A1 census FOREST 2x1                      4  (0.10 a city)
+A1 census FOREST 2x2                     15  (0.38 a city)
+A1 census PARK 1x1                      119  (2.98 a city)
+A1 census PARK 1x2                       56  (1.40 a city)
+A1 census PARK 2x1                       68  (1.70 a city)
+A1 census PARK 2x2                       16  (0.40 a city)
+A1 census QUIET_SQUARE 1x1               29  (0.72 a city)
+A1 census QUIET_SQUARE 1x2                1  (0.03 a city)
+A1 census QUIET_SQUARE 2x1                4  (0.10 a city)
+A1 census QUIET_SQUARE 2x2               13  (0.33 a city)
+A1 a city, calm areas: n 40 mean 11.7 median 12 p90 13 max 14; cities with none 0
+A1 a city, open calm areas (no courtyard): n 40 mean 8.9 median 9 p90 10 max 10; cities with none 0
+A1 a city, parks: n 40 mean 6.5 median 6 p90 8 max 9; cities with none 0
+A1 a city, parks of one block: n 40 mean 3.0 median 3 p90 5 max 5; cities with none 0
+A1 a city, parks of two blocks: n 40 mean 3.1 median 3 p90 4 max 4; cities with none 0
+A1 a city, parks of four blocks: n 40 mean 0.4 median 0 p90 1 max 1; cities with none 24
+A1 a city, calm areas of two blocks or more: n 40 mean 5.3 median 5 p90 6 max 6; cities with none 0
+A1 a city, calm ground, tiles: n 40 mean 2224.7 median 2160 p90 2694 max 2800; cities with none 0
+A1 a city, park ground, tiles: n 40 mean 1401.3 median 1290 p90 1902 max 2002; cities with none 0
+A1 a city, parks of one block that are neither day 1's nor the swing's: n 40 mean 1.8 median 2 p90 3 max 4; cities with none 0
+A1 a city, parks of two blocks or more that are not the swing's: n 40 mean 2.9 median 3 p90 4 max 4; cities with none 0
+A1 a city, day 2's park is the swing's (1) or not (0): n 40 mean 0.1 median 0 p90 0 max 1; cities with none 38
+A1 a city, the swing's park has two blocks or more (1) or not (0): n 40 mean 0.7 median 1 p90 1 max 1; cities with none 14
+A1 blocks that start as PARK: n 40 mean 10.8 median 11 p90 14 max 15
+A1 blocks that start as FOREST: n 40 mean 2.5 median 1 p90 6 max 7
+A1 blocks that start as QUIET_SQUARE: n 40 mean 2.3 median 2 p90 6 max 6
+A1 blocks that start as COURTYARD: n 40 mean 5.3 median 6 p90 7 max 7
+A1 blocks that start as RESIDENTIAL: n 40 mean 104.0 median 104 p90 108 max 110
+A1 blocks that start as COMMERCIAL: n 40 mean 7.9 median 8 p90 8 max 8
+A1 blocks that start as INDUSTRIAL: n 40 mean 5.2 median 5 p90 6 max 6
+A1 blocks that start as CIVIC: n 40 mean 2.0 median 2 p90 2 max 2
+A1 blocks that start as REQUISITIONED: n 40 mean 0.0 median 0 p90 0 max 0
+A1 blocks that start as BOARDED_UP: n 40 mean 0.0 median 0 p90 0 max 0
+A1 blocks that start as BURNT_OUT: n 40 mean 0.0 median 0 p90 0 max 0
+A1 blocks that start as BIG_BUILDING: n 40 mean 3.0 median 4 p90 4 max 4
+A1 calm areas within 120 tiles of her door: n 40 mean 9.6 median 9 p90 11 max 13
+A1 calm areas within 160 tiles of her door: n 40 mean 11.3 median 11 p90 13 max 14
+A1 calm areas within 80 tiles of her door: n 40 mean 4.6 median 5 p90 6 max 7
+A1 her door to a park of two blocks or more, tiles (one line a park): n 140 mean 79.3 median 80 p90 112 max 130
+A1 her door to the farthest calm area, tiles: n 40 mean 149.9 median 154 p90 166 max 167
+A1 her door to the inland precinct, tiles: n 40 mean 80.4 median 80 p90 122 max 138
+A1 her door to the main road, tiles: n 40 mean 26.4 median 22 p90 57 max 68
+A1 her door to the middle calm area of the city, tiles: n 40 mean 92.4 median 95 p90 100 max 113
+A1 her door to the nearest calm area, tiles: n 40 mean 53.0 median 50 p90 64 max 69
+A1 her door to the nearest park, tiles: n 40 mean 56.0 median 61 p90 66 max 69
+A1 her door to the park with the swing, tiles: n 40 mean 78.0 median 72 p90 111 max 145
+A1 her door to the power station's door, tiles: n 40 mean 87.9 median 90 p90 114 max 130
+A1 her door to the second nearest, tiles: n 40 mean 61.6 median 63 p90 67 max 72
+A1 her door to the third nearest, tiles: n 40 mean 66.3 median 66 p90 70 max 81
+A1 her door to the waterfront's precinct, tiles: n 40 mean 106.5 median 109 p90 127 max 144
+A1 streets a calm zone or a building took: n 40 mean 18.8 median 19 p90 22 max 23
+A1 streets the city has: n 40 mean 291.2 median 292 p90 294 max 297
+A1 the escape planned, ms: n 40 mean 158.8 median 158 p90 169 max 180
+A1 the escape's chain to the bridge, calm areas passed: n 40 mean 3.0 median 3 p90 3 max 3
+A1 the escape's chain to the bridge, cells: n 40 mean 151.3 median 153 p90 176 max 237
+A1 the escape's chain to the bridge, incomplete (1) or whole (0): n 40 mean 0.0 median 0 p90 0 max 0
+A1 the escape's chain to the tunnel, calm areas passed: n 40 mean 3.0 median 3 p90 3 max 3
+A1 the escape's chain to the tunnel, cells: n 40 mean 151.8 median 145 p90 188 max 218
+A1 the escape's chain to the tunnel, incomplete (1) or whole (0): n 40 mean 0.0 median 0 p90 0 max 0
+A1 the escape's open streets: n 40 mean 32.4 median 32 p90 38 max 44
+A1 the main road's street, blocks east (+) or west (-) of her block's west side: n 40 mean 0.4 median 1 p90 3 max 3
+A1 tiles she can stand on: n 40 mean 29137.6 median 29058 p90 29451 max 29703
+A1 ==
+-- a1_city_census.gd                     161937 ms
+A2 block 10, city (11, 11) blocks, parks option 'p1', 6 cities, 84 days
+A2 closed streets a day: n 84 mean 1.9 median 2 p90 3 max 3
+A2 her door to the nearest unused calm area, the day's streets, tiles: n 84 mean 66.4 median 65 p90 79 max 100
+A2 her door to the second nearest unused calm area, the day's streets, tiles: n 84 mean 74.3 median 69 p90 95 max 106
+A2 planning, all four, ms: n 84 mean 734.2 median 700 p90 875 max 1740
+A2 planning, the closed streets, ms: n 84 mean 119.8 median 119 p90 138 max 154
+A2 planning, the regions' wall, ms: n 84 mean 6.0 median 0 p90 16 max 17
+A2 planning, the roadblocks, ms: n 84 mean 57.7 median 65 p90 74 max 92
+A2 planning, the route tree, ms: n 84 mean 549.5 median 514 p90 697 max 1565
+A2 roadblock bodies a day: n 84 mean 264.0 median 300 p90 360 max 408
+A2 roadblock bodies for every hundred streets: n 84 mean 106.0 median 121 p90 143 max 161
+A2 the same, longer than on empty streets, tiles: n 84 mean 0.6 median 0 p90 0 max 11
+A2 tree, areas it may grow to: n 84 mean 6.6 median 7 p90 9 max 10
+A2 tree, areas with a branch: n 84 mean 6.6 median 7 p90 9 max 10
+A2 tree, areas with a second route: n 84 mean 4.5 median 5 p90 6 max 7
+A2 tree, cells of an area's first route: n 551 mean 111.9 median 88 p90 216 max 490
+A2 unused calm areas she can reach a day: n 84 mean 6.6 median 7 p90 9 max 10
+A2 wall segments a day: n 84 mean 9.6 median 0 p90 24 max 29
+A2 act 1, her door to the nearest unused calm area, the day's streets, tiles: n 18 mean 63.1 median 64 p90 70 max 76
+A2 act 1, unused calm areas she can reach a day: n 18 mean 7.7 median 8 p90 9 max 10
+A2 act 2, her door to the nearest unused calm area, the day's streets, tiles: n 24 mean 65.8 median 65 p90 79 max 79
+A2 act 2, unused calm areas she can reach a day: n 24 mean 7.2 median 7 p90 9 max 10
+A2 act 3, her door to the nearest unused calm area, the day's streets, tiles: n 24 mean 68.2 median 67 p90 81 max 100
+A2 act 3, unused calm areas she can reach a day: n 24 mean 6.1 median 6 p90 9 max 10
+A2 act 4, her door to the nearest unused calm area, the day's streets, tiles: n 18 mean 67.9 median 67 p90 79 max 95
+A2 act 4, unused calm areas she can reach a day: n 18 mean 5.3 median 5 p90 8 max 8
+A2 days with fewer than two unused calm areas in reach: 0 of 84
+A2 days the nearest unused calm area is a park of two blocks or more: 15 of 84
+A2 ==
+A2 block 10, city (11, 11) blocks, parks option 'p22', 6 cities, 84 days
+A2 closed streets a day: n 84 mean 1.9 median 2 p90 3 max 3
+A2 her door to the nearest unused calm area, the day's streets, tiles: n 84 mean 63.4 median 64 p90 79 max 95
+A2 her door to the second nearest unused calm area, the day's streets, tiles: n 84 mean 71.6 median 68 p90 85 max 100
+A2 planning, all four, ms: n 84 mean 816.1 median 779 p90 1000 max 1708
+A2 planning, the closed streets, ms: n 84 mean 129.9 median 129 p90 152 max 176
+A2 planning, the regions' wall, ms: n 84 mean 6.3 median 0 p90 16 max 19
+A2 planning, the roadblocks, ms: n 84 mean 60.3 median 68 p90 79 max 83
+A2 planning, the route tree, ms: n 84 mean 618.2 median 585 p90 793 max 1449
+A2 roadblock bodies a day: n 84 mean 253.1 median 291 p90 354 max 381
+A2 roadblock bodies for every hundred streets: n 84 mean 101.6 median 118 p90 143 max 154
+A2 the same, longer than on empty streets, tiles: n 84 mean 0.3 median 0 p90 0 max 11
+A2 tree, areas it may grow to: n 84 mean 7.2 median 8 p90 10 max 10
+A2 tree, areas with a branch: n 84 mean 7.2 median 8 p90 10 max 10
+A2 tree, areas with a second route: n 84 mean 5.5 median 6 p90 8 max 9
+A2 tree, cells of an area's first route: n 603 mean 115.6 median 96 p90 218 max 460
+A2 unused calm areas she can reach a day: n 84 mean 7.2 median 8 p90 10 max 10
+A2 wall segments a day: n 84 mean 9.2 median 0 p90 26 max 30
+A2 act 1, her door to the nearest unused calm area, the day's streets, tiles: n 18 mean 59.9 median 63 p90 68 max 79
+A2 act 1, unused calm areas she can reach a day: n 18 mean 8.5 median 9 p90 10 max 10
+A2 act 2, her door to the nearest unused calm area, the day's streets, tiles: n 24 mean 63.1 median 63 p90 79 max 83
+A2 act 2, unused calm areas she can reach a day: n 24 mean 8.0 median 8 p90 10 max 10
+A2 act 3, her door to the nearest unused calm area, the day's streets, tiles: n 24 mean 64.9 median 65 p90 79 max 83
+A2 act 3, unused calm areas she can reach a day: n 24 mean 6.9 median 7 p90 9 max 10
+A2 act 4, her door to the nearest unused calm area, the day's streets, tiles: n 18 mean 65.5 median 64 p90 79 max 95
+A2 act 4, unused calm areas she can reach a day: n 18 mean 5.2 median 6 p90 8 max 8
+A2 days with fewer than two unused calm areas in reach: 0 of 84
+A2 days the nearest unused calm area is a park of two blocks or more: 20 of 84
+A2 ==
+Done                       "$GODOT" --headless --path "$PROJECT_DIR" res://tests/tests.tscn -- "$@" ${runner_flags[@]+"${runner_flags[@]}"} 2>&1 | tee "$scratch"
+tools/test.sh: the run did not finish cleanly (no closing "N checks, M failures" line after the last timing line, or a QUIT line) -- the process ended early (a suite quit the tree, or the engine died); last suite to print its timing line: none
+
+real	7m34.320s
+user	4m59.847s
+sys	0m14.713s

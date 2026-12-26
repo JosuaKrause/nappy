@@ -1,0 +1,40 @@
+{
+ "a metre": 25.0,
+ "long, the van": 169.7,
+ "long, with its ramp down": 220.1,
+ "the ramp on the ground, long and wide": [
+  52.0,
+  25.0
+ ],
+ "the ramp itself, long": 56.5,
+ "the ramp's slope in degrees": 22.9,
+ "wide, its box": 54.4,
+ "wide over its open doors": 62.4,
+ "wide over its mirrors": 61.6,
+ "high, its box": 77.3,
+ "high, its cab": 60.4,
+ "a wheel, high": 19.6,
+ "the box's floor over the ground": 22.0,
+ "the box inside, long, wide and high": [
+  104.0,
+  51.199999999999996,
+  51.0
+ ],
+ "the rear opening, wide and high": [
+  50.4,
+  49.6
+ ],
+ "a side door, wide and high": [
+  24.0,
+  48.0
+ ],
+ "the cab's door, wide and high": [
+  23.4,
+  42.0
+ ],
+ "the sofa, long, deep and high": [
+  50.0,
+  21.0,
+  21.0
+ ]
+}

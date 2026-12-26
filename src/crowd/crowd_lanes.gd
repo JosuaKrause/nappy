@@ -3,43 +3,45 @@ extends RefCounted
 ## The lane geometry of the street grid, for anything that travels along it.
 ##
 ## The city is a lattice of corridors, each `sidewalk | road | sidewalk` across. A lane is
-## one tile-wide strip of one of those bands, running the length of a corridor. This is the
-## single place that converts between "corridor 3, offset 4" and a world coordinate, so the
-## crowd never has to re-derive the layout arithmetic that `CityMap` already owns.
-
-## Sidewalk offsets across a corridor, outermost first on each side. Four lanes of pavement
-## per corridor is what makes a busy street look busy rather than look like a queue.
+## a strip of one of those bands, running the length of a corridor: a tile of a sidewalk, or half of the
+## road whatever its width (`StreetLane`). This is the
+## single place that converts between "corridor 3, the lane named 4" and a world coordinate, so the
+## crowd never has to re-derive the layout arithmetic that `StreetLattice` owns. `street` in every
+## function here is how the streets of one direction are laid out across (`StreetSection`), the
+## direction the lane runs; a caller with a map asks `map.lattice().streets(vertical)` for it.
 ##
-## Walkers have **no side convention**: a pedestrian picks any of the four and either direction.
-## They are not mirrored the way the carriageway is — they are simply unordered, which is a
-## different thing and not a bug. Giving them one would be a design change with a measured cost:
+## **The lanes of the sidewalks** are `StreetSection.sidewalk_lanes()`, the low sidewalk's first.
+## Four lanes of pavement per corridor is what makes a busy street look busy rather than look like
+## a queue. Walkers have **no side convention**: a pedestrian picks any of the four and either
+## direction. They are not mirrored the way the carriageway is — they are simply unordered, which is
+## a different thing and not a bug. Giving them one would be a design change with a measured cost:
 ## the contact numbers the pavement is balanced on (eleven bumps down a lane centre against one on
 ## the midline) assume a walker may be coming the other way in any lane.
-const SIDEWALK_OFFSETS: Array[int] = [0, 1, 4, 5]
+##
+## **The two lanes of the carriageway** are `StreetSection.road_lanes()`, the one with the smaller
+## cross-axis coordinate first. Which way each runs depends on the axis (`road_direction()`).
 
 ## How far each footway lane is pushed away from the middle of its own footway, in px.
 ##
 ## **The careful line has to be wide enough to aim at.** A contact fires inside `BUMP_RADIUS` of a
-## lane centre, so the line with no contact on it is `TILE_SIZE - 2 * BUMP_RADIUS` wide — at tile
-## centres, **four pixels**. The crowd is built on "careless is expensive and careful is free", and
+## lane centre, so with the lanes at their tiles' middles the line with no contact on it is a
+## sidewalk tile less `2 * BUMP_RADIUS` wide: on a tile of 32, **four pixels**. The crowd is built
+## on "careless is expensive and careful is free", and
 ## a careful half nobody can aim at is one they can only occasionally be on: measured over three
 ## seeds, forty seconds down an arterial lane centre costs 13.7 contacts and the midline costs 0.0,
 ## which is 148 points of a 100 meter riding on those pixels.
 ##
 ## Pushing the two lanes of a footway apart widens that line without touching `BUMP_RADIUS`, which
 ## is the honest direction: the body stays the size it is drawn and the *street* is what changes.
-## At 8 the clear line is 20px — she aims at the middle of the pavement and gets it — and the
-## lanes sit 8px inside the footway's own edges, so nobody walks in a wall or off a kerb.
+## At 8 the clear line is a sidewalk tile less 12px, 20px on a tile of 32 and 24 to 28 on the
+## player's streets — she aims at the middle of the pavement and gets it — and each lane sits half
+## a tile less 8px inside its footway's own edge, 8px on a tile of 32 and 10 to 12 on the player's
+## streets, so nobody walks in a wall or off a kerb.
 ##
-## It is deliberately **not** applied in a precinct: `PRECINCT_OFFSETS` is six lanes across a
-## street with no carriageway in it, so there are no footways to have a middle, and the pairs the
+## It is deliberately **not** applied in a precinct, whose lanes are every tile across a
+## street with no carriageway in it (`StreetSection.every_lane()`), so there are no footways to have a middle, and the pairs the
 ## spread would make are arbitrary. `walker_lane_centre` takes the lane list for that reason.
 const SIDEWALK_LANE_SPREAD := 8.0
-## And the same for a precinct, which has no carriageway between its two footways: every tile
-## across it is somewhere a person may be. Without its own list it inherits the street's, and the
-## middle of a pedestrianised street is then empty — not a steering bug, simply nowhere anything
-## was ever placed, because those two offsets are the carriageway on every other street.
-const PRECINCT_OFFSETS: Array[int] = [0, 1, 2, 3, 4, 5]
 
 ## How busy a precinct's pavement is against an ordinary street's. It is the other end of the same
 ## trade the main road is at: nothing on it can kill you, and there is a great deal more of it in
@@ -48,15 +50,14 @@ const PRECINCT_OFFSETS: Array[int] = [0, 1, 2, 3, 4, 5]
 const PRECINCT_BUSYNESS := 3.6
 
 ## The lanes a walker may use in a corridor: the whole width of a precinct, the two footways of
-## anything else.
+## anything else. A precinct has no carriageway between its two footways, so every tile across it is
+## somewhere a person may be; handed the street's own list, the middle of a pedestrianised street
+## would stay empty, since those tiles are the carriageway on every other street.
 static func walkable_offsets(map: CityMap, vertical: bool, index: int,
 		along_tile: int) -> Array[int]:
 	if map.street_kind(vertical, index, along_tile) == GameEnums.StreetKind.PEDESTRIAN:
-		return PRECINCT_OFFSETS
-	return SIDEWALK_OFFSETS
-## The two carriageway lanes, across the corridor: `ROAD_OFFSETS[0]` is the one with the smaller
-## cross-axis coordinate. Which way each runs depends on the **axis** — see `road_direction()`.
-const ROAD_OFFSETS: Array[int] = [2, 3]
+		return map.lattice().streets(vertical).every_lane()
+	return map.lattice().streets(vertical).sidewalk_lanes()
 
 ## How much busier the arterial is than an ordinary street. This file is the only place that says
 ## which corridor is the main road; two answers to that question is one too many.
@@ -68,54 +69,61 @@ const ROAD_OFFSETS: Array[int] = [2, 3]
 ##
 ## A road you have to wait for is the hazard it is meant to be. A road that can only be crossed at
 ## a zebra is *also* fine — traffic gives way there, and the generator puts one at every junction,
-## so nowhere on a street is more than seven tiles from one. What is not fine is a road that cannot
+## so nowhere on a street is more than half a block from one. What is not fine is a road that cannot
 ## be crossed at all and does not say so.
 ##
-## At 5.0 the arterial keeps the noise floor it has to keep (see `tests/crowd_rig.gd`, "a busy
-## street never lets the meter fall") and jaywalking it is a real gamble rather than an
-## impossibility. Measured with a probe, not derived; re-measure if the population moves.
+## This is the people's weight; the cars have their own, `ARTERIAL_CAR_BUSYNESS`. Between them the
+## arterial keeps the noise floor it has to keep (see `tests/crowd_rig.gd`, "a busy street never lets
+## the meter fall") and jaywalking it is a real gamble rather than an impossibility. Measured with a
+## probe, not derived; re-measure if the population moves.
 const ARTERIAL_BUSYNESS := 5.0
+
+## How much busier the arterial is for cars. Lower than for people, since a road fills up sooner than a
+## pavement: a car takes its own length and a gap of its lane, and the side streets it could leave by hold
+## only so many waiting at the main road's lights. Raise it and the gaps she could cross in go first.
+## Measured with `tests/probes/golden_pelican_traffic_figures.gd`; measure again when a car's length, the
+## gaps between cars or the population moves.
+const ARTERIAL_CAR_BUSYNESS := 4.0
 
 ## Corridors per axis: one on each side of every block, so one more than there are blocks.
 static func corridor_count(axis_blocks: int) -> int:
 	return axis_blocks + 1
 
-## World coordinate of the centre of the lane at `offset` in corridor `index`.
+## World coordinate of the line of the lane named `offset` in corridor `index` (`StreetLane.line()`).
 ##
-## The tile centre, which is where a **car** drives and where a footway's own edges are measured
-## from. A walker stands `SIDEWALK_LANE_SPREAD` off it — see `walker_lane_centre`, and note that
-## `WalkerStrategy._pavement_band` deliberately keeps using this one, because the band is the extent
-## of the pavement rather than the extent of the lanes on it.
-static func lane_centre(index: int, offset: int) -> float:
-	return (index * CityMap.period() + offset + 0.5) * Tuning.TILE_SIZE
+## Where a **car** drives, and where a sidewalk lane's own tile has its middle. A walker stands
+## `SIDEWALK_LANE_SPREAD` off it — see `walker_lane_centre`.
+static func lane_centre(street: StreetSection, index: int, offset: int) -> float:
+	return street.start_px(index) + street.lane(offset).line()
 
-## Where a walker in that lane actually walks: the tile centre, pushed toward the near edge of its
-## own footway so the two lanes of a pavement leave a gap between them worth aiming at.
+## Where a walker in that lane actually walks: the lane's line, pushed away from the middle of its own
+## footway so the two lanes of a pavement leave a gap between them worth aiming at: the inner lane
+## toward its curb and the outer one toward the building fronts (`StreetLane.is_inner()`).
 ##
-## `offsets` is the lane list the walker was chosen from, so a precinct — which has six lanes and
-## no footways — is left alone. Offsets 0 and 4 are the outer lane of their footway and 1 and 5 the
-## inner one, which is what the parity test reads.
-static func walker_lane_centre(index: int, offset: int, offsets: Array[int]) -> float:
-	var centre := lane_centre(index, offset)
-	if offsets.size() != SIDEWALK_OFFSETS.size():
-		return centre
-	return centre + (SIDEWALK_LANE_SPREAD if offset % 2 == 1 else -SIDEWALK_LANE_SPREAD)
+## `offsets` is the lane list the walker was chosen from, so a precinct — which has every tile for a
+## lane and no footways — is left alone: its walkers go down the middle of their tile, the carriageway's
+## tiles included.
+static func walker_lane_centre(street: StreetSection, index: int, offset: int,
+		offsets: Array[int]) -> float:
+	if offsets.size() != street.sidewalk_lanes().size():
+		return street.start_px(index) + street.axis().middle_of(offset)
+	var lane := street.lane(offset)
+	return lane_centre(street, index, offset) \
+			+ SIDEWALK_LANE_SPREAD * (lane.curb_side() if lane.is_inner() else -lane.curb_side())
 
 ## Corridor index a world coordinate falls in, or -1 when it is inside a block.
-static func corridor_at(world_coordinate: float) -> int:
-	var tile := floori(world_coordinate / Tuning.TILE_SIZE)
-	if CityMap.corridor_offset(tile) < 0:
-		return -1
-	return floori(float(tile) / CityMap.period())
+static func corridor_at(street: StreetSection, world_coordinate: float) -> int:
+	return street.street_at(street.coordinate_at(world_coordinate))
 
 ## The sidewalk lane nearest a world coordinate within corridor `index`. Used when a walker
 ## turns a corner: it keeps to the pavement it is already standing on rather than snapping
 ## across the road.
-static func nearest_sidewalk(index: int, world_coordinate: float) -> int:
-	var best := SIDEWALK_OFFSETS[0]
+static func nearest_sidewalk(street: StreetSection, index: int, world_coordinate: float) -> int:
+	var lanes := street.sidewalk_lanes()
+	var best := lanes[0]
 	var best_distance := INF
-	for offset in SIDEWALK_OFFSETS:
-		var distance := absf(lane_centre(index, offset) - world_coordinate)
+	for offset in lanes:
+		var distance := absf(lane_centre(street, index, offset) - world_coordinate)
 		if distance < best_distance:
 			best_distance = distance
 			best = offset
@@ -133,16 +141,36 @@ static func nearest_sidewalk(index: int, world_coordinate: float) -> int:
 ## Screen coordinates have Y pointing down, so along a **vertical** corridor +1 is south and the
 ## driver's right is west — the *smaller* cross coordinate. Along a **horizontal** one +1 is east
 ## and their right is south — the larger. Hence the flip.
-static func road_direction(vertical: bool, offset: int) -> float:
-	var positive_lane := ROAD_OFFSETS[0] if vertical else ROAD_OFFSETS[1]
-	return 1.0 if offset == positive_lane else -1.0
+static func road_direction(street: StreetSection, offset: int) -> float:
+	return 1.0 if offset == _positive_lane(street) else -1.0
 
 ## The inverse: which lane a car travelling `direction` along this axis belongs in. Written as
 ## the pair of one function so the two can never drift — a car that turns a corner picks its
 ## lane from its new direction, and a car that spawns picks its direction from its lane.
-static func road_lane(vertical: bool, direction: float) -> int:
-	var positive_lane := ROAD_OFFSETS[0] if vertical else ROAD_OFFSETS[1]
-	return positive_lane if direction > 0.0 else (ROAD_OFFSETS[0] + ROAD_OFFSETS[1] - positive_lane)
+static func road_lane(street: StreetSection, direction: float) -> int:
+	var lanes := street.road_lanes()
+	var positive_lane := _positive_lane(street)
+	return positive_lane if direction > 0.0 else (lanes[0] + lanes[1] - positive_lane)
+
+## The lane whose traffic goes toward the high end of the street: see `road_direction()`.
+static func _positive_lane(street: StreetSection) -> int:
+	return street.road_lanes()[0] if street.runs_up() else street.road_lanes()[1]
+
+## **The way the traffic of the lane beside the sidewalk tile `tile` goes**, a unit step down, up or
+## across the screen: the carriageway lane against that sidewalk's curb (`road_direction()`), the same
+## from either of its two tiles. Zero where `map` gives the tile no one curb
+## (`WorldMap.pavement_inward()`): a junction, the carriageway, a park, a square. What a parked
+## vehicle is headed (`PlanBuilder.parked_heading()`).
+static func way_beside(map: WorldMap, tile: Vector2i) -> Vector2:
+	var inward := map.pavement_inward(tile)
+	if inward == Vector2i.ZERO:
+		return Vector2.ZERO
+	var vertical := inward.x != 0
+	# The sidewalk whose buildings lie toward the start of the corridor is beside its first lane.
+	var street := map.lattice().streets(vertical)
+	var lane := street.road_lanes()[0 if inward.x + inward.y < 0 else 1]
+	var direction := road_direction(street, lane)
+	return Vector2(0.0, direction) if vertical else Vector2(direction, 0.0)
 
 ## The corridor the arterial runs down, for one axis.
 static func arterial_index(axis_blocks: int) -> int:
@@ -166,9 +194,9 @@ static func arterial_index(axis_blocks: int) -> int:
 ##
 ## `street_kind`, `GroundTiles`, `TrafficSignals` and `decay_multiplier` all ask the map. This is
 ## the fourth place that has to agree with them and the easiest one to leave behind.
-static func _busyness(map: CityMap, vertical: bool, index: int) -> float:
+static func _busyness(map: CityMap, vertical: bool, index: int, cars: bool) -> float:
 	if map.is_main_road(vertical, index):
-		return ARTERIAL_BUSYNESS
+		return ARTERIAL_CAR_BUSYNESS if cars else ARTERIAL_BUSYNESS
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("busy:%d:%s:%d" % [map.city_seed(), "v" if vertical else "h", index])
 	return rng.randf_range(0.5, 1.7)
@@ -191,7 +219,7 @@ static func busyness_for(map: CityMap, vertical: bool, index: int, cars: bool) -
 		# "busiest corridor" delivers its people to wherever on it she is standing.
 		if not cars:
 			return PRECINCT_BUSYNESS
-	return _busyness(map, vertical, index)
+	return _busyness(map, vertical, index, cars)
 
 ## A corridor chosen in proportion to how busy it is, restricted to an inclusive range of
 ## corridor indices — the streets that are actually inside the crowd's field. This is what makes
@@ -225,5 +253,6 @@ static func pick_corridor_in_range(rng: RandomNumberGenerator, map: CityMap, ver
 ## A point on the pavement beside the north-south arterial, half way down the map. The one
 ## place the crowd's noise floor is highest, which makes it the place worth measuring.
 static func arterial_pavement(map: CityMap) -> Vector2:
-	var x := map.main_road_corridor() * CityMap.period() + Tuning.SIDEWALK_WIDTH - 1
+	var up := map.lattice().up()
+	var x := up.start_of(map.main_road_corridor()) + up.curb_lanes()[0]
 	return map.tile_to_world(Vector2i(x, map.size_in_tiles().y / 2))

@@ -15,6 +15,7 @@ func run(t: TestRunner) -> void:
 	_test_a_row_with_no_wait_is_in_its_telegraph_then_active(t)
 	_test_a_waiting_row_notices_warns_and_waits_again(t)
 	_test_a_departure_and_a_finish_are_phases(t)
+	_test_a_noise_that_is_over_has_no_beat(t)
 	_test_a_dog_shaken_off_mid_telegraph_is_telegraphing_until_its_clock_runs(t)
 	_test_a_held_notice_comes_back_as_far_run(t)
 	_test_a_badge_up_alone_points_and_counts_down(t)
@@ -137,8 +138,25 @@ func _test_a_departure_and_a_finish_are_phases(t: TestRunner) -> void:
 			"finished, it is done, and only done")
 	instance.free()
 
+## The old man who shouts is seen ranting by the beat of his noise (`Rant`), so once he walks off for good and is silent there is none:
+## it stays at its quietest, where no rant begins.
+func _test_a_noise_that_is_over_has_no_beat(t: TestRunner) -> void:
+	var instance := EventInstance.new()
+	instance.setup(Shipped.rows().by_id("homeless_yeller"), Vector2.ZERO, PackedVector2Array([Vector2.ZERO, Vector2(400.0, 0.0)]),
+			Vector2.RIGHT, EventSurroundings.new().reading(Shipped.rows()).hearing(WhereSheIs.nowhere()))
+	while instance.into_its_beat() < 0.3:
+		instance.step(STEP)
+	instance.leave_for_a_completed_task()
+	var loudest := 0.0
+	for tick in int(instance.pulses_every() / STEP):
+		instance.step(STEP)
+		loudest = maxf(loudest, instance.into_its_beat())
+	t.check(instance.is_on_its_way_out() and instance.current_intensity() == 0.0, "he is on his way out and silent")
+	t.check(loudest == 0.0, "and no beat of his comes to its loud part (%.2f)" % loudest)
+	instance.free()
+
 ## **A telegraph is a promise about the clock, not the phase.** The day-3 lesson dog spends its
-## 4.5s telegraph closing on her; once it is 1.5s in (`Tuning.PURSUIT_MIN_NOTICE`), running for
+## 4.5s telegraph closing on her; once it is 1.25s in (`EventPursuit.HOLDS_ON_FOR`), running for
 ## `Tuning.PURSUIT_SHAKEN_OFF` shakes it off and it trots away while its telegraph is still running.
 ## It goes on answering `is_telegraphing()` until its clock runs out, as everything that reads it —
 ## the alert over her head, `event_activated`, its pictures — has always seen it.
@@ -392,21 +410,21 @@ func _test_a_core_is_a_disc_about_where_the_man_shouting_stands_now(t: TestRunne
 ## finishing are the instance's, and neither changes what the row it was set up from says it is,
 ## whatever geometry the row was reshaped to.
 func _test_a_live_event_leaves_its_rows_spread_classification_alone(t: TestRunner) -> void:
-	var cafe := Shipped.rows().by_id("cafe_tables")
-	var reshaped := cafe.redraft()
-	reshaped.body(cafe.body().reshaped(GroundShape.band(22.0)))
-	reshaped.field(cafe.field().holding_to(15.0).reaching(90.0))
+	var stacked := Shipped.rows().by_id("barricade")
+	var reshaped := stacked.redraft()
+	reshaped.body(stacked.body().reshaped(GroundShape.band(22.0)))
+	reshaped.field(stacked.field().holding_to(15.0).reaching(90.0))
 	reshaped.warning(WarningSpec.lasting(EMISSION_STEP))
 	var def := reshaped.build()
 	var instance := EventInstance.new()
 	instance.setup(def, Vector2.ZERO)
 	instance.step(EMISSION_STEP * 2.0)
-	t.check(not instance.is_telegraphing() and def.lies_as_a_spread(),
+	t.check(not instance.is_telegraphing() and def.body().lies() == BodySpec.Lie.SPREAD,
 			"crossing an instance phase leaves its definition's classification true")
 	# The way the game ends one early: a resistance step's contact completing, which runs the
 	# instance's own `_be_done()` and, for a café that has no departure speed, finishes it.
 	instance.leave_for_a_completed_task()
-	t.check(instance.is_gone() and def.lies_as_a_spread(),
+	t.check(instance.is_gone() and def.body().lies() == BodySpec.Lie.SPREAD,
 			"finishing the instance leaves the classification true")
 	instance.free()
 
@@ -416,13 +434,13 @@ func _test_a_live_event_leaves_its_rows_spread_classification_alone(t: TestRunne
 ## lifetime owns the events page in the game. Mirror that owner explicitly around the rig, on a
 ## library of the fixture's own that every instance is handed.
 func _test_a_live_crash_registers_a_collision_shape_per_car(t: TestRunner) -> void:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var crash := Shipped.rows().by_id("car_accident")
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(EventPictures.ATLAS_GROUP)
 	for vertical: bool in [false, true]:
-		var tile := Vector2i(Tuning.STREET_WIDTH + 3, Tuning.STREET_WIDTH / 2) if vertical \
-				else Vector2i(Tuning.STREET_WIDTH / 2, Tuning.STREET_WIDTH + 3)
+		var tile := Vector2i(Lattices.up().width() + 3, Lattices.across().width() / 2) if vertical \
+				else Vector2i(Lattices.up().width() / 2, Lattices.across().width() + 3)
 		var instance := EventInstance.new()
 		instance.setup(crash, map.tile_to_world(tile), PackedVector2Array(), Vector2.RIGHT,
 				EventSurroundings.new().reading(Shipped.rows()).on(map) \
@@ -430,8 +448,8 @@ func _test_a_live_crash_registers_a_collision_shape_per_car(t: TestRunner) -> vo
 		t.add_child(instance)
 		instance.set_process(false)
 		var bodies := DebugLayers.collision_nodes_under(instance)
-		t.check(bodies.size() == 2,
-				"on a %s street the crash registers one collision shape per car (%d)"
+		t.check(bodies.size() == crash.body().pieces().size() + crash.body().people_beside().size(),
+				"on a %s street the crash registers one collision shape per car and one per person (%d)"
 				% ["east-west" if vertical else "north-south", bodies.size()])
 		instance.free()
 	atlas.release(EventPictures.ATLAS_GROUP)
@@ -548,7 +566,7 @@ func _test_the_rows_she_walks_up_to_pass_positively_awake(t: TestRunner) -> void
 
 ## **The loose dog stays above the dog walker**, which is the relation the player asked to be kept.
 ## *(2026-09-20: "unleashed dog still has too little influence -- needs to be more intense"; "but
-## keep things in relation to each other".)* A dog running loose at 132px/s costs more to be passed
+## keep things in relation to each other".)* A dog running loose at 164px/s costs more to be passed
 ## by than a leashed one costs to walk past. Both figures come off `M174Pass`, the same simulation
 ## `docs/COSTS.md` prints, so the two can never disagree about what a pass is.
 ##
@@ -720,7 +738,7 @@ func _test_flocks_are_not_skipped(t: TestRunner) -> void:
 ## barrier set up in a horizontal and a vertical alley of a generated map says which way it
 ## runs.
 func _test_roadwork_barrier_follows_alley_axis(t: TestRunner) -> void:
-	var map := CityGenerator.generate(4242)
+	var map := CityGenerator.generate(4242, Lattices.game())
 	var horizontal := Rect2i()
 	var vertical := Rect2i()
 	for rect: Rect2i in map.alley_lots():
@@ -756,7 +774,7 @@ func _test_roadwork_barrier_follows_alley_axis(t: TestRunner) -> void:
 
 ## A `width`×`height` map of sidewalk with the given tiles built on.
 func _walled_map(buildings: Array[Vector2i], width := 12, height := 12) -> CityMap:
-	var map := CityMap.new(Vector2i(width, height))
+	var map := CityMap.new(Lattices.game(), Vector2i(width, height))
 	map.fill_rect(Rect2i(0, 0, width, height), GameEnums.TileType.SIDEWALK)
 	for tile in buildings:
 		map.set_tile(tile, GameEnums.TileType.BUILDING)

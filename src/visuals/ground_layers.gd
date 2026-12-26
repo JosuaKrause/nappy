@@ -4,42 +4,26 @@ extends RefCounted
 ##
 ## **Every picture comes out of one image, and one image goes back to the GPU.**
 ## `AtlasLibrary.page_image(ATLAS_GROUP)`, on the library the city hands in, is read once per
-## build; each base, overlay, damage stencil, grass feature and whole authored tile is a
-## `get_region()` of it, addressed by the region name `assets/ground_tileset.tres` carries on each
-## source. Nothing here loads a picture from disk and nothing reads a texture back from the GPU
-## per picture.
+## build; every picture is a `get_region()` of it. Nothing here loads a picture from disk and nothing
+## reads a texture back from the GPU per picture.
 ##
-## **The page holds what its own bake mode draws.** A default bake's page carries the layers and
-## the twelve whole tiles whose source the recipe composes nothing for; the 46 whole tiles of
-## composed sources are on an `--svg` bake's page alone, which carries no layer in return
-## (`assets/atlases/membership.json`, the `ground` group's `members`, `members_png` and
-## `members_svg`). So a picture this asks for is always one its own bake wrote.
+## The sheet holds three kinds of source:
 ##
-## **The composition stays at runtime, and that is a decision rather than an accident.**
-## *(PLAYTEST-108, on baking the grass variants and the route-curb tint as pages of their own:
-## "no, we bake each individual item and the composite at runtime. this is not a bottleneck and it
-## allows for variety. if we baked everything either we would need to make the atlas huge or we
-## would lose variety.")* So the bases, the transparent overlays, the six damage stencils, the
-## eight sparse grass variants and the route kerbs' tinted twins are all composed here, per build.
+## - the ones `assets/ground_tileset.tres` lists, each drawn whole off the page under the region name it carries: the
+##   floors of the modelled family at their own size, and the tiles that are drawn as SVGs;
+## - the grass, whose eight sparse variants are composed here from a base and three clumps
+##   (`assets/ground_layers.json`). An `--svg` bake's page carries the grass whole and composes nothing;
+## - every picture of the modelled family (`GroundKit`), under its own source, and the tinted twin of each curb.
 ##
-## **The presentation mode is the bake's.** A page baked from the illustrated PNGs composes; a
-## page baked from the authored SVG rasters (`tools/bake-atlases.sh --svg`) carries whole tiles
-## already drawn and composes nothing but the route-kerb tint, which it takes by matching the
-## stone's own fill colour. There is no runtime switch between the two: the pixels on the page are
-## the ones the build chose.
+## **The composition stays at runtime**, the grass and the route curbs' tint, so there is variety without a huge page
+## (PLAYTEST-108).
 
-## How far a route curbstone's own pixels are blended toward `Palette.ROUTE_KERB_TINT`
-## (`GroundLayers._tint_opaque`/`_tint_matching`, `City.tint_the_route()`) — the whole of the
-## M145 trial's own dial. The player sets it by eye against a still, not this comment: raise it
-## while the cast reads as invisible, lower it while it reads as a drawn hint rather than a cast,
-## and zero is the trial's off switch, with nothing else to change. The strip the blend applies to
-## is two or three pixels wide (the SVG art's 2px band, the illustrated `curbstone.png`'s 3px one),
-## so the number that read as nothing spread over a whole tile has to run higher to register within
-## its own width.
+## How far a route curbstone's own pixels are blended toward `Palette.ROUTE_KERB_TINT`: a hint under the threshold of
+## being noticed as one (PLAYTEST-75), on the three px of the stone along the road (`GroundKit.tinted_part()`).
+## Alpha zero turns the cast off.
 const ROUTE_KERB_TINT_ALPHA := 0.45
-
 ## The region prefix the manifest's component filenames sit under: a manifest naming
-## `curbstone.png` means the region `tiles/layers/curbstone`.
+## `grass_base.png` means the region `tiles/layers/grass_base`.
 const LAYER_REGION_ROOT := "tiles/layers/"
 ## The baked page every ground picture is a region of. Held from startup by `main.gd`, so reading
 ## it here never touches the disk in a played frame.
@@ -49,35 +33,14 @@ const TILE_SIZE := Vector2i(32, 32)
 const GRASS_SOURCE_ID := 12
 const FOREST_SOURCE_ID := 17
 const GRASS_VARIANTS := 8
-const DAMAGE_VARIANTS := 6
-const DAMAGE_SOURCE_IDS := [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57]
-
-## The curbstone's own fill in every `art/tiles/sidewalk_kerb*.svg` — the road-side rect, whose
-## `x`/`y` and `width`/`height` differ by direction but whose colour does not. An SVG bake's
-## route-kerb twins tint by this colour rather than by a rect per source, since the eight files
-## already agree on it and a main kerb's red clearway line does not share it.
-const SVG_KERB_STONE_COLOR := Color8(0xa4, 0x9b, 0x8c)
-## How far a pixel may drift from `SVG_KERB_STONE_COLOR` (or any other target colour matched this
-## way) and still count as it — wide enough for whatever antialiasing the SVG rasterizer applies to
-## a `shape-rendering="crispEdges"` rect, nowhere near the neighbouring paving (`#8b8478`) or
-## dividing line (`#7a7469`) colours it must not also catch.
-const _COLOR_MATCH_TOLERANCE := 0.03
 
 # ------------------------------------------------------------------ the build ---
 
-## Duplicates `authored` and gives every static source its picture from the baked page.
-## Water is not in this composed static sheet: SceneryWater draws it from the south water's tile.
+## Duplicates `authored` and gives every static source its picture from the baked page, then adds the sources of the
+## modelled family. Water is not in this composed static sheet: SceneryWater draws it from the south water's tile.
 ##
-## **In a default bake a composed source's picture is its composition or nothing.** The page of a
-## default bake carries the layers and only those whole tiles the recipe composes nothing for
-## (`assets/atlases/membership.json`'s `members` and `members_png` for this group), so there is no
-## whole authored tile left to fall back to for the 46 sources the recipe does compose — a missing
-## base, component, damage pool or grass feature is a `push_error` naming the source and what was
-## missing, and that source keeps no tiles. The test gate is red for an engine error, where a tile
-## quietly drawn from a stale whole picture passed unseen.
-##
-## A source the recipe composes nothing for draws its whole tile off the page, in either bake, and
-## a name the bake does not carry is the same kind of error one level down.
+## A picture the page does not carry is a `push_error` naming the source and what was missing, and that source keeps no
+## tiles: the test gate is red for an engine error.
 static func build_tile_set(authored: TileSet, recipe: GroundRecipe, atlas: AtlasLibrary) -> TileSet:
 	if authored == null:
 		return null
@@ -91,7 +54,7 @@ static func build_tile_set(authored: TileSet, recipe: GroundRecipe, atlas: Atlas
 	if manifest.is_empty() and AtlasTable.baked().bake_mode() != "svg":
 		# The recipe said what a default bake's page holds, so without it nothing can be composed
 		# and nothing whole is on the page to draw instead. Stopping here says that once;
-		# continuing would say it again for each of the 46 sources and bury the reason.
+		# continuing would say it again for each source and bury the reason.
 		push_error("The ground composition recipe %s did not load; a default bake's page carries "
 				% GroundRecipe.PATH + "no whole tile to draw instead, so the ground cannot be composed")
 		return null
@@ -105,6 +68,8 @@ static func build_tile_set(authored: TileSet, recipe: GroundRecipe, atlas: Atlas
 	if not manifest.is_empty():
 		grass = _grass_atlas(manifest, page, grass_missing)
 	var pictures: Dictionary = {}
+	# One image for each region, so that two sources naming one picture are laid down once.
+	var read: Dictionary[String, Image] = {}
 	for source_index in result.get_source_count():
 		var source_id := result.get_source_id(source_index)
 		var source := result.get_source(source_id) as TileSetAtlasSource
@@ -112,29 +77,23 @@ static func build_tile_set(authored: TileSet, recipe: GroundRecipe, atlas: Atlas
 			continue
 		var picture: Image = null
 		if source_bases.has(str(source_id)):
-			var missing: Array[String] = []
-			if source_id in DAMAGE_SOURCE_IDS:
-				picture = _damage_atlas(source_id, manifest, page, missing)
-			elif source_id in [GRASS_SOURCE_ID, FOREST_SOURCE_ID]:
-				picture = grass
-				missing = grass_missing
-			else:
-				picture = _layered_image(source_id, manifest, page, false, missing)
+			picture = grass
 			if picture == null:
 				push_error("Ground source %d ('%s') cannot be composed: the baked '%s' page is "
 						% [source_id, source.resource_name, ATLAS_GROUP]
-						+ "missing %s" % ", ".join(missing))
+						+ "missing %s" % ", ".join(grass_missing))
 				continue
 		else:
-			picture = _source_image(page, source)
+			if not read.has(source.resource_name):
+				read[source.resource_name] = _source_image(page, source)
+			picture = read[source.resource_name]
 			if picture == null:
-				# A source the recipe composes nothing for is a member of the group in either bake,
-				# so this is a membership mistake rather than an unfinished art drop.
+				# A membership mistake rather than an unfinished art drop.
 				push_error("Ground source %d names '%s', which is not a region of the baked "
 						% [source_id, source.resource_name] + "'%s' page" % ATLAS_GROUP)
 				continue
 		pictures[source_id] = picture
-	_register_route_kerb_twins(result, manifest, page, pictures)
+	_add_the_family(result, page, pictures)
 	_upload_one_sheet(result, pictures, started, atlas)
 	return result
 
@@ -163,10 +122,8 @@ static func _layer_recipe(recipe: GroundRecipe) -> Dictionary:
 ## texture is assigned before the margin and the tiles are created last, because a tile can only
 ## be created where the texture currently set actually has room for it.
 ##
-## **How many cells a source has is its picture's own width.** The damage atlases are six tiles
-## wide and the grass atlas eight; everything else is one. That is why the authored TileSet
-## declares no tiles at all — a source's cells follow the picture it is given, and the picture is
-## not known until here.
+## **How many cells a source has is its picture's own width**: the grass atlas is eight tiles wide, and every other picture
+## is one cell of its own size. That is why the authored TileSet declares no tiles at all.
 ##
 ## **One upload, synchronous, not a `WorkerThreadPool` task.** This runs inside `build_tile_set()`,
 ## which is called before the first day is drawn and again at each day's repaint, and a `TileSet`
@@ -174,7 +131,7 @@ static func _layer_recipe(recipe: GroundRecipe) -> Dictionary:
 ## the run log for exactly that reason, written through the atlas library it was built from
 ## (`AtlasLibrary.note()`), where the page lines it sits beside go.
 ##
-## Two source ids sharing one picture — grass and forest — are laid down once and given the same
+## Two source ids sharing one picture — grass and forest, the mountain and its foot — are laid down once and given the same
 ## margin, since the authored TileSet is allowed to give two ids the same art.
 static func _upload_one_sheet(tile_set: TileSet, pictures: Dictionary, started: int,
 		atlas: AtlasLibrary) -> void:
@@ -215,9 +172,12 @@ static func _upload_one_sheet(tile_set: TileSet, pictures: Dictionary, started: 
 		if source == null:
 			continue
 		var picture: Image = pictures[source_id]
+		# Off before the texture is set: padded, each source keeps a texture of its own as big as the sheet's rest, which
+		# only a `TileMapLayer` draws from, and the regions draw the sheet itself (`SceneryRegion`).
+		source.use_texture_padding = false
 		source.texture = shared
 		source.margins = (regions[placement_of[source_id]] as Rect2i).position
-		for cell in picture.get_width() / TILE_SIZE.x:
+		for cell in picture.get_width() / source.texture_region_size.x:
 			source.create_tile(Vector2i(cell, 0))
 	atlas.note("texture", "ground composed: %d sources over %d pictures into %dx%d in %.1f ms"
 			% [ids.size(), images.size(), sheet_size.x, sheet_size.y,
@@ -226,8 +186,7 @@ static func _upload_one_sheet(tile_set: TileSet, pictures: Dictionary, started: 
 # ---------------------------------------------------------------- the picture ---
 
 ## Returns the atlas coordinate selected for a ground cell. The source ID stays the map's own ID;
-## grass and damage sources add visual-only atlas cells, so collision and semantic selection stay
-## unchanged while their shared details can vary by city seed and coordinate.
+## a grass source has visual-only atlas cells, so its clumps can vary by city seed and coordinate.
 static func atlas_coords_for(source_id: int, city_seed: int, tile: Vector2i,
 		tile_set: TileSet) -> Vector2i:
 	if source_id in [GRASS_SOURCE_ID, FOREST_SOURCE_ID]:
@@ -238,168 +197,26 @@ static func atlas_coords_for(source_id: int, city_seed: int, tile: Vector2i,
 		if grass == null or not grass.has_tile(Vector2i(GRASS_VARIANTS - 1, 0)):
 			return Vector2i.ZERO
 		return Vector2i(posmod(hash("grass:%d:%d:%d" % [city_seed, tile.x, tile.y]), GRASS_VARIANTS), 0)
-	if source_id in DAMAGE_SOURCE_IDS:
-		var damage := tile_set.get_source(source_id) as TileSetAtlasSource
-		# Its own tiles, not its texture's width — see the grass guard above.
-		if damage == null or not damage.has_tile(Vector2i(DAMAGE_VARIANTS - 1, 0)):
-			return Vector2i.ZERO
-		# Surface and A/B source IDs retain GroundTiles' placement semantics; this seed/cell hash only
-		# selects the shared drawing, so one coordinate has the same variation on every material.
-		return Vector2i(posmod(hash("damage:%d:%d:%d" % [city_seed, tile.x, tile.y]), DAMAGE_VARIANTS), 0)
 	return Vector2i.ZERO
 
-## Alpha-composites opaque `base` and transparent layers without changing base pixels where an
-## overlay is empty.
-static func _compose_image(base: Image, overlays: Array[Image]) -> Image:
-	var result := base.duplicate() as Image
-	for overlay in overlays:
-		if overlay == null or overlay.get_size() != result.get_size():
-			return null
-		result.blend_rect(overlay, Rect2i(Vector2i.ZERO, overlay.get_size()), Vector2i.ZERO)
-	return result
-
-## Rotates a component clockwise in the manifest's declared coordinate system.
-static func _rotate_clockwise(image: Image, degrees: int) -> Image:
-	var result := image.duplicate() as Image
-	match posmod(degrees, 360):
-		0:
-			return result
-		90:
-			result.rotate_90(CLOCKWISE)
-		180:
-			result.rotate_180()
-		270:
-			result.rotate_90(COUNTERCLOCKWISE)
-		_:
-			return null
-	return result
-
-## Composes `source_id`'s base and rotated components, tinting the `curbstone` component first
-## when `tint_curbstone` asks for it — which is the route's own cast (M145's trial): the paving,
-## and on a main-road kerb the `main_edge_red` clearway line, are untouched and only the stone
-## carries it.
-##
-## Null where the recipe cannot be carried out, with what was missing appended to `missing` so the
-## caller's error can name it: there is no whole authored tile on a default bake's page to fall
-## back to.
-static func _layered_image(source_id: int, manifest: Dictionary, page: Image,
-		tint_curbstone: bool, missing: Array[String]) -> Image:
-	if source_id in [GRASS_SOURCE_ID, FOREST_SOURCE_ID]:
-		return null
-	var source_bases: Dictionary = manifest.get("source_bases", {})
-	var base_name: String = source_bases.get(str(source_id), "")
-	if base_name.is_empty():
-		missing.append("a base for source %d in the recipe" % source_id)
-		return null
-	var base := _base_image(base_name, manifest, page)
-	if base == null:
-		missing.append("the base '%s'" % base_name)
-		return null
-	var source_layers: Dictionary = manifest.get("source_layers", {})
-	var records: Array = source_layers.get(str(source_id), [])
-	var overlays: Array[Image] = []
-	for record_value: Variant in records:
-		if not record_value is Dictionary:
-			missing.append("a readable layer record for source %d" % source_id)
-			return null
-		var record: Dictionary = record_value
-		var component_name: String = record.get("component", "")
-		var overlay := _component_image(component_name, manifest, page)
-		if overlay == null:
-			missing.append("the component '%s'" % component_name)
-			return null
-		var degrees := int(record.get("rotation_degrees", 0))
-		var rotated := _rotate_clockwise(overlay, degrees)
-		if rotated == null:
-			missing.append("a %d degree turn of the component '%s'" % [degrees, component_name])
-			return null
-		if tint_curbstone and component_name == "curbstone":
-			rotated = _tint_opaque(rotated)
-		overlays.append(rotated)
-	var composed := _compose_image(base, overlays)
-	if composed == null:
-		missing.append("a component of source %d the size of its own base" % source_id)
-	return composed
-
-## Registers each of `GroundTiles.ROUTE_KERB_SOURCES`' tinted twins on `tile_set`, at the id
-## `GroundTiles.route_twin_of` gives its source, and hands its picture to the sheet — one
-## single-cell source per twin, matching the plain kerb sources' own shape.
-##
-## Where the recipe composes the kerb the twin is that same composition with the `curbstone`
-## component tinted; where the page carries the whole authored tile (an SVG bake) there is no
-## separate stone to tint, so the stone is found by its own fill colour instead. A source with no
-## registered twin id is left without one — that is `GroundTiles`' own decision about which kerbs
-## the route casts on, and `City.tint_the_route()` walks the same list. A twin that
-## **cannot be built** is an error naming what was missing, like the plain source's own.
-static func _register_route_kerb_twins(tile_set: TileSet, manifest: Dictionary, page: Image,
-		pictures: Dictionary) -> void:
-	var source_bases: Dictionary = manifest.get("source_bases", {})
-	for source_id: int in GroundTiles.ROUTE_KERB_SOURCES:
-		var twin_id := GroundTiles.route_twin_of(source_id)
-		if twin_id < 0 or tile_set.has_source(twin_id):
+## Adds a source for each picture of the modelled family (`GroundKit`), one cell as big as the picture, and one for each
+## curb with the route's yellow on it, and hands their pictures to the sheet.
+static func _add_the_family(tile_set: TileSet, page: Image, pictures: Dictionary) -> void:
+	for picture in GroundKit.names():
+		var image := _region_image(page, StringName(GroundKit.FOLDER + picture))
+		if image == null:
+			push_error("The ground's picture '%s' is not a region of the baked '%s' page" % [picture, ATLAS_GROUP])
 			continue
-		var source := tile_set.get_source(source_id) as TileSetAtlasSource
-		if source == null:
-			continue
-		var twin: Image = null
-		var missing: Array[String] = []
-		if source_bases.has(str(source_id)):
-			twin = _layered_image(source_id, manifest, page, true, missing)
-		else:
-			# Its size is asked before the tint, because a twin that is not one whole tile would be
-			# given `picture.get_width() / TILE_SIZE.x` cells by `_upload_one_sheet()` — a kerb with
-			# two cells or none rather than one tinted tile.
-			var plain := _source_image(page, source)
-			if plain == null:
-				missing.append("the whole tile '%s'" % source.resource_name)
-			elif plain.get_size() != TILE_SIZE:
-				missing.append("a whole-tile '%s', which is %s rather than %s"
-						% [source.resource_name, plain.get_size(), TILE_SIZE])
-			else:
-				twin = _tint_matching(plain, SVG_KERB_STONE_COLOR)
-		if twin == null:
-			push_error("The route-kerb twin %d of ground source %d cannot be built: the baked "
-					% [twin_id, source_id]
-					+ "'%s' page is missing %s" % [ATLAS_GROUP, ", ".join(missing)])
-			continue
-		var twin_source := TileSetAtlasSource.new()
-		twin_source.texture_region_size = TILE_SIZE
-		tile_set.add_source(twin_source, twin_id)
-		pictures[twin_id] = twin
+		_add_source(tile_set, GroundKit.source_of(picture), image, pictures)
+		if GroundKit.tinted_source_of(picture) != GroundKit.source_of(picture):
+			_add_source(tile_set, GroundKit.tinted_source_of(picture),
+					_tinted(image, GroundKit.tinted_part(picture)), pictures)
 
-## Composes every accepted stencil in the source's severity pool over its own semantic base, six
-## cells in a row. The source ID still tells `GroundTiles` which material and severity it placed;
-## only the atlas cell is visual variation. An unavailable pool is null, with what was missing
-## appended to `missing` for the caller's error — a default bake's page carries no whole damage
-## tile to draw instead.
-static func _damage_atlas(source_id: int, manifest: Dictionary, page: Image,
-		missing: Array[String]) -> Image:
-	var source_bases: Dictionary = manifest.get("source_bases", {})
-	var base_name := str(source_bases.get(str(source_id), ""))
-	var base := _base_image(base_name, manifest, page)
-	var damage_types: Dictionary = manifest.get("source_damage_types", {})
-	var damage_type: String = str(damage_types.get(str(source_id), ""))
-	var pools: Dictionary = manifest.get("damage_pools", {})
-	var pool: Array = pools.get(damage_type, [])
-	if base == null:
-		missing.append("the base '%s'" % base_name)
-	if pool.size() != DAMAGE_VARIANTS:
-		missing.append("a '%s' damage pool of %d stencils (it has %d)"
-				% [damage_type, DAMAGE_VARIANTS, pool.size()])
-	if base == null or pool.size() != DAMAGE_VARIANTS:
-		return null
-	var atlas := Image.create(TILE_SIZE.x * DAMAGE_VARIANTS, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
-	for variant in DAMAGE_VARIANTS:
-		var overlay := _component_image(str(pool[variant]), manifest, page)
-		if overlay == null:
-			missing.append("the damage stencil '%s'" % pool[variant])
-			return null
-		var composed := _compose_image(base, [overlay])
-		if composed == null:
-			missing.append("a damage stencil '%s' the size of its own base" % pool[variant])
-			return null
-		atlas.blit_rect(composed, Rect2i(Vector2i.ZERO, TILE_SIZE), Vector2i(variant * TILE_SIZE.x, 0))
-	return atlas
+static func _add_source(tile_set: TileSet, source_id: int, image: Image, pictures: Dictionary) -> void:
+	var source := TileSetAtlasSource.new()
+	source.texture_region_size = image.get_size()
+	tile_set.add_source(source, source_id)
+	pictures[source_id] = image
 
 ## The eight sparse grass variants over the shared soft base, or null with what was missing
 ## appended to `missing` — the grass and forest sources have no whole tile on a default bake's page.
@@ -450,10 +267,6 @@ static func _grass_variant(base: Image, features: Array[Image], variant: int) ->
 ## a `.tres` can only carry tiles for a source that already has a texture, and the texture is the
 ## composed sheet, which does not exist until `_upload_one_sheet()`.
 ##
-## **A name is a region of the page its own bake mode wrote, not of every page.** An `--svg` bake
-## carries all 58 whole tiles, so every name is one there; a default bake carries only the twelve
-## whose source the recipe composes nothing for, so the other 46 names are regions of no page and
-## this is never asked about them.
 static func _source_image(page: Image, source: TileSetAtlasSource) -> Image:
 	return _region_image(page, StringName(source.resource_name))
 
@@ -474,8 +287,8 @@ static func _component_image(name: String, manifest: Dictionary, page: Image) ->
 	var components: Dictionary = manifest.get("components", {})
 	return _layer_image(str(components.get(name, "")), page)
 
-## A manifest filename (`curbstone.png`) is the leaf of the SVG it was drawn from
-## (`art/tiles/layers/curbstone.svg`), and the region is that path's own name. A component the
+## A manifest filename (`grass_base.png`) is the leaf of the SVG it was drawn from
+## (`art/tiles/layers/grass_base.svg`), and the region is that path's own name. A component the
 ## bake does not carry, or one that is not a whole tile, answers null, and its caller names it in
 ## the error that source fails with.
 static func _layer_image(filename: String, page: Image) -> Image:
@@ -487,37 +300,16 @@ static func _layer_image(filename: String, page: Image) -> Image:
 
 # ----------------------------------------------------------------- the tinting ---
 
-## Blends every opaque pixel of `image` toward `Palette.ROUTE_KERB_TINT` by
-## `ROUTE_KERB_TINT_ALPHA`, keeping each pixel's own alpha. Used for the curbstone
-## component, whose opaque pixels are the whole of the drawing.
-static func _tint_opaque(image: Image) -> Image:
+## `image` with every pixel of `part` that has any of the drawing in it blended toward `Palette.ROUTE_KERB_TINT`
+## by `ROUTE_KERB_TINT_ALPHA`, keeping each pixel's own alpha.
+static func _tinted(image: Image, part: Rect2i) -> Image:
 	var result := image.duplicate() as Image
-	for y in image.get_height():
-		for x in image.get_width():
+	for y in range(part.position.y, part.end.y):
+		for x in range(part.position.x, part.end.x):
 			var pixel := image.get_pixel(x, y)
-			if pixel.a <= 0.0:
-				continue
-			result.set_pixel(x, y, _tinted_pixel(pixel))
+			if pixel.a > 0.0:
+				result.set_pixel(x, y, _tinted_pixel(pixel))
 	return result
-
-## Blends every pixel of `image` within `_COLOR_MATCH_TOLERANCE` of `target` toward
-## `Palette.ROUTE_KERB_TINT` by `ROUTE_KERB_TINT_ALPHA`, keeping each pixel's own alpha.
-## Used for an SVG bake's kerb tile, where the stone is identified by its own authored fill colour
-## rather than by a separate component picture.
-static func _tint_matching(image: Image, target: Color) -> Image:
-	var result := image.duplicate() as Image
-	for y in image.get_height():
-		for x in image.get_width():
-			var pixel := image.get_pixel(x, y)
-			if pixel.a <= 0.0 or not _close_enough(pixel, target):
-				continue
-			result.set_pixel(x, y, _tinted_pixel(pixel))
-	return result
-
-static func _close_enough(pixel: Color, target: Color) -> bool:
-	return absf(pixel.r - target.r) < _COLOR_MATCH_TOLERANCE \
-			and absf(pixel.g - target.g) < _COLOR_MATCH_TOLERANCE \
-			and absf(pixel.b - target.b) < _COLOR_MATCH_TOLERANCE
 
 static func _tinted_pixel(pixel: Color) -> Color:
 	var blended := pixel.lerp(Palette.ROUTE_KERB_TINT, ROUTE_KERB_TINT_ALPHA)

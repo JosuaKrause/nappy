@@ -1,26 +1,32 @@
 extends RefCounted
-## `ReachabilityGrid`: the tile graph contracted into two-tile cells.
+## `ReachabilityGrid`: the tile graph contracted into the cells of the streets' lattice.
 ##
 ## The one property that matters is agreement with `CityMap.walk_field`: the grid is the tile
 ## graph contracted, so any tile it answers differently for is a defect in the contraction rather
-## than a design choice. Everything else here is what makes that agreement possible — the mask
-## table, and a query's ability to see a blocked tile the grid was not built with.
+## than a design choice. Everything else here is what makes that agreement possible — the pieces a
+## cell falls into, and a query's ability to see a blocked tile the grid was not built with.
+##
+## **Everything asked of a city is asked on two lattices**: the game's, whose cells are two tiles a
+## side, and one whose streets up the screen have a road of three (`Lattices.seven_up_six_across()`).
 
 const SEEDS := 12
 const BASE_SEED := 61030
 
 func run(t: TestRunner) -> void:
-	var maps: Array[CityMap] = []
-	for i in SEEDS:
-		maps.append(CityGenerator.generate(BASE_SEED + i * 17))
 	_test_the_mask_table(t)
-	_test_the_grid_agrees_with_walk_field(t, maps)
-	_test_every_walkable_tile_has_a_node(t, maps)
+	_test_a_cell_of_any_size_falls_into_the_pieces_a_walk_finds(t)
+	_test_every_tile_of_a_boundary_three_tiles_wide_joins_its_cells(t)
 	_test_a_sliver_building_is_not_walked_through(t)
-	_test_a_query_sees_a_blocked_tile_the_grid_was_not_built_with(t, maps)
 	_test_a_diagonal_split_is_two_components(t)
 	_test_reaches_uses_the_dirty_set_flood_already_built(t)
-	_test_a_flood_taken_a_step_at_a_time_holds_what_a_whole_flood_does(t, maps)
+	for lattice: StreetLattice in [Lattices.game(), Lattices.seven_up_six_across(8, 2)]:
+		var maps: Array[CityMap] = []
+		for i in SEEDS:
+			maps.append(CityGenerator.generate(BASE_SEED + i * 17, lattice))
+		_test_the_grid_agrees_with_walk_field(t, maps)
+		_test_every_walkable_tile_has_a_node(t, maps)
+		_test_a_query_sees_a_blocked_tile_the_grid_was_not_built_with(t, maps)
+		_test_a_flood_taken_a_step_at_a_time_holds_what_a_whole_flood_does(t, maps)
 
 # ------------------------------------------------------------------- the mask ---
 
@@ -53,6 +59,91 @@ func _test_the_mask_table(t: TestRunner) -> void:
 		t.check(nodes.size() == counts[mask],
 				"mask %d: the walkable slots fall into %d component(s) (got %d)"
 				% [mask, counts[mask], nodes.size()])
+
+## **Every pattern of open tiles a cell can hold, on a cell three tiles wide and on one three tiles
+## square**: two tiles of it are in one node exactly where a walk that never leaves the cell joins
+## them (`CityMap.walk_field()`, on a map with no other ground). The same is asked of a grid built with
+## the cell wholly open and the rest of the pattern handed to the flood as blocked tiles, so a cell is
+## split the same way whether the day or a query splits it.
+func _test_a_cell_of_any_size_falls_into_the_pieces_a_walk_finds(t: TestRunner) -> void:
+	# A road of three tiles up the screen, crossed by one of two, then by one of three.
+	for lattice: StreetLattice in [Lattices.seven_up_six_across(8, 2), Lattices.of(8, 2, 3, 3)]:
+		var cell := Rect2i(Vector2i(lattice.up().road_start(), lattice.across().road_start()),
+				Vector2i(lattice.up().road(), lattice.across().road()))
+		var tiles: Array[Vector2i] = []
+		for y in range(cell.position.y, cell.end.y):
+			for x in range(cell.position.x, cell.end.x):
+				tiles.append(Vector2i(x, y))
+		var whole := _map_of(cell.end, GameEnums.TileType.BUILDING, lattice)
+		whole.fill_rect(cell, GameEnums.TileType.SIDEWALK)
+		var whole_grid := ReachabilityGrid.build(whole)
+		t.check(whole_grid.node_count() == 1, "the open cell %s is one node (%d)" % [cell, whole_grid.node_count()])
+		var wrong_nodes := 0
+		var wrong_floods := 0
+		for mask in 1 << tiles.size():
+			var map := _map_of(cell.end, GameEnums.TileType.BUILDING, lattice)
+			var blocked := {}
+			for i in tiles.size():
+				if mask & (1 << i) != 0:
+					map.set_tile(tiles[i], GameEnums.TileType.SIDEWALK)
+				else:
+					blocked[tiles[i]] = true
+			var grid := ReachabilityGrid.build(map)
+			for from in tiles:
+				var open := not blocked.has(from)
+				wrong_nodes += 1 if (grid.node_at(from) >= 0) != open else 0
+				if not open:
+					continue
+				var field := map.walk_field(from)
+				var reached := whole_grid.flood([from], blocked)
+				for to in tiles:
+					var walked := map.reaches(field, to)
+					wrong_nodes += 1 if (grid.node_at(to) == grid.node_at(from)) != walked else 0
+					wrong_floods += 1 if whole_grid.reaches(to, blocked, reached) != walked else 0
+		t.check(wrong_nodes == 0, "cell %s: over every pattern of open tiles its nodes are the pieces a walk finds (%d wrong)"
+				% [cell, wrong_nodes])
+		t.check(wrong_floods == 0, "and a flood round blocked tiles finds the same pieces (%d wrong)" % wrong_floods)
+
+## **Two cells three tiles wide, one above the other, with every pattern of blocked tiles along
+## their shared side**: the grid's flood reaches the tiles `CityMap.walk_field()` does. A boundary
+## of three tiles has a third tile beside the two a cell of the game's lattice has, and a pair of
+## cells with one open tile of it joined is the only case that holds that tile's edge.
+func _test_every_tile_of_a_boundary_three_tiles_wide_joins_its_cells(t: TestRunner) -> void:
+	var lattice := Lattices.of(8, 2, 3, 3)
+	var probe := _map_of(lattice.map_tiles(), GameEnums.TileType.BUILDING, lattice)
+	var cells := probe.route_cells()
+	var column := cells.cell_of(Vector2i(lattice.up().road_start(), 0)).x
+	var row := cells.cell_of(Vector2i(0, lattice.across().road_start())).y
+	var upper := cells.rect_of(Vector2i(column, row - 1))
+	var lower := cells.rect_of(Vector2i(column, row))
+	t.check(upper.size.x == 3 and lower.size.x == 3 and upper.end.y == lower.position.y,
+			"the two cells are three tiles wide and share a side (%s, %s)" % [upper, lower])
+	var shared: Array[Vector2i] = []
+	for x in range(upper.position.x, upper.end.x):
+		shared.append(Vector2i(x, upper.end.y - 1))
+		shared.append(Vector2i(x, lower.position.y))
+	var ends: Array[Vector2i] = [upper.position, lower.end - Vector2i.ONE]
+	var wrong := 0
+	var joined := 0
+	for mask in 1 << shared.size():
+		var map := _map_of(lower.end, GameEnums.TileType.BUILDING, lattice)
+		map.fill_rect(upper, GameEnums.TileType.SIDEWALK)
+		map.fill_rect(lower, GameEnums.TileType.SIDEWALK)
+		for i in shared.size():
+			if mask & (1 << i) == 0:
+				map.set_tile(shared[i], GameEnums.TileType.BUILDING)
+		var grid := ReachabilityGrid.build(map)
+		for from in ends:
+			if grid.node_at(from) < 0:
+				continue
+			var field := map.walk_field(from)
+			var reached := grid.flood([from])
+			for to in ends:
+				var walked := map.reaches(field, to)
+				wrong += 1 if grid.reaches(to, {}, reached) != walked else 0
+				joined += 1 if walked and from != to else 0
+	t.check(wrong == 0, "over every pattern of the shared side the grid reaches what a walk does (%d wrong)" % wrong)
+	t.check(joined > 0, "and some pattern joins the two cells (%d)" % joined)
 
 # ------------------------------------------------------------ agreement with tiles ---
 
@@ -150,11 +241,11 @@ func _test_a_diagonal_split_is_two_components(t: TestRunner) -> void:
 	t.check(not grid.reaches(Vector2i(0, 1), blocked, reached),
 			"and SW is not, because the two surviving corners of the cell do not touch")
 
-## `docs/TODO.md`, M124: `reaches()` reads back the dirty-cell set `flood()` stashed in the `reached`
+## `reaches()` reads back the set of dirty nodes `flood()` stashed in the `reached`
 ## dictionary it returned instead of rebuilding it from `blocked`. A flood with a blocked tile
-## answers the tiles of the blocked tile's cell at tile resolution, so `reaches()` has to look them
+## answers the tiles of the blocked tile's node at tile resolution, so `reaches()` has to look them
 ## up at that resolution too; a `reached` that did not carry the set would look every tile up by its
-## cell's node and miss the tile keys the flood stored, calling every tile in the blocked cell
+## node and miss the tile keys the flood stored, calling every tile in the blocked cell
 ## unreachable. Asked through the answers only: flood round one blocked tile, ask for the tiles
 ## of its cell.
 func _test_reaches_uses_the_dirty_set_flood_already_built(t: TestRunner) -> void:
@@ -225,8 +316,8 @@ func _test_a_flood_taken_a_step_at_a_time_holds_what_a_whole_flood_does(t: TestR
 			"and most of them took more than one step, so the sweep stepped (%d of %d)"
 			% [stepped_more_than_once, floods])
 
-## A map of `size` whose every tile is `type`.
-func _map_of(size: Vector2i, type: GameEnums.TileType) -> CityMap:
-	var map := CityMap.new(size)
+## A map of `size` whose every tile is `type`, its cells those of `lattice`.
+func _map_of(size: Vector2i, type: GameEnums.TileType, lattice := Lattices.game()) -> CityMap:
+	var map := CityMap.new(lattice, size)
 	map.fill_rect(Rect2i(Vector2i.ZERO, size), type)
 	return map

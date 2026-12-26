@@ -1,0 +1,12 @@
+# --tasks 8: tools/shot.sh out.png 4.5 --seed 4242 --day 8 --tasks 8 --walk 0.8s2.6w --invincible --no-save
+   0.0  scar     32 tags of the resistance stand
+   0.0  frame    fps 1, worst frame 277.0ms, draws 448, objects 2051, primitives 4378, process 24.24ms, physics 20.03ms
+   0.0  frame    fps 44, worst frame 71.1ms, draws 359, objects 1943, primitives 4162, process 70.91ms, physics 11.14ms
+   0.0  frame    fps 46, worst frame 36.1ms, draws 453, objects 2190, primitives 4654, process 28.18ms, physics 15.02ms
+   0.0  frame    fps 45, worst frame 31.0ms, draws 462, objects 2289, primitives 4885, process 25.30ms, physics 8.36ms
+
+# --tasks 0: the same with --tasks 0
+   0.0  frame    fps 15, worst frame 269.8ms, draws 448, objects 2058, primitives 4392, process 21.74ms, physics 10.98ms
+   0.0  frame    fps 40, worst frame 42.9ms, draws 359, objects 1949, primitives 4174, process 29.36ms, physics 14.24ms
+   0.0  frame    fps 38, worst frame 90.9ms, draws 455, objects 2196, primitives 4693, process 90.74ms, physics 14.08ms
+   0.0  frame    fps 42, worst frame 76.6ms, draws 464, objects 2295, primitives 4924, process 53.17ms, physics 18.30ms

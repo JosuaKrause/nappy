@@ -14,7 +14,7 @@ class _Route extends TutorialRoute:
 	var _ground := {}
 
 	func _init(ground: Dictionary) -> void:
-		super(null, StreetNetwork.Segment.new(Vector2i(0, 0), true), [] as Array[StreetNetwork.Segment],
+		super(null, StreetNetwork.Segment.new(Lattices.game(), Vector2i(0, 0), true), [] as Array[StreetNetwork.Segment],
 				[] as Array[Vector2i], Vector2i.ZERO, Rect2i())
 		_ground = ground
 
@@ -25,8 +25,6 @@ class _Route extends TutorialRoute:
 	## Overrides TutorialRoute.ground.
 	func ground() -> Dictionary:
 		return _ground
-
-const WIDTH := Tuning.STREET_WIDTH
 
 func run(t: TestRunner) -> void:
 	var map := StreetMap.full()
@@ -43,19 +41,16 @@ func run(t: TestRunner) -> void:
 	_test_a_new_walk_forgets_the_last_field(t, map, way)
 	_test_one_step_the_way_it_points_is_always_one_nearer(t)
 
-static func _period() -> int:
-	return CityMap.period()
-
 func _box(junction: Vector2i) -> Rect2i:
-	return Rect2i(junction * _period(), Vector2i.ONE * WIDTH)
+	return Lattices.game().box_rect(junction)
 
 ## The street across the screen between junction `junction` and the one east of it.
 func _east_street(junction: Vector2i) -> Rect2i:
-	return Rect2i(junction * _period() + Vector2i(WIDTH, 0), Vector2i(_period() - WIDTH, WIDTH))
+	return Lattices.game().street_rect(junction, true)
 
 ## The street up the screen between junction `junction` and the one south of it.
 func _south_street(junction: Vector2i) -> Rect2i:
-	return Rect2i(junction * _period() + Vector2i(0, WIDTH), Vector2i(WIDTH, _period() - WIDTH))
+	return Lattices.game().street_rect(junction, false)
 
 func _route(map: CityMap) -> TutorialRoute:
 	var ground := {}
@@ -79,14 +74,16 @@ func _test_a_side_streets_every_lane_points_along_the_street_to_the_box(t: TestR
 	var asked := 0
 	var all_true := true
 	for k: int in [0, 3, 7]:
-		for lane in WIDTH:
+		for lane in east.size.y:
 			var across := east.position + Vector2i(k, lane)
-			var up := south.position + Vector2i(lane, k)
 			all_true = all_true and way.steps_from(across) == k + 1 \
-					and way.toward(across, Vector2.RIGHT) == Vector2i.LEFT \
-					and way.steps_from(up) == k + 1 and way.toward(up, Vector2.DOWN) == Vector2i.UP
-			asked += 2
-	t.check(asked == 36 and all_true,
+					and way.toward(across, Vector2.RIGHT) == Vector2i.LEFT
+			asked += 1
+		for lane in south.size.x:
+			var up := south.position + Vector2i(lane, k)
+			all_true = all_true and way.steps_from(up) == k + 1 and way.toward(up, Vector2.DOWN) == Vector2i.UP
+			asked += 1
+	t.check(asked == 3 * (Lattices.across().width() + Lattices.up().width()) and all_true,
 			"every lane of the street east of the route's box points left to it and of the street south of it up, k tiles out being k + 1 steps (%d asked)" % asked)
 
 ## **Round a corner**: the box south of the route's box is off it, the street east of that box leads
@@ -97,13 +94,13 @@ func _test_round_a_corner_it_points_along_the_street_she_is_on(t: TestRunner, wa
 	var all_true := true
 	var asked := 0
 	for k: int in [0, 1, 5]:
-		for lane in WIDTH:
+		for lane in street.size.y:
 			var tile := street.position + Vector2i(k, lane)
 			var next := tile + Vector2i.LEFT
 			all_true = all_true and way.toward(tile, Vector2.UP) == Vector2i.LEFT \
 					and way.steps_from(next) == way.steps_from(tile) - 1
 			asked += 1
-	t.check(asked == 18 and all_true,
+	t.check(asked == 3 * Lattices.across().width() and all_true,
 			"every lane of the street round the corner points along it toward the corner (%d asked)" % asked)
 
 ## **A box off the route points into the street that leads back**, from every tile of it: the box at
@@ -118,7 +115,7 @@ func _test_a_box_off_the_route_points_into_the_street_that_leads_back(t: TestRun
 			all_true = all_true and way.toward(tile, Vector2.ZERO) == cases[junction] \
 					and way.steps_from(tile) > 0
 			asked += 1
-		t.check(asked == WIDTH * WIDTH and all_true,
+		t.check(asked == _box(junction).get_area() and all_true,
 				"every tile of the box at junction %s points %s, into the street that leads back" % [junction, cases[junction]])
 
 ## **Open ground beside the route points straight at it**, and of two ways equally short she takes the
@@ -126,8 +123,8 @@ func _test_a_box_off_the_route_points_into_the_street_that_leads_back(t: TestRun
 func _test_open_ground_points_straight_and_a_tie_goes_against_her_heading(t: TestRunner,
 		map: CityMap) -> void:
 	var plaza := StreetMap.full()
-	var near := Rect2i(Vector2i(2, 2) * _period() + Vector2i(8, -3), Vector2i(3, 3))
-	var corner := Rect2i(Vector2i(3, 2) * _period() + Vector2i(WIDTH, -4), Vector2i(4, 4))
+	var near := Rect2i(_box(Vector2i(2, 2)).position + Vector2i(8, -3), Vector2i(3, 3))
+	var corner := Rect2i(_east_street(Vector2i(3, 2)).position + Vector2i(0, -4), Vector2i(4, 4))
 	plaza.fill_rect(near, GameEnums.TileType.PARK)
 	plaza.fill_rect(corner, GameEnums.TileType.PARK)
 	var way := WayToRoute.new(plaza)
@@ -214,7 +211,7 @@ func _test_one_step_the_way_it_points_is_always_one_nearer(t: TestRunner) -> voi
 	var asked := 0
 	var nearer := true
 	var ways_exist := true
-	for tile in map.rect_tiles(Rect2i(Vector2i(1, 1) * _period(), Vector2i(5, 4) * _period())):
+	for tile in map.rect_tiles(Rect2i(_box(Vector2i(1, 1)).position, _box(Vector2i(5, 4)).position)):
 		if not map.is_walkable(tile) or sealed.has(tile) or map.is_closed(tile):
 			continue
 		var distance := way.steps_from(tile)

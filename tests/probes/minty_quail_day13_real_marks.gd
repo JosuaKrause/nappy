@@ -44,7 +44,7 @@ func run(t: TestRunner) -> void:
 		var run := RunCity.started_run(RUN_SEED)
 		var city := RunCity.new_city(CITY_SCENE)
 		t.add_child(city)
-		RunCity.build(city, run, CityGenerator.generate(seed_value))
+		RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 		var director := ResistanceDirector.new()
 		var player := _start_the_day(t, city, run, director, seed_value)
 		var marks := _legal_marks(city, director)
@@ -171,8 +171,7 @@ func _read_the_mark_at(city: City, director: ResistanceDirector, player: Strolle
 	var step := _roadblock_step()
 	director._step = step
 	var def := Shipped.rows().by_id(step.task_event_id)
-	var reaches: Array[float] = [ResistanceDirector.NEAR_THE_MARK]
-	reaches.append_array(ResistanceDirector.ROADBLOCK_WIDER_REACH)
+	var reaches := MarkReach.rings(Lattices.game())
 	var paths := director._paths_reach_between(at, 0.0, reaches.back())
 	var ring := -1.0
 	for reach in reaches:
@@ -193,7 +192,7 @@ func _read_the_mark_at(city: City, director: ResistanceDirector, player: Strolle
 		if not before.has(plan) and RunCity.events(city).event_of(plan) == placed:
 			_took("swapped", took)
 			# The swap's fallback walk alone, her paths over the whole city, timed apart.
-			var whole_city := Vector2(Tuning.CITY_BLOCKS * CityMap.period()).length() * Tuning.TILE_SIZE
+			var whole_city := Vector2(Lattices.game().box_origin(Tuning.CITY_BLOCKS)).length() * Tuning.TILE_SIZE
 			var walked := Time.get_ticks_usec()
 			director._paths_reach_between(at, 0.0, whole_city)
 			_took("the whole-city walk", (Time.get_ticks_usec() - walked) / 1000.0)

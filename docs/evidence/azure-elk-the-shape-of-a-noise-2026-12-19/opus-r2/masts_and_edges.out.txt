@@ -1,0 +1,74 @@
+atlases: baking (png mode) -- no bake manifest: nothing has been baked yet
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+bake_atlases: buildings          82 members  390x608  extrude padding  87% fill
+bake_atlases: crowd             208 members  430x689  transparent padding  93% fill
+bake_atlases: decoration         17 members  190x220  transparent padding  73% fill
+bake_atlases: events           1170 members  1933x1482  transparent padding  95% fill
+bake_atlases: father            151 members  444x574  transparent padding  91% fill
+bake_atlases: ground             42 members  206x240  extrude padding  98% fill
+bake_atlases: interior           33 members  428x326  extrude padding  96% fill
+bake_atlases: mother            151 members  542x418  transparent padding  96% fill
+bake_atlases: shadows           929 members  1073x1510  transparent padding  97% fill
+bake_atlases: street_kit         26 members  534x392  transparent padding  85% fill
+bake_atlases: stroller           20 members  212x174  transparent padding  93% fill
+bake_atlases: ui                 22 members  522x310  transparent padding  96% fill
+bake_atlases: 2851 regions over 12 pages in png mode, 105470 ms
+The rules for an atlas page: .claude/skills/illustrated-png/SKILL.md
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MAST blocks of 8, streets 6 and 6 seed 90210: eligible plain 298, field px with the gap added 265, gap kept in px 278, a px radius of the furthest 263; chosen today 6 (1157 ms)
+MAST blocks of 8, streets 6 and 6 seed 90241: eligible plain 319, field px with the gap added 278, gap kept in px 292, a px radius of the furthest 275; chosen today 6 (753 ms)
+MAST blocks of 8, streets 6 and 6 seed 90272: eligible plain 318, field px with the gap added 279, gap kept in px 293, a px radius of the furthest 278; chosen today 6 (741 ms)
+MAST blocks of 8, streets 6 and 6 seed 90303: eligible plain 335, field px with the gap added 299, gap kept in px 312, a px radius of the furthest 299; chosen today 6 (742 ms)
+MAST blocks of 8, streets 6 and 6 seed 90334: eligible plain 302, field px with the gap added 253, gap kept in px 277, a px radius of the furthest 251; chosen today 6 (836 ms)
+MAST blocks of 8, streets 6 and 6 seed 90365: eligible plain 353, field px with the gap added 313, gap kept in px 331, a px radius of the furthest 312; chosen today 6 (798 ms)
+MAST blocks of 8, streets 6 and 6 seed 90396: eligible plain 321, field px with the gap added 275, gap kept in px 290, a px radius of the furthest 273; chosen today 6 (815 ms)
+MAST blocks of 8, streets 6 and 6 seed 90427: eligible plain 350, field px with the gap added 312, gap kept in px 323, a px radius of the furthest 311; chosen today 6 (1003 ms)
+MAST blocks of 8, streets 6 and 6 seed 90458: eligible plain 318, field px with the gap added 278, gap kept in px 293, a px radius of the furthest 276; chosen today 6 (871 ms)
+MAST blocks of 8, streets 6 and 6 seed 90489: eligible plain 319, field px with the gap added 281, gap kept in px 289, a px radius of the furthest 279; chosen today 6 (1025 ms)
+MAST blocks of 8, streets 6 and 6 seed 90520: eligible plain 311, field px with the gap added 271, gap kept in px 286, a px radius of the furthest 271; chosen today 6 (1270 ms)
+MAST blocks of 8, streets 6 and 6 seed 90551: eligible plain 303, field px with the gap added 260, gap kept in px 277, a px radius of the furthest 260; chosen today 6 (1051 ms)
+MAST blocks of 10, streets 6 and 6 seed 90210: eligible plain 329, field px with the gap added 301, gap kept in px 307, a px radius of the furthest 303; chosen today 6 (1041 ms)
+MAST blocks of 10, streets 6 and 6 seed 90241: eligible plain 337, field px with the gap added 306, gap kept in px 313, a px radius of the furthest 309; chosen today 6 (1230 ms)
+MAST blocks of 10, streets 6 and 6 seed 90272: eligible plain 345, field px with the gap added 324, gap kept in px 327, a px radius of the furthest 325; chosen today 6 (1048 ms)
+MAST blocks of 10, streets 6 and 6 seed 90303: eligible plain 343, field px with the gap added 316, gap kept in px 321, a px radius of the furthest 320; chosen today 6 (1279 ms)
+MAST blocks of 10, streets 6 and 6 seed 90334: eligible plain 325, field px with the gap added 294, gap kept in px 301, a px radius of the furthest 296; chosen today 6 (1452 ms)
+MAST blocks of 10, streets 6 and 6 seed 90365: eligible plain 312, field px with the gap added 292, gap kept in px 300, a px radius of the furthest 295; chosen today 6 (1584 ms)
+MAST blocks of 10, streets 6 and 6 seed 90396: eligible plain 280, field px with the gap added 246, gap kept in px 253, a px radius of the furthest 251; chosen today 6 (1554 ms)
+MAST blocks of 10, streets 6 and 6 seed 90427: eligible plain 344, field px with the gap added 321, gap kept in px 329, a px radius of the furthest 329; chosen today 6 (1184 ms)
+MAST blocks of 10, streets 6 and 6 seed 90458: eligible plain 302, field px with the gap added 268, gap kept in px 280, a px radius of the furthest 276; chosen today 6 (1220 ms)
+MAST blocks of 10, streets 6 and 6 seed 90489: eligible plain 329, field px with the gap added 303, gap kept in px 307, a px radius of the furthest 305; chosen today 6 (1060 ms)
+MAST blocks of 10, streets 6 and 6 seed 90520: eligible plain 329, field px with the gap added 308, gap kept in px 314, a px radius of the furthest 312; chosen today 6 (1127 ms)
+MAST blocks of 10, streets 6 and 6 seed 90551: eligible plain 325, field px with the gap added 298, gap kept in px 305, a px radius of the furthest 304; chosen today 6 (1345 ms)
+MAST blocks of 10, up 7 across 6 seed 90210: eligible plain 360, field px with the gap added 337, gap kept in px 349, a px radius of the furthest 321; chosen today 6 (1571 ms)
+MAST blocks of 10, up 7 across 6 seed 90241: eligible plain 342, field px with the gap added 323, gap kept in px 331, a px radius of the furthest 300; chosen today 6 (1638 ms)
+MAST blocks of 10, up 7 across 6 seed 90272: eligible plain 348, field px with the gap added 334, gap kept in px 340, a px radius of the furthest 309; chosen today 6 (1758 ms)
+MAST blocks of 10, up 7 across 6 seed 90303: eligible plain 380, field px with the gap added 362, gap kept in px 368, a px radius of the furthest 343; chosen today 6 (1430 ms)
+MAST blocks of 10, up 7 across 6 seed 90334: eligible plain 321, field px with the gap added 299, gap kept in px 310, a px radius of the furthest 274; chosen today 6 (987 ms)
+MAST blocks of 10, up 7 across 6 seed 90365: eligible plain 313, field px with the gap added 303, gap kept in px 310, a px radius of the furthest 292; chosen today 6 (1202 ms)
+MAST blocks of 10, up 7 across 6 seed 90396: eligible plain 304, field px with the gap added 284, gap kept in px 292, a px radius of the furthest 264; chosen today 6 (1231 ms)
+MAST blocks of 10, up 7 across 6 seed 90427: eligible plain 379, field px with the gap added 364, gap kept in px 371, a px radius of the furthest 349; chosen today 6 (1242 ms)
+MAST blocks of 10, up 7 across 6 seed 90458: eligible plain 340, field px with the gap added 319, gap kept in px 326, a px radius of the furthest 299; chosen today 6 (1640 ms)
+MAST blocks of 10, up 7 across 6 seed 90489: eligible plain 370, field px with the gap added 354, gap kept in px 360, a px radius of the furthest 331; chosen today 6 (1553 ms)
+MAST blocks of 10, up 7 across 6 seed 90520: eligible plain 361, field px with the gap added 341, gap kept in px 352, a px radius of the furthest 318; chosen today 6 (1452 ms)
+MAST blocks of 10, up 7 across 6 seed 90551: eligible plain 344, field px with the gap added 326, gap kept in px 334, a px radius of the furthest 310; chosen today 6 (1408 ms)
+EDGE ice_cream_van reach 240.0: places in reach 19323; another answer from a strict box 931, from an inclusive one 949
+EDGE leaf_blower reach 190.0: places in reach 14920; another answer from a strict box 0, from an inclusive one 0
+EDGE busker reach 190.0: places in reach 14920; another answer from a strict box 0, from an inclusive one 0
+EDGE protest reach 300.0: places in reach 24320; another answer from a strict box 0, from an inclusive one 0
+EDGE reversing_lorry reach 175.0: places in reach 13328; another answer from a strict box 0, from an inclusive one 0
+EDGE loudspeaker reach 210.0: places in reach 17488; another answer from a strict box 0, from an inclusive one 0
+EDGE night_raid reach 330.0: places in reach 27468; another answer from a strict box 0, from an inclusive one 0
+EDGE cafe_tables reach 64.0: places in reach 7080; another answer from a strict box 272, from an inclusive one 272
+EDGE poster_crew reach 110.0: places in reach 9128; another answer from a strict box 0, from an inclusive one 0
+EDGE car_accident reach 168.0: places in reach 13328; another answer from a strict box 0, from an inclusive one 0
+EDGE food_cart reach 38.0: places in reach 5792; another answer from a strict box 0, from an inclusive one 0
+-- zz_azure_elk_r2.gd                     49409 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/zz_azure_elk_r2.gd. Not a green build.
+
+real	3m0.192s
+user	2m53.857s
+sys	0m4.694s

@@ -1,73 +1,26 @@
 {
- "version": 1,
- "name": "A held push along a papered wall tears every sheet",
- "seed": 11,
- "extent": {
-  "scope": "full"
- },
- "city": {
-  "context_seed": 1917501
- },
- "anchors": {
-  "start": {
-   "world": [
-    1668,
-    2262
-   ]
+  "version": 1,
+  "name": "A held push along a papered wall tears every sheet",
+  "seed": 11,
+  "extent": {"scope":"full"},
+  "city": {"context_seed":1917501},
+  "anchors": {"start":{"world":[2180,3144.75]}},
+  "setup": {
+    "tutorial_complete": true,
+    "day": 8,
+    "parent": "mother",
+    "player": {"at":"start","facing":"north"},
+    "posters": [
+      {"at":[2192,3138],"kind":"rules"},
+      {"at":[2224,3138],"kind":"curfew"},
+      {"at":[2384,3138],"kind":"leader"}
+    ]
+  },
+  "playback": {
+    "walk": "3.2@46@",
+    "duration": 4.03,
+    "capture_at": 0.47,
+    "camera": {"zoom":1.5},
+    "observations": [{"tick":5,"subject":"player","condition":"moving"}]
   }
- },
- "setup": {
-  "tutorial_complete": true,
-  "day": 8,
-  "parent": "mother",
-  "player": {
-   "at": "start",
-   "facing": "north"
-  },
-  "posters": [
-   {
-    "at": [
-     1680,
-     2256
-    ],
-    "kind": "rules"
-   },
-   {
-    "at": [
-     1712,
-     2256
-    ],
-    "kind": "curfew"
-   },
-   {
-    "at": [
-     1744,
-     2256
-    ],
-    "kind": "rules"
-   },
-   {
-    "at": [
-     1776,
-     2256
-    ],
-    "kind": "leader"
-   }
-  ]
- },
- "playback": {
-  "walk": "2.6@45@",
-  "duration": 2.6,
-  "capture_at": 0.3,
-  "camera": {
-   "zoom": 1.5
-  },
-  "observations": [
-   {
-    "tick": 3,
-    "subject": "player",
-    "condition": "moving"
-   }
-  ]
- }
 }

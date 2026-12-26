@@ -6,6 +6,12 @@ extends RefCounted
 ## rather than folded into a page-sized failure, and the one behaviour PLAYTEST-109 refused: rows
 ## sorted by height, where a row beside a tall picture still leaves the room beside it empty.
 ## *"a greedy approach is fine but don't let obvious empty space go wasted."*
+##
+## And that asking only the pieces a placement has just cut whether they are redundant, which is what
+## keeps a bake quick, places every picture where comparing every free rectangle with every other does
+## (`tests/fixtures/packing_reference.gd`).
+
+const Reference = preload("res://tests/fixtures/packing_reference.gd")
 
 func run(t: TestRunner) -> void:
 	_test_deterministic(t)
@@ -15,6 +21,7 @@ func run(t: TestRunner) -> void:
 	_test_an_oversize_member_is_named_rather_than_the_page(t)
 	_test_empty_input(t)
 	_test_two_big_members_that_only_fit_side_by_side_above_the_square_root(t)
+	_test_every_picture_stands_where_comparing_every_free_rectangle_puts_it(t)
 
 ## Two calls on the same sizes place every member at the same spot — the free-rectangle list a
 ## placement leaves is a pure function of the placements before it, and the sort that decides
@@ -145,6 +152,51 @@ func _test_two_big_members_that_only_fit_side_by_side_above_the_square_root(t: T
 			or smaller_rect.position.x + smaller_rect.size.x <= bigger_rect.position.x)
 	t.check(side_by_side, "the two members land beside each other, not one above the other (%s, %s)"
 			% [bigger_rect, smaller_rect])
+
+## Placed by the library and by the reference, on what a page can be made of: pictures all of one size,
+## a few sizes many times over (a figure's steps), sizes all over the place, long thin ones both ways,
+## a page small enough to read whose rooms are often alike, so that which of the free rectangles comes
+## first decides where a picture goes, and one where a picture moves unless the piece above a placement
+## is asked whether it is redundant.
+##
+## The library keeps the best of several page widths and does not say which it was, so the reference is
+## asked at each width from the page's own up, and one of them has to give the very same places.
+func _test_every_picture_stands_where_comparing_every_free_rectangle_puts_it(t: TestRunner) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var few: Array[Vector2i] = [Vector2i(24, 60), Vector2i(60, 24), Vector2i(41, 41), Vector2i(18, 7)]
+	var pages: Dictionary[String, Array] = {
+		"one size": [], "a few sizes": [], "any size": [], "thin": [], "rooms alike": [],
+		"above": [Vector2i(95, 5), Vector2i(5, 63), Vector2i(94, 5), Vector2i(5, 162), Vector2i(41, 5),
+				Vector2i(5, 154), Vector2i(150, 5), Vector2i(5, 148)],
+	}
+	for i in 80:
+		pages["one size"].append(Vector2i(37, 52))
+		pages["a few sizes"].append(few[rng.randi_range(0, few.size() - 1)])
+		pages["any size"].append(Vector2i(rng.randi_range(1, 90), rng.randi_range(1, 90)))
+		var length := rng.randi_range(40, 200)
+		pages["thin"].append(Vector2i(length, 5) if i % 2 == 0 else Vector2i(5, length))
+	var alike: Dictionary[Vector2i, int] = {
+		Vector2i(46, 54): 3, Vector2i(46, 38): 2, Vector2i(38, 38): 10, Vector2i(22, 38): 3,
+		Vector2i(14, 38): 4, Vector2i(6, 22): 1,
+	}
+	for size in alike:
+		for i in alike[size]:
+			pages["rooms alike"].append(size)
+	for page: String in pages:
+		var sizes: Array[Vector2i] = []
+		sizes.assign(pages[page])
+		t.check(_the_reference_agrees(sizes), "%s: every picture stands where the reference puts it" % page)
+
+## Whether the reference puts `sizes` just where the library does, at any width the library may have used.
+func _the_reference_agrees(sizes: Array[Vector2i]) -> bool:
+	var layout := AtlasLibrary.plan(sizes)
+	var page: Vector2i = layout["size"]
+	# A page is as wide as what stands on it, so it was packed at no less than this.
+	for width in range(page.x - 2 * AtlasLibrary.SEPARATION, 2 * page.x):
+		if Reference.regions_at(sizes, width) == layout["regions"]:
+			return true
+	return false
 
 ## A spread of sizes wide enough to exercise growth, best-fit choice and the split more than
 ## once, with no two the same — a size repeated would let a placement pass this suite by landing

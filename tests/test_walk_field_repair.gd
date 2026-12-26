@@ -19,7 +19,7 @@ func run(t: TestRunner) -> void:
 	_test_tiles_shut_one_at_a_time_and_all_at_once_are_the_sweeps_over_them(t)
 
 func _lattice() -> CityMap:
-	var map := CityMap.new(Vector2i(WIDTH, HEIGHT))
+	var map := CityMap.new(Lattices.game(), Vector2i(WIDTH, HEIGHT))
 	map.fill_rect(Rect2i(0, 0, WIDTH, HEIGHT), GameEnums.TileType.BUILDING)
 	for y in ROWS:
 		map.fill_rect(Rect2i(0, y, WIDTH, 1), GameEnums.TileType.SIDEWALK)

@@ -46,7 +46,7 @@ func _region_of_the_doors(map: CityMap) -> RegionPlan:
 	var plan := RegionPlan.new()
 	for door in DOORS:
 		RegionPlanner.stand_door(Shipped.rows(), map,
-				StreetNetwork.Segment.new(Vector2i(door.x, door.y), door.z == 0), plan)
+				StreetNetwork.Segment.new(Lattices.game(), Vector2i(door.x, door.y), door.z == 0), plan)
 	return plan
 
 ## Day 9 on a city of its own on drawn streets, every door in the world: `[director with the task
@@ -134,7 +134,7 @@ func _test_day_nine_is_done_by_crossing_the_door_not_by_standing_at_it(t: TestRu
 				"the named door's own, new guard is after her instead")
 		if guard:
 			t.check(guard.global_position.distance_to(_door_position(director))
-					< Tuning.STREET_WIDTH * Tuning.TILE_SIZE
+					< Lattices.game().widest_street_px()
 					and guard.global_position.distance_to(first_guard.global_position
 							if first_guard else Vector2.INF) > 100.0,
 					"and he steps out of the named door's hut, not the other door's (%.0fpx from it, %.0fpx from the other's)"
@@ -433,7 +433,7 @@ func _test_the_frames_see_a_crossing(t: TestRunner) -> void:
 func _on_the_named_door(director: ResistanceDirector, instance: EventInstance) -> bool:
 	return absf((instance.global_position - _door_position(director)).dot(_door_axis(director))) < 1.0 \
 			and instance.global_position.distance_to(_door_position(director)) \
-			< Tuning.STREET_WIDTH * Tuning.TILE_SIZE * 0.5
+			< Lattices.game().widest_street_px() * 0.5
 
 ## The door day 9 names, as the arrow has it: the boom (or, on a door with no boom today, the
 ## first gatehouse) of the district door whose segment holds the gatehouse the contact stands on

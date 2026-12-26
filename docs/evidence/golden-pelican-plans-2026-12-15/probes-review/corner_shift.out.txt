@@ -1,0 +1,95 @@
+# tools/test.sh probes_fix/corner_shift.gd | grep '^CS', on a scratch export of main at ed56fc68d (outside the repository)
+CS seed 4242 day 1 | delivery_van | tile (118, 99) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 4242 day 2 | repair_van | tile (41, 113) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 4242 day 2 | delivery_van | tile (15, 48) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 4242 day 2 | repair_van | tile (62, 60) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 4242 day 2 | ice_cream_van | tile (132, 88) | across | half 42.5 | to box 16.0 | shift 26.5 | none
+CS seed 4242 day 3 | repair_van | tile (62, 60) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 4242 day 4 | delivery_van | tile (71, 153) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 4242 day 4 | ice_cream_van | tile (62, 74) | across | half 42.5 | to box 16.0 | shift 26.5 | none
+CS seed 4242 day 5 | repair_van | tile (55, 99) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 4242 day 7 | ice_cream_van | tile (55, 71) | across | half 42.5 | to box 16.0 | shift 26.5 | OVER moving_van: the moved footprint meets its body
+CS seed 4242 day 7 | delivery_van | tile (71, 62) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 4242 day 8 | delivery_van | tile (69, 99) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 4242 day 8 | delivery_van | tile (118, 113) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 4242 day 8 | repair_van | tile (104, 116) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 4242 day 8 | delivery_van | tile (55, 144) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 4242 day 8 | ice_cream_van | tile (111, 158) | across | half 42.5 | to box 16.0 | shift 26.5 | OVER moving_van: the moved footprint meets its body
+CS seed 4242 day 11 | delivery_van | tile (57, 111) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 4242 day 12 | delivery_van | tile (55, 141) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 4242 day 13 | delivery_van | tile (130, 90) | up | half 27.6 | to box 16.0 | shift 11.6 | CROSS delivery_van: same row under 256, gap 226.3 -> 234.6
+CS seed 4242 day 13 | delivery_van | tile (125, 85) | across | half 43.0 | to box 16.0 | shift 27.0 | CROSS delivery_van: same row under 256, gap 226.3 -> 246.1
+CS seed 4242 day 14 | delivery_van | tile (83, 43) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 77 day 2 | delivery_van | tile (71, 55) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 77 day 2 | delivery_van | tile (85, 41) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 77 day 3 | delivery_van | tile (116, 69) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 77 day 4 | repair_van | tile (97, 88) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 77 day 4 | ice_cream_van | tile (34, 116) | across | half 42.5 | to box 16.0 | shift 26.5 | none
+CS seed 77 day 5 | delivery_van | tile (69, 71) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 77 day 6 | delivery_van | tile (46, 104) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 77 day 6 | repair_van | tile (99, 90) | up | half 28.7 | to box 16.0 | shift 12.7 | none
+CS seed 77 day 6 | repair_van | tile (55, 57) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 77 day 7 | delivery_van | tile (71, 97) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 77 day 8 | repair_van | tile (18, 104) | up | half 28.7 | to box 16.0 | shift 12.7 | none
+CS seed 77 day 8 | delivery_van | tile (141, 90) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 77 day 8 | repair_van | tile (111, 43) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 77 day 10 | delivery_van | tile (102, 76) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 77 day 11 | delivery_van | tile (48, 144) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 77 day 12 | ice_cream_van | tile (76, 99) | across | half 42.5 | to box 16.0 | shift 26.5 | OVER door checkpoint_hut: field enters its gap, 420.0 -> 403.3 against 416
+CS seed 77 day 12 | ice_cream_van | tile (62, 113) | across | half 42.5 | to box 16.0 | shift 26.5 | none
+CS seed 77 day 13 | delivery_van | tile (4, 132) | up | half 27.6 | to box 16.0 | shift 11.6 | CROSS delivery_van: same row under 256, gap 249.9 -> 257.5; CROSS delivery_van: same row under 256, gap 202.4 -> 206.3
+CS seed 1 day 3 | ice_cream_van | tile (76, 113) | across | half 42.5 | to box 16.0 | shift 26.5 | none
+CS seed 1 day 3 | delivery_van | tile (85, 111) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 1 day 5 | ice_cream_van | tile (43, 132) | up | half 27.4 | to box 16.0 | shift 11.4 | none
+CS seed 1 day 6 | repair_van | tile (88, 48) | up | half 28.7 | to box 16.0 | shift 12.7 | none
+CS seed 1 day 6 | delivery_van | tile (97, 43) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 1 day 6 | ice_cream_van | tile (43, 104) | up | half 27.4 | to box 16.0 | shift 11.4 | none
+CS seed 1 day 6 | repair_van | tile (62, 18) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 1 day 9 | delivery_van | tile (69, 127) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 1 day 10 | repair_van | tile (27, 102) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 1 day 12 | ice_cream_van | tile (34, 88) | across | half 42.5 | to box 16.0 | shift 26.5 | OVER door checkpoint_hut: field enters its gap, 420.0 -> 403.3 against 416
+CS seed 1 day 12 | delivery_van | tile (41, 99) | across | half 43.0 | to box 16.0 | shift 27.0 | CROSS delivery_van: same row under 256, gap 96.0 -> 69.1; CROSS delivery_van: same row under 256, gap 135.8 -> 118.3
+CS seed 23 day 1 | delivery_van | tile (46, 118) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 23 day 1 | delivery_van | tile (155, 90) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 23 day 2 | delivery_van | tile (74, 90) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 23 day 2 | ice_cream_van | tile (76, 43) | across | half 42.5 | to box 16.0 | shift 26.5 | none
+CS seed 23 day 2 | ice_cream_van | tile (55, 99) | across | half 42.5 | to box 16.0 | shift 26.5 | none
+CS seed 23 day 3 | repair_van | tile (104, 85) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 23 day 3 | delivery_van | tile (46, 97) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 23 day 3 | ice_cream_van | tile (153, 46) | across | half 42.5 | to box 16.0 | shift 26.5 | OVER scaffolding: the moved footprint meets its body
+CS seed 23 day 8 | ice_cream_van | tile (102, 62) | up | half 27.4 | to box 16.0 | shift 11.4 | none
+CS seed 23 day 8 | delivery_van | tile (88, 34) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 23 day 9 | delivery_van | tile (20, 74) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 23 day 12 | delivery_van | tile (13, 71) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 23 day 13 | delivery_van | tile (111, 85) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 23 day 13 | repair_van | tile (69, 71) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 23 day 13 | ice_cream_van | tile (113, 20) | up | half 27.4 | to box 16.0 | shift 11.4 | none
+CS seed 9001 day 2 | repair_van | tile (74, 118) | up | half 28.7 | to box 16.0 | shift 12.7 | none
+CS seed 9001 day 2 | repair_van | tile (60, 69) | up | half 28.7 | to box 16.0 | shift 12.7 | none
+CS seed 9001 day 3 | repair_van | tile (97, 46) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 9001 day 5 | ice_cream_van | tile (99, 76) | up | half 27.4 | to box 16.0 | shift 11.4 | none
+CS seed 9001 day 5 | delivery_van | tile (104, 85) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 9001 day 6 | repair_van | tile (76, 57) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 9001 day 7 | delivery_van | tile (1, 111) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 9001 day 8 | delivery_van | tile (1, 139) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 9001 day 10 | night_raid | tile (13, 89) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 9001 day 10 | delivery_van | tile (71, 132) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 9001 day 13 | repair_van | tile (20, 71) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 9001 day 14 | delivery_van | tile (29, 62) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 31337 day 2 | delivery_van | tile (57, 125) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 31337 day 3 | delivery_van | tile (57, 20) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 31337 day 4 | delivery_van | tile (83, 113) | across | half 43.0 | to box 16.0 | shift 27.0 | CROSS delivery_van: same row under 256, gap 96.0 -> 69.1; CROSS delivery_van: same row under 256, gap 135.8 -> 118.3
+CS seed 31337 day 4 | repair_van | tile (97, 57) | across | half 44.6 | to box 16.0 | shift 28.6 | OVER construction: the moved footprint meets its body
+CS seed 31337 day 4 | delivery_van | tile (48, 74) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 31337 day 4 | repair_van | tile (62, 46) | across | half 44.6 | to box 16.0 | shift 28.6 | none
+CS seed 31337 day 5 | delivery_van | tile (62, 85) | across | half 43.0 | to box 16.0 | shift 27.0 | CROSS delivery_van: same row under 256, gap 202.4 -> 212.5
+CS seed 31337 day 5 | repair_van | tile (102, 118) | up | half 28.7 | to box 16.0 | shift 12.7 | none
+CS seed 31337 day 5 | repair_van | tile (46, 90) | up | half 28.7 | to box 16.0 | shift 12.7 | none
+CS seed 31337 day 5 | delivery_van | tile (13, 18) | across | half 43.0 | to box 16.0 | shift 27.0 | OVER market_stall: the moved footprint meets its body
+CS seed 31337 day 5 | repair_van | tile (27, 15) | across | half 44.6 | to box 16.0 | shift 28.6 | OVER market_stall: the moved footprint meets its body
+CS seed 31337 day 8 | delivery_van | tile (71, 62) | up | half 27.6 | to box 16.0 | shift 11.6 | none
+CS seed 31337 day 10 | night_raid | tile (29, 153) | up | half 28.7 | to box 16.0 | shift 12.7 | none
+CS seed 31337 day 10 | delivery_van | tile (102, 55) | up | half 27.6 | to box 16.0 | shift 11.6 | CROSS delivery_van: same row under 256, gap 135.8 -> 127.8; CROSS delivery_van: same row under 256, gap 96.0 -> 84.4
+CS seed 31337 day 11 | delivery_van | tile (111, 141) | across | half 43.0 | to box 16.0 | shift 27.0 | none
+CS seed 31337 day 13 | repair_van | tile (116, 90) | up | half 28.7 | to box 16.0 | shift 12.7 | none
+CS_TOTAL parked vehicles 4796 | shifted 93 | spacing lines crossed 11 | new overlaps or door gaps entered 8

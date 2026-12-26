@@ -3,9 +3,13 @@ extends RefCounted
 ## ends the day stands inside `EventScheduler.clearance_around_her()` (its whole outer radius plus
 ## half a tile, the radius its "!!" is raised over her at) of the spot a day puts her down on
 ## (`CityMap.stepping_out_position()`), so no warning shows on her first frame and a player who
-## stands still is not charged.
+## stands still is not charged. **And clear of every body**: one that the day moves across its sidewalk from the tile it
+## was put on (`SidewalkStance`) stands its own half width and hers from that spot, wherever it ends up.
 ##
-## **Three cases, each for a stated reason.**
+## **Four cases, each for a stated reason.**
+## - **A drawn street of each kind**, on the game's streets and on the player's, holds the room for a body where it
+##   stands: the spot she is put down on is moved away from a delivery van's tile until the day offers the tile, and the
+##   distance is read from the middle of the van (`BodyStance`), never from the tile or from the clearance.
 ## - **A hand-drawn map** (`StreetMap`) holds the rule for the charging dog by construction: her door
 ##   laid under a street, the dog's ground refused to nothing the doorstep rule keeps (it stands a
 ##   tile outside the home street's rect) and still inside its clearance, so the case does not rest
@@ -46,11 +50,53 @@ var _days_read := 0
 var _lethal_rows_read := 0
 
 func run(t: TestRunner) -> void:
+	_test_a_van_is_offered_no_tile_it_would_reach_her_from(t)
 	_test_a_dog_outside_the_doorstep_rule_is_kept_clear_of_where_she_steps_out(t)
 	_test_every_phase_that_stands_a_lethal_row_keeps_clear_of_where_she_is_put_down(t)
 	await _test_no_day_starts_with_a_lethal_row_inside_its_clearance(t)
 
 # ---------------------------------------------------------------- hand-drawn ---
+
+## How many directions round a van's tile she is put down in, and how far apart the spots are in each, in px.
+const DIRECTIONS := 8
+const SPOTS_APART := 1.0
+
+## **A delivery van never stands where its body reaches the spot she is put down on**: for a tile of each sidewalk of
+## both kinds of street, and in every direction from it, the nearest spot from which the day still offers the tile
+## (`EventScheduler.street_ground()`) is at least her 14px from the ground the van covers as it stands
+## (`BodyStance.parked_ground()`), which reaches far past its tile along the street.
+func _test_a_van_is_offered_no_tile_it_would_reach_her_from(t: TestRunner) -> void:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_streets()]:
+		var map := SpanningStreets.map_of(lattice)
+		var ground := EventScheduler.row_ground(map, null, false)
+		var van := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice).by_id("delivery_van")
+		var apart := Tuning.PLAYER_BODY_RADIUS
+		for horizontal: bool in [false, true]:
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			var rect := segment.tile_rect()
+			for curb in segment.section().curb_lanes():
+				var tile := rect.position + (Vector2i(rect.size.x / 2, curb) if horizontal
+						else Vector2i(curb, rect.size.y / 2))
+				var at := map.tile_to_world(tile)
+				var stands := BodyStance.of_plan(map, EventPlan.new(van, at)).parked_ground()
+				var nearest := INF
+				var spots := 0
+				for direction in DIRECTIONS:
+					var toward := Vector2.RIGHT.rotated(TAU * direction / DIRECTIONS)
+					var away := 0.0
+					while away < 200.0 and not EventScheduler.street_ground(map, ground, segment, van,
+							at + toward * away).has(tile):
+						away += SPOTS_APART
+					if away > 0.0 and away < 200.0:
+						spots += 1
+						var spot := at + toward * away
+						nearest = minf(nearest, spot.distance_to(spot.clamp(stands.position, stands.end)))
+				t.check(spots == DIRECTIONS, "the tile is refused near her and offered further off, in every direction (%d)"
+						% spots)
+				t.check(nearest >= apart, ("a van on the %s sidewalk of a street running %s, %.0fpx wide, stands %.1fpx "
+						+ "from where she is put down, at least her own body (%.0fpx)") % [
+						"low" if curb < segment.section().road_start() else "high",
+						"across" if horizontal else "up", segment.section().sidewalk_px(), nearest, apart])
 
 ## A sidewalk tile of a street, with sidewalk to its right and a building above it, inside the map:
 ## the foot of a block's wall, where a front door would open.

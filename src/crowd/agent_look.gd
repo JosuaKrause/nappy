@@ -12,8 +12,9 @@ extends RefCounted
 ## **The sector is `EightDirection`'s own indexing**, clockwise from east, held through the
 ## boundary by `EightDirection.update()`'s hysteresis. Asking for it twice from the same starting
 ## sector and the same heading answers the same way, so the drawing and every halo ring atop it may
-## ask again; what is not idempotent (a stride, a travelled distance) is advanced by `advance()`,
-## once per tick, and never by the drawing.
+## ask again; what is not idempotent (a stride, a travelled distance) is advanced once a tick at most and
+## never by the drawing: by `advance()` on a tick that follows one the agent was on the screen for, and by
+## `advance_unseen()` on the others, where a look may keep less.
 
 ## The agent this look belongs to.
 var _agent: CrowdAgent
@@ -35,13 +36,35 @@ static func region_of(name: String) -> StringName:
 func dress(_roll: int) -> void:
 	pass
 
+## Called when the agent comes back in at the field's edge, with `roll` read as `dress()` reads it. A look whose
+## picture is decided afresh for each coming in answers it; the others keep what they wear.
+func come_in_anew(_roll: int) -> void:
+	pass
+
+## The colour the agent's coat or paint is drawn in, given `rolled`, the one it rolled from `palette()`. A look that
+## dresses the agent in a colour of its own, a taxi's yellow, answers that, and every other answers `rolled`. Asked
+## once the agent has been dressed (`dress()`), and kept by the agent until it is dressed again.
+func paint(rolled: Color) -> Color:
+	return rolled
+
 ## Starts the look's own state afresh for a placement.
 func restart() -> void:
 	pass
 
-## Advances what the picture keeps by the ground this tick covered at `moving`, the agent's
-## `velocity()`. Called once per tick by the mover's strategy, never from the drawing.
-func advance(_moving: Vector2, _delta: float) -> void:
+## Advances what the picture keeps by `covered`, the ground this tick took the agent over. Called by the
+## mover's strategy and never from the drawing, on the ticks that follow one the agent was on the screen for;
+## the others go to `advance_unseen()`.
+func advance(_covered: Vector2) -> void:
+	pass
+
+## Whether what `picture()` last answered changes from one drawn frame to the next and not only with a tick,
+## so that it is drawn anew in every frame while it is on the screen.
+func changes_between_ticks() -> bool:
+	return false
+
+## Shows the picture as it is `into_the_tick`, 0 to 1, from the last tick but one to the last, which is
+## where the engine draws the agent. Asked only of a look that `changes_between_ticks()`.
+func show_between_ticks(_into_the_tick: float) -> void:
 	pass
 
 ## Whether the picture is mirrored for the sector drawn.
@@ -54,12 +77,25 @@ func flipped() -> bool:
 func picture(_moving: Vector2) -> Vector3i:
 	return Vector3i(view, 1 if flipped() else 0, 0)
 
+## `advance()` for a tick nobody sees the agent on: a look may keep less than the whole of it.
+func advance_unseen(covered: Vector2) -> void:
+	advance(covered)
+
+## Keeps what `picture()` goes by, at the end of a tick the agent is off the screen on: it comes back facing the way
+## it has stepped or been turned since.
+func goes_unseen() -> void:
+	picture(_agent.velocity())
+
 ## The continuous half of the redraw key. Zero when nothing the look draws reads the live heading.
 func heading_key() -> Vector2i:
 	return Vector2i.ZERO
 
 ## The lift the body rides right now, in px.
 func bob() -> float:
+	return 0.0
+
+## How far over its node its caret's lowest point is drawn, for one that wears one (`carets()`).
+func caret_height() -> float:
 	return 0.0
 
 ## Whether this look is marked by a caret when the agent is a danger, which is the redraw gate's

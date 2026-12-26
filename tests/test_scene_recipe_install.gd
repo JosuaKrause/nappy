@@ -17,15 +17,17 @@ extends RefCounted
 const STROLLER_SCENE_AT := Vector2i(16, 16)
 ## The context city every task scene is built on.
 const CONTEXT := 1917501
-## An alley mouth of that city, where a mast scene's player starts.
-const MOUTH := Vector2i(92, 69)
+## The sidewalk at an alley mouth of that city, where a mast scene's player starts.
+const MOUTH := Vector2i(115, 90)
+## The recipe whose city most cases stand on, and whose column of army trucks the column case authors.
+const TRUCKS := "res://scene-recipes/trailer-trucks.json"
 ## The seed a recipe boot starts its run on.
 const RECIPE_SEED := 11
 ## Where day 11's own mast stands on the context city, a sidewalk a mast may be put on.
-const MAST_AT := Vector2(3440, 1936)
+const MAST_AT := Vector2(3308, 3072)
 
 func run(t: TestRunner) -> void:
-	var loaded := SceneRecipe.load_file("res://scene-recipes/trailer-trucks.json")
+	var loaded := SceneRecipe.load_file(TRUCKS, Lattices.game())
 	var loaded_data: Dictionary = loaded.data
 	var data: Dictionary = loaded_data.duplicate(true)
 	var setup := {"day": 13, "player": {"at": [16, 16]}}
@@ -92,7 +94,7 @@ func _test_a_fallen_tree_empties_its_pit_before_the_trees_are_refreshed(t: TestR
 	var once: Array[int] = [1]
 	var then_none: Array[int] = [1, 0]
 	var selected := Vector3i(-1, -1, -1)
-	for key: Vector3i in StreetTrees.segment_keys_with_trees(made.map):
+	for key: Vector3i in made.map.fixtures().streets_with(Fixture.Kind.STREET_TREE):
 		if SealPlanner.may_seal(made.map, spec, made.streets.route_tree(),
 				made.map.street_network().by_key(key)):
 			selected = key
@@ -120,10 +122,10 @@ func _test_a_fallen_tree_empties_its_pit_before_the_trees_are_refreshed(t: TestR
 
 ## The street trees' pits the day has emptied (`CityMap.is_tree_pit_emptied()`, what the city reads
 ## to hide a tree).
-func _emptied_pits(map: CityMap) -> Array[StreetTrees.Planted]:
-	var emptied: Array[StreetTrees.Planted] = []
-	for pit in StreetTrees.planted(map):
-		if map.is_tree_pit_emptied(pit.tile):
+func _emptied_pits(map: CityMap) -> Array[Fixture]:
+	var emptied: Array[Fixture] = []
+	for pit in map.fixtures().of_kind(Fixture.Kind.STREET_TREE):
+		if map.is_tree_pit_emptied(pit.tile()):
 			emptied.append(pit)
 	return emptied
 
@@ -134,7 +136,8 @@ func _emptied_pits(map: CityMap) -> Array[StreetTrees.Planted]:
 func _test_a_bounded_scene_rejects_what_leaves_its_extent(t: TestRunner, data: Dictionary,
 		own_run: RunState) -> void:
 	var bounded_data: Dictionary = data.duplicate(true)
-	bounded_data.extent = {"scope": "bounded", "bounds": [0, 0, 14, 14]}
+	var period := Vector2i(Lattices.game().up().period(), Lattices.game().across().period())
+	bounded_data.extent = {"scope": "bounded", "bounds": [0, 0, period.x, period.y]}
 	var setup: Dictionary = bounded_data.setup
 	bounded_data.anchors = {"start": {"tile": [8, 8]}}
 	setup.player = {"at": [8, 8]}
@@ -196,14 +199,14 @@ func _test_an_authored_door_stands_as_the_days(t: TestRunner, built: Dictionary,
 	_free(stood)
 
 ## **An authored fallen tree stays off the main road's carriageway** as the day's own does
-## (inbox #1186 in gentle-owl): on the city of seed 11 day 11, whose street (8,0,0) has a pit whose
+## (inbox #1186 in gentle-owl): on the city of seed 10 day 11, whose street (8,0,0) has a pit whose
 ## fallen tree reaches the main road's junction, the fallen tree a recipe authors there is
 ## sited by the same pass (`SealPlanner.seal_street()` told the walk's own answer), so no body of it
 ## has its disc over the carriageway. The same street asked with the answer false does, which is
 ## what makes the case reach the flag.
 func _test_an_authored_fallen_tree_stays_off_the_main_roads_carriageway(t: TestRunner) -> void:
 	var data := {"version": 1, "name": "task", "seed": RECIPE_SEED, "extent": {"scope": "full"},
-			"city": {"context_seed": 11}, "setup": {"day": 11, "player": {"at": [16, 16]}}}
+			"city": {"context_seed": 10}, "setup": {"day": 11, "player": {"at": [16, 16]}}}
 	var built := RecipeCityBuilder.build(Shipped.rows(), data)
 	built.data = data
 	var build_errors: Array = built.errors
@@ -223,7 +226,7 @@ func _test_an_authored_fallen_tree_stays_off_the_main_roads_carriageway(t: TestR
 	for plan in made.events.plans():
 		if plan.row_id() == "fallen_tree":
 			fallen += 1
-			t.check(not made.map.main_road_covered_by(plan.body_at(), plan.blocking_radius()),
+			t.check(not made.map.main_road_has_any_of(plan.shut_ground().tiles_within(made.map.grid())),
 					"an authored fallen tree's body does not reach the main road's carriageway")
 	t.check(fallen > 0, "a fallen tree was authored (%d)" % fallen)
 	var escape := DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS)
@@ -231,7 +234,7 @@ func _test_an_authored_fallen_tree_stays_off_the_main_roads_carriageway(t: TestR
 	var reaching := 0
 	for plan in made.events.plans():
 		if plan.row_id() == "fallen_tree" \
-				and made.map.main_road_covered_by(plan.body_at(), plan.blocking_radius()):
+				and made.map.main_road_has_any_of(plan.shut_ground().tiles_within(made.map.grid())):
 			reaching += 1
 	t.check(errors.is_empty() and reaching > 0,
 			"under the escape's spec the same tree is sited without the main-road keeping: %s (%d)"
@@ -239,16 +242,16 @@ func _test_an_authored_fallen_tree_stays_off_the_main_roads_carriageway(t: TestR
 	var segment := made.map.street_network().by_key(street)
 	var left_alone := SealPlanner.seal_street(Shipped.rows(), made.map, segment,
 			SealPlanner.candidate_named(SealPlanner.FALLEN_TREE_SEAL_ID), made.streets.route_tree(),
-			StreetTrees.footprint_tiles(made.map), [] as Array[Vector2i], false)
+			made.map.fixtures().refused_tiles(), [] as Array[Vector2i], false)
 	var reaches := false
 	for body in left_alone.bodies():
-		reaches = reaches or made.map.main_road_covered_by(body.body_at(), body.blocking_radius())
+		reaches = reaches or made.map.main_road_has_any_of(body.shut_ground().tiles_within(made.map.grid()))
 	t.check(reaches, "the case is real: the same street's tree reaches it when the answer is false")
 	_free(stood)
 
 ## **An authored row across the main road is refused for a day and not for the escape's walk**: on
-## the city of seed 4242 day 11, a `construction` at tile (113, 6), a body of the main road's
-## carriageway, fails the recipe's placement under a day's spec and stands under the escape's,
+## the city of seed 4242 day 11, a `roadblock` on the main road's carriageway
+## (`_a_main_road_tile()`) fails the recipe's placement under a day's spec and stands under the escape's,
 ## which seals the main road itself (the answer the runtime hands `EventScheduler.recipe_placement()`
 ## from its walk's spec, not from the run's day).
 func _test_an_authored_row_across_the_main_road_is_refused_for_a_day_and_not_the_escape(
@@ -261,9 +264,9 @@ func _test_an_authored_row_across_the_main_road_is_refused_for_a_day_and_not_the
 	var stood := _stand(built, data, own_run)
 	var made: SceneWorld = stood[0]
 	var runtime: SceneRecipeRuntime = stood[1]
-	var at := made.map.tile_to_world(Vector2i(113, 6))
+	var at := made.map.tile_to_world(_a_main_road_tile(made.map))
 	var setup: Dictionary = data.setup
-	setup.events = [{"name": "roadworks", "row": "construction", "at": [at.x, at.y]}]
+	setup.events = [{"name": "roadblock", "row": "roadblock", "at": [at.x, at.y]}]
 	var refused := "fails ordinary day/ground/route/spacing placement"
 	var day_errors := runtime.install(made.world, _day_spec(own_run))
 	t.check("\n".join(day_errors).contains(refused),
@@ -273,6 +276,18 @@ func _test_an_authored_row_across_the_main_road_is_refused_for_a_day_and_not_the
 	t.check(not "\n".join(escape_errors).contains(refused),
 			"the escape's walk does not: %s" % [escape_errors])
 	_free(stood)
+
+## The first tile of the main road's carriageway on `map` between two junctions, reading it row by
+## row: a road tile of a street segment that the main road covers (`CityMap.main_road_has_any_of()`).
+func _a_main_road_tile(map: CityMap) -> Vector2i:
+	for y in range(map.size_in_tiles().y):
+		for x in range(map.size_in_tiles().x):
+			var tile := Vector2i(x, y)
+			if map.tile_at(tile) == GameEnums.TileType.ROAD \
+					and map.street_network().segment_containing(tile) != null \
+					and map.main_road_has_any_of([tile]):
+				return tile
+	return Vector2i(-1, -1)
 
 ## **An authored soft seal stands as the day's own would**: on an off-walk street the day may
 ## seal (`SealPlanner.may_seal()`), its two bodies, read off the plans the events were handed,
@@ -297,7 +312,7 @@ func _test_an_authored_soft_seal_stands_as_the_days(t: TestRunner, built: Dictio
 	if cafe != null and street != null:
 		var expected := SealPlanner.seal_street(Shipped.rows(), map, street, cafe,
 				made.streets.route_tree(),
-				StreetTrees.footprint_tiles(map), [] as Array[Vector2i],
+				map.fixtures().refused_tiles(), [] as Array[Vector2i],
 				not spec.seals_off_the_main_road())
 		var key := street.key()
 		var setup: Dictionary = data.setup
@@ -323,7 +338,7 @@ func _test_an_authored_soft_seal_stands_as_the_days(t: TestRunner, built: Dictio
 		for tile in map.rect_tiles(street.tile_rect()):
 			if not map.passable(tile, Mover.of(Mover.SOFT_SEALS)):
 				shut += 1
-		t.check(shut == 2 * Tuning.SIDEWALK_WIDTH,
+		t.check(shut == 2 * Lattices.game().sidewalk(),
 				"and both its sidewalks are shut to walkers there (%d tiles)" % shut)
 		setup.erase("seals")
 	_free(stood)
@@ -347,7 +362,8 @@ func _test_a_column_scene_hands_the_happenings_the_dressings_fronts(t: TestRunne
 	t.check(fronts.boardings() == 0,
 			"the neighbor's window stands unboarded before the column scene installs")
 	var setup: Dictionary = data.setup
-	setup.column = {"at": [1904, 2312], "direction": "north"}
+	var trucks: Dictionary = SceneRecipe.load_file(TRUCKS, Lattices.game()).data
+	setup.column = (trucks.setup as Dictionary).column
 	var errors := runtime.install(made.world, _day_spec(own_run))
 	t.check(errors.is_empty(), "the column scene installs: %s" % [errors])
 	t.check(fronts.boardings() >= 1,
@@ -457,7 +473,7 @@ func _views_of(locations: DayLocations) -> Array[int]:
 ## walkers than the recipe's area and multiplier asked for (8,444 of the 8,540 asked, read off the
 ## real crowd for this recipe once), and the install says so.
 func _test_an_oversized_uniform_population_is_refused(t: TestRunner) -> void:
-	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json").data
+	var recipe: Dictionary = SceneRecipe.load_file("res://scene-recipes/trailer-dog.json", Lattices.game()).data
 	var oversized: Dictionary = recipe.duplicate(true)
 	oversized.setup = {"day": 1, "background": {"crowd": true, "crowd_scope": "city",
 			"uniform_walkers": true, "walker_multiplier": 4}}

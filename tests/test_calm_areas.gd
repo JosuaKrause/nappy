@@ -8,9 +8,9 @@ extends RefCounted
 ## The map is two blocks: a park filling its block's lot, and a courtyard whose calm is the court
 ## alone (`BlockLayout.open_ground()`), the case a whole-lot reading gets wrong.
 
-## The park's block, whose calm ground is its whole lot: tiles (6, 6) to (13, 13).
+## The park's block, whose calm ground is its whole lot (`_park()`).
 const PARK := Vector2i(0, 0)
-## The courtyard's block, whose calm ground is its court: tiles (22, 8) to (25, 11).
+## The courtyard's block, whose calm ground is its court (`_court()`).
 const COURT := Vector2i(1, 0)
 ## A block she settled in that is not calm today, as a requisitioned park is.
 const TAKEN := Vector2i(2, 0)
@@ -20,14 +20,27 @@ func run(t: TestRunner) -> void:
 	_test_used_and_unused_are_read_off_the_act(t)
 	_test_the_swing_park_is_set_aside_on_the_swing_day_only(t)
 
+## The park's lot, its whole block.
+func _park() -> Rect2i:
+	return Lattices.game().block_rect(PARK)
+
+## The courtyard's court, four tiles square two tiles in from its block's corner.
+func _court() -> Rect2i:
+	return Rect2i(Lattices.game().block_rect(COURT).position + Vector2i(2, 2), Vector2i(4, 4))
+
+## The same in world px.
+func _in_px(rect: Rect2i) -> Rect2:
+	var start := Lattices.px_at(Vector2(rect.position))
+	return Rect2(start, Lattices.px_at(Vector2(rect.end)) - start)
+
 ## Two calm blocks, the second a courtyard with a four-tile court.
 func _map() -> CityMap:
-	var map := CityMap.new(Vector2i(50, 20))
-	map.fill_rect(CityMap.block_rect(PARK), GameEnums.TileType.PARK)
-	map.set_tile(Vector2i(6, 6), GameEnums.TileType.SIDEWALK)
-	var court := Rect2i(22, 8, 4, 4)
+	var map := CityMap.new(Lattices.game(), Lattices.map_of(Vector2i(3, 1)))
+	map.fill_rect(_park(), GameEnums.TileType.PARK)
+	map.set_tile(_park().position, GameEnums.TileType.SIDEWALK)
+	var court := _court()
 	map.fill_rect(court, GameEnums.TileType.COURTYARD)
-	map.set_tile(Vector2i(25, 11), GameEnums.TileType.BUILDING)
+	map.set_tile(court.end - Vector2i.ONE, GameEnums.TileType.BUILDING)
 	var layout := BlockLayout.new()
 	layout.carve_open_ground(court)
 	map.carve_block(COURT, layout)
@@ -38,12 +51,12 @@ func _test_each_area_answers_its_own_calm_ground(t: TestRunner) -> void:
 	var calm := CalmAreas.of(_map())
 	t.check(calm.blocks() == ([PARK, COURT] as Array[Vector2i]),
 			"the calm areas are the map's calm blocks, in its order")
-	t.check(calm.rect_of(PARK) == Rect2i(6, 6, 8, 8),
+	t.check(calm.rect_of(PARK) == _park(),
 			"a park's calm ground is its whole lot")
-	t.check(calm.rect_of(COURT) == Rect2i(22, 8, 4, 4),
+	t.check(calm.rect_of(COURT) == _court(),
 			"a courtyard's calm ground is its court alone, not its lot")
-	t.check(calm.ground_of(COURT) == Rect2(704, 256, 128, 128),
-			"and the same ground in world space, 32px a tile")
+	t.check(calm.ground_of(COURT) == _in_px(_court()),
+			"and the same ground in world space, where the lattice's tiles lie")
 	t.check(calm.rect_of(TAKEN) == Rect2i() and calm.ground_of(TAKEN) == Rect2(),
 			"a block that is not calm has no calm ground")
 
@@ -56,7 +69,7 @@ func _test_used_and_unused_are_read_off_the_act(t: TestRunner) -> void:
 			unused.append(block)
 	t.check(unused == ([PARK] as Array[Vector2i]),
 			"the calm areas she has not used are the rest of the calm blocks")
-	t.check(calm.unused_ground() == ([Rect2(192, 192, 256, 256)] as Array[Rect2]),
+	t.check(calm.unused_ground() == ([_in_px(_park())] as Array[Rect2]),
 			"the ground nothing may be placed near is theirs")
 	var fresh := CalmAreas.of(_map())
 	t.check(fresh.unused_ground().size() == 2,
@@ -78,7 +91,7 @@ func _test_the_swing_park_is_set_aside_on_the_swing_day_only(t: TestRunner) -> v
 	var plan := BlockPlan.of(GameEnums.BlockPurpose.PARK)
 	plan.force_open_on(ResistanceSteps.swing_day())
 	map.plan_block(PARK, plan)
-	var swing: Array[Vector2i] = [Vector2i(9, 9)]
+	var swing: Array[Vector2i] = [_park().get_center()]
 	var none: Array[Vector2i] = []
 	var day := ResistanceSteps.swing_day()
 	t.check(CalmAreas.of(map, none, day, swing).besides() == PARK,

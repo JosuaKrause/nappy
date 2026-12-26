@@ -1,0 +1,5 @@
+CITY 4247
+OVER f2435 box (3, 6) A (1456.0, 2838.156) h(0.0, -1.0) v160.3 turning false lane 2084 | B (1491.874, 2800.0) h(1.0, 0.0) v77.5 turning false lane 3618
+OVER f2436 box (3, 6) A (1456.0, 2835.484) h(0.0, -1.0) v160.3 turning false lane 2084 | B (1493.207, 2800.0) h(1.0, 0.0) v80.0 turning false lane 3618
+OVER f2437 box (3, 6) A (1456.0, 2832.813) h(0.0, -1.0) v160.3 turning false lane 2084 | B (1494.582, 2800.0) h(1.0, 0.0) v82.5 turning false lane 3618
+OVER f2438 box (3, 6) A (1456.0, 2830.141) h(0.0, -1.0) v160.3 turning false lane 2084 | B (1495.999, 2800.0) h(1.0, 0.0) v85.0 turning false lane 3618

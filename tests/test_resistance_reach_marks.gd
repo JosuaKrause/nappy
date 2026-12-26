@@ -58,7 +58,7 @@ func _test_a_mark_is_never_placed_in_an_alley_she_cannot_reach(t: TestRunner) ->
 						"seed %d day %d: the units along a way from home to the mark have drawn"
 						% [seed_value, day])
 				if placed_at.distance_to(city.map().doorstep_world_position()) \
-						> Tuning.EVENT_STREAM_RADIUS + Tuning.EVENT_DRAW_AHEAD:
+						> Tuning.EVENT_STREAM_RADIUS + UnitDraw.draw_ahead(Lattices.game()):
 					far_marks += 1
 			# `main.gd`'s own order: she is placed and ticks once before this checks anything —
 			# see `_test_every_mark_and_contact_stands_on_walkable_unobstructed_ground`'s own

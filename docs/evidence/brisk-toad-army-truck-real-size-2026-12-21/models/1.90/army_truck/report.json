@@ -1,0 +1,21 @@
+{
+ "shadow": {
+  "canvas": [
+   126,
+   87
+  ],
+  "anchor": [
+   79,
+   52
+  ],
+  "pictures": 2,
+  "middle": {
+   "east": 16.28,
+   "north": 25.03
+  }
+ },
+ "empty rows": {
+  "east": 2,
+  "north": 4
+ }
+}

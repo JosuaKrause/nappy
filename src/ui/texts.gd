@@ -120,28 +120,31 @@ const CITY_WENT_QUIET := "The loudspeakers cut out mid-sentence."
 ## Turn back at a barrier: with an arrow (a true way back), and without one.
 const THOUGHT_BLOCKED_GO_BACK := "The way is blocked. I'd better turn back."
 const THOUGHT_BLOCKED := "I can't get through here."
-## The wrong way on day 1, with the arrow up: she cannot know where the park is, so the line says only that this
-## is not right and that she will try a different way. Once the arrow is off, the next line says what she is after,
-## a park and not the park (she may not have seen one), and no longer opens with "Wrong way.", which she cannot
-## know either.
+## Off the way the opening shot showed, on day 1, with the arrow up: on a way that goes on, only that it is not
+## the way she planned; on a street that is shut, that this is not right and that she will try a different way.
+## Neither names a direction, since she cannot know where the park is. Once the arrow is off, the last line says
+## what she is after, a park and not the park (she may not have seen one).
+const THOUGHT_OFF_THE_PLAN := "This isn't the way I planned. I'll go back to it."
 const THOUGHT_WRONG_WAY := "This doesn't look right. I'll try a different way."
 const THOUGHT_WRONG_WAY_NO_ARROW := "I should find a park."
 const THOUGHT_USE_CROSSWALK := "I shouldn't walk in the road. I'll use the crosswalk."
 const THOUGHT_CROSS_STREET := "The sidewalk is blocked. I should cross the street."
+## On day 1 where the route turns, with both sidewalks ahead of her blocked: the reason first, then what she does.
+const THOUGHT_TURN_HERE := "Both sidewalks are blocked. I'll turn here."
 const THOUGHT_PARK := "I should take her to a park. She'll sleep there."
 const THOUGHT_CHALK_MARK := "Hmm, what is that chalk mark?"
-## The thought of a district door she may walk through, by what she calls it (`WalkThroughHutWatcher`): a checkpoint
-## hut has a hut to walk through; an alley's post is a guard alone, who lets her pass.
-const THOUGHT_GUARD_HUT := "I can walk through the guard hut."
-const THOUGHT_GUARD_POST := "The guard will let me through."
+## The first time she sees the baby asleep (`HeadHomeWatcher`).
+const THOUGHT_HEAD_HOME := "She's asleep. I should head back home."
+## The thought of a district door she may walk through (`WalkThroughHutWatcher`), a checkpoint hut.
+const THOUGHT_GUARD_HUT := "I can walk through the gatehouse."
 
-## **What she calls each thing she can see, and the sound it makes**, by the key its row declares
-## (`ThoughtSpec.called()`): the name as it stands in a sentence, lower case, and for a thing that is
-## loud the sound as a verb phrase that agrees with the name ("is barking", "are shouting"). A quiet thing has
-## no sound. `HintWords` builds a thing's line from its case's sentence below and these two.
+## **What she calls each thing to avoid, and the sound it makes**, by the key its row declares
+## (`ThoughtSpec.called()`): the name as it stands in a sentence, lower case, and the sound as a verb phrase that
+## agrees with the name ("is barking", "are shouting"). `HintWords` builds a thing's line from its case's sentence below and these two.
 const THING_NAMES := {
 	&"yeller": "that guy",
 	&"dog": "that dog",
+	&"quiet_dog": "that dog",
 	&"loose_dog": "that loose dog",
 	&"cafe": "those diners",
 	&"musician": "that musician",
@@ -151,24 +154,16 @@ const THING_NAMES := {
 	&"leaf_blower": "that leaf blower",
 	&"pigeons": "those pigeons",
 	&"ice_cream_van": "that ice cream van",
-	&"food_cart": "that food cart",
 	&"loudspeaker": "that loudspeaker",
 	&"raid_van": "that police van",
-	&"convoy": "that army convoy",
 	&"protest": "that crowd",
 	&"crash": "those cars",
 	&"steam": "that steam pipe",
-	&"delivery_van": "that delivery van",
-	&"roadworks": "those roadworks",
-	&"repair_van": "that repair van",
-	&"dumpster": "that dumpster",
-	&"scaffolding": "that scaffolding",
-	&"moving_van": "that moving van",
-	&"burnt_car": "that burnt-out car",
 }
 const THING_SOUNDS := {
 	&"yeller": "is yelling",
 	&"dog": "is barking",
+	&"quiet_dog": "is about to bark",
 	&"loose_dog": "is barking",
 	&"cafe": "are chattering",
 	&"musician": "is playing loud",
@@ -178,26 +173,18 @@ const THING_SOUNDS := {
 	&"leaf_blower": "is roaring",
 	&"pigeons": "are flapping",
 	&"ice_cream_van": "is jingling",
-	&"food_cart": "is sizzling",
 	&"loudspeaker": "is blaring",
 	&"raid_van": "is wailing",
-	&"convoy": "is rumbling",
 	&"protest": "is chanting",
 	&"crash": "are honking",
 	&"steam": "is hissing",
 }
 
 ## What she thinks of a thing, by the case it is sorted into (`SeenCase`); the first `%s` is its name and
-## the second the sound it makes. Loud, with the far sidewalk free of it (cross); loud and none of that (keep
-## away); and loud on the street her way turns off before (not that way). Each fits the HUD's one line.
+## the second the sound it makes. Loud, with the far sidewalk free of it (cross), and loud and none of that
+## (keep away). Each fits the HUD's one line.
 const THOUGHT_CROSS := "%s %s. I'll cross the street."
 const THOUGHT_KEEP_AWAY := "%s %s. I'd better keep away."
-const THOUGHT_NOT_THAT_WAY := "%s %s. I'm not going that way."
-## A harmless thing, by its case: loud but not on her side of the street, loud and in the way of nothing, and quiet
-## (whose one `%s` is the name alone).
-const THOUGHT_FINE_FAR := "%s %s, but not on my side."
-const THOUGHT_FINE_ROOM := "%s %s, but I can get by."
-const THOUGHT_FINE_QUIET := "I can get past %s on this side."
 
 # ------------------------------------------------------------------------ HUD ---
 # The two meter bars' labels and the task line.

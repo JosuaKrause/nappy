@@ -35,7 +35,7 @@ func _measure_sprinkle_rate() -> void:
 	var per_run: Array = []
 	var offered_per_run: Array = []
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 37)
+		var map := CityGenerator.generate(BASE_SEED + i * 37, Lattices.game())
 		var met_this_run := 0
 		var offered_this_run := 0
 		for day in range(Tuning.RUN_TAUGHT_DAY + 1, Tuning.RUN_LENGTH_DAYS + 1):

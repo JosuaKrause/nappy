@@ -13,7 +13,7 @@ extends RefCounted
 ## the mark read, as `calm_pelican_day13_roadblock.gd` rigs it. Then, for each of the `NEAREST`
 ## live roadblocks nearest the mark on foot, the day is built afresh and she walks a tile path from
 ## the mark toward it. Every `STEP` px of walking — the arrow's own half-second retarget at her
-## walking speed — the camera's view is the 640x360 box round her led `Stroller.CAMERA_LOOK_AHEAD`
+## walking speed — the camera's view is the 640x360 box round her led `Tuning.CAMERA_LOOK_AHEAD`
 ## along her heading (`Stroller._update_camera()`'s lead), and the director's own ticks
 ## (`ResistanceDirector.tick()`, the step `main` runs every physics tick) run the arrow to rest and
 ## make one more of its choices, each of which asks the guard to follow it. She arrives within
@@ -103,7 +103,7 @@ func _read_the_mark(t: TestRunner, seed_value: int) -> Dictionary:
 	var run := RunCity.started_run(RUN_SEED)
 	var city := RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
-	RunCity.build(city, run, CityGenerator.generate(seed_value))
+	RunCity.build(city, run, CityGenerator.generate(seed_value, Lattices.game()))
 	var director := ResistanceDirector.new()
 	var player := _start_the_day(t, city, run, director, seed_value)
 	var day := {"city": city, "director": director, "player": player}
@@ -129,7 +129,7 @@ func _read_the_mark(t: TestRunner, seed_value: int) -> Dictionary:
 static func _view_of(player: Stroller) -> Rect2:
 	var heading := player.facing_direction()
 	var lead := Vector2(heading.x, heading.y * Stroller.OBLIQUE_Y) \
-			* Stroller.CAMERA_LOOK_AHEAD
+			* Tuning.CAMERA_LOOK_AHEAD
 	return Rect2(player.global_position + lead - Tuning.VIEW_HALF_EXTENT,
 			Tuning.VIEW_HALF_EXTENT * 2.0)
 

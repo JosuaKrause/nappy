@@ -89,29 +89,11 @@ fi
 # common path is unchanged and the rare one just starts. check.sh imports through godot_import
 # (tools/lib_godot_import.sh), which is what makes calling it from here safe.
 #
-# **The test is which classes are cached, not which files are newer.** A modification time says
-# only that a script changed, which is what every ordinary edit does -- rebuilding on that would
-# make "edit a script, play it" cost a full import every time. What actually breaks the boot is a
-# `class_name` the cache has never heard of, and that is exactly checkable: every name declared in
-# the tree must appear in the cache's own `"class": &"Name"` list. Costs a couple of greps and has
-# no false positives.
+# **The test is which classes are cached, not which files are newer**: godot_missing_classes
+# (tools/lib_godot_import.sh) says why, and tools/bake-atlases.sh asks the same question.
 CACHE="$PROJECT_DIR/.godot/global_script_class_cache.cfg"
-
-# Names declared in the tree that the cache has never heard of, one per line; empty when the cache
-# is current. A missing cache file counts as every name missing, which is the fresh-clone case.
-missing_classes() {
-    local declared
-    declared=$(grep -rhE '^class_name [A-Za-z_][A-Za-z0-9_]*' \
-            --include='*.gd' "$PROJECT_DIR/src" "$PROJECT_DIR/tests" \
-        | awk '{print $2}' | sort -u)
-    if [[ ! -f "$CACHE" ]]; then
-        echo "$declared"
-        return
-    fi
-    comm -23 <(echo "$declared") \
-        <(grep -oE '"class": &"[A-Za-z_][A-Za-z0-9_]*"' "$CACHE" \
-            | sed 's/.*&"//; s/"$//' | sort -u)
-}
+# shellcheck source=tools/lib_godot_import.sh
+source "$PROJECT_DIR/tools/lib_godot_import.sh"
 
 # The same shape for textures. Every `.import` sidecar in the tree is a repository file that
 # names the imported copy it stands for under `.godot/imported/`, and that copy is exactly what a
@@ -142,7 +124,7 @@ if ! "$PROJECT_DIR/tools/bake-atlases.sh" --check >/dev/null 2>&1; then
     atlases_stale="yes"
 fi
 
-missing=$(missing_classes)
+missing=$(godot_missing_classes "$PROJECT_DIR")
 unimported=$(missing_imports)
 if [[ -n "$missing" || -n "$unimported" || -n "$atlases_stale" ]]; then
     if [[ -n "$atlases_stale" ]]; then
@@ -169,7 +151,7 @@ if [[ -n "$missing" || -n "$unimported" || -n "$atlases_stale" ]]; then
         echo "tools/check.sh failed; run it directly to see why" >&2
         exit 1
     fi
-    missing=$(missing_classes)
+    missing=$(godot_missing_classes "$PROJECT_DIR")
     if [[ -n "$missing" ]]; then
         echo "still absent after the rebuild: ${missing//$'\n'/, }" >&2
         echo "the import pass ran and did not register them, so this is not a stale cache" >&2
@@ -200,6 +182,12 @@ fi
 # unchanged: the same `exec` it always was, vsync on, no supervision, no limit.
 if rig_flag_present "$@"; then
     KILL_AFTER="$(rig_kill_after_seconds "$@")"
+    # The focus watcher dies with the rig on every exit path: stopped explicitly once Godot is done
+    # with, and this trap catches every other way this script itself stops running first (a kill
+    # from outside included). Set before the readings below, whose scratch folder it removes too:
+    # the reading before the run can wait long enough to be stopped.
+    FOCUS_WATCHER_PID=""
+    trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"; quiet_machine_cleanup' EXIT
     # A frame-timing run reads the machine's load and memory pressure first and again after, warns
     # when either is high and carries on, and keeps both beside the record (lib_quiet_machine.sh).
     if measuring_flag_present "$@"; then
@@ -218,10 +206,6 @@ if rig_flag_present "$@"; then
     fi
     GODOT_PID=$!
     FOCUS_WATCHER_PID="$(rig_focus_watch_start "$GODOT_PID" "$FOCUS_NOTED")"
-    # Dies with the rig on every exit path: stopped explicitly once Godot is done with, and this
-    # trap catches every other way this script itself stops running first (a kill from outside
-    # included).
-    trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"' EXIT
     if ! wait_or_kill "$GODOT_PID" "$KILL_AFTER"; then
         echo "run.sh: killed Godot after ${KILL_AFTER}s -- it did not quit on its own" >&2
         exit 1

@@ -28,7 +28,10 @@ const MapCache := preload("res://tests/city_map_cache.gd")
 const STEP := 1.0 / 60.0
 const PLACE_STEP := 8.0
 ## Her tiles across the street: its inner and outer sidewalk tile on the far side from the origin.
-const SIDEWALK_COLUMNS: Array[int] = [Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH, Tuning.STREET_WIDTH - 1]
+static func _sidewalk_columns(vertical: bool) -> Array[int]:
+	var street := Lattices.game().streets(vertical)
+	return [street.road_end(), street.width() - 1]
+
 ## Seconds the van is driven: a leg is a few hundred pixels at its pace.
 const DRIVEN := 14.0
 
@@ -38,7 +41,7 @@ const CITY_STRIDE := 23
 
 func run(t: TestRunner) -> void:
 	for vertical: bool in [true, false]:
-		for column: int in SIDEWALK_COLUMNS:
+		for column: int in _sidewalk_columns(vertical):
 			for walking: bool in [false, true]:
 				_print_sweep(t, vertical, column, walking)
 	for seed_value: int in CITY_SEEDS:
@@ -88,9 +91,10 @@ func _print_city(t: TestRunner, seed_value: int) -> void:
 				if tag == "in a block" and runs != Vector2i.ZERO:
 					# How far the box ahead of her lies along her street, in buckets of two tiles.
 					var along_tiles := tile.y if runs == Vector2i.DOWN else tile.x
-					var inside := along_tiles % CityMap.period() - Tuning.STREET_WIDTH
+					var crossing := Lattices.game().cross_streets(runs == Vector2i.DOWN)
+					var inside := along_tiles % crossing.period() - crossing.width()
 					var toward := heading.y if runs == Vector2i.DOWN else heading.x
-					var ahead_tiles := (Tuning.BLOCK_SIZE - inside - 1) if toward > 0.0 else inside
+					var ahead_tiles := (crossing.block() - inside - 1) if toward > 0.0 else inside
 					kind = "in a block, box ahead %02d-%02d tiles" % [ahead_tiles / 2 * 2, ahead_tiles / 2 * 2 + 1]
 				var director := EventDirector.new(Shipped.rows(), map)
 				director.use_way_on(Director.FakeWayOn.new())
@@ -119,16 +123,16 @@ func _print_sweep(t: TestRunner, vertical: bool, column: int, walking: bool) -> 
 	var map := Director._street(vertical)
 	var van := Shipped.rows().escape_van()
 	var man := Shipped.rows().man_out_of(van, DaySpec.for_day(10))
-	var first_row := CityMap.period() * 2
+	var crossing := Lattices.game().cross_streets(vertical)
 	var unsent := 0
 	var ahead := 0
 	var past := 0
 	var never := 0
 	var nearest := INF
 	var places := 0
-	var along := float(first_row * Tuning.TILE_SIZE)
-	while along < float((first_row + CityMap.period()) * Tuning.TILE_SIZE):
-		var across := (float(column) + 0.5) * Tuning.TILE_SIZE
+	var along := crossing.start_px(2)
+	while along < crossing.start_px(3):
+		var across := Lattices.game().grid().axis(not vertical).middle_of(column)
 		var her := Vector2(across, along) if vertical else Vector2(along, across)
 		along += PLACE_STEP
 		places += 1

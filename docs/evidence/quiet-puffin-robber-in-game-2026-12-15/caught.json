@@ -1,0 +1,50 @@
+{
+ "version": 1,
+ "name": "Day 8: the robber in the alley comes at her and has her",
+ "seed": 1,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "start": {
+   "world": [
+    912,
+    3040
+   ]
+  },
+  "robber": {
+   "tile": [
+    39,
+    94
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 8,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "east"
+  },
+  "background": {
+   "crowd": true
+  },
+  "events": [
+   {
+    "name": "robber",
+    "row": "alley_robbery",
+    "at": "robber"
+   }
+  ]
+ },
+ "playback": {
+  "walk": "0.8p1.6e5p",
+  "duration": 4.77,
+  "capture_at": 1,
+  "observations": []
+ }
+}

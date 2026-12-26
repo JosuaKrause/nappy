@@ -6,7 +6,7 @@ extends RefCounted
 ## location holds it (and gives it back on a move); a placed beat is judged without its own body
 ## and gives its location back only once it has another, drawn with nothing on it where its unit
 ## has drawn since; a row refused in a look is not judged again in it; one ask offers at most
-## `LOCATIONS_A_LOOK` locations; a mast near the mark takes the first free location of the tiles
+## `LOCATIONS_A_LOOK` locations, those of the row's first choice of ground before its second; a mast near the mark takes the first free location of the tiles
 ## it is offered; a fire lit at dusk is laid off her path first. A row a mark rigs
 ## (`lay_just_ahead()`) takes the nearest free location straight ahead of her on her branch and
 ## out of her view, within `JUST_AHEAD`: never one in her view, never one beyond that reach, and
@@ -17,12 +17,14 @@ extends RefCounted
 ## records each take and give-back, `_Judge` which answers a plan on the first tile it is handed
 ## or null for a location set to refuse, `_Ground` whose tiles a check sets and which records
 ## each ask); `Location`, `EventPlan` and `EventDef` are real (state and data) on the bare
-## lattice (`CityMap.new()`), a hand-drawn map as `tests/test_ruled_location_ground.gd` builds
+## lattice (`CityMap.new(Lattices.game())`), a hand-drawn map as `tests/test_ruled_location_ground.gd` builds
 ## its own. What the judge says of a candidate is `tests/test_ruled_location_ground.gd`'s and
 ## `StreetInvalidation`'s, and which tile is a row's ground `tests/test_sited_ground.gd`'s.
 
 func run(t: TestRunner) -> void:
 	_test_a_branch_beat_takes_the_nearest_free_location_and_one_that_refuses_passes_it_on(t)
+	_test_a_beat_takes_its_first_choice_of_ground_before_its_second(t)
+	_test_the_fire_waits_for_a_street_kept_open_for_its_engine(t)
 	_test_a_taken_or_unavailable_location_is_never_offered_nor_a_tile_the_tree_does_not_carry(t)
 	_test_off_the_routes_it_waits_and_says_so(t)
 	_test_a_unit_that_has_not_drawn_is_offered_before_ground_a_drawn_unit_left_empty(t)
@@ -36,6 +38,8 @@ func run(t: TestRunner) -> void:
 	_test_laying_a_mast_asks_the_ground_only_of_tiles_on_her_way(t)
 	_test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t)
 	_test_a_row_a_mark_rigs_passes_over_a_side_street_of_her_branch(t)
+	_test_her_path_reaches_the_far_sidewalk_of_the_widest_street(t)
+	_test_a_row_a_mark_rigs_passes_over_a_place_she_would_walk_past_unseen(t)
 	_test_a_row_a_mark_rigs_waits_where_nothing_just_ahead_is_out_of_her_view(t)
 	_test_a_days_start_has_the_judge_do_what_its_first_ask_would(t)
 
@@ -47,7 +51,7 @@ const ROW_Y := 10
 
 ## What a check builds: the stand-ins, and the siting over them.
 class _Rig extends RefCounted:
-	var map := CityMap.new()
+	var map := CityMap.new(Lattices.game())
 	var tree: FakeRouteTree
 	var walk := FakeWalkEvents.new()
 	var locations := _Locations.new()
@@ -110,6 +114,10 @@ class _Judge extends LocationGround:
 ## The tiles a row stands on, as a check sets them, and every tile asked of it.
 class _Ground extends SitedGround:
 	var set_of_tiles := {}
+	## The second choice of whatever row is asked about.
+	var second_choice := {}
+	## The tiles on a street a house may burn on, none on a day that keeps no such street.
+	var on_fire_streets := {}
 	var asked: Array[Vector2i] = []
 
 	func _init() -> void:
@@ -118,11 +126,23 @@ class _Ground extends SitedGround:
 	## Overrides SitedGround.takes.
 	func takes(_def: EventDef, tile: Vector2i) -> bool:
 		asked.append(tile)
-		return set_of_tiles.has(tile)
+		return set_of_tiles.has(tile) or second_choice.has(tile)
+
+	## Overrides SitedGround.has_fire_streets_for.
+	func has_fire_streets_for(_def: EventDef) -> bool:
+		return not on_fire_streets.is_empty()
+
+	## Overrides SitedGround.is_on_a_fire_street.
+	func is_on_a_fire_street(tile: Vector2i) -> bool:
+		return on_fire_streets.has(tile)
 
 	## Overrides SitedGround.tiles_of.
 	func tiles_of(_def: EventDef) -> Dictionary:
 		return set_of_tiles
+
+	## Overrides SitedGround.short_of_road.
+	func short_of_road(_def: EventDef) -> Dictionary:
+		return second_choice
 
 	## Overrides SitedGround.prepare.
 	func prepare(_def: EventDef) -> void:
@@ -145,25 +165,31 @@ static func _location(x: int, y: int, available := true, width := 4) -> Location
 	return Location.new(null, 0, tiles, Vector2(tiles.get_center()) * float(Tuning.TILE_SIZE),
 			PlacementView.View.ON_THE_ROUTE, available, Location.Kind.SIDEWALK)
 
-## The siting over stand-ins, her way ahead the cells over `first_cell` to `last_cell` along
-## the row `ROW_Y` (a cell is two tiles square), every tile of them carried by the tree and the
-## row's ground.
-static func _rig(first_cell: int, last_cell: int) -> _Rig:
+## The siting over stand-ins, her way ahead the tiles of columns `first_pair * 2` to
+## `last_pair * 2 + 1` along the row `ROW_Y`, two tiles deep: every one of them carried by the tree and
+## the row's ground, and the tree's cells ahead of her the ones they are in.
+static func _rig(first_pair: int, last_pair: int) -> _Rig:
 	var rig := _Rig.new()
 	rig.tree = FakeRouteTree.new(rig.map)
-	var cells := {}
 	var carried: Array[Vector2i] = []
-	for cell in range(first_cell, last_cell + 1):
-		cells[Vector2i(cell, ROW_Y / 2)] = float((cell * 2 - HER.x) * Tuning.TILE_SIZE)
-		for dy in 2:
-			for dx in 2:
-				var tile := Vector2i(cell * 2 + dx, ROW_Y + dy)
-				carried.append(tile)
-				rig.ground.set_of_tiles[tile] = 1
-	rig.tree.set_cells_ahead(cells).set_carried_tiles(carried)
+	for x in range(first_pair * 2, last_pair * 2 + 2):
+		for y in range(ROW_Y, ROW_Y + 2):
+			carried.append(Vector2i(x, y))
+			rig.ground.set_of_tiles[Vector2i(x, y)] = 1
+	rig.tree.set_cells_ahead(_cells_of_the_row(rig.map, first_pair, last_pair)).set_carried_tiles(carried)
 	rig.siting = WalkSiting.new(rig.map, rig.tree, rig.walk, rig.locations,
 			rig.judge, rig.ground)
 	return rig
+
+## The cells of `map` the columns of pairs `first_pair` to `last_pair` are in on the row `ROW_Y`, each with
+## how far along the row from her its first such tile is, as `RouteTree.cells_ahead()` names them.
+static func _cells_of_the_row(map: CityMap, first_pair: int, last_pair: int) -> Dictionary:
+	var cells := {}
+	for x in range(first_pair * 2, last_pair * 2 + 2):
+		var cell := map.route_cells().cell_of(Vector2i(x, ROW_Y))
+		if not cells.has(cell):
+			cells[cell] = float((x - HER.x) * Tuning.TILE_SIZE)
+	return cells
 
 ## `location`, as a draw that filled in its unit leaves it: drawn, with nothing on it.
 static func _drawn(location: Location) -> Location:
@@ -208,6 +234,82 @@ func _test_a_branch_beat_takes_the_nearest_free_location_and_one_that_refuses_pa
 			"the first the judge answers for is taken for the day, the others not")
 	t.check(fire.placed_at().is_equal_approx(Vector2(60, ROW_Y) * float(Tuning.TILE_SIZE)),
 			"on the first tile of it the walk offered")
+
+## **A row with a second choice of ground** (`SitedGround.short_of_road()`, the fire's fronts its engine only
+## comes near) is laid on its first choice where the look offers one no more than a block further to walk than the second,
+## on its second where that is refused or stands further off, and at dusk, off her way, on its first alone.
+func _test_a_beat_takes_its_first_choice_of_ground_before_its_second(t: TestRunner) -> void:
+	for refuses_the_first: bool in [false, true]:
+		var rig := _rig(24, 50)
+		var l50 := _location(50, ROW_Y)
+		var l60 := _location(60, ROW_Y)
+		rig.locations.table = [l50, l60] as Array[Location]
+		for x in range(48, 60):
+			for y in range(ROW_Y, ROW_Y + 2):
+				rig.ground.set_of_tiles.erase(Vector2i(x, y))
+				rig.ground.second_choice[Vector2i(x, y)] = true
+		if refuses_the_first:
+			rig.judge.refuses = [l60] as Array[Location]
+		var fire := _unplaced("burning_building")
+		rig.walk.set_plans([fire] as Array[EventPlan])
+		rig.siting.begin_look(_her(), Vector2.RIGHT)
+		var laid := rig.siting.lay_ahead(fire)
+		rig.siting.end_look()
+		t.check(_asked(rig.judge)[0] == l60, "the location of its first choice is asked first, though it is further")
+		t.check(laid and (l50 if refuses_the_first else l60).is_taken(),
+				"and the fire is laid %s" % ("on its second where that is refused" if refuses_the_first else "there"))
+	var far := _rig(24, 70)
+	var near := _location(50, ROW_Y)
+	var a_way_off := _location(90, ROW_Y)
+	far.locations.table = [near, a_way_off] as Array[Location]
+	for x in range(48, 90):
+		for y in range(ROW_Y, ROW_Y + 2):
+			far.ground.set_of_tiles.erase(Vector2i(x, y))
+			far.ground.second_choice[Vector2i(x, y)] = true
+	var on_her_way := _unplaced("burning_building")
+	far.walk.set_plans([on_her_way] as Array[EventPlan])
+	far.siting.begin_look(_her(), Vector2.RIGHT)
+	far.siting.lay_ahead(on_her_way)
+	far.siting.end_look()
+	t.check(near.is_taken() and not a_way_off.is_taken(),
+			"with its first choice blocks further on, the fire is laid on the second she comes to")
+	var dusk := _rig(24, 50)
+	dusk.locations.table = [_location(50, ROW_Y)] as Array[Location]
+	dusk.ground.second_choice = dusk.ground.set_of_tiles
+	dusk.ground.set_of_tiles = {}
+	var unmet := _unplaced("burning_building")
+	dusk.walk.set_plans([unmet] as Array[EventPlan])
+	t.check(not dusk.siting.lay_off_her_path(unmet, Vector2.INF, RandomNumberGenerator.new()),
+			"a fire lit at dusk is never laid on its second choice")
+
+## **The fire stands on a street the day keeps open for its engine** (`FireStreets`): one no more than `A_KEPT_STREET_WITHIN`
+## blocks further to walk to than the nearest front is offered alone and waited for where it is refused. The nearest front is
+## taken where her way ahead holds no such street, or only one further on.
+func _test_the_fire_waits_for_a_street_kept_open_for_its_engine(t: TestRunner) -> void:
+	for case: String in ["ahead", "refused", "too far on", "none ahead"]:
+		var rig := _rig(24, 50)
+		var front := _location(50, ROW_Y)
+		var kept := _location(90, ROW_Y)
+		rig.locations.table = [front, kept] as Array[Location]
+		rig.ground.on_fire_streets[Vector2i(300, ROW_Y) if case == "none ahead" else kept.tiles().position] = true
+		if case == "refused":
+			rig.judge.refuses = [kept] as Array[Location]
+		if case == "too far on":
+			# Her way to it is a long one round: as many blocks more to walk as the fire waits for.
+			var cells := _cells_of_the_row(rig.map, 24, 50)
+			cells[rig.map.route_cells().cell_of(kept.tiles().position)] += \
+					WalkSiting.A_KEPT_STREET_WITHIN * rig.map.lattice().longest_period_px()
+			rig.tree.set_cells_ahead(cells)
+		var fire := _unplaced("burning_building")
+		rig.walk.set_plans([fire] as Array[EventPlan])
+		rig.siting.begin_look(_her(), Vector2.RIGHT)
+		rig.siting.lay_ahead(fire)
+		rig.siting.end_look()
+		var waits_for_it := case in ["ahead", "refused"]
+		t.check(_asked(rig.judge) == ([kept if waits_for_it else front] as Array[Location]),
+				"%s: the kept street alone is asked, or the nearest front" % case)
+		t.check(kept.is_taken() == (case == "ahead") and front.is_taken() == not waits_for_it,
+				"%s: and the fire is laid there or waits" % case)
 
 ## Preparing a row at a day's start has the judge do what its first ask would do mid-walk (the
 ## line rule's junction boxes), and asks it of no location.
@@ -254,10 +356,7 @@ static func _tree_without(rig: _Rig, rect: Rect2i) -> FakeRouteTree:
 	for tile: Vector2i in rig.ground.set_of_tiles:
 		if not rect.has_point(tile):
 			carried.append(tile)
-	var cells := {}
-	for cell in range(16, 51):
-		cells[Vector2i(cell, ROW_Y / 2)] = float((cell * 2 - HER.x) * Tuning.TILE_SIZE)
-	return tree.set_cells_ahead(cells).set_carried_tiles(carried)
+	return tree.set_cells_ahead(_cells_of_the_row(rig.map, 16, 50)).set_carried_tiles(carried)
 
 ## Off the day's routes a beat waits and says why.
 func _test_off_the_routes_it_waits_and_says_so(t: TestRunner) -> void:
@@ -520,6 +619,48 @@ func _test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t: TestRunner) -
 	t.check(rig.locations.taken.size() == 1 and rig.locations.taken[0][0] == ahead,
 			"and the location is taken for the day")
 
+## **Her path reaches from the outer lane of her street to the outer lane across it, and no further**, on square tiles,
+## on a lattice whose streets are seven tiles wide up the screen and six across it, and on the game's, the widths the
+## player chose:
+## she walks down a street running up the screen, the widest, in the middle of the lane against the buildings, 160, 192
+## and 248 px from the middle of the lane against the buildings opposite, and a location there is laid on; 4 px nearer
+## her own wall it is out of her path. Where everything stands is the map's own grid's answer, whose tiles are not
+## all 32 px.
+func _test_her_path_reaches_the_far_sidewalk_of_the_widest_street(t: TestRunner) -> void:
+	for pair: Array in [[Lattices.square_tiles(), 160.0], [Lattices.seven_up_six_across(8, 2), 192.0],
+			[Lattices.game(), 248.0]]:
+		var lattice: StreetLattice = pair[0]
+		var far_lane := lattice.up().width() - 1
+		var first := lattice.across().end_of(0)
+		for aside: float in [0.0, 4.0]:
+			var rig := _Rig.new()
+			rig.map = CityMap.new(lattice)
+			rig.tree = FakeRouteTree.new(rig.map)
+			var her := rig.map.tile_to_world(Vector2i(0, first)) - Vector2(aside, 0.0)
+			var cells := {}
+			for y in range(first, lattice.across().start_of(3)):
+				var cell := rig.map.route_cells().cell_of(Vector2i(0, y))
+				if not cells.has(cell):
+					cells[cell] = rig.map.tile_to_world(Vector2i(0, y)).y - her.y
+			rig.tree.set_cells_ahead(cells)
+			var tiles := Rect2i(far_lane, first + 14, 1, 2)
+			for y in range(tiles.position.y, tiles.end.y):
+				rig.ground.set_of_tiles[Vector2i(far_lane, y)] = 1
+			var at := Location.new(null, 0, tiles, rig.map.tile_rect_to_world(tiles).get_center(),
+					PlacementView.View.ON_THE_ROUTE, true, Location.Kind.SIDEWALK)
+			rig.locations.table = [at] as Array[Location]
+			rig.siting = WalkSiting.new(rig.map, rig.tree, rig.walk, rig.locations, rig.judge, rig.ground)
+			var man := _unplaced("homeless_yeller")
+			rig.walk.set_plans([man] as Array[EventPlan])
+			rig.siting.begin_look(her, Vector2.DOWN)
+			var laid := rig.siting.lay_just_ahead(man)
+			rig.siting.end_look()
+			t.check(rig.map.tile_to_world(tiles.position).x - her.x == float(pair[1]) + aside,
+					"the lane across is %.0f px from her" % (float(pair[1]) + aside))
+			t.check(laid == (aside == 0.0) and _asked(rig.judge) == ([at] if aside == 0.0 else []),
+					"and her path %s it (laid %s, asked %s)" % ["reaches" if aside == 0.0 else "stops short of", laid,
+					_asked(rig.judge)])
+
 ## **A side street of her branch is not straight ahead of her**: her branch forks up a street 8
 ## tiles ahead, and a location 10 tiles up it is nearer to walk to than one 16 tiles ahead on her line
 ## and out of her view (the view is wider than it is tall); the man is laid on her line all the same.
@@ -528,7 +669,8 @@ func _test_a_row_a_mark_rigs_passes_over_a_side_street_of_her_branch(t: TestRunn
 	var cells := rig.tree.cells_ahead(_her(), Vector2.RIGHT, INF)
 	# The fork: cells up the street at tile column 18, as near to walk to as 8 tiles and up.
 	for step in range(1, 6):
-		cells[Vector2i(9, ROW_Y / 2 - step)] = float((8 + step * 2) * Tuning.TILE_SIZE)
+		var up_it := rig.map.route_cells().cell_of(Vector2i(18, ROW_Y - step * 2))
+		cells[up_it] = float((8 + step * 2) * Tuning.TILE_SIZE)
 	rig.tree.set_cells_ahead(cells)
 	var up_the_side := Location.new(null, 0, Rect2i(Vector2i(18, 0), Vector2i(2, 4)),
 			Vector2(19.0, 2.0) * float(Tuning.TILE_SIZE), PlacementView.View.ON_THE_ROUTE, true,
@@ -545,6 +687,26 @@ func _test_a_row_a_mark_rigs_passes_over_a_side_street_of_her_branch(t: TestRunn
 	rig.siting.end_look()
 	t.check(laid and _asked(rig.judge) == [ahead],
 			"the location up the side street is never offered, and the man is laid on her line (%s)"
+			% [_asked(rig.judge)])
+
+## **A place her view never reaches as she walks past it is not on her way**: her view ends 180 px below
+## her, so along the screen a far sidewalk 192 px or more below her line is out of it the whole way, though
+## her path reaches it; the man is laid on the place behind it that she walks up to.
+func _test_a_row_a_mark_rigs_passes_over_a_place_she_would_walk_past_unseen(t: TestRunner) -> void:
+	var rig := _rig(5, 40)
+	var below := _location(24, ROW_Y + 6)
+	for y in range(below.tiles().position.y, below.tiles().end.y):
+		for x in range(below.tiles().position.x, below.tiles().end.x):
+			rig.ground.set_of_tiles[Vector2i(x, y)] = 1
+	var ahead := _location(28, ROW_Y)
+	rig.locations.table = [below, ahead] as Array[Location]
+	var man := _unplaced("homeless_yeller")
+	rig.walk.set_plans([man] as Array[EventPlan])
+	rig.siting.begin_look(_her(), Vector2.RIGHT)
+	var laid := rig.siting.lay_just_ahead(man)
+	rig.siting.end_look()
+	t.check(laid and _asked(rig.judge) == [ahead],
+			"the place below her view is never offered, and the man is laid where she sees him (%s)"
 			% [_asked(rig.judge)])
 
 ## **Where nothing just ahead of her is out of her view, it waits and says so**: a location in her

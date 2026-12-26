@@ -42,12 +42,22 @@ func _test_a_lost_days_summary_says_it_is_tried_again(t: TestRunner) -> void:
 			+ Texts.DAY_LOST_CRYING.substr(Texts.DAY_LOST_CRYING.find(". ") + 2),
 			"a crying loss reads the clock into its first sentence ('%s')" % model.title_text())
 	var lines := model.body("").split("\n")
+	t.check(lines[0] == "Day 4 of %d" % Tuning.RUN_LENGTH_DAYS,
+			"a retry shows the same day again ('%s')" % lines[0])
 	t.check(lines.has("You try day 4 again.") and lines[lines.size() - 1] == "Errands run: 2 of %d"
 			% Tuning.RESISTANCE_GOAL, "it says the day is tried again, then the tally ('%s')"
 			% model.body(""))
 	var timeout := SummaryModel.day_over(run, _ended(GameEnums.DayResult.LOST_TIMEOUT,
 			Texts.DAY_LOST_DUSK, 180.0))
 	t.check(timeout.title_text() == Texts.DAY_LOST_DUSK, "a timeout shows its reason and no clock")
+	t.check(model.tells_of_a_loss() and timeout.tells_of_a_loss()
+			and not SummaryModel.day_over(run, _ended(GameEnums.DayResult.WON)).tells_of_a_loss()
+			and not SummaryModel.brief_for(run).tells_of_a_loss()
+			and SummaryModel.ending(run, GameEnums.Ending.BAD).tells_of_a_loss()
+			and not SummaryModel.ending(run, GameEnums.Ending.NEUTRAL).tells_of_a_loss()
+			and not SummaryModel.ending(run, GameEnums.Ending.GOOD).tells_of_a_loss(),
+			"a lost day's summary and GAME OVER tell of a loss; a won day's, a brief and a won "
+			+ "ending do not")
 
 func _test_a_last_nerve_names_the_checkpoint(t: TestRunner) -> void:
 	var run := _run_on(8, Tuning.STARTING_NERVES)

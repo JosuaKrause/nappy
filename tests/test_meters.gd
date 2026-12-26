@@ -60,6 +60,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_street_day_never_settles_and_a_park_day_does(t)
 	await _test_calm_zone_speeds_sleep(t)
 	await _test_idle_drains_sleepiness(t)
+	await _test_a_walk_in_any_direction_settles_her(t)
 	await _test_running_blocks_sleep_and_excites(t)
 	await _test_calm_threshold_freezes_sleepiness(t)
 	await _test_only_motion_settles_her(t)
@@ -207,7 +208,11 @@ func _test_one_calm_stretch_wins_a_day(t: TestRunner) -> void:
 ## mean the day is over before it starts, and a floor over the grace would mean dusk is the
 ## real opponent again, which is what M18 was undoing.
 func _test_a_day_is_a_minute_of_play_with_a_grace_of_three(t: TestRunner) -> void:
-	var leg := CityGenerator.MIN_HOME_TO_PARK_TILES * float(Tuning.TILE_SIZE) / Tuning.WALK_SPEED
+	# The least walk to calm ground is a number of the city's own periods (a block and the street after it).
+	var streets := Lattices.game()
+	var period := (streets.up().period_px() + streets.across().period_px()) * 0.5
+	var leg := CityGenerator.MIN_HOME_TO_PARK_TILES / float(CityGenerator.HOME_TO_PARK_REFERENCE_PERIOD_TILES) \
+			* period / Tuning.WALK_SPEED
 	var banked := Tuning.SLEEPINESS_GAIN_WALKING * leg
 	var stretch := (Tuning.METER_MAX - banked) / Tuning.sleepiness_gain_calm()
 	var shortest := leg + stretch + leg
@@ -272,6 +277,21 @@ func _test_idle_drains_sleepiness(t: TestRunner) -> void:
 	await _simulate(10.0)
 	t.close_to(_baby.sleepiness_level(), 50.0 - Baby.SLEEPINESS_DRAIN_IDLE * 10.0,
 			"standing still drains sleepiness", 0.1)
+	_teardown()
+
+## At a slant the length of a walking velocity rounds to a hair over the walking speed in some directions
+## and not in others, so every tick of a walk all the way round must settle her, whichever way it goes.
+func _test_a_walk_in_any_direction_settles_her(t: TestRunner) -> void:
+	_build(t)
+	var unsettled: Array[int] = []
+	for degrees in range(0, 360, 5):
+		_stroller.velocity = Vector2.from_angle(deg_to_rad(degrees)) * Tuning.WALK_SPEED
+		var before := _baby.sleepiness_level()
+		await _simulate(ONE_FRAME)
+		if _baby.sleepiness_level() <= before or _baby.stall_reason() != "":
+			unsettled.append(degrees)
+	t.check(unsettled.is_empty(),
+			"walking settles her whichever way the walk goes (not at %s degrees)" % [unsettled])
 	_teardown()
 
 func _test_running_blocks_sleep_and_excites(t: TestRunner) -> void:

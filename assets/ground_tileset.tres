@@ -1,290 +1,89 @@
-[gd_resource type="TileSet" load_steps=58 format=3]
+[gd_resource type="TileSet" load_steps=16 format=3]
 
 [sub_resource type="TileSetAtlasSource" id="atlas_road"]
-resource_name = "tiles/road"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_road_line_e"]
-resource_name = "tiles/road_line_e"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_road_line_w"]
-resource_name = "tiles/road_line_w"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_road_line_n"]
-resource_name = "tiles/road_line_n"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_road_line_s"]
-resource_name = "tiles/road_line_s"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_crossing_v"]
-resource_name = "tiles/crossing_v"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_crossing_h"]
-resource_name = "tiles/crossing_h"
-texture_region_size = Vector2i(32, 32)
+resource_name = "illustrated/ground/asphalt"
+texture_region_size = Vector2i(256, 256)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_sidewalk"]
-resource_name = "tiles/sidewalk"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_sidewalk_kerb_n"]
-resource_name = "tiles/sidewalk_kerb_n"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_sidewalk_kerb_s"]
-resource_name = "tiles/sidewalk_kerb_s"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_sidewalk_kerb_e"]
-resource_name = "tiles/sidewalk_kerb_e"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_sidewalk_kerb_w"]
-resource_name = "tiles/sidewalk_kerb_w"
-texture_region_size = Vector2i(32, 32)
+resource_name = "illustrated/ground/sidewalk"
+texture_region_size = Vector2i(256, 320)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_grass"]
 resource_name = "tiles/grass"
 texture_region_size = Vector2i(32, 32)
 
-[sub_resource type="TileSetAtlasSource" id="atlas_sand"]
-resource_name = "tiles/sand"
-texture_region_size = Vector2i(32, 32)
+[sub_resource type="TileSetAtlasSource" id="atlas_play_poured"]
+resource_name = "illustrated/ground/play_poured"
+texture_region_size = Vector2i(128, 128)
+
+[sub_resource type="TileSetAtlasSource" id="atlas_play_tiles"]
+resource_name = "illustrated/ground/play_tiles"
+texture_region_size = Vector2i(128, 128)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_alley"]
-resource_name = "tiles/alley"
-texture_region_size = Vector2i(32, 32)
+resource_name = "illustrated/ground/alley"
+texture_region_size = Vector2i(128, 128)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_plaza"]
-resource_name = "tiles/plaza"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_stoop"]
-resource_name = "tiles/stoop"
-texture_region_size = Vector2i(32, 32)
+resource_name = "illustrated/ground/square"
+texture_region_size = Vector2i(128, 128)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_forest"]
 resource_name = "tiles/forest"
 texture_region_size = Vector2i(32, 32)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_quiet_square"]
-resource_name = "tiles/quiet_square"
-texture_region_size = Vector2i(32, 32)
+resource_name = "illustrated/ground/quiet_square"
+texture_region_size = Vector2i(128, 128)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_courtyard"]
-resource_name = "tiles/courtyard"
-texture_region_size = Vector2i(32, 32)
+resource_name = "illustrated/ground/courtyard"
+texture_region_size = Vector2i(128, 128)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_spoiled"]
 resource_name = "tiles/spoiled"
 texture_region_size = Vector2i(32, 32)
 
-[sub_resource type="TileSetAtlasSource" id="atlas_road_main"]
-resource_name = "tiles/road_main"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_road_main_line_e"]
-resource_name = "tiles/road_main_line_e"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_road_main_line_w"]
-resource_name = "tiles/road_main_line_w"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_road_main_line_n"]
-resource_name = "tiles/road_main_line_n"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_road_main_line_s"]
-resource_name = "tiles/road_main_line_s"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_sidewalk_kerb_main_n"]
-resource_name = "tiles/sidewalk_kerb_main_n"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_sidewalk_kerb_main_s"]
-resource_name = "tiles/sidewalk_kerb_main_s"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_sidewalk_kerb_main_e"]
-resource_name = "tiles/sidewalk_kerb_main_e"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_sidewalk_kerb_main_w"]
-resource_name = "tiles/sidewalk_kerb_main_w"
-texture_region_size = Vector2i(32, 32)
-
 [sub_resource type="TileSetAtlasSource" id="atlas_precinct"]
-resource_name = "tiles/precinct"
-texture_region_size = Vector2i(32, 32)
+resource_name = "illustrated/ground/precinct"
+texture_region_size = Vector2i(128, 128)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_bulkhead"]
-resource_name = "tiles/bulkhead"
-texture_region_size = Vector2i(32, 32)
+resource_name = "illustrated/city-edge/sea_wall"
+texture_region_size = Vector2i(320, 32)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_fence"]
-resource_name = "tiles/fence"
-texture_region_size = Vector2i(32, 32)
+resource_name = "illustrated/city-edge/fence_west"
+texture_region_size = Vector2i(32, 64)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_mountain"]
-resource_name = "tiles/mountain"
-texture_region_size = Vector2i(32, 32)
+resource_name = "illustrated/city-edge/mountain"
+texture_region_size = Vector2i(640, 352)
 
-[sub_resource type="TileSetAtlasSource" id="atlas_crossing_main_n"]
-resource_name = "tiles/crossing_main_n"
-texture_region_size = Vector2i(32, 32)
+[sub_resource type="TileSetAtlasSource" id="atlas_mountain_foot"]
+resource_name = "illustrated/city-edge/mountain"
+texture_region_size = Vector2i(640, 384)
 
-[sub_resource type="TileSetAtlasSource" id="atlas_crossing_main_s"]
-resource_name = "tiles/crossing_main_s"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_crossing_main_w"]
-resource_name = "tiles/crossing_main_w"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_crossing_main_e"]
-resource_name = "tiles/crossing_main_e"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_scree"]
-resource_name = "tiles/scree"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_road_cracked_hairline_a"]
-resource_name = "tiles/road_cracked_hairline_a"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_road_cracked_hairline_b"]
-resource_name = "tiles/road_cracked_hairline_b"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_road_cracked_cracked_a"]
-resource_name = "tiles/road_cracked_cracked_a"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_road_cracked_cracked_b"]
-resource_name = "tiles/road_cracked_cracked_b"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_road_cracked_broken_a"]
-resource_name = "tiles/road_cracked_broken_a"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_road_cracked_broken_b"]
-resource_name = "tiles/road_cracked_broken_b"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_sidewalk_cracked_hairline_a"]
-resource_name = "tiles/sidewalk_cracked_hairline_a"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_sidewalk_cracked_hairline_b"]
-resource_name = "tiles/sidewalk_cracked_hairline_b"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_sidewalk_cracked_cracked_a"]
-resource_name = "tiles/sidewalk_cracked_cracked_a"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_sidewalk_cracked_cracked_b"]
-resource_name = "tiles/sidewalk_cracked_cracked_b"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_sidewalk_cracked_broken_a"]
-resource_name = "tiles/sidewalk_cracked_broken_a"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_sidewalk_cracked_broken_b"]
-resource_name = "tiles/sidewalk_cracked_broken_b"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_alley_cracked_hairline_a"]
-resource_name = "tiles/alley_cracked_hairline_a"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_alley_cracked_hairline_b"]
-resource_name = "tiles/alley_cracked_hairline_b"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_alley_cracked_cracked_a"]
-resource_name = "tiles/alley_cracked_cracked_a"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_alley_cracked_cracked_b"]
-resource_name = "tiles/alley_cracked_cracked_b"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_alley_cracked_broken_a"]
-resource_name = "tiles/alley_cracked_broken_a"
-texture_region_size = Vector2i(32, 32)
-
-[sub_resource type="TileSetAtlasSource" id="atlas_alley_cracked_broken_b"]
-resource_name = "tiles/alley_cracked_broken_b"
-texture_region_size = Vector2i(32, 32)
-
+[sub_resource type="TileSetAtlasSource" id="atlas_fence_east"]
+resource_name = "illustrated/city-edge/fence_east"
+texture_region_size = Vector2i(32, 64)
 
 [resource]
 tile_size = Vector2i(32, 32)
 sources/0 = SubResource("atlas_road")
-sources/1 = SubResource("atlas_road_line_e")
-sources/2 = SubResource("atlas_road_line_w")
-sources/3 = SubResource("atlas_road_line_n")
-sources/4 = SubResource("atlas_road_line_s")
-sources/5 = SubResource("atlas_crossing_v")
-sources/6 = SubResource("atlas_crossing_h")
 sources/7 = SubResource("atlas_sidewalk")
-sources/8 = SubResource("atlas_sidewalk_kerb_n")
-sources/9 = SubResource("atlas_sidewalk_kerb_s")
-sources/10 = SubResource("atlas_sidewalk_kerb_e")
-sources/11 = SubResource("atlas_sidewalk_kerb_w")
 sources/12 = SubResource("atlas_grass")
-sources/13 = SubResource("atlas_sand")
+sources/13 = SubResource("atlas_play_poured")
 sources/14 = SubResource("atlas_alley")
 sources/15 = SubResource("atlas_plaza")
-sources/16 = SubResource("atlas_stoop")
 sources/17 = SubResource("atlas_forest")
 sources/18 = SubResource("atlas_quiet_square")
 sources/19 = SubResource("atlas_courtyard")
 sources/20 = SubResource("atlas_spoiled")
-sources/21 = SubResource("atlas_road_main")
-sources/22 = SubResource("atlas_road_main_line_e")
-sources/23 = SubResource("atlas_road_main_line_w")
-sources/24 = SubResource("atlas_road_main_line_n")
-sources/25 = SubResource("atlas_road_main_line_s")
-sources/26 = SubResource("atlas_sidewalk_kerb_main_n")
-sources/27 = SubResource("atlas_sidewalk_kerb_main_s")
-sources/28 = SubResource("atlas_sidewalk_kerb_main_e")
-sources/29 = SubResource("atlas_sidewalk_kerb_main_w")
 sources/30 = SubResource("atlas_precinct")
 sources/32 = SubResource("atlas_bulkhead")
 sources/33 = SubResource("atlas_fence")
 sources/34 = SubResource("atlas_mountain")
-sources/35 = SubResource("atlas_scree")
-sources/36 = SubResource("atlas_crossing_main_n")
-sources/37 = SubResource("atlas_crossing_main_s")
-sources/38 = SubResource("atlas_crossing_main_w")
-sources/39 = SubResource("atlas_crossing_main_e")
-sources/40 = SubResource("atlas_road_cracked_hairline_a")
-sources/41 = SubResource("atlas_road_cracked_hairline_b")
-sources/42 = SubResource("atlas_road_cracked_cracked_a")
-sources/43 = SubResource("atlas_road_cracked_cracked_b")
-sources/44 = SubResource("atlas_road_cracked_broken_a")
-sources/45 = SubResource("atlas_road_cracked_broken_b")
-sources/46 = SubResource("atlas_sidewalk_cracked_hairline_a")
-sources/47 = SubResource("atlas_sidewalk_cracked_hairline_b")
-sources/48 = SubResource("atlas_sidewalk_cracked_cracked_a")
-sources/49 = SubResource("atlas_sidewalk_cracked_cracked_b")
-sources/50 = SubResource("atlas_sidewalk_cracked_broken_a")
-sources/51 = SubResource("atlas_sidewalk_cracked_broken_b")
-sources/52 = SubResource("atlas_alley_cracked_hairline_a")
-sources/53 = SubResource("atlas_alley_cracked_hairline_b")
-sources/54 = SubResource("atlas_alley_cracked_cracked_a")
-sources/55 = SubResource("atlas_alley_cracked_cracked_b")
-sources/56 = SubResource("atlas_alley_cracked_broken_a")
-sources/57 = SubResource("atlas_alley_cracked_broken_b")
+sources/35 = SubResource("atlas_mountain_foot")
+sources/36 = SubResource("atlas_play_tiles")
+sources/37 = SubResource("atlas_fence_east")

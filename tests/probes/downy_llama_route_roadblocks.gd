@@ -26,7 +26,7 @@ func run(t: TestRunner) -> void:
 func _one_day(heat: int, day: int) -> void:
 	var counts: Array[int] = [0, 0, 0, 0]
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE + i * STEP)
+		var map := CityGenerator.generate(BASE + i * STEP, Lattices.game())
 		# The run's mast sites, worked out once on the city as built, as the game does.
 		var sites := MastSites.compute(Shipped.rows(), map)
 		var state := CityState.new()
@@ -60,8 +60,6 @@ func _one_day(heat: int, day: int) -> void:
 			boundary[segment.key()] = true
 		for rect in region_plan.walled_alleys():
 			boundary[rect.position] = true
-		for rect in region_plan.door_alleys():
-			boundary[rect.position] = true
 		var seal_rng := RandomNumberGenerator.new()
 		seal_rng.seed = hash("placement_rows seals:%d:%d" % [i, day])
 		var seals := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, seal_rng,
@@ -91,7 +89,7 @@ func _one_day(heat: int, day: int) -> void:
 			if plan.row_id() != "roadblock" or not plan.is_placed():
 				continue
 			var tile := map.world_to_tile(plan.placed_at())
-			if CityMap.junction_at(tile) != Vector2i(-1, -1):
+			if Lattices.game().junction_at(tile) != Vector2i(-1, -1):
 				counts[3] += 1
 				continue
 			var segment := map.street_network().segment_containing(tile)

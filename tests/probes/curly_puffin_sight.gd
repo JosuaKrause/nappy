@@ -326,11 +326,11 @@ static func lanes_at(map: CityMap, way: PackedVector2Array, thing: Vector2, faci
 	for toward: float in [1.0, -1.0]:
 		var run := plus if toward > 0.0 else minus
 		var carriageway := _tiles_run(map, found.on_way + step * toward * float(run), step * toward, false,
-				Tuning.STREET_WIDTH - 2 * Tuning.SIDEWALK_WIDTH)
+				Lattices.game().streets(absf(step.x) > absf(step.y)).road())
 		if carriageway == 0:
 			continue
 		var past := found.on_way + step * toward * float(run + carriageway)
-		var far_tiles := _tiles_run(map, past, step * toward, true, Tuning.SIDEWALK_WIDTH)
+		var far_tiles := _tiles_run(map, past, step * toward, true, Lattices.game().sidewalk())
 		for k in far_tiles:
 			var lane := past + step * toward * (float(k) + 0.5)
 			if found.far_side_far == Vector2.INF or thing.distance_to(lane) > thing.distance_to(found.far_side_far):
@@ -472,7 +472,7 @@ class Walk:
 		var run := RunCity.started_run(2)
 		_city = RunCity.new_city(CurlyPuffinSight.CITY_SCENE)
 		_t.add_child(_city)
-		var map := CityGenerator.generate(_seed)
+		var map := CityGenerator.generate(_seed, Lattices.game())
 		RunCity.build(_city, run, map)
 		var walks := TutorialWalks.on(_city.map())
 		var first := walks.route_for(DaySpec.TutorialWalk.FIRST)
@@ -515,8 +515,7 @@ class Walk:
 		_player.add_child(_baby)
 		_baby.set_physics_process(false)
 		_player.global_position = _city.map().doorstep_world_position()
-		var follow := CurlyPuffinSight.Rig.FollowCamera.new(camera, CurlyPuffinSight.Rig.AS_IN_PLAY,
-				CurlyPuffinSight.Rig._smoothing_speed())
+		var follow := CurlyPuffinSight.Rig.FollowCamera.new(camera, CurlyPuffinSight.Rig.AS_IN_PLAY)
 		CurlyPuffinSight.Rig._along(_player, _path, tick, follow, Tuning.WALK_SPEED)
 		_report()
 		_player.free()
@@ -618,7 +617,7 @@ class Walk:
 		if rec.row != "dog_walker":
 			return ""
 		for ev in _events.instances():
-			if ev.row_id() == TutorialLessons.NOISE_PASSED_WIDE and not ev.is_gone():
+			if ev.row_id() == "market_stall" and not ev.is_gone():
 				var to_it := ev.body_position() - her
 				return "%.0f px %s" % [to_it.length(), "ahead" if to_it.dot(heading) > 0.0 else "behind"]
 		return "no stall"
@@ -629,8 +628,7 @@ class Walk:
 			var middle := street.tile_rect().get_center()
 			if _route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, middle):
 				var junction := _route.arrives_at(street)
-				return Rect2i(junction * CityMap.period(),
-						Vector2i(Tuning.STREET_WIDTH, Tuning.STREET_WIDTH))
+				return Lattices.game().box_rect(junction)
 		return Rect2i()
 
 	## Where `her` stands on her way to lesson (3)'s dog walker: on its street, in the junction box before

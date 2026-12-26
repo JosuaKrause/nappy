@@ -48,7 +48,7 @@ const _SCENERY := ["burnt_shell", "poster_crew", "poster_crew_square"]
 ## driven by a test rather than by what the row is.)* The exemption is not a hole because the
 ## check below replaces it: a row that is excused from costing something to walk past has to
 ## actually cost something to walk **into**.
-const _PRICED_BY_THEIR_CAPTURE := ["chatting_mother", "checkpoint_hut", "checkpoint_post"]
+const _PRICED_BY_THEIR_CAPTURE := ["chatting_mother", "checkpoint_hut"]
 
 ## **Running is wrong against everything you route around, and right against the thing that
 ## follows.** Two halves of one rule, and playtest 07 is where the second half arrived: *"the run
@@ -141,22 +141,20 @@ func _test_running_is_the_answer_to_exactly_one_kind_of_thing(t: TestRunner) -> 
 ## 16: "13 is not okay" — the player's answer to a smaller field that shortened his warning and cut
 ## his full pass from 16.0 to 12.1; `docs/DECISIONS.md`, M207.)* So his full pass,
 ## `EventDef.walk_through_cost()`, is pinned at 16.0 rather than compared against a stored run, and a
-## change to his geometry or his warning has to keep clearing this line rather than quietly
+## change to his geometry, his warning or her pace has to keep clearing this line rather than quietly
 ## redefining it — `docs/COSTS.md`'s own rounding (one decimal place) is the tolerance.
 const CYCLIST_FULL_PASS_COST := 16.0
 const CYCLIST_FULL_PASS_COST_TOLERANCE := 0.1
 
 func _test_the_cyclist_costs_what_he_did(t: TestRunner) -> void:
-	var found := false
-	for def in CatalogueRows.every():
-		if def.id() != "cyclist":
-			continue
-		found = true
-		var cost := def.walk_through_cost()
-		t.check(absf(cost - CYCLIST_FULL_PASS_COST) <= CYCLIST_FULL_PASS_COST_TOLERANCE,
-				("cyclist: a full pass costs %.1f, pinned at %.1f so that a change to his warning " +
-				"does not make him cheaper") % [cost, CYCLIST_FULL_PASS_COST])
-	t.check(found, "the cyclist is still in the catalogue")
+	var cyclist := Shipped.rows().by_id("cyclist")
+	t.check(cyclist != null, "the cyclist is still in the catalogue")
+	if cyclist == null:
+		return
+	var cost := cyclist.walk_through_cost()
+	t.check(absf(cost - CYCLIST_FULL_PASS_COST) <= CYCLIST_FULL_PASS_COST_TOLERANCE,
+			("cyclist: a full pass costs %.2f, pinned at %.1f so that a change to his warning " +
+			"or to her pace does not make him cheaper") % [cost, CYCLIST_FULL_PASS_COST])
 
 ## *(Playtest 07: "on day 3 we introduce the running key (it is possible to run before but not
 ## required)" and "so on day 1 we only introduce arrow keys".)*
@@ -209,7 +207,8 @@ func _test_the_pavement_can_be_blocked_from_day_one(t: TestRunner) -> void:
 	# Sidewalk is two tiles; an obstruction wider than that would seal the pavement outright
 	# rather than making it the wrong side of the street.
 	for def in blockers:
-		t.check(def.obstructs_within() * 2.0 < Tuning.SIDEWALK_WIDTH * Tuning.TILE_SIZE * 2.0,
+		var across := maxf(def.body().half_across_its_street(true), def.body().half_across_its_street(false))
+		t.check(across * 2.0 < Lattices.game().sidewalk() * Tuning.TILE_SIZE * 2.0,
 				"'%s' takes the pavement without sealing the street" % def.id())
 		t.check(not def.moves(),
 				"'%s' does not walk toward her: a moving wall on a two-tile pavement pins"

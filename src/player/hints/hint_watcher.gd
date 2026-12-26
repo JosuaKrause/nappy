@@ -26,8 +26,7 @@ func every_time() -> bool:
 
 ## The id this hint's shows are counted under in the run's `HintLedger`, and said in the run log: the
 ## hint's own id, or one that names the thing the thought is about (`walk_wide/dog_walker`), so each
-## thing is taught once; a hint with two kinds of thought about one row has an id for each
-## (`walk_wide/not_that_way/dog_walker`). Read the tick the hint applies, before `shown()`.
+## thing is taught once. Read the tick the hint applies, before `shown()`.
 func counted_as() -> StringName:
 	return HintKind.id_of(kind())
 
@@ -35,6 +34,13 @@ func counted_as() -> StringName:
 ## few times for each lesson, unless a hint says otherwise).
 func shows_a_run() -> int:
 	return Tuning.HINT_SHOWS_PER_LESSON
+
+## **Whether a show of this lesson stays counted through a lost day** (`HintLedger`): by default a lost
+## attempt gives its shows back and the day tried again teaches them again. A show that stays cannot be
+## given back, so `HintWatch` counts it only once she has seen it, a bubble that stood
+## `HintWatch.COUNTED_AFTER_SECONDS`.
+func stays_through_a_lost_day() -> bool:
+	return false
 
 ## Whether this hint's shows are counted under the thing it is about (a row or a case), not under the hint:
 ## a thing's thought is shown once a run for each thing.
@@ -47,35 +53,9 @@ func counts_per_thing() -> bool:
 func pre_empts() -> bool:
 	return false
 
-## **Whether the thought standing now asks no move of her** (a thing to keep off a way she does not go), so that a thought
-## that asks a move takes its place at once, not after `HintWatch.STAND_SECONDS`: a thing she has to act on does not wait
-## on one she has not.
-func stands_asking_no_move() -> bool:
-	return false
-
-## Whether this hint, a thought that asks a move, takes the place of a standing thought that asks none at once
-## (`stands_asking_no_move()`), as a thing to cross for does. The sidewalk-is-blocked thought does not: it waits its
-## second like any thought, so a lesson's *not that way* is not cut short by a body that shuts her sidewalk.
-func replaces_one_that_asks_no_move_at_once() -> bool:
-	return true
-
-## Whether this hint waits out `HintWatch.REST_SECONDS` after another thought comes down before it goes
-## up: a thought that asks no move, which must not follow hard on one that did.
-func rests_after_another() -> bool:
-	return false
-
-## Whether this hint, where it rests (`rests_after_another()`), rests only after a thought that asks her to cross
-## (`is_a_cross_thought()`): the crowding it is kept from is a cross thought's, and after any other thought its moment
-## is short and would pass in the rest.
-func rests_only_after_a_cross() -> bool:
-	return false
-
-## Whether the thought standing now asks her to cross the street (the thing's *cross*, or the sidewalk that is blocked).
-func is_a_cross_thought() -> bool:
-	return false
-
-## **The case of the thing the standing thought is about** (`SeenCase.id_of()`), which the words are
-## chosen by; empty for a hint about no thing seen. Read every tick the bubble is up, after `shown()`.
+## **The case the standing thought's words are chosen by**: the case of the thing it is about
+## (`SeenCase.id_of()`), or the wrong way's shut street (`BackToRouteWatcher.SHUT_WAY`); empty for a hint
+## whose words have no case. Read every tick the bubble is up, after `shown()`.
 func about() -> StringName:
 	return &""
 
@@ -99,17 +79,31 @@ func show_given_back() -> void:
 func begin_walk(_route: TutorialRoute) -> void:
 	pass
 
-## **The screen direction this hint's arrow points**: one of up, down, left or right, a way she can
-## walk from where she stands, read from the world and never from the way she faces; zero where the
-## hint has no arrow, or no direction is true now. Read the tick the hint applies and every tick
-## its bubble is up (`HintWatch`). A watcher whose hint is its arrow does not ask while this is zero.
-func direction() -> Vector2i:
+## Called by `HintWatch` once the walk's day is planned and before she walks it, on a start that waits for
+## her: the watcher works out now what its first question would otherwise work out on play's first tick.
+func get_ready() -> void:
+	pass
+
+## **The way this hint names for the thing it is asking about now**: one of the four screen directions and how
+## she goes it, a way she can walk from where she stands, read from the world and never from the way she faces;
+## `ThoughtWay.none()` where the hint names no way or none is true now. **Read the tick the hint applies**
+## (`HintWatch`), before `shown()`, and the arrow the cloud carries follows from it until `is_over()` says it
+## has stopped being true. A watcher whose hint is its arrow does not ask while this is none. It answers for the
+## candidate, the thing it asks about this tick; `is_over()` answers for the one that stands.
+func way() -> ThoughtWay:
+	return ThoughtWay.none()
+
+## **The step across the street a crosswalk picture shows**, so that its stripes are laid the way its street
+## runs on the screen (up or down for a street that runs across it, left or right for one that runs up it);
+## zero where the hint shows no crosswalk or none is known. A picture's fact and no arrow's: it names no way.
+func across_the_street() -> Vector2i:
 	return Vector2i.ZERO
 
 ## **Whether the arrow this hint's bubble carries has stopped being true**, so that `HintWatch` takes
 ## the arrow off the cloud that tick (an arrow is true or it is not there) and the bubble becomes
-## obsolete. An arrow she is following is true: it stays to the end. Asked each tick only of the
-## watcher whose bubble is up (`HintWatch`).
+## obsolete. An arrow she is following is true: it stays to the end. It judges the way that stands, the one
+## the cloud carries (`shown()`, or `stands_again()`), never the candidate `way()` answers for. Asked each
+## tick only of the watcher whose bubble is up (`HintWatch`).
 func is_over(_frame: HintFrame) -> bool:
 	return false
 
@@ -117,15 +111,41 @@ func is_over(_frame: HintFrame) -> bool:
 ## `HintWatch` gives it `OBSOLETE_SECONDS` and then lets it fade, never taking it away at once, and
 ## gives its time back if she stops doing it before the fade begins. Asked each tick only of the
 ## watcher whose bubble is up (`HintWatch`), after `asks()`, which does not answer true while this
-## does: a thought is never put up for a move she is making (inbox #2043 in dappled-hawk). A hint
-## that asks no move is never obsolete.
+## does: a thought is never put up for a move she is making (inbox #2043 in dappled-hawk), the walk
+## home excepted, which says what just happened (`HeadHomeWatcher`). A hint that asks no move is never
+## obsolete for her doing it.
 func is_obsolete(_frame: HintFrame) -> bool:
 	return false
+
+## **Whether the bubble that waited under the exclamation mark comes back now that the mark is down.** A hint about a thing in
+## the street is held to what it had to be to go up, since coming back is going up once more (inbox #2587 in tiny-pelican: no
+## thought about what she does not see); every other hint is about her or the way and comes back, an obsolete one for its obsolete
+## second. Asked once, of the watcher whose bubble waited (`HintWatch`).
+func comes_back(_frame: HintFrame) -> bool:
+	return true
 
 ## Whether the hint applies this tick. Overrides pass the frame's own answer.
 func asks(_frame: HintFrame) -> bool:
 	return false
 
-## Called when this watcher's hint wins and goes up, so it can disarm.
+## Called when this watcher's hint wins and goes up, so it can disarm, and the way it stated that tick is the
+## one that stands.
 func shown() -> void:
 	pass
+
+## **Called by `HintWatch` when this watcher's cloud comes down, whatever the reason** (its time, its obsolete second, another
+## thought that takes its place, a walk that begins): the one way a watcher that asks again for its own cloud knows it no longer
+## stands. A cloud lowered under the exclamation mark is not down: it comes back, and this is not called. A question
+## (`is_over()`, `is_obsolete()`) is never how a watcher knows, since it is also asked on the tick a cloud ends early.
+func cloud_down() -> void:
+	pass
+
+## **Called when this watcher asks again while its own cloud stands** (the same hint, applying once more, as a
+## second press into a barrier does). **Answers whether the cloud's way moves with it**: true where the way it states
+## now is the one that stands, so that the cloud takes it and `is_over()` judges it from then on (only turn back, whose
+## second press is the press the cloud is about; the way to the park, whose watcher asks again for its own cloud each tick it stands so that the cloud carries the route's next step from where she stands); false, the default, where the cloud keeps the way it went up with,
+## since the way this watcher states when it asks again is not the one its `is_over()` judges (the wrong way's
+## watcher, armed again off the route; a thing seen, which asks about another thing once its own is spent). It
+## disarms nothing and counts no show: it is the same cloud.
+func stands_again() -> bool:
+	return false

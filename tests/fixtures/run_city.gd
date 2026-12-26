@@ -39,17 +39,33 @@ static func started_run(run_seed: int) -> RunState:
 	run.start_run(run_seed)
 	return run
 
+## The catalogues `rows_on()` has built for lattices other than the game's, by the lattice's sizes (`CitySizes.words()`).
+static var _rows_on := {}
+
+## The catalogue at the shipped charger timing on `lattice`: the shipped one (`Shipped.rows()`) on the game's
+## lattice or where none is named, and one built once a process for each other set of sizes, so a city of another
+## lattice stands rows made for its streets, however many times the same lattice is made anew
+## (`Lattices.the_players_streets()` makes one each call).
+static func rows_on(lattice: StreetLattice = null) -> EventCatalogue:
+	if lattice == null or lattice == Lattices.game():
+		return Shipped.rows()
+	var sizes := lattice.sizes().words()
+	if not _rows_on.has(sizes):
+		_rows_on[sizes] = EventCatalogue.new(EventCatalogue.shipped_charger_timing(), lattice)
+	var rows: EventCatalogue = _rows_on[sizes]
+	return rows
+
 ## A builder as a suite configures one before `build()`: handed the game's bus, as `main` hands
-## it (`main._simulation_builder()`), and nothing else yet.
-static func new_builder() -> SimulationBuilder:
-	var made := SimulationBuilder.new(Shipped.rows())
+## it (`main._simulation_builder()`), and nothing else yet, its rows those of `lattice` (`rows_on()`).
+static func new_builder(lattice: StreetLattice = null) -> SimulationBuilder:
+	var made := SimulationBuilder.new(rows_on(lattice))
 	made.use_bus(EventBus)
 	return made
 
 ## Builds `city` on `map` (`City.build()`), then stands its simulation in it with `builder`
 ## (`SimulationBuilder.in_the_city()`), or with a builder of the game's defaults where the suite
 ## hands none: what a suite calls in place of `city.build(rows, map)`, the rows the shipped
-## catalogue's (`Shipped.rows()`). `run` is the one the suite
+## catalogue's on the map's lattice (`rows_on()`). `run` is the one the suite
 ## made by `started_run()`, which `build()` hands the city and the simulation alike.
 ## `dark_from_the_start` is the escape's city, dark from its first frame. `library` is the one the
 ## city and its parts draw from, a new one where the suite hands none.
@@ -60,8 +76,8 @@ static func build(city: City, run: RunState, map: CityMap, builder: SimulationBu
 	var timing := FrameTiming.new()
 	var pictures := library if library else AtlasLibrary.new()
 	city.equip(trace, pictures, timing)
-	city.build(Shipped.rows(), map)
-	var stands := builder if builder else new_builder()
+	city.build(rows_on(map.lattice()), map)
+	var stands := builder if builder else new_builder(map.lattice())
 	stands.equip(trace, pictures, timing)
 	stands.in_the_city(city, city.map(), city.navigator(), city.streets(), city.traffic_signals(),
 			city.buildings(), run, dark_from_the_start)

@@ -23,6 +23,9 @@ extends RefCounted
 ## The director is real in the siting cases (a rigged route needs its route bag), over that map; in
 ## the hand-off case it is a fake that records what it is handed (`_RecordingDirector`). The siting
 ## the fake maker answers is a stand-in (`FakeWalkSiting`), so no siting is built over a city.
+## **One case runs the real `SitingMaker`** over the drawn streets, with a fake of the pictures' boxes
+## (`DrawnBoxesByRow`): the maker hands what it makes the plan builder's pictures, and only the siting it makes can be
+## asked whether it did.
 
 const DAY := 1
 ## The block her home stands on, in the drawn city.
@@ -34,6 +37,12 @@ const CREW_DAY := 4
 static func _city() -> CityMap:
 	return DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], HOME_BLOCK)
 
+## A sidewalk tile halfway along the home block's west side, where she may stand and its street runs on open both
+## ways: a pursuer is sent at her only from where his way is open.
+static func _on_her_street(map: CityMap) -> Vector2i:
+	var block := map.lattice().block_rect(HOME_BLOCK)
+	return Vector2i(block.position.x - 1, block.get_center().y)
+
 func run(t: TestRunner) -> void:
 	_test_the_director_reads_the_rule_off_the_walks_spec(t)
 	_test_the_events_ask_the_maker_they_are_handed_for_every_siting(t)
@@ -42,6 +51,7 @@ func run(t: TestRunner) -> void:
 	_test_a_walk_hands_the_director_what_its_spec_lets_it_send(t)
 	_test_a_given_walk_sites_over_the_tree_it_is_handed(t)
 	_test_the_escape_buildings_spec_holds_the_streets_and_sends_no_pursuer(t, _city())
+	_test_what_is_sited_after_dawn_asks_the_plan_builders_pictures(t)
 
 func _test_the_director_reads_the_rule_off_the_walks_spec(t: TestRunner) -> void:
 	var map: CityMap = _city()
@@ -87,7 +97,7 @@ func _test_the_escape_buildings_spec_holds_the_streets_and_sends_no_pursuer(
 		manager.use_sitings(maker)
 		var her := Node2D.new()
 		t.add_child(her)
-		her.global_position = map.tile_to_world(Vector2i(16, 16))
+		her.global_position = map.tile_to_world(_on_her_street(map))
 		manager.use_player(her)
 		manager.use_the_spec(spec)
 		var offered: Array[Vector2i] = [Vector2i(1, 1)]
@@ -417,3 +427,24 @@ class _CarryingWalk extends FakeWalkEvents:
 	## Overrides WalkEvents.ground.
 	func ground() -> RowGround:
 		return _carried
+
+## **What is sited while she walks asks the plan builder's pictures too** (`SitingMaker`): a man offered the tile
+## behind a standing van and then an open one is laid on the open one.
+func _test_what_is_sited_after_dawn_asks_the_plan_builders_pictures(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var world := EventWorld.new(EventSurroundings.new().reading(Shipped.rows()).in_the_city(map))
+	world.use_run(RunState.new())
+	world.use_plan_builder(PlanBuilder.new(map, EventInstance.mover_for, StreetInvalidation.room_around,
+			DrawnBoxesByRow.new()))
+	var behind := DrawnBoxesByRow.a_tile(map)
+	var open := behind + Vector2i(0, 12)
+	var walk := WalkEvents.new()
+	walk.take([EventPlan.new(Shipped.rows().by_id("delivery_van"),
+			map.tile_to_world(behind) + DrawnBoxesByRow.BELOW)] as Array[EventPlan])
+	var ground := EventScheduler.row_ground(map, null, false)
+	var siting := SitingMaker.new(world, walk).make(DAY, null, ground, true)
+	var man := Shipped.rows().by_id("leaf_blower")
+	t.check(not siting.lay_among(EventPlan.new(man, Vector2.ZERO), [behind] as Array[Vector2i]),
+			"a man is not sited behind a standing van")
+	t.check(siting.lay_among(EventPlan.new(man, Vector2.ZERO), [open] as Array[Vector2i]),
+			"and is sited where nothing covers him")

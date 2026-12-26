@@ -108,10 +108,13 @@ static func _note(trace: RunTrace, kind: String, text: String) -> void:
 ## here draws anything for it. The fenced ground itself was decided at the repaint and is already
 ## closed on the map, so every candidate below is judged with it closed.
 ##
+## **A street kept open for the fire's engine is never closed** (`fires`, `FireStreets.keeps_open()`): it is passed over
+## and the next of the day's candidates is closed in its place, so the day closes as many.
 static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 		rng: RandomNumberGenerator, tree: RouteTree, region_plan: RegionPlan = null,
-		trace: RunTrace = null) -> Array[RoadClosure]:
-	var chosen := _close_streets(rows, map, spec, rng, tree, region_plan, trace)
+		trace: RunTrace = null, fires: FireStreets = null) -> Array[RoadClosure]:
+	var chosen := _close_streets(rows, map, spec, rng, tree, region_plan, trace,
+			fires if fires else FireStreets.new())
 	var fenced := map.fenced_park_block()
 	if fenced.x >= 0:
 		for fence in ParkClosure.fence(map, fenced):
@@ -120,7 +123,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 
 static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 		rng: RandomNumberGenerator, tree: RouteTree, region_plan: RegionPlan,
-		trace: RunTrace = null) -> Array[RoadClosure]:
+		trace: RunTrace, fires: FireStreets) -> Array[RoadClosure]:
 	var chosen: Array[RoadClosure] = []
 	var day := spec.day_number()
 	# Whatever this day does or does not close, it owns the answer to which pits are empty — so a
@@ -146,8 +149,8 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 	# candidates are tried — only the barrier tiles a candidate would add do.
 	var grid := ReachabilityGrid.build(map)
 	# Which segment has a standing street tree, asked once rather than once per candidate — see
-	# `StreetTrees` for why the same set also decides what `City` draws.
-	var tree_segments := StreetTrees.segment_keys_with_trees(map)
+	# `CityFixtures`, which also answers what `City` draws.
+	var tree_segments := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 	# The pits today's fallen trees take, collected as they are chosen and handed to the map whole
 	# below.
 	var emptied: Array[Vector2i] = []
@@ -156,6 +159,8 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 	for segment in _shuffled_candidates(map, home, areas, corridor, regions, rng):
 		if chosen.size() >= wanted:
 			break
+		if fires.keeps_open(segment.key()):
+			continue
 		today_closed[segment.key()] = true
 		if _invariant_holds(map, grid, areas, today_closed, places):
 			var kind := name_kind(kinds, reached, rng, tree_segments.has(segment.key()),
@@ -166,9 +171,9 @@ static func _close_streets(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 				# the answer is the one nearest the middle of the street it closed — a gap at the
 				# far end of the street from the wreck would read as two different trees.
 				var centre := map.tile_rect_to_world(segment.tile_rect()).get_center()
-				var pit := StreetTrees.pit_nearest(map, segment.key(), centre)
+				var pit := map.fixtures().nearest(Fixture.Kind.STREET_TREE, segment.key(), centre)
 				if pit:
-					emptied.append(pit.tile)
+					emptied.append(pit.tile())
 		else:
 			# **A wall off the tree should never fail this**, so a failure is not a near miss to be
 			# skipped quietly — it means the corridor and the wall disagree about where she is
@@ -212,7 +217,7 @@ static func calm_areas(map: CityMap) -> Array[CalmArea]:
 		var area := CalmArea.new()
 		area.block = block
 		area.rect = calm_area_rect(map, block)
-		area.access = _access_segments(map, area.rect)
+		area.access = _access_segments(map, area.rect, map.calm_edge(block))
 		if not area.access.is_empty():
 			found.append(area)
 	return found
@@ -224,7 +229,7 @@ static func calm_area_rect(map: CityMap, block: Vector2i) -> Rect2i:
 	var layout := map.layout_of(block)
 	if layout and layout.has_open_ground():
 		return layout.open_ground()
-	return CityMap.block_rect(block)
+	return map.lattice().block_rect(block)
 
 ## The streets a calm area can be entered from, found by walking out from its own tiles rather
 ## than by reasoning about the lot's geometry.
@@ -237,14 +242,16 @@ static func calm_area_rect(map: CityMap, block: Vector2i) -> Rect2i:
 ## actual tiles has no geometry to get wrong: an open block's every bordering street is one step
 ## away and found immediately; a courtyard's archway is a corridor of non-street tiles the walk
 ## simply continues through until it reaches a real one, whatever shape the lot is.
-static func _access_segments(map: CityMap, rect: Rect2i) -> Array[StreetNetwork.Segment]:
+static func _access_segments(map: CityMap, rect: Rect2i,
+		edge: CalmEdge) -> Array[StreetNetwork.Segment]:
 	var found := {}
 	var visited := {}
 	for tile in map.rect_tiles(rect):
 		visited[tile] = true
-	var queue: Array[Vector2i] = []
-	for tile in map.rect_tiles(rect):
-		_queue_walkable_neighbours(map, tile, visited, queue)
+	# The walk starts on the ground the area's edge names (`CalmEdge.frontage()`).
+	var queue: Array[Vector2i] = edge.frontage().duplicate()
+	for tile in queue:
+		visited[tile] = true
 	var head := 0
 	while head < queue.size():
 		var tile: Vector2i = queue[head]
@@ -298,7 +305,11 @@ static func _queue_walkable_neighbours(map: CityMap, tile: Vector2i, visited: Di
 ##   impassable. That is stronger than the calm count, and it is the one question that covers every
 ##   guarantee at once: the other calm areas, day 9's door and the power station's door, and every
 ##   street a route could need, since a park that is the only way between two parts of the city is a
-##   park a route still has to be allowed through.
+##   park she walks through herself, and the ground must stay whole for her. **No route the game plans
+##   goes through a park either way** (`RouteTree`, R2; inbox #2390 in jolly-otter, the player: "parks
+##   are not meant as cut through. A route shouldn't go through it in the first place"): a park
+##   refused here stays an open park for the day, which the tree keeps every route off, so the city
+##   owes the way round it.
 ##
 ## `protected` is never excluded: day 12's park, whose swing is the day's task. An area that is not
 ## calm today (requisitioned since, or never calm) is not in `map.calm_blocks_now()` and is passed over.
@@ -525,14 +536,15 @@ static func _barrier_tiles(map: CityMap, closed: Dictionary) -> Dictionary:
 ## - **A park is walked through**, so a barrier on any of its access streets — every street round
 ##   its lot, since `_access_segments` finds all of them — closes nothing. It is read as broken by
 ##   anybody standing at it looking at the open ground beside it.
-## - **A courtyard is a pocket with one door**, so a barrier beside it is a real closure — but not
-##   on the one street its archway opens onto, which is a courtyard's *own* access street and
-##   nothing else. A barrier there does not lengthen the walk to the courtyard, it ends it.
+## - **A courtyard is a pocket with a door**, so a barrier beside it is a real closure — but not
+##   on a street its archway opens onto, which is a courtyard's *own* access street and
+##   nothing else. A barrier there does not lengthen the walk to the courtyard, it ends it. A court
+##   with two archways keeps both its streets for the same reason: each is a way in.
 ##
 ## Refusing every area's access streets happens to cover both without asking which kind of calm
 ## area it is: an open block's access is every side of it, so refusing all of it is refusing
-## "beside the park"; a courtyard's access is the one street its archway is on, so refusing it is
-## refusing exactly that street and nothing beside it.
+## "beside the park"; a courtyard's access is the street or streets its archways are on, so
+## refusing it is refusing exactly those and nothing beside them.
 ##
 ## **Stated over the cells the barrier touches, not over the map.** M45 measured the global version
 ## — *does this closure lengthen the best route to any calm area* — and it does not work: 350

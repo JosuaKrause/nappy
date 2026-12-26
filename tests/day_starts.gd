@@ -40,7 +40,7 @@ func _build(t: TestRunner, seed_value: int) -> void:
 	_run = RunCity.started_run(seed_value)
 	_city = RunCity.new_city(CITY_SCENE)
 	t.add_child(_city)
-	RunCity.build(_city, _run, CityGenerator.generate(_run.header().run_seed()))
+	RunCity.build(_city, _run, CityGenerator.generate(_run.header().run_seed(), Lattices.game()))
 	_resistance = ResistanceDirector.new()
 	_resistance.use_bus(EventBus)
 	t.add_child(_resistance)

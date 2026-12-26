@@ -34,13 +34,18 @@ var _touching := {}
 var _touching_in_order := {}
 ## Which units' bounds a box can meet (`undrawn_within()`), made over `_order` on the first ask.
 var _buckets: RectBuckets = null
+## Where the blocks, the streets and the junction boxes lie: which units border and meet.
+var _lattice: StreetLattice
 
 ## **Groups `locations` (`DayLocations.all()`) into units** by kind and what each is a part of
 ## (`Location.part_of()`), in the order first met, and works out which touch which. `day_seed` is
 ## the day's, which each unit's rank and stream start from; `reach`, in px, where above zero, makes
-## two units whose bounds lie within it of each other touch besides the item's relation.
-static func of(locations: Array[Location], day_seed: int, reach := 0.0) -> DayUnits:
+## two units whose bounds lie within it of each other touch besides the item's relation. `lattice` is
+## the city's the locations lie on.
+static func of(lattice: StreetLattice, locations: Array[Location], day_seed: int,
+		reach := 0.0) -> DayUnits:
 	var units := DayUnits.new()
+	units._lattice = lattice
 	var grouped := {}
 	var kinds := {}
 	var keys: Array[Vector3i] = []
@@ -55,8 +60,7 @@ static func of(locations: Array[Location], day_seed: int, reach := 0.0) -> DayUn
 		(grouped[key] as Array[Location]).append(location)
 	for key in keys:
 		var tiles: Rect2i = kinds[key]
-		var bounds := Rect2(Vector2(tiles.position) * Tuning.TILE_SIZE,
-				Vector2(tiles.size) * Tuning.TILE_SIZE)
+		var bounds := lattice.grid().rect_of(tiles)
 		var unit := PlacementUnit.new(key.x as PlacementGround.Kind, tiles, bounds,
 				grouped[key] as Array[Location], day_seed)
 		units._units[unit.name()] = unit
@@ -151,11 +155,11 @@ func _work_out_touching(reach: float) -> void:
 	var boxes := {}
 	for unit in _order:
 		if unit.kind() == PlacementGround.Kind.JUNCTION:
-			boxes[_junction_of_box(unit.tiles())] = unit
+			boxes[_lattice.junction_at(unit.tiles().position)] = unit
 	for unit in _order:
 		match unit.kind():
 			PlacementGround.Kind.JUNCTION:
-				_add(meeting, _junction_of_box(unit.tiles()), unit.name())
+				_add(meeting, _lattice.junction_at(unit.tiles().position), unit.name())
 			PlacementGround.Kind.STREET:
 				for junction in _boxes_covered(unit.tiles().grow(1), boxes):
 					_add(meeting, junction, unit.name())
@@ -199,38 +203,28 @@ static func _add(groups: Dictionary, key: Variant, name: String) -> void:
 		groups[key] = {}
 	(groups[key] as Dictionary)[name] = true
 
-## The junction a box's tiles are the box of.
-static func _junction_of_box(tiles: Rect2i) -> Vector2i:
-	return Vector2i(floori(tiles.position.x / float(CityMap.period())),
-			floori(tiles.position.y / float(CityMap.period())))
-
 ## The junctions of the boxes among `boxes` (junction -> unit) whose tiles `rect` covers any of.
-static func _boxes_covered(rect: Rect2i, boxes: Dictionary) -> Array[Vector2i]:
+func _boxes_covered(rect: Rect2i, boxes: Dictionary) -> Array[Vector2i]:
 	var found: Array[Vector2i] = []
-	var period := CityMap.period()
-	for y in range(floori(rect.position.y / float(period)),
-			floori((rect.end.y - 1) / float(period)) + 1):
-		for x in range(floori(rect.position.x / float(period)),
-				floori((rect.end.x - 1) / float(period)) + 1):
+	for y in range(_lattice.across().index_at(rect.position.y),
+			_lattice.across().index_at(rect.end.y - 1) + 1):
+		for x in range(_lattice.up().index_at(rect.position.x),
+				_lattice.up().index_at(rect.end.x - 1) + 1):
 			var junction := Vector2i(x, y)
 			var box: PlacementUnit = boxes.get(junction)
 			if box and rect.intersects(box.tiles()):
 				found.append(junction)
 	return found
 
-## **A lot's frame**: for every block `tiles` overlap, the block's rect grown by a street's width,
-## so it covers the four streets round the block and the boxes at its corners. A block's rect is
-## `Tuning.BLOCK_SIZE` square at `block * CityMap.period()` past a street's width.
-static func _frame_of(tiles: Rect2i) -> Array[Rect2i]:
+## **A lot's frame**: for every block `tiles` overlap, the block's rect with the four streets round
+## it and the boxes at its corners (`StreetLattice.with_the_streets_round()`).
+func _frame_of(tiles: Rect2i) -> Array[Rect2i]:
 	var frame: Array[Rect2i] = []
-	var period := float(CityMap.period())
-	var first := Vector2i(maxi(0, floori((tiles.position.x - Tuning.STREET_WIDTH) / period)),
-			maxi(0, floori((tiles.position.y - Tuning.STREET_WIDTH) / period)))
-	var last := Vector2i(maxi(0, floori((tiles.end.x - 1 - Tuning.STREET_WIDTH) / period)),
-			maxi(0, floori((tiles.end.y - 1 - Tuning.STREET_WIDTH) / period)))
+	var first := _lattice.block_of(tiles.position).maxi(0)
+	var last := _lattice.block_of(tiles.end - Vector2i.ONE).maxi(0)
 	for by in range(first.y, last.y + 1):
 		for bx in range(first.x, last.x + 1):
-			frame.append(CityMap.block_rect(Vector2i(bx, by)).grow(Tuning.STREET_WIDTH))
+			frame.append(_lattice.with_the_streets_round(_lattice.block_rect(Vector2i(bx, by))))
 	return frame
 
 static func _covers(frame: Array[Rect2i], tiles: Rect2i) -> bool:

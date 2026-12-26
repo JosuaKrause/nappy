@@ -25,7 +25,7 @@ func run(t: TestRunner) -> void:
 	var best_pass := 0.0
 	var lanes_found := 0
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 97)
+		var map := CityGenerator.generate(BASE_SEED + i * 97, Lattices.game())
 		for vertical: bool in [false, true]:
 			var at := _a_street_of(map, vertical)
 			if at == Vector2.INF:
@@ -82,10 +82,11 @@ func _a_street_of(map: CityMap, vertical: bool) -> Vector2:
 
 ## A live crash, past its own telegraph so the field is at the rate the catalogue states rather
 ## than the damped one a telegraph holds it to. Never added to the tree: nothing here needs a
-## collision body, and `contribution_at()` is a pure query.
+## collision body, and `contribution_at()` is a pure query. The row is as long as the street it
+## stands on makes it, as a plan holds it (`EventPlan`), and not as the widest street's.
 func _accident_at(map: CityMap, at: Vector2) -> EventInstance:
 	var instance := EventInstance.new()
-	instance.setup(Shipped.rows().by_id("car_accident"), at, PackedVector2Array(),
+	instance.setup(Shipped.rows().by_id("car_accident").on_the_street_at(at), at, PackedVector2Array(),
 			Vector2.RIGHT, EventSurroundings.new().reading(Shipped.rows()).on(map))
 	instance.restore(EventSave.aged(10.0))
 	return instance
@@ -109,14 +110,17 @@ func _open_lanes(instance: EventInstance, half: float) -> PackedFloat32Array:
 		offset += LANE_STEP
 	return open
 
-## What one straight crossing of the sealed street costs, walked at `WALK_SPEED` from outside the
-## field to outside it again: the crash's own emission less the walking decay, integrated over the
-## time it takes. `offset` is how far along the spread axis the line runs.
+## What one straight walk past the crash costs, at `WALK_SPEED` from outside the field to outside it
+## again: the crash's own emission less the walking decay, integrated over the time it takes.
+## `offset` is how far along the spread axis the line runs. **The walk begins and ends 8px past where
+## the crash is heard** (`EventDef.heard_within()`), and not at the row's whole reach
+## (`EventDef.field_reach()`), which counts half the street's width although the line crosses the band:
+## walked from there a wider street adds quiet ground, and the decay on it lowers the price.
 func _pass_cost(instance: EventInstance, offset: float) -> float:
 	var vertical := instance.solid_axis() == Vector2.DOWN
 	var across := Vector2.RIGHT if vertical else Vector2.DOWN
 	var along := Vector2.DOWN if vertical else Vector2.RIGHT
-	var reach: float = instance.row().field_reach() + 8.0
+	var reach: float = instance.row().heard_within() + 8.0
 	var walker: Vector2 = instance.global_position + along * offset - across * reach
 	var paid := 0.0
 	var travelled := 0.0

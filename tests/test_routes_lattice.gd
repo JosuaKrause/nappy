@@ -17,7 +17,7 @@ var _maps: Array[CityMap] = []
 
 func run(t: TestRunner) -> void:
 	for i in SEEDS:
-		_maps.append(CityGenerator.generate(BASE_SEED + i * 13))
+		_maps.append(CityGenerator.generate(BASE_SEED + i * 13, Lattices.game()))
 	_test_the_lattice_is_the_lattice(t)
 	_test_a_calm_zone_takes_its_streets_out_of_the_lattice(t)
 	_test_a_tile_knows_which_street_it_is_on(t)
@@ -77,7 +77,7 @@ func _test_a_calm_zone_takes_its_streets_out_of_the_lattice(t: TestRunner) -> vo
 				if map.has_street(segment.key()):
 					continue
 				var rect := segment.tile_rect()
-				if not CityMap.blocks_tile_rect(footprint).encloses(rect):
+				if not Lattices.game().blocks_rect(footprint).encloses(rect):
 					continue
 				found += 1
 				for tile in map.rect_tiles(rect):
@@ -123,7 +123,7 @@ func _test_a_tile_knows_which_street_it_is_on(t: TestRunner) -> void:
 			t.check(found != null and found.key() == segment.key(),
 					"tile %s belongs to street %s" % [tile, segment.key()])
 	for i in StreetNetwork.junction_count().x:
-		var corner := Vector2i(i, i) * CityMap.period()
+		var corner := Lattices.game().box_origin(Vector2i(i, i))
 		t.check(map.street_network().segment_containing(corner) == null,
 				"junction tile %s belongs to no street" % corner)
 

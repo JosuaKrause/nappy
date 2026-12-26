@@ -48,7 +48,7 @@ extends RefCounted
 ##   followed (her body walked straight that way over the day's solids, or along another lane of the box or of
 ##   the street, reaches the next junction box without being held off; a body whose hold she already stands in
 ##   holds her only where a step takes her nearer its centre, so walking away from the body she presses is free) and arrows where none is true, each asserted nought, the shut streets read from what the
-##   planners returned, never from `WayBack`.
+##   planners returned, never from `ShutStreets`.
 ## - **park fence**: for days `FENCE_DAYS`, presses against the fenced park's closed ground from open ground.
 ## - **table**: for every case above, the presses, the ones `main`'s watcher asks on, the ones this watcher asks on
 ##   with an arrow and without one, the ones it does not ask on, and the ones `main` asks on that this one does
@@ -195,7 +195,7 @@ class _MainWatcher extends HintWatcher:
 		var inward := _map.pavement_inward(tile)
 		if inward == Vector2i.ZERO:
 			return false
-		var far := tile - inward * (Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH)
+		var far := tile - inward * (Lattices.game().streets(inward.x != 0).width() - Lattices.game().sidewalk())
 		return soft.has(far)
 
 	static func _step_along(heading: Vector2) -> Vector2i:
@@ -204,6 +204,11 @@ class _MainWatcher extends HintWatcher:
 		if absf(heading.x) >= absf(heading.y):
 			return Vector2i(int(signf(heading.x)), 0)
 		return Vector2i(0, int(signf(heading.y)))
+
+## This build's watcher over the real pieces it is handed in the game.
+static func _watcher_of(map: CityMap, events: EventManager) -> TurnBackWatcher:
+	var streets := ShutStreets.new(map)
+	return TurnBackWatcher.new(map, events, WayBack.new(map, streets), streets)
 
 ## One press asked of this build's watcher and of `main`'s at once, fed the same frames.
 class _Twin:
@@ -215,7 +220,8 @@ class _Twin:
 	var fed: HintFrame = HintFrame.new(Vector2.ZERO, Vector2.ZERO, 0.0)
 
 	func _init(map: CityMap, events: EventManager, route: TutorialRoute) -> void:
-		here = TurnBackWatcher.new(map, events, WayBack.new(map))
+		var streets := ShutStreets.new(map)
+		here = TurnBackWatcher.new(map, events, WayBack.new(map, streets), streets)
 		main = _MainWatcher.new(map, events)
 		here.begin_walk(route)
 		main.begin_walk(route)
@@ -245,7 +251,7 @@ class _Tally:
 		if twin.here_asked:
 			if twin.here.is_over(twin.fed):
 				ends_at_once += 1
-			if twin.here.direction() != Vector2i.ZERO:
+			if twin.here.way().direction() != Vector2i.ZERO:
 				with_arrow += 1
 			else:
 				without_arrow += 1
@@ -280,7 +286,7 @@ func run(t: TestRunner) -> void:
 	var shortest_stand := INF
 	var standing_while_walking_back := 0
 	for seed_value in SEEDS:
-		var map := CityGenerator.generate(seed_value)
+		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var tutorial := TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST)
 		if tutorial == null:
 			print("TURN_BACK seed %d: no tutorial route" % seed_value)
@@ -304,9 +310,9 @@ func run(t: TestRunner) -> void:
 				continue
 			var pieces: Array[StandingPiece] = []
 			for solid in ground.solids_of(plan):
-				pieces.append(StandingPiece.new(solid.centre, solid.shape, solid.axis))
+				pieces.append(StandingPiece.new(solid.centre, solid.shape, solid.axis, TileGrid.even()))
 			events.place(centre, plan.solid_reach(), pieces)
-		var watcher := TurnBackWatcher.new(map, events, WayBack.new(map))
+		var watcher := _watcher_of(map, events)
 		watcher.begin_walk(tutorial)
 		var route_asks := 0
 		var old_asks := 0
@@ -329,10 +335,11 @@ func run(t: TestRunner) -> void:
 		for tile in route_tiles:
 			for dx in 4:
 				for dy in 4:
-					var at := Vector2(tile * Tuning.TILE_SIZE) + Vector2(dx, dy) * 8.0 + Vector2.ONE * 4.0
+					var cell := map.grid().rect_of(Rect2i(tile, Vector2i.ONE))
+					var at := cell.position + cell.size * (Vector2(dx, dy) + Vector2.ONE * 0.5) / 4.0
 					for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
 						sampled += 1
-						var fresh := TurnBackWatcher.new(map, events, WayBack.new(map))
+						var fresh := _watcher_of(map, events)
 						fresh.begin_walk(tutorial)
 						if fresh.asks(HintFrame.new(at, heading, 1.0)) \
 								and _open_ground_ahead(at, heading, all_solids) > SPARE_PIXELS:
@@ -374,7 +381,7 @@ func run(t: TestRunner) -> void:
 						plan.row_id(), body_tile, stop, came_from, against.main_asked])
 				continue
 			asking += 1
-			var arrow := against.here.direction()
+			var arrow := against.here.way().direction()
 			if arrow == Vector2i(came_from):
 				toward += 1
 				shortest_stand = minf(shortest_stand, _seconds_back_to_the_box(map, body_tile, stop,
@@ -436,12 +443,13 @@ func run(t: TestRunner) -> void:
 ## One city on one day as the dawn leaves it (`EventManager.start_day`, `DayPlanner._plan_a_day()`): the
 ## closures planned and closed, the holds (closures, the region's walls and doors, the home streets,
 ## the hard seals), the day's seals planned, and every seal and wall body on the obstruction table.
-## `shut` is the probe's own reading of what the planners returned, never `WayBack`'s.
+## `shut` is the probe's own reading of what the planners returned, never `ShutStreets`'.
 class _Day:
 	var map: CityMap
 	var events: _PlannedBodies
 	var ground: WalkGround
-	## Segment key -> true: a closure's, a region wall's, a hard seal's.
+	## Segment key -> true: a closure's, a car accident's, and every street with a row of each of its sidewalks covered by
+	## the day's bodies.
 	var shut := {}
 	var seals: Array[EventPlan] = []
 	var walls: Array[EventPlan] = []
@@ -457,7 +465,7 @@ func _dawn(seed_value: int, day: int) -> _Day:
 	var dawn := _Day.new()
 	dawn.seed_value = seed_value
 	dawn.day_number = day
-	var map := CityGenerator.generate(seed_value)
+	var map := CityGenerator.generate(seed_value, Lattices.game())
 	dawn.map = map
 	var spec := DaySpec.for_day(day)
 	var tutorial: TutorialRoute = TutorialWalks.on(map).route_for(DaySpec.TutorialWalk.FIRST) if day == 1 else null
@@ -477,14 +485,11 @@ func _dawn(seed_value: int, day: int) -> _Day:
 	var boundary := {}
 	for segment in region.wall_segments():
 		map.hold_segment(segment.key(), HeldStreets.Why.WALL)
-		dawn.shut[segment.key()] = true
 		boundary[segment.key()] = true
 	for segment in region.door_segments():
 		map.hold_segment(segment.key(), HeldStreets.Why.DOOR)
 		boundary[segment.key()] = true
 	for rect in region.walled_alleys():
-		boundary[rect.position] = true
-	for rect in region.door_alleys():
 		boundary[rect.position] = true
 	if spec.keeps_the_home_streets_clear():
 		for segment in map.street_network().around_blocks(Rect2i(map.home_block_coordinate(), Vector2i.ONE)):
@@ -492,9 +497,9 @@ func _dawn(seed_value: int, day: int) -> _Day:
 	rng.seed = hash("seals:%d:%d" % [map.city_seed(), day])
 	dawn.seals = SealPlanner.plan_day(Shipped.rows(), map, spec, tree, rng, boundary, map.held_streets(),
 			tutorial)
-	for key: Vector3i in map.held_streets().keys():
-		if map.held_streets().is_for(key, HeldStreets.Why.SEAL):
-			dawn.shut[key] = true
+	for plan in dawn.seals:
+		if plan.row_id() == "car_accident":
+			dawn.shut[map.street_network().segment_containing(map.world_to_tile(plan.placed_at())).key()] = true
 	dawn.walls = region.wall_plans()
 	var all: Array[EventPlan] = []
 	all.append_array(dawn.seals)
@@ -508,47 +513,50 @@ func _dawn(seed_value: int, day: int) -> _Day:
 			dawn.body_tiles[tile] = true
 		var pieces: Array[StandingPiece] = []
 		for solid in dawn.ground.solids_of(plan):
-			pieces.append(StandingPiece.new(solid.centre, solid.shape, solid.axis))
+			pieces.append(StandingPiece.new(solid.centre, solid.shape, solid.axis, TileGrid.even()))
 			dawn.solids.append(solid)
 		dawn.events.place(BodyStance.of_plan(map, plan).center(), plan.solid_reach(), pieces)
+	for segment in map.street_network().segments():
+		var bands := map.lattice().sidewalk_bands(segment.tile_rect(), segment.horizontal)
+		if bands.all(func(band: Rect2i) -> bool: return _has_a_covered_row(dawn, band, segment.horizontal)):
+			dawn.shut[segment.key()] = true
 	return dawn
+
+## Whether some row across `band`, one sidewalk of a street running across the screen where `horizontal`, is covered from
+## edge to edge by the day's bodies or its soft seals.
+func _has_a_covered_row(day: _Day, band: Rect2i, horizontal: bool) -> bool:
+	var row := Vector2i(1, band.size.y) if horizontal else Vector2i(band.size.x, 1)
+	for along in band.size.x if horizontal else band.size.y:
+		var first := band.position + (Vector2i(along, 0) if horizontal else Vector2i(0, along))
+		var covered := true
+		for tile in day.map.rect_tiles(Rect2i(first, row)):
+			covered = covered and (day.body_tiles.has(tile) or day.map.soft_sealed_tiles().has(tile))
+		if covered:
+			return true
+	return false
 
 ## The tile `along` rows out along the arm `step` of the box whose first tile is `origin`, `across` tiles
 ## in from the arm's first column or row.
 func _arm_tile(origin: Vector2i, step: Vector2i, along: int, across: int) -> Vector2i:
-	var width := Tuning.STREET_WIDTH
+	var box := Lattices.game().box_size()
 	if step.x != 0:
-		return Vector2i(origin.x + width + along if step.x > 0 else origin.x - 1 - along, origin.y + across)
-	return Vector2i(origin.x + across, origin.y + width + along if step.y > 0 else origin.y - 1 - along)
+		return Vector2i(origin.x + box.x + along if step.x > 0 else origin.x - 1 - along, origin.y + across)
+	return Vector2i(origin.x + across, origin.y + box.y + along if step.y > 0 else origin.y - 1 - along)
 
-## Whether the probe reads the arm `step` of the box at `origin` as shut: its segment shut by a closure, a
-## region wall or a hard seal, a closed tile on it, or a row soft-sealed on both sidewalks.
+## Whether the probe reads the arm `step` of the box at `origin` as shut (`_Day.shut`), or a closed tile stands on it.
 func _arm_is_shut(day: _Day, origin: Vector2i, step: Vector2i) -> bool:
 	var segment := day.map.street_network().segment_containing(_arm_tile(origin, step, 2, 2))
 	if segment != null and day.shut.has(segment.key()):
 		return true
-	for along in Tuning.BLOCK_SIZE:
-		if _row_is_shut(day, origin, step, along):
-			return true
+	for along in Lattices.across().block():
+		for across in Lattices.game().streets(step.y != 0).width():
+			if day.map.is_closed(_arm_tile(origin, step, along, across)):
+				return true
 	return false
-
-func _row_is_shut(day: _Day, origin: Vector2i, step: Vector2i, along: int) -> bool:
-	var near := false
-	var far := false
-	for across in Tuning.STREET_WIDTH:
-		var tile := _arm_tile(origin, step, along, across)
-		if day.map.is_closed(tile):
-			return true
-		if day.map.soft_sealed_tiles().has(tile):
-			if across < Tuning.SIDEWALK_WIDTH:
-				near = true
-			elif across >= Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH:
-				far = true
-	return near and far
 
 ## Whether the arm `step` of the box at `origin` is a street she can walk on at all.
 func _arm_exists(day: _Day, origin: Vector2i, step: Vector2i) -> bool:
-	var last := _arm_tile(origin, step, Tuning.BLOCK_SIZE, 2)
+	var last := _arm_tile(origin, step, Lattices.across().block(), 2)
 	var size := day.map.size_in_tiles()
 	return last.x >= 0 and last.y >= 0 and last.x < size.x and last.y < size.y \
 			and day.map.has_street(day.map.street_network().segment_containing(_arm_tile(origin, step, 2, 2)).key())
@@ -603,15 +611,16 @@ func _the_boxes(day: _Day, counts: Dictionary) -> void:
 		by_tile[map.world_to_tile(BodyStance.of_plan(map, plan).center())] = plan
 	for ix in range(Tuning.CITY_BLOCKS.x + 1):
 		for iy in range(Tuning.CITY_BLOCKS.y + 1):
-			var origin := Vector2i(ix, iy) * CityMap.period()
+			var origin := Lattices.game().box_origin(Vector2i(ix, iy))
 			for pressed: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
 				if not _arm_exists(day, origin, pressed) or not _arm_is_shut(day, origin, pressed):
 					continue
-				for across in Tuning.STREET_WIDTH:
+				for across in Lattices.game().streets(pressed.y != 0).width():
 					var barrier := _arm_tile(origin, pressed, 0, across)
 					var stand := Vector2.ZERO
 					if map.is_closed(barrier):
-						stand = map.tile_to_world(barrier) - Vector2(pressed) * (Tuning.TILE_SIZE * 0.5 + 20.0)
+						stand = map.tile_to_world(barrier) - Vector2(pressed) \
+								* (absf(Vector2(pressed).dot(map.grid().size_of(barrier))) * 0.5 + 20.0)
 					elif by_tile.has(barrier):
 						var plan: EventPlan = by_tile[barrier]
 						var centre := BodyStance.of_plan(map, plan).center()
@@ -635,7 +644,7 @@ func _press_by_every_approach(day: _Day, counts: Dictionary, origin: Vector2i, p
 	var no_open := open.is_empty()
 	if no_open:
 		counts.no_open_arm += 1
-	var middle := origin + Vector2i.ONE * (Tuning.STREET_WIDTH / 2)
+	var middle := origin + Lattices.game().box_size() / 2
 	var alone := _Twin.new(map, day.events, null)
 	_press(alone, counts, day, stand, pressed, Vector2i.ZERO, "box: the stand, no street walked before it", "")
 	if no_open:
@@ -677,7 +686,7 @@ func _press(twin: _Twin, counts: Dictionary, day: _Day, stand: Vector2, pressed:
 	twin.feed(HintFrame.new(stand, Vector2(pressed), 0.25))
 	twin.feed(HintFrame.new(stand, Vector2(pressed), 0.25))
 	_tally(case).record(twin)
-	var arrow := twin.here.direction() if twin.here_asked else Vector2i.ZERO
+	var arrow := twin.here.way().direction() if twin.here_asked else Vector2i.ZERO
 	if arrow == Vector2i.ZERO:
 		return
 	if arm == Vector2i.ZERO:
@@ -686,7 +695,8 @@ func _press(twin: _Twin, counts: Dictionary, day: _Day, stand: Vector2, pressed:
 	if arrow == arm:
 		counts[arrow_key] += 1
 	var tile := day.map.world_to_tile(stand)
-	var origin := Vector2i(floori(float(tile.x) / CityMap.period()), floori(float(tile.y) / CityMap.period())) * CityMap.period()
+	var origin := Lattices.game().box_origin(
+			Vector2i(Lattices.up().index_at(tile.x), Lattices.across().index_at(tile.y)))
 	if _arm_is_shut(day, origin, arrow):
 		counts.shut_arrows += 1
 	if not _walks_to_the_next_box(day, stand, arrow, origin):
@@ -699,8 +709,8 @@ func _press(twin: _Twin, counts: Dictionary, day: _Day, stand: Vector2, pressed:
 func _walks_to_the_next_box(day: _Day, stand: Vector2, arrow: Vector2i, origin: Vector2i) -> bool:
 	if _walks_the_line(day, stand, arrow):
 		return true
-	for across in Tuning.STREET_WIDTH:
-		var lane := Vector2((origin + Vector2i.ONE * across) * Tuning.TILE_SIZE) + Vector2.ONE * (Tuning.TILE_SIZE * 0.5)
+	for across in Lattices.game().streets(arrow.y != 0).width():
+		var lane := day.map.tile_to_world(origin + Vector2i.ONE * across)
 		var start := Vector2(stand.x, lane.y) if arrow.x != 0 else Vector2(lane.x, stand.y)
 		if _walks_the_line(day, start, arrow):
 			return true
@@ -710,7 +720,7 @@ func _walks_the_line(day: _Day, stand: Vector2, arrow: Vector2i) -> bool:
 	var at := stand
 	var left := false
 	var free := _pieces_she_stands_in(day, stand)
-	for i in 2 * CityMap.period() * Tuning.TILE_SIZE:
+	for i in int(2.0 * Lattices.game().longest_period_px()):
 		at += Vector2(arrow)
 		var tile := day.map.world_to_tile(at)
 		if day.map.is_closed(tile) or _held_off_at(day, at, arrow, free) != null:
@@ -763,12 +773,12 @@ func _held_off_at(day: _Day, at: Vector2, arrow: Vector2i, free: Array[WalkGroun
 ## leaves the other lanes to walk, as `_walks_to_the_next_box()` reads a box's arms.
 func _walks_a_lane_of_the_street(day: _Day, tile: Vector2i, stop: Vector2, arrow: Vector2i) -> bool:
 	var offsets := day.map.corridor_offsets(tile)
-	for across in Tuning.STREET_WIDTH:
+	for across in Lattices.game().streets(arrow.y != 0).width():
 		var start := stop
 		if arrow.x != 0:
-			start.y = float((tile.y - offsets.y + across) * Tuning.TILE_SIZE) + Tuning.TILE_SIZE * 0.5
+			start.y = day.map.grid().rows().middle_of(tile.y - offsets.y + across)
 		else:
-			start.x = float((tile.x - offsets.x + across) * Tuning.TILE_SIZE) + Tuning.TILE_SIZE * 0.5
+			start.x = day.map.grid().columns().middle_of(tile.x - offsets.x + across)
 		if _walks_to_the_box(day, start, arrow):
 			return true
 	return false
@@ -809,7 +819,7 @@ func _the_seals(day: _Day, counts: Dictionary) -> void:
 		var centre := BodyStance.of_plan(map, plan).center()
 		var tile := map.world_to_tile(centre)
 		var axis := _street_axis(map, tile)
-		if axis == Vector2i.ZERO or not _shuts_its_street(day, tile, axis):
+		if axis == Vector2i.ZERO or not _shuts_its_street(day, tile):
 			continue
 		if _in_a_box(map, tile + axis) or _in_a_box(map, tile - axis):
 			counts.seal_boxed += 1
@@ -824,7 +834,7 @@ func _the_seals(day: _Day, counts: Dictionary) -> void:
 			twin.feed(HintFrame.new(stop + Vector2(came_from) * 96.0, -Vector2(came_from), 0.0))
 			twin.feed(HintFrame.new(stop, -Vector2(came_from), 0.25))
 			twin.feed(HintFrame.new(stop, -Vector2(came_from), 0.25))
-			var arrow := twin.here.direction() if twin.here_asked else Vector2i.ZERO
+			var arrow := twin.here.way().direction() if twin.here_asked else Vector2i.ZERO
 			if blocked or apart < TurnBackWatcher.HEAD_ON_PIXELS:
 				_tally("seal or wall end: another barrier stands between it and the box" if blocked
 						else "seal or wall end: the stop is within %d px of the body's middle" % int(TurnBackWatcher.HEAD_ON_PIXELS)).record(twin)
@@ -857,52 +867,30 @@ func _the_seals(day: _Day, counts: Dictionary) -> void:
 			if twin.here.is_over(HintFrame.new(map.tile_to_world(box), -Vector2(came_from), 0.0)):
 				counts.seal_over += 1
 
-## Whether the probe reads the body at `tile` as shutting its street: the street's segment shut, or the
-## row soft-sealed on both sidewalks.
-func _shuts_its_street(day: _Day, tile: Vector2i, axis: Vector2i) -> bool:
+## Whether the probe reads the street a seal's or a wall's body stands on at `tile` as shut.
+func _shuts_its_street(day: _Day, tile: Vector2i) -> bool:
 	var segment := day.map.street_network().segment_containing(tile)
-	if segment != null and day.shut.has(segment.key()):
-		return true
-	var offsets := day.map.corridor_offsets(tile)
-	var first := tile.x - offsets.x if axis == Vector2i.DOWN else tile.y - offsets.y
-	var near := false
-	var far := false
-	for across in Tuning.STREET_WIDTH:
-		var at := Vector2i(first + across, tile.y) if axis == Vector2i.DOWN else Vector2i(tile.x, first + across)
-		if day.map.soft_sealed_tiles().has(at):
-			if across < Tuning.SIDEWALK_WIDTH:
-				near = true
-			elif across >= Tuning.STREET_WIDTH - Tuning.SIDEWALK_WIDTH:
-				far = true
-	return near and far
+	return segment != null and day.shut.has(segment.key())
 
-## Whether another barrier (a closed tile, another body of the day's, a row soft-sealed on both sidewalks)
-## stands between the body at `tile` and the junction box along `came_from`.
+## Whether another barrier (a closed tile, another body of the day's) stands between the body at `tile` and the
+## junction box along `came_from`.
 func _barrier_before_the_box(day: _Day, tile: Vector2i, came_from: Vector2i, own: EventPlan) -> bool:
 	var own_tiles := {}
 	for covered in EventSpawner.footprint_of(BodyStance.of_plan(day.map, own)):
 		own_tiles[covered] = true
 	var axis := Vector2i(absi(came_from.x), absi(came_from.y))
 	var at := tile
-	for i in CityMap.period():
+	for i in Lattices.up().period():
 		at += came_from
 		if _street_axis(day.map, at) == Vector2i.ZERO:
 			return false
 		var offsets := day.map.corridor_offsets(at)
 		var first := at.x - offsets.x if axis == Vector2i.DOWN else at.y - offsets.y
-		for across in Tuning.STREET_WIDTH:
+		for across in Lattices.game().streets(axis == Vector2i.DOWN).width():
 			var there := Vector2i(first + across, at.y) if axis == Vector2i.DOWN else Vector2i(at.x, first + across)
 			if day.map.is_closed(there) or (day.body_tiles.has(there) and not own_tiles.has(there)):
 				return true
-		if _shuts_its_street(day, at, axis) and not _street_is_shut_by_segment_only(day, at):
-			return true
 	return false
-
-## Whether `tile`'s street is shut only because its segment is (a seal's own street), not by a row.
-func _street_is_shut_by_segment_only(day: _Day, tile: Vector2i) -> bool:
-	var segment := day.map.street_network().segment_containing(tile)
-	return segment != null and day.shut.has(segment.key())
-
 
 ## The days the fenced park stands (act III on).
 const FENCE_DAYS: Array[int] = [8, 12]
@@ -915,7 +903,7 @@ func _count_the_park_fence() -> void:
 	var fenced := 0
 	for day_number in FENCE_DAYS:
 		for seed_value in SEEDS:
-			var map := CityGenerator.generate(seed_value)
+			var map := CityGenerator.generate(seed_value, Lattices.game())
 			var state := CityState.new()
 			state.begin_day(map.plans_by_block(), day_number)
 			map.repaint(state)
@@ -937,7 +925,8 @@ func _count_the_park_fence() -> void:
 					var beside := tile - step
 					if map.is_closed(beside) or not map.is_walkable(beside):
 						continue
-					var stand := map.tile_to_world(tile) - Vector2(step) * (Tuning.TILE_SIZE * 0.5 + 20.0)
+					var stand := map.tile_to_world(tile) - Vector2(step) \
+							* (absf(Vector2(step).dot(map.grid().size_of(tile))) * 0.5 + 20.0)
 					var twin := _Twin.new(map, events, null)
 					twin.feed(HintFrame.new(stand, Vector2(step), 0.25))
 					twin.feed(HintFrame.new(stand, Vector2(step), 0.25))
@@ -982,7 +971,8 @@ func _street_axis(map: CityMap, tile: Vector2i) -> Vector2i:
 	return Vector2i.ZERO
 
 ## How many ticks, walking from `stop` along `came_from` (toward the route) at `WALK_SPEED`, the bubble `watcher`
-## put up at the stop is still up once she has moved `TurnBackWatcher.WALKED_AWAY_PIXELS` plus one tick's step,
+## put up at the stop is still up once she has moved `TurnBackWatcher.WALKED_AWAY_PIXELS` plus one tick's step (it
+## is up until `is_obsolete()`, that she has walked away; `is_over()` is only that its arrow has stopped being true),
 ## the watcher asked each tick first as `HintWatch` does: nought, whether its press had an arrow or not, and
 ## for a walk along any open arm of the junction box a press stood in. A tick at which she is pressed into
 ## another barrier on the way (a fresh watcher asks on it) is held, not walking, and does not count.
@@ -996,14 +986,14 @@ func _ticks_standing_while_walking_away(watcher: TurnBackWatcher, map: CityMap, 
 		walked += step
 		var frame := HintFrame.new(stop + came_from * walked, came_from, tick)
 		watcher.asks(frame)
-		if walked >= TurnBackWatcher.WALKED_AWAY_PIXELS + step and not watcher.is_over(frame) \
+		if walked >= TurnBackWatcher.WALKED_AWAY_PIXELS + step and not watcher.is_obsolete(frame) \
 				and not _pressed_here(map, events, frame):
 			standing += 1
 	return standing
 
 ## Whether a fresh watcher asks on `frame`: she is pressed into a barrier there.
 func _pressed_here(map: CityMap, events: EventManager, frame: HintFrame) -> bool:
-	var fresh := TurnBackWatcher.new(map, events, WayBack.new(map))
+	var fresh := _watcher_of(map, events)
 	fresh.begin_walk(null)
 	return fresh.asks(HintFrame.new(frame.position(), frame.heading(), 1.0))
 
@@ -1014,7 +1004,7 @@ func _pressed_here(map: CityMap, events: EventManager, frame: HintFrame) -> bool
 func _walked_out_along_every_open_arm(day: _Day, origin: Vector2i, arm: Vector2i, shut: Vector2i,
 		pressed: Vector2i, stand: Vector2, arms: Array[Vector2i]) -> int:
 	var map := day.map
-	var middle := origin + Vector2i.ONE * (Tuning.STREET_WIDTH / 2)
+	var middle := origin + Lattices.game().box_size() / 2
 	var standing := 0
 	for out in arms:
 		var again := _Twin.new(map, day.events, null)
@@ -1107,7 +1097,7 @@ func _asks_before_the_stop(map: CityMap, events: EventManager, route: TutorialRo
 	var asked := 0
 	var distance := REMAINING
 	while distance < 12.0 * Tuning.TILE_SIZE:
-		var watcher := TurnBackWatcher.new(map, events, WayBack.new(map))
+		var watcher := _watcher_of(map, events)
 		watcher.begin_walk(route)
 		var at := stop + came_from * distance
 		if watcher.asks(HintFrame.new(at, -came_from, 1.0)) \

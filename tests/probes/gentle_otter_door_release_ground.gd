@@ -36,7 +36,7 @@ func run(t: TestRunner) -> void:
 	var releases := 0
 	var unguarded_over := 0
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 251)
+		var map := CityGenerator.generate(BASE_SEED + i * 251, Lattices.game())
 		_mast_sites[map.city_seed()] = MastSites.compute(Shipped.rows(), map)
 		var city_releases := 0
 		var city_guarded := 0.0

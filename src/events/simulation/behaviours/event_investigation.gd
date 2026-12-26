@@ -5,7 +5,7 @@ extends EventBehaviour
 ## notice along a clear line, its body is clear of every junction box, **it and the men it lets
 ## out would stand whole in her view** (`Figure.would_stand_in_her_view()`), **no place they may
 ## get out is nearer her than their least gap**, where their row keeps one
-## (`Figure.would_let_its_men_out_clear_of_her()`: the unmarked van's, 120px), **and, for a van whose man takes
+## (`Figure.would_let_its_men_out_clear_of_her()`: the unmarked van's, 138px), **and, for a van whose man takes
 ## a passer-by, one is in reach of where he gets out** (`Figure.has_someone_to_take()`); and it owes those men.
 ## A vehicle held by the gap stops on the first frame she is further than the gap from every one of those
 ## places, ahead of it or past it; a van that takes a passer-by drives on by while nobody is in reach and
@@ -23,8 +23,8 @@ extends EventBehaviour
 ## shape, its field's reach, whether it moves or drives), the map, its route walk, and, once the car
 ## is made, the car's driving it stands for her. It asks what changes through its figure.
 
-## How many steps `_stands_in_a_junction()` takes along the body: under a quarter tile each for the
-## patrol's 42px, so no tile under it is stepped over.
+## How many steps `_stands_in_a_junction()` takes along the body: a third of a tile each for the police car's 85px
+## across the screen, so no tile under it is stepped over.
 const JUNCTION_SAMPLES := 8
 
 ## How many men it has stopped for and still owes: `EventDef.lets_out()` from the frame it stops until
@@ -133,7 +133,11 @@ func _left_her() -> bool:
 func runs_its_route() -> bool:
 	return _figure.is_waiting() or _investigated
 
-## **Whether any part of a car's body stands in a junction box**: a tile under its spine inside the
+## Whether it stands for her: from the frame it stops until the last man it let out is back in.
+func stands_for_her() -> bool:
+	return not runs_its_route()
+
+## **Whether any part of a car's body stands in a junction box**: a tile under its middle line inside the
 ## crossing street's whole corridor as well as its own (`WorldMap.junction_box_at()`). It never
 ## stops there: nothing stands in a box it cannot leave, and the crowd's cars on the crossing
 ## street stop short of a standing event car, so a car standing there holds that street up (sunny-finch). False for anything that does not drive.
@@ -141,7 +145,7 @@ func _stands_in_a_junction() -> bool:
 	if not _row.drives() or _row.ground_shape() == null:
 		return false
 	var axis := _figure.solid_axis()
-	var reach := _row.ground_shape().reach()
+	var reach := _row.vehicle_ground().half_extents(axis).x
 	var at := _figure.place()
 	for i in JUNCTION_SAMPLES + 1:
 		var point: Vector2 = at + axis * lerpf(-reach, reach, float(i) / JUNCTION_SAMPLES)

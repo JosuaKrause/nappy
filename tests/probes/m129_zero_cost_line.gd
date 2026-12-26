@@ -265,7 +265,7 @@ func _measure() -> void:
 	var rows_per_day := 0
 
 	for i in SEEDS:
-		var map := CityGenerator.generate(BASE_SEED + i * 97)
+		var map := CityGenerator.generate(BASE_SEED + i * 97, Lattices.game())
 		for day in DAYS:
 			var act := Tuning.act_for_day(day)
 			var tree := _plan_the_day(map, day)
@@ -396,8 +396,6 @@ func _place_the_day(map: CityMap, day: int, tree: RouteTree) -> Array[EventPlan]
 	for segment in region_plan.door_segments():
 		boundary[segment.key()] = true
 	for rect in region_plan.walled_alleys():
-		boundary[rect.position] = true
-	for rect in region_plan.door_alleys():
 		boundary[rect.position] = true
 
 	var seals := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree,
@@ -612,17 +610,16 @@ func _allowed_mask(map: CityMap, route: Array, area_rect: Rect2i,
 	mask.resize(map.size_in_tiles().x * map.size_in_tiles().y)
 	mask.fill(0)
 	for cell: Vector2i in route:
-		var origin: Vector2i = cell * ReachabilityGrid.CELL
+		var origin: Vector2i = map.route_cells().rect_of(cell).position
 		var segment := map.street_network().segment_containing(origin)
 		if segment:
 			_add_street(mask, map, segment, with_carriageway)
 			continue
-		if CityMap.junction_at(origin) != Vector2i(-1, -1):
-			_add_junction(mask, map, CityMap.junction_at(origin))
+		if Lattices.game().junction_at(origin) != Vector2i(-1, -1):
+			_add_junction(mask, map, Lattices.game().junction_at(origin))
 			continue
-		for slot in ReachabilityGrid.CELL * ReachabilityGrid.CELL:
-			_add_tile(mask, map, origin + Vector2i(slot % ReachabilityGrid.CELL,
-					slot / ReachabilityGrid.CELL))
+		for tile in map.rect_tiles(map.route_cells().rect_of(cell)):
+			_add_tile(mask, map, tile)
 
 	# Both ends, exempt from being charged for their own doorway.
 	var home := ClosurePlanner.home_street(map)
@@ -661,15 +658,15 @@ func _add_street(mask: PackedByteArray, map: CityMap, segment: StreetNetwork.Seg
 ## frontage to frontage with no carriageway at all (`CityMap.is_driveable`), and its middle tiles
 ## are not `ROAD` either, so the same test covers it without naming it.
 func _is_a_carriageway_tile(map: CityMap, tile: Vector2i, horizontal: bool) -> bool:
-	if not CityMap.is_road_offset(CityMap.corridor_offset(tile.y if horizontal else tile.x)):
+	if not Lattices.game().streets(not horizontal).is_road(Lattices.game().streets(not horizontal).offset_at(tile.y if horizontal else tile.x)):
 		return false
 	var type := map.tile_at(tile)
 	return type == GameEnums.TileType.ROAD or type == GameEnums.TileType.CROSSING
 
 func _add_junction(mask: PackedByteArray, map: CityMap, junction: Vector2i) -> void:
-	var origin := junction * CityMap.period()
-	for y in range(origin.y, origin.y + Tuning.STREET_WIDTH):
-		for x in range(origin.x, origin.x + Tuning.STREET_WIDTH):
+	var origin := Lattices.game().box_origin(junction)
+	for y in range(origin.y, origin.y + Lattices.across().width()):
+		for x in range(origin.x, origin.x + Lattices.up().width()):
 			_add_tile(mask, map, Vector2i(x, y))
 
 func _add_tile(mask: PackedByteArray, map: CityMap, tile: Vector2i) -> void:
@@ -834,7 +831,7 @@ func _shape_of_a_cut(map: CityMap, frontier: Array[Vector2i], culprits: Array[Ro
 
 	var junction_tiles := 0
 	for tile: Vector2i in frontier:
-		if CityMap.junction_at(tile) != Vector2i(-1, -1):
+		if Lattices.game().junction_at(tile) != Vector2i(-1, -1):
 			junction_tiles += 1
 	# A junction cut is not about pavements at all — the line has nowhere to turn rather than
 	# nowhere to walk — so it is named before the pavement shapes are looked for.
@@ -883,16 +880,16 @@ func _covers_the_crossing(map: CityMap, frontier: Array[Vector2i], culprits: Arr
 		owners: Array) -> String:
 	var junction := Vector2i(-1, -1)
 	for tile in frontier:
-		junction = CityMap.junction_at(tile)
+		junction = Lattices.game().junction_at(tile)
 		if junction != Vector2i(-1, -1):
 			break
 	if junction == Vector2i(-1, -1):
 		return ""
-	var origin := junction * CityMap.period()
+	var origin := Lattices.game().box_origin(junction)
 	for row: Row in culprits:
 		var whole := true
-		for y in range(origin.y, origin.y + Tuning.STREET_WIDTH):
-			for x in range(origin.x, origin.x + Tuning.STREET_WIDTH):
+		for y in range(origin.y, origin.y + Lattices.across().width()):
+			for x in range(origin.x, origin.x + Lattices.up().width()):
 				var tile := Vector2i(x, y)
 				if not map.is_walkable(tile):
 					continue
@@ -1074,10 +1071,11 @@ func _on_facing_pavements(map: CityMap, culprits: Array[Row],
 func _pavement_band(tile: Vector2i, segment: StreetNetwork.Segment) -> int:
 	if not segment.tile_rect().has_point(tile):
 		return -1
-	var across := CityMap.corridor_offset(tile.y if segment.horizontal else tile.x)
-	if across < 0 or CityMap.is_road_offset(across):
+	var street := Lattices.game().streets(not segment.horizontal)
+	var across := street.offset_at(tile.y if segment.horizontal else tile.x)
+	if across < 0 or street.is_road(across):
 		return -1
-	return 0 if across < Tuning.SIDEWALK_WIDTH else 1
+	return 0 if across < Lattices.game().sidewalk() else 1
 
 # ------------------------------------------------- what the grower does mid-block ---
 
@@ -1100,14 +1098,14 @@ func _mid_block_crossings_of(map: CityMap, route: Array) -> Array[GameEnums.Stre
 		var after: Vector2i = route[i + 1]
 		if not _is_a_mid_block_road_cell(map, middle):
 			continue
-		var segment := map.street_network().segment_containing(middle * ReachabilityGrid.CELL)
+		var segment := map.street_network().segment_containing(map.route_cells().rect_of(middle).position)
 		if not segment:
 			continue
-		var one := _pavement_band(before * ReachabilityGrid.CELL, segment)
-		var other := _pavement_band(after * ReachabilityGrid.CELL, segment)
+		var one := _pavement_band(map.route_cells().rect_of(before).position, segment)
+		var other := _pavement_band(map.route_cells().rect_of(after).position, segment)
 		if one >= 0 and other >= 0 and one != other:
 			found.append(map.street_kind_at(not segment.horizontal,
-					middle * ReachabilityGrid.CELL))
+					map.route_cells().rect_of(middle).position))
 	return found
 
 ## Whether a route stands on the spine's own corridor anywhere — the context the mid-block count
@@ -1118,7 +1116,7 @@ func _touches_the_spine(map: CityMap, route: Array) -> bool:
 	if map.main_road_corridor() < 0:
 		return false
 	for cell: Vector2i in route:
-		var origin: Vector2i = cell * ReachabilityGrid.CELL
+		var origin: Vector2i = map.route_cells().rect_of(cell).position
 		if map.street_kind_at(true, origin) == GameEnums.StreetKind.MAIN:
 			return true
 	return false
@@ -1129,10 +1127,10 @@ func _road_stretches_of(map: CityMap, route: Array) -> String:
 	for cell: Vector2i in route:
 		if not _is_a_mid_block_road_cell(map, cell):
 			continue
-		var segment := map.street_network().segment_containing(cell * ReachabilityGrid.CELL)
+		var segment := map.street_network().segment_containing(map.route_cells().rect_of(cell).position)
 		if segment:
 			found["%s %s" % [segment.key(), GameEnums.StreetKind.keys()[
-					map.street_kind_at(not segment.horizontal, cell * ReachabilityGrid.CELL)]]] = true
+					map.street_kind_at(not segment.horizontal, map.route_cells().rect_of(cell).position)]]] = true
 	if found.is_empty():
 		return "no carriageway cell on the route at all"
 	var named: Array = found.keys()
@@ -1140,7 +1138,7 @@ func _road_stretches_of(map: CityMap, route: Array) -> String:
 			named.size(), "" if named.size() == 1 else "s"]
 
 func _is_a_mid_block_road_cell(map: CityMap, cell: Vector2i) -> bool:
-	var origin: Vector2i = cell * ReachabilityGrid.CELL
+	var origin: Vector2i = map.route_cells().rect_of(cell).position
 	var segment := map.street_network().segment_containing(origin)
 	return segment != null and _is_a_carriageway_tile(map, origin, segment.horizontal)
 

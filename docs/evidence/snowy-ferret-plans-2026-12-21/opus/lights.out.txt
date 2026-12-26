@@ -1,0 +1,54 @@
+320 deep, speeds 1, wave of 3              cycle 21.3 main green 11.5 (54%), her wait 16.3 | with the wave   4% stopped,  0.2 s a light | against it  48%,  3.3 s
+320 deep, speeds 1, wave of 2              cycle 14.2 main green  4.4 (31%), her wait  9.2 | with the wave  11% stopped,  0.3 s a light | against it  97%,  6.7 s
+320 deep, speeds 1, green kept at 11.5     cycle 21.3 main green 11.5 (54%), her wait 16.3 | with the wave   4% stopped,  0.2 s a light | against it  48%,  3.3 s
+320 deep, speeds 1, green 50% of cycle     cycle 19.6 main green  9.8 (50%), her wait 14.6 | with the wave   4% stopped,  0.2 s a light | against it  49%,  2.6 s
+320 deep, speeds 1, green 52% of cycle     cycle 20.4 main green 10.6 (52%), her wait 15.4 | with the wave   4% stopped,  0.2 s a light | against it  49%,  2.9 s
+320 deep, speeds 1, green 54% of cycle     cycle 21.3 main green 11.5 (54%), her wait 16.3 | with the wave   4% stopped,  0.2 s a light | against it  48%,  3.3 s
+320 deep, speeds 0.8, wave of 3            cycle 26.7 main green 15.9 (60%), her wait 21.7 | with the wave  13% stopped,  0.2 s a light | against it  48%,  4.0 s
+320 deep, speeds 0.8, wave of 2            cycle 17.8 main green  7.0 (39%), her wait 12.8 | with the wave  35% stopped,  0.3 s a light | against it  97%,  8.3 s
+320 deep, speeds 0.8, green kept at 11.5   cycle 22.3 main green 11.5 (52%), her wait 17.3 | with the wave  14% stopped,  0.2 s a light | against it  49%,  2.3 s
+320 deep, speeds 0.8, green 50% of cycle   cycle 21.6 main green 10.8 (50%), her wait 16.6 | with the wave  29% stopped,  0.2 s a light | against it  49%,  2.0 s
+320 deep, speeds 0.8, green 52% of cycle   cycle 22.5 main green 11.7 (52%), her wait 17.5 | with the wave  18% stopped,  0.2 s a light | against it  49%,  2.4 s
+320 deep, speeds 0.8, green 54% of cycle   cycle 23.5 main green 12.7 (54%), her wait 18.5 | with the wave  27% stopped,  0.2 s a light | against it  49%,  2.8 s
+320 deep, speeds 0.643, wave of 3          cycle 33.2 main green 21.4 (64%), her wait 28.2 | with the wave   3% stopped,  0.2 s a light | against it  47%,  4.8 s
+320 deep, speeds 0.643, wave of 2          cycle 22.1 main green 10.3 (47%), her wait 17.1 | with the wave   4% stopped,  0.3 s a light | against it  96%, 10.2 s
+320 deep, speeds 0.643, green kept at 11.5 cycle 23.3 main green 11.5 (49%), her wait 18.3 | with the wave   4% stopped,  0.2 s a light | against it  50%,  1.0 s
+320 deep, speeds 0.643, green 50% of cycle cycle 23.6 main green 11.8 (50%), her wait 18.6 | with the wave   4% stopped,  0.2 s a light | against it  50%,  1.1 s
+320 deep, speeds 0.643, green 52% of cycle cycle 24.6 main green 12.8 (52%), her wait 19.6 | with the wave   4% stopped,  0.2 s a light | against it  49%,  1.5 s
+320 deep, speeds 0.643, green 54% of cycle cycle 25.7 main green 13.9 (54%), her wait 20.7 | with the wave   4% stopped,  0.2 s a light | against it  49%,  1.9 s
+368 deep, speeds 1, wave of 3              cycle 23.2 main green 13.4 (58%), her wait 18.2 | with the wave   4% stopped,  0.2 s a light | against it  48%,  3.5 s
+368 deep, speeds 1, wave of 2              cycle 15.4 main green  5.6 (37%), her wait 10.4 | with the wave   6% stopped,  0.3 s a light | against it  97%,  7.2 s
+368 deep, speeds 1, green kept at 11.5     cycle 21.3 main green 11.5 (54%), her wait 16.3 | with the wave   4% stopped,  0.2 s a light | against it  49%,  2.8 s
+368 deep, speeds 1, green 50% of cycle     cycle 19.6 main green  9.8 (50%), her wait 14.6 | with the wave   6% stopped,  0.2 s a light | against it  49%,  2.1 s
+368 deep, speeds 1, green 52% of cycle     cycle 20.4 main green 10.6 (52%), her wait 15.4 | with the wave   4% stopped,  0.2 s a light | against it  49%,  2.4 s
+368 deep, speeds 1, green 54% of cycle     cycle 21.3 main green 11.5 (54%), her wait 16.3 | with the wave   8% stopped,  0.2 s a light | against it  49%,  2.8 s
+368 deep, speeds 0.8, wave of 3            cycle 29.0 main green 18.2 (63%), her wait 24.0 | with the wave  28% stopped,  0.2 s a light | against it  48%,  4.2 s
+368 deep, speeds 0.8, wave of 2            cycle 19.3 main green  8.5 (44%), her wait 14.3 | with the wave  21% stopped,  0.3 s a light | against it  96%,  8.9 s
+368 deep, speeds 0.8, green kept at 11.5   cycle 22.3 main green 11.5 (52%), her wait 17.3 | with the wave  10% stopped,  0.2 s a light | against it  49%,  1.7 s
+368 deep, speeds 0.8, green 50% of cycle   cycle 21.6 main green 10.8 (50%), her wait 16.6 | with the wave  29% stopped,  0.2 s a light | against it  50%,  1.4 s
+368 deep, speeds 0.8, green 52% of cycle   cycle 22.5 main green 11.7 (52%), her wait 17.5 | with the wave  12% stopped,  0.2 s a light | against it  49%,  1.8 s
+368 deep, speeds 0.8, green 54% of cycle   cycle 23.5 main green 12.7 (54%), her wait 18.5 | with the wave  30% stopped,  0.2 s a light | against it  49%,  2.1 s
+368 deep, speeds 0.643, wave of 3          cycle 36.0 main green 24.2 (67%), her wait 31.0 | with the wave   5% stopped,  0.2 s a light | against it  11%,  0.5 s
+368 deep, speeds 0.643, wave of 2          cycle 24.0 main green 12.2 (51%), her wait 19.0 | with the wave  16% stopped,  0.2 s a light | against it  20%,  0.5 s
+368 deep, speeds 0.643, green kept at 11.5 cycle 23.3 main green 11.5 (49%), her wait 18.3 | with the wave  14% stopped,  0.2 s a light | against it  96%, 10.4 s
+368 deep, speeds 0.643, green 50% of cycle cycle 23.6 main green 11.8 (50%), her wait 18.6 | with the wave  17% stopped,  0.2 s a light | against it  96%, 10.6 s
+368 deep, speeds 0.643, green 52% of cycle cycle 24.6 main green 12.8 (52%), her wait 19.6 | with the wave  16% stopped,  0.2 s a light | against it  50%,  0.7 s
+368 deep, speeds 0.643, green 54% of cycle cycle 25.7 main green 13.9 (54%), her wait 20.7 | with the wave  11% stopped,  0.2 s a light | against it  49%,  1.1 s
+416 deep, speeds 1, wave of 3              cycle 25.0 main green 15.2 (61%), her wait 20.0 | with the wave  10% stopped,  0.2 s a light | against it  48%,  3.7 s
+416 deep, speeds 1, wave of 2              cycle 16.7 main green  6.9 (41%), her wait 11.7 | with the wave  10% stopped,  0.2 s a light | against it  97%,  7.8 s
+416 deep, speeds 1, green kept at 11.5     cycle 21.3 main green 11.5 (54%), her wait 16.3 | with the wave  19% stopped,  0.2 s a light | against it  49%,  2.3 s
+416 deep, speeds 1, green 50% of cycle     cycle 19.6 main green  9.8 (50%), her wait 14.6 | with the wave  14% stopped,  0.2 s a light | against it  49%,  1.6 s
+416 deep, speeds 1, green 52% of cycle     cycle 20.4 main green 10.6 (52%), her wait 15.4 | with the wave  12% stopped,  0.2 s a light | against it  49%,  1.9 s
+416 deep, speeds 1, green 54% of cycle     cycle 21.3 main green 11.5 (54%), her wait 16.3 | with the wave  14% stopped,  0.2 s a light | against it  49%,  2.3 s
+416 deep, speeds 0.8, wave of 3            cycle 31.2 main green 20.4 (65%), her wait 26.2 | with the wave   9% stopped,  0.2 s a light | against it  47%,  4.5 s
+416 deep, speeds 0.8, wave of 2            cycle 20.8 main green 10.0 (48%), her wait 15.8 | with the wave   4% stopped,  0.2 s a light | against it  96%,  9.6 s
+416 deep, speeds 0.8, green kept at 11.5   cycle 22.3 main green 11.5 (52%), her wait 17.3 | with the wave   4% stopped,  0.2 s a light | against it  50%,  1.1 s
+416 deep, speeds 0.8, green 50% of cycle   cycle 21.6 main green 10.8 (50%), her wait 16.6 | with the wave   8% stopped,  0.2 s a light | against it  50%,  0.8 s
+416 deep, speeds 0.8, green 52% of cycle   cycle 22.5 main green 11.7 (52%), her wait 17.5 | with the wave   9% stopped,  0.2 s a light | against it  50%,  1.1 s
+416 deep, speeds 0.8, green 54% of cycle   cycle 23.5 main green 12.7 (54%), her wait 18.5 | with the wave   8% stopped,  0.2 s a light | against it  49%,  1.5 s
+416 deep, speeds 0.643, wave of 3          cycle 38.9 main green 27.1 (70%), her wait 33.9 | with the wave  11% stopped,  0.1 s a light | against it  12%,  0.4 s
+416 deep, speeds 0.643, wave of 2          cycle 25.9 main green 14.1 (54%), her wait 20.9 | with the wave  23% stopped,  0.2 s a light | against it  22%,  0.4 s
+416 deep, speeds 0.643, green kept at 11.5 cycle 23.3 main green 11.5 (49%), her wait 18.3 | with the wave  13% stopped,  0.2 s a light | against it  95%,  9.5 s
+416 deep, speeds 0.643, green 50% of cycle cycle 23.6 main green 11.8 (50%), her wait 18.6 | with the wave  25% stopped,  0.2 s a light | against it  95%,  9.8 s
+416 deep, speeds 0.643, green 52% of cycle cycle 24.6 main green 12.8 (52%), her wait 19.6 | with the wave  24% stopped,  0.2 s a light | against it  95%, 10.6 s
+416 deep, speeds 0.643, green 54% of cycle cycle 25.7 main green 13.9 (54%), her wait 20.7 | with the wave  19% stopped,  0.2 s a light | against it  12%,  1.0 s

@@ -1,0 +1,29 @@
+Round 3, counts read from the worktree at d49bd2c72 (origin/main differs under src, tests and tools
+only by #2404: city_generator.gd, tests/lattices.gd, tests/test_generator.gd).
+
+Point 4. Calls of field_reach(), line_reach() or heard_within() made on an EventPlan:
+  suites (9 files, 27 calls): test_checkpoints 2, test_event_manager 2, test_event_manager_fire 2,
+    test_events_placement 5, test_nearby_plans 3, test_regions 2, test_seals 4,
+    test_street_invalidation 4, test_telemetry_observer 3
+  probes (4 files, 5 calls): gentle_otter_door_release_ground 2, gentle_otter_events_placement 1,
+    gray_bunny_cyclists_sent 1, m178_door_gap 1
+  Every other call in tests/ and tools/ of the three names is made on a row (EventDef), a field
+  (FieldSpec) or a live event (EventInstance): 76 files call one of the names in all.
+  Method: each call's receiver traced to its declaration (rg, then read).
+
+Who reads a reach under src today, outside src/events/data/ (non-comment calls of field_reach(),
+line_reach(), heard_within(), loud_within()):
+  through a plan: 10 files, 20 calls (dev_rig, dawn_ambient, plan_boxes, street_invalidation,
+    door_clearance_rule, pacing_opening_rule, route_ground_rule, route_line_ground,
+    route_sidewalk_rule, event_director)
+  through a row or a live event: 16 files besides event_plan.gd and event_instance.gd themselves
+    (scene_recipe_runtime, dawn_masts, ruled_roadblock_ground, event_scheduler, mast_sites,
+    route_sidewalk_rule, event_flock, event_investigation, event_route_walk, event_director,
+    event_excitement, warning_board, far_sidewalk, seen_things, danger_edge, seal_planner)
+
+A reach held against a bare number of px, found by searching constants and literals under src:
+  Tuning.EVENT_STREAM_RADIUS (900 px): its comment holds it against "the widest field in the
+  catalogue", and tests/test_event_manager.gd (_widest_field()) checks it with heard_within().
+  Not a noise's reach: ResistanceHappenings.COLUMN_WITHIN (480, a screen and a block),
+  ResistanceDirector.NOTICE_RADIUS (400, the screen's half diagonal), the crowd's radii (plain by
+  the plan), EventDef.HEAT_*_WITHIN (a notice), Tuning.CHECKPOINT_EVENT_GAP (176, in the plan).

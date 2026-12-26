@@ -106,12 +106,14 @@ var _paving: Array[Rect2i] = []
 ## The tutorial's ground for a city whose main road runs along corridor `main_road`, whose home is
 ## the block `home` and whose seed is `city_seed`. The first run leaves along the doorstep's corridor
 ## to the side the main road is not on, and the seed's own hash picks the bend's turn.
-static func for_city(main_road: int, city_seed: int, home: Vector2i) -> TutorialGround:
+## `lattice` says where those streets lie.
+static func for_city(main_road: int, city_seed: int, home: Vector2i,
+		lattice: StreetLattice) -> TutorialGround:
 	var east := main_road < home.x + 1
 	var south := posmod(hash("tutorial:%d" % city_seed), 2) == 0
-	return TutorialGround.new(east, south, home)
+	return TutorialGround.new(east, south, home, lattice)
 
-func _init(east: bool, south: bool, home: Vector2i) -> void:
+func _init(east: bool, south: bool, home: Vector2i, lattice: StreetLattice) -> void:
 	var across := Vector2i(1 if east else -1, 0)
 	var turn := Vector2i(0, 1 if south else -1)
 	var junctions: Array[Vector2i] = [Vector2i(home.x + 1 if east else home.x, home.y + 1)]
@@ -133,9 +135,9 @@ func _init(east: bool, south: bool, home: Vector2i) -> void:
 	var second_park := Vector2i(second_street.x,
 			second_street.y if south else second_street.y - 1)
 	_second = Walk.new(walked, second_park, leg_end + across, _first)
-	_mark_the_streets()
+	_mark_the_streets(lattice)
 	_claim_the_blocks()
-	_work_out_the_paving()
+	_work_out_the_paving(lattice)
 
 # ---------------------------------------------------------------- questions ---
 
@@ -178,16 +180,16 @@ func paving_kept_off() -> Array[Rect2i]:
 
 ## Each walk's lesson streets and park street, then every other street meeting a walk at a junction
 ## past the first or its park street at the far junction.
-func _mark_the_streets() -> void:
-	# The lattice is a function of `Tuning.CITY_BLOCKS` alone, so a network built here answers what
-	# meets a junction without a map.
-	var lattice := StreetNetwork.new()
+func _mark_the_streets(lattice: StreetLattice) -> void:
+	# Which streets meet at a junction follows from `Tuning.CITY_BLOCKS` alone, so a network built
+	# here answers it without a map.
+	var network := StreetNetwork.new(lattice)
 	for walk in walks():
 		for key in walk.lesson_street_keys():
 			_mark(key)
 		_mark(walk.park_street_key())
 	for junction in _boxes(1):
-		for segment in lattice.at_junction(junction):
+		for segment in network.at_junction(junction):
 			_mark(segment.key())
 
 func _mark(key: Vector3i) -> void:
@@ -198,23 +200,23 @@ func _mark(key: Vector3i) -> void:
 ## Both blocks every marked street runs along, the parks excepted: what stands beside a marked
 ## street is residential frontage and nothing a seal at its mouth could be walked round.
 func _claim_the_blocks() -> void:
-	var lattice := Rect2i(Vector2i.ZERO, Tuning.CITY_BLOCKS)
+	var blocks := Rect2i(Vector2i.ZERO, Tuning.CITY_BLOCKS)
 	var parks := park_blocks()
 	for key in _marked_in_order:
 		var beside := [Vector2i(key.x, key.y),
 				Vector2i(key.x, key.y - 1) if key.z == 0 else Vector2i(key.x - 1, key.y)]
 		for block: Vector2i in beside:
-			if lattice.has_point(block) and not parks.has(block) and not _claimed.has(block):
+			if blocks.has_point(block) and not parks.has(block) and not _claimed.has(block):
 				_claimed[block] = true
 				_plain.append(block)
 	for park in parks:
 		_claimed[park] = true
 
-func _work_out_the_paving() -> void:
+func _work_out_the_paving(lattice: StreetLattice) -> void:
 	for key in _marked_in_order:
-		_paving.append(StreetNetwork.Segment.new(Vector2i(key.x, key.y), key.z == 0).tile_rect())
+		_paving.append(lattice.street_rect(Vector2i(key.x, key.y), key.z == 0))
 	for junction in _boxes(0):
-		_paving.append(CityMap.junction_box_rect(junction))
+		_paving.append(lattice.box_rect(junction))
 
 ## Every junction box of both walks from index `from` of each walk's junctions on, and both park
 ## streets' far junctions, each once, in a fixed order.

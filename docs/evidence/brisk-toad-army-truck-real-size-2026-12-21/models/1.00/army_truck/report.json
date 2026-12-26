@@ -1,0 +1,33 @@
+{
+ "shadow": {
+  "canvas": [
+   199,
+   137
+  ],
+  "anchor": [
+   120,
+   92
+  ],
+  "pictures": 8,
+  "middle": {
+   "east": 18.04,
+   "south-east": 41.78,
+   "south": 43.22,
+   "south-west": 41.78,
+   "west": 18.04,
+   "north-west": 40.87,
+   "north": 45.38,
+   "north-east": 40.87
+  }
+ },
+ "empty rows": {
+  "east": 0,
+  "south-east": 2,
+  "south": 2,
+  "south-west": 2,
+  "west": 0,
+  "north-west": 2,
+  "north": 2,
+  "north-east": 2
+ }
+}
