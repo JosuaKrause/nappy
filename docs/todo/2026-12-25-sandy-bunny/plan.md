@@ -379,8 +379,8 @@ also settle that the camera has followed her when its place is noted; that in th
 clock, its flashes, steps before her and there are no posters, crowd, blackout or hints; and that a paused step does
 nothing. Read in the code and not run: the scenes that play over a stopped world, which step while the game is
 paused; and, after the camera's place is noted, whether she touches the mark or the person she goes to is judged from
-her place of now, and what that completes is done in the same step. `ports` is to hold the whole list, part by part
-(section 3); pull request #2917, still open, writes it there.
+her place of now, and what that completes is done in the same step. `ports` holds the whole list, part by part
+(section 3): `CITY_STEP` in `game/crates/ports/src/order.rs`.
 
 - **`Game`** owns the unchanging rows (one shared box that is only read), the `Run`, and at most one `Day`.
 - **`Day`** owns, as separate fields, the `City`, `Her`, the `Baby`, the `Events`, the `Crowd`, the `Resistance`
