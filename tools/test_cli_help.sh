@@ -833,6 +833,18 @@ fi
 
 checks=$(( checks + 1 ))
 cp scene-recipes/trailer-birds.json "$work_dir/relative.json"
+cp scene-recipes/trailer-birds.json "$work_dir/second.json"
+two_output="$(GODOT="$GODOT_STUB" "$root/tools/scene-recipes.sh" --recipe "$work_dir/relative.json" \
+    --recipe "$work_dir/second.json" --output "$work_dir/two" 2>&1)"
+two_status=$?
+if [[ "$two_status" -ne 0 && "$two_output" == *"2 of 2 scenes failed: relative second"* ]]; then
+    echo "ok   scene-recipes plays the next scene after a failed one and names them all"
+else
+    echo "FAIL scene-recipes after a failed scene ($two_status): $two_output" >&2
+    failures=$(( failures + 1 ))
+fi
+
+checks=$(( checks + 1 ))
 relative_output="$(cd "$work_dir" && GODOT="$GODOT_STUB" "$root/tools/scene-recipes.sh" --recipe relative.json --output captures 2>&1)"
 if [[ "$relative_output" == *"scene assertions failed:"*"relative.json"*"log:"* ]] \
     && grep -qF "$work_dir/relative.json" "$GODOT_ARGS"; then

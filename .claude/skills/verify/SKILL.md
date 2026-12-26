@@ -86,6 +86,10 @@ a quarter of an hour on the machine the builders share (the record snowy-elk has
   generation of the city, the engine's version or `project.godot`.
 - **Only the parts that read it, where nothing the game loads changed** (a tool, a skill, a doc):
   `--only gates,hooks`, and `cost-table` or `game` where the script changed is one they run.
+- **A change that moves where anything is at a given moment** (her pace, the camera, the crowd, a
+  vehicle's size or arrival, what stands on a sidewalk or in a park, a scene recipe or what plays it):
+  `tools/scene-recipes.sh` too. No suite and no CI job plays a full or bounded scene to its end, the
+  trailer's scenes among them, so this run is what holds their checks.
 
 A run that came back red at GitHub is reproduced here, by the `REPLAY` line below, not by pushing to ask
 a question.

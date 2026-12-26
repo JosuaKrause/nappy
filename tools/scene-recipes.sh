@@ -8,6 +8,8 @@ usage: tools/scene-recipes.sh [--help|-h] [--recipe FILE] [--output DIR] [--scre
 
 Run every saved scene (or each repeated --recipe FILE) through its headless scripted assertions.
 Write logs and manifests to --output DIR (default build/scene-recipes).
+A scene that fails does not stop the run: the rest are played, the failed ones are named at the end
+and the exit status is 1.
 --screenshots also uses shot.sh twice per scene: NAME-start.webp a tenth of a second in, and
 NAME.webp at playback.capture_at seconds after the full simulation and movement begin. --png keeps
 those stills as PNG, for where the pixels are compared.
@@ -64,6 +66,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib_platform.sh"
 GODOT="$(platform_godot)"
 source "$root/tools/lib_dev_flags.sh"
 PROJECT_DIR="$root"
+failed=()
 for file in "${recipes[@]}"; do
     name="$(basename "$file" .json)"
     "$GODOT" --headless --path "$root" --fixed-fps 60 -- \
@@ -73,20 +76,23 @@ for file in "${recipes[@]}"; do
     if ! wait_or_kill "$pid" 90 || [[ "$WAIT_OR_KILL_STATUS" -ne 0 ]]; then
         cat "$output/$name.log" >&2
         echo "scene failed: $file (log: $output/$name.log)" >&2
-        exit 1
+        failed+=("$name")
+        continue
     fi
     if grep -qE 'SCRIPT ERROR|Parse Error|^ERROR:' "$output/$name.log" || ! jq -e \
         '.playback_complete == true and all(.observations[]; .passed == true)
          and ((.in_the_void // []) | length == 0) and ((.seen_to_jump // []) | length == 0)' \
         "$output/$name.json" >/dev/null; then
         echo "scene assertions failed: $file (manifest: $output/$name.json; log: $output/$name.log)" >&2
-        exit 1
+        failed+=("$name")
+        continue
     fi
     echo "PASS $name"
     if $screenshots; then
         if ! after="$(jq -er '.playback.capture_at // 0.5' "$file")"; then
             echo "invalid capture time: $file (log: $output/$name.log)" >&2
-            exit 1
+            failed+=("$name")
+            continue
         fi
         for still in "start:0.1" "late:$after"; do
             at="${still#*:}"
@@ -96,17 +102,24 @@ for file in "${recipes[@]}"; do
                 --recipe "$file" --recipe-mode scripted --player-view --no-save \
                 --recipe-manifest "$output/$stem-capture.json" >"$output/$stem-capture.log" 2>&1; then
                 echo "scene capture failed: $file (log: $output/$stem-capture.log)" >&2
-                exit 1
+                failed+=("$name")
+                break
             fi
             if grep -qE 'SCRIPT ERROR|Parse Error|^ERROR:' "$output/$stem-capture.log"; then
                 echo "scene capture engine error: $file (log: $output/$stem-capture.log)" >&2
-                exit 1
+                failed+=("$name")
+                break
             fi
             run_log="$(sed -n 's/^\[Telemetry\] //p' "$output/$stem-capture.log")"
             if [[ -z "$run_log" || ! -f "$run_log" ]]; then
                 echo "scene capture has no complete telemetry provenance: $file (log: $output/$stem-capture.log)" >&2
-                exit 1
+                failed+=("$name")
+                break
             fi
         done
     fi
 done
+if [[ ${#failed[@]} -gt 0 ]]; then
+    echo "${#failed[@]} of ${#recipes[@]} scenes failed: ${failed[*]}" >&2
+    exit 1
+fi

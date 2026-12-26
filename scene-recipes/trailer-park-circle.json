@@ -4,7 +4,7 @@
   "seed": 11,
   "extent": {"scope":"bounded","bounds":[24,67,27,23]},
   "city": {"context_seed":1917525,"lots":[{"blocks":[1,3,2,2],"purpose":"park"}],"layouts":[{"block":[1,3],"seed":4}]},
-  "anchors": {"start":{"world":[1256,2721.38]}},
+  "anchors": {"start":{"world":[1164,2671.38]}},
   "setup": {"tutorial_complete":true,"day":1,"parent":"mother","player":{"at":"start","facing":"east","sleep":73}},
   "playback": {
     "settled_camera": true,
@@ -19,7 +19,7 @@
       {"tick":150,"subject":"player","condition":"asleep"},
       {"tick":186,"subject":"player","condition":"asleep"},
       {"tick":186,"subject":"player","condition":"moving"},
-      {"tick":186,"subject":"player","condition":"near","at":[1416,2721.38],"distance":10}
+      {"tick":186,"subject":"player","condition":"near","at":[1324,2671.38],"distance":10}
     ]
   }
 }
