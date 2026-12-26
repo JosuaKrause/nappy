@@ -1,0 +1,17 @@
+[package]
+name = "text-and-menus"
+description = "The baked sheet of letters, line breaks, the kit of boxes and buttons"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+base.workspace = true
+rows.workspace = true
+facts.workspace = true
+ports.workspace = true
+paint.workspace = true
+
+[lints]
+workspace = true

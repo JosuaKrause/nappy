@@ -4,8 +4,8 @@ What stands behind the gates **committing**'s "Merging" lists. Read it when a me
 the reason is not plain, or before changing how pull requests are landed.
 
 **The `main` ruleset requires a pull request and the `test` check, run on the merge result** — every
-consistency check and every test of the game, except on a docs-only pull request, where the game's
-tests are skipped and every consistency check still runs (**verify** says what each kind of pull
+consistency check, the check of the game in Rust and every test of the Godot game, except on a pull
+request of documents and the game in Rust alone, where the Godot game's tests are skipped and the rest still runs (**verify** says what each kind of pull
 request gets). A run on a pull request starts only when it is asked for (`tools/land-prs.sh`,
 `tools/request-ci.sh`), so until then there is no `test` check and the merge is blocked.
 
