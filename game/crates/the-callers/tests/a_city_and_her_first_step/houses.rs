@@ -336,7 +336,7 @@ impl Look<HouseSeen<'_>> for HouseLook {
         // `seen_moving_in(cell, seconds)`, then `room_runner.gd` lays the piece over the window.
         for cell in seen.windows.moving_windows(house.number) {
             let lit = house.is_lit(i64::from(cell.x), i64::from(cell.y), list.now().daylight);
-            let piece: Option<room_moves::Piece> =
+            let piece: Option<&room_moves::Piece> =
                 seen.windows
                     .mover_at(house.number, cell, lit, list.now().seconds);
             let Some(piece) = piece else { continue };

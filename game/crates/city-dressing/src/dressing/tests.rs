@@ -1,0 +1,367 @@
+use super::*;
+use crate::fixtures::tests::{answers, bits, cells_of, recorded, same, summed};
+use base::tuning::RUN_LENGTH_DAYS;
+use base::{CellRect, Json, Random};
+use facts::EventPlan;
+use facts::map::city_draft::{AuthoredScene, Stretch};
+use ports::{DaysPlans, Dressing as _, FakePlans, WhatComesToStand};
+use rows::EventCatalogue;
+
+#[test]
+fn a_late_day_lays_more_than_an_early_one_and_its_solid_heaps_are_on_the_ground() {
+    let (map, draft) = recorded(4242, false);
+    let map = Rc::new(map);
+    let mut today = draft.so_far().today.clone();
+    let mut dressing = Dressing::new(Rc::clone(&map));
+    dressing.lay_the_day(&mut today, 1, &[], &[], &[]);
+    assert!(
+        dressing.laid().is_empty(),
+        "nothing lies before the fifth day"
+    );
+    dressing.lay_the_day(&mut today, 6, &[], &[], &[]);
+    let early = dressing.laid().len();
+    dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &[], &[], &[]);
+    assert!(dressing.laid().len() > early && early > 0);
+    let sacks = dressing.sacks.as_ref().expect("the day has its sacks");
+    let heaps: Vec<_> = sacks.placed().filter(|(_, one)| one.stops_her()).collect();
+    assert!(!heaps.is_empty(), "large heaps stand on the last day");
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    for (_, heap) in &heaps {
+        for tile in heap.tiles_under(map.grid()) {
+            assert!(now.is_obstructed(tile), "{tile:?}");
+        }
+    }
+    dressing.lay_the_day(&mut today, 1, &[], &[], &[]);
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    assert!(
+        now.obstructed_tiles().is_empty(),
+        "the ground is given back"
+    );
+}
+
+#[test]
+fn a_city_on_its_last_day_keeps_every_thing_clear_of_the_next() {
+    let (map, draft) = recorded(4245, false);
+    let today = draft.so_far().today.clone();
+    let city = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let sites = sacks::sites_on(city, RUN_LENGTH_DAYS);
+    assert_eq!(
+        sacks::alley_pile_tiles(city, RUN_LENGTH_DAYS),
+        sites
+            .iter()
+            .filter(|site| site.pile && site.in_an_alley)
+            .map(|site| site.tile)
+            .collect::<Vec<_>>()
+    );
+    let ground: std::collections::BTreeSet<i64> = (0..map.size_in_tiles().x)
+        .flat_map(|x| (0..map.size_in_tiles().y).map(move |y| Cell::new(x, y)))
+        .map(|tile| ground::ground_of(city, tile, i64::from(RUN_LENGTH_DAYS as u32)))
+        .collect();
+    assert!(ground.contains(&rows::ground_tiles::SIDEWALK_KERB_MAIN_E));
+    assert!(ground.contains(&rows::ground_tiles::ROAD_CRACKED_BROKEN_A));
+}
+
+/// Made-up ground kept free and kept open: a rect before every so many sidewalk tiles with a wall behind them.
+fn kept(city: CityNow<'_>, every: i32, size: Vec2) -> Vec<Rect> {
+    let across = city.map.size_in_tiles();
+    let mut found = Vec::new();
+    for y in 0..across.y {
+        for x in 0..across.x {
+            let tile = Cell::new(x, y);
+            if (x * 7 + y * 13) % every == 0 && sacks::wall_behind(city, tile) != Cell::ZERO {
+                found.push(Rect::at(city.tile_to_world(tile) - size * 0.5, size));
+            }
+        }
+    }
+    found
+}
+
+/// Each thing that is out, in the order it was stood: its number, its name, its place and its site's tile.
+fn things(dressing: &Dressing) -> Vec<(bool, Vec<Cell>, String)> {
+    let grid = dressing.map.grid();
+    let sacks = dressing.sacks.as_ref().expect("the day has its sacks");
+    sacks
+        .placed()
+        .map(|(_, thing)| {
+            let name = thing.picture().rsplit('/').next().expect("a name");
+            let line = format!("{name} {} {}", bits(thing.at), cells_of([thing.site.tile]));
+            let stops = thing.stops_her();
+            let under = if stops {
+                thing.tiles_under(grid)
+            } else {
+                Vec::new()
+            };
+            (stops, under, line)
+        })
+        .collect()
+}
+
+/// Made-up plans where every so many things lie, of these rows in turn; the last walks.
+fn plans(
+    rows: &EventCatalogue,
+    out: &[(bool, Vec<Cell>, String)],
+    places: &[Vec2],
+) -> Vec<EventPlan> {
+    const ROWS: [&str; 6] = [
+        "market_stall",
+        "delivery_van",
+        "construction",
+        "cafe_tables",
+        "burnt_shell",
+        "dog_walker",
+    ];
+    let mut found: Vec<EventPlan> = Vec::new();
+    for (index, ((stops_her, _, _), &place)) in out.iter().zip(places).enumerate() {
+        if index % 9 != 0 && !(*stops_her && index % 2 == 0) {
+            continue;
+        }
+        let id = ROWS[found.len() % ROWS.len()];
+        let row = rows.by_id(id).expect("a row of the catalogue");
+        let at = place + Vec2::new((found.len() % 5) as f64 * 7.0 - 14.0, 3.0);
+        let route = [at - Vec2::new(96.0, 0.0), at + Vec2::new(96.0, 0.0)];
+        let route: &[Vec2] = if id == "dog_walker" { &route } else { &[] };
+        found.push(EventPlan::new(&row, at, route));
+    }
+    found
+}
+
+fn places_of(dressing: &Dressing) -> Vec<Vec2> {
+    let sacks = dressing.sacks.as_ref().expect("the day has its sacks");
+    sacks.placed().map(|(_, thing)| thing.at).collect()
+}
+
+fn lines_of(things: &[(bool, Vec<Cell>, String)]) -> Vec<String> {
+    things.iter().map(|(_, _, line)| line.clone()).collect()
+}
+
+/// The ground's pieces, the piles, the sacks and the litter of four days of a city, with and without plans, as
+/// `dressing.gd` writes them.
+fn the_days_of(map: &Rc<CityMap>, today: &Today, seed: i64, rows: &EventCatalogue) -> Vec<String> {
+    let mut lines = Vec::new();
+    for day in [1_u32, 5, 9, 14] {
+        let mut ground = Dressing::new(Rc::clone(map));
+        let mut now = today.clone();
+        let city = CityNow { map, today: &now };
+        let size = map.size_in_tiles();
+        for y in 0..size.y {
+            let row: Vec<String> = (0..size.x)
+                .map(|x| ground.ground_of(city, Cell::new(x, y), day).to_string())
+                .collect();
+            let hash = base::hash::hash_text(&row.join(" "));
+            lines.push(format!("ground {seed} {day} {y} {hash}"));
+        }
+        let piles = ground.alley_piles(city, day);
+        let hash = base::hash::hash_text(&cells_of(piles.iter().copied()));
+        lines.push(format!("piles {seed} {day} {} {hash}", piles.len()));
+
+        let kept_free = kept(city, 23, Vec2::new(32.0, 40.0));
+        let kept_open = kept(city, 17, Vec2::new(2.0, 32.0));
+        let day_long = i64::from(day);
+        ground.lay_the_day(&mut now, day_long, &[], &kept_free, &kept_open);
+        let out = things(&ground);
+        let written = lines_of(&out);
+        lines.push(format!("sacks {seed} {day} {}", summed(&written)));
+        for (index, line) in written.iter().enumerate().step_by(25) {
+            lines.push(format!("sack {seed} {day} {index} {line}"));
+        }
+        let under: Vec<String> = out
+            .iter()
+            .filter(|(stops, _, _)| *stops)
+            .map(|(_, under, _)| cells_of(under.iter().copied()))
+            .collect();
+        lines.push(format!("under {seed} {day} {}", summed(&under)));
+        let litter: Vec<String> = ground
+            .litter
+            .iter()
+            .map(|&(picture, at)| format!("{picture} {}", bits(at)))
+            .collect();
+        lines.push(format!("litter {seed} {day} {}", summed(&litter)));
+        for (index, line) in litter.iter().enumerate().step_by(100) {
+            lines.push(format!("piece {seed} {day} {index} {line}"));
+        }
+
+        let made = plans(rows, &out, &places_of(&ground));
+        let mut at_dawn = Dressing::new(Rc::clone(map));
+        let mut dawn = today.clone();
+        at_dawn.lay_the_day(&mut dawn, day_long, &made, &kept_free, &kept_open);
+        let written = lines_of(&things(&at_dawn));
+        lines.push(format!(
+            "dawn {seed} {day} {} {}",
+            made.len(),
+            summed(&written)
+        ));
+        let mut walked = FakePlans::default();
+        let ids: Vec<_> = made.into_iter().map(|plan| walked.add(plan)).collect();
+        for (index, id) in ids.into_iter().enumerate() {
+            if index % 3 == 1 {
+                walked.today_mut(id).spend();
+            }
+            ground.make_way_for(WhatComesToStand::Plan(id), &walked, &mut now);
+        }
+        let mut written = lines_of(&things(&ground));
+        written.sort();
+        lines.push(format!("after {seed} {day} {}", summed(&written)));
+    }
+    lines
+}
+
+/// The tags of the run over the walls of a city, as `dressing.gd` writes them.
+fn the_tags_of(map: &Rc<CityMap>, today: &Today, seed: i64) -> Vec<String> {
+    let city = CityNow { map, today };
+    let size = map.size_in_tiles();
+    let mut cells = Vec::new();
+    for y in 0..size.y {
+        for x in 0..size.x {
+            let tile = Cell::new(x, y);
+            if (x + y * 3) % 5 == 0 && sacks::wall_behind(city, tile) == Cell::UP {
+                cells.push(tile);
+            }
+        }
+    }
+    let home = map.home_tile_rect();
+    let door = Cell::new(home.position.x, home.end().y);
+    let mut draws = Random::new(base::hash::hash_text(&format!("graffiti-ask:{seed}")));
+    let mut dressing = Dressing::new(Rc::clone(map));
+    dressing.lay_the_tags(GraffitiPlaces::of(&cells, door, &mut draws));
+    let mut lines = vec![format!("cells {seed} {} {}", cells.len(), cells_of([door]))];
+    for progress in [0, 1, 2, 5, 8, 9] {
+        dressing.count_the_tasks(progress);
+        let tags: Vec<String> = cells
+            .iter()
+            .filter_map(|&tile| {
+                let tag = dressing.tag_at(tile)?;
+                let sign = tag.sign as i32;
+                let shift = tag.shift as i64;
+                Some(format!(
+                    "{}:{sign}:{}:{shift}",
+                    cells_of([tile]),
+                    tag.picture
+                ))
+            })
+            .collect();
+        let standing = dressing.standing();
+        lines.push(format!(
+            "tags {seed} {progress} {standing} {}",
+            tags.join(" ")
+        ));
+    }
+    let bare = cells
+        .iter()
+        .copied()
+        .filter(|&tile| dressing.keeps_bare(tile));
+    lines.push(format!("bare {seed} {}", cells_of(bare)));
+    lines
+}
+
+#[test]
+fn the_old_game_lays_the_same_on_three_cities_on_four_days() {
+    for (seed, uneven) in [(4242, false), (4245, false), (4247, true)] {
+        let (map, draft) = recorded(seed, uneven);
+        let lattice = Rc::new(draft.so_far().map.lattice().clone());
+        let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+        let map = Rc::new(map);
+        let today = draft.so_far().today.clone();
+        let mut ours = the_days_of(&map, &today, seed, &rows);
+        let city = CityNow {
+            map: &map,
+            today: &today,
+        };
+        let free = kept(city, 23, Vec2::new(32.0, 40.0));
+        let heaps = Dressing::new(Rc::clone(&map)).before_a_large_heap(&today, &free);
+        let hash = base::hash::hash_text(&cells_of(heaps.iter().copied()));
+        ours.push(format!("before {seed} {} {hash}", heaps.len()));
+        ours.extend(the_tags_of(&map, &today, seed));
+        let mut theirs = answers(&format!("city-{seed}.txt"));
+        theirs.retain(|line| !line.starts_with("walk ") && !line.starts_with("fixture "));
+        same(&ours, &theirs);
+    }
+}
+
+/// A scene that lays a stretch lists its own garbage and litter, and the day rolls none. The kinds are the scene
+/// file's words.
+#[test]
+fn a_scene_lays_what_it_lists_and_nothing_of_the_days_own() {
+    let (map, mut draft) = recorded(4242, false);
+    let size = map.size_in_tiles();
+    let today = draft.so_far().today.clone();
+    let city = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let fronts: Vec<Vec2> = sacks::sites_on(city, RUN_LENGTH_DAYS)
+        .iter()
+        .filter(|site| !site.in_an_alley)
+        .step_by(40)
+        .take(3)
+        .map(|site| city.tile_to_world(site.tile))
+        .collect();
+    let listed = |kind: &str, at: Vec2| {
+        let text = format!(r#"{{"kind":"{kind}","at":[{},{}]}}"#, at.x(), at.y());
+        Json::parse(&text).expect("JSON")
+    };
+    let stretch = Stretch {
+        props: vec![
+            listed("sack", fronts[0]),
+            listed("bench", fronts[1]),
+            listed("sack_pile", fronts[2]),
+        ],
+        litter: vec![listed("cup", fronts[1]), listed("gold", fronts[1])],
+        // The whole city is the stretch here, so that nothing of it is void.
+        tiles: (0..size.y)
+            .flat_map(|y| (0..size.x).map(move |x| Cell::new(x, y)))
+            .map(|tile| (tile, city.tile_at(tile)))
+            .collect(),
+        ..Stretch::default()
+    };
+    draft.lay_a_scene(AuthoredScene {
+        window: CellRect::new(0, 0, size.x, size.y),
+        stretch: Some(stretch),
+        ..AuthoredScene::default()
+    });
+    let scene = Rc::new(draft.finish());
+    let mut today = today.clone();
+    let mut dressing = Dressing::new(Rc::clone(&scene));
+    assert!(dressing.before_a_large_heap(&today, &[]).is_empty());
+    dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &[], &[], &[]);
+    let names: Vec<&str> = dressing
+        .laid()
+        .iter()
+        .map(|(name, _)| name.rsplit('/').next().expect("a name"))
+        .collect();
+    assert_eq!(names.len(), 3, "{names:?}");
+    assert_eq!(names[0], "litter_cup");
+    assert!(names[1].starts_with("heap"), "piles go first: {names:?}");
+    assert!(names[2].starts_with("sack_"), "{names:?}");
+    assert_eq!(dressing.laid()[0].1, fronts[1]);
+}
+
+/// A plan laid after dawn moves what lies on it, whether it has a number or not.
+#[test]
+fn what_lies_where_a_plan_is_laid_after_dawn_gives_way() {
+    let (map, draft) = recorded(4242, false);
+    let lattice = Rc::new(map.lattice().clone());
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let row = rows.by_id("market_stall").expect("a row of the catalogue");
+    let map = Rc::new(map);
+    let mut today = draft.so_far().today.clone();
+    let mut dressing = Dressing::new(Rc::clone(&map));
+    dressing.lay_the_day(&mut today, RUN_LENGTH_DAYS, &[], &[], &[]);
+    let places = places_of(&dressing);
+    let stands = EventPlan::as_it_stands(&row, places[0], Vec2::RIGHT);
+    let mut walked = FakePlans::default();
+    let id = walked.add(EventPlan::new(&row, places[1], &[]));
+    dressing.make_way_for(WhatComesToStand::WithNoPlan(&stands), &walked, &mut today);
+    dressing.make_way_for(WhatComesToStand::Plan(id), &walked, &mut today);
+    let now = places_of(&dressing);
+    assert!(!now.contains(&places[0]) && !now.contains(&places[1]));
+    assert!(!dressing.laid().iter().any(|&(_, at)| at == places[0]));
+}

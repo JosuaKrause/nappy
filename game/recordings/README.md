@@ -25,8 +25,12 @@ classes, and change nothing of it.
   what hangs over the street, what the water and the splash lay over every cell of the shore, and which picture a
   fountain's water shows. `water-and-edge/ask.sh --help` says how it is run; the small set stands in
   `crates/water-and-edge/tests/old_game/answers/` and `water-and-edge/large.sha256` holds the large set's checksums.
+- **`city-dressing/`** makes three cities and asks what is laid on them on four days, and asks for houses' windows
+  and rooms' lights. `city-dressing/ask.sh --help` says how it is run; its answers stand in
+  `crates/city-dressing/tests/old_game/`, and the crate's tests write the same lines.
 
-**A question is written twice** (but in `controls/`), in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
+**A question is written twice** (but in `controls/`), in GDScript here and in Rust in the crate's `tests/old_game/` or
+beside the module that answers it, under one name. Where
 both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the
 small set is asked again and never edited.
 
