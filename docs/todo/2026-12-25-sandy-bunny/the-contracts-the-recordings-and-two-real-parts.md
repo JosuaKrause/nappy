@@ -4,11 +4,10 @@
 
 **What the player gets:** nothing to open yet. A better figure for how long the whole takes, told before they see step 1, from what these first parts really cost.
 
-**What it is:**
-- The five contracts everybody else builds against: `base`, `rows`, `facts`, `ports` and `paint` (section 3), first their types and function heads, then their bodies.
-- The workspace `game/` with every crate empty from the first day, its checks and its tools.
+**Under way. What is open:**
+- The heads of the contracts `ports` and `paint`, and the bodies of `facts`, `ports` and `paint` (section 3).
 - The recorder in the old game, on the tag `last-godot`, and the runner that compares the new game with what was recorded (section 8).
-- The table of all the old suites, the captures and the bake of the drawn pictures without Godot, which wait for no part.
+- The table of all the old suites and the captures, which wait for no part.
 - The named tasks of section 3, among them the old page's own line of seconds, which step 1 is measured against, and the list of moments the recorded walks have to meet.
 
 **Done when** (section 3, "Stage 0 ends when"):
