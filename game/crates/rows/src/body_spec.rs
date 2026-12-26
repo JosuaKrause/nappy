@@ -437,7 +437,7 @@ impl BodySpec {
     /// The same body solid in `pieces` only, inside its own shape and nowhere else.
     pub fn in_pieces(&self, pieces: &[BodyPiece]) -> Self {
         let mut next = self.clone();
-        next.pieces = pieces.to_vec();
+        next.declared = pieces.to_vec();
         next.made()
     }
 

@@ -216,7 +216,7 @@ impl event_def::Look {
 }
 
 /// Every look, in the order of the enum: what a name is looked up in.
-const LOOKS: [event_def::Look; 62] = [
+pub const LOOKS: [event_def::Look; 62] = [
     event_def::Look::None,
     event_def::Look::Cat,
     event_def::Look::Mouse,
