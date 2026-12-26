@@ -135,13 +135,17 @@ pub trait Dressing {
     /// The alley tiles where a pile of sacks lies on this day, which some rows are drawn to: the root hands them to the
     /// judge of a dawn ([`crate::JudgeAsk::sack_piles`]).
     fn alley_piles(&self, city: facts::CityNow<'_>, day: u32) -> Vec<Cell>;
-    /// Everything laid out: sacks, litter, fixtures. The picture's name and where it stands.
+    /// The day's litter and then its garbage, each as the picture's name and where it lies; nothing before the day is
+    /// laid. **What is built into the sidewalks is not in it**: trees, lamps and the rest are asked of
+    /// `facts::CityMap::fixtures()`.
     fn laid(&self) -> &[(&'static str, Vec2)];
     /// The heaps where `what` will stand are moved aside, and from now on nothing is laid there. A heap that is solid
     /// is written on `today` where it went and off it where it was, at once. The root calls it from
     /// [`crate::HoldsGround::make_way_for`], for every plan laid after dawn or moved and every thing that comes without
     /// one. `plans` is the day's list as it stands: a plan that is spent keeps no ground any more, and dawn's plans are
-    /// the first of the list, in the order the day was laid with.
+    /// the first of the list, in the order the day was laid with. **As a day begins and before its first plan is made,
+    /// the root has yesterday's heaps taken away** (`city-dressing`'s `begin_the_day()`), which know yesterday's list
+    /// only: from then until the day is laid, a plan told here moves nothing.
     fn make_way_for(
         &mut self,
         what: WhatComesToStand<'_>,

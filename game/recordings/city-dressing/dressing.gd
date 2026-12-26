@@ -1,6 +1,6 @@
 extends RefCounted
 ## What the old game lays on a made city, one line for each answer. A place is the bytes of its two 32-bit parts in
-## hex. **`game/crates/city-dressing/src/tests.rs` writes the same lines** from what it was asked, so a line that
+## hex. **The tests of `game/crates/city-dressing/` write the same lines** from what it was asked, so a line that
 ## differs says what and where; a long list is told by its length and the hash of its text.
 
 ## The city of the facts' recordings and two more: the last has streets and blocks of other sizes.

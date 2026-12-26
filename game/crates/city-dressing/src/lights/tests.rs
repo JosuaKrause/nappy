@@ -50,3 +50,24 @@ fn a_light_answers_as_the_old_games_did() {
     assert!(theirs.len() == 60);
     same(&ours, &theirs);
 }
+
+/// Over many rooms the first change comes within six minutes and every later one two to six after the one before.
+#[test]
+fn the_waits_between_two_changes_are_two_to_six_minutes() {
+    let (mut least, mut most, mut latest_first) = (f64::INFINITY, 0.0_f64, 0.0_f64);
+    for seed in 0..60 {
+        let turns = LightTurns::new(seed);
+        let changes: Vec<f64> = (1..=1500)
+            .map(f64::from)
+            .filter(|&at| turns.until(at) > turns.until(at - 1.0))
+            .collect();
+        latest_first = latest_first.max(changes[0]);
+        for pair in changes.windows(2) {
+            least = least.min(pair[1] - pair[0]);
+            most = most.max(pair[1] - pair[0]);
+        }
+    }
+    assert!((119.0..135.0).contains(&least), "{least}");
+    assert!((345.0..=361.0).contains(&most), "{most}");
+    assert!((330.0..=361.0).contains(&latest_first), "{latest_first}");
+}

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Asks the old game what the crate `city-dressing` is held to and writes its answers down. `ask.sh` beside it runs
-## this and says how. The words after `--`: the folder the files go to, and `--no-save`.
+## this and says how. The words after `--`: which set (`small` or `large`), the folder its files go to, and `--no-save`.
 
 
 func _initialize() -> void:
@@ -15,10 +15,12 @@ func _ask() -> void:
 		quit(1)
 		return
 	# Loaded here and not above: the game's own classes name its autoloads, which are not there before.
-	var script := load("res://game/recordings/city-dressing/dressing.gd") as GDScript
+	var words := OS.get_cmdline_user_args()
+	var file_name: String = {"small": "dressing", "large": "large"}[words[0]]
+	var script := load("res://game/recordings/city-dressing/%s.gd" % file_name) as GDScript
 	if script == null or not script.can_instantiate():
 		quit(1)
 		return
 	var subject: RefCounted = script.new()
-	subject.call("record", OS.get_cmdline_user_args()[0])
+	subject.call("record", words[1])
 	quit()
