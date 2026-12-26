@@ -2487,6 +2487,7 @@ assert_write_guard "tools/prune-merged.sh, deletes the remote branch -> deny" de
     'tools/prune-merged.sh mybranch'
 assert_write_guard "./tools/land-prs.sh, merges the PR -> deny" deny './tools/land-prs.sh 391'
 assert_write_guard "tools/update-pr.sh, commits and pushes -> deny" deny 'tools/update-pr.sh 391'
+assert_write_guard "tools/request-ci.sh, labels the PR -> deny" deny 'tools/request-ci.sh --again 391'
 assert_write_guard "a mention (an echo naming gh pr merge) -> deny, same call as git-grep-guard's" deny \
     'echo "remember to run gh pr merge 391 after review"'
 assert_write_guard "a mention inside a commit message -> deny" deny \
@@ -2579,6 +2580,10 @@ assert_write_guard "tools/release.sh with no push argument is a dry run -> allow
     'tools/release.sh patch'
 assert_write_guard "tools/land-prs.sh --dry-run -> allow, no GitHub write happens" allow \
     'tools/land-prs.sh --dry-run'
+assert_write_guard "tools/request-ci.sh --dry-run -> allow, no GitHub write happens" allow \
+    'tools/request-ci.sh --dry-run 391'
+assert_write_guard "tools/request-ci.sh wrapped in the coder's identity -> allow" allow \
+    'uv run python tools/agent-identity.py run claude-coder -- tools/request-ci.sh 391'
 assert_write_guard "tools/await-merge.sh only reads GitHub -> allow bare" allow \
     'tools/await-merge.sh 391'
 assert_write_guard "tools/await-merge.sh --estimate-only -> allow" allow \
