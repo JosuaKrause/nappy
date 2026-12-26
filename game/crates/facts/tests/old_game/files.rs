@@ -14,6 +14,7 @@ const UNEVEN: [(&str, &str); 3] = [
 ];
 
 /// A city the old game made, read from its file.
+#[derive(Clone)]
 pub struct MadeCity {
     pub seed: i64,
     pub lattice: StreetLattice,

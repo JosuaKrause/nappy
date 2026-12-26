@@ -3,7 +3,8 @@
 
 use super::drawn::{game_lattice, houses, streets};
 use super::*;
-use base::Vec2;
+use crate::map::marks_and_lights::ChalkMarks;
+use base::{BlockCause, Vec2};
 
 const A: Cell = Cell::new(0, 0);
 const B: Cell = Cell::new(1, 0);
@@ -720,4 +721,44 @@ fn a_tile_in_any_of_the_walled_alleys_is_in_one() {
     let alleys = [CellRect::new(4, 4, 2, 8), CellRect::new(20, 4, 2, 8)];
     assert!(now.is_in_walled_alley(Cell::new(20, 4), &alleys));
     assert!(!now.is_in_walled_alley(Cell::new(20, 4), &[]));
+}
+
+/// A court's passage opens onto the street alone, so a mark stands at that end. Once the court is taken and is no
+/// courtyard any more, the passage's inner end opens onto walked ground too and has a mark, while the marks of the city
+/// as laid stay what they were.
+#[test]
+fn the_chalk_marks_follow_the_ground_a_dawn_repaints() {
+    let lot = game_lattice().block_rect(A);
+    let passage = CellRect::at(lot.position + Cell::new(3, 0), Cell::new(1, 4));
+    let court = CellRect::at(lot.position + Cell::new(2, 4), Cell::new(5, 4));
+    let map = three_parks_and(|draft| {
+        carved(draft, A, BlockPurpose::Courtyard, |layout| {
+            layout.carve_open_ground(court);
+            layout.carve_passage(passage);
+        });
+        draft.fill_rect(lot, TileType::Building);
+        draft.fill_rect(court, TileType::Courtyard);
+        draft.fill_rect(passage, TileType::Alley);
+        let taken = BlockPlan::of(BlockPurpose::Courtyard);
+        draft.plan_block(
+            A,
+            taken.then(BlockPurpose::Requisitioned, 4, BlockCause::Scheduled),
+        );
+    });
+    let marks_on = |day: i64| {
+        let mut state = CityState::new();
+        state.begin_day(map.plans_by_block(), day, &mut RunTrace::new());
+        let mut today = Today::new(&map);
+        today.repaint(&map, &state, &wishes(&[], 1, None), &mut RunTrace::new());
+        let now = CityNow {
+            map: &map,
+            today: &today,
+        };
+        ChalkMarks::of(now).tiles().to_vec()
+    };
+    let at_the_street = passage.position + Cell::DOWN;
+    let at_the_court = passage.position + Cell::new(0, 2);
+    assert_eq!(marks_on(1), [at_the_street]);
+    assert_eq!(marks_on(4), [at_the_street, at_the_court]);
+    assert_eq!(map.chalk_marks().tiles(), [at_the_street]);
 }
