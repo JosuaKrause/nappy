@@ -12,8 +12,8 @@ and pushed by hash, so no worktree is touched. Nothing else is in it, and the to
   with `tools/land-prs.sh`.
 - **Nothing ready is held back longer than the run under way.** What is approved while a rollup's tests run
   goes into the next one, made as soon as that run has ended; nobody waits for one more to become ready.
-- **Only the session that may merge makes one**, since `make` turns auto-merge on ("Merging"). Any other
-  opens it with `--open-only`.
+- **Only the session that may merge makes and lands one** ("Merging"). A pull request that must be revertible
+  alone stays out of one ("What `main` keeps").
 
 ## What goes in
 
@@ -30,14 +30,22 @@ go into any rollup and be left out of one, with nothing taken back.
 ## The approval and the tests
 
 The tests are asked for when the rollup is opened, so that they run while the reviewer checks it
-(**pr-review**, "A rollup is checked, not reviewed again"). Auto-merge waits for both. A part whose
-description is edited meanwhile makes the check fail: `check --text <file>` writes the description its parts
-give now, and `gh pr edit <rollup> --body-file <file>`, wrapped, puts it on without a new run. A part that
-gets a new commit needs the rollup made anew.
+(**pr-review**, "A rollup is checked, not reviewed again"). **When the check says no**, the reviewer asks for
+changes and nothing merges. Where only the description differs, because a part's was edited or a part was
+approved again, `check --text <file>` writes the one its parts give now, and `gh pr edit <rollup> --body-file
+<file>`, wrapped, puts it on without a new run. Anything else, a new commit on a part among it, needs the
+rollup made anew with `--instead-of`; the run that was asked for is lost.
+
+**A part can be taken back until the merge**: the player closes it, a reviewer asks for changes, somebody
+pushes to it. So auto-merge is on only while `land` runs. It checks the rollup once more, turns auto-merge
+on, and looks at the parts every 20 seconds until the merge; when one is no longer fit, or the wait ends
+without a merge, it turns auto-merge off and says why. **Two gaps are left**: GitHub can merge in the up to
+20 seconds between two looks, and a `land` that is killed outright leaves auto-merge on with nobody looking.
+`finish` names a part that was closed before the merge and is in `main` all the same.
 
 ## A red run
 
-1. **The machine's failure**: `tools/request-ci.sh --again <rollup>`.
+1. **The machine's failure**: `tools/request-ci.sh --again <rollup>`, wrapped, then `land` again.
 2. **A real one is looked for on one's own machine, with the failed suites alone**, never with a run at
    GitHub for each part. The rollup's own history is one merge for each part, so git halves them, in a
    checkout of the rollup's head (`tools/agent-setup.sh --detach <head> <name>`):
@@ -63,7 +71,12 @@ release notes give each part its own line. GitHub takes 65536 characters; where 
 together, the longest are cut and say so, and the whole text stays on the part's pull request.
 
 **A fault found in `main` later** is traced past that one commit through the rollup's branch, which GitHub
-keeps: `git fetch origin refs/pull/<rollup>/head`, then the bisection above.
+keeps: `git fetch origin refs/pull/<rollup>/head`, then the bisection above. `git blame` names the rollup alone.
+
+**A part is not reverted alone by `git revert`**, which takes the whole rollup back. It is taken out through its
+merge on that branch, on a new branch from `main` and in a pull request of its own:
+`git diff <merge>^1 <merge> | git apply -R --3way --index`. What later parts or commits built on it conflicts there
+and is resolved by hand.
 
 ## After the merge
 

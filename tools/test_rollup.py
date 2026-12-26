@@ -14,12 +14,15 @@ import io
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
 import textwrap
+import time
 import unittest
-from collections.abc import Sequence
+from collections.abc import Callable, Generator, Sequence
+from functools import partial
 from pathlib import Path
 from typing import Any
 from unittest import mock
@@ -57,6 +60,9 @@ class FakeShell(rollup.Shell):
         self.writes: list[tuple[str, list[str]]] = []
         self.tools: list[tuple[str, list[str]]] = []
         self.failing: dict[tuple[str, int], str] = {}
+        # What happens at GitHub between one look of `land` and the next, and how its wait ends.
+        self.meanwhile: list[Callable[[], None]] = []
+        self.waited = rollup.Done(0, "merged\n")
 
     def run(self, args: Sequence[str], stdin: str | None = None, env: dict[str, str] | None = None) -> rollup.Done:
         args = list(args)
@@ -68,14 +74,44 @@ class FakeShell(rollup.Shell):
             if command[:3] == ["gh", "pr", "create"]:
                 return self.create(command, stdin or "")
             if command[:3] == ["gh", "pr", "close"]:
-                self.pulls[int(command[3])]["state"] = "closed"
+                self.pulls[int(command[3])].update(state="closed", closed_at="2026-01-03")
                 return rollup.Done(0, "")
+            if command[:3] == ["gh", "pr", "merge"] and command[-1] == "--disable-auto":
+                self.pulls[int(command[3])]["auto_merge"] = None
+                return rollup.Done(0, "")
+            if command[0].endswith("land-prs.sh"):
+                self.pulls[int(command[1])]["auto_merge"] = {"merge_method": "squash"}
             return self.tool(command)
+        if args[:3] == ["gh", "api", "graphql"]:
+            return self.look(args[4])
         if args[:2] == ["gh", "api"]:
             return self.read(args[2])
         if args[0] == "git":
             return super().run(args, stdin, env)
         return self.tool(args[1:] if args[0] == sys.executable else args)
+
+    def beside(self, args: Sequence[str], every: float) -> Generator[rollup.Done | None]:
+        self.tools.append((Path(args[0]).name, list(args[1:])))
+        yield None
+        for happens in self.meanwhile:
+            happens()
+            yield None
+        yield self.waited
+
+    def look(self, query: str) -> rollup.Done:
+        found = {}
+        for number in map(int, re.findall(r"p(\d+):pullRequest", query)):
+            pull = self.pulls[number]
+            last = self.reviews.get(number, [{"state": ""}])[-1]["state"]
+            found[f"p{number}"] = {
+                "state": "MERGED" if pull["merged"] else pull["state"].upper(),
+                "isDraft": pull["draft"],
+                "baseRefName": pull["base"]["ref"],
+                "headRefOid": pull["head"]["sha"],
+                "reviewDecision": last,
+                "autoMergeRequest": pull["auto_merge"],
+            }
+        return rollup.Done(0, json.dumps({"data": {"repository": found}}))
 
     def tool(self, command: list[str]) -> rollup.Done:
         name = Path(command[0]).name
@@ -113,6 +149,7 @@ class FakeShell(rollup.Shell):
             "auto_merge": None,
             "labels": labels,
             "merge_commit_sha": None,
+            "closed_at": None,
             **fields,
         }
 
@@ -189,12 +226,12 @@ class RollupTests(unittest.TestCase):
         tree = git(self.repo, "rev-parse", f"{pull['head']['sha']}^{{tree}}")
         squash = git(self.repo, "commit-tree", tree, "-p", self.main, "-m", f"{pull['title']} (#{number})")
         git(self.repo, "push", "-q", "origin", f"{squash}:refs/heads/main")
-        pull.update(state="closed", merged=True, merge_commit_sha=squash)
+        pull.update(state="closed", merged=True, merge_commit_sha=squash, closed_at="2026-01-02")
         self.shell.writes.clear()
 
     # ----------------------------------------------------------------------------------------- make ---
 
-    def test_a_rollup_is_main_and_one_merge_for_each_part_and_is_landed_once(self) -> None:
+    def test_a_rollup_is_main_and_one_merge_for_each_part_and_is_tested_once(self) -> None:
         code, said = self.make("11", "12")
         self.assertEqual(code, 0, said)
         made = self.shell.pulls[13]
@@ -208,15 +245,16 @@ class RollupTests(unittest.TestCase):
         self.assertEqual(self.rows(13), [11, 12])
         self.assertIn("# [game] Part 11 (#11)\n\nWhat 11 does.", made["body"])
         landing = [name for name, args in self.shell.tools if args == ["13"]]
-        self.assertEqual(landing, ["land-prs.sh", "request-ci.sh"])
+        self.assertEqual(landing, ["request-ci.sh"])
+        self.assertIsNone(made["auto_merge"])
         self.assertEqual({role for role, _command in self.shell.writes}, {ROLE})
         self.assertEqual(git(self.repo, "for-each-ref", "refs/rollup"), "")
 
-    def test_open_only_neither_lands_it_nor_asks_for_its_tests(self) -> None:
+    def test_open_only_asks_for_no_tests(self) -> None:
         code, said = self.make("--open-only", "11", "12")
         self.assertEqual(code, 0, said)
         self.assertIn(13, self.shell.pulls)
-        self.assertFalse({"land-prs.sh", "request-ci.sh"} & {name for name, _args in self.shell.tools})
+        self.assertNotIn("request-ci.sh", {name for name, _args in self.shell.tools})
 
     def test_a_dry_run_and_a_run_with_no_role_write_nothing(self) -> None:
         with mock.patch.dict(os.environ):
@@ -306,6 +344,18 @@ class RollupTests(unittest.TestCase):
         self.assertIn("#14: [game] Part 14", said)
         self.assertNotIn("#12: [game] Part 12", said.split("is the first")[-1])
 
+    def test_a_part_is_taken_back_out_of_main_through_its_merge(self) -> None:
+        self.make("11", "12")
+        head = self.shell.pulls[13]["head"]["sha"]
+        self.land(13)
+        git(self.repo, "fetch", "-q", "origin", "main")
+        git(self.repo, "checkout", "-q", "--detach", "origin/main")
+        reverse = f"git diff {head}^1^1 {head}^1 | git apply -R --3way --index"
+        subprocess.run(["sh", "-c", reverse], cwd=self.repo, check=True, capture_output=True)
+        self.assertEqual((self.repo / "shared.txt").read_text(), self.shared(19, "twelve"))
+        self.assertFalse((self.repo / "src/a.gd").exists())
+        self.assertTrue((self.repo / "src/b.gd").exists())
+
     def test_only_an_open_rollup_is_replaced(self) -> None:
         code, said = self.make("--instead-of", "11", "11", "12")
         self.assertEqual(code, 1)
@@ -343,6 +393,20 @@ class RollupTests(unittest.TestCase):
         code, said = self.call("check", "13")
         self.assertEqual(code, 1)
         self.assertIn("holds something git's own merge", said)
+
+    def test_a_merge_that_resolves_a_conflict_is_found(self) -> None:
+        self.make("11", "12")
+        other = self.part(17, {"shared.txt": self.shared(0, "not eleven")})
+        head = self.shell.pulls[13]["head"]["sha"]
+        self.rollup_becomes(f"{head}^{{tree}}", head, other, subject="resolved by hand")
+        self.assertIn("resolves a conflict in shared.txt", self.call("check", "13")[1])
+
+    def test_a_rollup_pointed_at_another_branch_is_found(self) -> None:
+        self.make("11", "12")
+        self.shell.pulls[13]["base"] = {"ref": "other"}
+        code, said = self.call("check", "13")
+        self.assertEqual(code, 1)
+        self.assertIn("it goes into other and not into main", said)
 
     def test_a_part_the_table_does_not_name_is_found(self) -> None:
         self.make("11", "12")
@@ -382,7 +446,192 @@ class RollupTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("nobody approves their own work", said)
 
+    def test_a_part_make_would_refuse_by_now_is_found(self) -> None:
+        self.make("11", "12")
+        for change, reason in self.taken_back():
+            with self.subTest(reason=reason):
+                before = dict(self.shell.pulls[11])
+                self.shell.pulls[11].update(change)
+                code, said = self.call("check", "13")
+                self.assertEqual(code, 1, said)
+                self.assertIn(f"- #11: {reason}", said)
+                self.shell.pulls[11] = before
+        self.assertEqual(self.call("check", "13")[0], 0)
+
+    def taken_back(self) -> list[tuple[dict[str, Any], str]]:
+        return [
+            ({"state": "closed"}, "it is closed"),
+            ({"draft": True}, "it is a draft"),
+            ({"base": {"ref": "other"}}, "it goes into other and not into main"),
+            ({"auto_merge": {"merge_method": "squash"}}, "its own auto-merge is on"),
+            ({"state": "closed", "merged": True}, "it is merged already"),
+        ]
+
+    def test_a_merged_rollup_whose_parts_are_closed_still_compares(self) -> None:
+        self.make("11", "12")
+        self.land(13)
+        self.finish("13")
+        code, said = self.call("check", "13")
+        self.assertEqual(code, 0, said)
+
+    def test_a_part_that_fails_a_check_alone_is_found_though_the_rollup_would_pass(self) -> None:
+        self.make("11", "12")
+        self.shell.failing["ci_code_pr_queue.py", 12] = "no queue item"
+        code, said = self.call("check", "13")
+        self.assertEqual(code, 1)
+        self.assertIn("- #12: tools/ci_code_pr_queue.py: no queue item", said)
+
+    # ----------------------------------------------------------------------------------------- land ---
+
+    def approved(self) -> None:
+        """The rollup #13 of #11 and #12, approved by its reviewer."""
+        self.make("11", "12")
+        self.shell.review(13)
+        self.shell.tools.clear()
+        self.shell.writes.clear()
+
+    def landing(self) -> tuple[int, str]:
+        return self.call("land", "--role", ROLE, "13")
+
+    def test_landing_checks_turns_auto_merge_on_and_waits_for_the_merge(self) -> None:
+        self.approved()
+        self.shell.meanwhile = [lambda: None, lambda: self.land(13)]
+        code, said = self.landing()
+        self.assertEqual(code, 0, said)
+        names = [name for name, args in self.shell.tools if args == ["13"]]
+        self.assertEqual(names, ["land-prs.sh", "await-merge.sh"])
+        self.assertEqual(self.shell.writes, [], "nothing is turned off after the merge")
+
+    def test_landing_waits_for_the_approval_and_for_a_check_that_says_yes(self) -> None:
+        self.make("11", "12")
+        code, said = self.landing()
+        self.assertEqual(code, 1)
+        self.assertIn("no reviewer has approved it", said)
+        self.shell.review(13)
+        self.shell.pulls[11]["state"] = "closed"
+        self.assertEqual(self.landing()[0], 1)
+        self.shell.pulls[11].update(state="open", body="Another text.")
+        self.assertEqual(self.landing()[0], 1)
+        self.assertNotIn("land-prs.sh", {name for name, _args in self.shell.tools})
+
+    def test_a_part_taken_back_while_the_tests_run_turns_auto_merge_off(self) -> None:
+        self.approved()
+        moved = {"head": {"ref": "part-11", "sha": "d" * 40}}
+        changes = [
+            ({"state": "closed"}, "#11 was closed"),
+            ({"draft": True}, "#11 is a draft"),
+            ({"base": {"ref": "other"}}, "#11 goes into other"),
+            (moved, "#11's head is now ddddddddd"),
+        ]
+        for change, reason in changes:
+            with self.subTest(reason=reason):
+                before = dict(self.shell.pulls[11])
+                self.shell.meanwhile = [partial(self.shell.pulls[11].update, change)]
+                code, said = self.landing()
+                self.assertEqual(code, 1, said)
+                self.assertIn(f"stopped: {reason}", said)
+                self.assertIn("auto-merge is off", said)
+                self.assertIsNone(self.shell.pulls[13]["auto_merge"])
+                self.shell.pulls[11] = before
+        made = self.shell.pulls[13]["head"]
+        self.shell.meanwhile = [partial(self.shell.pulls[13].update, moved)]
+        self.assertIn("stopped: #13 has another head", self.landing()[1])
+        self.shell.pulls[13]["head"] = made
+        self.shell.meanwhile = [lambda: self.shell.review(12, "CHANGES_REQUESTED")]
+        self.assertIn("stopped: #12 is no longer approved", self.landing()[1])
+        self.assertIsNone(self.shell.pulls[13]["auto_merge"])
+
+    def test_auto_merge_is_off_when_the_wait_ends_or_is_ended_without_a_merge(self) -> None:
+        self.approved()
+        self.shell.waited = rollup.Done(1, "failed #13 red check: test\n")
+        code, said = self.landing()
+        self.assertEqual(code, 1)
+        self.assertIn("red check", said)
+        self.assertIsNone(self.shell.pulls[13]["auto_merge"])
+
+        def told_to_end() -> None:
+            os.kill(os.getpid(), signal.SIGTERM)
+            time.sleep(1)
+
+        self.shell.meanwhile = [told_to_end]
+        code, said = self.landing()
+        self.assertEqual(code, 1)
+        self.assertIn("stopped: this was told to end", said)
+        self.assertIsNone(self.shell.pulls[13]["auto_merge"])
+
+    def test_looks_that_cannot_be_read_stop_it_too(self) -> None:
+        self.approved()
+        self.shell.meanwhile = [lambda: None] * 5
+        real, looks = self.shell.look, iter([True, *[False] * 3, True])
+        with mock.patch.object(self.shell, "look", lambda q: real(q) if next(looks) else rollup.Done(0, "no")):
+            code, said = self.landing()
+        self.assertEqual(code, 1)
+        self.assertIn("stopped: the parts could not be looked at", said)
+        self.assertIsNone(self.shell.pulls[13]["auto_merge"])
+
+    def test_a_command_beside_is_ended_with_what_it_started(self) -> None:
+        shell = rollup.Shell(self.repo)
+        self.assertEqual(list(shell.beside(["sh", "-c", "echo done; exit 3"], 5)), [None, rollup.Done(3, "done\n")])
+        started = time.monotonic()
+        waiting = shell.beside(["sh", "-c", "sleep 30; true"], 0.1)
+        self.assertEqual([next(waiting), next(waiting)], [None, None])
+        waiting.close()
+        self.assertLess(time.monotonic() - started, 10)
+
     # --------------------------------------------------------------------------------------- finish ---
+
+    def test_finish_leaves_a_part_whose_head_is_not_in_what_merged(self) -> None:
+        self.make("11", "12")
+        head = self.shell.pulls[13]["head"]["sha"]
+        alone = git(self.repo, "rev-parse", f"{head}^1")
+        git(self.repo, "push", "-q", "-f", "origin", f"{alone}:refs/pull/13/head")
+        self.shell.pulls[13]["head"]["sha"] = alone
+        self.land(13)
+        code, said = self.finish("13")
+        self.assertEqual(code, 1)
+        self.assertIn("left as it is: #12:", said)
+        self.assertIn("is not in the rollup's branch", said)
+        self.assertEqual(self.shell.pulls[12]["state"], "open")
+        self.assertIn(("prune-merged.sh", ["--in-rollup", "13", "part-11"]), self.shell.tools)
+
+    def test_finish_leaves_a_part_that_merged_by_itself(self) -> None:
+        self.make("11", "12")
+        self.land(13)
+        self.shell.pulls[12].update(state="closed", merged=True, closed_at="2026-01-03")
+        code, said = self.finish("13")
+        self.assertEqual(code, 1)
+        self.assertIn("left as it is: #12: it merged by itself", said)
+
+    def test_finish_does_nothing_while_main_does_not_hold_the_commit(self) -> None:
+        self.make("11", "12")
+        self.land(13)
+        self.shell.pulls[13]["merge_commit_sha"] = self.shell.pulls[13]["head"]["sha"]
+        code, said = self.finish("13")
+        self.assertEqual(code, 1)
+        self.assertIn("is not in main", said)
+        self.assertEqual(self.closings(), {})
+
+    def test_finish_leaves_a_part_whose_approval_is_gone(self) -> None:
+        self.make("11", "12")
+        self.land(13)
+        self.shell.review(12, "CHANGES_REQUESTED")
+        code, said = self.finish("13")
+        self.assertEqual(code, 1)
+        self.assertIn(f"left as it is: #12: {REVIEWER} asks for changes", said)
+        self.assertEqual(self.shell.pulls[12]["state"], "open")
+        self.assertIn(("prune-merged.sh", ["--in-rollup", "13", "part-11"]), self.shell.tools)
+
+    def test_finish_names_a_part_closed_before_the_merge_and_a_text_that_is_another(self) -> None:
+        self.make("11", "12")
+        self.land(13)
+        self.assertNotIn("note:", self.call("finish", "--dry-run", "13")[1])
+        self.shell.pulls[12].update(state="closed", closed_at="2026-01-01")
+        self.shell.pulls[13]["body"] += "\n\nAdded later."
+        code, said = self.finish("13")
+        self.assertEqual(code, 1)
+        self.assertIn("left as it is: #12: it was closed before #13 merged", said)
+        self.assertIn("note: the description of #13", said)
+        self.assertIn(("prune-merged.sh", ["--in-rollup", "13", "part-11"]), self.shell.tools)
 
     def test_finish_closes_each_part_and_hands_its_branch_to_the_pruning_tool(self) -> None:
         self.make("11", "12")
@@ -417,7 +666,7 @@ class RollupTests(unittest.TestCase):
     def test_finish_retires_parts_closed_by_hand_and_a_dry_run_only_says_so(self) -> None:
         self.make("11", "12")
         self.land(13)
-        self.shell.pulls[11]["state"] = "closed"
+        self.shell.pulls[11].update(state="closed", closed_at="2026-01-03")
         code, said = self.call("finish", "--dry-run", "13")
         self.assertEqual(code, 0, said)
         self.assertIn("would close #12 and retire part-12", said)
@@ -449,6 +698,7 @@ class TextTests(unittest.TestCase):
             auto_merge=False,
             labels=frozenset(),
             merge_commit="",
+            closed_at="",
         )
         return rollup.Part(pull, "https://x", frozenset())
 

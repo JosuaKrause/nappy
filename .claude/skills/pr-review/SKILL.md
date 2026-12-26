@@ -331,13 +331,15 @@ still follows **committing**'s permission rule.
 **A rollup brings pull requests that were each reviewed into `main` together** (**committing**, "Merging"), so
 its review asks one thing: is it the sum of their approved heads and nothing else? The reviewer:
 
-1. Runs `uv run python tools/rollup.py check <rollup>`. It makes the same merges again and compares the
-   trees, asks GitHub whether each part is approved at the head that went in, holds the description to the
-   parts' own, and runs CI's checks of a pull request on each part alone.
+1. Runs `uv run python tools/rollup.py check <rollup>`, from a checkout of `main` and not of the rollup, whose
+   parts may change the check itself. It makes the same merges again and compares the trees, asks GitHub
+   whether each part is still open for `main` and approved at the head that went in, holds the description to
+   the parts' own, and runs CI's checks of a pull request on each part alone.
 2. Reads the files it lists as changed by more than one part, as they are merged: git joins two changes
    that make each other wrong without a word.
-3. Approves with what the check printed in the review, or asks for changes. The verdict names the head, as
-   every review's does.
+3. Approves with what the check printed in the review, or asks for changes. The review is posted with
+   `commit_id` set to the head the check printed, once that is seen to be the pull request's head still: a
+   review without one goes to the newest head, which nobody may have compared.
 
 **Three identities, none approving its own work**: the one that opened the rollup (`claude-coder`, or
 `claude-orchestrator` for docs alone) merges and never approves, `claude-reviewer` approves and has written

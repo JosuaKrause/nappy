@@ -225,10 +225,11 @@ what is ready waits no longer than the run under way. `references/rollups.md` sa
 run is dealt with and what `main` keeps; read it before the first rollup. The four steps:
 
 1. `uv run python tools/rollup.py make --role claude-coder <n> <n>...` (`claude-orchestrator` where every
-   part is docs-only) opens it, turns auto-merge on and asks for its tests. It names whom it leaves out.
+   part is docs-only) opens it and asks for its tests. It names whom it leaves out.
 2. A reviewer runs `uv run python tools/rollup.py check <rollup>` and approves it (**pr-review**, "A rollup is
    checked, not reviewed again").
-3. `tools/await-merge.sh <rollup>`, in the background, once the approval is in.
+3. `uv run python tools/rollup.py land --role <the same> <rollup>`, in the background, once the approval is
+   in: it turns auto-merge on, waits, and turns it off again when a part is taken back meanwhile.
 4. `uv run python tools/rollup.py finish --role <the same> <rollup>` closes the parts and retires them.
 
 **How a merge goes**, once the review is ready:
@@ -508,7 +509,9 @@ only.
 decided separately and are each true or false on their own, so each one gets a commit a reviewer
 can read by itself on the pull request. The commits are for the review and for the branch while it
 is open: `main` receives the squash, so nothing on `main` is reverted or bisected finer than a pull
-request, and an item that must be revertible alone is a pull request of its own.
+request, and nothing in a rollup finer than the rollup. An item that must be revertible alone is a pull
+request of its own that lands alone (`references/rollups.md`, "What `main` keeps", says how a part is taken
+back out all the same).
 
 **But a branch is yours, and a messy commit inside one is fine** (woolly-finch 2). `main`'s ruleset
 means nothing lands except through a pull request with the `test` check green on the merge result,

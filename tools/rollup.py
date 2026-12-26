@@ -2,10 +2,12 @@
 """Brings several approved pull requests into main together, with one run of the tests for all of them.
 
     make N N...   puts the approved head of each onto a branch from main, one merge after the other,
-                  opens one pull request for them (the rollup), turns its auto-merge on
-                  (tools/land-prs.sh) and asks GitHub for its tests once (tools/request-ci.sh)
+                  opens one pull request for them (the rollup) and asks GitHub for its tests once
+                  (tools/request-ci.sh)
     check R       makes the same merges again and compares, for the reviewer who approves the rollup:
                   it says whether the rollup is the sum of approved heads and nothing else
+    land R        once it is approved: checks again, turns auto-merge on (tools/land-prs.sh), waits for the
+                  merge (tools/await-merge.sh) and meanwhile looks at the parts every 20 seconds
     finish R      once the rollup has merged: closes each part with a line that says where it went,
                   closes the inbox notes the parts file, and retires their branches and worktrees
                   (tools/prune-merged.sh --in-rollup)
@@ -15,6 +17,13 @@ is approved by a reviewer at the head it has now, passes on its own the checks C
 a pull request's files, description and labels, and merges with main and with the parts before it without
 a conflict. Any other is left out and named with the reason, and nothing is ever resolved here. With
 fewer than two left nothing is made: a single one lands with tools/land-prs.sh.
+
+**A part that is taken back stays out of main.** Between the opening and the merge lies a whole run of the
+tests, and in that time a part can be closed, made a draft, pointed at another branch, pushed to or
+turned down. So auto-merge is never on without `land` looking: when a part is no longer fit it turns
+auto-merge off, stops and says which part and why. Two gaps are left. GitHub can merge in the up to 20
+seconds between two looks, which `finish` names afterwards; and a `land` that is killed outright leaves
+auto-merge on with nobody looking (one that is only ended turns it off first).
 
 **Nothing is checked out.** The merges are made as objects (`git merge-tree`) and pushed by their hash,
 so no worktree and no local branch is touched or made.
@@ -47,11 +56,14 @@ import argparse
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Generator, Iterator, Sequence
+from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import FrameType
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -76,6 +88,9 @@ CATEGORY = re.compile(r"^\[(game|tooling)\][ \t]+", re.IGNORECASE)
 # The lines of a description that a check of the pull request reads, kept when a description is cut.
 READ_LINE = re.compile(lib_ci.LIST_MARKER + r"(?:Filed from #\d|Dropped:|No queue item:)")
 SHOWN_FILES = 6
+# How often `land` looks at the parts while auto-merge is on, and how many looks in a row may fail to be read.
+LOOK_SECONDS = 20.0
+BLIND_LOOKS = 3
 
 
 @dataclass(frozen=True)
@@ -134,6 +149,32 @@ class Shell:
             raise RollupError(f"`{shown}` failed: {done.err.strip() or done.out.strip()}")
         return done.out
 
+    def beside(self, args: Sequence[str], every: float) -> Generator[Done | None]:
+        """Runs a command and yields None every so many seconds while it runs, first at once, then how it
+        ended. The command is ended when the caller stops asking."""
+        with subprocess.Popen(
+            list(args),
+            cwd=self.root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            start_new_session=True,
+        ) as process:
+            try:
+                yield None
+                while True:
+                    try:
+                        said, _nothing = process.communicate(timeout=every)
+                    except subprocess.TimeoutExpired:
+                        yield None
+                        continue
+                    yield Done(process.returncode, said)
+                    return
+            finally:
+                if process.poll() is None:
+                    # The whole group: a shell that sleeps ends only with its sleep.
+                    os.killpg(process.pid, signal.SIGTERM)
+
     def git(self, *args: str) -> str:
         return self.out(["git", *args]).strip()
 
@@ -156,10 +197,24 @@ class Pull:
     auto_merge: bool
     labels: frozenset[str]
     merge_commit: str
+    # When it was closed, merged or not, as GitHub writes a time; "" while it is open.
+    closed_at: str
 
     @property
     def text(self) -> str:
         return self.body.replace("\r\n", "\n").strip()
+
+
+@dataclass(frozen=True)
+class Look:
+    """What a look at a pull request between the check and the merge shows."""
+
+    state: str
+    draft: bool
+    base: str
+    head: str
+    approved: bool
+    auto_merge: bool
 
 
 @dataclass(frozen=True)
@@ -220,7 +275,31 @@ class GitHub:
             auto_merge=data.get("auto_merge") is not None,
             labels=frozenset(str(label["name"]) for label in data.get("labels") or []),
             merge_commit=str(data.get("merge_commit_sha") or ""),
+            closed_at=str(data.get("closed_at") or ""),
         )
+
+    def look(self, numbers: Sequence[int]) -> dict[int, Look]:
+        """All of them in one read, so that looking often costs little."""
+        owner, name = self.repo.split("/")
+        asked = "state isDraft baseRefName headRefOid reviewDecision autoMergeRequest{enabledAt}"
+        pulls = " ".join(f"p{number}:pullRequest(number:{number}){{{asked}}}" for number in numbers)
+        query = f'query{{repository(owner:"{owner}",name:"{name}"){{{pulls}}}}}'
+        said = self.shell.out(["gh", "api", "graphql", "-f", f"query={query}"])
+        try:
+            found = json.loads(said)["data"]["repository"]
+            return {
+                number: Look(
+                    state=str(found[f"p{number}"]["state"]),
+                    draft=bool(found[f"p{number}"]["isDraft"]),
+                    base=str(found[f"p{number}"]["baseRefName"]),
+                    head=str(found[f"p{number}"]["headRefOid"]),
+                    approved=found[f"p{number}"]["reviewDecision"] == "APPROVED",
+                    auto_merge=found[f"p{number}"]["autoMergeRequest"] is not None,
+                )
+                for number in numbers
+            }
+        except (ValueError, KeyError, TypeError) as error:
+            raise RollupError(f"GitHub's answer about the parts could not be read: {said[:200]}") from error
 
     def reviews(self, number: int) -> list[Review]:
         """Every review of the pull request, oldest first."""
@@ -513,7 +592,7 @@ def cmd_make(
         if old is not None:
             print(f"would close #{old.number}, which this takes the place of, and delete its branch")
         print(f"would open: {title}" + (f"  (labels: {', '.join(labels)})" if labels else ""))
-        print("would not land it (--open-only)" if open_only else "would turn on auto-merge and ask for its tests once")
+        print("would ask for no tests (--open-only)" if open_only else "would ask for its tests once")
         print(f"\n{body}\n\ndry run: nothing was written")
         return 0
     assert role is not None
@@ -533,18 +612,13 @@ def cmd_make(
     rollup = match.group(1)
     print(f"\nopened:   #{rollup} {title}")
     if not open_only:
-        # Auto-merge before the approval merges nothing: main's ruleset waits for the approval and for `test`.
-        for tool in ("land-prs.sh", "request-ci.sh"):
-            done = shell.run(shell.as_role(role, str(TOOLS / tool), rollup))
-            print("\n".join(f"  {line}" for line in done.out.strip().split("\n")))
-            if done.code != 0:
-                raise RollupError(f"#{rollup} is open, but tools/{tool} failed: {done.err.strip()}")
+        # Before the approval, so that the tests run beside the reviewer's check. Nothing merges by it.
+        done = shell.run(shell.as_role(role, str(TOOLS / "request-ci.sh"), rollup))
+        if show(done):
+            raise RollupError(f"#{rollup} is open, but its tests could not be asked for")
     print("\nnext:")
     print(f"  1. a reviewer runs `uv run python tools/rollup.py check {rollup}`, then approves #{rollup}")
-    if open_only:
-        print(f"  2. land it: tools/land-prs.sh {rollup}, wrapped as {role}, then tools/await-merge.sh {rollup}")
-    else:
-        print(f"  2. once it is approved: tools/await-merge.sh {rollup}, in the background")
+    print(f"  2. once it is approved, in the background: uv run python tools/rollup.py land --role {role} {rollup}")
     print(f"  3. once it has merged: uv run python tools/rollup.py finish --role {role} {rollup}")
     return 0
 
@@ -616,6 +690,8 @@ def cmd_check(shell: Shell, github: GitHub, number: int, text_file: Path | None)
         files = changed(shell, way.main, row.head)
         if pull.head != row.head:
             reason = f"its head is now {pull.head[:9]}, not the {row.head[:9]} that went in"
+        if not rollup.merged:
+            reason = why_not(pull) or reason
         if not reason:
             reason = "; ".join(failed_checks(shell, github.repo, way.main, pull, files))
         print(f"- #{row.number} at {row.head}: {reason or f'approved there, {review}'}")
@@ -648,6 +724,114 @@ def cmd_check(shell: Shell, github: GitHub, number: int, text_file: Path | None)
     return 0
 
 
+# ---------------------------------------------------------------------------------------------- land ---
+
+
+def unfit(github: GitHub, rollup: Pull, heads: dict[int, str]) -> str:
+    """What has changed since the check so that the rollup must not merge; "" when nothing has."""
+    seen = github.look([rollup.number, *heads])
+    if seen[rollup.number].state == "MERGED":
+        return ""
+    if seen[rollup.number].head != rollup.head:
+        return f"#{rollup.number} has another head than the one that was checked"
+    for number, head in heads.items():
+        part = seen[number]
+        if part.state != "OPEN":
+            return f"#{number} was {part.state.lower()}"
+        if part.draft:
+            return f"#{number} is a draft"
+        if part.base != BASE:
+            return f"#{number} goes into {part.base} and not into {BASE}"
+        if part.head != head:
+            return f"#{number}'s head is now {part.head[:9]}, not the {head[:9]} that went in"
+        if not part.approved:
+            return f"#{number} is no longer approved"
+    return ""
+
+
+def turned_off(shell: Shell, github: GitHub, role: str, number: int) -> bool:
+    """Turns the rollup's auto-merge off and says how it stands; False when GitHub had merged it by then."""
+    shell.run(shell.as_role(role, "gh", "pr", "merge", str(number), "-R", github.repo, "--disable-auto"))
+    try:
+        now = github.look([number])[number]
+    except RollupError:
+        now = None
+    if now is not None and now.state == "MERGED":
+        print(f"#{number} had MERGED by then")
+        return False
+    if now is not None and not now.auto_merge:
+        print(f"#{number}'s auto-merge is off: land it again, or make it anew (--instead-of {number})")
+    else:
+        print(f"#{number}'s auto-merge could NOT be confirmed off: turn it off by hand, or it merges unwatched")
+    return True
+
+
+@contextmanager
+def ended_in_order() -> Iterator[None]:
+    """Being told to end is an exception while this holds, so that what has to be done at the end is done."""
+
+    def end(_signal: int, _frame: FrameType | None) -> None:
+        raise KeyboardInterrupt
+
+    kinds = (signal.SIGTERM, signal.SIGHUP)
+    before = [signal.signal(kind, end) for kind in kinds]
+    try:
+        yield
+    finally:
+        for kind, handler in zip(kinds, before, strict=True):
+            signal.signal(kind, handler)
+
+
+def cmd_land(shell: Shell, github: GitHub, number: int, *, role: str | None) -> int:
+    if role is None:
+        raise RollupError("this writes to GitHub: pass --role, the one the rollup was made with")
+    rollup = github.pull(number)
+    if rollup.state != "open":
+        raise RollupError(f"#{number} is not open")
+    reason = approval(rollup.head, rollup.author, github.reviews(number))[1]
+    if reason:
+        raise RollupError(f"#{number} cannot land: {reason}")
+    if cmd_check(shell, github, number, None) != 0:
+        return 1
+    heads = {row.number: row.head for row in lib_rollup.read_rows(rollup.body)}
+    merged = False
+    with ended_in_order():
+        try:
+            reason = unfit(github, rollup, heads)
+            if not reason and show(shell.run(shell.as_role(role, str(TOOLS / "land-prs.sh"), str(number)))):
+                reason = "it could not be landed"
+            if not reason:
+                merged, reason = watch(shell, github, rollup, heads)
+        except KeyboardInterrupt:
+            reason = "this was told to end"
+        finally:
+            if not merged:
+                merged = not turned_off(shell, github, role, number)
+    if reason:
+        print(f"stopped: {reason}")
+    return 0 if merged and not reason else 1
+
+
+def watch(shell: Shell, github: GitHub, rollup: Pull, heads: dict[int, str]) -> tuple[bool, str]:
+    """Waits for the merge and looks at the parts meanwhile: whether it merged, and why it must not."""
+    blind = 0
+    waiting = shell.beside([str(TOOLS / "await-merge.sh"), str(rollup.number)], LOOK_SECONDS)
+    with closing(waiting):
+        for done in waiting:
+            if done is not None:
+                failed = show(done)
+                return not failed, "the wait ended without a merge" if failed else ""
+            try:
+                reason = unfit(github, rollup, heads)
+                blind = 0
+            except RollupError as error:
+                blind += 1
+                reason = f"the parts could not be looked at: {error}" if blind >= BLIND_LOOKS else ""
+            if reason:
+                return False, reason
+    return False, "the wait ended without a result"
+
+
 # -------------------------------------------------------------------------------------------- finish ---
 
 
@@ -665,15 +849,19 @@ def cmd_finish(shell: Shell, github: GitHub, number: int, *, role: str | None, d
         raise RollupError(f"#{number}'s commit {rollup.merge_commit[:9]} is not in {BASE}")
     failed = False
     branches: list[str] = []
+    parts: list[Part] = []
     for row in rows:
         pull = github.pull(row.number)
-        reason = approval(row.head, pull.author, github.reviews(row.number))[1]
+        review, reason = approval(row.head, pull.author, github.reviews(row.number))
+        parts.append(Part(pull, review, frozenset()))
         if pull.merged:
             reason = "it merged by itself"
         elif pull.head != row.head:
             reason = f"its head {pull.head[:9]} is not the {row.head[:9]} that went in"
         elif not is_ancestor(shell, row.head, rollup.head):
             reason = f"its head {row.head[:9]} is not in the rollup's branch"
+        elif pull.state != "open" and pull.closed_at < rollup.closed_at:
+            reason = f"it was closed before #{number} merged, and is in {BASE} all the same: is it wanted there?"
         if reason:
             print(f"left as it is: #{row.number}: {reason}")
             failed = True
@@ -690,6 +878,8 @@ def cmd_finish(shell: Shell, github: GitHub, number: int, *, role: str | None, d
         shell.out(shell.as_role(role, "gh", "pr", "close", str(row.number), "-R", github.repo, "--comment", comment))
         print(f"closed: #{row.number}, in {BASE} with #{number}")
         branches.append(pull.branch)
+    if compose_body(parts, walk(shell, rollup.head).main) != rollup.text:
+        print(f"note: the description of #{number}, which {BASE} keeps, is not the one its parts give now")
     if inbox.filed_numbers(rollup.body)[0]:
         writer = "codex-coder" if role == "codex-coder" else "claude-orchestrator"
         close = [sys.executable, str(TOOLS / "inbox.py"), "--repo", github.repo, "close", "--pr", str(number)]
@@ -718,6 +908,7 @@ examples:
   uv run python tools/rollup.py make --dry-run 2889 2894 2780
   uv run python tools/rollup.py make --role claude-coder --about "sixteen directions and the basement" 2889 2780
   uv run python tools/rollup.py check 2904
+  uv run python tools/rollup.py land --role claude-coder 2904
   uv run python tools/rollup.py finish --role claude-coder 2904
   uv run python tools/rollup.py make --role claude-coder --instead-of 2904 2889 2780
 """
@@ -736,7 +927,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--repo", metavar="OWNER/NAME", help="default $GITHUB_REPOSITORY, or gh's own")
     commands = parser.add_subparsers(dest="command", required=True)
-    make = commands.add_parser("make", help="open a rollup of approved pull requests and land it", allow_abbrev=False)
+    make = commands.add_parser("make", help="open a rollup of approved pull requests", allow_abbrev=False)
     make.add_argument("numbers", metavar="N", type=number, nargs="+", help="the pull requests, in the order they go in")
     make.add_argument(
         "--about", metavar="TEXT", help="what the title says after `Rollup:` (default: the parts' titles)"
@@ -745,15 +936,18 @@ def build_parser() -> argparse.ArgumentParser:
     make.add_argument(
         "--open-only",
         action="store_true",
-        help="open it and stop: no auto-merge and no tests asked for",
+        help="open it and ask for no tests",
     )
     check = commands.add_parser("check", help="compare a rollup with its parts, for its reviewer", allow_abbrev=False)
     check.add_argument("number", metavar="R", type=number)
     check.add_argument("--text", metavar="FILE", type=Path, help="write the description its parts give now to FILE")
+    land = commands.add_parser("land", help="merge an approved rollup, watching its parts", allow_abbrev=False)
+    land.add_argument("number", metavar="R", type=number)
     finish = commands.add_parser("finish", help="close and retire the parts of a merged rollup", allow_abbrev=False)
     finish.add_argument("number", metavar="R", type=number)
     for writer in (make, finish):
         writer.add_argument("--dry-run", action="store_true", help="say what would be done and write nothing")
+    for writer in (make, land, finish):
         writer.add_argument(
             "--role", choices=ROLES, help="the identity every write goes out as (default $NAPPY_AGENT_ROLE)"
         )
@@ -773,6 +967,8 @@ def main(argv: list[str], shell: Shell | None = None) -> int:
         role = args.role or os.environ.get("NAPPY_AGENT_ROLE") or None
         if role is not None and role not in ROLES:
             raise RollupError(f"a rollup is made as {', '.join(ROLES)}, not as {role}")
+        if args.command == "land":
+            return cmd_land(shell, github, args.number, role=role)
         if args.command == "finish":
             return cmd_finish(shell, github, args.number, role=role, dry_run=args.dry_run)
         return cmd_make(
