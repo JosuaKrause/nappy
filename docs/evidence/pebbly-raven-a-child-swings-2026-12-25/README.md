@@ -41,6 +41,31 @@ clip is a second of the game. Taken at 17c96237a5f860e7a96c61f08ff2cc969fdb3625 
 | large | `--seed 30 --walk 0.5w1s0.4e` | `540,76,582,392` |
 | dusk | `--seed 23 --walk 1.3s0.6e --daylight 0.15` | `372,20,234,200` |
 
+**The empty seat.** `the-empty-seat-swings-out.clip.webp` is day 12, once the ground round the swings has been touched: the one who
+pushed gets up, then the one who swung, and the seat goes on without them. **Limits.** One city; she walks away, so that the seat
+leaves the picture before it hangs still, which `tests/test_park_swing.gd` holds. Watch the left seat and its shadow. Taken at
+a322e6f7ffc0c9114fb6e743f4d456c847b499f5 with
+`tools/record.sh -- --route mark,task,spawn:playground --seed 4242 --day 12 --invincible --after 34`, cut from second 19.6 for 2.2 at
+`200,180,460,480`.
+
+## What it costs
+
+Frame records of 34 seconds on day 4, of the last twenty of which these are the means, three runs a side by turns, on a desktop
+shared with other work (load 5 to 13). Main is a89b2f8049f0aa587641a124f22f8b4f9702d414, the branch the commit above.
+
+| | small playground: main | the branch | large one: main | the branch | the doorstep, no park in view: main | the branch |
+|---|---|---|---|---|---|---|
+| Scenery drawn anew a second | 11.2 | 25.3 | 24.3 | 40.1 | 4.9 | 4.9 |
+| The rest of the process step, where the clocks are asked, ms | 1.81 | 1.76 | 1.70 | 1.69 | 1.74 | 1.65 |
+| The engine's side of drawing (`draw`), ms | 0.55 | 0.55 | 0.30 | 0.31 | 0.54 | 0.55 |
+| The renderer (`render`), ms | 7.2 | 6.8 | 6.4 | 6.5 | 6.5 | 6.3 |
+| Draw calls | 98 | 98 | 83 | 87 | 88 | 88 |
+
+The differences in time are no larger than between two runs of one side. No phone was measured.
+
+    tools/run.sh --frame-record --after 34 --invincible --no-title --no-focus-pause --no-save --steady-camera --day 4 \
+        --seed 15 --spawn playground --walk 1.1w0.5s0.1e     # small; large: --seed 30 --walk 0.5w1s0.4e; doorstep: --seed 15 --walk 0.1s
+
 ## Make them again
 
 `tools/render-models.sh park-swings` renders and installs the game's pictures.

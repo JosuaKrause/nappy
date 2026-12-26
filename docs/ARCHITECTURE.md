@@ -279,6 +279,8 @@ src/
 	                      it; it steps away only when a cordon walks it out
 	park_person_look.gd   how one of them is drawn: the pictures of who they are and where each
 	                      lies, at rest, at play and, a child, on foot
+	park_swing.gd         the child on a playground's swing, who pushes it and the seat they move, as pictures
+	                      and as moments, and the empty seat swinging out (`ParkSwing`); pure
 	park_person_clock.gd  when one of them blinks, breathes, turns the head or changes how they
 	                      sit, stand or play; pure, told the time and nothing else
 	tree_pictures.gd      the pictures a tree is drawn as and the ground its trunk takes; the
