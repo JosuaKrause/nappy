@@ -253,6 +253,7 @@ pub struct CrowdSeen {
     pub is_shown: bool,
     /// The roll its coat, its walk and its make come from, all 64 bits: the upper ones say which car is a taxi.
     pub dress: i64,
+    /// The paint it rolled. A taxi's body is drawn in the taxis' yellow by its look, whatever this says.
     pub coat: Color,
     /// px it covered since it was set down, which its stride is read from: a walker's along the way it is drawn in, so
     /// less where it is pushed back; and what the last step covered of it, for a picture between two steps
