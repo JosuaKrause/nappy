@@ -310,10 +310,10 @@ pub type Map = std::collections::HashMap<u8, u8>;
 RUST
 unset CARGO_BUILD_RUSTFLAGS
 rm -r "$work/.cargo"
-caught "another part named for the tests alone" "cars is a part, and a part names contracts only" her Cargo.toml <<'TOML'
+caught "another part named for the tests alone" "crowd is a part, and a part names contracts only" her Cargo.toml <<'TOML'
 
 [dev-dependencies]
-cars.workspace = true
+crowd.workspace = true
 TOML
 caught "a warning of clippy's own" "FAILED: clippy" her src/lib.rs <<'RUST'
 
