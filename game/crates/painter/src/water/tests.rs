@@ -349,6 +349,47 @@ fn a_whole_number_of_every_wave_lies_along_the_picture() {
     }
 }
 
+#[test]
+fn each_wave_swings_as_one_of_its_length_does_on_deep_water() {
+    let gravity = |wave: usize| super::TURNS[wave] * super::TURNS[wave] / super::SHAPES[wave][2];
+    for (wave, [along, out, both, _]) in super::SHAPES.into_iter().enumerate() {
+        assert!(((along * along + out * out).sqrt() - both).abs() < 1e-8);
+        assert!((gravity(wave) - gravity(0)).abs() < 1e-4, "wave {wave}");
+    }
+}
+
+/// The heights and starts of `harbor_waves.gd` added up: all the waves stand on each other into one water.
+#[test]
+fn the_water_stands_as_high_as_the_old_games_and_starts_where_it_does() {
+    let high: f64 = super::SHAPES.iter().map(|wave| wave[3]).sum();
+    assert!((high - 7.878_292_663_6).abs() < 1e-9, "{high}");
+    let starts: f64 = super::PHASES.iter().sum();
+    assert!((starts - 88.954_547_032).abs() < 1e-9, "{starts}");
+}
+
+/// The shaders cannot ask Rust, so what both sides count by stands in each.
+#[test]
+fn the_waters_programs_count_as_the_painter_does() {
+    let common = include_str!("../shaders/water_common.glsl");
+    let says = |line: String| assert!(common.contains(&line), "{line}");
+    let waves = super::SHAPES.len();
+    says(format!("const float UP = {:?};", Harbor::UP));
+    says(format!("const int WAVES = {waves};"));
+    says("#define wave(i) numbers[2 + (i)]".to_owned());
+    says(format!("#define phase(i) numbers[{} + (i)].x", 2 + waves));
+    says(format!("#define turn(i) numbers[{} + (i)].y", 2 + waves));
+    let reads = [
+        ("waves", super::WAVES),
+        ("foam", super::FOAM),
+        ("picture", PICTURE),
+        ("mark", MARK),
+        ("noise", KEPT.len()),
+    ];
+    for (name, unit) in reads {
+        says(format!("#define {name} read{unit}"));
+    }
+}
+
 /// What a program reads and is not handed is nothing, so that only a picture would show it.
 #[test]
 fn every_program_of_the_water_is_handed_what_it_declares() {
