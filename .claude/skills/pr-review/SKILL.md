@@ -14,7 +14,7 @@ description: How every pull request is reviewed before it may merge — adversar
 - **A review thread is resolved only by whoever opened it.**
 - **Three *not ready* verdicts on one pull request mean the approach is rethought**; a verdict whose findings are all on wrong text describing code or tests does not count.
 - **A queue update is reviewed for faithfulness to the player's words, and merged first.**
-- **A rollup is checked to be the sum of approved heads and nothing else**; its parts are not reviewed again.
+- **A rollup is checked to be the sum of approved heads and nothing else**; its parts are not reviewed again, and a commit of its own is.
 
 **Every pull request goes through an adversarial review before it is ready to merge**
 (how-the-spent-park-was-rebuilt-against-the-players-words-and-the-review-rules-it). No exception for
@@ -336,7 +336,8 @@ its review asks one thing: is it the sum of their approved heads and nothing els
    whether each part is still open for `main` and approved at the head that went in, holds the description to
    the parts' own, and runs CI's checks of a pull request on each part alone.
 2. Reads the files it lists as changed by more than one part, as they are merged: git joins two changes
-   that make each other wrong without a word.
+   that make each other wrong without a word. Reviews each commit of the rollup's own that it lists, which
+   no part's review covers.
 3. Approves with what the check printed in the review, or asks for changes. The review is posted with
    `commit_id` set to the head the check printed, once that is seen to be the pull request's head still: a
    review without one goes to the newest head, which nobody may have compared.

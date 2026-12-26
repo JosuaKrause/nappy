@@ -3,7 +3,7 @@
 
     make N N...   puts the approved head of each onto a branch from main, one merge after the other,
                   opens one pull request for them (the rollup) and asks GitHub for its tests once
-                  (tools/request-ci.sh)
+                  (tools/request-ci.sh); `--with COMMIT` puts a commit of the rollup's own on top
     check R       makes the same merges again and compares, for the reviewer who approves the rollup:
                   it says whether the rollup is the sum of approved heads and nothing else
     land R        once it is approved: checks again, asks for the tests if its head has none, waits for
@@ -11,12 +11,31 @@
     finish R      once the rollup has merged: closes each part with a line that says where it went,
                   closes the inbox notes the parts file, and retires their branches and worktrees
                   (tools/prune-merged.sh --in-rollup)
+    bring-main B  merges main into branch B in its own worktree, reading the landed rollups as below,
+                  and commits nothing; a conflict stays in the working tree for a person
 
 **What may go in.** A pull request that is open, no draft, goes into main, has no auto-merge of its own,
 is approved by a reviewer at the head it has now, passes on its own the checks CI's `gates` job makes of
 a pull request's files, description and labels, and merges with main and with the parts before it without
 a conflict. Any other is left out and named with the reason, and nothing is ever resolved here. With
 fewer than two left nothing is made: a single one lands with tools/land-prs.sh.
+
+**A part that holds another** (its history has that one's head) takes it into main: where the description
+names it, `finish` closes it too.
+
+**A rollup's own commits** are what no part's review covers: two parts right alone and wrong together, a
+folder a CI job needs. `make --with COMMIT` applies each commit's change after the parts, the
+description names it on a line of its own, and `check` lists it for the reviewer to read.
+
+**Main's history is read as if each rollup in it had been merged, not squashed.** A branch built on a
+rollup or on a part of one shares those commits with the rollup's head, and main holds one squashed
+commit in their place, so git's own common base is older than what both have, and every file conflicts
+or, worse, an undone change comes back without a word. So for every merge here each rollup's squashed
+commit (main's log names it, with its table) counts the rollup's head as a second parent, for this tool's
+git alone (replace refs under GIT_REPLACE_REF_BASE, removed again). Git then takes the common base from
+what the branch really holds, the whole rollup or one part of it. The rollup's head itself is no base for
+a branch that holds only some parts: it would undo the others there, with no conflict. A conflict that is
+left is a real one, and the merge's message names the base.
 
 **A part that is taken back stays out of main.** Between the opening and the merge lies a whole run of the
 tests, and in that time a part can be closed, made a draft, pointed at another branch, pushed to or
@@ -54,13 +73,14 @@ is run unwrapped, as tools/inbox.py is. `check` and every --dry-run write nothin
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
 import subprocess
 import sys
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -87,6 +107,9 @@ CATEGORY = re.compile(r"^\[(game|tooling)\][ \t]+", re.IGNORECASE)
 # The lines of a description that a check of the pull request reads, kept when a description is cut.
 READ_LINE = re.compile(lib_ci.LIST_MARKER + r"(?:Filed from #\d|Dropped:|No queue item:)")
 SHOWN_FILES = 6
+# The number GitHub ends a squashed commit's subject with, and any mention of an issue or pull request.
+SQUASHED = re.compile(r"\(#([1-9]\d*)\)$")
+MENTION = re.compile(r"(?<![\w/&])#([1-9]\d*)\b")
 # How often `land` looks while it waits, how many looks in a row may fail to be read, and how many in a row
 # may show no run that counts, since GitHub lists an asked run's checks late.
 LOOK_SECONDS = 20.0
@@ -209,11 +232,31 @@ class Part:
 
     pull: Pull
     review: str
+    # What merging it into main changes.
     files: frozenset[str]
+    # What its merge's message says of a common base that is not git's own; "" when it is.
+    note: str = ""
 
     @property
     def row(self) -> lib_rollup.Row:
         return lib_rollup.Row(self.pull.number, self.pull.title, self.pull.head, self.review)
+
+
+@dataclass(frozen=True)
+class Own:
+    """A commit of the rollup's own, as it stands in the rollup's branch."""
+
+    commit: str
+    subject: str
+
+
+@dataclass(frozen=True)
+class Landed:
+    """A rollup main holds: the one commit it became there, its number, and the head of its own branch."""
+
+    commit: str
+    number: int
+    head: str
 
 
 @dataclass
@@ -224,6 +267,7 @@ class Plan:
     head: str
     parts: list[Part] = field(default_factory=list)
     left_out: list[tuple[int, str]] = field(default_factory=list)
+    own: list[Own] = field(default_factory=list)
 
 
 # ------------------------------------------------------------------------------------------ GitHub ---
@@ -284,6 +328,16 @@ class GitHub:
         seen = self.shell.out(["gh", "pr", "view", str(number), "-R", self.repo, "--json", "statusCheckRollup"])
         script = '. "$1" && pr_tests_state "$2"'
         return self.shell.out(["bash", "-c", script, "bash", str(TOOLS / "lib_pr_tests.sh"), seen]).strip()
+
+    def open_numbers(self) -> set[int]:
+        found: set[int] = set()
+        page = 1
+        while True:
+            data = self._get(f"repos/{self.repo}/pulls?state=open&per_page=100&page={page}")
+            found.update(int(item["number"]) for item in data)
+            if len(data) < 100:
+                return found
+            page += 1
 
     def reviews(self, number: int) -> list[Review]:
         """Every review of the pull request, oldest first."""
@@ -347,8 +401,9 @@ def why_not(pull: Pull) -> str:
 # ---------------------------------------------------------------------------------------- the merges ---
 
 
-def fetch(shell: Shell, numbers: Sequence[int]) -> None:
-    """Main and the head of each pull request, as objects: the refs they come under are removed again."""
+def fetch(shell: Shell, numbers: Sequence[int]) -> dict[int, str]:
+    """Main and the head of each pull request, as objects, with each head's hash: the refs they come under
+    are removed again."""
     refs = {number: f"refs/rollup/{os.getpid()}/{number}" for number in numbers}
     shell.git(
         "fetch",
@@ -358,8 +413,10 @@ def fetch(shell: Shell, numbers: Sequence[int]) -> None:
         f"+refs/heads/{BASE}:refs/remotes/origin/{BASE}",
         *(f"+refs/pull/{number}/head:{ref}" for number, ref in refs.items()),
     )
+    heads = {number: shell.git("rev-parse", ref) for number, ref in refs.items()}
     for ref in refs.values():
         shell.git("update-ref", "-d", ref)
+    return heads
 
 
 def is_ancestor(shell: Shell, older: str, newer: str) -> bool:
@@ -369,13 +426,85 @@ def is_ancestor(shell: Shell, older: str, newer: str) -> bool:
     return done.code == 0
 
 
-def merge(shell: Shell, onto: str, head: str) -> tuple[str, list[str]]:
+def landed_rollups(shell: Shell, main: str, heads: Sequence[str]) -> list[Landed]:
+    """The rollups that `main` holds and one of `heads` has not taken from it."""
+    found: dict[str, tuple[int, list[lib_rollup.Row]]] = {}
+    for head in heads:
+        log = shell.git("log", "--first-parent", "--format=%H%x00%B%x00", main, f"^{head}").split("\0")
+        for commit, message in zip(log[::2], log[1::2], strict=False):
+            number = SQUASHED.search(message.split("\n", 1)[0].rstrip())
+            rows = lib_rollup.read_rows(message)
+            if number and rows:
+                found[commit.strip()] = (int(number.group(1)), rows)
+    if not found:
+        return []
+    tips = fetch(shell, sorted({number for number, _rows in found.values()}))
+    # A message that only quotes such a table is no rollup's: its pull request does not hold those heads.
+    return [
+        Landed(commit, number, tips[number])
+        for commit, (number, rows) in found.items()
+        if all(shell.run(["git", "merge-base", "--is-ancestor", row.head, tips[number]]).code == 0 for row in rows)
+    ]
+
+
+@contextlib.contextmanager
+def as_merged(shell: Shell, landed: Sequence[Landed]) -> Iterator[dict[str, str]]:
+    """The environment in which git reads each of those rollups as merged into main, its head a second
+    parent of its commit there. Replace refs of this process's own say so, which no other git sees."""
+    if not landed:
+        yield {}
+        return
+    prefix = f"refs/rollup/{os.getpid()}/replace/"
+    env = {"GIT_REPLACE_REF_BASE": prefix}
+    try:
+        for one in landed:
+            parents = shell.git("rev-list", "--parents", "-n", "1", one.commit).split()[1:]
+            shell.out(["git", "replace", "--force", "--graft", one.commit, *parents, one.head], env=env)
+        yield env
+    finally:
+        for one in landed:
+            shell.run(["git", "update-ref", "-d", prefix + one.commit])
+
+
+def merge(
+    shell: Shell, onto: str, head: str, env: dict[str, str] | None = None, base: str | None = None
+) -> tuple[str, list[str]]:
     """The tree git makes of merging `head` into `onto`, and the files it cannot merge."""
-    done = shell.run(["git", "merge-tree", "--write-tree", "--name-only", "--no-messages", onto, head])
+    command = ["git", "merge-tree", "--write-tree", "--name-only", "--no-messages"]
+    if base is not None:
+        command.append(f"--merge-base={base}")
+    done = shell.run([*command, onto, head], env=env)
     lines = [line for line in done.out.split("\n") if line]
     if done.code not in (0, 1) or not lines:
         raise RollupError(f"could not merge {head[:9]} into {onto[:9]}: {done.err.strip()}")
     return lines[0], sorted(set(lines[1:])) if done.code == 1 else []
+
+
+def bases(shell: Shell, one: str, other: str, env: dict[str, str] | None = None) -> list[str]:
+    done = shell.run(["git", "merge-base", "--all", one, other], env=env)
+    if done.code not in (0, 1):
+        raise RollupError(f"no common base of {one[:9]} and {other[:9]}: {done.err.strip()}")
+    return sorted(done.out.split())
+
+
+def base_note(shell: Shell, onto: str, head: str, landed: Sequence[Landed], env: dict[str, str]) -> str:
+    """What a merge's message says of its common base; "" when git takes that base by itself."""
+    taken = bases(shell, onto, head, env)
+    plain = bases(shell, onto, head)
+    new = [base for base in taken if base not in plain]
+    if not new:
+        return ""
+    read = [f"#{one.number} (head {one.head})" for one in landed if any(is_ancestor(shell, b, one.head) for b in new)]
+    return (
+        f"Common base: {' and '.join(taken)}. {BASE} holds the rollup {' and '.join(sorted(read))} as one squashed"
+        " commit, which is read here as a merge of that head."
+    )
+
+
+def brings(shell: Shell, main: str, head: str, env: dict[str, str]) -> frozenset[str]:
+    """The files that merging `head` into `main` changes."""
+    tree = merge(shell, main, head, env)[0]
+    return frozenset(path for path in shell.out(["git", "diff", "--name-only", "-z", main, tree]).split("\0") if path)
 
 
 def some(files: Sequence[str]) -> str:
@@ -383,8 +512,11 @@ def some(files: Sequence[str]) -> str:
     return ", ".join(files[:SHOWN_FILES]) + (f" and {more} more" if more > 0 else "")
 
 
-def failed_checks(shell: Shell, repo: str, base: str, pull: Pull, files: frozenset[str]) -> list[str]:
-    """What CI's checks of a pull request itself say against this one, taken alone."""
+def failed_checks(
+    shell: Shell, repo: str, base: str, pull: Pull, files: frozenset[str], env: dict[str, str]
+) -> list[str]:
+    """What CI's checks of a pull request itself say against this one, taken alone. `env` has each take the
+    common base the merge takes, so that a landed rollup's files do not count as the pull request's."""
     flags = ci_classify.classify(sorted(files))
     failures: list[str] = []
     for check in CHECKS:
@@ -393,59 +525,84 @@ def failed_checks(shell: Shell, repo: str, base: str, pull: Pull, files: frozens
         args = [sys.executable, str(TOOLS / check.script), "--base", base, "--head", pull.head]
         if check.reads_pull:
             args += ["--pr", str(pull.number), "--repo", repo]
-        done = shell.run(args)
+        done = shell.run(args, env=env)
         if done.code != 0:
             said = [line for line in (done.out + done.err).split("\n") if line.strip()]
             failures.append(f"tools/{check.script}: {said[0].removeprefix('FAILED: ') if said else 'failed'}")
     return failures
 
 
-def changed(shell: Shell, base: str, head: str) -> frozenset[str]:
-    return frozenset(change.path for change in lib_ci.changed_files(base, head, shell.root))
+def commit_tree(shell: Shell, role: str | None, message: str, tree: str, *parents: str) -> str:
+    """A commit of `tree`. With no role it is for looking at only, by nobody."""
+    command = ["git", "commit-tree", tree, *(word for parent in parents for word in ("-p", parent))]
+    if role is not None:
+        return shell.out(shell.as_role(role, *command), message).strip()
+    nobody = {
+        f"GIT_{who}_{what}": value
+        for who in ("AUTHOR", "COMMITTER")
+        for what, value in (("NAME", "dry run"), ("EMAIL", "dry-run@example.invalid"))
+    }
+    return shell.out(command, message, nobody).strip()
 
 
-def build(shell: Shell, github: GitHub, numbers: Sequence[int], role: str | None) -> Plan:
-    """Makes the merges, one part after the other, and says who stays out. With no role the commits are for
-    looking at only, by nobody."""
+def add_own(shell: Shell, plan: Plan, given: str, role: str | None) -> None:
+    """Puts the change that commit `given` makes on top of the rollup, as a commit of the rollup's own."""
+    found = shell.run(["git", "rev-parse", "--verify", "--quiet", f"{given}^{{commit}}"])
+    if found.code != 0:
+        raise RollupError(f"--with {given}: there is no such commit here")
+    original = found.out.strip()
+    parents = shell.git("rev-list", "--parents", "-n", "1", original).split()[1:]
+    if len(parents) != 1:
+        raise RollupError(f"--with {given}: it has {len(parents)} parents, and a commit of the rollup's own has one")
+    tree, conflicts = merge(shell, plan.head, original, base=parents[0])
+    if conflicts:
+        raise RollupError(f"--with {given}: it conflicts with the rollup in {some(conflicts)}")
+    if tree == shell.git("rev-parse", f"{plan.head}^{{tree}}"):
+        raise RollupError(f"--with {given}: it changes nothing in the rollup")
+    message = shell.git("log", "-1", "--format=%B", original)
+    message += f"\n\nA commit of the rollup's own, which no part holds; taken from {original}.\n"
+    plan.head = commit_tree(shell, role, message, tree, plan.head)
+    plan.own.append(Own(plan.head, shell.git("log", "-1", "--format=%s", plan.head)))
+
+
+def build(shell: Shell, github: GitHub, numbers: Sequence[int], role: str | None, own: Sequence[str] = ()) -> Plan:
+    """Makes the merges, one part after the other, then the rollup's own commits, and says who stays out."""
     pulls = [github.pull(number) for number in numbers]
-    fetch(shell, numbers)
+    heads = fetch(shell, numbers)
     main = shell.git("rev-parse", f"refs/remotes/origin/{BASE}")
     plan = Plan(main=main, head=main)
-    for pull in pulls:
-        reason = why_not(pull)
-        review = ""
-        if not reason:
-            review, reason = approval(pull.head, pull.author, github.reviews(pull.number))
-        if not reason:
-            files = changed(shell, main, pull.head)
-            failures = failed_checks(shell, github.repo, main, pull, files)
-            reason = "; ".join(failures)
-        if not reason:
-            tree, conflicts = merge(shell, plan.head, pull.head)
-            reason = conflict(shell, plan, pull, conflicts)
-        if reason:
-            plan.left_out.append((pull.number, reason))
-            continue
-        message = f"#{pull.number}: {pull.title}\n\nIts approved head {pull.head}, merged into the rollup.\n"
-        command = ["git", "commit-tree", tree, "-p", plan.head, "-p", pull.head]
-        if role is None:
-            nobody = {
-                f"GIT_{who}_{what}": value
-                for who in ("AUTHOR", "COMMITTER")
-                for what, value in (("NAME", "dry run"), ("EMAIL", "dry-run@example.invalid"))
-            }
-            plan.head = shell.out(command, message, nobody).strip()
-        else:
-            plan.head = shell.out(shell.as_role(role, *command), message).strip()
-        plan.parts.append(Part(pull, review, files))
+    landed = landed_rollups(shell, main, list(heads.values()))
+    with as_merged(shell, landed) as env:
+        for pull in pulls:
+            reason = why_not(pull)
+            review = ""
+            if not reason:
+                review, reason = approval(pull.head, pull.author, github.reviews(pull.number))
+            files: frozenset[str] = frozenset()
+            if not reason:
+                files = brings(shell, main, pull.head, env)
+                reason = "; ".join(failed_checks(shell, github.repo, main, pull, files, env))
+            if not reason:
+                tree, conflicts = merge(shell, plan.head, pull.head, env)
+                reason = conflict(shell, plan, pull, conflicts, env)
+            if reason:
+                plan.left_out.append((pull.number, reason))
+                continue
+            note = base_note(shell, plan.head, pull.head, landed, env)
+            message = f"#{pull.number}: {pull.title}\n\nIts approved head {pull.head}, merged into the rollup.\n"
+            message += f"{note}\n" if note else ""
+            plan.head = commit_tree(shell, role, message, tree, plan.head, pull.head)
+            plan.parts.append(Part(pull, review, files, note))
+    for given in own:
+        add_own(shell, plan, given, role)
     return plan
 
 
-def conflict(shell: Shell, plan: Plan, pull: Pull, conflicts: list[str]) -> str:
+def conflict(shell: Shell, plan: Plan, pull: Pull, conflicts: list[str], env: dict[str, str]) -> str:
     """Whom the pull request conflicts with and where; "" when it does not."""
     if not conflicts:
         return ""
-    alone = merge(shell, plan.main, pull.head)[1]
+    alone = merge(shell, plan.main, pull.head, env)[1]
     if alone:
         return f"it conflicts with {BASE} in {some(alone)}"
     others = [f"#{part.pull.number}" for part in plan.parts if part.files & set(conflicts)]
@@ -509,17 +666,24 @@ def compose_title(parts: Sequence[Part], about: str | None) -> str:
     return f"[{category(titles)}] Rollup: {text}"
 
 
-def compose_body(parts: Sequence[Part], main: str) -> str:
+def compose_body(parts: Sequence[Part], main: str, own: Sequence[Own] = ()) -> str:
     """The rollup's description, which becomes the one commit's message: everything in it follows from the
-    parts and the commit of main, so that `check` can make it again."""
+    parts, the commit of main and the rollup's own commits, so that `check` can make it again."""
+    made = f"The branch is {BASE} at {main} and one merge for each approved head above, in that order, none with a"
+    made += " conflict"
+    added = "the merges add nothing"
+    if own:
+        made += ", and the commits of the rollup's own named below, which no part holds"
+        added += ", what the rollup's own commits add is for its reviewer to read"
+    made += ", and nothing else; `tools/rollup.py check` makes the same merges again and compares."
     head = "\n\n".join(
         [
             f"{len(parts)} approved pull requests go into {BASE} together, with one run of the tests for all of them.",
             lib_rollup.table([part.row for part in parts]),
-            f"The branch is {BASE} at {main} and one merge for each approved head above, in that order, none with a"
-            " conflict, and nothing else; `tools/rollup.py check` makes the same merges again and compares.",
+            made,
+            *(["\n".join(lib_rollup.own_line(one.commit, one.subject) for one in own)] if own else []),
             "## Architecture questions",
-            "No new piece or dependency: the merges add nothing, and each part answers for itself below.",
+            f"No new piece or dependency: {added}, and each part answers for itself below.",
             "Below are the title and the description of each part.",
         ]
     )
@@ -546,6 +710,7 @@ def cmd_make(
     instead_of: int | None,
     open_only: bool,
     dry_run: bool,
+    own: Sequence[str] = (),
 ) -> int:
     old = None
     if instead_of is not None:
@@ -554,9 +719,11 @@ def cmd_make(
             raise RollupError(f"#{instead_of} is no open rollup, so nothing can be made in its place")
     if not dry_run and role is None:
         raise RollupError("this writes to GitHub: pass --role (claude-coder, or claude-orchestrator for docs alone)")
-    plan = build(shell, github, numbers, None if dry_run else role)
+    plan = build(shell, github, numbers, None if dry_run else role, own)
     for part in plan.parts:
         print(f"in:       #{part.pull.number} at {part.pull.head[:9]}  {part.pull.title}")
+        if part.note:
+            print(f"          {part.note}")
     for number, reason in plan.left_out:
         print(f"left out: #{number}: {reason}")
     if len(plan.parts) < 2:
@@ -564,15 +731,18 @@ def cmd_make(
             "fewer than two can go in, so there is no rollup and nothing was written"
             + (f"; land #{plan.parts[0].pull.number} alone with tools/land-prs.sh" if plan.parts else "")
         )
+    for one in plan.own:
+        print(f"its own:  {one.commit[:9]}  {one.subject}")
     title = compose_title(plan.parts, about)
-    body = compose_body(plan.parts, plan.main)
+    body = compose_body(plan.parts, plan.main, plan.own)
     branch = branch_name(plan)
     short = [part.pull.number for part in plan.parts if closed_fence(part.pull.text) not in body]
     if short:
         print(f"cut:      the description of {', '.join(f'#{number}' for number in short)}, to fit GitHub's limit")
     labels = sorted({label for part in plan.parts for label in part.pull.labels if label in CARRIED_LABELS})
     if dry_run:
-        print(f"\nwould push {plan.main[:9]} and {len(plan.parts)} merges as {branch}")
+        with_own = f" and {len(plan.own)} of its own" if plan.own else ""
+        print(f"\nwould push {plan.main[:9]} and {len(plan.parts)} merges{with_own} as {branch}")
         if old is not None:
             print(f"would close #{old.number}, which this takes the place of, and delete its branch")
         print(f"would open: {title}" + (f"  (labels: {', '.join(labels)})" if labels else ""))
@@ -642,6 +812,18 @@ def walk(shell: Shell, head: str) -> Walk:
     return Walk(main=commit, merges=merges[::-1], others=others[::-1])
 
 
+def own_commits(shell: Shell, way: Walk, text: str) -> list[Own]:
+    """The commits of the rollup's own: those of its history that are no merge and that `text` names."""
+    lines = set(text.split("\n"))
+    found: list[Own] = []
+    for commit in way.others:
+        subject = shell.git("log", "-1", "--format=%s", commit)
+        parents = shell.git("rev-list", "--parents", "-n", "1", commit).split()[1:]
+        if len(parents) == 1 and lib_rollup.own_line(commit, subject) in lines:
+            found.append(Own(commit, subject))
+    return found
+
+
 def cmd_check(shell: Shell, github: GitHub, number: int, text_file: Path | None) -> int:
     rollup = github.pull(number)
     rows = lib_rollup.read_rows(rollup.body)
@@ -661,31 +843,42 @@ def cmd_check(shell: Shell, github: GitHub, number: int, text_file: Path | None)
         wrong.append(f"it goes into {rollup.base} and not into {BASE}")
     if rollup.author in APPROVERS:
         wrong.append(f"its author {rollup.author} is one who approves, and nobody approves their own work")
+    own = own_commits(shell, way, rollup.text)
     for commit in way.others:
-        wrong.append(f"commit {commit[:9]} is no merge of a part: {shell.git('log', '-1', '--format=%s', commit)}")
+        if commit not in {one.commit for one in own}:
+            wrong.append(f"commit {commit[:9]} is no merge of a part: {shell.git('log', '-1', '--format=%s', commit)}")
     if [head for _commit, _onto, head in way.merges] != [row.head for row in rows]:
         wrong.append("its merges are not the table's heads, one for each and in that order")
-    for commit, onto, head in way.merges:
-        tree, conflicts = merge(shell, onto, head)
-        if conflicts:
-            wrong.append(f"merge {commit[:9]} resolves a conflict in {some(conflicts)}")
-        elif tree != shell.git("rev-parse", f"{commit}^{{tree}}"):
-            wrong.append(f"merge {commit[:9]} holds something git's own merge of {head[:9]} does not")
-    for row, pull in zip(rows, pulls, strict=True):
-        review, reason = approval(row.head, pull.author, github.reviews(row.number))
-        files = changed(shell, way.main, row.head)
-        if pull.head != row.head:
-            reason = f"its head is now {pull.head[:9]}, not the {row.head[:9]} that went in"
-        if not rollup.merged:
-            reason = why_not(pull) or reason
-        if not reason:
-            reason = "; ".join(failed_checks(shell, github.repo, way.main, pull, files))
-        print(f"- #{row.number} at {row.head}: {reason or f'approved there, {review}'}")
-        if reason:
-            wrong.append(f"#{row.number}: {reason}")
-        parts.append(Part(pull, review, files))
-        for label in sorted(pull.labels & set(CARRIED_LABELS) - rollup.labels):
-            wrong.append(f"#{row.number} has the label {label} and the rollup has not")
+    landed = landed_rollups(shell, way.main, [head for _commit, _onto, head in way.merges])
+    with as_merged(shell, landed) as env:
+        for commit, onto, head in way.merges:
+            tree, conflicts = merge(shell, onto, head, env)
+            if conflicts:
+                wrong.append(f"merge {commit[:9]} resolves a conflict in {some(conflicts)}")
+            elif tree != shell.git("rev-parse", f"{commit}^{{tree}}"):
+                wrong.append(f"merge {commit[:9]} holds something git's own merge of {head[:9]} does not")
+            note = base_note(shell, onto, head, landed, env)
+            if note:
+                print(f"- merge {commit[:9]}: {note}")
+        for row, pull in zip(rows, pulls, strict=True):
+            review, reason = approval(row.head, pull.author, github.reviews(row.number))
+            files = brings(shell, way.main, row.head, env)
+            if pull.head != row.head:
+                reason = f"its head is now {pull.head[:9]}, not the {row.head[:9]} that went in"
+            if not rollup.merged:
+                reason = why_not(pull) or reason
+            if not reason:
+                reason = "; ".join(failed_checks(shell, github.repo, way.main, pull, files, env))
+            print(f"- #{row.number} at {row.head}: {reason or f'approved there, {review}'}")
+            if reason:
+                wrong.append(f"#{row.number}: {reason}")
+            parts.append(Part(pull, review, files))
+            for label in sorted(pull.labels & set(CARRIED_LABELS) - rollup.labels):
+                wrong.append(f"#{row.number} has the label {label} and the rollup has not")
+    for one in own:
+        touched = shell.out(["git", "diff", "--name-only", f"{one.commit}^", one.commit]).split()
+        print(f"- a commit of the rollup's own, to be read by the reviewer: {one.commit} {one.subject}")
+        print(f"    {some(touched)}")
     print(f"- merged again from those heads: tree {shell.git('rev-parse', f'{rollup.head}^{{tree}}')}")
     counts: dict[str, list[int]] = {}
     for part in parts:
@@ -696,7 +889,7 @@ def cmd_check(shell: Shell, github: GitHub, number: int, text_file: Path | None)
     for path, numbers in shared.items():
         print(f"    {path} ({', '.join(f'#{n}' for n in numbers)})")
 
-    body = compose_body(parts, way.main)
+    body = compose_body(parts, way.main, own)
     if body != rollup.text:
         wrong.append("its description is not the one its parts give now (`--text FILE` writes that one)")
     if text_file is not None:
@@ -706,7 +899,10 @@ def cmd_check(shell: Shell, github: GitHub, number: int, text_file: Path | None)
         for line in wrong:
             print(f"- {line}")
         return 1
-    print("\nThe sum of approved heads and nothing else.")
+    if own:
+        print(f"\nThe sum of approved heads and {len(own)} of its own, listed above, which no part's review covers.")
+    else:
+        print("\nThe sum of approved heads and nothing else.")
     return 0
 
 
@@ -800,6 +996,29 @@ def cmd_land(shell: Shell, github: GitHub, number: int, *, role: str | None) -> 
 # -------------------------------------------------------------------------------------------- finish ---
 
 
+def carried(
+    shell: Shell, github: GitHub, rollup: Pull, parts: Sequence[Part], main: str, rows: Sequence[lib_rollup.Row]
+) -> list[tuple[Pull, int]]:
+    """The open pull requests the description names whose head is in the history of a part's, and so in main
+    inside that part; with each comes the part's number. `parts` are those that are proved to be in."""
+    texts = [rollup.text, *(part.pull.text for part in parts)]
+    named = {int(found) for text in texts for found in MENTION.findall(text)}
+    named -= {rollup.number, *(row.number for row in rows)}
+    asked = sorted(named & github.open_numbers()) if named else []
+    if not asked:
+        return []
+    found: list[tuple[Pull, int]] = []
+    for number, head in fetch(shell, asked).items():
+        pull = github.pull(number)
+        # One whose head main had before the rollup owes it nothing.
+        if pull.head != head or is_ancestor(shell, head, main):
+            continue
+        holder = next((part.pull.number for part in parts if is_ancestor(shell, head, part.pull.head)), None)
+        if holder is not None:
+            found.append((pull, holder))
+    return found
+
+
 def cmd_finish(shell: Shell, github: GitHub, number: int, *, role: str | None, dry_run: bool) -> int:
     rollup = github.pull(number)
     rows = lib_rollup.read_rows(rollup.body)
@@ -815,6 +1034,7 @@ def cmd_finish(shell: Shell, github: GitHub, number: int, *, role: str | None, d
     failed = False
     branches: list[str] = []
     parts: list[Part] = []
+    proved: list[Part] = []
     for row in rows:
         pull = github.pull(row.number)
         review, reason = approval(row.head, pull.author, github.reviews(row.number))
@@ -831,6 +1051,7 @@ def cmd_finish(shell: Shell, github: GitHub, number: int, *, role: str | None, d
             print(f"left as it is: #{row.number}: {reason}")
             failed = True
             continue
+        proved.append(parts[-1])
         if pull.state != "open":
             print(f"closed already: #{row.number}, in {BASE} with #{number}")
             branches.append(pull.branch)
@@ -843,7 +1064,19 @@ def cmd_finish(shell: Shell, github: GitHub, number: int, *, role: str | None, d
         shell.out(shell.as_role(role, "gh", "pr", "close", str(row.number), "-R", github.repo, "--comment", comment))
         print(f"closed: #{row.number}, in {BASE} with #{number}")
         branches.append(pull.branch)
-    if compose_body(parts, walk(shell, rollup.head).main) != rollup.text:
+    way = walk(shell, rollup.head)
+    for pull, holder in carried(shell, github, rollup, proved, way.main, rows):
+        if dry_run:
+            print(f"would close #{pull.number}, held by #{holder}, and retire {pull.branch}")
+            continue
+        assert role is not None
+        comment = (
+            f"In {BASE} with the rollup #{number}, inside #{holder}, whose history holds its head {pull.head[:9]}."
+        )
+        shell.out(shell.as_role(role, "gh", "pr", "close", str(pull.number), "-R", github.repo, "--comment", comment))
+        print(f"closed: #{pull.number}, in {BASE} inside #{holder}")
+        branches.append(pull.branch)
+    if compose_body(parts, way.main, own_commits(shell, way, rollup.text)) != rollup.text:
         print(f"note: the description of #{number}, which {BASE} keeps, is not the one its parts give now")
     if inbox.filed_numbers(rollup.body)[0]:
         writer = "codex-coder" if role == "codex-coder" else "claude-orchestrator"
@@ -856,6 +1089,56 @@ def cmd_finish(shell: Shell, github: GitHub, number: int, *, role: str | None, d
         elif role is not None:
             failed |= show(shell.run(shell.as_role(role, *prune)))
     return 1 if failed else 0
+
+
+def worktree_of(shell: Shell, branch: str) -> str:
+    """The worktree that has the branch checked out, or ""."""
+    path = ""
+    for line in shell.git("worktree", "list", "--porcelain").split("\n"):
+        if line.startswith("worktree "):
+            path = line.removeprefix("worktree ")
+        elif line == f"branch refs/heads/{branch}":
+            return path
+    return ""
+
+
+def cmd_bring_main(shell: Shell, branch: str, *, dry_run: bool) -> int:
+    tree = worktree_of(shell, branch)
+    if not tree:
+        raise RollupError(f"no worktree has {branch} checked out, and main is merged into it there")
+    there = ["git", "-C", tree]
+    under_way = shell.run([*there, "rev-parse", "--verify", "--quiet", "MERGE_HEAD"]).code == 0
+    if under_way or shell.out([*there, "status", "--porcelain", "--untracked-files=no"]).strip():
+        raise RollupError(f"{tree} has uncommitted changes or a merge under way, which are left as they are")
+    fetch(shell, [])
+    main = shell.git("rev-parse", f"refs/remotes/origin/{BASE}")
+    head = shell.git("rev-parse", f"refs/heads/{branch}")
+    if is_ancestor(shell, main, head):
+        print(f"{branch} has {BASE} at {main[:9]} already")
+        return 0
+    landed = landed_rollups(shell, main, [head])
+    with as_merged(shell, landed) as env:
+        note = base_note(shell, head, main, landed, env)
+        if note:
+            print(note)
+        if dry_run:
+            conflicts = merge(shell, head, main, env)[1]
+            said = f"with conflicts in {', '.join(conflicts)}" if conflicts else "without a conflict"
+            print(f"would merge {BASE} at {main[:9]} into {branch} in {tree}, {said}; dry run: nothing was merged")
+            return 0
+        message = f"Merge {BASE} ({main[:9]}) into {branch}" + (f"\n\n{note}" if note else "")
+        merging = [*there, "-c", "rerere.enabled=false", "merge", "--no-ff", "--no-commit", "-m", message, main]
+        done = shell.run(merging, env=env)
+        if shell.run([*there, "rev-parse", "--verify", "--quiet", "MERGE_HEAD"]).code != 0:
+            raise RollupError(f"git did not merge: {done.err.strip() or done.out.strip()}")
+    conflicts = shell.out([*there, "diff", "--name-only", "--diff-filter=U"]).split()
+    print(f"merged {BASE} at {main[:9]} into {branch} in {tree}, and committed nothing")
+    if conflicts:
+        print("conflicts, left in the working tree for a person:")
+        for path in conflicts:
+            print(f"    {path}")
+    print(f"next: {'resolve them, ' if conflicts else ''}review the merge (merging-main), then `git -C {tree} commit`")
+    return 1 if conflicts else 0
 
 
 def show(done: Done) -> bool:
@@ -876,6 +1159,8 @@ examples:
   uv run python tools/rollup.py land --role claude-coder 2904
   uv run python tools/rollup.py finish --role claude-coder 2904
   uv run python tools/rollup.py make --role claude-coder --instead-of 2904 2889 2780
+  uv run python tools/rollup.py make --role claude-coder --with 1a2b3c4d5 2889 2780
+  uv run python tools/rollup.py bring-main --dry-run feature-quiet-yak
 """
 
 
@@ -899,6 +1184,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     make.add_argument("--instead-of", metavar="R", type=number, help="close the open rollup R, which this one replaces")
     make.add_argument(
+        "--with",
+        dest="own",
+        metavar="COMMIT",
+        action="append",
+        default=[],
+        help="put this commit's change on top, as a commit of the rollup's own (may be repeated)",
+    )
+    make.add_argument(
         "--open-only",
         action="store_true",
         help="open it and ask for no tests",
@@ -910,7 +1203,9 @@ def build_parser() -> argparse.ArgumentParser:
     land.add_argument("number", metavar="R", type=number)
     finish = commands.add_parser("finish", help="close and retire the parts of a merged rollup", allow_abbrev=False)
     finish.add_argument("number", metavar="R", type=number)
-    for writer in (make, finish):
+    bring = commands.add_parser("bring-main", help="merge main into a branch in its worktree", allow_abbrev=False)
+    bring.add_argument("branch", metavar="BRANCH", help="a local branch that a worktree has checked out")
+    for writer in (make, finish, bring):
         writer.add_argument("--dry-run", action="store_true", help="say what would be done and write nothing")
     for writer in (make, land, finish):
         writer.add_argument(
@@ -926,6 +1221,8 @@ def main(argv: list[str], shell: Shell | None = None) -> int:
         parser.error("a pull request is named twice")
     shell = shell or Shell()
     try:
+        if args.command == "bring-main":
+            return cmd_bring_main(shell, args.branch, dry_run=args.dry_run)
         github = GitHub(shell, args.repo or lib_ci.default_repo())
         if args.command == "check":
             return cmd_check(shell, github, args.number, args.text)
@@ -945,6 +1242,7 @@ def main(argv: list[str], shell: Shell | None = None) -> int:
             instead_of=args.instead_of,
             open_only=args.open_only,
             dry_run=args.dry_run,
+            own=args.own,
         )
     except (RollupError, lib_ci.CiError) as error:
         print(f"tools/rollup.py: {error}", file=sys.stderr)

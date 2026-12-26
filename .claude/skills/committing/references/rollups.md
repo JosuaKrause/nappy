@@ -3,8 +3,8 @@
 What stands behind **committing**'s "Merging". Read it before making a rollup and when one's run is red.
 `uv run python tools/rollup.py --help` has the commands.
 
-**A rollup is a pull request whose branch is `main` and one merge for each approved head**, made as objects
-and pushed by hash, so no worktree is touched. Nothing else is in it, and the tool resolves nothing.
+**A rollup is a pull request whose branch is `main`, one merge for each approved head, and any commits of
+its own**, made as objects and pushed by hash, so no worktree is touched. The tool resolves nothing.
 
 ## When
 
@@ -27,6 +27,15 @@ again. The order on the command line is the order they go in, so the one that ma
 approval and dismisses it on a push guards `main` alone, and a part that goes into `main` can land by itself,
 go into any rollup and be left out of one, with nothing taken back.
 
+**A branch built on a landed rollup, or on one of its parts, goes in like any other**: the tool takes the
+common base from what the branch really holds (`--help`, "read as if"). `bring-main <branch>` merges `main`
+into such a branch the same way (**merging-main**).
+
+**A fix that belongs to no part** (two right alone and wrong together, a folder a CI job needs) is
+committed in a checkout of the rollup's head (`tools/agent-setup.sh --detach`) and put in with
+`make --with <commit>`, with `--instead-of` when the rollup is open already. No part's review covers it:
+the description names it, and the reviewer of the rollup reads it.
+
 ## The approval and the tests
 
 The tests are asked for when the rollup is opened, so that they run while the reviewer checks it
@@ -38,13 +47,11 @@ rollup made anew with `--instead-of`; the run that was asked for is lost.
 
 **A part can be taken back until the merge**: the player closes it, a reviewer asks for changes, somebody
 pushes to it. So **a rollup never has auto-merge**, and `tools/land-prs.sh` is never run on one: `land`
-merges it itself. It checks the rollup once more, asks for the tests if the head has none, and looks at the
-rollup and its parts every 20 seconds while they run. When `test` is green it looks once more and merges at
-once, squashed and tied to the approved head, which GitHub's own rules still gate. Otherwise it stops and
-says why. It leaves nothing on at GitHub, so after a `land` that was ended it is simply run again, and says
-so when the rollup has merged by then. `check` and `land` refuse a rollup that has auto-merge on and say how
-it is turned off. **One gap is left**, the second or so between that look and the merge: a part taken back in
-it still goes in, and `finish` names one that was closed then.
+merges it itself. It checks the rollup once more, asks for the tests if the head has none, looks at the
+rollup and its parts while they run, and once `test` is green merges at once, squashed and tied to the
+approved head. Otherwise it stops and says why. It leaves nothing on at GitHub, so after a `land` that was
+ended it is simply run again. **One gap is left**, the second or so between the last look and the merge: a
+part taken back in it still goes in, and `finish` names one that was closed then.
 
 ## A red run
 
@@ -63,7 +70,7 @@ it still goes in, and `finish` names one that was closed then.
 3. **The part is taken out by making the rollup anew**: `tools/rollup.py make --instead-of <rollup> <the
    others>` closes the old one. That is one more check and one more run for all the others together. The part
    stays open; what was found goes on it, and it is fixed on its branch. Two parts that are wrong only
-   together are found the same way, as the later of the two.
+   together are found as the later of the two, and fixed on its branch or by a commit of the rollup's own.
 
 ## What `main` keeps
 
@@ -86,5 +93,7 @@ and is resolved by hand.
 `finish` proves for each part that the approved head is the one it has now and is in the history of the head
 that merged. Then it closes the part with a line that says where it went, closes the inbox notes the parts
 file (`Filed from #N`), and retires the branches with `tools/prune-merged.sh --in-rollup`, which refuses what
-it always refuses: a brief nobody released, unpushed or dirty work. A part that fails the proof stays open
-and is named. GitHub shows a part as closed, not as merged, so `tools/inbox.py reopen` is never run for one.
+it always refuses: a brief nobody released, unpushed or dirty work. **An open pull request that a part
+holds** (its head is in that part's history) is closed and retired the same way where a description names it
+by number, so a part that carries others says which. A part that fails the proof stays open and is named.
+GitHub shows a part as closed, not as merged, so `tools/inbox.py reopen` is never run for one.
