@@ -691,7 +691,7 @@ func _ready() -> void:
 ## scene off and are timed alone (`src/dev/walking_trial.gd`). Loaded here and not preloaded, so that no other boot reads it.
 func _hand_over_to_the_walking_trial() -> void:
 	var script: GDScript = load("res://src/dev/walking_trial.gd")
-	var trial: Node = script.new(get_tree().unload_current_scene)
+	var trial: Node = script.new(get_tree().unload_current_scene, _lattice)
 	get_tree().root.add_child.call_deferred(trial)
 
 ## **The escape opens on its section's brief**, the screen a day's continue would otherwise lead to

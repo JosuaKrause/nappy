@@ -98,7 +98,7 @@ func _figures_at_every_corner(map: CityMap) -> Array[PackedFloat64Array]:
 func _run(file: String, truth: String, count: int) -> void:
 	var slice := ToldSlice.new()
 	add_child(slice)
-	slice.lay(FileAccess.get_file_as_bytes(HERE + file))
+	slice.lay(FileAccess.get_file_as_bytes(HERE + file), StreetLattice.new(CitySizes.of_the_game()))
 	slice.people(count)
 	var places := PackedFloat32Array()
 	var taken := 0

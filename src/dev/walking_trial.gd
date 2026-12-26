@@ -13,14 +13,17 @@ const Slice := preload("res://src/dev/walking_slice.gd")
 const A_SECOND := 30
 const A_MINUTE := 60 * A_SECOND
 
+var _streets: StreetLattice
 var _page: Page
 var _take_the_game_off: Callable
 var _ground := PackedByteArray()
 var _slice: Slice = null
 
-## `take_the_game_off` is what takes the game off the tree, `page` whom the trial tells and asks: the page's own window.
-func _init(take_the_game_off: Callable, page := Page.new()) -> void:
+## `take_the_game_off` is what takes the game off the tree, `streets` how the game's are laid out, `page` whom the trial tells
+## and asks: the page's own window.
+func _init(take_the_game_off: Callable, streets: StreetLattice, page := Page.new()) -> void:
 	_take_the_game_off = take_the_game_off
+	_streets = streets
 	_page = page
 	name = "WalkingTrial"
 	# The title it waits for has the tree paused.
@@ -82,7 +85,7 @@ func _begin(people: int) -> void:
 		_slice.free()
 	_slice = Slice.new()
 	add_child(_slice)
-	_slice.lay(_ground)
+	_slice.lay(_ground, _streets)
 	_slice.people(people)
 
 func _step(times: int) -> void:

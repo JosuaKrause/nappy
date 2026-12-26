@@ -1,8 +1,8 @@
-"""Writes built/places.json: where the editor's Godot has everybody at each second of the minute, as sums of data/truth-*.bin.
+"""Writes built/places.json: where the editor's Godot has everybody at each second, as sums of data/truth-*.bin.
 
 python3 trials/rust-and-typescript/make_places.py
 
-The game's own page tells the start page where its people stand after the timed steps, and the start page compares the sums.
+The game's own page tells the start page where its people stand after the timed steps, and that compares the sums.
 """
 
 import hashlib

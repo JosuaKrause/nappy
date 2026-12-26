@@ -73,8 +73,7 @@ On the player's phone the crowd costs 5.8 to 6.9 ms a step without cars and 11.0
 with cars at least two thirds is work this trial says nothing about, and the events, the baby's meter, the halo, the scenery and the renderer come on top.
 **The ratio of the table is no ratio of the whole game.**
 
-What the ports have that a whole game in their language would not all keep: no engine beneath them. A person is a few numbers there and a node of the
-scene tree in Godot, and moving a node is in Godot's step.
+**A person is a few numbers in the ports and a node of the scene tree in Godot**, and moving the node is in Godot's step.
 
 ## What it costs the game
 
@@ -97,4 +96,24 @@ Revert the pull requests that brought it. By hand: delete `trials/`, the `--tria
 `src/run_config.gd`, `src/dev/dev_flags.gd` and its word `"trial"` in the list of the page's flags, `tests/test_run_config.gd`,
 `docs/ARCHITECTURE.md` and `docs/TELEMETRY.md`.
 
-MEASURED
+## Measured
+
+`measured/chrome-pc-free.json` (four runs without limit) and `chrome-pc-slow.json` (two at 10 Mbit/s with the processor slowed four times), in Chrome 159 on a
+PC with 24 threads at a load of 11 to 15, at the size of the player's phone, drawn by software, each order of the parts equally often. `the-tables.webp` is the page after
+the last run of the first.
+
+| Middle of a run, over the runs | Rust | TypeScript | Godot |
+|---|---|---|---|
+| 200 people one step | 0.022 to 0.026 ms | 0.042 to 0.047 ms | 2.74 to 2.98 ms |
+| 400 people | 0.044 to 0.076 ms | 0.069 to 0.073 ms | 5.43 to 6.00 ms |
+| 800 people | 0.084 to 0.132 ms | 0.139 to 0.148 ms | 11.1 to 11.5 ms |
+| 200 / 400 / 800, slowed | 0.10 / 0.19 to 0.21 / 0.40 to 0.57 ms | 0.18 to 0.20 / 0.35 to 0.42 / 0.61 to 0.83 ms | 14.7 to 15.7 / 31 to 34 / 60 to 70 ms |
+
+The start, from the moment the page is asked for: the ports show their ground after 0.05 to 0.23 s, slowed after 0.4 to 0.7 s. The whole game:
+
+| Whole game in Godot | without limit | 10 Mbit/s, slowed |
+|---|---|---|
+| downloaded | 0.3 to 3.8 s | 24 to 25 s |
+| engine ready | 0.7 to 4.1 s | 25 to 26 s |
+| scripts read, city built | 6.9 to 9.3 s | 52 to 54 s |
+| title seen | 12.7 to 15.0 s | 79 to 80 s |

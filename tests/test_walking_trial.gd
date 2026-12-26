@@ -70,13 +70,13 @@ func _test_a_long_run_is_looked_at_after_the_minute(t: TestRunner) -> void:
 	trial.free()
 
 func _open(t: TestRunner, page: StartPage, game: Game) -> Trial:
-	var trial: Trial = Trial.new(game.take_off, page)
+	var trial: Trial = Trial.new(game.take_off, _streets(), page)
 	t.add_child(trial)
 	return trial
 
 func _places_after(people: int, ticks: int) -> String:
 	var slice: Slice = Slice.new()
-	slice.lay(FileAccess.get_file_as_bytes(GROUND))
+	slice.lay(FileAccess.get_file_as_bytes(GROUND), _streets())
 	slice.people(people)
 	for i in ticks:
 		slice.step()
@@ -85,6 +85,9 @@ func _places_after(people: int, ticks: int) -> String:
 		places.append_array(PackedFloat32Array([walker.position.x, walker.position.y]))
 	slice.free()
 	return Marshalls.raw_to_base64(places.to_byte_array())
+
+static func _streets() -> StreetLattice:
+	return StreetLattice.new(CitySizes.of_the_game())
 
 class Game extends RefCounted:
 	var is_off := false

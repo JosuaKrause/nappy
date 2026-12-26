@@ -64,10 +64,19 @@ export class GamePart {
       engine_began: round(title - age), engine_ready: or(said("OpenGL API")), city_there: or(said("[Main] city generated")), title_seen: round(title),
     };
   }
-  private async get(file: string) {
-    const answer = await fetch(`${file}?fresh=${this.run}-godot`, { cache: "no-store", signal: AbortSignal.timeout(30000) });
-    if (!answer.ok) throw new Error(`${file} did not load: the server answered ${answer.status}`);
-    return answer;
+  private async get(file: string): Promise<Response> {
+    for (const again of ["", "-again"]) {
+      try {
+        const answer = await fetch(`${file}?fresh=${this.run}-godot${again}`, { cache: "no-store", signal: AbortSignal.timeout(30000) });
+        if (!answer.ok) throw new Error(`the server answered ${answer.status}`);
+        return answer;
+      } catch (error) {
+        const why = error instanceof Error ? error.message : String(error);
+        if (again) throw new Error(`${file} did not load, tried twice: ${why}`);
+        this.recorder.record.tried_again.push(`${file}: ${why}`);
+      }
+    }
+    throw new Error(file);
   }
 }
 /** The first 16 digits of the places' SHA-256, as places.py writes them of the proof's own files. */

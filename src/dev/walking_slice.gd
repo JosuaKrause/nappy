@@ -35,12 +35,12 @@ var _she_is_at := Vector2.ZERO
 var _data := PackedFloat64Array()
 var _people_from := 0
 
-## Lays the map of the file and the camera's way, with nobody on it.
-func lay(bytes: PackedByteArray) -> void:
+## Lays the map of the file, whose streets are the game's own (`streets`), and the camera's way, with nobody on it.
+func lay(bytes: PackedByteArray, streets: StreetLattice) -> void:
 	var numbers := bytes.decode_u32(4)
 	_data = bytes.slice(HEADER, HEADER + numbers * 8).to_float64_array()
 	var size := Vector2i(int(_data[0]), int(_data[1]))
-	_map = SliceMap.new(StreetLattice.new(CitySizes.of_the_game()), size,
+	_map = SliceMap.new(streets, size,
 			bytes.slice(HEADER + numbers * 8, HEADER + numbers * 8 + size.x * size.y), int(_data[2]), int(_data[3]), _spans())
 	var at := int(_data[5])
 	for i in int(_data[at]):
