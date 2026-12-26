@@ -397,3 +397,29 @@ fn a_car_warns_her_and_strikes_with_its_front_half_alone() {
         assert!(!is_struck(&once));
     }
 }
+
+/// What a step of `CARS` cars and nobody else costs, timed from outside: a release build of the tests, run with `CARS` and
+/// `STEPS` in the environment, less the same run of no steps.
+#[test]
+#[ignore = "a figure and no rule"]
+fn what_the_steps_of_the_cars_cost() {
+    let read = |name: &str| std::env::var(name).ok().and_then(|word| word.parse().ok());
+    let cars: f64 = read("CARS").unwrap_or(34.0);
+    let steps = read("STEPS").unwrap_or(9000.0) as u32;
+    let mut street = Street::new();
+    let day = crate::keeper::DayOfTheCrowd {
+        day: 1,
+        focus: Some(street.focus),
+        is_empty: false,
+        is_city_view: false,
+        walkers_uniformly: false,
+        walkers_by: 0.0,
+        cars_by: cars / tuning::crowd_cars(1) as f64,
+    };
+    let mut draws = base::Random::new(4242);
+    street.asked(|keeper, around| keeper.start_day(around, None, &day, &mut draws));
+    for _ in 0..steps {
+        street.step();
+    }
+    assert_eq!(street.keeper.bodies().len(), cars as usize);
+}
