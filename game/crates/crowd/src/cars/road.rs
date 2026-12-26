@@ -35,6 +35,11 @@ impl Road {
             entries: CarEntryHold::default(),
         }
     }
+    /// A car has been taken off the street: whoever looks for a gap next looks at the cars that are left. One that comes
+    /// onto it is seen only with the next gathering.
+    pub fn a_car_is_gone(&mut self) {
+        self.gap.empty();
+    }
     /// The line of `car` in [`Road::cars`]. The crowd's order is that of the numbers, whoever comes later at its end, so it
     /// is found by halves; a list in another order is looked through.
     fn line_of(&self, car: CrowdId) -> Option<usize> {
@@ -48,24 +53,21 @@ impl Road {
 
 impl Traffic for Road {
     fn rebuild(&mut self, cars: &[LaneBodyNow]) {
-        let is_the_same_list = self.cars.len() == cars.len()
-            && self
-                .cars
-                .iter()
-                .zip(cars)
-                .all(|(kept, car)| kept.id() == car.id);
-        if is_the_same_list {
-            for (kept, car) in self.cars.iter_mut().zip(cars) {
-                kept.is_now(car, &self.streets);
-            }
-        } else {
+        let mut both = self.cars.iter().zip(cars);
+        let only_adds =
+            self.cars.len() <= cars.len() && both.all(|(kept, car)| kept.id() == car.id);
+        if !only_adds {
             // What was gathered names the cars by their lines in this list.
             self.gap.empty();
-            let streets = &self.streets;
             self.cars.clear();
-            self.cars
-                .extend(cars.iter().map(|car| CarOnTheStreet::new(car, streets)));
         }
+        let streets = &self.streets;
+        for (kept, car) in self.cars.iter_mut().zip(cars) {
+            kept.is_now(car, streets);
+        }
+        let added = cars.iter().skip(self.cars.len());
+        self.cars
+            .extend(added.map(|car| CarOnTheStreet::new(car, streets)));
         self.index
             .rebuild(cars.iter().map(|car| (car.lane, car.along)));
     }

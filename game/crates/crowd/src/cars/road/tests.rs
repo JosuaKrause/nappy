@@ -3,8 +3,8 @@ use crate::cars::tests::a_crosswalk::{JUNCTION, car, streets, walker};
 use crate::cars::tests::bare_streets;
 use base::Rect;
 
-/// What a walker finds goes by the cars that are there now: a list that has changed is gathered anew at once, since the
-/// lines of the old one name other cars.
+/// A list from which a car has gone is gathered anew at once, since the lines of the old one name other cars. A car that
+/// comes onto the street is seen with the next gathering, as in the old game.
 #[test]
 fn a_gap_is_asked_of_the_cars_that_are_there() {
     let streets = streets();
@@ -23,6 +23,8 @@ fn a_gap_is_asked_of_the_cars_that_are_there() {
     road.rebuild(&[leaves.clone()]);
     assert!(road.has_a_gap(&over, &lights, &share));
     road.rebuild(&[leaves, comes.clone()]);
+    assert!(road.has_a_gap(&over, &lights, &share), "it has just come");
+    road.a_car_is_gone();
     assert!(!road.has_a_gap(&over, &lights, &share));
     // A car told that it has no turn waits for him in the same step.
     comes.has_its_turn = false;

@@ -16,6 +16,8 @@ classes, and change nothing of it.
   the state of his draws and what his picture has of him; with it what they are given by others, the cars' gaps, the
   figures and the bodies of the day. `crowd/ask.sh --help` says how it is run, and the heads of `crowd/walks.gd` and of
   `crates/crowd/src/walkers/body/tests/old_game.rs` what is asked. Its cities are those of `facts/`.
+  `crowd/day.sh` asks the whole crowd: a day of it as it is made, and her walk through it with the opening shot
+  (`crowd/day.gd`, `crowd/her.gd`).
 
 **A question is written twice**, in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
 both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the

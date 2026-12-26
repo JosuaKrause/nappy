@@ -20,7 +20,7 @@ mod walker;
 #[cfg(test)]
 mod tests;
 
-pub use body::Body;
+pub use body::{Body, is_out_of_view};
 pub use clear_ground::ClearGround;
 pub use curb_ground::CurbGrounds;
 pub use curbs::Curbs;

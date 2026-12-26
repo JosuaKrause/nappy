@@ -16,7 +16,7 @@ mod sources;
 mod tests;
 
 use crate::cars::{CarFreeStart, Road, SaysOfCars};
-use crate::walkers::{ClearGround, Curbs, Field, Places};
+use crate::walkers::{ClearGround, Curbs, Field, Places, is_out_of_view};
 use base::floats::maxf;
 use base::sort::sort_custom;
 use base::vehicle_footprint::CROWD_CAR;
@@ -30,9 +30,9 @@ use facts::{
 };
 use ports::{
     Alert, AlertSource, AroundTheCrowd, Burst, CameraWay, CarId, CarsMakeWay, ClearRuns,
-    CrosswalkWish, Crowd, CrowdBody, CrowdField, CrowdId, CrowdSeen, CurbLines, HeldGround, HerNow,
-    HerOrder, HutLines, InLine, LaneBodyNow, LaneKey, Leader, PanOverTheCity, PannedCar, PassersBy,
-    Seat, SetDown, Streets, Told, Traffic, WalkerId,
+    CrosswalkWish, Crowd, CrowdBody, CrowdField, CrowdId, CrowdSeen, CrowdView, CurbLines,
+    HeldGround, HerNow, HerOrder, HutLines, InLine, LaneBodyNow, LaneKey, Leader, PanOverTheCity,
+    PannedCar, PassersBy, Seat, SetDown, Streets, Told, Traffic, WalkerId,
 };
 use rows::EventDef;
 use std::collections::VecDeque;
@@ -514,14 +514,18 @@ impl Keeper {
     ) {
         self.set_down_who_was_given_up(around);
         self.advance_the_world(around, her, delta);
-        if let Some(focus) = around.focus {
-            self.grounds.field.center_on(around.city, *focus);
-        }
+        self.follow_the_focus(around);
         self.seat_the_walkers_coming_in(around, false);
         if let Some(her) = her {
             self.meet_her(around, her, orders, told);
         }
         self.step_the_bodies(around, delta);
+    }
+
+    fn follow_the_focus(&mut self, around: &AroundTheCrowd<'_>) {
+        if let Some(focus) = around.focus {
+            self.grounds.field.center_on(around.city, *focus);
+        }
     }
 
     fn set_down_who_was_given_up(&mut self, around: &mut AroundTheCrowd<'_>) {
@@ -1192,7 +1196,9 @@ impl Keeper {
         }
     }
 
+    /// The streets round where the camera sets out get their people at once, and each street it comes to before it is seen.
     pub fn seat_walkers_for_the_shot(&mut self, around: &mut AroundTheCrowd<'_>, draws: Random) {
+        self.follow_the_focus(around);
         self.sort_by_kind();
         self.day_walkers = self.walkers.len();
         self.grounds.field.outrun_the_walkers(true);
@@ -1210,9 +1216,10 @@ impl Keeper {
         self.sort_by_kind();
         let over = self.walkers.len().saturating_sub(self.day_walkers);
         let middle = self.grounds.field.center();
+        let view = around.view;
         let nows = self.walkers.iter().map(|line| self.bodies[*line].now());
         let mut unseen: Vec<(CrowdId, f64)> = nows
-            .filter(|now| now.is_out_of_sight)
+            .filter(|now| self.is_unseen(view, now))
             .map(|now| (now.id, now.place.distance_squared_to(middle)))
             .collect();
         sort_custom(&mut unseen, |one, other| one.1 > other.1);
@@ -1297,11 +1304,12 @@ impl Keeper {
         if is_seated {
             return;
         }
+        let view = around.view;
         let gone = self.shot_cars.iter().find(|(car, leaves)| {
             now > **leaves
                 && self
                     .find(CrowdId::Car(**car))
-                    .is_some_and(|line| self.bodies[line].now().is_out_of_sight)
+                    .is_some_and(|line| self.is_unseen(view, self.bodies[line].now()))
         });
         if let Some(car) = gone.map(|(car, _)| *car) {
             self.let_go_of_a_shot_car(around, car);
@@ -1399,6 +1407,9 @@ impl Keeper {
         let line = self.find(id)?;
         let mut body = self.bodies.remove(line);
         body.go_off_the_street(&mut self.grounds.streets(around));
+        if matches!(id, CrowdId::Car(_)) {
+            self.grounds.road.a_car_is_gone();
+        }
         self.sort_by_kind();
         Some(body)
     }
@@ -1423,15 +1434,31 @@ impl Keeper {
         }
     }
 
-    fn park_the_cars_in_the_patch(&mut self, around: &mut AroundTheCrowd<'_>) {
+    /// Whether nobody sees this body as the view stands now: it may have moved since the body's own step.
+    fn is_unseen(&self, view: &CrowdView, now: &LaneBodyNow) -> bool {
+        is_out_of_view(now.place, now.nose, &self.grounds.field, view)
+    }
+
+    /// The cars nobody sees and that `are_meant` are taken aside.
+    fn park_the_unseen(
+        &mut self,
+        around: &mut AroundTheCrowd<'_>,
+        are_meant: impl Fn(&Road, Vec2) -> bool,
+    ) {
         let nows = self.bodies.iter().map(|body| body.now());
         let there: Vec<CrowdId> = nows
-            .filter(|now| now.is_out_of_sight && self.grounds.road.holds_the_entry_at(now.place))
+            .filter(|now| {
+                are_meant(&self.grounds.road, now.place) && self.is_unseen(around.view, now)
+            })
             .map(|now| now.id)
             .collect();
         if !there.is_empty() {
             self.park_all(around, |now| there.contains(&now.id));
         }
+    }
+
+    fn park_the_cars_in_the_patch(&mut self, around: &mut AroundTheCrowd<'_>) {
+        self.park_the_unseen(around, |road, at| road.holds_the_entry_at(at));
     }
 
     fn let_the_parked_in(&mut self, around: &mut AroundTheCrowd<'_>, delta: f64) {
@@ -1568,7 +1595,7 @@ impl CarsMakeWay for Keeper {
         if self.is_a_patch_held {
             self.park_the_cars_in_the_patch(around);
         } else {
-            self.park_all(around, |now| now.is_out_of_sight);
+            self.park_the_unseen(around, |_, _| true);
         }
     }
     fn let_cars_in(&mut self) {

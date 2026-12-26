@@ -14,9 +14,9 @@ use facts::{
     CityNow, CrowdLanes, GateId, LaneRun, MoveId, MoveProposal, Mover, Moves, RoadShare, WorldMap,
 };
 use ports::{
-    AllThatLands, Burst, BurstLeft, CrowdBody, CrowdId, CrowdSeen, Gives, HerOnTheStreet, InALane,
-    Landed, LaneBody, LaneBodyNow, LaneKey, LaneNow, Leader, PastHerAnswer, RoadBefore, Seat,
-    SetDown, StandsNow, Streets, TurnNow,
+    AllThatLands, Burst, BurstLeft, CrowdBody, CrowdField, CrowdId, CrowdSeen, CrowdView, Gives,
+    HerOnTheStreet, InALane, Landed, LaneBody, LaneBodyNow, LaneKey, LaneNow, Leader,
+    PastHerAnswer, RoadBefore, Seat, SetDown, StandsNow, Streets, TurnNow,
 };
 use std::rc::Rc;
 
@@ -41,6 +41,15 @@ const DRAWN_ABOVE: f64 = 58.0 + 10.0 + 15.0 * 1.65 + 4.0;
 const PUSHED: i64 = Mover::GROUND | Mover::CLOSED | Mover::SOFT_SEALS | Mover::WALKER_GROUND;
 /// More tiles, and more steps, than any look or plan reaches.
 const NOTHING_AHEAD: u32 = 1 << 20;
+
+/// Whether nobody sees one who stands at `at` with its nose so far before it. Asked where it is needed and never kept, since
+/// the field and the view move while a body stands.
+pub fn is_out_of_view(at: Vec2, nose: f64, field: &dyn CrowdField, view: &CrowdView) -> bool {
+    if field.has_stretch() {
+        return view.is_beyond(at, ENTRY_PICTURE_ROOM, field.looks_at());
+    }
+    at.distance_to(field.looks_at()) > tuning::OUT_OF_SIGHT + nose
+}
 
 /// How far a body looks ahead, in tiles and in px: the widest street and a tile of the block beyond it, so that a look from
 /// anywhere in a junction reaches the street behind it.
@@ -368,10 +377,7 @@ impl LaneBody for Core {
         }
     }
     fn is_out_of_view(&self, streets: &Streets<'_>) -> bool {
-        if streets.field.has_stretch() {
-            return self.is_beyond_every_view(self.lane.place, streets);
-        }
-        self.lane.place.distance_to(streets.field.looks_at()) > tuning::OUT_OF_SIGHT + self.nose
+        is_out_of_view(self.lane.place, self.nose, streets.field, streets.view)
     }
 
     fn stand_at(&mut self, at: Vec2, streets: &mut Streets<'_>) {
@@ -643,7 +649,6 @@ impl Body {
         core.seen.heading = lane.heading;
         core.seen.velocity = velocity;
         core.seen.is_shown = !now.is_held_at_a_hut;
-        core.now.is_out_of_sight = core.is_out_of_view(streets);
         if is_a_car {
             self.made_anew_for_the_cars();
         }

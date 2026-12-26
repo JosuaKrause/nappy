@@ -63,4 +63,8 @@ cp "$asked/first"/* "$folder/"
 if [[ $size == large ]]; then
     (cd "$folder" && LC_ALL=C sha256sum -- *) > "$here/day_large.sha256"
 fi
+# Kept where the two answers differ, to be looked at; gone once they are written down.
+case "$asked" in
+    */ask-days.??????) rm -rf -- "$asked" ;;
+esac
 echo "day.sh: $(ls "$folder" | wc -l) files in $folder"
