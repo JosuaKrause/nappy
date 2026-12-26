@@ -434,6 +434,7 @@ struct Street {
     reach: FakeReach,
     events: FakeEvents,
     warnings: WarningBoard,
+    fronts_do: Vec<ports::FrontOrder>,
     moves: Moves,
     gates: Gates,
     told: Vec<Told>,
@@ -521,6 +522,7 @@ impl Street {
             reach: FakeReach::default(),
             events: FakeEvents::default(),
             warnings: WarningBoard::default(),
+            fronts_do: Vec::new(),
             moves: Moves::default(),
             gates: Gates::default(),
             told: Vec::new(),
@@ -536,7 +538,7 @@ impl Street {
             routes: &self.routes,
             first_days_route: None,
             fires: &self.fires,
-            run: &self.run,
+            run: &mut self.run,
             view: &self.view,
             ways: &self.ways,
             starts: &self.ways,
@@ -547,6 +549,7 @@ impl Street {
             clock: &self.clock,
             on: GroundAndPlans {
                 ground: &mut self.ground,
+                ways: &self.ways,
                 plans: &mut self.plans,
                 moves: &mut self.moves,
                 gates: &self.gates,
@@ -558,6 +561,7 @@ impl Street {
             reach: &mut self.reach,
             events: &mut self.events,
             warnings: &mut self.warnings,
+            fronts_do: &mut self.fronts_do,
             trace: &mut self.trace,
         }
     }

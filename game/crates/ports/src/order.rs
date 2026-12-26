@@ -42,8 +42,15 @@ pub enum StepPart {
     /// The camera has eased after her; its place and how far the drawn one can stand off it are noted.
     CameraPlace,
     /// The mark or the person she goes to for the resistance: whether she touches it **in this step**, from her place of
-    /// now. What it completes is told, and the resistance acts on it in its own next step.
+    /// now.
     Contact,
+    /// What she completed there is done, in the same step: the resistance is called again, with
+    /// [`crate::AroundHer`], and begins the next task, has the neighbor run, silences the mast, takes the park, sends the
+    /// pursuer. So a warning it puts up runs down from this step's [`EventsPart::Warnings`] on. Nothing where nothing was
+    /// completed.
+    TaskDone,
+    /// The house fronts do what the part before was told to have them do ([`crate::FrontOrder`]).
+    FrontOrders,
     /// The posters she presses against.
     Posters,
     /// The events, in the order of [`EVENTS_STEP`].
@@ -69,10 +76,11 @@ pub enum StepPart {
 }
 
 /// A step of a day in the city.
-pub const CITY_STEP: [StepPart; 21] = [
+pub const CITY_STEP: [StepPart; 26] = [
     StepPart::Header,
     StepPart::Resistance,
     StepPart::CarsMakeWay,
+    StepPart::FrontOrders,
     StepPart::Day,
     StepPart::LedByAScene,
     StepPart::SolidNearHer,
@@ -80,9 +88,13 @@ pub const CITY_STEP: [StepPart; 21] = [
     StepPart::Baby,
     StepPart::CameraPlace,
     StepPart::Contact,
+    StepPart::TaskDone,
+    StepPart::CarsMakeWay,
+    StepPart::FrontOrders,
     StepPart::Posters,
     StepPart::Events,
     StepPart::CarsMakeWay,
+    StepPart::FrontOrders,
     StepPart::HerOrders,
     StepPart::Crowd,
     StepPart::CrowdsOrders,
@@ -144,7 +156,12 @@ impl StepPart {
     pub fn steps_under(self, pause: Pause) -> bool {
         let is_of_the_run = matches!(
             self,
-            Self::Header | Self::Resistance | Self::Day | Self::Baby | Self::Contact
+            Self::Header
+                | Self::Resistance
+                | Self::Day
+                | Self::Baby
+                | Self::Contact
+                | Self::TaskDone
         );
         let is_hers = matches!(
             self,
@@ -255,12 +272,23 @@ mod tests {
 
     #[test]
     fn the_cars_are_off_new_ground_before_her_picture_moves_and_before_the_crowd_steps() {
-        let lays = [StepPart::Resistance, StepPart::Events];
+        let lays = [
+            StepPart::Resistance,
+            StepPart::TaskDone,
+            StepPart::Events,
+        ];
         for part in lays {
             let next = CITY_STEP[place(&CITY_STEP, part) + 1];
             assert_eq!(next, StepPart::CarsMakeWay);
             assert!(place(&CITY_STEP, part) < place(&CITY_STEP, StepPart::Crowd));
         }
+    }
+
+    #[test]
+    fn what_she_completes_is_done_before_the_events_of_the_same_step() {
+        assert!(place(&CITY_STEP, StepPart::Contact) < place(&CITY_STEP, StepPart::TaskDone));
+        assert!(place(&CITY_STEP, StepPart::TaskDone) < place(&CITY_STEP, StepPart::Posters));
+        assert!(place(&CITY_STEP, StepPart::TaskDone) < place(&CITY_STEP, StepPart::Events));
     }
 
     #[test]
