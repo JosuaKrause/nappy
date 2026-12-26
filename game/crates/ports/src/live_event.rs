@@ -9,7 +9,8 @@
 //! |---|---|
 //! | [`crate::EventsPart::Repeats`] | [`LiveEvent::leaves_behind`] of each in the list's order; what is left is made at once and joins at the end of the list; of what is gone, [`LiveEvent::leave_the_world`] |
 //! | [`crate::EventsPart::Stream`] | in: [`MakesEvents::make`], [`LiveEvent::restore`]; out: [`LiveEvent::save`], [`LiveEvent::leave_the_world`] |
-//! | [`crate::EventsPart::EveryEvent`] | [`LiveEvent::be_outranked`] of each, then [`LiveEvent::step`] of each, over the list as it was when the part began |
+//! | [`crate::EventsPart::TellWhereSheIs`] | which barrier is the strongest where she stands, by what each was told last; then [`LiveEvent::mind_her`] of each, and [`LiveEvent::be_outranked`] of each |
+//! | [`crate::EventsPart::EveryEvent`] | [`LiveEvent::step`] of each, over the list as it was when the part began |
 //! | [`crate::EventsPart::MeetHer`] | [`LiveEvent::meet_her`] of each, and one [`crate::HerOrder::Shove`]: the pushes added up, but only the way of that sum, times the one speed of a bump (`push.normalized() * base::crowd_numbers::BUMP_SHOVE_SPEED`), so two who push shove her no harder than one; none for a sum of zero, and not while a door holds her |
 //! | [`crate::EventsPart::HardFails`] | [`LiveEvent::ends_her_day_at`] of each until one does; that one is told [`ChargeEnd::Caught`] |
 //!
@@ -47,10 +48,16 @@ pub trait LiveEvent: Gives {
     /// As [`LiveEvents::closes_on`] and [`LiveEvents::field_reaches`].
     fn closes_on(&self, world: &dyn WorldMap, her: &HerNow) -> bool;
     fn field_reaches(&self, at: Vec2) -> bool;
-    /// She has stepped, and what it gives may hang on that: a warning she walks past is silent, a chat costs nothing
-    /// while the baby sleeps. The manager tells each event right after her step and before the baby's meter asks
-    /// ([`crate::StepPart::Baby`]), `None` while she is nobody's.
-    fn mind_her(&mut self, her: Option<&HerNow>);
+    /// This is where she is, how she goes and whether the baby is awake, and what it gives may hang on that: a warning she
+    /// walks past is silent, a chat costs nothing while the baby sleeps. **It keeps this until it is told again**, once a
+    /// step, in [`crate::EventsPart::TellWhereSheIs`] and nowhere else. She and the baby step before, so the
+    /// baby's meter of the next step goes by it still: when she turns across the line of one who comes quietly, his noise
+    /// is on her meter in that step and gone in the one after. A question that hands it her place (`her`) is about that
+    /// place, and the rest of its answer goes by what it was told.
+    ///
+    /// The baby in `her` is the one after its step of now ([`HerNow::baby_is_awake`]). While she is not in the city nobody
+    /// is told anything. One that is made knows what the others were told last ([`MakesEvents::make`]).
+    fn mind_her(&mut self, her: &HerNow);
 
     /// Its step: it proposes its move in the list ([`GroundAndPlans::moves`]), its abilities take their turns, and what is
     /// left of the move is where it stands. Never called for one that is gone or held by a hand.
@@ -108,7 +115,9 @@ pub trait MakesEvents {
     /// The event, in the world: its warning is told, it stands in the list of moves, and its body is ready to be written.
     /// One that was warned of comes with its telegraph spent and as old as the [`Spawn`] says. The manager writes its
     /// ground, then its scar, and restores what its plan kept. The way of a row that crosses its alley is cut to where it
-    /// can walk as it is made, by the way-finder in `on`. `her` is where she is, `None` for an opening shot's.
+    /// can walk as it is made, by the way-finder in `on`. `her` is what the manager told the others of her last
+    /// ([`LiveEvent::mind_her`]), which it keeps for this: for one made before [`crate::EventsPart::TellWhereSheIs`] that is of
+    /// the step before. `None` where nobody was told of her since the day began, and for an opening shot's.
     fn make(
         &self,
         id: EventId,
@@ -195,7 +204,7 @@ pub struct FakeLiveEvent {
     pub is_outranked: bool,
     pub landed: Landed,
     pub restored: Option<EventSave>,
-    /// How often it was told that she has stepped.
+    /// How often it was told of her.
     pub minded_her: u32,
 }
 
@@ -250,7 +259,7 @@ impl LiveEvent for FakeLiveEvent {
     fn field_reaches(&self, at: Vec2) -> bool {
         self.now.place.distance_to(at) <= self.now.reach.heard
     }
-    fn mind_her(&mut self, _her: Option<&HerNow>) {
+    fn mind_her(&mut self, _her: &HerNow) {
         self.minded_her += 1;
     }
     fn step(&mut self, around: &mut AroundAnEvent<'_>, delta: f64) {

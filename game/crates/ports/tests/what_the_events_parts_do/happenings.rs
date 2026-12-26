@@ -91,9 +91,8 @@ impl Happenings {
             self.raid.push(id)
         }
         around
-            .on
-            .told
-            .push(Told::ScarLeft(rows::picture_names::SEALED_DOOR_SCAR, door));
+            .run
+            .add_scar(rows::picture_names::SEALED_DOOR_SCAR, door);
     }
     /// `take_the_park()`.
     fn take_the_park(&mut self, park: Cell, around: &mut AroundHer<'_>, cordon: &mut dyn Cordon) {

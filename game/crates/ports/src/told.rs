@@ -109,7 +109,10 @@ pub enum Told {
     /// A marble was drawn from the pelican's bag for one that came, whatever came up. The root counts it in the run, so
     /// that the bag goes on where it was after a save; every later rider goes on drawing.
     PelicanDrawn,
-    /// Something is left standing here for the days that come ([`facts::RunState`]).
+    /// An event leaves something standing here for the days that come. **For the events alone**, whose manager is not lent
+    /// the run. The resistance is ([`crate::AroundHer::run`]): it calls [`facts::RunState::add_scar`] itself and says
+    /// nothing here, since the front it has burnt is shown by the run's scars in the same step
+    /// ([`crate::FrontOrder::ShowTheBurnt`]), before this list is read.
     ScarLeft(&'static str, Vec2),
     /// A row that comes once in a run is spent.
     OneShotSpent(&'static str),

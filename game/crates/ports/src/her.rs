@@ -39,7 +39,8 @@ pub struct HerNow {
     pub is_carrying: bool,
     /// How often she was put down again since the day began; a checkpoint counts these.
     pub times_put_down: u32,
-    /// Whether the baby is awake, as of the step before: the baby's meter steps after her.
+    /// Whether the baby is awake now. The baby's meter steps after her, so this is made anew after its step
+    /// ([`crate::StepPart::Baby`]); until then it is that of the step before.
     pub baby_is_awake: bool,
     /// What stands over her head.
     pub alert: Alert,

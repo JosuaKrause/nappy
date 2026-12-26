@@ -29,7 +29,7 @@ pub struct AroundHer<'a> {
     pub fires: &'a FireStreets,
     /// The run. **Only the resistance changes it**, in the middle of its step: the arc of a block goes on now, and the
     /// answer decides whether the market goes at all; a step is done or failed; the package is taken up or put down; a
-    /// tile of an alley is used. What it reads next in the same call reads the change, and the line the change writes in
+    /// tile of an alley is used; something is left standing for the days that come. What it reads next in the same call reads the change, and the line the change writes in
     /// the log stands before its own. It tells each change it makes ([`crate::Told::ResistanceStepCompleted`] and its
     /// like), and the root changes nothing for it again.
     pub run: &'a mut RunState,

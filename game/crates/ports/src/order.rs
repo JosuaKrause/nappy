@@ -12,6 +12,12 @@
 //!   camera's place and the events. There are no posters, no crowd, no blackout and no hints ([`BUILDING_STEP`]).
 //! - **A paused step does nothing at all**: no clock goes on, no draw is taken, nothing is told. The exceptions are the
 //!   scenes that play over a stopped world ([`Pause`]).
+//!
+//! **A step in which the day ends is cut short** ([`StepPart::still_runs_once_the_day_is_over`]). Whatever ends it stops
+//! the game in the same call, and the old game asks each part whether it may step only when its turn comes. So the part it
+//! ends in runs to its own end, and of those behind it only what the end leaves going. The root asks the day after each
+//! part that may have ended it ([`StepPart::may_end_the_day`]), and not the list of what is told: with `--invincible` a
+//! catch is told and the day goes on. Read from the old code and not run.
 
 /// One part of a step.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -26,7 +32,8 @@ pub enum StepPart {
     /// that lays plans, so that a car is judged unseen by the picture that part saw, the body is there already when the
     /// car's new place is rolled, and the crowd steps only after.
     CarsMakeWay,
-    /// The day's clock; a day that ends here ends before she moves.
+    /// The day's clock. It ends the day at dusk, or because she stands at her goal; then she moves no more, but where she
+    /// is led out of the city ([`Pause::SheAlone`]).
     Day,
     /// The scenes that lead her: into the building at the day's end, out of her door at its beginning. They stand before
     /// her, so she is led in the step they begin.
@@ -36,10 +43,12 @@ pub enum StepPart {
     /// What is solid near her is listed ([`crate::SolidThings`]), from where everything stood after the step before.
     SolidNearHer,
     /// She: a hold, her keys, her slide, the shove that is left, her figure's
-    /// stride. Then [`crate::HerNow`] is made, and the event manager tells each live event of it before the baby steps
-    /// ([`crate::LiveEvent::mind_her`]).
+    /// stride. Then [`crate::HerNow`] is made. **No live event is told of it here**: they hear where she is at one place
+    /// alone, in the events' step ([`EventsPart::TellWhereSheIs`]).
     Her,
-    /// The baby's meter, over the sources as they were after the step before and her place of now.
+    /// The baby's meter, over the sources as they were after the step before and her place of now. What an event gives by
+    /// where she is and how she goes, it gives by what it was told in the events' step before. Then [`crate::HerNow`] is
+    /// made again, since whether the baby is awake stands in it.
     Baby,
     /// The camera has eased after her; its place and how far the drawn one can stand off it are noted.
     CameraPlace,
@@ -76,7 +85,8 @@ pub enum StepPart {
     Blackout,
     /// What she thinks.
     Hints,
-    /// The scenes over the world: the door that opens, the opening picture, the loss held still, the blast's light.
+    /// The scenes over the world: the door that opens, the opening picture, the loss held still, the blast's light. A loss
+    /// is held from the step on that it happens in, and its time counts from the next one.
     Scenes,
     /// The run log's own look at the step.
     Observers,
@@ -137,7 +147,8 @@ pub const BUILDING_STEP: [StepPart; 13] = [
 pub enum Pause {
     /// The game runs: [`CITY_STEP`] or [`BUILDING_STEP`].
     No,
-    /// Nothing: a pause, a brief, a summary, a loss held still.
+    /// A pause, a brief, a summary, a loss held still: nothing but [`StepPart::Scenes`], where a loss runs down the time it
+    /// is held and an open door goes on; the blast's light stands.
     Still,
     /// Behind the title the city moves and she stands aside, seen by nobody ([`crate::AroundAnEvent::her`] is `None`).
     /// Nothing of the run steps, nor she, nor her camera, whose noted place stays where it was.
@@ -145,6 +156,9 @@ pub enum Pause {
     /// She steps out of a door, led, before the day runs: she and her camera step, the city plays on, the run and the
     /// baby's meter stand.
     HerAndTheCity,
+    /// She is led out of the city, into the tunnel or over the bridge, once the escape is won there: she, her camera and
+    /// what leads her step. The city, the baby and the run stand, so nothing catches her on the way.
+    SheAlone,
 }
 
 /// What is done once a picture and not in a step, before the picture is drawn, in this order.
@@ -168,6 +182,38 @@ pub enum PicturePart {
 }
 
 impl StepPart {
+    /// Whether the day can end in this part: she is shut in by the cordon, dusk or her goal, the baby that cries or falls
+    /// asleep on the doorstep, a catch, a car's strike. After each of these the root asks the day whether it is over. The
+    /// one end that is in no step is the building's exit ([`PicturePart::BuildingsDoors`]).
+    pub fn may_end_the_day(self) -> bool {
+        matches!(
+            self,
+            Self::Resistance | Self::Day | Self::Baby | Self::Events | Self::Crowd
+        )
+    }
+
+    /// Whether the part still runs in a step in which the day was over before its turn came. `then` is what the end leaves
+    /// going: [`Pause::SheAlone`] for an escape won at a way out of the city, [`Pause::Still`] for every other end.
+    ///
+    /// Beside what steps under that pause, it is what carries out the orders that were given before the end, since the old
+    /// game did each in the call that gave it, and the reading of what was told. No new order comes, for whoever gives one
+    /// does not step.
+    ///
+    /// So a chaser's catch leaves every walker and car where it stood, a baby that cries keeps the events from stepping,
+    /// and one whom the cordon shuts in does not move. A car that strikes ends the day in the middle of the crowd's step:
+    /// nobody shoves or warns her any more, but every body of the crowd takes its step.
+    pub fn still_runs_once_the_day_is_over(self, then: Pause) -> bool {
+        let carries_out = matches!(
+            self,
+            Self::CarsMakeWay
+                | Self::FrontOrders
+                | Self::HerOrders
+                | Self::CrowdsOrders
+                | Self::ToldIsRead
+        );
+        carries_out || self.steps_under(then)
+    }
+
     /// Whether the part steps under `pause`.
     pub fn steps_under(self, pause: Pause) -> bool {
         let is_of_the_run = matches!(
@@ -186,9 +232,10 @@ impl StepPart {
         );
         match pause {
             Pause::No => true,
-            Pause::Still => false,
+            Pause::Still => self == Self::Scenes,
             Pause::CityAlone => !is_of_the_run && !is_hers,
             Pause::HerAndTheCity => !is_of_the_run,
+            Pause::SheAlone => is_hers || self == Self::Scenes,
         }
     }
 }
@@ -220,6 +267,10 @@ pub enum EventsPart {
     SetOff,
     /// The warnings at the edge run down, and what they warned of comes ([`crate::run_the_warnings`]).
     Warnings,
+    /// Each live event is told where she is ([`crate::LiveEvent::mind_her`]), **the one place in a step where they hear
+    /// it**, and which of several barriers counts. She and the baby have stepped by now, so what an event gives to the
+    /// baby's meter goes by what it heard here one step before.
+    TellWhereSheIs,
     /// Every live event steps ([`crate::LiveEvent::step`]), in the order they came into the world, over the list as it was
     /// when this part began. What one says to others they hear before the next one steps.
     EveryEvent,
@@ -242,7 +293,7 @@ pub enum EventsPart {
 /// The events' step. Without her in the city (behind the title) only the parts that ask nothing of her run:
 /// [`EventsPart::Broadcast`], [`EventsPart::Repeats`], [`EventsPart::EveryEvent`], [`EventsPart::ShotEvents`],
 /// [`EventsPart::Doors`] and [`EventsPart::HardFails`].
-pub const EVENTS_STEP: [EventsPart; 18] = [
+pub const EVENTS_STEP: [EventsPart; 19] = [
     EventsPart::Broadcast,
     EventsPart::Repeats,
     EventsPart::DrawWhatComesNear,
@@ -254,6 +305,7 @@ pub const EVENTS_STEP: [EventsPart; 18] = [
     EventsPart::Encounters,
     EventsPart::SetOff,
     EventsPart::Warnings,
+    EventsPart::TellWhereSheIs,
     EventsPart::EveryEvent,
     EventsPart::MeetHer,
     EventsPart::LetTheOfficersOut,

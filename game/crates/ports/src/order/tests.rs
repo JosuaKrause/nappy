@@ -1,4 +1,4 @@
-use super::{BUILDING_STEP, CITY_STEP, Pause, StepPart};
+use super::{BUILDING_STEP, CITY_STEP, EVENTS_STEP, EventsPart, Pause, StepPart};
 
 fn place(list: &[StepPart], part: StepPart) -> usize {
     list.iter()
@@ -52,11 +52,83 @@ fn a_mark_the_crowd_raises_stands_in_the_steps_own_picture() {
 }
 
 #[test]
-fn a_stopped_game_steps_nothing_and_no_scene_over_it_moves_a_meter_or_the_day() {
+fn a_stopped_game_steps_only_the_scenes_over_it_and_none_of_them_moves_a_meter_or_the_day() {
     for part in CITY_STEP.into_iter().chain(BUILDING_STEP) {
-        assert!(!part.steps_under(Pause::Still));
+        assert_eq!(part.steps_under(Pause::Still), part == StepPart::Scenes);
     }
     for part in [StepPart::Day, StepPart::Baby, StepPart::Resistance] {
-        assert!(!part.steps_under(Pause::CityAlone) && !part.steps_under(Pause::HerAndTheCity));
+        for pause in [Pause::CityAlone, Pause::HerAndTheCity, Pause::SheAlone] {
+            assert!(!part.steps_under(pause));
+        }
     }
+}
+
+/// The baby's meter goes by what the events were told of her a step ago.
+#[test]
+fn the_events_hear_where_she_is_once_a_step_after_she_and_the_baby_have_stepped() {
+    let hears = |part: &&EventsPart| **part == EventsPart::TellWhereSheIs;
+    assert_eq!(EVENTS_STEP.iter().filter(hears).count(), 1);
+    let place_of = |part| EVENTS_STEP.iter().position(|here| *here == part);
+    let told = place_of(EventsPart::TellWhereSheIs).expect("they are told");
+    assert_eq!(place_of(EventsPart::EveryEvent), Some(told + 1));
+    assert!(place_of(EventsPart::Stream) < Some(told));
+    for list in [&CITY_STEP[..], &BUILDING_STEP[..]] {
+        assert!(place(list, StepPart::Her) < place(list, StepPart::Baby));
+        assert!(place(list, StepPart::Baby) < place(list, StepPart::Events));
+    }
+}
+
+/// What still runs behind `ended_in`, orders aside: they are carried out in any case, and are none where nobody gave any.
+fn after(ended_in: StepPart, then: Pause) -> Vec<StepPart> {
+    assert!(ended_in.may_end_the_day());
+    let behind = &CITY_STEP[place(&CITY_STEP, ended_in) + 1..];
+    let orders = [
+        StepPart::CarsMakeWay,
+        StepPart::FrontOrders,
+        StepPart::HerOrders,
+        StepPart::CrowdsOrders,
+    ];
+    for part in behind.iter().filter(|part| orders.contains(part)) {
+        assert!(part.still_runs_once_the_day_is_over(then));
+    }
+    let runs = |part: &StepPart| part.still_runs_once_the_day_is_over(then);
+    let rest = behind.iter().copied().filter(runs);
+    rest.filter(|part| !orders.contains(part)).collect()
+}
+
+#[test]
+fn a_loss_ends_the_step_behind_the_part_it_happens_in() {
+    let loss = [StepPart::Scenes, StepPart::ToldIsRead];
+    for part in CITY_STEP.into_iter().filter(|part| part.may_end_the_day()) {
+        assert_eq!(after(part, Pause::Still), loss, "after {part:?}");
+    }
+}
+
+#[test]
+fn the_day_ends_by_the_cordon_the_clock_the_baby_a_catch_and_a_car() {
+    let ends: Vec<StepPart> = CITY_STEP
+        .into_iter()
+        .filter(|part| part.may_end_the_day())
+        .collect();
+    let five = [
+        StepPart::Resistance,
+        StepPart::Day,
+        StepPart::Baby,
+        StepPart::Events,
+        StepPart::Crowd,
+    ];
+    assert_eq!(ends, five);
+}
+
+#[test]
+fn she_is_led_out_of_the_city_in_the_step_that_wins_the_escape_and_nothing_else_moves() {
+    let hers = [
+        StepPart::LedByAScene,
+        StepPart::SolidNearHer,
+        StepPart::Her,
+        StepPart::CameraPlace,
+        StepPart::Scenes,
+        StepPart::ToldIsRead,
+    ];
+    assert_eq!(after(StepPart::Day, Pause::SheAlone), hers);
 }
