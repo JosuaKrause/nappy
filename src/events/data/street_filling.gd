@@ -140,7 +140,7 @@ static func _whole(foot: float) -> Array[Piece]:
 static func _a_row(columns: Vector2, columns_of_the_sign: Vector2, among: Array[Rect2]) -> Array[Piece]:
 	var pieces: Array[Piece] = []
 	for trestle in one_under_the_other(columns, _UNDER_THE_TRESTLES, _MIDDLE_OF_THE_ROW):
-		pieces.append(Piece.new(_without(trestle.parts(), among), trestle.foot()))
+		pieces.append(Piece.new(without(trestle.parts(), among), trestle.foot()))
 	var of_the_sign: Array[Rect2] = [_part(columns_of_the_sign, _LINES_OF_THE_SIGN)]
 	of_the_sign.append_array(among)
 	pieces.append(Piece.new(of_the_sign, _FOOT_OF_THE_SIGN))
@@ -191,8 +191,8 @@ static func one_under_the_other(columns: Vector2, lines_under: Array[float], mid
 	return pieces
 
 
-## What is left of `parts` without `taken`: beside each rectangle taken out of one, and over and under it.
-static func _without(parts: Array[Rect2], taken: Array[Rect2]) -> Array[Rect2]:
+## What is left of `parts` with `taken` cut out of them: beside each rectangle taken out of one, and over and under it.
+static func without(parts: Array[Rect2], taken: Array[Rect2]) -> Array[Rect2]:
 	var left := parts
 	for hole in taken:
 		var kept: Array[Rect2] = []

@@ -432,6 +432,8 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	# loads synchronously on `acquire()`, so every draw below already has a region to ask for —
 	# see `AtlasLibrary`.
 	_atlas.acquire(CityDecals.DECORATION_ATLAS)
+	# And the bollards' (`Prop.BOLLARD`), which the street's fixtures hold only where there is one.
+	_atlas.acquire(FixtureSprite.GROUP)
 	_atlas.acquire(ParkThing.PARK_ATLAS)
 	# Her door, its steps and its gardens are the city's own nodes, whatever buildings it stands.
 	_atlas.acquire(CityKit.ATLAS_GROUP)
@@ -483,6 +485,7 @@ func _exit_tree() -> void:
 			_atlas.release(RoomMoves.ATLAS_GROUP)
 		_atlas.release(CityKit.ATLAS_GROUP)
 		_atlas.release(CityDecals.DECORATION_ATLAS)
+		_atlas.release(FixtureSprite.GROUP)
 		_atlas.release(ParkThing.PARK_ATLAS)
 		if _holds_garbage:
 			_atlas.release(TrashKit.ATLAS_GROUP)
