@@ -7,6 +7,7 @@
 //! were made on: the last digit of a sine is that machine's own ([`base::angles`]).
 
 mod asking;
+mod cuts;
 mod grounds;
 mod numbers;
 
@@ -24,4 +25,16 @@ fn the_streets_and_the_shapes_on_them() {
     let mut asking = Asking::of("grounds");
     grounds::ask_all(&mut asking);
     asking.finish();
+}
+
+#[test]
+fn outlines_cut_and_joined() {
+    let mut asking = Asking::of("cuts");
+    cuts::ask_all(&mut asking);
+    asking.finish();
+}
+
+#[test]
+fn the_outlines_the_old_game_cuts_in_its_cities() {
+    cuts::the_cuts_of_cities(&asking::told("cities.cuts"));
 }

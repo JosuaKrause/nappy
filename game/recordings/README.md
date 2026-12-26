@@ -6,6 +6,8 @@ classes, and change nothing of it.
 - **`base/`** asks the functions the crate `base` answers for. `base/ask.sh --help` says how it is run. Its small set of
   answers stands in `crates/base/tests/old_game/answers/` and is part of that crate's tests; a large one goes to a folder
   outside the repository, and `base/large.sha256` holds its checksums.
+  `cities.cuts` beside them holds what no question makes up: the outlines the old game cuts in cities it builds, with
+  the engine's answers.
 
 **A question is written twice**, in GDScript here and in Rust in `crates/base/tests/old_game/`, under one name. Both
 sides draw the same inputs from that name, so only answers are kept. When a question changes, the small set is asked
