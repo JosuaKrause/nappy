@@ -1068,3 +1068,6 @@ impl WorldMap for CityNow<'_> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+pub(crate) mod drawn;
