@@ -399,7 +399,7 @@ impl StreetThings {
             || park_things::TREES.contains(&named);
         // The sandbox is sorted by its far edge, so that whoever plays in it is before it.
         let feet = match (named, foot) {
-            ("sandbox", Some(foot)) => at.y() + foot.position.y(),
+            ("sandbox", Some(foot)) => sorted_at(at, foot.position.y()),
             _ => at.y(),
         };
         let drawn = asked.laid(Layer::Entities, feet, &picture, corner);
@@ -435,14 +435,15 @@ impl StreetThings {
             .iter()
             .find(|(of, _)| *of == "sandbox")
             .map_or(0.0, |(_, foot)| foot.end().y());
+        let feet = sorted_at(at, near);
         let drawn = asked.laid(
             Layer::Entities,
-            at.y() + near,
+            feet,
             &picture,
             at - park_things::ground(&picture),
         );
         self.day.push(Thing::still(
-            at.y() + near,
+            feet,
             drawn.into_iter().collect(),
             Vec::new(),
             asked.pictures,
@@ -468,6 +469,12 @@ impl StreetThings {
         };
         self.solids.push(Body::new(center, shape, SolidOf::Park));
     }
+}
+
+/// The height a thing sorts at that stands `down` below `at`: of a place, so narrowed to 32 bits as the place of the
+/// old node is.
+fn sorted_at(at: Vec2, down: f64) -> f64 {
+    Vec2::new(at.x(), at.y() + down).y()
 }
 
 #[cfg(test)]
