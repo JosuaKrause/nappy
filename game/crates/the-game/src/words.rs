@@ -14,7 +14,12 @@ pub fn run_config(query: &str) -> RunConfig {
         }
         args.push(format!("--{name}"));
         // A list of numbers is several words to a flag, and one here.
-        args.extend(value.split(',').filter(|word| !word.is_empty()).map(str::to_owned));
+        args.extend(
+            value
+                .split(',')
+                .filter(|word| !word.is_empty())
+                .map(str::to_owned),
+        );
     }
     RunConfig::parse(&args, query, true, false, None, false)
 }

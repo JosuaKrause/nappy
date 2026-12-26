@@ -25,7 +25,10 @@ fn regions(sizes: &str) -> String {
         let comma = if line == 0 { "" } else { "," };
         text += &format!(
             r#"{comma}"{name}":{{"group":"all","rect":[0,0,{},{}],"size":[{},{}],"at":[0,0]}}"#,
-            of(0), of(1), of(0), of(1)
+            of(0),
+            of(1),
+            of(0),
+            of(1)
         );
     }
     text + "}}"
@@ -116,7 +119,9 @@ fn she_is_drawn_between_the_last_two_steps_and_so_is_the_camera() {
     let (from, half, to) = (seen(&from), seen(&half), seen(&to));
     let went = to.0 - from.0;
     assert!(went.x() < -1.0, "she walks: {went:?}");
-    assert!(half.0.is_equal_approx(from.0 + went * 0.5) || half.0.distance_to(from.0 + went * 0.5) < 0.6);
+    let off = half.0.distance_to(from.0 + went * 0.5);
+    // Each picture of a stride has a place of its own on the ground, so she is not to the px where the half would be.
+    assert!(off < 1.0, "half way she is {off} px off");
     assert!(half.1.distance_to((from.1 + to.1) * 0.5) < 0.01);
 }
 
@@ -124,7 +129,11 @@ fn she_is_drawn_between_the_last_two_steps_and_so_is_the_camera() {
 fn a_picture_at_her_door_has_ground_houses_and_her_in_this_order() {
     let mut play = play("");
     let list = picture(&mut play, 1.0);
-    assert!(play.take_notes().iter().all(|line| !line.contains("no sheet has")));
+    assert!(
+        play.take_notes()
+            .iter()
+            .all(|line| !line.contains("no sheet has"))
+    );
     let first = |layer: Layer| list.drawn().iter().position(|drawn| drawn.layer == layer);
     assert!(first(Layer::Ground) < first(Layer::Entities));
     assert!(!places_of(&play, &list, "illustrated/stroller/").is_empty());

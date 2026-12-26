@@ -8,14 +8,14 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #000; overscroll-behavior: none; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
   #says { position: fixed; inset: auto 0 12%; margin: 0; padding: 0 1em; text-align: center; color: #e8e2d4; font: 18px/1.5 sans-serif; pointer-events: none; }
-  #files { position: fixed; left: 8px; bottom: 6px; font: 12px sans-serif; }
-  #files a { color: #a8a294; margin-right: 1em; }
+  #files { position: fixed; left: 8px; bottom: 6px; font: 12px sans-serif; color: #a8a294; text-shadow: 0 0 3px #000; pointer-events: none; }
+  #files a { color: inherit; margin-right: 1em; pointer-events: auto; }
 </style>
 </head>
 <body>
 <canvas id="picture"></canvas>
 <p id="says">Loading the game</p>
-<div id="files" hidden><a id="figures" href="#">Save the figures</a><a id="log" href="#">Save the log</a></div>
+<div id="files" hidden><span>A first look at the new game: no people, cars, events, sound or menus yet.</span> <a id="figures" href="#">Save the figures</a><a id="log" href="#">Save the log</a></div>
 <noscript>The game needs JavaScript.</noscript>
 <script type="module">
   // What stops the page where its own code can say nothing any more: a file that does not come, a browser that cannot

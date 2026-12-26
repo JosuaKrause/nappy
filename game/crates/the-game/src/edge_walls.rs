@@ -33,12 +33,17 @@ impl EdgeWalls {
 
 impl SolidThings for EdgeWalls {
     fn solid_within(&self, within: Rect, out: &mut SolidNearHer) {
-        out.extend(self.0.iter().filter(|wall| wall.intersects(within)).map(|wall| Solid {
-            at: wall.center(),
-            axis: Vec2::RIGHT,
-            shape: SolidShape::Rectangle(wall.size * 0.5),
-            of: SolidOf::City,
-        }));
+        out.extend(
+            self.0
+                .iter()
+                .filter(|wall| wall.intersects(within))
+                .map(|wall| Solid {
+                    at: wall.center(),
+                    axis: Vec2::RIGHT,
+                    shape: SolidShape::Rectangle(wall.size * 0.5),
+                    of: SolidOf::City,
+                }),
+        );
     }
 }
 

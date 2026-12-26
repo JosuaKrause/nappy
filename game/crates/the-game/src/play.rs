@@ -4,9 +4,7 @@ use crate::{City, Day, Made, words};
 use atlas_and_ground::GroundAsk;
 use base::{DrawKind, Rect, RunTrace, Vec2, tuning};
 use facts::{CityNow, RunState};
-use paint::{
-    DrawList, Harbor, Look, PictureNow, SheetId, light_of_the_day, street_lamps_strength,
-};
+use paint::{DrawList, Harbor, Look, PictureNow, SheetId, light_of_the_day, street_lamps_strength};
 use ports::{
     CITY_STEP, GroundForTheBaby, HerKeys, HerOrders, SolidNearHer, SolidThings, StepPart,
     TakesOrders, Told,
@@ -215,7 +213,9 @@ impl Play {
     /// What was noted since the last call, a line each, for the log.
     pub fn take_notes(&mut self) -> Vec<String> {
         let notes = self.trace.take().into_iter();
-        let mut lines: Vec<String> = notes.map(|note| format!("{} {}", note.kind, note.text)).collect();
+        let mut lines: Vec<String> = notes
+            .map(|note| format!("{} {}", note.kind, note.text))
+            .collect();
         let missing = self.city.things.missing_pictures().iter();
         lines.extend(missing.map(|name| format!("no sheet has the picture {name}")));
         lines

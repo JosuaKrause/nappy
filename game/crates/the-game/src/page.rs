@@ -84,9 +84,15 @@ impl Page {
             work: CardWork::default(),
         };
         let build = option_env!("NAPPY_BUILD").unwrap_or("a build of its own");
-        Setup::new(Box::new(page), painter::setup(), files, build.to_owned(), has_touch)
-            .with_at_most_px(most_px)
-            .with_figures(true)
+        Setup::new(
+            Box::new(page),
+            painter::setup(),
+            files,
+            build.to_owned(),
+            has_touch,
+        )
+        .with_at_most_px(most_px)
+        .with_figures(true)
     }
 
     /// One piece of the start.
@@ -152,8 +158,13 @@ impl Page {
         let sheets = list.sheets(self.made.pictures());
         lent.sheets.name(&sheets, *lent.now);
         let glass = glass_of(lent.fit);
-        self.painter
-            .paint(list, &glass, self.made.pictures(), &NoLetters, &mut self.work);
+        self.painter.paint(
+            list,
+            &glass,
+            self.made.pictures(),
+            &NoLetters,
+            &mut self.work,
+        );
         lent.surface.carry_out(&self.work);
     }
 
@@ -200,15 +211,17 @@ fn glass_of(fit: &ScreenFit) -> painter::Glass {
 
 impl shell::Game for Page {
     fn picture(&mut self, lent: &mut Lent<'_>) {
-        if *lent.picture == 0 {
-            if let Some(fault) = lent.fault {
-                lent.page.log(&fault.line());
-            }
+        // The shell lends it in the first picture alone.
+        if let Some(fault) = lent.fault {
+            lent.page.log(&fault.line());
         }
         for problem in lent.sheets.take_problems() {
             lent.page.log(&problem);
         }
-        let stage = self.stage.take().expect("put back at the end of each picture");
+        let stage = self
+            .stage
+            .take()
+            .expect("put back at the end of each picture");
         let stage = self.go_on(stage, lent);
         self.stage = Some(stage);
     }

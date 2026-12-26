@@ -225,6 +225,17 @@ install_page_tool() {
     mv "$new" "$into"
 }
 
+# What the root's page fetches (the root's `FILES`) and its sheets of pictures, baked anew without Godot.
+lay_the_files_beside_it() {
+    local out="$1" baked="$root/build/bake-without-godot"
+    "$root/tools/bake-atlases.sh" --without-godot >&2 || return 1
+    mkdir -p "$out/sheets" "$out/assets/shaders" || return 1
+    cp "$root/assets/shaders/harbor_noise.png" "$out/assets/shaders/" || return 1
+    cp "$baked"/*.png "$out/sheets/" || return 1
+    cp "$baked/regions.json" "$root/game/crates/rows/data/picture_sizes.json" \
+        "$root/game/crates/facts/tests/old_game/answers/city-4242.json" "$out/"
+}
+
 make_the_page() {
     local host tool out what built
     host="$(host_triple)" || return 1
@@ -251,8 +262,11 @@ make_the_page() {
     mkdir -p "$out" || return 1
     "$tool/wasm-bindgen" --target web --no-typescript --remove-name-section --remove-producers-section --out-dir "$out" --out-name page "$built" || return 1
     cp "$root/game/crates/shell/page/index.html" "$out/" || return 1
+    if [[ -z "$trial" ]]; then
+        lay_the_files_beside_it "$out" || return 1
+    fi
     echo "$out"
-    wc -c "$out"/* | sed 's/^/  /'
+    (cd "$out" && find . -type f -exec wc -c {} + | sort -k2) | sed 's/^/  /'
 }
 
 if [[ "$1" == page ]]; then
