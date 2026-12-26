@@ -1925,7 +1925,7 @@ func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
 	_park_seats[block] = seats
 	for standing in furniture.others():
 		var thing := _stand_in_the_park(standing)
-		if standing.thing() == ParkThing.SWINGS:
+		if standing.thing() == ParkThing.SWINGS and _recipe_contains(standing.at()):
 			seats[Playground.seat_at(standing.at())] = thing
 	var is_fenced := _map.fenced_park_block() == block and ClosurePlanner.calm_area_rect(_map, block) == layout.open_ground()
 	for planted in furniture.trees_within_a_fence(Tuning.CLOSURE_BARRIER_DEPTH) if is_fenced else furniture.trees():
@@ -1974,16 +1974,19 @@ func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> 
 		var seats := _park_seats[block]
 		var who_swings: ParkFigure = null
 		for placed in ParkPeople.placed(_map, block, layout, kept_clear):
-			if not _recipe_contains(placed.at()):
+			var sits := placed.pose() in [ParkPeople.Pose.SITTING, ParkPeople.Pose.CHILD_SWINGING]
+			var pushes := placed.pose() == ParkPeople.Pose.CHILD_PUSHING
+			# A recipe's edge may leave out the seat and not who is placed there, and nobody pushes an empty swing.
+			if not _recipe_contains(placed.at()) or sits and not seats.has(placed.at()) or pushes and who_swings == null:
 				continue
 			var figure := ParkFigure.new()
 			figure.dress(_atlas, placed, _drawn_view, _scenery_drawer)
-			if placed.pose() in [ParkPeople.Pose.SITTING, ParkPeople.Pose.CHILD_SWINGING]:
+			if sits:
 				var seat: ParkThing = seats[placed.at()]
 				seat.seat_somebody(true)
 			if placed.pose() == ParkPeople.Pose.CHILD_SWINGING:
 				who_swings = figure
-			elif placed.pose() == ParkPeople.Pose.CHILD_PUSHING and who_swings != null:
+			elif pushes:
 				figure.keep_time_with(who_swings)
 			_park_people.append(figure)
 			add_entity(figure)
