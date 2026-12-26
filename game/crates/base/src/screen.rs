@@ -2,12 +2,14 @@
 //!
 //! Moved down from what draws, moves or judges them, since other parts ask. Replaces those of `src/ui/screen_orientation.gd`, `src/ui/button_geometry.gd`,
 //! `src/ui/touch_controls.gd`.
+//!
+//! Follows the engine's `core/math/transform_2d.cpp`; its notice stands in the crate's `LICENSE-godot.txt`.
 
 use crate::floats::deg_to_rad;
 use crate::{Rect, Vec2, angles};
 
 /// How much larger than it is painted a button catches a press, each way.
-const CATCH_SCALE: f64 = 1.05;
+pub(crate) const CATCH_SCALE: f64 = 1.05;
 
 /// The box every screen in this game is authored against, matching `project.godot`'s own
 /// `window/size/viewport_width` and `window/size/viewport_height`.

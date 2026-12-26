@@ -23,7 +23,7 @@ pub const LIGHT_DUSK: Color = Color::new(0.52, 0.54, 0.74);
 
 /// Per-act cast over the whole city, multiplied into the daylight. The escalation in docs/NARRATIVE.md is told
 /// by the streets, and this is the quietest part of that telling: the same corner, four times, getting colder.
-const ACT_TINT: &[Color] = &[
+pub(crate) const ACT_TINT: &[Color] = &[
     Color::new(1.02, 0.99, 0.93), // I   - warm afternoon
     Color::new(0.96, 0.95, 0.93), // II  - drained, a notch off
     Color::new(0.82, 0.86, 0.95), // III - cold and overcast; the streets are empty
@@ -201,7 +201,7 @@ pub const BUTTON_PRESSED: Color = Color::with_alpha(0.95, 0.93, 0.88, 0.95);
 /// The glyph colour drawn on top of every button's fill.
 pub const BUTTON_SYMBOL: Color = Color::with_alpha(0.97, 0.96, 0.94, 1.0);
 
-const ROOFS: &[Color] = &[
+pub(crate) const ROOFS: &[Color] = &[
     Color::hex(0xc2a179),
     Color::hex(0xb08968),
     Color::hex(0xa8907a),
@@ -214,7 +214,7 @@ const ROOFS: &[Color] = &[
 /// the fronts the player said yes to (inbox #2608 in dappled-stork) and a darker one of each. They are drawn
 /// near white with their own shading and multiplied by this, and stay darker than the sidewalk and duller than
 /// any cue's color, so whoever walks before them and a mark over them read first.
-const WALLS: &[Color] = &[
+pub(crate) const WALLS: &[Color] = &[
     Color::hex(0xb08a5c),
     Color::hex(0xa3746a),
     Color::hex(0x83715f),

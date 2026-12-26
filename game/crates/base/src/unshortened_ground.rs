@@ -93,3 +93,6 @@ impl UnshortenedGround {
         heading * (covered * self.pace(heading))
     }
 }
+
+#[cfg(test)]
+mod tests;

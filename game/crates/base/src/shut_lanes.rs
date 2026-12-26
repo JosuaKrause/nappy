@@ -140,3 +140,6 @@ impl ShutLanes {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

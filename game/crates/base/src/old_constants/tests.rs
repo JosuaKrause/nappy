@@ -1,0 +1,1540 @@
+use crate::{Cell, Color, Vec2, VehicleFootprint};
+
+/// A value in the bytes `game/recordings/base/constants.gd` writes its kind in.
+trait Written {
+    fn write(&self, to: &mut Vec<u8>);
+}
+
+impl Written for f64 {
+    fn write(&self, to: &mut Vec<u8>) {
+        to.extend(self.to_le_bytes());
+    }
+}
+
+impl Written for i64 {
+    fn write(&self, to: &mut Vec<u8>) {
+        to.extend(self.to_le_bytes());
+    }
+}
+
+impl Written for i32 {
+    fn write(&self, to: &mut Vec<u8>) {
+        i64::from(*self).write(to);
+    }
+}
+
+impl Written for &str {
+    fn write(&self, to: &mut Vec<u8>) {
+        to.extend((self.len() as u32).to_le_bytes());
+        to.extend(self.as_bytes());
+    }
+}
+
+impl Written for Vec2 {
+    fn write(&self, to: &mut Vec<u8>) {
+        to.extend(self.x.to_le_bytes());
+        to.extend(self.y.to_le_bytes());
+    }
+}
+
+impl Written for Cell {
+    fn write(&self, to: &mut Vec<u8>) {
+        to.extend(self.x.to_le_bytes());
+        to.extend(self.y.to_le_bytes());
+    }
+}
+
+impl Written for Color {
+    fn write(&self, to: &mut Vec<u8>) {
+        for part in [self.r, self.g, self.b, self.a] {
+            to.extend(part.to_le_bytes());
+        }
+    }
+}
+
+impl<A: Written, B: Written> Written for (A, B) {
+    fn write(&self, to: &mut Vec<u8>) {
+        self.0.write(to);
+        self.1.write(to);
+    }
+}
+
+impl<T: Written, const N: usize> Written for [T; N] {
+    fn write(&self, to: &mut Vec<u8>) {
+        self.as_slice().write(to);
+    }
+}
+
+impl<T: Written> Written for [T] {
+    fn write(&self, to: &mut Vec<u8>) {
+        to.extend((self.len() as u32).to_le_bytes());
+        for entry in self {
+            entry.write(to);
+        }
+    }
+}
+
+impl<T: Written + ?Sized> Written for &'static T
+where
+    &'static T: Sized,
+{
+    fn write(&self, to: &mut Vec<u8>) {
+        (**self).write(to);
+    }
+}
+
+/// Each constant asked, by the file that declares it: what the old game calls it and what it is here.
+fn asked() -> Vec<(&'static str, &'static str, Vec<u8>)> {
+    fn one(value: &(impl Written + ?Sized)) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        value.write(&mut bytes);
+        bytes
+    }
+    let mut all = vec![
+        (
+            "city_sizes::BLOCK_TILES",
+            "BLOCK_TILES",
+            one(&crate::city_sizes::BLOCK_TILES),
+        ),
+        (
+            "city_sizes::TILE_PX",
+            "TILE_PX",
+            one(&crate::city_sizes::TILE_PX),
+        ),
+        (
+            "city_sizes::SIDEWALK_PX",
+            "SIDEWALK_PX",
+            one(&crate::city_sizes::SIDEWALK_PX),
+        ),
+        (
+            "city_sizes::ROAD_PX",
+            "ROAD_PX",
+            one(&crate::city_sizes::ROAD_PX),
+        ),
+        (
+            "city_sizes::ROAD_TILES",
+            "ROAD_TILES",
+            one(&crate::city_sizes::ROAD_TILES),
+        ),
+        (
+            "city_sizes::HOUSE_ROWS",
+            "HOUSE_ROWS",
+            one(&crate::city_sizes::HOUSE_ROWS),
+        ),
+        (
+            "city_sizes::ARCHWAYS",
+            "ARCHWAYS",
+            one(&crate::city_sizes::ARCHWAYS),
+        ),
+        (
+            "city_sizes::ROOF_REACH_PX",
+            "ROOF_REACH_PX",
+            one(&crate::city_sizes::ROOF_REACH_PX),
+        ),
+        (
+            "city_sizes::SETTINGS",
+            "SETTINGS",
+            one(&crate::city_sizes::SETTINGS),
+        ),
+        (
+            "crowd_numbers::LONGER_THAN",
+            "LONGER_THAN",
+            one(&crate::crowd_numbers::LONGER_THAN),
+        ),
+        (
+            "crowd_numbers::BUMP_SHOVE_SPEED",
+            "BUMP_SHOVE_SPEED",
+            one(&crate::crowd_numbers::BUMP_SHOVE_SPEED),
+        ),
+        (
+            "crowd_numbers::BUMP_PLAYER_SHARE",
+            "BUMP_PLAYER_SHARE",
+            one(&crate::crowd_numbers::BUMP_PLAYER_SHARE),
+        ),
+        (
+            "crowd_numbers::BUMP_INNER_RADIUS",
+            "BUMP_INNER_RADIUS",
+            one(&crate::crowd_numbers::BUMP_INNER_RADIUS),
+        ),
+        (
+            "crowd_numbers::BUMP_OUTER_RADIUS",
+            "BUMP_OUTER_RADIUS",
+            one(&crate::crowd_numbers::BUMP_OUTER_RADIUS),
+        ),
+        (
+            "crowd_numbers::BUMP_RADIUS",
+            "BUMP_RADIUS",
+            one(&crate::crowd_numbers::BUMP_RADIUS),
+        ),
+        (
+            "crowd_numbers::BUMP_DURATION",
+            "BUMP_DURATION",
+            one(&crate::crowd_numbers::BUMP_DURATION),
+        ),
+        (
+            "crowd_numbers::BUMP_INTENSITY",
+            "BUMP_INTENSITY",
+            one(&crate::crowd_numbers::BUMP_INTENSITY),
+        ),
+        (
+            "crowd_numbers::CAR_ZEBRA_WAIT_RADIUS",
+            "CAR_ZEBRA_WAIT_RADIUS",
+            one(&crate::crowd_numbers::CAR_ZEBRA_WAIT_RADIUS),
+        ),
+        (
+            "crowd_numbers::CAR_ACCELERATE",
+            "CAR_ACCELERATE",
+            one(&crate::crowd_numbers::CAR_ACCELERATE),
+        ),
+        (
+            "crowd_numbers::CRAWLS_AT",
+            "CRAWLS_AT",
+            one(&crate::crowd_numbers::CRAWLS_AT),
+        ),
+        (
+            "crowd_numbers::CAR_ZEBRA_APPROACH_BRAKE",
+            "CAR_ZEBRA_APPROACH_BRAKE",
+            one(&crate::crowd_numbers::CAR_ZEBRA_APPROACH_BRAKE),
+        ),
+        (
+            "crowd_numbers::STANDS_FOR_PEOPLE",
+            "STANDS_FOR_PEOPLE",
+            one(&crate::crowd_numbers::STANDS_FOR_PEOPLE),
+        ),
+        (
+            "crowd_numbers::FIGURE_SETBACK",
+            "FIGURE_SETBACK",
+            one(&crate::crowd_numbers::FIGURE_SETBACK),
+        ),
+        (
+            "crowd_numbers::STEER_SPEED",
+            "STEER_SPEED",
+            one(&crate::crowd_numbers::STEER_SPEED),
+        ),
+        (
+            "crowd_numbers::STANDS_IN_THE_BOX",
+            "STANDS_IN_THE_BOX",
+            one(&crate::crowd_numbers::STANDS_IN_THE_BOX),
+        ),
+        (
+            "crowd_numbers::WALKER_DOOR_COOLDOWN_RADIUS",
+            "WALKER_DOOR_COOLDOWN_RADIUS",
+            one(&crate::crowd_numbers::WALKER_DOOR_COOLDOWN_RADIUS),
+        ),
+        (
+            "crowd_numbers::WALKER_DOOR_HOLD_SECONDS",
+            "WALKER_DOOR_HOLD_SECONDS",
+            one(&crate::crowd_numbers::WALKER_DOOR_HOLD_SECONDS),
+        ),
+        (
+            "crowd_numbers::WALKER_DOOR_QUEUE_SPACING",
+            "WALKER_DOOR_QUEUE_SPACING",
+            one(&crate::crowd_numbers::WALKER_DOOR_QUEUE_SPACING),
+        ),
+        (
+            "crowd_numbers::WALKER_DOOR_STOP_DISTANCE",
+            "WALKER_DOOR_STOP_DISTANCE",
+            one(&crate::crowd_numbers::WALKER_DOOR_STOP_DISTANCE),
+        ),
+        (
+            "crowd_numbers::YIELD_HURRY",
+            "YIELD_HURRY",
+            one(&crate::crowd_numbers::YIELD_HURRY),
+        ),
+        (
+            "crowd_numbers::CAR_VERTICAL",
+            "CAR_VERTICAL",
+            one(&crate::crowd_numbers::CAR_VERTICAL),
+        ),
+        (
+            "crowd_numbers::CAR_HORIZONTAL",
+            "CAR_HORIZONTAL",
+            one(&crate::crowd_numbers::CAR_HORIZONTAL),
+        ),
+        (
+            "crowd_numbers::BACK",
+            "BACK",
+            one(&crate::crowd_numbers::BACK),
+        ),
+        (
+            "crowd_numbers::MAKES_GROUND",
+            "MAKES_GROUND",
+            one(&crate::crowd_numbers::MAKES_GROUND),
+        ),
+        (
+            "eight_direction::SECTOR_DEGREES",
+            "SECTOR_DEGREES",
+            one(&crate::eight_direction::SECTOR_DEGREES),
+        ),
+        (
+            "eight_direction::HYSTERESIS_DEGREES",
+            "HYSTERESIS_DEGREES",
+            one(&crate::eight_direction::HYSTERESIS_DEGREES),
+        ),
+        (
+            "eight_direction::DIAGONAL",
+            "_DIAGONAL",
+            one(&crate::eight_direction::DIAGONAL),
+        ),
+        (
+            "eight_direction::WAYS",
+            "_WAYS",
+            one(&crate::eight_direction::WAYS),
+        ),
+        (
+            "field::FIELD_ECCENTRICITY_SPEED",
+            "FIELD_ECCENTRICITY_SPEED",
+            one(&crate::field::FIELD_ECCENTRICITY_SPEED),
+        ),
+        ("front_grid::TILE", "TILE", one(&crate::front_grid::TILE)),
+        (
+            "front_grid::BAY_TILES",
+            "BAY_TILES",
+            one(&crate::front_grid::BAY_TILES),
+        ),
+        (
+            "front_grid::FLOOR_TILES",
+            "FLOOR_TILES",
+            one(&crate::front_grid::FLOOR_TILES),
+        ),
+        (
+            "front_grid::SHOP_BAYS",
+            "SHOP_BAYS",
+            one(&crate::front_grid::SHOP_BAYS),
+        ),
+        (
+            "front_places::SAME_LINE",
+            "_SAME_LINE",
+            one(&crate::front_places::SAME_LINE),
+        ),
+        (
+            "frontage::WAY_IN_HEIGHT",
+            "WAY_IN_HEIGHT",
+            one(&crate::frontage::WAY_IN_HEIGHT),
+        ),
+        (
+            "ground_rule::LEAST",
+            "LEAST",
+            one(&crate::ground_rule::LEAST),
+        ),
+        (
+            "ground_rule::SETTINGS",
+            "SETTINGS",
+            one(&crate::ground_rule::SETTINGS),
+        ),
+        (
+            "ground_shape::BAND_RADIUS",
+            "BAND_RADIUS",
+            one(&crate::ground_shape::BAND_RADIUS),
+        ),
+        (
+            "ground_shape::SHADOW_SQUASH",
+            "SHADOW_SQUASH",
+            one(&crate::ground_shape::SHADOW_SQUASH),
+        ),
+        (
+            "ground_shape::ELLIPSE_SAMPLES",
+            "_ELLIPSE_SAMPLES",
+            one(&crate::ground_shape::ELLIPSE_SAMPLES),
+        ),
+        (
+            "ground_shape::MIN_DRAWN_SHADOW_RADIUS",
+            "MIN_DRAWN_SHADOW_RADIUS",
+            one(&crate::ground_shape::MIN_DRAWN_SHADOW_RADIUS),
+        ),
+        (
+            "ground_shape::POINT_WHEEL_SHARE",
+            "POINT_WHEEL_SHARE",
+            one(&crate::ground_shape::POINT_WHEEL_SHARE),
+        ),
+        (
+            "ground_shape::WHEEL_OVAL_SHARE",
+            "WHEEL_OVAL_SHARE",
+            one(&crate::ground_shape::WHEEL_OVAL_SHARE),
+        ),
+        (
+            "ground_shape::WHEEL_DEPTH",
+            "WHEEL_DEPTH",
+            one(&crate::ground_shape::WHEEL_DEPTH),
+        ),
+        (
+            "ground_shape::PICTURE_SUPERSAMPLES",
+            "_PICTURE_SUPERSAMPLES",
+            one(&crate::ground_shape::PICTURE_SUPERSAMPLES),
+        ),
+        (
+            "her_ground::TURNS_AT",
+            "TURNS_AT",
+            one(&crate::her_ground::TURNS_AT),
+        ),
+        (
+            "her_ground::HALVINGS",
+            "HALVINGS",
+            one(&crate::her_ground::HALVINGS),
+        ),
+        (
+            "her_numbers::OBLIQUE_Y",
+            "OBLIQUE_Y",
+            one(&crate::her_numbers::OBLIQUE_Y),
+        ),
+        (
+            "her_numbers::BABY_ZZZ",
+            "BABY_ZZZ",
+            one(&crate::her_numbers::BABY_ZZZ),
+        ),
+        (
+            "her_numbers::PRAM_BODY_RADIUS",
+            "PRAM_BODY_RADIUS",
+            one(&crate::her_numbers::PRAM_BODY_RADIUS),
+        ),
+        (
+            "her_numbers::FIGURE_HEIGHT",
+            "FIGURE_HEIGHT",
+            one(&crate::her_numbers::FIGURE_HEIGHT),
+        ),
+        ("palette::OUTLINE", "OUTLINE", one(&crate::palette::OUTLINE)),
+        (
+            "palette::LIGHT_MIDDAY",
+            "LIGHT_MIDDAY",
+            one(&crate::palette::LIGHT_MIDDAY),
+        ),
+        (
+            "palette::LIGHT_DUSK",
+            "LIGHT_DUSK",
+            one(&crate::palette::LIGHT_DUSK),
+        ),
+        (
+            "palette::ACT_TINT",
+            "_ACT_TINT",
+            one(&crate::palette::ACT_TINT),
+        ),
+        (
+            "palette::ESCAPE_HALLWAY_GLOOM",
+            "ESCAPE_HALLWAY_GLOOM",
+            one(&crate::palette::ESCAPE_HALLWAY_GLOOM),
+        ),
+        (
+            "palette::ESCAPE_GLOOM",
+            "ESCAPE_GLOOM",
+            one(&crate::palette::ESCAPE_GLOOM),
+        ),
+        (
+            "palette::ESCAPE_BASEMENT_GLOOM",
+            "ESCAPE_BASEMENT_GLOOM",
+            one(&crate::palette::ESCAPE_BASEMENT_GLOOM),
+        ),
+        (
+            "palette::ESCAPE_EMERGENCY_RED",
+            "ESCAPE_EMERGENCY_RED",
+            one(&crate::palette::ESCAPE_EMERGENCY_RED),
+        ),
+        (
+            "palette::ESCAPE_FLASH_LIGHT",
+            "ESCAPE_FLASH_LIGHT",
+            one(&crate::palette::ESCAPE_FLASH_LIGHT),
+        ),
+        ("palette::ASPHALT", "ASPHALT", one(&crate::palette::ASPHALT)),
+        (
+            "palette::SIDEWALK",
+            "SIDEWALK",
+            one(&crate::palette::SIDEWALK),
+        ),
+        ("palette::GRASS", "GRASS", one(&crate::palette::GRASS)),
+        (
+            "palette::ALLEY_FLOOR",
+            "ALLEY_FLOOR",
+            one(&crate::palette::ALLEY_FLOOR),
+        ),
+        (
+            "palette::SQUARE_STONE",
+            "SQUARE_STONE",
+            one(&crate::palette::SQUARE_STONE),
+        ),
+        (
+            "palette::HOME_STOOP",
+            "HOME_STOOP",
+            one(&crate::palette::HOME_STOOP),
+        ),
+        (
+            "palette::PLAYGROUND",
+            "PLAYGROUND",
+            one(&crate::palette::PLAYGROUND),
+        ),
+        (
+            "palette::FOREST_FLOOR",
+            "FOREST_FLOOR",
+            one(&crate::palette::FOREST_FLOOR),
+        ),
+        (
+            "palette::QUIET_STONE",
+            "QUIET_STONE",
+            one(&crate::palette::QUIET_STONE),
+        ),
+        (
+            "palette::COURTYARD_STONE",
+            "COURTYARD_STONE",
+            one(&crate::palette::COURTYARD_STONE),
+        ),
+        (
+            "palette::STATION_YARD_GRAVEL",
+            "STATION_YARD_GRAVEL",
+            one(&crate::palette::STATION_YARD_GRAVEL),
+        ),
+        (
+            "palette::SPOILED_GROUND",
+            "SPOILED_GROUND",
+            one(&crate::palette::SPOILED_GROUND),
+        ),
+        (
+            "palette::MARK_COSTLY",
+            "MARK_COSTLY",
+            one(&crate::palette::MARK_COSTLY),
+        ),
+        (
+            "palette::MARK_LETHAL",
+            "MARK_LETHAL",
+            one(&crate::palette::MARK_LETHAL),
+        ),
+        (
+            "palette::MARK_HOLLOW_MIDDLE",
+            "MARK_HOLLOW_MIDDLE",
+            one(&crate::palette::MARK_HOLLOW_MIDDLE),
+        ),
+        (
+            "palette::HALO_WEAK",
+            "HALO_WEAK",
+            one(&crate::palette::HALO_WEAK),
+        ),
+        (
+            "palette::HALO_STRONG",
+            "HALO_STRONG",
+            one(&crate::palette::HALO_STRONG),
+        ),
+        (
+            "palette::HALO_MID",
+            "HALO_MID",
+            one(&crate::palette::HALO_MID),
+        ),
+        (
+            "palette::SIGNAL_AMBER",
+            "SIGNAL_AMBER",
+            one(&crate::palette::SIGNAL_AMBER),
+        ),
+        (
+            "palette::SIGNAL_GREEN",
+            "SIGNAL_GREEN",
+            one(&crate::palette::SIGNAL_GREEN),
+        ),
+        (
+            "palette::ROUTE_KERB_TINT",
+            "ROUTE_KERB_TINT",
+            one(&crate::palette::ROUTE_KERB_TINT),
+        ),
+        (
+            "palette::TITLE_TEXT",
+            "TITLE_TEXT",
+            one(&crate::palette::TITLE_TEXT),
+        ),
+        (
+            "palette::GAME_OVER",
+            "GAME_OVER",
+            one(&crate::palette::GAME_OVER),
+        ),
+        (
+            "palette::GAME_OVER_ON_GREY",
+            "GAME_OVER_ON_GREY",
+            one(&crate::palette::GAME_OVER_ON_GREY),
+        ),
+        (
+            "palette::CHALK_DONE",
+            "CHALK_DONE",
+            one(&crate::palette::CHALK_DONE),
+        ),
+        (
+            "palette::HOME_ARROW",
+            "HOME_ARROW",
+            one(&crate::palette::HOME_ARROW),
+        ),
+        (
+            "palette::TASK_ARROW",
+            "TASK_ARROW",
+            one(&crate::palette::TASK_ARROW),
+        ),
+        (
+            "palette::BUTTON_FILL",
+            "BUTTON_FILL",
+            one(&crate::palette::BUTTON_FILL),
+        ),
+        (
+            "palette::BUTTON_HOVER",
+            "BUTTON_HOVER",
+            one(&crate::palette::BUTTON_HOVER),
+        ),
+        (
+            "palette::BUTTON_PRESSED",
+            "BUTTON_PRESSED",
+            one(&crate::palette::BUTTON_PRESSED),
+        ),
+        (
+            "palette::BUTTON_SYMBOL",
+            "BUTTON_SYMBOL",
+            one(&crate::palette::BUTTON_SYMBOL),
+        ),
+        ("palette::ROOFS", "_ROOFS", one(&crate::palette::ROOFS)),
+        ("palette::WALLS", "_WALLS", one(&crate::palette::WALLS)),
+        (
+            "palette::GRAFFITI_PAIRS",
+            "GRAFFITI_PAIRS",
+            one(&crate::palette::GRAFFITI_PAIRS),
+        ),
+        ("palette::COATS", "COATS", one(&crate::palette::COATS)),
+        (
+            "palette::CAR_PAINT",
+            "CAR_PAINT",
+            one(&crate::palette::CAR_PAINT),
+        ),
+        (
+            "palette::TAXI_PAINT",
+            "TAXI_PAINT",
+            one(&crate::palette::TAXI_PAINT),
+        ),
+        ("palette::SHADOW", "SHADOW", one(&crate::palette::SHADOW)),
+        (
+            "pursuit::PURSUIT_REACTION",
+            "PURSUIT_REACTION",
+            one(&crate::pursuit::PURSUIT_REACTION),
+        ),
+        (
+            "rect_buckets::CELL",
+            "CELL",
+            one(&crate::rect_buckets::CELL),
+        ),
+        (
+            "rolling_wheels::STEP",
+            "STEP",
+            one(&crate::rolling_wheels::STEP),
+        ),
+        (
+            "rolling_wheels::PICTURES",
+            "PICTURES",
+            one(&crate::rolling_wheels::PICTURES),
+        ),
+        (
+            "rolling_wheels::CYCLE",
+            "CYCLE",
+            one(&crate::rolling_wheels::CYCLE),
+        ),
+        (
+            "rolling_wheels::SETTLING_STEPS_PER_PX",
+            "SETTLING_STEPS_PER_PX",
+            one(&crate::rolling_wheels::SETTLING_STEPS_PER_PX),
+        ),
+        (
+            "rolling_wheels::SEEN_FROM_AN_END",
+            "SEEN_FROM_AN_END",
+            one(&crate::rolling_wheels::SEEN_FROM_AN_END),
+        ),
+        (
+            "scenery_regions::CHUNK_TILES",
+            "CHUNK_TILES",
+            one(&crate::scenery_regions::CHUNK_TILES),
+        ),
+        (
+            "screen::CATCH_SCALE",
+            "CATCH_SCALE",
+            one(&crate::screen::CATCH_SCALE),
+        ),
+        (
+            "screen::DESIGN_SIZE",
+            "DESIGN_SIZE",
+            one(&crate::screen::DESIGN_SIZE),
+        ),
+        (
+            "screen::ROTATED_SIZE",
+            "ROTATED_SIZE",
+            one(&crate::screen::ROTATED_SIZE),
+        ),
+        (
+            "screen::DOUBLE_TAP_SECONDS",
+            "DOUBLE_TAP_SECONDS",
+            one(&crate::screen::DOUBLE_TAP_SECONDS),
+        ),
+        (
+            "screen::FOCUS_LEFT",
+            "FOCUS_LEFT",
+            one(&crate::screen::FOCUS_LEFT),
+        ),
+        (
+            "screen::FOCUS_RIGHT",
+            "FOCUS_RIGHT",
+            one(&crate::screen::FOCUS_RIGHT),
+        ),
+        (
+            "sixteen_direction::SECTOR_DEGREES",
+            "SECTOR_DEGREES",
+            one(&crate::sixteen_direction::SECTOR_DEGREES),
+        ),
+        (
+            "sixteen_direction::WAYS",
+            "WAYS",
+            one(&crate::sixteen_direction::WAYS),
+        ),
+        (
+            "street_section::GRAIN",
+            "GRAIN",
+            one(&crate::street_section::GRAIN),
+        ),
+        (
+            "street_section::TOO_WIDE_PX",
+            "TOO_WIDE_PX",
+            one(&crate::street_section::TOO_WIDE_PX),
+        ),
+        (
+            "tuning::WALK_SPEED",
+            "WALK_SPEED",
+            one(&crate::tuning::WALK_SPEED),
+        ),
+        (
+            "tuning::RUN_SPEED",
+            "RUN_SPEED",
+            one(&crate::tuning::RUN_SPEED),
+        ),
+        (
+            "tuning::ACCELERATION",
+            "ACCELERATION",
+            one(&crate::tuning::ACCELERATION),
+        ),
+        (
+            "tuning::FRICTION",
+            "FRICTION",
+            one(&crate::tuning::FRICTION),
+        ),
+        (
+            "tuning::IDLE_SPEED_THRESHOLD",
+            "IDLE_SPEED_THRESHOLD",
+            one(&crate::tuning::IDLE_SPEED_THRESHOLD),
+        ),
+        (
+            "tuning::METER_MAX",
+            "METER_MAX",
+            one(&crate::tuning::METER_MAX),
+        ),
+        (
+            "tuning::SLEEPINESS_GAIN_WALKING",
+            "SLEEPINESS_GAIN_WALKING",
+            one(&crate::tuning::SLEEPINESS_GAIN_WALKING),
+        ),
+        (
+            "tuning::SLEEPINESS_CALM_ZONE_MULTIPLIER",
+            "SLEEPINESS_CALM_ZONE_MULTIPLIER",
+            one(&crate::tuning::SLEEPINESS_CALM_ZONE_MULTIPLIER),
+        ),
+        (
+            "tuning::EXCITEMENT_CALM_THRESHOLD",
+            "EXCITEMENT_CALM_THRESHOLD",
+            one(&crate::tuning::EXCITEMENT_CALM_THRESHOLD),
+        ),
+        (
+            "tuning::EXCITEMENT_WAKE_THRESHOLD",
+            "EXCITEMENT_WAKE_THRESHOLD",
+            one(&crate::tuning::EXCITEMENT_WAKE_THRESHOLD),
+        ),
+        (
+            "tuning::EXCITEMENT_DECAY_WALKING",
+            "EXCITEMENT_DECAY_WALKING",
+            one(&crate::tuning::EXCITEMENT_DECAY_WALKING),
+        ),
+        (
+            "tuning::CHAT_EXCITEMENT",
+            "CHAT_EXCITEMENT",
+            one(&crate::tuning::CHAT_EXCITEMENT),
+        ),
+        (
+            "tuning::EXPECTED_IMPACT_POINTS",
+            "EXPECTED_IMPACT_POINTS",
+            one(&crate::tuning::EXPECTED_IMPACT_POINTS),
+        ),
+        (
+            "tuning::EXPECTED_IMPACT_HORIZON",
+            "EXPECTED_IMPACT_HORIZON",
+            one(&crate::tuning::EXPECTED_IMPACT_HORIZON),
+        ),
+        (
+            "tuning::TELEGRAPH_HARD_FAIL_MARGIN",
+            "TELEGRAPH_HARD_FAIL_MARGIN",
+            one(&crate::tuning::TELEGRAPH_HARD_FAIL_MARGIN),
+        ),
+        (
+            "tuning::RUN_LENGTH_DAYS",
+            "RUN_LENGTH_DAYS",
+            one(&crate::tuning::RUN_LENGTH_DAYS),
+        ),
+        (
+            "tuning::STARTING_NERVES",
+            "STARTING_NERVES",
+            one(&crate::tuning::STARTING_NERVES),
+        ),
+        (
+            "tuning::DAY_LENGTH_SECONDS",
+            "DAY_LENGTH_SECONDS",
+            one(&crate::tuning::DAY_LENGTH_SECONDS),
+        ),
+        (
+            "tuning::CURFEW_DAY_LENGTH_SECONDS",
+            "CURFEW_DAY_LENGTH_SECONDS",
+            one(&crate::tuning::CURFEW_DAY_LENGTH_SECONDS),
+        ),
+        (
+            "tuning::RESISTANCE_GOAL",
+            "RESISTANCE_GOAL",
+            one(&crate::tuning::RESISTANCE_GOAL),
+        ),
+        (
+            "tuning::GRAFFITI_AFTER_TASKS",
+            "GRAFFITI_AFTER_TASKS",
+            one(&crate::tuning::GRAFFITI_AFTER_TASKS),
+        ),
+        (
+            "tuning::COLUMN_TRUCKS",
+            "COLUMN_TRUCKS",
+            one(&crate::tuning::COLUMN_TRUCKS),
+        ),
+        (
+            "tuning::COLUMN_SPACING",
+            "COLUMN_SPACING",
+            one(&crate::tuning::COLUMN_SPACING),
+        ),
+        (
+            "tuning::OFFICER_STOP_SECONDS",
+            "OFFICER_STOP_SECONDS",
+            one(&crate::tuning::OFFICER_STOP_SECONDS),
+        ),
+        (
+            "tuning::PURSUER_SPEED",
+            "PURSUER_SPEED",
+            one(&crate::tuning::PURSUER_SPEED),
+        ),
+        (
+            "tuning::TILE_SIZE",
+            "TILE_SIZE",
+            one(&crate::tuning::TILE_SIZE),
+        ),
+        (
+            "tuning::BLOCK_TILES_WIDE",
+            "BLOCK_TILES_WIDE",
+            one(&crate::tuning::BLOCK_TILES_WIDE),
+        ),
+        (
+            "tuning::BLOCK_TILES_DEEP",
+            "BLOCK_TILES_DEEP",
+            one(&crate::tuning::BLOCK_TILES_DEEP),
+        ),
+        (
+            "tuning::SIDEWALK_WIDTH",
+            "SIDEWALK_WIDTH",
+            one(&crate::tuning::SIDEWALK_WIDTH),
+        ),
+        (
+            "tuning::ROAD_TILES_ACROSS",
+            "ROAD_TILES_ACROSS",
+            one(&crate::tuning::ROAD_TILES_ACROSS),
+        ),
+        (
+            "tuning::ROAD_TILES_UP",
+            "ROAD_TILES_UP",
+            one(&crate::tuning::ROAD_TILES_UP),
+        ),
+        (
+            "tuning::SIDEWALK_PX_ACROSS",
+            "SIDEWALK_PX_ACROSS",
+            one(&crate::tuning::SIDEWALK_PX_ACROSS),
+        ),
+        (
+            "tuning::ROAD_PX_ACROSS",
+            "ROAD_PX_ACROSS",
+            one(&crate::tuning::ROAD_PX_ACROSS),
+        ),
+        (
+            "tuning::SIDEWALK_PX_UP",
+            "SIDEWALK_PX_UP",
+            one(&crate::tuning::SIDEWALK_PX_UP),
+        ),
+        (
+            "tuning::ROAD_PX_UP",
+            "ROAD_PX_UP",
+            one(&crate::tuning::ROAD_PX_UP),
+        ),
+        (
+            "tuning::COURTYARD_ARCHWAYS",
+            "COURTYARD_ARCHWAYS",
+            one(&crate::tuning::COURTYARD_ARCHWAYS),
+        ),
+        (
+            "tuning::MIN_BUILDING_ROWS",
+            "MIN_BUILDING_ROWS",
+            one(&crate::tuning::MIN_BUILDING_ROWS),
+        ),
+        (
+            "tuning::ROOF_REACH_PX",
+            "ROOF_REACH_PX",
+            one(&crate::tuning::ROOF_REACH_PX),
+        ),
+        (
+            "tuning::CITY_BLOCKS",
+            "CITY_BLOCKS",
+            one(&crate::tuning::CITY_BLOCKS),
+        ),
+        (
+            "tuning::SPEEDS_UP_THE_SCREEN",
+            "SPEEDS_UP_THE_SCREEN",
+            one(&crate::tuning::SPEEDS_UP_THE_SCREEN),
+        ),
+        (
+            "tuning::DISTANCES_UP_THE_SCREEN",
+            "DISTANCES_UP_THE_SCREEN",
+            one(&crate::tuning::DISTANCES_UP_THE_SCREEN),
+        ),
+        (
+            "tuning::PICTURES_UP_THE_SCREEN",
+            "PICTURES_UP_THE_SCREEN",
+            one(&crate::tuning::PICTURES_UP_THE_SCREEN),
+        ),
+        (
+            "tuning::PRECINCT_BLOCKS",
+            "PRECINCT_BLOCKS",
+            one(&crate::tuning::PRECINCT_BLOCKS),
+        ),
+        (
+            "tuning::SIGNAL_SIDE_GREEN_SECONDS",
+            "SIGNAL_SIDE_GREEN_SECONDS",
+            one(&crate::tuning::SIGNAL_SIDE_GREEN_SECONDS),
+        ),
+        (
+            "tuning::SIGNAL_PROGRESSION_BLOCKS",
+            "SIGNAL_PROGRESSION_BLOCKS",
+            one(&crate::tuning::SIGNAL_PROGRESSION_BLOCKS),
+        ),
+        (
+            "tuning::MAX_CALM_BLOCKS",
+            "MAX_CALM_BLOCKS",
+            one(&crate::tuning::MAX_CALM_BLOCKS),
+        ),
+        (
+            "tuning::CALM_ZONE_BLOCKS",
+            "CALM_ZONE_BLOCKS",
+            one(&crate::tuning::CALM_ZONE_BLOCKS),
+        ),
+        (
+            "tuning::CALM_ZONE_SHAPES",
+            "CALM_ZONE_SHAPES",
+            one(&crate::tuning::CALM_ZONE_SHAPES),
+        ),
+        (
+            "tuning::MAX_CALM_ZONES",
+            "MAX_CALM_ZONES",
+            one(&crate::tuning::MAX_CALM_ZONES),
+        ),
+        (
+            "tuning::MAX_CUL_DE_SACS",
+            "MAX_CUL_DE_SACS",
+            one(&crate::tuning::MAX_CUL_DE_SACS),
+        ),
+        (
+            "tuning::POWER_STATION_DAY",
+            "POWER_STATION_DAY",
+            one(&crate::tuning::POWER_STATION_DAY),
+        ),
+        (
+            "tuning::MAX_COURTYARD_BLOCKS",
+            "MAX_COURTYARD_BLOCKS",
+            one(&crate::tuning::MAX_COURTYARD_BLOCKS),
+        ),
+        (
+            "tuning::MAX_APARTMENT_COMPLEXES",
+            "MAX_APARTMENT_COMPLEXES",
+            one(&crate::tuning::MAX_APARTMENT_COMPLEXES),
+        ),
+        (
+            "tuning::ALLEY_WIDTH_TILES",
+            "ALLEY_WIDTH_TILES",
+            one(&crate::tuning::ALLEY_WIDTH_TILES),
+        ),
+        (
+            "tuning::CLOSURES_PER_ACT",
+            "CLOSURES_PER_ACT",
+            one(&crate::tuning::CLOSURES_PER_ACT),
+        ),
+        (
+            "tuning::CLOSURE_BARRIER_DEPTH",
+            "CLOSURE_BARRIER_DEPTH",
+            one(&crate::tuning::CLOSURE_BARRIER_DEPTH),
+        ),
+        (
+            "tuning::REGION_COUNT",
+            "REGION_COUNT",
+            one(&crate::tuning::REGION_COUNT),
+        ),
+        (
+            "tuning::REGION_WALL_FIRST_DAY",
+            "REGION_WALL_FIRST_DAY",
+            one(&crate::tuning::REGION_WALL_FIRST_DAY),
+        ),
+        (
+            "tuning::CHECKPOINT_EVENT_GAP",
+            "CHECKPOINT_EVENT_GAP",
+            one(&crate::tuning::CHECKPOINT_EVENT_GAP),
+        ),
+        (
+            "tuning::CAR_STOPPED_SPEED",
+            "CAR_STOPPED_SPEED",
+            one(&crate::tuning::CAR_STOPPED_SPEED),
+        ),
+        (
+            "tuning::CROWD_PEDESTRIANS_PER_ACT",
+            "CROWD_PEDESTRIANS_PER_ACT",
+            one(&crate::tuning::CROWD_PEDESTRIANS_PER_ACT),
+        ),
+        (
+            "tuning::CROWD_CARS_PER_ACT",
+            "CROWD_CARS_PER_ACT",
+            one(&crate::tuning::CROWD_CARS_PER_ACT),
+        ),
+        (
+            "tuning::CROWD_FIELD_RADIUS",
+            "CROWD_FIELD_RADIUS",
+            one(&crate::tuning::CROWD_FIELD_RADIUS),
+        ),
+        (
+            "tuning::PEDESTRIAN_SPEED",
+            "PEDESTRIAN_SPEED",
+            one(&crate::tuning::PEDESTRIAN_SPEED),
+        ),
+        (
+            "tuning::CROWD_WAITS_AT_RED",
+            "CROWD_WAITS_AT_RED",
+            one(&crate::tuning::CROWD_WAITS_AT_RED),
+        ),
+        (
+            "tuning::CAR_SPEED",
+            "CAR_SPEED",
+            one(&crate::tuning::CAR_SPEED),
+        ),
+        (
+            "tuning::PEDESTRIAN_INNER_RADIUS",
+            "PEDESTRIAN_INNER_RADIUS",
+            one(&crate::tuning::PEDESTRIAN_INNER_RADIUS),
+        ),
+        (
+            "tuning::PEDESTRIAN_OUTER_RADIUS",
+            "PEDESTRIAN_OUTER_RADIUS",
+            one(&crate::tuning::PEDESTRIAN_OUTER_RADIUS),
+        ),
+        (
+            "tuning::CAR_INNER_RADIUS",
+            "CAR_INNER_RADIUS",
+            one(&crate::tuning::CAR_INNER_RADIUS),
+        ),
+        (
+            "tuning::CAR_OUTER_RADIUS",
+            "CAR_OUTER_RADIUS",
+            one(&crate::tuning::CAR_OUTER_RADIUS),
+        ),
+        (
+            "tuning::PLAYER_BODY_RADIUS",
+            "PLAYER_BODY_RADIUS",
+            one(&crate::tuning::PLAYER_BODY_RADIUS),
+        ),
+        (
+            "tuning::WALL_SHIELD_DEPTH",
+            "WALL_SHIELD_DEPTH",
+            one(&crate::tuning::WALL_SHIELD_DEPTH),
+        ),
+        (
+            "tuning::THIN_WALL_SHIELD_DEPTH",
+            "THIN_WALL_SHIELD_DEPTH",
+            one(&crate::tuning::THIN_WALL_SHIELD_DEPTH),
+        ),
+        (
+            "tuning::BUMP_CLEAR_RADIUS",
+            "BUMP_CLEAR_RADIUS",
+            one(&crate::tuning::BUMP_CLEAR_RADIUS),
+        ),
+        (
+            "tuning::BUMP_STEP_ASIDE",
+            "BUMP_STEP_ASIDE",
+            one(&crate::tuning::BUMP_STEP_ASIDE),
+        ),
+        (
+            "tuning::BUMP_STEP_ASIDE_TIME",
+            "BUMP_STEP_ASIDE_TIME",
+            one(&crate::tuning::BUMP_STEP_ASIDE_TIME),
+        ),
+        (
+            "tuning::CROWD_YIELD_DISTANCE",
+            "CROWD_YIELD_DISTANCE",
+            one(&crate::tuning::CROWD_YIELD_DISTANCE),
+        ),
+        (
+            "tuning::CAR_STRIKE_MIN_SPEED",
+            "CAR_STRIKE_MIN_SPEED",
+            one(&crate::tuning::CAR_STRIKE_MIN_SPEED),
+        ),
+        (
+            "tuning::FAIR_TIME_SPARE",
+            "FAIR_TIME_SPARE",
+            one(&crate::tuning::FAIR_TIME_SPARE),
+        ),
+        (
+            "tuning::CAR_HORN_CROSSINGS",
+            "CAR_HORN_CROSSINGS",
+            one(&crate::tuning::CAR_HORN_CROSSINGS),
+        ),
+        (
+            "tuning::CAR_HORN_INTENSITY",
+            "CAR_HORN_INTENSITY",
+            one(&crate::tuning::CAR_HORN_INTENSITY),
+        ),
+        (
+            "tuning::CAR_HORN_DURATION",
+            "CAR_HORN_DURATION",
+            one(&crate::tuning::CAR_HORN_DURATION),
+        ),
+        (
+            "tuning::CAR_HORN_INNER_RADIUS",
+            "CAR_HORN_INNER_RADIUS",
+            one(&crate::tuning::CAR_HORN_INNER_RADIUS),
+        ),
+        (
+            "tuning::CAR_HORN_OUTER_RADIUS",
+            "CAR_HORN_OUTER_RADIUS",
+            one(&crate::tuning::CAR_HORN_OUTER_RADIUS),
+        ),
+        (
+            "tuning::CAR_HEADWAY_TIME",
+            "CAR_HEADWAY_TIME",
+            one(&crate::tuning::CAR_HEADWAY_TIME),
+        ),
+        (
+            "tuning::CAR_QUEUE_NOSE",
+            "CAR_QUEUE_NOSE",
+            one(&crate::tuning::CAR_QUEUE_NOSE),
+        ),
+        (
+            "tuning::CAR_BRAKE",
+            "CAR_BRAKE",
+            one(&crate::tuning::CAR_BRAKE),
+        ),
+        (
+            "tuning::CAR_ZEBRA_SIGHT",
+            "CAR_ZEBRA_SIGHT",
+            one(&crate::tuning::CAR_ZEBRA_SIGHT),
+        ),
+        (
+            "tuning::CAR_STOP_LINE_SPARE",
+            "CAR_STOP_LINE_SPARE",
+            one(&crate::tuning::CAR_STOP_LINE_SPARE),
+        ),
+        (
+            "tuning::CAR_STOP_LINE_SETBACK",
+            "CAR_STOP_LINE_SETBACK",
+            one(&crate::tuning::CAR_STOP_LINE_SETBACK),
+        ),
+        (
+            "tuning::CAR_JUNCTION_SIGHT",
+            "CAR_JUNCTION_SIGHT",
+            one(&crate::tuning::CAR_JUNCTION_SIGHT),
+        ),
+        (
+            "tuning::CAR_TURN_SPEED",
+            "CAR_TURN_SPEED",
+            one(&crate::tuning::CAR_TURN_SPEED),
+        ),
+        (
+            "tuning::EVENT_STREAM_RADIUS",
+            "EVENT_STREAM_RADIUS",
+            one(&crate::tuning::EVENT_STREAM_RADIUS),
+        ),
+        (
+            "tuning::EVENT_STREAM_HYSTERESIS",
+            "EVENT_STREAM_HYSTERESIS",
+            one(&crate::tuning::EVENT_STREAM_HYSTERESIS),
+        ),
+        (
+            "tuning::CAMERA_LOOK_AHEAD",
+            "CAMERA_LOOK_AHEAD",
+            one(&crate::tuning::CAMERA_LOOK_AHEAD),
+        ),
+        (
+            "tuning::CAMERA_LOOK_AHEAD_UP",
+            "CAMERA_LOOK_AHEAD_UP",
+            one(&crate::tuning::CAMERA_LOOK_AHEAD_UP),
+        ),
+        (
+            "tuning::CAMERA_LEAD_GROWS_ACROSS",
+            "CAMERA_LEAD_GROWS_ACROSS",
+            one(&crate::tuning::CAMERA_LEAD_GROWS_ACROSS),
+        ),
+        (
+            "tuning::CAMERA_LEAD_GROWS_DOWN",
+            "CAMERA_LEAD_GROWS_DOWN",
+            one(&crate::tuning::CAMERA_LEAD_GROWS_DOWN),
+        ),
+        (
+            "tuning::CAMERA_LEAD_GROWS_UP",
+            "CAMERA_LEAD_GROWS_UP",
+            one(&crate::tuning::CAMERA_LEAD_GROWS_UP),
+        ),
+        (
+            "tuning::CAMERA_LEAD_GROWS_ACROSS_MOST",
+            "CAMERA_LEAD_GROWS_ACROSS_MOST",
+            one(&crate::tuning::CAMERA_LEAD_GROWS_ACROSS_MOST),
+        ),
+        (
+            "tuning::VIEW_SHAKE_PX",
+            "VIEW_SHAKE_PX",
+            one(&crate::tuning::VIEW_SHAKE_PX),
+        ),
+        (
+            "tuning::OUT_OF_SIGHT_SPARE",
+            "OUT_OF_SIGHT_SPARE",
+            one(&crate::tuning::OUT_OF_SIGHT_SPARE),
+        ),
+        (
+            "tuning::OUT_OF_SIGHT",
+            "OUT_OF_SIGHT",
+            one(&crate::tuning::OUT_OF_SIGHT),
+        ),
+        (
+            "tuning::AHEAD_LEAD_DISTANCE",
+            "AHEAD_LEAD_DISTANCE",
+            one(&crate::tuning::AHEAD_LEAD_DISTANCE),
+        ),
+        (
+            "tuning::VIEW_HALF_EXTENT",
+            "VIEW_HALF_EXTENT",
+            one(&crate::tuning::VIEW_HALF_EXTENT),
+        ),
+        (
+            "tuning::ENCOUNTER_SEEN_SHARE",
+            "ENCOUNTER_SEEN_SHARE",
+            one(&crate::tuning::ENCOUNTER_SEEN_SHARE),
+        ),
+        (
+            "tuning::OFFSCREEN_NOTICE",
+            "OFFSCREEN_NOTICE",
+            one(&crate::tuning::OFFSCREEN_NOTICE),
+        ),
+        (
+            "tuning::AHEAD_MIN_SPEED",
+            "AHEAD_MIN_SPEED",
+            one(&crate::tuning::AHEAD_MIN_SPEED),
+        ),
+        (
+            "tuning::RUN_TAUGHT_DAY",
+            "RUN_TAUGHT_DAY",
+            one(&crate::tuning::RUN_TAUGHT_DAY),
+        ),
+        (
+            "tuning::HINT_SHOWS_PER_LESSON",
+            "HINT_SHOWS_PER_LESSON",
+            one(&crate::tuning::HINT_SHOWS_PER_LESSON),
+        ),
+        (
+            "tuning::PURSUIT_TIME",
+            "PURSUIT_TIME",
+            one(&crate::tuning::PURSUIT_TIME),
+        ),
+        (
+            "tuning::PURSUIT_MIN_MARGIN",
+            "PURSUIT_MIN_MARGIN",
+            one(&crate::tuning::PURSUIT_MIN_MARGIN),
+        ),
+        (
+            "tuning::OFFSCREEN_WARNING_MIN",
+            "OFFSCREEN_WARNING_MIN",
+            one(&crate::tuning::OFFSCREEN_WARNING_MIN),
+        ),
+        (
+            "tuning::WARNING_ALONE_MAX",
+            "WARNING_ALONE_MAX",
+            one(&crate::tuning::WARNING_ALONE_MAX),
+        ),
+        (
+            "tuning::PURSUIT_MIN_NOTICE",
+            "PURSUIT_MIN_NOTICE",
+            one(&crate::tuning::PURSUIT_MIN_NOTICE),
+        ),
+        (
+            "tuning::PURSUIT_SHAKEN_OFF",
+            "PURSUIT_SHAKEN_OFF",
+            one(&crate::tuning::PURSUIT_SHAKEN_OFF),
+        ),
+        (
+            "tuning::ACT_START_DAYS",
+            "ACT_START_DAYS",
+            one(&crate::tuning::ACT_START_DAYS),
+        ),
+        (
+            "tuning::DEGRADATION_FIRST_DAY",
+            "DEGRADATION_FIRST_DAY",
+            one(&crate::tuning::DEGRADATION_FIRST_DAY),
+        ),
+        (
+            "tuning::FIELD_ECCENTRICITY_MAX",
+            "FIELD_ECCENTRICITY_MAX",
+            one(&crate::tuning::FIELD_ECCENTRICITY_MAX),
+        ),
+        (
+            "tuning::FINALE_DISTANT_FLASH_MEAN_SECONDS",
+            "FINALE_DISTANT_FLASH_MEAN_SECONDS",
+            one(&crate::tuning::FINALE_DISTANT_FLASH_MEAN_SECONDS),
+        ),
+        (
+            "tuning::MAST_COUNT",
+            "MAST_COUNT",
+            one(&crate::tuning::MAST_COUNT),
+        ),
+        (
+            "tuning::MAST_FIRST_DAY",
+            "MAST_FIRST_DAY",
+            one(&crate::tuning::MAST_FIRST_DAY),
+        ),
+        (
+            "vehicle_footprint::CROWD_CAR",
+            "CROWD_CAR",
+            one(&crate::vehicle_footprint::CROWD_CAR),
+        ),
+        (
+            "vehicle_footprint::CROWD_CAR_LONG",
+            "CROWD_CAR_LONG",
+            one(&crate::vehicle_footprint::CROWD_CAR_LONG),
+        ),
+        (
+            "vehicle_footprint::EVENTS_VEHICLE_TURNING",
+            "EVENTS_VEHICLE_TURNING",
+            one(&crate::vehicle_footprint::EVENTS_VEHICLE_TURNING),
+        ),
+        (
+            "vehicle_footprint::AT_A_CORNER",
+            "_AT_A_CORNER",
+            one(&crate::vehicle_footprint::AT_A_CORNER),
+        ),
+        (
+            "vehicle_footprint::HEIGHTS_SHOWN",
+            "_HEIGHTS_SHOWN",
+            one(&crate::vehicle_footprint::HEIGHTS_SHOWN),
+        ),
+        (
+            "vehicle_there::NOWHERE",
+            "NOWHERE",
+            one(&crate::vehicle_there::NOWHERE),
+        ),
+        (
+            "vehicle_there::CLEAR_BY",
+            "CLEAR_BY",
+            one(&crate::vehicle_there::CLEAR_BY),
+        ),
+        (
+            "vehicle_touch::TOUCHES_WITHIN",
+            "TOUCHES_WITHIN",
+            one(&crate::vehicle_touch::TOUCHES_WITHIN),
+        ),
+        (
+            "vehicle_touch::MOVES_FROM",
+            "MOVES_FROM",
+            one(&crate::vehicle_touch::MOVES_FROM),
+        ),
+        (
+            "vehicle_touch::SEES_HER_COME",
+            "SEES_HER_COME",
+            one(&crate::vehicle_touch::SEES_HER_COME),
+        ),
+        (
+            "vehicle_touch::WALKS_IN_STEPS",
+            "WALKS_IN_STEPS",
+            one(&crate::vehicle_touch::WALKS_IN_STEPS),
+        ),
+        (
+            "wheel_bob::HEIGHT",
+            "HEIGHT",
+            one(&crate::wheel_bob::HEIGHT),
+        ),
+        (
+            "wheel_bob::WAVELENGTH",
+            "WAVELENGTH",
+            one(&crate::wheel_bob::WAVELENGTH),
+        ),
+        (
+            "work_budgets::WORK_AHEAD_BUDGET_USEC",
+            "WORK_AHEAD_BUDGET_USEC",
+            one(&crate::work_budgets::WORK_AHEAD_BUDGET_USEC),
+        ),
+        (
+            "work_budgets::BUDGET_USEC",
+            "BUDGET_USEC",
+            one(&crate::work_budgets::BUDGET_USEC),
+        ),
+    ];
+    all.push((
+        "tuning::STEPS_PER_SECOND",
+        "STEPS_PER_SECOND",
+        one(&crate::tuning::STEPS_PER_SECOND),
+    ));
+    all
+}
+
+/// The vehicles in the order of the old table, each asked for its row.
+const VEHICLES: &[&str] = &[
+    "crowd_car",
+    "unmarked_van",
+    "army_truck",
+    "riot_van",
+    "delivery_van",
+    "boxy_truck",
+    "mail_truck",
+    "moving_van",
+    "ice_cream_truck",
+    "repair_van",
+    "repair_van_cable",
+    "repair_van_power",
+    "repair_van_cones",
+    "backing_truck",
+    "fire_truck",
+    "police_car",
+    "burnt_out_car_shut",
+    "burnt_out_car_hood",
+    "burnt_out_car_trunk",
+    "burnt_out_car_rusted",
+];
+
+/// The constants with no namesake in the old game: the engine's and the language's own numbers, those of an algorithm
+/// taken over from the engine, the words of a build, and the table whose rows are asked one by one.
+const NOT_ASKED: &[&str] = &[
+    "angles::PI",
+    "angles::TAU",
+    "build_info::RELEASE",
+    "build_info::RELEASE_CANDIDATE",
+    "color::WHITE",
+    "color::BLACK",
+    "color::TRANSPARENT",
+    "floats::CMP_EPSILON",
+    "hash::SEED",
+    "hash::LIST",
+    "json::DEEPEST",
+    "json::POWERS_OF_TEN",
+    "polygons::EPSILON",
+    "random::MULTIPLIER",
+    "random::INCREMENT",
+    "sort::THRESHOLD",
+    "vec2::ZERO",
+    "vec2::ONE",
+    "vec2::INF",
+    "vec2::RIGHT",
+    "vec2::LEFT",
+    "vec2::UP",
+    "vec2::DOWN",
+    "vec2::CMP_EPSILON",
+    "vehicle_footprint::REPAIR_VAN",
+    "vehicle_footprint::SIZES",
+];
+
+/// The answers to the one question of `constants.answers`, one case of them.
+fn old_answers() -> Vec<u8> {
+    let folder = std::env::var_os("OLD_GAME_ANSWERS").map_or_else(
+        || std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/old_game/answers"),
+        std::path::PathBuf::from,
+    );
+    let file = std::fs::read(folder.join("constants.answers")).expect("the answers are there");
+    let number = |at: usize| {
+        u32::from_le_bytes([file[at], file[at + 1], file[at + 2], file[at + 3]]) as usize
+    };
+    let cases_at = 4 + number(0);
+    let (cases, len) = (number(cases_at), number(cases_at + 4));
+    file[cases_at + 8..cases_at + 8 + len / cases].to_vec()
+}
+
+#[test]
+fn every_constant_is_the_old_games() {
+    let old = old_answers();
+    let mut rest = old.as_slice();
+    let mut says = |name: &str, mine: &[u8]| {
+        let mut entry = Vec::new();
+        name.write(&mut entry);
+        entry.extend(mine);
+        assert!(
+            rest.starts_with(&entry),
+            "{name} is not the old game's: it says {:02x?}, here {entry:02x?}",
+            &rest[..entry.len().min(rest.len())]
+        );
+        rest = &rest[entry.len()..];
+    };
+    for (_, old_name, bytes) in asked() {
+        says(old_name, &bytes);
+    }
+    for name in VEHICLES {
+        let vehicle = VehicleFootprint::of(name);
+        let mut bytes = Vec::new();
+        let size = vehicle.on_the_ground();
+        for value in [size.x(), size.y(), vehicle.high()] {
+            value.write(&mut bytes);
+        }
+        says(name, &bytes);
+    }
+    assert!(
+        rest.is_empty(),
+        "the old game was asked for more than this asks"
+    );
+}
+
+/// Every file of Rust under `folder`, the tests' own left out.
+fn sources(folder: &std::path::Path, into: &mut Vec<std::path::PathBuf>) {
+    for entry in std::fs::read_dir(folder).expect("the sources are there") {
+        let path = entry.expect("a file").path();
+        if path.is_dir() {
+            sources(&path, into);
+        } else if path.extension().is_some_and(|kind| kind == "rs")
+            && !path.ends_with("tests.rs")
+            && !path.ends_with("test_lattices.rs")
+        {
+            into.push(path);
+        }
+    }
+}
+
+/// A constant that is added without being asked is found here.
+#[test]
+fn every_constant_is_asked_by_name() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut files = Vec::new();
+    sources(&root, &mut files);
+    let known: std::collections::BTreeSet<&str> = asked()
+        .iter()
+        .map(|(place, ..)| *place)
+        .chain(NOT_ASKED.iter().copied())
+        .collect();
+    let mut found = 0;
+    for file in files {
+        let text = std::fs::read_to_string(&file).expect("a text");
+        let module = file.strip_prefix(&root).expect("under the sources");
+        let module = module.with_extension("");
+        for line in text.lines() {
+            let line = line.trim_start();
+            let line = line.strip_prefix("pub(crate) ").unwrap_or(line);
+            let line = line.strip_prefix("pub(super) ").unwrap_or(line);
+            let line = line.strip_prefix("pub ").unwrap_or(line);
+            let Some(rest) = line.strip_prefix("const ") else {
+                continue;
+            };
+            let Some((name, _)) = rest.split_once(':') else {
+                continue;
+            };
+            if name.starts_with("fn ") {
+                continue;
+            }
+            let place = format!("{}::{name}", module.display());
+            assert!(known.contains(place.as_str()), "{place} is asked of nobody");
+            found += 1;
+        }
+    }
+    assert!(found > 0);
+}

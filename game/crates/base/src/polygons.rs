@@ -3,6 +3,8 @@
 //! An outline is its corners in order, the last joined to the first. The four that cut and join outlines (`clip`,
 //! `intersect`, `merge`, `triangulate`) are asked for pictures alone (shadows, roofs, a fire's light), so theirs may
 //! start at another corner than the engine's answer does; the others reach the rules and are the same to the bit.
+//!
+//! Follows the engine's `core/math/geometry_2d.h` and `triangulate.cpp`; its notice stands in the crate's `LICENSE-godot.txt`.
 
 use crate::Vec2;
 use crate::floats::{CMP_EPSILON, clampf};
@@ -157,16 +159,19 @@ pub fn convex_hull(places: &[Vec2]) -> Vec<Vec2> {
 }
 
 /// What of `outline` is not in `cut`: `clip_polygons()`. A hole comes as an outline that runs the other way.
+#[expect(unused_variables, reason = "the body is still to be written")]
 pub fn clip(outline: &[Vec2], cut: &[Vec2]) -> Vec<Vec<Vec2>> {
     todo!()
 }
 
 /// What the two share: `intersect_polygons()`.
+#[expect(unused_variables, reason = "the body is still to be written")]
 pub fn intersect(a: &[Vec2], b: &[Vec2]) -> Vec<Vec<Vec2>> {
     todo!()
 }
 
 /// The two as one: `merge_polygons()`.
+#[expect(unused_variables, reason = "the body is still to be written")]
 pub fn merge(a: &[Vec2], b: &[Vec2]) -> Vec<Vec<Vec2>> {
     todo!()
 }
