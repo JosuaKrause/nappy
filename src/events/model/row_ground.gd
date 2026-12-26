@@ -386,7 +386,8 @@ func _is_refused_at_a_corner(def: EventDef, tile: Vector2i) -> bool:
 ## ground or in what is drawn of it (`BodySpec.reach_from_a_corner()`), so nothing of it lies on or is drawn over the
 ## crossing street's sidewalk. On a street running up the screen it is drawn higher than its ground, so it stands further
 ## from the corner at the top end than at the bottom one. Every other body, and ground off every street or in a junction,
-## is not asked. Asked of a tile here and of a seal's body where it is sited (`SealPlanner._has_no_room_for()`).
+## is not asked. Asked of a tile here and of the place of a seal's body before the body is built
+## (`SealPlanner._would_pass_a_corner()` along a street, `_body_in_a_mouth()` at a mouth of the tutorial's walk).
 static func ends_at_its_corners(map: CityMap, body: BodySpec, at: Vector2) -> bool:
 	if body.fills_as() == &"":
 		return true

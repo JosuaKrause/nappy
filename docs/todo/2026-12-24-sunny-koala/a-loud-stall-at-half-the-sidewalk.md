@@ -8,7 +8,7 @@
 
 **Read first:** the section "What the player said of it" of [the-stall-with-more-detail.md](../2026-12-24-feathery-owl/the-stall-with-more-detail.md), the model's item.
 
-**What holds:** every day can be finished, and the stall's danger is told before it costs her, as every row's is. **The stall ends at its house's corner at the latest**, on its ground and as drawn, as everything else that fills a sidewalk does (`SidewalkFilling.keeps_to_its_house()`; the record polite-llama): it is not held to that until it is redone, and passes the corner today, 216 of 464 single ones on a street by up to 37px on one running across (16 cities, days 1, 5, 9 and 13), and 39 of those in a seal (the same, with 8 cities of day 2).
+**What holds:** every day can be finished, and the stall's danger is told before it costs her, as every row's is. **The stall ends at its house's corner at the latest**, on its ground and as drawn, as everything else that fills a sidewalk does (`SidewalkFilling.keeps_to_its_house()`; the record polite-llama): it is not held to that until it is redone, and passes the corner today: 216 of 464 single ones on a street, by up to 37px on one running across (16 cities, days 1, 5, 9 and 13) and by up to 46px as drawn on one running up, below a crossing (20 cities, days 1 to 14), and 39 of those in a seal (16 cities, days 1, 5, 9 and 13, with 8 cities of day 2).
 
 **Proposed, not asked for** (open to the player's overturn):
 

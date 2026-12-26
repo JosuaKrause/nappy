@@ -4,8 +4,9 @@ Entry: "A restaurant's tables end at most flush with their house's corner", its 
 
 ## What the player said of it
 
-The item's section, whole, with how each sentence is met.
+The item's section, whole, with how each sentence is met, and first what they said of the built thing.
 
+- "New: restaurants end at their house's corner -- good" (inbox #2874): said of two pictures of the two places, before and now, under the question "right like this, or closer to the corner?". The place on both kinds of street stays as built, the tables a little below the corner on a street running up included.
 - "restaurants shouldn't stick out into the orthogonal road. they should at most be flush. neither direction currently." (inbox #2847 in gentle-sparrow): a tile is refused where the tables' ground or their drawing would pass the house's corner, on a street running across and on one running up, and so is a seal's site. Counted over cities and days below; the player's two places are pictured in `docs/evidence/polite-llama-tables-at-the-corner-2026-12-25/`.
 - "so for new things to convert almost all of the stree blockers (market stall, restaurant, dumpster, etc.) that come up in the tutorial don't read as blocking the sidewalk. we need to properly model them and size them like we did with the van and construction" (inbox #2736 in amber-marten): met before this work, the tables are a model as wide as the sidewalk, and nothing of it is resized here.
 - "restaurant looks good" (inbox #2752 in calm-gecko): the model is unchanged.
@@ -29,7 +30,7 @@ The item's section, whole, with how each sentence is met.
 
 ## The choices
 
-Open to the player's overturn.
+Open to the player's overturn, except where the restaurant's tables stand, which they approved (above).
 
 - **What is seen counts**, ground and drawing, the item's reading of "stick out".
 - **On a street running up, the planter's top stays at the house's line on the ground** and not at the roof's drawn edge, 16px beyond it, so that nobody comes out from behind the roof right into it. With tiles of 32px the two lines refuse the same tiles for the restaurant: the second tile from the corner puts the planter's top a px past the roof's edge, which is what the player saw and reported. The looser line would change nothing for the tables.
@@ -53,7 +54,7 @@ Open to the player's overturn.
 | scaffolding, seal (2565) | 2 | 95 (drawing only) | 0 | drawn 86 |
 | market stall, single (1864), not held to the rule | 590 | 187 | 85 | drawn 46 |
 
-**The market stall still passes the corner**, nearly every second single one (872 of 1867 on the branch). The seals' stalls pass it at a few more places than on main, since a picture with no site that keeps to the corner gives its street to another, often the market pair: the review counted 30 past a corner on main and 39 on the branch, the furthest 37px (16 cities by days 1, 5, 9 and 13, and 8 cities of day 2). So at a few places a restaurant or a dug-up sidewalk that passed the corner is now a stall that passes it. The entry sunny-koala, the stall's new place, holds the rule as part of what it builds.
+**The market stall still passes the corner**, nearly every second single one (872 of 1867 on the branch). The seals' stalls pass it at a few more places than on main, since a picture with no site that keeps to the corner gives its street to another, often the market pair: the review counted 30 past a corner on main and 39 on the branch, the furthest 37px on a street running across (16 cities by days 1, 5, 9 and 13, and 8 cities of day 2). A single stall reaches furthest on a street running up, below a crossing: 46px as drawn (the table above). So at a few places a restaurant or a dug-up sidewalk that passed the corner is now a stall that passes it. The entry sunny-koala, the stall's new place, holds the rule as part of what it builds.
 
 **How many the days hold**, main and branch, and the days that lose more than one in ten of the kind:
 
@@ -73,6 +74,10 @@ Open to the player's overturn.
 The sealed streets are the same number on every one of the 280 city-days (35056 in all), and so are the seals' bodies (69128): where a filling's picture has no site that keeps to the corner, the seal takes another picture, the market pair among them.
 
 **Days 1 and 2.** What the walk's lessons stand on the route (the moving van, the delivery van, the man who shouts, the food cart, the repair van and the crash) fills no sidewalk and is untouched. The restaurants, dumpsters and dug-up sidewalks round it that stood past a corner move as on every day.
+
+## The recorded walk of day 10
+
+`test_route_rig`'s walk of day 10 on run seed 2 is recorded anew: the rule moves her goal, and nothing on her way. Read off the walk with main beside it, the things the day stands are 382 on both and differ in two restaurants alone, which passed their corner: one at (4504, 4944) stands at (4504, 4912) and one at (6936, 6496) at (6936, 6592), both thousands of px from her. The neighbor's start is drawn over the sidewalk tiles nothing stands on (`NeighborStarts.offered()`), so two restaurants on other tiles make another list: 830 tiles to draw among where main has 828, and the same draw starts the neighbor at another tile. She walks toward him, re-planning as he moves, and one re-plan steps her back, so she is 27px behind from the 28th sample on.
 
 ## What was rejected
 
