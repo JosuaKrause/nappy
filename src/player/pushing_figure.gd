@@ -29,8 +29,10 @@ const STROLLER_BELOW_THE_GROUND := 7.0
 ## the shoes; 2px up, the near ones and the shoes end on one height from the side, as the player asked
 ## (PLAYTEST-65).
 const STROLLER_PLACES: Array[Vector2] = [
-	Vector2(27.0, -2.0), Vector2(19.0, 6.0), Vector2(0.0, 10.0), Vector2(-19.0, 6.0),
-	Vector2(-27.0, -2.0), Vector2(-19.0, -10.0), Vector2(0.0, -13.0), Vector2(19.0, -10.0),
+	Vector2(27.0, -2.0), Vector2(25.0, 3.0), Vector2(19.0, 6.0), Vector2(10.0, 9.0),
+	Vector2(0.0, 10.0), Vector2(-10.0, 9.0), Vector2(-19.0, 6.0), Vector2(-25.0, 3.0),
+	Vector2(-27.0, -2.0), Vector2(-25.0, -6.0), Vector2(-19.0, -10.0), Vector2(-10.0, -12.0),
+	Vector2(0.0, -13.0), Vector2(10.0, -12.0), Vector2(19.0, -10.0), Vector2(25.0, -6.0),
 ]
 
 ## The sectors the stroller is seen in from the front or from behind, where nothing of a wheel's inside shows and one

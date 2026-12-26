@@ -133,11 +133,13 @@ PLAY_FLOORS = (
 )
 FLASHING = "lilac-lemur-flashing-lights-2026-12-22"
 HEADS = "golden-magpie-front-diagonals-2026-12-14"
+BETWEEN = "polite-raven-sixteen-ways-2026-12-26"
 PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
 # The mother, the father and the stroller are cut from one another's renders by one script, so each of the three
 # families runs all of these. That script makes a walk of 8 pictures; the last three steps render the game's, of 32,
 # and put it over them: the only pictures of the parents that the later record replaces.
 WALK_IN_32 = ("--gait", "walk", "--frames", "32")
+STANDS_AND_RUNS = ("--gait", "stand", "--gait", "run")
 PARENTS_STEPS: tuple[Step, ...] = (
     Blender(_record("amber-tapir-her-torso-upright-2026-12-15", "upright.py"), _out("her")),
     Blender(_record(HEADS, "his.py"), _out("him")),
@@ -151,6 +153,20 @@ PARENTS_STEPS: tuple[Step, ...] = (
     Python(
         _record("leafy-stork-parents-walk-in-32-2026-12-21", "walk_pictures.py"),
         ("--her", "{work}/her-walk", "--him", "{work}/him-walk", *_out("parents")),
+    ),
+    # The eight ways between those eight: the parent who pushes and the stroller are drawn in sixteen.
+    Blender(_record(BETWEEN, "between.py"), ("--of", "stroller", *_out("between/strollers"))),
+    Blender(_record(BETWEEN, "between.py"), ("--of", "her", *_out("between/her"), *STANDS_AND_RUNS)),
+    Blender(_record(BETWEEN, "between.py"), ("--of", "him", *_out("between/him"), *STANDS_AND_RUNS)),
+    Blender(_record(BETWEEN, "between.py"), ("--of", "her", *_out("between/her-walk"), *WALK_IN_32)),
+    Blender(_record(BETWEEN, "between.py"), ("--of", "him", *_out("between/him-walk"), *WALK_IN_32)),
+    Python(
+        _record(BETWEEN, "pictures.py"),
+        (
+            *("--her", "{work}/between/her", "--him", "{work}/between/him"),
+            *("--her-walk", "{work}/between/her-walk", "--him-walk", "{work}/between/him-walk"),
+            *("--strollers", "{work}/between/strollers", *_out("parents")),
+        ),
     ),
 )
 
