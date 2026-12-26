@@ -3,6 +3,10 @@
 //! `game/recordings/facts/plans.gd` asked it and wrote `answers.txt`; the README there says how a larger set is asked.
 //! `PLAN_ANSWERS` names a file of answers to be held to in place of the small one. A line is a plan: here it is made
 //! again from its first words, answered by the new game, and compared answer by answer in the old one's order.
+//!
+//! `rules.rs` holds what a plan asks of the city's map to what the old game answered on cities it made.
+
+mod rules;
 
 use std::rc::Rc;
 
@@ -10,7 +14,7 @@ use base::{
     Cell, CellRect, CitySizes, GroundRule, Rect, StreetKind, StreetLattice, TileGrid, Vec2,
 };
 use facts::*;
-use rows::EventCatalogue;
+use rows::{EventCatalogue, EventDef};
 
 /// What the old map said of the tiles a stance asks of.
 struct AskedMap {
@@ -74,6 +78,15 @@ impl WorldMap for AskedMap {
     }
     fn walk_tiles(&self) -> &[u8] {
         unreachable!("no stance asks where she walks")
+    }
+    fn walkable_lut(&self) -> &[u8] {
+        unreachable!("no stance asks where she walks")
+    }
+    fn ground_lets(&self, _: Cell, _: i64) -> bool {
+        unreachable!("no stance asks where she walks")
+    }
+    fn is_open_to_sight(&self, _: i64, _: i64) -> bool {
+        unreachable!("no stance looks for a wall")
     }
     fn world_to_tile(&self, at: Vec2) -> Cell {
         self.grid().tile_at(at)
@@ -172,25 +185,30 @@ impl Said {
     }
 }
 
-fn a_plan(words: &[&str], rows: &EventCatalogue) -> EventPlan {
-    let row = rows.by_id(words[1]).expect("a row of the catalogue");
-    let row = match words[2].parse().unwrap() {
+/// The row a line names, at its level of heat.
+fn a_row(rows: &EventCatalogue, id: &str, level: &str) -> Rc<EventDef> {
+    let row = rows.by_id(id).expect("a row of the catalogue");
+    match level.parse().expect("a level is a number") {
         0 => row,
         level => rows.heated(&row, level),
-    };
-    let path: Vec<Vec2> = (0..(words[4].len() - 1) / 16)
-        .map(|at| read_place(&words[4][1 + at * 16..]))
+    }
+}
+
+/// The plan of `row` that five words make: where, its route, the way it faces, its role and the part it stands in.
+fn a_plan(row: &Rc<EventDef>, words: &[&str]) -> EventPlan {
+    let path: Vec<Vec2> = (0..(words[1].len() - 1) / 16)
+        .map(|at| read_place(&words[1][1 + at * 16..]))
         .collect();
-    let mut plan = EventPlan::new(&row, read_place(words[3]), &path);
-    plan.face(read_place(words[5]));
+    let mut plan = EventPlan::new(row, read_place(words[0]), &path);
+    plan.face(read_place(words[2]));
     let roles = [
         base::BlockerRole::None,
         base::BlockerRole::Wall,
         base::BlockerRole::Friction,
         base::BlockerRole::SetPiece,
     ];
-    plan.give_role(roles[words[6].parse::<usize>().unwrap()]);
-    match words[7] {
+    plan.give_role(roles[words[3].parse::<usize>().unwrap()]);
+    match words[4] {
         "1" => plan.stand_as_a_door(),
         "2" => plan.stand_in_the_wall(),
         "3" => plan.stand_as_a_seal(),
@@ -251,7 +269,7 @@ fn say_round_it(said: &mut Said, plan: &EventPlan, asked: &str) {
     said.say("says", says.map(yes).concat());
 }
 
-fn say_the_stance(said: &mut Said, map: &AskedMap, plan: &EventPlan) {
+fn say_the_stance(said: &mut Said, map: &dyn WorldMap, plan: &EventPlan) {
     let stance = BodyStance::of_plan(map, plan);
     said.say("center", place(stance.center()));
     said.say(
@@ -340,7 +358,7 @@ fn a_plan_answers_as_the_old_game_did() {
                 &words[2..]
             }
             _ => {
-                let plan = a_plan(&words, &rows);
+                let plan = a_plan(&a_row(&rows, words[1], words[2]), &words[3..8]);
                 let map = AskedMap {
                     lattice: Rc::clone(&lattice),
                     rule: lattice.ground_rule(),
@@ -365,7 +383,7 @@ fn a_plan_answers_as_the_old_game_did() {
                 &words[10..]
             }
         };
-        // Whether it ends at its house's corners is asked of the whole map, whose own proof asks it.
+        // Whether it ends at its house's corners needs the whole map: `rules.rs` asks it, on cities.
         let asked: Vec<&&str> = asked
             .iter()
             .filter(|word| !word.starts_with("corners="))

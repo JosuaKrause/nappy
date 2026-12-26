@@ -93,7 +93,8 @@ pub fn drawn_box_of(sizes: &PictureSizes, row: &EventDef, spread_vertical: bool)
     }
     if row.is_after_a_passer_by() {
         let reach = row
-            .takes_a_passer_by_by()
+            .pursuit()
+            .and_then(|chase| chase.take())
             .expect("whoever is after a passer-by takes one")
             .contact();
         covers = covers.merge(event_pictures::held_passer_by_box(sizes, reach));

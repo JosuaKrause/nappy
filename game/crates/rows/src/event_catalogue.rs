@@ -7,7 +7,7 @@ use std::rc::Rc;
 use crate::catalogue_rows::{self, Writing};
 use crate::event_def::Look;
 use crate::pursuit_spec::Start;
-use crate::{Aftermath, BodySpec, LethalSpec, LookSpec, TakeSpec, WarningSpec};
+use crate::{Aftermath, BodySpec, LethalSpec, LookSpec, WarningSpec};
 use base::GroundShape;
 
 /// The id of the burnt-shell row, and the `run.attempt_spend().scars()` id day 3's fire leaves

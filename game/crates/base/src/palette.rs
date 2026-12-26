@@ -293,3 +293,6 @@ pub fn burnt(color: Color) -> Color {
 pub fn burnt_wall(color: Color) -> Color {
     color.lerp(Color::hex(0x5b5550), 0.62)
 }
+
+#[cfg(test)]
+mod tests;

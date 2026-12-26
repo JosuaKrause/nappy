@@ -317,3 +317,6 @@ impl VehicleFootprint {
         Vec2::new(self.rounding, self.rounding)
     }
 }
+
+#[cfg(test)]
+mod tests;
