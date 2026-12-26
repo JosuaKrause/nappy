@@ -5,6 +5,7 @@
 use std::fmt::Write as _;
 
 use super::super::*;
+use super::keys;
 use crate::picture_sizes::PictureSize;
 use crate::{
     Fixture, PictureSizes, PlacePerson, cooling_machines, fixture, fixture_kinds, ground_kit,
@@ -86,13 +87,6 @@ fn b(x: bool) -> String {
 
 fn c(cell: Cell) -> String {
     format!("({}, {})", cell.x, cell.y)
-}
-
-/// Every key of a table in the order of its enum, which is the order the old game counts them in.
-fn keys<K: Ord + Copy, V>(table: &[(K, V)]) -> Vec<K> {
-    let mut keys: Vec<K> = table.iter().map(|(key, _)| *key).collect();
-    keys.sort();
-    keys
 }
 
 const KINDS: [fixture::Kind; 12] = [
