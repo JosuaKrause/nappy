@@ -290,6 +290,11 @@ impl CityMap {
     pub fn least_building_rows(&self) -> i64 {
         todo!()
     }
+    /// The stretch of street a scene recipe builds in place of a whole city, `None` for a city: what stands on it, and that
+    /// nothing outside it is laid or drawn.
+    pub fn stretch(&self) -> Option<&crate::Stretch> {
+        todo!()
+    }
 
     /// The precincts as `(axis, corridor, first block, last block)` stretches (`_precinct_spans`).
     pub fn precinct_stretches(&self) -> &[PrecinctSpan] {

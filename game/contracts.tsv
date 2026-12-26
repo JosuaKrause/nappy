@@ -83,8 +83,6 @@ event-looks	RoadblockLook	EventFootprints	moved	rows::event_boxes::guard_post_he
 event-looks	RoadblockLook	EventPictures	moved	rows::event_pictures::GUARD_SHADOW_RADIUS rows::event_pictures::native_size	
 event-looks	SidewalkFillingLook	EventPictures	moved	rows::event_pictures::native_size	
 event-looks	StreetLoopLook	EventPictures	moved	rows::event_pictures::native_size	
-park-people	ParkThing	FixtureSprite	moved	rows::picture_names::FIXTURE_SPRITE_GROUP	
-park-people	ParkTrees	Prop	moved	rows::picture_names::MONUMENT_FOOTING_RADIUS	
 picture-tables	EventPictures	DogWalkerLook	moved	rows::look_boxes::dog_walker_look_box	
 picture-tables	EventPictures	LeafBlowerLook	moved	rows::look_boxes::leaf_blower_look_box	
 picture-tables	EventPictures	LooseDogLook	moved	rows::look_boxes::loose_dog_look_box	
@@ -256,9 +254,10 @@ houses	RoofSilhouettes	ShadeArea	made	the-game::ShadeArea
 event-looks	PursuerLook	PursuerPose	made	the-game::PursuerPose	
 event-looks	RoadblockLook	PursuerPose	made	the-game::PursuerPose	
 event-looks	RoadblockLook	RoadblockPieces	made	the-game::RoadblockPieces	
-park-people	ParkThing	FountainWater	made	the-game::FountainWater	
-park-people	ParkThing	LampLight	made	the-game::LampLight	
-park-people	ParkTrees	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
+street-things	ParkThing	FountainWater	made	the-game::FountainWater	
+street-things	ParkThing	ParkKit	moved	rows::park_seat::bench_picture rows::park_seat::bench_shadow rows::park_seat::BENCH_GROUND rows::park_seat::BENCH_SHADOW_GROUND	
+park-people	ParkFigure	ParkThing	moved	paint::Shape::by_its_point	
+street-things	ParkTrees	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
 picture-tables	EventLooks	BoomLook	made	the-game::BoomLook	
 picture-tables	EventLooks	ChargingDogLook	made	the-game::ChargingDogLook	
 picture-tables	EventLooks	CheckpointLook	made	the-game::CheckpointLook	
@@ -327,7 +326,6 @@ street-things	City	GroundLayers	made	the-game::GroundLayers
 street-things	City	GroundRecipe	made	the-game::GroundRecipe	
 street-things	City	Navigator	made	the-game::Navigator	
 street-things	City	ParkFigure	made	the-game::ParkFigure	
-street-things	City	ParkThing	made	the-game::ParkThing	
 street-things	City	QuayLantern	made	the-game::QuayLantern	
 street-things	City	QuayRail	made	the-game::QuayRail	
 street-things	City	RegionPlanner	moved	facts::ways::region_plan::RegionPlan facts::map::city_map::CityMap::region_has_calm	
@@ -639,7 +637,6 @@ street-things	City	BuildingShadows	trait	paint::Shades paint::Shade
 street-things	City	CityDressing	trait	paint::Look paint::DrawList	
 street-things	City	CityFronts	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
 street-things	City	Litter	trait	ports::Dressing ports::TagNow	
-street-things	City	ParkTrees	moved	paint::Look paint::DrawList	
 street-things	City	PublicFront	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
 street-things	City	SceneryGround	trait	paint::Look paint::DrawList	
 street-things	CityDecals	Litter	trait	ports::Dressing ports::TagNow	

@@ -30,13 +30,14 @@ answer:
 
 - the head that meets it, written as in the first list, more than one with a space between;
 - `away: ` and why nobody asks it in the new game;
-- nothing, or `maybe: ` and a head of the same name elsewhere in the crate: both are open.
+- nothing, or `maybe: ` and a head of the same name elsewhere in the crate or of another part's line: both are open.
 
-`--write-calls` keeps every answer whose head is still there. It fills by itself what has the same name in what answers
-for the class, and gives a line without an answer the head that another part's line for the same member has. What fails:
-a head its crate does not have, a call with no line, a line for no call, and **an open line of a part that has a body**,
-a function of its crate, its tests left out, that does more than `todo!()`: the first author of a part closes its lines
-before writing one. The parts whose lines are open are named, with how many.
+`--write-calls` keeps every answer whose head is still there. It fills by itself what has the same name in what
+answers for the class, and gives a line without an answer the head that another part's line for the same member has,
+as a `maybe: `, since the two may ask it for different reasons. What fails: a head its crate does not have, a call
+with no line, a line for no call, and **an open line of a part that has a body**, a function of its crate, its tests
+left out, that does more than `todo!()`: the first author of a part closes its lines before writing one. The parts
+whose lines are open are named, with how many.
 
 **The part that names everybody is left out** (`the-game`, `rigs`, `scene-recipes`), and so is a contract that names a
 part: that is turned round in the contract and is no name a part waits for.
@@ -609,6 +610,12 @@ def camel(name: str) -> str:
     return "".join(word.capitalize() for word in name.lower().split("_"))
 
 
+def by_its_name(of_another: str | None, found: str) -> str:
+    """What a line nobody answered is given: the head another part's line has is only a hint, since that part may ask the
+    same member for another reason (what a thing is, to count it or to go on with it)."""
+    return found if of_another in (None, found) else f"{MAYBE}{of_another}"
+
+
 def write_calls(root: Path) -> None:
     """The lists anew: the calls of the old game, each with the answer it had or one that can be found by its name."""
     part_of = parts(root)
@@ -637,7 +644,7 @@ def write_calls(root: Path) -> None:
             text += f"\n## {'the class cannot be told' if part == UNTOLD else part}\n"
             for _, call in group:
                 asked = wanted[call]
-                answer = answers.get(call) or met.get((call.owner, call.member)) or fills.head(call)
+                answer = answers.get(call) or by_its_name(met.get((call.owner, call.member)), fills.head(call))
                 how = " ".join(sorted(asked.how))
                 text += "\t".join(
                     (call.part, call.owner, call.member, how, str(asked.times), asked.place, answer)

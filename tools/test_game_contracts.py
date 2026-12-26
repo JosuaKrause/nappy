@@ -203,13 +203,13 @@ class CallsTest(unittest.TestCase):
         self.assertIn(ROOM, self.read("her-crowd-and-seen"))
         self.assertNotIn("ports::Lost", self.read("her-crowd-and-seen"))
 
-    def test_a_head_is_given_to_the_other_parts_line_and_a_reason_is_not(self) -> None:
+    def test_a_head_is_a_hint_for_the_other_parts_line_and_a_reason_is_none(self) -> None:
         self.put("src/place.gd", CALLS["src/walker.gd"].replace("Walker", "Bus").replace("Place.WIDE", "1.0"))
         self.put("game/parts-of-the-old-game.tsv", "Walker\twalkers\nCar\tcars\nBus\tbuses\nlamp\tthe-game\n")
         self.failures(ROOM.replace("ports::Traffic::room_ahead", "ports::Traffic") + SLOW, "")
         tool.write_calls(self.root)
         written = self.read("her-crowd-and-seen")
-        self.assertIn("buses\tCar\troom_ahead\tcalls\t2\tsrc/place.gd:5\tports::Traffic\n", written)
+        self.assertIn("buses\tCar\troom_ahead\tcalls\t2\tsrc/place.gd:5\tmaybe: ports::Traffic\n", written)
         self.assertIn("buses\tCar\tslow_down\tcalls\t1\tsrc/place.gd:7\n", written)
 
     def read(self, name: str) -> str:

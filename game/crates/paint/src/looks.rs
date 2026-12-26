@@ -32,10 +32,23 @@ impl<Seen: ?Sized> Look<Seen> for FakeLook {
 pub enum Shadow {
     /// A level oval, of whatever has no shadow of its own rendered.
     Oval(Rect),
-    /// The long shadow rendered from the thing's model, by the way it faces, its middle here. Never mirrored: the sun
+    /// The long shadow rendered from the thing's model, by the way it faces, its upper left corner here. Never mirrored: the sun
     /// stands in one place.
     Rendered(crate::PictureId, Vec2),
 }
+
+/// The word each way of eight has in the name of a rendered shadow, in the order of [`base::eight_direction`]: the way the
+/// one who casts it faces.
+pub const SHADOW_WAYS: [&str; 8] = [
+    "east",
+    "south-east",
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+];
 
 /// Lays the shadows of one thing that stands at `feet`. Replaces `src/visuals/ground_shadow.gd`; the picture of the oval
 /// is the one baked circle.
@@ -80,6 +93,38 @@ pub fn caret(at: Vec2, width: f64, color: Color, hollow: bool, feet: f64, list: 
     todo!()
 }
 
+/// The carets over a thing of the world: one, or two over each other for what may end the day, so that it is told at a
+/// glance and never by the color alone. Filled, the upper is drawn over the lower; hollow, the lower last, or the upper's
+/// point would stand in its middle. Both an event and a car draw theirs with it.
+pub fn carets(
+    at: Vec2,
+    width: f64,
+    color: Color,
+    is_hollow: bool,
+    is_doubled: bool,
+    feet: f64,
+    list: &mut DrawList,
+) {
+    let upper = at - Vec2::new(0.0, width * CARETS_APART);
+    let tips = match (is_doubled, is_hollow) {
+        (false, _) => vec![at],
+        (true, true) => vec![upper, at],
+        (true, false) => vec![at, upper],
+    };
+    for tip in tips {
+        caret(tip, width, color, is_hollow, feet, list);
+    }
+}
+
+/// How far the upper of two carets stands over the lower, in widths.
+pub const CARETS_APART: f64 = 0.85;
+
+/// The ground of the picture that [`carets`] cover, for asking whether something hangs over them ([`Overhangs::covers`]).
+pub fn carets_rect(at: Vec2, width: f64, is_doubled: bool) -> Rect {
+    let _ = (at, width, is_doubled);
+    todo!()
+}
+
 /// The feet of `count` slices of a thing that runs from `from` to `to`, farthest from the camera first. The nearest one
 /// of a thing that runs away from the camera stands at its very end, so that whoever stands before it is drawn over it.
 /// Replaces `DrawLayer.slice_feet()`.
@@ -106,43 +151,6 @@ pub fn slice_feet(from: Vec2, to: Vec2, count: u32) -> Vec<Vec2> {
             }
         })
         .collect()
-}
-
-/// The dark a roof, a chimney or a house throws: outlines on the ground or on a roof, each bent outward.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Shade(pub Vec<Vec<Vec2>>);
-
-/// The shade of the houses, worked out once for a city. Implemented by `shadows` over the outlines `houses` gives.
-pub trait Shades {
-    /// What falls on the roof of the house that stands on this lot.
-    fn on_roof(&self, lot: base::CellRect) -> &Shade;
-    /// What falls on the ground inside `area`.
-    fn on_the_ground(&self, area: Rect) -> Shade;
-}
-
-/// The outline of a picture's shadow on a roof, a table made with the sheets. Implemented by `houses`.
-pub trait RoofOutlines {
-    /// Of the picture of this name, this many times its size, a duct with so many links.
-    fn shadow_of(&self, picture: &str, scale: f64, links: Option<u32>) -> Shade;
-}
-
-/// No shade anywhere.
-#[derive(Clone, Debug, Default)]
-pub struct FakeShades(pub Shade);
-
-impl Shades for FakeShades {
-    fn on_roof(&self, _lot: base::CellRect) -> &Shade {
-        &self.0
-    }
-    fn on_the_ground(&self, _area: Rect) -> Shade {
-        self.0.clone()
-    }
-}
-
-impl RoofOutlines for FakeShades {
-    fn shadow_of(&self, _picture: &str, _scale: f64, _links: Option<u32>) -> Shade {
-        self.0.clone()
-    }
 }
 
 /// What hangs over the street: a mark under it is raised to [`crate::Layer::Warning`], and one over a thing of which
