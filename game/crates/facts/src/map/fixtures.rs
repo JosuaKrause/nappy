@@ -23,6 +23,10 @@ const KINDS: [FixtureKind; 12] = [
     FixtureKind::Bin,
 ];
 
+/// How near what the day stands or parks may come to a foot, in px.
+const CLEAR_OF_A_FOOT: f64 = 8.0;
+/// How far a street tree's pit reaches from its middle, in px.
+const PIT_REACH: f64 = 16.0;
 /// How many tiles past a body a thing the day stands keeps clear, on a side whose lane stays open.
 const CLEAR_TILES: i64 = 2;
 /// How much of a tile a fixture's cross-section has to take for a walker to step round it, in px.
@@ -55,12 +59,6 @@ pub struct CityFixtures {
 }
 
 impl CityFixtures {
-    /// How near what the day stands or parks may come to a foot, in px.
-    pub const CLEAR_OF_A_FOOT: f64 = 8.0;
-
-    /// How far a street tree's pit reaches from its middle, in px.
-    pub const PIT_REACH: f64 = 16.0;
-
     /// The fixtures `standing`, on the tiles of `grid`.
     pub fn new(standing: &[Fixture], grid: &TileGrid) -> Self {
         let mut fixtures = Self {
@@ -100,7 +98,7 @@ impl CityFixtures {
         fixtures.pits = fixtures
             .of_kind(FixtureKind::StreetTree)
             .iter()
-            .map(|tree| Rect::at(tree.place(), Vec2::ZERO).grow(Self::PIT_REACH))
+            .map(|tree| Rect::at(tree.place(), Vec2::ZERO).grow(PIT_REACH))
             .collect();
         fixtures.pits_near = RectBuckets::new(&fixtures.pits);
         fixtures
@@ -176,10 +174,10 @@ impl CityFixtures {
     pub fn may_stand(&self, ground: &[StandingPiece], has_a_body: bool) -> bool {
         for piece in ground {
             let area = Rect::at(piece.center(), Vec2::ZERO)
-                .grow(piece.ground_shape().reach() + Self::CLEAR_OF_A_FOOT);
+                .grow(piece.ground_shape().reach() + CLEAR_OF_A_FOOT);
             for index in self.near.near(area) {
                 let fixture = &self.footed[index];
-                if reach_over(ground, fixture.foot().grow(Self::CLEAR_OF_A_FOOT)) {
+                if reach_over(ground, fixture.foot().grow(CLEAR_OF_A_FOOT)) {
                     return false;
                 }
                 if !has_a_body || fixture.body().is_none() {
