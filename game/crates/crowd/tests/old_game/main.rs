@@ -4,6 +4,8 @@
 //! The answers hold every body of a few snapshots and a checksum of the others. `OLD_GAME_DAYS` names a folder with
 //! every body of every snapshot, which `day.sh` writes there.
 
+mod her;
+
 use base::{Cell, CitySizes, Json, OrderedMap, Random, StreetId, StreetLattice, Vec2};
 use crowd::{Arcs, Curbs, DayOfTheCrowd, Huts, Keeper, Kit};
 use facts::{CityMap, CityNow, Gates, HeldFor, Moves, Today, TrafficSignals};
