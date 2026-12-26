@@ -12,6 +12,6 @@
 
 ## What the player said of it
 
-- 2026-12-23: "road construction can be randomly with and without crew" (inbox #2736 in amber-marten), said of the dug-up sidewalk. Open for works behind a fence.
+- 2026-12-23: "road construction can be randomly with and without crew" (inbox #2736 in amber-marten), said of the dug-up sidewalk. Whether they meant works behind a fence is not said; that they did is the orchestrating session's reading, open to their overturn.
 
 **Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, whoever stands, sits or works in one place, every person, what shuts a whole street.

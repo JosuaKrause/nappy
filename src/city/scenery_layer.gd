@@ -19,9 +19,6 @@ func draw_through(through: SceneryDrawer) -> void:
 var _textures: Array[Texture2D] = []
 var _alternates: Array[Texture2D] = []
 var _rects: Array[Rect2] = []
-## The part of each texture drawn into its rect, in the texture's own pixels; an empty rect for the
-## whole texture.
-var _sources: Array[Rect2] = []
 ## Whether each picture shows its alternate frame, set through `show_frame_b()`.
 var _frame_b := false
 
@@ -32,17 +29,14 @@ func show_frame_b(shown: bool) -> void:
 	_frame_b = shown
 	queue_redraw()
 
-## `source`, when it has an area, is the part of the texture (and of its alternate) drawn into
-## `rect`: a picture cut into slices draws each slice's part of it (`EventScenery`).
-func append(texture: Texture2D, rect: Rect2, alternate: Texture2D = null,
-		source := Rect2()) -> void:
+## Adds `texture`, whole, laid into `rect`, and `alternate`, its second frame, where it has one.
+func append(texture: Texture2D, rect: Rect2, alternate: Texture2D = null) -> void:
 	_textures.append(texture)
 	_alternates.append(alternate)
 	_rects.append(rect)
-	_sources.append(source)
 	queue_redraw()
 
 func _draw() -> void:
 	for i in _textures.size():
 		var texture := _alternates[i] if _frame_b and _alternates[i] != null else _textures[i]
-		_drawer.draw(self, texture, _rects[i], _sources[i])
+		_drawer.draw(self, texture, _rects[i], Rect2())
