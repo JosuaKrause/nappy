@@ -36,13 +36,13 @@ func _test_every_way_has_its_own_picture(t: TestRunner) -> void:
 	var figure := PushingFigure.new(false)
 	for speed: float in [0.0, WALKING, RUNNING]:
 		var parents: Dictionary = {}
-		for sector in range(8):
+		for sector in SixteenDirection.COUNT:
 			parents[figure.parent_picture(sector, speed, speed == RUNNING)] = true
-		t.check(parents.size() == 8, "eight ways are eight pictures at %.1f of a walk" % speed)
+		t.check(parents.size() == 16, "sixteen ways are sixteen pictures at %.1f of a walk" % speed)
 	var strollers: Dictionary = {}
-	for sector in range(8):
+	for sector in SixteenDirection.COUNT:
 		strollers[figure.stroller_picture(sector)] = true
-	t.check(strollers.size() == 8, "and eight of the stroller")
+	t.check(strollers.size() == 16, "and sixteen of the stroller")
 
 ## Covered little by little, the pictures follow one another, the last to the first again, each for an even
 ## share of the cycle's ground, whichever way the parent goes.
@@ -213,17 +213,17 @@ func _test_a_restart_begins_the_step_and_the_wheels_again(t: TestRunner) -> void
 ## The stroller stands the way they face, the same to the left as to the right, and is the farther of
 ## the two only when they go up the screen: from the side too its place is a little up the screen.
 func _test_the_stroller_stands_ahead_the_way_they_face(t: TestRunner) -> void:
-	for sector in range(8):
+	for sector in SixteenDirection.COUNT:
 		var place := PushingFigure.stroller_place(sector)
 		# From the parent's place going level, which takes out how far up every way it stands; the camera
 		# foreshortens the depth, so a diagonal's place is ahead on both axes, not at 45 degrees.
 		var ahead := place - Vector2(0.0, PushingFigure.stroller_place(0).y)
-		t.check(ahead.sign() == Vector2.from_angle(sector * PI / 4.0).round().sign(),
-				"facing %d the stroller is ahead (%s)" % [sector * 45, place])
-		t.check(place == PushingFigure.stroller_place(posmod(4 - sector, 8)) * Vector2(-1.0, 1.0),
+		t.check(ahead.sign() == Vector2.from_angle(sector * PI / 8.0).snappedf(0.01).sign(),
+				"facing %s the stroller is ahead (%s)" % [SixteenDirection.WAYS[sector], place])
+		t.check(place == PushingFigure.stroller_place(posmod(8 - sector, 16)) * Vector2(-1.0, 1.0),
 				"and as far ahead as facing the other side")
-		t.check(PushingFigure.is_stroller_farther(sector) == (sector in [5, 6, 7]),
-				"facing %d it is drawn %s" % [sector * 45, "first" if sector in [5, 6, 7] else "last"])
+		t.check(PushingFigure.is_stroller_farther(sector) == (sector > 8),
+				"facing %s it is drawn %s" % [SixteenDirection.WAYS[sector], "first" if sector > 8 else "last"])
 
 ## Takes `figure` on by `moved` with nothing in the way: the body goes where the legs take it.
 static func _go(figure: ParentFigure, moved: Vector2, runs: bool, travel: UnshortenedGround) -> void:

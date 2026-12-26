@@ -44,11 +44,6 @@ const CAMERA_UP_REACH_EASE := CAMERA_LOOK_AHEAD_EASE * 0.4
 ## a way at all. Low enough for her walk straight up the screen, which is seen to be slower.
 const GOING_AT := 0.3
 
-## `_update_view()` selects one of eight upright projections, indexed clockwise from east. Each
-## 22.5° boundary has a five-degree hold so float noise cannot chatter the artwork while the
-## physical facing remains continuous — `EightDirection.SECTOR_DEGREES` and
-## `EightDirection.HYSTERESIS_DEGREES`, the same selector `CrowdAgent`'s walkers now share.
-
 ## The marks over her and over the baby, as baked region names rather than `preload()`d textures, so the draw side
 ## asks for a region of the page the rig already holds instead of a second resident copy of the picture.
 const ALERT := "props/alert"
@@ -185,6 +180,7 @@ func draw_as_father(male: bool) -> void:
 func _make_the_figure() -> void:
 	_figure = CarryingFigure.new(_is_male) if _carrying else PushingFigure.new(_is_male)
 	_figure.step_at(_step_rate)
+	_view_direction = _nearest_view_direction()
 
 ## How much quicker she steps than her legs ask, at a walk (`step_at()`).
 var _step_rate := Vector2.ONE
@@ -294,9 +290,9 @@ func ground() -> HerGround:
 		return HerGround.new(global_position)
 	return HerGround.new(global_position, global_position + _facing * Tuning.PLAYER_BODY_RADIUS, PRAM_BODY_RADIUS)
 
-## The current eight-direction projection, shared by both draw calls so mother and pram cannot
-## disagree about which way the rig faces. Starts south to match the default `_facing`.
-var _view_direction := 2
+## The way the rig is drawn, one of `_figure`'s own (`ParentFigure.way_after()`), shared by both draw calls so mother and pram
+## cannot disagree about which way it faces.
+var _view_direction := _nearest_view_direction()
 ## How long her own movement input stays ignored, set by `detain()`. Velocity is not touched here —
 ## it runs out through the ordinary friction the same as letting go of every key would, which is
 ## what makes a capture look like stopping rather than like being frozen. See `chatting_mother`.
@@ -1404,7 +1400,7 @@ func pose(gait: float) -> Pose:
 
 ## The drawn state of `pose()`.
 class Pose extends RefCounted:
-	## The eight-view sector (`EightDirection`).
+	## The way both are drawn (`Stroller._view_direction`).
 	var view := 0
 	## The baked path of the parent's picture, and where the middle of its bottom edge stands.
 	var parent_source := ""
@@ -1424,8 +1420,9 @@ class Pose extends RefCounted:
 	func pram_texture() -> AtlasTexture:
 		return atlas.region(StringName(pram_source))
 
-## Decides the eight-direction projection for this frame, with hysteresis rather than a single
-## switching angle — `EightDirection.update()`, the selector `CrowdAgent`'s walkers now share.
+## Decides the way she is drawn for this frame: pushing one of sixteen (`SixteenDirection`), carrying one of eight, held at
+## the boundary between two while her facing goes on turning. At `FACING_TURN_SPEED` a tick turns her by a little over
+## one of the sixteen, so a turn shows each way between in its order, for a tick each.
 ##
 ## The east/west mirror the side view picks by the sign of `facing.x` needs no hysteresis of its
 ## own: turning between facing mostly-east and mostly-west at `FACING_TURN_SPEED` sweeps through
@@ -1433,11 +1430,11 @@ class Pose extends RefCounted:
 ## either side boundary, so the new direction is already decided by the time either draw function
 ## reads it.
 func _update_view() -> void:
-	_view_direction = EightDirection.update(_view_direction, _facing)
+	_view_direction = _figure.way_after(_view_direction, _facing)
 
-## The nearest of the eight projections, without the moving-view hysteresis.
+## The nearest of the ways she is drawn in, without the moving-view hysteresis.
 func _nearest_view_direction() -> int:
-	return EightDirection.nearest(_facing)
+	return _figure.way_facing(_facing)
 
 ## How the baby is, drawn where the player is already looking — a zzz above the stroller when the
 ## baby is asleep, and something louder as the excitement approaches full, rather than a number

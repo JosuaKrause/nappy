@@ -21,7 +21,7 @@ var _library := AtlasLibrary.new()
 
 
 func run(t: TestRunner) -> void:
-	await _test_all_eight_facings(t)
+	await _test_all_sixteen_facings(t)
 	_test_every_facing_draws_its_own_pictures(t)
 	await _test_she_stands_walks_and_runs_by_her_speed(t)
 	await _test_a_walk_is_no_run_in_any_direction(t)
@@ -29,6 +29,7 @@ func run(t: TestRunner) -> void:
 	await _test_boundary_hysteresis(t)
 	await _test_reset_settles_direction(t)
 	await _test_wrap_boundary_holds(t)
+	await _test_a_turn_passes_every_way_between_in_order(t)
 	await _test_the_pram_stands_where_the_view_drawn_has_it_while_she_turns(t)
 	await _test_the_pram_has_its_own_trailing_body(t)
 	await _test_walking_every_drawn_frame_is_on_the_pictures_own_ground(t)
@@ -157,8 +158,8 @@ func _test_her_family_comes_from_its_baked_pages(t: TestRunner) -> void:
 	for carrying: bool in [false, true]:
 		var atlas: Texture2D = null
 		var rig := _rig(t, carrying)
-		for direction in range(8):
-			rig.reset_at(Vector2.ZERO, _look(direction))
+		for direction in 8 if carrying else 16:
+			rig.reset_at(Vector2.ZERO, Vector2.from_angle(direction * PI / (4.0 if carrying else 8.0)))
 			for gait: float in [0.0, 1.0, 1.8]:
 				var texture := rig.pose(gait).parent_texture()
 				t.check(texture is AtlasTexture,
@@ -178,7 +179,7 @@ func _test_her_family_comes_from_its_baked_pages(t: TestRunner) -> void:
 	var rig := _rig(t)
 	var her_page := rig.pose(1.0).parent_texture().atlas
 	var pram_atlas: Texture2D = null
-	for direction in range(8):
+	for direction in SixteenDirection.COUNT:
 		rig.reset_at(Vector2.ZERO, _look(direction))
 		var pram := rig.pose(1.0).pram_texture()
 		t.check(pram is AtlasTexture, "the pram's direction %d view is a baked region" % direction)
@@ -198,9 +199,9 @@ func _test_her_family_comes_from_its_baked_pages(t: TestRunner) -> void:
 				"which is its own texture, not the one her body is on")
 	rig.free()
 
-## The look that settles her on view `direction`, handed to `reset_at()`.
+## The look that settles her on view `direction` of the sixteen she is pushed in, handed to `reset_at()`.
 func _look(direction: int) -> Vector2:
-	return Vector2.from_angle(direction * PI / 4.0)
+	return Vector2.from_angle(direction * PI / 8.0)
 
 ## Physics frames the tree really runs, so her own `_physics_process()` is what answers.
 func _frames(t: TestRunner, count: int) -> void:
@@ -226,11 +227,11 @@ func _face(t: TestRunner, rig: Stroller, degrees: float) -> void:
 	_steer(Vector2.from_angle(deg_to_rad(degrees)))
 	await _frames(t, 17)
 
-func _test_all_eight_facings(t: TestRunner) -> void:
+func _test_all_sixteen_facings(t: TestRunner) -> void:
 	var rig := _rig(t)
-	for direction in range(8):
-		await _face(t, rig, direction * 45.0)
-		t.check(rig.pose(1.0).view == direction, "facing %d degrees selects direction %d" % [direction * 45, direction])
+	for direction in SixteenDirection.COUNT:
+		await _face(t, rig, direction * 22.5)
+		t.check(rig.pose(1.0).view == direction, "facing %.1f degrees selects direction %d" % [direction * 22.5, direction])
 	_steer(Vector2.ZERO)
 	rig.free()
 
@@ -242,18 +243,18 @@ func _test_every_facing_draws_its_own_pictures(t: TestRunner) -> void:
 	var rig := _rig(t)
 	var hers: Dictionary = {}
 	var prams: Dictionary = {}
-	for direction in range(8):
+	for direction in SixteenDirection.COUNT:
 		rig.reset_at(Vector2.ZERO, _look(direction))
 		var pose := rig.pose(1.0)
 		hers[pose.parent_texture()] = true
 		prams[pose.pram_texture()] = true
-		var way := GroundShadow.WAYS[direction]
+		var way := SixteenDirection.WAYS[direction]
 		t.check(pose.parent_source == "illustrated/mother/walk_%s_0" % way
 				and pose.pram_source == "illustrated/stroller/%s" % way,
 				"direction %d draws her and the stroller facing %s (%s, %s)"
 				% [direction, way, pose.parent_source, pose.pram_source])
-	t.check(hers.size() == 8, "she has a picture for each of the eight ways (%d)" % hers.size())
-	t.check(prams.size() == 8, "and so has the stroller (%d)" % prams.size())
+	t.check(hers.size() == 16, "she has a picture for each of the sixteen ways (%d)" % hers.size())
+	t.check(prams.size() == 16, "and so has the stroller (%d)" % prams.size())
 	rig.free()
 
 ## Standing, walking and running are three sets of pictures, and her own speed says which: the walk
@@ -379,14 +380,14 @@ func _drawn(rig: Stroller) -> String:
 func _test_boundary_hysteresis(t: TestRunner) -> void:
 	var rig := _rig(t)
 	await _face(t, rig, 0.0)
-	await _face(t, rig, 26.0)
-	t.check(rig.pose(1.0).view == 0, "five degree hold keeps east just past the 22.5 degree boundary")
-	await _face(t, rig, 28.0)
-	t.check(rig.pose(1.0).view == 1, "east changes to southeast after the hysteresis margin")
-	await _face(t, rig, 24.0)
-	t.check(rig.pose(1.0).view == 1, "southeast holds while turning back inside the margin")
-	await _face(t, rig, 16.0)
-	t.check(rig.pose(1.0).view == 0, "southeast returns to east below the margin")
+	await _face(t, rig, 14.0)
+	t.check(rig.pose(1.0).view == 0, "five degree hold keeps east just past the 11.25 degree boundary")
+	await _face(t, rig, 18.0)
+	t.check(rig.pose(1.0).view == 1, "east changes to the way beside it after the hysteresis margin")
+	await _face(t, rig, 9.0)
+	t.check(rig.pose(1.0).view == 1, "which holds while turning back inside the margin")
+	await _face(t, rig, 4.0)
+	t.check(rig.pose(1.0).view == 0, "and returns to east below the margin")
 	_steer(Vector2.ZERO)
 	rig.free()
 
@@ -394,23 +395,51 @@ func _test_reset_settles_direction(t: TestRunner) -> void:
 	var rig := _rig(t)
 	await _face(t, rig, 0.0)
 	rig.reset_at(Vector2.ZERO)
-	t.check(rig.pose(1.0).view == 2, "default reset look settles south")
+	t.check(rig.pose(1.0).view == 4, "default reset look settles south")
 	rig.reset_at(Vector2.ZERO, Vector2.LEFT)
-	t.check(rig.pose(1.0).view == 4, "explicit reset look settles west")
-	rig.reset_at(Vector2.ZERO, Vector2.from_angle(deg_to_rad(66.0)))
-	t.check(rig.pose(1.0).view == 1, "reset at 66 degrees chooses southeast without prior-view hold")
-	rig.reset_at(Vector2.ZERO, Vector2.from_angle(deg_to_rad(114.0)))
-	t.check(rig.pose(1.0).view == 3, "reset at 114 degrees chooses southwest without prior-view hold")
+	t.check(rig.pose(1.0).view == 8, "explicit reset look settles west")
+	for look: Array in [[78.0, 3], [102.0, 5]]:
+		var degrees: float = look[0]
+		rig.reset_at(Vector2.ZERO)
+		rig.reset_at(Vector2.ZERO, Vector2.from_angle(deg_to_rad(degrees)))
+		t.check(rig.pose(1.0).view == look[1], "reset at %d degrees after south chooses the way beside it, not held" % degrees)
 	_steer(Vector2.ZERO)
 	rig.free()
 
 func _test_wrap_boundary_holds(t: TestRunner) -> void:
 	var rig := _rig(t)
 	await _face(t, rig, 330.0)
-	await _face(t, rig, 340.0)
-	t.check(rig.pose(1.0).view == 7, "north-east holds through the zero degree wrap")
-	await _face(t, rig, 345.0)
+	await _face(t, rig, 350.0)
+	t.check(rig.pose(1.0).view == 15, "the last way holds through the zero degree wrap")
+	await _face(t, rig, 355.0)
 	t.check(rig.pose(1.0).view == 0, "east wins after crossing the wrapped boundary")
+	_steer(Vector2.ZERO)
+	rig.free()
+
+## **A turn passes every way between, in its order**, by 45, 90 and 180 degrees and to either side, and the stroller's
+## picture is the parent's own way in each: what she is drawn as goes one way on at a time.
+func _test_a_turn_passes_every_way_between_in_order(t: TestRunner) -> void:
+	var rig := _rig(t)
+	for degrees: float in [45.0, 90.0, 180.0, -45.0, -90.0]:
+		await _face(t, rig, 0.0)
+		var shown: Array[int] = [rig.pose(1.0).view]
+		var as_one := true
+		_steer(Vector2.from_angle(deg_to_rad(degrees)))
+		for _i in 20:
+			await _frames(t, 1)
+			var pose := rig.pose(1.0)
+			var way := SixteenDirection.WAYS[pose.view]
+			as_one = as_one and pose.parent_source.contains("_%s_" % way) \
+					and pose.pram_source.get_slice("_", 0).get_file() == way
+			if pose.view != shown[-1]:
+				shown.append(pose.view)
+		var in_order := shown.size() == int(absf(degrees) / 22.5) + 1
+		var step := posmod(shown[1] - shown[0], 16) if shown.size() > 1 else 0
+		in_order = in_order and (step == 1 or step == 15)
+		for i in range(1, shown.size()):
+			in_order = in_order and posmod(shown[i] - shown[i - 1], 16) == step
+		t.check(in_order, "a turn by %d degrees shows each way between in order (%s)" % [degrees, shown])
+		t.check(as_one, "and the stroller faces hers in every one of them")
 	_steer(Vector2.ZERO)
 	rig.free()
 
