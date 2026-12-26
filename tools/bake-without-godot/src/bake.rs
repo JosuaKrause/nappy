@@ -7,7 +7,9 @@
 //! sidecars and its `bake_manifest.json` are Godot's own and are not written.
 //!
 //! **Past Godot's pictures the ground's page holds those the old game puts together as it starts**
-//! (`composed.rs`), in rows under the rest, so that every other picture lies where Godot lays it.
+//! (`composed.rs`), in rows under the rest, so that every other picture lies where Godot lays it. Beside
+//! the table it writes `roof_outlines.json`, the record the old game traces from the pixels of what
+//! stands on a roof (`outlines.rs`), and `pictures.txt`, the compact table the new game reads (`table.rs`).
 
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
@@ -18,9 +20,10 @@ use serde_json::{Map, Value, json};
 
 use crate::composed::{self, Composed};
 use crate::membership::{self, Group};
+use crate::outlines;
 use crate::pack::{self, Layout, MAX_ATLAS_SIDE, Rect, Size};
 use crate::picture::{Picture, write_png};
-use crate::{shadow, svg};
+use crate::{shadow, svg, table};
 
 /// The empty border a cut picture keeps, where its canvas has one.
 const CUT_BORDER: i32 = 1;
@@ -30,6 +33,10 @@ const MOST_COLORS: usize = 255;
 const COLOR_ROWS: i32 = 4;
 /// The table of where each picture lies.
 const TABLE: &str = "regions.json";
+/// The outlines of what stands on a roof; an empty record where no page holds the buildings.
+const OUTLINES: &str = "roof_outlines.json";
+/// What the new game reads of the table.
+const PICTURES: &str = "pictures.txt";
 
 /// What a bake did, for the one line the program prints.
 pub struct Done {
@@ -62,7 +69,7 @@ pub fn bake(root: &Path, into: &Path, svg_mode: bool) -> Result<Done, String> {
     let files: Vec<String> = groups
         .keys()
         .map(|name| format!("{name}.png"))
-        .chain([TABLE.to_owned()])
+        .chain([OUTLINES, PICTURES, TABLE].map(str::to_owned))
         .collect();
 
     let done = make(root, &groups, into, svg_mode).and_then(|done| {
@@ -114,8 +121,9 @@ fn make(
 ) -> Result<Done, String> {
     let mut regions = Map::new();
     let mut pages = BTreeMap::new();
+    let mut traced = Map::new();
     for (name, group) in groups {
-        let (page, count) = bake_group(root, name, group, svg_mode, &mut regions)?;
+        let (page, count) = bake_group(root, name, group, svg_mode, &mut regions, &mut traced)?;
         write_png(
             &beside(into, &format!("{name}.png")),
             page.width,
@@ -136,9 +144,17 @@ fn make(
         regions: regions.len(),
         pages: pages.len(),
     };
-    let table = beside(into, TABLE);
-    fs::write(&table, regions_json(svg_mode, pages, regions))
-        .map_err(|e| format!("could not write {}: {e}", table.display()))?;
+    let write = |file: &str, text: String| {
+        let path = beside(into, file);
+        fs::write(&path, text).map_err(|e| format!("could not write {}: {e}", path.display()))
+    };
+    write(
+        OUTLINES,
+        format!("{}\n", json!({ "roof_outlines": traced })),
+    )?;
+    let sheets: Vec<&str> = pages.keys().map(String::as_str).collect();
+    write(PICTURES, table::compact(&sheets, &regions)?)?;
+    write(TABLE, regions_json(svg_mode, pages, regions))?;
     Ok(done)
 }
 
@@ -278,6 +294,7 @@ fn bake_group(
     group: &Group,
     svg_mode: bool,
     regions: &mut Map<String, Value>,
+    traced: &mut Map<String, Value>,
 ) -> Result<(Page, usize), String> {
     let mut names = Vec::new();
     let mut labels = Vec::new();
@@ -303,15 +320,18 @@ fn bake_group(
         })
         .collect();
     let layout = lay_out(name, &cuts, &labels)?;
+    let by_name = |wanted: &str| {
+        let index = names.iter().position(|region| region == wanted)?;
+        pictures.get(index)
+    };
     let composed = if name == composed::GROUP {
-        let by_name = |wanted: &str| {
-            let index = names.iter().position(|region| region == wanted)?;
-            pictures.get(index)
-        };
         composed::make(root, by_name, svg_mode)?
     } else {
         Composed::default()
     };
+    if name == outlines::GROUP {
+        traced.extend(outlines::record(by_name)?);
+    }
     // What is composed stands under the group's own pictures, so that those lie as Godot lays them.
     let made_cuts: Vec<Rect> = composed.pictures.iter().map(|(_, p)| whole(p)).collect();
     let made_labels: Vec<String> = composed

@@ -1,9 +1,11 @@
 use super::*;
-use base::Vec2;
-use paint::Pictures;
+use base::{Cell, CellRect};
+use paint::{Pictures, SheetId};
 
-const TABLE: &str = "sheet crowd
-sheet ground
+const TABLE: &str = "pictures 1
+2 3
+crowd 1
+ground 0
 crowd_colors 0 5 6 4 1
 tiles/grass 1 2 3 32 30
 tree/plane 1 40 2 20 25 3 4 32 48
@@ -40,24 +42,10 @@ fn one_that_is_whole_on_its_sheet_is_as_large_as_that() {
 }
 
 #[test]
-fn a_sheet_with_a_picture_of_colors_is_by_number() {
-    let (table, ..) = of(TABLE).expect("a table");
-    let is_by_number = |name| {
-        table
-            .region(table.find(name).expect("it is there"))
-            .is_by_number
-    };
-    assert!(is_by_number("crowd_colors") && !is_by_number("tiles/grass"));
-}
-
-#[test]
-fn a_table_that_is_not_whole_or_not_in_order_is_refused() {
-    let grass = "tiles/grass 1 2 3 32 30";
+fn a_file_of_which_a_part_is_missing_or_wrong_is_refused() {
     for (what, by) in [
-        (grass, "tiles/grass 1 2 3 32"),
-        (grass, "tiles/grass 2 2 3 32 30"),
-        (grass, "tiles/grass 1 2 3 32 wide"),
-        (grass, "a_tile 1 2 3 32 30"),
+        ("pictures 1", "pictures 2"),
+        ("tiles/grass 1 2 3 32 30\n", ""),
         ("rest\n", ""),
         ("\"figures\":{}", "\"figures\":1"),
     ] {

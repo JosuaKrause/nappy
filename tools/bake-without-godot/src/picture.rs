@@ -4,7 +4,8 @@
 //! `fix_alpha_edges()`, `get_used_rect()`, `blit_rect()` (a plain copy, no blending) and the PNG
 //! writer. They are copied from what Godot does, so that a picture that is already a PNG comes out
 //! of the bake pixel for pixel as Godot lays it. So are `blend_rect()` and `get_pixel()` with
-//! `set_pixel()`, which the pictures the old game puts together are made with (`composed.rs`).
+//! `set_pixel()`, which the pictures the old game puts together are made with (`composed.rs`). The
+//! engine's notice stands in `LICENSE-godot.txt` beside the crate.
 
 use std::fs::File;
 use std::io::{BufWriter, Cursor};

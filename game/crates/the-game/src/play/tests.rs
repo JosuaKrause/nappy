@@ -35,7 +35,8 @@ fn table() -> String {
         .collect();
     lines.sort();
     format!(
-        "sheet all\n{}\nrest\n{{\"pictures\":{{}},\"figures\":{{}}}}\n",
+        "pictures 1\n1 {}\nall 0\n{}\nrest\n{{\"pictures\":{{}},\"figures\":{{}}}}\n",
+        lines.len(),
         lines.join("\n")
     )
 }

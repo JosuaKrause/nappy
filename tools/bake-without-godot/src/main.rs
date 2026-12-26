@@ -7,9 +7,10 @@ use std::time::Instant;
 const USAGE: &str = "\
 usage: bake-without-godot [--help|-h] [--svg] [--root DIR] --into DIR
 
-Bakes every page of DIR/assets/atlases/membership.json without Godot: one PNG a group and
-regions.json, into the folder named by --into. tools/bake-atlases.sh --without-godot is the
-way in, and builds this program first.
+Bakes every page of DIR/assets/atlases/membership.json without Godot: one PNG a group,
+regions.json, pictures.txt (the compact table the new game reads) and roof_outlines.json, into the
+folder named by --into. tools/bake-atlases.sh --without-godot is the way in, and builds this
+program first.
 
   --into DIR  the folder the pages go to; it is made when it is missing
   --root DIR  the repository to read (default: the current folder)

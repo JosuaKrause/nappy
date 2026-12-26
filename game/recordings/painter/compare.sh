@@ -9,7 +9,8 @@
 # two graphics cards draw no two pictures alike; --card draws both by the graphics card, as a player sees them (under WSL
 # with GALLIUM_DRIVER=d3d12 for the old game).
 #
-# It needs a screen for Godot (DISPLAY), the sheets baked, node, and three programs, each named by a variable or found:
+# It needs a screen for Godot (DISPLAY), the old game's sheets baked, node, and three programs, each named by a variable
+# or found. The painter draws from the new game's sheets, which it has baked without Godot first.
 #
 #   GODOT          the old game's engine, `godot` by default
 #   CHROME         a Chrome, `google-chrome` by default; CHROME_PROFILE a folder of its own for it, in its own spelling
@@ -20,7 +21,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
-usage() { sed -n '2,21s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,22s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 card=""
 if [[ "${1:-}" == --card ]]; then card=--card; shift; fi
 case "${1:-}" in
@@ -39,6 +40,7 @@ bindgen="${WASM_BINDGEN:-wasm-bindgen}"
 if ! command -v "$bindgen" > /dev/null; then echo "compare.sh: no wasm-bindgen; --help says how it is installed" >&2; exit 1; fi
 
 mkdir -p "$1/old/buttons" "$1/new" "$1/built"
+"$root/tools/bake-atlases.sh" --without-godot
 folder="$(cd "$1" && pwd)"
 (cd "$root/tools/painter-page" && PATH="$(dirname "$rust"):$PATH" \
     cargo build --release --locked --target wasm32-unknown-unknown --target-dir "$folder/target")

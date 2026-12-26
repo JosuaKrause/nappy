@@ -32,6 +32,8 @@ version = "0.1.0"
 dependencies = [
  "base",
  "log",
+ "paint",
+ "painter",
  "png",
  "resvg",
  "rows",
@@ -92,6 +94,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f1a05365e3b1c6d1650318537c7460c6923f1abdd272ad6842baa2b509957a06"
 dependencies = [
  "num-traits",
+]
+
+[[package]]
+name = "facts"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "rows",
 ]
 
 [[package]]
@@ -251,6 +261,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "paint"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "facts",
+ "rows",
+]
+
+[[package]]
+name = "painter"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "facts",
+ "paint",
+ "ports",
+ "rows",
+]
+
+[[package]]
 name = "pico-args"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -276,6 +306,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "50596ddc09eb5ad5f75cacd40209568e66df71baf86e1499a0e99c4cff12a5a6"
 dependencies = [
  "arrayvec",
+]
+
+[[package]]
+name = "ports"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "facts",
+ "rows",
 ]
 
 [[package]]

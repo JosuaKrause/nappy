@@ -9,13 +9,10 @@ what is on them.
 
 - `sheets/<name>.webp`: each sheet without loss in about two thirds of its bytes, the colors under what
   is wholly clear included, since the card mixes them in at an edge;
-- `pictures.txt`, the table: a line `sheet <name>` for each sheet in the order of their numbers, then
-  one for each picture in the order of the names, `<name> <sheet's number> <x> <y> <wide> <high>`.
-  Where the picture was drawn larger than what of it is on the sheet, four numbers more say where that
-  lies on it and how large it was. Last a line `rest` and under it, as one record, what else
-  `picture_sizes.json` has, the boxes of the modelled figures, and the outlines of what stands on
-  roofs. It says all that `regions.json` and `picture_sizes.json` say, and is
-  read in a tenth of the time.
+- `pictures.txt`: the bake's own table of that name (`tools/bake-without-godot/src/table.rs` says its
+  form), then a line `rest` and under it, as one record, what else `picture_sizes.json` has: the boxes
+  of the modelled figures and the outlines of what stands on roofs. The sizes themselves are left out,
+  since the table has them.
 
 It has `index.html` ask for the table at once, beside the program, since the program asks for it only
 when it runs.
@@ -41,7 +38,6 @@ ROOT = Path(__file__).resolve().parent.parent
 BAKED = ROOT / "build" / "bake-without-godot"
 PACKED = ROOT / "build" / "page-sheets"
 SIZES = ROOT / "game" / "crates" / "rows" / "data" / "picture_sizes.json"
-ROOFS = ROOT / "game" / "crates" / "houses" / "tests" / "old_game" / "answers" / "outlines.txt"
 # What of the packing changes a packed file, so that another way of packing finds none of the old ones.
 WAY = "lossless-exact-q100-m6"
 
@@ -61,36 +57,10 @@ def pack(sheet: Path) -> tuple[str, Path]:
     return sheet.stem, packed
 
 
-def roof_outlines() -> dict[str, list[list[int]]]:
-    """The outline of each thing that stands on a roof, whose shade is made of it.
-
-    The bake does not trace them, so they are the engine's own answer, asked by
-    `game/recordings/houses/ask.sh`; a bake that does puts its own beside the pictures' sizes and is
-    taken instead."""
-    outlines = {}
-    for line in ROOFS.read_text().splitlines():
-        if line.startswith("outline "):
-            _, name, _, all_of_it = line.split(" ")
-            outlines[name] = [[int(number) for number in one.split(",")] for one in all_of_it.split(";")]
-    return outlines
-
-
-def table(regions: dict[str, Any], sizes: dict[str, Any]) -> str:
-    """The table's text, from the bake's own two files."""
-    sheets = list(regions["pages"])
-    numbers = {name: number for number, name in enumerate(sheets)}
-    lines = [f"sheet {name}" for name in sheets]
-    for name, picture in sorted(regions["regions"].items(), key=lambda one: one[0].encode()):
-        words = [name, numbers[picture["group"]], *picture["rect"]]
-        at, size = picture.get("at", [0, 0]), picture["size"]
-        if at != [0, 0] or size != picture["rect"][2:]:
-            words += [*at, *size]
-        if " " in name or not all(isinstance(word, int) for word in words[1:]):
-            raise ValueError(f"the picture {name} does not fit on a line")
-        lines.append(" ".join(map(str, words)))
-    rest = {"roof_outlines": roof_outlines(), **{name: of for name, of in sizes.items() if name != "pictures"}}
-    lines += ["rest", json.dumps({"pictures": {}, **rest}, separators=(",", ":"))]
-    return "\n".join(lines) + "\n"
+def with_the_rest(table: str, sizes: dict[str, Any]) -> str:
+    """The bake's table, and under it what else is known of the pictures."""
+    rest = {**sizes, "pictures": {}}
+    return f"{table}rest\n{json.dumps(rest, separators=(',', ':'))}\n"
 
 
 def ask_ahead(index: Path) -> None:
@@ -114,7 +84,8 @@ def main() -> int:
         print("page-files.py: the sheets are not baked: tools/bake-atlases.sh --without-godot", file=sys.stderr)
         return 1
     regions = json.loads((BAKED / "regions.json").read_text())
-    (into / "pictures.txt").write_text(table(regions, json.loads(SIZES.read_text())))
+    baked = (BAKED / "pictures.txt").read_text()
+    (into / "pictures.txt").write_text(with_the_rest(baked, json.loads(SIZES.read_text())))
     ask_ahead(into / "index.html")
     (into / "sheets").mkdir(exist_ok=True)
     PACKED.mkdir(parents=True, exist_ok=True)

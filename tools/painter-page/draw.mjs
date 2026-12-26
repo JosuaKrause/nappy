@@ -8,6 +8,7 @@ import { join } from 'node:path';
 
 const USAGE = `usage: draw.mjs [--card] BUILT ROOT OUT CHROME [PROFILE]
 BUILT holds what wasm-bindgen wrote, ROOT is the checkout, OUT gets N.png, buttons/N.png and told.txt. PROFILE is a folder of Chrome's own.
+The sheets and their table are those of tools/bake-atlases.sh --without-godot in ROOT.
 The pictures are drawn by software, or with --card by the graphics card. compare.sh calls it.`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(USAGE); process.exit(0); }
@@ -23,14 +24,14 @@ const bitmap = async path => createImageBitmap(await (await fetch(path)).blob(),
 try {
   await init();
   const canvas = document.querySelector('canvas');
-  const table = await text('/root/assets/atlases/baked/regions.json');
+  const table = await text('/root/build/bake-without-godot/pictures.txt');
   const before = performance.now();
   read_table(table);
   await tell('the table read: ' + (performance.now() - before).toFixed(0) + ' ms');
   const begun = performance.now();
   const page = new Page(canvas, table, await text('/root/game/recordings/painter/scenes.json'), await text('/root/game/recordings/controls/buttons.json'));
   await tell('the table read again and the programs made: ' + (performance.now() - begun).toFixed(0) + ' ms');
-  for (let n = 0, name; (name = page.sheet(n)) !== undefined; n++) page.add_sheet(n, await bitmap('/root/assets/atlases/baked/' + name + '.png'));
+  for (let n = 0, name; (name = page.sheet(n)) !== undefined; n++) page.add_sheet(n, await bitmap('/root/build/bake-without-godot/' + name + '.png'));
   page.add_noise(await bitmap('/root/assets/shaders/harbor_noise.png'));
   const gl = canvas.getContext('webgl2');
   for (let n = 0, told; (told = page.draw(n)) !== undefined; n++) {
