@@ -229,8 +229,14 @@ impl BabyNow {
 /// What would go out of the meter if `income` came in, a second, one entry for each `step` seconds. It keeps the old
 /// order of adding, since a caret's height is compared. The old `Baby.decay_taken_over()`.
 pub fn decay_taken_over(baby: &BabyNow, income: &[f64], step: f64) -> f64 {
-    let _ = (baby, income, step);
-    todo!()
+    let goes_out = baby.decay_rate * step;
+    let (mut bar, mut taken) = (baby.excitement, 0.0);
+    for rate in income {
+        let arriving = (rate + baby.incoming_from_herself) * step;
+        taken += base::floats::minf(goes_out, bar + arriving);
+        bar = base::floats::clampf(bar + arriving - goes_out, 0.0, base::tuning::METER_MAX);
+    }
+    taken
 }
 
 /// She as her look draws her, beside [`HerNow`]. `her` makes it once a step; `figures` draws from it.
@@ -314,8 +320,39 @@ impl GroundForTheBaby {
     /// on has ([`base::tuning::sleepiness_calm_multiplier`]). Replaces `City.decay_multiplier()` and
     /// `City.sleepiness_multiplier()`.
     pub fn of_the_city(city: CityNow<'_>, at: Vec2, carries_the_package: bool) -> Self {
-        let _ = (city, at, carries_the_package);
-        todo!()
+        let kind = city.tile_type_at_world(at);
+        let is_calm = facts::map::tiles::Tile::is_calm(kind);
+        let quiets = if is_calm {
+            Self::QUIETS_ON_CALM_GROUND
+        } else if facts::map::tiles::Tile::is_alley(kind) {
+            Self::QUIETS_IN_AN_ALLEY
+        } else {
+            let tile = city.world_to_tile(at);
+            let streets = [true, false].map(|vertical| city.map.street_kind_at(vertical, tile));
+            if streets.contains(&base::StreetKind::Pedestrian) {
+                Self::QUIETS_IN_A_PRECINCT
+            } else if streets.contains(&base::StreetKind::Main) {
+                Self::QUIETS_BY_THE_MAIN_ROAD
+            } else {
+                1.0
+            }
+        };
+        let package = if carries_the_package {
+            Self::QUIETS_WITH_THE_PACKAGE
+        } else {
+            1.0
+        };
+        let lulls = if is_calm {
+            let block = city.map.lot_holding(at);
+            base::tuning::sleepiness_calm_multiplier(city.map.calm_lot_blocks(block))
+        } else {
+            1.0
+        };
+        Self {
+            quiets: quiets * package,
+            lulls,
+            is_an_alley: city.is_alley(at),
+        }
     }
 }
 
@@ -342,8 +379,13 @@ impl HerFigure {
     /// The way it is drawn in for somebody turned to `facing`, with the one it was drawn in, `None` for one put down anew:
     /// of eight or of sixteen, and kept until she has turned well past it.
     pub fn way_after(self, last: Option<u8>, facing: Vec2) -> u8 {
-        let _ = (self, last, facing);
-        todo!()
+        let way = match (self.is_carrying, last) {
+            (false, None) => base::sixteen_direction::nearest(facing),
+            (false, Some(last)) => base::sixteen_direction::update(i64::from(last), facing),
+            (true, None) => base::eight_direction::nearest(facing),
+            (true, Some(last)) => base::eight_direction::update(i64::from(last), facing, 0.0),
+        };
+        way as u8
     }
 }
 
