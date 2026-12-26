@@ -8,7 +8,7 @@ extends HintWatcher
 ## **The arrow points the next step of her way home on foot from where she stands** (`WayHome`), the slim one, or
 ## the U-turn one where that step lies behind the way she faces (`ThoughtWay.going()`). An arrow is true or it is not
 ## there (inbox #1830 in jolly-llama): the standing cloud takes the step anew each tick, so the arrow turns with the
-## way. The symbol stands alone only where no way home exists, and for the fraction of a second a way that has just
+## way. The symbol stands alone only where no way home exists, and for the moment a way that has just
 ## been shut takes to be worked out anew. A step that is still true is kept, so the arrow of an
 ## open park does not flicker between two ways equally short. **The arrow says what to do from where she faces now**:
 ## the U-turn while the step lies behind her, the slim one once she has turned to it, each with the hold of

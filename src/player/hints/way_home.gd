@@ -33,7 +33,7 @@ extends RefCounted
 ## still open is asked of the day each time anything has come or gone, so **no answer rests on ground that is shut by
 ## then**. Only a question finds it out, and one is asked while the thought is due or stands, so while she walks: **all of
 ## that work is taken a share a tick** (`carry_on()`), and there is no step from a place whose walk was shut until it is
-## done, a fraction of a second; where a street has only opened the old walk answers until then.
+## done, about a second at most; where a street has only opened the old walk answers until then.
 
 ## How many tiles of a sweep made anew are walked on from in a tick: the share the red arrow's sweep takes
 ## (`ResistanceDirector.ARROW_SWEEP_TILES_PER_TICK`), a small part of a frame.
