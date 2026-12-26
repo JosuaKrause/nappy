@@ -149,6 +149,14 @@ func _ask_the_rows() -> void:
 		var lesson := _rows.lesson_of(row)
 		if lesson != row:
 			made["lesson:%s" % row.id()] = lesson
+	for day: int in [8, 10]:
+		var spec := DaySpec.for_day(day)
+		made["on foot on %d" % day] = _rows.on_foot_on(spec)
+		for vehicle in _rows.all():
+			for level: int in [0, EventCatalogue.heat_levels()]:
+				var sent := _rows.heated(vehicle, level)
+				if sent.investigates() or sent.takes_a_passer_by_by() != null:
+					made["out of %s at %d on %d" % [vehicle.id(), level, day]] = _rows.man_out_of(sent, spec)
 	_table("the rows", made, true)
 	var timing := EventCatalogue.shipped_charger_timing()
 	for level in range(1, EventCatalogue.heat_levels() + 1):

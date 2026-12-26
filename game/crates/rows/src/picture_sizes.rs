@@ -312,3 +312,6 @@ fn figure_boxes(entry: &Json) -> Option<FigureBoxes> {
         shadow: Rect::new(dark_x, dark_y, dark_wide, dark_high),
     })
 }
+
+#[cfg(test)]
+mod tests;

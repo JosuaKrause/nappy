@@ -168,3 +168,6 @@ fn person(named: &str, middle: Vec2, shown_in_a_round: &[i64], begins: i64) -> P
         begins,
     )
 }
+
+#[cfg(test)]
+mod tests;

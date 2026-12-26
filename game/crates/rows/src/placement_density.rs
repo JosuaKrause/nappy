@@ -69,3 +69,6 @@ pub fn moments_on(day: i64) -> i64 {
 fn act_of(day: i64) -> usize {
     usize::try_from(tuning::act_for_day(day) - 1).expect("the acts are counted from 1")
 }
+
+#[cfg(test)]
+mod tests;
