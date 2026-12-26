@@ -228,3 +228,8 @@ impl Shades for HousesShade {
 fn patch_of(tile: Cell) -> Cell {
     Cell::new(tile.x.div_euclid(PATCH), tile.y.div_euclid(PATCH))
 }
+
+#[cfg(test)]
+mod old_game;
+#[cfg(test)]
+mod tests;

@@ -12,6 +12,9 @@ classes, and change nothing of it.
   ([rows/README.md](rows/README.md)).
 - **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
   ([facts/README.md](facts/README.md)).
+- **`houses/`** has every house of three made cities drawn into a list on four days, and asks for the rooms that run, the
+  shade on roofs and ground, and the outlines of what stands on a roof. Its small set stands in
+  `crates/houses/tests/old_game/answers/` and is read by the tests of `houses` and of `shadows`.
 
 **A question is written twice**, in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
 both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the
