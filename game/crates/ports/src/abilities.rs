@@ -1,7 +1,6 @@
 //! An event is a core and its abilities, in separate fields, so that an ability is lent the core while it runs.
 //!
-//! `an-event` owns the core and implements [`EventCore`]; `events-that-chase` and `events-that-drive-or-leave` own the
-//! abilities and implement [`Ability`]; the root's kit reads a row and puts the abilities in, in the old order. An
+//! `an-event` owns the core and implements [`EventCore`], and its abilities, which implement [`Ability`]; the root's kit reads a row and puts the abilities in, in the old order. An
 //! ability that needs another asks the core for what the other would do ([`EventCore::begin`]), so no ability names one.
 //!
 //! **What an event asks of its abilities in its step**, in this order (`EventInstance.step()` and `_tick()`):

@@ -97,7 +97,7 @@ pub struct HerCrossing {
 }
 
 /// Follows her along the curbs, once a step, and says which crosswalks are hers: the one answer for the crowd's cars and
-/// the events'. `crowd-keeper` keeps it and lets it follow her in the crowd's step before the cars are told of her, so
+/// the events'. `crowd` keeps it and lets it follow her in the crowd's step before the cars are told of her, so
 /// the events' cars, which step earlier, read the one of the step before. Replaces `src/world/crosswalk_wish.gd`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct CrosswalkWish {

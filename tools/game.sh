@@ -5,7 +5,7 @@
 #
 #   tools/game.sh check            # what has to hold before a part is handed in
 #   tools/game.sh check walkers    # the same for one crate
-#   tools/game.sh test walkers     # its tests alone
+#   tools/game.sh test crowd     # its tests alone
 #
 # **Everything downloaded is pinned.** The installer (rustup-init) is held to a checksum per machine,
 # and Rust's own list of the version's files to another; that list names a checksum for every file, which
@@ -50,7 +50,7 @@ The first use installs Rust into NAPPY_RUST_TOOLS (default: nappy-rust in XDG_CA
 bounds how many compilers run side by side.
 
   tools/game.sh check
-  tools/game.sh test walkers
+  tools/game.sh test crowd
 USAGE
 }
 

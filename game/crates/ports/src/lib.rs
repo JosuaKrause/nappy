@@ -27,7 +27,7 @@
 //! | Maker | Makes | Held and stepped by |
 //! |---|---|---|
 //! | [`MakesEvents`] | a [`LiveEvent`], of a core and its [`Ability`]s | the event manager |
-//! | [`MakesBodies`] | a [`CrowdBody`], of a body and its [`LaneKind`] | the crowd's keeper |
+//! | [`MakesBodies`] | a [`CrowdBody`], of a body and what makes it a walker or a car | the crowd's keeper |
 //! | [`MakesTheRules`], [`MakesTheDraw`], [`MakesBags`] | the judging and the drawing of a day | the root, who lends them |
 //!
 //! The order in which all of it happens is [`CITY_STEP`]; what of it is compared with the old game is

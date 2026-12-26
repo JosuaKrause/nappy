@@ -28,8 +28,8 @@ the Godot game reads none of it: `.gdignore` keeps Godot out.
 
 ```sh
 tools/game.sh check            # format, names, clippy, all tests
-tools/game.sh check walkers    # the same for one crate
-tools/game.sh test walkers     # its tests alone
+tools/game.sh check crowd      # the same for one crate
+tools/game.sh test crowd       # its tests alone
 ```
 
 It installs the pinned Rust on first use, outside the repository. What it holds a crate to:

@@ -1,20 +1,21 @@
 # Which part of the new game answers for which script of the old one: the script's class (its file's name where it has
-# none), then the crate. Every script of src/ stands here once. tools/game_contracts.py reads it.
-AskedAgain	an-event
-ChargeRecord	an-event
-EventBehaviour	an-event
-EventBehaviours	an-event
-EventBody	an-event
-EventBump	an-event
-EventExcitement	an-event
-EventHold	an-event
-EventInstance	an-event
-EventNoticeRun	an-event
-EventSeenWarning	an-event
-EventSetOffRun	an-event
-EventSurroundings	an-event
-EventTrail	an-event
-EventUnreachable	an-event
+# none), then the crate, and for a crate cut into modules the module. Every script of src/ stands here once.
+# tools/game_contracts.py reads it.
+AskedAgain	an-event	the_event
+ChargeRecord	an-event	the_event
+EventBehaviour	an-event	the_event
+EventBehaviours	an-event	the_event
+EventBody	an-event	the_event
+EventBump	an-event	the_event
+EventExcitement	an-event	the_event
+EventHold	an-event	the_event
+EventInstance	an-event	the_event
+EventNoticeRun	an-event	the_event
+EventSeenWarning	an-event	the_event
+EventSetOffRun	an-event	the_event
+EventSurroundings	an-event	the_event
+EventTrail	an-event	the_event
+EventUnreachable	an-event	the_event
 GroundLayers	atlas-and-ground
 GroundPaving	atlas-and-ground
 GroundPieces	atlas-and-ground
@@ -60,16 +61,16 @@ VehicleFootprint	base
 VehicleThere	base
 VehicleTouch	base
 WheelBob	base
-CarEntryHold	cars
-CarFreeStart	cars
-CarOverALine	cars
-CarStrategy	cars
-CarStrike	cars
-CarTurn	cars
-GapInTheTraffic	cars
-LongTurn	cars
-PeopleOnTheRoad	cars
-TrafficIndex	cars
+CarEntryHold	crowd	cars
+CarFreeStart	crowd	cars
+CarOverALine	crowd	cars
+CarStrategy	crowd	cars
+CarStrike	crowd	cars
+CarTurn	crowd	cars
+GapInTheTraffic	crowd	cars
+LongTurn	crowd	cars
+PeopleOnTheRoad	crowd	cars
+TrafficIndex	crowd	cars
 GarbageSacks	city-dressing
 Graffiti	city-dressing
 GraffitiLook	city-dressing
@@ -99,13 +100,13 @@ SoftArrival	controls
 TouchControls	controls
 TouchInput	controls
 WebDisplay	controls
-Crowd	crowd-keeper
-CrowdAgent	crowd-keeper
-CrowdExcitement	crowd-keeper
-CrowdPockets	crowd-keeper
-CrowdSources	crowd-keeper
-StreetsComingIn	crowd-keeper
-StrollerFocus	crowd-keeper
+Crowd	crowd	keeper
+CrowdAgent	crowd	keeper
+CrowdExcitement	crowd	keeper
+CrowdPockets	crowd	keeper
+CrowdSources	crowd	keeper
+StreetsComingIn	crowd	keeper
+StrollerFocus	crowd	keeper
 DayLocations	dawn-draws
 DayReach	dawn-draws
 DayUnits	dawn-draws
@@ -176,32 +177,32 @@ InteriorMap	escape-building
 InteriorMapPlan	escape-building
 InteriorScene	escape-building
 InteriorTileSet	escape-building
-EncounterWatch	events-sent-to-her
-EventDirector	events-sent-to-her
-EventsAhead	events-sent-to-her
-NearbyPlans	events-sent-to-her
-PendingWarning	events-sent-to-her
-PlansWithinReach	events-sent-to-her
-RoadToAStop	events-sent-to-her
-SetOffWatch	events-sent-to-her
-SitedGround	events-sent-to-her
-SitingMaker	events-sent-to-her
-WalkEvents	events-sent-to-her
-WalkSiting	events-sent-to-her
-EventBarrierPost	events-that-chase
-EventFlock	events-that-chase
-EventGrab	events-that-chase
-EventInvestigation	events-that-chase
-EventOfficer	events-that-chase
-EventPursuit	events-that-chase
-RoadblockFarGuard	events-that-chase
-EventCarBerth	events-that-drive-or-leave
-EventCarDriving	events-that-drive-or-leave
-EventDeparture	events-that-drive-or-leave
-EventDoorQueue	events-that-drive-or-leave
-EventRouteWalk	events-that-drive-or-leave
-TrailingBack	events-that-drive-or-leave
-WayOn	events-that-drive-or-leave
+EncounterWatch	the-event-manager	sent_to_her
+EventDirector	the-event-manager	sent_to_her
+EventsAhead	the-event-manager	sent_to_her
+NearbyPlans	the-event-manager	sent_to_her
+PendingWarning	the-event-manager	sent_to_her
+PlansWithinReach	the-event-manager	sent_to_her
+RoadToAStop	the-event-manager	sent_to_her
+SetOffWatch	the-event-manager	sent_to_her
+SitedGround	the-event-manager	sent_to_her
+SitingMaker	the-event-manager	sent_to_her
+WalkEvents	the-event-manager	sent_to_her
+WalkSiting	the-event-manager	sent_to_her
+EventBarrierPost	an-event	that_chase
+EventFlock	an-event	that_chase
+EventGrab	an-event	that_chase
+EventInvestigation	an-event	that_chase
+EventOfficer	an-event	that_chase
+EventPursuit	an-event	that_chase
+RoadblockFarGuard	an-event	that_chase
+EventCarBerth	an-event	that_drive_or_leave
+EventCarDriving	an-event	that_drive_or_leave
+EventDeparture	an-event	that_drive_or_leave
+EventDoorQueue	an-event	that_drive_or_leave
+EventRouteWalk	an-event	that_drive_or_leave
+TrailingBack	an-event	that_drive_or_leave
+WayOn	an-event	that_drive_or_leave
 AttemptSpendState	facts
 BlockLayout	facts
 BlockPlan	facts
@@ -348,35 +349,35 @@ LampShine	houses
 PublicFront	houses
 RoofSilhouettes	houses
 RoomRunner	houses
-ChargingDogLook	looks-of-people-and-animals
-DogLook	looks-of-people-and-animals
-DogWalkerLook	looks-of-people-and-animals
-EventLook	looks-of-people-and-animals
-FigureLook	looks-of-people-and-animals
-FlockLook	looks-of-people-and-animals
-HeldPasserByLook	looks-of-people-and-animals
-LeafBlowerLook	looks-of-people-and-animals
-Leash	looks-of-people-and-animals
-LooseDogLook	looks-of-people-and-animals
-PursuerLook	looks-of-people-and-animals
-RankLook	looks-of-people-and-animals
-Rant	looks-of-people-and-animals
-RatLook	looks-of-people-and-animals
-SpreadLook	looks-of-people-and-animals
-SteamLook	looks-of-people-and-animals
-ThoughtPicture	looks-of-people-and-animals
-VehicleLamps	looks-of-people-and-animals
-BoomLook	looks-of-vehicles-and-barriers
-BuildingFire	looks-of-vehicles-and-barriers
-CheckpointLook	looks-of-vehicles-and-barriers
-CrashLook	looks-of-vehicles-and-barriers
-EventVehicleLook	looks-of-vehicles-and-barriers
-FireLook	looks-of-vehicles-and-barriers
-ModelledVehicle	looks-of-vehicles-and-barriers
-RoadblockLook	looks-of-vehicles-and-barriers
-SidewalkFillingLook	looks-of-vehicles-and-barriers
-StreetLoopLook	looks-of-vehicles-and-barriers
-VanCrewClock	looks-of-vehicles-and-barriers
+ChargingDogLook	event-looks	people_and_animals
+DogLook	event-looks	people_and_animals
+DogWalkerLook	event-looks	people_and_animals
+EventLook	event-looks	people_and_animals
+FigureLook	event-looks	people_and_animals
+FlockLook	event-looks	people_and_animals
+HeldPasserByLook	event-looks	people_and_animals
+LeafBlowerLook	event-looks	people_and_animals
+Leash	event-looks	people_and_animals
+LooseDogLook	event-looks	people_and_animals
+PursuerLook	event-looks	people_and_animals
+RankLook	event-looks	people_and_animals
+Rant	event-looks	people_and_animals
+RatLook	event-looks	people_and_animals
+SpreadLook	event-looks	people_and_animals
+SteamLook	event-looks	people_and_animals
+ThoughtPicture	event-looks	people_and_animals
+VehicleLamps	event-looks	people_and_animals
+BoomLook	event-looks	vehicles_and_barriers
+BuildingFire	event-looks	vehicles_and_barriers
+CheckpointLook	event-looks	vehicles_and_barriers
+CrashLook	event-looks	vehicles_and_barriers
+EventVehicleLook	event-looks	vehicles_and_barriers
+FireLook	event-looks	vehicles_and_barriers
+ModelledVehicle	event-looks	vehicles_and_barriers
+RoadblockLook	event-looks	vehicles_and_barriers
+SidewalkFillingLook	event-looks	vehicles_and_barriers
+StreetLoopLook	event-looks	vehicles_and_barriers
+VanCrewClock	event-looks	vehicles_and_barriers
 AtlasLibrary	paint
 AtlasTable	paint
 DrawLayer	paint
@@ -610,17 +611,17 @@ KeptWalkField	the-cordon
 ParkCordon	the-cordon
 ParkCordonGround	the-cordon
 ParkLeaver	the-cordon
-Blackout	the-event-manager
-CheckpointController	the-event-manager
-DayPlanner	the-event-manager
-EventManager	the-event-manager
-EventSources	the-event-manager
-EventSpawner	the-event-manager
-EventStreaming	the-event-manager
-EventWorld	the-event-manager
-PosterWalls	the-event-manager
-ShotEvents	the-event-manager
-StreetLamps	the-event-manager
+Blackout	the-event-manager	manager
+CheckpointController	the-event-manager	manager
+DayPlanner	the-event-manager	manager
+EventManager	the-event-manager	manager
+EventSources	the-event-manager	manager
+EventSpawner	the-event-manager	manager
+EventStreaming	the-event-manager	manager
+EventWorld	the-event-manager	manager
+PosterWalls	the-event-manager	manager
+ShotEvents	the-event-manager	manager
+StreetLamps	the-event-manager	manager
 SimulationBuilder	the-game
 main	the-game
 RunSession	the-run-log
@@ -629,20 +630,20 @@ TelemetryLog	the-run-log
 TelemetryMap	the-run-log
 TelemetryObserver	the-run-log
 TelemetryPage	the-run-log
-ClearGround	walkers
-CrowdField	walkers
-CurbGround	walkers
-CurbPlaces	walkers
-HeldGround	walkers
-LaneMover	walkers
-LanePlaces	walkers
-LanePlan	walkers
-LaneRun	walkers
-LaneStrategy	walkers
-WaitAtTheCurb	walkers
-WalkOver	walkers
-WalkerDoorHold	walkers
-WalkerStrategy	walkers
+ClearGround	crowd	walkers
+CrowdField	crowd	walkers
+CurbGround	crowd	walkers
+CurbPlaces	crowd	walkers
+HeldGround	crowd	walkers
+LaneMover	crowd	walkers
+LanePlaces	crowd	walkers
+LanePlan	crowd	walkers
+LaneRun	crowd	walkers
+LaneStrategy	crowd	walkers
+WaitAtTheCurb	crowd	walkers
+WalkOver	crowd	walkers
+WalkerDoorHold	crowd	walkers
+WalkerStrategy	crowd	walkers
 CityEdge	water-and-edge
 FountainWater	water-and-edge
 QuayLantern	water-and-edge

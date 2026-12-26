@@ -1,6 +1,6 @@
 [package]
-name = "events-sent-to-her"
-description = "Which event is sent to her while she walks, and where"
+name = "event-looks"
+description = "The look of an event, from a value"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

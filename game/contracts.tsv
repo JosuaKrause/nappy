@@ -11,44 +11,38 @@ an-event	EventInstance	EventFootprints	moved	rows::event_boxes::drawn_box_of row
 an-event	EventInstance	EventPictures	moved	rows::event_pictures::silhouette_of ports::ThoughtSeen	
 atlas-and-ground	GroundPieces	GroundTiles	moved	rows::ground_tiles::ALLEY rows::ground_tiles::ALLEY_CRACKED_BROKEN_A rows::ground_tiles::ALLEY_CRACKED_BROKEN_B rows::ground_tiles::ALLEY_CRACKED_CRACKED_A rows::ground_tiles::ALLEY_CRACKED_CRACKED_B rows::ground_tiles::ALLEY_CRACKED_HAIRLINE_A rows::ground_tiles::ALLEY_CRACKED_HAIRLINE_B rows::ground_tiles::BULKHEAD rows::ground_tiles::COURTYARD rows::ground_tiles::FENCE rows::ground_tiles::FENCE_EAST rows::ground_tiles::FOREST rows::ground_tiles::GRASS rows::ground_tiles::MOUNTAIN rows::ground_tiles::MOUNTAIN_FOOT rows::ground_tiles::PLAY_POURED rows::ground_tiles::PLAY_TILES rows::ground_tiles::PLAZA rows::ground_tiles::PRECINCT rows::ground_tiles::QUIET_SQUARE rows::ground_tiles::ROAD rows::ground_tiles::ROAD_CRACKED_BROKEN_A rows::ground_tiles::ROAD_CRACKED_BROKEN_B rows::ground_tiles::ROAD_CRACKED_CRACKED_A rows::ground_tiles::ROAD_CRACKED_CRACKED_B rows::ground_tiles::ROAD_CRACKED_HAIRLINE_A rows::ground_tiles::ROAD_CRACKED_HAIRLINE_B rows::ground_tiles::ROUTE_KERB_TWIN rows::ground_tiles::SIDEWALK rows::ground_tiles::SIDEWALK_CRACKED_BROKEN_A rows::ground_tiles::SIDEWALK_CRACKED_BROKEN_B rows::ground_tiles::SIDEWALK_CRACKED_CRACKED_A rows::ground_tiles::SIDEWALK_CRACKED_CRACKED_B rows::ground_tiles::SIDEWALK_CRACKED_HAIRLINE_A rows::ground_tiles::SIDEWALK_CRACKED_HAIRLINE_B rows::ground_tiles::SIDEWALK_KERB_E rows::ground_tiles::SIDEWALK_KERB_MAIN_E rows::ground_tiles::SIDEWALK_KERB_MAIN_N rows::ground_tiles::SIDEWALK_KERB_MAIN_S rows::ground_tiles::SIDEWALK_KERB_MAIN_W rows::ground_tiles::SIDEWALK_KERB_N rows::ground_tiles::SIDEWALK_KERB_S rows::ground_tiles::SIDEWALK_KERB_W rows::ground_tiles::SPOILED rows::ground_tiles::STOOP	
 atlas-and-ground	SceneryGround	GroundTiles	moved	rows::ground_tiles::BULKHEAD rows::ground_tiles::WATER	
-cars	CarOverALine	GiveWay	moved	base::crowd_numbers::box_index base::crowd_numbers::box_near_edge base::crowd_numbers::junction_at	
-cars	CarStrategy	GiveWay	moved	base::crowd_numbers::CAR_ZEBRA_WAIT_RADIUS base::crowd_numbers::box_index base::crowd_numbers::box_near_edge base::crowd_numbers::stop_line	
-cars	CarStrategy	ClearGround	moved	base::crowd_numbers::CAR_HORIZONTAL base::crowd_numbers::CAR_VERTICAL	
-cars	CarStrategy	CityEdge	moved	rows::city_edge_sizes::BRIDGE_DECK_PX rows::city_edge_sizes::DARK_FROM_PX rows::city_edge_sizes::ROOF_PX	
+crowd	CarOverALine	GiveWay	moved	base::crowd_numbers::box_index base::crowd_numbers::box_near_edge base::crowd_numbers::junction_at	
+crowd	CarStrategy	GiveWay	moved	base::crowd_numbers::CAR_ZEBRA_WAIT_RADIUS base::crowd_numbers::box_index base::crowd_numbers::box_near_edge base::crowd_numbers::stop_line	
+crowd	CarStrategy	CityEdge	moved	rows::city_edge_sizes::BRIDGE_DECK_PX rows::city_edge_sizes::DARK_FROM_PX rows::city_edge_sizes::ROOF_PX	
 closures-and-regions	RegionPlanner	SealPlanner	moved	base::frontage::alley_mouth_body_reach facts::ways::region_plan::RegionPlan facts::plan::barriers::place_hard_on facts::plan::barriers::lights_in_a_wall facts::plan::barriers::alley_mouth_wall facts::plan::barriers::sealed_draft facts::plan::barriers::sealed_variant	
 controls	TouchControls	Stroller	moved	base::her_numbers::FIGURE_HEIGHT	
 controls	TouchControls	HelpText	moved	rows::picture_names::CONTROLS_GROUP	
-crowd-keeper	Crowd	CarStrategy	moved	base::crowd_numbers::STANDS_FOR_PEOPLE base::crowd_numbers::braking_distance base::crowd_numbers::has_room_past_a_box	
-crowd-keeper	Crowd	CarStrike	moved	base::crowd_numbers::hits	
-crowd-keeper	Crowd	GiveWay	moved	base::crowd_numbers::stop_line facts::map::marks_and_lights::TrafficSignals::is_red	
-crowd-keeper	Crowd	LaneMover	moved	base::crowd_numbers::STANDS_IN_THE_BOX	
-crowd-keeper	CrowdExcitement	WalkerStrategy	moved	base::crowd_numbers::YIELD_HURRY	
+crowd	Crowd	GiveWay	moved	base::crowd_numbers::stop_line facts::map::marks_and_lights::TrafficSignals::is_red	
 dawn-draws	RuledLocationGround	EventScheduler	moved	rows::event_rules::role_for	
 dawn-draws	UnitFills	EventScheduler	moved	rows::event_rules::role_for	
 day-flow	EscapeWalkIn	CityEdge	moved	rows::city_edge_sizes::BRIDGE_DECK_PX rows::city_edge_sizes::DARK_FROM_PX	
 day-flow	LossHold	ThoughtBubble	moved	rows::picture_names::CLOUD	
-events-sent-to-her	EventDirector	EventScheduler	moved	rows::event_rules::EVENT_SPACING_ANY	
-events-sent-to-her	EventsAhead	DawnMasts	moved	rows::event_rules::added_mast_id	
-events-sent-to-her	EventsAhead	EventFootprints	moved	rows::event_boxes::arriving_footprint_of	
-events-sent-to-her	EventsAhead	CheckpointController	moved	base::compass::heading_name	
-events-sent-to-her	PendingWarning	EventInstance	moved	rows::picture_names::named_for_the_log ports::mover_for ports::EventNow::logged_name	
-events-sent-to-her	PendingWarning	LeadGrowth	moved	base::her_numbers::furthest_for	
-events-sent-to-her	PendingWarning	Stroller	moved	base::her_numbers::lead_for base::her_numbers::longest_lead_for	
-events-sent-to-her	PendingWarning	EventFootprints	moved	rows::event_boxes::arriving_footprint_of	
-events-sent-to-her	RoadToAStop	GiveWay	moved	base::crowd_numbers::box_index	
-events-sent-to-her	SetOffWatch	EventFootprints	moved	rows::event_boxes::arriving_footprint_of rows::event_boxes::footprint_of	
-events-sent-to-her	SitingMaker	DawnDraw	moved	rows::event_rules::ROUTES_STAY_ON_THE_RUN	
-events-sent-to-her	WalkSiting	Stroller	moved	base::her_numbers::longest_lead_for	
-events-sent-to-her	WalkSiting	EventFootprints	moved	rows::event_boxes::footprint_of	
-events-that-chase	EventBarrierPost	EventFootprints	moved	rows::event_boxes::guard_post_offset rows::event_boxes::guard_side_toward	
-events-that-drive-or-leave	EventDoorQueue	WalkerStrategy	moved	base::crowd_numbers::WALKER_DOOR_COOLDOWN_RADIUS base::crowd_numbers::WALKER_DOOR_HOLD_SECONDS base::crowd_numbers::WALKER_DOOR_QUEUE_SPACING base::crowd_numbers::WALKER_DOOR_STOP_DISTANCE	
-events-that-chase	RoadblockFarGuard	EventFootprints	moved	rows::event_boxes::guard_post_heading rows::event_boxes::guard_post_offset	
-events-that-drive-or-leave	TrailingBack	LongTurn	moved	base::crowd_numbers::BACK	
-events-that-drive-or-leave	EventCarBerth	CarStrategy	moved	base::crowd_numbers::CAR_ACCELERATE	
-events-that-drive-or-leave	EventCarDriving	CarStrategy	moved	base::crowd_numbers::CAR_ZEBRA_APPROACH_BRAKE base::crowd_numbers::CRAWLS_AT base::crowd_numbers::FIGURE_SETBACK	
-events-that-drive-or-leave	EventCarDriving	LongTurn	moved	base::crowd_numbers::is_for	
-events-that-drive-or-leave	EventCarDriving	GiveWay	moved	base::crowd_numbers::CAR_ZEBRA_WAIT_RADIUS base::crowd_numbers::box_index base::crowd_numbers::distance_to_box base::crowd_numbers::junction_at base::crowd_numbers::stop_line facts::map::marks_and_lights::TrafficSignals::is_red	
-events-that-drive-or-leave	EventCarDriving	Stroller	moved	base::her_numbers::PRAM_BODY_RADIUS	
+the-event-manager	EventDirector	EventScheduler	moved	rows::event_rules::EVENT_SPACING_ANY	
+the-event-manager	EventsAhead	DawnMasts	moved	rows::event_rules::added_mast_id	
+the-event-manager	EventsAhead	EventFootprints	moved	rows::event_boxes::arriving_footprint_of	
+the-event-manager	PendingWarning	EventInstance	moved	rows::picture_names::named_for_the_log ports::mover_for ports::EventNow::logged_name	
+the-event-manager	PendingWarning	LeadGrowth	moved	base::her_numbers::furthest_for	
+the-event-manager	PendingWarning	Stroller	moved	base::her_numbers::lead_for base::her_numbers::longest_lead_for	
+the-event-manager	PendingWarning	EventFootprints	moved	rows::event_boxes::arriving_footprint_of	
+the-event-manager	RoadToAStop	GiveWay	moved	base::crowd_numbers::box_index	
+the-event-manager	SetOffWatch	EventFootprints	moved	rows::event_boxes::arriving_footprint_of rows::event_boxes::footprint_of	
+the-event-manager	SitingMaker	DawnDraw	moved	rows::event_rules::ROUTES_STAY_ON_THE_RUN	
+the-event-manager	WalkSiting	Stroller	moved	base::her_numbers::longest_lead_for	
+the-event-manager	WalkSiting	EventFootprints	moved	rows::event_boxes::footprint_of	
+an-event	EventBarrierPost	EventFootprints	moved	rows::event_boxes::guard_post_offset rows::event_boxes::guard_side_toward	
+an-event	EventDoorQueue	WalkerStrategy	moved	base::crowd_numbers::WALKER_DOOR_COOLDOWN_RADIUS base::crowd_numbers::WALKER_DOOR_HOLD_SECONDS base::crowd_numbers::WALKER_DOOR_QUEUE_SPACING base::crowd_numbers::WALKER_DOOR_STOP_DISTANCE	
+an-event	RoadblockFarGuard	EventFootprints	moved	rows::event_boxes::guard_post_heading rows::event_boxes::guard_post_offset	
+an-event	TrailingBack	LongTurn	moved	base::crowd_numbers::BACK	
+an-event	EventCarBerth	CarStrategy	moved	base::crowd_numbers::CAR_ACCELERATE	
+an-event	EventCarDriving	CarStrategy	moved	base::crowd_numbers::CAR_ZEBRA_APPROACH_BRAKE base::crowd_numbers::CRAWLS_AT base::crowd_numbers::FIGURE_SETBACK	
+an-event	EventCarDriving	LongTurn	moved	base::crowd_numbers::is_for	
+an-event	EventCarDriving	GiveWay	moved	base::crowd_numbers::CAR_ZEBRA_WAIT_RADIUS base::crowd_numbers::box_index base::crowd_numbers::distance_to_box base::crowd_numbers::junction_at base::crowd_numbers::stop_line facts::map::marks_and_lights::TrafficSignals::is_red	
+an-event	EventCarDriving	Stroller	moved	base::her_numbers::PRAM_BODY_RADIUS	
 figures	PanTimetable	CarStrategy	moved	base::crowd_numbers::braking_distance	
 figures	PanTimetable	GiveWay	moved	base::crowd_numbers::distance_to_box	
 figures	PushingFigure	SixteenDirection	moved	base::sixteen_direction::WAYS base::sixteen_direction::nearest base::sixteen_direction::update	
@@ -65,30 +59,30 @@ hints	TurnBackWatcher	Stroller	moved	base::her_numbers::PRAM_BODY_RADIUS
 hints	TurnBackWatcher	PosterWalls	moved	rows::picture_names::PRESS_REACH rows::picture_names::PRESS_TO_TEAR	
 houses	Building	GraffitiPlaces	moved	rows::picture_names::MOST_SHIFT	
 houses	Building	PosterArt	moved	rows::poster_art::OVER_OFFSET rows::poster_art::UNDER_OFFSET rows::poster_art::part_for	
-looks-of-people-and-animals	ChargingDogLook	Navigator	moved	base::crowd_numbers::MAKES_GROUND	
-looks-of-people-and-animals	EventLook	EventFootprints	moved	rows::event_boxes::wherever_he_stands	
-looks-of-people-and-animals	EventLook	EventPictures	moved	rows::event_pictures::BOB_HEIGHT rows::event_pictures::BOB_PER_PX rows::event_pictures::EIGHT_VIEW_BY_SECTOR rows::event_pictures::MARK_FLASHES_PER_SECOND rows::event_pictures::MARK_HEIGHT rows::event_pictures::MARK_WIDTH rows::event_pictures::POINTING_POSES rows::event_pictures::WHEELS_BEHIND_THE_BODY rows::event_pictures::WHEELS_BY_LOOK rows::event_pictures::canvas_margins rows::event_pictures::family_sources rows::event_pictures::gate_runs_north_south rows::event_pictures::is_anchored_over_its_body rows::event_pictures::largest_mark_rect rows::event_pictures::native_size rows::event_pictures::protester_texture rows::event_pictures::rolls_on_its_wheels rows::event_pictures::trails_along_its_heading paint::Pictures::find	
-looks-of-people-and-animals	FigureLook	EventPictures	moved	rows::event_pictures::BUSKER_BY_VIEW rows::event_pictures::BUSKER_BY_VIEW_B rows::event_pictures::BUSKER_STRUM_PERIOD rows::event_pictures::CAT_CROUCHED_BY_VIEW rows::event_pictures::CAT_RUNNING_BY_VIEW rows::event_pictures::CAT_RUNNING_BY_VIEW_B rows::event_pictures::CHATTING_MOTHER_TALKING_BY_VIEW rows::event_pictures::CHATTING_MOTHER_WALKING_BY_VIEW rows::event_pictures::CHATTING_MOTHER_WALKING_BY_VIEW_B rows::event_pictures::CRATER_ANCHOR rows::event_pictures::CYCLIST_BY_VIEW rows::event_pictures::CYCLIST_BY_VIEW_B rows::event_pictures::EIGHT_VIEW_BY_SECTOR rows::event_pictures::FOOD_CART rows::event_pictures::FOOD_CART_END rows::event_pictures::IMPACT_CRATER rows::event_pictures::LANE_CRATER rows::event_pictures::LANE_CRATER_ANCHOR rows::event_pictures::MAST rows::event_pictures::MAST_LAMP rows::event_pictures::MAST_LAMP_AT rows::event_pictures::MAST_PULSE_AT rows::event_pictures::MOUSE_BY_VIEW rows::event_pictures::MOUSE_BY_VIEW_B rows::event_pictures::NEIGHBOR_BY_VIEW rows::event_pictures::NEIGHBOR_BY_VIEW_B rows::event_pictures::PELICAN_BY_VIEW rows::event_pictures::PELICAN_BY_VIEW_B rows::event_pictures::POSTER_CREW_BY_VIEW rows::event_pictures::POSTER_CREW_BY_VIEW_B rows::event_pictures::POSTER_CREW_PASTE_PERIOD rows::event_pictures::POSTER_CREW_SQUARE_BY_VIEW rows::event_pictures::SCHOOLCHILD_A_BY_VIEW rows::event_pictures::SCHOOLCHILD_A_BY_VIEW_B rows::event_pictures::SCHOOLCHILD_B_BY_VIEW rows::event_pictures::SCHOOLCHILD_B_BY_VIEW_B rows::event_pictures::SOUND_PULSE rows::event_pictures::trails_along_its_heading	
-looks-of-people-and-animals	FlockLook	EventPictures	moved	rows::event_pictures::EIGHT_VIEW_BY_SECTOR rows::event_pictures::PIGEON_BY_VIEW rows::event_pictures::PIGEON_DOWN_BY_VIEW rows::event_pictures::SQUIRREL_RUNNING_BY_VIEW rows::event_pictures::SQUIRREL_RUNNING_BY_VIEW_B rows::event_pictures::SQUIRREL_SITTING_BY_VIEW	
-looks-of-people-and-animals	HeldPasserByLook	EventPictures	moved	rows::event_pictures::HELD_PASSER_BY_BODY_BY_VIEW rows::event_pictures::HELD_PASSER_BY_BODY_BY_VIEW_B rows::event_pictures::HELD_PASSER_BY_TRIM_BY_VIEW rows::event_pictures::HELD_PASSER_BY_TRIM_BY_VIEW_B rows::event_pictures::held_feet	
-looks-of-people-and-animals	LeafBlowerLook	EventPictures	moved	rows::event_pictures::native_size	
-looks-of-people-and-animals	PursuerLook	EventPictures	moved	rows::event_pictures::HELD_SHADOW_RADIUS paint::Pictures::find	
-looks-of-people-and-animals	RankLook	EventPictures	moved	rows::event_pictures::GUNMAN rows::event_pictures::PROTESTER rows::event_pictures::PROTESTER_BY_VIEW rows::event_pictures::PROTESTER_BY_VIEW_B rows::event_pictures::native_size rows::event_pictures::protester_texture	
-looks-of-people-and-animals	RatLook	BuildingRooms	moved	rows::picture_names::GROUP	
-looks-of-people-and-animals	SpreadLook	EventPictures	moved	rows::event_pictures::BARRICADE_PILE rows::event_pictures::COLLAPSED_FRONTAGE rows::event_pictures::native_size rows::event_pictures::wide_scene_texture	
-looks-of-people-and-animals	SteamLook	BuildingRooms	moved	rows::picture_names::GROUP	
-looks-of-vehicles-and-barriers	BoomLook	EventPictures	moved	rows::event_pictures::gate_runs_north_south rows::event_pictures::native_size	
-looks-of-vehicles-and-barriers	BuildingFire	EventPictures	moved	rows::event_pictures::native_size	
-looks-of-vehicles-and-barriers	CheckpointLook	EventFootprints	moved	rows::event_boxes::hut_place ports::HutLines::stands_at	
-looks-of-vehicles-and-barriers	CheckpointLook	EventPictures	moved	rows::event_pictures::native_size	
-looks-of-vehicles-and-barriers	CrashLook	EventPictures	moved	rows::event_pictures::native_size	
-looks-of-vehicles-and-barriers	EventVehicleLook	EventPictures	moved	rows::event_pictures::ARMY_TRUCK_BY_VIEW rows::event_pictures::UNMARKED_VAN_BY_VIEW rows::event_pictures::native_size paint::Pictures::find	
-looks-of-vehicles-and-barriers	FireLook	BuildingRooms	moved	rows::picture_names::GROUP rows::picture_names::own_light	
-looks-of-vehicles-and-barriers	FireLook	EventPictures	moved	rows::event_pictures::FLAME	
-looks-of-vehicles-and-barriers	RoadblockLook	EventFootprints	moved	rows::event_boxes::guard_post_heading rows::event_boxes::guard_post_offset	
-looks-of-vehicles-and-barriers	RoadblockLook	EventPictures	moved	rows::event_pictures::GUARD_SHADOW_RADIUS rows::event_pictures::native_size	
-looks-of-vehicles-and-barriers	SidewalkFillingLook	EventPictures	moved	rows::event_pictures::native_size	
-looks-of-vehicles-and-barriers	StreetLoopLook	EventPictures	moved	rows::event_pictures::native_size	
+event-looks	ChargingDogLook	Navigator	moved	base::crowd_numbers::MAKES_GROUND	
+event-looks	EventLook	EventFootprints	moved	rows::event_boxes::wherever_he_stands	
+event-looks	EventLook	EventPictures	moved	rows::event_pictures::BOB_HEIGHT rows::event_pictures::BOB_PER_PX rows::event_pictures::EIGHT_VIEW_BY_SECTOR rows::event_pictures::MARK_FLASHES_PER_SECOND rows::event_pictures::MARK_HEIGHT rows::event_pictures::MARK_WIDTH rows::event_pictures::POINTING_POSES rows::event_pictures::WHEELS_BEHIND_THE_BODY rows::event_pictures::WHEELS_BY_LOOK rows::event_pictures::canvas_margins rows::event_pictures::family_sources rows::event_pictures::gate_runs_north_south rows::event_pictures::is_anchored_over_its_body rows::event_pictures::largest_mark_rect rows::event_pictures::native_size rows::event_pictures::protester_texture rows::event_pictures::rolls_on_its_wheels rows::event_pictures::trails_along_its_heading paint::Pictures::find	
+event-looks	FigureLook	EventPictures	moved	rows::event_pictures::BUSKER_BY_VIEW rows::event_pictures::BUSKER_BY_VIEW_B rows::event_pictures::BUSKER_STRUM_PERIOD rows::event_pictures::CAT_CROUCHED_BY_VIEW rows::event_pictures::CAT_RUNNING_BY_VIEW rows::event_pictures::CAT_RUNNING_BY_VIEW_B rows::event_pictures::CHATTING_MOTHER_TALKING_BY_VIEW rows::event_pictures::CHATTING_MOTHER_WALKING_BY_VIEW rows::event_pictures::CHATTING_MOTHER_WALKING_BY_VIEW_B rows::event_pictures::CRATER_ANCHOR rows::event_pictures::CYCLIST_BY_VIEW rows::event_pictures::CYCLIST_BY_VIEW_B rows::event_pictures::EIGHT_VIEW_BY_SECTOR rows::event_pictures::FOOD_CART rows::event_pictures::FOOD_CART_END rows::event_pictures::IMPACT_CRATER rows::event_pictures::LANE_CRATER rows::event_pictures::LANE_CRATER_ANCHOR rows::event_pictures::MAST rows::event_pictures::MAST_LAMP rows::event_pictures::MAST_LAMP_AT rows::event_pictures::MAST_PULSE_AT rows::event_pictures::MOUSE_BY_VIEW rows::event_pictures::MOUSE_BY_VIEW_B rows::event_pictures::NEIGHBOR_BY_VIEW rows::event_pictures::NEIGHBOR_BY_VIEW_B rows::event_pictures::PELICAN_BY_VIEW rows::event_pictures::PELICAN_BY_VIEW_B rows::event_pictures::POSTER_CREW_BY_VIEW rows::event_pictures::POSTER_CREW_BY_VIEW_B rows::event_pictures::POSTER_CREW_PASTE_PERIOD rows::event_pictures::POSTER_CREW_SQUARE_BY_VIEW rows::event_pictures::SCHOOLCHILD_A_BY_VIEW rows::event_pictures::SCHOOLCHILD_A_BY_VIEW_B rows::event_pictures::SCHOOLCHILD_B_BY_VIEW rows::event_pictures::SCHOOLCHILD_B_BY_VIEW_B rows::event_pictures::SOUND_PULSE rows::event_pictures::trails_along_its_heading	
+event-looks	FlockLook	EventPictures	moved	rows::event_pictures::EIGHT_VIEW_BY_SECTOR rows::event_pictures::PIGEON_BY_VIEW rows::event_pictures::PIGEON_DOWN_BY_VIEW rows::event_pictures::SQUIRREL_RUNNING_BY_VIEW rows::event_pictures::SQUIRREL_RUNNING_BY_VIEW_B rows::event_pictures::SQUIRREL_SITTING_BY_VIEW	
+event-looks	HeldPasserByLook	EventPictures	moved	rows::event_pictures::HELD_PASSER_BY_BODY_BY_VIEW rows::event_pictures::HELD_PASSER_BY_BODY_BY_VIEW_B rows::event_pictures::HELD_PASSER_BY_TRIM_BY_VIEW rows::event_pictures::HELD_PASSER_BY_TRIM_BY_VIEW_B rows::event_pictures::held_feet	
+event-looks	LeafBlowerLook	EventPictures	moved	rows::event_pictures::native_size	
+event-looks	PursuerLook	EventPictures	moved	rows::event_pictures::HELD_SHADOW_RADIUS paint::Pictures::find	
+event-looks	RankLook	EventPictures	moved	rows::event_pictures::GUNMAN rows::event_pictures::PROTESTER rows::event_pictures::PROTESTER_BY_VIEW rows::event_pictures::PROTESTER_BY_VIEW_B rows::event_pictures::native_size rows::event_pictures::protester_texture	
+event-looks	RatLook	BuildingRooms	moved	rows::picture_names::GROUP	
+event-looks	SpreadLook	EventPictures	moved	rows::event_pictures::BARRICADE_PILE rows::event_pictures::COLLAPSED_FRONTAGE rows::event_pictures::native_size rows::event_pictures::wide_scene_texture	
+event-looks	SteamLook	BuildingRooms	moved	rows::picture_names::GROUP	
+event-looks	BoomLook	EventPictures	moved	rows::event_pictures::gate_runs_north_south rows::event_pictures::native_size	
+event-looks	BuildingFire	EventPictures	moved	rows::event_pictures::native_size	
+event-looks	CheckpointLook	EventFootprints	moved	rows::event_boxes::hut_place ports::HutLines::stands_at	
+event-looks	CheckpointLook	EventPictures	moved	rows::event_pictures::native_size	
+event-looks	CrashLook	EventPictures	moved	rows::event_pictures::native_size	
+event-looks	EventVehicleLook	EventPictures	moved	rows::event_pictures::ARMY_TRUCK_BY_VIEW rows::event_pictures::UNMARKED_VAN_BY_VIEW rows::event_pictures::native_size paint::Pictures::find	
+event-looks	FireLook	BuildingRooms	moved	rows::picture_names::GROUP rows::picture_names::own_light	
+event-looks	FireLook	EventPictures	moved	rows::event_pictures::FLAME	
+event-looks	RoadblockLook	EventFootprints	moved	rows::event_boxes::guard_post_heading rows::event_boxes::guard_post_offset	
+event-looks	RoadblockLook	EventPictures	moved	rows::event_pictures::GUARD_SHADOW_RADIUS rows::event_pictures::native_size	
+event-looks	SidewalkFillingLook	EventPictures	moved	rows::event_pictures::native_size	
+event-looks	StreetLoopLook	EventPictures	moved	rows::event_pictures::native_size	
 park-people	ParkThing	FixtureSprite	moved	rows::picture_names::FIXTURE_SPRITE_GROUP	
 park-people	ParkTrees	Prop	moved	rows::picture_names::MONUMENT_FOOTING_RADIUS	
 picture-tables	EventPictures	DogWalkerLook	moved	rows::look_boxes::dog_walker_look_box	
@@ -137,23 +131,13 @@ the-event-manager	CheckpointController	EventFootprints	moved	rows::event_boxes::
 the-event-manager	EventManager	Crowd	moved	base::crowd_numbers::BUMP_SHOVE_SPEED	
 the-event-manager	EventManager	EventPictures	moved	rows::event_pictures::ATLAS_GROUP rows::event_pictures::VEHICLE_PAGES	
 the-event-manager	PosterWalls	PosterArt	moved	rows::poster_art::Kind rows::poster_art::TEARS	
-walkers	CurbGround	CarTurn	moved	base::crowd_numbers::world	
-walkers	LaneMover	GiveWay	moved	base::crowd_numbers::box_index base::crowd_numbers::box_near_edge base::crowd_numbers::junction_at	
+crowd	LaneMover	GiveWay	moved	base::crowd_numbers::box_index base::crowd_numbers::box_near_edge base::crowd_numbers::junction_at	
 
 ## facts
 # `the-game::X` in a line of the kind `made` says that the root builds X's successor and hands it in: the part
 # names no maker. Where the old part makes one anew while the game runs (a view bag for each unit, an event's
 # behaviors, a warning's siting) the root hands in a maker and not a thing. What the part then asks of it is met by the
 # line `trait` of the same pair, where there is one.
-an-event	EventBehaviours	EventBarrierPost	made	the-game::EventBarrierPost	
-an-event	EventBehaviours	EventCarDriving	made	the-game::EventCarDriving	
-an-event	EventBehaviours	EventDeparture	made	the-game::EventDeparture	
-an-event	EventBehaviours	EventFlock	made	the-game::EventFlock	
-an-event	EventBehaviours	EventGrab	made	the-game::EventGrab	
-an-event	EventBehaviours	EventInvestigation	made	the-game::EventInvestigation	
-an-event	EventBehaviours	EventOfficer	made	the-game::EventOfficer	
-an-event	EventBehaviours	EventPursuit	made	the-game::EventPursuit	
-an-event	EventBehaviours	EventRouteWalk	made	the-game::EventRouteWalk	
 an-event	EventInstance	EventLooks	made	the-game::EventLooks	
 an-event	EventInstance	ThoughtPicture	made	the-game::ThoughtPicture	
 an-event	EventSurroundings	CityFronts	made	the-game::CityFronts	
@@ -161,10 +145,9 @@ an-event	EventSurroundings	EventDrawer	made	the-game::EventDrawer
 an-event	EventSurroundings	Navigator	made	the-game::Navigator	
 atlas-and-ground	SceneryGround	SeaWallSplash	made	the-game::SeaWallSplash	
 atlas-and-ground	SceneryGround	SouthWaterTile	made	the-game::SouthWaterTile	
-cars	CarFreeStart	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
-cars	CarStrategy	LaneBerth	trait	ports::Berth ports::PastHer::berth_beside	
-cars	CarStrategy	LaneMover	moved	facts::map::crowd_lanes::lane_key	
-cars	CarStrategy	WayPastHer	made	the-game::WayPastHer	
+crowd	CarFreeStart	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
+crowd	CarStrategy	LaneBerth	trait	ports::Berth ports::PastHer::berth_beside	
+crowd	CarStrategy	WayPastHer	made	the-game::WayPastHer	
 city-dressing	StreetFixturePlan	TutorialWalks	made	facts::ways::tutorial_route::TutorialWalks	
 city-making	CityGenerator	ClosurePlanner	trait	facts::map::city_map::CityMap::home_street facts::map::today::CityNow::calm_areas facts::ways::calm_edge::CalmArea	
 city-making	CityGenerator	RegionPlanner	moved	facts::map::city_map::CityMap::ground_region_of facts::map::city_map::CityMap::home_region facts::map::city_draft::CityDraft::record_junction_regions	
@@ -174,20 +157,11 @@ closures-and-regions	ClosurePlanner	RouteTree	trait	facts::ways::route_tree::Rou
 closures-and-regions	FireStreets	TutorialRoute	moved	facts::map::city_map::CityMap::is_a_precinct	
 closures-and-regions	NarrowTargetPool	CityGenerator	moved	facts::map::city_map::CityMap::swing_park	
 closures-and-regions	RegionPlanner	RouteTree	trait	facts::ways::route_tree::RouteTree	
-crowd-keeper	Crowd	CarEntryHold	trait	ports::Traffic::hold_entries ports::Traffic::let_entries_in	
-crowd-keeper	Crowd	ClearGround	trait	ports::ClearRuns	
-crowd-keeper	Crowd	CrowdField	trait	ports::CrowdField	
-crowd-keeper	Crowd	CurbPlaces	trait	ports::CurbLines	
-crowd-keeper	Crowd	GapInTheTraffic	trait	ports::Traffic	
-crowd-keeper	Crowd	LanePlaces	trait	ports::LanePlaces	
-crowd-keeper	Crowd	Navigator	made	the-game::Navigator	
-crowd-keeper	Crowd	PanTimetable	trait	ports::PanOverTheCity ports::PannedCar	
-crowd-keeper	Crowd	PeopleOnTheRoad	trait	ports::Traffic	
-crowd-keeper	Crowd	TrafficIndex	trait	ports::Traffic	
-crowd-keeper	Crowd	WalkerDoorHold	trait	ports::HutLines ports::HutLines::open_for_the_day	
-crowd-keeper	Crowd	WayPastHer	trait	ports::PastHer	
-crowd-keeper	CrowdAgent	CarLook	trait	ports::CrowdSeen paint::Look	
-crowd-keeper	CrowdAgent	WalkerLook	trait	ports::CrowdSeen paint::Look	
+crowd	Crowd	Navigator	made	the-game::Navigator	
+crowd	Crowd	PanTimetable	trait	ports::PanOverTheCity ports::PannedCar	
+crowd	Crowd	WayPastHer	trait	ports::PastHer	
+crowd	CrowdAgent	CarLook	trait	ports::CrowdSeen paint::Look	
+crowd	CrowdAgent	WalkerLook	trait	ports::CrowdSeen paint::Look	
 dawn-draws	DayReach	EventScheduler	moved	facts::plan::placing::blocked_by facts::plan::placing::owed_to_her_walk	
 dawn-draws	MarbleDrawJob	EventScheduler	moved	facts::plan::placing::blocked_by facts::plan::placing::owed_to_her_walk	
 dawn-draws	UnitFills	ViewBag	trait	ports::MakesBags::bag ports::ViewBag	
@@ -224,31 +198,31 @@ day-flow	OpeningShot	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRo
 day-flow	WorldSimulation	StrollerFocus	made	the-game::StrollerFocus	
 escape-building	FinalePlanner	SealPlanner	moved	facts::plan::placing::runs_through	
 escape-building	InteriorScene	Navigator	made	the-game::Navigator	
-events-sent-to-her	EventDirector	Navigator	made	the-game::Navigator	
-events-sent-to-her	EventDirector	PlanBoxes	moved	ports::plans_near	
-events-sent-to-her	EventDirector	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
-events-sent-to-her	EventDirector	WayOn	made	the-game::WayOn	
-events-sent-to-her	EventsAhead	RouteTree	trait	facts::ways::route_tree::RouteTree	
-events-sent-to-her	EventsAhead	SpawnSiting	made	the-game::SpawnSiting	
-events-sent-to-her	NearbyPlans	PlanBoxes	moved	ports::plans_near	
-events-sent-to-her	PendingWarning	AskedAgain	moved	ports::AskedAgain	
-events-sent-to-her	PendingWarning	Navigator	made	the-game::Navigator	
-events-sent-to-her	PendingWarning	SpawnSiting	made	the-game::SpawnSiting	
-events-sent-to-her	SitedGround	FireStreets	made	facts::ways::day_streets::FireStreets	
-events-sent-to-her	SitedGround	MastSites	moved	facts::plan::placing::a_mast_may_stand facts::map::city_map::CityMap::possible_door_points facts::plan::placing::MastSite	
-events-sent-to-her	SitingMaker	FireStreets	trait	facts::ways::day_streets::FireStreets	
-events-sent-to-her	SitingMaker	PlanBoxes	moved	ports::plans_near	
-events-sent-to-her	SitingMaker	RouteTree	trait	facts::ways::route_tree::RouteTree	
-events-sent-to-her	SitingMaker	RuledLocationGround	trait	ports::MakesTheDraw::judge ports::PlaceJudge	
-events-sent-to-her	SitingMaker	StreetInvalidation	trait	ports::MakesTheRules::room ports::RoomOnTheStreet	
-events-sent-to-her	WalkEvents	CalmAreas	trait	facts::plan::day_events::CalmAreas	
-events-sent-to-her	WalkSiting	PlanBoxes	moved	ports::plans_near	
-events-sent-to-her	WalkSiting	RouteTree	trait	facts::ways::route_tree::RouteTree	
-events-that-chase	EventPursuit	Navigator	moved	facts::map::crowd_lanes::makes_ground	
-events-that-drive-or-leave	EventCarBerth	LaneBerth	trait	ports::Berth	
-events-that-drive-or-leave	EventCarDriving	WayPastHer	made	the-game::WayPastHer	
-events-that-drive-or-leave	EventDeparture	Navigator	moved	facts::map::crowd_lanes::makes_ground	
-events-that-drive-or-leave	WayOn	LongTurn	made	the-game::LongTurn	
+the-event-manager	EventDirector	Navigator	made	the-game::Navigator	
+the-event-manager	EventDirector	PlanBoxes	moved	ports::plans_near	
+the-event-manager	EventDirector	TutorialRoute	trait	facts::ways::tutorial_route::TutorialRoute	
+the-event-manager	EventDirector	WayOn	made	the-game::WayOn	
+the-event-manager	EventsAhead	RouteTree	trait	facts::ways::route_tree::RouteTree	
+the-event-manager	EventsAhead	SpawnSiting	made	the-game::SpawnSiting	
+the-event-manager	NearbyPlans	PlanBoxes	moved	ports::plans_near	
+the-event-manager	PendingWarning	AskedAgain	moved	ports::AskedAgain	
+the-event-manager	PendingWarning	Navigator	made	the-game::Navigator	
+the-event-manager	PendingWarning	SpawnSiting	made	the-game::SpawnSiting	
+the-event-manager	SitedGround	FireStreets	made	facts::ways::day_streets::FireStreets	
+the-event-manager	SitedGround	MastSites	moved	facts::plan::placing::a_mast_may_stand facts::map::city_map::CityMap::possible_door_points facts::plan::placing::MastSite	
+the-event-manager	SitingMaker	FireStreets	trait	facts::ways::day_streets::FireStreets	
+the-event-manager	SitingMaker	PlanBoxes	moved	ports::plans_near	
+the-event-manager	SitingMaker	RouteTree	trait	facts::ways::route_tree::RouteTree	
+the-event-manager	SitingMaker	RuledLocationGround	trait	ports::MakesTheDraw::judge ports::PlaceJudge	
+the-event-manager	SitingMaker	StreetInvalidation	trait	ports::MakesTheRules::room ports::RoomOnTheStreet	
+the-event-manager	WalkEvents	CalmAreas	trait	facts::plan::day_events::CalmAreas	
+the-event-manager	WalkSiting	PlanBoxes	moved	ports::plans_near	
+the-event-manager	WalkSiting	RouteTree	trait	facts::ways::route_tree::RouteTree	
+an-event	EventPursuit	Navigator	moved	facts::map::crowd_lanes::makes_ground	
+an-event	EventCarBerth	LaneBerth	trait	ports::Berth	
+an-event	EventCarDriving	WayPastHer	made	the-game::WayPastHer	
+an-event	EventDeparture	Navigator	moved	facts::map::crowd_lanes::makes_ground	
+an-event	WayOn	LongTurn	made	the-game::LongTurn	
 figures	PanTimetable	LaneRun	moved	facts::map::crowd_lanes::lanes_of_the_cars facts::map::crowd_lanes::LaneRun	
 finding-the-way	SpawnSiting	EventScheduler	moved	facts::plan::placing::ground_of	
 frame-figures	RouteLines	RouteTree	trait	facts::ways::route_tree::RouteTree	
@@ -279,10 +253,9 @@ houses	Building	ShadeArea	made	the-game::ShadeArea
 houses	Building	WindowDeal	made	the-game::WindowDeal	
 houses	CityDressing	StreetLamps	made	the-game::StreetLamps	
 houses	RoofSilhouettes	ShadeArea	made	the-game::ShadeArea	
-looks-of-people-and-animals	PursuerLook	PursuerPose	made	the-game::PursuerPose	
-looks-of-vehicles-and-barriers	EventVehicleLook	VehicleLamps	made	the-game::VehicleLamps	
-looks-of-vehicles-and-barriers	RoadblockLook	PursuerPose	made	the-game::PursuerPose	
-looks-of-vehicles-and-barriers	RoadblockLook	RoadblockPieces	made	the-game::RoadblockPieces	
+event-looks	PursuerLook	PursuerPose	made	the-game::PursuerPose	
+event-looks	RoadblockLook	PursuerPose	made	the-game::PursuerPose	
+event-looks	RoadblockLook	RoadblockPieces	made	the-game::RoadblockPieces	
 park-people	ParkThing	FountainWater	made	the-game::FountainWater	
 park-people	ParkThing	LampLight	made	the-game::LampLight	
 park-people	ParkTrees	ClosurePlanner	moved	facts::map::city_map::CityMap::calm_area_rect facts::map::city_map::CityMap::home_street	
@@ -381,25 +354,17 @@ the-event-manager	DayPlanner	RouteTree	trait	facts::ways::route_tree::RouteTree
 the-event-manager	DayPlanner	SealPlanner	moved	facts::plan::day_plan::DayPlan	
 the-event-manager	EventManager	CalmAreas	trait	facts::plan::day_events::CalmAreas	
 the-event-manager	EventManager	DayReach	made	the-game::DayReach	
-the-event-manager	EventManager	EncounterWatch	made	the-game::EncounterWatch	
-the-event-manager	EventManager	EventDirector	made	the-game::EventDirector	
-the-event-manager	EventManager	EventsAhead	made	the-game::EventsAhead	
 the-event-manager	EventManager	PlacementPictures	made	the-game::PlacementPictures	
 the-event-manager	EventManager	PlanBuilder	made	facts::plan::placing::unplanned_heading	
 the-event-manager	EventManager	RouteTree	trait	facts::ways::route_tree::RouteTree	
-the-event-manager	EventManager	SetOffWatch	made	the-game::SetOffWatch	
-the-event-manager	EventManager	SitingMaker	made	the-game::SitingMaker	
 the-event-manager	EventManager	SpawnSiting	made	the-game::SpawnSiting	
 the-event-manager	EventManager	StreetInvalidation	moved	facts::plan::placing::room_around	
-the-event-manager	EventManager	WalkEvents	made	the-game::WalkEvents	
 the-event-manager	EventManager	WayOn	made	the-game::WayOn	
 the-event-manager	EventSpawner	AskedAgain	moved	ports::AskedAgain	
 the-event-manager	EventSpawner	BuildingFire	moved	ports::middle_of_the_fire	
 the-event-manager	EventSpawner	EventInstance	trait	ports::MakesEvents ports::LiveEvent	
-the-event-manager	EventSpawner	PendingWarning	moved	facts::plan::placing::place_on_its_road facts::plan::placing::reach_with_the_growth	
 the-event-manager	EventSpawner	PlanBuilder	moved	facts::plan::placing::unplanned_heading	
 the-event-manager	EventSpawner	RoadsToAFront	trait	ports::GroundForRows::stops_for ports::FrontStop	
-the-event-manager	EventStreaming	PlansWithinReach	trait	ports::DaysPlans::within	
 the-event-manager	EventWorld	EventSurroundings	trait	ports::AroundAnEvent	
 the-event-manager	EventWorld	MastSites	trait	facts::plan::placing::a_mast_may_stand facts::map::city_map::CityMap::possible_door_points facts::plan::placing::MastSite	
 the-event-manager	EventWorld	PlanBuilder	trait	facts::plan::placing::unplanned_heading	
@@ -413,8 +378,7 @@ the-run-log	Telemetry	TelemetryViewportScreen	made	the-game::TelemetryViewportSc
 the-run-log	TelemetryMap	RouteTree	trait	facts::ways::route_tree::RouteTree	
 the-run-log	TelemetryObserver	FrameWatch	made	the-game::FrameWatch	
 the-run-log	TelemetryObserver	RouteTree	trait	facts::ways::route_tree::RouteTree	
-walkers	LaneMover	CarStrategy	trait	ports::LaneKind ports::MakesBodies	
-walkers	LaneStrategy	WayPastHer	trait	ports::PastHer	
+crowd	LaneStrategy	WayPastHer	trait	ports::PastHer	
 water-and-edge	CityEdge	LampLight	made	the-game::LampLight	
 water-and-edge	CityEdge	LampShine	made	the-game::LampShine	
 water-and-edge	QuayLantern	LampLight	made	the-game::LampLight	
@@ -426,34 +390,18 @@ an-event	EventBody	EventSpawner	moved	rows::event_boxes::footprint_of ports::Eve
 an-event	EventBump	Navigator	trait	ports::WayFinder	
 an-event	EventInstance	BuildingFacade	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
 an-event	EventInstance	ChaseWay	trait	ports::ChaseWays	
-an-event	EventInstance	EventFlock	trait	ports::Ability ports::EventCore::begin ports::Begin	
 an-event	EventInstance	EventLook	trait	paint::Look ports::EventSeen	
 an-event	EventInstance	Navigator	trait	ports::WayFinder	
 an-event	EventInstance	RoadblockLook	trait	paint::Look ports::EventSeen	
 an-event	EventInstance	SpreadLook	trait	paint::Look ports::EventSeen	
-an-event	EventInstance	WayOn	trait	ports::MayGoOn ports::LaysLegs ports::GoesOnBy	
-an-event	EventNoticeRun	EventRouteWalk	trait	ports::Ability ports::EventCore::begin ports::Begin	
-an-event	EventSetOffRun	EventRouteWalk	trait	ports::Ability ports::EventCore::begin ports::Begin	
 an-event	EventSurroundings	EventSpawner	trait	ports::EventsAtHand ports::Spawn ports::GroundAndPlans	
 atlas-and-ground	GroundPaving	GroundTiles	trait	ports::Dressing ports::TagNow	
 atlas-and-ground	SceneryResidency	BuildingShadows	trait	paint::Shades paint::Shade	
 atlas-and-ground	SceneryResidency	CityDecals	trait	paint::Look paint::DrawList	
 atlas-and-ground	SceneryWater	SouthWaterTile	trait	paint::Look paint::DrawList	
-cars	CarEntryHold	HeldGround	trait	ports::Traffic::hold_entries ports::CarsMakeWay::hold_new_cars	
-cars	CarOverALine	CrowdAgent	trait	ports::LaneBodyNow ports::Traffic	
-cars	CarOverALine	WalkOver	trait	ports::WalkOver	
-cars	CarStrategy	LaneStrategy	trait	ports::LaneKind ports::LaneBody ports::LaneNow	
-cars	GapInTheTraffic	CrowdAgent	trait	ports::LaneBodyNow ports::Traffic	
-cars	GapInTheTraffic	WalkOver	trait	ports::WalkOver	
-cars	PeopleOnTheRoad	CrowdAgent	trait	ports::LaneBodyNow ports::Traffic	
-cars	PeopleOnTheRoad	WalkOver	trait	ports::WalkOver	
-crowd-keeper	Crowd	CarFreeStart	trait	ports::CarsMakeWay	
-crowd-keeper	Crowd	HeldGround	trait	ports::Traffic::hold_entries ports::CarsMakeWay::hold_new_cars	
-crowd-keeper	Crowd	Stroller	trait	ports::HerNow ports::HerOrder	
-crowd-keeper	CrowdAgent	AgentLook	trait	ports::CrowdSeen paint::Look	
-crowd-keeper	CrowdAgent	LaneMover	trait	ports::CrowdBody ports::MakesBodies	
-crowd-keeper	StreetsComingIn	CrowdField	trait	ports::CrowdField	
-crowd-keeper	StrollerFocus	Stroller	trait	ports::HerNow ports::HerOrder	
+crowd	Crowd	Stroller	trait	ports::HerNow ports::HerOrder	
+crowd	CrowdAgent	AgentLook	trait	ports::CrowdSeen paint::Look	
+crowd	StrollerFocus	Stroller	trait	ports::HerNow ports::HerOrder	
 dawn-draws	MarbleDraw	ViewBag	trait	ports::ViewBag	
 dawn-draws	MarbleDrawJob	ViewBag	trait	ports::ViewBag	
 dawn-draws	RuledLocationGround	GarbageSacks	moved	ports::Dressing	
@@ -516,75 +464,38 @@ day-flow	WorldSimulation	EventManager	trait	ports::LiveEvents ports::EventsAtHan
 day-flow	WorldSimulation	HintWatch	trait	ports::LivesADay ports::Told	
 day-flow	WorldSimulation	PosterWalls	trait	ports::Told::PosterTorn ports::LivesADay	
 day-flow	WorldSimulation	Stroller	trait	ports::HerNow ports::HerOrder	
-events-sent-to-her	EncounterWatch	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-sent-to-her	EventDirector	DoorClearanceRule	moved	ports::StreetRule	
-events-sent-to-her	EventDirector	EventInstance	moved	ports::mover_for ports::EventNow::logged_name	
-events-sent-to-her	EventsAhead	DayUnits	trait	ports::DawnsDraw ports::UnitId	
-events-sent-to-her	EventsAhead	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-sent-to-her	EventsAhead	EventScheduler	moved	ports::GroundForRows	
-events-sent-to-her	EventsAhead	EventSpawner	trait	ports::EventsAtHand ports::Spawn ports::GroundAndPlans	
-events-sent-to-her	EventsAhead	EventStreaming	trait	ports::EventsAtHand ports::Spawn ports::GroundAndPlans	
-events-sent-to-her	EventsAhead	EventWorld	trait	ports::LiveEvents ports::EventsAtHand ports::SendAsk ports::LivesADay	
-events-sent-to-her	EventsAhead	PlacementUnit	trait	ports::DawnsDraw ports::UnitId	
-events-sent-to-her	EventsAhead	RowGround	trait	ports::GroundForRows	
-events-sent-to-her	EventsAhead	UnitDraw	trait	ports::DawnsDraw ports::UnitId	
-events-sent-to-her	EventsAhead	WayConfirmation	moved	ports::ground_round ports::DayReach::way_kept	
-events-sent-to-her	RoadToAStop	WayOn	moved	ports::LaysLegs	
-events-sent-to-her	SetOffWatch	EventStreaming	trait	ports::EventsAtHand ports::Spawn ports::GroundAndPlans	
-events-sent-to-her	SetOffWatch	EventWorld	trait	ports::LiveEvents ports::EventsAtHand ports::SendAsk ports::LivesADay	
-events-sent-to-her	SetOffWatch	SpawnSiting	moved	ports::WhereToStart	
-events-sent-to-her	SitedGround	RowGround	trait	ports::GroundForRows	
-events-sent-to-her	SitingMaker	DayLocations	moved	ports::PlaceBook	
-events-sent-to-her	SitingMaker	EventWorld	trait	ports::LiveEvents ports::EventsAtHand ports::SendAsk ports::LivesADay	
-events-sent-to-her	SitingMaker	PlanBuilder	trait	ports::BuildsPlans	
-events-sent-to-her	SitingMaker	RowGround	trait	ports::GroundForRows	
-events-sent-to-her	WalkEvents	DayLocations	trait	ports::PlaceBook	
-events-sent-to-her	WalkEvents	DayReach	trait	ports::DayReach	
-events-sent-to-her	WalkEvents	RowGround	trait	ports::GroundForRows	
-events-sent-to-her	WalkEvents	UnitDraw	trait	ports::DawnsDraw ports::UnitId	
-events-sent-to-her	WalkSiting	DayLocations	trait	ports::PlaceBook	
-events-sent-to-her	WalkSiting	LocationGround	trait	ports::PlaceJudge	
-events-that-chase	EventBarrierPost	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-chase	EventBarrierPost	EventDeparture	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-chase	EventBarrierPost	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-that-chase	EventBarrierPost	Navigator	trait	ports::WayFinder	
-events-that-drive-or-leave	EventDoorQueue	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-that-drive-or-leave	EventDoorQueue	WalkerDoorHold	trait	ports::HutLines	
-events-that-chase	EventFlock	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-chase	EventFlock	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-that-chase	EventGrab	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-chase	EventGrab	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-that-chase	EventGrab	Navigator	trait	ports::WayFinder	
-events-that-chase	EventInvestigation	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-chase	EventInvestigation	EventCarDriving	trait	ports::Begin::StandingForHer	
-events-that-chase	EventInvestigation	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-that-chase	EventInvestigation	EventRouteWalk	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-chase	EventOfficer	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-chase	EventOfficer	EventDeparture	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-chase	EventOfficer	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-that-chase	EventOfficer	Navigator	trait	ports::WayFinder	
-events-that-chase	EventPursuit	ChaseWay	trait	ports::ChaseWays	
-events-that-chase	EventPursuit	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-chase	EventPursuit	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-that-chase	EventPursuit	EventRouteWalk	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-chase	RoadblockFarGuard	EventDeparture	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-chase	RoadblockFarGuard	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-that-chase	RoadblockFarGuard	Navigator	trait	ports::WayFinder	
-events-that-drive-or-leave	EventCarDriving	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-drive-or-leave	EventCarDriving	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-that-drive-or-leave	EventCarDriving	EventInvestigation	trait	ports::AbilityAsk::RunsItsRoute	
-events-that-drive-or-leave	EventCarDriving	LaneBerth	moved	ports::PastHer::berth_beside	
-events-that-drive-or-leave	EventDeparture	EventBarrierPost	trait	ports::EventState::says ports::AbilityAsk::HasLeftItsBody ports::EventState::tiles_under_the_band ports::Begin::TheFarGuardGoes ports::Begin::StandingAsTheBarrier	
-events-that-drive-or-leave	EventDeparture	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-drive-or-leave	EventDeparture	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-that-drive-or-leave	EventDeparture	EventOfficer	trait	ports::AbilityAsk::WalksBack ports::Begin::WalkingBack	
-events-that-drive-or-leave	EventRouteWalk	EventBehaviour	trait	ports::Ability ports::EventCore::begin ports::Begin	
-events-that-drive-or-leave	EventRouteWalk	EventBump	trait	ports::EventCore::step_aside ports::Ability::step_aside ports::Aside	
-events-that-drive-or-leave	EventRouteWalk	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-events-that-drive-or-leave	EventRouteWalk	Navigator	trait	ports::WayFinder	
-events-that-drive-or-leave	WayOn	CarTurn	moved	ports::Turns::turn_into_an_arm	
-events-that-drive-or-leave	WayOn	EventInstance	moved	ports::mover_for ports::EventNow::logged_name	
-events-that-drive-or-leave	WayOn	Navigator	trait	ports::WayFinder	
+the-event-manager	EncounterWatch	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
+the-event-manager	EventDirector	DoorClearanceRule	moved	ports::StreetRule	
+the-event-manager	EventDirector	EventInstance	moved	ports::mover_for ports::EventNow::logged_name	
+the-event-manager	EventsAhead	DayUnits	trait	ports::DawnsDraw ports::UnitId	
+the-event-manager	EventsAhead	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
+the-event-manager	EventsAhead	EventScheduler	moved	ports::GroundForRows	
+the-event-manager	EventsAhead	PlacementUnit	trait	ports::DawnsDraw ports::UnitId	
+the-event-manager	EventsAhead	RowGround	trait	ports::GroundForRows	
+the-event-manager	EventsAhead	UnitDraw	trait	ports::DawnsDraw ports::UnitId	
+the-event-manager	EventsAhead	WayConfirmation	moved	ports::ground_round ports::DayReach::way_kept	
+the-event-manager	RoadToAStop	WayOn	moved	ports::LaysLegs	
+the-event-manager	SetOffWatch	SpawnSiting	moved	ports::WhereToStart	
+the-event-manager	SitedGround	RowGround	trait	ports::GroundForRows	
+the-event-manager	SitingMaker	DayLocations	moved	ports::PlaceBook	
+the-event-manager	SitingMaker	PlanBuilder	trait	ports::BuildsPlans	
+the-event-manager	SitingMaker	RowGround	trait	ports::GroundForRows	
+the-event-manager	WalkEvents	DayLocations	trait	ports::PlaceBook	
+the-event-manager	WalkEvents	DayReach	trait	ports::DayReach	
+the-event-manager	WalkEvents	RowGround	trait	ports::GroundForRows	
+the-event-manager	WalkEvents	UnitDraw	trait	ports::DawnsDraw ports::UnitId	
+the-event-manager	WalkSiting	DayLocations	trait	ports::PlaceBook	
+the-event-manager	WalkSiting	LocationGround	trait	ports::PlaceJudge	
+an-event	EventBarrierPost	Navigator	trait	ports::WayFinder	
+an-event	EventDoorQueue	WalkerDoorHold	trait	ports::HutLines	
+an-event	EventGrab	Navigator	trait	ports::WayFinder	
+an-event	EventOfficer	Navigator	trait	ports::WayFinder	
+an-event	EventPursuit	ChaseWay	trait	ports::ChaseWays	
+an-event	RoadblockFarGuard	Navigator	trait	ports::WayFinder	
+an-event	EventCarDriving	LaneBerth	moved	ports::PastHer::berth_beside	
+an-event	EventRouteWalk	Navigator	trait	ports::WayFinder	
+an-event	WayOn	CarTurn	moved	ports::Turns::turn_into_an_arm	
+an-event	WayOn	Navigator	trait	ports::WayFinder	
 figures	AgentLook	CrowdAgent	trait	ports::LaneBodyNow ports::LaneBody	
 figures	PanTimetable	LanePlaces	trait	ports::LanePlaces ports::LaneKey	
 figures	ThoughtBubble	HintPicture	trait	ports::Thought ports::ThoughtSeen ports::SignSeen	
@@ -647,41 +558,33 @@ houses	Building	GraffitiLook	trait	ports::Dressing ports::TagNow
 houses	Building	RoofShadows	trait	paint::Shades paint::Shade	
 houses	Building	SceneryGround	trait	paint::Look paint::DrawList	
 houses	CityFronts	City	trait	paint::Look paint::DrawList	
-looks-of-people-and-animals	EventLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
-looks-of-people-and-animals	EventLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-looks-of-people-and-animals	FigureLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
-looks-of-people-and-animals	FigureLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-looks-of-people-and-animals	FigureLook	EventScenery	trait	paint::Look ports::EventSeen	
-looks-of-people-and-animals	FigureLook	EventTrail	trait	ports::EventSeen::trail ports::EventSeen::travelled ports::place_back	
-looks-of-people-and-animals	FlockLook	EventFlock	trait	ports::EventSeen::flock	
-looks-of-people-and-animals	HeldPasserByLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
-looks-of-people-and-animals	HeldPasserByLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-looks-of-people-and-animals	LooseDogLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
-looks-of-people-and-animals	LooseDogLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-looks-of-people-and-animals	LooseDogLook	EventTrail	trait	ports::EventSeen::trail ports::EventSeen::travelled ports::place_back	
-looks-of-people-and-animals	PursuerLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
-looks-of-people-and-animals	PursuerLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-looks-of-people-and-animals	SpreadLook	EventFootprints	moved	rows::event_boxes::footprint_of ports::EventSeen::footprint	
-looks-of-people-and-animals	SteamLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
-looks-of-vehicles-and-barriers	BoomLook	SpreadLook	trait	paint::Look ports::EventSeen	
-looks-of-vehicles-and-barriers	BuildingFire	BuildingFacade	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
-looks-of-vehicles-and-barriers	BuildingFire	HouseFront	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
-looks-of-vehicles-and-barriers	CheckpointLook	EventLook	trait	paint::Look ports::EventSeen	
-looks-of-vehicles-and-barriers	CrashLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
-looks-of-vehicles-and-barriers	CrashLook	SpreadLook	trait	paint::Look ports::EventSeen	
-looks-of-vehicles-and-barriers	EventVehicleLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
-looks-of-vehicles-and-barriers	EventVehicleLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-looks-of-vehicles-and-barriers	EventVehicleLook	EventLook	trait	paint::Look ports::EventSeen	
-looks-of-vehicles-and-barriers	EventVehicleLook	LampShine	moved	paint::Shine::Light	
-looks-of-vehicles-and-barriers	FireLook	BuildingFacade	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
-looks-of-vehicles-and-barriers	FireLook	EventLook	trait	paint::Look ports::EventSeen	
-looks-of-vehicles-and-barriers	RoadblockLook	EventBarrierPost	trait	ports::EventSeen::guard ports::EventSeen::pieces	
-looks-of-vehicles-and-barriers	RoadblockLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
-looks-of-vehicles-and-barriers	RoadblockLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-looks-of-vehicles-and-barriers	RoadblockLook	SpreadLook	trait	paint::Look ports::EventSeen	
-looks-of-vehicles-and-barriers	SidewalkFillingLook	EventLook	trait	paint::Look ports::EventSeen	
-looks-of-vehicles-and-barriers	StreetLoopLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
-looks-of-vehicles-and-barriers	StreetLoopLook	EventLook	trait	paint::Look ports::EventSeen	
+event-looks	EventLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
+event-looks	EventLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
+event-looks	FigureLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
+event-looks	FigureLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
+event-looks	FigureLook	EventScenery	trait	paint::Look ports::EventSeen	
+event-looks	FigureLook	EventTrail	trait	ports::EventSeen::trail ports::EventSeen::travelled ports::place_back	
+event-looks	FlockLook	EventFlock	trait	ports::EventSeen::flock	
+event-looks	HeldPasserByLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
+event-looks	HeldPasserByLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
+event-looks	LooseDogLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
+event-looks	LooseDogLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
+event-looks	LooseDogLook	EventTrail	trait	ports::EventSeen::trail ports::EventSeen::travelled ports::place_back	
+event-looks	PursuerLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
+event-looks	PursuerLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
+event-looks	SpreadLook	EventFootprints	moved	rows::event_boxes::footprint_of ports::EventSeen::footprint	
+event-looks	SteamLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
+event-looks	BuildingFire	BuildingFacade	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
+event-looks	BuildingFire	HouseFront	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
+event-looks	CrashLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
+event-looks	EventVehicleLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
+event-looks	EventVehicleLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
+event-looks	EventVehicleLook	LampShine	moved	paint::Shine::Light	
+event-looks	FireLook	BuildingFacade	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
+event-looks	RoadblockLook	EventBarrierPost	trait	ports::EventSeen::guard ports::EventSeen::pieces	
+event-looks	RoadblockLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
+event-looks	RoadblockLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
+event-looks	StreetLoopLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
 picture-tables	EventDrawer	HouseFront	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
 picture-tables	EventLooks	EventBarrierPost	trait	ports::Ability ports::EventCore::begin ports::Begin	
 picture-tables	EventLooks	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
@@ -762,14 +665,11 @@ the-event-manager	DayPlanner	UnitDraw	trait	ports::DawnsDraw ports::UnitId
 the-event-manager	EventManager	DayLocations	trait	ports::PlaceBook	
 the-event-manager	EventManager	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 the-event-manager	EventManager	EventSurroundings	trait	ports::AroundAnEvent	
-the-event-manager	EventManager	PendingWarning	trait	ports::WarningBoard ports::run_the_warnings ports::OwnsWarnings	
 the-event-manager	EventManager	RowGround	trait	ports::GroundForRows	
 the-event-manager	EventManager	Stroller	trait	ports::HerNow ports::HerOrder	
 the-event-manager	EventSources	EventExcitement	trait	ports::ExcitementSources	
 the-event-manager	EventSources	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-the-event-manager	EventSpawner	RoadToAStop	trait	ports::ComesBy::ToAStop ports::WarnedBy::Manager ports::roads_to_a_stop ports::level_with_her ports::way_down_a_road	
 the-event-manager	EventStreaming	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
-the-event-manager	EventStreaming	WalkEvents	trait	ports::DaysPlans::within ports::DaysPlans::today_mut	
 the-event-manager	EventWorld	CityFronts	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
 the-event-manager	EventWorld	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 the-event-manager	EventWorld	Navigator	trait	ports::WayFinder	
@@ -779,9 +679,7 @@ the-event-manager	PosterWalls	CityFronts	moved	ports::Fronts ports::FrontNow
 the-event-manager	PosterWalls	Graffiti	trait	ports::Dressing ports::TagNow	
 the-event-manager	PosterWalls	Stroller	trait	ports::HerNow ports::HerOrder	
 the-event-manager	ShotEvents	EventSurroundings	trait	ports::AroundAnEvent	
-the-event-manager	ShotEvents	EventsAhead	trait	ports::SendsToHer ports::AroundHer ports::SendAsk	
 the-event-manager	ShotEvents	PlacementUnit	trait	ports::DawnsDraw ports::UnitId	
-the-event-manager	ShotEvents	WalkEvents	trait	ports::DaysPlans ports::DaysPlans::plan_mut	
 the-run-log	RunSession	DayController	trait	ports::DayNow	
 the-run-log	RunSession	DayWorld	trait	ports::DayNow ports::Told ports::LivesADay	
 the-run-log	RunSession	ResistanceDirector	trait	ports::ResistanceNow	
@@ -794,15 +692,3 @@ the-run-log	TelemetryObserver	EventManager	trait	ports::LiveEvents ports::Events
 the-run-log	TelemetryObserver	EventSources	trait	ports::ExcitementSources	
 the-run-log	TelemetryObserver	ResistanceDirector	trait	ports::ResistanceNow	
 the-run-log	TelemetryObserver	Stroller	trait	ports::HerNow ports::HerOrder	
-walkers	LaneMover	CarEntryHold	trait	ports::Traffic::holds_the_entry_at	
-walkers	LaneMover	CarTurn	trait	ports::Turns ports::TurnNow	
-walkers	LaneMover	CrowdPockets	trait	ports::Pockets	
-walkers	LaneMover	TrafficIndex	trait	ports::Traffic ports::RoadBefore	
-walkers	LaneStrategy	CrowdPockets	trait	ports::Pockets	
-walkers	LaneStrategy	GapInTheTraffic	trait	ports::Traffic ports::RoadBefore	
-walkers	LaneStrategy	PeopleOnTheRoad	trait	ports::Traffic ports::RoadBefore	
-walkers	LaneStrategy	TrafficIndex	trait	ports::Traffic ports::RoadBefore	
-walkers	WaitAtTheCurb	GapInTheTraffic	trait	ports::Traffic ports::RoadBefore	
-walkers	WaitAtTheCurb	PeopleOnTheRoad	trait	ports::Traffic ports::RoadBefore	
-walkers	WalkerStrategy	GapInTheTraffic	trait	ports::Traffic ports::RoadBefore	
-walkers	WalkerStrategy	PeopleOnTheRoad	trait	ports::Traffic ports::RoadBefore	
