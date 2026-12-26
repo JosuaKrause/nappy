@@ -1,4 +1,4 @@
-"""Cuts the walkers' pictures into ten small sheets, one for each drawn view and walk: 33 pictures wide, the body above its trim."""
+"""Cuts the walkers' pictures into ten small sheets, one a view and walk: 33 pictures wide, the body above its trim."""
 
 from pathlib import Path
 

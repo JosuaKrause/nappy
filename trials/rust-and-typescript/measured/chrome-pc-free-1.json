@@ -1,0 +1,275 @@
+{
+ "run": "my3r9159",
+ "order": [
+  "rust",
+  "typescript"
+ ],
+ "started": "2026-12-26T01:42:59.085Z",
+ "page_version": "f27052193a",
+ "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "screen": {
+  "width": 844,
+  "height": 390,
+  "pixel_ratio": 2,
+  "window_width": 844,
+  "window_height": 390
+ },
+ "timer_resolution_ms": 0.1,
+ "processor_cores": 24,
+ "memory_gb": 16,
+ "finished": true,
+ "pages": {
+  "rust": {
+   "counts": [
+    {
+     "people": 200,
+     "step_ms": {
+      "middle": 0.0293,
+      "most_of_100_95": 0.034,
+      "longest": 0.034,
+      "mean": 0.0274,
+      "measured": 6
+     },
+     "steps_in_one_measurement": 150,
+     "steps_measured": 900,
+     "draw_ms": {
+      "middle": 0.1,
+      "most_of_100_95": 0.165,
+      "longest": 0.165,
+      "mean": 0.1094,
+      "measured": 8
+     },
+     "frames_in_one_measurement": 20,
+     "frame_ms": {
+      "middle": 44.7,
+      "most_of_100_95": 56.7,
+      "longest": 104.2,
+      "mean": 45.6784,
+      "measured": 176
+     },
+     "pictures_a_second": 21.8922,
+     "seconds_watched": 8
+    },
+    {
+     "people": 400,
+     "step_ms": {
+      "middle": 0.0453,
+      "most_of_100_95": 0.0513,
+      "longest": 0.0513,
+      "mean": 0.0452,
+      "measured": 6
+     },
+     "steps_in_one_measurement": 150,
+     "steps_measured": 900,
+     "draw_ms": {
+      "middle": 0.11,
+      "most_of_100_95": 0.13,
+      "longest": 0.13,
+      "mean": 0.1063,
+      "measured": 8
+     },
+     "frames_in_one_measurement": 20,
+     "frame_ms": {
+      "middle": 46.2,
+      "most_of_100_95": 60.1,
+      "longest": 154.7,
+      "mean": 48.0006,
+      "measured": 167
+     },
+     "pictures_a_second": 20.8331,
+     "seconds_watched": 8
+    },
+    {
+     "people": 800,
+     "step_ms": {
+      "middle": 0.0896,
+      "most_of_100_95": 0.1097,
+      "longest": 0.1097,
+      "mean": 0.0933,
+      "measured": 7
+     },
+     "steps_in_one_measurement": 134,
+     "steps_measured": 938,
+     "draw_ms": {
+      "middle": 0.115,
+      "most_of_100_95": 0.14,
+      "longest": 0.14,
+      "mean": 0.1113,
+      "measured": 8
+     },
+     "frames_in_one_measurement": 20,
+     "frame_ms": {
+      "middle": 49.2,
+      "most_of_100_95": 58.3,
+      "longest": 103.1,
+      "mean": 49.4994,
+      "measured": 162
+     },
+     "pictures_a_second": 20.2023,
+     "seconds_watched": 8
+    }
+   ],
+   "bytes": {
+    "page": {
+     "files": 1,
+     "bytes": 459,
+     "over_the_network": 759,
+     "from_the_cache": 0
+    },
+    "code": {
+     "files": 1,
+     "bytes": 3715,
+     "over_the_network": 4015,
+     "from_the_cache": 0
+    },
+    "compiled code": {
+     "files": 1,
+     "bytes": 38192,
+     "over_the_network": 38492,
+     "from_the_cache": 0
+    },
+    "data": {
+     "files": 1,
+     "bytes": 156056,
+     "over_the_network": 156356,
+     "from_the_cache": 0
+    },
+    "pictures": {
+     "files": 10,
+     "bytes": 496801,
+     "over_the_network": 499801,
+     "from_the_cache": 0
+    }
+   },
+   "code_running_ms": 21.3,
+   "first_thing_seen_ms": 105.5,
+   "first_step_ms": 108.1,
+   "all_pictures_there_ms": 286.5,
+   "finished": true,
+   "was_hidden": true
+  },
+  "typescript": {
+   "counts": [
+    {
+     "people": 200,
+     "step_ms": {
+      "middle": 0.0716,
+      "most_of_100_95": 0.1168,
+      "longest": 0.1168,
+      "mean": 0.0748,
+      "measured": 10
+     },
+     "steps_in_one_measurement": 95,
+     "steps_measured": 950,
+     "draw_ms": {
+      "middle": 0.11,
+      "most_of_100_95": 0.14,
+      "longest": 0.14,
+      "mean": 0.1081,
+      "measured": 8
+     },
+     "frames_in_one_measurement": 20,
+     "frame_ms": {
+      "middle": 46.4,
+      "most_of_100_95": 60.5,
+      "longest": 97.7,
+      "mean": 47.6379,
+      "measured": 169
+     },
+     "pictures_a_second": 20.9917,
+     "seconds_watched": 8
+    },
+    {
+     "people": 400,
+     "step_ms": {
+      "middle": 0.0762,
+      "most_of_100_95": 0.1143,
+      "longest": 0.1143,
+      "mean": 0.0815,
+      "measured": 9
+     },
+     "steps_in_one_measurement": 105,
+     "steps_measured": 945,
+     "draw_ms": {
+      "middle": 0.135,
+      "most_of_100_95": 0.165,
+      "longest": 0.165,
+      "mean": 0.1379,
+      "measured": 7
+     },
+     "frames_in_one_measurement": 20,
+     "frame_ms": {
+      "middle": 52.5,
+      "most_of_100_95": 74.8,
+      "longest": 122.7,
+      "mean": 53.602,
+      "measured": 150
+     },
+     "pictures_a_second": 18.656,
+     "seconds_watched": 8
+    },
+    {
+     "people": 800,
+     "step_ms": {
+      "middle": 0.1532,
+      "most_of_100_95": 0.2511,
+      "longest": 0.2511,
+      "mean": 0.164,
+      "measured": 20
+     },
+     "steps_in_one_measurement": 47,
+     "steps_measured": 940,
+     "draw_ms": {
+      "middle": 0.12,
+      "most_of_100_95": 0.165,
+      "longest": 0.165,
+      "mean": 0.1187,
+      "measured": 8
+     },
+     "frames_in_one_measurement": 20,
+     "frame_ms": {
+      "middle": 49.3,
+      "most_of_100_95": 58.9,
+      "longest": 94.2,
+      "mean": 50.0087,
+      "measured": 161
+     },
+     "pictures_a_second": 19.9965,
+     "seconds_watched": 8
+    }
+   ],
+   "bytes": {
+    "page": {
+     "files": 1,
+     "bytes": 461,
+     "over_the_network": 761,
+     "from_the_cache": 0
+    },
+    "code": {
+     "files": 1,
+     "bytes": 14637,
+     "over_the_network": 14937,
+     "from_the_cache": 0
+    },
+    "data": {
+     "files": 1,
+     "bytes": 156056,
+     "over_the_network": 0,
+     "from_the_cache": 1
+    },
+    "pictures": {
+     "files": 10,
+     "bytes": 496801,
+     "over_the_network": 0,
+     "from_the_cache": 10
+    }
+   },
+   "code_running_ms": 32.7,
+   "first_thing_seen_ms": 57.7,
+   "first_step_ms": 71.9,
+   "all_pictures_there_ms": 90.5,
+   "finished": true,
+   "was_hidden": true
+  }
+ }
+}

@@ -15,7 +15,7 @@ export interface PageRecord {
   counts: Counted[]; was_hidden?: boolean; finished?: boolean; error?: string; notes?: Record<string, unknown>;
 }
 export interface Run {
-  run: string; started: string; page_version: string; browser: string; screen: Record<string, unknown>;
+  run: string; order: Which[]; started: string; page_version: string; browser: string; screen: Record<string, unknown>;
   timer_resolution_ms: number; processor_cores?: number; memory_gb?: number; finished: boolean; pages: Partial<Record<Which, PageRecord>>;
 }
 export function read(): Run | null {
@@ -25,7 +25,8 @@ export function write(run: Run) { try { localStorage.setItem(KEY, JSON.stringify
 export function begin(): Run {
   const nav = navigator as Navigator & { deviceMemory?: number };
   const run: Run = {
-    run: Date.now().toString(36), started: new Date().toISOString(), page_version: PAGE_VERSION, browser: navigator.userAgent,
+    // Whoever comes first pays for the graphics' own start, so the order turns round from one run to the next.
+    run: Date.now().toString(36), order: read()?.order?.slice().reverse() ?? [...ORDER], started: new Date().toISOString(), page_version: PAGE_VERSION, browser: navigator.userAgent,
     screen: { width: screen.width, height: screen.height, pixel_ratio: devicePixelRatio, window_width: innerWidth, window_height: innerHeight },
     timer_resolution_ms: resolution(), processor_cores: navigator.hardwareConcurrency, memory_gb: nav.deviceMemory, finished: false, pages: {},
   };
@@ -68,7 +69,7 @@ export class Recorder {
   finish() { this.record.finished = true; this.save(); this.goOn(); }
   private goOn() {
     if (!this.run) return;
-    const next = ORDER[ORDER.indexOf(this.which) + 1];
+    const next = this.run.order[this.run.order.indexOf(this.which) + 1];
     if (!next) { this.run.finished = true; write(this.run); }
     setTimeout(() => location.replace(next ? `../${next}/?run=${this.fresh}` : "../?done=1"), 300);
   }

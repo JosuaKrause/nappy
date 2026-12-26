@@ -3,8 +3,8 @@ interface Exports {
   memory: WebAssembly.Memory; room(size: number): number; people(count: number, upright: boolean): void; step(times: number): void;
   fill(into: number, sheets: number): number; numbers(): number;
 }
-void run("rust", async (bytes, get) => {
-  const { instance } = await WebAssembly.instantiateStreaming(get("walk.wasm"));
+void run("rust", async (bytes, code) => {
+  const { instance } = await WebAssembly.instantiateStreaming(code!);
   const wasm = instance.exports as unknown as Exports;
   const at = wasm.room(bytes.byteLength);
   new Uint8Array(wasm.memory.buffer, at, bytes.byteLength).set(new Uint8Array(bytes));
@@ -16,4 +16,4 @@ void run("rust", async (bytes, get) => {
       return { count, numbers: new Float32Array(wasm.memory.buffer, wasm.numbers(), count * NUMBERS), wanted, x, y };
     },
   };
-});
+}, "walk.wasm");

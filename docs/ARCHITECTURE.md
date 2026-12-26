@@ -1217,7 +1217,7 @@ tools/
   release.sh              cut a release tag, which publishes its GitHub Release
   release-tags.py         the one reader of version tags, and what a deploy publishes
   root-release.txt        the release the site's root serves
-  assemble-site.py        lay out the Pages site: the named release at the root, main under rc/
+  assemble-site.py        lay out the Pages site: the named release at the root, main under rc/, a trial's pages under rc/trial/
   codex-hooks.py          adapts Codex's hook payloads to the shared hooks in .claude/hooks/
   test_*.py               the unit tests pycheck.sh runs
 ```

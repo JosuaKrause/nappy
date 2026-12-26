@@ -1,6 +1,6 @@
 """Whether the built pages belong to the sources beside them. `--write` notes the sources' sum after a build.
 
-    python3 trials/rust-and-typescript/check_built.py
+python3 trials/rust-and-typescript/check_built.py
 """
 
 import hashlib
@@ -9,7 +9,18 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 NOTE = HERE / "built" / "SOURCES.sha256"
-SOURCES = ("shared", "typescript", "rust", "godot", "pages", "data", "package.json", "package-lock.json", "build.sh", "make_pictures.py")
+SOURCES = (
+    "shared",
+    "typescript",
+    "rust",
+    "godot",
+    "pages",
+    "data",
+    "package.json",
+    "package-lock.json",
+    "build.sh",
+    "make_pictures.py",
+)
 LEFT_OUT = {"target", "node_modules", ".out"}
 
 
@@ -48,7 +59,9 @@ def main(argv: list[str]) -> int:
         NOTE.write_text(now, encoding="utf-8")
         return 0
     if not NOTE.is_file() or NOTE.read_text(encoding="utf-8") != now:
-        print("the trial's built pages are not of these sources: run trials/rust-and-typescript/build.sh", file=sys.stderr)
+        print(
+            "the trial's built pages are not of these sources: run trials/rust-and-typescript/build.sh", file=sys.stderr
+        )
         return 1
     print("the trial's built pages belong to their sources")
     return 0

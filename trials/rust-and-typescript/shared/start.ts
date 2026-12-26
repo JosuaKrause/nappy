@@ -2,7 +2,7 @@ import { begin, ORDER, read, type Run, type Which } from "./record.ts";
 const NAMES: Record<Which, string> = { rust: "Rust", typescript: "TypeScript" };
 const go = document.querySelector<HTMLButtonElement>("#go")!, save = document.querySelector<HTMLButtonElement>("#save")!;
 const table = document.querySelector("#table")!, says = document.querySelector("#says")!;
-go.onclick = () => { location.href = `${ORDER[0]}/?run=${begin().run}`; };
+go.onclick = () => { const run = begin(); location.href = `${run.order[0]}/?run=${run.run}`; };
 save.onclick = () => {
   const run = read();
   if (!run) return;

@@ -19,7 +19,7 @@ void main() {
   tint = b.yzw; gl_Position = vec4((at - view.xy) * view.zw, 0, 1);
 }`;
 const FRAGMENT = `#version 300 es
-precision mediump float; in vec2 uv; flat in vec3 tint; uniform sampler2D sheet; uniform float solid; out vec4 c;
+precision highp float; in vec2 uv; flat in vec3 tint; uniform sampler2D sheet; uniform float solid; out vec4 c;
 void main() {
   if (solid > 0.5) { c = vec4(tint, 1); return; }
   vec2 at = vec2(uv.x, uv.y / ${SHEETS}.0);
@@ -29,7 +29,7 @@ void main() {
 // building, sidewalk, road, crossing, park, square, alley, playground, home
 const GROUND = [0x7d6f63, 0xb7b1a4, 0x5b5e63, 0x8b8d8f, 0x74895f, 0xa79f90, 0x6d675f, 0x8f8a68, 0x8a6f5e];
 
-export async function run(which: Which, load: (bytes: ArrayBuffer, get: (file: string) => Promise<Response>) => Promise<Walkers>) {
+export async function run(which: Which, load: (bytes: ArrayBuffer, code?: Response) => Promise<Walkers>, codeFile?: string) {
   const recorder = new Recorder(which), record = recorder.record;
   record.code_running_ms = round(performance.now());
   const get = async (file: string) => {
@@ -39,8 +39,9 @@ export async function run(which: Which, load: (bytes: ArrayBuffer, get: (file: s
   };
   try {
     const canvas = document.querySelector("canvas")!, says = document.querySelector("p")!;
+    const code = codeFile ? get(codeFile) : undefined;
     const bytes = await (await get("../slice.bin")).arrayBuffer();
-    const walkers = await load(bytes, get);
+    const walkers = await load(bytes, await code);
     const stage = new Stage(canvas, bytes), upright = innerHeight > innerWidth;
     let there = 0, asked = 0;
     const ask = (wanted: number) => {
@@ -123,7 +124,7 @@ class Stage {
     }
     ["corner", "a", "b"].forEach((name, i) => gl.bindAttribLocation(program, i, name));
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error("the shader does not link");
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(`the shader does not link: ${gl.getProgramInfoLog(program)}`);
     gl.useProgram(program);
     this.view = gl.getUniformLocation(program, "view")!; this.solid = gl.getUniformLocation(program, "solid")!;
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
