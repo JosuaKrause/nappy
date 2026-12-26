@@ -123,6 +123,7 @@ func update(next_view: Rect2, immediate := false) -> void:
 	var relocated := not _view.has_area() or _view.size != next_view.size \
 			or _view.get_center().distance_to(next_view.get_center()) > GUARD_MARGIN
 	_view = next_view
+	_ground.look(_view)
 	var load_view := _view.grow(LOAD_MARGIN)
 	var retained := _view.grow(RETAIN_MARGIN)
 	var guard := load_view if immediate or relocated else _view.grow(GUARD_MARGIN)

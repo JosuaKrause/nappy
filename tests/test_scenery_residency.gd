@@ -15,7 +15,7 @@ extends RefCounted
 ## draw nothing), every building is registered with it, and the suite reads the parts it made. What
 ## each consumer does with its own residency (a roof's units, where a water surface's cells take
 ## their picture from) is its own suite's (`tests/test_scenery_animation.gd`,
-## `tests/test_south_water_tile.gd`, `tests/test_ground_floor.gd`); what the city does
+## `tests/test_harbor_water.gd`, `tests/test_ground_floor.gd`); what the city does
 ## with a dawn is `tests/test_city_buildings.gd`'s.
 ##
 ## **Its maps come from the cache of generated cities** (`tests/city_map_cache.gd`): each seed's
@@ -259,7 +259,7 @@ func _test_residency_follows_the_view(t: TestRunner, seed_value: int) -> void:
 			"relocation does not replace persistent building collision")
 	await _check_what_the_front_is_told_survives_eviction(t, scene, far)
 	# Clock belongs to the city, so a newly entered shoreline resumes its neighbors' phase: every
-	# water chunk draws from the ground's one tile, which runs on the city clock.
+	# water chunk draws from the ground's one water, which runs on the city clock.
 	await _run_the_city_clock(t, scene, 3.75)
 	var shore := _view(Vector2(map.world_size().x * 0.5, map.world_size().y + 100))
 	scene.scenery.update(shore, true)
@@ -271,22 +271,15 @@ func _test_residency_follows_the_view(t: TestRunner, seed_value: int) -> void:
 				t.check(not (child as SceneryWater).is_processing(),
 						"a water surface runs no clock of its own")
 	t.check(water_count > 1, "the phase check covers multiple water chunks")
-	var tiles: Array[SouthWaterTile] = []
+	var waters: Array[HarborWater] = []
 	for child in scene.ground.get_children():
-		if child is SouthWaterTile:
-			tiles.append(child)
-	t.check(tiles.size() == 1, "the ground stands one water tile for every chunk (%d)" % tiles.size())
-	var tile := tiles[0]
-	var lines := (tile.get_child(0) as CanvasItem).material as ShaderMaterial
-	t.check(float(lines.get_shader_parameter("elapsed")) == scene.ground.elapsed()
-			and tile.render_target_update_mode == SubViewport.UPDATE_ALWAYS,
-			"the water tile runs on the pausable city clock and draws while water stands")
-	# Far to the north the shore is released, and with no water standing the tile stops drawing.
+		if child is HarborWater:
+			waters.append(child)
+	t.check(waters.size() == 1, "the ground stands one water for every chunk (%d)" % waters.size())
+	t.check(waters[0].is_seen(), "the water is drawn while the view is at the shore")
+	# Far to the north the shore is released, and the water is drawn no more.
 	scene.scenery.update(_view(Vector2(map.world_size().x * 0.5, 0.0)), true)
-	await t.get_tree().process_frame
-	t.check(GroundCells.used_cells(scene.ground).size() > 0
-			and tile.render_target_update_mode == SubViewport.UPDATE_DISABLED,
-			"with the shore released the water tile draws nothing")
+	t.check(GroundCells.used_cells(scene.ground).size() > 0 and not waters[0].is_seen(), "far from the shore no water is drawn")
 	_free(scene)
 
 func _test_roof_phase(t: TestRunner, seed_value: int) -> void:

@@ -45,35 +45,22 @@ var _source_of := Callable()
 ## whose ordinary quadrant steps use worst_step_usec.
 var worst_prepare_usec := 0
 var worst_step_usec := 0
-## One pausable city clock, which the south water's tile and the buildings' vents follow
+## One pausable city clock, which the harbor's water and the buildings' vents follow
 ## (`elapsed()`).
 var _elapsed := 0.0
-## The south water's one live tile, which every water surface a chunk stands up draws from: made
-## with the first surface (`_water_tile()`), kept drawing while any surface stands.
-var _tile: SouthWaterTile = null
+## The harbor's water, which every water surface and splash a chunk stands up draws from: made with the
+## map (`configure()`), so that its pictures stand before the day is walked.
+var _water: HarborWater = null
 
 func _process(delta: float) -> void:
 	_elapsed += delta
-	if _tile == null:
-		return
-	_tile.set_clock(_elapsed)
-	_tile.keep_drawing(_water_stands())
+	if _water != null:
+		_water.set_clock(_elapsed)
 
-## Whether a laid or half-laid region stands a water surface now.
-func _water_stands() -> bool:
-	for layer: SceneryRegion in _chunks.values() + _pending_layers():
-		for child: Node in layer.get_children():
-			if child is SceneryWater or child is SeaWallSplash:
-				return true
-	return false
-
-## The south water's tile, made and added on first use, on the city clock.
-func _water_tile() -> SouthWaterTile:
-	if _tile == null:
-		_tile = SouthWaterTile.new()
-		_tile.set_clock(_elapsed)
-		add_child(_tile)
-	return _tile
+## Tells the ground that the player sees `view` of the world: the harbor's water is drawn only while the view reaches it.
+func look(view: Rect2) -> void:
+	if _water != null:
+		_water.look(view)
 
 func configure(map: CityMap, source_of: Callable, composed: TileSet) -> void:
 	clear()
@@ -83,6 +70,11 @@ func configure(map: CityMap, source_of: Callable, composed: TileSet) -> void:
 	_tile_set = composed
 	_sheet = GroundSheet.new(composed)
 	_paving = GroundPaving.new(map)
+	if _water != null:
+		_water.free()
+	# The sea wall is the first row past the map, and the water begins at its foot.
+	_water = HarborWater.new(_grid.rect_of(Rect2i(0, map.size_in_tiles().y, 1, 1)).end.y)
+	add_child(_water)
 
 ## Hands the ground what every region's pictures are laid through, before it lays anything.
 func draw_through(through: SceneryDrawer) -> void:
@@ -92,7 +84,7 @@ func draw_through(through: SceneryDrawer) -> void:
 func tile_set() -> TileSet:
 	return _tile_set
 
-## The city's clock in seconds, which the south water's outlines and the buildings' vents follow.
+## The city's clock in seconds, which the harbor's water and the buildings' vents follow.
 func elapsed() -> float:
 	return _elapsed
 
@@ -231,35 +223,26 @@ func _lay(region: SceneryRegion, tile: Vector2i, rect: Rect2, water_cells: Array
 				_paving.floor_from(tile, source))
 		_paving.lay_on(region, tile, rect, source)
 
-## Stands a water surface for `water_cells` on `region`, if there are any, drawn from the south
-## water's tile, which starts drawing in the same frame so the surface never shows it empty.
+## Stands a water surface for `water_cells` on `region`, if there are any, drawn from the
+## harbor's water.
 func _stand_water(region: SceneryRegion, water_cells: Array[Vector2i]) -> void:
 	if water_cells.is_empty():
 		return
 	var water := SceneryWater.new()
-	water.use_tile(_water_tile())
+	water.use_water(_water)
 	region.add_child(water)
 	water.configure(water_cells, _grid)
-	_tile.keep_drawing(true)
 
 ## Stands the sea wall's splash for `wall_cells` on `region`, the region that lays the wall, so it
-## draws over the wall's picture; it reads the south water's tile, kept drawing while it stands. A
-## splash is over the cells of one row, whose foot is where its strip ends, so each row has its own.
+## draws over the wall's picture. The wall is one row of the map, whose foot is where the water begins.
 func _stand_splash(region: SceneryRegion, wall_cells: Array[Vector2i]) -> void:
 	if wall_cells.is_empty():
 		return
-	var rows: Dictionary = {}
-	for tile in wall_cells:
-		if not rows.has(tile.y):
-			rows[tile.y] = [] as Array[Vector2i]
-		(rows[tile.y] as Array[Vector2i]).append(tile)
-	for row: Array[Vector2i] in rows.values():
-		var splash := SeaWallSplash.new()
-		splash.use_tile(_water_tile())
-		splash.draw_through(_drawer)
-		region.add_child(splash)
-		splash.configure(row, _grid)
-	_tile.keep_drawing(true)
+	var splash := SeaWallSplash.new()
+	splash.use_water(_water)
+	splash.draw_through(_drawer)
+	region.add_child(splash)
+	splash.configure(wall_cells, _grid)
 
 func _pending_layers() -> Array:
 	return _pending.values().map(func(job: Dictionary) -> SceneryRegion: return job.region)

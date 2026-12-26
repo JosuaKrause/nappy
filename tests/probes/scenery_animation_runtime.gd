@@ -17,7 +17,7 @@ var _building: Building
 var _roof := RecordingRoofDrawer.new()
 var _water: SceneryWater
 ## The south water's tile the fixture's water draws from, on a clock that pauses with the fixtures.
-var _tile: SouthWaterTile
+var _harbor: HarborWater
 var _events: Array[EventInstance] = []
 ## What each event's drawer saw built, by event.
 var _seen: Dictionary[EventInstance, SeeingDrawer] = {}
@@ -67,14 +67,14 @@ func _ready() -> void:
 	for y in 4:
 		for x in 8:
 			cells.append(Vector2i(x, y))
-	_tile = SouthWaterTile.new()
-	_fixtures.add_child(_tile)
-	_tile.keep_drawing(true)
+	_harbor = HarborWater.new(0.0)
+	_fixtures.add_child(_harbor)
+	_harbor.look(Rect2(0.0, -32.0, 640.0, 200.0))
 	var clock := WaterClock.new()
 	clock.name = "WaterClock"
-	clock.tile = _tile
+	clock.water = _harbor
 	_fixtures.add_child(clock)
-	_water.use_tile(_tile)
+	_water.use_water(_harbor)
 	_water.configure(cells, TileGrid.even())
 	_watch(_water, "water_surface")
 	if DisplayServer.get_name() == "headless":
@@ -89,14 +89,14 @@ func _exit_tree() -> void:
 		_atlas.release(&"events")
 
 ## The water's clock as the ground keeps it: advanced on its own process frames, which pause with
-## the fixtures, and handed to the tile.
+## the fixtures, and handed to the water.
 class WaterClock extends Node:
-	var tile: SouthWaterTile
+	var water: HarborWater
 	var elapsed := 0.0
 
 	func _process(delta: float) -> void:
 		elapsed += delta
-		tile.set_clock(elapsed)
+		water.set_clock(elapsed)
 
 ## The turning rotor of every vent the building was told to stand.
 func _rotors() -> Array[SceneryLayer]:
@@ -234,7 +234,7 @@ func _finish(duration: float) -> void:
 
 ## Where the water is in its animation: the clock its tile's shader is drawing with.
 func _ripple_clock() -> float:
-	var lines := (_tile.get_child(0) as CanvasItem).material as ShaderMaterial
+	var lines := (_harbor.get_child(0) as CanvasItem).material as ShaderMaterial
 	return float(lines.get_shader_parameter("elapsed"))
 
 func _draw() -> void:
