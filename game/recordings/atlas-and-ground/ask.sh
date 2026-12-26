@@ -48,7 +48,7 @@ for time in first second; do
     mkdir "$asked/$time"
     echo "== the ground, the $time time"
     "${GODOT:-godot}" --headless --path "$root" --script res://game/recordings/atlas-and-ground/ask.gd -- \
-        "$asked/$time" "$size"
+        "$asked/$time" "$size" --no-save
 done
 if ! diff -rq "$asked/first" "$asked/second"; then
     echo "ask.sh: the old game answered otherwise the second time; nothing was written down" >&2

@@ -9,8 +9,10 @@
 //! A piece names its picture by a number and, for grass, a variant, which `paint::Pictures::of_the_ground` turns
 //! into a picture of the sheets. What stands behind each:
 //!
-//! - **A floor or an edge** (0, 7, 13, 14, 15, 18, 19, 20, 30, 32, 33, 34, 35, 36, 37, variant 0): the whole region
-//!   that `assets/ground_tileset.tres` names for that number. 34 and 35 are the same picture, the mountain.
+//! - **A floor or an edge** (0, 7, 13, 14, 15, 18, 19, 20, 30, 32, 33, 35, 36, 37, variant 0): the whole region that
+//!   `assets/ground_tileset.tres` names for that number.
+//! - **The mountain** (34, variant 0): the region 35 names, `illustrated/city-edge/mountain`, without its lowest 32 px,
+//!   640 by 352. 35, the mountain's foot, is the whole of it, 640 by 384.
 //! - **Grass and forest** (12 and 17, variants 0 to 7, the two numbers sharing one set of pictures): a 32 px tile
 //!   put together from `tiles/layers/grass_base` with `variant % 3` clumps blended over it, as
 //!   `GroundLayers._grass_variant()` does: one random generator seeded with the hash of the text

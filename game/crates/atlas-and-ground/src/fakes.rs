@@ -1,11 +1,6 @@
 //! What the part's tests are handed: a table of the ground's pictures, a day's ground that answers from a closure,
 //! and hand-drawn streets.
 
-#![allow(
-    dead_code,
-    reason = "the paving suite, not carried over yet, asks for the rest"
-)]
-
 use base::{Cell, CitySizes, OrderedMap, Rect, StreetLattice, Vec2};
 use facts::{CityDraft, CityNow, EventPlan, Today};
 use paint::{PictureId, Pictures, Region, SheetId};
@@ -61,6 +56,11 @@ impl Sheet {
             }
         }
         Self::new(rows)
+    }
+
+    /// How many pictures the table has.
+    pub(crate) fn count(&self) -> u32 {
+        u32::try_from(self.rows.len()).expect("a test's pictures")
     }
 
     /// The number and variant of a picture.

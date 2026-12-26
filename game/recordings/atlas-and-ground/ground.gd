@@ -4,12 +4,21 @@ extends RefCounted
 ## `GroundTiles.source_for()` answers for every tile of the map, and the size of every picture on the composed sheet.
 ## `crates/atlas-and-ground/src/ground/tests/old_game.rs` reads the files.
 ##
+## A file is the pictures' sizes, the tiles the day changed, the day's ground for every tile, what the city paints
+## every tile and those round the map with, and the regions.
+##
 ## The pieces are read off the old game's own classes: `City.scenery_ground_source()` chooses, `SceneryGround`
 ## prepares whole regions, and each `SceneryRegion` holds the rectangle and the part of the sheet of every picture it
 ## draws. A `NamingSheet` stands in for the sheet, so that the part is told apart from the picture.
 
 const CityFile := preload("res://game/recordings/facts/city_file.gd")
 const DAYS: Array[int] = [1, 5, 9, 14]
+## Two cities whose tiles are 32 px and one whose streets' tiles are not.
+const SEEDS: Array[int] = [4242, 4245, 4247]
+## The small set, at most 1 MB: every day of the first city, and a day of each of the others, the uneven one's the last.
+const SMALL := {4242: [1, 5, 9, 14], 4245: [9], 4247: [14]}
+## How far past the map's edges the city's own answer is written down: past the bridge's and the tunnel's rows.
+const BAND := 40
 ## The city as made, which `facts` recorded and the new game's test reads.
 const CITIES := "res://game/crates/facts/tests/old_game/answers/city-%d.json"
 ## How far apart the places of the pictures lie in the second pass, past any picture's size.
@@ -46,11 +55,8 @@ class Marked:
 
 
 func record(folder: String, is_large: bool) -> void:
-	var cities: Array[int] = [4242]
-	if is_large:
-		cities.append(4247)
-	for seed_value in cities:
-		for day in DAYS:
+	for seed_value in SEEDS:
+		for day: int in DAYS if is_large else SMALL[seed_value]:
 			_a_day(seed_value, day, folder, is_large)
 
 
@@ -81,6 +87,7 @@ func _a_day(seed_value: int, day: int, folder: String, is_large: bool) -> void:
 	_sizes(file, composed)
 	_changed_tiles(file, as_made, map)
 	_sources(file, map, day)
+	_band(file, city)
 	var keys := _every_key(map) if is_large else _some_keys(map, city)
 	file.store_32(keys.size())
 	for key in keys:
@@ -125,10 +132,39 @@ func _changed_tiles(file: FileAccess, as_made: CityMap, map: CityMap) -> void:
 ## What the day's ground is for every tile of the map, row by row, `-1` as 255.
 func _sources(file: FileAccess, map: CityMap, day: int) -> void:
 	var size := map.size_in_tiles()
-	file.store_32(size.x * size.y)
+	var sources := PackedByteArray()
 	for y in size.y:
 		for x in size.x:
-			file.store_8(GroundTiles.source_for(map, Vector2i(x, y), day) & 0xff)
+			sources.append(GroundTiles.source_for(map, Vector2i(x, y), day) & 0xff)
+	_runs(file, sources)
+
+
+## What the city paints every tile with, the map's and those round it: what it stops at, the main road going on, and the
+## yellow of the marked curbs.
+func _band(file: FileAccess, city: City) -> void:
+	var size := city._map.size_in_tiles()
+	var sources := PackedByteArray()
+	for y in range(-BAND, size.y + BAND):
+		for x in range(-BAND, size.x + BAND):
+			sources.append(city.scenery_ground_source(Vector2i(x, y)) & 0xff)
+	file.store_32(BAND)
+	_runs(file, sources)
+
+
+## The bytes as their runs: how many runs, then each one's length and byte.
+func _runs(file: FileAccess, bytes: PackedByteArray) -> void:
+	var lengths: Array[int] = []
+	var values: Array[int] = []
+	for value in bytes:
+		if not values.is_empty() and values[-1] == value and lengths[-1] < 0xffff:
+			lengths[-1] += 1
+		else:
+			lengths.append(1)
+			values.append(value)
+	file.store_32(lengths.size())
+	for index in lengths.size():
+		file.store_16(lengths[index])
+		file.store_8(values[index])
 
 
 ## Every region of the map and of the band round it, where the city stops.
