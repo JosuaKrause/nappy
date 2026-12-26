@@ -224,6 +224,8 @@ pub struct AroundAnEvent<'a> {
     pub fronts: &'a dyn Fronts,
     /// The street's lamps, for whether its own burns.
     pub lamps: &'a crate::LampsNow,
+    /// The traffic lights as the crowd left them in the step before: its keeper advances them, and the events step first.
+    pub lights: &'a facts::TrafficSignals,
     pub passers_by: &'a mut dyn PassersBy,
     pub huts: &'a mut dyn HutLines,
     pub orders: &'a mut Vec<HerOrder>,
