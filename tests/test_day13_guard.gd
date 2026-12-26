@@ -123,6 +123,7 @@ func run(t: TestRunner) -> void:
 	_test_with_none_close_by_a_section_is_taken(t)
 	_test_a_section_across_the_city_is_confirmed(t)
 	_test_a_swap_replaces_what_the_section_holds(t)
+	_test_a_heap_keeps_him_from_no_place(t)
 
 func _test_the_guard_follows_her_to_the_roadblock_she_approaches(t: TestRunner) -> void:
 	var city := _build_city(t, SEED)
@@ -1293,6 +1294,44 @@ func _test_a_swap_replaces_what_the_section_holds(t: TestRunner) -> void:
 			and actual.soft_sealed_tiles() == expected.soft_sealed_tiles(),
 			"(content) the map keeps no body or shut tile of anything the section held")
 	_tear_down(player, director, city)
+
+## **A garbage heap keeps him from no place** (`Mover.put_down()`): the same city's day 13 twice, the second time with a
+## body that gives way on the tile he stood on and one across his line to the roadblock, recorded before she reads the
+## mark as a large heap's tiles are (`City._add_garbage()`). He stands where he stood.
+func _test_a_heap_keeps_him_from_no_place(t: TestRunner) -> void:
+	var stood := Vector2i.ZERO
+	var across := Vector2i.ZERO
+	var rode := Vector2.INF
+	for heaped: bool in [false, true]:
+		var city := _build_city(t, SEED)
+		var director := _start_the_day(t, city, SEED)
+		var player := _rig_player(t, director, director.contact_position())
+		_view = Rect2(player.global_position - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
+		var map := city.map()
+		if heaped:
+			var under: Array[Vector2i] = [stood]
+			var between: Array[Vector2i] = [across]
+			map.obstruct_tiles(1, under, true)
+			map.obstruct_tiles(2, between, true)
+		if director.contact():
+			director.contact().complete_now()
+		var guard := _task_guard()
+		var rider := director.rider()
+		t.check(guard != null and rider != null, "(heap) the task rides a roadblock, guarded")
+		if guard == null or rider == null:
+			_tear_down(player, director, city)
+			return
+		if not heaped:
+			stood = map.world_to_tile(guard.global_position)
+			rode = rider.body_position()
+			across = map.world_to_tile(rode.lerp(guard.global_position, 0.75))
+			t.check(across != stood and not map.is_obstructed(across) and not map.is_obstructed(stood),
+					"(heap) there is open ground for one under him and one across his line (%s, %s)" % [stood, across])
+		else:
+			t.check(rider.body_position() == rode and map.world_to_tile(guard.global_position) == stood,
+					"(heap) with a heap under him and one across his line he stands where he stood (%s, without %s)"
+					% [map.world_to_tile(guard.global_position), stood])
+		_tear_down(player, director, city)
 
 ## Every tile she can walk to from `from` today, around every closure, sealed way and standing body.
 static func _walkable_from(map: CityMap, from: Vector2) -> Dictionary:

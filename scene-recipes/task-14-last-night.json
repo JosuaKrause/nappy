@@ -44,7 +44,7 @@
     }
   },
   "playback": {
-    "walk": "6.21e",
+    "walk": "0.37@135@1.5e0.37@45@4.2e",
     "duration": 6.95,
     "capture_at": 5.95,
     "observations": [

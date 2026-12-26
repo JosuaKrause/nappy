@@ -13,6 +13,8 @@ priority: now
 - Where somebody of the crowd may be put is worked out ahead and looked up, and not found by trying places until one passes; and this for the whole crowd, not for the title's shot alone.
 - A walker's or a car's path is worked out once and kept, and worked out again only when something unexpected happens.
 
+**The change to the engine** (pull request #2862: the release page's build of Godot keeps which function a method's name means, instead of searching for it at every call). The player's words, direct quote, asked whether it goes into the web version at `/rc/`: "Out it in the web version and I can measure" (inbox #2864 in gentle-lynx). **Read as** (the orchestrating session's reading): "Out" is "Put"; it goes into the web version once its review finds nothing more, and with #2862 merged it is in the build of `/rc/`. Their "I wouldn't go to hack the engine just yet." (inbox #700 in velvet-marten) is lifted for this change alone. **Open:** the player's measurement on their phone (a frame record), which also decides whether the change stays for a release.
+
 **Beside it.** olive-wombat (on the phone the game lags and she jumps) holds the lag they met, the intro's stutter among it; this entry is the general way they ask for. merry-walrus (the game is laggy again) is the lag on a laptop.
 
 **The band `now`** is the note's.
@@ -20,3 +22,4 @@ priority: now
 **Items.**
 1. [the-crowds-places-are-worked-out-once.md](the-crowds-places-are-worked-out-once.md)
 2. [the-crowd-walks-on-a-plan.md](the-crowd-walks-on-a-plan.md), whose signed design is [plan.md](plan.md)
+3. [what-she-means-to-a-car.md](what-she-means-to-a-car.md), whose signed design is [what-she-means-to-a-car-plan.md](what-she-means-to-a-car-plan.md)
