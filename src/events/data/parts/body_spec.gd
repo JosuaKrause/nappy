@@ -483,6 +483,18 @@ func stands_on_its_ground() -> bool:
 func fills_as() -> StringName:
 	return _fills_as
 
+## Whether it fills its sidewalk and keeps to its house (`SidewalkFilling.keeps_to_its_house()`).
+func keeps_to_its_house() -> bool:
+	return _fills_as != &"" and SidewalkFilling.of(_fills_as).keeps_to_its_house()
+
+## **How far from its middle a corner has to be, toward each end of its street, for a thing that keeps to its house**
+## (`keeps_to_its_house()`): as far as it reaches on its ground or in what is drawn of it
+## (`SidewalkFilling.reach_along_its_street()`); nothing either way for every other body.
+func reach_from_a_corner(runs_up: bool) -> Vector2:
+	if not keeps_to_its_house():
+		return Vector2.ZERO
+	return SidewalkFilling.of(_fills_as).reach_along_its_street(runs_up)
+
 ## What it stands as where it shuts its street from house to house, by its name in `StreetLoop`; empty for every other body.
 func loops_as() -> StringName:
 	return _loops_as
