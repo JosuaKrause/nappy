@@ -1,0 +1,4 @@
+regions.json the same to the letter: yes
+drawn: 1 pictures; 1 the same as seen; 0 with a pixel over 64; 0 with one over 24 and none over 64; 0 differ by 24 or less; 0 with another region; pixels drawn 7368, differing 0, over 24 0, over 64 0
+png: 16772 pictures; 16772 the same as seen; 0 with a pixel over 64; 0 with one over 24 and none over 64; 0 differ by 24 or less; 0 with another region; pixels drawn 14410618, differing 0, over 24 0, over 64 0
+svg: 311 pictures; 12 the same as seen; 10 with a pixel over 64; 123 with one over 24 and none over 64; 166 differ by 24 or less; 0 with another region; pixels drawn 321379, differing 139067, over 24 428, over 64 14

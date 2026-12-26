@@ -37,10 +37,25 @@ const KINDS: &[(Kind, f64)] = &[(Kind::InTheWindow, 0.85), (Kind::ThroughTheWall
 
 /// The cage of every caged window of a house, by the house's one `roll` for it, from 0 to 1.
 pub fn cage(roll: f64) -> city_kit::Cage {
-    todo!()
+    let mut roll = roll;
+    for &(which, share) in CAGES {
+        roll -= share;
+        if roll < 0.0 {
+            return which;
+        }
+    }
+    city_kit::Cage::Box
 }
 
 /// The kind of a cooled column's machines, by the column's one `roll` for it, from 0 to 1.
 pub fn kind(roll: f64) -> Kind {
-    todo!()
+    let in_the_window = KINDS[0].1;
+    if roll < in_the_window {
+        Kind::InTheWindow
+    } else {
+        Kind::ThroughTheWall
+    }
 }
+
+#[cfg(test)]
+mod tests;

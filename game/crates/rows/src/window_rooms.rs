@@ -10,6 +10,7 @@
 //! Replaces `src/city/window_rooms.gd`.
 
 use crate::{city_kit, cooling_machines};
+use std::sync::LazyLock;
 
 /// What kind of room a window shows. `COVERED` is a window whose room does not tell, behind a blind, curtains
 /// or shutters, and `COOLED` one with a cooling machine in it.
@@ -241,26 +242,57 @@ const STAYS: &[(Kind, f64)] = &[
     (Kind::Cooled, cooling_machines::FLOORS),
 ];
 
+/// A table of rooms made up, by kind.
+type Table = Vec<(Kind, Vec<Room>)>;
+
+/// The three tables, each made once: a city deals thousands of windows from them.
+static PLAIN_ROOMS: LazyLock<Table> = LazyLock::new(|| table_of(ROOMS));
+static MIRRORED_ROOMS: LazyLock<Table> = LazyLock::new(|| table_of(MIRRORED));
+static TALL: LazyLock<Vec<Room>> = LazyLock::new(|| made(TALL_ROOMS));
+
 /// Every room of a kind. **`mirrored` are the same rooms in the same order the other way round**, for the homes
 /// on the other side of a house's stairs; a covered window and one with a machine have no side.
-pub fn rooms(kind: Kind, mirrored: bool) -> Vec<Room> {
-    todo!()
+pub fn rooms(kind: Kind, mirrored: bool) -> &'static [Room] {
+    let of_the_side = |table: &'static Table| {
+        table
+            .iter()
+            .find(|(of, _)| *of == kind)
+            .map(|(_, rooms)| rooms.as_slice())
+    };
+    mirrored
+        .then(|| of_the_side(&MIRRORED_ROOMS))
+        .flatten()
+        .or_else(|| of_the_side(&PLAIN_ROOMS))
+        .expect("every kind has its rooms")
 }
 
 /// The rooms of the same kind and the same way round as the one whose windows show `looks`, that one among
-/// them.
-pub fn of_the_kind_of(looks: &[Look]) -> Vec<Room> {
-    todo!()
+/// them; none where no room shows them.
+pub fn of_the_kind_of(looks: &[Look]) -> &'static [Room] {
+    PLAIN_ROOMS
+        .iter()
+        .chain(MIRRORED_ROOMS.iter())
+        .map(|(_, rooms)| rooms.as_slice())
+        .find(|rooms| {
+            rooms.iter().any(|room| {
+                room.looks().len() == looks.len() && room.looks()[0].dark() == looks[0].dark()
+            })
+        })
+        .unwrap_or(&[])
 }
 
 /// The rooms with tall windows, which stand on upper floors alone.
-pub fn tall_rooms() -> Vec<Room> {
-    todo!()
+pub fn tall_rooms() -> &'static [Room] {
+    &TALL
 }
 
 /// The share of a column's windows, over each other, that show the column's kind of room, 0 to 1.
 pub fn stays_in_its_column(kind: Kind) -> f64 {
-    todo!()
+    STAYS
+        .iter()
+        .find(|(of, _)| *of == kind)
+        .expect("every kind says how strongly it stands in its column")
+        .1
 }
 
 /// What a window shows: the picture with its lamp on, and the one with it off.
@@ -272,15 +304,18 @@ pub struct Look {
 
 impl Look {
     pub fn new(lit_look: city_kit::WindowLook, dark_look: city_kit::WindowLook) -> Self {
-        todo!()
+        Self {
+            lit: lit_look,
+            dark: dark_look,
+        }
     }
 
     pub fn lit(&self) -> city_kit::WindowLook {
-        todo!()
+        self.lit
     }
 
     pub fn dark(&self) -> city_kit::WindowLook {
-        todo!()
+        self.dark
     }
 }
 
@@ -292,12 +327,34 @@ pub struct Room {
 
 impl Room {
     pub fn new(looks_of_it: &[Look]) -> Self {
-        todo!()
+        Self {
+            looks: looks_of_it.to_vec(),
+        }
     }
 
     /// Its windows from the west, one a bay. Two of them show one room, so they stand beside each other in this
     /// order, and their light goes on and off together.
     pub fn looks(&self) -> &[Look] {
-        todo!()
+        &self.looks
     }
 }
+
+fn table_of(rows_by_kind: &[(Kind, &[&[&[city_kit::WindowLook]]])]) -> Table {
+    rows_by_kind
+        .iter()
+        .map(|&(kind, rows)| (kind, made(rows)))
+        .collect()
+}
+
+/// The rooms of a table's rows.
+fn made(rows: &[&[&[city_kit::WindowLook]]]) -> Vec<Room> {
+    rows.iter()
+        .map(|row| {
+            let looks: Vec<Look> = row.iter().map(|pair| Look::new(pair[0], pair[1])).collect();
+            Room::new(&looks)
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests;
