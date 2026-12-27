@@ -1,5 +1,9 @@
-use super::{MOST_IN_A_PARK, grid_over, is_nearest_to, nearest_first, nearest_of};
+use super::{MOST_IN_A_PARK, grid_over, is_nearest_to, nearest_first, nearest_of, spoil_the_used_parks};
+use crate::hand::{Day, OTHER_PARK, PARK, THIRD_PARK, lesson_walk};
+use crate::{Given, Made};
 use base::{Cell, CitySizes, EventKind, Rect, StreetLattice, Vec2};
+use facts::WorldMap;
+use rows::event_def::SpawnMode;
 use rows::{EventCatalogue, EventDef};
 use std::rc::Rc;
 
@@ -46,4 +50,122 @@ fn a_small_court_gets_one_thing_in_its_middle_and_the_widest_park_no_more_than_t
     assert_eq!(points.len() as i64, MOST_IN_A_PARK);
     assert_eq!(points[0], Vec2::new(1500.0, 1500.0));
     assert_eq!(points[1], Vec2::new(4500.0, 1500.0), "row by row");
+}
+
+const PHASE: [fn(&Given<'_>, &mut Made); 1] = [spoil_the_used_parks];
+
+/// How many things stand in each of the three parks.
+fn in_each_park(day: &Day, made: &Made) -> [usize; 3] {
+    [PARK, OTHER_PARK, THIRD_PARK].map(|block| {
+        let plans = made.events().placements().iter();
+        plans
+            .filter(|plan| day.map.lot_holding(plan.placed_at()) == block)
+            .count()
+    })
+}
+
+fn spoiled(used: &[Cell]) -> [usize; 3] {
+    let mut day = Day::new(5);
+    day.used = used.to_vec();
+    let made = day.after(&PHASE);
+    in_each_park(&day, &made)
+}
+
+#[test]
+fn a_park_she_used_has_things_in_it_and_one_she_did_not_has_none() {
+    assert_eq!(spoiled(&[]), [0, 0, 0]);
+    let found = spoiled(&[PARK]);
+    assert!(found[0] > 1 && found[1] == 0 && found[2] == 0, "{found:?}");
+    assert!(found[0] <= MOST_IN_A_PARK as usize);
+}
+
+#[test]
+fn one_park_is_always_left_clean_the_one_she_used_longest_ago() {
+    let found = spoiled(&[OTHER_PARK, PARK, THIRD_PARK]);
+    assert!(found[0] > 0 && found[1] > 0 && found[2] == 0, "{found:?}");
+}
+
+#[test]
+fn the_park_kept_clean_stays_so() {
+    let mut day = Day::new(5);
+    day.used = vec![PARK, OTHER_PARK, THIRD_PARK];
+    let made = day.lend(|given| {
+        let mut made = Made::new(given);
+        made.keep_clean(PARK);
+        spoil_the_used_parks(given, &mut made);
+        made
+    });
+    let found = in_each_park(&day, &made);
+    assert!(found[0] == 0 && found[1] > 0 && found[2] > 0, "{found:?}");
+}
+
+#[test]
+fn what_stands_in_a_park_stays_put_shuts_nothing_and_keeps_apart() {
+    for seed in 0..6 {
+        let mut day = Day::new(12);
+        day.seed = seed;
+        day.used = vec![PARK];
+        let made = day.after(&PHASE);
+        let plans = made.events().placements();
+        for plan in plans {
+            let row = plan.row();
+            assert!(!row.ends_the_day() && !row.moves(), "{}", plan.row_id());
+            assert!(!row.is_handed_to_her_walk());
+            assert_eq!(row.spawn_mode_on(12), SpawnMode::Map);
+            assert!(row.obstructs_within() <= 16.0_f64.max(330.0 / 16.0), "{}", plan.row_id());
+            for other in plans.iter().filter(|other| !std::ptr::eq(*other, plan)) {
+                let apart = plan.placed_at().distance_to(other.placed_at());
+                assert!(apart >= rows::event_rules::EVENT_SPACING_ANY, "seed {seed}");
+            }
+        }
+        assert!(made.notes()[0].text.contains("in the park she used yesterday"));
+        assert_eq!(made.notes()[0].kind, "roll");
+    }
+}
+
+#[test]
+fn a_tile_that_would_shut_a_route_or_that_the_parks_rule_refuses_takes_nothing() {
+    let mut day = Day::new(5);
+    day.used = vec![PARK];
+    day.makes.no_park_ground = day.map.rect_tiles(day.map.calm_area_rect(PARK));
+    assert_eq!(in_each_park(&day, &day.after(&PHASE)), [0, 0, 0]);
+    day.makes.no_park_ground.clear();
+    day.makes.fakes.rule.0 = day.map.rect_tiles(day.map.calm_area_rect(PARK));
+    let made = day.after(&PHASE);
+    assert_eq!(in_each_park(&day, &made), [0, 0, 0]);
+    assert!(made.notes().is_empty());
+}
+
+/// Day 2, its walk passing the park of the day before, which is the one she used.
+fn walked_again() -> Day {
+    let mut day = Day::new(2);
+    day.tutorial = Some(lesson_walk(&day.map, THIRD_PARK, Some(PARK)));
+    day.used = vec![PARK];
+    day
+}
+
+#[test]
+fn the_park_of_the_day_before_is_spoiled_in_sight_of_the_way_on() {
+    for seed in 0..8 {
+        let mut day = walked_again();
+        day.seed = seed;
+        let seen = day.lend(|given| given.seen_from(PARK));
+        assert!(!seen.is_empty(), "the walk passes the park");
+        assert!(day.lend(|given| given.seen_from(OTHER_PARK)).is_empty());
+        let made = day.after(&PHASE);
+        let open = day.map.rect_tiles(day.map.calm_area_rect(PARK));
+        let far = |tile: Cell| {
+            let from = seen.iter().map(|from| (tile - *from).to_vec2().length());
+            from.fold(f64::INFINITY, f64::min)
+        };
+        let edge = open.iter().map(|&tile| (far(tile), tile));
+        let edge = edge.min_by(|one, two| one.0.total_cmp(&two.0)).expect("a park").1;
+        let nearest = made
+            .events()
+            .placements()
+            .iter()
+            .map(|plan| (day.now().world_to_tile(plan.placed_at()) - edge).to_vec2().length())
+            .fold(f64::INFINITY, f64::min);
+        assert!(nearest <= 2.0, "seed {seed}: {nearest}");
+    }
 }

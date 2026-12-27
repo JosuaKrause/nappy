@@ -586,8 +586,8 @@ pub(crate) fn tiles_of(day: &Day, made: &Made, id: &str) -> Vec<Cell> {
         .collect()
 }
 
-/// The blocks' row the lesson walk runs along: the street above it, four streets of it from her own street.
-const WALKED_JUNCTION_ROW: i32 = 1;
+/// The row of junctions the lesson walk runs along: the street above the park it passes.
+const WALKED_JUNCTION_ROW: i32 = 3;
 
 /// The junctions of the lesson walk, in the order she passes them.
 pub(crate) fn lesson_junctions() -> [Cell; 5] {
