@@ -356,6 +356,11 @@ fn the_dog_owed_waits_while_she_stands() {
         director.send_the_owed_dog(STEP, &mut street.around());
     }
     assert!(street.warnings.badges().is_empty());
+    street.she_walks();
+    for _ in 0..90 {
+        director.send_the_owed_dog(STEP, &mut street.around());
+    }
+    assert_eq!(street.warnings.badges().len(), 1, "it is not lost");
 }
 
 /// Warnings of the three ways a thing keeps its line, each of a thing at `place`.
@@ -447,4 +452,23 @@ fn the_ground_round_a_section_is_drawn_before_it_is_taken_over() {
         panic!("one swap");
     };
     assert_eq!(gone.len(), 1, "what the unit drew there goes too");
+}
+
+#[test]
+fn a_car_whose_place_something_has_come_to_stand_by_never_comes() {
+    let mut street = Street::new();
+    let mut director = begun(&mut street, 5);
+    let place = at(Cell::new(40, 2));
+    // Something stands wherever along the lane it would be made.
+    for tile in 4..79 {
+        street.plan("dog_walker", at(Cell::new(tile, 2)));
+    }
+    let along_it = vec![place, at(Cell::new(4, 2))];
+    street.legs.0.otherwise(along_it);
+    let mut warning = kept_lines(&street, place).remove(2);
+    warning.row = street.row("police_patrol").as_sent_ahead();
+    assert!(warning.row.is_sent_ahead());
+    let came = director.comes(&warning, ports::WarningId(1), &mut street.around());
+    assert_eq!(came, Comes::Never);
+    assert!(street.events.spawned.is_empty());
 }
