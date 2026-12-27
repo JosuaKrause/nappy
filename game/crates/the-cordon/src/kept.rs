@@ -109,3 +109,6 @@ impl KeptWalk for KeptWalkField {
         Self::outside(self, city, ground, &shut.iter().copied().collect())
     }
 }
+
+#[cfg(test)]
+mod tests;
