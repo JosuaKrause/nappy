@@ -354,6 +354,30 @@ fn day_two_milestones_are_the_places_of_the_route_once_an_attempt() {
     );
 }
 
+#[test]
+fn a_step_the_calendar_does_not_know_is_counted_as_a_task() {
+    let mut c = counter();
+    c.begin(5);
+    assert_eq!(
+        c.hear(Told::ResistanceStepCompleted(40)),
+        ["nappy-day-5-task-done"]
+    );
+    assert_eq!(
+        c.hear(Told::ResistanceStepFailed(40)),
+        ["nappy-day-5-task-skipped"]
+    );
+}
+
+#[test]
+fn a_mark_seen_that_was_never_offered_is_counted_under_the_walk() {
+    let mut c = counter();
+    c.begin(5);
+    assert_eq!(
+        c.hear(Told::ResistanceMarkSeen(1)),
+        ["nappy-day-5-mark-seen"]
+    );
+}
+
 /// Step 1 is a chalk mark, step 2 the task it unlocks, by the calendar of the resistance.
 #[test]
 fn a_step_is_counted_as_its_kind_under_the_day_that_offered_it() {

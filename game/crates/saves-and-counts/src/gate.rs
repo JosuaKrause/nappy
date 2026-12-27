@@ -24,13 +24,7 @@ impl Gate {
     /// The gate of the page this build runs in. `on_web` is false where the game runs outside a browser.
     pub fn of(config: &RunConfig, build: &BuildInfo, on_web: bool) -> Self {
         Self {
-            may_send: may_ever_send(
-                THE_NEW_GAME_HAS_TAKEN_OVER,
-                on_web,
-                config.is_debug_build(),
-                config.asks_for_the_readout(),
-                build,
-            ),
+            may_send: may_ever_send(THE_NEW_GAME_HAS_TAKEN_OVER, config, build, on_web),
         }
     }
 
@@ -45,17 +39,18 @@ impl Gate {
     }
 }
 
+/// The rule of [`Gate::of`], with whether the new game has taken over handed in, so that what the switch will ask of
+/// each of the others is held before it.
 fn may_ever_send(
     has_taken_over: bool,
-    on_web: bool,
-    is_debug_build: bool,
-    debug_requested: bool,
+    config: &RunConfig,
     build: &BuildInfo,
+    on_web: bool,
 ) -> bool {
     has_taken_over
         && on_web
-        && !is_debug_build
-        && !debug_requested
+        && !config.is_debug_build()
+        && !config.asks_for_the_readout()
         && !build.is_the_release_candidate()
 }
 

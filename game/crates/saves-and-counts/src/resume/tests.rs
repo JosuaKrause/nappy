@@ -44,6 +44,22 @@ fn a_day_under_way_costs_a_nerve_and_the_dawn_is_written_again() {
 }
 
 #[test]
+fn the_nerve_a_reload_cost_is_written_into_the_log_that_is_lent() {
+    let mut run = a_run(3, false);
+    let mut trace = RunTrace::new();
+    take_up(
+        &mut run,
+        Resumed {
+            day_under_way: true,
+        },
+        &mut Vec::new(),
+        &mut trace,
+    );
+    let kinds: Vec<&str> = trace.take().iter().map(|note| note.kind).collect();
+    assert_eq!(kinds, ["nerve"]);
+}
+
+#[test]
 fn the_last_nerve_sends_a_normal_run_back_and_ends_a_hard_one() {
     let mut run = a_run(1, false);
     let (taken, _) = take(&mut run, true);

@@ -6,8 +6,8 @@ extends Node
 ## `saves.answers` is one JSON value a line. A case is `{"in": text}`, a save as a file holds it, and
 ## what the old game made of it in a run begun on seed 1: `"read"` (nothing, or whether a day was under
 ## way), `"again"` (the run written out after), and where a day was under way `"charged"` and `"back"`
-## (the run after the charge, and whether that went back to the checkpoint). The first line holds the
-## build's line, which every save names.
+## (the run after the charge, and whether that went back to the checkpoint). Every save names the
+## build by `BUILD_LINE` in place of the old game's own line, and the first line holds it.
 ##
 ## `counts.answers` is one value a line too: `{"tell": [name, words...], "at": [run day, hard, there]}`
 ## and `"sent"`, the names the page was handed after it, `there` being whether the page's counter had
@@ -16,6 +16,10 @@ extends Node
 
 const EVENT_BUS_SCRIPT := preload("res://src/autoload/event_bus.gd")
 const SCRATCH := "save.json"
+## The line every recorded save names its build by. The old game's own names the commit, so with it the
+## answers would come out otherwise at every commit, and the cuts, which go by a text's length, would
+## fall elsewhere.
+const BUILD_LINE := "v0.0.0 (recorded)"
 const ROWS: Array[String] = ["charging_dog", "charging_dog_tutorial", "alley_robbery", "task_guard",
 		"burning_building", "dog_walker", "chatting_mother", "checkpoint_hut", "cyclist"]
 const ONE_SHOTS: Array[String] = ["fire_truck", "a_one_shot", "burnt \"door\"", "Überfall", ""]
@@ -53,12 +57,12 @@ func _say(value: Dictionary) -> void:
 # ------------------------------------------------------------------- saves ---
 
 func _ask_the_saves(runs: int, mutations: int) -> void:
-	_say({"build": BuildInfo.build_text()})
+	_say({"build": BUILD_LINE})
 	var texts: Array[String] = []
 	for i in runs:
 		var run := _a_run(i)
 		var walk := _rng.randi_range(0, 2)
-		var text := JSON.stringify(GameSave._file_data(run, walk == 1, walk == 2))
+		var text := _file_text(run, walk == 1, walk == 2)
 		texts.append(text)
 		_read_back(text)
 		# Half of them are read and written once more, as a game taken up twice holds them.
@@ -68,7 +72,7 @@ func _ask_the_saves(runs: int, mutations: int) -> void:
 			var save := _save_holding(text)
 			save._read_now(second)
 			save.free()
-			var later := JSON.stringify(GameSave._file_data(second, walk == 1, false))
+			var later := _file_text(second, walk == 1, false)
 			texts.append(later)
 			_read_back(later)
 	# Every refusal and every odd shape there is a name for, and then drawn ones.
@@ -77,6 +81,13 @@ func _ask_the_saves(runs: int, mutations: int) -> void:
 		_read_back(text)
 	for i in mutations - fixed.size():
 		_read_back(_mutated(texts[_rng.randi_range(0, texts.size() - 1)]))
+
+
+## A save as the old game writes it, but for the build's line.
+func _file_text(run: RunState, day_under_way: bool, section_under_way: bool) -> String:
+	var data := GameSave._file_data(run, day_under_way, section_under_way)
+	data["build"] = BUILD_LINE
+	return JSON.stringify(data)
 
 
 func _save_holding(text: String) -> GameSave:
@@ -95,11 +106,11 @@ func _read_back(text: String) -> void:
 	save.free()
 	DirAccess.remove_absolute(_folder.path_join(SCRATCH))
 	var answer := {"in": text, "read": read,
-			"again": JSON.stringify(GameSave._file_data(run, false, false))}
+			"again": _file_text(run, false, false)}
 	if read.get("day_under_way", false):
 		answer["back"] = run.calendar().a_loss_goes_back_to_the_checkpoint()
 		run.calendar().finish_day(GameEnums.DayResult.LOST_HARD_FAIL)
-		answer["charged"] = JSON.stringify(GameSave._file_data(run, false, false))
+		answer["charged"] = _file_text(run, false, false)
 	_say(answer)
 
 

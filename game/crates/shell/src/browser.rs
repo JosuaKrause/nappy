@@ -9,6 +9,7 @@ mod storage;
 
 use crate::away::{AWAY_SENTENCE, Away};
 use crate::names::Names;
+use crate::sent_home::{CountField, count_fields};
 use crate::sheets::SheetOrder;
 use crate::start_times::{StartLine, StartTimes};
 use crate::trouble::FAULT_NAME;
@@ -509,16 +510,18 @@ fn counter_of(window: &Window) -> Result<(JsValue, js_sys::Function), JsValue> {
     Ok((counter, call))
 }
 
-/// One count for GoatCounter: an event under its name, which counts every time it is sent. The site keeps sessions for
-/// the page's visit, and `no_session` takes the event out of them (docs/TELEMETRY.md, "The page counts visits").
+/// One count for GoatCounter, with the fields of [`count_fields()`].
 fn count(window: &Window, name: &str) {
     let counted = || -> Result<(), JsValue> {
         let (counter, call) = counter_of(window)?;
         let what = js_sys::Object::new();
-        Reflect::set(&what, &"path".into(), &name.into())?;
-        Reflect::set(&what, &"title".into(), &name.into())?;
-        Reflect::set(&what, &"event".into(), &true.into())?;
-        Reflect::set(&what, &"no_session".into(), &true.into())?;
+        for (key, field) in count_fields(name) {
+            let value: JsValue = match field {
+                CountField::Text(text) => text.into(),
+                CountField::Yes => true.into(),
+            };
+            Reflect::set(&what, &key.into(), &value)?;
+        }
         call.call1(&counter, &what)?;
         Ok(())
     };

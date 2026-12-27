@@ -1,7 +1,6 @@
 //! The rules of where and when the save is kept.
 
 use super::*;
-use base::DayResult;
 use ports::FakeStore;
 
 const BUILD_TEXT: &str = "v1 (abc)";
@@ -190,23 +189,32 @@ fn a_write_is_told_numbered_and_logged_and_can_be_read_back() {
 }
 
 #[test]
-fn a_run_that_has_ended_is_not_written() {
+fn a_run_that_has_ended_in_any_way_is_not_written() {
+    for ending in [Ending::Bad, Ending::Neutral, Ending::Good] {
+        let mut around = Around::default();
+        let mut save = a_keeper();
+        let mut run = a_run();
+        run.header_mut().set_ending(ending);
+        assert_eq!(around.write(&mut save, &run, Walk::Nothing), None);
+        assert!(around.store.0.is_empty(), "{ending:?}");
+        assert!(around.told.is_empty(), "{ending:?}");
+    }
+}
+
+#[test]
+fn a_number_is_never_used_twice_however_soon_the_browser_answers() {
     let mut around = Around::default();
     let mut save = a_keeper();
-    let mut run = a_run();
-    // A hard run's last nerve ends it.
-    run.restore_mode(true);
-    run.header_mut().set_nerves(1);
-    run.finish_day(
-        DayResult::LostHardFail,
-        None,
-        &mut Vec::new(),
-        &mut RunTrace::new(),
-    );
-    assert_eq!(run.header().ending(), Ending::Bad);
-    assert_eq!(around.write(&mut save, &run, Walk::Nothing), None);
-    assert!(around.store.0.is_empty());
-    assert!(around.told.is_empty());
+    let key = key_of(&release());
+    for (nth, deletes) in [false, false, true, false].into_iter().enumerate() {
+        let number = if deletes {
+            around.clear(&mut save)
+        } else {
+            around.write(&mut save, &a_run(), Walk::Nothing)
+        };
+        assert_eq!(number, u32::try_from(nth + 1).ok());
+        around.settle(&mut save, key, deletes, None);
+    }
 }
 
 #[test]

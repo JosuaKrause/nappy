@@ -9,10 +9,27 @@
 //! was kept ([`GameSave::settle()`]). The number says which change an answer belongs to, and a later change always has
 //! a larger one.
 //!
-//! **When the root asks.** At boot [`GameSave::try_resume()`] and, where a day was under way, [`crate::take_up()`] and
-//! a write between days. [`GameSave::write()`] as a walk begins ([`Walk::of_the_walk_that_begins()`]), after a day or a
-//! section is over, at a section's brief, and for a run sent back to its checkpoint. [`GameSave::clear()`] when a run
-//! ends and at a held restart. [`GameSave::load_in_memory()`] to carry a run sent back into its next boot.
+//! **When the root asks**, in this order:
+//!
+//! 1. Once a page, [`GameSave::new()`].
+//! 2. Each boot, [`GameSave::configure()`] before anything reads or writes.
+//! 3. A boot that carries a run in memory, the one after a run was sent back to its checkpoint, calls
+//!    [`GameSave::load_in_memory()`] on it, reads no file and tells no `RunBegun`. Every other boot calls
+//!    [`GameSave::try_resume()`]; where that finds nothing and no section of the escape is on the run, the root starts a
+//!    fresh run. It then tells `RunBegun`, resumed or not.
+//! 4. Where a day was under way, [`crate::take_up()`]. If its news holds `RunNews::RunEnded`, [`GameSave::clear()`].
+//!    Otherwise, where [`crate::TakenUp::writes_the_dawn`], [`GameSave::write()`] with [`Walk::Nothing`] once the day is
+//!    built. The save symbol listens before this, since the charge can delete the save.
+//! 5. The title is handed `new_game: resumed.is_none()` and `mode_decided: resumed.is_some()`.
+//! 6. As a walk begins, `write` with [`Walk::of_the_walk_that_begins()`]. A fresh run writes nothing before that.
+//! 7. At a section's brief, with that section already set on the run, `write` with [`Walk::Nothing`].
+//! 8. After a day or a section that did not end the run, `write` with [`Walk::Nothing`]; a run sent back to its
+//!    checkpoint is written here, already standing at that dawn.
+//! 9. On the hand-over to the escape, **first set the run's escape section to the building** and only then `write` with
+//!    [`Walk::Nothing`]. The other way round, a game closed on day 14's summary comes back to day 14 and not to the
+//!    escape.
+//! 10. Whenever the news holds `RunNews::RunEnded`, won or lost, and at a held restart, [`GameSave::clear()`].
+//! 11. Each answer of the store goes to [`GameSave::settle()`].
 //!
 //! Replaces the storage half of `src/autoload/game_save.gd`.
 

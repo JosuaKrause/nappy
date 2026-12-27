@@ -80,6 +80,10 @@ pub fn file_text(run: &RunState, under_way: Walk, build_text: &str) -> String {
 ///
 /// A mode, or a flag of a walk under way, that is neither yes-or-no nor a number ends the reading where it stands, as
 /// the old game's error did: what was read before it stays in `run`, and nothing is resumed.
+///
+/// Two kinds of file that neither game writes are read otherwise than the old game reads them: a value of the wrong type
+/// inside a part's own record, which the part's reader in `facts` answers in its own way, and a text that begins with a
+/// byte order mark, which the old game reads and this one refuses.
 pub fn read(run: &mut RunState, text: &str) -> Option<Resumed> {
     let data = Json::parse(text).ok()?;
     let version = match data.get("format_version") {

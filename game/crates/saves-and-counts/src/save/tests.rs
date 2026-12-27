@@ -232,6 +232,8 @@ fn the_mode_is_read_back_and_missing_means_normal() {
     assert!(!back.in_hard_mode());
     read(&mut back, &with(&text, "hard_mode", Json::Number(1.0)));
     assert!(back.in_hard_mode());
+    read(&mut back, &with(&text, "hard_mode", Json::Number(0.0)));
+    assert!(!back.in_hard_mode());
 }
 
 #[test]

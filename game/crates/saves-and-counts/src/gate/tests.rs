@@ -21,7 +21,9 @@ fn a_page_counts_only_when_every_one_of_the_five_allows_it() {
         } else {
             BuildInfo::RELEASE
         };
-        let counts = may_ever_send(taken_over, on_web, debug_build, asks, &build(channel));
+        let query = if asks { "?debug=1" } else { "" };
+        let config = RunConfig::parse(&[], query, debug_build, false, None, false);
+        let counts = may_ever_send(taken_over, &config, &build(channel), on_web);
         assert_eq!(
             counts,
             taken_over && on_web && !debug_build && !asks && !candidate,
