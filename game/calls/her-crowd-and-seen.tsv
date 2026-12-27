@@ -197,10 +197,10 @@ an-event	CarStrategy	CAR_ZEBRA_APPROACH_BRAKE	reads	1	src/events/simulation/beha
 an-event	CarStrategy	CRAWLS_AT	reads	1	src/events/simulation/behaviours/event_car_driving.gd:417	base::crowd_numbers::CRAWLS_AT
 an-event	CarStrategy	FIGURE_SETBACK	reads	1	src/events/simulation/behaviours/event_car_driving.gd:374	base::crowd_numbers::FIGURE_SETBACK
 figures	CarStrategy	braking_distance	calls	1	src/crowd/pan_timetable.gd:192	base::crowd_numbers::braking_distance
-an-event	CarTurn	entry_point_along	calls	1	src/events/simulation/way_on.gd:508
-an-event	CarTurn	into_an_arm	calls	1	src/events/simulation/way_on.gd:506
+an-event	CarTurn	entry_point_along	calls	1	src/events/simulation/way_on.gd:508	ports::TurnNow::entry
+an-event	CarTurn	into_an_arm	calls	1	src/events/simulation/way_on.gd:506	ports::Turns::turn_into_an_arm
 an-event	CarTurn	length	calls	2	src/events/simulation/way_on.gd:515	ports::TurnNow::length
-an-event	CarTurn	point_at	calls	2	src/events/simulation/way_on.gd:515	maybe: ports::CameraWay::point_at ports::PannedCar::point_at
+an-event	CarTurn	point_at	calls	2	src/events/simulation/way_on.gd:515	ports::Turns::along
 an-event	Crowd	BUMP_DURATION	reads	2	src/events/simulation/behaviours/event_bump.gd:158	base::crowd_numbers::BUMP_DURATION
 an-event	Crowd	BUMP_INNER_RADIUS	reads	1	src/events/simulation/behaviours/event_bump.gd:162	base::crowd_numbers::BUMP_INNER_RADIUS
 an-event	Crowd	BUMP_INTENSITY	reads	1	src/events/simulation/behaviours/event_bump.gd:162	base::crowd_numbers::BUMP_INTENSITY
@@ -268,7 +268,7 @@ an-event	WalkerDoorHold	admit	calls	1	src/events/simulation/behaviours/event_doo
 an-event	WalkerDoorHold	in_front_of	calls	1	src/events/simulation/behaviours/event_door_queue.gd:111	ports::HutLines::in_front_of
 an-event	WalkerDoorHold	join	calls	1	src/events/simulation/behaviours/event_door_queue.gd:69	ports::HutLines::join
 an-event	WalkerDoorHold	place_of	calls	1	src/events/simulation/behaviours/event_door_queue.gd:127	ports::HutLines::place_of
-an-event	WalkerDoorHold	release	calls	3	src/events/simulation/behaviours/event_door_queue.gd:57
+an-event	WalkerDoorHold	release	calls	3	src/events/simulation/behaviours/event_door_queue.gd:57	ports::HutLines::leave
 an-event	WalkerDoorHold	seen_from	calls	1	src/events/simulation/behaviours/event_door_queue.gd:112	ports::HutLines::seen_from
 an-event	WalkerDoorHold	stands_at	calls	4	src/events/simulation/behaviours/event_door_queue.gd:82	ports::HutLines::stands_at
 an-event	WalkerStrategy	WALKER_DOOR_COOLDOWN_RADIUS	reads	1	src/events/simulation/behaviours/event_door_queue.gd:99	base::crowd_numbers::WALKER_DOOR_COOLDOWN_RADIUS
@@ -1464,19 +1464,19 @@ the-event-manager	VisibleView	sees_any	calls	1	src/events/simulation/event_manag
 an-event	VisibleView	share_of	calls	1	src/events/simulation/event_instance.gd:533
 the-event-manager	VisibleView	share_of	calls	3	src/events/simulation/encounter_watch.gd:184
 the-event-manager	VisibleView	use_cover	calls	1	src/events/simulation/event_manager.gd:261
-an-event	WhereSheIs	at	calls	50	src/events/simulation/behaviours/event_barrier_post.gd:99
+an-event	WhereSheIs	at	calls	50	src/events/simulation/behaviours/event_barrier_post.gd:99	ports::HerNow::place
 an-event	WhereSheIs	baby_is_awake	calls	1	src/events/simulation/event_instance.gd:1713	maybe: ports::HerNow::baby_is_awake
 the-event-manager	WhereSheIs	baby_is_awake	calls	1	src/events/simulation/checkpoint_controller.gd:220	maybe: ports::HerNow::baby_is_awake
-an-event	WhereSheIs	crossings	calls	1	src/events/simulation/behaviours/event_car_driving.gd:418
+an-event	WhereSheIs	crossings	calls	1	src/events/simulation/behaviours/event_car_driving.gd:418	ports::HerOnTheStreet::crossings
 the-event-manager	WhereSheIs	forget	calls	1	src/events/simulation/event_manager.gd:450
-an-event	WhereSheIs	going	calls	5	src/events/simulation/behaviours/event_car_driving.gd:418
-an-event	WhereSheIs	ground	calls	5	src/events/simulation/behaviours/event_car_driving.gd:409
+an-event	WhereSheIs	going	calls	5	src/events/simulation/behaviours/event_car_driving.gd:418	ports::HerOnTheStreet::going
+an-event	WhereSheIs	ground	calls	5	src/events/simulation/behaviours/event_car_driving.gd:409	ports::HerNow::ground ports::HerOnTheStreet::ground
 an-event	WhereSheIs	handle_for_an_event	calls	1	src/events/simulation/event_instance.gd:369
 an-event	WhereSheIs	is_held_at_a_door	calls	2	src/events/simulation/behaviours/event_officer.gd:87	maybe: ports::HerNow::is_held_at_a_door
 the-event-manager	WhereSheIs	is_held_at_a_door	calls	1	src/events/simulation/event_manager.gd:792	maybe: ports::HerNow::is_held_at_a_door
 an-event	WhereSheIs	is_running	calls	1	src/events/simulation/behaviours/event_pursuit.gd:336
-an-event	WhereSheIs	nowhere	calls	4	src/events/simulation/behaviours/event_behaviour.gd:27
-an-event	WhereSheIs	pram_at	calls	2	src/events/simulation/behaviours/event_car_driving.gd:564
+an-event	WhereSheIs	nowhere	calls	4	src/events/simulation/behaviours/event_behaviour.gd:27	away: where nobody is told she is, an event and its turn hold no place of hers at all
+an-event	WhereSheIs	pram_at	calls	2	src/events/simulation/behaviours/event_car_driving.gd:564	base::HerGround::stroller
 the-event-manager	WhereSheIs	tell	calls	1	src/events/simulation/event_manager.gd:836
 an-event	WhereSheIs	view	calls	5	src/events/simulation/behaviours/event_grab.gd:159
 

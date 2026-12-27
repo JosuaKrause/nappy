@@ -35,7 +35,8 @@ pub struct EventNow {
     /// What it stands on, `None` for one with no solid part. It lies along [`EventSeen::axis`]. A car has one as soon as it
     /// stood clear of her once, driving or not.
     pub solid: Option<(GroundShape, Vec2)>,
-    /// The box round that, turned as it is.
+    /// The box round that, turned as it is. **A car that drives has an empty one at its middle**: its body is
+    /// [`EventNow::solid`], as long as its vehicle, and closes no ground.
     pub solid_box: Option<Rect>,
     /// What it draws, on the ground.
     pub drawn: Rect,

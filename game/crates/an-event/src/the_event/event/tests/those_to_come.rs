@@ -1,9 +1,9 @@
 //! Whether what chases, drives and leaves can stand on the core: a dog, a vehicle that lets a man out, the man who walks
 //! back to it and a guard who leaves his barrier, each through its life and saved and restored in its middle.
 //!
-//! The abilities are drafts of those two modules, written against the heads of `ports` alone (`drafts.rs`). What is held
-//! here is the core's side: what it lends them, when it asks them, what it keeps for them. The suites of the modules
-//! themselves come with them.
+//! The driving and the departure are the crate's own; the chasing abilities are drafts, written against the heads of
+//! `ports` alone (`drafts.rs`). What is held here is the core's side: what it lends them, when it asks them, what it keeps
+//! for them. The rules of each module stand beside it.
 
 use super::*;
 use rows::{HuntSpec, LethalSpec, NoticeSpec, PursuitSpec, RouteSpec, VehicleSpec};
@@ -219,7 +219,8 @@ fn a_car_that_may_not_go_on_takes_its_step_and_the_end_of_its_route_back() {
     let mut event = street.make_with(&on_its_way(&row, 30.5), &Drafts);
     street.step(&mut event, 2.0);
     let stands = event.now().place;
-    assert!((stands.y() - down(30.0).y()).abs() < 0.1, "{stands:?}");
+    // A step of a px more would leave it nearer her than it may come.
+    assert!((stands.y() - down(29.0).y()).abs() < 0.1, "{stands:?}");
     assert!(event.now().phase < EventPhase::Parked);
     assert_eq!(event.seen().covered_last_step, 0.0);
     street.put_her(down(400.0));
@@ -229,8 +230,13 @@ fn a_car_that_may_not_go_on_takes_its_step_and_the_end_of_its_route_back() {
         (EventPhase::Parked, down(30.5))
     );
     assert_eq!(event.seen().travelled, 30.5);
-    let again = goes_on(&mut street, &event, &on_its_way(&row, 30.5));
-    assert_eq!(again.now().phase, EventPhase::Parked, "at once, in no step");
+    // Set on the last px of its route it has not run past its end yet: it parks in its first step, as the old game's did.
+    let mut again = goes_on(&mut street, &event, &on_its_way(&row, 30.5));
+    street.step(&mut again, STEP);
+    assert_eq!(
+        (again.now().phase, again.now().place),
+        (EventPhase::Parked, down(30.5))
+    );
 }
 
 /// An officer who got out of a vehicle that stands 40 px above him.
