@@ -517,8 +517,11 @@ impl Event {
         for ability in slots.iter().filter_map(|slot| slot.as_deref()) {
             ability.shows(now, &mut core.seen);
         }
+        core.seen.is = now.is;
         core.seen.guard = now.guard;
         core.figure.go_on(now, &mut core.seen);
+        // The core counts the stride once a step, and this is written more often than that.
+        core.seen.carried.gait_phase = core.stride;
         if let Some(vehicle) = &mut now.vehicle {
             vehicle.doors = Reading::new(&*core, &**slots, core.her.as_ref())
                 .places_of_its_men(i64::from(vehicle.officers_owed));

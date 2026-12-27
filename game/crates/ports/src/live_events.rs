@@ -512,6 +512,8 @@ pub struct EventSeen {
     /// The way its long side runs.
     pub axis: Vec2,
     pub phase: EventPhase,
+    /// What the event is, whole, for the rule of a pose, which asks more of it than the three below say again.
+    pub is: EventIs,
     /// As the three of [`EventIs`], none of which is a phase by another name: a pose hangs on them. One that holds still
     /// through its warning does so while it is telegraphing and its row says so ([`EventDef::holds_still`]).
     pub is_waiting: bool,
@@ -565,6 +567,8 @@ pub struct EventSeen {
     pub trail_covered: f64,
     /// The door of its hut stands open, for a guard who comes out of it.
     pub is_its_door_open: bool,
+    /// What its figures and animals are drawn by that goes on from step to step; the event takes it on in its step.
+    pub carried: crate::Carried,
 }
 
 /// One bird or beast of a flock.
@@ -641,6 +645,7 @@ impl EventSeen {
             facing: event.facing,
             axis: event.facing,
             phase: event.phase,
+            is: event.is,
             is_waiting: event.is.waiting,
             is_telegraphing: event.is.telegraphing,
             is_standing_for_its_notice: event.is.standing_for_its_notice,
@@ -670,6 +675,7 @@ impl EventSeen {
             trail: Vec::new(),
             trail_covered: 0.0,
             is_its_door_open: false,
+            carried: crate::Carried::default(),
         }
     }
 }
