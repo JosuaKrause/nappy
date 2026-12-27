@@ -270,8 +270,9 @@ pub trait EventsAtHand: LiveEvents {
     /// The plan's event, where it is in the world. Whoever brings the events in and out keeps this, and no event says it of
     /// itself: a plan may let go of one that stays ([`EventsAtHand::let_go_of_the_last`]).
     fn of_plan(&self, plan: PlanId) -> Option<EventId>;
-    /// Whether the plan's waiting event may set off unseen.
-    fn may_set_off(&self, plan: PlanId) -> bool;
+    /// Whether the plan's waiting event may set off: it has a place, is not over for the day and has no event in the
+    /// world. Asked before a warning of it goes up, so that none goes up for a plan that is over.
+    fn may_set_off(&self, plans: &dyn DaysPlans, plan: PlanId) -> bool;
     /// Lets it set off, `None` where it may not after all.
     fn set_off(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) -> Option<EventId>;
     /// A plan that comes whenever she steps on its ground lets go of the event it sent last, so that it can send again.
@@ -914,11 +915,12 @@ impl EventsAtHand for FakeEvents {
         its.find(|(whose, id)| *whose == plan && self.live.get(*id).is_some())
             .map(|(_, id)| *id)
     }
-    fn may_set_off(&self, plan: PlanId) -> bool {
+    fn may_set_off(&self, _plans: &dyn DaysPlans, plan: PlanId) -> bool {
         self.may_set_off.contains(&plan)
     }
     fn set_off(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) -> Option<EventId> {
-        self.may_set_off(plan)
+        self.may_set_off
+            .contains(&plan)
             .then(|| self.stream(on, plan, true))
             .flatten()
     }

@@ -17,7 +17,9 @@ use base::{
     tuning,
 };
 use facts::{CityNow, RouteTree, RunState, WorldMap};
-use ports::{Dressing, HerNow, HungNow, InView, LiveEvents, PastePlace, PasteWall, Pasting, Told};
+use ports::{
+    Dressing, Fronts, HerNow, HungNow, InView, LiveEvents, PastePlace, PasteWall, Pasting, Told,
+};
 use rows::picture_names::{PRESS_REACH, PRESS_TO_TEAR};
 use rows::poster_art::{Kind, TEARS};
 
@@ -37,6 +39,9 @@ const PASTE_EVERY: f64 = 2.0;
 const FIRST_PASTE_AFTER: f64 = 0.8;
 /// How far her steering has to point into the wall to be a push: the sine of its angle with the wall's line.
 const PRESS_INTO: f64 = 0.5;
+/// No tag stands on a wall with alley ground within so many tiles of the wall's own tile, across and down: an alley's
+/// ground is where a chalk mark tells a task, and the chalk stays the one sign of the resistance at an alley's mouth.
+const ALLEY_CLEARANCE_OF_A_TAG: i32 = 3;
 /// The marbles of a tear, `true` for one that brings somebody after her: the run's first tear is safe, then one in ten.
 const TEAR_PRE_BAG: [bool; 1] = [false];
 const TEAR_BAG: [bool; 10] = [
@@ -142,6 +147,17 @@ struct Job {
 }
 
 impl PosterWalls {
+    /// The tiles before a wall where a tag of the resistance may be sprayed, house by house from the west: every place
+    /// that has room for a sign and whose wall is clear of alleys. Asked once, as the city is put up and before its first
+    /// day, since a shop boarded up later has other places and the run's tags stay where they were laid.
+    pub fn cells_for_tags(city: CityNow<'_>, fronts: &dyn Fronts) -> Vec<Cell> {
+        walls_with_places(fronts)
+            .flat_map(|wall| wall.places)
+            .filter(|place| place.takes_a_sign && is_clear_of_alleys(city, place.tile + Cell::UP))
+            .map(|place| place.tile)
+            .collect()
+    }
+
     /// Before the first day: `tiles` are those of the city's large heaps ([`PosterWalls::behind_heaps`]).
     pub fn leave_bare(&mut self, tiles: &[Cell]) {
         self.behind_heaps = tiles.to_vec();
@@ -175,24 +191,15 @@ impl PosterWalls {
         }
     }
 
-    /// The places of today: a shop that was boarded up overnight has other ones. Of two before one wide tile the first counts.
+    /// The places of today: a shop that was boarded up overnight has other ones.
     fn read_the_places(&mut self, lent: &AroundTheWalls<'_>) {
         self.walls.clear();
         self.by_tile = OrderedMap::new();
-        for mut wall in lent.fronts.walls_to_paste_on() {
-            let mut places: Vec<PastePlace> = Vec::new();
-            for place in wall.places {
-                if places.iter().all(|taken| taken.tile != place.tile) {
-                    places.push(place);
-                }
-            }
-            for (i, place) in places.iter().enumerate() {
+        for wall in walls_with_places(&*lent.fronts) {
+            for (i, place) in wall.places.iter().enumerate() {
                 self.by_tile.insert(place.tile, (self.walls.len(), i));
             }
-            if !places.is_empty() {
-                wall.places = places;
-                self.walls.push(wall);
-            }
+            self.walls.push(wall);
         }
     }
 
@@ -419,6 +426,32 @@ impl PosterWalls {
         );
         brings_somebody
     }
+}
+
+/// Every wall with a place for a sheet. Of two places before one wide tile the first counts.
+fn walls_with_places(fronts: &dyn Fronts) -> impl Iterator<Item = PasteWall> {
+    fronts
+        .walls_to_paste_on()
+        .into_iter()
+        .filter_map(|mut wall| {
+            let mut places: Vec<PastePlace> = Vec::new();
+            for place in wall.places {
+                if places.iter().all(|taken| taken.tile != place.tile) {
+                    places.push(place);
+                }
+            }
+            wall.places = places;
+            (!wall.places.is_empty()).then_some(wall)
+        })
+}
+
+/// Whether no alley ground lies near `wall`, a tile of a house's front.
+fn is_clear_of_alleys(city: CityNow<'_>, wall: Cell) -> bool {
+    let reach = -ALLEY_CLEARANCE_OF_A_TAG..=ALLEY_CLEARANCE_OF_A_TAG;
+    reach.clone().all(|down| {
+        let mut across = reach.clone();
+        across.all(|across| city.tile_at(wall + Cell::new(across, down)) != TileType::Alley)
+    })
 }
 
 /// The run's bag of tears with `tears` drawn: made anew where the run is another or was given back.

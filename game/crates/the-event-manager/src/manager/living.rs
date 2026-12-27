@@ -580,8 +580,8 @@ impl EventsAtHand for Living {
         self.streamed.get(&plan)?.live
     }
 
-    fn may_set_off(&self, plan: PlanId) -> bool {
-        self.of_plan(plan).is_none()
+    fn may_set_off(&self, plans: &dyn ports::DaysPlans, plan: PlanId) -> bool {
+        self.waits_to_set_off(plans, plan)
     }
 
     fn set_off(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) -> Option<EventId> {

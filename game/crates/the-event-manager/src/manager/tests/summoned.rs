@@ -46,6 +46,12 @@ fn a_burning_house_she_sees_calls_its_engine_which_is_warned_of_and_then_comes_d
     let engine = living.now(LiveEvents::ids(living)[1]).expect("it lives");
     assert_eq!(engine.row.id(), "fire_truck");
     assert!(engine.place.y() == 80.0 && engine.place.x() >= 232.0);
+    // She has not moved, so it comes in just out of her sight, where the warning pointed, and not at the road's end.
+    assert!(
+        engine.place.distance_to(points_at) < 1.0,
+        "{:?}",
+        engine.place
+    );
     assert_ne!(engine.phase, EventPhase::Gone);
     // One house has one engine.
     for _ in 0..30 {

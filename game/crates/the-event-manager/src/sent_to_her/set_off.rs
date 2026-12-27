@@ -43,7 +43,7 @@ impl SetOff {
             } else if here.distance_to(plan.placed_at()) > self.how_near(id, around) {
                 continue;
             }
-            if around.events.may_set_off(id) {
+            if around.events.may_set_off(&*around.on.plans, id) {
                 self.warn_of(id, here, around);
             }
         }
