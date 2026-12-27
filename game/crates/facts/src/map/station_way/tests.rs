@@ -194,7 +194,8 @@ fn from_the_door_itself_no_way_is_given_and_the_door_is_reached() {
     let here = town(&drawn(&["...."]), Cell::new(2, 0));
     let laid = lay(&here);
     assert_eq!(way(&here, &laid, Cell::new(2, 0)), []);
-    assert_eq!(first(&here, &laid, Cell::new(2, 0)), (true, Vec::new()));
+    let none = laid.first_way(here.now(), here.middle(Cell::new(2, 0)));
+    assert_eq!((none.reaches_the_door, none.places), (true, Vec::new()));
 }
 
 #[test]
@@ -285,4 +286,26 @@ fn of_two_ways_of_one_cost_it_takes_the_one_that_steps_first_in_the_old_order() 
     let here = town(&lines(".=.", ".#."), Cell::new(0, 0));
     let (_, corners) = first(&here, &lay(&here), Cell::new(2, 0));
     assert_eq!(corners, [(2, 13), (0, 13), (0, 0)]);
+}
+
+#[test]
+fn the_first_way_keeps_its_heading_past_where_it_could_turn() {
+    // It has to start down; from there it goes on down to the far row and turns once.
+    let here = town(&drawn(&[".#..", "....", "....", "...."]), Cell::new(3, 3));
+    let (_, corners) = first(&here, &lay(&here), Cell::new(0, 0));
+    assert_eq!(corners, [(0, 3), (3, 3)]);
+}
+
+#[test]
+fn what_is_shut_for_the_figure_as_it_is_sent_is_no_way_and_a_shut_door_is_not_reached() {
+    let lines = drawn(&["...", "...", "..."]);
+    let mut here = town(&lines, Cell::new(2, 0));
+    here.today.seal_soft_tile(Cell::new(1, 0));
+    let (reaches, corners) = first(&here, &lay(&here), Cell::new(0, 0));
+    assert!(reaches);
+    assert!(corners.len() > 1, "round the seal: {corners:?}");
+    let mut here = town(&lines, Cell::new(2, 0));
+    shut(&mut here, Cell::new(2, 0));
+    let (reaches, corners) = first(&here, &lay(&here), Cell::new(0, 0));
+    assert_eq!((reaches, corners.last()), (false, Some(&(1, 0))));
 }
