@@ -45,6 +45,8 @@ pub struct ParkCordon {
     /// The park's own people walking out.
     pub(crate) people: Vec<Leaver>,
     pub(crate) started: bool,
+    /// Nobody being walked out had still to come through the gap at the end of the last step.
+    is_emptied: bool,
     /// How far an officer's body reaches round his feet, for his move.
     pub(crate) officer_reach: f64,
     pub(crate) drawing: Rect,
@@ -293,6 +295,7 @@ impl Cordon for ParkCordon {
             self.close(around);
             self.say(around.trace);
         }
+        self.is_emptied = !self.still_to_come_out(&*around.events);
         self.keep_what_is_seen();
     }
 
@@ -334,6 +337,6 @@ impl Cordon for ParkCordon {
     }
 
     fn is_empty_of_people(&self) -> bool {
-        self.people.is_empty() && self.leaving.is_empty()
+        self.is_emptied
     }
 }

@@ -214,7 +214,7 @@ impl ParkCordon {
     }
 
     /// Whether anyone being walked out has still to come out through the last gap.
-    fn still_to_come_out(&self, events: &dyn LiveEvents) -> bool {
+    pub(crate) fn still_to_come_out(&self, events: &dyn LiveEvents) -> bool {
         let at_the_line = self.line.rect.grow(WALKER_REACH);
         self.officers
             .iter()
