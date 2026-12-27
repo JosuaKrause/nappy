@@ -38,6 +38,11 @@ const CHECK_MARGIN: f64 = 4.0;
 const CHECK_GAP: f64 = 4.0;
 const CHECK_SCALE: f64 = 1.5;
 const CHECK_REACH: f64 = 28.0;
+/// How round the box's corners are, and what the engine's picture of an empty box lays over it.
+const CHECK_CORNER: f64 = 3.0;
+const CHECK_EMPTY: Color = Color::with_alpha(0.0, 0.0, 0.0, 0.29);
+/// The straight pieces a corner is made of.
+const CORNER_PIECES: u32 = 4;
 
 const BUTTONS: [Vec2; 3] = [
     screen::FOCUS_LEFT,
@@ -327,26 +332,29 @@ impl Title {
             drawn.position + edge * CHECK_SCALE,
             Vec2::new(CHECK_BOX, CHECK_BOX) * CHECK_SCALE,
         );
-        lay(list, palette::BUTTON_FILL, Shape::Filled(frame));
-        let (from, to) = (frame.position, frame.end());
-        let round = vec![
-            from,
-            Vec2::new(to.x(), from.y()),
-            to,
-            Vec2::new(from.x(), to.y()),
-            from,
-        ];
-        lay(list, palette::BUTTON_HOVER, Shape::Line(round, CHECK_SCALE));
+        // The box the engine lays there: a plate of the buttons' colors with round corners, darkened while it is empty.
+        let corner = CHECK_CORNER * CHECK_SCALE;
+        lay(
+            list,
+            palette::BUTTON_FILL,
+            Shape::Outline(rounded(frame, corner)),
+        );
+        let inside = frame.grow(-CHECK_SCALE);
         let color = if self.is_checked {
+            let tick = frame.grow(-4.0);
             lay(
                 list,
                 palette::BUTTON_PRESSED,
-                Shape::Filled(frame.grow(-4.0)),
+                Shape::Outline(rounded(tick, corner / 2.0)),
             );
             BODY
         } else {
+            lay(list, CHECK_EMPTY, Shape::Outline(rounded(inside, corner)));
             PREMISE
         };
+        let mut rim = rounded(frame.grow(-CHECK_SCALE / 2.0), corner);
+        rim.push(rim[0]);
+        lay(list, palette::BUTTON_HOVER, Shape::Line(rim, CHECK_SCALE));
         let size = CHECK_SIZE * CHECK_SCALE;
         let left = frame.end().x() + CHECK_GAP * CHECK_SCALE;
         let top = drawn.position.y() + CHECK_MARGIN * CHECK_SCALE;
@@ -358,6 +366,28 @@ impl Title {
             Style::plain(size, color),
         );
     }
+}
+
+/// The outline of a box whose corners are quarter rounds of `radius`, clockwise from the left of the upper left one.
+fn rounded(on: Rect, radius: f64) -> Vec<Vec2> {
+    let (from, to) = (on.position, on.end());
+    let middles = [
+        Vec2::new(from.x() + radius, from.y() + radius),
+        Vec2::new(to.x() - radius, from.y() + radius),
+        Vec2::new(to.x() - radius, to.y() - radius),
+        Vec2::new(from.x() + radius, to.y() - radius),
+    ];
+    let quarter = std::f64::consts::FRAC_PI_2;
+    let mut points = Vec::new();
+    for (number, middle) in (0..).zip(middles) {
+        let begins = std::f64::consts::PI + quarter * f64::from(number);
+        for piece in 0..=CORNER_PIECES {
+            let angle = begins + quarter * f64::from(piece) / f64::from(CORNER_PIECES);
+            let way = Vec2::new(base::angles::cos(angle), base::angles::sin(angle));
+            points.push(middle + way * radius);
+        }
+    }
+    points
 }
 
 #[cfg(test)]
