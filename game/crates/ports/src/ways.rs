@@ -37,7 +37,11 @@ pub trait WayFinder {
     ) -> bool;
     /// Whether the straight way is open over its whole width for `mover`'s body.
     fn is_open_way(&self, world: &dyn WorldMap, from: Vec2, to: Vec2, mover: Mover) -> bool;
-    /// The shortest way, empty for none.
+    /// The shortest way, as the places to walk to one after another: the middle of each tile from the one after
+    /// `asked.from`'s on, then `asked.to` itself. **The asker's own place is not in it**, so who lengthens a route with
+    /// it ([`crate::EventCore::walk_on`]) puts that place first. Empty for none, and also where the two places are on
+    /// one tile. With `asked.near` above 0 it ends beside `asked.to` and not on it: at the middle of the first tile
+    /// that near, and empty where the asker's own tile is one. Over a map with no ground it is `asked.to` alone.
     fn path(&self, world: &dyn WorldMap, asked: &PathAsk) -> Vec<Vec2>;
     /// Whether a way no longer than `limit` leads there; cheaper than [`WayFinder::path`]. `avoid` is ground it may not
     /// use.
@@ -50,7 +54,9 @@ pub trait WayFinder {
         limit: f64,
         avoid: &[Cell],
     ) -> bool;
-    /// A way that leads out of her sight, farther from her than `beyond`.
+    /// A way that leads out of her sight: the middle of each tile from the one after `from`'s on, `from` not in it
+    /// (as with [`WayFinder::path`]), to the nearest tile farther from `her` than `beyond` and a tile. Empty for none,
+    /// and also where `from`'s own tile is that far.
     fn way_out(
         &self,
         world: &dyn WorldMap,
@@ -60,7 +66,7 @@ pub trait WayFinder {
         mover: Mover,
         avoid: CellRect,
     ) -> Vec<Vec2>;
-    /// `route` up to where the ground shuts.
+    /// `route`, whose first place is where it starts, up to where the ground shuts.
     fn trim(&self, world: &dyn WorldMap, route: &[Vec2], mover: Mover) -> Vec<Vec2>;
     /// Whether [`WayFinder::trim`] would take nothing off.
     fn keeps_whole(&self, world: &dyn WorldMap, route: &[Vec2], mover: Mover) -> bool {
@@ -192,7 +198,8 @@ pub trait ChaseWays {
     /// Where this is true and [`ChaseWays::tiles_from`] is `None`, there is no way; where it is false, none is known
     /// yet. The old `tiles_from() != ChaseWay.NOT_KNOWN`.
     fn knows_the_way(&self, world: &dyn WorldMap, from: Vec2) -> bool;
-    /// The way itself.
+    /// The way itself: the middle of each tile from the one after `from`'s on to the one the sweep began on, `from` not
+    /// in it (as with [`WayFinder::path`]). Empty where no way is known.
     fn way_from(&self, world: &dyn WorldMap, mover: Mover, from: Vec2) -> Vec<Vec2>;
     /// The way to go now, of length 1: `straight` where the line to her is open, else along the way.
     fn toward(
@@ -222,7 +229,8 @@ pub trait WhereToStart {
         bearings: &[Vec2],
         may_walk_round: bool,
     ) -> Option<Start>;
-    /// The place across the street from her, as the last way out of a narrow street.
+    /// The place across the street from her, as the last way out of a narrow street; **`Vec2::INF` where there is
+    /// none**, which its caller asks before it puts anything there.
     fn across_the_street(&self, sight: Sight<'_>, asked: &StartAsk) -> Vec2;
     /// The first place along `way` from her where the drawing `box_` is wholly out of the picture.
     fn just_out_of_sight(&self, sight: Sight<'_>, box_: Rect, her: Vec2, way: Vec2) -> Vec2;
@@ -305,7 +313,7 @@ pub struct FakeWays {
     pub start: Option<Start>,
     /// Places where [`WhereToStart::allows`] says no.
     pub refused: Vec<Vec2>,
-    /// The way a chaser goes to her, her place last; empty where he goes straight at her.
+    /// The way a chaser goes to her, her place last and his own not in it; empty where he goes straight at her.
     pub round: Vec<Vec2>,
 }
 
@@ -322,10 +330,13 @@ impl Default for FakeWays {
 }
 
 impl FakeWays {
-    fn is_open(&self, at: Vec2, own: &[Cell]) -> bool {
-        let cell = Vec2::new(at.x() / self.tile, at.y() / self.tile)
+    fn cell_of(&self, at: Vec2) -> Cell {
+        Vec2::new(at.x() / self.tile, at.y() / self.tile)
             .floor()
-            .to_cell();
+            .to_cell()
+    }
+    fn is_open(&self, at: Vec2, own: &[Cell]) -> bool {
+        let cell = self.cell_of(at);
         own.contains(&cell) || !self.shut.contains(&cell)
     }
     /// The last open place on the line, looked at every quarter of a tile.
@@ -418,11 +429,9 @@ impl WayFinder for FakeWays {
         self.clear_line(world, from, to, mover, &[])
     }
     fn path(&self, world: &dyn WorldMap, asked: &PathAsk) -> Vec<Vec2> {
-        if self.clear_line(world, asked.from, asked.to, asked.mover, &[]) {
-            vec![asked.from, asked.to]
-        } else {
-            Vec::new()
-        }
+        let leads = self.cell_of(asked.from) != self.cell_of(asked.to)
+            && self.clear_line(world, asked.from, asked.to, asked.mover, &[]);
+        if leads { vec![asked.to] } else { Vec::new() }
     }
     fn reaches(
         &self,
@@ -444,8 +453,11 @@ impl WayFinder for FakeWays {
         _mover: Mover,
         _avoid: CellRect,
     ) -> Vec<Vec2> {
+        if from.distance_to(her) > beyond + self.tile {
+            return Vec::new();
+        }
         let away = her.direction_to(from);
-        vec![from, her + away * beyond]
+        vec![her + away * (beyond + 2.0 * self.tile)]
     }
     fn trim(&self, world: &dyn WorldMap, route: &[Vec2], mover: Mover) -> Vec<Vec2> {
         let mut kept: Vec<Vec2> = route.first().copied().into_iter().collect();
@@ -478,10 +490,8 @@ impl ChaseWays for FakeWays {
         let far = self.round.last().map_or(0.0, |her| from.distance_to(*her));
         whole_tiles(far / self.tile)
     }
-    fn way_from(&self, _world: &dyn WorldMap, _mover: Mover, from: Vec2) -> Vec<Vec2> {
-        std::iter::once(from)
-            .chain(self.round.iter().copied())
-            .collect()
+    fn way_from(&self, _world: &dyn WorldMap, _mover: Mover, _from: Vec2) -> Vec<Vec2> {
+        self.round.clone()
     }
     fn toward(
         &self,
@@ -551,3 +561,6 @@ impl SweptWalks for FakeSweep {
             .map(|line| line.2)
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -6,6 +6,7 @@
 #   tools/game.sh check            # what has to hold before a part is handed in
 #   tools/game.sh check walkers    # the same for one crate
 #   tools/game.sh test crowd     # its tests alone
+#   tools/game.sh steps --help   # two recorded walks compared, one played again
 #
 # **What is unpacked is what was checked.** game/rust-toolchain.sha256 names every archive with its checksum;
 # each is downloaded, held to it and unpacked here, and no installer fetches anything of its own. The
@@ -33,7 +34,7 @@ source "$root/tools/lib_platform.sh"
 
 usage() {
     cat <<'USAGE'
-usage: tools/game.sh [--help|-h] check [CRATE] | test CRATE [NAME] | page [TRIAL]
+usage: tools/game.sh [--help|-h] check [CRATE] | test CRATE [NAME] | steps COMMAND ... | page [TRIAL]
 
 The new game in Rust (game/), checked, tested and built with the one pinned Rust.
 
@@ -42,6 +43,8 @@ The new game in Rust (game/), checked, tested and built with the one pinned Rust
                      with what failed.
   check CRATE        The same for one crate, a folder under game/crates/.
   test CRATE [NAME]  The tests of one crate, or those of them whose name has NAME in it.
+  steps COMMAND ...  Two recorded walks (game/recordings/steps) compared step by step, or one played again: the
+                     program of the crate runner-and-comparer, which `steps --help` has say what it takes.
   page               The game for the browser, into game/target/page/game: the root's own page
                      (game/crates/the-game/src/main.rs). It fails while there is none.
   page TRIAL         One of the shell's try-out pages (game/crates/shell/src/bin/), into
@@ -79,6 +82,8 @@ case "${1:-}" in
         crate="$2"
         name="${3:-}"
         [[ "$name" != -* ]] || refuse "unknown flag: $name" ;;
+    steps)
+        [[ $# -ge 2 ]] || refuse "steps needs a command (tools/game.sh steps --help)" ;;
     page)
         [[ $# -le 2 ]] || refuse "page takes one try-out page at most"
         trial="${2:-}"
@@ -186,6 +191,8 @@ export CARGO_HOME="$tools/cargo"
 for config in /.cargo/config /.cargo/config.toml "$CARGO_HOME/config" "$CARGO_HOME/config.toml"; do
     [[ ! -e "$config" ]] || { echo "tools/game.sh: $config would change what is checked; remove it" >&2; exit 1; }
 done
+# Where the files stand that `steps` is handed.
+from="$PWD"
 cd / || exit 1
 manifest="$root/game/Cargo.toml"
 
@@ -198,6 +205,15 @@ rust() {
 
 if [[ "$1" == test ]]; then
     exec "$installed/bin/cargo" test --manifest-path "$manifest" --locked --package "$crate" ${name:+"$name"}
+fi
+
+if [[ "$1" == steps ]]; then
+    shift
+    # Its own words are refused by the program, which holds the one list of them, before it opens a file.
+    # What it plays is held to what the old game did, so it reckons with the angles of the machine, as that did.
+    rust build --quiet --locked --release --package runner-and-comparer --features base/old-game-angles || exit 2
+    cd "$from" || exit 2
+    exec "$root/game/target/release/runner-and-comparer" "$@"
 fi
 
 # The tool that makes a page of what the compiler wrote, installed as Rust is: held to its checksum, under another name

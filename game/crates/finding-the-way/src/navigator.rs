@@ -343,7 +343,8 @@ impl WayFinder for Navigator {
         })
     }
 
-    /// Tile centers to the nearest tile `mover` may stand on more than `beyond` and a tile from `her`.
+    /// Tile centers, from the tile after `from`'s, to the nearest tile `mover` may stand on more than `beyond` and a
+    /// tile from `her`.
     fn way_out(
         &self,
         world: &dyn WorldMap,

@@ -8,6 +8,7 @@
 
 **Done when:**
 - gate 2 is passed on the player's phone: 50 pictures a second with people and cars, beside the old game on the same street, where it is 22 to 33 (section 9 says how the old game's events are taken off its figure);
-- every person and every car is where the old game has them, at every step of the recorded walks, to the bit (section 8, rung 4).
+- every person and every car is where the old game has them, at every step of the recorded walks, to the bit (section 8, rung 4);
+- what gate 1 left unmeasured is written down (the record sandy-bunny-cozy-newt): the memory the whole page uses on the player's phone, the two games opened one after the other in a private tab, and that the page is opened in Safari on the Mac.
 
 This gate holds nothing back: the parts of step 3 are written meanwhile.

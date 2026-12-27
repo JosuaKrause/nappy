@@ -1,0 +1,152 @@
+# The walks that meet the moments of game/recordings/moments.tsv; `count.sh claims` holds what stands here against a count.
+# step: the step of the plan's section 9 the walk is first recorded for; `-`: it adds no moment to the others, and
+#   nobody records it. The fourteen whole days are recorded whatever they add, since the plan asks for them.
+# stands: `walked`, count.sh plays it and meets says what came; `proposed`, still to be written, and meets says what for.
+# steps: after how many steps count.sh quits it (0: it ends itself). minutes: of play, as walked or as thought.
+# how: the dev flags; `log`, the log of tests/test_observers.gd without the day ends the test hands in.
+# meets: each moment once, under the walk of the earliest step that comes to it, the shortest first.
+# Step 1's game has nobody in it, so its walks are held to the same keys only until something touches her (`her:touched` in
+#   the counter's facts) and the baby's meter only until something but herself feeds it (`baby:fed_by_others`): a moment of
+#   step 1 stands under a walk of step 1 only where it comes before that. The `alone-` walks are of day 9, whose streets are the
+#   emptiest; on the two `alone-slide` ones she goes at a slant, along a front and past what stands in a playground.
+# What a scene recipe cannot do, so that no walk asks one for it: a park closed or taken on an earlier day, the laid routes
+#   of days 1 and 2 with their thoughts and lessons, the neighbor on his way to work, the escape's building with its masked
+#   man and the craters that seal the escape's streets, and a row the director sends, but from a rigged route bag (`setup.route_bag`).
+# A walk with --screenshot is quit before its picture; the flag is what lets --walk and --press act.
+walk	step	stands	steps	minutes	how	meets
+alone-slide	1	walked	100	0.06	--seed 1 --day 9 --spawn square --screenshot unused.png --after 200 --walk 1s4@135@	row_cafe_tables_warning row_cafe_tables_active row_busker_warning row_busker_active row_construction_warning row_construction_active row_leaf_blower_warning row_leaf_blower_active does_encounter_seen does_encounter_influenced car_near walker_near walker_detours seal_near her_walks her_slides_building her_blocked_building her_on_square baby_fed_by_event task_7_offered task_guarded_by_robber
+alone-slide-past	1	walked	120	0.07	--seed 4242 --day 9 --spawn playground --screenshot unused.png --after 200 --walk 1s4@135@	row_playground_active row_squirrels_waiting row_squirrels_warning row_squirrels_active row_squirrels_leaving row_homeless_yeller_warning row_market_stall_active row_burnt_out_car_warning row_burnt_out_car_active does_departure does_notice_run does_route_walk park_sitting park_standing park_child_swinging park_child_pushing park_moves her_slides_thing her_blocked_thing her_on_park her_on_playground baby_awake
+closure-accident	1	walked	240	0.13	--seed 4242 --day 2 --spawn closure:0 --screenshot unused.png --after 200 --walk 2s2n2e2w	car_brakes_for_her car_stands car_waits_for_people car_turns car_comes_in walker_close walker_stands walker_waits_at_curb walker_lets_her_by walker_way_shut closure_accident her_alert_soon her_crosses_road her_on_sidewalk her_on_road her_on_crossing hint_back_to_route hint_turn_back hint_fades hint_taken_down lesson_day_2_events
+closure-collapsed	1	walked	240	0.13	--seed 4242 --day 13 --spawn closure:0 --screenshot unused.png --after 200 --walk 2s2n2e2w	row_alley_robbery_waiting row_barricade_active row_skip_warning row_skip_active car_horn walker_bumped walker_steps_aside walker_hurries walker_startled closure_collapsed her_shoved task_15_offered task_15_moved
+closure-cordoned-off	1	walked	240	0.13	--seed 4242 --day 4 --spawn closure:0 --screenshot unused.png --after 200 --walk 2s2n2e2w	row_delivery_van_warning row_delivery_van_active row_fallen_tree_warning row_fallen_tree_active car_gives_way car_queues walker_comes_in closure_cordoned_off hint_use_zebra
+closure-crane	1	walked	240	0.13	--seed 4242 --day 1 --spawn closure:0 --screenshot unused.png --after 200 --walk 2s2n2e2w	row_market_stall_warning row_scaffolding_active closure_crane lesson_day_1_events
+closure-fallen-tree	1	walked	240	0.13	--seed 1 --day 5 --spawn closure:1 --screenshot unused.png --after 200 --walk 2s2n2e2w	car_passes_without_braking closure_fallen_tree
+closure-roadworks	1	walked	240	0.13	--seed 4242 --day 3 --spawn closure:0 --screenshot unused.png --after 200 --walk 2s2n2e2w	row_homeless_yeller_active row_moving_van_active closure_roadworks her_reaches_calm her_on_forest hint_walk_wide hint_about_keep_away
+alone-square	1	walked	300	0.17	--seed 1 --day 9 --spawn square --screenshot unused.png --after 200 --walk 1s2e2w2n2s	her_stands
+alone-baby-cries	1	walked	400	0.22	--seed 1 --day 9 --meters 0 45 --spawn statue --screenshot unused.png --after 200 --walk 1p0.6e0.6w0.6E1.2W1.2E1.2W1.2E1.2W1.2E1.2W1.2E1.2W1.2E1.2W1.2E1.2W	lose_crying_self her_runs her_on_quiet_square baby_crying baby_unsettled baby_nearly_crying baby_stall_too_excited baby_stall_standing baby_stall_running baby_fed_by_running_or_alley baby_soothed_in_park flow_day_over
+alone-playground	1	walked	410	0.23	--seed 4242 --day 9 --spawn playground --screenshot unused.png --after 200 --walk 1p2s2e2S2E2w2n1p2N2W2s2e	does_encounter_passed
+alone-courtyard	1	walked	510	0.27	--seed 132 --day 9 --route calm	row_roadblock_active row_checkpoint_hut_active row_checkpoint_gate_active row_neighbor_warning row_neighbor_active door_region_near door_home_out her_on_alley her_on_home her_on_courtyard task_7_moved
+alone-baby-sleeps	1	walked	520	0.29	--seed 1 --day 9 --meters 99 38 --spawn statue --screenshot unused.png --after 200 --walk 1p0.6e0.6w0.6E1.2W1.2E1.2W1.2E1.2W1.2E1.2W1.2E1.2W1.2E1.2W1.2E1.2W	row_loose_dog_active does_trail event_sited_ahead baby_asleep baby_woken baby_stirring hint_head_home arrow_home
+recipe-task-07-package	2	walked	5400	0.08	--recipe scene-recipes/task-07-package.json --recipe-mode scripted	row_cat_dash_active row_cat_dash_leaving car_turns_round her_blocked_event task_3_offered task_3_seen task_3_done task_4_offered task_4_done task_package_heavier task_rigged_bag arrow_task
+recipe-task-09-crossing	2	walked	5400	0.20	--recipe scene-recipes/task-09-crossing.json --recipe-mode scripted	row_robber_giving_chase_active does_hold does_pursuit car_waits_at_red walker_door_inside walker_door_emerges door_hut_inspects_her door_task_crossing her_held her_hidden her_moved her_camera_focused her_alert_now task_7_seen task_7_done task_8_offered task_8_done task_guard_sent_after_her hint_walk_through_hut badge_up badge_down
+day-11	2	walked	9000	1.00	--seed 11 --day 11 --route mark,task,calm,home --invincible	row_pigeon_flock_waiting row_police_patrol_warning row_police_patrol_active row_loudspeaker_active row_alley_robbery_warning win_day_11 does_car_driving does_car_stands_for_her does_car_berth does_pursuit_warned park_child door_home_in task_11_offered task_11_seen task_11_moved task_11_done task_12_offered task_12_done task_mast_silenced hint_about_cross
+alone-door	2	walked	450	0.25	--seed 4242 --day 9 --screenshot unused.png --after 200 --walk 1s2p2E2W2e2w2S2N2s2n	row_alley_mouse_waiting row_alley_mouse_warning row_alley_mouse_active row_alley_mouse_leaving row_ice_cream_van_active row_checkpoint_hut_warning row_checkpoint_gate_warning car_waits_at_gate walker_door_waits wall_region_near hint_chalk_mark
+recipe-fire-truck	3	walked	5400	0.02	--recipe scene-recipes/fire-truck.json --recipe-mode scripted	row_fire_truck_warning row_fire_truck_active row_burning_building_warning row_burning_building_active does_sighted_calls_in fire_scar_left
+recipe-task-10-neighbor	3	walked	5400	0.09	--recipe scene-recipes/task-10-neighbor.json --recipe-mode scripted	row_cat_dash_warning row_neighbor_leaving task_9_offered task_9_seen task_9_done task_10_offered task_10_done task_neighbor_runs
+recipe-tear-slide	3	walked	5400	0.03	--recipe scene-recipes/tear-slide.json --recipe-mode scripted	her_tears_poster
+rig-walk-day-6	3	walked	14400	0.29	--seed 4242 --day 6 --route mark,task,calm,home	row_homeless_yeller_leaving lose_to_robber_giving_chase does_bump task_1_seen task_1_moved task_1_done task_2_offered task_2_done task_shouter_leaves task_red_arrow_moves
+minute-day-4	3	walked	1800	0.29	--seed 4242 --day 4 --route calm	row_charging_dog_warning row_charging_dog_active row_chatting_mother_active lose_to_charging_dog
+minute-day-13	3	walked	1800	0.48	--seed 4242 --day 13 --route calm	row_cyclist_warning row_cyclist_active row_cyclist_leaving task_15_seen
+day-01	3	walked	9000	0.67	--seed 4242 --day 1 --route calm,home --invincible	row_dog_walker_active
+day-02	3	walked	9000	0.67	--seed 4242 --day 2 --route calm,home --invincible	row_burst_water_main_warning win_day_2
+day-03	3	walked	9000	0.68	--seed 4242 --day 3 --route calm,home --invincible	lesson_day_3_dog win_day_3 does_lit_unmet
+day-05	3	walked	9000	0.65	--seed 4242 --day 5 --route calm,home --invincible	row_loose_dog_leaving win_day_5
+day-07	3	walked	9000	1.05	--seed 4242 --day 7 --route mark,task,calm,home --invincible	row_van_guard_giving_chase_leaving win_day_7
+day-08	3	walked	9000	1.02	--seed 4242 --day 8 --route mark,task,calm,home --invincible	row_burnt_shell_active row_pigeon_flock_warning row_pigeon_flock_active row_pigeon_flock_leaving row_abduction_waiting row_abduction_warning win_day_8 does_flock task_5_offered task_5_seen task_5_moved task_5_done task_6_offered hint_cross_street
+day-12	3	walked	9000	1.69	--seed 11 --day 12 --route mark,task,calm,home --invincible	row_charging_dog_leaving row_chatting_mother_leaving row_poster_crew_active row_robber_giving_chase_leaving win_day_12 park_walks_out talk_chatting_mother task_13_done task_14_offered task_14_done task_park_cordon_taped
+day-14	3	walked	9000	1.75	--seed 4242 --day 14 --tasks 5 --route mark,task,calm,home --invincible	win_day_14 task_17_offered task_17_done blackout_quiet resistance_tags_stand flow_into_escape
+spoiled-ground	3	walked	480	0.27	--seed 179 --day 9 --invincible --screenshot unused.png --after 200 --walk 0.5s14w1n1s	her_on_spoiled
+near-skip-slide	3	walked	60	0.03	--seed 4242 --day 12 --spawn event:protest --invincible --screenshot unused.png --after 200 --walk 1@135@3@225@	her_slides_event
+near-night_raid	3	walked	210	0.12	--seed 4242 --day 10 --spawn event:night_raid --screenshot unused.png --after 200 --walk 1s1n	row_repair_van_warning row_roadblock_warning row_night_raid_warning row_night_raid_active
+near-firefight	3	walked	360	0.20	--seed 4242 --day 13 --spawn event:firefight --invincible --screenshot unused.png --after 200 --walk 1s1n	row_repair_van_active row_firefight_warning row_firefight_active
+near-protest-under-way	3	walked	240	0.13	--seed 4242 --day 12 --spawn event:protest --invincible --screenshot unused.png --after 200 --walk 1s1n	row_protest_active task_13_seen
+pause	3	walked	330	0.18	--seed 4242 --day 1 --screenshot unused.png --after 200 --walk 2s16e --press pause 5 --press pause 7	row_burst_water_main_active row_moving_van_warning her_led flow_paused flow_resumed
+won-and-next	3	walked	840	0.47	--seed 4242 --day 1 --meters 99 0 --screenshot unused.png --after 200 --walk 2s2e2w3n30s --press ui_accept 20	win_day_1 carried_next_day
+ending-bad	3	walked	660	0.37	--seed 4242 --day 3 --hard --nerves 1 --day-length 6 --screenshot unused.png --after 200 --press ui_accept 12 --press ui_accept 18	lose_timeout ending_bad flow_run_over flow_ending carried_day_again
+title-key	3	walked	240	0.13	--seed 4242 --title --screenshot unused.png --after 200 --press ui_accept 4	run_normal_mode
+title-hard	3	walked	240	0.13	--seed 4242 --title --screenshot unused.png --after 200 --press key:h 3 --press ui_accept 5	run_hard_mode flow_title controls_keys
+escape-bridge	3	walked	12000	1.06	--seed 4242 --start-escape --route bridge --invincible	row_military_convoy_warning row_military_convoy_active row_collapsed_frontage_warning row_finale_explosion_warning row_finale_explosion_active row_lane_crater_active row_impact_crater_active row_masked_pursuer_warning row_masked_pursuer_active row_basement_steam_warning row_basement_steam_active escape_building_left escape_out_bridge room_building_walked room_fire_in_shaft room_rat_in_basement room_masked_man_on_stairs room_carrying does_pursuit_ended does_set_off_run blackout_dark flow_brief flow_epilogue
+escape-tunnel	3	walked	7200	2.15	--seed 4242 --start-escape city --route tunnel --invincible	row_abduction_active escape_out_tunnel does_barrier_post does_far_guard does_investigation
+cry-by-crowd	3	walked	600	0.33	--seed 4242 --day 5 --meters 0 96 --spawn arterial --screenshot unused.png --after 200 --walk 1s1n	lose_crying_crowd
+lose-to-pelican	3	walked	1800	0.19	--seed 4242 --day 4 --force cyclist 6 --pelican --route calm	row_collapsed_frontage_active row_pelican_warning row_pelican_active lose_to_pelican
+lose-to-van-guard	3	walked	5400	0.38	--seed 4242 --day 7 --route mark,task,calm,home	row_schoolchildren_active row_van_guard_giving_chase_active lose_to_van_guard_giving_chase task_3_moved
+near-street_chase	3	walked	600	0.33	--seed 4242 --day 3 --force street_chase 3 --screenshot unused.png --after 200 --walk 2s16e	row_street_chase_active
+near-reversing_lorry	3	walked	1800	0.42	--seed 4242 --day 5 --force reversing_lorry 3 --route calm	row_reversing_lorry_warning row_reversing_lorry_active
+near-ice_cream_van	3	walked	210	0.12	--seed 4242 --day 4 --spawn event:ice_cream_van --screenshot unused.png --after 200 --walk 1s1n	row_ice_cream_van_warning
+near-food_cart	3	walked	210	0.12	--seed 4242 --day 6 --spawn event:food_cart --screenshot unused.png --after 200 --walk 1s1n	row_food_cart_warning row_food_cart_active row_loudspeaker_warning row_curfew_announce_warning row_curfew_announce_active task_1_offered
+near-barricade	3	walked	210	0.12	--seed 4242 --day 12 --spawn event:barricade --screenshot unused.png --after 200 --walk 1s1n	row_barricade_warning task_13_offered task_13_moved
+near-protest	3	walked	210	0.12	--seed 4242 --day 12 --spawn event:protest --screenshot unused.png --after 200 --walk 1s1n	row_protest_warning lose_to_car
+near-car_accident	3	walked	210	0.12	--seed 4242 --day 2 --spawn event:car_accident --screenshot unused.png --after 200 --walk 1s1n	row_car_accident_warning row_car_accident_active lose_crying_event hint_shut_way
+near-works_fence	3	walked	210	0.12	--seed 4242 --day 4 --spawn event:works_fence --screenshot unused.png --after 200 --walk 1s1n	row_works_fence_warning row_works_fence_active
+near-scaffolding	3	walked	570	0.32	--seed 4242 --day 4 --spawn event:scaffolding --screenshot unused.png --after 200 --walk 1s1n	row_scaffolding_warning lose_crying_traffic
+near-chatting_mother	3	walked	570	0.32	--seed 4242 --day 4 --spawn event:chatting_mother --invincible --screenshot unused.png --after 200 --walk 1s1n	row_chatting_mother_warning
+near-closing_roadblock	3	walked	870	0.48	--seed 4242 --day 10 --spawn event:closing_roadblock --invincible --screenshot unused.png --after 200 --walk 3n3s3e3w8E	row_closing_roadblock_warning row_closing_roadblock_active row_alley_robbery_active row_alley_robbery_leaving does_pursuit_given_up task_9_moved
+hut	3	proposed	-	1.2	a new scene recipe: day 9 with a gate: under its raised boom uninspected, which its hut warns of; back over its line, called off; over it again until its guard comes	row_door_guard_active door_hut_walked_through door_hut_warns door_hut_warning_called_off
+take	3	proposed	-	0.6	a new scene recipe: day 8, the unmarked van beside a pinned walker: its man runs, takes, goes, and the van leaves	row_abduction_leaving does_grab_running does_grab_holding
+patrol	3	proposed	-	1	a new scene recipe: day 9, a patrol car at heat 3 stops for her: its guardsman stops her and goes back, and the car drives on and out	row_police_patrol_leaving row_guardsman_giving_chase_stopped does_officer_stops_her does_officer_walks_back
+guardsman	3	proposed	-	0.6	a new scene recipe: day 10, the unmarked van at heat 4 lets a guardsman out for her, who is outrun	row_guardsman_giving_chase_active row_guardsman_giving_chase_leaving
+convoy-leaves	3	proposed	-	0.5	a new scene recipe: day 13, a convoy drives past her and out	row_military_convoy_leaving
+roadblock-outrun	3	proposed	-	0.6	a new scene recipe: day 10, a roadblock and a closing one, both at heat 4: each one's guard comes after her, is outrun and is gone, and she sees the barrier alone	row_roadblock_spent row_closing_roadblock_spent
+rows-in-sight	3	proposed	-	2	a new scene recipe: each of these pinned in her sight as the scene begins and seen from its warning until it is gone	row_dog_walker_warning row_dog_walker_leaving row_poster_crew_warning row_poster_crew_square_warning row_poster_crew_square_active
+sent-and-gone	3	proposed	-	0.8	a new scene recipe: day 3, a route bag of schoolchildren and a street chase; each passes her and leaves	row_schoolchildren_leaving row_street_chase_leaving
+pelican-leaves	3	proposed	-	0.7	--day 4 --force cyclist 6 --pelican --invincible, and keys that let it pass her	row_pelican_leaving
+fire-engine	3	proposed	-	0.6	a new scene recipe: fire-truck without the check it fails at tick 78: the engine comes round a corner, its back after its front, and parks	row_fire_truck_parked does_trailing_back
+lose-to-unmarked_van	3	proposed	-	0.2	a new scene recipe: day 10, the unmarked van at heat 4, and she steps before it	lose_to_unmarked_van
+lose-to-vans_man	3	proposed	-	0.2	a new scene recipe: day 10, the unmarked van at heat 4, and she lets its man reach her	lose_to_vans_man
+lose-to-cyclist	3	proposed	-	0.2	a new scene recipe: day 4, a cyclist in the route bag, and she stays on its line	lose_to_cyclist
+lose-to-reversing_lorry	3	proposed	-	0.2	a new scene recipe: day 5, a reversing lorry, and she walks behind it	lose_to_reversing_lorry
+lose-to-door_guard	3	proposed	-	0.2	a new scene recipe: day 9 with a gate: she goes back over its line and waits for its guard	lose_to_door_guard
+lose-to-alley_robbery	3	proposed	-	0.2	a new scene recipe: day 8, an alley robber, and she walks up to him	lose_to_alley_robbery
+lose-to-firefight	3	proposed	-	0.2	a new scene recipe: day 13, a firefight, and she walks into it	lose_to_firefight
+lose-to-policeman_giving_chase	3	proposed	-	0.2	a new scene recipe: day 5, tear-slide until a pursuer is sent, and she lets him reach her	lose_to_policeman_giving_chase
+lose-to-guardsman_giving_chase	3	proposed	-	0.2	a new scene recipe: day 9, tear-slide until a pursuer is sent, and she lets him reach her	lose_to_guardsman_giving_chase
+day-ends-on-a-chase	3	proposed	-	0.3	a new scene recipe: day 5, a charging dog and a full meter: she cries while it is after her	does_pursuit_cut_short
+tear-again	3	proposed	-	1	a new scene recipe: day 5, tear-slide, sheet after sheet until a policeman is sent, whom she outruns	row_policeman_giving_chase_active row_policeman_giving_chase_leaving her_tear_brings_pursuit
+poster-crew	3	proposed	-	0.6	a new scene recipe: day 5, a poster crew at its wall, from its first sheet to its last	poster_crew_pastes poster_crew_done
+day-01-route	3	proposed	-	1.2	keys along day 1's laid route, written by hand: to its park, and on the way straight on past its turn and back	hint_way_to_park hint_turn_here
+day-02-route	3	proposed	-	1.5	keys along day 2's laid route, written by hand (the route rig goes straight to the park); its dog walker comes quietly first	does_seen_warning lesson_place_junction lesson_place_remembered_park lesson_place_dead_end lesson_place_route_park
+title-buttons	3	proposed	-	0.3	the recorder presses the title's buttons; no dev flag reaches them	controls_joystick controls_tap
+recipe-task-08-burnt-shell	4	walked	5400	0.11	--recipe scene-recipes/task-08-burnt-shell.json --recipe-mode scripted	task_6_done
+recipe-task-13-roadblock	4	walked	5400	0.09	--recipe scene-recipes/task-13-roadblock.json --recipe-mode scripted	row_task_guard_waiting row_task_guard_warning task_15_done task_16_offered task_16_done task_roadblock_guard_warns
+day-04	4	walked	9000	0.85	--seed 4242 --day 4 --route calm,home --invincible	win_day_4
+day-06	4	walked	9000	0.92	--seed 4242 --day 6 --route mark,task,calm,home --invincible	win_day_6
+day-09	4	walked	9000	1.46	--seed 11 --day 9 --route mark,task,calm,home --invincible	win_day_9
+day-10	4	walked	9000	0.94	--seed 4242 --day 10 --route mark,task,calm,home --invincible	win_day_10
+day-13	4	walked	9000	1.09	--seed 4242 --day 13 --route mark,task,calm,home --invincible	row_task_guard_sent_warning row_task_guard_sent_active row_task_guard_sent_leaving win_day_13
+day-14-no-tasks	4	walked	9000	1.24	--seed 4242 --day 14 --route calm,home --invincible	ending_neutral
+restart	4	walked	420	0.23	--seed 4242 --day 1 --screenshot unused.png --after 200 --walk 2s5e --press pause 5 --press key:r 7	run_restarted
+last-nerve	4	walked	540	0.30	--seed 4242 --day 5 --nerves 1 --day-length 6 --screenshot unused.png --after 200 --press ui_accept 12	lose_nerve_back_to_checkpoint flow_back_to_checkpoint
+park-closed	4	proposed	-	1.5	seed 31: day 8 by --route calm,home, the recorder presses continue, and day 9's keys go back to the park she used, whose fence is 1,532 px from her door	closure_park_closed
+neighbor-queues	4	proposed	-	0.8	day 10's keys, written by hand: from her door after the neighbor, who leaves for work at dawn, to the hut he queues at	does_door_queue
+days-in-a-row	4	proposed	-	4	the recorder presses each summary's continue: day 6 lost with a poster torn, walked again and won with its task, then day 7	carried_what_the_day_left carried_given_back carried_tasks
+neighbor-too-late	4	proposed	-	0.6	a new scene recipe: task-10-neighbor: the mark is read, and she stands by until the neighbor is home and is taken	row_neighbor_parked task_10_failed task_neighbor_taken
+note-too-late	4	proposed	-	0.4	a new scene recipe: task-06-note: the mark is read, and she keeps away until the man who shouts walks off	task_2_failed
+boom-guard	4	proposed	-	0.5	a new scene recipe: task-09-crossing under the raised boom	task_boom_guard
+cordon-shut	4	proposed	-	0.4	a new scene recipe: task-12-swing, and she stays inside the tape	lose_to_park_cordon
+task-guard	4	proposed	-	0.8	a new scene recipe: task-13-roadblock three times: its guard is outrun; catches her; the one sent after her catches her	row_task_guard_active row_task_guard_leaving lose_to_task_guard lose_to_task_guard_sent
+escape-lost-building	5	walked	840	0.47	--seed 4242 --start-escape --day-length 10 --screenshot unused.png --after 200 --press ui_accept 4 --press ui_accept 24	escape_lost_building flow_section_lost
+escape-lost-city	5	walked	840	0.47	--seed 4242 --start-escape city --day-length 10 --screenshot unused.png --after 200 --press ui_accept 4 --press ui_accept 24	escape_lost_city
+good-ending	5	proposed	-	3.5	day 14 with --tasks 8 won with its task (day-14 shows the way), the recorder presses on, and the escape is walked to the bridge	ending_good escape_begun
+masked-man	5	proposed	-	0.8	--start-escape and keys written by hand: down the stairs he is set off on, once out of his way until he is gone, once into his reach	row_masked_pursuer_leaving lose_to_masked_man
+escape-craters	5	proposed	-	0.5	a new scene recipe: the escape's city: an explosion pinned in her sight, whose crater warns	row_lane_crater_warning
+escape-crater-at-the-door	5	proposed	-	0.1	--start-escape city on a seed with an impact crater in sight of the service exit; seed 11 has a fallen front there	row_impact_crater_warning
+recipe-patrol-car-stops	-	walked	5400	0.08	--recipe scene-recipes/patrol-car-stops.json --recipe-mode scripted	-
+recipe-power-station-hall	-	walked	5400	0.00	--recipe scene-recipes/power-station-hall.json --recipe-mode scripted	-
+recipe-power-station-yard	-	walked	5400	0.00	--recipe scene-recipes/power-station-yard.json --recipe-mode scripted	-
+recipe-station-door-corner	-	walked	5400	0.08	--recipe scene-recipes/station-door-corner.json --recipe-mode scripted	-
+recipe-task-06-note	-	walked	5400	0.10	--recipe scene-recipes/task-06-note.json --recipe-mode scripted	-
+recipe-task-11-mast	-	walked	5400	0.23	--recipe scene-recipes/task-11-mast.json --recipe-mode scripted	-
+recipe-task-11-two-masts	-	walked	5400	0.23	--recipe scene-recipes/task-11-two-masts.json --recipe-mode scripted	-
+recipe-task-12-swing	-	walked	5400	0.10	--recipe scene-recipes/task-12-swing.json --recipe-mode scripted	-
+recipe-task-14-last-night	-	walked	5400	0.06	--recipe scene-recipes/task-14-last-night.json --recipe-mode scripted	-
+recipe-trailer-birds	-	walked	5400	0.04	--recipe scene-recipes/trailer-birds.json --recipe-mode scripted	-
+recipe-trailer-chase	-	walked	5400	0.02	--recipe scene-recipes/trailer-chase.json --recipe-mode scripted	-
+recipe-trailer-choice	-	walked	5400	0.06	--recipe scene-recipes/trailer-choice.json --recipe-mode scripted	-
+recipe-trailer-city	-	walked	5400	0.07	--recipe scene-recipes/trailer-city.json --recipe-mode scripted	-
+recipe-trailer-dog	-	walked	5400	0.01	--recipe scene-recipes/trailer-dog.json --recipe-mode scripted	-
+recipe-trailer-gatehouse	-	walked	5400	0.01	--recipe scene-recipes/trailer-gatehouse.json --recipe-mode scripted	-
+recipe-trailer-park-circle	-	walked	5400	0.05	--recipe scene-recipes/trailer-park-circle.json --recipe-mode scripted	-
+recipe-trailer-title	-	walked	5400	0.00	--recipe scene-recipes/trailer-title.json --recipe-mode scripted	-
+recipe-trailer-trucks	-	walked	5400	0.01	--recipe scene-recipes/trailer-trucks.json --recipe-mode scripted	-
+recipe-trailer-walk	-	walked	5400	0.04	--recipe scene-recipes/trailer-walk.json --recipe-mode scripted	-
+recipe-walk-into-people	-	walked	5400	0.03	--recipe scene-recipes/walk-into-people.json --recipe-mode scripted	-
+scripted-run	-	walked	0	0.00	log	-
+minute-day-9	-	walked	1800	0.26	--seed 4242 --day 9 --route calm	-
+walls	-	walked	1140	0.63	--seed 4242 --day 1 --screenshot unused.png --after 200 --walk 2s3n2w2e5s5w5n5e3@45@3@225@2S	-
+sleep-run-cry	-	walked	1080	0.60	--seed 4242 --day 1 --meters 97 0 --screenshot unused.png --after 200 --walk 2s10e10w1p20E20W	-
+alone-quiet-square	-	walked	280	0.16	--seed 1 --day 9 --spawn statue --screenshot unused.png --after 200 --walk 1n2e2w2s2n	-
+dusk-and-again	-	walked	600	0.33	--seed 4242 --day 1 --day-length 8 --screenshot unused.png --after 200 --walk 2s30e --press ui_accept 14	-
+cry-by-event	-	walked	600	0.33	--seed 4242 --day 5 --meters 0 90 --spawn event:busker --screenshot unused.png --after 200 --walk 1s1n	-
+lose-to-car	-	walked	600	0.33	--seed 4242 --day 4 --force schoolchildren 3 --screenshot unused.png --after 200 --walk 2s16e	-
+near-leaf_blower	-	walked	210	0.12	--seed 4242 --day 4 --spawn event:leaf_blower --screenshot unused.png --after 200 --walk 1s1n	-
+near-fallen_tree	-	walked	210	0.12	--seed 4242 --day 1 --spawn event:fallen_tree --screenshot unused.png --after 200 --walk 1s1n	-

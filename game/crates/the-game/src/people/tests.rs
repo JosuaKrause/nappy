@@ -40,10 +40,12 @@ fn is_a_car(body: &LaneBodyNow) -> bool {
     matches!(body.id, CrowdId::Car(_))
 }
 
-/// The day says how many there are; the first begins with no car in the streets, any other with all of them.
+/// The day says how many there are; the first begins with no car in the streets, any other with all of them, the
+/// second too, which walks a lesson as the first does.
 #[test]
 fn a_day_has_its_people_and_the_first_begins_without_cars() {
-    for (day, act) in [(1, 1), (5, tuning::act_for_day(5))] {
+    for day in [1, 2, 5] {
+        let act = tuning::act_for_day(day);
         let play = play(&format!("day={day}"));
         let [out, _] = play.counted();
         assert_eq!(out.walkers as i64, tuning::crowd_pedestrians(act), "{day}");

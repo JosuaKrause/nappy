@@ -74,7 +74,10 @@ pub enum BodyOwner {
 pub struct DawnWishes {
     /// The calm areas she has slept in this act (`RunState::settled_this_act()`), to be shut where enough others stay.
     pub spent_calm: Vec<Cell>,
-    /// The park that is already fenced, with the act it was fenced in.
+    /// The park the run remembers it fenced, with the act it was fenced in, as it remembers it before this dawn
+    /// (`RunFacts::fenced_park()` with `fenced_park_act()`; `None` while that block is off the map). **It is not the
+    /// fence that stands after a dawn** (`Today::fenced_park_block()`): that one is `None` once its act is over, and a
+    /// dawn handed `None` here chooses a park to fence again.
     pub fenced: Option<(Cell, i64)>,
     /// The act today is in.
     pub act: i64,

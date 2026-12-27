@@ -45,7 +45,7 @@ pub(crate) struct Streets<'a> {
 }
 
 /// What the crowd takes for seen from a camera that stands at `camera`: the picture, a margin round it for what is
-/// drawn, and the square that holds it upright and turned. Replaces `src/world/screen_crowd_view.gd`.
+/// drawn, and the square that holds it upright and turned. Replaces `src/ui/screen_crowd_view.gd`.
 pub(crate) fn seen_from(camera: Vec2) -> CrowdView {
     let half = tuning::VIEW_HALF_EXTENT;
     let shown = Rect::at(camera - half, half * 2.0);
