@@ -68,6 +68,8 @@ fn what_is_made_takes_its_ground_after_the_heaps_there_gave_way() {
     assert_eq!(street.ground.made_way, [AT, to]);
     let moved = street.shut_tiles();
     assert!(first.iter().all(|tile| !moved.contains(tile)), "{moved:?}");
+    // The old ground is free before the heaps look for somewhere to go.
+    assert_eq!(street.ground.held_at_each_way, [0, 0]);
     // The old writing is taken off before the new one, so no tile counts it twice.
     let counts = street.ground.obstructed_tiles().values();
     assert!(counts.copied().all(|owners| owners == 1));
