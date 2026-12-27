@@ -289,6 +289,17 @@ impl Events {
         told.extend(self.sender.end_day());
     }
 
+    /// The baby sleeps and she turns home: the way back is owed its patrols.
+    pub(crate) fn owe_the_return(&mut self, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |manager, sender, around| {
+            let (living, warnings) = manager.at_hand();
+            sender.ask(
+                SendAsk::OweTheReturn,
+                &mut around.around_her(living, warnings),
+            );
+        });
+    }
+
     /// A fire her walk was owed and she never came by is lit where nobody is.
     pub(crate) fn light_what_she_never_met(&mut self, her: Vec2, among: &mut AmongTheOthers<'_>) {
         self.lent(among, |manager, sender, around| {

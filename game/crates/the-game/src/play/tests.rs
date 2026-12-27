@@ -1404,3 +1404,39 @@ fn what_happens_in_the_street_goes_on_evenly_from_step_to_step() {
     }
     assert!(moved > 500, "{moved}");
 }
+
+/// Won at home: the evening names the day that comes, it dawns in pieces behind the screen, and she waits inside for it.
+#[test]
+fn a_won_day_leads_to_the_next_one_from_her_door() {
+    let mut play = play("");
+    let map = &play.city().map;
+    let home = map.grid().middle_of(map.home_tile());
+    play.put_her(home);
+    let mut told = Vec::new();
+    play.day.baby.fall_asleep(&mut told);
+    let city = play.city.now();
+    play.day.hear(&told, city, &mut play.run, &mut play.trace);
+    play.settle_the_day();
+    let evening = play.evening().expect("the day is won");
+    assert!(!evening.tells_of_a_loss && evening.body.starts_with("Day 2 of"));
+    assert!(play.is_the_evening_due(), "a won day holds no beat");
+    let mut pieces = 0;
+    while play.dawn_behind_the_evening() {
+        pieces += 1;
+    }
+    assert!(pieces > 2, "{pieces}");
+    assert_eq!(play.run().day(), 2);
+    let raised_in = play.flow().mode().number();
+    assert_eq!(play.go_on_from(raised_in + 1), day_flow::Step::Nothing);
+    assert_eq!(play.go_on_from(raised_in), day_flow::Step::NextDay);
+    assert_eq!(play.day().spec.day_number(), 2);
+    assert!(play.end().is_none() && play.evening().is_none());
+    let mut steps = 0;
+    while !play.is_she_walked() {
+        assert!(steps < 300, "she never comes out");
+        play.step(STEP, HerKeys::default());
+        steps += 1;
+    }
+    assert!(steps > 20, "the door opens first: {steps}");
+    assert!((play.day().left() - 1.0).abs() < 0.01);
+}
