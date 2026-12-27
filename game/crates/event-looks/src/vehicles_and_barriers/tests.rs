@@ -1188,7 +1188,22 @@ fn whoever_works_at_a_parked_one_is_placed_on_its_canvas_and_its_shadow_lies_und
 
 #[test]
 fn every_piece_of_a_canvas_that_shuts_a_street_lies_where_it_lies_on_the_canvas() {
-    for id in ["burst_water_main", "works_fence"] {
+    let lattice = Rc::new(base::StreetLattice::new(
+        &base::CitySizes::of_the_game(),
+        None,
+    ));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let shutting: Vec<_> = rows
+        .all()
+        .iter()
+        .filter(|row| !row.body().loops_as().is_empty())
+        .collect();
+    assert!(
+        shutting.len() > 2,
+        "the main, the fence and the fallen front"
+    );
+    for row in shutting {
+        let id = row.id();
         let one = standing(id);
         let stance = one.stance.clone().expect("a stance");
         let it = stance.street_loop().expect("a loop");
@@ -1641,5 +1656,22 @@ fn a_picture_of_numbers_is_colored_by_the_row_of_its_own_page() {
     assert!(!list.drawn().is_empty());
     for drawn in list.drawn() {
         assert_eq!(drawn.shine, Shine::ByNumber(9), "{drawn:?}");
+    }
+}
+
+#[test]
+fn a_large_front_burns_with_every_kind_of_flame() {
+    let mut parts = front();
+    parts.open_wall = Vec::new();
+    let window = |x: i32, y: i32| {
+        let at = Vec2::new(f64::from(x) * 32.0 + 16.0, -12.0 - f64::from(y) * 32.0);
+        (base::Cell::new(x, y), at)
+    };
+    parts.windows = (0..3)
+        .flat_map(|y| (0..12).map(move |x| window(x, y)))
+        .collect();
+    let all = flames(&burning(parts));
+    for kind in ["window_a_", "window_b_", "window_c_", "window_alight_"] {
+        assert!(all.iter().any(|(name, _)| name.contains(kind)), "{kind}");
     }
 }

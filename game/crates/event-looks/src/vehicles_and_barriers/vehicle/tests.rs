@@ -57,16 +57,21 @@ fn a_parked_one_seen_end_on_reaches_farther_south_than_side_on() {
     let kit = VehicleKit::of(one.row.body().vehicles()[0]).expect("a kit");
     let stance = BodyStance::by_the_lattice(&one.row, one.place, Vec2::RIGHT);
     one.stance = Some(Rc::new(stance));
+    // Where its long shadow has the point it stands on: the southern end of its ground.
     let mut south_of_it = |way: u8, facing: Vec2, name: &str| {
         (one.way, one.facing) = (way, facing);
         let all = laid(&VehicleLook, &one);
-        let body = all.iter().find(|(its, _)| *its == kit.body(name));
-        let Shape::Picture { on, .. } = body.expect("the body").1.what else {
+        let cast = all.iter().find(|(its, _)| *its == kit.shadow(name));
+        let Shape::Picture { on, .. } = cast.expect("a shadow").1.what else {
             panic!("a picture");
         };
-        on.end().y() - one.place.y()
+        on.position.y() + kit.ground_point_on_the_shadow().y() - one.place.y()
     };
     let end_on = south_of_it(2, Vec2::DOWN, "south");
     let side_on = south_of_it(0, Vec2::RIGHT, "east");
-    assert!(end_on > side_on && side_on > 0.0, "{end_on} {side_on}");
+    // Half its length, against half its width.
+    assert!(
+        end_on > side_on * 1.5 && side_on > 0.0,
+        "{end_on} {side_on}"
+    );
 }
