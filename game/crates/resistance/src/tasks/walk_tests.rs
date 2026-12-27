@@ -4,7 +4,7 @@ use super::*;
 use crate::testing::{Stage, across_start, lattice, town, town_with, up_start};
 use base::{CellRect, Rect, TileType};
 use facts::WorldMap;
-use ports::{EventWord, FakeConfirms, FakePark, FakeSweep, SeenGround};
+use ports::{EventWord, FakeConfirms, FakePark, FakeSweep, SendAsk, SeenGround, Sent};
 
 /// An alley that leads through the house block in this column of the second row, a tile wide.
 fn alley(column: i32) -> CellRect {
@@ -327,4 +327,278 @@ fn the_last_nights_door_is_offered_at_dawn_touched_at_its_reach_and_is_the_sabot
     put(&mut stage, door + Vec2::new(0.0, reach - 0.5));
     touch(&mut stage, &mut tasks);
     assert!(stage.run.resistance().sabotage_went_through());
+}
+
+#[test]
+fn an_unseen_mark_goes_to_the_nearer_alley_she_can_reach_and_never_within_her_near_or_view() {
+    let mut stage = two_alleys();
+    let mut tasks = begun(&mut stage, 6, &[]);
+    let mark = tasks.mark_on_offer().expect("a mark");
+    let (her, column) = far_from_the_mark(&stage, mark);
+    let other: Vec<Cell> = tasks
+        .marks
+        .as_ref()
+        .expect("marks")
+        .tiles()
+        .iter()
+        .copied()
+        .filter(|tile| tile.x == column)
+        .collect();
+    // Near the other alley, but what is over there has no way to it: it stays.
+    stage.reach.shut = other.clone();
+    put(&mut stage, her);
+    walk(&mut stage, &mut tasks, 0.5, true);
+    assert_eq!(tasks.mark_on_offer(), Some(mark));
+    stage.reach.shut.clear();
+    // With her picture over the mark it stays, however far she is.
+    stage.siting = Some(by_her_view());
+    put(&mut stage, her);
+    stage.view.picture = Rect::at(Vec2::new(-4000.0, -4000.0), Vec2::new(9000.0, 9000.0));
+    walk(&mut stage, &mut tasks, 0.5, true);
+    assert_eq!(tasks.mark_on_offer(), Some(mark));
+    // Within 400 px of it, too.
+    put(&mut stage, mark + Vec2::new(399.0, 0.0));
+    stage.view.picture = Rect::at(stage.her.place, Vec2::new(1.0, 1.0));
+    walk(&mut stage, &mut tasks, 0.5, true);
+    assert_eq!(tasks.mark_on_offer(), Some(mark));
+    // And where it goes it is the mark tile nearest her.
+    put(&mut stage, her);
+    walk(&mut stage, &mut tasks, 0.5, true);
+    let moved = tasks.mark_on_offer().expect("a mark");
+    let nearest = other
+        .iter()
+        .map(|&tile| her.distance_to(stage.city.tile_to_world(tile)))
+        .fold(f64::INFINITY, f64::min);
+    assert_eq!(her.distance_to(moved), nearest);
+}
+
+#[test]
+fn a_move_prefers_an_alley_no_earlier_task_used() {
+    let mut stage = two_alleys();
+    let mut tasks = begun(&mut stage, 6, &[]);
+    let mark = tasks.mark_on_offer().expect("a mark");
+    let column = far_from_the_mark(&stage, mark).1;
+    // Beside the middle of the other alley, with both of its ends near enough to take the mark.
+    let ends: Vec<Vec2> = tasks
+        .marks
+        .as_ref()
+        .expect("marks")
+        .tiles()
+        .iter()
+        .filter(|tile| tile.x == column)
+        .map(|&tile| stage.city.tile_to_world(tile))
+        .collect();
+    let her = (ends[0] + ends[1]) * 0.5 + Vec2::new(200.0, 0.0);
+    let of_that_alley: Vec<Cell> = tasks.marks.as_ref().expect("marks").tiles().to_vec();
+    let nearest = *of_that_alley
+        .iter()
+        .filter(|tile| tile.x == column)
+        .min_by(|a, b| {
+            let far = |tile: &Cell| her.distance_to(stage.city.tile_to_world(*tile));
+            far(a).total_cmp(&far(b))
+        })
+        .expect("a mark tile");
+    stage
+        .run
+        .facts_mut()
+        .record_completed_alley_tile(nearest);
+    put(&mut stage, her);
+    walk(&mut stage, &mut tasks, 0.5, true);
+    let moved = tasks.mark_on_offer().expect("a mark");
+    assert_ne!(stage.city.world_to_tile(moved), nearest);
+}
+
+/// A siting that answers whether a drawing is off her view by the view itself.
+fn by_her_view() -> crate::testing::Siting {
+    let mut siting = crate::testing::Siting::that_allows(ports::StartRule::LegalGround);
+    siting.by_the_view = true;
+    siting
+}
+
+/// Keeps where she stood as a way was asked about.
+struct AskedFrom(Vec<Vec2>);
+
+impl ConfirmsAWay for AskedFrom {
+    fn a_way_stands(
+        &mut self,
+        _: Cell,
+        _: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
+        around: &mut AroundHer<'_>,
+    ) -> bool {
+        self.0.push(around.her.place);
+        true
+    }
+}
+
+#[test]
+fn a_dawn_asks_for_a_way_with_her_nowhere_so_every_try_offers_the_same_mark() {
+    let mut stage = two_alleys();
+    let mut offers = Vec::new();
+    for her in [Vec2::new(10.0, 10.0), Vec2::new(900.0, 500.0)] {
+        put(&mut stage, her);
+        let mut tasks = ResistanceTasks::with(&[]);
+        let mut asked = AskedFrom(Vec::new());
+        stage.lend(|around, _| tasks.begin_day(6, around, &mut asked));
+        assert_eq!(asked.0, [Vec2::INF]);
+        offers.push(tasks.mark_on_offer());
+    }
+    assert_eq!(offers[0], offers[1]);
+}
+
+/// Placed by its rules, lost at once where its offer is, and asked for its door.
+struct Doored;
+
+impl Task for Doored {
+    fn place(&mut self, step: &Step, mark: Vec2, lent: &mut Lent<'_, '_, '_>) -> Option<OnOffer> {
+        Placed.place(step, mark, lent)
+    }
+    fn door_crossed(&self, at: Vec2, _: Vec2, _: &AroundHer<'_>) -> Option<Vec2> {
+        Some(at)
+    }
+}
+
+const DOORED: &[TaskLine] = &[TaskLine {
+    is_of: |_| true,
+    make: || Box::new(Doored),
+}];
+
+/// The mark of `day` read, with the task it places left open.
+fn read(stage: &mut Stage, day: i64, lines: &'static [TaskLine]) -> ResistanceTasks {
+    let mut tasks = begun(stage, day, lines);
+    put(stage, tasks.mark_on_offer().expect("a mark"));
+    touch(stage, &mut tasks);
+    stage.said();
+    tasks
+}
+
+#[test]
+fn a_task_done_counts_once_and_is_not_touched_again() {
+    let mut stage = two_alleys();
+    let mut tasks = read(&mut stage, 6, PLACED);
+    put(&mut stage, tasks.on_offer().expect("the task").at);
+    touch(&mut stage, &mut tasks);
+    stage.told.clear();
+    stage.said();
+    touch(&mut stage, &mut tasks);
+    walk(&mut stage, &mut tasks, 0.5, true);
+    assert_eq!(stage.run.resistance().progress(), 1);
+    assert!(stage.told.is_empty() && stage.said().is_empty());
+}
+
+/// What the log says of a robber once the task of `day` is done, under the boom or not.
+fn sent_after_her(day: i64, under_the_boom: Option<bool>) -> (bool, Vec<String>) {
+    let mut stage = two_alleys();
+    let mut tasks = read(&mut stage, day, DOORED);
+    // No start anywhere, so whoever is sent is owed and said so.
+    stage.siting = Some(by_her_view());
+    let at = tasks.on_offer().expect("the task").at;
+    put(&mut stage, at);
+    match under_the_boom {
+        Some(boom) => {
+            stage.lend(|around, _| tasks.crossed_a_door(at, Vec2::UP, !boom, around));
+            touch(&mut stage, &mut tasks);
+        }
+        None => touch(&mut stage, &mut tasks),
+    }
+    let said = stage.said();
+    let sent = said.iter().any(|line| line.contains("no open way at her"));
+    (sent, said)
+}
+
+#[test]
+fn a_task_sends_a_robber_but_not_the_neighbors_the_roadblocks_or_one_done_under_the_boom() {
+    let steps = resistance_steps::all();
+    for step in steps.iter().filter(|step| !step.is_pickup) {
+        if step.target_kind() == TargetKind::StationDoor {
+            continue;
+        }
+        let (sent, said) = sent_after_her(step.day, None);
+        let nobody = step.is_a_guarded_band
+            || step.target_kind() == TargetKind::Neighbor
+            || two_alleys().rows.by_id(step.trap_row).is_none();
+        assert_eq!(sent, !nobody, "day {}: {said:?}", step.day);
+    }
+    let day = 6;
+    let (sent, said) = sent_after_her(day, Some(false));
+    assert!(sent && said[0].ends_with("let through after the inspection"));
+    let (sent, said) = sent_after_her(day, Some(true));
+    assert!(!sent && said[0].ends_with("under the boom, not inspected"));
+    assert!(said.iter().any(|line| line.contains("nobody else is sent")));
+}
+
+#[test]
+fn a_mark_that_rigs_a_row_asks_the_sender_for_it_and_says_what_comes() {
+    let steps = resistance_steps::all();
+    for step in steps.iter().filter(|step| !step.is_pickup && step.rigs_within > 0) {
+        let mut stage = two_alleys();
+        stage.sender.answer = Some(Sent::NextOnHerRoute(vec!["one".into(), "two".into()]));
+        let mut tasks = begun(&mut stage, step.day, PLACED);
+        put(&mut stage, tasks.mark_on_offer().expect("a mark"));
+        touch(&mut stage, &mut tasks);
+        let row = if step.target_kind() == TargetKind::Mast {
+            stage.rows.mast()
+        } else {
+            stage.rows.by_id(step.task_event_id)
+        };
+        let asked = stage.sender.asked.iter().find_map(|ask| match ask {
+            SendAsk::OnHerRoute {
+                rows,
+                size,
+                just_ahead,
+            } => Some((rows[0].id().to_owned(), *size, *just_ahead)),
+            _ => None,
+        });
+        let size = u32::try_from(step.rigs_within).expect("a few");
+        let wanted = row.expect("a row").id().to_owned();
+        let ahead = step.lays_its_rigged_row_just_ahead();
+        assert_eq!(asked, Some((wanted, size, ahead)), "day {}", step.day);
+        assert!(
+            stage
+                .said()
+                .iter()
+                .any(|line| line.ends_with("drawn from a rigged bag: one, two"))
+        );
+    }
+}
+
+/// Has its arrow end on a thing of the street that is not where it was placed.
+struct Followed(EventId);
+
+impl Task for Followed {
+    fn place(&mut self, step: &Step, mark: Vec2, lent: &mut Lent<'_, '_, '_>) -> Option<OnOffer> {
+        Placed.place(step, mark, lent)
+    }
+    fn arrow(&self) -> Option<EventId> {
+        Some(self.0)
+    }
+}
+
+#[test]
+fn the_arrow_ends_on_the_thing_as_it_stands_now_and_on_the_place_once_that_is_gone() {
+    let mut stage = two_alleys();
+    let mut tasks = read(&mut stage, 6, PLACED);
+    let place = tasks.on_offer().expect("the task").at;
+    let guard = tasks.guard_of_the_mark().expect("a thing in the street");
+    tasks.task = Some(Box::new(Followed(guard)));
+    let there = stage.events.live.get(guard).expect("he stands").place;
+    assert_ne!(there, place);
+    assert_eq!(tasks.arrow_points_at(&stage.events), Some(there));
+    stage.events.live.get_mut(guard).expect("he stands").phase = EventPhase::Gone;
+    assert_eq!(tasks.arrow_points_at(&stage.events), Some(place));
+}
+
+#[test]
+fn a_new_day_holds_nothing_of_the_last_ones_task() {
+    let mut stage = two_alleys();
+    let mut tasks = read(&mut stage, 6, PLACED);
+    put(&mut stage, tasks.on_offer().expect("the task").at);
+    tasks.under_the_boom = true;
+    touch(&mut stage, &mut tasks);
+    // A day without a task: the calendar has none before day 6.
+    stage.lend(|around, _| tasks.begin_day(5, around, &mut FakeConfirms(true)));
+    assert!(tasks.on_offer().is_none() && tasks.read_mark().is_none());
+    assert!(tasks.task.is_none() && !tasks.under_the_boom);
+    assert_eq!(tasks.guard_of_the_mark(), None);
+    assert_eq!(tasks.arrow_points_at(&stage.events), None);
+    assert_eq!(tasks.pulsed_for(), 0.0);
 }
