@@ -1,4 +1,5 @@
 # The short days `ask.sh` plays: the file's name, the case of `days.gd`, the set it is in, and the game's flags.
+# The cities are the two whose maps the tests of `facts` keep.
 # `small` is checked in beside the tests; `large` is asked with `small` into a folder, held by its checksum.
 first-day	first-day	small	--seed 4245 --day 1
 first-day-pressed	first-day-pressed	small	--seed 4245 --day 1
@@ -15,9 +16,6 @@ bridge	bridge	small	--seed 4242 --start-escape city
 building	building	small	--seed 4242 --start-escape floor:1
 lost-in-the-city	lost-in-the-city	small	--seed 4242 --start-escape city
 second-day	first-day	large	--seed 4245 --day 2
-first-day-4247	first-day	large	--seed 4247 --day 1
-first-day-4247-pressed	first-day-pressed	large	--seed 4247 --day 1
-second-day-4247	first-day	large	--seed 4247 --day 2
 car-strikes-day-1	car-strikes	large	--seed 4245 --day 1
 car-strikes-day-14	car-strikes	large	--seed 4245 --day 14
 other-strikes-day-12	other-strikes	large	--seed 4245 --day 12
@@ -27,11 +25,11 @@ dusk-in-the-city	dusk-in-the-city	large	--seed 4245 --start-escape city --day-le
 crying-day-13	crying	large	--seed 4245 --day 13
 asleep-day-8	asleep-on-the-doorstep	large	--seed 4245 --day 8
 last-nerve-day-11	last-nerve	large	--seed 4245 --day 11
-last-nerve-day-1	last-nerve	large	--seed 4247 --day 1
+last-nerve-day-1	last-nerve	large	--seed 4245 --day 1
 last-night-4245	last-night	large	--seed 4245 --day 14
 last-day	last-day	large	--seed 4245 --day 14
 building-4245	building	large	--seed 4245 --start-escape basement
 lost-in-the-building	lost-in-the-city	large	--seed 4245 --start-escape basement
-lost-in-the-city-4247	lost-in-the-city	large	--seed 4247 --start-escape city
+lost-in-the-city-4245	lost-in-the-city	large	--seed 4245 --start-escape city
 tunnel-4245	tunnel	large	--seed 4245 --start-escape city
 bridge-4245	bridge	large	--seed 4245 --start-escape city
