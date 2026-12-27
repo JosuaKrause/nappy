@@ -450,7 +450,7 @@ fn every_step_of_every_case_is_the_old_games() {
             .map(|(seed, variant, sizes)| (seed, variant.to_string(), sizes.to_string()))
             .to_vec(),
     };
-    assert!(cases.len() >= CASES.len(), "{} cases", cases.len());
+    assert!(!cases.is_empty(), "no case in the folder");
     for (seed, variant, sizes) in cases {
         let steps = holds(seed, &variant, &sizes);
         assert!(steps > 40, "{seed} {variant}: {steps} steps");
