@@ -15,10 +15,10 @@ const PATROL_REACH_TILES: i32 = 7;
 /// The raid of a day: where it will stand, worked out at dawn, and whether it has arrived.
 #[derive(Clone, Debug, Default)]
 pub(super) struct Raid {
-    vans: Vec<Vec2>,
+    pub(super) vans: Vec<Vec2>,
     /// The two ends of the patrol car's beat, empty where either is not walkable.
-    beat: Vec<Vec2>,
-    is_here: bool,
+    pub(super) beat: Vec<Vec2>,
+    pub(super) is_here: bool,
 }
 
 impl Raid {
@@ -61,23 +61,22 @@ impl Raid {
         {
             return;
         }
-        let mut stands = 0;
         for &at in &self.vans {
             spawn(around, &van, at, Vec::new());
-            stands += 1;
         }
         if self.beat.len() == 2 {
             let pacing = pacing(&patrol);
             spawn(around, &pacing, self.beat[0], self.beat.clone());
-            stands += 1;
         }
         self.is_here = true;
         // Her own street door, sealed, out of her sight as the vans are. The scar is what every later day and a
         // reloaded save read it from.
         around.fronts_do.push(FrontOrder::SealHomeDoor);
         around.run.add_scar(picture_names::SEALED_DOOR_SCAR, door);
-        // The count is of the patrol car too, as the old game's line has it.
-        let line = format!("the raid is at her building: {stands} vans and a patrol");
+        let line = format!(
+            "the raid is at her building: {} vans and a patrol",
+            self.vans.len()
+        );
         around.trace.note("contact", line);
     }
 }

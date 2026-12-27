@@ -67,7 +67,7 @@ fn it_comes_once_she_is_out_of_sight_of_her_door_and_stays() {
     assert_eq!(scars[0].position, door(&stage));
     assert_eq!(
         stage.said(),
-        ["the raid is at her building: 3 vans and a patrol"]
+        ["the raid is at her building: 2 vans and a patrol"]
     );
     stage.lend(|around, _| raid.step(around));
     assert_eq!(stage.events.spawned.len(), 3, "it comes once");

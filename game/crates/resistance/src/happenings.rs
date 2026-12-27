@@ -15,6 +15,8 @@
 mod column;
 mod market;
 mod neighbor;
+#[cfg(test)]
+mod old_game;
 mod park;
 mod raid;
 
