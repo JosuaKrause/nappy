@@ -8,6 +8,9 @@ use base::{Cell, Vec2, run_trace, tuning};
 use facts::{EventPlan, PlanId};
 use ports::{AroundHer, DaysPlans, DrawnStreet, Readiness, UnitId, WorkClock};
 
+#[cfg(test)]
+mod tests;
+
 /// How far the world she is in stands round her.
 const IN_THE_WORLD: f64 = tuning::EVENT_STREAM_RADIUS;
 

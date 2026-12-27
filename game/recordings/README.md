@@ -46,6 +46,8 @@ classes, and change nothing of it.
   `crates/houses/tests/old_game/answers/` and is read by the tests of `houses` and of `shadows`.
 - **`city-making/`** makes cities and writes down every try at one, with what the routes and the regions answered while it
   was made. `city-making/ask.sh --help` says how it is run. Its small set stands in `crates/city-making/tests/answers/`.
+- **`sent-to-her/`** asks in what order each day hands her what it owes and how long it waits between two, for the
+  tests of `the-event-manager`.
 - **`finding-the-way/`** builds city days with their closures, seals and bodies and her walking, and asks for steps,
   walks, ways, chases, sweeps and their repairs, the way past her and where a thing may start.
   `finding-the-way/ask.sh --help` says how it is run. The small set and the grounds it was asked on stand in

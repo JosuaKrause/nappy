@@ -1,5 +1,7 @@
 //! The queue of a day, on the run's own rows and a plan of a few of them: rows are plain data.
 
+mod old_game;
+
 use super::*;
 use base::{CitySizes, StreetLattice, Vec2};
 use ports::FakePlans;

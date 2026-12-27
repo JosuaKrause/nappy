@@ -254,3 +254,39 @@ fn a_walk_keeps_to_the_speed_that_counts_as_one() {
     street.her.velocity = Vec2::RIGHT * (tuning::AHEAD_MIN_SPEED * 0.9);
     assert!(!super::is_under_way(&street.around()));
 }
+
+#[test]
+fn a_mast_asked_for_stands_on_one_of_the_tiles_and_is_named_by_its_foot() {
+    let mut street = Street::new();
+    let mast = street.rows.mast().expect("a row of the catalogue");
+    let mut director = begun(&mut street, 9);
+    street.a_place_for(&mast, 30, true);
+    let elsewhere = SendAsk::AMast(vec![Cell::new(60, 2)]);
+    assert_eq!(director.ask(elsewhere, &mut street.around()), Sent::Nothing);
+    let here = SendAsk::AMast(vec![Cell::new(30, 2)]);
+    let Sent::Placed(laid) = director.ask(here, &mut street.around()) else {
+        panic!("there is room");
+    };
+    let plan = street.plans.plan(laid[0]);
+    assert_eq!(plan.placed_at(), at(Cell::new(30, 2)));
+    assert!(plan.mast_id().starts_with("added-"));
+}
+
+#[test]
+fn what_is_told_of_the_day_goes_out_as_it_ends() {
+    let mut street = Street::new();
+    let mut director = begun(&mut street, 4);
+    let walker = EventNow::standing(&street.row("dog_walker"), at(Cell::new(50, 2)));
+    let id = street.events.stand(walker);
+    let points = tuning::METER_MAX;
+    street.events.landed = vec![(
+        id,
+        ports::Landed {
+            lately: points,
+            ever: points,
+        },
+    )];
+    director.watch_the_encounters(STEP, &mut street.around());
+    let told: Vec<&str> = director.end_day().iter().map(ports::Told::signal).collect();
+    assert_eq!(told, ["encounter_influenced"]);
+}
