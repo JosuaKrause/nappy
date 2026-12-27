@@ -522,3 +522,53 @@ fn a_turn_said_to_begin_behind_it_is_no_way_through() {
         assert!(turned.is_empty(), "{name}: {turned:?}");
     }
 }
+
+#[test]
+fn a_body_across_both_lanes_straight_on_takes_the_turn_and_a_shut_street_has_no_leg() {
+    let at = Town::new().past(1, 60.0);
+    let up = Town::new().lattice.streets(true).clone();
+    let lanes = |lays: &Lays, x: f64| {
+        let across = lays.town.lattice.streets(false);
+        [-1.0, 1.0].map(|way| {
+            let line = CrowdLanes::lane_center(across, 1, CrowdLanes::road_lane(across, way));
+            lays.town.street.ground.world_to_tile(Vec2::new(x, line))
+        })
+    };
+    // In the box ahead, and past it.
+    for x in [up.end_px(2) - 16.0, up.end_px(2) + 96.0] {
+        let mut lays = Lays::in_a(Town::new());
+        let tiles = lanes(&lays, x);
+        (lays.town.street.ground.today).obstruct_tiles(facts::BodyOwner::Garbage(1), &tiles, false);
+        let leg = lays.leg(&of_the_road(), at, Vec2::RIGHT, nowhere());
+        assert!(
+            leg.len() > 2 && leg.last().is_some_and(|end| end.y() != at.y()),
+            "{x}: {leg:?}"
+        );
+        // Short of the body on that street there is no leg at all.
+        let near = Vec2::new(x - 48.0, at.y());
+        assert!(
+            lays.leg(&of_the_road(), near, Vec2::RIGHT, nowhere())
+                .is_empty()
+        );
+    }
+}
+
+#[test]
+fn it_drives_over_no_park_no_building_and_nothing_off_the_map() {
+    let at = Town::new().past(1, 60.0);
+    let end = at + Vec2::new(160.0, 0.0);
+    let row = of_the_road();
+    let lays = Lays::in_a(Town::new());
+    let driven = |lays: &Lays, path: &[Vec2]| lays.legs().driven(lays.stands(), &row, path);
+    assert_eq!(driven(&lays, &[at, end]), [at, end]);
+    let off = [at, at + Vec2::new(-9000.0, 0.0)];
+    assert!(driven(&lays, &off).is_empty());
+    let park = Lays::in_a(Town::with(|draft| {
+        for off in [-1.0, 0.0] {
+            let place = at + Vec2::new(96.0, off * 32.0);
+            let tile = draft.so_far().map.grid().tile_at(place);
+            draft.set_tile(tile, base::TileType::Park);
+        }
+    }));
+    assert!(driven(&park, &[at, end]).is_empty());
+}

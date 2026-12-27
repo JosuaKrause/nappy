@@ -422,3 +422,52 @@ fn a_long_ones_way_round_a_corner_is_laid_every_few_px_while_its_back_swings_on(
         "{gaps:?}"
     );
 }
+
+#[test]
+fn what_comes_on_over_her_is_marked_as_its_projection_says() {
+    // A cyclist on course for her is marked red, one passing 60 px wide is not.
+    let marked = |id: &str, off: f64| {
+        let mut town = Town::new();
+        let row = town.street.row(|row| row.id() == id);
+        let from = town.past(1, 20.0);
+        town.put_her(from + Vec2::new(3000.0, 0.0));
+        let mut event = town.event(&row, &[from, from + Vec2::new(900.0, 0.0)]);
+        town.steps(&mut event, (row.telegraphs_for() * 60.0) as u32 + 1);
+        let her = event.now().place + Vec2::new(row.field_reach(), off);
+        town.put_her(her);
+        town.street.view = ports::SeenGround::around(her);
+        town.steps(&mut event, 1);
+        let projected = ports::expected_impact(&event, her, None, &town.street.ground);
+        (event.seen().caret, projected)
+    };
+    assert!(
+        marked("cyclist", 0.0)
+            .0
+            .is_some_and(|caret| caret.is_lethal)
+    );
+    assert!(
+        marked("cyclist", 60.0)
+            .0
+            .is_none_or(|caret| !caret.is_lethal)
+    );
+    // A crowd of schoolchildren projects more on her line than across the street, and is marked only as that says.
+    let (on_line, far) = (
+        marked("schoolchildren", 0.0),
+        marked("schoolchildren", 96.0),
+    );
+    assert!(
+        on_line.1 > far.1 && on_line.1 > 0.0,
+        "{} and {}",
+        on_line.1,
+        far.1
+    );
+    assert_eq!(
+        on_line.0.is_some(),
+        on_line.1 >= tuning::EXPECTED_IMPACT_POINTS
+    );
+    assert!(far.0.is_none());
+    assert!(
+        marked("cat_dash", 0.0).0.is_none(),
+        "a cat costs too little to be marked"
+    );
+}

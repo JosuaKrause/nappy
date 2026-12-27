@@ -442,3 +442,28 @@ fn it_walks_two_legs_in_a_step_where_one_is_shorter_than_the_step() {
     assert_eq!(town.says.asked_for_legs.take().len(), 2);
     assert!((event.now().place.y() - at.y() - 1.0).abs() < 0.01);
 }
+
+#[test]
+fn one_leaving_by_further_legs_is_held_to_her_sight_and_not_to_the_backstop() {
+    let mut town = Town::new();
+    let (mut event, at) = over(&mut town, Vec::new());
+    town.street
+        .tell(&mut event, &EventWord::GoOnBy(GoesOnBy::AnyWay));
+    // To and fro beside her.
+    let below = at + Vec2::new(0.0, 60.0);
+    *town.says.legs.borrow_mut() = (0..30)
+        .map(|leg| {
+            if leg % 2 == 0 {
+                vec![below, at]
+            } else {
+                vec![at, below]
+            }
+        })
+        .collect();
+    town.street.tell(&mut event, &EventWord::Retire);
+    town.steps(&mut event, (LEAVING_GIVES_UP / STEP) as u32 + 120);
+    assert_eq!(event.now().phase, EventPhase::Leaving);
+    town.put_her(at + Vec2::new(tuning::OUT_OF_SIGHT + 200.0, 0.0));
+    town.steps(&mut event, 2);
+    assert_eq!(event.now().phase, EventPhase::Gone);
+}
