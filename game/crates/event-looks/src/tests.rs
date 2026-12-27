@@ -8,7 +8,7 @@ use ports::{Caret, EventNow, EventPhase, EventSeen};
 use rows::{EventCatalogue, event_pictures};
 use std::rc::Rc;
 
-fn seen(id: &str) -> EventSeen {
+pub(crate) fn seen(id: &str) -> EventSeen {
     let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
     let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
     let row = rows.by_id(id).expect("a row");

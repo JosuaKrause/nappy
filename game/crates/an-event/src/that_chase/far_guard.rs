@@ -5,7 +5,7 @@
 //! Replaces `src/events/simulation/behaviours/roadblock_far_guard.gd`.
 
 use crate::the_event::moved_by;
-use base::{CellRect, Vec2, tuning};
+use base::{CellRect, Vec2, eight_direction, tuning};
 use facts::WorldMap;
 use ports::{AroundAnEvent, FarGuardSeen, mover_for};
 use rows::{EventDef, event_boxes};
@@ -54,13 +54,16 @@ impl FarGuard {
         };
         let place = barrier + event_boxes::guard_post_offset(is_vertical, side);
         let away = her.filter(|her| !her.is_equal_approx(place));
+        let heading = away.map_or_else(
+            || event_boxes::guard_post_heading(is_vertical, side),
+            |her| (place - her).normalized(),
+        );
         self.walks = Some(FarGuardSeen {
             place,
-            heading: away.map_or_else(
-                || event_boxes::guard_post_heading(is_vertical, side),
-                |her| (place - her).normalized(),
-            ),
+            place_before: place,
+            heading,
             travelled: 0.0,
+            way: eight_direction::nearest(heading) as u8,
         });
         self.walking_for = 0.0;
         self.way.clear();
@@ -74,6 +77,7 @@ impl FarGuard {
         delta: f64,
     ) {
         let Some(mut walks) = self.walks else { return };
+        walks.place_before = walks.place;
         let her = around.her.map(|her| her.place);
         let world: &dyn WorldMap = &*around.on.ground;
         let mover = mover_for(row);
@@ -112,6 +116,7 @@ impl FarGuard {
             }
         }
         walks.travelled += step;
+        walks.way = eight_direction::update(i64::from(walks.way), walks.heading, 0.0) as u8;
         self.walking_for += delta;
         let is_out_of_sight = match her {
             Some(her) => walks.place.distance_to(her) > tuning::OUT_OF_SIGHT,

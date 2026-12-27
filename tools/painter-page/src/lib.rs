@@ -311,6 +311,15 @@ fn add(item: &Json, table: &Table, list: &mut DrawList) {
             on: rect(item, "on"),
             anchor: place(item, "anchor"),
         },
+        "faded" => Shape::Faded {
+            picture: named(),
+            whole: rect(item, "whole"),
+            corners: places(item, "points")
+                .into_iter()
+                .zip(item.get("shares").and_then(Json::as_list).unwrap_or_default())
+                .map(|(at, share)| (at, share.as_f64().unwrap_or_default() as f32))
+                .collect(),
+        },
         "oval" => {
             cast(&[Shadow::Oval(rect(item, "on"))], Vec2::ZERO, table, list);
             return;

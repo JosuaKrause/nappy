@@ -57,6 +57,7 @@ mod sent;
 mod shared;
 mod solid;
 mod told;
+mod van_crew;
 mod warnings;
 mod ways;
 
@@ -83,5 +84,6 @@ pub use sent::*;
 pub use shared::*;
 pub use solid::*;
 pub use told::*;
+pub use van_crew::*;
 pub use warnings::*;
 pub use ways::*;

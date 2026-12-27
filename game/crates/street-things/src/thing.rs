@@ -149,6 +149,7 @@ fn rect_of(shape: &Shape) -> Option<Rect> {
     match shape {
         Shape::Picture { on, .. } | Shape::Part { on, .. } | Shape::Tiled { on, .. } => Some(*on),
         Shape::Filled(on) => Some(*on),
+        Shape::Faded { whole, .. } => Some(*whole),
         Shape::Outline(corners) => corners.first().map(|&first| {
             corners
                 .iter()

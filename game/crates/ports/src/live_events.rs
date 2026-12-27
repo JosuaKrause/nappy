@@ -569,6 +569,13 @@ pub struct EventSeen {
     pub is_its_door_open: bool,
     /// What its figures and animals are drawn by that goes on from step to step; the event takes it on in its step.
     pub carried: crate::Carried,
+    /// How it stands on its street, made where it is put down: what a parked vehicle, what fills a sidewalk, what
+    /// shuts a whole street and a roadblock's pieces are drawn from. `None` until it stands somewhere.
+    pub stance: Option<Rc<BodyStance>>,
+    /// The way from a hut's place to its doorway ([`facts::hut_doorway`]), which picks its booth.
+    pub doorway: Cell,
+    /// The front behind a street fire, asked once, `None` where it burns on none or the row is no such fire.
+    pub front: Option<Rc<crate::FrontParts>>,
 }
 
 /// One bird or beast of a flock.
@@ -601,9 +608,13 @@ pub struct PostsSeen {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FarGuardSeen {
     pub place: Vec2,
+    /// Where he was a step before, for drawing him between the two.
+    pub place_before: Vec2,
     pub heading: Vec2,
     /// px he has walked, which his stride is read from.
     pub travelled: f64,
+    /// The way of eight he is drawn in, kept until he has turned well past it.
+    pub way: u8,
 }
 
 /// The place `back` px behind the last of `trail`, along it; past its oldest place on in the same line. The old
@@ -676,6 +687,9 @@ impl EventSeen {
             trail_covered: 0.0,
             is_its_door_open: false,
             carried: crate::Carried::default(),
+            stance: None,
+            doorway: Cell::ZERO,
+            front: None,
         }
     }
 }
