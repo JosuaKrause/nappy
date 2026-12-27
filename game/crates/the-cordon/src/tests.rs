@@ -453,3 +453,39 @@ fn everybody_leaves_through_the_last_gap_across_no_tape_and_the_gap_closes_behin
         "the police have gone"
     );
 }
+
+/// Carried from the seed sweeps `test_park_cordon_seeds_*`, over drawn parks: wherever the park is and wherever in
+/// it she stands, standing shuts her in and setting out a second after the swing gets her out.
+#[test]
+fn on_every_park_and_from_every_spot_standing_shuts_her_in_and_setting_out_at_once_gets_her_out() {
+    for block in [
+        base::Cell::new(3, 3),
+        base::Cell::new(6, 2),
+        base::Cell::new(1, 5),
+    ] {
+        for spot in [(0.0, 0.0), (-90.0, -100.0), (100.0, 90.0)] {
+            let what = format!("{block:?} {spot:?}");
+            let mut park = Closing::on(block);
+            let start = park.area().center() + Vec2::new(spot.0, spot.1);
+            park.her.place = start;
+            assert!(park.until_closed(60.0) && park.is_shut_in(), "{what}");
+
+            let mut park = Closing::on(block);
+            park.her.place = start;
+            park.steps(1.0);
+            let (gap, out) = (park.cordon.last_gap, beyond_the_gap(&park));
+            let line = tape_line(&park);
+            while !park.cordon.is_closed() {
+                let inside = line.has_point(park.her.place);
+                let to = if inside && park.her.place.distance_to(gap) > 1.0 {
+                    gap
+                } else {
+                    out
+                };
+                walk_toward(&mut park, to);
+                park.step();
+            }
+            assert!(!park.is_shut_in(), "{what}");
+        }
+    }
+}

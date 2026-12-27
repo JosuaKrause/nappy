@@ -184,6 +184,11 @@ pub const STEP: f64 = 1.0 / 60.0;
 /// The game's own streets round blocks of houses, with a park on `PARK`, one block large, and her home a few
 /// blocks south of it. Drawn by hand, so a change to the generator cannot move a case.
 pub fn drawn_city() -> CityMap {
+    drawn_city_with_a_park_at(PARK)
+}
+
+/// The same with the park on `block`.
+pub fn drawn_city_with_a_park_at(block: Cell) -> CityMap {
     let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
@@ -202,12 +207,12 @@ pub fn drawn_city() -> CityMap {
             },
         );
     }
-    let ground = lattice.block_rect(PARK);
+    let ground = lattice.block_rect(block);
     draft.fill_rect(ground, TileType::Park);
     let mut layout = BlockLayout::new();
     layout.carve_open_ground(ground);
-    draft.carve_block(PARK, layout);
-    let home = lattice.block_rect(Cell::new(PARK.x, PARK.y + 3)).position;
+    draft.carve_block(block, layout);
+    let home = lattice.block_rect(Cell::new(block.x, block.y + 3)).position;
     draft.set_tile(home, TileType::Home);
     draft.lay_home(CellRect::at(home, Cell::new(1, 1)));
     draft.finish()
@@ -495,6 +500,8 @@ pub struct Closing {
     pub cordon: ParkCordon,
     pub her: HerNow,
     pub moves: Moves,
+    /// The park's block.
+    pub block: Cell,
     /// Everything told, and every line of the log, since the start.
     pub told: Vec<Told>,
     pub notes: Vec<String>,
@@ -507,12 +514,17 @@ pub struct Closing {
 
 impl Closing {
     pub fn new() -> Self {
+        Self::on(PARK)
+    }
+
+    /// The park on `block`.
+    pub fn on(block: Cell) -> Self {
         let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
         let rows = Rc::new(EventCatalogue::new(
             &EventCatalogue::shipped_charger_timing(),
             &lattice,
         ));
-        let city = ports::FakeCity::new(drawn_city());
+        let city = ports::FakeCity::new(drawn_city_with_a_park_at(block));
         let mut starts = Starts::default();
         for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
             if (CityNow {
@@ -525,7 +537,7 @@ impl Closing {
                 starts.shut.insert(tile);
             }
         }
-        let area = city.map.calm_area_rect(PARK);
+        let area = city.map.calm_area_rect(block);
         let middle = city.tile_rect_to_world(area).center();
         let lent = Lent::new(&city, rows.clone());
         let lights = TrafficSignals::new(&city.map);
@@ -546,6 +558,7 @@ impl Closing {
             cordon: ParkCordon::new(),
             her: HerNow::standing(middle, Vec2::new(0.0, 1.0)),
             moves: Moves::default(),
+            block,
             told: Vec::new(),
             notes: Vec::new(),
             lent,
@@ -563,12 +576,12 @@ impl Closing {
             map: &self.city.map,
             today: &self.city.today,
         };
-        self.cordon.go_up(city, PARK, &[]);
+        self.cordon.go_up(city, self.block, &[]);
     }
 
     /// The park's ground in px.
     pub fn area(&self) -> Rect {
-        let tiles = self.city.map.calm_area_rect(PARK);
+        let tiles = self.city.map.calm_area_rect(self.block);
         self.city.tile_rect_to_world(tiles)
     }
 

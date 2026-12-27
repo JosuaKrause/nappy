@@ -564,3 +564,6 @@ impl Look<CordonSeen> for CordonLook {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
