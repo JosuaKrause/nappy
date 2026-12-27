@@ -60,7 +60,10 @@ impl Page {
         match name {
             "title" => {
                 let mut title = Title::new(false);
-                title.open(TitleOpens::default());
+                title.open(TitleOpens {
+                    new_game: true,
+                    ..TitleOpens::default()
+                });
                 title.draw(&paper, &mut self.list);
             }
             "meters" => {
