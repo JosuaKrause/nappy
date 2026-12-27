@@ -20,3 +20,6 @@ pub use roadblock::{PieceLaid, PiecesOf, RoadblockLook};
 pub use sidewalk_filling::SidewalkFillingLook;
 pub use street_loop::StreetLoopLook;
 pub use vehicle::VehicleLook;
+
+#[cfg(test)]
+mod tests;

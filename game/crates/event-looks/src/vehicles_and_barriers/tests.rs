@@ -1,0 +1,686 @@
+//! The rules of the looks of vehicles, barriers, wreckage, what fills a street and fire, on a table that has every
+//! picture it is asked for.
+
+use super::*;
+use crate::tests::seen;
+use base::{Color, Rect, Vec2};
+use facts::BodyStance;
+use paint::{DrawList, Drawn, Layer, Look, PictureId, PictureNow, Pictures, Region, Shape, Shine};
+use ports::{
+    Caret, EventNow, EventPhase, EventSeen, FarGuardSeen, FigurePose, FrontParts, GuardNow,
+    ModelledFigure, PostsSeen,
+};
+use rows::EventCatalogue;
+use rows::barrier_kit::{Force, Piece};
+use std::cell::RefCell;
+use std::rc::Rc;
+
+/// Every picture asked for is there, 200 by 200.
+#[derive(Default)]
+struct Every(RefCell<Vec<&'static str>>);
+
+const SIZE: Vec2 = Vec2::new(200.0, 200.0);
+
+impl Pictures for Every {
+    fn find(&self, name: &str) -> Option<PictureId> {
+        let mut all = self.0.borrow_mut();
+        let line = all
+            .iter()
+            .position(|here| *here == name)
+            .unwrap_or_else(|| {
+                all.push(Box::leak(name.into()));
+                all.len() - 1
+            });
+        u32::try_from(line).ok().map(PictureId)
+    }
+    fn region(&self, _: PictureId) -> Region {
+        let table = paint::FakePictures(vec![(String::new(), SIZE)]);
+        table.region(PictureId(0))
+    }
+    fn name(&self, picture: PictureId) -> &str {
+        self.0.borrow()[picture.0 as usize]
+    }
+    fn of_the_ground(&self, _: i64, _: u32) -> Option<PictureId> {
+        None
+    }
+}
+
+/// What a look laid, in the order it laid it, each with its picture's name.
+fn laid(look: &dyn Look<EventSeen>, seen: &EventSeen) -> Vec<(String, Drawn)> {
+    let pictures = Every::default();
+    let mut list = DrawList::default();
+    list.begin(PictureNow {
+        view: Rect::new(-3000.0, -3000.0, 6000.0, 6000.0),
+        light: Color::WHITE,
+        ..PictureNow::default()
+    });
+    look.draw(seen, 1.0, &pictures, &mut list);
+    let named = |drawn: &Drawn| {
+        let name = match drawn.what {
+            Shape::Picture { picture, .. }
+            | Shape::Part { picture, .. }
+            | Shape::Faded { picture, .. } => pictures.name(picture).to_owned(),
+            _ => String::new(),
+        };
+        (name, drawn.clone())
+    };
+    list.drawn().iter().map(named).collect()
+}
+
+fn box_of(drawn: &Drawn) -> Rect {
+    match drawn.what {
+        Shape::Picture { on, .. } | Shape::Part { on, .. } => on,
+        _ => Rect::default(),
+    }
+}
+
+/// The names that have `part` in them, in the order laid.
+fn with<'a>(all: &'a [(String, Drawn)], part: &str) -> Vec<&'a str> {
+    let names = all.iter().map(|(name, _)| name.as_str());
+    names.filter(|name| name.contains(part)).collect()
+}
+
+/// A row's event, at the middle of a tile, with the stance its row stands by.
+fn standing(id: &str) -> EventSeen {
+    let mut one = seen(id);
+    one.stance = Some(Rc::new(BodyStance::by_the_lattice(
+        &one.row, one.place, one.facing,
+    )));
+    one
+}
+
+fn guard(is_warning: bool, inside: bool) -> GuardNow {
+    GuardNow {
+        is_a_boom: false,
+        is_raised: false,
+        moved_at: f64::NEG_INFINITY,
+        detains_her: true,
+        detains_again: true,
+        inspects_her: true,
+        is_chatting: inside,
+        has_chatted: false,
+        is_warning,
+        is_gone: false,
+        detain_distance: 0.0,
+        detains_for: 0.0,
+        feet: Vec2::new(70.0, 100.0),
+    }
+}
+
+#[test]
+fn a_hut_shows_its_door_and_its_guard_who_warns_and_is_not_seen_while_he_is_inside_with_her() {
+    let mut one = seen("checkpoint_hut");
+    one.guard = Some(guard(false, false));
+    let calm = laid(&CheckpointLook, &one);
+    assert_eq!(with(&calm, "barrier-kit/").len(), 2, "{calm:?}");
+    let standing: Vec<&str> = with(&calm, "guard/");
+    assert!(!standing.is_empty());
+    one.guard = Some(guard(true, false));
+    let warned = laid(&CheckpointLook, &one);
+    assert_ne!(with(&warned, "guard/"), standing);
+    one.is_its_door_open = true;
+    assert_ne!(
+        with(&laid(&CheckpointLook, &one), "barrier-kit/"),
+        with(&warned, "barrier-kit/")
+    );
+    one.guard = Some(guard(false, true));
+    assert!(with(&laid(&CheckpointLook, &one), "guard/").is_empty());
+    // One who lets her by and never takes her in again stays in sight.
+    one.guard = Some(GuardNow {
+        detains_again: false,
+        ..guard(false, true)
+    });
+    assert!(!with(&laid(&CheckpointLook, &one), "guard/").is_empty());
+    // His picture stands at his own feet.
+    let feet = laid(&CheckpointLook, &one);
+    let man = feet
+        .iter()
+        .find(|(name, _)| name.starts_with("illustrated/guard/"));
+    let man = box_of(&man.expect("a guard").1);
+    assert!((man.center().x() - 70.0).abs() < 0.001, "{man:?}");
+}
+
+#[test]
+fn a_boom_casts_the_shadow_of_the_picture_it_shows_and_its_slices_stand_at_their_own_feet() {
+    let mut one = seen("checkpoint_gate");
+    for facing in [Vec2::RIGHT, Vec2::DOWN] {
+        one.facing = facing;
+        let all = laid(&BoomLook, &one);
+        let shadows: Vec<_> = all
+            .iter()
+            .filter(|(_, d)| d.layer == Layer::Shadows)
+            .collect();
+        assert_eq!(shadows.len(), 1);
+        let slices: Vec<_> = all
+            .iter()
+            .filter(|(_, d)| d.layer == Layer::Entities)
+            .collect();
+        assert!(slices.len() > 1);
+        assert!(slices.windows(2).all(|two| two[0].1.feet <= two[1].1.feet));
+        let shadow = shadows[0]
+            .0
+            .replace("long-shadows/", "")
+            .replace("_shadow", "");
+        let shown = slices[0].0.replace("barrier-kit/", "");
+        assert_eq!(shadow.contains("boom"), shown.contains("boom"));
+    }
+    // Over a street running across, the arm lies between the two lanes and its fork before them.
+    one.facing = Vec2::RIGHT;
+    let feet: Vec<f64> = laid(&BoomLook, &one)
+        .iter()
+        .filter(|(_, d)| d.layer == Layer::Entities)
+        .map(|(_, d)| d.feet - one.body_place.y())
+        .collect();
+    assert!(
+        feet.iter().any(|at| *at < 0.0) && feet.iter().any(|at| *at > 0.0),
+        "{feet:?}"
+    );
+}
+
+#[test]
+fn a_crash_lays_the_road_under_all_and_everybody_at_their_own_feet_from_the_farthest_on() {
+    let mut one = seen("car_accident");
+    one.caret = Some(Caret {
+        is_lethal: false,
+        is_hollow: false,
+        strength: 1.0,
+    });
+    let all = laid(&CrashLook, &one);
+    let on_road: Vec<_> = all
+        .iter()
+        .filter(|(_, d)| d.layer == Layer::Ground)
+        .collect();
+    assert_eq!(on_road.len(), 1);
+    let standing: Vec<_> = all
+        .iter()
+        .filter(|(name, d)| d.layer == Layer::Entities && !name.is_empty())
+        .collect();
+    assert!(standing.len() > 4);
+    assert!(
+        standing
+            .windows(2)
+            .all(|two| two[0].1.feet <= two[1].1.feet)
+    );
+    // The mark is over the cars: at their feet, clear of everybody else.
+    let marks = |all: &[(String, Drawn)]| {
+        let unnamed = all
+            .iter()
+            .filter(|(name, d)| name.is_empty() && d.layer == Layer::Entities);
+        unnamed.map(|(_, d)| d.feet).collect::<Vec<f64>>()
+    };
+    let cars = standing.iter().find(|(name, _)| {
+        ["across", "up"]
+            .iter()
+            .any(|way| name.ends_with(&format!("car-crash/{way}")))
+    });
+    let cars_feet = cars.map(|(_, d)| d.feet).expect("the cars");
+    assert!(!marks(&all).is_empty());
+    assert!(marks(&all).iter().all(|at| *at == cars_feet));
+    // Another moment shows other pictures of the people and the same cars.
+    one.clock = 1.7;
+    let later = laid(&CrashLook, &one);
+    assert_ne!(with(&later, "people"), with(&all, "people"));
+    assert_eq!(
+        with(&later, "car-crash/across").len(),
+        with(&all, "car-crash/across").len()
+    );
+    // Two crashes are not in step.
+    one.clock = 0.0;
+    one.carried.idle_offset = 0.43;
+    assert_ne!(
+        with(&laid(&CrashLook, &one), "people"),
+        with(&all, "people")
+    );
+}
+
+#[test]
+fn what_fills_a_sidewalk_is_under_everybody_who_is_there_and_they_move_by_its_clock() {
+    let mut one = standing("cafe_tables");
+    one.variant = 1;
+    let all = laid(&SidewalkFillingLook, &one);
+    let pictures: Vec<&str> = with(&all, "illustrated/");
+    let shadow = with(&all, "_shadow");
+    assert!(!shadow.is_empty() && pictures.len() > 3, "{pictures:?}");
+    let first = all.iter().position(|(_, d)| d.layer == Layer::Entities);
+    assert!(all[first.expect("a picture")].0.contains("restaurant"));
+    let pictured = |one: &EventSeen| with(&laid(&SidewalkFillingLook, one), "people").join(",");
+    let now = pictured(&one);
+    let changes = |one: &EventSeen| {
+        let mut later = one.clone();
+        (1..40).any(|tenth| {
+            later.clock = f64::from(tenth) * 0.37;
+            pictured(&later) != now
+        })
+    };
+    assert!(changes(&one));
+    one.carried.idle_offset = 0.43;
+    assert_ne!(pictured(&one), now);
+}
+
+#[test]
+fn a_dug_up_sidewalk_has_its_two_or_nobody() {
+    let mut one = standing("construction");
+    one.variant = 1;
+    let worked = laid(&SidewalkFillingLook, &one).len();
+    one.variant = 0;
+    let left = laid(&SidewalkFillingLook, &one).len();
+    assert!(left < worked, "{left} {worked}");
+}
+
+#[test]
+fn what_shuts_a_street_turns_its_pictures_by_the_clock_of_the_event_and_two_are_not_in_step() {
+    let mut one = standing("burst_water_main");
+    let all = |one: &EventSeen| {
+        let laid = laid(&StreetLoopLook, one);
+        laid.into_iter().map(|(name, _)| name).collect::<Vec<_>>()
+    };
+    let first = all(&one);
+    assert_eq!(all(&one), first);
+    one.clock = rows::street_loop::SECONDS_A_PICTURE * 1.5;
+    assert_ne!(all(&one), first);
+    one.clock = 0.0;
+    one.carried.idle_offset = 0.37;
+    assert_ne!(all(&one), first);
+    // Each part is sorted at the foot it stands on, which is not the street's middle for all.
+    let feet: Vec<f64> = laid(&StreetLoopLook, &one)
+        .iter()
+        .filter(|(_, d)| d.layer == Layer::Entities)
+        .map(|(_, d)| d.feet)
+        .collect();
+    assert!(feet.iter().any(|at| *at != feet[0]));
+    // The fence casts one shadow and the main none.
+    let shadows = |id: &str| {
+        let all = laid(&StreetLoopLook, &standing(id));
+        all.iter()
+            .filter(|(_, d)| d.layer == Layer::Shadows)
+            .count()
+    };
+    assert_eq!(
+        (shadows("works_fence"), shadows("burst_water_main")),
+        (1, 0)
+    );
+}
+
+#[test]
+fn a_vehicle_from_a_model_bobs_on_its_wheels_over_its_shadow_and_lights_its_lamps_on_a_call() {
+    let mut one = seen("police_patrol");
+    one.has_a_way = true;
+    let still = laid(&VehicleLook, &one);
+    let body = |all: &[(String, Drawn)]| {
+        let is_body = |name: &str| name.ends_with("police_car_east");
+        let found = all
+            .iter()
+            .find(|(name, d)| is_body(name) && d.layer == Layer::Entities);
+        box_of(&found.expect("the body").1)
+    };
+    let wheels = |all: &[(String, Drawn)]| {
+        let found = all.iter().find(|(name, _)| name.contains("wheels"));
+        let (name, drawn) = found.expect("wheels");
+        (name.clone(), box_of(drawn))
+    };
+    let shadow = |all: &[(String, Drawn)]| {
+        let found = all.iter().find(|(_, d)| d.layer == Layer::Shadows);
+        box_of(&found.expect("a shadow").1)
+    };
+    // It drives on until its bob is up.
+    one.covered_last_step = 2.0;
+    one.is_walking = true;
+    let step = rows::event_pictures::WHEELS_BY_LOOK.len() as f64;
+    let mut up = one.clone();
+    let mut risen = 0.0;
+    for tenth in 1..400 {
+        up.travelled = f64::from(tenth) * 0.5 + step * 0.0;
+        risen = body(&laid(&VehicleLook, &up)).position.y() - body(&still).position.y();
+        if risen != 0.0 {
+            break;
+        }
+    }
+    assert!(risen < 0.0, "the body rides up: {risen}");
+    let driving = laid(&VehicleLook, &up);
+    assert_eq!(wheels(&driving).1, wheels(&still).1);
+    assert_eq!(shadow(&driving), shadow(&still));
+    let turned = (1..40).any(|tenth| {
+        up.travelled = f64::from(tenth) * 2.0;
+        wheels(&laid(&VehicleLook, &up)).0 != wheels(&still).0
+    });
+    assert!(turned);
+    // Lamps only on a call, each on the body's foot, in its own colors, over the mark.
+    one.travelled = 0.0;
+    one.is_walking = false;
+    one.covered_last_step = 0.0;
+    let lamps = |all: &[(String, Drawn)]| {
+        let own = all.iter().filter(|(_, d)| d.shine == Shine::InItsOwnColor);
+        own.map(|(name, _)| name.clone()).collect::<Vec<_>>()
+    };
+    assert!(lamps(&laid(&VehicleLook, &one)).is_empty());
+    one.is_on_a_call = true;
+    one.caret = Some(Caret {
+        is_lethal: true,
+        is_hollow: false,
+        strength: 1.0,
+    });
+    let called = laid(&VehicleLook, &one);
+    assert!(!lamps(&called).is_empty());
+    assert_eq!(
+        called.last().map(|(_, d)| d.shine),
+        Some(Shine::InItsOwnColor)
+    );
+    one.clock = 0.1;
+    assert_ne!(lamps(&laid(&VehicleLook, &one)), lamps(&called));
+}
+
+#[test]
+fn a_vehicle_stands_the_picture_of_its_way_and_the_ones_drawn_keep_their_shadow_on_the_road() {
+    let mut one = seen("police_patrol");
+    let mut seen_ways = Vec::new();
+    for way in 0..8 {
+        one.way = way;
+        one.facing = Vec2::RIGHT.rotated(f64::from(way) * std::f64::consts::FRAC_PI_4);
+        let all = laid(&VehicleLook, &one);
+        assert!(all.iter().all(|(_, d)| match d.what {
+            Shape::Picture { turn, .. } => !turn.is_mirrored,
+            _ => true,
+        }));
+        seen_ways.push(with(&all, "police_car_").join(","));
+    }
+    let mut unlike = seen_ways.clone();
+    unlike.sort();
+    unlike.dedup();
+    assert_eq!(unlike.len(), 8);
+    for id in ["abduction", "military_convoy"] {
+        let mut one = seen(id);
+        let under = |one: &EventSeen| {
+            let all = laid(&VehicleLook, one);
+            let shadows = all.iter().filter(|(_, d)| d.layer == Layer::Shadows);
+            shadows.map(|(_, d)| d.what.clone()).collect::<Vec<_>>()
+        };
+        let still = under(&one);
+        assert!(!still.is_empty(), "{id}");
+        one.is_walking = true;
+        one.covered_last_step = 2.0;
+        for tenth in 1..100 {
+            one.travelled = f64::from(tenth) * 0.5;
+            assert_eq!(under(&one), still, "{id}");
+        }
+    }
+}
+
+#[test]
+fn a_parked_one_is_the_vehicle_its_number_picks_and_whoever_works_there_is_drawn_at_it() {
+    let mut named = Vec::new();
+    for variant in 0..6 {
+        let mut one = standing("delivery_van");
+        one.variant = variant;
+        let all = laid(&VehicleLook, &one);
+        let body = all
+            .iter()
+            .find(|(name, d)| d.layer == Layer::Entities && name.contains("event-vehicles/"));
+        named.push(body.expect("a van").0.clone());
+    }
+    named.sort();
+    named.dedup();
+    assert!(named.len() > 1, "{named:?}");
+    let mut one = standing("ice_cream_van");
+    let without = laid(&VehicleLook, &one).len();
+    let mut crew = ports::VanCrew::new(true, 1, Vec::new());
+    let mut seen_at_work = false;
+    for tenth in 0..400 {
+        crew.go_on_to(f64::from(tenth) * 0.1);
+        one.carried.crew = Some(crew.clone());
+        seen_at_work |= laid(&VehicleLook, &one).len() > without;
+    }
+    assert!(seen_at_work);
+}
+
+fn front() -> FrontParts {
+    let window = |x: i32, y: i32| {
+        let at = Vec2::new(f64::from(x) * 32.0 + 16.0, -12.0 - f64::from(y) * 32.0);
+        (base::Cell::new(x, y), at)
+    };
+    FrontParts {
+        foot: Vec2::new(100.0, 100.0),
+        head: -96.0,
+        roof_rows: 3,
+        windows: (0..3)
+            .flat_map(|y| (0..5).map(move |x| window(x, y)))
+            .collect(),
+        tall: Vec::new(),
+        kept_from_fire: Vec::new(),
+        in_stone: Vec::new(),
+        open_wall: vec![(0.0, 160.0)],
+        standing_out: Vec::new(),
+        entrance: None,
+        portico: None,
+        stone_entrance: None,
+        shops: Vec::new(),
+        roof_units: Vec::new(),
+    }
+}
+
+fn burning(front: FrontParts) -> EventSeen {
+    let mut one = seen("burning_building");
+    one.front = Some(Rc::new(front));
+    one
+}
+
+/// The flames' places, without the smoke.
+fn flames(one: &EventSeen) -> Vec<(String, Rect)> {
+    let all = laid(&FireLook, one).into_iter();
+    all.filter(|(name, _)| name.contains("front-fire/"))
+        .map(|(name, drawn)| (name, box_of(&drawn)))
+        .collect()
+}
+
+#[test]
+fn a_front_burns_in_every_window_from_the_top_floor_down_and_each_floor_from_the_east() {
+    let all = flames(&burning(front()));
+    assert_eq!(all.len(), 16, "the hole and fifteen windows: {all:?}");
+    assert!(all[0].0.contains("roof_"));
+    let order: Vec<(f64, f64)> = all[1..]
+        .iter()
+        .map(|(_, on)| (on.position.y(), on.position.x()))
+        .collect();
+    assert!(order[..5].windows(2).all(|two| two[1].1 < two[0].1));
+    assert!(
+        order[4].0 < order[5].0 && order[9].0 < order[10].0,
+        "{order:?}"
+    );
+    // Every picture of it sorts just before the foot of the wall.
+    let feet = laid(&FireLook, &burning(front()));
+    let at = feet[0].1.feet;
+    assert!(
+        (at - 100.0).abs() <= 1.0 && feet.iter().all(|(_, d)| d.feet == at),
+        "{at}"
+    );
+    // The ground floor's windows have bars, and no tall flame burns in the last of a floor.
+    assert!(all[11..].iter().all(|(name, _)| name.contains("barred")));
+    assert!(!all[1].0.contains("tall") && !all[6].0.contains("tall"));
+    // The loops go on with the age of the fire.
+    let mut later = burning(front());
+    later.age = 0.3;
+    assert_ne!(flames(&later), all);
+}
+
+#[test]
+fn what_is_kept_from_fire_does_not_burn_and_what_stands_at_the_door_does() {
+    let mut parts = front();
+    parts.kept_from_fire = vec![base::Cell::new(2, 1)];
+    parts.entrance = Some(Vec2::new(40.0, 0.0));
+    parts.shops = vec![Vec2::new(90.0, 0.0)];
+    parts.portico = Some(Vec2::new(120.0, 0.0));
+    parts.stone_entrance = Some((rows::city_kit::Entrance::UnderAFace, Vec2::new(140.0, 0.0)));
+    parts.standing_out = vec![("something_out", Rect::new(3.0, -40.0, 8.0, 9.0))];
+    let all = flames(&burning(parts));
+    assert_eq!(all.len(), 19, "{all:?}");
+    let doors = &all[1..5];
+    assert!(
+        doors
+            .windows(2)
+            .all(|two| two[0].1.position.x() < two[1].1.position.x())
+    );
+    let out = laid(&FireLook, &burning(front()));
+    assert!(with(&out, "something_out").is_empty());
+}
+
+#[test]
+fn the_roof_burns_where_nothing_stands_and_not_on_a_small_front() {
+    let hole = |parts: FrontParts| {
+        let all = flames(&burning(parts));
+        all.into_iter()
+            .find(|(name, _)| name.contains("roof_"))
+            .map(|(_, on)| on.position.x())
+    };
+    let free = hole(front()).expect("a hole");
+    let mut taken = front();
+    taken.roof_units = vec![(1, 70.0)];
+    let moved = hole(taken).expect("a hole beside");
+    assert_ne!(free, moved);
+    let mut narrow = front();
+    narrow.open_wall = vec![(0.0, 30.0)];
+    assert_eq!(hole(narrow), None);
+    let mut low = front();
+    low.roof_rows = 1;
+    assert_eq!(hole(low), None);
+    // The widest stretch of open wall has it.
+    let mut parted = front();
+    parted.open_wall = vec![(0.0, 40.0), (60.0, 160.0)];
+    assert!(hole(parted).expect("a hole") > free);
+}
+
+#[test]
+fn the_stairs_burn_in_their_own_light_and_a_fire_with_no_front_stands_as_high_as_it_is_loud() {
+    let lattice = Rc::new(base::StreetLattice::new(
+        &base::CitySizes::of_the_game(),
+        None,
+    ));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let mut one = EventSeen::of(&EventNow::standing(
+        rows.building_fire(),
+        Vec2::new(10.0, 10.0),
+    ));
+    let first = laid(&FireLook, &one);
+    assert_eq!(first.len(), 1);
+    assert!(first[0].0.starts_with("illustrated/escape-rooms/fire_"));
+    one.age = 0.2;
+    assert_ne!(laid(&FireLook, &one)[0].0, first[0].0);
+    let mut one = seen("burning_building");
+    let high = |one: &EventSeen| {
+        let all = laid(&FireLook, one);
+        assert_eq!(all.len(), 5);
+        box_of(&all[2].1).size.y()
+    };
+    one.intensity = 1.0;
+    let loud = high(&one);
+    one.intensity = 0.5;
+    assert!((high(&one) - loud * 0.5).abs() < 0.001);
+    one.intensity = 0.0;
+    assert!((high(&one) - loud * 0.2).abs() < 0.001);
+    let low = |one: &EventSeen| box_of(&laid(&FireLook, one)[1].1).size.y();
+    one.age = 0.4;
+    assert_ne!(low(&one), loud * 0.2);
+}
+
+fn pieces(_: &BodyStance) -> Vec<PieceLaid> {
+    vec![
+        PieceLaid {
+            piece: Piece::Sidewalk,
+            along: -64.0,
+            length: 32.0,
+        },
+        PieceLaid {
+            piece: Piece::Road,
+            along: 0.0,
+            length: 96.0,
+        },
+    ]
+}
+
+fn roadblock() -> RoadblockLook {
+    RoadblockLook::new(Force::Police, ModelledFigure::Policeman, pieces, |_, _| {
+        FigurePose::Alert
+    })
+}
+
+#[test]
+fn a_roadblocks_men_stand_at_their_own_feet_and_the_one_after_her_is_drawn_once_he_set_off() {
+    for facing in [Vec2::RIGHT, Vec2::DOWN] {
+        let mut one = standing("roadblock");
+        (one.facing, one.axis) = (facing, facing);
+        one.way = 2;
+        let men = |one: &EventSeen| {
+            let all = laid(&roadblock(), one);
+            let men = all.into_iter().filter(|(name, d)| {
+                name.contains("police") && !name.contains("barrier") && d.layer == Layer::Entities
+            });
+            men.map(|(name, d)| (name, box_of(&d), d.feet))
+                .collect::<Vec<_>>()
+        };
+        assert!(men(&one).is_empty());
+        one.posts = Some(PostsSeen {
+            chaser_side: 0,
+            posted: vec![-1, 1],
+            far_guard: None,
+        });
+        let posted = men(&one);
+        assert_eq!(posted.len(), 2);
+        let middle = |on: Rect| on.center().x() - one.body_place.x();
+        if facing.y() == 0.0 {
+            assert!(posted[0].2 == posted[1].2 || middle(posted[0].1) == middle(posted[1].1));
+        }
+        assert!(posted[0].1 != posted[1].1);
+        assert!(posted.iter().all(|(_, on, feet)| *feet >= on.center().y()));
+        one.posts = Some(PostsSeen {
+            chaser_side: -1,
+            posted: vec![1],
+            far_guard: Some(FarGuardSeen {
+                place: Vec2::new(300.0, 300.0),
+                heading: Vec2::RIGHT,
+                travelled: 4.0,
+                way: 0,
+            }),
+        });
+        let after = men(&one);
+        assert_eq!(after.len(), 3);
+        assert!(after[0].1.center().x() == one.place.x());
+        assert!(after[2].2 == 300.0);
+        one.phase = EventPhase::BarrierAlone;
+        assert_eq!(men(&one).len(), 2);
+    }
+}
+
+#[test]
+fn a_barrier_lies_whole_across_the_screen_and_in_runs_down_it() {
+    let mut one = standing("roadblock");
+    for (facing, runs) in [(Vec2::RIGHT, false), (Vec2::DOWN, true)] {
+        (one.facing, one.axis) = (facing, facing);
+        let all = laid(&roadblock(), &one);
+        let barrier: Vec<_> = all
+            .iter()
+            .filter(|(name, d)| name.contains("barrier-kit/") && d.layer == Layer::Entities)
+            .collect();
+        let shadows = all
+            .iter()
+            .filter(|(_, d)| d.layer == Layer::Shadows)
+            .count();
+        assert_eq!(shadows, 2);
+        if runs {
+            // The short piece is one run and the long one three, each at its own foot, abutting and together whole.
+            assert_eq!(barrier.len(), 4);
+            let long: Vec<Rect> = barrier[1..].iter().map(|(_, d)| box_of(d)).collect();
+            assert!(
+                long.windows(2)
+                    .all(|two| two[0].end().y() == two[1].position.y())
+            );
+            assert_eq!(long.iter().map(|on| on.size.y()).sum::<f64>(), 200.0);
+            assert!(
+                barrier[1..]
+                    .windows(2)
+                    .all(|two| two[0].1.feet < two[1].1.feet)
+            );
+        } else {
+            assert_eq!(barrier.len(), 2);
+            assert!(barrier.iter().all(|(_, d)| d.feet == one.body_place.y()));
+            assert!(box_of(&barrier[0].1).position.x() < box_of(&barrier[1].1).position.x());
+        }
+    }
+}

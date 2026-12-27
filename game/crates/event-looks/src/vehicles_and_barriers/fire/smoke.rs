@@ -183,40 +183,59 @@ fn between(
         Vec2::new(east.x_at(level.y()), level.y()),
         Vec2::new(west.x_at(level.y()), level.y()),
     ];
+    let pieces = uncrossed(part);
     let mut x =
         strip.x() + ((floats::minf(part[0].x(), part[3].x()) - strip.x()) / STRIP).floor() * STRIP;
     while x < floats::maxf(part[1].x(), part[2].x()) {
         let left = Vec2::new(x, level.x()).x();
         let right = Vec2::new(x + STRIP, level.x()).x();
-        let outline = within(&part, left, right);
-        if !outline.is_empty()
-            && let Some(picture) = stage.pictures.find(&picture_name(frame))
-        {
-            let whole = Rect::at(foot + Vec2::new(x, strip.y()), size);
-            let corners = outline
-                .into_iter()
-                .map(|corner| {
-                    let (from, to) = (west.x_at(corner.y()), east.x_at(corner.y()));
-                    let across = (corner.x() - from) / (to - from);
-                    let share = floats::lerpf(west.share, east.share, across);
-                    (foot + corner, floats::clampf(share, 0.0, 1.0) as f32)
-                })
-                .collect();
-            let what = Shape::Faded {
-                picture,
-                whole,
-                corners,
-            };
-            let feet = foot.y() + super::BEFORE_THE_WALL;
-            stage.list.add(Drawn::new(Layer::Entities, feet, what));
+        for piece in &pieces {
+            let outline = within(piece, left, right);
+            if !outline.is_empty()
+                && let Some(picture) = stage.pictures.find(&picture_name(frame))
+            {
+                let whole = Rect::at(foot + Vec2::new(x, strip.y()), size);
+                let corners = outline
+                    .into_iter()
+                    .map(|corner| {
+                        let (from, to) = (west.x_at(corner.y()), east.x_at(corner.y()));
+                        let across = (corner.x() - from) / (to - from);
+                        let share = floats::lerpf(west.share, east.share, across);
+                        (foot + corner, floats::clampf(share, 0.0, 1.0) as f32)
+                    })
+                    .collect();
+                let what = Shape::Faded {
+                    picture,
+                    whole,
+                    corners,
+                };
+                let feet = foot.y() + super::BEFORE_THE_WALL;
+                stage.list.add(Drawn::new(Layer::Entities, feet, what));
+            }
         }
         x += STRIP;
     }
 }
 
+/// The narrow middle of a column whose stretch of wall is narrow has its two sides crossing: the two triangles it then
+/// is, the lower first, and else `part` itself.
+fn uncrossed(part: [Vec2; 4]) -> Vec<Vec<Vec2>> {
+    let [west_up, east_up, east_down, west_down] = part;
+    let (up, down) = (east_up.x() - west_up.x(), east_down.x() - west_down.x());
+    if up * down >= 0.0 {
+        return vec![part.to_vec()];
+    }
+    let share = up / (up - down);
+    let cross = east_up + (east_down - east_up) * share;
+    vec![
+        vec![cross, east_down, west_down],
+        vec![west_up, east_up, cross],
+    ]
+}
+
 /// The part of the trapezoid `part`, its upper and lower edge level, that lies between `left` and `right`, on the old
 /// engine's grid; empty where nothing with an area is left.
-fn within(part: &[Vec2; 4], left: f64, right: f64) -> Vec<Vec2> {
+fn within(part: &[Vec2], left: f64, right: f64) -> Vec<Vec2> {
     let on_the_grid = |number: f64| (number * GRID).round() / GRID;
     let mut corners: Vec<(f64, f64)> = part
         .iter()
@@ -259,6 +278,10 @@ fn within(part: &[Vec2; 4], left: f64, right: f64) -> Vec<Vec2> {
         .sum();
     if corners.len() < 3 || area.abs() < 1.0 / GRID {
         return Vec::new();
+    }
+    // The old engine turns every outline the same way round.
+    if area < 0.0 {
+        corners.reverse();
     }
     // The old engine's outline begins after the east end of its upper edge, and where it begins says which triangles it
     // is cut into.

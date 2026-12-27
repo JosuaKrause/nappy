@@ -90,12 +90,12 @@ pub fn old_laid(line: &str) -> Laid {
         "faded" => {
             what = format!("faded {}", next());
             numbers.extend((0..4).map(|_| single(next())));
-            // The corners in their order: where the outline begins says which triangles it is cut into.
-            numbers.extend(words.flat_map(|word| {
+            let corners = words.map(|word| {
                 let (at, share) = word.split_once(':').expect("a corner and its share");
                 let at = place(at);
                 [at.x, at.y, single(share)]
-            }));
+            });
+            numbers.extend(begun(corners.collect()));
         }
         "outline" => {
             numbers.extend(rgba(color(next())));
@@ -147,7 +147,8 @@ pub fn new_laid(drawn: &Drawn, pictures: &dyn Pictures) -> Laid {
             corners,
         } => {
             numbers.extend(boxed(*whole));
-            numbers.extend(corners.iter().flat_map(|&(at, share)| [at.x, at.y, share]));
+            let corners = corners.iter().map(|&(at, share)| [at.x, at.y, share]);
+            numbers.extend(begun(corners.collect()));
             format!("faded {}", pictures.name(*picture))
         }
         other => panic!("no look here lays {other:?}"),
@@ -166,6 +167,22 @@ pub fn new_laid(drawn: &Drawn, pictures: &dyn Pictures) -> Laid {
         what,
         numbers,
     }
+}
+
+/// The corners of an outline in their order: where it begins says which triangles it is cut into, which shows only
+/// where the corners differ in their share; where they all have the same, it begins at the lowest of the westmost.
+fn begun(mut corners: Vec<[f32; 3]>) -> Vec<f32> {
+    if corners
+        .iter()
+        .all(|c| (c[2] - corners[0][2]).abs() < TOLERANCE)
+    {
+        let least = (0..corners.len()).min_by(|&a, &b| {
+            let key = |at: usize| (corners[at][0].round() as i64, corners[at][1].round() as i64);
+            key(a).cmp(&key(b))
+        });
+        corners.rotate_left(least.unwrap_or(0));
+    }
+    corners.concat()
 }
 
 /// In the order they are seen in: the shadows, whose order shows nowhere since all are one color, by what they are; then
