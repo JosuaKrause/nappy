@@ -1,7 +1,7 @@
 use super::*;
 use base::{Cell, CellRect, CitySizes, Json, Rect, StreetLattice};
-use rows::EventCatalogue;
-use rows::picture_sizes::PictureSize;
+use rows::picture_sizes::{LOOKS, PictureSize};
+use rows::{EventCatalogue, barrier_kit, event_pictures};
 use std::rc::Rc;
 
 /// The table of sizes as the bake writes it, with the boxes the old game recorded.
@@ -93,6 +93,36 @@ fn a_guardsman_takes_the_roadblocks_once_the_guards_walk() {
 fn a_look_drawn_by_hand_has_no_figure() {
     assert!(modelled(Look::Cat).is_empty());
     assert!(modelled(Look::Cafe).is_empty());
+}
+
+#[test]
+fn whoever_a_look_is_badged_as_is_who_it_is_drawn_from_first() {
+    let figures = [
+        ModelledFigure::Policeman,
+        ModelledFigure::Robber,
+        ModelledFigure::Guard,
+        ModelledFigure::Shouter,
+        ModelledFigure::DogWalker,
+        ModelledFigure::WalkedDog,
+        ModelledFigure::LooseDog,
+        ModelledFigure::ChargingDog,
+    ];
+    let sheet = |name: &str| name.rsplit_once('/').map(|(folder, _)| folder.to_owned());
+    let mut badged_as_one = 0;
+    for look in LOOKS {
+        let silhouette = event_pictures::silhouette_of(look, barrier_kit::Force::Police);
+        let badge = silhouette.first().and_then(|name| sheet(name));
+        // A barrier's badge is the barrier, and who stands at it is asked below.
+        if badge.as_deref() == Some("illustrated/barrier-kit") {
+            continue;
+        }
+        let as_whom = figures.iter().find(|figure| {
+            badge == sheet(&figure.picture(ports::FigurePose::Walking, 0, 0.0, None))
+        });
+        assert_eq!(modelled(look).first(), as_whom, "{}", look.name());
+        badged_as_one += i32::from(as_whom.is_some());
+    }
+    assert!(badged_as_one > 10);
 }
 
 #[test]

@@ -1,8 +1,9 @@
 use super::*;
 use base::{CitySizes, StreetLattice};
+use rows::body_spec::Lie;
 use rows::event_def::Look;
-use rows::vehicle_kit::VehicleKit;
-use rows::{EventCatalogue, SidewalkFilling, StreetLoop};
+use rows::picture_sizes::LOOKS;
+use rows::{EventCatalogue, EventDef, barrier_kit, event_pictures};
 use std::rc::Rc;
 
 fn catalogue() -> EventCatalogue {
@@ -10,75 +11,82 @@ fn catalogue() -> EventCatalogue {
     EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice)
 }
 
-#[test]
-fn every_row_of_the_catalogue_is_drawn_by_the_family_its_parts_ask_for() {
-    for row in catalogue().all() {
-        let look = row.look().picture();
-        let family = look_family(look);
-        let id = row.id();
-        if row.is_a_flock() {
-            assert_eq!(family, LookFamily::Flock, "{id}");
+/// Where a look's badge lies among the sheets: the folder of its picture, and the picture's name in it. Nothing for
+/// a look with no badge.
+fn badge_of(look: Look) -> Option<(String, String)> {
+    let silhouette = event_pictures::silhouette_of(look, barrier_kit::Force::Police);
+    let (folder, name) = silhouette.first()?.rsplit_once('/')?;
+    Some((folder.to_owned(), name.to_owned()))
+}
+
+/// The family of a look whose sheet says how it is laid, `None` for a picture of an event's own, which the parts of
+/// its row decide.
+fn family_of_its_sheet(folder: &str, name: &str) -> Option<LookFamily> {
+    let sheet = folder.strip_prefix("illustrated/")?;
+    Some(match sheet {
+        "dog-walker" => LookFamily::DogWalker,
+        "loose-dog" => LookFamily::LooseDog,
+        "charging-dog" => LookFamily::ChargingDog,
+        "sweeper" => LookFamily::LeafBlower,
+        "sidewalk-fillings" => LookFamily::SidewalkFilling,
+        "event-vehicles" => LookFamily::Vehicle,
+        "car-crash" => LookFamily::Crash,
+        "burst-water-main" | "house-falls" | "works-fence" => LookFamily::StreetLoop,
+        "escape-basement" if name.starts_with("rat") => LookFamily::Rat,
+        "escape-basement" => LookFamily::Steam,
+        "barrier-kit" if name.starts_with("hut") => LookFamily::Checkpoint,
+        "barrier-kit" if name.starts_with("boom") => LookFamily::Boom,
+        "barrier-kit" => LookFamily::Roadblock,
+        // A man badged by his reach for her comes after her; badged otherwise he only goes about.
+        "robber" | "guard" | "policeman" if name.starts_with("lunge") => LookFamily::Pursuer,
+        "robber" | "shouter" => LookFamily::Figure,
+        _ => panic!("no rule says which family draws what lies on the sheet {folder}"),
+    })
+}
+
+/// The family of a look drawn from a picture of its own, read off the parts of the row that shows it.
+fn family_of_its_parts(row: &EventDef) -> LookFamily {
+    let look = row.look().picture();
+    if !row.look().is_drawn_in_the_world() {
+        LookFamily::Plain
+    } else if event_pictures::rolls_on_its_wheels(look) {
+        LookFamily::Vehicle
+    } else if row.is_a_flock() {
+        LookFamily::Flock
+    } else if row.body().lies() == Lie::Along {
+        LookFamily::Rank
+    } else if row.body().lies() == Lie::Spread {
+        // What casts no shadow lies flat against the house it was, and nothing of it stands in the street.
+        if row.look().casts_a_shadow() {
+            LookFamily::Spread
+        } else {
+            LookFamily::Plain
         }
-        if VehicleKit::driving_as(look).is_some() || VehicleKit::standing_as(look).next().is_some()
-        {
-            // The van that lets men out and the ice cream truck are vehicles; the food cart is pushed and no vehicle.
-            assert_eq!(family, LookFamily::Vehicle, "{id}");
-        }
-        if SidewalkFilling::drawn_as(look).is_some() {
-            assert_eq!(family, LookFamily::SidewalkFilling, "{id}");
-        }
-        if StreetLoop::drawn_as(look).is_some() {
-            assert_eq!(family, LookFamily::StreetLoop, "{id}");
-        }
-        if family == LookFamily::Roadblock {
-            assert!(!row.look().guard_sides().is_empty(), "{id}");
-        }
-        if family == LookFamily::Pursuer {
-            // A pursuer's look draws one man, from his model.
-            assert_eq!(crate::modelled(look).len(), 1, "{id}");
-        }
+    } else if !row.look().casts_a_shadow() && !row.moves() {
+        // Flames on the building they burn.
+        LookFamily::Fire
+    } else {
+        LookFamily::Figure
     }
 }
 
 #[test]
-fn a_thing_that_shows_nothing_in_the_street_is_plain() {
-    for look in [Look::None, Look::BurntShell, Look::Explosion] {
-        assert_eq!(look_family(look), LookFamily::Plain);
-    }
-}
-
-#[test]
-fn whatever_shows_in_the_street_has_a_family_that_draws_it() {
-    for row in catalogue().all() {
-        let look = row.look().picture();
-        if row.look().is_drawn_in_the_world() && look != Look::BurntShell {
-            assert_ne!(look_family(look), LookFamily::Plain, "{}", row.id());
+fn every_look_is_drawn_by_the_family_its_sheet_or_its_row_asks_for() {
+    let catalogue = catalogue();
+    for look in LOOKS {
+        if look == Look::None {
+            assert_eq!(look_family(look), LookFamily::Plain);
+            continue;
         }
-    }
-}
-
-#[test]
-fn a_thing_with_a_drawing_of_its_own_is_drawn_by_it() {
-    for (look, family) in [
-        (Look::Rat, LookFamily::Rat),
-        (Look::Steam, LookFamily::Steam),
-        (Look::DogWalker, LookFamily::DogWalker),
-        (Look::LooseDog, LookFamily::LooseDog),
-        (Look::ChargingDog, LookFamily::ChargingDog),
-        (Look::LeafBlower, LookFamily::LeafBlower),
-        (Look::CarAccident, LookFamily::Crash),
-        (Look::BurningBuilding, LookFamily::Fire),
-        (Look::CheckpointHut, LookFamily::Checkpoint),
-        (Look::CheckpointGate, LookFamily::Boom),
-        // What lies across what it shuts, and what stands in a row.
-        (Look::Barricade, LookFamily::Spread),
-        (Look::FallenTree, LookFamily::Spread),
-        (Look::Protest, LookFamily::Rank),
-        (Look::Firefight, LookFamily::Rank),
-        (Look::Roadblock, LookFamily::Roadblock),
-        (Look::ClosingRoadblock, LookFamily::Roadblock),
-        (Look::Robber, LookFamily::Pursuer),
-    ] {
-        assert_eq!(look_family(look), family, "{}", look.name());
+        let (folder, name) =
+            badge_of(look).unwrap_or_else(|| panic!("{} has no badge", look.name()));
+        let asked = family_of_its_sheet(&folder, &name).unwrap_or_else(|| {
+            let row = catalogue
+                .all()
+                .iter()
+                .find(|row| row.look().picture() == look);
+            family_of_its_parts(row.unwrap_or_else(|| panic!("no row shows {}", look.name())))
+        });
+        assert_eq!(look_family(look), asked, "{}", look.name());
     }
 }

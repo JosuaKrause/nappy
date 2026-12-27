@@ -75,6 +75,32 @@ fn somebody_at_a_filled_sidewalk_is_only_part_of_the_place() {
 }
 
 #[test]
+fn everybody_of_a_filled_sidewalk_has_a_box_of_his_own() {
+    let map = a_street();
+    let pictures = PlacementPictures::new(baked());
+    let mut most = 0;
+    for def in catalogue().all() {
+        if def.body().fills_as().is_empty() || def.moves() {
+            continue;
+        }
+        let mut plan = EventPlan::new(def, map.tile_to_world(Cell::new(1, 20)), &[]);
+        plan.face(Vec2::DOWN);
+        let stance = BodyStance::of_plan(&map, &plan);
+        let filling = stance.filling_picture().expect("a filled sidewalk");
+        let found = pictures.people_of(&map, &plan);
+        assert_eq!(found.len(), filling.people().len(), "{}", def.id());
+        for (at, one) in found.iter().enumerate() {
+            let another = found[at + 1..]
+                .iter()
+                .all(|next| next.bounds() != one.bounds());
+            assert!(another, "{}: two of them in one box", def.id());
+        }
+        most = most.max(found.len());
+    }
+    assert!(most > 1, "no place with a second person was asked");
+}
+
+#[test]
 fn a_persons_box_is_what_his_pictures_show_about_the_middle_of_the_place() {
     let map = a_street();
     let plan = standing(&map, "cafe_tables", 20);
@@ -286,6 +312,7 @@ fn a_crash_covers_the_run_it_shuts_and_sorts_at_its_lower_end() {
         Rect::at(stance.center() + run.position, run.size)
     );
     assert_eq!(found.sorts_at(), found.bounds().end().y());
+    assert_eq!(found.may_be_covered(), 0.0);
 }
 
 #[test]
