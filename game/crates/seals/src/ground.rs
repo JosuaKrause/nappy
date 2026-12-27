@@ -226,3 +226,6 @@ pub(crate) fn shuts_the_station_door(
         .into_iter()
         .all(|tile| ground.is_within(city.tile_to_world(tile), PLAYER_BODY_RADIUS))
 }
+
+#[cfg(test)]
+mod tests;

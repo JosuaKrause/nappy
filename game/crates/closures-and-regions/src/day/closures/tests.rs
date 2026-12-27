@@ -32,20 +32,30 @@ fn dawn(city: &City, day: i64) -> Dawn {
 
 impl Dawn {
     fn closes(&self, city: &City, seed: i64) -> (Vec<RoadClosure>, Today) {
+        self.closes_telling(city, seed, &mut RunTrace::new())
+    }
+
+    /// `closes()`, with what the run's log is told put on `trace`.
+    fn closes_telling(
+        &self,
+        city: &City,
+        seed: i64,
+        trace: &mut RunTrace,
+    ) -> (Vec<RoadClosure>, Today) {
         let mut today = city.today.clone();
         let day = DayToPlan {
             spec: &self.spec,
             tree: &self.tree,
         };
         let mut draws = Random::new(seed);
-        let closed = plan(
+        let closed = crate::plan_closures(
             day,
             &city.map,
             &mut today,
             &self.region,
             &self.fires,
             &mut draws,
-            &mut RunTrace::new(),
+            trace,
         );
         (closed, today)
     }
@@ -79,11 +89,13 @@ fn pool(city: &City, dawn: &Dawn, seed: i64) -> Vec<Segment> {
 
 #[test]
 fn every_street_may_close_but_her_routes_her_own_the_ways_into_calm_a_border_and_the_main_road() {
-    let city = city();
+    // One street a calm zone absorbed, and a walk that does not run her own street.
+    let city = city_with(&PARKS, |draft| draft.mark_street_absent(key(9, 9, false)));
     let mut dawn = dawn(&city, 2);
+    dawn.tree = tree_along(&city, &walked()[1..]);
     dawn.region.add_wall(city.street(9, SPLIT - 1, true));
     dawn.region.add_door(city.street(10, SPLIT - 1, true));
-    let mut kept: Vec<StreetId> = walked().to_vec();
+    let mut kept: Vec<StreetId> = walked()[1..].to_vec();
     kept.push(city.map.home_street().key());
     kept.push(key(9, SPLIT - 1, true));
     kept.push(key(10, SPLIT - 1, true));
@@ -192,6 +204,27 @@ fn two_calm_areas_stay_within_reach_of_her_door() {
     let mut two = round(PARKS[2]).to_vec();
     two.extend(round(PARKS[1]));
     assert!(!holds(&city, &two, &[]), "one is left");
+}
+
+#[test]
+fn a_calm_area_is_reached_by_its_calm_ground_and_not_by_the_rest_of_its_lot() {
+    // Houses stand between the sidewalk round each of these parks and the park inside it.
+    let pocketed = |parks: &[Cell]| {
+        city_with(&PARKS, |draft| {
+            for &block in parks {
+                let lot = crate::drawn::lattice().block_rect(block);
+                draft.fill_rect(lot, TileType::Sidewalk);
+                draft.fill_rect(lot.grow(-1), TileType::Building);
+                draft.fill_rect(lot.grow(-2), TileType::Park);
+            }
+        })
+    };
+    assert!(
+        holds(&pocketed(&[Cell::new(8, 2)]), &[], &[]),
+        "two are left"
+    );
+    let two = pocketed(&[Cell::new(8, 2), Cell::new(2, 8)]);
+    assert!(!holds(&two, &[], &[]), "one is left");
 }
 
 #[test]
@@ -432,6 +465,13 @@ fn a_refused_closure_leaves_no_barrier_behind_for_the_next_one() {
         assert_eq!(closed.len(), 2, "seed {seed}: {closed:?}");
         assert!(closed.contains(&far));
     }
+    // The log is told of the one that was refused after all.
+    let told = (0..30).any(|seed| {
+        let mut trace = RunTrace::new();
+        dawn.closes_telling(&city, seed, &mut trace);
+        trace.take().iter().any(|note| note.kind == "plan")
+    });
+    assert!(told);
 }
 
 #[test]

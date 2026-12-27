@@ -5,8 +5,9 @@ use super::*;
 use crate::drawn::{City, MAIN_ROAD, SPLIT, city, city_with, key, rows, tree_along};
 use base::tuning::{DAY_LENGTH_SECONDS, PLAYER_BODY_RADIUS, RUN_LENGTH_DAYS};
 use base::{Cell, FrontPlaces, OrderedMap, StreetId, TileType};
-use facts::WorldMap;
+use facts::{CityFixtures, WorldMap};
 use rows::DaySpec;
+use rows::fixture::{Fixture, Kind as FixtureKind};
 
 fn walled_day() -> i64 {
     (1..=RUN_LENGTH_DAYS)
@@ -21,7 +22,7 @@ fn planned(city: &City, walked: &[StreetId], day: i64) -> RegionPlan {
         spec: &spec,
         tree: &tree,
     };
-    plan(day, &rows(), city.now(), None)
+    crate::plan_walls_and_doors(day, &rows(), city.now(), None)
 }
 
 fn keys(segments: &[Segment]) -> Vec<StreetId> {
@@ -111,6 +112,43 @@ fn a_wall_leaves_no_way_along_its_street_and_stands_at_the_lower_regions_end() {
             x += 4.0;
         }
     }
+}
+
+#[test]
+fn a_wall_takes_down_the_traffic_lights_it_stands_on_and_no_other() {
+    let bare = city();
+    let plan = planned(&bare, &[], walled_day());
+    let segment = bare.street(3, SPLIT - 1, true);
+    let under = bodies_on(&bare, plan.wall_plans(), &segment)[0].body_at();
+    // A light on every tile down one side of the street, so that no place along it is free of them.
+    let rect = segment.tile_rect();
+    let column = bare.map.grid().tile_at(under).x;
+    let lights: Vec<Fixture> = (rect.position.y..rect.end().y)
+        .map(|row| {
+            let tile = Cell::new(column, row);
+            let at = bare.map.grid().middle_of(tile);
+            Fixture::in_a_crossing(FixtureKind::TrafficLight, at, tile, Cell::DOWN)
+        })
+        .collect();
+    let fixtures = CityFixtures::new(&lights, bare.map.grid());
+    let lit = city_with(&crate::drawn::PARKS, |draft| draft.lay_fixtures(fixtures));
+    let plan = planned(&lit, &[], walled_day());
+    let wall = bodies_on(&lit, plan.wall_plans(), &segment);
+    let down: Vec<Vec2> = plan
+        .lights_taken_down()
+        .iter()
+        .copied()
+        .filter(|light| rect.has_cell(lit.map.grid().tile_at(*light)))
+        .collect();
+    assert!(!down.is_empty());
+    for light in &down {
+        assert!(
+            wall.iter()
+                .any(|body| body.body_ground().is_within(*light, PLAYER_BODY_RADIUS)),
+            "no wall stands on the light at {light:?}"
+        );
+    }
+    assert!(down.len() < lights.len(), "the others stand");
 }
 
 #[test]
@@ -307,7 +345,7 @@ fn a_wall_stands_before_no_houses_door() {
             spec: &spec,
             tree: &tree,
         };
-        plan(day, &rows(), city.now(), doors)
+        crate::plan_walls_and_doors(day, &rows(), city.now(), doors)
     };
     let bare = walled(None);
     // A door in front of every wall as it stands where nothing asks it to make way.

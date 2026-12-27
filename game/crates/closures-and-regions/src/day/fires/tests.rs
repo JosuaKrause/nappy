@@ -26,7 +26,7 @@ fn planned(city: &City, walked: &[StreetId], day: i64, region: &RegionPlan) -> F
         spec: &spec,
         tree: &tree,
     };
-    plan(day, &rows(), city.now(), region)
+    crate::plan_fire_streets(day, &rows(), city.now(), region)
 }
 
 fn across(x: i32) -> StreetId {
@@ -163,4 +163,35 @@ fn no_house_burns_on_a_pedestrian_street_of_one_block() {
             assert!(!fires.may_burn_on(street.key()));
         }
     }
+}
+
+#[test]
+fn an_engine_is_given_no_street_that_ends_in_a_pedestrian_crossing_or_is_gone() {
+    // A pedestrian street running up crosses the row at the junction between streets 5 and 6.
+    let crossed = city_with(&[], |draft| {
+        draft.add_precinct(PrecinctSpan {
+            runs_up: true,
+            corridor: 6,
+            from_block: 3,
+            to_block: 4,
+        });
+    });
+    for street in [across(5), across(6)] {
+        let fires = planned(&crossed, &[street], fire_day(), &RegionPlan::new());
+        assert!(fires.is_empty(), "{street:?}");
+    }
+    let parted = city_with(&[], |draft| draft.mark_street_absent(across(6)));
+    let fires = planned(&parted, &[across(5)], fire_day(), &RegionPlan::new());
+    assert_eq!(open(&fires), [across(3), across(4), across(5)]);
+}
+
+#[test]
+fn a_second_fires_row_shares_what_is_kept_open_already() {
+    let city = city();
+    let walked = [across(4), across(7)];
+    let fires = planned(&city, &walked, fire_day(), &RegionPlan::new());
+    assert_eq!(
+        open(&fires),
+        [across(3), across(4), across(5), across(6), across(7)]
+    );
 }
