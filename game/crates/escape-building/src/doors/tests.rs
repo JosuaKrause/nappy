@@ -1,0 +1,138 @@
+use super::*;
+use base::{Cell, GroundRule};
+
+/// A picture's length, a tenth of the black's and no whole part of it.
+const PICTURE: f64 = 0.04;
+
+struct Walk {
+    building: Building,
+    doors: Doors,
+    her: Vec2,
+    told: Vec<Told>,
+    is_chased: bool,
+}
+
+impl Walk {
+    fn begun() -> Self {
+        let building = Building::new(GroundRule::shipped());
+        Self {
+            doors: Doors::new(&building),
+            her: building.start(),
+            building,
+            told: Vec::new(),
+            is_chased: false,
+        }
+    }
+    /// She stands at `her` for `seconds`, and is put wherever a door puts her.
+    fn stand(&mut self, her: Vec2, seconds: f64) {
+        self.her = her;
+        for _ in 0..(seconds / PICTURE).ceil() as i64 {
+            let before = self.told.len();
+            self.doors.picture(
+                &self.building,
+                self.her,
+                self.is_chased,
+                PICTURE,
+                &mut self.told,
+            );
+            if let Some(Told::CameThroughADoor { at, .. }) = self.told.get(before) {
+                self.her = *at;
+            }
+        }
+    }
+    fn at_door(&self, id: &str) -> Vec2 {
+        let tile = self.building.plan.door(id).expect("a door").tile;
+        self.building.tile_to_world(tile)
+    }
+}
+
+#[test]
+fn a_door_puts_her_behind_the_other_one_in_the_black_and_the_picture_comes_back() {
+    let mut walk = Walk::begun();
+    let door = walk.at_door("hallway_second:left");
+    walk.stand(door, 0.3);
+    assert!(walk.told.is_empty(), "the screen is not black yet");
+    assert!(walk.doors.black() > 0.8 && walk.doors.black() < 1.0);
+    assert_eq!(walk.doors.lit_for(), Some(Part::HallwaySecond));
+    walk.stand(door, 0.08);
+    let out = walk.at_door("stairwell_left:landing_second");
+    let came = Told::CameThroughADoor {
+        at: out,
+        look: Vec2::UP,
+        black: 0.35,
+    };
+    assert_eq!(walk.told, vec![came]);
+    assert_eq!(walk.doors.lit_for(), Some(Part::StairwellLeft));
+    walk.stand(walk.her, 0.4);
+    assert_eq!(walk.doors.black(), 0.0);
+}
+
+#[test]
+fn the_door_she_came_out_of_takes_her_again_only_once_she_has_been_away() {
+    let mut walk = Walk::begun();
+    let door = walk.at_door("hallway_second:left");
+    walk.stand(door, 0.8);
+    let out = walk.her;
+    walk.stand(out, 2.0);
+    walk.stand(out + Vec2::new(0.0, 40.0), 0.1);
+    walk.stand(out, 2.0);
+    assert_eq!(walk.told.len(), 1, "she has not left its circle");
+    walk.stand(out + Vec2::new(0.0, 60.0), 0.1);
+    walk.stand(out, 0.8);
+    assert_eq!(walk.told.len(), 2);
+}
+
+#[test]
+fn with_somebody_after_her_the_door_takes_her_back_as_soon_as_she_turns_to_it() {
+    for (is_chased, by, times) in [
+        (true, Vec2::new(0.0, -2.0), 2),
+        (false, Vec2::new(0.0, -2.0), 1),
+        // Down the stairs is no turning back.
+        (true, Vec2::new(0.0, 2.0), 1),
+        // Nor is standing where she was put down.
+        (true, Vec2::ZERO, 1),
+    ] {
+        let mut walk = Walk::begun();
+        let door = walk.at_door("hallway_second:left");
+        walk.stand(door, 0.8);
+        walk.is_chased = is_chased;
+        walk.stand(walk.her + by, 0.4);
+        assert_eq!(walk.told.len(), times, "{is_chased} {by:?}");
+    }
+}
+
+#[test]
+fn the_exit_is_told_once_and_stays_black_until_it_is_cleared() {
+    let mut walk = Walk::begun();
+    let exit = walk.building.tile_to_world(walk.building.plan.exit);
+    walk.stand(exit, 3.0);
+    assert_eq!(walk.told, vec![Told::ReachedTheExit]);
+    assert_eq!(walk.doors.black(), 1.0);
+    walk.doors.clear();
+    walk.stand(walk.building.start(), 0.4);
+    assert_eq!(walk.doors.black(), 0.0);
+}
+
+#[test]
+fn a_lost_section_begun_again_takes_her_through_no_door_she_was_on() {
+    let mut walk = Walk::begun();
+    walk.stand(walk.at_door("hallway_second:left"), 0.2);
+    walk.doors.clear();
+    walk.stand(walk.building.start(), 1.0);
+    assert!(walk.told.is_empty());
+    assert_eq!(walk.doors.black(), 0.0);
+}
+
+/// Every door leads somewhere, and the one behind it leads back: no flight and no sill that ends in nothing.
+#[test]
+fn every_door_leads_to_one_that_leads_back() {
+    let building = Building::new(GroundRule::shipped());
+    assert!(!building.plan.doors.is_empty());
+    for door in &building.plan.doors {
+        let other = building.plan.door(door.leads_to).expect(door.leads_to);
+        assert_eq!(other.leads_to, door.id);
+        let out = building.world_to_tile(building.comes_out_at(door));
+        assert!(building.is_walkable(out), "{} into a wall", door.id);
+        assert!(building.is_walkable(out + Cell::DOWN) || building.is_walkable(out + Cell::UP));
+    }
+}

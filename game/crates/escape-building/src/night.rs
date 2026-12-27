@@ -85,3 +85,6 @@ impl Night {
         self.lit_left > 0.0
     }
 }
+
+#[cfg(test)]
+mod tests;

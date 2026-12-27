@@ -209,3 +209,6 @@ fn turns_back_in(building: &Building, door: &Door, from: Vec2, her: Vec2) -> boo
     let steps_in = building.world_to_tile(from) != door.tile && (her - from).dot(opening) > 0.0;
     steps_in || (her - building.tile_to_world(door.tile)).dot(opening) > GOING_BACK_IN
 }
+
+#[cfg(test)]
+mod tests;
