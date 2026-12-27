@@ -1,0 +1,51 @@
+use super::super::tests::with_an_alley;
+use super::*;
+use ports::FakeConfirms;
+
+const TILES: [Cell; 3] = [Cell::new(2, 0), Cell::new(9, 0), Cell::new(5, 0)];
+
+fn picked(stage: &mut crate::testing::Stage, tiles: &[Cell]) -> Option<Cell> {
+    let mut chance = Random::new(3);
+    stage.lend(|around, _| {
+        pick_reachable(
+            tiles,
+            StartRule::LegalGround,
+            &mut chance,
+            &mut Ways::default(),
+            around,
+            &mut FakeConfirms(true),
+        )
+    })
+}
+
+#[test]
+fn an_alley_an_earlier_task_used_is_drawn_only_when_none_is_left() {
+    let mut stage = with_an_alley();
+    stage.run.facts_mut().record_completed_alley_tile(TILES[0]);
+    stage.run.facts_mut().record_completed_alley_tile(TILES[2]);
+    assert_eq!(picked(&mut stage, &TILES), Some(TILES[1]));
+    assert_eq!(picked(&mut stage, &TILES[..1]), Some(TILES[0]));
+}
+
+#[test]
+fn a_tile_she_cannot_reach_is_never_the_one_and_where_none_is_left_there_is_no_place() {
+    let mut stage = with_an_alley();
+    stage.reach.shut = vec![TILES[0], TILES[2]];
+    assert_eq!(picked(&mut stage, &TILES), Some(TILES[1]));
+    stage.reach.shut = TILES.to_vec();
+    assert_eq!(picked(&mut stage, &TILES), None);
+}
+
+#[test]
+fn of_the_open_tiles_the_nearest_to_the_last_draw_stands_in_and_of_two_the_first() {
+    let mut open = |tile: Cell| tile != TILES[2];
+    assert_eq!(
+        nearest_open(&TILES, Cell::new(5, 0), &mut open),
+        Some(TILES[0])
+    );
+    let equal = [Cell::new(3, 0), Cell::new(7, 0)];
+    assert_eq!(
+        nearest_open(&equal, Cell::new(5, 0), &mut |_| true),
+        Some(equal[0])
+    );
+}
