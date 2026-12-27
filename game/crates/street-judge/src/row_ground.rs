@@ -227,7 +227,7 @@ impl RowGround {
         self.scans.get_or_make(key.clone(), || self.scan(&key))
     }
 
-    fn offers_in(&self, row: &EventDef, lane: Pavement, side: Option<&StreetSide>) -> &Offers {
+    fn offers_in(&self, row: &Rc<EventDef>, lane: Pavement, side: Option<&StreetSide>) -> &Offers {
         let key = self.ground_key(row, lane, side);
         self.offers.get_or_make(key.clone(), || {
             let (open, _) = self.scanned(row, lane);
@@ -239,7 +239,7 @@ impl RowGround {
         })
     }
 
-    fn is_refused_at_a_corner(&self, row: &EventDef, tile: Cell) -> bool {
+    fn is_refused_at_a_corner(&self, row: &Rc<EventDef>, tile: Cell) -> bool {
         let offsets = self.map.corridor_offsets(tile);
         row.takes_no_corner() && offsets.x >= 0 && offsets.y >= 0
             || !ends_at_its_corners(&self.map, row.body(), self.city().tile_to_world(tile))
@@ -258,7 +258,7 @@ impl RowGround {
 
     /// Whether the row leaves her the crossing street's sidewalk at both ends of its street. On a corner it does not, and
     /// off every street there is none to shut.
-    fn keeps_the_corner_open(&self, row: &EventDef, tile: Cell) -> bool {
+    fn keeps_the_corner_open(&self, row: &Rc<EventDef>, tile: Cell) -> bool {
         let offsets = self.map.corridor_offsets(tile);
         if (offsets.x >= 0) == (offsets.y >= 0) {
             return offsets.x < 0;
@@ -268,7 +268,7 @@ impl RowGround {
         let at = self.city().tile_to_world(tile);
         let past = crossing.into_px(if runs_up { at.y() } else { at.x() }) - crossing.width_px();
         let nearest = minf(past, crossing.period_px() - crossing.width_px() - past);
-        let fitted = Rc::new(row.clone()).on_the_street_at(at);
+        let fitted = row.on_the_street_at(at);
         nearest + crossing.sidewalk_px() - fitted.body().half_along_its_street(runs_up) >= HER_WIDTH
     }
 

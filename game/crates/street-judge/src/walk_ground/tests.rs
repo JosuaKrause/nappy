@@ -159,7 +159,10 @@ fn the_discs_over_a_long_piece_leave_none_of_it_bare_and_reach_little_past_it() 
         };
         let discs = super::Held::new(Vec2::ZERO, shape, Vec2::RIGHT).discs();
         for (x, y) in (-20..=20).flat_map(|x| (-20..=20).map(move |y| (x, y))) {
-            let at = Vec2::new(half.x() * f64::from(x) / 20.0, half.y() * f64::from(y) / 20.0);
+            let at = Vec2::new(
+                half.x() * f64::from(x) / 20.0,
+                half.y() * f64::from(y) / 20.0,
+            );
             let is_on_it =
                 shape.is_rect() || shape.distance_to_spine(at) <= shape.rounding_radius();
             let is_under = |disc: &base::Disc| disc.middle.distance_to(at) <= disc.radius() + 0.001;

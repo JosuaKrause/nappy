@@ -1,7 +1,9 @@
 //! Her line past a box a route crosses, and what counts as ground on the way.
 
 use super::LineGround;
-use crate::drawn::{Street, a_street, a_street_routed, a_street_starting, a_street_with, far_off, key};
+use crate::drawn::{
+    Street, a_street, a_street_routed, a_street_starting, a_street_with, far_off, key,
+};
 use crate::reads::{Read, Reads};
 use base::{BlockerRole, Cell, CellRect, TileType, Vec2};
 use facts::{CityNow, EventPlan, WorldMap};
@@ -143,14 +145,26 @@ fn kept_now(street: &Street, candidate: &EventPlan, among: &[&EventPlan]) -> boo
 #[test]
 fn her_line_ends_where_her_route_leaves_the_street() {
     // The route leaves the sidewalk and comes back to it further on, so the stretch between is none of her line's.
-    let street = a_street_routed(None, |_| {}, |map| {
-        let run = map.street_network().by_key(key(3, 3)).expect("a street");
-        let from = run.tile_rect().position;
-        vec![(CellRect::new(from.x + 6, from.y, 6, 2), false)]
-    });
+    let street = a_street_routed(
+        None,
+        |_| {},
+        |map| {
+            let run = map.street_network().by_key(key(3, 3)).expect("a street");
+            let from = run.tile_rect().position;
+            vec![(CellRect::new(from.x + 6, from.y, 6, 2), false)]
+        },
+    );
     let shut = |along: i32| street.plan("skip", street.tile(key(3, 3), along, 0));
-    assert!(!street.corridor.carries_a_route(street.tile(key(3, 3), 8, 0)));
-    assert!(street.corridor.carries_a_route(street.tile(key(3, 3), 14, 0)));
+    assert!(
+        !street
+            .corridor
+            .carries_a_route(street.tile(key(3, 3), 8, 0))
+    );
+    assert!(
+        street
+            .corridor
+            .carries_a_route(street.tile(key(3, 3), 14, 0))
+    );
     assert!(kept_now(&street, &shut(9), &[]));
     assert!(!kept_now(&street, &shut(2), &[]));
 }

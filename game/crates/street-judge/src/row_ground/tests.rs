@@ -274,7 +274,11 @@ fn nothing_is_offered_on_a_street_held_for_a_wall() {
     let tile = street.tile(far_off(), 5, 0);
     street.today.hold_segment(far_off(), HeldFor::Wall);
     assert!(!offered(&*ground(&street), &row, tile));
-    assert!(offered(&*ground(&street), &row, street.tile(key(2, 2), 5, 0)));
+    assert!(offered(
+        &*ground(&street),
+        &row,
+        street.tile(key(2, 2), 5, 0)
+    ));
 }
 
 #[test]
@@ -328,7 +332,11 @@ fn a_long_vehicle_leaves_her_width_of_the_crossing_streets_sidewalk() {
     let street = a_street();
     let ground = ground(&street);
     let width = street.map.lattice().across().width() as i32;
-    let edge = street.city().tile_to_world(street.tile(far_off(), 0, 0)).x() - 16.0;
+    let edge = street
+        .city()
+        .tile_to_world(street.tile(far_off(), 0, 0))
+        .x()
+        - 16.0;
     let sidewalk = street.map.lattice().up().sidewalk_px();
     // How much of the crossing street's sidewalk is left past the end of what stands on the tile.
     let left_free = |row: &Rc<EventDef>, tile: Cell| {
@@ -349,7 +357,10 @@ fn a_long_vehicle_leaves_her_width_of_the_crossing_streets_sidewalk() {
             narrow += i32::from((0.0..HER_WIDTH).contains(&free));
         }
     }
-    assert!(narrow > 0, "a tile where something is left, but not her width");
+    assert!(
+        narrow > 0,
+        "a tile where something is left, but not her width"
+    );
 }
 
 #[test]

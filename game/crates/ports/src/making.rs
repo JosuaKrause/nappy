@@ -28,7 +28,8 @@ use std::rc::Rc;
 /// Makes what judges by the rules of the street, for one day's routes.
 pub trait MakesTheRules {
     /// The ground each row may stand on today; `None` for a walk with no route tree. `from_her_door` keeps the streets
-    /// round the home clear. It is shared and only read: the phases, the judges and the bags ask the same one.
+    /// round the home clear. It is shared and only read: the phases, the judges and the bags ask the same one. It keeps
+    /// the city as it is lent here, so it is made after the day's streets are closed and held.
     fn ground(
         &self,
         city: CityNow<'_>,
@@ -36,7 +37,8 @@ pub trait MakesTheRules {
         from_her_door: bool,
     ) -> Rc<dyn GroundForRows>;
     /// All rules together, for these settings. Two made for the same settings answer alike, so whoever needs one makes
-    /// its own.
+    /// its own. What one is told afterwards it alone knows ([`RoomOnTheStreet::keep_quiet`]), so a second one of a day
+    /// with quiet ground, such as the draw's, is told that ground too.
     fn room(&self, city: CityNow<'_>, asked: &RulesAsk<'_>) -> Box<dyn RoomOnTheStreet>;
     /// The rule of a park's own ground by itself.
     fn park_ground(&self, city: CityNow<'_>) -> Box<dyn StreetRule>;

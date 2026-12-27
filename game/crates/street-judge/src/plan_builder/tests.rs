@@ -183,7 +183,13 @@ fn a_man_who_sets_out_by_the_citys_edge_takes_no_way_that_ends_there() {
     // Past the street along the edge, so that he walks along this one and not up that one.
     let beside = street.map.lattice().up().width() as i32 + 1;
     assert!(beside + 5 < edge);
-    let none = end(street.city(), &row, Cell::new(beside, y), kept_to(beside), 1);
+    let none = end(
+        street.city(),
+        &row,
+        Cell::new(beside, y),
+        kept_to(beside),
+        1,
+    );
     assert_eq!(none, None);
     let further_in = Cell::new(edge + beside, y);
     let way = end(street.city(), &row, further_in, kept_to(edge + beside), 1);

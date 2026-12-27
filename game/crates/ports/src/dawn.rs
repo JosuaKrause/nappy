@@ -113,7 +113,9 @@ pub struct BuildAsk {
 /// Whether a plan leaves everybody the room the street's rules owe them. Replaces
 /// `src/events/model/street_rules/street_invalidation.gd` as it is asked from outside its part.
 pub trait RoomOnTheStreet {
-    /// How much room `candidate` in `role` on `tile` has left among the plans round it.
+    /// How much room `candidate` in `role` on `tile` has left among the plans round it. It may stand in `among` itself:
+    /// it is left out there only as the very reference handed in as `candidate`, so a copy of a plan that stands is
+    /// judged against that plan and refused.
     fn room(
         &mut self,
         city: CityNow<'_>,
@@ -151,7 +153,8 @@ pub trait RoomOnTheStreet {
         candidate: &EventPlan,
         among: &[&EventPlan],
     ) -> bool;
-    /// This ground is kept quiet for the rest of the day. Said once, by the first day's lessons; it only adds a refusal.
+    /// This ground is kept quiet for the rest of the day. Said once to each judge of the day, by the first day's lessons;
+    /// it only adds a refusal.
     fn keep_quiet(&mut self, ground: &[Rect]);
     /// The plans round `candidate` a rule could look at.
     fn round(&self, candidate: &EventPlan, among: &[&EventPlan]) -> Vec<usize>;
