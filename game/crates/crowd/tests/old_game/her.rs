@@ -164,16 +164,25 @@ enum Between {
 struct CarTold {
     answer: PastHerAnswer,
     over: f64,
-    /// How far off its line its turn ends, and where it lands.
+    /// How far off its line its turn ends, and where that is after the step, which ours is held to.
     off: f64,
     lands: Vec2,
 }
 
-/// The old game's answers about the way past her, which `finding-the-way` will give. A car is found by where it stands,
-/// since a question names none: the keeper's cars are written down before each step.
+/// A car before a step, with what it is told in that step.
+struct CarThere {
+    place: Vec2,
+    /// Where the turn it is committed to would end by what it knew before the step: it asks from there how far over it is to
+    /// end, and ends elsewhere once it is answered.
+    lands: Option<Vec2>,
+    told: CarTold,
+}
+
+/// The old game's answers about the way past her, which `finding-the-way` will give. A car is found by where it stands or
+/// by where its turn ends, since a question names none: the keeper's cars are written down before each step.
 #[derive(Default)]
 struct Replayed {
-    cars: RefCell<Vec<(Vec2, CarTold)>>,
+    cars: RefCell<Vec<CarThere>>,
     /// What a car that is brought to the second crossing in this step holds of her: it has no place before the step.
     brought: std::cell::Cell<Option<CarTold>>,
 }
@@ -182,11 +191,11 @@ impl Replayed {
     fn near(&self, at: Vec2) -> Option<CarTold> {
         let cars = self.cars.borrow();
         let near = cars.iter().min_by(|one, two| {
-            let (one, two) = (one.0.distance_to(at), two.0.distance_to(at));
+            let (one, two) = (one.place.distance_to(at), two.place.distance_to(at));
             one.total_cmp(&two)
         });
-        near.filter(|car| car.0.distance_to(at) < 14.0)
-            .map(|car| car.1)
+        near.filter(|car| car.place.distance_to(at) < 14.0)
+            .map(|car| car.told)
             .or(self.brought.get())
     }
 }
@@ -211,15 +220,12 @@ impl PastHer for Replayed {
         car.is_none_or(|car| car.answer.may_set_off)
     }
     fn berth_beside(&self, asked: &BerthAsk) -> f64 {
-        if let Some(car) = self.near(asked.at) {
-            return car.over;
-        }
         let cars = self.cars.borrow();
-        let landing = cars
-            .iter()
-            .find(|car| car.1.lands.distance_to(asked.at) < 1.0);
-        // The old car keeps where its turn ends, which is this answer times the way of the curb.
-        landing.map_or(0.0, |car| -asked.lane.curb_side() * car.1.off)
+        if let Some(car) = cars.iter().find(|car| car.lands == Some(asked.at)) {
+            // The old car keeps where its turn ends, which is this answer times the way of the curb.
+            return -asked.lane.curb_side() * car.told.off;
+        }
+        self.near(asked.at).map_or(0.0, |car| car.over)
     }
 }
 
@@ -623,6 +629,23 @@ fn move_the_figures(figures: &[Figure], moves: &mut Moves, there: &mut OrderedMa
     }
 }
 
+/// The first car whose turn ends in another place than the old game's, which its body shows only once it drives there.
+fn ends_elsewhere(keeper: &Keeper, told_of_her: &OrderedMap<u32, CarTold>) -> Option<String> {
+    keeper.bodies().iter().find_map(|body| {
+        let CrowdId::Car(car) = body.id else {
+            return None;
+        };
+        let old = told_of_her.get(&car.0)?.lands;
+        let new = body.turn.map_or(Vec2::ZERO, |turn| turn.exit);
+        (old != new).then(|| {
+            format!(
+                "car {}: its turn ends at {new:?}, the old game's at {old:?}",
+                car.0
+            )
+        })
+    })
+}
+
 /// The first difference of a case, `None` where it is the same to the last step.
 fn asked(case: &Case, sizes: &PictureSizes, met: &mut Met) -> Option<String> {
     let (lattice, map) = city(case.seed);
@@ -792,7 +815,11 @@ fn asked(case: &Case, sizes: &PictureSizes, met: &mut Met) -> Option<String> {
             .bodies()
             .iter()
             .filter_map(|body| match body.id {
-                CrowdId::Car(car) => told_of_her.get(&car.0).map(|told| (body.place, *told)),
+                CrowdId::Car(car) => told_of_her.get(&car.0).map(|&told| CarThere {
+                    place: body.place,
+                    lands: body.turn.map(|turn| turn.exit),
+                    told,
+                }),
                 CrowdId::Walker(_) => None,
             })
             .collect();
@@ -807,6 +834,9 @@ fn asked(case: &Case, sizes: &PictureSizes, met: &mut Met) -> Option<String> {
             let (seed, day, kind) = (case.seed, case.day, &case.kind);
             format!("city {seed} day {day} {kind} step {number_of}")
         };
+        if let Some(how) = ends_elsewhere(&keeper, &told_of_her) {
+            return Some(format!("{}: {how}", at()));
+        }
         let ours: Vec<String> = orders.iter().map(order_line).collect();
         let happened: Vec<String> = told.iter().map(told_line).collect();
         if !step.told.is_empty() || !step.body_lines.is_empty() {

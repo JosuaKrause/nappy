@@ -2,7 +2,7 @@
 
 use super::super::super::turn::CarTurn;
 use super::super::her::travel_speeding_up;
-use super::lent::{Round, Says};
+use super::lent::{Lent, Round, Says};
 use super::*;
 use crate::cars::tests::bare_streets;
 use base::crowd_numbers::{CAR_ZEBRA_APPROACH_BRAKE, CRAWLS_AT};
@@ -356,6 +356,42 @@ fn it_keeps_over_along_its_lane_and_the_one_it_turns_into() {
     told(&mut round, &mut car, &lane, &her);
     let asked = round.says.curbs.borrow().clone();
     assert_eq!((asked.len(), asked[0].runs), (1, 0.0));
+}
+
+/// The body is told where its turn ends now and how long the straight before it has become, so the car brakes for the arc
+/// over that straight and not over the old one. It asks again from the new end, and an answer that is still the same
+/// changes nothing.
+#[test]
+fn it_brakes_for_the_arc_over_the_straight_its_new_end_leaves_it() {
+    let mut car = car_up();
+    // 40 px before its arc, where its speed goes by how far that is.
+    let far = turning_off(&mut car, &mut lane(true, 500.0, 1.0));
+    let mut lane = lane(true, far.entry_along() - 40.0, 1.0);
+    let turn = turning_off(&mut car, &mut lane);
+    let was = lane.run_up;
+    let her = her_at(lane.place + Vec2::DOWN * 60.0, Vec::new());
+    let mut round = Round::new(bare_streets());
+    round.says.over = 5.0;
+    let mut body = Lent::new(lane);
+    round.with(|streets| car.go_past_her(&mut body, streets, &her));
+    let ends = car.turn.as_ref().expect("it turns").lands_at();
+    assert_ne!(ends, turn.lands_at());
+    assert_eq!(body.lane.turn.expect("it turns").exit, ends);
+    let straight = body.lane.run_up;
+    assert!((straight - was).abs() > 1.0, "{straight} of {was}");
+    assert_eq!(car.run_up_grew, 0.0);
+
+    round.with(|streets| car.give_way(&mut body, streets, 1.0 / 60.0));
+    let arc = tuning::CAR_TURN_SPEED * tuning::CAR_TURN_SPEED;
+    let wanted = (arc + 2.0 * CAR_ZEBRA_APPROACH_BRAKE * straight).sqrt();
+    assert!(wanted < body.lane.cruise);
+    assert_eq!(body.wanted, Some(wanted));
+
+    round.says.curbs.borrow_mut().clear();
+    round.with(|streets| car.go_past_her(&mut body, streets, &her));
+    assert_eq!(round.says.curbs.borrow()[1].at, ends);
+    assert_eq!(body.lane.run_up, straight);
+    assert_eq!(body.lane.turn.expect("it turns").exit, ends);
 }
 
 #[test]
