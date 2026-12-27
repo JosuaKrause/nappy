@@ -20,11 +20,12 @@ const SEED: i64 = 4242;
 /// The sheets that are on nearly every picture of a street, asked for before there is a city to say which it needs, so that they
 /// come while it is made. The parent's own is asked for with them. The page asks for these before anything else it
 /// does ([`Page::ahead`]).
-const FIRST_SHEETS: [&str; 7] = [
+const FIRST_SHEETS: [&str; 8] = [
     "ground",
     "house_fronts",
     "street_kit",
     "shadows",
+    "crowd",
     "stroller",
     "moving_rooms",
     "ui",
@@ -38,6 +39,10 @@ const ZOOM: f64 = DESIGN_SIZE.x as f64 / (tuning::VIEW_HALF_EXTENT.x as f64 * 2.
 /// How many pieces round her are worked out before the first picture, at most this many in one call of the browser's, so that
 /// the page goes on telling what it does.
 const PIECES_A_CALL: usize = 24;
+
+/// What the page says once a car has struck her, and for how long, in milliseconds.
+const STRUCK_SENTENCE: &str = "A car hit her. The day begins again at her door.";
+const STRUCK_STANDS_MS: f64 = 5000.0;
 
 /// No sheet of letters is made yet, and nothing is written on the picture.
 struct NoLetters;
@@ -74,6 +79,9 @@ pub struct Page {
     arrival: SoftArrival,
     painter: Painter,
     work: CardWork,
+    /// How often a car has struck her, as it was said last, and until when that stands on the page.
+    strikes: u32,
+    says_until: f64,
     /// How far the page's start is, as it was said last.
     start: Option<StartMoment>,
 }
@@ -134,6 +142,8 @@ impl Page {
             arrival: SoftArrival::default(),
             painter: Painter::default(),
             work: CardWork::default(),
+            strikes: 0,
+            says_until: 0.0,
             start: None,
         };
         let build = option_env!("NAPPY_BUILD").unwrap_or("a build of its own");
@@ -249,11 +259,27 @@ impl Page {
                 if keys.way != Vec2::ZERO && self.start != Some(StartMoment::IsOver) {
                     self.come_to(StartMoment::IsOver, lent);
                 }
+                let from = (lent.clock)();
                 play.step(1.0 / STEPS_A_SECOND, keys);
+                lent.figures.note("a_step_ms", (lent.clock)() - from);
+            }
+            self.say_what_struck_her(play, lent);
+            let [out, seen] = play.counted();
+            let [in_the_parks, seen_in_the_parks] = play.counted_in_the_parks();
+            for (what, many) in [
+                ("people_in_the_streets", out.walkers),
+                ("cars_in_the_streets", out.cars),
+                ("people_in_the_picture", seen.walkers),
+                ("cars_in_the_picture", seen.cars),
+                ("people_in_the_parks", in_the_parks),
+                ("park_people_in_the_picture", seen_in_the_parks),
+            ] {
+                lent.figures.note(what, many as f64);
             }
             self.arrival.pass(lent.turn.seconds);
         }
         play.work_ahead();
+        let from = (lent.clock)();
         let (her, share) = (play.day().her().now().clone(), self.arrival.share());
         let rule = play.config().ground_rule().clone();
         let list = play.draw(lent.turn.into);
@@ -275,6 +301,19 @@ impl Page {
             &mut self.work,
         );
         lent.surface.carry_out(&self.work);
+        if may_step {
+            lent.figures.note("a_picture_ms", (lent.clock)() - from);
+        }
+    }
+
+    /// Nothing ends a day yet, so the page says in a sentence why she stands at her door again.
+    fn say_what_struck_her(&mut self, play: &Play, lent: &mut Lent<'_>) {
+        if play.strikes() != self.strikes {
+            self.strikes = play.strikes();
+            self.says_until = *lent.now + STRUCK_STANDS_MS;
+        }
+        let stands = *lent.now < self.says_until;
+        *lent.says = stands.then(|| STRUCK_SENTENCE.to_owned());
     }
 
     fn hear(&mut self, play: &Play, lent: &Lent<'_>) {

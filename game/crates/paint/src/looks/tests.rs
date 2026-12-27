@@ -78,14 +78,41 @@ fn only_the_pictures_of_the_thing_itself_have_a_rim() {
     );
     glow.strength = 1.0;
     trace_halo(glow, 3, from, &mut list);
-    let rim = &list.drawn()[before..];
-    assert_eq!(rim.len(), HALO_PLACES);
-    for drawn in rim {
-        assert_eq!(drawn.layer, Layer::Halo);
+    assert_eq!(list.drawn().len(), before + HALO_PLACES);
+    for drawn in &list.drawn()[from..from + HALO_PLACES] {
+        assert_eq!(drawn.layer, Layer::Entities);
         assert_eq!(drawn.shine, Shine::Halo(3));
         assert_eq!(drawn.tint, palette::HALO_STRONG.faded_to(HALO_MOST));
         assert_eq!(drawn.feet, 32.0);
     }
+}
+
+/// It lies over who stands farther off and under the thing itself, its farthest slice too, and whoever stands nearer.
+#[test]
+fn a_rim_is_right_behind_its_thing() {
+    let table = pictures();
+    let man = table.find("man").expect("in the table");
+    let mut list = DrawList::default();
+    list.stand(man, Vec2::new(0.0, 50.0), &table);
+    list.stand(man, Vec2::new(0.0, 10.0), &table);
+    let from = list.drawn().len();
+    list.stand(man, Vec2::new(4.0, 30.0), &table);
+    list.stand(man, Vec2::new(4.0, 20.0), &table);
+    let glow = HaloNow {
+        color: Color::WHITE,
+        strength: 1.0,
+    };
+    trace_halo(glow, 0, from, &mut list);
+    list.sort();
+    let order: Vec<(bool, f64)> = list
+        .drawn()
+        .iter()
+        .map(|drawn| (drawn.shine == Shine::Halo(0), drawn.feet))
+        .collect();
+    let rim = vec![(true, 20.0); 2 * HALO_PLACES];
+    let behind = [(false, 10.0)];
+    let before = [(false, 20.0), (false, 30.0), (false, 50.0)];
+    assert_eq!(order, [&behind[..], &rim, &before].concat());
 }
 
 /// The rim is the thing's own drawing moved: a cordon's tape, a slanted picture, would else have its twelve places on
@@ -140,7 +167,7 @@ fn every_kind_of_picture_has_its_rim_at_the_places_round_it() {
         trace_halo(glow, 0, 0, &mut list);
         let (own, rest) = apart(what);
         let mut moves: Vec<Vec2> = Vec::new();
-        for rim in &list.drawn()[1..] {
+        for rim in &list.drawn()[..HALO_PLACES] {
             let (places, traced) = apart(rim.what.clone());
             assert_eq!(traced, rest);
             let by = places[0] - own[0];
