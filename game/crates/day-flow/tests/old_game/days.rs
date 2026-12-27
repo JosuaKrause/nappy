@@ -17,7 +17,7 @@ use std::path::Path;
 use std::rc::Rc;
 
 use base::{BabyState, CityExit, CitySizes, Color, DayPhase, DayResult, Json, OrderedMap, Rect};
-use base::{RunTrace, StreetLattice, Vec2};
+use base::{RunTrace, StreetLattice, Vec2, tuning};
 use day_flow::{
     Day, DayRules, Ground, LossFraming, LossView, Moment, OpeningShot, RunFlow, SceneNews, Step,
     StepOut, TheLoss, finish_day, what_ended_the_day,
@@ -733,6 +733,8 @@ impl Root {
                         let walk = self.walk.as_mut().expect("a brief's walk");
                         walk.day.engage(&mut self.news);
                     }
+                    // The ending's screen alone comes up.
+                    Step::ShowEnding => {}
                     other => panic!("{}: a continue to {other:?}", self.name),
                 }
             }
@@ -757,6 +759,13 @@ impl Root {
                         walk.day.reach_the_exit();
                     }
                     self.settle(framed, settled);
+                }
+                "A" if line.words()[0] == "tasks" => {
+                    let resistance = self.run.resistance_mut();
+                    for step in 0..tuning::RESISTANCE_GOAL {
+                        resistance.complete(step, true);
+                    }
+                    resistance.record_the_sabotage();
                 }
                 "D" => {
                     self.start(line);

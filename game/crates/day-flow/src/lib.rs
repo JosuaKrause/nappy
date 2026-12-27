@@ -38,8 +38,6 @@ mod walk_in;
 
 pub use clock::Clock;
 pub use day::{Day, DayOver, DayRules, Ground, Leg, Moment, Morning, SceneNews};
-pub use door::DoorOpening;
-pub use doorstep::DoorstepHold;
 pub use end::{
     Behind, TheLoss, WhatLanded, finish_day, hands_over_to_the_escape, what_ended_the_day,
 };
@@ -49,4 +47,3 @@ pub use loss::{LossFraming, LossHold, LossMarks, LossView};
 pub use shot::{OpeningShot, ShotWay};
 pub use start::{Start, WalkStart, start_of_a_walk};
 pub use step_out::{StepOut, Walked};
-pub use walk_in::EscapeWalkIn;

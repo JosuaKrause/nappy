@@ -38,6 +38,8 @@ const CASES: Dictionary[String, Array] = {
 		["walking", "nothing"], [4, "fail nobody_knows_it"], ["screen", "stop"]],
 	"dusk": [
 		["title", "press_title"], ["screen", "continue"], ["walking", "nothing"], [4, "stop"]],
+	"dusk-in-the-city": [
+		["brief", "continue"], ["walking", "nothing"], ["screen", "continue"], ["brief", "stop"]],
 	"crying": [
 		["title", "press_title"], ["walking", "nothing"], [9, "cry"], ["screen", "continue"], ["walking", "nothing"],
 		[5, "sidewalk"], [5, "sleep"], [5, "wake"], [5, "home"], [5, "sidewalk"], [5, "sleep"], [5, "home"],
@@ -49,6 +51,12 @@ const CASES: Dictionary[String, Array] = {
 		["walking", "nothing"], [3, "cry"], ["screen", "continue"], ["walking", "nothing"], [3, "fail car_strike"],
 		["screen", "continue"], ["walking", "nothing"], [3, "fail robber"], ["screen", "continue"], ["walking", "nothing"],
 		[3, "fail robber"], ["screen", "stop"]],
+	"last-night": [
+		["title", "press_title"], ["walking", "nothing"], [3, "tasks"], [3, "sidewalk"], [3, "sleep"], [3, "home"],
+		["screen", "stop"]],
+	"last-day": [
+		["title", "press_title"], ["walking", "nothing"], [3, "sidewalk"], [3, "sleep"], [3, "home"],
+		["screen", "continue"], ["screen", "stop"]],
 	"tunnel": [
 		["brief", "continue"], ["walking", "nothing"], [8, "tunnel"], ["screen", "stop"]],
 	"bridge": [
@@ -62,7 +70,7 @@ const CASES: Dictionary[String, Array] = {
 }
 ## Done in the middle of a step, after her own; all others at its start.
 const IN_THE_MIDDLE: Array[String] = ["sleep", "wake", "cry", "fail", "car", "home", "road", "calm", "sidewalk",
-		"place", "tunnel", "bridge", "reach"]
+		"place", "tunnel", "bridge", "reach", "tasks"]
 
 var _main: MainScript
 var _lines := PackedStringArray()
@@ -303,6 +311,12 @@ func _act(words: PackedStringArray) -> void:
 		"cry":
 			_say_what_landed()
 			baby.call("_set_state", GameEnums.BabyState.CRYING)
+		"tasks":
+			# Every task of the run done, the last night's among them, as its resistance keeps them.
+			_say("A", ["tasks"])
+			for step in Tuning.RESISTANCE_GOAL:
+				_run().resistance().complete(step, true)
+			_run().resistance().record_the_sabotage()
 		"fail":
 			EventBus.hard_fail_triggered.emit(words[1])
 		"car":

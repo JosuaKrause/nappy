@@ -2,6 +2,7 @@ use super::*;
 use crate::loss::LossView;
 use base::{CitySizes, StreetLattice};
 use facts::map::city_draft::CityDraft;
+use ports::CameraWay;
 use rows::day_spec::DEFAULT_ESCAPE_BAG;
 use std::rc::Rc;
 
@@ -406,6 +407,8 @@ fn a_shot_morning_holds_the_cars_off_cuts_to_the_door_and_hands_back() {
         "held as it begins"
     );
     news.clear();
+    let way = day.way_of_the_shot(&her).expect("a shot");
+    assert_eq!((way.now(), way.point_at(0.0)), (0.0, line[0]));
     assert!(day.advance_the_fade(0.5), "black");
     // The fade's coming up, then the rest, before the view moves.
     day.scenes(3.1, &her, &mut orders, &mut fronts, &mut news);

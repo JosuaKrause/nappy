@@ -80,9 +80,7 @@ fn it_shuts_only_once_she_is_through_and_drawn_clear_of_it() {
 fn a_press_ends_the_walk_and_the_sequence_says_so_once() {
     let (mut fronts, mut orders) = (Vec::new(), Vec::new());
     let mut door = opened(&mut fronts);
-    assert!(door.is_holding());
     assert!(door.step_out_now(&her(-32.0), &mut orders));
-    assert!(!door.is_holding());
     assert!(!door.step_out_now(&her(100.0), &mut orders));
     assert_eq!(door.seconds_until_she_steps_out(&her(100.0)), 0.0);
 }

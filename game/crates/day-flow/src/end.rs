@@ -5,7 +5,9 @@
 use crate::day::{Day, DayOver};
 use base::{DayResult, OrderedMap, RunTrace, Vec2};
 use facts::{CauseBody, DayEnd, EventId, LossCause, RunNews, RunState};
-use ports::{Crowd, CrowdId, EndsTheEventsDay, ExcitementSources, LiveEvents, SourceId, Told};
+use ports::{
+    Crowd, CrowdId, EndsTheEventsDay, EventPhase, ExcitementSources, LiveEvents, SourceId, Told,
+};
 use rows::{day_spec::Goal, day_spec::Section, texts};
 
 /// What the world says of a day in the frame it ended: who struck her, what has landed on the baby lately, and the
@@ -93,6 +95,11 @@ fn thing_behind(cause: &str, loss: &TheLoss<'_>) -> Option<Behind> {
         });
     }
     let events = loss.events?;
+    // One that is over keeps its number until the step's end, and shows nothing any more.
+    let still_there = |id| {
+        let event = events.now(id)?;
+        (event.phase != EventPhase::Gone).then_some(event)
+    };
     let id = match loss.struck {
         // The one that struck her, or nothing once it is gone: never another of its row.
         Some((id, _)) => id,
@@ -101,8 +108,7 @@ fn thing_behind(cause: &str, loss: &TheLoss<'_>) -> Option<Behind> {
             let mut behind = None;
             let mut most = -1.0;
             for &id in events.ids() {
-                let is_named = events
-                    .now(id)
+                let is_named = still_there(id)
                     .is_some_and(|event| event.logged_name.replace('_', "-") == cause);
                 let landed = events.landed(id).lately;
                 if is_named && landed > most {
@@ -113,7 +119,7 @@ fn thing_behind(cause: &str, loss: &TheLoss<'_>) -> Option<Behind> {
             behind?
         }
     };
-    events.now(id).map(|event| Behind {
+    still_there(id).map(|event| Behind {
         source: SourceId::Event(id),
         at: event.place,
     })

@@ -154,6 +154,23 @@ fn a_hard_fail_shows_what_struck_her_and_never_another_of_its_row() {
 }
 
 #[test]
+fn one_that_went_in_the_step_it_ended_the_day_in_is_not_shown() {
+    let mut events = FakeEvents::default();
+    let still_there = event(&mut events, "a_dog", 1.0, 1.0);
+    let gone = event(&mut events, "a_dog", 2.0, 9.0);
+    events.live.get_mut(gone).expect("it stands").phase = EventPhase::Gone;
+    let crowd = FakeCrowd::default();
+    let sources = Lands(Vec::new());
+    let mut told = loss(&events, &crowd, &sources);
+    let (cause, behind) = what_ended_the_day(&over(DayResult::LostCrying, ""), &told);
+    assert_eq!(cause, "a-dog", "what it did still counts");
+    assert_eq!(behind.map(|b| b.source), Some(SourceId::Event(still_there)));
+    told.struck = Some((gone, "a_dog"));
+    let caught = over(DayResult::LostHardFail, "a_dog");
+    assert_eq!(what_ended_the_day(&caught, &told).1, None);
+}
+
+#[test]
 fn a_car_strike_shows_the_car_and_a_won_day_and_dusk_have_no_cause() {
     let events = FakeEvents::default();
     let id = ports::CarId(4);

@@ -8,7 +8,7 @@ use crate::door::DoorOpening;
 use crate::doorstep::DoorstepHold;
 use crate::fade::{IN_SECONDS, MorningFade};
 use crate::loss::{LossFraming, LossHold, LossMarks, LossView};
-use crate::shot::OpeningShot;
+use crate::shot::{OpeningShot, ShotWay};
 use crate::step_out::StepOut;
 use crate::walk_in::EscapeWalkIn;
 use base::{BabyState, CityExit, DayPhase, DayResult, Rect, RunTrace, TileType, Vec2};
@@ -409,6 +409,15 @@ impl Day {
         }
     }
 
+    /// The shot's way for the crowd, which seats its cars along it as the shot begins; `None` without a shot.
+    pub fn way_of_the_shot(&self, her: &HerNow) -> Option<ShotWay> {
+        let Moment::Morning(morning) = &self.moment else {
+            return None;
+        };
+        let shot = morning.shot.as_ref()?;
+        Some(shot.way(door_takes(morning.walk.as_ref(), her)))
+    }
+
     /// She is the player's: at once on a walk that starts at no door, and as her door's sequence ends on one that
     /// does.
     pub fn engage(&mut self, news: &mut Vec<SceneNews>) {
@@ -692,9 +701,14 @@ fn held_for_the_shot(
     door: Option<&DoorOpening>,
     her: &HerNow,
 ) -> Option<SceneNews> {
-    let takes = walk.map_or(0.0, |walk| DoorOpening::takes(walk, her));
+    let takes = door_takes(walk, her);
     let has_left = door.map_or(0.0, |door| door.seconds_until_she_steps_out(her));
     shot.held_ground(takes, has_left).map(SceneNews::HoldCarsOn)
+}
+
+/// The seconds her door's whole sequence will take while her `walk` waits inside.
+fn door_takes(walk: Option<&StepOut>, her: &HerNow) -> f64 {
+    walk.map_or(0.0, |walk| DoorOpening::takes(walk, her))
 }
 
 fn is_home(ground: Ground<'_>, at: Vec2) -> bool {

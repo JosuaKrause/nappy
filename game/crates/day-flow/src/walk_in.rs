@@ -19,7 +19,6 @@ pub struct EscapeWalkIn {
     target: Vec2,
     heading: Vec2,
     speed: f64,
-    is_walking: bool,
 }
 
 impl EscapeWalkIn {
@@ -47,24 +46,19 @@ impl EscapeWalkIn {
             target,
             heading,
             speed: speed_for(exit),
-            is_walking: true,
         };
         walk.steer(her, orders);
         walk
     }
 
-    /// One tick. Answers whether she is in, once.
-    pub fn step(&mut self, her: &HerNow, orders: &mut Vec<HerOrder>) -> bool {
-        if !self.is_walking {
-            return false;
-        }
+    /// One tick. Answers whether she is in, when she is given back and the walk is over.
+    pub fn step(&self, her: &HerNow, orders: &mut Vec<HerOrder>) -> bool {
         let still_to_go = (self.target - her.place).dot(self.heading);
         if self.heading == Vec2::UP {
             // What hangs over her goes dark with her.
             orders.push(HerOrder::GoIntoTheDark(1.0 - still_to_go / DARK_FROM_PX));
         }
         if still_to_go <= 0.0 {
-            self.is_walking = false;
             orders.push(HerOrder::Release);
             return true;
         }

@@ -166,7 +166,7 @@ impl OpeningShot {
 
     /// A press on the way back: the view is on her door at once. Answers whether it cut there, when everything that
     /// picture needs is put there and the door is to open; a press at the door is the door's
-    /// ([`crate::DoorOpening::step_out_now`]).
+    /// ([`crate::door::DoorOpening::step_out_now`]).
     pub fn cut_to_her_door(&mut self) -> bool {
         if self.has_arrived() {
             return false;
@@ -177,7 +177,7 @@ impl OpeningShot {
 
     /// The shot's way as the crowd is told of it, for the cars it seats along it, its moments the seconds since the
     /// shot's first frame. `takes` is the seconds her door's sequence will take
-    /// ([`crate::DoorOpening::takes`]).
+    /// ([`crate::Day::way_of_the_shot`]).
     pub fn way(&self, takes: f64) -> ShotWay {
         ShotWay {
             path: Rc::clone(&self.path),
