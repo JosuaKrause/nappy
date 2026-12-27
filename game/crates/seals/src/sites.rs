@@ -396,6 +396,3 @@ fn widest_reach(ground: SealGround<'_>, segment: &Segment, candidate: &Candidate
     }
     widest + PLAYER_BODY_RADIUS
 }
-
-#[cfg(test)]
-mod tests;

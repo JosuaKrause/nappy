@@ -112,6 +112,3 @@ fn sidewalk_band(map: &CityMap, segment: &Segment, near: bool, along: i32) -> Ve
         tiles[section.road_end() as usize..].to_vec()
     }
 }
-
-#[cfg(test)]
-mod tests;

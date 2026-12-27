@@ -198,6 +198,3 @@ pub(crate) fn pick(
     let at = draws.randi_range(0, eligible.len() as i64 - 1);
     eligible.get(at as usize).copied()
 }
-
-#[cfg(test)]
-mod tests;

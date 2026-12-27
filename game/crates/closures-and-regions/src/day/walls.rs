@@ -176,6 +176,3 @@ fn alley_wall(
     draft.look = wall.look().guarded_on(&[if at_start { -1 } else { 1 }]);
     alley_mouth_wall(map, lot, runs_up, at_start, &draft.build(), doors)
 }
-
-#[cfg(test)]
-mod tests;

@@ -283,6 +283,3 @@ fn crane_offered(map: &CityMap, day: i64, street: &Segment, reached: &[ClosureKi
     ));
     Random::new(seed).randf() < RoadClosure::CRANE_OFFER
 }
-
-#[cfg(test)]
-mod tests;

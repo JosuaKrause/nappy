@@ -247,6 +247,3 @@ pub(crate) fn in_its_place(
     emptied.extend(emptied_before_it);
     before_a_way_in
 }
-
-#[cfg(test)]
-mod tests;

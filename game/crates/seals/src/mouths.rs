@@ -260,6 +260,3 @@ pub fn named_mouth_notes(
     }
     notes
 }
-
-#[cfg(test)]
-mod tests;

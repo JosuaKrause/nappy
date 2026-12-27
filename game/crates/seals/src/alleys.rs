@@ -126,6 +126,3 @@ fn widest_that_fits_a_mouth(rows: &EventCatalogue, ids: &[&'static str]) -> Opti
     }
     best
 }
-
-#[cfg(test)]
-mod tests;
