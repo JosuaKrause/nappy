@@ -621,11 +621,16 @@ fn ground_it_makes_puts_the_clock_of_being_stuck_back() {
 
 #[test]
 fn a_chaser_is_at_her_only_within_its_lunge_and_past_its_warning() {
-    for (away, at_her) in [(CATCH + 1.0, true), (CATCH + 2.0, false)] {
+    let lunge = CATCH + 12.0;
+    let lunges = chaser(
+        move |chase| chase.starting_by(Start::ArrivesChasing).lunging_from(lunge),
+        false,
+    );
+    for (away, at_her) in [(lunge + 1.0, true), (lunge + 2.0, false)] {
         let mut street = Street::new();
         street.put_her(down(away));
-        let mut event = made(&mut street, &sent());
-        // One step of 1.5 px: then she is half a pixel inside its catch of 20 px, or half a pixel out of it.
+        let mut event = made(&mut street, &lunges);
+        // One step of 1.5 px: then she is half a pixel inside its lunge, or half a pixel out of it.
         street.step(&mut event, STEP);
         assert_eq!(event.now().is.at_her, at_her, "{away}");
     }
@@ -699,19 +704,177 @@ fn a_man_who_takes_a_passer_by_does_not_turn_to_her_as_he_gets_out() {
     assert_eq!(event.now().facing, Vec2::DOWN);
 }
 
-/// With her view gone on from it: it comes on while the way is still short, and lets go once it is long as well.
+/// It comes on while the way is still short, though her view has gone on from it, or while she sees the whole of it,
+/// however long it is; and lets go once it is long and unseen. That is being shut off and not being outrun.
 #[test]
 fn on_its_way_round_it_lets_go_only_once_the_way_is_long_and_unseen() {
-    for (aside, lets_go) in [(1.5, false), (9.0, true)] {
+    for (aside, is_seen, lets_go) in [(1.5, false, false), (9.0, false, true), (9.0, true, false)] {
         let mut street = Street::new();
         street.view = SeenGround::around(down(80.0));
         let mut event = at_a_wall(&mut street, &dog(), 1.5, LOOKS_ROUND_AFTER + 0.4);
         assert_eq!(event.now().phase, EventPhase::Running);
-        street.view = SeenGround::around(here() + Vec2::new(900.0, 0.0));
+        // Her picture holds the whole of the way, or nothing of it.
+        let over = if is_seen {
+            event.now().place - Vec2::new(144.0, 0.0)
+        } else {
+            here() + Vec2::new(900.0, 0.0)
+        };
+        street.view = SeenGround::around(over);
         let aside = event.now().place - Vec2::new(32.0 * aside, 0.0);
         street.chase.round = vec![aside, aside + Vec2::new(0.0, 40.0), street.her.place];
         street.step(&mut event, 3.0 * STEP);
-        assert_eq!(event.now().phase == EventPhase::Leaving, lets_go);
+        assert_eq!(
+            event.now().phase == EventPhase::Leaving,
+            lets_go,
+            "{is_seen}"
+        );
+        assert!(!event.now().is.given_up);
+    }
+}
+
+/// Set on her inside its stand-off behind a wall, it trails at its chase's speed once she is farther, not at the pace
+/// of its warning, or it would begin its chase from far back.
+#[test]
+fn a_held_one_follows_her_at_its_chase_speed_and_not_at_its_pace_for_a_warning() {
+    let row = chaser(|chase| chase.warning_for(1.0).walking_at(30.0), true);
+    let mut street = Street::new();
+    street.put_her(down(standoff() - 20.0));
+    wall_across(&mut street, 26..27);
+    let mut event = made(&mut street, &row);
+    let word = EventWord::NoticeHer {
+        her: street.her.place,
+        notice: Some(1.0),
+        stand: false,
+    };
+    street.tell(&mut event, &word);
+    street.step(&mut event, STEP);
+    assert_eq!(event.now().place, here());
+    street.put_her(down(standoff() + 60.0));
+    street.step(&mut event, 0.3);
+    let went = event.now().place.distance_to(here());
+    assert!((went - SPEED * 0.3).abs() < 2.0, "{went}");
+    assert!(event.now().is.telegraphing);
+}
+
+#[test]
+fn one_set_on_her_forgets_the_way_it_had_looked_for_itself() {
+    let row = chaser(|chase| chase.warning_for(3.0).walking_at(60.0), true);
+    let mut street = Street::new();
+    street.put_her(down(190.0));
+    let mut event = made(&mut street, &row);
+    street.step(&mut event, STEP);
+    // A wall comes between them while it warns, and it looks for a short way round and takes it.
+    wall_across(&mut street, 26..27);
+    let corner = here() - Vec2::new(48.0, 0.0);
+    street.chase.round = vec![corner, corner + Vec2::new(0.0, 80.0), street.her.place];
+    street.step(&mut event, 1.5);
+    assert!(event.now().facing.x() < -0.5, "{:?}", event.now().facing);
+    // She goes out of its radius, and then does what sets it on her. Her picture is nowhere near its way, which is
+    // long now: it comes all the same.
+    street.put_her(down(600.0));
+    street.step(&mut event, STEP);
+    assert!(event.now().is.waiting);
+    street.view = SeenGround::around(street.her.place + Vec2::new(900.0, 0.0));
+    let corner = event.now().place - Vec2::new(32.0 * 9.0, 0.0);
+    street.chase.round = vec![corner, corner + Vec2::new(0.0, 80.0), street.her.place];
+    let word = EventWord::NoticeHer {
+        her: street.her.place,
+        notice: Some(0.2),
+        stand: false,
+    };
+    street.tell(&mut event, &word);
+    let from = event.now().place;
+    street.step(&mut event, 2.0);
+    assert!(event.now().phase < EventPhase::Leaving);
+    assert!(event.now().place.x() < from.x() - 100.0);
+}
+
+/// Every step comes to only this share of what was asked, and no line is clear: a body sliding along a wall that stands
+/// between them.
+struct Slides(f64);
+
+impl ports::WayFinder for Slides {
+    fn step(&self, _: &dyn facts::WorldMap, from: Vec2, by: Vec2, _: facts::Mover) -> Vec2 {
+        from + by * self.0
+    }
+    fn clear_line(
+        &self,
+        _: &dyn facts::WorldMap,
+        _: Vec2,
+        _: Vec2,
+        _: facts::Mover,
+        _: &[base::Cell],
+    ) -> bool {
+        false
+    }
+    fn passable_at(&self, _: &dyn facts::WorldMap, _: Vec2, _: facts::Mover) -> bool {
+        unimplemented!("a chaser asks for a step and a clear line alone")
+    }
+    fn move_to(&self, _: &dyn facts::WorldMap, _: Vec2, _: Vec2, _: facts::Mover) -> Vec2 {
+        unimplemented!()
+    }
+    fn walk(
+        &self,
+        _: &dyn facts::WorldMap,
+        _: Vec2,
+        _: &[Vec2],
+        _: f64,
+        _: facts::Mover,
+    ) -> ports::Walked {
+        unimplemented!()
+    }
+    fn is_open_way(&self, _: &dyn facts::WorldMap, _: Vec2, _: Vec2, _: facts::Mover) -> bool {
+        unimplemented!()
+    }
+    fn path(&self, _: &dyn facts::WorldMap, _: &ports::PathAsk) -> Vec<Vec2> {
+        unimplemented!()
+    }
+    fn reaches(
+        &self,
+        _: &dyn facts::WorldMap,
+        _: Vec2,
+        _: Vec2,
+        _: facts::Mover,
+        _: f64,
+        _: &[base::Cell],
+    ) -> bool {
+        unimplemented!()
+    }
+    fn way_out(
+        &self,
+        _: &dyn facts::WorldMap,
+        _: Vec2,
+        _: Vec2,
+        _: f64,
+        _: facts::Mover,
+        _: base::CellRect,
+    ) -> Vec<Vec2> {
+        unimplemented!()
+    }
+    fn trim(&self, _: &dyn facts::WorldMap, _: &[Vec2], _: facts::Mover) -> Vec<Vec2> {
+        unimplemented!()
+    }
+}
+
+static BY_A_SLIVER: Slides = Slides(0.1);
+static BY_HALF: Slides = Slides(0.5);
+
+#[test]
+fn one_that_slides_along_a_wall_by_a_sliver_looks_for_a_way_round() {
+    for (ground, looks) in [(&BY_A_SLIVER, true), (&BY_HALF, false)] {
+        let mut street = Street::new();
+        street.put_her(down(160.0));
+        let mut event = made(&mut street, &sent());
+        let corner = here() - Vec2::new(48.0, 0.0);
+        street.chase.round = vec![corner, corner + Vec2::new(0.0, 40.0), street.her.place];
+        for _ in 0..((LOOKS_ROUND_AFTER + 0.4) / STEP) as u32 {
+            event.mind_her(&street.her);
+            street.around(|around| {
+                around.ways = ground;
+                event.step(around, STEP);
+            });
+        }
+        assert_eq!(event.now().facing.x() < -0.9, looks);
     }
 }
 

@@ -183,6 +183,9 @@ fn where_nothing_goes_round_what_shut_his_way_he_gets_in_from_there() {
         ..Officer::default()
     };
     wall_across(&mut street, 26..27);
+    // The first walk ends at the wall. A walk may count as stopped only where nothing of it was taken, so he is given
+    // a second one.
+    walks_back(&mut street, &mut man, &mut core, 200.0);
     assert!(!walks_back(&mut street, &mut man, &mut core, 200.0));
     assert_eq!(core.phase, EventPhase::Gone);
     assert!(core.place.y() >= 27.0 * 32.0);

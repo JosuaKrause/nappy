@@ -243,3 +243,55 @@ fn nobody_is_out_before_he_is_put_down_and_one_walking_back_is_out_still() {
     let vehicle = now.vehicle.expect("it is one");
     assert_eq!((vehicle.officers_owed, vehicle.officers), (0, vec![man]));
 }
+
+/// The men a vehicle shows it has still to put down.
+fn owes(it: &Investigation) -> u32 {
+    let mut now = EventNow::standing(&van(), on_the_road());
+    now.vehicle = Some(ports::VehicleNow {
+        has_parked: true,
+        officers_owed: 7,
+        lets_out: None,
+        officers: Vec::new(),
+        doors: Vec::new(),
+    });
+    let mut seen = ports::EventSeen::of(&now);
+    it.shows(&mut now, &mut seen);
+    now.vehicle.expect("it is one").officers_owed
+}
+
+#[test]
+fn it_owes_every_man_its_row_lets_out_and_is_not_done_before_each_is_back() {
+    let two = row_of(|d| {
+        d.notice = Some(NoticeSpec::at(150.0));
+        d.hunting = Some(HuntSpec::letting_out(2));
+    });
+    let mut street = Street::new();
+    street.put_her(on_the_road() + Vec2::new(0.0, 100.0));
+    let (mut it, mut core) = waiting(&two, on_the_road());
+    turn(&mut street, &mut it, &mut core);
+    assert_eq!(owes(&it), 2);
+    let men = [1, 0].map(|left| {
+        let man = street.others.stand(EventNow::standing(&van(), here()));
+        street.around(|around| it.begin(&Begin::LettingOut(man), &mut core, None, &mut around.on));
+        turn(&mut street, &mut it, &mut core);
+        assert_eq!(owes(&it), left);
+        man
+    });
+    for (man, is_done) in men.into_iter().zip([false, true]) {
+        street.others.live.get_mut(man).expect("he").phase = EventPhase::Gone;
+        turn(&mut street, &mut it, &mut core);
+        assert_eq!(!core.begun.is_empty(), is_done);
+    }
+}
+
+#[test]
+fn a_car_brought_back_stands_for_her_before_its_first_turn() {
+    let mut street = Street::new();
+    street.put_her(on_the_road() + Vec2::new(0.0, 100.0));
+    let (mut it, mut core) = waiting(&car(), on_the_road());
+    turn(&mut street, &mut it, &mut core);
+    let saved = it.save(&core).expect("its state");
+    let mut again = Investigation::of(&car());
+    street.around(|around| again.restore(&saved, &mut core, &mut around.on));
+    assert!(again.says(AbilityAsk::StandsForHer) && !again.says(AbilityAsk::RunsItsRoute));
+}
