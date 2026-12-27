@@ -258,6 +258,8 @@ struct Held {
     path: usize,
     heap: Option<String>,
     is_door: bool,
+    /// The place in the day's list of gates of the one whose boom this is.
+    gate: Option<i64>,
     /// The ground its body covers: how big a wall in an alley's mouth is, is what shuts the alley.
     ground: ShutGround,
 }
@@ -280,6 +282,7 @@ fn ours(city: &City, plan: &EventPlan) -> Held {
         path: plan.walks().len(),
         heap: (heap != catalogue.body().loops_as()).then(|| heap.to_owned()),
         is_door: plan.is_door(),
+        gate: plan.gate().map(|id| i64::from(id.0)),
         ground: plan.body_ground().clone(),
     }
 }
@@ -325,6 +328,7 @@ fn old(city: &City, of: &Json) -> Held {
         path: list(field(of, "path")).len(),
         heap: heap.as_str().map(str::to_owned),
         is_door: yes(field(of, "is_door")),
+        gate: field(of, "gate").as_i64(),
         ground: standing(city, of).body_ground().clone(),
     }
 }

@@ -2,7 +2,8 @@
 
 use super::*;
 use base::OrderedMap;
-use facts::{AlleyMouth, LaidLessonWalk, LessonMouth};
+use facts::{AlleyMouth, CityFixtures, LaidLessonWalk, LessonMouth};
+use rows::fixture::Fixture;
 
 /// How far the body begins inside its street from the end at `opens_at_a`, and how far its far end lies from there.
 fn from_the_mouth(
@@ -265,4 +266,64 @@ fn lesson(city: &City) -> TutorialRoute {
         },
         city.map(),
     )
+}
+
+#[test]
+fn a_mouth_where_no_whole_pair_has_room_keeps_what_fits() {
+    let city = city();
+    let (x, y, runs_up) = AT_ITS_FIRST_END;
+    let street = city.street(x, y, runs_up);
+    let rect = street.tile_rect();
+    let far_sidewalk = street.section(city.map().lattice()).road_end() as i32;
+    let DayWalk::Escape(mut walk) = city.walk(&walked()) else {
+        unreachable!("the plain walk");
+    };
+    // A route runs the whole of the street's far sidewalk, so nothing may stand there.
+    for column in far_sidewalk..rect.size.x {
+        for row in 0..rect.size.y {
+            walk.tiles.insert(rect.position + Cell::new(column, row));
+        }
+    }
+    let case = Case {
+        walk: Some(DayWalk::Escape(walk)),
+        ..walking_the_lesson(&city)
+    };
+    let middle = city.now().tile_rect_to_world(rect).center();
+    for seed in 0..12 {
+        let sealed = planned(&city, plain_day(), seed, &case, None);
+        let [(_, _, bodies), _] = mouths(&city, &sealed.bodies);
+        assert_eq!(bodies.len(), 1, "seed {seed}: the mouth is left bare");
+        assert!(bodies[0].body_at().x() < middle.x(), "seed {seed}");
+    }
+}
+
+#[test]
+fn the_crash_the_walk_names_does_not_stand_on_a_tree_and_a_drawn_pair_shuts_its_mouth() {
+    let (x, y, runs_up) = AT_ITS_SECOND_END;
+    let naming_the_crash = |city: &City| {
+        let mut laid = lesson(city).found().clone();
+        laid.named_mouths
+            .insert((key(x, y, runs_up), false), "car_accident_seal".to_owned());
+        Case {
+            tutorial: Some(TutorialRoute::laid(laid, city.map())),
+            ..Case::default()
+        }
+    };
+    let bare = city();
+    let sealed = planned(&bare, plain_day(), 0, &naming_the_crash(&bare), None);
+    let [_, (segment, _, crash)] = mouths(&bare, &sealed.bodies);
+    assert_eq!(crash[0].row_id(), "car_accident");
+    // A tree at the curb, on the row of tiles the crash stands on.
+    let row = bare.map().grid().tile_at(crash[0].placed_at()).y;
+    let tile = Cell::new(segment.tile_rect().position.x + 1, row);
+    let at = bare.map().grid().middle_of(tile);
+    let tree = Fixture::new(FixtureKind::StreetTree, at, tile, segment.key(), Vec2::ZERO);
+    let fixtures = CityFixtures::new(&[tree], bare.map().grid());
+    let lined = city_with(|draft| draft.lay_fixtures(fixtures));
+    for seed in 0..6 {
+        let sealed = planned(&lined, plain_day(), seed, &naming_the_crash(&lined), None);
+        let [_, (_, _, bodies)] = mouths(&lined, &sealed.bodies);
+        assert_eq!(bodies.len(), 2, "seed {seed}");
+        assert!(bodies.iter().all(|body| body.row_id() != "car_accident"));
+    }
 }

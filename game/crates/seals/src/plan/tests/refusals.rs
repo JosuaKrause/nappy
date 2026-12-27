@@ -628,3 +628,39 @@ fn an_alleys_mouth_is_shut_clear_of_a_door_that_stands_before_it() {
     }
     assert!(shut > 0 && would_be > 0, "{shut} shut, {would_be} without");
 }
+
+#[test]
+fn nothing_is_sealed_on_a_street_or_an_alley_a_park_grew_over() {
+    let gone: Vec<StreetId> = (0..11).map(|x| key(x, 8, false)).collect();
+    let alleys: Vec<CellRect> = (0..11).map(|x| alley_in(Cell::new(x, 2))).collect();
+    let city = city_with(|draft| {
+        for &street in &gone {
+            let network = draft.laid().street_network();
+            let ground = network.by_key(street).expect("a street").tile_rect();
+            draft.mark_street_absent(street);
+            draft.fill_rect(ground, TileType::Park);
+        }
+        for &lot in &alleys {
+            draft.add_alley(lot);
+            draft.fill_rect(lot, TileType::Park);
+        }
+    });
+    for seed in 0..8 {
+        for spec in [
+            DaySpec::for_day(plain_day(), DAY_LENGTH_SECONDS),
+            the_escape(),
+        ] {
+            let sealed = planned_on(&city, &spec, true, seed, &Case::default(), None);
+            assert!(!sealed.bodies.is_empty());
+            for body in &sealed.bodies {
+                let tile = city.map().grid().tile_at(body.body_at());
+                assert_ne!(
+                    city.now().tile_at(tile),
+                    TileType::Park,
+                    "seed {seed}: {} in the park",
+                    body.row_id()
+                );
+            }
+        }
+    }
+}

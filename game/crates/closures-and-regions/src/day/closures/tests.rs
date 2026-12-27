@@ -8,6 +8,7 @@ use base::{CellRect, TileType};
 use facts::{CityFixtures, DawnWishes, FoundCorridor, RouteTree};
 use rows::DaySpec;
 use rows::fixture::Fixture;
+use rows::resistance_steps::{TargetKind, narrow_target_on};
 
 struct Dawn {
     spec: DaySpec,
@@ -461,4 +462,98 @@ fn a_fenced_parks_ground_is_no_way_to_anything() {
         today: &today,
     };
     assert!(!invariant_holds(fenced, &grid, &areas, &shut, &[]));
+}
+
+/// Houses over every street beyond `(4, 5)` but the one past it: closing the street before that one, `CUT`, is all that
+/// stands between her door and `BEYOND`, and the rest of the city is as near as before.
+const CUT: (i32, i32, bool) = (3, 5, false);
+const BEYOND: (i32, i32, bool) = (4, 5, false);
+
+/// The drawn city with `BEYOND` a dead end, and `more` besides.
+fn city_with_a_dead_end(more: impl FnOnce(&mut facts::CityDraft)) -> City {
+    city_with(&PARKS, |draft| {
+        for street in [
+            key(4, 4, true),
+            key(4, 5, true),
+            key(5, 5, false),
+            key(5, 4, true),
+            key(5, 5, true),
+        ] {
+            let network = draft.laid().street_network();
+            let rect = network.by_key(street).expect("a street").tile_rect();
+            draft.fill_rect(rect, TileType::Building);
+        }
+        more(draft);
+    })
+}
+
+/// Over some seeds, the streets a day closes of the two left to close: the one the dead end lies behind, and one far
+/// off.
+fn closed_of_two(city: &City, day: i64, region: RegionPlan) -> Vec<Vec<StreetId>> {
+    let cut = key(CUT.0, CUT.1, CUT.2);
+    let far = key(9, 9, false);
+    let mut dawn = dawn(city, day);
+    dawn.tree = tree_along(city, &[]);
+    dawn.region = region;
+    for segment in city.map.street_network().segments() {
+        if segment.key() != cut && segment.key() != far {
+            dawn.fires.kept_open.insert(segment.key());
+        }
+    }
+    (0..30)
+        .map(|seed| streets_of(&dawn.closes(city, seed).0))
+        .collect()
+}
+
+/// The day whose task is at a place of `kind`.
+fn day_of(kind: TargetKind) -> i64 {
+    (1..=RUN_LENGTH_DAYS)
+        .find(|&day| narrow_target_on(day).is_some_and(|step| step.target_kind == kind))
+        .expect("a task is there on some day")
+}
+
+/// A day that closes a street and has no such place.
+fn day_without_a_task(city: &City) -> i64 {
+    (day_closing(city, 1)..=RUN_LENGTH_DAYS)
+        .find(|&day| {
+            counts::count_on(day, city.map.city_seed()) > 0 && narrow_target_on(day).is_none()
+        })
+        .expect("a day closes a street and has no task at one place")
+}
+
+/// On the day of the task the street before it never closes, on another day it does.
+fn assert_stays_in_reach(city: &City, day: i64, region: impl Fn() -> RegionPlan) {
+    let cut = key(CUT.0, CUT.1, CUT.2);
+    assert!(counts::count_on(day, city.map.city_seed()) > 0);
+    let closed = closed_of_two(city, day, region());
+    assert!(
+        closed.iter().all(|streets| !streets.contains(&cut)),
+        "day {day}: the task is cut off"
+    );
+    assert!(closed.iter().any(|streets| !streets.is_empty()));
+    let closed = closed_of_two(city, day_without_a_task(city), region());
+    assert!(closed.iter().any(|streets| streets.contains(&cut)));
+}
+
+#[test]
+fn the_power_stations_front_door_is_never_closed_off_on_the_day_she_is_sent_there() {
+    let beyond = key(BEYOND.0, BEYOND.1, BEYOND.2);
+    let city = city_with_a_dead_end(|draft| {
+        let network = draft.laid().street_network();
+        let rect = network.by_key(beyond).expect("a street").tile_rect();
+        let door = CellRect::new(rect.position.x + rect.size.x / 2 - 1, rect.position.y, 2, 1);
+        draft.record_power_station(CellRect::new(0, 0, 2, 1), beyond, door);
+    });
+    assert_stays_in_reach(&city, day_of(TargetKind::StationDoor), RegionPlan::new);
+}
+
+#[test]
+fn the_door_of_a_region_she_is_sent_to_is_never_closed_off_on_that_day() {
+    let city = city_with_a_dead_end(|_| {});
+    let region = || {
+        let mut region = RegionPlan::new();
+        region.add_door(city.street(BEYOND.0, BEYOND.1, false));
+        region
+    };
+    assert_stays_in_reach(&city, day_of(TargetKind::Door), region);
 }

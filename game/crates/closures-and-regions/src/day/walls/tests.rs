@@ -75,6 +75,10 @@ fn a_door_is_a_hut_on_each_sidewalk_and_a_gate_that_holds_cars_off_the_main_road
             let ground = city.now().tile_at(tile);
             let is_the_road = body.row_id() == GATE_ROW;
             assert_eq!(ground == TileType::Road, is_the_road, "{ground:?}");
+            // The boom is drawn up and let down by its own door's gate: with none it reads as down and stays across
+            // the road while the cars drive through.
+            let boom_of = body.gate().map(|id| plan.gates().gate(id).ground_point());
+            assert_eq!(boom_of, is_the_road.then(|| gate.ground_point()));
         }
     }
 }
@@ -203,6 +207,58 @@ fn assert_shuts_the_alley(city: &City, lot: CellRect, body: &EventPlan) {
             "a way past the wall in {lot:?} at {at}"
         );
         at += 4.0;
+    }
+}
+
+/// Whether an alley running across the block above the split is walled, where the street at its western mouth is gone
+/// but for the one junction at its upper end (`at_a`) or its lower, and the street at its eastern one lies in the
+/// region `eastern`.
+fn walled_beside_a_gone_street(at_a: bool, eastern: i64) -> bool {
+    let block = Cell::new(4, SPLIT - 1);
+    let rect = crate::drawn::lattice().block_rect(block);
+    let across = CellRect::new(rect.position.x, rect.position.y + 2, rect.size.x, 2);
+    let gone = key(4, SPLIT - 1, true);
+    let city = city_with(&[], |draft| {
+        draft.fill_rect(across, TileType::Alley);
+        draft.add_alley(across);
+        // A street between two regions is in the region of the end its wall does not stand at.
+        let mut ends = OrderedMap::new();
+        ends.insert(key(5, SPLIT - 1, true), eastern == 1);
+        draft.record_wall_ends(&ends);
+        let segment = draft
+            .laid()
+            .street_network()
+            .by_key(gone)
+            .expect("a street");
+        let ground = segment.tile_rect();
+        draft.mark_street_absent(gone);
+        draft.fill_rect(ground, TileType::Building);
+        let row = if at_a {
+            ground.position.y
+        } else {
+            ground.end().y - 1
+        };
+        draft.set_tile(
+            Cell::new(ground.position.x + ground.size.x / 2, row),
+            TileType::Sidewalk,
+        );
+    });
+    let plan = planned(&city, &[], walled_day());
+    plan.walled_alleys() == [across]
+}
+
+#[test]
+fn an_alley_beside_a_street_that_is_gone_is_walled_by_the_region_of_the_junction_it_still_reaches()
+{
+    // The junction above the split is region 0, the one below it region 1.
+    for (at_a, region) in [(true, 0), (false, 1)] {
+        for eastern in [0, 1] {
+            assert_eq!(
+                walled_beside_a_gone_street(at_a, eastern),
+                region != eastern,
+                "out at region {region}, the other mouth at {eastern}"
+            );
+        }
     }
 }
 
