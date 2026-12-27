@@ -17,7 +17,7 @@ use paint::card::{
     READS,
 };
 use ports::{Key, ScreenInput};
-use shell::{Game, Lent, Setup, SheetFile, Start};
+use shell::{Asks, Game, Lent, Setup, SheetFile, Start};
 
 const SHEET: SheetId = SheetId(0);
 /// Px of the presented layout in one step.
@@ -297,8 +297,13 @@ fn main() {
         };
         let address = word(&start.query, "sheet").unwrap_or("none").to_owned();
         let files = vec![SheetFile { address }];
-        let build = "one box".to_owned();
-        let setup = Setup::new(Box::new(game), files, build, start.has_touch);
-        setup.with_figures(true)
+        let asks = Asks {
+            files,
+            build: "one box".to_owned(),
+            has_touch: start.has_touch,
+            most_px: None,
+            shows_figures: true,
+        };
+        Setup::new(Box::new(game), asks)
     });
 }

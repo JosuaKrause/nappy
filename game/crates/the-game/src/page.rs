@@ -10,7 +10,7 @@ use paint::{Letter, Letters, SheetId};
 use painter::Painter;
 use ports::{ScreenFit, ScreenInput};
 use rows::RunConfig;
-use shell::{Lent, STEPS_A_SECOND, Setup, SheetFile, Start};
+use shell::{Asks, Lent, STEPS_A_SECOND, Setup, SheetFile, Start};
 use std::rc::Rc;
 
 /// What the page fetches before there is a game: the table of the pictures. `index.html` asks for it ahead.
@@ -87,8 +87,14 @@ impl Page {
         FIRST_SHEETS.map(address_of).to_vec()
     }
 
-    /// Reads the table and tells the page where its sheets are.
+    /// The game and what it asks of the browser's page.
     pub fn setup(start: &Start) -> Setup {
+        let (page, asks) = Self::of(start);
+        Setup::new(Box::new(page), asks)
+    }
+
+    /// Reads the table and the words of the address.
+    fn of(start: &Start) -> (Self, Asks) {
         let [table] = &start.texts[..] else {
             panic!("the page hands over the file it was asked for");
         };
@@ -128,9 +134,14 @@ impl Page {
             work: CardWork::default(),
         };
         let build = option_env!("NAPPY_BUILD").unwrap_or("a build of its own");
-        Setup::new(Box::new(page), files, build.to_owned(), has_touch)
-            .with_at_most_px(most_px)
-            .with_figures(true)
+        let asks = Asks {
+            files,
+            build: build.to_owned(),
+            has_touch,
+            most_px,
+            shows_figures: true,
+        };
+        (page, asks)
     }
 
     /// Whether a street needs this sheet, whoever walks it.

@@ -69,13 +69,15 @@
   // A server keeps the files of one version. A page out of the browser's cache, or one left open while a new version was
   // put there, still names the old ones, so it asks the server for itself past the cache: at its start, when it is looked
   // at again, and when the game was refused a file. While nobody walks yet the newer one takes its place at once, but
-  // only once for each: a server that goes on handing out the old page is not asked for ever. Later the player is told.
+  // only once for each: a server that hands out the old page and the new one by turns, as one does whose machines do not
+  // all have the new one yet, would have it load for ever. Later, and from the second time on, the player is told.
   const newer = document.getElementById("newer");
   newer.firstElementChild.addEventListener("click", (event) => { event.preventDefault(); location.reload(); });
   const isTheFirstTime = (page) => {
     try {
-      if (sessionStorage.getItem("nappy-rust-newer") === page) return false;
-      sessionStorage.setItem("nappy-rust-newer", page);
+      const loadedFor = JSON.parse(sessionStorage.getItem("nappy-rust-newer") ?? "[]");
+      if (loadedFor.includes(page)) return false;
+      sessionStorage.setItem("nappy-rust-newer", JSON.stringify([...loadedFor, page]));
       return true;
     } catch { return false; }
   };

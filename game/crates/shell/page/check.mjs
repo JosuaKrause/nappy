@@ -49,14 +49,20 @@ const wide = (() => {
 const KINDS = { html: 'text/html', js: 'text/javascript', wasm: 'application/wasm' };
 const fetched = {};
 // What the server takes and never answers, and another version of the page it has instead of the one the browser holds:
-// for the page's own question alone, or for a visit as well.
+// for the page's own question alone, for a visit as well, or by turns: `turns` says for each request in order whether it is
+// the newer one's, and goes round.
 let isSilentOn = '', newer = null;
+const isNewerHere = (request) => {
+  if (!newer) return false;
+  if (newer.turns) return newer.turns[newer.asked++ % newer.turns.length];
+  return newer.isVisited || request.headers['sec-fetch-dest'] !== 'document';
+};
 const NAMES = '<script type="application/json" id="names">';
 const server = createServer(async (request, answer) => {
   const name = new URL(request.url, 'http://x').pathname.slice(1) || 'index.html';
   fetched[name] = (fetched[name] ?? 0) + 1;
   if (name === 'never.png' || name === isSilentOn) return;
-  if (name === 'index.html' && newer && (newer.isVisited || request.headers['sec-fetch-dest'] !== 'document')) {
+  if (name === 'index.html' && isNewerHere(request)) {
     const text = await readFile(join(page, name), 'utf8');
     return answer.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' }).end(text.replace(`${NAMES}{}`, `${NAMES}{"index.html":"newer"}`));
   }
@@ -377,6 +383,14 @@ const cases = [
     await wait(1000);
     // The first visit and its question, and the second's.
     holds('a page that is still loading is loaded anew by itself, once', fetched['index.html'] - before === 4, fetched['index.html'] - before);
+    // A server that hands out the two in pairs, so that each visit is told of the other one: once for each of them.
+    newer = { turns: [false, true, true, false], asked: 0 };
+    await ask('sessionStorage.clear()');
+    const from = fetched['index.html'];
+    await send('Page.navigate', { url: `${at}?sheet=never.png` });
+    await until(link, 'the line about the other page', 15000);
+    await wait(1500);
+    holds('of two pages handed out by turns each is loaded for once, and then the line is there', fetched['index.html'] - from === 6 && (await ask(link)), fetched['index.html'] - from);
     newer = null;
   },
   async function a_program_nobody_answers_for() {
