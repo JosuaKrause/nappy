@@ -5,7 +5,7 @@ seam	function	asked in	asked with	answers	in the old game
 0	bodies_on	Hints	stretch:rect	list(event)	`EventManager.bodies_on()`
 0	loudest_at	Hints	event:event at:place	a_second:number	`EventInstance.loudest_at()`
 0	mean_at	Hints	event:event at:place	a_second:number	no function: `FarSidewalk.pass_net_beside()` multiplies each `loudest_at()` it asks by `mean_over_its_beat()`. That product, noted there beside the other
-0	landed	-	-	-	the events alone ask it (`EncounterWatch`)
+0	landed	-	-	-	`DayDirector._landed_by_group()` asks it of every live event in the step in which the baby cries, to name what ended the day, and the events ask it themselves. Left out: the events' answer says nothing more, and the cause is in the day's end (`day_ended` of `told`)
 0	stance	Hints	event:event	maybe(list(middle:place axis:place reach:number))	`EventInstance.standing_pieces()`, noted where `EventInstance.holds_off()` asks it for `TurnBackWatcher`: `center()`, `axis()` and `ground_shape().reach()` of each, nothing where there is no piece
 0	ends_her_day_at	-	-	-	the events alone ask it (`EventManager.check_hard_fails()`)
 0	closes_on	Observers	event:event her:place	yes	`EventInstance.closes_on()`, which the run log asks
@@ -24,15 +24,15 @@ seam	function	asked in	asked with	answers	in the old game
 1	trim	Resistance Events	route:list(place) mover:mover	list(place)	`Navigator.trim()`
 1	keeps_whole	Events	route:list(place) mover:mover	yes	`Navigator.keeps_whole()`
 1	keep_fresh	Events	mover:mover her:place from:place	nothing	`ChaseWay.keep_fresh()`; its mover is `_mover`
-1	tiles_from	Events	mover:mover from:place	maybe(tiles:number)	`ChaseWay.tiles_from()`, nothing for -1 and -2
+1	tiles_from	Events	mover:mover from:place	maybe(tiles:number)	`ChaseWay.tiles_from()`, nothing for -1 and -2; its mover is `_mover`
 1	tiles_straight_from	Events	from:place	tiles:number	`ChaseWay.tiles_straight_from()`, 0 for -2
-1	way_from	Events	mover:mover from:place	list(place)	`ChaseWay.way_from()`
-1	toward	Events	mover:mover from:place her:place straight:place	place	`ChaseWay.toward()`
-1	allows	Resistance TaskDone Events	rules:list(number) her:place drawing:rect mover:maybe(mover) in_sight:yes at:place	yes	`SpawnSiting.allows()`, a list of its one rule; `allows_every()`; `still_stands()`, whose rules are 3 0 4 6. The rules by their number in `SpawnSiting.Rule`
-1	is_open_where_legal	Resistance TaskDone	her:place drawing:rect mover:maybe(mover) in_sight:yes tile:cell	yes	`SpawnSiting.is_open_where_legal()`
-1	comes_to_her	Events	her:place drawing:rect mover:maybe(mover) in_sight:yes at:place way:place	yes	`SpawnSiting.comes_to_her()`
-1	start_out_of_sight	Resistance TaskDone Events	her:place drawing:rect mover:maybe(mover) in_sight:yes bearings:list(place) may_walk_round:yes	maybe(at:place clear:yes beside:yes across:yes)	`SpawnSiting.start_out_of_sight()`, nothing where `at` of its `Start` is `Vector2.INF`
-1	across_the_street	Resistance TaskDone	her:place drawing:rect mover:maybe(mover) in_sight:yes	place	`SpawnSiting.across_the_street()`, infinite twice for none
+1	way_from	Events	mover:mover from:place	list(place)	`ChaseWay.way_from()`; its mover is `_mover`
+1	toward	Events	mover:mover from:place her:place straight:place	place	`ChaseWay.toward()`; its mover is `_mover`, not `_sight`
+1	allows	Resistance TaskDone Events	rules:list(number) her:place drawing:rect mover:maybe(mover) in_sight:yes at:place	yes	`SpawnSiting.allows()`, a list of its one rule; `allows_every()`; `still_stands()`, whose rules are 3 0 4 6. The rules by their number in `SpawnSiting.Rule`. What none of the rules asked reads is written as 0, `mover` as nothing: `her` is read by 3 6 7 8, `drawing` by 3 5 6 8, `mover` by 2 7 8, `in_sight` by none
+1	is_open_where_legal	Resistance TaskDone	her:place drawing:rect mover:maybe(mover) in_sight:yes tile:cell	yes	`SpawnSiting.is_open_where_legal()`. `her`, `drawing` and `in_sight` are written as 0: it reads none of them
+1	comes_to_her	Events	her:place drawing:rect mover:maybe(mover) in_sight:yes at:place way:place	yes	`SpawnSiting.comes_to_her()`. `in_sight` is written as 0: no old `Ask` has it
+1	start_out_of_sight	Resistance TaskDone Events	her:place drawing:rect mover:maybe(mover) in_sight:yes bearings:list(place) may_walk_round:yes	maybe(at:place clear:yes beside:yes across:yes)	`SpawnSiting.start_out_of_sight()`, nothing where `at` of its `Start` is `Vector2.INF`. `in_sight` is written as 0: no old `Ask` has it
+1	across_the_street	Resistance TaskDone	her:place drawing:rect mover:maybe(mover) in_sight:yes	place	`SpawnSiting.across_the_street()`, infinite twice for none. `in_sight` is written as 0: no old `Ask` has it
 1	just_out_of_sight	Events	drawing:rect her:place way:place	place	`SpawnSiting.just_out_of_sight()`, which `PendingWarning` asks
 2	walker_near	Events	at:place reach:number inside:rect	maybe(place)	`Crowd.walker_near()`. Which walker it is is left out, since the old answer does not say
 2	walker_still_near	Events	at:place reach:number	maybe(place)	`Crowd.walker_still_near()`, the same

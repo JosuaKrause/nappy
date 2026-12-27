@@ -11,7 +11,8 @@ pub(crate) enum InAStep {
     Always,
     /// In all but the walk's last.
     ButTheLast,
-    /// In all but one in which the day is over: whatever ends it stops the parts behind.
+    /// In all but the walk's last, and in that one too unless the day is over in it: whatever ends the day stops the
+    /// parts behind. A day that is called over in an earlier step excuses nothing.
     WhileTheDayRuns,
     /// In one in which the day is over.
     WhereTheDayIsOver,
@@ -165,7 +166,8 @@ pub(crate) struct Says {
     /// The day is over at its end, as both say.
     pub is_over: bool,
     /// She is held, led or hidden and was not in the step before, or the mark over her is higher than it was, as one of
-    /// them says.
+    /// them says; or neither says how she is, so that nothing says she was not. Never in the first step, before which
+    /// nothing is.
     pub she_is_held: bool,
     /// An event is live, or one of them does not say.
     pub has_an_event: bool,
@@ -178,11 +180,8 @@ impl Says {
         let both = [&now.0, &now.1];
         let came_up = |step: &Step, before: &Step| {
             let of = |step, name| said(step, "her", name);
-            let (Some(hold), Some(held)) = (of(step, "hold"), of(before, "hold")) else {
-                return false;
-            };
-            let (hold, held) = (hold as u8, held as u8);
-            hold & !held != 0 || of(step, "alert") > of(before, "alert")
+            let (hold, held) = (of(step, "hold")? as u8, of(before, "hold")? as u8);
+            Some(hold & !held != 0 || of(step, "alert") > of(before, "alert"))
         };
         Self {
             is_day_one: day == 1,
@@ -190,8 +189,10 @@ impl Says {
             is_over: both
                 .iter()
                 .all(|step| said(step, "day", "phase") == Some(f64::from(over))),
-            she_is_held: before
-                .is_some_and(|before| came_up(&now.0, &before.0) || came_up(&now.1, &before.1)),
+            she_is_held: before.is_some_and(|before| {
+                let came = [came_up(&now.0, &before.0), came_up(&now.1, &before.1)];
+                came.contains(&Some(true)) || came == [None, None]
+            }),
             has_an_event: both.iter().any(|step| {
                 let events: &Filled = &step.groups[place_of("events")];
                 events.kept == Kept::Unsaid || events.things > 0
@@ -220,7 +221,7 @@ impl Owed {
         match self.in_a_step {
             InAStep::Always => true,
             InAStep::ButTheLast => !says.is_the_last,
-            InAStep::WhileTheDayRuns => !says.is_over,
+            InAStep::WhileTheDayRuns => !(says.is_over && says.is_the_last),
             InAStep::WhereTheDayIsOver => says.is_over,
             InAStep::WhereSheIsHeld => says.she_is_held,
             InAStep::AfterDayOne => !says.is_day_one,

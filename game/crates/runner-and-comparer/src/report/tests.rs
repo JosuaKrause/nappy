@@ -176,6 +176,64 @@ fn what_only_one_game_asked_is_named() {
     );
 }
 
+/// The answer covers what both asked. What one alone asked is named under it, seam by seam, and a seam with more of
+/// that than of what both asked is for a person to read. Both ask one question there in every step of the toy's.
+#[test]
+fn the_answer_names_what_one_game_alone_asked_at_each_seam() {
+    // So many more in the first step, at what is in view, and one more at the way-finder.
+    let asking = |more: u32| {
+        move |step: u32, said: &mut Said| {
+            if step == 1 {
+                for which in 0..more {
+                    let mut one = Answer::of("share_seen", &[1.0]);
+                    one.which = 100 + which;
+                    said.answers().push(one);
+                }
+                said.answers()
+                    .push(Answer::of("tiles_straight_from", &[1.0]));
+            }
+        }
+    };
+    let in_view = |alone: u32| {
+        format!(
+            "\n  Not in that answer, at what is in view: questions asked by one game alone {alone}, by both 12."
+        )
+    };
+    let proves_little = " So it proves little there: a person reads them before a part is called the old game's equal.";
+    let way_finder = "\n  Not in that answer, at the way-finder: questions asked by one game alone 1, by both 12.\n";
+    for (more, tail) in [(12, "\n".to_string()), (13, format!("{proves_little}\n"))] {
+        let same = told(vec![], "", asking(more));
+        assert!(same.starts_with("The same in all 12 steps.\n"), "{same}");
+        assert_says(&same, &[way_finder, &(in_view(more) + &tail)]);
+    }
+    // Both games' own count, each alone.
+    let one = recorded(Toy::new(SMALL).changed_by(asking(7)), STEPS, vec![]);
+    let two = recorded(Toy::new(SMALL).changed_by(asking(0)), STEPS, vec![]);
+    let groups = || (0..GROUPS.len()).collect::<Vec<_>>();
+    for (left, right) in [(&one, &two), (&two, &one)] {
+        assert_says(&of_two(left, right, groups()), &[&in_view(7)]);
+    }
+    // Under "not proven" too, and not under a difference.
+    let cut = |more| {
+        recorded(
+            Toy::new(SMALL).changed_by(asking(more)).ends_at(9),
+            STEPS,
+            vec![],
+        )
+    };
+    let cut = of_two(&cut(13), &cut(0), groups());
+    assert!(cut.starts_with("Not proven: "), "{cut}");
+    let of_nine = "at what is in view: questions asked by one game alone 13, by both 9.";
+    assert_says(&cut, &[of_nine]);
+    let differs = told(vec![], "", |step, said| {
+        asking(13)(step, said);
+        if step == 9 {
+            said.of("walkers")[0][0] = F32(9.0);
+        }
+    });
+    assert!(!differs.contains("Not in that answer"), "{differs}");
+}
+
 #[test]
 fn what_was_left_out_or_given_is_said_too() {
     let mut old = recorded(Toy::new(SMALL), STEPS, vec![]);

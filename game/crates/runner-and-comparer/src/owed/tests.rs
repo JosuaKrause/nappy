@@ -63,6 +63,26 @@ fn she_comes_to_be_held_where_a_hold_or_the_mark_over_her_comes_up_in_either_gam
     assert!(!says(twice(of(1, 2)), None).she_is_held);
 }
 
+/// A comparison that leaves her out is no proof that nobody held her: what nobody knows excuses nothing.
+#[test]
+fn where_neither_says_how_she_is_nothing_says_that_she_was_not_held() {
+    let quiet = a_step(5, 0, 0, 0, 1);
+    let mut unsaid = quiet.clone();
+    unsaid.groups[place_of("her")].kept = Kept::Unsaid;
+    let held = |now, before| says(now, Some(before)).she_is_held;
+    assert!(held(twice(unsaid.clone()), twice(unsaid.clone())));
+    assert!(held(twice(unsaid.clone()), twice(quiet.clone())));
+    assert!(held(twice(quiet.clone()), twice(unsaid.clone())));
+    // Where one of the two says, it decides.
+    for now in [
+        (quiet.clone(), unsaid.clone()),
+        (unsaid.clone(), quiet.clone()),
+    ] {
+        assert!(!held(now.clone(), now));
+    }
+    assert!(!says(twice(unsaid), None).she_is_held, "the first step");
+}
+
 #[test]
 fn a_day_is_over_where_both_say_so_and_an_event_is_live_where_one_does() {
     let of = |phase, events| a_step(5, 0, 0, phase, events);
@@ -121,6 +141,19 @@ fn what_is_owed_hangs_on_what_the_step_says() {
         let always = ["the live events", "what is in view"].contains(&seam.name);
         assert_eq!(seam.is_owed_in(quiet), always, "{}", seam.name);
         assert!(!seam.is_owed_in(at_the_end), "{}", seam.name);
+        // Over in an earlier step, or the last step of a day that still runs.
+        for half in [
+            Says {
+                is_over: true,
+                ..quiet
+            },
+            Says {
+                is_the_last: true,
+                ..quiet
+            },
+        ] {
+            assert_eq!(seam.is_owed_in(half), always, "{}", seam.name);
+        }
         for day_one in [true, false] {
             let with = seam.is_owed_in_a_walk(day_one, true);
             assert_eq!(with, always || seam.name == "the way-finder");

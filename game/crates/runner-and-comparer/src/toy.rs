@@ -78,6 +78,7 @@ impl Answer {
             "bodies_on" | "share_seen" => vec![8.0; 4],
             "stands_at" | "seen_from" | "give_up_the_walker" => vec![8.0],
             "may_take" => vec![8.0, 1.0, 8.0, 8.0],
+            "holding" => vec![8.0; 3],
             "is_open_way" => vec![8.0; 6],
             other => panic!("the tests ask no {other:?} yet"),
         };

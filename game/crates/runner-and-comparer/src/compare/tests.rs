@@ -947,6 +947,68 @@ fn a_group_that_one_leaves_empty_is_a_difference() {
     });
 }
 
+/// What both may leave empty, neither may leave empty alone.
+#[test]
+fn what_may_be_empty_in_both_is_a_difference_in_one_alone() {
+    for name in [
+        "given",
+        "orders to her",
+        "cars",
+        "events",
+        "warnings",
+        "ground written",
+        "told",
+    ] {
+        let without = move |step: u32, said: &mut Said| {
+            if step == 5 {
+                said.of(name).clear();
+            }
+        };
+        both_ways(without, |report, _| {
+            let first = report.first.as_ref().expect("one has nothing there");
+            assert_eq!((first.step, first.group), (5, place_of(name)), "{report}");
+        });
+    }
+}
+
+/// Also at a seam that may be silent in the whole walk. None of the generator's checks is written down, so nobody can
+/// ask there.
+#[test]
+fn a_seam_that_may_be_silent_is_not_proven_where_one_game_alone_asks() {
+    let each: [(usize, &str, &[f64]); 3] = [
+        (2, "stands_at", &[1.0, 2.0]),
+        (5, "holding", &[0.0]),
+        (6, "may_take", &[1.0]),
+    ];
+    for (seam, asked, answer) in each {
+        let asks = move |step: u32, said: &mut Said| {
+            if step == 5 {
+                said.answers().push(Answer::of(asked, answer));
+            }
+        };
+        both_ways(asks, |report, _| {
+            let steps = from(5, 1);
+            assert_eq!(report.lacks(), [Lack::NothingShared { seam, steps }]);
+        });
+    }
+}
+
+/// Two games that number the day's phases wrongly in the same way, the walk home taken for its end, have not proven the
+/// walk home by saying nothing of it.
+#[test]
+fn a_day_that_is_called_over_before_its_end_excuses_nothing() {
+    let early = |step: u32, said: &mut Said| {
+        if step >= 2 {
+            said.of("day")[0][0] = U8(2);
+            said.answers().clear();
+        }
+    };
+    // The walk's last step is the one in which the day may end.
+    let steps = from(2, STEPS - 2);
+    let wanted = [0, 3].map(|seam| Lack::ASeamIn { seam, steps });
+    assert_eq!(lacks_of(&goes_on, early), wanted);
+}
+
 /// In the first step nothing has moved, so both ask alike there. One that asks nothing from the second on, or in other
 /// words than the other, has proven a single step.
 #[test]

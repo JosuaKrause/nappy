@@ -22,6 +22,9 @@ impl fmt::Display for Report {
             )?,
             Verdict::Differs => {}
         }
+        if self.verdict() != Verdict::Differs {
+            self.tell_what_the_answer_leaves_out(to)?;
+        }
         if let Some(first) = &self.first {
             self.tell_first(first, to)?;
         }
@@ -54,6 +57,32 @@ impl Report {
     fn is_within_bounds(&self) -> bool {
         let mut gaps = self.tallies.iter().flat_map(|tally| &tally.gaps);
         gaps.any(|gap| gap.values > 0)
+    }
+
+    /// Under an answer that names no difference: for each seam, how many questions one game alone asked, which that answer
+    /// says nothing of.
+    fn tell_what_the_answer_leaves_out(&self, to: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for tally in &self.tallies {
+            for (asked, seam) in tally.seams.iter().zip(&SEAMS) {
+                let alone = asked.only_left + asked.only_right;
+                if alone == 0 {
+                    continue;
+                }
+                write!(
+                    to,
+                    "  Not in that answer, at {}: questions asked by one game alone {alone}, by both {}.",
+                    seam.name, asked.both
+                )?;
+                if alone > asked.both {
+                    write!(
+                        to,
+                        " So it proves little there: a person reads them before a part is called the old game's equal."
+                    )?;
+                }
+                writeln!(to)?;
+            }
+        }
+        Ok(())
     }
 
     /// What keeps the two from being the same though nothing differs. It is told beside a difference too.

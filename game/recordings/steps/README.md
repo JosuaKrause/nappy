@@ -120,6 +120,11 @@ games are built differently and will ask differently from the first step on, so 
 every step, and one more hides nothing that goes wrong later. But **in each step in which a seam is asked at all, both
 have to have asked one question there**, or the two walks are not proven to be the same.
 
+**One shared question is enough for a seam in a step, so "the same" says little of a seam where one game mostly asks
+alone.** Under an answer that names no difference, each seam at which one game asked alone is named with how many
+questions that was and how many both asked. **A seam with more of the first than of the second proves little, and a
+person reads what was asked alone there before a part is called the old game's equal.**
+
 ### Which questions are written down
 
 **`answers.tsv` has a line for every function of the seven seams** (the traits of `ports`' table), and both games go by it.
@@ -131,6 +136,22 @@ stopped, and a whole step with one is refused. The file is a copy of the one in 
 
 **What is asked and answered is spelled in numbers, one after the other in the order of the column**; `nothing` is none.
 What a question hangs on and does not name (the city of now, the plans a place is judged among) is left out by both.
+
+**A part of a question that the old game does not fill or does not read is written as 0 by both games**, a `mover` as
+`nothing`. The old game builds its `SpawnSiting.Ask` with what the rules at hand read and no more, and the new game's
+`ports::StartAsk` has every part, so a value in such a part would make two questions of one. So at `allows` and
+`is_open_where_legal`:
+
+| Part | At `allows`, written where one of these rules is asked (by number), else 0 | At `is_open_where_legal` |
+|---|---|---|
+| `her` | 3, 6, 7, 8 | 0 |
+| `drawing` | 3, 5, 6, 8 | 0 |
+| `mover` | 2, 7, 8 | written |
+| `in_sight` | none | 0 |
+
+Rules asked in one question (`allows_every()`, `still_stands()`) read a part where one of them does. **`in_sight` is 0
+in every question**, also at `comes_to_her`, `start_out_of_sight` and `across_the_street`: no `Ask` of the old game has
+it.
 
 | Kind | Numbers | Which |
 |---|---|---|
@@ -219,6 +240,9 @@ live, by what `her` and `day` say. `owed.rs` has the same list, and a test holds
 
 Every other group has something in every step.
 
+A hold and the mark over her are read from `her`. A game that says `her` decides whether one came up; where neither
+file says `her`, nothing says that none did, and an order is asked for in every step after the first.
+
 The seams are those of the table in `ports`, 0 to 6 from the top:
 
 | Seam | Where nobody may ask |
@@ -232,8 +256,8 @@ The seams are those of the table in `ports`, 0 to 6 from the top:
 | may it go on this way | in all steps: no event comes to a corner |
 
 The posters ask for the live events in every step and the count of encounters for the picture, so those two are never
-silent while the day runs. A step in which the day ends is one whose `day` has the phase 2: what ends it stops the parts
-behind.
+silent while the day runs. The step in which the day ends is the walk's last, where `day` has the phase 2 in both games:
+what ends the day stops the parts behind. A phase 2 in an earlier step excuses no seam.
 
 ## Comparing two walks
 
@@ -297,9 +321,8 @@ fixed step, and hears its signals already. What this form asks beyond that:
   head is written and they are copied behind it, piece by piece through the sum. A recording that quits early on purpose
   is handed the number of the whole one and writes that.
 - **`answers`** go by `answers.tsv` and "Which questions are written down" above. They need one variable that says who is
-  stepping, the part and the walker, the car or the event, and one count for each seam. `SpawnSiting.Ask` does not say
-  whether the thing may start in her sight, which is `in_sight`: `ask_in_sight()` notes a yes on the `Ask` it makes
-  (`set_meta()`), and `ask()`, which calls it, a no after. A question's print is two short sums.
+  stepping, the part and the walker, the car or the event, and one count for each seam. A question's print is two short
+  sums.
 - **Which steps are whole** comes from outside, as `moments/` takes its settings (`FROM-TO`), so that the first
   difference can be asked for again. It may quit after the last of them: it writes its end then, and the comparison
   finds the difference it was made for, or says that the rest of the walk is not proven.
@@ -344,8 +367,8 @@ fixed step, and hears its signals already. What this form asks beyond that:
 **What ran in Godot 4.7.2:** the counting of draws, against five seeds and 1,000 draws each; the bytes of
 `encode_float()` and its like; `hash()` of a text and of the lists above; who is still called in a step in which the
 tree is paused; and the questions of five days, noted by functions put in front of the old ones. Three hard ones came out
-as the table says: `walk`, which leaves the list it was handed shorter; `start_out_of_sight`, whose `in_sight` the `Ask`
-had to be told; and `offer_on`, which is `nothing` or a plan with an empty list of walks. A test of the crate holds the
+as the table says, `in_sight` apart: `walk`, which leaves the list it was handed shorter; `start_out_of_sight`; and
+`offer_on`, which is `nothing` or a plan with an empty list of walks. A test of the crate holds the
 prints that Godot made of the first two. To encode and sum 600 things drawn took about 0.5 ms. **What was not tried:** the last child of the
 stroller; what a step's prints and `drawn` cost; and `now`, `mean_at`, `stance` and the functions of the table that no
 event of those five days asked. Those are the recorder's first measurements.
