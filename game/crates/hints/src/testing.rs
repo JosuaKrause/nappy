@@ -110,7 +110,7 @@ pub(crate) struct Ground {
     pub crossings: NearestCrossing,
 }
 
-fn drawn_city(lattice: &StreetLattice, crossings: bool) -> CityMap {
+fn drawn_city(lattice: &StreetLattice, crossings: bool, square: bool) -> CityMap {
     let size = lattice.map_tiles();
     let rows: Vec<String> = (0..size.y)
         .map(|y| {
@@ -123,10 +123,11 @@ fn drawn_city(lattice: &StreetLattice, crossings: bool) -> CityMap {
                         let side = lattice.sidewalk() as i32;
                         offset >= side && offset < width - side
                     };
-                    // The lesson walk's park, calm ground.
+                    // The lesson walk's park, calm ground; and, where asked, a square right above the street.
                     if lattice
                         .block_rect(JUNCTION + Cell::new(0, -2))
                         .has_cell(tile)
+                        || (square && lattice.block_rect(JUNCTION + Cell::UP).has_cell(tile))
                     {
                         return ',';
                     }
@@ -155,20 +156,25 @@ fn drawn_city(lattice: &StreetLattice, crossings: bool) -> CityMap {
 
 impl Ground {
     pub fn new() -> Self {
-        Self::of(true)
+        Self::of(true, false)
+    }
+
+    /// A city with open ground right above [`Ground::street`].
+    pub fn with_a_square() -> Self {
+        Self::of(true, true)
     }
 
     /// A city with no crosswalk anywhere.
     pub fn without_crossings() -> Self {
-        Self::of(false)
+        Self::of(false, false)
     }
 
-    fn of(crossings: bool) -> Self {
+    fn of(crossings: bool, square: bool) -> Self {
         let lattice = Rc::new(StreetLattice::new(
             &CitySizes::read(&OrderedMap::new()),
             None,
         ));
-        let map = drawn_city(&lattice, crossings);
+        let map = drawn_city(&lattice, crossings, square);
         let today = Today::new(&map);
         let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
         Self {
