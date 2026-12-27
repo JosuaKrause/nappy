@@ -32,6 +32,7 @@ finding-the-way.workspace = true
 her.workspace = true
 houses.workspace = true
 painter.workspace = true
+park-people.workspace = true
 routes.workspace = true
 shadows.workspace = true
 shell.workspace = true

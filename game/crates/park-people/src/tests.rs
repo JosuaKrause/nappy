@@ -310,6 +310,21 @@ fn those_on_some_tiles_are_told_in_their_order_and_nobody_who_has_left() {
 }
 
 #[test]
+fn everybody_who_is_still_there_is_told_by_place_for_whoever_counts_them() {
+    let (_, mut people) = stood(4242);
+    let all: Vec<Vec2> = who(&people).iter().map(|placed| placed.at).collect();
+    assert_eq!(people.places().collect::<Vec<_>>(), all);
+    people.take(1);
+    let left: Vec<Vec2> = all
+        .iter()
+        .enumerate()
+        .filter(|(number, _)| *number != 1)
+        .map(|(_, at)| *at)
+        .collect();
+    assert_eq!(people.places().collect::<Vec<_>>(), left);
+}
+
+#[test]
 fn who_gets_up_is_handed_over_once_with_what_their_picture_is_made_from() {
     let (_, mut people) = stood(4242);
     // Out of her view for a while, so their clocks are behind when they are asked.

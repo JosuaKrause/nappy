@@ -265,11 +265,14 @@ impl Page {
             }
             self.say_what_struck_her(play, lent);
             let [out, seen] = play.counted();
+            let [in_the_parks, seen_in_the_parks] = play.counted_in_the_parks();
             for (what, many) in [
                 ("people_in_the_streets", out.walkers),
                 ("cars_in_the_streets", out.cars),
                 ("people_in_the_picture", seen.walkers),
                 ("cars_in_the_picture", seen.cars),
+                ("people_in_the_parks", in_the_parks),
+                ("park_people_in_the_picture", seen_in_the_parks),
             ] {
                 lent.figures.note(what, many as f64);
             }

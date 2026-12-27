@@ -257,6 +257,13 @@ fn the_figures_say_how_many_there_are_and_what_they_cost() {
     assert_eq!(middle("people_in_the_streets"), Some(out.walkers as f64));
     assert_eq!(middle("cars_in_the_streets"), Some(out.cars as f64));
     assert_eq!(middle("cars_in_the_picture"), Some(seen.cars as f64));
+    let [in_the_parks, seen_there] = play_of(&page).counted_in_the_parks();
+    assert!(in_the_parks > seen_there);
+    assert_eq!(middle("people_in_the_parks"), Some(in_the_parks as f64));
+    assert_eq!(
+        middle("park_people_in_the_picture"),
+        Some(seen_there as f64)
+    );
     let walkers = middle("people_in_the_picture").expect("it is there");
     assert!((walkers - seen.walkers as f64).abs() < 3.0);
     assert_eq!(middle("a_step_ms"), Some(1.0));

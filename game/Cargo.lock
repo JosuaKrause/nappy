@@ -605,6 +605,7 @@ dependencies = [
  "houses",
  "paint",
  "painter",
+ "park-people",
  "ports",
  "routes",
  "rows",

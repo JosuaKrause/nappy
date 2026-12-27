@@ -171,6 +171,12 @@ impl ParkPeople {
         }
     }
 
+    /// Where each of them is who has not got up and gone, in their order. For whoever counts them.
+    pub fn places(&self) -> impl Iterator<Item = Vec2> {
+        let there = self.figures.iter().filter(|figure| !figure.has_left);
+        there.map(|figure| figure.placed.at)
+    }
+
     /// The names of pictures that were asked for and are not in the table: the root logs them.
     pub fn missing_pictures(&self) -> &[String] {
         &self.missing

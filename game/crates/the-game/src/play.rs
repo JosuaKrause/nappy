@@ -156,6 +156,9 @@ impl Play {
                 | StepPart::Observers => {}
             }
         }
+        // The old game runs them once a frame, behind every part of the step, on the picture the camera has come to.
+        let view = self.crowd_view();
+        self.city.park_people.step(delta, Some(view.drawn));
         self.seconds += delta;
     }
 
@@ -188,6 +191,15 @@ impl Play {
     /// Everybody on the street, and those of them in the picture.
     pub fn counted(&self) -> [Counted; 2] {
         self.people.counted(self.crowd_view().shown)
+    }
+
+    /// The people in the parks, and those of them in the picture.
+    pub fn counted_in_the_parks(&self) -> [usize; 2] {
+        let shown = self.crowd_view().shown;
+        let places = self.city.park_people.places();
+        places.fold([0, 0], |[all, seen], place| {
+            [all + 1, seen + usize::from(shown.has_point(place))]
+        })
     }
 
     /// What the crowd takes for seen: the picture of the camera as it was noted last.
@@ -250,6 +262,8 @@ impl Play {
         for fountain in &day.fountains {
             made.fountain.draw(fountain, between, &made.pictures, list);
         }
+        // Behind the things of the street, as the old game stood them: who sits lies over their bench where feet are level.
+        Look::<()>::draw(&city.park_people, &(), between, &made.pictures, list);
         list.count_as(DrawKind::Crowd);
         if !self.config.leaves_out_the_crowd() {
             self.people.draw(between, made, list);
@@ -305,6 +319,7 @@ impl Play {
             .map(|note| format!("{} {}", note.kind, note.text))
             .collect();
         let missing = self.city.things.missing_pictures().iter();
+        let missing = missing.chain(self.city.park_people.missing_pictures());
         lines.extend(missing.map(|name| format!("no sheet has the picture {name}")));
         lines
     }

@@ -28,6 +28,7 @@ finding-the-way = { path = "crates/finding-the-way" }
 her = { path = "crates/her" }
 houses = { path = "crates/houses" }
 painter = { path = "crates/painter" }
+park-people = { path = "crates/park-people" }
 routes = { path = "crates/routes" }
 shadows = { path = "crates/shadows" }
 shell = { path = "crates/shell" }

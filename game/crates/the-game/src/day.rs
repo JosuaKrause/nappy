@@ -8,7 +8,7 @@ use facts::{
     BodyOwner, DawnWishes, DayStreets, DayWalk, FallPlaces, FireStreets, RegionPlan, RunState,
 };
 use her::{Baby, Her, HerMakeup};
-use ports::{Dressing, Fronts, HerFigure, HerOrder, LessonRoutes, TakesOrders};
+use ports::{Dressing, Fronts, HerFigure, HerOrder, LessonRoutes, ParkFolk, TakesOrders};
 use routes::{LaidWalks, routes_for_day};
 use rows::{DaySpec, RunConfig};
 
@@ -97,6 +97,15 @@ impl Day {
         // The seals are who asks the houses which walls can fall and lets some of them fall. They come with step 3, so none does.
         let falls = FallPlaces::default();
         city.show_the_fallen(&falls, run, trace);
+        // The parks' people stand last, once everything is laid on the ground. No event is planned yet, so no park is
+        // spoiled and none keeps ground for the dawn's animals. The one walk with nobody in its parks, the escape's, is
+        // not on the page.
+        let now = facts::CityNow {
+            map: &city.map,
+            today: &city.today,
+        };
+        city.park_people.dress(now, arcs, &[], &[], &made.pictures);
+        city.things.seat(&city.park_people.seats_taken());
 
         // Before a day that walks a lesson she has come down to the sidewalk and looks the way it goes.
         let mut begins = city.map.stepping_out_position();
