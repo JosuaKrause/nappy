@@ -8,6 +8,8 @@ mod car_driving;
 mod departure;
 mod door_queue;
 mod route_walk;
+#[cfg(test)]
+mod testing;
 mod trailing_back;
 mod way_on;
 

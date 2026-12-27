@@ -804,6 +804,8 @@ impl Ability for CarDriving {
         self.walk.hears(what, core)
     }
     fn stand_on_its_route(&mut self, core: &mut dyn EventCore, on: &mut GroundAndPlans<'_>) {
+        // Before its first step, or a long one saved in a turn faces as a short one would and may park so.
+        self.learn_what_it_is(core.row(), &*on.ground);
         self.walk.set_on_its_route(core, on);
     }
     fn strikes(&self, core: &dyn EventState, world: &dyn WorldMap, her: &HerNow) -> Option<bool> {

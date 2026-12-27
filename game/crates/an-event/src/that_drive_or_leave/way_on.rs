@@ -149,22 +149,16 @@ fn lane_free_beside(
 }
 
 /// Where the straight stretch from `from` to `to` leaves its lane: for each run of its lane's tiles that stop the mover,
-/// the distance to the run's near and far edge. A run is passed only where the stretch has a swerve of its own before
+/// the distance to the run's near and far edge, in the 32 bits of a place, as x and y. A run is passed only where the stretch has a swerve of its own before
 /// and after it and the other lane is free beside all three.
-fn swerves_on(
-    world: &dyn WorldMap,
-    from: Vec2,
-    to: Vec2,
-    way: Vec2,
-    mover: Mover,
-) -> Vec<(f64, f64)> {
+fn swerves_on(world: &dyn WorldMap, from: Vec2, to: Vec2, way: Vec2, mover: Mover) -> Vec<Vec2> {
     let vertical = way.y() != 0.0;
     let along = world.grid().axis(vertical);
     let step = Cell::new(roundi(way.x()) as i32, roundi(way.y()) as i32);
     let first = world.world_to_tile(from);
     let span = world.world_to_tile(to) - first;
     let tiles = (span.x * step.x + span.y * step.y).abs();
-    let mut runs: Vec<(f64, f64)> = Vec::new();
+    let mut runs: Vec<Vec2> = Vec::new();
     for k in 0..=tiles {
         let here = first + Cell::new(step.x * k, step.y * k);
         if !world.in_bounds(here)
@@ -175,13 +169,16 @@ fn swerves_on(
         let middle = (world.tile_to_world(here) - from).dot(way);
         let half = along.size_of(i64::from(if vertical { here.y } else { here.x })) * 0.5;
         match runs.last_mut() {
-            Some(last) if middle - half - last.1 < 2.0 * SWERVE => last.1 = middle + half,
-            _ => runs.push((middle - half, middle + half)),
+            Some(last) if middle - half - last.y() < 2.0 * SWERVE => {
+                *last = Vec2::new(last.x(), middle + half);
+            }
+            _ => runs.push(Vec2::new(middle - half, middle + half)),
         }
     }
     let length = from.distance_to(to);
     let aside = to_the_other_lane(world, from, way);
-    runs.retain(|&(near, far)| {
+    runs.retain(|run| {
+        let (near, far) = (run.x(), run.y());
         near - SWERVE >= 0.0
             && far + SWERVE <= length
             && aside != Vec2::ZERO
@@ -209,13 +206,14 @@ fn round_the_holes(world: &dyn WorldMap, row: &EventDef, path: &[Vec2]) -> Vec<V
                 let t = (point - from).dot(way);
                 if !swerves
                     .iter()
-                    .any(|&(near, far)| t > near - SWERVE && t < far + SWERVE)
+                    .any(|run| t > run.x() - SWERVE && t < run.y() + SWERVE)
                 {
                     laid.push((t, point));
                 }
             }
             let aside = to_the_other_lane(world, from, way);
-            for &(near, far) in &swerves {
+            for run in &swerves {
+                let (near, far) = (run.x(), run.y());
                 laid.push((near - SWERVE, from + way * (near - SWERVE)));
                 laid.push((near, from + way * near + aside));
                 laid.push((far, from + way * far + aside));

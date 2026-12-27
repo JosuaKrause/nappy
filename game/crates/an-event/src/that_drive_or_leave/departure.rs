@@ -318,7 +318,10 @@ impl Ability for Departure {
                 speed,
                 keep_off,
             } => {
-                if way.is_empty() && speed.is_none() && *keep_off == CellRect::default() {
+                let names_no_way =
+                    way.is_empty() && speed.is_none() && *keep_off == CellRect::default();
+                // Told so a second time it is given a way with no place in it: it plans one from where it stands.
+                if names_no_way && !self.begun {
                     self.begin_to_go(core, her, on);
                 } else {
                     self.way_speed = speed.unwrap_or(0.0);

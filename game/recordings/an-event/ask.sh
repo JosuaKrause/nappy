@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Asks the old game how its events live on open ground, and writes the answers down for the crate's tests.
 #
-# usage: game/recordings/an-event/ask.sh [large]
+# usage: game/recordings/an-event/ask.sh [large|drives|drives-large]
 #
 # The old game is asked twice and the answers are written only when both are the same: one event of each sort to
 # game/crates/an-event/tests/old_game/small.txt, and with `large` every row that does not drive, whose
 # checksum is large.sha256 beside this script and which is not checked in. The answers are lines of words, every number
 # by its bits: 16 hex digits for a float, 8 for each part of a place.
-# To hold the core to the old game's bits, and to the large set where FILE names it:
+# `drives` asks how the vehicles drive on drawn streets, three rows of them to drives.txt there; `drives-large` every row that
+# drives, every step by itself, whose checksum is drives-large.sha256.
+# To hold the core to the old game's bits, and to the large set where FILE names it (OLD_GAME_DRIVES for the vehicles'):
 #
 #   OLD_GAME_ANSWERS=FILE cargo test --release -p an-event --features base/old-game-angles,an-event/old-game-angles old_game
 #
@@ -22,12 +24,12 @@ root="$(cd "$here/../../.." && pwd)"
 answers="$root/game/crates/an-event/tests/old_game"
 set_of="small"
 
-usage() { sed -n '2,18s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,20s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;
     "") ;;
-    large) set_of="large" ;;
+    large|drives|drives-large) set_of="$1" ;;
     *) echo "ask.sh: unknown argument: $1" >&2; usage >&2; exit 2 ;;
 esac
 
@@ -48,7 +50,7 @@ fi
 
 mkdir -p "$answers"
 cp "$asked/first.txt" "$answers/$set_of.txt"
-if [ "$set_of" = large ]; then
-    (cd "$answers" && sha256sum large.txt) > "$here/large.sha256"
+if [[ "$set_of" = *large ]]; then
+    (cd "$answers" && sha256sum "$set_of.txt") > "$here/$set_of.sha256"
 fi
 echo "ask.sh: $(du -sh "$answers/$set_of.txt" | cut -f1) in $answers/$set_of.txt"
