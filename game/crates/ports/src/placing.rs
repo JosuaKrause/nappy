@@ -499,7 +499,8 @@ impl DawnsDraw for FakeDawn {
     }
 }
 
-/// As [`FakeReach`], with no home to flood from: what is named shut, and her paths straight to each tile asked from.
+/// What a test names as shut, and her paths straight to each tile asked from. It answers the same whatever is said to
+/// stand, as the maker that hands it out does ([`crate::FakeMakers`]).
 #[derive(Clone, Debug, Default)]
 pub struct FakePaths {
     pub shut: Vec<Cell>,
@@ -509,10 +510,8 @@ impl DayPaths for FakePaths {
     fn is_shut(&self, tile: Cell) -> bool {
         self.shut.contains(&tile)
     }
-    fn with_more(&self, city: CityNow<'_>, more: &[&EventPlan]) -> Box<dyn DayPaths> {
-        let mut shut = self.shut.clone();
-        shut.extend(under(city, more));
-        Box::new(Self { shut })
+    fn with_more(&self, _city: CityNow<'_>, _more: &[&EventPlan]) -> Box<dyn DayPaths> {
+        Box::new(self.clone())
     }
     fn paths_over(
         &self,

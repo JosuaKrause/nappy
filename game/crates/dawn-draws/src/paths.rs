@@ -6,7 +6,7 @@
 //! **What is shut**: today's closures, the ground of every plan that blocks the way and the soft seals' bands. A
 //! region door's bodies shut nothing, since she walks through a door.
 
-use base::{Cell, OrderedSet, Vec2};
+use base::{Cell, CellRect, OrderedSet, Vec2};
 use facts::map::mover::Mover;
 use facts::plan::placing::blocked_by;
 use facts::{CityNow, EventPlan, WorldMap as _};
@@ -79,6 +79,43 @@ impl DayPaths for Paths {
     }
 }
 
+/// The tiles a walk has looked at: a mark each for the part of the map its circle covers, and any beyond that in a
+/// set. A walk over the widest circle looks at thousands of tiles, each from every side, and a day of roadblocks walks
+/// well over a hundred times, so that a look is no search.
+struct Looked {
+    covered: CellRect,
+    marks: Vec<bool>,
+    beyond: OrderedSet<Cell>,
+}
+
+impl Looked {
+    fn round(city: CityNow<'_>, center: Vec2, radius: f64) -> Self {
+        let grid = city.map.grid();
+        let corner = Vec2::new(radius, radius);
+        let size = city.map.size_in_tiles();
+        let first = grid.tile_at(center - corner).max(Cell::ZERO).min(size);
+        let end = (grid.tile_at(center + corner).min(size) + Cell::new(1, 1))
+            .max(first)
+            .min(size);
+        let covered = CellRect::at(first, end - first);
+        Self {
+            covered,
+            marks: vec![false; (covered.size.x * covered.size.y) as usize],
+            beyond: OrderedSet::new(),
+        }
+    }
+
+    /// Looks at `tile` and says whether it was not looked at before.
+    fn first_look(&mut self, tile: Cell) -> bool {
+        if !self.covered.has_cell(tile) {
+            return self.beyond.insert(tile);
+        }
+        let at = tile - self.covered.position;
+        let mark = &mut self.marks[(at.y * self.covered.size.x + at.x) as usize];
+        !std::mem::replace(mark, true)
+    }
+}
+
 /// The ground her paths reach from `from` without leaving the circle, walked tile by tile over walkable ground that is
 /// not shut, going on only from a tile inside the circle: each tile with its distance from `center`, in the order
 /// reached.
@@ -89,34 +126,27 @@ pub(crate) fn paths_over(
     center: Vec2,
     radius: f64,
 ) -> Vec<(Cell, f64)> {
-    let mut seen = OrderedSet::new();
+    let mut looked = Looked::round(city, center, radius);
     let mut found = Vec::new();
+    let near = |tile: Cell| {
+        let distance = city.tile_to_world(tile).distance_to(center);
+        (distance < radius).then_some((tile, distance))
+    };
+    // A seed is walked from even where the ground is shut: she may stand inside a body's disc. All of them come before
+    // the walk, so that a shut one is not passed over for having been looked at.
     for tile in from {
-        // A seed is walked from even where the ground is shut: she may stand inside a body's disc.
-        if seen.has(tile) || !city.is_walkable(*tile) {
-            continue;
+        if looked.first_look(*tile) && city.is_walkable(*tile) {
+            found.extend(near(*tile));
         }
-        let distance = city.tile_to_world(*tile).distance_to(center);
-        if distance >= radius {
-            continue;
-        }
-        seen.insert(*tile);
-        found.push((*tile, distance));
     }
     let mut head = 0;
     while let Some((tile, _)) = found.get(head).copied() {
         head += 1;
         for step in STEPS {
             let next = tile + step;
-            if seen.has(&next) || !city.is_walkable(next) || shut.has(&next) {
-                continue;
+            if looked.first_look(next) && city.is_walkable(next) && !shut.has(&next) {
+                found.extend(near(next));
             }
-            let distance = city.tile_to_world(next).distance_to(center);
-            if distance >= radius {
-                continue;
-            }
-            seen.insert(next);
-            found.push((next, distance));
         }
     }
     found
