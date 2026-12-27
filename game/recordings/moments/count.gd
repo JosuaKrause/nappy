@@ -13,7 +13,7 @@ extends Node
 ##   (`EventInstance.Phase`); the one drawn as a pelican is `row:pelican:<phase>`.
 ## - `behaviour:<name> <id>`: one of the things an event does, seen doing it.
 ## - `car:<state>`, `walker:<state>`, `park:<state>`, `her:<state>`, `baby:<state>`, `badge:<state>`,
-##   `arrow:<name>`, `seal:near`, `wall:near`, `door:near`: states asked each step.
+##   `arrow:<name>`, `closure:seen <kind>`, `seal:near`, `wall:near`, `door:near`: states asked each step.
 ## - `her:touched`, `baby:fed_by_others`: whether anything but the ground has moved, held or stopped her yet, and whether
 ##   anything but herself has fed the meter: until then step 1's game, with nobody in it, is held to the same walk.
 ## - `flow:<mode>`: the screen in front of the walk, with `flow:paused` and `flow:resumed`.
@@ -89,12 +89,27 @@ var _is_walking := false
 var _was_paused := false
 var _badges_up: Dictionary[String, bool] = {}
 var _excited := -1.0
-## The tile she stood on a step ago.
+## The tile she stood on a step ago, and whether it was calm ground.
 var _last_tile := ""
-## Where each car and walker was a step ago, which way along which street, and which was put down anew and not seen since.
+var _was_on_calm := false
+## For how many steps in a row she has gone along each thing she met.
+var _alongside: Dictionary[String, int] = {}
+## The baby's state a step ago, and how much sleep it had.
+var _baby_was := ""
+var _slept := -1.0
+## Where each car and walker was a step ago, which way along which street, and which was put down anew out of her sight and
+## has not been seen since.
 var _places: Dictionary[int, Vector2] = {}
 var _ways: Dictionary[int, Vector3i] = {}
 var _put_down: Dictionary[int, bool] = {}
+## How fast each car went a step ago and how far from her it was, and which has stopped for her since it was put down.
+var _paces: Dictionary[int, float] = {}
+var _distances: Dictionary[int, float] = {}
+var _stopped_for_her: Dictionary[int, bool] = {}
+## Which walkers she touched a step ago, how long each still makes way, and whether it is she he makes way for.
+var _touched: Dictionary[int, bool] = {}
+var _makes_way_for: Dictionary[int, float] = {}
+var _makes_way_for_her: Dictionary[int, bool] = {}
 ## The way each long vehicle went a step ago.
 var _ways_of_events: Dictionary[int, Vector2] = {}
 ## When each of the park's people in sight moves next, by their own clock.
@@ -415,6 +430,8 @@ func _physics_process(_delta: float) -> void:
 		if is_instance_valid(node):
 			_ask_about_the_crowd(node as Crowd, at, view)
 	_ask_about_the_parks_people(view)
+	if _step % PLANS_EVERY == 0:
+		_ask_about_the_closures(view)
 
 
 ## What the run holds that a day may leave behind: the scars, the posters torn, the tasks done.
@@ -440,7 +457,11 @@ func _ask_what_was_carried_on() -> void:
 	_walked_day = _day
 	_last_at = Vector2.INF
 	_excited = -1.0
+	_slept = -1.0
+	_baby_was = ""
 	_badges_up = {}
+	_places = {}
+	_put_down = {}
 
 
 ## The badges at the screen's edge and the two arrows of the HUD.
@@ -465,8 +486,13 @@ func _ask_about_her(player: Stroller, at: Vector2) -> void:
 	if _day != _last_day:
 		_last_day = _day
 		_last_at = Vector2.INF
+		_last_tile = ""
 	var covered := at.distance_to(_last_at) if _last_at != Vector2.INF else INF
+	var went: Vector2 = player.get("_went")
+	went *= get_physics_process_delta_time()
+	var pushed := (at - _last_at - went).length() if _last_at != Vector2.INF else 0.0
 	_last_at = at
+	var presses := player.input_she_moves_by()
 	var shove: Vector2 = player.get("_shove")
 	var focused: bool = player.get("_camera_focused")
 	var tile := ""
@@ -479,26 +505,47 @@ func _ask_about_her(player: Stroller, at: Vector2) -> void:
 	var read := {"covered": covered, "section": _section, "detained": player.is_detained(), "led": player.is_led(),
 			"hidden": not player.visible, "carrying": player.is_carrying(), "shoved": shove != Vector2.ZERO,
 			"camera_focused": focused, "alert": str(Stroller.Alert.keys()[player.alert_level()]).to_lower(),
-			"runs": player.run_excess_ratio() > 0.0, "idle": player.is_idle(),
-			"pressed": player.input_she_moves_by() != Vector2.ZERO, "tile": tile, "came_from": _last_tile}
+			"own": went.length(), "pushed": pushed, "runs": player.run_excess_ratio() > 0.0, "idle": player.is_idle(),
+			"pressed": presses != Vector2.ZERO, "tile": tile, "came_from": _last_tile, "on_calm": on_calm,
+			"was_on_calm": _was_on_calm, "off": rad_to_deg(absf(presses.angle_to(went)))}
 	_see_all(Signs.her(read))
+	var alongside: Dictionary[String, int] = {}
 	for i in player.get_slide_collision_count():
-		read["met"] = _what_she_met(player.get_slide_collision(i).get_collider())
+		var contact := player.get_slide_collision(i)
+		var met := _what_she_met(contact.get_collider())
+		read["met"] = met
+		read["into"] = -contact.get_normal().dot(presses.normalized())
+		if Signs.goes_along(read):
+			alongside[met] = _alongside.get(met, 0) + 1
+		read["slid_for"] = float(alongside.get(met, 0))
 		_see_all(Signs.her(read))
+	_alongside = alongside
 	_last_tile = tile
+	_was_on_calm = on_calm
 	var baby: Baby = _main.get("_baby") as Baby
 	if baby != null and is_instance_valid(baby):
 		var excited := baby.excitement_level()
-		_see_all(Signs.baby({"state": str(GameEnums.BabyState.keys()[baby.condition()]).to_lower(),
-				"cue": str(Baby.Cue.keys()[baby.cue()]).to_lower(), "stall": baby.stall_reason(), "on_calm": on_calm,
-				"self_landed": baby.self_landed(), "falls": _excited > excited}))
+		var slept := baby.sleepiness_level()
+		var state := str(GameEnums.BabyState.keys()[baby.condition()]).to_lower()
+		var by_herself: float = baby.get("_last_self_incoming")
+		_see_all(Signs.baby({"state": state, "was": _baby_was, "cue": str(Baby.Cue.keys()[baby.cue()]).to_lower(),
+				"stall": baby.stall_reason(), "sleep_falls": _slept > slept, "held": player.is_detained() or player.is_led(),
+				"on_calm": on_calm, "self_incoming": by_herself, "falls": _excited > excited}))
 		_excited = excited
+		_slept = slept
+		_baby_was = state
 
 
-## What a body her step met is: `event <row>`, `building`, or `thing <class>` for all else that stands.
+## What a body her step met is: `event <row>`, `building`, `edge` for the walls round the map or round a scene's stretch of it, or
+## `thing <class>` for all else that stands.
 func _what_she_met(collider: Object) -> String:
 	var node := collider as Node
 	var named := ""
+	var wall := collider as Node2D
+	var city := wall.get_parent() as City if wall != null else null
+	if city != null and (wall.name == &"VoidEdge"
+			or not Rect2(Vector2.ZERO, city.map().world_size()).has_point(wall.global_position)):
+		return "edge"
 	while node != null and node != _main:
 		if node is EventInstance:
 			return "event %s" % (node as EventInstance).row_id()
@@ -638,25 +685,118 @@ func _ask_about_the_crowd(crowd: Crowd, at: Vector2, view: VisibleView) -> void:
 			door = str(WalkerStrategy.DoorState.keys()[state]).to_lower()
 		var way := Vector3i(lane.corridor_index(), int(lane.is_vertical()), int(signf(lane.direction())))
 		var back := false
+		var covered := INF
+		var in_sight := view.sees_any(agent.picture_box())
+		var refuses_a_door := false
 		if _places.has(which):
-			if Signs.is_put_down(_places[which].distance_to(place), door):
-				_put_down[which] = true
+			covered = _places[which].distance_to(place)
+			if Signs.is_put_down(covered, door):
+				_put_down.erase(which)
+				_stopped_for_her.erase(which)
+				if not in_sight:
+					_put_down[which] = true
 			else:
-				back = Signs.turned_back(_ways[which], way)
+				back = Signs.turned_back(_ways[which], way, covered)
+				refuses_a_door = back and not agent.is_car() and _refuses_a_door(lane, place, _ways[which])
 		_places[which] = place
 		_ways[which] = way
 		var hears: float = agent.mood().call("_field", at)
 		if hears > 0.0:
 			_see("baby:fed_by_others")
-		if hears <= 0.0 and not agent.is_touched() and not view.sees_any(agent.picture_box()):
-			continue
-		var read := {"speed": agent.velocity().length(), "distance": place.distance_to(at), "turned_back": back,
-				"put_down": _put_down.erase(which)}
+		var distance := place.distance_to(at)
+		var read := {"speed": agent.velocity().length(), "distance": distance, "turned_back": back, "covered": covered,
+				"in_sight": in_sight}
 		if agent.is_car():
-			_ask_about_a_car(agent, lane, strategy as CarStrategy, read)
+			_remember_a_car(agent, strategy as CarStrategy, distance, read)
+		else:
+			_remember_a_walker(agent, strategy as WalkerStrategy, at, read)
+		if hears <= 0.0 and not agent.is_touched() and not in_sight:
+			continue
+		read["put_down"] = in_sight and _put_down.erase(which)
+		if agent.is_car():
+			_ask_about_a_car(agent, crowd, lane, strategy as CarStrategy, read)
 		else:
 			read["door"] = door
+			read["refuses_a_door"] = refuses_a_door
 			_ask_about_a_walker(agent, strategy as WalkerStrategy, read)
+
+
+## Whether the walker who turned at `place` out of the way he went, `before`, had a door before him he will not go through.
+## A walker holds no other street for shut (`WalkerStrategy.may_stand_on()`): what else turns him stands in his way.
+func _refuses_a_door(lane: LaneMover.Lane, place: Vector2, before: Vector3i) -> bool:
+	var city: City = _main.get("_city") as City
+	if city == null or not is_instance_valid(city):
+		return false
+	var ahead := Vector2(0.0, before.z) if before.y == 1 else Vector2(before.z, 0.0)
+	for tiles in 3:
+		if lane.street_is_shut_at(city.map().world_to_tile(place + ahead * float(tiles * Tuning.TILE_SIZE))):
+			return true
+	return false
+
+
+## Keeps what a car was a step ago, near her or not, and hands it to `read`.
+func _remember_a_car(agent: CrowdAgent, strategy: CarStrategy, distance: float, read: Dictionary) -> void:
+	var which := agent.get_instance_id()
+	var stops_for_her: bool = strategy.get("_stopped_for_her")
+	read["stops_for_her"] = stops_for_her
+	read["speed"] = agent.speed()
+	read["speed_before"] = _paces.get(which, 0.0)
+	read["distance_before"] = _distances.get(which, INF)
+	if stops_for_her:
+		_stopped_for_her[which] = true
+	read["has_stopped_for_her"] = _stopped_for_her.has(which)
+	_paces[which] = agent.speed()
+	_distances[which] = distance
+
+
+## Keeps whom a walker makes way for, near her or not. The game asks him for her and for each figure of an event in the same
+## words (`WalkerStrategy.make_way_for()`) and keeps no name. **It is she, where she bumped into him, or where she comes
+## toward him within his notice and no such figure is.** Asked on every step his clock is set anew.
+func _remember_a_walker(agent: CrowdAgent, strategy: WalkerStrategy, at: Vector2, read: Dictionary) -> void:
+	var which := agent.get_instance_id()
+	var sidestep: float = strategy.get("_detour_left")
+	var yields: float = strategy.get("_yield_left")
+	var left := maxf(sidestep, yields)
+	if left <= 0.0:
+		_makes_way_for.erase(which)
+		_makes_way_for_her.erase(which)
+	elif left >= _makes_way_for.get(which, 0.0):
+		_makes_way_for_her[which] = agent.is_touched() or _she_comes_toward(agent, strategy, at)
+	if left > 0.0:
+		_makes_way_for[which] = left
+	read["sidestep"] = sidestep
+	read["yields_for"] = yields
+	read["for_her"] = _makes_way_for_her.get(which, false)
+	read["touched"] = agent.is_touched()
+	read["was_touched"] = _touched.has(which)
+	if agent.is_touched():
+		_touched[which] = true
+	else:
+		_touched.erase(which)
+
+
+func _she_comes_toward(agent: CrowdAgent, strategy: WalkerStrategy, at: Vector2) -> bool:
+	var player: Stroller = _main.get("_player") as Stroller
+	var offset := agent.global_position - at
+	if player.is_idle() or offset.dot(player.velocity) <= 0.0 or offset.length() > Tuning.CROWD_YIELD_DISTANCE:
+		return false
+	var map: WorldMap = strategy.get("_map") as WorldMap
+	for keeper: SeparationPass.Keeper in map.course_keepers().walker_keepers_near(agent.global_position):
+		if keeper.at.distance_to(agent.global_position) <= SeparationPass.NOTICE_REACH:
+			return false
+	return true
+
+
+## The closed streets some of whose barriers' ground is in view.
+func _ask_about_the_closures(view: VisibleView) -> void:
+	var city: City = _main.get("_city") as City
+	if city == null or not is_instance_valid(city):
+		return
+	for closure in city.streets().closures():
+		var in_view := false
+		for mouth in closure.mouth_rects():
+			in_view = in_view or view.sees_any(city.map().tile_rect_to_world(mouth))
+		_see_all(Signs.closure({"id": RoadClosure.display_name(closure.kind()).to_lower(), "in_view": in_view}))
 
 
 ## The people of the parks, who are neither crowd nor events, and those the cordon walks out.
@@ -664,28 +804,32 @@ func _ask_about_the_parks_people(view: VisibleView) -> void:
 	var city: City = _main.get("_city") as City
 	if city == null or not is_instance_valid(city):
 		return
+	# One out of sight for a step may have moved meanwhile, so only those seen a step ago are kept.
+	var clocks: Dictionary[int, float] = {}
 	for figure: ParkFigure in city.park_people_within(view.camera_view()):
 		if not figure.residence().is_resident() or not view.sees(figure.global_position):
 			continue
 		var clock: ParkPersonClock = figure.get("_clock") as ParkPersonClock
 		var which := figure.get_instance_id()
-		_see_all(Signs.park({"in_view": true, "pose": str(ParkPeople.Pose.keys()[figure.look().kind()]).to_lower(),
+		_see_all(Signs.park({"in_view": true, "gone": figure.is_gone(),
+				"pose": str(ParkPeople.Pose.keys()[figure.look().kind()]).to_lower(),
 				"changed": _park_clocks.has(which) and _park_clocks[which] != clock.next_change()}))
-		_park_clocks[which] = clock.next_change()
+		clocks[which] = clock.next_change()
+	_park_clocks = clocks
 	if _step % PLANS_EVERY == 0:
 		for node: Node in _main.find_children("*", "ParkLeaver", true, false):
 			_see_all(Signs.park({"in_view": view.sees((node as Node2D).global_position), "walks_out": true}))
 
 
-func _ask_about_a_car(agent: CrowdAgent, lane: LaneMover.Lane, strategy: CarStrategy, read: Dictionary) -> void:
-	var stops_for_her: bool = strategy.get("_stopped_for_her")
+func _ask_about_a_car(agent: CrowdAgent, crowd: Crowd, lane: LaneMover.Lane, strategy: CarStrategy,
+		read: Dictionary) -> void:
 	var room: float = strategy.get("_room_before_people")
 	var is_red: bool = strategy.get("_is_at_red")
-	read["speed"] = agent.speed()
-	read["stops_for_her"] = stops_for_her
+	read["for_her"] = minf(strategy.past_her().pace(), _speed_short_of(strategy.past_her().room()))
+	read["for_her_beyond"] = strategy.past_her().holds_before_the_junction()
 	if lane.gap_ahead() < INF:
 		read["behind_a_car"] = strategy.call("_following_speed")
-		read["leader_speed"] = lane.leader_speed()
+		read["leader_stands"] = _stands_ahead(agent, crowd)
 	read["at_a_gate"] = _speed_short_of(lane.gate_hold())
 	read["at_a_junction"] = _speed_short_of(lane.junction_hold())
 	read["people_first"] = strategy.waits_for_people()
@@ -693,7 +837,20 @@ func _ask_about_a_car(agent: CrowdAgent, lane: LaneMover.Lane, strategy: CarStra
 	if not strategy.waits_for_people():
 		read["at_a_crosswalk"] = _speed_short_of(room)
 	read["in_the_arc"] = lane.is_in_the_arc()
+	read["about_face"] = lane.turn() != null and lane.turn().is_about_face()
 	_see_all(Signs.car(read))
+
+
+## Whether a car stands on `agent`'s lane where its gap ahead says one is. The gap is also told it for the place a turning car
+## is to land on (`Crowd._keep_room_for_the_turning()`), where nobody stands yet.
+static func _stands_ahead(agent: CrowdAgent, crowd: Crowd) -> bool:
+	for other: CrowdAgent in crowd.agents():
+		if other == agent or not is_instance_valid(other) or not other.is_car() or other.speed() >= Signs.STANDS_AT:
+			continue
+		var gap := other.queue_position() - agent.queue_position()
+		if other.lane_key() == agent.lane_key() and absf(gap - agent.lane().gap_ahead()) < Signs.STOPS_WITHIN_PX:
+			return true
+	return false
 
 
 ## How fast a car goes that is to stand `room` px on, as the car reckons it (`CarStrategy._give_way()`).
@@ -703,15 +860,11 @@ static func _speed_short_of(room: float) -> float:
 
 func _ask_about_a_walker(agent: CrowdAgent, strategy: WalkerStrategy, read: Dictionary) -> void:
 	var curb: WaitAtTheCurb = strategy.get("_at_the_curb") as WaitAtTheCurb
-	var sidestep: float = strategy.get("_detour_left")
 	var goes_round: bool = strategy.get("_body_detour_held")
-	var yields: float = strategy.get("_yield_left")
 	var hurries: bool = strategy.get("_yield_hurry")
 	# One who keeps his line is on the road already, and stands there only before a car.
 	read["at_the_curb"] = curb != null and curb.holds() and not curb.keeps_his_line()
-	read["sidestep"] = sidestep
 	read["goes_round_a_body"] = goes_round
-	read["yields_for"] = yields
 	read["hurries"] = hurries
 	read["startled"] = agent.mood().is_startled()
 	_see_all(Signs.walker(read))

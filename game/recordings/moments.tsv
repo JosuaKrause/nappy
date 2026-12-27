@@ -2,9 +2,11 @@
 # The new game is proven by walks the old one writes down (docs/todo/2026-12-25-sandy-bunny/plan.md, section 8).
 # step is the step of that plan's section 9 the moment is first needed for; proves is the crate, or crates, it holds.
 # told_by is a pattern over the facts game/recordings/moments/count.gd says; its header lists their shapes.
-# not_by is a case in which the moment must not come, which `count.sh check` tries: a fact near to it, or `read:<kind>` and a
-#   made-up step for game/recordings/moments/signs.gd. There `what=value>other` is the one thing that decides: with the
-#   first the moment stays away, with the second it comes. ~ stands for a space.
+# not_by is the cases in which the moment must not come, ` | ` between two, which `count.sh check` tries: a fact near to it, or
+#   `read:<kind>` and a made-up step for game/recordings/moments/signs.gd. There `what=value>other` is the one thing that
+#   decides: with the first the moment stays away, with the second it comes. ~ stands for a space.
+#   game/recordings/moments/README.md says for each moment of steps 1 and 2 what else could make its sign true; the signs of
+#   steps 3 to 5 are each held to one case only until the walks of their step are recorded.
 #
 # A thing counts only when a comparison can see it, while a walk is on: never behind the title, a brief, a
 # summary or the pause.
@@ -259,7 +261,7 @@ does_hold	3	an event holds her (a talk or a hut)	src/events/simulation/behaviour
 does_investigation	3	a vehicle investigates and lets a man out	src/events/simulation/behaviours/	^behaviour:investigation 	read:does id=it phase=active pace=0 has_men_out=no>yes	events-that-drive-or-leave,events-that-chase
 does_notice_run	3	a waiting thing notices her and runs its course	src/events/simulation/behaviours/	^behaviour:notice_run 	read:does id=it notices_her=yes phase=waiting>active	an-event
 does_officer_stops_her	3	a man on foot stops her without ending the day	src/events/simulation/behaviours/	^behaviour:officer_stops_her 	read:does id=it chases=yes phase=active>stopped	events-that-chase,her
-does_officer_walks_back	3	a man walks back to his vehicle	src/events/simulation/behaviours/	^behaviour:officer_walks_back 	read:does id=it phase=stopped>active walks_back=no>yes	events-that-chase
+does_officer_walks_back	3	a man walks back to his vehicle	src/events/simulation/behaviours/	^behaviour:officer_walks_back 	read:does id=it pace=1 walks_back=yes phase=stopped>leaving | read:does id=it pace=1 phase=leaving walks_back=no>yes | read:does id=it phase=leaving walks_back=yes pace=0>1	events-that-chase
 does_pursuit	3	a pursuer comes for her	src/events/simulation/behaviours/	^behaviour:pursuit |^signal:pursuit_began 	read:does id=it phase=active chases=no>yes	events-that-chase
 does_pursuit_warned	3	a pursuer raises its warning	src/events/simulation/behaviours/	^signal:pursuit_warned 	signal:pursuit_began cyclist	events-that-chase
 does_pursuit_given_up	3	she outruns a pursuer and it gives up	src/events/simulation/behaviours/	^behaviour:pursuit_given_up |^signal:pursuit_ended (?!door_guard )\S+ true$	read:does id=it gave_up=yes phase=leaving outrun=no>yes	events-that-chase,her
@@ -276,40 +278,40 @@ does_encounter_seen	4	a thing is counted as seen	src/events/simulation/behaviour
 does_encounter_influenced	4	a thing is counted as having mattered	src/events/simulation/behaviours/	^signal:encounter_influenced 	signal:encounter_seen 1 busker	the-event-manager,saves-and-counts
 does_encounter_passed	4	a thing is counted as left behind	src/events/simulation/behaviours/	^signal:encounter_passed 	signal:encounter_influenced 1 busker true	the-event-manager,saves-and-counts
 event_sited_ahead	3	an event is put on her way as she walks	src/events/simulation/events_ahead.gd	^log:ahead .*(in front of her|on her route)	log:ahead alley_robbery has no open way at her from out of her sight at (12,3); asked again as she walks on	events-sent-to-her
-car_near	2	a car drives in her sight	src/crowd/car_strategy.gd	^car:near$	signal:car_near_miss 	cars,crowd-keeper
-car_brakes_for_her	2	a car brakes for her	src/crowd/car_strategy.gd way_past()	^car:brakes_for_her$	read:car speed=60 distance=100 stops_for_her=no>yes	cars,crowd-keeper
-car_passes_without_braking	2	a car passes within 128 px of her at speed without braking	src/crowd/car_strategy.gd	^car:passes_her_without_braking$	read:car distance=100 speed=90 stops_for_her=yes>no	cars,crowd-keeper
+car_near	2	a car drives in her sight	src/crowd/car_strategy.gd	^car:drives$	read:car in_sight=yes speed=0>60 | read:car speed=60 in_sight=no>yes	cars,crowd-keeper
+car_brakes_for_her	2	a car brakes for her	src/crowd/car_strategy.gd way_past()	^car:brakes_for_her$	read:car speed=60 speed_before=66 for_her=60 stops_for_her=no>yes | read:car stops_for_her=yes for_her=60 speed=60 speed_before=60>66 | read:car stops_for_her=yes speed=60 speed_before=66 for_her=60 at_a_junction=40>90	cars,crowd-keeper
+car_passes_without_braking	2	a car passes within 128 px of her at speed without braking	src/crowd/car_strategy.gd	^car:passes_her_without_braking$	read:car distance=100 distance_before=97 speed=90 speed_before=90 stops_for_her=yes>no | read:car distance=100 speed=90 speed_before=90 distance_before=103>97 | read:car distance=100 distance_before=97 speed=90 speed_before=90 has_stopped_for_her=yes>no | read:car distance=100 distance_before=97 speed=90 speed_before=96>90	cars,crowd-keeper
 car_stands	2	a car stands	src/crowd/car_strategy.gd	^car:standing$	read:car speed=60>0	cars,crowd-keeper
-car_waits_for_people	2	a car stands for people on a crosswalk	src/crowd/people_on_the_road.gd	^car:waits_for_people$	read:car speed=0 at_a_junction=0 people_first=no>yes	cars,crowd-keeper
-car_waits_at_red	2	a car waits at a red light	src/city/traffic_signals.gd	^car:waits_at_a_red_light$	read:car speed=0 at_a_junction=90>0 red=yes	cars,crowd-keeper
-car_turns	2	a car turns at a junction	src/crowd/car_strategy.gd (car_turn.gd)	^car:turns$	read:car speed=60 in_the_arc=no>yes	cars,crowd-keeper
-car_turns_round	2	a car turns round in the street	src/crowd/car_strategy.gd TurnRoundCause	^car:turns_round$	read:car speed=0 turned_back=no>yes	cars,crowd-keeper
-car_gives_way	2	a car stands before a junction another holds	src/crowd/lane_mover.gd junction_hold	^car:gives_way_at_a_junction$	read:car speed=0 at_a_junction=0 red=yes>no	cars,crowd-keeper
-car_waits_at_gate	2	a car stands before a checkpoint's gate	src/crowd/lane_mover.gd gate_hold	^car:waits_at_a_gate$	read:car speed=0 at_a_gate=60>0 at_a_junction=0	cars,crowd-keeper
-car_queues	2	a car stands behind another that stands	src/crowd/lane_mover.gd	^car:queues_behind_another$	read:car speed=0 behind_a_car=40>0 leader_speed=0 at_a_junction=1 red=yes	cars,crowd-keeper
+car_waits_for_people	2	a car stands for people on a crosswalk	src/crowd/people_on_the_road.gd	^car:waits_for_people$	read:car speed=0 at_a_junction=0 people_first=no>yes | read:car speed=0 at_a_junction=0 people_first=yes red=yes>no | read:car speed=0 at_a_crosswalk=0 stops_for_her=yes>no	cars,crowd-keeper
+car_waits_at_red	2	a car waits at a red light	src/city/traffic_signals.gd	^car:waits_at_a_red_light$	read:car speed=0 at_a_junction=90>0 red=yes | read:car speed=0 at_a_junction=1 red=yes behind_a_car=0>40 leader_stands=yes	cars,crowd-keeper
+car_turns	2	a car turns at a junction	src/crowd/car_strategy.gd (car_turn.gd)	^car:turns$	read:car speed=60 in_the_arc=no>yes | read:car speed=60 in_the_arc=yes about_face=yes>no	cars,crowd-keeper
+car_turns_round	2	a car turns round, in the street or before a junction	src/crowd/car_strategy.gd TurnRoundCause	^car:turns_round$	read:car speed=0 turned_back=no>yes	cars,crowd-keeper
+car_gives_way	2	a car stands before a junction another holds	src/crowd/lane_mover.gd junction_hold	^car:gives_way_at_a_junction$	read:car speed=0 at_a_junction=0 red=yes>no | read:car speed=0 at_a_junction=0 for_her_beyond=yes>no | read:car speed=0 at_a_junction=0 people_first=yes>no	cars,crowd-keeper
+car_waits_at_gate	2	a car stands before a checkpoint's gate	src/crowd/lane_mover.gd gate_hold	^car:waits_at_a_gate$	read:car speed=0 at_a_gate=60>0 at_a_junction=0 | read:car speed=0 at_a_gate=0 stops_for_her=yes>no	cars,crowd-keeper
+car_queues	2	a car stands behind another that stands	src/crowd/lane_mover.gd	^car:queues_behind_another$	read:car speed=0 behind_a_car=40>0 leader_stands=yes at_a_junction=1 red=yes | read:car speed=0 behind_a_car=0 leader_stands=no>yes	cars,crowd-keeper
 car_horn	2	a car sounds its horn at her	src/crowd/crowd.gd	^signal:car_near_miss 	signal:crowd_bumped 	cars,crowd-keeper
-car_comes_in	2	a car put down out of sight comes into her sight	src/crowd/lane_mover.gd _recycle()	^car:comes_into_the_street$	read:car speed=60 put_down=no>yes	cars,crowd-keeper
-walker_near	2	a walker is in her sight	src/crowd/walker_strategy.gd	^walker:near$	read:walker door=inspection>walking	walkers
+car_comes_in	2	a car put down out of sight comes into her sight	src/crowd/lane_mover.gd _recycle()	^car:comes_into_the_street$	read:car speed=60 in_sight=yes put_down=no>yes | read:car speed=60 put_down=yes in_sight=no>yes	cars,crowd-keeper
+walker_near	2	a walker is in her sight	src/crowd/walker_strategy.gd	^walker:near$	read:walker in_sight=yes door=inspection>walking | read:walker door=walking in_sight=no>yes	walkers
 walker_close	2	a walker comes within 40 px of her	src/crowd/walker_strategy.gd	^walker:close$	read:walker distance=60>30	walkers
-walker_bumped	2	she walks into a walker	src/crowd/walker_strategy.gd	^signal:crowd_bumped |^log:crowd walked into somebody	signal:car_near_miss 	walkers,her
-walker_stands	2	a walker stands still	src/crowd/walker_strategy.gd	^walker:stands$	read:walker speed=60>0	walkers
-walker_waits_at_curb	2	a walker waits at the curb before crossing	src/crowd/walker_strategy.gd	^walker:waits_at_the_curb$	read:walker speed=0 at_the_curb=no>yes	walkers
-walker_steps_aside	2	a walker steps to a side for her	src/crowd/walker_strategy.gd	^walker:steps_aside$	read:walker sidestep=1 goes_round_a_body=yes>no	walkers
-walker_hurries	2	a walker hurries out of her way	src/crowd/walker_strategy.gd	^walker:hurries_out_of_the_way$	read:walker hurries=yes yields_for=0>1	walkers
-walker_lets_her_by	2	a walker who crosses her way stands until she is by	src/crowd/walker_strategy.gd	^walker:lets_her_by$	read:walker yields_for=1 hurries=yes>no	walkers
-walker_detours	2	a walker goes round something on the sidewalk	src/crowd/walker_strategy.gd	^walker:detours$	read:walker sidestep=1 goes_round_a_body=no>yes	walkers
-walker_way_shut	2	a walker turns back along his street where he cannot go on	src/crowd/walker_strategy.gd	^walker:turns_back$	read:walker turned_back=no>yes	walkers,closures-and-regions
-walker_startled	2	a walker is startled (bumped or by a horn)	src/crowd/walker_strategy.gd	^walker:startled$	read:walker startled=no>yes	walkers
-walker_door_waits	2	a walker queues at a hut	src/crowd/walker_strategy.gd	^walker:door:waiting$	read:walker speed=0 door=walking>waiting	walkers
+walker_bumped	2	she walks into a walker	src/crowd/walker_strategy.gd	^walker:bumped$	signal:crowd_bumped  | read:walker touched=no>yes | read:walker touched=yes was_touched=yes>no	walkers,her
+walker_stands	2	a walker stands still	src/crowd/walker_strategy.gd	^walker:stands$	read:walker covered=0 speed=60>0 | read:walker speed=0 covered=2>0	walkers
+walker_waits_at_curb	2	a walker waits at the curb before crossing	src/crowd/walker_strategy.gd	^walker:waits_at_the_curb$	read:walker covered=0 at_the_curb=no>yes | read:walker at_the_curb=yes covered=2>0	walkers
+walker_steps_aside	2	a walker steps to a side for her	src/crowd/walker_strategy.gd	^walker:steps_aside$	read:walker covered=2 sidestep=1 for_her=yes goes_round_a_body=yes>no | read:walker covered=2 sidestep=1 for_her=no>yes | read:walker sidestep=1 for_her=yes covered=0>2	walkers
+walker_hurries	2	a walker hurries out of her way	src/crowd/walker_strategy.gd	^walker:hurries_out_of_the_way$	read:walker covered=2 for_her=yes hurries=yes yields_for=0>1 | read:walker covered=2 hurries=yes yields_for=1 for_her=no>yes | read:walker covered=0>2 hurries=yes yields_for=1 for_her=yes | read:walker covered=2 hurries=yes yields_for=1 for_her=yes at_the_curb=yes>no	walkers
+walker_lets_her_by	2	a walker who crosses her way stands until she is by	src/crowd/walker_strategy.gd	^walker:lets_her_by$	read:walker covered=0 for_her=yes yields_for=1 hurries=yes>no | read:walker covered=0 yields_for=1 for_her=no>yes | read:walker covered=0 for_her=yes yields_for=1 at_the_curb=yes>no | read:walker covered=0 for_her=yes yields_for=1 door=waiting>walking	walkers
+walker_detours	2	a walker goes round something on the sidewalk	src/crowd/walker_strategy.gd	^walker:detours$	read:walker covered=2 sidestep=1 goes_round_a_body=no>yes | read:walker goes_round_a_body=yes covered=0>2	walkers
+walker_way_shut	2	a walker turns back along his street where he cannot go on	src/crowd/walker_strategy.gd	^walker:turns_back$	read:walker turned_back=no>yes | read:walker turned_back=yes refuses_a_door=yes>no	walkers,closures-and-regions
+walker_startled	2	a walker is startled, as she bumps into him	src/crowd/walker_strategy.gd	^walker:startled$	read:walker startled=no>yes	walkers
+walker_door_waits	2	a walker queues at a hut	src/crowd/walker_strategy.gd	^walker:door:waiting$	read:walker covered=0 door=walking>waiting | read:walker door=waiting covered=2>0	walkers
 walker_door_inside	2	a walker is inside a hut	src/crowd/walker_strategy.gd	^walker:door:inspection$	read:walker door=waiting>inspection	walkers
 walker_door_emerges	2	a walker comes out the far side of a hut	src/crowd/walker_strategy.gd	^walker:door:emerging$	read:walker door=walking>emerging	walkers
-walker_comes_in	2	a walker put down out of sight comes into her sight	src/crowd/lane_mover.gd _recycle()	^walker:comes_into_the_street$	read:walker door=walking put_down=no>yes	walkers,crowd-keeper
-park_sitting	2	somebody sits on a park's bench, in her sight	src/city/park_people.gd placed()	^park:sitting$	read:park pose=sitting in_view=no>yes	park-people
-park_standing	2	somebody stands in a park, in her sight	src/city/park_people.gd placed()	^park:standing$	read:park pose=standing in_view=no>yes	park-people
-park_child	2	a child plays in the sand of a park, in her sight	src/city/park_people.gd placed()	^park:child$	read:park pose=child in_view=no>yes	park-people
-park_child_swinging	2	a child is on a park's swing, in her sight	src/city/park_people.gd placed()	^park:child_swinging$	read:park pose=child_swinging in_view=no>yes	park-people
-park_child_pushing	2	a child pushes the swing, in her sight	src/city/park_people.gd placed()	^park:child_pushing$	read:park pose=child_pushing in_view=no>yes	park-people
-park_moves	2	somebody in a park moves by their own clock, in her sight	src/city/park_person_clock.gd run_to()	^park:moves$	read:park in_view=yes pose=sitting changed=no>yes	park-people
+walker_comes_in	2	a walker put down out of sight comes into her sight	src/crowd/lane_mover.gd _recycle()	^walker:comes_into_the_street$	read:walker in_sight=yes door=walking put_down=no>yes | read:walker put_down=yes in_sight=no>yes	walkers,crowd-keeper
+park_sitting	2	somebody sits on a park's bench, in her sight	src/city/park_people.gd placed()	^park:sitting$	read:park pose=sitting in_view=no>yes | read:park pose=sitting in_view=yes gone=yes>no	park-people
+park_standing	2	somebody stands in a park, in her sight	src/city/park_people.gd placed()	^park:standing$	read:park pose=standing in_view=no>yes | read:park pose=standing in_view=yes gone=yes>no	park-people
+park_child	2	a child plays in the sand of a park, in her sight	src/city/park_people.gd placed()	^park:child$	read:park pose=child in_view=no>yes | read:park pose=child in_view=yes gone=yes>no	park-people
+park_child_swinging	2	a child is on a park's swing, in her sight	src/city/park_people.gd placed()	^park:child_swinging$	read:park pose=child_swinging in_view=no>yes | read:park pose=child_swinging in_view=yes gone=yes>no	park-people
+park_child_pushing	2	a child pushes the swing, in her sight	src/city/park_people.gd placed()	^park:child_pushing$	read:park pose=child_pushing in_view=no>yes | read:park pose=child_pushing in_view=yes gone=yes>no	park-people
+park_moves	2	somebody in a park moves by their own clock, in her sight	src/city/park_person_clock.gd run_to()	^park:moves$	read:park in_view=yes pose=sitting changed=no>yes | read:park in_view=yes pose=sitting changed=yes gone=yes>no	park-people
 park_walks_out	4	the cordon walks a park's people out, in her sight	src/resistance/park_cordon.gd	^park:walks_out$	read:park walks_out=yes in_view=no>yes	park-people,the-cordon
 door_region_near	3	a door of a region wall is in her sight	src/routes/region_planner.gd	^door:near$	read:plan in_view=yes door=no>yes wall=yes	closures-and-regions,the-event-manager
 wall_region_near	3	the region wall is in her sight	src/routes/region_planner.gd	^wall:near$	read:plan in_view=yes wall=no>yes door=yes	closures-and-regions
@@ -320,25 +322,25 @@ door_hut_warns	3	a hut's guard warns her back across the line	src/events/simulat
 door_hut_warning_called_off	3	the warning at a hut is called off	src/events/simulation/checkpoint_controller.gd	^log:checkpoint the crossing's warning is called off	log:checkpoint checkpoint_hut at (3,4) warns her: back across within 3.0s or a guard comes	events-that-chase
 door_task_crossing	4	she crosses the district door the task asks for	src/resistance/resistance_director.gd	^log:contact step \d+: she crossed the district door	log:contact step 8 on offer at (3,4)	resistance
 door_home_in	3	she comes home through her door	src/day/doorstep_hold.gd	^signal:day_ended (?:\d|1[0-4]) 0 	signal:day_ended 16 0  0	day-flow
-door_home_out	3	she steps off her doorstep	src/day/door_step_out.gd	^her:leaves_her_door$	read:her covered=4 came_from=home tile=home>sidewalk	day-flow
-talk_chatting_mother	3	the neighbour mother stops her to chat	src/events/simulation/behaviours/event_hold.gd	^signal:player_detained chatting_mother$|^log:chat 	signal:player_detained checkpoint_hut	events-that-chase,her
-closure_roadworks	1	she sees a street closed: roadworks	src/routes/road_closure.gd; src/routes/closure_planner.gd	^log:closure saw the roadworks on 	log:closure saw the crane on h(3,6) from (56,111)	closures-and-regions,street-things
-closure_fallen_tree	1	she sees a street closed: fallen tree	src/routes/road_closure.gd; src/routes/closure_planner.gd	^log:closure saw the fallen tree on 	log:closure saw the accident on v(6,5) from (105,94)	closures-and-regions,street-things
-closure_accident	1	she sees a street closed: accident	src/routes/road_closure.gd; src/routes/closure_planner.gd	^log:closure saw the accident on 	log:closure saw the crane on h(3,6) from (56,111)	closures-and-regions,street-things
-closure_cordoned_off	1	she sees a street closed: cordoned off	src/routes/road_closure.gd; src/routes/closure_planner.gd	^log:closure saw the cordoned off on 	log:closure saw the crane on h(3,6) from (56,111)	closures-and-regions,street-things
-closure_collapsed	1	she sees a street closed: collapsed	src/routes/road_closure.gd; src/routes/closure_planner.gd	^log:closure saw the collapsed on 	log:closure saw the crane on h(3,6) from (56,111)	closures-and-regions,street-things
+door_home_out	3	she steps off her doorstep	src/day/door_step_out.gd	^her:leaves_her_door$	read:her covered=4 own=4 came_from=home tile=home>sidewalk	day-flow
+talk_chatting_mother	3	the neighbour mother stops her to chat	src/events/simulation/behaviours/event_hold.gd	^signal:player_detained chatting_mother$|^log:chat chatting_mother 	signal:player_detained checkpoint_hut | log:chat checkpoint_hut at (137,87), 2.0s	events-that-chase,her
+closure_roadworks	1	she sees a street closed: roadworks	src/routes/road_closure.gd; src/routes/closure_planner.gd	^closure:seen roadworks$	read:closure id=roadworks in_view=no>yes | log:closure saw the roadworks on h(3,6) from (56,111) | read:closure in_view=yes id=crane>roadworks	closures-and-regions,street-things
+closure_fallen_tree	1	she sees a street closed: fallen tree	src/routes/road_closure.gd; src/routes/closure_planner.gd	^closure:seen fallen tree$	read:closure id=fallen~tree in_view=no>yes | log:closure saw the fallen tree on h(3,6) from (56,111) | read:closure in_view=yes id=crane>fallen~tree	closures-and-regions,street-things
+closure_accident	1	she sees a street closed: accident	src/routes/road_closure.gd; src/routes/closure_planner.gd	^closure:seen accident$	read:closure id=accident in_view=no>yes | log:closure saw the accident on h(3,6) from (56,111) | read:closure in_view=yes id=crane>accident	closures-and-regions,street-things
+closure_cordoned_off	1	she sees a street closed: cordoned off	src/routes/road_closure.gd; src/routes/closure_planner.gd	^closure:seen cordoned off$	read:closure id=cordoned~off in_view=no>yes | log:closure saw the cordoned off on h(3,6) from (56,111) | read:closure in_view=yes id=crane>cordoned~off	closures-and-regions,street-things
+closure_collapsed	1	she sees a street closed: collapsed	src/routes/road_closure.gd; src/routes/closure_planner.gd	^closure:seen collapsed$	read:closure id=collapsed in_view=no>yes | log:closure saw the collapsed on h(3,6) from (56,111) | read:closure in_view=yes id=crane>collapsed	closures-and-regions,street-things
 closure_park_closed	4	she sees a park closed that she used on an earlier day	src/routes/road_closure.gd; src/routes/closure_planner.gd	^log:closure saw the park closed on 	log:closure saw the collapsed on v(10,9) from (173,166)	closures-and-regions,street-things
-closure_crane	1	she sees a street closed: crane	src/routes/road_closure.gd; src/routes/closure_planner.gd	^log:closure saw the crane on 	log:closure saw the cordoned off on v(3,5) from (54,94)	closures-and-regions,street-things
-her_walks	1	she walks	src/player/stroller.gd	^her:walking$	read:her covered=0>4 pressed=yes	her
-her_stands	1	she stands still	src/player/stroller.gd is_idle()	^her:standing$	read:her idle=yes covered=0 detained=yes>no	her
-her_runs	1	she runs	src/player/stroller.gd run_excess_ratio()	^her:running$|^signal:run_bout_began 	read:her runs=yes covered=0>7	her
-her_slides_building	1	she walks on, sliding along a building	src/player/stroller.gd _physics_process()	^her:slides building$	read:her pressed=yes met=building covered=0>4	her,slide
-her_slides_thing	1	she walks on, sliding past a thing that stands on the street or in a park	src/player/stroller.gd _physics_process()	^her:slides thing 	read:her pressed=yes covered=4 met=event~busker>thing~City	her,slide
-her_slides_event	3	she walks on, sliding past an event's body	src/player/stroller.gd _physics_process()	^her:slides event 	read:her pressed=yes covered=4 met=building>event~busker	her,slide,an-event
-her_blocked_building	1	she pushes against a building and does not move	src/player/stroller.gd _physics_process()	^her:blocked building$	read:her pressed=no>yes met=building covered=0	her,slide
-her_blocked_thing	1	she pushes against a thing on the street and does not move	src/player/stroller.gd _physics_process()	^her:blocked thing 	read:her pressed=yes met=thing~City covered=4>0	her,slide
-her_blocked_event	3	she pushes against an event's body and does not move	src/player/stroller.gd _physics_process()	^her:blocked event |^log:blocked 	read:her pressed=yes met=event~busker covered=0 led=yes>no	her,slide,an-event
-her_shoved	2	she is shoved off her line	src/player/stroller.gd shove()	^her:shoved$	read:her covered=4 shoved=no>yes	her
+closure_crane	1	she sees a street closed: crane	src/routes/road_closure.gd; src/routes/closure_planner.gd	^closure:seen crane$	read:closure id=crane in_view=no>yes | log:closure saw the crane on h(3,6) from (56,111) | read:closure in_view=yes id=accident>crane	closures-and-regions,street-things
+her_walks	1	she walks	src/player/stroller.gd	^her:walking$	read:her covered=4 own=0>4 pressed=yes | read:her covered=4 own=4 pressed=yes detained=yes>no | read:her covered=4 own=4 pressed=yes runs=yes>no | read:her covered=4 own=4 pressed=no>yes	her
+her_stands	1	she stands still	src/player/stroller.gd is_idle()	^her:standing$	read:her idle=yes covered=0 detained=yes>no | read:her idle=yes covered=4>0 | read:her idle=yes covered=0 pressed=yes>no	her
+her_runs	1	she runs	src/player/stroller.gd run_excess_ratio()	^her:running$	read:her runs=yes covered=7 own=0>7 | read:her runs=yes covered=7 own=7 led=yes>no | signal:run_bout_began 	her
+her_slides_building	1	she walks on, sliding along a building	src/player/stroller.gd _physics_process()	^her:slides building$	read:her pressed=yes met=building covered=4 own=4 into=1 slid_for=9 off=0>45 | read:her pressed=yes met=building covered=4 own=4 into=0.7 off=45 slid_for=7>8 | read:her pressed=yes met=building covered=4 own=4 off=45 slid_for=9 into=0>0.7 | read:her pressed=yes met=building covered=4 off=45 slid_for=9 into=0.7 own=0>4	her,slide
+her_slides_thing	1	she walks on, sliding past a thing that stands on the street or in a park	src/player/stroller.gd _physics_process()	^her:slides thing 	read:her pressed=yes covered=4 own=4 into=0.7 off=45 slid_for=9 met=event~busker>thing~City | read:her pressed=yes covered=4 own=4 into=1 slid_for=9 met=thing~City off=0>45 | read:her pressed=yes covered=4 own=4 into=0.7 off=45 slid_for=9 met=edge>thing~City	her,slide
+her_slides_event	3	she walks on, sliding past an event's body	src/player/stroller.gd _physics_process()	^her:slides event 	read:her pressed=yes covered=4 own=4 into=0.7 off=45 slid_for=9 met=building>event~busker | read:her pressed=yes covered=4 own=4 into=1 slid_for=9 met=event~busker off=0>45	her,slide,an-event
+her_blocked_building	1	she pushes against a building and does not move	src/player/stroller.gd _physics_process()	^her:blocked building$	read:her pressed=no>yes met=building covered=0 into=1 | read:her pressed=yes met=building covered=0 into=0>1 | read:her pressed=yes met=building covered=0 into=1 detained=yes>no	her,slide
+her_blocked_thing	1	she pushes against a thing on the street and does not move	src/player/stroller.gd _physics_process()	^her:blocked thing 	read:her pressed=yes met=thing~City into=1 covered=4>0 | read:her pressed=yes met=thing~City covered=0 into=0>1 | read:her pressed=yes covered=0 into=1 met=edge>thing~City	her,slide
+her_blocked_event	3	she pushes against an event's body and does not move	src/player/stroller.gd _physics_process()	^her:blocked event 	read:her pressed=yes met=event~busker into=1 covered=0 led=yes>no | log:blocked pressed right for 1.0s at (56,111) without moving | read:her pressed=yes covered=0 into=1 met=thing~City>event~busker	her,slide,an-event
+her_shoved	2	she is shoved off her line	src/player/stroller.gd shove()	^her:shoved$	read:her covered=4 pushed=2 shoved=no>yes | read:her covered=0 shoved=yes pushed=0>2	her
 her_held	3	she is held	src/player/stroller.gd detain()	^her:detained$	read:her covered=0 detained=no>yes	her
 her_led	3	she is led	src/player/stroller.gd lead()	^her:led$	read:her covered=4 led=no>yes	her
 her_hidden	3	she is hidden inside a hut	src/player/stroller.gd hide_for_inspection()	^her:hidden$	read:her covered=0 detained=yes hidden=no>yes	her
@@ -348,33 +350,33 @@ her_alert_soon	2	the mark over her head says soon	src/player/stroller.gd warn()	
 her_alert_now	3	the mark over her head says now	src/player/stroller.gd warn()	^her:alert:now$	read:her covered=4 alert=soon>now	her
 her_tears_poster	3	she tears a poster	src/city/poster_walls.gd _push_to_tear()	^signal:poster_torn |^log:scar she tears	log:scar a poster crew at (3,4) starts pasting rules sheets on the wall, 8 to go	her
 her_tear_brings_pursuit	3	a torn poster brings a pursuer	src/events/simulation/event_manager.gd send_a_pursuer()	^signal:poster_pursuit_sent 	signal:poster_torn 	her
-her_crosses_road	1	she steps onto the road	src/day/day_controller.gd tick()	^signal:road_entered |^log:cross 	signal:calm_ground_entered 	her
-her_reaches_calm	1	she steps onto calm ground	src/day/day_controller.gd tick()	^signal:calm_ground_entered |^log:calm 	signal:road_entered 	her
-her_on_sidewalk	1	she walks on sidewalk	src/city/city_map.gd tile_type_at_world()	^her:on:sidewalk$	read:her tile=sidewalk covered=0>4	her,facts
-her_on_road	1	she walks on road	src/city/city_map.gd tile_type_at_world()	^her:on:road$	read:her tile=road covered=0>4	her,facts
-her_on_crossing	1	she walks on crossing	src/city/city_map.gd tile_type_at_world()	^her:on:crossing$	read:her tile=crossing covered=0>4	her,facts
-her_on_park	1	she walks on park	src/city/city_map.gd tile_type_at_world()	^her:on:park$	read:her tile=park covered=0>4	her,facts
-her_on_square	1	she walks on square	src/city/city_map.gd tile_type_at_world()	^her:on:square$	read:her tile=square covered=0>4	her,facts
-her_on_alley	1	she walks on alley	src/city/city_map.gd tile_type_at_world()	^her:on:alley$	read:her tile=alley covered=0>4	her,facts
-her_on_playground	1	she walks on playground	src/city/city_map.gd tile_type_at_world()	^her:on:playground$	read:her tile=playground covered=0>4	her,facts
-her_on_home	1	she walks on home	src/city/city_map.gd tile_type_at_world()	^her:on:home$	read:her tile=home covered=0>4	her,facts
-her_on_forest	1	she walks on forest	src/city/city_map.gd tile_type_at_world()	^her:on:forest$	read:her tile=forest covered=0>4	her,facts
-her_on_quiet_square	1	she walks on quiet square	src/city/city_map.gd tile_type_at_world()	^her:on:quiet_square$	read:her tile=quiet_square covered=0>4	her,facts
-her_on_courtyard	1	she walks on courtyard	src/city/city_map.gd tile_type_at_world()	^her:on:courtyard$	read:her tile=courtyard covered=0>4	her,facts
-her_on_spoiled	3	she walks on spoiled	src/city/city_map.gd tile_type_at_world()	^her:on:spoiled$	read:her tile=spoiled covered=0>4	her,facts
+her_crosses_road	1	she steps onto the road	src/day/day_controller.gd tick()	^her:steps_onto_the_road$	signal:road_entered  | read:her covered=4 own=4 came_from=crossing>sidewalk tile=road | read:her covered=4 came_from=sidewalk tile=road own=0>4	her
+her_reaches_calm	1	she steps onto calm ground	src/day/day_controller.gd tick()	^her:steps_onto_calm_ground$	signal:calm_ground_entered  | log:calm settled in the calm block (3,4); tomorrow will know | read:her covered=4 own=4 tile=park on_calm=yes came_from=park was_on_calm=yes>no | read:her covered=4 own=4 tile=park on_calm=yes came_from=>sidewalk	her
+her_on_sidewalk	1	she walks on sidewalk	src/city/city_map.gd tile_type_at_world()	^her:on:sidewalk$	read:her tile=sidewalk covered=4 own=0>4	her,facts
+her_on_road	1	she walks on road	src/city/city_map.gd tile_type_at_world()	^her:on:road$	read:her tile=road covered=4 own=0>4	her,facts
+her_on_crossing	1	she walks on crossing	src/city/city_map.gd tile_type_at_world()	^her:on:crossing$	read:her tile=crossing covered=4 own=0>4	her,facts
+her_on_park	1	she walks on park	src/city/city_map.gd tile_type_at_world()	^her:on:park$	read:her tile=park covered=4 own=0>4	her,facts
+her_on_square	1	she walks on square	src/city/city_map.gd tile_type_at_world()	^her:on:square$	read:her tile=square covered=4 own=0>4	her,facts
+her_on_alley	1	she walks on alley	src/city/city_map.gd tile_type_at_world()	^her:on:alley$	read:her tile=alley covered=4 own=0>4	her,facts
+her_on_playground	1	she walks on playground	src/city/city_map.gd tile_type_at_world()	^her:on:playground$	read:her tile=playground covered=4 own=0>4	her,facts
+her_on_home	1	she walks on home	src/city/city_map.gd tile_type_at_world()	^her:on:home$	read:her tile=home covered=4 own=0>4	her,facts
+her_on_forest	1	she walks on forest	src/city/city_map.gd tile_type_at_world()	^her:on:forest$	read:her tile=forest covered=4 own=0>4	her,facts
+her_on_quiet_square	1	she walks on quiet square	src/city/city_map.gd tile_type_at_world()	^her:on:quiet_square$	read:her tile=quiet_square covered=4 own=0>4	her,facts
+her_on_courtyard	1	she walks on courtyard	src/city/city_map.gd tile_type_at_world()	^her:on:courtyard$	read:her tile=courtyard covered=4 own=0>4	her,facts
+her_on_spoiled	3	she walks on spoiled	src/city/city_map.gd tile_type_at_world()	^her:on:spoiled$	read:her tile=spoiled covered=4 own=0>4	her,facts
 baby_awake	1	the baby is awake	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:awake$	read:baby state=asleep>awake cue=none	her
-baby_asleep	1	the baby falls asleep	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:asleep$|^signal:return_phase_started |^log:asleep 	read:baby state=awake>asleep cue=none	her
-baby_woken	1	the sleeping baby wakes	src/player/baby.gd _update_excitement(), _update_sleepiness()	^log:woke 	log:asleep asleep after 60.0s, exc 3, sleep 100	her
+baby_asleep	1	the baby falls asleep	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:falls_asleep$	read:baby state=asleep was=>awake | signal:return_phase_started 	her
+baby_woken	1	the sleeping baby wakes	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:wakes$	read:baby state=awake was=>asleep | read:baby was=asleep state=asleep>awake	her
 baby_crying	1	the baby cries	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:crying$|^signal:baby_state_changed 2$	read:baby state=awake>crying cue=nearly_crying	her
 baby_unsettled	1	the cue says unsettled	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:cue:unsettled$	read:baby state=awake cue=none>unsettled	her
 baby_nearly_crying	1	the cue says nearly crying	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:cue:nearly_crying$	read:baby cue=nearly_crying state=crying>awake	her
 baby_stirring	1	the cue says stirring in sleep	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:cue:stirring$	read:baby state=asleep cue=asleep>stirring	her
 baby_stall_too_excited	1	sleep stands: too excited	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:stall:too excited$	read:baby state=awake stall=running>too~excited	her
-baby_stall_standing	1	sleep drains: standing still	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:stall:standing still$	read:baby state=awake stall=running>standing~still	her
+baby_stall_standing	1	sleep drains: standing still	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:stall:standing still$	read:baby state=awake sleep_falls=yes stall=running>standing~still | read:baby state=awake stall=standing~still sleep_falls=no>yes | read:baby state=awake stall=standing~still sleep_falls=yes held=yes>no	her
 baby_stall_running	1	sleep stands: running	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:stall:running$	read:baby state=awake stall=standing~still>running	her
-baby_fed_by_running_or_alley	1	her own running or the alley wakes the meter	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:fed_by_her_own_running_or_the_alley$	read:baby state=awake self_landed=0>1 incoming=1 hears=busker	her
+baby_fed_by_running_or_alley	1	her own running or the alley wakes the meter	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:fed_by_her_own_running_or_the_alley$	read:baby state=awake self_incoming=0>1 incoming=1 hears=busker	her
 baby_fed_by_event	3	an event's field reaches her and feeds the meter	src/player/baby.gd _update_excitement(), _update_sleepiness()	^baby:fed_by_row:	read:baby state=awake hears=busker incoming=0>1	her
-baby_soothed_in_park	1	she stands or walks on calm ground with the baby awake, and the meter falls	src/player/baby.gd _update_excitement()	^baby:soothed_awake_on_calm_ground$	read:baby state=awake falls=yes on_calm=no>yes	her
+baby_soothed_in_park	1	she stands or walks on calm ground with the baby awake, and the meter falls	src/player/baby.gd _update_excitement()	^baby:soothed_awake_on_calm_ground$	read:baby state=awake falls=yes on_calm=no>yes | read:baby state=awake on_calm=yes falls=no>yes	her
 task_1_offered	4	the first chalk mark (day 6): on offer	src/resistance/resistance_director.gd	^signal:resistance_contact_available 1$|^log:contact step 1 on offer	signal:resistance_contact_available 17	resistance
 task_1_seen	4	the first chalk mark (day 6): noticed	src/resistance/resistance_director.gd _track_sight_and_reposition()	^signal:resistance_mark_seen 1$|^log:contact step 1 seen	signal:resistance_mark_seen 15	resistance
 task_1_moved	4	the first chalk mark (day 6): moves, never seen	src/resistance/resistance_director.gd	^log:contact step 1 moved to	log:contact step 1 completed	resistance

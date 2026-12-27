@@ -9,14 +9,26 @@ extends RefCounted
 const CAR_CLOSE_PX := 128.0
 const WALKER_CLOSE_PX := 40.0
 const FAST_PX_PER_SECOND := 80.0
+## The tiles of the road, a crosswalk among them.
+const ON_THE_ROAD: Array[String] = ["road", "crossing"]
 ## A step of hers that covers less than this is a stand, and one that covers more than `MOVED_PX` no step of her own.
 const STOOD_PX := 0.25
 const MOVED_PX := 48.0
 ## A car or a walker that moved further than this in one step was put down anew.
 const PUT_DOWN_PX := 64.0
+## A car or a walker that turns back does it where it is: one that moved further in that step was put there.
+const TURNS_WITHIN_PX := 16.0
 ## Slower than this, in px a second, a thing stands; and what lets a car go no faster than `HELD_AT` holds it there.
 const STANDS_AT := 1.0
 const HELD_AT := 2.0
+## A slide goes on for so many steps in a row, one more than a turn of hers takes, and at so many degrees off the way she
+## pushes. A body stops her or turns her aside where she pushes into it by this share of her push: one she only stands
+## beside does neither.
+const SLIDES_FOR := 8.0
+const SLIDES_OFF := 10.0
+const PUSHES_INTO := 0.3
+## Two standing cars are the two of one queue where the ground between them is what the hinder one was told, within this.
+const STOPS_WITHIN_PX := 4.0
 
 
 ## The facts of one step of `kind` read as `read`, or none for a kind nobody reads.
@@ -25,6 +37,7 @@ static func of(kind: String, read: Dictionary) -> PackedStringArray:
 		"car": return car(read)
 		"walker": return walker(read)
 		"park": return park(read)
+		"closure": return closure(read)
 		"her": return her(read)
 		"baby": return baby(read)
 		"event": return event(read)
@@ -37,7 +50,7 @@ static func of(kind: String, read: Dictionary) -> PackedStringArray:
 
 
 static func kinds() -> Array[String]:
-	return ["car", "walker", "park", "her", "baby", "event", "does", "plan", "badges", "walk", "carried"]
+	return ["car", "walker", "park", "closure", "her", "baby", "event", "does", "plan", "badges", "walk", "carried"]
 
 
 static func _is(read: Dictionary, what: String) -> bool:
@@ -53,26 +66,33 @@ static func _word(read: Dictionary, what: String) -> String:
 
 
 ## A car: how fast it goes and how far from her, whether it comes down or stands for her, and how fast each thing it gives
-## way to lets it go, of which it obeys the slowest (`CarStrategy._give_way()`).
+## way to lets it go, of which it obeys the slowest (`CarStrategy._give_way()`). It brakes for her only while it goes slower
+## than a step ago and nothing else asks more of it, and it has passed her once it goes away from her again.
 static func car(read: Dictionary) -> PackedStringArray:
-	var says := PackedStringArray(["car:near"])
+	var says := PackedStringArray()
 	var stands := _far(read, "speed") < STANDS_AT
+	var slows := _far(read, "speed") < _far(read, "speed_before")
+	if _is(read, "in_sight") and not stands:
+		says.append("car:drives")
 	if stands:
 		says.append("car:standing")
+	var behind := _far(read, "behind_a_car", INF)
+	var gate := _far(read, "at_a_gate", INF)
+	var junction := _far(read, "at_a_junction", INF)
+	var crosswalk := _far(read, "at_a_crosswalk", INF)
+	var slowest := minf(minf(behind, gate), minf(junction, crosswalk))
 	if _is(read, "stops_for_her"):
-		says.append("car:brakes_for_her")
-	elif _far(read, "distance") < CAR_CLOSE_PX and _far(read, "speed") > FAST_PX_PER_SECOND:
+		if slows and _far(read, "for_her", INF) <= slowest:
+			says.append("car:brakes_for_her")
+	elif not slows and not _is(read, "has_stopped_for_her") and _far(read, "distance") < CAR_CLOSE_PX \
+			and _far(read, "distance") > _far(read, "distance_before", INF) and _far(read, "speed") > FAST_PX_PER_SECOND:
 		says.append("car:passes_her_without_braking")
 	if stands and not _is(read, "stops_for_her"):
-		var behind := _far(read, "behind_a_car", INF)
-		var gate := _far(read, "at_a_gate", INF)
-		var junction := _far(read, "at_a_junction", INF)
-		var crosswalk := _far(read, "at_a_crosswalk", INF)
-		var slowest := minf(minf(behind, gate), minf(junction, crosswalk))
 		if slowest > HELD_AT:
 			pass
 		elif behind == slowest:
-			if _far(read, "leader_speed") < STANDS_AT:
+			# What it leaves room for can be the place another turns into, with nobody there yet.
+			if _is(read, "leader_stands"):
 				says.append("car:queues_behind_another")
 		elif gate == slowest:
 			says.append("car:waits_at_a_gate")
@@ -80,42 +100,53 @@ static func car(read: Dictionary) -> PackedStringArray:
 			says.append("car:waits_for_people")
 		elif _is(read, "red"):
 			says.append("car:waits_at_a_red_light")
-		else:
+		elif not _is(read, "for_her_beyond"):
 			says.append("car:gives_way_at_a_junction")
-	if _is(read, "in_the_arc"):
+	if _is(read, "in_the_arc") and not _is(read, "about_face"):
 		says.append("car:turns")
 	if _is(read, "turned_back"):
 		says.append("car:turns_round")
-	if _is(read, "put_down"):
+	if _is(read, "put_down") and _is(read, "in_sight"):
 		says.append("car:comes_into_the_street")
 	return says
 
 
-## A walker. One inside a hut is not drawn, so he only is inside.
+## A walker. One inside a hut is not drawn, so he only is inside. He stands where his step covered nothing, and makes way for
+## her only where it is she he makes way for: he does it for the figures of events too.
 static func walker(read: Dictionary) -> PackedStringArray:
 	var door := _word(read, "door")
 	if door == "inspection":
 		return PackedStringArray(["walker:door:inspection"])
-	var says := PackedStringArray(["walker:near"])
+	var says := PackedStringArray()
+	var stands := _far(read, "covered", INF) < STOOD_PX
+	if _is(read, "in_sight"):
+		says.append("walker:near")
 	if _far(read, "distance") < WALKER_CLOSE_PX:
 		says.append("walker:close")
-	if door == "waiting" or door == "emerging":
+	if _is(read, "touched") and not _is(read, "was_touched"):
+		says.append("walker:bumped")
+	if door == "emerging" or door == "waiting" and stands:
 		says.append("walker:door:%s" % door)
-	if _is(read, "at_the_curb"):
+	if _is(read, "at_the_curb") and stands:
 		says.append("walker:waits_at_the_curb")
 	if _is(read, "goes_round_a_body"):
-		says.append("walker:detours")
-	elif _far(read, "sidestep") > 0.0:
+		if not stands:
+			says.append("walker:detours")
+	elif _far(read, "sidestep") > 0.0 and _is(read, "for_her") and not stands:
 		says.append("walker:steps_aside")
-	if _far(read, "yields_for") > 0.0:
-		says.append("walker:hurries_out_of_the_way" if _is(read, "hurries") else "walker:lets_her_by")
-	if _is(read, "turned_back"):
+	# One held at the curb or by a hut goes by that, whatever he was asked before.
+	if _far(read, "yields_for") > 0.0 and _is(read, "for_her") and not _is(read, "at_the_curb") and door != "waiting":
+		if _is(read, "hurries") and not stands:
+			says.append("walker:hurries_out_of_the_way")
+		elif stands and not _is(read, "hurries"):
+			says.append("walker:lets_her_by")
+	if _is(read, "turned_back") and not _is(read, "refuses_a_door"):
 		says.append("walker:turns_back")
 	if _is(read, "startled"):
 		says.append("walker:startled")
-	if _far(read, "speed") < STANDS_AT:
+	if stands and _far(read, "speed") < STANDS_AT:
 		says.append("walker:stands")
-	if _is(read, "put_down"):
+	if _is(read, "put_down") and _is(read, "in_sight"):
 		says.append("walker:comes_into_the_street")
 	return says
 
@@ -125,15 +156,16 @@ static func is_put_down(jumped: float, door: String) -> bool:
 	return jumped > PUT_DOWN_PX and door != "inspection" and door != "emerging"
 
 
-## Whether what went `before` along its street goes the other way along the same one `now`: each is the street, whether it
-## runs up the screen, and the way along it, 1 or -1.
-static func turned_back(before: Vector3i, now: Vector3i) -> bool:
-	return before.x == now.x and before.y == now.y and before.z == -now.z and now.z != 0
+## Whether what went `before` along its street and `jumped` px in this step goes the other way along the same one `now`: each
+## is the street, whether it runs up the screen, and the way along it, 1 or -1.
+static func turned_back(before: Vector3i, now: Vector3i, jumped: float) -> bool:
+	return before.x == now.x and before.y == now.y and before.z == -now.z and now.z != 0 and jumped < TURNS_WITHIN_PX
 
 
+## Somebody of a park. One who got up and went leaves the bench or the swing, with nobody on it.
 static func park(read: Dictionary) -> PackedStringArray:
 	var says := PackedStringArray()
-	if not _is(read, "in_view"):
+	if not _is(read, "in_view") or _is(read, "gone"):
 		return says
 	if _is(read, "walks_out"):
 		says.append("park:walks_out")
@@ -144,8 +176,21 @@ static func park(read: Dictionary) -> PackedStringArray:
 	return says
 
 
-## Her: what her own step came to. One held, led or put down goes nowhere by herself, so she neither walks, runs nor
-## stands, and what she met before is old.
+## A street closed for the day, by what closed it: she sees it where some of a barrier's ground is in view.
+static func closure(read: Dictionary) -> PackedStringArray:
+	if not _is(read, "in_view"):
+		return PackedStringArray()
+	return PackedStringArray(["closure:seen %s" % _word(read, "id")])
+
+
+## Whether her step went along what she met: she pushes into it, goes on, and another way than she pushes.
+static func goes_along(read: Dictionary) -> bool:
+	return _is(read, "pressed") and _far(read, "own") >= STOOD_PX and _far(read, "covered", INF) < INF \
+			and _far(read, "into") >= PUSHES_INTO and _far(read, "off") >= SLIDES_OFF
+
+
+## Her: what her own step came to, `own` the px of the step itself and `covered` those with what a shove added. One held, led
+## or put down goes nowhere by herself, so she neither walks, runs nor stands, and what she met before is old.
 static func her(read: Dictionary) -> PackedStringArray:
 	var says := PackedStringArray()
 	var covered := _far(read, "covered", INF)
@@ -154,41 +199,63 @@ static func her(read: Dictionary) -> PackedStringArray:
 		says.append("her:moved")
 		if _far(read, "section") == 1.0:
 			says.append("escape:1:through_a_door")
-	for mark: String in ["detained", "led", "hidden", "carrying", "shoved", "camera_focused"]:
+	for mark: String in ["detained", "led", "hidden", "carrying", "camera_focused"]:
 		if _is(read, mark):
 			says.append("her:%s" % mark)
+	if _is(read, "shoved") and _far(read, "pushed") >= STOOD_PX and not is_put:
+		says.append("her:shoved")
 	if _word(read, "alert") != "" and _word(read, "alert") != "none":
 		says.append("her:alert:%s" % _word(read, "alert"))
 	if _is(read, "shoved") or _is(read, "detained") or _is(read, "led") or _word(read, "met").begins_with("event "):
 		says.append("her:touched")
 	if _is(read, "detained") or _is(read, "led") or _is(read, "hidden") or is_put or covered == INF:
 		return says
-	var goes := covered >= STOOD_PX
+	var goes := _far(read, "own") >= STOOD_PX
+	var stands := not goes and covered < STOOD_PX
 	if goes and _is(read, "runs"):
 		says.append("her:running")
-	elif goes and not _is(read, "idle"):
+	elif goes and _is(read, "pressed") and not _is(read, "idle"):
 		says.append("her:walking")
-	elif not goes and _is(read, "idle") and not _is(read, "pressed"):
+	elif stands and _is(read, "idle") and not _is(read, "pressed"):
 		says.append("her:standing")
-	if _is(read, "pressed") and _word(read, "met") != "":
-		says.append("her:%s %s" % ["slides" if goes else "blocked", _word(read, "met")])
-	if goes and _word(read, "tile") != "":
-		says.append("her:on:%s" % _word(read, "tile"))
-		if _word(read, "came_from") == "home" and _word(read, "tile") != "home":
+	if _word(read, "met") != "":
+		if goes_along(read) and _far(read, "slid_for") >= SLIDES_FOR:
+			says.append("her:slides %s" % _word(read, "met"))
+		elif stands and _is(read, "pressed") and _far(read, "into") >= PUSHES_INTO:
+			says.append("her:blocked %s" % _word(read, "met"))
+	var tile := _word(read, "tile")
+	var from := _word(read, "came_from")
+	if goes and tile != "":
+		says.append("her:on:%s" % tile)
+		if from == "home" and tile != "home":
 			says.append("her:leaves_her_door")
+		if tile in ON_THE_ROAD and from != "" and from not in ON_THE_ROAD:
+			says.append("her:steps_onto_the_road")
+		if _is(read, "on_calm") and from != "" and not _is(read, "was_on_calm"):
+			says.append("her:steps_onto_calm_ground")
 	return says
 
 
+## The baby: `was` is its state a step ago, on the same walk. One put to sleep before the walk, or awake again with the next
+## morning, neither falls asleep nor wakes.
 static func baby(read: Dictionary) -> PackedStringArray:
 	var state := _word(read, "state")
 	var says := PackedStringArray()
 	if state != "":
 		says.append("baby:%s" % state)
+	if state == "asleep" and _word(read, "was") == "awake":
+		says.append("baby:falls_asleep")
+	elif state == "awake" and _word(read, "was") == "asleep":
+		says.append("baby:wakes")
 	if state != "" and state != "crying":
 		says.append("baby:cue:%s" % _word(read, "cue"))
-	if _word(read, "stall") != "":
+	# Standing drains sleep there is, and one held stands by no wish of hers.
+	if _word(read, "stall") == "standing still":
+		if _is(read, "sleep_falls") and not _is(read, "held"):
+			says.append("baby:stall:standing still")
+	elif _word(read, "stall") != "":
 		says.append("baby:stall:%s" % _word(read, "stall"))
-	if _far(read, "self_landed") > 0.0:
+	if _far(read, "self_incoming") > 0.0:
 		says.append("baby:fed_by_her_own_running_or_the_alley")
 	if _word(read, "hears") != "" and _far(read, "incoming") > 0.0:
 		says.append("baby:fed_by_row:%s" % _word(read, "hears"))
@@ -238,7 +305,7 @@ static func does(read: Dictionary) -> PackedStringArray:
 		"hold": _is(read, "holds_her"),
 		"investigation": _is(read, "has_men_out"),
 		"officer_stops_her": phase == "stopped",
-		"officer_walks_back": _is(read, "walks_back"),
+		"officer_walks_back": _is(read, "walks_back") and phase == "leaving" and moving,
 		"pursuit": _is(read, "chases"),
 		"pursuit_given_up": _is(read, "gave_up") and _is(read, "outrun"),
 		"seen_warning": _is(read, "warns_once_seen") and _is(read, "warning_is_over"),
