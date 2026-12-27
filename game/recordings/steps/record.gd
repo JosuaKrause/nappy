@@ -14,9 +14,10 @@ extends Node
 ## one. What no state tells is heard by the subclasses in `heard/`, put on the living things as they come into the tree.
 ##
 ## A step is noted at its beginning (a child that runs before every other node), right after the camera's place (a last
-## child of the stroller) and at its end (this node, which runs after every other).
+## child of the stroller) and at its end (this node, which runs after every other). **What is drawn of it is asked for as the
+## next step begins**: a canvas is drawn on between the two.
 
-const MAIN := preload("res://scenes/main.tscn")
+const MAIN := "res://scenes/main.tscn"
 const MainScript := preload("res://src/main.gd")
 const Book := preload("res://game/recordings/steps/book.gd")
 const State := preload("res://game/recordings/steps/state.gd")
@@ -24,16 +25,13 @@ const Notes := preload("res://game/recordings/steps/heard/notes.gd")
 const Her := preload("res://game/recordings/steps/heard/her.gd")
 const Blocked := preload("res://game/recordings/steps/heard/blocked.gd")
 const Listeners := preload("res://game/recordings/steps/heard/listeners.gd")
+const Canvas := preload("res://game/recordings/steps/heard/canvas.gd")
 const NOTES_WHAT_IS_GIVEN := "NotesWhatIsGiven"
 ## The generators that draw at dawn alone, by their holder: what they drew is in the recordings of the cities.
 const OF_DAWN: Array[String] = ["_rng of park_layout.gd"]
 const NO_BUDGET_USEC := 1 << 40
 ## What the clock says to whoever asks how long a thing took.
 const LAST := 2147483647
-## The groups this game does not say yet, and why.
-const UNSAID: Dictionary[String, String] = {
-	"drawn": "the list of what is drawn has to be worked out from the nodes",
-}
 ## The questions that are asked of something made for the one question or through a `static` function, which nobody can
 ## stand in front of.
 const UNHEARD: Array[String] = ["just_out_of_sight of a warning", "is_open_way of a warning",
@@ -56,6 +54,9 @@ var _alone := false
 var _counts := false
 var _given := []
 var _over := false
+## The step that has been taken waits for its picture before it is written.
+var _waits_for_its_picture := false
+var _view := Rect2()
 
 
 ## A child that calls back in its turn of the step.
@@ -96,9 +97,12 @@ func _ready() -> void:
 	Notes.read_the_table(Book.ANSWERS)
 	if not _alone:
 		_listen()
+		if not Canvas.listen():
+			_fail("not everything that draws can be heard")
+			return
 	var silent := SilentLog.new()
 	silent.begin_run(0)
-	_main = MAIN.instantiate() as MainScript
+	_main = (load(MAIN) as PackedScene).instantiate() as MainScript
 	_main.use_run_log(silent)
 	_state = State.new(_main)
 	add_child(_main)
@@ -113,6 +117,9 @@ func _node_came(node: Node) -> void:
 	_state.node_came(node)
 	if _alone:
 		return
+	Canvas.node_came(node)
+	if node is Sitting:
+		_put_on((node as Sitting).atlas(), Canvas.Sinks.NamingLibrary)
 	var listener := Listeners.of_a_node(node)
 	if listener != null:
 		_put_on(node, listener)
@@ -135,6 +142,13 @@ func _fail(why: String) -> void:
 
 
 func _begin_the_step() -> void:
+	if _waits_for_its_picture:
+		_write_the_picture()
+		if _is_the_last():
+			_over = true
+			_counts = false
+			_finish("to the walk's end" if _is_the_walks_last() else "stopped early")
+			return
 	var lock: RigLock = _main.get("_rig_lock") as RigLock
 	if lock != null:
 		lock.set("_quit_deadline_msec", 0)
@@ -168,32 +182,57 @@ func _note_what_is_given() -> void:
 		_given = _state.say_given()
 
 
-## The end of a step.
+## The end of a step. The one in which the day ends has no picture: the tree is paused, so nothing goes where the step took it.
 func _physics_process(_delta: float) -> void:
 	if not _counts:
 		return
-	var ended := _state.day().phase() == GameEnums.DayPhase.OVER
-	var is_last := ended or (_last > 0 and _steps >= _last)
-	if not _alone or is_last:
-		_write_the_step()
-	var whole_to := OS.get_environment("STEPS_WHOLE").get_slice("-", 1).to_int()
-	var may_stop := OS.get_environment("STEPS_OF").to_int() > 0 and _steps >= whole_to
-	if is_last or may_stop:
+	if not _alone or _is_the_walks_last():
+		_say_the_step()
+	if _day_is_over() or (_alone and _is_the_walks_last()):
+		_book.end_step(_state.words)
 		_over = true
-		_finish("to the walk's end" if is_last else "stopped early")
+		_finish("to the walk's end")
+	elif not _alone:
+		_view = _state.what_the_picture_shows()
+		_waits_for_its_picture = true
+
+
+func _day_is_over() -> bool:
+	return _state.day().phase() == GameEnums.DayPhase.OVER
+
+
+func _is_the_walks_last() -> bool:
+	return _day_is_over() or (_last > 0 and _steps >= _last)
+
+
+func _is_the_last() -> bool:
+	var whole_to := OS.get_environment("STEPS_WHOLE").get_slice("-", 1).to_int()
+	return _is_the_walks_last() or OS.get_environment("STEPS_OF").to_int() > 0 and _steps >= whole_to
+
+
+func _write_the_picture() -> void:
+	_waits_for_its_picture = false
+	var words := []
+	_book.say("drawn", Canvas.say(_view, words))
+	_state.words["drawn"] = words
+	_book.end_step(_state.words)
 
 
 ## A route rig that has come to where it was to go, or finds no way, quits the game in mid-day: the walk ends there.
 func _exit_tree() -> void:
 	if _main != null and not _over and _steps > 0:
 		_over = true
+		# The nodes are going already, so its last step has no picture.
+		if _waits_for_its_picture:
+			_book.end_step(_state.words)
 		_finish("where the rig quit the game")
 	# What a script still holds as the engine goes down is freed in an order nobody keeps.
 	Notes.live = Callable()
 	Listeners.forget()
+	Canvas.forget()
 
 
-func _write_the_step() -> void:
+func _say_the_step() -> void:
 	var words := _state.words
 	_book.say("given", _given)
 	_book.say("her", _state.say_her())
@@ -212,9 +251,10 @@ func _write_the_step() -> void:
 	if not _alone:
 		_book.say_as("answers", Notes.answers_said())
 		words["answers"] = Notes.asked_words.keys()
+		_book.say("drawn", [])
+		words["drawn"] = []
 	if _steps == 1 or _alone:
 		_look_for_uncounted_generators()
-	_book.end_step(words)
 
 
 func _finish(how: String) -> void:
@@ -230,10 +270,10 @@ func _finish(how: String) -> void:
 	if not _book.close(head):
 		_fail("the file could not be closed")
 		return
-	for group in UNSAID:
-		print("steps: NOT SAID: %s: %s" % [group, UNSAID[group]])
 	for asked in UNHEARD:
 		print("steps: NOT HEARD: %s" % asked)
+	for laid: String in Canvas.surprises:
+		print("steps: NOT IN drawn: %s" % laid)
 	for asked: String in Notes.surprises:
 		print("steps: NOT IN answers.tsv: %s" % asked)
 	print("steps: %d steps of day %d, %s" % [_steps, _day, how])

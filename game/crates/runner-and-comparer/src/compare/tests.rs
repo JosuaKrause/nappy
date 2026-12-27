@@ -833,7 +833,8 @@ fn a_group_that_both_leave_empty_is_not_proven() {
             assert_eq!(in_two, [], "{name}");
             assert_eq!(in_all, [Lack::AGroup(group)], "{name}");
         } else {
-            let many = if name == "given" { STEPS - 1 } else { STEPS };
+            let not_in_the_last = ["given", "drawn"].contains(&name);
+            let many = if not_in_the_last { STEPS - 1 } else { STEPS };
             assert_eq!(in_two, lack(from(5, 2)), "{name}");
             assert_eq!(in_all, lack(from(1, many)), "{name}");
         }
@@ -896,18 +897,20 @@ fn where_she_comes_to_be_held_or_marked_somebody_gave_the_order() {
     }
 }
 
-/// The day ends in it before she takes hers.
+/// The day ends in it before she takes hers, and the world stands still before it is drawn.
 #[test]
-fn in_the_walks_last_step_nothing_has_to_be_given() {
-    let clear = |at: u32| {
-        move |step: u32, said: &mut Said| {
-            if step == at {
-                said.of("given").clear();
+fn in_the_walks_last_step_nothing_has_to_be_given_or_drawn() {
+    for name in ["given", "drawn"] {
+        let clear = |at: u32| {
+            move |step: u32, said: &mut Said| {
+                if step == at {
+                    said.of(name).clear();
+                }
             }
-        }
-    };
-    assert_eq!(lacks_of(&ends, clear(STEPS)), []);
-    assert_ne!(lacks_of(&ends, clear(STEPS - 1)), []);
+        };
+        assert_eq!(lacks_of(&ends, clear(STEPS)), [], "{name}");
+        assert_ne!(lacks_of(&ends, clear(STEPS - 1)), [], "{name}");
+    }
     let others = |step: u32, said: &mut Said| {
         if step == STEPS {
             said.of("her").clear();
@@ -958,6 +961,7 @@ fn what_may_be_empty_in_both_is_a_difference_in_one_alone() {
         "warnings",
         "ground written",
         "told",
+        "drawn",
     ] {
         let without = move |step: u32, said: &mut Said| {
             if step == 5 {

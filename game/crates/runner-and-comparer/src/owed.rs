@@ -58,7 +58,7 @@ const fn owed(
 }
 
 /// The groups that may be empty in some steps. Every other has something in each.
-pub(crate) const GROUPS_THAT_MAY: [Owed; 7] = [
+pub(crate) const GROUPS_THAT_MAY: [Owed; 8] = [
     owed(
         GIVEN_NAME,
         InAStep::ButTheLast,
@@ -100,6 +100,12 @@ pub(crate) const GROUPS_THAT_MAY: [Owed; 7] = [
         InAStep::WhereTheDayIsOver,
         InTheWalk::Always,
         "in some steps, not in all and not in the one in which the day ends",
+    ),
+    owed(
+        "drawn",
+        InAStep::ButTheLast,
+        InTheWalk::Always,
+        "in the walk's last step: the world stands still before it is drawn",
     ),
 ];
 

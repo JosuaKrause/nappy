@@ -87,6 +87,14 @@ func say_camera() -> Array:
 	return [place.x, place.y, her().view_margin_of_the_tick()]
 
 
+## The part of the world on the picture, a tile more on each side.
+func what_the_picture_shows() -> Rect2:
+	var player := her()
+	var camera: Camera2D = player.get_node("Camera2D") as Camera2D
+	var size := player.get_viewport_rect().size / camera.zoom
+	return Rect2(player.view_place_of_the_tick() - size * 0.5, size).grow(Tuning.TILE_SIZE)
+
+
 func say_baby() -> Array:
 	var baby: Baby = _main.get("_baby") as Baby
 	return [baby.excitement_level(), baby.sleepiness_level(), baby.last_frame_incoming(), baby.last_frame_decay(),

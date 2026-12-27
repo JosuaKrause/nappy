@@ -132,6 +132,7 @@ fn what_is_owed_hangs_on_what_the_step_says() {
         ..quiet
     };
     assert!(owed("given", quiet) && !owed("given", at_the_end));
+    assert!(owed("drawn", quiet) && !owed("drawn", at_the_end));
     assert!(owed("her", quiet) && owed("her", at_the_end));
     assert!(owed("cars", quiet) && !owed("cars", day_one));
     assert!(!owed("orders to her", quiet) && owed("orders to her", held));

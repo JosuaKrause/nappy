@@ -77,7 +77,7 @@ quantity means stands where the list is made: `ports::fingerprint` for twelve of
 | `warnings` | whole | each at the picture's edge |
 | `ground written` | whole | each tile that was laid shut or opened in the step |
 | `told` | whole | each thing that happened, in the order told |
-| `drawn` | fingerprint | each thing over the still ground, then the screen's own |
+| `drawn` | fingerprint | each thing over the still ground that touches the picture, then the screen's own; none in the walk's last step |
 | `draws` | whole | one for each kind of generator: how many random draws those of today have taken |
 | `answers` | a print for each question | each number of each answer at the seven seams |
 
@@ -230,6 +230,52 @@ Read off the old game, for those whose name leaves it open:
 `HerOrder::ComeFromBehind` has six numbers where there is room for four. It is given while she waits behind her door,
 before the first step, so no walk holds it.
 
+### What is drawn
+
+**A thing is one call of the old game's drawing**, or one picture, colored box or line of text of a node that draws itself.
+What it holds:
+
+| Quantity | What it is |
+|---|---|
+| `picture` | its name in the table of pictures; `rectangle` for a filled one along the axes and a colored box, `outline` for any other filled shape, a circle and the shade on a roof too, `line` for a line, an arc and the rim of a rectangle; `harbor` for the water; a line of text itself, without the spaces at its ends where a label broke it |
+| `part.x` to `part height` | the part that is laid, in the picture's own px; 0 four times for the whole |
+| `layer` | its number in `paint::Layer`; 12 for whatever is on the screen and not in the world |
+| `at.x`, `at.y` | its upper left corner, of a turned one the corner it would have unturned about its middle; of a shape that is no picture the corner of the box round it; of a line of text the left end of its base line. In the world's px, on layer 12 in the screen's |
+| `width`, `height` | as it is laid. A line of text has 0 and the size of its letters. How thick a line is stands nowhere |
+| `turned by`, `is mirrored` | as `paint::Turn`. One that lies on its head is mirrored and turned by half a turn. A tape between two poles, which leans without being turned, has the angle of its upper edge, and its corner is its own |
+| `coat` | 0 for a picture whose sheet holds numbers in place of colors, -1 for every other |
+| `tint` | the call's color times that of everything it is a part of. The rim round what excites her has its glow's; a picture that fades from corner to corner is as strong as at its strongest |
+
+- **The order** is the layer; on the two that stand on the ground (`Buildings`, `Entities`) the feet, level where the engine
+  takes them for level; then the place in the tree, and in one item the order of its calls. On layer 12 the number of the
+  `CanvasLayer` stands in place of the feet. **On every other layer the order is the tree's**, though the engine lets a
+  shadow follow its owner's feet: which of two shadows lies on the other shows nowhere, since all are one color.
+  **The rim round what excites her lies right behind its owner, on the owner's layer** (`EntityHalo`), and not on `Halo`.
+- **It is on the list where it touches the picture**: what the camera's noted place shows, a tile more on each side. Each
+  thing by itself, not the item it is a part of. What has no strength at all is not there.
+- **Each thing where the step took it.** Whatever asks how far a picture is into the next step is told: all the way.
+- **Left out:** the still ground (`SceneryRegion`, `CityDecals`, `BuildingShadows`), eleven of the twelve places a halo is
+  traced at, the outline round letters, the button's picture inside a line of help, the developer's lines in the corner, which tell what the machine measures, and the
+  light over the world and what a shader makes of a picture, which are no quantity.
+- **In the walk's last step nothing is drawn**, whatever ends it: the tree is paused, so no figure goes where the step took
+  it, or the game is on its way out. A walk that was ended early by `--steps` or `--whole` has its last picture.
+
+### Which groups can be compared when
+
+The new game's page grows part by part, and what it does not have yet it leaves unsaid; `--only` names what is held then.
+
+| Once the new page has | Comparable |
+|---|---|
+| her, the camera and the ground, no people, no cars, no events (the first page) | `given`, `her`, `camera`; her steps only as long as nobody stands in her way and nothing holds her, so with her place given |
+| the day, the baby | `day` but for `owed ahead`, `baby` only where nothing excites her: both follow from the crowd and the events |
+| the crowd | `walkers`, `cars`: the first difference is the crowd's own only until an event moves somebody |
+| the events | `events`, `warnings`, `ground written`, `told`, `orders to her`, `baby` and `day` whole, `draws` whole, the seams of `answers` |
+| all looks and the screen | `drawn` |
+
+**`drawn` is one print for all layers**, so it is the same only when everything that is drawn is there: it is the last group.
+Before that both walks are written with some steps `--whole`, and a person reads the first things that differ: the houses,
+the fixtures and her stand there from the first page on, each with its place.
+
 ### What both games may leave empty
 
 A group or a seam that both games left empty is the same in both and says nothing. So the comparison calls it "not
@@ -245,6 +291,7 @@ live, by what `her` and `day` say. `owed.rs` has the same list, and a test holds
 | warnings | in all steps: nothing is announced at the picture's edge |
 | ground written | in all steps: no body is laid on the ground or taken up |
 | told | in some steps, not in all and not in the one in which the day ends |
+| drawn | in the walk's last step: the world stands still before it is drawn |
 
 Every other group has something in every step.
 
@@ -314,8 +361,8 @@ game/recordings/steps/record.sh alone day-06 -- --seed 4242 --day 6 --route mark
 ```
 
 `--help` has every flag. A walk is played twice and kept only where both files are the same. `alone` plays it with the
-recorder and without it and holds the last step of both against each other. **What the old game does not say yet stands in
-`UNSAID` of `record.gd`**, with why; the script names it after every walk, and the comparison is asked `--without` it.
+recorder and without it and holds the last step of both against each other. The old game says
+every group; the script names after a walk what it met and could not say.
 
 **`small/` holds the walks of `small.tsv`, each packed with gzip**: `gunzip -c small/NAME.walk.gz > NAME.walk` before it is
 compared. `record.sh small` makes them again.
@@ -365,8 +412,12 @@ It boots the game from `main.tscn` under a node of its own, with its flags and i
   `teleport_to()`, `warn()` and the rest), and the functions that shut and open a tile of the day's map for `ground
   written`. **The signals of `EventBus` that `ports::Told::signal()`
   names, with `about()`'s word, are `told`**; the others are left out.
-- **`drawn`** is to be worked out from the nodes as `ports::fingerprint` says. It is the largest piece, and the walks are
-  worth recording before it is there: a group that is not said has the byte 2.
+- **`drawn`** is heard by `heard/canvas.gd`. A canvas cannot be asked what it was handed, and no subclass can stand in front
+  of the engine's own `draw_texture()`. So before the game is made, each script of `src/` that draws is given its own source
+  again, in memory alone, in which every drawing call goes to a function that notes it and hands it on; a new script that
+  draws is heard without a word here. A canvas item keeps what it was drawn with until it draws again, and so do the notes.
+  The list is put together as the next step begins, since a canvas is drawn on between two steps: a step waits for its
+  picture before it is written.
 - **`draws`** counts a generator from the state its seed gives, one more generator seeded alike, to its own, one bit of
   the distance after another (whole numbers wrap in GDScript as this needs):
 
@@ -456,5 +507,7 @@ A day has 6,300 steps (210 seconds), and more only where `--invincible` holds it
 streets get, a step takes about 370 bytes without its answers, 2.4 MB for the day, and each question in each step 10
 more. A step of day 1 comes to 1 KB, one of day 6 to 1.3 KB and one of day 10 or 13, with checkpoints and what stands at
 them, to 3 KB, most of it the prints of what the walkers ask the huts. So a day walked to its last second is 6 to 20 MB,
-and its answers whole would be some hundred. gzip takes it to a quarter. The old game plays about 30 to 40 steps a second
-while it writes, so such a day takes about three minutes, and twice that since it is played twice.
+and its answers whole would be some hundred. gzip takes it to a quarter. What is drawn is 100
+to 420 things in a step, up to 22 KB if it were whole, and as a fingerprint it is thirteen bytes; to put the list together
+takes a fifth of the time. The old game plays 12 to 15 steps a second while it writes, so such a day takes seven to nine
+minutes, and twice that since it is played twice.
