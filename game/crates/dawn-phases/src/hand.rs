@@ -6,12 +6,12 @@ use crate::{Given, Made};
 use base::{BlockPurpose, Cell, CellRect, CitySizes, Random, Rect, RunTrace, StreetLattice, TileType, Vec2};
 use facts::{
     BlockLayout, BlockPlan, CalmAreas, CityDraft, CityMap, CityNow, CityState, Corridor,
-    DawnWishes, DayWalk, EventPlan, FireStreets, Location, LocationKind, Scar, Segment,
+    DawnWishes, DayWalk, EventPlan, FireStreets, Location, LocationKind, PlanId, Scar, Segment,
     Today, TutorialRoute, WorldMap,
 };
 use ports::{
-    BuildAsk, BuildsPlans, DawnsDraw, DayReach, DrawAsk, FakeMakers, GroundForRows, JudgeAsk,
-    MakesBags, MakesTheDraw, MakesTheRules, PlaceBook, PlaceJudge, RoomLeft, RoomOnTheStreet,
+    BuildAsk, BuildsPlans, DawnsDraw, DayReach, DrawAsk, FakeMakers, FakePlaces, GroundForRows,
+    JudgeAsk, LocationId, MakesBags, MakesTheDraw, MakesTheRules, PlaceBook, PlaceJudge, RoomLeft, RoomOnTheStreet,
     RulesAsk, StreetRule, ViewBag,
 };
 use rows::{DaySpec, EventCatalogue, EventDef, PlacementView};
@@ -166,6 +166,8 @@ pub(crate) struct Makers {
     pub fakes: FakeMakers,
     /// Tiles the day's rules leave no room on.
     pub no_room: Vec<Cell>,
+    /// How far apart the day's rules hold two that stand, in px.
+    pub apart: f64,
     /// Tiles whose plan would take her line from her.
     pub takes_her_line: Vec<Cell>,
     /// Tiles the judge of places refuses.
@@ -178,6 +180,7 @@ pub(crate) struct Makers {
 /// The day's rules: room everywhere but on the tiles named.
 struct Rules {
     no_room: Vec<Cell>,
+    apart: f64,
     takes_her_line: Vec<Cell>,
     heard: Rc<RefCell<Heard>>,
 }
@@ -186,12 +189,15 @@ impl RoomOnTheStreet for Rules {
     fn room(
         &mut self,
         _: CityNow<'_>,
-        _: &EventPlan,
+        plan: &EventPlan,
         _: base::BlockerRole,
         tile: Cell,
-        _: &[&EventPlan],
+        among: &[&EventPlan],
     ) -> RoomLeft {
-        let is_refused = self.no_room.contains(&tile);
+        let is_crowded = among
+            .iter()
+            .any(|other| other.placed_at().distance_to(plan.placed_at()) < self.apart);
+        let is_refused = is_crowded || self.no_room.contains(&tile);
         RoomLeft {
             room: if is_refused {
                 f64::NEG_INFINITY
@@ -248,6 +254,7 @@ impl MakesTheRules for Makers {
         }
         Box::new(Rules {
             no_room: self.no_room.clone(),
+            apart: self.apart,
             takes_her_line: self.takes_her_line.clone(),
             heard: Rc::clone(&self.heard),
         })
@@ -333,9 +340,52 @@ impl PlaceJudge for Judge {
     }
 }
 
+/// The fake book, its places told as well who holds them: the fake keeps that beside them.
+struct Book(FakePlaces);
+
+impl PlaceBook for Book {
+    fn holding(&self, tile: Cell, kind: TileType) -> Option<LocationId> {
+        self.0.holding(tile, kind)
+    }
+    fn all(&self) -> Vec<LocationId> {
+        self.0.all()
+    }
+    fn open(&self) -> Vec<LocationId> {
+        let mut open = self.0.all();
+        open.retain(|id| self.0.get(*id).is_some_and(Location::is_open));
+        open
+    }
+    fn sections_in(&self, view: PlacementView) -> Vec<LocationId> {
+        self.0.sections_in(view)
+    }
+    fn get(&self, id: LocationId) -> Option<&Location> {
+        self.0.get(id)
+    }
+    fn held_by(&self, id: LocationId) -> Option<PlanId> {
+        self.0.held_by(id)
+    }
+    fn record(&mut self, id: LocationId, plan: Option<PlanId>) {
+        self.0.record(id, plan);
+        self.0.places[id.0 as usize].0.record(plan);
+    }
+    fn assign(&mut self, id: LocationId, plan: PlanId) {
+        self.0.assign(id, plan);
+        self.0.places[id.0 as usize].0.take(plan);
+    }
+    fn hold_for_the_wall(&mut self, id: LocationId) {
+        self.0.hold_for_the_wall(id);
+    }
+    fn take_for_her_walk(&mut self, id: LocationId, plan: PlanId) {
+        self.0.take_for_her_walk(id, plan);
+    }
+    fn give_back(&mut self, id: LocationId, plan: PlanId) {
+        self.0.give_back(id, plan);
+    }
+}
+
 impl MakesTheDraw for Makers {
-    fn book(&self, city: CityNow<'_>, walk: &DayWalk) -> Box<dyn PlaceBook> {
-        self.fakes.book(city, walk)
+    fn book(&self, _: CityNow<'_>, _: &DayWalk) -> Box<dyn PlaceBook> {
+        Box::new(Book(self.fakes.places.clone()))
     }
     fn judge(
         &self,
