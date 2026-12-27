@@ -42,7 +42,13 @@ fn dawns_again(play: &mut Play, between: impl FnOnce(&mut RunState)) {
     let of_the_city = (&mut play.city, &mut play.people);
     let days = (&mut play.run, &mut play.trace);
     let made_of = (&play.config, &*play.made);
-    (play.day, play.events) = dawn_whole(of_the_city, made_of, days, None, &play.clock);
+    (play.day, play.events) = dawn_whole(
+        of_the_city,
+        made_of,
+        days,
+        None,
+        (&play.clock, Opens::OnHerWalk),
+    );
     play.day.flow.engage(&mut Vec::new());
     play.lands = None;
 }

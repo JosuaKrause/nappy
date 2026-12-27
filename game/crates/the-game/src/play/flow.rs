@@ -16,31 +16,6 @@ pub(super) const HER_ZOOM: f64 =
 const AT_HER_DOOR: f64 = 1.0;
 
 impl Play {
-    /// The title stands before the day: the city lives, she is not there yet, and no clock of the day runs. Asked before the
-    /// first step.
-    pub fn wait_behind_the_title(&mut self) {
-        let begins = self.day.her.now().place;
-        let rules = day_flow::DayRules {
-            is_invincible: self.config.is_invincible(),
-            daylight: self.config.daylight(),
-        };
-        let ground = walked_ground(self.city.now(), &self.day.streets);
-        let spec = self.day.spec.clone();
-        self.renew_the_flow(day_flow::Day::new(spec, rules, begins, ground));
-        self.flow.open_title();
-        self.is_at_the_title = true;
-        self.stands_aside = true;
-        self.has_been_met = false;
-        self.day.step_out = None;
-    }
-
-    /// Puts a day that has not begun in the place of one that has, the ground before her door still held.
-    fn renew_the_flow(&mut self, morning: day_flow::Day) {
-        let City { map, today, .. } = &mut self.city;
-        self.day.flow = morning;
-        self.day.flow.hold_the_doorstep(map, today);
-    }
-
     /// The title was left. Over a day that opens on a shot of the city it fades first, and stands until
     /// [`Play::advance_the_fade`] says that the picture is black; answers whether it does.
     pub fn leave_the_title(&mut self) -> bool {
@@ -418,7 +393,7 @@ impl Play {
                 (&mut self.city, &mut self.people),
                 &self.made,
                 days,
-                &self.clock,
+                (&self.clock, Opens::OnHerWalk),
             ),
         };
         self.dawning = Some(further);
@@ -497,7 +472,7 @@ impl Play {
                 (&mut self.city, &mut self.people),
                 &self.made,
                 (&mut self.run, &mut self.trace),
-                &self.clock,
+                (&self.clock, Opens::OnHerWalk),
             ));
         }
         self.still = None;
@@ -511,18 +486,19 @@ impl Play {
     }
 }
 
-/// A dawn in one go, for the first day of all, which has nothing to stand before it.
+/// A dawn in one go, for the first day of all, which has at most a title before it.
 pub(super) fn dawn_whole(
     (city, people): (&mut City, &mut People),
     (config, made): (&RunConfig, &Made),
     (run, trace): (&mut RunState, &mut RunTrace),
     at: Option<Vec2>,
-    clock: &Rc<dyn WorkClock>,
+    (clock, opens): (&Rc<dyn WorkClock>, Opens),
 ) -> (Day, Events) {
     let mut dawning = first_light(city, (config, made), (&mut *run, &mut *trace), at);
     loop {
         let days = (&mut *run, &mut *trace);
-        match go_on_dawning(dawning, (&mut *city, &mut *people), made, days, clock) {
+        let city = (&mut *city, &mut *people);
+        match go_on_dawning(dawning, city, made, days, (clock, opens)) {
             Dawning::Done(done) => return *done,
             further => dawning = further,
         }
@@ -550,7 +526,7 @@ pub(super) fn go_on_dawning(
     (city, people): (&mut City, &mut People),
     made: &Made,
     (run, trace): (&mut RunState, &mut RunTrace),
-    clock: &Rc<dyn WorkClock>,
+    (clock, opens): (&Rc<dyn WorkClock>, Opens),
 ) -> Dawning {
     // Nothing of a dawn is told to anybody but the run: her day has not begun.
     let (mut orders, mut told) = (HerOrders::new(), Vec::new());
@@ -611,7 +587,9 @@ pub(super) fn go_on_dawning(
             };
             let view = seen_from(day.her.camera().place());
             let begins = (day.her.now().place, &view);
-            people.begin_the_day(streets, (&day.streets, &day.spec), begins, &mut draws);
+            let keeps_cars = opens == Opens::AtTheTitle;
+            let of_the_day = (&day.streets, &day.spec, keeps_cars);
+            people.begin_the_day(streets, of_the_day, begins, &mut draws);
             day.hold_the_doorstep(city);
             Dawning::Done(both)
         }

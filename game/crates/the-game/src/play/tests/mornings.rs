@@ -13,8 +13,7 @@ fn is_her_door_open(play: &mut Play) -> bool {
 /// It opens for her, stands open as long as she is drawn over it, and is shut from then on. The day after it too.
 #[test]
 fn her_street_door_shuts_behind_her() {
-    let mut play = play("day=5");
-    play.wait_behind_the_title();
+    let mut play = behind_the_title("day=5");
     assert!(!is_her_door_open(&mut play), "behind the title");
     play.leave_the_title();
     for day in [5, 6] {
@@ -37,8 +36,7 @@ fn her_street_door_shuts_behind_her() {
 /// Behind the title the first day opens on the way from the park to her door. Lost and begun again it opens at her door.
 #[test]
 fn the_way_to_the_park_is_shown_behind_the_title_alone() {
-    let mut play = play("daylight=0.002");
-    play.wait_behind_the_title();
+    let mut play = behind_the_title("daylight=0.002");
     assert!(play.leave_the_title());
     while !play.advance_the_fade(STEP) {}
     let mut shown_for = 0;
@@ -55,4 +53,37 @@ fn the_way_to_the_park_is_shown_behind_the_title_alone() {
         assert!(play.looks_at().distance_to(door) < 100.0);
         play.step(STEP, HerKeys::default());
     }
+}
+
+/// Day 1 has no car on its lesson's way, and none comes in from her first step on; the street behind the title has them all
+/// until then. The same day begun again, with no title before it, has none from the start.
+#[test]
+fn the_cars_of_the_first_day_drive_behind_the_title_and_stay_away_from_her_walk() {
+    let query = "daylight=0.002";
+    let mut play = behind_the_title(query);
+    let cars = |play: &Play| play.counted()[0].cars as i64;
+    let all = tuning::crowd_cars(tuning::act_for_day(1));
+    assert_eq!(cars(&play), all);
+    walk(&mut play, Vec2::ZERO, 60);
+    assert_eq!(cars(&play), all, "they are not held there");
+    play.leave_the_title();
+    while !play.advance_the_fade(STEP) {}
+    play.press();
+    play.press();
+    while !play.is_she_walked() {
+        play.step(STEP, HerKeys::default());
+    }
+    let driving = |play: &Play| {
+        let bodies = play.people().crowd().bodies();
+        let on_its_way = |place: Vec2| place.distance_to(play.day().her().now().place) < 700.0;
+        let near = bodies.iter().filter(|body| on_its_way(body.place));
+        near.filter(|body| matches!(body.id, ports::CrowdId::Car(_)))
+            .count()
+    };
+    while !play.is_the_evening_due() {
+        play.step(STEP, HerKeys::default());
+    }
+    assert_eq!(driving(&play), 0);
+    play.go_on_from(play.flow().mode().number());
+    assert_eq!(cars(&play), 0, "begun again");
 }

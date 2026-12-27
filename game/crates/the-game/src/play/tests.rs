@@ -18,15 +18,27 @@ fn play(query: &str) -> Play {
 
 /// The day `run` is in, in a city nobody has walked in yet.
 fn play_of(run: RunState, query: &str) -> Play {
+    play_that(Opens::OnHerWalk, run, query)
+}
+
+/// The page's own start: the title before the day.
+fn behind_the_title(query: &str) -> Play {
+    let run = run_of(4242, &words::run_config(query));
+    play_that(Opens::AtTheTitle, run, query)
+}
+
+fn play_that(opens: Opens, run: RunState, query: &str) -> Play {
     let made = Rc::new(Made::of(&table()).expect("the table is read"));
     let config = words::run_config(query);
     let text = read("facts/tests/old_game/answers/city-4242.json");
     let city = City::of_a_file(&text, &config, &made).expect("the city is read");
-    Play::begin(plays(), config, made, run, city, query)
+    let plays = Plays { opens, ..plays() };
+    Play::begin(plays, config, made, run, city, query)
 }
 
 pub(crate) fn plays() -> Plays {
     Plays {
+        opens: Opens::OnHerWalk,
         clock: Rc::new(crate::StandsStill),
         steps_before: 0,
     }
@@ -98,7 +110,12 @@ fn the_people_of_a_day_are_drawn_from_that_days_own_stream() {
     let view = seen_from(day.her().camera().place());
     let begins = (day.her().now().place, &view);
     let mut draws = run.day_rng(5, "crowd");
-    people.begin_the_day(streets, (&day.streets, &day.spec), begins, &mut draws);
+    people.begin_the_day(
+        streets,
+        (&day.streets, &day.spec, false),
+        begins,
+        &mut draws,
+    );
     let bodies = |people: &People| format!("{:?}", people.crowd().bodies());
     assert!(bodies(played.people()) == bodies(&people));
 }
@@ -733,7 +750,13 @@ fn nothing_of_yesterday_stays() {
     let of_the_city = (&mut run.city, &mut run.people);
     let days = (&mut run.run, &mut trace);
     let clock = plays().clock;
-    (run.day, run.events) = dawn_whole(of_the_city, (&run.config, &made), days, None, &clock);
+    (run.day, run.events) = dawn_whole(
+        of_the_city,
+        (&run.config, &made),
+        days,
+        None,
+        (&clock, Opens::OnHerWalk),
+    );
     run.lands = None;
     run.seconds = 0.0;
     assert_eq!(run.city.dressing.laid(), fresh.city.dressing.laid());
@@ -1488,8 +1511,7 @@ fn a_day_can_be_tried_from_the_meters_the_address_asks_for() {
     assert_eq!(awake.day().phase(), base::DayPhase::Walking);
     let away = play("meters=100,0&at=3488,3870");
     assert_eq!(away.day().phase(), base::DayPhase::Returning);
-    let mut asleep = play("meters=100,0");
-    asleep.wait_behind_the_title();
+    let mut asleep = behind_the_title("meters=100,0");
     assert_eq!(asleep.day().phase(), base::DayPhase::Walking);
     // To the fade, the shot of the way, her door.
     asleep.leave_the_title();
@@ -1507,8 +1529,7 @@ fn a_day_can_be_tried_from_the_meters_the_address_asks_for() {
 /// where it looks, the crowd goes with it, and nobody sees her yet. Once she is the player's all of it is gone.
 #[test]
 fn the_opening_view_passes_what_the_day_has_on_the_way() {
-    let mut play = play("");
-    play.wait_behind_the_title();
+    let mut play = behind_the_title("");
     play.leave_the_title();
     while !play.advance_the_fade(STEP) {}
     let door = play.day().her().now().place;
@@ -1551,8 +1572,7 @@ fn the_opening_view_passes_what_the_day_has_on_the_way() {
 /// The title and her door have a street behind them that does not know of her; she walks into it as the day becomes hers.
 #[test]
 fn nothing_of_the_day_sees_her_before_it_is_hers() {
-    let mut play = play("day=6");
-    play.wait_behind_the_title();
+    let mut play = behind_the_title("day=6");
     assert!(play.stands_aside && !play.has_been_met);
     play.leave_the_title();
     assert!(play.stands_aside && !play.has_been_met);

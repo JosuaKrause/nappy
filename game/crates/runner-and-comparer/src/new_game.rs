@@ -14,7 +14,9 @@ use ports::fingerprint::{NO_CELL, Value};
 use ports::{Alert, AlertSource, CrowdBody, CrowdId, EventPhase, HerOrder, HerPlaced, LiveEvents};
 use rows::RunConfig;
 use std::rc::Rc;
-use the_game::{City, Made, Placed, Play, Plays, Sent, Shown, StandsStill, run_config, run_of};
+use the_game::{
+    City, Made, Opens, Placed, Play, Plays, Sent, Shown, StandsStill, run_config, run_of,
+};
 
 use Value::{F32, F64, I32, U8, U32};
 
@@ -215,6 +217,7 @@ impl Game for NewGame {
         };
         let city = City::of_a_seed(head.seed, &config, &made, &mut trace)?;
         let plays = Plays {
+            opens: Opens::OnHerWalk,
             clock: Rc::new(StandsStill),
             steps_before: OLD_STEPS_BEFORE_A_DAY,
         };

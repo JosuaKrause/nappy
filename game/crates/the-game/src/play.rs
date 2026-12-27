@@ -38,9 +38,19 @@ const PIECES_AHEAD: usize = 1;
 
 use flow::{HER_ZOOM, dawn_whole};
 
+/// What stands before the first walk.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Opens {
+    /// The title: the city lives behind it with all its traffic, she is not there yet, and no clock of the day runs.
+    AtTheTitle,
+    /// Nothing: she is the player's from the first step on.
+    OnHerWalk,
+}
+
 /// How a day is played.
 #[derive(Clone)]
 pub struct Plays {
+    pub opens: Opens,
     /// What work done ahead is timed by.
     pub clock: Rc<dyn WorkClock>,
     /// How many steps the city stood there before the day was put down in it, with nobody out. The scenery's clock ran.
@@ -158,12 +168,17 @@ impl Play {
             (&config, &made),
             (&mut run, &mut trace),
             at,
-            &plays.clock,
+            (&plays.clock, plays.opens),
         );
-        // Nothing stands before her walk until the page says so ([`Play::wait_behind_the_title`]).
-        day.flow.engage(&mut Vec::new());
+        let is_at_the_title = plays.opens == Opens::AtTheTitle;
         let mut flow = RunFlow::new(false);
-        flow.engage();
+        if is_at_the_title {
+            flow.open_title();
+            day.step_out = None;
+        } else {
+            flow.engage();
+            day.flow.engage(&mut Vec::new());
+        }
         let mut list = DrawList::default();
         list.lie_under(&city.overhangs);
         let mut play = Self {
@@ -194,9 +209,9 @@ impl Play {
             halo: screens::ExcitementHalo::default(),
             hints: HintWatch::new(),
             still: None,
-            is_at_the_title: false,
-            stands_aside: false,
-            has_been_met: true,
+            is_at_the_title,
+            stands_aside: is_at_the_title,
+            has_been_met: !is_at_the_title,
         };
         play.begin_to_think();
         play.set_the_meters_asked_for();

@@ -1,7 +1,7 @@
 //! What the browser's page calls once a picture: the city is made while the page says so, then she walks.
 
 use crate::front::{Front, Laid, Stands, lay_the_picture};
-use crate::{City, Made, Play, Plays, run_config, run_of};
+use crate::{City, Made, Opens, Play, Plays, run_config, run_of};
 use base::screen::DESIGN_SIZE;
 use base::{Rect, RunTrace, tuning};
 use controls::{Asked, Controls, Glass, Now, ReturnWindow, Side, SoftArrival};
@@ -212,17 +212,21 @@ impl Page {
                 }
                 let run = self.run.take().expect("a city is made once");
                 let made = Rc::clone(&self.made);
+                let has_a_title = !self.config.skips_the_title();
                 let plays = Plays {
+                    opens: if has_a_title {
+                        Opens::AtTheTitle
+                    } else {
+                        Opens::OnHerWalk
+                    },
                     clock: Rc::clone(&self.clock),
                     steps_before: 0,
                 };
-                let mut play = Play::begin(plays, self.config.clone(), made, run, city, lent.query);
-                if !self.config.skips_the_title() {
-                    play.wait_behind_the_title();
+                let play = Play::begin(plays, self.config.clone(), made, run, city, lent.query);
+                if has_a_title {
                     self.front.open_the_title(self.begins_again);
                     self.arrival.hold_back();
                 }
-                let has_a_title = !self.config.skips_the_title();
                 self.controls.match_the_pause(has_a_title);
                 self.begins_again = false;
                 self.painter.enter(Some(play.harbor()));

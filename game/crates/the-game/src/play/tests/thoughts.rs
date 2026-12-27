@@ -34,8 +34,7 @@ fn thinks(play: &mut Play, most: u32) -> Option<(String, u32)> {
 /// nothing in the run. The thought comes as soon as she is the player's.
 #[test]
 fn she_thinks_nothing_before_the_day_is_hers() {
-    let mut play = play("");
-    play.wait_behind_the_title();
+    let mut play = behind_the_title("");
     let before = shows_left(&play);
     assert_eq!(thinks(&mut play, 300), None);
     play.leave_the_title();

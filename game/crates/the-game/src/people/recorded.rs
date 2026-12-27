@@ -221,7 +221,7 @@ fn played(kind: &str) -> (usize, usize) {
         lights: &mut signals,
     };
     let view = seen_from(case.start);
-    let of_the_day = (&day.day().streets, &day.day().spec);
+    let of_the_day = (&day.day().streets, &day.day().spec, false);
     let mut draws = Random::new(case.draws_from);
     people.begin_the_day(streets, of_the_day, (case.start, &view), &mut draws);
     let mut sum = 0_i64;

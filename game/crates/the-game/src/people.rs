@@ -170,19 +170,19 @@ impl People {
     }
 
     /// The day's whole crowd round `at`, as dense as the day says, or nobody at all. A day that begins without cars on
-    /// its lesson's way has them taken aside before anybody is made, since no title with traffic stands before it.
-    /// Replaces `DayDirector._start_the_crowd()`.
+    /// its lesson's way has them taken aside before anybody is made, but where it `keeps_cars` until she sets out: the
+    /// street behind the title has its traffic. Replaces `DayDirector._start_the_crowd()`.
     pub(crate) fn begin_the_day(
         &mut self,
         streets: Streets<'_>,
-        (day, spec): (&DayStreets, &DaySpec),
+        (day, spec, keeps_cars): (&DayStreets, &DaySpec, bool),
         (at, view): (Vec2, &CrowdView),
         draws: &mut Random,
     ) {
         let (map, share) = (streets.city.map, spec.crowd_share());
         let route = day.tutorial().filter(|_| spec.starts_car_free());
         if share > 0.0 {
-            self.keeper.use_car_free_start(route, map, true);
+            self.keeper.use_car_free_start(route, map, !keeps_cars);
         }
         let crowd = DayOfTheCrowd {
             day: spec.day_number(),
