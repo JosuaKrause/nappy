@@ -221,8 +221,8 @@ pub fn drawn_city_with_a_park_at(block: Cell) -> CityMap {
 /// Where a thing may be, as a test says it: nobody may be on a shut tile, and what is in `view` is seen.
 #[derive(Default)]
 pub struct Starts {
-    pub view: std::cell::Cell<Rect>,
-    pub shut: OrderedSet<Cell>,
+    pub(crate) view: std::cell::Cell<Rect>,
+    pub(crate) shut: OrderedSet<Cell>,
 }
 
 impl WhereToStart for Starts {
@@ -253,16 +253,16 @@ impl WhereToStart for Starts {
 /// The people of the events of a test: they stand where the test puts them and, told to leave, walk their way out
 /// as [`Persons::walk`] carries them, gone at its end.
 pub struct Persons {
-    rows: Rc<EventCatalogue>,
-    ids: Vec<EventId>,
-    now: Vec<Option<EventNow>>,
+    pub(crate) rows: Rc<EventCatalogue>,
+    pub(crate) ids: Vec<EventId>,
+    pub(crate) now: Vec<Option<EventNow>>,
     /// The speed each was told to walk at.
-    speed: Vec<f64>,
-    pub told: Vec<(EventId, EventWord)>,
+    pub(crate) speed: Vec<f64>,
+    pub(crate) told: Vec<(EventId, EventWord)>,
     /// The plans whose event is live.
-    pub of_plans: Vec<(PlanId, EventId)>,
+    pub(crate) of_plans: Vec<(PlanId, EventId)>,
     /// Whether one told to leave does so: else it cannot, as one with no legs.
-    pub deaf: bool,
+    pub(crate) deaf: bool,
 }
 
 impl Persons {
@@ -464,9 +464,9 @@ fn way_cell(city: &ports::FakeCity, tile: Cell) -> Cell {
 /// The park's own people of a test: where each sits or stands until taken.
 #[derive(Default)]
 pub struct Folk {
-    pub people: Vec<(u32, ParkPersonSeen)>,
+    pub(crate) people: Vec<(u32, ParkPersonSeen)>,
     /// How long after they are asked each may get up.
-    pub sits_on: f64,
+    pub(crate) sits_on: f64,
 }
 
 impl ParkFolk for Folk {
@@ -491,25 +491,25 @@ impl ParkFolk for Folk {
 /// Day 12's park being closed on the drawn city, everything round the cordon a fake the test sets: where she is,
 /// who is in the park, what is shut to a walker. She stands at the park's middle until the test moves her.
 pub struct Closing {
-    pub city: ports::FakeCity,
-    pub ways: ports::FakeWays,
-    pub starts: Starts,
-    pub plans: FakePlans,
-    pub events: Persons,
-    pub folk: Folk,
-    pub cordon: ParkCordon,
-    pub her: HerNow,
-    pub moves: Moves,
+    pub(crate) city: ports::FakeCity,
+    pub(crate) ways: ports::FakeWays,
+    pub(crate) starts: Starts,
+    pub(crate) plans: FakePlans,
+    pub(crate) events: Persons,
+    pub(crate) folk: Folk,
+    pub(crate) cordon: ParkCordon,
+    pub(crate) her: HerNow,
+    pub(crate) moves: Moves,
     /// The park's block.
-    pub block: Cell,
+    pub(crate) block: Cell,
     /// Everything told, and every line of the log, since the start.
-    pub told: Vec<Told>,
-    pub notes: Vec<String>,
-    lent: Lent,
-    fires: FireStreets,
-    run: RunState,
-    lights: TrafficSignals,
-    gates: Gates,
+    pub(crate) told: Vec<Told>,
+    pub(crate) notes: Vec<String>,
+    pub(crate) lent: Lent,
+    pub(crate) fires: FireStreets,
+    pub(crate) run: RunState,
+    pub(crate) lights: TrafficSignals,
+    pub(crate) gates: Gates,
 }
 
 impl Closing {

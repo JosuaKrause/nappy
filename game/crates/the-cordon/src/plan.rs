@@ -310,3 +310,6 @@ impl ParkCordon {
         self.deadline = maxf(self.deadline, soonest);
     }
 }
+
+#[cfg(test)]
+mod tests;

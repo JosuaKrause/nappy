@@ -74,7 +74,7 @@ fn obstructed(park: &Closing) -> usize {
 #[test]
 fn standing_still_she_is_shut_in_once_the_last_gap_is_taped_and_is_told_it_once() {
     let mut park = Closing::new();
-    park.steps(10.0);
+    park.steps(11.9);
     assert!(!park.is_shut_in() && !park.cordon.is_closed());
     assert!(park.until_closed(60.0), "the cordon closes");
     assert!(park.is_shut_in());
@@ -394,6 +394,7 @@ fn everybody_leaves_through_the_last_gap_across_no_tape_and_the_gap_closes_behin
         3,
         "one out of her sight is gone, one is up"
     );
+    assert!(!park.cordon.is_empty_of_people(), "some are still inside");
     let gap = park.cordon.last_gap;
     let mut was: Vec<(i64, Vec2)> = Vec::new();
     let mut busker_was = park.events.now(busker).map(|n| n.place);
@@ -488,4 +489,51 @@ fn on_every_park_and_from_every_spot_standing_shuts_her_in_and_setting_out_at_on
             assert!(!park.is_shut_in(), "{what}");
         }
     }
+}
+
+#[test]
+fn what_is_seen_of_an_officer_follows_his_walk_and_his_poles_and_tape_come_down_over_time() {
+    let mut park = Closing::new();
+    park.her.place = park.area().center() + Vec2::new(40.0, -20.0);
+    park.step();
+    let mut before = park.cordon.seen().clone();
+    let (mut walked, mut stood, mut fell, mut ran_out, mut to_a_hand) =
+        (false, false, false, false, false);
+    let mut across = [false, false];
+    while !park.cordon.is_closed() {
+        park.step();
+        let now = park.cordon.seen().clone();
+        for (was, officer) in before.officers.iter().zip(&now.officers) {
+            assert_eq!(officer.place_before, was.place);
+            let step = officer.place - officer.place_before;
+            assert!((officer.covered_last_step - step.length()).abs() < 1e-3);
+            assert!((officer.travelled - was.travelled - step.length()).abs() < 1e-3);
+            if step.length() > 0.5 {
+                walked = officer.stands.is_none();
+                // Along the side he goes: within an eighth and a half of the way he is drawn in.
+                let drawn = base::eight_direction::way(i64::from(officer.way));
+                assert!(
+                    drawn.dot(step.normalized()) > 0.3,
+                    "{step:?} {}",
+                    officer.way
+                );
+            } else if step.length() == 0.0 {
+                stood |= officer.stands.is_some();
+            }
+        }
+        for (was, pole) in before.poles.iter().zip(&now.poles) {
+            if let (Some(was), Some(fall)) = (was.falls, pole.falls) {
+                assert!((fall.since - was.since - STEP).abs() < 1e-9 && fall.lasts <= 0.3);
+                fell = true;
+            }
+        }
+        for ribbon in &now.ribbons {
+            ran_out |= ribbon.out > 0.0 && ribbon.out < 1.0;
+            to_a_hand |= matches!(ribbon.to, ports::CordonRibbonEnd::Hand(_));
+            across[usize::from(ribbon.is_across)] = true;
+        }
+        before = now;
+    }
+    assert!(walked && stood && fell && ran_out && to_a_hand);
+    assert_eq!(across, [true, true]);
 }
