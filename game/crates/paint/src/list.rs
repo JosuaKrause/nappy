@@ -181,6 +181,8 @@ pub struct DrawList {
     now: PictureNow,
     drawn: Vec<Drawn>,
     overhangs: Overhangs,
+    /// Nothing has its caret: the beat on a loss picks out its cause and no danger.
+    hides_carets: bool,
     /// From which line on what is drawn counts as what.
     kinds: Vec<(usize, DrawKind)>,
     /// What [`DrawList::sort`] orders in the place of the lines themselves, empty at any other time and kept for its room.
@@ -340,6 +342,15 @@ impl DrawList {
     }
 
     /// Empties it for the next picture and keeps its room.
+    /// Whether what is written from now on has its caret. The root says it for each picture.
+    pub fn show_carets(&mut self, shows: bool) {
+        self.hides_carets = !shows;
+    }
+
+    pub(crate) fn hides_carets(&self) -> bool {
+        self.hides_carets
+    }
+
     pub fn clear(&mut self) {
         self.drawn.clear();
         self.kinds.clear();

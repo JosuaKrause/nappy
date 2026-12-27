@@ -14,8 +14,8 @@ use day_flow::{
 };
 use facts::{CityNow, RunState};
 use paint::{
-    DrawList, HaloNow, Harbor, Look, PictureNow, Pictures, SheetId, light_of_the_day,
-    street_lamps_strength,
+    DrawList, Drawn, HaloNow, Harbor, Layer, Look, PictureNow, Pictures, Shape, SheetId, Shine,
+    lay_over_the_grey, light_of_the_day, street_lamps_strength,
 };
 use ports::{
     AllThatLands, CITY_STEP, CameraWay, CrowdView, Dressing as _, EndsTheEventsDay,
@@ -82,6 +82,8 @@ pub struct Play {
     list: DrawList,
     /// Everything live, wherever it is, for the sheets it will need.
     ahead: DrawList,
+    /// What ended the day, for its colors over the grey of a loss.
+    cause: DrawList,
     /// Which screen stands before the walk and what its continue leads to.
     flow: RunFlow,
     /// What the evening's screen says of the day that is over, from its end until the next day begins.
@@ -173,6 +175,7 @@ impl Play {
             trace,
             list,
             ahead: DrawList::default(),
+            cause: DrawList::default(),
             flow,
             evening: None,
             dawning: None,
@@ -486,6 +489,7 @@ impl Play {
             lamps: street_lamps_strength(left, true),
             is_powered: true,
         });
+        list.show_carets(day.flow.loss_marks().is_none());
         list.count_as(DrawKind::Scenery);
         city.ground.draw(
             &GroundAsk {
@@ -526,6 +530,32 @@ impl Play {
             self.people.draw(between, &glows, made, list);
         }
         day.flow.draw(view, screen, list);
+        // What ended the day keeps its colors while all round it is grey.
+        if let Some(cause) = day.flow.loss_marks().and_then(|marks| marks.cause) {
+            let thing = &mut self.cause;
+            thing.begin(list.now());
+            match cause {
+                SourceId::Event(id) => self.events.draw_one(id, between, &made.pictures, thing),
+                SourceId::Crowd(id) => self.people.draw_one(id, between, made, thing),
+                SourceId::Bump(_) => {}
+            }
+            thing.sort();
+            lay_over_the_grey(thing, list);
+        }
+        // The world stays grey behind the screen of a loss, which comes up in the step the beat ends in.
+        if self
+            .evening
+            .as_ref()
+            .is_some_and(|said| said.tells_of_a_loss)
+            && matches!(day.flow.moment(), day_flow::Moment::Over(_))
+        {
+            let grey = Shine::LossDrain {
+                drained: 1.0,
+                rim: 0.0,
+                clear: 0.5,
+            };
+            list.add(Drawn::new(Layer::Overhead, 0.0, Shape::Filled(view)).shining(grey));
+        }
         list
     }
 

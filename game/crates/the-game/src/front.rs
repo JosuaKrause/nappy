@@ -27,8 +27,11 @@ pub(crate) struct Front {
     pause: Pause,
     summary: SummaryScreen,
     edge: DangerEdge,
-    /// The day the HUD speaks of.
-    day_of_the_hud: Option<i64>,
+    /// The meters of one picture.
+    meters: DrawList,
+    /// The HUD speaks of the day that begins: said anew for each morning, the same day's after a loss too, so that a lesson
+    /// she did not come to is taught again.
+    has_told_the_day: bool,
     is_joystick: bool,
 }
 
@@ -44,7 +47,8 @@ impl Front {
             pause: Pause::new(false),
             summary: SummaryScreen::default(),
             edge: DangerEdge::default(),
-            day_of_the_hud: None,
+            meters: DrawList::default(),
+            has_told_the_day: false,
             is_joystick: false,
         }
     }
@@ -52,7 +56,7 @@ impl Front {
     /// How she is steered, for the words of the lessons.
     pub fn steers_by(&mut self, is_joystick: bool) {
         self.is_joystick = is_joystick;
-        self.day_of_the_hud = None;
+        self.has_told_the_day = false;
     }
 
     pub fn stands(&self) -> Stands {
@@ -108,6 +112,7 @@ impl Front {
 
     pub fn put_the_summary_down(&mut self) {
         self.summary.dismiss();
+        self.has_told_the_day = false;
     }
 
     pub fn close_the_pause(&mut self) {
@@ -128,8 +133,8 @@ impl Front {
     /// One picture, `delta` seconds after the last. A button that was shown pressed answers now.
     pub fn step(&mut self, delta: f64, play: &Play) -> Option<Pressed> {
         let spec = play.day().flow().spec();
-        if self.day_of_the_hud != Some(spec.day_number()) && self.shows_the_meters(play) {
-            self.day_of_the_hud = Some(spec.day_number());
+        if !self.has_told_the_day && play.flow().mode() != Mode::Title {
+            self.has_told_the_day = true;
             self.hud.use_the_day(spec, self.is_joystick);
         }
         self.hud.step(delta, &self.hud_now(play));
@@ -160,7 +165,7 @@ impl Front {
         HudNow {
             run: play.run(),
             baby: Some(day.baby().now()),
-            her: Some(day.her().now()),
+            her: play.has_been_met().then(|| day.her().now()),
             ground: play.config().ground_rule(),
             is_stopped: self.stands() != Stands::Nothing || !self.shows_the_meters(play),
             time_left: clock.seconds_left(),
@@ -180,23 +185,34 @@ impl Front {
         }
     }
 
-    /// Everything that lies over the world, in the picture `between` two steps.
+    /// Everything that lies over the world, in the picture `between` two steps. The meters come in with the controls, `share`
+    /// of them there.
     pub fn draw(
         &mut self,
         play: &Play,
-        between: f64,
+        (between, share): (f64, f64),
         fit: ScreenFit,
         made: &Made,
         list: &mut DrawList,
     ) {
         let paper = paper(made);
+        let now = HudNow {
+            camera: camera_of(play, between),
+            ..self.hud_now(play)
+        };
         if self.shows_the_meters(play) {
-            let now = HudNow {
-                camera: camera_of(play, between),
-                ..self.hud_now(play)
-            };
             self.edge.draw(now.camera, fit, &paper, list);
-            self.hud.draw(&now, fit, &paper, list);
+        }
+        // The meters keep their colors over a loss and lie under the evening's screen.
+        let moment = play.day().flow().moment();
+        let is_over = matches!(moment, Moment::LossHeld(_) | Moment::Over(_));
+        if self.shows_the_meters(play) || is_over {
+            self.meters.begin(list.now());
+            self.hud.draw(&now, fit, &paper, &mut self.meters);
+            for drawn in self.meters.drawn() {
+                let tint = drawn.tint.faded_to(f64::from(drawn.tint.a) * share);
+                list.add(drawn.clone().tinted(tint));
+            }
         }
         let flow = play.day().flow();
         if let (Some(hold), Some(evening)) = (flow.loss_hold(), play.evening())

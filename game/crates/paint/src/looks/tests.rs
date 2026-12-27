@@ -1,6 +1,6 @@
 use super::{
     HALO_MOST, HALO_PLACES, HaloNow, Overhangs, SHADOW_OVAL_PICTURE, SHADOW_WAYS, Shadow, caret,
-    carets, carets_rect, cast, slice_feet, trace_halo,
+    carets, carets_rect, cast, lay_over_the_grey, slice_feet, trace_halo,
 };
 use crate::{DrawList, Drawn, FakePictures, Layer, Pictures, Shape, Shine};
 use base::{Color, Rect, Vec2, palette};
@@ -365,4 +365,49 @@ fn a_halo_takes_three_tenths_to_come_and_eight_tenths_to_go_and_is_never_solid()
     halo.ease_toward(at(0.0), 0.4);
     assert!((halo.strength - 0.5).abs() < 1e-9, "{}", halo.strength);
     assert_eq!(HALO_MOST, 0.75);
+}
+
+/// `LossCauseCopy`: the thing alone keeps its colors over the grey, in its own coat, and nothing that is not its picture.
+#[test]
+fn what_ended_the_day_lies_over_the_grey_in_its_own_colors() {
+    let pictures = pictures();
+    let man = pictures.find("man").expect("it has it");
+    let stands = |layer, shine| Drawn {
+        layer,
+        shine,
+        ..Drawn::standing(man, Vec2::ZERO, None, false, &pictures)
+    };
+    let mut thing = DrawList::default();
+    thing.add(stands(Layer::Shadows, Shine::Plain));
+    thing.add(stands(Layer::Entities, Shine::Plain));
+    thing.add(stands(Layer::Entities, Shine::ByNumber(3)));
+    thing.add(stands(Layer::GroundLight, Shine::Light));
+    let mut list = DrawList::default();
+    let grey = Drawn::new(Layer::Overhead, 0.0, Shape::Filled(Rect::default()));
+    list.add(grey.clone());
+    lay_over_the_grey(&thing, &mut list);
+    list.sort();
+    let shines: Vec<Shine> = list.drawn().iter().map(|drawn| drawn.shine).collect();
+    assert_eq!(list.drawn()[0], grey);
+    assert_eq!(shines[1..], [Shine::InItsOwnColor, Shine::ByNumber(3)]);
+    assert!(
+        list.drawn()
+            .iter()
+            .all(|drawn| drawn.layer == Layer::Overhead)
+    );
+}
+
+/// `LossFocus`: a list that shows no carets takes none, the doubled one neither, and the next picture has them again.
+#[test]
+fn no_caret_is_drawn_where_the_picture_shows_none() {
+    let mut list = DrawList::default();
+    let mut drawn = |shows| {
+        list.clear();
+        list.show_carets(shows);
+        caret(Vec2::ZERO, 8.0, Color::WHITE, false, 0.0, &mut list);
+        carets(Vec2::ZERO, 8.0, Color::WHITE, false, true, 0.0, &mut list);
+        list.drawn().len()
+    };
+    assert_eq!(drawn(false), 0);
+    assert!(drawn(true) > 0);
 }

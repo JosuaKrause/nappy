@@ -287,6 +287,13 @@ impl People {
         }
     }
 
+    /// One of them alone, for the beat on what ended the day.
+    pub(crate) fn draw_one(&self, id: CrowdId, between: f64, made: &Made, list: &mut DrawList) {
+        if let Some(seen) = self.keeper.seen().into_iter().find(|seen| seen.id == id) {
+            made.crowd.draw(seen, between, &made.pictures, list);
+        }
+    }
+
     pub fn crowd(&self) -> &Keeper {
         &self.keeper
     }

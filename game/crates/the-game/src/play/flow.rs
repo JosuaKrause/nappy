@@ -412,6 +412,11 @@ impl Play {
         self.halo.step(delta, &owners, &self.city.now(), here, baby);
     }
 
+    /// She has walked these streets since the title.
+    pub fn has_been_met(&self) -> bool {
+        self.has_been_met
+    }
+
     /// Her keys and the pause button are the player's.
     pub fn is_she_walked(&self) -> bool {
         self.flow.mode() == Mode::Walking && self.day.flow.is_running() && self.pause() == Pause::No

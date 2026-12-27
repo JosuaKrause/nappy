@@ -357,8 +357,13 @@ impl Page {
         let (her, share) = (play.day().her().now().clone(), self.arrival.share());
         let rule = play.config().ground_rule().clone();
         self.over.begin(play.last_drawn().now());
-        self.front
-            .draw(play, lent.turn.into, *lent.fit, &self.made, &mut self.over);
+        self.front.draw(
+            play,
+            (lent.turn.into, share),
+            *lent.fit,
+            &self.made,
+            &mut self.over,
+        );
         let list = play.draw(lent.turn.into);
         for drawn in self.over.drawn() {
             list.add(drawn.clone());

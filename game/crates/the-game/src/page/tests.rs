@@ -245,6 +245,14 @@ impl Desk {
     }
 }
 
+/// Whether a line over the world begins with `words`.
+fn is_said(page: &Page, words: &str) -> bool {
+    let mut drawn = page.over.drawn().iter();
+    drawn.any(
+        |drawn| matches!(&drawn.what, paint::Shape::Text { words: said, .. } if said.starts_with(words)),
+    )
+}
+
 fn is_walked(page: &Page) -> bool {
     play_of(page).is_she_walked()
 }
@@ -261,6 +269,13 @@ fn a_lost_day_is_said_and_begins_again_from_her_door_once_the_screen_is_left() {
     desk.until(&mut page, 60, |page| play_of(page).end().is_some());
     assert_eq!(play_of(&page).run().header().nerves(), nerves - 1);
     assert_eq!(page.front.stands(), Stands::Nothing, "the beat comes first");
+    let drawn = play_of(&page).last_drawn().drawn();
+    let over_the_grey = drawn
+        .iter()
+        .skip_while(|drawn| !matches!(drawn.shine, paint::Shine::LossDrain { .. }))
+        .filter(|drawn| drawn.layer == paint::Layer::Overhead);
+    assert!(over_the_grey.count() > 1, "the car keeps its colors");
+    assert!(is_said(&page, "EXCITEMENT"), "and so do the meters");
     desk.press(&mut page, Key::Space);
     desk.press(&mut page, Key::Escape);
     assert_eq!(page.front.stands(), Stands::Nothing, "nothing skips it");
@@ -270,6 +285,9 @@ fn a_lost_day_is_said_and_begins_again_from_her_door_once_the_screen_is_left() {
     assert!(beat > 30, "{beat} steps");
     let said = play_of(&page).evening().expect("the day is over").clone();
     assert!(said.title.contains("I was in the road") && said.tells_of_a_loss);
+    let drawn = play_of(&page).last_drawn().drawn().iter();
+    let greys = drawn.filter(|drawn| matches!(drawn.shine, paint::Shine::LossDrain { .. }));
+    assert_eq!(greys.count(), 1, "the street stays grey under the screen");
     // The city under it is the next morning's by now, and the picture still the last of the day.
     let before = play_of(&page).last_drawn().drawn().len();
     for _ in 0..10 {
@@ -287,6 +305,26 @@ fn a_lost_day_is_said_and_begins_again_from_her_door_once_the_screen_is_left() {
         morning > 20,
         "her door opens and she comes out: {morning} steps"
     );
+}
+
+/// `HUD.use_the_day()` hears of each day begun: how she walks is said on the first day, and on that day again after a loss.
+#[test]
+fn a_first_day_that_begins_again_says_again_how_she_walks() {
+    let (mut page, mut desk) = Desk::walked("day=1&at=3500,3870", WIDE, false);
+    let is_said = |page: &Page| is_said(page, "Tap to walk");
+    desk.until(&mut page, 5, is_said);
+    desk.until(&mut page, 1500, |page| !is_said(page));
+    let Some(Stage::Walked(play)) = &mut page.stage else {
+        panic!("she walks");
+    };
+    play.put_her(Vec2::new(3300.0, 3762.0));
+    desk.until(&mut page, 1500, |page| {
+        page.front.stands() == Stands::Summary
+    });
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 3000, is_walked);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(is_said(&page));
 }
 
 /// Title, fade, the view from the park to her door, and she is the player's; the city lives meanwhile and no clock runs.

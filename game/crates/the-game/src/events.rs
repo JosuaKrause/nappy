@@ -313,6 +313,19 @@ impl Events {
         });
     }
 
+    /// One live event alone, for the beat on what ended the day.
+    pub(crate) fn draw_one(
+        &self,
+        id: EventId,
+        between: f64,
+        pictures: &dyn Pictures,
+        list: &mut DrawList,
+    ) {
+        if let Some(seen) = self.manager.living().seen(id) {
+            self.looks.draw(seen, between, pictures, list);
+        }
+    }
+
     /// What the day has along `way` stands there for the camera of the opening shot, until [`Events::show_no_more`].
     pub(crate) fn show_along(
         &mut self,

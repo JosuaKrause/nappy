@@ -178,6 +178,24 @@ pub fn trace_halo(glow: HaloNow, number: u32, from: usize, list: &mut DrawList) 
     list.lay_the_end_under(from, to);
 }
 
+/// Lays the pictures of the one thing that `thing` holds over the whole world of `list`, and over the grey a loss lays on it: a
+/// thing in its own colors while all else has lost them. Its caret, its shadow and the light it gives stay where they are.
+/// Replaces `src/run/loss_cause_copy.gd`.
+pub fn lay_over_the_grey(thing: &DrawList, list: &mut DrawList) {
+    let pictures = thing.drawn().iter();
+    for drawn in pictures.filter(|drawn| traced(drawn, Vec2::ZERO).is_some()) {
+        let shine = match drawn.shine {
+            Shine::Plain => Shine::InItsOwnColor,
+            kept => kept,
+        };
+        list.add(Drawn {
+            layer: Layer::Overhead,
+            shine,
+            ..drawn.clone()
+        });
+    }
+}
+
 /// The same `by` farther on, for a picture of the thing itself: its caret, its shadow and the light it gives have no rim.
 fn traced(drawn: &Drawn, by: Vec2) -> Option<Shape> {
     if drawn.layer == Layer::Shadows || drawn.shine == Shine::Light {
@@ -249,6 +267,9 @@ fn caret_on(
     feet: f64,
     list: &mut DrawList,
 ) {
+    if list.hides_carets() {
+        return;
+    }
     let points = [
         at + Vec2::new(-width, -width * 0.8),
         at + Vec2::new(width, -width * 0.8),
