@@ -328,3 +328,25 @@ fn a_unit_is_drawn_a_block_and_a_street_ahead() {
     let draw = DawnDraws.draw(city, &asked, book.as_ref(), judge, &ToldBags::default());
     assert_eq!(draw.draw_ahead(), city.map.lattice().longest_period_px());
 }
+
+/// Every place of the book is in some unit, so a day drawn whole leaves none undrawn.
+#[test]
+fn every_place_of_the_day_is_drawn_by_a_unit() {
+    let draft = city(80, &[]);
+    let city = draft.so_far();
+    let book = &mut DawnDraws.book(city, &along_one_street());
+    let spec = rows::DaySpec::for_day(1, 100.0);
+    let asked = DrawAsk {
+        spec: &spec,
+        seed: 1,
+        rows: &[],
+        placed: &[],
+        corridor: None,
+    };
+    let judge = Box::new(ListeningJudge::default());
+    let mut draw = DawnDraws.draw(city, &asked, book.as_ref(), judge, &ToldBags::default());
+    draw.draw_them_all(city, &[], facts::PlanId(0), book.as_mut());
+    for id in book.all() {
+        assert!(book.get(id).expect("a place").is_drawn(), "{id:?}");
+    }
+}

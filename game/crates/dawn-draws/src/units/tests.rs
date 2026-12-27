@@ -238,3 +238,44 @@ fn a_street_down_the_screen_touches_the_box_at_its_lower_end() {
     assert_eq!(touched(&units, 5), [1]);
     assert!(touched(&units, 1).contains(&5));
 }
+
+/// Where no box lies between them, a lot still meets what borders it, on every block it lies over.
+#[test]
+fn a_lot_over_two_blocks_touches_what_borders_either_with_no_box_between() {
+    let draft = city(4, &[]);
+    let first = lattice().block_rect(Cell::new(0, 0));
+    let far = lattice().block_rect(Cell::new(1, 1));
+    let tiles = CellRect::at(first.position, far.end() - first.position);
+    let ground = [ground_at(&draft, tiles, tiles, OFF, LocationKind::Open)];
+    // One street, along the lower side of the far block, and the lot: no box at all.
+    let below = Segment::new(&lattice(), Cell::new(1, 2), true);
+    let mut book = Book::default();
+    lay_beside(&mut book, below, &ground);
+    let units = units_of(&book, 1);
+    assert_eq!(units.len(), 2);
+    assert_eq!(touched(&units, 0), [1]);
+    assert_eq!(touched(&units, 1), [0]);
+}
+
+/// The boxes of a lot's every block are its own: what goes off from a box at its far corner meets it there, though it
+/// lies beside none of the lot's blocks.
+#[test]
+fn a_lot_over_two_blocks_meets_what_leaves_a_box_of_the_far_one() {
+    let draft = city(4, &[]);
+    let first = lattice().block_rect(Cell::new(0, 0));
+    let far = lattice().block_rect(Cell::new(1, 1));
+    let tiles = CellRect::at(first.position, far.end() - first.position);
+    let corner = lattice().box_rect(Cell::new(2, 2));
+    let ground = [
+        ground_at(&draft, tiles, tiles, OFF, LocationKind::Open),
+        ground_at(&draft, corner, corner, OFF, LocationKind::Junction),
+    ];
+    let mut book = Book::default();
+    let below = Segment::new(&lattice(), Cell::new(1, 2), true);
+    let away = Segment::new(&lattice(), Cell::new(2, 2), true);
+    lay_beside(&mut book, below, &ground);
+    lay_beside(&mut book, away, &[]);
+    // The street below, the lot, the box and the street leaving it.
+    let units = units_of(&book, 1);
+    assert_eq!(touched(&units, 1), [0, 2, 3]);
+}

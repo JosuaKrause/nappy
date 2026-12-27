@@ -72,6 +72,7 @@ fn a_plan_with_no_place_and_a_doors_body_shut_nothing() {
     let again = body(city, Cell::new(5, 7));
     reach.shut_more(city, &[&first]);
     let before = reach.shut().to_vec();
+    assert!(before.contains(&GAP), "the list holds what a body shut");
     reach.shut_more(city, &[&first, &again]);
     assert_eq!(reach.times_shut_more(), 2);
     assert_eq!(
@@ -304,6 +305,14 @@ fn her_paths_stop_at_the_circle_and_at_what_is_shut() {
     assert!(has(&farther, 5, 10) && !has(&farther, 2, 6));
     // Kept until more is shut.
     assert_eq!(reach.paths_within(city, &[from], center, 1000.0), farther);
+    // Round another middle the same walk is another answer, its distances from there.
+    let aside = city.tile_to_world(Cell::new(2, 2));
+    let around = reach.paths_within(city, &[from], aside, 1000.0);
+    assert_eq!(
+        around,
+        Reach::of(city, &[]).paths_within(city, &[from], aside, 1000.0)
+    );
+    assert_ne!(around, farther);
     assert!(reach.path_reaches_within(city, &[from], center, 1000.0, FAR));
     reach.shut_more(city, &[&body(city, GAP)]);
     let cut = reach.paths_within(city, &[from], center, 1000.0);

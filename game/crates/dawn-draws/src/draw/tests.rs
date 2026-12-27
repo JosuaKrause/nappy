@@ -680,3 +680,49 @@ fn a_walk_drawn_whole_judges_each_unit_among_the_rows_of_those_before_it() {
         "however far off"
     );
 }
+
+#[test]
+fn a_units_ground_name_and_distance_are_its_own() {
+    let case = streets(2);
+    let second = facts::Segment::new(&lattice(), base::Cell::new(1, 0), true).tile_rect();
+    assert_eq!(case.draw.ground_of(UnitId(1)), second);
+    let named = format!(
+        "street:({}, {}, {}, {})",
+        second.position.x, second.position.y, second.size.x, second.size.y
+    );
+    assert_eq!(case.draw.name_of(UnitId(1)), named);
+    let middle = lattice().grid().rect_of(second).center();
+    assert_eq!(case.draw.distance_from(UnitId(1), middle), 0.0);
+    assert!(case.draw.distance_from(UnitId(0), middle) > 0.0);
+}
+
+/// A draw that read the rows of a neighbor's draw is stale once that neighbor is drawn anew, though the new rows are
+/// told by the same plans in the same order.
+#[test]
+fn a_draw_that_read_a_draw_since_made_anew_is_stale() {
+    let mut case = streets(3);
+    // One of the streets and a unit it touches that draws after it.
+    let (low, high) = (0..3)
+        .map(UnitId)
+        .find_map(|low| {
+            let own = case.draw.units.unit(low);
+            let mut after = case.draw.units.touching(low);
+            let high = after.find(|other| own.draws_before(case.draw.units.unit(*other)));
+            high.map(|high| (low, high))
+        })
+        .expect("some street draws before a box at its end");
+    assert!(case.works(high, 1000));
+    assert_eq!(case.state(high), Readiness::Ready);
+    // One place the lower unit's row does not stand on is taken, and it alone is drawn again.
+    let finished = case.draw.kept.get(&low.0).expect("kept").job.finished();
+    let held = finished.expect("finished").held[0].0;
+    let locations = &case.draw.units.unit(low).locations;
+    let other = locations.iter().copied().find(|at| *at != held);
+    case.book
+        .assign(other.expect("a place to spare"), PlanId(0));
+    let kept = case.draw.kept.len();
+    assert!((0..kept).any(|_| case.reads_again().0));
+    assert!(!case.draw.kept.has(&low.0), "the lower one is read again");
+    assert!(case.works(low, 1000));
+    assert_eq!(case.state(high), Readiness::Stale);
+}

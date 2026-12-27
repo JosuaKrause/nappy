@@ -426,3 +426,43 @@ fn a_wall_takes_a_place_as_dawn_does_and_no_plan_holds_it() {
     assert!(small.place(LocationId(0)).is_drawn() && !small.place(LocationId(0)).is_taken());
     assert!(small.place(LocationId(4)).is_open());
 }
+
+#[test]
+fn every_street_of_the_city_is_laid_out_and_every_place_knows_its_middle() {
+    let draft = drawn();
+    let city = draft.so_far();
+    let book = Book::lay_out(city, &corridor(&draft));
+    for segment in city.map.street_segments() {
+        assert_eq!(
+            sections(&book, segment.key()).len(),
+            3,
+            "{:?}",
+            segment.key()
+        );
+    }
+    for id in book.all() {
+        let place = book.place(id);
+        let middle = city.tile_rect_to_world(place.tiles()).center();
+        assert_eq!(place.center(), middle, "{:?}", place.tiles());
+    }
+    // The thirds of the alley are three places: none lies over another.
+    let thirds = places_of(&book, LocationKind::Alley);
+    for (one, other) in [(0, 1), (0, 2), (1, 2)] {
+        assert!(!thirds[one].shares_a_section_with(&thirds[other]));
+    }
+}
+
+/// The ground of a park is one lot however it has to be walked: left, right, up and down from its first tile.
+#[test]
+fn a_park_of_any_shape_is_one_lot() {
+    let mut draft = drawn();
+    let at = lattice().block_rect(Cell::new(5, 4)).position + Cell::new(1, 1);
+    let shape = [(1, 0), (3, 0), (0, 1), (1, 1), (2, 1), (3, 1)];
+    for (x, y) in shape {
+        let tile = CellRect::at(at + Cell::new(x, y), Cell::new(1, 1));
+        draft.fill_rect(tile, TileType::Park);
+    }
+    let found = lots(draft.so_far(), &[TileType::Park]);
+    let tiles: Vec<usize> = found.values().map(Vec::len).collect();
+    assert_eq!(tiles, [shape.len()]);
+}
