@@ -36,6 +36,9 @@ classes, and change nothing of it.
   shade on roofs and ground, the outlines of what stands on a roof, and the walls that can fall into a street with every
   house drawn without them, which the large set asks of the facts' cities too. Its small set stands in
   `crates/houses/tests/old_game/answers/` and is read by the tests of `houses` and of `shadows`.
+- **`street-judge/`** plays runs through their dawns and writes down every question put to the day's street rules, every
+  plan built and the ground of every row, in the order asked. It stands on the dawn recorder's run in `dawn/`
+  (`played_run.gd`, `dawn_file.gd`, `row_form.gd`), and reads the day planner's own text to put its judge there.
 - **`city-making/`** makes cities and writes down every try at one, with what the routes and the regions answered while it
   was made. `city-making/ask.sh --help` says how it is run. Its small set stands in `crates/city-making/tests/answers/`.
 - **`bake/`** asks for the pictures the old game puts together as it starts, the grass with its clumps and the curbs
