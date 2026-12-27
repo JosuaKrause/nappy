@@ -17,7 +17,7 @@ fn lesson(map: &CityMap) -> TutorialRoute {
         doorstep_street: street(1, 2, false),
         junctions: vec![Cell::new(2, 2), Cell::new(2, 3)],
         lesson_streets: vec![street(2, 2, true)],
-        lessons: [(Lesson::CrossingWithNoCars, 0)].into_iter().collect(),
+        lessons: [(Lesson::CrossingWithCars, 0)].into_iter().collect(),
         sides: vec![0],
         also_open: Vec::new(),
         left_open: Vec::new(),
@@ -42,7 +42,7 @@ fn cars(street: &Street) -> usize {
 }
 
 /// With a title in front of the day the cars are held from her first step, without one from the start; and they are let
-/// in once she is past the lesson's crossing. Every other day takes the start away.
+/// in once she is past the street of the second crossing. Every other day takes the start away.
 #[test]
 fn the_first_day_holds_the_cars_until_she_is_past_the_crossing() {
     for holds_now in [false, true] {
@@ -73,7 +73,7 @@ fn the_first_day_holds_the_cars_until_she_is_past_the_crossing() {
             driving,
             "a car nobody sees is taken aside as the hold begins"
         );
-        let past = route.ground_past_the_crossing_with_no_cars()[0];
+        let past = route.ground_where_the_cars_come_in()[0];
         let past = street.map.lattice().grid().rect_of(past).center();
         street.step_of(Some(&HerNow::standing(past, Vec2::DOWN)), 0.1);
         assert!(!street.keeper.grounds.road.holds_every_entry());

@@ -16,6 +16,9 @@ extends RefCounted
 ##
 ## **`--no-telemetry` answers on every build.** It is a documented player-facing opt-out (see
 ## docs/TELEMETRY.md), not developer furniture, so `no_telemetry()` reads the ungated command line.
+## **So does the page's `?starttimes=1`**, with no `?debug=1` (`start_times_requested()`): it
+## changes nothing of how the game plays, only shows how long the page's start took, and `?debug=1`
+## beside it would draw the readout and change what is measured. It has no command-line form.
 ## `AutoScreenshot.from_config()` parses `--screenshot`, `--after`, `--walk`, `--smooth-walk`,
 ## `--flee`, `--press` and `--tap` itself, from the gated words this hands it.
 ##
@@ -270,6 +273,11 @@ static func _web_debug_flag_used_in_query(query: String) -> bool:
 		if pair.size() >= 1 and _is_a_live_debug_name(pair[0]):
 			return true
 	return false
+
+## `?starttimes=1`: the page shows the seconds its start took (`StartTimes`). Read on every build,
+## from the page's address alone.
+func start_times_requested() -> bool:
+	return "starttimes=1" in _query.trim_prefix("?").split("&")
 
 ## `--no-telemetry`, the player-facing opt-out: read on every build. See the class doc.
 func no_telemetry() -> bool:

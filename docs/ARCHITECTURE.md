@@ -190,6 +190,9 @@ src/
 	block_layout.gd       one block's carves, also fixed at generation
 	city_state.gd         run-scoped: how far along each arc the run has got
 	building.gd           one lot, assembled from 32px facade and roof tiles
+	wall_fall.gd          one wall of a house that can fall into the street before it: which, where, its color
+	fall_places.gd        every such wall by its street, as the standing houses say it at dawn, and which fell that day
+	fallen_wall.gd        what is left of the house where a wall fell, laid over it
 	building_facade.gd    where a building's front has its wall, windows, entrance, shops and roof
 	                      equipment (`BuildingFacade`), a value the building answers of itself and
 	                      the city's fronts answer for the sidewalk before it
@@ -402,7 +405,8 @@ src/
 	traffic_index.gd      where the cars are, lane by lane, so a turn can check for room
 	car_entry_hold.gd     whether new cars are held: a held car is parked, not re-entered
 	held_ground.gd        the ground one hold covers: an area and what is within a drive of it by road
-	car_free_start.gd     day 1's car-free start: holds the cars, lets them in past lesson (4)'s zebra
+	car_free_start.gd     day 1's car-free start: holds the cars, sends one at a time by the delivery van's crossing, lets them in past it
+	cars_coming_by.gd     where a car is put down, out of her sight, to come to one crosswalk
   events/
 	data/                 what a row is written in: the catalogue, the row, the draft, the declared density
 	                      table and the settings of a row's parts
@@ -1073,6 +1077,9 @@ src/
 	quit_option.gd        whether the game can quit itself, answered once
 	return_window.gd      the half second of ignored input after the game gets focus back, and the
 	                      departures and returns that open it
+	start_times.gd        the seconds a start of the page took, under `?starttimes=1`: told the two
+	                      moments by `main`, put up as a line with a save button
+	start_times_page.gd   what that asks of the browser: its clock, its download's figures, the line
   visuals/                the one loader; see the illustrated-png skill
 	atlas_library.gd      the baked atlas pages, by region name: a group's page is loaded on
 	                       the first acquire() and dropped on the last release(), and a page may
@@ -2102,6 +2109,9 @@ kills a process whose log passes 50 MB.
   read surface: no game class reads anything back off the composition root, so a suite reads its
   tree rather than a query only tests would call. A boot handed `maps` builds its cities on what
   that source returns (`main.use_city_maps()`) rather than generating them.
+- `test_start_times.gd` — the page's line of start seconds on a fake page
+  (`start_times_page_fake.gd`, a helper the runner does not load): the word that asks, the two
+  moments, the line and the saved file.
 - `lattices.gd` — a helper the runner does not load: the street lattices a suite stands its ground on, the
   game's and one whose streets up the screen are a tile wider than those across it.
 - `city_map_cache.gd` — a helper the runner does not load: each seed's city generated once per test

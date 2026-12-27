@@ -1,7 +1,8 @@
 //! Replaces `src/events/data/street_loop.gd`.
 
+use crate::wall_fall::{self, Wall};
 use crate::{event_def, street_filling};
-use base::{Rect, Vec2};
+use base::{Color, Rect, Vec2, palette};
 use std::sync::{Arc, LazyLock};
 
 /// How long one picture stands: 20 a second, the pace of everything that moves by itself in a model's pictures.
@@ -56,14 +57,31 @@ const THE_SIGNS: &[Rect] = &[
 /// The line of the same canvas on the far end of the works, against the upper wall.
 const FAR_END_OF_THE_WORKS: f64 = 41.0;
 
+/// The page all pictures of a fallen house front are on, a house's gap among them.
+pub const FALLS_PAGE: &str = "house_falls";
+
+const FALLS_FOLDER: &str = "illustrated/house-falls/";
+
+/// How long the heap of a fallen house front is along a street running across and along one running up, less the
+/// bricks that lie loose round it, which she steps over.
+const HEAP_ACROSS: f64 = 128.0;
+
+const HEAP_UP: f64 = 84.0;
+
+/// How far below the middle of the street each heap is sorted.
+const HEAP_FOOT_ACROSS: f64 = 118.0;
+
+const HEAP_FOOT_UP: f64 = 24.0;
+
 /// **What shuts a street from house to house, rendered from a model**, one row a thing (`of()`): the burst
-/// water main, whose water never stands still, and the fence round street works, which has nothing that moves.
-/// A row says how long the ground it shuts is along its street, and for each of the four streets it may stand
+/// water main, whose water never stands still, and what has nothing that moves: the fence round street works and
+/// the heap of a fallen house front (`WallFall`), a row for each wall in each color of brick. A row says how long the ground it shuts is along its street, and for each of the four streets it may stand
 /// on, one running across the screen or up it, with a road or without one, the parts it is drawn in
 /// (`Loop::parts()`): what stands still, a picture each or a piece of one, and what moves, a loop of pictures
 /// no larger than it needs; and its long shadow where it has one. The pictures are at 25 px to a metre, beside
-/// her (`art/illustrated/burst-water-main/`, `art/illustrated/works-fence/`; `docs/GRAPHICS.md`, "The burst
-/// water main" and "The fence round street works").
+/// her (`art/illustrated/burst-water-main/`, `art/illustrated/works-fence/`, `art/illustrated/house-falls/`;
+/// `docs/GRAPHICS.md`, "The burst water main" and "The fence round street works", `docs/VISUALS.md`, "A fallen
+/// house front").
 ///
 /// **Its place is the middle of the ground it shuts**: a rectangle as wide as its street, from the outer foot
 /// of one row of barricades to the outer foot of the other (`half_extents()`), so that nobody walks through a
@@ -110,7 +128,26 @@ impl StreetLoop {
             .expect("a street loop is asked for by a name of the table")
     }
 
-    /// The row the game draws `look_of_it` from, or `None` for a look that is drawn another way.
+    /// Whether the table has a row named `thing`.
+    pub fn has(thing: &str) -> bool {
+        EVERY.iter().any(|(name, _)| *name == thing)
+    }
+
+    /// Every picture `look_of_it` is drawn from in the street, whichever of its rows stands there, once.
+    pub fn pictures_of(look_of_it: event_def::Look) -> Vec<String> {
+        let mut found: Vec<String> = Vec::new();
+        for (_, row) in EVERY.iter().filter(|(_, row)| row.look == look_of_it) {
+            for named in row.loops.iter().flat_map(Loop::pictures) {
+                if !found.contains(&named) {
+                    found.push(named);
+                }
+            }
+        }
+        found
+    }
+
+    /// The row the game draws `look_of_it` from, the first of them where it has several, or `None` for a look
+    /// that is drawn another way.
     pub fn drawn_as(look_of_it: event_def::Look) -> Option<&'static Self> {
         EVERY
             .iter()
@@ -139,15 +176,10 @@ impl StreetLoop {
     }
 
     /// The picture that stands for it in a thought bubble and in a badge, in its colors on the events' own
-    /// page: the hole with its water, one panel of the fence with its banner and its plate. Those lay every
-    /// picture as it is on its page, and no picture of numbers is one that can be laid so.
+    /// page: the hole with its water, one panel of the fence with its banner and its plate, the heap of a fallen
+    /// front. Those lay every picture as it is on its page, and no picture of numbers is one that can be laid so.
     pub fn icon(&self) -> &str {
         &self.icon
-    }
-
-    /// Every picture it is drawn from in the street.
-    pub fn pictures(&self) -> Vec<String> {
-        self.loops.iter().flat_map(Loop::pictures).collect()
     }
 }
 
@@ -186,10 +218,56 @@ fn every() -> Vec<(&'static str, StreetLoop)> {
             main("paved_up", Vec2::new(79.0, 64.0), true),
         ],
     );
-    vec![
+    let mut every = vec![
         ("works_fence", works_fence),
         ("burst_water_main", burst_water_main),
-    ]
+    ];
+    for wall in Wall::ALL {
+        for bricks in 0..palette::colors_of_brick() {
+            every.push((wall_fall::heap_of(wall, bricks), a_heap(wall, bricks)));
+        }
+    }
+    every
+}
+
+/// The heap of a fallen `wall` in the color `bricks`. It fits only a street that runs before that wall; on the
+/// other kind it is the heap of the wall that would face it there, so that a row nobody has a house for still
+/// shuts either street.
+fn a_heap(wall: Wall, bricks: i64) -> StreetLoop {
+    let (facing_across, facing_up) = match wall {
+        Wall::North | Wall::South => (wall, Wall::West),
+        Wall::West | Wall::East => (Wall::North, wall),
+    };
+    let across = heap_before(facing_across, bricks, HEAP_FOOT_ACROSS);
+    let up = heap_before(facing_up, bricks, HEAP_FOOT_UP);
+    StreetLoop::new(
+        event_def::Look::CollapsedFrontage,
+        format!("{FALLS_FOLDER}icon"),
+        HEAP_ACROSS,
+        HEAP_UP,
+        &[across.clone(), up.clone(), across, up],
+    )
+}
+
+/// Its bricks in the color of the wall they come off, and over them everything that is no brick.
+fn heap_before(wall: Wall, bricks: i64, foot: f64) -> Loop {
+    // Where the middle of the street lies on the heap's picture and on its shadow's.
+    let (middle, on_the_shadow) = match wall {
+        Wall::North => (Vec2::new(89.0, 124.0), Vec2::new(90.0, 122.0)),
+        Wall::South => (Vec2::new(88.0, 139.0), Vec2::new(89.0, 122.0)),
+        Wall::West => (Vec2::new(146.0, 71.0), Vec2::new(148.0, 55.0)),
+        Wall::East => (Vec2::new(146.0, 71.0), Vec2::new(157.0, 55.0)),
+    };
+    let named = format!("{FALLS_FOLDER}heap_front_{}", wall.word());
+    Loop::new(
+        &[
+            Part::new(vec![format!("{named}_bricks")], middle, whole(foot))
+                .in_the_color(palette::building_wall(bricks)),
+            Part::new(vec![format!("{named}_rest")], middle, whole(foot)),
+        ],
+        format!("{named}_shadow"),
+        on_the_shadow,
+    )
 }
 
 /// The burst water main on the street `named`: the hole it washed out, whose picture has the middle of the shut
@@ -303,6 +381,8 @@ pub struct Part {
     pictures: Vec<String>,
     middle: Vec2,
     piece: street_filling::Piece,
+    /// Starts as `Color::WHITE`.
+    color: Color,
 }
 
 impl Part {
@@ -315,7 +395,18 @@ impl Part {
             pictures: pictures_of_it,
             middle: on_the_picture,
             piece: piece_of_it,
+            color: Color::WHITE,
         }
+    }
+
+    /// The same part laid in `color`, which its picture is multiplied by.
+    pub fn in_the_color(mut self, color: Color) -> Self {
+        self.color = color;
+        self
+    }
+
+    pub fn color(&self) -> Color {
+        self.color
     }
 
     pub fn pictures(&self) -> &[String] {

@@ -15,24 +15,25 @@ mod sources;
 #[cfg(test)]
 mod tests;
 
-use crate::cars::{CarFreeStart, Road, SaysOfCars};
+use crate::cars::{BroughtCars, CarFreeStart, CarsComingBy, Road, SaysOfCars};
 use crate::walkers::{ClearGround, Curbs, Field, Places, is_out_of_view};
 use base::floats::maxf;
 use base::sort::sort_custom;
 use base::vehicle_footprint::CROWD_CAR;
 use base::{
-    Cell, CellRect, Color, OrderedMap, Random, Rect, StreetLattice, TileType, Vec2,
+    Cell, CellRect, Color, OrderedMap, Random, Rect, StreetId, StreetLattice, TileType, Vec2,
     VehicleFootprint, VehicleTouch, tuning,
 };
 use coming_in::StreetsComingIn;
 use facts::{
-    CarOnTheRoad, CityMap, CityNow, CrowdLanes, DayStreets, GateId, Tile, TutorialRoute, WorldMap,
+    CarOnTheRoad, CityMap, CityNow, CrowdLanes, DayStreets, GateId, Segment, Tile, TutorialRoute,
+    WorldMap,
 };
 use ports::{
     Alert, AlertSource, AroundTheCrowd, Burst, CameraWay, CarId, CarsMakeWay, ClearRuns,
     CrosswalkWish, Crowd, CrowdBody, CrowdField, CrowdId, CrowdSeen, CrowdView, CurbLines,
-    HeldGround, HerNow, HerOrder, HutLines, InLine, LaneBodyNow, LaneKey, Leader, PanOverTheCity,
-    PannedCar, PassersBy, Seat, SetDown, Streets, Told, Traffic, WalkerId,
+    HeldGround, HerNow, HerOrder, HutLines, InLine, LaneBodyNow, LaneKey, LanePlaces, Leader,
+    PanOverTheCity, PannedCar, PassersBy, Seat, SetDown, Streets, Told, Traffic, WalkerId,
 };
 use rows::EventDef;
 use std::collections::VecDeque;
@@ -109,6 +110,9 @@ pub struct Keeper {
     let_in_gap: f64,
     is_a_patch_held: bool,
     car_free_start: Option<CarFreeStart>,
+    /// The cars brought to the second crossing while the others are held, and the places a car may be set down on.
+    brought_cars: BroughtCars,
+    car_places: Box<dyn LanePlaces>,
     // She.
     wish: CrosswalkWish,
     horn_seconds: f64,
@@ -168,8 +172,14 @@ impl Keeper {
     /// No walker farther from her than this can touch her or be asked to make way.
     const BEYOND_CONTACT: f64 = tuning::CROWD_YIELD_DISTANCE + tuning::BUMP_CLEAR_RADIUS + 1.0;
 
-    /// `boom` is the row of the checkpoint's gate, whose arm stays up while she stands under it.
-    pub fn new(map: &CityMap, boom: Rc<EventDef>, curbs: Curbs) -> Self {
+    /// `boom` is the row of the checkpoint's gate, whose arm stays up while she stands under it; `car_places` say where
+    /// a car may be set down along a lane.
+    pub fn new(
+        map: &CityMap,
+        boom: Rc<EventDef>,
+        curbs: Curbs,
+        car_places: Box<dyn LanePlaces>,
+    ) -> Self {
         let lattice = map.lattice();
         let car = VehicleFootprint::of(CROWD_CAR);
         Self {
@@ -194,6 +204,8 @@ impl Keeper {
             let_in_gap: 0.0,
             is_a_patch_held: false,
             car_free_start: None,
+            brought_cars: BroughtCars::default(),
+            car_places,
             wish: CrosswalkWish::default(),
             horn_seconds: 0.0,
             horn_watch: tuning::car_horn_watch(lattice.widest_road_px()),
@@ -290,6 +302,7 @@ impl Keeper {
         self.given_up.clear();
         self.shot_cars.clear();
         self.end_the_shots_seating();
+        self.brought_cars.end();
         self.streets_coming_in = None;
         self.seats_owed.clear();
         self.grounds.field.outrun_the_walkers(false);
@@ -312,7 +325,7 @@ impl Keeper {
         self.car_free_start = route.map(|route| CarFreeStart::for_route(route, map.lattice()));
         if holds_now
             && let Some(start) = &mut self.car_free_start
-            && start.hold_now() == SaysOfCars::Hold
+            && start.hold_now().holds
         {
             self.is_a_patch_held = false;
             self.grounds.road.hold_entries(None);
@@ -556,16 +569,28 @@ impl Keeper {
         self.grounds.pockets.refresh(around.city);
         self.grounds.clear.refresh(around.city);
         if let (Some(start), Some(her)) = (&mut self.car_free_start, her) {
-            match start.watch_her(her.place) {
-                SaysOfCars::Hold => self.hold_new_cars(around, None),
-                SaysOfCars::LetIn => self.let_cars_in(),
-                SaysOfCars::Nothing => {}
-            }
+            let says = start.watch_her(her.place);
+            self.do_as_the_start_says(around, says);
         }
         self.let_the_parked_in(around, delta);
         self.seat_the_shots_next_car(around);
         self.space_out_the_traffic(around, her, delta);
         self.hold_walkers_at_doors(around, delta);
+    }
+
+    fn do_as_the_start_says(&mut self, around: &mut AroundTheCrowd<'_>, says: SaysOfCars) {
+        if says.holds {
+            self.hold_new_cars(around, None);
+        }
+        if says.lets_in {
+            self.let_cars_in();
+        }
+        if let Some((street, junction)) = says.waits_at {
+            self.wait_with_a_car_at(around, street, junction);
+        }
+        if let Some(another_follows) = says.sends_by {
+            self.send_cars_by(another_follows);
+        }
     }
 
     fn space_out_the_traffic(
@@ -868,6 +893,9 @@ impl Keeper {
             self.bodies[line].be_told_of_the_junction(is_free, is_red);
             let now = self.bodies[line].now();
             is_free = is_free && !now.waits_for_people;
+            if let CrowdId::Car(car) = now.id {
+                is_free = is_free && !self.brought_cars.holds_back(car);
+            }
             can_go.push(is_free && busy & crossing_arm == 0);
             has_a_turn.push(is_free && now.has_its_turn);
         }
@@ -1353,13 +1381,7 @@ impl Keeper {
             LaneKey::of(car.lane),
             along_at(car, now) * car.lane.direction,
         );
-        let room = self.shot_car_room();
-        let is_in_the_way = |there: &LaneBodyNow| {
-            matches!(there.id, CrowdId::Car(_))
-                && there.lane == lane
-                && (there.along - along).abs() < room
-        };
-        if self.bodies.iter().any(|body| is_in_the_way(body.now())) {
+        if !self.has_room_in_a_lane(lane, along) {
             return false;
         }
         let Some(draws) = &mut self.shot_draws else {
@@ -1374,20 +1396,39 @@ impl Keeper {
         let Ok(mut made) = self.make(around, true, seed, down) else {
             return false;
         };
-        // What of the box it holds is asked here, since a body says it of itself: nobody may cross it there.
-        let road = &mut self.grounds.road;
-        if let Some((junction, arms)) = made.now().box_held {
-            if road.is_held_across(junction, arms) {
-                made.go_off_the_street(&mut self.grounds.streets(around));
-                return false;
-            }
-            road.hold_box(junction, arms);
+        if !self.takes_its_box(around, &mut *made) {
+            return false;
         }
         made.is_drawn_from_here();
         if let CrowdId::Car(id) = made.now().id {
             self.shot_cars.insert(id, car.leaves);
         }
         self.bodies.push(made);
+        true
+    }
+
+    /// Whether no car of the lane stands within the room a car put down takes of `along`.
+    fn has_room_in_a_lane(&self, lane: LaneKey, along: f64) -> bool {
+        let room = self.shot_car_room();
+        let mut nows = self.bodies.iter().map(|body| body.now());
+        !nows.any(|there| {
+            matches!(there.id, CrowdId::Car(_))
+                && there.lane == lane
+                && (there.along - along).abs() < room
+        })
+    }
+
+    /// A car just put down takes what it holds of a junction box, asked here since a body says it of itself: where the
+    /// crossing arm holds the box it is taken off again, since nobody may cross it there.
+    fn takes_its_box(&mut self, around: &mut AroundTheCrowd<'_>, made: &mut dyn CrowdBody) -> bool {
+        let Some((junction, arms)) = made.now().box_held else {
+            return true;
+        };
+        if self.grounds.road.is_held_across(junction, arms) {
+            made.go_off_the_street(&mut self.grounds.streets(around));
+            return false;
+        }
+        self.grounds.road.hold_box(junction, arms);
         true
     }
 
@@ -1410,7 +1451,8 @@ impl Keeper {
         let line = self.find(id)?;
         let mut body = self.bodies.remove(line);
         body.go_off_the_street(&mut self.grounds.streets(around));
-        if matches!(id, CrowdId::Car(_)) {
+        if let CrowdId::Car(car) = id {
+            self.brought_cars.is_gone(car);
             self.grounds.road.a_car_is_gone();
         }
         self.sort_by_kind();
@@ -1464,7 +1506,74 @@ impl Keeper {
         self.park_the_unseen(around, |road, at| road.holds_the_entry_at(at));
     }
 
+    /// Puts a parked car down on its way to the crosswalk when one is wanted there and none is on its way. **The people
+    /// at the curb let it go at once**: held for whoever steps out next, it would stand there until she is over the
+    /// road, out of her sight.
+    fn bring_a_car(&mut self, around: &mut AroundTheCrowd<'_>, delta: f64) {
+        let Some(way) = self.brought_cars.wanted() else {
+            return;
+        };
+        if self.parked.is_empty()
+            || self.is_one_on_its_way(&way)
+            || !self.brought_cars.is_due(delta)
+        {
+            return;
+        }
+        let lane = way.lane();
+        let Some(at) = way.place_for_one(
+            around.city,
+            &*self.car_places,
+            self.grounds.field.looks_at(),
+            tuning::OUT_OF_SIGHT + self.car.half_length(lane.vertical),
+            self.grounds.field.half_extent(),
+        ) else {
+            return;
+        };
+        let key = LaneKey::of(lane);
+        if !self.has_room_in_a_lane(key, at.dot(lane.heading())) {
+            return;
+        }
+        // The slowest a car drives, so that she sees it come.
+        let down = SetDown::Here {
+            place: at,
+            heading: lane.heading(),
+            speed: Some(tuning::CAR_SPEED.x()),
+        };
+        let seed = self.brought_cars.seed(key);
+        let Ok(mut made) = self.make(around, true, seed, down) else {
+            self.next_car -= 1;
+            return;
+        };
+        if !self.takes_its_box(around, &mut *made) {
+            // A car that was never there takes no number.
+            self.next_car -= 1;
+            return;
+        }
+        made.has_stood_its_time_already();
+        if let CrowdId::Car(car) = made.now().id {
+            self.brought_cars.put_down(car);
+        }
+        made.is_drawn_from_here();
+        self.bodies.push(made);
+        // It is one of the day's own cars: a parked one goes for it.
+        self.parked.pop();
+    }
+
+    /// Whether a car is in the lane that comes to that crosswalk, before it.
+    fn is_one_on_its_way(&self, way: &CarsComingBy) -> bool {
+        let lane = LaneKey::of(way.lane());
+        let inside = self.grounds.field.well_inside();
+        let mut nows = self.bodies.iter().map(|body| body.now());
+        nows.any(|there| {
+            matches!(there.id, CrowdId::Car(_))
+                && there.lane == lane
+                && inside.has_point(there.place)
+                && way.before_the_crosswalk(there.place) > 0.0
+        })
+    }
+
     fn let_the_parked_in(&mut self, around: &mut AroundTheCrowd<'_>, delta: f64) {
+        self.bring_a_car(around, delta);
         if self.grounds.road.holds_every_entry() || self.parked.is_empty() {
             return;
         }
@@ -1606,6 +1715,21 @@ impl CarsMakeWay for Keeper {
         self.grounds.road.let_entries_in();
         self.let_in_gap = Self::LET_IN_OVER / maxf(1.0, self.parked.len() as f64);
         self.let_in_clock = 0.0;
+        self.brought_cars.end();
+    }
+    fn wait_with_a_car_at(
+        &mut self,
+        around: &mut AroundTheCrowd<'_>,
+        street: StreetId,
+        junction: Cell,
+    ) {
+        let lattice = around.city.map.lattice();
+        let segment = Segment::new(lattice, street.junction, !street.runs_up);
+        self.brought_cars
+            .wait_at(CarsComingBy::new(lattice, &segment, junction));
+    }
+    fn send_cars_by(&mut self, another_follows: bool) {
+        self.brought_cars.send_by(another_follows);
     }
 }
 

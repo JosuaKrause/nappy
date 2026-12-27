@@ -86,6 +86,10 @@ a quarter of an hour on the machine the builders share (the record snowy-elk has
   generation of the city, the engine's version or `project.godot`.
 - **Only the parts that read it, where nothing the game loads changed** (a tool, a skill, a doc):
   `--only gates,hooks`, and `cost-table` or `game` where the script changed is one they run.
+- **A change that moves where anything is at a given moment** (her pace, the camera, the crowd, a
+  vehicle's size or arrival, what stands on a sidewalk or in a park, a scene recipe or what plays it):
+  `tools/scene-recipes.sh` too. No suite and no CI job plays a full or bounded scene to its end, the
+  trailer's scenes among them, so this run is what holds their checks.
 - **A change to the game in Rust:** `tools/game.sh check`, which the part `rust` runs too, with
   `--only gates,hooks,rust` where the pull request carries more than `game/` ("The game in Rust").
 
@@ -308,6 +312,9 @@ explain, and before changing the runner or its fixtures.
 - **Which part of the local run a builder owes** ("What runs where"), everything only where every suite
   loads what changed because it takes longer than about 15 minutes, is the orchestrator's rule
   (snowy-elk). The player's words are that builders can verify locally.
+- **That a change which moves where anything is at a given moment owes `tools/scene-recipes.sh`**
+  ("What runs where"), and that this hand run is enough, with no CI job that plays the scenes, are the
+  builder's proposal (tall-chipmunk).
 - **That a check of how fast something ran asserts its bound only where `CI=true` and prints its
   time otherwise, that a new one does the same, and that each script does it through one helper**
   ("What each one cannot see") are the filer's proposal, open to the player's correction

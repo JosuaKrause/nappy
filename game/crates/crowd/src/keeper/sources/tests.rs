@@ -22,7 +22,12 @@ fn every_body_is_a_source_and_keeps_what_landed_of_it() {
     );
     let boom = rows.by_id("checkpoint_gate").expect("the gate's row");
     let kit = Kit::new(&map, &rows::PictureSizes::default());
-    let mut keeper = Keeper::new(&map, boom, Curbs::new(&map, kit.curb_grounds()));
+    let mut keeper = Keeper::new(
+        &map,
+        boom,
+        Curbs::new(&map, kit.curb_grounds()),
+        Box::new(kit.places_of_cars()),
+    );
     let mut moves = Moves::default();
     for number in [4, 2] {
         let id = CrowdId::Walker(WalkerId(number));
@@ -56,7 +61,12 @@ fn walker_and_car() -> (Keeper, CityMap, Vec2, Vec2) {
     );
     let boom = rows.by_id("checkpoint_gate").expect("the gate's row");
     let kit = Kit::new(&map, &rows::PictureSizes::default());
-    let mut keeper = Keeper::new(&map, boom, Curbs::new(&map, kit.curb_grounds()));
+    let mut keeper = Keeper::new(
+        &map,
+        boom,
+        Curbs::new(&map, kit.curb_grounds()),
+        Box::new(kit.places_of_cars()),
+    );
     let across = lattice.streets(false);
     let lanes = across.sidewalk_lanes();
     let x = lattice.streets(true).middle_px(3) + 320.0;

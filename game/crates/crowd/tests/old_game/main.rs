@@ -207,7 +207,12 @@ fn asked(case: &Case, sizes: &PictureSizes, more: i64) -> Option<String> {
     let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &shared);
     let boom = rows.by_id("checkpoint_gate").expect("the gate's row");
     let kit = Kit::new(&map, sizes);
-    let mut keeper = Keeper::new(&map, boom, Curbs::new(&map, kit.curb_grounds()));
+    let mut keeper = Keeper::new(
+        &map,
+        boom,
+        Curbs::new(&map, kit.curb_grounds()),
+        Box::new(kit.places_of_cars()),
+    );
     let mut lights = TrafficSignals::new(&map);
     let mut gates = Gates::default();
     let mut moves = Moves::default();

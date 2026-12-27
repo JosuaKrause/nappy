@@ -40,7 +40,7 @@ struct Case {
     draws_from: i64,
     steps: usize,
     start: Vec2,
-    route: Option<[i32; 6]>,
+    route: Option<Vec<i32>>,
     huts: Vec<Vec2>,
     gates: Vec<(Vec2, bool)>,
     shot: Option<Shot>,
@@ -174,6 +174,8 @@ struct CarTold {
 #[derive(Default)]
 struct Replayed {
     cars: RefCell<Vec<(Vec2, CarTold)>>,
+    /// What a car that is brought to the second crossing in this step holds of her: it has no place before the step.
+    brought: std::cell::Cell<Option<CarTold>>,
 }
 
 impl Replayed {
@@ -185,6 +187,7 @@ impl Replayed {
         });
         near.filter(|car| car.0.distance_to(at) < 14.0)
             .map(|car| car.1)
+            .or(self.brought.get())
     }
 }
 
@@ -342,7 +345,7 @@ fn cases(text: &str) -> Vec<Case> {
         }
         let case = found.last_mut().expect("a case first");
         match words[0] {
-            "route" => case.route = Some(std::array::from_fn(|which| number(words[which + 1]))),
+            "route" => case.route = Some(words[1..].iter().map(|word| number(word)).collect()),
             "hut" => case.huts.push(place(words[1], words[2])),
             "gate" => case
                 .gates
@@ -461,21 +464,32 @@ impl CarTold {
     }
 }
 
-/// The route `her.gd` lays: her front step's street, one more, and that one's first sidewalk past the lesson's
-/// crossing.
-fn route(words: [i32; 6], map: &CityMap) -> TutorialRoute {
+/// The city's tutorial route as `her.gd` writes down what of it the car-free start reads: the doorstep's street, which
+/// lesson street she crosses with cars about, each lesson street with her side of it, and the junctions.
+fn route(words: &[i32], map: &CityMap) -> TutorialRoute {
     let street = |at: usize| StreetId {
         junction: Cell::new(words[at], words[at + 1]),
         runs_up: words[at + 2] == 1,
     };
+    let many = usize::try_from(words[4]).expect("so many streets");
+    let each = |which: usize| 5 + which * 4;
     let mut lessons = OrderedMap::new();
-    lessons.insert(Lesson::CrossingWithNoCars, 0);
+    lessons.insert(Lesson::CrossingWithCars, i64::from(words[3]));
     let laid = LaidLessonWalk {
         doorstep_street: street(0),
-        junctions: vec![street(3).junction],
-        lesson_streets: vec![street(3)],
+        junctions: (0..=many)
+            .map(|which| {
+                Cell::new(
+                    words[each(many) + which * 2],
+                    words[each(many) + which * 2 + 1],
+                )
+            })
+            .collect(),
+        lesson_streets: (0..many).map(|which| street(each(which))).collect(),
         lessons,
-        sides: vec![0],
+        sides: (0..many)
+            .map(|which| i64::from(words[each(which) + 3]))
+            .collect(),
         also_open: Vec::new(),
         left_open: Vec::new(),
         park_block: Cell::ZERO,
@@ -574,6 +588,8 @@ struct Met {
     slides: usize,
     /// The most bodies beyond the day's that were there at once in a shot.
     over_the_day: usize,
+    /// The most cars brought to the second crossing in one case.
+    brought: u32,
 }
 
 /// The view that goes with her or with the shot's camera, as `walks.gd`'s `MovingView`.
@@ -615,7 +631,12 @@ fn asked(case: &Case, sizes: &PictureSizes, met: &mut Met) -> Option<String> {
     let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &shared);
     let boom = rows.by_id("checkpoint_gate").expect("the gate's row");
     let kit = Kit::new(&map, sizes);
-    let mut keeper = Keeper::new(&map, boom, Curbs::new(&map, kit.curb_grounds()));
+    let mut keeper = Keeper::new(
+        &map,
+        boom,
+        Curbs::new(&map, kit.curb_grounds()),
+        Box::new(kit.places_of_cars()),
+    );
     let mut lights = TrafficSignals::new(&map);
     let mut gates = Gates::default();
     let mut moves = Moves::default();
@@ -653,7 +674,7 @@ fn asked(case: &Case, sizes: &PictureSizes, met: &mut Met) -> Option<String> {
             }
         };
     }
-    if let Some(words) = case.route {
+    if let Some(words) = &case.route {
         keeper.use_car_free_start(Some(&route(words, &map)), &map, true);
     }
     let day = DayOfTheCrowd {
@@ -683,6 +704,9 @@ fn asked(case: &Case, sizes: &PictureSizes, met: &mut Met) -> Option<String> {
         .map(|&(at, holds_cars)| gates.add(GateState::new(at, holds_cars)))
         .collect();
     let of_the_day = keeper.bodies().len();
+    // All the day's cars are made as it starts, those held aside among them.
+    let cars_at_start = u32::try_from(tuning::crowd_cars(tuning::act_for_day(case.day)))
+        .expect("a day's cars are few");
     if let (Some(shot), Some(way)) = (&case.shot, way) {
         focus = way.from;
         view = view_at(focus);
@@ -739,6 +763,31 @@ fn asked(case: &Case, sizes: &PictureSizes, met: &mut Met) -> Option<String> {
             told_of_her.insert(car, answer);
         }
         ways.now.borrow_mut().clone_from(&step.slides);
+        // A car brought by after the day's start takes the next number: what the old game first says of it is replayed
+        // to whoever is in no place yet.
+        let there: Vec<u32> = keeper
+            .bodies()
+            .iter()
+            .filter_map(|body| match body.id {
+                CrowdId::Car(car) => Some(car.0),
+                CrowdId::Walker(_) => None,
+            })
+            .collect();
+        let is_new = |car: &(u32, CarTold)| {
+            case.route.is_some() && car.0 >= cars_at_start && !there.contains(&car.0)
+        };
+        past_her
+            .brought
+            .set(step.answers.iter().find(|car| is_new(car)).map(|car| car.1));
+        if way.is_none() && case.route.is_some() {
+            let numbers = there.iter().filter(|&&car| car >= cars_at_start);
+            met.brought = met.brought.max(
+                numbers
+                    .map(|&car| car - cars_at_start + 1)
+                    .max()
+                    .unwrap_or(0),
+            );
+        }
         *past_her.cars.borrow_mut() = keeper
             .bodies()
             .iter()
@@ -858,6 +907,7 @@ fn a_walk_through_the_crowd_is_the_old_game_to_the_bit() {
         met.warnings,
         met.slides,
         met.over_the_day,
+        met.brought as usize,
     ];
     assert!(
         each.iter().all(|&count| count > 0),

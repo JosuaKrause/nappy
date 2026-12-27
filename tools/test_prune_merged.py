@@ -182,8 +182,11 @@ class RetirementTests(unittest.TestCase):
             kept.unlink()
 
     def test_regenerable_ignored_caches_alone_are_retired(self) -> None:
-        self.ignore("/build/", ".venv/", "__pycache__/", ".godot/", "/assets/atlases/baked/", ".DS_Store")
+        self.ignore(
+            "/build/", ".venv/", "__pycache__/", ".godot/", "/assets/atlases/baked/", ".DS_Store", "/game/target/"
+        )
         caches = [
+            "game/target/debug/deps/libbase.rlib",
             ".venv/lib/module.py",
             "tools/__pycache__/module.pyc",
             ".godot/imported/texture.ctex",

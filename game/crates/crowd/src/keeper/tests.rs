@@ -85,6 +85,7 @@ macro_rules! around {
 
 mod a_shot;
 mod aside;
+mod brought;
 mod day;
 mod driving;
 mod morning;
@@ -107,7 +108,12 @@ impl Street {
         );
         let boom = rows.by_id("checkpoint_gate").expect("the gate's row");
         let kit = Kit::new(&map, &rows::PictureSizes::default());
-        let keeper = Keeper::new(&map, boom, Curbs::new(&map, kit.curb_grounds()));
+        let keeper = Keeper::new(
+            &map,
+            boom,
+            Curbs::new(&map, kit.curb_grounds()),
+            Box::new(kit.places_of_cars()),
+        );
         Self {
             today: Today::new(&map),
             lights: TrafficSignals::new(&map),

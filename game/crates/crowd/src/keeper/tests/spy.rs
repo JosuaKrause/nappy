@@ -164,6 +164,9 @@ impl CrowdBody for Spy {
         self.body.now.waits_for_people |= self.then_waits;
         self.move_if_told();
     }
+    fn has_stood_its_time_already(&mut self) {
+        self.say("has_stood".to_string());
+    }
     fn make_way_for(&mut self, _: &mut Streets<'_>, her: Vec2, going: Vec2) {
         self.say(format!("make_way {her:?} {going:?}"));
     }

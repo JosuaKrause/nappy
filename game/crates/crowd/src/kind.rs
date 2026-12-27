@@ -252,6 +252,9 @@ pub trait LaneKind {
     fn waits_for_people(&self) -> bool {
         false
     }
+    /// It has stood its time before the junction ahead already, longer than anybody at the curb has waited. Nothing to a
+    /// kind that waits for no turn.
+    fn has_stood_its_time_already(&mut self, _body: &dyn LaneBody) {}
     /// Whether it has the turn over the people at the curb, and how long it has stood before the junction.
     fn has_its_turn(&self) -> bool {
         false

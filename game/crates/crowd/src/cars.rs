@@ -5,6 +5,7 @@
 //! it keeps but the city's sizes: the street round it is lent it at every call (`ports::Streets`).
 
 mod car;
+mod coming_by;
 mod entry_hold;
 mod free_start;
 mod gap;
@@ -19,6 +20,7 @@ mod strike;
 mod turn;
 
 pub use car::Car;
+pub use coming_by::{BroughtCars, CarsComingBy};
 pub use free_start::{CarFreeStart, SaysOfCars};
 #[expect(unused_imports, reason = "the keeper asks for it once it has bodies")]
 pub use people::PeopleOnTheRoad;

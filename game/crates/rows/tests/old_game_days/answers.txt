@@ -183,6 +183,9 @@ text	ROADBLOCK_BRIEF	"Walk up to the roadblock. See how close they let you come.
 text	ROADBLOCK_HEADER	"the roadblock"
 text	LAST_NIGHT_TITLE	"The last night"
 text	LAST_NIGHT_HEADER	"the power station's front door"
+text	START_TIMES	"Since the page opened: city %.1f s, walking %.1f s"
+text	START_TIMES_NO_CITY	"Since the page opened: walking %.1f s"
+text	START_TIMES_SAVE	"Save figures"
 text	crying_reason(crowd)	"She started crying. Too many people crowded around her."
 text	crying_reason(traffic)	"She started crying. The traffic noise was too much for her."
 text	crying_reason(self)	"She started crying. All the rushing around upset her."
@@ -2345,6 +2348,7 @@ flag	0.readout_requested	false
 flag	0.live_debug_requested	true
 flag	0.web_debug_flag_used	false
 flag	0.no_telemetry	false
+flag	0.start_times_requested	false
 flag	0.skip_words	[]
 flag	0.seed_override	0
 flag	0.day_override	1
@@ -2414,6 +2418,7 @@ config	0.used_a_web_debug_flag	false
 config	0.page_query_string	""
 config	0.dev_flag_words	[]
 config	0.refuses_telemetry	false
+config	0.asks_for_start_times	false
 config	0.seed_override	0
 config	0.day_override	1
 config	0.parent_override	""
@@ -8713,344 +8718,524 @@ flag	1046.readout_requested	true
 config	1046.is_debug_build	false
 config	1046.asks_for_the_readout	true
 config	1046.page_query_string	"?seed=7"
-case	1047	true	false	true	seed=4243.0		--day3--seed1--parentmother
-flag	1047.active_args	["--day","3","--seed","1","--parent","mother"]
-flag	1047.seed_override	4243
-flag	1047.start_escape_at	"city"
-flag	1047.parent_override	"mother"
-config	1047.dev_flag_words	["--day","3","--seed","1","--parent","mother"]
-config	1047.seed_override	4243
-config	1047.parent_override	"mother"
-config	1047.start_escape_at	"city"
-case	1048	true	false	true	seed=4243.0		--recipea.json--recipe-modescripted--block12x12
-flag	1048.active_args	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
-flag	1048.seed_override	4243
-flag	1048.settings_asked	{"block":"12x12"}
-flag	1048.start_escape_at	"city"
-flag	1048.parent_override	"mother"
-flag	1048.recipe_path	"a.json"
-flag	1048.recipe_mode	"scripted"
-flag	1048.recipe_scripted	true
-flag	1048.is_rig	true
-config	1048.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
-config	1048.seed_override	4243
-config	1048.parent_override	"mother"
-config	1048.start_escape_at	"city"
-config	1048.settings_refusal	"a scene recipe is written for the game's own settings, not for block 12x12"
-config	1048.runs_as_a_rig	true
-config	1048.recipe_path	"a.json"
-config	1048.plays_the_recipe_scripted	true
-config	1048.skips_the_title	true
-config	1048.warms_the_canvas_shaders	false
-case	1049	false	false	true	seed=4243.0		--recipea.json
+case	1047	false	false	true		?starttimes=1	
+flag	1047.enabled	false
+flag	1047.live_debug_requested	false
+flag	1047.start_times_requested	true
+config	1047.is_debug_build	false
+config	1047.is_live_debug	false
+config	1047.page_query_string	"?starttimes=1"
+config	1047.asks_for_start_times	true
+case	1048	false	false	true		?starttimes=1	--debug
+flag	1048.enabled	false
+flag	1048.readout_requested	true
+flag	1048.start_times_requested	true
+config	1048.is_debug_build	false
+config	1048.asks_for_the_readout	true
+config	1048.page_query_string	"?starttimes=1"
+config	1048.asks_for_start_times	true
+case	1049	false	false	true		starttimes=1	
 flag	1049.enabled	false
 flag	1049.live_debug_requested	false
+flag	1049.start_times_requested	true
 config	1049.is_debug_build	false
 config	1049.is_live_debug	false
-case	1050	true	false	true	day=9.0\uparent=father		--day3--seed1--parentmother
-flag	1050.active_args	["--day","3","--seed","1","--parent","mother"]
-flag	1050.seed_override	1
-flag	1050.day_override	9
-flag	1050.start_escape_at	"city"
-flag	1050.parent_override	"father"
-config	1050.dev_flag_words	["--day","3","--seed","1","--parent","mother"]
-config	1050.seed_override	1
-config	1050.day_override	9
-config	1050.parent_override	"father"
-config	1050.start_escape_at	"city"
-config	1050.rig_quit_seconds	f0000000000606840
-case	1051	true	false	true	day=9.0\uparent=father		--recipea.json--recipe-modescripted--block12x12
-flag	1051.active_args	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
-flag	1051.seed_override	1
-flag	1051.day_override	9
-flag	1051.settings_asked	{"block":"12x12"}
-flag	1051.start_escape_at	"city"
-flag	1051.parent_override	"father"
-flag	1051.recipe_path	"a.json"
-flag	1051.recipe_mode	"scripted"
-flag	1051.recipe_scripted	true
-flag	1051.is_rig	true
-config	1051.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
-config	1051.seed_override	1
-config	1051.day_override	9
-config	1051.parent_override	"father"
-config	1051.start_escape_at	"city"
-config	1051.settings_refusal	"a scene recipe is written for the game's own settings, not for block 12x12"
-config	1051.runs_as_a_rig	true
-config	1051.recipe_path	"a.json"
-config	1051.plays_the_recipe_scripted	true
-config	1051.rig_quit_seconds	f0000000000606840
-config	1051.skips_the_title	true
-config	1051.warms_the_canvas_shaders	false
-case	1052	false	false	true	day=9.0\uparent=father		--recipea.json
+config	1049.page_query_string	"starttimes=1"
+config	1049.asks_for_start_times	true
+case	1050	false	false	true		starttimes=1	--debug
+flag	1050.enabled	false
+flag	1050.readout_requested	true
+flag	1050.start_times_requested	true
+config	1050.is_debug_build	false
+config	1050.asks_for_the_readout	true
+config	1050.page_query_string	"starttimes=1"
+config	1050.asks_for_start_times	true
+case	1051	false	false	true		??starttimes=1	
+flag	1051.enabled	false
+flag	1051.live_debug_requested	false
+config	1051.is_debug_build	false
+config	1051.is_live_debug	false
+config	1051.page_query_string	"??starttimes=1"
+case	1052	false	false	true		??starttimes=1	--debug
 flag	1052.enabled	false
-flag	1052.live_debug_requested	false
+flag	1052.readout_requested	true
 config	1052.is_debug_build	false
-config	1052.is_live_debug	false
-case	1053	true	false	true	kind=escape		--day3--seed1--parentmother
-flag	1053.active_args	["--day","3","--seed","1","--parent","mother"]
-flag	1053.seed_override	1
-flag	1053.start_escape	true
-flag	1053.start_escape_at	"city"
-flag	1053.parent_override	"mother"
-config	1053.dev_flag_words	["--day","3","--seed","1","--parent","mother"]
-config	1053.seed_override	1
-config	1053.parent_override	"mother"
-config	1053.starts_in_the_escape	true
-config	1053.start_escape_at	"city"
-case	1054	true	false	true	kind=escape		--recipea.json--recipe-modescripted--block12x12
-flag	1054.active_args	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
-flag	1054.seed_override	1
-flag	1054.settings_asked	{"block":"12x12"}
-flag	1054.start_escape	true
-flag	1054.start_escape_at	"city"
-flag	1054.parent_override	"mother"
-flag	1054.recipe_path	"a.json"
-flag	1054.recipe_mode	"scripted"
-flag	1054.recipe_scripted	true
-flag	1054.is_rig	true
-config	1054.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
-config	1054.seed_override	1
-config	1054.parent_override	"mother"
-config	1054.starts_in_the_escape	true
-config	1054.start_escape_at	"city"
-config	1054.settings_refusal	"a scene recipe is written for the game's own settings, not for block 12x12"
-config	1054.runs_as_a_rig	true
-config	1054.recipe_path	"a.json"
-config	1054.plays_the_recipe_scripted	true
-config	1054.skips_the_title	true
-config	1054.warms_the_canvas_shaders	false
-case	1055	false	false	true	kind=escape		--recipea.json
+config	1052.asks_for_the_readout	true
+config	1052.page_query_string	"??starttimes=1"
+case	1053	false	false	true		?day=2&starttimes=1	
+flag	1053.enabled	false
+flag	1053.live_debug_requested	false
+flag	1053.start_times_requested	true
+config	1053.is_debug_build	false
+config	1053.is_live_debug	false
+config	1053.page_query_string	"?day=2&starttimes=1"
+config	1053.asks_for_start_times	true
+case	1054	false	false	true		?day=2&starttimes=1	--debug
+flag	1054.enabled	false
+flag	1054.readout_requested	true
+flag	1054.web_debug_flag_used	true
+flag	1054.start_times_requested	true
+flag	1054.day_override	2
+config	1054.is_debug_build	false
+config	1054.asks_for_the_readout	true
+config	1054.used_a_web_debug_flag	true
+config	1054.page_query_string	"?day=2&starttimes=1"
+config	1054.asks_for_start_times	true
+config	1054.day_override	2
+case	1055	false	false	true		?debug=1&starttimes=1	
 flag	1055.enabled	false
-flag	1055.live_debug_requested	false
+flag	1055.readout_requested	true
+flag	1055.start_times_requested	true
 config	1055.is_debug_build	false
-config	1055.is_live_debug	false
-case	1056	true	false	true	kind=escape\uescape_part=lobby		--day3--seed1--parentmother
-flag	1056.active_args	["--day","3","--seed","1","--parent","mother"]
-flag	1056.seed_override	1
-flag	1056.start_escape	true
-flag	1056.start_escape_at	"lobby"
-flag	1056.parent_override	"mother"
-config	1056.dev_flag_words	["--day","3","--seed","1","--parent","mother"]
-config	1056.seed_override	1
-config	1056.parent_override	"mother"
-config	1056.starts_in_the_escape	true
-config	1056.start_escape_at	"lobby"
-case	1057	true	false	true	kind=escape\uescape_part=lobby		--recipea.json--recipe-modescripted--block12x12
-flag	1057.active_args	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
-flag	1057.seed_override	1
-flag	1057.settings_asked	{"block":"12x12"}
-flag	1057.start_escape	true
-flag	1057.start_escape_at	"lobby"
-flag	1057.parent_override	"mother"
-flag	1057.recipe_path	"a.json"
-flag	1057.recipe_mode	"scripted"
-flag	1057.recipe_scripted	true
-flag	1057.is_rig	true
-config	1057.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
-config	1057.seed_override	1
-config	1057.parent_override	"mother"
-config	1057.starts_in_the_escape	true
-config	1057.start_escape_at	"lobby"
-config	1057.settings_refusal	"a scene recipe is written for the game's own settings, not for block 12x12"
-config	1057.runs_as_a_rig	true
-config	1057.recipe_path	"a.json"
-config	1057.plays_the_recipe_scripted	true
-config	1057.skips_the_title	true
-config	1057.warms_the_canvas_shaders	false
-case	1058	false	false	true	kind=escape\uescape_part=lobby		--recipea.json
+config	1055.asks_for_the_readout	true
+config	1055.page_query_string	"?debug=1&starttimes=1"
+config	1055.asks_for_start_times	true
+case	1056	false	false	true		?debug=1&starttimes=1	--debug
+flag	1056.enabled	false
+flag	1056.readout_requested	true
+flag	1056.start_times_requested	true
+config	1056.is_debug_build	false
+config	1056.asks_for_the_readout	true
+config	1056.page_query_string	"?debug=1&starttimes=1"
+config	1056.asks_for_start_times	true
+case	1057	false	false	true		?starttimes	
+flag	1057.enabled	false
+flag	1057.live_debug_requested	false
+config	1057.is_debug_build	false
+config	1057.is_live_debug	false
+config	1057.page_query_string	"?starttimes"
+case	1058	false	false	true		?starttimes	--debug
 flag	1058.enabled	false
-flag	1058.live_debug_requested	false
+flag	1058.readout_requested	true
 config	1058.is_debug_build	false
-config	1058.is_live_debug	false
-case	1059	true	false	true	kind=city\useed=12.7\uday=33.0		--day3--seed1--parentmother
-flag	1059.active_args	["--day","3","--seed","1","--parent","mother"]
-flag	1059.seed_override	12
-flag	1059.day_override	33
-flag	1059.start_escape_at	"city"
-flag	1059.parent_override	"mother"
-config	1059.dev_flag_words	["--day","3","--seed","1","--parent","mother"]
-config	1059.seed_override	12
-config	1059.day_override	33
-config	1059.parent_override	"mother"
-config	1059.start_escape_at	"city"
-config	1059.rig_quit_seconds	f0000000000606840
-case	1060	true	false	true	kind=city\useed=12.7\uday=33.0		--recipea.json--recipe-modescripted--block12x12
-flag	1060.active_args	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
-flag	1060.seed_override	12
-flag	1060.day_override	33
-flag	1060.settings_asked	{"block":"12x12"}
-flag	1060.start_escape_at	"city"
-flag	1060.parent_override	"mother"
-flag	1060.recipe_path	"a.json"
-flag	1060.recipe_mode	"scripted"
-flag	1060.recipe_scripted	true
-flag	1060.is_rig	true
-config	1060.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
-config	1060.seed_override	12
-config	1060.day_override	33
-config	1060.parent_override	"mother"
-config	1060.start_escape_at	"city"
-config	1060.settings_refusal	"a scene recipe is written for the game's own settings, not for block 12x12"
-config	1060.runs_as_a_rig	true
-config	1060.recipe_path	"a.json"
-config	1060.plays_the_recipe_scripted	true
-config	1060.rig_quit_seconds	f0000000000606840
-config	1060.skips_the_title	true
-config	1060.warms_the_canvas_shaders	false
-case	1061	false	false	true	kind=city\useed=12.7\uday=33.0		--recipea.json
+config	1058.asks_for_the_readout	true
+config	1058.page_query_string	"?starttimes"
+case	1059	false	false	true		?starttimes=	
+flag	1059.enabled	false
+flag	1059.live_debug_requested	false
+config	1059.is_debug_build	false
+config	1059.is_live_debug	false
+config	1059.page_query_string	"?starttimes="
+case	1060	false	false	true		?starttimes=	--debug
+flag	1060.enabled	false
+flag	1060.readout_requested	true
+config	1060.is_debug_build	false
+config	1060.asks_for_the_readout	true
+config	1060.page_query_string	"?starttimes="
+case	1061	false	false	true		?starttimes=0	
 flag	1061.enabled	false
 flag	1061.live_debug_requested	false
 config	1061.is_debug_build	false
 config	1061.is_live_debug	false
-case	1062	true	false	true	seed=88		--day3--seed1--parentmother
-flag	1062.active_args	["--day","3","--seed","1","--parent","mother"]
-flag	1062.seed_override	88
-flag	1062.start_escape_at	"city"
-flag	1062.parent_override	"mother"
-config	1062.dev_flag_words	["--day","3","--seed","1","--parent","mother"]
-config	1062.seed_override	88
-config	1062.parent_override	"mother"
-config	1062.start_escape_at	"city"
-case	1063	true	false	true	seed=88		--recipea.json--recipe-modescripted--block12x12
-flag	1063.active_args	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
-flag	1063.seed_override	88
-flag	1063.settings_asked	{"block":"12x12"}
-flag	1063.start_escape_at	"city"
-flag	1063.parent_override	"mother"
-flag	1063.recipe_path	"a.json"
-flag	1063.recipe_mode	"scripted"
-flag	1063.recipe_scripted	true
-flag	1063.is_rig	true
-config	1063.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
-config	1063.seed_override	88
-config	1063.parent_override	"mother"
-config	1063.start_escape_at	"city"
-config	1063.settings_refusal	"a scene recipe is written for the game's own settings, not for block 12x12"
-config	1063.runs_as_a_rig	true
-config	1063.recipe_path	"a.json"
-config	1063.plays_the_recipe_scripted	true
-config	1063.skips_the_title	true
-config	1063.warms_the_canvas_shaders	false
-case	1064	false	false	true	seed=88		--recipea.json
+config	1061.page_query_string	"?starttimes=0"
+case	1062	false	false	true		?starttimes=0	--debug
+flag	1062.enabled	false
+flag	1062.readout_requested	true
+config	1062.is_debug_build	false
+config	1062.asks_for_the_readout	true
+config	1062.page_query_string	"?starttimes=0"
+case	1063	false	false	true		?starttimes=11	
+flag	1063.enabled	false
+flag	1063.live_debug_requested	false
+config	1063.is_debug_build	false
+config	1063.is_live_debug	false
+config	1063.page_query_string	"?starttimes=11"
+case	1064	false	false	true		?starttimes=11	--debug
 flag	1064.enabled	false
-flag	1064.live_debug_requested	false
+flag	1064.readout_requested	true
 config	1064.is_debug_build	false
-config	1064.is_live_debug	false
-case	1065	true	false	true	escape_part=3.0\ukind=escape		--day3--seed1--parentmother
-flag	1065.active_args	["--day","3","--seed","1","--parent","mother"]
-flag	1065.seed_override	1
-flag	1065.start_escape	true
-flag	1065.start_escape_at	"3.0"
-flag	1065.parent_override	"mother"
-config	1065.dev_flag_words	["--day","3","--seed","1","--parent","mother"]
-config	1065.seed_override	1
-config	1065.parent_override	"mother"
-config	1065.starts_in_the_escape	true
-config	1065.start_escape_at	"3.0"
-case	1066	true	false	true	escape_part=3.0\ukind=escape		--recipea.json--recipe-modescripted--block12x12
-flag	1066.active_args	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
-flag	1066.seed_override	1
-flag	1066.settings_asked	{"block":"12x12"}
-flag	1066.start_escape	true
-flag	1066.start_escape_at	"3.0"
-flag	1066.parent_override	"mother"
-flag	1066.recipe_path	"a.json"
-flag	1066.recipe_mode	"scripted"
-flag	1066.recipe_scripted	true
-flag	1066.is_rig	true
-config	1066.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
-config	1066.seed_override	1
-config	1066.parent_override	"mother"
-config	1066.starts_in_the_escape	true
-config	1066.start_escape_at	"3.0"
-config	1066.settings_refusal	"a scene recipe is written for the game's own settings, not for block 12x12"
-config	1066.runs_as_a_rig	true
-config	1066.recipe_path	"a.json"
-config	1066.plays_the_recipe_scripted	true
-config	1066.skips_the_title	true
-config	1066.warms_the_canvas_shaders	false
-case	1067	false	false	true	escape_part=3.0\ukind=escape		--recipea.json
+config	1064.asks_for_the_readout	true
+config	1064.page_query_string	"?starttimes=11"
+case	1065	false	false	true		?starttimes=1=1	
+flag	1065.enabled	false
+flag	1065.live_debug_requested	false
+config	1065.is_debug_build	false
+config	1065.is_live_debug	false
+config	1065.page_query_string	"?starttimes=1=1"
+case	1066	false	false	true		?starttimes=1=1	--debug
+flag	1066.enabled	false
+flag	1066.readout_requested	true
+config	1066.is_debug_build	false
+config	1066.asks_for_the_readout	true
+config	1066.page_query_string	"?starttimes=1=1"
+case	1067	false	false	true		?starttimes=0&starttimes=1	
 flag	1067.enabled	false
 flag	1067.live_debug_requested	false
+flag	1067.start_times_requested	true
 config	1067.is_debug_build	false
 config	1067.is_live_debug	false
-case	1068	true	false	true			--recipea.json--up-the-screen0.80.9
-flag	1068.active_args	["--recipe","a.json","--up-the-screen","0.8","0.9"]
-flag	1068.settings_asked	{"up-the-screen":"0.8,0.9"}
-flag	1068.recipe_path	"a.json"
-config	1068.dev_flag_words	["--recipe","a.json","--up-the-screen","0.8","0.9"]
-config	1068.settings_refusal	"a scene recipe is written for the game's own settings, not for up-the-screen 0.800 0.900"
-config	1068.recipe_path	"a.json"
-config	1068.skips_the_title	true
-config	1068.warms_the_canvas_shaders	false
-case	1069	true	false	true			--block10x14--tile30x40--streets-up80,128--house-rows4
-flag	1069.active_args	["--block","10x14","--tile","30x40","--streets-up","80,128","--house-rows","4"]
-flag	1069.settings_asked	{"block":"10x14","tile":"30x40","streets-up":"80,128","house-rows":"4"}
-config	1069.dev_flag_words	["--block","10x14","--tile","30x40","--streets-up","80,128","--house-rows","4"]
-config	1069.city_sizes	"block 10x14  tile 30x40  streets-up 80,128  streets-across 72,96  house-rows 4  archways 1  roof-reach 16"
-config	1069.settings_in_words	["block 10x14","tile 30x40"]
-case	1070	true	false	true			--block9x14
-flag	1070.active_args	["--block","9x14"]
-flag	1070.settings_asked	{"block":"9x14"}
-config	1070.dev_flag_words	["--block","9x14"]
-config	1070.settings_refusal	"a block of 9x14 tiles: each way it is 10 to 14"
-case	1071	true	false	true			--archways2--roof-reach32--up-the-screen0.6431
-flag	1071.active_args	["--archways","2","--roof-reach","32","--up-the-screen","0.643","1"]
-flag	1071.settings_asked	{"archways":"2","roof-reach":"32","up-the-screen":"0.643,1"}
-config	1071.dev_flag_words	["--archways","2","--roof-reach","32","--up-the-screen","0.643","1"]
-config	1071.city_sizes	"block 10x12  tile 32x32  streets-up 80,128  streets-across 72,96  house-rows 4  archways 2  roof-reach 32"
-config	1071.ground_rule	"0.643 1.000"
-config	1071.settings_in_words	["archways 2","roof-reach 32","up-the-screen 0.643 1.000"]
-case	1072	true	false	true			--recipe-modescripted
-flag	1072.active_args	["--recipe-mode","scripted"]
-flag	1072.recipe_mode	"scripted"
-config	1072.dev_flag_words	["--recipe-mode","scripted"]
-case	1073	true	false	true			--recipea.json--recipe-modescripted
-flag	1073.active_args	["--recipe","a.json","--recipe-mode","scripted"]
-flag	1073.recipe_path	"a.json"
-flag	1073.recipe_mode	"scripted"
-flag	1073.recipe_scripted	true
-flag	1073.is_rig	true
-config	1073.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted"]
-config	1073.runs_as_a_rig	true
-config	1073.recipe_path	"a.json"
-config	1073.plays_the_recipe_scripted	true
-config	1073.skips_the_title	true
-config	1073.warms_the_canvas_shaders	false
-case	1074	true	true	true			--write-movie
-flag	1074.active_args	["--write-movie"]
-flag	1074.recording	true
+config	1067.page_query_string	"?starttimes=0&starttimes=1"
+config	1067.asks_for_start_times	true
+case	1068	false	false	true		?starttimes=0&starttimes=1	--debug
+flag	1068.enabled	false
+flag	1068.readout_requested	true
+flag	1068.start_times_requested	true
+config	1068.is_debug_build	false
+config	1068.asks_for_the_readout	true
+config	1068.page_query_string	"?starttimes=0&starttimes=1"
+config	1068.asks_for_start_times	true
+case	1069	false	false	true		?starttimes=%31	
+flag	1069.enabled	false
+flag	1069.live_debug_requested	false
+config	1069.is_debug_build	false
+config	1069.is_live_debug	false
+config	1069.page_query_string	"?starttimes=%31"
+case	1070	false	false	true		?starttimes=%31	--debug
+flag	1070.enabled	false
+flag	1070.readout_requested	true
+config	1070.is_debug_build	false
+config	1070.asks_for_the_readout	true
+config	1070.page_query_string	"?starttimes=%31"
+case	1071	false	false	true		?Starttimes=1	
+flag	1071.enabled	false
+flag	1071.live_debug_requested	false
+config	1071.is_debug_build	false
+config	1071.is_live_debug	false
+config	1071.page_query_string	"?Starttimes=1"
+case	1072	false	false	true		?Starttimes=1	--debug
+flag	1072.enabled	false
+flag	1072.readout_requested	true
+config	1072.is_debug_build	false
+config	1072.asks_for_the_readout	true
+config	1072.page_query_string	"?Starttimes=1"
+case	1073	true	false	true	seed=4243.0		--day3--seed1--parentmother
+flag	1073.active_args	["--day","3","--seed","1","--parent","mother"]
+flag	1073.seed_override	4243
+flag	1073.start_escape_at	"city"
+flag	1073.parent_override	"mother"
+config	1073.dev_flag_words	["--day","3","--seed","1","--parent","mother"]
+config	1073.seed_override	4243
+config	1073.parent_override	"mother"
+config	1073.start_escape_at	"city"
+case	1074	true	false	true	seed=4243.0		--recipea.json--recipe-modescripted--block12x12
+flag	1074.active_args	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
+flag	1074.seed_override	4243
+flag	1074.settings_asked	{"block":"12x12"}
+flag	1074.start_escape_at	"city"
+flag	1074.parent_override	"mother"
+flag	1074.recipe_path	"a.json"
+flag	1074.recipe_mode	"scripted"
+flag	1074.recipe_scripted	true
 flag	1074.is_rig	true
-config	1074.dev_flag_words	["--write-movie"]
+config	1074.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
+config	1074.seed_override	4243
+config	1074.parent_override	"mother"
+config	1074.start_escape_at	"city"
+config	1074.settings_refusal	"a scene recipe is written for the game's own settings, not for block 12x12"
 config	1074.runs_as_a_rig	true
-config	1074.records_a_movie	true
-case	1075	true	false	true			--frame-trace--after3
-flag	1075.active_args	["--frame-trace","--after","3"]
-flag	1075.frame_trace_requested	true
-flag	1075.rig_after	f0000000000000840
-config	1075.dev_flag_words	["--frame-trace","--after","3"]
-config	1075.asks_for_a_frame_trace	true
-config	1075.rig_after	f0000000000000840
-config	1075.rig_quit_seconds	f0000000000003240
-config	1075.screenshot_rig	true
-config	1075.skips_the_title	true
-case	1076	true	false	true			--frame-record--afterx
-flag	1076.active_args	["--frame-record","--after","x"]
-flag	1076.frame_record_requested	true
-config	1076.dev_flag_words	["--frame-record","--after","x"]
-config	1076.asks_for_a_frame_record	true
-config	1076.screenshot_rig	true
-config	1076.skips_the_title	true
-case	1077	true	true	true			--after500
-flag	1077.active_args	["--after","500"]
-flag	1077.recording	true
+config	1074.recipe_path	"a.json"
+config	1074.plays_the_recipe_scripted	true
+config	1074.skips_the_title	true
+config	1074.warms_the_canvas_shaders	false
+case	1075	false	false	true	seed=4243.0		--recipea.json
+flag	1075.enabled	false
+flag	1075.live_debug_requested	false
+config	1075.is_debug_build	false
+config	1075.is_live_debug	false
+case	1076	true	false	true	day=9.0\uparent=father		--day3--seed1--parentmother
+flag	1076.active_args	["--day","3","--seed","1","--parent","mother"]
+flag	1076.seed_override	1
+flag	1076.day_override	9
+flag	1076.start_escape_at	"city"
+flag	1076.parent_override	"father"
+config	1076.dev_flag_words	["--day","3","--seed","1","--parent","mother"]
+config	1076.seed_override	1
+config	1076.day_override	9
+config	1076.parent_override	"father"
+config	1076.start_escape_at	"city"
+config	1076.rig_quit_seconds	f0000000000606840
+case	1077	true	false	true	day=9.0\uparent=father		--recipea.json--recipe-modescripted--block12x12
+flag	1077.active_args	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
+flag	1077.seed_override	1
+flag	1077.day_override	9
+flag	1077.settings_asked	{"block":"12x12"}
+flag	1077.start_escape_at	"city"
+flag	1077.parent_override	"father"
+flag	1077.recipe_path	"a.json"
+flag	1077.recipe_mode	"scripted"
+flag	1077.recipe_scripted	true
 flag	1077.is_rig	true
-flag	1077.rig_after	f0000000000407f40
-config	1077.dev_flag_words	["--after","500"]
+config	1077.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
+config	1077.seed_override	1
+config	1077.day_override	9
+config	1077.parent_override	"father"
+config	1077.start_escape_at	"city"
+config	1077.settings_refusal	"a scene recipe is written for the game's own settings, not for block 12x12"
 config	1077.runs_as_a_rig	true
-config	1077.records_a_movie	true
-config	1077.rig_after	f0000000000407f40
-config	1077.rig_quit_seconds	f0000000000006e40
-config	1077.screenshot_rig	true
+config	1077.recipe_path	"a.json"
+config	1077.plays_the_recipe_scripted	true
+config	1077.rig_quit_seconds	f0000000000606840
 config	1077.skips_the_title	true
+config	1077.warms_the_canvas_shaders	false
+case	1078	false	false	true	day=9.0\uparent=father		--recipea.json
+flag	1078.enabled	false
+flag	1078.live_debug_requested	false
+config	1078.is_debug_build	false
+config	1078.is_live_debug	false
+case	1079	true	false	true	kind=escape		--day3--seed1--parentmother
+flag	1079.active_args	["--day","3","--seed","1","--parent","mother"]
+flag	1079.seed_override	1
+flag	1079.start_escape	true
+flag	1079.start_escape_at	"city"
+flag	1079.parent_override	"mother"
+config	1079.dev_flag_words	["--day","3","--seed","1","--parent","mother"]
+config	1079.seed_override	1
+config	1079.parent_override	"mother"
+config	1079.starts_in_the_escape	true
+config	1079.start_escape_at	"city"
+case	1080	true	false	true	kind=escape		--recipea.json--recipe-modescripted--block12x12
+flag	1080.active_args	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
+flag	1080.seed_override	1
+flag	1080.settings_asked	{"block":"12x12"}
+flag	1080.start_escape	true
+flag	1080.start_escape_at	"city"
+flag	1080.parent_override	"mother"
+flag	1080.recipe_path	"a.json"
+flag	1080.recipe_mode	"scripted"
+flag	1080.recipe_scripted	true
+flag	1080.is_rig	true
+config	1080.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
+config	1080.seed_override	1
+config	1080.parent_override	"mother"
+config	1080.starts_in_the_escape	true
+config	1080.start_escape_at	"city"
+config	1080.settings_refusal	"a scene recipe is written for the game's own settings, not for block 12x12"
+config	1080.runs_as_a_rig	true
+config	1080.recipe_path	"a.json"
+config	1080.plays_the_recipe_scripted	true
+config	1080.skips_the_title	true
+config	1080.warms_the_canvas_shaders	false
+case	1081	false	false	true	kind=escape		--recipea.json
+flag	1081.enabled	false
+flag	1081.live_debug_requested	false
+config	1081.is_debug_build	false
+config	1081.is_live_debug	false
+case	1082	true	false	true	kind=escape\uescape_part=lobby		--day3--seed1--parentmother
+flag	1082.active_args	["--day","3","--seed","1","--parent","mother"]
+flag	1082.seed_override	1
+flag	1082.start_escape	true
+flag	1082.start_escape_at	"lobby"
+flag	1082.parent_override	"mother"
+config	1082.dev_flag_words	["--day","3","--seed","1","--parent","mother"]
+config	1082.seed_override	1
+config	1082.parent_override	"mother"
+config	1082.starts_in_the_escape	true
+config	1082.start_escape_at	"lobby"
+case	1083	true	false	true	kind=escape\uescape_part=lobby		--recipea.json--recipe-modescripted--block12x12
+flag	1083.active_args	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
+flag	1083.seed_override	1
+flag	1083.settings_asked	{"block":"12x12"}
+flag	1083.start_escape	true
+flag	1083.start_escape_at	"lobby"
+flag	1083.parent_override	"mother"
+flag	1083.recipe_path	"a.json"
+flag	1083.recipe_mode	"scripted"
+flag	1083.recipe_scripted	true
+flag	1083.is_rig	true
+config	1083.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
+config	1083.seed_override	1
+config	1083.parent_override	"mother"
+config	1083.starts_in_the_escape	true
+config	1083.start_escape_at	"lobby"
+config	1083.settings_refusal	"a scene recipe is written for the game's own settings, not for block 12x12"
+config	1083.runs_as_a_rig	true
+config	1083.recipe_path	"a.json"
+config	1083.plays_the_recipe_scripted	true
+config	1083.skips_the_title	true
+config	1083.warms_the_canvas_shaders	false
+case	1084	false	false	true	kind=escape\uescape_part=lobby		--recipea.json
+flag	1084.enabled	false
+flag	1084.live_debug_requested	false
+config	1084.is_debug_build	false
+config	1084.is_live_debug	false
+case	1085	true	false	true	kind=city\useed=12.7\uday=33.0		--day3--seed1--parentmother
+flag	1085.active_args	["--day","3","--seed","1","--parent","mother"]
+flag	1085.seed_override	12
+flag	1085.day_override	33
+flag	1085.start_escape_at	"city"
+flag	1085.parent_override	"mother"
+config	1085.dev_flag_words	["--day","3","--seed","1","--parent","mother"]
+config	1085.seed_override	12
+config	1085.day_override	33
+config	1085.parent_override	"mother"
+config	1085.start_escape_at	"city"
+config	1085.rig_quit_seconds	f0000000000606840
+case	1086	true	false	true	kind=city\useed=12.7\uday=33.0		--recipea.json--recipe-modescripted--block12x12
+flag	1086.active_args	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
+flag	1086.seed_override	12
+flag	1086.day_override	33
+flag	1086.settings_asked	{"block":"12x12"}
+flag	1086.start_escape_at	"city"
+flag	1086.parent_override	"mother"
+flag	1086.recipe_path	"a.json"
+flag	1086.recipe_mode	"scripted"
+flag	1086.recipe_scripted	true
+flag	1086.is_rig	true
+config	1086.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
+config	1086.seed_override	12
+config	1086.day_override	33
+config	1086.parent_override	"mother"
+config	1086.start_escape_at	"city"
+config	1086.settings_refusal	"a scene recipe is written for the game's own settings, not for block 12x12"
+config	1086.runs_as_a_rig	true
+config	1086.recipe_path	"a.json"
+config	1086.plays_the_recipe_scripted	true
+config	1086.rig_quit_seconds	f0000000000606840
+config	1086.skips_the_title	true
+config	1086.warms_the_canvas_shaders	false
+case	1087	false	false	true	kind=city\useed=12.7\uday=33.0		--recipea.json
+flag	1087.enabled	false
+flag	1087.live_debug_requested	false
+config	1087.is_debug_build	false
+config	1087.is_live_debug	false
+case	1088	true	false	true	seed=88		--day3--seed1--parentmother
+flag	1088.active_args	["--day","3","--seed","1","--parent","mother"]
+flag	1088.seed_override	88
+flag	1088.start_escape_at	"city"
+flag	1088.parent_override	"mother"
+config	1088.dev_flag_words	["--day","3","--seed","1","--parent","mother"]
+config	1088.seed_override	88
+config	1088.parent_override	"mother"
+config	1088.start_escape_at	"city"
+case	1089	true	false	true	seed=88		--recipea.json--recipe-modescripted--block12x12
+flag	1089.active_args	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
+flag	1089.seed_override	88
+flag	1089.settings_asked	{"block":"12x12"}
+flag	1089.start_escape_at	"city"
+flag	1089.parent_override	"mother"
+flag	1089.recipe_path	"a.json"
+flag	1089.recipe_mode	"scripted"
+flag	1089.recipe_scripted	true
+flag	1089.is_rig	true
+config	1089.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
+config	1089.seed_override	88
+config	1089.parent_override	"mother"
+config	1089.start_escape_at	"city"
+config	1089.settings_refusal	"a scene recipe is written for the game's own settings, not for block 12x12"
+config	1089.runs_as_a_rig	true
+config	1089.recipe_path	"a.json"
+config	1089.plays_the_recipe_scripted	true
+config	1089.skips_the_title	true
+config	1089.warms_the_canvas_shaders	false
+case	1090	false	false	true	seed=88		--recipea.json
+flag	1090.enabled	false
+flag	1090.live_debug_requested	false
+config	1090.is_debug_build	false
+config	1090.is_live_debug	false
+case	1091	true	false	true	escape_part=3.0\ukind=escape		--day3--seed1--parentmother
+flag	1091.active_args	["--day","3","--seed","1","--parent","mother"]
+flag	1091.seed_override	1
+flag	1091.start_escape	true
+flag	1091.start_escape_at	"3.0"
+flag	1091.parent_override	"mother"
+config	1091.dev_flag_words	["--day","3","--seed","1","--parent","mother"]
+config	1091.seed_override	1
+config	1091.parent_override	"mother"
+config	1091.starts_in_the_escape	true
+config	1091.start_escape_at	"3.0"
+case	1092	true	false	true	escape_part=3.0\ukind=escape		--recipea.json--recipe-modescripted--block12x12
+flag	1092.active_args	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
+flag	1092.seed_override	1
+flag	1092.settings_asked	{"block":"12x12"}
+flag	1092.start_escape	true
+flag	1092.start_escape_at	"3.0"
+flag	1092.parent_override	"mother"
+flag	1092.recipe_path	"a.json"
+flag	1092.recipe_mode	"scripted"
+flag	1092.recipe_scripted	true
+flag	1092.is_rig	true
+config	1092.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted","--block","12x12"]
+config	1092.seed_override	1
+config	1092.parent_override	"mother"
+config	1092.starts_in_the_escape	true
+config	1092.start_escape_at	"3.0"
+config	1092.settings_refusal	"a scene recipe is written for the game's own settings, not for block 12x12"
+config	1092.runs_as_a_rig	true
+config	1092.recipe_path	"a.json"
+config	1092.plays_the_recipe_scripted	true
+config	1092.skips_the_title	true
+config	1092.warms_the_canvas_shaders	false
+case	1093	false	false	true	escape_part=3.0\ukind=escape		--recipea.json
+flag	1093.enabled	false
+flag	1093.live_debug_requested	false
+config	1093.is_debug_build	false
+config	1093.is_live_debug	false
+case	1094	true	false	true			--recipea.json--up-the-screen0.80.9
+flag	1094.active_args	["--recipe","a.json","--up-the-screen","0.8","0.9"]
+flag	1094.settings_asked	{"up-the-screen":"0.8,0.9"}
+flag	1094.recipe_path	"a.json"
+config	1094.dev_flag_words	["--recipe","a.json","--up-the-screen","0.8","0.9"]
+config	1094.settings_refusal	"a scene recipe is written for the game's own settings, not for up-the-screen 0.800 0.900"
+config	1094.recipe_path	"a.json"
+config	1094.skips_the_title	true
+config	1094.warms_the_canvas_shaders	false
+case	1095	true	false	true			--block10x14--tile30x40--streets-up80,128--house-rows4
+flag	1095.active_args	["--block","10x14","--tile","30x40","--streets-up","80,128","--house-rows","4"]
+flag	1095.settings_asked	{"block":"10x14","tile":"30x40","streets-up":"80,128","house-rows":"4"}
+config	1095.dev_flag_words	["--block","10x14","--tile","30x40","--streets-up","80,128","--house-rows","4"]
+config	1095.city_sizes	"block 10x14  tile 30x40  streets-up 80,128  streets-across 72,96  house-rows 4  archways 1  roof-reach 16"
+config	1095.settings_in_words	["block 10x14","tile 30x40"]
+case	1096	true	false	true			--block9x14
+flag	1096.active_args	["--block","9x14"]
+flag	1096.settings_asked	{"block":"9x14"}
+config	1096.dev_flag_words	["--block","9x14"]
+config	1096.settings_refusal	"a block of 9x14 tiles: each way it is 10 to 14"
+case	1097	true	false	true			--archways2--roof-reach32--up-the-screen0.6431
+flag	1097.active_args	["--archways","2","--roof-reach","32","--up-the-screen","0.643","1"]
+flag	1097.settings_asked	{"archways":"2","roof-reach":"32","up-the-screen":"0.643,1"}
+config	1097.dev_flag_words	["--archways","2","--roof-reach","32","--up-the-screen","0.643","1"]
+config	1097.city_sizes	"block 10x12  tile 32x32  streets-up 80,128  streets-across 72,96  house-rows 4  archways 2  roof-reach 32"
+config	1097.ground_rule	"0.643 1.000"
+config	1097.settings_in_words	["archways 2","roof-reach 32","up-the-screen 0.643 1.000"]
+case	1098	true	false	true			--recipe-modescripted
+flag	1098.active_args	["--recipe-mode","scripted"]
+flag	1098.recipe_mode	"scripted"
+config	1098.dev_flag_words	["--recipe-mode","scripted"]
+case	1099	true	false	true			--recipea.json--recipe-modescripted
+flag	1099.active_args	["--recipe","a.json","--recipe-mode","scripted"]
+flag	1099.recipe_path	"a.json"
+flag	1099.recipe_mode	"scripted"
+flag	1099.recipe_scripted	true
+flag	1099.is_rig	true
+config	1099.dev_flag_words	["--recipe","a.json","--recipe-mode","scripted"]
+config	1099.runs_as_a_rig	true
+config	1099.recipe_path	"a.json"
+config	1099.plays_the_recipe_scripted	true
+config	1099.skips_the_title	true
+config	1099.warms_the_canvas_shaders	false
+case	1100	true	true	true			--write-movie
+flag	1100.active_args	["--write-movie"]
+flag	1100.recording	true
+flag	1100.is_rig	true
+config	1100.dev_flag_words	["--write-movie"]
+config	1100.runs_as_a_rig	true
+config	1100.records_a_movie	true
+case	1101	true	false	true			--frame-trace--after3
+flag	1101.active_args	["--frame-trace","--after","3"]
+flag	1101.frame_trace_requested	true
+flag	1101.rig_after	f0000000000000840
+config	1101.dev_flag_words	["--frame-trace","--after","3"]
+config	1101.asks_for_a_frame_trace	true
+config	1101.rig_after	f0000000000000840
+config	1101.rig_quit_seconds	f0000000000003240
+config	1101.screenshot_rig	true
+config	1101.skips_the_title	true
+case	1102	true	false	true			--frame-record--afterx
+flag	1102.active_args	["--frame-record","--after","x"]
+flag	1102.frame_record_requested	true
+config	1102.dev_flag_words	["--frame-record","--after","x"]
+config	1102.asks_for_a_frame_record	true
+config	1102.screenshot_rig	true
+config	1102.skips_the_title	true
+case	1103	true	true	true			--after500
+flag	1103.active_args	["--after","500"]
+flag	1103.recording	true
+flag	1103.is_rig	true
+flag	1103.rig_after	f0000000000407f40
+config	1103.dev_flag_words	["--after","500"]
+config	1103.runs_as_a_rig	true
+config	1103.records_a_movie	true
+config	1103.rig_after	f0000000000407f40
+config	1103.rig_quit_seconds	f0000000000006e40
+config	1103.screenshot_rig	true
+config	1103.skips_the_title	true

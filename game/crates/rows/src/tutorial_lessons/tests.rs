@@ -1,7 +1,9 @@
 //! The rules of the lessons' layouts: what stands where the line crosses onto her sidewalk, and that no layout has a
 //! lesson it does not teach.
 
-use super::{Lesson, Sidewalk, TAKES_THE_SIDEWALK_SHE_COMES_BY, layout_for};
+use super::{
+    Lesson, SHUTS_HER_SIDEWALK, Sidewalk, Slot, TAKES_THE_SIDEWALK_SHE_COMES_BY, layout_for,
+};
 use crate::day_spec::TutorialWalk;
 
 #[test]
@@ -12,12 +14,15 @@ fn no_walk_has_no_lesson() {
     assert!(!layout.is_crossed_onto(0));
 }
 
+/// The crossing no van sends her over is the junction at the far end of the street she crosses with cars about.
 #[test]
-fn a_crossing_with_cars_is_a_junction_and_no_street() {
-    assert_eq!(
-        layout_for(TutorialWalk::First).street_of(Lesson::CrossingWithCars),
-        -1
-    );
+fn a_crossing_with_no_van_is_a_junction_and_no_street() {
+    let layout = layout_for(TutorialWalk::First);
+    assert_eq!(layout.street_of(Lesson::CrossingWithNoVan), -1);
+    let with_cars = layout.street_of(Lesson::CrossingWithCars);
+    let mut van = layout.slots().iter();
+    let van = van.find(|slot| slot.row_id() == SHUTS_HER_SIDEWALK);
+    assert_eq!(van.map(Slot::street), Some(with_cars));
 }
 
 /// Every row of a lesson that takes the sidewalk she comes by stands across the carriageway from the line.
@@ -34,6 +39,18 @@ fn a_row_that_takes_the_sidewalk_she_comes_by_stands_on_the_far_one() {
         }
     }
     assert!(taking > 0);
+}
+
+/// What stands on the sidewalk she comes by shuts it, so the line has to have crossed there.
+#[test]
+fn the_line_crosses_where_a_row_stands_on_the_sidewalk_she_comes_by() {
+    for walk in [TutorialWalk::First, TutorialWalk::Second] {
+        let layout = layout_for(walk);
+        let far = layout.slots().iter();
+        for slot in far.filter(|slot| slot.sidewalk() == Sidewalk::Far) {
+            assert!(layout.is_crossed_onto(slot.street()), "{}", slot.row_id());
+        }
+    }
 }
 
 #[test]

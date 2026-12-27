@@ -52,4 +52,34 @@ page's own, in the order the runs were made; `read.py` prints them.
 | the people there after, ms | 658, 679, 737, 416 | 443, 589, 445, 484 |
 
 A step's time is the mean of the four runs' median figures. **It is a slice of the game:** people walking alone, with no city,
-cars, events, sound, text or saves, and Godot's own time is not in it, so it says nothing of a whole game in either language.
+cars, events, sound, text or saves, and these four runs have no time of Godot's, so it says nothing of a whole game in either language.
+
+## The trial's six runs, two of them with Godot
+
+`nappy-trial-6-runs-2026-12-26-15-07-41.json.gz` is the file the trial's page hands over later the same day. Its first
+four runs are the four above, unchanged. Its last two (page stamp 182f3bfe30) have a third page, Godot's, which loads
+the whole game at `/rc/`, v0.29.3-722-g13f860b. The pages of Rust and TypeScript are at 60 pictures a second.
+`read.py` prints all six.
+
+| One step, ms | Rust | TypeScript | Godot |
+|---|---|---|---|
+| 200 people | 0.036 | 0.067 | 4.4 to 4.6 |
+| 400 people | 0.066 | 0.103 | 8.4 to 8.5 |
+| 800 people | 0.132 | 0.196 | 16.2 to 16.5 |
+
+Rust and TypeScript are the mean of the six runs' median figures, Godot the median of each of its two runs.
+
+Godot loads the whole game before the walking starts, so its start is the whole game's. From the page's opening, in
+seconds:
+
+| Godot's page | run 5 | run 6 |
+|---|---|---|
+| the engine and the game's file downloaded | 1.6 | 1.3 |
+| the engine ready | 2.6 | 2.3 |
+| the city there | 8.8 | 8.5 |
+| the title seen | 18.7 | 16.4 |
+
+Run 5 is cold, everything from the network. In run 6 the page's picture and script come from the browser's cache, while
+the engine and the game's file come from the network again. **A step of 800 people in Godot takes about 120 times
+Rust's time**, and like the other figures it is of the walking people alone, not of a whole game.
+

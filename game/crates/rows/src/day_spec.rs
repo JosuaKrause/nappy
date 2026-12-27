@@ -817,9 +817,9 @@ impl DaySpec {
         self.tutorial_walk != TutorialWalk::None
     }
 
-    /// **Whether the cars wait, parked, until she has crossed the first street with no cars about**
-    /// (`CarFreeStart`): day 1 alone, whose lesson is the controls *(minty-dolphin #867)*. The second day's
-    /// cars drive from the first frame.
+    /// **Whether the cars are held, parked, until she is past the street of the tutorial's second crossing or
+    /// leaves the route**, but for the one at a time she sees come to that crossing (`CarFreeStart`): day 1 alone,
+    /// whose lesson is the controls *(minty-dolphin #867)*. The second day's cars drive from the first frame.
     pub fn starts_car_free(&self) -> bool {
         self.tutorial_walk == TutorialWalk::First
     }

@@ -118,13 +118,21 @@ const load = async (name, query, expected) => {
   results.push({ name, expected, boot: logs.slice(start).filter(line => line.includes('[Main]')) });
 };
 const playTheGame = async () => {
-  await load('title', '?debug=1', '[Main] day 1 started');
+  await load('title', '?debug=1&starttimes=1', '[Main] day 1 started');
+  // The page's own line of the seconds its start took, put up as the first picture after the title
+  // is drawn: the city stands before she could walk.
+  const startLine = await until(() => evaluate(`document.querySelector('#nappy-start-times span')?.textContent`), 'the line of start seconds');
+  const startSeconds = startLine.match(/^Since the page opened: city ([0-9.]+) s, walking ([0-9.]+) s$/);
+  assert(startSeconds && Number(startSeconds[1]) < Number(startSeconds[2]), `start seconds line: ${startLine}`);
+  results.push({ startLine });
   await key(' ', 'Space', 32);
   const firstSave = await until(saved, 'persisted day save');
   assert.equal(firstSave.day_under_way, true);
+  assert.equal(await evaluate(`document.getElementById('nappy-start-times').style.display`), 'none', 'the line of start seconds is gone once play began');
   await hold('ArrowUp', 'ArrowUp', 38, 2000);
   await snapshot('walking');
   await load('resume', '?debug=1', '[Main] day 1 started');
+  assert.equal(await evaluate(`document.getElementById('nappy-start-times') === null`), true, 'a page without the word shows no line');
   const resumedSave = await until(async () => { const value = await saved(); return value && !value.day_under_way ? value : null; }, 'resumed dawn persisted');
   assert.equal(typeof firstSave.state.run_seed, 'number');
   assert.equal(resumedSave.state.run_seed, firstSave.state.run_seed);

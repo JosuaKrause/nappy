@@ -14,14 +14,16 @@ const Figures := preload("figures.gd")
 const Walks := preload("walks.gd")
 ## A case: seed, day, what kind, and the steps.
 ## - `walk`: the whole walk.
-## - `free`: day 1 with the car-free start on a route by her front step, which she leaves.
+## - `free`: day 1 with the car-free start on the city's own tutorial route, which she leaves.
+## - `second`: day 1's second crossing: she stands before it, at its curb and over it, turns back, leaves and comes again,
+##   and goes on past its street, so that a car waits for her, comes by, the next follows and the cars are let in.
 ## - `doors`: huts and booms stand where people and cars are.
 ## - `figures`: figures of events walk, stand and drive among the crowd while she walks.
 ## - `shot`: day 1's opening shot, whose camera comes to her door before she walks.
 ## - `cut`: the same, cut to her door half way.
 const HER_CASES: Array = [
 	[4242, 5, "walk", 880], [4242, 1, "free", 330], [4245, 9, "doors", 330], [4242, 1, "shot", 660],
-	[4245, 5, "figures", 330],
+	[4245, 5, "figures", 330], [4242, 1, "second", 1500],
 ]
 const LARGE_CASES: Array = [
 	[4242, 1, "free", 3600], [4242, 5, "walk", 4200], [4242, 9, "walk", 4200],
@@ -29,6 +31,7 @@ const LARGE_CASES: Array = [
 	[4245, 1, "walk", 4200], [4245, 5, "walk", 4200], [4245, 9, "doors", 4200],
 	[4242, 1, "shot", 1800], [4243, 1, "shot", 1800], [4245, 1, "cut", 1800],
 	[4242, 5, "figures", 1500], [4243, 9, "figures", 1500], [4245, 5, "figures", 1500],
+	[4242, 1, "second", 3600], [4243, 1, "second", 3600], [4245, 1, "second", 3600],
 ]
 const WALK := 124.0
 const TICK := 1.0 / 60.0
@@ -110,21 +113,12 @@ class Slides extends Navigator:
 		return taken
 
 
-## A route of her front step's street and one more, with the ground past the lesson's crossing named.
-class PastRoute extends TutorialRoute:
-	var _past: Rect2i
-
-	func _init(home: StreetNetwork.Segment, streets: Array[StreetNetwork.Segment], past: Rect2i) -> void:
-		super(null, home, streets, [] as Array[Vector2i], Vector2i.ZERO, Rect2i())
-		_past = past
-
-	## Overrides TutorialRoute.ground_past_the_crossing_with_no_cars.
-	func ground_past_the_crossing_with_no_cars() -> Array[Rect2i]:
-		var rects: Array[Rect2i] = [_past]
-		return rects
-
-
 var _her: Her
+## The kind of the case under way, the route its cars were held on, and her legs at its second crossing: each a place, the
+## steps she stands there, and whether she is put there rather than walking to it.
+var _kind := ""
+var _route: TutorialRoute = null
+var _stops: Array = []
 var _crowd: Crowd
 var _map: CityMap
 var _crossings: Array[Vector2i] = []
@@ -191,7 +185,8 @@ func _walk_a_case(root: Window, out: FileAccess, seed_value: int, day: int, kind
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value * 1000 + day
 	var route_words := ""
-	if kind == "free":
+	_kind = kind
+	if kind in ["free", "second"]:
 		route_words = _start_car_free()
 	_view.look_at(_her.global_position)
 	_crowd.start_day(day, rng, _her.global_position)
@@ -243,7 +238,11 @@ func _walk_a_case(root: Window, out: FileAccess, seed_value: int, day: int, kind
 		if kind in ["shot", "cut"] and step % 400 == 0:
 			out.store_line("let")
 			_crowd.let_cars_in()
-		if left == 0:
+		if kind == "second":
+			if step == 1:
+				_begin_the_second_crossing(steps)
+			_drive_to_the_stop()
+		elif left == 0:
 			var entry: Array = _segments[segment % _segments.size()]
 			# The strike ends what a car can do to her, so it is the last thing of a case.
 			if entry[0] == "strike" and steps - step > 200:
@@ -257,9 +256,10 @@ func _walk_a_case(root: Window, out: FileAccess, seed_value: int, day: int, kind
 			left = entry[1]
 			leg = 0
 			_begin(doing)
-		_drive(doing, leg)
-		leg += 1
-		left -= 1
+		if kind != "second":
+			_drive(doing, leg)
+			leg += 1
+			left -= 1
 		place.at = _her.global_position
 		_view.look_at(place.at)
 		_her.told.clear()
@@ -326,24 +326,85 @@ func _end_the_shot(out: FileAccess, place: Place) -> void:
 	_crowd.use_focus(place)
 
 
-## The car-free start on a route from her front step, held at once, and the streets it was laid on.
+## The car-free start on the city's tutorial route, held at once, as `DayDirector` begins it; and what the route says of
+## its streets: the doorstep's street, which lesson street she crosses with cars about, each lesson street with her side of
+## it, and the junctions.
 func _start_car_free() -> String:
 	var lattice := _map.lattice()
-	var at := _map.world_to_tile(_her.global_position)
-	var junction := Vector2i(lattice.across().coordinate_at(at.x * Tuning.TILE_SIZE),
-			lattice.up().coordinate_at(at.y * Tuning.TILE_SIZE))
-	junction = junction.clamp(Vector2i(1, 1), Vector2i(3, 3))
-	var home := StreetNetwork.Segment.new(lattice, junction, true)
-	var next := StreetNetwork.Segment.new(lattice, junction + Vector2i(1, 0), true)
-	var streets: Array[StreetNetwork.Segment] = [next]
-	var past: Rect2i = lattice.sidewalk_bands(next.tile_rect(), next.horizontal)[0]
-	var route := PastRoute.new(home, streets, past)
-	var start := CarFreeStart.for_route(route, lattice, _crowd.hold_new_cars, _crowd.let_cars_in)
+	_route = TutorialWalks.on(_map).route_for(DaySpec.TutorialWalk.FIRST)
+	var route := _route
+	var wait_with_one := func() -> void:
+		var street := route.street_crossed_with_cars()
+		_crowd.wait_with_a_car_at(street, route.arrives_at(street))
+	var start := CarFreeStart.for_route(route, lattice, _crowd.hold_new_cars, _crowd.let_cars_in, wait_with_one,
+			_crowd.send_cars_by)
 	_crowd.use_car_free_start(start)
 	start.hold_now()
-	var key_home := home.key()
-	var key_next := next.key()
-	return "route %d %d %d %d %d %d" % [key_home.x, key_home.y, key_home.z, key_next.x, key_next.y, key_next.z]
+	var streets := route.lesson_streets()
+	var crossed := route.street_crossed_with_cars()
+	var words: Array[int] = []
+	var home := route.doorstep_street().key()
+	words.append_array([home.x, home.y, home.z])
+	var at := -1
+	for index in streets.size():
+		if streets[index].key() == crossed.key():
+			at = index
+	words.append_array([at, streets.size()])
+	var sides := route._line()
+	for index in streets.size():
+		var key := streets[index].key()
+		words.append_array([key.x, key.y, key.z, sides[index]])
+	for junction in route.junctions():
+		words.append_array([junction.x, junction.y])
+	return "route " + " ".join(words.map(func(word: int) -> String: return str(word)))
+
+
+## Her stops at the second crossing, on the ground the car-free start asks of, fitted to a case of `steps`.
+func _begin_the_second_crossing(steps: int) -> void:
+	var grid := _map.lattice().grid()
+	var streets := _route.lesson_streets()
+	var at := -1
+	for index in streets.size():
+		if streets[index].key() == _route.street_crossed_with_cars().key():
+			at = index
+	var third := grid.rect_of(_route.ground_before_the_crossing_with_cars()[0])
+	var curb := grid.rect_of(_route.ground_before_the_crossing_with_cars()[1]).get_center()
+	var whole := grid.rect_of(_route.line_sidewalk(streets[at - 1]))
+	# The end of the street before that is away from the crossing: as far from its middle as the nearer third, the other way.
+	var along := whole.get_center() * 2.0 - third.get_center()
+	var far := Vector2(along.x, whole.get_center().y) if streets[at - 1].horizontal \
+			else Vector2(whole.get_center().x, along.y)
+	var over := grid.rect_of(_route.line_sidewalk(streets[at])).get_center()
+	var home := grid.rect_of(_route.line_sidewalk(_route.doorstep_street())).get_center()
+	var past := grid.rect_of(_route.ground_where_the_cars_come_in()[0]).get_center()
+	var share := float(steps) / 3600.0
+	_stops = []
+	for stop: Array in [[far, 300, true], [curb, 900, false], [over, 300, false], [far, 240, true], [curb, 600, false],
+			[home, 200, true], [far, 200, true], [curb, 300, false], [past, 600, true]]:
+		var length: int = stop[1]
+		_stops.append([stop[0], maxi(1, roundi(length * share)), stop[2]])
+
+
+## Sets her pace for this step toward the stop she is on and moves her by it; a stop's steps count once she is there.
+func _drive_to_the_stop() -> void:
+	var stop: Array = _stops[0]
+	var to: Vector2 = stop[0]
+	var is_put: bool = stop[2]
+	if is_put:
+		_her.global_position = to
+		stop[2] = false
+	var pace := Vector2.ZERO
+	if _her.global_position.distance_to(to) > WALK * TICK:
+		pace = _her.global_position.direction_to(to) * WALK
+	else:
+		var left: int = stop[1]
+		stop[1] = left - 1
+		if left <= 1 and _stops.size() > 1:
+			_stops.remove_at(0)
+	_her.velocity = pace
+	if pace != Vector2.ZERO:
+		_her.facing = pace.normalized()
+		_her.global_position += pace * TICK
 
 
 ## Huts on the way of eight walkers and booms on the way of six cars, the last of them one that holds no car.
@@ -631,8 +692,14 @@ func _write_the_figures(out: FileAccess) -> void:
 ## game (`finding-the-way`), so the new crowd is handed the old one's.
 func _write_what_cars_were_told(out: FileAccess) -> void:
 	for agent: CrowdAgent in _crowd.agents():
-		if agent.lane().kind() != CrowdAgent.Kind.CAR or not _car_numbers.has(agent):
+		if agent.lane().kind() != CrowdAgent.Kind.CAR:
 			continue
+		# A car brought to the second crossing is made after the day's start and takes the next number, as the new game
+		# numbers it. The cars of an opening shot take none.
+		if not _car_numbers.has(agent):
+			if not _kind in ["free", "second"]:
+				continue
+			_car_numbers[agent] = _car_numbers.size()
 		var strategy := agent.lane().strategy() as CarStrategy
 		var told := strategy._past_her
 		var turn := agent.lane().turn()

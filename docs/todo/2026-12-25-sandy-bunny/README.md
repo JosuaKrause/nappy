@@ -37,9 +37,8 @@ priority: now
 **Entries without the line, of which a part waits:**
 - curly-walrus (everything in the game gets a model), brisk-toad (further models), sandy-penguin (the city at people's scale), mossy-toad (what the fronts still only paint), crisp-chipmunk (the people still drawn by hand), downy-puffin and bouncy-lark (the parents' pictures), quiet-gecko (the water towers), golden-magpie (the parents' long shadows), pebbly-squirrel (the graffiti's signs) and velvet-magpie (what a thing blocks is taken from its model): the models and pictures go on. A picture under a name the game has reaches it by itself; one that needs a change of the code waits.
 - fluffy-bison (loose ends the last reviews named) and minty-walrus (tools that leave stale pictures or classes): what is about the game's code waits, what is about a skill or a tool does not.
-- curly-egret (day 13's army trucks) is finished by a pull request that still goes into the old game: #2899.
 
-**Two entries with the line have one pull request that still goes into the old game:** golden-pelican (real-size vehicles) #2899, the army truck, and sandy-walrus (the tutorial's cars) #2891, the cars at the second crossing. What those leave open waits.
+**One entry with the line has a pull request that still goes into the old game:** sandy-walrus (the tutorial's cars) #2891, the cars at the second crossing. What it leaves open waits.
 
 **What falls away with Godot's slowness** closes only once the new game shows the fault gone: merry-walrus (the game is laggy again), brisk-egret (the sheets' upload to the graphics card) and downy-hare (the web build's frame). plaid-lemur (the lock of the build of Godot's web template) goes with Godot.
 

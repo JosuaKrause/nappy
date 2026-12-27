@@ -63,7 +63,12 @@ impl Street {
         let catalogue = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
         let boom = catalogue.by_id("checkpoint_gate").expect("a boom");
         Self {
-            keeper: Keeper::new(&map, boom, Curbs::new(&map, kit.curb_grounds())),
+            keeper: Keeper::new(
+                &map,
+                boom,
+                Curbs::new(&map, kit.curb_grounds()),
+                Box::new(kit.places_of_cars()),
+            ),
             huts: Huts::new(&lattice),
             moves: Moves::default(),
             lights: TrafficSignals::new(&map),

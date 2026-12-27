@@ -6,7 +6,7 @@ use crate::event_def::{self, Look};
 use crate::vehicle_kit::EIGHT_WAYS;
 use crate::{
     PictureSizes, SidewalkFilling, StreetLoop, VehicleKit, barrier_kit, car_crash, look_boxes,
-    sidewalk_filling, sidewalk_people, site_crew,
+    sidewalk_filling, sidewalk_people, site_crew, street_loop,
 };
 use base::floats::{maxf, rad_to_deg, roundi};
 use base::{OrderedMap, Rect, Vec2, angles, rolling_wheels};
@@ -139,8 +139,6 @@ pub const PIGEON_DOWN: &str = "events/pigeon_down";
 pub const FOOD_CART: &str = "events/food_cart";
 
 pub const FOOD_CART_END: &str = "events/food_cart_end";
-
-pub const COLLAPSED_FRONTAGE: &str = "events/collapsed_frontage";
 
 /// ---------------------------------------------------------- eight-view families --- Every family below shares
 /// the crowd walker's own convention (`docs/GRAPHICS.md`, "the crowd walkers"; `WalkerFigure::VIEW_BY_SECTOR`):
@@ -673,6 +671,7 @@ pub const VEHICLE_PAGES: &[&str] = &[
     "burst_water_main_paved_across",
     "burst_water_main_paved_up",
     "burst_water_main_still",
+    street_loop::FALLS_PAGE,
     "street_kit",
 ];
 
@@ -790,9 +789,7 @@ pub fn family_sources(look: event_def::Look) -> Vec<String> {
             found.extend(car_crash::on(runs_up).pictures());
         }
     }
-    if let Some(street_loop) = StreetLoop::drawn_as(look) {
-        found.extend(street_loop.pictures());
-    }
+    found.extend(StreetLoop::pictures_of(look));
     found.extend(own_pictures(look).into_iter().map(str::to_owned));
     found.sort();
     found.dedup();
@@ -996,7 +993,6 @@ pub(crate) fn icon_for(look: Look, force: barrier_kit::Force) -> String {
         Look::Protest => PROTESTER,
         Look::Firefight => GUNMAN,
         Look::FallenTree => FALLEN_TREE,
-        Look::CollapsedFrontage => COLLAPSED_FRONTAGE,
         Look::ImpactCrater => IMPACT_CRATER,
         Look::MaskedPursuer => MASKED_MAN_AT_HER,
         Look::Steam => STEAM,
@@ -1028,6 +1024,7 @@ pub(crate) fn icon_for(look: Look, force: barrier_kit::Force) -> String {
         | Look::Skip
         | Look::Scaffolding
         | Look::BurstMain
+        | Look::CollapsedFrontage
         | Look::MovingVan
         | Look::BurntOutCar
         | Look::WorksFence
@@ -1186,7 +1183,6 @@ fn own_pictures(look: Look) -> Vec<&'static str> {
         }
         Look::Firefight => pictures.extend([GUNMAN]),
         Look::FallenTree => pictures.extend([FALLEN_TREE, FALLEN_TREE_VERTICAL]),
-        Look::CollapsedFrontage => pictures.extend([COLLAPSED_FRONTAGE]),
         Look::FoodCart => pictures.extend([FOOD_CART, FOOD_CART_END]),
         Look::ImpactCrater => pictures.extend([IMPACT_CRATER]),
         Look::LaneCrater => pictures.extend([LANE_CRATER]),
@@ -1220,6 +1216,7 @@ fn own_pictures(look: Look) -> Vec<&'static str> {
         | Look::Skip
         | Look::Scaffolding
         | Look::BurstMain
+        | Look::CollapsedFrontage
         | Look::MovingVan
         | Look::BurntOutCar
         | Look::WorksFence

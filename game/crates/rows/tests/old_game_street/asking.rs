@@ -1,14 +1,15 @@
 //! The other half of `game/recordings/rows/street_asking.gd`: the same questions in the same order.
 
 use crate::answers::{Answers, Said, ends, list};
-use base::{Rect, Vec2};
+use base::{Cell, CellRect, Rect, Vec2, palette};
 use rows::city_kit::{Entrance, WindowLook};
 use rows::event_def::Look;
 use rows::sidewalk_filling::Place;
 use rows::{
     PlacePerson, barrier_kit, car_crash, crane_load, kit_fire, sidewalk_filling, site_crew,
-    street_filling, street_loop, trash_kit, vehicle_kit,
+    street_filling, street_loop, trash_kit, vehicle_kit, wall_fall,
 };
+use rows::{WallFall, wall_fall::Wall};
 
 const LOOKS: [Look; 62] = [
     Look::None,
@@ -378,12 +379,12 @@ pub fn street_filling(told: &mut Answers) {
 }
 
 pub fn street_loop(told: &mut Answers) {
-    let names = ["works_fence", "burst_water_main"];
-    for name in names {
+    let mut names = vec!["works_fence", "burst_water_main"];
+    names.extend(Wall::ALL.map(|wall| wall_fall::heap_of(wall, 0)));
+    for &name in &names {
         let row = street_loop::StreetLoop::of(name);
         let at = format!("loop {name}");
         told.put(format!("{at} icon"), row.icon());
-        told.put(format!("{at} pictures"), ends(&row.pictures()));
         for runs_up in [false, true] {
             for wide in [240.0, 288.0, 100.5] {
                 told.put(
@@ -409,6 +410,7 @@ pub fn street_loop(told: &mut Answers) {
                     told.put(format!("{here} middle"), part.middle());
                     told.put(format!("{here} piece parts"), part.piece().parts());
                     told.put(format!("{here} piece foot"), part.piece().foot());
+                    told.put(format!("{here} color"), part.color());
                     let times: &[f64] = if part.moves() { &TIMES } else { &A_FEW_TIMES };
                     for &t in times {
                         told.put(format!("{here} at {}", t.said()), part.picture_at(t));
@@ -418,12 +420,66 @@ pub fn street_loop(told: &mut Answers) {
         }
     }
     for look in LOOKS {
+        told.put(
+            format!("loop pictures_of {}", named(look)),
+            ends(&street_loop::StreetLoop::pictures_of(look)),
+        );
         if let Some(found) = street_loop::StreetLoop::drawn_as(look) {
-            for name in names {
-                if street_loop::StreetLoop::of(name).icon() == found.icon() {
+            for &name in &names {
+                if std::ptr::eq(street_loop::StreetLoop::of(name), found) {
                     told.put(format!("loop drawn_as {}", named(look)), name);
                 }
             }
+        }
+    }
+}
+
+pub fn wall_fall(told: &mut Answers) {
+    told.put(
+        "fall constants".to_owned(),
+        list(&[&wall_fall::HALF_A_GAP, &street_loop::FALLS_PAGE]),
+    );
+    for (number, wall) in Wall::ALL.into_iter().enumerate() {
+        told.put(format!("fall word {number}"), wall.word());
+        for bricks in 0..palette::colors_of_brick() {
+            let lot = CellRect::at(Cell::new(3, 4), Cell::new(8, 9));
+            let fall = WallFall::new(lot, wall, Vec2::new(812.3, 96.7), 2, bricks);
+            let at = format!("fall {number} {bricks}");
+            told.put(format!("{at} heap"), fall.heap());
+            told.put(
+                format!("{at} says"),
+                list(&[
+                    &i64::from(fall.lot_of_the_house().position.x),
+                    &i64::from(fall.lot_of_the_house().size.y),
+                    &(fall.side() as i64),
+                    &fall.floors(),
+                    &fall.bricks(),
+                ]),
+            );
+            told.put(format!("{at} middle"), fall.middle());
+            let row = street_loop::StreetLoop::of(fall.heap());
+            for runs_up in [false, true] {
+                for paved in [false, true] {
+                    for part in row.on_a_street(runs_up, paved).parts() {
+                        told.put(
+                            format!("{at} on {runs_up} {paved} {}", part.pictures()[0]),
+                            part.color(),
+                        );
+                    }
+                }
+            }
+        }
+    }
+    for street in [
+        Rect::new(100.0, 40.0, 400.0, 240.0),
+        Rect::new(0.1, 0.7, 150.3, 288.2),
+        Rect::new(-31.3, 7.9, 1024.6, 1024.6),
+    ] {
+        for runs_up in [false, true] {
+            told.put(
+                format!("fall ground {} {runs_up}", street.said()),
+                wall_fall::ground_for_a_heap(street, runs_up),
+            );
         }
     }
 }

@@ -645,6 +645,10 @@ impl LaneKind for Car {
     fn waits_for_people(&self) -> bool {
         self.before_people.waits_before_the_junction
     }
+    fn has_stood_its_time_already(&mut self, body: &dyn LaneBody) {
+        self.stood_at = Some(body.junction_ahead().0);
+        self.has_stood = f64::INFINITY;
+    }
     fn has_its_turn(&self) -> bool {
         self.is_free_but_for_people && self.has_stood >= STANDS_FOR_PEOPLE
     }

@@ -2273,7 +2273,6 @@ street one_under piece 3 parts	{[(00000040,00004841),(0000f040,0000dc41)]}
 street one_under piece 3 foot	0000000000804040
 street without	{[(00000000,00000000),(00002041,00000040)];[(00000000,00000040),(00000040,00004040)];[(0000a040,00000040),(0000a040,00004040)];[(00000000,0000a040),(00002041,00004040)];[(0000a041,00000000),(00000040,0000a040)];[(0000b841,00000000),(00000040,0000a040)];[(00000000,0000f041),(0000b041,00000040)];[(0000b841,0000f041),(0000d841,00000040)]}
 loop works_fence icon	illustrated/works-fence/icon
-loop works_fence pictures	{illustrated/works-fence/across;illustrated/works-fence/up;illustrated/works-fence/across;illustrated/works-fence/up}
 loop works_fence half_extents false 0000000000006e40	(00009042,0000f042)
 loop works_fence half_extents false 0000000000007240	(00009042,00001043)
 loop works_fence half_extents false 0000000000205940	(00009042,00004942)
@@ -2287,6 +2286,7 @@ loop works_fence on false false part 0 moves	false
 loop works_fence on false false part 0 middle	(00009642,00002043)
 loop works_fence on false false part 0 piece parts	{[(0000c041,00000000),(0000cc42,00008642)];[(00003c42,00008642),(00006042,00009042)];[(0000c041,00000b43),(0000cc42,00000e43)]}
 loop works_fence on false false part 0 piece foot	0000000000c05dc0
+loop works_fence on false false part 0 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false false part 0 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false false part 0 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false false part 0 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2298,6 +2298,7 @@ loop works_fence on false false part 1 moves	false
 loop works_fence on false false part 1 middle	(00009642,00002043)
 loop works_fence on false false part 1 piece parts	{[(00000000,00000000),(0000c041,00004042)]}
 loop works_fence on false false part 1 piece foot	0000000000005cc0
+loop works_fence on false false part 1 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false false part 1 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false false part 1 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false false part 1 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2309,6 +2310,7 @@ loop works_fence on false false part 2 moves	false
 loop works_fence on false false part 2 middle	(00009642,00002043)
 loop works_fence on false false part 2 piece parts	{[(00000000,00004042),(0000c041,00009841)];[(00000000,00008642),(00009841,00001442)]}
 loop works_fence on false false part 2 piece foot	0000000000004cc0
+loop works_fence on false false part 2 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false false part 2 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false false part 2 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false false part 2 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2320,6 +2322,7 @@ loop works_fence on false false part 3 moves	false
 loop works_fence on false false part 3 middle	(00009642,00002043)
 loop works_fence on false false part 3 piece parts	{[(00000000,0000d042),(00009841,00000c42)];[(00000000,00000b43),(0000c041,0000c041)]}
 loop works_fence on false false part 3 piece foot	0000000000000840
+loop works_fence on false false part 3 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false false part 3 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false false part 3 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false false part 3 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2331,6 +2334,7 @@ loop works_fence on false false part 4 moves	false
 loop works_fence on false false part 4 middle	(00009642,00002043)
 loop works_fence on false false part 4 piece parts	{[(00000000,00002343),(0000c041,00006c42)]}
 loop works_fence on false false part 4 piece foot	0000000000004f40
+loop works_fence on false false part 4 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false false part 4 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false false part 4 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false false part 4 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2342,6 +2346,7 @@ loop works_fence on false false part 5 moves	false
 loop works_fence on false false part 5 middle	(00009642,00002043)
 loop works_fence on false false part 5 piece parts	{[(00000000,00005e43),(0000c041,00006442)]}
 loop works_fence on false false part 5 piece foot	0000000000c05d40
+loop works_fence on false false part 5 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false false part 5 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false false part 5 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false false part 5 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2353,6 +2358,7 @@ loop works_fence on false false part 6 moves	false
 loop works_fence on false false part 6 middle	(00009642,00002043)
 loop works_fence on false false part 6 piece parts	{[(0000fc42,00000000),(0000c041,00004042)]}
 loop works_fence on false false part 6 piece foot	0000000000005cc0
+loop works_fence on false false part 6 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false false part 6 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false false part 6 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false false part 6 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2364,6 +2370,7 @@ loop works_fence on false false part 7 moves	false
 loop works_fence on false false part 7 middle	(00009642,00002043)
 loop works_fence on false false part 7 piece parts	{[(0000fc42,00004042),(0000c041,00009841)];[(00000343,00008642),(00009841,00001442)]}
 loop works_fence on false false part 7 piece foot	0000000000004cc0
+loop works_fence on false false part 7 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false false part 7 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false false part 7 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false false part 7 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2375,6 +2382,7 @@ loop works_fence on false false part 8 moves	false
 loop works_fence on false false part 8 middle	(00009642,00002043)
 loop works_fence on false false part 8 piece parts	{[(00000343,0000d042),(00009841,00000c42)];[(0000fc42,00000b43),(0000c041,0000c041)]}
 loop works_fence on false false part 8 piece foot	0000000000000840
+loop works_fence on false false part 8 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false false part 8 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false false part 8 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false false part 8 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2386,6 +2394,7 @@ loop works_fence on false false part 9 moves	false
 loop works_fence on false false part 9 middle	(00009642,00002043)
 loop works_fence on false false part 9 piece parts	{[(0000fc42,00002343),(0000c041,00006c42)]}
 loop works_fence on false false part 9 piece foot	0000000000004f40
+loop works_fence on false false part 9 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false false part 9 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false false part 9 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false false part 9 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2397,6 +2406,7 @@ loop works_fence on false false part 10 moves	false
 loop works_fence on false false part 10 middle	(00009642,00002043)
 loop works_fence on false false part 10 piece parts	{[(0000fc42,00005e43),(0000c041,00006442)]}
 loop works_fence on false false part 10 piece foot	0000000000c05d40
+loop works_fence on false false part 10 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false false part 10 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false false part 10 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false false part 10 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2408,6 +2418,7 @@ loop works_fence on false false part 11 moves	false
 loop works_fence on false false part 11 middle	(00009642,00002043)
 loop works_fence on false false part 11 piece parts	{[(00009841,00008642),(0000e041,00009042)]}
 loop works_fence on false false part 11 piece foot	00000000000035c0
+loop works_fence on false false part 11 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false false part 11 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false false part 11 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false false part 11 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2419,6 +2430,7 @@ loop works_fence on false false part 12 moves	false
 loop works_fence on false false part 12 middle	(00009642,00002043)
 loop works_fence on false false part 12 piece parts	{[(0000ce42,00008642),(0000e041,00009042)]}
 loop works_fence on false false part 12 piece foot	00000000000035c0
+loop works_fence on false false part 12 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false false part 12 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false false part 12 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false false part 12 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2435,6 +2447,7 @@ loop works_fence on false true part 0 moves	false
 loop works_fence on false true part 0 middle	(00009642,00002043)
 loop works_fence on false true part 0 piece parts	{[(0000c041,00000000),(0000cc42,00008642)];[(00003c42,00008642),(00006042,00009042)];[(0000c041,00000b43),(0000cc42,00000e43)]}
 loop works_fence on false true part 0 piece foot	0000000000c05dc0
+loop works_fence on false true part 0 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false true part 0 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false true part 0 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false true part 0 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2446,6 +2459,7 @@ loop works_fence on false true part 1 moves	false
 loop works_fence on false true part 1 middle	(00009642,00002043)
 loop works_fence on false true part 1 piece parts	{[(00000000,00000000),(0000c041,00004042)]}
 loop works_fence on false true part 1 piece foot	0000000000005cc0
+loop works_fence on false true part 1 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false true part 1 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false true part 1 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false true part 1 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2457,6 +2471,7 @@ loop works_fence on false true part 2 moves	false
 loop works_fence on false true part 2 middle	(00009642,00002043)
 loop works_fence on false true part 2 piece parts	{[(00000000,00004042),(0000c041,00009841)];[(00000000,00008642),(00009841,00001442)]}
 loop works_fence on false true part 2 piece foot	0000000000004cc0
+loop works_fence on false true part 2 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false true part 2 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false true part 2 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false true part 2 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2468,6 +2483,7 @@ loop works_fence on false true part 3 moves	false
 loop works_fence on false true part 3 middle	(00009642,00002043)
 loop works_fence on false true part 3 piece parts	{[(00000000,0000d042),(00009841,00000c42)];[(00000000,00000b43),(0000c041,0000c041)]}
 loop works_fence on false true part 3 piece foot	0000000000000840
+loop works_fence on false true part 3 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false true part 3 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false true part 3 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false true part 3 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2479,6 +2495,7 @@ loop works_fence on false true part 4 moves	false
 loop works_fence on false true part 4 middle	(00009642,00002043)
 loop works_fence on false true part 4 piece parts	{[(00000000,00002343),(0000c041,00006c42)]}
 loop works_fence on false true part 4 piece foot	0000000000004f40
+loop works_fence on false true part 4 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false true part 4 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false true part 4 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false true part 4 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2490,6 +2507,7 @@ loop works_fence on false true part 5 moves	false
 loop works_fence on false true part 5 middle	(00009642,00002043)
 loop works_fence on false true part 5 piece parts	{[(00000000,00005e43),(0000c041,00006442)]}
 loop works_fence on false true part 5 piece foot	0000000000c05d40
+loop works_fence on false true part 5 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false true part 5 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false true part 5 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false true part 5 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2501,6 +2519,7 @@ loop works_fence on false true part 6 moves	false
 loop works_fence on false true part 6 middle	(00009642,00002043)
 loop works_fence on false true part 6 piece parts	{[(0000fc42,00000000),(0000c041,00004042)]}
 loop works_fence on false true part 6 piece foot	0000000000005cc0
+loop works_fence on false true part 6 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false true part 6 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false true part 6 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false true part 6 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2512,6 +2531,7 @@ loop works_fence on false true part 7 moves	false
 loop works_fence on false true part 7 middle	(00009642,00002043)
 loop works_fence on false true part 7 piece parts	{[(0000fc42,00004042),(0000c041,00009841)];[(00000343,00008642),(00009841,00001442)]}
 loop works_fence on false true part 7 piece foot	0000000000004cc0
+loop works_fence on false true part 7 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false true part 7 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false true part 7 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false true part 7 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2523,6 +2543,7 @@ loop works_fence on false true part 8 moves	false
 loop works_fence on false true part 8 middle	(00009642,00002043)
 loop works_fence on false true part 8 piece parts	{[(00000343,0000d042),(00009841,00000c42)];[(0000fc42,00000b43),(0000c041,0000c041)]}
 loop works_fence on false true part 8 piece foot	0000000000000840
+loop works_fence on false true part 8 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false true part 8 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false true part 8 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false true part 8 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2534,6 +2555,7 @@ loop works_fence on false true part 9 moves	false
 loop works_fence on false true part 9 middle	(00009642,00002043)
 loop works_fence on false true part 9 piece parts	{[(0000fc42,00002343),(0000c041,00006c42)]}
 loop works_fence on false true part 9 piece foot	0000000000004f40
+loop works_fence on false true part 9 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false true part 9 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false true part 9 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false true part 9 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2545,6 +2567,7 @@ loop works_fence on false true part 10 moves	false
 loop works_fence on false true part 10 middle	(00009642,00002043)
 loop works_fence on false true part 10 piece parts	{[(0000fc42,00005e43),(0000c041,00006442)]}
 loop works_fence on false true part 10 piece foot	0000000000c05d40
+loop works_fence on false true part 10 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false true part 10 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false true part 10 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false true part 10 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2556,6 +2579,7 @@ loop works_fence on false true part 11 moves	false
 loop works_fence on false true part 11 middle	(00009642,00002043)
 loop works_fence on false true part 11 piece parts	{[(00009841,00008642),(0000e041,00009042)]}
 loop works_fence on false true part 11 piece foot	00000000000035c0
+loop works_fence on false true part 11 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false true part 11 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false true part 11 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false true part 11 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2567,6 +2591,7 @@ loop works_fence on false true part 12 moves	false
 loop works_fence on false true part 12 middle	(00009642,00002043)
 loop works_fence on false true part 12 piece parts	{[(0000ce42,00008642),(0000e041,00009042)]}
 loop works_fence on false true part 12 piece foot	00000000000035c0
+loop works_fence on false true part 12 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on false true part 12 at 0000000000000000	illustrated/works-fence/across
 loop works_fence on false true part 12 at 9a9999999999a93f	illustrated/works-fence/across
 loop works_fence on false true part 12 at 5839b4c876bef33f	illustrated/works-fence/across
@@ -2586,6 +2611,7 @@ loop works_fence on true false part 0 moves	false
 loop works_fence on true false part 0 middle	(00001043,0000a242)
 loop works_fence on true false part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
 loop works_fence on true false part 0 piece foot	0000000000003840
+loop works_fence on true false part 0 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on true false part 0 at 0000000000000000	illustrated/works-fence/up
 loop works_fence on true false part 0 at 9a9999999999a93f	illustrated/works-fence/up
 loop works_fence on true false part 0 at 5839b4c876bef33f	illustrated/works-fence/up
@@ -2602,6 +2628,7 @@ loop works_fence on true true part 0 moves	false
 loop works_fence on true true part 0 middle	(00001043,0000a242)
 loop works_fence on true true part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
 loop works_fence on true true part 0 piece foot	0000000000003840
+loop works_fence on true true part 0 color	<0000803f0000803f0000803f0000803f>
 loop works_fence on true true part 0 at 0000000000000000	illustrated/works-fence/up
 loop works_fence on true true part 0 at 9a9999999999a93f	illustrated/works-fence/up
 loop works_fence on true true part 0 at 5839b4c876bef33f	illustrated/works-fence/up
@@ -2609,7 +2636,6 @@ loop works_fence on true true part 0 at 9a99999999991f40	illustrated/works-fence
 loop works_fence on true true part 0 at 3333333333135940	illustrated/works-fence/up
 loop works_fence on true true part 0 at 000000000000f0bf	illustrated/works-fence/up
 loop burst_water_main icon	illustrated/burst-water-main/icon
-loop burst_water_main pictures	{204;illustrated/burst-water-main/across_hole;illustrated/burst-water-main/across_00;illustrated/burst-water-main/paved_across_hole;illustrated/burst-water-main/barrier_below}
 loop burst_water_main half_extents false 0000000000006e40	(0000e242,0000f042)
 loop burst_water_main half_extents false 0000000000007240	(0000e242,00001043)
 loop burst_water_main half_extents false 0000000000205940	(0000e242,00004942)
@@ -2623,6 +2649,7 @@ loop burst_water_main on false false part 0 moves	false
 loop burst_water_main on false false part 0 middle	(0000ac42,00008642)
 loop burst_water_main on false false part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
 loop burst_water_main on false false part 0 piece foot	0000000000c050c0
+loop burst_water_main on false false part 0 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 0 at 0000000000000000	illustrated/burst-water-main/across_hole
 loop burst_water_main on false false part 0 at 9a9999999999a93f	illustrated/burst-water-main/across_hole
 loop burst_water_main on false false part 0 at 5839b4c876bef33f	illustrated/burst-water-main/across_hole
@@ -2634,6 +2661,7 @@ loop burst_water_main on false false part 1 moves	true
 loop burst_water_main on false false part 1 middle	(0000ac42,00008642)
 loop burst_water_main on false false part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
 loop burst_water_main on false false part 1 piece foot	0000000000c050c0
+loop burst_water_main on false false part 1 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 1 at 0000000000000000	illustrated/burst-water-main/across_00
 loop burst_water_main on false false part 1 at 4a0c022b8716a93f	illustrated/burst-water-main/across_00
 loop burst_water_main on false false part 1 at 9a9999999999a93f	illustrated/burst-water-main/across_01
@@ -2655,6 +2683,7 @@ loop burst_water_main on false false part 2 moves	false
 loop burst_water_main on false false part 2 middle	(0000e642,00001443)
 loop burst_water_main on false false part 2 piece parts	{[(00000000,00000000),(0000b841,00000842)]}
 loop burst_water_main on false false part 2 piece foot	0000000000805cc0
+loop burst_water_main on false false part 2 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 2 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 2 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 2 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2666,6 +2695,7 @@ loop burst_water_main on false false part 3 moves	false
 loop burst_water_main on false false part 3 middle	(0000e642,00001443)
 loop burst_water_main on false false part 3 piece parts	{[(00000000,00000842),(0000b841,0000d841)]}
 loop burst_water_main on false false part 3 piece foot	0000000000c055c0
+loop burst_water_main on false false part 3 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 3 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 3 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 3 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2677,6 +2707,7 @@ loop burst_water_main on false false part 4 moves	false
 loop burst_water_main on false false part 4 middle	(0000e642,00001443)
 loop burst_water_main on false false part 4 piece parts	{[(00000000,00007442),(0000b841,00001041)]}
 loop burst_water_main on false false part 4 piece foot	00000000008053c0
+loop burst_water_main on false false part 4 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 4 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 4 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 4 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2688,6 +2719,7 @@ loop burst_water_main on false false part 5 moves	false
 loop burst_water_main on false false part 5 middle	(0000e642,00001443)
 loop burst_water_main on false false part 5 piece parts	{[(00000000,00008c42),(0000b841,0000d041)]}
 loop burst_water_main on false false part 5 piece foot	0000000000004ac0
+loop burst_water_main on false false part 5 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 5 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 5 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 5 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2699,6 +2731,7 @@ loop burst_water_main on false false part 6 moves	false
 loop burst_water_main on false false part 6 middle	(0000e642,00001443)
 loop burst_water_main on false false part 6 piece parts	{[(00000000,0000c042),(0000b841,00002041)]}
 loop burst_water_main on false false part 6 piece foot	00000000000045c0
+loop burst_water_main on false false part 6 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 6 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 6 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 6 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2710,6 +2743,7 @@ loop burst_water_main on false false part 7 moves	false
 loop burst_water_main on false false part 7 middle	(0000e642,00001443)
 loop burst_water_main on false false part 7 piece parts	{[(00000000,0000d442),(0000b841,00007041)]}
 loop burst_water_main on false false part 7 piece foot	0000000000003bc0
+loop burst_water_main on false false part 7 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 7 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 7 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 7 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2721,6 +2755,7 @@ loop burst_water_main on false false part 8 moves	false
 loop burst_water_main on false false part 8 middle	(0000e642,00001443)
 loop burst_water_main on false false part 8 piece parts	{[(00000000,0000f242),(0000b841,00001041)]}
 loop burst_water_main on false false part 8 piece foot	00000000000032c0
+loop burst_water_main on false false part 8 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 8 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 8 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 8 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2732,6 +2767,7 @@ loop burst_water_main on false false part 9 moves	false
 loop burst_water_main on false false part 9 middle	(0000e642,00001443)
 loop burst_water_main on false false part 9 piece parts	{[(00000000,00000243),(0000b841,00007041)]}
 loop burst_water_main on false false part 9 piece foot	00000000000008c0
+loop burst_water_main on false false part 9 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 9 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 9 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 9 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2743,6 +2779,7 @@ loop burst_water_main on false false part 10 moves	false
 loop burst_water_main on false false part 10 middle	(0000e642,00001443)
 loop burst_water_main on false false part 10 piece parts	{[(00000000,00001143),(0000b841,00000041)]}
 loop burst_water_main on false false part 10 piece foot	0000000000001440
+loop burst_water_main on false false part 10 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 10 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 10 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 10 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2754,6 +2791,7 @@ loop burst_water_main on false false part 11 moves	false
 loop burst_water_main on false false part 11 middle	(0000e642,00001443)
 loop burst_water_main on false false part 11 piece parts	{[(00000000,00001943),(0000b841,00007041)]}
 loop burst_water_main on false false part 11 piece foot	0000000000003440
+loop burst_water_main on false false part 11 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 11 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 11 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 11 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2765,6 +2803,7 @@ loop burst_water_main on false false part 12 moves	false
 loop burst_water_main on false false part 12 middle	(0000e642,00001443)
 loop burst_water_main on false false part 12 piece parts	{[(00000000,00002843),(0000b841,00001041)]}
 loop burst_water_main on false false part 12 piece foot	0000000000003d40
+loop burst_water_main on false false part 12 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 12 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 12 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 12 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2776,6 +2815,7 @@ loop burst_water_main on false false part 13 moves	false
 loop burst_water_main on false false part 13 middle	(0000e642,00001443)
 loop burst_water_main on false false part 13 piece parts	{[(00000000,00003143),(0000b841,00007041)]}
 loop burst_water_main on false false part 13 piece foot	0000000000004640
+loop burst_water_main on false false part 13 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 13 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 13 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 13 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2787,6 +2827,7 @@ loop burst_water_main on false false part 14 moves	false
 loop burst_water_main on false false part 14 middle	(0000e642,00001443)
 loop burst_water_main on false false part 14 piece parts	{[(00000000,00004043),(0000b841,00002041)]}
 loop burst_water_main on false false part 14 piece foot	0000000000004b40
+loop burst_water_main on false false part 14 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 14 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 14 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 14 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2798,6 +2839,7 @@ loop burst_water_main on false false part 15 moves	false
 loop burst_water_main on false false part 15 middle	(0000e642,00001443)
 loop burst_water_main on false false part 15 piece parts	{[(00000000,00004a43),(0000b841,0000d041)]}
 loop burst_water_main on false false part 15 piece foot	0000000000005440
+loop burst_water_main on false false part 15 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 15 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 15 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 15 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2809,6 +2851,7 @@ loop burst_water_main on false false part 16 moves	false
 loop burst_water_main on false false part 16 middle	(0000e642,00001443)
 loop burst_water_main on false false part 16 piece parts	{[(00000000,00006443),(0000b841,00001041)]}
 loop burst_water_main on false false part 16 piece foot	0000000000405640
+loop burst_water_main on false false part 16 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 16 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 16 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 16 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2820,6 +2863,7 @@ loop burst_water_main on false false part 17 moves	false
 loop burst_water_main on false false part 17 middle	(0000e642,00001443)
 loop burst_water_main on false false part 17 piece parts	{[(00000000,00006d43),(0000b841,0000d841)]}
 loop burst_water_main on false false part 17 piece foot	0000000000005d40
+loop burst_water_main on false false part 17 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 17 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 17 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false false part 17 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -2831,6 +2875,7 @@ loop burst_water_main on false false part 18 moves	false
 loop burst_water_main on false false part 18 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 18 piece parts	{[(00000000,00000000),(0000b841,00000842)]}
 loop burst_water_main on false false part 18 piece foot	0000000000805cc0
+loop burst_water_main on false false part 18 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 18 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 18 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 18 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2842,6 +2887,7 @@ loop burst_water_main on false false part 19 moves	false
 loop burst_water_main on false false part 19 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 19 piece parts	{[(00000000,00000842),(0000b841,0000d841)]}
 loop burst_water_main on false false part 19 piece foot	0000000000c055c0
+loop burst_water_main on false false part 19 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 19 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 19 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 19 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2853,6 +2899,7 @@ loop burst_water_main on false false part 20 moves	false
 loop burst_water_main on false false part 20 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 20 piece parts	{[(00000000,00007442),(0000b841,00001041)]}
 loop burst_water_main on false false part 20 piece foot	00000000008053c0
+loop burst_water_main on false false part 20 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 20 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 20 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 20 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2864,6 +2911,7 @@ loop burst_water_main on false false part 21 moves	false
 loop burst_water_main on false false part 21 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 21 piece parts	{[(00000000,00008c42),(0000b841,0000d041)]}
 loop burst_water_main on false false part 21 piece foot	0000000000004ac0
+loop burst_water_main on false false part 21 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 21 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 21 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 21 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2875,6 +2923,7 @@ loop burst_water_main on false false part 22 moves	false
 loop burst_water_main on false false part 22 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 22 piece parts	{[(00000000,0000c042),(0000b841,00002041)]}
 loop burst_water_main on false false part 22 piece foot	00000000000045c0
+loop burst_water_main on false false part 22 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 22 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 22 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 22 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2886,6 +2935,7 @@ loop burst_water_main on false false part 23 moves	false
 loop burst_water_main on false false part 23 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 23 piece parts	{[(00000000,0000d442),(0000b841,00007041)]}
 loop burst_water_main on false false part 23 piece foot	0000000000003bc0
+loop burst_water_main on false false part 23 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 23 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 23 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 23 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2897,6 +2947,7 @@ loop burst_water_main on false false part 24 moves	false
 loop burst_water_main on false false part 24 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 24 piece parts	{[(00000000,0000f242),(0000b841,00001041)]}
 loop burst_water_main on false false part 24 piece foot	00000000000032c0
+loop burst_water_main on false false part 24 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 24 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 24 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 24 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2908,6 +2959,7 @@ loop burst_water_main on false false part 25 moves	false
 loop burst_water_main on false false part 25 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 25 piece parts	{[(00000000,00000243),(0000b841,00007041)]}
 loop burst_water_main on false false part 25 piece foot	00000000000008c0
+loop burst_water_main on false false part 25 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 25 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 25 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 25 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2919,6 +2971,7 @@ loop burst_water_main on false false part 26 moves	false
 loop burst_water_main on false false part 26 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 26 piece parts	{[(00000000,00001143),(0000b841,00000041)]}
 loop burst_water_main on false false part 26 piece foot	0000000000001440
+loop burst_water_main on false false part 26 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 26 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 26 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 26 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2930,6 +2983,7 @@ loop burst_water_main on false false part 27 moves	false
 loop burst_water_main on false false part 27 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 27 piece parts	{[(00000000,00001943),(0000b841,00007041)]}
 loop burst_water_main on false false part 27 piece foot	0000000000003440
+loop burst_water_main on false false part 27 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 27 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 27 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 27 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2941,6 +2995,7 @@ loop burst_water_main on false false part 28 moves	false
 loop burst_water_main on false false part 28 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 28 piece parts	{[(00000000,00002843),(0000b841,00001041)]}
 loop burst_water_main on false false part 28 piece foot	0000000000003d40
+loop burst_water_main on false false part 28 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 28 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 28 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 28 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2952,6 +3007,7 @@ loop burst_water_main on false false part 29 moves	false
 loop burst_water_main on false false part 29 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 29 piece parts	{[(00000000,00003143),(0000b841,00007041)]}
 loop burst_water_main on false false part 29 piece foot	0000000000004640
+loop burst_water_main on false false part 29 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 29 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 29 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 29 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2963,6 +3019,7 @@ loop burst_water_main on false false part 30 moves	false
 loop burst_water_main on false false part 30 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 30 piece parts	{[(00000000,00004043),(0000b841,00002041)]}
 loop burst_water_main on false false part 30 piece foot	0000000000004b40
+loop burst_water_main on false false part 30 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 30 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 30 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 30 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2974,6 +3031,7 @@ loop burst_water_main on false false part 31 moves	false
 loop burst_water_main on false false part 31 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 31 piece parts	{[(00000000,00004a43),(0000b841,0000d041)]}
 loop burst_water_main on false false part 31 piece foot	0000000000005440
+loop burst_water_main on false false part 31 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 31 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 31 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 31 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2985,6 +3043,7 @@ loop burst_water_main on false false part 32 moves	false
 loop burst_water_main on false false part 32 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 32 piece parts	{[(00000000,00006443),(0000b841,00001041)]}
 loop burst_water_main on false false part 32 piece foot	0000000000405640
+loop burst_water_main on false false part 32 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 32 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 32 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 32 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -2996,6 +3055,7 @@ loop burst_water_main on false false part 33 moves	false
 loop burst_water_main on false false part 33 middle	(0000b8c2,00001443)
 loop burst_water_main on false false part 33 piece parts	{[(00000000,00006d43),(0000b841,0000d841)]}
 loop burst_water_main on false false part 33 piece foot	0000000000005d40
+loop burst_water_main on false false part 33 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false false part 33 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 33 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false false part 33 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3012,6 +3072,7 @@ loop burst_water_main on false true part 0 moves	false
 loop burst_water_main on false true part 0 middle	(00009442,00005842)
 loop burst_water_main on false true part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
 loop burst_water_main on false true part 0 piece foot	0000000000004bc0
+loop burst_water_main on false true part 0 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 0 at 0000000000000000	illustrated/burst-water-main/paved_across_hole
 loop burst_water_main on false true part 0 at 9a9999999999a93f	illustrated/burst-water-main/paved_across_hole
 loop burst_water_main on false true part 0 at 5839b4c876bef33f	illustrated/burst-water-main/paved_across_hole
@@ -3023,6 +3084,7 @@ loop burst_water_main on false true part 1 moves	true
 loop burst_water_main on false true part 1 middle	(00009442,00005842)
 loop burst_water_main on false true part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
 loop burst_water_main on false true part 1 piece foot	0000000000004bc0
+loop burst_water_main on false true part 1 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 1 at 0000000000000000	illustrated/burst-water-main/paved_across_00
 loop burst_water_main on false true part 1 at 4a0c022b8716a93f	illustrated/burst-water-main/paved_across_00
 loop burst_water_main on false true part 1 at 9a9999999999a93f	illustrated/burst-water-main/paved_across_01
@@ -3044,6 +3106,7 @@ loop burst_water_main on false true part 2 moves	false
 loop burst_water_main on false true part 2 middle	(0000e642,00001443)
 loop burst_water_main on false true part 2 piece parts	{[(00000000,00000000),(0000b841,00000842)]}
 loop burst_water_main on false true part 2 piece foot	0000000000805cc0
+loop burst_water_main on false true part 2 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 2 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 2 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 2 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3055,6 +3118,7 @@ loop burst_water_main on false true part 3 moves	false
 loop burst_water_main on false true part 3 middle	(0000e642,00001443)
 loop burst_water_main on false true part 3 piece parts	{[(00000000,00000842),(0000b841,0000d841)]}
 loop burst_water_main on false true part 3 piece foot	0000000000c055c0
+loop burst_water_main on false true part 3 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 3 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 3 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 3 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3066,6 +3130,7 @@ loop burst_water_main on false true part 4 moves	false
 loop burst_water_main on false true part 4 middle	(0000e642,00001443)
 loop burst_water_main on false true part 4 piece parts	{[(00000000,00007442),(0000b841,00001041)]}
 loop burst_water_main on false true part 4 piece foot	00000000008053c0
+loop burst_water_main on false true part 4 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 4 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 4 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 4 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3077,6 +3142,7 @@ loop burst_water_main on false true part 5 moves	false
 loop burst_water_main on false true part 5 middle	(0000e642,00001443)
 loop burst_water_main on false true part 5 piece parts	{[(00000000,00008c42),(0000b841,0000d041)]}
 loop burst_water_main on false true part 5 piece foot	0000000000004ac0
+loop burst_water_main on false true part 5 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 5 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 5 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 5 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3088,6 +3154,7 @@ loop burst_water_main on false true part 6 moves	false
 loop burst_water_main on false true part 6 middle	(0000e642,00001443)
 loop burst_water_main on false true part 6 piece parts	{[(00000000,0000c042),(0000b841,00002041)]}
 loop burst_water_main on false true part 6 piece foot	00000000000045c0
+loop burst_water_main on false true part 6 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 6 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 6 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 6 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3099,6 +3166,7 @@ loop burst_water_main on false true part 7 moves	false
 loop burst_water_main on false true part 7 middle	(0000e642,00001443)
 loop burst_water_main on false true part 7 piece parts	{[(00000000,0000d442),(0000b841,00007041)]}
 loop burst_water_main on false true part 7 piece foot	0000000000003bc0
+loop burst_water_main on false true part 7 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 7 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 7 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 7 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3110,6 +3178,7 @@ loop burst_water_main on false true part 8 moves	false
 loop burst_water_main on false true part 8 middle	(0000e642,00001443)
 loop burst_water_main on false true part 8 piece parts	{[(00000000,0000f242),(0000b841,00001041)]}
 loop burst_water_main on false true part 8 piece foot	00000000000032c0
+loop burst_water_main on false true part 8 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 8 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 8 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 8 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3121,6 +3190,7 @@ loop burst_water_main on false true part 9 moves	false
 loop burst_water_main on false true part 9 middle	(0000e642,00001443)
 loop burst_water_main on false true part 9 piece parts	{[(00000000,00000243),(0000b841,00007041)]}
 loop burst_water_main on false true part 9 piece foot	00000000000008c0
+loop burst_water_main on false true part 9 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 9 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 9 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 9 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3132,6 +3202,7 @@ loop burst_water_main on false true part 10 moves	false
 loop burst_water_main on false true part 10 middle	(0000e642,00001443)
 loop burst_water_main on false true part 10 piece parts	{[(00000000,00001143),(0000b841,00000041)]}
 loop burst_water_main on false true part 10 piece foot	0000000000001440
+loop burst_water_main on false true part 10 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 10 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 10 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 10 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3143,6 +3214,7 @@ loop burst_water_main on false true part 11 moves	false
 loop burst_water_main on false true part 11 middle	(0000e642,00001443)
 loop burst_water_main on false true part 11 piece parts	{[(00000000,00001943),(0000b841,00007041)]}
 loop burst_water_main on false true part 11 piece foot	0000000000003440
+loop burst_water_main on false true part 11 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 11 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 11 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 11 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3154,6 +3226,7 @@ loop burst_water_main on false true part 12 moves	false
 loop burst_water_main on false true part 12 middle	(0000e642,00001443)
 loop burst_water_main on false true part 12 piece parts	{[(00000000,00002843),(0000b841,00001041)]}
 loop burst_water_main on false true part 12 piece foot	0000000000003d40
+loop burst_water_main on false true part 12 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 12 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 12 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 12 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3165,6 +3238,7 @@ loop burst_water_main on false true part 13 moves	false
 loop burst_water_main on false true part 13 middle	(0000e642,00001443)
 loop burst_water_main on false true part 13 piece parts	{[(00000000,00003143),(0000b841,00007041)]}
 loop burst_water_main on false true part 13 piece foot	0000000000004640
+loop burst_water_main on false true part 13 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 13 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 13 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 13 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3176,6 +3250,7 @@ loop burst_water_main on false true part 14 moves	false
 loop burst_water_main on false true part 14 middle	(0000e642,00001443)
 loop burst_water_main on false true part 14 piece parts	{[(00000000,00004043),(0000b841,00002041)]}
 loop burst_water_main on false true part 14 piece foot	0000000000004b40
+loop burst_water_main on false true part 14 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 14 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 14 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 14 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3187,6 +3262,7 @@ loop burst_water_main on false true part 15 moves	false
 loop burst_water_main on false true part 15 middle	(0000e642,00001443)
 loop burst_water_main on false true part 15 piece parts	{[(00000000,00004a43),(0000b841,0000d041)]}
 loop burst_water_main on false true part 15 piece foot	0000000000005440
+loop burst_water_main on false true part 15 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 15 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 15 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 15 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3198,6 +3274,7 @@ loop burst_water_main on false true part 16 moves	false
 loop burst_water_main on false true part 16 middle	(0000e642,00001443)
 loop burst_water_main on false true part 16 piece parts	{[(00000000,00006443),(0000b841,00001041)]}
 loop burst_water_main on false true part 16 piece foot	0000000000405640
+loop burst_water_main on false true part 16 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 16 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 16 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 16 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3209,6 +3286,7 @@ loop burst_water_main on false true part 17 moves	false
 loop burst_water_main on false true part 17 middle	(0000e642,00001443)
 loop burst_water_main on false true part 17 piece parts	{[(00000000,00006d43),(0000b841,0000d841)]}
 loop burst_water_main on false true part 17 piece foot	0000000000005d40
+loop burst_water_main on false true part 17 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 17 at 0000000000000000	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 17 at 9a9999999999a93f	illustrated/burst-water-main/barrier_left
 loop burst_water_main on false true part 17 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_left
@@ -3220,6 +3298,7 @@ loop burst_water_main on false true part 18 moves	false
 loop burst_water_main on false true part 18 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 18 piece parts	{[(00000000,00000000),(0000b841,00000842)]}
 loop burst_water_main on false true part 18 piece foot	0000000000805cc0
+loop burst_water_main on false true part 18 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 18 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 18 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 18 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3231,6 +3310,7 @@ loop burst_water_main on false true part 19 moves	false
 loop burst_water_main on false true part 19 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 19 piece parts	{[(00000000,00000842),(0000b841,0000d841)]}
 loop burst_water_main on false true part 19 piece foot	0000000000c055c0
+loop burst_water_main on false true part 19 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 19 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 19 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 19 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3242,6 +3322,7 @@ loop burst_water_main on false true part 20 moves	false
 loop burst_water_main on false true part 20 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 20 piece parts	{[(00000000,00007442),(0000b841,00001041)]}
 loop burst_water_main on false true part 20 piece foot	00000000008053c0
+loop burst_water_main on false true part 20 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 20 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 20 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 20 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3253,6 +3334,7 @@ loop burst_water_main on false true part 21 moves	false
 loop burst_water_main on false true part 21 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 21 piece parts	{[(00000000,00008c42),(0000b841,0000d041)]}
 loop burst_water_main on false true part 21 piece foot	0000000000004ac0
+loop burst_water_main on false true part 21 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 21 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 21 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 21 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3264,6 +3346,7 @@ loop burst_water_main on false true part 22 moves	false
 loop burst_water_main on false true part 22 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 22 piece parts	{[(00000000,0000c042),(0000b841,00002041)]}
 loop burst_water_main on false true part 22 piece foot	00000000000045c0
+loop burst_water_main on false true part 22 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 22 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 22 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 22 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3275,6 +3358,7 @@ loop burst_water_main on false true part 23 moves	false
 loop burst_water_main on false true part 23 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 23 piece parts	{[(00000000,0000d442),(0000b841,00007041)]}
 loop burst_water_main on false true part 23 piece foot	0000000000003bc0
+loop burst_water_main on false true part 23 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 23 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 23 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 23 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3286,6 +3370,7 @@ loop burst_water_main on false true part 24 moves	false
 loop burst_water_main on false true part 24 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 24 piece parts	{[(00000000,0000f242),(0000b841,00001041)]}
 loop burst_water_main on false true part 24 piece foot	00000000000032c0
+loop burst_water_main on false true part 24 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 24 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 24 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 24 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3297,6 +3382,7 @@ loop burst_water_main on false true part 25 moves	false
 loop burst_water_main on false true part 25 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 25 piece parts	{[(00000000,00000243),(0000b841,00007041)]}
 loop burst_water_main on false true part 25 piece foot	00000000000008c0
+loop burst_water_main on false true part 25 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 25 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 25 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 25 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3308,6 +3394,7 @@ loop burst_water_main on false true part 26 moves	false
 loop burst_water_main on false true part 26 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 26 piece parts	{[(00000000,00001143),(0000b841,00000041)]}
 loop burst_water_main on false true part 26 piece foot	0000000000001440
+loop burst_water_main on false true part 26 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 26 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 26 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 26 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3319,6 +3406,7 @@ loop burst_water_main on false true part 27 moves	false
 loop burst_water_main on false true part 27 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 27 piece parts	{[(00000000,00001943),(0000b841,00007041)]}
 loop burst_water_main on false true part 27 piece foot	0000000000003440
+loop burst_water_main on false true part 27 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 27 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 27 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 27 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3330,6 +3418,7 @@ loop burst_water_main on false true part 28 moves	false
 loop burst_water_main on false true part 28 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 28 piece parts	{[(00000000,00002843),(0000b841,00001041)]}
 loop burst_water_main on false true part 28 piece foot	0000000000003d40
+loop burst_water_main on false true part 28 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 28 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 28 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 28 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3341,6 +3430,7 @@ loop burst_water_main on false true part 29 moves	false
 loop burst_water_main on false true part 29 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 29 piece parts	{[(00000000,00003143),(0000b841,00007041)]}
 loop burst_water_main on false true part 29 piece foot	0000000000004640
+loop burst_water_main on false true part 29 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 29 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 29 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 29 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3352,6 +3442,7 @@ loop burst_water_main on false true part 30 moves	false
 loop burst_water_main on false true part 30 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 30 piece parts	{[(00000000,00004043),(0000b841,00002041)]}
 loop burst_water_main on false true part 30 piece foot	0000000000004b40
+loop burst_water_main on false true part 30 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 30 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 30 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 30 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3363,6 +3454,7 @@ loop burst_water_main on false true part 31 moves	false
 loop burst_water_main on false true part 31 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 31 piece parts	{[(00000000,00004a43),(0000b841,0000d041)]}
 loop burst_water_main on false true part 31 piece foot	0000000000005440
+loop burst_water_main on false true part 31 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 31 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 31 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 31 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3374,6 +3466,7 @@ loop burst_water_main on false true part 32 moves	false
 loop burst_water_main on false true part 32 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 32 piece parts	{[(00000000,00006443),(0000b841,00001041)]}
 loop burst_water_main on false true part 32 piece foot	0000000000405640
+loop burst_water_main on false true part 32 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 32 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 32 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 32 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3385,6 +3478,7 @@ loop burst_water_main on false true part 33 moves	false
 loop burst_water_main on false true part 33 middle	(0000b8c2,00001443)
 loop burst_water_main on false true part 33 piece parts	{[(00000000,00006d43),(0000b841,0000d841)]}
 loop burst_water_main on false true part 33 piece foot	0000000000005d40
+loop burst_water_main on false true part 33 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on false true part 33 at 0000000000000000	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 33 at 9a9999999999a93f	illustrated/burst-water-main/barrier_right
 loop burst_water_main on false true part 33 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_right
@@ -3404,6 +3498,7 @@ loop burst_water_main on true false part 0 moves	false
 loop burst_water_main on true false part 0 middle	(00007c42,00007c42)
 loop burst_water_main on true false part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
 loop burst_water_main on true false part 0 piece foot	0000000000804fc0
+loop burst_water_main on true false part 0 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on true false part 0 at 0000000000000000	illustrated/burst-water-main/up_hole
 loop burst_water_main on true false part 0 at 9a9999999999a93f	illustrated/burst-water-main/up_hole
 loop burst_water_main on true false part 0 at 5839b4c876bef33f	illustrated/burst-water-main/up_hole
@@ -3415,6 +3510,7 @@ loop burst_water_main on true false part 1 moves	true
 loop burst_water_main on true false part 1 middle	(00007c42,00007c42)
 loop burst_water_main on true false part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
 loop burst_water_main on true false part 1 piece foot	0000000000804fc0
+loop burst_water_main on true false part 1 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on true false part 1 at 0000000000000000	illustrated/burst-water-main/up_00
 loop burst_water_main on true false part 1 at 4a0c022b8716a93f	illustrated/burst-water-main/up_00
 loop burst_water_main on true false part 1 at 9a9999999999a93f	illustrated/burst-water-main/up_01
@@ -3436,6 +3532,7 @@ loop burst_water_main on true false part 2 moves	false
 loop burst_water_main on true false part 2 middle	(00001043,0000d842)
 loop burst_water_main on true false part 2 piece parts	{[(00000000,00000000),(00000000,00000000)]}
 loop burst_water_main on true false part 2 piece foot	0000000000c050c0
+loop burst_water_main on true false part 2 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on true false part 2 at 0000000000000000	illustrated/burst-water-main/barrier_above
 loop burst_water_main on true false part 2 at 9a9999999999a93f	illustrated/burst-water-main/barrier_above
 loop burst_water_main on true false part 2 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_above
@@ -3447,6 +3544,7 @@ loop burst_water_main on true false part 3 moves	false
 loop burst_water_main on true false part 3 middle	(00001043,0000d0c1)
 loop burst_water_main on true false part 3 piece parts	{[(00000000,00000000),(00000000,00000000)]}
 loop burst_water_main on true false part 3 piece foot	0000000000005140
+loop burst_water_main on true false part 3 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on true false part 3 at 0000000000000000	illustrated/burst-water-main/barrier_below
 loop burst_water_main on true false part 3 at 9a9999999999a93f	illustrated/burst-water-main/barrier_below
 loop burst_water_main on true false part 3 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_below
@@ -3463,6 +3561,7 @@ loop burst_water_main on true true part 0 moves	false
 loop burst_water_main on true true part 0 middle	(00009e42,00008042)
 loop burst_water_main on true true part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
 loop burst_water_main on true true part 0 piece foot	00000000000050c0
+loop burst_water_main on true true part 0 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on true true part 0 at 0000000000000000	illustrated/burst-water-main/paved_up_hole
 loop burst_water_main on true true part 0 at 9a9999999999a93f	illustrated/burst-water-main/paved_up_hole
 loop burst_water_main on true true part 0 at 5839b4c876bef33f	illustrated/burst-water-main/paved_up_hole
@@ -3474,6 +3573,7 @@ loop burst_water_main on true true part 1 moves	true
 loop burst_water_main on true true part 1 middle	(00009e42,00008042)
 loop burst_water_main on true true part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
 loop burst_water_main on true true part 1 piece foot	00000000000050c0
+loop burst_water_main on true true part 1 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on true true part 1 at 0000000000000000	illustrated/burst-water-main/paved_up_00
 loop burst_water_main on true true part 1 at 4a0c022b8716a93f	illustrated/burst-water-main/paved_up_00
 loop burst_water_main on true true part 1 at 9a9999999999a93f	illustrated/burst-water-main/paved_up_01
@@ -3495,6 +3595,7 @@ loop burst_water_main on true true part 2 moves	false
 loop burst_water_main on true true part 2 middle	(00001043,0000d842)
 loop burst_water_main on true true part 2 piece parts	{[(00000000,00000000),(00000000,00000000)]}
 loop burst_water_main on true true part 2 piece foot	0000000000c050c0
+loop burst_water_main on true true part 2 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on true true part 2 at 0000000000000000	illustrated/burst-water-main/barrier_above
 loop burst_water_main on true true part 2 at 9a9999999999a93f	illustrated/burst-water-main/barrier_above
 loop burst_water_main on true true part 2 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_above
@@ -3506,14 +3607,845 @@ loop burst_water_main on true true part 3 moves	false
 loop burst_water_main on true true part 3 middle	(00001043,0000d0c1)
 loop burst_water_main on true true part 3 piece parts	{[(00000000,00000000),(00000000,00000000)]}
 loop burst_water_main on true true part 3 piece foot	0000000000005140
+loop burst_water_main on true true part 3 color	<0000803f0000803f0000803f0000803f>
 loop burst_water_main on true true part 3 at 0000000000000000	illustrated/burst-water-main/barrier_below
 loop burst_water_main on true true part 3 at 9a9999999999a93f	illustrated/burst-water-main/barrier_below
 loop burst_water_main on true true part 3 at 5839b4c876bef33f	illustrated/burst-water-main/barrier_below
 loop burst_water_main on true true part 3 at 9a99999999991f40	illustrated/burst-water-main/barrier_below
 loop burst_water_main on true true part 3 at 3333333333135940	illustrated/burst-water-main/barrier_below
 loop burst_water_main on true true part 3 at 000000000000f0bf	illustrated/burst-water-main/barrier_below
+loop fallen_front_north_0 icon	illustrated/house-falls/icon
+loop fallen_front_north_0 half_extents false 0000000000006e40	(00008042,0000f042)
+loop fallen_front_north_0 half_extents false 0000000000007240	(00008042,00001043)
+loop fallen_front_north_0 half_extents false 0000000000205940	(00008042,00004942)
+loop fallen_front_north_0 on false false shadow	illustrated/house-falls/heap_front_north_shadow
+loop fallen_front_north_0 on false false shadow_middle	(0000b442,0000f442)
+loop fallen_front_north_0 on false false lasts	9a9999999999a93f
+loop fallen_front_north_0 on false false pictures	{illustrated/house-falls/heap_front_north_bricks;illustrated/house-falls/heap_front_north_rest}
+loop fallen_front_north_0 on false false parts	2
+loop fallen_front_north_0 on false false part 0 pictures	{illustrated/house-falls/heap_front_north_bricks}
+loop fallen_front_north_0 on false false part 0 moves	false
+loop fallen_front_north_0 on false false part 0 middle	(0000b242,0000f842)
+loop fallen_front_north_0 on false false part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_north_0 on false false part 0 piece foot	0000000000805d40
+loop fallen_front_north_0 on false false part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_north_0 on false false part 0 at 0000000000000000	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_north_0 on false false part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_north_0 on false false part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_north_0 on false false part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_north_0 on false false part 0 at 3333333333135940	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_north_0 on false false part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_north_0 on false false part 1 pictures	{illustrated/house-falls/heap_front_north_rest}
+loop fallen_front_north_0 on false false part 1 moves	false
+loop fallen_front_north_0 on false false part 1 middle	(0000b242,0000f842)
+loop fallen_front_north_0 on false false part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_north_0 on false false part 1 piece foot	0000000000805d40
+loop fallen_front_north_0 on false false part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_north_0 on false false part 1 at 0000000000000000	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_north_0 on false false part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_north_0 on false false part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_north_0 on false false part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_north_0 on false false part 1 at 3333333333135940	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_north_0 on false false part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_north_0 on false true shadow	illustrated/house-falls/heap_front_north_shadow
+loop fallen_front_north_0 on false true shadow_middle	(0000b442,0000f442)
+loop fallen_front_north_0 on false true lasts	9a9999999999a93f
+loop fallen_front_north_0 on false true pictures	{illustrated/house-falls/heap_front_north_bricks;illustrated/house-falls/heap_front_north_rest}
+loop fallen_front_north_0 on false true parts	2
+loop fallen_front_north_0 on false true part 0 pictures	{illustrated/house-falls/heap_front_north_bricks}
+loop fallen_front_north_0 on false true part 0 moves	false
+loop fallen_front_north_0 on false true part 0 middle	(0000b242,0000f842)
+loop fallen_front_north_0 on false true part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_north_0 on false true part 0 piece foot	0000000000805d40
+loop fallen_front_north_0 on false true part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_north_0 on false true part 0 at 0000000000000000	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_north_0 on false true part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_north_0 on false true part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_north_0 on false true part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_north_0 on false true part 0 at 3333333333135940	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_north_0 on false true part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_north_0 on false true part 1 pictures	{illustrated/house-falls/heap_front_north_rest}
+loop fallen_front_north_0 on false true part 1 moves	false
+loop fallen_front_north_0 on false true part 1 middle	(0000b242,0000f842)
+loop fallen_front_north_0 on false true part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_north_0 on false true part 1 piece foot	0000000000805d40
+loop fallen_front_north_0 on false true part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_north_0 on false true part 1 at 0000000000000000	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_north_0 on false true part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_north_0 on false true part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_north_0 on false true part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_north_0 on false true part 1 at 3333333333135940	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_north_0 on false true part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_north_0 half_extents true 0000000000006e40	(00002842,0000f042)
+loop fallen_front_north_0 half_extents true 0000000000007240	(00002842,00001043)
+loop fallen_front_north_0 half_extents true 0000000000205940	(00002842,00004942)
+loop fallen_front_north_0 on true false shadow	illustrated/house-falls/heap_front_west_shadow
+loop fallen_front_north_0 on true false shadow_middle	(00001443,00005c42)
+loop fallen_front_north_0 on true false lasts	9a9999999999a93f
+loop fallen_front_north_0 on true false pictures	{illustrated/house-falls/heap_front_west_bricks;illustrated/house-falls/heap_front_west_rest}
+loop fallen_front_north_0 on true false parts	2
+loop fallen_front_north_0 on true false part 0 pictures	{illustrated/house-falls/heap_front_west_bricks}
+loop fallen_front_north_0 on true false part 0 moves	false
+loop fallen_front_north_0 on true false part 0 middle	(00001243,00008e42)
+loop fallen_front_north_0 on true false part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_north_0 on true false part 0 piece foot	0000000000003840
+loop fallen_front_north_0 on true false part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_north_0 on true false part 0 at 0000000000000000	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_north_0 on true false part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_north_0 on true false part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_north_0 on true false part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_north_0 on true false part 0 at 3333333333135940	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_north_0 on true false part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_north_0 on true false part 1 pictures	{illustrated/house-falls/heap_front_west_rest}
+loop fallen_front_north_0 on true false part 1 moves	false
+loop fallen_front_north_0 on true false part 1 middle	(00001243,00008e42)
+loop fallen_front_north_0 on true false part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_north_0 on true false part 1 piece foot	0000000000003840
+loop fallen_front_north_0 on true false part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_north_0 on true false part 1 at 0000000000000000	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_north_0 on true false part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_north_0 on true false part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_north_0 on true false part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_north_0 on true false part 1 at 3333333333135940	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_north_0 on true false part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_north_0 on true true shadow	illustrated/house-falls/heap_front_west_shadow
+loop fallen_front_north_0 on true true shadow_middle	(00001443,00005c42)
+loop fallen_front_north_0 on true true lasts	9a9999999999a93f
+loop fallen_front_north_0 on true true pictures	{illustrated/house-falls/heap_front_west_bricks;illustrated/house-falls/heap_front_west_rest}
+loop fallen_front_north_0 on true true parts	2
+loop fallen_front_north_0 on true true part 0 pictures	{illustrated/house-falls/heap_front_west_bricks}
+loop fallen_front_north_0 on true true part 0 moves	false
+loop fallen_front_north_0 on true true part 0 middle	(00001243,00008e42)
+loop fallen_front_north_0 on true true part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_north_0 on true true part 0 piece foot	0000000000003840
+loop fallen_front_north_0 on true true part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_north_0 on true true part 0 at 0000000000000000	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_north_0 on true true part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_north_0 on true true part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_north_0 on true true part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_north_0 on true true part 0 at 3333333333135940	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_north_0 on true true part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_north_0 on true true part 1 pictures	{illustrated/house-falls/heap_front_west_rest}
+loop fallen_front_north_0 on true true part 1 moves	false
+loop fallen_front_north_0 on true true part 1 middle	(00001243,00008e42)
+loop fallen_front_north_0 on true true part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_north_0 on true true part 1 piece foot	0000000000003840
+loop fallen_front_north_0 on true true part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_north_0 on true true part 1 at 0000000000000000	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_north_0 on true true part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_north_0 on true true part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_north_0 on true true part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_north_0 on true true part 1 at 3333333333135940	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_north_0 on true true part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_south_0 icon	illustrated/house-falls/icon
+loop fallen_front_south_0 half_extents false 0000000000006e40	(00008042,0000f042)
+loop fallen_front_south_0 half_extents false 0000000000007240	(00008042,00001043)
+loop fallen_front_south_0 half_extents false 0000000000205940	(00008042,00004942)
+loop fallen_front_south_0 on false false shadow	illustrated/house-falls/heap_front_south_shadow
+loop fallen_front_south_0 on false false shadow_middle	(0000b242,0000f442)
+loop fallen_front_south_0 on false false lasts	9a9999999999a93f
+loop fallen_front_south_0 on false false pictures	{illustrated/house-falls/heap_front_south_bricks;illustrated/house-falls/heap_front_south_rest}
+loop fallen_front_south_0 on false false parts	2
+loop fallen_front_south_0 on false false part 0 pictures	{illustrated/house-falls/heap_front_south_bricks}
+loop fallen_front_south_0 on false false part 0 moves	false
+loop fallen_front_south_0 on false false part 0 middle	(0000b042,00000b43)
+loop fallen_front_south_0 on false false part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_south_0 on false false part 0 piece foot	0000000000805d40
+loop fallen_front_south_0 on false false part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_south_0 on false false part 0 at 0000000000000000	illustrated/house-falls/heap_front_south_bricks
+loop fallen_front_south_0 on false false part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_south_bricks
+loop fallen_front_south_0 on false false part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_south_bricks
+loop fallen_front_south_0 on false false part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_south_bricks
+loop fallen_front_south_0 on false false part 0 at 3333333333135940	illustrated/house-falls/heap_front_south_bricks
+loop fallen_front_south_0 on false false part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_south_bricks
+loop fallen_front_south_0 on false false part 1 pictures	{illustrated/house-falls/heap_front_south_rest}
+loop fallen_front_south_0 on false false part 1 moves	false
+loop fallen_front_south_0 on false false part 1 middle	(0000b042,00000b43)
+loop fallen_front_south_0 on false false part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_south_0 on false false part 1 piece foot	0000000000805d40
+loop fallen_front_south_0 on false false part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_south_0 on false false part 1 at 0000000000000000	illustrated/house-falls/heap_front_south_rest
+loop fallen_front_south_0 on false false part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_south_rest
+loop fallen_front_south_0 on false false part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_south_rest
+loop fallen_front_south_0 on false false part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_south_rest
+loop fallen_front_south_0 on false false part 1 at 3333333333135940	illustrated/house-falls/heap_front_south_rest
+loop fallen_front_south_0 on false false part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_south_rest
+loop fallen_front_south_0 on false true shadow	illustrated/house-falls/heap_front_south_shadow
+loop fallen_front_south_0 on false true shadow_middle	(0000b242,0000f442)
+loop fallen_front_south_0 on false true lasts	9a9999999999a93f
+loop fallen_front_south_0 on false true pictures	{illustrated/house-falls/heap_front_south_bricks;illustrated/house-falls/heap_front_south_rest}
+loop fallen_front_south_0 on false true parts	2
+loop fallen_front_south_0 on false true part 0 pictures	{illustrated/house-falls/heap_front_south_bricks}
+loop fallen_front_south_0 on false true part 0 moves	false
+loop fallen_front_south_0 on false true part 0 middle	(0000b042,00000b43)
+loop fallen_front_south_0 on false true part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_south_0 on false true part 0 piece foot	0000000000805d40
+loop fallen_front_south_0 on false true part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_south_0 on false true part 0 at 0000000000000000	illustrated/house-falls/heap_front_south_bricks
+loop fallen_front_south_0 on false true part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_south_bricks
+loop fallen_front_south_0 on false true part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_south_bricks
+loop fallen_front_south_0 on false true part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_south_bricks
+loop fallen_front_south_0 on false true part 0 at 3333333333135940	illustrated/house-falls/heap_front_south_bricks
+loop fallen_front_south_0 on false true part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_south_bricks
+loop fallen_front_south_0 on false true part 1 pictures	{illustrated/house-falls/heap_front_south_rest}
+loop fallen_front_south_0 on false true part 1 moves	false
+loop fallen_front_south_0 on false true part 1 middle	(0000b042,00000b43)
+loop fallen_front_south_0 on false true part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_south_0 on false true part 1 piece foot	0000000000805d40
+loop fallen_front_south_0 on false true part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_south_0 on false true part 1 at 0000000000000000	illustrated/house-falls/heap_front_south_rest
+loop fallen_front_south_0 on false true part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_south_rest
+loop fallen_front_south_0 on false true part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_south_rest
+loop fallen_front_south_0 on false true part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_south_rest
+loop fallen_front_south_0 on false true part 1 at 3333333333135940	illustrated/house-falls/heap_front_south_rest
+loop fallen_front_south_0 on false true part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_south_rest
+loop fallen_front_south_0 half_extents true 0000000000006e40	(00002842,0000f042)
+loop fallen_front_south_0 half_extents true 0000000000007240	(00002842,00001043)
+loop fallen_front_south_0 half_extents true 0000000000205940	(00002842,00004942)
+loop fallen_front_south_0 on true false shadow	illustrated/house-falls/heap_front_west_shadow
+loop fallen_front_south_0 on true false shadow_middle	(00001443,00005c42)
+loop fallen_front_south_0 on true false lasts	9a9999999999a93f
+loop fallen_front_south_0 on true false pictures	{illustrated/house-falls/heap_front_west_bricks;illustrated/house-falls/heap_front_west_rest}
+loop fallen_front_south_0 on true false parts	2
+loop fallen_front_south_0 on true false part 0 pictures	{illustrated/house-falls/heap_front_west_bricks}
+loop fallen_front_south_0 on true false part 0 moves	false
+loop fallen_front_south_0 on true false part 0 middle	(00001243,00008e42)
+loop fallen_front_south_0 on true false part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_south_0 on true false part 0 piece foot	0000000000003840
+loop fallen_front_south_0 on true false part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_south_0 on true false part 0 at 0000000000000000	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_south_0 on true false part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_south_0 on true false part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_south_0 on true false part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_south_0 on true false part 0 at 3333333333135940	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_south_0 on true false part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_south_0 on true false part 1 pictures	{illustrated/house-falls/heap_front_west_rest}
+loop fallen_front_south_0 on true false part 1 moves	false
+loop fallen_front_south_0 on true false part 1 middle	(00001243,00008e42)
+loop fallen_front_south_0 on true false part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_south_0 on true false part 1 piece foot	0000000000003840
+loop fallen_front_south_0 on true false part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_south_0 on true false part 1 at 0000000000000000	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_south_0 on true false part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_south_0 on true false part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_south_0 on true false part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_south_0 on true false part 1 at 3333333333135940	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_south_0 on true false part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_south_0 on true true shadow	illustrated/house-falls/heap_front_west_shadow
+loop fallen_front_south_0 on true true shadow_middle	(00001443,00005c42)
+loop fallen_front_south_0 on true true lasts	9a9999999999a93f
+loop fallen_front_south_0 on true true pictures	{illustrated/house-falls/heap_front_west_bricks;illustrated/house-falls/heap_front_west_rest}
+loop fallen_front_south_0 on true true parts	2
+loop fallen_front_south_0 on true true part 0 pictures	{illustrated/house-falls/heap_front_west_bricks}
+loop fallen_front_south_0 on true true part 0 moves	false
+loop fallen_front_south_0 on true true part 0 middle	(00001243,00008e42)
+loop fallen_front_south_0 on true true part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_south_0 on true true part 0 piece foot	0000000000003840
+loop fallen_front_south_0 on true true part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_south_0 on true true part 0 at 0000000000000000	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_south_0 on true true part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_south_0 on true true part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_south_0 on true true part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_south_0 on true true part 0 at 3333333333135940	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_south_0 on true true part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_south_0 on true true part 1 pictures	{illustrated/house-falls/heap_front_west_rest}
+loop fallen_front_south_0 on true true part 1 moves	false
+loop fallen_front_south_0 on true true part 1 middle	(00001243,00008e42)
+loop fallen_front_south_0 on true true part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_south_0 on true true part 1 piece foot	0000000000003840
+loop fallen_front_south_0 on true true part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_south_0 on true true part 1 at 0000000000000000	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_south_0 on true true part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_south_0 on true true part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_south_0 on true true part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_south_0 on true true part 1 at 3333333333135940	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_south_0 on true true part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_west_0 icon	illustrated/house-falls/icon
+loop fallen_front_west_0 half_extents false 0000000000006e40	(00008042,0000f042)
+loop fallen_front_west_0 half_extents false 0000000000007240	(00008042,00001043)
+loop fallen_front_west_0 half_extents false 0000000000205940	(00008042,00004942)
+loop fallen_front_west_0 on false false shadow	illustrated/house-falls/heap_front_north_shadow
+loop fallen_front_west_0 on false false shadow_middle	(0000b442,0000f442)
+loop fallen_front_west_0 on false false lasts	9a9999999999a93f
+loop fallen_front_west_0 on false false pictures	{illustrated/house-falls/heap_front_north_bricks;illustrated/house-falls/heap_front_north_rest}
+loop fallen_front_west_0 on false false parts	2
+loop fallen_front_west_0 on false false part 0 pictures	{illustrated/house-falls/heap_front_north_bricks}
+loop fallen_front_west_0 on false false part 0 moves	false
+loop fallen_front_west_0 on false false part 0 middle	(0000b242,0000f842)
+loop fallen_front_west_0 on false false part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_west_0 on false false part 0 piece foot	0000000000805d40
+loop fallen_front_west_0 on false false part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_west_0 on false false part 0 at 0000000000000000	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_west_0 on false false part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_west_0 on false false part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_west_0 on false false part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_west_0 on false false part 0 at 3333333333135940	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_west_0 on false false part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_west_0 on false false part 1 pictures	{illustrated/house-falls/heap_front_north_rest}
+loop fallen_front_west_0 on false false part 1 moves	false
+loop fallen_front_west_0 on false false part 1 middle	(0000b242,0000f842)
+loop fallen_front_west_0 on false false part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_west_0 on false false part 1 piece foot	0000000000805d40
+loop fallen_front_west_0 on false false part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_west_0 on false false part 1 at 0000000000000000	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_west_0 on false false part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_west_0 on false false part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_west_0 on false false part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_west_0 on false false part 1 at 3333333333135940	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_west_0 on false false part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_west_0 on false true shadow	illustrated/house-falls/heap_front_north_shadow
+loop fallen_front_west_0 on false true shadow_middle	(0000b442,0000f442)
+loop fallen_front_west_0 on false true lasts	9a9999999999a93f
+loop fallen_front_west_0 on false true pictures	{illustrated/house-falls/heap_front_north_bricks;illustrated/house-falls/heap_front_north_rest}
+loop fallen_front_west_0 on false true parts	2
+loop fallen_front_west_0 on false true part 0 pictures	{illustrated/house-falls/heap_front_north_bricks}
+loop fallen_front_west_0 on false true part 0 moves	false
+loop fallen_front_west_0 on false true part 0 middle	(0000b242,0000f842)
+loop fallen_front_west_0 on false true part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_west_0 on false true part 0 piece foot	0000000000805d40
+loop fallen_front_west_0 on false true part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_west_0 on false true part 0 at 0000000000000000	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_west_0 on false true part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_west_0 on false true part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_west_0 on false true part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_west_0 on false true part 0 at 3333333333135940	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_west_0 on false true part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_west_0 on false true part 1 pictures	{illustrated/house-falls/heap_front_north_rest}
+loop fallen_front_west_0 on false true part 1 moves	false
+loop fallen_front_west_0 on false true part 1 middle	(0000b242,0000f842)
+loop fallen_front_west_0 on false true part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_west_0 on false true part 1 piece foot	0000000000805d40
+loop fallen_front_west_0 on false true part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_west_0 on false true part 1 at 0000000000000000	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_west_0 on false true part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_west_0 on false true part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_west_0 on false true part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_west_0 on false true part 1 at 3333333333135940	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_west_0 on false true part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_west_0 half_extents true 0000000000006e40	(00002842,0000f042)
+loop fallen_front_west_0 half_extents true 0000000000007240	(00002842,00001043)
+loop fallen_front_west_0 half_extents true 0000000000205940	(00002842,00004942)
+loop fallen_front_west_0 on true false shadow	illustrated/house-falls/heap_front_west_shadow
+loop fallen_front_west_0 on true false shadow_middle	(00001443,00005c42)
+loop fallen_front_west_0 on true false lasts	9a9999999999a93f
+loop fallen_front_west_0 on true false pictures	{illustrated/house-falls/heap_front_west_bricks;illustrated/house-falls/heap_front_west_rest}
+loop fallen_front_west_0 on true false parts	2
+loop fallen_front_west_0 on true false part 0 pictures	{illustrated/house-falls/heap_front_west_bricks}
+loop fallen_front_west_0 on true false part 0 moves	false
+loop fallen_front_west_0 on true false part 0 middle	(00001243,00008e42)
+loop fallen_front_west_0 on true false part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_west_0 on true false part 0 piece foot	0000000000003840
+loop fallen_front_west_0 on true false part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_west_0 on true false part 0 at 0000000000000000	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_west_0 on true false part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_west_0 on true false part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_west_0 on true false part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_west_0 on true false part 0 at 3333333333135940	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_west_0 on true false part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_west_0 on true false part 1 pictures	{illustrated/house-falls/heap_front_west_rest}
+loop fallen_front_west_0 on true false part 1 moves	false
+loop fallen_front_west_0 on true false part 1 middle	(00001243,00008e42)
+loop fallen_front_west_0 on true false part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_west_0 on true false part 1 piece foot	0000000000003840
+loop fallen_front_west_0 on true false part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_west_0 on true false part 1 at 0000000000000000	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_west_0 on true false part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_west_0 on true false part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_west_0 on true false part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_west_0 on true false part 1 at 3333333333135940	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_west_0 on true false part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_west_0 on true true shadow	illustrated/house-falls/heap_front_west_shadow
+loop fallen_front_west_0 on true true shadow_middle	(00001443,00005c42)
+loop fallen_front_west_0 on true true lasts	9a9999999999a93f
+loop fallen_front_west_0 on true true pictures	{illustrated/house-falls/heap_front_west_bricks;illustrated/house-falls/heap_front_west_rest}
+loop fallen_front_west_0 on true true parts	2
+loop fallen_front_west_0 on true true part 0 pictures	{illustrated/house-falls/heap_front_west_bricks}
+loop fallen_front_west_0 on true true part 0 moves	false
+loop fallen_front_west_0 on true true part 0 middle	(00001243,00008e42)
+loop fallen_front_west_0 on true true part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_west_0 on true true part 0 piece foot	0000000000003840
+loop fallen_front_west_0 on true true part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_west_0 on true true part 0 at 0000000000000000	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_west_0 on true true part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_west_0 on true true part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_west_0 on true true part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_west_0 on true true part 0 at 3333333333135940	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_west_0 on true true part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_west_bricks
+loop fallen_front_west_0 on true true part 1 pictures	{illustrated/house-falls/heap_front_west_rest}
+loop fallen_front_west_0 on true true part 1 moves	false
+loop fallen_front_west_0 on true true part 1 middle	(00001243,00008e42)
+loop fallen_front_west_0 on true true part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_west_0 on true true part 1 piece foot	0000000000003840
+loop fallen_front_west_0 on true true part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_west_0 on true true part 1 at 0000000000000000	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_west_0 on true true part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_west_0 on true true part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_west_0 on true true part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_west_0 on true true part 1 at 3333333333135940	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_west_0 on true true part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_west_rest
+loop fallen_front_east_0 icon	illustrated/house-falls/icon
+loop fallen_front_east_0 half_extents false 0000000000006e40	(00008042,0000f042)
+loop fallen_front_east_0 half_extents false 0000000000007240	(00008042,00001043)
+loop fallen_front_east_0 half_extents false 0000000000205940	(00008042,00004942)
+loop fallen_front_east_0 on false false shadow	illustrated/house-falls/heap_front_north_shadow
+loop fallen_front_east_0 on false false shadow_middle	(0000b442,0000f442)
+loop fallen_front_east_0 on false false lasts	9a9999999999a93f
+loop fallen_front_east_0 on false false pictures	{illustrated/house-falls/heap_front_north_bricks;illustrated/house-falls/heap_front_north_rest}
+loop fallen_front_east_0 on false false parts	2
+loop fallen_front_east_0 on false false part 0 pictures	{illustrated/house-falls/heap_front_north_bricks}
+loop fallen_front_east_0 on false false part 0 moves	false
+loop fallen_front_east_0 on false false part 0 middle	(0000b242,0000f842)
+loop fallen_front_east_0 on false false part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_east_0 on false false part 0 piece foot	0000000000805d40
+loop fallen_front_east_0 on false false part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_east_0 on false false part 0 at 0000000000000000	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_east_0 on false false part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_east_0 on false false part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_east_0 on false false part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_east_0 on false false part 0 at 3333333333135940	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_east_0 on false false part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_east_0 on false false part 1 pictures	{illustrated/house-falls/heap_front_north_rest}
+loop fallen_front_east_0 on false false part 1 moves	false
+loop fallen_front_east_0 on false false part 1 middle	(0000b242,0000f842)
+loop fallen_front_east_0 on false false part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_east_0 on false false part 1 piece foot	0000000000805d40
+loop fallen_front_east_0 on false false part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_east_0 on false false part 1 at 0000000000000000	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_east_0 on false false part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_east_0 on false false part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_east_0 on false false part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_east_0 on false false part 1 at 3333333333135940	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_east_0 on false false part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_east_0 on false true shadow	illustrated/house-falls/heap_front_north_shadow
+loop fallen_front_east_0 on false true shadow_middle	(0000b442,0000f442)
+loop fallen_front_east_0 on false true lasts	9a9999999999a93f
+loop fallen_front_east_0 on false true pictures	{illustrated/house-falls/heap_front_north_bricks;illustrated/house-falls/heap_front_north_rest}
+loop fallen_front_east_0 on false true parts	2
+loop fallen_front_east_0 on false true part 0 pictures	{illustrated/house-falls/heap_front_north_bricks}
+loop fallen_front_east_0 on false true part 0 moves	false
+loop fallen_front_east_0 on false true part 0 middle	(0000b242,0000f842)
+loop fallen_front_east_0 on false true part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_east_0 on false true part 0 piece foot	0000000000805d40
+loop fallen_front_east_0 on false true part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_east_0 on false true part 0 at 0000000000000000	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_east_0 on false true part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_east_0 on false true part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_east_0 on false true part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_east_0 on false true part 0 at 3333333333135940	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_east_0 on false true part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_north_bricks
+loop fallen_front_east_0 on false true part 1 pictures	{illustrated/house-falls/heap_front_north_rest}
+loop fallen_front_east_0 on false true part 1 moves	false
+loop fallen_front_east_0 on false true part 1 middle	(0000b242,0000f842)
+loop fallen_front_east_0 on false true part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_east_0 on false true part 1 piece foot	0000000000805d40
+loop fallen_front_east_0 on false true part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_east_0 on false true part 1 at 0000000000000000	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_east_0 on false true part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_east_0 on false true part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_east_0 on false true part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_east_0 on false true part 1 at 3333333333135940	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_east_0 on false true part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_north_rest
+loop fallen_front_east_0 half_extents true 0000000000006e40	(00002842,0000f042)
+loop fallen_front_east_0 half_extents true 0000000000007240	(00002842,00001043)
+loop fallen_front_east_0 half_extents true 0000000000205940	(00002842,00004942)
+loop fallen_front_east_0 on true false shadow	illustrated/house-falls/heap_front_east_shadow
+loop fallen_front_east_0 on true false shadow_middle	(00001d43,00005c42)
+loop fallen_front_east_0 on true false lasts	9a9999999999a93f
+loop fallen_front_east_0 on true false pictures	{illustrated/house-falls/heap_front_east_bricks;illustrated/house-falls/heap_front_east_rest}
+loop fallen_front_east_0 on true false parts	2
+loop fallen_front_east_0 on true false part 0 pictures	{illustrated/house-falls/heap_front_east_bricks}
+loop fallen_front_east_0 on true false part 0 moves	false
+loop fallen_front_east_0 on true false part 0 middle	(00001243,00008e42)
+loop fallen_front_east_0 on true false part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_east_0 on true false part 0 piece foot	0000000000003840
+loop fallen_front_east_0 on true false part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_east_0 on true false part 0 at 0000000000000000	illustrated/house-falls/heap_front_east_bricks
+loop fallen_front_east_0 on true false part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_east_bricks
+loop fallen_front_east_0 on true false part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_east_bricks
+loop fallen_front_east_0 on true false part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_east_bricks
+loop fallen_front_east_0 on true false part 0 at 3333333333135940	illustrated/house-falls/heap_front_east_bricks
+loop fallen_front_east_0 on true false part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_east_bricks
+loop fallen_front_east_0 on true false part 1 pictures	{illustrated/house-falls/heap_front_east_rest}
+loop fallen_front_east_0 on true false part 1 moves	false
+loop fallen_front_east_0 on true false part 1 middle	(00001243,00008e42)
+loop fallen_front_east_0 on true false part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_east_0 on true false part 1 piece foot	0000000000003840
+loop fallen_front_east_0 on true false part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_east_0 on true false part 1 at 0000000000000000	illustrated/house-falls/heap_front_east_rest
+loop fallen_front_east_0 on true false part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_east_rest
+loop fallen_front_east_0 on true false part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_east_rest
+loop fallen_front_east_0 on true false part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_east_rest
+loop fallen_front_east_0 on true false part 1 at 3333333333135940	illustrated/house-falls/heap_front_east_rest
+loop fallen_front_east_0 on true false part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_east_rest
+loop fallen_front_east_0 on true true shadow	illustrated/house-falls/heap_front_east_shadow
+loop fallen_front_east_0 on true true shadow_middle	(00001d43,00005c42)
+loop fallen_front_east_0 on true true lasts	9a9999999999a93f
+loop fallen_front_east_0 on true true pictures	{illustrated/house-falls/heap_front_east_bricks;illustrated/house-falls/heap_front_east_rest}
+loop fallen_front_east_0 on true true parts	2
+loop fallen_front_east_0 on true true part 0 pictures	{illustrated/house-falls/heap_front_east_bricks}
+loop fallen_front_east_0 on true true part 0 moves	false
+loop fallen_front_east_0 on true true part 0 middle	(00001243,00008e42)
+loop fallen_front_east_0 on true true part 0 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_east_0 on true true part 0 piece foot	0000000000003840
+loop fallen_front_east_0 on true true part 0 color	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+loop fallen_front_east_0 on true true part 0 at 0000000000000000	illustrated/house-falls/heap_front_east_bricks
+loop fallen_front_east_0 on true true part 0 at 9a9999999999a93f	illustrated/house-falls/heap_front_east_bricks
+loop fallen_front_east_0 on true true part 0 at 5839b4c876bef33f	illustrated/house-falls/heap_front_east_bricks
+loop fallen_front_east_0 on true true part 0 at 9a99999999991f40	illustrated/house-falls/heap_front_east_bricks
+loop fallen_front_east_0 on true true part 0 at 3333333333135940	illustrated/house-falls/heap_front_east_bricks
+loop fallen_front_east_0 on true true part 0 at 000000000000f0bf	illustrated/house-falls/heap_front_east_bricks
+loop fallen_front_east_0 on true true part 1 pictures	{illustrated/house-falls/heap_front_east_rest}
+loop fallen_front_east_0 on true true part 1 moves	false
+loop fallen_front_east_0 on true true part 1 middle	(00001243,00008e42)
+loop fallen_front_east_0 on true true part 1 piece parts	{[(00000000,00000000),(00000000,00000000)]}
+loop fallen_front_east_0 on true true part 1 piece foot	0000000000003840
+loop fallen_front_east_0 on true true part 1 color	<0000803f0000803f0000803f0000803f>
+loop fallen_front_east_0 on true true part 1 at 0000000000000000	illustrated/house-falls/heap_front_east_rest
+loop fallen_front_east_0 on true true part 1 at 9a9999999999a93f	illustrated/house-falls/heap_front_east_rest
+loop fallen_front_east_0 on true true part 1 at 5839b4c876bef33f	illustrated/house-falls/heap_front_east_rest
+loop fallen_front_east_0 on true true part 1 at 9a99999999991f40	illustrated/house-falls/heap_front_east_rest
+loop fallen_front_east_0 on true true part 1 at 3333333333135940	illustrated/house-falls/heap_front_east_rest
+loop fallen_front_east_0 on true true part 1 at 000000000000f0bf	illustrated/house-falls/heap_front_east_rest
+loop pictures_of NONE	{}
+loop pictures_of CAT	{}
+loop pictures_of MOUSE	{}
+loop pictures_of YELLER	{}
+loop pictures_of DOG_WALKER	{}
+loop pictures_of CAFE	{}
+loop pictures_of DELIVERY_VAN	{}
+loop pictures_of BUSKER	{}
+loop pictures_of ROADWORKS	{}
+loop pictures_of FIRE_ENGINE	{}
+loop pictures_of BURNING_BUILDING	{}
+loop pictures_of BURNT_SHELL	{}
+loop pictures_of LOOSE_DOG	{}
+loop pictures_of STALL	{}
+loop pictures_of LEAF_BLOWER	{}
+loop pictures_of BIRDS	{}
+loop pictures_of CYCLIST	{}
+loop pictures_of ICE_CREAM_VAN	{}
+loop pictures_of LORRY	{}
+loop pictures_of CHARGING_DOG	{}
+loop pictures_of CHATTING_MOTHER	{}
+loop pictures_of POLICE_CAR	{}
+loop pictures_of POSTER_CREW	{}
+loop pictures_of POSTER_CREW_SQUARE	{}
+loop pictures_of ROADBLOCK	{}
+loop pictures_of UNMARKED_VAN	{}
+loop pictures_of ROBBER	{}
+loop pictures_of RIOT_VAN	{}
+loop pictures_of ARMY_TRUCK	{}
+loop pictures_of BARRICADE	{}
+loop pictures_of PROTEST	{}
+loop pictures_of FIREFIGHT	{}
+loop pictures_of FALLEN_TREE	{}
+loop pictures_of CAR_ACCIDENT	{}
+loop pictures_of SKIP	{}
+loop pictures_of SCAFFOLDING	{}
+loop pictures_of BURST_MAIN	{200;illustrated/burst-water-main/across_hole;illustrated/burst-water-main/across_00;illustrated/burst-water-main/barrier_above;illustrated/burst-water-main/paved_up_47}
 loop drawn_as BURST_MAIN	burst_water_main
+loop pictures_of MOVING_VAN	{}
+loop pictures_of BURNT_OUT_CAR	{}
+loop pictures_of COLLAPSED_FRONTAGE	{8;illustrated/house-falls/heap_front_north_bricks;illustrated/house-falls/heap_front_north_rest;illustrated/house-falls/heap_front_south_bricks;illustrated/house-falls/heap_front_east_rest}
+loop drawn_as COLLAPSED_FRONTAGE	fallen_front_north_0
+loop pictures_of WORKS_FENCE	{illustrated/works-fence/across;illustrated/works-fence/up}
 loop drawn_as WORKS_FENCE	works_fence
+loop pictures_of CHECKPOINT_HUT	{}
+loop pictures_of CHECKPOINT_GATE	{}
+loop pictures_of IMPACT_CRATER	{}
+loop pictures_of MASKED_PURSUER	{}
+loop pictures_of STEAM	{}
+loop pictures_of LOUDSPEAKER_MAST	{}
+loop pictures_of NEIGHBOR	{}
+loop pictures_of DOOR_GUARD	{}
+loop pictures_of ROBBER_GIVING_CHASE	{}
+loop pictures_of VAN_GUARD_GIVING_CHASE	{}
+loop pictures_of POLICEMAN_GIVING_CHASE	{}
+loop pictures_of GUARDSMAN_GIVING_CHASE	{}
+loop pictures_of EXPLOSION	{}
+loop pictures_of CLOSING_ROADBLOCK	{}
+loop pictures_of LANE_CRATER	{}
+loop pictures_of SQUIRRELS	{}
+loop pictures_of SCHOOLCHILDREN	{}
+loop pictures_of STREET_CHASE	{}
+loop pictures_of FOOD_CART	{}
+loop pictures_of REPAIR_VAN	{}
+loop pictures_of RAT	{}
+fall constants	{0000000000004d40;house_falls}
+fall word 0	north
+fall 0 0 heap	fallen_front_north_0
+fall 0 0 says	{3;9;0;2;0}
+fall 0 0 middle	(33134b44,6666c142)
+fall 0 0 on false false illustrated/house-falls/heap_front_north_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 0 0 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 0 0 on false true illustrated/house-falls/heap_front_north_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 0 0 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 0 0 on true false illustrated/house-falls/heap_front_west_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 0 0 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 0 0 on true true illustrated/house-falls/heap_front_west_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 0 0 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 0 1 heap	fallen_front_north_1
+fall 0 1 says	{3;9;0;2;1}
+fall 0 1 middle	(33134b44,6666c142)
+fall 0 1 on false false illustrated/house-falls/heap_front_north_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 0 1 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 0 1 on false true illustrated/house-falls/heap_front_north_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 0 1 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 0 1 on true false illustrated/house-falls/heap_front_west_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 0 1 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 0 1 on true true illustrated/house-falls/heap_front_west_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 0 1 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 0 2 heap	fallen_front_north_2
+fall 0 2 says	{3;9;0;2;2}
+fall 0 2 middle	(33134b44,6666c142)
+fall 0 2 on false false illustrated/house-falls/heap_front_north_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 0 2 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 0 2 on false true illustrated/house-falls/heap_front_north_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 0 2 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 0 2 on true false illustrated/house-falls/heap_front_west_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 0 2 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 0 2 on true true illustrated/house-falls/heap_front_west_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 0 2 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 0 3 heap	fallen_front_north_3
+fall 0 3 says	{3;9;0;2;3}
+fall 0 3 middle	(33134b44,6666c142)
+fall 0 3 on false false illustrated/house-falls/heap_front_north_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 0 3 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 0 3 on false true illustrated/house-falls/heap_front_north_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 0 3 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 0 3 on true false illustrated/house-falls/heap_front_west_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 0 3 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 0 3 on true true illustrated/house-falls/heap_front_west_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 0 3 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 0 4 heap	fallen_front_north_4
+fall 0 4 says	{3;9;0;2;4}
+fall 0 4 middle	(33134b44,6666c142)
+fall 0 4 on false false illustrated/house-falls/heap_front_north_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 0 4 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 0 4 on false true illustrated/house-falls/heap_front_north_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 0 4 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 0 4 on true false illustrated/house-falls/heap_front_west_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 0 4 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 0 4 on true true illustrated/house-falls/heap_front_west_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 0 4 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 0 5 heap	fallen_front_north_5
+fall 0 5 says	{3;9;0;2;5}
+fall 0 5 middle	(33134b44,6666c142)
+fall 0 5 on false false illustrated/house-falls/heap_front_north_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 0 5 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 0 5 on false true illustrated/house-falls/heap_front_north_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 0 5 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 0 5 on true false illustrated/house-falls/heap_front_west_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 0 5 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 0 5 on true true illustrated/house-falls/heap_front_west_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 0 5 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall word 1	south
+fall 1 0 heap	fallen_front_south_0
+fall 1 0 says	{3;9;1;2;0}
+fall 1 0 middle	(33134b44,6666c142)
+fall 1 0 on false false illustrated/house-falls/heap_front_south_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 1 0 on false false illustrated/house-falls/heap_front_south_rest	<0000803f0000803f0000803f0000803f>
+fall 1 0 on false true illustrated/house-falls/heap_front_south_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 1 0 on false true illustrated/house-falls/heap_front_south_rest	<0000803f0000803f0000803f0000803f>
+fall 1 0 on true false illustrated/house-falls/heap_front_west_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 1 0 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 1 0 on true true illustrated/house-falls/heap_front_west_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 1 0 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 1 1 heap	fallen_front_south_1
+fall 1 1 says	{3;9;1;2;1}
+fall 1 1 middle	(33134b44,6666c142)
+fall 1 1 on false false illustrated/house-falls/heap_front_south_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 1 1 on false false illustrated/house-falls/heap_front_south_rest	<0000803f0000803f0000803f0000803f>
+fall 1 1 on false true illustrated/house-falls/heap_front_south_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 1 1 on false true illustrated/house-falls/heap_front_south_rest	<0000803f0000803f0000803f0000803f>
+fall 1 1 on true false illustrated/house-falls/heap_front_west_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 1 1 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 1 1 on true true illustrated/house-falls/heap_front_west_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 1 1 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 1 2 heap	fallen_front_south_2
+fall 1 2 says	{3;9;1;2;2}
+fall 1 2 middle	(33134b44,6666c142)
+fall 1 2 on false false illustrated/house-falls/heap_front_south_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 1 2 on false false illustrated/house-falls/heap_front_south_rest	<0000803f0000803f0000803f0000803f>
+fall 1 2 on false true illustrated/house-falls/heap_front_south_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 1 2 on false true illustrated/house-falls/heap_front_south_rest	<0000803f0000803f0000803f0000803f>
+fall 1 2 on true false illustrated/house-falls/heap_front_west_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 1 2 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 1 2 on true true illustrated/house-falls/heap_front_west_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 1 2 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 1 3 heap	fallen_front_south_3
+fall 1 3 says	{3;9;1;2;3}
+fall 1 3 middle	(33134b44,6666c142)
+fall 1 3 on false false illustrated/house-falls/heap_front_south_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 1 3 on false false illustrated/house-falls/heap_front_south_rest	<0000803f0000803f0000803f0000803f>
+fall 1 3 on false true illustrated/house-falls/heap_front_south_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 1 3 on false true illustrated/house-falls/heap_front_south_rest	<0000803f0000803f0000803f0000803f>
+fall 1 3 on true false illustrated/house-falls/heap_front_west_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 1 3 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 1 3 on true true illustrated/house-falls/heap_front_west_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 1 3 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 1 4 heap	fallen_front_south_4
+fall 1 4 says	{3;9;1;2;4}
+fall 1 4 middle	(33134b44,6666c142)
+fall 1 4 on false false illustrated/house-falls/heap_front_south_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 1 4 on false false illustrated/house-falls/heap_front_south_rest	<0000803f0000803f0000803f0000803f>
+fall 1 4 on false true illustrated/house-falls/heap_front_south_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 1 4 on false true illustrated/house-falls/heap_front_south_rest	<0000803f0000803f0000803f0000803f>
+fall 1 4 on true false illustrated/house-falls/heap_front_west_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 1 4 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 1 4 on true true illustrated/house-falls/heap_front_west_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 1 4 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 1 5 heap	fallen_front_south_5
+fall 1 5 says	{3;9;1;2;5}
+fall 1 5 middle	(33134b44,6666c142)
+fall 1 5 on false false illustrated/house-falls/heap_front_south_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 1 5 on false false illustrated/house-falls/heap_front_south_rest	<0000803f0000803f0000803f0000803f>
+fall 1 5 on false true illustrated/house-falls/heap_front_south_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 1 5 on false true illustrated/house-falls/heap_front_south_rest	<0000803f0000803f0000803f0000803f>
+fall 1 5 on true false illustrated/house-falls/heap_front_west_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 1 5 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 1 5 on true true illustrated/house-falls/heap_front_west_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 1 5 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall word 2	west
+fall 2 0 heap	fallen_front_west_0
+fall 2 0 says	{3;9;2;2;0}
+fall 2 0 middle	(33134b44,6666c142)
+fall 2 0 on false false illustrated/house-falls/heap_front_north_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 2 0 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 2 0 on false true illustrated/house-falls/heap_front_north_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 2 0 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 2 0 on true false illustrated/house-falls/heap_front_west_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 2 0 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 2 0 on true true illustrated/house-falls/heap_front_west_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 2 0 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 2 1 heap	fallen_front_west_1
+fall 2 1 says	{3;9;2;2;1}
+fall 2 1 middle	(33134b44,6666c142)
+fall 2 1 on false false illustrated/house-falls/heap_front_north_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 2 1 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 2 1 on false true illustrated/house-falls/heap_front_north_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 2 1 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 2 1 on true false illustrated/house-falls/heap_front_west_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 2 1 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 2 1 on true true illustrated/house-falls/heap_front_west_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 2 1 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 2 2 heap	fallen_front_west_2
+fall 2 2 says	{3;9;2;2;2}
+fall 2 2 middle	(33134b44,6666c142)
+fall 2 2 on false false illustrated/house-falls/heap_front_north_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 2 2 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 2 2 on false true illustrated/house-falls/heap_front_north_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 2 2 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 2 2 on true false illustrated/house-falls/heap_front_west_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 2 2 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 2 2 on true true illustrated/house-falls/heap_front_west_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 2 2 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 2 3 heap	fallen_front_west_3
+fall 2 3 says	{3;9;2;2;3}
+fall 2 3 middle	(33134b44,6666c142)
+fall 2 3 on false false illustrated/house-falls/heap_front_north_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 2 3 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 2 3 on false true illustrated/house-falls/heap_front_north_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 2 3 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 2 3 on true false illustrated/house-falls/heap_front_west_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 2 3 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 2 3 on true true illustrated/house-falls/heap_front_west_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 2 3 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 2 4 heap	fallen_front_west_4
+fall 2 4 says	{3;9;2;2;4}
+fall 2 4 middle	(33134b44,6666c142)
+fall 2 4 on false false illustrated/house-falls/heap_front_north_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 2 4 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 2 4 on false true illustrated/house-falls/heap_front_north_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 2 4 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 2 4 on true false illustrated/house-falls/heap_front_west_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 2 4 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 2 4 on true true illustrated/house-falls/heap_front_west_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 2 4 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 2 5 heap	fallen_front_west_5
+fall 2 5 says	{3;9;2;2;5}
+fall 2 5 middle	(33134b44,6666c142)
+fall 2 5 on false false illustrated/house-falls/heap_front_north_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 2 5 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 2 5 on false true illustrated/house-falls/heap_front_north_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 2 5 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 2 5 on true false illustrated/house-falls/heap_front_west_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 2 5 on true false illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall 2 5 on true true illustrated/house-falls/heap_front_west_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 2 5 on true true illustrated/house-falls/heap_front_west_rest	<0000803f0000803f0000803f0000803f>
+fall word 3	east
+fall 3 0 heap	fallen_front_east_0
+fall 3 0 says	{3;9;3;2;0}
+fall 3 0 middle	(33134b44,6666c142)
+fall 3 0 on false false illustrated/house-falls/heap_front_north_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 3 0 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 3 0 on false true illustrated/house-falls/heap_front_north_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 3 0 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 3 0 on true false illustrated/house-falls/heap_front_east_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 3 0 on true false illustrated/house-falls/heap_front_east_rest	<0000803f0000803f0000803f0000803f>
+fall 3 0 on true true illustrated/house-falls/heap_front_east_bricks	<b1b0303f8b8a0a3fb9b8b83e0000803f>
+fall 3 0 on true true illustrated/house-falls/heap_front_east_rest	<0000803f0000803f0000803f0000803f>
+fall 3 1 heap	fallen_front_east_1
+fall 3 1 says	{3;9;3;2;1}
+fall 3 1 middle	(33134b44,6666c142)
+fall 3 1 on false false illustrated/house-falls/heap_front_north_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 3 1 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 3 1 on false true illustrated/house-falls/heap_front_north_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 3 1 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 3 1 on true false illustrated/house-falls/heap_front_east_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 3 1 on true false illustrated/house-falls/heap_front_east_rest	<0000803f0000803f0000803f0000803f>
+fall 3 1 on true true illustrated/house-falls/heap_front_east_bricks	<a4a3233fe9e8e83ed5d4d43e0000803f>
+fall 3 1 on true true illustrated/house-falls/heap_front_east_rest	<0000803f0000803f0000803f0000803f>
+fall 3 2 heap	fallen_front_east_2
+fall 3 2 says	{3;9;3;2;2}
+fall 3 2 middle	(33134b44,6666c142)
+fall 3 2 on false false illustrated/house-falls/heap_front_north_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 3 2 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 3 2 on false true illustrated/house-falls/heap_front_north_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 3 2 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 3 2 on true false illustrated/house-falls/heap_front_east_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 3 2 on true false illustrated/house-falls/heap_front_east_rest	<0000803f0000803f0000803f0000803f>
+fall 3 2 on true true illustrated/house-falls/heap_front_east_bricks	<8483033fe3e2e23ebfbebe3e0000803f>
+fall 3 2 on true true illustrated/house-falls/heap_front_east_rest	<0000803f0000803f0000803f0000803f>
+fall 3 3 heap	fallen_front_east_3
+fall 3 3 says	{3;9;3;2;3}
+fall 3 3 middle	(33134b44,6666c142)
+fall 3 3 on false false illustrated/house-falls/heap_front_north_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 3 3 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 3 3 on false true illustrated/house-falls/heap_front_north_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 3 3 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 3 3 on true false illustrated/house-falls/heap_front_east_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 3 3 on true false illustrated/house-falls/heap_front_east_rest	<0000803f0000803f0000803f0000803f>
+fall 3 3 on true true illustrated/house-falls/heap_front_east_bricks	<9b9a1a3ff5f4f43ea1a0a03e0000803f>
+fall 3 3 on true true illustrated/house-falls/heap_front_east_rest	<0000803f0000803f0000803f0000803f>
+fall 3 4 heap	fallen_front_east_4
+fall 3 4 says	{3;9;3;2;4}
+fall 3 4 middle	(33134b44,6666c142)
+fall 3 4 on false false illustrated/house-falls/heap_front_north_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 3 4 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 3 4 on false true illustrated/house-falls/heap_front_north_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 3 4 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 3 4 on true false illustrated/house-falls/heap_front_east_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 3 4 on true false illustrated/house-falls/heap_front_east_rest	<0000803f0000803f0000803f0000803f>
+fall 3 4 on true true illustrated/house-falls/heap_front_east_bricks	<9b9a1a3fd5d4d43eabaaaa3e0000803f>
+fall 3 4 on true true illustrated/house-falls/heap_front_east_rest	<0000803f0000803f0000803f0000803f>
+fall 3 5 heap	fallen_front_east_5
+fall 3 5 says	{3;9;3;2;5}
+fall 3 5 middle	(33134b44,6666c142)
+fall 3 5 on false false illustrated/house-falls/heap_front_north_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 3 5 on false false illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 3 5 on false true illustrated/house-falls/heap_front_north_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 3 5 on false true illustrated/house-falls/heap_front_north_rest	<0000803f0000803f0000803f0000803f>
+fall 3 5 on true false illustrated/house-falls/heap_front_east_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 3 5 on true false illustrated/house-falls/heap_front_east_rest	<0000803f0000803f0000803f0000803f>
+fall 3 5 on true true illustrated/house-falls/heap_front_east_bricks	<9493133ff9f8f83ed1d0d03e0000803f>
+fall 3 5 on true true illustrated/house-falls/heap_front_east_rest	<0000803f0000803f0000803f0000803f>
+fall ground [(0000c842,00002042),(0000c843,00007043)] false	[(00003443,00002042),(00007043,00007043)]
+fall ground [(0000c842,00002042),(0000c843,00007043)] true	[(0000c842,0000f042),(0000c843,0000a042)]
+fall ground [(cdcccc3d,3333333f),(cd4c1643,9a199043)] false	[(3333a042,3333333f),(30331bc1,9a199043)]
+fall ground [(cdcccc3d,3333333f),(cd4c1643,9a199043)] true	[(cdcccc3d,6666a142),(cd4c1643,34330043)]
+fall ground [(6666fac1,cdccfc40),(33138044,33138044)] false	[(cdcc4242,cdccfc40),(66265844,33138044)]
+fall ground [(6666fac1,cdccfc40),(33138044,33138044)] true	[(6666fac1,cdccaf42),(33138044,66265844)]
 barrier constants	{13;9a9999999999a93f;{00000000008046c0;0000000000000840};(00007c42,0000d0c1);0000000000002c40;000000000000f03f;666666666666e63f;barrier_kit}
 barrier force_on 0	0
 barrier force_on 1	0

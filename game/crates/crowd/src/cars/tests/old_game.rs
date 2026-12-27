@@ -394,7 +394,12 @@ fn holds_to(name: &str) -> Result<(), String> {
     let lattice = Rc::new(map.lattice().clone());
     let catalogue = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
     let boom = catalogue.by_id("checkpoint_gate").expect("a boom");
-    let mut keeper = Keeper::new(&map, boom, Curbs::new(&map, kit.curb_grounds()));
+    let mut keeper = Keeper::new(
+        &map,
+        boom,
+        Curbs::new(&map, kit.curb_grounds()),
+        Box::new(kit.places_of_cars()),
+    );
     let mut huts = Huts::new(map.lattice());
     let (mut moves, mut lights) = (Moves::default(), TrafficSignals::new(&map));
     let (past_her, ways, turns) = (

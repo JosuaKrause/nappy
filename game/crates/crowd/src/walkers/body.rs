@@ -1635,6 +1635,11 @@ impl CrowdBody for Body {
             .be_told_of_the_junction(is_free_but_for_people, is_red);
         self.core.now.has_its_turn = self.kind.has_its_turn();
     }
+    fn has_stood_its_time_already(&mut self) {
+        self.kind.has_stood_its_time_already(&self.core);
+        self.core.now.has_its_turn = self.kind.has_its_turn();
+        self.core.now.has_stood = self.kind.has_stood();
+    }
 
     fn make_way_for(&mut self, streets: &mut Streets<'_>, her: Vec2, going: Vec2) {
         self.kind.make_way_for(&mut self.core, streets, her, going);
