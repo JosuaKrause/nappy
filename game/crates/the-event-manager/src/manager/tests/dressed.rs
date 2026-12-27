@@ -111,3 +111,20 @@ pub(super) fn a_car_that_drives(event: &mut FakeLiveEvent) {
     event.now.solid = Some((the_cars_ground(), Vec2::ZERO));
     event.now.solid_box = Some(Rect::default());
 }
+
+/// It stands in this hut's line.
+pub(super) fn waits_at_a_hut(event: &mut FakeLiveEvent) {
+    event.in_the_line_of = Some(facts::GateId(3));
+}
+
+/// It ends the day where she stands, and pushes whoever it meets.
+pub(super) fn pushes_and_ends_nothing(event: &mut FakeLiveEvent) {
+    pushes_east(event);
+    a_hut(event);
+}
+
+/// What it draws is a square round its place, wherever it goes.
+pub(super) fn draws_a_square(event: &mut FakeLiveEvent) {
+    let at = event.now.place - Vec2::new(8.0, 8.0);
+    event.now.drawn = Rect::at(at, Vec2::new(16.0, 16.0));
+}

@@ -6,6 +6,7 @@ mod dressed;
 mod pasted;
 mod shown;
 mod solids;
+mod stepped;
 mod summoned;
 
 use super::{AroundTheEvents, EventManager, StreamsBy};
@@ -88,6 +89,10 @@ struct Street {
     fronts: FakeFronts,
     draw: FakeDawn,
     camera: Option<CameraAt>,
+    /// Who else owns warnings, and the lines at the huts.
+    resistance: FakeSender,
+    huts: FakeCrowd,
+    sends_on_her_way: bool,
 }
 
 impl Street {
@@ -152,6 +157,9 @@ impl Street {
             fronts: FakeFronts::default(),
             draw: FakeDawn::default(),
             camera: None,
+            resistance: FakeSender::default(),
+            huts: FakeCrowd::default(),
+            sends_on_her_way: true,
         }
     }
 
@@ -191,9 +199,10 @@ impl Street {
 
     fn step(&mut self, delta: f64) {
         let mut sender = std::mem::take(&mut self.sender);
-        let mut resistance = FakeSender::default();
+        let mut resistance = std::mem::take(&mut self.resistance);
         self.with(|manager, around| manager.step(delta, &mut sender, &mut resistance, around));
         self.sender = sender;
+        self.resistance = resistance;
     }
 
     fn with<R>(
@@ -204,7 +213,7 @@ impl Street {
         let clock = FakeClock::default();
         let (mut judge, mut book) = (FakePlaces::default(), FakePlaces::default());
         let mut reach = FakeReach::default();
-        let (mut crowd, mut huts) = (FakeCrowd::default(), FakeCrowd::default());
+        let mut crowd = FakeCrowd::default();
         let on_the_street = HerOnTheStreet {
             ground: self.her.ground,
             going: Vec2::ZERO,
@@ -215,7 +224,7 @@ impl Street {
             lets_her_out: &mut PutsHer(self.her.clone()),
             her: &mut self.her,
             she_is_here: &self.she_is_here,
-            sends_on_her_way: &true,
+            sends_on_her_way: &self.sends_on_her_way,
             on_the_street: &on_the_street,
             baby: &BabyNow::awake(),
             rows: &self.rows,
@@ -250,7 +259,7 @@ impl Street {
             reach: &mut reach,
             fronts_do: &mut Vec::new(),
             passers_by: &mut crowd,
-            huts: &mut huts,
+            huts: &mut self.huts,
             orders: &mut self.orders,
             trace: &mut self.trace,
         };

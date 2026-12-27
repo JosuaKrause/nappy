@@ -157,3 +157,16 @@ fn a_figure_that_ends_the_day_harms_nobody_and_its_ground_is_given_back_with_the
 fn is_taken(street: &Street) -> bool {
     !street.ground.obstructed_tiles().is_empty()
 }
+
+/// The opening shot runs behind the title, where she is not in the city.
+#[test]
+fn the_shot_goes_on_with_nobody_in_the_city() {
+    let (mut street, way) = a_shot_from(1200.0);
+    let sight = sight(&street);
+    street.lay("dog_walker", Vec2::new(1200.0 + sight + 160.0, 48.0));
+    begin(&mut street, &way);
+    street.she_is_here = false;
+    street.camera.as_mut().expect("it runs").now = 0.11;
+    street.step(0.1);
+    assert_eq!(figures(&street).len(), 1);
+}

@@ -179,6 +179,8 @@ pub struct FakeSender {
     /// What it says the first day's route will send.
     pub will_send: Vec<EventPlan>,
     pub days_begun: u32,
+    /// The parts of a step it was asked for, in the order they were asked.
+    pub calls: Vec<&'static str>,
 }
 
 impl MayGoOn for FakeSender {
@@ -205,12 +207,23 @@ impl OwnsWarnings for FakeSender {
 impl SendsToHer for FakeSender {
     fn draw_what_comes_near(&mut self, _around: &mut AroundHer<'_>) {
         self.steps += 1;
+        self.calls.push("draw");
     }
-    fn site_what_is_on_her_way(&mut self, _delta: f64, _around: &mut AroundHer<'_>) {}
-    fn place_what_is_owed(&mut self, _delta: f64, _around: &mut AroundHer<'_>) {}
-    fn watch_what_sets_off(&mut self, _around: &mut AroundHer<'_>) {}
-    fn let_the_officers_out(&mut self, _around: &mut AroundHer<'_>) {}
-    fn watch_the_encounters(&mut self, _delta: f64, _around: &mut AroundHer<'_>) {}
+    fn site_what_is_on_her_way(&mut self, _delta: f64, _around: &mut AroundHer<'_>) {
+        self.calls.push("site");
+    }
+    fn place_what_is_owed(&mut self, _delta: f64, _around: &mut AroundHer<'_>) {
+        self.calls.push("place");
+    }
+    fn watch_what_sets_off(&mut self, _around: &mut AroundHer<'_>) {
+        self.calls.push("sets off");
+    }
+    fn let_the_officers_out(&mut self, _around: &mut AroundHer<'_>) {
+        self.calls.push("officers");
+    }
+    fn watch_the_encounters(&mut self, _delta: f64, _around: &mut AroundHer<'_>) {
+        self.calls.push("encounters");
+    }
     fn caught_by(&mut self, event: EventId, _around: &mut AroundHer<'_>) {
         self.caught_by.push(event);
     }

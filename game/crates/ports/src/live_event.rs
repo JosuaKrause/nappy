@@ -336,8 +336,17 @@ impl LiveEvent for FakeLiveEvent {
         self.landed.ever += points;
         self.landed.lately += points;
     }
-    fn charge_ends(&mut self, how: ChargeEnd, _told: &mut Vec<Told>) {
+    fn charge_ends(&mut self, how: ChargeEnd, told: &mut Vec<Told>) {
         self.ended.push(how);
+        let row = self.now.row.id();
+        told.push(match how {
+            ChargeEnd::Caught => Told::PursuitCaught(row),
+            ChargeEnd::CutShort => Told::PursuitCutShort(row),
+            ChargeEnd::Outlasted => Told::PursuitEnded {
+                row,
+                shaken_off: false,
+            },
+        });
     }
     fn leaves_behind(&mut self) -> Option<Rc<EventDef>> {
         self.leaves.take()
