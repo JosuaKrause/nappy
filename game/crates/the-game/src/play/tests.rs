@@ -178,7 +178,7 @@ fn the_city_of_a_seed_is_the_one_the_old_game_made() {
     let made = Rc::new(Made::of(&table()).expect("the table is read"));
     let config = words::run_config("");
     let mut trace = RunTrace::new();
-    let city = City::of_a_seed(4242, &config, &made, &mut trace);
+    let city = City::of_a_seed(4242, &config, &made, &mut trace).expect("a city");
     assert!(trace.take().iter().all(|note| note.kind != "fault"));
     let places = [
         "",
@@ -568,7 +568,73 @@ fn nothing_of_yesterday_stays() {
     for at in [lights, garbage, changed] {
         put(&mut run, at);
         put(&mut fresh, at);
+        // Which rooms are lit is looked for a few times a second, and both have to look at this place.
+        run.seconds += 1.0;
+        fresh.seconds += 1.0;
         let (here, there) = (still(&mut run), still(&mut fresh));
         assert!(here == there, "{at:?}: {} and {}", here.len(), there.len());
     }
+}
+
+/// A house that lost a wall yesterday is whole today; which one fell is handed to the houses, and only that one is open.
+#[test]
+fn a_house_is_open_on_the_day_its_wall_fell_and_whole_on_the_next() {
+    use ports::Fronts;
+    let mut play = play("");
+    let mut falls = play.city.houses.falls(play.city.now());
+    let streets = play.city.map.street_segments();
+    let across = streets.iter().filter(|street| street.is_horizontal());
+    let offered = across.flat_map(|street| falls.on(street.key(), 0));
+    let of_a_front = |fall: &rows::WallFall| fall.side() == rows::wall_fall::Wall::South;
+    let fall = offered
+        .into_iter()
+        .find(of_a_front)
+        .expect("a front above some street can fall");
+    let lot = play.city.map.grid().rect_of(fall.lot_of_the_house());
+    put(&mut play, Vec2::new(lot.center().x(), lot.end().y() + 40.0));
+    let whole = still(&mut play);
+
+    falls.let_fall(fall);
+    let mut trace = RunTrace::new();
+    play.city.show_the_fallen(&falls, &play.run, &mut trace);
+    let open = still(&mut play);
+    let list = picture(&mut play, 1.0);
+    let torn = names(&play, &list, "illustrated/house-falls/");
+    assert!(!torn.is_empty() && open != whole);
+
+    let made = Rc::clone(&play.made);
+    let (config, run) = (&play.config, &mut play.run);
+    let her = play.day.her.now().place;
+    play.day = Day::dawn(&mut play.city, run, config, &made, Some(her), &mut trace);
+    let list = picture(&mut play, 1.0);
+    assert!(names(&play, &list, "illustrated/house-falls/").is_empty());
+}
+
+/// A scene whose file has a house in a word nobody knows is no city. The page stops and says so.
+#[test]
+fn a_scene_with_a_house_nobody_can_put_up_is_refused() {
+    let made = Made::of(&table()).expect("the table is read");
+    let config = words::run_config("");
+    let listed = |condition: &str| {
+        let text = format!(
+            r#"{{"district": "residential", "variant": 1, "height": 6, "condition": "{condition}"}}"#
+        );
+        base::Json::parse(&text).expect("a record")
+    };
+    let of_a_scene = |condition: &str| {
+        let mut draft = City::laid(4242, &config, &made, &mut RunTrace::new());
+        let lot = draft.laid().building_lots()[0];
+        draft.lay_a_scene(facts::AuthoredScene {
+            window: base::CellRect::at(Cell::ZERO, draft.laid().size_in_tiles()),
+            stretch: Some(facts::Stretch {
+                buildings: vec![(lot, listed(condition))],
+                ..facts::Stretch::default()
+            }),
+            ..facts::AuthoredScene::default()
+        });
+        City::on(draft.finish(), &made)
+    };
+    assert!(of_a_scene("burnt").is_ok());
+    let why = of_a_scene("lived_on").err().expect("no such condition");
+    assert!(why.contains("a condition"), "{why}");
 }

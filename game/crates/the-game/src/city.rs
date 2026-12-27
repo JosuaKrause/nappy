@@ -5,11 +5,12 @@ use atlas_and_ground::Ground;
 use base::{Cell, Random, RunTrace, StreetLattice};
 use city_dressing::{Dressing, WindowDeals};
 use facts::{
-    CityDraft, CityMap, CityNow, LessonWalk, RouteTree, Today, TrafficSignals, TutorialRoute,
+    CityDraft, CityMap, CityNow, FallPlaces, LessonWalk, RouteTree, RunState, Today,
+    TrafficSignals, TutorialRoute,
 };
 use houses::Houses;
 use paint::Overhangs;
-use ports::CityChecks;
+use ports::{CityChecks, FrontOrder};
 use routes::LaidWalks;
 use rows::RunConfig;
 use rows::day_spec::TutorialWalk;
@@ -54,15 +55,30 @@ impl CityChecks for Checks {
 }
 
 impl City {
-    /// The city of `seed`. The street trees and the crossings' lamps come last, since they are laid off the lessons' walks,
-    /// which need the city's ground.
-    pub fn of_a_seed(seed: i64, config: &RunConfig, made: &Made, trace: &mut RunTrace) -> Self {
+    /// The city of `seed`.
+    pub fn of_a_seed(
+        seed: i64,
+        config: &RunConfig,
+        made: &Made,
+        trace: &mut RunTrace,
+    ) -> Result<Self, String> {
+        Self::on(Self::laid(seed, config, made, trace).finish(), made)
+    }
+
+    /// Everything the seed says, for whoever lays more over it. The street trees and the crossings' lamps come last, since
+    /// they are laid off the lessons' walks, which need the city's ground.
+    pub(crate) fn laid(
+        seed: i64,
+        config: &RunConfig,
+        made: &Made,
+        trace: &mut RunTrace,
+    ) -> CityDraft {
         let lattice = StreetLattice::new(config.city_sizes(), Some(config.ground_rule()));
         let mut draft = city_making::generate(seed, &lattice, &Checks, trace);
         let walks = LaidWalks::on(draft.so_far());
         let fixtures = city_dressing::fixtures_for(draft.so_far(), &walks, &made.sizes);
         draft.lay_fixtures(fixtures);
-        Self::on(draft.finish(), made)
+        draft
     }
 
     /// A city the old game made, from the file it wrote of it: what a made one is held to.
@@ -73,15 +89,17 @@ impl City {
         let lattice = StreetLattice::new(config.city_sizes(), Some(config.ground_rule()));
         let map = CityMap::of_a_file(value, &lattice, config.ground_rule())
             .map_err(|not| format!("the city: {} {}", not.at, not.why))?;
-        Ok(Self::on(map, made))
+        Self::on(map, made)
     }
 
-    /// Everything that stands on a finished map.
-    pub fn on(map: CityMap, made: &Made) -> Self {
+    /// Everything that stands on a finished map. Only the file of an authored scene can say of its houses what cannot be put
+    /// up, and what is wrong with it is then the answer.
+    pub fn on(map: CityMap, made: &Made) -> Result<Self, String> {
         let map = Rc::new(map);
         let mut windows = WindowDeals::new();
         let whole = Rc::new(map.whole_city());
-        let houses = Houses::put_up(&map, &whole, Rc::clone(&made.sizes), &mut windows);
+        let houses = Houses::put_up(&map, &whole, Rc::clone(&made.sizes), &mut windows)
+            .map_err(|why| format!("the houses of the scene: {}", why.join("; ")))?;
         let has_ground = |tile: Cell| !map.is_void(tile);
         let shades = HousesShade::of(
             &houses.lots_in_the_light(),
@@ -97,7 +115,7 @@ impl City {
             map: &map,
             today: &today,
         });
-        Self {
+        Ok(Self {
             things: StreetThings::new(&map, &signals, &made.sizes, &made.pictures),
             overhangs: Overhangs {
                 areas: made.edge.overhangs(&edge, &made.pictures),
@@ -112,7 +130,20 @@ impl City {
             ground,
             edge,
             map,
-        }
+        })
+    }
+
+    /// Every house is whole again, and then those without a wall that lost one today. Each dawn shows them so, once what shuts
+    /// its streets has let walls fall, on a day that has none too: yesterday's houses are open until then.
+    pub(crate) fn show_the_fallen(
+        &mut self,
+        falls: &FallPlaces,
+        run: &RunState,
+        trace: &mut RunTrace,
+    ) {
+        let lost = falls.fallen().iter().copied().map(FrontOrder::LoseAWall);
+        let orders: Vec<FrontOrder> = [FrontOrder::StandWhole].into_iter().chain(lost).collect();
+        self.houses.carry_out(&orders, &self.map, run, trace);
     }
 
     pub fn now(&self) -> CityNow<'_> {

@@ -4,7 +4,7 @@ use crate::made::FOUNTAIN;
 use crate::{City, Made};
 use atlas_and_ground::Ground;
 use base::{BlockPurpose, RunTrace, Vec2};
-use facts::{DawnWishes, DayStreets, DayWalk, FireStreets, RegionPlan, RunState};
+use facts::{DawnWishes, DayStreets, DayWalk, FallPlaces, FireStreets, RegionPlan, RunState};
 use her::{Baby, Her, HerMakeup};
 use ports::{Dressing, Fronts, HerFigure, HerOrder, LessonRoutes, TakesOrders};
 use routes::{LaidWalks, routes_for_day};
@@ -90,6 +90,9 @@ impl Day {
         city.things
             .lay(&city.map, city.dressing.laid(), &made.pictures);
         city.signals.restart_cycle();
+        // The seals are who asks the houses which walls can fall and lets some of them fall. They come with step 3, so none does.
+        let falls = FallPlaces::default();
+        city.show_the_fallen(&falls, run, trace);
 
         // Before a day that walks a lesson she has come down to the sidewalk and looks the way it goes.
         let mut begins = city.map.stepping_out_position();
