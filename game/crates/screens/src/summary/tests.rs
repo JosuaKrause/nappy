@@ -1,5 +1,5 @@
 use super::*;
-use crate::text::tests::{drawn, pictures_of, texts_of};
+use crate::text::tests::{drawn, line_of, lines_of, middle_of, pictures_of, texts_of};
 use ports::Pointer;
 use rows::texts;
 
@@ -129,4 +129,76 @@ fn a_loss_lets_more_of_the_world_through_and_its_sentence_stands_where_the_scree
     let reason = texts_of(&before);
     assert_eq!(reason.len(), 1);
     assert_eq!(reason[0], texts_of(&list)[1]);
+}
+
+/// A loss's heading is a lighter red inside a black outline, over a world still to be seen; an ending's is the red
+/// alone. The sentence has its outline only while it stands on the world itself.
+#[test]
+fn each_line_of_the_summary_has_its_own_color_and_only_a_loss_outlines_its_heading() {
+    let whole = |tells_of_a_loss| Summary {
+        heading: "GAME OVER".into(),
+        tells_of_a_loss,
+        ..model()
+    };
+    for (is_loss, color, edge) in [
+        (true, palette::GAME_OVER_ON_GREY, Some((2.5, 1.0))),
+        (false, palette::GAME_OVER, None),
+    ] {
+        let lines = lines_of(&shown(whole(is_loss)).1);
+        let heading = line_of(&lines, "GAME OVER");
+        assert_eq!((heading.color, heading.edge), (color, edge));
+        assert_eq!(heading.size, 88.0);
+        for (words, size, color) in [
+            ("The title", 40.0, TITLE),
+            ("A note.", 22.0, NOTE),
+            ("Prose.", 17.0, BODY),
+            ("day 3 of 14", 17.0, BODY),
+            ("A brief.", 26.0, palette::CHALK_DONE),
+        ] {
+            let line = line_of(&lines, words);
+            assert_eq!((line.size, line.color), (size, color), "{words}");
+            assert_eq!(line.edge, None, "{words}");
+            assert!((middle_of(line) - 640.0).abs() <= 1.0, "{words}");
+        }
+    }
+    let before = drawn(|paper, list| SummaryScreen::draw_the_reason(&whole(true), paper, list));
+    let reason = lines_of(&before);
+    assert_eq!(reason[0].color, TITLE);
+    assert_eq!(reason[0].edge, Some((2.0, 1.0)));
+}
+
+/// The two buttons share the pause's rules: a finger's own emulated click presses nothing, a second finger does
+/// not carry on from under the hold, and the restart comes as the disc fills, on a phone held upright too.
+#[test]
+fn the_summarys_restart_is_held_by_one_finger_and_nothing_else_goes_on_meanwhile() {
+    for is_turned in [false, true] {
+        let fit = ScreenFit {
+            is_turned,
+            has_touch: true,
+            ..FLAT
+        };
+        let (mut summary, list) = shown(model());
+        let restart = pictures_of(&list)
+            .into_iter()
+            .find(|one| one.0 == "ui/restart")
+            .expect("a restart")
+            .1;
+        let at = if is_turned {
+            Vec2::new(720.0 - restart.y(), restart.x())
+        } else {
+            restart
+        };
+        summary.input(&ScreenInput::Down(Pointer::Mouse, at), fit);
+        assert_eq!(summary.step(1.0), None, "the click a finger sends");
+        summary.input(&ScreenInput::Down(Pointer::Finger(1), at), fit);
+        assert_eq!(summary.step(0.5), None);
+        let elsewhere = Vec2::new(20.0, 20.0);
+        summary.input(&ScreenInput::Down(Pointer::Finger(2), elsewhere), fit);
+        assert_eq!(summary.step(0.02), None);
+        assert_eq!(summary.step(0.02), None, "the second finger did not go on");
+        assert_eq!(summary.step(0.46), Some(Pressed::Restart), "{is_turned}");
+        summary.input(&ScreenInput::Up(Pointer::Finger(1), at), fit);
+        assert_eq!(summary.step(0.02), None);
+        assert_eq!(summary.step(0.02), None, "nor does the release");
+    }
 }

@@ -1,5 +1,5 @@
 use super::*;
-use crate::text::tests::{drawn, pictures_of, texts_of};
+use crate::text::tests::{drawn, line_of, lines_of, middle_of, pictures_of, texts_of};
 
 const FLAT: ScreenFit = ScreenFit {
     window: screen::DESIGN_SIZE,
@@ -264,4 +264,161 @@ fn the_click_a_touch_device_sends_with_a_finger_presses_nothing() {
     give(&mut title, click, touch);
     assert_eq!(title.step(0.02), None);
     assert_eq!(title.step(0.02), None);
+}
+
+fn everything(opens: TitleOpens) -> Vec<paint::Drawn> {
+    let title = open(opens);
+    drawn(|paper, list| title.draw(paper, list))
+}
+
+#[test]
+fn the_name_the_premise_and_the_controls_stand_in_the_middle_of_the_upper_half() {
+    let shown = everything(TitleOpens::default());
+    // Two scrims cover the whole city, one a half.
+    let scrims: Vec<Rect> = shown
+        .iter()
+        .filter_map(|one| match &one.what {
+            Shape::Filled(on) if one.tint == SCRIM => Some(*on),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        scrims,
+        [
+            Rect::new(0.0, 0.0, 1280.0, 360.0),
+            Rect::new(0.0, 360.0, 1280.0, 360.0)
+        ]
+    );
+    let lines = lines_of(&shown);
+    let first_of = |words: &str| {
+        let first = words.split('\n').next().expect("a line");
+        line_of(&lines, first)
+    };
+    let name = first_of(texts::TITLE_NAME);
+    let premise = first_of(texts::TITLE_PREMISE);
+    let body = first_of(texts::TITLE_BODY);
+    assert_eq!((name.size, name.color), (64.0, palette::TITLE_TEXT));
+    assert_eq!(name.edge, Some((2.0, 1.0)));
+    assert_eq!(
+        (premise.size, premise.color, premise.edge),
+        (18.0, PREMISE, None)
+    );
+    assert_eq!((body.size, body.color, body.edge), (32.0, BODY, None));
+    for line in [name, premise, body] {
+        assert!((middle_of(line) - 640.0).abs() <= 1.0, "{}", line.words);
+    }
+    assert!(name.at.y() < premise.at.y() && premise.at.y() < body.at.y());
+    assert!(body.at.y() < 360.0);
+    let top = name.at.y() - crate::text::ascent(64.0);
+    let last = texts::TITLE_BODY.split('\n').count();
+    let foot = body.at.y() - crate::text::ascent(32.0) + block_height(last, 32.0);
+    assert!(top > 0.0);
+    assert!((top - (360.0 - foot)).abs() <= 40.0, "{top} {foot}");
+}
+
+#[test]
+fn each_button_has_its_own_word_under_it_and_the_joysticks_their_side() {
+    let lines = lines_of(&everything(TitleOpens::default()));
+    let under: Vec<&crate::text::tests::Line> = lines
+        .iter()
+        .filter(|line| line.size == 15.0 && line.color == BODY)
+        .collect();
+    let near = |x: f64| -> String {
+        let mine = under
+            .iter()
+            .filter(|line| (middle_of(line) - x).abs() <= 1.0);
+        let words: Vec<&str> = mine.map(|line| line.words.as_str()).collect();
+        words.join(" ")
+    };
+    assert_eq!(near(240.0), texts::TITLE_CAPTION_JOYSTICK);
+    assert_eq!(near(640.0), texts::TITLE_CAPTION_TAP);
+    assert_eq!(near(1040.0), texts::TITLE_CAPTION_JOYSTICK);
+    assert!(under.iter().all(|line| line.at.y() > 480.0 + 46.0));
+    for (letter, x) in [
+        (texts::TITLE_LETTER_LEFT, 240.0),
+        (texts::TITLE_LETTER_RIGHT, 1040.0),
+    ] {
+        let line = line_of(&lines, letter);
+        assert_eq!(line.color, palette::BUTTON_SYMBOL);
+        assert!(line.at.x() > x && line.at.x() < x + 46.0, "{letter}");
+        assert!(
+            line.at.y() > 480.0 && line.at.y() < 480.0 + 46.0,
+            "{letter}"
+        );
+    }
+}
+
+#[test]
+fn the_hint_and_the_mode_stand_at_the_foot() {
+    let again = TitleOpens {
+        again: true,
+        ..TitleOpens::default()
+    };
+    for (opens, words) in [
+        (TitleOpens::default(), texts::TITLE_HINT_BEGIN),
+        (again, texts::TITLE_HINT_AGAIN),
+    ] {
+        let lines = lines_of(&everything(opens));
+        let hint = line_of(&lines, words);
+        assert_eq!((hint.size, hint.color), (13.0, HINT));
+        assert_eq!(hint.at.y(), 596.0 + crate::text::ascent(13.0));
+        assert!((middle_of(hint) - 640.0).abs() <= 1.0);
+    }
+    // A run brought back shows no box, and no name of a mode it was not told.
+    let lines = lines_of(&everything(TitleOpens::default()));
+    let named = [
+        texts::TITLE_HARD_MODE,
+        texts::TITLE_MODE_NORMAL,
+        texts::TITLE_MODE_HARD,
+    ];
+    assert!(
+        !lines
+            .iter()
+            .any(|line| named.contains(&line.words.as_str()))
+    );
+    let decided = TitleOpens {
+        mode_decided: true,
+        ..TitleOpens::default()
+    };
+    let lines = lines_of(&everything(decided));
+    let mode = line_of(&lines, texts::TITLE_MODE_NORMAL);
+    assert_eq!((mode.size, mode.color), (22.0, PREMISE));
+    assert_eq!(mode.at.y(), 643.0 + crate::text::ascent(22.0));
+    let new_game = TitleOpens {
+        new_game: true,
+        ..TitleOpens::default()
+    };
+    let lines = lines_of(&everything(new_game));
+    let words = line_of(&lines, texts::TITLE_HARD_MODE);
+    assert_eq!(words.color, PREMISE);
+    assert!(words.at.y() > 640.0 && words.at.y() < 720.0);
+}
+
+/// A thumb does not land on a small box to the pixel: a press a little past it still counts.
+#[test]
+fn hard_mode_catches_a_press_past_its_box_and_no_further() {
+    let new_game = TitleOpens {
+        new_game: true,
+        ..TitleOpens::default()
+    };
+    let shown = everything(new_game);
+    let plate = shown
+        .iter()
+        .find_map(|one| match &one.what {
+            Shape::Outline(points) if one.tint == palette::BUTTON_FILL && points[0].y() > 600.0 => {
+                Some(points)
+            }
+            _ => None,
+        })
+        .expect("the box's plate");
+    let least = plate.iter().map(|at| at.x()).fold(f64::INFINITY, f64::min);
+    // The box stands a margin of 6 px in from the left of what it is drawn on, which reaches 28 px past that.
+    let checked_at = |x: f64| {
+        let mut title = open(new_game);
+        let press = ScreenInput::Down(Pointer::Mouse, Vec2::new(x, 658.0));
+        give(&mut title, press, FLAT);
+        title.is_checked()
+    };
+    assert!(checked_at(least - 6.0 - 27.0));
+    assert!(!checked_at(least - 6.0 - 29.0));
 }

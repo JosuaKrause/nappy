@@ -1,5 +1,5 @@
 use super::*;
-use crate::text::tests::{drawn, pictures_of, texts_of};
+use crate::text::tests::{drawn, line_of, lines_of, middle_of, pictures_of, texts_of};
 
 const FLAT: ScreenFit = ScreenFit {
     window: screen::DESIGN_SIZE,
@@ -125,4 +125,62 @@ fn it_says_where_the_run_stands_and_how_to_run_and_covers_a_screen_under_it() {
             Shape::Filled(Rect::at(Vec2::ZERO, screen::DESIGN_SIZE))
         );
     }
+}
+
+/// A phone held upright: the box is turned a quarter, so what lies at (x, y) of it lies at (720 - y, x) of the
+/// window, and that is where the finger is told to be.
+#[test]
+fn the_restart_is_reached_on_a_phone_held_upright() {
+    let upright = ScreenFit {
+        window: screen::ROTATED_SIZE,
+        is_turned: true,
+        has_touch: true,
+    };
+    let (mut pause, _, restart) = open(false);
+    let presented = Vec2::new(720.0 - restart.y(), restart.x());
+    pause.input(&ScreenInput::Down(Pointer::Finger(1), presented), upright);
+    assert_eq!(pause.step(1.0), Some(Pressed::Restart));
+}
+
+#[test]
+fn the_pause_stands_in_the_middle_from_the_run_down_to_its_two_buttons_with_their_words_under_them()
+{
+    let (mut pause, go_on, restart) = open(false);
+    let shown = drawn(|paper, list| pause.draw(paper, list));
+    let lines = lines_of(&shown);
+    let lesson = texts::WALKING_LESSON_PAUSE.replacen("%s", run_phrase(false), 1);
+    let first = lesson.split(',').next().expect("a start");
+    let body = lines.iter().position(|line| line.words.starts_with(first));
+    let body = body.expect("the lesson");
+    let (standing, title) = (
+        line_of(&lines, "day 3"),
+        line_of(&lines, texts::PAUSE_TITLE),
+    );
+    for (line, size, color) in [
+        (standing, 26.0, STANDING),
+        (title, 36.0, TITLE),
+        (&lines[body], 32.0, BODY),
+    ] {
+        assert_eq!((line.size, line.color), (size, color), "{}", line.words);
+        assert_eq!(line.edge, None, "{}", line.words);
+        assert!((middle_of(line) - 640.0).abs() <= 1.0, "{}", line.words);
+    }
+    assert!(standing.at.y() < title.at.y() && title.at.y() < lines[body].at.y());
+    // The column is in the middle of the screen: what lies over it and under the buttons' words is the same.
+    let over = standing.at.y() - crate::text::ascent(26.0);
+    let caption = line_of(&lines, texts::BUTTON_CONTINUE);
+    let under =
+        720.0 - (caption.at.y() - crate::text::ascent(13.0) + crate::text::line_height(13.0));
+    assert!((over - under).abs() <= 1.0, "{over} {under}");
+    for (word, disc) in [
+        (texts::BUTTON_CONTINUE, go_on),
+        (texts::BUTTON_HOLD_TO_RESTART, restart),
+    ] {
+        let line = line_of(&lines, word);
+        assert_eq!((line.size, line.color), (13.0, BODY));
+        assert!((middle_of(line) - disc.x()).abs() <= 1.0, "{word}");
+        assert!(line.at.y() > disc.y() + 46.0, "{word}");
+    }
+    assert!(go_on.x() < restart.x());
+    assert_eq!(go_on.y(), restart.y());
 }
