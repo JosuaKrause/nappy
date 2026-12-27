@@ -79,6 +79,8 @@ pub struct Camera {
     drawn: [Vec2; 2],
     travel: f64,
     grew: f64,
+    /// The margin of a noted place that was handed in, `None` where the camera worked its own out.
+    margin_given: Option<f64>,
 }
 
 impl Camera {
@@ -99,6 +101,7 @@ impl Camera {
             drawn: [place, place],
             travel: 0.0,
             grew: 0.0,
+            margin_given: None,
         }
     }
 
@@ -175,6 +178,15 @@ impl Camera {
         let travel = self.noted.distance_to(place);
         self.grew = maxf(travel - self.travel, 0.0);
         (self.travel, self.noted) = (travel, place);
+        self.margin_given = None;
+    }
+
+    /// Notes `place` and `margin` as they are handed in, in place of following her and of [`Camera::note`]. The camera is
+    /// left at rest over the place, without a lead, so the end of the step draws the picture there.
+    pub fn note_at(&mut self, place: Vec2, margin: f64) {
+        (self.wants, self.eased) = (place, place);
+        (self.offset, self.shaken_by) = (Vec2::ZERO, Vec2::ZERO);
+        (self.noted, self.margin_given) = (place, Some(margin));
     }
 
     /// The end of a step of `delta` seconds: it eases once more, and that is the place the picture is drawn toward.
@@ -230,7 +242,8 @@ impl Camera {
 
     /// How far the drawn picture can stand off [`Camera::place`] on each side, in px.
     pub fn margin(&self) -> f64 {
-        (self.travel + self.grew * GROWTH_WEIGHT) * TRAVEL_FACTOR + MARGIN_FLOOR
+        let own = (self.travel + self.grew * GROWTH_WEIGHT) * TRAVEL_FACTOR + MARGIN_FLOOR;
+        self.margin_given.unwrap_or(own)
     }
 
     /// Eases onto `point` from where the picture is; the lead ends there.
@@ -270,6 +283,7 @@ impl Camera {
         self.noted = self.middle();
         self.drawn = [self.noted, self.noted];
         (self.travel, self.grew) = (0.0, 0.0);
+        self.margin_given = None;
     }
 
     fn rest_on(&mut self, place: Vec2) {

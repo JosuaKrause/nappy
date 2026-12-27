@@ -237,8 +237,8 @@ frame-figures	CrowdExcitement	is_startled	calls	1	src/dev/debug_layers.gd:228	po
 frame-figures	CrowdExcitement	jolt_radii	calls	1	src/dev/debug_layers.gd:229	ports::ExcitementSources::sources_at
 screens	CrowdExcitement	set_her_at	calls	1	src/ui/excitement_halo.gd:253
 frame-figures	CrowdExcitement	wall_grid	calls	1	src/dev/debug_layers.gd:233	ports::ExcitementSources::sources_at
-day-flow	HeldGround	covers	calls	1	src/day/opening_shot.gd:262
-day-flow	HeldGround	new	makes	1	src/day/opening_shot.gd:283	the-game::HeldGround
+day-flow	HeldGround	covers	calls	1	src/day/opening_shot.gd:262	ports::HeldGround::covers
+day-flow	HeldGround	new	makes	1	src/day/opening_shot.gd:283	ports::HeldGround
 an-event	LaneMover	STEER_SPEED	reads	2	src/events/simulation/behaviours/event_bump.gd:70	base::crowd_numbers::STEER_SPEED
 figures	LaneMover	heading	calls	5	src/crowd/car_look.gd:166	ports::CrowdSeen::heading
 frame-figures	LaneMover	heading	calls	1	src/dev/debug_layers.gd:460	ports::CrowdSeen::heading
@@ -261,8 +261,8 @@ figures	LaneRun	offset	calls	1	src/crowd/pan_timetable.gd:161	facts::LaneRun::of
 figures	LaneRun	point	calls	4	src/crowd/pan_timetable.gd:164	facts::LaneRun::point
 an-event	LongTurn	BACK	reads	1	src/events/simulation/behaviours/trailing_back.gd:45	base::crowd_numbers::BACK
 an-event	LongTurn	is_for	calls	2	src/events/simulation/behaviours/event_car_driving.gd:166	base::crowd_numbers::is_for
-an-event	LongTurn	new	makes	1	src/events/simulation/way_on.gd:503	the-game::LongTurn
-an-event	LongTurn	points	calls	1	src/events/simulation/way_on.gd:526
+an-event	LongTurn	new	makes	1	src/events/simulation/way_on.gd:503	ports::Turns::turn_into_an_arm
+an-event	LongTurn	points	calls	1	src/events/simulation/way_on.gd:526	ports::Turns::places_of_a_long_turn
 day-flow	StrollerFocus	new	makes	1	src/day/world_simulation.gd:83	the-game::StrollerFocus
 an-event	WalkerDoorHold	admit	calls	1	src/events/simulation/behaviours/event_door_queue.gd:79	ports::HutLines::admit
 an-event	WalkerDoorHold	in_front_of	calls	1	src/events/simulation/behaviours/event_door_queue.gd:111	ports::HutLines::in_front_of
@@ -313,7 +313,7 @@ screens	InteriorScene	distant_flash_wait	calls	2	src/ui/flash_rhythm.gd:53	rows:
 
 ## event-looks
 picture-tables	BoomLook	new	makes	1	src/events/simulation/views/event_looks.gd:71	the-game::BoomLook
-the-event-manager	BuildingFire	middle	calls	1	src/events/simulation/event_spawner.gd:461
+the-event-manager	BuildingFire	middle	calls	1	src/events/simulation/event_spawner.gd:461	ports::middle_of_the_fire
 the-event-manager	BuildingFire	new	makes	1	src/events/simulation/event_spawner.gd:461
 picture-tables	ChargingDogLook	new	makes	1	src/events/simulation/views/event_looks.gd:37	the-game::ChargingDogLook
 picture-tables	CheckpointLook	new	makes	1	src/events/simulation/views/event_looks.gd:69	the-game::CheckpointLook

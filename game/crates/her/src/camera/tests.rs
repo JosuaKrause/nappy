@@ -522,3 +522,22 @@ fn a_shake_cut_off_by_a_hut_leaves_no_trace() {
     }
     assert!(shaken.place().distance_to(not.place()) < 0.001);
 }
+
+#[test]
+fn noted_where_a_recording_had_it_the_picture_is_there_and_drawn_there() {
+    let mut camera = camera();
+    let at = walk(&mut camera, HOME, EAST, 30);
+    let there = Vec2::new(1040.0, 790.0);
+    camera.note_at(there, 9.25);
+    camera.end_the_step(STEP);
+    assert_eq!((camera.place(), camera.margin()), (there, 9.25));
+    assert_eq!(camera.drawn_from(1.0), there);
+    let view = camera.view(None);
+    assert_eq!((view.picture.center(), view.margin), (there, 9.25));
+    // Once it follows her again it works its margin out itself.
+    step(&mut camera, &going(at, EAST));
+    assert_ne!(camera.margin(), 9.25);
+    camera.note_at(there, 9.25);
+    camera.put_down(HOME);
+    assert_eq!(camera.margin(), 6.5);
+}
