@@ -6,9 +6,9 @@
 #   game/recordings/dawn-phases/ask.sh FOLDER      # the large one, into FOLDER, which has to be empty or not there
 #
 # The dawns are the dawn recorder's (game/recordings/dawn): what each is given is read from its files. The small set is the
-# six that stand in crates/facts, the large one those and seven more of three other seeds. Everything is asked twice, and written down only when both
-# answers are the same. The checksums of the large set go to large.sha256 beside this script. Then the tests are held to it,
-# in game/, DAWN_ANSWERS naming the recorder's large set:
+# six that stand in crates/facts, the large one those and seven more of three other seeds. Everything is asked twice, and
+# written down only when both answers are the same. The checksums of the large set go to large.sha256 beside this script.
+# Then the tests are held to it, in game/, DAWN_ANSWERS naming the recorder's large set:
 #
 #   DAWN_ANSWERS=DAWNS OLD_GAME_ANSWERS=FOLDER cargo test --release -p dawn-phases old_game
 #
