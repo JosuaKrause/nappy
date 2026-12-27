@@ -15,6 +15,6 @@ pub mod save;
 
 pub use counter::{Counted, VisitCounter};
 pub use gate::{Gate, Outbox};
-pub use keeper::{GameSave, Walk, key_of, name_of_the_old_file};
+pub use keeper::{GameSave, key_of, name_of_the_old_file};
 pub use resume::{TakenUp, take_up};
-pub use save::{FORMAT_VERSION, Resumed, file_text, read, usable_checkpoint};
+pub use save::{FORMAT_VERSION, Resumed, Walk, file_text, read};

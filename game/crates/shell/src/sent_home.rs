@@ -14,6 +14,8 @@ pub struct SentHome {
     lines: Vec<String>,
     pictures: Vec<String>,
     left_out: usize,
+    /// Whether the page's counter had loaded when this picture was asked for.
+    pub(crate) counter_is_there: bool,
     pub(crate) start: StartTimes,
 }
 
@@ -39,6 +41,9 @@ impl SentHome {
 impl Page for SentHome {
     fn count(&mut self, name: &str) {
         self.counts.push(name.to_owned());
+    }
+    fn has_the_counter(&self) -> bool {
+        self.counter_is_there
     }
     fn log(&mut self, line: &str) {
         if self.lines.len() < MOST_LINES {

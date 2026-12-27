@@ -265,6 +265,7 @@ impl Page {
         let fit = self.fit();
         let settled = self.store.take_settled();
         let window = self.window.clone();
+        self.sent_home.counter_is_there = counter_of(&window).is_ok();
         let mut lent = Lent {
             turn: &turn,
             now: &now,
@@ -499,15 +500,24 @@ fn download(document: &Document, name: &str, address: &str) -> Result<(), JsValu
     Ok(())
 }
 
-/// One count for GoatCounter. A page that has not loaded its script counts nothing: `index.html` loads none, and putting it
-/// there comes with the part that owns what is counted, `saves-and-counts`.
+/// The page's counter and its function, `Err` while its script has not loaded or where the browser blocks it.
+/// `index.html` loads none: the new game's page counts nothing before it takes the old one's place.
+fn counter_of(window: &Window) -> Result<(JsValue, js_sys::Function), JsValue> {
+    let counter = Reflect::get(window, &"goatcounter".into())?;
+    let call = Reflect::get(&counter, &"count".into())?.dyn_into()?;
+    Ok((counter, call))
+}
+
+/// One count for GoatCounter: an event under its name, which counts every time it is sent. The site keeps sessions for
+/// the page's visit, and `no_session` takes the event out of them (docs/TELEMETRY.md, "The page counts visits").
 fn count(window: &Window, name: &str) {
     let counted = || -> Result<(), JsValue> {
-        let counter = Reflect::get(window, &"goatcounter".into())?;
-        let call: js_sys::Function = Reflect::get(&counter, &"count".into())?.dyn_into()?;
+        let (counter, call) = counter_of(window)?;
         let what = js_sys::Object::new();
         Reflect::set(&what, &"path".into(), &name.into())?;
+        Reflect::set(&what, &"title".into(), &name.into())?;
         Reflect::set(&what, &"event".into(), &true.into())?;
+        Reflect::set(&what, &"no_session".into(), &true.into())?;
         call.call1(&counter, &what)?;
         Ok(())
     };
