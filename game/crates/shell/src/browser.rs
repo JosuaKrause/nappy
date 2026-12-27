@@ -64,6 +64,8 @@ struct Page {
     old_files: OldFiles,
     sent_home: SentHome,
     loading: Loading,
+    /// What the game has to say itself.
+    says_itself: Option<String>,
     figures: Figures,
     /// The file of the start's seconds, its name and what is in it, while the page shows their line.
     start_file: Option<(String, String)>,
@@ -190,6 +192,7 @@ fn begin(
         old_files: OldFiles::default(),
         sent_home,
         loading: Loading::default(),
+        says_itself: None,
         figures,
         start_file: None,
         input: Vec::new(),
@@ -261,6 +264,7 @@ impl Page {
         let _ = Surface::is_ready(&mut self.card);
         let fit = self.fit();
         let settled = self.store.take_settled();
+        let window = self.window.clone();
         let mut lent = Lent {
             turn: &turn,
             now: &now,
@@ -275,6 +279,8 @@ impl Page {
             old_files: &mut self.old_files,
             page: &mut self.sent_home,
             loading: &mut self.loading,
+            says: &mut self.says_itself,
+            clock: &|| clock(&window),
             figures: &mut self.figures,
             surface: &mut self.card,
         };
@@ -288,7 +294,8 @@ impl Page {
         self.fetch_and_let_go(now);
         let is_missing = self.sheets.missing() > 0;
         let missing = || is_missing.then(|| MISSING_SENTENCE.to_owned());
-        self.say(self.loading.sentence().or_else(missing));
+        let itself = || self.says_itself.clone();
+        self.say(self.loading.sentence().or_else(itself).or_else(missing));
         self.figures.reach("first_picture", from);
         let work = self.now() - from;
         self.figures.picture(now, &turn, work, self.sheets.now());

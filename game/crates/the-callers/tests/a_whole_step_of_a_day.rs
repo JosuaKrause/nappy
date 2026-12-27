@@ -115,6 +115,23 @@ pub trait Boxes: EventsAtHand + ExcitementSources + SolidThings {
     fn keep_her(&mut self, her: &HerNow);
 }
 
+/// `ParkCordon._walk_out()` and `ParkLeaver.walk()`: whoever got up is a step further, in the value they are drawn from,
+/// turned with the old hold.
+fn walk_out(seen: &mut ParkPersonSeen, to: Vec2) {
+    seen.place_before = seen.place;
+    seen.place = to;
+    let covered = seen.place_before.distance_to(to);
+    if covered > 0.01 {
+        let went = (to - seen.place_before).normalized();
+        let shown = eight_direction::nearest(seen.facing);
+        seen.facing = eight_direction::way(eight_direction::update(shown, went, 0.0));
+        seen.clock += covered;
+        seen.doing = "walks";
+    } else {
+        seen.doing = "stands";
+    }
+}
+
 /// `resistance`.
 pub struct Resistance {
     contact: Option<(u32, Vec2, Option<EventId>)>,
