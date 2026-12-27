@@ -36,8 +36,14 @@ pub(crate) fn color_for(net: f64) -> Color {
     }
 }
 
+/// What a rim no longer picked goes away toward.
 const DARK: HaloNow = HaloNow {
     color: palette::HALO_WEAK,
+    strength: 0.0,
+};
+/// What a new rim starts from: it comes up from white into its color while its strength fades in.
+const FRESH: HaloNow = HaloNow {
+    color: Color::WHITE,
     strength: 0.0,
 };
 
@@ -78,25 +84,24 @@ impl ExcitementHalo {
         }
         sort::sort_custom(&mut ranked, |a, b| a.0 > b.0);
         ranked.truncate(MOST_SOURCES);
-        // Who is no more gives its rim back at once; who is not picked fades.
-        self.held
-            .retain(|(source, _)| alive.iter().any(|(of, _)| of == source));
+        let is_picked = |source: &SourceId| ranked.iter().any(|(_, picked, _)| picked == source);
+        // Who is no more gives its rim back at once, and so does one that had faded out before this picture and is not
+        // picked again, before any pick without a rim is served.
+        self.held.retain(|(source, glow)| {
+            alive.iter().any(|(of, _)| of == source) && (is_picked(source) || glow.strength > 0.0)
+        });
         for (source, glow) in &mut self.held {
-            if !ranked.iter().any(|(_, picked, _)| picked == source) {
+            if !is_picked(source) {
                 glow.ease_toward(DARK, delta);
             }
         }
-        // A rim that has faded out is given back before any pick without one is served.
-        self.held.retain(|(source, glow)| {
-            glow.strength > 0.0 || ranked.iter().any(|(_, picked, _)| picked == source)
-        });
         for &(_, source, number) in &ranked {
             let at = self.held.iter().position(|(of, _)| *of == source);
             let at = match at {
                 Some(at) => at,
                 None if self.held.len() >= RIM_BUDGET => continue,
                 None => {
-                    self.held.push((source, DARK));
+                    self.held.push((source, FRESH));
                     self.held.len() - 1
                 }
             };
@@ -106,12 +111,7 @@ impl ExcitementHalo {
                 color: color_for(net),
                 strength: strength_for(net),
             };
-            let glow = &mut self.held[at].1;
-            // A new rim takes its color at once and fades its strength in.
-            if glow.strength == 0.0 {
-                glow.color = wanted.color;
-            }
-            glow.ease_toward(wanted, delta);
+            self.held[at].1.ease_toward(wanted, delta);
         }
     }
 }

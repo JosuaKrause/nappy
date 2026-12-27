@@ -862,6 +862,8 @@ func _ask_the_rules() -> void:
 	_ask_the_save_timeline()
 	_ask_the_sentences()
 	_ask_the_rims()
+	_ask_the_rim_ways()
+	_ask_the_picks()
 
 
 func _ask_the_hint_words() -> void:
@@ -1064,3 +1066,74 @@ func _ask_the_rims() -> void:
 		var strength: float = (load("res://src/ui/excitement_halo.gd") as GDScript).call(&"_magnitude_for", net)
 		var color: Color = (load("res://src/ui/excitement_halo.gd") as GDScript).call(&"_colour_for", net)
 		_say(["rim", _wide(net), _wide(strength), color.to_html(true)])
+
+
+## One rim as the old game holds it and lets it go (`SourceRim` over an `EntityHalo` stepped by hand): picked with a net,
+## or told that it is not, picture after picture.
+func _ask_the_rim_ways() -> void:
+	var halo_script := load("res://src/ui/excitement_halo.gd") as GDScript
+	for way in (40 if _large else 6):
+		var rim := SourceRim.new(func() -> EntityHalo:
+			return EntityHalo.new(func(_canvas: CanvasItem) -> void: pass, func() -> float: return 0.0))
+		_say(["rimway"])
+		var picked := true
+		var net := 20.0
+		for step in 60:
+			if _rng.randf() < 0.2:
+				picked = not picked
+			if _rng.randf() < 0.15:
+				net = _rng.randf_range(0.0, 60.0)
+			var delta: float = [1.0 / 60.0, 0.05, 0.1, 0.3, 1.0][_rng.randi() % 5]
+			if picked:
+				rim.set_strength(halo_script.call(&"_magnitude_for", net) as float,
+						halo_script.call(&"_colour_for", net) as Color)
+			else:
+				rim.set_strength(0.0, Palette.HALO_WEAK)
+			var halo := rim.held_halo()
+			var alpha := 0.0
+			var color := Color.BLACK
+			if halo != null:
+				halo._process(delta)
+				alpha = halo.get("_alpha") as float
+				color = halo.get("_colour") as Color
+			_say(["rimstep", int(picked), _wide(net), _wide(delta), _wide(alpha), _bits(color.r), _bits(color.g),
+					_bits(color.b)])
+		rim.release()
+
+
+## A source that gives what it is told to at every place.
+class Giver extends ExcitementSource:
+	var gives := 0.0
+	var is_out := false
+	var number := 0
+
+	func _init() -> void:
+		super(null)
+
+	## Overrides ExcitementSource.contribution_at.
+	func contribution_at(_at: Vector2) -> float:
+		return gives
+
+	## Overrides ExcitementSource.is_outranked.
+	func is_outranked() -> bool:
+		return is_out
+
+
+## Which of the sources in a list the old halo picks, and in what order, ties among them.
+func _ask_the_picks() -> void:
+	var halo_script := load("res://src/ui/excitement_halo.gd") as GDScript
+	var levels: Array[float] = [0.0, 0.5, 1.0, 1.0001, 2.0, 5.0, 5.0, 9.0, 9.0, 40.0]
+	for turn in (3000 if _large else 120):
+		var candidates: Array = []
+		var written: PackedStringArray = []
+		for at in _rng.randi() % 21:
+			var one := Giver.new()
+			one.number = at
+			one.gives = levels[_rng.randi() % levels.size()]
+			one.is_out = _rng.randf() < 0.1
+			candidates.append(one)
+			written.append("%s,%d" % [_wide(one.gives), int(one.is_out)])
+		var picked: PackedStringArray = []
+		for source: Giver in halo_script.call(&"_select_sources", candidates, Vector2.ZERO) as Array:
+			picked.append(str(source.number))
+		_say(["picks", ";".join(written), ",".join(picked)])

@@ -8,7 +8,7 @@
 
 use crate::badges::{BadgeModel, Subject};
 use crate::blast::FlashRhythm;
-use crate::halo;
+use crate::halo::{self, ExcitementHalo};
 use crate::hud::{Hud, HudNow, HudSetup};
 use crate::hud_lines::{HudLines, Teach};
 use crate::meter::MeterBar;
@@ -19,11 +19,11 @@ use crate::{
 };
 use base::ground_rule::GroundRule;
 use base::{BabyState, CitySizes, Color, Rect, StreetLattice, Vec2, screen};
-use facts::{EventId, RunState};
+use facts::{EventId, OpenGround, RunState, WorldMap};
 use paint::{DrawList, Letter, Letters, PictureId, Pictures, Region, Shape, SheetId};
 use ports::{
-    BabyNow, Badge, FakeEvents, HerNow, Key, Pointer, ScreenFit, ScreenInput, SeenGround, Summary,
-    Thought, Told,
+    AllThatLands, BabyNow, Badge, ExcitementSources, FakeEvents, HerNow, Key, Landed, Pointer,
+    ScreenFit, ScreenInput, SeenGround, SourceId, Summary, Thought, Told,
 };
 use rows::event_catalogue::EventCatalogue;
 use rows::{DaySpec, EventDef};
@@ -958,6 +958,110 @@ fn old_game_presses_ask_what_the_new_screens_ask() {
 
 // ------------------------------------------------------------------------- the pure rules
 
+/// The one source of a rim's way: in reach while it is picked, and `net` is what it has put on her meter.
+#[derive(Default)]
+struct Rimmed {
+    is_picked: bool,
+    net: f64,
+}
+
+impl ExcitementSources for Rimmed {
+    fn sources(&self) -> Vec<SourceId> {
+        vec![SourceId::Bump(1)]
+    }
+    fn sources_at(&self, _world: &dyn WorldMap, _at: Vec2) -> Vec<(SourceId, f64)> {
+        if self.is_picked {
+            vec![(SourceId::Bump(1), 5.0)]
+        } else {
+            Vec::new()
+        }
+    }
+    fn take_what_landed(&mut self, _source: SourceId, _points: f64, _told: &mut Vec<Told>) {}
+    fn expected_impact(
+        &self,
+        _source: SourceId,
+        _world: &dyn WorldMap,
+        _at: Vec2,
+        _lands: Option<&AllThatLands>,
+    ) -> f64 {
+        0.0
+    }
+    fn landed(&self, _source: SourceId) -> Landed {
+        Landed {
+            lately: self.net,
+            ever: self.net,
+        }
+    }
+    fn add_what_it_will_give(
+        &self,
+        _source: SourceId,
+        _world: &dyn WorldMap,
+        _her: &HerNow,
+        _series: &mut [f64],
+    ) {
+    }
+    fn will_be_lethal(&self, _source: SourceId, _world: &dyn WorldMap, _her: &HerNow) -> bool {
+        false
+    }
+    fn row_of(&self, _source: SourceId) -> Option<Rc<EventDef>> {
+        None
+    }
+}
+
+/// Sources in a list, each with what it gives where she stands and whether another counts for it.
+struct Listed(Vec<(f64, bool)>);
+
+impl Listed {
+    fn number(source: SourceId) -> usize {
+        match source {
+            SourceId::Bump(number) => number as usize,
+            other => panic!("{other:?}"),
+        }
+    }
+}
+
+impl ExcitementSources for Listed {
+    fn sources(&self) -> Vec<SourceId> {
+        (0..self.0.len() as u32).map(SourceId::Bump).collect()
+    }
+    fn sources_at(&self, _world: &dyn WorldMap, _at: Vec2) -> Vec<(SourceId, f64)> {
+        let gives = self.0.iter().zip(0..);
+        gives
+            .map(|(line, number)| (SourceId::Bump(number), line.0))
+            .collect()
+    }
+    fn is_outranked(&self, source: SourceId) -> bool {
+        self.0[Self::number(source)].1
+    }
+    fn take_what_landed(&mut self, _source: SourceId, _points: f64, _told: &mut Vec<Told>) {}
+    fn expected_impact(
+        &self,
+        _source: SourceId,
+        _world: &dyn WorldMap,
+        _at: Vec2,
+        _lands: Option<&AllThatLands>,
+    ) -> f64 {
+        0.0
+    }
+    fn landed(&self, _source: SourceId) -> Landed {
+        Landed::default()
+    }
+    fn add_what_it_will_give(
+        &self,
+        _source: SourceId,
+        _world: &dyn WorldMap,
+        _her: &HerNow,
+        _series: &mut [f64],
+    ) {
+    }
+    fn will_be_lethal(&self, _source: SourceId, _world: &dyn WorldMap, _her: &HerNow) -> bool {
+        false
+    }
+    fn row_of(&self, _source: SourceId) -> Option<Rc<EventDef>> {
+        None
+    }
+}
+
 #[test]
 fn old_game_rules_answer_as_the_new_ones() {
     let rows = rows_of();
@@ -968,6 +1072,7 @@ fn old_game_rules_answer_as_the_new_ones() {
     let mut model = BadgeModel::default();
     let mut lines = HudLines::default();
     let mut sign = SaveSign::default();
+    let mut rim_way = (ExcitementHalo::default(), Rimmed::default());
     let mut counted = BTreeMap::new();
     for (number, line) in answers("rules.txt").lines().enumerate() {
         let parts: Vec<&str> = line.split('\t').collect();
@@ -1112,6 +1217,56 @@ fn old_game_rules_answer_as_the_new_ones() {
                 let only_just = (paper.width(&words, size) - widest).abs() < widest / 50.0;
                 assert!(new == plain(parts[4]) || only_just, "{at}: {new:?}");
             }
+            "rimway" => rim_way = (ExcitementHalo::default(), Rimmed::default()),
+            "rimstep" => {
+                let (halo, source) = &mut rim_way;
+                source.is_picked = parts[1] == "1";
+                source.net = wide(parts[2]);
+                halo.step(
+                    wide(parts[3]),
+                    &[source],
+                    &OpenGround::new(GroundRule::shipped()),
+                    Vec2::ZERO,
+                    &BabyNow::awake(),
+                );
+                let glow = halo.rims().first().map(|rim| rim.1);
+                let alpha = glow.map_or(0.0, |glow| paint::HALO_MOST * glow.strength);
+                let old = wide(parts[4]);
+                assert!((alpha - old).abs() < 1e-9, "{at}: {alpha} {old}");
+                if let Some(glow) = glow.filter(|glow| glow.strength > 0.0) {
+                    let color = [glow.color.r, glow.color.g, glow.color.b];
+                    let was = [5, 6, 7].map(|at| f32::from_le_bytes(bytes(parts[at])));
+                    let near = color.iter().zip(was).all(|(a, b)| (a - b).abs() < 1e-6);
+                    assert!(near, "{at}: {color:?} {was:?}");
+                }
+            }
+            "picks" => {
+                let listed = parts[1].split(';').filter(|one| !one.is_empty());
+                let sources = Listed(
+                    listed
+                        .map(|one| {
+                            let (gives, is_out) = one.split_once(',').expect("a source");
+                            (wide(gives), is_out == "1")
+                        })
+                        .collect(),
+                );
+                let mut halo = ExcitementHalo::default();
+                let ground = OpenGround::new(GroundRule::shipped());
+                halo.step(0.1, &[&sources], &ground, Vec2::ZERO, &BabyNow::awake());
+                let picked: Vec<String> = halo
+                    .rims()
+                    .iter()
+                    .map(|rim| match rim.0 {
+                        SourceId::Bump(number) => number.to_string(),
+                        other => panic!("{other:?}"),
+                    })
+                    .collect();
+                assert_eq!(
+                    picked.join(","),
+                    parts.get(2).copied().unwrap_or(""),
+                    "{at}"
+                );
+            }
             "rim" => {
                 let net = wide(parts[1]);
                 // The old game's root of a negative net is no number, and neither is this.
@@ -1127,7 +1282,8 @@ fn old_game_rules_answer_as_the_new_ones() {
         }
     }
     for kind in [
-        "words", "every", "light", "meter", "step", "line", "shows", "broken", "rim",
+        "words", "every", "light", "meter", "step", "line", "shows", "broken", "rim", "rimstep",
+        "picks",
     ] {
         assert!(counted.contains_key(kind), "no {kind} was asked");
     }
