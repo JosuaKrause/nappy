@@ -50,6 +50,16 @@ fn what_dawn_holds_of_a_street_is_not_there_to_draw() {
     assert!(walked.place(LocationId(0)).is_open());
     let room = room_of(Kind::Street, &walked);
     assert_eq!((draws(room, ASection), draws(room, ALocation)), (0, 5));
+    // A section that is spoken for itself is no whole one, though both its sidewalks are open: her walk took it, or a
+    // phase drew it with nothing.
+    let mut beat = book_of(1, false);
+    beat.take_for_her_walk(LocationId(1), PlanId(0));
+    let mut empty = book_of(1, false);
+    empty.record(LocationId(1), None);
+    for book in [&beat, &empty] {
+        let room = room_of(Kind::Street, book);
+        assert_eq!((draws(room, ASection), draws(room, ALocation)), (0, 6));
+    }
     // A section held takes both of its sidewalks.
     let mut section = book_of(1, false);
     section.assign(LocationId(1), PlanId(0));

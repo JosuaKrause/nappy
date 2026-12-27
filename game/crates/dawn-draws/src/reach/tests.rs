@@ -191,6 +191,18 @@ fn a_reach_told_of_more_answers_as_a_fresh_one_does() {
     }
 }
 
+#[test]
+fn a_flood_begun_ahead_is_dropped_when_more_is_shut() {
+    let draft = walled(false);
+    let city = draft.so_far();
+    let mut reach = Reach::of(city, &[]);
+    reach.keep_flooded_ahead();
+    reach.shut_more(city, &[&body(city, Cell::new(3, 3))]);
+    assert!(!reach.work_ahead(city, &mut steps(1)));
+    reach.shut_more(city, &[&body(city, GAP)]);
+    assert!(!reach.reaches(FAR));
+}
+
 /// A near tile is answered by a search, and the flood is made only once the searches cost as much as it does.
 #[test]
 fn a_near_question_after_a_draw_makes_no_flood_and_many_far_ones_make_one() {
@@ -314,6 +326,8 @@ fn a_path_asked_to_one_tile_answers_as_the_whole_walk_does() {
                 for _ in 0..2 {
                     let asked = one.path_reaches_within(city, &seeds, center, radius, tile);
                     assert_eq!(asked, is_found, "{tile:?} from {seeds:?} in {radius}");
+                    let is_kept = one.circle(&seeds, center, radius).is_some();
+                    assert!(is_found || is_kept, "a walk that found nothing is kept");
                 }
                 assert_eq!(
                     whole.path_reaches_within(city, &seeds, center, radius, tile),

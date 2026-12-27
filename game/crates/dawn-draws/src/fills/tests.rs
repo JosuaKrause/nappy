@@ -277,3 +277,93 @@ fn a_walk_with_one_bag_draws_every_unit_from_it() {
     );
     assert_eq!(fill.iter().filter(|(row, _)| row.is_none()).count(), 1);
 }
+
+#[test]
+fn a_row_of_the_middle_of_the_street_has_no_marble_on_the_route() {
+    let rows = rows();
+    let mid = rows
+        .all()
+        .iter()
+        .find(|row| row.stands_mid_street())
+        .expect("the catalogue has one");
+    let mid = alike(mid, TileType::Road);
+    assert!(mid.stands_mid_street());
+    let friction = one_that(|row| role_for(row, 1) == BlockerRole::Friction);
+    let fills = fills(&[Rc::clone(&friction), Rc::clone(&mid)], &[], 1, 1.0);
+    for (view, has_it) in [(ON, false), (BESIDE, true), (OFF, true)] {
+        let fill = fills.work_out(view, Kind::Street);
+        assert!(count_of(&fill, friction.id()) > 0.0, "{view:?}");
+        assert_eq!(count_of(&fill, mid.id()) > 0.0, has_it, "{view:?}");
+    }
+}
+
+/// The first street is on the route and the second off it.
+#[test]
+fn a_units_bag_holds_the_fill_of_its_own_view_on_the_days_own_stream() {
+    let book = book_of(2, false);
+    let places: Vec<_> = book
+        .all()
+        .into_iter()
+        .map(|id| (id, book.place(id)))
+        .collect();
+    let rows = [row("busker"), row("chatting_mother")];
+    let asked = |day_seed: i64| {
+        let units = Units::of(&lattice(), &places, day_seed);
+        let made = ToldBags::default();
+        let mut bags = Bags::Fills(Box::new(Fills::new(
+            &rows,
+            1,
+            1.0,
+            Rc::new(Weighed(Vec::new())),
+            Rc::new(made.clone()),
+        )));
+        for unit in 0..2 {
+            bags.bag_for(units.unit(UnitId(unit)));
+        }
+        (made.fills.borrow().clone(), made.made.borrow().clone())
+    };
+    let (held, seeds) = asked(4242);
+    let of = |view| fills(&rows, &[], 1, 1.0).work_out(view, Kind::Street);
+    assert_ne!(of(ON), of(OFF));
+    assert_eq!(held, [of(ON), of(OFF)]);
+    let (again, other) = (asked(4242).1, asked(4243).1);
+    assert_eq!(seeds, again);
+    assert_ne!(seeds[0], other[0], "another day draws otherwise");
+    assert_ne!(seeds[1], other[1]);
+}
+
+/// The day the region wall stands draws a share of its wall rows.
+#[test]
+fn the_days_share_of_walls_is_what_its_bags_hold() {
+    let spec = (1..=14)
+        .map(|day| rows::DaySpec::for_day(day, 100.0))
+        .find(|spec| spec.share_of_walls_drawn() < 1.0)
+        .expect("a day with fewer walls");
+    let (day, share) = (spec.day_number(), spec.share_of_walls_drawn());
+    let wall = one_that(|row| role_for(row, day) == BlockerRole::Wall);
+    let friction = one_that(|row| role_for(row, day) == BlockerRole::Friction);
+    let both = [Rc::clone(&wall), Rc::clone(&friction)];
+    let book = book_of(2, false);
+    let places: Vec<_> = book
+        .all()
+        .into_iter()
+        .map(|id| (id, book.place(id)))
+        .collect();
+    let units = Units::of(&lattice(), &places, 4242);
+    let made = ToldBags::default();
+    let asked = ports::DrawAsk {
+        spec: &spec,
+        seed: 9,
+        rows: &both,
+        placed: &[],
+        corridor: None,
+    };
+    let mut bags = crate::bags_of(&asked, Rc::new(Weighed(Vec::new())), &made);
+    bags.bag_for(units.unit(UnitId(1)));
+    let held = made.fills.borrow()[0].clone();
+    let whole = fills(&both, &[], day, 1.0).work_out(OFF, Kind::Street);
+    let of = |fill: &Fill, row: &Rc<EventDef>| count_of(fill, row.id());
+    assert!((of(&held, &wall) - share * of(&whole, &wall)).abs() <= 1.0);
+    assert!(of(&held, &wall) < of(&whole, &wall));
+    assert_eq!(of(&held, &friction), of(&whole, &friction));
+}

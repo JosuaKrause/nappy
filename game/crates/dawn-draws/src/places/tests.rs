@@ -268,6 +268,36 @@ fn the_ground_beyond_the_streets_has_places_of_its_own() {
 }
 
 #[test]
+fn a_park_has_places_and_one_on_a_closed_street_offers_nothing() {
+    let mut draft = drawn();
+    let block = lattice().block_rect(Cell::new(5, 4));
+    let park = CellRect::at(block.position, Cell::new(8, 8));
+    draft.fill_rect(park, TileType::Park);
+    let corridor = corridor(&draft);
+    let book = Book::lay_out(draft.so_far(), &corridor);
+    let cells = places_of(&book, LocationKind::Open);
+    let of_the_park = cells.iter().filter(|cell| cell.part_of() == park);
+    assert!(of_the_park.count() >= 4);
+    assert!(cells.iter().any(|cell| cell.part_of() == square()));
+    // A cell of the square reaches over the street beside it, and that street closes.
+    let mut today = Today::new(draft.laid());
+    let beside = [key(2, 2, false), key(2, 2, true)];
+    let closures = beside.map(|key| RoadClosure::of_a_street(ClosureKind::Crane, segment(key)));
+    today.close_streets(draft.laid(), &closures, &[]);
+    let city = CityNow {
+        map: draft.laid(),
+        today: &today,
+    };
+    let book = Book::lay_out(city, &corridor);
+    let cells = places_of(&book, LocationKind::Open);
+    let is_closed = |cell: &Location| cell.tiles().cells().any(|tile| today.is_closed(tile));
+    assert!(cells.iter().any(is_closed), "a cell lies on closed ground");
+    for cell in &cells {
+        assert_eq!(cell.is_available(), !is_closed(cell), "{:?}", cell.tiles());
+    }
+}
+
+#[test]
 fn a_tile_names_the_place_of_its_ground() {
     let draft = drawn();
     let book = Book::lay_out(draft.so_far(), &corridor(&draft));

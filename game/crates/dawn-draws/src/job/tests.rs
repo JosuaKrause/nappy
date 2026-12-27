@@ -336,3 +336,54 @@ fn a_step_is_one_step_of_one_question_and_steps_draw_what_a_whole_draw_does() {
         "a draw that is over asks no more"
     );
 }
+
+/// A lot of two cells: a row takes either, so neither is always first.
+#[test]
+fn of_two_places_alike_either_is_taken() {
+    let mut stood: Vec<u32> = (0..40)
+        .map(|seed| {
+            let mut lot = street(&some(&["cafe_tables"]));
+            lot.book = book_of_a_lot(&[ON; 2]);
+            lot.seed = seed;
+            place_of(&lot.drawn(), "cafe_tables").0
+        })
+        .collect();
+    stood.sort_unstable();
+    stood.dedup();
+    assert_eq!(stood, [0, 1]);
+}
+
+/// Her walk took one sidewalk of the first section: the section itself is open still, and a row across the street
+/// does not stand there.
+#[test]
+fn a_row_across_the_street_takes_no_section_with_a_sidewalk_gone() {
+    let mut case = street(&some(&["cafe_tables", "roadblock"]));
+    case.book
+        .take_for_her_walk(LocationId(FIRST_SIDEWALK), facts::PlanId(0));
+    case.judge.only_at = vec![("roadblock", case.tiles(SECTIONS[0]))];
+    let draw = case.drawn();
+    assert_eq!(ids(&draw), ["cafe_tables"]);
+    assert_eq!(case.said(), [("cafe_tables", true), ("roadblock", false)]);
+    let asked = case.judge.asks_for("roadblock");
+    assert_eq!(asked.len(), 2, "the two sections that are whole");
+    assert!(asked.iter().all(|ask| ask.place != case.tiles(SECTIONS[0])));
+}
+
+#[test]
+fn the_truck_owed_is_the_truck_and_not_a_row_that_already_stands() {
+    // The row that stands takes a section, so it is laid before any truck would be.
+    let mut case = street(&some(&["roadblock", "military_convoy", "busker"]));
+    case.spec = escape("C", 2);
+    let draw = case.drawn();
+    assert_eq!(ids(&draw), ["roadblock", "busker", "military_convoy"]);
+    assert!(!draw.placed[2].is_placed());
+}
+
+/// Six, as the old game has it: a street of trucks alone stops there.
+#[test]
+fn a_street_owes_the_director_six_trucks_at_most() {
+    let mut case = street(&some(&["military_convoy"; 9]));
+    case.spec = escape("A", 1);
+    assert_eq!(case.drawn().placed.len(), 6);
+    assert_eq!(case.said().iter().filter(|(_, taken)| !taken).count(), 3);
+}

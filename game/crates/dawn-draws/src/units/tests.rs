@@ -84,6 +84,10 @@ fn a_units_rank_and_stream_are_the_days_and_its_own() {
         (one.rank, draws(&one)),
         (street(&again, 0).rank, draws(&street(&again, 0)))
     );
+    assert_ne!(
+        one.rank, one.stream_seed,
+        "when it draws says nothing of what"
+    );
     assert_ne!(one.rank, street(&other, 0).rank);
     assert_ne!(draws(&one), draws(&street(&other, 0)));
     assert_ne!(draws(&one), draws(&street(&first, 1)));
@@ -144,6 +148,20 @@ fn a_lot_touches_what_lies_round_its_block() {
     let mut bare = book_of(3, true);
     lay_beside(&mut bare, below, &[]);
     assert!(!touched(&units_of(&bare, 1), 0).contains(&8));
+}
+
+/// The frame is the lot's own block, however far across and however far down it lies.
+#[test]
+fn a_lot_touches_what_lies_round_it_wherever_in_the_city_it_is() {
+    let draft = city(4, &[]);
+    let block = lattice().block_rect(Cell::new(2, 0));
+    let square = CellRect::at(block.position, Cell::new(4, 4));
+    let ground = [ground_at(&draft, square, square, OFF, LocationKind::Open)];
+    let mut book = book_of(3, true);
+    let far = Segment::new(&lattice(), Cell::new(0, 5), true);
+    lay_beside(&mut book, far, &ground);
+    // The two streets and the two boxes at the top of its block; the street far off is 8 and it is 9.
+    assert_eq!(touched(&units_of(&book, 1), 9), [1, 2, 6, 7]);
 }
 
 #[test]

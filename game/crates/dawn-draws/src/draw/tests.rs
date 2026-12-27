@@ -504,6 +504,105 @@ fn a_kept_draw_is_read_again_only_where_something_was_written() {
     }
 }
 
+/// A place given to a task while she walks is in none of the lists a draw is judged among, and the draw that found it
+/// open is begun again.
+#[test]
+fn a_place_taken_from_a_kept_draw_makes_it_stale_though_it_reads_the_same_plans() {
+    let mut case = a_lot();
+    let unit = UnitId(0);
+    assert!(case.works(unit, 1000));
+    let at = case.draw.units.unit(unit).locations[1];
+    case.book.assign(at, PlanId(0));
+    assert_eq!(case.state(unit), Readiness::Stale);
+    case.draws(unit);
+    assert_eq!(case.bags.made.borrow().len(), 2);
+    assert_eq!(case.book.held_by(at), Some(PlanId(0)));
+}
+
+/// The draws that read the rows of a dropped one are read again, though no place was written to since they last were.
+#[test]
+fn a_dropped_draw_takes_those_that_read_it_along() {
+    // The street across, the one down from it and the box they meet at: all three touch.
+    let mut case = case(
+        book_of(1, true),
+        &["cafe_tables"],
+        ListeningJudge::default(),
+        false,
+    );
+    let ranked = case.by_rank(3);
+    assert!(case.works(ranked[2], 1000));
+    assert_eq!(case.draw.kept.len(), 3);
+    assert!(!case.reads_again().0, "the lowest is read first");
+    let at = case.draw.units.unit(ranked[0]).locations[0];
+    case.book.assign(at, PlanId(0));
+    let dropped = (0..6).filter(|_| case.reads_again().0).count();
+    assert_eq!(dropped, 3);
+}
+
+/// A draw found stale at its turn is drawn afresh, and those that read its rows are read again.
+#[test]
+fn a_draw_done_again_at_its_turn_takes_those_that_read_it_along() {
+    let mut case = case(
+        book_of(1, true),
+        &["cafe_tables"],
+        ListeningJudge::default(),
+        false,
+    );
+    let ranked = case.by_rank(3);
+    assert!(case.works(ranked[2], 1000));
+    assert!(!case.reads_again().0);
+    let at = case.draw.units.unit(ranked[0]).locations[0];
+    case.book.assign(at, PlanId(0));
+    // The two above read what it has drawn, which stands so far.
+    assert!(!case.reads_again().0 && !case.reads_again().0);
+    case.draws(ranked[0]);
+    let dropped = (0..6).filter(|_| case.reads_again().0).count();
+    assert_eq!(dropped, 2);
+}
+
+#[test]
+fn the_kept_draws_are_read_again_in_turn() {
+    let mut case = case(
+        book_of(1, true),
+        &["cafe_tables"],
+        ListeningJudge::default(),
+        false,
+    );
+    let ranked = case.by_rank(3);
+    assert!(case.works(ranked[2], 1000));
+    // Nobody reads the last one, so it alone is dropped, at its own turn.
+    let at = case.draw.units.unit(ranked[2]).locations[0];
+    case.book.assign(at, PlanId(0));
+    let dropped: Vec<bool> = (0..3).map(|_| case.reads_again().0).collect();
+    assert_eq!(dropped, [false, false, true]);
+}
+
+#[test]
+fn a_draw_under_way_is_left_to_its_own_next_step() {
+    let judge = ListeningJudge {
+        steps_an_offer: 3,
+        ..ListeningJudge::default()
+    };
+    let mut case = case(book_of(1, false), &["cafe_tables"], judge, false);
+    let unit = case.draw.next_towards(UnitId(0));
+    case.works(unit, 1);
+    case.lays_a_beat(unit, "busker");
+    assert!(!case.reads_again().0);
+    assert_eq!(case.state(unit), Readiness::UnderWay);
+}
+
+#[test]
+fn a_plan_that_moved_is_read_anew_and_one_that_stands_is_copied_once() {
+    let mut case = a_lot();
+    let first = case.draw.read_plan(PlanId(0), &case.plans);
+    let again = case.draw.read_plan(PlanId(0), &case.plans);
+    assert!(Rc::ptr_eq(&first, &again));
+    let sited = EventPlan::new(&row("roadblock"), Vec2::new(40.0, 40.0), &[]);
+    case.plans.stand_where(PlanId(0), &sited);
+    let moved = case.draw.read_plan(PlanId(0), &case.plans);
+    assert_eq!(moved.placed_at(), sited.placed_at());
+}
+
 #[test]
 fn a_walk_drawn_whole_draws_in_the_citys_order_each_among_all_before_it() {
     let mut case = case(
@@ -563,6 +662,15 @@ fn a_walk_drawn_whole_judges_each_unit_among_the_rows_of_those_before_it() {
         .draw_them_all(city.so_far(), &[], PlanId(0), &mut case.book);
     // Three streets of two rows and five boxes of one place each.
     assert_eq!(laid.len(), 3 * 2 + 5);
+    let all = case.book.all();
+    let held = all.into_iter().filter_map(|at| case.book.held_by(at));
+    let mut numbers: Vec<u32> = held.map(|plan| plan.0).collect();
+    numbers.sort_unstable();
+    assert_eq!(
+        numbers,
+        (0..11).collect::<Vec<_>>(),
+        "each plan of each unit its own"
+    );
     let asked = |unit: u32| case.asked_in(UnitId(unit)).among;
     assert_eq!(asked(0), ["(poster_crew)"]);
     assert_eq!(asked(1), ["cafe_tables", "(poster_crew)"]);

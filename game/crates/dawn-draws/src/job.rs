@@ -291,8 +291,9 @@ impl Job {
             .collect()
     }
 
-    /// Whether a row taking `share` may stand in `at`, with `at` and the rest of the ground it would take open and not
-    /// `used`.
+    /// Whether a row taking `share` may stand in `at`, one of the unit's open locations, with `at` not `used` and the
+    /// rest of the ground it would take open. That rest is never used: a section is laid before the smaller rows, and
+    /// no two sections share a sidewalk.
     fn may_hold(
         &self,
         book: &dyn PlaceBook,
@@ -300,7 +301,7 @@ impl Job {
         at: LocationId,
         used: &OrderedSet<u32>,
     ) -> bool {
-        if used.has(&at.0) || !self.open.contains(&at) {
+        if used.has(&at.0) {
             return false;
         }
         if self.kind != Kind::Street {
@@ -313,7 +314,7 @@ impl Job {
                     && self
                         .ground_of(book, share, at)
                         .iter()
-                        .all(|other| !used.has(&other.0) && self.open.contains(other))
+                        .all(|other| self.open.contains(other))
             }
         }
     }

@@ -29,6 +29,8 @@ struct Rules {
     /// How many rules there are to ask of a plan, one where nothing is said.
     rules: u32,
     asked: u32,
+    /// The day the rows' roles are asked of, the first where nothing is said.
+    day: i64,
 }
 
 fn middle(tile: Cell) -> Vec2 {
@@ -76,7 +78,7 @@ impl RoomOnTheStreet for Rules {
         }
         self.asked = 0;
         self.among.borrow_mut().push(among.len());
-        assert_eq!(role, role_for(candidate.row(), 1));
+        assert_eq!(role, role_for(candidate.row(), self.day.max(1)));
         assert_eq!(
             candidate.role(),
             BlockerRole::SetPiece,
@@ -482,8 +484,15 @@ fn a_place_weighs_a_row_by_its_own_ground_whoever_asks_first() {
             .find(|row| row.ends_the_day() && role_for(row, day) == BlockerRole::Wall);
         let ends_it = Rc::clone(ends_it.expect("a row that ends the day"));
         assert_eq!(role_for(&truck, day), BlockerRole::Wall);
+        let friction =
+            rows::EventCatalogue::new(&rows::EventCatalogue::shipped_charger_timing(), &lattice());
+        let friction = friction.all().iter().find(|row| {
+            role_for(row, day) == BlockerRole::Friction && !row.is_drawn_to_sack_piles()
+        });
+        let friction = Rc::clone(friction.expect("a row of friction"));
         let ground = FakeStreet {
-            walls: vec![truck.id(), ends_it.id()],
+            // The cost makes a wall of a row the day does not take for one too.
+            walls: vec![truck.id(), ends_it.id(), friction.id()],
             weights,
             ..FakeStreet::default()
         };
@@ -503,6 +512,7 @@ fn a_place_weighs_a_row_by_its_own_ground_whoever_asks_first() {
             if !truck_first {
                 wanted.reverse();
             }
+            assert_eq!(judge.scale(city, &friction, &place), precinct);
             for (row, weight) in wanted.iter().chain(&wanted) {
                 assert_eq!(judge.scale(city, row, &place), *weight, "{}", row.id());
                 assert_eq!(judge.scale(city, row, &off_the_streets), 1.0);
@@ -512,5 +522,129 @@ fn a_place_weighs_a_row_by_its_own_ground_whoever_asks_first() {
         let mut judge = judge_of(&Rules::default(), ground, &JudgeAsk::default());
         assert_eq!(judge.scale(city, &truck, &place), precinct);
         assert_eq!(judge.ground().weights(), weights);
+    }
+}
+
+/// A precinct is one whichever way its street runs.
+#[test]
+fn a_precinct_down_the_screen_weighs_as_one_across() {
+    let mut draft = drawn();
+    let street = Segment::new(&lattice(), Cell::new(1, 1), false);
+    draft.fill_rect(street.tile_rect(), TileType::Road);
+    draft.add_precinct(PrecinctSpan {
+        runs_up: true,
+        corridor: 1,
+        from_block: 1,
+        to_block: 1,
+    });
+    let at = street.tile_rect().position + Cell::new(0, 2);
+    let tiles = CellRect::at(at, Cell::new(1, 3));
+    let place = Location::new(
+        Some(street),
+        0,
+        tiles,
+        middle(at + Cell::new(0, 1)),
+        PlacementView::OnTheRoute,
+        true,
+        LocationKind::Sidewalk,
+        CellRect::default(),
+    );
+    let ground = FakeStreet {
+        weights: GroundWeights {
+            precinct: 4,
+            gap: 6,
+            rim: 50,
+            deep: 70,
+        },
+        ..FakeStreet::default()
+    };
+    let mut judge = judge_of(&Rules::default(), ground, &JudgeAsk::default());
+    assert_eq!(
+        judge.scale(draft.so_far(), &row("cafe_tables"), &place),
+        4.0
+    );
+}
+
+/// The order a judge made as the root makes it asks about the tiles of a place.
+fn asked_in_order(
+    city: CityNow<'_>,
+    place: &Location,
+    row: &Rc<EventDef>,
+    day: i64,
+    seed: i64,
+) -> Vec<Cell> {
+    let rules = Rules::default();
+    let every = place.tiles().cells().map(|tile| (tile, REFUSED));
+    rules.rooms.replace(every.collect());
+    let asked = JudgeAsk {
+        day,
+        seed,
+        passes_todays_bodies: true,
+        ..JudgeAsk::default()
+    };
+    let mut judge = ports::MakesTheDraw::judge(
+        &crate::DawnDraws,
+        &asked,
+        Rc::new(rules.clone()),
+        Rc::new(everywhere(place)),
+        Box::new(rules.clone()),
+    );
+    assert!(judge.offer(city, row, place, &[]).is_none());
+    let built = rules.built.take();
+    built.into_iter().map(|(tile, _)| tile).collect()
+}
+
+#[test]
+fn the_order_of_a_places_tiles_is_the_days_the_places_and_the_rows() {
+    let mut draft = drawn();
+    let street = street_of(&mut draft, false);
+    let city = draft.so_far();
+    let (cafe, stall) = (row("cafe_tables"), row("market_stall"));
+    let of = |row: &Rc<EventDef>, seed: i64| -> Vec<Vec<Cell>> {
+        (0..5)
+            .map(|first| asked_in_order(city, &place_on(street, first), row, 1, seed))
+            .collect()
+    };
+    let first = of(&cafe, 7);
+    assert_eq!(of(&cafe, 7), first);
+    assert_ne!(of(&cafe, 8), first, "another day");
+    assert_ne!(of(&stall, 7), first, "another row");
+}
+
+/// A row the director sends on the early days stands on the map later, and is something else to the routes then.
+#[test]
+fn what_a_row_is_to_the_routes_is_asked_of_the_day() {
+    let rows =
+        rows::EventCatalogue::new(&rows::EventCatalogue::shipped_charger_timing(), &lattice());
+    let row = rows
+        .all()
+        .iter()
+        .find(|row| role_for(row, 1) != role_for(row, 14))
+        .expect("a row whose siting switches");
+    let row = Rc::clone(row);
+    let mut draft = drawn();
+    let place = place_on(street_of(&mut draft, false), 2);
+    for day in [1, 14] {
+        let rules = Rules {
+            day,
+            ..Rules::default()
+        };
+        let asked = JudgeAsk {
+            day,
+            passes_todays_bodies: true,
+            ..JudgeAsk::default()
+        };
+        let mut judge = Ground::new(
+            &asked,
+            Rc::new(rules.clone()),
+            Rc::new(everywhere(&place)),
+            Box::new(rules.clone()),
+        );
+        assert!(judge.offer(draft.so_far(), &row, &place, &[]).is_some());
+        assert_eq!(
+            rules.among.borrow().len(),
+            1,
+            "asked in the role of day {day}"
+        );
     }
 }

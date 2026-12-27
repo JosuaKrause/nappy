@@ -165,7 +165,6 @@ impl UnitDraw {
         let now = plans.plan(id);
         if let Some(read) = self.read.get(&id.0)
             && read.version() == now.version()
-            && read.placed_at() == now.placed_at()
         {
             return Rc::clone(read);
         }

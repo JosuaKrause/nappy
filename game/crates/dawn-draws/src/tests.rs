@@ -3,8 +3,8 @@
 
 use super::*;
 use base::{CitySizes, StreetLattice};
-use facts::Location;
 use facts::map::city_draft::CityDraft;
+use facts::{Location, WorldMap as _};
 use ports::{FakeStreet, ViewBag};
 use rows::EventCatalogue;
 
@@ -212,4 +212,117 @@ impl MakesBags for ToldBags {
     fn kept(&self) -> Rc<dyn MakesBags> {
         Rc::new(self.clone())
     }
+}
+
+/// A walk along one street of a square of sidewalk.
+fn along_one_street() -> DayWalk {
+    DayWalk::Escape(Box::new(facts::EscapeWalk {
+        streets: vec![base::StreetId {
+            junction: base::Cell::new(1, 1),
+            runs_up: false,
+        }],
+        tiles: base::OrderedSet::new(),
+        street_tiles: base::OrderedSet::new(),
+        end_tiles: base::OrderedSet::new(),
+        starts_in: None,
+        start: base::Vec2::ZERO,
+        ends: Vec::new(),
+        corridor: None,
+    }))
+}
+
+#[test]
+fn the_book_is_the_walks_and_the_reach_is_shut_by_what_is_placed() {
+    let draft = city(80, &[]);
+    let city = draft.so_far();
+    let book = DawnDraws.book(city, &along_one_street());
+    assert_eq!(book.all().len(), 9, "one street of nine places");
+    let tile = city.map.home_tile() + base::Cell::new(3, 3);
+    let body = EventPlan::new(&row("market_stall"), city.tile_to_world(tile), &[]);
+    assert!(!DawnDraws.reach(city, &[]).is_shut(tile));
+    assert!(DawnDraws.reach(city, &[&body]).is_shut(tile));
+}
+
+/// The draw of the street's unit on the day of `seed`, with one roadblock of dawn's standing: the seeds of the bags
+/// made, and what the rows were judged among.
+fn drawn_on(seed: i64) -> (Vec<i64>, Vec<Vec<String>>) {
+    let draft = city(80, &[]);
+    let mut ground = ports::FakeCity::new(draft.laid().clone());
+    let book = &mut DawnDraws.book(draft.so_far(), &along_one_street());
+    let mut plans = ports::FakePlans::default();
+    let far = base::Vec2::new(-900.0, -900.0);
+    let dawn = ports::DaysPlans::add(&mut plans, EventPlan::new(&row("roadblock"), far, &[]));
+    let spec = rows::DaySpec::for_day(1, 100.0);
+    let rows = [row("cafe_tables")];
+    let asked = DrawAsk {
+        spec: &spec,
+        seed,
+        rows: &rows,
+        placed: &[dawn],
+        corridor: None,
+    };
+    let judge = ListeningJudge::default();
+    let bags = ToldBags {
+        marbles: vec![Some("cafe_tables")],
+        ..ToldBags::default()
+    };
+    let city = draft.so_far();
+    let mut draw = DawnDraws.draw(city, &asked, book.as_ref(), Box::new(judge.clone()), &bags);
+    let (ways, gates) = (ports::FakeWays::default(), facts::Gates::default());
+    let (mut moves, mut told) = (facts::Moves::default(), Vec::new());
+    let mut on = ports::GroundAndPlans {
+        ground: &mut ground,
+        ways: &ways,
+        plans: &mut plans,
+        moves: &mut moves,
+        gates: &gates,
+        told: &mut told,
+    };
+    let first = draw.undrawn_within(base::Vec2::ZERO, f64::INFINITY)[0];
+    draw.draw(first, &mut on, book.as_mut());
+    let among = judge
+        .asked
+        .borrow()
+        .iter()
+        .map(|ask| ask.among.clone())
+        .collect();
+    let made = bags.made.borrow().clone();
+    (made, among)
+}
+
+#[test]
+fn a_draw_is_the_days_own_and_stands_among_what_dawn_placed() {
+    let (seeds, among) = drawn_on(1);
+    assert_eq!(drawn_on(1).0, seeds);
+    assert_ne!(drawn_on(2).0, seeds, "another day, other bags");
+    assert_eq!(among[0], ["roadblock"]);
+}
+
+/// A unit is drawn while it is still a block and a street further off than what streams in.
+#[test]
+fn a_unit_is_drawn_a_block_and_a_street_ahead() {
+    let draft = city(80, &[]);
+    let city = draft.so_far();
+    let walk = facts::DayWalk::Escape(Box::new(facts::EscapeWalk {
+        streets: Vec::new(),
+        tiles: base::OrderedSet::new(),
+        street_tiles: base::OrderedSet::new(),
+        end_tiles: base::OrderedSet::new(),
+        starts_in: None,
+        start: base::Vec2::ZERO,
+        ends: Vec::new(),
+        corridor: None,
+    }));
+    let book = DawnDraws.book(city, &walk);
+    let spec = rows::DaySpec::for_day(1, 100.0);
+    let asked = DrawAsk {
+        spec: &spec,
+        seed: 1,
+        rows: &[],
+        placed: &[],
+        corridor: None,
+    };
+    let judge = Box::new(ListeningJudge::default());
+    let draw = DawnDraws.draw(city, &asked, book.as_ref(), judge, &ToldBags::default());
+    assert_eq!(draw.draw_ahead(), city.map.lattice().longest_period_px());
 }
