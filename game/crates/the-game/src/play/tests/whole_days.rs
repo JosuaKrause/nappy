@@ -1,0 +1,241 @@
+//! A day with its live events: what each part's own suite cannot hold, since the root alone asks it. **That the events are
+//! stepped once, in their place, and that everything they answer reaches whoever it is for**; and that the next day begins
+//! with what the run keeps of this one and with nothing else.
+
+use super::*;
+use ports::Spawn;
+
+/// The rows an event of a test is made of: one that stands in the way, and one that is loud.
+const STALL: &str = "market_stall";
+const LOUD: &str = "leaf_blower";
+
+/// What `call` does among all the others.
+fn among<T>(play: &mut Play, call: impl FnOnce(&mut Events, &mut AmongTheOthers<'_>) -> T) -> T {
+    let mut answer = None;
+    play.with_the_events(|events, among| answer = Some(call(events, among)));
+    answer.expect("the day has its events")
+}
+
+/// It comes with its warning over.
+fn comes(play: &mut Play, row: &str, at: Vec2) -> facts::EventId {
+    let row = play.city().rows.by_id(row).expect("a row of the table");
+    let asked = Spawn {
+        was_warned: true,
+        ..Spawn::at(&row, at, Vec2::DOWN)
+    };
+    among(play, |events, among| events.spawn(&asked, among))
+}
+
+fn age(play: &Play, id: facts::EventId) -> f64 {
+    let living = play.events().living();
+    living.now(id).expect("it is there").age
+}
+
+fn place(play: &Play) -> Vec2 {
+    play.day().her().now().place
+}
+
+/// Another dawn of the run in the same city, once `between` has happened to the run.
+fn dawns_again(play: &mut Play, between: impl FnOnce(&mut RunState)) {
+    between(&mut play.run);
+    let of_the_city = (&mut play.city, &mut play.people);
+    let days = (&mut play.run, &mut play.trace);
+    let made_of = (&play.config, &*play.made);
+    (play.day, play.events) = dawn_whole(of_the_city, made_of, days, None, &play.clock);
+    play.day.flow.engage(&mut Vec::new());
+    play.lands = None;
+}
+
+/// Twice in a step, or not at all, and everything that is timed goes wrong: warnings, routes, the way out.
+#[test]
+fn an_event_is_as_old_as_the_steps_it_was_there() {
+    let mut play = play("day=6");
+    let at = place(&play) + Vec2::new(200.0, 0.0);
+    let id = comes(&mut play, STALL, at);
+    let before = age(&play, id);
+    walk(&mut play, Vec2::ZERO, 10);
+    let older = age(&play, id) - before;
+    assert!((older - 10.0 * STEP).abs() < 1e-9, "{older} s in ten steps");
+}
+
+/// She is stopped by what an event stands on, as by a wall.
+#[test]
+fn what_an_event_stands_on_stops_her() {
+    let went = |stands: bool| {
+        let mut play = play("day=6");
+        let begins = play.city().map.doorstep_world_position();
+        play.put_her(begins);
+        if stands {
+            comes(&mut play, STALL, begins + Vec2::new(80.0, 0.0));
+        }
+        walk(&mut play, Vec2::RIGHT, 60);
+        place(&play).x() - begins.x()
+    };
+    let (free, stopped) = (went(false), went(true));
+    assert!(free > 100.0, "the sidewalk is free: {free}");
+    assert!(stopped < 80.0, "she went {stopped} px through it");
+}
+
+/// What an event gives lands on the baby, the crowd's share left out: both days have the same crowd.
+#[test]
+fn the_baby_hears_an_event_beside_her() {
+    let landed = |loud: bool| {
+        let mut play = play("day=6");
+        let beside = place(&play) + Vec2::new(40.0, 0.0);
+        if loud {
+            comes(&mut play, LOUD, beside);
+        }
+        walk(&mut play, Vec2::ZERO, 1);
+        play.day().baby().now().incoming
+    };
+    let (still, loud) = (landed(false), landed(true));
+    assert!(loud > still + 1.0, "{still} and {loud}");
+}
+
+/// The order of the parts holds where the day is over as well: in the step in which it ends at dusk nobody moves any more,
+/// neither she nor who is out nor an event.
+#[test]
+fn nothing_moves_in_the_step_that_ends_the_day() {
+    let mut play = play("day=6&daylight=0.0003");
+    let id = play.events().living().ids()[0];
+    let stands = |play: &Play| {
+        let bodies = format!("{:?}", play.people().crowd().bodies());
+        (place(play), bodies, age(play, id).to_bits())
+    };
+    let mut before = stands(&play);
+    for _ in 0..30 {
+        walk(&mut play, Vec2::RIGHT, 1);
+        if play.end().is_some() {
+            assert!(stands(&play) == before, "somebody went on");
+            return;
+        }
+        let now = stands(&play);
+        assert!(now != before, "the day still runs");
+        before = now;
+    }
+    panic!("the day is not over");
+}
+
+/// What the day's end closes is told in the step that ends it: an encounter that did something to her and was never seen.
+#[test]
+fn the_end_of_the_day_closes_what_is_still_open() {
+    let mut play = play("day=6&daylight=0.05");
+    // Behind the edge of the picture, and loud enough to put a tenth of a meter on the baby from there.
+    let at = place(&play) + Vec2::new(0.0, 275.0);
+    let shots = comes(&mut play, "firefight", at);
+    let shots = play.events().living().now(shots);
+    let shots = shots.expect("it is there").logged_name.clone();
+    let mut told = Vec::new();
+    while play.end().is_none() {
+        walk(&mut play, Vec2::ZERO, 1);
+        told.push(play.told().to_vec());
+    }
+    let unseen = Told::EncounterInfluenced {
+        day: 6,
+        name: shots,
+        seen: false,
+    };
+    let last = told.pop().expect("it ran");
+    assert!(last.contains(&unseen), "{last:?}");
+    assert!(!told.concat().contains(&unseen));
+}
+
+/// The old game's manager owes her the way home as the baby falls asleep, and once a day.
+#[test]
+fn the_way_home_is_owed_its_patrols_once() {
+    let mut play = play("day=8");
+    let owed = |play: &Play| play.events().owed();
+    let before = owed(&play);
+    for (nth, more) in [2, 2].into_iter().enumerate() {
+        play.day.baby.set_meters(tuning::METER_MAX, 0.0);
+        let mut told = Vec::new();
+        play.day.baby.fall_asleep(&mut told);
+        assert!(told.contains(&Told::ReturnBegan), "{told:?}");
+        among(&mut play, |events, among| events.owe_the_return(among));
+        assert_eq!(owed(&play), before + more, "asleep {nth} times before");
+    }
+}
+
+/// A day tried from its way home owes it as well.
+#[test]
+fn a_day_begun_with_a_full_sleep_is_on_its_way_home() {
+    // Not at her door, where the day would be won at once.
+    let owed = |asked: &str| {
+        let play = play(&format!("day=8&at=700,1000{asked}"));
+        (play.day().phase(), play.events().owed())
+    };
+    let (walking, before) = owed("");
+    assert_eq!(walking, base::DayPhase::Walking);
+    assert_eq!(
+        owed("&meters=100,0"),
+        (base::DayPhase::Returning, before + 2)
+    );
+    assert_eq!(owed("&meters=99,0"), (walking, before));
+}
+
+/// The city goes dark as she is far from the station she sabotaged, for as long as that day lasts. The day begun again finds
+/// the sabotage undone, and the lights go on.
+#[test]
+fn a_day_begun_again_after_the_blackout_has_light() {
+    let mut play = play("day=14");
+    let is_lit = |play: &Play| (play.city().signals.is_powered(), play.city().has_power());
+    walk(&mut play, Vec2::ZERO, 1);
+    assert_eq!(is_lit(&play), (true, true));
+    play.run.resistance_mut().record_the_sabotage();
+    walk(&mut play, Vec2::ZERO, 1);
+    assert_eq!(is_lit(&play), (false, false));
+    let spec = play.day.spec.clone();
+    dawns_again(&mut play, |run| {
+        let (trace, news) = (&mut RunTrace::new(), &mut Vec::new());
+        run.finish_day(base::DayResult::LostTimeout, Some(&spec), news, trace);
+    });
+    assert!(!play.run.resistance().sabotage_went_through());
+    walk(&mut play, Vec2::ZERO, 1);
+    assert_eq!(is_lit(&play), (true, true));
+}
+
+/// The dawns to come are planned by it.
+#[test]
+fn what_an_event_leaves_behind_is_kept_in_the_run() {
+    let mut play = play("day=6");
+    let at = Vec2::new(320.0, 480.0);
+    let drawn = play.run.pelican().draws();
+    let scars = play.run.attempt_spend().scars().len();
+    play.with_the_events(|_, among| {
+        among.told.extend([
+            Told::ScarLeft("burnt", at),
+            Told::OneShotSpent("lane_crater"),
+            Told::PelicanDrawn,
+        ]);
+    });
+    assert_eq!(play.run.attempt_spend().scars().len(), scars + 1);
+    let spent = play.run.attempt_spend().consumed_one_shots();
+    assert!(spent.iter().any(|row| row == "lane_crater"));
+    assert_eq!(play.run.pelican().draws(), drawn + 1);
+}
+
+/// A second day of a run is the day it is in a fresh city: no event, no body and no owed thing of the first is left.
+#[test]
+fn a_second_day_starts_clean() {
+    let mut play = play("day=5");
+    walk(&mut play, Vec2::RIGHT, 60);
+    let at = place(&play) + Vec2::new(0.0, 60.0);
+    comes(&mut play, STALL, at);
+    walk(&mut play, Vec2::ZERO, 1);
+    dawns_again(&mut play, |run| run.header_mut().set_day(6));
+    // What the run remembers of the first is in both.
+    let fresh = play_of(play.run.clone(), "");
+    let events = |play: &Play| {
+        let events = play.events();
+        let living = events.living();
+        let live = living.ids().iter().map(|id| living.now(*id));
+        let live = live.map(|now| now.map(|now| (now.row.id().to_owned(), now.place, now.age)));
+        let plans = events.plans().plans().iter();
+        let plans = plans.map(|plan| (plan.row().id().to_owned(), plan.placed_at()));
+        let (live, plans): (Vec<_>, Vec<_>) = (live.collect(), plans.collect());
+        (live, plans, events.owed())
+    };
+    assert_eq!(events(&play), events(&fresh));
+    let bodies = |play: &Play| format!("{:?}", play.people().crowd().bodies());
+    assert!(bodies(&play) == bodies(&fresh), "others are out");
+}

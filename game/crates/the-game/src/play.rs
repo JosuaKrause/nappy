@@ -33,7 +33,7 @@ const REACH: f64 = 96.0;
 const AHEAD: f64 = 256.0;
 const PIECES_AHEAD: usize = 1;
 
-use flow::{HER_ZOOM, first_light, go_on_dawning};
+use flow::{HER_ZOOM, dawn_whole};
 
 /// How a day is played.
 #[derive(Clone)]
@@ -148,17 +148,13 @@ impl Play {
         let at = words::place(query, "at").or(tile.map(|tile| city.map.grid().middle_of(tile)));
         let mut people = People::of(&city.map, &made);
         people.nobody_was_out_for(plays.steps_before);
-        let (made_of, days) = ((&config, &*made), (&mut run, &mut trace));
-        let of_the_city = (&mut city, &mut people);
-        let mut dawning = first_light(of_the_city.0, made_of, (&mut *days.0, &mut *days.1), at);
-        let (mut day, events) = loop {
-            let days = (&mut *days.0, &mut *days.1);
-            let lent = (&mut *of_the_city.0, &mut *of_the_city.1);
-            match go_on_dawning(dawning, lent, made_of.1, days, &plays.clock) {
-                Dawning::Done(done) => break *done,
-                further => dawning = further,
-            }
-        };
+        let (mut day, events) = dawn_whole(
+            (&mut city, &mut people),
+            (&config, &made),
+            (&mut run, &mut trace),
+            at,
+            &plays.clock,
+        );
         // Nothing stands before her walk until the page says so ([`Play::wait_behind_the_title`]).
         day.flow.engage(&mut Vec::new());
         let mut flow = RunFlow::new(false);
@@ -411,6 +407,7 @@ impl Play {
     /// Lends the live events everything they ask of the rest.
     fn with_the_events(&mut self, call: impl FnOnce(&mut Events, &mut AmongTheOthers<'_>)) {
         let is_she_here = !self.stands_aside;
+        let told_before = self.told.len();
         let mut among = AmongTheOthers {
             city: &mut self.city,
             day: &mut self.day,
@@ -424,6 +421,7 @@ impl Play {
             trace: &mut self.trace,
         };
         call(&mut self.events, &mut among);
+        keep_for_the_days_to_come(&mut self.run, &self.told[told_before..]);
     }
 
     fn stand_the_heaps_anew(&mut self) {
@@ -681,6 +679,20 @@ impl Play {
         let missing = missing.chain(self.city.park_people.missing_pictures());
         lines.extend(missing.map(|name| format!("no sheet has the picture {name}")));
         lines
+    }
+}
+
+/// Writes what the events left behind on the run, which the dawns to come are planned by: the marks on the city, the rows
+/// that come once in a run, and how many riders were drawn from the pelican's bag. Right behind the call that told it, since
+/// a day that is lost gives back what it spent.
+fn keep_for_the_days_to_come(run: &mut RunState, told: &[Told]) {
+    for told in told {
+        match told {
+            Told::ScarLeft(kind, place) => run.add_scar(kind, *place),
+            Told::OneShotSpent(row) => run.attempt_spend_mut().consume_one_shot(row),
+            Told::PelicanDrawn => run.pelican_mut().count_a_draw(),
+            _ => {}
+        }
     }
 }
 

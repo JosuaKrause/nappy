@@ -1567,6 +1567,12 @@ impl CrowdBody for Body {
         self.kind.hear_of_the_cars(streets);
         self.takes_its_velocity(streets);
     }
+    fn hear_of_the_line(&mut self, streets: &Streets<'_>) {
+        let kept = self.kind.is_kept();
+        if kept.at_a_hut && !kept.inside_a_hut {
+            self.takes_its_velocity(streets);
+        }
+    }
     fn mark(&mut self, city: CityNow<'_>, lands: Option<&AllThatLands>) {
         let shape = self.kind.shape();
         self.core.seen.caret = if self.is_a_car() {

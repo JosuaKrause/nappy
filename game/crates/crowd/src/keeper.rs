@@ -637,6 +637,10 @@ impl Keeper {
             }
             streets.traffic.sees(body.now());
         }
+        // Whoever left a hut's line did so in his own step, behind some of those who wait in it.
+        for body in &mut self.bodies {
+            body.hear_of_the_line(streets);
+        }
         for &line in &self.cars {
             self.bodies[line].mark(city, lands);
         }

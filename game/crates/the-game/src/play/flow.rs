@@ -493,6 +493,24 @@ impl Play {
     }
 }
 
+/// A dawn in one go, for the first day of all, which has nothing to stand before it.
+pub(super) fn dawn_whole(
+    (city, people): (&mut City, &mut People),
+    (config, made): (&RunConfig, &Made),
+    (run, trace): (&mut RunState, &mut RunTrace),
+    at: Option<Vec2>,
+    clock: &Rc<dyn WorkClock>,
+) -> (Day, Events) {
+    let mut dawning = first_light(city, (config, made), (&mut *run, &mut *trace), at);
+    loop {
+        let days = (&mut *run, &mut *trace);
+        match go_on_dawning(dawning, (&mut *city, &mut *people), made, days, clock) {
+            Dawning::Done(done) => return *done,
+            further => dawning = further,
+        }
+    }
+}
+
 /// The first and longest piece of a dawn: the streets and she, `at` for another place than her door.
 pub(super) fn first_light(
     city: &mut City,
@@ -516,9 +534,9 @@ pub(super) fn go_on_dawning(
     (run, trace): (&mut RunState, &mut RunTrace),
     clock: &Rc<dyn WorkClock>,
 ) -> Dawning {
-    // Nothing of a dawn is told to anybody: her day has not begun.
+    // Nothing of a dawn is told to anybody but the run: her day has not begun.
     let (mut orders, mut told) = (HerOrders::new(), Vec::new());
-    match dawning {
+    let further = match dawning {
         Dawning::Planned(mut day) => {
             people.clear_for_the_day(day.planned.plan().gates().clone());
             let parts = day.planned.parts.take();
@@ -577,5 +595,7 @@ pub(super) fn go_on_dawning(
             Dawning::Done(both)
         }
         Dawning::Done(both) => Dawning::Done(both),
-    }
+    };
+    keep_for_the_days_to_come(run, &told);
+    further
 }

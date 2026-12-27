@@ -216,6 +216,9 @@ pub trait CrowdBody: Gives {
     /// ([`Traffic::stands_before_a_car`]). They have another velocity from now on, which the next car asked and what she
     /// gets of them go by.
     fn hear_of_the_cars(&mut self, streets: &Streets<'_>);
+    /// Every body has had its step, and the line before a hut may have moved up behind this walker's own: he goes on from
+    /// where he stood, which is his velocity from now on. It is what the baby hears of him before he steps again.
+    fn hear_of_the_line(&mut self, streets: &Streets<'_>);
     /// The caret over it is worked out ([`CrowdSeen::caret`]), for a car: from whether its way strikes her and from
     /// [`crate::expected_impact`], both for where she stood in the last picture ([`AllThatLands::her`]). The keeper calls
     /// it after its step; a body no picture has met yet is handed `None` and has no caret.
@@ -255,7 +258,7 @@ pub trait CrowdBody: Gives {
     /// It gives a burst of excitement: a bump, a horn, a crash. One under way is begun anew.
     fn startle(&mut self, burst: Burst);
     fn is_startled(&self) -> bool;
-    /// What keeps it where it is, for whoever writes a step down; nothing for a car.
+    /// What keeps it where it is, for whoever writes a step down.
     fn is_kept(&self) -> KeptBy {
         KeptBy::default()
     }
@@ -623,6 +626,9 @@ impl CrowdBody for FakeLaneBody {
     }
     fn hear_of_the_cars(&mut self, _streets: &Streets<'_>) {
         self.asked.push("hear_of_the_cars");
+    }
+    fn hear_of_the_line(&mut self, _streets: &Streets<'_>) {
+        self.asked.push("hear_of_the_line");
     }
     fn mark(&mut self, _city: CityNow<'_>, lands: Option<&AllThatLands>) {
         self.asked

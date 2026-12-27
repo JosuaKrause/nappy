@@ -6,14 +6,20 @@ use crate::tried::{read, table};
 use paint::{Layer, Pictures, Shape};
 use ports::{Crowd, Dressing, LiveEvents};
 
+mod whole_days;
+
 const STEP: f64 = 1.0 / 30.0;
 
 fn play(query: &str) -> Play {
+    play_of(run_of(4242, &words::run_config(query)), query)
+}
+
+/// The day `run` is in, in a city nobody has walked in yet.
+fn play_of(run: RunState, query: &str) -> Play {
     let made = Rc::new(Made::of(&table()).expect("the table is read"));
     let config = words::run_config(query);
     let text = read("facts/tests/old_game/answers/city-4242.json");
     let city = City::of_a_file(&text, &config, &made).expect("the city is read");
-    let run = run_of(city.map.city_seed(), &config);
     Play::begin(plays(), config, made, run, city, query)
 }
 
@@ -264,13 +270,9 @@ fn from_picture_to_picture_she_and_the_camera_go_on_evenly() {
 
 /// A day of the recorded city's run, which a test has brought there.
 fn play_of_a_run(prepare: impl FnOnce(&mut RunState)) -> Play {
-    let made = Rc::new(Made::of(&table()).expect("the table is read"));
-    let config = words::run_config("");
-    let text = read("facts/tests/old_game/answers/city-4242.json");
-    let city = City::of_a_file(&text, &config, &made).expect("the city is read");
-    let mut run = run_of(city.map.city_seed(), &config);
+    let mut run = run_of(4242, &words::run_config(""));
     prepare(&mut run);
-    Play::begin(plays(), config, made, run, city, "")
+    play_of(run, "")
 }
 
 /// Day `day`, once `settled` were settled in on the days before it.
@@ -714,16 +716,10 @@ fn nothing_of_yesterday_stays() {
     run.run.header_mut().set_day(13);
     let made = Rc::clone(&run.made);
     let mut trace = RunTrace::new();
-    let (made_of, days) = ((&run.config, &*made), (&mut run.run, &mut trace));
-    let mut dawning = first_light(&mut run.city, made_of, (&mut *days.0, &mut *days.1), None);
-    (run.day, run.events) = loop {
-        let lent = (&mut run.city, &mut run.people);
-        let days = (&mut *days.0, &mut *days.1);
-        match go_on_dawning(dawning, lent, &made, days, &plays().clock) {
-            Dawning::Done(done) => break *done,
-            further => dawning = further,
-        }
-    };
+    let of_the_city = (&mut run.city, &mut run.people);
+    let days = (&mut run.run, &mut trace);
+    let clock = plays().clock;
+    (run.day, run.events) = dawn_whole(of_the_city, (&run.config, &made), days, None, &clock);
     run.lands = None;
     run.seconds = 0.0;
     assert_eq!(run.city.dressing.laid(), fresh.city.dressing.laid());
