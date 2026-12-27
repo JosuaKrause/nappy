@@ -170,7 +170,12 @@ fn step(day: &Day, i: &mut Inputs, o: &mut Answers) {
     for _ in 0..4 {
         let from = place(day, i);
         let to = other(day, i, from);
-        o.place(Navigator.step(&day.now(), from, to - from, mover(i)));
+        o.place(Navigator::part_of_the_step(
+            &day.now(),
+            from,
+            to - from,
+            mover(i),
+        ));
     }
 }
 
@@ -668,7 +673,7 @@ fn chase(day: &mut Day, i: &mut Inputs, o: &mut Answers) {
         let straight_tiles = way.tiles_straight_from(at);
         let straight = (her - at).normalized();
         let heading = way.toward(&now, mover, at, her, straight);
-        at += Navigator.step(&now, at, heading * (pace / 30.0), mover);
+        at += Navigator::part_of_the_step(&now, at, heading * (pace / 30.0), mover);
         if step % 4 == 0 {
             o.whole(tiles_from);
             o.whole(i64::from(straight_tiles));
