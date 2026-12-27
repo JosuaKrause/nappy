@@ -1171,8 +1171,8 @@ event-looks	EventFootprints	guard_post_heading	calls	2	src/events/simulation/vie
 an-event	EventFootprints	guard_post_offset	calls	2	src/events/simulation/behaviours/event_barrier_post.gd:105	rows::event_boxes::guard_post_offset
 event-looks	EventFootprints	guard_post_offset	calls	1	src/events/simulation/views/roadblock_look.gd:409	rows::event_boxes::guard_post_offset
 an-event	EventFootprints	guard_side_toward	calls	1	src/events/simulation/behaviours/event_barrier_post.gd:102	rows::event_boxes::guard_side_toward
-an-event	EventFootprints	hut_doorway	calls	1	src/events/simulation/event_instance.gd:2851
-event-looks	EventFootprints	hut_doorway	calls	1	src/events/simulation/views/checkpoint_look.gd:29
+an-event	EventFootprints	hut_doorway	calls	1	src/events/simulation/event_instance.gd:2851	facts::hut_doorway
+event-looks	EventFootprints	hut_doorway	calls	1	src/events/simulation/views/checkpoint_look.gd:29	facts::hut_doorway
 an-event	EventFootprints	hut_guard_beside	calls	1	src/events/simulation/event_instance.gd:2850	rows::event_boxes::hut_guard_beside
 event-looks	EventFootprints	hut_place	calls	1	src/events/simulation/views/checkpoint_look.gd:30	rows::event_boxes::hut_place
 an-event	EventFootprints	parked_box_of	calls	1	src/events/simulation/event_instance.gd:190
