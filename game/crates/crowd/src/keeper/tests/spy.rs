@@ -6,6 +6,7 @@ use std::cell::RefCell;
 
 pub(super) type Log = Rc<RefCell<Vec<String>>>;
 
+#[derive(Clone)]
 pub(super) struct Spy {
     pub body: FakeLaneBody,
     pub log: Log,
