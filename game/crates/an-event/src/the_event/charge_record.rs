@@ -48,3 +48,6 @@ impl ChargeRecord {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

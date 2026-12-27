@@ -86,3 +86,6 @@ impl Ability for SeenWarning {
             .unwrap_or(false);
     }
 }
+
+#[cfg(test)]
+mod tests;

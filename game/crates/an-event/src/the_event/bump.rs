@@ -256,3 +256,6 @@ impl Ability for Bump {
         )
     }
 }
+
+#[cfg(test)]
+mod tests;

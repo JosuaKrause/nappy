@@ -75,3 +75,6 @@ impl Ability for Hold {
             .unwrap_or(0.0);
     }
 }
+
+#[cfg(test)]
+mod tests;

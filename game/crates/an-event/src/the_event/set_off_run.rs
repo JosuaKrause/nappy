@@ -17,3 +17,6 @@ impl Ability for SetOffRun {
         core.charge_began(&mut around.on);
     }
 }
+
+#[cfg(test)]
+mod tests;

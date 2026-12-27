@@ -81,3 +81,6 @@ impl Ability for Unreachable {
         self.not_closing_for = read("not_closing_for").unwrap_or(0.0);
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -39,3 +39,6 @@ impl Ability for NoticeRun {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
