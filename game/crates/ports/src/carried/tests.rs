@@ -109,6 +109,39 @@ fn whoever_is_held_comes_from_where_they_stood_to_the_mans_side_as_he_goes() {
 }
 
 #[test]
+fn a_walked_dog_keeps_where_it_was_the_step_before_and_the_ground_of_the_last_step() {
+    let (mut carried, mut seen) = (Carried::default(), seen("dog_walker"));
+    step(&mut carried, &mut seen, 0.0, 0.0);
+    assert_eq!(
+        (carried.dog_at_before, carried.dog_covered_last_step),
+        (carried.dog_at, 0.0)
+    );
+    // Round a corner, and asked again in the step, which takes it no further.
+    let was = carried.dog_at;
+    seen.way = 2;
+    seen.facing = Vec2::DOWN;
+    step(&mut carried, &mut seen, 0.1, 4.0);
+    assert_eq!(carried.dog_at_before, was);
+    assert!(carried.dog_at != was && carried.dog_covered_last_step > 4.0);
+    let kept = carried.clone();
+    step(&mut carried, &mut seen, 0.1, 4.0);
+    assert_eq!(carried, kept);
+    // Asked before the step's ground is covered and again once it is, as an event may.
+    let (was, ground) = (carried.dog_at, carried.dog_ground);
+    step(&mut carried, &mut seen, 0.2, 4.0);
+    step(&mut carried, &mut seen, 0.2, 5.0);
+    assert_eq!(carried.dog_at_before, was);
+    let covered = carried.dog_covered_last_step;
+    assert!((carried.dog_ground - ground - covered).abs() < 1e-9 && covered > 1.0);
+    // He stands: so does the dog, where it is.
+    step(&mut carried, &mut seen, 0.3, 5.0);
+    assert_eq!(
+        (carried.dog_at_before, carried.dog_covered_last_step),
+        (carried.dog_at, 0.0)
+    );
+}
+
+#[test]
 fn each_bird_keeps_its_way_until_it_has_turned_well_past_it() {
     let (mut carried, mut seen) = (Carried::default(), seen("pigeon_flock"));
     seen.flock = vec![crate::BirdSeen {

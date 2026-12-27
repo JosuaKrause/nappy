@@ -89,6 +89,73 @@ fn the_walker_and_his_dog_are_drawn_on_their_own_ground_and_the_dog_barks_at_the
     );
 }
 
+/// A walker going east at 32 px a second, 30 steps a second, after `steps` of them, his dog in its place beside him.
+fn after(steps: f64) -> EventSeen {
+    let each = 32.0 / 30.0;
+    let mut one = walker(0);
+    one.place = place() + Vec2::new(each * steps, 0.0);
+    one.place_before = one.place - Vec2::new(each, 0.0);
+    one.travelled = each * steps;
+    one.covered_last_step = each;
+    one.carried.ground = each * steps;
+    one.carried.dog_way = 0;
+    one.carried.dog_at_before = one.carried.dog_at;
+    one.carried.dog_ground = each * steps + 2.5;
+    one.carried.dog_covered_last_step = each;
+    one
+}
+
+#[test]
+fn neither_the_walker_nor_his_dog_slides_at_any_rate_of_pictures() {
+    let walking = FigurePose::Walking;
+    let figures = [
+        ("dog-walker/", ModelledFigure::DogWalker),
+        ("walked-dog/", ModelledFigure::WalkedDog),
+    ];
+    for per_second in [30_u32, 60, 90] {
+        for (word, figure) in figures {
+            // A picture that keeps the foot down lies a whole number of pictures' ground from where the first lay, so
+            // the same picture shown again has not moved.
+            let each = figure.ground_of_a_cycle(walking, 0) / 32.0;
+            let mut first = None;
+            for drawn in 0..200 {
+                let steps = f64::from(drawn * 30) / f64::from(per_second);
+                let one = after(steps.floor() + 1.0);
+                let shot = Shot::between(&DogWalkerLook, &one, steps.fract());
+                let picture = shot.pictures().into_iter().find(|p| p.name.contains(word));
+                let at = picture.expect("drawn").on.position.x();
+                let from = (at - *first.get_or_insert(at)) / each;
+                assert!(
+                    (from - from.round()).abs() < 0.01,
+                    "{word} {per_second} {drawn}: {from}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_dog_that_comes_round_is_laid_between_where_it_was_and_where_it_is() {
+    let mut one = walker(0);
+    one.carried.dog_at_before = Vec2::new(8.0, -6.0);
+    one.carried.dog_at = Vec2::new(16.0, 6.0);
+    let dog = |between: f64| {
+        let shot = Shot::between(&DogWalkerLook, &one, between);
+        let pictures = shot.pictures();
+        let at = pictures
+            .iter()
+            .position(|p| p.name.contains("walked-dog/"))
+            .expect("the dog");
+        (at, pictures[at].on.position, shot.strokes()[0].0[8])
+    };
+    let ((_, from, collar), (_, to, collar_after)) = (dog(0.0), dog(1.0));
+    assert!(near(to - from, Vec2::new(8.0, 12.0)), "{from:?} {to:?}");
+    assert!(near(collar_after - collar, Vec2::new(8.0, 12.0)));
+    assert!(near(dog(0.5).1, from.lerp(to, 0.5)));
+    // Who is nearer goes by where it is drawn: a quarter of the way it is still farther than he is.
+    assert_eq!((dog(0.25).0, dog(0.75).0), (0, 1));
+}
+
 /// A loose dog that has run `covered` px, going east with no way behind it.
 fn loose(covered: f64) -> EventSeen {
     let mut one = seen("loose_dog");

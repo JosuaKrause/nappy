@@ -595,6 +595,7 @@ fn what_its_looks_go_on_by_is_handed_on_and_asking_again_in_a_step_takes_it_no_f
     );
     assert!(walker.ground > 0.0 && walker.dog_ground > 0.0);
     assert!(walker.dog_at != Vec2::ZERO && walker.dog_way != 0);
+    assert!(walker.dog_at_before != Vec2::ZERO && walker.dog_covered_last_step > 0.0);
     // By the place one is put down one shifts about unlike the next.
     let other = carried_after(
         &mut street,

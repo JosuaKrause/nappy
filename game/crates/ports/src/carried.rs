@@ -55,6 +55,10 @@ pub struct Carried {
     pub dog_at: Vec2,
     pub dog_way: u8,
     pub dog_ground: f64,
+    /// Where it was from its walker at the step before, and the ground its legs covered in the last step: by these it is
+    /// laid between the two steps as its walker is.
+    pub dog_at_before: Vec2,
+    pub dog_covered_last_step: f64,
     /// What a shouter does, and the ground of that picture.
     pub is_ranting: bool,
     pub rant_ground: f64,
@@ -128,12 +132,19 @@ impl Carried {
         let (covered, way) = (seen.travelled, seen.way);
         let place = dog_place(way);
         let memory = &mut self.memory;
+        // The first asking of a step keeps where the dog was; one after it in the same step keeps that.
+        if seen.clock != memory.clock {
+            self.dog_at_before = self.dog_at;
+            self.dog_covered_last_step = 0.0;
+        }
         if !memory.has_begun {
             self.dog_at = place;
+            self.dog_at_before = place;
             self.dog_way = way;
             memory.dog_covered = covered + DOG_OUT_OF_STEP;
             memory.walker_covered = covered;
         } else {
+            let had = memory.dog_covered;
             let walked = covered - memory.walker_covered;
             memory.walker_covered = covered;
             if walked > 0.0 {
@@ -150,6 +161,7 @@ impl Carried {
                     }
                 }
             }
+            self.dog_covered_last_step += memory.dog_covered - had;
         }
         self.ground = memory.legs.ground(covered, way);
         self.dog_ground = memory.dog_legs.ground(memory.dog_covered, self.dog_way);
