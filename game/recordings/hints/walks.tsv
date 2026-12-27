@@ -1,0 +1,11 @@
+# name	steps	dev flags
+doorstep	300	--seed 4242 --day 1 --screenshot unused.png --after 200 --walk 10p4s
+off-route	600	--seed 4242 --day 1 --screenshot unused.png --after 200 --walk 1p3s4e2w3n2s3w
+accident	300	--seed 4242 --day 2 --spawn closure:0 --screenshot unused.png --after 200 --walk 2s2n2e2w
+cordoned	300	--seed 4242 --day 4 --spawn closure:0 --screenshot unused.png --after 200 --walk 2s2n2e2w
+roadworks	300	--seed 4242 --day 3 --spawn closure:0 --screenshot unused.png --after 200 --walk 2s2n2e2w
+asleep	520	--seed 1 --day 9 --meters 99 38 --spawn statue --screenshot unused.png --after 200 --walk 1p0.6e0.6w0.6E1.2W1.2E1.2W1.2E1.2W1.2E1.2W1.2E
+door	450	--seed 4242 --day 9 --screenshot unused.png --after 200 --walk 1s2p2E2W2e2w2S2N2s2n
+long	2700	--seed 4242 --day 8 --route mark,task,calm,home --invincible
+day5	1800	--seed 11 --day 5 --route mark,task,calm,home --invincible
+day14	1800	--seed 1 --day 14 --route mark,task,calm,home --invincible

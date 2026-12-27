@@ -29,6 +29,10 @@ classes, and change nothing of it.
   stand in `crates/the-game/tests/her_walks/answers/`, since holding them takes her step and her slide together. The large
   set is twenty walks of two minutes with drawn keys through two cities; `her/large.sha256` has its checksums.
   `her/ask.sh --help` says how it is run.
+- **`hints/`** plays walks of the old game (`walks.tsv`) and writes down at each step what its hints were lent (her,
+  the view, the live events and what their noise is where it was asked) and what they said: the bubble, what was told
+  and the run log's lines. `hints/ask.sh --help` says how it is run. The small set stands in
+  `crates/hints/tests/old_game/answers/`, and `hints/large.sha256` holds the large set's checksums.
 - **`atlas-and-ground/`** asks for the ground the old game lays in a recorded city, piece by piece
   (`atlas-and-ground/ask.sh --help`). Its small set stands in `crates/atlas-and-ground/tests/old_game/answers/` and is
   part of that crate's tests; a large one goes to a folder outside the repository, `atlas-and-ground/large.sha256` holds
