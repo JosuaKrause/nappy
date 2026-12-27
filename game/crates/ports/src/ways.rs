@@ -81,6 +81,12 @@ pub fn mover_for(row: &rows::EventDef) -> Mover {
     }
 }
 
+/// What `row` sees along: what stops its body, but for the ground off the streets, which a car does not drive on and sees
+/// over all the same.
+pub fn sees_along(row: &rows::EventDef) -> Mover {
+    Mover::of(mover_for(row).layers_blocked() & !Mover::STREETS)
+}
+
 /// How far a figure on foot reaches from its middle, in px: every walker of the events and of the resistance.
 pub const FIGURE_RADIUS: f64 = 9.0;
 

@@ -31,7 +31,7 @@
 use crate::{
     BabyNow, ChaseWays, EventNow, EventPhase, EventSeen, EventWord, Fronts, GoesOnBy,
     GroundAndPlans, HerNow, HerOnTheStreet, HerOrder, HutLines, InView, LaysLegs, LiveEvents,
-    MayGoOn, PassersBy, PastHer, Turns, WayFinder, mover_for,
+    MayGoOn, PassersBy, PastHer, Turns, WayFinder, sees_along,
 };
 use base::{GroundShape, Json, RunTrace, Vec2, VehicleFootprint};
 use facts::{EventId, MoveId, WorldMap};
@@ -403,7 +403,7 @@ pub trait EventState {
             world,
             self.place(),
             to,
-            mover_for(self.row()),
+            sees_along(self.row()),
             self.own_tiles(),
         )
     }

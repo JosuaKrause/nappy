@@ -8,7 +8,7 @@ use base::{Cell, GroundShape, Vec2, VehicleFootprint};
 use facts::{EventId, MoveId, WorldMap};
 use ports::{
     Ability, AbilityAsk, AbilityKind, AroundAnEvent, Aside, Begin, EventCore, EventPhase,
-    EventState, GroundAndPlans, HerNow, Told, mover_for,
+    EventState, GroundAndPlans, HerNow, Told, VehicleDoor, mover_for,
 };
 use rows::pursuit_spec::Start;
 use rows::{EventDef, event_boxes};
@@ -20,6 +20,9 @@ pub(super) type Slot = Option<Box<dyn Ability>>;
 
 /// How long one whose way to her is shut stands facing her before it turns away, in seconds.
 const FACES_HER_SHUT_OFF: f64 = 1.2;
+
+/// Between two men who get out by one side of a car, in px.
+const OFFICER_SPACING: f64 = 28.0;
 
 /// The core and the other abilities, to read or to change, and where she is for this turn.
 pub(super) struct Turn<'h, C, S> {
@@ -187,7 +190,7 @@ impl<C: Deref<Target = Core>, S: Deref<Target = [Slot]>> EventState for Turn<'_,
             return self.core.man.is_some()
                 && (!drawn.has_area() || around.view.sees_all(drawn))
                 && self
-                    .places_of_its_men()
+                    .places_of_its_men(self.core.row.lets_out())
                     .iter()
                     .flatten()
                     .all(|feet| around.view.sees_all(event_boxes::raised_hand_rect(*feet)));
@@ -209,7 +212,7 @@ impl<C: Deref<Target = Core>, S: Deref<Target = [Slot]>> EventState for Turn<'_,
             return true;
         };
         let gap = man.gets_out_no_nearer_than();
-        self.places_of_its_men()
+        self.places_of_its_men(self.core.row.lets_out())
             .iter()
             .flatten()
             .all(|feet| feet.distance_to(her.place) >= gap)
@@ -228,7 +231,7 @@ impl<C: Deref<Target = Core>, S: Deref<Target = [Slot]>> EventState for Turn<'_,
             return false;
         };
         let (reach, inside) = (take.stops_within(), around.view.picture());
-        self.places_of_its_men()
+        self.places_of_its_men(self.core.row.lets_out())
             .iter()
             .filter_map(|places| places.first())
             .any(|door| {
@@ -254,10 +257,112 @@ impl<C: Deref<Target = Core>, S: Deref<Target = [Slot]>> EventState for Turn<'_,
 }
 
 impl<C: Deref<Target = Core>, S: Deref<Target = [Slot]>> Turn<'_, C, S> {
-    /// For each man it lets out, where he may get out, in the order the places are tried: `VehicleDoor` is not carried
-    /// over yet, and no other row than one with [`AbilityKind::Investigation`] comes here.
-    fn places_of_its_men(&self) -> Vec<Vec<Vec2>> {
-        todo!("the doors of a vehicle come with what drives")
+    /// For each of `count` men, the places he may get out at, in the order they are tried. One that stands on its own
+    /// ground has a door and three more sides; one that drives has the door of each side, her side first, and its own
+    /// place, which is taken where none is open.
+    pub fn places_of_its_men(&self, count: i64) -> Vec<Vec<Vec2>> {
+        let core = self.core();
+        let Some(man) = &core.man else {
+            return Vec::new();
+        };
+        let reach = man.ground_shape().map_or(0.0, |shape| shape.reach());
+        let door = VehicleDoor::of(core.row.look().picture(), core.heading);
+        (0..count)
+            .map(|man| {
+                let aside = (man as f64 - (count - 1) as f64 * 0.5) * OFFICER_SPACING;
+                match door {
+                    Some(door) if core.row.body().stands_on_its_ground() => self
+                        .places_round_its_body(
+                            &door,
+                            door.stands_at(reach, man, count),
+                            reach,
+                            aside,
+                        ),
+                    _ => self.places_at_its_sides(
+                        door.map(|door| door.stands_at(reach, man, count)),
+                        reach,
+                        aside,
+                    ),
+                }
+            })
+            .collect()
+    }
+
+    fn places_round_its_body(
+        &self,
+        door: &VehicleDoor,
+        before_the_door: Vec2,
+        reach: f64,
+        aside: f64,
+    ) -> Vec<Vec2> {
+        let heading = self.core.heading;
+        let her_side = self.side_she_is_on();
+        let clear = reach + VehicleDoor::CLEAR + door.stands_proud();
+        let outside = |way: Vec2| self.outside_its_body(way, clear);
+        if heading.y().abs() > heading.x().abs() {
+            vec![
+                outside(-heading) + her_side * before_the_door.y(),
+                outside(her_side) + heading * aside,
+                outside(-her_side) + heading * aside,
+                outside(heading) + her_side * aside,
+            ]
+        } else {
+            vec![
+                outside(her_side) + heading * before_the_door.x(),
+                outside(-her_side) + heading * before_the_door.x(),
+                outside(-heading) + her_side * aside,
+                outside(heading) + her_side * aside,
+            ]
+        }
+    }
+    fn outside_its_body(&self, way: Vec2, clear: f64) -> Vec2 {
+        let (here, ground) = (self.core.place, self.core.solid_box());
+        let to_the_edge = if way.x() + way.y() > 0.0 {
+            ground.end() - here
+        } else {
+            here - ground.position
+        };
+        here + way * (way.x().abs() * to_the_edge.x() + way.y().abs() * to_the_edge.y() + clear)
+    }
+
+    fn places_at_its_sides(
+        &self,
+        before_the_door: Option<Vec2>,
+        reach: f64,
+        aside: f64,
+    ) -> Vec<Vec2> {
+        let core = self.core();
+        let ground = core.row.vehicle_ground();
+        // The picture shortens a car that drives up the screen, and its door with it.
+        let along = match (&ground, before_the_door) {
+            (Some(ground), Some(before)) if core.row.drives_at_its_real_size() => {
+                before.x() * ground.half_extents(core.heading).x() * 2.0
+                    / ground.on_the_ground().x()
+            }
+            _ => aside,
+        };
+        let half = match ground {
+            Some(ground) => ground.half_extents(core.heading).y(),
+            None => core
+                .row
+                .ground_shape()
+                .map_or(0.0, |shape| shape.rounding_radius()),
+        };
+        let out = self.side_she_is_on() * (half + reach + VehicleDoor::CLEAR);
+        let forward = core.heading * along;
+        vec![
+            core.place + out + forward,
+            core.place - out + forward,
+            core.place,
+        ]
+    }
+    /// Its left where she is on neither side.
+    fn side_she_is_on(&self) -> Vec2 {
+        let across = self.core.heading.orthogonal();
+        let is_on_the_other = self
+            .her
+            .is_some_and(|her| (her.place - self.core.place).dot(across) < 0.0);
+        if is_on_the_other { -across } else { across }
     }
 
     /// The ground his warning's picture fills: for a roadblock's guard at the post on her side.

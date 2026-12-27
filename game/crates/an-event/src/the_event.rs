@@ -13,6 +13,7 @@ mod compose;
 mod core;
 mod drawn_box;
 mod event;
+mod figure;
 mod hold;
 mod landed;
 mod noise;

@@ -5,6 +5,7 @@
 
 use super::charge_record::ChargeRecord;
 use super::drawn_box::drawn_box;
+use super::figure::Figure;
 use super::landed::Ledger;
 use base::angles::TAU;
 use base::floats::{ceili, wrapf};
@@ -74,6 +75,9 @@ pub(super) struct Core {
     pub own_tiles: Vec<Cell>,
     /// Where the guard of a hut stands from its middle.
     pub guard_from_here: Vec2,
+    pub figure: Figure,
+    /// When its hut's door was opened for a guard, on its own clock.
+    pub door_opened_at: f64,
 }
 
 impl Core {
@@ -102,6 +106,7 @@ impl Core {
         self.guard_from_here = event_boxes::hut_guard_beside(doorway);
         self.seen.footprint = stance.footprint();
         self.stance = stance;
+        self.figure.stand_at(self.place);
     }
 
     pub fn is_waiting(&self) -> bool {

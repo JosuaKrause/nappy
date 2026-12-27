@@ -5,6 +5,7 @@
 use super::charge_record::ChargeRecord;
 use super::compose::{MakesTheOthers, compose};
 use super::core::Core;
+use super::figure::Figure;
 use super::landed::Ledger;
 use super::noise::{self, Reading};
 use super::turn::{Changing, Slot, Turn};
@@ -13,11 +14,11 @@ use facts::{BodyStance, EventId, EventSave, GateId, MoveProposal, WorldMap};
 use ports::{
     Ability, AbilityAsk, AbilityKind, AroundAnEvent, Begin, Caret, ChargeEnd, EventCore, EventNow,
     EventPhase, EventReach, EventSeen, EventState, EventWord, Gives, GroundAndPlans, GuardNow,
-    HerNow, Landed, LiveEvent, MakesEvents, Spawn, Told, WarningClock, WayFinder, expected_impact,
-    mover_for,
+    HerNow, Landed, LiveEvent, MakesEvents, Spawn, Told, VehicleNow, WarningClock, WayFinder,
+    expected_impact, mover_for, sees_along,
 };
 use rows::route_spec::Kind;
-use rows::{EventDef, PictureSizes};
+use rows::{EventDef, PictureSizes, barrier_kit};
 use std::rc::Rc;
 
 /// What a pelican is called in every line of the log and every count, in place of its row.
@@ -130,7 +131,10 @@ impl Event {
             drawn_box: Rect::default(),
             own_tiles: Vec::new(),
             guard_from_here: Vec2::ZERO,
+            figure: Figure::default(),
+            door_opened_at: f64::NEG_INFINITY,
         };
+        core.figure.face(asked.facing);
         core.land_at(world, stance);
         if row.waits_for_her() {
             core.phase = EventPhase::Waiting;
@@ -485,10 +489,23 @@ impl Event {
         seen.is_silenced = core.is_silenced;
         seen.is_on_a_call = now.is.on_a_call;
         seen.axis = core.stance.spine_along(core.heading);
+        seen.is_its_door_open = core.clock - core.door_opened_at < barrier_kit::DOOR_OPEN_SECONDS;
+        now.vehicle = row.investigates().then(|| VehicleNow {
+            has_parked: core.phase == EventPhase::Parked,
+            officers_owed: 0,
+            lets_out: core.man.clone(),
+            officers: Vec::new(),
+            doors: Vec::new(),
+        });
         for ability in self.slots.iter().filter_map(|slot| slot.as_deref()) {
             ability.shows(&mut now, &mut core.seen);
         }
         core.seen.guard = now.guard;
+        core.figure.go_on(&now, &mut core.seen);
+        if let Some(vehicle) = &mut now.vehicle {
+            vehicle.doors = Turn::new(&*core, &self.slots[..], core.her.as_ref())
+                .places_of_its_men(i64::from(vehicle.officers_owed));
+        }
         core.now = now;
     }
 
@@ -620,7 +637,7 @@ impl LiveEvent for Event {
             && core.is_past_its_warning()
             && core.place.distance_to(her.place) <= core.row.lethal_reach()
             && (!core.row.pursues()
-                || ways.clear_line(world, core.place, her.place, mover_for(&core.row), &[]))
+                || ways.clear_line(world, core.place, her.place, sees_along(&core.row), &[]))
     }
     fn will_strike(&self, world: &dyn WorldMap, her: &HerNow) -> bool {
         self.comes_over(world, her)
@@ -771,8 +788,9 @@ impl LiveEvent for Event {
                 }
             }
             EventWord::RaiseTheGuardsHand(is_up) => event.core_mut().warns_with_his_hand = *is_up,
-            // The door he comes out of is a look's to open, by the moment his row's guard is sent.
-            EventWord::LetAGuardOut => {}
+            EventWord::LetAGuardOut => {
+                event.core_mut().door_opened_at = event.core().clock;
+            }
             // The manager steps no event it holds by hand, so there is nothing to keep here.
             EventWord::HoldByHand => {}
             EventWord::WalkOnByHand(seconds) => {

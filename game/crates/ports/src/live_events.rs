@@ -30,7 +30,7 @@ pub struct EventNow {
     /// Where it goes and how fast, in px a second.
     pub velocity: Vec2,
     pub phase: EventPhase,
-    /// Seconds since it began, its telegraph taken off.
+    /// Seconds it has existed, its telegraph and its wait included.
     pub age: f64,
     pub reach: EventReach,
     pub is: EventIs,
@@ -478,7 +478,8 @@ pub struct EventSeen {
     pub id: EventId,
     pub row: Rc<EventDef>,
     pub place: Vec2,
-    /// The place of the step before; a picture is drawn between the two.
+    /// The place of the step before; a picture is drawn between the two. It is [`EventSeen::place`] once the event was put
+    /// down, moved or came back, so that nothing slides there.
     pub place_before: Vec2,
     pub facing: Vec2,
     /// The way its long side runs.
@@ -498,8 +499,8 @@ pub struct EventSeen {
     pub travelled: f64,
     pub covered_last_step: f64,
     pub is_walking: bool,
-    /// How each figure of it holds itself while it stands: its own, then those of the men at its posts, by side. Empty for
-    /// a thing that is no figure. The event keeps a [`crate::StandingMotion`] for each and takes it on in its step.
+    /// How each figure of it holds itself while it stands: its own, then those of the men at its posts, by side; at a barrier
+    /// nobody has left there is none of its own. Empty for a thing that is no figure. The event keeps a [`crate::StandingMotion`] for each and takes it on in its step.
     pub stands: Vec<crate::StandsNow>,
     /// The way of eight it is drawn in, kept until it has turned well past it.
     pub way: u8,
@@ -534,6 +535,11 @@ pub struct EventSeen {
     /// The way it came, the oldest place first and its own last, for those who go behind it ([`place_back`]); empty for
     /// one nobody follows.
     pub trail: Vec<Vec2>,
+    /// The ground those behind it have covered since it began, whatever moved it, which their strides go by; 0 with an empty
+    /// trail.
+    pub trail_covered: f64,
+    /// The door of its hut stands open, for a guard who comes out of it.
+    pub is_its_door_open: bool,
 }
 
 /// One bird or beast of a flock.
@@ -637,6 +643,8 @@ impl EventSeen {
             footprint: Rect::default(),
             into_the_door: 0.0,
             trail: Vec::new(),
+            trail_covered: 0.0,
+            is_its_door_open: false,
         }
     }
 }

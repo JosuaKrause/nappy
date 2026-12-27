@@ -80,6 +80,7 @@ impl Ability for Trail {
     }
     fn shows(&self, _now: &mut EventNow, seen: &mut EventSeen) {
         seen.trail.clone_from(&self.places);
+        seen.trail_covered = self.covered;
     }
     fn save(&self, _core: &dyn EventState) -> Option<(&'static str, Json)> {
         let places = self
