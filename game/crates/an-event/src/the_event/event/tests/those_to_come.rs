@@ -1,15 +1,17 @@
 //! Whether what chases, drives and leaves can stand on the core: a dog, a vehicle that lets a man out, the man who walks
 //! back to it and a guard who leaves his barrier, each through its life and saved and restored in its middle.
 //!
-//! The abilities are drafts of those two modules, written against the heads of `ports` alone (`drafts.rs`). What is held
-//! here is the core's side: what it lends them, when it asks them, what it keeps for them. The suites of the modules
-//! themselves come with them.
+//! What chases is the crate's own (`that_chase`); the car and the departure are drafts of the module to come, written
+//! against the heads of `ports` alone (`drafts.rs`). What is held here is the core's side: what it lends them, when it
+//! asks them, what it keeps for them. Why the two stand together: each such life needs an ability of either module.
 
 use super::*;
 use rows::{HuntSpec, LethalSpec, NoticeSpec, PursuitSpec, RouteSpec, VehicleSpec};
 
 mod drafts;
-use drafts::{Drafts, STANDS_WITH_HER};
+use drafts::Drafts;
+
+const STANDS_WITH_HER: f64 = tuning::OFFICER_STOP_SECONDS;
 
 /// The event as its plan brings it back: made anew, then given what the first one saved.
 fn brought_back(street: &mut Street, event: &Event, asked: &Spawn) -> Event {
@@ -54,7 +56,7 @@ const SHAKEN_OFF: Told = Told::PursuitEnded {
 fn dog() -> Rc<EventDef> {
     row_of(|d| {
         d.notice = Some(NoticeSpec::at(200.0));
-        d.pursuit = Some(PursuitSpec::at(90.0).warning_for(1.0));
+        d.pursuit = Some(PursuitSpec::at(90.0).warning_for(1.0).standing());
         d.lethal = LethalSpec::within(20.0);
         d.departs_at = 80.0;
     })
@@ -177,10 +179,11 @@ fn a_car_is_solid_the_way_it_drives_and_never_comes_down_round_her() {
 fn a_car_stops_for_her_owes_its_man_and_waits_for_him_before_it_is_over() {
     let (mut street, row) = (Street::new(), patrol());
     street.view = SeenGround::around(down(5000.0));
-    street.put_her(down(140.0));
+    street.put_her(down(250.0));
     let mut event = street.make_with(&on_its_way(&row, 2000.0), &Drafts);
     street.tell(&mut event, &EventWord::LetsOutAs(officer()));
-    street.step(&mut event, 0.1);
+    // Its tail was in a junction's box, where it would not stop either.
+    street.step(&mut event, 2.0);
     assert!(event.now().is.waiting, "she would not see him get out");
     street.view = SeenGround::around(event.now().place);
     street.step(&mut event, STEP);
@@ -292,7 +295,7 @@ fn a_man_looks_at_her_as_he_gets_out_and_away_from_his_vehicle_where_nobody_is()
 #[test]
 fn a_man_stops_her_calls_the_others_off_and_walks_back_in_her_sight_to_his_door() {
     let mut street = Street::new();
-    street.put_her(down(200.0));
+    street.put_her(down(250.0));
     let (mut event, door) = out_of_a_vehicle(&mut street);
     street.step(&mut event, 0.5 + 1.0);
     goes_on(&mut street, &event, &asked(&officer()));

@@ -44,10 +44,23 @@ classes, and change nothing of it.
   shade on roofs and ground, the outlines of what stands on a roof, and the walls that can fall into a street with every
   house drawn without them, which the large set asks of the facts' cities too. Its small set stands in
   `crates/houses/tests/old_game/answers/` and is read by the tests of `houses` and of `shadows`.
+- **`street-judge/`** plays runs through their dawns and writes down every question put to the day's street rules, every
+  plan built and the ground of every row, in the order asked. It stands on the dawn recorder's run in `dawn/`
+  (`played_run.gd`, `dawn_file.gd`, `row_form.gd`), and reads the day planner's own text to put its judge there. Its
+  small set holds the escape's city of one seed too, on a run that has played no day.
+- **`dawn-draws/`** plays runs of the dawn recorder's sets once more and writes down what the draws of a day's units ask
+  and are answered: each bag with every marble that came up, the rows' own ground, each plan built and judged. It
+  draws the units of a few days on a walk besides, ahead of their turn and round what her walk lays. The city, the places
+  and what each unit drew are read from the recorder's files. It stands on `dawn/` and on the judge and the builder of
+  `street-judge/` that say what they are asked.
 - **`city-making/`** makes cities and writes down every try at one, with what the routes and the regions answered while it
   was made. `city-making/ask.sh --help` says how it is run. Its small set stands in `crates/city-making/tests/answers/`.
 - **`sent-to-her/`** asks in what order each day hands her what it owes and how long it waits between two, for the
   tests of `the-event-manager`.
+- **`dawn-phases/`** runs the phases of a dawn one by one in the dawn recorder's runs (`dawn/`) and writes down what each
+  asks of the street's rules, the ground and the places, what it is answered, and the plans and places it leaves.
+  `dawn-phases/ask.sh --help` says how it is run. Its small set stands in `crates/dawn-phases/src/order/tests/answers/`,
+  beside the test that reads it, and `dawn-phases/large.sha256` holds the large set's checksums.
 - **`finding-the-way/`** builds city days with their closures, seals and bodies and her walking, and asks for steps,
   walks, ways, chases, sweeps and their repairs, the way past her and where a thing may start.
   `finding-the-way/ask.sh --help` says how it is run. The small set and the grounds it was asked on stand in
@@ -70,6 +83,12 @@ classes, and change nothing of it.
   fields are its form's. The large set is the cities of the 200 seeds of `tests/test_generator.gd` and all fourteen
   days of 20 runs, 14 on seeds of those and 6 on other sizes, outside the repository, with its checksums in
   `dawn/large.sha256`; `came.list` in it counts what its days hold.
+
+- **`seals/ask.sh`** (with `ask.gd` and `escape.gd`) asks for the seals of the last night of the city of seed 1000,
+  which no run of `dawn/` reaches: what the seals are handed, the escape's walk and the walls that can fall into each
+  street, and what they answer, every seal and fallen front and the number drawn next. Its answer is
+  `crates/seals/tests/old_game/escape/`, part of that crate's tests; the city is `dawn/`'s recorded one, and the script
+  stops where the one it makes is not.
 
 **What the files of `dawn/` hold that their names do not say:**
 
@@ -98,11 +117,11 @@ classes, and change nothing of it.
   is where a mark on the city is left.
 
 **What of a dawn has no file of its own.** `seals`: its answer is the plans of `day-plan` that are seals, and `fallen`.
-`street-judge`
-and the bags of `dawn-phases`: what they answer shows in `day-plan` and `draws` alone. The resistance's dawn: its wishes
+`street-judge` and the bags of `dawn-phases`: what they answer shows in `day-plan` and `draws` alone, and question by
+question in `street-judge/` and `dawn-draws/`. The resistance's dawn: its wishes
 and the ground of its narrow target are handed to the planner and written nowhere; the area they set aside is
 `day-plan`'s `besides`. The mast sites and the sidewalks before the walls a poster may go up on: not written. The
-escape's dawn, whose seals are handed the walls that can fall too: no run here goes past the last day. The crossing of
+escape's dawn: no run here goes past the last day, so its seals have an asking of their own (`seals/`). The crossing of
 the first day's cars: what the crowd is handed for it follows from `lesson-walk`.
 
 **A question is written twice** (but in `controls/`), in GDScript here and in Rust in the crate's `tests/old_game/` or
@@ -135,3 +154,7 @@ feature.
   each machine takes the one or the other.
 - **`paint/`** asks how the old game cuts shade, draws a caret and eases a halo; its answers stand in
   `crates/paint/tests/old_game/` and are part of that crate's tests.
+- **`picture-tables/`** asks which picture each row's look shows, whom it draws from a model, its thought, the layers of
+  the partly animated pictures, the pose of a man who comes after her, which pictures are held whole, and on a city what
+  each placement covers and which way a hut's doorway looks. `picture-tables/ask.sh --help` says how it is run; its small
+  set is `crates/picture-tables/tests/old_game/answers/`, and `picture-tables/large.sha256` holds the large one's sums.

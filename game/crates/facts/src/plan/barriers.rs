@@ -288,7 +288,7 @@ fn stands_in_a_pit(map: CityNow<'_>, body: &EventPlan) -> bool {
 
 /// Whether `body`, on `segment`, leaves her no place before a way in: a house's door, or the mouth of an alley or an
 /// archway.
-fn shuts_a_way_in(
+pub fn shuts_a_way_in(
     map: CityNow<'_>,
     segment: &Segment,
     body: &EventPlan,
@@ -317,7 +317,7 @@ fn shuts_a_way_in(
 }
 
 /// The mouths of the alleys and archways that open onto `segment`, each as the tiles of the street before it.
-fn mouths_onto(map: CityNow<'_>, segment: &Segment) -> Vec<Vec<Cell>> {
+pub fn mouths_onto(map: CityNow<'_>, segment: &Segment) -> Vec<Vec<Cell>> {
     let rect = segment.tile_rect();
     let (along, across, long) = if segment.is_horizontal() {
         (Cell::RIGHT, Cell::DOWN, rect.size.x)

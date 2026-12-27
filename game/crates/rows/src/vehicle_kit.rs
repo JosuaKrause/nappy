@@ -1,7 +1,8 @@
 //! Replaces `src/events/data/vehicle_kit.gd`.
 
+use crate::body_spec::{BodySpec, Lie};
 use crate::event_def;
-use base::{OrderedMap, Vec2, rolling_wheels};
+use base::{OrderedMap, Rect, Vec2, VehicleFootprint, rolling_wheels};
 use std::sync::LazyLock;
 
 /// The pictures of a sliding door on its way open, one after another. `VehicleDoor` says when each shows.
@@ -621,6 +622,34 @@ impl VehicleKit {
     /// The point of `shadow()`'s canvas that lies on the middle of the vehicle's ground line.
     pub fn ground_point_on_the_shadow(&self) -> Vec2 {
         self.ground_point_on_the_shadow
+    }
+
+    /// The way a vehicle that stands is pictured: the way it is parked, `sector` (`EightDirection`), and for one that
+    /// lies across its street, which is up and down the screen on every street, the one of its ends it has a picture of.
+    /// Replaces `EventVehicleLook._way_of()`.
+    pub fn standing_way(&self, body: &BodySpec, sector: i64) -> &'static str {
+        if body.lies() != Lie::Across {
+            way_of(sector)
+        } else if self.ways.contains(&"north") {
+            "north"
+        } else {
+            "south"
+        }
+    }
+
+    /// How far along the screen from its place the middle of a vehicle lies that stands across `house`
+    /// (`BodyStance.backs_in_over()`) with its nose at the curb, heading `way`; 0 for one with no such ground. Replaces
+    /// `EventVehicleLook._middle_of_a_backed_in_one()`.
+    pub fn middle_of_a_backed_in_one(&self, house: Rect, way: &str) -> f64 {
+        if !house.has_area() {
+            return 0.0;
+        }
+        let half = VehicleFootprint::of(self.name).half_length(false);
+        if way == "west" {
+            house.position.x() + half
+        } else {
+            house.end().x() - half
+        }
     }
 
     /// The empty rows below what each view draws, by view, as `ModelledVehicle` takes them.

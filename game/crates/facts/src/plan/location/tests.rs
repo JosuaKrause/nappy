@@ -167,3 +167,11 @@ fn a_place_that_is_not_to_be_had_is_never_open() {
         "a draw that finds nothing leaves who holds it"
     );
 }
+
+#[test]
+fn a_place_the_wall_holds_is_taken_and_names_no_plan() {
+    let mut place = alley();
+    assert!(place.is_open() && !place.is_the_walls());
+    place.take_for_the_wall();
+    assert!(place.is_the_walls() && place.is_taken() && !place.is_open());
+}

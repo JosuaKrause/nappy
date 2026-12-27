@@ -35,6 +35,8 @@ pub struct AroundHer<'a> {
     /// like), and the root changes nothing for it again.
     pub run: &'a mut RunState,
     pub view: &'a dyn InView,
+    /// The crowd's people, lent on with the word to a man a vehicle lets out ([`crate::CrowdAtHand`]).
+    pub passers_by: &'a dyn crate::PassersBy,
     pub ways: &'a dyn WayFinder,
     pub starts: &'a dyn WhereToStart,
     pub ground: &'a dyn GroundForRows,

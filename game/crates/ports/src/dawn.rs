@@ -1,9 +1,9 @@
 //! What dawn's parts ask of each other while a day is planned: the ground for a row, the plan a row gets at a tile, and
-//! whether there is room. `street-judge` implements all three; `dawn-draws`, `dawn-phases`, `seals`, `resistance` and
-//! the manager are handed them. Who makes them in the middle of a dawn is in [`crate::MakesTheRules`].
+//! whether there is room. `street-judge` implements all three; `dawn-draws`, `dawn-phases`, `resistance` and the
+//! manager are handed them. Who makes them in the middle of a dawn is in [`crate::MakesTheRules`].
 
 use base::{BlockerRole, Cell, CellRect, Random, Rect, StreetSide, Vec2};
-use facts::{CityNow, EventPlan};
+use facts::{CityNow, DrawnBox, EventPlan, WorldMap};
 use rows::EventDef;
 use std::rc::Rc;
 
@@ -18,6 +18,18 @@ pub trait GroundForRows {
     /// the screen: what her walk asks for a row that pastes a front. The old `offers_for(row, AT_THE_FRONT)`.
     fn fronts_for(&self, row: &Rc<EventDef>) -> &[(Cell, f64)] {
         self.offers_for(row, None)
+    }
+    /// Whether `offers_for_role()` names this one tile, with nothing worked out for any other. The old
+    /// `offers_for_role_at()`.
+    fn is_offered(&self, row: &Rc<EventDef>, role: BlockerRole, tile: Cell) -> bool {
+        self.offers_for_role(row, role)
+            .iter()
+            .any(|(offered, _)| *offered == tile)
+    }
+    /// How many times likelier a tile of a route's own street is than any other, for what is met on the way. The fifth
+    /// of the weights, beside the four of [`GroundWeights`].
+    fn weight_on_the_routes(&self) -> i64 {
+        1
     }
     /// The house fronts whose road is too short for the vehicle that comes to them. They are offered too, after the
     /// others: the engine still comes near.
@@ -101,7 +113,9 @@ pub struct BuildAsk {
 /// Whether a plan leaves everybody the room the street's rules owe them. Replaces
 /// `src/events/model/street_rules/street_invalidation.gd` as it is asked from outside its part.
 pub trait RoomOnTheStreet {
-    /// How much room `candidate` in `role` on `tile` has left among the plans round it.
+    /// How much room `candidate` in `role` on `tile` has left among the plans round it. It may stand in `among` itself:
+    /// it is left out there only as the very reference handed in as `candidate`, so a copy of a plan that stands is
+    /// judged against that plan and refused.
     fn room(
         &mut self,
         city: CityNow<'_>,
@@ -121,6 +135,17 @@ pub trait RoomOnTheStreet {
         tile: Cell,
         among: &[&EventPlan],
     ) -> Option<RoomLeft>;
+    /// The role `candidate`, asked about in `role`, takes on the ground it was built on: a wall where it walks a beat that
+    /// leaves her no way off its sidewalk, else `role`. [`RoomOnTheStreet::room`] judges it so, and whoever takes the
+    /// place gives the plan this one.
+    fn role_it_takes(
+        &self,
+        _city: CityNow<'_>,
+        _candidate: &EventPlan,
+        role: BlockerRole,
+    ) -> BlockerRole {
+        role
+    }
     /// Whether the lines she can walk past `candidate` stay open.
     fn keeps_her_lines(
         &mut self,
@@ -128,7 +153,8 @@ pub trait RoomOnTheStreet {
         candidate: &EventPlan,
         among: &[&EventPlan],
     ) -> bool;
-    /// This ground is kept quiet for the rest of the day. Said once, by the first day's lessons; it only adds a refusal.
+    /// This ground is kept quiet for the rest of the day. Said once to each judge of the day, by the first day's lessons;
+    /// it only adds a refusal.
     fn keep_quiet(&mut self, ground: &[Rect]);
     /// The plans round `candidate` a rule could look at.
     fn round(&self, candidate: &EventPlan, among: &[&EventPlan]) -> Vec<usize>;
@@ -158,6 +184,16 @@ pub trait StreetRule {
     fn best_first(&self, tiles: &[Cell]) -> Vec<Cell> {
         tiles.to_vec()
     }
+    /// Those of `tiles`, in their order, where the rule lets `row` stand, in lists of which each holds the one before it:
+    /// the best places, and then more and more of the lesser ones. The old `ParkGroundRule.best_first()`.
+    fn lists_best_first(
+        &self,
+        _city: CityNow<'_>,
+        _row: &EventDef,
+        tiles: &[Cell],
+    ) -> Vec<Vec<Cell>> {
+        vec![self.best_first(tiles)]
+    }
 }
 
 /// A rule that refuses the tiles it is given.
@@ -173,6 +209,60 @@ impl StreetRule for FakeRule {
         _among: &[&EventPlan],
     ) -> bool {
         !self.0.contains(&tile)
+    }
+}
+
+/// What a day's placement asks about the pictures on the screen, so that nobody stands where a parked vehicle is drawn
+/// over him. `picture-tables` implements it; `street-judge` is handed it as it is made. The boxes are in px of the world,
+/// where the plan stands. Replaces `src/events/model/drawn_boxes.gd`.
+pub trait DrawnBoxes {
+    /// The box the picture covers where the plan is a vehicle standing still.
+    fn vehicle_of(&self, world: &dyn WorldMap, plan: &EventPlan) -> Option<DrawnBox>;
+    /// A box that holds every box of `people_of()`, with no area for a plan with nobody: asked first, since it is cheap.
+    fn people_reach(&self, world: &dyn WorldMap, plan: &EventPlan) -> Rect;
+    /// The boxes of those who stand or sit in one place in the plan's picture.
+    fn people_of(&self, world: &dyn WorldMap, plan: &EventPlan) -> Vec<DrawnBox>;
+}
+
+/// Boxes by the row's id, each about the place its plan was given.
+#[derive(Clone, Debug, Default)]
+pub struct FakeDrawnBoxes {
+    pub vehicles: Vec<(&'static str, DrawnBox)>,
+    pub people: Vec<(&'static str, DrawnBox)>,
+}
+
+impl FakeDrawnBoxes {
+    fn drawn(boxes: &[(&'static str, DrawnBox)], plan: &EventPlan) -> Vec<DrawnBox> {
+        let at = plan.placed_at();
+        boxes
+            .iter()
+            .filter(|(row, _)| *row == plan.row().id())
+            .map(|(_, one)| {
+                let about = one.bounds();
+                DrawnBox::new(
+                    Rect::at(about.position + at, about.size),
+                    one.sorts_at() + at.y(),
+                    one.may_be_covered(),
+                )
+            })
+            .collect()
+    }
+}
+
+impl DrawnBoxes for FakeDrawnBoxes {
+    fn vehicle_of(&self, _world: &dyn WorldMap, plan: &EventPlan) -> Option<DrawnBox> {
+        Self::drawn(&self.vehicles, plan).pop()
+    }
+    fn people_reach(&self, world: &dyn WorldMap, plan: &EventPlan) -> Rect {
+        let people = self.people_of(world, plan);
+        people
+            .iter()
+            .map(DrawnBox::bounds)
+            .reduce(Rect::merge)
+            .unwrap_or_default()
+    }
+    fn people_of(&self, _world: &dyn WorldMap, plan: &EventPlan) -> Vec<DrawnBox> {
+        Self::drawn(&self.people, plan)
     }
 }
 
