@@ -480,7 +480,7 @@ the-event-manager	RoadsToAFront	new	makes	1	src/events/simulation/event_spawner.
 the-event-manager	RoadsToAFront	stops_for	calls	2	src/events/simulation/event_spawner.gd:442	ports::GroundForRows::stops_for
 the-event-manager	RoadsToAFront.Stop	at	calls	3	src/events/simulation/event_spawner.gd:470
 the-event-manager	RoadsToAFront.Stop	furthest_on	calls	1	src/events/simulation/event_spawner.gd:474
-the-event-manager	RoadsToAFront.Stop	ways_out	calls	1	src/events/simulation/event_spawner.gd:443	maybe: ports::PlansTheEscape::ways_out
+the-event-manager	RoadsToAFront.Stop	ways_out	calls	1	src/events/simulation/event_spawner.gd:443	
 street-judge	RuleAsk	_allowed	writes	1	src/events/model/route_piece_ask.gd:39
 street-judge	RuleAsk	allowed	calls	3	src/events/model/room_ask.gd:70
 resistance	RuledRoadblockGround	tiles_touching	calls	1	src/resistance/resistance_director.gd:2078	facts::plan::placing::tiles_touching

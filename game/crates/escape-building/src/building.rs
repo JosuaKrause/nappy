@@ -1,14 +1,12 @@
 //! The building as ground: where she may stand, what stops a line, where its walls are. Replaces the part of
 //! `src/interior/interior_map_plan.gd` that answers as a map, and the walls `src/interior/interior_scene.gd` puts up.
 
-use crate::city_walk::{Chain, EscapeRoute};
+use crate::city_walk::EscapeRoute;
 use crate::flights;
 use crate::inside;
 use crate::layout::{Door, Layout, Part};
 use base::floats::deg_to_rad;
-use base::{
-    Cell, CellRect, CityExit, GroundRule, OrderedMap, Rect, ShutLanes, TileGrid, Vec2, polygons,
-};
+use base::{Cell, CellRect, GroundRule, OrderedMap, Rect, ShutLanes, TileGrid, Vec2, polygons};
 use facts::map::tiles::InteriorTile;
 use facts::{
     BlockedLayer, BodyOwner, CityFixtures, CityNow, EscapeWalk, EventPlan, Mover, WorldMap,
@@ -257,22 +255,6 @@ impl HoldsGround for Building {
 /// What the planner of a day asks for the escape's two sections. The city's asks the building nothing, but the root has one
 /// at hand and need not keep another thing for it.
 impl PlansTheEscape for Building {
-    fn ways_out(&self, city: CityNow<'_>) -> Vec<(CityExit, Vec<Vec2>)> {
-        let cells = city.map.route_cells();
-        let route = EscapeRoute::through(city);
-        let way = |chain: &Chain| {
-            chain
-                .cells
-                .iter()
-                .map(|cell| cells.middle_of(*cell))
-                .collect()
-        };
-        route
-            .chains()
-            .iter()
-            .map(|chain| (chain.exit, way(chain)))
-            .collect()
-    }
     fn walk_through_the_city(&self, city: CityNow<'_>) -> EscapeWalk {
         EscapeRoute::through(city).walk().clone()
     }
