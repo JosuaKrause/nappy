@@ -1,0 +1,131 @@
+//! The runs' logs in the browser's store, as the old game kept its files. Replaces the folder per run under
+//! `user://telemetry/`.
+//!
+//! **Each run is kept on its own and every line at once**, so that a page that is closed or breaks has lost none. A
+//! run lies in parts of [`PART`] characters, since a line is added by writing its part again and no more. **The old
+//! game deletes nothing; a browser's store is small and holds the save too**, so the logs take [`MOST`] characters at
+//! the most: the oldest run goes first, whole, and a run that alone is longer keeps its beginning and says how many
+//! lines were left out. **A page that can keep nothing** (a store that drops what is written) still has this run's
+//! log in memory, for the link that saves it.
+
+use ports::Store;
+
+/// The most characters of log that are kept, about a tenth of what a browser gives a page.
+const MOST: usize = 500_000;
+/// The most of one part; a longer line has a part of its own.
+const PART: usize = 8_000;
+/// Which runs are kept, oldest first: a line each of its number, its parts and its characters.
+const INDEX: &str = "nappy-log-index";
+
+#[derive(Clone, Copy, Debug)]
+struct Run {
+    number: u64,
+    parts: usize,
+    length: usize,
+}
+
+fn key(run: u64, part: usize) -> String {
+    format!("nappy-log-{run}-{part}")
+}
+
+/// The runs of the index; a line that is not three numbers is no run.
+fn index(store: &dyn Store) -> Vec<Run> {
+    let text = store.read(INDEX).unwrap_or_default();
+    let run = |line: &str| {
+        let mut words = line.split(' ');
+        Some(Run {
+            number: words.next()?.parse().ok()?,
+            parts: words.next()?.parse().ok()?,
+            length: words.next()?.parse().ok()?,
+        })
+    };
+    text.lines().filter_map(run).collect()
+}
+
+/// The open run's log and its place in the store.
+#[derive(Clone, Debug)]
+pub struct Keeping {
+    number: u64,
+    /// The whole run, each line ended by a line feed.
+    text: String,
+    /// Where the part being written begins in `text`, and its number.
+    part_from: usize,
+    part: usize,
+    left_out: usize,
+}
+
+impl Keeping {
+    /// A run begins: it is numbered after the newest kept.
+    pub fn open(store: &dyn Store) -> Self {
+        Self {
+            number: index(store)
+                .last()
+                .map_or(1, |run| run.number.saturating_add(1)),
+            text: String::new(),
+            part_from: 0,
+            part: 0,
+            left_out: 0,
+        }
+    }
+
+    /// Keeps the lines, writing what they changed.
+    pub fn keep(&mut self, store: &mut dyn Store, lines: &[String]) {
+        if lines.is_empty() {
+            return;
+        }
+        for line in lines {
+            if self.left_out > 0 || self.text.len() + line.len() + 1 > MOST {
+                self.left_out += 1;
+                continue;
+            }
+            let part_is_full = self.text.len() - self.part_from + line.len() + 1 > PART;
+            if part_is_full && self.text.len() > self.part_from {
+                store.write(&key(self.number, self.part), &self.text[self.part_from..]);
+                (self.part_from, self.part) = (self.text.len(), self.part + 1);
+            }
+            self.text.push_str(line);
+            self.text.push('\n');
+        }
+        let mut runs = index(store);
+        runs.retain(|run| run.number != self.number);
+        let mut total: usize = runs.iter().map(|run| run.length).sum();
+        while total + self.text.len() > MOST && !runs.is_empty() {
+            let oldest = runs.remove(0);
+            for part in 0..oldest.parts {
+                store.delete(&key(oldest.number, part));
+            }
+            total -= oldest.length;
+        }
+        store.write(&key(self.number, self.part), &self.text[self.part_from..]);
+        runs.push(Run {
+            number: self.number,
+            parts: self.part + 1,
+            length: self.text.len(),
+        });
+        let said = runs
+            .iter()
+            .map(|run| format!("{} {} {}\n", run.number, run.parts, run.length));
+        store.write(INDEX, &said.collect::<String>());
+    }
+
+    /// The file the page hands out: every kept run, oldest first, and this one as it is in memory.
+    pub fn file(&self, store: &dyn Store) -> String {
+        let mut file = String::new();
+        for run in index(store) {
+            if run.number != self.number {
+                for part in 0..run.parts {
+                    file.push_str(&store.read(&key(run.number, part)).unwrap_or_default());
+                }
+                file.push('\n');
+            }
+        }
+        file.push_str(&self.text);
+        if self.left_out > 0 {
+            file.push_str(&format!("{} lines more were left out\n", self.left_out));
+        }
+        file
+    }
+}
+
+#[cfg(test)]
+mod tests;

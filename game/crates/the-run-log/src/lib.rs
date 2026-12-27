@@ -12,15 +12,19 @@
 //!   boxed list: two of them are read at dusk (the trail and the events met) and one tells another (a turn names the
 //!   barrier just seen).
 //!
-//! Still to come: the picture of a day's grid and the runs kept in the browser's store.
+//! - [`Keeping`]: the runs in the browser's store, handed every line as it is taken from the book.
+//!
+//! Still to come: the picture of a day's grid.
 //!
 //! Nothing here draws, sets or orders anything of the game: every input is a shared borrow.
 
 mod book;
 mod gate;
+mod keeping;
 mod observer;
 pub mod session;
 
 pub use book::Book;
 pub use gate::keeps_a_log;
+pub use keeping::Keeping;
 pub use observer::{BadgeSeen, Observer, Strands, Walk};
