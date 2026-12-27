@@ -204,9 +204,9 @@ impl EventPlan {
         self.in_the_wall
     }
 
-    /// Makes this body the region wall's. Called by `DayPlanner._plan_a_day()` for each of the day's region plan's
-    /// wall bodies, by `SceneRecipeRuntime` for each of a recipe's barriers, which stand in the wall a recipe
-    /// selects, and by nothing else.
+    /// Makes this body the region wall's. Called for each of the day's region plan's wall bodies as the dawn is
+    /// handed them (the dawn's `Standing`, for `DayPlanner._plan_a_day()`), by `SceneRecipeRuntime` for each of a
+    /// recipe's barriers, which stand in the wall a recipe selects, and by nothing else.
     pub fn stand_in_the_wall(&mut self) {
         self.in_the_wall = true;
     }
@@ -222,7 +222,8 @@ impl EventPlan {
             || self.row.is_ambient()
     }
 
-    /// Makes this body one of the day's seals. Called by `DayPlanner` for each seal it plans, and by nothing else.
+    /// Makes this body one of the day's seals. Called for each seal as the dawn is handed it (the dawn's `Standing`,
+    /// for `DayPlanner`), and by nothing else.
     pub fn stand_as_a_seal(&mut self) {
         self.is_a_seal = true;
     }

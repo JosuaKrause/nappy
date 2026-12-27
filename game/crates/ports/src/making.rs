@@ -17,8 +17,9 @@
 //! `dawn-phases`' own list and no other part's business.
 
 use crate::{
-    BuildsPlans, DawnsDraw, DayReach, FakeBag, FakeDawn, FakePlaces, FakeReach, FakeRule,
-    FakeStreet, GroundForRows, PlaceBook, PlaceJudge, RoomOnTheStreet, StreetRule, ViewBag,
+    BuildsPlans, DawnsDraw, DayPaths, DayReach, FakeBag, FakeDawn, FakePaths, FakePlaces,
+    FakeReach, FakeRule, FakeStreet, GroundForRows, PlaceBook, PlaceJudge, RoomOnTheStreet,
+    StreetRule, ViewBag,
 };
 use base::{Cell, CellRect, Rect, Vec2};
 use facts::{CityNow, Corridor, DayWalk, EventPlan, FireStreets, PlanId};
@@ -73,7 +74,8 @@ pub struct RulesAsk<'a> {
 pub trait MakesTheDraw {
     /// The places of the day, laid out along its walk, none held.
     fn book(&self, city: CityNow<'_>, walk: &DayWalk) -> Box<dyn PlaceBook>;
-    /// A judge over these rules.
+    /// A judge over these rules. It is made once the day's ground is shut: it keeps for the day what it read of the
+    /// ground, so one asked before the closures and the seals are laid goes on answering for the open street.
     fn judge(
         &self,
         asked: &JudgeAsk<'_>,
@@ -93,6 +95,9 @@ pub trait MakesTheDraw {
     ) -> Box<dyn DawnsDraw>;
     /// What can be walked to with the bodies of `placed` in the way.
     fn reach(&self, city: CityNow<'_>, placed: &[&EventPlan]) -> Box<dyn DayReach>;
+    /// The ground the bodies of `placed` shut and her paths over the rest, with nothing flooded ([`DayPaths`] says who
+    /// asks for which).
+    fn paths(&self, city: CityNow<'_>, placed: &[&EventPlan]) -> Box<dyn DayPaths>;
 }
 
 /// What a day is drawn from.
@@ -103,7 +108,9 @@ pub struct DrawAsk<'a> {
     pub seed: i64,
     /// The rows that are drawn, each as it is on this day.
     pub rows: &'a [Rc<EventDef>],
-    /// The plans of dawn a unit is judged among.
+    /// The plans of dawn a unit is judged among: all of them, and a unit is drawn or worked on before her walk lays
+    /// anything. Which of them have a place is read then, and one with none that her walk placed before would count as
+    /// dawn's.
     pub placed: &'a [PlanId],
     /// The day's routes, `None` for a walk with no route tree.
     pub corridor: Option<&'a Corridor>,
@@ -137,6 +144,9 @@ pub trait MakesBags {
     /// So many marbles of each row, `None` for the marble that says nothing stands here, drawn with this seed. The order
     /// of `fill` is the order a draw walks over them, and so decides what comes up.
     fn bag(&self, fill: &[(Option<&'static str>, u32)], seed: i64) -> Box<dyn ViewBag>;
+    /// A maker of the same bags that can be kept for the day: a unit drawn while she walks takes a fresh bag, and takes
+    /// another where the draw worked out ahead no longer holds.
+    fn kept(&self) -> Rc<dyn MakesBags>;
 }
 
 /// Hands out copies of the fakes it is given, whatever it is asked for.
@@ -147,6 +157,7 @@ pub struct FakeMakers {
     pub places: FakePlaces,
     pub dawn: FakeDawn,
     pub reach: FakeReach,
+    pub paths: FakePaths,
 }
 
 impl MakesTheRules for FakeMakers {
@@ -200,9 +211,15 @@ impl MakesTheDraw for FakeMakers {
     fn reach(&self, _city: CityNow<'_>, _placed: &[&EventPlan]) -> Box<dyn DayReach> {
         Box::new(self.reach.clone())
     }
+    fn paths(&self, _city: CityNow<'_>, _placed: &[&EventPlan]) -> Box<dyn DayPaths> {
+        Box::new(self.paths.clone())
+    }
 }
 
 impl MakesBags for FakeMakers {
+    fn kept(&self) -> Rc<dyn MakesBags> {
+        Rc::new(self.clone())
+    }
     /// One marble of each kind, in the order of `fill`.
     fn bag(&self, fill: &[(Option<&'static str>, u32)], _seed: i64) -> Box<dyn ViewBag> {
         Box::new(FakeBag {
