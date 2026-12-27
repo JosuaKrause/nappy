@@ -7,6 +7,7 @@ use crate::{
     testing::{Ground, frame},
 };
 use base::Cell;
+use facts::WorldMap;
 use ports::EventPhase;
 use rows::EventDef;
 
@@ -247,4 +248,37 @@ fn a_new_show_has_its_arrow_again_and_a_new_walk_forgets_what_was_spoken_for() {
     let watcher = &mut walk.watcher;
     walk.ground.ask(|ask| watcher.begin_walk(ask));
     assert!(walk.ask_here());
+}
+
+#[test]
+fn a_thought_to_cross_stands_while_she_walks_on_through_a_junctions_stripes() {
+    let mut walk = Walk::up(crossed);
+    let box_ahead = walk
+        .ground
+        .lattice
+        .box_rect(crate::testing::JUNCTION + Cell::RIGHT);
+    let row = walk.ground.tile(0, 0, 0).y;
+    let end = walk.ground.street().end().x;
+    // The thing stands on past the side street, and she sees all of the way there.
+    let past = walk.ground.at(Cell::new(box_ahead.end().x + 4, row));
+    let at = walk
+        .ground
+        .events
+        .list
+        .iter_mut()
+        .find(|event| event.id == walk.id)
+        .expect("the thing");
+    at.place = past;
+    at.body_place = past;
+    at.drawn = base::Rect::at(past - Vec2::new(8.0, 8.0), Vec2::new(16.0, 16.0));
+    walk.ground.view.picture =
+        base::Rect::at(past - Vec2::new(2000.0, 2000.0), Vec2::new(4000.0, 4000.0));
+    let mut stripes = 0;
+    for x in end..box_ahead.end().x {
+        let tile = Cell::new(x, row);
+        let here = walk.ground.at(tile);
+        stripes += i32::from(walk.ground.now().is_carriageway(tile));
+        assert!(!walk.is_obsolete(here, Vec2::RIGHT), "at {tile:?}");
+    }
+    assert!(stripes > 0, "she walked over stripes");
 }

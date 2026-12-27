@@ -71,6 +71,65 @@ fn it_speaks_again_once_the_park_comes_into_view_and_not_on_a_walk_walked_before
 }
 
 #[test]
+fn a_walk_walked_before_shows_the_tree_with_no_arrow() {
+    let mut walk = Walking::new(true);
+    let park = walk.ground.lattice.block_rect(JUNCTION + Cell::new(0, -2));
+    // On the route's way out, whose next step day 1's arrow names, with the park in view.
+    let on = walk.ground.walk(0, 8);
+    walk.ground.view.picture = base::Rect::at(
+        walk.ground.at(park.position) - Vec2::new(2000.0, 2000.0),
+        Vec2::new(4000.0, 4000.0),
+    );
+    let mut step = frame(1, on, Vec2::LEFT);
+    step.delta = 0.1;
+    assert!(walk.ground.ask(|ask| walk.watcher.asks(ask, &step)));
+    assert_eq!(walk.ground.ask(|ask| walk.watcher.way(ask)), Way::NONE);
+    let mut first = Walking::new(false);
+    first.ground.view.picture = walk.ground.view.picture;
+    assert!(first.ground.ask(|ask| first.watcher.asks(ask, &step)));
+    assert_eq!(
+        first.ground.ask(|ask| first.watcher.way(ask)),
+        Way::walk(Cell::LEFT),
+        "day 1 names the step"
+    );
+}
+
+#[test]
+fn once_she_is_in_the_park_only_a_standing_cloud_is_asked_for_again() {
+    let mut walk = Walking::new(false);
+    let home = walk.ground.walk(0, 8) + Vec2::new(3000.0, 0.0);
+    let park = walk.ground.lattice.block_rect(JUNCTION + Cell::new(0, -2));
+    let inside = walk.ground.at(park.center());
+    assert!(walk.step(home, 9.0));
+    walk.ground.ask(|ask| walk.watcher.shown(ask));
+    assert!(walk.step(inside, 0.1), "it stands as she steps in");
+    assert_eq!(
+        walk.ground.ask(|ask| walk.watcher.way(ask)),
+        Way::NONE,
+        "with no step left to name"
+    );
+    assert!(walk.step(home, 0.1), "and as she steps out again");
+    walk.watcher.cloud_down();
+    assert!(!walk.step(inside, 0.1));
+    let near = walk.ground.at(Cell::new(park.position.x, park.end().y + 2));
+    assert!(!walk.step(near, 0.1), "nor when the park is in view again");
+    assert!(!walk.step(home, 9.0));
+}
+
+#[test]
+fn the_starts_thought_leaves_the_parks_own_moment() {
+    let mut walk = Walking::new(false);
+    // Her doorstep out of sight of the park.
+    let home = walk.ground.walk(0, 8) + Vec2::new(3000.0, 0.0);
+    assert!(walk.step(home, 9.0));
+    walk.ground.ask(|ask| walk.watcher.shown(ask));
+    walk.watcher.cloud_down();
+    let park = walk.ground.lattice.block_rect(JUNCTION + Cell::new(0, -2));
+    let near = walk.ground.at(Cell::new(park.position.x, park.end().y + 2));
+    assert!(walk.step(near, 0.1), "as the park comes into view");
+}
+
+#[test]
 fn steps_the_game_leads_her_through_are_no_part_of_the_doorstep() {
     let mut walk = Walking::new(false);
     let home = walk.ground.walk(0, 8);

@@ -146,7 +146,7 @@ impl HintWatch {
         for watcher in &mut self.watchers {
             watcher.begin_walk(&mut ask);
         }
-        self.take_down(says);
+        self.take_down(says.told);
         says.trace.note(
             "plan",
             format!("hint shows left: {}", self.shows_left_summary(says.ledger)),
@@ -165,9 +165,10 @@ impl HintWatch {
         }
     }
 
-    /// The world she walks is left: a cloud that stands is reported down.
+    /// **The world she walks is left**: a cloud that stands comes down and is reported down, so that none hangs
+    /// over her where no step of the hints runs, the escape's building.
     pub fn leave(&mut self, told: &mut Vec<Told>) {
-        self.report_down(told);
+        self.take_down(told);
     }
 
     /// What each watcher's hint has left to show, in their order: a number of shows, `every time`, or for a hint
@@ -309,7 +310,7 @@ impl HintWatch {
             self.end_early(says);
         } else {
             self.give_back_if_barely_seen(around, "withheld", says);
-            self.take_down(says);
+            self.take_down(says.told);
         }
         true
     }
@@ -380,7 +381,7 @@ impl HintWatch {
         };
         showing.left -= frame.delta;
         if showing.left <= 0.0 {
-            self.take_down(says);
+            self.take_down(says.told);
             return;
         }
         let mut ask = Ask {
@@ -440,7 +441,7 @@ impl HintWatch {
             );
             give_the_show_back(showing, says.ledger);
         }
-        self.take_down(says);
+        self.take_down(says.told);
     }
 
     /// Gives the showing bubble's show back, and its thing back to its watcher, if it goes before it has stood long
@@ -470,11 +471,11 @@ impl HintWatch {
         self.watchers[showing.place].show_given_back(&mut ask);
     }
 
-    fn take_down(&mut self, says: &mut Says<'_>) {
+    fn take_down(&mut self, told: &mut Vec<Told>) {
         if let Some(showing) = self.showing.take() {
             self.watchers[showing.place].cloud_down();
         }
-        self.lower_the_bubble(says.told);
+        self.lower_the_bubble(told);
     }
 
     /// Stands the bubble up whole and reports the hint and its arrow if either is not what was last reported.

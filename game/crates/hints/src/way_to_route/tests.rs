@@ -67,6 +67,27 @@ fn every_lane_of_a_street_that_leads_away_points_along_it_back_and_one_step_is_o
 }
 
 #[test]
+fn on_a_street_the_step_runs_along_it_though_another_way_round_is_as_short() {
+    let mut ground = laid();
+    let street = away(&ground);
+    // A wall across the street but for its far lane: from her lane the walk goes down and along, in either order.
+    for lane in 0..street.size.y - 1 {
+        ground
+            .today
+            .seal_soft_tile(street.position + Cell::new(3, lane));
+    }
+    let mut way = WayToRoute::default();
+    let tile = street.position + Cell::new(5, 0);
+    let (steps, step) = ask(&ground, &mut way, tile, Vec2::RIGHT);
+    assert_eq!(
+        ask(&ground, &mut way, tile + Cell::DOWN, Vec2::RIGHT).0,
+        steps - 1,
+        "down is one nearer too"
+    );
+    assert_eq!(step, Cell::LEFT);
+}
+
+#[test]
 fn a_box_off_the_route_points_into_the_street_that_leads_back() {
     let ground = laid();
     let mut way = WayToRoute::default();

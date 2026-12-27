@@ -15,9 +15,14 @@ static var manager: EventManager = null
 static var watch: HintWatch = null
 ## The city of the walk that stands.
 static var map: CityMap = null
+## The lesson walk of the walk that stands, for a walk begun again.
+static var route: TutorialRoute = null
 static var ids := {}
 static var sizes := {}
 static var _blocked := ""
+static var _held := ""
+static var _seed := 0
+static var _day := 0
 ## What was last written of each event, and each answer of its noise: one that has not changed is not written again.
 static var _events := {}
 static var _asked := {}
@@ -70,18 +75,22 @@ static func cells(tiles: Array) -> String:
 
 
 ## The city, the ground of the day, the lesson walk and what the run's ledger holds, as a walk begins.
-static func begin(city: CityMap, route: TutorialRoute, state: RunState) -> void:
+static func begin(city: CityMap, lesson: TutorialRoute, state: RunState) -> void:
 	map = city
+	route = lesson
 	var file := DawnFile.new()
 	var day := state.header().day()
 	var seed_value := state.header().run_seed()
+	_seed = seed_value
+	_day = day
 	say("walk", [seed_value, day])
 	FileAccess.open(folder.path_join("city-%d.json" % seed_value), FileAccess.WRITE).store_string(
 			file.written(city, city.city_seed()))
 	say("today", [file.file("today", seed_value, day, file.today(city))])
-	if route != null:
-		say("lesson", [file.file("lesson-walk", seed_value, day, file.lesson_walk(route))])
+	if lesson != null:
+		say("lesson", [file.file("lesson-walk", seed_value, day, file.lesson_walk(lesson))])
 	_blocked = ""
+	_held = ""
 
 
 static func before(her: Stroller, delta: float, baby_sleeps: bool, mark: Vector2) -> void:
@@ -90,7 +99,16 @@ static func before(her: Stroller, delta: float, baby_sleeps: bool, mark: Vector2
 	say("step", [steps, num(delta), place(her.global_position), place(her.facing_direction()),
 			flag(her.steering_direction() != Vector2.ZERO), flag(her.is_led()), flag(not baby_sleeps),
 			flag(her.alert_level() != Stroller.Alert.NONE), "-" if mark == Vector2.INF else place(mark),
-			area(view.camera_view()), flag(view.get("_joystick") as bool)])
+			area(view.camera_view()), flag(view.get("_joystick") as bool),
+			area(view.get("_left") as Rect2), area(view.get("_right") as Rect2)])
+	# The day's plan is laid after the walk begins, so the ground is written again at the first step, and
+	# whenever it changes after that.
+	var held := str([map.held_streets().get("_reasons"), map.soft_sealed_tiles().keys(), map.closed_tile_set().keys(),
+			(map.get("_fenced_tiles") as Dictionary).keys()])
+	if held != _held:
+		_held = held
+		var file := DawnFile.new()
+		say("now", [file.file("today", _seed, _day, file.today(map))])
 	var bodies := cells((map.get("_blocked") as BlockedLayer).todays_body_tiles().keys())
 	if bodies != _blocked:
 		_blocked = bodies

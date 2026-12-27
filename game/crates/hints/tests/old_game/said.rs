@@ -144,6 +144,18 @@ struct Walk {
     begun: Vec<String>,
     steps: Vec<Step>,
     bodies: BTreeMap<usize, Vec<Cell>>,
+    /// The day's ground, by the number of the step it stands from: the day's plan is laid after the walk begins.
+    grounds: BTreeMap<usize, String>,
+    acts: Vec<Act>,
+}
+
+/// What was done to the run between two steps, after which the walk began again (`heard_watch.gd`).
+struct Act {
+    /// How many steps came before it.
+    after: usize,
+    word: String,
+    /// What the old watch said as the walk began again.
+    said: Vec<String>,
 }
 
 fn read(text: &str) -> Walk {
@@ -156,7 +168,11 @@ fn read(text: &str) -> Walk {
         begun: Vec::new(),
         steps: Vec::new(),
         bodies: BTreeMap::new(),
+        grounds: BTreeMap::new(),
+        acts: Vec::new(),
     };
+    // Whether the lines read are what the old watch said to an act and not to a step.
+    let mut in_act = false;
     for line in text.lines() {
         let fields: Vec<String> = line.split('\t').map(str::to_owned).collect();
         let rest = fields[1..].to_vec();
@@ -170,10 +186,25 @@ fn read(text: &str) -> Walk {
             "picture" => walk
                 .pictures
                 .push((rest[0].clone(), place(&rest[1]), place(&rest[2]))),
-            "step" => walk.steps.push(Step {
-                head: rest,
-                ..Step::default()
-            }),
+            // Both of these stand in front of the step they are lent to.
+            "now" => {
+                walk.grounds.insert(walk.steps.len() + 1, rest[0].clone());
+            }
+            "act" => {
+                in_act = true;
+                walk.acts.push(Act {
+                    after: walk.steps.len(),
+                    word: rest[0].clone(),
+                    said: Vec::new(),
+                });
+            }
+            "step" => {
+                in_act = false;
+                walk.steps.push(Step {
+                    head: rest,
+                    ..Step::default()
+                });
+            }
             "bodies" => {
                 let numbers: Vec<i32> = rest[0]
                     .split_whitespace()
@@ -191,6 +222,12 @@ fn read(text: &str) -> Walk {
                     rest[0].split_whitespace().map(str::to_owned).collect();
             }
             "asked" => walk.steps.last_mut().expect("a step").asked.push(rest),
+            _ if in_act => walk
+                .acts
+                .last_mut()
+                .expect("an act")
+                .said
+                .push(line.to_owned()),
             _ => match walk.steps.last_mut() {
                 Some(step) => step.said.push(line.to_owned()),
                 None => walk.begun.push(line.to_owned()),
@@ -211,6 +248,12 @@ fn event(fields: &[String], rows: &EventCatalogue, map: &CityMap) -> Recorded {
         .flat_map(|row| (0..=4).map(|level| rows.heated(row, level)))
         .find(|row| row.heard_within() == heard)
         .unwrap_or_else(|| panic!("no row {} heard within {heard}", fields[1]));
+    // The plan holds a row that takes its length from its street as long as the street it stands on.
+    let row = if row.body().spans_a_street() {
+        row.on_the_street_at(place(&fields[3]))
+    } else {
+        row
+    };
     let id = id_of(&fields[0]);
     let mut now = EventNow::standing(&row, place(&fields[3]));
     now.id = id;
@@ -291,6 +334,28 @@ fn traced(trace: &mut RunTrace) -> Vec<String> {
         .collect()
 }
 
+/// Does to the run's count of shows what was done to the old one.
+fn act(ledger: &mut facts::HintLedger, word: &str) {
+    let words: Vec<&str> = word.split(' ').collect();
+    match words[0] {
+        "retry" => ledger.give_back(),
+        "nextday" => ledger.photograph(),
+        "save" => {
+            let saved = ledger.to_data();
+            ledger.reset();
+            ledger.restore(&saved);
+            ledger.give_back();
+        }
+        "know" => {
+            for _ in 0..words[2].parse().expect("a number of shows") {
+                ledger.record_show(words[1], false);
+            }
+            ledger.photograph();
+        }
+        other => panic!("an act nobody knows: {other}"),
+    }
+}
+
 /// Plays the walk in `text` again; says what it saw, or the first step that differs and in what.
 pub fn replay(folder: &Path, text: &str) -> Result<String, String> {
     let walk = read(text);
@@ -327,7 +392,14 @@ pub fn replay(folder: &Path, text: &str) -> Result<String, String> {
     let mut hints_shown: Vec<String> = Vec::new();
     let mut known: BTreeMap<String, Recorded> = BTreeMap::new();
     let mut live = Replayed::default();
+    let mut acted = 0;
     for (at, step) in walk.steps.iter().enumerate() {
+        if let Some(ground) = walk.grounds.get(&(at + 1)) {
+            today = ground::today(&map, ground);
+            if let Some((_, tiles)) = walk.bodies.range(..=at).next_back() {
+                today.obstruct_tiles(facts::BodyOwner::Garbage(0), tiles, false);
+            }
+        }
         if let Some(tiles) = walk.bodies.get(&(at + 1)) {
             today.clear_day_obstructions();
             today.obstruct_tiles(facts::BodyOwner::Garbage(0), tiles, false);
@@ -364,9 +436,10 @@ pub fn replay(folder: &Path, text: &str) -> Result<String, String> {
         let view = SeenGround {
             picture: n.rect(),
             margin: 0.0,
-            covered: None,
+            // The corners the joystick's controls cover.
+            covered: (head[10] == "1")
+                .then(|| [Numbers::of(&head[11]).rect(), Numbers::of(&head[12]).rect()]),
         };
-        assert_eq!(head[10], "0", "a walk with the joystick up");
         let around = Around {
             city: live::city_now(&map, &today),
             events: &live,
@@ -391,6 +464,14 @@ pub fn replay(folder: &Path, text: &str) -> Result<String, String> {
                 &of_kind(&walk.begun, "trace"),
                 &traced(says.trace),
             )?;
+        }
+        for done in walk.acts.iter().filter(|done| done.after == at) {
+            act(says.ledger, &done.word);
+            watch.begin_walk(&around, &mut says);
+            let mut new: Vec<String> = says.told.drain(..).map(|one| said_told(&one)).collect();
+            new.extend(traced(says.trace));
+            differs("as the walk begins again", at + 1, &done.said, &new)?;
+            acted += 1;
         }
         watch.step(&around, &her, delta, &mut says);
         if let Some(question) = live.unasked.borrow().clone() {
@@ -426,7 +507,7 @@ pub fn replay(folder: &Path, text: &str) -> Result<String, String> {
         )?;
     }
     Ok(format!(
-        "{} steps the same, {shown} clouds reported: {}",
+        "{} steps the same, {acted} walks begun again, {shown} clouds reported: {}",
         walk.steps.len(),
         hints_shown.join(" ")
     ))

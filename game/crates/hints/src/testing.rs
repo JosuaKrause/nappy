@@ -114,7 +114,7 @@ pub(crate) struct Ground {
     pub crossings: NearestCrossing,
 }
 
-fn drawn_city(lattice: &StreetLattice, crossings: bool, square: bool) -> CityMap {
+fn drawn_city(lattice: &StreetLattice, crossings: bool, square: bool, home: bool) -> CityMap {
     let size = lattice.map_tiles();
     let rows: Vec<String> = (0..size.y)
         .map(|y| {
@@ -127,6 +127,9 @@ fn drawn_city(lattice: &StreetLattice, crossings: bool, square: bool) -> CityMap
                         let side = lattice.sidewalk() as i32;
                         offset >= side && offset < width - side
                     };
+                    if home && tile == home_of(lattice) {
+                        return 'H';
+                    }
                     // The lesson walk's park, calm ground; and, where asked, a square right above the street.
                     if lattice
                         .block_rect(JUNCTION + Cell::new(0, -2))
@@ -158,27 +161,37 @@ fn drawn_city(lattice: &StreetLattice, crossings: bool, square: bool) -> CityMap
         .finish()
 }
 
+/// Where [`Ground::with_a_home`] has her doorstep.
+pub(crate) fn home_of(lattice: &StreetLattice) -> Cell {
+    lattice.block_rect(JUNCTION + Cell::RIGHT).position
+}
+
 impl Ground {
     pub fn new() -> Self {
-        Self::of(true, false)
+        Self::of(true, false, false)
+    }
+
+    /// A city whose home is [`home_of`].
+    pub fn with_a_home() -> Self {
+        Self::of(true, false, true)
     }
 
     /// A city with open ground right above [`Ground::street`].
     pub fn with_a_square() -> Self {
-        Self::of(true, true)
+        Self::of(true, true, false)
     }
 
     /// A city with no crosswalk anywhere.
     pub fn without_crossings() -> Self {
-        Self::of(false, false)
+        Self::of(false, false, false)
     }
 
-    fn of(crossings: bool, square: bool) -> Self {
+    fn of(crossings: bool, square: bool, home: bool) -> Self {
         let lattice = Rc::new(StreetLattice::new(
             &CitySizes::read(&OrderedMap::new()),
             None,
         ));
-        let map = drawn_city(&lattice, crossings, square);
+        let map = drawn_city(&lattice, crossings, square, home);
         let today = Today::new(&map);
         let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
         Self {

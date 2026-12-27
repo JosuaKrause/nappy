@@ -100,6 +100,12 @@ fn a_shut_parks_fence_is_the_picture_of_its_press() {
         press(&mut ground, &mut watcher, at, Vec2::LEFT);
     }
     assert_eq!(watcher.subject(), Some(Subject::ParksFence));
+    ground.fenced.clear();
+    ground.close(&[]);
+    for _ in 0..30 {
+        press(&mut ground, &mut watcher, at, Vec2::LEFT);
+    }
+    assert_eq!(watcher.subject(), None, "the next closed street's barrier");
 }
 
 #[test]
@@ -207,4 +213,133 @@ fn a_quarter_tile_away_is_walked_away_and_a_press_from_beside_the_barrier_has_no
     let over = ground.at(ground.tile(0, 7, 0)) + Vec2::new(22.0, 0.0);
     assert!((0..30).any(|_| press(&mut ground, &mut watcher, over, Vec2::LEFT)));
     assert_eq!(ground.ask(|ask| watcher.way(ask)), Way::NONE);
+}
+
+/// A body of `row` standing at `at`, with its stance, under a box `solid` px wide.
+fn body(
+    ground: &mut Ground,
+    row: &std::rc::Rc<rows::EventDef>,
+    at: Vec2,
+    vertical: bool,
+    facing: Vec2,
+    solid: f64,
+) -> facts::EventId {
+    let stance = facts::BodyStance::new(row, at, vertical, false, facing, None, None);
+    let id = ground.stand(row, at, solid);
+    ground.events.stances.push((id, stance));
+    id
+}
+
+#[test]
+fn a_body_that_closes_nothing_asks_nothing_and_hides_none_that_does() {
+    let (mut ground, sealed, first) = sealed_body();
+    let row = std::rc::Rc::clone(&ground.events.list[0].row);
+    // Beside it on the same stretch, listed first, on a tile no seal takes.
+    let cafe = sealed + Vec2::new(0.0, 20.0);
+    ground.events = crate::testing::Events::default();
+    body(&mut ground, &row, cafe, false, Vec2::RIGHT, 200.0);
+    let at = (0..120)
+        .rev()
+        .map(|dx| cafe - Vec2::new(f64::from(dx), 10.0))
+        .find(|at| {
+            let around = ground.around();
+            around.holds_off(
+                first,
+                *at + Vec2::new(SLACK, 0.0),
+                tuning::PLAYER_BODY_RADIUS,
+            )
+        })
+        .expect("a place where she touches it");
+    let mut watcher = TurnBack::default();
+    assert!(!(0..30).any(|_| press(&mut ground, &mut watcher, at, Vec2::RIGHT)));
+    body(&mut ground, &row, sealed, false, Vec2::RIGHT, 200.0);
+    assert!(
+        (0..30).any(|_| press(&mut ground, &mut watcher, at, Vec2::RIGHT)),
+        "the seal's body beside it"
+    );
+}
+
+#[test]
+fn a_body_three_tiles_ahead_is_not_pressed() {
+    let (mut ground, sealed, _) = sealed_body();
+    let at = sealed - Vec2::new(96.0, 0.0);
+    let mut watcher = TurnBack::default();
+    assert!(!(0..30).any(|_| press(&mut ground, &mut watcher, at, Vec2::RIGHT)));
+}
+
+#[test]
+fn a_long_body_beside_her_line_is_not_in_front_of_her() {
+    let (mut ground, ..) = sealed_body();
+    ground.events = crate::testing::Events::default();
+    let row = ground.row(|row| {
+        row.ground_shape().is_some_and(|shape| {
+            !shape.is_rect() && shape.spine_half_length() >= 20.0 && shape.rounding_radius() <= 24.0
+        }) && !row.detains_again()
+            && !row.body().spans_a_street()
+    });
+    let van = ground.at(ground.tile(0, 4, 0));
+    ground.today.seal_soft_tile(ground.tile(0, 4, 0));
+    let id = body(&mut ground, &row, van, true, Vec2::DOWN, 200.0);
+    let piece_axis = ground.events.stances[0].1.pieces()[0].axis();
+    assert_eq!(piece_axis.x(), 0.0, "it lies down the screen: {id:?}");
+    let her = van + Vec2::new(-52.0, 51.0);
+    let mut watcher = TurnBack::default();
+    assert!(!(0..30).any(|_| press(&mut ground, &mut watcher, her, Vec2::UP)));
+    let shape = row.ground_shape().expect("a shape");
+    let end = shape.spine_half_length() + shape.rounding_radius();
+    let in_front = van + Vec2::new(0.0, end + tuning::PLAYER_BODY_RADIUS + 2.0);
+    assert!((0..30).any(|_| press(&mut ground, &mut watcher, in_front, Vec2::UP)));
+}
+
+#[test]
+fn a_press_that_changes_while_it_is_held_is_judged_where_it_ends() {
+    for head_on_last in [true, false] {
+        let (mut ground, mut watcher, at) = closed();
+        let side = ground.at(ground.tile(0, 7, 0)) - Vec2::new(0.0, 30.0);
+        let ends = [(side, Vec2::DOWN), (at, Vec2::LEFT)];
+        let [first, last] = if head_on_last {
+            ends
+        } else {
+            [ends[1], ends[0]]
+        };
+        for _ in 0..2 {
+            assert!(!press(&mut ground, &mut watcher, first.0, first.1));
+        }
+        assert!((0..30).any(|_| press(&mut ground, &mut watcher, last.0, last.1)));
+        ground.ask(|ask| watcher.shown(ask));
+        assert!(!ground.ask(|ask| watcher.is_over(ask, &frame(2, last.0, last.1))));
+        let way = if head_on_last {
+            Way::back(Cell::RIGHT)
+        } else {
+            Way::NONE
+        };
+        assert_eq!(ground.ask(|ask| watcher.way(ask)), way);
+    }
+}
+
+#[test]
+fn from_a_junctions_box_it_ends_when_she_walks_away_in_any_direction() {
+    for away in [Vec2::UP, Vec2::DOWN, Vec2::LEFT] {
+        let mut ground = Ground::new();
+        let across: Vec<Cell> = [(0, 0), (0, 1), (1, 0), (1, 1)]
+            .iter()
+            .map(|&(side, lane)| ground.tile(side, 0, lane))
+            .collect();
+        ground.close(&across);
+        // In the box, a few px short of the barrier.
+        let at =
+            ground.at(ground.tile(0, 0, 0)) - Vec2::new(16.5 + tuning::PLAYER_BODY_RADIUS, 0.0);
+        let mut watcher = TurnBack::default();
+        assert!((0..30).any(|_| press(&mut ground, &mut watcher, at, Vec2::RIGHT)));
+        ground.ask(|ask| watcher.shown(ask));
+        for (far, gone) in [
+            (WALKED_AWAY_PIXELS - 1.0, false),
+            (WALKED_AWAY_PIXELS, true),
+        ] {
+            let there = at + away * far;
+            press(&mut ground, &mut watcher, there, away);
+            let is = ground.ask(|ask| watcher.is_obsolete(ask, &frame(3, there, away)));
+            assert_eq!(is, gone, "{away:?} by {far}");
+        }
+    }
 }

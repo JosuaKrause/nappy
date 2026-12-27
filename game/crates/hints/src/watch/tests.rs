@@ -20,6 +20,7 @@ struct Script {
     about: Switch<&'static str>,
     called: Switch<&'static str>,
     thing: Switch<Option<facts::EventId>>,
+    asked: Switch<u32>,
     shown: Switch<u32>,
     given_back: Switch<u32>,
     down: Switch<u32>,
@@ -35,6 +36,7 @@ impl Watcher for Scripted {
         self.1.walks.set(true);
     }
     fn asks(&mut self, _ask: &mut Ask<'_, '_>, _frame: &HintFrame) -> bool {
+        self.1.asked.set(self.1.asked.get() + 1);
         self.1.applies.get()
     }
     fn shown(&mut self, _ask: &mut Ask<'_, '_>) {
@@ -326,20 +328,122 @@ fn the_cloud_takes_a_new_way_only_where_its_watcher_says_the_way_moves() {
     assert_eq!(put_up(&stand.said()), [(HIGH, Cell::LEFT)]);
 }
 
+/// Both of the mark's levels.
+const MARKS: [Alert; 2] = [Alert::Soon, Alert::Now];
+
 #[test]
 fn the_exclamation_mark_takes_the_bubble_down_and_it_comes_back_after() {
+    for mark in MARKS {
+        let mut stand = Stand::new();
+        stand.high.applies.set(true);
+        stand.steps(5);
+        stand.said();
+        stand.alert = mark;
+        stand.step(0.25);
+        assert_eq!(stand.up(), None, "{mark:?}");
+        assert_eq!(stand.said(), [Told::ThoughtTakenDown]);
+        stand.alert = Alert::None;
+        stand.step(0.25);
+        assert_eq!(stand.up(), Some(HIGH));
+        assert_eq!(put_up(&stand.said()).len(), 1);
+    }
+}
+
+#[test]
+fn no_thought_goes_up_over_the_mark_and_the_watchers_are_asked_all_the_same() {
+    for mark in MARKS {
+        let mut stand = Stand::new();
+        stand.high.applies.set(true);
+        stand.alert = mark;
+        stand.steps(3);
+        assert_eq!(stand.up(), None, "{mark:?}");
+        assert!(stand.said().is_empty());
+        assert_eq!((stand.shows(HIGH), stand.high.shown.get()), (0, 0));
+        assert_eq!(
+            (stand.high.asked.get(), stand.low.asked.get()),
+            (3, 3),
+            "so that what a watcher counts, a doorstep's seconds, goes on"
+        );
+        stand.alert = Alert::None;
+        stand.step(0.25);
+        assert_eq!(stand.up(), Some(HIGH), "the one that waited goes up");
+    }
+}
+
+#[test]
+fn a_bubbles_time_stands_still_while_the_mark_hides_it() {
     let mut stand = Stand::new();
     stand.high.applies.set(true);
     stand.steps(5);
+    stand.high.applies.set(false);
+    stand.alert = Alert::Soon;
+    stand.steps(40);
+    stand.alert = Alert::None;
+    stand.step(0.25);
+    assert_eq!(stand.watch.bubble().expect("still its time").strength, 1.0);
+}
+
+#[test]
+fn a_second_press_under_the_mark_is_the_one_the_cloud_comes_back_with() {
+    let mut stand = Stand::new();
+    stand.high.applies.set(true);
+    stand.step(0.25);
+    assert_eq!(put_up(&stand.said()), [(HIGH, Cell::RIGHT)]);
+    stand.alert = Alert::Soon;
+    stand.high.again.set(true);
+    stand.step(0.25);
+    stand.high.again.set(false);
+    stand.high.applies.set(false);
+    stand.step(0.25);
     stand.said();
+    stand.alert = Alert::None;
+    stand.step(0.25);
+    assert_eq!(put_up(&stand.said()), [(HIGH, Cell::LEFT)]);
+}
+
+#[test]
+fn one_done_with_as_the_mark_comes_down_stays_away_and_keeps_its_show_only_if_it_was_seen() {
+    // (how long it stood before the mark, the shows it has left counted)
+    for (stood, counted) in [(0, 0), (8, 1)] {
+        let mut stand = Stand::new();
+        stand.high.applies.set(true);
+        stand.step(0.25);
+        stand.high.applies.set(false);
+        // It was obsolete for a moment at its start, which is not how long it had stood under the mark.
+        if stood > 0 {
+            stand.high.obsolete.set(true);
+            stand.step(0.25);
+            stand.high.obsolete.set(false);
+            stand.steps(stood);
+        }
+        stand.alert = Alert::Soon;
+        stand.step(0.25);
+        stand.high.obsolete.set(true);
+        stand.high.stays_away.set(true);
+        stand.alert = Alert::None;
+        stand.step(0.25);
+        assert_eq!(stand.up(), None);
+        assert_eq!(stand.shows(HIGH), counted, "stood {stood} steps");
+        assert_eq!(
+            stand.high.given_back.get(),
+            0,
+            "she did what it asked, so its moment is not offered again"
+        );
+        assert_eq!(stand.high.down.get(), 1);
+    }
+}
+
+#[test]
+fn one_about_her_comes_back_from_under_the_mark_though_she_already_does_it() {
+    let mut stand = Stand::new();
+    stand.high.applies.set(true);
+    stand.step(0.25);
     stand.alert = Alert::Soon;
     stand.step(0.25);
-    assert_eq!(stand.up(), None);
-    assert_eq!(stand.said(), [Told::ThoughtTakenDown]);
+    stand.high.obsolete.set(true);
     stand.alert = Alert::None;
     stand.step(0.25);
     assert_eq!(stand.up(), Some(HIGH));
-    assert_eq!(put_up(&stand.said()).len(), 1);
 }
 
 #[test]

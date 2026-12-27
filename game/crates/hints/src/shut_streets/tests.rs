@@ -40,6 +40,54 @@ fn a_seal_that_shuts_by_noise_shuts_a_street_with_free_sidewalks() {
 }
 
 #[test]
+fn a_hard_seal_or_a_wall_across_it_shuts_it_and_its_body_is_a_barrier() {
+    for why in [HeldFor::Seal, HeldFor::Wall] {
+        let mut ground = Ground::new();
+        let across: Vec<Cell> = [row_across(&ground, 0, 4), row_across(&ground, 1, 4)].concat();
+        let key = ground
+            .map
+            .street_network()
+            .segment_containing(across[0])
+            .expect("on a street")
+            .key();
+        ground.today.hold_segment(key, why);
+        ground
+            .today
+            .obstruct_tiles(facts::BodyOwner::Garbage(0), &across, false);
+        assert!(is_shut(ground.now(), across[0]), "{why:?}");
+        assert!(shuts_its_street(ground.now(), across[0]), "{why:?}");
+    }
+}
+
+#[test]
+fn a_doors_street_stays_open_and_nothing_on_it_is_a_barrier() {
+    let mut ground = Ground::new();
+    let here = ground.tile(0, 3, 0);
+    let key = ground
+        .map
+        .street_network()
+        .segment_containing(here)
+        .expect("on a street")
+        .key();
+    ground.today.hold_segment(key, HeldFor::Door);
+    assert!(!is_shut(ground.now(), here));
+    assert!(!shuts_its_street(ground.now(), here));
+}
+
+#[test]
+fn barriers_at_both_ends_shut_a_street_whose_middle_is_open() {
+    let mut ground = Ground::new();
+    let end = ground.street().size.x - 1;
+    let ends: Vec<Cell> = [0, end]
+        .iter()
+        .flat_map(|&along| [row_across(&ground, 0, along), row_across(&ground, 1, along)].concat())
+        .collect();
+    ground.close(&ends);
+    let middle = ground.tile(0, end / 2, 0);
+    assert!(is_shut(ground.now(), middle));
+}
+
+#[test]
 fn off_a_street_nothing_is_shut() {
     let ground = Ground::new();
     let in_the_box = ground.lattice.box_rect(crate::testing::JUNCTION).position;

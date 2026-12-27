@@ -39,8 +39,34 @@ func _physics_process(delta: float) -> void:
 			sleeps = (watcher.get("_sleeps") as Callable).call()
 		elif watcher is ChalkMarkWatcher:
 			mark = (watcher.get("_where") as Callable).call()
+	for act: String in OS.get_environment("HINTS_ACTS").split(";", false):
+		if act.get_slice("@", 0).to_int() == Rec.steps + 1:
+			_do(act.get_slice("@", 1))
 	Rec.before(_player, delta, sleeps, mark)
 	Rec.listening = true
 	super(delta)
 	Rec.listening = false
 	Rec.after()
+
+
+## What `HINTS_ACTS` does to the run between two steps, and the walk then begun again: a lost day tried again
+## (`retry`), a day won (`nextday`), the run saved and opened again (`save`), shows already spent (`know <id> <n>`).
+func _do(act: String) -> void:
+	var main := get_tree().root.get_node("Record").get("_main") as Node
+	var run := main.get("_run") as RunState
+	Rec.say("act", [act])
+	var word := act.get_slice(" ", 0)
+	if word == "retry":
+		run.hints().give_back()
+	elif word == "nextday":
+		run.hints().photograph()
+	elif word == "save":
+		var text := JSON.stringify(run.hints().to_data())
+		run.hints().reset()
+		run.hints().restore(JSON.parse_string(text) as Dictionary)
+		run.hints().give_back()
+	elif word == "know":
+		for i in act.get_slice(" ", 2).to_int():
+			run.hints().record_show(StringName(act.get_slice(" ", 1)))
+		run.hints().photograph()
+	super.begin_walk(Rec.route)

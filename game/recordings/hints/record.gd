@@ -2,7 +2,8 @@ extends Node
 ## **Plays one walk of the old game and writes down what its hints were lent and what they said**, step by step.
 ## It boots the game from `main.tscn` under this node, with the same dev flags, read by `main` itself. `ask.sh` runs it
 ## and sets `HINTS_OUT`, the file, `HINTS_LAST`, after how many steps of the hints the walk ends, and for some
-## walks `HINTS_VIA`, the tiles she is steered to.
+## walks `HINTS_VIA`, the tiles she is steered to, and `HINTS_ACTS`, what is done to the run before a step
+## (`heard_watch.gd`).
 ##
 ## It only reads, but for the machine's clocks, which stand still, and her keys on a walk that is steered.
 
@@ -15,6 +16,9 @@ const ARRIVES_WITHIN := 8.0
 
 var _main: Node
 var _over := false
+## The steps as of the last tick, and for how many ticks no step has come: a day that is over steps no more.
+var _was := 0
+var _still := 0
 ## The tiles she is steered to in turn, for a walk whose way no `--walk` word spells: `HINTS_VIA` as
 ## "x,y x,y". The keys are pressed as a player presses them, once the game has let go of her hand.
 var _via: Array[Vector2i] = []
@@ -65,6 +69,14 @@ func _physics_process(_delta: float) -> void:
 	if lock != null:
 		lock.set("_quit_deadline_msec", 0)
 	_steer()
+	if Rec.steps != _was:
+		_was = Rec.steps
+		_still = 0
+	else:
+		_still += 1
+	if not _over and Rec.steps > 0 and _still > 200:
+		_finish()
+		get_tree().quit()
 	if not _over and Rec.steps >= OS.get_environment("HINTS_LAST").to_int():
 		_finish()
 		get_tree().quit()

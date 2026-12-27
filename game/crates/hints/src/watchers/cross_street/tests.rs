@@ -100,6 +100,42 @@ fn a_body_that_leaves_her_no_room_ahead_asks_once_with_the_arrow_across() {
 }
 
 #[test]
+fn its_standing_arrow_is_not_read_off_the_street_she_turns_into_at_a_corner() {
+    let mut walk = Walk::shut();
+    assert!(walk.ask_here());
+    walk.shown();
+    // The corner square up and right of the box behind her, and a body up the street that leaves it.
+    let lattice = std::rc::Rc::clone(&walk.ground.lattice);
+    let corner = walk.ground.at(lattice
+        .corner_rect(crate::testing::JUNCTION, Cell::new(1, 0))
+        .position);
+    let up = lattice.street_rect(crate::testing::JUNCTION + Cell::UP, false);
+    let right = lattice.sidewalk_bands(up, false)[1];
+    let ahead = walk
+        .ground
+        .now()
+        .tile_rect_to_world(base::CellRect::new(
+            right.position.x,
+            right.end().y - 3,
+            right.size.x,
+            1,
+        ))
+        .center();
+    walk.body(ahead, 70.0);
+    walk.ground.look_from(corner);
+    let mut fresh = CrossStreet::default();
+    assert!(
+        walk.ground
+            .ask(|ask| fresh.asks(ask, &frame(1, corner, Vec2::UP))),
+        "that street is shut ahead too"
+    );
+    assert_ne!(walk.ground.ask(|ask| fresh.way(ask)), Way::walk(Cell::DOWN));
+    walk.ask(corner, Vec2::UP);
+    assert_eq!(walk.way(), Way::walk(Cell::DOWN));
+    assert!(!walk.is_over());
+}
+
+#[test]
 fn from_the_lower_sidewalk_the_arrow_points_up() {
     let mut walk = Walk::new();
     walk.body(walk.ground.walk(1, 6), 70.0);

@@ -1,5 +1,5 @@
 use super::*;
-use crate::testing::{Ground, frame};
+use crate::testing::{Ground, frame, home_of};
 use base::Vec2;
 
 fn asks(ground: &mut Ground, watcher: &mut HeadHome, at: Vec2, asleep: bool) -> bool {
@@ -27,6 +27,17 @@ fn it_speaks_when_the_baby_falls_asleep_but_not_on_the_doorstep() {
         (watcher.shows_a_run(), watcher.stays_through_a_lost_day()),
         (1, true)
     );
+}
+
+#[test]
+fn on_her_own_doorstep_the_day_is_won_and_it_says_nothing() {
+    let mut ground = Ground::with_a_home();
+    let doorstep = ground.at(home_of(&ground.lattice));
+    let street = ground.walk(0, 3);
+    let mut watcher = HeadHome::default();
+    asks(&mut ground, &mut watcher, street, false);
+    assert!(!asks(&mut ground, &mut watcher, doorstep, true));
+    assert!(asks(&mut ground, &mut watcher, street, true));
 }
 
 #[test]

@@ -1,4 +1,4 @@
-# name	steps	dev flags	tiles she is steered to, "x,y x,y", for a walk no --walk word spells
+# name	steps	dev flags	tiles she is steered to, "x,y x,y", for a walk no --walk word spells ("-" for none before a fifth column)	what is done to the run before a step, "step@word;..." (heard_watch.gd)
 doorstep	300	--seed 4242 --day 1 --screenshot unused.png --after 200 --walk 10p4s
 off-route	600	--seed 4242 --day 1 --screenshot unused.png --after 200 --walk 1p3s4e2w3n2s3w
 accident	300	--seed 4242 --day 2 --spawn closure:0 --screenshot unused.png --after 200 --walk 2s2n2e2w
@@ -10,3 +10,6 @@ long	2700	--seed 4242 --day 8 --route mark,task,calm,home --invincible
 day5	1800	--seed 11 --day 5 --route mark,task,calm,home --invincible
 day14	1800	--seed 1 --day 14 --route mark,task,calm,home --invincible
 turn	600	--seed 2 --day 1 --screenshot unused.png --after 200 --invincible	97,113 74,113 74,108 69,108
+begun-again	1400	--seed 7 --day 1 --invincible --screenshot unused.png --after 400 --walk 0.5p2s2e3w1n2e2s4w2n3e2s2w4n2e3s5w2n2e2s2e2s5e3n3w2s2e2n5e2s	-	60@retry;130@retry;200@save;260@retry;330@nextday;420@retry;500@save;610@retry;700@retry;830@save;900@retry;1000@retry;1111@save;1200@retry
+covered	1500	--seed 2 --day 1 --invincible --touch --controls joystick --screenshot unused.png --after 400 --walk 3p2s2e3w1n2e2s4w2n3e2s2w4n2e3s5w2n2e2s2e2s5e3n3w2s2e2n5e2s
+blackout	1200	--seed 1 --day 14 --blackout --invincible --screenshot unused.png --after 400 --walk 1s2w3e3s2n4w4s2e4n4w2s4w3n3e6s2w

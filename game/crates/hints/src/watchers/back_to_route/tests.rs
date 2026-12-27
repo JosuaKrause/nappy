@@ -148,6 +148,36 @@ fn one_bubble_each_time_she_goes_wrong() {
 }
 
 #[test]
+fn walking_the_route_backwards_is_never_a_shut_way() {
+    let mut walk = Walk::new();
+    let end = walk.ground.street().size.x - 1;
+    let across: Vec<Cell> = [(0, 0), (0, 1), (1, 0), (1, 1)]
+        .iter()
+        .map(|&(side, lane)| walk.ground.tile(side, end, lane))
+        .collect();
+    walk.ground.close(&across);
+    assert!(is_shut(walk.ground.now(), walk.ground.tile(0, 7, 0)));
+    for along in 1..=6 {
+        let at = walk.on(along);
+        walk.ask(at, Vec2::RIGHT, 0.1);
+    }
+    let at = walk.on(7);
+    assert!(walk.ask(at, Vec2::RIGHT, 0.1));
+    walk.shown();
+    assert_eq!(walk.watcher.about(), "");
+}
+
+#[test]
+fn coming_nearer_while_still_off_the_route_does_not_arm_it_again() {
+    let mut walk = Walk::new();
+    walk.go_wrong();
+    for along in [1, 3, 5] {
+        let off = walk.off(along);
+        assert!(!walk.ask(off, Vec2::RIGHT, 0.7), "{along}: said once");
+    }
+}
+
+#[test]
 fn a_bubble_on_a_shut_street_says_so() {
     let mut walk = Walk::new();
     let street = walk

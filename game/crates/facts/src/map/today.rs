@@ -196,7 +196,6 @@ impl Today {
         self.record_version += 1;
     }
 
-    /// Today's fallen-tree closures' pits, replacing whatever was there. See `_closure_tree_pits`.
     /// Writes a day's closed and fenced ground as a record of that day has it, for a proof against the old game that
     /// holds no closures to close and no run to repaint from.
     pub fn shut_as_recorded(&mut self, closed: CellSet, fenced: CellSet) {
@@ -205,6 +204,7 @@ impl Today {
         self.blocked.replace_closed_tiles(closed);
     }
 
+    /// Today's fallen-tree closures' pits, replacing whatever was there. See `_closure_tree_pits`.
     pub fn set_closure_tree_pits(&mut self, tiles: &[Cell]) {
         self.closure_tree_pits = tiles.iter().copied().collect();
     }

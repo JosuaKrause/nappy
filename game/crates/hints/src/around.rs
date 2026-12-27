@@ -21,7 +21,7 @@ pub struct Around<'a> {
     pub sizes: &'a PictureSizes,
     /// The walk's tutorial route, on a walk that has one. It is the same for a whole walk.
     pub route: Option<&'a TutorialRoute>,
-    /// Where today's chalk mark is, while one is on offer.
+    /// Where today's chalk mark is, while one is on offer: the resistance's tasks know it, and the root asks them.
     pub mark: Option<Vec2>,
     /// Whose roadblocks stand today, which the picture of one is taken from.
     pub force: barrier_kit::Force,
