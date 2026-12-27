@@ -1,5 +1,5 @@
 use super::Raid;
-use crate::testing::{Siting, Stage, baked_sizes, door_tile, town};
+use crate::testing::{Siting, Stage, baked_sizes, door_tile, town, town_with};
 use base::{Cell, Vec2, tuning};
 use facts::{CrowdLanes, WorldMap};
 use ports::FrontOrder;
@@ -158,5 +158,28 @@ fn what_is_sent_faces_as_it_would_stand_there_and_the_vans_along_their_street() 
             Vec2::RIGHT,
             "as the lane beside the far sidewalk goes"
         );
+    }
+}
+
+#[test]
+fn with_either_end_of_the_beat_in_a_house_no_patrol_drives_there() {
+    for along in [-7, 7] {
+        let plain = Stage::on(town());
+        let doorstep = plain.city.world_to_tile(door(&plain));
+        let map = town_with(|draft, lattice| {
+            let street = lattice.across();
+            let lane = CrowdLanes::road_lane(street, -1.0);
+            let top = i64::from(doorstep.y) - street.offset_at(i64::from(doorstep.y));
+            let row = i32::try_from(top + lane).expect("a row of the map");
+            draft.set_tile(Cell::new(doorstep.x + along, row), base::TileType::Building);
+        });
+        let mut stage = Stage::on(map);
+        let mut raid = Raid::default();
+        stage.lend(|around, _| raid.plan(around));
+        assert!(raid.beat.is_empty(), "{along}");
+        walk_her_off(&mut stage, tuning::OUT_OF_SIGHT + 1.0);
+        stage.lend(|around, _| raid.step(around));
+        let ids = stage.events.spawned.iter().map(|(_, spawn)| spawn.row.id());
+        assert_eq!(ids.collect::<Vec<_>>(), ["night_raid", "night_raid"]);
     }
 }

@@ -176,3 +176,22 @@ fn another_days_start_drops_the_ground_swept_for_the_swing() {
     look(&mut stage, &mut park, 1);
     assert_eq!(swept(&stage), 0);
 }
+
+#[test]
+fn near_is_within_five_tiles_of_the_parks_edge_and_no_nearer() {
+    let mut stage = stage();
+    let mut park = Park::default();
+    look(&mut stage, &mut park, resistance_steps::swing_day());
+    stage.park.laid.clear();
+    stage.reach.laid.push(facts::EventPlan::new(
+        &stage.rows.by_id("busker").expect("a row"),
+        Vec2::new(50.0, 50.0),
+        &[],
+    ));
+    let rect = stage
+        .city
+        .tile_rect_to_world(stage.city.map.calm_area_rect(PARK));
+    stage.her.place = Vec2::new(rect.position.x() - 159.0, rect.center().y());
+    step(&mut stage, &mut park);
+    assert_eq!(swept(&stage), 1);
+}

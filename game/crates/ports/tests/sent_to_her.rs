@@ -1041,7 +1041,7 @@ fn a_thing_in_its_lane_is_never_made_nearer_than_its_row_says() {
 fn only_a_place_that_an_end_of_the_road_holds_it_at_is_asked_whether_she_would_see_it() {
     let mut street = street_with_drawings();
     let row = street.row(RIDES_AT_HER);
-    let her = street.her.place;
+    let her = street.her.place + Vec2::new(512.0, 64.0);
     street.view = no_picture();
     let lane = Vec2::new(0.0, her.y() + 32.0);
     let held = her.x() + 10.0;

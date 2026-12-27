@@ -36,6 +36,7 @@ fn he_comes_out_beside_her_and_walks_to_the_station_door_where_he_goes_in() {
     // A tile and a half along the way with more room.
     assert_eq!(spawn.at, door(&stage) + Vec2::new(1.5 * TILE, 0.0));
     assert_eq!(spawn.route[0], spawn.at);
+    assert_eq!(spawn.facing, Vec2::RIGHT, "east, until he walks");
     let end = stage.city.map.lattice().up();
     let last = *spawn.route.last().expect("a way");
     let station = station_tile(&crate::testing::lattice());

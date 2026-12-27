@@ -435,7 +435,10 @@ fn a_block_a_scene_boards_up_is_boarded_under_the_day_that_is_walked() {
     let mut stage = shops(&[block]);
     let mut happenings = ResistanceHappenings::new();
     begin(&mut stage, &mut happenings, 5, false);
-    stage.lend(|around, beside| happenings.board_up(block, around, beside.sender));
+    let mut board =
+        |block| stage.lend(|around, beside| happenings.board_up(block, around, beside.sender));
+    assert!(board(block));
+    assert!(!board(block), "it has no further step to take");
     assert_eq!(moved_on(&stage, block), Some(5));
 }
 
@@ -472,6 +475,8 @@ fn the_cordon_is_told_what_is_shut_and_is_stepped_by_the_steps_time_until_the_da
     let taken = stage.lend(|around, beside| happenings.take_the_park(&shut, around, beside.cordon));
     assert!(taken);
     assert_eq!(stage.cordon.shut, shut);
+    let again = stage.lend(|around, beside| happenings.take_the_park(&[], around, beside.cordon));
+    assert!(!again, "a park is taken once");
     walk(&mut stage, &mut happenings, 0.25, WALKING);
     assert_eq!(stage.cordon.steps, [0.25]);
     begin(&mut stage, &mut happenings, day + 1, true);

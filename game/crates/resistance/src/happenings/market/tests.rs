@@ -266,6 +266,11 @@ fn of_the_blocks_ahead_of_her_the_first_along_her_route_goes_however_far_it_is()
     assert_eq!(boarded(&stage), [FrontOrder::PresentBlock(first)]);
     assert_eq!(moved_on(&stage, first), Some(DAY));
     assert_eq!(moved_on(&stage, second), None);
+    let said = stage.said();
+    assert!(
+        said.iter().any(|line| line.ends_with("(scheduled)")),
+        "the arc's own step: {said:?}"
+    );
 }
 
 #[test]
@@ -292,4 +297,24 @@ fn a_block_boarded_up_stays_boarded_the_next_morning() {
     let arcs = stage.run.attempt_spend_mut().block_arcs_mut();
     arcs.begin_day(&plans, DAY + 1, &mut base::RunTrace::new());
     assert_eq!(purpose(&stage, NEAR), BlockPurpose::BoardedUp);
+}
+
+#[test]
+fn one_market_is_lost_and_no_second_one_after_it() {
+    let mut stage = stage(&[(NEAR, shop()), (FAR, shop())]);
+    let mut market = Market::of(true);
+    for _ in 0..3 {
+        step(&mut stage, &mut market, 5.0, 100.0, 100.0);
+    }
+    assert_eq!(boarded(&stage).len(), 1);
+}
+
+#[test]
+fn the_nearest_goes_whichever_of_the_two_the_city_lists_first() {
+    let mut stage = stage(&[(FAR, shop()), (NEAR, shop())]);
+    let far = frontage(&stage, FAR);
+    stage.her.place = far.center() + Vec2::new(1000.0, 0.0);
+    let mut market = Market::of(true);
+    step(&mut stage, &mut market, 1.0, 0.0, 90.0);
+    assert_eq!(boarded(&stage), [FrontOrder::PresentBlock(FAR)]);
 }

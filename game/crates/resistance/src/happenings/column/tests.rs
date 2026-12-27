@@ -144,6 +144,11 @@ fn when_its_time_is_over_the_trucks_come_one_behind_the_other() {
         );
         assert_eq!(spawn.route, [spawn.at, Vec2::new(warning.place.x(), far)]);
         assert!(spawn.was_warned && spawn.row.warns_before_it_exists());
+        assert_eq!(
+            spawn.facing,
+            Vec2::RIGHT,
+            "east, as whatever parks along no street"
+        );
         assert_eq!(spawn.aged, convoy.age_when_warned());
         assert!(spawn.aged > 0.0);
     }
