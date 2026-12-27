@@ -5,6 +5,7 @@ use crate::made::FOUNTAIN;
 use crate::{City, Made};
 use atlas_and_ground::Ground;
 use base::{BlockPurpose, DayPhase, DayResult, RunTrace, TileType, Vec2};
+use day_flow::StepOut;
 use facts::{BodyOwner, CityNow, DawnWishes, DayStreets, DayWalk, EventPlan, RunState, WalkPlace};
 use her::{Baby, Her, HerMakeup};
 use ports::{Dressing, Fronts, HerFigure, HerOrder, LessonRoutes, ParkFolk, TakesOrders, Told};
@@ -40,6 +41,9 @@ pub struct Day {
     is_doorstep_held: bool,
     /// The parks' fountains, by their feet.
     pub(crate) fountains: Vec<Vec2>,
+    /// She is walked down from her door and turned the way the lesson goes; `None` on a day with no lesson, and where she
+    /// begins somewhere else.
+    pub(crate) step_out: Option<StepOut>,
     length: f64,
     seconds_left: f64,
     phase: DayPhase,
@@ -175,6 +179,7 @@ impl Day {
             lead_grows: config.lead_growth(),
         };
         let mut her = Her::new(makeup, place, facing);
+        her.camera_mut().be_steady(config.forces_steady_camera());
         her.carry_out(&[HerOrder::ResetAt(place, facing)]);
         let stood_on = standing_on(city.now(), &streets, place);
         Self {
@@ -185,6 +190,7 @@ impl Day {
             spec,
             is_doorstep_held: false,
             fountains,
+            step_out: None,
             length,
             seconds_left: length * config.daylight(),
             phase: DayPhase::Walking,
@@ -217,6 +223,21 @@ impl Day {
         city.park_people
             .dress(now, arcs, planned.plan.spoiled(), &[], &made.pictures);
         city.things.seat(&city.park_people.seats_taken());
+    }
+
+    /// Before a day that walks a lesson she stands at her door and is walked down, led from the day's first step on.
+    pub(crate) fn begin_at_her_door(&mut self, city: &City, step: f64) {
+        let Some(lesson) = self.streets.tutorial() else {
+            return;
+        };
+        let doorstep = city.map.doorstep_world_position();
+        let mut walk = StepOut::to(doorstep.y(), lesson.facing_from(doorstep));
+        let door = city.map.stepping_out_position();
+        self.her.carry_out(&[HerOrder::ResetAt(door, Vec2::DOWN)]);
+        let mut orders = Vec::new();
+        walk.step(step, self.her.now(), &mut orders);
+        self.her.carry_out(&orders);
+        self.step_out = Some(walk);
     }
 
     /// The clock of a page whose days do not end yet: the light stays as it is at dusk.

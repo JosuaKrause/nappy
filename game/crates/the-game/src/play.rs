@@ -40,6 +40,9 @@ pub struct Placed {
     pub camera_margin: f64,
 }
 
+/// How long a step of the city is, in seconds, for what is said before the first one.
+const A_STEP: f64 = 1.0 / 30.0;
+
 /// The one owner of everything that changes.
 pub struct Play {
     config: RunConfig,
@@ -244,6 +247,13 @@ impl Play {
                         .carry_out(&orders, &city.map, &self.run, &mut self.trace);
                 }
             }
+            StepPart::Scenes => {
+                if let Some(walk) = &mut self.day.step_out {
+                    walk.step(delta, self.day.her.now(), &mut self.orders);
+                    self.day.her.carry_out(&self.orders);
+                    self.carried_out.append(&mut self.orders);
+                }
+            }
             StepPart::ToldIsRead => self.read_what_was_told(),
             // The crowd steps it itself, within its own part.
             StepPart::CarFreeStart
@@ -255,7 +265,6 @@ impl Play {
             | StepPart::TaskDone
             | StepPart::Posters
             | StepPart::Hints
-            | StepPart::Scenes
             | StepPart::Observers => {}
         }
     }
@@ -525,6 +534,9 @@ fn dawn(
     let (mut orders, mut told) = (HerOrders::new(), Vec::new());
     let mut events = None;
     if let (Plays::TheWholeDay(clock), Some(parts)) = (plays, day.planned.parts.take()) {
+        if at.is_none() {
+            day.begin_at_her_door(city, A_STEP);
+        }
         let mut among = AmongTheOthers {
             city: &mut *city,
             day: &mut day,

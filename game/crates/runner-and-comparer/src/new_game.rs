@@ -53,7 +53,8 @@ fn query_of(settings: &str) -> String {
 
 impl Game for NewGame {
     fn begin(&mut self, head: &Head) -> Result<(), String> {
-        let query = query_of(&head.settings);
+        // A recording is made with no window, where the old game's camera is the steady one.
+        let query = query_of(&format!("{} --steady-camera", head.settings));
         let config = run_config(&query);
         let made = Rc::new(Made::of(&the_game::table_of_the_checkout())?);
         let mut trace = RunTrace::new();
