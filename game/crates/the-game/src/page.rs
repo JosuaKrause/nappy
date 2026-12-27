@@ -54,11 +54,8 @@ enum Stage {
     Told,
     /// The city stands, and what lies round her is worked out.
     Laying(Box<Play>),
-    /// It is drawn, and the world stands until every sheet of its first picture is there: only then does the city stand for
-    /// whoever looks at it.
+    /// It is drawn, and the world stands until everything of its first picture is there.
     Waiting(Box<Play>),
-    /// Every sheet is there, and the card's programs are not made yet.
-    Seen(Box<Play>),
     /// She walks. From here on nothing waits for a sheet: what stands on one that is still to come is not drawn yet.
     Walked(Box<Play>),
 }
@@ -77,8 +74,8 @@ pub struct Page {
     arrival: SoftArrival,
     painter: Painter,
     work: CardWork,
-    /// She was steered: the page's start is over.
-    has_set_out: bool,
+    /// How far the page's start is, as it was said last.
+    start: Option<StartMoment>,
 }
 
 /// Where a sheet is, relative to the page.
@@ -131,7 +128,7 @@ impl Page {
             arrival: SoftArrival::default(),
             painter: Painter::default(),
             work: CardWork::default(),
-            has_set_out: false,
+            start: None,
         };
         let asks_for_start_times = page.config.asks_for_start_times();
         let build = option_env!("NAPPY_BUILD").unwrap_or("a build of its own");
@@ -199,22 +196,19 @@ impl Page {
             Stage::Waiting(mut play) => {
                 let (here, of) = lent.sheets.ready();
                 lent.loading.say("the pictures", here, of);
-                if here + lent.sheets.missing() >= of {
-                    lent.page.start_comes_to(StartMoment::CityStands);
-                    return self.go_on(Stage::Seen(play), lent);
+                let is_all_here = here + lent.sheets.missing() >= of;
+                if is_all_here && self.start.is_none() {
+                    // It was made long ago, and whoever looks at the page sees it only now.
+                    self.come_to(StartMoment::CityStands, lent);
+                }
+                let can_she_walk = is_all_here && lent.surface.is_ready();
+                if can_she_walk {
+                    self.come_to(StartMoment::SheCanWalkFromTheNextPicture, lent);
                 }
                 self.play_on(&mut play, false, lent);
-                Stage::Waiting(play)
-            }
-            Stage::Seen(mut play) => {
-                if !lent.surface.is_ready() {
-                    self.play_on(&mut play, false, lent);
-                    return Stage::Seen(play);
+                if !can_she_walk {
+                    return Stage::Waiting(play);
                 }
-                lent.page
-                    .start_comes_to(StartMoment::SheCanWalkFromTheNextPicture);
-                self.play_on(&mut play, false, lent);
-                let (_, of) = lent.sheets.ready();
                 lent.loading.say("the pictures", of, of);
                 lent.figures.reach("she_can_walk", *lent.now);
                 let sheets =
@@ -229,6 +223,11 @@ impl Page {
         }
     }
 
+    fn come_to(&mut self, moment: StartMoment, lent: &mut Lent<'_>) {
+        self.start = Some(moment);
+        lent.page.start_comes_to(moment);
+    }
+
     /// The input, the steps that are due, and the picture.
     fn play_on(&mut self, play: &mut Play, may_step: bool, lent: &mut Lent<'_>) {
         self.controls.turn(lent.fit.is_turned);
@@ -237,9 +236,8 @@ impl Page {
             for _ in 0..lent.turn.steps {
                 let keys = self.controls.her_keys(play.config().ground_rule());
                 // Nothing stands before her walk yet that is left by a press, so her first step is what ends the start.
-                if keys.way != Vec2::ZERO && !self.has_set_out {
-                    self.has_set_out = true;
-                    lent.page.start_comes_to(StartMoment::IsOver);
+                if keys.way != Vec2::ZERO && self.start != Some(StartMoment::IsOver) {
+                    self.come_to(StartMoment::IsOver, lent);
                 }
                 play.step(1.0 / STEPS_A_SECOND, keys);
             }

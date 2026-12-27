@@ -206,3 +206,13 @@ fn a_sheet_left_for_ten_seconds_is_still_there() {
     sheets.name(&[HER], 10_000.0);
     assert!(sheets.take_orders().is_empty() && sheets.is_here(HER));
 }
+
+/// Those nobody asked for are among them: the start of the page says what it left for later.
+#[test]
+fn what_is_still_to_come_is_all_that_is_not_here() {
+    let mut sheets = sheets();
+    sheets.name(&[HER], 0.0);
+    assert_eq!(sheets.still_to_come(), ["her.png", "house.png"]);
+    sheets.came(HER, 10, 10);
+    assert_eq!(sheets.still_to_come(), ["house.png"]);
+}

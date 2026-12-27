@@ -107,7 +107,7 @@
   window.nappyStartFacts = () => {
     const own = (entry) => {
       const at = new URL(entry.name, location.href);
-      return at.origin === location.origin && /[.](js|wasm|txt|webp)$/.test(at.pathname);
+      return at.origin === location.origin && /[.](js|wasm|txt|webp|png)$/.test(at.pathname);
     };
     const files = performance.getEntriesByType("navigation").concat(performance.getEntriesByType("resource").filter(own));
     let bytes = null, last = null, cached = null;

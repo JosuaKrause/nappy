@@ -106,7 +106,7 @@ impl StartFigures {
             file.insert(what.to_owned(), value);
         };
         says("schema", Json::Text("nappy-start-times".to_owned()));
-        says("schema_version", Json::Number(1.0));
+        says("schema_version", Json::Whole(1));
         says("build", Json::Text(build.to_owned()));
         says("city_stands_seconds", self.city.map_or(Json::Null, rounded));
         says("she_can_walk_seconds", rounded(self.walk));
