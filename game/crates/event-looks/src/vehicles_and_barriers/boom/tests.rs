@@ -49,3 +49,34 @@ fn the_slices_of_a_boom_cover_its_picture_and_no_more() {
         assert_eq!(area, whole.size.x() * whole.size.y(), "runs up: {runs_up}");
     }
 }
+
+#[test]
+fn a_swing_ends_on_the_last_picture_and_never_runs_past_it() {
+    let last = barrier_kit::boom_steps() - 1;
+    let whole = last as f64 * barrier_kit::BOOM_STEP_SECONDS;
+    for moved in [-whole, 0.0] {
+        for share in [0.0, 0.25, 0.5, 0.999, 1.0, 1.001, 3.0] {
+            let at = moved + whole * share;
+            assert!((0..=last).contains(&boom(true, moved, at)), "{share}");
+            assert!((0..=last).contains(&boom(false, moved, at)), "{share}");
+        }
+        assert_eq!(boom(true, moved, moved + whole), last);
+        assert_eq!(boom(false, moved, moved + whole), 0);
+    }
+}
+
+#[test]
+fn the_foot_of_a_boom_up_the_street_is_what_lies_below_and_right_of_its_corner() {
+    let whole = Rect::new(-100.0, -90.0, 200.0, 180.0);
+    let corner = barrier_kit::BOOM_FOOT;
+    let foot: Vec<Rect> = parts_of(whole, 1, true).into_iter().flatten().collect();
+    assert_eq!(foot.len(), 1);
+    assert_eq!((foot[0].position, foot[0].end()), (corner, whole.end()));
+    for arm in parts_of(whole, 0, true).into_iter().flatten() {
+        assert!(arm.end().y() <= corner.y() || arm.end().x() <= corner.x());
+    }
+    // The arm sorts farther back than the foot does.
+    let one = seen("checkpoint_gate");
+    let feet = plan(&one, true);
+    assert!(feet.len() == 2 && feet[0].y() < feet[1].y());
+}

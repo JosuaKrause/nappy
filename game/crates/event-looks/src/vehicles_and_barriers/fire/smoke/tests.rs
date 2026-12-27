@@ -5,6 +5,7 @@ use crate::vehicles_and_barriers::FireLook;
 use base::Cell;
 use paint::{DrawList, FakePictures, Look, PictureNow, Pictures};
 use ports::EventSeen;
+use rows::city_kit;
 
 fn strip() -> FakePictures {
     let named = |frame| (picture_name(frame), Vec2::new(160.0, 128.0));
@@ -186,4 +187,95 @@ fn a_strip_that_ends_within_a_column_is_begun_again_beside_itself() {
             assert!((0.0..=1.0).contains(&share));
         }
     }
+}
+
+#[test]
+fn an_opening_right_under_the_walls_head_gives_smoke_and_none_a_floor_down() {
+    let mut top = front();
+    let at = top.head + city_kit::FLOOR;
+    top.windows = vec![(Cell::new(0, 0), Vec2::new(60.0, at))];
+    assert!(!smoke(top.clone(), 0.0).is_empty());
+    top.windows = vec![(Cell::new(0, 0), Vec2::new(60.0, at + 1.0))];
+    assert!(smoke(top, 0.0).is_empty());
+}
+
+/// How far from the opening's head each corner of a column at the height `y` lies, with its share of the smoke.
+fn at_height(pieces: &[Piece], head: Vec2, y: f64) -> Vec<(f64, f32)> {
+    pieces
+        .iter()
+        .flat_map(|piece| piece.2.iter())
+        .filter(|corner| (corner.0.y() - y).abs() < 1e-3)
+        .map(|corner| (corner.0.x() - 1000.0 - head.x(), corner.1))
+        .collect()
+}
+
+#[test]
+fn each_side_fades_over_the_same_width_at_the_foot_and_over_the_ledge() {
+    let head = burning_heads(&front())[0];
+    let pieces = smoke(front(), 0.0);
+    // The lean is 0.22 px west for each px under the head, and east over it.
+    for (up, half) in [(-8.0, 26.0), (18.0, 39.0), (120.0, 39.0)] {
+        let all = at_height(&pieces, head, 500.0 + head.y() - up);
+        let thick: Vec<f64> = all
+            .iter()
+            .filter(|c| c.1 >= 1.0 - 1e-5)
+            .map(|c| c.0)
+            .collect();
+        assert!(!thick.is_empty(), "{up}: {all:?}");
+        for x in thick {
+            let from_the_middle = (x - 0.22 * up).abs();
+            let is_a_seam = from_the_middle < half - 14.0 - 1e-3;
+            assert!(
+                is_a_seam || (from_the_middle - (half - 14.0)).abs() < 1e-3,
+                "{up}: {x}"
+            );
+        }
+        assert!(
+            all.iter().any(
+                |c| c.1 >= 1.0 - 1e-5 && ((c.0 - 0.22 * up).abs() - (half - 14.0)).abs() < 1e-3
+            )
+        );
+    }
+}
+
+#[test]
+fn a_column_is_as_tall_as_it_is_at_every_cut_of_the_strip() {
+    let mut two = front();
+    two.windows.push((Cell::new(1, 0), Vec2::new(140.0, -40.0)));
+    let head = burning_heads(&two)[0];
+    let (top, bottom) = (500.0 + head.y() - 120.0, 500.0 + head.y() + 8.0);
+    for (_, _, corners) in smoke(two, 0.0) {
+        for (corner, _) in corners {
+            assert!(
+                corner.y() >= top - 1e-3 && corner.y() <= bottom + 1e-3,
+                "{corner:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn where_the_sides_of_a_narrow_column_cross_both_halves_of_its_middle_meet_at_the_crossing() {
+    let mut narrow = front();
+    let head = burning_heads(&narrow)[0];
+    narrow.open_wall = vec![(head.x() - 10.0, head.x() + 20.0)];
+    // Its two inner sides start 24 px apart at the foot, the western one 12 px west of the head, and at the ledge,
+    // 26 px higher, they have changed places.
+    let (foot_west, foot_east) = (-12.0, 12.0);
+    let ledge_west = -10.0 - 0.22 * 18.0 + 14.0;
+    let ledge_east = 20.0 - 14.0 - 14.0;
+    assert!(ledge_west > ledge_east);
+    let up = (foot_east - foot_west) / ((foot_east - foot_west) - (ledge_east - ledge_west));
+    let y = 500.0 + head.y() + 8.0 - up * 26.0;
+    let x =
+        1000.0 + head.x() + foot_west + (ledge_west - foot_west) * up + 0.22 * (up * 26.0 - 8.0);
+    let meeting = smoke(narrow, 0.0)
+        .iter()
+        .filter(|(_, _, corners)| {
+            corners
+                .iter()
+                .any(|(c, _)| (c.x() - x).abs() < 1e-2 && (c.y() - y).abs() < 1e-2)
+        })
+        .count();
+    assert!(meeting >= 2, "nothing meets at ({x}, {y})");
 }
