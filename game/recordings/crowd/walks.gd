@@ -44,6 +44,8 @@ class Run:
 	## She walks where the picture goes, and walkers are set down anew, seated and given up.
 	var has_her := false
 	var has_all := true
+	## The city is cut to a piece of two streets that cross, as a task's scene is.
+	var has_stretch := false
 
 	func _init(called: String, seed_value: int, on: int, count: int, length: int, figures: bool, all: bool) -> void:
 		name = called
@@ -53,6 +55,7 @@ class Run:
 		steps = length
 		has_figures = figures
 		has_her = called.begins_with("her")
+		has_stretch = called.begins_with("cut")
 		has_all = all
 
 
@@ -73,6 +76,7 @@ func record(root: Node, folder: String, is_large: bool) -> void:
 		runs.append(Run.new("day-4242-1", 4242, 1, 0, 450, false, false))
 		runs.append(Run.new("figures-4247-9", 4247, 9, 0, 450, true, false))
 		runs.append(Run.new("her-4245-9", 4245, 9, 0, 450, false, false))
+		runs.append(Run.new("cut-4242-1", 4242, 1, 40, 900, false, false))
 	var only := OS.get_environment("ONLY")
 	for run in runs:
 		if only == "" or run.name.begins_with(only):
@@ -135,6 +139,8 @@ func _walk(root: Node, run: Run, folder: String) -> void:
 	var gaps := HeardGaps.new(crowd._cars, crowd._signals, crowd._share)
 	crowd._gap = gaps
 	var at := map.doorstep_world_position()
+	if run.has_stretch:
+		at = Vector2(map.lattice().streets(true).middle_px(4), map.lattice().streets(false).middle_px(4))
 	view.look_at(at)
 	var focus := FakeCrowdFocus.new(at)
 	crowd.use_focus(null)
@@ -142,18 +148,25 @@ func _walk(root: Node, run: Run, folder: String) -> void:
 	rng.seed = hash("crowd:%d:%d" % [run.city_seed, run.day])
 	var draws := RandomNumberGenerator.new()
 	draws.seed = rng.seed
+	var stretch: Array[Vector2i] = []
+	if run.has_stretch:
+		stretch = _cut_to_a_stretch(map)
 	var act := Tuning.act_for_day(run.day)
 	var many := run.walkers if run.walkers > 0 else Tuning.crowd_pedestrians(act)
 	crowd.start_day(run.day, rng, at, true, false, false, float(many) / float(Tuning.crowd_pedestrians(act)),
 			1.0 if run.walkers == 0 else 0.0)
 	crowd.set_gates(city.streets().region_plan().gate_states())
 	crowd.use_focus(focus)
+	if run.has_stretch:
+		crowd.use_stretch()
 
 	o.whole(run.city_seed)
 	o.whole(run.day)
 	o.whole(many)
 	o.whole(run.steps)
 	o.yes(run.has_all)
+	if run.has_stretch:
+		_cells(o, stretch)
 	_ground(o, map, city.streets(), city._roads_dug_up(city.streets().closures()))
 	o.whole(crowd.door_holds().size())
 	for hut in crowd.door_holds():
@@ -212,6 +225,28 @@ func _walk(root: Node, run: Run, folder: String) -> void:
 	file.close()
 	print("%s: %d walkers, %d steps, %d bytes" % [run.name, many, run.steps, o.bytes.data_array.size()])
 	city.free()
+
+
+## The piece of the city a `cut` walk is in: the street across and the street up that cross at junction (4, 4), each from
+## the middle of the second block to the middle of the sixth. The crowd's field comes to this piece, and its walkers
+## come in at its ends.
+func _cut_to_a_stretch(map: CityMap) -> Array[Vector2i]:
+	var up := map.lattice().streets(true)
+	var across := map.lattice().streets(false)
+	var tiles: Array[Vector2i] = []
+	for rect: Rect2i in [
+			Rect2i(up.block_middle(2), across.start_of(4), up.block_middle(6) - up.block_middle(2), across.width()),
+			Rect2i(up.start_of(4), across.block_middle(2), up.width(), across.block_middle(6) - across.block_middle(2))]:
+		for y in range(rect.position.y, rect.end.y):
+			for x in range(rect.position.x, rect.end.x):
+				var tile := Vector2i(x, y)
+				if not tiles.has(tile):
+					tiles.append(tile)
+	map.begin_stretch()
+	for tile in tiles:
+		map.add_stretch_tile(tile, map.tile_at(tile))
+	map.show_stretch()
+	return tiles
 
 
 ## Where the picture is a step after `at`: across to the middle of the city in the first half, then up or down it.

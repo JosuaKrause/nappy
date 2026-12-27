@@ -4,7 +4,6 @@
 
 use super::super::super::tests::bare_streets;
 use super::super::Body;
-use super::old_game::TheirCars;
 use crate::walkers::{ClearGround, Field, Huts, Kit, Walker};
 use base::{Cell, Rect, Vec2};
 use facts::{
@@ -12,8 +11,9 @@ use facts::{
     WorldMap,
 };
 use ports::{
-    ClearRuns, CrowdBody, CrowdField, CrowdId, CrowdView, FakeField, FakePastHer, FakeTraffic,
-    FakeWays, SetDown, Streets, Traffic, WalkerId,
+    CarId, ClearRuns, CrowdBody, CrowdField, CrowdId, CrowdView, FakeField, FakePastHer,
+    FakeTraffic, FakeWays, HeldGround, LaneBodyNow, LaneKey, RoadBefore, SetDown, Streets, Traffic,
+    WalkOver, WalkerId,
 };
 use std::rc::Rc;
 
@@ -481,19 +481,15 @@ fn a_walker_is_turned_the_way_he_goes_as_soon_as_he_is_there() {
 #[test]
 fn he_has_waited_only_for_as_long_as_the_light_has_been_his() {
     let mut street = Street::new();
-    let mut cars = TheirCars::default();
+    let mut cars = Looks::default();
     street.curbs.is_red = true;
     let mut body = street.walker(60.0, false);
-    let mut goes = |street: &mut Street, cars: &mut TheirCars, seconds: f64| {
-        cars.asked.borrow_mut().clear();
+    let mut goes = |street: &mut Street, cars: &mut Looks, seconds: f64| {
+        cars.waited.clear();
         for _ in 0..(seconds / STEP).round() as u32 {
             street.with_cars(cars, |streets| body.step(streets, STEP));
         }
-        let asked = cars.asked.borrow();
-        asked
-            .iter()
-            .map(|(_, asked)| asked.has_waited)
-            .collect::<Vec<f64>>()
+        cars.waited.clone()
     };
     let at_red = goes(&mut street, &mut cars, 4.0);
     assert!(at_red.len() > 3, "who does not heed it looks at red too");
@@ -506,6 +502,61 @@ fn he_has_waited_only_for_as_long_as_the_light_has_been_his() {
     street.curbs.is_red = true;
     let again = goes(&mut street, &mut cars, 2.0);
     assert!(again.iter().all(|waited| *waited == 0.0), "{again:?}");
+}
+
+/// Cars that find nobody a gap and keep for how long each who looked for one had waited.
+#[derive(Default)]
+pub(super) struct Looks {
+    pub(super) waited: Vec<f64>,
+}
+
+impl Traffic for Looks {
+    fn rebuild(&mut self, _: &[LaneBodyNow]) {}
+    fn sees(&mut self, _: &LaneBodyNow) {}
+    fn a_step_goes_by(&mut self) {}
+    fn empty(&mut self) {}
+    fn room_ahead(&self, _: LaneKey, _: f64) -> Option<f64> {
+        unreachable!("a walker asks for no lane of the cars")
+    }
+    fn has_room_at(&self, _: LaneKey, _: f64, _: f64) -> bool {
+        unreachable!("a walker asks for no lane of the cars")
+    }
+    fn rearmost(&self, _: LaneKey) -> Option<f64> {
+        unreachable!("a walker asks for no lane of the cars")
+    }
+    fn claim(&mut self, _: LaneKey, _: f64) {}
+    fn give_back(&mut self, _: LaneKey, _: f64) {}
+    fn rebuild_boxes(&mut self, _: &[(Cell, u8)]) {}
+    fn hold_box(&mut self, _: Cell, _: u8) {}
+    fn is_held_across(&self, _: Cell, _: u8) -> bool {
+        unreachable!("a walker holds no box")
+    }
+    fn has_a_gap(&mut self, over: &WalkOver, _: &TrafficSignals, _: &facts::RoadShare) -> bool {
+        self.waited.push(over.has_waited);
+        false
+    }
+    fn sets_out(&mut self, _: &WalkOver) {}
+    fn leaves(&mut self, _: WalkerId) {}
+    fn walked_over(&self) -> Vec<(Cell, bool)> {
+        Vec::new()
+    }
+    fn road_before(&mut self, _: CarId) -> RoadBefore {
+        unreachable!("there is no car")
+    }
+    fn stands_before_a_car(&self, _: WalkerId) -> bool {
+        false
+    }
+    fn told_to_stand(&mut self) -> Vec<WalkerId> {
+        Vec::new()
+    }
+    fn hold_entries(&mut self, _: Option<HeldGround>) {}
+    fn let_entries_in(&mut self) {}
+    fn holds_every_entry(&self) -> bool {
+        false
+    }
+    fn holds_the_entry_at(&self, _: Vec2) -> bool {
+        false
+    }
 }
 
 /// Nobody who goes on by a plan is asked about a hut, so none is laid while one is before him.
@@ -726,4 +777,95 @@ fn a_body_is_out_of_view_once_its_nose_is() {
         crate::walkers::is_out_of_view(at, 44.0, &field, &CrowdView::default())
     };
     assert!(!is_out(43.0) && is_out(45.0));
+}
+
+/// A walker who goes right on the upper sidewalk's first lane, and the tile `ahead` tiles before him on a lane so far
+/// beside his.
+fn tiles_ahead(street: &Street, body: &Body, ahead: i32, beside: i32) -> Cell {
+    let city = CityNow {
+        map: &street.map,
+        today: &street.today,
+    };
+    city.world_to_tile(body.now().place) + Cell::new(ahead, beside)
+}
+
+#[test]
+fn a_van_that_narrows_a_sidewalk_across_the_picture_turns_him_rather_than_letting_him_by() {
+    let mut street = Street::new();
+    let mut body = street.walker(400.0, false);
+    let (his, other) = (
+        tiles_ahead(&street, &body, 5, 0),
+        tiles_ahead(&street, &body, 5, 1),
+    );
+    let mut lanes = base::ShutLanes::new(street.map.lattice());
+    lanes.shut_to_walkers(&[his]);
+    street
+        .today
+        .obstruct_body(BodyOwner::Garbage(0), &[other], &lanes);
+    let near_end = street.map.lattice().up().px_of(i64::from(his.x));
+    for _ in 0..240 {
+        street.goes_for(&mut body, STEP);
+        assert!(body.now().place.x() < near_end);
+    }
+    assert_eq!(body.now().heading, Vec2::LEFT);
+}
+
+/// A crash takes the road and the lanes along the houses, and the lanes along the curbs stay open.
+#[test]
+fn he_passes_a_crash_on_the_lane_along_the_curb() {
+    let mut street = Street::new();
+    let mut body = street.walker(400.0, false);
+    let house_lane = [
+        tiles_ahead(&street, &body, 4, 0),
+        tiles_ahead(&street, &body, 5, 0),
+    ];
+    street
+        .today
+        .obstruct_tiles(BodyOwner::Garbage(0), &house_lane, false);
+    let past = street
+        .map
+        .lattice()
+        .up()
+        .px_of(i64::from(house_lane[1].x) + 1);
+    for _ in 0..240 {
+        street.goes_for(&mut body, STEP);
+        let tile = tiles_ahead(&street, &body, 0, 0);
+        assert!(!house_lane.contains(&tile), "walks into it at {tile:?}");
+    }
+    assert!(body.now().place.x() > past, "he gets past");
+}
+
+#[test]
+fn a_turn_round_the_corner_gives_the_place_at_the_curb_back() {
+    let mut street = Street::new();
+    street.cars.is_full = true;
+    let mut body = street.walker(60.0, true);
+    while street.curbs.waiting.is_empty() {
+        street.goes_for(&mut body, STEP);
+    }
+    let lane = ports::InALane {
+        runs_up: true,
+        corridor: ROAD,
+        lane: 0,
+        direction: 1.0,
+        speed: PACE,
+    };
+    let center = body.lane().place.x();
+    ports::LaneBody::turn_into(&mut body.core, lane, center, STREET);
+    street.goes_for(&mut body, 0.5);
+    let old = |(_, curb, _): &(WalkerId, ports::Curb, ports::CurbPlace)| !curb.runs_up;
+    assert!(!street.curbs.waiting.iter().any(old));
+}
+
+#[test]
+fn who_is_placed_elsewhere_keeps_no_step_of_his_plan_in_his_picture() {
+    let mut street = Street::new();
+    let mut body = street.on_a_plan(400.0);
+    street.goes_for(&mut body, 1.0);
+    street.with(|streets| body.be_placed_anew(streets, 1.0));
+    assert_eq!(body.seen().place_before, body.seen().place);
+    street.is_seen = true;
+    street.goes_for(&mut body, STEP);
+    let travelled = body.seen().travelled;
+    assert!(travelled.abs() < 1.5 * PACE * STEP, "{travelled}");
 }

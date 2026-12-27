@@ -9,8 +9,9 @@ use super::super::Body;
 use crate::walkers::{ClearGround, Curbs, Field, Huts, Kit, Walker};
 use base::{Cell, CitySizes, Json, OrderedMap, Rect, StreetId, StreetLattice, Vec2, tuning};
 use facts::{
-    BodyOwner, CityMap, CityNow, CityState, ClosureKind, DawnWishes, GateId, HeldFor, MoveId,
-    MoveProposal, Moves, RoadClosure, RoadDugUp, RoadShare, Today, TrafficSignals,
+    AuthoredScene, BodyOwner, CityDraft, CityMap, CityNow, CityState, ClosureKind, DawnWishes,
+    GateId, HeldFor, MoveId, MoveProposal, Moves, RoadClosure, RoadDugUp, RoadShare, Stretch,
+    Today, TrafficSignals,
 };
 use ports::{
     ClearRuns, CrowdBody, CrowdField, CrowdId, CrowdView, CurbLines, FakeField, FakePastHer,
@@ -49,7 +50,8 @@ fn walk(name: &str) -> Option<Read> {
 }
 
 /// The city a walk is in, from the files of `facts`, which has it for every proof that begins with a made city.
-fn city(seed: i64) -> CityMap {
+/// Cut to `stretch` where that holds any tile, as a task's scene is.
+fn city(seed: i64, stretch: &[Cell]) -> CityMap {
     let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../facts/tests/old_game/answers");
     let asked: OrderedMap<String, String> = UNEVEN
         .iter()
@@ -60,7 +62,21 @@ fn city(seed: i64) -> CityMap {
     let text = std::fs::read_to_string(folder.join(format!("city-{seed}.json"))).expect("a city");
     let file = Json::parse(&text).expect("a city's file");
     let value = file.get("value").expect("a city's file has a value");
-    CityMap::of_a_file(value, &lattice, &lattice.ground_rule()).expect("a city")
+    let mut draft = CityDraft::of_a_file(value, &lattice, &lattice.ground_rule()).expect("a city");
+    if !stretch.is_empty() {
+        let tiles = stretch
+            .iter()
+            .map(|tile| (*tile, draft.so_far().tile_at(*tile)))
+            .collect();
+        draft.lay_a_scene(AuthoredScene {
+            stretch: Some(Stretch {
+                tiles,
+                ..Stretch::default()
+            }),
+            ..AuthoredScene::default()
+        });
+    }
+    draft.finish()
 }
 
 struct Read {
@@ -411,7 +427,12 @@ fn holds_to(name: &str, met: &mut Met) -> Result<(), String> {
     let (seed, day) = (read.whole(), read.whole());
     let (walkers, steps) = (read.count(), read.count());
     let has_all = read.yes();
-    let map = city(seed);
+    let stretch = if name.starts_with("cut") {
+        read.cells()
+    } else {
+        Vec::new()
+    };
+    let map = city(seed, &stretch);
     let mut today = ground(read, &map, day);
     let kit = Kit::new(&map, &rows::PictureSizes::default());
     let mut curbs = Curbs::new(&map, kit.curb_grounds());
@@ -540,6 +561,13 @@ fn holds_to(name: &str, met: &mut Met) -> Result<(), String> {
                 for who in &told {
                     bodies[who.0 as usize].end_the_plan();
                 }
+            }
+        }
+        // A task's scene comes to its stretch once its crowd stands, and a plan knows of no end of a street.
+        if step == 0 && !stretch.is_empty() {
+            field.use_stretch(city);
+            for body in &mut bodies {
+                body.end_the_plan();
             }
         }
         // The questions first: they are asked in the step, and a place that differs may follow from one.

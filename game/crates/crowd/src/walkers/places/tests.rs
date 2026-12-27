@@ -46,12 +46,14 @@ impl LaneKind for Surveyor {
         self.runs_up = runs_up;
     }
     fn picture_reach(&self, runs_up: bool) -> f64 {
+        assert_eq!(runs_up, self.runs_up, "the one turned that way is asked");
         if runs_up { REACH.0 } else { REACH.1 }
     }
     fn lane_center_here(&self, _: CityNow<'_>, _: &LaneNow) -> f64 {
         LINE
     }
     fn may_stand_here(&self, city: CityNow<'_>, lane: &LaneNow) -> bool {
+        assert_eq!(lane.direction, 1.0, "the way the lane goes");
         !self.shut.standing.borrow().contains(&self.tile(city, lane))
     }
     fn may_be_rolled_onto(&self, city: CityNow<'_>, lane: &LaneNow, tile: Cell) -> bool {
