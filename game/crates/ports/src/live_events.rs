@@ -238,6 +238,15 @@ pub trait EventsAtHand: LiveEvents {
         id: EventId,
         word: EventWord,
     );
+    /// The same, lent the crowd ([`LiveEvent::hear_in_the_crowd`]): how the manager says which vehicle a man got out of.
+    fn tell_in_the_crowd(
+        &mut self,
+        on: &mut GroundAndPlans<'_>,
+        her: Option<&crate::HerNow>,
+        crowd: &crate::CrowdAtHand<'_>,
+        id: EventId,
+        word: EventWord,
+    );
     /// Brings the plan's event into the world now, or takes it out and keeps its state in the plan.
     fn stream(
         &mut self,
@@ -820,6 +829,16 @@ impl EventsAtHand for FakeEvents {
             _ => {}
         }
         self.told.push((id, word));
+    }
+    fn tell_in_the_crowd(
+        &mut self,
+        on: &mut GroundAndPlans<'_>,
+        her: Option<&crate::HerNow>,
+        _crowd: &crate::CrowdAtHand<'_>,
+        id: EventId,
+        word: EventWord,
+    ) {
+        self.tell(on, her, id, word);
     }
     fn stream(
         &mut self,

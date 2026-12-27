@@ -1391,10 +1391,10 @@ crowd	HerOnTheStreet	horn_seconds	calls	1	src/crowd/car_strategy.gd:567	ports::H
 crowd	HerOnTheStreet	is_near	calls	1	src/crowd/car_strategy.gd:559	ports::HerOnTheStreet::is_near
 crowd	HerOnTheStreet	leans_over	calls	1	src/crowd/car_strategy.gd:574	ports::HerOnTheStreet::leans_over
 crowd	HerOnTheStreet	new	makes	1	src/crowd/crowd.gd:865	ports::CrosswalkWish::her_on_the_street
-an-event	PassersBy	nearest	calls	2	src/events/simulation/behaviours/event_grab.gd:144
+an-event	PassersBy	nearest	calls	2	src/events/simulation/behaviours/event_grab.gd:144	ports::PassersBy::walker_near
 an-event	PassersBy	new	makes	2	src/events/simulation/behaviours/event_behaviours.gd:110
-an-event	PassersBy	take	calls	1	src/events/simulation/behaviours/event_grab.gd:172
-an-event	PassersBy	the_one_at	calls	1	src/events/simulation/behaviours/event_grab.gd:152
+an-event	PassersBy	take	calls	1	src/events/simulation/behaviours/event_grab.gd:172	ports::PassersBy::give_up_the_walker
+an-event	PassersBy	the_one_at	calls	1	src/events/simulation/behaviours/event_grab.gd:152	ports::PassersBy::walker_still_near
 escape-building	ReleaseLatch	arm	calls	1	src/interior/interior_scene.gd:768	ports::ReleaseLatch::arm
 the-event-manager	ReleaseLatch	arm	calls	1	src/events/simulation/checkpoint_controller.gd:354	ports::ReleaseLatch::arm
 escape-building	ReleaseLatch	holds	calls	1	src/interior/interior_scene.gd:654	ports::ReleaseLatch::holds
@@ -1472,13 +1472,13 @@ the-event-manager	WhereSheIs	forget	calls	1	src/events/simulation/event_manager.
 an-event	WhereSheIs	going	calls	5	src/events/simulation/behaviours/event_car_driving.gd:418	ports::HerOnTheStreet::going
 an-event	WhereSheIs	ground	calls	5	src/events/simulation/behaviours/event_car_driving.gd:409	ports::HerNow::ground ports::HerOnTheStreet::ground
 an-event	WhereSheIs	handle_for_an_event	calls	1	src/events/simulation/event_instance.gd:369
-an-event	WhereSheIs	is_held_at_a_door	calls	2	src/events/simulation/behaviours/event_officer.gd:87	maybe: ports::HerNow::is_held_at_a_door
+an-event	WhereSheIs	is_held_at_a_door	calls	2	src/events/simulation/behaviours/event_officer.gd:87	ports::HerNow::is_held_at_a_door
 the-event-manager	WhereSheIs	is_held_at_a_door	calls	1	src/events/simulation/event_manager.gd:792	maybe: ports::HerNow::is_held_at_a_door
-an-event	WhereSheIs	is_running	calls	1	src/events/simulation/behaviours/event_pursuit.gd:336
+an-event	WhereSheIs	is_running	calls	1	src/events/simulation/behaviours/event_pursuit.gd:336	ports::HerNow::run_excess
 an-event	WhereSheIs	nowhere	calls	4	src/events/simulation/behaviours/event_behaviour.gd:27	away: where nobody is told she is, an event and its turn hold no place of hers at all
 an-event	WhereSheIs	pram_at	calls	2	src/events/simulation/behaviours/event_car_driving.gd:564	base::HerGround::stroller
 the-event-manager	WhereSheIs	tell	calls	1	src/events/simulation/event_manager.gd:836
-an-event	WhereSheIs	view	calls	5	src/events/simulation/behaviours/event_grab.gd:159
+an-event	WhereSheIs	view	calls	5	src/events/simulation/behaviours/event_grab.gd:159	ports::AroundAnEvent::view
 
 ## screens
 controls	HelpText	CONTROLS_GROUP	reads	1	src/ui/touch_controls.gd:338	rows::picture_names::CONTROLS_GROUP
