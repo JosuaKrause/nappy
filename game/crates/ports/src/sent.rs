@@ -165,6 +165,9 @@ pub enum Sent {
     Nothing,
     /// It is owed and will come.
     Owed,
+    /// The next things on her route are these, in the order they were drawn, each by its name in the log. An answer to
+    /// [`SendAsk::OnHerRoute`], for whoever asked writes that line.
+    NextOnHerRoute(Vec<String>),
     Placed(Vec<PlanId>),
 }
 
