@@ -190,8 +190,8 @@ screens	TouchControls	resume_after_pause	calls	1	src/ui/pause_screen.gd:174
 screens	TouchInput	available	calls	4	src/ui/day_summary.gd:77
 
 ## crowd
-day-flow	CarFreeStart	for_route	calls	1	src/run/day_director.gd:395
-day-flow	CarFreeStart	hold_now	calls	1	src/run/day_director.gd:399
+day-flow	CarFreeStart	for_route	calls	1	src/run/day_director.gd:395	away: the root asks the crowd itself, at Start::StartTheCrowd
+day-flow	CarFreeStart	hold_now	calls	1	src/run/day_director.gd:399	away: the root asks the crowd itself, at Start::StartTheCrowd
 an-event	CarStrategy	CAR_ACCELERATE	reads	1	src/events/simulation/behaviours/event_car_berth.gd:80	base::crowd_numbers::CAR_ACCELERATE
 an-event	CarStrategy	CAR_ZEBRA_APPROACH_BRAKE	reads	1	src/events/simulation/behaviours/event_car_driving.gd:417	base::crowd_numbers::CAR_ZEBRA_APPROACH_BRAKE
 an-event	CarStrategy	CRAWLS_AT	reads	1	src/events/simulation/behaviours/event_car_driving.gd:417	base::crowd_numbers::CRAWLS_AT
@@ -208,27 +208,27 @@ an-event	Crowd	BUMP_OUTER_RADIUS	reads	1	src/events/simulation/behaviours/event_
 an-event	Crowd	BUMP_PLAYER_SHARE	reads	1	src/events/simulation/behaviours/event_bump.gd:120	base::crowd_numbers::BUMP_PLAYER_SHARE
 an-event	Crowd	BUMP_RADIUS	reads	1	src/events/simulation/behaviours/event_bump.gd:112	base::crowd_numbers::BUMP_RADIUS
 the-event-manager	Crowd	BUMP_SHOVE_SPEED	reads	1	src/events/simulation/event_manager.gd:798	base::crowd_numbers::BUMP_SHOVE_SPEED
-day-flow	Crowd	agent_count	calls	1	src/run/day_director.gd:360	maybe: ports::Crowd::seen
+day-flow	Crowd	agent_count	calls	1	src/run/day_director.gd:360	ports::Crowd::seen
 frame-figures	Crowd	agent_count	calls	3	src/dev/debug_readout.gd:379	ports::Crowd::seen
-day-flow	Crowd	agents	calls	1	src/run/day_director.gd:544	maybe: ports::Crowd::seen
+day-flow	Crowd	agents	calls	1	src/run/day_director.gd:544	ports::ExcitementSources::sources
 frame-figures	Crowd	agents	calls	1	src/dev/debug_layers.gd:108	ports::Crowd::seen
 day-flow	Crowd	car_that_struck_her	calls	1	src/run/day_director.gd:509	ports::Crowd::car_that_struck_her
-day-flow	Crowd	clear	calls	1	src/run/day_director.gd:375
+day-flow	Crowd	clear	calls	1	src/run/day_director.gd:375	away: the root asks the crowd itself, at Start::StartTheCrowd
 day-flow	Crowd	hold_new_cars	calls	1	src/run/day_director.gd:395	ports::CarsMakeWay::hold_new_cars
 day-flow	Crowd	let_cars_in	calls	2	src/run/day_director.gd:387	ports::CarsMakeWay::let_cars_in
 day-flow	Crowd	send_cars_by	calls	1	src/run/day_director.gd:396	ports::CarsMakeWay::send_cars_by
-day-flow	Crowd	set_gates	calls	1	src/run/day_director.gd:342
-day-flow	Crowd	sources	calls	1	src/day/world_simulation.gd:39
+day-flow	Crowd	set_gates	calls	1	src/run/day_director.gd:342	away: the root asks the crowd itself, at Start::StartTheCrowd
+day-flow	Crowd	sources	calls	1	src/day/world_simulation.gd:39	ports::ExcitementSources::sources
 the-run-log	Crowd	sources	calls	1	src/telemetry/run_session.gd:160
-day-flow	Crowd	start_day	calls	1	src/run/day_director.gd:378
-day-flow	Crowd	use_car_free_start	calls	2	src/run/day_director.gd:390
-day-flow	Crowd	use_focus	calls	1	src/day/world_simulation.gd:83
-day-flow	Crowd	use_player	calls	1	src/day/world_simulation.gd:82
+day-flow	Crowd	start_day	calls	1	src/run/day_director.gd:378	away: the root asks the crowd itself, at Start::StartTheCrowd
+day-flow	Crowd	use_car_free_start	calls	2	src/run/day_director.gd:390	away: the root asks the crowd itself, at Start::StartTheCrowd
+day-flow	Crowd	use_focus	calls	1	src/day/world_simulation.gd:83	away: the root hands the crowd what its box goes with, at each step
+day-flow	Crowd	use_player	calls	1	src/day/world_simulation.gd:82	away: nothing keeps her between steps, she is lent for each
 day-flow	Crowd	wait_with_a_car_at	calls	1	src/run/day_director.gd:394	ports::CarsMakeWay::wait_with_a_car_at
 figures	CrowdAgent	clothing_colour	calls	2	src/crowd/car_look.gd:287	ports::CrowdSeen::coat
 frame-figures	CrowdAgent	get_instance_id	calls	1	src/dev/debug_layers.gd:234	ports::CrowdSeen::id
 frame-figures	CrowdAgent	global_position	reads	3	src/dev/debug_layers.gd:232	ports::CrowdSeen::place
-day-flow	CrowdAgent	mood	calls	1	src/run/day_director.gd:545
+day-flow	CrowdAgent	mood	calls	1	src/run/day_director.gd:545	ports::ExcitementSources::landed
 frame-figures	CrowdAgent	mood	calls	3	src/dev/debug_layers.gd:228	away: the debug view asks what a source brings at a place, whatever its mood
 figures	CrowdAgent	picture_region	calls	4	src/crowd/car_look.gd:283	paint::Pictures::region
 frame-figures	CrowdAgent	shadow_outlines	calls	1	src/dev/debug_layers.gd:423	paint::DrawList::drawn paint::Layer::Shadows
@@ -242,7 +242,7 @@ day-flow	HeldGround	new	makes	1	src/day/opening_shot.gd:283	ports::HeldGround
 an-event	LaneMover	STEER_SPEED	reads	2	src/events/simulation/behaviours/event_bump.gd:70	base::crowd_numbers::STEER_SPEED
 figures	LaneMover	heading	calls	5	src/crowd/car_look.gd:166	ports::CrowdSeen::heading
 frame-figures	LaneMover	heading	calls	1	src/dev/debug_layers.gd:460	ports::CrowdSeen::heading
-day-flow	LaneMover	is_car	calls	1	src/run/day_director.gd:548	maybe: ports::CrowdId::Car
+day-flow	LaneMover	is_car	calls	1	src/run/day_director.gd:548	ports::CrowdId::Car
 frame-figures	LaneMover	is_car	calls	2	src/dev/debug_layers.gd:219	ports::CrowdId::Car
 figures	LaneMover	shape	calls	1	src/crowd/agent_look.gd:129	ports::CrowdBody::shape
 frame-figures	LaneMover	speed	calls	1	src/dev/debug_layers.gd:469	ports::CrowdSeen::velocity
@@ -277,9 +277,9 @@ an-event	WalkerStrategy	WALKER_DOOR_QUEUE_SPACING	reads	1	src/events/simulation/
 an-event	WalkerStrategy	WALKER_DOOR_STOP_DISTANCE	reads	3	src/events/simulation/behaviours/event_door_queue.gd:91	base::crowd_numbers::WALKER_DOOR_STOP_DISTANCE
 
 ## day-flow
-day-flow	AuthoredScene	city_map	answered	1	src/run/run_flow.gd:166	maybe: facts::src::city_map
-day-flow	AuthoredScene	install	answered	1	src/run/day_director.gd:230
-day-flow	AuthoredScene	lessons_learned	answered	1	src/run/run_flow.gd:171
+day-flow	AuthoredScene	city_map	answered	1	src/run/run_flow.gd:166	away: the root asks scene-recipes; the flow keeps only whether there is a scene
+day-flow	AuthoredScene	install	answered	1	src/run/day_director.gd:230	away: the root asks scene-recipes; the flow keeps only whether there is a scene
+day-flow	AuthoredScene	lessons_learned	answered	1	src/run/run_flow.gd:171	away: the root asks scene-recipes; the flow keeps only whether there is a scene
 the-run-log	DayController	exit_taken	calls	2	src/telemetry/telemetry_observer.gd:424	ports::DayNow::exit_taken
 frame-figures	DayController	is_running	calls	2	src/telemetry/frame_recorder.gd:160	ports::DayNow::is_running
 the-run-log	DayController	is_running	calls	6	src/telemetry/telemetry_observer.gd:432	ports::DayNow::is_running
@@ -296,7 +296,7 @@ the-run-log	DayWorld	is_in_a_city	calls	3	src/telemetry/run_session.gd:158
 the-run-log	DayWorld	map	calls	2	src/telemetry/run_session.gd:159
 the-run-log	DayWorld	player	calls	2	src/telemetry/run_session.gd:159
 the-run-log	DayWorld	streets	calls	6	src/telemetry/run_session.gd:160
-day-flow	DayWorldSource	stand	answered	1	src/run/day_director.gd:203
+day-flow	DayWorldSource	stand	answered	1	src/run/day_director.gd:203	away: the root makes the world, and a type holds it whole
 the-run-log	RunFlow	day_planned	listens	1	src/telemetry/run_session.gd:63
 saves-and-counts	RunFlow	day_started	listens	1	src/autoload/visit_counter.gd:121
 the-run-log	RunFlow	world_stood	listens	1	src/telemetry/run_session.gd:62
@@ -306,8 +306,8 @@ the-event-manager	BuildingPlan	plan	calls	1	src/events/simulation/day_planner.gd
 event-looks	BuildingRooms	GROUP	reads	5	src/events/simulation/views/fire_look.gd:133	rows::picture_names::GROUP
 event-looks	BuildingRooms	own_light	calls	1	src/events/simulation/views/fire_look.gd:135	rows::picture_names::own_light
 the-event-manager	FinalePlanner	route	calls	1	src/events/simulation/day_planner.gd:300
-day-flow	FinalePlanner.Plan	is	asks	1	src/run/day_director.gd:309
-day-flow	FinalePlanner.Plan	summary	calls	1	src/run/day_director.gd:313
+day-flow	FinalePlanner.Plan	is	asks	1	src/run/day_director.gd:309	away: the root logs the finale's walk; the flow never sees it
+day-flow	FinalePlanner.Plan	summary	calls	1	src/run/day_director.gd:313	away: the root logs the finale's walk; the flow never sees it
 the-event-manager	InteriorMapPlan	is	asks	1	src/events/simulation/day_planner.gd:352
 screens	InteriorScene	distant_flash_wait	calls	2	src/ui/flash_rhythm.gd:53	rows::distant_flash::distant_flash_wait
 
@@ -481,19 +481,19 @@ screens	Baby	decay_taken_over	calls	1	src/ui/excitement_halo.gd:264	ports::decay
 frame-figures	Baby	excitement_level	calls	1	src/dev/debug_readout.gd:503	ports::BabyNow::excitement
 screens	Baby	excitement_level	calls	1	src/ui/hud.gd:138	maybe: ports::BabyNow::excitement
 the-run-log	Baby	excitement_level	calls	6	src/telemetry/telemetry_observer.gd:762	maybe: ports::BabyNow::excitement
-day-flow	Baby	force_sleep	calls	1	src/run/day_director.gd:347
+day-flow	Baby	force_sleep	calls	1	src/run/day_director.gd:347	away: the root asks her part itself, at its step of start_of_a_walk
 screens	Baby	is	asks	2	src/ui/hud.gd:135
 the-run-log	Baby	is_asleep	calls	1	src/telemetry/telemetry_observer.gd:761	ports::BabyNow::is_asleep
 frame-figures	Baby	last_frame_decay	calls	2	src/dev/debug_readout.gd:332	ports::BabyNow::decay
 frame-figures	Baby	last_frame_incoming	calls	2	src/dev/debug_readout.gd:331	ports::BabyNow::incoming
 the-run-log	Baby	last_frame_incoming	calls	1	src/telemetry/telemetry_observer.gd:1233	maybe: ports::BabyNow::incoming
-day-flow	Baby	reset	calls	1	src/run/day_director.gd:345
-day-flow	Baby	self_landed	calls	1	src/run/day_director.gd:551
+day-flow	Baby	reset	calls	1	src/run/day_director.gd:345	away: the root asks her part itself, at its step of start_of_a_walk
+day-flow	Baby	self_landed	calls	1	src/run/day_director.gd:551	away: the root hands it in as day_flow TheLoss::from_herself
 frame-figures	Baby	sleepiness_level	calls	1	src/dev/debug_readout.gd:503	ports::BabyNow::sleepiness
 screens	Baby	sleepiness_level	calls	1	src/ui/hud.gd:137	maybe: ports::BabyNow::sleepiness
 the-run-log	Baby	sleepiness_level	calls	5	src/telemetry/telemetry_observer.gd:624	maybe: ports::BabyNow::sleepiness
 screens	Baby	stall_reason	calls	1	src/ui/hud.gd:453
-day-flow	CameraHandover	retire	calls	2	src/day/loss_hold.gd:214
+day-flow	CameraHandover	retire	calls	2	src/day/loss_hold.gd:214	away: no camera is retired; the view the beat holds is read off Day::framed
 the-event-manager	LeadGrowth	furthest_for	calls	2	src/events/simulation/pending_warning.gd:152	base::her_numbers::furthest_for
 the-run-log	Stroller	Alert	reads	1	src/telemetry/telemetry_observer.gd:687
 hints	Stroller	Alert.NONE	reads	1	src/player/hints/hint_watch.gd:214	ports::Alert::None
@@ -501,7 +501,7 @@ the-run-log	Stroller	Alert.NONE	reads	5	src/telemetry/telemetry_observer.gd:261	
 the-run-log	Stroller	Alert.NOW	reads	1	src/telemetry/telemetry_observer.gd:698	ports::Alert::Now
 crowd	Stroller	Alert.SOON	reads	1	src/crowd/crowd.gd:1582	ports::Alert::Soon
 hints	Stroller	BABY_ZZZ	reads	1	src/player/hints/hint_pictures.gd:129	base::her_numbers::BABY_ZZZ
-day-flow	Stroller	FACING_TURN_SPEED	reads	1	src/day/door_step_out.gd:99
+day-flow	Stroller	FACING_TURN_SPEED	reads	1	src/day/door_step_out.gd:99	base::her_ground::TURNS_AT
 controls	Stroller	FIGURE_HEIGHT	reads	1	src/ui/touch_controls.gd:119	base::her_numbers::FIGURE_HEIGHT
 an-event	Stroller	PRAM_BODY_RADIUS	reads	1	src/events/simulation/behaviours/event_car_driving.gd:567	base::her_numbers::PRAM_BODY_RADIUS
 crowd	Stroller	PRAM_BODY_RADIUS	reads	1	src/crowd/crowd.gd:386	base::her_numbers::PRAM_BODY_RADIUS
@@ -512,19 +512,19 @@ hints	Stroller	add_child	calls	1	src/player/hints/hint_watch.gd:196
 hints	Stroller	alert_level	calls	1	src/player/hints/hint_watch.gd:214
 the-run-log	Stroller	alert_level	calls	1	src/telemetry/telemetry_observer.gd:677
 the-event-manager	Stroller	baby_is_awake	calls	1	src/events/simulation/event_manager.gd:825	ports::HerNow::baby_is_awake
-day-flow	Stroller	come_from_behind	calls	1	src/day/door_step_out.gd:76
+day-flow	Stroller	come_from_behind	calls	1	src/day/door_step_out.gd:76	ports::HerOrder::ComeFromBehind
 frame-figures	Stroller	current_speed	calls	1	src/dev/debug_readout.gd:323	ports::HerNow::velocity
 the-event-manager	Stroller	detain	calls	1	src/events/simulation/event_manager.gd:890
-day-flow	Stroller	draws_over	calls	1	src/day/door_opening.gd:124
-day-flow	Stroller	facing_direction	calls	2	src/day/door_step_out.gd:99
+day-flow	Stroller	draws_over	calls	1	src/day/door_opening.gd:124	ports::HerPicture::covers
+day-flow	Stroller	facing_direction	calls	2	src/day/door_step_out.gd:99	ports::HerNow::facing
 hints	Stroller	facing_direction	calls	1	src/player/hints/hint_watch.gd:210
 resistance	Stroller	facing_direction	calls	1	src/resistance/resistance_director.gd:3262
 the-event-manager	Stroller	facing_direction	calls	1	src/events/simulation/event_manager.gd:835
 the-run-log	Stroller	facing_direction	calls	1	src/telemetry/telemetry_observer.gd:327
-day-flow	Stroller	focus_camera_on	calls	1	src/day/door_step_out.gd:75
+day-flow	Stroller	focus_camera_on	calls	1	src/day/door_step_out.gd:75	ports::HerOrder::FocusCameraOn
 the-event-manager	Stroller	focus_camera_on	calls	1	src/events/simulation/event_manager.gd:884
-day-flow	Stroller	get_node	calls	1	src/run/day_director.gd:563
-day-flow	Stroller	get_viewport_rect	calls	1	src/run/day_director.gd:564
+day-flow	Stroller	get_node	calls	1	src/run/day_director.gd:563	away: the root hands city-dressing what her camera shows
+day-flow	Stroller	get_viewport_rect	calls	1	src/run/day_director.gd:564	away: the root hands city-dressing what her camera shows
 crowd	Stroller	global_position	reads	5	src/crowd/crowd.gd:392	ports::HerNow::place
 day-flow	Stroller	global_position	reads writes	9	src/day/door_step_out.gd:90	ports::HerNow::place
 frame-figures	Stroller	global_position	reads	7	src/dev/debug_layers.gd:429	ports::HerNow::place
@@ -533,7 +533,7 @@ resistance	Stroller	global_position	reads	5	src/resistance/contact_point.gd:142	
 screens	Stroller	global_position	reads	1	src/ui/blast_light.gd:43	ports::HerNow::place
 the-event-manager	Stroller	global_position	reads	8	src/city/poster_walls.gd:455	ports::HerNow::place
 the-run-log	Stroller	global_position	reads	17	src/telemetry/telemetry_observer.gd:326	ports::HerNow::place
-day-flow	Stroller	go_into_the_dark	calls	1	src/day/escape_walk_in.gd:66
+day-flow	Stroller	go_into_the_dark	calls	1	src/day/escape_walk_in.gd:66	ports::HerOrder::GoIntoTheDark
 crowd	Stroller	ground	calls	1	src/crowd/crowd.gd:865	ports::HerNow::ground
 the-event-manager	Stroller	hide_for_inspection	calls	1	src/events/simulation/event_manager.gd:883
 the-run-log	Stroller	input_she_moves_by	calls	1	src/telemetry/telemetry_observer.gd:839
@@ -547,18 +547,18 @@ the-run-log	Stroller	is_detained	calls	1	src/telemetry/telemetry_observer.gd:829
 screens	Stroller	is_idle	calls	1	src/ui/hud.gd:259
 the-run-log	Stroller	is_idle	calls	2	src/telemetry/telemetry_observer.gd:784
 resistance	Stroller	is_in_group	calls	1	src/resistance/contact_point.gd:140
-day-flow	Stroller	is_inside_tree	calls	1	src/run/day_director.gd:561
+day-flow	Stroller	is_inside_tree	calls	1	src/run/day_director.gd:561	away: there is no tree to be outside of
 hints	Stroller	is_led	calls	1	src/player/hints/hint_watch.gd:211
-day-flow	Stroller	lead	calls	4	src/day/door_step_out.gd:77
+day-flow	Stroller	lead	calls	4	src/day/door_step_out.gd:77	ports::HerOrder::Lead
 the-event-manager	Stroller	lead_for	calls	3	src/events/simulation/pending_warning.gd:143	base::her_numbers::lead_for
 the-event-manager	Stroller	longest_lead_for	calls	4	src/events/simulation/pending_warning.gd:395	base::her_numbers::longest_lead_for
-day-flow	Stroller	mute_alert	calls	2	src/day/loss_focus.gd:44
+day-flow	Stroller	mute_alert	calls	2	src/day/loss_focus.gd:44	ports::HerOrder::MuteAlert
 frame-figures	Stroller	pram_draw_offset	calls	1	src/dev/debug_layers.gd:441	ports::HerNow::stroller
 frame-figures	Stroller	pram_shape	calls	1	src/dev/debug_layers.gd:433	ports::HerNow::stroller
-day-flow	Stroller	release	calls	3	src/day/door_step_out.gd:108
-day-flow	Stroller	release_camera_focus	calls	1	src/day/door_step_out.gd:149
+day-flow	Stroller	release	calls	3	src/day/door_step_out.gd:108	ports::HerOrder::Release
+day-flow	Stroller	release_camera_focus	calls	1	src/day/door_step_out.gd:149	ports::HerOrder::ReleaseCameraFocus
 the-event-manager	Stroller	release_camera_focus	calls	1	src/events/simulation/event_manager.gd:901
-day-flow	Stroller	reset_at	calls	3	src/day/door_step_out.gd:74
+day-flow	Stroller	reset_at	calls	3	src/day/door_step_out.gd:74	ports::HerOrder::ResetAt
 frame-figures	Stroller	run_excess_ratio	calls	1	src/dev/debug_readout.gd:324	ports::HerNow::run_excess
 the-event-manager	Stroller	run_excess_ratio	calls	2	src/events/simulation/event_manager.gd:488	maybe: ports::HerNow::run_excess
 the-run-log	Stroller	run_excess_ratio	calls	3	src/telemetry/telemetry_observer.gd:862	maybe: ports::HerNow::run_excess
@@ -672,15 +672,15 @@ event-looks	BuildingFacade	windows	calls	2	src/events/simulation/views/building_
 street-things	CityDressing	NO_BUILDING_ON_THE_LOT	reads	1	src/city/city.gd:736	away: houses puts its houses up and dresses them itself, from the city and the day
 street-things	CityDressing	day_dressed	tells	2	src/city/city.gd:1424	away: the root goes on once the day is dressed
 screens	CityDressing	light_the_sky	calls	1	src/ui/blast_light.gd:52
-day-flow	CityDressing	people_the_parks	calls	1	src/run/day_director.gd:303
-day-flow	CityDressing	prepare_scenery_in	calls	1	src/run/day_director.gd:564
-day-flow	CityDressing	put_out_the_garbage	calls	1	src/run/day_director.gd:297
-day-flow	CityDressing	refresh_street_trees	calls	1	src/run/day_director.gd:295
-day-flow	CityDressing	set_act	calls	1	src/run/day_director.gd:265
-day-flow	CityDressing	set_daylight	calls	1	src/run/day_director.gd:269
-day-flow	CityDressing	start_day	calls	1	src/run/day_director.gd:260
-day-flow	CityDressing	start_recipe_day	calls	1	src/run/day_director.gd:257
-day-flow	CityDressing	tint_the_route	calls	1	src/run/day_director.gd:310
+day-flow	CityDressing	people_the_parks	calls	1	src/run/day_director.gd:303	away: the root asks city-dressing itself, at its step of start_of_a_walk
+day-flow	CityDressing	prepare_scenery_in	calls	1	src/run/day_director.gd:564	away: the root asks city-dressing itself, at its step of start_of_a_walk
+day-flow	CityDressing	put_out_the_garbage	calls	1	src/run/day_director.gd:297	away: the root asks city-dressing itself, at its step of start_of_a_walk
+day-flow	CityDressing	refresh_street_trees	calls	1	src/run/day_director.gd:295	away: the root asks city-dressing itself, at its step of start_of_a_walk
+day-flow	CityDressing	set_act	calls	1	src/run/day_director.gd:265	away: the root asks city-dressing itself, at its step of start_of_a_walk
+day-flow	CityDressing	set_daylight	calls	1	src/run/day_director.gd:269	away: the root asks city-dressing itself, as it dresses the escape at night
+day-flow	CityDressing	start_day	calls	1	src/run/day_director.gd:260	away: the root asks city-dressing itself, at its step of start_of_a_walk
+day-flow	CityDressing	start_recipe_day	calls	1	src/run/day_director.gd:257	away: the root asks scene-recipes; the flow keeps only whether there is a scene
+day-flow	CityDressing	tint_the_route	calls	1	src/run/day_director.gd:310	away: the root asks city-dressing itself, at its step of start_of_a_walk
 resistance	CityFronts	board_neighbor_window	calls	1	src/resistance/happenings.gd:235
 street-things	CityFronts	doorways	calls	2	src/city/city.gd:1861	ports::Fronts::doorways
 an-event	CityFronts	facade_behind	calls	1	src/events/simulation/event_instance.gd:2884
@@ -850,19 +850,19 @@ street-things	DrawLayer	slice_feet	calls	1	src/city/city.gd:1764	paint::slice_fe
 the-cordon	DrawLayer	slice_feet	calls	1	src/resistance/park_cordon.gd:1563	maybe: paint::slice_feet
 event-looks	EntityHalo	HALO_MARGIN	reads	1	src/events/simulation/views/event_look.gd:742	maybe: rows::picture_sizes::HALO_MARGIN
 picture-tables	EntityHalo	HALO_MARGIN	reads	1	src/events/simulation/event_footprints.gd:135	maybe: rows::picture_sizes::HALO_MARGIN
-day-flow	EntityHalo	MAX_ALPHA	reads	1	src/day/loss_focus.gd:84
+day-flow	EntityHalo	MAX_ALPHA	reads	1	src/day/loss_focus.gd:84	away: whoever draws halos, carets and badges reads day_flow LossMarks
 screens	EntityHalo	MAX_ALPHA	reads	1	src/ui/excitement_halo.gd:115
 screens	EntityHalo	RIM_BUDGET	reads	1	src/ui/excitement_halo.gd:309
-day-flow	EntityHalo	dim_to	calls	2	src/day/loss_focus.gd:54
-day-flow	EntityHalo	draw_owner_on	calls	1	src/day/loss_cause_copy.gd:18
+day-flow	EntityHalo	dim_to	calls	2	src/day/loss_focus.gd:54	away: whoever draws halos, carets and badges reads day_flow LossMarks
+day-flow	EntityHalo	draw_owner_on	calls	1	src/day/loss_cause_copy.gd:18	away: the root draws the cause in color over the grey, by LossMarks::cause
 an-event	EntityHalo	get_parent	calls	2	src/events/simulation/event_instance.gd:2103
-day-flow	EntityHalo	global_position	reads	1	src/day/loss_focus.gd:89
+day-flow	EntityHalo	global_position	reads	1	src/day/loss_focus.gd:89	away: whoever draws halos, carets and badges reads day_flow LossMarks
 event-looks	EntityHalo	is	asks	1	src/events/simulation/views/event_vehicle_look.gd:146
 an-event	EntityHalo	new	makes	2	src/events/simulation/event_instance.gd:641	paint::trace_halo
 crowd	EntityHalo	new	makes	1	src/crowd/crowd_agent.gd:240	paint::trace_halo
-day-flow	EntityHalo	pin_full	calls	1	src/day/loss_focus.gd:88
+day-flow	EntityHalo	pin_full	calls	1	src/day/loss_focus.gd:88	away: whoever draws halos, carets and badges reads day_flow LossMarks
 an-event	EntityHalo	position	writes	2	src/events/simulation/event_instance.gd:644
-day-flow	EntityHalo	unpin	calls	1	src/day/loss_focus.gd:76
+day-flow	EntityHalo	unpin	calls	1	src/day/loss_focus.gd:76	away: whoever draws halos, carets and badges reads day_flow LossMarks
 picture-tables	Footprint	add	calls	1	src/events/simulation/event_footprints.gd:260	maybe: ports::Solid ports::SolidThings::solid_within
 street-things	Footprint	add	calls	1	src/city/city.gd:1715	ports::Solid ports::SolidThings::solid_within
 an-event	Footprint	body	calls	1	src/events/simulation/event_body.gd:164	maybe: ports::Solid ports::SolidThings::solid_within
@@ -1066,7 +1066,7 @@ an-event	SourceRim	_let_go	calls	3	src/events/simulation/event_instance.gd:2077
 an-event	SourceRim	entity_halo	calls	2	src/events/simulation/event_instance.gd:2133
 an-event	SourceRim	forget	calls	1	src/events/simulation/event_instance.gd:2169
 an-event	SourceRim	held_halo	calls	2	src/events/simulation/event_instance.gd:2092
-day-flow	SourceRim	held_halo	calls	1	src/day/loss_focus.gd:98
+day-flow	SourceRim	held_halo	calls	1	src/day/loss_focus.gd:98	away: whoever draws halos, carets and badges reads day_flow LossMarks
 an-event	SourceRim	is_held	calls	3	src/events/simulation/event_instance.gd:2080	maybe: facts::RoadShare::is_held
 crowd	SourceRim	is_held	calls	1	src/crowd/crowd_excitement.gd:144	away: a shortcut of the old halo, which leaves out a walker who gives nothing in any moment ahead; what he adds is nothing either way
 screens	SourceRim	is_held	calls	5	src/ui/excitement_halo.gd:279	maybe: facts::RoadShare::is_held
@@ -1075,7 +1075,7 @@ crowd	SourceRim	new	makes	1	src/crowd/crowd_agent.gd:100	paint::trace_halo
 an-event	SourceRim	release	calls	3	src/events/simulation/event_instance.gd:2081
 screens	SourceRim	release	calls	1	src/ui/excitement_halo.gd:271
 an-event	SourceRim	set_strength	calls	3	src/events/simulation/event_instance.gd:2078
-day-flow	SourceRim	set_strength	calls	2	src/day/loss_focus.gd:78
+day-flow	SourceRim	set_strength	calls	2	src/day/loss_focus.gd:78	away: whoever draws halos, carets and badges reads day_flow LossMarks
 screens	SourceRim	set_strength	calls	4	src/ui/excitement_halo.gd:281
 crowd	Sprites	draw_caret	calls	2	src/crowd/crowd_agent.gd:462	paint::caret
 picture-tables	Sprites	draw_caret	calls	1	src/events/simulation/views/event_drawer.gd:132	paint::caret
@@ -1283,9 +1283,9 @@ an-event	Bump	overlap	calls	1	src/events/simulation/behaviours/event_bump.gd:112
 crowd	Bump	overlap	calls	1	src/crowd/crowd.gd:1616	ports::bump_overlap
 an-event	Bump	startle_left	calls	1	src/events/simulation/behaviours/event_bump.gd:158	ports::startle_left
 crowd	Bump	startle_left	calls	2	src/crowd/crowd_excitement.gd:214	ports::startle_left
-day-flow	CameraFocus	new	makes	1	src/day/opening_shot.gd:164
-day-flow	CameraFocus	where	calls	1	src/day/opening_shot.gd:337
-day-flow	CameraView	shown_by	calls	1	src/run/day_director.gd:564
+day-flow	CameraFocus	new	makes	1	src/day/opening_shot.gd:164	away: the root hands the crowd the shot's view, OpeningShot::looks_at
+day-flow	CameraFocus	where	calls	1	src/day/opening_shot.gd:337	away: the root hands the crowd the shot's view, OpeningShot::looks_at
+day-flow	CameraView	shown_by	calls	1	src/run/day_director.gd:564	away: the root hands city-dressing what her camera shows
 figures	CameraWay	ends_at	calls	1	src/crowd/pan_timetable.gd:95	ports::CameraWay::ends_at
 figures	CameraWay	lets_a_car_drive	calls	1	src/crowd/pan_timetable.gd:181	ports::CameraWay::lets_a_car_drive
 crowd	CameraWay	now	calls	2	src/crowd/crowd.gd:1836	ports::CameraWay::now
@@ -1320,7 +1320,7 @@ the-event-manager	DayStreets	route_tree	calls	2	src/city/poster_walls.gd:215	may
 the-run-log	DayStreets	route_tree	calls	3	src/telemetry/run_session.gd:192	maybe: facts::src::route_tree
 resistance	DayStreets	siting_region	calls	1	src/resistance/resistance_director.gd:353	facts::DayStreets::siting_region
 the-event-manager	DayStreets	siting_region	calls	1	src/events/simulation/event_manager.gd:215	facts::DayStreets::siting_region
-day-flow	DayStreets	tutorial_route	calls	2	src/run/day_director.gd:388	maybe: facts::src::tutorial_route
+day-flow	DayStreets	tutorial_route	calls	2	src/run/day_director.gd:388	facts::DayStreets::tutorial
 the-event-manager	DayStreets	tutorial_route	calls	4	src/events/simulation/day_planner.gd:206	maybe: facts::src::tutorial_route
 screens	DrawnView	box	calls	1	src/ui/screen_crowd_view.gd:28
 an-event	DrawnView	new	makes	1	src/events/simulation/event_surroundings.gd:33	maybe: paint::PictureNow::view
@@ -1346,7 +1346,7 @@ crowd	ExcitementSource	_player_velocity	reads	1	src/crowd/crowd_excitement.gd:28
 crowd	ExcitementSource	_rim	reads	2	src/crowd/crowd_excitement.gd:144	away: a shortcut of the old halo, which leaves out a walker who gives nothing in any moment ahead; what he adds is nothing either way
 crowd	ExcitementSource	_sample_window	calls	1	src/crowd/crowd_excitement.gd:127	away: a shortcut of the old halo, which leaves out a walker who gives nothing in any moment ahead; what he adds is nothing either way
 her	ExcitementSource	accumulate_landed	calls	1	src/player/baby.gd:315	ports::ExcitementSources::take_what_landed
-day-flow	ExcitementSource	body	calls	2	src/day/loss_focus.gd:49
+day-flow	ExcitementSource	body	calls	2	src/day/loss_focus.gd:49	away: the beat names the cause by its id, and whoever draws finds its body
 screens	ExcitementSource	body	calls	5	src/ui/excitement_halo.gd:268
 crowd	ExcitementSource	caret_strength	calls	5	src/crowd/crowd_agent.gd:188	ports::CrowdBody::mark ports::Caret
 event-looks	ExcitementSource	caret_strength	calls	5	src/events/simulation/views/event_look.gd:228	ports::CrowdBody::mark ports::Caret
@@ -1357,14 +1357,14 @@ screens	ExcitementSource	expected_gross_at	calls	1	src/ui/excitement_halo.gd:254
 an-event	ExcitementSource	invalidate_contribution	calls	4	src/events/simulation/event_instance.gd:132
 an-event	ExcitementSource	is_outranked	calls	1	src/events/simulation/event_excitement.gd:242	maybe: ports::ExcitementSources::is_outranked
 screens	ExcitementSource	is_outranked	calls	1	src/ui/excitement_halo.gd:77	maybe: ports::ExcitementSources::is_outranked
-day-flow	ExcitementSource	landed	calls	2	src/run/day_director.gd:539
+day-flow	ExcitementSource	landed	calls	2	src/run/day_director.gd:539	ports::ExcitementSources::landed
 screens	ExcitementSource	landed	calls	2	src/ui/excitement_halo.gd:240
 the-event-manager	ExcitementSource	landed	calls	1	src/events/simulation/event_manager.gd:557
 the-event-manager	ExcitementSource	landed_ever	calls	6	src/events/simulation/encounter_watch.gd:145
-day-flow	ExcitementSource	mute_caret	calls	2	src/day/loss_focus.gd:50
+day-flow	ExcitementSource	mute_caret	calls	2	src/day/loss_focus.gd:50	away: whoever draws halos, carets and badges reads day_flow LossMarks
 screens	ExcitementSource	net_landed	calls	1	src/ui/excitement_halo.gd:313	maybe: ports::shared::net_landed
 screens	ExcitementSource	projected_series	calls	1	src/ui/excitement_halo.gd:255
-day-flow	ExcitementSource	rim	calls	4	src/day/loss_focus.gd:78
+day-flow	ExcitementSource	rim	calls	4	src/day/loss_focus.gd:78	away: whoever draws halos, carets and badges reads day_flow LossMarks
 screens	ExcitementSource	rim	calls	5	src/ui/excitement_halo.gd:269
 screens	ExcitementSource	sample_count	calls	1	src/ui/excitement_halo.gd:242
 screens	ExcitementSource	set_expected_horizon	calls	1	src/ui/excitement_halo.gd:274
@@ -1512,10 +1512,10 @@ houses	ShadeArea	size_of	calls	2	src/city/roof_silhouettes.gd:85	paint::shade::s
 resistance	City	SEALED_DOOR_SCAR	reads	1	src/resistance/happenings.gd:366	rows::picture_names::SEALED_DOOR_SCAR
 houses	City	SEALED_DOOR_TEXTURE	reads	1	src/city/city_fronts.gd:281	away: her door and what a house is come to are houses' own
 houses	City	condition_for	calls	1	src/city/city_fronts.gd:235	away: her door and what a house is come to are houses' own
-day-flow	City.HomeDoor	doorway	calls	1	src/day/door_opening.gd:124
+day-flow	City.HomeDoor	doorway	calls	1	src/day/door_opening.gd:124	ports::Fronts::home_doorway
 houses	City.HomeDoor	picture	writes	1	src/city/city_fronts.gd:281	ports::FrontOrder::SealHomeDoor
-day-flow	City.HomeDoor	swing_open	calls	1	src/day/door_opening.gd:77
-day-flow	City.HomeDoor	swing_shut	calls	1	src/day/door_opening.gd:126
+day-flow	City.HomeDoor	swing_open	calls	1	src/day/door_opening.gd:77	ports::FrontOrder::HomeDoor
+day-flow	City.HomeDoor	swing_shut	calls	1	src/day/door_opening.gd:126	ports::FrontOrder::HomeDoor
 houses	City.HomeDoor	switch_power	calls	1	src/city/city_fronts.gd:289	paint::PictureNow::is_powered
 frame-figures	CityDecals	is	asks	1	src/telemetry/frame_recorder.gd:216	paint::DrawList::count_as
 atlas-and-ground	CityDecals	update_view	calls	1	src/city/scenery_residency.gd:197	paint::DrawList::shows
