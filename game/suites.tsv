@@ -144,7 +144,7 @@ test_destination_drawing.gd	29	9	resistance	-	carried over	Only a task's pickup 
 test_dev_rig.gd	71	6	rigs	resistance,street-things	without the tree	The dev flags --spawn, --follow and --overview reach their tile targets on a real city, and an unknown target warns and returns home.
 test_dev_rig_zoom.gd	39	4	rigs	-	without the tree	The --zoom flag draws the picture as wide as the zoom it is handed says, at once on a camera standing still.
 test_dog_walker_look.gd	75	6	event-looks	an-event	without the tree	The dog leads its walker ahead round corners and barks when its noise is loudest.
-test_door_clearance_rule.gd	15	4	street-judge	-	carried over	Nothing is placed whose field comes within the gap of a region door.
+test_door_clearance_rule.gd	15	4	street-judge	-	carried over	Nothing is placed whose field comes within the gap of a region door. Carried: `street-judge/src/tests.rs`.
 test_door_opening.gd	213	24	day-flow	-	without the tree	Her street door opens, holds her for a beat, lets her out and shuts in the first picture she is clear of it.
 test_door_step_out.gd	121	20	day-flow	-	without the tree	The game walks her down out of her door, turns her to the route's way and hands her back.
 test_doorstep_hold.gd	40	8	day-flow	-	carried over	The ground below her door is kept from the crowd while she stands on it and given back once when she leaves.
@@ -265,7 +265,7 @@ test_interior.gd	1852	198	escape-building	her,an-event,event-looks	without the t
 test_interior_masked_man.gd	344	29	escape-building	her,an-event,frame-figures	without the tree	She can walk every flight and pass the masked man by running, and his badge points until she sees him.
 test_invincible.gd	191	27	her	day-flow,screens	without the tree	The invincible playtest flag keeps her from losing a day by crying or a hard loss. Owed by `screens`: the debug header says INVINCIBLE with the flag and drops it without.
 test_junction_boxes.gd	38	5	ports	facts,crowd	carried over	The junction box ahead of or behind a place on a street is found by the lattice.
-test_kept_road_rule.gd	23	4	street-judge	closures-and-regions	carried over	Nothing shuts the road of the street kept open for the fire engine.
+test_kept_road_rule.gd	23	4	street-judge	closures-and-regions	carried over	Nothing shuts the road of the street kept open for the fire engine. Carried: `street-judge/src/tests.rs`.
 test_kept_walk_field.gd	116	14	the-cordon	-	carried over	The neighbor's walk field is swept once and only repaired when more ground shuts, equal to a fresh sweep.
 test_kit_fire.gd	282	21	rows	event-looks,houses,bake	carried over	Every loop of a fire has its pictures; the reads of pixels (the fire in its opening, behind the bars) are still to be carried over. Owed by `bake`, whose pictures they read.
 test_lane_berth.gd	103	16	finding-the-way	crowd,her	carried over	A car keeps to the far side of its lane for somebody at the curb and comes back.
@@ -284,7 +284,7 @@ test_loss_focus.gd	158	28	day-flow	her	without the tree	A lost day keeps a full 
 test_loss_hold.gd	330	57	day-flow	screens,figures	without the tree	A lost day's beat zooms in on the cause with her, holds and gives the view back, and no press skips it.
 test_loss_lines.gd	47	7	rows	the-cordon	carried over	Every way a day can end has its own line on the loss screen.
 test_main.gd	2139	294	the-game	day-flow,screens,controls,frame-figures,city-dressing,figures	whole-day run	A boot builds its city, day and screens as configured and pauses and returns on lost focus.
-test_main_road_open_rule.gd	24	6	street-judge	-	carried over	Nothing that closes ground stands on the main road's carriageway.
+test_main_road_open_rule.gd	24	6	street-judge	-	carried over	Nothing that closes ground stands on the main road's carriageway. Carried: `street-judge/src/tests.rs`.
 test_marble_draw.gd	604	60	dawn-draws	dawn-phases	carried over	A marble drawn lands where the unit can lay it, a larger one first, and one that does not fit is refused.
 test_mark_reach.gd	15	3	facts	dawn-phases	carried over	How far round a read mark its task is looked for is set in blocks and streets, taking the wider street. Carried: `facts/src/plan/placing/tests.rs`. The widest reach is the last ring and has no function of its own.
 test_mast_place.gd	25	6	dawn-phases	-	carried over	Masts, the two day 11 adds included, do not count against her free line.
@@ -305,7 +305,7 @@ test_nearby_plans.gd	77	7	the-event-manager	dawn-phases	carried over	A route's l
 test_neighbor_starts.gd	189	22	resistance	finding-the-way	carried over	Day 10's neighbor starts at a set walk from the door, out of her sight and off refused or shut ground.
 test_no_pop_in.gd	342	9	the-event-manager	an-event,controls,finding-the-way	carried over	Nothing that arrives from off screen is ever drawn on the frame it is made, over every bearing and camera.
 test_observers.gd	276	20	the-game	the-run-log,saves-and-counts,screens	whole-day run	A scripted run sends the counter's event names and writes the run log's lines as written. Owed by `the-game`, from step 4.
-test_one_notice_rule.gd	21	5	street-judge	-	carried over	No two waiting rows notice her from the same ground.
+test_one_notice_rule.gd	21	5	street-judge	-	carried over	No two waiting rows notice her from the same ground. Carried: `street-judge/src/tests.rs`.
 test_one_sidewalk_open_rule.gd	160	24	street-judge	-	carried over	No street of her routes has both sidewalks closed by what a draw put there.
 test_opening_shot.gd	386	47	day-flow	routes,crowd	without the tree	Day 1's camera goes from the park along the tutorial route to her door and hands the view back.
 test_orientation.gd	293	37	controls	screens	browser	A portrait touch window turns the whole view and every button and touch turns with it.
@@ -536,7 +536,7 @@ test_unit_draw_in_steps.gd	44	4	dawn-draws	-	carried over	A unit drawn in steps 
 test_unit_fills.gd	260	25	dawn-draws	dawn-phases,street-judge	carried over	Each view's and ground's bag holds its events in a hundred marbles, weighted and refused by role.
 test_unit_room.gd	116	20	dawn-draws	-	carried over	A unit has room for a whole street, then sections and small marbles, by the player's sizes.
 test_unshortened_ground.gd	58	14	base	-	carried over	A step on the ground shortened up the screen covers the distance asked along its heading. Carried: `base/src/unshortened_ground/tests.rs`.
-test_unused_calm_rule.gd	17	5	street-judge	-	carried over	No field reaches calm ground she has not used.
+test_unused_calm_rule.gd	17	5	street-judge	-	carried over	No field reaches calm ground she has not used. Carried: `street-judge/src/tests.rs`.
 test_van_crew_clock.gd	60	9	event-looks	-	carried over	A van's seller and worker go through their rounds, each step pictured and each van on its own clock.
 test_van_takes_a_passer_by.gd	111	12	the-game	an-event,crowd	whole-day run	The walker the crowd gives up is the one the man takes into the van, in the same coat. Owed by `the-game`, from step 3.
 test_vehicle_door.gd	164	41	ports	an-event,event-looks	carried over	A vehicle that lets men out has a door within its cover that opens and shuts, the man clear before it drives off.
