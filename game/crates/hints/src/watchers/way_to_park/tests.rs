@@ -66,6 +66,12 @@ fn it_speaks_again_once_the_park_comes_into_view_and_not_on_a_walk_walked_before
         .at(base::Cell::new(park.position.x, park.end().y + 2));
     assert!(walk.step(near, 0.1));
     walk.ground.ask(|ask| walk.watcher.shown(ask));
+    assert!(
+        !walk
+            .ground
+            .ask(|ask| walk.watcher.is_obsolete(ask, &frame(2, near, Vec2::LEFT))),
+        "only the start's thought is done with once she walks on"
+    );
     walk.watcher.cloud_down();
     assert!(!walk.step(near, 0.1), "once the park was seen");
 }

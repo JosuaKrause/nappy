@@ -302,5 +302,11 @@ pub(crate) fn picture_of(
     }
 }
 
+/// The names of the pram's four pictures, for a suite that has to put them on its sheets.
+#[cfg(test)]
+pub(crate) fn test_pram_names() -> Vec<String> {
+    NAMES.pram.clone()
+}
+
 #[cfg(test)]
 mod tests;

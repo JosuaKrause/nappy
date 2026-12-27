@@ -191,6 +191,19 @@ fn it_is_obsolete_once_the_thing_is_behind_out_of_view_gone_or_she_has_done_it()
 }
 
 #[test]
+fn a_thing_still_ahead_is_not_asked_for_once_she_is_over_on_the_other_side() {
+    let mut walk = Walk::with(avoided);
+    assert!(walk.ask_here());
+    // A moment after the look, so that what it found still stands.
+    let mut over = frame(1, walk.ground.walk(1, 2), Vec2::RIGHT);
+    over.delta = 0.0;
+    over.tick = walk.tick + 1;
+    let watcher = &mut walk.watcher;
+    assert!(!walk.ground.ask(|ask| watcher.asks(ask, &over)));
+    assert!(walk.watcher.candidate.is_some(), "it is still ahead of her");
+}
+
+#[test]
 fn it_comes_back_only_for_a_thing_she_still_sees_ahead_on_her_side() {
     let mut walk = Walk::up(crossed);
     let her = walk.ground.walk(0, 2);

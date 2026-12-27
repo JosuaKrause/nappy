@@ -318,6 +318,42 @@ fn a_press_that_changes_while_it_is_held_is_judged_where_it_ends() {
 }
 
 #[test]
+fn a_body_pressed_from_its_side_far_from_its_middle_has_no_arrow() {
+    let (mut ground, sealed, _) = sealed_body();
+    ground.events = crate::testing::Events::default();
+    let row = ground.row(|row| {
+        row.ground_shape()
+            .is_some_and(|shape| !shape.is_rect() && shape.spine_half_length() >= 30.0)
+            && !row.detains_again()
+            && !row.body().spans_a_street()
+    });
+    body(&mut ground, &row, sealed, false, Vec2::RIGHT, 200.0);
+    let shape = row.ground_shape().expect("a shape");
+    // Head-on against its end the arrow is there to be had.
+    let end = shape.spine_half_length() + shape.rounding_radius() + tuning::PLAYER_BODY_RADIUS;
+    let mut watcher = TurnBack::default();
+    let head_on = sealed - Vec2::new(end + 1.0, 0.0);
+    assert!((0..30).any(|_| press(&mut ground, &mut watcher, head_on, Vec2::RIGHT)));
+    assert_eq!(ground.ask(|ask| watcher.way(ask)), Way::back(Cell::LEFT));
+
+    let beside = shape.rounding_radius() + tuning::PLAYER_BODY_RADIUS + 1.0;
+    let at = sealed + Vec2::new(-HEAD_ON_PIXELS - 2.0, beside);
+    let mut watcher = TurnBack::default();
+    assert!((0..30).any(|_| press(&mut ground, &mut watcher, at, Vec2::UP)));
+    assert_eq!(ground.ask(|ask| watcher.way(ask)), Way::NONE);
+}
+
+#[test]
+fn sliding_along_the_barrier_still_pressed_is_not_walking_away() {
+    let (mut ground, mut watcher, at) = closed();
+    assert!((0..30).any(|_| press(&mut ground, &mut watcher, at, Vec2::LEFT)));
+    ground.ask(|ask| watcher.shown(ask));
+    let along = at + Vec2::new(0.0, WALKED_AWAY_PIXELS + 1.0);
+    press(&mut ground, &mut watcher, along, Vec2::LEFT);
+    assert!(!ground.ask(|ask| watcher.is_obsolete(ask, &frame(2, along, Vec2::LEFT))));
+}
+
+#[test]
 fn from_a_junctions_box_it_ends_when_she_walks_away_in_any_direction() {
     for away in [Vec2::UP, Vec2::DOWN, Vec2::LEFT] {
         let mut ground = Ground::new();

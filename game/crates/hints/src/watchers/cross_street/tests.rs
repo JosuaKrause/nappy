@@ -319,3 +319,18 @@ fn from_inside_a_junction_box_it_asks_nothing() {
     walk.ground.look_from(middle + Vec2::new(150.0, 0.0));
     assert!(!walk.ask(middle, Vec2::RIGHT));
 }
+
+#[test]
+fn a_slant_of_45_degrees_over_the_curb_is_crossing_though_it_runs_along_too() {
+    // The body near enough that the slant does not carry her past it.
+    let mut walk = Walk::new();
+    let near = walk.ground.walk(0, 3);
+    walk.body(near, 70.0);
+    assert!(walk.ask_here());
+    walk.shown();
+    let her = walk.her();
+    let slant = Vec2::new(1.0, 0.999).normalized();
+    assert!(walk.comes_back(her, Vec2::RIGHT));
+    assert!(!walk.comes_back(her, slant));
+    assert!(walk.is_obsolete(her, slant));
+}

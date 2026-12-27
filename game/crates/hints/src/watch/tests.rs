@@ -14,8 +14,10 @@ struct Script {
     stays_away: Switch<bool>,
     pre_empts: Switch<bool>,
     every_time: Switch<bool>,
+    once_a_run: Switch<bool>,
     counted_once_seen: Switch<bool>,
     again: Switch<bool>,
+    turned: Switch<bool>,
     walks: Switch<bool>,
     about: Switch<&'static str>,
     called: Switch<&'static str>,
@@ -43,7 +45,7 @@ impl Watcher for Scripted {
         self.1.shown.set(self.1.shown.get() + 1);
     }
     fn way(&self, _ask: &Ask<'_, '_>) -> Way {
-        if self.1.again.get() {
+        if self.1.again.get() || self.1.turned.get() {
             Way::walk(Cell::LEFT)
         } else {
             Way::walk(Cell::RIGHT)
@@ -63,6 +65,9 @@ impl Watcher for Scripted {
     }
     fn every_time(&self) -> bool {
         self.1.every_time.get()
+    }
+    fn shows_a_run(&self) -> i64 {
+        if self.1.once_a_run.get() { 1 } else { 3 }
     }
     fn stays_through_a_lost_day(&self) -> bool {
         self.1.counted_once_seen.get()
@@ -473,6 +478,8 @@ fn a_show_that_stays_through_a_lost_day_is_counted_once_seen() {
     assert_eq!(stand.shows(HIGH), 0);
     stand.step(0.3);
     assert_eq!(stand.shows(HIGH), 1);
+    stand.steps(4);
+    assert_eq!(stand.shows(HIGH), 1, "and once");
     stand.run.hints_mut().give_back();
     assert_eq!(stand.shows(HIGH), 1, "a lost day does not take it back");
 }
@@ -497,6 +504,12 @@ fn a_walk_starts_with_every_watcher_armed_and_nothing_up_and_leaving_reports_dow
     stand.said();
     stand.watch.leave(&mut stand.told);
     assert_eq!(stand.said(), [Told::ThoughtTakenDown]);
+    assert_eq!(
+        stand.up(),
+        None,
+        "nothing hangs over her where no step runs"
+    );
+    assert_eq!(stand.high.down.get(), 2);
 }
 
 #[test]
@@ -958,15 +971,110 @@ fn the_fade_grows_with_what_is_left_of_it() {
 
 #[test]
 fn an_obsolete_bubble_has_no_time_back_once_it_has_begun_to_fade() {
+    // The first of the two is the moment the fade begins.
+    for obsolete_for in [0.6, 0.7] {
+        let mut stand = Stand::new();
+        stand.high.applies.set(true);
+        stand.steps(6);
+        stand.high.applies.set(false);
+        stand.high.obsolete.set(true);
+        stand.step(0.25);
+        stand.step(obsolete_for);
+        stand.high.obsolete.set(false);
+        stand.step(0.25);
+        stand.step(0.25);
+        assert_eq!(stand.up(), None, "obsolete for {obsolete_for}");
+    }
+}
+
+#[test]
+fn one_that_had_stood_just_a_second_as_she_did_what_it_asks_keeps_its_show_spent() {
     let mut stand = Stand::new();
     stand.high.applies.set(true);
-    stand.steps(6);
+    stand.step(0.25);
     stand.high.applies.set(false);
+    stand.steps(3);
     stand.high.obsolete.set(true);
-    stand.step(0.25);
-    stand.step(0.7);
-    stand.high.obsolete.set(false);
-    stand.step(0.25);
-    stand.step(0.25);
+    stand.steps(6);
     assert_eq!(stand.up(), None);
+    assert_eq!(stand.shows(HIGH), 1);
+}
+
+#[test]
+fn the_cloud_keeps_the_way_it_went_up_with_though_its_watcher_states_another() {
+    // Not asked under its own cloud, and asked with a cloud that stays as it is.
+    for (applies, moves) in [(false, true), (true, false)] {
+        let mut stand = Stand::new();
+        stand.high.applies.set(true);
+        stand.step(0.25);
+        stand.said();
+        stand.high.applies.set(applies);
+        stand.high.again.set(moves);
+        stand.high.turned.set(true);
+        stand.step(0.25);
+        assert!(stand.said().is_empty(), "applies {applies}, moves {moves}");
+    }
+}
+
+#[test]
+fn a_hint_shown_once_a_run_is_not_shown_again() {
+    let mut stand = Stand::new();
+    stand.high.once_a_run.set(true);
+    stand.high.applies.set(true);
+    stand.step(0.25);
+    stand.high.applies.set(false);
+    stand.steps(20);
+    stand.high.applies.set(true);
+    stand.step(0.25);
+    assert_eq!((stand.up(), stand.high.shown.get()), (None, 1));
+}
+
+/// A watcher of the crosswalk that states the step across its street.
+struct Crossing(Cell);
+
+impl Watcher for Crossing {
+    fn kind(&self) -> HintKind {
+        HintKind::UseZebra
+    }
+    fn begin_walk(&mut self, _ask: &mut Ask<'_, '_>) {}
+    fn asks(&mut self, _ask: &mut Ask<'_, '_>, _frame: &HintFrame) -> bool {
+        true
+    }
+    fn shown(&mut self, _ask: &mut Ask<'_, '_>) {}
+    fn across_the_street(&self) -> Cell {
+        self.0
+    }
+}
+
+#[test]
+fn the_crosswalks_picture_is_laid_the_way_its_watcher_says_the_street_runs() {
+    for across in [Cell::RIGHT, Cell::DOWN] {
+        let mut stand = Stand::new();
+        for name in [
+            "ui/hint_crosswalk_upright",
+            "ui/hint_crosswalk_stacked",
+            "ui/hint_crosswalk_band_upright",
+            "ui/hint_crosswalk_band_stacked",
+        ] {
+            stand.ground.picture(name, Vec2::new(30.0, 20.0));
+        }
+        for name in &crate::pictures::test_pram_names() {
+            stand.ground.picture(name, Vec2::new(10.0, 10.0));
+        }
+        let expected = picture_of(&stand.ground.around(), HintKind::UseZebra, None, across)
+            .expect("the crosswalk");
+        stand.watch = HintWatch::of(vec![Box::new(Crossing(across))]);
+        stand.step(0.25);
+        assert_eq!(stand.watch.bubble().expect("up").layers, expected.layers);
+    }
+}
+
+#[test]
+fn a_hint_counted_under_an_id_of_its_own_stops_at_that_ids_shows() {
+    let (mut stand, _seen) = recording();
+    for _ in 0..3 {
+        stand.run.hints_mut().record_show("walk_wide/dog", false);
+    }
+    stand.step(0.25);
+    assert!(stand.watch.bubble().is_none());
 }
