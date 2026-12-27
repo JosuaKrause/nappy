@@ -1,21 +1,24 @@
 use super::{
     CrosswalkWish, Gives, HerCrossing, HerOnTheStreet, WarningClock, add_what_it_will_give,
     all_that_lands, bump_direction, bump_overlap, expected_impact, is_short_of_road,
-    junction_boxes, mark_over_her, net_landed, plans_near, stands_in_a_pit, stands_over_a_foot,
-    startle_left,
+    junction_boxes, mark_over_her, middle_of_the_fire, net_landed, plans_near, stands_in_a_pit,
+    stands_over_a_foot, startle_left,
 };
 use crate::{
     Alert, AllThatLands, BabyNow, Brakes, EventNow, EventPhase, FakeCity, FakeEvents, FakeSources,
-    GuardNow, HerNow, SourceId,
+    FrontParts, GuardNow, HerNow, SourceId,
 };
 use base::{
-    Cell, CitySizes, GroundRule, HerGround, Rect, StreetId, StreetLattice, TileType, Vec2, tuning,
+    Cell, CellRect, CitySizes, GroundRule, HerGround, OrderedMap, Rect, StreetId, StreetLattice,
+    TileType, Vec2, tuning,
 };
 use facts::{
     BodyStance, CityDraft, CityFixtures, CityNow, EventPlan, OpenGround, PrecinctSpan, Today,
     TrafficSignals, WorldMap,
 };
-use rows::{EventCatalogue, EventDef, Fixture, fixture::Kind as FixtureKind};
+use rows::city_kit::Entrance;
+use rows::picture_sizes::PictureSize;
+use rows::{EventCatalogue, EventDef, Fixture, PictureSizes, fixture::Kind as FixtureKind};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -1966,4 +1969,103 @@ fn a_source_out_of_reach_is_left_out_of_the_series_without_being_asked() {
         add_what_it_will_give(&Unreachable, &her, &world, &mut series);
         assert_eq!(series, [1.5; 4]);
     }
+}
+
+/// Every picture of the fire a width of its own, so that a middle says which were taken.
+fn fire_sizes() -> PictureSizes {
+    let widths = [
+        ("window_alight", 2),
+        ("window_tall_alight", 4),
+        ("window_barred_alight", 6),
+        ("window_open_alight", 8),
+        ("window_open_barred_alight", 10),
+        ("window_a", 900),
+        ("door", 12),
+        ("shop", 14),
+        ("porch", 16),
+        ("entrance_vase", 18),
+        ("entrance_framed", 20),
+        ("entrance_face", 22),
+    ];
+    let mut pictures = OrderedMap::new();
+    for (name, wide) in widths {
+        let size = PictureSize {
+            native: Cell::new(wide, 10),
+            drawn: CellRect::default(),
+        };
+        pictures.insert(format!("illustrated/front-fire/{name}_0"), size);
+    }
+    PictureSizes::new(pictures, OrderedMap::new())
+}
+
+/// The middle of a front with these windows and these cells of each list.
+fn burns(change: impl FnOnce(&mut FrontParts)) -> Option<f64> {
+    let mut parts = FrontParts::default();
+    change(&mut parts);
+    middle_of_the_fire(&parts, &fire_sizes())
+}
+
+/// A window with its ground point `x` along the front, on floor `level`, its column told by the place.
+fn window(x: f64, level: i32) -> (Cell, Vec2) {
+    (Cell::new(x as i32, level), Vec2::new(x, 0.0))
+}
+
+/// Each opening reaches from its ground point less where that lies on its fire's picture, for as wide as the picture.
+#[test]
+fn a_fire_is_as_wide_at_each_opening_as_the_picture_of_its_kind_of_fire() {
+    let of_a_window = |level: i32, tall: bool, stone: bool| {
+        burns(|front| {
+            let (cell, at) = window(100.0, level);
+            front.windows = vec![(cell, at)];
+            front.tall = if tall { vec![cell] } else { vec![] };
+            front.in_stone = if stone { vec![cell] } else { vec![] };
+        })
+    };
+    // A window's point lies 1 px west of its picture, so the picture begins 1 px east of it: half its width on.
+    let at = |wide: f64| Some(101.0 + wide / 2.0);
+    assert_eq!(of_a_window(1, false, false), at(2.0));
+    assert_eq!(of_a_window(1, true, false), at(4.0));
+    assert_eq!(of_a_window(0, false, false), at(6.0));
+    assert_eq!(of_a_window(1, false, true), at(8.0));
+    assert_eq!(of_a_window(1, true, true), at(8.0), "stone before tall");
+    assert_eq!(of_a_window(0, false, true), at(10.0));
+    let door = burns(|front| front.entrance = Some(Vec2::new(100.0, 0.0)));
+    assert_eq!(door, Some(106.0));
+    let shop = burns(|front| front.shops = vec![Vec2::new(100.0, 0.0)]);
+    assert_eq!(shop, Some(107.0));
+    let porch = burns(|front| front.portico = Some(Vec2::new(100.0, 0.0)));
+    assert_eq!(porch, Some(148.0));
+    let stone = |which| burns(|front| front.stone_entrance = Some((which, Vec2::new(100.0, 0.0))));
+    assert_eq!(stone(Entrance::WithAVase), Some(157.0));
+    assert_eq!(stone(Entrance::FramingTheWindow), Some(157.0));
+    assert_eq!(stone(Entrance::UnderAFace), Some(158.0));
+}
+
+#[test]
+fn a_fire_reaches_from_the_west_end_of_what_burns_to_the_east_end_of_the_last() {
+    let windows = vec![window(100.0, 1), window(300.0, 1), window(200.0, 1)];
+    let all = burns(|front| front.windows = windows.clone());
+    assert_eq!(all, Some((101.0 + 303.0) / 2.0));
+    // A window the fire leaves out counts for nothing, at either end.
+    let west_kept = burns(|front| {
+        front.windows = windows.clone();
+        front.kept_from_fire = vec![Cell::new(100, 1)];
+    });
+    assert_eq!(west_kept, Some((201.0 + 303.0) / 2.0));
+    let east_kept = burns(|front| {
+        front.windows = windows.clone();
+        front.kept_from_fire = vec![Cell::new(300, 1)];
+    });
+    assert_eq!(east_kept, Some((101.0 + 203.0) / 2.0));
+    let both = burns(|front| {
+        front.windows = vec![window(100.0, 1)];
+        front.entrance = Some(Vec2::new(10.0, 0.0));
+    });
+    assert_eq!(both, Some((10.0 + 103.0) / 2.0));
+    assert_eq!(burns(|_| ()), None);
+    let nothing = burns(|front| {
+        front.windows = vec![window(100.0, 1)];
+        front.kept_from_fire = vec![Cell::new(100, 1)];
+    });
+    assert_eq!(nothing, None);
 }

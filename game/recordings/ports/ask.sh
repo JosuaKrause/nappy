@@ -15,7 +15,7 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
 answers="$root/game/crates/ports/tests/old_game/answers"
-subjects=(numbers wish impact lines city lands mark)
+subjects=(numbers wish impact lines city lands mark fire)
 
 usage() { sed -n '2,12s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 

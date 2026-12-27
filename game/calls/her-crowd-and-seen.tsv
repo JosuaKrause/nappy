@@ -313,7 +313,7 @@ screens	InteriorScene	distant_flash_wait	calls	2	src/ui/flash_rhythm.gd:53	rows:
 
 ## event-looks
 picture-tables	BoomLook	new	makes	1	src/events/simulation/views/event_looks.gd:71	the-game::BoomLook
-the-event-manager	BuildingFire	middle	calls	1	src/events/simulation/event_spawner.gd:461
+the-event-manager	BuildingFire	middle	calls	1	src/events/simulation/event_spawner.gd:461	ports::middle_of_the_fire
 the-event-manager	BuildingFire	new	makes	1	src/events/simulation/event_spawner.gd:461
 picture-tables	ChargingDogLook	new	makes	1	src/events/simulation/views/event_looks.gd:37	the-game::ChargingDogLook
 picture-tables	CheckpointLook	new	makes	1	src/events/simulation/views/event_looks.gd:69	the-game::CheckpointLook
