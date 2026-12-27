@@ -163,16 +163,17 @@ impl DangerEdge {
     }
 
     /// The farthest arrival first, so the soonest lies on top.
-    pub fn draw(&self, camera: Camera, fit: ScreenFit, paper: &Paper, list: &mut DrawList) {
+    /// How the screen is held moves no badge ([`Camera::on_the_screen`]), so `_fit` is not read.
+    pub fn draw(&self, camera: Camera, _fit: ScreenFit, paper: &Paper, list: &mut DrawList) {
         for badge in self.model.coming().iter().rev() {
-            draw_one(badge, camera, fit, paper, list);
+            draw_one(badge, camera, paper, list);
         }
     }
 }
 
-fn draw_one(badge: &Coming, camera: Camera, fit: ScreenFit, paper: &Paper, list: &mut DrawList) {
+fn draw_one(badge: &Coming, camera: Camera, paper: &Paper, list: &mut DrawList) {
     let middle = screen::DESIGN_SIZE * 0.5;
-    let off = camera.on_the_screen(badge.points_at, fit) - middle;
+    let off = camera.on_the_screen(badge.points_at) - middle;
     if off.length() < 1.0 {
         return;
     }

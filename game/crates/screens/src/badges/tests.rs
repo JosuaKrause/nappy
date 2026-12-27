@@ -185,5 +185,15 @@ fn a_badge_rides_the_edge_toward_its_thing_in_the_color_of_what_it_costs() {
         );
         let words = texts_of(&shown);
         assert_eq!(words.last().expect("the distance").0, metres(6400.0));
+        // The world is turned with the screen on a phone held upright, so the badge stays where it is.
+        let upright = ScreenFit {
+            is_turned: true,
+            has_touch: true,
+            ..fit
+        };
+        assert_eq!(
+            drawn(|paper, list| edge.draw(camera, upright, paper, list)),
+            shown
+        );
     }
 }
