@@ -1225,6 +1225,16 @@ fn every_piece_of_a_canvas_that_shuts_a_street_lies_where_it_lies_on_the_canvas(
                 .find(|part| part.pictures().contains(name))
                 .unwrap_or_else(|| panic!("{name} is no part"));
             assert_eq!(drawn.tint, part.color(), "{name}");
+            // A row's two ends may be one picture at two feet.
+            let at_a_foot = it.iter().any(|part| {
+                part.pictures().contains(name)
+                    && drawn.feet == one.body_place.y() + part.piece().foot()
+            });
+            assert!(
+                at_a_foot,
+                "{name} sorts at its own foot, not {}",
+                drawn.feet
+            );
             let corner = one.body_place - part.middle();
             match drawn.what {
                 Shape::Part { part, on, .. } => {
@@ -1283,6 +1293,16 @@ fn a_crash_has_its_cars_steam_and_every_person_on_the_place_it_happened_each_wit
         assert_eq!(over.position, one.body_place - steam.middle());
         let at = |name: &str| all.iter().position(|(its, _)| its == name);
         assert!(at(&steam.picture(now)) > at(&scene.picture()));
+        let standing = |name: &str| {
+            let of_it = all
+                .iter()
+                .filter(|(its, d)| its == name && d.layer == Layer::Entities);
+            of_it.count()
+        };
+        assert_eq!(standing(&scene.picture()), 1, "the cars are drawn once");
+        for person in scene.people() {
+            assert_eq!(standing(&person.picture(now)), 1, "and each person once");
+        }
         let road = lies(&all, &scene.on_the_road(), Layer::Ground);
         assert_eq!(road.position, one.place - scene.middle_of_the_road());
         let shadow = lies(&all, &scene.shadow(), Layer::Shadows);
@@ -1673,5 +1693,83 @@ fn a_large_front_burns_with_every_kind_of_flame() {
     let all = flames(&burning(parts));
     for kind in ["window_a_", "window_b_", "window_c_", "window_alight_"] {
         assert!(all.iter().any(|(name, _)| name.contains(kind)), "{kind}");
+    }
+}
+
+#[test]
+fn a_front_that_burns_has_no_flames_on_the_events_own_place() {
+    let all = laid(&FireLook, &burning(front()));
+    assert!(with(&all, rows::event_pictures::FLAME).is_empty());
+}
+
+#[test]
+fn a_vehicle_from_a_model_comes_down_on_its_wheels_as_it_stops_and_casts_only_its_long_shadow() {
+    let mut one = seen("police_patrol");
+    let body = |one: &EventSeen| {
+        let all = laid(&VehicleLook, one);
+        let shadows = all.iter().filter(|(_, d)| d.layer == Layer::Shadows);
+        assert_eq!(shadows.count(), 1);
+        let found = all
+            .iter()
+            .find(|(name, d)| name.ends_with("police_car_east") && d.layer == Layer::Entities);
+        let wheels = with(&all, "wheels").join(",");
+        (box_of(&found.expect("the body").1), wheels)
+    };
+    let rest = body(&one).0;
+    (one.is_walking, one.covered_last_step) = (true, 2.0);
+    let mut risen = 0;
+    for tenth in 1..400 {
+        one.travelled = f64::from(tenth) * 0.5;
+        let driving = body(&one);
+        risen += usize::from(driving.0.position.y() < rest.position.y());
+        let mut stopped = one.clone();
+        (stopped.is_walking, stopped.covered_last_step) = (false, 0.0);
+        let now = body(&stopped);
+        assert_eq!(now.0, rest, "down on its wheels");
+        assert_eq!(now.1, driving.1, "which stand as they stopped");
+    }
+    assert!(risen > 0);
+}
+
+#[test]
+fn a_round_of_what_shuts_a_street_shows_each_picture_once_and_what_stands_still_stays() {
+    let mut one = standing("burst_water_main");
+    let stance = one.stance.clone().expect("a stance");
+    let it = stance.street_loop().expect("a loop");
+    let most = it.parts().iter().map(|part| part.pictures().len()).max();
+    let most = most.expect("parts");
+    assert!(most > 1);
+    let moments: Vec<Vec<String>> = (0..=most)
+        .map(|frame| {
+            one.clock = (frame as f64 + 0.5) * rows::street_loop::SECONDS_A_PICTURE;
+            let all = laid(&StreetLoopLook, &one);
+            all.into_iter().map(|(name, _)| name).collect()
+        })
+        .collect();
+    assert_eq!(moments[0], moments[most], "a round");
+    let mut unlike = moments[..most].to_vec();
+    unlike.sort();
+    unlike.dedup();
+    assert_eq!(unlike.len(), most);
+    for part in it.parts().iter().filter(|part| part.pictures().len() == 1) {
+        assert!(moments.iter().all(|all| all.contains(&part.pictures()[0])));
+    }
+}
+
+#[test]
+fn what_fills_a_sidewalk_stays_as_it_is_while_its_people_move() {
+    let mut one = standing("cafe_tables");
+    one.variant = 1;
+    let stance = one.stance.clone().expect("a stance");
+    let here = stance.filling_picture().expect("a filling");
+    let first = lies(
+        &laid(&SidewalkFillingLook, &one),
+        &here.picture(),
+        Layer::Entities,
+    );
+    for tenth in 1..50 {
+        one.clock = f64::from(tenth) * 0.31;
+        let all = laid(&SidewalkFillingLook, &one);
+        assert_eq!(lies(&all, &here.picture(), Layer::Entities), first);
     }
 }

@@ -75,3 +75,60 @@ fn a_parked_one_seen_end_on_reaches_farther_south_than_side_on() {
         "{end_on} {side_on}"
     );
 }
+
+/// Who works at a van: whether he sells, and the round of one who has a set one.
+fn crews() -> Vec<(&'static str, bool, &'static VehicleKit)> {
+    let kit = |name: &str| VehicleKit::of(name).expect("a kit");
+    vec![
+        ("the seller", true, kit("ice_cream_truck")),
+        ("the man in the manhole", false, kit("repair_van")),
+        ("the cable crew", false, kit("repair_van_cable")),
+        ("the power crew", false, kit("repair_van_power")),
+    ]
+}
+
+#[test]
+fn every_step_of_whoever_works_at_a_van_has_its_picture_and_only_the_sewers_man_goes_out_of_sight()
+{
+    for (who, sells, kit) in crews() {
+        let way = if sells { "south" } else { "east" };
+        let mut out_of_sight = false;
+        for van in 0..20 {
+            let mut crew = ports::VanCrew::new(sells, van, kit.worker_round());
+            for tenth in 0..1200 {
+                crew.go_on_to(f64::from(tenth) * 0.1);
+                let step = crew.step();
+                if step.is_empty() {
+                    out_of_sight = true;
+                } else {
+                    assert!(shown(kit.people(way), way, step).is_some(), "{who}: {step}");
+                }
+            }
+        }
+        assert_eq!(out_of_sight, who == "the man in the manhole", "{who}");
+    }
+}
+
+#[test]
+fn a_set_round_takes_six_seconds_or_more() {
+    for (who, sells, kit) in crews() {
+        let beats = kit.worker_round().len();
+        if beats == 0 {
+            continue;
+        }
+        // Go through it once from where it is taken up, and time the steps until the same order begins again.
+        let mut crew = ports::VanCrew::new(sells, 0, kit.worker_round());
+        let mut steps: Vec<(String, f64)> = Vec::new();
+        for tick in 0..6000 {
+            let now = f64::from(tick) * 0.02;
+            crew.go_on_to(now);
+            if steps.last().is_none_or(|last| last.0 != crew.step()) {
+                steps.push((crew.step().to_owned(), now));
+            }
+        }
+        // Whole steps only: the first is the one it was taken up in.
+        assert!(steps.len() > beats + 1, "{who}: {steps:?}");
+        let round = steps[beats + 1].1 - steps[1].1;
+        assert!(round >= 6.0, "{who}: {round}");
+    }
+}
