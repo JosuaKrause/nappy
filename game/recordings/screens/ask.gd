@@ -283,8 +283,11 @@ func _window(upright: bool) -> void:
 	var root := get_tree().root
 	root.content_scale_size = size
 	root.size = size
-	var presented := Vector2(size)
-	root.canvas_transform = Transform2D(0.0, Vector2(ZOOM, ZOOM), 0.0, presented * 0.5 - MIDDLE * ZOOM)
+	# On an upright phone the camera turns the world as the layers turn (`ScreenOrientation.apply_to_camera()`).
+	var seen := Transform2D(0.0, Vector2(ZOOM, ZOOM), 0.0, ScreenOrientation.DESIGN_SIZE * 0.5 - MIDDLE * ZOOM)
+	if upright:
+		seen = Transform2D(PI * 0.5, Vector2(ScreenOrientation.ROTATED_SIZE.x, 0.0)) * seen
+	root.canvas_transform = seen
 	await _frames(2)
 
 
