@@ -5,7 +5,7 @@ use crate::tasks::{ForTheTask, Ways};
 use crate::testing::{Stage, town};
 use crate::{BesideHer, ResistanceHappenings};
 use base::Random;
-use ports::{EventNow, FakeConfirms};
+use ports::{EventNow, FakeConfirms, FakePark};
 use rows::resistance_steps;
 
 fn the_note() -> Step {
@@ -28,6 +28,7 @@ fn follow(stage: &mut Stage, offer: &mut OnOffer, a_way_stands: bool) {
                 sender: &mut *beside.sender,
                 happenings: &mut ResistanceHappenings::new(),
                 cordon: &mut *beside.cordon,
+                neighbors_walks: [&mut FakePark::default(), &mut FakePark::default()],
                 districts: None,
             },
             chance: &mut Random::new(7),

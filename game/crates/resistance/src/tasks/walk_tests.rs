@@ -4,7 +4,7 @@ use super::*;
 use crate::testing::{Stage, across_start, lattice, town, town_with, up_start};
 use base::{CellRect, Rect, TileType};
 use facts::WorldMap;
-use ports::{EventWord, FakeConfirms, SeenGround};
+use ports::{EventWord, FakeConfirms, FakePark, SeenGround};
 
 /// An alley that leads through the house block in this column of the second row, a tile wide.
 fn alley(column: i32) -> CellRect {
@@ -35,12 +35,15 @@ fn for_the_task<'a>(
     beside: &'a mut crate::BesideHer<'_>,
     confirms: &'a mut FakeConfirms,
     happenings: &'a mut ResistanceHappenings,
+    walks: &'a mut [FakePark; 2],
 ) -> ForTheTask<'a> {
+    let [first, second] = walks;
     ForTheTask {
         confirms,
         sender: &mut *beside.sender,
         happenings,
         cordon: &mut *beside.cordon,
+        neighbors_walks: [first, second],
         districts: None,
     }
 }
@@ -71,10 +74,11 @@ fn walk(stage: &mut Stage, tasks: &mut ResistanceTasks, seconds: f64, a_way_stan
     stage.lend(|around, beside| {
         let mut confirms = FakeConfirms(a_way_stands);
         let mut happenings = ResistanceHappenings::new();
+        let mut walks = <[FakePark; 2]>::default();
         tasks.step(
             seconds,
             around,
-            &mut for_the_task(beside, &mut confirms, &mut happenings),
+            &mut for_the_task(beside, &mut confirms, &mut happenings, &mut walks),
         );
     });
 }
@@ -82,11 +86,12 @@ fn walk(stage: &mut Stage, tasks: &mut ResistanceTasks, seconds: f64, a_way_stan
 fn touch(stage: &mut Stage, tasks: &mut ResistanceTasks) {
     stage.lend(|around, beside| {
         let mut happenings = ResistanceHappenings::new();
+        let mut walks = <[FakePark; 2]>::default();
         tasks.touch(0.5, around);
         let mut confirms = FakeConfirms(true);
         tasks.carry_out_the_touch(
             around,
-            &mut for_the_task(beside, &mut confirms, &mut happenings),
+            &mut for_the_task(beside, &mut confirms, &mut happenings, &mut walks),
         );
     });
 }

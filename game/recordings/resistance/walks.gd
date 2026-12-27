@@ -163,11 +163,14 @@ func _stand(starts: Watch, at: Vector2, crosses := false) -> void:
 		var plans: Array[String] = []
 		for plan in RunCity.events(starts.city()).plans():
 			if plan.is_placed() and not plan.is_spent():
-				plans.append("[%s,%s,%s,%s]" % [_text(plan.row_id()), _place(plan.placed_at()), _place(plan.faces()), _text(plan.mast_id())])
+				plans.append("[%s,%s,%s,%s,%s]" % [_text(plan.row_id()), _place(plan.placed_at()), _place(plan.faces()), _text(plan.mast_id()), _list(plan.walks(), _place)])
 		fields.append(_named("plans", "[%s]" % ",".join(plans)))
 		if step.target_kind == ResistanceSteps.TargetKind.SCAR and rider != null:
 			fields.append(_named("fronts", _list(director._fronts_a_fire_catches_on(), _cell)))
 			fields.append(_named("way_in", _place(director._fronts.way_in_behind(rider.global_position))))
+		if step.target_kind == ResistanceSteps.TargetKind.NEIGHBOR:
+			fields.append(_named("starts", _list(director.starts_offered, _cell)))
+			fields.append(_named("standing", _list(director.standing, _cell)))
 		if step.target_kind == ResistanceSteps.TargetKind.DOOR:
 			var doors: Array[String] = []
 			for segment in director._region_plan().door_segments():

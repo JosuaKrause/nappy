@@ -16,7 +16,7 @@ use facts::{BodyStance, CityMap, WorldMap};
 use ports::{DaysPlans, EventNow, FakePlans, SeenGround};
 
 /// The days whose task is written: the walk of another day is held up to the step its mark is read in.
-const WRITTEN: [i64; 6] = [6, 7, 8, 9, 12, 14];
+const WRITTEN: [i64; 7] = [6, 7, 8, 9, 10, 12, 14];
 
 /// The lines nobody writes yet.
 const NOT_YET: [&str; 4] = [
@@ -43,6 +43,39 @@ impl ConfirmsAWay for Ways {
     }
 }
 
+/// The walk home of every tile over the ground of the recorded day, with the roads left out or not.
+struct Walked {
+    city: ports::FakeCity,
+    closed: Vec<Cell>,
+    standing: Vec<Cell>,
+    field: Vec<i32>,
+}
+
+impl Walked {
+    fn with(stage: &Stage, closed: &[Cell]) -> Self {
+        Self {
+            city: stage.city.clone(),
+            closed: closed.to_vec(),
+            standing: Vec::new(),
+            field: Vec::new(),
+        }
+    }
+}
+
+impl ports::KeptWalk for Walked {
+    fn forget(&mut self) {}
+    fn lay(&mut self, door: Cell, shut: &[Cell]) -> &[i32] {
+        let all = [&self.closed[..], &self.standing[..], shut].concat();
+        let shut = all.into_iter().filter(|tile| *tile != door).collect();
+        let (map, today) = (&self.city.map, &self.city.today);
+        self.field = facts::CityNow { map, today }.walk_field(door, &shut);
+        &self.field
+    }
+    fn outside(&mut self, _: base::CellRect, _: &[Cell]) -> &[i32] {
+        panic!("not asked")
+    }
+}
+
 /// An event as its body stands on the old game's ground: the fake puts it down with none.
 fn with_its_body(map: &CityMap, today: &facts::Today, event: &mut EventNow) {
     let city = facts::CityNow { map, today };
@@ -63,7 +96,10 @@ fn stand_the_bodies(stage: &mut Stage) {
 fn plan_of(stage: &Stage, line: &Json) -> Option<facts::EventPlan> {
     let parts = line.as_list().expect("a row, its place and its facing");
     let row = stage.rows.by_id(parts[0].as_str().expect("a row"))?;
-    let mut plan = facts::EventPlan::new(&row, place(&parts[1]), &[]);
+    let walks: Vec<Vec2> = parts.get(4).map_or_else(Vec::new, |way| {
+        way.as_list().expect("a way").iter().map(place).collect()
+    });
+    let mut plan = facts::EventPlan::new(&row, place(&parts[1]), &walks);
     plan.face(place(&parts[2]));
     Some(plan)
 }
@@ -108,6 +144,13 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
     let mut happenings = ResistanceHappenings::new();
     let steps = list(walk, "steps");
     let region = steps.iter().find_map(|step| districts(&stage, step));
+    let roads = facts::CityNow {
+        map,
+        today: &stage.city.today,
+    }
+    .tiles_of_type(base::TileType::Road);
+    let mut on_the_sidewalks = Walked::with(&stage, roads);
+    let mut anywhere = Walked::with(&stage, &[]);
     let mut alike: Vec<EventId> = Vec::new();
     let mut held = 0;
     for (number, step) in steps.iter().enumerate() {
@@ -161,6 +204,16 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
             stage.fronts.way_in = Some(place(of(step, "way_in"))).filter(|at| *at != Vec2::INF);
         }
         stage.events.set_aside = stood_aside(&stage, step);
+        // The bodies of the day that no plan shut the ground of, which the walk home is held clear of.
+        if let Some(standing) = step.get("standing") {
+            let standing = cells(standing);
+            on_the_sidewalks.standing.clone_from(&standing);
+            anywhere.standing = standing;
+        }
+        if let Some(offered) = step.get("starts") {
+            let siting = stage.siting.as_mut().expect("set for the step");
+            siting.starts = Some(cells(offered));
+        }
         stage.sender.answer = next_on_her_route(step);
         let mut ways = Ways {
             answers: old.ways.clone(),
@@ -184,6 +237,7 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
                 sender: &mut *beside.sender,
                 happenings: &mut happenings,
                 cordon: &mut *beside.cordon,
+                neighbors_walks: [&mut on_the_sidewalks, &mut anywhere],
                 districts: region.as_ref(),
             };
             tasks.step(0.5, around, &mut lent);

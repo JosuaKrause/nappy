@@ -6,7 +6,7 @@ use crate::tasks::{ForTheTask, Ways};
 use crate::testing::{Stage, town};
 use base::Random;
 use facts::EventPlan;
-use ports::{DaysPlans, FakeConfirms, LiveEvents};
+use ports::{DaysPlans, FakeConfirms, FakePark, LiveEvents};
 
 fn place(stage: &mut Stage) -> Option<OnOffer> {
     let steps = rows::resistance_steps::all();
@@ -19,6 +19,7 @@ fn place(stage: &mut Stage) -> Option<OnOffer> {
                 sender: &mut *beside.sender,
                 happenings: &mut ResistanceHappenings::new(),
                 cordon: &mut *beside.cordon,
+                neighbors_walks: [&mut FakePark::default(), &mut FakePark::default()],
                 districts: None,
             },
             chance: &mut Random::new(7),

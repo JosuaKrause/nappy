@@ -15,7 +15,7 @@
 //! A task whose place has rules of its own hangs in as a [`Task`] by a line of the table [`TASKS`].
 //!
 //! Replaces `src/resistance/resistance_director.gd` and `src/resistance/contact_point.gd`. The red arrow's choice among
-//! several places, the tasks of days 10, 11 and 13 and who comes after her are not here yet.
+//! several places, the tasks of days 11 and 13 and who comes after her are not here yet.
 
 mod alley;
 mod burnt_door;
@@ -25,6 +25,7 @@ mod errand;
 mod guard;
 mod mark;
 mod near;
+mod neighbor_walks_home;
 mod pick;
 mod swing;
 mod way;
@@ -34,7 +35,8 @@ use base::{Cell, Random, Vec2, run_trace, words};
 use facts::{ChalkMarks, EventId, RegionPlan, RunNews};
 use mark::Notice;
 use ports::{
-    AroundHer, ConfirmsAWay, Cordon, EventWord, SendAsk, SendsToHer, Sent, StartRule, Told,
+    AroundHer, ConfirmsAWay, Cordon, EventWord, KeptWalk, SendAsk, SendsToHer, Sent, StartRule,
+    Told,
 };
 use rows::resistance_steps::{self, Step, TargetKind};
 use way::Ways;
@@ -86,6 +88,8 @@ pub struct ForTheTask<'a> {
     /// Day 12's park is taken in the middle of what its swing does.
     pub happenings: &'a mut ResistanceHappenings,
     pub cordon: &'a mut dyn Cordon,
+    /// Every tile's walk home, for day 10's neighbor: with the roads left out, and over them.
+    pub neighbors_walks: [&'a mut dyn KeptWalk; 2],
     /// The day's districts, whose doors are day 9's task; `None` before they are walled.
     pub districts: Option<&'a RegionPlan>,
 }
@@ -104,6 +108,10 @@ trait Task {
     fn place(&mut self, step: &Step, mark: Vec2, lent: &mut Lent<'_, '_, '_>) -> Option<OnOffer>;
     /// A step while it is on offer: which of several things she is at.
     fn step(&mut self, _offer: &mut OnOffer, _lent: &mut Lent<'_, '_, '_>) {}
+    /// Why it is lost in this step, for a task with an end of its own.
+    fn why_lost(&mut self, _offer: &OnOffer, _around: &AroundHer<'_>) -> Option<&'static str> {
+        None
+    }
     /// What doing it changes, beside what every step's completion does.
     fn done(&mut self, _offer: &OnOffer, _lent: &mut Lent<'_, '_, '_>) {}
     /// A step after it is done or lost: whoever has still to go.
@@ -133,6 +141,10 @@ const TASKS: &[TaskLine] = &[
     TaskLine {
         is_of: |step| step.target_kind() == TargetKind::Door,
         make: || Box::new(district_door::DistrictDoor::default()),
+    },
+    TaskLine {
+        is_of: |step| step.target_kind() == TargetKind::Neighbor,
+        make: || Box::new(neighbor_walks_home::NeighborWalksHome::default()),
     },
     TaskLine {
         is_of: |step| step.target_kind() == TargetKind::ParkSwing,
@@ -267,6 +279,13 @@ impl ResistanceTasks {
                 "lost its contact when the thing it rode on finished",
                 around,
             );
+            return;
+        }
+        if let Some(task) = &mut self.task
+            && let Some(why) = task.why_lost(offer, around)
+        {
+            let index = offer.step.index;
+            self.expire(index, why, around);
             return;
         }
         if offer.step.is_pickup {

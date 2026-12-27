@@ -224,6 +224,8 @@ pub(crate) struct Siting {
     pub yes_to: ports::StartRule,
     pub answers: Vec<(Vec<ports::StartRule>, Vec2, bool)>,
     pub asked: RefCell<Vec<Asked>>,
+    /// The tiles a neighbor's walk may begin on, where a test says so: every question of a drawing is of those then.
+    pub starts: Option<Vec<Cell>>,
 }
 
 /// One question to a [`Siting`].
@@ -235,6 +237,7 @@ impl Siting {
             yes_to,
             answers: Vec::new(),
             asked: RefCell::default(),
+            starts: None,
         }
     }
 }
@@ -242,11 +245,16 @@ impl Siting {
 impl ports::WhereToStart for Siting {
     fn allows(
         &self,
-        _: ports::Sight<'_>,
+        sight: ports::Sight<'_>,
         rules: &[ports::StartRule],
         ask: &ports::StartAsk,
         at: Vec2,
     ) -> bool {
+        if let Some(starts) = &self.starts
+            && ask.drawing.size != Vec2::ZERO
+        {
+            return starts.contains(&sight.world.world_to_tile(at));
+        }
         self.asked.borrow_mut().push((rules.to_vec(), *ask, at));
         if self.answers.is_empty() {
             return rules == [self.yes_to];
@@ -259,8 +267,12 @@ impl ports::WhereToStart for Siting {
         // A question the old game never asked is answered no, and the test that holds what was asked names it.
         answer.is_some_and(|line| line.2)
     }
-    fn is_open_where_legal(&self, _: ports::Sight<'_>, _: &ports::StartAsk, _: Cell) -> bool {
-        panic!("not asked")
+    fn is_open_where_legal(&self, _: ports::Sight<'_>, _: &ports::StartAsk, tile: Cell) -> bool {
+        let starts = self
+            .starts
+            .as_ref()
+            .expect("asked of a neighbor's start alone");
+        starts.contains(&tile)
     }
     fn comes_to_her(&self, _: ports::Sight<'_>, _: &ports::StartAsk, _: Vec2, _: Vec2) -> bool {
         panic!("not asked")

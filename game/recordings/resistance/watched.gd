@@ -58,3 +58,14 @@ func _tell_the_mark_was_seen() -> void:
 	if watching:
 		told.append(-_step.index)
 	super()
+
+
+## The tiles the neighbor's walk was drawn from and what stood in its way, as they were last asked in a step.
+var starts_offered: Array[Vector2i] = []
+var standing: Array = []
+
+
+func _a_neighbor_start(field: PackedInt32Array, wanted: int, ground: SpawnSiting.Ask) -> Vector2i:
+	starts_offered = _neighbor_starts.offered(field, wanted, ground, _player_position())
+	standing = _bodies_standing_but_the_door().keys()
+	return super(field, wanted, ground)
