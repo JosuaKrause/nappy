@@ -87,3 +87,19 @@ fn which_way_up_her_street_he_is_looked_for_first_is_drawn_for_each_run() {
         "{looks:?}"
     );
 }
+
+#[test]
+fn with_no_place_as_his_badge_ends_he_is_waited_for() {
+    let mut street = Street::new();
+    start(&mut street);
+    let mut pursuer = PosterPursuer::default();
+    asked(&mut street, &mut pursuer);
+    let warning = the_warning(&street);
+    let ComesBy::OutOfSight { start, bearing } = warning.way else {
+        panic!("sent from out of her sight");
+    };
+    street.ways.start = None;
+    street.ways.refused.push(start.at);
+    let came = pursuer.comes(&warning, start, bearing, &mut street.around());
+    assert_eq!(came, Comes::NotYet);
+}

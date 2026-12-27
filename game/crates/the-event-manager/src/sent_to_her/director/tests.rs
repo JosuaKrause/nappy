@@ -304,3 +304,147 @@ fn a_marble_of_her_route_that_names_a_place_is_laid_on_her_walk() {
         );
     }
 }
+
+#[test]
+fn the_wait_does_not_run_down_while_nothing_is_owed() {
+    let mut street = Street::new();
+    let mut director = begun(&mut street, 9);
+    street.she_walks();
+    assert_eq!(director.owed(), 0);
+    director.place_what_is_owed(1000.0, &mut street.around());
+    assert!(!director.queue.is_due(1.5));
+}
+
+#[test]
+fn a_marble_not_sent_ahead_that_finds_no_room_stays_in_her_bag() {
+    let mut street = open_ground();
+    for step in -5..15 {
+        let beside = street.her.place + Vec2::new(f64::from(step) * 32.0, 0.0);
+        let door = street.plan("checkpoint_hut", beside);
+        street.plans.plan_mut(door).stand_as_a_door();
+    }
+    let mut director = begun(&mut street, 13);
+    let rig = SendAsk::OnHerRoute {
+        rows: vec![street.row("cat_dash")],
+        size: 1,
+        just_ahead: false,
+    };
+    director.ask(rig, &mut street.around());
+    let owed = director.owed();
+    street.she_walks();
+    director.place_what_is_owed(1000.0, &mut street.around());
+    assert!(director.waits_for_room.is_empty());
+    assert_eq!(director.owed(), owed);
+}
+
+#[test]
+fn after_one_that_waited_the_next_keeps_its_wait() {
+    let mut street = open_ground();
+    let mut director = owing(&mut street, "cat_dash");
+    director.waits_for_room.push(street.row("cat_dash"));
+    director.place_what_is_owed(1000.0, &mut street.around());
+    director.place_what_is_owed(STEP, &mut street.around());
+    assert_eq!(street.events.spawned.len(), 1);
+}
+
+#[test]
+fn the_dog_owed_waits_while_she_stands() {
+    let mut street = open_ground();
+    let mut director = begun(&mut street, 5);
+    director.owe_the_dog(street.row("charging_dog"));
+    for _ in 0..600 {
+        director.send_the_owed_dog(STEP, &mut street.around());
+    }
+    assert!(street.warnings.badges().is_empty());
+}
+
+/// Warnings of the three ways a thing keeps its line, each of a thing at `place`.
+fn kept_lines(street: &Street, place: Vec2) -> Vec<Warned> {
+    let along = Vec2::RIGHT;
+    let row = street.row("cyclist").as_sent_ahead();
+    let ways = [
+        ComesBy::HerLine { direction: along },
+        ComesBy::HerHeading { direction: along },
+        ComesBy::ItsLane {
+            lane: place,
+            going: Vec2::LEFT,
+            low: 16.0,
+            high: 2000.0,
+        },
+    ];
+    ways.into_iter()
+        .map(|way| Warned {
+            row: row.clone(),
+            logged_name: row.id().to_owned(),
+            is_the_pelican: false,
+            by: WarnedBy::Sender,
+            way,
+            place,
+            her: street.her.place,
+            along: None,
+        })
+        .collect()
+}
+
+#[test]
+fn what_has_no_place_yet_as_its_badge_ends_is_waited_for() {
+    let mut street = Street::new();
+    let mut director = begun(&mut street, 5);
+    street.ways.broken.push(ports::StartRule::OutOfSight);
+    street.legs.0.otherwise(Vec::new());
+    let mut warnings = kept_lines(&street, at(Cell::new(40, 2)));
+    // No lane at all is left to it between the two ends.
+    if let ComesBy::ItsLane { high, .. } = &mut warnings[2].way {
+        *high = 100.0;
+    }
+    for warning in warnings {
+        let came = director.comes(&warning, ports::WarningId(1), &mut street.around());
+        assert_eq!(came, Comes::NotYet, "{:?}", warning.way);
+    }
+}
+
+#[test]
+fn what_has_a_door_of_the_day_in_its_way_by_then_never_comes() {
+    let mut street = Street::new();
+    let door = street.plan("checkpoint_hut", at(Cell::new(20, 2)));
+    street.plans.plan_mut(door).stand_as_a_door();
+    let mut director = begun(&mut street, 5);
+    let warnings = kept_lines(&street, at(Cell::new(40, 2)));
+    let lane = &warnings[2];
+    street
+        .legs
+        .0
+        .otherwise(vec![at(Cell::new(40, 2)), at(Cell::new(4, 2))]);
+    for warning in [&warnings[0], lane] {
+        let came = director.comes(warning, ports::WarningId(1), &mut street.around());
+        assert_eq!(came, Comes::Never, "{:?}", warning.way);
+    }
+    assert!(street.events.spawned.is_empty());
+}
+
+#[test]
+fn the_ground_round_a_section_is_drawn_before_it_is_taken_over() {
+    let mut street = Street::new();
+    let row = street.row("dog_walker");
+    let section = street.a_place_for(&row, 30, true);
+    let inside = street.ground.tile_to_world(Cell::new(31, 2));
+    let round = Vec2::new(200.0, 200.0);
+    let drawn = EventPlan::new(&row, inside, &[]);
+    street.draw.units.push(ports::FakeUnit {
+        ground: base::Rect::at(inside - round * 0.5, round),
+        work: 0,
+        done: 0,
+        plans: vec![(section, drawn)],
+        is_drawn: false,
+    });
+    let mut director = begun(&mut street, 9);
+    let new = EventPlan::new(&row, at(Cell::new(32, 2)), &[]);
+    director.ask(
+        SendAsk::InASection(section, Box::new(new)),
+        &mut street.around(),
+    );
+    let [(gone, _)] = &street.events.swapped[..] else {
+        panic!("one swap");
+    };
+    assert_eq!(gone.len(), 1, "what the unit drew there goes too");
+}

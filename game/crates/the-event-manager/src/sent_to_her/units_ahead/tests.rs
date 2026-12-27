@@ -73,3 +73,10 @@ fn what_has_a_place_already_is_not_owed_to_her_walk() {
     assert!(row.is_handed_to_her_walk());
     assert_eq!(for_her_walk(&[placed, waiting], &street.plans), [waiting]);
 }
+
+#[test]
+fn what_is_not_handed_to_her_walk_is_left_where_it_was_drawn() {
+    let mut street = Street::new();
+    let waiting = street.plan("dog_walker", Vec2::INF);
+    assert!(for_her_walk(&[waiting], &street.plans).is_empty());
+}

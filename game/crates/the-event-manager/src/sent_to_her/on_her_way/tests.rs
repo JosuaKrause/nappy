@@ -210,3 +210,16 @@ fn a_place_that_is_ahead_again_counts_its_time_behind_her_anew() {
     a_look(&mut on_her_way, &mut siting, &mut street, 1.0);
     assert_ne!(street.plans.plan(id).placed_at(), first);
 }
+
+#[test]
+fn a_place_off_her_routes_is_given_up_though_it_is_in_front_of_her() {
+    let mut street = walking();
+    let row = street.row("poster_crew");
+    a_front_for(&mut street, &row, 60);
+    let aside = Vec2::new(at(Cell::new(40, 2)).x(), 900.0);
+    let off = street.plans.add(EventPlan::new(&row, aside, &[]));
+    let mut on_her_way = OnHerWay::default();
+    on_her_way.owe(off);
+    walk_on(&mut on_her_way, &mut Siting::default(), &mut street, 30.0);
+    assert_ne!(street.plans.plan(off).placed_at(), aside);
+}

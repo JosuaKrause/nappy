@@ -173,3 +173,13 @@ fn a_badge_that_is_all_the_notice_waits_until_a_run_cannot_bring_its_place_into_
     };
     assert!(before_the_badge.x() > as_it_comes.x());
 }
+
+#[test]
+fn each_plan_waits_once_however_long_she_walks() {
+    let mut street = Street::new();
+    stepped_onto(&mut street);
+    let mut set_off = SetOff::default();
+    set_off.step(&mut street.around());
+    set_off.step(&mut street.around());
+    assert_eq!(set_off.waiting.len(), 1);
+}

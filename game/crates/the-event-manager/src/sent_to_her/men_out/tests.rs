@@ -44,3 +44,31 @@ fn a_vehicle_that_owes_no_man_lets_none_out() {
     assert!(street.events.spawned.is_empty());
     assert!(street.log().is_empty());
 }
+
+#[test]
+fn what_is_no_vehicle_is_told_of_no_men() {
+    let mut street = Street::new();
+    let row = street.row("dog_walker");
+    street
+        .events
+        .stand(EventNow::standing(&row, at(Cell::new(10, 2))));
+    a_step(&mut street);
+    assert!(street.events.told.is_empty());
+}
+
+#[test]
+fn a_man_gets_out_of_every_door_that_has_one() {
+    let mut street = Street::new();
+    let id = car(&mut street, 2);
+    let doors = [10, 12].map(|x| vec![at(Cell::new(x, 2))]).to_vec();
+    if let Some(vehicle) = street
+        .events
+        .live
+        .get_mut(id)
+        .and_then(|e| e.vehicle.as_mut())
+    {
+        vehicle.doors = doors;
+    }
+    a_step(&mut street);
+    assert_eq!(street.events.spawned.len(), 2);
+}
