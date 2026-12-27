@@ -37,6 +37,17 @@ impl<'h, C, S> Turn<'h, C, S> {
     }
 }
 
+/// What one who wanted to go `by` from `from` was moved by, when he came to `to`. **It is not the way between the two
+/// places**, whose sum was rounded: where a whole part of the step was taken, that part is it.
+pub(super) fn moved_by(from: Vec2, by: Vec2, to: Vec2) -> Vec2 {
+    let wanted = from + by;
+    let part = |to: f32, wanted: f32, by: f32, from: f32| if to == wanted { by } else { to - from };
+    Vec2 {
+        x: part(to.x, wanted.x, by.x, from.x),
+        y: part(to.y, wanted.y, by.y, from.y),
+    }
+}
+
 /// One that may change what it is lent.
 pub(super) type Changing<'a> = Turn<'a, &'a mut Core, &'a mut [Slot]>;
 
@@ -394,7 +405,7 @@ impl<C: DerefMut<Target = Core>, S: DerefMut<Target = [Slot]>> EventCore for Tur
         let to = around
             .ways
             .step(world, self.core.place, by, mover_for(&self.core.row));
-        let moved = self.core.place.distance_to(to);
+        let moved = moved_by(self.core.place, by, to).length();
         self.core.place = to;
         self.core.travelled += moved;
         moved

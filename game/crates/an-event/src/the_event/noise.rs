@@ -44,6 +44,12 @@ fn loudness<C: Deref<Target = Core>, S: Deref<Target = [Slot]>>(
         * damping(core)
 }
 
+/// How loud it is at its middle now, a second.
+#[cfg(test)]
+pub(super) fn loudness_now(event: &Reading<'_>) -> f64 {
+    loudness(event, None)
+}
+
 fn event_state<'a, C: Deref<Target = Core>, S: Deref<Target = [Slot]>>(
     event: &'a Turn<'_, C, S>,
 ) -> &'a dyn EventState {

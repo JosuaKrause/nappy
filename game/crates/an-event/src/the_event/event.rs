@@ -25,6 +25,9 @@ use std::rc::Rc;
 const PELICAN: &str = "pelican";
 /// Half the dash of what crosses an alley where there is none, in px.
 const DASH: f64 = 32.0;
+/// How far outside her picture an event may stand and have its caret in it all the same, in px: the mark's own height over
+/// its head, and what the camera goes in a step.
+const ROOM_FOR_A_CARET: f64 = 96.0;
 /// How often the seconds ahead of a deadly thing are looked at, in seconds.
 const LOOKS_AHEAD_EVERY: f64 = 0.25;
 
@@ -701,7 +704,17 @@ impl LiveEvent for Event {
                 && self.reading().clear_line_to(world, around.ways, her.place);
             looks.then_some(toward)
         });
-        self.write_what_is_seen(&around.on);
+        self.write();
+        let picture = around.view.picture();
+        // Its sums are twenty looks ahead, so they are done for what the picture can show and for nothing else.
+        let may_show =
+            !picture.has_area() || picture.grow(ROOM_FOR_A_CARET).intersects(self.core.drawn());
+        let caret = if may_show {
+            self.caret(&*around.on.ground)
+        } else {
+            None
+        };
+        self.core.seen.caret = caret;
     }
 
     fn meet_her(&mut self, around: &mut AroundAnEvent<'_>) -> Vec2 {

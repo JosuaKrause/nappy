@@ -9,6 +9,8 @@ use ports::{
 };
 use rows::EventCatalogue;
 
+mod old_game;
+
 const STEP: f64 = 1.0 / 60.0;
 
 /// It goes at a speed once the event is over, and does nothing else.
@@ -47,6 +49,8 @@ struct Street {
     baby: ports::BabyNow,
     rows: EventCatalogue,
     ground: FakeCity,
+    sizes: Rc<PictureSizes>,
+    lands: Option<ports::AllThatLands>,
     plans: FakePlans,
     moves: Moves,
     gates: Gates,
@@ -86,6 +90,8 @@ impl Street {
             baby: ports::BabyNow::awake(),
             rows: EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice),
             ground: FakeCity::new(map),
+            sizes: Rc::new(PictureSizes::default()),
+            lands: None,
             plans: FakePlans::default(),
             moves: Moves::default(),
             gates: Gates::default(),
@@ -121,6 +127,9 @@ impl Street {
     }
 
     fn make(&mut self, asked: &Spawn) -> Event {
+        self.make_with(asked, &StandIns)
+    }
+    fn make_with(&mut self, asked: &Spawn, others: &dyn MakesTheOthers) -> Event {
         let mut on = GroundAndPlans {
             ground: &mut self.ground,
             ways: &self.ways,
@@ -129,7 +138,6 @@ impl Street {
             gates: &self.gates,
             told: &mut self.told,
         };
-        let sizes = Rc::new(PictureSizes::default());
         let id = EventId {
             seat: 0,
             filling: 1,
@@ -139,14 +147,14 @@ impl Street {
             asked,
             Some(&self.her),
             &mut on,
-            &sizes,
-            compose(&asked.row, &StandIns),
+            &self.sizes,
+            compose(&asked.row, others),
         )
     }
 
     fn around<R>(&mut self, act: impl FnOnce(&mut AroundAnEvent<'_>) -> R) -> R {
         act(&mut AroundAnEvent {
-            lands: None,
+            lands: self.lands.as_ref(),
             her: Some(&self.her),
             on_the_street: &self.on_the_street,
             baby: &self.baby,
@@ -414,4 +422,32 @@ fn what_ends_the_day_does_so_within_its_reach_and_never_while_it_warns() {
         ends(&street, &event, row.lethal_reach() - 0.5)
             && !ends(&street, &event, row.lethal_reach() + 0.5)
     );
+}
+
+#[test]
+fn a_caret_is_worked_out_for_what_her_picture_may_show_alone() {
+    let mut street = Street::new();
+    let row = street.row(|row| is_plain(row) && row.ends_the_day() && !row.moves());
+    street.put_her(here());
+    let mut event = street.make(&asked(&row));
+    street.view = SeenGround::around(here());
+    street.step(&mut event, STEP);
+    assert!(event.seen().caret.is_some(), "she stands in it");
+    street.view = SeenGround::around(here() + Vec2::new(2000.0, 0.0));
+    street.step(&mut event, STEP);
+    assert!(event.seen().caret.is_none(), "her camera is elsewhere");
+}
+
+#[test]
+fn a_huts_door_stands_open_for_the_time_a_guard_needs() {
+    let mut street = Street::new();
+    let row = street.row(|row| row.detains_again() && !row.is_a_boom());
+    let mut event = street.make(&asked(&row));
+    assert!(!event.seen().is_its_door_open);
+    street.tell(&mut event, &EventWord::LetAGuardOut);
+    assert!(event.seen().is_its_door_open);
+    street.step(&mut event, rows::barrier_kit::DOOR_OPEN_SECONDS - 0.1);
+    assert!(event.seen().is_its_door_open);
+    street.step(&mut event, 0.2);
+    assert!(!event.seen().is_its_door_open);
 }

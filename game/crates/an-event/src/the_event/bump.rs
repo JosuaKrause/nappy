@@ -2,6 +2,7 @@
 //!
 //! Replaces `src/events/simulation/behaviours/event_bump.gd`.
 
+use super::turn::moved_by;
 use base::crowd_numbers::{
     BUMP_DURATION, BUMP_INNER_RADIUS, BUMP_INTENSITY, BUMP_OUTER_RADIUS, BUMP_PLAYER_SHARE,
     BUMP_RADIUS, STEER_SPEED,
@@ -115,7 +116,7 @@ impl Bump {
         let (world, mover) = (world_of(around), mover_for(core.row()));
         let here = core.place();
         let his_way = here - self.aside;
-        let moved = around.ways.step(world, here, by, mover) - here;
+        let moved = moved_by(here, by, around.ways.step(world, here, by, mover));
         let aside = (self.aside + moved).limit_length(tuning::BUMP_STEP_ASIDE);
         let road = road_at(world, his_way).min(road_at(world, here));
         if may_stand_beside(around, mover, his_way, his_way + aside, road) {
