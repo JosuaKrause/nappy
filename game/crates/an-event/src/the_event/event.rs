@@ -515,6 +515,7 @@ impl Event {
         for ability in slots.iter().filter_map(|slot| slot.as_deref()) {
             ability.shows(now, &mut core.seen);
         }
+        core.seen.is = now.is;
         core.seen.guard = now.guard;
         core.figure.go_on(now, &mut core.seen);
         // The core counts the stride once a step, and this is written more often than that.

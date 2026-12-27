@@ -5,11 +5,11 @@
 use crate::common::{Stage, picture_of};
 use base::{Color, Vec2};
 use paint::{DrawList, Look, Pictures};
-use ports::{EventSeen, FigurePose, ModelledFigure};
+use ports::{EventIs, EventSeen, FigurePose, ModelledFigure};
 use rows::{event_def::Look as Picture, event_pictures};
 
-/// The pose a man is drawn in, from what is seen of him.
-pub type PoseOf = fn(&EventSeen) -> FigurePose;
+/// The pose a man is drawn in, from what his event is and what is seen of him.
+pub type PoseOf = fn(&EventIs, &EventSeen) -> FigurePose;
 
 /// The model a row's man is drawn from.
 fn figure_of(look: Picture) -> ModelledFigure {
@@ -38,7 +38,7 @@ impl Look<EventSeen> for PursuerLook {
             return;
         };
         let figure = figure_of(stage.look());
-        let pose = (self.pose_of)(seen);
+        let pose = (self.pose_of)(&seen.is, seen);
         let ground = stage.ground_drawn(figure, pose);
         let stands = seen.stands.first().copied();
         stage.cast_modelled(figure, pose, seen.way, ground, Vec2::ZERO);

@@ -3,11 +3,11 @@
 use super::PursuerLook;
 use crate::people_and_animals::testing::{Shot, near, place, seen, standing_at};
 use base::{Color, Vec2};
-use ports::{EventSeen, FigurePose, ModelledFigure, StandsNow};
+use ports::{EventIs, EventSeen, FigurePose, ModelledFigure, StandsNow};
 use rows::event_pictures;
 
 fn running() -> PursuerLook {
-    PursuerLook::new(|_| FigurePose::Running)
+    PursuerLook::new(|_, _| FigurePose::Running)
 }
 
 #[test]
@@ -26,9 +26,9 @@ fn each_row_draws_its_own_man_in_the_pose_he_is_handed_on_his_ground() {
         one.way = 4;
         for pose in [FigurePose::Running, FigurePose::Standing] {
             let look = PursuerLook::new(if pose == FigurePose::Running {
-                |_: &EventSeen| FigurePose::Running
+                |_: &EventIs, _: &EventSeen| FigurePose::Running
             } else {
-                |_: &EventSeen| FigurePose::Standing
+                |_: &EventIs, _: &EventSeen| FigurePose::Standing
             });
             let shot = Shot::of(&look, &one);
             let his = shot.pictures();
@@ -43,6 +43,23 @@ fn each_row_draws_its_own_man_in_the_pose_he_is_handed_on_his_ground() {
 }
 
 #[test]
+fn the_rule_of_the_pose_is_handed_what_the_event_is_and_what_is_seen_of_him() {
+    let look = PursuerLook::new(|is, seen| match (is.at_her, seen.way) {
+        (true, 2) => FigurePose::Lunging,
+        _ => FigurePose::Standing,
+    });
+    let mut one = seen("door_guard");
+    one.way = 2;
+    let drawn = |one: &EventSeen, pose| {
+        let name = ModelledFigure::Guard.picture(pose, one.way, 0.0, None);
+        assert_eq!(Shot::of(&look, one).names(), [name]);
+    };
+    drawn(&one, FigurePose::Standing);
+    one.is.at_her = true;
+    drawn(&one, FigurePose::Lunging);
+}
+
+#[test]
 fn one_who_stands_holds_himself_as_it_is_seen() {
     let stands = StandsNow {
         breathes_out: true,
@@ -52,7 +69,7 @@ fn one_who_stands_holds_himself_as_it_is_seen() {
     let mut one = seen("door_guard");
     one.way = 2;
     one.stands = vec![stands];
-    let look = PursuerLook::new(|_| FigurePose::Standing);
+    let look = PursuerLook::new(|_, _| FigurePose::Standing);
     let expected = figure.picture(FigurePose::Standing, 2, 0.0, Some(stands));
     assert_ne!(expected, figure.picture(FigurePose::Standing, 2, 0.0, None));
     assert_eq!(Shot::of(&look, &one).names(), [expected]);

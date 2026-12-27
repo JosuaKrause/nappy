@@ -53,6 +53,7 @@ fn what_it_is_said_to_be_is_what_it_is_and_nothing_else() {
         }
         let (now, seen) = (event.now(), event.seen());
         assert_eq!(seen.phase, now.phase);
+        assert_eq!(seen.is, now.is);
         assert_eq!(
             [
                 seen.is_waiting,

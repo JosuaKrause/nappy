@@ -497,6 +497,8 @@ pub struct EventSeen {
     /// The way its long side runs.
     pub axis: Vec2,
     pub phase: EventPhase,
+    /// What the event is, whole, for the rule of a pose, which asks more of it than the three below say again.
+    pub is: EventIs,
     /// As the three of [`EventIs`], none of which is a phase by another name: a pose hangs on them. One that holds still
     /// through its warning does so while it is telegraphing and its row says so ([`EventDef::holds_still`]).
     pub is_waiting: bool,
@@ -628,6 +630,7 @@ impl EventSeen {
             facing: event.facing,
             axis: event.facing,
             phase: event.phase,
+            is: event.is,
             is_waiting: event.is.waiting,
             is_telegraphing: event.is.telegraphing,
             is_standing_for_its_notice: event.is.standing_for_its_notice,
