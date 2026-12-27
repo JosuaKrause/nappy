@@ -1,7 +1,7 @@
 //! Where her walk lays a place, on a drawn street whose judge says yes to the places it is given.
 
 use super::*;
-use crate::sent_to_her::testing::{Street, at, sidewalk};
+use crate::sent_to_her::testing::{Street, Watched, at, sidewalk};
 use ports::DaysPlans;
 
 const CREW: &str = "poster_crew";
@@ -130,12 +130,16 @@ fn a_place_that_is_held_or_shut_or_stood_on_is_left_for_the_next() {
     type Change<'a> = &'a dyn Fn(&mut Street, LocationId);
     let changes: [(Change<'_>, i32); 4] =
         [(&|_, _| (), 40), (&shut, 50), (&held, 50), (&stood_on, 50)];
-    for (line, (change, expected)) in changes.into_iter().enumerate() {
+    // With no other place there is none: a place that is only put behind the others would do for the first of these.
+    let both = [false, true].into_iter();
+    for (only_one, (change, expected)) in both.flat_map(|one| changes.map(|it| (one, it))) {
         let mut street = Street::new();
         let crew = street.row(CREW);
-        let places = fronts(&mut street, &crew, &[40, 50]);
+        let tiles: &[i32] = if only_one { &[40] } else { &[40, 50] };
+        let places = fronts(&mut street, &crew, tiles);
         change(&mut street, places[0]);
-        assert_eq!(lay_new(&mut street, &crew), Some(expected), "case {line}");
+        let expected = Some(expected).filter(|tile| !only_one || *tile == 40);
+        assert_eq!(lay_new(&mut street, &crew), expected);
     }
 }
 
@@ -244,4 +248,34 @@ fn the_fire_at_dusk_is_far_from_her_and_off_the_days_ways() {
         assert_eq!(lit(&[near, on_her_way, off_it], last), Some(at(off_it)));
         assert_eq!(lit(&[on_her_way], last), Some(at(on_her_way)));
     }
+}
+
+/// What stands of the day when a place is judged: not the plan itself where it is laid anew, and not what the same look
+/// has laid, since every row of one look is offered the ground as it was.
+#[test]
+fn a_place_is_judged_among_what_the_day_had_laid_before_the_look() {
+    let mut street = Street::new();
+    let crew = street.row(CREW);
+    fronts(&mut street, &crew, &[40, 50, 60]);
+    let mut watched = Watched {
+        judge: street.judge.clone(),
+        ..Watched::default()
+    };
+    let mut siting = Siting::default();
+    let her = street.her.place;
+    let mut around = street.around();
+    around.judge = &mut watched;
+    siting.begin_look(her, Vec2::RIGHT);
+    let first = siting.lay_ahead(&new(&crew), &mut around).expect("room");
+    siting.lay_ahead(&new(&crew), &mut around).expect("room");
+    siting.end_look();
+    siting.begin_look(her, Vec2::RIGHT);
+    siting
+        .lay_ahead(&ToLay::Listed(first), &mut around)
+        .expect("room");
+    siting.end_look();
+    let among: Vec<Vec<Vec2>> = watched.asked.into_iter().map(|asked| asked.2).collect();
+    // The other crew, which the book of fakes gave the same place.
+    assert_eq!(among, [vec![], vec![], vec![at(Cell::new(40, 2))]]);
+    assert_eq!(street.plans.plan(first).faces(), Vec2::UP, "at the wall");
 }

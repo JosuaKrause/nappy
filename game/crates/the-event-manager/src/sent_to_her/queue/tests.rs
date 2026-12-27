@@ -306,3 +306,20 @@ fn a_day_with_the_street_chase_sends_it_among_the_first() {
     }
     assert!(days > 0, "no day has it");
 }
+
+/// The wait that runs as she turns home is cut to one of the way home, where it is longer.
+#[test]
+fn the_first_patrol_of_the_way_home_is_not_held_up_by_the_wait_that_ran() {
+    let rows = catalogue();
+    let plans = owed(&[], &rows);
+    for seed in 0..12 {
+        let mut queue = Queue::default();
+        queue.start_day(of_the_day(9, &plans), Random::new(seed), &rows);
+        queue.owe_the_return(0, &rows);
+        let mut waited = 0.0;
+        while !queue.is_due(0.05) {
+            waited += 0.05;
+        }
+        assert!(waited <= RETURN_PATROL_INTERVAL.1 + 0.1, "{waited} s");
+    }
+}

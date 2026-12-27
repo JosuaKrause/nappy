@@ -197,6 +197,13 @@ fn what_comes_by_the_road_comes_from_ahead_of_her_out_of_her_picture_and_past_he
             assert_eq!(first_way(&path), -heading, "toward her");
             let end = *path.last().expect("an end");
             assert!((end - her).dot(heading) < 0.0, "{end:?} past her");
+            if !row.is_warned_in_its_lane() {
+                let (came, went) = ((path[0] - her).dot(heading), (her - end).dot(heading));
+                assert!(
+                    (came - went).abs() < 1.0,
+                    "as far past her as it came to her"
+                );
+            }
             // In the lane of those who drive so, on her own street.
             let section = lattice.streets(runs_up);
             let way = -heading.dot(Vec2::ONE);
@@ -365,5 +372,23 @@ fn one_whose_place_is_past_her_has_no_way_to_her() {
         let place = her + lane + Vec2::RIGHT * ahead;
         let leg = by_road.leg(place, her, Vec2::LEFT, her, &mut Asked::default());
         assert_eq!(!leg.is_empty(), comes, "{ahead}");
+    }
+}
+
+/// The street it comes down is tried from both its ends.
+#[test]
+fn with_one_end_of_the_crossing_street_shut_it_comes_from_the_other() {
+    let mut street = crossroads(false);
+    let (her, row) = (street.her.place, convoy(&street));
+    let road = road_of_her_street(&street, false);
+    for (shut_end, comes) in [(Vec2::UP, Vec2::UP), (Vec2::DOWN, Vec2::DOWN)] {
+        // One that comes from the top is asked for just above the box, one from below just under it.
+        let shut = |at: Vec2, going: Vec2| {
+            going == Vec2::LEFT
+                && (road.contains(&at.y()) || (at.y() < road.start) == (shut_end == Vec2::UP))
+        };
+        let path = sent(&mut street, &row, Vec2::RIGHT, &shut);
+        assert_eq!(first_way(&path), comes);
+        assert!((path[0] - her).dot(comes) < 0.0, "from its end");
     }
 }

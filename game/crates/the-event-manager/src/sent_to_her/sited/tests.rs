@@ -57,7 +57,7 @@ fn a_dog_is_not_sited_in_something_solid() {
         find(&dog, her, Vec2::RIGHT, queue, &ways, &street.around()).map(|sited| sited.path[0])
     };
     let there = place(&mut street).expect("open ground");
-    assert!(there.x() > her.x());
+    assert!(there.x() > her.x() + tuning::VIEW_HALF_EXTENT.x());
     street.ways.shut = vec![(there / TILE).floor().to_cell()];
     assert_eq!(place(&mut street), None);
 }
@@ -139,4 +139,29 @@ fn he_rides_no_farther_than_the_first_thing_in_his_way() {
     street.ways.trims_to = Some(shut);
     let path = rides(&mut street, Vec2::RIGHT, None).expect("up to there");
     assert_eq!(path[1], shut);
+}
+
+/// A run that something cuts short still meets her in the middle: it waits the longer, and goes as far on the other side.
+/// One that cannot wait is not sent on a run that was cut.
+#[test]
+fn a_run_cut_short_waits_for_as_long_as_it_would_have_run() {
+    let mut street = open_ground();
+    let whole = street.ground.map.lattice().widest_street_px();
+    let (_, crosses, _) = run(&mut street, &[]);
+    street.ways.trims_to = Some(crosses + Vec2::UP * 240.0);
+    let (cut, ..) = run(&mut street, &[]);
+    let cut = cut.expect("room enough to crouch");
+    let ran = cut.path[0].distance_to(crosses);
+    assert!(ran < whole - TILE);
+    let speed = street.row("cat_dash").speed();
+    assert!((cut.holds_longer - (whole - ran) / speed).abs() < 1e-6);
+    let to = cut.path[1];
+    assert!(
+        (to - crosses).dot(cut.path[0] - crosses) < 0.0,
+        "over her line"
+    );
+    assert!((to.distance_to(crosses) - ran).abs() < 1e-3);
+    street.ways.trims_to = None;
+    let (open, ..) = run(&mut street, &[]);
+    assert_eq!(open.expect("open ground").holds_longer, 0.0);
 }

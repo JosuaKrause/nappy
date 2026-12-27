@@ -80,7 +80,18 @@ fn a_place_in_its_lane_is_ahead_against_the_way_it_drives() {
 /// Where the rider and the charging dog would come from with her walking right, `None` for one with no place. How far each
 /// is ahead of her and on which line is all that is looked at.
 fn both_come_from(starts: &Starts<'_>) -> [Option<Vec2>; 2] {
+    both_come_past(&[], starts)
+}
+
+/// The same with both lanes of her sidewalk shut so far ahead of her for each of `shut`.
+fn both_come_past(shut: &[f64], starts: &Starts<'_>) -> [Option<Vec2>; 2] {
     let mut street = crossroads(false);
+    for ahead in shut {
+        for aside in [0.0, 36.0] {
+            let place = street.her.place + Vec2::new(*ahead, aside);
+            street.ways.shut.push((place / TILE).floor().to_cell());
+        }
+    }
     let (rider, dog) = (
         street.row(RIDER),
         street.row("charging_dog").as_warned_first(),
@@ -88,8 +99,14 @@ fn both_come_from(starts: &Starts<'_>) -> [Option<Vec2>; 2] {
     let her = street.her.place;
     let mut around = street.around();
     around.starts = starts;
+    let rides = down_her_line(&rider, her, Vec2::RIGHT, &around);
+    let is_his_ground = |place| stands_on_its_ground(&rider, place, &around);
+    assert!(
+        rides.is_none_or(is_his_ground),
+        "not in the middle of a junction"
+    );
     [
-        down_her_line(&rider, her, Vec2::RIGHT, &around).map(|place| place - her),
+        rides.map(|place| place - her),
         down_her_heading(&dog, her, Vec2::RIGHT, &around).map(|place| place - her),
     ]
 }
@@ -139,7 +156,9 @@ fn nothing_comes_from_where_it_has_no_way_to_her() {
 #[test]
 fn no_badge_goes_up_where_the_line_ends_before_she_could_be() {
     let (her, _) = her_across();
-    for (from, comes) in [(480.0, false), (3000.0, true)] {
+    let she_runs = tuning::RUN_SPEED * crossroads(false).row(RIDER).warned_for();
+    let just_short = tuning::VIEW_HALF_EXTENT.x() + she_runs * 0.95;
+    for (from, comes) in [(480.0, false), (just_short, false), (3000.0, true)] {
         let shut = |rule, at: Vec2| rule == StartRule::OpenToIt && at.x() > her.x() + from;
         let places = both_come_from(&Starts::but_where(shut));
         assert_eq!(
@@ -166,4 +185,12 @@ fn a_place_asked_again_is_neither_in_something_shut_nor_in_her_sight() {
             "{rule:?}"
         );
     }
+}
+
+/// Nor where something stands on the line between the place chosen and those she may bring it to.
+#[test]
+fn no_badge_goes_up_where_the_line_is_shut_before_the_place_it_may_be_moved_to() {
+    let open = Starts::but_where(|_, _| false);
+    assert_eq!(both_come_past(&[500.0], &open), [None, None]);
+    assert!(both_come_past(&[3000.0], &open).iter().all(Option::is_some));
 }

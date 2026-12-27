@@ -265,3 +265,77 @@ fn he_walks_as_far_as_the_first_thing_in_his_way() {
     street.ways.trims_to = Some(shut);
     assert_eq!(path(&mut street), [way[0], shut]);
 }
+
+/// On his street on her way home he comes down her own line, out of her picture, and not from the end of the street.
+#[test]
+fn on_his_street_on_her_way_home_he_comes_down_her_line() {
+    let (mut street, queue, route, heading) = on_his_street();
+    let start = route.way_toward_her_along(&LESSON, street.her.place, true)[0];
+    street.stand_her_at(start + heading * 280.0);
+    let (her, ways) = (street.her.place, ClearWays::default());
+    let starts = Starts::but_where(|_, _| false);
+    let mut around = street.around();
+    around.first_days_route = Some(&route);
+    around.starts = &starts;
+    let sent = on_her_way_home().send(1.0, her, -heading, &mut queue.clone(), &ways, &around);
+    let path = sent.expect("he comes").1.path;
+    assert!((path[0] - her).dot(-heading) > (start - her).dot(-heading) + 32.0);
+}
+
+/// Where the far end has no place for him and she is on his street already, he comes down her line too.
+#[test]
+fn with_no_place_at_the_far_end_he_comes_down_her_line_on_the_way_there() {
+    let (mut street, queue, route, heading) = on_his_street();
+    let her = street.her.place;
+    let far_end = route.way_toward_her_along(&LESSON, her, false)[0];
+    let ways = ClearWays::default();
+    let starts = Starts::but_where(|_, at| at == far_end);
+    let mut around = street.around();
+    around.first_days_route = Some(&route);
+    around.starts = &starts;
+    let mut lesson = LessonWalk::default();
+    let sent = lesson.send(1.0, her, heading, &mut queue.clone(), &ways, &around);
+    let path = sent.expect("he comes").1.path;
+    assert!(path[0] != far_end && (path[0] - her).dot(heading) > 0.0);
+}
+
+#[test]
+fn only_the_dog_walker_is_sent_by_the_lesson() {
+    let (mut street, _, route, heading) = on_his_street();
+    let mut queue = Queue::default();
+    let plans = FakePlans::default();
+    let start = DayStart {
+        day: 9,
+        heat: 0,
+        sends: DirectorSends::TheDaysRows,
+        wait_share: 1.0,
+        has_a_way_with_lessons: true,
+        plans: &plans,
+    };
+    queue.start_day(start, base::Random::new(7), &street.rows);
+    queue.owe_the_return(0, &street.rows);
+    assert!(queue.begins_with_a_marble());
+    let next = queue.clone().next_marble().expect("a marble");
+    assert_ne!(next.id(), DAY_ONE_DOG_WALKER);
+    assert!(
+        sends(
+            &mut street,
+            &queue,
+            &route,
+            heading,
+            &mut LessonWalk::default()
+        )
+        .is_none()
+    );
+}
+
+#[test]
+fn the_opening_shot_shows_him_only_while_he_is_still_to_come() {
+    let (mut street, queue, route, _) = on_his_street();
+    let mut around = street.around();
+    around.first_days_route = Some(&route);
+    let mut lesson = LessonWalk::default();
+    assert!(lesson.what_will_be_sent(&queue, &around).is_some());
+    lesson.came_on_the_way_there = true;
+    assert!(lesson.what_will_be_sent(&queue, &around).is_none());
+}

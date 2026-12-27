@@ -175,7 +175,11 @@ fn what_a_unit_may_hand_her_walk_is_read_and_judged_once_as_the_day_begins() {
     };
     let mut around = street.around();
     around.judge = &mut judge;
-    Director::default().begin_day(&DaySpec::for_day(5, 300.0), &mut around);
+    // Nor is anything judged once more as a row of the day's is handed on in the middle of her walk.
+    let mut director = Director::default();
+    director.begin_day(&DaySpec::for_day(5, 300.0), &mut around);
+    let id = around.on.lay(EventPlan::new(&crew, Vec2::INF, &[]));
+    director.ask(SendAsk::OnHerWay(id), &mut around);
     let crews: Vec<_> = judge
         .asked
         .iter()
@@ -183,7 +187,6 @@ fn what_a_unit_may_hand_her_walk_is_read_and_judged_once_as_the_day_begins() {
         .collect();
     assert_eq!(crews, [&(crew.id(), vec![Cell::new(50, 2)], vec![])]);
     assert!(judge.prepared > 0, "it holds nothing of another day");
-    assert!(street.plans.ids().is_empty());
     assert_eq!(street.book.places[place.0 as usize].1, None);
 }
 
@@ -437,4 +440,25 @@ fn a_car_whose_place_something_has_come_to_stand_by_never_comes() {
     let came = director.comes(&warning, ports::WarningId(1), &mut street.around());
     assert_eq!(came, Comes::Never);
     assert!(street.events.spawned.is_empty());
+}
+
+/// A patrol of the way home that finds no room leaves her bag to the next thing and waits for room beside it.
+#[test]
+fn a_thing_sent_ahead_that_finds_no_room_holds_up_nothing() {
+    let mut street = Street::new();
+    for step in -5..15 {
+        let beside = street.her.place + Vec2::new(f64::from(step) * 32.0, 0.0);
+        let door = street.plan("checkpoint_hut", beside);
+        street.plans.plan_mut(door).stand_as_a_door();
+    }
+    let mut director = begun(&mut street, 9);
+    director.ask(SendAsk::OweTheReturn, &mut street.around());
+    street.she_walks();
+    let owed = director.owed();
+    for _ in 0..12 {
+        director.place_what_is_owed(1000.0, &mut street.around());
+    }
+    let waits: Vec<&str> = director.waits_for_room.iter().map(|row| row.id()).collect();
+    assert!(waits.contains(&"police_patrol"), "{waits:?}");
+    assert_eq!(director.owed(), owed, "none is lost");
 }
