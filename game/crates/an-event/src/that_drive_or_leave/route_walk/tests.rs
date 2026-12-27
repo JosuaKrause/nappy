@@ -174,6 +174,8 @@ fn it_goes_in_at_its_door_and_is_given_another_way_no_more_than_so_often() {
     town.street.tell(&mut event, &EventWord::GoInAt(way_in));
     town.steps(&mut event, 95);
     assert_eq!(event.now().facing, Vec2::UP, "it steps into the doorway");
+    // It strides into it too.
+    assert!(event.seen().travelled > 93.0, "{}", event.seen().travelled);
     assert_eq!(event.now().place.x(), at.x());
     town.steps(&mut event, 60);
     assert_eq!(event.now().phase, EventPhase::Gone);
@@ -486,4 +488,234 @@ fn a_paced_ones_way_ahead_goes_by_the_half_of_the_beat_it_is_on() {
         let way = RouteWalk::default().its_way(&core, &vehicle, at, 20.0, 0.0);
         assert_eq!(way.pieces()[0].heading().x(), heading, "{beats}");
     }
+}
+
+/// One who has the figure step back where the flag says so, and go so far beside its way.
+struct Beside(Rc<std::cell::Cell<bool>>, Vec2);
+
+impl ports::Ability for Beside {
+    fn kind(&self) -> ports::AbilityKind {
+        ports::AbilityKind::Bump
+    }
+    fn step(&mut self, _: &mut dyn ports::EventCore, _: &mut ports::AroundAnEvent<'_>, _: f64) {}
+    fn step_aside(
+        &mut self,
+        aside: ports::Aside,
+        _: &mut dyn ports::EventCore,
+        _: &mut ports::AroundAnEvent<'_>,
+    ) -> Option<Vec2> {
+        match aside {
+            ports::Aside::Beside { on_its_way, .. } => Some(on_its_way + self.1),
+            ports::Aside::GoesBackTo(_) => None,
+            ports::Aside::StepsBack { .. } => self.0.get().then_some(Vec2::ZERO),
+        }
+    }
+}
+
+#[test]
+fn it_walks_nowhere_while_it_steps_back_and_as_far_beside_its_way_as_it_has_stepped() {
+    let mut town = Town::new();
+    let from = town.past(1, 20.0);
+    town.put_her(from + Vec2::new(0.0, 60.0));
+    let row = walker(|_| {});
+    let back = Rc::new(std::cell::Cell::new(true));
+    let off = Vec2::new(0.0, -7.0);
+    let abilities: Vec<Box<dyn ports::Ability>> = vec![
+        Box::new(Beside(Rc::clone(&back), off)),
+        crate::that_drive_or_leave::make_one_that_drives_or_leaves(
+            ports::AbilityKind::RouteWalk,
+            &row,
+        )
+        .expect("one of its"),
+    ];
+    let mut spawn = crate::the_event::testing::asked(&row);
+    spawn.at = from;
+    spawn.route = vec![from, from + Vec2::new(300.0, 0.0)];
+    let mut event = town.street.spawned(&spawn, abilities);
+    town.steps(&mut event, 60);
+    assert_eq!((event.now().place, event.seen().travelled), (from, 0.0));
+    back.set(false);
+    town.steps(&mut event, 60);
+    assert!((event.now().place - from - Vec2::new(60.0, 0.0) - off).length() < 0.01);
+}
+
+/// A walk on its own, with a core the test reads.
+fn on_a_way(row: &Rc<EventDef>, points: Vec<Vec2>) -> ports::FakeCore {
+    let mut core = ports::FakeCore::of(row, points[0]);
+    core.heading = Vec2::RIGHT;
+    core.walks = points;
+    core
+}
+
+#[test]
+fn a_long_one_come_back_past_a_corner_faces_as_its_back_still_swings() {
+    let row = vehicle("fire_truck", |_| {});
+    let at = Vec2::new(800.0, 800.0);
+    let corner = at + Vec2::new(200.0, 0.0);
+    let mut core = on_a_way(&row, vec![at, corner, corner + Vec2::new(0.0, 900.0)]);
+    core.travelled = 240.0;
+    let mut town = Town::new();
+    let mut walk = RouteWalk::default();
+    walk.pull_its_back_by(TrailingBack::new(*town.lattice.ground_rule().drawn()));
+    town.street
+        .around(|around| walk.set_on_its_route(&mut core, &mut around.on));
+    assert!(
+        core.heading.x() > 0.05 && core.heading.y() > 0.05,
+        "{:?}",
+        core.heading
+    );
+}
+
+#[test]
+fn a_walk_saves_nothing_and_leaves_one_with_no_way_as_it_is() {
+    let mut town = Town::new();
+    let row = walker(|_| {});
+    let at = town.past(1, 20.0);
+    let mut core = ports::FakeCore::of(&row, at);
+    core.walks = vec![at];
+    let mut walk = RouteWalk::default();
+    town.street
+        .around(|around| walk.set_on_its_route(&mut core, &mut around.on));
+    assert!(core.ended.is_empty());
+    assert_eq!(walk.save(&core), None);
+    // One come back past the end of its way has ended it.
+    core.walks = vec![at, at + Vec2::new(30.0, 0.0)];
+    core.travelled = 40.0;
+    town.street
+        .around(|around| walk.set_on_its_route(&mut core, &mut around.on));
+    assert_eq!(core.ended, [ports::CoreWord::RouteEnded]);
+}
+
+#[test]
+fn one_that_keeps_over_is_set_beside_its_route_and_lays_its_way_from_where_it_is() {
+    let row = vehicle("police_car", |_| {});
+    let mut town = Town::new();
+    let at = town.past(1, 20.0);
+    let mut core = on_a_way(&row, vec![at, at + Vec2::new(900.0, 0.0)]);
+    let mut berth = CarBerth::default();
+    berth.keep(5.0);
+    berth.faces(Vec2::RIGHT);
+    berth.drives(2000.0);
+    let beside = berth.beside();
+    assert!(beside != Vec2::ZERO);
+    let mut walk = RouteWalk::default();
+    walk.keep_over_by(berth);
+    core.travelled = 100.0;
+    town.street
+        .around(|around| walk.set_on_its_route(&mut core, &mut around.on));
+    let there = at + Vec2::new(100.0, 0.0) + beside;
+    assert!((core.place - there).length() < 0.01, "{:?}", core.place);
+    let vehicle = VehicleFootprint::of("police_car");
+    let way = walk.its_way(&core, &vehicle, core.place, 300.0, 0.0);
+    let first = way.pieces().first().expect("a piece").place(0.0);
+    assert!((first - core.place).length() < 0.01, "{first:?}");
+}
+
+#[test]
+fn the_way_ahead_ends_with_the_leg_it_sees_far_enough_on_and_turns_onto_that_legs_street() {
+    let row = car(|_| {});
+    let at = Vec2::new(800.0, 800.0);
+    let corner = at + Vec2::new(0.0, 100.0);
+    let end = corner + Vec2::new(100.0, 0.0);
+    let mut core = on_a_way(&row, vec![at, corner, end, end + Vec2::new(0.0, 100.0)]);
+    core.heading = Vec2::DOWN;
+    let vehicle = VehicleFootprint::of("police_car");
+    let mut walk = RouteWalk::default();
+    assert_eq!(walk.its_way(&core, &vehicle, at, 50.0, 0.0).length(), 100.0);
+    let turned = walk.its_way(&core, &vehicle, at, 150.0, 0.0);
+    assert!(turned.is_turning_onto(false) && !turned.is_turning_onto(true));
+}
+
+#[test]
+fn a_further_leg_is_asked_the_way_it_faces_and_walked_on_from_the_way_it_had() {
+    let mut town = Town::new();
+    let from = town.past(1, 20.0);
+    let end = from + Vec2::new(0.0, 30.0);
+    town.put_her(from + Vec2::new(90.0, 0.0));
+    let mut event = town.event(&walker(|_| {}), &[from, end]);
+    town.street
+        .tell(&mut event, &EventWord::GoOnBy(GoesOnBy::AnyWay));
+    *town.says.legs.borrow_mut() = vec![vec![end, end + Vec2::new(0.0, 100.0)]];
+    town.steps(&mut event, 40);
+    assert_eq!(town.says.asked_for_legs.take()[0].heading, Vec2::DOWN);
+    assert!(
+        (event.seen().travelled - 40.0).abs() < 1e-6,
+        "{}",
+        event.seen().travelled
+    );
+}
+
+/// The station's door on a tile under the houses, and the streets with it.
+fn with_a_station(door: Cell) -> Town {
+    Town::with(|draft| {
+        let houses = base::CellRect::new(1, 0, 2, 1);
+        let street = base::StreetId {
+            junction: Cell::new(1, 0),
+            runs_up: false,
+        };
+        draft.record_power_station(houses, street, base::CellRect::new(door.x, door.y, 1, 1));
+    })
+}
+fn under_the_houses() -> Cell {
+    let lattice = Town::new().lattice;
+    let (up, across) = (lattice.streets(true), lattice.streets(false));
+    Cell::new((up.end_of(1) + 3) as i32, across.start_of(1) as i32)
+}
+fn goes_in(town: &mut Town, event: &mut crate::Event, door: Vec2) {
+    let way_in = ports::DoorIn {
+        door,
+        inward: Vec2::UP,
+        through: None,
+    };
+    town.street.tell(event, &EventWord::GoInAt(way_in));
+}
+
+#[test]
+fn stopped_on_its_way_to_the_door_it_comes_to_it_by_another() {
+    let door = under_the_houses();
+    let mut town = with_a_station(door);
+    let at = town.street.ground.tile_to_world(door);
+    let from = at + Vec2::new(160.0, 0.0);
+    town.put_her(from + Vec2::new(0.0, 60.0));
+    let mut event = town.event(&walker(|_| {}), &[from, at]);
+    goes_in(&mut town, &mut event, at);
+    let shut = door + Cell::new(2, 0);
+    (town.street.ground.today).obstruct_tiles(facts::BodyOwner::Garbage(1), &[shut], false);
+    let world = town.street.ground.tile_to_world(shut);
+    let side = town.street.ways.tile;
+    town.street.ways.shut = vec![Cell::new(
+        (world.x() / side) as i32,
+        (world.y() / side) as i32,
+    )];
+    town.steps(&mut event, 600);
+    assert_eq!(event.now().phase, EventPhase::Gone);
+}
+
+#[test]
+fn one_whose_way_ends_off_its_door_goes_in_nowhere() {
+    let door = under_the_houses();
+    let mut town = with_a_station(door);
+    let at = town.street.ground.tile_to_world(door);
+    let from = at + Vec2::new(160.0, 0.0);
+    town.put_her(from + Vec2::new(0.0, 60.0));
+    let mut event = town.event(&walker(|_| {}), &[from, from - Vec2::new(64.0, 0.0)]);
+    goes_in(&mut town, &mut event, at);
+    town.steps(&mut event, 90);
+    assert_eq!(event.now().phase, EventPhase::Leaving);
+}
+
+#[test]
+fn at_a_door_with_no_house_beside_it_it_is_gone_as_it_comes_there() {
+    // A tile in the middle of the carriageway.
+    let lattice = Town::new().lattice;
+    let (up, across) = (lattice.streets(true), lattice.streets(false));
+    let door = Cell::new((up.end_of(1) + 8) as i32, across.start_of(1) as i32 + 2);
+    let mut town = with_a_station(door);
+    let at = town.street.ground.tile_to_world(door);
+    let from = at + Vec2::new(64.0, 0.0);
+    town.put_her(from + Vec2::new(0.0, 60.0));
+    let mut event = town.event(&walker(|_| {}), &[from, at]);
+    goes_in(&mut town, &mut event, at);
+    town.steps(&mut event, 70);
+    assert_eq!(event.now().phase, EventPhase::Gone);
 }

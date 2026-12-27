@@ -58,3 +58,18 @@ fn a_bend_of_more_than_half_a_degree_is_followed_and_a_slighter_one_is_not() {
         assert_eq!(back.is_straight(&route, 2, 1.0), straight, "{aside}");
     }
 }
+
+#[test]
+fn a_place_its_route_holds_twice_turns_it_nowhere() {
+    let corner = Vec2::new(200.0, 0.0);
+    let end = Vec2::new(200.0, 900.0);
+    let once = [Vec2::ZERO, corner, end];
+    let twice = [Vec2::ZERO, corner, corner, end];
+    for on in [1.0, 40.0, 120.0] {
+        assert_eq!(
+            back().facing(&twice, 3, on),
+            back().facing(&once, 2, on),
+            "{on}"
+        );
+    }
+}

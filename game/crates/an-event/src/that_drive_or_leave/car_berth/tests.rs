@@ -73,3 +73,16 @@ fn the_way_it_lays_is_as_far_over_as_it_is() {
     assert!((first - from - berth.beside()).length() < 0.01);
     assert!(berth.beside() != Vec2::ZERO);
 }
+
+#[test]
+fn a_way_laid_the_other_way_round_lies_on_the_side_it_is_on() {
+    let mut berth = CarBerth::default();
+    berth.keep(6.0);
+    berth.faces(Vec2::RIGHT);
+    berth.drives(2000.0);
+    let mut way = DrivenWay::new(&VehicleFootprint::of("police_car"));
+    let from = Vec2::new(100.0, 100.0);
+    berth.lay(&mut way, from, -Vec2::RIGHT, 50.0);
+    let first = way.pieces().first().expect("a piece").place(0.0);
+    assert!((first - from - berth.beside()).length() < 0.01, "{first:?}");
+}

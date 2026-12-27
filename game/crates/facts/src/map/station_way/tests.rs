@@ -268,3 +268,21 @@ fn of_two_places_as_near_the_door_the_first_way_takes_the_one_that_costs_less() 
         assert_eq!(corners.last(), Some(&end), "{corners:?}");
     }
 }
+
+#[test]
+fn of_two_ways_of_one_cost_it_takes_the_one_that_steps_first_in_the_old_order() {
+    // Across one tile of road costs what thirteen rows of sidewalk each way do, so the order of the four steps decides:
+    // to the right before down, and down before to the left.
+    let lines = |road: &str, wall: &str| {
+        let mut lines = vec![road.to_owned()];
+        lines.extend(vec![wall.to_owned(); 12]);
+        lines.push("...".to_owned());
+        lines
+    };
+    let here = town(&lines(".=.", ".#."), Cell::new(2, 0));
+    let (_, corners) = first(&here, &lay(&here), Cell::new(0, 0));
+    assert_eq!(corners, [(2, 0)]);
+    let here = town(&lines(".=.", ".#."), Cell::new(0, 0));
+    let (_, corners) = first(&here, &lay(&here), Cell::new(2, 0));
+    assert_eq!(corners, [(2, 13), (0, 13), (0, 0)]);
+}
