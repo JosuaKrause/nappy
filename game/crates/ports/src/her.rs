@@ -387,6 +387,7 @@ impl HerFigure {
             (false, None) => sixteen_direction::nearest(facing),
             (false, Some(last)) => sixteen_direction::update(i64::from(last), facing),
             (true, None) => eight_direction::nearest(facing),
+            // The eight keep a way for a heading of no length, the sixteen have no such rule.
             (true, Some(last)) => eight_direction::update(i64::from(last), facing, 0.0),
         };
         way as u8

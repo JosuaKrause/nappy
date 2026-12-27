@@ -2,62 +2,82 @@
 //! crosswalks that are hers, what a source will have netted her, the mark over her head, a warning's clock. Each stands
 //! here once, since two copies that differ in a last digit would let two parts disagree about one moment.
 
-use crate::{Alert, BabyNow, ExcitementSources, HerNow, LiveEvents, SourceId};
-use base::{HerGround, Rect, Vec2};
-use facts::{CityNow, EventPlan, TrafficSignals, WorldMap};
+use crate::{
+    Alert, BabyNow, Brakes, EventNow, EventPhase, ExcitementSources, HerNow, LiveEvents, SourceId,
+    decay_taken_over,
+};
+use base::crowd_numbers::{CAR_ZEBRA_WAIT_RADIUS, junction_at};
+use base::floats::{clampf, fposmod, maxf, minf, signf};
+use base::{
+    Cell, HerGround, Rect, StreetKind, StreetLattice, Vec2, VehicleFootprint, tuning, vehicle_touch,
+};
+use facts::{BodyStance, CityNow, EventPlan, TrafficSignals, WorldMap};
 use rows::EventDef;
+use std::rc::Rc;
 
 /// The junction boxes along a street, by their number from its beginning. Replaces `src/crowd/junction_boxes.gd`:
 /// positions in px along the street, `forward` for one that goes the way they grow.
 pub mod junction_boxes {
     use base::StreetSection;
+    use facts::CrowdLanes;
 
     /// The middle of box `index`.
     pub fn center(crossing: &StreetSection, index: i32) -> f64 {
-        let _ = (crossing, index);
-        todo!()
+        crossing.middle_px(i64::from(index))
     }
 
     /// The box `along` lies in, `None` between two.
     pub fn holding(crossing: &StreetSection, along: f64) -> Option<i32> {
-        let _ = (crossing, along);
-        todo!()
+        let index = CrowdLanes::corridor_at(crossing, along);
+        (index >= 0).then_some(index as i32)
     }
 
     /// The next box whose near edge is not passed yet.
     pub fn ahead(crossing: &StreetSection, along: f64, forward: bool) -> i32 {
-        let _ = (crossing, along, forward);
-        todo!()
+        holding(crossing, along).unwrap_or_else(|| below(crossing, along) + i32::from(forward))
     }
 
     /// The next box that lies wholly past `along`, the one it stands in left out.
     pub fn past(crossing: &StreetSection, along: f64, forward: bool) -> i32 {
-        let _ = (crossing, along, forward);
-        todo!()
+        match holding(crossing, along) {
+            Some(inside) => inside + if forward { 1 } else { -1 },
+            None => ahead(crossing, along, forward),
+        }
     }
 
     /// The last box left behind.
     pub fn behind(crossing: &StreetSection, along: f64, forward: bool) -> i32 {
-        let _ = (crossing, along, forward);
-        todo!()
+        holding(crossing, along).unwrap_or_else(|| below(crossing, along) + i32::from(!forward))
     }
 
     /// Where one that goes so comes into box `index`.
     pub fn entry(crossing: &StreetSection, index: i32, forward: bool) -> f64 {
-        let _ = (crossing, index, forward);
-        todo!()
+        let index = i64::from(index);
+        if forward {
+            crossing.start_px(index)
+        } else {
+            crossing.end_px(index)
+        }
     }
 
     /// Where it leaves it.
     pub fn exit(crossing: &StreetSection, index: i32, forward: bool) -> f64 {
-        let _ = (crossing, index, forward);
-        todo!()
+        let index = i64::from(index);
+        if forward {
+            crossing.end_px(index)
+        } else {
+            crossing.start_px(index)
+        }
     }
 
     /// The last place short of box `index` that keeps its crosswalk free.
     pub fn short_of(crossing: &StreetSection, index: i32, forward: bool) -> f64 {
-        let _ = (crossing, index, forward);
-        todo!()
+        entry(crossing, index, forward) + if forward { -1.0 } else { 1.0 }
+    }
+
+    /// The box at or below `along`: the one it lies in, or the last one toward the low end.
+    fn below(crossing: &StreetSection, along: f64) -> i32 {
+        crossing.index_at_px(along) as i32
     }
 }
 
@@ -78,18 +98,22 @@ impl HerOnTheStreet {
 
     /// How far from her middle any of her can be soon, touching included.
     pub fn comes_to(&self) -> f64 {
-        todo!()
+        self.ground.reach()
+            + vehicle_touch::TOUCHES_WITHIN
+            + self.going.length() * vehicle_touch::SEES_HER_COME
     }
     /// The ground of `crossing` with what she leans over its edge, and how far short of it a vehicle stands for her.
     pub fn leans_over(&self, crossing: &HerCrossing) -> Rect {
-        let _ = crossing;
-        todo!()
+        crossing
+            .ground
+            .grow(self.ground.reach() + Self::STANDS_SHORT)
     }
     /// Whether anything of hers, where she can be soon or one of her crosswalks, is on `way`, ground that holds all a
     /// vehicle will drive over: what lets a car far from her ask nothing more.
     pub fn is_near(&self, way: Rect) -> bool {
-        let _ = way;
-        todo!()
+        let soon = Rect::at(self.ground.middle(), Vec2::ZERO).grow(self.comes_to());
+        let leans = self.crossings.iter().map(|one| self.leans_over(one));
+        leans.fold(soon, Rect::merge).intersects(way)
     }
 }
 
@@ -117,28 +141,82 @@ impl HerCrossing {
     /// Its ground with all of her on it as far along the street as she is, while she steps out: her stroller past its end is
     /// in the way of a vehicle that has only just left it.
     pub fn ground_with(&self, her: &HerGround) -> Rect {
-        let _ = her;
-        todo!()
+        if !self.steps_out {
+            return self.ground;
+        }
+        let along = if self.road_runs_up {
+            Vec2::DOWN
+        } else {
+            Vec2::RIGHT
+        };
+        let mut whole = self.ground;
+        for circle in her.circles() {
+            let middle =
+                self.nearest_to(circle.middle) * (Vec2::ONE - along) + circle.middle * along;
+            let reach = along * circle.radius();
+            whole = whole.expand(middle - reach).expand(middle + reach);
+        }
+        whole
     }
     /// The place on it nearest to `from`.
     pub fn nearest_to(&self, from: Vec2) -> Vec2 {
-        let _ = from;
-        todo!()
+        from.clamp(self.ground.position, self.ground.end())
     }
 }
 
 /// Follows her along the curbs, once a step, and says which crosswalks are hers: the one answer for the crowd's cars and
 /// the events'. `crowd` keeps it and lets it follow her in the crowd's step before the cars are told of her, so
 /// the events' cars, which step earlier, read the one of the step before. Replaces `src/world/crosswalk_wish.gd`.
+///
+/// She wants to cross a street while she is on its road at a crosswalk; standing at the curb at the end of one, on the
+/// half of the sidewalk against the road, or walking there in any direction but away from the road, for the first
+/// [`CrosswalkWish::HOLDS_SECONDS`] of every turn, so that the traffic goes on past somebody who only stands there; and
+/// walking toward a crosswalk near it. At the curb of a main road her light tells her when to walk, so standing there is
+/// no wish. Being near is not wanting.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct CrosswalkWish {
-    /// The curb she stands at, how long, and how long she has not moved: what the first seconds of a turn are counted from.
-    at_the_curb: f64,
-    still: f64,
+    /// What is known of her on the streets that run up the picture, and on those across it.
+    up: AtAStreet,
+    across: AtAStreet,
+    /// She stepped onto the crosswalk of the one direction, or the other, with the right to it, which is hers until she
+    /// is off that road.
+    kept_up: bool,
+    kept_across: bool,
     crossings: Vec<HerCrossing>,
 }
 
+/// What is known of her on the street of one direction.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct AtAStreet {
+    /// Seconds she has stood at the curb, wrapped at the two halves of a turn together.
+    stood: f64,
+    /// Which side of the road she was last at the curb on, -1 for the low side and 1 for the high one, 0 for neither.
+    curb: i8,
+    on_the_road: bool,
+    wants: bool,
+    /// Whether she is on the road at the crosswalk or walks toward it, and whether she stands level with it.
+    steps_out: bool,
+    beside: bool,
+}
+
 impl CrosswalkWish {
+    /// How long a car waits for somebody standing at the curb: long enough to see it stand and to step off.
+    const HOLDS_SECONDS: f64 = 5.0;
+    /// How long the traffic then goes on before it waits for her again: enough for the cars that queued to leave.
+    const GOES_SECONDS: f64 = 6.0;
+    /// How far past the end of the paint, along the street, the curb still belongs to the crosswalk: about her width.
+    const CURB_PAST_THE_PAINT: f64 = 12.0;
+    /// The least cosine between how she walks and the way to a place for her to be walking toward it: within 45 degrees.
+    const TOWARD: f64 = 0.7;
+    /// How far past the end of the paint the ground she comes to next is hers: a third of a second of her run.
+    const CUTS_THE_CORNER_BY: f64 = tuning::RUN_SPEED / 3.0;
+    /// How far along a street a crosswalk is looked for as ground she may get to.
+    const NEAR_HER: f64 = tuning::CAR_ZEBRA_SIGHT;
+    /// How far off a street's sidewalk she counts as coming to its crosswalks: as far as she runs while the fastest car
+    /// comes to a stand.
+    const COMES_TO_IT: f64 =
+        tuning::RUN_SPEED * (Brakes::NOTICES_WITHIN + tuning::CAR_SPEED.y() / tuning::CAR_BRAKE);
+
     /// One step of `delta` seconds. The lights say from when a crosswalk of the main road is hers.
     pub fn follow(
         &mut self,
@@ -147,23 +225,325 @@ impl CrosswalkWish {
         world: &dyn WorldMap,
         lights: &TrafficSignals,
     ) {
-        let _ = (delta, her, world, lights, self.at_the_curb, self.still);
-        todo!()
+        let Some(lattice) = world.lattice() else {
+            self.forget();
+            return;
+        };
+        Self::look(&mut self.up, true, delta, her, world, lattice);
+        Self::look(&mut self.across, false, delta, her, world, lattice);
+        self.crossings.clear();
+        let street = AStreet {
+            world,
+            lights,
+            lattice,
+            her_at: her.place,
+        };
+        self.kept_up = street.find_the_crossings(
+            true,
+            &self.up,
+            her.velocity.y(),
+            self.kept_up,
+            &mut self.crossings,
+        );
+        self.kept_across = street.find_the_crossings(
+            false,
+            &self.across,
+            her.velocity.x(),
+            self.kept_across,
+            &mut self.crossings,
+        );
     }
 
+    /// Nobody is there.
     pub fn forget(&mut self) {
         *self = Self::default();
     }
 
     /// What she is to a vehicle now.
     pub fn her_on_the_street(&self, her: &HerNow, world: &dyn WorldMap) -> HerOnTheStreet {
-        let _ = (her, world, &self.crossings);
-        todo!()
+        let road = world.road_px_at(world.world_to_tile(her.place));
+        HerOnTheStreet {
+            ground: her.ground,
+            going: her.velocity,
+            crossings: self.crossings.clone(),
+            horn_seconds: tuning::car_horn_time(road),
+        }
     }
+
+    /// Where she is on the streets of one direction, and whether she wants to cross there.
+    fn look(
+        side: &mut AtAStreet,
+        vertical: bool,
+        delta: f64,
+        her: &HerNow,
+        world: &dyn WorldMap,
+        lattice: &StreetLattice,
+    ) {
+        side.wants = false;
+        side.steps_out = false;
+        side.beside = false;
+        let street = lattice.streets(vertical);
+        let (cross, along) = across_and_along(vertical, her.place);
+        let into = street.into_px(cross);
+        let paint = if into <= street.width_px() {
+            nearest_paint(world, lattice, vertical, street.index_at_px(cross), along)
+        } else {
+            None
+        };
+        let Some(paint) = paint else {
+            side.leaves_the_curb();
+            return;
+        };
+        let to_the_paint = clampf(along, paint.x(), paint.y()) - along;
+        side.beside = to_the_paint.abs() <= Self::CURB_PAST_THE_PAINT;
+        let low = street.sidewalk_px();
+        let high = low + street.road_px();
+        if into > low && into < high {
+            side.on_the_road = true;
+            side.wants = true;
+            side.steps_out = true;
+            return;
+        }
+        let nearer: i8 = if into <= low { -1 } else { 1 };
+        // The way to the nearest of the paint, across and along the street, and how she walks, measured alike.
+        let to_the_road = if nearer < 0 { low - into } else { high - into };
+        let way = Vec2::new(to_the_road, to_the_paint);
+        let velocity = her.velocity;
+        let pace = if vertical {
+            velocity
+        } else {
+            Vec2::new(velocity.y(), velocity.x())
+        };
+        let walks = world.ground_rule().travel().length(velocity) > tuning::IDLE_SPEED_THRESHOLD;
+        let heading = pace.normalized();
+        side.steps_out = walks && heading.dot(way.normalized()) >= Self::TOWARD;
+        side.wants = side.steps_out;
+        if to_the_road.abs() > street.sidewalk_px() * 0.5 || !side.beside {
+            side.leaves_the_curb();
+            return;
+        }
+        if side.on_the_road {
+            // Off the road where she stepped onto it is a start given up, and she waits as before.
+            side.stood = if side.curb != nearer {
+                Self::HOLDS_SECONDS
+            } else {
+                0.0
+            };
+            side.on_the_road = false;
+        }
+        side.curb = nearer;
+        let leaves = walks && heading.x() * signf(to_the_road) <= -Self::TOWARD;
+        let tile = world.world_to_tile(her.place);
+        let a_light_tells_her = world.street_kind_at(vertical, tile) == StreetKind::Main;
+        side.wants =
+            side.wants || (side.stood < Self::HOLDS_SECONDS && !leaves && !a_light_tells_her);
+        side.stood = fposmod(side.stood + delta, Self::HOLDS_SECONDS + Self::GOES_SECONDS);
+    }
+}
+
+impl AtAStreet {
+    /// She is at no curb of this direction: what was counted there begins again.
+    fn leaves_the_curb(&mut self) {
+        self.stood = 0.0;
+        self.curb = 0;
+        self.on_the_road = false;
+    }
+}
+
+/// What the crosswalks near her are read from, lent for one step.
+struct AStreet<'a> {
+    world: &'a dyn WorldMap,
+    lights: &'a TrafficSignals,
+    lattice: &'a StreetLattice,
+    her_at: Vec2,
+}
+
+impl AStreet<'_> {
+    /// Adds the crosswalks near her over the streets that run up the picture (`vertical`) or across it, and answers
+    /// whether she is on that road with the right to it, `kept` from before or hers now. She `goes_along` the street at so
+    /// many px a second.
+    ///
+    /// **She has the right to a crosswalk over an ordinary street always**, a light there or not, and over the main road
+    /// from her green, never with the power out: what drives along the main road then owes her its horn alone.
+    fn find_the_crossings(
+        &self,
+        vertical: bool,
+        side: &AtAStreet,
+        goes_along: f64,
+        kept: bool,
+        found: &mut Vec<HerCrossing>,
+    ) -> bool {
+        let (world, lattice) = (self.world, self.lattice);
+        let street = lattice.streets(vertical);
+        let (cross, along) = across_and_along(vertical, self.her_at);
+        let mut index = street.index_at_px(cross);
+        let mut into = street.into_px(cross);
+        if into - street.width_px() > CrosswalkWish::COMES_TO_IT {
+            // Beside a block, and no nearer to the street on this side of it: the next one's.
+            index += 1;
+            into = cross - street.start_px(index);
+            if into < -CrosswalkWish::COMES_TO_IT {
+                return false;
+            }
+        }
+        let on_the_road =
+            into > street.sidewalk_px() && into < street.sidewalk_px() + street.road_px();
+        let low = street.start_px(index) + street.sidewalk_px();
+        let on_its_line = if vertical {
+            Vec2::new(low, along)
+        } else {
+            Vec2::new(along, low)
+        };
+        let is_main =
+            world.street_kind_at(vertical, world.world_to_tile(on_its_line)) == StreetKind::Main;
+        let crossing = lattice.cross_streets(vertical);
+        let axis = world.grid().axis(vertical);
+        let mut keeps = false;
+        for paint in paints_along(world, lattice, vertical, index, along) {
+            let gap = (clampf(along, paint.x(), paint.y()) - along).abs();
+            if gap > CrosswalkWish::NEAR_HER {
+                continue;
+            }
+            let middle = axis.index_at((paint.x() + paint.y()) * 0.5);
+            let junction = junction_at(crossing.index_at(middle), index, vertical);
+            let is_lit = self.lights.is_signalled(junction);
+            let mut hers_in = 0.0;
+            if is_main && !(on_the_road && kept) {
+                hers_in = if is_lit {
+                    self.lights.seconds_until_green(junction, !vertical)
+                } else {
+                    f64::INFINITY
+                };
+            }
+            let is_at_it = gap <= CAR_ZEBRA_WAIT_RADIUS;
+            keeps = keeps || (on_the_road && is_at_it && hers_in == 0.0);
+            // While she walks it she is waited for beside the paint too, the corner she cuts included, as far as she is
+            // and comes to next: a car's side beside her is in her way before she is level with it. On its road she is
+            // waited for as she comes to it along the street, before she is there. So is somebody who walks to the road at
+            // the paint and will leave it.
+            let mut ends = paint;
+            let steps_out = side.steps_out && is_at_it;
+            let next = along + goes_along * vehicle_touch::SEES_HER_COME;
+            let comes_to_it =
+                (clampf(next, paint.x(), paint.y()) - next).abs() <= CAR_ZEBRA_WAIT_RADIUS;
+            if (on_the_road && (is_at_it || comes_to_it)) || (steps_out && gap == 0.0) {
+                let beside = Vec2::new(
+                    paint.x() - CrosswalkWish::CUTS_THE_CORNER_BY,
+                    paint.y() + CrosswalkWish::CUTS_THE_CORNER_BY,
+                );
+                let here = clampf(along, beside.x(), beside.y());
+                let next = clampf(next, beside.x(), beside.y());
+                ends = Vec2::new(
+                    minf(paint.x(), minf(here, next)),
+                    maxf(paint.y(), maxf(here, next)),
+                );
+            }
+            // Where a light decides, it tells her when, and standing there is no wish.
+            let wants = steps_out
+                || (side.wants
+                    && side.beside
+                    && gap <= CrosswalkWish::CURB_PAST_THE_PAINT
+                    && !is_lit
+                    && !is_main);
+            let at = if vertical {
+                Vec2::new(low, ends.x())
+            } else {
+                Vec2::new(ends.x(), low)
+            };
+            let size = Vec2::new(street.road_px(), ends.y() - ends.x());
+            let size = if vertical {
+                size
+            } else {
+                Vec2::new(size.y(), size.x())
+            };
+            found.push(HerCrossing {
+                ground: Rect::at(at, size),
+                road_runs_up: vertical,
+                hers_in,
+                wants_to_cross: wants,
+                steps_out,
+            });
+        }
+        on_the_road && (kept || keeps)
+    }
+}
+
+/// A place as a street of one direction counts it: across its width, and along it.
+fn across_and_along(vertical: bool, at: Vec2) -> (f64, f64) {
+    if vertical {
+        (at.x(), at.y())
+    } else {
+        (at.y(), at.x())
+    }
+}
+
+/// The low and the high end, along the street, of the nearest crosswalk over street `index` within
+/// [`CAR_ZEBRA_WAIT_RADIUS`] of `along`; of two as near the further along.
+fn nearest_paint(
+    world: &dyn WorldMap,
+    lattice: &StreetLattice,
+    vertical: bool,
+    index: i64,
+    along: f64,
+) -> Option<Vec2> {
+    let mut best = None;
+    let mut nearest = CAR_ZEBRA_WAIT_RADIUS;
+    for ends in paints_along(world, lattice, vertical, index, along) {
+        let gap = (clampf(along, ends.x(), ends.y()) - along).abs();
+        if gap <= nearest {
+            nearest = gap;
+            best = Some(ends);
+        }
+    }
+    best
+}
+
+/// The low and the high end, along the street, of every crosswalk over street `index` within
+/// [`CrosswalkWish::NEAR_HER`] of the tile `along` is on, and of one a tile further off at the most, from the low end up.
+fn paints_along<'a>(
+    world: &'a dyn WorldMap,
+    lattice: &StreetLattice,
+    vertical: bool,
+    index: i64,
+    along: f64,
+) -> impl Iterator<Item = Vec2> + 'a {
+    let axis = world.grid().axis(vertical);
+    let street = lattice.streets(vertical);
+    let road = street.start_of(index) + street.road_start();
+    let here = axis.index_at(along);
+    let mut tile = axis.index_at(axis.start_of(here) - CrosswalkWish::NEAR_HER);
+    let last = axis.index_at(axis.start_of(here + 1) + CrosswalkWish::NEAR_HER);
+    let is_painted = move |one: i64| {
+        world.is_crossing(if vertical {
+            Cell::new(road as i32, one as i32)
+        } else {
+            Cell::new(one as i32, road as i32)
+        })
+    };
+    std::iter::from_fn(move || {
+        while tile <= last {
+            if !is_painted(tile) {
+                tile += 1;
+                continue;
+            }
+            let mut first = tile;
+            while is_painted(first - 1) {
+                first -= 1;
+            }
+            while is_painted(tile) {
+                tile += 1;
+            }
+            return Some(Vec2::new(axis.start_of(first), axis.start_of(tile)));
+        }
+        None
+    })
 }
 
 /// A source of excitement as its owner knows it: what it gives where, and later. Implemented by an event's core and by
 /// a body of the crowd, so that the sums below stand once.
+///
+/// **It is asked for no reach.** The sums ask it at every place and moment, so [`Gives::gives_at`] answers 0 where it
+/// cannot be felt, which is what the old skips by reach and by the silent distance come to.
 pub trait Gives {
     /// What it gives at `at` when it will be `after` seconds older and gone on as it goes, a second, walls counted.
     fn gives_at(&self, world: &dyn WorldMap, at: Vec2, after: f64) -> f64;
@@ -218,26 +598,76 @@ pub fn ground_round(way: &[base::Cell], world: &dyn WorldMap) -> Vec<Vec2> {
         .collect()
 }
 
+/// Slack on each reach in px, so that a rounding of a plan's own distances never leaves out one it would count.
+const PLAN_SLACK: f64 = 0.5;
+
 /// Those of `among` whose box comes within `spacing` of `ground`, or within their own field where that is wider, by
 /// their place in the list. The first look every rule takes. Replaces `src/events/model/plan_boxes.gd`; what it kept to
 /// be quick is an implementer's own matter.
 pub fn plans_near(ground: Rect, spacing: f64, among: &[&EventPlan]) -> Vec<usize> {
-    let _ = (ground, spacing, among);
-    todo!()
+    let (from, to) = (ground.position, ground.end());
+    let is_near = |plan: &EventPlan| {
+        if !plan.is_placed() {
+            return false;
+        }
+        let held = plan.bounds();
+        let reach = maxf(spacing, plan.field_reach()) + PLAN_SLACK;
+        let across = maxf(
+            maxf(held.position.x() - to.x(), from.x() - held.end().x()),
+            0.0,
+        );
+        let down = maxf(
+            maxf(held.position.y() - to.y(), from.y() - held.end().y()),
+            0.0,
+        );
+        across * across + down * down < reach * reach
+    };
+    let near = among.iter().enumerate().filter(|(_, plan)| is_near(plan));
+    near.map(|(line, _)| line).collect()
 }
 
 /// Whether a body of `row` here stands over the foot of a tree or a lamp, or in a tree's pit where it keeps off those.
 /// Replaces `src/events/model/street_rules/fixture_ground_rule.gd`, whose verdict over a plan is this one for a plan that
 /// stands still.
 pub fn stands_over_a_foot(city: CityNow<'_>, row: &EventDef, at: Vec2, facing: Vec2) -> bool {
-    let _ = (city, row, at, facing);
-    todo!()
+    if !row.has_a_body() || row.stands_in_ranks() {
+        return false;
+    }
+    let (row, stance) = stance_of(city, row, at, facing);
+    is_in_a_pit(city, &row, &stance) || city.map.fixtures().has_a_foot_under(&stance.pieces())
+}
+
+/// How `row` stands at `at`. The stance holds its row by a counted reference, so the row is copied for it.
+fn stance_of(
+    city: CityNow<'_>,
+    row: &EventDef,
+    at: Vec2,
+    facing: Vec2,
+) -> (Rc<EventDef>, BodyStance) {
+    let row = Rc::new(row.clone());
+    let stance = BodyStance::of(&city, &row, at, facing);
+    (row, stance)
+}
+
+fn is_in_a_pit(city: CityNow<'_>, row: &EventDef, stance: &BodyStance) -> bool {
+    if !row.body().keeps_off_tree_pits() {
+        return false;
+    }
+    let ground = if row.body().stands_on_its_ground() {
+        stance.parked_ground()
+    } else {
+        stance.ground_it_covers().bounds(0.0)
+    };
+    city.map.fixtures().has_a_pit_under(ground)
 }
 
 /// The pit alone, for a wall that may stand over a foot.
 pub fn stands_in_a_pit(city: CityNow<'_>, row: &EventDef, at: Vec2, facing: Vec2) -> bool {
-    let _ = (city, row, at, facing);
-    todo!()
+    if !row.has_a_body() || row.stands_in_ranks() || !row.body().keeps_off_tree_pits() {
+        return false;
+    }
+    let (row, stance) = stance_of(city, row, at, facing);
+    is_in_a_pit(city, &row, &stance)
 }
 
 /// The middle of what burns of a house front that is on fire, in px along the front from its western edge, `None` where
@@ -248,11 +678,76 @@ pub fn middle_of_the_fire(parts: &crate::FrontParts) -> Option<f64> {
     todo!()
 }
 
+/// The car that is called to a front, whose ground the road has to hold.
+const ENGINE: &str = "fire_truck";
+
+/// How much unbroken road a front's street needs on one side, but for the length of the engine, in px. The engine is
+/// created out of her sight, level with her or further up: the width of the view, what its shadow reaches past it, the
+/// road its warning wants open beyond for as far as her view can come in the badge's second, with the longest lead a run
+/// may ask to grow, and the steps it is looked for in.
+const ROOM_BUT_FOR_ITS_LENGTH: f64 =
+    835.0 + tuning::RUN_SPEED * tuning::WARNING_ALONE_MAX + tuning::CAMERA_LEAD_GROWS_ACROSS_MOST;
+
+/// Road a car drives on at `tile`: asphalt or a crosswalk, and no pedestrian street's paving.
+fn is_open_road(city: CityNow<'_>, tile: Cell) -> bool {
+    let map = city.map;
+    city.in_bounds(tile)
+        && (map.is_carriageway(tile) || map.is_crossing(tile))
+        && map.is_driveable_at(false, tile)
+}
+
+fn is_paved(city: CityNow<'_>, tile: Cell) -> bool {
+    city.in_bounds(tile) && !city.map.is_driveable_at(false, tile)
+}
+
+/// Whether the street across the screen whose road's first row is `row` meets a pedestrian street anywhere, asked of the
+/// middle of each of its blocks and boxes: a precinct paves the whole of either.
+fn meets_paving(city: CityNow<'_>, row: i32) -> bool {
+    let up = city.map.lattice().up();
+    let last = up.index_at(i64::from(city.map.size_in_tiles().x - 1));
+    (0..=last).any(|index| {
+        let tiles = [up.start_of(index) + up.road_start(), up.block_middle(index)];
+        tiles
+            .iter()
+            .any(|x| is_paved(city, Cell::new(*x as i32, row)))
+    })
+}
+
 /// Whether the road before a house front is too short for the engine that comes to it, on both sides. The stops
 /// themselves are [`crate::GroundForRows::stops_for`]. Replaces `src/events/model/roads_to_a_front.gd`.
 pub fn is_short_of_road(city: CityNow<'_>, front: base::Cell) -> bool {
-    let _ = (city, front);
-    todo!()
+    let map = city.map;
+    let across = map.lattice().across();
+    let offset = i64::from(map.corridor_offsets(front).y);
+    if offset < 0 {
+        return false;
+    }
+    let road = Cell::new(front.x, front.y + (across.road_start() - offset) as i32);
+    if !meets_paving(city, road.y) {
+        return false;
+    }
+    // The first tile of the row each way from the road tile that is no road, itself where it is none.
+    let wide = map.size_in_tiles().x;
+    let is_road = |x: i32| is_open_road(city, Cell::new(x, road.y));
+    let west = (0..=road.x).rev().find(|x| !is_road(*x)).unwrap_or(-1);
+    let east = (road.x..wide).find(|x| !is_road(*x)).unwrap_or(wide);
+    // The road each way of the road tile's middle, kept in the 32 bits of a place as the old game keeps it.
+    let left = if west == road.x {
+        Vec2::ZERO
+    } else {
+        let grid = map.grid();
+        let middle = grid.middle_of(road).x();
+        Vec2::new(
+            middle - grid.start_of(Cell::new(west + 1, road.y)).x(),
+            grid.start_of(Cell::new(east, road.y)).x() - middle,
+        )
+    };
+    let engine = VehicleFootprint::of(ENGINE);
+    let room = ROOM_BUT_FOR_ITS_LENGTH + 2.0 * engine.half_length(false);
+    if left.x() >= room || left.y() >= room {
+        return false;
+    }
+    is_paved(city, Cell::new(west, road.y)) || is_paved(city, Cell::new(east, road.y))
 }
 
 /// Whether a thing at `at` that goes along `path` keeps `reach` px clear of every door of the day. Asked of a place
@@ -317,9 +812,29 @@ pub fn all_that_lands(
     her: &HerNow,
     baby: &BabyNow,
 ) -> AllThatLands {
-    let _ = (owners, world, her, baby);
-    todo!()
+    let mut series = [0.0; AHEAD_MOMENTS];
+    for owner in owners {
+        for source in owner.sources() {
+            owner.add_what_it_will_give(source, world, her, &mut series);
+        }
+    }
+    let mut total = 0.0;
+    for moment in &mut series {
+        *moment *= baby.sensitivity;
+        total += *moment;
+    }
+    AllThatLands {
+        her: her.ground,
+        her_velocity: her.velocity,
+        decay_rate: baby.decay_rate,
+        sensitivity: baby.sensitivity,
+        total: total * AHEAD_IN_STEPS_OF,
+        decay_taken: decay_taken_over(baby, &series, AHEAD_IN_STEPS_OF),
+    }
 }
+
+/// The moments of a series, as [`ahead_steps`] counts them, for an array made where one is needed.
+const AHEAD_MOMENTS: usize = (tuning::EXPECTED_IMPACT_HORIZON / AHEAD_IN_STEPS_OF + 0.5) as usize;
 
 /// Adds what one source will give her in each moment ahead to `series`: the body of
 /// [`ExcitementSources::add_what_it_will_give`], which the owner calls for one that is not outranked.
@@ -329,8 +844,18 @@ pub fn add_what_it_will_give(
     world: &dyn WorldMap,
     series: &mut [f64],
 ) {
-    let _ = (source, her, world, series);
-    todo!()
+    if stays_as_it_is(source, her.velocity) {
+        // What it gives now, held for every moment: a named approximation, as its gain of 0 is.
+        let rate = source.gives_at(world, her.place, 0.0);
+        if rate > 0.0 {
+            series.iter_mut().for_each(|moment| *moment += rate);
+        }
+        return;
+    }
+    for (step, moment) in (1_u32..).zip(series.iter_mut()) {
+        let after = f64::from(step) * AHEAD_IN_STEPS_OF;
+        *moment += source.gives_at(world, her.place + her.velocity * after, after);
+    }
 }
 
 /// What the source will net her in the next seconds more than it gives now, if both go on as they do, with its share of
@@ -344,14 +869,47 @@ pub fn expected_impact(
     lands: Option<&AllThatLands>,
     world: &dyn WorldMap,
 ) -> f64 {
-    let _ = (source, at, lands, world);
-    todo!()
+    // What the last picture found: without one she stands, nothing goes out and nothing is damped.
+    let her_velocity = lands.map_or(Vec2::ZERO, |found| found.her_velocity);
+    let sensitivity = lands.map_or(1.0, |found| found.sensitivity);
+    let mut gross = 0.0;
+    if !stays_as_it_is(source, her_velocity) {
+        let current = source.gives_at(world, at, 0.0);
+        let mut integral = 0.0;
+        for step in 1..=ahead_steps() {
+            let after = f64::from(step) * AHEAD_IN_STEPS_OF;
+            let rate = source.gives_at(world, at + her_velocity * after, after);
+            integral += rate * AHEAD_IN_STEPS_OF;
+        }
+        let gain = integral - current * tuning::EXPECTED_IMPACT_HORIZON;
+        gross = maxf(gain * sensitivity, 0.0);
+    }
+    let mut net = 0.0;
+    if gross > 0.0 {
+        net = lands.map_or(gross, |found| {
+            net_landed(gross, found.total, found.decay_taken)
+        });
+    }
+    maxf(net, source.costs_if_it_catches(at))
+}
+
+/// How many moments ahead the series of a source is laid out over.
+fn ahead_steps() -> u32 {
+    base::floats::roundi(tuning::EXPECTED_IMPACT_HORIZON / AHEAD_IN_STEPS_OF) as u32
+}
+
+/// Whether the next seconds are not reckoned for this source: it is taken as it is now, or neither it nor she moves.
+fn stays_as_it_is(source: &dyn Gives, her_velocity: Vec2) -> bool {
+    (source.goes_at().is_zero_approx() && her_velocity.is_zero_approx())
+        || !source.is_reckoned_ahead()
 }
 
 /// A source's share of what was landed, with its share of the decay taken off. Replaces `ExcitementSource.net_landed()`.
 pub fn net_landed(landed: f64, total_landed: f64, decay: f64) -> f64 {
-    let _ = (landed, total_landed, decay);
-    todo!()
+    if total_landed <= 0.0 {
+        return 0.0;
+    }
+    maxf(0.0, landed - decay * (landed / total_landed))
 }
 
 /// The mark over her head that the events raise for the ground she stands on: only for what ends the day, and
@@ -362,31 +920,103 @@ pub fn mark_over_her(
     world: &dyn WorldMap,
     her: &HerNow,
 ) -> (Alert, Option<SourceId>) {
-    let _ = (events, world, her);
-    todo!()
+    let mut found = (Alert::None, None);
+    for &id in events.ids() {
+        let Some(event) = events.now(id) else {
+            continue;
+        };
+        let level = if event.row.drives() {
+            // A car that drives warns as a crowd car's horn does.
+            if events.closes_on(id, world, her) {
+                Alert::Soon
+            } else {
+                Alert::None
+            }
+        } else {
+            mark_of(event, her)
+        };
+        if level > found.0 {
+            found = (level, Some(SourceId::Event(id)));
+        }
+    }
+    found
+}
+
+/// How long before the radius that ends the day the mark says now, in seconds.
+const LETHAL_MARK_LEAD: f64 = 0.7;
+
+/// The mark one event that does not drive raises.
+fn mark_of(event: &EventNow, her: &HerNow) -> Alert {
+    // Only what ends the day is marked: a mark for every number about to move would be one she may ignore.
+    if event.phase == EventPhase::Gone || !event.row.ends_the_day() {
+        return Alert::None;
+    }
+    // His raised hand and the van stopping are the warning, and a barrier whose guard has left it waits for nobody.
+    if event.is.warning_by_his_hand_alone
+        || event.phase == EventPhase::BarrierAlone
+        || event.guard.is_some_and(|guard| guard.is_gone)
+    {
+        return Alert::None;
+    }
+    let core = event.row.core_within();
+    let gap = event.place.distance_to(her.place) - core;
+    // Soon is what cannot kill her yet, a telegraph running or a pursuer that has not noticed her, over its whole outer
+    // radius, which is what it promises her time to walk out of. Now is about this moment.
+    if event.is.telegraphing || event.is.waiting {
+        return if gap + core <= event.row.heard_within() {
+            Alert::Soon
+        } else {
+            Alert::None
+        };
+    }
+    let to_her = her.place - event.place;
+    if to_her.length_squared() < 1.0 {
+        return Alert::Now;
+    }
+    // Both speeds are in it: it is down as soon as she opens the gap, and up for a thing that stands as she walks into it.
+    let closing = (event.velocity - her.velocity).dot(to_her.normalized());
+    if closing > 0.0 && gap <= closing * LETHAL_MARK_LEAD {
+        Alert::Now
+    } else {
+        Alert::None
+    }
 }
 
 /// How far somebody of the crowd whose middle is `distance` from hers has to be moved to stand clear of her, in px: 0
 /// for one neither in `reach` nor `touched`. Replaces `Bump.overlap()`.
 pub fn bump_overlap(distance: f64, touched: bool, reach: f64) -> f64 {
-    let _ = (distance, touched, reach);
-    todo!()
+    // A contact begins within `reach` and lasts, once it has begun, until the two are a little further apart, so a pair
+    // just moved apart is not on the threshold of the next contact.
+    if distance >= tuning::BUMP_CLEAR_RADIUS || (distance >= reach && !touched) {
+        return 0.0;
+    }
+    tuning::BUMP_CLEAR_RADIUS - distance
 }
 
 /// The way two who stand in each other are moved apart, of length 1; `heading` decides where they stand on one place.
 /// Replaces `Bump.direction()`.
 pub fn bump_direction(away: Vec2, heading: Vec2) -> Vec2 {
-    let _ = (away, heading);
-    todo!()
+    let out = if away.length() > 0.01 {
+        away.normalized()
+    } else {
+        Vec2::RIGHT
+    };
+    if out.dot(heading).abs() <= 0.5 {
+        return out;
+    }
+    // Where straight away from her is along his way, he steps to its side: pushed down his own line he would be
+    // ploughed ahead of her and never get out of the way.
+    let side = Vec2::new(-heading.y(), heading.x());
+    if side.dot(away) >= 0.0 { side } else { -side }
 }
 
 /// The share of a burst that is left, 0 to 1, with so many seconds of it to go. Replaces `Bump.startle_left()`.
 pub fn startle_left(seconds: f64, lasts: f64) -> f64 {
-    base::floats::clampf(seconds / lasts, 0.0, 1.0)
+    clampf(seconds / lasts, 0.0, 1.0)
 }
 
 /// A tile, as the walk is measured.
-const TILE: f64 = base::tuning::TILE_SIZE as f64;
+const TILE: f64 = tuning::TILE_SIZE as f64;
 
 /// A question that had no answer, asked again only once she has gone a tile from where it was refused and a while has
 /// passed. Replaces `src/events/simulation/asked_again.gd`.

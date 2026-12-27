@@ -118,6 +118,13 @@ fn no_shade_has_no_bounds() {
 #[test]
 fn a_hole_leaves_pieces_that_have_none() {
     let left = dark(&[square(100.0, 0.0, 30.0)]).without(&[square(110.0, 10.0, 10.0)]);
+    for beside in [Vec2::new(105.0, 15.0), Vec2::new(125.0, 15.0)] {
+        let over = left
+            .0
+            .iter()
+            .filter(|piece| polygons::is_inside(beside, piece));
+        assert_eq!(over.count(), 1);
+    }
     let middle = Vec2::new(115.0, 15.0);
     for piece in &left.0 {
         assert!(!polygons::is_clockwise(piece));

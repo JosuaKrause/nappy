@@ -449,6 +449,10 @@ pub trait Turns {
     fn turn_into_an_arm(&self, asked: &TurnAsk) -> Option<TurnNow>;
     /// Where the body is after this many px of the turn, and its heading.
     fn along(&self, turn: &TurnNow, covered: f64) -> (Vec2, Vec2);
+    /// The places a vehicle longer than a road is wide ([`base::crowd_numbers::is_for`]) goes through on this turn, from
+    /// where it begins to where it ends, both included: its way is a row of short straight pieces and not a circle, so a
+    /// leg is laid through these and not through places so many px apart. Empty for any other vehicle's turn.
+    fn places_of_a_long_turn(&self, turn: &TurnNow) -> Vec<Vec2>;
 }
 
 /// A turn to lay.
@@ -519,6 +523,41 @@ pub struct Berth {
 impl Berth {
     /// The px it leaves between its side and her, where its lane has them.
     pub const KEEPS_CLEAR: f64 = 3.0;
+    /// The px between its other side and the middle of the road.
+    const OFF_THE_MIDDLE: f64 = 1.0;
+    /// The most it goes over for each px it drives, about 14 degrees: a car keeping over, not one changing lane.
+    const SLANTS: f64 = 0.25;
+    /// How much of that slant it takes on or gives up with each px.
+    const STEERS: f64 = 0.03;
+    /// From how far off what it is to keep it begins to straighten, in px across.
+    const STRAIGHTENS_WITHIN: f64 = 3.0;
+    /// How long the pieces are that the way over is laid in, in px.
+    const LAID_EVERY: f64 = 8.0;
+    /// In how many parts [`Berth::further_on`] drives from one place to the next, each no longer than a step's travel.
+    const PARTS: u32 = 2;
+    /// More places than any berth takes to come to.
+    const MOST_PLACES: usize = 16;
+
+    /// How far over it is each `every` px further on, from here until it keeps what it is to keep, that included: the
+    /// places and how many of them there are. Each is kept in 32 bits, as the old list keeps it, and nothing is made
+    /// on the heap.
+    fn further_on(&self, every: f64) -> ([f32; Self::MOST_PLACES], usize) {
+        let mut places = [0.0; Self::MOST_PLACES];
+        places[0] = self.over as f32;
+        let mut count = 1;
+        if self.over == self.keeps {
+            return (places, count);
+        }
+        let mut ahead = *self;
+        while ahead.over != ahead.keeps && count < Self::MOST_PLACES {
+            for _ in 0..Self::PARTS {
+                ahead.drives(every / f64::from(Self::PARTS));
+            }
+            places[count] = ahead.over as f32;
+            count += 1;
+        }
+        (places, count)
+    }
 
     /// It is `over` px over from one step to the next: on its lane's line again, put somewhere else, or as far over as its
     /// turn has brought it. What it is to keep from now on is told it by [`Berth::keeps`].
@@ -528,27 +567,58 @@ impl Berth {
             ..Self::default()
         }
     }
-    /// It goes `travel` px on.
+    /// It goes `travel` px on: a little further toward what it keeps, easing in and out of the slant. One that stands
+    /// never slides sideways, since the slant only counts with the way it goes.
     pub fn drives(&mut self, travel: f64) {
-        let _ = travel;
-        todo!()
+        let left = self.keeps - self.over;
+        if left.abs() < 0.05 && self.slant.abs() <= Self::STEERS {
+            self.over = self.keeps;
+            self.slant = 0.0;
+            return;
+        }
+        let wanted =
+            base::floats::clampf(left / Self::STRAIGHTENS_WITHIN, -1.0, 1.0) * Self::SLANTS;
+        self.slant = base::floats::move_toward(self.slant, wanted, Self::STEERS * travel);
+        self.over = base::floats::maxf(0.0, self.over + self.slant * travel);
     }
     /// How far over it is `travel` px further on, by the four parts the way is laid in.
     pub fn over_after(&self, travel: f64) -> f64 {
-        let _ = travel;
-        todo!()
+        if travel > 0.0 {
+            let (places, count) = self.further_on(travel / 4.0);
+            f64::from(places[(count - 1).min(4)])
+        } else {
+            f64::from(self.over as f32)
+        }
     }
     /// The way of the next `length` px from `from`, straight but for this, for a car on the right side of the road
-    /// (`side` 1) or the wrong one (-1).
+    /// (`side` 1) or the wrong one (-1): a piece for every [`Berth::LAID_EVERY`] px while it comes over, each on
+    /// whichever line of its two ends is nearer the curb. `way` is laid from where the car is, so what is in it already
+    /// says how far on this begins.
     pub fn lay(&self, way: &mut DrivenWay, from: Vec2, heading: Vec2, length: f64, side: f64) {
-        let _ = (way, from, heading, length, side);
-        todo!()
+        let (places, count) = self.further_on(Self::LAID_EVERY);
+        let toward = Self::toward_the_middle(heading) * side;
+        let mut on = 0.0;
+        let mut index = (way.length() / Self::LAID_EVERY) as usize;
+        while index + 1 < count && on <= length {
+            let part = base::floats::minf(Self::LAID_EVERY, length - on);
+            let over = base::floats::minf(f64::from(places[index]), f64::from(places[index + 1]));
+            way.goes_straight(from + heading * on + toward * over, heading, part);
+            on += Self::LAID_EVERY;
+            index += 1;
+        }
+        if on <= length {
+            let over = f64::from(places[count - 1]);
+            way.goes_straight(from + heading * on + toward * over, heading, length - on);
+        }
     }
     /// How far over from its line a vehicle that is `half_wide` px from its line to its side may be in `lane` and still be in
     /// that lane.
     pub fn spare_in(lane: &StreetLane, half_wide: f64) -> f64 {
-        let _ = (lane, half_wide);
-        todo!()
+        let band = lane.band();
+        base::floats::maxf(
+            0.0,
+            (band.y() - band.x()) * 0.5 - half_wide - Self::OFF_THE_MIDDLE,
+        )
     }
     /// Which way the middle of the road is from the lane of a car that goes `heading`: it drives on the right.
     pub fn toward_the_middle(heading: Vec2) -> Vec2 {
@@ -1230,6 +1300,9 @@ impl Turns for FakePastHer {
                 turn.exit_heading
             },
         )
+    }
+    fn places_of_a_long_turn(&self, _turn: &TurnNow) -> Vec<Vec2> {
+        Vec::new()
     }
 }
 

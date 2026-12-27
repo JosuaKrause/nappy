@@ -6,7 +6,7 @@
 //! `EventManager` gave out.
 
 use crate::WhatComesToStand;
-use base::{Cell, Color, GroundShape, Rect, ShutLanes, Vec2};
+use base::{Cell, Color, GroundShape, Rect, ShutLanes, Vec2, floats::maxf};
 use facts::{
     BodyOwner, BodyStance, CityNow, EventId, EventPlan, Gates, Moves, PlanId, PlanToday, WorldMap,
 };
@@ -139,7 +139,8 @@ pub struct GuardNow {
     pub is_chatting: bool,
     pub has_chatted: bool,
     pub is_warning: bool,
-    /// He left after her and the barrier stands alone.
+    /// He left after her and the barrier stands alone. True from when he sets off for good, while he still walks away,
+    /// since the mark over her head leaves his barrier alone from then on.
     pub is_gone: bool,
     /// Within this of her he stops her, and for how long.
     pub detain_distance: f64,
@@ -572,9 +573,29 @@ pub struct FarGuardSeen {
 
 /// The place `back` px behind the last of `trail`, along it; past its oldest place on in the same line. The old
 /// `EventTrail.place_back()`.
+///
+/// **A trail is empty only until its event's first step, and holds two places from then on.** The old one then goes
+/// straight back behind its event's heading, which this is not handed: whoever asks with an empty trail does that
+/// itself, and is answered the world's corner here.
 pub fn place_back(trail: &[Vec2], back: f64) -> Vec2 {
-    let _ = (trail, back);
-    todo!()
+    let Some((&newest, older)) = trail.split_last() else {
+        return Vec2::ZERO;
+    };
+    let mut left = maxf(back, 0.0);
+    let mut from = newest;
+    for &to in older.iter().rev() {
+        let span = from.distance_to(to);
+        if left <= span {
+            return from.lerp(to, left / span);
+        }
+        left -= span;
+        from = to;
+    }
+    match trail {
+        [oldest, next, ..] => *oldest + next.direction_to(*oldest) * left,
+        // One place has no line to go on along.
+        _ => from,
+    }
 }
 
 impl EventSeen {
