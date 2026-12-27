@@ -45,6 +45,15 @@ fn the_file_says_how_often_and_how_long() {
     assert_eq!(number(&file, "longest_picture_ms"), 70.0);
     assert_eq!(number(&file, "longest_work_ms"), 6.0);
     assert_eq!(number(&file, "work_a_picture_ms"), 4.0);
+    // The time between two pictures and the game's own for each, with its middle and its worst of a hundred: what says
+    // whether the page runs smoothly.
+    assert_eq!(number(&file, "between_pictures_ms_middle"), 20.0);
+    assert_eq!(
+        number(&file, "between_pictures_ms_worst_of_a_hundred"),
+        70.0
+    );
+    assert_eq!(number(&file, "work_ms_middle"), 2.0);
+    assert_eq!(number(&file, "work_ms_worst_of_a_hundred"), 6.0);
     assert_eq!(file.get("build").and_then(Json::as_str), Some("rc 7"));
 }
 

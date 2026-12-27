@@ -4,7 +4,7 @@
 use super::*;
 use crate::tried::{read, table};
 use paint::{Layer, Pictures, Shape};
-use ports::Dressing;
+use ports::{Crowd, Dressing};
 
 const STEP: f64 = 1.0 / 30.0;
 
@@ -47,6 +47,33 @@ fn places_of(play: &Play, list: &DrawList, begins: &str) -> Vec<Rect> {
         | Shape::Text { .. } => None,
     };
     list.drawn().iter().filter_map(on).collect()
+}
+
+/// Who is out at a dawn is drawn from that day's own stream of the run, so that no day has another's people.
+#[test]
+fn the_people_of_a_day_are_drawn_from_that_days_own_stream() {
+    let played = play("day=5");
+    // The same dawn made by hand, with the crowd handed the run's stream of day 5.
+    let config = words::run_config("day=5");
+    let text = read("facts/tests/old_game/answers/city-4242.json");
+    let mut city = City::of_a_file(&text, &config, &played.made).expect("the city is read");
+    let mut run = run_of(city.map.city_seed(), &config);
+    let mut trace = RunTrace::new();
+    let day = Day::dawn(&mut city, &mut run, &config, &played.made, None, &mut trace);
+    let mut people = People::of(&city.map, &played.made);
+    let streets = Streets {
+        city: CityNow {
+            map: &city.map,
+            today: &city.today,
+        },
+        lights: &mut city.signals,
+    };
+    let view = seen_from(day.her().camera().place());
+    let begins = (day.her().now().place, &view);
+    let mut draws = run.day_rng(5, "crowd");
+    people.begin_the_day(streets, (&day.streets, &day.spec), begins, &mut draws);
+    let bodies = |people: &People| format!("{:?}", people.crowd().bodies());
+    assert!(bodies(played.people()) == bodies(&people));
 }
 
 const WAYS: [Vec2; 4] = [Vec2::DOWN, Vec2::LEFT, Vec2::UP, Vec2::RIGHT];
