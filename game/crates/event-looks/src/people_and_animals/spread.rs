@@ -20,13 +20,13 @@ impl Look<EventSeen> for SpreadLook {
         let Some(mut stage) = Stage::new(seen, between, pictures, list) else {
             return;
         };
-        // The caret is the event's own and its slices are put in after it, so a slice level with it is drawn over it.
-        stage.caret();
         match stage.look() {
             Picture::Barricade => barricade(&mut stage),
             Picture::FallenTree => fallen_tree(&mut stage),
             _ => {}
         }
+        // Last, so that it lies over a slice level with it: the old game puts its slices ahead of the event.
+        stage.caret();
     }
 }
 

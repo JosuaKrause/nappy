@@ -2,9 +2,9 @@
 //! strips of one scene, and the slices' shadow and caret.
 
 use super::SpreadLook;
-use crate::people_and_animals::testing::{Shot, near, place, seen, size};
+use crate::people_and_animals::testing::{Every, Shot, list, near, place, seen, size};
 use base::{Rect, Vec2, palette};
-use paint::{Drawn, Pictures, Shape};
+use paint::{Drawn, Look, Pictures, Shape};
 use ports::{Caret, EventSeen};
 use rows::{event_def::Look as Picture, event_pictures};
 
@@ -124,25 +124,35 @@ fn a_fallen_tree_is_one_scene_cut_into_strips_of_a_tile_each_at_its_own_feet() {
 }
 
 #[test]
-fn a_spread_lays_its_caret_first_and_its_shadow_with_its_first_slice() {
+fn a_spread_lays_its_caret_over_the_slices_level_with_it_and_its_shadow_with_its_first_slice() {
     for id in ["barricade", "fallen_tree"] {
         let mut one = across(id);
-        one.axis = Vec2::DOWN;
+        // Across the screen, where every slice stands level with the event.
+        one.body_place = place();
         one.caret = Some(Caret {
             is_lethal: false,
             is_hollow: false,
             strength: 1.0,
         });
-        let shot = Shot::of(&SpreadLook, &one);
+        let (table, mut all) = (Every::default(), list());
+        SpreadLook.draw(&one, 1.0, &table, &mut all);
+        all.sort();
+        let lines = all.drawn();
         let is_mark =
             |line: &Drawn| matches!(line.what, Shape::Outline(_)) && line.tint != palette::SHADOW;
-        let marks = shot.lines.iter().take_while(|line| is_mark(line)).count();
-        assert!(marks > 0, "{id}: the caret comes first");
-        assert!(!shot.lines[marks..].iter().any(is_mark));
+        let is_slice =
+            |line: &Drawn| matches!(line.what, Shape::Picture { .. } | Shape::Part { .. });
+        let first_mark = lines.iter().position(is_mark).expect("a caret");
+        let last_slice = lines.iter().rposition(is_slice).expect("a slice");
+        assert!(last_slice < first_mark, "{id}: {last_slice} {first_mark}");
+
+        // Down the screen: the shadow of the whole body lies with the slice farthest from the camera.
+        one.axis = Vec2::DOWN;
+        let shot = Shot::of(&SpreadLook, &one);
         let first = shot
             .lines
             .iter()
-            .find(|line| matches!(line.what, Shape::Picture { .. } | Shape::Part { .. }))
+            .find(|line| is_slice(line))
             .expect("a slice")
             .feet;
         let shadows: Vec<&Drawn> = shot
