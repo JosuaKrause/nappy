@@ -230,3 +230,20 @@ fn where_little_ground_is_left_no_two_stand_on_each_other() {
     let made = day.after(&PHASE);
     assert_eq!(in_each_park(&day, &made), [1, 0, 0]);
 }
+
+/// What a park is spoiled with is drawn by the ground each row denies, which grows as the square of its reach.
+#[test]
+fn a_row_that_denies_twice_as_far_is_drawn_four_times_as_often_as_its_weight_says() {
+    let day = Day::new(5);
+    let pool = [day.row("busker"), day.row("homeless_yeller")];
+    let area = |row: &Rc<EventDef>| {
+        let reach = super::denial_radius(row);
+        row.drawn_as_often() * reach * reach
+    };
+    let (one, other) = (area(&pool[0]), area(&pool[1]));
+    assert!(super::denial_radius(&pool[0]) != super::denial_radius(&pool[1]));
+    let mut draws = base::Random::new(7);
+    let hits = (0..8000).filter(|_| super::pick(&pool, &mut draws).id() == "busker");
+    let share = hits.count() as f64 / 8000.0;
+    assert!((share - one / (one + other)).abs() < 0.02, "{share}");
+}

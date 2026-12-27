@@ -362,3 +362,71 @@ fn a_planned_dawn_holds_what_each_phase_had_to_do_that_day() {
         assert!(planned(&taught).events().has_a_pursuit(), "seed {seed}");
     }
 }
+
+/// The units are judged among all that dawn placed, the things in a park she used and the moments too: the draw is
+/// made after them.
+#[test]
+fn the_draw_is_judged_among_everything_the_dawn_placed() {
+    let mut day = crate::hand::Day::new(5);
+    day.used = vec![crate::hand::PARK];
+    let placed = day.lend(|given| crate::plan_the_dawn(given).events().placements().len());
+    let heard = day.makes.heard.borrow();
+    let (_, among) = heard.drawn.clone().expect("the draw was made");
+    assert_eq!(among, placed);
+}
+
+/// A mast gives way to what a scar left where it would stand: the scars stand before the masts.
+#[test]
+fn a_mast_gives_way_to_a_scar() {
+    let mut day = crate::hand::Day::new(5);
+    let at = day.middle_of(base::Cell::new(40, 16));
+    day.sites = vec![facts::MastSite {
+        id: "mast_0".to_owned(),
+        foot: at,
+    }];
+    let masts = |day: &crate::hand::Day| {
+        day.lend(|given| {
+            let made = crate::plan_the_dawn(given);
+            let plans = made.events().placements().iter();
+            plans.filter(|plan| plan.mast_id() == "mast_0").count()
+        })
+    };
+    assert_eq!(masts(&day), 1);
+    day.scars = vec![facts::Scar {
+        id: "delivery_van".to_owned(),
+        position: at,
+        since_day: 2,
+    }];
+    assert_eq!(masts(&day), 0);
+}
+
+/// The region wall's bodies hold their places before the roadblocks take theirs.
+#[test]
+fn no_roadblock_takes_a_section_the_wall_holds() {
+    let mut day = crate::hand::Day::new(13);
+    day.roadblock = Some("roadblock");
+    let street = crate::hand::segment((1, 1), true);
+    day.walk = crate::hand::walk_along(&day.map, &day.today, &[street], base::Vec2::ZERO);
+    let ground = street.tile_rect();
+    let tiles = base::CellRect::at(ground.position, base::Cell::new(3, ground.size.y));
+    day.book([crate::hand::location(
+        Some(street),
+        facts::LocationKind::Section,
+        rows::PlacementView::RouteAdjacent,
+        tiles,
+    )]);
+    day.offer(day.map.rect_tiles(tiles));
+    let roadblocks = |day: &crate::hand::Day| {
+        day.lend(crate::plan_the_dawn)
+            .events()
+            .placements()
+            .iter()
+            .filter(|plan| plan.row_id() == "roadblock")
+            .count()
+    };
+    assert_eq!(roadblocks(&day), 1);
+    let mut wall = day.plan("busker", day.middle_of(tiles.position));
+    wall.stand_in_the_wall();
+    day.standing = vec![wall];
+    assert_eq!(roadblocks(&day), 0);
+}

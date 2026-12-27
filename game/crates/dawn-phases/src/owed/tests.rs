@@ -108,3 +108,32 @@ fn the_same_seed_owes_the_same_moments_and_another_seed_others() {
             .is_empty()
     );
 }
+
+/// A row comes as often as its weight says against the others that day: over many days the first moment of each is
+/// drawn in that share.
+#[test]
+fn a_moment_is_drawn_by_its_weight() {
+    let mut day = Day::new(13);
+    let mut first = base::OrderedMap::new();
+    let mut weights = base::OrderedMap::new();
+    let days = 3000;
+    for seed in 0..days {
+        day.seed = seed;
+        let made = day.after(&MOMENTS);
+        let row = made.events().placements()[0].row();
+        let id = row.id().to_owned();
+        let count = first.get(&id).copied().unwrap_or(0);
+        first.insert(id.clone(), count + 1);
+        weights.insert(id, row.drawn_as_often());
+    }
+    let total: f64 = weights.iter().map(|(_, weight)| *weight).sum();
+    assert!(weights.len() > 2);
+    for (id, weight) in weights.iter() {
+        let share = f64::from(first[id]) / days as f64;
+        assert!(
+            (share - weight / total).abs() < 0.03,
+            "{id}: {share} against {}",
+            weight / total
+        );
+    }
+}

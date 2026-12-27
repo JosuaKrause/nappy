@@ -168,8 +168,8 @@ pub(crate) struct Judged {
 /// those plans.
 #[derive(Clone, Default)]
 pub(crate) struct Told {
-    /// The role each question of room was asked for.
-    pub roles: Vec<base::BlockerRole>,
+    /// The role and the tile of each question of room.
+    pub rooms: Vec<(base::BlockerRole, Cell)>,
     pub lines_among: Vec<Vec<String>>,
     pub offered_among: Vec<Vec<String>>,
     /// What stands, of each set of rules that keeps her walk open.
@@ -257,7 +257,7 @@ impl RoomOnTheStreet for Rules {
         tile: Cell,
         among: &[&EventPlan],
     ) -> RoomLeft {
-        self.heard.borrow_mut().told.roles.push(role);
+        self.heard.borrow_mut().told.rooms.push((role, tile));
         let is_crowded = among
             .iter()
             .any(|other| other.placed_at().distance_to(plan.placed_at()) < self.apart);
