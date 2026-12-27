@@ -77,7 +77,7 @@ pub(super) struct Siting {
 #[derive(Clone, Debug)]
 pub(super) enum ToLay {
     Listed(PlanId),
-    New(EventPlan),
+    New(Box<EventPlan>),
 }
 
 impl ToLay {
@@ -310,7 +310,7 @@ impl Siting {
                 *id
             }
             ToLay::New(plan) => {
-                let mut plan = plan.clone();
+                let mut plan = EventPlan::clone(plan);
                 plan.stand_where(&sited);
                 let id = around.on.plans.add(plan);
                 self.look.added.push(id);
