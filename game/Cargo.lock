@@ -416,6 +416,7 @@ dependencies = [
  "paint",
  "ports",
  "rows",
+ "the-game",
 ]
 
 [[package]]
@@ -591,6 +592,7 @@ dependencies = [
 name = "the-game"
 version = "0.1.0"
 dependencies = [
+ "an-event",
  "atlas-and-ground",
  "base",
  "city-dressing",

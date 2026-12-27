@@ -178,6 +178,16 @@ pub struct Streets<'a> {
     pub moves: &'a mut Moves,
 }
 
+/// What keeps a walker where he is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct KeptBy {
+    /// He is on his way into a hut, in it or on his way out.
+    pub at_a_hut: bool,
+    pub inside_a_hut: bool,
+    /// He waits at a curb for a car or for the light.
+    pub at_a_curb: bool,
+}
+
 /// One body of the crowd, from its making until the crowd lets it go.
 ///
 /// Whatever changes it makes [`CrowdBody::now`] anew before it returns.
@@ -243,6 +253,10 @@ pub trait CrowdBody: Gives {
     /// It gives a burst of excitement: a bump, a horn, a crash. One under way is begun anew.
     fn startle(&mut self, burst: Burst);
     fn is_startled(&self) -> bool;
+    /// What keeps it where it is, for whoever writes a step down; nothing for a car.
+    fn is_kept(&self) -> KeptBy {
+        KeptBy::default()
+    }
     fn sounds_its_horn_at(&mut self, her: Vec2, seconds: f64) -> bool;
     /// Another car ran into it: it stands, and its horn goes on for twice as long.
     fn be_crashed_into(&mut self);

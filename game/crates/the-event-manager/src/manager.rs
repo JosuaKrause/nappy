@@ -12,11 +12,13 @@ mod doors;
 mod living;
 mod posters;
 mod shot;
+mod solid;
 mod sources;
 mod streaming;
 mod summons;
 #[cfg(test)]
 mod tests;
+mod walk_plans;
 
 pub use around::AroundTheEvents;
 pub use blackout::Blackout;
@@ -25,6 +27,7 @@ pub use living::Living;
 pub(crate) use living::{age_when_warned, as_warned, warned_to_come};
 pub use posters::{AroundTheWalls, Pastes, PosterWalls};
 pub use streaming::StreamsBy;
+pub use walk_plans::WalkPlans;
 
 use base::Vec2;
 use base::crowd_numbers::BUMP_SHOVE_SPEED;

@@ -100,11 +100,8 @@ pub(crate) fn seal_the_streets(
 /// units she has yet to come near.
 pub struct Planned {
     pub(crate) plan: DayPlan,
-    #[expect(
-        dead_code,
-        reason = "the step with events, which is not joined yet, takes them apart"
-    )]
-    pub(crate) parts: PartsOfADay,
+    /// `None` once the live events have taken them.
+    pub(crate) parts: Option<PartsOfADay>,
 }
 
 impl Planned {
@@ -160,7 +157,10 @@ pub(crate) fn plan_the_events(
     }
     let parts = dawned.into_parts();
     let plan = before.with_the_rows(&parts.0, region);
-    Planned { plan, parts }
+    Planned {
+        plan,
+        parts: Some(parts),
+    }
 }
 
 #[cfg(test)]

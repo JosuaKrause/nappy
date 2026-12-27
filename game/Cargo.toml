@@ -17,6 +17,7 @@ facts = { path = "crates/facts" }
 ports = { path = "crates/ports" }
 paint = { path = "crates/paint" }
 # The parts, which the root alone names.
+an-event = { path = "crates/an-event" }
 atlas-and-ground = { path = "crates/atlas-and-ground" }
 city-dressing = { path = "crates/city-dressing" }
 city-making = { path = "crates/city-making" }
@@ -39,6 +40,7 @@ shell = { path = "crates/shell" }
 slide = { path = "crates/slide" }
 street-judge = { path = "crates/street-judge" }
 street-things = { path = "crates/street-things" }
+the-game = { path = "crates/the-game" }
 the-event-manager = { path = "crates/the-event-manager" }
 water-and-edge = { path = "crates/water-and-edge" }
 

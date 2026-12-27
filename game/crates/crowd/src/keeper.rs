@@ -343,6 +343,11 @@ impl Keeper {
         }
     }
 
+    /// Everybody, in the crowd's own order, for whoever writes a step down.
+    pub fn everybody(&self) -> impl Iterator<Item = &dyn CrowdBody> {
+        self.bodies.iter().map(|body| &**body)
+    }
+
     /// Which crosswalks are hers, as the crowd follows it; the events' cars read the same answer.
     pub fn crosswalk_wish(&self) -> &CrosswalkWish {
         &self.wish

@@ -4,14 +4,30 @@ use crate::dawn::{Planned, plan_the_events, seal_the_streets, shut_the_streets};
 use crate::made::FOUNTAIN;
 use crate::{City, Made};
 use atlas_and_ground::Ground;
-use base::{BlockPurpose, RunTrace, Vec2};
-use facts::{BodyOwner, DawnWishes, DayStreets, DayWalk, RunState};
+use base::{BlockPurpose, DayPhase, DayResult, RunTrace, TileType, Vec2};
+use facts::{BodyOwner, CityNow, DawnWishes, DayStreets, DayWalk, EventPlan, RunState, WalkPlace};
 use her::{Baby, Her, HerMakeup};
-use ports::{Dressing, Fronts, HerFigure, HerOrder, LessonRoutes, ParkFolk, TakesOrders};
+use ports::{Dressing, Fronts, HerFigure, HerOrder, LessonRoutes, ParkFolk, TakesOrders, Told};
 use routes::{LaidWalks, routes_for_day};
 use rows::{DaySpec, RunConfig};
 use std::rc::Rc;
 use street_things::roads_dug_up;
+
+/// How a day ended, for whoever goes on from there.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DayEnd {
+    pub result: DayResult,
+    /// What struck or caught her, as [`Told::HardFail`] names it; empty for every other end.
+    pub cause: String,
+}
+
+/// Where she stood in the step before, so that an arrival is told once.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct StoodOn {
+    a_road: bool,
+    calm_ground: bool,
+    place: WalkPlace,
+}
 
 /// What there is of a day while it is walked.
 pub struct Day {
@@ -26,15 +42,33 @@ pub struct Day {
     pub(crate) fountains: Vec<Vec2>,
     length: f64,
     seconds_left: f64,
+    phase: DayPhase,
+    end: Option<DayEnd>,
+    is_invincible: bool,
+    stood_on: StoodOn,
 }
 
 impl Day {
-    /// Dawns the run's day on `city` and puts her down where it begins, `at` for another place than her own door.
+    /// A dawn with nobody live in it: [`Day::plan`] and [`Day::lay`] one after the other.
+    pub fn dawn(
+        city: &mut City,
+        run: &mut RunState,
+        config: &RunConfig,
+        made: &Made,
+        at: Option<Vec2>,
+        trace: &mut RunTrace,
+    ) -> Self {
+        let day = Self::plan(city, run, config, made, at, trace);
+        day.lay(city, run, made, day.planned.plan.plans());
+        day
+    }
+
+    /// Plans the run's day on `city` and puts her down where it begins, `at` for another place than her own door.
     ///
     /// **The order is the old game's** (`City.start_day()`, `Today`): the ground is painted before the lesson walks are asked
-    /// for, since they are laid on it; then the routes, what shuts the streets off them, the seals, the day's events, and
-    /// last what lies on the ground, which keeps clear of all of these.
-    pub fn dawn(
+    /// for, since they are laid on it; then the routes, what shuts the streets off them, the seals and the day's events. The
+    /// live events begin next, since the units round her start are drawn then, and [`Day::lay`] keeps clear of those too.
+    pub(crate) fn plan(
         city: &mut City,
         run: &mut RunState,
         config: &RunConfig,
@@ -72,7 +106,6 @@ impl Day {
             let act = city.today.fenced_park_act();
             run.facts_mut().remember_fenced_park(park, act);
         }
-        let arcs = run.attempt_spend().block_arcs();
         let walks = LaidWalks::on(city.now());
         // A park she has settled in this act is spoiled, and no lesson leads to one.
         let lesson = walks.route_for(spec.tutorial_walk());
@@ -122,29 +155,6 @@ impl Day {
             run,
             trace,
         );
-        city.things.refresh_street_trees(&city.today);
-        city.things.record_the_monuments(&mut city.today);
-        let mut kept_free = city.houses.doorways();
-        kept_free.extend_from_slice(city.things.ground_shut_off());
-        let kept_open = city.houses.sheet_ground();
-        city.dressing.lay_the_day(
-            &mut city.today,
-            day,
-            planned.plan.plans(),
-            &kept_free,
-            &kept_open,
-        );
-        city.things
-            .lay(&city.map, city.dressing.laid(), &made.pictures);
-        // The parks' people stand last, once everything is laid on the ground. The one walk with nobody in its parks, the escape's, is
-        // not on the page.
-        let now = facts::CityNow {
-            map: &city.map,
-            today: &city.today,
-        };
-        city.park_people
-            .dress(now, arcs, planned.plan.spoiled(), &[], &made.pictures);
-        city.things.seat(&city.park_people.seats_taken());
 
         // Before a day that walks a lesson she has come down to the sidewalk and looks the way it goes.
         let mut begins = city.map.stepping_out_position();
@@ -166,6 +176,7 @@ impl Day {
         };
         let mut her = Her::new(makeup, place, facing);
         her.carry_out(&[HerOrder::ResetAt(place, facing)]);
+        let stood_on = standing_on(city.now(), &streets, place);
         Self {
             streets,
             planned,
@@ -176,12 +187,132 @@ impl Day {
             fountains,
             length,
             seconds_left: length * config.daylight(),
+            phase: DayPhase::Walking,
+            end: None,
+            is_invincible: config.is_invincible(),
+            stood_on,
         }
     }
 
-    /// The day's clock goes on. Nothing ends at dusk yet: the light stays as it is then.
+    /// What lies on the ground, which keeps clear of `plans`: everything that is planned by now, what was drawn round her
+    /// start behind the dawn's own.
+    pub(crate) fn lay(&self, city: &mut City, run: &RunState, made: &Made, plans: &[EventPlan]) {
+        let (day, planned) = (self.spec.day_number(), &self.planned);
+        let arcs = run.attempt_spend().block_arcs();
+        city.things.refresh_street_trees(&city.today);
+        city.things.record_the_monuments(&mut city.today);
+        let mut kept_free = city.houses.doorways();
+        kept_free.extend_from_slice(city.things.ground_shut_off());
+        let kept_open = city.houses.sheet_ground();
+        city.dressing
+            .lay_the_day(&mut city.today, day, plans, &kept_free, &kept_open);
+        city.things
+            .lay(&city.map, city.dressing.laid(), &made.pictures);
+        // The parks' people stand last, once everything is laid on the ground. The one walk with nobody in its parks, the escape's, is
+        // not on the page.
+        let now = facts::CityNow {
+            map: &city.map,
+            today: &city.today,
+        };
+        city.park_people
+            .dress(now, arcs, planned.plan.spoiled(), &[], &made.pictures);
+        city.things.seat(&city.park_people.seats_taken());
+    }
+
+    /// The clock of a page whose days do not end yet: the light stays as it is at dusk.
     pub(crate) fn pass(&mut self, delta: f64) {
         self.seconds_left = (self.seconds_left - delta).max(0.0);
+    }
+
+    /// The day's own part of a step: its clock, what ground she has come to, and whether she stands at her goal. Replaces
+    /// `DayController.tick()`. An invincible day's clock stands, so that its light never runs down.
+    pub(crate) fn tick(&mut self, delta: f64, city: CityNow<'_>, told: &mut Vec<Told>) {
+        if !self.is_invincible {
+            self.seconds_left -= delta;
+        }
+        if self.seconds_left <= 0.0 {
+            if !self.is_invincible {
+                self.ends(DayResult::LostTimeout, "");
+                return;
+            }
+            self.seconds_left = 0.0;
+        }
+        let at = self.her.now().place;
+        let before = std::mem::replace(&mut self.stood_on, standing_on(city, &self.streets, at));
+        let now = self.stood_on;
+        if now.a_road && !before.a_road {
+            told.push(Told::RoadEntered);
+        }
+        if now.calm_ground && !before.calm_ground {
+            told.push(Told::CalmGroundEntered);
+        }
+        if now.place != WalkPlace::None && now.place != before.place {
+            told.push(Told::TutorialPlaceEntered(now.place));
+        }
+        if self.phase == DayPhase::Returning && self.is_home(city) {
+            self.ends(DayResult::Won, "");
+        }
+    }
+
+    /// What of `told` turns the day: the baby sleeps, wakes or cries, or something struck her. Told in one part of a step,
+    /// and heard before the next one runs.
+    pub(crate) fn hear(
+        &mut self,
+        told: &[Told],
+        city: CityNow<'_>,
+        run: &mut RunState,
+        trace: &mut RunTrace,
+    ) {
+        for told in told {
+            if self.phase == DayPhase::Over {
+                return;
+            }
+            match told {
+                Told::ReturnBegan if self.phase == DayPhase::Walking => {
+                    let here = self.her.now().place;
+                    if facts::Tile::is_calm(city.tile_type_at_world(here)) {
+                        run.remember_where_she_settled(city.map.lot_holding(here), trace);
+                    }
+                    self.phase = DayPhase::Returning;
+                    if self.is_home(city) {
+                        self.ends(DayResult::Won, "");
+                    }
+                }
+                Told::BabyStateChanged(base::BabyState::Awake) => self.phase = DayPhase::Walking,
+                Told::BabyStateChanged(base::BabyState::Crying) if !self.is_invincible => {
+                    self.ends(DayResult::LostCrying, "");
+                }
+                Told::HardFail(cause) if !self.is_invincible => {
+                    self.ends(DayResult::LostHardFail, cause);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn ends(&mut self, result: DayResult, cause: &str) {
+        self.phase = DayPhase::Over;
+        self.end = Some(DayEnd {
+            result,
+            cause: cause.to_owned(),
+        });
+    }
+
+    fn is_home(&self, city: CityNow<'_>) -> bool {
+        city.tile_type_at_world(self.her.now().place) == TileType::Home
+    }
+
+    /// How the day ended, `None` while it runs.
+    pub fn end(&self) -> Option<&DayEnd> {
+        self.end.as_ref()
+    }
+
+    pub fn phase(&self) -> DayPhase {
+        self.phase
+    }
+
+    pub fn seconds_left(&self) -> f64 {
+        self.seconds_left
     }
 
     /// Nobody sets out over the ground before her door while she stands there. Held once the day's people are there, and
@@ -217,6 +348,21 @@ impl Day {
 
     pub fn her(&self) -> &Her {
         &self.her
+    }
+
+    pub fn baby(&self) -> &Baby {
+        &self.baby
+    }
+}
+
+/// What she stands on at `at`.
+fn standing_on(city: CityNow<'_>, streets: &DayStreets, at: Vec2) -> StoodOn {
+    let tile = city.map.grid().tile_at(at);
+    let place = streets.tutorial().map(|route| route.place_at(city, tile));
+    StoodOn {
+        a_road: facts::Tile::is_road(city.tile_type_at_world(at)),
+        calm_ground: city.is_calm_zone(at),
+        place: place.unwrap_or(WalkPlace::None),
     }
 }
 

@@ -691,7 +691,13 @@ fn nothing_of_yesterday_stays() {
     let made = Rc::clone(&run.made);
     let mut trace = RunTrace::new();
     let (made_of, days) = ((&run.config, &*made), (&mut run.run, &mut trace));
-    run.day = dawn(&mut run.city, &mut run.people, made_of, days, None);
+    (run.day, run.events) = dawn(
+        &mut run.city,
+        &mut run.people,
+        made_of,
+        days,
+        (None, &Plays::AsThePageShows),
+    );
     run.lands = None;
     run.seconds = 0.0;
     assert_eq!(run.city.dressing.laid(), fresh.city.dressing.laid());

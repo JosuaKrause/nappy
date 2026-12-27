@@ -21,6 +21,7 @@ rows.workspace = true
 facts.workspace = true
 ports.workspace = true
 paint.workspace = true
+an-event.workspace = true
 atlas-and-ground.workspace = true
 city-dressing.workspace = true
 city-making.workspace = true

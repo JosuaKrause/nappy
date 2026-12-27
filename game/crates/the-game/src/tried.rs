@@ -1,4 +1,5 @@
-//! What the root's suites share: the table of the pictures the bake last measured, and the files they are read from.
+//! What plays with no page in a checkout, the root's suites and the comparer's program, is handed in place of what the page
+//! loads: the table of the pictures the bake last measured, and the files it is read from.
 
 use base::Json;
 use std::collections::BTreeMap;
@@ -30,7 +31,10 @@ pub(crate) fn sheets() -> BTreeMap<String, Vec<String>> {
 
 /// The page's table over the pictures the bake last measured, each on the sheet the bake lays it on; what the bake puts
 /// together itself is all the ground's. Where on its sheet a picture lies nobody has measured, so all lie in its corner.
-pub(crate) fn table() -> String {
+///
+/// # Panics
+/// Outside a checkout, whose files it reads.
+pub fn table() -> String {
     let file = Json::parse(&read("rows/data/picture_sizes.json")).expect("the bake's own file");
     let sheets = sheets();
     let ground = sheets.keys().position(|name| name == "ground");
@@ -70,6 +74,7 @@ pub(crate) fn table() -> String {
 }
 
 /// The table without the pictures `is_gone` names.
+#[cfg(test)]
 pub(crate) fn without(is_gone: impl Fn(&str) -> bool) -> String {
     let whole = table();
     let is_picture = |line: &&str| line.split(' ').count() == 10;
