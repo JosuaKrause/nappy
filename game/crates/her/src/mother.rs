@@ -8,8 +8,8 @@ use base::her_numbers::PRAM_BODY_RADIUS;
 use base::{GroundShape, HerGround, Rect, UnshortenedGround, Vec2, rolling_wheels, tuning};
 use facts::WorldMap;
 use ports::{
-    Alert, AlertSource, BabyCue, HerFigure, HerKeys, HerNow, HerOrder, HerSeen, Slide,
-    SolidNearHer, TakesOrders,
+    Alert, AlertSource, BabyCue, HerFigure, HerKeys, HerNow, HerOrder, HerPlaced, HerSeen, Slide,
+    SolidNearHer, TakesHerPlace, TakesOrders,
 };
 
 /// How quickly a push runs out, in px a second each second: a bump moves her under 3 px.
@@ -137,20 +137,14 @@ impl Her {
         slide: &dyn Slide,
         solid: &SolidNearHer,
     ) -> HerNow {
-        self.delta = delta;
         let travel = world.ground_rule().travel();
-        let before = self.now.place;
-        self.seen.place_before = before;
+        let before = self.begin_the_step(delta);
         let (steering, top_speed) = self.steered(delta, keys, world);
-        self.now.steering = steering;
         self.now.velocity = eased(travel, self.now.velocity, steering, top_speed, delta);
         if steering != Vec2::ZERO {
             self.now.facing = turned(self.now.facing, steering.normalized(), delta);
         }
-        self.seen.way = self
-            .makeup
-            .figure
-            .way_after(Some(self.seen.way), self.now.facing);
+        self.keep_her_way();
 
         let by = self.now.velocity * delta;
         let stroller = self.stroller_off();
@@ -161,26 +155,56 @@ impl Her {
         let to = slide
             .slide(before, stroller, by, solid, world.goes_along_a_wall_from())
             .to;
-        self.now.place = to;
-        self.now.went = (to - before) / delta;
-        // A step is a move her own steering made: not a turn against a wall, and not where somebody leads her.
-        if steering != Vec2::ZERO && !is_led && !to.is_equal_approx(before) {
-            self.now.has_stepped = true;
-        }
-        self.come_through_the_doorway();
+        self.came_to(to, before, delta);
         // The push is moved apart from her velocity, so that what the baby asks of her is not answered for the crowd.
         if self.shove != Vec2::ZERO {
             let pushed = slide.push(self.now.place, stroller, self.shove * delta, solid);
             self.now.place = pushed.to;
-            self.shove = self.shove.move_toward(Vec2::ZERO, SHOVE_RUNS_OUT * delta);
+            self.run_out_the_shove(delta);
         }
+        self.end_her_own_step(delta, before, travel);
+        self.camera.follow(&self.followed(), delta);
+        self.refresh();
+        self.now.clone()
+    }
+
+    /// How every step of hers begins: where she stood is kept for the picture between the two places.
+    fn begin_the_step(&mut self, delta: f64) -> Vec2 {
+        self.delta = delta;
+        self.seen.place_before = self.now.place;
+        self.now.place
+    }
+
+    fn keep_her_way(&mut self) {
+        self.seen.way = self
+            .makeup
+            .figure
+            .way_after(Some(self.seen.way), self.now.facing);
+    }
+
+    fn came_to(&mut self, to: Vec2, before: Vec2, delta: f64) {
+        self.now.place = to;
+        self.now.went = (to - before) / delta;
+        // A step is a move her own steering made: not a turn against a wall, and not where somebody leads her.
+        if self.now.steering != Vec2::ZERO
+            && self.now.hold.led.is_none()
+            && !to.is_equal_approx(before)
+        {
+            self.now.has_stepped = true;
+        }
+        self.come_through_the_doorway();
+    }
+
+    fn run_out_the_shove(&mut self, delta: f64) {
+        self.shove = self.shove.move_toward(Vec2::ZERO, SHOVE_RUNS_OUT * delta);
+    }
+
+    /// What follows once her place of the step is there: her stride, and the clocks of the mark over her.
+    fn end_her_own_step(&mut self, delta: f64, before: Vec2, travel: &UnshortenedGround) {
         self.speed = travel.length(self.now.velocity);
         self.stride(delta, self.now.place - before, travel);
         self.seen.alert_phase = wrapf(self.seen.alert_phase + delta, 0.0, 1.0);
         self.mark.pass(delta);
-        self.camera.follow(&self.followed(), delta);
-        self.refresh();
-        self.now.clone()
     }
 
     /// The way she is steered in this step, on the screen, and the pace she is to have.
@@ -193,11 +217,13 @@ impl Her {
             way = Vec2::ZERO;
         }
         way = along_a_flight(world.slope_dir_at(self.now.place), way);
-        match hold.led {
+        let (steering, top_speed) = match hold.led {
             Some(led) => led,
             None if keys.runs => (way, tuning::RUN_SPEED),
             None => (way, tuning::WALK_SPEED),
-        }
+        };
+        self.now.steering = steering;
+        (steering, top_speed)
     }
 
     /// Her steps go by the ground her legs cover, so that they keep time at any pace, and she is drawn by the ground her
@@ -416,6 +442,33 @@ impl TakesOrders for Her {
         }
         self.refresh();
         self.now.clone()
+    }
+}
+
+impl TakesHerPlace for Her {
+    fn step_to(
+        &mut self,
+        delta: f64,
+        keys: &HerKeys,
+        world: &dyn WorldMap,
+        at: &HerPlaced,
+    ) -> HerNow {
+        let travel = world.ground_rule().travel();
+        let before = self.begin_the_step(delta);
+        self.steered(delta, keys, world);
+        (self.now.velocity, self.now.facing) = (at.velocity, at.facing);
+        self.keep_her_way();
+        self.came_to(at.place, before, delta);
+        self.run_out_the_shove(delta);
+        self.end_her_own_step(delta, before, travel);
+        self.seen.stride = at.stride;
+        self.refresh();
+        self.now.run_excess = at.run_excess;
+        self.now.clone()
+    }
+
+    fn note_the_camera_at(&mut self, place: Vec2, margin: f64) {
+        self.camera.note_at(place, margin);
     }
 }
 

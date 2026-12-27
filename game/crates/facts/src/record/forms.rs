@@ -8,15 +8,23 @@ use super::{Form, FormField, Written as W};
 pub const TODAY_MOMENTS: [&str; 3] = ["today-painted", "today-closed", "today-sealed"];
 
 /// Every form a file is written in, in the order of the chain.
-pub const RESULTS: [&Form; 9] = [
+pub const RESULTS: [&Form; 17] = [
     &CITY_FORM,
+    &TAGS_FORM,
     &TODAY_FORM,
     &LESSON_WALK_FORM,
     &ROUTES_FORM,
+    &HOUSE_DOORS_FORM,
+    &UPPER_WINDOWS_FORM,
     &REGION_PLAN_FORM,
     &FIRES_FORM,
     &CLOSURES_FORM,
+    &FALLS_FORM,
+    &FALLEN_FORM,
     &DAY_PLAN_FORM,
+    &LOCATIONS_FORM,
+    &DRAWS_FORM,
+    &DRESSING_FORM,
     &RUN_FORM,
 ];
 
@@ -184,7 +192,8 @@ pub const TODAY_FORM: Form = Form {
         field(
             "held",
             W::Pairs(&W::Street, &W::Whole),
-            "held_streets()._reasons, the mask of HeldStreets.Why",
+            "held_streets()._reasons, the mask of HeldStreets.Why; without the key of a park's fence, which is no \
+             street's (its third number 2 or 3) and under which nothing is ever found",
         ),
         field("closure_tree_pits", W::List(&W::Tile), "_closure_tree_pits"),
         field("seal_tree_pits", W::List(&W::Tile), "_seal_tree_pits"),
@@ -383,6 +392,11 @@ pub const BODY_CHANGE_FORM: Form = Form {
             W::Maybe(&W::Text),
             "the one of vehicles(), where the catalogue's row may be any of several: a car of a row of burnt-out cars; null where they are the same",
         ),
+        field(
+            "heap",
+            W::Maybe(&W::Text),
+            "the name filling_a_street() was handed where _loops_as is not the catalogue's, a fallen front's heap (WallFall.heap()); the body is then that of filling_a_street(), walked_round() and parked(); null elsewhere",
+        ),
     ],
 };
 
@@ -540,6 +554,43 @@ pub const CLOSURES_FORM: Form = Form {
     )],
 };
 
+/// One wall that can fall into a street (`rows::WallFall`).
+pub const FALL_FORM: Form = Form {
+    name: "fall",
+    old: "WallFall",
+    fields: &[
+        field("lot", W::Tiles, "lot_of_the_house()"),
+        field("side", W::Named("WallFall.Wall"), "side()"),
+        field("middle", W::Place, "middle()"),
+        field("floors", W::Whole, "floors()"),
+        field("bricks", W::Whole, "bricks()"),
+    ],
+};
+
+/// The walls that can fall today, which the seals are handed: asked of the houses that stand, and none on a day no
+/// front may fall on. Each street's walls are in the order they were added, which is part of the order they are tried
+/// in.
+pub const FALLS_FORM: Form = Form {
+    name: "falls",
+    old: "FallPlaces",
+    fields: &[field(
+        "streets",
+        W::Pairs(&W::Street, &W::List(&W::Of(&FALL_FORM))),
+        "_by_street, from CityFronts.falls()",
+    )],
+};
+
+/// The walls the seals let fall, in the order they fell, which the houses are then told.
+pub const FALLEN_FORM: Form = Form {
+    name: "fallen",
+    old: "FallPlaces",
+    fields: &[field(
+        "walls",
+        W::List(&W::Of(&FALL_FORM)),
+        "fallen(), as CityFronts.show_the_fallen() is handed it",
+    )],
+};
+
 /// A day's plan. `plans` holds the rows, then the seals, the walls' bodies and the doors' bodies.
 pub const DAY_PLAN_FORM: Form = Form {
     name: "day-plan",
@@ -562,6 +613,203 @@ pub const DAY_PLAN_FORM: Form = Form {
         field("used", W::List(&W::Tile), "calm().used()"),
         field("besides", W::Tile, "calm().besides()"),
         field("spoiled", W::List(&W::Tiles), "spoiled()"),
+    ],
+};
+
+/// The doors people go in by, which the walls and doors and the seals of a day are handed. They are the houses' to say
+/// once they stand (`base::FrontPlaces`), and are written at the moment the region's walls are planned.
+pub const HOUSE_DOORS_FORM: Form = Form {
+    name: "house-doors",
+    old: "CityFronts",
+    fields: &[field(
+        "doors",
+        W::List(&W::Place),
+        "house_doors()._feet, each the foot of its front below the door",
+    )],
+};
+
+/// The windows a dumpster's chute can hang from, which the seals of a day are handed.
+pub const UPPER_WINDOWS_FORM: Form = Form {
+    name: "upper-windows",
+    old: "CityFronts",
+    fields: &[field(
+        "windows",
+        W::List(&W::Place),
+        "upper_windows()._feet, each the foot of its front below the window",
+    )],
+};
+
+/// One place a dawn's draw may put an event on, as dawn left it (`plan::Location`).
+pub const LOCATION_FORM: Form = Form {
+    name: "location",
+    old: "Location",
+    fields: &[
+        field("kind", W::Named("Location.Kind"), "kind()"),
+        field(
+            "street",
+            W::Maybe(&W::Street),
+            "segment().key(), null off the streets",
+        ),
+        field("section", W::Whole, "_section"),
+        field("tiles", W::Tiles, "tiles()"),
+        field("whole", W::Tiles, "_whole"),
+        field("center", W::Place, "centre()"),
+        field("view", W::Named("PlacementView.View"), "view()"),
+        field("available", W::YesNo, "is_available()"),
+        field(
+            "plan",
+            W::Maybe(&W::Whole),
+            "_plan, by its place in the day-plan's plans, null where nothing is",
+        ),
+    ],
+};
+
+/// What the draw of a day's units starts from (`dawn-draws`), before a unit draws. Beside it the draw is handed the
+/// day-plan's plans and the corridor of `routes`.
+pub const LOCATIONS_FORM: Form = Form {
+    name: "locations",
+    old: "DayPlanner.Plan",
+    fields: &[
+        field("day_seed", W::Whole, "DawnContext.day_seed()"),
+        field(
+            "locations",
+            W::List(&W::Of(&LOCATION_FORM)),
+            "locations().all()",
+        ),
+        field(
+            "judged_among",
+            W::List(&W::Whole),
+            "unit_draw()._dawn, by their places in the day-plan's plans",
+        ),
+        field(
+            "rows",
+            W::List(&W::Text),
+            "the ids of unit_draw()._drawing._rows",
+        ),
+    ],
+};
+
+/// One unit of the day's locations and what its draw placed.
+pub const DRAWN_UNIT_FORM: Form = Form {
+    name: "drawn unit",
+    old: "PlacementUnit",
+    fields: &[
+        field("name", W::Text, "name()"),
+        field("kind", W::Named("PlacementGround.Kind"), "kind()"),
+        field("tiles", W::Tiles, "tiles()"),
+        field("rank", W::Whole, "_ranking()"),
+        field("view", W::Named("PlacementView.View"), "view()"),
+        field(
+            "locations",
+            W::List(&W::Whole),
+            "locations(), by their places in the file locations",
+        ),
+        field(
+            "touching",
+            W::List(&W::Whole),
+            "DayUnits.touching(), by their places in units",
+        ),
+        field("rows", W::List(&W::Of(&PLAN_FORM)), "drawn()"),
+        field(
+            "holds",
+            W::List(&W::Maybe(&W::Whole)),
+            "for each of its locations the one of rows its _plan is after the draw, null where the draw put none there",
+        ),
+    ],
+};
+
+/// The draws of a day's units, every one of them, as a walk that came near all of them at once would draw them
+/// (`dawn-draws`). A unit's rows are the same in whatever order they draw.
+pub const DRAWS_FORM: Form = Form {
+    name: "draws",
+    old: "UnitDraw",
+    fields: &[
+        field("units", W::List(&W::Of(&DRAWN_UNIT_FORM)), "DayUnits.all()"),
+        field(
+            "order",
+            W::List(&W::Whole),
+            "the places in units of the units as they drew",
+        ),
+        field(
+            "shut_by_dawn",
+            W::List(&W::Tile),
+            "DayReach.shut() before the first draw",
+        ),
+        field(
+            "shut",
+            W::List(&W::Tile),
+            "DayReach.shut() after the last draw",
+        ),
+    ],
+};
+
+/// One place a tag of the run may take.
+pub const TAG_FORM: Form = Form {
+    name: "tag",
+    old: "GraffitiPlaces",
+    fields: &[
+        field("tile", W::Tile, "_tiles"),
+        field("sign", W::Named("GraffitiLook.Sign"), "look().which_sign()"),
+        field("pair", W::Whole, "look().pair()"),
+        field("shift", W::Bits, "look().shift()"),
+    ],
+};
+
+/// The places of the run's tags, laid once when the city is stood (`city-dressing`), and the walls' cells they are
+/// chosen from, which the houses say.
+pub const TAGS_FORM: Form = Form {
+    name: "tags",
+    old: "GraffitiPlaces",
+    fields: &[
+        field("cells", W::List(&W::Tile), "PosterWalls.cells_for_tags()"),
+        field("door", W::Tile, "CityMap.home_tile()"),
+        field(
+            "places",
+            W::List(&W::Of(&TAG_FORM)),
+            "look() of each index in order",
+        ),
+    ],
+};
+
+/// One sack or heap of a day's garbage.
+pub const SACK_FORM: Form = Form {
+    name: "sack",
+    old: "GarbageSacks.Placed",
+    fields: &[
+        field("picture", W::Text, "picture()"),
+        field("at", W::Place, "at()"),
+        field("tile", W::Tile, "site().tile()"),
+        field("stops_her", W::YesNo, "stops_her()"),
+    ],
+};
+
+/// What lies on the city of a day, as it is put out once the day is planned and every unit drawn (`city-dressing`).
+/// The plans it gives way to are the day-plan's and then each unit's rows in the order the units drew.
+pub const DRESSING_FORM: Form = Form {
+    name: "dressing",
+    old: "City",
+    fields: &[
+        field(
+            "kept_free",
+            W::List(&W::Area),
+            "CityFronts.doorways() and then _ground_shut_off",
+        ),
+        field(
+            "kept_open",
+            W::List(&W::Area),
+            "CityFronts.sheet_ground() from GarbageSacks.LARGE_DAY on, empty before",
+        ),
+        field(
+            "sacks",
+            W::List(&W::Of(&SACK_FORM)),
+            "_garbage, in the order put out",
+        ),
+        field(
+            "litter",
+            W::Pairs(&W::Text, &W::Place),
+            "_decals._placed, each its picture's name and its place",
+        ),
+        field("tags_standing", W::Whole, "Graffiti.standing()"),
     ],
 };
 

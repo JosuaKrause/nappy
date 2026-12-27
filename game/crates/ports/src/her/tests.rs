@@ -138,3 +138,27 @@ fn a_way_is_kept_until_she_has_turned_well_past_its_boundary() {
 fn one_who_carries_keeps_her_way_for_no_heading_at_all() {
     assert_eq!(CARRYING.way_after(Some(6), Vec2::ZERO), 6);
 }
+
+#[test]
+fn the_fake_of_her_takes_the_place_and_the_camera_it_is_handed() {
+    let mut her = FakeHer {
+        now: HerNow::standing(Vec2::ZERO, Vec2::new(0.0, 1.0)),
+        taken: Vec::new(),
+        camera: None,
+    };
+    let at = HerPlaced {
+        place: Vec2::new(3.0, 4.0),
+        facing: Vec2::new(1.0, 0.0),
+        velocity: Vec2::new(9.0, 0.0),
+        run_excess: 0.5,
+        stride: 2.0,
+    };
+    let world = facts::map::world_map::OpenGround::new(base::GroundRule::shipped());
+    let now = her.step_to(0.1, &HerKeys::default(), &world, &at);
+    assert_eq!(
+        (now.place, now.facing, now.velocity, now.run_excess),
+        (at.place, at.facing, at.velocity, 0.5)
+    );
+    her.note_the_camera_at(Vec2::new(1.0, 2.0), 8.0);
+    assert_eq!(her.camera, Some((Vec2::new(1.0, 2.0), 8.0)));
+}
