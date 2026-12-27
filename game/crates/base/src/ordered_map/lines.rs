@@ -97,9 +97,6 @@ impl<K: Hash + Eq, V> Lines<K, V> {
         let line = self.line_of(key)?;
         let (_, value) = self.entries[line].take()?;
         self.count -= 1;
-        if self.count == 0 {
-            self.clear();
-        }
         Some(value)
     }
 

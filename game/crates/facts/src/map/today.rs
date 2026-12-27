@@ -118,9 +118,6 @@ pub struct Today {
     /// Where each type of tile lies, in the order of the rows: worked out when first asked, and dropped by whatever
     /// writes tiles. The first lists are those of the whole city, the second those of what an authored scene shows.
     tiles_by_type: [[OnceCell<Vec<Cell>>; TILE_TYPES.len()]; 2],
-    /// The ground as built, contracted, of the whole city and of what an authored scene shows: worked out and dropped as
-    /// the lists are.
-    lattice_grids: [OnceCell<Rc<ReachabilityGrid>>; 2],
     /// Tiles across and down.
     size: Cell,
     /// The streets' layout, which says what lane a tile names.
@@ -154,7 +151,6 @@ impl Today {
             day: 0,
             tiles: map.laid_tiles().to_vec(),
             tiles_by_type: Default::default(),
-            lattice_grids: Default::default(),
             size: map.size_in_tiles(),
             lattice: map.lattice().clone(),
             calm_blocks: Vec::new(),
@@ -298,7 +294,7 @@ impl Today {
                 self.fill_rect(home, TileType::Home);
             }
         }
-        self.forget_what_was_read_of_the_tiles();
+        self.forget_the_tile_lists();
         // Yesterday's closures are gone before today's are planned, so the planner sees the whole lattice.
         self.blocked.replace_closed_tiles(CellSet::new());
         self.shut_calm.clear();
@@ -383,9 +379,8 @@ impl Today {
 }
 
 impl Today {
-    fn forget_what_was_read_of_the_tiles(&mut self) {
+    fn forget_the_tile_lists(&mut self) {
         self.tiles_by_type = Default::default();
-        self.lattice_grids = Default::default();
     }
 
     fn fill_rect(&mut self, rect: CellRect, kind: TileType) {
@@ -611,11 +606,17 @@ impl<'a> CityNow<'a> {
 }
 
 impl CityNow<'_> {
-    /// The day's ground as built, contracted ([`ReachabilityGrid::build`] for [`Mover::lattice`]). It knows of nothing a
-    /// day puts down, so one is built a day and whoever floods it hands in what is shut.
+    /// The ground as built with the posts on it, contracted ([`ReachabilityGrid::build`] for [`Mover::lattice`]). It knows
+    /// of nothing a day puts down, so the map keeps it, and whoever floods it hands in what is shut.
     pub fn lattice_grid(&self) -> Rc<ReachabilityGrid> {
-        let grids = &self.today.lattice_grids[usize::from(self.map.shows_a_part())];
-        Rc::clone(grids.get_or_init(|| Rc::new(ReachabilityGrid::build(*self, None))))
+        self.map
+            .grid_of_the_lattice(|| ReachabilityGrid::build(*self, Some(Mover::lattice())))
+    }
+
+    /// The same with the posts left open ([`Mover::ground`]), which the routes grow on.
+    pub fn ground_grid(&self) -> Rc<ReachabilityGrid> {
+        self.map
+            .grid_of_the_ground(|| ReachabilityGrid::build(*self, Some(Mover::ground())))
     }
 
     /// Every tile's type as `tile_at()` answers it, a byte a tile, row by row (a tile's place is `y *

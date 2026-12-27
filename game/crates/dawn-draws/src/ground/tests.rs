@@ -433,6 +433,20 @@ fn a_question_asked_a_piece_at_a_time_takes_a_rule_a_step_and_ends_as_the_whole_
     let taken = judge.offer(city, &cafe, &place, &[&beside]);
     assert_eq!(rules.built.take().len(), 1, "the second tile alone");
     assert_ne!(tile_of(taken).expect("it is taken"), first);
+    // Where the tile it had come to is allowed, that is the one taken; and a whole question among other plans is another.
+    for (among, built) in [(vec![&beside], 0), (vec![], 1)] {
+        let free = Rules {
+            rules: 3,
+            ..Rules::default()
+        };
+        let mut judge = judge_of(&free, everywhere(&place), &asked);
+        let answer = judge.go_on_with_offer(city, &cafe, &place, &[&beside]);
+        assert!(answer.is_none());
+        free.built.take();
+        let taken = judge.offer(city, &cafe, &place, &among);
+        assert_eq!(free.built.take().len(), built);
+        assert_eq!(tile_of(taken), Some(first));
+    }
     // So does the same row standing somewhere else, and the same plan laid anew where it stood.
     let elsewhere = EventPlan::new(&cafe, Vec2::new(2500.0, 2000.0), &[]);
     let mut again = beside.clone();

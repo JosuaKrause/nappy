@@ -133,6 +133,9 @@ fn one_stands_at_a_time_and_the_phase_says_when_no_other_follows() {
             assert_eq!(made.placed().len(), standing);
             assert_eq!(made.notes().len(), notes);
         }
+        // The paths round the second were walked over ground the first shuts too.
+        let stood: Vec<Vec2> = made.placed().iter().map(|plan| plan.placed_at()).collect();
+        assert_eq!(day.makes.heard.borrow().told.paths_with, stood);
     });
 }
 

@@ -171,6 +171,9 @@ struct DerivedFromTheCity {
     park_layouts: OrderedMap<Cell, OnceCell<ParkLayout>>,
     park_furniture: OrderedMap<Cell, OnceCell<ParkFurniture>>,
     chalk_marks: OnceCell<ChalkMarks>,
+    /// The ground contracted, with the posts on it and with them left open.
+    lattice_grid: OnceCell<Rc<ReachabilityGrid>>,
+    ground_grid: OnceCell<Rc<ReachabilityGrid>>,
     /// 1 for each tile that may be walked, by row: the type of its ground lets her, and no post stands on it.
     walkable: Vec<u8>,
 }
@@ -192,6 +195,8 @@ impl CityMap {
                 park_layouts: OrderedMap::new(),
                 park_furniture: OrderedMap::new(),
                 chalk_marks: OnceCell::new(),
+                lattice_grid: OnceCell::new(),
+                ground_grid: OnceCell::new(),
                 walkable: Vec::new(),
             },
             facts,
@@ -270,6 +275,8 @@ impl CityMap {
     /// Lets go of what is read off the ground's tiles and off which streets there are.
     pub(super) fn forget_the_ground(&mut self) {
         self.derived.chalk_marks = OnceCell::new();
+        self.derived.lattice_grid = OnceCell::new();
+        self.derived.ground_grid = OnceCell::new();
         for (_, edge) in self.derived.calm_edges.iter_mut() {
             edge.take();
         }
@@ -1180,6 +1187,24 @@ impl CityMap {
     /// is today is `CityNow::tile_at()`'s.
     pub fn laid_tile(&self, tile: Cell) -> TileType {
         self.tile_shown(&self.facts.tiles, tile)
+    }
+
+    /// [`CityNow::lattice_grid`], made by `build` where nobody has asked for it since the ground was last written.
+    pub(super) fn grid_of_the_lattice(
+        &self,
+        build: impl FnOnce() -> ReachabilityGrid,
+    ) -> Rc<ReachabilityGrid> {
+        let kept = &self.derived.lattice_grid;
+        Rc::clone(kept.get_or_init(|| Rc::new(build())))
+    }
+
+    /// [`CityNow::ground_grid`], kept in the same way.
+    pub(super) fn grid_of_the_ground(
+        &self,
+        build: impl FnOnce() -> ReachabilityGrid,
+    ) -> Rc<ReachabilityGrid> {
+        let kept = &self.derived.ground_grid;
+        Rc::clone(kept.get_or_init(|| Rc::new(build())))
     }
 
     /// Every tile laid as `kind`, by row: the old `tiles_of_type()` for ground no day changes.

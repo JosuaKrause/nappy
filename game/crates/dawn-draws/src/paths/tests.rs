@@ -54,6 +54,18 @@ fn more_is_shut_on_a_value_of_its_own_and_as_if_it_had_stood_from_the_first() {
     assert_eq!(reached(city, same.as_ref()), reached(city, &one));
 }
 
+/// A body at the map's edge shuts tiles past it too, and each tile is shut that is on the list and no other.
+#[test]
+fn a_tile_is_shut_where_the_list_of_what_is_shut_has_it_past_the_edge_too() {
+    let draft = walled();
+    let city = draft.so_far();
+    let paths = Paths::of(city, &[&body(city, Cell::ZERO), &body(city, GAP)]);
+    assert!(paths.shut().iter().any(|tile| !city.in_bounds(*tile)));
+    for tile in CellRect::new(-4, -4, 24, 24).cells() {
+        assert_eq!(paths.is_shut(tile), paths.shut().has(&tile), "{tile:?}");
+    }
+}
+
 #[test]
 fn closed_streets_and_soft_seals_are_shut_with_no_plan_at_all() {
     let draft = walled();

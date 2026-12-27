@@ -273,6 +273,7 @@ fn a_flood_taken_a_step_at_a_time_holds_what_a_whole_one_does() {
     assert!(steps > 1);
     flood.advance(&grid);
     assert_eq!(flood.head, keys, "nothing on a flood that is done");
+    assert_eq!(flood.reached().size(), keys as i64);
     assert_eq!(flood.reached(), &grid.flood(&[from], &shut));
 }
 
@@ -303,4 +304,36 @@ fn the_posts_of_a_precinct_are_ground_to_who_asks_for_the_ground_alone() {
         ReachabilityGrid::NONE
     );
     assert!(ReachabilityGrid::build(now, Some(Mover::ground())).node_at(post) >= 0);
+    assert_eq!(now.lattice_grid().node_at(post), ReachabilityGrid::NONE);
+    assert!(now.ground_grid().node_at(post) >= 0);
+}
+
+/// The city keeps the two grids of its ground for whoever asks again, and lets go of them once a tile is written; a map
+/// that shows a part of the city keeps its own.
+#[test]
+fn a_grid_of_the_ground_is_kept_until_the_ground_is_written() {
+    let mut draft = streets(&game_lattice());
+    let street = Cell::new(1, 1) + game_lattice().box_rect(Cell::new(2, 2)).position;
+    let kept = [draft.so_far().lattice_grid(), draft.so_far().ground_grid()];
+    assert!(Rc::ptr_eq(&kept[0], &draft.so_far().lattice_grid()));
+    assert!(Rc::ptr_eq(&kept[1], &draft.so_far().ground_grid()));
+    assert!(kept.iter().all(|grid| grid.node_at(street) >= 0));
+    draft.set_tile(street, TileType::Building);
+    let now = [draft.so_far().lattice_grid(), draft.so_far().ground_grid()];
+    assert!(now.iter().all(|grid| grid.node_at(street) < 0));
+    draft.lay_a_scene(crate::AuthoredScene {
+        window: CellRect::at(Cell::new(60, 60), Cell::new(20, 20)),
+        has_exterior: true,
+        ..crate::AuthoredScene::default()
+    });
+    let map = draft.finish();
+    let (whole, today) = (map.whole_city(), Today::new(&map));
+    // Past a scene's window all is an alley.
+    let asks = [(&map, true), (&whole, false)];
+    for (map, is_ground) in asks.into_iter().chain(asks) {
+        let shown = CityNow { map, today: &today };
+        let built = ReachabilityGrid::build(shown, None);
+        assert_eq!(shown.lattice_grid().node_at(street), built.node_at(street));
+        assert_eq!(built.node_at(street) >= 0, is_ground);
+    }
 }

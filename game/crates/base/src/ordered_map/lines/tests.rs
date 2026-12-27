@@ -44,6 +44,20 @@ fn it_answers_as_a_list_that_closes_up_after_each_key_taken_out() {
     }
 }
 
+#[test]
+fn a_walk_says_how_many_are_still_to_come() {
+    let mut lines: Lines<i64, ()> = Lines::new();
+    (0..5).for_each(|key| {
+        lines.insert(key, ());
+    });
+    lines.erase(&1);
+    let mut walk = lines.iter();
+    for left in [4, 3, 2, 1, 0] {
+        assert_eq!(walk.len(), left);
+        walk.next();
+    }
+}
+
 /// One that is taken out and put in again without end, among many that stay, does not make the list longer and longer.
 #[test]
 fn the_empty_lines_go() {
