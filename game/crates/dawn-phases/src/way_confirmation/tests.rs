@@ -8,10 +8,10 @@ use facts::{
     Today,
 };
 use ports::{
-    AroundHer, ConfirmsAWay, DawnsDraw, DaysPlans, DrawnStreet, FakeCity, FakeClock, FakeDawn,
-    FakeEvents, FakeFronts, FakeLegs, FakePlaces, FakePlans, FakeReach, FakeStreet, FakeUnit,
-    FakeWays, GroundAndPlans, HerNow, LocationId, PlaceBook, Readiness, SeenGround, Told, UnitId,
-    WarningBoard,
+    AroundHer, ConfirmsAWay, DawnsDraw, DaysPlans, DrawnStreet, FakeCity, FakeClock, FakeCrowd,
+    FakeDawn, FakeEvents, FakeFronts, FakeLegs, FakePlaces, FakePlans, FakeReach, FakeStreet,
+    FakeUnit, FakeWays, GroundAndPlans, HerNow, LocationId, PlaceBook, Readiness, SeenGround, Told,
+    UnitId, WarningBoard,
 };
 use rows::{EventCatalogue, PictureSizes, PlacementView};
 use std::rc::Rc;
@@ -30,6 +30,7 @@ struct World {
     fires: FireStreets,
     run: RunState,
     view: SeenGround,
+    crowd: FakeCrowd,
     ways: FakeWays,
     street: FakeStreet,
     legs: FakeLegs,
@@ -105,6 +106,7 @@ impl World {
             routes: RouteTree::grown(grown, grid, corridor, &map),
             fires: FireStreets::default(),
             run: RunState::new(),
+            crowd: FakeCrowd::default(),
             view: SeenGround {
                 picture: Rect::at(her, Vec2::new(1.0, 1.0)),
                 margin: 0.0,
@@ -145,6 +147,7 @@ impl World {
             fires: &self.fires,
             run: &mut self.run,
             view: &self.view,
+            passers_by: &self.crowd,
             ways: &self.ways,
             starts: &self.ways,
             ground: &self.street,
@@ -294,6 +297,9 @@ impl DawnsDraw for Endless {
     }
     fn distance_from(&self, _: UnitId, _: Vec2) -> f64 {
         0.0
+    }
+    fn rows_worked_out(&self, _: UnitId) -> Vec<&facts::EventPlan> {
+        Vec::new()
     }
     fn draw_ahead(&self) -> f64 {
         0.0
