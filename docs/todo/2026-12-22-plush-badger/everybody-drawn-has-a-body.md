@@ -7,7 +7,7 @@
 Everybody else outside the parks has one: whoever walks in the events is bumped into through `Bump` and `EventBump`, and whoever stands is solid with its row (the record plush-badger has the list).
 
 **What may not change:**
-- A park stays easy to walk and to settle in: from every way in she reaches the calm ground, and no person and bench together, nor with the park's other things that have a body, shut a way or hold her in a corner. A park's tree stops her at its trunk already (the record striped-kestrel). A place is checked before it is accepted, never thinned out afterwards.
+- A park stays easy to walk and to settle in: from every way in she reaches the calm ground, and no person and bench together, nor with the park's other things that have a body, shut a way or hold her in a corner. A park's tree stops her at its trunk (the record striped-kestrel) until the entry gray-finch takes that body out (inbox #2979 in lilac-penguin). A place is checked before it is accepted, never thinned out afterwards.
 - Day 12's people who are walked out of the swing's park, and the swing itself, can be passed and reached.
 - Nobody is stood on top of her when a day begins.
 

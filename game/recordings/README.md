@@ -15,6 +15,14 @@ classes, and change nothing of it.
   ([rows/README.md](rows/README.md)).
 - **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
   ([facts/README.md](facts/README.md)).
+- **`crowd/`** walks the walkers of a day's crowd and writes each down after every step: his place, his lane, his pace,
+  the state of his draws and what his picture has of him; with it what they are given by others, the cars' gaps, the
+  figures and the bodies of the day. `crowd/ask.sh --help` says how it is run, and the heads of `crowd/walks.gd` and of
+  `crates/crowd/src/walkers/body/tests/old_game.rs` what is asked. Its cities are those of `facts/`.
+  `crowd/day.sh` asks the whole crowd: a day of it as it is made, and her walk through it with the opening shot
+  (`crowd/day.gd`, `crowd/her.gd`).
+- **`steps/`** says what both games write of each step of a walked day and how two such walks are compared, and has the
+  script by which the old game writes one ([steps/README.md](steps/README.md)).
 - **`her/`** walks her with held keys. `walks.gd` goes through city 4242: past houses, into corners, between two parked
   cars, into a park, running until the baby's meter is full. `made.gd` goes past things put up for it: a fence of poles, a
   trunk, cars at an angle, a fountain, an inner corner, a gap, and through a shove, a hold, her door and a hut. The answers
@@ -43,7 +51,6 @@ classes, and change nothing of it.
   that bake traces itself. `bake/ask.sh --help` says how it is run; the answers stand in
   `tools/bake-without-godot/tests/fixtures/`, the pictures as PNGs in `composed/`, the outlines in
   `made_outlines.txt`.
-
 - **`dawn/record.sh`** (with `record.gd`, `played_run.gd`, `dawn_file.gd` and `row_form.gd`) makes runs in the old game
   as `main` makes them and writes what each dawn gives, a file a result, in the forms of `facts/src/record/`:
   `<result>-<seed>.json` for what a run has once (the city, by `facts/city_file.gd`, and the places of its tags) and

@@ -155,11 +155,65 @@ pub trait TakesOrders {
     fn carry_out(&mut self, orders: &[HerOrder]) -> HerNow;
 }
 
+/// Her as a recorded walk had her right after her own step, handed in in place of what her keys' walk and her slide would
+/// come to.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HerPlaced {
+    pub place: Vec2,
+    pub facing: Vec2,
+    pub velocity: Vec2,
+    /// [`HerNow::run_excess`].
+    pub run_excess: f64,
+    /// [`HerSeen::stride`].
+    pub stride: f64,
+}
+
+/// Puts her and her camera where a recorded walk had them, so that all else of a step can be held to the old game although
+/// her own slide may end a last digit elsewhere. Implemented by `her`. The root asks it in place of her step at
+/// [`crate::StepPart::Her`] and of the camera's note at [`crate::StepPart::CameraPlace`] when it plays a recording, and
+/// hands her keys on as ever.
+///
+/// **Everything else of her step runs as in her own**: the hold, what is left of a shove and the mark over her run down.
+/// What hangs on where she came from is worked out from where she stood, and a push under way counts into it, since a
+/// recording has her place after the push.
+pub trait TakesHerPlace {
+    /// Her step of `delta` seconds with `keys` held, ending as `at` says.
+    fn step_to(
+        &mut self,
+        delta: f64,
+        keys: &HerKeys,
+        world: &dyn WorldMap,
+        at: &HerPlaced,
+    ) -> HerNow;
+    /// The camera looks from `place`, and the drawn one can stand `margin` off it: in place of following her and of
+    /// reckoning the margin.
+    fn note_the_camera_at(&mut self, place: Vec2, margin: f64);
+}
+
 /// She as she is given, moved by the orders that move her at once; every order is written down.
 #[derive(Clone, Debug)]
 pub struct FakeHer {
     pub now: HerNow,
     pub taken: Vec<HerOrder>,
+    /// What the camera was last put at, `None` while nobody did.
+    pub camera: Option<(Vec2, f64)>,
+}
+
+impl TakesHerPlace for FakeHer {
+    fn step_to(
+        &mut self,
+        _delta: f64,
+        _keys: &HerKeys,
+        _world: &dyn WorldMap,
+        at: &HerPlaced,
+    ) -> HerNow {
+        (self.now.place, self.now.facing) = (at.place, at.facing);
+        (self.now.velocity, self.now.run_excess) = (at.velocity, at.run_excess);
+        self.now.clone()
+    }
+    fn note_the_camera_at(&mut self, place: Vec2, margin: f64) {
+        self.camera = Some((place, margin));
+    }
 }
 
 impl TakesOrders for FakeHer {

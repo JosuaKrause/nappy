@@ -410,7 +410,7 @@ impl CarsMakeWay for Keeper {
             body.leave_if_unseen(&mut s);
         }
     }
-    fn hold_new_cars(&mut self, around: &mut AroundTheCrowd<'_>, on: Option<Vec<Rect>>) {
+    fn hold_new_cars(&mut self, around: &mut AroundTheCrowd<'_>, on: Option<HeldGround>) {
         self.traffic.hold_entries(on);
     }
     fn let_cars_in(&mut self) {
