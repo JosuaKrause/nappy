@@ -11,11 +11,12 @@
 
 use crate::below::*;
 use crate::{CityNow, Mover, WorldMap};
-use std::cmp::Reverse;
-use std::collections::{BTreeMap, BinaryHeap};
+use std::collections::BTreeMap;
 
 /// What a carriageway tile costs to walk, against one for any other walkable tile.
 const ROAD_COST: i32 = 27;
+/// How many lists hold the tiles a flood has still to take up: one for each cost ahead, and that of the one taken.
+const RING: usize = ROAD_COST as usize + 1;
 /// The most tiles one asking may take off its queue, so that ground with no way out never costs a step more than this.
 /// A longer way round is missed.
 const REPLAN_EXPANSIONS: u32 = 600;
@@ -72,15 +73,26 @@ impl StationWay {
     fn flood(&self, city: CityNow<'_>, sources: impl IntoIterator<Item = Cell>) -> Vec<i32> {
         let size = city.size_in_tiles();
         let mut field = vec![UNREACHED; (size.x * size.y).max(0) as usize];
-        let mut open = BinaryHeap::new();
+        // The tiles still to be taken up, by how far they are: no step costs more than a tile of the carriageway, so all of
+        // them lie within that of the one that is taken. How far a tile is does not hang on the order within one list.
+        let mut ring: Vec<Vec<usize>> = vec![Vec::new(); RING];
+        let mut waiting = 0;
         for tile in sources {
             if city.in_bounds(tile) && city.passable(tile, self.mover) {
                 let at = self.index(tile);
                 field[at] = 0;
-                open.push(Reverse((0, at)));
+                ring[0].push(at);
+                waiting += 1;
             }
         }
-        while let Some(Reverse((far, at))) = open.pop() {
+        let mut far = 0;
+        while waiting > 0 {
+            let list = far as usize % RING;
+            let Some(at) = ring[list].pop() else {
+                far += 1;
+                continue;
+            };
+            waiting -= 1;
             if far != field[at] {
                 continue;
             }
@@ -90,11 +102,16 @@ impl StationWay {
                     continue;
                 }
                 let index = self.index(next);
-                let through = far + cost_of(city, next);
                 let known = field[index];
+                // Nothing is nearer by a way taken up later.
+                if known != UNREACHED && known <= far {
+                    continue;
+                }
+                let through = far + cost_of(city, next);
                 if (known == UNREACHED || through < known) && city.passable(next, self.mover) {
                     field[index] = through;
-                    open.push(Reverse((through, index)));
+                    ring[through as usize % RING].push(index);
+                    waiting += 1;
                 }
             }
         }
