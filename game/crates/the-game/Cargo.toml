@@ -27,17 +27,23 @@ city-making.workspace = true
 closures-and-regions.workspace = true
 controls.workspace = true
 crowd.workspace = true
+dawn-draws.workspace = true
+dawn-phases.workspace = true
 figures.workspace = true
 finding-the-way.workspace = true
 her.workspace = true
 houses.workspace = true
 painter.workspace = true
 park-people.workspace = true
+picture-tables.workspace = true
 routes.workspace = true
+seals.workspace = true
 shadows.workspace = true
 shell.workspace = true
 slide.workspace = true
+street-judge.workspace = true
 street-things.workspace = true
+the-event-manager.workspace = true
 water-and-edge.workspace = true
 
 [lints]

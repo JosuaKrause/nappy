@@ -1,20 +1,22 @@
 //! A day in the city: its ground, its routes, and she with the baby in it.
 
+use crate::dawn::{Planned, plan_the_events, seal_the_streets, shut_the_streets};
 use crate::made::FOUNTAIN;
 use crate::{City, Made};
 use atlas_and_ground::Ground;
 use base::{BlockPurpose, RunTrace, Vec2};
-use facts::{
-    BodyOwner, DawnWishes, DayStreets, DayWalk, FallPlaces, FireStreets, RegionPlan, RunState,
-};
+use facts::{BodyOwner, DawnWishes, DayStreets, DayWalk, RunState};
 use her::{Baby, Her, HerMakeup};
 use ports::{Dressing, Fronts, HerFigure, HerOrder, LessonRoutes, ParkFolk, TakesOrders};
 use routes::{LaidWalks, routes_for_day};
 use rows::{DaySpec, RunConfig};
+use std::rc::Rc;
+use street_things::roads_dug_up;
 
 /// What there is of a day while it is walked.
 pub struct Day {
     pub(crate) streets: DayStreets,
+    pub(crate) planned: Planned,
     pub(crate) her: Her,
     pub(crate) baby: Baby,
     pub(crate) spec: DaySpec,
@@ -30,8 +32,8 @@ impl Day {
     /// Dawns the run's day on `city` and puts her down where it begins, `at` for another place than her own door.
     ///
     /// **The order is the old game's** (`City.start_day()`, `Today`): the ground is painted before the lesson walks are asked
-    /// for, since they are laid on it, and what lies on it comes after the routes. No street is closed, walled or sealed and
-    /// no event stands yet: those planners come with step 3.
+    /// for, since they are laid on it; then the routes, what shuts the streets off them, the seals, the day's events, and
+    /// last what lies on the ground, which keeps clear of all of these.
     pub fn dawn(
         city: &mut City,
         run: &mut RunState,
@@ -53,6 +55,7 @@ impl Day {
         };
         let arcs = run.attempt_spend().block_arcs();
         city.today.repaint(&city.map, arcs, &wishes, trace);
+        let fenced = city.today.fenced_park_block();
         city.ground = Ground::new(city.now());
         city.houses.begin_the_day(&city.map, run, day);
         let now = facts::CityNow {
@@ -64,47 +67,83 @@ impl Day {
 
         let length = config.day_length_for(day);
         let spec = DaySpec::for_day(day, length);
+        if let Some(park) = fenced.filter(|_| spec.shuts_the_spent_calm()) {
+            // Or the next dawn fences another.
+            let act = city.today.fenced_park_act();
+            run.facts_mut().remember_fenced_park(park, act);
+        }
+        let arcs = run.attempt_spend().block_arcs();
         let walks = LaidWalks::on(city.now());
         // A park she has settled in this act is spoiled, and no lesson leads to one.
         let lesson = walks.route_for(spec.tutorial_walk());
         let lesson = lesson.filter(|walk| !walk.has_its_park_among(&wishes.spent_calm));
         let tree = routes_for_day(city.now(), day, lesson);
+        let (rows, lesson) = (Rc::clone(&city.rows), lesson.cloned());
+        let shut = shut_the_streets(
+            (&city.map, &mut city.today),
+            (&rows, &spec),
+            &tree,
+            &city.houses,
+            run,
+            trace,
+        );
+        let dug_up = roads_dug_up(&city.map, &shut.closures, &city.houses);
+        let lights_down = shut.region.lights_taken_down().to_vec();
         let streets = DayStreets::new(
             city.now(),
             DayWalk::Routes(Box::new(tree)),
-            lesson.cloned(),
-            RegionPlan::new(),
-            Vec::new(),
-            FireStreets::default(),
+            lesson,
+            shut.region,
+            shut.closures,
+            shut.fires,
         );
-        city.today.set_closure_tree_pits(&[]);
-        city.today.close_streets(&city.map, &[], &[]);
+        let closures = streets.closures();
+        city.today.close_streets(&city.map, closures, &dug_up);
+        city.things
+            .close_streets(&city.map, closures, &dug_up, &lights_down, &made.pictures);
         city.dressing.begin_the_day(&mut city.today);
         city.today.clear_day_obstructions();
-        city.today.clear_day_holds();
         city.today.clear_day_soft_seals();
-        city.today.set_seal_tree_pits(&[]);
-        city.things
-            .close_streets(&city.map, &[], &[], &[], &made.pictures);
+        let (sealed, falls) = seal_the_streets(
+            (&city.map, &mut city.today),
+            (&rows, &spec),
+            &streets,
+            &city.houses,
+            run,
+            trace,
+        );
+        city.show_the_fallen(&falls, run, trace);
+        let planned = plan_the_events(
+            city.now(),
+            (&rows, &spec),
+            &streets,
+            sealed,
+            (&city.dressing, &made.sizes),
+            run,
+            trace,
+        );
         city.things.refresh_street_trees(&city.today);
         city.things.record_the_monuments(&mut city.today);
-        let kept_free = city.houses.doorways();
+        let mut kept_free = city.houses.doorways();
+        kept_free.extend_from_slice(city.things.ground_shut_off());
         let kept_open = city.houses.sheet_ground();
-        city.dressing
-            .lay_the_day(&mut city.today, day, &[], &kept_free, &kept_open);
+        city.dressing.lay_the_day(
+            &mut city.today,
+            day,
+            planned.plan.plans(),
+            &kept_free,
+            &kept_open,
+        );
         city.things
             .lay(&city.map, city.dressing.laid(), &made.pictures);
-        // The seals are who asks the houses which walls can fall and lets some of them fall. They come with step 3, so none does.
-        let falls = FallPlaces::default();
-        city.show_the_fallen(&falls, run, trace);
-        // The parks' people stand last, once everything is laid on the ground. No event is planned yet, so no park is
-        // spoiled and none keeps ground for the dawn's animals. The one walk with nobody in its parks, the escape's, is
+        // The parks' people stand last, once everything is laid on the ground. The one walk with nobody in its parks, the escape's, is
         // not on the page.
         let now = facts::CityNow {
             map: &city.map,
             today: &city.today,
         };
-        city.park_people.dress(now, arcs, &[], &[], &made.pictures);
+        city.park_people
+            .dress(now, arcs, planned.plan.spoiled(), &[], &made.pictures);
         city.things.seat(&city.park_people.seats_taken());
 
         // Before a day that walks a lesson she has come down to the sidewalk and looks the way it goes.
@@ -129,6 +168,7 @@ impl Day {
         her.carry_out(&[HerOrder::ResetAt(place, facing)]);
         Self {
             streets,
+            planned,
             her,
             baby: Baby::new(0.0, false),
             spec,
@@ -168,6 +208,11 @@ impl Day {
     /// How much of the day is left, 1 to 0.
     pub fn left(&self) -> f64 {
         self.seconds_left / self.length
+    }
+
+    /// What the dawn stood in the streets. Nothing of it is drawn or steps yet.
+    pub fn planned(&self) -> &Planned {
+        &self.planned
     }
 
     pub fn her(&self) -> &Her {

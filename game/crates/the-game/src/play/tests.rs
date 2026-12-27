@@ -420,6 +420,12 @@ fn the_traffic_lights_change() {
 /// baby that cries is quiet again at once while no part ends the day for it. What was told in a step is let go of.
 #[test]
 fn she_hears_of_the_baby_and_no_cry_lasts() {
+    // Asleep it is so for her too. A day of its own: after a run past the cars the next step may wake it.
+    let mut quiet = play("");
+    quiet.day.baby.fall_asleep(&mut Vec::new());
+    walk(&mut quiet, Vec2::ZERO, 1);
+    assert!(!quiet.day.her.now().baby_is_awake);
+    assert_eq!(quiet.day.her.seen().cue, ports::BabyCue::Asleep);
     let mut play = play("");
     let (mut cues, mut most) = (Vec::new(), 0.0_f64);
     for step in 0..7200 {
@@ -434,11 +440,6 @@ fn she_hears_of_the_baby_and_no_cry_lasts() {
         cues.push(baby.cue());
         most = most.max(baby.now().excitement);
     }
-    // Asleep it is so for her too.
-    play.day.baby.fall_asleep(&mut Vec::new());
-    walk(&mut play, Vec2::ZERO, 1);
-    assert!(!play.day.her.now().baby_is_awake);
-    assert_eq!(play.day.her.seen().cue, ports::BabyCue::Asleep);
     cues.dedup();
     assert!(cues.len() > 1, "the baby showed something: {cues:?}");
     assert!(most > 90.0, "it was near crying: {most}");

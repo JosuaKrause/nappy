@@ -13,9 +13,9 @@ use paint::Overhangs;
 use park_people::ParkPeople;
 use ports::{CityChecks, FrontOrder};
 use routes::LaidWalks;
-use rows::RunConfig;
 use rows::day_spec::TutorialWalk;
 use rows::tutorial_lessons::layout_for;
+use rows::{EventCatalogue, RunConfig};
 use shadows::HousesShade;
 use std::rc::Rc;
 use street_things::StreetThings;
@@ -24,6 +24,8 @@ use water_and_edge::Edge;
 /// The city of a run. What of it changes by the day is changed by [`crate::Day`]; the map never does.
 pub struct City {
     pub(crate) map: Rc<CityMap>,
+    /// Every row of the events, fitted to this city's streets.
+    pub(crate) rows: Rc<EventCatalogue>,
     /// The ground of today: it lives as long as the city and is dawned again each day.
     pub(crate) today: Today,
     pub(crate) signals: TrafficSignals,
@@ -112,6 +114,11 @@ impl City {
         );
         let signals = TrafficSignals::new(&map);
         let today = Today::new(&map);
+        let timing = EventCatalogue::shipped_charger_timing();
+        let rows = Rc::new(EventCatalogue::new(
+            &timing,
+            &Rc::new(map.lattice().clone()),
+        ));
         let edge = Edge::of(&map);
         let ground = Ground::new(CityNow {
             map: &map,
@@ -132,6 +139,7 @@ impl City {
             shades,
             ground,
             edge,
+            rows,
             map,
         })
     }

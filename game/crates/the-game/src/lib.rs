@@ -5,6 +5,7 @@
 //! steps before whom ([`ports::CITY_STEP`]) and who draws before whom. [`Page`] hands it to the browser's page.
 
 mod city;
+mod dawn;
 mod day;
 mod edge_walls;
 mod made;
@@ -16,6 +17,7 @@ mod tried;
 mod words;
 
 pub use city::City;
+pub use dawn::Planned;
 pub use day::Day;
 pub use edge_walls::EdgeWalls;
 pub use made::Made;
