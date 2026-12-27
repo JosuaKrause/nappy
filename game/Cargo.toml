@@ -30,10 +30,12 @@ houses = { path = "crates/houses" }
 painter = { path = "crates/painter" }
 park-people = { path = "crates/park-people" }
 routes = { path = "crates/routes" }
+screens = { path = "crates/screens" }
 shadows = { path = "crates/shadows" }
 shell = { path = "crates/shell" }
 slide = { path = "crates/slide" }
 street-things = { path = "crates/street-things" }
+text-and-menus = { path = "crates/text-and-menus" }
 water-and-edge = { path = "crates/water-and-edge" }
 
 # From outside, held to one version each.

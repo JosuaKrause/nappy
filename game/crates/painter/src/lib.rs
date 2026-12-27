@@ -19,7 +19,7 @@ use paint::{
     DrawList, Drawn, Harbor, HarborPicture, Layer, Letters, PictureId, Pictures, Region, Shape,
     Shine, Turn,
 };
-use pen::{CUT, LIGHT, Pen, Quad, TRIANGLE, Way, part_of};
+use pen::{CUT, LIGHT, Pen, Quad, TRIANGLE, Way, part_of, sharp};
 use water::Water;
 
 pub use glass::Glass;
@@ -604,11 +604,18 @@ impl Page<'_> {
                 continue;
             };
             if letter.from.has_area() {
+                let corners = self.corners(pen + letter.on.position, letter.on.size);
+                let [[x, y], [to_x, to_y], _] = corners;
+                let wide = Vec2::new(f64::from(to_x - x), f64::from(to_y - y)).length();
                 let quad = Quad {
-                    corners: self.corners(pen + letter.on.position, letter.on.size),
+                    corners,
                     part: part_of(letter.from),
                     tint,
-                    way: Way::Smooth,
+                    way: Way::Letter,
+                    row: sharp(
+                        letter.reach * wide / letter.from.size.x(),
+                        outline.unwrap_or(0.0) * wide / letter.on.size.x(),
+                    ),
                     ..FLAT
                 };
                 let sheet = Some(CardTexture::Sheet(letter.sheet));
