@@ -145,6 +145,13 @@ fn the_market_goes_on_its_day_and_on_no_other() {
             .fronts_do
             .contains(&FrontOrder::PresentBlock(Cell::new(1, 2)));
         assert_eq!(gone, day == MARKET_DAY, "day {day}");
+        // The arc keeps the day it moved on.
+        let kept = stage.run.attempt_spend().block_arcs().to_data();
+        let changed = format!(
+            "{:?}",
+            kept.get("changed_on").expect("the days of the moves")
+        );
+        assert_eq!(changed.contains("11"), gone, "day {day}: {changed}");
     }
 }
 

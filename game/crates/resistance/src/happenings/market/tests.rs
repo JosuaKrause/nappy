@@ -1,7 +1,7 @@
 use super::{Market, Way};
 use crate::testing::{Stage, across_start, lattice, route_along, town_with, up_start};
 use base::{BlockCause, BlockPurpose, Cell, Rect, Vec2};
-use facts::{BlockPlan, BodyOwner, EventPlan, Mover, PlanId, WorldMap};
+use facts::{BlockPlan, BodyOwner, EventPlan, PlanId, WorldMap};
 use ports::{DaysPlans, EventNow, EventWord, FrontOrder, SendAsk};
 
 const DAY: i64 = 11;
@@ -217,7 +217,7 @@ fn the_stalls_at_its_frontage_are_taken_out_of_the_day() {
     assert!(
         stage
             .city
-            .passable(stage.city.world_to_tile(inside), Mover::ground()),
+            .passable(stage.city.world_to_tile(inside), ports::mover_for(&stall)),
         "the ground its body shut is open again"
     );
     let drawn = stage.sender.asked.iter().map(|ask| match ask {
