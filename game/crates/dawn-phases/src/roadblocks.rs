@@ -60,8 +60,8 @@ pub(crate) fn stand_the_roadblocks(given: &Given<'_>, made: &mut Made) {
             .collect();
         let at = plan.placed_at();
         placed.push(at);
+        ground.stand(given, &plan);
         made.stand_at(plan, drawn);
-        ground.look_again(given, made);
         asked.forget_round(made, at, ground.reoffer_within(given));
     }
     let tiles: Vec<String> = placed
@@ -269,10 +269,9 @@ impl<'a> Ground<'a> {
         close_by_one(given, &*paths, plan, self.widest)
     }
 
-    /// Reads the ground again with all that stands by now.
-    fn look_again(&mut self, given: &Given<'_>, made: &Made) {
-        let down = made.placed_and_standing();
-        self.paths = given.makes_the_draw.paths(given.city, &down);
+    /// `plan` stands from now on, beside all that stood before it.
+    fn stand(&mut self, given: &Given<'_>, plan: &EventPlan) {
+        self.paths = self.paths.with_more(given.city, &[plan]);
     }
 }
 

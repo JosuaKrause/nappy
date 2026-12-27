@@ -342,7 +342,7 @@ impl DayReach for Reach {
         if self.circles.len() >= KEPT_CIRCLES {
             self.circles.clear();
         }
-        let found = paths_over(city, self.ground.shut(), from, center, radius);
+        let found = paths_over(city, &self.ground, from, center, radius);
         self.circles.push(Circle {
             from: from.to_vec(),
             center,
