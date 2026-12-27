@@ -80,6 +80,8 @@ pub(super) struct Core {
     pub figure: Figure,
     /// When its hut's door was opened for a guard, on its own clock.
     pub door_opened_at: f64,
+    /// The front behind a street fire has been asked for, so it is asked once.
+    pub has_looked_for_a_front: bool,
 }
 
 impl Core {
@@ -101,7 +103,9 @@ impl Core {
         self.seen.variant = u32::try_from(self.row.look().variant_at(tile)).unwrap_or(0);
         let doorway = hut_doorway(Some(world), self.place);
         self.guard_from_here = event_boxes::hut_guard_beside(doorway);
+        self.seen.doorway = doorway;
         self.seen.footprint = stance.footprint();
+        self.seen.stance = Some(Rc::new(stance.clone()));
         self.stance = stance;
         self.figure.stand_at(self.place);
     }

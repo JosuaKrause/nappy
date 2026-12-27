@@ -13,10 +13,11 @@ use base::{OrderedMap, Rect, Vec2, tuning};
 use facts::{BodyStance, EventId, EventSave, GateId, MoveProposal, WorldMap};
 use ports::{
     Ability, AbilityAsk, AbilityKind, AroundAnEvent, Begin, Caret, ChargeEnd, EventCore, EventNow,
-    EventPhase, EventReach, EventSeen, EventState, EventWord, Gives, GroundAndPlans, GuardNow,
-    HerNow, Landed, LiveEvent, MakesEvents, Spawn, Told, VehicleNow, WarningClock, WayFinder,
-    expected_impact, mover_for, sees_along,
+    EventPhase, EventReach, EventSeen, EventState, EventWord, Fronts, Gives, GroundAndPlans,
+    GuardNow, HerNow, Landed, LiveEvent, MakesEvents, Spawn, Told, VehicleNow, WarningClock,
+    WayFinder, expected_impact, mover_for, sees_along,
 };
+use rows::event_def::Look;
 use rows::route_spec::Kind;
 use rows::{EventDef, PictureSizes, barrier_kit};
 use std::rc::Rc;
@@ -139,6 +140,7 @@ impl Event {
             guard_from_here: Vec2::ZERO,
             figure: Figure::default(),
             door_opened_at: f64::NEG_INFINITY,
+            has_looked_for_a_front: false,
         };
         core.figure.face(asked.facing);
         core.land_at(world, stance);
@@ -374,6 +376,19 @@ impl Event {
             is_hollow: core.is_telegraphing(),
             strength: noise::share_of_its_most(&self.reading()),
         })
+    }
+
+    /// What a street fire burns on: the front of the house right north of it, asked once. The stairs' fire has a body
+    /// and burns where it is.
+    fn look_for_its_front(&mut self, fronts: &dyn Fronts) {
+        let core = &mut self.core;
+        let burns = core.row.look().picture() == Look::BurningBuilding && !core.row.has_a_body();
+        if !burns || core.has_looked_for_a_front {
+            return;
+        }
+        core.has_looked_for_a_front = true;
+        let front = fronts.front_behind(core.place, tuning::TILE_SIZE as f64);
+        core.seen.front = front.map(|front| Rc::new(fronts.parts(&front)));
     }
 
     /// Writes what others and the look read, but for what only a step knows.
@@ -709,6 +724,7 @@ impl LiveEvent for Event {
         self.stand_in_the_list(&mut around.on);
 
         self.core.seen.has_power = around.lamps.has_power;
+        self.look_for_its_front(around.fronts);
         self.core.seen.placards_point_at = around.placards_point_at.copied();
         // Only one that waits to go for her looks at her before he has noticed her, and only where he can see her.
         self.core.seen.looks_at_her = around.her.and_then(|her| {
