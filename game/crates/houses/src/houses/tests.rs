@@ -5,12 +5,14 @@ use crate::a_city::{ACity, AllPictures, BLOCK, DealtWindows, HOME, houses_on, no
 use crate::house::Condition;
 use crate::houses::light_of;
 use crate::roof_units::TILE;
-use base::{BlockPurpose, Cell, CellRect, Rect, RunTrace, Vec2};
+use base::hash::hash_text;
+use base::{BlockPurpose, Cell, CellRect, OrderedMap, Rect, RunTrace, StreetId, Vec2, whole};
 use facts::map::city_map::PowerStation;
-use facts::{BlockPlan, CityMap, PosterCell, PosterState, RunState};
+use facts::{BlockPlan, CityMap, CityNow, PosterCell, PosterState, RunState, Today};
 use paint::{DrawList, Drawn, FakeShades, Layer, PictureNow, Shape};
 use ports::{FrontOrder, Fronts, HungNow, Pasting, SolidShape, SolidThings};
-use rows::city_kit;
+use rows::wall_fall::Wall;
+use rows::{WallFall, city_kit};
 use std::rc::Rc;
 
 /// A front on the street in a block that is boarded up from day 5 on, one beside it, and her own house with its yards.
@@ -752,4 +754,233 @@ fn a_fire_finds_no_front_on_the_power_station() {
     let ground = map.grid().rect_of(mass);
     let before = Vec2::new(ground.center().x(), ground.end().y() + 8.0);
     assert!(houses.front_behind(before, 48.0).is_none());
+}
+
+// ------------------------------------------------------------------------------------------------------- the walls that fall
+
+/// The street right south of a block, and the one right east of it.
+fn street_by(map: &CityMap, block: CellRect, is_across: bool) -> StreetId {
+    let beside = |tiles: CellRect| {
+        if is_across {
+            tiles.position == Cell::new(block.position.x, block.end().y)
+        } else {
+            tiles.position == Cell::new(block.end().x, block.position.y)
+        }
+    };
+    let mut streets = map.street_segments().into_iter();
+    let found =
+        streets.find(|segment| segment.is_horizontal() == is_across && beside(segment.tile_rect()));
+    found.expect("a street on that side").key()
+}
+
+/// The walls that can fall into a street, as the houses of this map say.
+fn falls_into(map: &CityMap, houses: &Houses, key: StreetId) -> Vec<WallFall> {
+    let today = Today::new(map);
+    let falls = houses.falls(CityNow { map, today: &today });
+    falls.on(key, 0)
+}
+
+/// A city with blocks wide and deep enough for two houses that each can lose their front.
+fn a_wide_city(seed: i64) -> ACity {
+    let mut asked = OrderedMap::new();
+    asked.insert("block".to_owned(), "24x24".to_owned());
+    ACity::sized(seed, &asked)
+}
+
+/// Two houses of flats side by side on the south edge of one block, and the lot of each.
+fn two_above_a_street(seed: i64, purpose: BlockPurpose) -> (CityMap, [CellRect; 2]) {
+    let mut city = a_wide_city(seed);
+    city.is_a(BLOCK, purpose);
+    let size = city.block(BLOCK).size;
+    let wide = size.x / 2;
+    assert!(wide >= 10, "each has a pier and a bay for a door");
+    let west = city.lot(BLOCK, (0, size.y - 12), (wide, 12));
+    let east = city.lot(BLOCK, (wide, size.y - 12), (wide, 12));
+    (city.map(), [west, east])
+}
+
+#[test]
+fn each_street_across_has_one_house_above_it_dealt_so_that_its_front_can_fall() {
+    let block = |map: &CityMap| map.lattice().block_rect(BLOCK);
+    let mut picked = [0, 0];
+    for seed in 0..40 {
+        let (map, lots) = two_above_a_street(seed, BlockPurpose::Residential);
+        let houses = houses_on(&map);
+        let key = street_by(&map, block(&map), true);
+        let fronts: Vec<CellRect> = falls_into(&map, &houses, key)
+            .iter()
+            .filter(|fall| fall.side() == Wall::South)
+            .map(WallFall::lot_of_the_house)
+            .collect();
+        assert_eq!(fronts.len(), 1, "{seed}");
+        let which = lots.iter().position(|lot| *lot == fronts[0]);
+        picked[which.expect("one of the two")] += 1;
+        // The same every morning.
+        let again = falls_into(&map, &houses_on(&map), key);
+        assert_eq!(again, falls_into(&map, &houses, key));
+    }
+    assert!(picked[0] > 5 && picked[1] > 5, "{picked:?}");
+}
+
+/// The lots of the houses whose fronts can fall into the street right south of this block, and where their heaps lie.
+fn fronts_south_of(map: &CityMap, houses: &Houses, block: Cell) -> Vec<(CellRect, f64)> {
+    let key = street_by(map, map.lattice().block_rect(block), true);
+    falls_into(map, houses, key)
+        .iter()
+        .filter(|fall| fall.side() == Wall::South)
+        .map(|fall| (fall.lot_of_the_house(), fall.middle().x()))
+        .collect()
+}
+
+/// Every street across is dealt for itself: one with houses on the same line as another's picks among its own.
+#[test]
+fn each_street_picks_among_the_houses_above_it_by_a_roll_of_its_own() {
+    let blocks = [BLOCK, Cell::new(2, 1), Cell::new(4, 1)];
+    let (mut alike, mut apart) = (0, 0);
+    for seed in 0..40 {
+        let mut city = a_wide_city(seed);
+        let size = city.block(BLOCK).size;
+        let lots = blocks.map(|block| {
+            city.is_a(block, BlockPurpose::Residential);
+            [0, size.x / 2].map(|west| city.lot(block, (west, size.y - 12), (size.x / 2, 12)))
+        });
+        let map = city.map();
+        let houses = houses_on(&map);
+        let picks: Vec<usize> = blocks
+            .into_iter()
+            .zip(lots)
+            .map(|(block, own)| {
+                let found = fronts_south_of(&map, &houses, block);
+                assert_eq!(found.len(), 1, "{seed} {block:?}");
+                let lot = found[0].0;
+                own.iter().position(|one| *one == lot).expect("its own")
+            })
+            .collect();
+        alike += usize::from(picks[0] == picks[1]);
+        apart += usize::from(picks[0] != picks[1]);
+    }
+    assert!(alike > 5 && apart > 5, "{alike} {apart}");
+}
+
+/// The roll is the old game's, by the city's number and the street's three: the same street of the same city picks the
+/// same pier in both games. Twelve tiles of front offer the piers of bays 2, 3 and 4.
+#[test]
+fn the_pier_is_picked_by_the_citys_number_and_the_streets() {
+    for seed in 0..12 {
+        let mut city = a_wide_city(seed);
+        city.is_a(BLOCK, BlockPurpose::Residential);
+        let size = city.block(BLOCK).size;
+        let lot = city.lot(BLOCK, (0, size.y - 12), (12, 12));
+        let map = city.map();
+        let key = street_by(&map, map.lattice().block_rect(BLOCK), true);
+        let text = format!("fall:{seed}:({}, {}, 0)", key.junction.x, key.junction.y);
+        let pier = 2 + whole::posmod(hash_text(&text), 3);
+        let found = fronts_south_of(&map, &houses_on(&map), BLOCK);
+        let west = map.grid().rect_of(lot).position.x();
+        assert_eq!(found, [(lot, west + 64.0 * pier as f64)], "{seed}");
+    }
+}
+
+#[test]
+fn a_house_of_shops_is_never_dealt_so_and_a_street_with_nothing_else_above_it_has_no_front() {
+    let (map, _) = two_above_a_street(7, BlockPurpose::Commercial);
+    let houses = houses_on(&map);
+    let key = street_by(&map, map.lattice().block_rect(BLOCK), true);
+    let found = falls_into(&map, &houses, key);
+    assert!(found.iter().all(|fall| fall.side() != Wall::South));
+}
+
+/// A house stands on each side of a street, and each offers the wall toward it.
+#[test]
+fn a_street_is_offered_the_walls_of_the_houses_that_line_it() {
+    let mut city = a_wide_city(7);
+    let below = Cell::new(1, 2);
+    let beside = Cell::new(2, 1);
+    for block in [BLOCK, below, beside] {
+        city.is_a(block, BlockPurpose::Residential);
+    }
+    let size = city.block(BLOCK).size;
+    let north = city.lot(BLOCK, (size.x - 12, size.y - 16), (12, 16));
+    let south = city.lot(below, (size.x - 12, 0), (12, 16));
+    let east = city.lot(beside, (0, size.y - 16), (12, 16));
+    let map = city.map();
+    let mut houses = houses_on(&map);
+    // Nothing on a roof stands in a gap.
+    for lot in [north, south, east] {
+        houses.furnish_a_roof(lot, &[]).expect("an empty roof");
+    }
+    let lot = map.lattice().block_rect(BLOCK);
+    let sides = |key| {
+        let mut found: Vec<(Wall, CellRect)> = falls_into(&map, &houses, key)
+            .iter()
+            .map(|fall| (fall.side(), fall.lot_of_the_house()))
+            .collect();
+        found.dedup();
+        found
+    };
+    let across = sides(street_by(&map, lot, true));
+    assert_eq!(across, [(Wall::North, south), (Wall::South, north)]);
+    let up = sides(street_by(&map, lot, false));
+    assert_eq!(up, [(Wall::West, east), (Wall::East, north)]);
+}
+
+#[test]
+fn a_street_the_city_does_not_have_is_offered_nothing() {
+    let (map, _) = two_above_a_street(7, BlockPurpose::Residential);
+    let key = street_by(&map, map.lattice().block_rect(BLOCK), true);
+    let mut city = a_wide_city(7);
+    let below = Cell::new(1, 2);
+    city.is_a(BLOCK, BlockPurpose::Residential);
+    city.is_a(below, BlockPurpose::Residential);
+    let size = city.block(BLOCK).size;
+    let north = city.lot(BLOCK, (0, size.y - 12), (size.x / 2, 12));
+    let south = city.lot(below, (0, 0), (size.x / 2, 12));
+    city.facts.absent_streets.insert(key);
+    let map = city.map();
+    let mut houses = houses_on(&map);
+    for lot in [north, south] {
+        houses.furnish_a_roof(lot, &[]).expect("an empty roof");
+    }
+    assert!(falls_into(&map, &houses, key).is_empty());
+}
+
+#[test]
+fn a_dawn_stands_every_house_whole_and_then_without_the_walls_that_fell() {
+    let (map, lots) = two_above_a_street(3, BlockPurpose::Residential);
+    let mut houses = houses_on(&map);
+    let run = RunState::new();
+    let pictures = AllPictures::default();
+    let key = street_by(&map, map.lattice().block_rect(BLOCK), true);
+    let found = falls_into(&map, &houses, key);
+    let front = *found
+        .iter()
+        .find(|fall| fall.side() == Wall::South)
+        .expect("one was dealt");
+    let left = |houses: &mut Houses| {
+        let drawn = drawn_by(houses, PictureNow::default(), &pictures);
+        let lot = map.grid().rect_of(front.lot_of_the_house());
+        let mut inside = 0;
+        for one in drawn {
+            if let Shape::Picture { picture, on, .. } = one.what
+                && pictures.name_of(picture).contains("house-falls")
+            {
+                assert!(on.center().x() > lot.position.x() && on.center().x() < lot.end().x());
+                inside += 1;
+            }
+        }
+        inside
+    };
+    assert_eq!(left(&mut houses), 0);
+    let tell = |houses: &mut Houses, order| {
+        houses.carry_out(&[order], &map, &run, &mut RunTrace::new());
+    };
+    tell(&mut houses, FrontOrder::LoseAWall(front));
+    assert!(left(&mut houses) > 2);
+    tell(&mut houses, FrontOrder::StandWhole);
+    assert_eq!(left(&mut houses), 0);
+    // A wall of a house that stands on no lot of the city changes nothing.
+    let nowhere = WallFall::new(CellRect::new(0, 0, 1, 1), Wall::West, Vec2::ZERO, 3, 0);
+    tell(&mut houses, FrontOrder::LoseAWall(nowhere));
+    assert_eq!(left(&mut houses), 0);
+    assert!(lots.contains(&front.lot_of_the_house()));
 }

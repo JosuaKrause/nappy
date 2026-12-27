@@ -46,7 +46,7 @@ const DAYS: [(&str, i64, f64, bool); 6] = [
 const BURNT: [usize; 2] = [7, 23];
 
 /// What the old game dealt to the windows of one house.
-struct Dealt {
+pub(super) struct Dealt {
     cage: Cage,
     looks: OrderedMap<Cell, [WindowLook; 2]>,
     tall: Vec<Cell>,
@@ -56,9 +56,9 @@ struct Dealt {
 
 /// The windows as the old game dealt them, each house by its place in the city; what it was asked is kept to be compared.
 #[derive(Default)]
-struct OldWindows {
-    houses: Vec<Dealt>,
-    asked: Vec<(u32, WindowsAsk)>,
+pub(super) struct OldWindows {
+    pub(super) houses: Vec<Dealt>,
+    pub(super) asked: Vec<(u32, WindowsAsk)>,
     /// What lies over a window by house, window and light at the moment that is asked about.
     seen: Vec<(u32, Cell, bool, Option<Piece>)>,
 }
@@ -148,7 +148,7 @@ fn cell_of(numbers: &[i64]) -> Cell {
 }
 
 /// Reads what was dealt to every house, which stands in the file before any day.
-fn windows_of(name: &str) -> OldWindows {
+pub(super) fn windows_of(name: &str) -> OldWindows {
     let mut windows = OldWindows::default();
     let lines = old::lines_of(name).expect("every set has the houses");
     for line in lines.iter().filter(|line| line.starts_with("windows ")) {
@@ -179,14 +179,14 @@ fn windows_of(name: &str) -> OldWindows {
     windows
 }
 
-fn standing_in(map: &CityMap, windows: &mut OldWindows) -> Houses {
+pub(super) fn standing_in(map: &CityMap, windows: &mut OldWindows) -> Houses {
     Houses::put_up(map, map, Rc::new(old::sizes()), windows)
         .expect("houses the old game would stand")
 }
 
 // ---------------------------------------------------------------------------------------------------- what the words say
 
-fn what_stays(file: &mut Beside, line: usize, one: &Standing, asked: &WindowsAsk) {
+pub(super) fn what_stays(file: &mut Beside, line: usize, one: &Standing, asked: &WindowsAsk) {
     let house = &one.house;
     let what = format!("house {line} at {}", old::of_cells(house.lot));
     let words = file.line("house");
@@ -288,7 +288,7 @@ fn what_stays(file: &mut Beside, line: usize, one: &Standing, asked: &WindowsAsk
     );
 }
 
-fn hung_of(words: &[String]) -> HungNow {
+pub(super) fn hung_of(words: &[String]) -> HungNow {
     let tags = |word: &str| -> Vec<(i64, TagNow)> {
         old::listed(word)
             .map(|entry| {
@@ -323,7 +323,7 @@ fn hung_of(words: &[String]) -> HungNow {
 }
 
 /// The pieces by their lines, with a word where the shade lies, which the old game leaves out where there is none.
-fn pieces_of(dressed: &Dressed, has_shade: bool) -> Vec<String> {
+pub(super) fn pieces_of(dressed: &Dressed, has_shade: bool) -> Vec<String> {
     let lines = |of: &[crate::house::Piece]| -> Vec<String> {
         of.iter()
             .map(|piece| {
@@ -345,7 +345,7 @@ fn pieces_of(dressed: &Dressed, has_shade: bool) -> Vec<String> {
     .concat()
 }
 
-fn parts_of(told: &FrontParts) -> Vec<String> {
+pub(super) fn parts_of(told: &FrontParts) -> Vec<String> {
     let mut lines = vec![format!(
         "foot {} {} {}",
         old::at(told.foot),
@@ -387,7 +387,7 @@ fn parts_of(told: &FrontParts) -> Vec<String> {
     lines
 }
 
-fn places_on(house: &House, map: &CityMap) -> Vec<String> {
+pub(super) fn places_on(house: &House, map: &CityMap) -> Vec<String> {
     house
         .sheet_places()
         .iter()
@@ -609,7 +609,7 @@ fn cell_of_numbers(of: &[i32]) -> Cell {
     Cell::new(of[0], of[1])
 }
 
-fn a_dawn(houses: &mut Houses, map: &CityMap, run: &mut RunState, day: i64) {
+pub(super) fn a_dawn(houses: &mut Houses, map: &CityMap, run: &mut RunState, day: i64) {
     let arcs = run.attempt_spend_mut().block_arcs_mut();
     arcs.begin_day(map.plans_by_block(), day, &mut RunTrace::new());
     if day == 5 {

@@ -10,10 +10,11 @@ use crate::stone;
 use base::hash::hash_text;
 use base::{
     BlockPurpose, Cell, CellRect, FrontGrid, Json, OrderedMap, Random, TileType, Vec2, front_grid,
-    run_trace, tuning,
+    run_trace, tuning, whole, words,
 };
 use facts::{CityMap, Tile};
 use ports::Windows;
+use rows::wall_fall::ground_for_a_heap;
 use rows::{PictureSizes, city_kit};
 use std::ops::Range;
 
@@ -163,6 +164,7 @@ pub(crate) fn put_up(
             house.wear(look);
         }
     }
+    site.deal_the_fronts_that_may_fall(&mut houses);
     let mut standing: Vec<Standing> = houses
         .into_iter()
         .zip(courtyard_of)
@@ -566,6 +568,42 @@ impl Site<'_> {
         note(false);
         for (house, yard) in houses.iter_mut().zip(courtyard_of) {
             house.tint = yard.and_then(|yard| first.get(&yard).copied());
+        }
+    }
+
+    /// **Picks one house above every street running across whose front can fall one day**, and has its door and its fire
+    /// escapes dealt so that the front can carry it: without that such a front is so rare that a wall seldom falls there. A
+    /// house of shops is never picked, so a street with nothing else above it has none. By the street alone, so that every day
+    /// of a run finds the same house. A later street may deal the same house again.
+    fn deal_the_fronts_that_may_fall(&self, houses: &mut [House]) {
+        let mut by_foot: OrderedMap<i64, Vec<usize>> = OrderedMap::new();
+        for (line, house) in houses.iter().enumerate() {
+            let foot = house.place.y().round() as i64;
+            by_foot.get_or_insert_with(foot, Vec::new).push(line);
+        }
+        for segment in self.shown.street_segments() {
+            if !segment.is_horizontal() {
+                continue;
+            }
+            let street = ground_for_a_heap(self.shown.grid().rect_of(segment.tile_rect()), false);
+            let above = by_foot.get(&(street.position.y().round() as i64));
+            let mut offered: Vec<(usize, i64)> = Vec::new();
+            for line in above.map_or(&[][..], Vec::as_slice) {
+                let house = &houses[*line];
+                let is_over_the_street = |bay: &i64| {
+                    let x = house.pier_at(*bay);
+                    x > street.position.x() && x < street.end().x()
+                };
+                let piers = house.piers_to_fall_at().into_iter();
+                offered.extend(piers.filter(is_over_the_street).map(|bay| (*line, bay)));
+            }
+            if offered.is_empty() {
+                continue;
+            }
+            let seed = self.shown.city_seed();
+            let roll = hash_text(&format!("fall:{seed}:{}", words::street(segment.key())));
+            let (line, bay) = offered[whole::posmod(roll, offered.len() as i64) as usize];
+            houses[line].deal_for_a_fall(bay);
         }
     }
 

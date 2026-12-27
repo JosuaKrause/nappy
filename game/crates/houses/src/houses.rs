@@ -12,15 +12,16 @@ use crate::kept::Kept;
 use crate::put_up::{self, Standing};
 use crate::rooms::Rooms;
 use base::{
-    BlockPurpose, Cell, CellRect, FrontPlaces, Rect, RunTrace, TileGrid, Vec2, floats,
+    BlockPurpose, Cell, CellRect, FrontPlaces, OrderedMap, Rect, RunTrace, TileGrid, Vec2, floats,
     front_grid::TILE,
 };
-use facts::{CityMap, PosterState, RunState};
+use facts::{CityMap, CityNow, FallPlaces, PosterState, RunState};
 use paint::{DrawList, PictureNow, Pictures, Roof, Shades};
 use ports::{
     FrontNow, FrontOrder, FrontParts, Fronts, HungNow, PastePlace, PasteWall, Pasting, Solid,
     SolidNearHer, SolidOf, SolidShape, SolidThings, Windows,
 };
+use rows::wall_fall::{Wall, ground_for_a_heap};
 use rows::{PictureSizes, event_catalogue::BURNT_SHELL_ID};
 use std::rc::Rc;
 
@@ -175,6 +176,18 @@ impl Houses {
                     self.door.iter_mut().for_each(|door| door.swing(*is_open));
                 }
                 FrontOrder::BoardNeighborWindow => self.board_the_neighbors_window(trace),
+                FrontOrder::StandWhole => {
+                    for (one, kept) in self.standing.iter_mut().zip(&mut self.kept) {
+                        change(&mut one.house.today.fall, None, kept);
+                    }
+                }
+                FrontOrder::LoseAWall(fall) => {
+                    for (one, kept) in self.standing.iter_mut().zip(&mut self.kept) {
+                        if one.house.lot == fall.lot_of_the_house() {
+                            change(&mut one.house.today.fall, Some(*fall), kept);
+                        }
+                    }
+                }
             }
         }
     }
@@ -455,6 +468,47 @@ impl Fronts for Houses {
             .as_ref()
             .map(HomeDoor::doorway)
             .unwrap_or_default()
+    }
+
+    /// The houses along either side of each street the city has, those on its north or west side first.
+    fn falls(&self, city: CityNow<'_>) -> FallPlaces {
+        let map = city.map;
+        // By the line in whole px along which a lot's edge runs, across the screen and up it.
+        let mut by_row: OrderedMap<i64, Vec<usize>> = OrderedMap::new();
+        let mut by_column: OrderedMap<i64, Vec<usize>> = OrderedMap::new();
+        for (line, one) in self.standing.iter().enumerate() {
+            let lot = map.grid().rect_of(one.house.lot);
+            for edge in [lot.position.y(), lot.end().y()] {
+                let on_it = by_row.get_or_insert_with(edge.round() as i64, Vec::new);
+                on_it.push(line);
+            }
+            for edge in [lot.position.x(), lot.end().x()] {
+                let on_it = by_column.get_or_insert_with(edge.round() as i64, Vec::new);
+                on_it.push(line);
+            }
+        }
+        let mut found = FallPlaces::default();
+        for segment in map.street_segments() {
+            let is_across = segment.is_horizontal();
+            let street = map.grid().rect_of(segment.tile_rect());
+            let inner = ground_for_a_heap(street, !is_across);
+            let (lines, near, far, sides) = if is_across {
+                let sides = [Wall::South, Wall::North];
+                (&by_row, street.position.y(), street.end().y(), sides)
+            } else {
+                let sides = [Wall::East, Wall::West];
+                (&by_column, street.position.x(), street.end().x(), sides)
+            };
+            for (edge, side) in [near, far].into_iter().zip(sides) {
+                let on_it = lines.get(&(edge.round() as i64));
+                for line in on_it.map_or(&[][..], Vec::as_slice) {
+                    let house = &self.standing[*line].house;
+                    let lot = map.grid().rect_of(house.lot);
+                    house.add_the_falls(side, lot, inner, segment.key(), &mut found);
+                }
+            }
+        }
+        found
     }
 }
 

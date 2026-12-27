@@ -45,7 +45,13 @@ pub(crate) fn city(seed: i64) -> CityMap {
         .map(|(name, said)| (name.to_string(), said.to_string()))
         .collect();
     let lattice = StreetLattice::new(&CitySizes::read(&asked), None);
-    let file = crates().join(format!("facts/tests/old_game/answers/city-{seed}.json"));
+    // A large set holds the cities it asks that the facts have no file of.
+    let name = format!("city-{seed}.json");
+    let asked_too =
+        std::env::var_os("OLD_GAME_ANSWERS").map(|folder| Path::new(&folder).join(&name));
+    let file = asked_too
+        .filter(|file| file.exists())
+        .unwrap_or_else(|| crates().join("facts/tests/old_game/answers").join(&name));
     let file = Json::parse(&read(&file)).expect("the facts' own file");
     let value = file.get("value").expect("a file holds a value");
     CityMap::of_a_file(value, &lattice, &lattice.ground_rule()).unwrap_or_else(|why| {

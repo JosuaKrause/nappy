@@ -3,6 +3,7 @@
 //! [`Houses`] are all houses of a city: put up on its map once ([`put_up`]), dressed by the day, drawn. A [`house::House`] is
 //! one of them: what covers it, what was rolled for it, and what its block has come to; its [`front::Front`] says which part
 //! of the kit is laid where, [`stone::Stone`] what of stone a public building wears, [`roof_units`] what stands on its roof.
+//! A house can lose a wall into the street: `house::falls` says which of its walls can and what is left of it.
 //! What it has on the draw list is [`kept`] until something of it changes. [`home_door`] is her own street door, [`rooms`]
 //! says which rooms run, and [`RoofSilhouettes`] what each thing on a roof throws.
 

@@ -9,6 +9,7 @@ use crate::stone::{Stone, window_at};
 use base::{Cell, Color, Rect, Vec2, floats, palette, tuning, whole};
 use ports::{FrontParts, Windows};
 use rows::city_kit::{self, Door, Goods, Part, Trade, WindowLook};
+use rows::wall_fall::Wall;
 use rows::{PictureSizes, event_pictures, kit_fire};
 
 const WALL_EDGE_W: &str = "buildings/wall_edge_w";
@@ -168,6 +169,17 @@ impl House {
             for foot in self.stack_feet() {
                 units.stand(STATION_STACK, foot, 1.0, false);
             }
+            if let Some(fall) = self.today.fall {
+                // An open front covers whatever stands before it; a gap in the roof lies under what stands on the roof.
+                let over = if fall.side() == Wall::South {
+                    &mut units
+                } else {
+                    &mut front
+                };
+                for left in self.what_is_left_of(fall) {
+                    over.paint(&left.picture, left.at, left.tint);
+                }
+            }
         }
         Dressed {
             yard: yard.found,
@@ -178,7 +190,7 @@ impl House {
     }
 
     /// Whose variant its colors go by.
-    fn tinted_as(&self) -> i64 {
+    pub(super) fn tinted_as(&self) -> i64 {
         self.tint.unwrap_or(self.variant)
     }
 
@@ -569,6 +581,9 @@ impl House {
     pub(super) fn window_look(&self, bay: i64, level: i64, is_lit: bool) -> WindowLook {
         if self.today.neighbor_window == Some(bay) && level == self.neighbor_floor() {
             return WindowLook::Sealed;
+        }
+        if let Some(look) = self.window_at_the_break(bay, level) {
+            return look;
         }
         let window = window_at(bay, level);
         if self.is_burnt() {

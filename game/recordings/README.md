@@ -33,7 +33,8 @@ classes, and change nothing of it.
   and rooms' lights. `city-dressing/ask.sh --help` says how it is run; its answers stand in
   `crates/city-dressing/tests/old_game/`, and the crate's tests write the same lines.
 - **`houses/`** has every house of three made cities drawn into a list on four days, and asks for the rooms that run, the
-  shade on roofs and ground, and the outlines of what stands on a roof. Its small set stands in
+  shade on roofs and ground, the outlines of what stands on a roof, and the walls that can fall into a street with every
+  house drawn without them, which the large set asks of the facts' cities too. Its small set stands in
   `crates/houses/tests/old_game/answers/` and is read by the tests of `houses` and of `shadows`.
 - **`city-making/`** makes cities and writes down every try at one, with what the routes and the regions answered while it
   was made. `city-making/ask.sh --help` says how it is run. Its small set stands in `crates/city-making/tests/answers/`.
