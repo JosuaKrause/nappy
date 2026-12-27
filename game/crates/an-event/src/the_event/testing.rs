@@ -74,6 +74,9 @@ pub(crate) struct Street {
     pub(crate) others: FakeEvents,
     pub(crate) to_others: Vec<(EventId, EventWord)>,
     pub(crate) placards_point_at: Option<Vec2>,
+    /// Who answers what she means to a vehicle, and who lays the legs, where the test's own do it.
+    pub(crate) looks: Option<Rc<dyn ports::PastHer>>,
+    pub(crate) lays: Option<Rc<dyn ports::LaysLegs>>,
 }
 
 impl Street {
@@ -83,10 +86,14 @@ impl Street {
     }
 
     pub fn drawn(lines: &[&str]) -> Self {
+        Self::drawn_and(lines, |_| {})
+    }
+    /// The same, with what else the test writes on the map.
+    pub fn drawn_and(lines: &[&str], write: impl FnOnce(&mut CityDraft)) -> Self {
         let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
-        let map = CityDraft::drawn(&lattice, lines)
-            .expect("letters it knows")
-            .finish();
+        let mut draft = CityDraft::drawn(&lattice, lines).expect("letters it knows");
+        write(&mut draft);
+        let map = draft.finish();
         let her = HerNow::standing(Vec2::new(1700.0, 1700.0), Vec2::new(1.0, 0.0));
         Self {
             on_the_street: HerOnTheStreet {
@@ -125,6 +132,8 @@ impl Street {
             others: FakeEvents::default(),
             to_others: Vec::new(),
             placards_point_at: None,
+            looks: None,
+            lays: None,
         }
     }
 
@@ -186,9 +195,9 @@ impl Street {
             ways: &self.ways,
             chase: &mut self.chase,
             may_go_on: &self.may_go_on,
-            legs: &self.legs,
+            legs: self.lays.as_deref().unwrap_or(&self.legs),
             turns: &self.past_her,
-            past_her: &self.past_her,
+            past_her: self.looks.as_deref().unwrap_or(&self.past_her),
             fronts: &self.fronts,
             lamps: &self.lamps,
             placards_point_at: self.placards_point_at.as_ref(),

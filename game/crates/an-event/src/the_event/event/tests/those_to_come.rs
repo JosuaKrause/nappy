@@ -1,22 +1,19 @@
 //! Whether what chases, drives and leaves can stand on the core: a dog, a vehicle that lets a man out, the man who walks
 //! back to it and a guard who leaves his barrier, each through its life and saved and restored in its middle.
 //!
-//! What chases is the crate's own (`that_chase`); the car and the departure are drafts of the module to come, written
-//! against the heads of `ports` alone (`drafts.rs`). What is held here is the core's side: what it lends them, when it
-//! asks them, what it keeps for them. Why the two stand together: each such life needs an ability of either module.
+//! All of them are the crate's own. What is held here is the core's side: what it lends them, when it asks them, what it
+//! keeps for them. The rules of each module stand beside it. Why they stand together: each such life needs an ability of
+//! either module.
 
 use super::*;
 use rows::{HuntSpec, LethalSpec, NoticeSpec, PursuitSpec, RouteSpec, VehicleSpec};
-
-mod drafts;
-use drafts::Drafts;
 
 const STANDS_WITH_HER: f64 = tuning::OFFICER_STOP_SECONDS;
 
 /// The event as its plan brings it back: made anew, then given what the first one saved.
 fn brought_back(street: &mut Street, event: &Event, asked: &Spawn) -> Event {
     let saved = event.save();
-    let mut again = street.make_with(asked, &Drafts);
+    let mut again = street.make_with(asked, &crate::EveryAbility);
     street.around(|around| again.restore(&saved, &mut around.on));
     again
 }
@@ -66,7 +63,7 @@ fn dog() -> Rc<EventDef> {
 fn a_dog_warns_her_out_and_ends_her_day_by_touch_and_goes_on_where_it_was() {
     let (mut street, row) = (Street::new(), dog());
     street.put_her(down(150.0));
-    let mut stayed = street.make_with(&asked(&row), &Drafts);
+    let mut stayed = street.make_with(&asked(&row), &crate::EveryAbility);
     street.step(&mut stayed, 0.5);
     let came_back = goes_on(&mut street, &stayed, &asked(&row));
     for mut event in [stayed, came_back] {
@@ -88,7 +85,7 @@ fn a_dog_warns_her_out_and_ends_her_day_by_touch_and_goes_on_where_it_was() {
 fn a_dog_she_outruns_goes_away_from_her_and_is_gone_out_of_her_sight_alone() {
     let (mut street, row) = (Street::new(), dog());
     street.put_her(down(150.0));
-    let mut event = street.make_with(&asked(&row), &Drafts);
+    let mut event = street.make_with(&asked(&row), &crate::EveryAbility);
     street.step(&mut event, 1.2);
     street.her.run_excess = 1.0;
     street.step(&mut event, tuning::PURSUIT_SHAKEN_OFF * 0.5);
@@ -144,13 +141,13 @@ fn a_car_is_solid_the_way_it_drives_and_never_comes_down_round_her() {
     let mut street = Street::new();
     let row = patrol();
     street.put_her(here() + Vec2::new(20.0, 0.0));
-    let mut round_her = street.make_with(&on_its_way(&row, 400.0), &Drafts);
+    let mut round_her = street.make_with(&on_its_way(&row, 400.0), &crate::EveryAbility);
     assert_eq!(round_her.now().solid, None, "she stands where it would be");
     street.put_her(down(1000.0));
     street.step(&mut round_her, STEP);
     assert!(round_her.now().solid.is_some(), "clear of her now");
 
-    let mut event = street.make_with(&on_its_way(&row, 400.0), &Drafts);
+    let mut event = street.make_with(&on_its_way(&row, 400.0), &crate::EveryAbility);
     let (shape, at) = event.now().solid.expect("from its first moment");
     assert_eq!(
         (at, Some(shape)),
@@ -163,7 +160,7 @@ fn a_car_is_solid_the_way_it_drives_and_never_comes_down_round_her() {
     // It turns a corner, and its body with it.
     let mut spawn = asked(&row);
     spawn.route = vec![here(), down(30.0), down(30.0) + Vec2::new(400.0, 0.0)];
-    let mut event = street.make_with(&spawn, &Drafts);
+    let mut event = street.make_with(&spawn, &crate::EveryAbility);
     street.step(&mut event, 1.0);
     assert_eq!(event.seen().axis, Vec2::RIGHT);
     let (shape, _) = event.now().solid.expect("still");
@@ -180,7 +177,7 @@ fn a_car_stops_for_her_owes_its_man_and_waits_for_him_before_it_is_over() {
     let (mut street, row) = (Street::new(), patrol());
     street.view = SeenGround::around(down(5000.0));
     street.put_her(down(250.0));
-    let mut event = street.make_with(&on_its_way(&row, 2000.0), &Drafts);
+    let mut event = street.make_with(&on_its_way(&row, 2000.0), &crate::EveryAbility);
     street.tell(&mut event, &EventWord::LetsOutAs(officer()));
     // Its tail was in a junction's box, where it would not stop either.
     street.step(&mut event, 2.0);
@@ -219,10 +216,11 @@ fn a_car_that_may_not_go_on_takes_its_step_and_the_end_of_its_route_back() {
     );
     let keeps = 10.0 + tuning::PLAYER_BODY_RADIUS;
     street.put_her(down(30.5 + keeps - 0.25));
-    let mut event = street.make_with(&on_its_way(&row, 30.5), &Drafts);
+    let mut event = street.make_with(&on_its_way(&row, 30.5), &crate::EveryAbility);
     street.step(&mut event, 2.0);
     let stands = event.now().place;
-    assert!((stands.y() - down(30.0).y()).abs() < 0.1, "{stands:?}");
+    // A step of a px more would leave it nearer her than it may come.
+    assert!((stands.y() - down(29.0).y()).abs() < 0.1, "{stands:?}");
     assert!(event.now().phase < EventPhase::Parked);
     assert_eq!(event.seen().covered_last_step, 0.0);
     street.put_her(down(400.0));
@@ -232,13 +230,18 @@ fn a_car_that_may_not_go_on_takes_its_step_and_the_end_of_its_route_back() {
         (EventPhase::Parked, down(30.5))
     );
     assert_eq!(event.seen().travelled, 30.5);
-    let again = goes_on(&mut street, &event, &on_its_way(&row, 30.5));
-    assert_eq!(again.now().phase, EventPhase::Parked, "at once, in no step");
+    // Set on the last px of its route it has not run past its end yet: it parks in its first step, as the old game's did.
+    let mut again = goes_on(&mut street, &event, &on_its_way(&row, 30.5));
+    street.step(&mut again, STEP);
+    assert_eq!(
+        (again.now().phase, again.now().place),
+        (EventPhase::Parked, down(30.5))
+    );
 }
 
 /// An officer who got out of a vehicle that stands 40 px above him.
 fn out_of_a_vehicle(street: &mut Street) -> (Event, Vec2) {
-    let mut event = street.make_with(&asked(&officer()), &Drafts);
+    let mut event = street.make_with(&asked(&officer()), &crate::EveryAbility);
     let door = event.now().place;
     let vehicle = street
         .others
@@ -283,7 +286,7 @@ fn a_man_looks_at_her_as_he_gets_out_and_away_from_his_vehicle_where_nobody_is()
         at,
     };
     for (vehicle, faces) in [(-40.0, Vec2::DOWN), (0.0, Vec2::RIGHT)] {
-        let mut event = street.make_with(&spawn, &Drafts);
+        let mut event = street.make_with(&spawn, &crate::EveryAbility);
         street.around(|around| event.hear(&word(down(vehicle)), None, &mut around.on));
         assert_eq!(event.now().facing, faces, "{vehicle}");
     }
@@ -360,7 +363,7 @@ fn is_a_barrier_alone(event: &Event) -> bool {
 fn a_guard_leaves_his_barrier_standing_and_once_he_is_gone_it_is_a_barrier_alone() {
     let (mut street, row) = (Street::new(), roadblock());
     street.put_her(down(120.0));
-    let mut event = street.make_with(&asked(&row), &Drafts);
+    let mut event = street.make_with(&asked(&row), &crate::EveryAbility);
     let solid = event.now().solid_box;
     assert_eq!(solid.map(|solid| solid.size), Some(Vec2::new(80.0, 80.0)));
     assert_eq!(
@@ -425,7 +428,7 @@ fn a_guard_leaves_his_barrier_standing_and_once_he_is_gone_it_is_a_barrier_alone
 fn a_guard_who_left_keeps_his_own_way_out() {
     let (mut street, row) = (Street::new(), roadblock());
     street.put_her(down(120.0));
-    let mut event = street.make_with(&asked(&row), &Drafts);
+    let mut event = street.make_with(&asked(&row), &crate::EveryAbility);
     street.step(&mut event, 1.2);
     let along = EventWord::LeaveAlong {
         way: vec![down(-300.0)],
@@ -446,7 +449,7 @@ fn a_way_chosen_for_it_takes_it_out_in_front_of_her_and_ends_its_charge() {
     };
     let mut street = Street::new();
     street.put_her(down(150.0));
-    let mut event = street.make_with(&asked(&dog()), &Drafts);
+    let mut event = street.make_with(&asked(&dog()), &crate::EveryAbility);
     street.step(&mut event, 1.2);
     let from = event.now().place;
     street.tell(&mut event, &along(None));
@@ -484,7 +487,7 @@ fn a_way_chosen_for_it_takes_it_out_in_front_of_her_and_ends_its_charge() {
         (Some(0.0), EventPhase::Gone),
         (None, EventPhase::Gone),
     ] {
-        let mut event = street.make_with(&asked(&row_of(|_| {})), &Drafts);
+        let mut event = street.make_with(&asked(&row_of(|_| {})), &crate::EveryAbility);
         street.tell(&mut event, &along(speed));
         assert_eq!(event.now().phase, phase, "{speed:?}");
         street.tell(&mut event, &EventWord::TakeAway);
