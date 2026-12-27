@@ -468,3 +468,61 @@ fn a_section_won_at_a_way_out_carries_the_way() {
     let settled = settle(&day, &mut RunState::new());
     assert_eq!(settled.end.exit_taken(), base::CityExit::Tunnel as i64);
 }
+
+/// Each cause of loss: with its event standing, with it out of the picture, with it gone in that step, and where the
+/// walk has no events or no such car at all.
+#[test]
+fn what_is_shown_behind_each_cause_of_loss() {
+    let far = 9000.0;
+    for x in [1.0, far] {
+        let mut events = FakeEvents::default();
+        let dog = event(&mut events, "a_dog", x, 5.0);
+        let crowd = FakeCrowd::default();
+        let sources = Lands(Vec::new());
+        let mut told = loss(&events, &crowd, &sources);
+        let shown = Some(Behind {
+            source: SourceId::Event(dog),
+            at: Vec2::new(x, 0.0),
+        });
+        // Out of the picture it is still what did it: the view leans toward its place.
+        let (cause, behind) = what_ended_the_day(&over(DayResult::LostCrying, ""), &told);
+        assert_eq!((cause.as_str(), behind), ("a-dog", shown));
+        told.struck = Some((dog, "a_dog"));
+        let lost = over(DayResult::LostHardFail, "a_dog");
+        let (cause, behind) = what_ended_the_day(&lost, &told);
+        assert_eq!((cause.as_str(), behind), ("a-dog", shown));
+        events.live.get_mut(dog).expect("it stands").phase = EventPhase::Gone;
+        let mut told = loss(&events, &crowd, &sources);
+        assert_eq!(
+            what_ended_the_day(&over(DayResult::LostCrying, ""), &told),
+            ("a-dog".into(), None)
+        );
+        told.struck = Some((dog, "a_dog"));
+        assert_eq!(what_ended_the_day(&lost, &told).1, None);
+    }
+    // The building has no crowd, and a world with no events shows none; a car that has left the street is not shown.
+    let crowd = FakeCrowd {
+        struck: Some(ports::CarId(3)),
+        ..FakeCrowd::default()
+    };
+    let sources = Lands(Vec::new());
+    let events = FakeEvents::default();
+    let car = over(DayResult::LostHardFail, "car_strike");
+    let told = loss(&events, &crowd, &sources);
+    assert_eq!(what_ended_the_day(&car, &told), ("car".into(), None));
+    let nothing = TheLoss {
+        struck: Some((
+            EventId {
+                seat: 0,
+                filling: 0,
+            },
+            "a_dog",
+        )),
+        events: None,
+        crowd: None,
+        from_herself: 0.0,
+    };
+    assert_eq!(what_ended_the_day(&car, &nothing), ("car".into(), None));
+    let lost = over(DayResult::LostHardFail, "a_dog");
+    assert_eq!(what_ended_the_day(&lost, &nothing), ("a-dog".into(), None));
+}
