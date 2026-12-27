@@ -49,7 +49,14 @@ fn a_scripted_row_takes_one_open_place_and_holds_it() {
         .iter()
         .filter(|plan| plan.is_placed())
         .collect();
-    assert!(!placed.is_empty());
+    let rows = day
+        .rows
+        .of_kind(EventKind::Scripted, day.spec.day_number(), 0);
+    assert_eq!(
+        placed.len(),
+        rows.len(),
+        "each row takes one place and no more"
+    );
     let held = made.book().all().into_iter();
     let held = held.filter(|id| made.book().held_by(*id).is_some());
     assert_eq!(held.count(), placed.len());
@@ -109,4 +116,29 @@ fn the_judge_takes_the_roomiest_and_stands_nothing_near_where_she_steps_out() {
         heard.judges[0].she_starts_at,
         Some(day.map.stepping_out_position())
     );
+}
+
+#[test]
+fn a_place_the_ground_offers_the_row_nowhere_on_is_never_drawn_even_when_the_rest_refuse() {
+    let mut day = two_places();
+    day.offer([WEST]);
+    day.makes.refused = vec![WEST];
+    let made = day.after(&PHASE);
+    assert!(
+        made.events()
+            .placements()
+            .iter()
+            .all(|plan| !plan.is_placed())
+    );
+    day.makes.refused.clear();
+    for seed in 0..8 {
+        day.seed = seed;
+        let made = day.after(&PHASE);
+        let placed = made
+            .events()
+            .placements()
+            .iter()
+            .find(|plan| plan.is_placed());
+        assert_eq!(placed.expect("placed").placed_at(), day.middle_of(WEST));
+    }
 }

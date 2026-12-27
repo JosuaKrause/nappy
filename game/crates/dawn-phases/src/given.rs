@@ -118,3 +118,6 @@ impl<'a> Given<'a> {
         self.city.world_to_tile(at)
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -229,3 +229,25 @@ fn the_fixed_parts_stand_first_and_the_same_day_is_planned_the_same_twice() {
     let spoiler = first.iter().position(|words| words.contains("owed, "));
     assert!(last_mast.expect("announced") < spoiler.expect("something is owed"));
 }
+
+/// The calm area kept clean is decided before the first rules of the street are asked, so each of them leaves it alone.
+#[test]
+fn every_set_of_the_days_rules_leaves_the_park_kept_clean_alone() {
+    let mut day = crate::hand::Day::new(13);
+    day.roadblock = Some("roadblock");
+    day.used = vec![
+        crate::hand::PARK,
+        crate::hand::OTHER_PARK,
+        crate::hand::THIRD_PARK,
+    ];
+    day.lend(|given| {
+        crate::plan_the_dawn(given);
+    });
+    let heard = day.makes.heard.borrow();
+    assert!(!heard.left_alone.is_empty());
+    assert!(
+        heard.left_alone.iter().all(|ground| ground.len() == 1),
+        "{:?}",
+        heard.left_alone
+    );
+}

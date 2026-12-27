@@ -58,6 +58,11 @@ fn a_mast_may_stand_on_the_main_road_between_two_junctions_and_on_a_square() {
     });
     let day = Day::on(5, map);
     let found = super::candidates(&day.rows, day.now());
+    let on_a_road = |at: &Vec2| day.now().tile_at(day.now().world_to_tile(*at)) == TileType::Road;
+    assert!(
+        !found.iter().any(on_a_road),
+        "a foot never stands on the road"
+    );
     let up = day.map.lattice().up();
     let middle = up.start_of(5) + up.width() / 2;
     let beside_the_road = found.iter().filter(|at| {

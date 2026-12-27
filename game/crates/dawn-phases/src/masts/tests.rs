@@ -42,6 +42,12 @@ fn a_mast_stands_at_each_site_from_the_first_day_of_the_masts_and_none_before() 
     assert!(masts(&with_two_sites(4)).is_empty());
     let day = with_two_sites(5);
     assert_eq!(mast_ids(&day), ["mast_0", "mast_1"]);
+    let planned = day.after(&PHASE);
+    let mut plans = planned.events().placements().iter();
+    assert!(
+        plans.all(|plan| !plan.counts_against_the_line()),
+        "a mast takes no line from her"
+    );
     let made = day.after(&PHASE);
     let feet: Vec<Vec2> = made
         .events()

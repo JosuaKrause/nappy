@@ -96,6 +96,9 @@ fn one_stands_in_the_middle_of_the_road_of_each_section_that_brings_one_close() 
     found.sort_by_key(|tile| tile.x);
     let [one, two] = two_sections().map(|(street, along)| middle_of(&day, stretch(&street, along)));
     assert_eq!(found, [one, two]);
+    let stood = day.after(&PHASE);
+    let mut plans = stood.events().placements().iter();
+    assert!(plans.all(|plan| plan.role() != base::BlockerRole::None));
     let made = day.after(&PHASE);
     assert!(
         made.book()

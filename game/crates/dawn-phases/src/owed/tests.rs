@@ -28,6 +28,13 @@ fn every_one_shot_the_run_has_not_spent_is_owed_with_no_place() {
             .all(|plan| !plan.is_placed())
     );
     assert!(made.notes()[0].text.contains("owed to her walk"));
+    assert_eq!(made.notes()[0].kind, "roll");
+    let role = made.events().placements()[0].role();
+    assert_ne!(
+        role,
+        base::BlockerRole::None,
+        "her walk is owed it in a role"
+    );
     let owed = ids(&made);
     day.spent = vec![owed[0].clone()];
     assert_eq!(ids(&day.after(&ONE_SHOTS)), owed[1..]);

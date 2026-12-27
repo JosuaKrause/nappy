@@ -232,3 +232,31 @@ fn in_a_small_park_a_group_moves_off_the_last_bench() {
         "no size had a tile that takes every bench and one that does not"
     );
 }
+
+#[test]
+fn a_groups_tile_is_the_days_draw() {
+    let at = |seed| {
+        let mut day = Day::new(5);
+        day.seed = seed;
+        let made = day.after(&PHASE);
+        of(&made, AmbientSource::ParkLawn)[0].placed_at()
+    };
+    assert!((1..8).any(|seed| at(seed) != at(0)));
+}
+
+#[test]
+fn the_shown_park_with_a_deep_lawn_holds_its_group_three_tiles_inside_as_any_park() {
+    for seed in 0..12 {
+        let mut day = Day::new(1);
+        day.seed = seed;
+        day.tutorial = Some(lesson_walk(&day.map, PARK, None));
+        let made = day.after(&PHASE);
+        let inside = day.map.calm_area_rect(PARK).grow(-3);
+        let mut groups = of(&made, AmbientSource::ParkLawn).into_iter();
+        let shown = groups.find(|plan| day.map.lot_holding(plan.placed_at()) == PARK);
+        let tile = day
+            .now()
+            .world_to_tile(shown.expect("its group").placed_at());
+        assert!(inside.has_cell(tile), "seed {seed}");
+    }
+}

@@ -59,3 +59,26 @@ fn a_walk_that_keeps_no_calm_clean_sets_none_aside() {
     day.spec = rows::DaySpec::for_section(2, 200.0, "", rows::day_spec::DEFAULT_ESCAPE_BAG);
     assert_eq!(kept(&day, &[]), CalmAreas::NONE);
 }
+
+/// The park whose swing day twelve sends her to is not counted, used or not.
+#[test]
+fn the_park_the_day_sends_her_to_counts_as_neither_used_nor_unused() {
+    let map = crate::hand::city(|draft, lattice| {
+        let lot = lattice.block_rect(PARK);
+        let mut plan = facts::BlockPlan::of(base::BlockPurpose::Park);
+        plan.force_open_on(12);
+        draft.plan_block(PARK, plan);
+        let mut layout = facts::BlockLayout::new();
+        layout.carve_open_ground(lot);
+        draft.carve_block(PARK, layout);
+    });
+    let mut day = Day::on(12, map);
+    let swings = day.map.swing_park().expect("a park with a swing");
+    assert_eq!(swings, PARK);
+    day.sent_to = vec![Cell::ZERO];
+    day.used = [PARK, OTHER_PARK, THIRD_PARK]
+        .into_iter()
+        .filter(|block| *block != swings)
+        .collect();
+    assert_eq!(kept(&day, &[]), *day.used.last().expect("two used"));
+}

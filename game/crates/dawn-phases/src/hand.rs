@@ -132,13 +132,16 @@ pub(crate) fn location(
 pub(crate) struct Builder {
     pub refuses: Vec<Cell>,
     pub asked: RefCell<Vec<(String, Cell, CellRect)>>,
+    /// The first number of the draws each build was handed.
+    pub drew: RefCell<Vec<f64>>,
 }
 
 impl BuildsPlans for Builder {
-    fn build(&self, city: CityNow<'_>, asked: &BuildAsk, _: &mut Random) -> Option<EventPlan> {
+    fn build(&self, city: CityNow<'_>, asked: &BuildAsk, draws: &mut Random) -> Option<EventPlan> {
         self.asked
             .borrow_mut()
             .push((asked.row.id().to_owned(), asked.tile, asked.within));
+        self.drew.borrow_mut().push(draws.randf());
         let is_built = !self.refuses.contains(&asked.tile);
         is_built.then(|| EventPlan::new(&asked.row, city.tile_to_world(asked.tile), &[]))
     }
@@ -154,6 +157,23 @@ pub(crate) struct Judged {
     pub takes_the_roomiest: bool,
     pub keeps_routes_on_the_run: bool,
     pub passes_todays_bodies: bool,
+    pub day: i64,
+    pub seed: i64,
+    pub has_a_corridor: bool,
+    pub standing: usize,
+    pub sack_piles: Vec<Cell>,
+}
+
+/// What a set of the day's rules was asked to hold.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Ruled {
+    pub has_a_corridor: bool,
+    pub doors: Vec<Vec2>,
+    pub notices_one_at_a_time: bool,
+    pub keeps_her_walk_open: bool,
+    pub keeps_the_main_road_open: bool,
+    pub has_the_fires: bool,
+    pub judges_what_is_drawn: bool,
 }
 
 /// What the fakes were asked while a dawn ran.
@@ -163,6 +183,11 @@ pub(crate) struct Heard {
     pub left_alone: Vec<Vec<Rect>>,
     pub quiet: Vec<Vec<Rect>>,
     pub judges: Vec<Judged>,
+    pub ruled: Vec<Ruled>,
+    /// Whether the ground for rows keeps the streets round her door clear.
+    pub from_her_door: Vec<bool>,
+    /// The day, the seed and whether it has routes, of the draw.
+    pub draw_ask: Option<(i64, i64, bool)>,
     /// The rows of the draw and how many plans it is judged among.
     pub drawn: Option<(Vec<&'static str>, usize)>,
 }
@@ -252,9 +277,19 @@ impl MakesTheRules for Makers {
         corridor: Option<&Corridor>,
         from_her_door: bool,
     ) -> Rc<dyn GroundForRows> {
+        self.heard.borrow_mut().from_her_door.push(from_her_door);
         self.fakes.ground(city, corridor, from_her_door)
     }
     fn room(&self, _: CityNow<'_>, asked: &RulesAsk<'_>) -> Box<dyn RoomOnTheStreet> {
+        self.heard.borrow_mut().ruled.push(Ruled {
+            has_a_corridor: asked.corridor.is_some(),
+            doors: asked.doors.to_vec(),
+            notices_one_at_a_time: asked.notices_one_at_a_time,
+            keeps_her_walk_open: asked.keeps_her_walk_open.is_some(),
+            keeps_the_main_road_open: asked.keeps_the_main_road_open,
+            has_the_fires: asked.fires.is_some(),
+            judges_what_is_drawn: asked.judges_what_is_drawn,
+        });
         if asked.judges_what_is_drawn {
             let left = asked.leave_alone.to_vec();
             self.heard.borrow_mut().left_alone.push(left);
@@ -406,6 +441,11 @@ impl MakesTheDraw for Makers {
             takes_the_roomiest: asked.takes_the_roomiest,
             keeps_routes_on_the_run: asked.keeps_routes_on_the_run,
             passes_todays_bodies: asked.passes_todays_bodies,
+            day: asked.day,
+            seed: asked.seed,
+            has_a_corridor: asked.corridor.is_some(),
+            standing: asked.standing.len(),
+            sack_piles: asked.sack_piles.to_vec(),
         });
         Box::new(Judge {
             refused: self.refused.clone(),
@@ -421,6 +461,12 @@ impl MakesTheDraw for Makers {
     ) -> Box<dyn DawnsDraw> {
         let rows = asked.rows.iter().map(|row| row.id()).collect();
         self.heard.borrow_mut().drawn = Some((rows, asked.placed.len()));
+        let told = (
+            asked.spec.day_number(),
+            asked.seed,
+            asked.corridor.is_some(),
+        );
+        self.heard.borrow_mut().draw_ask = Some(told);
         self.fakes.draw(city, asked, book, judge, bags)
     }
     fn reach(&self, city: CityNow<'_>, placed: &[&EventPlan]) -> Box<dyn DayReach> {
@@ -454,6 +500,9 @@ pub(crate) struct Day {
     pub standing: Vec<EventPlan>,
     pub sites: Vec<facts::MastSite>,
     pub roadblock: Option<&'static str>,
+    pub sacks: Vec<Cell>,
+    /// The tiles the resistance's task of the day is on.
+    pub sent_to: Vec<Cell>,
     pub seed: i64,
     pub heat: i64,
     pub is_traced: bool,
@@ -497,6 +546,8 @@ impl Day {
             standing: Vec::new(),
             sites: Vec::new(),
             roadblock: None,
+            sacks: Vec::new(),
+            sent_to: Vec::new(),
             seed: 4242,
             heat: 0,
             is_traced: false,
@@ -519,7 +570,7 @@ impl Day {
     /// Lends the day to `asked`, as the dawn is given it.
     pub fn lend<R>(&self, asked: impl FnOnce(&Given<'_>) -> R) -> R {
         let number = self.spec.day_number();
-        let calm = CalmAreas::of(self.now(), &self.used, number, &[]);
+        let calm = CalmAreas::of(self.now(), &self.used, number, &self.sent_to);
         let beside = self.roadblock.map(|id| self.row(id));
         let builds: Rc<dyn BuildsPlans> = self.builder.clone();
         let fires = FireStreets::default();
@@ -539,7 +590,7 @@ impl Day {
             standing: &self.standing,
             mast_sites: &self.sites,
             roadblock_row: beside.as_ref(),
-            sack_piles: &[],
+            sack_piles: &self.sacks,
             is_traced: self.is_traced,
             makes_rules: &self.makes,
             makes_the_draw: &self.makes,

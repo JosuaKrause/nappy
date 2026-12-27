@@ -4,12 +4,14 @@ use super::WayConfirmation;
 use base::{Cell, CellRect, CitySizes, OrderedMap, Rect, RunTrace, StreetLattice, Vec2};
 use facts::{
     CityDraft, CityNow, Corridor, EventPlan, FireStreets, FoundCorridor, Gates, GrownRoutes,
-    Location, LocationKind, Moves, ReachabilityGrid, RouteBranch, RouteTree, RunState, Today,
+    Location, LocationKind, Moves, PlanId, ReachabilityGrid, RouteBranch, RouteTree, RunState,
+    Today,
 };
 use ports::{
-    AroundHer, ConfirmsAWay, DaysPlans, FakeCity, FakeClock, FakeDawn, FakeEvents, FakeFronts,
-    FakeLegs, FakePlaces, FakePlans, FakeReach, FakeStreet, FakeUnit, FakeWays, GroundAndPlans,
-    HerNow, LocationId, SeenGround, Told, WarningBoard,
+    AroundHer, ConfirmsAWay, DawnsDraw, DaysPlans, DrawnStreet, FakeCity, FakeClock, FakeDawn,
+    FakeEvents, FakeFronts, FakeLegs, FakePlaces, FakePlans, FakeReach, FakeStreet, FakeUnit,
+    FakeWays, GroundAndPlans, HerNow, LocationId, PlaceBook, Readiness, SeenGround, Told, UnitId,
+    WarningBoard,
 };
 use rows::{EventCatalogue, PictureSizes, PlacementView};
 use std::rc::Rc;
@@ -271,4 +273,104 @@ fn what_a_unit_drawn_has_for_her_walk_is_handed_on_once() {
     assert_eq!(handed.len(), 1);
     assert!(world.plans.plan(handed[0]).is_handed_to_her_walk());
     assert!(way.take_what_her_walk_is_owed().is_empty());
+}
+
+#[test]
+fn a_place_with_no_way_to_it_is_refused_and_nothing_draws() {
+    let mut world = World::new();
+    world.unit(60, Vec::new());
+    world.reach.shut = vec![Cell::new(62, 2)];
+    let mut way = WayConfirmation::default();
+    assert_eq!(world.stands(&mut way, 62, true), (false, 0));
+    assert_eq!(world.drawn(), [false]);
+}
+
+/// A draw that has always one more unit to draw, so that no pass along a way comes up empty.
+struct Endless(u32);
+
+impl DawnsDraw for Endless {
+    fn undrawn_within(&self, _: Vec2, _: f64) -> Vec<UnitId> {
+        vec![UnitId(0)]
+    }
+    fn distance_from(&self, _: UnitId, _: Vec2) -> f64 {
+        0.0
+    }
+    fn draw_ahead(&self) -> f64 {
+        0.0
+    }
+    fn draw(
+        &mut self,
+        _: UnitId,
+        _: &mut GroundAndPlans<'_>,
+        _: &mut dyn PlaceBook,
+    ) -> Vec<PlanId> {
+        self.0 += 1;
+        Vec::new()
+    }
+    fn ground_of(&self, _: UnitId) -> CellRect {
+        unreachable!("not asked")
+    }
+    fn name_of(&self, _: UnitId) -> String {
+        unreachable!("not asked")
+    }
+    fn next_towards(&self, _: UnitId) -> UnitId {
+        unreachable!("not asked")
+    }
+    fn readiness(&self, _: UnitId, _: DrawnStreet<'_>) -> Readiness {
+        unreachable!("not asked")
+    }
+    fn work_towards(&mut self, _: UnitId, _: DrawnStreet<'_>, _: &mut dyn FnMut() -> bool) -> bool {
+        unreachable!("not asked")
+    }
+    fn read_one_again(&mut self, _: DrawnStreet<'_>) -> bool {
+        unreachable!("not asked")
+    }
+    fn draw_them_all(
+        &mut self,
+        _: CityNow<'_>,
+        _: &[&EventPlan],
+        _: PlanId,
+        _: &mut dyn PlaceBook,
+    ) -> Vec<EventPlan> {
+        unreachable!("not asked")
+    }
+}
+
+#[test]
+fn a_way_whose_ground_never_stops_drawing_is_given_up_after_so_many_passes() {
+    let mut world = World::new();
+    let mut endless = Endless(0);
+    let mut way = WayConfirmation::default();
+    let found = {
+        let mut around = world.around();
+        around.draw = &mut endless;
+        way.a_way_stands(Cell::new(62, 2), &mut |_| true, &mut around)
+    };
+    assert!(!found);
+    assert_eq!(endless.0 % super::PASSES, 0);
+    assert!(endless.0 >= super::PASSES);
+}
+
+/// The ground drawn round her is certain only well short of the nearest undrawn unit: by how far a unit is drawn ahead,
+/// less half the eight tiles a way's ground is drawn by.
+#[test]
+fn a_place_stands_unasked_only_well_short_of_the_nearest_undrawn_unit() {
+    let asked = |x| {
+        let mut world = World::new();
+        world.unit(60, Vec::new());
+        world.stands(&mut WayConfirmation::default(), x, true).1
+    };
+    let mut world = World::new();
+    world.unit(60, Vec::new());
+    let her = at(Cell::new(2, 2));
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let size = lattice.sizes().tile();
+    let tile = f64::from(size.x.max(size.y));
+    let within = world.draw.distance_from(UnitId(0), her) - (400.0 - 4.0 * tile);
+    let last = (3..60)
+        .take_while(|&x| at(Cell::new(x, 2)).distance_to(her) < within)
+        .last()
+        .expect("some are short of it");
+    assert_eq!(asked(last), 0, "inside the certain ground");
+    assert_eq!(asked(last + 1), 1, "past it a way from home is asked");
 }

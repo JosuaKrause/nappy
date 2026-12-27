@@ -102,3 +102,33 @@ fn a_walk_drawn_before_she_sets_off_is_drawn_whole_and_its_routes_uncut() {
     let (_, _, _, draw) = made.into_parts();
     assert!(draw.undrawn_within(Vec2::ZERO, f64::INFINITY).is_empty());
 }
+
+#[test]
+fn the_judge_and_the_draw_are_told_the_day_its_seed_its_routes_and_what_stands() {
+    let mut day = Day::new(5);
+    day.seed = 77;
+    day.sacks = vec![Cell::new(3, 4)];
+    day.standing = vec![day.plan("busker", day.middle_of(Cell::new(40, 16)))];
+    day.after(&PHASE);
+    let heard = day.makes.heard.borrow();
+    let judge = &heard.judges[0];
+    assert_eq!((judge.day, judge.seed, judge.standing), (5, 77, 1));
+    assert!(judge.has_a_corridor);
+    assert_eq!(judge.sack_piles, day.sacks);
+    assert_eq!(heard.draw_ask, Some((5, 77, true)));
+}
+
+#[test]
+fn the_rows_drawn_are_as_they_are_on_the_day() {
+    let day = Day::new(14);
+    let made = day.lend(super::rows_of);
+    for row in &made {
+        let whole = day.row(row.id()).for_day(14);
+        assert_eq!(
+            format!("{:?}", row.redraft()),
+            format!("{:?}", whole.redraft()),
+            "{}",
+            row.id()
+        );
+    }
+}

@@ -186,3 +186,47 @@ fn the_park_of_the_day_before_is_spoiled_in_sight_of_the_way_on() {
         assert!(nearest <= 2.0, "seed {seed}: {nearest}");
     }
 }
+
+#[test]
+fn in_a_park_with_things_of_its_own_no_two_stand_on_each_other() {
+    for side in 8..24 {
+        let map = crate::hand::city(|draft, lattice| {
+            let lot = lattice.block_rect(PARK);
+            let mut layout = facts::BlockLayout::new();
+            layout.carve_open_ground(base::CellRect::at(lot.position, Cell::new(side, 7)));
+            draft.carve_block(PARK, layout);
+        });
+        let mut day = Day::on(12, map);
+        day.used = vec![PARK];
+        for seed in 0..12 {
+            day.seed = seed;
+            let made = day.after(&PHASE);
+            let plans = made.events().placements();
+            for (line, one) in plans.iter().enumerate() {
+                for two in &plans[line + 1..] {
+                    let apart = one.placed_at().distance_to(two.placed_at());
+                    assert!(
+                        apart >= rows::event_rules::EVENT_SPACING_ANY,
+                        "side {side} seed {seed}: {apart}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// Where the park's own rule leaves two tiles side by side, every cell's thing would go there: the first takes it.
+#[test]
+fn where_little_ground_is_left_no_two_stand_on_each_other() {
+    let mut day = Day::new(12);
+    day.used = vec![PARK];
+    let lot = day.map.calm_area_rect(PARK);
+    let left = lot.position + Cell::new(lot.size.x / 2, lot.size.y / 2);
+    let tiles = day.map.rect_tiles(lot);
+    let refused = tiles
+        .into_iter()
+        .filter(|tile| *tile != left && *tile != left + Cell::new(1, 0));
+    day.makes.no_park_ground = refused.collect();
+    let made = day.after(&PHASE);
+    assert_eq!(in_each_park(&day, &made), [1, 0, 0]);
+}

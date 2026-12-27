@@ -64,6 +64,8 @@ fn each_lesson_stands_on_the_sidewalk_of_its_street_and_takes_its_place() {
     let day = lesson_day();
     let made = day.after(&PHASE);
     let slots = route(&day).lesson_slots().to_vec();
+    let judge = day.makes.heard.borrow().judges[0].clone();
+    assert!(judge.takes_the_roomiest && judge.keeps_routes_on_the_run);
     assert_eq!(made.events().placements().len(), slots.len());
     for (slot, tiles) in slots.iter().zip(stood(&day)) {
         assert!(band(&day, slot).has_cell(tiles[0]), "{}", slot.row_id());
@@ -73,6 +75,7 @@ fn each_lesson_stands_on_the_sidewalk_of_its_street_and_takes_its_place() {
         assert!(made.book().held_by(*id).is_some());
     }
     assert_eq!(made.notes().len(), slots.len());
+    assert_eq!(made.notes()[0].kind, "plan");
     assert!(
         made.notes()[0]
             .text

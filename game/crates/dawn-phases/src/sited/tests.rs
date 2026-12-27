@@ -109,16 +109,18 @@ fn a_streets_ground_is_each_tile_as_often_as_it_is_offered_and_none_on_top_of_he
     );
 }
 
-/// A recipe's `busker` on the middle of `tile`, or on `off` px from it, on a day with one place holding its street
-/// and the ground offering `offered`.
-fn recipe(
+/// A recipe's `busker` on the middle of `tile`, or `off` px from it, on a day with one place holding its street and
+/// the ground offering `offered`; with it the run and the first draw the build was handed.
+#[allow(clippy::too_many_arguments, reason = "each case changes one of them")]
+fn recipe_on(
+    mut day: Day,
     tile: Cell,
     off: f64,
     offered: Cell,
     room: bool,
     number: i64,
-) -> Result<EventPlan, String> {
-    let mut day = Day::new(number);
+    already: &[EventPlan],
+) -> (Result<EventPlan, String>, (CellRect, f64)) {
     day.offer([offered]);
     if !room {
         day.makes.no_room = vec![tile];
@@ -139,14 +141,30 @@ fn recipe(
         day: number,
         at: day.middle_of(tile) + Vec2::new(off, 0.0),
         seed: 3,
-        already: &[],
+        already,
         standing: &[],
         ground: &day.makes.fakes.street,
         builds: &*day.builder,
         book: &book,
     };
     let mut rules = ports::MakesTheRules::room(&day.makes, day.now(), &Default::default());
-    recipe_placement(&asked, day.now(), &mut *rules)
+    let found = recipe_placement(&asked, day.now(), &mut *rules);
+    let within = day.builder.asked.borrow().last().map(|ask| ask.2);
+    let drew = day.builder.drew.borrow().last().copied();
+    (
+        found,
+        (within.unwrap_or_default(), drew.unwrap_or_default()),
+    )
+}
+
+fn recipe(
+    tile: Cell,
+    off: f64,
+    offered: Cell,
+    room: bool,
+    number: i64,
+) -> Result<EventPlan, String> {
+    recipe_on(Day::new(number), tile, off, offered, room, number, &[]).0
 }
 
 #[test]
@@ -160,4 +178,47 @@ fn a_recipes_row_stands_where_it_is_named_or_says_why_not() {
     assert!(why(recipe(tile, 0.0, other, true, 5)).contains("does not take busker there"));
     assert!(why(recipe(Cell::new(50, 16), 0.0, tile, true, 5)).contains("no location holds"));
     assert!(why(recipe(tile, 0.0, tile, false, 5)).contains("rules refuse busker"));
+}
+
+#[test]
+fn a_recipes_row_the_units_draw_keeps_its_route_on_its_run_and_is_built_from_the_scenes_seed() {
+    let tile = Cell::new(40, 16);
+    let day = Day::new(5);
+    let mut draws = Random::new(3);
+    let first = draws.randf();
+    let (_, asked) = recipe_on(day, tile, 0.0, tile, true, 5, &[]);
+    assert_eq!(asked.0, her_street().run_rect());
+    assert_eq!(asked.1, first);
+}
+
+#[test]
+fn a_recipes_row_takes_a_role_and_is_judged_among_what_the_scene_laid_before_it() {
+    let tile = Cell::new(40, 16);
+    let (stood, _) = recipe_on(Day::new(5), tile, 0.0, tile, true, 5, &[]);
+    assert_ne!(stood.expect("it stands").role(), base::BlockerRole::None);
+    let mut day = Day::new(5);
+    day.makes.apart = 100.0;
+    let beside = day.plan("busker", day.middle_of(Cell::new(41, 16)));
+    let (refused, _) = recipe_on(day, tile, 0.0, tile, true, 5, &[beside]);
+    assert!(refused.expect_err("too near").contains("rules refuse"));
+}
+
+#[test]
+fn a_roadblock_across_a_section_never_stands_on_its_sidewalks() {
+    let mut day = Day::new(13);
+    let place = section(stretch(4));
+    let road = |tile: &Cell| day.now().tile_at(*tile) == TileType::Road;
+    let refuses = day
+        .map
+        .rect_tiles(place.tiles())
+        .into_iter()
+        .filter(road)
+        .collect();
+    day.builder = std::rc::Rc::new(crate::hand::Builder {
+        refuses,
+        ..Default::default()
+    });
+    let row = day.row("roadblock");
+    let found = across_the_section(&row, &*day.builder, day.now(), &place, &mut Random::new(1));
+    assert!(found.is_none());
 }
