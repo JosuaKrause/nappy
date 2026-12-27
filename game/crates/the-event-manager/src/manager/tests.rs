@@ -2,6 +2,7 @@
 //! who is put where a door lets her out.
 
 mod begun;
+mod counted;
 mod doored;
 mod dressed;
 mod kept;
@@ -99,6 +100,8 @@ struct Street {
     sends_on_her_way: bool,
     /// What a door had carried out on her at once.
     carried: Vec<HerOrder>,
+    /// What a look at the clock costs, so that a step's time for work ahead runs out.
+    a_look_takes: i64,
 }
 
 impl Street {
@@ -167,6 +170,7 @@ impl Street {
             huts: FakeCrowd::default(),
             sends_on_her_way: true,
             carried: Vec::new(),
+            a_look_takes: 0,
         }
     }
 
@@ -217,7 +221,10 @@ impl Street {
         call: impl FnOnce(&mut EventManager, &mut AroundTheEvents<'_>) -> R,
     ) -> R {
         let (legs, past_her) = (FakeLegs::default(), FakePastHer::default());
-        let clock = FakeClock::default();
+        let clock = FakeClock {
+            a_look_takes: self.a_look_takes,
+            ..FakeClock::default()
+        };
         let (mut judge, mut book) = (FakePlaces::default(), FakePlaces::default());
         let mut reach = FakeReach::default();
         let mut crowd = FakeCrowd::default();
