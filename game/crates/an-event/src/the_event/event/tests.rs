@@ -9,6 +9,7 @@ use ports::{
 };
 use rows::EventCatalogue;
 
+mod abilities;
 mod old_game;
 
 const STEP: f64 = 1.0 / 60.0;
