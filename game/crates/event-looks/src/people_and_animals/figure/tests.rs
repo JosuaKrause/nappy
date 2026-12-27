@@ -504,3 +504,20 @@ fn the_caret_is_over_a_figure_after_its_picture() {
         .expect("its caret");
     assert!(picture < mark);
 }
+
+#[test]
+fn a_follower_takes_a_corner_over_24_px_of_ground_either_side() {
+    let mut chase = seen("street_chase");
+    let back = chase.row.look().trails_behind();
+    // The robber turned east 6 px of ground nearer to himself than where the policeman runs now.
+    let corner = Vec2::new(place().x() - (back - 6.0), place().y());
+    chase.trail = vec![Vec2::new(corner.x(), 0.0), corner, place()];
+    chase.trail_covered = 500.0;
+    let running = FigurePose::Running;
+    let turning = ModelledFigure::Policeman.picture(running, 1, 500.0 - back, None);
+    let names = drawn(&chase).names();
+    assert!(
+        names.contains(&turning),
+        "he is on the slant already: {names:?}"
+    );
+}

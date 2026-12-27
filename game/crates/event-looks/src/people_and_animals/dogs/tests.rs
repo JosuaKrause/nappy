@@ -287,3 +287,38 @@ fn a_dog_sent_at_her_is_held_back_as_it_comes_out_over_32_px_and_one_that_waited
     let foot = place() + dog.off_his_ground(pose, 2, 0.0) + dog.foot();
     assert!(near(pictured(&waited, 1.0).1, standing_at(foot).position));
 }
+
+/// The dragged lead of a dog that turned a square corner just behind it, without the loop of its handle.
+#[test]
+fn a_dragged_lead_rounds_a_corner_and_ends_in_an_open_loop() {
+    let mut turned = loose(0.0);
+    turned.trail = vec![Vec2::new(92.0, 40.0), Vec2::new(92.0, 100.0), place()];
+    let lies = leads(&turned).0;
+    let (lead, looped) = lies.split_at(lies.len() - 11);
+    let turn = |three: &[Vec2]| {
+        let (a, b) = (three[1] - three[0], three[2] - three[1]);
+        a.angle_to(b).abs()
+    };
+    let sharpest = lead.windows(3).map(turn).fold(0.0, f64::max);
+    assert!(sharpest < 0.6, "no kink: {sharpest} rad");
+    // The loop opens 3 px to the sides of the way the lead ends.
+    let end = lead[lead.len() - 1];
+    let along = lead[lead.len() - 2].direction_to(end);
+    let aside: Vec<f64> = looped
+        .iter()
+        .map(|p| (*p - end).dot(along.orthogonal()))
+        .collect();
+    let wide =
+        aside.iter().copied().fold(0.0, f64::max) - aside.iter().copied().fold(0.0, f64::min);
+    assert!(wide > 2.5 && wide < 3.1, "{wide}");
+}
+
+#[test]
+fn a_dragged_lead_closes_in_on_the_way_the_dog_ran_toward_its_end() {
+    let cycle = ModelledFigure::LooseDog.ground_of_a_cycle(FigurePose::Running, 0);
+    for share in [0.0, 0.2, 0.4, 0.6, 0.8] {
+        let lies = leads(&loose(cycle * share)).0;
+        let end = lies[lies.len() - 12];
+        assert!((end.y() - place().y()).abs() < 0.5, "{share}: {end:?}");
+    }
+}
