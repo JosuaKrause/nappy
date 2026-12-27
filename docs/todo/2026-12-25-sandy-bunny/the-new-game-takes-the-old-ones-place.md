@@ -2,7 +2,7 @@
 
 **Step 6 of the plan** ([plan.md](plan.md), sections 8, 11, 12 and 14).
 
-**What the player gets:** the normal address shows the new game, and their run in progress is carried over, if that works (step 1 tries it). The old game stays at `/old/` until they let it go.
+**What the player gets:** the normal address shows the new game, and their run in progress is carried over, if that works (step 4 tries it). The old game stays at `/old/` until they let it go.
 
 **What it is:** `/rc/` becomes the new game, then `/` with a release. The old save is read once. The documents land that no longer name the old game's files. Then `src/`, `tests/`, `scenes/` and the tools that need Godot are deleted in one pull request, and each recording leaves the tests once the rule it stood in for has a test of its own.
 

@@ -2,11 +2,11 @@ priority: now
 
 # sandy-bunny — The whole game moves from Godot to Rust · filed 2026-12-25
 
-**What is decided** (the record is `docs/decisions/2026-12-25-sandy-bunny.md`): the whole game, engine and code, is written again in Rust, without Godot. It grows beside the game there is, at `/rc/rust/`, until it plays as nearly the same as can be checked, and then takes its place. **Until then nothing new comes into how the old game plays.**
+**What is decided** (the record is `docs/decisions/2026-12-25-sandy-bunny.md`): the whole game, engine and code, is written again in Rust, without Godot. It grows beside the game there is, at `/rc/next/`, until it plays as nearly the same as can be checked, and then takes its place. **Until then nothing new comes into how the old game plays.**
 
-**How it is built:** [plan.md](plan.md), signed by two planners. The contracts come first, then parts that need no other part, side by side, each with unit tests of its own, and finished parts go into `main` several at a time. The plan has seven steps, 0 to 6, and each is an item below; from step 1 on each is something the player opens on the phone.
+**How it is built:** [plan.md](plan.md), signed by two planners. The contracts come first, then parts that need no other part, side by side, each with unit tests of its own, and finished parts go into `main` several at a time. The plan has seven steps, 0 to 6; each that is still open is an item below, and from step 1 on each is something the player opens on the phone. **Step 1 is built and gate 1 is passed** (inbox #2978 in lilac-penguin; the record sandy-bunny-cozy-newt), so the wave of parts behind it is open.
 
-**What waits for the player,** both only once step 1 stands: what share of the helpers' work goes into the rewrite, and what is enough at steps 1 and 2 to go on without asking them again (plan.md, "Your questions", 2 and 3).
+**What waits for the player,** both due now that step 1 stands: what share of the helpers' work goes into the rewrite, and what is enough at steps 1 and 2 to go on without asking them again (plan.md, "Your questions", 2 and 3).
 
 **The player's words** (the playtest files are `docs/playtests/2026-12-25-gentle-lynx.md`, `docs/playtests/2026-12-26-plush-hedgehog.md` and `docs/playtests/2026-12-26-calm-ibis.md`), direct quotes, in the order said:
 
@@ -46,7 +46,7 @@ priority: now
 
 ## How long the start takes, measured
 
-On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome on a desktop computer, with the network held to 10 Mbit/s, the processor slowed 4 times and nothing cached. Times are from the page's opening. Step 1 is measured under the same limits, against the later moment named under the table.
+On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome on a desktop computer, with the network held to 10 Mbit/s, the processor slowed 4 times and nothing cached. Times are from the page's opening. Gate 1 is held, under the same limits, against the later moment named under the table; what step 1 measured is in the record sandy-bunny-cozy-newt.
 
 | What | Seconds |
 |---|---|
@@ -62,9 +62,8 @@ On 2026-12-26 (UTC), the build v0.29.3-700 of `/rc/`, one run in headless Chrome
 
 **Items,** in the plan's order.
 1. [the-contracts-the-recordings-and-two-real-parts.md](the-contracts-the-recordings-and-two-real-parts.md), step 0
-2. [she-walks-a-city-the-new-game-makes.md](she-walks-a-city-the-new-game-makes.md), step 1
-3. [people-cars-and-traffic-lights.md](people-cars-and-traffic-lights.md), step 2
-4. [the-whole-of-day-one.md](the-whole-of-day-one.md), step 3
-5. [fourteen-days-the-resistance-and-saving.md](fourteen-days-the-resistance-and-saving.md), step 4
-6. [the-escape-and-every-ending.md](the-escape-and-every-ending.md), step 5
-7. [the-new-game-takes-the-old-ones-place.md](the-new-game-takes-the-old-ones-place.md), step 6
+2. [people-cars-and-traffic-lights.md](people-cars-and-traffic-lights.md), step 2
+3. [the-whole-of-day-one.md](the-whole-of-day-one.md), step 3
+4. [fourteen-days-the-resistance-and-saving.md](fourteen-days-the-resistance-and-saving.md), step 4
+5. [the-escape-and-every-ending.md](the-escape-and-every-ending.md), step 5
+6. [the-new-game-takes-the-old-ones-place.md](the-new-game-takes-the-old-ones-place.md), step 6

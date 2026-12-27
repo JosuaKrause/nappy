@@ -217,6 +217,8 @@ impl OwnsWarnings for Resistance {
 pub struct Root<H, S> {
     her: Box<dyn HerPart>,
     her_now: HerNow,
+    /// Where a recording has her and the camera in this step, `None` in a game that is played.
+    recorded: Option<(HerPlaced, Vec2, f64)>,
     baby: Box<dyn BabyPart>,
     baby_now: BabyNow,
     day: Box<dyn DayPart>,
@@ -268,7 +270,7 @@ pub struct Root<H, S> {
     trace: RunTrace,
     placards: Option<Vec2>,
 }
-pub trait HerPart: TakesOrders {
+pub trait HerPart: TakesOrders + TakesHerPlace {
     fn step(
         &mut self,
         keys: HerKeys,
@@ -457,7 +459,13 @@ impl<H: Boxes, S: SendsToHer> Root<H, S> {
                     r.crowd.solid_within(near, &mut solid);
                 }
                 StepPart::Her => {
-                    r.her_now = r.her.step(keys, &*r.slide, &solid, delta);
+                    r.her_now = match &r.recorded {
+                        Some((at, ..)) => {
+                            let ground = ground!(r);
+                            r.her.step_to(delta, &keys, &ground, at)
+                        }
+                        None => r.her.step(keys, &*r.slide, &solid, delta),
+                    };
                 }
                 StepPart::Baby => {
                     let city = CityNow {
@@ -475,7 +483,12 @@ impl<H: Boxes, S: SendsToHer> Root<H, S> {
                     r.told = told;
                     r.her_now.baby_is_awake = r.baby_now.state == BabyState::Awake;
                 }
-                StepPart::CameraPlace => r.view = SeenGround::around(r.her_now.place),
+                StepPart::CameraPlace => {
+                    if let Some((_, place, margin)) = r.recorded {
+                        r.her.note_the_camera_at(place, margin);
+                    }
+                    r.view = SeenGround::around(r.her_now.place);
+                }
                 StepPart::Contact => touched = r.resistance.touches(&r.her_now, &r.manager.hands),
                 StepPart::TaskDone => {
                     if let Some(step) = touched.take() {
