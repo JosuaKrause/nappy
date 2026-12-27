@@ -138,3 +138,6 @@ impl Watcher for TurnHere {
         self.applies(ask.around, frame)
     }
 }
+
+#[cfg(test)]
+mod tests;

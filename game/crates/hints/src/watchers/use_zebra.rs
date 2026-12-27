@@ -112,3 +112,6 @@ impl Watcher for UseZebra {
         self.armed = false;
     }
 }
+
+#[cfg(test)]
+mod tests;

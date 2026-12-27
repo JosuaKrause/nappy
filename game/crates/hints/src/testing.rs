@@ -122,6 +122,13 @@ fn drawn_city(lattice: &StreetLattice, crossings: bool) -> CityMap {
                         let side = lattice.sidewalk() as i32;
                         offset >= side && offset < width - side
                     };
+                    // The lesson walk's park, calm ground.
+                    if lattice
+                        .block_rect(JUNCTION + Cell::new(0, -2))
+                        .has_cell(tile)
+                    {
+                        return ',';
+                    }
                     match (offsets.x >= 0, offsets.y >= 0) {
                         (false, false) => '#',
                         (true, false) if in_road(offsets.x, true) => '=',
@@ -216,11 +223,6 @@ impl Ground {
         self.reshut();
     }
 
-    pub fn fence(&mut self, tiles: &[Cell]) {
-        self.fenced.extend(tiles.iter().copied());
-        self.close(tiles);
-    }
-
     fn reshut(&mut self) {
         self.today.shut_as_recorded(
             self.closed.iter().copied().collect(),
@@ -255,14 +257,6 @@ impl Ground {
 
     pub fn noisy(&mut self, id: EventId, level: f64, within: f64) {
         self.events.noise.push((id, level, within));
-    }
-
-    pub fn event(&mut self, id: EventId) -> &mut EventNow {
-        self.events
-            .list
-            .iter_mut()
-            .find(|event| event.id == id)
-            .expect("stood")
     }
 
     /// The first row of the catalogue `matches` accepts.

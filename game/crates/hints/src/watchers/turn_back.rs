@@ -238,3 +238,6 @@ impl Watcher for TurnBack {
         true
     }
 }
+
+#[cfg(test)]
+mod tests;

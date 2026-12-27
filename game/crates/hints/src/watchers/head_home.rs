@@ -64,3 +64,6 @@ impl Watcher for HeadHome {
         !frame.asleep
     }
 }
+
+#[cfg(test)]
+mod tests;
