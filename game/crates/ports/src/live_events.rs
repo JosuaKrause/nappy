@@ -839,7 +839,8 @@ impl EventsAtHand for FakeEvents {
         id: EventId,
         word: EventWord,
     ) {
-        self.told_in_the_crowd.push((id, word.clone(), crowd.picture));
+        self.told_in_the_crowd
+            .push((id, word.clone(), crowd.picture));
         self.tell(on, her, id, word);
     }
     fn stream(
