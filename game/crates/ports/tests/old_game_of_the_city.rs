@@ -249,6 +249,7 @@ impl Turns for Recorded {
             exit_corridor: 0,
             length: corner.length,
             covered: 0.0,
+            radius: 0.0,
             room_behind: 0.0,
         })
     }

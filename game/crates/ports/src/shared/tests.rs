@@ -2039,3 +2039,33 @@ fn a_fire_reaches_from_the_west_end_of_what_burns_to_the_east_end_of_the_last() 
     });
     assert_eq!(nothing, None);
 }
+
+/// A source that says it cannot come to her and would give without end if it were asked.
+struct Unreachable;
+
+impl Gives for Unreachable {
+    fn gives_at(&self, _world: &dyn WorldMap, _at: Vec2, _after: f64) -> f64 {
+        f64::INFINITY
+    }
+    fn horizon(&self) -> f64 {
+        f64::INFINITY
+    }
+    fn strikes(&self, _world: &dyn WorldMap, _her: &HerGround) -> bool {
+        false
+    }
+    fn is_out_of_reach(&self, _at: Vec2, _velocity: Vec2) -> bool {
+        true
+    }
+}
+
+#[test]
+fn a_source_out_of_reach_is_left_out_of_the_series_without_being_asked() {
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let world = OpenGround::new(lattice.ground_rule());
+    for velocity in [Vec2::ZERO, Vec2::RIGHT] {
+        let her = HerNow::standing(Vec2::ZERO, velocity);
+        let mut series = [1.5; 4];
+        add_what_it_will_give(&Unreachable, &her, &world, &mut series);
+        assert_eq!(series, [1.5; 4]);
+    }
+}

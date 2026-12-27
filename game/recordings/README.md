@@ -15,6 +15,12 @@ classes, and change nothing of it.
   ([rows/README.md](rows/README.md)).
 - **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
   ([facts/README.md](facts/README.md)).
+- **`crowd/`** walks the walkers of a day's crowd and writes each down after every step: his place, his lane, his pace,
+  the state of his draws and what his picture has of him; with it what they are given by others, the cars' gaps, the
+  figures and the bodies of the day. `crowd/ask.sh --help` says how it is run, and the heads of `crowd/walks.gd` and of
+  `crates/crowd/src/walkers/body/tests/old_game.rs` what is asked. Its cities are those of `facts/`.
+  `crowd/day.sh` asks the whole crowd: a day of it as it is made, and her walk through it with the opening shot
+  (`crowd/day.gd`, `crowd/her.gd`).
 - **`her/`** walks her with held keys. `walks.gd` goes through city 4242: past houses, into corners, between two parked
   cars, into a park, running until the baby's meter is full. `made.gd` goes past things put up for it: a fence of poles, a
   trunk, cars at an angle, a fountain, an inner corner, a gap, and through a shove, a hold, her door and a hut. The answers
