@@ -7,7 +7,7 @@ an-event	EventBehaviours	FigureLook	moved	rows::look_boxes::followers
 an-event	EventBehaviours	EventPictures	moved	rows::event_pictures::lies_where_it_ran	
 an-event	EventBump	Crowd	moved	base::crowd_numbers::BUMP_DURATION base::crowd_numbers::BUMP_INNER_RADIUS base::crowd_numbers::BUMP_INTENSITY base::crowd_numbers::BUMP_OUTER_RADIUS base::crowd_numbers::BUMP_PLAYER_SHARE base::crowd_numbers::BUMP_RADIUS	
 an-event	EventBump	LaneMover	moved	base::crowd_numbers::STEER_SPEED	
-an-event	EventInstance	EventFootprints	moved	rows::event_boxes::drawn_box_of rows::event_boxes::footprint_of rows::event_boxes::hut_guard_beside rows::event_boxes::raised_hand_rect rows::event_boxes::warning_guard_rect rows::event_boxes::warning_picture_size ports::HutLines::stands_at ports::EventNow::drawn	
+an-event	EventInstance	EventFootprints	moved	rows::event_boxes::drawn_box_of rows::event_boxes::footprint_of rows::event_boxes::hut_guard_beside rows::event_boxes::raised_hand_rect rows::event_boxes::warning_guard_rect rows::event_boxes::warning_picture_size ports::HutLines::stands_at ports::EventNow::drawn facts::hut_doorway	
 an-event	EventInstance	EventPictures	moved	rows::event_pictures::silhouette_of ports::ThoughtSeen	
 atlas-and-ground	GroundPieces	GroundTiles	moved	rows::ground_tiles::ALLEY rows::ground_tiles::ALLEY_CRACKED_BROKEN_A rows::ground_tiles::ALLEY_CRACKED_BROKEN_B rows::ground_tiles::ALLEY_CRACKED_CRACKED_A rows::ground_tiles::ALLEY_CRACKED_CRACKED_B rows::ground_tiles::ALLEY_CRACKED_HAIRLINE_A rows::ground_tiles::ALLEY_CRACKED_HAIRLINE_B rows::ground_tiles::BULKHEAD rows::ground_tiles::COURTYARD rows::ground_tiles::FENCE rows::ground_tiles::FENCE_EAST rows::ground_tiles::FOREST rows::ground_tiles::GRASS rows::ground_tiles::MOUNTAIN rows::ground_tiles::MOUNTAIN_FOOT rows::ground_tiles::PLAY_POURED rows::ground_tiles::PLAY_TILES rows::ground_tiles::PLAZA rows::ground_tiles::PRECINCT rows::ground_tiles::QUIET_SQUARE rows::ground_tiles::ROAD rows::ground_tiles::ROAD_CRACKED_BROKEN_A rows::ground_tiles::ROAD_CRACKED_BROKEN_B rows::ground_tiles::ROAD_CRACKED_CRACKED_A rows::ground_tiles::ROAD_CRACKED_CRACKED_B rows::ground_tiles::ROAD_CRACKED_HAIRLINE_A rows::ground_tiles::ROAD_CRACKED_HAIRLINE_B rows::ground_tiles::ROUTE_KERB_TWIN rows::ground_tiles::SIDEWALK rows::ground_tiles::SIDEWALK_CRACKED_BROKEN_A rows::ground_tiles::SIDEWALK_CRACKED_BROKEN_B rows::ground_tiles::SIDEWALK_CRACKED_CRACKED_A rows::ground_tiles::SIDEWALK_CRACKED_CRACKED_B rows::ground_tiles::SIDEWALK_CRACKED_HAIRLINE_A rows::ground_tiles::SIDEWALK_CRACKED_HAIRLINE_B rows::ground_tiles::SIDEWALK_KERB_E rows::ground_tiles::SIDEWALK_KERB_MAIN_E rows::ground_tiles::SIDEWALK_KERB_MAIN_N rows::ground_tiles::SIDEWALK_KERB_MAIN_S rows::ground_tiles::SIDEWALK_KERB_MAIN_W rows::ground_tiles::SIDEWALK_KERB_N rows::ground_tiles::SIDEWALK_KERB_S rows::ground_tiles::SIDEWALK_KERB_W rows::ground_tiles::SPOILED rows::ground_tiles::STOOP	
 atlas-and-ground	SceneryGround	GroundTiles	moved	rows::ground_tiles::BULKHEAD rows::ground_tiles::WATER	
@@ -74,7 +74,7 @@ event-looks	SpreadLook	EventPictures	moved	rows::event_pictures::BARRICADE_PILE 
 event-looks	SteamLook	BuildingRooms	moved	rows::picture_names::GROUP	
 event-looks	BoomLook	EventPictures	moved	rows::event_pictures::gate_runs_north_south rows::event_pictures::native_size	
 event-looks	BuildingFire	EventPictures	moved	rows::event_pictures::native_size	
-event-looks	CheckpointLook	EventFootprints	moved	rows::event_boxes::hut_place ports::HutLines::stands_at	
+event-looks	CheckpointLook	EventFootprints	moved	rows::event_boxes::hut_place ports::HutLines::stands_at facts::hut_doorway	
 event-looks	CheckpointLook	EventPictures	moved	rows::event_pictures::native_size	
 event-looks	CrashLook	EventPictures	moved	rows::event_pictures::native_size	
 event-looks	EventVehicleLook	EventPictures	moved	rows::event_pictures::ARMY_TRUCK_BY_VIEW rows::event_pictures::UNMARKED_VAN_BY_VIEW rows::event_pictures::native_size paint::Pictures::find	
@@ -416,7 +416,7 @@ dawn-phases	DawnContext	RowGround	trait	ports::GroundForRows
 dawn-phases	DawnContext	UnitDraw	trait	ports::DawnsDraw ports::UnitId	
 dawn-phases	DawnDraw	UnitBags	trait	ports::ViewBag	
 dawn-phases	DawnMasts	DoorClearanceRule	moved	ports::StreetRule	
-dawn-phases	DawnRoadblockCount	DayReach	moved	ports::DayReach::would_reach ports::DayReach::shut	
+dawn-phases	DawnRoadblockCount	DayReach	moved	ports::MakesTheDraw::paths ports::DayPaths::paths_over	
 dawn-phases	DawnScripted	RowGround	trait	ports::GroundForRows	
 dawn-phases	DawnTutorial	DayLocations	trait	ports::PlaceBook	
 dawn-phases	DawnTutorial	RowGround	trait	ports::GroundForRows	
@@ -425,7 +425,7 @@ dawn-phases	EventScheduler	PlanBuilder	trait	ports::BuildsPlans
 dawn-phases	EventScheduler	WalkGround	moved	ports::StreetRule	
 dawn-phases	RoadblockPhase	DayLocations	trait	ports::PlaceBook	
 dawn-phases	RuleAsk	SteppedWork	trait	ports::RoomOnTheStreet::go_on_with_room ports::RoomLeft	
-dawn-phases	RuledRoadblockGround	DayReach	moved	ports::DayReach::would_reach ports::DayReach::shut	
+dawn-phases	RuledRoadblockGround	DayReach	moved	ports::MakesTheDraw::paths ports::DayPaths::with_more ports::DayPaths::paths_over	
 dawn-phases	RuledRoadblockGround	PlanBuilder	trait	ports::BuildsPlans	
 dawn-phases	RuledRoadblockGround	RowGround	trait	ports::GroundForRows	
 dawn-phases	RuledRoadblockGround	StreetInvalidation	trait	ports::RoomOnTheStreet	

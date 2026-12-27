@@ -67,6 +67,15 @@ pub trait LiveEvent: Gives {
     fn meet_her(&mut self, around: &mut AroundAnEvent<'_>) -> Vec2;
     /// It does what it is told, at once.
     fn hear(&mut self, word: &EventWord, her: Option<&HerNow>, on: &mut GroundAndPlans<'_>);
+    /// The same, lent the crowd: how [`EventWord::GotOutOf`] is said, so that the man who is after a passer-by looks at
+    /// them as he is put down. Every other word is heard as [`LiveEvent::hear`] hears it.
+    fn hear_in_the_crowd(
+        &mut self,
+        word: &EventWord,
+        her: Option<&HerNow>,
+        crowd: &crate::CrowdAtHand<'_>,
+        on: &mut GroundAndPlans<'_>,
+    );
     /// A stronger barrier of the same ground counts in its place, or no longer does.
     fn be_outranked(&mut self, is_outranked: bool);
     /// These points of it reached her meter ([`crate::ExcitementSources::take_what_landed`]).
@@ -281,6 +290,15 @@ impl LiveEvent for FakeLiveEvent {
     }
     fn meet_her(&mut self, _around: &mut AroundAnEvent<'_>) -> Vec2 {
         self.pushes
+    }
+    fn hear_in_the_crowd(
+        &mut self,
+        word: &EventWord,
+        her: Option<&HerNow>,
+        _crowd: &crate::CrowdAtHand<'_>,
+        on: &mut GroundAndPlans<'_>,
+    ) {
+        self.hear(word, her, on);
     }
     fn hear(&mut self, word: &EventWord, _her: Option<&HerNow>, _on: &mut GroundAndPlans<'_>) {
         match word {
