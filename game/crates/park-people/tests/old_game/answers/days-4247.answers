@@ -1,0 +1,2728 @@
+case 4247 1 uneven
+block -1 -1
+p 457d9000 45ac7800 3eb2b2b3 3ec6c6c7 3edcdcdd 3f800000 0 curls east digs 897921323 0
+seat 457d9000 45ac7800
+p 457b7000 45a97800 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 0 long east digs 2169783486 0
+seat 457b7000 45a97800
+p 45844800 45ad6000 3f0a8a8b 3efafafb 3ed6d6d7 3f800000 1 brown west digs 1236261129 0
+p 45820800 45ac7800 3e9e9e9f 3eb6b6b7 3ea4a4a5 3f800000 3 tails south digs 2591048711 2591048711
+seat 45820800 45ac7800
+p 45820800 45abe000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 4 fair south smooths 2589539357 2591048711
+p 45a38800 45a87800 3ed6d6d7 3ef4f4f5 3f0c8c8d 3f800000 0 gray east digs 3903035750 0
+seat 45a38800 45a87800
+p 45a74000 45a6b000 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 0 brown south digs 2437126853 0
+seat 45a74000 45a6b000
+p 45a82800 45ad5800 3f149495 3f008081 3ed4d4d5 3f800000 1 long east digs 1395353805 0
+p 45a80800 45ab7800 3e9e9e9f 3eb6b6b7 3ea4a4a5 3f800000 3 tails south digs 661899509 661899509
+seat 45a80800 45ab7800
+p 45a80800 45aae000 3ed6d6d7 3ef4f4f5 3f0c8c8d 3f800000 4 fair south digs 659563604 661899509
+p 44dd0000 448d4000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 0 curls south digs 765759042 0
+seat 44dd0000 448d4000
+p 44ab0000 44966000 3e9e9e9f 3eb6b6b7 3ea4a4a5 3f800000 0 long south digs 1120152575 0
+seat 44ab0000 44966000
+p 44970000 4498c000 3eb2b2b3 3ec6c6c7 3edcdcdd 3f800000 0 gray south digs 728587769 0
+seat 44970000 4498c000
+p 44aba000 445bc000 3e9e9e9f 3eb6b6b7 3ea4a4a5 3f800000 0 curls east digs 490360189 0
+seat 44aba000 445bc000
+p 449ea000 44b5e000 3e9e9e9f 3eb6b6b7 3ea4a4a5 3f800000 0 brown east digs 1031615560 0
+seat 449ea000 44b5e000
+p 449a0000 44a56000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 0 long north digs 4130078520 0
+seat 449a0000 44a56000
+p 44b80000 44a86000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 0 long south digs 2857302788 0
+seat 44b80000 44a86000
+p 44aa0000 44a60000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 0 gray north digs 3181729919 0
+seat 44aa0000 44a60000
+p 44ce0000 44ace000 3f0a8a8b 3efafafb 3ed6d6d7 3f800000 0 gray west digs 1487712905 0
+seat 44ce0000 44ace000
+p 44c72000 44a84000 3eb2b2b3 3ec6c6c7 3edcdcdd 3f800000 1 long south digs 3040876711 0
+p 44bd0000 44a8e000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 1 gray south digs 157534682 0
+p 44640000 44a72000 3eb2b2b3 3ec6c6c7 3edcdcdd 3f800000 1 gray east digs 4238725361 0
+p 44698000 44a72000 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 1 long west digs 4249525941 0
+p 44890000 449a0000 3ed6d6d7 3ef4f4f5 3f0c8c8d 3f800000 1 gray east digs 493854207 0
+p 448bc000 449a0000 3f149495 3f008081 3ed4d4d5 3f800000 1 long west digs 1067337306 0
+p 44b60000 44a1e000 3eb2b2b3 3ec6c6c7 3edcdcdd 3f800000 1 curls east digs 3445790376 0
+p 44b8c000 44a1e000 3f149495 3f008081 3ed4d4d5 3f800000 1 brown west digs 3456590956 0
+p 4490a000 44a22000 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 1 brown east digs 1284923368 0
+p 44936000 44a22000 3f149495 3f008081 3ed4d4d5 3f800000 1 curls west digs 1295723948 0
+p 44b3e000 44540000 3eb2b2b3 3ec6c6c7 3edcdcdd 3f800000 1 brown east digs 3368110876 0
+p 44b6a000 44540000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 1 gray west digs 817215799 0
+p 44c0a000 44bdc000 3e9e9e9f 3eb6b6b7 3ea4a4a5 3f800000 2 fair east digs 3404943073 0
+p 44c62000 44be0000 3f149495 3f008081 3ed4d4d5 3f800000 2 fair west digs 3427442658 0
+p 44c36000 44bae000 3ed6d6d7 3ef4f4f5 3f0c8c8d 3f800000 2 tails south smooths 3385987817 0
+p 44afa000 44b0a000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 3 fair south smooths 330071610 330071610
+seat 44afa000 44b0a000
+p 44afa000 44ae4000 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 4 tails south digs 300459522 330071610
+p 45b94000 45416000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 0 long south digs 2345969647 0
+seat 45b94000 45416000
+p 45bac000 45473000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 0 gray south digs 3104690677 0
+seat 45bac000 45473000
+p 45ba7000 454ed000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 1 curls east digs 1841917552 0
+p 45ba0800 454af000 3f149495 3f008081 3ed4d4d5 3f800000 3 fair south smooths 2307026285 2307026285
+seat 45ba0800 454af000
+p 45ba0800 4549c000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 4 tails south smooths 2304690380 2307026285
+on 109 150 10 10 : 0 1 2 3 4
+on 109 150 5 5 : 1
+on 112 153 4 4 : 
+on 143 150 10 10 : 5 6 7 8 9
+on 143 150 5 5 : 5
+on 146 153 4 4 : 
+on 24 22 27 26 : 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35
+on 24 22 13 13 : 12 23 24
+on 27 25 21 20 : 11 12 14 15 16 17 18 19 20 23 24 25 26 27 28 31 32 33 34 35
+on 160 86 10 10 : 36 37 38 39 40
+on 160 86 5 5 : 
+on 163 89 4 4 : 37 39 40
+N illustrated/long-shadows/bench_east_crosses 60 42
+L 0 c2100000 c1700000 s
+N illustrated/park-benches/bench_east 50 49
+L 1 c1c80000 c2080000 w
+N illustrated/park-benches/sitter_east_crosses_coat 42 30
+L 2 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_east_crosses_trim_curls 42 30
+L 3 c1a80000 c1c00000 w
+N illustrated/park-people/head_east_curls_open 16 18
+L 4 c1300000 c1e00000 w
+N illustrated/park-benches/bench_east_before 50 49
+L 5 c1c80000 c2080000 w
+s 0 crosses open 0 0 3fe277ac40000000 : 0 1 2 3 4 5
+N illustrated/long-shadows/bench_east_leans 60 42
+L 6 c2100000 c1700000 s
+N illustrated/park-benches/sitter_east_leans_coat 42 30
+L 7 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_east_leans_trim_long 42 30
+L 8 c1a80000 c1c00000 w
+N illustrated/park-people/head_east_long_open 16 18
+L 9 c0400000 c1d80000 w
+s 1 leans open 0 0 3fef5a2820000000 : 6 1 7 8 9 5
+N illustrated/long-shadows/park_stander_west_weight_right_loose 32 27
+L 10 c1d00000 c0400000 s
+N illustrated/park-people/stander_west_weight_right_loose_coat 22 35
+L 11 c1300000 c1f00000 c
+N illustrated/park-people/stander_west_weight_right_loose_trim_brown 22 35
+L 12 c1300000 c1f00000 w
+N illustrated/park-people/head_west_brown_open 16 18
+L 13 c1000000 c20c0000 w
+s 2 weight_right open 0 0 3fe38bd660000000 : 10 11 12 13
+N illustrated/long-shadows/swings_swings_16 31 31
+L 14 c2040000 c0a00000 s
+N illustrated/park-swings/seat_16 12 40
+L 15 c0c00000 c2240000 w
+N illustrated/park-swings/swings_16_coat 18 35
+L 16 c1100000 c2040000 c
+N illustrated/park-swings/swings_16_trim_tails 18 35
+L 17 c1100000 c2040000 w
+N illustrated/park-people/head_south_tails_open 16 18
+L 18 c1000000 c1b80000 w
+s 3 swings_16 open 0 0 3f979ad3e36a7b98 : 14 15 16 17 18
+N illustrated/long-shadows/swings_pushes_0 20 20
+L 19 c1880000 c0000000 s
+N illustrated/park-swings/pushes_0_coat 16 21
+L 20 c1000000 c1880000 c
+N illustrated/park-swings/pushes_0_trim_fair 16 21
+L 21 c1000000 c1880000 w
+N illustrated/park-people/head_south_fair_open 16 18
+L 22 c1000000 c1b80000 w
+s 4 pushes_0 open 0 0 3fe59d214a529fa2 : 19 20 21 22
+N illustrated/park-benches/sitter_east_crosses_trim_gray 42 30
+L 23 c1a80000 c1c00000 w
+N illustrated/park-people/head_east_gray_open 16 18
+L 24 c1300000 c1e00000 w
+s 5 crosses open 0 0 3fe4cc1320000000 : 0 1 2 23 24 5
+N illustrated/long-shadows/bench_south_leans 60 42
+L 25 c2100000 c1700000 s
+N illustrated/park-benches/bench_south 50 49
+L 26 c1c80000 c2080000 w
+N illustrated/park-people/sitter_south_leans_coat 18 33
+L 27 c1100000 c1b00000 c
+N illustrated/park-people/sitter_south_leans_trim_brown 18 33
+L 28 c1100000 c1b00000 w
+N illustrated/park-people/head_south_brown_open 16 18
+L 29 c1000000 c1c00000 w
+s 6 leans open 0 0 3ff3f971c0000000 : 25 26 27 28 29
+N illustrated/long-shadows/park_stander_east_weight_left_cup 32 27
+L 30 c1d00000 c0400000 s
+N illustrated/park-people/stander_east_weight_left_cup_coat 22 35
+L 31 c1300000 c1f00000 c
+N illustrated/park-people/stander_east_weight_left_cup_trim_long 22 35
+L 32 c1300000 c1f00000 w
+L 9 c1000000 c20c0000 w
+s 7 weight_left open 0 0 3fff160180000000 : 30 31 32 33
+N illustrated/long-shadows/swings_swings_13 31 31
+L 33 c2040000 c0a00000 s
+N illustrated/park-swings/seat_13 12 40
+L 34 c0c00000 c2240000 w
+N illustrated/park-swings/swings_13_coat 18 35
+L 35 c1100000 c2040000 c
+N illustrated/park-swings/swings_13_trim_tails 18 35
+L 36 c1100000 c2040000 w
+L 18 c1000000 c1c00000 w
+s 8 swings_13 open 0 0 3fa29d4bf961626c : 34 35 36 37 38
+s 9 pushes_0 open 0 0 3fe03e99e0000000 : 19 20 21 22
+N illustrated/long-shadows/bench_south_crosses 60 42
+L 37 c2100000 c1700000 s
+N illustrated/park-people/sitter_south_crosses_coat 18 33
+L 38 c1100000 c1b00000 c
+N illustrated/park-people/sitter_south_crosses_trim_curls 18 33
+L 39 c1100000 c1b00000 w
+N illustrated/park-people/head_south_curls_open 16 18
+L 40 c1000000 c1f00000 w
+s 10 crosses open 0 0 3fececd400000000 : 39 26 40 41 42
+N illustrated/long-shadows/bench_south_rests 60 42
+L 41 c2100000 c1700000 s
+N illustrated/park-people/sitter_south_rests_coat 18 33
+L 42 c1100000 c1b00000 c
+N illustrated/park-people/sitter_south_rests_trim_long 18 33
+L 43 c1100000 c1b00000 w
+N illustrated/park-people/head_south_long_open 16 18
+L 44 c1000000 c1f00000 w
+s 11 rests open 0 0 3ff3c835c0000000 : 43 26 44 45 46
+N illustrated/park-people/sitter_south_rests_trim_gray 18 33
+L 45 c1100000 c1b00000 w
+N illustrated/park-people/head_south_gray_open 16 18
+L 46 c1000000 c1f00000 w
+s 12 rests open 0 0 3f944a1a20000000 : 43 26 44 47 48
+N illustrated/park-benches/sitter_east_leans_trim_curls 42 30
+L 47 c1a80000 c1c00000 w
+L 4 c0400000 c1d80000 w
+s 13 leans open 0 0 3fc4d3d5e0000000 : 6 1 7 49 50 5
+N illustrated/park-benches/sitter_east_leans_trim_brown 42 30
+L 48 c1a80000 c1c00000 w
+N illustrated/park-people/head_east_brown_open 16 18
+L 49 c0400000 c1d80000 w
+s 14 leans open 0 0 3fc04aa900000000 : 6 1 7 51 52 5
+N illustrated/long-shadows/bench_north_rests 60 42
+L 50 c2100000 c1700000 s
+N illustrated/park-benches/bench_north 50 49
+L 51 c1c80000 c2080000 w
+N illustrated/park-benches/sitter_north_rests_coat 42 30
+L 52 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_north_rests_trim_long 42 30
+L 53 c1a80000 c1c00000 w
+N illustrated/park-benches/head_north_long_open 16 18
+L 54 c1000000 c1d80000 w
+N illustrated/park-benches/bench_north_before 50 49
+L 55 c1c80000 c2080000 w
+s 15 rests open 0 0 3ff7761aa0000000 : 53 54 55 56 57 58
+N illustrated/park-people/sitter_south_crosses_trim_long 18 33
+L 56 c1100000 c1b00000 w
+s 16 crosses open 0 0 3fdb4e44e0000000 : 39 26 40 59 46
+N illustrated/park-benches/sitter_north_rests_trim_gray 42 30
+L 57 c1a80000 c1c00000 w
+N illustrated/park-benches/head_north_gray_open 16 18
+L 58 c1000000 c1d80000 w
+s 17 rests open 0 0 3fe57dedc0000000 : 53 54 55 60 61 58
+N illustrated/long-shadows/bench_west_crosses 60 42
+L 59 c2100000 c1700000 s
+N illustrated/park-benches/bench_west 50 49
+L 60 c1c80000 c2080000 w
+N illustrated/park-benches/sitter_west_crosses_coat 42 30
+L 61 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_west_crosses_trim_gray 42 30
+L 62 c1a80000 c1c00000 w
+N illustrated/park-people/head_west_gray_open 16 18
+L 63 c0a00000 c1e00000 w
+N illustrated/park-benches/bench_west_before 50 49
+L 64 c1c80000 c2080000 w
+s 18 crosses open 0 0 3fe64c1040000000 : 62 63 64 65 66 67
+N illustrated/long-shadows/park_stander_south_weight_right_cup 32 27
+L 65 c1d00000 c0400000 s
+N illustrated/park-people/stander_south_weight_right_cup_coat 22 35
+L 66 c1300000 c1f00000 c
+N illustrated/park-people/stander_south_weight_right_cup_trim_long 22 35
+L 67 c1300000 c1f00000 w
+L 44 c1200000 c2080000 w
+s 19 weight_right open 0 0 3febce9680000000 : 68 69 70 71
+N illustrated/park-people/stander_south_weight_right_cup_trim_gray 22 35
+L 68 c1300000 c1f00000 w
+L 46 c1200000 c2080000 w
+s 20 weight_right open 0 0 3ff192e800000000 : 68 69 72 73
+N illustrated/long-shadows/park_stander_east_weight_right_cup 32 27
+L 69 c1d00000 c0400000 s
+N illustrated/park-people/stander_east_weight_right_cup_coat 22 35
+L 70 c1300000 c1f00000 c
+N illustrated/park-people/stander_east_weight_right_cup_trim_gray 22 35
+L 71 c1300000 c1f00000 w
+L 24 c1000000 c2040000 w
+s 21 weight_right open 0 0 3fdd7bfa60000000 : 74 75 76 77
+N illustrated/long-shadows/park_stander_west_weight_left_cup 32 27
+L 72 c1d00000 c0400000 s
+N illustrated/park-people/stander_west_weight_left_cup_coat 22 35
+L 73 c1300000 c1f00000 c
+N illustrated/park-people/stander_west_weight_left_cup_trim_long 22 35
+L 74 c1300000 c1f00000 w
+N illustrated/park-people/head_west_long_open 16 18
+L 75 c1000000 c2040000 w
+s 22 weight_left open 0 0 40023e5fa0000000 : 78 79 80 81
+s 23 weight_right open 0 0 3fee5d1b80000000 : 74 75 76 77
+s 24 weight_left open 0 0 3fc6f72420000000 : 78 79 80 81
+N illustrated/long-shadows/park_stander_east_weight_right_loose 32 27
+L 76 c1d00000 c0400000 s
+N illustrated/park-people/stander_east_weight_right_loose_coat 22 35
+L 77 c1300000 c1f00000 c
+N illustrated/park-people/stander_east_weight_right_loose_trim_curls 22 35
+L 78 c1300000 c1f00000 w
+L 4 c1000000 c2040000 w
+s 25 weight_right open 0 0 3ff1999ae0000000 : 82 83 84 85
+s 26 weight_right open 0 0 3ffc567740000000 : 10 11 12 13
+N illustrated/long-shadows/park_stander_east_weight_left_loose 32 27
+L 79 c1d00000 c0400000 s
+N illustrated/park-people/stander_east_weight_left_loose_coat 22 35
+L 80 c1300000 c1f00000 c
+N illustrated/park-people/stander_east_weight_left_loose_trim_brown 22 35
+L 81 c1300000 c1f00000 w
+L 49 c1000000 c20c0000 w
+s 27 weight_left open 0 0 3fe7462c80000000 : 86 87 88 89
+N illustrated/park-people/stander_west_weight_right_loose_trim_curls 22 35
+L 82 c1300000 c1f00000 w
+N illustrated/park-people/head_west_curls_open 16 18
+L 83 c1000000 c20c0000 w
+s 28 weight_right open 0 0 3ff1770220000000 : 10 11 90 91
+s 29 weight_left open 0 0 3fec9fc1c0000000 : 86 87 88 89
+N illustrated/long-shadows/park_stander_west_weight_right_cup 32 27
+L 84 c1d00000 c0400000 s
+N illustrated/park-people/stander_west_weight_right_cup_coat 22 35
+L 85 c1300000 c1f00000 c
+N illustrated/park-people/stander_west_weight_right_cup_trim_gray 22 35
+L 86 c1300000 c1f00000 w
+L 63 c1000000 c20c0000 w
+s 30 weight_right open 0 0 3ffa05d1e0000000 : 92 93 94 95
+N illustrated/long-shadows/park_child_east_digs 28 19
+L 87 c1800000 c0a00000 s
+N illustrated/park-people/child_east_digs_2_coat 30 22
+L 88 c1700000 c1400000 c
+N illustrated/park-people/child_east_digs_2_trim_fair 30 22
+L 89 c1700000 c1400000 w
+N illustrated/park-people/head_east_fair_open 16 18
+L 90 c0a00000 c1900000 w
+s 31 digs_2 open 0 0 3ffd842f00000000 : 96 97 98 99
+N illustrated/long-shadows/park_child_west_digs 28 19
+L 91 c1800000 c0a00000 s
+N illustrated/park-people/child_west_digs_2_coat 30 22
+L 92 c1700000 c1400000 c
+N illustrated/park-people/child_west_digs_2_trim_fair 30 22
+L 93 c1700000 c1400000 w
+N illustrated/park-people/head_west_fair_open 16 18
+L 94 c1300000 c1900000 w
+s 32 digs_2 open 0 0 3fffee6940000000 : 100 101 102 103
+N illustrated/long-shadows/park_child_south_smooths 28 19
+L 95 c1800000 c0a00000 s
+N illustrated/park-people/child_south_smooths_1_coat 30 22
+L 96 c1700000 c1400000 c
+N illustrated/park-people/child_south_smooths_1_trim_tails 30 22
+L 97 c1700000 c1400000 w
+L 18 c1000000 c1880000 w
+s 33 smooths_1 open 0 0 3ff03e87e0000000 : 104 105 106 107
+N illustrated/long-shadows/swings_swings_4 31 31
+L 98 c2040000 c0a00000 s
+N illustrated/park-swings/seat_4 12 40
+L 99 c0c00000 c2240000 w
+N illustrated/park-swings/swings_4_coat 18 35
+L 100 c1100000 c2040000 c
+N illustrated/park-swings/swings_4_trim_fair 18 35
+L 101 c1100000 c2040000 w
+L 22 c1000000 c2140000 w
+s 34 swings_4 open 0 0 3fb30524a1d02a00 : 108 109 110 111 112
+N illustrated/long-shadows/swings_pushes_5 20 20
+L 102 c1880000 c0000000 s
+N illustrated/park-swings/pushes_5_coat 16 21
+L 103 c1000000 c1880000 c
+N illustrated/park-swings/pushes_5_trim_tails 16 21
+L 104 c1000000 c1880000 w
+L 18 c1000000 c1a00000 w
+s 35 pushes_5 open 0 0 3fbc2b59c7f50734 : 113 114 115 116
+s 36 rests open 0 0 3ff54e9200000000 : 43 26 44 45 46
+N illustrated/park-people/sitter_south_crosses_trim_gray 18 33
+L 105 c1100000 c1b00000 w
+s 37 crosses open 0 0 3fedab1f20000000 : 39 26 40 117 48
+s 38 weight_right open 0 0 3ff13cb640000000 : 82 83 84 85
+N illustrated/long-shadows/swings_swings_0 31 31
+L 106 c2040000 c0a00000 s
+N illustrated/park-swings/seat_0 12 40
+L 107 c0c00000 c2240000 w
+N illustrated/park-swings/swings_0_coat 18 35
+L 108 c1100000 c2040000 c
+N illustrated/park-swings/swings_0_trim_fair 18 35
+L 109 c1100000 c2040000 w
+L 22 c1000000 c2200000 w
+s 39 swings_0 open 0 0 3fa6a76f6152bf9f : 118 119 120 121 122
+N illustrated/long-shadows/swings_pushes_3 20 20
+L 110 c1880000 c0000000 s
+N illustrated/park-swings/pushes_3_coat 16 21
+L 111 c1000000 c1880000 c
+N illustrated/park-swings/pushes_3_trim_tails 16 21
+L 112 c1000000 c1880000 w
+s 40 pushes_3 open 0 0 3fa4e4897485f2d1 : 123 124 125 38
+m c7c35000 c7c35000 48435000 48435000
+t 3fb228ba00000000 c7c35000 c7c35000 48435000 48435000
+t 3fd7b8af60000000 c7c35000 c7c35000 48435000 48435000
+t 3fd1491aa0000000 c7c35000 c7c35000 48435000 48435000
+t 3fdf67b4c0000000 c7c35000 c7c35000 48435000 48435000
+t 3fd5c92b00000000 c7c35000 c7c35000 48435000 48435000
+t 3fd1fbaf80000000 c7c35000 c7c35000 48435000 48435000
+N illustrated/park-benches/sitter_east_crosses_in_coat 42 30
+L 113 c1a80000 c1c00000 c
+L 4 c1300000 c1e80000 w
+s 0 crosses open 1 0 400311d870000000 : 0 1 126 3 127 5
+N illustrated/park-benches/sitter_east_leans_in_coat 42 30
+L 114 c1a80000 c1c00000 c
+L 9 c0400000 c1e00000 w
+s 1 leans open 1 0 4002a761b8000000 : 6 1 128 8 129 5
+N illustrated/long-shadows/park_stander_west_weight_left_loose 32 27
+L 115 c1d00000 c0400000 s
+N illustrated/park-people/stander_west_weight_left_loose_in_coat 22 35
+L 116 c1300000 c1f00000 c
+N illustrated/park-people/stander_west_weight_left_loose_trim_brown 22 35
+L 117 c1300000 c1f00000 w
+L 13 c1000000 c2080000 w
+s 2 weight_left open 1 0 3fff0474e0000000 : 130 131 132 133
+N illustrated/long-shadows/swings_swings_6 31 31
+L 118 c2040000 c0a00000 s
+N illustrated/park-swings/seat_6 12 40
+L 119 c0c00000 c2240000 w
+N illustrated/park-swings/swings_6_coat 18 35
+L 120 c1100000 c2040000 c
+N illustrated/park-swings/swings_6_trim_tails 18 35
+L 121 c1100000 c2040000 w
+L 18 c1000000 c2080000 w
+s 3 swings_6 open 0 0 3ffd37bf3327438b : 134 135 136 137 138
+N illustrated/long-shadows/swings_pushes_6 20 20
+L 122 c1880000 c0000000 s
+N illustrated/park-swings/pushes_6_coat 16 21
+L 123 c1000000 c1880000 c
+N illustrated/park-swings/pushes_6_trim_fair 16 21
+L 124 c1000000 c1880000 w
+L 22 c1000000 c1b00000 w
+s 4 pushes_6 open 0 0 3ffe87718ef41054 : 139 140 141 142
+N illustrated/long-shadows/bench_east_rests 60 42
+L 125 c2100000 c1700000 s
+N illustrated/park-benches/sitter_east_rests_in_coat 42 30
+L 126 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_east_rests_trim_gray 42 30
+L 127 c1a80000 c1c00000 w
+L 24 c1300000 c1e80000 w
+s 5 rests open 1 0 4000711580000000 : 143 1 144 145 146 5
+N illustrated/park-people/sitter_south_leans_in_coat 18 33
+L 128 c1100000 c1b00000 c
+L 29 c1000000 c1c80000 w
+s 6 leans open 1 0 4006312780000000 : 25 26 147 28 148
+N illustrated/park-swings/swings_4_trim_tails 18 35
+L 129 c1100000 c2040000 w
+L 18 c1000000 c2140000 w
+s 8 swings_4 open 0 0 3ffe5daa60fe3e43 : 108 109 110 149 150
+N illustrated/park-swings/pushes_5_trim_fair 16 21
+L 130 c1000000 c1880000 w
+L 22 c1000000 c1a00000 w
+s 9 pushes_5 open 0 0 3ffeef87c368bd41 : 113 114 151 152
+N illustrated/park-people/sitter_south_rests_trim_curls 18 33
+L 131 c1100000 c1b00000 w
+s 10 rests open 0 0 4001730fa0000000 : 43 26 44 153 42
+N illustrated/park-people/sitter_south_rests_in_coat 18 33
+L 132 c1100000 c1b00000 c
+L 44 c1000000 c1f80000 w
+s 11 rests open 1 0 4003751240000000 : 43 26 154 45 155
+s 12 rests open 0 0 400bfcfa34400000 : 43 26 44 47 48
+N illustrated/park-benches/sitter_east_rests_trim_curls 42 30
+L 133 c1a80000 c1c00000 w
+N illustrated/park-people/head_east_curls_right 16 18
+L 134 c1300000 c1e80000 w
+s 13 rests right 1 0 4007ef2a7999999a : 143 1 144 156 157 5
+s 14 leans open 0 0 400dcd81b0000000 : 6 1 7 51 52 5
+N illustrated/park-benches/sitter_north_rests_in_coat 42 30
+L 135 c1a80000 c1c00000 c
+L 54 c1000000 c1e00000 w
+s 15 rests open 1 0 400b030ea0000000 : 53 54 158 56 159 58
+N illustrated/park-people/sitter_south_crosses_in_coat 18 33
+L 136 c1100000 c1b00000 c
+s 16 crosses open 1 0 40020db90f333334 : 39 26 160 59 155
+L 58 c1000000 c1e00000 w
+s 17 rests open 1 0 40023ba243333334 : 53 54 158 60 161 58
+N illustrated/park-benches/sitter_west_crosses_in_coat 42 30
+L 137 c1a80000 c1c00000 c
+L 63 c0a00000 c1e80000 w
+s 18 crosses open 1 0 4002280c40000000 : 62 63 162 65 163 67
+N illustrated/park-people/stander_south_weight_right_cup_in_coat 22 35
+L 138 c1300000 c1f00000 c
+L 44 c1200000 c20c0000 w
+s 19 weight_right open 1 0 40038dec80000000 : 68 164 70 165
+L 46 c1200000 c20c0000 w
+s 20 weight_right open 1 0 4006b9117b333334 : 68 164 72 166
+N illustrated/park-people/stander_east_weight_right_cup_in_coat 22 35
+L 139 c1300000 c1f00000 c
+L 24 c1000000 c2080000 w
+s 21 weight_right open 1 0 4000c0608c000000 : 74 167 76 168
+s 23 weight_right open 0 0 3ffe341460000000 : 74 75 76 77
+s 24 weight_left open 0 0 400c3f1d62000000 : 78 79 80 81
+N illustrated/park-people/stander_east_weight_right_loose_in_coat 22 35
+L 140 c1300000 c1f00000 c
+N illustrated/park-people/head_east_curls_left 16 18
+L 141 c1000000 c2080000 w
+s 25 weight_right left 1 0 4004180c98000000 : 82 169 84 170
+N illustrated/park-people/stander_west_weight_right_loose_in_coat 22 35
+L 142 c1300000 c1f00000 c
+L 13 c1000000 c2100000 w
+s 26 weight_right open 1 0 400028df80000000 : 10 171 12 172
+N illustrated/park-people/stander_east_weight_right_loose_trim_brown 22 35
+L 143 c1300000 c1f00000 w
+L 49 c1000000 c2080000 w
+s 27 weight_right open 1 0 4007e2ae4ccccccd : 82 169 173 174
+N illustrated/park-people/head_west_curls_left 16 18
+L 144 c1000000 c2100000 w
+s 28 weight_right left 1 0 400335d440000000 : 10 171 90 175
+N illustrated/park-people/stander_east_weight_left_loose_in_coat 22 35
+L 145 c1300000 c1f00000 c
+L 49 c1000000 c2100000 w
+s 29 weight_left open 1 0 4005bbe663333334 : 86 176 88 177
+N illustrated/park-people/stander_west_weight_right_cup_in_coat 22 35
+L 146 c1300000 c1f00000 c
+L 63 c1000000 c2100000 w
+s 30 weight_right open 1 0 4006a39e20000000 : 92 178 94 179
+N illustrated/park-people/child_south_smooths_3_coat 30 22
+L 147 c1700000 c1400000 c
+N illustrated/park-people/child_south_smooths_3_trim_tails 30 22
+L 148 c1700000 c1400000 w
+s 33 smooths_3 open 0 0 4000c8a500000000 : 104 180 181 107
+N illustrated/long-shadows/swings_swings_26 31 31
+L 149 c2040000 c0a00000 s
+N illustrated/park-swings/swings_26_coat 18 35
+L 150 c1100000 c2040000 c
+N illustrated/park-swings/swings_26_trim_fair 18 35
+L 151 c1100000 c2040000 w
+L 22 c1000000 c2040000 w
+s 34 swings_26 open 0 0 3ffdc7b8615035d7 : 182 135 183 184 185
+N illustrated/long-shadows/swings_pushes_1 20 20
+L 152 c1880000 c0000000 s
+N illustrated/park-swings/pushes_1_coat 16 21
+L 153 c1000000 c1880000 c
+N illustrated/park-swings/pushes_1_trim_tails 16 21
+L 154 c1000000 c1880000 w
+s 35 pushes_1 open 0 0 3ffe74b96595d7a0 : 186 187 188 18
+s 36 rests open 1 0 4004756800000000 : 43 26 154 45 155
+L 46 c1000000 c1f80000 w
+s 37 rests open 1 0 400668e9c999999a : 43 26 154 47 189
+L 4 c1000000 c2080000 w
+s 38 weight_right open 1 0 400b1ba2b6666666 : 82 169 84 190
+N illustrated/long-shadows/swings_swings_21 31 31
+L 155 c2040000 c0a00000 s
+N illustrated/park-swings/seat_11 12 40
+L 156 c0c00000 c2240000 w
+N illustrated/park-swings/swings_21_coat 18 35
+L 157 c1100000 c2040000 c
+N illustrated/park-swings/swings_21_trim_fair 18 35
+L 158 c1100000 c2040000 w
+L 22 c1000000 c1d00000 w
+s 39 swings_21 open 0 0 3ffd9ac7b00a95fd : 191 192 193 194 195
+N illustrated/park-swings/pushes_0_trim_tails 16 21
+L 159 c1000000 c1880000 w
+s 40 pushes_0 open 0 0 4000d6bdb1d217cc : 19 20 196 18
+m c7c35000 c7c35000 48435000 48435000
+t 3fe05b8c20000000 c7c35000 c7c35000 48435000 48435000
+t 3fd6565b00000000 c7c35000 c7c35000 48435000 48435000
+t 3fd5d9aea0000000 c7c35000 c7c35000 48435000 48435000
+t 3faf52d8c0000000 c7c35000 c7c35000 48435000 48435000
+t 3fe046b980000000 c7c35000 c7c35000 48435000 48435000
+t 3fcb703c40000000 c7c35000 c7c35000 48435000 48435000
+s 0 crosses open 0 0 400f954600000000 : 0 1 2 3 4 5
+N illustrated/park-benches/sitter_east_rests_coat 42 30
+L 160 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_east_rests_trim_long 42 30
+L 161 c1a80000 c1c00000 w
+L 9 c1300000 c1e00000 w
+s 1 rests open 0 0 400fdf85c8000000 : 143 1 197 198 199 5
+N illustrated/park-people/stander_west_weight_left_loose_coat 22 35
+L 162 c1300000 c1f00000 c
+L 13 c1000000 c2040000 w
+s 2 weight_left open 0 0 4010a8617c000000 : 130 200 132 201
+N illustrated/long-shadows/swings_swings_31 31 31
+L 163 c2040000 c0a00000 s
+N illustrated/park-swings/seat_1 12 40
+L 164 c0c00000 c2240000 w
+N illustrated/park-swings/swings_31_coat 18 35
+L 165 c1100000 c2040000 c
+N illustrated/park-swings/swings_31_trim_tails 18 35
+L 166 c1100000 c2040000 w
+L 18 c1000000 c2200000 w
+s 3 swings_31 open 0 0 400f00151513a1bd : 202 203 204 205 206
+N illustrated/park-swings/pushes_3_trim_fair 16 21
+L 167 c1000000 c1880000 w
+N illustrated/park-people/head_south_fair_right 16 18
+L 168 c1000000 c1c00000 w
+s 4 pushes_3 right 0 0 400f00151513a1c4 : 123 124 207 208
+s 5 rests open 0 0 4010f97304000000 : 143 1 197 145 24 5
+N illustrated/park-people/sitter_south_to_lean_3_coat 18 33
+L 169 c1100000 c1b00000 c
+N illustrated/park-people/sitter_south_to_lean_3_trim_brown 18 33
+L 170 c1100000 c1b00000 w
+L 29 c1000000 c1d00000 w
+s 6 to_lean_3 open 0 0 400f895e13333333 : 25 26 209 210 211
+N illustrated/park-people/stander_east_weight_left_cup_in_coat 22 35
+L 171 c1300000 c1f00000 c
+L 9 c1000000 c2100000 w
+s 7 weight_left open 1 0 400e7e8f0ccccccd : 30 212 32 213
+N illustrated/long-shadows/swings_swings_28 31 31
+L 172 c2040000 c0a00000 s
+N illustrated/park-swings/swings_28_coat 18 35
+L 173 c1100000 c2040000 c
+N illustrated/park-swings/swings_28_trim_tails 18 35
+L 174 c1100000 c2040000 w
+L 18 c1000000 c2100000 w
+s 8 swings_28 open 0 0 400eb8f6954bebea : 214 109 215 216 217
+N illustrated/long-shadows/swings_pushes_2 20 20
+L 175 c1880000 c0000000 s
+N illustrated/park-swings/pushes_2_coat 16 21
+L 176 c1000000 c1880000 c
+N illustrated/park-swings/pushes_2_trim_fair 16 21
+L 177 c1000000 c1880000 w
+L 22 c1000000 c1c00000 w
+s 9 pushes_2 open 0 0 400fd6100433587c : 218 219 220 221
+L 40 c1000000 c1f80000 w
+s 10 rests open 1 0 40109f6de6666666 : 43 26 154 153 222
+s 11 rests open 0 0 401517e610000000 : 43 26 44 45 46
+s 12 rests open 1 0 4014417a73b9999a : 43 26 154 47 189
+L 134 c1300000 c1e00000 w
+s 13 rests right 0 0 4011c6db70000000 : 143 1 197 156 223 5
+L 49 c0400000 c1e00000 w
+s 14 leans open 1 0 401223e7a0000000 : 6 1 128 51 224 5
+s 15 rests open 0 0 40133250a0000000 : 53 54 55 56 57 58
+s 16 crosses open 0 0 4011f944ce000000 : 39 26 40 59 46
+N illustrated/long-shadows/bench_north_leans 60 42
+L 178 c2100000 c1700000 s
+N illustrated/park-benches/sitter_north_leans_coat 42 30
+L 179 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_north_leans_trim_gray 42 30
+L 180 c1a80000 c1c00000 w
+L 58 c1000000 c1f00000 w
+s 17 leans open 0 0 4010f9aff8000000 : 225 54 226 227 228 58
+N illustrated/long-shadows/bench_west_rests 60 42
+L 181 c2100000 c1700000 s
+N illustrated/park-benches/sitter_west_rests_coat 42 30
+L 182 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_west_rests_trim_gray 42 30
+L 183 c1a80000 c1c00000 w
+N illustrated/park-people/head_west_gray_left 16 18
+L 184 c0a00000 c1e00000 w
+s 18 rests left 0 0 4011269060000000 : 229 63 230 231 232 67
+N illustrated/long-shadows/park_stander_south_weight_left_cup 32 27
+L 185 c1d00000 c0400000 s
+N illustrated/park-people/stander_south_weight_left_cup_coat 22 35
+L 186 c1300000 c1f00000 c
+N illustrated/park-people/stander_south_weight_left_cup_trim_long 22 35
+L 187 c1300000 c1f00000 w
+L 44 c0c00000 c2080000 w
+s 19 weight_left open 0 0 4012ca1ad0000000 : 233 234 235 236
+s 20 weight_right open 0 0 4013e0be50000000 : 68 69 72 73
+N illustrated/park-people/stander_east_weight_left_cup_trim_gray 22 35
+L 188 c1300000 c1f00000 w
+N illustrated/park-people/head_east_gray_left 16 18
+L 189 c1000000 c20c0000 w
+s 21 weight_left left 0 0 400f9ca700000000 : 30 31 237 238
+N illustrated/park-people/stander_west_weight_right_cup_trim_long 22 35
+L 190 c1300000 c1f00000 w
+L 75 c1000000 c2100000 w
+s 22 weight_right open 1 0 4010aa2376666666 : 92 178 239 240
+s 23 weight_right open 0 0 401523e4f0000000 : 74 75 76 77
+N illustrated/park-people/stander_west_weight_left_cup_in_coat 22 35
+L 191 c1300000 c1f00000 c
+L 75 c1000000 c2080000 w
+s 24 weight_left open 1 0 401427e1fe99999a : 78 241 80 242
+s 25 weight_right open 0 0 4010f2e5c8000000 : 82 83 84 85
+N illustrated/park-people/head_west_brown_right 16 18
+L 192 c1000000 c2040000 w
+s 26 weight_left right 0 0 4011d21be0000000 : 130 200 132 243
+L 49 c1000000 c2040000 w
+s 27 weight_right open 0 0 401345d178000000 : 82 83 173 244
+N illustrated/park-people/stander_west_weight_left_loose_trim_curls 22 35
+L 193 c1300000 c1f00000 w
+L 83 c1000000 c2040000 w
+s 28 weight_left open 0 0 4011d808a8000000 : 130 200 245 246
+s 29 weight_left open 0 0 4012e09f08000000 : 86 87 88 89
+N illustrated/park-people/stander_west_weight_left_cup_trim_gray 22 35
+L 194 c1300000 c1f00000 w
+N illustrated/park-people/head_west_gray_shut 16 18
+L 195 c1000000 c2040000 w
+s 30 weight_left shut 0 0 400fab74f5c28f5c : 78 79 247 248
+N illustrated/park-people/child_east_digs_1_coat 30 22
+L 196 c1700000 c1400000 c
+N illustrated/park-people/child_east_digs_1_trim_fair 30 22
+L 197 c1700000 c1400000 w
+s 31 digs_1 open 0 0 40100ca46b99999a : 96 249 250 99
+N illustrated/park-people/child_west_digs_3_coat 30 22
+L 198 c1700000 c1400000 c
+N illustrated/park-people/child_west_digs_3_trim_fair 30 22
+L 199 c1700000 c1400000 w
+N illustrated/park-people/head_west_fair_left 16 18
+L 200 c1200000 c1980000 w
+s 32 digs_3 left 0 0 400fd79aa4cccccd : 100 251 252 253
+s 33 smooths_1 open 0 0 400fe7d2d8000000 : 104 105 106 107
+N illustrated/long-shadows/swings_swings_18 31 31
+L 201 c2040000 c0a00000 s
+N illustrated/park-swings/seat_14 12 40
+L 202 c0c00000 c2240000 w
+N illustrated/park-swings/swings_18_coat 18 35
+L 203 c1100000 c2040000 c
+N illustrated/park-swings/swings_18_trim_fair 18 35
+L 204 c1100000 c2040000 w
+s 34 swings_18 open 0 0 400e7c426bdb4e23 : 254 255 256 257 221
+s 35 pushes_0 open 0 0 40112dda4717a2f7 : 19 20 196 18
+N illustrated/park-people/head_south_long_right 16 18
+L 205 c1000000 c1f00000 w
+s 36 crosses right 0 0 4014abd960000000 : 39 26 40 59 258
+s 37 rests open 0 0 401222d100000000 : 43 26 44 47 48
+s 38 weight_right open 0 0 400efa5ba0000000 : 82 83 84 85
+N illustrated/long-shadows/swings_swings_12 31 31
+L 206 c2040000 c0a00000 s
+N illustrated/park-swings/seat_12 12 40
+L 207 c0c00000 c2240000 w
+N illustrated/park-swings/swings_12_coat 18 35
+L 208 c1100000 c2040000 c
+N illustrated/park-swings/swings_12_trim_fair 18 35
+L 209 c1100000 c2040000 w
+L 22 c1000000 c1c80000 w
+s 39 swings_12 open 0 0 400ea06d93854afe : 259 260 261 262 263
+s 40 pushes_0 open 0 0 40136d7be0e90be7 : 19 20 196 18
+m c7c35000 c7c35000 48435000 48435000
+t 3fc968ba20000000 c7c35000 c7c35000 48435000 48435000
+t 3fdcc55b20000000 c7c35000 c7c35000 48435000 48435000
+t 3fddfd6220000000 c7c35000 c7c35000 48435000 48435000
+t 3fe1646560000000 c7c35000 c7c35000 48435000 48435000
+t 3fbf30a760000000 c7c35000 c7c35000 48435000 48435000
+t 3fe09f1560000000 c7c35000 c7c35000 48435000 48435000
+L 141 c1300000 c1e80000 w
+s 0 rests left 1 0 401997f3f8000000 : 143 1 144 156 264 5
+s 1 rests open 0 0 401bf440c4000000 : 143 1 197 198 199 5
+s 2 weight_right open 0 0 40196f8bb8000000 : 10 11 12 13
+N illustrated/long-shadows/swings_swings_27 31 31
+L 210 c2040000 c0a00000 s
+N illustrated/park-swings/seat_5 12 40
+L 211 c0c00000 c2240000 w
+N illustrated/park-swings/swings_27_coat 18 35
+L 212 c1100000 c2040000 c
+N illustrated/park-swings/swings_27_trim_tails 18 35
+L 213 c1100000 c2040000 w
+L 18 c1000000 c20c0000 w
+s 3 swings_27 open 0 0 4018adeb0d236a73 : 265 266 267 268 269
+N illustrated/park-swings/pushes_1_trim_fair 16 21
+L 214 c1000000 c1880000 w
+s 4 pushes_1 open 0 0 401885a272c328f2 : 186 187 270 22
+s 5 rests open 0 0 401f42f5d0000000 : 143 1 197 145 24 5
+N illustrated/park-people/sitter_south_rests_trim_brown 18 33
+L 215 c1100000 c1b00000 w
+L 29 c1000000 c1f80000 w
+s 6 rests open 1 0 401d13a31e666666 : 43 26 154 271 272
+N illustrated/park-people/stander_east_weight_right_cup_trim_long 22 35
+L 216 c1300000 c1f00000 w
+N illustrated/park-people/head_east_long_right 16 18
+L 217 c1000000 c2080000 w
+s 7 weight_right right 1 0 4018d6acb0000000 : 74 167 273 274
+N illustrated/long-shadows/swings_swings_25 31 31
+L 218 c2040000 c0a00000 s
+N illustrated/park-swings/seat_7 12 40
+L 219 c0c00000 c2240000 w
+N illustrated/park-swings/swings_25_coat 18 35
+L 220 c1100000 c2040000 c
+N illustrated/park-swings/swings_25_trim_tails 18 35
+L 221 c1100000 c2040000 w
+N illustrated/park-people/head_south_tails_left 16 18
+L 222 c1000000 c1f80000 w
+s 8 swings_25 left 0 0 4018bfef778c5c66 : 275 276 277 278 279
+s 9 pushes_1 open 0 0 40193de8d82e271e : 186 187 270 22
+s 10 rests open 0 0 401a46a390000000 : 43 26 44 153 42
+N illustrated/park-people/head_south_long_left 16 18
+L 223 c1000000 c1f80000 w
+s 11 crosses left 1 0 401c5c2124cccccd : 39 26 160 59 280
+N illustrated/park-people/head_south_gray_left 16 18
+L 224 c1000000 c1f00000 w
+s 12 rests left 0 0 401be8b01a200000 : 43 26 44 47 281
+s 13 rests open 1 0 40193e2168000000 : 143 1 144 156 127 5
+N illustrated/park-benches/sitter_east_rests_trim_brown 42 30
+L 225 c1a80000 c1c00000 w
+N illustrated/park-people/head_east_brown_right 16 18
+L 226 c1300000 c1e00000 w
+s 14 rests right 0 0 401c37c2a0000000 : 143 1 197 282 283 5
+N illustrated/long-shadows/bench_north_crosses 60 42
+L 227 c2100000 c1700000 s
+N illustrated/park-benches/sitter_north_crosses_in_coat 42 30
+L 228 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_north_crosses_trim_long 42 30
+L 229 c1a80000 c1c00000 w
+s 15 crosses open 1 0 401d5e5bc0000000 : 284 54 285 286 159 58
+s 16 crosses left 1 0 40194b3d0799999a : 39 26 160 59 280
+N illustrated/park-benches/head_north_gray_right 16 18
+L 230 c1000000 c1f00000 w
+s 17 leans right 0 0 401ab52550000000 : 225 54 226 227 287 58
+N illustrated/park-benches/sitter_west_rests_in_coat 42 30
+L 231 c1a80000 c1c00000 c
+s 18 rests open 1 0 4018753510000000 : 229 63 288 231 163 67
+N illustrated/park-people/stander_south_weight_left_cup_in_coat 22 35
+L 232 c1300000 c1f00000 c
+L 44 c0c00000 c20c0000 w
+s 19 weight_left open 1 0 4019ae3b36666666 : 233 289 235 290
+N illustrated/park-people/stander_south_weight_left_cup_trim_gray 22 35
+L 233 c1300000 c1f00000 w
+L 224 c0c00000 c20c0000 w
+s 20 weight_left left 1 0 401ad88d0d99999a : 233 289 291 292
+L 24 c1000000 c20c0000 w
+s 21 weight_left open 0 0 401ee0d0a6000000 : 30 31 237 293
+L 75 c1000000 c20c0000 w
+s 22 weight_right open 0 0 4019e230d0000000 : 92 93 239 294
+N illustrated/park-people/head_east_gray_right 16 18
+L 234 c1000000 c2100000 w
+s 23 weight_left right 1 0 401b7e20a8cccccd : 30 212 237 295
+s 24 weight_right open 0 0 401b876441000000 : 92 93 239 294
+N illustrated/park-people/stander_east_weight_left_loose_trim_curls 22 35
+L 235 c1300000 c1f00000 w
+L 4 c1000000 c20c0000 w
+s 25 weight_left open 0 0 401d7f64d8000000 : 86 87 296 297
+s 26 weight_left open 1 0 401a6e03bf333333 : 130 131 132 133
+N illustrated/park-people/head_east_brown_left 16 18
+L 236 c1000000 c2080000 w
+s 27 weight_right left 1 0 4018878cc3333333 : 82 169 173 298
+L 83 c1000000 c2080000 w
+s 28 weight_left open 1 0 40199d7c60000000 : 130 131 245 299
+s 29 weight_right left 1 0 40196e717199999a : 82 169 173 298
+L 63 c1000000 c2040000 w
+s 30 weight_left open 0 0 401bbda550000000 : 78 79 247 300
+N illustrated/park-people/child_east_digs_3_coat 30 22
+L 237 c1700000 c1400000 c
+N illustrated/park-people/child_east_digs_3_trim_fair 30 22
+L 238 c1700000 c1400000 w
+L 90 c0c00000 c1980000 w
+s 31 digs_3 open 0 0 4019deb986000000 : 96 301 302 303
+N illustrated/park-people/child_west_digs_1_coat 30 22
+L 239 c1700000 c1400000 c
+N illustrated/park-people/child_west_digs_1_trim_fair 30 22
+L 240 c1700000 c1400000 w
+s 32 digs_1 open 0 0 401970d838ccccce : 100 304 305 103
+N illustrated/park-people/child_south_smooths_2_coat 30 22
+L 241 c1700000 c1400000 c
+N illustrated/park-people/child_south_smooths_2_trim_tails 30 22
+L 242 c1700000 c1400000 w
+L 222 c1000000 c1880000 w
+s 33 smooths_2 left 0 0 4018b00bc0000000 : 104 306 307 308
+N illustrated/long-shadows/swings_swings_15 31 31
+L 243 c2040000 c0a00000 s
+N illustrated/park-swings/seat_15 12 40
+L 244 c0c00000 c2240000 w
+N illustrated/park-swings/swings_15_coat 18 35
+L 245 c1100000 c2040000 c
+N illustrated/park-swings/swings_15_trim_fair 18 35
+L 246 c1100000 c2040000 w
+s 34 swings_15 open 0 0 4018aa344f0740a1 : 309 310 311 312 22
+s 35 pushes_0 open 0 0 40190a9f70000000 : 19 20 196 18
+s 36 crosses open 1 0 401b41af38000000 : 39 26 160 59 155
+N illustrated/park-people/head_south_gray_right 16 18
+L 247 c1000000 c1f80000 w
+s 37 rests right 1 0 401b997be0000000 : 43 26 154 47 313
+L 4 c1000000 c2100000 w
+s 38 weight_left open 1 0 401d21a61b333333 : 86 176 296 314
+N illustrated/long-shadows/swings_swings_7 31 31
+L 248 c2040000 c0a00000 s
+N illustrated/park-swings/swings_7_coat 18 35
+L 249 c1100000 c2040000 c
+N illustrated/park-swings/swings_7_trim_fair 18 35
+L 250 c1100000 c2040000 w
+L 22 c1000000 c2000000 w
+s 39 swings_7 open 0 0 401899ff4882a57f : 315 276 316 317 318
+N illustrated/park-swings/pushes_6_trim_tails 16 21
+L 251 c1000000 c1880000 w
+N illustrated/park-people/head_south_tails_right 16 18
+L 252 c1000000 c1b00000 w
+s 40 pushes_6 right 0 0 401899ff4882a57f : 139 140 319 320
+m c7c35000 c7c35000 48435000 48435000
+t 3fd0bbec40000000 c7c35000 c7c35000 48435000 48435000
+t 3fc885d640000000 c7c35000 c7c35000 48435000 48435000
+t 3fe14e4e60000000 c7c35000 c7c35000 48435000 48435000
+t 3fe1120aa0000000 c7c35000 c7c35000 48435000 48435000
+t 3fd6929880000000 c7c35000 c7c35000 48435000 48435000
+t 3fd66ebc20000000 c7c35000 c7c35000 48435000 48435000
+s 0 rests open 0 0 4021073554000000 : 143 1 197 156 4 5
+N illustrated/park-people/head_east_long_left 16 18
+L 253 c1300000 c1e00000 w
+s 1 rests left 0 0 4023e64d00000000 : 143 1 197 198 321 5
+N illustrated/long-shadows/park_stander_west_stands_loose 32 27
+L 254 c1d00000 c0400000 s
+N illustrated/park-people/stander_west_stands_loose_in_coat 22 35
+L 255 c1300000 c1f00000 c
+N illustrated/park-people/stander_west_stands_loose_trim_brown 22 35
+L 256 c1300000 c1f00000 w
+s 2 stands open 1 0 40211bf508cccccd : 322 323 324 172
+N illustrated/long-shadows/swings_swings_22 31 31
+L 257 c2040000 c0a00000 s
+N illustrated/park-swings/seat_10 12 40
+L 258 c0c00000 c2240000 w
+N illustrated/park-swings/swings_22_coat 18 35
+L 259 c1100000 c2040000 c
+N illustrated/park-swings/swings_22_trim_tails 18 35
+L 260 c1100000 c2040000 w
+L 18 c1000000 c1d80000 w
+s 3 swings_22 open 0 0 4020c3ef7c64e86c : 325 326 327 328 329
+s 4 pushes_0 open 0 0 4021162e623ec394 : 19 20 21 22
+s 5 rests open 1 0 4022338734666666 : 143 1 144 145 146 5
+L 29 c1000000 c1f00000 w
+s 6 rests open 0 0 402200e470000000 : 43 26 44 271 330
+N illustrated/park-people/head_east_long_shut 16 18
+L 261 c1000000 c2040000 w
+s 7 weight_right shut 0 0 4020d6426570a3d7 : 74 75 273 331
+N illustrated/long-shadows/swings_swings_20 31 31
+L 262 c2040000 c0a00000 s
+N illustrated/park-swings/swings_20_coat 18 35
+L 263 c1100000 c2040000 c
+N illustrated/park-swings/swings_20_trim_tails 18 35
+L 264 c1100000 c2040000 w
+L 18 c1000000 c1c80000 w
+s 8 swings_20 open 0 0 4020bed1201fc7d2 : 332 260 333 334 335
+s 9 pushes_0 open 0 0 402162ea2ed796a1 : 19 20 21 22
+s 10 rests open 1 0 40211644d3333333 : 43 26 154 153 222
+L 223 c1000000 c1f00000 w
+s 11 crosses left 0 0 40214dc550000000 : 39 26 40 59 336
+s 12 rests open 1 0 402115d6b9dccccd : 43 26 154 47 189
+s 13 crosses open 0 0 40235f9b34000000 : 0 1 2 3 4 5
+N illustrated/park-people/head_east_brown_shut 16 18
+L 265 c1300000 c1e80000 w
+s 14 rests shut 1 0 4020b7fa5570a3d7 : 143 1 144 282 337 5
+N illustrated/park-benches/sitter_north_crosses_coat 42 30
+L 266 c1a80000 c1c00000 c
+N illustrated/park-benches/head_north_long_left 16 18
+L 267 c1000000 c1d80000 w
+s 15 crosses left 0 0 4023523e30000000 : 284 54 338 286 339 58
+s 16 rests open 0 0 40211ed2a7000000 : 43 26 44 45 46
+N illustrated/park-benches/sitter_north_leans_in_coat 42 30
+L 268 c1a80000 c1c00000 c
+L 58 c1000000 c1f80000 w
+s 17 leans open 1 0 4022321d88000000 : 225 54 340 227 341 58
+s 18 rests open 0 0 4021a7a4b6666666 : 229 63 230 231 66 67
+N illustrated/long-shadows/park_stander_south_stands_cup 32 27
+L 269 c1d00000 c0400000 s
+N illustrated/park-people/stander_south_stands_cup_coat 22 35
+L 270 c1300000 c1f00000 c
+N illustrated/park-people/stander_south_stands_cup_trim_long 22 35
+L 271 c1300000 c1f00000 w
+L 44 c1000000 c2080000 w
+s 19 stands open 0 0 4020d0cab3333334 : 342 343 344 345
+L 46 c0c00000 c2080000 w
+s 20 weight_left open 0 0 4021ae6150000000 : 233 234 291 346
+N illustrated/long-shadows/park_stander_east_stands_cup 32 27
+L 272 c1d00000 c0400000 s
+N illustrated/park-people/stander_east_stands_cup_in_coat 22 35
+L 273 c1300000 c1f00000 c
+N illustrated/park-people/stander_east_stands_cup_trim_gray 22 35
+L 274 c1300000 c1f00000 w
+L 24 c1000000 c2100000 w
+s 21 stands open 1 0 4020fab353333334 : 347 348 349 350
+N illustrated/long-shadows/park_stander_west_stands_cup 32 27
+L 275 c1d00000 c0400000 s
+N illustrated/park-people/stander_west_stands_cup_in_coat 22 35
+L 276 c1300000 c1f00000 c
+N illustrated/park-people/stander_west_stands_cup_trim_long 22 35
+L 277 c1300000 c1f00000 w
+s 22 stands open 1 0 4020b6923b333333 : 351 352 353 240
+s 23 weight_left open 0 0 4021865fc0000000 : 30 31 237 293
+s 24 weight_right open 1 0 4020c7dbc74ccccd : 92 178 239 240
+N illustrated/park-people/head_east_curls_shut 16 18
+L 278 c1000000 c2100000 w
+s 25 weight_left shut 1 0 4020b3f32770a3d7 : 86 176 296 354
+s 26 weight_right open 0 0 4020e24158000000 : 10 11 12 13
+s 27 weight_left open 1 0 40222386bc000000 : 86 176 88 177
+s 28 weight_right open 0 0 4020d66aa4000000 : 10 11 90 91
+s 29 weight_right open 0 0 4020b88ea4000000 : 82 83 173 244
+s 30 weight_right open 1 0 402264eef5333333 : 92 178 94 179
+N illustrated/park-people/head_east_fair_right 16 18
+L 279 c0a00000 c1900000 w
+s 31 digs_2 right 0 0 402268de0b000000 : 96 97 98 355
+s 32 digs_2 open 0 0 40219219a5333334 : 100 101 102 103
+s 33 smooths_1 open 0 0 402256f994000000 : 104 105 106 107
+N illustrated/long-shadows/swings_swings_10 31 31
+L 280 c2040000 c0a00000 s
+N illustrated/park-swings/swings_10_coat 18 35
+L 281 c1100000 c2040000 c
+N illustrated/park-swings/swings_10_trim_fair 18 35
+L 282 c1100000 c2040000 w
+L 168 c1000000 c1d80000 w
+s 34 swings_10 right 0 0 4020b7f6e82a06b2 : 356 326 357 358 359
+s 35 pushes_0 open 0 0 4022fc86a0589e48 : 19 20 196 18
+s 36 crosses open 0 0 4022020720000000 : 39 26 40 59 46
+N illustrated/park-people/sitter_south_to_lean_3_trim_gray 18 33
+L 283 c1100000 c1b00000 w
+L 46 c1000000 c1d00000 w
+s 37 to_lean_3 open 0 0 4020d623fecccccd : 25 26 209 360 361
+N illustrated/long-shadows/park_stander_east_stands_loose 32 27
+L 284 c1d00000 c0400000 s
+N illustrated/park-people/stander_east_stands_loose_coat 22 35
+L 285 c1300000 c1f00000 c
+N illustrated/park-people/stander_east_stands_loose_trim_curls 22 35
+L 286 c1300000 c1f00000 w
+s 38 stands open 0 0 4021306edb333334 : 362 363 364 297
+N illustrated/long-shadows/swings_swings_1 31 31
+L 287 c2040000 c0a00000 s
+N illustrated/park-swings/swings_1_coat 18 35
+L 288 c1100000 c2040000 c
+N illustrated/park-swings/swings_1_trim_fair 18 35
+L 289 c1100000 c2040000 w
+N illustrated/park-people/head_south_fair_shut 16 18
+L 290 c1000000 c2200000 w
+s 39 swings_1 shut 0 0 4020c5db6f8152c0 : 365 203 366 367 368
+N illustrated/long-shadows/swings_pushes_4 20 20
+L 291 c1880000 c0000000 s
+N illustrated/park-swings/pushes_4_coat 16 21
+L 292 c1000000 c1880000 c
+N illustrated/park-swings/pushes_4_trim_tails 16 21
+L 293 c1000000 c1880000 w
+L 18 c1000000 c1b00000 w
+s 40 pushes_4 open 0 0 4020ec9b31daec59 : 369 370 371 372
+m c7c35000 c7c35000 48435000 48435000
+t 3fda384700000000 c7c35000 c7c35000 48435000 48435000
+t 3fe1d6f480000000 c7c35000 c7c35000 48435000 48435000
+t 3fd8845a60000000 c7c35000 c7c35000 48435000 48435000
+t 3fda3639e0000000 c7c35000 c7c35000 48435000 48435000
+t 3fe24433c0000000 c7c35000 c7c35000 48435000 48435000
+t 3fd7e18820000000 c7c35000 c7c35000 48435000 48435000
+s 0 rests open 0 0 40281538cc000000 : 143 1 197 156 4 5
+L 9 c1300000 c1e80000 w
+s 1 rests open 1 0 4026b0953e000000 : 143 1 144 198 373 5
+s 2 weight_left open 0 0 40268b176e000000 : 130 200 132 201
+N illustrated/long-shadows/swings_swings_23 31 31
+L 294 c2040000 c0a00000 s
+N illustrated/park-swings/seat_9 12 40
+L 295 c0c00000 c2240000 w
+N illustrated/park-swings/swings_23_coat 18 35
+L 296 c1100000 c2040000 c
+N illustrated/park-swings/swings_23_trim_tails 18 35
+L 297 c1100000 c2040000 w
+L 18 c1000000 c1e00000 w
+s 3 swings_23 open 0 0 40262caf3711b546 : 374 375 376 377 378
+s 4 pushes_0 open 0 0 402654f7d171f6c8 : 19 20 21 22
+N illustrated/park-benches/sitter_east_leans_trim_gray 42 30
+L 298 c1a80000 c1c00000 w
+L 24 c0400000 c1d80000 w
+s 5 leans open 0 0 4026dcaa22000000 : 6 1 7 379 380 5
+N illustrated/park-people/sitter_south_crosses_trim_brown 18 33
+L 299 c1100000 c1b00000 w
+N illustrated/park-people/head_south_brown_right 16 18
+L 300 c1000000 c1f80000 w
+s 6 crosses right 1 0 4026d7c69f333333 : 39 26 160 381 382
+L 9 c1000000 c2080000 w
+s 7 weight_right open 1 0 402648421999999a : 74 167 273 383
+N illustrated/park-people/head_south_tails_shut 16 18
+L 301 c1000000 c1d80000 w
+s 8 swings_22 shut 0 0 40263fbcf3d2fb0c : 325 326 327 328 384
+s 9 pushes_0 open 0 0 402690f55071303a : 19 20 21 22
+N illustrated/park-people/sitter_south_leans_trim_curls 18 33
+L 302 c1100000 c1b00000 w
+N illustrated/park-people/head_south_curls_left 16 18
+L 303 c1000000 c1c80000 w
+s 10 leans left 1 0 4027da52d4000000 : 25 26 147 385 386
+s 11 crosses open 1 0 402640fce2666666 : 39 26 160 59 155
+s 12 crosses open 1 0 40280af039dccccd : 39 26 160 117 189
+s 13 crosses open 1 0 40264c8104000000 : 0 1 126 3 127 5
+L 49 c1300000 c1e80000 w
+s 14 rests open 1 0 402914ca96000000 : 143 1 144 282 387 5
+s 15 crosses open 1 0 4027bb6fc8000000 : 284 54 285 286 159 58
+s 16 rests open 0 0 40294102e7000000 : 43 26 44 45 46
+s 17 leans open 0 0 4026c6ca3c000000 : 225 54 226 227 228 58
+N illustrated/long-shadows/bench_west_leans 60 42
+L 304 c2100000 c1700000 s
+N illustrated/park-benches/sitter_west_leans_coat 42 30
+L 305 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_west_leans_trim_gray 42 30
+L 306 c1a80000 c1c00000 w
+L 195 c1500000 c1d80000 w
+s 18 leans shut 0 0 402633fa2570a3d7 : 388 63 389 390 391 67
+s 19 weight_right open 0 0 402736f82c000000 : 68 69 70 71
+s 20 weight_right open 0 0 40296c6378000000 : 68 69 72 73
+s 21 weight_right open 0 0 4026b2ac93000000 : 74 75 76 77
+s 22 weight_left open 1 0 40291812bb333333 : 78 241 80 242
+s 23 weight_left open 0 0 4026cf0a3999999a : 30 31 237 293
+N illustrated/park-people/head_west_long_left 16 18
+L 307 c1000000 c2100000 w
+s 24 stands left 1 0 40268e3da3333334 : 351 352 353 392
+s 25 weight_right open 1 0 4027d8c1be000000 : 82 169 84 190
+N illustrated/park-people/head_west_brown_left 16 18
+L 308 c1000000 c20c0000 w
+s 26 weight_right left 0 0 40278dfa90000000 : 10 11 12 393
+s 27 weight_left open 0 0 4026f6afdc000000 : 86 87 88 89
+s 28 weight_right open 0 0 40274c9214000000 : 10 11 90 91
+s 29 weight_left open 0 0 402800cdc4000000 : 86 87 88 89
+s 30 weight_right open 1 0 4027a43c88000000 : 92 178 94 179
+s 31 digs_3 open 0 0 4026a827d7000000 : 96 301 302 303
+s 32 digs_1 open 0 0 4026244930cccccd : 100 304 305 103
+s 33 smooths_2 open 0 0 4026d072d8000000 : 104 306 307 107
+s 34 swings_12 open 0 0 40263df07276d378 : 259 260 261 262 263
+s 35 pushes_0 open 0 0 40282f535ebf04ae : 19 20 196 18
+s 36 rests open 0 0 4029ae2190000000 : 43 26 44 45 46
+N illustrated/park-people/sitter_south_leans_trim_gray 18 33
+L 309 c1100000 c1b00000 w
+L 46 c1000000 c1c80000 w
+s 37 leans open 1 0 40263b1332666666 : 25 26 147 394 395
+s 38 weight_right open 1 0 40265abd6d99999a : 82 169 84 190
+s 39 swings_0 open 0 0 40261ae17f6152c0 : 118 119 120 121 122
+s 40 pushes_3 open 0 0 4026191e997485f2 : 123 124 125 38
+m c7c35000 c7c35000 48435000 48435000
+t 3fcbdc1800000000 c7c35000 c7c35000 48435000 48435000
+t 3fb8bc55e0000000 c7c35000 c7c35000 48435000 48435000
+t 3fe2faf860000000 c7c35000 c7c35000 48435000 48435000
+t 3faf24f8c0000000 c7c35000 c7c35000 48435000 48435000
+t 3fd563a480000000 c7c35000 c7c35000 48435000 48435000
+t 3fbb0bb340000000 c7c35000 c7c35000 48435000 48435000
+s 0 rests open 0 0 40293e0664000000 : 143 1 197 156 4 5
+s 1 rests open 0 0 40297145de666666 : 143 1 197 198 199 5
+s 2 weight_left open 1 0 4029bdd822666666 : 130 131 132 133
+N illustrated/long-shadows/swings_swings_8 31 31
+L 310 c2040000 c0a00000 s
+N illustrated/park-swings/seat_8 12 40
+L 311 c0c00000 c2240000 w
+N illustrated/park-swings/swings_8_coat 18 35
+L 312 c1100000 c2040000 c
+N illustrated/park-swings/swings_8_trim_tails 18 35
+L 313 c1100000 c2040000 w
+L 18 c1000000 c1f80000 w
+s 3 swings_8 open 0 0 4028f60a3a24e880 : 396 397 398 399 400
+s 4 pushes_1 open 0 0 40291ca5236bd1eb : 186 187 270 22
+L 234 c0400000 c1e00000 w
+s 5 leans right 1 0 402a18a6ac666666 : 6 1 128 379 401 5
+s 6 crosses open 0 0 4029204170000000 : 39 26 40 381 330
+s 7 weight_left open 0 0 4029355a48000000 : 30 31 32 33
+N illustrated/park-swings/swings_7_trim_tails 18 35
+L 314 c1100000 c2040000 w
+L 18 c1000000 c2000000 w
+s 8 swings_7 open 0 0 40290032ddac94a9 : 315 276 316 402 403
+L 290 c1000000 c1b00000 w
+s 9 pushes_6 shut 0 0 40290032ddac9494 : 139 140 141 404
+L 40 c1000000 c1c80000 w
+s 10 leans open 1 0 4029dcd2b3333333 : 25 26 147 385 405
+s 11 crosses open 0 0 402ab1cba8000000 : 39 26 40 59 46
+s 12 crosses open 0 0 4029bd10b0000000 : 39 26 40 117 48
+s 13 crosses open 0 0 402c031984000000 : 0 1 2 3 4 5
+s 15 crosses open 0 0 402b272d86666667 : 284 54 338 286 57 58
+s 17 rests open 1 0 402918c500000000 : 53 54 158 60 161 58
+L 63 c1500000 c1d80000 w
+s 18 leans open 0 0 402aa89194000000 : 388 63 389 390 406 67
+L 223 c1200000 c20c0000 w
+s 19 weight_right left 1 0 402a9b73e4000000 : 68 164 70 407
+L 234 c1000000 c2080000 w
+s 21 weight_right right 1 0 4029f6e4e3000000 : 74 167 76 408
+s 23 weight_right open 1 0 402b7fd3e4666666 : 74 167 76 168
+s 24 weight_left open 0 0 402a68a700000000 : 78 79 80 81
+s 25 weight_right open 0 0 402a1e172a000000 : 82 83 84 85
+s 26 weight_right open 1 0 40295a2ad3333333 : 10 171 12 172
+N illustrated/park-people/stander_east_stands_loose_in_coat 22 35
+L 315 c1300000 c1f00000 c
+N illustrated/park-people/stander_east_stands_loose_trim_brown 22 35
+L 316 c1300000 c1f00000 w
+s 27 stands open 1 0 40294528b4cccccd : 362 409 410 177
+s 28 weight_left open 1 0 402b764890000000 : 130 131 245 299
+s 29 weight_left open 1 0 402b23208b333334 : 86 176 88 177
+L 184 c1000000 c20c0000 w
+s 30 weight_right left 0 0 402a8896db333333 : 92 93 94 411
+N illustrated/park-people/child_east_digs_4_coat 30 22
+L 317 c1700000 c1400000 c
+N illustrated/park-people/child_east_digs_4_trim_fair 30 22
+L 318 c1700000 c1400000 w
+s 31 digs_4 open 0 0 4029b2f203cccccd : 96 412 413 303
+L 94 c1200000 c1980000 w
+s 32 digs_3 open 0 0 402947b0fb333334 : 100 251 252 414
+s 33 smooths_1 open 0 0 402905a170000000 : 104 105 106 107
+N illustrated/long-shadows/swings_swings_29 31 31
+L 319 c2040000 c0a00000 s
+N illustrated/park-swings/seat_3 12 40
+L 320 c0c00000 c2240000 w
+N illustrated/park-swings/swings_29_coat 18 35
+L 321 c1100000 c2040000 c
+N illustrated/park-swings/swings_29_trim_fair 18 35
+L 322 c1100000 c2040000 w
+L 22 c1000000 c2180000 w
+s 34 swings_29 open 0 0 402900ed379d39db : 415 416 417 418 419
+N illustrated/park-swings/pushes_2_trim_tails 16 21
+L 323 c1000000 c1880000 w
+s 35 pushes_2 open 0 0 40291ede9fbcf864 : 218 219 420 38
+L 46 c1000000 c1c00000 w
+s 37 leans open 0 0 40294097d4000000 : 25 26 27 394 421
+s 38 weight_right open 0 0 4029304f6b333334 : 82 83 84 85
+N illustrated/long-shadows/swings_swings_17 31 31
+L 324 c2040000 c0a00000 s
+N illustrated/park-swings/swings_17_coat 18 35
+L 325 c1100000 c2040000 c
+N illustrated/park-swings/swings_17_trim_fair 18 35
+L 326 c1100000 c2040000 w
+s 39 swings_17 open 0 0 40290771358152c0 : 422 310 423 424 22
+s 40 pushes_0 open 0 0 402a39e97c7485f1 : 19 20 196 18
+m c7c35000 c7c35000 48435000 48435000
+t 3fd8822180000000 c7c35000 c7c35000 48435000 48435000
+t 3fdd09cf20000000 c7c35000 c7c35000 48435000 48435000
+t 3fe1928d60000000 c7c35000 c7c35000 48435000 48435000
+t 3fcb973b00000000 c7c35000 c7c35000 48435000 48435000
+t 3fdc7c6da0000000 c7c35000 c7c35000 48435000 48435000
+t 3fd3ef8620000000 45760000 45a50000 43a00000 43a00000
+s 0 leans open 0 0 402edbb964000000 : 6 1 7 49 50 5
+N illustrated/park-benches/sitter_east_crosses_trim_long 42 30
+L 327 c1a80000 c1c00000 w
+s 1 crosses open 0 0 4030006e99000000 : 0 1 2 425 199 5
+s 2 weight_right open 0 0 402da68ac6000000 : 10 11 12 13
+N illustrated/long-shadows/swings_swings_5 31 31
+L 328 c2040000 c0a00000 s
+N illustrated/park-swings/swings_5_coat 18 35
+L 329 c1100000 c2040000 c
+N illustrated/park-swings/swings_5_trim_tails 18 35
+L 330 c1100000 c2040000 w
+s 3 swings_5 open 0 0 402db6f0c6eb4ef2 : 426 266 427 428 217
+s 4 pushes_5 open 0 0 402d9f7117887df4 : 113 114 151 152
+s 5 leans open 0 0 402e0ca272000000 : 6 1 128 379 401 5
+s 6 crosses open 1 0 402f25bbaf333333 : 39 26 40 381 330
+s 7 weight_left open 1 0 402dd511a3333334 : 30 31 32 33
+s 8 swings_0 shut 0 0 402d0c2b8fec94ae : 315 276 316 402 403
+s 9 pushes_3 open 0 0 402d0a833a71303a : 139 140 141 404
+s 10 leans open 0 0 402eb06d88000000 : 25 26 147 385 405
+s 11 rests open 1 0 402e53e932666666 : 39 26 40 59 46
+s 12 crosses open 1 0 402f0009b9dccccd : 39 26 40 117 48
+s 13 crosses shut 1 0 402d18dd3170a3d7 : 0 1 2 3 4 5
+s 14 crosses open 0 0 402d0a01c4000000 : 143 1 144 282 387 5
+s 15 rests open 1 0 40301c62ec000000 : 284 54 338 286 57 58
+s 16 rests open 0 0 402e780e46666667 : 43 26 44 45 46
+s 17 rests open 0 0 402debc35c000000 : 53 54 158 60 161 58
+s 18 leans open 1 0 402da4ce6ccccccd : 388 63 389 390 406 67
+s 19 weight_left open 0 0 402ec39eb4000000 : 68 164 70 407
+s 20 weight_right open 0 0 40300e292199999a : 68 69 72 73
+s 21 weight_left right 0 0 402d3cf644000000 : 74 167 76 408
+s 22 weight_right open 0 0 402db41968000000 : 78 241 80 242
+s 23 weight_right open 0 0 402f4809ac000000 : 74 167 76 168
+s 24 weight_left open 1 0 402e2fb1574ccccd : 78 79 80 81
+s 25 weight_right right 1 0 402e1f0146000000 : 82 83 84 85
+s 26 weight_left open 0 0 402e39b3c8000000 : 10 171 12 172
+s 27 weight_right open 0 0 402da0936c000000 : 362 409 410 177
+s 28 weight_left open 0 0 402e3ccccccccccd : 130 131 245 299
+s 29 weight_right right 0 0 402f490ce4000000 : 86 176 88 177
+s 30 weight_left open 1 0 402ec12ee5333333 : 92 93 94 411
+s 31 digs_4 open 0 0 402d709a4e000000 : 96 412 413 303
+s 32 digs_3 open 0 0 402d403ba7666667 : 100 251 252 414
+s 33 smooths_2 right 0 0 402d912552000000 : 104 105 106 107
+s 34 swings_22 open 0 0 402d109d2c5d39d6 : 415 416 417 418 419
+s 35 pushes_0 open 0 0 402d62201d256b14 : 218 219 420 38
+s 36 rests open 1 0 402d21fa42666666 : 43 26 44 45 46
+s 37 leans open 1 0 402e8b7f92666666 : 25 26 27 394 421
+s 38 weight_left open 1 0 402e24a7cd99999a : 82 83 84 85
+s 39 swings_9 open 0 0 402d283c188152c0 : 422 310 423 424 22
+s 40 pushes_1 open 0 0 402d24b64ca7b923 : 19 20 196 18
+m 45760000 45a50000 43a00000 43a00000
+t 3fe032c100000000 45760000 45a50000 43a00000 43a00000
+t 3fbb83d360000000 45760000 45a50000 43a00000 43a00000
+t 3fcf84fb20000000 45760000 45a50000 43a00000 43a00000
+t 3fccfc2dc0000000 45760000 45a50000 43a00000 43a00000
+t 3fb4fbb020000000 45760000 45a50000 43a00000 43a00000
+t 3fd5fb1cc0000000 45760000 45a50000 43a00000 43a00000
+L 134 c0400000 c1d80000 w
+s 0 leans right 0 0 4030a2c522000000 : 6 1 7 49 429 5
+s 1 crosses open 1 0 40315a898f000000 : 0 1 126 425 373 5
+s 2 weight_right open 1 0 40306ca5bd333333 : 10 171 12 172
+s 3 swings_23 open 0 0 403055210abc0de3 : 374 375 376 377 378
+s 4 pushes_0 open 0 0 4030694557ec2e98 : 19 20 21 22
+m 45760000 45a50000 43a00000 43a00000
+t 3fdb214440000000 45760000 45a50000 43a00000 43a00000
+t 3fd6566900000000 45760000 45a50000 43a00000 43a00000
+t 3fc27615c0000000 45760000 45a50000 43a00000 43a00000
+t 3fb171ac00000000 45760000 45a50000 43a00000 43a00000
+t 3fe2150ea0000000 45760000 45a50000 43a00000 43a00000
+t 3fd42d17c0000000 45760000 45a50000 43a00000 43a00000
+L 4 c0400000 c1e00000 w
+s 0 leans open 1 0 40327142ce000000 : 6 1 128 49 430 5
+s 1 crosses open 0 0 4032428fac000000 : 0 1 2 425 199 5
+s 2 weight_right left 0 0 403260ff0f000000 : 10 11 12 393
+N illustrated/long-shadows/swings_swings_14 31 31
+L 331 c2040000 c0a00000 s
+N illustrated/park-swings/swings_14_coat 18 35
+L 332 c1100000 c2040000 c
+N illustrated/park-swings/swings_14_trim_tails 18 35
+L 333 c1100000 c2040000 w
+L 222 c1000000 c1c00000 w
+s 3 swings_14 left 0 0 403237b16eb2744e : 431 255 432 433 434
+N illustrated/park-people/head_south_fair_left 16 18
+L 334 c1000000 c1b80000 w
+s 4 pushes_0 left 0 0 4032373818000000 : 19 20 21 435
+m 45760000 45a50000 43a00000 43a00000
+t 3f8d036860000000 45760000 45a50000 43a00000 43a00000
+t 3fd5fd9f60000000 45760000 45a50000 43a00000 43a00000
+t 3fd1736ac0000000 45760000 45a50000 43a00000 43a00000
+t 3fc5b11260000000 45760000 45a50000 43a00000 43a00000
+t 3fdd5e3020000000 45760000 45a50000 43a00000 43a00000
+t 3fe1cdf140000000 45760000 45a50000 43a00000 43a00000
+N illustrated/park-benches/sitter_east_to_lean_3_coat 42 30
+L 335 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_east_to_lean_3_trim_curls 42 30
+L 336 c1a80000 c1c00000 w
+L 4 c0a00000 c1e00000 w
+s 0 to_lean_3 open 0 0 403412f4a4cccccd : 6 1 436 437 438 5
+N illustrated/park-benches/sitter_east_to_cross_2_coat 42 30
+L 337 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_east_to_cross_2_trim_long 42 30
+L 338 c1a80000 c1c00000 w
+s 1 to_cross_2 open 0 0 4034035f1f333332 : 143 1 439 440 199 5
+N illustrated/park-people/stander_west_stands_loose_coat 22 35
+L 339 c1300000 c1f00000 c
+s 2 stands open 0 0 4034430cbe000001 : 322 441 324 13
+s 3 swings_4 open 0 0 40340546acec0dec : 108 109 110 149 150
+s 4 pushes_5 open 0 0 40340e81faf7722b : 113 114 151 152
+m 45760000 45a50000 43a00000 43a00000
+t 3fe0d59be0000000 45a10000 45a50000 43200000 43200000
+t 3fd9852d40000000 45a10000 45a50000 43200000 43200000
+t 3fd0b42c40000000 45a10000 45a50000 43200000 43200000
+t 3fcc49aea0000000 45a10000 45a50000 43200000 43200000
+t 3fda9572e0000000 45a10000 45a50000 43200000 43200000
+t 3fe1a88100000000 45a10000 45a50000 43200000 43200000
+s 5 rests open 1 0 4037c44370999998 : 143 1 144 145 146 5
+m 45a10000 45a50000 43200000 43200000
+t 3fdc853020000000 45a10000 45a50000 43200000 43200000
+t 3fc0f02980000000 45a10000 45a50000 43200000 43200000
+t 3fdb0b4c00000000 45a10000 45a50000 43200000 43200000
+t 3fe14784c0000000 45a10000 45a50000 43200000 43200000
+t 3fca00d720000000 45a10000 45a50000 43200000 43200000
+t 3fb917e360000000 45a10000 45a50000 43200000 43200000
+L 189 c1300000 c1e00000 w
+s 5 crosses left 0 0 4039ce45b1000000 : 0 1 2 23 442 5
+m 45a10000 45a50000 43200000 43200000
+t 3fe1526f00000000 45a10000 45a50000 43200000 43200000
+t 3fb3f9de00000000 45a10000 45a50000 43200000 43200000
+t 3fc6276020000000 45a10000 45a50000 43200000 43200000
+t 3fd98e5200000000 45a10000 45a50000 43200000 43200000
+t 3fa9df5d80000000 45a10000 45a50000 43200000 43200000
+t 3fe0a029a0000000 45a10000 45a50000 43200000 43200000
+L 189 c1300000 c1e80000 w
+s 5 crosses left 1 0 403aed0e7e000000 : 0 1 126 23 443 5
+m 45a10000 45a50000 43200000 43200000
+t 3fdb838b80000000 45a10000 45a50000 43200000 43200000
+t 3fcbfb8de0000000 45a10000 45a50000 43200000 43200000
+t 3fe1bf5780000000 c7c35000 c7c35000 48435000 48435000
+t 3fd9a2fec0000000 c7c35000 c7c35000 48435000 48435000
+t 3fe2db2b20000000 c7c35000 c7c35000 48435000 48435000
+t 3fa3cf91e0000000 c7c35000 c7c35000 48435000 48435000
+L 141 c1300000 c1e00000 w
+s 0 rests left 0 0 403cae0af2000000 : 143 1 197 156 444 5
+s 1 leans open 1 0 403d5f076f000000 : 6 1 128 8 129 5
+s 2 weight_right open 0 0 403d050e2e000000 : 10 11 12 13
+s 3 swings_8 open 0 0 403c37616aac0e00 : 396 397 398 399 400
+s 4 pushes_1 open 0 0 403c4aaedf4f8288 : 186 187 270 22
+s 5 crosses open 0 0 403d276666000000 : 0 1 2 23 24 5
+s 6 leans open 0 0 403d8bd63e000000 : 25 26 27 28 29
+s 7 weight_right open 1 0 403c539926000000 : 74 167 273 383
+N illustrated/park-swings/swings_10_trim_tails 18 35
+L 340 c1100000 c2040000 w
+s 8 swings_10 open 0 0 403c486359364a1c : 356 326 357 445 329
+s 9 pushes_0 open 0 0 403c7149ff000000 : 19 20 21 22
+s 10 crosses open 0 0 403c820b94000000 : 39 26 40 41 42
+N illustrated/park-people/sitter_south_leans_trim_long 18 33
+L 341 c1100000 c1b00000 w
+L 44 c1000000 c1c00000 w
+s 11 leans open 0 0 403c98917f000000 : 25 26 27 446 447
+L 224 c1000000 c1c80000 w
+s 12 leans left 1 0 403c4b50e0000000 : 25 26 147 394 448
+L 134 c0400000 c1e00000 w
+s 13 leans right 1 0 403c6db5fa000000 : 6 1 128 49 449 5
+s 14 leans open 0 0 403ce96c72000000 : 6 1 7 51 52 5
+N illustrated/park-benches/sitter_north_leans_trim_long 42 30
+L 342 c1a80000 c1c00000 w
+L 54 c1000000 c1f80000 w
+s 15 leans open 1 0 403cb35f39999999 : 225 54 340 450 451 58
+s 16 rests left 0 0 403ce4e1f3800000 : 43 26 44 45 336
+s 17 rests open 0 0 403d3fd3ee000000 : 53 54 55 60 61 58
+s 18 crosses open 0 0 403de3c770000000 : 62 63 64 65 66 67
+s 19 weight_right open 1 0 403d63facd99999a : 68 164 70 165
+L 46 c0c00000 c20c0000 w
+s 20 weight_left open 1 0 403dc263d8000000 : 233 289 291 452
+s 21 weight_left open 0 0 403cc4d400000001 : 30 31 237 293
+s 22 weight_right open 1 0 403c6ada08000000 : 92 178 239 240
+L 234 c1000000 c20c0000 w
+s 23 weight_left right 0 0 403d64c866000000 : 30 31 237 453
+s 24 weight_right open 1 0 403c7fae3ba66666 : 92 178 239 240
+L 278 c1000000 c20c0000 w
+s 25 weight_left shut 0 0 403c42e429b851ec : 86 87 296 454
+s 26 stands open 0 0 403c744c54000000 : 322 441 324 13
+s 27 weight_right left 1 0 403c9801d2000000 : 82 169 173 298
+s 28 weight_left open 1 0 403c62aea8000000 : 130 131 245 299
+L 236 c1000000 c20c0000 w
+s 29 weight_left left 0 0 403d7e57c8000000 : 86 87 88 455
+s 30 weight_right open 0 0 403d6fecfa000000 : 92 93 94 95
+s 31 digs_2 open 0 0 403e4004a2733333 : 96 97 98 99
+N illustrated/park-people/child_west_digs_4_coat 30 22
+L 343 c1700000 c1400000 c
+N illustrated/park-people/child_west_digs_4_trim_fair 30 22
+L 344 c1700000 c1400000 w
+s 32 digs_4 open 0 0 403c510aa4e66667 : 100 456 457 414
+s 33 smooths_3 open 0 0 403c999cb0800000 : 104 180 181 107
+N illustrated/park-swings/swings_31_trim_fair 18 35
+L 345 c1100000 c2040000 w
+L 168 c1000000 c2200000 w
+s 34 swings_31 right 0 0 403c42733cf5038c : 202 203 204 458 459
+s 35 pushes_3 left 0 0 403c42733cf50369 : 123 124 125 434
+N illustrated/park-people/head_south_long_shut 16 18
+L 346 c1000000 c1f80000 w
+s 36 rests shut 1 0 403c5dc1a4b851ec : 43 26 154 45 460
+s 37 crosses open 0 0 403e07b35a000000 : 39 26 40 117 48
+L 134 c1000000 c2040000 w
+s 38 weight_right right 0 0 403ce5871e000000 : 82 83 84 461
+N illustrated/park-swings/swings_8_trim_fair 18 35
+L 347 c1100000 c2040000 w
+L 22 c1000000 c1f80000 w
+s 39 swings_8 open 0 0 403c40be1c30a960 : 396 397 398 462 463
+s 40 pushes_1 open 0 0 403c54ff7053dc97 : 186 187 188 18
+m c7c35000 c7c35000 48435000 48435000
+t 3fd6772be0000000 c7c35000 c7c35000 48435000 48435000
+t 3fd19ecac0000000 c7c35000 c7c35000 48435000 48435000
+t 3fc6aef780000000 c7c35000 c7c35000 48435000 48435000
+t 3fe03fbea0000000 c7c35000 c7c35000 48435000 48435000
+t 3fddf8eca0000000 c7c35000 c7c35000 48435000 48435000
+t 3fa39713a0000000 c7c35000 c7c35000 48435000 48435000
+s 0 rests open 1 0 403e40bf91999999 : 143 1 144 156 127 5
+s 1 leans open 0 0 403e30a3a4000000 : 6 1 7 8 9 5
+s 2 weight_right open 1 0 403e828422ccccce : 10 171 12 172
+L 252 c1000000 c2200000 w
+s 3 swings_31 right 0 0 403e19f1cea2746b : 202 203 204 205 464
+s 4 pushes_3 open 0 0 403e19f1cea27431 : 123 124 207 221
+s 5 crosses open 1 0 403f04401e333333 : 0 1 126 23 146 5
+s 6 leans open 0 0 403e5070d4000000 : 25 26 27 28 29
+s 7 weight_left open 0 0 403ee65938000000 : 30 31 32 33
+N illustrated/park-swings/swings_0_trim_tails 18 35
+L 348 c1100000 c2040000 w
+s 8 swings_0 open 0 0 403e10372cc316e0 : 118 119 120 465 206
+s 9 pushes_3 open 0 0 403e0f63020564ef : 123 124 207 221
+s 10 crosses open 1 0 403e77e024ccccca : 39 26 160 41 222
+N illustrated/park-people/sitter_south_to_lean_3_trim_long 18 33
+L 349 c1100000 c1b00000 w
+L 44 c1000000 c1d00000 w
+s 11 to_lean_3 open 0 0 403e1c880fffffff : 25 26 209 466 467
+s 12 leans open 0 0 403ec84248000000 : 25 26 27 394 421
+s 13 leans open 0 0 403eff04908cccca : 6 1 7 49 50 5
+L 226 c0400000 c1e00000 w
+s 14 leans right 1 0 403e87ebbf000000 : 6 1 128 51 468 5
+s 15 rests open 0 0 403f2e0ee2000000 : 53 54 55 56 57 58
+s 16 rests left 1 0 403e56da89999999 : 43 26 154 45 280
+s 17 rests open 1 0 403e73275c000000 : 53 54 158 60 161 58
+s 18 crosses left 0 0 403e2c292a000000 : 62 63 64 65 232 67
+L 223 c1200000 c2080000 w
+s 19 weight_right left 0 0 403f7f04b4000000 : 68 69 70 469
+L 224 c0c00000 c2080000 w
+s 20 weight_left left 0 0 403e449280000001 : 233 234 291 470
+N illustrated/park-people/head_east_gray_shut 16 18
+L 350 c1000000 c2080000 w
+s 21 weight_right shut 1 0 403e2af77ab851ec : 74 167 76 471
+s 22 weight_right open 0 0 403e53f328000001 : 92 93 239 294
+s 23 weight_left open 1 0 403ef0de66333333 : 30 212 237 350
+s 24 weight_right open 0 0 403e50cc78000001 : 92 93 239 294
+s 25 weight_left open 1 0 403ebf1f77000000 : 86 176 296 314
+s 26 weight_right open 0 0 403fca28f0000000 : 10 11 12 13
+s 27 weight_left open 0 0 403f79029e000000 : 86 87 88 89
+L 144 c1000000 c2040000 w
+s 28 weight_left left 0 0 403e6684e2000000 : 130 200 245 472
+s 29 stands open 0 0 403e3504b2000000 : 362 363 410 89
+L 63 c1000000 c2080000 w
+s 30 weight_left open 1 0 403e5b4330000000 : 78 241 247 473
+s 32 digs_4 left 0 0 403e7ce515b33334 : 100 456 457 253
+s 33 smooths_1 open 0 0 403e8d4df6000000 : 104 105 106 107
+L 168 c1000000 c1d00000 w
+s 34 swings_21 right 0 0 403e0be99e6836c8 : 191 192 193 194 474
+L 222 c1000000 c1b80000 w
+s 35 pushes_0 left 0 0 403e497649c5e8cb : 19 20 196 475
+s 36 rests open 0 0 403ff82c2cccccca : 43 26 44 45 46
+s 37 crosses open 1 0 403f8207a4000000 : 39 26 160 117 189
+L 134 c1000000 c2080000 w
+s 38 weight_right right 1 0 403e25a6d0000000 : 82 169 84 476
+s 39 swings_29 open 0 0 403e0f16df80a960 : 415 416 417 418 419
+L 252 c1000000 c1c00000 w
+s 40 pushes_2 right 0 0 403e1ef0f4d3dc97 : 218 219 420 477
+m c7c35000 c7c35000 48435000 48435000
+t 3f913ef680000000 c7c35000 c7c35000 48435000 48435000
+t 3fbcb27920000000 c7c35000 c7c35000 48435000 48435000
+t 3fd91ba640000000 c7c35000 c7c35000 48435000 48435000
+t 3fd48fcca0000000 c7c35000 c7c35000 48435000 48435000
+t 3fd80ec3e0000000 c7c35000 c7c35000 48435000 48435000
+t 3fe2b69460000000 c7c35000 c7c35000 48435000 48435000
+s 0 crosses open 0 0 404058e671000000 : 0 1 2 3 4 5
+s 1 leans open 1 0 4040301373800000 : 6 1 128 8 129 5
+s 2 weight_left open 0 0 40401ede83000000 : 130 200 132 201
+N illustrated/park-swings/swings_21_trim_tails 18 35
+L 351 c1100000 c2040000 w
+L 18 c1000000 c1d00000 w
+s 3 swings_21 open 0 0 403fde8826000000 : 191 192 193 478 479
+s 4 pushes_0 open 0 0 404012d0d2c2e414 : 19 20 21 22
+s 5 crosses open 0 0 40407f1f00800000 : 0 1 2 23 24 5
+s 6 leans open 1 0 40401763fbcccccd : 25 26 147 28 148
+s 7 weight_left open 1 0 4040712510cccccd : 30 212 32 213
+s 8 swings_22 open 0 0 403fd80b004fe3a4 : 325 326 327 328 329
+s 9 pushes_0 open 0 0 40400053974f7f45 : 19 20 21 22
+L 303 c1000000 c1f00000 w
+s 10 rests left 0 0 40404676e3000000 : 43 26 44 153 480
+s 11 rests open 0 0 4040c41a4e000000 : 43 26 44 45 46
+s 12 leans open 1 0 404072624e773333 : 25 26 147 394 395
+s 13 rests open 1 0 40404ee053000000 : 143 1 144 156 127 5
+s 14 leans open 0 0 40404143ab000000 : 6 1 7 51 52 5
+L 267 c1000000 c1e00000 w
+s 15 rests left 1 0 40408b8786000000 : 53 54 158 56 481 58
+s 16 crosses open 0 0 403ff4b4c0000000 : 39 26 40 59 46
+L 230 c1000000 c1d80000 w
+s 17 rests right 0 0 404052b2ac000000 : 53 54 55 60 482 58
+L 184 c0a00000 c1e80000 w
+s 18 rests left 1 0 4040044936000000 : 229 63 288 231 483 67
+s 19 weight_right left 1 0 403ff8c298ccccce : 68 164 70 407
+L 224 c1200000 c2080000 w
+s 20 weight_right left 0 0 4040089b90000000 : 68 69 72 484
+s 21 weight_right open 0 0 4040901184c00000 : 74 75 76 77
+s 22 weight_left open 1 0 404080efdc000000 : 78 241 80 242
+L 350 c1000000 c20c0000 w
+s 23 weight_left shut 0 0 403fe9d170b851ec : 30 31 237 485
+s 24 weight_left open 1 0 403fd9a39fa66666 : 78 241 80 242
+s 25 weight_right open 0 0 403ff4e8f3000000 : 82 83 84 85
+s 26 weight_right open 1 0 40403d1985000000 : 10 171 12 172
+s 27 weight_left open 1 0 40407a2489000000 : 86 176 88 177
+L 144 c1000000 c2080000 w
+s 28 weight_left left 1 0 40400648a0000000 : 130 131 245 486
+s 29 weight_right open 1 0 403fd8794c666666 : 82 169 173 174
+s 30 weight_left open 0 0 4040437e7b000000 : 78 79 247 300
+L 279 c0c00000 c1980000 w
+s 31 digs_3 right 0 0 4040020a60f9999a : 96 301 302 487
+s 32 digs_3 open 0 0 403ff48be9800001 : 100 251 252 414
+s 33 smooths_2 open 0 0 403fef1055800000 : 104 306 307 107
+s 34 swings_12 open 0 0 403fea2b32d5039e : 259 260 261 262 263
+s 35 pushes_0 open 0 0 4040716e547c8e00 : 19 20 196 18
+s 37 crosses open 1 0 403fe69889333333 : 39 26 160 117 189
+s 38 stands open 0 0 403fe396cc000000 : 362 363 364 297
+s 39 swings_18 open 0 0 403fdd6fa2d0a960 : 254 255 256 257 221
+s 40 pushes_0 open 0 0 40403053c61d217f : 19 20 196 18
+m c7c35000 c7c35000 48435000 48435000
+t 3fc1df99c0000000 c7c35000 c7c35000 48435000 48435000
+t 3fdd6ddc20000000 c7c35000 c7c35000 48435000 48435000
+t 3fc46d79c0000000 c7c35000 c7c35000 48435000 48435000
+t 3fc117e1a0000000 c7c35000 c7c35000 48435000 48435000
+t 3fde39b000000000 c7c35000 c7c35000 48435000 48435000
+t 3fc0933680000000 c7c35000 c7c35000 48435000 48435000
+s 0 crosses open 1 0 4040ff06a1000000 : 0 1 126 3 127 5
+L 261 c0400000 c1d80000 w
+s 1 leans shut 0 0 4040b26a605c28f6 : 6 1 7 8 488 5
+s 2 weight_left open 1 0 404118a30c99999a : 130 131 132 133
+s 3 swings_7 open 0 0 4040b097da113a31 : 315 276 316 402 403
+s 4 pushes_6 open 0 0 4040b097da113a18 : 139 140 141 142
+L 350 c1300000 c1e80000 w
+s 5 crosses shut 1 0 4040bbaac25c28f6 : 0 1 126 23 489 5
+L 300 c1000000 c1c00000 w
+s 6 leans right 0 0 40413bb5ae000000 : 25 26 27 28 490
+s 7 weight_left open 0 0 40413abc70666667 : 30 31 32 33
+N illustrated/long-shadows/swings_swings_9 31 31
+L 352 c2040000 c0a00000 s
+N illustrated/park-swings/swings_9_coat 18 35
+L 353 c1100000 c2040000 c
+N illustrated/park-swings/swings_9_trim_tails 18 35
+L 354 c1100000 c2040000 w
+L 18 c1000000 c1e80000 w
+s 8 swings_9 open 0 0 4040b0db2724be9b : 491 375 492 493 494
+s 9 pushes_1 open 0 0 4040b006fc670c95 : 186 187 270 22
+s 10 rests open 1 0 40410f9fcb000000 : 43 26 154 153 222
+s 12 leans open 0 0 4041674903440000 : 25 26 27 394 421
+s 13 rests open 0 0 4041cd2445000000 : 143 1 197 156 4 5
+s 14 leans open 1 0 4040fd329a666666 : 6 1 128 51 224 5
+s 15 rests left 0 0 4040e1b54c000000 : 53 54 55 56 339 58
+s 16 crosses open 1 0 4041653c10f33333 : 39 26 160 59 155
+s 17 rests open 1 0 4040f9e0a2000000 : 53 54 158 60 161 58
+L 195 c0a00000 c1e00000 w
+s 18 rests shut 0 0 4040b04aba5c28f6 : 229 63 230 231 495 67
+s 19 weight_left open 0 0 4040b01199800000 : 233 234 235 236
+s 20 weight_right open 1 0 4040aae138000000 : 68 164 72 166
+s 21 weight_right open 1 0 40411d8f76666667 : 74 167 76 168
+N illustrated/park-people/head_west_long_right 16 18
+L 355 c1000000 c2080000 w
+s 22 weight_left right 1 0 4040bfe54ecccccd : 78 241 80 496
+s 23 weight_right open 1 0 40413087a519999a : 74 167 76 168
+L 307 c1000000 c2040000 w
+s 24 weight_left left 0 0 4040d8c218200000 : 78 79 80 497
+s 25 weight_right open 1 0 4040f11f9d800000 : 82 169 84 190
+s 26 stands open 0 0 4040b44c14cccccc : 322 441 324 13
+s 27 weight_left open 0 0 404166fa33000000 : 86 87 88 89
+s 28 weight_right open 0 0 40410833bd000000 : 10 11 90 91
+s 29 weight_right open 0 0 4040ec9221000000 : 82 83 173 244
+N illustrated/park-people/stander_west_stands_cup_trim_gray 22 35
+L 356 c1300000 c1f00000 w
+s 30 stands open 1 0 4040c816db333333 : 351 352 498 179
+s 31 digs_3 right 0 0 4040aac0c4133334 : 96 301 302 487
+s 32 digs_2 open 0 0 4040cb9074000000 : 100 101 102 103
+s 33 smooths_2 open 0 0 4040c8eacec00000 : 104 306 307 107
+N illustrated/long-shadows/swings_swings_30 31 31
+L 357 c2040000 c0a00000 s
+N illustrated/park-swings/seat_2 12 40
+L 358 c0c00000 c2240000 w
+N illustrated/park-swings/swings_30_coat 18 35
+L 359 c1100000 c2040000 c
+N illustrated/park-swings/swings_30_trim_fair 18 35
+L 360 c1100000 c2040000 w
+L 22 c1000000 c21c0000 w
+s 34 swings_30 open 0 0 4040b03a6430e839 : 499 500 501 502 503
+s 35 pushes_2 open 0 0 4040ad5124bc0aee : 218 219 420 38
+s 36 crosses open 1 0 4040df9f9c99999a : 39 26 160 59 155
+s 37 crosses open 0 0 404117f4c5000000 : 39 26 40 117 48
+s 38 weight_left open 1 0 4041458eeb666666 : 86 176 296 314
+L 168 c1000000 c2140000 w
+s 39 swings_4 right 0 0 4040b4dddbf854b0 : 108 109 110 111 504
+s 40 pushes_5 open 0 0 4040ad48de000000 : 113 114 115 116
+m c7c35000 c7c35000 48435000 48435000
+t 3fb3441320000000 c7c35000 c7c35000 48435000 48435000
+t 3fb15d4d00000000 c7c35000 c7c35000 48435000 48435000
+t 3fb3336dc0000000 c7c35000 c7c35000 48435000 48435000
+t 3fc3381500000000 c7c35000 c7c35000 48435000 48435000
+t 3fb86f09a0000000 c7c35000 c7c35000 48435000 48435000
+t 3fd8d85200000000 c7c35000 c7c35000 48435000 48435000
+s 0 crosses open 1 0 4041402547000000 : 0 1 126 3 127 5
+s 1 leans open 1 0 4041b0a32f800000 : 6 1 128 8 129 5
+N illustrated/park-swings/swings_17_trim_tails 18 35
+L 361 c1100000 c2040000 w
+s 3 swings_17 open 0 0 4041197f96c13a2d : 422 310 423 505 18
+s 4 pushes_0 open 0 0 404162832e8fb0e1 : 19 20 21 22
+s 5 rests open 1 0 40414e1e2319999a : 143 1 144 145 146 5
+N illustrated/long-shadows/swings_swings_19 31 31
+L 362 c2040000 c0a00000 s
+N illustrated/park-swings/swings_19_coat 18 35
+L 363 c1100000 c2040000 c
+N illustrated/park-swings/swings_19_trim_tails 18 35
+L 364 c1100000 c2040000 w
+s 8 swings_19 open 0 0 4041187405c4be99 : 506 35 507 508 38
+s 9 pushes_0 open 0 0 40414bd65fb5e5ac : 19 20 21 22
+N illustrated/park-people/head_south_curls_shut 16 18
+L 365 c1000000 c1f80000 w
+s 10 rests shut 1 0 404125625a5c28f6 : 43 26 154 153 509
+s 11 rests open 1 0 4041aca1b099999a : 43 26 154 45 155
+N illustrated/park-benches/sitter_east_to_lean_2_coat 42 30
+L 366 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_east_to_lean_2_trim_brown 42 30
+L 367 c1a80000 c1c00000 w
+L 49 c0e00000 c1e00000 w
+s 14 to_lean_2 open 0 0 4041239900cccccc : 6 1 510 511 512 5
+s 15 rests open 0 0 4041b65cf5000000 : 53 54 55 56 57 58
+s 17 rests open 1 0 404136eaac333333 : 53 54 158 60 161 58
+s 18 rests open 0 0 40413110a1000000 : 229 63 230 231 66 67
+s 19 weight_left open 0 0 4041a98b5a000000 : 233 234 235 236
+s 20 weight_right open 0 0 4041f28166666667 : 68 69 72 73
+L 355 c1000000 c2040000 w
+s 22 weight_left right 0 0 404124dc30666667 : 78 79 80 513
+L 307 c1000000 c2080000 w
+s 24 weight_left left 1 0 404178be08000000 : 78 241 80 514
+s 25 weight_right open 0 0 4041c62822666667 : 82 83 84 85
+s 26 weight_left open 0 0 40419002c6000000 : 130 200 132 201
+N illustrated/park-people/head_west_curls_shut 16 18
+L 368 c1000000 c2100000 w
+s 28 weight_right shut 1 0 40412720355c28f6 : 10 171 90 515
+s 29 weight_right open 1 0 40415f2298ccccce : 82 169 173 174
+s 30 weight_right open 0 0 4041b753a8000000 : 92 93 94 95
+s 31 digs_3 open 0 0 40411dc8c1d33334 : 96 301 302 303
+s 32 digs_4 open 0 0 404144e0600ccccd : 100 456 457 414
+s 33 smooths_3 open 0 0 4041339977400000 : 104 180 181 107
+s 34 swings_8 open 0 0 404118326310e83b : 396 397 398 462 463
+s 35 pushes_1 open 0 0 404121c30efe9a4b : 186 187 188 18
+s 36 crosses open 0 0 4041e5573b000000 : 39 26 40 59 46
+N illustrated/park-swings/swings_13_trim_fair 18 35
+L 369 c1100000 c2040000 w
+s 39 swings_13 right 0 0 404117f0e14054b0 : 34 35 36 516 208
+s 40 pushes_0 open 0 0 40419097671d2180 : 19 20 196 18
+m c7c35000 c7c35000 48435000 48435000
+t 3fde220100000000 c7c35000 c7c35000 48435000 48435000
+t 3fde806660000000 c7c35000 c7c35000 48435000 48435000
+t 3fc9da1880000000 c7c35000 c7c35000 48435000 48435000
+t 3fdcc93680000000 c7c35000 c7c35000 48435000 48435000
+t 3fcc8623a0000000 c7c35000 c7c35000 48435000 48435000
+t 3fb3d87720000000 c7c35000 c7c35000 48435000 48435000
+s 0 crosses open 0 0 40425ac769000000 : 0 1 2 3 4 5
+s 1 leans open 0 0 404219fdc1000000 : 6 1 7 8 9 5
+s 2 weight_left open 0 0 404212cfb5800000 : 130 200 132 201
+s 3 swings_8 open 0 0 40420ac7c8bc6d57 : 396 397 398 399 400
+s 4 pushes_1 open 0 0 4042146e830e27aa : 186 187 270 22
+s 5 rests open 0 0 40424b1d14800000 : 143 1 197 145 24 5
+s 6 rests open 1 0 40422ae13fcccccd : 43 26 154 271 272
+s 7 weight_right open 1 0 404284bff0cccccd : 74 167 273 383
+N illustrated/long-shadows/swings_swings_11 31 31
+L 370 c2040000 c0a00000 s
+N illustrated/park-swings/swings_11_coat 18 35
+L 371 c1100000 c2040000 c
+N illustrated/park-swings/swings_11_trim_tails 18 35
+L 372 c1100000 c2040000 w
+s 8 swings_11 open 0 0 404211161c118b61 : 517 192 518 519 479
+s 9 pushes_0 open 0 0 40427a3141800000 : 19 20 21 22
+s 10 rests open 0 0 4042a44cba000000 : 43 26 44 153 42
+s 11 rests open 0 0 404275c9e5800000 : 43 26 44 45 46
+L 247 c1000000 c1c80000 w
+s 12 leans right 1 0 404215aa28cccccc : 25 26 147 394 520
+s 13 rests open 1 0 4042c5ef4799999a : 143 1 144 156 127 5
+L 49 c1300000 c1e00000 w
+s 14 rests open 0 0 40420dd11d000000 : 143 1 197 282 521 5
+N illustrated/park-benches/sitter_north_to_cross_1_coat 42 30
+L 373 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_north_to_cross_1_trim_long 42 30
+L 374 c1a80000 c1c00000 w
+s 15 to_cross_1 shut 0 0 40420d7569999999 : 53 54 522 523 57 58
+s 16 crosses open 0 0 40421ad6e2666666 : 39 26 40 59 46
+s 17 leans open 0 0 4042326687000000 : 225 54 226 227 228 58
+s 18 rests open 1 0 4042239ba6666666 : 229 63 288 231 163 67
+s 19 weight_left open 1 0 404281597acccccd : 233 289 235 290
+N illustrated/park-people/stander_south_stands_cup_in_coat 22 35
+L 375 c1300000 c1f00000 c
+N illustrated/park-people/stander_south_stands_cup_trim_gray 22 35
+L 376 c1300000 c1f00000 w
+N illustrated/park-people/head_south_gray_shut 16 18
+L 377 c1000000 c20c0000 w
+s 20 stands shut 1 0 404218e7cccccccd : 342 524 525 526
+s 21 weight_left right 0 0 40422a4cab000000 : 30 31 237 453
+s 22 weight_right open 1 0 4042d8456ecccccd : 92 178 239 240
+s 23 weight_right open 0 0 40421e4281000000 : 74 75 76 77
+s 24 weight_right open 0 0 404271510a000000 : 92 93 239 294
+s 25 weight_left open 1 0 4042249fa5800000 : 86 176 296 314
+s 26 weight_left open 1 0 4042502135e66666 : 130 131 132 133
+L 226 c1000000 c2080000 w
+s 27 weight_right right 1 0 404226e3cccccccd : 82 169 173 527
+s 28 weight_right open 0 0 40429786d5333334 : 10 11 90 91
+s 29 weight_left open 0 0 40421a58e4000000 : 86 87 88 89
+L 184 c1000000 c2100000 w
+s 30 weight_right left 1 0 404272df5b333333 : 92 178 94 528
+s 31 digs_1 open 0 0 40421dc798e66667 : 96 249 250 99
+s 32 digs_1 open 0 0 40422a867b800000 : 100 304 305 103
+s 33 smooths_1 open 0 0 404238f570c00000 : 104 105 106 107
+s 34 swings_0 open 0 0 404211b8c6c41b73 : 118 119 120 121 122
+s 35 pushes_3 open 0 0 4042114e4ffc8e02 : 123 124 125 38
+s 36 crosses left 1 0 4042caa63899999a : 39 26 160 59 280
+N illustrated/park-people/sitter_south_to_cross_3_coat 18 33
+L 378 c1100000 c1b00000 c
+N illustrated/park-people/sitter_south_to_cross_3_trim_gray 18 33
+L 379 c1100000 c1b00000 w
+s 37 to_cross_3 open 0 0 404213695a000000 : 43 26 529 530 48
+s 38 weight_right open 0 0 404257b8bf000000 : 82 83 84 85
+s 39 swings_4 open 0 0 404215217cf854b0 : 108 109 110 111 112
+s 40 pushes_5 open 0 0 404219f9754387e7 : 113 114 115 116
+m c7c35000 c7c35000 48435000 48435000
+t 3fd4886f60000000 c7c35000 c7c35000 48435000 48435000
+t 3fab2a63c0000000 c7c35000 c7c35000 48435000 48435000
+t 3fce51c7c0000000 c7c35000 c7c35000 48435000 48435000
+t 3fd05b0360000000 c7c35000 c7c35000 48435000 48435000
+t 3fc8c57800000000 c7c35000 c7c35000 48435000 48435000
+t 3fe05141e0000000 c7c35000 c7c35000 48435000 48435000
+s 0 rests open 1 0 404342063f000000 : 143 1 144 156 127 5
+s 1 rests open 1 0 40433132eb800000 : 143 1 144 198 373 5
+L 308 c1000000 c2100000 w
+s 2 weight_right left 1 0 4042df7fe299999a : 10 171 12 531
+s 3 swings_28 open 0 0 4042dc97421c6d4f : 214 109 215 216 217
+s 4 pushes_2 open 0 0 4042eea271ecdffc : 218 219 220 221
+s 5 rests open 1 0 4042d5238b000000 : 143 1 144 145 146 5
+s 6 rests open 0 0 4042ec1393000000 : 43 26 44 271 330
+L 9 c1000000 c2040000 w
+s 7 weight_right open 0 0 40439293f0000000 : 74 75 273 532
+N illustrated/park-swings/swings_30_trim_tails 18 35
+L 380 c1100000 c2040000 w
+L 18 c1000000 c21c0000 w
+s 8 swings_30 open 0 0 4042d5ebc30e582a : 499 500 501 533 534
+s 9 pushes_3 right 0 0 4042e047d9518b90 : 123 124 207 208
+s 10 rests open 1 0 4043a1097ccccccd : 43 26 154 153 222
+L 205 c1000000 c1f80000 w
+s 11 rests right 1 0 40436c9694800000 : 43 26 154 45 535
+s 12 rests open 0 0 4043248f63440000 : 43 26 44 47 48
+s 13 rests open 0 0 4043090ce3000000 : 143 1 197 156 4 5
+s 14 rests open 1 0 4042dd10c3800000 : 143 1 144 282 387 5
+s 15 crosses open 0 0 4043d5b279000000 : 284 54 338 286 57 58
+s 16 rests open 1 0 4042e188b4000000 : 43 26 154 45 155
+s 17 leans shut 1 0 4042de3a5b5c28f6 : 225 54 340 227 341 58
+s 18 leans open 0 0 40434c0cad000000 : 388 63 389 390 406 67
+s 19 weight_right open 0 0 4042da55a9800000 : 68 69 70 71
+s 20 weight_left open 1 0 4042d715f1b33333 : 233 289 291 452
+s 21 weight_left open 1 0 404331b0a8c00000 : 30 212 237 350
+s 23 weight_right open 1 0 4042e8a01719999a : 74 167 76 168
+s 24 weight_right open 1 0 404346c733d33333 : 92 178 239 240
+L 134 c1000000 c20c0000 w
+s 25 weight_left right 0 0 40431a650f800000 : 86 87 296 536
+L 308 c1000000 c2040000 w
+s 26 weight_left left 0 0 40433af114000000 : 130 200 132 537
+s 27 weight_right open 0 0 4043117317000000 : 82 83 173 244
+s 28 weight_left open 0 0 4042dd2509000000 : 130 200 245 246
+L 226 c1000000 c2100000 w
+s 29 weight_left right 1 0 40430f8322000000 : 86 176 88 538
+L 184 c1000000 c2040000 w
+s 30 weight_left left 0 0 40431674e0000000 : 78 79 247 539
+s 31 digs_1 open 0 0 404303425a066668 : 96 249 250 99
+s 32 digs_3 open 0 0 4042ed1551e66667 : 100 251 252 414
+s 33 smooths_3 open 0 0 4042d54d13000000 : 104 180 181 107
+N illustrated/park-swings/swings_19_trim_fair 18 35
+L 381 c1100000 c2040000 w
+s 34 swings_19 open 0 0 4042d7432b074eaa : 506 35 507 540 221
+s 35 pushes_0 open 0 0 40430ad4b3afc136 : 19 20 196 18
+s 36 crosses left 0 0 404313859f000000 : 39 26 40 59 336
+s 37 rests left 0 0 40432c0fdd000000 : 43 26 44 47 281
+s 38 weight_right open 1 0 4043380983666666 : 82 169 84 190
+N illustrated/park-swings/swings_22_trim_fair 18 35
+L 382 c1100000 c2040000 w
+L 22 c1000000 c1d80000 w
+s 39 swings_22 open 0 0 4042db47878854b0 : 325 326 327 541 542
+s 40 pushes_0 open 0 0 4042f0db081d2181 : 19 20 196 18
+m c7c35000 c7c35000 48435000 48435000
+w 0 3ff77afe40000000 3ff77afe40000000
+w 1 4010044160000000 4010044160000000
+w 2 400bfd0920000000 400bfd0920000000
+w 3 4017e231e0000000 4018e1c1e7736988
+w 4 3ffa64e9c0000000 3ffa64e9c0000000
+w 5 3fe13f1640000000 3fe13f1640000000
+w 6 4014b43e20000000 4014b43e20000000
+w 7 3ff57416a0000000 3ff57416a0000000
+w 8 40153559c0000000 4017b8287f0f8da8
+w 9 3ff984e600000000 3ff984e600000000
+w 10 40030ac100000000 40030ac100000000
+w 11 3fc99df600000000 3fc99df600000000
+w 12 3ff8f40540000000 3ff8f40540000000
+w 13 400d9ded80000000 400d9ded80000000
+w 14 40118eef60000000 40118eef60000000
+w 15 3fd69382c0000000 3fd69382c0000000
+w 16 3ffe43e040000000 3ffe43e040000000
+w 17 40157273e0000000 40157273e0000000
+w 18 4015303080000000 4015303080000000
+w 19 3ff2e0c9c0000000 3ff2e0c9c0000000
+w 20 3ffb3f3dc0000000 3ffb3f3dc0000000
+w 21 401697da40000000 401697da40000000
+w 22 3ff9aad0e0000000 3ff9aad0e0000000
+w 23 3ff0cf9840000000 3ff0cf9840000000
+w 24 40174da6e0000000 40174da6e0000000
+w 25 3ff5dd3080000000 3ff5dd3080000000
+w 26 3fae7584c0000000 3fae7584c0000000
+w 27 4016f55a20000000 4016f55a20000000
+w 28 400a1677a0000000 400a1677a0000000
+w 29 40104afdc0000000 40104afdc0000000
+w 30 400ce58f80000000 400ce58f80000000
+w 31 4014da18a0000000 4014da18a0000000
+w 32 3ff4d1b140000000 3ff4d1b140000000
+w 33 3fd335dd40000000 3fd335dd40000000
+w 34 400db4b7c0000000 401105ea60574270
+w 35 4010b0a6c0000000 4010b0a6c0000000
+w 36 3ffff44180000000 3ffff44180000000
+w 37 400c95ce80000000 400c95ce80000000
+w 38 4011a5bb80000000 4011a5bb80000000
+w 39 40174b5f00000000 401c1e4d55d2a580
+w 40 3ffaf1c960000000 3ffaf1c960000000
+take 0 rests curls 0
+take 3 swings_28 tails 1
+take 6 rests brown 0
+take 9 pushes_3 fair 1
+take 12 rests gray 0
+take 15 crosses long 0
+take 18 leans gray 0
+take 21 weight_left gray 0
+take 24 weight_right long 0
+take 27 weight_right brown 0
+take 30 weight_left gray 0
+take 33 smooths_3 tails 1
+take 36 crosses long 0
+take 39 swings_22 fair 1
+t 3fc5e37ce0000000 c7c35000 c7c35000 48435000 48435000
+N illustrated/long-shadows/bench_east 60 42
+L 383 c2100000 c1700000 s
+s 0 rests open 1 1 7ff0000000000000 : 543 1
+s 2 weight_right left 0 0 4043d9ac8b800000 : 10 11 12 393
+N illustrated/long-shadows/swings_left_3 31 31
+L 384 c2040000 c0a00000 s
+s 3 left_3 open 0 1 4042f1640ee93a1c : 544 416
+L 234 c1300000 c1e80000 w
+s 5 rests right 1 0 40431a1c3719999a : 143 1 144 145 545 5
+N illustrated/long-shadows/bench_south 60 42
+L 385 c2100000 c1700000 s
+s 6 rests open 0 1 7ff0000000000000 : 546 26
+s 8 swings_0 open 0 0 4042eaa3ef94be90 : 118 119 120 465 206
+s 9 pushes_3 right 0 1 7ff0000000000000 : 
+s 12 rests open 0 1 7ff0000000000000 : 546 26
+s 14 rests open 0 0 4043da5e8f000000 : 143 1 197 282 521 5
+N illustrated/long-shadows/bench_north 60 42
+L 386 c2100000 c1700000 s
+s 15 crosses open 0 1 7ff0000000000000 : 547 54
+s 16 rests right 1 0 40436dc820f33333 : 43 26 154 45 535
+s 17 leans open 1 0 40430028f4333333 : 225 54 340 227 341 58
+N illustrated/long-shadows/bench_west 60 42
+L 387 c2100000 c1700000 s
+s 18 leans open 0 1 7ff0000000000000 : 548 63
+L 346 c1200000 c2080000 w
+s 19 weight_right shut 0 0 4042f01838dc28f6 : 68 69 70 549
+s 20 weight_left open 0 0 4043e79ca4000000 : 233 234 291 346
+s 21 weight_left open 1 1 7ff0000000000000 : 
+s 22 weight_right open 0 0 4043fd7156cccccd : 92 93 239 294
+s 23 weight_right open 0 0 40436cd252666666 : 74 75 76 77
+s 24 weight_right open 1 1 7ff0000000000000 : 
+s 27 weight_right open 0 1 7ff0000000000000 : 
+s 28 weight_left open 1 0 40439fa62a000000 : 130 131 245 299
+s 30 weight_left left 0 1 7ff0000000000000 : 
+N illustrated/long-shadows/park_child_south_smooths_left 28 19
+L 388 c1800000 c0a00000 s
+N illustrated/park-people/child_south_smooths_left 30 22
+L 389 c1700000 c1400000 w
+s 33 smooths_3 open 0 1 7ff0000000000000 : 550 551
+s 34 swings_21 open 0 0 4042ec0e5e00e844 : 191 192 193 194 195
+s 36 crosses left 0 1 7ff0000000000000 : 546 26
+N illustrated/long-shadows/swings_left_8 31 31
+L 390 c2040000 c0a00000 s
+s 39 left_8 open 0 1 4042f0145455217c : 552 397
+m c7c35000 c7c35000 48435000 48435000
+t 3fd30f5fa0000000 44600000 44480000 44680000 445c0000
+s 13 rests left 0 0 4043f603d9000000 : 143 1 197 156 444 5
+s 17 leans open 0 0 4043fba4cf000000 : 225 54 226 227 228 58
+s 19 weight_right open 0 0 404393945a000000 : 68 69 70 71
+s 31 digs_2 open 0 0 40432819a62cccce : 96 97 98 99
+s 32 digs_1 open 0 0 404331ed3dc00001 : 100 304 305 103
+N illustrated/park-swings/swings_25_trim_fair 18 35
+L 391 c1100000 c2040000 w
+s 34 swings_25 open 0 0 404315a4c3f41b78 : 275 276 277 553 463
+s 35 pushes_1 open 0 0 404325726593152e : 186 187 188 18
+m 44600000 44480000 44680000 445c0000
+t 3fdcd09d80000000 44600000 44480000 44680000 445c0000
+s 25 weight_left open 0 0 40435f8b6f000000 : 86 87 296 297
+s 26 stands left 1 0 4043623fe3000000 : 322 323 324 531
+s 29 weight_left open 1 0 4043905c36333333 : 86 176 88 177
+s 31 digs_3 open 0 0 40435314d459999b : 96 301 302 303
+s 32 digs_2 open 0 0 40435fd285a66667 : 100 101 102 103
+s 34 swings_30 open 0 0 404349a0c3641b79 : 499 500 501 502 503
+s 35 pushes_3 open 0 0 404354065ce0e820 : 123 124 125 38
+m 44600000 44480000 44680000 445c0000
+t 3fd7af1900000000 44600000 44480000 44680000 445c0000
+s 11 rests open 1 0 4043a2e51e666666 : 43 26 154 45 155
+s 16 rests right 0 0 40437cc8e3000000 : 43 26 44 45 258
+N illustrated/park-people/stander_east_stands_cup_coat 22 35
+L 392 c1300000 c1f00000 c
+s 23 stands open 0 0 40439338b8cccccc : 347 554 349 293
+s 25 weight_left open 1 0 40437fbde9800000 : 86 176 296 314
+s 26 weight_right open 1 0 4043fb0f83e66666 : 10 171 12 172
+s 31 digs_4 open 0 0 4043907ba899999b : 96 412 413 303
+s 32 digs_3 open 0 0 4043955e04333334 : 100 251 252 414
+N illustrated/long-shadows/swings_swings_3 31 31
+L 393 c2040000 c0a00000 s
+N illustrated/park-swings/swings_3_coat 18 35
+L 394 c1100000 c2040000 c
+N illustrated/park-swings/swings_3_trim_fair 18 35
+L 395 c1100000 c2040000 w
+s 34 swings_3 open 0 0 40437d9cc2d41b7a : 555 416 556 557 503
+s 35 pushes_5 open 0 0 40438c9576e3fa8f : 113 114 115 116
+m 44600000 44480000 44680000 445c0000
+t 3fd5211160000000 44600000 44480000 44680000 445c0000
+s 10 rests open 0 0 40441940e3fffffe : 43 26 44 153 42
+s 16 rests open 0 0 404483ade7000000 : 43 26 44 45 46
+s 19 weight_right open 1 0 4044701866cccccd : 68 164 70 165
+s 23 weight_left open 0 0 4043daad89000000 : 30 31 237 293
+s 25 weight_left open 1 0 4044143f61800000 : 86 176 296 314
+L 368 c1000000 c2080000 w
+s 28 weight_left shut 1 0 4043b02b38000000 : 130 131 245 558
+s 29 stands open 0 0 4043bb4d0999999a : 362 363 410 89
+s 31 digs_3 open 0 0 4043af2f12b9999b : 96 301 302 303
+N illustrated/park-people/head_west_fair_shut 16 18
+L 396 c1200000 c1980000 w
+s 32 digs_4 shut 0 0 4043b5f1dc5c28f6 : 100 456 457 559
+s 34 swings_7 open 0 0 4043a73328c74eae : 315 276 316 317 318
+s 35 pushes_6 open 0 0 4043a73328c74e87 : 139 140 319 372
+m 44600000 44480000 44680000 445c0000
+t 3fd1727820000000 44600000 44480000 44680000 445c0000
+N illustrated/park-people/sitter_south_to_cross_2_coat 18 33
+L 397 c1100000 c1b00000 c
+N illustrated/park-people/sitter_south_to_cross_2_trim_long 18 33
+L 398 c1100000 c1b00000 w
+s 11 to_cross_2 open 0 0 4043c94b84cccccc : 43 26 560 561 46
+s 28 weight_left open 0 0 40446a1aa799999a : 130 200 245 246
+s 29 weight_right open 0 0 4043dff9e7000000 : 82 83 173 244
+s 31 digs_1 open 0 0 4043d8adb7000000 : 96 249 250 99
+s 32 digs_4 open 0 0 4043e1dc26b33334 : 100 456 457 414
+s 34 swings_10 open 0 0 4043c663f53db515 : 356 326 357 358 542
+L 252 c1000000 c1b80000 w
+s 35 pushes_0 right 0 0 40445787e3495ad1 : 19 20 196 562
+m 44600000 44480000 44680000 445c0000
+t 3fe08b0960000000 44600000 44480000 44680000 445c0000
+t 3fac87f800000000 44600000 44480000 44680000 445c0000
+t 3fd29d45c0000000 44600000 44480000 44680000 445c0000
+t 3fe1e743a0000000 44600000 44480000 44680000 445c0000
+t 3fd772fa20000000 44600000 44480000 44680000 445c0000
+t 3fe2b3b7e0000000 44600000 44480000 44680000 445c0000
+N illustrated/park-people/head_south_curls_right 16 18
+L 399 c1000000 c1c80000 w
+s 10 leans right 1 0 4045d2acf4cccccd : 25 26 147 385 563
+s 11 crosses open 1 0 4045732b6b800000 : 39 26 160 59 155
+s 13 crosses open 0 0 40450fb8d7000000 : 0 1 2 3 4 5
+s 14 rests open 0 0 4045058756000000 : 143 1 197 282 521 5
+s 16 rests open 1 0 4045765430f33333 : 43 26 154 45 155
+N illustrated/park-benches/head_north_gray_left 16 18
+L 400 c1000000 c1f00000 w
+s 17 leans left 0 0 404560f69b000000 : 225 54 226 227 564 58
+s 19 weight_left open 0 0 40453f0ec9800000 : 233 234 235 236
+L 247 c1200000 c2080000 w
+s 20 weight_right right 0 0 40451c6b9a000000 : 68 69 72 565
+s 22 weight_left open 0 0 4046069da1333333 : 78 79 80 81
+s 23 weight_left left 0 0 404514c598cccccc : 30 31 237 238
+s 25 weight_right open 1 0 40458468a1800000 : 82 169 84 190
+s 26 weight_right open 1 0 4045285bc5333332 : 10 171 12 172
+L 83 c1000000 c2100000 w
+s 28 weight_right open 1 0 4045851c84000000 : 10 171 90 566
+s 29 weight_right open 1 0 4045626bfe333333 : 82 169 173 174
+s 31 digs_2 open 0 0 404506c632ecccce : 96 97 98 99
+s 32 digs_4 open 0 0 4044f79ec18cccce : 100 456 457 414
+s 34 swings_8 open 0 0 4044fe4bf1ddb51b : 396 397 398 462 463
+s 35 pushes_1 open 0 0 404507dc9dcb671c : 186 187 188 18
+m 44600000 44480000 44680000 445c0000
+t 3fdf834280000000 44600000 44480000 44680000 445c0000
+t 3f92460da0000000 44600000 44480000 44680000 445c0000
+t 3fcf855a40000000 44600000 44480000 44680000 445c0000
+t 3faef66d00000000 44600000 44480000 44680000 445c0000
+t 3fe0209660000000 44600000 44480000 44680000 445c0000
+t 3fb1627180000000 44600000 44480000 44680000 445c0000
+s 11 crosses open 1 0 4045b617d899999a : 39 26 160 59 155
+s 13 crosses open 0 0 40461ee36d000000 : 0 1 2 3 4 5
+N illustrated/park-benches/sitter_east_crosses_trim_brown 42 30
+L 401 c1a80000 c1c00000 w
+L 236 c1300000 c1e80000 w
+s 14 crosses left 1 0 404601e05c000000 : 0 1 126 567 568 5
+N illustrated/park-people/sitter_south_to_lean_2_coat 18 33
+L 402 c1100000 c1b00000 c
+N illustrated/park-people/sitter_south_to_lean_2_trim_long 18 33
+L 403 c1100000 c1b00000 w
+L 44 c1000000 c1e00000 w
+s 16 to_lean_2 open 0 0 4045b96dd2666665 : 25 26 569 570 571
+s 17 leans open 0 0 4045c4e317000000 : 225 54 226 227 228 58
+L 205 c0c00000 c20c0000 w
+s 19 weight_left right 1 0 4045ff88e2800000 : 233 289 235 572
+s 20 weight_right open 0 0 4045d71d2e000000 : 68 69 72 73
+s 23 weight_right open 1 0 404656b899000000 : 74 167 76 168
+s 25 weight_right open 0 0 404682ab33000000 : 82 83 84 85
+N illustrated/park-people/head_west_brown_shut 16 18
+L 404 c1000000 c2040000 w
+s 26 weight_left shut 0 0 4045a7c3a95c28f6 : 130 200 132 573
+s 28 weight_right open 0 0 404635c98a000000 : 10 11 90 91
+s 29 weight_left open 0 0 4045b0d065000000 : 86 87 88 89
+s 31 digs_2 open 0 0 4045f3e917000000 : 96 97 98 99
+s 32 digs_4 open 0 0 4045e462e4a66668 : 100 456 457 414
+s 34 swings_25 open 0 0 4045af0b23274eb8 : 275 276 277 553 463
+s 35 pushes_1 open 0 0 4045bed8c4c64864 : 186 187 188 18
+m 44600000 44480000 44680000 445c0000
+t 3fc43a4520000000 44600000 44480000 44680000 445c0000
+t 3fc2690780000000 44600000 44480000 44680000 445c0000
+t 3fc9203c20000000 45b40000 453e0000 43200000 43200000
+t 3fc3c43200000000 45b40000 453e0000 43200000 43200000
+t 3fdd41ca20000000 45b40000 453e0000 43200000 43200000
+t 3fdaf3f7e0000000 45b40000 453e0000 43200000 43200000
+s 11 crosses open 0 0 4046d24b8a000000 : 39 26 160 59 155
+s 16 leans open 0 0 404694a139c00000 : 25 26 569 570 571
+s 17 leans open 1 0 4046538d8dfffffe : 225 54 226 227 228 58
+s 26 weight_left open 0 0 404690cdb0000000 : 130 200 132 573
+s 29 weight_left open 0 0 404662c179000000 : 86 87 88 89
+s 34 swings_28 open 0 0 4045ce3bef9db51f : 275 276 277 553 463
+s 35 pushes_2 shut 0 0 4045dd5cb85c28f6 : 186 187 188 18
+s 40 pushes_1 open 0 0 40466c157e29ee51 : 186 187 188 18
+m 45b40000 453e0000 43200000 43200000
+t 3fd6e005c0000000 45b40000 453e0000 43200000 43200000
+t 3fa480cf40000000 45b40000 453e0000 43200000 43200000
+t 3fb1c575c0000000 45b40000 453e0000 43200000 43200000
+t 3fd40f02a0000000 45b40000 453e0000 43200000 43200000
+t 3fd8f31120000000 45b40000 453e0000 43200000 43200000
+t 3fc3254a00000000 45b40000 453e0000 43200000 43200000
+s 40 pushes_1 open 0 0 40472dd449e9ee51 : 186 187 188 18
+m 45b40000 453e0000 43200000 43200000
+t 3fd9ca51c0000000 45b40000 453e0000 43200000 43200000
+t 3fd41c6d20000000 45b40000 453e0000 43200000 43200000
+t 3fc7dbb420000000 45b40000 453e0000 43200000 43200000
+t 3fd374a000000000 45b40000 453e0000 43200000 43200000
+t 3fd3e1df40000000 45b40000 453e0000 43200000 43200000
+t 3fc4a27140000000 45b40000 453e0000 43200000 43200000
+s 40 pushes_0 open 0 0 404871e98c1d2185 : 19 20 196 18
+m 45b40000 453e0000 43200000 43200000
+t 3fdc9e0020000000 45b40000 453e0000 43200000 43200000
+t 3fb933bae0000000 45b40000 453e0000 43200000 43200000
+t 3fba13d000000000 45b40000 453e0000 43200000 43200000
+t 3fdfae7a80000000 45b40000 453e0000 43200000 43200000
+t 3fc23209a0000000 c7c35000 c7c35000 48435000 48435000
+t 3f91c215e0000000 c7c35000 c7c35000 48435000 48435000
+s 1 crosses open 1 0 40493371db800000 : 0 1 126 425 373 5
+L 192 c1000000 c20c0000 w
+s 2 weight_right right 0 0 40492e430d800000 : 10 11 12 574
+s 3 left_8 open 0 1 7ff0000000000000 : 552 397
+s 4 pushes_1 open 0 0 4048a2ea4e0e27ab : 186 187 270 22
+s 5 leans open 0 0 4048fd0b15199997 : 6 1 7 379 380 5
+N illustrated/park-people/stander_east_stands_cup_trim_long 22 35
+L 405 c1300000 c1f00000 w
+s 7 stands open 1 0 4048b53027ffffff : 347 348 575 213
+N illustrated/park-swings/swings_12_trim_tails 18 35
+L 406 c1100000 c2040000 w
+s 8 swings_12 open 0 0 404895001c54be74 : 259 260 261 576 335
+s 10 rests open 0 0 40492a5dc7000000 : 43 26 44 153 42
+s 11 rests left 0 0 4048d7069e000000 : 43 26 44 45 336
+s 13 rests open 1 0 4049408e0399999a : 143 1 144 156 127 5
+s 14 rests open 0 0 40494006e5000000 : 143 1 197 282 521 5
+L 223 c1000000 c1c00000 w
+s 16 leans left 0 0 40489d2d49c00000 : 25 26 27 446 577
+s 17 rests open 0 0 4048c3d611000000 : 53 54 55 60 61 58
+s 19 weight_right open 0 0 40489f9591800000 : 68 69 70 71
+s 20 weight_right open 1 0 4048a35a66000000 : 68 164 72 166
+s 22 weight_right open 1 0 40489a786b999999 : 92 178 239 240
+s 23 weight_left open 0 0 404902f6df000000 : 30 31 237 293
+s 25 weight_left open 1 0 4048c8ef07800000 : 86 176 296 314
+L 192 c1000000 c2100000 w
+s 26 weight_right right 1 0 4048fbda6de66666 : 10 171 12 578
+s 28 weight_left open 1 0 404918d0fa666666 : 130 131 245 299
+s 29 weight_right open 1 0 4049068b8e333333 : 82 169 173 174
+s 31 digs_2 open 0 0 4049650422c66668 : 96 97 98 99
+s 32 digs_1 open 0 0 4048aec91cb9999b : 100 304 305 103
+s 34 swings_1 open 0 0 40489b9e4e40e860 : 365 203 366 367 122
+s 35 pushes_4 open 0 0 4048a4c483670d03 : 369 370 371 372
+L 247 c1000000 c1c00000 w
+s 37 leans right 0 0 404902ae00800000 : 25 26 27 394 579
+s 38 weight_right open 1 0 4049097739800000 : 82 169 84 190
+s 39 left_8 open 0 1 7ff0000000000000 : 552 397
+s 40 pushes_2 open 0 0 4048b151e169ee52 : 218 219 420 38
+m c7c35000 c7c35000 48435000 48435000
+t 3fde138580000000 c7c35000 c7c35000 48435000 48435000
+t 3fd7dc21c0000000 c7c35000 c7c35000 48435000 48435000
+t 3fdce27680000000 c7c35000 c7c35000 48435000 48435000
+t 3fe2888ec0000000 c7c35000 c7c35000 48435000 48435000
+t 3fd60f3560000000 c7c35000 c7c35000 48435000 48435000
+t 3fd39527e0000000 c7c35000 c7c35000 48435000 48435000
+s 1 crosses left 0 0 404a06f41c800000 : 0 1 2 425 321 5
+s 2 weight_left open 1 0 4049faf33a99999a : 130 131 132 133
+L 168 c1000000 c1b00000 w
+s 4 pushes_6 right 0 0 4049de785caad3b3 : 139 140 141 580
+s 5 rests open 1 0 404a4a148719999a : 143 1 144 145 146 5
+L 217 c1000000 c20c0000 w
+s 7 weight_left right 0 0 4049e3f28c000000 : 30 31 32 581
+L 222 c1000000 c1d00000 w
+s 8 swings_11 left 0 0 4049d626ce77f1a1 : 517 192 518 519 582
+s 10 rests open 1 0 404a35f3e4cccccd : 43 26 154 153 222
+s 11 rests open 0 0 404adbc1b2000000 : 43 26 44 45 46
+s 13 rests right 0 0 404a70a295000000 : 143 1 197 156 223 5
+s 14 rests open 1 0 404a0f468b800000 : 143 1 144 282 387 5
+s 16 leans open 0 0 4049f8cea5999998 : 25 26 27 446 447
+N illustrated/park-benches/sitter_north_to_cross_1_trim_gray 42 30
+L 407 c1a80000 c1c00000 w
+s 17 to_cross_1 open 0 0 4049dab0b2ccccca : 53 54 522 583 61 58
+s 19 weight_left open 1 0 404a2e3366cccccd : 233 289 235 290
+L 46 c1000000 c20c0000 w
+s 20 stands open 1 0 4049ea7e1c000000 : 342 524 525 584
+s 22 weight_left open 0 0 404a48677a000000 : 78 79 80 81
+s 23 weight_left open 0 0 404a153931000000 : 30 31 237 293
+s 25 weight_left open 1 0 4049edb97d999999 : 86 176 296 314
+L 404 c1000000 c20c0000 w
+s 26 stands shut 0 0 4049d5afb0666664 : 322 441 324 585
+s 28 weight_right open 0 0 404a30ea39000000 : 10 11 90 91
+s 29 weight_right open 0 0 4049f01ffe666666 : 82 83 173 244
+s 31 digs_3 open 0 0 4049f6396079999b : 96 301 302 303
+s 32 digs_3 open 0 0 4049e3aaca000000 : 100 251 252 414
+s 34 swings_0 open 0 0 4049ddebe45db533 : 118 119 120 121 122
+s 35 pushes_3 open 0 0 4049dd816d9627a4 : 123 124 125 38
+s 37 leans open 1 0 404a49b95e199997 : 25 26 147 394 395
+s 38 weight_right open 0 0 4049d5139e000000 : 82 83 84 85
+s 40 pushes_1 open 0 0 4049ee5b8be9ee53 : 186 187 188 18
+m c7c35000 c7c35000 48435000 48435000
+t 3fcdb8d540000000 c7c35000 c7c35000 48435000 48435000
+t 3fd88d9a40000000 c7c35000 c7c35000 48435000 48435000
+t 3fe06290e0000000 c7c35000 c7c35000 48435000 48435000
+t 3fb745ca60000000 c7c35000 c7c35000 48435000 48435000
+t 3fda01c3a0000000 c7c35000 c7c35000 48435000 48435000
+t 3fe122a200000000 c7c35000 c7c35000 48435000 48435000
+s 1 rests open 0 0 404b679229000000 : 143 1 197 198 199 5
+s 2 weight_left open 0 0 404af51fe3800000 : 130 200 132 201
+N illustrated/park-swings/pushes_4_trim_fair 16 21
+L 408 c1000000 c1880000 w
+s 4 pushes_4 open 0 0 404af874954c9e74 : 369 370 586 142
+s 5 rests open 0 0 404b471378800000 : 143 1 197 145 24 5
+s 7 weight_left open 0 0 404b2cca67ffffff : 30 31 32 33
+L 222 c1000000 c2080000 w
+s 8 swings_6 left 0 0 404aed803f000000 : 134 135 136 137 587
+s 10 rests open 0 0 404b2248bf000000 : 43 26 44 153 42
+s 11 rests open 1 0 404b30b469800000 : 43 26 154 45 155
+s 13 to_lean_3 open 0 0 404af7f132acccc9 : 6 1 436 437 438 5
+s 14 rests open 0 0 404b0c9457000000 : 143 1 197 282 521 5
+s 16 rests open 1 0 404b8ff860f33333 : 43 26 154 45 155
+N illustrated/park-benches/sitter_north_crosses_trim_gray 42 30
+L 409 c1a80000 c1c00000 w
+s 17 crosses right 0 0 404b209def000000 : 284 54 338 588 482 58
+s 19 weight_right left 0 0 404b3bb85a000000 : 68 69 70 469
+s 20 weight_left left 0 0 404afaeb94000000 : 233 234 291 470
+s 22 weight_right open 1 0 404b0bf25c000000 : 92 178 239 240
+s 23 stands right 1 0 404aebf95bfffffe : 347 348 349 295
+s 25 weight_right open 0 0 404af30e32800000 : 82 83 84 85
+s 26 weight_left open 0 0 404b18f8ac000000 : 130 200 132 201
+s 28 weight_right open 1 0 404b03f068000000 : 10 171 90 566
+s 29 weight_left open 0 0 404bd8f0d1000000 : 86 87 88 89
+s 31 digs_4 open 0 0 404b2413f3ecccce : 96 412 413 303
+s 32 digs_1 open 0 0 404b0d4d31666669 : 100 304 305 103
+s 34 swings_26 open 0 0 404aec3d7b0a8205 : 182 135 183 184 185
+s 35 pushes_1 left 0 0 404af1a5832caed0 : 186 187 188 475
+s 37 rests open 0 0 404b7c7c3d000000 : 43 26 44 47 48
+s 38 weight_left open 1 0 404b01f3e3666666 : 86 176 296 314
+s 40 pushes_0 right 0 0 404b3270ce1d2187 : 19 20 196 562
+m c7c35000 c7c35000 48435000 48435000
+t 3fdb34f520000000 c7c35000 c7c35000 48435000 48435000
+t 3fd8ab6c80000000 c7c35000 c7c35000 48435000 48435000
+t 3fc7805d80000000 c7c35000 c7c35000 48435000 48435000
+t 3fc72d9d40000000 c7c35000 c7c35000 48435000 48435000
+t 3fd28f2cc0000000 c7c35000 c7c35000 48435000 48435000
+t 3fe32ecea0000000 c7c35000 c7c35000 48435000 48435000
+s 1 rests open 1 0 404c349153800000 : 143 1 144 198 373 5
+s 2 weight_left open 0 0 404bf5a5f7000000 : 130 200 132 201
+s 4 pushes_1 open 0 0 404bfaf11e8b984f : 186 187 270 22
+s 5 rests open 1 0 404c16129b19999a : 143 1 144 145 146 5
+s 7 weight_right open 0 0 404bf78d6c000000 : 74 75 273 532
+s 8 swings_0 open 0 0 404bfb376a618b30 : 118 119 120 465 206
+s 10 crosses open 1 0 404c67975ccccccd : 39 26 160 41 222
+s 11 leans open 0 0 404ca37411800000 : 25 26 27 446 447
+s 13 leans open 0 0 404c998229000000 : 6 1 7 49 50 5
+s 14 leans open 0 0 404c010172000000 : 6 1 7 51 52 5
+s 16 rests open 0 0 404ca52bd0000000 : 43 26 44 45 46
+s 17 crosses open 0 0 404ce9dc37000000 : 284 54 338 588 61 58
+s 19 weight_right open 1 0 404c183c66cccccd : 68 164 70 165
+s 20 weight_right open 1 0 404c8498a3b33333 : 68 164 72 166
+L 355 c1000000 c20c0000 w
+s 22 weight_right right 0 0 404c11b096000000 : 92 93 239 589
+s 23 weight_right open 0 0 404c2cfc8a000000 : 74 75 76 77
+s 25 weight_right open 0 0 404cc8eabb000000 : 82 83 84 85
+s 26 weight_left open 1 0 404c43dc08666664 : 130 131 132 133
+s 28 weight_left left 0 0 404c05db85000000 : 130 200 245 472
+s 29 stands open 1 0 404c08be0f333332 : 362 409 410 177
+s 31 digs_2 right 0 0 404c01206d000000 : 96 97 98 355
+L 200 c1300000 c1900000 w
+s 32 digs_1 left 0 0 404c288e854ccccf : 100 304 305 590
+N illustrated/park-swings/swings_20_trim_fair 18 35
+L 410 c1100000 c2040000 w
+L 168 c1000000 c1c80000 w
+s 34 swings_20 right 0 0 404bfa8f11b74ed7 : 332 260 333 591 592
+s 35 pushes_0 open 0 0 404c23bb00e2f473 : 19 20 196 18
+s 37 rests open 1 0 404c4a28bf800000 : 43 26 154 47 189
+s 38 weight_left right 0 0 404c141db7000000 : 86 87 296 536
+s 40 pushes_0 open 0 0 404c10c985000000 : 19 20 196 18
+m c7c35000 c7c35000 48435000 48435000
+t 3fd154d700000000 c7c35000 c7c35000 48435000 48435000
+t 3fd5877d20000000 c7c35000 c7c35000 48435000 48435000
+t 3fe3247ac0000000 c7c35000 c7c35000 48435000 48435000
+t 3fb1374c00000000 c7c35000 c7c35000 48435000 48435000
+t 3fb0b155e0000000 c7c35000 c7c35000 48435000 48435000
+t 3fe27693c0000000 c7c35000 c7c35000 48435000 48435000
+s 1 rests open 0 0 404d081394800000 : 143 1 197 198 199 5
+s 2 weight_right open 1 0 404d88ace699999a : 10 171 12 172
+s 4 pushes_0 open 0 0 404d2fc868c2e416 : 19 20 21 22
+s 5 rests open 0 0 404d13118c800000 : 143 1 197 145 24 5
+s 7 weight_right open 1 0 404ce6c650cccccd : 74 167 273 383
+s 8 swings_23 open 0 0 404ce97d6a6b24c5 : 374 375 376 377 378
+s 10 crosses open 0 0 404d9c7e12000000 : 39 26 40 41 42
+L 44 c1000000 c1c80000 w
+s 11 leans open 1 0 404dc9042899999a : 25 26 147 446 593
+s 13 leans open 1 0 404d924d2b99999a : 6 1 128 49 430 5
+s 14 leans open 1 0 404d5de107000000 : 6 1 128 51 224 5
+s 16 rests right 1 0 404d444b7b000000 : 43 26 154 45 535
+s 19 weight_right shut 0 0 404ce89b3edc28f6 : 68 69 70 549
+s 20 weight_right open 0 0 404d2456d4000000 : 68 69 72 73
+s 22 weight_right open 1 0 404ce9c60d000000 : 92 178 239 240
+s 23 weight_right open 1 0 404d3932c319999a : 74 167 76 168
+s 25 weight_right open 1 0 404cf2887bffffff : 82 169 84 190
+s 26 weight_right open 0 0 404d3c86e8000000 : 10 11 12 13
+s 28 weight_left open 0 0 404d378b27000000 : 130 200 245 246
+s 29 weight_right open 0 0 404dab0099000000 : 82 83 173 244
+s 31 digs_4 open 0 0 404d19dcbd4cccce : 96 412 413 303
+s 32 digs_3 open 0 0 404cff895ce66668 : 100 251 252 414
+N illustrated/park-swings/swings_11_trim_fair 18 35
+L 411 c1100000 c2040000 w
+s 34 swings_11 open 0 0 404ce9afdbedb542 : 517 192 518 594 195
+s 35 pushes_0 open 0 0 404d706e307c8e0e : 19 20 196 18
+s 37 rests open 0 0 404d909755000000 : 43 26 44 47 48
+s 38 stands open 1 0 404ce87bdacccccc : 362 409 364 314
+s 40 pushes_3 open 0 0 404ceac5575d2188 : 123 124 125 38
+m c7c35000 c7c35000 48435000 48435000
+t 3fe10b74c0000000 c7c35000 c7c35000 48435000 48435000
+t 3fd8cbb920000000 c7c35000 c7c35000 48435000 48435000
+t 3f99f2a080000000 c7c35000 c7c35000 48435000 48435000
+t 3fdaa9b120000000 c7c35000 c7c35000 48435000 48435000
+t 3fe062d460000000 c7c35000 c7c35000 48435000 48435000
+t 3fd4346060000000 c7c35000 c7c35000 48435000 48435000
+s 1 rests open 0 0 404e68d39d000000 : 143 1 197 198 199 5
+s 2 weight_right open 0 0 404e0a884fcccccc : 10 11 12 13
+s 4 pushes_0 open 0 0 404e7f7ac48fb0e3 : 19 20 21 22
+N illustrated/park-benches/sitter_east_to_cross_2_trim_gray 42 30
+L 412 c1a80000 c1c00000 w
+L 234 c1300000 c1e00000 w
+s 5 to_cross_2 right 0 0 404e010d95199996 : 143 1 439 595 596 5
+s 7 weight_left open 0 0 404e0b284c000000 : 30 31 32 33
+N illustrated/park-swings/swings_18_trim_tails 18 35
+L 413 c1100000 c2040000 w
+s 8 swings_18 open 0 0 404e0133c3818b26 : 254 255 256 597 38
+s 10 crosses open 1 0 404e339401000000 : 39 26 160 41 222
+s 11 leans open 0 0 404ee537da000000 : 25 26 27 446 447
+N illustrated/park-benches/sitter_east_to_lean_1_coat 42 30
+L 414 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_east_to_lean_1_trim_curls 42 30
+L 415 c1a80000 c1c00000 w
+L 4 c1100000 c1e80000 w
+s 13 to_lean_1 open 0 0 404e0758a0466662 : 6 1 598 599 600 5
+s 14 leans open 0 0 404ea5af3b000000 : 6 1 7 51 52 5
+s 16 rests open 0 0 404eb6d179c00000 : 43 26 44 45 46
+s 17 rests open 0 0 404eb31a7f000000 : 53 54 55 60 61 58
+s 19 weight_left open 1 0 404e024566cccccd : 233 289 235 290
+s 20 weight_right open 1 0 404e6849bacccccb : 68 164 72 166
+s 22 weight_left open 0 0 404e7927ba000000 : 78 79 80 81
+s 23 weight_left open 0 0 404e2b4035000000 : 30 31 237 293
+s 25 weight_left right 0 0 404e584ee4800000 : 86 87 296 536
+s 26 weight_right left 0 0 404e94bcb6ccccca : 10 11 12 393
+N illustrated/park-people/stander_west_stands_loose_trim_curls 22 35
+L 416 c1300000 c1f00000 w
+s 28 stands open 1 0 404e1b43c3999998 : 322 323 601 566
+s 29 weight_right open 1 0 404e16199d000000 : 82 169 173 174
+s 31 digs_4 open 0 0 404e273f87b33334 : 96 412 413 303
+s 32 digs_2 open 0 0 404e0446b8e66668 : 100 101 102 103
+N illustrated/park-swings/swings_6_trim_fair 18 35
+L 417 c1100000 c2040000 w
+L 22 c1000000 c2080000 w
+s 34 swings_6 open 0 0 404e02670c174ee1 : 134 135 136 602 603
+s 35 pushes_6 open 0 0 404e0ccca5941b5f : 139 140 319 372
+L 224 c1000000 c1f80000 w
+s 37 rests left 1 0 404e31f72a800000 : 43 26 154 47 604
+s 38 weight_right open 0 0 404e06984f000000 : 82 83 84 85
+s 40 pushes_1 open 0 0 404e0f266ee9ee56 : 186 187 188 18
+m c7c35000 c7c35000 48435000 48435000
+t 3fe26c2f00000000 c7c35000 c7c35000 48435000 48435000
+t 3fd3440fa0000000 c7c35000 c7c35000 48435000 48435000
+t 3fc71b5900000000 c7c35000 c7c35000 48435000 48435000
+t 3fe30e7560000000 c7c35000 c7c35000 48435000 48435000
+t 3fc2c37d40000000 c7c35000 c7c35000 48435000 48435000
+t 3f957482a0000000 c7c35000 c7c35000 48435000 48435000
+L 217 c1300000 c1e80000 w
+s 1 rests right 1 0 404f0382e5000000 : 143 1 144 198 605 5
+L 308 c1000000 c2080000 w
+s 2 weight_left left 1 0 404f4f89bc99999a : 130 131 132 606
+s 4 pushes_5 open 0 0 404f0266ba4885e1 : 113 114 151 152
+s 5 crosses open 1 0 404f60ce99800000 : 0 1 126 23 146 5
+s 7 weight_left open 1 0 404eec9aaecccccb : 30 212 32 213
+s 8 swings_9 open 0 0 404eef79c38b24bb : 491 375 492 493 494
+s 10 crosses open 0 0 404ef78050ccccc9 : 39 26 40 41 42
+s 11 leans open 1 0 404f398bad800000 : 25 26 147 446 593
+s 13 rests open 1 0 404fbb2cbf99999a : 143 1 144 156 127 5
+s 14 leans open 1 0 404f2f254f000000 : 6 1 128 51 224 5
+N illustrated/park-people/sitter_south_to_cross_1_coat 18 33
+L 418 c1100000 c1b00000 c
+N illustrated/park-people/sitter_south_to_cross_1_trim_long 18 33
+L 419 c1100000 c1b00000 w
+s 16 to_cross_1 open 0 0 404ef77732666664 : 43 26 607 608 46
+s 17 rests open 1 0 404f564c8f000000 : 53 54 158 60 161 58
+s 19 weight_left open 0 0 404f0fca5a000000 : 233 234 235 236
+s 20 weight_left open 0 0 404f4f4c0c000000 : 233 234 291 346
+s 22 weight_right open 1 0 404f6a862ecccccd : 92 178 239 240
+s 23 weight_left open 1 0 404ef14b3519999a : 30 212 237 350
+s 25 stands open 1 0 404ee8ad20800000 : 362 409 364 314
+s 26 weight_left open 1 0 404fa793a5e66666 : 130 131 132 133
+s 28 weight_right open 0 0 404f679baf000000 : 10 11 90 91
+L 226 c1000000 c20c0000 w
+s 29 weight_left right 0 0 404f761e89000000 : 86 87 88 609
+s 31 digs_4 open 0 0 404f0cceb7a66667 : 96 412 413 303
+s 32 digs_3 open 0 0 404eed8c66933335 : 100 251 252 414
+s 34 swings_29 open 0 0 404ef187d64db54c : 415 416 417 418 419
+s 35 pushes_2 open 0 0 404ef9043055a497 : 218 219 420 38
+s 37 crosses open 0 0 404fa4b26d000000 : 39 26 40 117 48
+s 38 weight_left open 0 0 404f612550800000 : 86 87 296 297
+s 40 pushes_0 open 0 0 404f533bb11d218a : 19 20 196 18
+m c7c35000 c7c35000 48435000 48435000
+t 3fc84dd9a0000000 c7c35000 c7c35000 48435000 48435000
+t 3fc4ea5120000000 c7c35000 c7c35000 48435000 48435000
+t 3fc4d84ec0000000 c7c35000 c7c35000 48435000 48435000
+t 3fd0ce9040000000 45760000 45a50000 43200000 43200000
+t 3f9d40f160000000 45760000 45a50000 43200000 43200000
+t 3fd84c7560000000 45760000 45a50000 43200000 43200000
+s 1 rests open 0 0 404f817721333330 : 143 1 197 198 199 5
+s 4 pushes_1 open 0 0 404f3166190e27ac : 113 114 151 152
+s 7 weight_right left 0 0 40500f6196000000 : 30 212 32 213
+s 8 swings_15 open 0 0 404f2da2491e57ed : 491 375 492 493 494
+s 10 to_cross_1 open 0 0 404f3119ea666662 : 39 26 40 41 42
+s 16 crosses open 1 0 404fa11080f33333 : 43 26 607 608 46
+s 19 weight_left open 1 0 404fec4e66cccccd : 233 234 235 236
+s 23 weight_left open 0 0 404fe358a7000000 : 30 212 237 350
+s 25 weight_right open 0 0 404fec0a7f000000 : 362 409 364 314
+s 31 digs_3 open 0 0 404f2aec07466667 : 96 412 413 303
+s 32 digs_1 open 0 0 404f2b8ccfaccccf : 100 251 252 414
+s 34 swings_3 open 0 0 404f2fe96f3a821a : 415 416 417 418 419
+s 35 pushes_5 open 0 0 404f3ee2234a6102 : 218 219 420 38
+m 45760000 45a50000 43200000 43200000
+t 3fb61d30c0000000 45760000 45a50000 43200000 43200000
+t 3fd677f440000000 45760000 45a50000 43200000 43200000
+t 3fd6b378a0000000 45760000 45a50000 43200000 43200000
+t 3fd9deab80000000 45760000 45a50000 43200000 43200000
+t 3fcef37ec0000000 45760000 45a50000 43200000 43200000
+t 3fd6972000000000 45760000 45a50000 43200000 43200000
+s 1 leans open 1 0 40505b2043c00000 : 6 1 128 8 129 5
+m 45760000 45a50000 43200000 43200000
+t 3f9fafdf80000000 45760000 45a50000 43200000 43200000
+t 3fcaa49d00000000 45760000 45a50000 43200000 43200000
+t 3fd7c82bc0000000 45760000 45a50000 43200000 43200000
+t 3faeaa2a80000000 45760000 45a50000 43200000 43200000
+t 3f95aa47e0000000 45760000 45a50000 43200000 43200000
+t 3fccc487a0000000 45760000 45a50000 43200000 43200000
+s 1 leans open 0 0 4050b45012800000 : 6 1 7 8 9 5
+m 45760000 45a50000 43200000 43200000
+t 3fde239440000000 45760000 45a50000 43200000 43200000
+t 3fe1fbea60000000 45760000 45a50000 43200000 43200000
+t 3fc09a6480000000 45760000 45a50000 43200000 43200000
+t 3fe0241380000000 45760000 45a50000 43200000 43200000
+t 3fdd8e8920000000 45760000 45a50000 43a00000 43a00000
+t 3fdc1dfde0000000 45760000 45a50000 43a00000 43a00000
+s 1 leans open 1 0 40511b6821c00000 : 6 1 128 8 129 5
+s 2 weight_left open 1 0 40516ea1b44ccccd : 130 131 132 133
+s 4 pushes_0 open 0 0 40513748ebfb0ba4 : 19 20 21 22
+m 45760000 45a50000 43a00000 43a00000
+t 3fdd271c40000000 45760000 45a50000 43a00000 43a00000
+t 3fe0aaada0000000 45760000 45a50000 43a00000 43a00000
+t 3fd5368940000000 45760000 45a50000 43a00000 43a00000
+t 3fdfbb48a0000000 45760000 45a50000 43a00000 43a00000
+t 3fe147dfc0000000 45760000 45a50000 43a00000 43a00000
+t 3fe2616840000000 45760000 45a50000 43a00000 43a00000
+s 1 rests open 1 0 4051dbafffc00000 : 143 1 144 198 373 5
+s 2 weight_left open 0 0 4051e3bf507fffff : 130 200 132 201
+s 4 pushes_0 open 0 0 4051df2219e1720a : 19 20 21 22
+m 45760000 45a50000 43a00000 43a00000
+t 3fbf754a40000000 45760000 45a50000 43a00000 43a00000
+t 3fe0456520000000 45760000 45a50000 43a00000 43a00000
+t 3fb705fce0000000 45760000 45a50000 43a00000 43a00000
+t 3fb4082e00000000 45760000 45a50000 43a00000 43a00000
+t 3fd8607ce0000000 45760000 45a50000 43a00000 43a00000
+t 3fe19577a0000000 45760000 45a50000 43a00000 43a00000
+s 1 rests left 0 0 4052457120400000 : 143 1 197 198 321 5
+s 2 weight_right open 1 0 405252101f4ccccd : 10 171 12 172
+s 4 pushes_0 open 0 0 405286fb47c7d870 : 19 20 21 22
+m 45760000 45a50000 43a00000 43a00000
+t 3fdfe756a0000000 45760000 45a50000 43a00000 43a00000
+t 3fdc5e3e20000000 45760000 45a50000 43a00000 43a00000
+t 3fdf39b700000000 45760000 45a50000 43a00000 43a00000
+t 3fd0da2dc0000000 45760000 45a50000 43a00000 43a00000
+t 3fd5e98c40000000 45760000 45a50000 43a00000 43a00000
+t 3fce6ca880000000 45760000 45a50000 43a00000 43a00000
+s 1 rests open 0 0 405305b8fe400000 : 143 1 197 198 199 5
+s 2 weight_right right 0 0 4052cf2673c00000 : 10 11 12 574
+s 4 pushes_6 right 0 0 4052d5decb6f0372 : 139 140 141 580
+m 45760000 45a50000 43a00000 43a00000
+t 3fb79e9740000000 c7c35000 c7c35000 48435000 48435000
+t 3fe0daac60000000 c7c35000 c7c35000 48435000 48435000
+t 3fcfae3500000000 c7c35000 c7c35000 48435000 48435000
+t 3fd4976100000000 c7c35000 c7c35000 48435000 48435000
+t 3fceb05d80000000 c7c35000 c7c35000 48435000 48435000
+t 3fd2e66c80000000 c7c35000 c7c35000 48435000 48435000
+s 1 crosses open 1 0 40535c3fbbc00000 : 0 1 126 425 373 5
+s 2 weight_left open 0 0 40537dfc71800000 : 130 200 132 201
+L 168 c1000000 c1b80000 w
+s 4 pushes_1 right 0 0 40533c41fe78ff59 : 186 187 270 610
+L 24 c0400000 c1e00000 w
+s 5 leans open 1 0 40536f03898ccccd : 6 1 128 379 611 5
+L 261 c1000000 c2080000 w
+s 7 weight_right shut 1 0 405340d5d1ee147b : 74 167 273 612
+N illustrated/park-swings/swings_3_trim_tails 18 35
+L 420 c1100000 c2040000 w
+s 8 swings_3 open 0 0 40533b30f82f2c34 : 555 416 556 613 534
+s 10 leans open 1 0 405372338a000000 : 25 26 147 385 405
+s 11 crosses left 0 0 40535a87bf333333 : 39 26 40 59 336
+s 13 rests open 0 0 4053455d14800000 : 143 1 197 156 4 5
+s 14 crosses open 1 0 40534cd252800000 : 0 1 126 567 387 5
+s 16 rests open 0 0 40536c80dce00000 : 43 26 44 45 46
+N illustrated/park-benches/sitter_north_to_lean_1_coat 42 30
+L 421 c1a80000 c1c00000 c
+N illustrated/park-benches/sitter_north_to_lean_1_trim_gray 42 30
+L 422 c1a80000 c1c00000 w
+s 17 to_lean_1 open 0 0 40533dd3ef000000 : 225 54 614 615 161 58
+s 19 weight_right open 0 0 40535bf72d000000 : 68 69 70 71
+s 20 weight_left open 0 0 4053913b6efffffe : 233 234 291 346
+s 22 weight_left open 0 0 40536d541d000000 : 78 79 80 81
+s 23 weight_left open 0 0 405361dd37800000 : 30 31 237 293
+s 25 weight_left open 1 0 4053737efcc00000 : 86 176 296 314
+s 26 weight_right open 0 0 40538a4be7400000 : 10 11 12 13
+s 28 weight_left open 0 0 405381c1a6800000 : 130 200 245 246
+s 29 weight_right open 0 0 40534b423a800000 : 82 83 173 244
+s 31 digs_3 open 0 0 4053446185a99999 : 96 301 302 303
+s 32 digs_3 open 0 0 40534e7203733334 : 100 251 252 414
+N illustrated/park-swings/swings_23_trim_fair 18 35
+L 423 c1100000 c2040000 w
+L 22 c1000000 c1e00000 w
+s 34 swings_23 open 0 0 40533facad7d40cf : 374 375 376 616 617
+s 35 pushes_0 open 0 0 405344aa3ed7e0a3 : 19 20 196 18
+s 37 rests open 1 0 4053683b264ccccd : 43 26 154 47 189
+s 38 weight_right open 1 0 40535869b9b33333 : 82 169 84 190
+s 40 pushes_3 open 0 0 40533e1361000000 : 123 124 125 38
+m c7c35000 c7c35000 48435000 48435000
+t 3fae107280000000 c7c35000 c7c35000 48435000 48435000
+t 3fd025a6e0000000 c7c35000 c7c35000 48435000 48435000
+t 3fbd9a94a0000000 c7c35000 c7c35000 48435000 48435000
+t 3fc519b3c0000000 c7c35000 c7c35000 48435000 48435000
+t 3fd7b23b20000000 c7c35000 c7c35000 48435000 48435000
+t 3fd2291660000000 c7c35000 c7c35000 48435000 48435000
+s 1 crosses open 0 0 4053c600dc400000 : 0 1 2 425 199 5
+s 2 weight_left open 0 0 4053b294dec00000 : 130 200 132 201
+s 4 pushes_0 open 0 0 4053d6ada394a53c : 19 20 21 22
+L 234 c0400000 c1d80000 w
+s 5 leans right 0 0 4053ed8302400000 : 6 1 7 379 618 5
+s 7 weight_left open 1 0 4053a46658666666 : 30 212 32 213
+s 8 swings_19 open 0 0 40538e11aa48c5d4 : 506 35 507 508 38
+N illustrated/park-people/sitter_south_to_lean_3_trim_curls 18 33
+L 424 c1100000 c1b00000 w
+L 40 c1000000 c1d00000 w
+s 10 to_lean_3 open 0 0 40538b8c11999999 : 25 26 209 619 620
+s 11 rests left 1 0 40538ae7d6400000 : 43 26 154 45 280
+s 13 rests right 0 0 4053b2f006800000 : 143 1 197 156 223 5
+s 14 crosses open 0 0 4053d2393a800000 : 0 1 2 567 521 5
+N illustrated/park-people/sitter_south_to_lean_1_coat 18 33
+L 425 c1100000 c1b00000 c
+N illustrated/park-people/sitter_south_to_lean_1_trim_long 18 33
+L 426 c1100000 c1b00000 w
+L 44 c1000000 c1e80000 w
+s 16 to_lean_1 open 0 0 4053917eaacccccd : 25 26 621 622 623
+s 17 rests open 0 0 4053d0a8f3800000 : 53 54 55 60 61 58
+s 19 weight_right open 1 0 4053938785c00000 : 68 164 70 165
+s 22 weight_left open 1 0 40539ec4f1333331 : 78 241 80 242
+s 23 weight_left open 1 0 4053ad4bd8800000 : 30 212 237 350
+s 25 weight_left open 0 0 4053e1ecf4800000 : 86 87 296 297
+s 26 weight_right shut 0 0 4053952d2eee147b : 10 11 12 585
+s 28 weight_left open 1 0 4053abfd1e000000 : 130 131 245 299
+s 29 weight_right open 1 0 4053b822a6666665 : 82 169 173 174
+s 31 digs_2 open 0 0 4053dddf9a699999 : 96 97 98 99
+s 32 digs_1 open 0 0 40538f7495000000 : 100 304 305 103
+s 34 swings_6 open 0 0 40538da6aca540c9 : 134 135 136 602 603
+s 35 pushes_6 open 0 0 405392d97963a74b : 139 140 319 372
+s 37 rests open 0 0 4053ac675f733332 : 43 26 44 47 48
+s 38 weight_right open 0 0 4053e17ea3800000 : 82 83 84 85
+s 40 pushes_0 right 0 0 4053ca68bb8e90c1 : 19 20 196 562
+m c7c35000 c7c35000 48435000 48435000
+t 3fcdd5d3e0000000 c7c35000 c7c35000 48435000 48435000
+t 3fe227ba80000000 c7c35000 c7c35000 48435000 48435000
+t 3fd5066a40000000 c7c35000 c7c35000 48435000 48435000
+t 3fd7938ea0000000 c7c35000 c7c35000 48435000 48435000
+t 3fbb552ec0000000 c7c35000 c7c35000 48435000 48435000
+t 3fcafd97a0000000 c7c35000 c7c35000 48435000 48435000
+s 1 crosses open 1 0 40541c8799c00000 : 0 1 126 425 373 5
+s 2 weight_right open 1 0 405418ecf54ccccd : 10 171 12 172
+s 4 pushes_3 open 0 0 405400a3ef0e3ed6 : 123 124 207 221
+s 5 leans right 1 0 4054081bc0400000 : 6 1 128 379 401 5
+s 7 weight_left open 0 0 40541e4696400000 : 30 31 32 33
+s 8 swings_9 open 0 0 405400069f2bf910 : 491 375 492 493 494
+s 10 rests open 0 0 40544a57b5000000 : 43 26 44 153 42
+L 346 c1000000 c1f00000 w
+s 11 rests shut 0 0 405402d6e96e147b : 43 26 44 45 624
+s 13 rests open 1 0 405414c544800000 : 143 1 144 156 127 5
+s 14 crosses open 1 0 40540904b7800000 : 0 1 126 567 387 5
+s 16 leans open 0 0 40545726ba800000 : 25 26 27 446 447
+s 17 rests open 1 0 4054378a2a19999a : 53 54 158 60 161 58
+s 19 weight_right open 0 0 405430958a333331 : 68 69 70 71
+s 20 weight_right open 1 0 405410cdefd9999a : 68 164 72 166
+s 22 weight_right right 0 0 4054122ba6000000 : 92 93 239 589
+s 23 weight_left right 0 0 4053ffec4afffffe : 30 31 237 453
+s 25 weight_left open 1 0 40541c76ba400000 : 86 176 296 314
+s 26 weight_left open 1 0 4053ff1d95f33333 : 130 131 132 133
+s 28 weight_left left 0 0 405430983d000000 : 130 200 245 472
+s 29 weight_left open 0 0 405407e1a3800000 : 86 87 88 89
+s 31 digs_2 open 0 0 4054112a50299999 : 96 97 98 99
+s 32 digs_3 left 0 0 4054042553b9999a : 100 251 252 253
+N illustrated/park-swings/swings_28_trim_fair 18 35
+L 427 c1100000 c2040000 w
+L 22 c1000000 c2100000 w
+s 34 swings_28 open 0 0 4054000445020d8d : 214 109 215 625 626
+s 35 pushes_2 open 0 0 405408f53ec46be7 : 218 219 420 38
+s 37 leans open 1 0 40547248b24ccccd : 25 26 147 394 395
+L 134 c1000000 c2100000 w
+s 38 weight_left right 1 0 405451a705b33333 : 86 176 296 627
+s 40 pushes_4 open 0 0 40540102933b5d8d : 369 370 371 372
+m c7c35000 c7c35000 48435000 48435000
+t 3fcc50bbe0000000 c7c35000 c7c35000 48435000 48435000
+t 3f97e9ba80000000 c7c35000 c7c35000 48435000 48435000
+case 4247 5 uneven
+fenced 8 9 2
+block 8 9
+kept 457fe000 45a58800 427c0000 41d80000
+kept 457e6000 45a70800 42540000 41d00000
+kept 45776000 45a9f800 42920000 42400000
+kept 45782000 45a78800 42180000 42580000
+kept 4579b000 45ac9800 42a00000 42200000
+kept 4577b000 45aae000 42040000 41c80000
+kept 45a61800 45ae4000 42240000 41c00000
+kept 45a43800 45a9f800 42180000 42100000
+kept 45a7e800 45a6e000 428e0000 42400000
+kept 45a91000 45a50800 42a20000 42600000
+kept 45aae800 45aeb000 42aa0000 41d80000
+kept 45a7c800 45ae8800 42b00000 41b80000
+kept 44b4e000 44c54000 42940000 42380000
+kept 448d0000 4483e000 41f80000 42040000
+kept 44d18000 44912000 42500000 42640000
+kept 4495e000 4489c000 428a0000 41800000
+kept 44992000 44980000 42aa0000 423c0000
+kept 4490a000 448bc000 421c0000 42500000
+kept 45ba2800 45412000 424c0000 42100000
+kept 45bc2000 45453000 42920000 41f80000
+kept 45b76800 45439000 425c0000 42340000
+kept 45b5e800 454a2000 42640000 41b00000
+kept 45baf000 45433000 42b20000 41d00000
+kept 45b41800 454f2000 42780000 42200000
+p 45824000 45ae6000 3eb2b2b3 3ec6c6c7 3edcdcdd 3f800000 1 brown east digs 4052848076 0
+p 4580d800 45ae2800 3ed6d6d7 3ef4f4f5 3f0c8c8d 3f800000 1 long east digs 3208913285 0
+p 45818800 45ae2800 3eb8b8b9 3ed4d4d5 3eececed 3f800000 1 curls west digs 3219713865 0
+p 45820800 45ac7800 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 3 tails south digs 2591048711 2591048711
+seat 45820800 45ac7800
+p 45820800 45abe000 3eb2b2b3 3ec6c6c7 3edcdcdd 3f800000 4 fair south smooths 2589539357 2591048711
+p 44b80000 44a86000 3f149495 3f008081 3ed4d4d5 3f800000 0 curls south digs 2857302788 0
+seat 44b80000 44a86000
+p 449a0000 44a56000 3e9e9e9f 3eb6b6b7 3ea4a4a5 3f800000 0 long north digs 4130078520 0
+seat 449a0000 44a56000
+p 44aba000 445bc000 3f149495 3f008081 3ed4d4d5 3f800000 0 gray east digs 490360189 0
+seat 44aba000 445bc000
+p 44ce0000 44ace000 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 0 brown west digs 1487712905 0
+seat 44ce0000 44ace000
+p 44aa0000 44a60000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 0 gray north digs 3181729919 0
+seat 44aa0000 44a60000
+p 44dd0000 448d4000 3ed6d6d7 3ef4f4f5 3f0c8c8d 3f800000 0 gray south digs 765759042 0
+seat 44dd0000 448d4000
+p 44ab0000 44966000 3ed6d6d7 3ef4f4f5 3f0c8c8d 3f800000 0 gray south digs 1120152575 0
+seat 44ab0000 44966000
+p 449ea000 44b5e000 3f0a8a8b 3efafafb 3ed6d6d7 3f800000 0 curls east digs 1031615560 0
+seat 449ea000 44b5e000
+p 44a62000 44bb2000 3ed6d6d7 3ef4f4f5 3f0c8c8d 3f800000 1 brown east digs 998949547 0
+p 44aec000 44c36000 3f0a8a8b 3efafafb 3ed6d6d7 3f800000 1 long east digs 944592235 0
+p 448ae000 449a4000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 1 long east digs 3908555125 0
+p 448da000 449a4000 3eb2b2b3 3ec6c6c7 3edcdcdd 3f800000 1 gray west digs 3919355705 0
+p 44638000 44a6a000 3f149495 3f008081 3ed4d4d5 3f800000 1 curls east digs 2596070571 0
+p 44690000 44a6a000 3e9e9e9f 3eb6b6b7 3ea4a4a5 3f800000 1 gray west digs 2606871151 0
+p 448ca000 44a24000 3eb2b2b3 3ec6c6c7 3edcdcdd 3f800000 1 brown east digs 4237497604 0
+p 448f6000 44a24000 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 1 curls west digs 4248298184 0
+p 44a68000 44886000 3f0a8a8b 3efafafb 3ed6d6d7 3f800000 1 brown east digs 719999419 0
+p 44a94000 44886000 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 1 curls west digs 730799999 0
+p 44b3a000 4452c000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 1 curls east digs 3188007605 0
+p 44b66000 4452c000 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 1 brown west digs 715474937 0
+p 44aec000 44a52000 3f0a8a8b 3efafafb 3ed6d6d7 3f800000 1 long west digs 861505891 0
+p 44c0a000 44bdc000 3e9e9e9f 3eb6b6b7 3ea4a4a5 3f800000 2 fair east digs 3404943073 0
+p 44c62000 44be0000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 2 fair west digs 3427442658 0
+p 44c36000 44bae000 3eb2b2b3 3ec6c6c7 3edcdcdd 3f800000 2 tails south smooths 3385987817 0
+p 44afa000 44b0a000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 3 fair south smooths 330071610 330071610
+seat 44afa000 44b0a000
+p 44afa000 44ae4000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 4 tails south digs 300459522 330071610
+p 45b94000 45416000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 0 long south digs 2345969647 0
+seat 45b94000 45416000
+p 45bac000 45473000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 0 gray south digs 3104690677 0
+seat 45bac000 45473000
+p 45ba7000 454ed000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 1 curls east digs 1841917552 0
+p 45ba0800 454af000 3f149495 3f008081 3ed4d4d5 3f800000 3 fair south smooths 2307026285 2307026285
+seat 45ba0800 454af000
+p 45ba0800 4549c000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 4 tails south smooths 2304690380 2307026285
+on 109 150 10 10 : 0 1 2 3 4
+on 109 150 5 5 : 
+on 112 153 4 4 : 
+on 143 150 10 10 : 
+on 143 150 5 5 : 
+on 146 153 4 4 : 
+on 24 22 27 26 : 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30
+on 24 22 13 13 : 15 16 21
+on 27 25 21 20 : 5 6 8 9 11 12 13 14 15 16 19 20 21 22 25 26 27 28 29 30
+on 160 86 10 10 : 31 32 33 34 35
+on 160 86 5 5 : 
+on 163 89 4 4 : 32 34 35
+case 4247 9 uneven
+block -1 -1
+spoiled 25 23 2 2
+kept 457c2000 45a7e800 42440000 41900000
+kept 4580a800 45aae000 42920000 42600000
+kept 457c7000 45ab0000 42780000 41e80000
+kept 45790000 45ae4000 427c0000 41880000
+kept 457dd000 45a8f800 41b80000 42380000
+kept 4583a000 45a7a800 429c0000 42300000
+kept 45a69000 45a59800 427c0000 42440000
+kept 45a2c800 45ac7800 42000000 42400000
+kept 45a1a000 45a6a800 42040000 421c0000
+kept 45a8f000 45ac7000 421c0000 41b80000
+kept 45a20000 45acb000 42580000 42540000
+kept 45aac800 45ad7000 423c0000 42600000
+kept 44608000 445f0000 42240000 42280000
+kept 44c92000 44b98000 42a60000 421c0000
+kept 44972000 449ca000 42a00000 41d00000
+kept 44bf4000 44a8a000 42280000 42300000
+kept 44c3c000 44bac000 41f80000 42500000
+kept 44868000 44654000 42300000 42200000
+kept 45bba800 45515000 42a40000 42480000
+kept 45b4f000 45505000 42540000 41d80000
+kept 45bc5800 4542f000 41c80000 41c00000
+kept 45bcc800 454d4000 42820000 421c0000
+kept 45b90800 45470000 42680000 42000000
+kept 45b93800 4549a000 42800000 41900000
+p 45818000 45a7c800 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 0 curls south digs 2319217259 0
+seat 45818000 45a7c800
+p 45824000 45ae6000 3f149495 3f008081 3ed4d4d5 3f800000 1 long east digs 4052848076 0
+p 45a4c800 45ab3800 3e9e9e9f 3eb6b6b7 3ea4a4a5 3f800000 0 gray east digs 676665873 0
+seat 45a4c800 45ab3800
+p 45a38800 45a87800 3ed6d6d7 3ef4f4f5 3f0c8c8d 3f800000 0 brown east digs 3903035750 0
+seat 45a38800 45a87800
+p 45a82800 45a99800 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 1 long south digs 1353846570 0
+p 45a80800 45ab7800 3eb8b8b9 3ed4d4d5 3eececed 3f800000 3 tails south digs 661899509 661899509
+seat 45a80800 45ab7800
+p 45a80800 45aae000 3e9e9e9f 3eb6b6b7 3ea4a4a5 3f800000 4 fair south digs 659563604 661899509
+p 45b94000 45416000 3ed6d6d7 3ef4f4f5 3f0c8c8d 3f800000 0 long south digs 2345969647 0
+seat 45b94000 45416000
+p 45b58800 4544f000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 0 gray east digs 3839154727 0
+seat 45b58800 4544f000
+p 45ba5800 454ee000 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 1 curls east digs 3673980773 0
+on 109 150 10 10 : 0 1
+on 109 150 5 5 : 
+on 112 153 4 4 : 
+on 143 150 10 10 : 2 3 4 5 6
+on 143 150 5 5 : 3
+on 146 153 4 4 : 2
+on 24 22 27 26 : 
+on 24 22 13 13 : 
+on 27 25 21 20 : 
+on 160 86 10 10 : 7 8 9
+on 160 86 5 5 : 8
+on 163 89 4 4 : 
+case 4247 14 uneven
+fenced 8 9 4
+block 8 9
+spoiled 144 151 2 2
+kept 45a4f800 45ab0000 427c0000 42280000
+kept 45a8b800 45a99800 42800000 41e80000
+kept 45a3a800 45ac7000 421c0000 41e00000
+kept 45aaf000 45aa2000 42a00000 41a00000
+kept 45a5b800 45a9e800 429a0000 42400000
+kept 45a6b000 45ac4000 41a00000 41b80000
+kept 44b1e000 447c8000 41f00000 42380000
+kept 44708000 44874000 42040000 42340000
+kept 449e8000 446f8000 42280000 41f80000
+kept 44d96000 44c0c000 42200000 42480000
+kept 44c9e000 44ab0000 41a80000 42140000
+kept 44bf0000 44980000 42880000 422c0000
+kept 45bdc000 4548f000 42280000 41a00000
+kept 45b53800 453e2000 42040000 422c0000
+kept 45b67000 4545d000 42500000 42600000
+kept 45bdb000 45494000 42400000 424c0000
+kept 45bc9000 45448000 42080000 426c0000
+kept 45b69800 454e8000 42280000 42040000
+p 44b80000 44a86000 3f149495 3f008081 3ed4d4d5 3f800000 0 curls south digs 2857302788 0
+seat 44b80000 44a86000
+p 449a0000 44a56000 3e9e9e9f 3eb6b6b7 3ea4a4a5 3f800000 0 long north digs 4130078520 0
+seat 449a0000 44a56000
+p 44aba000 445bc000 3f149495 3f008081 3ed4d4d5 3f800000 0 gray east digs 490360189 0
+seat 44aba000 445bc000
+p 44970000 4498c000 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 0 brown south digs 728587769 0
+seat 44970000 4498c000
+p 44aa0000 44a60000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 0 gray north digs 3181729919 0
+seat 44aa0000 44a60000
+p 44dd0000 448d4000 3ed6d6d7 3ef4f4f5 3f0c8c8d 3f800000 0 gray south digs 765759042 0
+seat 44dd0000 448d4000
+p 44ab0000 44966000 3ed6d6d7 3ef4f4f5 3f0c8c8d 3f800000 0 brown south digs 1120152575 0
+seat 44ab0000 44966000
+p 449ea000 44b5e000 3f0a8a8b 3efafafb 3ed6d6d7 3f800000 0 curls east digs 1031615560 0
+seat 449ea000 44b5e000
+p 44a62000 44bb2000 3ed6d6d7 3ef4f4f5 3f0c8c8d 3f800000 1 brown east digs 998949547 0
+p 44aec000 44c36000 3f0a8a8b 3efafafb 3ed6d6d7 3f800000 1 long east digs 944592235 0
+p 448ae000 449a4000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 1 gray east digs 3908555125 0
+p 448da000 449a4000 3eb2b2b3 3ec6c6c7 3edcdcdd 3f800000 1 long west digs 3919355705 0
+p 44638000 44a6a000 3f149495 3f008081 3ed4d4d5 3f800000 1 curls east digs 2596070571 0
+p 44690000 44a6a000 3e9e9e9f 3eb6b6b7 3ea4a4a5 3f800000 1 long west digs 2606871151 0
+p 448ca000 44a24000 3eb2b2b3 3ec6c6c7 3edcdcdd 3f800000 1 brown east digs 4237497604 0
+p 448f6000 44a24000 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 1 curls west digs 4248298184 0
+p 44a68000 44886000 3f0a8a8b 3efafafb 3ed6d6d7 3f800000 1 curls east digs 719999419 0
+p 44a94000 44886000 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 1 long west digs 730799999 0
+p 44b3a000 4452c000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 1 curls east digs 3188007605 0
+p 44b66000 4452c000 3edcdcdd 3ebebebf 3ed6d6d7 3f800000 1 brown west digs 715474937 0
+p 44aec000 44a52000 3f0a8a8b 3efafafb 3ed6d6d7 3f800000 1 long west digs 861505891 0
+p 44c0a000 44bdc000 3e9e9e9f 3eb6b6b7 3ea4a4a5 3f800000 2 fair east digs 3404943073 0
+p 44c62000 44be0000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 2 fair west digs 3427442658 0
+p 44c36000 44bae000 3eb2b2b3 3ec6c6c7 3edcdcdd 3f800000 2 tails south smooths 3385987817 0
+p 44afa000 44b0a000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 3 fair south smooths 330071610 330071610
+seat 44afa000 44b0a000
+p 44afa000 44ae4000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 4 tails south digs 300459522 330071610
+p 45b94000 45416000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 0 long south digs 2345969647 0
+seat 45b94000 45416000
+p 45bac000 45473000 3eb8b8b9 3ed4d4d5 3eececed 3f800000 0 gray south digs 3104690677 0
+seat 45bac000 45473000
+p 45ba7000 454ed000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 1 curls east digs 1841917552 0
+p 45ba0800 454af000 3f149495 3f008081 3ed4d4d5 3f800000 3 fair south smooths 2307026285 2307026285
+seat 45ba0800 454af000
+p 45ba0800 4549c000 3efafafb 3ed4d4d5 3eb6b6b7 3f800000 4 tails south smooths 2304690380 2307026285
+on 143 150 10 10 : 
+on 143 150 5 5 : 
+on 146 153 4 4 : 
+on 24 22 27 26 : 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25
+on 24 22 13 13 : 3 10 11 16
+on 27 25 21 20 : 0 1 3 4 6 7 8 9 10 11 14 15 16 17 20 21 22 23 24 25
+on 160 86 10 10 : 26 27 28 29 30
+on 160 86 5 5 : 
+on 163 89 4 4 : 27 29 30

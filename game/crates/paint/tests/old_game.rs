@@ -140,7 +140,7 @@ fn a_halo_stands_at_the_old_twelve_places() {
         strength: 1.0,
     };
     trace_halo(glow, 0, 0, &mut list);
-    let ring: Vec<Vec2> = list.drawn()[1..]
+    let ring: Vec<Vec2> = list.drawn()[..HALO_PLACES]
         .iter()
         .filter_map(|drawn| match drawn.what {
             Shape::Picture { on, .. } => Some(on.position),

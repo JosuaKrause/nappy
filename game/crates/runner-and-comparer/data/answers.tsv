@@ -26,6 +26,7 @@ seam	function	asked in	asked with	answers	in the old game
 1	keep_fresh	Events	mover:mover her:place from:place	nothing	`ChaseWay.keep_fresh()`; its mover is `_mover`
 1	tiles_from	Events	mover:mover from:place	maybe(tiles:number)	`ChaseWay.tiles_from()`, nothing for -1 and -2; its mover is `_mover`
 1	tiles_straight_from	Events	from:place	tiles:number	`ChaseWay.tiles_straight_from()`, 0 for -2
+1	knows_the_way	-	-	-	no function: `tiles_from() != ChaseWay.NOT_KNOWN`, where the events ask it. The recorder writes that call as a question of `tiles_from`, with nothing for -1 and -2 alike, so the old walk has no answer to set beside this one
 1	way_from	Events	mover:mover from:place	list(place)	`ChaseWay.way_from()`; its mover is `_mover`
 1	toward	Events	mover:mover from:place her:place straight:place	place	`ChaseWay.toward()`; its mover is `_mover`, not `_sight`
 1	allows	Resistance TaskDone Events	rules:list(number) her:place drawing:rect mover:maybe(mover) in_sight:yes at:place	yes	`SpawnSiting.allows()`, a list of its one rule; `allows_every()`; `still_stands()`, whose rules are 3 0 4 6. The rules by their number in `SpawnSiting.Rule`. What none of the rules asked reads is written as 0, `mover` as nothing: `her` is read by 3 6 7 8, `drawing` by 3 5 6 8, `mover` by 2 7 8, `in_sight` by none. Where a `mover` is read and the caller names none, both write `Mover.on_foot()`, which is what the old `Ask` then holds
@@ -48,7 +49,7 @@ seam	function	asked in	asked with	answers	in the old game
 2	admit	Events Crowd	hut:hut who:who	yes	`WalkerDoorHold.admit()`
 2	leave	Events Crowd	hut:hut who:who	nothing	`WalkerDoorHold.release()`
 2	recycle_cars_on	CarsMakeWay	tiles:list(cell)	nothing	`Crowd.recycle_cars_on()`, called for each body as it is laid: the tiles of all calls in one part of the step in one list, noted as that part ends, and not where there is none
-2	hold_new_cars	CarFreeStart	on:maybe(list(rect))	nothing	`Crowd.hold_new_cars()`, with nothing. `hold_new_cars_in()` is the opening shot's, before the first step
+2	hold_new_cars	CarFreeStart	on:maybe(area:rect drive:number)	nothing	`Crowd.hold_new_cars()`, with nothing. `hold_new_cars_in()`, whose `HeldGround` `on` is, is the opening shot's, before the first step
 2	let_cars_in	CarFreeStart	nothing	nothing	`Crowd.let_cars_in()`
 2	wait_with_a_car_at	CarFreeStart	street:cell runs_up:yes junction:cell	nothing	`Crowd.wait_with_a_car_at()`: `a` of the street and whether it is not `horizontal`
 2	send_cars_by	CarFreeStart	another_follows:yes	nothing	`Crowd.send_cars_by()`
