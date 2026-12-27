@@ -382,3 +382,41 @@ fn the_mouths_of_a_court_the_way_stops_in_are_marked_where_it_walks_them() {
     assert!(walk.end_tiles.iter().all(|tile| in_a_mouth(*tile)));
     assert!(!walk.end_tiles.is_empty());
 }
+
+/// Both exits are walked to from her door over the ground of the two ways alone, and the same city gives the same ways
+/// again, a section begun again included.
+#[test]
+fn both_exits_are_walked_to_over_the_ways_alone_and_the_same_city_gives_them_again() {
+    let map = drawn(&PARKS).finish();
+    let first = route(&map);
+    let walk = first.walk();
+    let mut today = Today::new(&map);
+    today.recompute_calm(&map, &CityState::new());
+    let grid = ReachabilityGrid::build(
+        CityNow {
+            map: &map,
+            today: &today,
+        },
+        None,
+    );
+    let start = grid.node_at(map.grid().tile_at(walk.start));
+    let mut reached = OrderedSet::new();
+    reached.insert(start);
+    let mut open = vec![start];
+    while let Some(node) = open.pop() {
+        for edge in grid.neighbors(node) {
+            let next = edge.neighbor;
+            let cell = grid.cell_of(next);
+            let is_open = first.chains().iter().any(|chain| chain.cells.has(&cell));
+            if is_open && reached.insert(next) {
+                open.push(next);
+            }
+        }
+    }
+    for end in &walk.ends {
+        assert!(reached.has(&grid.node_at(map.grid().tile_at(*end))));
+    }
+    let again = route(&map);
+    assert_eq!(again.walk().streets, walk.streets);
+    assert_eq!(again.summary(3), first.summary(3));
+}
