@@ -176,6 +176,12 @@ fn a_man_gets_out_at_the_first_of_his_doors_that_is_open() {
     assert!(matches!(told[0], EventWord::LetsOutAs(_)));
     assert!(matches!(told[1], EventWord::LetOut(out) if out == man));
     assert!(street.events.told.iter().all(|(to, _)| *to == id));
+    // The word that he is out is lent the crowd and her picture, so that a man after a passer-by looks at one as he is put
+    // down.
+    let [(to, EventWord::LetOut(out), picture)] = &street.events.told_in_the_crowd[..] else {
+        panic!("one word with the crowd");
+    };
+    assert_eq!((*to, out, *picture), (id, man, street.view.picture));
 }
 
 // What a day begins and ends with.

@@ -8,9 +8,9 @@ use facts::{
     Today,
 };
 use ports::{
-    AroundHer, DaysPlans, FakeCity, FakeClock, FakeDawn, FakeEvents, FakeFronts, FakeLegs,
-    FakePlaces, FakePlans, FakeReach, FakeStreet, FakeWays, GroundAndPlans, HerNow, LocationId,
-    SeenGround, Told, WarningBoard,
+    AroundHer, DaysPlans, FakeCity, FakeClock, FakeCrowd, FakeDawn, FakeEvents, FakeFronts,
+    FakeLegs, FakePlaces, FakePlans, FakeReach, FakeStreet, FakeWays, GroundAndPlans, HerNow,
+    LocationId, SeenGround, Told, WarningBoard,
 };
 use rows::{EventCatalogue, EventDef, PictureSizes};
 use std::rc::Rc;
@@ -24,6 +24,7 @@ pub(super) struct Street {
     pub(super) fires: FireStreets,
     pub(super) run: RunState,
     pub(super) view: SeenGround,
+    pub(super) crowd: FakeCrowd,
     pub(super) ways: FakeWays,
     pub(super) dawn: FakeStreet,
     pub(super) legs: FakeLegs,
@@ -114,6 +115,7 @@ impl Street {
             routes,
             fires: FireStreets::default(),
             run: RunState::new(),
+            crowd: FakeCrowd::default(),
             view: SeenGround {
                 picture: Rect::at(her - Vec2::new(300.0, 200.0), Vec2::new(600.0, 400.0)),
                 margin: 0.0,
@@ -151,6 +153,7 @@ impl Street {
             fires: &self.fires,
             run: &mut self.run,
             view: &self.view,
+            passers_by: &self.crowd,
             ways: &self.ways,
             starts: &self.ways,
             ground: &self.dawn,

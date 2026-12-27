@@ -5,7 +5,7 @@
 
 use base::{Rect, Vec2, run_trace};
 use facts::EventId;
-use ports::{AroundHer, EventWord, Sight, Spawn, StartAsk, StartRule};
+use ports::{AroundHer, CrowdAtHand, EventWord, Sight, Spawn, StartAsk, StartRule};
 use rows::{DaySpec, EventDef};
 use std::rc::Rc;
 
@@ -50,9 +50,13 @@ fn let_out_of(id: EventId, man: &Rc<EventDef>, around: &mut AroundHer<'_>) {
             .events
             .spawn(&mut around.on, &Spawn::at(man, at, facing));
         let word = EventWord::LetOut(officer);
+        let crowd = CrowdAtHand {
+            passers_by: around.passers_by,
+            picture: around.view.picture(),
+        };
         around
             .events
-            .tell(&mut around.on, Some(around.her), id, word);
+            .tell_in_the_crowd(&mut around.on, Some(around.her), &crowd, id, word);
     }
     let mut who = if owed == 1 {
         format!("a {} gets out", man.noun_for(1))
