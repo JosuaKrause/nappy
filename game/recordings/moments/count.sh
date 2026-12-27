@@ -124,7 +124,7 @@ claims() {
     awk -F'\t' -v folder="$folder" '
         function wrong(says) { print "WRONG " says; bad++ }
         /^#/ || $0 == "" { next }
-        FNR == 1 { split("", at); for (i = 1; i <= NF; i++) at[$i] = i; next }
+        FILENAME != reading { reading = FILENAME; split("", at); for (i = 1; i <= NF; i++) at[$i] = i; next }
         FILENAME == ARGV[1] { step_of[$1] = $at["step"]; next }
         {
             walk = $at["walk"]; stands = $at["stands"]; step = $at["step"]
