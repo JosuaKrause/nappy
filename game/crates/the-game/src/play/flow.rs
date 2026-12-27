@@ -594,6 +594,6 @@ pub(super) fn go_on_dawning(
         }
         Dawning::Done(both) => Dawning::Done(both),
     };
-    keep_for_the_days_to_come(run, &told);
+    keep_for_the_days_to_come((run, trace), &city.map, &told);
     further
 }

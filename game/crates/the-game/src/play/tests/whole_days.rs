@@ -229,6 +229,43 @@ fn what_an_event_leaves_behind_is_kept_in_the_run() {
     assert_eq!(play.run.pelican().draws(), drawn + 1);
 }
 
+/// A fire burns a block down, and what it was is gone from the next morning on, if its arc waited for one. What is left
+/// behind by anything else changes no block.
+#[test]
+fn what_burns_changes_its_block_if_the_block_waited_for_a_fire() {
+    let mut play = play("day=13");
+    let plans = play.city().map.plans_by_block().clone();
+    let is_now = |play: &Play, block: Cell| {
+        let arcs = play.run.attempt_spend().block_arcs();
+        let next = arcs.next_purpose(&plans, block);
+        (arcs.purpose_of(&plans, block), next)
+    };
+    let [mut burnt, mut stayed] = [0; 2];
+    for (&block, plan) in plans.iter() {
+        let (before, next) = is_now(&play, block);
+        let waits_for_a_fire = plan
+            .steps_in_order()
+            .iter()
+            .any(|step| Some(step.becomes()) == next && step.needs() == base::BlockCause::Fire);
+        let map = &play.city().map;
+        let at = map.grid().rect_of(map.lot_rect(block)).center();
+        let mut leaves = |mark: &'static str| {
+            play.with_the_events(|_, among| among.told.push(Told::ScarLeft(mark, at)));
+            is_now(&play, block).0
+        };
+        assert_eq!(leaves("barricade"), before);
+        let after = leaves("burnt_shell");
+        if waits_for_a_fire {
+            assert_eq!(Some(after), next);
+            burnt += 1;
+        } else {
+            assert_eq!(after, before);
+            stayed += 1;
+        }
+    }
+    assert!(burnt > 0 && stayed > 0, "{burnt} {stayed}");
+}
+
 /// A second day of a run is the day it is in a fresh city: no event, no body and no owed thing of the first is left.
 #[test]
 fn a_second_day_starts_clean() {

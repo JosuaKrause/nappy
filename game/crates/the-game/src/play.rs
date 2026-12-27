@@ -7,12 +7,12 @@ use crate::stands_in::{Sent, StandsIn};
 use crate::{City, Counted, Day, Events, Made, People, words};
 use atlas_and_ground::GroundAsk;
 use base::screen::DESIGN_SIZE;
-use base::{Cell, DrawKind, Rect, RunTrace, Vec2, tuning};
+use base::{BlockCause, Cell, DrawKind, Rect, RunTrace, Vec2, tuning};
 use day_flow::{
     DayOver, LossFraming, LossView, Mode, Moment, OpeningShot, RunFlow, SceneNews, StepOut,
     TheLoss, finish_day, what_ended_the_day,
 };
-use facts::{CityNow, RunState};
+use facts::{CityMap, CityNow, RunState};
 use figures::ThoughtOverHer;
 use hints::HintWatch;
 use paint::{
@@ -505,7 +505,8 @@ impl Play {
             trace: &mut self.trace,
         };
         call(&mut self.events, &mut among);
-        keep_for_the_days_to_come(&mut self.run, &self.told[told_before..]);
+        let days = (&mut self.run, &mut self.trace);
+        keep_for_the_days_to_come(days, &self.city.map, &self.told[told_before..]);
     }
 
     fn stand_the_heaps_anew(&mut self) {
@@ -783,13 +784,28 @@ impl Play {
     }
 }
 
+/// The mark a fire leaves, whichever it was. No block waits for what a barricade leaves, which the old game named beside it.
+const BURNT: &str = "burnt_shell";
+
 /// Writes what the events left behind on the run, which the dawns to come are planned by: the marks on the city, the rows
 /// that come once in a run, and how many riders were drawn from the pelican's bag. Right behind the call that told it, since
-/// a day that is lost gives back what it spent.
-fn keep_for_the_days_to_come(run: &mut RunState, told: &[Told]) {
+/// a day that is lost gives back what it spent. **A fire may be what the block it burnt in waited for**: that street is
+/// ashes from the next morning on.
+fn keep_for_the_days_to_come(
+    (run, trace): (&mut RunState, &mut RunTrace),
+    map: &CityMap,
+    told: &[Told],
+) {
     for told in told {
         match told {
-            Told::ScarLeft(kind, place) => run.add_scar(kind, *place),
+            Told::ScarLeft(kind, place) => {
+                run.add_scar(kind, *place);
+                if *kind == BURNT {
+                    let (day, block) = (run.day(), map.block_at(*place));
+                    let arcs = run.attempt_spend_mut().block_arcs_mut();
+                    arcs.apply_cause(map.plans_by_block(), block, BlockCause::Fire, day, trace);
+                }
+            }
             Told::OneShotSpent(row) => run.attempt_spend_mut().consume_one_shot(row),
             Told::PelicanDrawn => run.pelican_mut().count_a_draw(),
             _ => {}
