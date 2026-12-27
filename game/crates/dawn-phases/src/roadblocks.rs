@@ -8,7 +8,7 @@ use base::floats::{maxf, minf};
 use base::{BlockerRole, Cell, CellRect, OrderedMap, OrderedSet, Random, Vec2, angles, run_trace};
 use facts::plan::placing::{is_on_the_main_road, mark_rings, tiles_touching};
 use facts::{Corridor, EventPlan, WorldMap};
-use ports::{BuildAsk, DayReach, LocationId, RoomOnTheStreet};
+use ports::{BuildAsk, DayPaths, LocationId, RoomOnTheStreet};
 use rows::event_rules::{EVENT_SPACING_ANY, clearance_around_her, role_for};
 use rows::{EventDef, PlacementView};
 use std::rc::Rc;
@@ -52,9 +52,12 @@ pub(crate) fn stand_the_roadblocks(given: &Given<'_>, made: &mut Made) {
         let drawn = draw(&pool, &placed, &mut draws);
         let plan = asked.offers.get(&drawn).cloned().flatten();
         let plan = plan.expect("the pool holds sections with an offer");
-        for tile in ground.covers(given, made, &plan) {
-            uncovered.erase(&tile);
-        }
+        let covered: OrderedSet<Cell> = ground.covers(given, &plan).into_iter().collect();
+        uncovered = uncovered
+            .iter()
+            .filter(|tile| !covered.has(tile))
+            .copied()
+            .collect();
         let at = plan.placed_at();
         placed.push(at);
         made.stand_at(plan, drawn);
@@ -157,7 +160,7 @@ impl Asked {
             if self.covers.get(&section).is_some_and(|tiles| !helps(tiles)) {
                 continue;
             }
-            let covers = ground.covers(given, made, &plan);
+            let covers = ground.covers(given, &plan);
             let is_one = helps(&covers);
             self.covers.insert(section, covers);
             if is_one {
@@ -186,8 +189,8 @@ struct Ground<'a> {
     rules: Box<dyn RoomOnTheStreet>,
     /// The row's own ground for its role.
     own: OrderedSet<Cell>,
-    /// What can be walked to among all that stands.
-    reach: Box<dyn DayReach>,
+    /// The ground all that stands shuts, and her paths over the rest.
+    paths: Box<dyn DayPaths>,
     she_starts_at: Vec2,
     widest: f64,
 }
@@ -202,9 +205,9 @@ impl<'a> Ground<'a> {
             corridor,
             rules: made.rules(given),
             own: offers.iter().map(|(tile, _)| *tile).collect(),
-            reach: given
+            paths: given
                 .makes_the_draw
-                .reach(given.city, &made.placed_and_standing()),
+                .paths(given.city, &made.placed_and_standing()),
             she_starts_at: given.she_starts_at(),
             widest: close_by(given),
         }
@@ -217,7 +220,7 @@ impl<'a> Ground<'a> {
     }
 
     fn route_tiles(&self, given: &Given<'_>) -> Vec<Cell> {
-        route_tiles(given, self.corridor, &*self.reach)
+        route_tiles(given, self.corridor, &*self.paths)
     }
 
     /// The roadblock a section would take: on its tile nearest the middle that is the row's own ground, clear of where she
@@ -261,17 +264,15 @@ impl<'a> Ground<'a> {
     }
 
     /// The tiles close by `plan`, were it to stand.
-    fn covers(&self, given: &Given<'_>, made: &Made, plan: &EventPlan) -> Vec<Cell> {
-        let mut down = made.placed_and_standing();
-        down.push(plan);
-        let mut reach = given.makes_the_draw.reach(given.city, &down);
-        close_by_one(given, &mut *reach, plan, self.widest)
+    fn covers(&self, given: &Given<'_>, plan: &EventPlan) -> Vec<Cell> {
+        let paths = self.paths.with_more(given.city, &[plan]);
+        close_by_one(given, &*paths, plan, self.widest)
     }
 
     /// Reads the ground again with all that stands by now.
     fn look_again(&mut self, given: &Given<'_>, made: &Made) {
         let down = made.placed_and_standing();
-        self.reach = given.makes_the_draw.reach(given.city, &down);
+        self.paths = given.makes_the_draw.paths(given.city, &down);
     }
 }
 
@@ -284,22 +285,22 @@ fn close_by(given: &Given<'_>) -> f64 {
 /// The tiles her paths reach from where she touches `plan`, without leaving the circle round it.
 fn close_by_one(
     given: &Given<'_>,
-    reach: &mut dyn DayReach,
+    paths: &dyn DayPaths,
     plan: &EventPlan,
     widest: f64,
 ) -> Vec<Cell> {
     let mut touched = tiles_touching(given.city.map, plan);
-    touched.retain(|tile| given.city.map.is_walkable(*tile) && !reach.is_shut(*tile));
-    let reached = reach.paths_within(given.city, &touched, plan.body_at(), widest);
+    touched.retain(|tile| given.city.map.is_walkable(*tile) && !paths.is_shut(*tile));
+    let reached = paths.paths_over(given.city, &touched, plan.body_at(), widest);
     reached.into_iter().map(|(tile, _)| tile).collect()
 }
 
 /// The walkable tiles a route runs along that nothing standing shuts, by row and then by column.
-fn route_tiles(given: &Given<'_>, corridor: &Corridor, reach: &dyn DayReach) -> Vec<Cell> {
+fn route_tiles(given: &Given<'_>, corridor: &Corridor, paths: &dyn DayPaths) -> Vec<Cell> {
     let map = given.city.map;
     let mut tiles = map.rect_tiles(CellRect::at(Cell::ZERO, map.size_in_tiles()));
     tiles.retain(|tile| {
-        corridor.carries_a_route(*tile) && given.city.is_walkable(*tile) && !reach.is_shut(*tile)
+        corridor.carries_a_route(*tile) && given.city.is_walkable(*tile) && !paths.is_shut(*tile)
     });
     tiles
 }
@@ -314,18 +315,18 @@ pub(crate) fn count_the_route_without_one(given: &Given<'_>, made: &mut Made) {
         return;
     }
     let down = made.placed_and_standing();
-    let mut reach = given.makes_the_draw.reach(given.city, &down);
+    let paths = given.makes_the_draw.paths(given.city, &down);
     let widest = close_by(given);
     let mut covered = OrderedSet::default();
     let is_one = |plan: &&&EventPlan| {
         plan.row().id() == row.id() && plan.is_placed() && !plan.is_door() && !plan.is_in_the_wall()
     };
     for plan in down.iter().filter(is_one) {
-        for tile in close_by_one(given, &mut *reach, plan, widest) {
+        for tile in close_by_one(given, &*paths, plan, widest) {
             covered.insert(tile);
         }
     }
-    let tiles = route_tiles(given, corridor, &*reach);
+    let tiles = route_tiles(given, corridor, &*paths);
     let left = tiles.iter().filter(|tile| !covered.has(tile)).count();
     let text = format!(
         "{left} of {} route tiles have no {} within {}px along her paths as the day stands",

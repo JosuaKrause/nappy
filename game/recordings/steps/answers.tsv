@@ -73,6 +73,7 @@ seam	function	asked in	asked with	answers	in the old game
 5	offer	-	-	-	dawn asks it, and the draw of a unit inside its own work (`MarbleDrawJob`), which shows in `record`
 5	go_on_with_offer	-	-	-	the same
 5	scale	-	-	-	the same
+5	ground	-	-	-	it hands out what the judge was made over; the draw asks it once as dawn makes it, and the old game hands the one `RowGround` to both itself
 5	holding	Events	tile:cell ground:number	maybe(location)	`DayLocations.holding()`; the ground by its number in `GameEnums.TileType`
 5	all	-	-	-	dawn's, before the first step
 5	open	-	-	-	the same
@@ -84,4 +85,5 @@ seam	function	asked in	asked with	answers	in the old game
 5	hold_for_the_wall	-	-	-	dawn's, before the first step: a body of the region wall holds its place (`_hold_the_walls_places()`), and the recorded dawns hold it
 5	take_for_her_walk	Events	at:location plan:row	nothing	`DayLocations.take_for_her_walk()`
 5	give_back	Events	at:location plan:row	nothing	`DayLocations.give_back()`
+5	standing_writes	-	-	-	a count of writes the draw ahead reads to know whether to read again (`DayLocations.standing_writes()`); what it changes shows in the draws
 6	may_take	Events	row:row leg:list(place)	yes	no function: `may_take.call(leg, row)` in `WayOn._down_the_road()` and `WayOn._on_foot()`. Noted where the day's rule is asked (`GoesOnBy::TheDaysRule`), since for one that may go any way the old game asks nobody

@@ -146,7 +146,7 @@ fn no_more_stand_once_every_route_tile_has_one_close_by() {
         2,
         "each of the two leaves tiles for the other"
     );
-    day.makes.fakes.reach.shut = shut;
+    day.makes.fakes.paths.shut = shut;
     assert_eq!(stood(&day).len(), 1);
 }
 

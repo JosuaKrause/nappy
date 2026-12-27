@@ -416,7 +416,7 @@ dawn-phases	DawnContext	RowGround	trait	ports::GroundForRows
 dawn-phases	DawnContext	UnitDraw	trait	ports::DawnsDraw ports::UnitId	
 dawn-phases	DawnDraw	UnitBags	trait	ports::ViewBag	
 dawn-phases	DawnMasts	DoorClearanceRule	moved	ports::StreetRule	
-dawn-phases	DawnRoadblockCount	DayReach	moved	ports::DayReach::would_reach ports::DayReach::shut	
+dawn-phases	DawnRoadblockCount	DayReach	moved	ports::MakesTheDraw::paths ports::DayPaths::paths_over	
 dawn-phases	DawnScripted	RowGround	trait	ports::GroundForRows	
 dawn-phases	DawnTutorial	DayLocations	trait	ports::PlaceBook	
 dawn-phases	DawnTutorial	RowGround	trait	ports::GroundForRows	
@@ -425,7 +425,7 @@ dawn-phases	EventScheduler	PlanBuilder	trait	ports::BuildsPlans
 dawn-phases	EventScheduler	WalkGround	moved	ports::StreetRule	
 dawn-phases	RoadblockPhase	DayLocations	trait	ports::PlaceBook	
 dawn-phases	RuleAsk	SteppedWork	trait	ports::RoomOnTheStreet::go_on_with_room ports::RoomLeft	
-dawn-phases	RuledRoadblockGround	DayReach	moved	ports::DayReach::would_reach ports::DayReach::shut	
+dawn-phases	RuledRoadblockGround	DayReach	moved	ports::MakesTheDraw::paths ports::DayPaths::with_more ports::DayPaths::paths_over	
 dawn-phases	RuledRoadblockGround	PlanBuilder	trait	ports::BuildsPlans	
 dawn-phases	RuledRoadblockGround	RowGround	trait	ports::GroundForRows	
 dawn-phases	RuledRoadblockGround	StreetInvalidation	trait	ports::RoomOnTheStreet	

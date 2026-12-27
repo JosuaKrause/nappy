@@ -12,9 +12,9 @@ use facts::{
     Today, TutorialRoute, WorldMap,
 };
 use ports::{
-    BuildAsk, BuildsPlans, DawnsDraw, DayReach, DrawAsk, FakeMakers, FakePlaces, GroundForRows,
-    JudgeAsk, LocationId, MakesBags, MakesTheDraw, MakesTheRules, PlaceBook, PlaceJudge, RoomLeft,
-    RoomOnTheStreet, RulesAsk, StreetRule, ViewBag,
+    BuildAsk, BuildsPlans, DawnsDraw, DayPaths, DayReach, DrawAsk, FakeMakers, FakePlaces,
+    GroundForRows, JudgeAsk, LocationId, MakesBags, MakesTheDraw, MakesTheRules, PlaceBook,
+    PlaceJudge, RoomLeft, RoomOnTheStreet, RulesAsk, StreetRule, ViewBag,
 };
 use rows::{DaySpec, EventCatalogue, EventDef, PlacementView};
 use std::cell::RefCell;
@@ -380,6 +380,9 @@ impl PlaceJudge for Judge {
     fn scale(&mut self, _: CityNow<'_>, _: &Rc<EventDef>, _: &Location) -> f64 {
         1.0
     }
+    fn ground(&self) -> Rc<dyn GroundForRows> {
+        unreachable!("only the draw asks it")
+    }
 }
 
 /// The fake book, its places told as well who holds them: the fake keeps that beside them.
@@ -422,6 +425,9 @@ impl PlaceBook for Book {
     }
     fn give_back(&mut self, id: LocationId, plan: PlanId) {
         self.0.give_back(id, plan);
+    }
+    fn standing_writes(&self) -> u64 {
+        self.0.standing_writes()
     }
 }
 
@@ -471,6 +477,9 @@ impl MakesTheDraw for Makers {
     }
     fn reach(&self, city: CityNow<'_>, placed: &[&EventPlan]) -> Box<dyn DayReach> {
         self.fakes.reach(city, placed)
+    }
+    fn paths(&self, city: CityNow<'_>, placed: &[&EventPlan]) -> Box<dyn DayPaths> {
+        self.fakes.paths(city, placed)
     }
 }
 

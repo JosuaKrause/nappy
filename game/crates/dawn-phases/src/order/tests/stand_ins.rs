@@ -10,7 +10,7 @@ use base::{
 use facts::plan::placing::blocked_by;
 use facts::{CityNow, Corridor, DayWalk, EventPlan, Location, LocationKind, PlanId, WorldMap};
 use ports::{
-    BuildAsk, BuildsPlans, DawnsDraw, DayReach, DrawAsk, FakeDawn, FakePlaces, FrontStop,
+    BuildAsk, BuildsPlans, DawnsDraw, DayPaths, DayReach, DrawAsk, FakeDawn, FakePlaces, FrontStop,
     GroundForRows, GroundWeights, JudgeAsk, LocationId, MakesBags, MakesTheDraw, MakesTheRules,
     PlaceBook, PlaceJudge, RoomLeft, RoomOnTheStreet, RulesAsk, StreetRule,
 };
@@ -522,7 +522,10 @@ impl MakesTheDraw for Answered {
         *self.0.judged_among.borrow_mut() = asked.placed.to_vec();
         Box::new(FakeDawn::default())
     }
-    fn reach(&self, city: CityNow<'_>, placed: &[&EventPlan]) -> Box<dyn DayReach> {
+    fn reach(&self, _: CityNow<'_>, _: &[&EventPlan]) -> Box<dyn DayReach> {
+        unreachable!("no phase makes a whole reach")
+    }
+    fn paths(&self, city: CityNow<'_>, placed: &[&EventPlan]) -> Box<dyn DayPaths> {
         let stand = placed.iter().filter(|plan| plan.obstructs());
         let bodies: Vec<EventPlan> = stand.clone().map(|plan| (*plan).clone()).collect();
         let mut shut = blocked_by(city, &bodies);
@@ -596,6 +599,9 @@ impl PlaceJudge for Answered {
     }
     fn scale(&mut self, _: CityNow<'_>, _: &Rc<EventDef>, _: &Location) -> f64 {
         1.0
+    }
+    fn ground(&self) -> Rc<dyn GroundForRows> {
+        unreachable!("only the draw asks it")
     }
 }
 
@@ -710,6 +716,9 @@ impl PlaceBook for Book {
     fn give_back(&mut self, _: LocationId, _: PlanId) {
         unreachable!("nobody walks at dawn")
     }
+    fn standing_writes(&self) -> u64 {
+        unreachable!("only the draw asks it")
+    }
 }
 
 /// What can be walked to past the bodies it is made with.
@@ -721,17 +730,27 @@ struct Reach {
     feet: Vec<([u32; 2], Cell)>,
 }
 
-impl DayReach for Reach {
+impl DayPaths for Reach {
     fn is_shut(&self, tile: Cell) -> bool {
         self.shut.has(&tile)
     }
-    fn paths_within(
-        &mut self,
-        _: CityNow<'_>,
-        _: &[Cell],
-        center: Vec2,
-        _: f64,
-    ) -> Vec<(Cell, f64)> {
+    fn with_more(&self, city: CityNow<'_>, more: &[&EventPlan]) -> Box<dyn DayPaths> {
+        let stand = more.iter().filter(|plan| plan.obstructs());
+        let bodies: Vec<EventPlan> = stand.clone().map(|plan| (*plan).clone()).collect();
+        let mut shut = self.shut.clone();
+        for tile in blocked_by(city, &bodies).iter() {
+            shut.insert(*tile);
+        }
+        let mut feet = self.feet.clone();
+        feet.extend(stand.map(|plan| (bits(plan.body_at()), city.world_to_tile(plan.placed_at()))));
+        Box::new(Reach {
+            answers: self.answers.clone(),
+            shut,
+            placed: self.placed + how_many_are_placed(more),
+            feet,
+        })
+    }
+    fn paths_over(&self, _: CityNow<'_>, _: &[Cell], center: Vec2, _: f64) -> Vec<(Cell, f64)> {
         let asked = &self.answers.0;
         let foot = self.feet.iter().find(|(at, _)| *at == bits(center));
         let foot = foot
@@ -748,42 +767,5 @@ impl DayReach for Reach {
             return Vec::new();
         };
         near.iter().map(|tile| (*tile, 0.0)).collect()
-    }
-    fn reaches(&self, _: Cell) -> bool {
-        unreachable!("no phase asks it")
-    }
-    fn shut(&self) -> &[Cell] {
-        unreachable!("no phase asks it")
-    }
-    fn way_from_home(&self, _: Cell) -> Vec<Cell> {
-        unreachable!("no phase asks it")
-    }
-    fn shut_more(&mut self, _: CityNow<'_>, _: &[&EventPlan]) {
-        unreachable!("no phase asks it")
-    }
-    fn keep_a_way_to(&mut self, _: Option<Cell>) {
-        unreachable!("no phase asks it")
-    }
-    fn way_kept(&self) -> Option<&[Cell]> {
-        unreachable!("no phase asks it")
-    }
-    fn work_ahead(&mut self, _: CityNow<'_>, _: &mut dyn FnMut() -> bool) -> bool {
-        unreachable!("no phase asks it")
-    }
-    fn times_shut_more(&self) -> u32 {
-        unreachable!("no phase asks it")
-    }
-    fn path_reaches_within(
-        &mut self,
-        _: CityNow<'_>,
-        _: &[Cell],
-        _: Vec2,
-        _: f64,
-        _: Cell,
-    ) -> bool {
-        unreachable!("no phase asks it")
-    }
-    fn would_reach(&self, _: CityNow<'_>, _: Cell, _: &[&EventPlan]) -> bool {
-        unreachable!("no phase asks it")
     }
 }
