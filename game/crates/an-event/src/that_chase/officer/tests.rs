@@ -1,1 +1,202 @@
-//! To come.
+use super::*;
+use crate::Event;
+use crate::that_chase::testing::*;
+use ports::{EventNow, LiveEvent, Told, VehicleNow};
+use rows::pursuit_spec::Start;
+use rows::{EventDef, FieldSpec, LethalSpec, PursuitSpec, WarningSpec};
+use std::rc::Rc;
+
+/// He comes at once at 100 px a second and stops her within 15 px, for 20 points.
+fn officer() -> Rc<EventDef> {
+    row_of(|d| {
+        d.warning = WarningSpec::lasting(0.0);
+        d.pursuit = Some(
+            PursuitSpec::at(100.0)
+                .starting_by(Start::ArrivesChasing)
+                .stopping_her_for(20.0),
+        );
+        d.field = FieldSpec::of(10.0, 15.0, 150.0);
+        d.departs_at = 60.0;
+    })
+}
+fn stops_her(event: &Event) -> bool {
+    event.now().phase == EventPhase::Stopped
+}
+/// The vehicle he and `with` got out of, right behind him.
+fn gets_out(street: &mut Street, event: &mut Event, with: &[EventId]) {
+    let vehicle = street
+        .others
+        .stand(EventNow::standing(&officer(), down(-30.0)));
+    let now = street.others.live.get_mut(vehicle).expect("it stands");
+    now.vehicle = Some(VehicleNow {
+        has_parked: true,
+        officers_owed: 0,
+        lets_out: None,
+        officers: std::iter::once(event.now().id)
+            .chain(with.iter().copied())
+            .collect(),
+        doors: Vec::new(),
+    });
+    street.tell(
+        event,
+        &EventWord::GotOutOf {
+            vehicle,
+            at: down(-30.0),
+        },
+    );
+}
+
+#[test]
+fn he_stops_her_within_his_reach_along_a_clear_line_and_never_inside_a_hut() {
+    let mut street = Street::new();
+    let near = || down(14.0 + 100.0 * STEP);
+    for (at, wall, held, stops) in [
+        (near(), false, false, true),
+        (near() + Vec2::new(0.0, 1.5), false, false, false),
+        (near(), true, false, false),
+        (near(), false, true, false),
+    ] {
+        street.put_her(at);
+        street.her.is_held_at_a_door = held;
+        street.ways.shut = Vec::new();
+        if wall {
+            // Her own tile alone: he sees no way to her from beside it.
+            street.ways.tile = 4.0;
+            let cell = |of: f64| base::floats::floori(of / 4.0) as i32;
+            street.ways.shut = vec![base::Cell::new(cell(at.x()), cell(at.y()))];
+        }
+        let mut event = made(&mut street, &officer());
+        street.step(&mut event, STEP);
+        assert_eq!(stops_her(&event), stops, "{at:?} {wall} {held}");
+        street.ways.tile = 32.0;
+    }
+    street.her.is_held_at_a_door = false;
+    street.ways.shut.clear();
+    street.put_her(near());
+    let harmless = row_of(|d| {
+        d.warning = WarningSpec::lasting(0.0);
+        d.pursuit = Some(PursuitSpec::at(100.0).starting_by(Start::ArrivesChasing));
+        d.lethal = LethalSpec::within(15.0);
+    });
+    let mut event = made(&mut street, &harmless);
+    street.step(&mut event, STEP);
+    assert!(!stops_her(&event), "his catch is no stop");
+}
+
+#[test]
+fn the_stop_lands_its_points_in_a_second_and_then_he_is_over() {
+    let mut street = Street::new();
+    street.put_her(down(15.0));
+    let mut event = made(&mut street, &officer());
+    street.step(&mut event, STEP);
+    assert!(stops_her(&event));
+    let gives = |street: &Street, event: &Event| {
+        ports::Gives::gives_at(event, &street.ground, event.now().place, 0.0)
+    };
+    assert_eq!(gives(&street, &event), 40.0, "twice the mean at once");
+    let mut landed = 0.0;
+    let at = event.now().place;
+    let mut steps = 0;
+    while stops_her(&event) {
+        landed += gives(&street, &event) * STEP;
+        street.step(&mut event, STEP);
+        steps += 1;
+        assert_eq!(event.now().place, at, "he stands with her");
+    }
+    assert!((59..=61).contains(&steps), "{steps}");
+    assert!((landed - 20.0).abs() < 0.5, "{landed}");
+    assert_eq!(event.now().phase, EventPhase::Leaving);
+    assert_eq!(gives(&street, &event), 0.0);
+    let caught = told(&street, |line| matches!(line, Told::PursuitCaught(_)));
+    assert_eq!(caught, 1);
+}
+
+#[test]
+fn the_others_of_his_vehicle_are_called_off_and_he_is_not() {
+    let mut street = Street::new();
+    street.put_her(down(40.0));
+    // The first number of the list is the event's own.
+    let itself = EventNow::standing(&officer(), here());
+    street.others.stand(itself);
+    let brother = street
+        .others
+        .stand(EventNow::standing(&officer(), down(300.0)));
+    let mut event = made(&mut street, &officer());
+    gets_out(&mut street, &mut event, &[brother]);
+    street.step(&mut event, 0.1);
+    assert!(street.to_others.is_empty());
+    street.step(&mut event, 0.5);
+    assert!(stops_her(&event));
+    assert!(
+        matches!(street.to_others[..], [(who, EventWord::Retire)] if who == brother),
+        "{:?}",
+        street.to_others
+    );
+}
+
+/// Walks him back by `px` in one go.
+fn walks_back(
+    street: &mut Street,
+    officer: &mut Officer,
+    core: &mut ports::FakeCore,
+    px: f64,
+) -> bool {
+    street.around(|around| officer.walk_back(core, around, px))
+}
+
+#[test]
+fn he_goes_back_by_the_way_he_came_and_is_gone_at_the_door() {
+    let mut street = Street::new();
+    street.put_her(here() + Vec2::new(400.0, 0.0));
+    let mut event = made(&mut street, &officer());
+    gets_out(&mut street, &mut event, &[]);
+    street.step(&mut event, 0.5);
+    street.put_her(event.now().place + Vec2::new(0.0, 400.0));
+    street.step(&mut event, 0.5);
+    let saved = event.save();
+    let state = saved.state_of("EventOfficer").expect("his trail");
+    let mut core = ports::FakeCore::of(&officer(), event.now().place);
+    let mut man = Officer::default();
+    street.around(|around| man.restore(state, &mut core, &mut around.on));
+    assert!(man.says(AbilityAsk::WalksBack));
+    let far = man.trail.windows(2).map(|leg| leg[0].distance_to(leg[1]));
+    assert!(far.clone().all(|leg| (10.0..12.0).contains(&leg)));
+    // The corner, not the straight line: fifty across, fifty down.
+    assert!(walks_back(&mut street, &mut man, &mut core, 50.0));
+    let corner = here() + Vec2::new(50.0, 0.0);
+    assert!(core.place.distance_to(corner) < 3.0, "{:?}", core.place);
+    assert!((core.travelled - 50.0).abs() < 0.1);
+    assert!(walks_back(&mut street, &mut man, &mut core, 40.0));
+    assert_eq!(core.heading, Vec2::LEFT);
+    assert!(!walks_back(&mut street, &mut man, &mut core, 40.0));
+    assert_eq!((core.place, core.phase), (here(), EventPhase::Gone));
+}
+
+#[test]
+fn where_nothing_goes_round_what_shut_his_way_he_gets_in_from_there() {
+    let mut street = Street::new();
+    let mut core = ports::FakeCore::of(&officer(), down(100.0));
+    let mut man = Officer {
+        trail: vec![here(), down(10.0)],
+        ..Officer::default()
+    };
+    wall_across(&mut street, 26..27);
+    assert!(!walks_back(&mut street, &mut man, &mut core, 200.0));
+    assert_eq!(core.phase, EventPhase::Gone);
+    assert!(core.place.y() >= 27.0 * 32.0);
+}
+
+#[test]
+fn a_stop_goes_on_where_it_was_after_he_was_out_of_the_world() {
+    let mut street = Street::new();
+    street.put_her(down(15.0));
+    let mut event = made(&mut street, &officer());
+    street.step(&mut event, 0.5);
+    let mut again = brought_back(&mut street, &event, &asked(&officer()));
+    assert_eq!(again.save(), event.save());
+    street.step(&mut again, 0.4);
+    assert!(again.now().is.stopping_her);
+    assert!(again.now().phase < EventPhase::Leaving);
+    street.step(&mut again, 0.2);
+    assert_eq!(again.now().phase, EventPhase::Leaving);
+}
