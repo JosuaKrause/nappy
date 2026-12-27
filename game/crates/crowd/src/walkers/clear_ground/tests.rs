@@ -149,7 +149,7 @@ fn a_body_put_down_or_taken_away_leaves_the_ground_as_a_whole_new_look_would() {
         shut.shut_to_walkers(&[sidewalk + Cell::RIGHT]);
         today.obstruct_body(owner, &[sidewalk], &shut);
     };
-    let steps: [&dyn Fn(&mut Today); 10] = [
+    let steps: [&dyn Fn(&mut Today); 11] = [
         &|today| today.obstruct_tiles(owners[0], &[lane, lane + Cell::DOWN], false),
         &|today| today.obstruct_tiles(owners[1], &[sidewalk, far], false),
         &|today| today.release_obstruction(owners[0]),
@@ -159,10 +159,10 @@ fn a_body_put_down_or_taken_away_leaves_the_ground_as_a_whole_new_look_would() {
         &|today| shuts_more(today, owners[1]),
         &|today| today.release_obstruction(owners[1]),
         &|today| shuts_more(today, owners[0]),
-        // The same with something far off in the same step, and one gone as another comes there.
+        // The first again with something far off in the same step, and one gone as another comes there.
+        &|today| today.obstruct_tiles(owners[0], &[sidewalk], false),
         &|today| {
             today.obstruct_tiles(BodyOwner::Garbage(2), &[far], false);
-            today.obstruct_tiles(owners[0], &[sidewalk], false);
             shuts_more(today, owners[1]);
         },
         &|today| {
