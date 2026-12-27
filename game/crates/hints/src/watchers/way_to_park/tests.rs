@@ -175,3 +175,11 @@ fn the_doorsteps_cloud_is_not_put_up_again_once_it_is_down() {
 fn its_standing_cloud_takes_the_arrow_of_each_new_step() {
     assert!(WayToPark::default().stands_again());
 }
+
+#[test]
+fn stepping_into_the_park_asks_nothing_though_it_is_in_view() {
+    let mut walk = Walking::new(false);
+    let park = walk.ground.lattice.block_rect(JUNCTION + Cell::new(0, -2));
+    let inside = walk.ground.at(park.center());
+    assert!(!walk.step(inside, 9.0));
+}

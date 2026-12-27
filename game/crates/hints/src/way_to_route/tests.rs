@@ -88,15 +88,38 @@ fn on_a_street_the_step_runs_along_it_though_another_way_round_is_as_short() {
 }
 
 #[test]
+fn on_a_street_up_the_screen_the_step_runs_along_it_too() {
+    let mut ground = laid();
+    let street = ground.lattice.street_rect(JUNCTION, false);
+    for lane in 0..street.size.x - 1 {
+        ground
+            .today
+            .seal_soft_tile(street.position + Cell::new(lane, 3));
+    }
+    let mut way = WayToRoute::default();
+    let tile = street.position + Cell::new(0, 5);
+    let (steps, step) = ask(&ground, &mut way, tile, Vec2::DOWN);
+    assert_eq!(
+        ask(&ground, &mut way, tile + Cell::RIGHT, Vec2::DOWN).0,
+        steps - 1,
+        "across is one nearer too"
+    );
+    assert_eq!(step, Cell::UP);
+}
+
+#[test]
 fn a_box_off_the_route_points_into_the_street_that_leads_back() {
     let ground = laid();
     let mut way = WayToRoute::default();
-    for tile in cells(ground.lattice.box_rect(JUNCTION + Cell::RIGHT)) {
-        let (steps, step) = ask(&ground, &mut way, tile, Vec2::ZERO);
-        assert!(
-            steps > 0 && step == Cell::LEFT,
-            "{tile:?}: {steps} {step:?}"
-        );
+    for (side, back) in [
+        (Cell::RIGHT, Cell::LEFT),
+        (Cell::LEFT, Cell::RIGHT),
+        (Cell::DOWN, Cell::UP),
+    ] {
+        for tile in cells(ground.lattice.box_rect(JUNCTION + side)) {
+            let (steps, step) = ask(&ground, &mut way, tile, Vec2::ZERO);
+            assert!(steps > 0 && step == back, "{tile:?}: {steps} {step:?}");
+        }
     }
 }
 

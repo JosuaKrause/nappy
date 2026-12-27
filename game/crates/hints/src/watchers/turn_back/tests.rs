@@ -66,6 +66,27 @@ fn walking_along_the_barrier_or_standing_still_presses_nothing() {
 }
 
 #[test]
+fn a_new_walk_forgets_the_street_she_came_by() {
+    for (new_walk, arrow) in [(false, Cell::LEFT), (true, Cell::ZERO)] {
+        let mut ground = Ground::new();
+        let across =
+            [(0, 0), (0, 1), (1, 0), (1, 1)].map(|(side, lane)| ground.tile(side, 0, lane));
+        ground.close(&across);
+        let came_by = ground.at(ground.tile(0, 0, 0) - Cell::new(10, 0));
+        let at =
+            ground.at(ground.tile(0, 0, 0)) - Vec2::new(16.5 + tuning::PLAYER_BODY_RADIUS, 0.0);
+        let mut watcher = TurnBack::default();
+        press(&mut ground, &mut watcher, came_by, Vec2::ZERO);
+        if new_walk {
+            ground.ask(|ask| watcher.begin_walk(ask));
+        }
+        assert!((0..30).any(|_| press(&mut ground, &mut watcher, at, Vec2::RIGHT)));
+        ground.ask(|ask| watcher.shown(ask));
+        assert_eq!(ground.ask(|ask| watcher.way(ask)), Way::back(arrow));
+    }
+}
+
+#[test]
 fn a_new_walk_and_a_break_in_the_press_count_it_afresh() {
     let (mut ground, mut watcher, at) = closed();
     for _ in 0..30 {
