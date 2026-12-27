@@ -30,7 +30,7 @@ struct World {
     fires: FireStreets,
     run: RunState,
     view: SeenGround,
-    crowd: FakeCrowd,
+    passers: FakeCrowd,
     ways: FakeWays,
     street: FakeStreet,
     legs: FakeLegs,
@@ -112,6 +112,7 @@ impl World {
                 margin: 0.0,
                 covered: None,
             },
+            passers: FakeCrowd::default(),
             ways: FakeWays::default(),
             street: FakeStreet::default(),
             legs: FakeLegs::default(),
@@ -147,7 +148,7 @@ impl World {
             fires: &self.fires,
             run: &mut self.run,
             view: &self.view,
-            passers_by: &self.crowd,
+            passers_by: &self.passers,
             ways: &self.ways,
             starts: &self.ways,
             ground: &self.street,
@@ -327,6 +328,9 @@ impl DawnsDraw for Endless {
     }
     fn work_towards(&mut self, _: UnitId, _: DrawnStreet<'_>, _: &mut dyn FnMut() -> bool) -> bool {
         unreachable!("not asked")
+    }
+    fn rows_worked_out(&self, _: UnitId) -> Vec<&facts::EventPlan> {
+        Vec::new()
     }
     fn read_one_again(&mut self, _: DrawnStreet<'_>) -> bool {
         unreachable!("not asked")

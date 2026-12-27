@@ -1,5 +1,5 @@
 use super::{MOST, count_the_route_without_one, draw, stand_the_roadblocks};
-use crate::hand::{Day, city, location, segment, tiles_of, walk_along};
+use crate::hand::{Day, PARK, city, lattice, location, segment, tiles_of, walk_along};
 use crate::{Given, Made};
 use base::{Cell, CellRect, Random, TileType, Vec2};
 use facts::{LocationKind, Segment, WorldMap};
@@ -56,7 +56,6 @@ fn middle_of(day: &Day, ground: CellRect) -> Cell {
 /// roadblock all of it.
 fn roadblock_day(map: facts::CityMap, grounds: &[(Segment, i32)]) -> Day {
     let mut day = Day::on(13, map);
-    day.roadblock = Some("roadblock");
     day.walk = walk_along(
         &day.map,
         &day.today,
@@ -119,7 +118,7 @@ fn one_stands_in_the_middle_of_the_road_of_each_section_that_brings_one_close() 
 #[test]
 fn a_day_without_the_roadblocks_row_has_none() {
     let mut day = roadblock_day(city(|_, _| {}), &two_sections());
-    day.roadblock = None;
+    day.spec = rows::DaySpec::for_day(12, base::tuning::day_length(12));
     let made = day.after(&PHASE);
     assert!(made.events().placements().is_empty() && made.notes().is_empty());
 }
@@ -156,7 +155,6 @@ fn none_stands_on_the_main_road() {
     let along_it = |main_road| {
         let map = city(|draft, _| draft.lay_main_road(main_road));
         let mut day = Day::on(13, map);
-        day.roadblock = Some("roadblock");
         day.walk = walk_along(&day.map, &day.today, &[upright[0].0], Vec2::ZERO);
         let ground = upright[0].0.tile_rect();
         let tiles = CellRect::at(ground.position, Cell::new(ground.size.x, 3));
@@ -194,19 +192,39 @@ fn it_moves_to_the_nearest_tile_that_has_room_all_round() {
 
 #[test]
 fn none_stands_within_reach_of_where_she_is_put_down() {
-    let mut day = roadblock_day(city(|_, _| {}), &two_sections()[..1]);
-    let found = stood(&day);
-    let clear = rows::event_rules::clearance_around_her(&day.row("roadblock"));
-    let beside = day.middle_of(found[0]) + Vec2::new(0.0, clear - 32.0);
-    day.spec = rows::DaySpec::for_section(2, 200.0, "", rows::day_spec::DEFAULT_ESCAPE_BAG);
-    day.walk = walk_along(&day.map, &day.today, &route(), beside);
-    let near = stood(&day);
-    let spot = day.middle_of(found[0]);
-    assert!(
-        near.iter()
-            .all(|tile| day.middle_of(*tile).distance_to(beside) > clear),
-        "{near:?} round {spot:?}"
+    let mut day = roadblock_day(city(|_, _| {}), &[]);
+    let her = day.map.stepping_out_position();
+    day.walk = walk_along(&day.map, &day.today, &[crate::hand::her_street()], her);
+    // A section round the step out of her door: its middle is where she is put down.
+    let ground = CellRect::at(
+        day.now().world_to_tile(her) - Cell::new(8, 1),
+        Cell::new(17, 3),
     );
+    day.book([location(
+        Some(crate::hand::her_street()),
+        LocationKind::Section,
+        PlacementView::RouteAdjacent,
+        ground,
+    )]);
+    day.offer(day.map.rect_tiles(ground));
+    let clear = rows::event_rules::clearance_around_her(&day.row("roadblock"));
+    let found = stood(&day);
+    assert!(!found.is_empty(), "a tile far enough takes it");
+    for tile in found {
+        assert!(day.middle_of(tile).distance_to(her) > clear, "{tile:?}");
+    }
+}
+
+/// A roadblock takes a tile only where the rules leave all the room there is: some of it is not enough.
+#[test]
+fn a_tile_with_only_some_room_is_passed_over() {
+    let mut day = roadblock_day(city(|_, _| {}), &two_sections()[..1]);
+    let [(street, along), _] = two_sections();
+    let middle = middle_of(&day, stretch(&street, along));
+    day.makes.little_room = vec![middle];
+    let found = stood(&day);
+    assert_eq!(found.len(), 1);
+    assert_ne!(found[0], middle);
 }
 
 #[test]
@@ -286,4 +304,115 @@ fn a_door_or_a_wall_of_the_row_counts_as_no_roadblock_on_the_route() {
     wall.stand_in_the_wall();
     day.standing = vec![wall];
     assert!(counted(&day) > with_one);
+}
+
+/// The roadblock is asked for the ground of the role it takes that day, and its room for that role: a wall's, once
+/// the run's heat has its guard hunt.
+#[test]
+fn a_roadblock_stands_on_the_ground_of_its_own_role() {
+    let mut day = roadblock_day(city(|_, _| {}), &two_sections());
+    day.heat = 8;
+    let role = rows::event_rules::role_for(&day.row("roadblock"), 13);
+    assert_eq!(role, base::BlockerRole::Wall);
+    let offers = day.makes.fakes.street.offers.clone();
+    day.makes.role_ground = vec![(role, offers)];
+    assert_eq!(stood(&day).len(), 2);
+    let heard = day.makes.heard.borrow();
+    assert!(heard.told.rooms.iter().all(|(asked, _)| *asked == role));
+}
+
+/// What stands for the day, the seals and the region wall, takes room from a roadblock as what was placed does, and
+/// shuts ground as the first paths are made.
+#[test]
+fn a_roadblock_keeps_its_room_from_what_stands_and_the_paths_are_made_with_it() {
+    let mut day = roadblock_day(city(|_, _| {}), &two_sections());
+    let [(street, along), _] = two_sections();
+    let middle = middle_of(&day, stretch(&street, along));
+    day.standing = vec![day.plan("busker", day.middle_of(middle))];
+    day.makes.apart = 200.0;
+    assert_eq!(stood(&day).len(), 1);
+    assert_eq!(day.makes.heard.borrow().told.paths_of.first(), Some(&1));
+}
+
+/// A section asked again stands on another tile, and what it then covers is asked anew: the first answer says nothing
+/// of it.
+#[test]
+fn what_a_section_covers_is_forgotten_with_its_offer() {
+    let beside = [(segment((1, 5), true), 4), (segment((1, 5), true), 7)];
+    let mut day = roadblock_day(city(|_, _| {}), &beside);
+    day.makes.apart = 100.0;
+    let [one, two] = beside.map(|(street, along)| middle_of(&day, stretch(&street, along)));
+    let body = |tile: Cell| day.plan("roadblock", day.middle_of(tile)).body_at();
+    // Round the first section's middle one tile of a route, and round the second's that one and another: once the
+    // second stands, what the first covered at its middle brings nothing, and what it covers beside it does.
+    day.makes.paths_round = vec![(body(one), vec![one]), (body(two), vec![one, two])];
+    for seed in 0..8 {
+        day.seed = seed;
+        assert_eq!(stood(&day).len(), 2, "seed {seed}");
+    }
+}
+
+/// A roadblock is close by within the widest circle a mark's task is looked for in.
+#[test]
+fn a_roadblock_is_close_by_within_the_widest_circle_of_a_mark() {
+    let day = roadblock_day(city(|_, _| {}), &two_sections());
+    stood(&day);
+    let widest = *facts::plan::placing::mark_rings(day.map.lattice())
+        .last()
+        .expect("a mark has rings");
+    let heard = day.makes.heard.borrow();
+    assert!(!heard.told.paths_over.is_empty());
+    assert!(heard.told.paths_over.iter().all(|asked| asked.2 == widest));
+}
+
+/// Her paths are asked from every tile within a tile and a half of the roadblock's disc, row by row and then column
+/// by column, and from no tile off the map.
+#[test]
+fn a_roadblocks_body_is_touched_from_every_tile_within_a_tile_and_a_half_of_it() {
+    let touched_at = |tile: Cell| {
+        let mut day = roadblock_day(city(|_, _| {}), &[]);
+        let ground = CellRect::at(tile, Cell::new(1, 1));
+        day.book([location(
+            Some(segment((0, 1), true)),
+            LocationKind::Section,
+            PlacementView::RouteAdjacent,
+            ground,
+        )]);
+        day.offer([tile]);
+        stood(&day);
+        let heard = day.makes.heard.borrow();
+        let (from, _, _) = heard.told.paths_over.first().expect("asked").clone();
+        from
+    };
+    let day = Day::new(13);
+    let middle = lattice().block_rect(PARK).position + Cell::new(5, 5);
+    let from = touched_at(middle);
+    let has = |x, y| from.contains(&(middle + Cell::new(x, y)));
+    // A disc of 104px and a tile and a half more: 152px, between tile centres 143px and 160px from it.
+    assert_eq!(day.row("roadblock").obstructs_within(), 104.0);
+    assert!(has(4, 0) && has(4, 2) && has(2, 4), "{from:?}");
+    assert!(!has(5, 0) && !has(4, 3), "{from:?}");
+    assert!(
+        from.windows(2)
+            .all(|two| (two[0].y, two[0].x) < (two[1].y, two[1].x))
+    );
+    let corner = touched_at(Cell::new(1, 1));
+    assert!(corner.contains(&Cell::ZERO));
+    assert!(corner.iter().all(|tile| tile.x >= 0 && tile.y >= 0));
+}
+
+/// Past the two fields lies the longer period of the streets, 624px on the game's lattice, so no section a rule could
+/// ask about is left out on either axis.
+#[test]
+fn the_sections_are_offered_again_two_fields_and_the_longer_period_out() {
+    let day = roadblock_day(city(|_, _| {}), &two_sections());
+    let row = day.row("roadblock");
+    let within = day.lend(|given| {
+        let made = Made::new(given);
+        let corridor = given.corridor().expect("routes");
+        super::Ground::new(given, &made, &row, corridor).reoffer_within(given)
+    });
+    let spacing = rows::event_rules::EVENT_SPACING_ANY;
+    let fields = 2.0 * row.field_reach().max(spacing);
+    assert!((within - fields - 624.0).abs() < 1e-9, "{within}");
 }

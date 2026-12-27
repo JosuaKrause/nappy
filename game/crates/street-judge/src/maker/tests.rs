@@ -4,8 +4,10 @@
 
 use crate::drawn::{Street, a_street, a_street_with, key};
 use base::{BlockPurpose, Cell, CellRect, TileType, Vec2};
-use facts::{BlockLayout, BlockPlan, CityDraft, EventPlan, WorldMap};
-use ports::RulesAsk;
+use facts::{
+    BlockLayout, BlockPlan, CityDraft, CityNow, ClosureKind, EventPlan, RoadClosure, WorldMap,
+};
+use ports::{MakesTheRules, RulesAsk};
 
 /// The tile `along` her route's street from the west corner of its upper front and `across` it; a number below nothing
 /// along is in the box before it.
@@ -94,4 +96,73 @@ fn a_day_puts_nothing_in_the_end_a_pacing_man_leaves_open() {
     let stall = street.plan("market_stall", on_the_route(&street, 9, 6));
     assert!(!refused(&street, &stall, &street.routes(), &[]));
     assert!(refused(&street, &stall, &street.routes(), &[&man]));
+}
+
+#[test]
+fn the_parks_rule_by_itself_is_the_one_about_a_parks_ground() {
+    const PARK: Cell = Cell::new(9, 9);
+    let street = a_street_with(|draft: &mut CityDraft| {
+        let rect = draft.so_far().map.lattice().block_rect(PARK);
+        let mut layout = BlockLayout::new();
+        layout.carve_open_ground(rect);
+        draft.plan_block(PARK, BlockPlan::of(BlockPurpose::Park));
+        draft.carve_block(PARK, layout);
+        draft.fill_rect(rect, TileType::Park);
+    });
+    let furniture = street.map.park_furniture(PARK).expect("its things");
+    let reach = street.row("food_cart").obstructs_within();
+    let rule = street.rules().park_ground(street.city());
+    let tiles = street.map.lattice().block_rect(PARK);
+    let against = tiles
+        .cells()
+        .find(|tile| !furniture.leaves_her_way(street.city().tile_to_world(*tile), reach))
+        .expect("a tile against a bench or a trunk");
+    let cart = street.plan("food_cart", against);
+    assert!(!rule.allows(street.city(), &cart, against, &[]));
+    let open = street.tile(crate::drawn::far_off(), 5, 0);
+    assert!(rule.allows(street.city(), &street.plan("food_cart", open), open, &[]));
+}
+
+#[test]
+fn the_rule_off_the_routes_by_itself_counts_the_routes_ground_and_the_home_street() {
+    let street = a_street();
+    let far = street.tile(crate::drawn::far_off(), 5, 0);
+    let walked = on_the_route(&street, 5, 0);
+    let home = CellRect::new(far.x, far.y, 1, 1);
+    let rule = street
+        .rules()
+        .off_the_routes(street.city(), Some(&street.corridor), home);
+    let lets = |tile: Cell| {
+        let cart = street.plan("food_cart", tile);
+        rule.allows(street.city(), &cart, tile, &[])
+    };
+    assert!(!lets(walked), "a body on a route's street");
+    assert!(!lets(far), "a body on the street she starts on");
+    assert!(lets(far + Cell::new(10, 0)));
+    let none = street.rules().off_the_routes(street.city(), None, home);
+    assert!(none.allows(
+        street.city(),
+        &street.plan("food_cart", walked),
+        walked,
+        &[]
+    ));
+    // Ground of the street that is closed today is nobody's way.
+    let mut shut = street.today.clone();
+    let of = street.map.street_network().by_key(crate::drawn::far_off());
+    let of = *of.expect("a street");
+    let closure = RoadClosure::of_a_street(ClosureKind::Crash, of);
+    shut.close_streets(&street.map, &[closure], &[]);
+    let city = CityNow {
+        map: &street.map,
+        today: &shut,
+    };
+    let mut tiles = of.tile_rect().cells();
+    let closed = tiles
+        .find(|tile| !city.is_open(*tile))
+        .expect("a closed tile");
+    let cart = street.plan("food_cart", closed);
+    let at_closed = CellRect::new(closed.x, closed.y, 1, 1);
+    let rules = street.rules();
+    let beside = rules.off_the_routes(city, Some(&street.corridor), at_closed);
+    assert!(beside.allows(city, &cart, closed, &[]));
 }

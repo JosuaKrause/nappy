@@ -11,6 +11,9 @@ use ports::{AroundHer, GoesOnBy, LegAsk, WhatStands, junction_boxes};
 use rows::EventDef;
 use std::rc::Rc;
 
+#[cfg(test)]
+mod tests;
+
 const TILE: f64 = tuning::TILE_SIZE as f64;
 /// How many tiles farther back a thing may set off where the arc of its corner does not fit from its place.
 const SETS_OFF_BACK: i64 = 2;

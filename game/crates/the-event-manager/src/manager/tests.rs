@@ -2,9 +2,15 @@
 //! who is put where a door lets her out.
 
 mod begun;
+mod counted;
+mod doored;
 mod dressed;
+mod kept;
+mod lost;
 mod pasted;
 mod shown;
+mod solids;
+mod stepped;
 mod summoned;
 
 use super::{AroundTheEvents, EventManager, StreamsBy};
@@ -23,11 +29,12 @@ use ports::{
 use rows::{EventCatalogue, EventDef, PictureSizes};
 use std::rc::Rc;
 
-/// She is where the last order put her.
-struct PutsHer(HerNow);
+/// She is where the last order put her, and what was ordered is written down.
+struct PutsHer<'a>(HerNow, &'a mut Vec<HerOrder>);
 
-impl TakesOrders for PutsHer {
+impl TakesOrders for PutsHer<'_> {
     fn carry_out(&mut self, orders: &[HerOrder]) -> HerNow {
+        self.1.extend_from_slice(orders);
         for order in orders {
             if let HerOrder::TeleportTo(at) = order {
                 self.0 = HerNow::standing(*at, self.0.facing);
@@ -87,6 +94,14 @@ struct Street {
     fronts: FakeFronts,
     draw: FakeDawn,
     camera: Option<CameraAt>,
+    /// Who else owns warnings, and the lines at the huts.
+    resistance: FakeSender,
+    huts: FakeCrowd,
+    sends_on_her_way: bool,
+    /// What a door had carried out on her at once.
+    carried: Vec<HerOrder>,
+    /// What a look at the clock costs, so that a step's time for work ahead runs out.
+    a_look_takes: i64,
 }
 
 impl Street {
@@ -151,6 +166,11 @@ impl Street {
             fronts: FakeFronts::default(),
             draw: FakeDawn::default(),
             camera: None,
+            resistance: FakeSender::default(),
+            huts: FakeCrowd::default(),
+            sends_on_her_way: true,
+            carried: Vec::new(),
+            a_look_takes: 0,
         }
     }
 
@@ -190,9 +210,10 @@ impl Street {
 
     fn step(&mut self, delta: f64) {
         let mut sender = std::mem::take(&mut self.sender);
-        let mut resistance = FakeSender::default();
+        let mut resistance = std::mem::take(&mut self.resistance);
         self.with(|manager, around| manager.step(delta, &mut sender, &mut resistance, around));
         self.sender = sender;
+        self.resistance = resistance;
     }
 
     fn with<R>(
@@ -200,10 +221,13 @@ impl Street {
         call: impl FnOnce(&mut EventManager, &mut AroundTheEvents<'_>) -> R,
     ) -> R {
         let (legs, past_her) = (FakeLegs::default(), FakePastHer::default());
-        let clock = FakeClock::default();
+        let clock = FakeClock {
+            a_look_takes: self.a_look_takes,
+            ..FakeClock::default()
+        };
         let (mut judge, mut book) = (FakePlaces::default(), FakePlaces::default());
         let mut reach = FakeReach::default();
-        let (mut crowd, mut huts) = (FakeCrowd::default(), FakeCrowd::default());
+        let mut crowd = FakeCrowd::default();
         let on_the_street = HerOnTheStreet {
             ground: self.her.ground,
             going: Vec2::ZERO,
@@ -211,10 +235,10 @@ impl Street {
             horn_seconds: 0.0,
         };
         let mut around = AroundTheEvents {
-            lets_her_out: &mut PutsHer(self.her.clone()),
+            lets_her_out: &mut PutsHer(self.her.clone(), &mut self.carried),
             her: &mut self.her,
             she_is_here: &self.she_is_here,
-            sends_on_her_way: &true,
+            sends_on_her_way: &self.sends_on_her_way,
             on_the_street: &on_the_street,
             baby: &BabyNow::awake(),
             rows: &self.rows,
@@ -249,7 +273,7 @@ impl Street {
             reach: &mut reach,
             fronts_do: &mut Vec::new(),
             passers_by: &mut crowd,
-            huts: &mut huts,
+            huts: &mut self.huts,
             orders: &mut self.orders,
             trace: &mut self.trace,
         };
@@ -258,6 +282,30 @@ impl Street {
 }
 
 const EAST: Vec2 = Vec2 { x: 1.0, y: 0.0 };
+
+/// A day's routes of which one runs through `tile`.
+fn routes_through(street: &Street, tile: base::Cell) -> RouteTree {
+    let map = &street.ground.map;
+    let city = CityNow {
+        map,
+        today: &street.ground.today,
+    };
+    let grid = Rc::new(ReachabilityGrid::build(city, None));
+    let corridor = Corridor::new(FoundCorridor::default(), grid.clone(), map);
+    let mut branches_of_node = OrderedMap::new();
+    branches_of_node.insert(grid.node_at(tile), Vec::new());
+    let grown = GrownRoutes {
+        branches: Vec::new(),
+        parents: OrderedMap::new(),
+        branches_of_node,
+        home_nodes: Vec::new(),
+        home_street: None,
+        streets: Vec::new(),
+        adopted: Vec::new(),
+        end_tiles: base::OrderedSet::new(),
+    };
+    RouteTree::grown(grown, grid, corridor, map)
+}
 
 #[test]
 fn a_plan_comes_near_her_and_keeps_what_it_was_in_the_middle_of_while_she_is_far() {
@@ -498,4 +546,56 @@ fn only_what_ends_the_day_raises_the_mark_over_her() {
         street.orders,
         [HerOrder::Warn(level, 0.35, AlertSource::Events)]
     );
+}
+
+/// The day's loss picks its line by the row, and the cause the log and the counts name is the pelican.
+#[test]
+fn a_loss_is_told_by_its_row_and_named_as_what_struck_her() {
+    let mut street = Street::new(dressed::a_pelican_that_strikes);
+    let id = street.spawn("dog_walker", Vec2::new(200.0, 48.0));
+    street.step(0.1);
+    assert!(
+        street
+            .told
+            .contains(&Told::HardFail("dog_walker".to_owned()))
+    );
+    assert_eq!(street.manager.struck_by(), Some((id, "pelican")));
+    assert_eq!(street.manager.behind_the_loss("pelican"), Some(id));
+}
+
+/// The man after a passer-by looks at them as he is put down only where the word comes with the crowd.
+#[test]
+fn a_man_let_out_is_told_with_the_crowd_lent_where_the_word_is_said_in_it() {
+    let mut street = Street::new(dressed::nothing);
+    for in_the_crowd in [false, true] {
+        let vehicle = street.spawn("abduction", Vec2::new(200.0, 48.0));
+        let man = street.spawn("dog_walker", Vec2::new(300.0, 48.0));
+        let word = EventWord::LetOut(man);
+        if in_the_crowd {
+            street.with(|manager, around| {
+                let nobody = FakeCrowd::default();
+                let crowd = ports::CrowdAtHand {
+                    passers_by: &nobody,
+                    picture: Rect::default(),
+                };
+                let living = manager.living_mut();
+                living.tell_in_the_crowd(&mut around.on(), None, &crowd, vehicle, word);
+            });
+        } else {
+            street.tell(vehicle, word);
+        }
+        let now = street.manager.living().now(man).expect("it lives");
+        assert_eq!(now.is.after_a_passer_by, in_the_crowd);
+    }
+}
+
+#[test]
+fn one_a_recipe_holds_by_hand_takes_no_step_of_its_own() {
+    let mut street = Street::new(dressed::nothing);
+    let held = street.spawn("dog_walker", Vec2::new(200.0, 48.0));
+    let free = street.spawn("dog_walker", Vec2::new(300.0, 48.0));
+    street.tell(held, EventWord::HoldByHand);
+    street.step(0.5);
+    let age = |id| street.manager.living().now(id).expect("it lives").age;
+    assert_eq!((age(held), age(free)), (0.0, 0.5));
 }

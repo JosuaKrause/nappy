@@ -2,7 +2,7 @@ use super::stand_the_scripted_rows;
 use crate::hand::{Day, location};
 use crate::{Given, Made};
 use base::{Cell, CellRect, EventKind, TileType};
-use facts::LocationKind;
+use facts::{LocationKind, WorldMap};
 use rows::PlacementView;
 use rows::event_def::SpawnMode;
 
@@ -141,4 +141,52 @@ fn a_place_the_ground_offers_the_row_nowhere_on_is_never_drawn_even_when_the_res
             .find(|plan| plan.is_placed());
         assert_eq!(placed.expect("placed").placed_at(), day.middle_of(WEST));
     }
+}
+
+/// A place draws a row only for the offered tiles its own kind of ground takes: a section takes its carriageway, so
+/// one that lies over a sidewalk tile weighs nothing.
+#[test]
+fn a_place_weighs_only_the_offered_tiles_it_takes() {
+    let mut day = two_places();
+    day.book(
+        [
+            (WEST, LocationKind::Section),
+            (EAST, LocationKind::Junction),
+        ]
+        .map(|(tile, kind)| {
+            location(
+                None,
+                kind,
+                PlacementView::OnTheRoute,
+                CellRect::at(tile, Cell::new(1, 1)),
+            )
+        }),
+    );
+    for seed in 0..16 {
+        day.seed = seed;
+        let made = day.after(&PHASE);
+        let plans = made.events().placements().iter();
+        let stood: Vec<Cell> = plans
+            .filter(|plan| plan.is_placed())
+            .map(|plan| day.now().world_to_tile(plan.placed_at()))
+            .collect();
+        assert!(!stood.contains(&WEST), "seed {seed}: {stood:?}");
+    }
+}
+
+/// The judge is told what was placed before, so that a row keeps its room from it.
+#[test]
+fn a_scripted_row_is_judged_among_what_was_placed_before_it() {
+    let mut day = two_places();
+    day.scars = vec![facts::Scar {
+        id: "busker".to_owned(),
+        position: day.middle_of(Cell::new(100, 16)),
+        since_day: 0,
+    }];
+    day.after(&[crate::scars::stand_the_scars, stand_the_scripted_rows]);
+    let heard = day.makes.heard.borrow();
+    assert_eq!(
+        heard.told.offered_among.first(),
+        Some(&vec!["busker".to_owned()])
+    );
 }

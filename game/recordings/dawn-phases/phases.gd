@@ -17,6 +17,8 @@ extends "res://game/recordings/dawn/played_run.gd"
 ## - `park`: the tiles of a park for a row, each with the first of the lists that has it, `-` for none;
 ## - `unbuilt`: a tile a roadblock cannot be built on; `room`: one that was built there, among so many, whether it has room
 ##   and the role it takes; `covers`: the tiles her paths reach near one; `note`: a line of the dawn's account.
+## - `recipe`, after the last phase: a row a scene names on a tile, whether the row's ground has the tile, whether the
+##   ground of its role has it, whether it is a front short of road, what the old game answered and the role it gave.
 
 const Listening := preload("listening.gd")
 
@@ -187,6 +189,53 @@ func _build(context: DawnContext) -> void:
 		phases[name].run(context)
 		_end_of_phase()
 	_phase = ""
+	_recipes(context)
+
+
+## The rows a scene recipe is asked to stand, a wall's and a friction's among them.
+const RECIPE_ROWS := ["charging_dog", "leaf_blower", "market_stall", "military_convoy"]
+## How many tiles of a route, and how many of all the row's ground, one row is asked on.
+const RECIPE_TILES := 6
+
+
+## Asks a scene's row where it names a tile, once the dawn is done: on tiles of its ground that a route runs along, which a
+## wall's role refuses, and on others. Each line says what our stand-ins answer and what the old game answered.
+func _recipes(context: DawnContext) -> void:
+	var day := context.day()
+	var map := context.map()
+	var ground := context.ground()
+	var calm := context.calm()
+	var standing := context.events().standing()
+	var corridor := context.corridor()
+	for id: String in RECIPE_ROWS:
+		var def := context.rows().by_id(id)
+		var on_day := def.for_day(day)
+		var all := ground.tiles_for(on_day)
+		var routes: Array[Vector2i] = []
+		for tile: Vector2i in all:
+			if corridor != null and corridor.carries_a_route(tile):
+				routes.append(tile)
+		var tiles: Array[Vector2i] = []
+		# A row the day does not place on the map is refused before any tile is looked at: one asking holds that.
+		if not def.available_on(day) or def.spawn_mode_on(day) != EventDef.SpawnMode.MAP:
+			routes = [] as Array[Vector2i]
+			all = all.slice(0, 1)
+		for list: Array[Vector2i] in [routes, all]:
+			var step := maxi(1, int(list.size() / float(RECIPE_TILES)))
+			for at in range(0, list.size(), step):
+				if not list[at] in tiles:
+					tiles.append(list[at])
+		for tile in tiles:
+			var why: Array[String] = []
+			var already: Array[EventPlan] = []
+			var plan := EventScheduler.recipe_placement(def, day, map, context.builder(), map.tile_to_world(tile), 1, already,
+					corridor, ground, context.doors(), calm, standing, context.locations(), why,
+					not context.spec().seals_off_the_main_road())
+			var role := EventScheduler.role_for(on_day, day)
+			_line("[\"recipe\",%s,%s,%s,%s,%s,%s,%d]" % [_lines._text(id), _lines._cell(tile),
+					_lines._yes(ground.offers_for(on_day).has(tile)), _lines._yes(ground.offers_for_role_at(on_day, role, tile)),
+					_lines._yes(tile in ground.fronts_short_of_road(on_day)),
+					_lines._text("stands" if plan else "; ".join(why)), -1 if plan == null else int(plan.role())])
 
 
 func _holder(location: Location) -> String:

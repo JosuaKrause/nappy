@@ -62,7 +62,7 @@ pub struct EventManager {
     summons: Summons,
     doors: Doors,
     shot: ShotEvents,
-    /// Who ended the day, and what that one is called in the log.
+    /// Who ended the day, and the name the day's loss gives that one.
     struck_by: Option<(EventId, String)>,
 }
 
@@ -102,8 +102,8 @@ impl EventManager {
         (&mut self.living, &mut self.warnings)
     }
 
-    /// Who ended the day, while it stands in the world, and what it is called in the log; `None` for a day no event's reach
-    /// ended.
+    /// Who ended the day, and the name the day's loss gives that one ([`ports::EventNow::loss_name`]); `None` for a day no
+    /// event's reach ended. The name is kept for the day, since the one it names may be gone when the loss is written.
     pub fn struck_by(&self) -> Option<(EventId, &str)> {
         self.struck_by
             .as_ref()
@@ -267,14 +267,17 @@ impl EventManager {
             return;
         };
         let now = self.living.now(id).expect("it was just asked").clone();
-        self.struck_by = Some((id, now.logged_name.clone()));
+        self.struck_by = Some((id, now.loss_name));
         sender.caught_by(id, &mut self.around_her(around));
         self.living.charge_ends(id, ChargeEnd::Caught, around.told);
         // Ahead of the loss itself, which ends the day and sends its own word.
         if now.is.drawn_as_the_pelican {
             around.told.push(Told::PelicanStruckHer(id, now.row.id()));
         }
-        around.told.push(Told::HardFail(now.loss_name));
+        // The row's own word, which picks the line the lost day shows: a pelican's is the cyclist's.
+        around
+            .told
+            .push(Told::HardFail(now.row.loss_named_as().to_owned()));
     }
 
     /// The live event behind a lost day of this `cause`, its name in the log with hyphens: who struck her, or, on a day the

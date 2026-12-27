@@ -106,10 +106,12 @@ pub fn recipe_placement(
     let Some(place) = place else {
         return Err(format!("no location holds tile {named}"));
     };
+    // The ground of the role the row takes today: a wall's is never a tile a route runs along.
+    let role = role_for(&row, day);
     let is_offered = place.takes(city.tile_at(tile))
         && asked
             .ground
-            .offers_for(&row, None)
+            .offers_for_role(&row, role)
             .iter()
             .any(|(offered, _)| *offered == tile);
     if !is_offered && !asked.ground.fronts_short_of_road(&row).contains(&tile) {
@@ -128,7 +130,6 @@ pub fn recipe_placement(
     let Some(mut plan) = built else {
         return Err(format!("{id} cannot be built on tile {named}"));
     };
-    let role = role_for(&row, day);
     let among: Vec<&EventPlan> = asked.already.iter().chain(asked.standing).collect();
     if rules.room(city, &plan, role, tile, &among).room == f64::NEG_INFINITY {
         return Err(format!("the day's rules refuse {id} on tile {named}"));

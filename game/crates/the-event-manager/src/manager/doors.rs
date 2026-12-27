@@ -151,12 +151,14 @@ impl Doors {
     /// The hut that warns her has its guard's hand up, every other one's is down.
     fn raise_the_hands(&self, living: &mut Living, around: &mut AroundTheEvents<'_>) {
         let warns = self.crossing.map(|crossing| crossing.hut);
-        let huts: Vec<(EventId, bool)> = living
-            .door_parts()
-            .filter(|(_, guard)| guard.detains_again)
-            .map(|(now, guard)| (now.id, guard.is_warning))
-            .collect();
-        for (hut, is_warning) in huts {
+        // By line of the list, which a hand going up or down does not change.
+        for line in 0..LiveEvents::ids(living).len() {
+            let hut = LiveEvents::ids(living)[line];
+            let guard = living.now(hut).and_then(|now| now.guard);
+            let Some(is_warning) = guard.and_then(|g| g.detains_again.then_some(g.is_warning))
+            else {
+                continue;
+            };
             let raise = warns == Some(hut);
             if raise && !is_warning {
                 around.told.push(Told::PursuitWarned(self.guard.id()));
@@ -322,8 +324,8 @@ impl Doors {
             self.guard_after_her = Some(living.spawn(&mut on, &guard));
         }
         tell_crossed(through, around.told);
-        for held in self.held.clone() {
-            tell_crossed(held, around.told);
+        for held in &self.held {
+            tell_crossed(*held, around.told);
         }
         self.call_off();
         false

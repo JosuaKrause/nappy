@@ -267,3 +267,33 @@ fn three_route_streets_stay_joined_through_their_box_and_none_is_cut_from_it() {
     let two_streets = a_street_crossing(&[(key(4, 3), 0)]);
     assert!(kept_now(&two_streets, &on_the_corner, &[]));
 }
+
+#[test]
+fn the_sidewalk_she_does_not_walk_ends_where_the_walked_one_does() {
+    // The route leaves the upper sidewalk six tiles from the west box.
+    let street = a_street_routed(
+        None,
+        |_| {},
+        |map| {
+            let run = map.street_network().by_key(key(3, 3)).expect("a street");
+            let from = run.tile_rect().position;
+            vec![(CellRect::new(from.x + 6, from.y, 6, 2), false)]
+        },
+    );
+    let width = street.map.lattice().across().width() as i32;
+    let between = |along: i32, across: i32| {
+        let tile = street.tile(key(3, 3), along, across);
+        let at = street.city().tile_to_world(tile) + Vec2::new(0.0, 16.0);
+        quiet(&street, at, 24.0, &[])
+    };
+    // A man on a beat opens the other sidewalk to her line, and her own is shut.
+    let at = |along: i32| {
+        let tile = street.tile(key(3, 3), along, 1);
+        street.city().tile_to_world(tile)
+    };
+    let pacer = quiet(&street, at(3), 40.0, &[at(3), at(4)]);
+    let shut = street.plan("skip", street.tile(key(3, 3), 2, 0));
+    let among = [&pacer, &shut];
+    assert!(!kept_now(&street, &between(3, width - 2), &among));
+    assert!(kept_now(&street, &between(9, width - 2), &among));
+}

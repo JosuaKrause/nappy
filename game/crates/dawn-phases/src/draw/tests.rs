@@ -14,8 +14,7 @@ fn escape() -> DaySpec {
 
 #[test]
 fn the_units_draw_the_days_rows_that_come_again_and_again_but_not_the_roadblocks() {
-    let mut day = Day::new(13);
-    day.roadblock = Some("roadblock");
+    let day = Day::new(13);
     day.after(&PHASE);
     let heard = day.makes.heard.borrow();
     let (rows, _) = heard.drawn.clone().expect("a draw was made");

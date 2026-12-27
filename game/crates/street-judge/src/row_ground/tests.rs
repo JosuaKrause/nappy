@@ -381,3 +381,63 @@ fn what_is_met_on_the_way_is_likelier_on_the_routes_street() {
     assert!(times(BlockerRole::Friction, on) > times(BlockerRole::Friction, off));
     assert_eq!(times(BlockerRole::None, on), times(BlockerRole::None, off));
 }
+
+#[test]
+fn a_ground_answers_with_the_masts_and_the_poster_walls_it_was_handed() {
+    let street = a_street();
+    let bare = ground(&street);
+    assert!(bare.mast_sites().is_empty() && bare.posters_go_up_at().is_empty());
+    let mast = street.row("loudspeaker");
+    let foot = street.city().tile_to_world(street.tile(far_off(), 5, 0));
+    let masts = [("north".to_string(), foot)];
+    let walls = [street.tile(far_off(), 7, 0)];
+    let rules = street
+        .rules()
+        .with_masts(&mast, &masts)
+        .with_poster_walls(&walls);
+    let handed = rules.ground(street.city(), None, false);
+    assert_eq!(handed.mast_sites(), masts);
+    assert_eq!(handed.posters_go_up_at(), walls);
+}
+
+#[test]
+fn another_mast_may_stand_on_a_sidewalk_the_mast_rule_allows() {
+    let street = a_street_with(|draft| {
+        let map = draft.so_far().map;
+        let run = map.street_network().by_key(far_off()).expect("a street");
+        let tile = run.tile_rect().position + Cell::new(9, 0);
+        let at = map.grid().middle_of(tile);
+        let lamp = rows::fixture::Fixture::in_a_crossing(
+            rows::fixture::Kind::StreetLamp,
+            at,
+            tile,
+            Cell::LEFT,
+        );
+        let grid = map.grid().clone();
+        draft.lay_fixtures(facts::map::fixtures::CityFixtures::new(&[lamp], &grid));
+    });
+    let width = street.map.lattice().across().width() as i32;
+    let at = |along, across| {
+        let tile = street.tile(far_off(), along, across);
+        street.city().tile_to_world(tile)
+    };
+    let mast = street.row("loudspeaker");
+    let handed = street
+        .rules()
+        .with_masts(&mast, &[])
+        .ground(street.city(), None, false);
+    assert!(handed.may_hold_a_mast(street.city(), at(5, 0)));
+    assert!(
+        !handed.may_hold_a_mast(street.city(), at(5, width / 2)),
+        "on the road"
+    );
+    assert!(
+        !handed.may_hold_a_mast(street.city(), at(9, 0)),
+        "over a lamp's foot"
+    );
+    let bare = ground(&street);
+    assert!(
+        !bare.may_hold_a_mast(street.city(), at(5, 0)),
+        "a day with no masts"
+    );
+}

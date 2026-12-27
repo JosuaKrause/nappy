@@ -50,7 +50,17 @@ fn each_park_she_has_not_used_has_one_group_and_a_used_one_none() {
 
 #[test]
 fn a_park_she_used_moves_no_other_parks_group() {
-    let mut day = Day::new(5);
+    // One park more, ahead of the others in the city's order: every park draws once, used or not.
+    let first = Cell::new(1, 1);
+    let map = city(|draft, lattice| {
+        let lot = lattice.block_rect(first);
+        draft.plan_block(first, facts::BlockPlan::of(base::BlockPurpose::Park));
+        let mut layout = BlockLayout::new();
+        layout.carve_open_ground(lot);
+        draft.carve_block(first, layout);
+        draft.fill_rect(lot, TileType::Park);
+    });
+    let mut day = Day::on(5, map);
     let places = |day: &Day| {
         let made = day.after(&PHASE);
         let groups = of(&made, AmbientSource::ParkLawn);
@@ -59,14 +69,18 @@ fn a_park_she_used_moves_no_other_parks_group() {
             .map(|plan| plan.placed_at())
             .collect::<Vec<_>>()
     };
-    let all = places(&day);
-    day.used = vec![PARK];
-    let left = places(&day);
-    assert_eq!(left.len(), 2);
-    assert!(
-        left.iter().all(|at| all.contains(at)),
-        "{left:?} of {all:?}"
-    );
+    for seed in 0..8 {
+        day.seed = seed;
+        day.used = Vec::new();
+        let all = places(&day);
+        day.used = vec![first];
+        let left = places(&day);
+        assert_eq!(left.len(), all.len() - 1);
+        assert!(
+            left.iter().all(|at| all.contains(at)),
+            "seed {seed}: {left:?} of {all:?}"
+        );
+    }
 }
 
 #[test]

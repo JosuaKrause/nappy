@@ -29,7 +29,7 @@ mod tutorial;
 mod view_bag;
 mod way_confirmation;
 
-pub use given::Given;
+pub use given::{Given, Standing};
 pub use made::{Made, Note, PartsOfADay};
 pub use mast_sites::mast_sites_of;
 pub use masts::SILENCED_MAST;

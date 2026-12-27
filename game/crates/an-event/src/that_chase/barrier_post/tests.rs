@@ -1,6 +1,7 @@
 use super::*;
 use crate::Event;
 use crate::that_chase::testing::*;
+use crate::the_event::testing::does;
 use ports::{EventWord, LiveEvent};
 use rows::{FieldSpec, LethalSpec, LookSpec, NoticeSpec, PursuitSpec};
 use std::rc::Rc;
@@ -273,4 +274,35 @@ fn on_a_barrier_that_runs_up_the_screen_the_guard_on_her_side_is_left_or_right()
         assert_eq!((post.chaser_side, core.place), (side, stands));
         assert!((core.place.x() - here().x()) * away > 0.0);
     }
+}
+
+#[test]
+fn left_as_the_barrier_alone_it_does_not_slide_back_from_where_its_guard_ended() {
+    let mut street = Street::new();
+    street.put_her(down(120.0));
+    let mut turns = 0;
+    let the_rest = does(move |core, around| {
+        turns += 1;
+        match turns {
+            1 => {
+                core.begin(Begin::TheGuardsChase, &mut around.on);
+            }
+            // He has walked well away.
+            2 => core.arrive_at(down(300.0)),
+            3 => {
+                core.begin(Begin::StandingAsTheBarrier, &mut around.on);
+            }
+            _ => {}
+        }
+    });
+    let post: Box<dyn Ability> = Box::new(BarrierPost::default());
+    let mut event = street.with(&roadblock(), vec![post, the_rest]);
+    street.step(&mut event, STEP);
+    street.step(&mut event, STEP);
+    assert_eq!(event.now().place, down(300.0));
+    street.step(&mut event, STEP);
+    assert_eq!(
+        (event.now().place, event.seen().place_before),
+        (here(), here())
+    );
 }

@@ -11,6 +11,7 @@ use facts::{PrecinctSpan, WorldMap};
 use std::collections::BTreeMap;
 
 mod first_walk;
+mod met;
 mod refusals;
 
 /// The streets a plain walk runs: the one before her door and two more.
@@ -253,6 +254,7 @@ fn the_last_night_shuts_every_street_off_her_walk_and_every_alley_with_what_no_c
         "collapsed_frontage",
         "impact_crater",
     ];
+    let mut seen = OrderedSet::new();
     for seed in 0..4 {
         let sealed = planned_on(&city, &the_escape(), false, seed, &Case::default(), None);
         let streets = by_street(&city, &sealed.bodies);
@@ -271,12 +273,20 @@ fn the_last_night_shuts_every_street_off_her_walk_and_every_alley_with_what_no_c
         for bodies in streets.values() {
             for body in bodies {
                 assert!(ruins.contains(&body.row_id().as_str()), "{}", body.row_id());
+                seen.insert(body.row_id().to_string());
             }
         }
         for &lot in &alleys {
-            assert_eq!(bodies_in(&city, &sealed.bodies, lot).len(), 2, "{lot:?}");
+            let mouths = bodies_in(&city, &sealed.bodies, lot);
+            assert_eq!(mouths.len(), 2, "{lot:?}");
+            let width = city.now().tile_rect_to_world(lot).size.x();
+            for body in mouths {
+                let wide = body.body_ground().bounds(0.0).size.x();
+                assert!(wide <= width, "{} is {wide} in {width}", body.row_id());
+            }
         }
     }
+    assert_eq!(seen.len(), ruins.len(), "every ruin is met: {seen:?}");
 }
 
 /// The bodies that stand in `lot`.

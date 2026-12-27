@@ -136,6 +136,7 @@ fn recipe_on(
         ..FakePlaces::default()
     };
     let row = day.row("busker");
+    let ground = day.makes.ground_for_rows();
     let asked = RecipeRow {
         row: &row,
         day: number,
@@ -143,7 +144,7 @@ fn recipe_on(
         seed: 3,
         already,
         standing: &[],
-        ground: &day.makes.fakes.street,
+        ground: &ground,
         builds: &*day.builder,
         book: &book,
     };
@@ -247,4 +248,144 @@ fn a_recipes_row_of_another_day_or_that_cannot_be_built_is_refused_by_name() {
             .expect_err("unbuilt")
             .contains("busker cannot be built on tile")
     );
+}
+
+/// A wall is never stood on a tile a route runs along: the row's whole ground holds such a tile, the ground of the
+/// wall it is that day does not.
+#[test]
+fn a_recipes_row_stands_on_the_ground_of_the_role_it_takes_and_no_other() {
+    let tile = Cell::new(40, 16);
+    let other = Cell::new(41, 16);
+    let row = Day::new(5).row("charging_dog");
+    let role = rows::event_rules::role_for(&row.for_day(5), 5);
+    assert_eq!(role, base::BlockerRole::Wall);
+    let on = |own: Cell| {
+        let mut day = Day::new(5);
+        day.makes.role_ground = vec![(role, vec![(own, 1.0)])];
+        recipe_of("charging_dog", day, 5, tile)
+    };
+    let stood = on(tile).expect("the wall's ground has it");
+    assert_eq!(stood.role(), base::BlockerRole::Wall);
+    let refused = on(other).expect_err("the row's ground has it, the wall's does not");
+    assert!(refused.contains("does not take charging_dog"), "{refused}");
+}
+
+/// A front whose road is too short is offered beside the ground, the location taking it or not.
+#[test]
+fn a_recipes_row_may_stand_on_a_front_whose_road_is_too_short() {
+    let tile = Cell::new(40, 16);
+    let mut day = Day::new(5);
+    day.makes.short_of_road = vec![tile];
+    day.makes.role_ground = vec![(base::BlockerRole::Wall, Vec::new())];
+    assert!(recipe_of("charging_dog", day, 5, tile).is_ok());
+}
+
+/// The dog of day 3 is another row from the day after: it stands on the map and notices her.
+#[test]
+fn a_recipes_row_is_the_row_as_it_is_on_that_day() {
+    let tile = Cell::new(40, 16);
+    let stood = recipe_of("charging_dog", Day::new(5), 5, tile).expect("it stands");
+    let declared = Day::new(5).row("charging_dog");
+    assert_ne!(
+        format!("{:?}", declared.redraft()),
+        format!("{:?}", declared.for_day(5).redraft())
+    );
+    assert_eq!(
+        format!("{:?}", stood.row().redraft()),
+        format!("{:?}", declared.for_day(5).redraft())
+    );
+}
+
+#[test]
+fn a_recipes_row_is_judged_among_what_stands_for_the_day_too() {
+    let tile = Cell::new(40, 16);
+    let mut day = Day::new(5);
+    day.makes.apart = 100.0;
+    day.standing = vec![day.plan("busker", day.middle_of(Cell::new(41, 16)))];
+    let refused = recipe_of("busker", day, 5, tile).expect_err("too near what stands");
+    assert!(refused.contains("rules refuse"), "{refused}");
+}
+
+/// The recipe's `id` on the middle of `tile`, which the row's whole ground holds, on a day with one place holding
+/// its street.
+fn recipe_of(id: &str, mut day: Day, number: i64, tile: Cell) -> Result<EventPlan, String> {
+    day.offer([tile]);
+    let place = location(
+        Some(her_street()),
+        LocationKind::Sidewalk,
+        PlacementView::OnTheRoute,
+        CellRect::at(Cell::new(40, 16), Cell::new(2, 1)),
+    );
+    let book = FakePlaces {
+        places: vec![(place, None)],
+        ..FakePlaces::default()
+    };
+    let row = day.row(id);
+    let ground = day.makes.ground_for_rows();
+    let asked = RecipeRow {
+        row: &row,
+        day: number,
+        at: day.middle_of(tile),
+        seed: 3,
+        already: &[],
+        standing: &day.standing,
+        ground: &ground,
+        builds: &*day.builder,
+        book: &book,
+    };
+    let mut rules = ports::MakesTheRules::room(&day.makes, day.now(), &Default::default());
+    recipe_placement(&asked, day.now(), &mut *rules)
+}
+
+/// A location takes only its own kind of ground: a section, its carriageway, however the row's ground lies.
+#[test]
+fn a_recipes_row_is_refused_where_the_location_does_not_take_the_ground() {
+    let tile = Cell::new(40, 16);
+    let mut day = Day::new(5);
+    day.offer([tile]);
+    let book = FakePlaces {
+        places: vec![(section(CellRect::at(tile, Cell::new(1, 1))), None)],
+        ..FakePlaces::default()
+    };
+    let row = day.row("busker");
+    let ground = day.makes.ground_for_rows();
+    let asked = RecipeRow {
+        row: &row,
+        day: 5,
+        at: day.middle_of(tile),
+        seed: 3,
+        already: &[],
+        standing: &[],
+        ground: &ground,
+        builds: &*day.builder,
+        book: &book,
+    };
+    let mut rules = ports::MakesTheRules::room(&day.makes, day.now(), &Default::default());
+    let found = recipe_placement(&asked, day.now(), &mut *rules);
+    let why = found.expect_err("a section takes no sidewalk");
+    assert!(why.contains("does not take busker there"), "{why}");
+}
+
+/// A roadblock is not laid across a tree's pit: the next road tile takes it.
+#[test]
+fn a_roadblock_across_a_section_keeps_off_a_trees_pit() {
+    let place = section(stretch(4));
+    let row = Day::new(13).row("roadblock");
+    let across = |day: &Day| {
+        let found = across_the_section(&row, &*day.builder, day.now(), &place, &mut Random::new(1));
+        found.map(|plan| plan.placed_at())
+    };
+    let clean = across(&Day::new(13)).expect("a road tile takes it");
+    let map = crate::hand::city(|draft, lattice| {
+        let tree = rows::Fixture::new(
+            rows::fixture::Kind::StreetTree,
+            clean,
+            lattice.grid().tile_at(clean),
+            her_street().key(),
+            Vec2::ZERO,
+        );
+        draft.lay_fixtures(facts::CityFixtures::new(&[tree], lattice.grid()));
+    });
+    let moved = across(&Day::on(13, map));
+    assert_ne!(moved, Some(clean));
 }

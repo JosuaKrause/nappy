@@ -108,3 +108,60 @@ fn the_same_seed_owes_the_same_moments_and_another_seed_others() {
             .is_empty()
     );
 }
+
+/// A row comes as often as its weight says against the others that day: over many days the first moment of each is
+/// drawn in that share.
+#[test]
+fn a_moment_is_drawn_by_its_weight() {
+    let mut day = Day::new(13);
+    let mut first = base::OrderedMap::new();
+    let mut weights = base::OrderedMap::new();
+    let days = 3000;
+    for seed in 0..days {
+        day.seed = seed;
+        let made = day.after(&MOMENTS);
+        let row = made.events().placements()[0].row();
+        let id = row.id().to_owned();
+        let count = first.get(&id).copied().unwrap_or(0);
+        first.insert(id.clone(), count + 1);
+        weights.insert(id, row.drawn_as_often());
+    }
+    let total: f64 = weights.iter().map(|(_, weight)| *weight).sum();
+    assert!(weights.len() > 2);
+    for (id, weight) in weights.iter() {
+        let share = f64::from(first[id]) / days as f64;
+        assert!(
+            (share - weight / total).abs() < 0.03,
+            "{id}: {share} against {}",
+            weight / total
+        );
+    }
+}
+
+/// What comes at her from ahead and what is sent ahead of her are both among the moments.
+#[test]
+fn a_thing_coming_at_her_and_a_thing_sent_ahead_are_among_the_moments() {
+    let (mut comes_at_her, mut is_sent_ahead) = (false, false);
+    for number in 1..=14 {
+        let mut day = Day::new(number);
+        for seed in 0..20 {
+            day.seed = seed;
+            let made = day.after(&MOMENTS);
+            for plan in made.events().placements() {
+                let mode = plan.row().spawn_mode_on(number);
+                comes_at_her |= mode == SpawnMode::TowardPlayer;
+                is_sent_ahead |= mode == SpawnMode::Map && plan.row().is_sent_ahead();
+            }
+        }
+    }
+    assert!(comes_at_her && is_sent_ahead);
+}
+
+/// Only the day that teaches the run adds a pursuit of its own.
+#[test]
+fn no_other_day_adds_the_run_lesson() {
+    for number in (1..=14).filter(|&number| number != tuning::RUN_TAUGHT_DAY) {
+        let made = Day::new(number).after(&[owe_the_run_lesson]);
+        assert!(made.events().placements().is_empty(), "day {number}");
+    }
+}
