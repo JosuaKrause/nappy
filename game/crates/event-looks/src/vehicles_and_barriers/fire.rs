@@ -237,8 +237,9 @@ fn on_the_stairs(stage: &mut Stage<'_>) {
     let name = format!("illustrated/escape-rooms/fire_{frame}");
     let tint = picture_names::own_light(stage.list.now().light);
     if let Some(picture) = stage.pictures.find(&name) {
+        let lift = Vec2::new(0.0, stage.bob());
         let on = Rect::at(
-            stage.at + ON_THE_STAIRS_BOX.position,
+            stage.at + ON_THE_STAIRS_BOX.position + lift,
             ON_THE_STAIRS_BOX.size,
         );
         stage.add(Shape::picture(picture, on), tint);

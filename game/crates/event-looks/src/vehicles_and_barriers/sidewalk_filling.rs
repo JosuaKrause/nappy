@@ -25,9 +25,8 @@ impl Look<EventSeen> for SidewalkFillingLook {
         else {
             return;
         };
-        let lift = Vec2::new(0.0, stage.bob());
         stage.cast_picture(&here.shadow(), -here.middle_of_the_shadow());
-        lay(stage, &here.picture(), lift - here.middle());
+        lay(stage, &here.picture(), -here.middle());
         let people = if here.is_left_alone_at_times() && seen.variant == 0 {
             &[]
         } else {
@@ -40,7 +39,7 @@ impl Look<EventSeen> for SidewalkFillingLook {
             if one.has_shadows() {
                 stage.cast_picture(&one.shadow(now), -one.middle_of_the_shadow());
             }
-            lay(stage, &one.picture(now), lift - one.middle());
+            lay(stage, &one.picture(now), -one.middle());
         }
         stage.caret();
     }

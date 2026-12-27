@@ -2,11 +2,14 @@
 //! a picture stood or laid on it, the eight views, a modeled figure and the caret over it. Replaces
 //! `src/events/simulation/views/event_look.gd`; its redraw key and its nodes are gone, since a list is written anew.
 
-use base::{Color, DrawnStep, GroundShape, Rect, Vec2, angles, eight_direction, floats, palette};
+use base::{
+    Color, DrawnStep, GroundShape, Rect, Vec2, angles, eight_direction, floats, palette,
+    rolling_wheels,
+};
 use facts::{BodyStance, StandingPiece};
 use paint::{DrawList, Drawn, Layer, Pictures, Shadow, Shape, Turn, carets};
 use ports::{EventPhase, EventSeen, FigurePose, ModelledFigure, StandsNow};
-use rows::{event_def::Look, event_pictures};
+use rows::{VehicleKit, event_def::Look, event_pictures};
 
 /// How far round its place, beside what it trails, anything of an event may reach: what is farther from the view than this
 /// is not written.
@@ -66,10 +69,17 @@ impl<'a> Stage<'a> {
     /// who comes after her not at all, since his feet are in his pictures.
     pub(crate) fn bob(&self) -> f64 {
         let (seen, row) = (self.seen, &self.seen.row);
-        if is_a_man_after_her(self.look()) {
+        // A man after her and a roadblock's guard have their feet in their pictures.
+        let look = self.look();
+        if is_a_man_after_her(look) || matches!(look, Look::Roadblock | Look::ClosingRoadblock) {
             return 0.0;
         }
-        if event_pictures::rolls_on_its_wheels(self.look()) {
+        // One rendered from a model rides the bob of its wheels' steps.
+        if VehicleKit::driving_as(look).is_some() {
+            let amplitude = if seen.is_walking { 1.0 } else { 0.0 };
+            return rolling_wheels::lift(seen.travelled, amplitude);
+        }
+        if event_pictures::rolls_on_its_wheels(look) {
             return if seen.is_walking {
                 base::wheel_bob::lift(seen.travelled, 1.0)
             } else {

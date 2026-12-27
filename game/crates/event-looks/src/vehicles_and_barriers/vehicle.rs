@@ -5,7 +5,7 @@
 
 use super::lamps;
 use crate::common::Stage;
-use base::{Color, GroundShape, Rect, Vec2, palette, rolling_wheels};
+use base::{Color, GroundShape, Rect, Vec2, palette};
 use facts::BodyStance;
 use paint::{DrawList, Drawn, Layer, Look, Pictures, SHADOW_WAYS, Shadow, Shape, Shine};
 use ports::EventSeen;
@@ -28,10 +28,10 @@ impl Look<EventSeen> for VehicleLook {
             parked(stage);
             stage.caret();
         } else if let Some(kit) = VehicleKit::driving_as(look) {
-            let lift = driven(stage, kit);
+            driven(stage, kit);
             stage.caret();
             // The lamps are drawn over the thing and over its mark.
-            lamps_over(stage, kit, lift);
+            lamps_over(stage, kit);
         } else {
             drawn(stage);
             stage.caret();
@@ -123,39 +123,36 @@ fn driven_at(stage: &Stage<'_>, kit: &VehicleKit) -> (Vec2, &'static str) {
 }
 
 /// One rendered from a model: its long shadow, its body and whoever rides in it, lifted by its bob, and over them its
-/// wheels on the ground. Answers with the lift.
-fn driven(stage: &mut Stage<'_>, kit: &'static VehicleKit) -> f64 {
+/// wheels on the ground.
+fn driven(stage: &mut Stage<'_>, kit: &'static VehicleKit) {
     let seen = stage.seen;
-    let amplitude = if seen.is_walking { 1.0 } else { 0.0 };
-    let lift = rolling_wheels::lift(seen.travelled, amplitude);
+    let lift = stage.bob();
     let (at, way) = driven_at(stage, kit);
     if seen.row.look().casts_a_shadow() {
         let corner = Vec2::new(0.0, ground_line(stage)) - kit.ground_point_on_the_shadow();
         stage.cast_picture(&kit.shadow(way), corner);
     }
-    let lifted = at + Vec2::new(0.0, lift);
     let body = kit.body(way);
-    stage.stand(&body, lifted, None, false, Color::WHITE);
+    stage.stand(&body, at, None, false, Color::WHITE);
     if let Some(picture) = stage.pictures.find(&body) {
         let size = stage.pictures.region(picture).size;
         for person in kit.people(way) {
             let corner = at - Vec2::new(size.x() * 0.5, size.y());
-            paint_overlay(stage, person, corner, lift);
+            paint_overlay(stage, person, corner);
         }
     }
     // The wheels stay on the ground while the body bobs.
     stage.stand(
         &kit.wheels(way, seen.travelled),
-        at,
+        at + Vec2::new(0.0, -lift),
         None,
         false,
         Color::WHITE,
     );
-    lift
 }
 
 /// The lamps of one on a call, each on the body's foot in its own colors whatever the light.
-fn lamps_over(stage: &mut Stage<'_>, kit: &'static VehicleKit, lift: f64) {
+fn lamps_over(stage: &mut Stage<'_>, kit: &'static VehicleKit) {
     let seen = stage.seen;
     if !seen.is_on_a_call {
         return;
@@ -171,8 +168,11 @@ fn lamps_over(stage: &mut Stage<'_>, kit: &'static VehicleKit, lift: f64) {
         let Some(picture) = stage.pictures.find(&kit.lamp(way, lamp)) else {
             continue;
         };
-        let foot = stage.at + at + Vec2::new(0.0, lift);
-        let drawn = Drawn::standing(picture, foot, None, false, stage.pictures);
+        let mut drawn = Drawn::standing(picture, stage.at + at, None, false, stage.pictures);
+        // The box is laid first and lifted after, as the body's.
+        if let Shape::Picture { on, .. } = &mut drawn.what {
+            on.position += Vec2::new(0.0, stage.bob());
+        }
         stage.list.add(
             Drawn {
                 feet: stage.at.y(),
@@ -185,10 +185,10 @@ fn lamps_over(stage: &mut Stage<'_>, kit: &'static VehicleKit, lift: f64) {
 }
 
 /// A person's picture of a vehicle's kit, its corner from the body's.
-fn paint_overlay(stage: &mut Stage<'_>, person: &Overlay, corner: Vec2, lift: f64) {
+fn paint_overlay(stage: &mut Stage<'_>, person: &Overlay, corner: Vec2) {
     if let Some(picture) = stage.pictures.find(person.picture()) {
         let size = stage.pictures.region(picture).size;
-        let on = Rect::at(corner + person.at() + Vec2::new(0.0, lift), size);
+        let on = Rect::at(corner + person.at(), size);
         stage.paint(person.picture(), on);
     }
 }
@@ -240,7 +240,7 @@ fn parked(stage: &mut Stage<'_>) {
     let lift = stage.bob();
     let row = stance.row_on_the_road();
     if row.has_area() && row.center().y() <= 0.0 {
-        row_on_the_road(stage, stance, row, way, lift);
+        row_on_the_road(stage, stance, row, way);
     }
     let house = stance.backs_in_over();
     let middle = kit.middle_of_a_backed_in_one(house, way);
@@ -282,20 +282,14 @@ fn parked(stage: &mut Stage<'_>) {
         let band = Rect::new(cut, corner.y(), ends - cut, size.y());
         part_in_place(stage, &picture, corner, band, lift);
     } else {
-        stage.stand(
-            &picture,
-            foot + Vec2::new(0.0, lift),
-            None,
-            false,
-            Color::WHITE,
-        );
+        stage.stand(&picture, foot, None, false, Color::WHITE);
     }
     let step = seen.carried.crew.as_ref().map_or("", |crew| crew.step());
     if let Some(person) = shown(kit.people(way), way, step) {
-        paint_overlay(stage, person, corner, lift);
+        paint_overlay(stage, person, corner);
     }
     if row.has_area() && row.center().y() > 0.0 {
-        row_on_the_road(stage, stance, row, way, lift);
+        row_on_the_road(stage, stance, row, way);
     }
 }
 
@@ -312,21 +306,14 @@ fn part_in_place(stage: &mut Stage<'_>, name: &str, corner: Vec2, band: Rect, li
         .add(Drawn::new(Layer::Entities, stage.at.y(), what));
 }
 
-fn row_on_the_road(stage: &mut Stage<'_>, stance: &BodyStance, row: Rect, way: &str, lift: f64) {
+fn row_on_the_road(stage: &mut Stage<'_>, stance: &BodyStance, row: Rect, way: &str) {
     let Some(kit) = VehicleKit::of(stance.row().body().row_on_the_road()) else {
         return;
     };
     let along = base::floats::clampf(0.0, row.position.x(), row.end().x());
     let foot = Vec2::new(along, row.end().y());
     stage.cast_picture(&kit.shadow(way), foot - kit.ground_point_on_the_shadow());
-    let name = kit.body(way);
-    stage.stand(
-        &name,
-        foot + Vec2::new(0.0, lift),
-        None,
-        false,
-        Color::WHITE,
-    );
+    stage.stand(&kit.body(way), foot, None, false, Color::WHITE);
 }
 
 #[cfg(test)]

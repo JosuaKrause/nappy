@@ -234,8 +234,15 @@ fn within(part: &[Vec2; 4], left: f64, right: f64) -> Vec<Vec2> {
                 kept.push(one);
             }
             if is_in(one.0) != is_in(next.0) {
-                let share = (edge - one.0) / (next.0 - one.0);
-                kept.push((edge, on_the_grid(one.1 + (next.1 - one.1) * share)));
+                // The old engine goes up the edge from its lower end and drops what is past the grid.
+                let (low, high) = if one.1 >= next.1 {
+                    (one, next)
+                } else {
+                    (next, one)
+                };
+                let share = (edge - low.0) / (high.0 - low.0);
+                let rise = ((high.1 - low.1) * share * GRID).trunc() / GRID;
+                kept.push((edge, on_the_grid(low.1 + rise)));
             }
         }
         corners = kept;
@@ -253,6 +260,14 @@ fn within(part: &[Vec2; 4], left: f64, right: f64) -> Vec<Vec2> {
     if corners.len() < 3 || area.abs() < 1.0 / GRID {
         return Vec::new();
     }
+    // The old engine's outline begins after the east end of its upper edge, and where it begins says which triangles it
+    // is cut into.
+    let east_end = (0..corners.len()).max_by(|&one, &two| {
+        let (one, two) = (corners[one], corners[two]);
+        two.1.total_cmp(&one.1).then(one.0.total_cmp(&two.0))
+    });
+    let count = corners.len();
+    corners.rotate_left(east_end.map_or(0, |at| (at + 1) % count));
     corners.into_iter().map(|(x, y)| Vec2::new(x, y)).collect()
 }
 
