@@ -19,6 +19,8 @@ use wasm_bindgen::prelude::*;
 const NAMES: [&str; 7] = [
     "title",
     "meters",
+    "fade-6",
+    "fade-3",
     "pause",
     "loss",
     "won",
@@ -71,6 +73,8 @@ impl Page {
                 add(&halo, &self.table, &mut self.list);
                 meters(fit, &paper, &mut self.list);
             }
+            "fade-6" => fading(0.6, fit, &paper, &mut self.list),
+            "fade-3" => fading(0.3, fit, &paper, &mut self.list),
             "pause" => {
                 let mut pause = Pause::new(false);
                 let standing = texts::PAUSE_STANDING
@@ -158,6 +162,35 @@ fn meters(fit: ScreenFit, paper: &Paper, list: &mut DrawList) {
     let mut edge = DangerEdge::default();
     edge.measure(0.1, her.place, &FakeEvents::default(), &[badge], &view);
     edge.draw(camera, fit, paper, list);
+}
+
+/// The pause's lesson with this much of its last second left, under the clock.
+fn fading(left: f64, fit: ScreenFit, paper: &Paper, list: &mut DrawList) {
+    let mut run = RunState::new();
+    run.header_mut().set_day(9);
+    let baby = BabyNow::awake();
+    let her = HerNow::standing(Vec2::new(320.0, 180.0), Vec2::new(1.0, 0.0));
+    let ground = GroundRule::shipped();
+    let now = HudNow {
+        run: &run,
+        baby: Some(&baby),
+        her: Some(&her),
+        ground: &ground,
+        is_stopped: false,
+        time_left: 95.0,
+        time_total: 210.0,
+        home: None,
+        task: None,
+        camera: Camera {
+            middle: Vec2::new(320.0, 180.0),
+            zoom: 2.0,
+        },
+    };
+    let mut hud = Hud::new(HudSetup::default());
+    hud.say_once(&texts::PAUSE_LESSON.replacen("%s", texts::PAUSE_TOKEN, 1));
+    // A line said stays seven seconds.
+    hud.step(7.0 - left, &now);
+    hud.draw(&now, fit, paper, list);
 }
 
 /// A summary with the texts of that end; the long one has the longest brief of the game under it.

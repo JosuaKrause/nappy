@@ -3,10 +3,13 @@
 //! root since it takes two parts, `screens` and `text-and-menus`. Carries the rule of the old suite
 //! `test_sentence_lines_render.gd` to every text. Where each line breaks as in the old game is held by the
 //! comparison of `screens`, while the old game's answers are there.
+//!
+//! Every letter of every line laid here is on the sheet: the words are asked of the screens as the game puts them
+//! together, so a letter a text reaches by any way is seen.
 
 use base::{Cell, Rect, Vec2, screen};
 use facts::RunState;
-use paint::{DrawList, Drawn, FakePictures, Shape, SheetId};
+use paint::{DrawList, Drawn, FakePictures, Letters, Shape, SheetId};
 use ports::{BabyNow, HerNow, ScreenFit, Summary, Thought, Told};
 use rows::picture_names::{HUT, SHUT_WAY};
 use rows::resistance_steps;
@@ -55,6 +58,14 @@ impl Desk {
         }
     }
 
+    /// Every letter of these words is on the page's sheet, which leaves out what it has not without a word.
+    fn can_write(&self, words: &str) {
+        for letter in words.chars() {
+            let found = self.letters.letter(letter, 20.0, None);
+            assert!(found.is_some(), "no {letter:?} on the sheet: {words:?}");
+        }
+    }
+
     fn lines(&self, list: &DrawList) -> Vec<Line> {
         let line = |drawn: &Drawn| match &drawn.what {
             Shape::Text {
@@ -63,6 +74,7 @@ impl Desk {
                 // Open Sans's ascender and descender over and under the base line, in an em of 2048.
                 let top = at.y() - size * 2189.0 / 2048.0;
                 let high = size * (2189.0 + 600.0) / 2048.0;
+                self.can_write(words);
                 let wide = self.paper().width(words, *size);
                 Some(Line {
                     words: words.clone(),
@@ -344,13 +356,23 @@ fn windows() -> [ScreenFit; 3] {
 }
 
 /// Holds what a HUD that has heard something lays in each window, and hands each line on.
-fn hold_the_hud(desk: &Desk, hud: &mut Hud, what: &str, mut and: impl FnMut(&Line)) {
-    let run = RunState::new();
+fn hold_the_hud(desk: &Desk, hud: &mut Hud, what: &str, and: impl FnMut(&Line)) {
+    hold_the_hud_of(desk, hud, &RunState::new(), what, and);
+}
+
+/// The same for a HUD of this run.
+fn hold_the_hud_of(
+    desk: &Desk,
+    hud: &mut Hud,
+    run: &RunState,
+    what: &str,
+    mut and: impl FnMut(&Line),
+) {
     let her = HerNow::standing(Vec2::ZERO, Vec2::new(1.0, 0.0));
     let ground = base::GroundRule::shipped();
     let baby = BabyNow::awake();
     let now = HudNow {
-        run: &run,
+        run,
         baby: Some(&baby),
         her: Some(&her),
         ground: &ground,
@@ -474,4 +496,39 @@ fn every_thought_stands_on_one_line_in_its_box() {
         });
         assert_eq!(on_the_screen, 3, "{words:?} in each window");
     }
+}
+
+/// The two lines under the meters a player meets: each task's, once a mark has been touched, and the word of the
+/// loudspeakers. The developer's lines are laid with them.
+#[test]
+fn every_task_and_the_loudspeakers_word_stand_on_the_screen() {
+    let desk = Desk::new();
+    let steps = resistance_steps::all();
+    let tasks = steps.iter().filter(|step| !step.is_pickup);
+    let mut said = 0;
+    for step in tasks {
+        let mut run = RunState::new();
+        run.resistance_mut().complete(1, true);
+        let mut hud = Hud::new(HudSetup {
+            is_debug: true,
+            ..HudSetup::default()
+        });
+        let number = u32::try_from(step.index).expect("small");
+        hud.hear(&Told::ResistanceContactAvailable(number), &run, &|_| None);
+        let named = if step.header.is_empty() {
+            step.title
+        } else {
+            step.header
+        };
+        let task = filled(texts::TASK_LINE, &[&named.to_lowercase()]);
+        hud.hear(&Told::CityWentQuiet, &run, &|_| None);
+        let mut lines = Vec::new();
+        hold_the_hud_of(&desk, &mut hud, &run, &task, |line| {
+            lines.push(line.words.clone());
+        });
+        assert!(lines.iter().any(|line| line.contains(&task)), "{task}");
+        assert!(lines.iter().any(|line| line == texts::CITY_WENT_QUIET));
+        said += 1;
+    }
+    assert!(said > 0);
 }

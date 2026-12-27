@@ -54,6 +54,7 @@ func _take() -> void:
 		await _present()
 		await _the_title()
 		await _the_meters()
+		await _the_fade()
 		await _the_pause()
 		await _the_summaries()
 		await _the_sizes()
@@ -148,6 +149,23 @@ func _the_meters() -> void:
 	await _retire(layer)
 	await _retire(hud)
 	street.free()
+
+
+## The pause's lesson as it leaves, at two steps of its fade, under the clock: what a line's dark edge looks like while
+## the line goes.
+func _the_fade() -> void:
+	for step: Array in [["fade-6", 0.6], ["fade-3", 0.3]]:
+		var street := _street()
+		var hud := _new_hud(_has_touch, false, false, _run_of(9, 3, false))
+		hud.call("set_rotated", _upright)
+		_turn(hud)
+		EventBus.day_time_changed.emit(95.0, 210.0)
+		hud.call("say_once", Texts.PAUSE_LESSON % Texts.PAUSE_TOKEN)
+		var lines := hud.get("_lines") as HudLines
+		lines.set("_teach_left", step[1] as float)
+		await _keep(step[0] as String)
+		await _retire(hud)
+		street.free()
 
 
 ## The rim of the pause's picture at its fullest, as the new side lays it.

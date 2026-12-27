@@ -16,23 +16,37 @@ fn width(words: &str, size: f64) -> f64 {
     words.chars().map(wide).sum()
 }
 
-/// What no keyboard has, in the code (comments left out) of every file under this folder.
+/// What no keyboard has, among the letters the code of every file under this folder stands for: those written as
+/// they are, and those written by their code, `\u{2026}`, which the compiler makes the same letter of. Comments and
+/// tests are left out, and so is one file whose words are the catalogue's refusals of a row, which a developer reads
+/// where the game stops and no screen shows.
 fn rare_letters(folder: &Path, found: &mut Vec<char>) {
     for entry in std::fs::read_dir(folder).expect("a folder of the game") {
         let path = entry.expect("a file of the game").path();
+        let name = path.file_name().and_then(|name| name.to_str());
         if path.is_dir() {
             rare_letters(&path, found);
-        } else if path.extension().is_some_and(|kind| kind == "rs") {
+        } else if path.extension().is_some_and(|kind| kind == "rs")
+            && !matches!(name, Some("tests.rs" | "event_refusal.rs"))
+        {
             let text = std::fs::read_to_string(&path).expect("a file of code");
-            let code = text
-                .lines()
-                .map(|line| line.split("//").next().unwrap_or(""));
-            found.extend(
-                code.flat_map(str::chars)
-                    .filter(|letter| !letter.is_ascii()),
-            );
+            for line in text.lines() {
+                let code = line.split("//").next().unwrap_or("");
+                found.extend(code.chars().filter(|letter| !letter.is_ascii()));
+                found.extend(written_by_code(code));
+            }
         }
     }
+}
+
+/// The letters a line of code writes as `\u{...}`, but for those a keyboard has.
+fn written_by_code(code: &str) -> impl Iterator<Item = char> {
+    let numbers = code.split("\\u{").skip(1);
+    numbers
+        .filter_map(|rest| rest.split('}').next())
+        .filter_map(|hex| u32::from_str_radix(&hex.replace('_', ""), 16).ok())
+        .filter_map(char::from_u32)
+        .filter(|letter| !letter.is_ascii())
 }
 
 /// Every text of the game is written in `rows`, and what puts them together in `screens` and `hints`.
@@ -51,6 +65,15 @@ fn every_letter_the_games_texts_can_have_is_on_the_sheet() {
             "no {letter:?} on the sheet"
         );
     }
+}
+
+#[test]
+fn a_letter_written_by_its_code_is_read_as_the_letter() {
+    let code = r#"const LAST: &str = "night\u{2026} \u{b7}\u{41}";"#;
+    assert_eq!(
+        written_by_code(code).collect::<Vec<_>>(),
+        ['\u{2026}', '\u{b7}']
+    );
 }
 
 #[test]
