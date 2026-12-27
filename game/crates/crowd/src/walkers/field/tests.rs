@@ -216,3 +216,15 @@ fn on_a_stretch_the_crowd_comes_in_at_its_streets_ends_and_the_box_stays() {
     assert_eq!(city.field.center(), all.center(), "the box stays");
     assert_eq!(city.field.looks_at(), Vec2::new(999.0, 999.0));
 }
+
+#[test]
+fn a_new_field_lies_at_the_maps_corner_and_weighs_its_streets() {
+    let map = crate::walkers::tests::bare_streets();
+    let field = crate::walkers::Field::new(&map);
+    assert!(!ports::CrowdField::weighs_walkers_uniformly(&field));
+    assert_eq!(ports::CrowdField::center(&field), base::Vec2::ZERO);
+    assert_eq!(ports::CrowdField::looks_at(&field), base::Vec2::ZERO);
+    let half = ports::CrowdField::half_extent(&field);
+    assert!(half > base::tuning::CROWD_FIELD_RADIUS, "grown at the edge");
+    assert!(ports::CrowdField::well_inside(&field).has_area());
+}
