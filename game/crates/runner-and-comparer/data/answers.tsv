@@ -1,0 +1,83 @@
+seam	function	asked in	asked with	answers	in the old game
+0	ids	Resistance TaskDone Posters Hints Observers	nothing	how_many:number	`EventManager.instances()`, where a script outside `src/events` calls it
+0	now	Resistance TaskDone Posters Hints Observers	event:event	place:place body:place facing:place velocity:place phase:number heard:number solid:number drawn:rect ends_the_day:yes waits:yes telegraphs:yes past_its_warning:yes	no function: noted once for each event of a list that `EventManager` hands out (`instances()`, `rows_in_sight()`, `doors_in_sight()`, `bodies_on()`, `bodies_centred_on()`), in the list's order, as the call returns. Of the `EventInstance`: `global_position`, `body_position()`, `facing_now()`, `travel_velocity()`, `_phase` renumbered as in `events`, `heard_within()`, `solid_reach()`, `drawn_rect()`, `ends_the_day()`, `is_waiting()`, `is_telegraphing()`, `is_past_its_warning()`
+0	seen	-	-	-	a look asks the event itself, and what came of it is the group `drawn`
+0	bodies_on	Hints	stretch:rect	list(event)	`EventManager.bodies_on()`
+0	loudest_at	Hints	event:event at:place	a_second:number	`EventInstance.loudest_at()`
+0	mean_at	Hints	event:event at:place	a_second:number	no function: `FarSidewalk.pass_net_beside()` multiplies each `loudest_at()` it asks by `mean_over_its_beat()`. That product, noted there beside the other
+0	landed	-	-	-	`DayDirector._landed_by_group()` asks it of every live event in the step in which the baby cries, to name what ended the day, and the events ask it themselves. Left out: the events' answer says nothing more, and the cause is in the day's end (`day_ended` of `told`)
+0	stance	Hints	event:event	maybe(list(middle:place axis:place reach:number))	`EventInstance.standing_pieces()`, noted where `EventInstance.holds_off()` asks it for `TurnBackWatcher`: `center()`, `axis()` and `ground_shape().reach()` of each, nothing where there is no piece
+0	ends_her_day_at	-	-	-	the events alone ask it (`EventManager.check_hard_fails()`)
+0	closes_on	Observers	event:event her:place	yes	`EventInstance.closes_on()`, which the run log asks
+0	field_reaches	Observers	event:event at:place	yes	`EventInstance.field_reaches()`, which the run log asks
+0	would_hold_her	-	-	-	the events alone ask it (`EncounterWatch`)
+0	is_chased	-	-	-	the escape's building asks it, and no walk goes there
+1	passable_at	Events	at:place mover:mover	yes	`Navigator.passable_at()`
+1	step	Resistance Events Crowd	from:place by:place mover:mover	by:place	`Navigator.step()`. `Crowd._bump()` asks it for the walker she bumps into, who is the asker
+1	move_to	Events	from:place to:place mover:mover	place	`Navigator.move_to()`
+1	walk	Resistance Events	from:place points:list(place) distance:number mover:mover	at:place left:list(place) heading:place travelled:number stopped:yes	`Navigator.walk()`: `at`, `points`, `heading`, `travelled` and `stopped` of its `Walked`, whose own `left` is something else. It takes the points it reaches off the list it is handed, so the question is written down before
+1	clear_line	Events	from:place to:place mover:mover own:list(cell)	yes	`Navigator.clear_line()`; `own` is the keys of `own_tiles` in their order
+1	is_open_way	Events	from:place to:place mover:mover	yes	`Navigator.is_open_way()`, which `PendingWarning` asks through `SpawnSiting.is_open_way()`
+1	path	Resistance Events	from:place to:place mover:mover avoid:cells inner:cells near:number	list(place)	`Navigator.path()`, with 0 0 0 0 for `inner`, and `Navigator.path_round()`, with 0 for `near`. Its `slack` is always `ParkCordon.EDGE_ROW_SLACK` and left out
+1	reaches	-	-	-	`SpawnSiting` alone asks it, on its way to an answer of its own
+1	way_out	Events	from:place her:place beyond:number mover:mover avoid:cells	list(place)	`Navigator.way_out()`
+1	trim	Resistance Events	route:list(place) mover:mover	list(place)	`Navigator.trim()`
+1	keeps_whole	Events	route:list(place) mover:mover	yes	`Navigator.keeps_whole()`
+1	keep_fresh	Events	mover:mover her:place from:place	nothing	`ChaseWay.keep_fresh()`; its mover is `_mover`
+1	tiles_from	Events	mover:mover from:place	maybe(tiles:number)	`ChaseWay.tiles_from()`, nothing for -1 and -2; its mover is `_mover`
+1	tiles_straight_from	Events	from:place	tiles:number	`ChaseWay.tiles_straight_from()`, 0 for -2
+1	way_from	Events	mover:mover from:place	list(place)	`ChaseWay.way_from()`; its mover is `_mover`
+1	toward	Events	mover:mover from:place her:place straight:place	place	`ChaseWay.toward()`; its mover is `_mover`, not `_sight`
+1	allows	Resistance TaskDone Events	rules:list(number) her:place drawing:rect mover:maybe(mover) in_sight:yes at:place	yes	`SpawnSiting.allows()`, a list of its one rule; `allows_every()`; `still_stands()`, whose rules are 3 0 4 6. The rules by their number in `SpawnSiting.Rule`. What none of the rules asked reads is written as 0, `mover` as nothing: `her` is read by 3 6 7 8, `drawing` by 3 5 6 8, `mover` by 2 7 8, `in_sight` by none. Where a `mover` is read and the caller names none, both write `Mover.on_foot()`, which is what the old `Ask` then holds
+1	is_open_where_legal	Resistance TaskDone	her:place drawing:rect mover:maybe(mover) in_sight:yes tile:cell	yes	`SpawnSiting.is_open_where_legal()`. `her`, `drawing` and `in_sight` are written as 0: it reads none of them. Where a `mover` is read and the caller names none, both write `Mover.on_foot()`, which is what the old `Ask` then holds
+1	comes_to_her	Events	her:place drawing:rect mover:maybe(mover) in_sight:yes at:place way:place	yes	`SpawnSiting.comes_to_her()`. `in_sight` is written as 0: no old `Ask` has it
+1	start_out_of_sight	Resistance TaskDone Events	her:place drawing:rect mover:maybe(mover) in_sight:yes bearings:list(place) may_walk_round:yes	maybe(at:place clear:yes beside:yes across:yes)	`SpawnSiting.start_out_of_sight()`, nothing where `at` of its `Start` is `Vector2.INF`. `in_sight` is written as 0: no old `Ask` has it
+1	across_the_street	Resistance TaskDone	her:place drawing:rect mover:maybe(mover) in_sight:yes	place	`SpawnSiting.across_the_street()`, infinite twice for none. `in_sight` is written as 0: no old `Ask` has it
+1	just_out_of_sight	Events	drawing:rect her:place way:place	place	`SpawnSiting.just_out_of_sight()`, which `PendingWarning` asks
+2	walker_near	Events	at:place reach:number inside:rect	maybe(place)	`Crowd.walker_near()`. Which walker it is is left out, since the old answer does not say
+2	walker_still_near	Events	at:place reach:number	maybe(place)	`Crowd.walker_still_near()`, the same
+2	give_up_the_walker	Events	walker:walker	maybe(stood_at:place coat:color)	`Crowd.give_up_the_walker_at()`. It is asked by a place: the walker is whom `_passer_by_near()` finds with the same words just before, which changes nothing
+2	open_for_the_day	-	-	-	before the first step and after the last
+2	huts	Events Crowd	nothing	how_many:number	`DoorHolds.huts()` for an event; for the crowd no function, noted as `Crowd._hold_walkers_at_doors()` begins, by the length of `_door_holds`
+2	stands_at	Events Crowd	hut:hut	place	`WalkerDoorHold.stands_at()`
+2	seen_from	Events Crowd	hut:hut	reach:number	`WalkerDoorHold.seen_from()`
+2	in_front_of	Events Crowd	hut:hut at:place way:place reach:number	maybe(ahead:number)	`WalkerDoorHold.in_front_of()`, nothing for `INF`; its `vertical` is left out, since `way` says it
+2	join	Events Crowd	hut:hut who:who	nothing	`WalkerDoorHold.join()`
+2	place_of	Events Crowd	hut:hut who:who	maybe(place_in_line:number)	`WalkerDoorHold.place_of()`, nothing for -1
+2	committed	Crowd	hut:hut	how_many:number	`WalkerDoorHold.committed()`
+2	admit	Events Crowd	hut:hut who:who	yes	`WalkerDoorHold.admit()`
+2	leave	Events Crowd	hut:hut who:who	nothing	`WalkerDoorHold.release()`
+2	recycle_cars_on	CarsMakeWay	tiles:list(cell)	nothing	`Crowd.recycle_cars_on()`, called for each body as it is laid: the tiles of all calls in one part of the step in one list, noted as that part ends, and not where there is none
+2	hold_new_cars	CarFreeStart	on:maybe(list(rect))	nothing	`Crowd.hold_new_cars()`, with nothing. `hold_new_cars_in()` is the opening shot's, before the first step
+2	let_cars_in	CarFreeStart	nothing	nothing	`Crowd.let_cars_in()`
+3	picture	TaskDone Events	nothing	rect	`VisibleView.camera_view()`
+3	margin	-	-	-	nobody asks it alone; it is a quantity of the group `camera`
+3	covered	-	-	-	nobody asks it alone; what is under a thumb shows in the answers to the others
+3	picture_to_place_out_of	Resistance TaskDone Events	nothing	rect	`VisibleView.placement_view()`
+3	to_place_out_of	-	-	-	noted as `picture_to_place_out_of`, whose picture it is; what is then asked of it is asked of a value and no seam
+3	sees	Resistance Posters Events Hints	place:place	yes	`VisibleView.sees()`
+3	share_seen	Events Hints	area:rect	share:number	`VisibleView.share_of()`
+3	sees_any	Hints	area:rect	yes	`VisibleView.sees_any()`
+3	sees_all	Resistance TaskDone Events Hints	area:rect	yes	`VisibleView.sees_all()`
+3	clear_of_sight	-	-	-	asked only of a view made to place something out of (`SpawnSiting.seen_from()`), never of the day's
+3	comes_into_view_after	-	-	-	the same
+4	runs_routes	-	-	-	dawn's, before the first step: the recordings of the cities hold it
+4	lesson_route	-	-	-	the same
+4	assign_regions	-	-	-	the same
+5	prepare	-	-	-	it changes when the work is done and no answer
+5	read_ahead	-	-	-	the same
+5	offer_on	Events	row:row at:location tiles:list(cell)	maybe(place:place faces:place walks:list(place))	`RuledLocationGround.offer_on()`: `placed_at()`, `faces()` and `walks()` of the plan. The plans it is judged among are left out
+5	offer	-	-	-	dawn asks it, and the draw of a unit inside its own work (`MarbleDrawJob`), which shows in `record`
+5	go_on_with_offer	-	-	-	the same
+5	scale	-	-	-	the same
+5	holding	Events	tile:cell ground:number	maybe(location)	`DayLocations.holding()`; the ground by its number in `GameEnums.TileType`
+5	all	-	-	-	dawn's, before the first step
+5	open	-	-	-	the same
+5	sections_in	TaskDone	view:number	list(location)	`DayLocations.sections_in()`, inside `nearest_section_in()`; the view by its number in `PlacementView.View`
+5	get	-	-	-	it hands out what was asked for before; the old game holds the `Location` itself
+5	held_by	Events	at:location	maybe(row)	no function: `_plan` of the `Location`, noted in `WalkSiting._is_free()` where it is handed one
+5	record	Events TaskDone	at:location plan:maybe(row)	nothing	`DayLocations.record()`
+5	assign	TaskDone	at:location plan:row	nothing	`DayLocations.assign()`. `assign_to()` is dawn's
+5	take_for_her_walk	Events	at:location plan:row	nothing	`DayLocations.take_for_her_walk()`
+5	give_back	Events	at:location plan:row	nothing	`DayLocations.give_back()`
+6	may_take	Events	row:row leg:list(place)	yes	no function: `may_take.call(leg, row)` in `WayOn._down_the_road()` and `WayOn._on_foot()`. Noted where the day's rule is asked (`GoesOnBy::TheDaysRule`), since for one that may go any way the old game asks nobody

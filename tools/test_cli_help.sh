@@ -528,6 +528,8 @@ assert_exit "game.sh check (no such crate)" nonzero ./tools/game.sh check nobody
 assert_exit "game.sh check (stray word)" nonzero ./tools/game.sh check her cars
 assert_exit "game.sh test (no crate)"    nonzero ./tools/game.sh test
 assert_exit "game.sh page (stray word)"  nonzero ./tools/game.sh page her
+# What follows `steps` is the program's own to refuse, which its tests hold (crates/runner-and-comparer, cli/tests.rs).
+assert_exit "game.sh steps (no command)" nonzero ./tools/game.sh steps
 assert_exit "ci-local.sh --bogus"    nonzero ./tools/ci-local.sh --bogus
 assert_exit "ci-local.sh (stray word)" nonzero ./tools/ci-local.sh gates
 assert_exit "ci-local.sh --jobs (no value)" nonzero ./tools/ci-local.sh --jobs
