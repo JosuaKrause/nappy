@@ -5,7 +5,7 @@
 
 use crate::common::Stage;
 use base::{Rect, Vec2, floats, floats::floori, sort};
-use paint::{Drawn, Layer, Shape};
+use paint::{Drawn, Layer, PictureId, Shape};
 use ports::FrontParts;
 use rows::city_kit::{self, Cage, Door, Part, WindowLook};
 use rows::kit_fire;
@@ -151,17 +151,14 @@ fn column(
         line(FOOT_HALF, east, 0.0),
     ];
     let strip = Vec2::new(head.x() - COLUMNS[which % COLUMNS.len()], top);
+    // The whole column shows one picture of the strip, so it is looked for once.
+    let frame = floori(step as f64 / 2.0) + 3 * which as i64;
+    let Some(picture) = stage.pictures.find(&picture_name(frame)) else {
+        return;
+    };
     for pair in lines.windows(2) {
         for level in [Vec2::new(opens, bottom), Vec2::new(top, opens)] {
-            between(
-                stage,
-                foot,
-                [pair[0], pair[1]],
-                level,
-                strip,
-                floori(step as f64 / 2.0) + 3 * which as i64,
-                size,
-            );
+            between(stage, foot, [pair[0], pair[1]], level, strip, picture, size);
         }
     }
 }
@@ -174,7 +171,7 @@ fn between(
     [west, east]: [UpALine; 2],
     level: Vec2,
     strip: Vec2,
-    frame: i64,
+    picture: PictureId,
     size: Vec2,
 ) {
     let part = [
@@ -191,9 +188,7 @@ fn between(
         let right = Vec2::new(x + STRIP, level.x()).x();
         for piece in &pieces {
             let outline = within(piece, left, right);
-            if !outline.is_empty()
-                && let Some(picture) = stage.pictures.find(&picture_name(frame))
-            {
+            if !outline.is_empty() {
                 let whole = Rect::at(foot + Vec2::new(x, strip.y()), size);
                 let corners = outline
                     .into_iter()
