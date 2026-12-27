@@ -877,6 +877,7 @@ fn an_end_waits_to_be_settled_once() {
     let mut day = walking(&city, RULES);
     assert!(day.end_to_settle().is_none() && day.settle().is_none());
     day.tick(101.0, city.at(5, 5), city.ground(), &mut Vec::new());
+    assert_eq!(day.pause(), Pause::Still, "already in the step it ended in");
     // Nothing follows an end that is not settled.
     let mut orders = Vec::new();
     day.hold_the_loss(framing(), None, &mut orders);
@@ -896,7 +897,12 @@ fn a_beat_that_was_shown_is_not_held_again() {
     let city = City::new();
     let mut day = lost(&city);
     day.hold_the_loss(framing(), None, &mut Vec::new());
+    assert_eq!(day.framed(), Some(framing().drawn), "her own view at first");
     assert_eq!(run_out(&mut day), [SceneNews::LossShown]);
+    assert_eq!(
+        (result(&day), day.pause()),
+        (Some(DayResult::LostTimeout), Pause::Still)
+    );
     let kept = day.framed();
     let mut orders = Vec::new();
     day.hold_the_loss(framing(), None, &mut orders);
