@@ -226,3 +226,50 @@ fn a_new_day_lets_every_body_go() {
     layer.obstruct(BodyOwner::Garbage(2), &tiles, None, false);
     assert!(layer.blocks(tiles[0], Mover::BODIES_THAT_STAY));
 }
+
+/// The answer by tile is what the records say: with bodies that share tiles and lanes, come, go, stand anew and give way,
+/// posts, closed ground and seals laid and laid again, over ground on the map and off it.
+#[test]
+fn a_record_over_a_map_answers_as_its_records_do() {
+    let lattice = lattice();
+    let size = Cell::new(14, 11);
+    let (mut by_tile, mut by_record) = (BlockedLayer::of_a_map(size), BlockedLayer::default());
+    let mut draws = base::Random::new(3);
+    let mut held = 0;
+    for _ in 0..600 {
+        let at = Cell::new(
+            draws.randi_range(-2, 15) as i32,
+            draws.randi_range(-2, 12) as i32,
+        );
+        let tiles: Vec<Cell> = CellRect::at(at, Cell::new(2, 2)).cells().collect();
+        let owner = BodyOwner::Garbage(draws.randi_range(1, 6) as u32);
+        let gives_way = draws.randf() < 0.3;
+        let which = draws.randi_range(0, 12);
+        for layer in [&mut by_tile, &mut by_record] {
+            match which {
+                0 => layer.lay_posts(&tiles),
+                1 => layer.replace_closed_tiles(tiles.iter().copied().collect()),
+                2 => layer.seal_soft_tile(at),
+                3 => layer.clear_soft_seals(),
+                4 => layer.clear_bodies(),
+                5 | 6 => layer.release(owner),
+                _ => {
+                    let shut = ShutLanes::under(&lattice, &tiles);
+                    layer.obstruct(owner, &tiles, Some(&shut), gives_way);
+                }
+            }
+        }
+        assert_eq!(
+            by_tile.body_ground_changes(),
+            by_record.body_ground_changes()
+        );
+        for tile in CellRect::new(-3, -3, size.x + 6, size.y + 6).cells() {
+            for layer in (0..10).map(|bit| 1 << bit) {
+                let is_held = by_record.blocks(tile, layer);
+                assert_eq!(by_tile.blocks(tile, layer), is_held, "{tile:?} {layer}");
+                held += usize::from(is_held);
+            }
+        }
+    }
+    assert!(held > 1000, "there was something to ask about");
+}

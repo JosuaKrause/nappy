@@ -187,11 +187,18 @@ impl RoomOnTheStreet for Judge {
         tile: Cell,
         among: &[&EventPlan],
     ) -> RoomLeft {
-        self.reads.ask_among(Some(candidate), among);
         let Some(mut ask) = self.begin(city, candidate, role, tile) else {
             return REFUSED_BY_THE_GROUND;
         };
+        // Whether the plans are the ones known is seen by going through them all, so it waits for a rule that reads them, or
+        // for the last, behind which the room among them is measured: the ground alone refuses many a candidate.
+        let mut are_the_plans_known = false;
         loop {
+            let is_the_last = ask.at + 1 >= self.rules.len();
+            if !are_the_plans_known && (is_the_last || self.rules[ask.at].reads_the_plans()) {
+                self.reads.ask_among(Some(candidate), among);
+                are_the_plans_known = true;
+            }
             if let Some(left) = self.step(city, &mut ask) {
                 return left;
             }

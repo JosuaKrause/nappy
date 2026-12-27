@@ -335,7 +335,7 @@ fn a_day_cleared_empties_the_curbs_and_the_road() {
     let mut street = Street::new();
     let is_nobodys = |street: &Street| {
         let curbs = format!("{:?}", street.keeper.grounds.curbs);
-        curbs.ends_with("taken: OrderedMap { entries: {} }, holds: OrderedMap { entries: {} } }")
+        curbs.ends_with("taken: {}, holds: {} }")
     };
     let at = street.in_a_lane(false);
     let mut of = street.day();

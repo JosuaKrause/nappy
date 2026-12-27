@@ -182,6 +182,8 @@ pub(crate) struct Told {
     pub paths_of: Vec<usize>,
     /// The tiles her paths were asked from, the circle's middle and its width.
     pub paths_over: Vec<(Vec<Cell>, Vec2, f64)>,
+    /// Where each body stood that the paths of the last ask were made with besides, the first first.
+    pub paths_with: Vec<Vec2>,
 }
 
 fn rows_of(among: &[&EventPlan]) -> Vec<String> {
@@ -435,6 +437,7 @@ impl Makers {
 /// answers for.
 struct Paths {
     shut: Vec<Cell>,
+    with: Vec<Vec2>,
     round: Vec<(Vec2, Vec<Cell>)>,
     heard: Rc<RefCell<Heard>>,
 }
@@ -443,9 +446,11 @@ impl DayPaths for Paths {
     fn is_shut(&self, tile: Cell) -> bool {
         self.shut.contains(&tile)
     }
-    fn with_more(&self, _: CityNow<'_>, _: &[&EventPlan]) -> Box<dyn DayPaths> {
+    fn with_more(&self, _: CityNow<'_>, more: &[&EventPlan]) -> Box<dyn DayPaths> {
+        let more = more.iter().map(|plan| plan.placed_at());
         Box::new(Self {
             shut: self.shut.clone(),
+            with: self.with.iter().copied().chain(more).collect(),
             round: self.round.clone(),
             heard: Rc::clone(&self.heard),
         })
@@ -458,7 +463,9 @@ impl DayPaths for Paths {
         radius: f64,
     ) -> Vec<(Cell, f64)> {
         let told = (from.to_vec(), center, radius);
-        self.heard.borrow_mut().told.paths_over.push(told);
+        let heard = &mut self.heard.borrow_mut().told;
+        heard.paths_over.push(told);
+        heard.paths_with.clone_from(&self.with);
         let named = self.round.iter().find(|(at, _)| *at == center);
         let reached = named.map_or(from, |(_, tiles)| tiles);
         reached.iter().map(|tile| (*tile, 0.0)).collect()
@@ -635,6 +642,7 @@ impl MakesTheDraw for Makers {
         self.heard.borrow_mut().told.paths_of.push(placed.len());
         Box::new(Paths {
             shut: self.fakes.paths.shut.clone(),
+            with: Vec::new(),
             round: self.paths_round.clone(),
             heard: Rc::clone(&self.heard),
         })
