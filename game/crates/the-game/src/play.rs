@@ -43,6 +43,8 @@ use flow::{HER_ZOOM, dawn_whole};
 pub enum Opens {
     /// The title: the city lives behind it with all its traffic, she is not there yet, and no clock of the day runs.
     AtTheTitle,
+    /// Her door: a run that went back to its checkpoint goes on in a city that never saw what came after it.
+    AtHerDoor,
     /// Nothing: she is the player's from the first step on.
     OnHerWalk,
 }
@@ -170,15 +172,19 @@ impl Play {
             at,
             (&plays.clock, plays.opens),
         );
-        let is_at_the_title = plays.opens == Opens::AtTheTitle;
         let mut flow = RunFlow::new(false);
-        if is_at_the_title {
-            flow.open_title();
-            day.step_out = None;
-        } else {
-            flow.engage();
-            day.flow.engage(&mut Vec::new());
+        match plays.opens {
+            Opens::AtTheTitle => {
+                flow.open_title();
+                day.step_out = None;
+            }
+            Opens::AtHerDoor => flow.engage(),
+            Opens::OnHerWalk => {
+                flow.engage();
+                day.flow.engage(&mut Vec::new());
+            }
         }
+        let is_on_her_walk = plays.opens == Opens::OnHerWalk;
         let mut list = DrawList::default();
         list.lie_under(&city.overhangs);
         let mut play = Self {
@@ -209,13 +215,15 @@ impl Play {
             halo: screens::ExcitementHalo::default(),
             hints: HintWatch::new(),
             still: None,
-            is_at_the_title,
-            stands_aside: is_at_the_title,
-            has_been_met: !is_at_the_title,
+            is_at_the_title: plays.opens == Opens::AtTheTitle,
+            stands_aside: !is_on_her_walk,
+            has_been_met: is_on_her_walk,
         };
         play.begin_to_think();
-        if !is_at_the_title {
-            play.set_the_meters_asked_for();
+        match plays.opens {
+            Opens::AtTheTitle => {}
+            Opens::AtHerDoor => play.begin_the_morning(false),
+            Opens::OnHerWalk => play.set_the_meters_asked_for(),
         }
         play
     }
@@ -530,6 +538,11 @@ impl Play {
 
     pub fn run(&self) -> &RunState {
         &self.run
+    }
+
+    /// The run alone, for the city it goes on in.
+    pub fn into_run(self) -> RunState {
+        self.run
     }
 
     /// What of everything lands on her now, for the carets and the halos of the steps that come: done once a picture, before

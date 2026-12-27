@@ -346,6 +346,27 @@ fn names(play: &Play, list: &DrawList, begins: &str) -> Vec<String> {
         .collect()
 }
 
+/// The raid boards it up: a window of the house over her door.
+pub(crate) fn is_the_neighbors_window_boarded(play: &mut Play) -> bool {
+    let door = play.city.houses.home_doorway().center();
+    let mut list = DrawList::default();
+    list.begin(PictureNow {
+        view: Rect::at(door - Vec2::new(160.0, 400.0), Vec2::new(320.0, 400.0)),
+        ..play.list.now()
+    });
+    let City {
+        houses,
+        windows,
+        shades,
+        ..
+    } = &mut play.city;
+    houses.draw(windows, shades, &play.made.pictures, &mut list);
+    let names = names(play, &list, "");
+    names
+        .iter()
+        .any(|name| name.contains("window") && name.contains("sealed"))
+}
+
 /// Where the first `thing` of what is a park today stands, if there is one.
 fn found_in_a_park(play: &Play, thing: &str) -> Option<Vec2> {
     let map = &play.city.map;

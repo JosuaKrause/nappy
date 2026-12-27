@@ -403,6 +403,40 @@ fn a_window_left_in_the_morning_pauses_the_day_as_it_begins() {
     assert_eq!(ticks, 1, "the step that hands her over is one of play");
 }
 
+/// The last nerve sends the run back to its checkpoint, and nothing the city was told after it stands there: the raid of day
+/// 11 boards the neighbor's window, and day 1, begun again from her door with no title before it, has him behind it.
+#[test]
+fn a_run_back_at_its_checkpoint_goes_on_in_a_city_that_knows_nothing_of_what_came_after() {
+    let (mut page, mut desk) = Desk::walked("day=11&nerves=1&daylight=0.002", WIDE, false);
+    let boarded = |page: &mut Page| {
+        let Some(Stage::Walked(play)) = &mut page.stage else {
+            panic!("the city stands");
+        };
+        crate::play::tests::is_the_neighbors_window_boarded(play)
+    };
+    assert!(boarded(&mut page));
+    let is_the_evening = |page: &Page| page.front.stands() == Stands::Summary;
+    desk.until(&mut page, 600, is_the_evening);
+    for _ in 0..20 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    desk.press(&mut page, Key::Space);
+    let mut pictures = 0;
+    while !matches!(page.stage, Some(Stage::Walked(_))) || is_the_evening(&page) {
+        assert!(pictures < 1000, "it never comes to a start");
+        desk.show(&mut page, 0, 0.0, &[]);
+        pictures += 1;
+    }
+    let run = play_of(&page).run();
+    assert_eq!((run.day(), run.neighbor_was_taken()), (1, false));
+    assert!(!boarded(&mut page));
+    assert_eq!(page.front.stands(), Stands::Nothing, "no title");
+    assert!(!is_walked(&page), "she comes out of her door");
+    desk.until(&mut page, 300, is_walked);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(is_said(&page, "Tap to walk"), "the first day's lesson");
+}
+
 /// Escape stops everything, the clock too, and a press goes on.
 #[test]
 fn a_pause_stops_the_day_and_a_press_carries_on() {

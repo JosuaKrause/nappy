@@ -78,6 +78,15 @@ enum Stage {
     Walked(Box<Play>),
 }
 
+/// What a city is made anew for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Anew {
+    /// The run is thrown away and another begins at its title.
+    ARun,
+    /// The run is back at its checkpoint, and nothing that happened to the city after it may stand there.
+    ItsCheckpoint,
+}
+
 /// The game as the page holds it.
 pub struct Page {
     config: RunConfig,
@@ -100,8 +109,8 @@ pub struct Page {
     evening_for: u32,
     /// When the last picture was, for how far two of them are apart.
     last_picture: Option<f64>,
-    /// The run is thrown away and another begins at its title.
-    begins_again: bool,
+    /// The city she walks in is given up, for this.
+    leads_to: Option<Anew>,
     /// How far the page's start is, as it was said last.
     start: Option<StartMoment>,
 }
@@ -167,7 +176,7 @@ impl Page {
             over: DrawList::default(),
             evening_for: 0,
             last_picture: None,
-            begins_again: false,
+            leads_to: None,
             start: None,
         };
         let build = option_env!("NAPPY_BUILD").unwrap_or("a build of its own");
@@ -212,23 +221,29 @@ impl Page {
                 }
                 let run = self.run.take().expect("a city is made once");
                 let made = Rc::clone(&self.made);
-                let has_a_title = !self.config.skips_the_title();
+                let again = self.leads_to.take();
+                let opens = if again == Some(Anew::ItsCheckpoint) {
+                    Opens::AtHerDoor
+                } else if self.config.skips_the_title() {
+                    Opens::OnHerWalk
+                } else {
+                    Opens::AtTheTitle
+                };
                 let plays = Plays {
-                    opens: if has_a_title {
-                        Opens::AtTheTitle
-                    } else {
-                        Opens::OnHerWalk
-                    },
+                    opens,
                     clock: Rc::clone(&self.clock),
                     steps_before: 0,
                 };
                 let play = Play::begin(plays, self.config.clone(), made, run, city, lent.query);
-                if has_a_title {
-                    self.front.open_the_title(self.begins_again);
-                    self.arrival.hold_back();
+                match opens {
+                    Opens::AtTheTitle => {
+                        self.front.open_the_title(again.is_some());
+                        self.arrival.hold_back();
+                    }
+                    Opens::AtHerDoor => self.wait_at_her_door(),
+                    Opens::OnHerWalk => {}
                 }
-                self.controls.match_the_pause(has_a_title);
-                self.begins_again = false;
+                self.controls.match_the_pause(opens != Opens::OnHerWalk);
                 self.painter.enter(Some(play.harbor()));
                 Stage::Laying(Box::new(play))
             }
@@ -286,9 +301,12 @@ impl Page {
                     lent.sheets.name(&sheets, *lent.now);
                 }
                 self.play_on(&mut play, true, lent);
-                if self.begins_again {
+                if let Some(leads_to) = self.leads_to {
                     self.front = front_of(&self.config, &self.controls);
-                    self.run = Some(run_of(self.seed, &self.config));
+                    self.run = Some(match leads_to {
+                        Anew::ARun => run_of(self.seed, &self.config),
+                        Anew::ItsCheckpoint => play.into_run(),
+                    });
                     lent.loading.say("the city", 0, 1);
                     return Stage::Told;
                 }
@@ -531,11 +549,12 @@ impl Page {
                 }
             }
             Pressed::GoOn { raised_in } => match play.go_on_from(raised_in) {
-                day_flow::Step::NextDay | day_flow::Step::CarryToCheckpoint => {
+                day_flow::Step::CarryToCheckpoint => self.leads_to = Some(Anew::ItsCheckpoint),
+                day_flow::Step::NextDay => {
                     self.front.put_the_summary_down();
                     self.wait_at_her_door();
                 }
-                day_flow::Step::RestartRun => self.begins_again = true,
+                day_flow::Step::RestartRun => self.leads_to = Some(Anew::ARun),
                 day_flow::Step::ShowEnding => {
                     self.front.put_the_summary_down();
                     self.front.show_the_evening(play);
@@ -553,7 +572,7 @@ impl Page {
                 self.controls
                     .go_on_after_the_pause(play.config().ground_rule());
             }
-            Pressed::Restart => self.begins_again = true,
+            Pressed::Restart => self.leads_to = Some(Anew::ARun),
             Pressed::Quit => {}
         }
     }

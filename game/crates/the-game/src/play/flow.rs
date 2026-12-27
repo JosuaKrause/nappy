@@ -51,7 +51,7 @@ impl Play {
     /// She waits inside and comes out as the door opens, where `shows_the_way` once the view has come back from the park;
     /// where she begins elsewhere she is the player's at once. **The park is shown behind the title alone**: whoever lost
     /// the first day and begins it again has seen it.
-    fn begin_the_morning(&mut self, shows_the_way: bool) {
+    pub(super) fn begin_the_morning(&mut self, shows_the_way: bool) {
         self.is_at_the_title = false;
         let mut news = Vec::new();
         if !self.stands_at_her_door() {
@@ -355,12 +355,11 @@ impl Play {
     pub fn go_on_from(&mut self, raised_in: u32) -> day_flow::Step {
         let step = self.flow.continued(raised_in);
         match step {
-            day_flow::Step::NextDay | day_flow::Step::CarryToCheckpoint => {
-                self.begin_the_next_day()
-            }
+            day_flow::Step::NextDay => self.begin_the_next_day(),
             day_flow::Step::ShowEnding => self.evening = Some(ending(&self.run)),
             day_flow::Step::Nothing
             | day_flow::Step::Engage
+            | day_flow::Step::CarryToCheckpoint
             | day_flow::Step::RetrySection
             | day_flow::Step::RestartRun
             | day_flow::Step::ReloadScene
@@ -370,9 +369,9 @@ impl Play {
         step
     }
 
-    /// Whether another day follows the one that is over.
+    /// Whether another day follows the one that is over in this city.
     fn has_a_next_day(&self) -> bool {
-        matches!(self.flow.mode(), Mode::DayOver | Mode::BackToCheckpoint)
+        self.flow.mode() == Mode::DayOver
     }
 
     /// One piece of the day that comes, while the evening's screen stands over a world nobody steps: the city is changed
