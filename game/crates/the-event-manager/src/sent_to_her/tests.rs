@@ -589,17 +589,19 @@ fn a_set_piece_she_never_met_is_lit_once_as_she_comes_home() {
     let id = street.plans.add(EventPlan::new(&row, Vec2::INF, &[]));
     let mut director = begun(&mut street, 3);
     let home = street.her.place;
+    // The ground its event shuts while it stands, as the manager's streaming writes it.
+    let body = Cell::new(60, 1);
+    let owner = facts::BodyOwner::Plan(id);
+    street.ground.today.obstruct_tiles(owner, &[body], false);
+    assert!(street.ground.is_obstructed(body));
     let answer = director.ask(SendAsk::WhatSheNeverMet(home), &mut street.around());
     assert_eq!(answer, Sent::Placed(vec![id]));
     assert!(
         street.plans.today(id).is_spent(),
         "burnt out for the days to come"
     );
-    let tile = street
-        .ground
-        .world_to_tile(street.plans.plan(id).placed_at());
     assert!(
-        !street.ground.is_obstructed(tile),
+        !street.ground.is_obstructed(body),
         "its ground is given back"
     );
     assert!(

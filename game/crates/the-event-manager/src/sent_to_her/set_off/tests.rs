@@ -6,6 +6,8 @@ use base::Cell;
 use base::Rect;
 use facts::EventPlan;
 use ports::{EventsAtHand, Sight, StartAsk, StartRule};
+use rows::PictureSizes;
+use rows::picture_sizes::FigureBoxes;
 use std::rc::Rc;
 
 fn a_row(street: &Street, is_it: impl Fn(&EventDef) -> bool) -> Rc<EventDef> {
@@ -27,7 +29,8 @@ fn only_what_a_place_sets_off_waits_for_her() {
     let mut street = Street::new();
     let row = street.row("dog_walker");
     assert!(!row.is_set_off_by_a_place());
-    waiting_at(&mut street, &row, at(Cell::new(3, 2)));
+    let here = street.her.place;
+    waiting_at(&mut street, &row, here);
     let mut set_off = SetOff::default();
     set_off.step(&mut street.around());
     assert!(street.warnings.badges().is_empty());
@@ -87,8 +90,16 @@ fn what_comes_all_at_once_is_warned_of_from_as_far_as_its_row_says() {
     let row = a_row(&street, |row| {
         row.is_set_off_by_a_place() && row.comes_all_at_once()
     });
-    // Just inside the row's own distance, which is further than out of her sight and the way her view can come.
-    let far = row.sets_off_within() - 8.0;
+    // With as much to draw as its crater and smoke, what is out of her sight with the way her view can come meanwhile
+    // is past the row's own distance.
+    let drawn = FigureBoxes {
+        body: Rect::new(-60.0, -60.0, 120.0, 120.0),
+        shadow: Rect::new(-8.0, -4.0, 16.0, 8.0),
+    };
+    let mut figures = base::OrderedMap::new();
+    figures.insert(rows::event_def::Look::Explosion, vec![drawn, drawn]);
+    street.sizes = PictureSizes::new(base::OrderedMap::new(), figures);
+    let far = row.sets_off_within() + 8.0;
     let place = Vec2::new(street.her.place.x() + far, street.her.place.y());
     let id = waiting_at(&mut street, &row, place);
     let mut set_off = SetOff::default();
