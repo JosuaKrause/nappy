@@ -74,3 +74,21 @@ fn a_tile_something_stands_on_today_is_never_the_one() {
     assert_eq!(picked(&mut stage, &TILES[..1]), None);
     assert_eq!(picked(&mut stage, &TILES[..2]), Some(TILES[1]));
 }
+
+#[test]
+fn a_tile_with_something_on_it_is_left_however_its_way_was_confirmed_before() {
+    let mut stage = with_an_alley();
+    let mut siting = crate::testing::Siting::that_allows(StartRule::LegalGround);
+    siting.by_the_view = true;
+    siting.refused = vec![(StartRule::OpenToIt, stage.city.tile_to_world(TILES[0]))];
+    stage.siting = Some(siting);
+    let mut chance = Random::new(3);
+    let mut ways = Ways::default();
+    let chosen = stage.lend(|around, _| {
+        let mut confirms = FakeConfirms(true);
+        assert!(ways.lead_to(TILES[0], &mut |_| true, around, &mut confirms));
+        let wanted = Wanted::at_dawn(StartRule::LegalGround);
+        pick_reachable(&TILES[..1], wanted, &mut chance, &mut ways, around, &mut confirms)
+    });
+    assert_eq!(chosen, None);
+}

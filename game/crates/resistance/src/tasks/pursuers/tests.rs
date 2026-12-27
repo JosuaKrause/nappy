@@ -129,3 +129,32 @@ fn at_a_front_door_he_comes_from_across_the_street_and_nothing_is_drawn_for_it()
         assert_eq!(drew, !across);
     }
 }
+
+#[test]
+fn the_start_his_badge_pointed_at_is_asked_again_by_each_of_four_rules() {
+    let at_the_start = |her: Vec2| her + Vec2::new(0.0, 500.0);
+    let mut stage = on_the_stage(|siting, her| {
+        siting.start = Some(start(at_the_start(her)));
+        siting.by_the_view = true;
+    });
+    let (mut pursuers, mut bench) = sent(&mut stage, false);
+    stage.siting.as_ref().expect("set").asked.borrow_mut().clear();
+    let steps = (stage.warnings.badges()[0].seconds_left / 0.1) as u32;
+    run(&mut stage, &mut pursuers, &mut bench, steps + 2);
+    let siting = stage.siting.as_ref().expect("set");
+    let mut rules: Vec<StartRule> = Vec::new();
+    for (asked, _, place) in siting.asked.borrow().iter() {
+        if *place == at_the_start(stage.her.place) {
+            rules.extend(asked);
+        }
+    }
+    // Each is asked, and a no to it means another start is looked for.
+    for rule in [
+        StartRule::OutOfSight,
+        StartRule::LegalGround,
+        StartRule::OffTheView,
+        StartRule::ClearOfTheBoundary,
+    ] {
+        assert!(rules.contains(&rule), "{rule:?} of {rules:?}");
+    }
+}

@@ -635,12 +635,25 @@ fn a_moved_mark_and_its_guard_stand_only_where_the_street_takes_them() {
         assert_ne!(tasks.mark_on_offer(), Some(best), "{refused:?}");
     }
     let mut tasks = begun(&mut stage, 6, &[]);
-    stage.siting = Some(by_her_view());
+    // The alley's other end refused, so that the best is the only place left: with her within his notice there, none.
+    let other_end = tasks
+        .marks
+        .as_ref()
+        .expect("marks")
+        .tiles()
+        .iter()
+        .filter(|tile| tile.x == column)
+        .map(|&tile| stage.city.tile_to_world(tile))
+        .find(|&place| place != best)
+        .expect("an alley has two ends");
+    let mut siting = by_her_view();
+    siting.refused = vec![(StartRule::LegalGround, other_end)];
+    stage.siting = Some(siting);
     let beside_him = guard_at + Vec2::new(robber.notice_within() - 1.0, 0.0);
     put(&mut stage, beside_him);
     stage.view.picture = Rect::at(beside_him, Vec2::new(1.0, 1.0));
     walk(&mut stage, &mut tasks, 0.5, true);
-    assert_ne!(tasks.mark_on_offer(), Some(best));
+    assert_eq!(tasks.mark_on_offer(), Some(mark));
 }
 
 #[test]
@@ -674,4 +687,12 @@ fn a_mark_at_dawn_has_its_guard_clear_of_her_door_and_a_moved_one_out_of_her_vie
         guard::set_over_the_mark(marks, mark, guard::ClearOf::Her, &mut chance, around)
     });
     assert_eq!(again, None);
+    // Nor where he would notice her from the start.
+    put(&mut stage, stood + Vec2::new(10.0, 0.0));
+    stage.view.picture = Rect::at(Vec2::ZERO, Vec2::ZERO);
+    let near_her = stage.lend(|around, _| {
+        guard::set_over_the_mark(marks, mark, guard::ClearOf::Her, &mut chance, around)
+    });
+    let place = near_her.map(|id| stage.events.live.get(id).expect("he stands").place);
+    assert!(place.is_none_or(|at| at.distance_to(stage.her.place) > robber.notice_within()));
 }
