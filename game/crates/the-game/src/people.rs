@@ -87,6 +87,11 @@ impl People {
         }
     }
 
+    /// So many steps of the city went by before its first day.
+    pub(crate) fn nobody_was_out_for(&mut self, steps: u32) {
+        self.keeper.nobody_was_out_for(steps);
+    }
+
     /// Before a day's events begin: nobody means to step anywhere yet, and the booms are the day's.
     pub(crate) fn clear_for_the_day(&mut self, gates: Gates) {
         self.moves = Moves::default();

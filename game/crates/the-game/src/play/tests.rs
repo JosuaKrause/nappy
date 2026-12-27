@@ -1216,7 +1216,10 @@ fn whole_day(query: &str) -> Play {
     let text = read("facts/tests/old_game/answers/city-4242.json");
     let city = City::of_a_file(&text, &config, &made).expect("the city is read");
     let run = run_of(city.map.city_seed(), &config);
-    let plays = Plays::TheWholeDay(Rc::new(crate::StandsStill));
+    let plays = Plays::TheWholeDay {
+        clock: Rc::new(crate::StandsStill),
+        steps_before: 0,
+    };
     Play::begin_as(plays, config, made, run, city, query)
 }
 

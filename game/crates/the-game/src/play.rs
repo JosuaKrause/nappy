@@ -28,8 +28,13 @@ pub enum Plays {
     /// As the page shows it: **no live event, since nothing draws them yet** and what nobody sees may not stop her; a day has
     /// no end of its own, and one in which a car struck her begins anew at her door.
     AsThePageShows,
-    /// The whole day with its events, to its end. The clock is what work done ahead is timed by.
-    TheWholeDay(Rc<dyn WorkClock>),
+    /// The whole day with its events, to its end.
+    TheWholeDay {
+        /// What work done ahead is timed by.
+        clock: Rc<dyn WorkClock>,
+        /// How many steps the city stood there before the day was put down in it, with nobody out.
+        steps_before: u32,
+    },
 }
 
 /// She and the camera as a recorded walk had them, handed in in place of her own step and of the camera's.
@@ -97,6 +102,9 @@ impl Play {
         let tile = words::place(query, "tile").map(|tile| Cell::new(tile.x as i32, tile.y as i32));
         let at = words::place(query, "at").or(tile.map(|tile| city.map.grid().middle_of(tile)));
         let mut people = People::of(&city.map, &made);
+        if let Plays::TheWholeDay { steps_before, .. } = plays {
+            people.nobody_was_out_for(steps_before);
+        }
         let (made_of, days) = ((&config, &*made), (&mut run, &mut trace));
         let (day, events) = dawn(&mut city, &mut people, made_of, days, (at, &plays));
         let mut list = DrawList::default();
@@ -536,7 +544,7 @@ fn dawn(
     // Nothing of a dawn is told to anybody: her day has not begun.
     let (mut orders, mut told) = (HerOrders::new(), Vec::new());
     let mut events = None;
-    if let (Plays::TheWholeDay(clock), Some(parts)) = (plays, day.planned.parts.take()) {
+    if let (Plays::TheWholeDay { clock, .. }, Some(parts)) = (plays, day.planned.parts.take()) {
         if at.is_none() {
             day.begin_at_her_door(city, A_STEP);
         }

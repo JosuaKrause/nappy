@@ -21,6 +21,9 @@ use Value::{F32, F64, I32, U8, U32};
 
 const UNSAID: [&str; 4] = ["ground written", "drawn", "draws", "answers"];
 
+/// The old game's city takes two steps before a day begun by its dev flags is put down in it. The crowd counts them.
+const OLD_STEPS_BEFORE_A_DAY: u32 = 2;
+
 /// The game, with no day before [`Game::begin`].
 #[derive(Default)]
 pub struct NewGame {
@@ -67,7 +70,10 @@ impl Game for NewGame {
             run_of_a_save(&saved)?
         };
         let city = City::of_a_seed(head.seed, &config, &made, &mut trace)?;
-        let plays = Plays::TheWholeDay(Rc::new(StandsStill));
+        let plays = Plays::TheWholeDay {
+            clock: Rc::new(StandsStill),
+            steps_before: OLD_STEPS_BEFORE_A_DAY,
+        };
         self.play = Some(Play::begin_as(plays, config, made, run, city, &query));
         self.delta = 1.0 / f64::from(head.steps_a_second);
         Ok(())
