@@ -264,11 +264,28 @@ fn as_planned(row: Rc<EventDef>, fields: &[String]) -> Rc<EventDef> {
 fn event(fields: &[String], rows: &EventCatalogue, map: &CityMap) -> Recorded {
     // A day's row may be a hotter one of the same id, which is told apart by how far it is heard.
     let heard = bits(&fields[13]);
+    // Day 3's lesson rows stand beside the catalogue's list under its ids, and so do the rows made of others.
+    let lessons = rows.all().iter().map(|row| rows.lesson_of(row));
+    let made = [
+        rows.mark_guard(),
+        rows.door_guard(),
+        Rc::clone(rows.task_guard()),
+        Rc::clone(rows.task_guard_sent()),
+        rows.neighbor_heading_home(),
+    ];
     let row = rows
         .all()
         .iter()
+        .cloned()
+        .chain(lessons)
+        .chain(made)
         .filter(|row| row.id() == fields[1])
-        .flat_map(|row| (0..=4).map(|level| rows.heated(row, level)))
+        .flat_map(|row| {
+            let heated = (0..=4).map(|level| rows.heated(&row, level));
+            std::iter::once(Rc::clone(&row))
+                .chain(heated)
+                .collect::<Vec<_>>()
+        })
         .find(|row| row.heard_within() == heard)
         .unwrap_or_else(|| panic!("no row {} heard within {heard}", fields[1]));
     let row = as_planned(row, fields);
