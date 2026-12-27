@@ -248,3 +248,6 @@ pub(super) fn costs_if_it_catches(event: &Reading<'_>, at: Vec2) -> f64 {
     }
     points * sensitivity
 }
+
+#[cfg(test)]
+mod tests;

@@ -559,3 +559,6 @@ impl<C: DerefMut<Target = Core>, S: DerefMut<Target = [Slot]>> EventCore for Tur
         .unwrap_or(false)
     }
 }
+
+#[cfg(test)]
+mod tests;
