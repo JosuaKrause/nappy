@@ -321,7 +321,8 @@ impl Play {
             StepPart::SolidNearHer => {
                 self.solid.clear();
                 let near = Rect::at(self.day.her.now().place, Vec2::ZERO).grow(REACH);
-                let owners: [&dyn SolidThings; 3] = [&city.houses, &city.walls, &city.things];
+                let owners: [&dyn SolidThings; 4] =
+                    [&city.houses, &city.walls, &city.things, &city.dressing];
                 for owner in owners {
                     owner.solid_within(near, &mut self.solid);
                 }

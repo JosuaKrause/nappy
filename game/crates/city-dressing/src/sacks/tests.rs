@@ -368,6 +368,48 @@ fn a_sack_goes_three_tiles_along_its_wall_at_the_most() {
     assert!(tried > 0);
 }
 
+/// A large heap stops her on the ground of its sacks and its chair, each drawn out to the wall behind it.
+#[test]
+fn a_large_heap_is_solid_from_its_sacks_to_the_wall_it_leans_on() {
+    let heap = |name, wall| {
+        let site = Site {
+            tile: Cell::ZERO,
+            wall,
+            pile: true,
+            roll: 0,
+            in_an_alley: false,
+        };
+        let one = Placed {
+            site,
+            name,
+            at: Vec2::new(100.0, 200.0),
+        };
+        one.solid().collect::<Vec<_>>()
+    };
+    assert_eq!(
+        heap("heap_large_up", Cell::RIGHT),
+        [
+            Rect::new(84.0, 177.0, 33.0, 42.0),
+            Rect::new(84.0, 219.0, 33.0, 6.0),
+        ]
+    );
+    assert_eq!(
+        heap("heap_large_up", Cell::LEFT),
+        [
+            Rect::new(83.0, 177.0, 32.0, 42.0),
+            Rect::new(83.0, 219.0, 15.0, 6.0),
+        ]
+    );
+    assert_eq!(
+        heap("heap_large_across", Cell::UP),
+        [
+            Rect::new(64.0, 180.0, 62.0, 29.0),
+            Rect::new(126.0, 180.0, 19.0, 20.0),
+        ]
+    );
+    assert!(heap("heap_small_up", Cell::RIGHT).is_empty());
+}
+
 /// The way past a large heap is the rest of its sidewalk, and two tiles on from it either way where she can walk there.
 #[test]
 fn the_way_past_a_large_heap_is_the_rest_of_the_sidewalk_and_two_tiles_on() {

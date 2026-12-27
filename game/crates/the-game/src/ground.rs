@@ -14,7 +14,7 @@ pub(crate) struct GroundNow<'a> {
     pub dressing: &'a mut Dressing,
     /// The tiles a body was laid on since the crowd last took its cars off such ground.
     pub cars_leave: &'a mut Vec<Cell>,
-    /// Whether a heap has moved, whose picture and solid part are the street's things' to stand anew.
+    /// Whether a heap has moved, whose picture is the street's things' to stand anew.
     pub heaps_moved: &'a mut bool,
 }
 

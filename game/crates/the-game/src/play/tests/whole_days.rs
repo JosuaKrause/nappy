@@ -3,8 +3,8 @@
 //! with what the run keeps of this one and with nothing else.
 
 use super::*;
-use facts::WorldMap as _;
-use ports::Spawn;
+use facts::{EventPlan, ShutGround, WorldMap};
+use ports::{CrowdId, Spawn};
 
 /// The rows an event of a test is made of: one that stands in the way, and one that is loud.
 const STALL: &str = "market_stall";
@@ -71,6 +71,19 @@ fn an_event_is_as_old_as_the_steps_it_was_there() {
     walk(&mut play, Vec2::ZERO, 10);
     let older = age(&play, id) - before;
     assert!((older - 10.0 * STEP).abs() < 1e-9, "{older} s in ten steps");
+}
+
+/// From the twelfth day on some heaps are large, and those stop her.
+#[test]
+fn a_large_heap_stops_her() {
+    let mut play = play("day=12");
+    let laid = play.city().dressing.laid().iter();
+    let mut heaps = laid.filter(|(what, _)| *what == "illustrated/garbage/heap_large_up");
+    let heap = heaps.next().expect("one lies along a wall that runs up").1;
+    play.put_her(heap - Vec2::new(0.0, 60.0));
+    walk(&mut play, Vec2::DOWN, 35);
+    let past = place(&play).y() - heap.y();
+    assert!(past < 0.0, "she went {past} px past the middle of it");
 }
 
 /// She is stopped by what an event stands on, as by a wall.
@@ -465,4 +478,216 @@ fn a_run_is_as_far_as_the_address_says() {
     let asked = said(&run("day=9&tasks=4&nerves=2"));
     assert_eq!(asked, (4, 2, false));
     assert!(said(&run("hard")).2);
+}
+
+fn lays(play: &mut Play, row: &str, at: Vec2) {
+    let row = play.city().rows.by_id(row).expect("a row of the table");
+    let plan = EventPlan::new(&row, at, &[]);
+    among(play, |events, among| events.lay(plan, among));
+}
+
+/// A wreck laid on a lane out of her sight takes the car there off it, in the same step.
+#[test]
+fn a_car_leaves_the_ground_a_body_is_laid_on() {
+    let mut play = play("day=6");
+    walk(&mut play, Vec2::ZERO, 5);
+    let view = play.crowd_view();
+    let cars = |play: &Play| -> Vec<Vec2> {
+        let bodies = play.people().crowd().bodies();
+        let cars = bodies.iter();
+        let cars = cars.filter(|body| matches!(body.id, CrowdId::Car(_)));
+        cars.map(|body| body.place).collect()
+    };
+    let car = cars(&play)
+        .into_iter()
+        .find(|at| !view.square.grow(200.0).has_point(*at))
+        .expect("one drives where she does not see it");
+    lays(&mut play, "burnt_out_car", car);
+    walk(&mut play, Vec2::ZERO, 1);
+    let near = cars(&play).into_iter().map(|at| at.distance_to(car));
+    let nearest = near.fold(f64::INFINITY, f64::min);
+    assert!(
+        nearest > 40.0,
+        "a car is {nearest} px from the wreck's middle"
+    );
+}
+
+/// A heap that gave way to a body is not drawn any more, in the same step.
+#[test]
+fn a_heap_that_gave_way_is_not_drawn() {
+    let mut play = play("day=13");
+    walk(&mut play, Vec2::ZERO, 1);
+    let view = play.crowd_view().shown.grow(-30.0);
+    let laid = play.city().dressing.laid().iter();
+    let mut heaps = laid.filter(|(what, at)| !what.contains("litter") && view.has_point(*at));
+    let heap = heaps.next().expect("one lies in the picture").1;
+    let drawn = |play: &mut Play| {
+        let list = picture(play, 1.0);
+        let heaps = ["heap", "sack"]
+            .map(|what| places_of(play, &list, &format!("illustrated/garbage/{what}")));
+        let lies = |on: &&Rect| on.grow(2.0).has_point(heap);
+        heaps.concat().iter().filter(lies).count()
+    };
+    let before = drawn(&mut play);
+    assert!(before > 0);
+    lays(&mut play, "burnt_out_car", heap);
+    let mut laid = play.city().dressing.laid().iter();
+    assert!(laid.all(|(_, at)| *at != heap), "it gave way");
+    walk(&mut play, Vec2::ZERO, 1);
+    assert!(drawn(&mut play) < before, "it is drawn still");
+}
+
+/// No heap of a morning lies on what a plan of the dawn stands on.
+#[test]
+fn no_heap_lies_under_a_body_of_the_dawn() {
+    let play = play("day=13");
+    let plans = play.events().plans().plans();
+    let grounds: Vec<_> = plans
+        .iter()
+        .filter(|plan| plan.is_placed() && plan.stands_as_a_fixed_body())
+        .map(|plan| (plan.row().id().to_owned(), plan.body_ground().clone()))
+        .collect();
+    assert!(grounds.len() > 5);
+    let laid = play.city().dressing.laid().iter();
+    let heaps: Vec<_> = laid.filter(|(what, _)| !what.contains("litter")).collect();
+    assert!(heaps.len() > 20, "{}", heaps.len());
+    for (what, at) in heaps {
+        for (row, ground) in &grounds {
+            let under = ShutGround::rect(Rect::at(*at, Vec2::ZERO).grow(4.0));
+            assert!(!ground.overlaps(&under), "{what} at {at:?} lies in {row}");
+        }
+    }
+}
+
+/// Nothing is laid before a door of the day while she walks, or it would stand at a hut.
+#[test]
+fn what_is_laid_while_she_walks_keeps_the_doors_clear() {
+    let mut play = play("day=9");
+    let row = play.city().rows.by_id(LOUD).expect("a row of the table");
+    let doors = play.day().planned().plan().doors().to_vec();
+    assert!(!doors.is_empty(), "the day has its huts");
+    let Play { city, events, .. } = &mut play;
+    let mut offered = 0;
+    for door in &doors {
+        let before = city.map.grid().tile_at(*door);
+        for tile in base::CellRect::new(before.x - 9, before.y - 9, 19, 19).cells() {
+            let Some(plan) = events.offered_on(city.now(), &row, tile) else {
+                continue;
+            };
+            offered += 1;
+            assert!(
+                ports::is_clear_of_the_doors(
+                    plan.body_at(),
+                    plan.walks(),
+                    &doors,
+                    row.field_reach()
+                ),
+                "it is offered at {:?}, {} px from a door at {door:?}",
+                plan.body_at(),
+                plan.body_at().distance_to(*door)
+            );
+        }
+    }
+    assert!(offered > 0, "farther off there is room");
+}
+
+/// Whatever is asked for a leg, the rule of the day aside.
+struct LetsAnyOn;
+
+impl ports::MayGoOn for LetsAnyOn {
+    fn may_take(
+        &self,
+        _: ports::WhatStands<'_>,
+        _: ports::GoesOnBy,
+        _: &Rc<rows::EventDef>,
+        _: &[Vec2],
+    ) -> bool {
+        true
+    }
+}
+
+/// A car that goes on is led by the roads as they are once the dawn's bodies are down, or it turns into a sealed street.
+#[test]
+fn a_car_that_goes_on_is_led_round_what_the_dawn_stood() {
+    let play = play("day=6");
+    let now = play.city().now();
+    let roads = facts::ThroughRoads::over(now, facts::Mover::vehicle(0.0));
+    let row = play.city().rows.by_id("police_patrol");
+    let row = row.expect("a row of the table");
+    let events = play.events();
+    let lattice = play.city().map.lattice();
+    let [up, across] = [true, false].map(|runs_up| lattice.streets(runs_up));
+    let middle = |street: &base::StreetSection, at: i32| {
+        street.start_px(i64::from(at)) + street.width_px() * 0.5
+    };
+    let mut led = 0;
+    for junction in base::CellRect::new(1, 1, 8, 8).cells() {
+        let center = Vec2::new(middle(up, junction.x), middle(across, junction.y));
+        for way in [Cell::UP, Cell::LEFT, Cell::RIGHT, Cell::DOWN] {
+            let heading = Vec2::new(f64::from(way.x), f64::from(way.y));
+            let asked = ports::LegAsk {
+                row: Rc::clone(&row),
+                rule: ports::GoesOnBy::AnyWay,
+                at: center - heading * 200.0,
+                heading,
+                her: Vec2::new(f64::INFINITY, f64::INFINITY),
+            };
+            let on = ports::WhatStands {
+                world: &now,
+                plans: events.plans(),
+            };
+            let leg = ports::LaysLegs::next_leg(events.legs(), on, &LetsAnyOn, &asked);
+            let Some(end) = leg.last().map(|end| *end - center) else {
+                continue;
+            };
+            if end.length() < 100.0 {
+                continue;
+            }
+            let out = if end.x().abs() > end.y().abs() {
+                Cell::new(end.x().signum() as i32, 0)
+            } else {
+                Cell::new(0, end.y().signum() as i32)
+            };
+            led += 1;
+            assert!(
+                roads.goes_on(junction, out),
+                "from {junction:?} {way:?} it is led {out:?}: {leg:?}"
+            );
+        }
+    }
+    assert!(led > 30, "{led} legs");
+}
+
+/// The power goes while she is far from the station, whenever she sabotaged it: not under her nose.
+#[test]
+fn the_city_goes_dark_once_she_is_far_from_the_station() {
+    let mut play = play("day=14");
+    let map = &play.city().map;
+    let lot = map.lattice().blocks_rect(map.power_station_blocks());
+    let station = play.city().now().tile_rect_to_world(lot);
+    let beside = Vec2::new(station.center().x(), station.end().y() + 20.0);
+    play.put_her(beside);
+    play.run.resistance_mut().record_the_sabotage();
+    walk(&mut play, Vec2::ZERO, 1);
+    assert!(play.city().has_power(), "she still stands beside it");
+    play.put_her(beside + Vec2::new(0.0, 600.0));
+    walk(&mut play, Vec2::ZERO, 1);
+    assert!(!play.city().has_power());
+}
+
+/// A row that comes once in a run and has come is in no later dawn of it.
+#[test]
+fn a_dawn_is_told_what_has_come_once_already() {
+    const ONCE: &str = "burning_building";
+    let mut play = play("day=3");
+    let planned = |play: &Play| {
+        let plans = play.events().plans().plans();
+        plans.iter().any(|plan| plan.row().id() == ONCE)
+    };
+    dawns_again(&mut play, |_| {});
+    assert!(planned(&play), "the day has its fire");
+    dawns_again(&mut play, |run| {
+        run.attempt_spend_mut().consume_one_shot(ONCE);
+    });
+    assert!(!planned(&play), "it burns a second time");
 }
