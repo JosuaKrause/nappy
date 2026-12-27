@@ -12,7 +12,7 @@ const WatchedSiting := preload("watched_siting.gd")
 
 const EVERY := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 const FROM_THE_FIRST_TASK := [6, 7, 8, 9, 10, 11, 12, 13, 14]
-const SMALL := {4242: {"done": [6, 9, 14]}, 17: {"mixed": [5, 9], "court": [6, 7]}}
+const SMALL := {4242: {"done": [6, 9, 14]}}
 const LARGE := {
 	4242: {"done": EVERY, "failed": EVERY, "left": EVERY, "mixed": EVERY, "court": FROM_THE_FIRST_TASK},
 	90: {"done": EVERY, "failed": EVERY, "left": EVERY, "mixed": EVERY, "court": FROM_THE_FIRST_TASK},

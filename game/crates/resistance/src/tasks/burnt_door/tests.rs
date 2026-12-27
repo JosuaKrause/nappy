@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::ResistanceHappenings;
+use crate::tasks::pursuers::Pursuers;
 use crate::tasks::{ForTheTask, Ways};
 use crate::testing::{Stage, town};
 use base::Random;
@@ -28,6 +29,8 @@ fn place(stage: &mut Stage) -> Option<OnOffer> {
             },
             chance: &mut Random::new(7),
             ways: &mut Ways::default(),
+            pursuers: &mut Pursuers::default(),
+            day: 8,
         };
         BurntDoor.place(step.expect("day 8 has a task"), Vec2::ZERO, &mut lent)
     })

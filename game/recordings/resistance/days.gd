@@ -6,7 +6,7 @@ extends "res://game/recordings/finding-the-way/ground_file.gd"
 
 const Ways := preload("res://game/recordings/finding-the-way/days.gd")
 
-const SMALL := {4242: [1, 13], 17: [5, 10]}
+const SMALL := {4242: [13]}
 const LARGE := {4242: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
 	90: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
 	17: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]}

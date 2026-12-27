@@ -72,6 +72,8 @@ pub(super) struct Asked {
     pub(super) siting: Vec<(Vec<StartRule>, Vec2, bool)>,
     pub(super) ways: Vec<(Cell, bool)>,
     pub(super) unreached: Vec<Cell>,
+    /// The places a guard has no clear line to his roadblock from.
+    pub(super) hidden: Vec<Vec2>,
 }
 
 pub(super) fn asked(dawn: &Json) -> Asked {
@@ -79,6 +81,7 @@ pub(super) fn asked(dawn: &Json) -> Asked {
         siting: Vec::new(),
         ways: Vec::new(),
         unreached: Vec::new(),
+        hidden: Vec::new(),
     };
     for one in list(dawn, "asked") {
         let parts = one.as_list().expect("a question and its answer");
@@ -89,6 +92,11 @@ pub(super) fn asked(dawn: &Json) -> Asked {
             "reach" => {
                 if !answer {
                     asked.unreached.push(tile(&parts[1]));
+                }
+            }
+            "line" => {
+                if !answer {
+                    asked.hidden.push(place(&parts[1]));
                 }
             }
             // What whoever comes after her is asked by, which is not the tasks' own.

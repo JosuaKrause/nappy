@@ -2,8 +2,8 @@
 //! run's own fire left; a run whose fire left none burns a front near the mark for it.
 
 use super::contact::Touch;
-use super::{Lent, OnOffer, Task, contact, mark, near};
-use base::{Cell, Vec2, frontage, run_trace, tuning};
+use super::{Lent, OnOffer, Task, contact, kept, mark, near};
+use base::{Cell, Vec2, frontage, run_trace};
 use facts::EventId;
 use ports::{AroundHer, FrontOrder, Spawn, StartRule};
 use rows::EventDef;
@@ -62,23 +62,7 @@ impl Task for BurntDoor {
 
 /// The shell the run's fire left at `at`: the day's own where it stands there, kept in the world from now on, else a new one.
 fn the_runs_shell(row: &Rc<EventDef>, at: Vec2, around: &mut AroundHer<'_>) -> EventId {
-    let plans = &*around.on.plans;
-    let days = plans.ids().iter().copied().find(|&id| {
-        let plan = plans.plan(id);
-        plan.is_placed()
-            && !plans.today(id).is_spent()
-            && plan.row_id() == row.id()
-            && plan.placed_at().distance_to(at) < tuning::TILE_SIZE as f64
-    });
-    let kept = days.and_then(|plan| {
-        let event = around
-            .events
-            .of_plan(plan)
-            .or_else(|| around.events.stream(&mut around.on, plan, true));
-        around.on.plans.today_mut(plan).keep_in_the_world();
-        event
-    });
-    kept.unwrap_or_else(|| spawn(row, at, around))
+    kept::the_days_own(row.id(), at, around).unwrap_or_else(|| spawn(row, at, around))
 }
 
 fn spawn(row: &Rc<EventDef>, at: Vec2, around: &mut AroundHer<'_>) -> EventId {

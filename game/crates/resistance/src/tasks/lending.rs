@@ -42,6 +42,8 @@ pub(super) struct Bench {
     pub(super) confirms: FakeConfirms,
     pub(super) chance: Random,
     pub(super) ways: Ways,
+    pub(super) pursuers: Pursuers,
+    pub(super) day: i64,
     pub(super) sweeps: [[Sweep; 2]; 2],
 }
 
@@ -51,6 +53,8 @@ impl Bench {
             confirms: FakeConfirms(stands),
             chance: Random::new(7),
             ways: Ways::default(),
+            pursuers: Pursuers::default(),
+            day: 13,
             sweeps: Default::default(),
         }
     }
@@ -75,6 +79,8 @@ impl Bench {
                 },
                 chance: &mut self.chance,
                 ways: &mut self.ways,
+                pursuers: &mut self.pursuers,
+                day: self.day,
             })
         })
     }

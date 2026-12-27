@@ -5,7 +5,7 @@ extends "res://game/recordings/resistance/dawns.gd"
 ## Nothing but the director steps, so whoever stands in the street stands still.
 
 const TASK_DAYS := {
-	false: {4242: {"done": [6, 9, 10]}},
+	false: {4242: {"done": [6, 7, 8, 9, 10, 11, 12, 13, 14], "lost": [6, 7, 8, 10]}},
 	true: {
 		4242: {"done": [6, 7, 8, 9, 10, 11, 12, 13, 14], "lost": [6, 7, 8, 10]},
 		90: {"done": [6, 7, 8, 9, 10, 11, 12, 13, 14], "lost": [6, 7, 8, 10]},
@@ -13,6 +13,9 @@ const TASK_DAYS := {
 	},
 }
 const STEP := 0.5
+## What the day has farther from her than this, in px, is left out: no task is looked for so far off but the masts,
+## which are kept, and day 10's walk home, for which all is.
+const KEPT_WITHIN := 1500.0
 
 var _steps: Array[String] = []
 var _view := VisibleView.new()
@@ -159,10 +162,15 @@ func _stand(starts: Watch, at: Vector2, crosses := false) -> void:
 	if step != null and not step.is_pickup and director.told.has(step.index):
 		if burned != Vector2.INF:
 			fields.append(_named("burned", _place(burned)))
-		fields.append(_named("shut", _list(director._reach().shut().keys(), _cell)))
+		var map := starts.city().map()
+		var is_kept := func(place: Vector2) -> bool:
+			return step.target_kind == ResistanceSteps.TargetKind.NEIGHBOR or place.distance_to(at) <= KEPT_WITHIN
+		var shut := director._reach().shut().keys().filter(
+				func(tile: Vector2i) -> bool: return is_kept.call(map.tile_to_world(tile)))
+		fields.append(_named("shut", _list(shut, _cell)))
 		var plans: Array[String] = []
 		for plan in RunCity.events(starts.city()).plans():
-			if plan.is_placed() and not plan.is_spent():
+			if plan.is_placed() and not plan.is_spent() and (plan.mast_id() != "" or is_kept.call(plan.placed_at())):
 				plans.append("[%s,%s,%s,%s,%s]" % [_text(plan.row_id()), _place(plan.placed_at()), _place(plan.faces()), _text(plan.mast_id()), _list(plan.walks(), _place)])
 		fields.append(_named("plans", "[%s]" % ",".join(plans)))
 		if step.target_kind == ResistanceSteps.TargetKind.SCAR and rider != null:

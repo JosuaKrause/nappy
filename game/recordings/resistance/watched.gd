@@ -3,6 +3,9 @@ extends ResistanceDirector
 ## in the order it asks, what it tells and what it writes to the log. It changes no answer. `dawns.gd` stands it in the
 ## director's place.
 
+const Writer := preload("../facts/city_file.gd")
+
+var _writer := Writer.new()
 var watching := false
 ## Each question of the dawn and its answer, as one JSON value.
 var asked: Array[String] = []
@@ -38,8 +41,16 @@ func _tell_a_contact_is_on_offer() -> void:
 
 func _reachable_from_home(tile: Vector2i) -> bool:
 	var answer := super(tile)
-	if watching:
+	# In a walk only the refusals are kept: the rest is most of what is asked.
+	if watching and not (walking and answer):
 		asked.append("[\"reach\",[%d,%d],%s]" % [tile.x, tile.y, "true" if answer else "false"])
+	return answer
+
+
+func _guards_along_a_clear_line(feet: Vector2, body: Vector2) -> bool:
+	var answer := super(feet, body)
+	if watching:
+		asked.append("[\"line\",%s,%s]" % [_writer._place(feet), "true" if answer else "false"])
 	return answer
 
 

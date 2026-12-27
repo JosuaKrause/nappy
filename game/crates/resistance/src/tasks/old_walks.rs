@@ -3,9 +3,8 @@
 //! `game/recordings/resistance/ask_walks.sh` asks the old game and says how these are held to a larger set, with
 //! `cargo test --release -p resistance --lib tasks::old_walks`.
 //!
-//! She stands where she stood, and what another part answers is taken from the recording, looked up by the question.
-//! **Not held yet, for who comes after her at a task's end is not written**: its lines,
-//! what it asks and the draws once a task is done; and where the arrow points among several places.
+//! She stands where she stood, and what another part answers is taken from the recording, looked up by the question. Where
+//! whoever comes after her sets out is another part's to find, so that he is sent is held here and not his place.
 
 use super::lending::Sweep;
 use super::old_game::{asked, begun, bits_of, maybe, of, tile};
@@ -15,17 +14,6 @@ use crate::testing::{Siting, Stage};
 use base::{Json, Rect};
 use facts::{BodyStance, CityMap, WorldMap};
 use ports::{DaysPlans, EventNow, FakePlans, SeenGround};
-
-/// The days whose task is written: the walk of another day is held up to the step its mark is read in.
-const WRITTEN: [i64; 8] = [6, 7, 8, 9, 10, 11, 12, 14];
-
-/// The lines nobody writes yet.
-const NOT_YET: [&str; 4] = [
-    "task handed over",
-    "task done under the boom",
-    "the roadblock is done",
-    "day 12",
-];
 
 struct Ways {
     answers: Vec<(Cell, bool)>,
@@ -140,7 +128,15 @@ fn stood_aside(stage: &Stage, step: &Json) -> Option<(Vec2, Vec2)> {
     step.get("plans")?;
     let ground = step.get("ground").filter(|tile| **tile != Json::Null)?;
     let rider = step.get("rider").filter(|rider| **rider != Json::Null)?;
-    Some((stage.city.tile_to_world(tile(ground)), place(rider)))
+    let rider = place(rider);
+    // A roadblock stands off the middle of its tile too, and she is sent to a tile beside it.
+    let roadblock = stage.plans.ids().iter().find_map(|&id| {
+        let plan = stage.plans.plan(id);
+        let is_it = plan.row_id() == "roadblock" && plan.placed_at().distance_to(rider) < 64.0;
+        is_it.then(|| plan.placed_at())
+    });
+    let at = roadblock.unwrap_or_else(|| stage.city.tile_to_world(tile(ground)));
+    Some((at, rider))
 }
 
 fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
@@ -167,8 +163,8 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
     });
     for (number, step) in steps.iter().enumerate() {
         let label = format!("{label} day {day} step {number}");
-        let was_read = *of(step, "read") != Json::Null;
-        if was_read && !WRITTEN.contains(&day) {
+        // The day's sections are not in the recording, so where a roadblock is put across one the walk is held up to that.
+        if is_said(step, "is put across a section") {
             break;
         }
         let her = place(of(step, "her"));
@@ -188,7 +184,7 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
             alike.push(stage.events.stand(EventNow::standing(&row, place(at))));
         }
         // Lost: what it rode on was taken away before this step.
-        if stage_lost(step)
+        if is_said(step, "lost its contact")
             && let Some(rider) = tasks.on_offer().and_then(|offer| offer.rider)
         {
             stage.events.live.take(rider);
@@ -214,8 +210,29 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
         let old = asked(step);
         let mut siting = Siting::that_allows(StartRule::OutOfSight);
         siting.answers.clone_from(&old.siting);
+        // Whoever comes after her had a start, or was owed. Where the search drew nothing he came from across the street.
+        let state = tasks.chance.as_ref().expect("a day has begun").state();
+        let draws = state_of(step);
+        siting.start = (!is_said(step, "has no open way at her")).then_some(ports::Start {
+            at: her,
+            clear: true,
+            beside: false,
+            across: false,
+        });
+        siting.across = if draws == state { her } else { Vec2::INF };
         stage.siting = Some(siting);
         stage.reach.shut = step.get("shut").map_or_else(Vec::new, cells);
+        stage.ways.hidden.clone_from(&old.hidden);
+        stage.reach.paths.clear();
+        if step.get("plans").is_some() && day == 13 {
+            let city = facts::CityNow {
+                map,
+                today: &stage.city.today,
+            };
+            let far = *facts::mark_rings(map.lattice()).last().expect("three");
+            let paths = paths_over(city, &stage.reach.shut, her, far);
+            stage.reach.paths.push((far, paths));
+        }
         stage.reach.shut.extend(&old.unreached);
         if let Some(fronts) = step.get("fronts") {
             stage.dawn.offers = cells(fronts).into_iter().map(|tile| (tile, 1.0)).collect();
@@ -237,10 +254,7 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
             answers: old.ways.clone(),
             asked: Vec::new(),
         };
-        let crossing = list(step, "notes").iter().any(|note| {
-            let line = note.as_list().expect("a kind and a line")[1].as_str();
-            line.is_some_and(|line| line.contains("she crossed the district door"))
-        });
+        let crossing = is_said(step, "she crossed the district door");
         let axis = region.as_ref().and_then(|region| {
             let boom = region
                 .door_plans()
@@ -273,12 +287,33 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
     held
 }
 
-/// Whether the task was lost in this step for want of the thing it rode on.
-fn stage_lost(step: &Json) -> bool {
+/// Whether a line the step logged says this.
+fn is_said(step: &Json, words: &str) -> bool {
     list(step, "notes").iter().any(|note| {
         let line = note.as_list().expect("a kind and a line")[1].as_str();
-        line.is_some_and(|line| line.contains("lost its contact"))
+        line.is_some_and(|line| line.contains(words))
     })
+}
+
+/// The tiles her paths reach over the recorded ground without leaving the circle, each with how far off it lies.
+fn paths_over(city: facts::CityNow<'_>, shut: &[Cell], her: Vec2, far: f64) -> Vec<(Cell, f64)> {
+    let start = city.world_to_tile(her);
+    let center = city.tile_to_world(start);
+    let mut found = vec![(start, 0.0)];
+    let mut known: base::OrderedSet<Cell> = shut.iter().copied().collect();
+    known.insert(start);
+    let mut head = 0;
+    while let Some(&(tile, _)) = found.get(head) {
+        head += 1;
+        for step in [Cell::LEFT, Cell::RIGHT, Cell::UP, Cell::DOWN] {
+            let next = tile + step;
+            let away = city.tile_to_world(next).distance_to(center);
+            if away < far && city.map.is_walkable(next) && known.insert(next) {
+                found.push((next, away));
+            }
+        }
+    }
+    found
 }
 
 fn compare(
@@ -301,7 +336,6 @@ fn compare(
         .iter()
         .map(|note| note.as_list().expect("a kind and a line")[1].clone())
         .map(|line| line.as_str().expect("a line").to_owned())
-        .filter(|line| !NOT_YET.iter().any(|start| line.starts_with(start)))
         .collect();
     assert_eq!(notes, old_notes, "{label}: the log");
     let siting = stage.siting.as_ref().expect("set for the step");
@@ -309,7 +343,7 @@ fn compare(
         .asked
         .borrow()
         .iter()
-        .filter(|(_, _, at)| *at != Vec2::INF)
+        .filter(|(rules, _, at)| *at != Vec2::INF && rules[..] != [StartRule::ClearRun])
         .map(|(rules, _, at)| (rules.clone(), bits_of(*at)))
         .collect();
     let is_open = matches!(tasks.today, Today::Open { .. });
@@ -372,13 +406,15 @@ fn compare(
     if is_open {
         let arrow = tasks.arrow_points_at(&stage.events).map(bits_of);
         assert_eq!(arrow, maybe(of(step, "arrow")), "{label}: the arrow");
-        let draws: i64 = of(step, "draws")
-            .as_str()
-            .and_then(|state| state.parse().ok())
-            .expect("a state");
-        let now = tasks.chance.as_ref().expect("a day has begun").state();
-        assert_eq!(now, draws, "{label}: the draws");
     }
+    let now = tasks.chance.as_ref().expect("a day has begun").state();
+    assert_eq!(now, state_of(step), "{label}: the draws");
+}
+
+/// Where the day's stream of draws stood after the step.
+fn state_of(step: &Json) -> i64 {
+    let state = of(step, "draws").as_str().expect("a state");
+    state.parse().expect("a number")
 }
 
 fn contact_place(stage: &Stage, offer: &OnOffer) -> Option<Vec2> {

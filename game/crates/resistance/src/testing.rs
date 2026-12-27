@@ -29,15 +29,17 @@ pub(crate) const TILES_UP: i32 = 6;
 pub(crate) const TILES_ACROSS: i32 = 4;
 
 /// The tiles from her door's tile below to the near end of each way along her street, as the room is given.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(crate) struct FakeRoom {
     pub east: u32,
     pub west: u32,
+    /// What it builds, wherever it is asked to.
+    pub plan: Option<EventPlan>,
 }
 
 impl BuildsPlans for FakeRoom {
     fn build(&self, _: CityNow<'_>, _: &BuildAsk, _: &mut base::Random) -> Option<EventPlan> {
-        None
+        self.plan.clone()
     }
     fn room_along(&self, _: CityNow<'_>, _: Cell, way: Cell) -> u32 {
         if way == Cell::RIGHT {
@@ -226,6 +228,11 @@ pub(crate) struct Siting {
     pub asked: RefCell<Vec<Asked>>,
     /// The tiles a neighbor's walk may begin on, where a test says so: every question of a drawing is of those then.
     pub starts: Option<Vec<Cell>>,
+    /// Whether a drawing is off her view is answered by the view itself, and every other rule holds.
+    pub by_the_view: bool,
+    /// Where somebody sent after her starts out of her sight, and where across the street; asked by no rule of its own.
+    pub start: Option<ports::Start>,
+    pub across: Vec2,
 }
 
 /// One question to a [`Siting`].
@@ -238,6 +245,9 @@ impl Siting {
             answers: Vec::new(),
             asked: RefCell::default(),
             starts: None,
+            by_the_view: false,
+            start: None,
+            across: Vec2::INF,
         }
     }
 }
@@ -256,6 +266,10 @@ impl ports::WhereToStart for Siting {
             return starts.contains(&sight.world.world_to_tile(at));
         }
         self.asked.borrow_mut().push((rules.to_vec(), *ask, at));
+        if self.by_the_view {
+            let drawn = base::Rect::at(at + ask.drawing.position, ask.drawing.size);
+            return rules != [ports::StartRule::DrawingOffTheView] || !sight.view.sees_any(drawn);
+        }
         if self.answers.is_empty() {
             return rules == [self.yes_to];
         }
@@ -284,10 +298,10 @@ impl ports::WhereToStart for Siting {
         _: &[Vec2],
         _: bool,
     ) -> Option<ports::Start> {
-        panic!("not asked")
+        self.start
     }
     fn across_the_street(&self, _: ports::Sight<'_>, _: &ports::StartAsk) -> Vec2 {
-        panic!("not asked")
+        self.across
     }
     fn just_out_of_sight(&self, _: ports::Sight<'_>, _: base::Rect, _: Vec2, _: Vec2) -> Vec2 {
         panic!("not asked")
@@ -420,6 +434,7 @@ impl Stage {
             builds: FakeRoom {
                 east: 200,
                 west: 100,
+                plan: None,
             },
             legs: FakeLegs::default(),
             fronts: FakeFronts::default(),

@@ -14,8 +14,7 @@
 //!
 //! A task whose place has rules of its own hangs in as a [`Task`] by a line of the table [`TASKS`].
 //!
-//! Replaces `src/resistance/resistance_director.gd` and `src/resistance/contact_point.gd`. The red arrow's choice among
-//! several places, the tasks of days 11 and 13 and who comes after her are not here yet.
+//! Replaces `src/resistance/resistance_director.gd` and `src/resistance/contact_point.gd`.
 
 mod alley;
 mod arrow;
@@ -24,12 +23,15 @@ mod contact;
 mod district_door;
 mod errand;
 mod guard;
+mod kept;
 mod look_alikes;
 mod mark;
 mod mast;
 mod near;
 mod neighbor_walks_home;
 mod pick;
+mod pursuers;
+mod roadblock;
 mod swing;
 mod way;
 
@@ -38,9 +40,10 @@ use base::{Cell, Random, Vec2, run_trace, words};
 use facts::{ChalkMarks, EventId, RegionPlan, RunNews};
 use mark::Notice;
 use ports::{
-    AroundHer, ConfirmsAWay, Cordon, EventPhase, EventWord, KeptWalk, LiveEvents, SendAsk,
-    SendsToHer, Sent, StartRule, SweptWalks, Told,
+    AroundHer, Comes, ConfirmsAWay, Cordon, EventPhase, EventWord, KeptWalk, LiveEvents, Owed,
+    OwnsWarnings, SendAsk, SendsToHer, Sent, StartRule, SweptWalks, Told, Warned, WarningId,
 };
+use pursuers::Pursuers;
 use rows::resistance_steps::{self, Step, TargetKind};
 use way::Ways;
 
@@ -106,12 +109,16 @@ struct Lent<'l, 'a, 'b> {
     task: &'l mut ForTheTask<'b>,
     chance: &'l mut Random,
     ways: &'l mut Ways,
+    pursuers: &'l mut Pursuers,
+    day: i64,
 }
 
 /// **A task whose place has rules of its own**, with what it keeps while the day lasts. It is made as its mark is read.
 trait Task {
     /// Places the task of the mark she has just read at `mark`, `None` where it has nowhere to go today.
     fn place(&mut self, step: &Step, mark: Vec2, lent: &mut Lent<'_, '_, '_>) -> Option<OnOffer>;
+    /// It is told of as on offer: who guards it is set now.
+    fn is_told_of(&mut self, _offer: &OnOffer, _lent: &mut Lent<'_, '_, '_>) {}
     /// A step while it is on offer: which of several things she is at, and which the arrow points at.
     fn step(&mut self, _delta: f64, _offer: &mut OnOffer, _lent: &mut Lent<'_, '_, '_>) {}
     /// The thing in the street the red arrow ends on, where that need not be the one the place rides on.
@@ -125,7 +132,7 @@ trait Task {
     /// What doing it changes, beside what every step's completion does.
     fn done(&mut self, _offer: &OnOffer, _lent: &mut Lent<'_, '_, '_>) {}
     /// A step after it is done or lost: whoever has still to go.
-    fn after(&mut self, _delta: f64, _around: &mut AroundHer<'_>) {}
+    fn after(&mut self, _delta: f64, _lent: &mut Lent<'_, '_, '_>) {}
     /// The door the task asks her to cross, where her crossing at `at`, going along `axis`, is of that one.
     fn door_crossed(&self, _at: Vec2, _axis: Vec2, _around: &AroundHer<'_>) -> Option<Vec2> {
         None
@@ -164,6 +171,10 @@ const TASKS: &[TaskLine] = &[
         is_of: |step| step.target_kind() == TargetKind::ParkSwing,
         make: || Box::new(swing::Swing),
     },
+    TaskLine {
+        is_of: |step| step.is_a_guarded_band,
+        make: || Box::new(roadblock::Roadblock::default()),
+    },
 ];
 
 /// Where the day's step stands. **One value**: she is offered one place or none, and it is open, touched or done.
@@ -198,6 +209,10 @@ pub struct ResistanceTasks {
     /// The robber who waits by the mark.
     guard: Option<EventId>,
     ways: Ways,
+    /// She crossed the day's door under its boom, so its own guard is after her already.
+    under_the_boom: bool,
+    /// Who was sent after her for what she did.
+    pursuers: Pursuers,
     /// Where a mark may stand on the day, made as a day with a mark begins. **A day's repaint moves some of them**, so
     /// they are the day's and not the laid city's.
     marks: Option<ChalkMarks>,
@@ -279,8 +294,16 @@ impl ResistanceTasks {
     /// and a mark she has not noticed may move.
     pub fn step(&mut self, delta: f64, around: &mut AroundHer<'_>, lent: &mut ForTheTask<'_>) {
         let Today::Open { offer, .. } = &mut self.today else {
-            if let Some(task) = &mut self.task {
-                task.after(delta, around);
+            if let (Some(task), Some(chance)) = (&mut self.task, &mut self.chance) {
+                let mut lent = Lent {
+                    around,
+                    task: lent,
+                    chance,
+                    ways: &mut self.ways,
+                    pursuers: &mut self.pursuers,
+                    day: self.day,
+                };
+                task.after(delta, &mut lent);
             }
             return;
         };
@@ -310,6 +333,8 @@ impl ResistanceTasks {
                 task: lent,
                 chance,
                 ways: &mut self.ways,
+                pursuers: &mut self.pursuers,
+                day: self.day,
             };
             task.step(delta, offer, &mut lent);
         }
@@ -444,6 +469,7 @@ impl ResistanceTasks {
         } else {
             "under the boom, not inspected"
         };
+        self.under_the_boom = !inspected;
         let index = offer.step.index;
         let line = format!("step {index}: she crossed the district door at {tile}, {how}");
         around.trace.note("contact", line);
@@ -484,11 +510,33 @@ impl ResistanceTasks {
                 task: lent,
                 chance,
                 ways: &mut self.ways,
+                pursuers: &mut self.pursuers,
+                day: self.day,
             };
             task.done(&offer, &mut lent);
         }
+        self.send_somebody_after_her(step, around);
         if step.needs_goal {
             around.run.resistance_mut().record_the_sabotage();
+        }
+    }
+
+    /// Every task sends somebody after her as she has done it, but the neighbor's, whom nobody guards, and the roadblock,
+    /// whose own guard comes.
+    fn send_somebody_after_her(&mut self, step: &Step, around: &mut AroundHer<'_>) {
+        if step.is_a_guarded_band || step.target_kind() == TargetKind::Neighbor {
+            return;
+        }
+        if self.under_the_boom {
+            let line = "task done under the boom: the door's own guard is after her, and nobody else is sent";
+            around.trace.note("roll", line.to_owned());
+            return;
+        }
+        if let (Some(row), Some(chance)) = (around.rows.by_id(step.trap_row), &mut self.chance) {
+            let is_at_a_front =
+                step.at_a_front_door || step.target_kind() == TargetKind::StationDoor;
+            self.pursuers
+                .send(&row, is_at_a_front, step.trap_noun, chance, around);
         }
     }
 
@@ -519,6 +567,8 @@ impl ResistanceTasks {
                 task: lent,
                 chance,
                 ways: &mut self.ways,
+                pursuers: &mut self.pursuers,
+                day: self.day,
             },
         );
         if let Some(offer) = placed {
@@ -526,6 +576,15 @@ impl ResistanceTasks {
             let away = words::fixed(mark.distance_to(offer.at), 0);
             let line = format!("step {index} stands {away}px from the mark it was read at");
             around.trace.note("contact", line);
+            let mut told = Lent {
+                around,
+                task: lent,
+                chance,
+                ways: &mut self.ways,
+                pursuers: &mut self.pursuers,
+                day: self.day,
+            };
+            task.is_told_of(&offer, &mut told);
             self.today = Today::Open { offer, pulsed: 0.0 };
             self.task = Some(task);
         } else {
@@ -584,6 +643,24 @@ impl ResistanceTasks {
     /// The robber who waits by the mark, by his number.
     pub fn guard_of_the_mark(&self) -> Option<EventId> {
         self.guard
+    }
+}
+
+/// Who was sent after her is the tasks' own to answer for, from his badge to his coming.
+impl OwnsWarnings for ResistanceTasks {
+    fn comes(&mut self, warning: &Warned, id: WarningId, around: &mut AroundHer<'_>) -> Comes {
+        let Some(chance) = &mut self.chance else {
+            return Comes::Never;
+        };
+        self.pursuers.comes(warning, id, chance, around)
+    }
+    fn search_again(&mut self, owed: Owed, around: &mut AroundHer<'_>) {
+        if let Some(chance) = &mut self.chance {
+            self.pursuers.search_again(&owed, chance, around);
+        }
+    }
+    fn was_withdrawn(&mut self, _: &Warned, id: WarningId, around: &mut AroundHer<'_>) {
+        self.pursuers.was_withdrawn(id, around);
     }
 }
 

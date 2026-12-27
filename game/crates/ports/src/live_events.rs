@@ -716,7 +716,8 @@ pub struct FakeEvents {
     pub loudest: Vec<(EventId, f64)>,
     pub seen: Vec<EventSeen>,
     pub spawned: Vec<(EventId, Spawn)>,
-    /// Where an event comes to stand that is made at the first of the two places, for a vehicle that is set to its curb.
+    /// Where an event comes to stand that is made at the first of the two places, for a vehicle or a
+    /// roadblock that is set to its curb.
     pub set_aside: Option<(Vec2, Vec2)>,
     pub told: Vec<(EventId, EventWord)>,
     pub streamed: Vec<(PlanId, bool)>,
@@ -733,6 +734,12 @@ pub struct FakeEvents {
 }
 
 impl FakeEvents {
+    /// Where one made at `at` comes to stand.
+    fn stands_aside(&self, at: Vec2) -> Vec2 {
+        let stands = self.set_aside.filter(|(from, _)| *from == at);
+        stands.map_or(at, |(_, to)| to)
+    }
+
     /// Makes an event live, `event` with the number it gets.
     pub fn stand(&mut self, event: EventNow) -> EventId {
         let id = self.live.seat(event);
@@ -830,9 +837,7 @@ impl EventsAtHand for FakeEvents {
         self.rolls_the_pelican
     }
     fn spawn(&mut self, _on: &mut GroundAndPlans<'_>, asked: &Spawn) -> EventId {
-        let stands = self.set_aside.filter(|(from, _)| *from == asked.at);
-        let at = stands.map_or(asked.at, |(_, to)| to);
-        let mut event = EventNow::standing(&asked.row, at);
+        let mut event = EventNow::standing(&asked.row, self.stands_aside(asked.at));
         event.facing = asked.facing;
         event.ways.clone_from(&asked.route);
         event.age = asked.aged;
@@ -885,7 +890,8 @@ impl EventsAtHand for FakeEvents {
         }
         into_the_world.then(|| {
             let what = on.plans.plan(plan);
-            let id = self.stand(EventNow::standing(what.row(), what.placed_at()));
+            let at = self.stands_aside(what.placed_at());
+            let id = self.stand(EventNow::standing(what.row(), at));
             self.of_plans.push((plan, id));
             id
         })

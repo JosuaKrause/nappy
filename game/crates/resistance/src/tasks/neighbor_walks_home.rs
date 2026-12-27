@@ -98,7 +98,8 @@ impl Task for NeighborWalksHome {
         around.trace.note("contact", line);
     }
 
-    fn after(&mut self, _delta: f64, around: &mut AroundHer<'_>) {
+    fn after(&mut self, _: f64, lent: &mut Lent<'_, '_, '_>) {
+        let around = &mut *lent.around;
         let Some(rider) = self.taken else {
             return;
         };

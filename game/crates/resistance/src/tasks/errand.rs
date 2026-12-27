@@ -8,7 +8,7 @@ use super::look_alikes::LookAlikes;
 use super::{Lent, OnOffer, REACH, Task, near};
 use base::{Vec2, words};
 use facts::EventId;
-use ports::{AroundHer, EventWord, Spawn};
+use ports::{EventWord, Spawn};
 use rows::resistance_steps::Step;
 
 /// How long he goes on shouting once he has the note, in seconds.
@@ -69,7 +69,8 @@ impl Task for Errand {
         }
     }
 
-    fn after(&mut self, delta: f64, around: &mut AroundHer<'_>) {
+    fn after(&mut self, delta: f64, lent: &mut Lent<'_, '_, '_>) {
+        let around = &mut *lent.around;
         let Some((rider, left)) = self.lingering else {
             return;
         };

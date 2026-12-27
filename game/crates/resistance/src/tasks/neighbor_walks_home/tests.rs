@@ -1,6 +1,7 @@
 //! The neighbor's end: home before she comes, and gone once she does not look.
 
 use super::*;
+use crate::tasks::lending::Bench;
 use crate::testing::{Stage, town};
 use ports::{EventNow, SeenGround};
 use rows::resistance_steps;
@@ -30,11 +31,12 @@ fn home_the_neighbor_is_lost_and_taken_once_she_does_not_see_it() {
         covered: None,
     };
     stage.ways.refused = vec![at];
-    stage.lend(|around, _| task.after(0.5, around));
+    let mut bench = Bench::where_a_way(true);
+    bench.lend(&mut stage, |lent| task.after(0.5, lent));
     assert!(stage.events.told.is_empty());
     stage.ways.refused.clear();
     for _ in 0..2 {
-        stage.lend(|around, _| task.after(0.5, around));
+        bench.lend(&mut stage, |lent| task.after(0.5, lent));
     }
     assert_eq!(stage.events.told.len(), 1);
     assert_eq!(stage.said(), ["the neighbor is taken with the raid"]);

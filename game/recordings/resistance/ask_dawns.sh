@@ -5,7 +5,7 @@
 #   game/recordings/resistance/ask_dawns.sh             # the small set, which stands beside the tests
 #   game/recordings/resistance/ask_dawns.sh FOLDER      # the large one, into FOLDER, which has to be empty or not there
 #
-# The small set holds a few dawns of the city 4242 and of the city 17, whose streets are uneven; the large set holds
+# The small set holds a few dawns of the city 4242; the large set, uneven streets among them, holds
 # fourteen days of the cities 4242, 90 and 17, each in five runs that do, lose or leave the tasks of the days before
 # (dawns.gd says which). Each dawn is what the run held, what the old director asked of the siting and the walk and was
 # answered, and what it offered. Everything is asked twice, and written down only when both answers are the same. The

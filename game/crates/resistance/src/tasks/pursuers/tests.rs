@@ -1,0 +1,131 @@
+//! Who is sent after her: his badge first, then he, and what becomes of one with no start.
+
+use super::*;
+use crate::tasks::lending::Bench;
+use crate::testing::{Siting, Stage, town};
+use ports::OwnsWarnings;
+
+/// The pursuers as an owner on the board, with the day's stream.
+struct Owner<'a>(&'a mut Pursuers, &'a mut Random);
+
+impl OwnsWarnings for Owner<'_> {
+    fn comes(&mut self, warned: &Warned, id: WarningId, around: &mut AroundHer<'_>) -> Comes {
+        self.0.comes(warned, id, self.1, around)
+    }
+    fn search_again(&mut self, owed: Owed, around: &mut AroundHer<'_>) {
+        self.0.search_again(&owed, self.1, around);
+    }
+    fn was_withdrawn(&mut self, _: &Warned, id: WarningId, around: &mut AroundHer<'_>) {
+        self.0.was_withdrawn(id, around);
+    }
+}
+
+fn start(at: Vec2) -> Start {
+    Start {
+        at,
+        clear: true,
+        beside: false,
+        across: false,
+    }
+}
+
+/// One sent after her at a front door or anywhere, with a siting that says where a start is.
+fn sent(stage: &mut Stage, at_a_front_door: bool) -> (Pursuers, Bench) {
+    let mut bench = Bench::where_a_way(true);
+    let mut pursuers = Pursuers::default();
+    let row = stage.rows.by_id("robber_giving_chase").expect("a row");
+    bench.lend(stage, |lent| {
+        pursuers.send(&row, at_a_front_door, "a robber", lent.chance, lent.around);
+    });
+    (pursuers, bench)
+}
+
+fn run(stage: &mut Stage, pursuers: &mut Pursuers, bench: &mut Bench, steps: u32) {
+    for _ in 0..steps {
+        bench.lend(stage, |lent| {
+            let mut owner = Owner(pursuers, lent.chance);
+            ports::run_the_warnings(0.1, lent.around, &mut |by, ask| {
+                assert_eq!(by, WarnedBy::Resistance);
+                ask(&mut owner);
+            });
+        });
+    }
+}
+
+fn on_the_stage(answers: impl FnOnce(&mut Siting, Vec2)) -> Stage {
+    let mut stage = Stage::on(town());
+    let mut siting = Siting::that_allows(StartRule::ClearRun);
+    answers(&mut siting, stage.her.place);
+    stage.siting = Some(siting);
+    stage
+}
+
+#[test]
+fn his_badge_is_up_alone_for_his_warning_and_then_he_comes_where_it_pointed() {
+    let mut stage = on_the_stage(|siting, her| {
+        siting.start = Some(start(her + Vec2::new(0.0, 500.0)));
+    });
+    let (mut pursuers, mut bench) = sent(&mut stage, false);
+    let badges = stage.warnings.badges();
+    let at = stage.her.place + Vec2::new(0.0, 500.0);
+    assert_eq!(badges.len(), 1);
+    assert_eq!(badges[0].points_at, at);
+    let warned_for = badges[0].seconds_left;
+    let steps = (warned_for / 0.1) as u32;
+    run(&mut stage, &mut pursuers, &mut bench, steps - 1);
+    assert!(stage.events.spawned.is_empty(), "nothing in the street yet");
+    run(&mut stage, &mut pursuers, &mut bench, 3);
+    let [(_, robber)] = &stage.events.spawned[..] else {
+        panic!("he comes once");
+    };
+    assert!(robber.was_warned && robber.row.id() == "robber_giving_chase");
+    assert_eq!(robber.at, at);
+    assert!(stage.warnings.badges().is_empty());
+    let said = stage.said().join("\n");
+    assert!(
+        said.contains("task handed over: a robber sent after her from"),
+        "{said}"
+    );
+    assert!(said.contains("500px off"), "{said}");
+}
+
+#[test]
+fn with_no_start_he_is_owed_said_once_and_comes_as_she_walks_on() {
+    let mut stage = on_the_stage(|_, _| {});
+    let (mut pursuers, mut bench) = sent(&mut stage, false);
+    assert!(stage.warnings.badges().is_empty());
+    let walk_on = Vec2::new(200.0, 0.0);
+    for _ in 0..2 {
+        stage.her.place += walk_on;
+        run(&mut stage, &mut pursuers, &mut bench, 12);
+    }
+    let said = stage.said();
+    let owed = said
+        .iter()
+        .filter(|line| line.contains("has no open way at her"));
+    assert_eq!(owed.count(), 1);
+    let siting = stage.siting.as_mut().expect("set above");
+    siting.start = Some(start(Vec2::new(300.0, 300.0)));
+    stage.her.place += walk_on;
+    run(&mut stage, &mut pursuers, &mut bench, 12);
+    assert_eq!(
+        stage.warnings.badges().len() + stage.events.spawned.len(),
+        1
+    );
+}
+
+#[test]
+fn at_a_front_door_he_comes_from_across_the_street_and_nothing_is_drawn_for_it() {
+    for (at_a_front_door, across) in [(true, true), (false, false)] {
+        let mut stage = on_the_stage(|siting, her| {
+            siting.start = Some(start(her + Vec2::new(0.0, -500.0)));
+            siting.across = her + Vec2::new(0.0, 400.0);
+        });
+        let (_, bench) = sent(&mut stage, at_a_front_door);
+        let below = if across { 400.0 } else { -500.0 };
+        let at = stage.her.place + Vec2::new(0.0, below);
+        assert_eq!(stage.warnings.badges()[0].points_at, at);
+        let drew = bench.chance.state() != Random::new(7).state();
+        assert_eq!(drew, !across);
+    }
+}

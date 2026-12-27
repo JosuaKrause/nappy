@@ -1,6 +1,7 @@
 //! How long he stays when he took the note.
 
 use super::*;
+use crate::tasks::lending::Bench;
 use crate::testing::{Stage, town};
 use ports::EventNow;
 
@@ -17,12 +18,13 @@ fn a_man_with_the_note_shouts_on_for_two_and_a_half_seconds_and_leaves_once() {
         lingering: Some((man, LINGERS_FOR)),
         ..Errand::default()
     };
+    let mut bench = Bench::where_a_way(true);
     for _ in 0..4 {
-        stage.lend(|around, _| errand.after(0.5, around));
+        bench.lend(&mut stage, |lent| errand.after(0.5, lent));
     }
     assert!(stage.events.told.is_empty());
     for _ in 0..2 {
-        stage.lend(|around, _| errand.after(0.5, around));
+        bench.lend(&mut stage, |lent| errand.after(0.5, lent));
     }
     let told: Vec<EventId> = stage.events.told.iter().map(|(id, _)| *id).collect();
     assert_eq!(told, [man]);

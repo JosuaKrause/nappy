@@ -3,6 +3,7 @@
 
 use super::*;
 use crate::ResistanceHappenings;
+use crate::tasks::pursuers::Pursuers;
 use crate::tasks::{ForTheTask, Ways};
 use crate::testing::{Stage, town};
 use base::Random;
@@ -30,6 +31,8 @@ fn a_town_with_no_swing_has_no_such_task() {
             },
             chance: &mut Random::new(7),
             ways: &mut Ways::default(),
+            pursuers: &mut Pursuers::default(),
+            day: 8,
         };
         Swing.place(step.expect("day 12 has a task"), Vec2::ZERO, &mut lent)
     });

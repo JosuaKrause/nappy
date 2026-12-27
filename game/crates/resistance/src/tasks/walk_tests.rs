@@ -257,7 +257,10 @@ fn a_mark_touched_is_done_and_places_its_task_in_the_same_step() {
     assert!(stage.run.resistance().has_completed(2));
     assert_eq!(stage.run.resistance().progress(), 1);
     assert_eq!(tasks.arrow_points_at(&stage.events), None);
-    assert_eq!(stage.said(), ["step 2 completed", "done by its rules"]);
+    // Nobody has an open way at her, so whoever comes for it is owed.
+    let said = stage.said();
+    assert_eq!(said[..2], ["step 2 completed", "done by its rules"]);
+    assert!(said[2].starts_with("robber_giving_chase has no open way at her"));
 }
 
 #[test]

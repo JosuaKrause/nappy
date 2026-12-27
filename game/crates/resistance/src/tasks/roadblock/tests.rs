@@ -1,0 +1,124 @@
+//! Which roadblock is the task's.
+
+use super::*;
+use crate::tasks::lending::Bench;
+use crate::testing::{Stage, across_start, lattice, town, up_start};
+use facts::{Location, LocationKind, PlanId};
+use ports::{DaysPlans, EventNow};
+use rows::resistance_steps;
+
+fn the_roadblock() -> Step {
+    let steps = resistance_steps::all();
+    let task = |step: &Step| step.is_a_guarded_band;
+    steps.into_iter().find(task).expect("day 13 has a task")
+}
+
+/// Her on the sidewalk of the third street across, and roadblocks on its road so many tiles east of her.
+fn with_roadblocks(east: &[i32]) -> Stage {
+    let lattice = lattice();
+    let mut stage = Stage::on(town());
+    let start = Cell::new(up_start(&lattice, 1), across_start(&lattice, 2));
+    stage.her.place = stage.city.tile_to_world(start);
+    let row = stage.rows.by_id("roadblock").expect("a row");
+    for &tiles in east {
+        let at = stage.city.tile_to_world(start + Cell::new(tiles, 1));
+        let mut plan = EventPlan::new(&row, at, &[]);
+        plan.face(Vec2::RIGHT);
+        stage.plans.add(plan);
+    }
+    let farthest = *mark_rings(&lattice).last().expect("three");
+    let paths = (1..60).map(|tiles| (start + Cell::new(tiles, 0), f64::from(tiles) * 32.0));
+    stage.reach.paths = vec![(farthest, paths.collect())];
+    stage
+}
+
+fn placed(stage: &mut Stage) -> Option<OnOffer> {
+    let mark = stage.her.place;
+    let mut task = Roadblock::default();
+    Bench::where_a_way(true).lend(stage, |lent| task.place(&the_roadblock(), mark, lent))
+}
+
+#[test]
+fn the_nearest_the_day_placed_is_the_task_and_stays_in_the_world() {
+    let mut stage = with_roadblocks(&[30, 14]);
+    let offer = placed(&mut stage).expect("two are near");
+    let near = stage.plans.ids()[1];
+    assert_eq!(offer.at, stage.plans.plan(near).placed_at());
+    assert_eq!(
+        stage.events.of_plans,
+        [(near, offer.rider.expect("it rides on it"))]
+    );
+    assert!(stage.plans.today(near).is_kept_in_the_world());
+    assert!(
+        !stage
+            .plans
+            .today(stage.plans.ids()[0])
+            .is_kept_in_the_world()
+    );
+}
+
+#[test]
+fn with_none_near_and_no_section_to_swap_there_is_no_task() {
+    let mut stage = with_roadblocks(&[]);
+    assert!(placed(&mut stage).is_none());
+    let said = stage.said();
+    assert!(said[0].ends_with("the task has no roadblock"), "{said:?}");
+}
+
+#[test]
+fn a_section_beside_her_routes_out_of_her_view_has_its_content_replaced_by_a_roadblock() {
+    let mut stage = with_roadblocks(&[]);
+    let lattice = lattice();
+    let start = Cell::new(up_start(&lattice, 1), across_start(&lattice, 2));
+    let network = stage.city.map.street_network();
+    let street = *network
+        .segment_containing(start + Cell::new(15, 3))
+        .expect("a street");
+    let section = |east: i32| {
+        let wide = i32::try_from(lattice.across().width()).expect("tiles");
+        let tiles = CellRect::new(start.x + east, start.y, 4, wide);
+        let center = stage.city.tile_to_world(tiles.position + Cell::new(2, 3));
+        let (view, kind) = (PlacementView::RouteAdjacent, LocationKind::Section);
+        Location::new(
+            Some(street),
+            0,
+            tiles,
+            center,
+            view,
+            true,
+            kind,
+            CellRect::default(),
+        )
+    };
+    stage.book.places = vec![(section(18), None), (section(12), None)];
+    let row = stage.rows.by_id("roadblock").expect("a row");
+    let at = stage.city.tile_to_world(start + Cell::new(14, 3));
+    stage.builds.plan = Some(EventPlan::new(&row, at, &[]));
+    let mut stands = EventPlan::new(&row, at, &[]);
+    stands.face(Vec2::RIGHT);
+    stage.sender.lays = Some(stands);
+    stage.events.of_plans = vec![(
+        PlanId(0),
+        EventId {
+            seat: 0,
+            filling: 1,
+        },
+    )];
+    let live = stage.events.stand(EventNow::standing(&row, at));
+    stage.events.of_plans[0].1 = live;
+    let offer = placed(&mut stage).expect("the nearer section takes it");
+    assert_eq!(offer.rider, Some(live));
+    assert_eq!(
+        offer.ground,
+        start + Cell::new(12, 0),
+        "the nearest tile of the nearer one"
+    );
+    let asked = stage.sender.asked.iter();
+    let sections: Vec<LocationId> = asked
+        .filter_map(|ask| match ask {
+            SendAsk::InASection(id, _) => Some(*id),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(sections, [LocationId(1)]);
+}

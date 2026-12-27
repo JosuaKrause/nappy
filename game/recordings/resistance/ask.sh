@@ -5,8 +5,8 @@
 #   game/recordings/resistance/ask.sh             # the small set, which stands beside the tests
 #   game/recordings/resistance/ask.sh FOLDER      # the large one, into FOLDER, which has to be empty or not there
 #
-# The small set holds days 1 and 13 of the city 4242 and days 5 and 10 of the city 17, whose streets are uneven; the
-# large set holds days 1 to 14 of the cities 4242, 90 and 17. Each day is its city and its ground and what the old game
+# The small set holds day 13 of the city 4242; the large set holds days 1 to 14 of the cities 4242, 90 and 17, the last
+# with uneven streets. Each day is its city and its ground and what the old game
 # sent, at the start and, on the raid's and the column's days, as she walked. Everything is asked twice, and written down
 # only when both answers are the same. The checksums of the large
 # set go to large.sha256 beside this script. Then the tests are held to it, in game/:
