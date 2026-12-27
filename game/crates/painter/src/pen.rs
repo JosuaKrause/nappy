@@ -81,7 +81,10 @@ impl Pen {
     /// Lays one quad over what is on the canvas. A call ends only where a seventeenth picture would have to be read.
     pub(crate) fn lay(&mut self, quad: &Quad, from: Option<CardTexture>, work: &mut CardWork) {
         let read = from.map_or(0, |texture| self.read_of(texture, work));
-        self.is_mixed |= matches!(quad.way, Way::Smooth | Way::Water | Way::SmoothOutline | Way::Letter);
+        self.is_mixed |= matches!(
+            quad.way,
+            Way::Smooth | Way::Water | Way::SmoothOutline | Way::Letter
+        );
         write(quad, read, work);
     }
 

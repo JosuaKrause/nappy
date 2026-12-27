@@ -7,7 +7,12 @@ fn sheet() -> LetterSheet {
 
 fn width(words: &str, size: f64) -> f64 {
     let letters = sheet();
-    let wide = |letter| letters.letter(letter, size, None).expect("on the sheet").width;
+    let wide = |letter| {
+        letters
+            .letter(letter, size, None)
+            .expect("on the sheet")
+            .width
+    };
     words.chars().map(wide).sum()
 }
 
@@ -19,8 +24,13 @@ fn rare_letters(folder: &Path, found: &mut Vec<char>) {
             rare_letters(&path, found);
         } else if path.extension().is_some_and(|kind| kind == "rs") {
             let text = std::fs::read_to_string(&path).expect("a file of code");
-            let code = text.lines().map(|line| line.split("//").next().unwrap_or(""));
-            found.extend(code.flat_map(str::chars).filter(|letter| !letter.is_ascii()));
+            let code = text
+                .lines()
+                .map(|line| line.split("//").next().unwrap_or(""));
+            found.extend(
+                code.flat_map(str::chars)
+                    .filter(|letter| !letter.is_ascii()),
+            );
         }
     }
 }
@@ -36,7 +46,10 @@ fn every_letter_the_games_texts_can_have_is_on_the_sheet() {
     }
     assert!(found.contains(&'\u{b7}'), "the texts were read");
     for letter in found {
-        assert!(letters.letter(letter, 20.0, None).is_some(), "no {letter:?} on the sheet");
+        assert!(
+            letters.letter(letter, 20.0, None).is_some(),
+            "no {letter:?} on the sheet"
+        );
     }
 }
 
@@ -57,8 +70,16 @@ fn a_space_goes_on_and_shows_nothing() {
 #[test]
 fn a_letter_stands_on_its_line_with_room_for_its_edge_and_its_outline() {
     let letters = sheet();
-    for (size, outline) in [(12.8, 0.0), (64.0, 0.0), (64.0, 2.0), (128.0, 3.0), (12.0, 1.25)] {
-        let laid = letters.letter('I', size, (outline > 0.0).then_some(outline)).unwrap();
+    for (size, outline) in [
+        (12.8, 0.0),
+        (64.0, 0.0),
+        (64.0, 2.0),
+        (128.0, 3.0),
+        (12.0, 1.25),
+    ] {
+        let laid = letters
+            .letter('I', size, (outline > 0.0).then_some(outline))
+            .unwrap();
         assert_eq!(laid.sheet, SheetId(3));
         let px = size / 64.0;
         let room = |side: f64| (side - outline) / px;
@@ -91,8 +112,8 @@ fn no_two_letters_share_a_px() {
 
 /// A line the old game drew, as the screens' recording has it: its size, its words and its width in whole px.
 fn lines_of_the_old_game() -> Vec<(f64, String, f64)> {
-    let answers = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../screens/tests/old_game/answers/screens.txt");
+    let answers =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../screens/tests/old_game/answers/screens.txt");
     let text = std::fs::read_to_string(answers).expect("what the old game drew");
     let mut found = Vec::new();
     for line in text.lines() {
@@ -113,6 +134,9 @@ fn a_line_is_as_wide_as_in_the_old_game() {
     assert!(lines.len() > 100);
     for (size, words, old) in lines {
         let new = width(&words, size);
-        assert!((new - old).abs() < 3.0, "{words:?} at {size}: {new}, was {old}");
+        assert!(
+            (new - old).abs() < 3.0,
+            "{words:?} at {size}: {new}, was {old}"
+        );
     }
 }

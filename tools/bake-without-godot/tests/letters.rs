@@ -2,7 +2,8 @@
 
 use bake_without_godot::letters::{FONT, characters, make};
 
-const CARRIED: &str = include_str!("../../../game/crates/text-and-menus/src/letter_sheet/letters.txt");
+const CARRIED: &str =
+    include_str!("../../../game/crates/text-and-menus/src/letter_sheet/letters.txt");
 
 #[test]
 fn the_table_the_game_carries_is_this_sheets() {
@@ -18,8 +19,14 @@ fn the_table_the_game_carries_is_this_sheets() {
 fn a_px_says_how_far_the_edge_is() {
     let made = make(FONT).unwrap();
     let line = made.table.lines().find(|l| l.starts_with("73 ")).unwrap();
-    let of: Vec<usize> = line.split(' ').take(6).map(|n| n.parse().unwrap()).collect();
-    let [_, _, x, y, wide, high] = of[..] else { panic!() };
+    let of: Vec<usize> = line
+        .split(' ')
+        .take(6)
+        .map(|n| n.parse().unwrap())
+        .collect();
+    let [_, _, x, y, wide, high] = of[..] else {
+        panic!()
+    };
     let row = (y + high / 2) * made.wide;
     let cover = |at: usize| f64::from(made.rgba[(row + x + at) * 4 + 3]) / 255.0;
     for at in 1..8 {

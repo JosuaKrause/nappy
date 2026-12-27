@@ -5,8 +5,8 @@ use base::screen::DESIGN_SIZE;
 use base::{Rect, RunTrace, Vec2, tuning};
 use controls::{Controls, Glass, Now, ReturnWindow, SoftArrival};
 use facts::RunState;
+use paint::SheetId;
 use paint::card::CardWork;
-use paint::{Letter, Letters, SheetId};
 use painter::Painter;
 use ports::{ScreenFit, ScreenInput, StartMoment};
 use rows::RunConfig;
@@ -43,15 +43,6 @@ const PIECES_A_CALL: usize = 24;
 /// What the page says once a car has struck her, and for how long, in milliseconds.
 const STRUCK_SENTENCE: &str = "A car hit her. The day begins again at her door.";
 const STRUCK_STANDS_MS: f64 = 5000.0;
-
-/// No sheet of letters is made yet, and nothing is written on the picture.
-struct NoLetters;
-
-impl Letters for NoLetters {
-    fn letter(&self, _letter: char, _size: f64, _outline: Option<f64>) -> Option<Letter> {
-        None
-    }
-}
 
 /// How far the start is.
 enum Stage {
@@ -285,7 +276,7 @@ impl Page {
         let list = play.draw(lent.turn.into);
         self.controls.draw(Some(&her), &rule, share, list);
         list.sort();
-        let sheets = list.sheets(self.made.pictures());
+        let sheets = self.made.sheets_of(list);
         lent.sheets.name(&sheets, *lent.now);
         // What is painted while nothing can be drawn is lost, the water's kept picture with it.
         if !lent.surface.is_ready() {
@@ -297,7 +288,7 @@ impl Page {
             list,
             &glass,
             self.made.pictures(),
-            &NoLetters,
+            self.made.letters(),
             &mut self.work,
         );
         lent.surface.carry_out(&self.work);

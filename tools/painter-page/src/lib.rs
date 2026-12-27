@@ -2,6 +2,8 @@
 //! touch controls in the states of `controls/buttons.json`. What it draws is carried out by the card of the game's own page
 //! (`shell::Card`).
 
+mod screens;
+
 use base::{Color, GroundRule, Json, Rect, Vec2};
 use controls::{Controls, Glass as Camera, Now, Side};
 use paint::card::CardWork;

@@ -111,7 +111,10 @@ impl State {
 
 /// What each letter's advance is, in 2048 of an em, by its code: the table of the page's own sheet, which is lent as a file
 /// since no part names another. So these lines are held with the widths they have on the page.
-const LETTERS: &str = include_str!("../../text-and-menus/src/letter_sheet/letters.txt");
+const LETTERS: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../text-and-menus/src/letter_sheet/letters.txt"
+);
 
 struct Sheet {
     advances: BTreeMap<u32, f64>,
@@ -125,8 +128,9 @@ impl Default for Sheet {
             let mut next = || words.next().and_then(|word| word.parse::<u32>().ok());
             (next().expect("a code"), f64::from(next().expect("a width")))
         };
+        let table = std::fs::read_to_string(LETTERS).expect("the table of letters");
         Self {
-            advances: LETTERS.lines().skip(2).map(advance).collect(),
+            advances: table.lines().skip(2).map(advance).collect(),
             pictures: Vec::new(),
         }
     }
@@ -371,10 +375,9 @@ fn new_items(list: &DrawList, sheet: &Sheet) -> Vec<Item> {
                 size,
                 outline,
             } => {
-                let (width, edge) =
-                    outline.map_or((0.0, 0), |(width, color)| {
-                        (width * crate::text::OUTLINE_SIZE, bytes_of(color)[3])
-                    });
+                let (width, edge) = outline.map_or((0.0, 0), |(width, color)| {
+                    (width * crate::text::OUTLINE_SIZE, bytes_of(color)[3])
+                });
                 (
                     "text",
                     format!("{} [{width}/{edge}]", words_of(words)),

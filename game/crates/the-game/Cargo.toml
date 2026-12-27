@@ -38,6 +38,7 @@ shadows.workspace = true
 shell.workspace = true
 slide.workspace = true
 street-things.workspace = true
+text-and-menus.workspace = true
 water-and-edge.workspace = true
 
 [lints]
