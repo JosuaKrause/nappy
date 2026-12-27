@@ -202,3 +202,13 @@ fn what_is_shut_to_her_is_not_walked_over() {
     assert_eq!(length(&walk, 2, 1), Some(1));
     assert_eq!(length(&walk, 5, 1), None);
 }
+
+/// The first tile of a goal is where it stands, which a goal that moves is told apart by; the walk is begun from the
+/// rest.
+#[test]
+fn a_goal_is_swept_from_its_tiles_but_the_one_it_stands_on() {
+    let ground = Ground::yard(8, 1, &[]);
+    let walk = swept(&ground, &[(1, vec![Cell::new(0, 0), Cell::new(5, 0)])]);
+    assert_eq!(length(&walk, 5, 0), Some(0));
+    assert_eq!(length(&walk, 0, 0), Some(5));
+}

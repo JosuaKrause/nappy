@@ -539,3 +539,145 @@ fn over_open_ground_every_rule_about_the_ground_says_yes() {
     ];
     assert!(siting.allows(sight, &rules, &ask(None), her() + Vec2::UP * 100.0));
 }
+
+/// A search takes no start that is not legal ground, that is on the view, or that a body of the wall stands before.
+#[test]
+fn a_search_holds_every_start_to_its_rules() {
+    let ground = yard(&[]);
+    let view = view_about(her());
+    let world = ground.now();
+    let sight = Sight {
+        world: &world,
+        view: &view,
+    };
+    let asked = ask(Some(walker()));
+    let above = SpawnSiting::default().just_out_of_sight(sight, BOX, her(), Vec2::UP);
+    let search = |siting: &SpawnSiting, asked: &StartAsk| {
+        siting.start_out_of_sight(sight, asked, &[Vec2::UP], false)
+    };
+    assert!(search(&SpawnSiting::default(), &asked).is_some());
+    let tile = world.world_to_tile(above);
+    let walled = SpawnSiting::new(region(&[CellRect::new(tile.x, tile.y, 1, 1)], &[]));
+    assert_eq!(search(&walled, &asked), None);
+    let behind_a_body = SpawnSiting::new(region(&[], &[(her() + Vec2::UP * 100.0, 20.0)]));
+    assert_eq!(search(&behind_a_body, &asked), None);
+    // One drawn wholly above its feet is out of sight above her with its feet still in the view.
+    let high = StartAsk {
+        drawing: Rect::new(-10.0, -60.0, 20.0, 40.0),
+        ..asked
+    };
+    assert_eq!(search(&SpawnSiting::default(), &high), None);
+}
+
+/// The view is the one the camera looks through, wherever she stands in it, grown by its margin.
+#[test]
+fn a_start_is_sited_out_of_the_view_the_camera_looks_through() {
+    let ground = yard(&[]);
+    let world = ground.now();
+    let led = SeenGround {
+        margin: 0.5,
+        ..view_about(her() + Vec2::new(100.0, 100.0))
+    };
+    let sight = Sight {
+        world: &world,
+        view: &led,
+    };
+    let siting = SpawnSiting::default();
+    let out = |way| siting.just_out_of_sight(sight, BOX, her(), way);
+    let right = out(Vec2::RIGHT);
+    assert_eq!(right.x(), her().x() + 100.0 + 320.0 + 0.5 + 10.0 + 1.0);
+    // Its view's near edge is 80 px above her, and nothing starts nearer than half a view's height.
+    assert_eq!(out(Vec2::UP), her() + Vec2::UP * offscreen::min_boundary());
+    let seen = seen_from(&led, her());
+    assert_eq!(
+        beside_distance(&seen, BOX, her()),
+        432.0,
+        "the further side, whole px"
+    );
+    let led_left = view_about(her() + Vec2::LEFT * 100.0);
+    assert_eq!(
+        beside_distance(&led_left, BOX, her()),
+        431.0,
+        "whichever side that is"
+    );
+    let nowhere = SeenGround {
+        picture: Rect::default(),
+        margin: 0.0,
+        covered: None,
+    };
+    assert_eq!(seen_from(&nowhere, her()), view_about(her()));
+    let edge = led.picture.end().x();
+    let tall = of_ground(Rect::new(-1.0, -40.0, 2.0, 44.0));
+    let at = Vec2::new(edge + 1.25, her().y() + 100.0);
+    let off = siting.allows(sight, &[StartRule::DrawingOffTheView], &tall, at);
+    assert!(!off, "its drawing reaches into the margin");
+}
+
+#[test]
+fn a_view_shows_what_covers_it_and_a_point_in_it_and_no_more_than_is_drawn() {
+    let view = view_about(her());
+    let cover = Rect::new(-400.0, -250.0, 800.0, 500.0);
+    assert!(
+        draws_on_the_view(&view, cover, her()),
+        "seen by its middle alone"
+    );
+    assert!(draws_on_the_view(&view, Rect::default(), her()));
+    // Drawing nothing, just off the view's edge: out of sight as its feet, a px of them.
+    let at = her() + Vec2::RIGHT * 330.0;
+    assert!(is_out_of_sight(&view, Rect::default(), her(), at));
+}
+
+/// A body of the wall stops a run whose line comes within its radius, and a chase through it.
+#[test]
+fn a_run_and_a_chase_stop_within_a_bodys_radius() {
+    let ground = yard(&[]);
+    let view = view_about(her());
+    let above = her() + Vec2::UP * 220.0;
+    let asked = ask(Some(walker()));
+    for (aside, is_free) in [(15.0, false), (21.0, true)] {
+        let siting = SpawnSiting::new(region(&[], &[(her() + Vec2::new(aside, -100.0), 20.0)]));
+        for rule in [StartRule::ClearOfTheBoundary, StartRule::ReachesHer] {
+            let passes = allows(&siting, &ground, &view, rule, &asked, above);
+            assert_eq!(passes, is_free, "{rule:?} {aside}");
+        }
+    }
+}
+
+/// Across the street the one nearer straight below her is taken of two as near.
+#[test]
+fn of_two_as_near_across_the_street_the_one_nearer_straight_below_is_taken() {
+    let ground = yard(&[]);
+    let view = view_about(her());
+    let world = ground.now();
+    let sight = Sight {
+        world: &world,
+        view: &view,
+    };
+    // Every tile below her walled off but two, 320 px from her both: ten down, and six aside and eight down.
+    let below = CellRect::new(0, HER.y + 1, 60, 19);
+    let kept = [
+        Cell::new(HER.x, HER.y + 10),
+        Cell::new(HER.x + 6, HER.y + 8),
+    ];
+    let walled: Vec<CellRect> = below
+        .cells()
+        .filter(|tile| !kept.contains(tile))
+        .map(|tile| CellRect::new(tile.x, tile.y, 1, 1))
+        .collect();
+    let siting = SpawnSiting::new(region(&walled, &[]));
+    let found = siting.across_the_street(sight, &ask(Some(walker())));
+    assert_eq!(found, middle(HER.x, HER.y + 10));
+}
+
+#[test]
+fn over_open_ground_a_line_that_never_comes_into_view_does_not_come_to_her() {
+    let view = view_about(her());
+    let bare = facts::OpenGround::new(base::GroundRule::shipped());
+    let sight = Sight {
+        world: &bare,
+        view: &view,
+    };
+    let beside = her() + Vec2::new(500.0, -400.0);
+    let siting = SpawnSiting::default();
+    assert!(!siting.comes_to_her(sight, &ask(None), beside, Vec2::DOWN));
+}

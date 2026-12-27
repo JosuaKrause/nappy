@@ -2,7 +2,7 @@
 
 use super::*;
 use base::vehicle_footprint::{CROWD_CAR, VehicleFootprint};
-use base::{CitySizes, GroundShape, Rect, StreetLattice, StreetSection};
+use base::{CitySizes, GroundShape, Rect, StreetLattice, StreetSection, angles};
 use facts::CrowdLanes;
 
 const CRAWL: f64 = 30.0;
@@ -197,6 +197,12 @@ fn for_her_on_the_road_it_may_go_no_further_than_short_of_her() {
     assert!(held.room < 150.0);
     let waits = answer(&way(32.0, 150.0), BRAKES, &her, crossing(0.0, false));
     assert_eq!(waits.room, f64::INFINITY, "at the curb she asks no room");
+    // Standing clear beside its line she does not walk off it, nor walking away from it while still in front of it.
+    let stands = answer(&way(0.0, 150.0), BRAKES, &her, crossing(0.0, true));
+    assert!(stands.room < 150.0, "{stands:?}");
+    let in_front = on_the_street(HerGround::new(Vec2::ZERO), Vec2::new(-60.0, 0.0));
+    let leaves = answer(&way(10.0, 150.0), BRAKES, &in_front, crossing(0.0, true));
+    assert!(leaves.room < 150.0, "{leaves:?}");
 }
 
 fn may(way: &DrivenWay, going: Vec2, road: f64) -> bool {
@@ -232,6 +238,16 @@ fn one_that_stands_does_not_set_off_at_her_whoever_has_the_right() {
     assert!(
         may(&DrivenWay::new(&car()), Vec2::ZERO, 200.0),
         "nor anything on no way"
+    );
+    // Running across the far leg and out of it again within the moment it looks ahead.
+    let mut across = DrivenWay::new(&car());
+    across.goes_straight(Vec2::new(-80.0, 60.0), Vec2::UP, 60.0);
+    across.goes_straight(Vec2::new(-80.0, -40.0), Vec2::RIGHT, 200.0);
+    let runs = Vec2::UP * tuning::RUN_SPEED;
+    assert!(may(&across, Vec2::ZERO, 200.0));
+    assert!(
+        !may(&across, runs, 200.0),
+        "she is in its way on her way over"
     );
 }
 
@@ -307,7 +323,15 @@ fn it_keeps_over_for_her_beside_it_and_for_who_runs_up_on_it() {
         beside(her, going, car, false, runs)
     };
     let beside_it = keeps(0.0, Vec2::ZERO, at_the_curb, 200.0);
-    assert!(beside_it > 0.0);
+    let reach = HerGround::new(Vec2::ZERO).reach();
+    let wanted = Berth::KEEPS_CLEAR + vehicle_touch::TOUCHES_WITHIN + reach - 10.0;
+    assert!((beside_it - wanted).abs() < 1e-5, "{beside_it} {wanted}");
+    let walks_away = Vec2::new(0.0, lane.curb_side() * tuning::WALK_SPEED);
+    let still_beside = keeps(0.0, walks_away, at_the_curb, 200.0);
+    assert_eq!(
+        still_beside, beside_it,
+        "one walking away counts where she is"
+    );
     assert_eq!(keeps(0.0, Vec2::ZERO, at_the_curb, 0.0), 0.0, "it stands");
     let tail = car.half_length(false) + HerGround::new(Vec2::ZERO).reach();
     let runs = Vec2::RIGHT * tuning::RUN_SPEED;
@@ -339,5 +363,160 @@ fn it_keeps_over_for_her_beside_it_and_for_who_runs_up_on_it() {
         let going = Vec2::new(0.0, toward * lane.curb_side() * tuning::WALK_SPEED);
         let over = keeps(0.0, going, from_the_wall, 200.0);
         assert_eq!(over > 0.0, toward < 0.0, "{toward}: {over}");
+    }
+}
+
+// --------------------------------------------------------------------------------------- the reckonings it uses ---
+
+/// On the step she is noticed nothing can be stood from, and after it as much as the brakes take off.
+#[test]
+fn what_a_car_stands_from_and_in_is_reckoned_from_noticing_her() {
+    let notices = Brakes::NOTICES_WITHIN;
+    assert_eq!(stands_in(BRAKES, notices), 0.0);
+    assert_eq!(stands_in(BRAKES, notices + 0.5), CRAWL + 160.0);
+    assert_eq!(stands_in(AT_ONCE, notices + 0.5), f64::INFINITY);
+    assert_eq!(stands_after(BRAKES, CRAWL + 160.0), notices + 0.5);
+    assert_eq!(stands_after(BRAKES, 0.0), notices);
+    assert_eq!(stands_after(AT_ONCE, 100.0), notices);
+}
+
+#[test]
+fn what_it_stands_from_within_a_road_is_nothing_on_no_road() {
+    assert_eq!(stands_within(BRAKES, 0.0), 0.0);
+    assert_eq!(stands_within(BRAKES, -20.0), 0.0);
+    // It goes on for as long as it takes to notice her and then brakes down to the crawl.
+    let from = stands_within(BRAKES, 100.0);
+    let road = from * Brakes::NOTICES_WITHIN + (from * from - CRAWL * CRAWL) / 640.0;
+    assert!((road - 100.0).abs() < 1e-9, "{road}");
+    assert_eq!(stands_within(AT_ONCE, 5.0), 0.0);
+    assert_eq!(stands_within(AT_ONCE, 5.5), f64::INFINITY);
+}
+
+#[test]
+fn further_back_it_may_go_as_much_faster_as_it_comes_down_gently() {
+    let came_down = |speed: f64, road: f64| (speed * speed + 180.0 * road).sqrt();
+    assert_eq!(comes_down_to(BRAKES, 10.0, 100.0), came_down(10.0, 100.0));
+    let at_once = Brakes::StandsAtOnce {
+        drives_on: 5.0,
+        gently: 90.0,
+        crawl: CRAWL,
+    };
+    assert_eq!(comes_down_to(at_once, 0.0, 105.0), came_down(CRAWL, 100.0));
+    assert_eq!(comes_down_to(at_once, 0.0, 5.0), 0.0);
+    assert_eq!(comes_down_to(at_once, 50.0, 3.0), 50.0);
+    assert_eq!(comes_down_to(AT_ONCE, 0.0, 10.0), f64::INFINITY);
+}
+
+#[test]
+fn she_is_on_a_crosswalk_no_sooner_than_she_can_get_to_it() {
+    let her = HerGround::new(Vec2::ZERO);
+    let mut over = crossing(0.0, false);
+    over.ground = Rect::new(-10.0, -36.0, 120.0, 72.0);
+    assert_eq!(is_on_it_in(&over, &her, Vec2::ZERO), 0.0);
+    over.ground = Rect::new(100.0, -36.0, 120.0, 72.0);
+    let seconds = is_on_it_in(&over, &her, Vec2::ZERO);
+    let way = 100.0 - her.reach();
+    assert_eq!(seconds, her.seconds_to_reach(way, Vec2::RIGHT, Vec2::ZERO));
+    assert!(seconds > 0.0);
+}
+
+/// A crosswalk up the street from her: her right to it counted from when she can first be there changes nothing.
+#[test]
+fn her_right_counts_for_nothing_before_she_can_be_on_the_crosswalk() {
+    let mut far = crossing(0.0, false);
+    far.ground = Rect::new(5.0, -170.0, 120.0, 72.0);
+    let on_it = is_on_it_in(&far, &HerGround::new(Vec2::ZERO), Vec2::ZERO);
+    assert!(on_it > Brakes::NOTICES_WITHIN);
+    let way = way(31.0, 40.0);
+    let now = asked(&way, far).pace;
+    far.hers_in = on_it;
+    assert_eq!(asked(&way, far).pace, now);
+    assert!(now < f64::INFINITY);
+}
+
+/// A vehicle still coming to her crosswalk counts from as far short of it as her ground reaches over its edge.
+#[test]
+fn it_counts_from_where_she_may_lean_over_the_crosswalks_edge() {
+    let mut up = crossing(0.0, false);
+    up.ground = Rect::new(5.0, -129.0, 120.0, 72.0);
+    let way = way(31.0, 150.0);
+    let her = HerGround::new(Vec2::ZERO);
+    let piece = &way.pieces()[0];
+    let leans = up
+        .ground_with(&her)
+        .grow(her.reach() + HerOnTheStreet::STANDS_SHORT);
+    let first = piece.there().over(leans, piece.length()).x();
+    let touched = piece.there().seconds_until_touched(&her, Vec2::ZERO, first);
+    let soonest = maxf(touched, is_on_it_in(&up, &her, Vec2::ZERO));
+    let may = comes_down_to(BRAKES, stands_in(BRAKES, soonest), first);
+    assert_eq!(asked(&way, up).pace, may);
+}
+
+/// A way up the screen that bends toward her, its places asked one by one: whatever is passed over along the arc
+/// holds it down no more than what was asked.
+#[test]
+fn no_place_of_an_arc_it_passes_over_holds_it_down_more() {
+    let places: Vec<(Vec2, Vec2)> = (0..80)
+        .map(|i| {
+            let turned = f64::from(i) * 0.02;
+            let (sine, cosine) = (angles::sin(turned), angles::cos(turned));
+            let at = Vec2::new(260.0 - 200.0 * (1.0 - cosine), 200.0 - 200.0 * sine);
+            (at, Vec2::new(-sine, -cosine))
+        })
+        .collect();
+    let near = HerCrossing {
+        ground: Rect::new(-100.0, -36.0, 300.0, 72.0),
+        ..crossing(0.0, false)
+    };
+    for brakes in [BRAKES, AT_ONCE] {
+        let mut whole = DrivenWay::new(&car());
+        for &(at, heading) in &places {
+            whole.passes(at, heading);
+        }
+        let each = places.iter().enumerate().map(|(before, &(at, heading))| {
+            let mut alone = DrivenWay::new(&car());
+            // As much road before the place, far off everything.
+            let far = Vec2::new(5000.0, 5000.0);
+            alone.goes_straight(far, Vec2::UP, 4.0 * before as f64);
+            alone.passes(at, heading);
+            answer(&alone, brakes, &standing(), near).pace
+        });
+        let least = each.fold(f64::INFINITY, f64::min);
+        assert_eq!(answer(&whole, brakes, &standing(), near).pace, least);
+    }
+}
+
+/// The road a car needs to stand from `speed`, its noticing her included.
+fn road_to_stand_from(speed: f64) -> f64 {
+    speed * Brakes::NOTICES_WITHIN + (speed * speed - CRAWL * CRAWL) / 640.0
+}
+
+/// The pace is the speed it stands from at a place before she could be there: found by halves, it is taken on the side
+/// that is sure.
+#[test]
+fn the_pace_is_one_it_stands_from_before_she_could_be_there() {
+    let her = HerGround::new(Vec2::ZERO);
+    for (beside, before) in [(50.0, 40.0), (70.0, 80.0), (110.0, 120.0)] {
+        let way = way(beside, before);
+        let pace = asked(&way, crossing(0.0, false)).pace;
+        let on = road_to_stand_from(pace);
+        let there = way.pieces()[0].there();
+        let seconds = there.seconds_until_touched(&her, Vec2::ZERO, on);
+        assert!(
+            stands_in(BRAKES, seconds) >= pace - 1e-9,
+            "{beside} {before}"
+        );
+    }
+}
+
+#[test]
+fn from_behind_her_the_pace_is_one_it_stands_from_before_she_could_be_in_front() {
+    let her = HerGround::new(Vec2::ZERO);
+    for (ahead, going) in [(40.0, Vec2::UP * tuning::RUN_SPEED), (55.0, Vec2::ZERO)] {
+        let pace = behind_it(ahead, going, BRAKES).pace;
+        let way = way(32.0, -ahead);
+        let there = way.pieces()[0].there();
+        let seconds = there.seconds_until_in_front(&her, going, road_to_stand_from(pace));
+        assert!(stands_in(BRAKES, seconds) >= pace - 1e-9, "{ahead}");
     }
 }

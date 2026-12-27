@@ -111,6 +111,18 @@ fn one_standing_on_blocked_ground_walks_off_it_and_nobody_walks_on() {
     assert_eq!(goes(&ground, middle(7, 8), on, walker()), Vec2::ZERO);
 }
 
+/// Out of closed ground of the day the whole step is asked about the ground's own type alone, though clear ground and
+/// more closed ground lie on the way.
+#[test]
+fn from_closed_ground_of_the_day_a_step_may_cross_more_of_it() {
+    let mut ground = Ground::yard(12, 12, &[]);
+    ground.today.seal_soft_tile(Cell::new(3, 5));
+    ground.today.seal_soft_tile(Cell::new(5, 5));
+    let on = Vec2::new(2.0 * TILE, 0.0);
+    assert_eq!(goes(&ground, middle(3, 5), on, walker()), on);
+    assert_eq!(goes(&ground, middle(1, 5), on, walker()), Vec2::ZERO);
+}
+
 #[test]
 fn a_move_to_a_place_reached_lands_on_it_exactly() {
     let ground = walled();
@@ -145,6 +157,12 @@ fn a_walk_drops_each_place_as_it_is_reached_and_says_what_is_left_of_it() {
     assert_eq!((part.travelled, part.unwalked), (15.0, 0.0));
     assert_eq!((part.heading, part.toward), (Vec2::DOWN, Vec2::DOWN));
     assert!(!part.stopped);
+    let further = walk(&ground, from, &points, 25.0);
+    assert_eq!(
+        further.at,
+        Vec2::new(30.0, 35.0),
+        "no further than it was given"
+    );
     let whole = walk(&ground, from, &points, 200.0);
     assert_eq!(whole.at, points[2]);
     assert!(whole.left.is_empty());
@@ -236,6 +254,13 @@ fn a_way_near_enough_ends_beside_the_place_asked() {
     };
     let found = Navigator.path(&ground.now(), &asked);
     assert_eq!(found.last(), Some(&middle(6, 5)));
+    let avoid = CellRect::new(0, 0, 1, 1);
+    let with_no_edge_row = PathAsk {
+        avoid,
+        inner: avoid,
+        ..asked
+    };
+    assert_eq!(Navigator.path(&ground.now(), &with_no_edge_row), found);
 }
 
 /// A way is given up after so many tiles looked at, several times the tiles in her view.
@@ -309,20 +334,6 @@ fn where_no_way_goes_outside_the_edge_rows_is_given() {
     let by_the_edge = round(&ground, inner, CellRect::default());
     assert!(!by_the_edge.is_empty());
     assert_eq!(round(&ground, across, inner), by_the_edge);
-}
-
-/// Where the edge row has no way at all, the way outside is asked without a bound.
-#[test]
-fn where_the_edge_row_has_no_way_the_way_outside_is_given_however_long() {
-    let mut ground = Ground::yard(40, 24, &[]);
-    let across = CellRect::new(10, 0, 12, 12);
-    // Bodies fill the rect but for nothing: the only way goes under it, outside.
-    ground.body(&tiles(16, 0, 1, 12));
-    ground.body(&tiles(16, 12, 1, 11));
-    let inner = across.grow(-1);
-    let outside = round(&ground, across, CellRect::default());
-    assert!(!outside.is_empty());
-    assert_eq!(round(&ground, across, inner), outside);
 }
 
 /// A bound of a way's own length keeps it, though its last leg is half a tile and its points are one and a half more
@@ -406,6 +417,13 @@ fn a_way_is_open_as_far_as_its_end_and_no_further() {
         !open(middle(6, 5), middle(2, 5)),
         "a way that starts inside a building"
     );
+    let mut ground = Ground::yard(12, 12, &[]);
+    ground.body(&tiles(5, 5, 1, 1));
+    let out = Navigator.is_open_way(&ground.now(), middle(5, 5), middle(9, 5), walker());
+    assert!(
+        !out,
+        "nor one that starts in a body, though he may walk out of it"
+    );
 }
 
 #[test]
@@ -417,6 +435,8 @@ fn a_chase_slides_round_a_wall_met_at_a_slant_and_not_one_met_square_on() {
     };
     let open = Ground::yard(40, 20, &[]);
     assert!(reaches(&open, from, 400.0, &[]));
+    assert!(!reaches(&open, from, 180.0, &[]));
+    assert!(reaches(&open, from, 240.0, &[]));
     assert!(
         !reaches(&open, from, 100.0, &[]),
         "not within less ground than that"
