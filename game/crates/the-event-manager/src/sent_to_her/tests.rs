@@ -502,7 +502,8 @@ fn a_row_rigged_to_her_route_is_owed_and_one_that_finds_no_room_is_still_owed() 
         size: 1,
         just_ahead: false,
     };
-    assert_eq!(director.ask(rig, &mut street.around()), Sent::Owed);
+    let next = Sent::NextOnHerRoute(vec!["military_convoy".to_owned()]);
+    assert_eq!(director.ask(rig, &mut street.around()), next);
     let owed = director.owed();
     assert!(owed > before, "{owed} from {before}");
     // Its lane leads nowhere on: its marble is spent and it waits.
