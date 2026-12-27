@@ -51,5 +51,9 @@ text-and-menus.workspace = true
 the-event-manager.workspace = true
 water-and-edge.workspace = true
 
+[dev-dependencies]
+# Every text of the game is held in its box with the page's letters (tests/every_text_fits.rs).
+screens.workspace = true
+
 [lints]
 workspace = true

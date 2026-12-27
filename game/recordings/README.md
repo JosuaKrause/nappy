@@ -45,6 +45,8 @@ classes, and change nothing of it.
 - **`screens/`** has the old screens drawn in each of their states, plays sessions of presses to the title, the pause and
   the summary, and asks their pure rules. `screens/ask.sh --help` says how it is run; the small set stands in
   `crates/screens/tests/old_game/answers/` and `screens/large.sha256` holds the large set's checksums.
+  `screens/pictures.sh` takes pictures of the old screens, to be looked at beside those of the new game
+  (`tools/painter-page/draw.mjs --screens`).
 - **`water-and-edge/`** builds real cities and writes down every call the city's edge draws through a recording drawer,
   what hangs over the street, what the water and the splash lay over every cell of the shore, and which picture a
   fountain's water shows. `water-and-edge/ask.sh --help` says how it is run; the small set stands in

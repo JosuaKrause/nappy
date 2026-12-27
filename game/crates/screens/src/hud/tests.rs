@@ -296,6 +296,21 @@ fn her_words_and_the_arrows_home_and_to_the_task_are_drawn_with_the_hud() {
         assert_eq!(said.len(), bare.len() + 1);
         assert!(said.iter().any(|line| line == word), "{word}");
     }
+    // On a phone held upright the world is turned with the screen, so an arrow stands where it stood.
+    let on = |is_turned| {
+        let fit = ScreenFit {
+            is_turned,
+            has_touch: true,
+            ..FLAT
+        };
+        let now = HudNow {
+            home: Some(Vec2::new(9000.0, 0.0)),
+            task: there,
+            ..now(&run, &baby, &her, &ground)
+        };
+        drawn(|paper, list| hud.draw(&now, fit, paper, list))
+    };
+    assert_eq!(on(true), on(false));
 }
 
 #[test]

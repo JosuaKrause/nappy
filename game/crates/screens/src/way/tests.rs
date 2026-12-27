@@ -1,11 +1,6 @@
 use super::*;
 use crate::text::tests::{drawn, texts_of};
 
-const FIT: ScreenFit = ScreenFit {
-    window: screen::DESIGN_SIZE,
-    is_turned: false,
-    has_touch: false,
-};
 const CAMERA: Camera = Camera {
     middle: Vec2::new(1000.0, 800.0),
     zoom: 2.0,
@@ -15,7 +10,7 @@ const CAMERA: Camera = Camera {
 fn arrow(target: Vec2) -> Option<(String, f64, f64, Vec2)> {
     let her = HerNow::standing(Vec2::new(1000.0, 800.0), Vec2::new(1.0, 0.0));
     let arrow = HomeArrow::new(palette::HOME_ARROW, "home");
-    let shown = drawn(|paper, list| arrow.draw(target, Some(&her), CAMERA, FIT, paper, list));
+    let shown = drawn(|paper, list| arrow.draw(target, Some(&her), CAMERA, paper, list));
     let tip = shown.iter().find_map(|one| match &one.what {
         Shape::Outline(points) => Some(points[0]),
         _ => None,

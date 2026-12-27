@@ -283,8 +283,11 @@ func _window(upright: bool) -> void:
 	var root := get_tree().root
 	root.content_scale_size = size
 	root.size = size
-	var presented := Vector2(size)
-	root.canvas_transform = Transform2D(0.0, Vector2(ZOOM, ZOOM), 0.0, presented * 0.5 - MIDDLE * ZOOM)
+	# On an upright phone the camera turns the world as the layers turn (`ScreenOrientation.apply_to_camera()`).
+	var seen := Transform2D(0.0, Vector2(ZOOM, ZOOM), 0.0, ScreenOrientation.DESIGN_SIZE * 0.5 - MIDDLE * ZOOM)
+	if upright:
+		seen = Transform2D(PI * 0.5, Vector2(ScreenOrientation.ROTATED_SIZE.x, 0.0)) * seen
+	root.canvas_transform = seen
 	await _frames(2)
 
 
@@ -483,6 +486,41 @@ func _ask_the_summary() -> void:
 			_describe(summary)
 			await _retire(summary)
 	await _window(false)
+	await _ask_every_text(said.size())
+
+
+## The summaries the states above do not reach, made by the model as a day makes them: every reason a day is lost
+## for, each with the heaviest run behind it, the two notes of a resumed run and the escape's two ends. So every text
+## of a summary stands once as the old screen lays it, line by line. The layout is the same however the phone is
+## held, so they are asked flat only.
+func _ask_every_text(from: int) -> void:
+	var run := _run_of(14, 1, false)
+	run.resistance().complete(1, true)
+	var reasons: Array = [[GameEnums.DayResult.LOST_TIMEOUT, Texts.DAY_LOST_DUSK],
+			[GameEnums.DayResult.LOST_HARD_FAIL, Texts.DAY_LOST_DEFAULT],
+			[GameEnums.DayResult.LOST_CRYING, Texts.DAY_LOST_CRYING], [GameEnums.DayResult.WON, ""]]
+	for group: String in Texts.CRYING_BY_GROUP.keys():
+		reasons.append([GameEnums.DayResult.LOST_CRYING, Texts.CRYING_BY_GROUP[group]])
+	for cause: String in Texts.HARD_FAIL_TEXT.keys():
+		reasons.append([GameEnums.DayResult.LOST_HARD_FAIL, Texts.HARD_FAIL_TEXT[cause]])
+	var said: Array = []
+	for one: Array in reasons:
+		var end := DayEnd.new(one[0] as GameEnums.DayResult, one[1] as String, 600.0)
+		said.append(_fields_of(SummaryModel.day_over(run, end)))
+	for note: String in [Texts.RESUMED_DAY_LOST, Texts.RESUMED_LAST_NERVE % 14]:
+		said.append(_fields_of(SummaryModel.brief_for(_run_of(9, 2, false), note)))
+	for exit: CityExit.Kind in Texts.FINALE_BODY.keys():
+		said.append(_fields_of(SummaryModel.epilogue(run, DayEnd.new(GameEnums.DayResult.WON, "", 600.0, exit))))
+	for at in said.size():
+		var fields: Dictionary = said[at]
+		var summary := _new_summary(false)
+		summary.call("show_summary", _model(fields), 7)
+		await _frames(4)
+		var args := fields.duplicate()
+		args["touch"] = false
+		_state("summary", "%d" % (from + at), args)
+		_describe(summary)
+		await _retire(summary)
 
 
 # ----------------------------------------------------------------------------- the HUD ---
@@ -621,6 +659,7 @@ func _ask_the_hud() -> void:
 			states.append(["brief %d" % step.index, 9, {}, [clock, ["completed", step.index]]])
 	for hint: StringName in [&"use_zebra", &"turn_back", &"back_to_route", &"head_home", &"chalk_mark", &"way_to_park"]:
 		states.append(["hint %s" % hint, 2, {}, [clock, ["thought", hint, Vector2i(-1, 0), &"", &""]]])
+	states.append_array(_every_line_low_on_the_screen(clock))
 	for upright: bool in [false, true]:
 		await _window(upright)
 		for at in states.size():
@@ -632,6 +671,32 @@ func _ask_the_hud() -> void:
 				continue
 			await _a_hud(name_of, upright, s[1] as int, s[2] as Dictionary, s[3] as Array)
 	await _window(false)
+
+
+## Every line her thought can say and every lesson the states above do not say, each as a state of the HUD, so that
+## each stands once as the old HUD lays it.
+func _every_line_low_on_the_screen(clock: Array) -> Array:
+	var states: Array = []
+	var words := HintWords.new()
+	var called: Array = [&"", WalkThroughHutWatcher.HUT]
+	for key: Variant in Texts.THING_NAMES.keys():
+		called.append(StringName(str(key)))
+	var seen: Dictionary = {}
+	for hint: StringName in [&"use_zebra", &"cross_street", &"walk_wide", &"turn_back", &"turn_here", &"way_to_park",
+			&"back_to_route", &"walk_through_hut", &"chalk_mark", &"head_home"]:
+		for arrow: Vector2i in [Vector2i.ZERO, Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+			for about: StringName in [&"", BackToRouteWatcher.SHUT_WAY, SeenCase.id_of(SeenCase.Kind.CROSS),
+					SeenCase.id_of(SeenCase.Kind.KEEP_AWAY)]:
+				for name_of: StringName in called:
+					var line: String = words.line_for(hint, arrow, about, name_of)
+					if line == "" or seen.has(line):
+						continue
+					seen[line] = true
+					states.append(["line %d" % seen.size(), 2, {}, [clock, ["thought", hint, arrow, about, name_of]]])
+	for lesson: String in ["Double tap to run", "Hold {run} or double tap to run", Texts.ESCAPE_BUILDING,
+			Texts.ESCAPE_CITY]:
+		states.append(["lesson %d" % states.size(), 3, {}, [clock, ["say", lesson]]])
+	return states
 
 
 # -------------------------------------------------------------------------- the badges ---

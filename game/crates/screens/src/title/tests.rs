@@ -134,6 +134,24 @@ fn a_press_right_after_a_restart_is_swallowed() {
 }
 
 #[test]
+fn a_box_with_round_corners_comes_near_each_of_its_corners_and_touches_none() {
+    let points = rounded(Rect::new(10.0, 20.0, 40.0, 30.0), 6.0);
+    for (x, y) in [(10.0, 20.0), (50.0, 20.0), (50.0, 50.0), (10.0, 50.0)] {
+        let corner = Vec2::new(x, y);
+        let nearest = points
+            .iter()
+            .map(|point| point.distance_to(corner))
+            .fold(f64::INFINITY, f64::min);
+        assert!((1.0..6.0).contains(&nearest), "{corner:?}: {nearest}");
+        for side in [x, y] {
+            assert!(points.iter().any(|point| {
+                (point.x() - side).abs() < 1e-3 || (point.y() - side).abs() < 1e-3
+            }));
+        }
+    }
+}
+
+#[test]
 fn hard_mode_is_offered_for_a_new_game_only_and_its_press_begins_nothing() {
     let new_game = TitleOpens {
         new_game: true,
@@ -142,10 +160,36 @@ fn hard_mode_is_offered_for_a_new_game_only_and_its_press_begins_nothing() {
     let mut title = open(new_game);
     let words = texts_of(&drawn(|paper, list| title.draw(paper, list)));
     assert!(words.iter().any(|line| line.0 == texts::TITLE_HARD_MODE));
+    // An empty box is darkened and a checked one holds the pressed buttons' color, never both.
+    let looks = |title: &Title| {
+        let shown = drawn(|paper, list| title.draw(paper, list));
+        let has = |color| shown.iter().any(|one| one.tint == color);
+        (has(CHECK_EMPTY), has(palette::BUTTON_PRESSED))
+    };
+    assert_eq!(looks(&title), (true, false));
+    // The box low on the screen: a plate whose corners are cut round, under a rim of the hovered buttons' color.
+    let shown = drawn(|paper, list| title.draw(paper, list));
+    let plate = shown
+        .iter()
+        .find_map(|one| match &one.what {
+            Shape::Outline(points) if one.tint == palette::BUTTON_FILL && points[0].y() > 600.0 => {
+                Some(points)
+            }
+            _ => None,
+        })
+        .expect("the box's plate");
+    let least = |of: fn(&Vec2) -> f64| plate.iter().map(of).fold(f64::INFINITY, f64::min);
+    let corner = Vec2::new(least(|point| point.x()), least(|point| point.y()));
+    assert!(plate.iter().all(|point| point.distance_to(corner) > 1.0));
+    assert!(shown.iter().any(|one| {
+        matches!(&one.what, Shape::Line(points, _) if points[0].y() > 600.0)
+            && one.tint == palette::BUTTON_HOVER
+    }));
     let box_at = Vec2::new(640.0, 650.0);
     let press = ScreenInput::Down(Pointer::Mouse, box_at);
     assert_eq!(give(&mut title, press, FLAT), None);
     assert!(title.is_checked());
+    assert_eq!(looks(&title), (false, true));
     let said = give(&mut title, key(Key::Space), FLAT);
     assert!(matches!(said, Some(Pressed::Begin { is_hard: true, .. })));
     give(&mut title, key(Key::Sign('H')), FLAT);

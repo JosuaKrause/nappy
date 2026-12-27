@@ -4,7 +4,7 @@ use crate::text::{Paper, Style, ascent, lay, line};
 use base::floats::{is_zero_approx, maxf, minf, roundi};
 use base::{Color, Rect, Vec2, palette, screen, tuning};
 use paint::{DrawList, Shape};
-use ports::{HerNow, ScreenFit};
+use ports::HerNow;
 use rows::texts;
 
 /// How far in from the screen's edge it stands for a target that is off it: clear of the pause button.
@@ -23,10 +23,10 @@ pub struct Camera {
 }
 
 impl Camera {
-    /// Where a place of the world lies in the design box.
-    pub fn on_the_screen(self, place: Vec2, fit: ScreenFit) -> Vec2 {
-        let presented = (place - self.middle) * self.zoom + fit.presented() * 0.5;
-        screen::to_design_space(presented, fit.is_turned)
+    /// Where a place of the world lies in the design box. On a phone held upright too: the world is turned with the
+    /// screen's own furniture, so what lies east of her lies to the box's right however the phone is held.
+    pub fn on_the_screen(self, place: Vec2) -> Vec2 {
+        (place - self.middle) * self.zoom + screen::DESIGN_SIZE * 0.5
     }
 }
 
@@ -91,11 +91,10 @@ impl HomeArrow {
         target: Vec2,
         her: Option<&HerNow>,
         camera: Camera,
-        fit: ScreenFit,
         paper: &Paper,
         list: &mut DrawList,
     ) {
-        let on_screen = camera.on_the_screen(target, fit);
+        let on_screen = camera.on_the_screen(target);
         let middle = screen::DESIGN_SIZE * 0.5;
         let off = on_screen - middle;
         if off.length() < 1.0 {

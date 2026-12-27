@@ -357,9 +357,12 @@ fn new_items(list: &DrawList, sheet: &Sheet) -> Vec<Item> {
         let (kind, what, at) = match &drawn.what {
             Shape::Filled(rect) => ("rectangle", String::new(), four(*rect)),
             Shape::Outline(points) => {
-                // A button's disc is 92 px across; any other round is an outline, as the old list says it.
+                // A button's disc is 92 px across; any other round is an outline, as the old list says it. A box
+                // with round corners is the checkbox's, whose frame the old list says as a rectangle.
                 let kind = if points.len() == 64 && bounds(points)[2] > 91.0 {
                     "disc"
+                } else if points.len() == 20 {
+                    "rectangle"
                 } else {
                     "outline"
                 };
@@ -726,11 +729,13 @@ fn old_game_screens_lay_what_the_new_ones_lay() {
         let old = old_items(state);
         let mut new = joined(new_items(&list, &sheet));
         if state.screen == "title" && state.is("new_game") {
-            // The checkbox's rim, tick and words are the engine's own drawing there; its box is compared.
+            // The checkbox's rim, tick and words are the engine's own drawing there; its frame is compared.
             new.retain(|item| {
                 let is_low = item.at[1] > 600.0;
                 let is_the_box = item.kind == "line"
-                    || item.kind == "rectangle" && item.at[2] < 20.0
+                    || item.kind == "rectangle"
+                        && item.at[2] < 30.0
+                        && item.color != bytes_of(base::palette::BUTTON_FILL)
                     || item.what.starts_with("Hard Mode");
                 !(is_low && is_the_box)
             });

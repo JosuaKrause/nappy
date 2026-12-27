@@ -314,11 +314,11 @@ impl Hud {
         // The arrows first, under every line, as the scene has them.
         if let Some(home) = now.home {
             let arrow = HomeArrow::new(palette::HOME_ARROW, texts::ARROW_HOME);
-            arrow.draw(home, now.her, now.camera, fit, paper, list);
+            arrow.draw(home, now.her, now.camera, paper, list);
         }
         if let Some(task) = now.task {
             let arrow = HomeArrow::new(palette::TASK_ARROW, texts::ARROW_TASK);
-            arrow.draw(task, now.her, now.camera, fit, paper, list);
+            arrow.draw(task, now.her, now.camera, paper, list);
         }
         let teaching = self.lines.teaching_line();
         if !teaching.is_empty() {
