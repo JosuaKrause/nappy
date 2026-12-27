@@ -309,3 +309,91 @@ fn shut_by_no_seal_where_another_stands(apart: f64, from: f64) {
 fn a_picture_that_would_stand_before_a_door_gives_way_to_one_that_does_not() {
     shut_by_no_seal_where_another_stands(192.0, 16.0);
 }
+
+/// Pedestrian streets with houses' doors every 16 px from `from` px into each on: what loops along the ground and
+/// cannot stand before a door has to be moved toward the street's first end.
+fn moved_off_doors(city: &City, from: f64) -> FrontPlaces {
+    let mut doors = FrontPlaces::default();
+    for segment in city.map().street_network().segments() {
+        let street = city.now().tile_rect_to_world(segment.tile_rect());
+        if !city.map().is_a_precinct(segment) {
+            continue;
+        }
+        let mut x = street.position.x() + from;
+        while x < street.end().x() {
+            doors.add(Vec2::new(x, street.position.y()));
+            x += 16.0;
+        }
+    }
+    doors
+}
+
+#[test]
+fn a_seal_moved_off_a_door_keeps_her_width_clear_of_the_junction() {
+    let city = paved();
+    for from in [160.0, 168.0, 248.0] {
+        let case = Case {
+            doors: Some(moved_off_doors(&city, from)),
+            ..Case::default()
+        };
+        for seed in 0..3 {
+            let sealed = planned(&city, plain_day(), seed, &case, None);
+            for (at, bodies) in by_street(&city, &sealed.bodies) {
+                let segment = city.street(at.0, at.1, at.2);
+                if !city.map().is_a_precinct(&segment) {
+                    continue;
+                }
+                let street = city.now().tile_rect_to_world(segment.tile_rect());
+                for body in bodies {
+                    let ground = body.shut_ground().bounds(0.0);
+                    let near = base::floats::minf(
+                        ground.position.x() - street.position.x(),
+                        street.end().x() - ground.end().x(),
+                    );
+                    assert!(
+                        near >= PLAYER_BODY_RADIUS,
+                        "seed {seed}: {} of {at:?} is {near} from a junction",
+                        body.row_id()
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_seal_moved_off_a_door_does_not_come_to_shut_the_power_stations() {
+    let street = paved().street(6, 8, false);
+    let rect = street.tile_rect();
+    let door = CellRect::new(rect.position.x + rect.size.x / 2 - 1, rect.position.y, 2, 1);
+    let station = city_with(|draft| {
+        draft.add_precinct(PrecinctSpan {
+            runs_up: false,
+            corridor: 8,
+            from_block: 0,
+            to_block: 10,
+        });
+        draft.record_power_station(CellRect::new(0, 0, 2, 1), street.key(), door);
+    });
+    let tiles: Vec<Vec2> = door
+        .cells()
+        .map(|tile| station.now().tile_to_world(tile))
+        .collect();
+    for from in [200.0, 240.0, 280.0] {
+        let case = Case {
+            doors: Some(moved_off_doors(&station, from)),
+            ..Case::default()
+        };
+        for seed in 0..3 {
+            let sealed = planned(&station, plain_day(), seed, &case, None);
+            let streets = by_street(&station, &sealed.bodies);
+            for body in streets.get(&named(street.key())).expect("it is sealed") {
+                let shuts = body.shuts_a_rectangle()
+                    && tiles
+                        .iter()
+                        .all(|&at| body.shut_ground().is_within(at, PLAYER_BODY_RADIUS));
+                assert!(!shuts, "seed {seed}: {}", body.row_id());
+            }
+        }
+    }
+}
