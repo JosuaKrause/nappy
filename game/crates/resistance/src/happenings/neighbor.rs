@@ -97,3 +97,6 @@ fn length_of_the_walk(city: CityNow<'_>, places: &[Vec2]) -> f64 {
         walk + city.map.ground_rule().travel().length(leg[1] - leg[0])
     })
 }
+
+#[cfg(test)]
+mod tests;

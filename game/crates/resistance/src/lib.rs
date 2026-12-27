@@ -11,6 +11,8 @@
 mod happenings;
 mod neighbor_starts;
 mod raid_vans;
+#[cfg(test)]
+mod testing;
 
 pub use happenings::{
     BesideHer, COLUMN_DAY, MARKET_DAY, ResistanceHappenings, every_days_pages, pages_of,

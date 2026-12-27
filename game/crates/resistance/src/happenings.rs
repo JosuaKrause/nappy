@@ -211,3 +211,6 @@ impl OwnsWarnings for ResistanceHappenings {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -57,3 +57,6 @@ pub(crate) fn stand_on(city: CityNow<'_>, van: &Rc<EventDef>) -> Vec<Vec2> {
     }
     stand
 }
+
+#[cfg(test)]
+mod tests;

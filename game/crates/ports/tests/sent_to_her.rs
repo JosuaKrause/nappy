@@ -912,3 +912,27 @@ fn what_she_never_met_is_lit_once_and_its_ground_given_back() {
     assert_eq!(street.told, [Told::EventLitUnmet(fire.id())]);
     assert_eq!(sender.light_what_she_never_met(&mut street.around()), None);
 }
+
+#[test]
+fn a_thing_in_its_lane_is_made_level_with_her_just_out_of_sight_and_asked_about_only_where_an_end_holds_it()
+ {
+    let mut street = Street::new();
+    let row = street.row(RIDES_AT_HER);
+    let lane = Vec2::new(0.0, street.her.place.y() + 32.0);
+    let west = Vec2::new(-1.0, 0.0);
+    // Everything is in her sight, which is not asked while no end of the road holds the place back.
+    let level =
+        ports::in_its_lane(&row, lane, west, (0.0, 1.0e6), &street.around()).expect("a place");
+    assert_eq!(level.y(), lane.y());
+    assert!(
+        level.x() > street.her.place.x() + 300.0,
+        "past her picture: {level:?}"
+    );
+    let held = street.her.place.x() + 10.0;
+    let end = Vec2::new(held, lane.y());
+    let in_the_world = ports::in_its_lane(&row, lane, west, (0.0, held), &street.around());
+    assert_eq!(in_the_world, Some(end), "the fake's sight refuses nothing");
+    street.ways.refused.push(end);
+    let refused = ports::in_its_lane(&row, lane, west, (0.0, held), &street.around());
+    assert_eq!(refused, None);
+}

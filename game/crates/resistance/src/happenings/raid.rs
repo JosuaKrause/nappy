@@ -140,3 +140,6 @@ fn spawn(around: &mut AroundHer<'_>, row: &Rc<EventDef>, at: Vec2, route: Vec<Ve
     };
     around.events.spawn(&mut around.on, &asked);
 }
+
+#[cfg(test)]
+mod tests;

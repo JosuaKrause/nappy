@@ -203,3 +203,6 @@ fn take_away_the_stalls(lot: Rect, around: &mut AroundHer<'_>, sender: &mut dyn 
     }
     taken
 }
+
+#[cfg(test)]
+mod tests;

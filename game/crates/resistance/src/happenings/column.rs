@@ -229,3 +229,6 @@ pub(super) fn fits_at(city: CityNow<'_>, place: Vec2, going: f64) -> bool {
         && back >= top
         && back <= bottom
 }
+
+#[cfg(test)]
+mod tests;

@@ -147,3 +147,6 @@ impl NeighborStarts {
         self.legal[index] == LEGAL
     }
 }
+
+#[cfg(test)]
+mod tests;

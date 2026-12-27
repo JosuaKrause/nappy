@@ -116,3 +116,6 @@ impl Park {
         true
     }
 }
+
+#[cfg(test)]
+mod tests;
