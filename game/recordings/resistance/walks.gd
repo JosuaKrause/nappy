@@ -5,7 +5,7 @@ extends "res://game/recordings/resistance/dawns.gd"
 ## Nothing but the director steps, so whoever stands in the street stands still.
 
 const TASK_DAYS := {
-	false: {4242: {"done": [6, 8, 9], "lost": [7]}, 17: {"done": [12, 14]}},
+	false: {4242: {"done": [6, 9, 10]}},
 	true: {
 		4242: {"done": [6, 7, 8, 9, 10, 11, 12, 13, 14], "lost": [6, 7, 8, 10]},
 		90: {"done": [6, 7, 8, 9, 10, 11, 12, 13, 14], "lost": [6, 7, 8, 10]},

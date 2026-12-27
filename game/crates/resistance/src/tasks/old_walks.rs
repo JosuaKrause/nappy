@@ -141,6 +141,7 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
     let dawn = of(walk, "dawn");
     let day = whole(of(dawn, "day"));
     let (mut stage, mut tasks) = begun(map, dawn, day, label);
+    stage.sizes = crate::testing::baked_sizes();
     let mut happenings = ResistanceHappenings::new();
     let steps = list(walk, "steps");
     let region = steps.iter().find_map(|step| districts(&stage, step));
