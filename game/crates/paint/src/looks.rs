@@ -140,7 +140,8 @@ impl HaloNow {
 }
 
 /// Draws everything a thing has put on `list` from line `from` on once more, as its halo: every picture of it at each of
-/// [`HALO_PLACES`] places round it, on [`crate::Layer::Halo`], in the glow's color. Traced from what is drawn, so a rim
+/// [`HALO_PLACES`] places round it, in the glow's color, **right behind it on its own layer**: over what stands farther off, and
+/// under the thing and all that stands nearer. Traced from what is drawn, so a rim
 /// is never the wrong shape and says nothing about a reach (**cues**). `number` tells one halo from the next.
 /// Replaces `src/ui/entity_halo.gd`.
 pub fn trace_halo(glow: HaloNow, number: u32, from: usize, list: &mut DrawList) {
@@ -149,6 +150,13 @@ pub fn trace_halo(glow: HaloNow, number: u32, from: usize, list: &mut DrawList) 
     }
     let tint = glow.color.faded_to(glow.strength * HALO_MOST);
     let to = list.drawn().len();
+    // Of a thing drawn in slices each has its own feet: the rim goes behind the farthest, or it would lie over it.
+    let of_the_thing = |drawn: &&Drawn| traced(drawn, Vec2::ZERO).is_some();
+    let feet = list.drawn()[from..].iter().filter(of_the_thing);
+    let feet = feet.map(|drawn| drawn.feet).reduce(floats::minf);
+    let Some(feet) = feet else {
+        return;
+    };
     for place in 0..HALO_PLACES {
         let angle = std::f64::consts::TAU * place as f64 / HALO_PLACES as f64;
         let by = Vec2::new(angles::cos(angle), angles::sin(angle)) * HALO_MARGIN;
@@ -157,16 +165,17 @@ pub fn trace_halo(glow: HaloNow, number: u32, from: usize, list: &mut DrawList) 
                 continue;
             };
             let Drawn {
-                feet, is_smooth, ..
+                layer, is_smooth, ..
             } = list.drawn()[line];
             list.add(Drawn {
                 is_smooth,
-                ..Drawn::new(Layer::Halo, feet, what)
+                ..Drawn::new(layer, feet, what)
                     .tinted(tint)
                     .shining(Shine::Halo(number))
             });
         }
     }
+    list.lay_the_end_under(from, to);
 }
 
 /// The same `by` farther on, for a picture of the thing itself: its caret, its shadow and the light it gives have no rim.
