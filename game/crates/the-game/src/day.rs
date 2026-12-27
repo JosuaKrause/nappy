@@ -1,6 +1,6 @@
 //! A day in the city: its ground, its routes, and she with the baby in it.
 
-use crate::dawn::{Planned, Sites, plan_the_events, seal_the_streets, shut_the_streets};
+use crate::dawn::{EventsToPlace, PlacedBy, Planned, Sites, seal_the_streets, shut_the_streets};
 use crate::made::FOUNTAIN;
 use crate::{City, Made};
 use atlas_and_ground::Ground;
@@ -15,7 +15,7 @@ use ports::{
     Dressing, Fronts, HerFigure, HerOrder, LessonRoutes, ParkFolk, SeenGround, TakesOrders, Told,
 };
 use routes::{LaidWalks, routes_for_day};
-use rows::{DaySpec, RunConfig};
+use rows::{DaySpec, EventCatalogue, RunConfig};
 use std::rc::Rc;
 use street_things::roads_dug_up;
 use the_event_manager::Blackout;
@@ -54,11 +54,7 @@ impl Day {
         day
     }
 
-    /// Plans the run's day on `city` and puts her down where it begins, `at` for another place than her own door.
-    ///
-    /// **The order is the old game's** (`City.start_day()`, `Today`): the ground is painted before the lesson walks are asked
-    /// for, since they are laid on it; then the routes, what shuts the streets off them, the seals and the day's events. The
-    /// live events begin next, since the units round her start are drawn then, and [`Day::lay`] keeps clear of those too.
+    /// Plans the run's day on `city` in one go and puts her down where it begins, `at` for another place than her own door.
     pub(crate) fn plan(
         city: &mut City,
         run: &mut RunState,
@@ -67,136 +63,9 @@ impl Day {
         at: Option<Vec2>,
         trace: &mut RunTrace,
     ) -> Self {
-        run.begin_day(trace);
-        let day = run.day();
-        let arcs = run.attempt_spend_mut().block_arcs_mut();
-        arcs.begin_day(city.map.plans_by_block(), day, trace);
-        let fence = run.facts().fenced_park();
-        let wishes = DawnWishes {
-            spent_calm: run.settled_this_act(),
-            fenced: (fence.x >= 0).then(|| (fence, run.facts().fenced_park_act())),
-            act: run.current_act(),
-            day,
-        };
-        let arcs = run.attempt_spend().block_arcs();
-        city.today.repaint(&city.map, arcs, &wishes, trace);
-        let fenced = city.today.fenced_park_block();
-        city.ground = Ground::new(city.now());
-        city.houses.begin_the_day(&city.map, run, day);
-        let now = facts::CityNow {
-            map: &city.map,
-            today: &city.today,
-        };
-        city.things.dress(now, arcs, &made.sizes, &made.pictures);
-        let fountains = fountains_of(city, run);
-
-        let length = config.day_length_for(day);
-        let spec = DaySpec::for_day(day, length);
-        if let Some(park) = fenced.filter(|_| spec.shuts_the_spent_calm()) {
-            // Or the next dawn fences another.
-            let act = city.today.fenced_park_act();
-            run.facts_mut().remember_fenced_park(park, act);
-        }
-        let walks = LaidWalks::on(city.now());
-        // A park she has settled in this act is spoiled, and no lesson leads to one.
-        let lesson = walks.route_for(spec.tutorial_walk());
-        let lesson = lesson.filter(|walk| !walk.has_its_park_among(&wishes.spent_calm));
-        let tree = routes_for_day(city.now(), day, lesson);
-        let (rows, lesson) = (Rc::clone(&city.rows), lesson.cloned());
-        let shut = shut_the_streets(
-            (&city.map, &mut city.today),
-            (&rows, &spec),
-            &tree,
-            &city.houses,
-            run,
-            trace,
-        );
-        let dug_up = roads_dug_up(&city.map, &shut.closures, &city.houses);
-        let lights_down = shut.region.lights_taken_down().to_vec();
-        let streets = DayStreets::new(
-            city.now(),
-            DayWalk::Routes(Box::new(tree)),
-            lesson,
-            shut.region,
-            shut.closures,
-            shut.fires,
-        );
-        let closures = streets.closures();
-        city.today.close_streets(&city.map, closures, &dug_up);
-        city.things
-            .close_streets(&city.map, closures, &dug_up, &lights_down, &made.pictures);
-        let blackout = Blackout::of(city.now(), &spec, config.asks_for_the_blackout());
-        city.blackout.get_or_insert(blackout);
-        city.paper_the_walls(&spec, Some(tree_of(&streets)), run, trace);
-        city.dressing.begin_the_day(&mut city.today);
-        city.today.clear_day_obstructions();
-        city.today.clear_day_soft_seals();
-        let (sealed, falls) = seal_the_streets(
-            (&city.map, &mut city.today),
-            (&rows, &spec),
-            &streets,
-            &city.houses,
-            run,
-            trace,
-        );
-        city.show_the_fallen(&falls, run, trace);
-        let posters = city.papered.tiles();
-        let sites = Sites {
-            masts: &city.mast_sites,
-            posters: &posters,
-        };
-        let planned = plan_the_events(
-            city.now(),
-            (&rows, &spec),
-            &streets,
-            sealed,
-            (&city.dressing, sites, &made.sizes),
-            run,
-            trace,
-        );
-
-        // Before a day that walks a lesson she has come down to the sidewalk and looks the way it goes.
-        let mut begins = city.map.stepping_out_position();
-        let mut facing = Vec2::DOWN;
-        if let Some(lesson) = streets.tutorial() {
-            let doorstep = city.map.doorstep_world_position();
-            begins = Vec2::new(begins.x(), doorstep.y());
-            facing = lesson.facing_from(doorstep);
-        }
-        let place = at.unwrap_or(begins);
-        let figure = HerFigure {
-            is_the_father: run.header().parent_is_father(),
-            is_carrying: false,
-        };
-        let makeup = HerMakeup {
-            figure,
-            step_rate: config.step_rate(),
-            lead_grows: config.lead_growth(),
-        };
-        let mut her = Her::new(makeup, place, facing);
-        her.camera_mut().be_steady(config.forces_steady_camera());
-        her.carry_out(&[HerOrder::ResetAt(place, facing)]);
-        let rules = DayRules {
-            is_invincible: config.is_invincible(),
-            daylight: config.daylight(),
-        };
-        let flow = day_flow::Day::new(
-            spec.clone(),
-            rules,
-            place,
-            walked_ground(city.now(), &streets),
-        );
-        Self {
-            streets,
-            planned,
-            her,
-            baby: Baby::new(0.0, config.is_invincible()),
-            spec,
-            flow,
-            fountains,
-            step_out: None,
-            covered: None,
-        }
+        let mut day = DayInTheMaking::begin(city, run, config, made, trace);
+        while day.go_on(city, run) {}
+        day.done(city, run, config, at, trace)
     }
 
     /// What lies on the ground, which keeps clear of `plans`: everything that is planned by now, what was drawn round her
@@ -345,6 +214,197 @@ impl Day {
 
     pub fn baby(&self) -> &Baby {
         &self.baby
+    }
+}
+
+/// A day on its way to being planned: its ground and its streets stand, and what happens on it is placed a piece at a time.
+/// The city stays as it is until the day is [`DayInTheMaking::done`].
+pub(crate) struct DayInTheMaking {
+    events: EventsToPlace,
+    rows: Rc<EventCatalogue>,
+    spec: DaySpec,
+    streets: DayStreets,
+    fountains: Vec<Vec2>,
+}
+
+impl DayInTheMaking {
+    /// The ground of the run's day on `city`, with what shuts its streets and seals them.
+    ///
+    /// **The order is the old game's** (`City.start_day()`, `Today`): the ground is painted before the lesson walks are asked
+    /// for, since they are laid on it; then the routes, what shuts the streets off them, the seals and the day's events. The
+    /// live events begin next, since the units round her start are drawn then, and [`Day::lay`] keeps clear of those too.
+    pub fn begin(
+        city: &mut City,
+        run: &mut RunState,
+        config: &RunConfig,
+        made: &Made,
+        trace: &mut RunTrace,
+    ) -> Self {
+        run.begin_day(trace);
+        let day = run.day();
+        let arcs = run.attempt_spend_mut().block_arcs_mut();
+        arcs.begin_day(city.map.plans_by_block(), day, trace);
+        let fence = run.facts().fenced_park();
+        let wishes = DawnWishes {
+            spent_calm: run.settled_this_act(),
+            fenced: (fence.x >= 0).then(|| (fence, run.facts().fenced_park_act())),
+            act: run.current_act(),
+            day,
+        };
+        let arcs = run.attempt_spend().block_arcs();
+        city.today.repaint(&city.map, arcs, &wishes, trace);
+        let fenced = city.today.fenced_park_block();
+        city.ground = Ground::new(city.now());
+        city.houses.begin_the_day(&city.map, run, day);
+        let now = facts::CityNow {
+            map: &city.map,
+            today: &city.today,
+        };
+        city.things.dress(now, arcs, &made.sizes, &made.pictures);
+        let fountains = fountains_of(city, run);
+
+        let length = config.day_length_for(day);
+        let spec = DaySpec::for_day(day, length);
+        if let Some(park) = fenced.filter(|_| spec.shuts_the_spent_calm()) {
+            // Or the next dawn fences another.
+            let act = city.today.fenced_park_act();
+            run.facts_mut().remember_fenced_park(park, act);
+        }
+        let walks = LaidWalks::on(city.now());
+        // A park she has settled in this act is spoiled, and no lesson leads to one.
+        let lesson = walks.route_for(spec.tutorial_walk());
+        let lesson = lesson.filter(|walk| !walk.has_its_park_among(&wishes.spent_calm));
+        let tree = routes_for_day(city.now(), day, lesson);
+        let (rows, lesson) = (Rc::clone(&city.rows), lesson.cloned());
+        let shut = shut_the_streets(
+            (&city.map, &mut city.today),
+            (&rows, &spec),
+            &tree,
+            &city.houses,
+            run,
+            trace,
+        );
+        let dug_up = roads_dug_up(&city.map, &shut.closures, &city.houses);
+        let lights_down = shut.region.lights_taken_down().to_vec();
+        let streets = DayStreets::new(
+            city.now(),
+            DayWalk::Routes(Box::new(tree)),
+            lesson,
+            shut.region,
+            shut.closures,
+            shut.fires,
+        );
+        let closures = streets.closures();
+        city.today.close_streets(&city.map, closures, &dug_up);
+        city.things
+            .close_streets(&city.map, closures, &dug_up, &lights_down, &made.pictures);
+        let blackout = Blackout::of(city.now(), &spec, config.asks_for_the_blackout());
+        city.blackout.get_or_insert(blackout);
+        city.paper_the_walls(&spec, Some(tree_of(&streets)), run, trace);
+        city.dressing.begin_the_day(&mut city.today);
+        city.today.clear_day_obstructions();
+        city.today.clear_day_soft_seals();
+        let (sealed, falls) = seal_the_streets(
+            (&city.map, &mut city.today),
+            (&rows, &spec),
+            &streets,
+            &city.houses,
+            run,
+            trace,
+        );
+        city.show_the_fallen(&falls, run, trace);
+        let posters = city.papered.tiles();
+        let sites = Sites {
+            masts: &city.mast_sites,
+            posters: &posters,
+        };
+        let by = PlacedBy {
+            city: city.now(),
+            rows: &rows,
+            spec: &spec,
+            streets: &streets,
+            run,
+        };
+        let events = EventsToPlace::begin(by, sealed, (&city.dressing, sites, &made.sizes));
+        Self {
+            events,
+            rows,
+            spec,
+            streets,
+            fountains,
+        }
+    }
+
+    /// One piece more of what is placed on it. Answers whether another is to come.
+    pub fn go_on(&mut self, city: &City, run: &RunState) -> bool {
+        self.events.go_on(PlacedBy {
+            city: city.now(),
+            rows: &self.rows,
+            spec: &self.spec,
+            streets: &self.streets,
+            run,
+        })
+    }
+
+    /// The day with her in it, once no piece is to come: `at`, or where the day has her begin.
+    pub fn done(
+        self,
+        city: &City,
+        run: &RunState,
+        config: &RunConfig,
+        at: Option<Vec2>,
+        trace: &mut RunTrace,
+    ) -> Day {
+        let Self {
+            events,
+            spec,
+            streets,
+            fountains,
+            ..
+        } = self;
+        let planned = events.done(streets.region_plan(), trace);
+        // Before a day that walks a lesson she has come down to the sidewalk and looks the way it goes.
+        let mut begins = city.map.stepping_out_position();
+        let mut facing = Vec2::DOWN;
+        if let Some(lesson) = streets.tutorial() {
+            let doorstep = city.map.doorstep_world_position();
+            begins = Vec2::new(begins.x(), doorstep.y());
+            facing = lesson.facing_from(doorstep);
+        }
+        let place = at.unwrap_or(begins);
+        let figure = HerFigure {
+            is_the_father: run.header().parent_is_father(),
+            is_carrying: false,
+        };
+        let makeup = HerMakeup {
+            figure,
+            step_rate: config.step_rate(),
+            lead_grows: config.lead_growth(),
+        };
+        let mut her = Her::new(makeup, place, facing);
+        her.camera_mut().be_steady(config.forces_steady_camera());
+        her.carry_out(&[HerOrder::ResetAt(place, facing)]);
+        let rules = DayRules {
+            is_invincible: config.is_invincible(),
+            daylight: config.daylight(),
+        };
+        let flow = day_flow::Day::new(
+            spec.clone(),
+            rules,
+            place,
+            walked_ground(city.now(), &streets),
+        );
+        Day {
+            streets,
+            planned,
+            her,
+            baby: Baby::new(0.0, config.is_invincible()),
+            spec,
+            flow,
+            fountains,
+            step_out: None,
+            covered: None,
+        }
     }
 }
 

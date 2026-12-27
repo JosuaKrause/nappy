@@ -7,7 +7,7 @@
 use base::{Cell, OrderedSet, RunTrace, StreetId, Vec2};
 use closures_and_regions::{DayToPlan, plan_closures, plan_fire_streets, plan_walls_and_doors};
 use dawn_draws::DawnDraws;
-use dawn_phases::{Bags, Given, PartsOfADay, Standing, plan_the_dawn};
+use dawn_phases::{Bags, Dawning, Given, PartsOfADay, Standing};
 use facts::plan::placing::MastSite;
 use facts::{
     CityMap, CityNow, DayPlan, DayStreets, EventPlan, FallPlaces, FireStreets, RegionPlan,
@@ -19,7 +19,7 @@ use rows::{DaySpec, EventCatalogue, PictureSizes};
 use seals::{DayToSeal, has_a_fall_on, named_mouth_notes};
 use std::rc::Rc;
 use street_judge::{PlanBuilder, StreetRules};
-use the_event_manager::{before_the_rows, hold_the_streets};
+use the_event_manager::{BeforeTheRows, before_the_rows, hold_the_streets};
 
 /// What shuts streets before anything is sealed.
 #[derive(Clone)]
@@ -120,62 +120,109 @@ pub(crate) struct Sites<'a> {
     pub posters: &'a [Cell],
 }
 
-/// The day's events, among the seals and the region wall that stand already.
-pub(crate) fn plan_the_events(
-    city: CityNow<'_>,
-    (rows, spec): (&EventCatalogue, &DaySpec),
-    streets: &DayStreets,
-    sealed: Vec<EventPlan>,
-    (dressing, sites, sizes): (&dyn Dressing, Sites<'_>, &Rc<PictureSizes>),
-    run: &RunState,
-    trace: &mut RunTrace,
-) -> Planned {
-    let (day, region) = (spec.day_number(), streets.region_plan());
-    let standing = Standing::of(sealed.clone(), region.wall_plans().to_vec());
-    let before = before_the_rows(city, run, day, rows, sealed, region);
-    let mut rules = StreetRules::new(Rc::new(PlacementPictures::new(Rc::clone(sizes))))
-        .with_poster_walls(sites.posters);
-    if let Some(mast) = rows.mast() {
-        let named = |site: &MastSite| (site.id.clone(), site.foot);
-        let masts: Vec<(String, Vec2)> = sites.masts.iter().map(named).collect();
-        rules = rules.with_masts(&mast, &masts);
+/// The events of a day under way to being placed, a phase of the dawn or one roadblock at a time, so that no picture waits
+/// for all of them. Everything they are placed by stands from the beginning; the city is asked anew for each piece, and
+/// nothing may change it in between.
+pub(crate) struct EventsToPlace {
+    before: BeforeTheRows,
+    standing: Standing,
+    rules: StreetRules,
+    builds: Rc<dyn BuildsPlans>,
+    masts: Vec<MastSite>,
+    sack_piles: Vec<Cell>,
+    /// `None` until the first piece.
+    dawning: Option<Dawning>,
+}
+
+/// What of a day its events are placed by, the same for each piece.
+#[derive(Clone, Copy)]
+pub(crate) struct PlacedBy<'a> {
+    pub city: CityNow<'a>,
+    pub rows: &'a EventCatalogue,
+    pub spec: &'a DaySpec,
+    pub streets: &'a DayStreets,
+    pub run: &'a RunState,
+}
+
+impl EventsToPlace {
+    pub fn begin(
+        by: PlacedBy<'_>,
+        sealed: Vec<EventPlan>,
+        (dressing, sites, sizes): (&dyn Dressing, Sites<'_>, &Rc<PictureSizes>),
+    ) -> Self {
+        let (day, region) = (by.spec.day_number(), by.streets.region_plan());
+        let standing = Standing::of(sealed.clone(), region.wall_plans().to_vec());
+        let before = before_the_rows(by.city, by.run, day, by.rows, sealed, region);
+        let mut rules = StreetRules::new(Rc::new(PlacementPictures::new(Rc::clone(sizes))))
+            .with_poster_walls(sites.posters);
+        if let Some(mast) = by.rows.mast() {
+            let named = |site: &MastSite| (site.id.clone(), site.foot);
+            let masts: Vec<(String, Vec2)> = sites.masts.iter().map(named).collect();
+            rules = rules.with_masts(&mast, &masts);
+        }
+        Self {
+            before,
+            standing,
+            rules,
+            builds: Rc::new(PlanBuilder),
+            masts: sites.masts.to_vec(),
+            sack_piles: dressing.alley_piles(by.city, day as u32),
+            dawning: None,
+        }
     }
-    let builds: Rc<dyn BuildsPlans> = Rc::new(PlanBuilder);
-    let spend = run.attempt_spend();
-    let dawned = plan_the_dawn(&Given {
-        city,
-        spec,
-        seed: run.day_rng(day, spec.events_stream()).seed(),
-        rows,
-        walk: streets.walk(),
-        tutorial: streets.tutorial(),
-        calm: &before.calm,
-        spent_one_shots: if spec.spends_the_one_shots() {
-            spend.consumed_one_shots()
-        } else {
-            &[]
-        },
-        scars: spend.scars(),
-        heat: run.resistance().progress(),
-        doors: &before.doors,
-        fires: Some(streets.fires()),
-        standing: &standing,
-        mast_sites: sites.masts,
-        sack_piles: &dressing.alley_piles(city, day as u32),
-        is_traced: true,
-        makes_rules: &rules,
-        makes_the_draw: &DawnDraws,
-        makes_bags: &Bags,
-        builds: &builds,
-    });
-    for note in dawned.notes() {
-        trace.note(note.kind, note.text.clone());
+
+    /// One piece more. Answers whether another is to come.
+    pub fn go_on(&mut self, by: PlacedBy<'_>) -> bool {
+        let PlacedBy {
+            city,
+            rows,
+            spec,
+            streets,
+            run,
+        } = by;
+        let spend = run.attempt_spend();
+        let given = Given {
+            city,
+            spec,
+            seed: run.day_rng(spec.day_number(), spec.events_stream()).seed(),
+            rows,
+            walk: streets.walk(),
+            tutorial: streets.tutorial(),
+            calm: &self.before.calm,
+            spent_one_shots: if spec.spends_the_one_shots() {
+                spend.consumed_one_shots()
+            } else {
+                &[]
+            },
+            scars: spend.scars(),
+            heat: run.resistance().progress(),
+            doors: &self.before.doors,
+            fires: Some(streets.fires()),
+            standing: &self.standing,
+            mast_sites: &self.masts,
+            sack_piles: &self.sack_piles,
+            is_traced: true,
+            makes_rules: &self.rules,
+            makes_the_draw: &DawnDraws,
+            makes_bags: &Bags,
+            builds: &self.builds,
+        };
+        let dawning = self.dawning.get_or_insert_with(|| Dawning::begin(&given));
+        dawning.go_on(&given)
     }
-    let parts = dawned.into_parts();
-    let plan = before.with_the_rows(&parts.0, region);
-    Planned {
-        plan,
-        parts: Some(parts),
+
+    /// The day's plan, once no piece is to come.
+    pub fn done(self, region: &RegionPlan, trace: &mut RunTrace) -> Planned {
+        let dawned = self.dawning.expect("a day has a first piece").done();
+        for note in dawned.notes() {
+            trace.note(note.kind, note.text.clone());
+        }
+        let parts = dawned.into_parts();
+        let plan = self.before.with_the_rows(&parts.0, region);
+        Planned {
+            plan,
+            parts: Some(parts),
+        }
     }
 }
 

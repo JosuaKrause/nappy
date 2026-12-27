@@ -386,11 +386,11 @@ impl Play {
         }
         let days = (&mut self.run, &mut self.trace);
         let further = match self.dawning.take() {
-            None => first_light(&mut self.city, (&self.config, &self.made), days, None),
+            None => first_light(&mut self.city, (&self.config, &self.made), days),
             Some(dawning) => go_on_dawning(
                 dawning,
                 (&mut self.city, &mut self.people),
-                &self.made,
+                (&self.config, &self.made, None),
                 days,
                 (&self.clock, Opens::OnHerWalk),
             ),
@@ -456,7 +456,6 @@ impl Play {
                 &mut self.city,
                 (&self.config, &self.made),
                 (&mut self.run, &mut self.trace),
-                None,
             ));
         }
         while let Some(dawning) = self.dawning.take() {
@@ -469,7 +468,7 @@ impl Play {
             self.dawning = Some(go_on_dawning(
                 dawning,
                 (&mut self.city, &mut self.people),
-                &self.made,
+                (&self.config, &self.made, None),
                 (&mut self.run, &mut self.trace),
                 (&self.clock, Opens::OnHerWalk),
             ));
@@ -493,43 +492,50 @@ pub(super) fn dawn_whole(
     at: Option<Vec2>,
     (clock, opens): (&Rc<dyn WorkClock>, Opens),
 ) -> (Day, Events) {
-    let mut dawning = first_light(city, (config, made), (&mut *run, &mut *trace), at);
+    let mut dawning = first_light(city, (config, made), (&mut *run, &mut *trace));
     loop {
         let days = (&mut *run, &mut *trace);
         let city = (&mut *city, &mut *people);
-        match go_on_dawning(dawning, city, made, days, (clock, opens)) {
+        match go_on_dawning(dawning, city, (config, made, at), days, (clock, opens)) {
             Dawning::Done(done) => return *done,
             further => dawning = further,
         }
     }
 }
 
-/// The first and longest piece of a dawn: the streets and she, `at` for another place than her door.
+/// The first piece of a dawn: the streets of the day.
 pub(super) fn first_light(
     city: &mut City,
     (config, made): (&RunConfig, &Made),
     (run, trace): (&mut RunState, &mut RunTrace),
-    at: Option<Vec2>,
 ) -> Dawning {
-    let mut day = Day::plan(city, run, config, made, at, trace);
-    if at.is_none() {
-        day.begin_at_her_door(city, A_STEP);
-    }
-    Dawning::Planned(Box::new(day))
+    let day = DayInTheMaking::begin(city, run, config, made, trace);
+    Dawning::Begun(Box::new(day))
 }
 
-/// The next piece: the live events round her, what lies on the ground and gives way to them, then who else is out, and the
+/// The next piece: what is placed on the day, in many, and she, `at` for another place than her door; the live events round her, what lies on the ground and gives way to them, then who else is out, and the
 /// ground before her door kept free of those.
 pub(super) fn go_on_dawning(
     dawning: Dawning,
     (city, people): (&mut City, &mut People),
-    made: &Made,
+    (config, made, at): (&RunConfig, &Made, Option<Vec2>),
     (run, trace): (&mut RunState, &mut RunTrace),
     (clock, opens): (&Rc<dyn WorkClock>, Opens),
 ) -> Dawning {
     // Nothing of a dawn is told to anybody but the run: her day has not begun.
     let (mut orders, mut told) = (HerOrders::new(), Vec::new());
     let further = match dawning {
+        Dawning::Begun(mut day) => {
+            if day.go_on(city, run) {
+                Dawning::Begun(day)
+            } else {
+                let mut day = day.done(city, run, config, at, trace);
+                if at.is_none() {
+                    day.begin_at_her_door(city, A_STEP);
+                }
+                Dawning::Planned(Box::new(day))
+            }
+        }
         Dawning::Planned(mut day) => {
             people.clear_for_the_day(day.planned.plan().gates().clone());
             let parts = day.planned.parts.take();

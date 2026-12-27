@@ -1508,7 +1508,7 @@ fn a_won_day_leads_to_the_next_one_from_her_door() {
     while play.dawn_behind_the_evening() {
         pieces += 1;
     }
-    assert!(pieces > 2, "{pieces}");
+    assert!(pieces > 10, "its events come one after another: {pieces}");
     assert_eq!(play.run().day(), 2);
     let raised_in = play.flow().mode().number();
     assert_eq!(play.go_on_from(raised_in + 1), day_flow::Step::Nothing);

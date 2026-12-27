@@ -1,5 +1,6 @@
 //! The game as it is played: a run, its city, the day, and **the order of a step**.
 
+use crate::day::DayInTheMaking;
 use crate::evening::day_over;
 use crate::events::AmongTheOthers;
 use crate::people::{Streets, seen_from};
@@ -135,6 +136,8 @@ pub struct Play {
 
 /// How far a dawn is. **It is made in pieces**, so that no picture waits for the whole of it.
 enum Dawning {
+    /// Its streets stand, and its events are being placed.
+    Begun(Box<DayInTheMaking>),
     Planned(Box<Day>),
     Happens(Box<(Day, Events)>),
     Laid(Box<(Day, Events)>),
