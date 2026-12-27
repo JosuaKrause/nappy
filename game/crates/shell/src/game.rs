@@ -1,6 +1,6 @@
 //! What the page and the game say to each other.
 
-use crate::{Fault, Figures, Loading, OldFiles, Settled, SheetFile, Sheets, Turn};
+use crate::{DaySheets, Fault, Figures, Loading, OldFiles, Settled, SheetFile, Turn};
 use paint::card::CardWork;
 use ports::{Page, ScreenFit, ScreenInput, Store};
 
@@ -18,47 +18,29 @@ pub struct Start {
 /// What the root makes of it.
 pub struct Setup {
     pub(crate) game: Box<dyn Game>,
-    pub(crate) files: Vec<SheetFile>,
-    pub(crate) build: String,
-    pub(crate) has_touch: bool,
-    pub(crate) most_px: Option<f64>,
-    pub(crate) shows_figures: bool,
-    pub(crate) shows_start_times: bool,
+    pub(crate) asks: Asks,
+}
+
+/// What a game asks of the page for as long as it runs.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Asks {
+    /// Where its sheets are, in the order of [`paint::SheetId`].
+    pub files: Vec<SheetFile>,
+    /// As a fault and the figures name it.
+    pub build: String,
+    /// It is laid out for fingers, and turned on a window that is upright.
+    pub has_touch: bool,
+    /// No more px of the picture for each px of the page than this.
+    pub most_px: Option<f64>,
+    /// The page has a line on which its figures and the log are saved as files.
+    pub shows_figures: bool,
+    /// The page reads its clock at the moments of its start and shows them ([`ports::Page::start_comes_to`]).
+    pub shows_start_times: bool,
 }
 
 impl Setup {
-    /// `files` in the order of [`paint::SheetId`]; `build` as a fault and the figures name it.
-    pub fn new(game: Box<dyn Game>, files: Vec<SheetFile>, build: String, has_touch: bool) -> Self {
-        Self {
-            game,
-            files,
-            build,
-            has_touch,
-            most_px: None,
-            shows_figures: false,
-            shows_start_times: false,
-        }
-    }
-
-    /// No more px of the picture for each px of the page than this.
-    pub fn with_at_most_px(self, most_px: Option<f64>) -> Self {
-        Self { most_px, ..self }
-    }
-
-    /// The page has a line on which its figures and the log are saved as files.
-    pub fn with_figures(self, shows_figures: bool) -> Self {
-        Self {
-            shows_figures,
-            ..self
-        }
-    }
-
-    /// The page reads its clock at the moments of its start and shows them ([`ports::Page::start_comes_to`]).
-    pub fn with_start_times(self, shows_start_times: bool) -> Self {
-        Self {
-            shows_start_times,
-            ..self
-        }
+    pub fn new(game: Box<dyn Game>, asks: Asks) -> Self {
+        Self { game, asks }
     }
 }
 
@@ -90,7 +72,7 @@ pub struct Lent<'a> {
     pub settled: &'a [Settled],
     /// The fault that stopped the page before this start, in its first picture alone.
     pub fault: &'a Option<Fault>,
-    pub sheets: &'a mut Sheets,
+    pub sheets: &'a mut dyn DaySheets,
     pub old_files: &'a mut OldFiles,
     /// The counts, the log and the pictures kept for it ([`ports::Page`]).
     pub page: &'a mut dyn Page,

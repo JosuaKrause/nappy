@@ -57,6 +57,22 @@ pub struct SheetsNow {
     pub coming: usize,
 }
 
+/// The sheets as a game asks for them: [`Sheets`] in the browser. What the browser does with them it does past this.
+pub trait DaySheets {
+    /// The day that begins needs these, and they are held until another day says otherwise.
+    fn need(&mut self, sheets: &[SheetId], now: f64);
+    /// The picture at `now` draws from these. A number no file answers to is passed over.
+    fn name(&mut self, sheets: &[SheetId], now: f64);
+    /// How many of those the day needs are here, and how many it needs: what [`crate::Loading::say`] is told. What is
+    /// held from the start to the end counts among them.
+    fn ready(&self) -> (usize, usize);
+    /// How many of those the day needs did not come, of which it says so: the start waits for none of these, since what
+    /// stands on one is only not drawn until it is there.
+    fn missing(&self) -> usize;
+    /// What went wrong since the last call, a line each, for the log.
+    fn take_problems(&mut self) -> Vec<String>;
+}
+
 /// **A day holds only the sheets it draws.** The root names those of each picture's list ([`paint::DrawList::sheets`]) and before
 /// a day all it will need; what is not here is fetched, what nobody named for half a minute is let go of. A sheet that does not come stops nothing: what
 /// stands on it is not drawn until it is there.
@@ -91,33 +107,6 @@ impl Sheets {
     /// The same with one that is held from the first [`Sheets::tidy`] on, whoever names it or does not.
     pub(crate) fn holding(self, always: Option<SheetId>) -> Self {
         Self { always, ..self }
-    }
-
-    /// The day that begins needs these, and they are held until another day says otherwise.
-    pub fn need(&mut self, sheets: &[SheetId], now: f64) {
-        self.needed = sheets.to_vec();
-        self.name(sheets, now);
-    }
-
-    /// The picture at `now` draws from these. A number no file answers to is passed over.
-    pub fn name(&mut self, sheets: &[SheetId], now: f64) {
-        for sheet in sheets {
-            let line = usize::from(sheet.0);
-            let Some(is) = self.is.get_mut(line) else {
-                continue;
-            };
-            self.named_at[line] = now;
-            let is_due = match *is {
-                Is::Away => true,
-                Is::Refused { until } => now >= until,
-                Is::Coming { .. } | Is::Here { .. } => false,
-            };
-            if is_due {
-                *is = Is::Coming { is_second: false };
-                let address = self.files[line].address.clone();
-                self.orders.push(SheetOrder::Fetch(*sheet, address));
-            }
-        }
     }
 
     /// Lets go of what nobody named for a while, and asks again for what the day needs and did not come: nobody else would
@@ -192,27 +181,12 @@ impl Sheets {
         matches!(is, Some(Is::Here { .. }))
     }
 
-    /// How many of those the day needs are here, and how many it needs: what [`crate::Loading::say`] is told. What is
-    /// held from the start to the end counts among them.
-    pub fn ready(&self) -> (usize, usize) {
-        let needed = self.needed.iter().chain(&self.always);
-        let of = needed.clone().count();
-        (needed.filter(|sheet| self.is_here(**sheet)).count(), of)
-    }
-
     /// The addresses of all that are not here, needed or not: what the start of the page left for later.
     pub(crate) fn still_to_come(&self) -> Vec<String> {
         let all = self.files.iter().zip(&self.is);
         all.filter(|(_, is)| !matches!(is, Is::Here { .. }))
             .map(|(file, _)| file.address.clone())
             .collect()
-    }
-
-    /// How many of those the day needs did not come, of which it says so: the start waits for none of these, since what
-    /// stands on one is only not drawn until it is there.
-    pub fn missing(&self) -> usize {
-        let needed = self.needed.iter().chain(&self.always);
-        needed.filter(|sheet| self.is_missing(**sheet)).count()
     }
 
     fn is_missing(&self, sheet: SheetId) -> bool {
@@ -241,9 +215,46 @@ impl Sheets {
     pub(crate) fn take_orders(&mut self) -> Vec<SheetOrder> {
         std::mem::take(&mut self.orders)
     }
+}
 
-    /// What went wrong since the last call, a line each, for the log.
-    pub fn take_problems(&mut self) -> Vec<String> {
+impl DaySheets for Sheets {
+    fn need(&mut self, sheets: &[SheetId], now: f64) {
+        self.needed = sheets.to_vec();
+        self.name(sheets, now);
+    }
+
+    fn name(&mut self, sheets: &[SheetId], now: f64) {
+        for sheet in sheets {
+            let line = usize::from(sheet.0);
+            let Some(is) = self.is.get_mut(line) else {
+                continue;
+            };
+            self.named_at[line] = now;
+            let is_due = match *is {
+                Is::Away => true,
+                Is::Refused { until } => now >= until,
+                Is::Coming { .. } | Is::Here { .. } => false,
+            };
+            if is_due {
+                *is = Is::Coming { is_second: false };
+                let address = self.files[line].address.clone();
+                self.orders.push(SheetOrder::Fetch(*sheet, address));
+            }
+        }
+    }
+
+    fn ready(&self) -> (usize, usize) {
+        let needed = self.needed.iter().chain(&self.always);
+        let of = needed.clone().count();
+        (needed.filter(|sheet| self.is_here(**sheet)).count(), of)
+    }
+
+    fn missing(&self) -> usize {
+        let needed = self.needed.iter().chain(&self.always);
+        needed.filter(|sheet| self.is_missing(**sheet)).count()
+    }
+
+    fn take_problems(&mut self) -> Vec<String> {
         std::mem::take(&mut self.problems)
     }
 }

@@ -2,45 +2,11 @@
 //! is that they fit, and the order in which the root asks them. What each part answers is its own suite's.
 
 use super::*;
+use crate::tried::{read, table};
 use paint::{Layer, Pictures, Shape};
 use ports::Dressing;
-use std::path::Path;
 
 const STEP: f64 = 1.0 / 30.0;
-
-fn read(path: &str) -> String {
-    let crates = Path::new(env!("CARGO_MANIFEST_DIR")).parent();
-    let file = crates.expect("a crate stands beside the others").join(path);
-    std::fs::read_to_string(&file).unwrap_or_else(|why| panic!("{}: {why}", file.display()))
-}
-
-/// The page's table over the pictures the bake last measured, all on one sheet: a test has no sheets.
-fn table() -> String {
-    let file = read("rows/data/picture_sizes.json");
-    let file = base::Json::parse(&file).expect("the bake's own file");
-    let pictures = file.get("pictures").and_then(base::Json::as_record);
-    let mut lines: Vec<String> = pictures
-        .expect("pictures")
-        .iter()
-        .map(|(name, size)| {
-            let size = size
-                .as_list()
-                .expect("a size")
-                .iter()
-                .map(|part| part.as_i64().expect("a number"));
-            let [wide, high, x, y, drawn_wide, drawn_high] = *size.collect::<Vec<_>>() else {
-                panic!("six numbers");
-            };
-            format!("{name} 0 0 0 {drawn_wide} {drawn_high} {x} {y} {wide} {high}")
-        })
-        .collect();
-    lines.sort();
-    format!(
-        "pictures 1\n1 {}\nall 0\n{}\nrest\n{{\"pictures\":{{}},\"figures\":{{}}}}\n",
-        lines.len(),
-        lines.join("\n")
-    )
-}
 
 fn play(query: &str) -> Play {
     let made = Rc::new(Made::of(&table()).expect("the table is read"));
@@ -163,12 +129,32 @@ fn the_same_keys_give_the_same_picture() {
 fn the_day_grows_dark_and_stays_so() {
     let mut play = play("?daylight=0.01");
     let dusk = picture(&mut play, 1.0).now();
-    walk(&mut play, Vec2::ZERO, 90);
+    walk(&mut play, Vec2::ZERO, 30);
+    let gone = 1.0 / play.config.day_length_for(1);
+    assert!((dusk.daylight - play.day().left() - gone).abs() < 1.0e-9);
     let later = picture(&mut play, 1.0).now();
-    assert!(later.lamps > 0.0 && later.daylight <= dusk.daylight);
+    assert!(later.lamps > 0.0 && later.daylight < dusk.daylight);
     let noon = picture(&mut self::play(""), 1.0).now();
     assert!(noon.lamps == 0.0 && noon.light != later.light);
-    assert!(play.day().left() >= 0.0);
+    walk(&mut play, Vec2::ZERO, 90);
+    assert_eq!(play.day().left(), 0.0);
+}
+
+/// The lamps are lit, and so are the panes of her door: the power is there.
+#[test]
+fn at_dusk_there_is_light_in_the_street_and_behind_her_door() {
+    let lit = |query: &str| {
+        let mut play = play(query);
+        let list = picture(&mut play, 1.0);
+        let lamps = |drawn: &&paint::Drawn| drawn.shine == paint::Shine::Light;
+        let lamps = list.drawn().iter().filter(lamps).count();
+        (names(&play, &list, "illustrated/house-fronts/"), lamps)
+    };
+    let ((by_day, no_lamps), (at_dusk, lamps)) = (lit(""), lit("?daylight=0.05"));
+    assert!(no_lamps < lamps, "{no_lamps} and {lamps}");
+    let dark = |names: &[String]| names.iter().filter(|name| name.ends_with("_dark")).count();
+    assert_eq!((dark(&by_day), dark(&at_dusk)), (0, 0), "{at_dusk:?}");
+    assert!(at_dusk.iter().any(|name| name.contains("her_door_shut")));
 }
 
 /// The maker, the routes, the regions and the dressing meet here for the first time, so this holds their answers to each
@@ -237,18 +223,25 @@ fn from_picture_to_picture_she_and_the_camera_go_on_evenly() {
 // **Who is handed to whom.** Each part holds what it does with what it is handed; that it is handed it at all is held here, by
 // what she meets.
 
-/// Day `day` of the recorded city's run, once `settled` were settled in on the days before it.
-fn play_on_day(day: i64, settled: &[(i64, Cell)]) -> Play {
+/// A day of the recorded city's run, which a test has brought there.
+fn play_of_a_run(prepare: impl FnOnce(&mut RunState)) -> Play {
     let made = Rc::new(Made::of(&table()).expect("the table is read"));
     let config = words::run_config("");
     let text = read("facts/tests/old_game/answers/city-4242.json");
     let city = City::of_a_file(&text, &config, &made).expect("the city is read");
     let mut run = run_of(city.map.city_seed(), &config);
-    run.header_mut().set_day(day);
-    for (on_day, block) in settled {
-        run.settled_mut().remember(*on_day, *block);
-    }
+    prepare(&mut run);
     Play::begin(config, made, run, city, "")
+}
+
+/// Day `day`, once `settled` were settled in on the days before it.
+fn play_on_day(day: i64, settled: &[(i64, Cell)]) -> Play {
+    play_of_a_run(|run| {
+        run.header_mut().set_day(day);
+        for (on_day, block) in settled {
+            run.settled_mut().remember(*on_day, *block);
+        }
+    })
 }
 
 fn put(play: &mut Play, at: Vec2) {
@@ -325,6 +318,10 @@ fn a_parks_lamp_stops_her() {
     }
     let body = tuning::PLAYER_BODY_RADIUS;
     assert!((body..50.0).contains(&nearest), "she came to {nearest} px");
+    // What is solid near her is listed anew in each step.
+    let near = play.solid.len();
+    walk(&mut play, Vec2::ZERO, 10);
+    assert!(near > 0 && play.solid.len() == near);
 }
 
 /// The fountain, the statue and the slide are in the way of whoever chases her, who asks the ground and not her list.
@@ -393,11 +390,11 @@ fn the_traffic_lights_change() {
 }
 
 /// What the baby's step made of the baby reaches her, who shows it and is told by it whether she may be hinted at; and a
-/// baby that cries is quiet again at once while no part ends the day for it.
+/// baby that cries is quiet again at once while no part ends the day for it. What was told in a step is let go of.
 #[test]
 fn she_hears_of_the_baby_and_no_cry_lasts() {
     let mut play = play("");
-    let (mut cues, mut awake, mut most) = (Vec::new(), Vec::new(), 0.0_f64);
+    let (mut cues, mut most) = (Vec::new(), 0.0_f64);
     for step in 0..7200 {
         let way = WAYS[step / 90 % 4];
         play.step(STEP, HerKeys { way, runs: true });
@@ -406,13 +403,101 @@ fn she_hears_of_the_baby_and_no_cry_lasts() {
         assert_eq!(her.seen().cue, baby.cue());
         let is_awake = baby.now().state == base::BabyState::Awake;
         assert_eq!(her.now().baby_is_awake, is_awake);
+        assert!(play.told.is_empty());
         cues.push(baby.cue());
-        awake.push(is_awake);
         most = most.max(baby.now().excitement);
     }
+    // Asleep it is so for her too.
+    play.day.baby.fall_asleep(&mut Vec::new());
+    walk(&mut play, Vec2::ZERO, 1);
+    assert!(!play.day.her.now().baby_is_awake);
+    assert_eq!(play.day.her.seen().cue, ports::BabyCue::Asleep);
     cues.dedup();
     assert!(cues.len() > 1, "the baby showed something: {cues:?}");
     assert!(most > 90.0, "it was near crying: {most}");
+}
+
+/// The first place from which she can go eight tiles this `way` and every one of them `is_it`.
+fn a_walk(play: &Play, way: Cell, is_it: impl Fn(facts::CityNow<'_>, Cell) -> bool) -> Vec2 {
+    let (now, size) = (play.city.now(), play.city.map.size_in_tiles());
+    let tiles = (0..size.y).flat_map(|y| (8..size.x - 8).map(move |x| Cell::new(x, y)));
+    let kind = |tile: Cell| now.tile_type_at_world(now.map.grid().middle_of(tile));
+    let mut tiles = tiles.filter(|tile| (-1..8).all(|on| is_it(now, *tile + way * on)));
+    let tile = tiles.find(|tile| (-1..8).all(|on| kind(*tile + way * on) == kind(*tile)));
+    now.map.grid().middle_of(tile.expect("a city has one"))
+}
+
+/// A second of her walk lulls it by a second's worth, and the ground is asked where she is: in a park it grows quiet
+/// sooner than in a street, and by the main road hardly at all.
+#[test]
+fn the_baby_feels_the_ground_she_walks_on_a_second_a_second() {
+    let mut play = play("");
+    assert_eq!(play.day.baby.now().sleepiness, 0.0, "a day begins awake");
+    let is_a_park = |now: facts::CityNow<'_>, tile: Cell| {
+        now.tile_type_at_world(now.map.grid().middle_of(tile)) == base::TileType::Park
+    };
+    let on_the_main_road = |now: facts::CityNow<'_>, tile: Cell| {
+        now.map.street_kind_at(true, tile) == base::StreetKind::Main && now.map.is_carriageway(tile)
+    };
+    let in_a_street = |now: facts::CityNow<'_>, tile: Cell| {
+        let kinds = [true, false].map(|vertical| now.map.street_kind_at(vertical, tile));
+        kinds
+            .iter()
+            .all(|kind| !matches!(kind, base::StreetKind::Main | base::StreetKind::Pedestrian))
+            && now.map.is_street(tile)
+    };
+    let places = [
+        (a_walk(&play, Cell::RIGHT, is_a_park), Vec2::RIGHT),
+        (a_walk(&play, Cell::RIGHT, in_a_street), Vec2::RIGHT),
+        (a_walk(&play, Cell::DOWN, on_the_main_road), Vec2::DOWN),
+    ];
+    let mut quiets = |(at, way): (Vec2, Vec2)| {
+        put(&mut play, at);
+        walk(&mut play, way, 15);
+        let before = play.day.baby.now().sleepiness;
+        walk(&mut play, way, 30);
+        let baby = play.day.baby.now();
+        (baby.decay_rate, baby.sleepiness - before)
+    };
+    let [park, street, main_road] = places.map(&mut quiets);
+    assert!(
+        park.0 > street.0 && street.0 > main_road.0,
+        "{park:?} {street:?} {main_road:?}"
+    );
+    assert!(
+        (street.1 - tuning::SLEEPINESS_GAIN_WALKING).abs() < 1.0e-9,
+        "{street:?}"
+    );
+    assert_eq!(
+        street.0,
+        tuning::EXCITEMENT_DECAY_WALKING,
+        "nothing is in the stroller"
+    );
+    assert!(park.1 > street.1);
+}
+
+/// The scenery's clock and the lights of the streets go on by the time the steps take.
+#[test]
+fn the_clocks_of_the_street_go_on_by_the_length_of_each_step() {
+    let mut play = play("");
+    let mut lights = facts::TrafficSignals::new(&play.city.map);
+    let stands = |lights: &facts::TrafficSignals| {
+        let on = |head: &facts::SignalHead| {
+            [true, false].map(|vertical| lights.green_for(head.junction(), vertical))
+        };
+        lights.heads().iter().map(on).collect::<Vec<_>>()
+    };
+    for second in 1..=40 {
+        walk(&mut play, Vec2::ZERO, 30);
+        lights.advance(1.0 - if second == 1 { 0.01 } else { 0.0 });
+        assert_eq!(
+            stands(&play.city.signals),
+            stands(&lights),
+            "after {second} s"
+        );
+        let seconds = picture(&mut play, 1.0).now().seconds;
+        assert!((seconds - f64::from(second)).abs() < 1.0e-9, "{seconds}");
+    }
 }
 
 /// An order to the camera begins from the picture that was drawn last, which the camera is told to note in every step.
@@ -484,6 +569,24 @@ fn a_street_shows_the_houses_their_shade_and_the_way_out_of_the_city() {
         drawn.layer == Layer::Ground && matches!(drawn.what, Shape::Outline(_))
     };
     assert!(list.drawn().iter().filter(is_shade).count() > 0);
+    // The shade lies on the ground, and not under it.
+    let is_paving = |drawn: &paint::Drawn| match drawn.what {
+        Shape::Part { picture, .. } => {
+            let name = play.made.pictures.name(picture);
+            drawn.layer == Layer::Ground && name.starts_with("illustrated/ground/")
+        }
+        Shape::Picture { .. }
+        | Shape::Tiled { .. }
+        | Shape::Slanted { .. }
+        | Shape::Harbor { .. }
+        | Shape::Filled(_)
+        | Shape::Outline(_)
+        | Shape::Line(..)
+        | Shape::Text { .. } => false,
+    };
+    let paved = list.drawn().iter().rposition(is_paving);
+    let shaded = list.drawn().iter().position(|drawn| is_shade(&drawn));
+    assert!(paved < shaded, "{paved:?} and {shaded:?}");
     assert_eq!(list.overhangs(), &play.city.overhangs);
     // Under what hangs over the street the way out of the city begins.
     let (over, _) = play.city.overhangs.areas[0];
@@ -637,4 +740,200 @@ fn a_scene_with_a_house_nobody_can_put_up_is_refused() {
     assert!(of_a_scene("burnt").is_ok());
     let why = of_a_scene("lived_on").err().expect("no such condition");
     assert!(why.contains("a condition"), "{why}");
+}
+
+/// The houses of the last days are not those of the first, her act's light is its own, and the run keeps the dawn a lost
+/// nerve goes back to.
+#[test]
+fn a_later_day_begins_in_the_run_and_in_the_houses_too() {
+    let is_boarded = |play: &mut Play| {
+        let front = play.city.map.stepping_out_position();
+        let mut boarded = 0;
+        for at in [
+            Vec2::ZERO,
+            Vec2::RIGHT * 700.0,
+            Vec2::LEFT * 700.0,
+            Vec2::UP * 900.0,
+        ] {
+            put(play, front + at);
+            let list = picture(play, 1.0);
+            let house = names(play, &list, "illustrated/");
+            boarded += house.iter().filter(|name| name.contains("boarded")).count();
+        }
+        boarded
+    };
+    let (mut first, mut last) = (play_on_day(1, &[]), play_on_day(12, &[]));
+    assert!(first.run.checkpoint().is_none() && last.run.checkpoint().is_some());
+    let notes = last.take_notes();
+    assert!(
+        notes.iter().any(|line| line.contains("checkpoint")),
+        "{notes:?}"
+    );
+    assert!(
+        last.day.streets.tutorial().is_none(),
+        "the lessons are over"
+    );
+    let light = |play: &mut Play| picture(play, 1.0).now().light;
+    assert_ne!(light(&mut first), light(&mut last), "at the same hour");
+    let (early, late) = (is_boarded(&mut first), is_boarded(&mut last));
+    assert!(early < late, "{early} and {late}");
+}
+
+/// The ground is painted for the day the run is in: the park that was fenced stays so for its act, and one she has slept in
+/// is shut.
+#[test]
+fn the_ground_of_a_day_knows_what_the_run_remembers() {
+    let fresh = play_on_day(2, &[]);
+    assert_eq!(fresh.city.today.day(), 2);
+    let park = fresh.day.streets.tutorial().expect("a lesson").park_block();
+    assert!(!fresh.city.today.shut_calm().contains(&park));
+    let slept = play_on_day(2, &[(1, park)]);
+    assert!(slept.city.today.shut_calm().contains(&park));
+    let fenced = play_of_a_run(|run| {
+        run.header_mut().set_day(9);
+        run.facts_mut().remember_fenced_park(park, 3);
+    });
+    assert_eq!(fenced.city.today.fenced_park_block(), Some(park));
+    assert_eq!(fenced.city.today.fenced_park_act(), 3);
+}
+
+/// The words of the address that change how she walks and how the camera leads her.
+#[test]
+fn her_step_and_the_cameras_lead_are_as_the_address_asks() {
+    let walked = |query: &str| {
+        let mut play = play(query);
+        walk(&mut play, Vec2::RIGHT, 120);
+        let her = &play.day.her;
+        (
+            her.seen().stride,
+            her.camera().drawn_from(1.0) - her.now().place,
+        )
+    };
+    let plain = walked("?at=700,1000");
+    let stepping = walked("?at=700,1000&step-rate=0.5,0.5");
+    assert!(stepping.0 != plain.0 && stepping.1 == plain.1);
+    let led = walked("?at=700,1000&lead-grows=90,30");
+    assert!(led.0 == plain.0 && led.1 != plain.1);
+}
+
+/// She is put down where the address says, by a place of the ground or by a tile.
+#[test]
+fn a_look_at_another_place_begins_there() {
+    let play = play("?tile=30,20");
+    let middle = play.city.map.grid().middle_of(Cell::new(30, 20));
+    assert_eq!(play.day().her().now().place, middle);
+    assert_eq!(
+        self::play("?at=700,1000").day().her().now().place,
+        Vec2::new(700.0, 1000.0)
+    );
+}
+
+/// What the frame's record is told of the list: how much of it is she and how much the city.
+#[test]
+fn the_list_says_what_is_scenery_and_what_is_she() {
+    let mut play = play("");
+    let counts = play.draw(1.0).counts();
+    let [(DrawKind::Scenery, city), (DrawKind::Player, her)] = counts[..] else {
+        panic!("{counts:?}");
+    };
+    assert!(her >= 2 && city > her * 10, "{city} and {her}");
+    assert_eq!(
+        city + her,
+        play.list.drawn().len(),
+        "and nothing is neither"
+    );
+}
+
+/// Before she walks, and then a piece a picture, all that is soon in the picture is worked out: its houses and the shade on the
+/// roofs and the ground.
+#[test]
+fn nothing_near_the_picture_is_left_to_work_out() {
+    let mut play = play("?at=700,1000");
+    while play.work_ahead() > 0 {}
+    let soon = play.day.her.camera().view(None).picture.grow(200.0);
+    let city = &mut play.city;
+    assert_eq!(city.shades.work_ahead(soon, usize::MAX), 0);
+    let pictures = &play.made.pictures;
+    let houses = &mut city.houses;
+    assert_eq!(
+        houses.work_ahead(soon, usize::MAX, &city.shades, pictures),
+        0
+    );
+}
+
+/// Who walks is drawn from the run's number, unless the address says it.
+#[test]
+fn a_run_has_its_own_parent_or_the_one_that_is_asked_for() {
+    let is_the_father = |seed: i64, query: &str| {
+        let run = run_of(seed, &words::run_config(query));
+        assert_eq!(run.header().run_seed(), seed);
+        run.header().parent_is_father()
+    };
+    let drawn: Vec<bool> = (1..20).map(|seed| is_the_father(seed, "")).collect();
+    assert!(drawn.contains(&true) && drawn.contains(&false));
+    for seed in 1..20 {
+        assert!(is_the_father(seed, "?parent=father") && !is_the_father(seed, "?parent=mother"));
+    }
+}
+
+/// The routes are those of the day it is: on the day she is sent to the power station a way leads to its door.
+#[test]
+fn the_ways_are_those_of_the_day() {
+    let play = play_on_day(tuning::POWER_STATION_DAY, &[]);
+    let door = play.city.map.power_station_door_street();
+    let door = door.expect("this city has one").key();
+    assert!(
+        play.day
+            .streets
+            .walk()
+            .streets_on_the_walk()
+            .contains(&door)
+    );
+}
+
+/// What stands on a roof throws its shade by the outlines of the pictures, which come with the table.
+#[test]
+fn what_stands_on_the_roofs_throws_a_shade() {
+    let shade = |table: &str| {
+        let made = Rc::new(Made::of(table).expect("the table is read"));
+        let config = words::run_config("");
+        let text = read("facts/tests/old_game/answers/city-4242.json");
+        let city = City::of_a_file(&text, &config, &made).expect("the city is read");
+        let run = run_of(city.map.city_seed(), &config);
+        let mut play = Play::begin(config, made, run, city, "?at=700,1000");
+        let list = picture(&mut play, 1.0);
+        let corners = |drawn: &paint::Drawn| match &drawn.what {
+            Shape::Outline(corners) => Some(corners.len()),
+            Shape::Picture { .. }
+            | Shape::Part { .. }
+            | Shape::Tiled { .. }
+            | Shape::Slanted { .. }
+            | Shape::Harbor { .. }
+            | Shape::Filled(_)
+            | Shape::Line(..)
+            | Shape::Text { .. } => None,
+        };
+        list.drawn().iter().filter_map(corners).sum::<usize>()
+    };
+    let bare = table().replace("\"roof_outlines\"", "\"of_roofs\"");
+    let (with, without) = (shade(&table()), shade(&bare));
+    assert!(with > without, "{with} and {without}");
+}
+
+/// The city is laid by the sizes and the rule of the ground that the address asks for, as she walks by them.
+#[test]
+fn a_city_of_other_sizes_is_made_as_the_address_asks() {
+    let made = Made::of(&table()).expect("the table is read");
+    let config = words::run_config("?block=12x12&up-the-screen=0.643,0.8");
+    assert_eq!(config.settings_refusal(), "");
+    let city = City::of_a_seed(7, &config, &made, &mut RunTrace::new());
+    let city = city.expect("a city");
+    let block = city.map.lattice().block_rect(Cell::new(1, 1)).size;
+    assert_eq!(block, Cell::new(12, 12));
+    assert!(city.map.ground_rule().same_as(config.ground_rule()));
+    assert!(
+        !words::run_config("")
+            .ground_rule()
+            .same_as(config.ground_rule())
+    );
 }

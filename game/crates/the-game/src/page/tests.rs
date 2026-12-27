@@ -1,20 +1,717 @@
+//! The page as the browser drives it, from its first picture on, with the city and every part in it: what it hands from one
+//! to the other is what is held here. At its edges stand fakes: sheets that come when a test says so, and a card that
+//! keeps what it was told.
+
 use super::*;
-use std::path::Path;
+use crate::tried::{sheets, table, without};
+use base::Vec2;
+use paint::card::{CardTarget, CardTexture, QUAD_BYTES};
+use ports::{FakePage, FakeStore, Key, Pointer};
+use shell::{DaySheets, Fault, Figures, Game, Loading, OldFiles, Surface, Turn};
+use std::collections::BTreeSet;
 
 /// One that is named wrongly is never asked for, and nothing says so: she comes to a park and the page has not begun to fetch it.
 #[test]
 fn the_sheets_asked_for_ahead_are_sheets_of_the_bake() {
-    let file =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../assets/atlases/membership.json");
-    let file = std::fs::read_to_string(file).expect("the bake's own list");
-    let file = base::Json::parse(&file).expect("the bake's own list");
-    let groups = file.get("groups").and_then(base::Json::as_record);
-    let groups = groups.expect("groups");
+    let there = sheets();
     for name in FIRST_SHEETS
         .iter()
         .chain(&LATER_SHEETS)
         .chain(&["mother", "father"])
     {
-        assert!(groups.has(&(*name).to_owned()), "{name}");
+        assert!(there.contains_key(*name), "{name}");
     }
+}
+
+// --------------------------------------------------------------------------------------------------- the page's edges
+
+/// Sheets of which a test says how many are there.
+#[derive(Default)]
+struct FakeSheets {
+    ready: (usize, usize),
+    missing: usize,
+    problems: Vec<String>,
+    needed: Vec<(Vec<SheetId>, f64)>,
+    named: Vec<(Vec<SheetId>, f64)>,
+}
+
+impl DaySheets for FakeSheets {
+    fn need(&mut self, sheets: &[SheetId], now: f64) {
+        self.needed.push((sheets.to_vec(), now));
+    }
+    fn name(&mut self, sheets: &[SheetId], now: f64) {
+        self.named.push((sheets.to_vec(), now));
+    }
+    fn ready(&self) -> (usize, usize) {
+        self.ready
+    }
+    fn missing(&self) -> usize {
+        self.missing
+    }
+    fn take_problems(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.problems)
+    }
+}
+
+/// A card that keeps the pictures it was told.
+#[derive(Default)]
+struct FakeCard {
+    is_ready: bool,
+    told: Vec<CardWork>,
+}
+
+impl Surface for FakeCard {
+    fn is_ready(&mut self) -> bool {
+        self.is_ready
+    }
+    fn carry_out(&mut self, work: &CardWork) {
+        self.told.push(work.clone());
+    }
+}
+
+/// A browser with nobody before it.
+struct Desk {
+    query: String,
+    fit: ScreenFit,
+    now: f64,
+    picture: u64,
+    fault: Option<Fault>,
+    sheets: FakeSheets,
+    page: FakePage,
+    loading: Loading,
+    figures: Figures,
+    card: FakeCard,
+}
+
+const WIDE: Vec2 = Vec2::new(1280.0, 720.0);
+/// A phone's window, held upright.
+const UPRIGHT: Vec2 = Vec2::new(1008.0, 1951.0);
+
+impl Desk {
+    fn open(query: &str, window: Vec2, has_touch: bool) -> (Page, Self) {
+        Self::open_with(table(), query, window, has_touch)
+    }
+
+    /// The same with another table of the pictures.
+    fn open_with(table: String, query: &str, window: Vec2, has_touch: bool) -> (Page, Self) {
+        let start = Start {
+            query: query.to_owned(),
+            has_touch,
+            texts: vec![table],
+        };
+        let (page, asks) = Page::of(&start);
+        let desk = Self {
+            query: query.to_owned(),
+            fit: ScreenFit::of(window, asks.has_touch),
+            now: 1000.0,
+            picture: 0,
+            fault: None,
+            sheets: FakeSheets::default(),
+            page: FakePage::default(),
+            loading: Loading::default(),
+            figures: Figures::default(),
+            card: FakeCard {
+                is_ready: true,
+                told: Vec::new(),
+            },
+        };
+        (page, desk)
+    }
+
+    /// The same once she walks: every sheet came at once.
+    fn walked(query: &str, window: Vec2, has_touch: bool) -> (Page, Self) {
+        let (mut page, mut desk) = Self::open(query, window, has_touch);
+        while !matches!(page.stage, Some(Stage::Walked(_))) {
+            assert!(desk.picture < 1000, "it never comes to a start");
+            desk.show(&mut page, 0, 0.0, &[]);
+        }
+        (page, desk)
+    }
+
+    /// One picture, 20 ms after the last, with what came in before it.
+    fn show(&mut self, page: &mut Page, steps: u32, into: f64, input: &[ScreenInput]) {
+        self.now += 20.0;
+        let turn = Turn {
+            steps,
+            into,
+            seconds: 0.02,
+            lost: 0.0,
+        };
+        page.picture(&mut Lent {
+            turn: &turn,
+            now: &self.now,
+            picture: &self.picture,
+            input,
+            fit: &self.fit,
+            query: &self.query,
+            store: &mut FakeStore::default(),
+            settled: &[],
+            fault: &self.fault,
+            sheets: &mut self.sheets,
+            old_files: &mut OldFiles::default(),
+            page: &mut self.page,
+            loading: &mut self.loading,
+            figures: &mut self.figures,
+            surface: &mut self.card,
+        });
+        self.fault = None;
+        self.picture += 1;
+    }
+
+    /// How fast she goes over `steps` steps, in px a second, each with a picture of its own.
+    fn pace(&mut self, page: &mut Page, steps: u32) -> Vec2 {
+        let from = her(page);
+        for _ in 0..steps {
+            self.show(page, 1, 0.0, &[]);
+        }
+        (her(page) - from) * (30.0 / f64::from(steps))
+    }
+
+    /// The picture the card was told last.
+    fn last(&self) -> &CardWork {
+        self.card.told.last().expect("a picture")
+    }
+
+    /// When the page came to it, in milliseconds.
+    fn reached(&self, what: &str) -> Option<f64> {
+        let file = base::Json::parse(&self.figures.text("a test")).expect("a record");
+        let reached = file.get("reached").expect("reached");
+        reached.get(&format!("{what}_ms"))?.as_f64()
+    }
+
+    fn sheets_needed(&self, page: &Page) -> Vec<String> {
+        names(page, &self.sheets.needed.last().expect("asked for").0)
+    }
+}
+
+fn play_of(page: &Page) -> &Play {
+    match page.stage.as_ref().expect("between two pictures") {
+        Stage::Told => panic!("there is no city yet"),
+        Stage::Laying(play) | Stage::Waiting(play) | Stage::Walked(play) => play,
+    }
+}
+
+fn her(page: &Page) -> Vec2 {
+    play_of(page).day().her().now().place
+}
+
+fn names(page: &Page, sheets: &[SheetId]) -> Vec<String> {
+    let name = |sheet: &SheetId| page.made.sheet(*sheet).expect("a sheet").to_owned();
+    sheets.iter().map(name).collect()
+}
+
+fn key(key: Key, is_down: bool) -> ScreenInput {
+    ScreenInput::Key {
+        key,
+        is_down,
+        is_repeat: false,
+        has_modifier: false,
+    }
+}
+
+/// The quads that lie on the canvas, each with what it reads and its upper left corner and the one across from it.
+fn quads(work: &CardWork) -> Vec<(Option<CardTexture>, Vec2, Vec2)> {
+    let mut all = Vec::new();
+    for call in &work.calls {
+        if call.on != CardTarget::Glass {
+            continue;
+        }
+        for quad in call.quads.clone() {
+            let bytes = &work.quads[quad * QUAD_BYTES as usize..][..QUAD_BYTES as usize];
+            let number = |at: usize| f32::from_le_bytes(bytes.as_chunks::<4>().0[at]);
+            let place = |at: usize| Vec2 {
+                x: number(at),
+                y: number(at + 1),
+            };
+            let across = place(2) + place(4) - place(0);
+            all.push((call.reads[usize::from(bytes[56])], place(0), across));
+        }
+    }
+    all
+}
+
+/// The names of the sheets the quads read, in the order they are drawn.
+fn sheets_read(page: &Page, work: &CardWork) -> Vec<String> {
+    let sheet = |(read, ..): (Option<CardTexture>, Vec2, Vec2)| match read {
+        Some(CardTexture::Sheet(sheet)) => Some(sheet),
+        Some(CardTexture::Kept(_) | CardTexture::Noise | CardTexture::Copied) | None => None,
+    };
+    let sheets: Vec<SheetId> = quads(work).into_iter().filter_map(sheet).collect();
+    names(page, &sheets)
+}
+
+/// How many calls work the harbor's water out.
+fn drawn_of_the_water(work: &CardWork) -> usize {
+    let on_a_kept_one = |call: &&paint::card::CardCall| call.on != CardTarget::Glass;
+    work.calls.iter().filter(on_a_kept_one).count()
+}
+
+/// A place on the layout, 1280 by 720, as a phone held upright shows it.
+fn held_upright(on_the_layout: Vec2) -> Vec2 {
+    Vec2::new(720.0 - on_the_layout.y(), on_the_layout.x())
+}
+
+// ------------------------------------------------------------------------------------------------------------ the start
+
+#[test]
+fn what_stands_in_the_address_reaches_the_page_and_the_game() {
+    let (page, asks) = Page::of(&Start {
+        query: "?seed=77&parent=father&touch&controls=joystick-right&debug=1&dpr=2".to_owned(),
+        has_touch: false,
+        texts: vec![table()],
+    });
+    let there = sheets();
+    let lie: Vec<String> = asks.files.iter().map(|file| file.address.clone()).collect();
+    // Where `tools/page-files.py` lays them.
+    let lies = |name: &String| format!("sheets/{name}.webp");
+    let all: Vec<String> = there.keys().map(lies).collect();
+    assert_eq!(lie, all, "in the order of their numbers");
+    assert!(Page::ahead().iter().all(|address| lie.contains(address)));
+    assert!(asks.has_touch && asks.shows_figures && !asks.build.is_empty());
+    assert!(!asks.shows_start_times);
+    assert_eq!(asks.most_px, Some(2.0));
+    assert_eq!((page.seed, page.parent), (77, "father"));
+    let run = page.run.as_ref().expect("no city took it yet");
+    assert_eq!(run.header().run_seed(), 77);
+    assert!(page.controls.now().is_a_joystick && !page.controls.now().is_left_handed);
+
+    let (page, asks) = Page::of(&Start {
+        query: "?starttimes=1".to_owned(),
+        has_touch: true,
+        texts: vec![table()],
+    });
+    assert_eq!((asks.has_touch, asks.most_px), (true, None));
+    assert!(asks.shows_start_times);
+    let run = page.run.as_ref().expect("no city took it yet");
+    assert_eq!(run.header().run_seed(), page.seed);
+    assert!(!page.controls.now().is_a_joystick);
+}
+
+/// From the page's first picture until she walks: what is said, what is asked for, what waits for what.
+#[test]
+fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
+    // Two pictures are on no sheet: the mother does not walk today, and the park's lamps are not there.
+    let is_lost =
+        |line: &str| line.starts_with("illustrated/mother/walk_") || line.contains("/park_lamp");
+    let query = "?seed=77&parent=father";
+    let (mut page, mut desk) = Desk::open_with(without(is_lost), query, WIDE, false);
+    desk.fault = Some(Fault {
+        what: "it broke".to_owned(),
+        place: "here".to_owned(),
+        build: "before".to_owned(),
+    });
+    desk.sheets.problems.push("one did not load".to_owned());
+    desk.sheets.ready = (0, 9);
+    desk.show(&mut page, 0, 0.0, &[]);
+    assert!(matches!(page.stage, Some(Stage::Told)), "it is said first");
+    assert_eq!(desk.loading.sentence().as_deref(), Some("Loading the city"));
+    assert!(desk.page.lines[0].contains("it broke"));
+    assert_eq!(desk.page.lines[1], "one did not load");
+    // Before there is a city: what every street needs, and who walks it.
+    let first = desk.sheets_needed(&page);
+    assert!(first.contains(&"father".to_owned()) && !first.contains(&"mother".to_owned()));
+    assert!(
+        FIRST_SHEETS
+            .iter()
+            .all(|name| first.contains(&(*name).to_owned()))
+    );
+    assert_eq!(desk.sheets.needed[0].1, desk.now);
+
+    let said = desk.loading.sentence();
+    while desk.loading.sentence() == said {
+        assert!(desk.picture < 1000, "no city comes");
+        desk.show(&mut page, 0, 0.0, &[]);
+        assert!(desk.card.told.is_empty(), "no picture before its city");
+    }
+    assert_eq!(desk.reached("the_city_is_made"), Some(desk.now));
+    for lost in ["illustrated/mother/walk_", "park_lamp"] {
+        let is_told = |line: &String| line.contains("no sheet has") && line.contains(lost);
+        assert!(desk.page.lines.iter().any(is_told), "{lost}");
+    }
+    let Some(Stage::Waiting(play)) = &mut page.stage else {
+        panic!("it waits for its pictures");
+    };
+    assert_eq!(play.work_ahead(), 0, "all round her is worked out");
+    assert_eq!(play.city().map.city_seed(), 77);
+    assert!(play.day().her().seen().is_the_father);
+    let line = desk.page.lines.last().expect("the log goes on");
+    assert!(line.starts_with("the first picture needs ") && line.contains("father"));
+    assert_eq!(
+        desk.loading.sentence().as_deref(),
+        Some("Loading the pictures, 0 of 9")
+    );
+
+    // She stands, though a key is held and steps are due, and the picture is there behind the sentence.
+    let stood = her(&page);
+    let walks = key(Key::Right, true);
+    desk.sheets.ready = (3, 9);
+    desk.show(&mut page, 2, 0.0, &[walks]);
+    assert_eq!(
+        desk.loading.sentence().as_deref(),
+        Some("Loading the pictures, 3 of 9")
+    );
+    assert_eq!(desk.card.told.len(), 1);
+    assert_eq!(desk.reached("the_card_is_ready"), Some(desk.now));
+    // It waits for what the city is drawn from; the buttons over it, whose sheet was asked for first, may come later.
+    let needed: BTreeSet<String> = desk.sheets_needed(&page).into_iter().collect();
+    let read: BTreeSet<String> = sheets_read(&page, desk.last()).into_iter().collect();
+    let buttons = BTreeSet::from(["ui".to_owned()]);
+    assert_eq!(&needed | &buttons, read);
+    assert_eq!(her(&page), stood);
+
+    // Everything is there but the card, to which nothing is told meanwhile.
+    desk.sheets.ready = (9, 9);
+    desk.card.is_ready = false;
+    desk.show(&mut page, 2, 0.0, &[]);
+    assert!(matches!(page.stage, Some(Stage::Waiting(_))));
+    assert_eq!(desk.card.told.len(), 1);
+    // And the other way round: one sheet is still to come. One that did not come is not waited for.
+    desk.card.is_ready = true;
+    desk.sheets.ready = (7, 9);
+    desk.sheets.missing = 1;
+    desk.show(&mut page, 2, 0.0, &[]);
+    assert!(matches!(page.stage, Some(Stage::Waiting(_))));
+    assert_eq!(desk.reached("she_can_walk"), None);
+    desk.sheets.ready = (8, 9);
+    desk.show(&mut page, 2, 0.0, &[]);
+    assert_eq!(desk.reached("she_can_walk"), Some(desk.now));
+    assert_eq!(desk.loading.sentence(), None);
+    assert_eq!(her(&page), stood);
+    // Now the parks' and the edge's come too, before she is there.
+    let needed = desk.sheets_needed(&page);
+    let later = LATER_SHEETS.iter().chain(&FIRST_SHEETS).chain(&["father"]);
+    assert!(
+        later
+            .clone()
+            .all(|name| needed.contains(&(*name).to_owned())),
+        "{needed:?}"
+    );
+    assert_eq!(needed.len(), later.count());
+
+    desk.sheets.problems.push("another did not".to_owned());
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert_ne!(her(&page), stood, "and the key that was held walks her");
+    assert_eq!(
+        desk.page.lines.last().map(String::as_str),
+        Some("another did not")
+    );
+}
+
+/// The three moments of the start, each said once: the city stands only when all of its first picture is there and not when
+/// it is made, she could walk once it can be drawn too, and her first step ends it.
+#[test]
+fn a_start_says_how_far_it_is() {
+    use StartMoment::{CityStands, IsOver, SheCanWalkFromTheNextPicture};
+    let (mut page, mut desk) = Desk::open("?starttimes=1", WIDE, false);
+    desk.card.is_ready = false;
+    desk.sheets.ready = (0, 9);
+    while !matches!(page.stage, Some(Stage::Waiting(_))) {
+        assert!(desk.picture < 1000, "no city comes");
+        desk.show(&mut page, 0, 0.0, &[]);
+    }
+    desk.sheets.ready = (8, 9);
+    desk.show(&mut page, 0, 0.0, &[]);
+    assert!(desk.page.start.is_empty(), "a sheet is still to come");
+    desk.sheets.ready = (9, 9);
+    for _ in 0..3 {
+        desk.show(&mut page, 1, 0.0, &[key(Key::Right, true)]);
+        assert_eq!(desk.page.start, [CityStands]);
+    }
+    desk.show(&mut page, 0, 0.0, &[key(Key::Right, false)]);
+    // The browser took the surface away meanwhile, and the sheets with it.
+    desk.sheets.ready = (0, 9);
+    desk.card.is_ready = true;
+    desk.show(&mut page, 0, 0.0, &[]);
+    assert_eq!(desk.page.start, [CityStands]);
+    desk.sheets.ready = (9, 9);
+    desk.show(&mut page, 0, 0.0, &[]);
+    assert_eq!(desk.page.start, [CityStands, SheCanWalkFromTheNextPicture]);
+    for _ in 0..3 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert_eq!(desk.page.start.len(), 2, "she stands before her door");
+    for _ in 0..3 {
+        desk.show(&mut page, 1, 0.0, &[key(Key::Right, true)]);
+    }
+    assert_eq!(desk.page.start[2..], [IsOver]);
+}
+
+// ------------------------------------------------------------------------------------------------------------ the picture
+
+/// What came in is heard before the steps of its picture, each step is a thirtieth of a second, and as many are done as are due.
+#[test]
+fn she_walks_by_the_keys_as_long_as_the_steps_that_are_due() {
+    let (mut page, mut desk) = Desk::walked("?tile=60,20", WIDE, false);
+    let stood = her(&page);
+    desk.show(&mut page, 1, 0.0, &[key(Key::Right, true)]);
+    assert!(her(&page).x() > stood.x());
+    desk.pace(&mut page, 30);
+    let pace = desk.pace(&mut page, 15);
+    assert!(
+        (pace.x() / tuning::WALK_SPEED - 1.0).abs() < 0.01,
+        "{pace:?}"
+    );
+    let from = her(&page);
+    desk.show(&mut page, 2, 0.0, &[]);
+    let two = her(&page).x() - from.x();
+    assert!((two / pace.x() * 15.0 - 1.0).abs() < 0.01, "{two}");
+    desk.show(&mut page, 0, 0.0, &[]);
+    assert_eq!(her(&page).x(), from.x() + two);
+    // A page that lost the keyboard lets go of the key.
+    desk.show(&mut page, 0, 0.0, &[ScreenInput::KeysLost]);
+    desk.pace(&mut page, 30);
+    assert!(desk.pace(&mut page, 3).length() < 1.0);
+}
+
+/// Each picture names the sheets it is drawn from, at its own time, lies in its place on the window, is drawn between the last
+/// two steps, and has over her what stands farther down.
+#[test]
+fn a_picture_is_told_whole_and_in_its_order() {
+    let (mut page, mut desk) = Desk::walked("?tile=60,20", Vec2::new(1000.0, 1000.0), false);
+    desk.show(&mut page, 1, 0.0, &[key(Key::Right, true)]);
+    desk.pace(&mut page, 20);
+    let work = desk.last().clone();
+    let fits = desk.fit.on_the_window();
+    let (at, size) = (fits.position, fits.size);
+    assert_eq!(work.area, [at.x, at.y, size.x, size.y].map(|px| px as i32));
+    let (named, when) = desk
+        .sheets
+        .named
+        .last()
+        .expect("each picture names its own");
+    assert_eq!(*when, desk.now);
+    let named: BTreeSet<String> = names(&page, named).into_iter().collect();
+    let read = sheets_read(&page, &work);
+    assert_eq!(named, read.iter().cloned().collect());
+
+    // The pause button is drawn last, in the upper right corner of the layout, wholly there.
+    let (_, from, to) = *quads(&work).last().expect("it is drawn");
+    assert_eq!(read.last().map(String::as_str), Some("ui"));
+    let by = size.x() / 1280.0;
+    let middle = (from + to) * 0.5 - at;
+    assert!(
+        middle.distance_to(Vec2::new(1218.0, 62.0) * by) < 0.5,
+        "{middle:?}"
+    );
+    let tint = work.quads.len() - QUAD_BYTES as usize + 40;
+    let alpha = f32::from_le_bytes(work.quads[tint + 12..].as_chunks::<4>().0[0]);
+    assert!(alpha > 0.5, "nothing holds the buttons back: {alpha}");
+    let hers = read.iter().rposition(|name| name == "mother").expect("her");
+    let over_her = &read[hers + 1..read.len() - 1];
+    assert!(
+        over_her.iter().any(|name| name == "house_fronts"),
+        "{over_her:?}"
+    );
+
+    // The same between other steps is another picture, and the same again is the same.
+    desk.show(&mut page, 0, 0.0, &[]);
+    assert!(desk.last().quads == work.quads);
+    desk.show(&mut page, 0, 0.5, &[]);
+    assert!(desk.last().quads != work.quads);
+}
+
+/// What comes into the picture soon is worked out a piece a picture, so that none has to do it all.
+#[test]
+fn what_lies_round_the_picture_is_worked_out_before_she_is_there() {
+    let (mut page, mut desk) = Desk::walked("?tile=60,20", WIDE, false);
+    desk.show(&mut page, 1, 0.0, &[key(Key::Right, true)]);
+    for _ in 0..30 {
+        desk.show(&mut page, 2, 0.0, &[]);
+    }
+    desk.show(&mut page, 1, 0.0, &[key(Key::Right, false)]);
+    for _ in 0..90 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    let Some(Stage::Walked(play)) = &mut page.stage else {
+        panic!("she walks");
+    };
+    assert_eq!(play.work_ahead(), 0);
+}
+
+// ------------------------------------------------------------------------------------------------- fingers and the mouse
+
+/// Where she is seen on the layout, `into` the last step: the camera's zoom is two.
+fn seen_at(page: &Page, into: f64) -> Vec2 {
+    let she = play_of(page).day().her();
+    WIDE * 0.5 + (she.now().place - she.camera().drawn_from(into)) * 2.0
+}
+
+/// A click steers from where she is seen in the picture it was made on, one soon after another runs, and one on herself
+/// stops her.
+#[test]
+fn a_click_steers_from_where_she_is_seen() {
+    let (mut page, mut desk) = Desk::walked("?tile=60,20", WIDE, false);
+    let click = |at: Vec2| {
+        [
+            ScreenInput::Down(Pointer::Mouse, at),
+            ScreenInput::Up(Pointer::Mouse, at),
+        ]
+    };
+    let far_right = seen_at(&page, 0.0) + Vec2::RIGHT * 400.0;
+    desk.show(&mut page, 1, 0.0, &click(far_right));
+    desk.pace(&mut page, 40);
+    let walks = desk.pace(&mut page, 15);
+    assert!(
+        (walks.x() / tuning::WALK_SPEED - 1.0).abs() < 0.01,
+        "{walks:?}"
+    );
+    assert!(
+        walks.y().abs() < 0.5,
+        "straight along the street: {walks:?}"
+    );
+    // One long after the last is no double one, one right after that is.
+    desk.show(&mut page, 1, 0.0, &click(far_right));
+    assert!(desk.pace(&mut page, 15).x() < tuning::WALK_SPEED * 1.01);
+    desk.show(&mut page, 1, 0.0, &click(far_right));
+    desk.show(&mut page, 1, 0.0, &click(far_right));
+    desk.pace(&mut page, 30);
+    let runs = desk.pace(&mut page, 10);
+    assert!(
+        (runs.x() / tuning::RUN_SPEED - 1.0).abs() < 0.01,
+        "{runs:?}"
+    );
+    // The press that stops her is 8 px large on the ground and lies half her height over her feet. By now the picture leads
+    // her far, and in the step it is drawn after she went more px than the press has left on this side.
+    let over_her_feet = Vec2::new(0.0, base::her_numbers::FIGURE_HEIGHT * 0.5);
+    let on_her = seen_at(&page, 0.0) + (Vec2::RIGHT * 6.0 - over_her_feet) * 2.0;
+    let led = on_her.distance_to(WIDE * 0.5);
+    assert!(led > 40.0, "the picture leads her {led} px");
+    desk.show(&mut page, 1, 0.0, &click(on_her));
+    desk.pace(&mut page, 30);
+    assert!(
+        desk.pace(&mut page, 3).length() < 1.0,
+        "a click on her stops her"
+    );
+}
+
+/// She goes on the screen where the finger points.
+#[test]
+fn a_click_aslant_is_followed_aslant() {
+    let (mut page, mut desk) = Desk::walked("?tile=60,20", WIDE, false);
+    let aslant = seen_at(&page, 0.0) + Vec2::new(300.0, 300.0);
+    desk.show(
+        &mut page,
+        1,
+        0.0,
+        &[ScreenInput::Down(Pointer::Mouse, aslant)],
+    );
+    desk.pace(&mut page, 8);
+    let goes = desk.pace(&mut page, 8);
+    assert!(
+        goes.x() > 40.0 && (goes.y() / goes.x() - 1.0).abs() < 0.03,
+        "{goes:?}"
+    );
+}
+
+/// The way fingers go on a phone held upright, where the layout lies turned on the glass: with the joystick, whose ring and run
+/// have their places on the layout.
+#[test]
+fn on_a_phone_held_upright_a_finger_steers_as_the_picture_lies() {
+    let (mut page, mut desk) = Desk::walked("?tile=60,20&controls=joystick", UPRIGHT, true);
+    assert!(desk.fit.is_turned);
+    // A mouse is what a browser makes of the same touch.
+    let ring = base::screen::FOCUS_LEFT;
+    let right = held_upright(ring + Vec2::RIGHT * 90.0);
+    let left = held_upright(ring + Vec2::LEFT * 90.0);
+    desk.show(
+        &mut page,
+        1,
+        0.0,
+        &[ScreenInput::Down(Pointer::Mouse, left)],
+    );
+    assert_eq!(desk.pace(&mut page, 5), Vec2::ZERO);
+    desk.show(
+        &mut page,
+        1,
+        0.0,
+        &[ScreenInput::Down(Pointer::Finger(1), right)],
+    );
+    desk.pace(&mut page, 30);
+    let walks = desk.pace(&mut page, 15);
+    assert!(
+        (walks.x() / tuning::WALK_SPEED - 1.0).abs() < 0.01,
+        "{walks:?}"
+    );
+    let runs = held_upright(base::screen::FOCUS_RIGHT);
+    desk.show(
+        &mut page,
+        1,
+        0.0,
+        &[ScreenInput::Down(Pointer::Finger(2), runs)],
+    );
+    desk.pace(&mut page, 30);
+    let runs = desk.pace(&mut page, 5);
+    assert!(
+        (runs.x() / tuning::RUN_SPEED - 1.0).abs() < 0.01,
+        "{runs:?}"
+    );
+    // The knob of the ring is where she goes, and the last thing drawn; on the glass the layout's right is down.
+    let fits = desk.fit.on_the_window();
+    let by = fits.size.x() / 720.0;
+    let (_, from, to) = *quads(desk.last()).last().expect("the knob");
+    let knob = ((from + to) * 0.5 - fits.position) / by;
+    assert!(
+        knob.distance_to(held_upright(ring + Vec2::RIGHT * 36.0)) < 20.0,
+        "{knob:?}"
+    );
+    assert_eq!(
+        desk.last().area[2..],
+        [fits.size.x as i32, fits.size.y as i32]
+    );
+}
+
+/// The tap that brings the page back is not one that steers, and the first tap of a visit is.
+#[test]
+fn a_press_is_not_heard_right_after_the_page_came_back() {
+    let (mut page, mut desk) = Desk::walked("?tile=60,20", WIDE, true);
+    let goes = |page: &mut Page, desk: &mut Desk, before: &[ScreenInput]| {
+        let right = seen_at(page, 0.0) + Vec2::RIGHT * 400.0;
+        let tap = ScreenInput::Down(Pointer::Finger(1), right);
+        desk.show(page, 1, 0.0, &[before, &[tap]].concat());
+        let went = desk.pace(page, 5).x() > 1.0;
+        // A press on herself, once the page hears again, and she stands.
+        desk.now += 1000.0;
+        let over_her_feet = Vec2::new(0.0, base::her_numbers::FIGURE_HEIGHT);
+        let on_her = seen_at(page, 0.0) - over_her_feet;
+        desk.show(
+            page,
+            1,
+            0.0,
+            &[ScreenInput::Down(Pointer::Finger(1), on_her)],
+        );
+        desk.pace(page, 60);
+        went
+    };
+    assert!(goes(&mut page, &mut desk, &[ScreenInput::CameBack]));
+    for left in [ScreenInput::Hidden, ScreenInput::KeysLost] {
+        assert!(!goes(&mut page, &mut desk, &[left, ScreenInput::CameBack]));
+        assert!(goes(&mut page, &mut desk, &[]), "half a second later it is");
+    }
+}
+
+// ------------------------------------------------------------------------------------------------------------- the harbor
+
+/// The painter knows where the city's harbor is, and that what it had drawn of it went with a surface that was taken away.
+#[test]
+fn the_harbor_has_water_also_on_a_new_surface() {
+    // On the quay, a tile or two from the wall.
+    let (mut page, mut desk) = Desk::walked("?tile=60,201", WIDE, false);
+    let whole = desk.card.told.iter().map(drawn_of_the_water).max();
+    let whole = whole.expect("pictures were drawn");
+    assert!(whole > 0, "the water is worked out");
+    let lies = |desk: &Desk| {
+        let of_water = |(read, ..): &(Option<CardTexture>, Vec2, Vec2)| {
+            matches!(read, Some(CardTexture::Kept(_)))
+        };
+        quads(desk.last())
+            .iter()
+            .filter(|quad| of_water(quad))
+            .count()
+    };
+    assert!(lies(&desk) > 0, "and lies before the wall");
+    desk.show(&mut page, 0, 0.0, &[]);
+    assert_eq!(drawn_of_the_water(desk.last()), 0, "it is kept");
+    page.surface_is_new();
+    desk.show(&mut page, 0, 0.0, &[]);
+    assert_eq!(drawn_of_the_water(desk.last()), whole);
 }

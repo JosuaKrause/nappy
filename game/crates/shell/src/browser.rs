@@ -13,8 +13,8 @@ use crate::sheets::SheetOrder;
 use crate::start_times::{StartLine, StartTimes};
 use crate::trouble::FAULT_NAME;
 use crate::{
-    FAULT_SENTENCE, Fault, Figures, Kept, KeptStore, Lent, Loading, NO_START_SENTENCE, OldFiles,
-    Pace, SentHome, Setup, SheetFile, Sheets, Start, Surface,
+    DaySheets, FAULT_SENTENCE, Fault, Figures, Kept, KeptStore, Lent, Loading, NO_START_SENTENCE,
+    OldFiles, Pace, SentHome, Setup, SheetFile, Sheets, Start, Surface,
 };
 use base::Vec2;
 pub use card::Card;
@@ -147,7 +147,7 @@ fn begin(
         texts,
     };
     let setup = make(&start);
-    BUILD.with(|name| name.replace(setup.build.clone()));
+    BUILD.with(|name| name.replace(setup.asks.build.clone()));
     let heard = listen::listen(window, &document, &canvas);
     let mut storage = Storage::new(window);
     let fault = storage.get(FAULT_NAME).ok().flatten();
@@ -155,7 +155,7 @@ fn begin(
         // One that cannot be taken away would be told again at the next start; nothing worse.
         let _ = storage.remove(FAULT_NAME);
     }
-    let mut files = setup.files.clone();
+    let mut files = setup.asks.files.clone();
     let noise = (!noise.is_empty()).then(|| {
         let number = SheetId(u16::try_from(files.len()).expect("a table has few sheets"));
         let address = noise.to_owned();
@@ -163,11 +163,11 @@ fn begin(
         number
     });
     let sheets = Sheets::new(files).holding(noise);
-    if setup.shows_figures {
+    if setup.asks.shows_figures {
         show_the_links(&document, &heard);
     }
     let mut sent_home = SentHome::default();
-    if setup.shows_start_times {
+    if setup.asks.shows_start_times {
         sent_home.start = StartTimes::on(clock_of_the_page);
         listen::on_click(&by_id(&document, "save-start-times"), &heard, "start times");
     }
@@ -249,7 +249,7 @@ impl Page {
                 stop_with(&Fault {
                     what: "the drawing surface did not come back".to_owned(),
                     place: String::new(),
-                    build: self.setup.build.clone(),
+                    build: self.setup.asks.build.clone(),
                 });
             } else {
                 self.say(Some(AWAY_SENTENCE.to_owned()));
@@ -302,7 +302,10 @@ impl Page {
     /// Px of the picture for each px of the page.
     fn ratio(&self) -> f64 {
         let ratio = self.window.device_pixel_ratio();
-        self.setup.most_px.map_or(ratio, |most| ratio.min(most))
+        self.setup
+            .asks
+            .most_px
+            .map_or(ratio, |most| ratio.min(most))
     }
 
     /// The canvas is the whole window in the screen's own px, as the old page's is.
@@ -327,7 +330,7 @@ impl Page {
             f64::from(self.canvas.width()),
             f64::from(self.canvas.height()),
         );
-        ScreenFit::of(window, self.setup.has_touch)
+        ScreenFit::of(window, self.setup.asks.has_touch)
     }
 
     /// Takes what the callbacks wrote down since the last picture.
@@ -395,7 +398,10 @@ impl Page {
         }
         for link in heard.links.drain(..) {
             match link {
-                "figures" => self.save("nappy-figures.json", &self.figures.text(&self.setup.build)),
+                "figures" => self.save(
+                    "nappy-figures.json",
+                    &self.figures.text(&self.setup.asks.build),
+                ),
                 "start times" => {
                     if let Some((name, text)) = &self.start_file {
                         self.save(name, text);
@@ -421,7 +427,7 @@ impl Page {
             StartLine::Comes(figures) => {
                 let says: HtmlElement = by_id(&document, "start-times");
                 says.set_text_content(Some(&figures.line()));
-                let text = figures.text(&self.setup.build, &start_facts(&self.window));
+                let text = figures.text(&self.setup.asks.build, &start_facts(&self.window));
                 self.start_file = Some((format!("nappy-start-times-{}.json", time_of_day()), text));
                 shown.set_hidden(false);
             }

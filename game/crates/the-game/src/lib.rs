@@ -10,6 +10,8 @@ mod edge_walls;
 mod made;
 mod page;
 mod play;
+#[cfg(test)]
+mod tried;
 mod words;
 
 pub use city::City;

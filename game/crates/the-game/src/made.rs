@@ -63,3 +63,6 @@ impl Made {
         &self.problems
     }
 }
+
+#[cfg(test)]
+mod tests;
