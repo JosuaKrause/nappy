@@ -5,7 +5,7 @@ use crate::sent_to_her::testing::{Street, at};
 use base::Cell;
 use base::Rect;
 use facts::EventPlan;
-use ports::EventsAtHand;
+use ports::{EventsAtHand, Sight, StartAsk, StartRule};
 use std::rc::Rc;
 
 fn a_row(street: &Street, is_it: impl Fn(&EventDef) -> bool) -> Rc<EventDef> {
@@ -94,4 +94,71 @@ fn what_comes_all_at_once_is_warned_of_from_as_far_as_its_row_says() {
     let mut set_off = SetOff::default();
     set_off.step(&mut street.around());
     assert_eq!(set_off.warned, [id], "{far} px off");
+}
+
+#[test]
+fn only_her_step_sends_him_not_standing_there_nor_coming_near_where_he_starts() {
+    let mut street = Street::new();
+    let (_, door) = stepped_onto(&mut street);
+    let mut set_off = SetOff::default();
+    street.her.place = door;
+    set_off.step(&mut street.around());
+    set_off.step(&mut street.around());
+    assert!(set_off.warned.is_empty(), "on it from the first step");
+    street.her.place = at(Cell::new(19, 2));
+    set_off.step(&mut street.around());
+    assert!(
+        set_off.warned.is_empty(),
+        "beside his start and off the ground"
+    );
+}
+
+/// Writes down how large each drawing is that a place is asked about.
+struct Sizes(std::cell::RefCell<Vec<Vec2>>);
+
+impl ports::WhereToStart for Sizes {
+    fn allows(&self, _: Sight<'_>, _: &[StartRule], asked: &StartAsk, _: Vec2) -> bool {
+        self.0.borrow_mut().push(asked.drawing.size);
+        true
+    }
+    fn is_open_where_legal(&self, _: Sight<'_>, _: &StartAsk, _: Cell) -> bool {
+        true
+    }
+    fn comes_to_her(&self, _: Sight<'_>, _: &StartAsk, _: Vec2, _: Vec2) -> bool {
+        true
+    }
+    fn start_out_of_sight(
+        &self,
+        _: Sight<'_>,
+        _: &StartAsk,
+        _: &[Vec2],
+        _: bool,
+    ) -> Option<ports::Start> {
+        None
+    }
+    fn across_the_street(&self, _: Sight<'_>, _: &StartAsk) -> Vec2 {
+        Vec2::INF
+    }
+    fn just_out_of_sight(&self, _: Sight<'_>, _: Rect, _: Vec2, _: Vec2) -> Vec2 {
+        Vec2::INF
+    }
+}
+
+#[test]
+fn a_badge_that_is_all_the_notice_waits_until_a_run_cannot_bring_its_place_into_sight() {
+    let mut street = Street::new();
+    let row = a_row(&street, |row| {
+        row.is_set_off_by_a_place() && row.comes_all_at_once()
+    });
+    let id = waiting_at(&mut street, &row, at(Cell::new(20, 2)));
+    let sizes = Sizes(std::cell::RefCell::default());
+    let mut set_off = SetOff::default();
+    let mut around = street.around();
+    around.starts = &sizes;
+    set_off.step(&mut around);
+    set_off.comes(id, &mut around);
+    let [before_the_badge, as_it_comes] = sizes.0.borrow()[..] else {
+        panic!("asked twice: {}", sizes.0.borrow().len());
+    };
+    assert!(before_the_badge.x() > as_it_comes.x());
 }
