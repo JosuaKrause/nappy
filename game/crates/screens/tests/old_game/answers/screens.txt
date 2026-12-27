@@ -1,0 +1,2333 @@
+glyph	64	78	00004842
+glyph	64	97	00001442
+glyph	64	112	00002042
+glyph	64	121	00000842
+glyph	18	70	00801941
+glyph	18	111	00c02f41
+glyph	18	117	00003741
+glyph	18	114	0080f840
+glyph	18	116	0000e440
+glyph	18	101	00002641
+glyph	18	110	00003741
+glyph	18	32	00809540
+glyph	18	100	00403341
+glyph	18	97	00002741
+glyph	18	121	00401a41
+glyph	18	115	00400c41
+glyph	18	46	00009e40
+glyph	18	79	00c06241
+glyph	18	112	00403341
+glyph	18	109	00608941
+glyph	18	71	00005141
+glyph	18	104	00003741
+glyph	18	108	0080a040
+glyph	18	103	00801f41
+glyph	32	84	00009041
+glyph	32	97	00009841
+glyph	32	112	0000a041
+glyph	32	32	00000041
+glyph	32	116	00005041
+glyph	32	111	0000a041
+glyph	32	119	0000d041
+glyph	32	108	00001041
+glyph	32	107	00009041
+glyph	32	44	00001041
+glyph	32	100	0000a041
+glyph	32	117	0000a041
+glyph	32	98	0000a041
+glyph	32	101	00009041
+glyph	32	114	00006041
+glyph	32	110	0000a041
+glyph	32	46	00001041
+glyph	32	87	0000f041
+glyph	32	99	00008041
+glyph	32	109	0000f841
+glyph	32	103	00009041
+glyph	32	115	00008041
+glyph	32	121	00008841
+glyph	32	118	00008841
+glyph	32	105	00001041
+glyph	32	59	00001041
+glyph	32	104	0000a041
+glyph	18	76	00801c41
+glyph	15	79	00003d41
+glyph	15	110	00801841
+glyph	15	45	00809a40
+glyph	15	115	0080e940
+glyph	15	99	0080ee40
+glyph	15	114	0000cf40
+glyph	15	101	00400a41
+glyph	15	32	00007940
+glyph	15	67	00001841
+glyph	15	111	00801241
+glyph	15	116	0000be40
+glyph	15	108	00008640
+glyph	15	84	00800741
+glyph	15	97	00400b41
+glyph	15	112	00801541
+glyph	15	71	00402e41
+glyph	18	82	00003841
+glyph	13	112	00800141
+glyph	13	114	0080b340
+glyph	13	101	0080ef40
+glyph	13	115	0080ca40
+glyph	13	32	00005840
+glyph	13	97	0080f140
+glyph	13	98	00800141
+glyph	13	117	00400441
+glyph	13	116	0080a440
+glyph	13	111	0000fe40
+glyph	13	110	00400441
+glyph	13	103	0080e640
+glyph	13	105	00006840
+glyph	22	78	00008841
+glyph	22	111	00005041
+glyph	22	114	00002041
+glyph	22	109	0000a841
+glyph	22	97	00005041
+glyph	22	108	0000c040
+glyph	13	119	00802941
+glyph	13	108	00006840
+glyph	13	107	0080ee40
+glyph	22	72	00008841
+glyph	22	100	00006041
+glyph	22	32	0000c040
+glyph	22	77	0000a041
+glyph	22	101	00005041
+glyph	26	68	00009841
+glyph	26	97	00007041
+glyph	26	121	00006041
+glyph	26	32	0000e040
+glyph	26	49	00007041
+glyph	26	111	00008041
+glyph	26	102	00001041
+glyph	26	52	00007041
+glyph	26	183	0000e040
+glyph	26	78	0000a041
+glyph	26	101	00007041
+glyph	26	114	00003041
+glyph	26	118	00006041
+glyph	26	115	00005041
+glyph	26	108	0000e040
+glyph	26	116	00002041
+glyph	26	58	0000e040
+glyph	26	42	00006041
+glyph	36	83	0000a041
+glyph	36	116	00006041
+glyph	36	111	0000b041
+glyph	36	112	0000b041
+glyph	36	101	0000a841
+glyph	36	100	0000b041
+glyph	36	32	00001041
+glyph	36	110	0000b841
+glyph	36	104	0000b841
+glyph	36	97	0000a841
+glyph	36	118	00009841
+glyph	36	109	00000842
+glyph	36	46	00002041
+glyph	13	99	0080ce40
+glyph	13	104	00400441
+glyph	13	100	00800141
+glyph	26	53	00007041
+glyph	26	57	00007041
+glyph	26	50	00007041
+glyph	40	68	0000e841
+glyph	40	97	0000b841
+glyph	40	121	0000a841
+glyph	40	32	00002041
+glyph	40	49	0000b841
+glyph	40	111	0000c041
+glyph	40	102	00006041
+glyph	40	52	0000b841
+glyph	17	78	00005541
+glyph	17	101	00c01c41
+glyph	17	114	0000eb40
+glyph	17	118	00401141
+glyph	17	115	00800441
+glyph	17	32	00808d40
+glyph	17	108	00809740
+glyph	17	102	0000c540
+glyph	17	116	0000d740
+glyph	17	58	00009540
+glyph	17	42	00001541
+glyph	26	83	00006041
+glyph	26	104	00008841
+glyph	26	119	0000a841
+glyph	26	110	00008841
+glyph	26	39	0000c040
+glyph	26	105	0000e040
+glyph	26	100	00008041
+glyph	26	46	0000e040
+glyph	26	73	00000041
+glyph	26	113	00008041
+glyph	26	117	00008841
+glyph	26	112	00008041
+glyph	26	107	00007041
+glyph	26	87	0000c841
+glyph	26	44	0000e040
+glyph	26	98	00008041
+glyph	26	103	00006041
+glyph	26	109	0000c841
+glyph	40	50	0000b841
+glyph	26	84	00007041
+glyph	26	99	00005041
+glyph	40	51	0000b841
+glyph	40	53	0000b841
+glyph	40	54	0000b841
+glyph	26	65	00008841
+glyph	40	55	0000b841
+glyph	40	56	0000b841
+glyph	26	120	00006041
+glyph	40	57	0000b841
+glyph	40	48	0000b841
+glyph	88	84	00004842
+glyph	88	72	00008442
+glyph	88	69	00004442
+glyph	88	32	0000b841
+glyph	88	78	00008a42
+glyph	88	68	00008242
+glyph	40	84	0000b841
+glyph	40	104	0000c841
+glyph	40	101	0000b841
+glyph	40	110	0000c841
+glyph	40	100	0000c841
+glyph	40	46	00003041
+glyph	17	84	00c01941
+glyph	17	105	00809740
+glyph	17	109	00c08141
+glyph	17	112	00402941
+glyph	17	97	00c01d41
+glyph	17	121	00801141
+glyph	17	100	00402941
+glyph	17	48	00801b41
+glyph	17	46	00009540
+glyph	88	71	00008042
+glyph	88	65	00006842
+glyph	88	77	0000a242
+glyph	88	79	00008a42
+glyph	88	86	00005c42
+glyph	88	82	00006042
+glyph	40	89	0000c041
+glyph	40	117	0000c841
+glyph	40	115	00009841
+glyph	40	116	00008041
+glyph	40	112	0000c841
+glyph	40	103	0000b041
+glyph	40	105	00003041
+glyph	17	104	00c02c41
+glyph	17	110	00c02c41
+glyph	17	111	00002641
+glyph	17	103	00c01641
+glyph	17	117	00c02c41
+glyph	17	119	00c05d41
+glyph	17	107	00c01b41
+glyph	17	99	00000741
+glyph	17	89	00002141
+glyph	17	49	00801b41
+glyph	17	52	00801b41
+glyph	40	99	0000a041
+glyph	40	113	0000c841
+glyph	40	119	00000442
+glyph	17	83	00801541
+glyph	17	98	00402941
+glyph	40	83	0000b041
+glyph	40	108	00003041
+glyph	17	45	0000af40
+glyph	17	70	00001141
+glyph	17	44	00009440
+glyph	17	113	00402941
+glyph	40	107	0000b841
+glyph	40	114	00008841
+glyph	40	109	00001842
+glyph	40	77	00001442
+glyph	17	57	00801b41
+glyph	40	44	00003041
+glyph	40	98	0000c841
+glyph	40	87	00001842
+glyph	40	118	0000a841
+glyph	40	59	00003041
+glyph	22	84	00004041
+glyph	22	112	00006041
+glyph	22	116	00001041
+glyph	22	119	00009041
+glyph	22	107	00005041
+glyph	22	44	0000c040
+glyph	22	117	00006041
+glyph	22	98	00006041
+glyph	22	110	00006041
+glyph	22	46	0000c040
+glyph	22	87	0000a841
+glyph	22	99	00003041
+glyph	22	103	00004041
+glyph	22	115	00003041
+glyph	22	121	00004041
+glyph	22	118	00004041
+glyph	22	105	0000c040
+glyph	22	59	0000c040
+glyph	22	104	00006041
+glyph	17	87	00a08041
+glyph	17	59	00009540
+glyph	17	53	00801b41
+glyph	26	59	0000e040
+glyph	22	65	00007041
+glyph	38	84	0000a841
+glyph	38	97	0000b041
+glyph	38	112	0000c041
+glyph	38	32	00002041
+glyph	38	116	00007041
+glyph	38	111	0000b841
+glyph	38	119	0000f841
+glyph	38	108	00003041
+glyph	38	107	0000b041
+glyph	38	44	00002041
+glyph	38	100	0000c041
+glyph	38	117	0000c041
+glyph	38	98	0000c041
+glyph	38	101	0000b041
+glyph	38	114	00008041
+glyph	38	110	0000c041
+glyph	22	51	00005041
+glyph	22	58	0000c040
+glyph	22	48	00005041
+glyph	11	83	0080c140
+glyph	11	76	0080bf40
+glyph	11	69	0080c440
+glyph	11	80	0080d840
+glyph	11	73	00005740
+glyph	11	78	00c00941
+glyph	11	32	00003740
+glyph	11	48	0080c940
+glyph	11	88	0000db40
+glyph	11	67	0000df40
+glyph	11	84	0000c740
+glyph	11	77	00402241
+glyph	12	97	0000df40
+glyph	12	119	00801c41
+glyph	12	107	0000dc40
+glyph	12	101	0080dd40
+glyph	22	53	00005041
+glyph	22	57	00005041
+glyph	11	51	0080c940
+glyph	11	55	0080c940
+glyph	11	54	0080c940
+glyph	11	53	0080c940
+glyph	11	57	0080c940
+glyph	11	49	0080c940
+glyph	22	49	00005041
+glyph	13	121	0080de40
+glyph	13	55	0000ee40
+glyph	13	47	0080a240
+glyph	13	49	0000ee40
+glyph	13	52	0000ee40
+glyph	13	50	0000ee40
+glyph	13	118	0000de40
+glyph	13	42	0000e440
+glyph	12	114	0000a640
+glyph	12	115	0000bb40
+glyph	12	105	00005640
+glyph	12	116	00009840
+glyph	12	110	0000f440
+glyph	12	99	0080be40
+glyph	12	32	00004840
+glyph	12	46	00005240
+glyph	12	111	0080ea40
+glyph	12	117	0000f440
+glyph	12	104	0000f440
+glyph	12	58	00005240
+glyph	12	109	00403741
+glyph	12	108	00005640
+glyph	12	112	0000ef40
+glyph	12	45	00007740
+glyph	12	103	0000d540
+glyph	13	57	0000ee40
+glyph	13	51	0000ee40
+glyph	13	73	00007e40
+glyph	13	78	00002341
+glyph	13	86	00800141
+glyph	13	67	00c00341
+glyph	13	66	00000941
+glyph	13	76	0000e240
+glyph	13	69	0000e840
+glyph	12	40	00007340
+glyph	12	102	00008b40
+glyph	12	41	00007340
+glyph	12	121	0080cd40
+glyph	12	100	0000ef40
+glyph	12	39	00003a40
+glyph	12	84	0000d940
+glyph	38	104	0000c041
+glyph	38	80	0000b841
+glyph	38	115	00009841
+glyph	38	72	0000e841
+glyph	38	46	00002041
+glyph	12	53	0080db40
+glyph	12	48	0080db40
+glyph	12	49	0080db40
+glyph	12	56	0080db40
+glyph	12	55	0080db40
+glyph	12	57	0080db40
+glyph	12	50	0080db40
+glyph	38	71	0000e041
+glyph	38	105	00003041
+glyph	38	118	0000a041
+glyph	38	39	00001041
+glyph	38	103	0000a841
+glyph	38	65	0000c841
+glyph	38	68	0000e041
+glyph	38	99	00009841
+glyph	38	109	00001042
+glyph	38	121	0000a041
+glyph	38	45	00004041
+glyph	38	67	0000c041
+glyph	38	83	0000a841
+glyph	38	102	00006041
+glyph	38	87	00001042
+glyph	26	72	0000a041
+glyph	26	63	00004041
+glyph	14	49	00000041
+glyph	14	51	00000041
+glyph	14	32	00006940
+glyph	14	109	00c05541
+glyph	14	57	00000041
+glyph	14	50	00000041
+glyph	14	54	00000041
+glyph	14	52	00000041
+glyph	14	55	00000041
+glyph	14	48	00000041
+region	ui/joystick	00000043	00000043
+region	ui/tap	00000043	00000043
+region	ui/continue	00000043	00000043
+region	ui/restart	00000043	00000043
+region	illustrated/event-vehicles/backing_truck_east	00003443	0000d042
+region	events/cyclist	00002042	00002842
+region	illustrated/event-vehicles/fire_truck_east	00003c43	0000c042
+region	illustrated/event-vehicles/fire_truck_east_wheels	00003c43	0000c042
+region	illustrated/charging-dog/badge	00003842	0000b841
+region	illustrated/guard/lunge_east	00003042	00004842
+region	events/unmarked_van	00004842	00000042
+region	events/unmarked_van_wheels	00004842	00000042
+region	illustrated/robber/lunge_south-east	00003842	00004842
+region	events/army_truck	00007042	00001842
+region	events/army_truck_wheels	00007042	00001842
+region	events/gunman	0000f041	0000d041
+region	illustrated/robber/lunge_east	00003842	00004842
+region	illustrated/guard/lunge_north	00003042	00004842
+region	illustrated/policeman/lunge_east	00003042	00004842
+region	illustrated/guard/lunge_south-east	00003042	00004842
+region	events/explosion	00002042	00002042
+region	illustrated/guard/lunge_south	00003042	00004842
+region	ui/save	00000043	00000043
+region	ui/save_unavailable	00000043	00000043
+state	title	0	again=0	new_game=1	decided=0	hard=0	toggled=0	hovered=-1	pressed=-1	touch=0
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	2e2621e0
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	2e2621e0
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00d44	00801844	13	9e9994ff	0	000000ff	press a button to begin
+frame	00100d44	00c02044	0000c041	0000c041	2e2621e0
+check	0	Hard Mode
+checkbox	00900b44	00201e44	00802343	00003442	ffffffff
+state	title	1	again=0	new_game=1	decided=0	hard=0	toggled=1	hovered=-1	pressed=-1	touch=0
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	2e2621e0
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	2e2621e0
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00d44	00801844	13	9e9994ff	0	000000ff	press a button to begin
+frame	00100d44	00c02044	0000c041	0000c041	2e2621e0
+check	1	Hard Mode
+checkbox	00900b44	00201e44	00802343	00003442	ffffffff
+state	title	2	again=0	new_game=1	decided=0	hard=1	toggled=0	hovered=-1	pressed=-1	touch=0
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	2e2621e0
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	2e2621e0
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00d44	00801844	13	9e9994ff	0	000000ff	press a button to begin
+frame	00100d44	00c02044	0000c041	0000c041	2e2621e0
+check	1	Hard Mode
+checkbox	00900b44	00201e44	00802343	00003442	ffffffff
+state	title	3	again=0	new_game=0	decided=1	hard=0	toggled=0	hovered=-1	pressed=-1	touch=0
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	2e2621e0
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	2e2621e0
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00d44	00801844	13	9e9994ff	0	000000ff	press a button to begin
+text	00001644	00c02644	22	b8b0a3ff	0	000000ff	Normal
+state	title	4	again=1	new_game=0	decided=1	hard=1	toggled=0	hovered=-1	pressed=-1	touch=0
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	2e2621e0
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	2e2621e0
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00944	00801844	13	9e9994ff	0	000000ff	press a button to walk again
+text	00001144	00c02644	22	b8b0a3ff	0	000000ff	Hard Mode
+state	title	5	again=1	new_game=0	decided=0	hard=0	toggled=0	hovered=-1	pressed=-1	touch=0
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	2e2621e0
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	2e2621e0
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00944	00801844	13	9e9994ff	0	000000ff	press a button to walk again
+state	title	6	again=0	new_game=1	decided=0	hard=0	toggled=0	hovered=1	pressed=-1	touch=0
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	918a82eb
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	2e2621e0
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00d44	00801844	13	9e9994ff	0	000000ff	press a button to begin
+frame	00100d44	00c02044	0000c041	0000c041	2e2621e0
+check	0	Hard Mode
+checkbox	00900b44	00201e44	00802343	00003442	ffffffff
+state	title	7	again=0	new_game=1	decided=0	hard=0	toggled=0	hovered=-1	pressed=2	touch=0
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	2e2621e0
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	f2ede0f2
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00d44	00801844	13	9e9994ff	0	000000ff	press a button to begin
+frame	00100d44	00c02044	0000c041	0000c041	2e2621e0
+check	0	Hard Mode
+checkbox	00900b44	00201e44	00802343	00003442	ffffffff
+state	title	0 upright	again=0	new_game=1	decided=0	hard=0	toggled=0	hovered=-1	pressed=-1	touch=1
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	2e2621e0
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	2e2621e0
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00d44	00801844	13	9e9994ff	0	000000ff	press a button to begin
+frame	00100d44	00c02044	0000c041	0000c041	2e2621e0
+check	0	Hard Mode
+checkbox	00900b44	00201e44	00802343	00003442	ffffffff
+state	title	1 upright	again=0	new_game=1	decided=0	hard=0	toggled=1	hovered=-1	pressed=-1	touch=1
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	2e2621e0
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	2e2621e0
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00d44	00801844	13	9e9994ff	0	000000ff	press a button to begin
+frame	00100d44	00c02044	0000c041	0000c041	2e2621e0
+check	1	Hard Mode
+checkbox	00900b44	00201e44	00802343	00003442	ffffffff
+state	title	2 upright	again=0	new_game=1	decided=0	hard=1	toggled=0	hovered=-1	pressed=-1	touch=1
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	2e2621e0
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	2e2621e0
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00d44	00801844	13	9e9994ff	0	000000ff	press a button to begin
+frame	00100d44	00c02044	0000c041	0000c041	2e2621e0
+check	1	Hard Mode
+checkbox	00900b44	00201e44	00802343	00003442	ffffffff
+state	title	3 upright	again=0	new_game=0	decided=1	hard=0	toggled=0	hovered=-1	pressed=-1	touch=1
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	2e2621e0
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	2e2621e0
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00d44	00801844	13	9e9994ff	0	000000ff	press a button to begin
+text	00001644	00c02644	22	b8b0a3ff	0	000000ff	Normal
+state	title	4 upright	again=1	new_game=0	decided=1	hard=1	toggled=0	hovered=-1	pressed=-1	touch=1
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	2e2621e0
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	2e2621e0
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00944	00801844	13	9e9994ff	0	000000ff	press a button to walk again
+text	00001144	00c02644	22	b8b0a3ff	0	000000ff	Hard Mode
+state	title	5 upright	again=1	new_game=0	decided=0	hard=0	toggled=0	hovered=-1	pressed=-1	touch=1
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	2e2621e0
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	2e2621e0
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00944	00801844	13	9e9994ff	0	000000ff	press a button to walk again
+state	title	6 upright	again=0	new_game=1	decided=0	hard=0	toggled=0	hovered=1	pressed=-1	touch=1
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	918a82eb
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	2e2621e0
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00d44	00801844	13	9e9994ff	0	000000ff	press a button to begin
+frame	00100d44	00c02044	0000c041	0000c041	2e2621e0
+check	0	Hard Mode
+checkbox	00900b44	00201e44	00802343	00003442	ffffffff
+state	title	7 upright	again=0	new_game=1	decided=0	hard=0	toggled=0	hovered=-1	pressed=2	touch=1
+rectangle	00000000	00000000	0000a044	0000b443	0a0a0f9e
+rectangle	00000000	0000b443	0000a044	0000b443	0a0a0f9e
+text	00c00644	0000fe42	64	d2765aff	8	000000ff	Nappy
+text	0000bb43	00003843	18	b8b0a3ff	0	000000ff	Fourteen days. One pram. Get her to sleep and get her home.
+text	0080c943	00007343	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	00809143	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00004243	0000d943	0000b842	0000b842	2e2621e0
+picture	00005943	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00008443	00800044	18	f7f5f0ff	0	000000ff	L
+text	00002a43	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+disc	00801444	0000d943	0000b842	0000b842	2e2621e0
+picture	00401a44	0080e443	00003842	00003842	f7f5f0ff	ui/tap
+text	00401744	00400a44	15	ccc7bdff	0	000000ff	Tap to Go
+disc	00807844	0000d943	0000b842	0000b842	f2ede0f2
+picture	00407e44	0080e443	00003842	00003842	f7f5f0ff	ui/joystick
+text	00c08444	00800044	18	f7f5f0ff	0	000000ff	R
+text	00807244	00400a44	15	ccc7bdff	0	000000ff	On-screen Controls
+text	00c00d44	00801844	13	9e9994ff	0	000000ff	press a button to begin
+frame	00100d44	00c02044	0000c041	0000c041	2e2621e0
+check	0	Hard Mode
+checkbox	00900b44	00201e44	00802343	00003442	ffffffff
+state	pause	0	standing=Day 1 of 14     ·     Nerves left: ***	joystick=0	over=0	hovered=-1	held=0000000000000000	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fc7
+text	0080d943	00003f43	26	d9c999ff	0	000000ff	Day 1 of 14     ·     Nerves left: ***
+text	0000cd43	00008143	36	f0e6d4ff	0	000000ff	Stopped on the pavement.
+text	0080c943	0000a243	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	0080b843	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	0080da43	0000b842	0000b842	2e2621e0
+picture	00c00644	0000e643	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00400a44	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080da43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0000e643	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00400a44	13	ccc7bdff	0	000000ff	hold to restart
+state	pause	1	standing=Day 14 of 14     ·     Nerves left: *	joystick=1	over=0	hovered=-1	held=0000000000000000	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fc7
+text	0080dd43	00003f43	26	d9c999ff	0	000000ff	Day 14 of 14     ·     Nerves left: *
+text	0000cd43	00008143	36	f0e6d4ff	0	000000ff	Stopped on the pavement.
+text	00c0a143	0000a243	32	ccc7bdff	0	000000ff	Tap to walk, hold   or double tap to run.
+text	0000ee42	0080b843	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	0080da43	0000b842	0000b842	2e2621e0
+picture	00c00644	0000e643	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00400a44	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080da43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0000e643	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00400a44	13	ccc7bdff	0	000000ff	hold to restart
+state	pause	2	standing=Day 5 of 14     ·     Nerves left: **	joystick=0	over=1	hovered=-1	held=0000000000000000	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fff
+text	0080dd43	00003f43	26	d9c999ff	0	000000ff	Day 5 of 14     ·     Nerves left: **
+text	0000cd43	00008143	36	f0e6d4ff	0	000000ff	Stopped on the pavement.
+text	0080c943	0000a243	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	0080b843	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	0080da43	0000b842	0000b842	2e2621e0
+picture	00c00644	0000e643	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00400a44	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080da43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0000e643	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00400a44	13	ccc7bdff	0	000000ff	hold to restart
+state	pause	3	standing=Day 9 of 14     ·     Nerves left: ***	joystick=1	over=0	hovered=0	held=0000000000000000	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fc7
+text	0080d943	00003f43	26	d9c999ff	0	000000ff	Day 9 of 14     ·     Nerves left: ***
+text	0000cd43	00008143	36	f0e6d4ff	0	000000ff	Stopped on the pavement.
+text	00c0a143	0000a243	32	ccc7bdff	0	000000ff	Tap to walk, hold   or double tap to run.
+text	0000ee42	0080b843	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	0080da43	0000b842	0000b842	918a82eb
+picture	00c00644	0000e643	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00400a44	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080da43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0000e643	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00400a44	13	ccc7bdff	0	000000ff	hold to restart
+state	pause	4	standing=Day 9 of 14     ·     Nerves left: ***	joystick=0	over=0	hovered=1	held=0000000000000000	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fc7
+text	0080d943	00003f43	26	d9c999ff	0	000000ff	Day 9 of 14     ·     Nerves left: ***
+text	0000cd43	00008143	36	f0e6d4ff	0	000000ff	Stopped on the pavement.
+text	0080c943	0000a243	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	0080b843	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	0080da43	0000b842	0000b842	2e2621e0
+picture	00c00644	0000e643	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00400a44	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080da43	0000b842	0000b842	918a82eb
+picture	00c02d44	0000e643	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00400a44	13	ccc7bdff	0	000000ff	hold to restart
+state	pause	5	standing=Day 2 of 14     ·     Nerves left: **	joystick=0	over=0	hovered=-1	held=9a9999999999d93f	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fc7
+text	0080dd43	00003f43	26	d9c999ff	0	000000ff	Day 2 of 14     ·     Nerves left: **
+text	0000cd43	00008143	36	f0e6d4ff	0	000000ff	Stopped on the pavement.
+text	0080c943	0000a243	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	0080b843	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	0080da43	0000b842	0000b842	2e2621e0
+picture	00c00644	0000e643	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00400a44	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080da43	0000b842	0000b842	918a82eb
+picture	00c02d44	0000e643	00003842	00003842	f7f5f0ff	ui/restart
+outline	00803344	0080da43	10a33742	f86da642	ffffff66
+text	00002844	00400a44	13	ccc7bdff	0	000000ff	hold to restart
+state	pause	6	standing=Day 2 of 14     ·     Nerves left: **	joystick=0	over=0	hovered=-1	held=333333333333eb3f	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fc7
+text	0080dd43	00003f43	26	d9c999ff	0	000000ff	Day 2 of 14     ·     Nerves left: **
+text	0000cd43	00008143	36	f0e6d4ff	0	000000ff	Stopped on the pavement.
+text	0080c943	0000a243	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	0080b843	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	0080da43	0000b842	0000b842	2e2621e0
+picture	00c00644	0000e643	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00400a44	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080da43	0000b842	0000b842	918a82eb
+picture	00c02d44	0000e643	00003842	00003842	f7f5f0ff	ui/restart
+outline	c7002844	0080da43	18f9b742	40fdb742	ffffff66
+text	00002844	00400a44	13	ccc7bdff	0	000000ff	hold to restart
+state	pause	0 upright	standing=Day 1 of 14     ·     Nerves left: ***	joystick=0	over=0	hovered=-1	held=0000000000000000	touch=1
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fc7
+text	0080d943	00003f43	26	d9c999ff	0	000000ff	Day 1 of 14     ·     Nerves left: ***
+text	0000cd43	00008143	36	f0e6d4ff	0	000000ff	Stopped on the pavement.
+text	0080c943	0000a243	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	0080b843	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	0080da43	0000b842	0000b842	2e2621e0
+picture	00c00644	0000e643	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00400a44	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080da43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0000e643	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00400a44	13	ccc7bdff	0	000000ff	hold to restart
+state	pause	1 upright	standing=Day 14 of 14     ·     Nerves left: *	joystick=1	over=0	hovered=-1	held=0000000000000000	touch=1
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fc7
+text	0080dd43	00003f43	26	d9c999ff	0	000000ff	Day 14 of 14     ·     Nerves left: *
+text	0000cd43	00008143	36	f0e6d4ff	0	000000ff	Stopped on the pavement.
+text	00c0a143	0000a243	32	ccc7bdff	0	000000ff	Tap to walk, hold   or double tap to run.
+text	0000ee42	0080b843	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	0080da43	0000b842	0000b842	2e2621e0
+picture	00c00644	0000e643	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00400a44	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080da43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0000e643	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00400a44	13	ccc7bdff	0	000000ff	hold to restart
+state	pause	2 upright	standing=Day 5 of 14     ·     Nerves left: **	joystick=0	over=1	hovered=-1	held=0000000000000000	touch=1
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fff
+text	0080dd43	00003f43	26	d9c999ff	0	000000ff	Day 5 of 14     ·     Nerves left: **
+text	0000cd43	00008143	36	f0e6d4ff	0	000000ff	Stopped on the pavement.
+text	0080c943	0000a243	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	0080b843	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	0080da43	0000b842	0000b842	2e2621e0
+picture	00c00644	0000e643	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00400a44	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080da43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0000e643	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00400a44	13	ccc7bdff	0	000000ff	hold to restart
+state	pause	3 upright	standing=Day 9 of 14     ·     Nerves left: ***	joystick=1	over=0	hovered=0	held=0000000000000000	touch=1
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fc7
+text	0080d943	00003f43	26	d9c999ff	0	000000ff	Day 9 of 14     ·     Nerves left: ***
+text	0000cd43	00008143	36	f0e6d4ff	0	000000ff	Stopped on the pavement.
+text	00c0a143	0000a243	32	ccc7bdff	0	000000ff	Tap to walk, hold   or double tap to run.
+text	0000ee42	0080b843	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	0080da43	0000b842	0000b842	918a82eb
+picture	00c00644	0000e643	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00400a44	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080da43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0000e643	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00400a44	13	ccc7bdff	0	000000ff	hold to restart
+state	pause	4 upright	standing=Day 9 of 14     ·     Nerves left: ***	joystick=0	over=0	hovered=1	held=0000000000000000	touch=1
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fc7
+text	0080d943	00003f43	26	d9c999ff	0	000000ff	Day 9 of 14     ·     Nerves left: ***
+text	0000cd43	00008143	36	f0e6d4ff	0	000000ff	Stopped on the pavement.
+text	0080c943	0000a243	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	0080b843	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	0080da43	0000b842	0000b842	2e2621e0
+picture	00c00644	0000e643	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00400a44	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080da43	0000b842	0000b842	918a82eb
+picture	00c02d44	0000e643	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00400a44	13	ccc7bdff	0	000000ff	hold to restart
+state	pause	5 upright	standing=Day 2 of 14     ·     Nerves left: **	joystick=0	over=0	hovered=-1	held=9a9999999999d93f	touch=1
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fc7
+text	0080dd43	00003f43	26	d9c999ff	0	000000ff	Day 2 of 14     ·     Nerves left: **
+text	0000cd43	00008143	36	f0e6d4ff	0	000000ff	Stopped on the pavement.
+text	0080c943	0000a243	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	0080b843	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	0080da43	0000b842	0000b842	2e2621e0
+picture	00c00644	0000e643	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00400a44	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080da43	0000b842	0000b842	918a82eb
+picture	00c02d44	0000e643	00003842	00003842	f7f5f0ff	ui/restart
+outline	00803344	0080da43	10a33742	f86da642	ffffff66
+text	00002844	00400a44	13	ccc7bdff	0	000000ff	hold to restart
+state	pause	6 upright	standing=Day 2 of 14     ·     Nerves left: **	joystick=0	over=0	hovered=-1	held=333333333333eb3f	touch=1
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fc7
+text	0080dd43	00003f43	26	d9c999ff	0	000000ff	Day 2 of 14     ·     Nerves left: **
+text	0000cd43	00008143	36	f0e6d4ff	0	000000ff	Stopped on the pavement.
+text	0080c943	0000a243	32	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0000ee42	0080b843	32	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	0080da43	0000b842	0000b842	2e2621e0
+picture	00c00644	0000e643	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00400a44	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080da43	0000b842	0000b842	918a82eb
+picture	00c02d44	0000e643	00003842	00003842	f7f5f0ff	ui/restart
+outline	c7002844	0080da43	18f9b742	40fdb742	ffffff66
+text	00002844	00400a44	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	0	heading=	title=Day 1 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=She won't settle indoors. It is quiet in the park. Walk until she sleeps, then bring her home.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800544	00005543	40	f0e6d4ff	0	000000ff	Day 1 of 14
+text	00001044	00008543	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	0000ae43	0080a043	26	c7e0b8e6	0	000000ff	She won't settle indoors. It is quiet in the park.
+text	0000b843	0000b443	26	c7e0b8e6	0	000000ff	Walk until she sleeps, then bring her home.
+disc	00000144	0000d743	0000b842	0000b842	2e2621e0
+picture	00c00644	0080e243	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800844	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000d743	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080e243	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800844	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	1	heading=	title=Day 2 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=There are bicycles on the sidewalk again.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800544	00006843	40	f0e6d4ff	0	000000ff	Day 2 of 14
+text	00001044	00808e43	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	0000c043	0000aa43	26	c7e0b8e6	0	000000ff	There are bicycles on the sidewalk again.
+disc	00000144	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080d843	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800344	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080d843	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800344	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	2	heading=	title=Day 3 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=The streets smell of smoke today.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800544	00006843	40	f0e6d4ff	0	000000ff	Day 3 of 14
+text	00001044	00808e43	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	0080d643	0000aa43	26	c7e0b8e6	0	000000ff	The streets smell of smoke today.
+disc	00000144	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080d843	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800344	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080d843	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800344	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	3	heading=	title=Day 4 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=It feels like there are more police around now.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800544	00006843	40	f0e6d4ff	0	000000ff	Day 4 of 14
+text	00001044	00808e43	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	0080af43	0000aa43	26	c7e0b8e6	0	000000ff	It feels like there are more police around now.
+disc	00000144	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080d843	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800344	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080d843	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800344	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	4	heading=	title=Day 5 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=They put up masts at the intersections overnight.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800544	00006843	40	f0e6d4ff	0	000000ff	Day 5 of 14
+text	00001044	00808e43	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	0080a543	0000aa43	26	c7e0b8e6	0	000000ff	They put up masts at the intersections overnight.
+disc	00000144	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080d843	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800344	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080d843	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800344	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	5	heading=	title=Day 6 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=A curfew was announced today. There is not as much time. There are rumors of chalk messages in alleys.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800544	00005543	40	f0e6d4ff	0	000000ff	Day 6 of 14
+text	00001044	00008543	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	00808743	0080a043	26	c7e0b8e6	0	000000ff	A curfew was announced today. There is not as much time.
+text	0080b143	0000b443	26	c7e0b8e6	0	000000ff	There are rumors of chalk messages in alleys.
+disc	00000144	0000d743	0000b842	0000b842	2e2621e0
+picture	00c00644	0080e243	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800844	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000d743	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080e243	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800844	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	6	heading=	title=Day 7 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=There are more posters than yesterday. The same face is on most of them.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800544	00005543	40	f0e6d4ff	0	000000ff	Day 7 of 14
+text	00001044	00008543	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	0080c343	0080a043	26	c7e0b8e6	0	000000ff	There are more posters than yesterday.
+text	0000d543	0000b443	26	c7e0b8e6	0	000000ff	The same face is on most of them.
+disc	00000144	0000d743	0000b842	0000b842	2e2621e0
+picture	00c00644	0080e243	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800844	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000d743	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080e243	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800844	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	7	heading=	title=Day 8 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=A van took someone from the next street before dawn.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800544	00006843	40	f0e6d4ff	0	000000ff	Day 8 of 14
+text	00001044	00808e43	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	00009443	0000aa43	26	c7e0b8e6	0	000000ff	A van took someone from the next street before dawn.
+disc	00000144	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080d843	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800344	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080d843	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800344	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	8	heading=	title=Day 9 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=They have closed the districts off from each other. There are gatehouses at the crossings.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800544	00005543	40	f0e6d4ff	0	000000ff	Day 9 of 14
+text	00001044	00008543	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	0000a343	0080a043	26	c7e0b8e6	0	000000ff	They have closed the districts off from each other.
+text	0080c743	0000b443	26	c7e0b8e6	0	000000ff	There are gatehouses at the crossings.
+disc	00000144	0000d743	0000b842	0000b842	2e2621e0
+picture	00c00644	0080e243	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800844	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000d743	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080e243	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800844	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	9	heading=	title=Day 10 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=The stores on the square are boarded up.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800244	00006843	40	f0e6d4ff	0	000000ff	Day 10 of 14
+text	00001044	00808e43	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	0080be43	0000aa43	26	c7e0b8e6	0	000000ff	The stores on the square are boarded up.
+disc	00000144	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080d843	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800344	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080d843	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800344	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	10	heading=	title=Day 11 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=A door down the hall was sealed in the night. The name is still on the bell.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800244	00005543	40	f0e6d4ff	0	000000ff	Day 11 of 14
+text	00001044	00008543	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	0080b243	0080a043	26	c7e0b8e6	0	000000ff	A door down the hall was sealed in the night.
+text	0080e843	0000b443	26	c7e0b8e6	0	000000ff	The name is still on the bell.
+disc	00000144	0000d743	0000b842	0000b842	2e2621e0
+picture	00c00644	0080e243	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800844	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000d743	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080e243	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800844	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	11	heading=	title=Day 12 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=They are fencing off the parks.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800244	00006843	40	f0e6d4ff	0	000000ff	Day 12 of 14
+text	00001044	00808e43	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	0080e043	0000aa43	26	c7e0b8e6	0	000000ff	They are fencing off the parks.
+disc	00000144	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080d843	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800344	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080d843	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800344	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	12	heading=	title=Day 13 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=There are army trucks on the main road.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800244	00006843	40	f0e6d4ff	0	000000ff	Day 13 of 14
+text	00001044	00808e43	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	0000c143	0000aa43	26	c7e0b8e6	0	000000ff	There are army trucks on the main road.
+disc	00000144	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080d843	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800344	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080d843	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800344	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	13	heading=	title=Day 14 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=The last night.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800244	00006843	40	f0e6d4ff	0	000000ff	Day 14 of 14
+text	00001044	00808e43	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	00c00944	0000aa43	26	c7e0b8e6	0	000000ff	The last night.
+disc	00000144	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080d843	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800344	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080d843	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800344	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	14	heading=THE END	title=The end.	sentence=0	note=	prose=	body=\n\nTime played: 0:00.000	brief=	go_on=0	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	0080e343	00005743	88	b2434aff	0	000000ff	THE END
+text	00400b44	00009943	40	f0e6d4ff	0	000000ff	The end.
+text	00c00944	0080ce43	17	ccc7bdff	0	000000ff	Time played: 0:00.000
+disc	00801444	0000f043	0000b842	0000b842	2e2621e0
+picture	00401a44	0080fb43	00003842	00003842	f7f5f0ff	ui/restart
+text	00801444	00001544	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	15	heading=GAME OVER	title=You stop going out.	sentence=0	note=	prose=There is nothing left in you for another walk. The city goes on without the two of you in it.	body=\n\nTime played: 0:00.000\nYou made it to day 14.	brief=	go_on=0	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0000c243	00004943	88	db6a6eff	10	000000ff	GAME OVER
+text	0000e343	00009243	40	f0e6d4ff	0	000000ff	You stop going out.
+text	00808843	0080ac43	17	ccc7bdff	0	000000ff	There is nothing left in you for another walk. The city goes on without the two of you in it.
+text	00c00944	0080c743	17	ccc7bdff	0	000000ff	Time played: 0:00.000
+text	00400944	0000d543	17	ccc7bdff	0	000000ff	You made it to day 14.
+disc	00801444	0080f643	0000b842	0000b842	2e2621e0
+picture	00401a44	00000144	00003842	00003842	f7f5f0ff	ui/restart
+text	00801444	00401844	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	16	heading=THE END	title=The city is quiet now.	sentence=0	note=	prose=She sleeps through most nights now. The streets you learned to avoid are empty of everything worth avoiding. Nobody is out.	body=\n\nTime played: 0:00.000	brief=	go_on=0	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	0080e343	00004943	88	b2434aff	0	000000ff	THE END
+text	0080da43	00009243	40	f0e6d4ff	0	000000ff	The city is quiet now.
+text	0080f443	0080ac43	17	ccc7bdff	0	000000ff	She sleeps through most nights now.
+text	00808b43	0000ba43	17	ccc7bdff	0	000000ff	The streets you learned to avoid are empty of everything worth avoiding. Nobody is out.
+text	00c00944	0000d543	17	ccc7bdff	0	000000ff	Time played: 0:00.000
+disc	00801444	0080f643	0000b842	0000b842	2e2621e0
+picture	00401a44	00000144	00003842	00003842	f7f5f0ff	ui/restart
+text	00801444	00401844	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	17	heading=THE END	title=Silence.	sentence=0	note=	prose=The loudspeakers cut out mid-sentence. For the first time since the masts went up, you walk home in the quiet.	body=\n\nTime played: 0:00.000	brief=	go_on=0	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	0080e343	00004943	88	b2434aff	0	000000ff	THE END
+text	00800d44	00009243	40	f0e6d4ff	0	000000ff	Silence.
+text	0000ee43	0080ac43	17	ccc7bdff	0	000000ff	The loudspeakers cut out mid-sentence.
+text	0000af43	0000ba43	17	ccc7bdff	0	000000ff	For the first time since the masts went up, you walk home in the quiet.
+text	00c00944	0000d543	17	ccc7bdff	0	000000ff	Time played: 0:00.000
+disc	00801444	0080f643	0000b842	0000b842	2e2621e0
+picture	00401a44	00000144	00003842	00003842	f7f5f0ff	ui/restart
+text	00801444	00401844	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	18	heading=GAME OVER	title=She woke and cried in the middle of Market Street.	sentence=1	note=	prose=	body=day 9 of 14\nnerves **.	brief=	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0000c243	00004743	88	db6a6eff	10	000000ff	GAME OVER
+text	00005c43	00009143	40	f0e6d4ff	0	000000ff	She woke and cried in the middle of Market
+text	00001044	0000ae43	40	f0e6d4ff	0	000000ff	Street.
+text	00c01444	0080c843	17	ccc7bdff	0	000000ff	day 9 of 14
+text	00801544	0000d643	17	ccc7bdff	0	000000ff	nerves **.
+disc	00000144	0080f743	0000b842	0000b842	2e2621e0
+picture	00c00644	00800144	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01844	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080f743	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800144	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01844	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	19	heading=	title=Tap to walk, double tap to run.\nWalk to calm ground and stay moving; standing still settles nothing.	sentence=1	note=Tap to walk, double tap to run.\nWalk to calm ground and stay moving; standing still settles nothing.	prose=Tap to walk, double tap to run.\nWalk to calm ground and stay moving; standing still settles nothing.	body=\n99999999 999:59	brief=Tap to walk, double tap to run.\nWalk to calm ground and stay moving; standing still settles nothing.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	0000ac43	0000a842	40	f0e6d4ff	0	000000ff	Tap to walk, double tap to run.
+text	00808743	00000e43	40	f0e6d4ff	0	000000ff	Walk to calm ground and stay moving;
+text	0000b543	00004843	40	f0e6d4ff	0	000000ff	standing still settles nothing.
+text	0080ee43	00008143	22	c7e0b8ff	0	000000ff	Tap to walk, double tap to run.
+text	00808c43	00009243	22	c7e0b8ff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+text	00800044	0000aa43	17	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0080b543	0080b743	17	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+text	00000f44	0000c543	17	ccc7bdff	0	000000ff	99999999 999:59
+text	0000e043	0080e043	26	c7e0b8e6	0	000000ff	Tap to walk, double tap to run.
+text	00005843	0000f443	26	c7e0b8e6	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	00800b44	0000b842	0000b842	2e2621e0
+picture	00c00644	00401144	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00802844	13	ccc7bdff	0	000000ff	continue
+disc	00002844	00800b44	0000b842	0000b842	2e2621e0
+picture	00c02d44	00401144	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00802844	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	20	heading=	title=Day 12	sentence=0	note=A note. And a second one.	prose=	body=	brief=	go_on=0	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00c00f44	00006b43	40	f0e6d4ff	0	000000ff	Day 12
+text	0000fb43	00809243	22	c7e0b8ff	0	000000ff	A note. And a second one.
+disc	00801444	0000cc43	0000b842	0000b842	2e2621e0
+picture	00401a44	0080d743	00003842	00003842	f7f5f0ff	ui/restart
+text	00801444	00000344	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	0 upright	heading=	title=Day 1 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=She won't settle indoors. It is quiet in the park. Walk until she sleeps, then bring her home.	go_on=1	loss=0	touch=1
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800544	00005543	40	f0e6d4ff	0	000000ff	Day 1 of 14
+text	00001044	00008543	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	0000ae43	0080a043	26	c7e0b8e6	0	000000ff	She won't settle indoors. It is quiet in the park.
+text	0000b843	0000b443	26	c7e0b8e6	0	000000ff	Walk until she sleeps, then bring her home.
+disc	00000144	0000d743	0000b842	0000b842	2e2621e0
+picture	00c00644	0080e243	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800844	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000d743	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080e243	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800844	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	7 upright	heading=	title=Day 8 of 14	sentence=0	note=	prose=	body=Nerves left: ***	brief=A van took someone from the next street before dawn.	go_on=1	loss=0	touch=1
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800544	00006843	40	f0e6d4ff	0	000000ff	Day 8 of 14
+text	00001044	00808e43	17	ccc7bdff	0	000000ff	Nerves left: ***
+text	00009443	0000aa43	26	c7e0b8e6	0	000000ff	A van took someone from the next street before dawn.
+disc	00000144	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080d843	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00800344	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0000cd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080d843	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00800344	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	14 upright	heading=THE END	title=The end.	sentence=0	note=	prose=	body=\n\nTime played: 0:00.000	brief=	go_on=0	loss=0	touch=1
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	0080e343	00005743	88	b2434aff	0	000000ff	THE END
+text	00400b44	00009943	40	f0e6d4ff	0	000000ff	The end.
+text	00c00944	0080ce43	17	ccc7bdff	0	000000ff	Time played: 0:00.000
+disc	00801444	0000f043	0000b842	0000b842	2e2621e0
+picture	00401a44	0080fb43	00003842	00003842	f7f5f0ff	ui/restart
+text	00801444	00001544	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	18 upright	heading=GAME OVER	title=She woke and cried in the middle of Market Street.	sentence=1	note=	prose=	body=day 9 of 14\nnerves **.	brief=	go_on=1	loss=1	touch=1
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0000c243	00004743	88	db6a6eff	10	000000ff	GAME OVER
+text	00005c43	00009143	40	f0e6d4ff	0	000000ff	She woke and cried in the middle of Market
+text	00001044	0000ae43	40	f0e6d4ff	0	000000ff	Street.
+text	00c01444	0080c843	17	ccc7bdff	0	000000ff	day 9 of 14
+text	00801544	0000d643	17	ccc7bdff	0	000000ff	nerves **.
+disc	00000144	0080f743	0000b842	0000b842	2e2621e0
+picture	00c00644	00800144	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01844	13	ccc7bdff	0	000000ff	continue
+disc	00002844	0080f743	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800144	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01844	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	19 upright	heading=	title=Tap to walk, double tap to run.\nWalk to calm ground and stay moving; standing still settles nothing.	sentence=1	note=Tap to walk, double tap to run.\nWalk to calm ground and stay moving; standing still settles nothing.	prose=Tap to walk, double tap to run.\nWalk to calm ground and stay moving; standing still settles nothing.	body=\n99999999 999:59	brief=Tap to walk, double tap to run.\nWalk to calm ground and stay moving; standing still settles nothing.	go_on=1	loss=0	touch=1
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	0000ac43	0000a842	40	f0e6d4ff	0	000000ff	Tap to walk, double tap to run.
+text	00808743	00000e43	40	f0e6d4ff	0	000000ff	Walk to calm ground and stay moving;
+text	0000b543	00004843	40	f0e6d4ff	0	000000ff	standing still settles nothing.
+text	0080ee43	00008143	22	c7e0b8ff	0	000000ff	Tap to walk, double tap to run.
+text	00808c43	00009243	22	c7e0b8ff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+text	00800044	0000aa43	17	ccc7bdff	0	000000ff	Tap to walk, double tap to run.
+text	0080b543	0080b743	17	ccc7bdff	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+text	00000f44	0000c543	17	ccc7bdff	0	000000ff	99999999 999:59
+text	0000e043	0080e043	26	c7e0b8e6	0	000000ff	Tap to walk, double tap to run.
+text	00005843	0000f443	26	c7e0b8e6	0	000000ff	Walk to calm ground and stay moving; standing still settles nothing.
+disc	00000144	00800b44	0000b842	0000b842	2e2621e0
+picture	00c00644	00401144	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00802844	13	ccc7bdff	0	000000ff	continue
+disc	00002844	00800b44	0000b842	0000b842	2e2621e0
+picture	00c02d44	00401144	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00802844	13	ccc7bdff	0	000000ff	hold to restart
+state	summary	20 upright	heading=	title=Day 12	sentence=0	note=A note. And a second one.	prose=	body=	brief=	go_on=0	loss=0	touch=1
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00c00f44	00006b43	40	f0e6d4ff	0	000000ff	Day 12
+text	0000fb43	00809243	22	c7e0b8ff	0	000000ff	A note. And a second one.
+disc	00801444	0000cc43	0000b842	0000b842	2e2621e0
+picture	00401a44	0080d743	00003842	00003842	f7f5f0ff	ui/restart
+text	00801444	00000344	13	ccc7bdff	0	000000ff	hold to restart
+state	hud	first	day=1	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40	her=0000000000408f40,0000000000008940
+text	0000b643	00c00a44	38	f0e6d4ff	12	000000e6	Tap to walk, double tap to run
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	meters	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=meters,3333333333b34240,0000000000405040;clock,0000000000c04d40,0000000000406a40	her=0000000000408f40,0000000000008940
+text	00801a44	00001842	22	e5765fe6	5	000000e6	0:59
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	a470d142	00008041	647fb4ff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	 37
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00003643	00008041	d3663cff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	 65
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	full	day=3	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=meters,9a99999999f95840,0000000000005940;clock,0000000000000000,0000000000406a40	her=0000000000408f40,0000000000008940
+text	00801a44	00001842	22	e5765fe6	5	000000e6	0:00
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	9a998a43	00008041	8eb3d8ff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	 99
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00008c43	00008041	cf4436ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	100
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	over	day=4	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=meters,0000000000005940,9a9999999999d93f;clock,cdcccccccc1fac40,000000000020ac40	her=0000000000408f40,0000000000008940
+text	00001944	00001842	22	ffffffe6	5	000000e6	59:59
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00008c43	00008041	8fb4d9ff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	100
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	305c8f3f	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	last minute	day=5	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=meters,0000000000000000,3d0ad7a370fd5840;clock,0000000000004e40,0000000000406a40	her=0000000000408f40,0000000000008940
+text	00801a44	00001842	22	ffffffe6	5	000000e6	1:00
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	9a998a43	00008041	cf4536ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	 99
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	debug	day=7	touch=0	debug=1	invincible=0	progress=2	nerves=2	do=clock,0000000000406a40,0000000000406a40;contact,3	her=0000000000408f40,0000000000008940	state=1	stall=
+text	00009041	0000e041	13	ffffffd9	5	000000e6	day 7 / 14      act 2      nerves **
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00c02844	12	d9dbc7d9	5	000000e6	resistance .....   out there: another mark
+text	00009041	00802e44	12	ffffffcc	5	000000e6	asleep - go home
+state	hud	debug invincible	day=9	touch=0	debug=1	invincible=1	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40	her=0000000000408f40,0000000000008940	state=0	stall=too fast
+text	00009041	0000e041	13	ffffffd9	5	000000e6	day 9 / 14      act 3      nerves ***      INVINCIBLE
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake   (not settling: too fast)
+state	hud	debug crying	day=9	touch=0	debug=1	invincible=0	progress=6	nerves=3	do=clock,0000000000406a40,0000000000406a40	her=0000000000408f40,0000000000008940	state=2	stall=
+text	00009041	0000e041	13	ffffffd9	5	000000e6	day 9 / 14      act 3      nerves ***
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	crying - day lost
+state	hud	task	day=9	touch=0	debug=0	invincible=0	progress=1	nerves=3	do=clock,0000000000406a40,0000000000406a40;contact,2	her=0000000000408f40,0000000000008940
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00c02844	12	d9dbc7d9	5	000000e6	out there: the one who won't stop shouting
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	task not joined	day=9	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;contact,2	her=0000000000408f40,0000000000008940
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	quiet	day=8	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;quiet	her=0000000000408f40,0000000000008940	state=1	stall=
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	The loudspeakers cut out mid-sentence.
+state	hud	joystick lesson	day=1	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;chosen,1	her=0000000000408f40,0000000000008940
+text	00008743	00c00a44	38	f0e6d4ff	12	000000e6	Tap to walk, hold   or double tap to run
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	tap lesson	day=1	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;chosen,0	her=0000000000408f40,0000000000008940
+text	0000b643	00c00a44	38	f0e6d4ff	12	000000e6	Tap to walk, double tap to run
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	pause lesson	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;say,Press {pause} to pause	her=0000000000408f40,0000000000008940
+text	0040f143	00c00a44	38	f0e6d4ff	12	000000e6	Press   to pause
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	run lesson	day=3	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;say,Hold {run} to run.	her=0000000000408f40,0000000000008940
+text	0040fd43	00c00a44	38	f0e6d4ff	12	000000e6	Hold   to run.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	thought	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,yeller	her=0000000000408f40,0000000000008940
+text	0000c943	00801c44	26	f0e6d4ff	8	000000e6	That guy is yelling. I'll cross the street.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	thought leaving	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,yeller;leaving,9a9999999999d93f	her=0000000000408f40,0000000000008940
+text	0000c943	00801c44	26	f0e6d4ff	8	000000e6	That guy is yelling. I'll cross the street.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	thought and say	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;say,A short line.;thought,walk_wide,0,0,cross,yeller	her=0000000000408f40,0000000000008940
+text	0000c943	00801c44	26	f0e6d4ff	8	000000e6	That guy is yelling. I'll cross the street.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	arrow home	day=3	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;home,0000000000309140,0000000000908a40	her=0000000000408f40,0000000000008940
+outline	7c4f4e44	1b49de43	4065e141	b018b141	8fb4d9ff
+line	7c4f4e44	1b49de43	4065e141	b018b141	221f28ff
+text	00c04d44	0000f543	12	8fb4d9ff	0	00000000	home
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	arrow far	day=3	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;home,000000000094c140,000000000040bf40	her=0000000000408f40,0000000000008940
+outline	13606544	9b031844	40dad741	40d3cf41	8fb4d9ff
+line	13606544	9b031844	40dad741	40d3cf41	221f28ff
+text	55d56444	00802344	12	8fb4d9ff	0	00000000	505 m
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	arrow left	day=3	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;home,000000000070a7c0,0000000000008940	her=0000000000408f40,0000000000008940
+outline	0000a242	0000ae43	0000cc41	0000c041	8fb4d9ff
+line	0000a242	0000ae43	0000cc41	0000c041	221f28ff
+text	00009c42	0000c343	12	8fb4d9ff	0	00000000	188 m
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	arrow up	day=3	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;home,0000000000408f40,000000000070a7c0	her=0000000000408f40,0000000000008940
+outline	00001d44	0000a242	0000c041	0000cc41	8fb4d9ff
+line	00001d44	0000a242	0000c041	0000cc41	221f28ff
+text	00801b44	0000fc42	12	8fb4d9ff	0	00000000	178 m
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	arrow down left	day=3	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;home,0000000000005940,000000000088a340	her=0000000000408f40,0000000000008940
+outline	c69bf643	c2461844	e04ab441	c035e141	8fb4d9ff
+line	c69bf643	c2461844	e04ab441	c035e141	221f28ff
+text	1edef243	00802344	12	8fb4d9ff	0	00000000	90 m
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	arrow task	day=6	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;task,000000000088a340,0000000000005940	her=0000000000208c40,0000000000e08540
+outline	222d9244	1c66c742	8075e141	b4fcad41	d1453aff
+line	222d9244	1c66c742	8075e141	b4fcad41	221f28ff
+text	00309244	22220843	12	d1453aff	0	00000000	80 m
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	both arrows	day=6	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;home,0000000000408f40,0000000000689040;task,0000000000789440,0000000000a08e40	her=0000000000408f40,0000000000008940
+outline	00001d44	00601944	0000c041	0000cc41	8fb4d9ff
+line	00001d44	00601944	0000c041	0000cc41	221f28ff
+text	00601c44	00802344	12	8fb4d9ff	0	00000000	12 m
+outline	f2f18644	68161844	409fe041	a074b941	d1453aff
+line	f2f18644	68161844	409fe041	a074b941	221f28ff
+text	56058744	00802344	12	d1453aff	0	00000000	17 m
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	arrow on her	day=6	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;home,0000000000408f40,0000000000008940	her=0000000000408f40,0000000000008940
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	brief 1	day=9	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;completed,1	her=0000000000408f40,0000000000008940
+text	00807743	00c00a44	38	f0e6d4ff	12	000000e6	Give it to the one who won't stop shouting.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	brief 3	day=9	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;completed,3	her=0000000000408f40,0000000000008940
+text	0000ac43	0080fe43	38	f0e6d4ff	12	000000e6	A van is waiting on the sidewalk.
+text	00c0a643	00800c44	38	f0e6d4ff	12	000000e6	Don't come home empty-handed.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	brief 5	day=9	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;completed,5	her=0000000000408f40,0000000000008940
+text	00004a43	00c00a44	38	f0e6d4ff	12	000000e6	Take what's in the stroller to the burnt building.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	brief 7	day=9	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;completed,7	her=0000000000408f40,0000000000008940
+text	00801843	00c00a44	38	f0e6d4ff	12	000000e6	Cross at this district door. See if they let you through.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	brief 9	day=9	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;completed,9	her=0000000000408f40,0000000000008940
+text	00800843	00c00a44	38	f0e6d4ff	12	000000e6	They come for your neighbor tonight. Get to them first.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	brief 11	day=9	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;completed,11	her=0000000000408f40,0000000000008940
+text	00002443	00c00a44	38	f0e6d4ff	12	000000e6	Silence the loudspeaker mast. The wire is at its foot.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	brief 13	day=9	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;completed,13	her=0000000000408f40,0000000000008940
+text	00801843	00c00a44	38	f0e6d4ff	12	000000e6	Go to the swing. Get there before they close the gate.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	brief 15	day=9	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;completed,15	her=0000000000408f40,0000000000008940
+text	0040ca43	0080fe43	38	f0e6d4ff	12	000000e6	Walk up to the roadblock.
+text	0080a943	00800c44	38	f0e6d4ff	12	000000e6	See how close they let you come.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	hint use_zebra	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,use_zebra,-1,0,,	her=0000000000408f40,0000000000008940
+text	0000a443	00801c44	26	f0e6d4ff	8	000000e6	I shouldn't walk in the road. I'll use the crosswalk.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	hint turn_back	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,turn_back,-1,0,,	her=0000000000408f40,0000000000008940
+text	0080c343	00801c44	26	f0e6d4ff	8	000000e6	The way is blocked. I'd better turn back.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	hint back_to_route	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,back_to_route,-1,0,,	her=0000000000408f40,0000000000008940
+text	0000b643	00801c44	26	f0e6d4ff	8	000000e6	This isn't the way I planned. I'll go back to it.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	hint head_home	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,head_home,-1,0,,	her=0000000000408f40,0000000000008940
+text	00c0c543	00801c44	26	f0e6d4ff	8	000000e6	She's asleep. I should head back home.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	hint chalk_mark	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,chalk_mark,-1,0,,	her=0000000000408f40,0000000000008940
+text	0080de43	00801c44	26	f0e6d4ff	8	000000e6	Hmm, what is that chalk mark?
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	hint way_to_park	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,way_to_park,-1,0,,	her=0000000000408f40,0000000000008940
+text	00c0b243	00801c44	26	f0e6d4ff	8	000000e6	I should take her to a park. She'll sleep there.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00c01444	11	ffffffd9	0	00000000	  0
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	00801e44	11	ffffffd9	0	00000000	  0
+text	00009041	00802e44	12	ffffffcc	5	000000e6	awake
+state	hud	first upright	day=1	touch=1	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40	her=0000000000408f40,0000000000008940
+text	0000b643	00c00a44	38	f0e6d4ff	12	000000e6	Tap to walk, double tap to run
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00005c42	00008c43	00008041	0f0f17b8
+rectangle	00009041	00005c42	00000000	00008041	4a5f9eff
+line	00009041	00005c42	00008c43	00008041	ffffff47
+text	00009841	00004c42	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00004c42	11	ffffffd9	0	00000000	  0
+rectangle	00009041	0000bc42	00008c43	00008041	0f0f17b8
+rectangle	00009041	0000bc42	00000000	00008041	d9a648ff
+line	0000e842	0000b842	00000000	0000a041	ffffff8c
+line	00003a43	0000b842	00000000	0000a041	ffffff8c
+line	00009041	0000bc42	00008c43	00008041	ffffff47
+text	00009841	0000b442	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	0000b442	11	ffffffd9	0	00000000	  0
+text	00009041	00001a43	12	ffffffcc	5	000000e6	awake
+state	hud	meters upright	day=2	touch=1	debug=0	invincible=0	progress=0	nerves=3	do=meters,3333333333b34240,0000000000405040;clock,0000000000c04d40,0000000000406a40	her=0000000000408f40,0000000000008940
+text	00801a44	00001842	22	e5765fe6	5	000000e6	0:59
+rectangle	00009041	00005c42	00008c43	00008041	0f0f17b8
+rectangle	00009041	00005c42	a470d142	00008041	647fb4ff
+line	00009041	00005c42	00008c43	00008041	ffffff47
+text	00009841	00004c42	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00004c42	11	ffffffd9	0	00000000	 37
+rectangle	00009041	0000bc42	00008c43	00008041	0f0f17b8
+rectangle	00009041	0000bc42	00003643	00008041	d3663cff
+line	0000e842	0000b842	00000000	0000a041	ffffff8c
+line	00003a43	0000b842	00000000	0000a041	ffffff8c
+line	00009041	0000bc42	00008c43	00008041	ffffff47
+text	00009841	0000b442	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	0000b442	11	ffffffd9	0	00000000	 65
+text	00009041	00001a43	12	ffffffcc	5	000000e6	awake
+state	hud	full upright	day=3	touch=1	debug=0	invincible=0	progress=0	nerves=3	do=meters,9a99999999f95840,0000000000005940;clock,0000000000000000,0000000000406a40	her=0000000000408f40,0000000000008940
+text	00801a44	00001842	22	e5765fe6	5	000000e6	0:00
+rectangle	00009041	00005c42	00008c43	00008041	0f0f17b8
+rectangle	00009041	00005c42	9a998a43	00008041	8eb3d8ff
+line	00009041	00005c42	00008c43	00008041	ffffff47
+text	00009841	00004c42	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00004c42	11	ffffffd9	0	00000000	 99
+rectangle	00009041	0000bc42	00008c43	00008041	0f0f17b8
+rectangle	00009041	0000bc42	00008c43	00008041	cf4436ff
+line	0000e842	0000b842	00000000	0000a041	ffffff8c
+line	00003a43	0000b842	00000000	0000a041	ffffff8c
+line	00009041	0000bc42	00008c43	00008041	ffffff47
+text	00009841	0000b442	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	0000b442	11	ffffffd9	0	00000000	100
+text	00009041	00001a43	12	ffffffcc	5	000000e6	awake
+state	hud	joystick lesson upright	day=1	touch=1	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;chosen,1	her=0000000000408f40,0000000000008940
+text	00008743	00c00a44	38	f0e6d4ff	12	000000e6	Tap to walk, hold   or double tap to run
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00005c42	00008c43	00008041	0f0f17b8
+rectangle	00009041	00005c42	00000000	00008041	4a5f9eff
+line	00009041	00005c42	00008c43	00008041	ffffff47
+text	00009841	00004c42	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00004c42	11	ffffffd9	0	00000000	  0
+rectangle	00009041	0000bc42	00008c43	00008041	0f0f17b8
+rectangle	00009041	0000bc42	00000000	00008041	d9a648ff
+line	0000e842	0000b842	00000000	0000a041	ffffff8c
+line	00003a43	0000b842	00000000	0000a041	ffffff8c
+line	00009041	0000bc42	00008c43	00008041	ffffff47
+text	00009841	0000b442	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	0000b442	11	ffffffd9	0	00000000	  0
+text	00009041	00001a43	12	ffffffcc	5	000000e6	awake
+state	hud	pause lesson upright	day=2	touch=1	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;say,Press {pause} to pause	her=0000000000408f40,0000000000008940
+text	0040f143	00c00a44	38	f0e6d4ff	12	000000e6	Press   to pause
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00005c42	00008c43	00008041	0f0f17b8
+rectangle	00009041	00005c42	00000000	00008041	4a5f9eff
+line	00009041	00005c42	00008c43	00008041	ffffff47
+text	00009841	00004c42	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00004c42	11	ffffffd9	0	00000000	  0
+rectangle	00009041	0000bc42	00008c43	00008041	0f0f17b8
+rectangle	00009041	0000bc42	00000000	00008041	d9a648ff
+line	0000e842	0000b842	00000000	0000a041	ffffff8c
+line	00003a43	0000b842	00000000	0000a041	ffffff8c
+line	00009041	0000bc42	00008c43	00008041	ffffff47
+text	00009841	0000b442	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	0000b442	11	ffffffd9	0	00000000	  0
+text	00009041	00001a43	12	ffffffcc	5	000000e6	awake
+state	hud	thought upright	day=2	touch=1	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,yeller	her=0000000000408f40,0000000000008940
+text	0000c943	00801c44	26	f0e6d4ff	8	000000e6	That guy is yelling. I'll cross the street.
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00005c42	00008c43	00008041	0f0f17b8
+rectangle	00009041	00005c42	00000000	00008041	4a5f9eff
+line	00009041	00005c42	00008c43	00008041	ffffff47
+text	00009841	00004c42	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00004c42	11	ffffffd9	0	00000000	  0
+rectangle	00009041	0000bc42	00008c43	00008041	0f0f17b8
+rectangle	00009041	0000bc42	00000000	00008041	d9a648ff
+line	0000e842	0000b842	00000000	0000a041	ffffff8c
+line	00003a43	0000b842	00000000	0000a041	ffffff8c
+line	00009041	0000bc42	00008c43	00008041	ffffff47
+text	00009841	0000b442	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	0000b442	11	ffffffd9	0	00000000	  0
+text	00009041	00001a43	12	ffffffcc	5	000000e6	awake
+state	hud	arrow home upright	day=3	touch=1	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;home,0000000000309140,0000000000908a40	her=0000000000408f40,0000000000008940
+outline	8e243544	62951243	c018b141	5065e141	8fb4d9ff
+line	8e243544	62951243	c018b141	5065e141	221f28ff
+text	01c03444	fcff3d43	12	8fb4d9ff	0	00000000	home
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00005c42	00008c43	00008041	0f0f17b8
+rectangle	00009041	00005c42	00000000	00008041	4a5f9eff
+line	00009041	00005c42	00008c43	00008041	ffffff47
+text	00009841	00004c42	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00004c42	11	ffffffd9	0	00000000	  0
+rectangle	00009041	0000bc42	00008c43	00008041	0f0f17b8
+rectangle	00009041	0000bc42	00000000	00008041	d9a648ff
+line	0000e842	0000b842	00000000	0000a041	ffffff8c
+line	00003a43	0000b842	00000000	0000a041	ffffff8c
+line	00009041	0000bc42	00008c43	00008041	ffffff47
+text	00009841	0000b442	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	0000b442	11	ffffffd9	0	00000000	  0
+text	00009041	00001a43	12	ffffffcc	5	000000e6	awake
+state	hud	arrow far upright	day=3	touch=1	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;home,000000000094c140,000000000040bf40	her=0000000000408f40,0000000000008940
+outline	016a5744	80b3a942	40d3cf41	48dad741	8fb4d9ff
+line	016a5744	80b3a942	40d3cf41	48dad741	221f28ff
+text	66e65644	0000fc42	12	8fb4d9ff	0	00000000	505 m
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00005c42	00008c43	00008041	0f0f17b8
+rectangle	00009041	00005c42	00000000	00008041	4a5f9eff
+line	00009041	00005c42	00008c43	00008041	ffffff47
+text	00009841	00004c42	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00004c42	11	ffffffd9	0	00000000	  0
+rectangle	00009041	0000bc42	00008c43	00008041	0f0f17b8
+rectangle	00009041	0000bc42	00000000	00008041	d9a648ff
+line	0000e842	0000b842	00000000	0000a041	ffffff8c
+line	00003a43	0000b842	00000000	0000a041	ffffff8c
+line	00009041	0000bc42	00008c43	00008041	ffffff47
+text	00009841	0000b442	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	0000b442	11	ffffffd9	0	00000000	  0
+text	00009041	00001a43	12	ffffffcc	5	000000e6	awake
+state	hud	arrow left upright	day=3	touch=1	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;home,000000000070a7c0,0000000000008940	her=0000000000408f40,0000000000008940
+outline	00001d44	00601944	0000c041	0000cc41	8fb4d9ff
+line	00001d44	00601944	0000c041	0000cc41	221f28ff
+text	00801b44	00802344	12	8fb4d9ff	0	00000000	188 m
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00005c42	00008c43	00008041	0f0f17b8
+rectangle	00009041	00005c42	00000000	00008041	4a5f9eff
+line	00009041	00005c42	00008c43	00008041	ffffff47
+text	00009841	00004c42	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00004c42	11	ffffffd9	0	00000000	  0
+rectangle	00009041	0000bc42	00008c43	00008041	0f0f17b8
+rectangle	00009041	0000bc42	00000000	00008041	d9a648ff
+line	0000e842	0000b842	00000000	0000a041	ffffff8c
+line	00003a43	0000b842	00000000	0000a041	ffffff8c
+line	00009041	0000bc42	00008c43	00008041	ffffff47
+text	00009841	0000b442	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	0000b442	11	ffffffd9	0	00000000	  0
+text	00009041	00001a43	12	ffffffcc	5	000000e6	awake
+state	hud	arrow up upright	day=3	touch=1	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;home,0000000000408f40,000000000070a7c0	her=0000000000408f40,0000000000008940
+outline	0000a242	0100ae43	0000cc41	0000c041	8fb4d9ff
+line	0000a242	0100ae43	0000cc41	0000c041	221f28ff
+text	00009c42	0100c343	12	8fb4d9ff	0	00000000	178 m
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00005c42	00008c43	00008041	0f0f17b8
+rectangle	00009041	00005c42	00000000	00008041	4a5f9eff
+line	00009041	00005c42	00008c43	00008041	ffffff47
+text	00009841	00004c42	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00004c42	11	ffffffd9	0	00000000	  0
+rectangle	00009041	0000bc42	00008c43	00008041	0f0f17b8
+rectangle	00009041	0000bc42	00000000	00008041	d9a648ff
+line	0000e842	0000b842	00000000	0000a041	ffffff8c
+line	00003a43	0000b842	00000000	0000a041	ffffff8c
+line	00009041	0000bc42	00008c43	00008041	ffffff47
+text	00009841	0000b442	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	0000b442	11	ffffffd9	0	00000000	  0
+text	00009041	00001a43	12	ffffffcc	5	000000e6	awake
+state	hud	arrow down left upright	day=3	touch=1	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;home,0000000000005940,000000000088a340	her=0000000000408f40,0000000000008940
+outline	b7788c44	d51e1844	c035e141	e04ab441	8fb4d9ff
+line	b7788c44	d51e1844	c035e141	e04ab441	221f28ff
+text	56858c44	00802344	12	8fb4d9ff	0	00000000	90 m
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00005c42	00008c43	00008041	0f0f17b8
+rectangle	00009041	00005c42	00000000	00008041	4a5f9eff
+line	00009041	00005c42	00008c43	00008041	ffffff47
+text	00009841	00004c42	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00004c42	11	ffffffd9	0	00000000	  0
+rectangle	00009041	0000bc42	00008c43	00008041	0f0f17b8
+rectangle	00009041	0000bc42	00000000	00008041	d9a648ff
+line	0000e842	0000b842	00000000	0000a041	ffffff8c
+line	00003a43	0000b842	00000000	0000a041	ffffff8c
+line	00009041	0000bc42	00008c43	00008041	ffffff47
+text	00009841	0000b442	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	0000b442	11	ffffffd9	0	00000000	  0
+text	00009041	00001a43	12	ffffffcc	5	000000e6	awake
+state	hud	arrow task upright	day=6	touch=1	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;task,000000000088a340,0000000000005940	her=0000000000208c40,0000000000e08540
+outline	dc2eff43	83d0a442	c0fcad41	5875e141	d1453aff
+line	dc2eff43	83d0a442	c0fcad41	5875e141	221f28ff
+text	6626fb43	0000fc42	12	d1453aff	0	00000000	80 m
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00005c42	00008c43	00008041	0f0f17b8
+rectangle	00009041	00005c42	00000000	00008041	4a5f9eff
+line	00009041	00005c42	00008c43	00008041	ffffff47
+text	00009841	00004c42	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00004c42	11	ffffffd9	0	00000000	  0
+rectangle	00009041	0000bc42	00008c43	00008041	0f0f17b8
+rectangle	00009041	0000bc42	00000000	00008041	d9a648ff
+line	0000e842	0000b842	00000000	0000a041	ffffff8c
+line	00003a43	0000b842	00000000	0000a041	ffffff8c
+line	00009041	0000bc42	00008c43	00008041	ffffff47
+text	00009841	0000b442	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	0000b442	11	ffffffd9	0	00000000	  0
+text	00009041	00001a43	12	ffffffcc	5	000000e6	awake
+state	hud	both arrows upright	day=6	touch=1	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;home,0000000000408f40,0000000000689040;task,0000000000789440,0000000000a08e40	her=0000000000408f40,0000000000008940
+outline	00308d44	feffad43	0000cc41	0000c041	8fb4d9ff
+line	00308d44	feffad43	0000cc41	0000c041	221f28ff
+text	00608c44	feffc243	12	8fb4d9ff	0	00000000	home
+outline	fc684244	6c0ea642	a074b941	389fe041	d1453aff
+line	fc684244	6c0ea642	a074b941	389fe041	221f28ff
+text	94b24244	0000fc42	12	d1453aff	0	00000000	17 m
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00005c42	00008c43	00008041	0f0f17b8
+rectangle	00009041	00005c42	00000000	00008041	4a5f9eff
+line	00009041	00005c42	00008c43	00008041	ffffff47
+text	00009841	00004c42	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00004c42	11	ffffffd9	0	00000000	  0
+rectangle	00009041	0000bc42	00008c43	00008041	0f0f17b8
+rectangle	00009041	0000bc42	00000000	00008041	d9a648ff
+line	0000e842	0000b842	00000000	0000a041	ffffff8c
+line	00003a43	0000b842	00000000	0000a041	ffffff8c
+line	00009041	0000bc42	00008c43	00008041	ffffff47
+text	00009841	0000b442	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	0000b442	11	ffffffd9	0	00000000	  0
+text	00009041	00001a43	12	ffffffcc	5	000000e6	awake
+state	hud	arrow on her upright	day=6	touch=1	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;home,0000000000408f40,0000000000008940	her=0000000000408f40,0000000000008940
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30
+rectangle	00009041	00005c42	00008c43	00008041	0f0f17b8
+rectangle	00009041	00005c42	00000000	00008041	4a5f9eff
+line	00009041	00005c42	00008c43	00008041	ffffff47
+text	00009841	00004c42	11	ffffffd9	0	00000000	SLEEPINESS
+text	00008543	00004c42	11	ffffffd9	0	00000000	  0
+rectangle	00009041	0000bc42	00008c43	00008041	0f0f17b8
+rectangle	00009041	0000bc42	00000000	00008041	d9a648ff
+line	0000e842	0000b842	00000000	0000a041	ffffff8c
+line	00003a43	0000b842	00000000	0000a041	ffffff8c
+line	00009041	0000bc42	00008c43	00008041	ffffff47
+text	00009841	0000b442	11	ffffffd9	0	00000000	EXCITEMENT
+text	00008543	0000b442	11	ffffffd9	0	00000000	  0
+text	00009041	00001a43	12	ffffffcc	5	000000e6	awake
+state	badges	0	do=RefCounted(EventDef)::id,0000000000c0a240,0000000000008940,0000000000e09540;RefCounted(EventDef)::id,0000000000208cc0,0000000000c07240,000000c0c0b29e40;RefCounted(EventDef)::id,0000000000408f40,0000000000409fc0,0000000000e0a540	touch=0
+outline	48e11944	3e0ab742	10d74342	0cd74342	221f28b8
+line	48e11944	3e0ab742	10d74342	0cd74342	8f2f38ff
+outline	33331c44	66668142	4033f341	34330142	8f2f38ff
+line	33331c44	66668142	4033f341	34330142	221f28ff
+picture	00c01b44	065bd442	00000842	d4279d41	ffffffff	illustrated/event-vehicles/backing_truck_east
+text	00201b44	e17a1d43	14	221f28ff	0	00000000	131 m
+text	00e01a44	e17a1c43	14	8f2f38ff	0	00000000	131 m
+outline	3e0a9f42	a6774243	0cd74342	08d74342	221f28b8
+line	3e0a9f42	a6774243	0cd74342	08d74342	8f2f38ff
+outline	698e5942	97694743	536b0c42	4831eb41	8f2f38ff
+line	698e5942	97694743	536b0c42	4831eb41	221f28ff
+picture	7a9eaf42	87f24943	18860142	00000842	ffffffff	events/cyclist
+text	0000b142	b4368243	14	221f28ff	0	00000000	92 m
+text	0000af42	b4b68143	14	8f2f38ff	0	00000000	92 m
+outline	a4f08f44	8fc2a743	00d74342	08d74342	221f28b8
+line	a4f08f44	8fc2a743	00d74342	08d74342	e8b64aff
+outline	00609544	6666ac43	40330142	4033f341	e8b64aff
+line	00609544	6666ac43	40330142	4033f341	221f28ff
+picture	00e09044	daa8af43	00000842	c0e48a41	ffffffff	illustrated/event-vehicles/fire_truck_east
+picture	00e09044	daa8af43	00000842	c0e48a41	ffffffff	illustrated/event-vehicles/fire_truck_east_wheels
+text	00109144	71bdc843	14	221f28ff	0	00000000	66 m
+text	00f09044	713dc843	14	e8b64aff	0	00000000	66 m
+state	badges	1	do=RefCounted(EventDef)::id,0000000000208cc0,0000000000c07240,000000c0c0b29e40	touch=0
+outline	3e0a9f42	a6774243	0cd74342	08d74342	221f28b8
+line	3e0a9f42	a6774243	0cd74342	08d74342	8f2f38ff
+outline	698e5942	97694743	536b0c42	4831eb41	8f2f38ff
+line	698e5942	97694743	536b0c42	4831eb41	221f28ff
+picture	7a9eaf42	87f24943	18860142	00000842	ffffffff	events/cyclist
+text	0000b142	b4368243	14	221f28ff	0	00000000	92 m
+text	0000af42	b4b68143	14	8f2f38ff	0	00000000	92 m
+state	badges	2	do=RefCounted(EventDef)::id,0000000000408f40,0000000000409fc0,0000000000e0a540	touch=0
+outline	48e11944	3e0ab742	10d74342	0cd74342	221f28b8
+line	48e11944	3e0ab742	10d74342	0cd74342	8f2f38ff
+outline	33331c44	66668142	4033f341	34330142	8f2f38ff
+line	33331c44	66668142	4033f341	34330142	221f28ff
+picture	00c01b44	065bd442	00000842	d4279d41	ffffffff	illustrated/event-vehicles/backing_truck_east
+text	00201b44	e17a1d43	14	221f28ff	0	00000000	131 m
+text	00e01a44	e17a1c43	14	8f2f38ff	0	00000000	131 m
+state	badges	3	do=RefCounted(EventDef)::id,0000000000209c40,0000000000b09d40,000000a096409540	touch=0
+outline	eb6c4044	48e10844	10d74342	10d74342	221f28b8
+line	eb6c4044	48e10844	10d74342	10d74342	8f2f38ff
+outline	1d444644	409b1044	6053fa41	e03f0c42	8f2f38ff
+line	1d444644	409b1044	6053fa41	e03f0c42	221f28ff
+picture	a34b4244	00e00c44	00000842	00008841	ffffffff	illustrated/charging-dog/badge
+text	a3ab4244	b85e1944	14	221f28ff	0	00000000	64 m
+text	a36b4244	b81e1944	14	8f2f38ff	0	00000000	64 m
+state	badges	4	do=RefCounted(EventDef)::id,0000000000309140,0000000000208c40,000000c07bad6140	touch=0
+outline	48e14e44	48e10844	10d74342	10d74342	221f28b8
+line	48e14e44	48e10844	10d74342	10d74342	8f2f38ff
+outline	f8ab5544	f8ab0f44	b0590642	b0590642	8f2f38ff
+line	f8ab5544	f8ab0f44	b0590642	b0590642	221f28ff
+picture	8f425144	00c00a44	205cef41	00000842	ffffffff	illustrated/guard/lunge_east
+text	00205244	b85e1944	14	221f28ff	0	00000000	7 m
+text	00e05144	b81e1944	14	8f2f38ff	0	00000000	7 m
+state	badges	5	do=RefCounted(EventDef)::id,0000000000007940,0000000000e09540,000000a039848a40	touch=0
+outline	8fc2c943	48e10844	08d74342	10d74342	221f28b8
+line	8fc2c943	48e10844	08d74342	10d74342	e8b64aff
+outline	dbdcc343	f8ab0f44	a8590642	b0590642	e8b64aff
+line	dbdcc343	f8ab0f44	a8590642	b0590642	221f28ff
+picture	0080cd43	ae470c44	00000842	8014ae41	ffffffff	events/unmarked_van
+picture	0080cd43	ae470c44	00000842	8014ae41	ffffffff	events/unmarked_van_wheels
+text	0040ce43	b85e1944	14	221f28ff	0	00000000	40 m
+text	00c0cd43	b81e1944	14	e8b64aff	0	00000000	40 m
+state	badges	6	do=RefCounted(EventDef)::id,0000000000c0a240,0000000000008940,0000000000e09540	touch=0
+outline	a4f08f44	8fc2a743	00d74342	08d74342	221f28b8
+line	a4f08f44	8fc2a743	00d74342	08d74342	8f2f38ff
+outline	00609544	6666ac43	40330142	4033f341	8f2f38ff
+line	00609544	6666ac43	40330142	4033f341	221f28ff
+picture	850b9144	0080ab43	803dfa41	00000842	ffffffff	illustrated/robber/lunge_south-east
+text	00109144	71bdc843	14	221f28ff	0	00000000	66 m
+text	00f09044	713dc843	14	8f2f38ff	0	00000000	66 m
+state	badges	7	do=RefCounted(EventDef)::id,0000000000208cc0,0000000000c07240,000000c0c0b29e40	touch=0
+outline	3e0a9f42	a6774243	0cd74342	08d74342	221f28b8
+line	3e0a9f42	a6774243	0cd74342	08d74342	e8b64aff
+outline	698e5942	97694743	536b0c42	4831eb41	e8b64aff
+line	698e5942	97694743	536b0c42	4831eb41	221f28ff
+picture	0000ae42	432e5043	00000842	4844ac41	ffffffff	events/army_truck
+picture	0000ae42	432e5043	00000842	4844ac41	ffffffff	events/army_truck_wheels
+text	0000b142	b4368243	14	221f28ff	0	00000000	92 m
+text	0000af42	b4b68143	14	e8b64aff	0	00000000	92 m
+state	badges	8	do=RefCounted(EventDef)::id,0000000000408f40,0000000000409fc0,0000000000e0a540	touch=0
+outline	48e11944	3e0ab742	10d74342	0cd74342	221f28b8
+line	48e11944	3e0ab742	10d74342	0cd74342	8f2f38ff
+outline	33331c44	66668142	4033f341	34330142	8f2f38ff
+line	33331c44	66668142	4033f341	34330142	221f28ff
+picture	00c01b44	8888ca42	00000842	c0bbeb41	ffffffff	events/gunman
+text	00201b44	e17a1d43	14	221f28ff	0	00000000	131 m
+text	00e01a44	e17a1c43	14	8f2f38ff	0	00000000	131 m
+state	badges	9	do=RefCounted(EventDef)::id,0000000000209c40,0000000000b09d40,000000a096409540	touch=0
+outline	eb6c4044	48e10844	10d74342	10d74342	221f28b8
+line	eb6c4044	48e10844	10d74342	10d74342	8f2f38ff
+outline	1d444644	409b1044	6053fa41	e03f0c42	8f2f38ff
+line	1d444644	409b1044	6053fa41	e03f0c42	221f28ff
+picture	ada24244	00c00a44	803dfa41	00000842	ffffffff	illustrated/robber/lunge_east
+text	a3ab4244	b85e1944	14	221f28ff	0	00000000	64 m
+text	a36b4244	b81e1944	14	8f2f38ff	0	00000000	64 m
+state	badges	10	do=RefCounted(EventDef)::id,0000000000309140,0000000000208c40,000000c07bad6140	touch=0
+outline	48e14e44	48e10844	10d74342	10d74342	221f28b8
+line	48e14e44	48e10844	10d74342	10d74342	8f2f38ff
+outline	f8ab5544	f8ab0f44	b0590642	b0590642	8f2f38ff
+line	f8ab5544	f8ab0f44	b0590642	b0590642	221f28ff
+picture	8f425144	00c00a44	205cef41	00000842	ffffffff	illustrated/guard/lunge_north
+text	00205244	b85e1944	14	221f28ff	0	00000000	7 m
+text	00e05144	b81e1944	14	8f2f38ff	0	00000000	7 m
+state	badges	11	do=RefCounted(EventDef)::id,0000000000007940,0000000000e09540,000000a039848a40	touch=0
+outline	8fc2c943	48e10844	08d74342	10d74342	221f28b8
+line	8fc2c943	48e10844	08d74342	10d74342	8f2f38ff
+outline	dbdcc343	f8ab0f44	a8590642	b0590642	8f2f38ff
+line	dbdcc343	f8ab0f44	a8590642	b0590642	221f28ff
+picture	1f85ce43	00c00a44	305cef41	00000842	ffffffff	illustrated/policeman/lunge_east
+text	0040ce43	b85e1944	14	221f28ff	0	00000000	40 m
+text	00c0cd43	b81e1944	14	8f2f38ff	0	00000000	40 m
+state	badges	12	do=RefCounted(EventDef)::id,0000000000c0a240,0000000000008940,0000000000e09540	touch=0
+outline	a4f08f44	8fc2a743	00d74342	08d74342	221f28b8
+line	a4f08f44	8fc2a743	00d74342	08d74342	8f2f38ff
+outline	00609544	6666ac43	40330142	4033f341	8f2f38ff
+line	00609544	6666ac43	40330142	4033f341	221f28ff
+picture	48219144	0080ab43	405cef41	00000842	ffffffff	illustrated/guard/lunge_south-east
+text	00109144	71bdc843	14	221f28ff	0	00000000	66 m
+text	00f09044	713dc843	14	8f2f38ff	0	00000000	66 m
+state	badges	13	do=RefCounted(EventDef)::id,0000000000208cc0,0000000000c07240,000000c0c0b29e40	touch=0
+outline	3e0a9f42	a6774243	0cd74342	08d74342	221f28b8
+line	3e0a9f42	a6774243	0cd74342	08d74342	e8b64aff
+outline	698e5942	97694743	536b0c42	4831eb41	e8b64aff
+line	698e5942	97694743	536b0c42	4831eb41	221f28ff
+picture	0000ae42	87f24943	00000842	00000842	ffffffff	events/explosion
+text	0000b142	b4368243	14	221f28ff	0	00000000	92 m
+text	0000af42	b4b68143	14	e8b64aff	0	00000000	92 m
+state	badges	14	do=RefCounted(EventDef)::id,0000000000408f40,0000000000409fc0,0000000000e0a540	touch=0
+outline	48e11944	3e0ab742	10d74342	0cd74342	221f28b8
+line	48e11944	3e0ab742	10d74342	0cd74342	8f2f38ff
+outline	33331c44	66668142	4033f341	34330142	8f2f38ff
+line	33331c44	66668142	4033f341	34330142	221f28ff
+picture	8f421c44	0000c642	205cef41	00000842	ffffffff	illustrated/guard/lunge_south
+text	00201b44	e17a1d43	14	221f28ff	0	00000000	131 m
+text	00e01a44	e17a1c43	14	8f2f38ff	0	00000000	131 m
+state	badges	0 upright	do=RefCounted(EventDef)::id,0000000000c0a240,0000000000008940,0000000000e09540;RefCounted(EventDef)::id,0000000000208cc0,0000000000c07240,000000c0c0b29e40;RefCounted(EventDef)::id,0000000000408f40,0000000000409fc0,0000000000e0a540	touch=1
+outline	3e0a9f42	90c2a743	0cd74342	08d74342	221f28b8
+line	3e0a9f42	90c2a743	0cd74342	08d74342	8f2f38ff
+outline	cccc5242	6766ac43	34330142	4033f341	8f2f38ff
+line	cccc5242	6766ac43	34330142	4033f341	221f28ff
+picture	0000ae42	c216af43	00000842	d0279d41	ffffffff	illustrated/event-vehicles/backing_truck_east
+text	0000a942	72bdc843	14	221f28ff	0	00000000	131 m
+text	0000a742	723dc843	14	8f2f38ff	0	00000000	131 m
+outline	c1ee0b44	48e10844	10d74342	10d74342	221f28b8
+line	c1ee0b44	48e10844	10d74342	10d74342	8f2f38ff
+outline	3d2b0d44	64a01244	4031eb41	506b0c42	8f2f38ff
+line	3d2b0d44	64a01244	4031eb41	506b0c42	221f28ff
+picture	48010e44	00c00a44	20860142	00000842	ffffffff	events/cyclist
+text	792d0e44	b85e1944	14	221f28ff	0	00000000	92 m
+text	79ed0d44	b81e1944	14	8f2f38ff	0	00000000	92 m
+outline	48e11944	3e0ab742	10d74342	0cd74342	221f28b8
+line	48e11944	3e0ab742	10d74342	0cd74342	e8b64aff
+outline	33331c44	66668142	4033f341	34330142	e8b64aff
+line	33331c44	66668142	4033f341	34330142	221f28ff
+picture	00c01b44	68a3d642	00000842	c4e48a41	ffffffff	illustrated/event-vehicles/fire_truck_east
+picture	00c01b44	68a3d642	00000842	c4e48a41	ffffffff	illustrated/event-vehicles/fire_truck_east_wheels
+text	00201c44	e17a1d43	14	221f28ff	0	00000000	66 m
+text	00e01b44	e17a1c43	14	e8b64aff	0	00000000	66 m
+state	badges	3 upright	do=RefCounted(EventDef)::id,0000000000209c40,0000000000b09d40,000000a096409540	touch=1
+outline	48c16d44	3c0ab742	10d74342	08d74342	221f28b8
+line	48c16d44	3c0ab742	10d74342	08d74342	8f2f38ff
+outline	407b7544	4fa7ab42	e03f0c42	6c53fa41	8f2f38ff
+line	407b7544	4fa7ab42	e03f0c42	6c53fa41	221f28ff
+picture	00a06f44	feffd642	00000842	00008841	ffffffff	illustrated/charging-dog/badge
+text	00007044	e07a1d43	14	221f28ff	0	00000000	64 m
+text	00c06f44	e07a1c43	14	8f2f38ff	0	00000000	64 m
+state	badges	6 upright	do=RefCounted(EventDef)::id,0000000000c0a240,0000000000008940,0000000000e09540	touch=1
+outline	48e11944	3e0ab742	10d74342	0cd74342	221f28b8
+line	48e11944	3e0ab742	10d74342	0cd74342	8f2f38ff
+outline	33331c44	66668142	4033f341	34330142	8f2f38ff
+line	33331c44	66668142	4033f341	34330142	221f28ff
+picture	0a171c44	0000c642	803dfa41	00000842	ffffffff	illustrated/robber/lunge_south-east
+text	00201c44	e17a1d43	14	221f28ff	0	00000000	66 m
+text	00e01b44	e17a1c43	14	8f2f38ff	0	00000000	66 m
+state	badges	9 upright	do=RefCounted(EventDef)::id,0000000000209c40,0000000000b09d40,000000a096409540	touch=1
+outline	48c16d44	3c0ab742	10d74342	08d74342	221f28b8
+line	48c16d44	3c0ab742	10d74342	08d74342	8f2f38ff
+outline	407b7544	4fa7ab42	e03f0c42	6c53fa41	8f2f38ff
+line	407b7544	4fa7ab42	e03f0c42	6c53fa41	221f28ff
+picture	0af76f44	feffc542	803dfa41	00000842	ffffffff	illustrated/robber/lunge_east
+text	00007044	e07a1d43	14	221f28ff	0	00000000	64 m
+text	00c06f44	e07a1c43	14	8f2f38ff	0	00000000	64 m
+state	badges	12 upright	do=RefCounted(EventDef)::id,0000000000c0a240,0000000000008940,0000000000e09540	touch=1
+outline	48e11944	3e0ab742	10d74342	0cd74342	221f28b8
+line	48e11944	3e0ab742	10d74342	0cd74342	8f2f38ff
+outline	33331c44	66668142	4033f341	34330142	8f2f38ff
+line	33331c44	66668142	4033f341	34330142	221f28ff
+picture	8f421c44	0000c642	205cef41	00000842	ffffffff	illustrated/guard/lunge_south-east
+text	00201c44	e17a1d43	14	221f28ff	0	00000000	66 m
+text	00e01b44	e17a1c43	14	8f2f38ff	0	00000000	66 m
+state	save	0	do=begin,1	touch=0
+picture	00009744	00002244	00004042	00004042	ffffffe6	ui/save
+state	save	1	do=begin,1;settle,1,0	touch=0
+picture	00009744	00002244	00004042	00004042	ffffffe6	ui/save_unavailable
+state	save	2	do=begin,1;settle,1,1;step,000000000000fc3f	touch=0
+picture	00009744	00002244	00004042	00004042	ffffff73	ui/save
+state	save	3	do=begin,1;settle,1,0;step,0000000000002540	touch=0
+picture	00009744	00002244	00004042	00004042	ffffff99	ui/save_unavailable
+state	save	0 upright	do=begin,1	touch=1
+picture	00009744	00002244	00004042	00004042	ffffffe6	ui/save
+state	save	1 upright	do=begin,1;settle,1,0	touch=1
+picture	00009744	00002244	00004042	00004042	ffffffe6	ui/save_unavailable
+state	save	2 upright	do=begin,1;settle,1,1;step,000000000000fc3f	touch=1
+picture	00009744	00002244	00004042	00004042	ffffff73	ui/save
+state	save	3 upright	do=begin,1;settle,1,0;step,0000000000002540	touch=1
+picture	00009744	00002244	00004042	00004042	ffffff99	ui/save_unavailable
