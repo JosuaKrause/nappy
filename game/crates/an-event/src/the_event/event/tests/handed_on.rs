@@ -4,7 +4,10 @@
 //! another's value shows nowhere else: nothing in the core reads what it hands on.
 
 use super::*;
-use ports::{AbilityAsk, EventIs};
+use base::Rect;
+use facts::BodyStance;
+use ports::{AbilityAsk, EventIs, EventSeen, FrontNow, FrontParts};
+use rows::event_def::Look;
 use rows::{HoldSpec, HuntSpec, LethalSpec, NoticeSpec, PursuitSpec, RouteSpec, VehicleSpec};
 
 fn says(ask: AbilityAsk) -> Box<dyn Ability> {
@@ -52,6 +55,7 @@ fn what_it_is_said_to_be_is_what_it_is_and_nothing_else() {
         }
         let (now, seen) = (event.now(), event.seen());
         assert_eq!(seen.phase, now.phase);
+        assert_eq!(seen.is, now.is);
         assert_eq!(
             [
                 seen.is_waiting,
@@ -340,6 +344,85 @@ fn a_look_is_told_of_the_power_the_arrow_and_how_loud_it_is() {
     assert!(event.seen().intensity == 0.0 && event.seen().is_silenced);
 }
 
+/// The front of a house whose door is `tiles` north of where an event is asked for, its wall `head` px high.
+fn front_to_the_north(tiles: f64, head: f64) -> (FrontNow, FrontParts) {
+    let front = FrontNow {
+        house: 1,
+        side: base::Cell::new(0, 1),
+        wall: Rect::default(),
+        door: here() + Vec2::new(0.0, -32.0 * tiles),
+        inward: Vec2::new(0.0, -1.0),
+        floors: 3,
+    };
+    let parts = FrontParts {
+        head,
+        ..FrontParts::default()
+    };
+    (front, parts)
+}
+
+#[test]
+fn a_street_fire_burns_on_the_front_a_tile_north_of_it_looked_for_once() {
+    let head = |event: &Event| event.seen().front.as_ref().map(|front| front.head);
+    let mut street = Street::new();
+    let fire = street.rows.by_id("burning_building").expect("a row");
+    for (tiles, found) in [(1.0, Some(-96.0)), (1.5, None)] {
+        street.fronts.fronts = vec![front_to_the_north(tiles, -96.0)];
+        let mut event = street.with(&fire, Vec::new());
+        street.step(&mut event, STEP);
+        assert_eq!(head(&event), found, "{tiles} tiles off");
+        // Whatever stands there later, it is not asked again.
+        street.fronts.fronts = vec![front_to_the_north(0.5, -64.0)];
+        street.step(&mut event, STEP);
+        assert_eq!(head(&event), found, "{tiles} tiles off, asked again");
+    }
+}
+
+#[test]
+fn neither_the_fire_on_the_stairs_nor_a_thing_that_is_no_fire_asks_for_a_front() {
+    let mut street = Street::new();
+    street.fronts.fronts = vec![front_to_the_north(1.0, -96.0)];
+    let stairs = Rc::clone(street.rows.building_fire());
+    for row in [stairs, row_of(|_| {})] {
+        let mut event = street.with(&row, Vec::new());
+        street.step(&mut event, STEP);
+        assert!(event.seen().front.is_none(), "{}", row.id());
+    }
+}
+
+#[test]
+fn a_look_is_told_how_a_body_stands_and_where_a_huts_door_is_wherever_it_is_put() {
+    let mut street = Street::new();
+    let row = row_of(|d| d.body = disc());
+    // Two tiles of sidewalks beside streets that run up, the houses west of the one and east of the other.
+    let beside = |street: &Street, inward: base::Cell| {
+        let world: &dyn facts::WorldMap = &street.ground;
+        let tiles = (0..60).flat_map(|x| (0..60).map(move |y| base::Cell::new(x, y)));
+        let mut found = tiles.filter(|&tile| world.sidewalk_inward(tile) == inward);
+        world.tile_to_world(found.next().expect("such a sidewalk"))
+    };
+    let (west, east) = (
+        beside(&street, base::Cell::new(-1, 0)),
+        beside(&street, base::Cell::new(1, 0)),
+    );
+    let mut event = street.spawned(&Spawn::at(&row, west, Vec2::new(0.0, 1.0)), Vec::new());
+    for (at, doorway) in [
+        (west, base::Cell::new(1, 0)),
+        (east, base::Cell::new(-1, 0)),
+    ] {
+        street.tell(&mut event, &EventWord::MoveTo(at));
+        let seen = event.seen();
+        assert_eq!(seen.doorway, doorway);
+        let stance = seen.stance.as_deref().expect("how it stands");
+        let world: &dyn facts::WorldMap = &street.ground;
+        let stands = BodyStance::of(world, &row, at, Vec2::new(0.0, 1.0));
+        assert_eq!(stance.row().id(), row.id());
+        assert_eq!(stance.center(), stands.center());
+        assert_eq!(stance.lies_vertically(), stands.lies_vertically());
+        assert_eq!(seen.footprint, stance.footprint());
+    }
+}
+
 #[test]
 fn only_a_chaser_who_waits_and_sees_her_looks_at_her() {
     let to_her = Vec2::new(130.0, 0.0);
@@ -537,4 +620,136 @@ fn a_mark_on_a_thing_that_comes_past_a_wall_goes_by_where_it_will_be() {
     street.step(&mut event, 2.1);
     assert!(event.gives_at(&street.ground, under, 0.0) > 0.0);
     assert_eq!(event.gives_at(&street.ground, under, 3.0), 0.0);
+}
+
+/// Shows a bird and somebody held, as a flock's and a grab's own abilities do.
+struct ShowsOthers;
+impl Ability for ShowsOthers {
+    fn kind(&self) -> AbilityKind {
+        AbilityKind::Grab
+    }
+    fn step(&mut self, _: &mut dyn EventCore, _: &mut AroundAnEvent<'_>, _: f64) {}
+    fn shows(&self, _: &mut EventNow, seen: &mut EventSeen) {
+        seen.holds = Some((Vec2::new(12.0, -3.0), base::Color::WHITE));
+        seen.flock = vec![ports::BirdSeen {
+            heading: Vec2::DOWN,
+            ..ports::BirdSeen::default()
+        }];
+    }
+}
+
+/// An event of the first row drawn with `look`, walked `by` in each step for `seconds`, and what its look is handed
+/// after the last step and after it was asked again in that step, as the manager asks: it is the same.
+fn carried_after(
+    street: &mut Street,
+    look: Look,
+    mut spawn_at: Vec2,
+    abilities: Vec<Box<dyn Ability>>,
+    seconds: f64,
+) -> (Event, ports::Carried) {
+    let row = street.row(|row| row.look().picture() == look);
+    let mut spawn = asked(&row);
+    std::mem::swap(&mut spawn.at, &mut spawn_at);
+    let mut event = street.spawned(&spawn, abilities);
+    street.step(&mut event, seconds);
+    let carried = event.seen().carried.clone();
+    event.mind_her(&street.her);
+    let _ = street.around(|around| event.meet_her(around));
+    street.tell(&mut event, &EventWord::RaiseTheGuardsHand(false));
+    assert_eq!(event.seen().carried, carried, "{look:?}: asked again");
+    (event, carried)
+}
+
+#[test]
+fn what_its_looks_go_on_by_is_handed_on_and_asking_again_in_a_step_takes_it_no_further() {
+    let mut street = Street::new();
+    let slanting = || vec![goes(Vec2::new(0.4, 0.3))];
+
+    let (event, walker) = carried_after(&mut street, Look::DogWalker, here(), slanting(), 1.0);
+    // The stride goes on once for the ground of each step, however often the step is told of.
+    let travelled = event.seen().travelled;
+    assert!(travelled > 29.0);
+    let turns = (travelled * 0.09).rem_euclid(std::f64::consts::TAU);
+    assert!(
+        (walker.gait_phase - turns).abs() < 1e-9,
+        "{} {turns}",
+        walker.gait_phase
+    );
+    assert!(walker.ground > 0.0 && walker.dog_ground > 0.0);
+    assert!(walker.dog_at != Vec2::ZERO && walker.dog_way != 0);
+    assert!(walker.dog_at_before != Vec2::ZERO && walker.dog_covered_last_step > 0.0);
+    // By the place one is put down one shifts about unlike the next.
+    let other = carried_after(
+        &mut street,
+        Look::DogWalker,
+        here() + Vec2::new(64.0, 0.0),
+        slanting(),
+        STEP,
+    )
+    .1;
+    assert!(walker.idle_offset != other.idle_offset);
+    assert!((0.0..1.0).contains(&walker.idle_offset));
+
+    let row = street.row(|row| row.look().picture() == Look::Yeller);
+    let mut event = street.with(&row, slanting());
+    let mut ranted = false;
+    for _ in 0..1800 {
+        street.step(&mut event, STEP);
+        let carried = &event.seen().carried;
+        ranted |= carried.is_ranting && carried.rant_ground > 0.0;
+    }
+    assert!(ranted);
+
+    let (event, dog) = carried_after(&mut street, Look::ChargingDog, here(), slanting(), 1.0);
+    assert!(dog.charge_pose.is_some() && dog.charge_into > 0.0);
+    assert_eq!(dog.charge_way, event.seen().way);
+    assert!(dog.charge_way != 0);
+
+    let shows: Vec<Box<dyn Ability>> = vec![Box::new(ShowsOthers)];
+    let held = carried_after(&mut street, Look::Robber, here(), shows, STEP).1;
+    assert_eq!(held.held_at, Vec2::new(12.0, -3.0));
+    assert_eq!(held.bird_ways, [2]);
+}
+
+/// It runs on as it leaves, as what leaves does.
+struct RunsOff;
+impl Ability for RunsOff {
+    fn kind(&self) -> AbilityKind {
+        AbilityKind::Departure
+    }
+    fn step(&mut self, _: &mut dyn EventCore, _: &mut AroundAnEvent<'_>, _: f64) {}
+    fn step_leaving(&mut self, core: &mut dyn EventCore, around: &mut AroundAnEvent<'_>, _: f64) {
+        core.step_by(Vec2::new(3.0, 0.0), around);
+    }
+    fn leaves_at(&self, _: &dyn EventState) -> Option<f64> {
+        Some(180.0)
+    }
+}
+
+#[test]
+fn a_dog_that_leaves_and_stares_at_her_is_handed_on_as_standing_to() {
+    let pose = |stares: bool| {
+        let mut street = Street::new();
+        let row = street.row(|row| row.look().picture() == Look::ChargingDog);
+        let mut abilities: Vec<Box<dyn Ability>> = vec![Box::new(RunsOff)];
+        let asked = stares.then_some(AbilityAsk::IsFacingHer);
+        abilities.push(Box::new(Answers {
+            says: asked.into_iter().collect(),
+            ..Answers::default()
+        }));
+        let mut event = street.with(&row, abilities);
+        street.step(&mut event, 0.5);
+        street.tell(&mut event, &EventWord::Retire);
+        street.step(&mut event, 0.5);
+        assert_eq!(event.seen().phase, EventPhase::Leaving);
+        event.seen().carried.charge_pose.expect("a pose")
+    };
+    assert!(matches!(
+        pose(true),
+        ports::FigurePose::Alert | ports::FigurePose::AlertBarking
+    ));
+    assert!(!matches!(
+        pose(false),
+        ports::FigurePose::Alert | ports::FigurePose::AlertBarking
+    ));
 }

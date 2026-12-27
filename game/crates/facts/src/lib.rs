@@ -54,6 +54,7 @@ pub mod map {
     pub mod park_furniture;
     pub mod park_layout;
     pub mod route_cells;
+    pub mod station_way;
     pub mod street_network;
     pub mod tiles;
     pub mod today;
@@ -116,7 +117,7 @@ pub use map::walk_repair;
 pub use map::{
     blocks::*, city_draft::*, city_map::*, crowd_lanes::*, fixtures::*, held_streets::*,
     marks_and_lights::*, mover::*, park_furniture::*, park_layout::*, route_cells::*,
-    street_network::*, tiles::*, today::*, tutorial_ground::*, world_map::*,
+    station_way::*, street_network::*, tiles::*, today::*, tutorial_ground::*, world_map::*,
 };
 pub use moves::{all_moves::*, proposed_moves::*, roads_shared::*, separation::*};
 pub use plan::{

@@ -206,12 +206,11 @@ fn he_follows_the_way_out_place_by_place_facing_along_it() {
     let mut street = Street::new();
     let mut guard = sent(&mut street);
     let post = guard.seen().expect("he walks").place;
-    assert_eq!(
-        led(&mut street, &mut guard, &BENT, 0.25).heading,
-        Vec2::LEFT
-    );
+    let off = led(&mut street, &mut guard, &BENT, 0.25);
+    // Left is the fifth way of eight and up the screen the seventh: he is drawn the way he has turned.
+    assert_eq!((off.heading, off.way), (Vec2::LEFT, 4));
     let on = led(&mut street, &mut guard, &BENT, 0.75);
-    assert_eq!(on.heading, Vec2::UP);
+    assert_eq!((on.heading, on.way), (Vec2::UP, 6));
     assert!(
         on.place.distance_to(post + Vec2::new(-60.0, -60.0)) < 3.0,
         "{:?}",
@@ -264,4 +263,21 @@ fn he_faces_away_from_her_in_the_frame_he_is_sent_off() {
     guard.send_off(Some(-1), here(), false, Some(her));
     let seen = guard.seen().expect("he walks");
     assert!(seen.heading.dot(her.direction_to(seen.place)) > 0.999);
+}
+
+#[test]
+fn he_is_drawn_from_where_he_was_a_step_ago_in_the_way_he_goes() {
+    let mut street = Street::new();
+    street.put_her(down(200.0));
+    let mut guard = FarGuard::default();
+    guard.send_off(Some(-1), here(), false, Some(street.her.place));
+    let first = guard.seen().expect("he walks");
+    assert_eq!(first.place_before, first.place);
+    walks(&mut street, &mut guard, CellRect::default(), 0.5);
+    let was = guard.seen().expect("he walks").place;
+    walks(&mut street, &mut guard, CellRect::default(), 1.5 * STEP);
+    let seen = guard.seen().expect("he walks");
+    assert!(seen.place_before == was && seen.place != was);
+    // Up the screen is the seventh way of eight.
+    assert_eq!((first.way, seen.way), (6, 6));
 }
