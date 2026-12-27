@@ -1,8 +1,10 @@
 use super::*;
 use crate::Event;
+use crate::that_drive_or_leave::make_one_that_drives_or_leaves;
 use crate::that_drive_or_leave::testing::{STEP, Town, With, walker};
 use ports::{EventWord, LiveEvent};
 use rows::RouteSpec;
+use std::rc::Rc;
 
 /// Something that stands, 100 px to the left of her, and is over.
 fn over(town: &mut Town, says: Vec<AbilityAsk>) -> (Event, Vec2) {
@@ -145,6 +147,8 @@ fn it_goes_on_by_legs_two_a_step_at_the_most_and_faces_along_the_last() {
     assert_eq!((event.now().place, event.now().facing), (end, Vec2::DOWN));
     let asked = town.says.asked_for_legs.take();
     assert_eq!((asked[0].at, asked[0].rule), (at, GoesOnBy::AnyWay));
+    let her = town.street.her.place;
+    assert_eq!((asked[0].heading, asked[0].her), (-Vec2::RIGHT, her));
     let took = run_until_gone(&mut town, &mut event);
     assert!(took > LEAVING_GIVES_UP, "{took}");
     // Where no leg goes on it plans a way of its own, and asks for none while it has that.
@@ -183,4 +187,104 @@ fn a_departure_is_saved_whole() {
         )
     };
     assert_eq!(all(&again), all(&was));
+}
+
+#[test]
+fn told_to_face_her_it_turns_to_her_and_says_so_until_it_has_stood_its_time() {
+    let row = walker(|_| {});
+    let at = Vec2::new(500.0, 500.0);
+    let her = HerNow::standing(at + Vec2::new(0.0, 80.0), Vec2::RIGHT);
+    let mut town = Town::new();
+    let mut core = ports::FakeCore::of(&row, at);
+    core.heading = Vec2::RIGHT;
+    let mut leaving = Departure::default();
+    assert!(!leaving.says(AbilityAsk::IsFacingHer));
+    town.street.around(|around| {
+        let on = &mut around.on;
+        assert!(leaving.begin(&Begin::FacingHerFirst(1.0), &mut core, Some(&her), on));
+    });
+    assert_eq!(core.heading, Vec2::DOWN);
+    assert!(leaving.says(AbilityAsk::IsFacingHer));
+    assert!(!leaving.says(AbilityAsk::RunsItsRoute));
+    town.street.around(|around| {
+        leaving.step_leaving(&mut core, around, 2.0);
+    });
+    assert!(!leaving.says(AbilityAsk::IsFacingHer));
+}
+
+#[test]
+fn a_completed_task_turns_it_from_her_and_one_no_longer_leaving_starts_over() {
+    let row = walker(|_| {});
+    let at = Vec2::new(500.0, 500.0);
+    let her = HerNow::standing(at + Vec2::new(80.0, 0.0), Vec2::RIGHT);
+    let mut town = Town::new();
+    let mut core = ports::FakeCore::of(&row, at);
+    let mut leaving = Departure::default();
+    town.street.around(|around| {
+        let on = &mut around.on;
+        assert!(leaving.begin(&Begin::LeavingACompletedTask, &mut core, Some(&her), on));
+        assert_eq!(core.heading, -Vec2::RIGHT);
+        assert!(leaving.save(&core).is_some());
+        assert!(leaving.begin(&Begin::NoLongerLeaving, &mut core, Some(&her), on));
+    });
+    assert_eq!(leaving.save(&core), None);
+}
+
+/// A barrier a guard has walked out of: the ground under its band, and whether the far guard was told to go.
+struct Band(Vec<Cell>, Rc<std::cell::Cell<bool>>);
+
+impl Ability for Band {
+    fn kind(&self) -> AbilityKind {
+        AbilityKind::BarrierPost
+    }
+    fn step(&mut self, _: &mut dyn EventCore, _: &mut AroundAnEvent<'_>, _: f64) {}
+    fn says(&self, ask: AbilityAsk) -> bool {
+        ask == AbilityAsk::HasLeftItsBody
+    }
+    fn tiles_under_the_band(&self) -> Vec<Cell> {
+        self.0.clone()
+    }
+    fn begin(
+        &mut self,
+        what: &Begin,
+        _: &mut dyn EventCore,
+        _: Option<&HerNow>,
+        _: &mut GroundAndPlans<'_>,
+    ) -> bool {
+        let far_goes = matches!(what, Begin::TheFarGuardGoes);
+        self.1.set(self.1.get() || far_goes);
+        far_goes
+    }
+}
+
+#[test]
+fn a_guard_who_leaves_his_barrier_takes_the_far_one_along_and_keeps_off_the_band() {
+    let mut town = Town::new();
+    let at = town.past(1, 60.0);
+    town.put_her(at + Vec2::new(100.0, 0.0));
+    let tile = town.street.ground.world_to_tile(at);
+    // The band lies on the side away from her.
+    let band = vec![tile + Cell::new(-2, -1), tile + Cell::new(-2, 1)];
+    let told = Rc::new(std::cell::Cell::new(false));
+    // One that has left its barrier goes at the pace it chases at.
+    let row = walker(|d| {
+        d.route = RouteSpec::none();
+        d.pursuit = Some(rows::PursuitSpec::at(70.0));
+    });
+    let departs = make_one_that_drives_or_leaves(AbilityKind::Departure, &row).expect("one of its");
+    let abilities: Vec<Box<dyn Ability>> =
+        vec![departs, Box::new(Band(band.clone(), Rc::clone(&told)))];
+    let mut spawn = crate::the_event::testing::asked(&row);
+    spawn.at = at;
+    let mut event = town.street.spawned(&spawn, abilities);
+    town.street.ways.out = Some(Vec::new());
+    town.street.tell(&mut event, &EventWord::Retire);
+    town.steps(&mut event, 1);
+    assert!(told.get());
+    let keeps_off = around_the_tiles(&band);
+    for _ in 0..200 {
+        town.steps(&mut event, 1);
+        let on = town.street.ground.world_to_tile(event.now().place);
+        assert!(!holds_tile(keeps_off, on));
+    }
 }

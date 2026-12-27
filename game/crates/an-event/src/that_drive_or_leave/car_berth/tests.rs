@@ -1,4 +1,5 @@
 use super::*;
+use base::VehicleFootprint;
 
 #[test]
 fn it_comes_to_another_pace_as_the_crowds_cars_do() {
@@ -57,4 +58,18 @@ fn it_keeps_toward_the_middle_of_the_road_and_on_that_side_when_it_turns_round()
     let mut turned = over(Vec2::RIGHT, false);
     turned.faces(-Vec2::RIGHT);
     assert_eq!(turned.beside(), toward * 6.0);
+}
+
+#[test]
+fn the_way_it_lays_is_as_far_over_as_it_is() {
+    let mut berth = CarBerth::default();
+    berth.keep(6.0);
+    berth.faces(Vec2::RIGHT);
+    berth.drives(2000.0);
+    let mut way = DrivenWay::new(&VehicleFootprint::of("police_car"));
+    let from = Vec2::new(100.0, 100.0);
+    berth.lay(&mut way, from, Vec2::RIGHT, 50.0);
+    let first = way.pieces().first().expect("a piece").place(0.0);
+    assert!((first - from - berth.beside()).length() < 0.01);
+    assert!(berth.beside() != Vec2::ZERO);
 }

@@ -1,9 +1,11 @@
 use super::*;
-use crate::that_drive_or_leave::testing::{Town, With, car, walker};
+use crate::that_drive_or_leave::testing::{Town, With, car, vehicle, walker};
 use base::Cell;
 use ports::{EventWord, LiveEvent};
+use rows::EventDef;
 use rows::RouteSpec;
 use rows::route_spec::Kind;
+use std::rc::Rc;
 
 #[test]
 fn it_walks_its_route_round_a_corner_and_leaves_at_its_end() {
@@ -174,4 +176,107 @@ fn it_goes_in_at_its_door_and_is_given_another_way_no_more_than_so_often() {
     assert_eq!(event.now().place.x(), at.x());
     town.steps(&mut event, 60);
     assert_eq!(event.now().phase, EventPhase::Gone);
+}
+
+#[test]
+fn each_sort_of_row_walks_its_route_only_while_nothing_of_it_holds_it() {
+    let walks = |row: &Rc<EventDef>, set: &dyn Fn(&mut ports::FakeCore)| {
+        let mut core = ports::FakeCore::of(row, Vec2::ZERO);
+        core.walks = vec![Vec2::ZERO, Vec2::new(90.0, 0.0)];
+        set(&mut core);
+        goes(&core)
+    };
+    let waits: &dyn Fn(&mut ports::FakeCore) = &|core| core.is_waiting = true;
+    let warns: &dyn Fn(&mut ports::FakeCore) = &|core| core.is_telegraphing = true;
+    let parked: &dyn Fn(&mut ports::FakeCore) = &|core| core.has_parked = true;
+    let free: &dyn Fn(&mut ports::FakeCore) = &|_| {};
+    let still = |d: &mut rows::EventDraft| {
+        d.warning = rows::WarningSpec::lasting(2.0).holding_still();
+    };
+    let plain = walker(still);
+    assert!(walks(&plain, free));
+    assert!(!walks(&plain, warns));
+    assert!(!walks(&plain, parked));
+    assert!(!walks(&plain, &|core| core.walks.truncate(1)));
+    let chaser = walker(|d| d.pursuit = Some(rows::PursuitSpec::at(70.0)));
+    assert!(walks(&chaser, waits), "it walks while it waits");
+    assert!(!walks(&chaser, free));
+    let looks = car(|d| d.hunting = Some(rows::HuntSpec::letting_out(1)));
+    assert!(walks(&looks, free));
+    assert!(!walks(&looks, &|core| core.says = vec![AbilityAsk::StandsForHer]));
+    let by_a_place = walker(|d| {
+        still(d);
+        d.set_off_within = 100.0;
+    });
+    assert!(walks(&by_a_place, warns));
+    let waiting = walker(|d| {
+        still(d);
+        d.notice = Some(rows::NoticeSpec::at(120.0));
+    });
+    assert!(walks(&waiting, free));
+    assert!(!walks(&waiting, waits));
+    assert!(!walks(&waiting, warns));
+}
+
+#[test]
+fn a_walk_given_it_is_walked_from_its_start() {
+    let row = walker(|_| {});
+    let mut core = ports::FakeCore::of(&row, Vec2::ZERO);
+    core.travelled = 40.0;
+    let points = vec![Vec2::ZERO, Vec2::new(0.0, 90.0)];
+    assert!(RouteWalk::default().hears(&Begin::ItsWalk(points.clone()), &mut core));
+    assert_eq!((core.walks, core.travelled), (points, 0.0));
+    let mut core = ports::FakeCore::of(&row, Vec2::ZERO);
+    assert!(!RouteWalk::default().hears(&Begin::LettingGo, &mut core));
+}
+
+#[test]
+fn a_further_leg_is_asked_from_its_route_by_the_rule_told_with_where_she_is() {
+    let mut town = Town::new();
+    let (from, end) = (town.past(1, 20.0), town.past(1, 80.0));
+    let her = end + Vec2::new(100.0, 40.0);
+    town.put_her(her);
+    town.says.berth.set(5.0);
+    let row = vehicle("police_car", |_| {});
+    let mut event = town.event(&row, &[from, end]);
+    town.street
+        .tell(&mut event, &EventWord::GoOnBy(GoesOnBy::TheDaysRule));
+    town.steps(&mut event, 90);
+    let asked = town.says.asked_for_legs.take().remove(0);
+    assert!(event.now().place.y() < end.y() - 1.0, "it keeps over");
+    assert_eq!((asked.at, asked.her), (end, her));
+    assert_eq!(asked.rule, GoesOnBy::TheDaysRule);
+}
+
+#[test]
+fn one_that_paces_asks_for_no_further_leg() {
+    let mut town = Town::new();
+    let route = RouteSpec::at(60.0, Kind::AlongStreet).pacing();
+    let row = walker(|d| d.route = route);
+    let from = town.past(1, 20.0);
+    town.put_her(from + Vec2::new(0.0, 60.0));
+    let mut event = town.event(&row, &[from, from + Vec2::new(60.0, 0.0)]);
+    town.street
+        .tell(&mut event, &EventWord::GoOnBy(GoesOnBy::AnyWay));
+    town.steps(&mut event, 240);
+    assert!(town.says.asked_for_legs.take().is_empty());
+    assert_eq!(event.now().phase, EventPhase::Running);
+}
+
+#[test]
+fn it_is_given_a_way_again_no_more_than_so_often() {
+    let mut town = Town::new();
+    let row = walker(|_| {});
+    let at = town.past(1, 20.0);
+    let mut walk = RouteWalk::default();
+    let mut core = ports::FakeCore::of(&row, at);
+    town.street.around(|around| {
+        walk.way_in = Some(StationWay::lay(&around.on, mover_for(&row)));
+        walk.reroutes = REROUTES;
+        assert!(!walk.is_given_a_way_again(&mut core, &around.on));
+        assert_eq!(walk.reroutes, REROUTES);
+        walk.reroutes = REROUTES - 1;
+        walk.is_given_a_way_again(&mut core, &around.on);
+        assert_eq!(walk.reroutes, REROUTES);
+    });
 }

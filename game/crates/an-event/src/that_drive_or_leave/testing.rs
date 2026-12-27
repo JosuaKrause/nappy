@@ -28,16 +28,20 @@ pub(super) struct Says {
     /// The length of every way asked about, and whether it was asked whether it may set off.
     pub(super) ways: RefCell<Vec<(f64, bool)>>,
     pub(super) asked_for_legs: RefCell<Vec<LegAsk>>,
+    /// Every berth asked for, and how each way asked about was to be braked for.
+    pub(super) berths: RefCell<Vec<BerthAsk>>,
+    pub(super) brakes: RefCell<Vec<Brakes>>,
 }
 
 impl PastHer for Says {
     fn of(
         &self,
         way: &DrivenWay,
-        _: Brakes,
+        brakes: Brakes,
         _: &HerOnTheStreet,
         _: &[HerCrossing],
     ) -> PastHerAnswer {
+        self.brakes.borrow_mut().push(brakes);
         self.ways.borrow_mut().push((way.length(), false));
         PastHerAnswer {
             may_set_off: true,
@@ -48,7 +52,8 @@ impl PastHer for Says {
         self.ways.borrow_mut().push((way.length(), true));
         self.past_her.get().may_set_off
     }
-    fn berth_beside(&self, _: &BerthAsk) -> f64 {
+    fn berth_beside(&self, asked: &BerthAsk) -> f64 {
+        self.berths.borrow_mut().push(asked.clone());
         self.berth.get()
     }
 }
@@ -130,6 +135,8 @@ impl Town {
             legs: RefCell::default(),
             ways: RefCell::default(),
             asked_for_legs: RefCell::default(),
+            berths: RefCell::default(),
+            brakes: RefCell::default(),
         });
         street.looks = Some(Rc::clone(&says) as Rc<dyn PastHer>);
         street.lays = Some(Rc::clone(&says) as Rc<dyn LaysLegs>);

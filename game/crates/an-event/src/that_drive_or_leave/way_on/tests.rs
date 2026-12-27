@@ -3,10 +3,11 @@ use crate::that_drive_or_leave::testing::{Town, car, vehicle, walker};
 use ports::{Answers, FakeMayGoOn, FakeWays, GoesOnBy, LaneKey};
 
 /// Every turn begins where the box does and ends on the line of the lane it goes into, half a box past its middle.
-struct Corners(Rc<base::StreetLattice>);
+struct Corners(Rc<base::StreetLattice>, std::cell::RefCell<Vec<TurnAsk>>);
 
 impl Turns for Corners {
     fn turn_into_an_arm(&self, asked: &TurnAsk) -> Option<TurnNow> {
+        self.1.borrow_mut().push(*asked);
         let (up, across) = (self.0.streets(true), self.0.streets(false));
         let middle = Vec2::new(
             up.middle_px(asked.junction.x.into()),
@@ -81,7 +82,7 @@ impl Lays {
             today: &self.town.street.ground.today,
         };
         let roads = ThroughRoads::over(now, Mover::vehicle(0.0));
-        let turns = Rc::new(Corners(Rc::clone(&self.town.lattice)));
+        let turns = Rc::new(Corners(Rc::clone(&self.town.lattice), Default::default()));
         WayOn::new(roads, Rc::new(FakeWays::default()), turns)
     }
     fn leg(&self, row: &Rc<EventDef>, at: Vec2, heading: Vec2, her: Vec2) -> Vec<Vec2> {
@@ -259,4 +260,154 @@ fn it_keeps_to_the_carriageway_and_somebody_on_foot_to_the_street() {
         let leg = lays.leg(&walker(|_| {}), on(60.0), Vec2::RIGHT, nowhere());
         assert_eq!(!leg.is_empty(), goes, "{tiles}");
     }
+}
+
+#[test]
+fn where_the_street_on_and_the_turn_away_from_her_are_shut_it_takes_the_other() {
+    let lane = Town::new().lane();
+    let behind = Town::new().past(2, 150.0);
+    let up = Town::new().lattice.streets(true).clone();
+    let across = Town::new().lattice.streets(false).clone();
+    // Shut straight on, and below the box the street that turns down, which leads away from her above.
+    let below = Vec2::new(
+        CrowdLanes::lane_center(&up, 2, CrowdLanes::road_lane(&up, 1.0)),
+        across.end_px(1) + 80.0,
+    );
+    let lays = Lays::in_a(Town::with(|draft| {
+        for off in [-2.0, -1.0, 0.0, 1.0, 2.0] {
+            shut(draft, behind + Vec2::new(0.0, off * 32.0));
+            shut(draft, below + Vec2::new(off * 32.0, 0.0));
+        }
+    }));
+    let at = lays.town.past(1, 60.0);
+    let her = at + Vec2::new(300.0, -300.0);
+    let leg = lays.leg(&of_the_road(), at, Vec2::RIGHT, her);
+    assert_eq!(leg.last().map(|end| end.y()), Some(across.start_px(1)));
+    assert_eq!(leg[1], Vec2::new(up.start_px(2), lane));
+}
+
+#[test]
+fn a_turn_is_asked_of_the_vehicle_where_it_stands_and_the_way_it_faces() {
+    let lays = Lays::in_a(Town::new());
+    let at = lays.town.past(1, 60.0);
+    let row = vehicle("fire_truck", |d| d.placement = vec![base::TileType::Road]);
+    let ask = lays.ask(&row, at, Vec2::RIGHT, nowhere());
+    let turns = Rc::new(Corners(Rc::clone(&lays.town.lattice), Default::default()));
+    let now = facts::CityNow {
+        map: &lays.town.street.ground.map,
+        today: &lays.town.street.ground.today,
+    };
+    let roads = ThroughRoads::over(now, Mover::vehicle(0.0));
+    let shared: Rc<dyn Turns> = Rc::clone(&turns) as Rc<dyn Turns>;
+    let legs = WayOn::new(roads, Rc::new(FakeWays::default()), shared);
+    legs.leg_out_by(lays.stands(), &lays.may, &ask, Vec2::DOWN);
+    let asked = turns.1.borrow()[0];
+    assert_eq!(asked.vehicle, row.turns_on());
+    assert_eq!((asked.at, asked.heading), (at, Vec2::RIGHT));
+    assert_eq!((asked.junction, asked.out), (Cell::new(2, 1), Cell::DOWN));
+}
+
+#[test]
+fn a_car_drives_over_no_precincts_paving() {
+    for runs_up in [false, true] {
+        let lays = Lays::in_a(Town::with(|draft| {
+            draft.add_precinct(facts::PrecinctSpan {
+                runs_up,
+                corridor: if runs_up { 2 } else { 1 },
+                from_block: 0,
+                to_block: 3,
+            });
+        }));
+        let at = lays.town.past(1, 60.0);
+        let up = lays.town.lattice.streets(true);
+        let end = if runs_up {
+            Vec2::new(up.end_px(2), at.y())
+        } else {
+            at + Vec2::new(100.0, 0.0)
+        };
+        let row = of_the_road();
+        let driven = lays.legs().driven(lays.stands(), &row, &[at, end]);
+        assert!(driven.is_empty(), "up {runs_up}: {driven:?}");
+    }
+}
+
+/// The hole in its lane and the other lane's line beside it.
+fn hole_and_other() -> (Vec2, f64) {
+    let town = Town::new();
+    let street = town.lattice.streets(false);
+    let other = CrowdLanes::lane_center(street, 1, CrowdLanes::road_lane(street, -1.0));
+    (town.past(1, 170.0), other)
+}
+
+#[test]
+fn it_swerves_only_where_the_other_lane_is_free_where_it_crosses_into_it_too() {
+    let (hole, other) = hole_and_other();
+    let lays = Lays::in_a(Town::with(|draft| {
+        shut(draft, hole);
+        shut(draft, Vec2::new(hole.x() - SWERVE, other));
+    }));
+    let at = lays.town.past(1, 60.0);
+    let end = Vec2::new(hole.x() + 140.0, at.y());
+    let row = of_the_road();
+    assert!(
+        lays.legs()
+            .driven(lays.stands(), &row, &[at, end])
+            .is_empty()
+    );
+}
+
+#[test]
+fn a_lane_a_body_shuts_is_a_hole_and_is_no_way_round_one() {
+    let (hole, other) = hole_and_other();
+    let at = Town::new().past(1, 60.0);
+    let end = Vec2::new(hole.x() + 140.0, at.y());
+    let row = of_the_road();
+    let shuts = |places: &[Vec2]| {
+        let mut lays = Lays::in_a(Town::with(|_| {}));
+        for (index, &place) in places.iter().enumerate() {
+            let tile = lays.town.street.ground.world_to_tile(place);
+            let lanes = base::ShutLanes::under(&lays.town.lattice, &[tile]);
+            (lays.town.street.ground.today).obstruct_body(
+                facts::BodyOwner::Garbage(index as u32),
+                // Its body itself stands far off: only the lane it names is shut here.
+                &[base::Cell::new(0, 0)],
+                &lanes,
+            );
+        }
+        lays.legs().driven(lays.stands(), &row, &[at, end])
+    };
+    assert_eq!(shuts(&[hole]).len(), 6, "round the lane the body shuts");
+    let beside = Vec2::new(hole.x() - SWERVE, other);
+    assert!(shuts(&[hole, beside]).is_empty());
+}
+
+#[test]
+fn a_body_or_paving_beside_where_it_crosses_over_keeps_it_from_swerving() {
+    let (hole, other) = hole_and_other();
+    let beside = Vec2::new(hole.x() - SWERVE, other);
+    let at = Town::new().past(1, 60.0);
+    let end = Vec2::new(hole.x() + 140.0, at.y());
+    let row = of_the_road();
+    let mut lays = Lays::in_a(Town::with(|draft| shut(draft, hole)));
+    assert_eq!(lays.legs().driven(lays.stands(), &row, &[at, end]).len(), 6);
+    // A body stands there and names no lane.
+    let tile = lays.town.street.ground.world_to_tile(beside);
+    let none = base::ShutLanes::new(&lays.town.lattice);
+    (lays.town.street.ground.today).obstruct_body(facts::BodyOwner::Garbage(1), &[tile], &none);
+    assert!(
+        lays.legs()
+            .driven(lays.stands(), &row, &[at, end])
+            .is_empty()
+    );
+    let paved = Lays::in_a(Town::with(|draft| {
+        shut(draft, hole);
+        let tile = draft.so_far().map.grid().tile_at(beside);
+        draft.set_tile(tile, base::TileType::Sidewalk);
+    }));
+    assert!(
+        paved
+            .legs()
+            .driven(paved.stands(), &row, &[at, end])
+            .is_empty()
+    );
 }
