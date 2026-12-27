@@ -310,6 +310,34 @@ impl Events {
         &self.plans
     }
 
+    /// As whoever lays a plan while she walks does it.
+    #[cfg(test)]
+    pub(crate) fn lay(&mut self, plan: facts::EventPlan, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |_, _, around| {
+            around.on().lay(plan);
+        });
+    }
+
+    /// What the walk's judge offers of `row` on `tile`, in the place of the day that holds it.
+    #[cfg(test)]
+    pub(crate) fn offered_on(
+        &mut self,
+        city: CityNow<'_>,
+        row: &Rc<rows::EventDef>,
+        tile: Cell,
+    ) -> Option<facts::EventPlan> {
+        let id = self.book.holding(tile, city.tile_at(tile))?;
+        let location = self.book.get(id)?.clone();
+        self.judge.prepare();
+        self.judge.offer_on(city, row, &location, &[tile], &[])
+    }
+
+    /// The legs of what drives and leaves.
+    #[cfg(test)]
+    pub(crate) fn legs(&self) -> &WayOn {
+        &self.legs
+    }
+
     /// Lends the manager and the sender all they ask for one call.
     fn lent<T>(
         &mut self,
