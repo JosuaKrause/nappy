@@ -2,8 +2,11 @@
 //! who is put where a door lets her out.
 
 mod begun;
+mod counted;
+mod doored;
 mod dressed;
 mod kept;
+mod lost;
 mod pasted;
 mod shown;
 mod solids;
@@ -26,11 +29,12 @@ use ports::{
 use rows::{EventCatalogue, EventDef, PictureSizes};
 use std::rc::Rc;
 
-/// She is where the last order put her.
-struct PutsHer(HerNow);
+/// She is where the last order put her, and what was ordered is written down.
+struct PutsHer<'a>(HerNow, &'a mut Vec<HerOrder>);
 
-impl TakesOrders for PutsHer {
+impl TakesOrders for PutsHer<'_> {
     fn carry_out(&mut self, orders: &[HerOrder]) -> HerNow {
+        self.1.extend_from_slice(orders);
         for order in orders {
             if let HerOrder::TeleportTo(at) = order {
                 self.0 = HerNow::standing(*at, self.0.facing);
@@ -94,6 +98,10 @@ struct Street {
     resistance: FakeSender,
     huts: FakeCrowd,
     sends_on_her_way: bool,
+    /// What a door had carried out on her at once.
+    carried: Vec<HerOrder>,
+    /// What a look at the clock costs, so that a step's time for work ahead runs out.
+    a_look_takes: i64,
 }
 
 impl Street {
@@ -161,6 +169,8 @@ impl Street {
             resistance: FakeSender::default(),
             huts: FakeCrowd::default(),
             sends_on_her_way: true,
+            carried: Vec::new(),
+            a_look_takes: 0,
         }
     }
 
@@ -211,7 +221,10 @@ impl Street {
         call: impl FnOnce(&mut EventManager, &mut AroundTheEvents<'_>) -> R,
     ) -> R {
         let (legs, past_her) = (FakeLegs::default(), FakePastHer::default());
-        let clock = FakeClock::default();
+        let clock = FakeClock {
+            a_look_takes: self.a_look_takes,
+            ..FakeClock::default()
+        };
         let (mut judge, mut book) = (FakePlaces::default(), FakePlaces::default());
         let mut reach = FakeReach::default();
         let mut crowd = FakeCrowd::default();
@@ -222,7 +235,7 @@ impl Street {
             horn_seconds: 0.0,
         };
         let mut around = AroundTheEvents {
-            lets_her_out: &mut PutsHer(self.her.clone()),
+            lets_her_out: &mut PutsHer(self.her.clone(), &mut self.carried),
             her: &mut self.her,
             she_is_here: &self.she_is_here,
             sends_on_her_way: &self.sends_on_her_way,
@@ -269,6 +282,30 @@ impl Street {
 }
 
 const EAST: Vec2 = Vec2 { x: 1.0, y: 0.0 };
+
+/// A day's routes of which one runs through `tile`.
+fn routes_through(street: &Street, tile: base::Cell) -> RouteTree {
+    let map = &street.ground.map;
+    let city = CityNow {
+        map,
+        today: &street.ground.today,
+    };
+    let grid = Rc::new(ReachabilityGrid::build(city, None));
+    let corridor = Corridor::new(FoundCorridor::default(), grid.clone(), map);
+    let mut branches_of_node = OrderedMap::new();
+    branches_of_node.insert(grid.node_at(tile), Vec::new());
+    let grown = GrownRoutes {
+        branches: Vec::new(),
+        parents: OrderedMap::new(),
+        branches_of_node,
+        home_nodes: Vec::new(),
+        home_street: None,
+        streets: Vec::new(),
+        adopted: Vec::new(),
+        end_tiles: base::OrderedSet::new(),
+    };
+    RouteTree::grown(grown, grid, corridor, map)
+}
 
 #[test]
 fn a_plan_comes_near_her_and_keeps_what_it_was_in_the_middle_of_while_she_is_far() {

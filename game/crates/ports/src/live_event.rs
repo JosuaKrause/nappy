@@ -220,6 +220,8 @@ pub struct FakeLiveEvent {
     pub minded_her: u32,
     /// How long the hold or the talk goes on that it was told to begin ([`EventWord::StartTheChat`]), in seconds.
     pub chats_for: f64,
+    /// Whether it has something to say to all who listen in each step: a message, an order for her and a note.
+    pub speaks: bool,
 }
 
 impl FakeLiveEvent {
@@ -284,6 +286,14 @@ impl LiveEvent for FakeLiveEvent {
             .filter(|id| around.others.now(**id).is_some())
             .count();
         around.to_others.append(&mut self.says);
+        if self.speaks {
+            around.on.told.push(Told::PelicanDrawn);
+            around.orders.push(crate::HerOrder::Detain(1.0));
+            around.trace.note("chat", "speaks".to_owned());
+            if around.her.is_some() {
+                around.on.told.push(Told::LetOutOfTheHold);
+            }
+        }
         self.now.age += delta;
         if let Some(guard) = self.now.guard.as_mut().filter(|guard| guard.is_chatting) {
             self.chats_for -= delta;
@@ -319,6 +329,21 @@ impl LiveEvent for FakeLiveEvent {
             EventWord::TakeAway => self.now.phase = EventPhase::Gone,
             EventWord::MoveTo(at) => self.stands(*at),
             EventWord::Silence => self.now.is.silenced = true,
+            EventWord::RaiseTheGuardsHand(raise) => {
+                if let Some(guard) = &mut self.now.guard {
+                    guard.is_warning = *raise;
+                }
+            }
+            EventWord::LetAGuardOut => {
+                if let Some(guard) = &mut self.now.guard {
+                    guard.is_gone = true;
+                }
+            }
+            EventWord::GiveUpTheChase => {
+                // His way ends where he stands.
+                self.now.phase = EventPhase::Leaving;
+                self.now.ways = vec![self.now.place];
+            }
             EventWord::StartTheChat => {
                 if let Some(guard) = &mut self.now.guard {
                     guard.is_chatting = true;
@@ -420,6 +445,7 @@ impl MakesEvents for FakeMakesEvents {
             restored: None,
             minded_her: 0,
             chats_for: 0.0,
+            speaks: false,
         };
         (self.dressed)(&mut event);
         Box::new(event)
