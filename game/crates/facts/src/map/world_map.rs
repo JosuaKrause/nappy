@@ -285,6 +285,21 @@ pub(super) fn ground_of_the_record<M: WorldMap + ?Sized>(map: &M, mover: Mover) 
     ground
 }
 
+/// **The way a checkpoint hut standing at `at` has its doorway**: facing the carriageway, read off the sidewalk it
+/// stands on and not stored, since the placement never turns. South off a sidewalk or with no map, as open ground has
+/// it. It says where the hut's guard stands (`rows::event_boxes::hut_guard_beside()`) and which booth it is
+/// (`hut_place()`), for the event's core and the hut's look alike. Replaces `EventFootprints.hut_doorway()`.
+pub fn hut_doorway(world: Option<&dyn WorldMap>, at: Vec2) -> Cell {
+    let inward = world.map_or(Cell::ZERO, |world| {
+        world.sidewalk_inward(world.world_to_tile(at))
+    });
+    if inward == Cell::ZERO {
+        Cell::new(0, 1)
+    } else {
+        -inward
+    }
+}
+
 /// Open ground: a map with no ground of its own, where every tile may be stood on, every line is clear, and there is no
 /// wall and no street. What somebody who is in no world yet is handed. The old `WorldMap.open_ground()`.
 #[derive(Clone, Debug)]

@@ -10,7 +10,7 @@ use super::landed::Ledger;
 use base::angles::TAU;
 use base::floats::{ceili, wrapf};
 use base::{Cell, GroundShape, Rect, Vec2, tuning};
-use facts::{BodyStance, EventId, MoveId, WorldMap};
+use facts::{BodyStance, EventId, MoveId, WorldMap, hut_doorway};
 use ports::{AllThatLands, Begin, EventPhase, EventSeen, HerNow, Told, WarningClock};
 use rows::body_spec::SolidWhen;
 use rows::pursuit_spec::Start;
@@ -99,12 +99,7 @@ impl Core {
         }
         let tile = world.grid().tile_at(self.place);
         self.seen.variant = u32::try_from(self.row.look().variant_at(tile)).unwrap_or(0);
-        let inward = world.sidewalk_inward(tile);
-        let doorway = if inward == Cell::ZERO {
-            Cell::new(0, 1)
-        } else {
-            -inward
-        };
+        let doorway = hut_doorway(Some(world), self.place);
         self.guard_from_here = event_boxes::hut_guard_beside(doorway);
         self.seen.footprint = stance.footprint();
         self.stance = stance;

@@ -450,6 +450,27 @@ fn a_hut_guard_stands_beside_its_door_and_each_tile_has_its_picture() {
 }
 
 #[test]
+fn a_hut_guard_stands_before_its_front_on_a_street_running_up() {
+    let row = row_of(|d| {
+        d.body = disc();
+        d.hold = rows::HoldSpec::for_seconds(3.0);
+    });
+    let up_the_screen = format!("..====..{}", "#".repeat(52));
+    let mut street = Street::drawn(&[up_the_screen.as_str(); 60]);
+    let mut event = street.with(&row, Vec::new());
+    for column in [1, 6] {
+        let at = street
+            .ground
+            .map
+            .grid()
+            .middle_of(base::Cell::new(column, 16));
+        street.tell(&mut event, &EventWord::MoveTo(at));
+        let feet = event.now().guard.expect("it holds her").feet;
+        assert_eq!(feet - event.now().place, Vec2::new(0.0, 15.0), "{column}");
+    }
+}
+
+#[test]
 fn a_body_held_where_it_was_stops_people_there_and_not_where_its_figure_went() {
     let row = row_of(|d| d.body = disc());
     let pinned = here() + Vec2::new(100.0, 0.0);

@@ -1,4 +1,4 @@
-//! What a day shuts, walls and keeps open: the heads of step 3, which comes with `seals`.
+//! What a day shuts, walls and keeps open.
 //!
 //! Replaces `src/routes/closure_planner.gd` (`plan_day()`), `src/routes/closure_draw.gd`,
 //! `src/routes/fire_streets.gd` and the day half of `src/routes/region_planner.gd`.
@@ -13,6 +13,11 @@
 //! What else they need stands in the contracts: the bodies of a wall in `facts::plan::barriers`, what has to stay
 //! within reach in `facts::plan::placing::places_to_reach_today()`, the sweep in `facts::ReachabilityGrid`, a park's
 //! fence in `facts::RoadClosure::fence()`.
+
+mod closures;
+mod counts;
+mod fires;
+mod walls;
 
 use base::{FrontPlaces, Random, RunTrace};
 use facts::{CityMap, CityNow, FireStreets, RegionPlan, RoadClosure, RouteTree, Today};
@@ -37,8 +42,7 @@ pub fn plan_walls_and_doors(
     city: CityNow<'_>,
     house_doors: Option<&FrontPlaces>,
 ) -> RegionPlan {
-    let _ = (day.spec, day.tree, rows, city, house_doors);
-    todo!("RegionPlanner.plan_day(), step 3 with seals")
+    walls::plan(day, rows, city, house_doors)
 }
 
 /// The streets a house may burn on and those kept open for its engine, clear of the walls and doors of `region`; none
@@ -49,8 +53,7 @@ pub fn plan_fire_streets(
     city: CityNow<'_>,
     region: &RegionPlan,
 ) -> FireStreets {
-    let _ = (day.spec, day.tree, rows, city, region);
-    todo!("FireStreets.plan_day(), step 3")
+    fires::plan(day, rows, city, region)
 }
 
 /// The streets the day closes, and after them the fence round the park that is fenced (`Today::fenced_park_block()`),
@@ -69,6 +72,5 @@ pub fn plan_closures(
     draws: &mut Random,
     trace: &mut RunTrace,
 ) -> Vec<RoadClosure> {
-    let _ = (day.spec, day.tree, map, today, region, fires, draws, trace);
-    todo!("ClosurePlanner.plan_day(), step 3")
+    closures::plan(day, map, today, region, fires, draws, trace)
 }
