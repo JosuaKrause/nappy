@@ -13,3 +13,18 @@
 - **and the player has said that it goes on.** With this step they are asked the two questions that wait (the entry's `README.md`). Until their yes only this step and the crowd's three parts are built.
 
 A gate missed twice starts nothing new: the player gets the figures and decides.
+
+## Where gate 1's measure stands
+
+**The old page on the player's phone, opened twice, both times from the browser's cache:** the city stands after 11.5 and 9.3 s, and she walks after 18.2 and 16.0 s. A quarter of that wait is 4 to 4.5 s. The gate's own measure on the phone is taken in a private tab (above), so these two runs are not it. The times are from the two files the old page saved on the player's phone, no words of theirs, and both name the build v0.29.3-724-g73e2808.
+
+## Under gate 1's limits by machine
+
+**Measured by the builder of the first page** (2026-12-26, the description of #2970): headless Chrome, 10 Mbit/s, the processor four times slower, nothing cached, both pages by the same script and the same line of seconds. It is no phone's figure. The old page is the one `/rc/` served of `main` at 73e2808cf.
+
+| Page | Runs | City stands | She can walk | Downloaded by then |
+|---|---|---|---|---|
+| old | 2 | 59.1 and 62.6 s | 84.7 and 93.4 s | 29.6 MB |
+| new | 4 | 4.2 to 7.9 s | 4.2 to 7.9 s | 3.8 MB |
+
+**The new page plans no day yet:** it has no people, cars or events. In the old page's two runs the old game's own log says `day 1 started in 23207 ms` and `day 1 started in 27389 ms`; between its two figures in the table lie 25.6 and 30.8 s. That planning of the day is not saved but still to come, in whatever it costs in the new game.
