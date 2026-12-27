@@ -76,3 +76,39 @@ fn a_question_taken_in_steps_begins_anew_among_other_plans() {
     let answer = (0..100).find_map(|_| ask(&[&seal])).expect("an end");
     assert_eq!(answer.room, f64::NEG_INFINITY);
 }
+
+#[test]
+fn the_plans_round_a_candidate_are_those_it_could_be_too_near() {
+    let street = a_street();
+    let busker = |along| street.plan("busker", street.tile(far_off(), along, 1));
+    let (asked, near, far) = (busker(4), busker(6), busker(40));
+    let among = [&far, &near];
+    let judge = street.judge(&RulesAsk::default());
+    assert_eq!(judge.round(&asked, &among), [1]);
+    let unsited = EventPlan::new(&street.row("busker"), Vec2::INF, &[]);
+    assert_eq!(judge.round(&unsited, &among), [0, 1]);
+}
+
+#[test]
+fn the_plans_round_what_ends_the_day_reach_as_far_as_its_field() {
+    let street = a_street();
+    let row = street
+        .rows
+        .all()
+        .iter()
+        .find(|row| {
+            let mut plan = EventPlan::new(row, Vec2::ZERO, &[]);
+            plan.give_role(BlockerRole::Friction);
+            !row.moves() && plan.keeps_its_field_clear() && plan.field_reach() > 300.0
+        })
+        .expect("a wide row that ends the day");
+    let at = street.city().tile_to_world(street.tile(far_off(), 4, 1));
+    let mut deadly = EventPlan::new(row, at, &[]);
+    deadly.give_role(BlockerRole::Friction);
+    let far = EventPlan::new(&street.row("busker"), at + Vec2::new(300.0, 0.0), &[]);
+    let judge = street.judge(&RulesAsk::default());
+    assert_eq!(judge.round(&deadly, &[&far]), [0]);
+    let mut walled = deadly.clone();
+    walled.give_role(BlockerRole::Wall);
+    assert_eq!(judge.round(&walled, &[&far]), Vec::<usize>::new());
+}

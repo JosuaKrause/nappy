@@ -246,6 +246,14 @@ fn with_no_way_to_walk_he_goes_on_straight_away_from_her() {
         "{:?}",
         on.place
     );
+    // She comes round beside him: he turns as he goes on.
+    street.put_her(on.place + Vec2::new(200.0, 0.0));
+    let turned = led(&mut street, &mut guard, &NOWHERE, 0.2);
+    assert!(
+        turned.heading.dot(Vec2::LEFT) > 0.99,
+        "{:?}",
+        turned.heading
+    );
 }
 
 /// So that no picture of him turns to her for a frame before he walks off.

@@ -9,7 +9,7 @@ use facts::{BodyStance, CityFixtures, LaidLessonWalk, LessonMouth};
 use rows::fixture::Fixture;
 
 /// The rows a soft pair is made of.
-const SOFT_ROWS: [&str; 7] = [
+pub(super) const SOFT_ROWS: [&str; 7] = [
     "construction",
     "cafe_tables",
     "market_stall",
@@ -191,18 +191,25 @@ fn an_alley_the_region_walls_gets_no_seal_besides() {
 }
 
 #[test]
-fn a_seal_on_a_sidewalk_stands_clear_of_the_bodies_of_the_regions_wall() {
+fn a_seal_on_a_sidewalk_stands_clear_of_the_bodies_of_the_regions_walls_and_doors() {
     let city = city();
     let streets = every_street(&city);
     let middle = long_of(&streets[0]) / 2;
-    let case = Case {
-        wall: huts_along(&city, &streets, middle, middle, 1),
-        ..Case::default()
-    };
-    let is_in_a_hut = |body: &EventPlan| case.wall.iter().any(|hut| body.shares_ground_with(hut));
+    let huts = huts_along(&city, &streets, middle, middle, 1);
+    let cases = [
+        Case {
+            wall: huts.clone(),
+            ..Case::default()
+        },
+        Case {
+            region_doors: huts.clone(),
+            ..Case::default()
+        },
+    ];
+    let is_in_a_hut = |body: &EventPlan| huts.iter().any(|hut| body.shares_ground_with(hut));
     let (mut soft, mut would_be) = (0, 0);
-    for seed in 0..6 {
-        for body in &planned(&city, plain_day(), seed, &case, None).bodies {
+    for (seed, case) in (0..6).flat_map(|seed| cases.iter().map(move |case| (seed, case))) {
+        for body in &planned(&city, plain_day(), seed, case, None).bodies {
             if !SOFT_ROWS.contains(&body.row_id().as_str()) {
                 continue;
             }

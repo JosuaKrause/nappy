@@ -8,8 +8,35 @@ use facts::{
 };
 use ports::{BuildsPlans, JudgeAsk, MakesBags, MakesTheDraw, MakesTheRules};
 use rows::day_spec::Start;
-use rows::{DaySpec, EventCatalogue, EventDef};
+use rows::{DaySpec, EventCatalogue, EventDef, resistance_steps};
 use std::rc::Rc;
+
+/// **What stands in the city before the dawn: the day's seals and the region wall's bodies**, each told here which it is,
+/// so that no dawn runs on bodies that do not say. The wall's places are held by what its bodies say, and the day's task
+/// reads both marks later: whoever keeps the day's plans takes these bodies from the dawn's
+/// (`facts::DayEvents::standing()`), not from the list it handed in. Replaces the two marks `DayPlanner._plan_a_day()` of
+/// `src/events/simulation/day_planner.gd` makes before it plans the dawn.
+#[derive(Clone, Debug, Default)]
+pub struct Standing(Vec<EventPlan>);
+
+impl Standing {
+    /// `seals` as the day planned them, and `wall`, the bodies of the day's region plan: seals first, as they are read.
+    pub fn of(seals: Vec<EventPlan>, wall: Vec<EventPlan>) -> Self {
+        let seals = seals.into_iter().map(|mut body| {
+            body.stand_as_a_seal();
+            body
+        });
+        let wall = wall.into_iter().map(|mut body| {
+            body.stand_in_the_wall();
+            body
+        });
+        Self(seals.chain(wall).collect())
+    }
+
+    pub fn plans(&self) -> &[EventPlan] {
+        &self.0
+    }
+}
 
 /// **Everything a dawn may ask**, lent for one call by whoever plans the day. A day is a function of this alone: a day
 /// planned twice from the same comes out the same, whatever the run has done since.
@@ -34,10 +61,8 @@ pub struct Given<'a> {
     pub doors: &'a [Vec2],
     pub fires: Option<&'a FireStreets>,
     /// The seals and the region wall's bodies, planned before the dawn.
-    pub standing: &'a [EventPlan],
+    pub standing: &'a Standing,
     pub mast_sites: &'a [MastSite],
-    /// The row stood beside the day's routes on the day of the roadblocks.
-    pub roadblock_row: Option<&'a Rc<EventDef>>,
     /// The alley tiles with a pile of sacks ([`JudgeAsk::sack_piles`]).
     pub sack_piles: &'a [Cell],
     /// Whether the dawn's own account is written to the run log; it changes nothing that is planned.
@@ -79,6 +104,12 @@ impl<'a> Given<'a> {
         Some(self.rows.heated(&row, self.heat))
     }
 
+    /// **The row stood beside the day's routes on the day of the roadblocks**, as the run's heat makes it; none on any
+    /// other day. Its task reads it by day, and no caller names it.
+    pub(crate) fn roadblock_row(&self) -> Option<Rc<EventDef>> {
+        self.heated(resistance_steps::guarded_row_on(self.day()))
+    }
+
     /// Where she is put down: the step out of her front door, or where a walk that starts elsewhere sets off.
     pub(crate) fn she_starts_at(&self) -> Vec2 {
         match self.spec.start_point() {
@@ -94,7 +125,7 @@ impl<'a> Given<'a> {
             corridor: self.corridor(),
             sack_piles: self.sack_piles,
             seed: self.seed,
-            standing: self.standing,
+            standing: self.standing.plans(),
             ..JudgeAsk::default()
         }
     }

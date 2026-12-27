@@ -80,3 +80,28 @@ fn a_mast_may_stand_on_the_main_road_between_two_junctions_and_on_a_square() {
         "the square's own middle"
     );
 }
+
+/// A mast never stands on a tree's or a lamp's ground: where one stands at a site, the run has its mast elsewhere.
+#[test]
+fn no_mast_stands_on_a_fixtures_ground() {
+    let taken = sites(&Day::new(5))[0].foot;
+    let map = city(|draft, lattice| {
+        let tree = rows::Fixture::new(
+            rows::fixture::Kind::StreetTree,
+            taken,
+            lattice.grid().tile_at(taken),
+            crate::hand::her_street().key(),
+            Vec2::ZERO,
+        );
+        draft.lay_fixtures(facts::CityFixtures::new(&[tree], lattice.grid()));
+    });
+    let day = Day::on(5, map);
+    let found = sites(&day);
+    assert!(
+        found
+            .iter()
+            .all(|site| day.now().world_to_tile(site.foot) != day.now().world_to_tile(taken)),
+        "{found:?}"
+    );
+    assert_eq!(found.len() as i64, tuning::MAST_COUNT);
+}

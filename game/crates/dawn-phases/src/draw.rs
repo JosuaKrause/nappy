@@ -4,7 +4,7 @@ use crate::{Given, Made};
 use base::{EventKind, Vec2};
 use facts::PlanId;
 use ports::{DrawAsk, JudgeAsk};
-use rows::EventDef;
+use rows::{EventDef, resistance_steps};
 use std::rc::Rc;
 
 /// Whether a drawn row's route is cut at the end of its place's own street.
@@ -60,7 +60,7 @@ fn rows_of(given: &Given<'_>) -> Vec<Rc<EventDef>> {
         let rows = given.spec.walk_bag_rows(given.rows);
         return rows.iter().map(|(_, row)| Rc::clone(row)).collect();
     }
-    let beside_the_routes = given.roadblock_row.map_or("", |row| row.id());
+    let beside_the_routes = resistance_steps::guarded_row_on(given.day());
     let rows = given.catalogue_rows(EventKind::Recurring);
     rows.iter()
         .filter(|row| row.is_drawn_by_units(given.day(), beside_the_routes))

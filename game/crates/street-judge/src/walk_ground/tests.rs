@@ -184,3 +184,18 @@ fn what_leaves_a_way_round_it_in_the_open_is_taken() {
     let tile = street.tile(crate::drawn::far_off(), 9, width / 2);
     assert!(ground.accepts(street.city(), &street.plan("food_cart", tile)));
 }
+
+#[test]
+fn a_way_round_is_looked_for_a_step_past_what_the_candidate_takes() {
+    let at = a_street_with(|_| {}).tile(crate::drawn::far_off(), 8, 0);
+    let street = a_street_with(|draft| {
+        draft.set_tile(at + Cell::new(0, 4), TileType::Building);
+    });
+    let walk = an_escape(&street);
+    let none: [EventPlan; 0] = [];
+    let mut ground = WalkGround::new(street.city(), &none, &walk);
+    // A stall south of a lone wall: the step west of the wall that leads round it lies just outside what the stall takes.
+    let beside = street.city().tile_to_world(at) + Vec2::new(57.0, 157.0);
+    let stall = EventPlan::new(&street.row("market_stall"), beside, &[]);
+    assert!(ground.accepts(street.city(), &stall));
+}

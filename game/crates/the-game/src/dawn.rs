@@ -7,7 +7,7 @@
 use base::{Cell, OrderedSet, RunTrace, StreetId};
 use closures_and_regions::{DayToPlan, plan_closures, plan_fire_streets, plan_walls_and_doors};
 use dawn_draws::DawnDraws;
-use dawn_phases::{Bags, Given, PartsOfADay, mast_sites_of, plan_the_dawn};
+use dawn_phases::{Bags, Given, PartsOfADay, Standing, mast_sites_of, plan_the_dawn};
 use facts::{
     CityMap, CityNow, DayPlan, DayStreets, EventPlan, FallPlaces, FireStreets, RegionPlan,
     RoadClosure, RouteTree, RunState, Today,
@@ -121,6 +121,7 @@ pub(crate) fn plan_the_events(
     trace: &mut RunTrace,
 ) -> Planned {
     let (day, region) = (spec.day_number(), streets.region_plan());
+    let standing = Standing::of(sealed.clone(), region.wall_plans().to_vec());
     let before = before_the_rows(city, run, day, rows, sealed, region);
     let rules = StreetRules::new(Rc::new(PlacementPictures::new(Rc::clone(sizes))));
     let builds: Rc<dyn BuildsPlans> = Rc::new(PlanBuilder);
@@ -142,9 +143,8 @@ pub(crate) fn plan_the_events(
         heat: run.resistance().progress(),
         doors: &before.doors,
         fires: Some(streets.fires()),
-        standing: &before.standing,
+        standing: &standing,
         mast_sites: &mast_sites_of(rows, city),
-        roadblock_row: before.roadblock.as_ref(),
         sack_piles: &dressing.alley_piles(city, day as u32),
         is_traced: true,
         makes_rules: &rules,

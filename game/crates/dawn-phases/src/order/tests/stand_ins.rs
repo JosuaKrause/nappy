@@ -46,10 +46,27 @@ type Built = (Vec2, Vec<Vec2>, Vec2);
 /// How many lists of a park's tiles there are, and the first that has each tile.
 type Listed = (usize, Vec<Option<usize>>);
 
+/// A scene's row asked for at a tile after the dawn: what the ground of the old game held of the tile, and what the old
+/// game answered.
+#[derive(Clone)]
+pub struct Recipe {
+    pub row: String,
+    pub tile: Cell,
+    /// Whether the row's ground has it, the ground of its role, and whether it is a front short of road.
+    pub ground: [bool; 3],
+    /// `stands`, or why it cannot.
+    pub answer: String,
+    pub role: Option<BlockerRole>,
+}
+
 /// The questions of one dawn with their answers.
 #[derive(Default)]
 pub struct Asked {
     places: Vec<Location>,
+    /// Whether the day's walk has routes, and the street her door opens onto.
+    walk: (bool, CellRect),
+    /// Whether the day keeps the streets round her door clear.
+    from_her_door: bool,
     phases: Vec<Phase>,
     /// The phase that runs now.
     now: Now<usize>,
@@ -74,6 +91,7 @@ pub struct Asked {
     rooms: BTreeMap<(Cell, usize), (bool, BlockerRole)>,
     /// By the roadblock's tile and how many are placed.
     covers: BTreeMap<(Cell, usize), Vec<Cell>>,
+    recipes: Vec<Recipe>,
     drawn_rows: RefCell<Vec<&'static str>>,
     judged_among: RefCell<Vec<PlanId>>,
 }
@@ -101,6 +119,11 @@ impl Asked {
     pub fn read(city: &City, day: &Day, lines: &str) -> Self {
         let mut asked = Self {
             places: files::places(city, day),
+            walk: (
+                day.walk.corridor().is_some(),
+                city.map.home_street().tile_rect(),
+            ),
+            from_her_door: day.spec.keeps_the_home_streets_clear(),
             ..Self::default()
         };
         let wide = city.map.size_in_tiles().x;
@@ -187,10 +210,33 @@ impl Asked {
                     let near = runs(3).into_iter().map(|(at, _)| at).collect();
                     asked.covers.insert((tile(&line[1]), count(2)), near);
                 }
+                "recipe" => {
+                    let role = whole(&line[7]);
+                    asked.recipes.push(Recipe {
+                        row: word(1),
+                        tile: tile(&line[2]),
+                        ground: [yes(&line[3]), yes(&line[4]), yes(&line[5])],
+                        answer: word(6),
+                        role: (role >= 0).then(|| role_of(role)),
+                    });
+                }
                 other => panic!("no line of the kind {other:?}"),
             }
         }
         asked
+    }
+
+    pub fn recipes(&self) -> &[Recipe] {
+        &self.recipes
+    }
+
+    /// The day's book of places as the dawn began it.
+    pub fn book(&self) -> Box<dyn PlaceBook> {
+        let places = self.places.iter().map(|place| (place.clone(), None));
+        Box::new(Book(FakePlaces {
+            places: places.collect(),
+            ..FakePlaces::default()
+        }))
     }
 
     /// The phase `line` of the old order runs from here on.
@@ -261,7 +307,16 @@ fn how_many_are_placed(among: &[&EventPlan]) -> usize {
 pub struct Answered(pub Rc<Asked>);
 
 impl MakesTheRules for Answered {
-    fn ground(&self, _: CityNow<'_>, _: Option<&Corridor>, _: bool) -> Rc<dyn GroundForRows> {
+    fn ground(
+        &self,
+        _: CityNow<'_>,
+        corridor: Option<&Corridor>,
+        from_her_door: bool,
+    ) -> Rc<dyn GroundForRows> {
+        let asked = &self.0;
+        if (corridor.is_some(), from_her_door) != (asked.walk.0, asked.from_her_door) {
+            asked.tell("the ground for rows is not made for the day's routes".to_owned());
+        }
         Rc::new(self.clone())
     }
     fn room(&self, _: CityNow<'_>, asked: &RulesAsk<'_>) -> Box<dyn RoomOnTheStreet> {
@@ -291,9 +346,13 @@ impl MakesTheRules for Answered {
     fn off_the_routes(
         &self,
         _: CityNow<'_>,
-        _: Option<&Corridor>,
-        _: CellRect,
+        corridor: Option<&Corridor>,
+        home_street: CellRect,
     ) -> Box<dyn StreetRule> {
+        if (corridor.is_some(), home_street) != self.0.walk {
+            self.0
+                .tell("the rule off the routes is not told of them and her street".to_owned());
+        }
         Box::new(self.clone())
     }
 }
@@ -767,5 +826,106 @@ impl DayPaths for Reach {
             return Vec::new();
         };
         near.iter().map(|tile| (*tile, 0.0)).collect()
+    }
+}
+
+/// The ground of one recipe's tile as the old game's had it, for the one row it was asked about.
+pub struct RecipeGround {
+    own: Vec<(Cell, f64)>,
+    of_role: Vec<(Cell, f64)>,
+    front: Vec<Cell>,
+}
+
+impl RecipeGround {
+    pub fn of(recipe: &Recipe) -> Self {
+        let held = |is_held: bool| {
+            if is_held {
+                vec![(recipe.tile, 1.0)]
+            } else {
+                Vec::new()
+            }
+        };
+        let [own, of_role, front] = recipe.ground;
+        Self {
+            own: held(own),
+            of_role: held(of_role),
+            front: if front { vec![recipe.tile] } else { Vec::new() },
+        }
+    }
+}
+
+impl GroundForRows for RecipeGround {
+    fn offers_for(&self, _: &Rc<EventDef>, _: Option<StreetSide>) -> &[(Cell, f64)] {
+        &self.own
+    }
+    fn offers_for_role(&self, _: &Rc<EventDef>, _: BlockerRole) -> &[(Cell, f64)] {
+        &self.of_role
+    }
+    fn fronts_short_of_road(&self, _: &Rc<EventDef>) -> &[Cell] {
+        &self.front
+    }
+    fn stops_for(&self, _: CityNow<'_>, _: Vec2, _: f64, _: Vec2) -> Vec<FrontStop> {
+        unreachable!("no recipe asks it")
+    }
+    fn mast_sites(&self) -> &[(String, Vec2)] {
+        unreachable!("no recipe asks it")
+    }
+    fn may_hold_a_mast(&self, _: CityNow<'_>, _: Vec2) -> bool {
+        unreachable!("no recipe asks it")
+    }
+    fn posters_go_up_at(&self) -> &[Cell] {
+        unreachable!("no recipe asks it")
+    }
+    fn is_a_wall_by_cost(&self, _: &Rc<EventDef>) -> bool {
+        unreachable!("no recipe asks it")
+    }
+    fn weights(&self) -> GroundWeights {
+        unreachable!("no recipe asks it")
+    }
+}
+
+/// The day's rules of the old game for one recipe: room but where it refused, and the role it gave.
+pub struct RecipeRules<'a>(pub &'a Recipe);
+
+impl RoomOnTheStreet for RecipeRules<'_> {
+    fn room(
+        &mut self,
+        _: CityNow<'_>,
+        _: &EventPlan,
+        _: BlockerRole,
+        _: Cell,
+        _: &[&EventPlan],
+    ) -> RoomLeft {
+        let is_refused = self.0.answer.contains("rules refuse");
+        RoomLeft {
+            room: if is_refused {
+                f64::NEG_INFINITY
+            } else {
+                f64::INFINITY
+            },
+            is_the_grounds: false,
+        }
+    }
+    fn go_on_with_room(
+        &mut self,
+        city: CityNow<'_>,
+        candidate: &EventPlan,
+        role: BlockerRole,
+        tile: Cell,
+        among: &[&EventPlan],
+    ) -> Option<RoomLeft> {
+        Some(self.room(city, candidate, role, tile, among))
+    }
+    fn role_it_takes(&self, _: CityNow<'_>, _: &EventPlan, role: BlockerRole) -> BlockerRole {
+        self.0.role.unwrap_or(role)
+    }
+    fn keeps_her_lines(&mut self, _: CityNow<'_>, _: &EventPlan, _: &[&EventPlan]) -> bool {
+        unreachable!("no recipe asks it")
+    }
+    fn keep_quiet(&mut self, _: &[Rect]) {
+        unreachable!("no recipe asks it")
+    }
+    fn round(&self, _: &EventPlan, _: &[&EventPlan]) -> Vec<usize> {
+        unreachable!("no recipe asks it")
     }
 }

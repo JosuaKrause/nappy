@@ -230,3 +230,57 @@ fn where_little_ground_is_left_no_two_stand_on_each_other() {
     let made = day.after(&PHASE);
     assert_eq!(in_each_park(&day, &made), [1, 0, 0]);
 }
+
+/// What a park is spoiled with is drawn by the ground each row denies, which grows as the square of its reach.
+#[test]
+fn a_row_that_denies_twice_as_far_is_drawn_four_times_as_often_as_its_weight_says() {
+    let day = Day::new(5);
+    let pool = [day.row("busker"), day.row("homeless_yeller")];
+    let area = |row: &Rc<EventDef>| {
+        let reach = super::denial_radius(row);
+        row.drawn_as_often() * reach * reach
+    };
+    let (one, other) = (area(&pool[0]), area(&pool[1]));
+    assert!(super::denial_radius(&pool[0]) != super::denial_radius(&pool[1]));
+    let mut draws = base::Random::new(7);
+    let hits = (0..8000).filter(|_| super::pick(&pool, &mut draws).id() == "busker");
+    let share = hits.count() as f64 / 8000.0;
+    assert!((share - one / (one + other)).abs() < 0.02, "{share}");
+}
+
+/// Nothing that is sent while she walks is stood in a park.
+#[test]
+fn what_stands_in_a_park_is_placed_on_the_map() {
+    for number in 1..=14 {
+        let day = Day::new(number);
+        let ground = day.now().tile_rect_to_world(day.map.calm_area_rect(PARK));
+        let pool = day.lend(|given| super::what_a_park_can_hold(given, ground));
+        for row in pool {
+            let mode = row.spawn_mode_on(number);
+            assert_eq!(mode, SpawnMode::Map, "day {number}: {}", row.id());
+        }
+    }
+}
+
+/// Where one of the grid stands near the park's edge already, she sees the park spoiled and nothing more is stood.
+#[test]
+fn nothing_more_is_stood_in_sight_where_one_stands_there_already() {
+    let day = walked_again();
+    day.lend(|given| {
+        let mut made = Made::new(given);
+        let open = day.map.rect_tiles(day.map.calm_area_rect(PARK));
+        let seen = given.seen_from(PARK);
+        let park = super::Park {
+            pool: vec![day.row("busker")],
+            open: open.clone(),
+            cells: Vec::new(),
+            rule: given.makes_rules.park_ground(given.city),
+            has_furniture: false,
+        };
+        let mut draws = base::Random::new(1);
+        let added = super::stand_one_in_sight(given, &mut made, &mut draws, &park, &seen, &[]);
+        let edge = given.tile_of(added.expect("one in sight").placed_at());
+        let again = super::stand_one_in_sight(given, &mut made, &mut draws, &park, &seen, &[edge]);
+        assert!(again.is_none());
+    });
+}

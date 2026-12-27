@@ -2,7 +2,7 @@
 //! buildings, with her home notched into the first block and three parks, one with a playground. The other parts are fakes that
 //! answer from what a test sets and keep what they were asked.
 
-use crate::{Given, Made};
+use crate::{Given, Made, Standing};
 use base::{
     BlockPurpose, Cell, CellRect, CitySizes, Random, Rect, RunTrace, StreetLattice, TileType, Vec2,
 };
@@ -164,6 +164,30 @@ pub(crate) struct Judged {
     pub sack_piles: Vec<Cell>,
 }
 
+/// What the day's rules and judges were told beside the settings: what each question was asked among, by the rows of
+/// those plans.
+#[derive(Clone, Default)]
+pub(crate) struct Told {
+    /// The role and the tile of each question of room.
+    pub rooms: Vec<(base::BlockerRole, Cell)>,
+    pub lines_among: Vec<Vec<String>>,
+    pub offered_among: Vec<Vec<String>>,
+    /// What stands, of each set of rules that keeps her walk open.
+    pub walk_stands: Vec<Vec<String>>,
+    /// Whether the ground for rows was made with the day's routes.
+    pub ground_has_a_corridor: Vec<bool>,
+    /// Whether the rule off the routes has them, and the home street it was told of.
+    pub off_the_routes: Vec<(bool, CellRect)>,
+    /// How many plans stood when the ground and her paths were asked for.
+    pub paths_of: Vec<usize>,
+    /// The tiles her paths were asked from, the circle's middle and its width.
+    pub paths_over: Vec<(Vec<Cell>, Vec2, f64)>,
+}
+
+fn rows_of(among: &[&EventPlan]) -> Vec<String> {
+    among.iter().map(|plan| plan.row_id()).collect()
+}
+
 /// What a set of the day's rules was asked to hold.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Ruled {
@@ -190,6 +214,7 @@ pub(crate) struct Heard {
     pub draw_ask: Option<(i64, i64, bool)>,
     /// The rows of the draw and how many plans it is judged among.
     pub drawn: Option<(Vec<&'static str>, usize)>,
+    pub told: Told,
 }
 
 /// Every maker at once: the answers a test sets, and what was asked.
@@ -198,6 +223,8 @@ pub(crate) struct Makers {
     pub fakes: FakeMakers,
     /// Tiles the day's rules leave no room on.
     pub no_room: Vec<Cell>,
+    /// Tiles they leave some room on and not all of it.
+    pub little_room: Vec<Cell>,
     /// How far apart the day's rules hold two that stand, in px.
     pub apart: f64,
     /// Tiles whose plan would take her line from her.
@@ -206,12 +233,19 @@ pub(crate) struct Makers {
     pub refused: Vec<Cell>,
     /// Tiles a park's own rule offers no row.
     pub no_park_ground: Vec<Cell>,
+    /// The ground of each role, where a test gives the roles their own; with none, every role has the whole ground.
+    pub role_ground: Vec<(base::BlockerRole, Vec<(Cell, f64)>)>,
+    /// The fronts whose road is too short.
+    pub short_of_road: Vec<Cell>,
+    /// What her paths reach round a circle with this middle; a circle not named reaches every tile asked from.
+    pub paths_round: Vec<(Vec2, Vec<Cell>)>,
     pub heard: Rc<RefCell<Heard>>,
 }
 
 /// The day's rules: room everywhere but on the tiles named.
 struct Rules {
     no_room: Vec<Cell>,
+    little_room: Vec<Cell>,
     apart: f64,
     takes_her_line: Vec<Cell>,
     heard: Rc<RefCell<Heard>>,
@@ -222,10 +256,11 @@ impl RoomOnTheStreet for Rules {
         &mut self,
         _: CityNow<'_>,
         plan: &EventPlan,
-        _: base::BlockerRole,
+        role: base::BlockerRole,
         tile: Cell,
         among: &[&EventPlan],
     ) -> RoomLeft {
+        self.heard.borrow_mut().told.rooms.push((role, tile));
         let is_crowded = among
             .iter()
             .any(|other| other.placed_at().distance_to(plan.placed_at()) < self.apart);
@@ -233,6 +268,8 @@ impl RoomOnTheStreet for Rules {
         RoomLeft {
             room: if is_refused {
                 f64::NEG_INFINITY
+            } else if self.little_room.contains(&tile) {
+                1.0
             } else {
                 f64::INFINITY
             },
@@ -257,7 +294,14 @@ impl RoomOnTheStreet for Rules {
     ) -> base::BlockerRole {
         role
     }
-    fn keeps_her_lines(&mut self, city: CityNow<'_>, plan: &EventPlan, _: &[&EventPlan]) -> bool {
+    fn keeps_her_lines(
+        &mut self,
+        city: CityNow<'_>,
+        plan: &EventPlan,
+        among: &[&EventPlan],
+    ) -> bool {
+        let told = rows_of(among);
+        self.heard.borrow_mut().told.lines_among.push(told);
         !self
             .takes_her_line
             .contains(&city.world_to_tile(plan.placed_at()))
@@ -273,12 +317,15 @@ impl RoomOnTheStreet for Rules {
 impl MakesTheRules for Makers {
     fn ground(
         &self,
-        city: CityNow<'_>,
+        _: CityNow<'_>,
         corridor: Option<&Corridor>,
         from_her_door: bool,
     ) -> Rc<dyn GroundForRows> {
-        self.heard.borrow_mut().from_her_door.push(from_her_door);
-        self.fakes.ground(city, corridor, from_her_door)
+        let mut heard = self.heard.borrow_mut();
+        heard.from_her_door.push(from_her_door);
+        heard.told.ground_has_a_corridor.push(corridor.is_some());
+        drop(heard);
+        Rc::new(self.ground_for_rows())
     }
     fn room(&self, _: CityNow<'_>, asked: &RulesAsk<'_>) -> Box<dyn RoomOnTheStreet> {
         self.heard.borrow_mut().ruled.push(Ruled {
@@ -294,8 +341,13 @@ impl MakesTheRules for Makers {
             let left = asked.leave_alone.to_vec();
             self.heard.borrow_mut().left_alone.push(left);
         }
+        if let Some((standing, _)) = asked.keeps_her_walk_open {
+            let stands = standing.iter().map(EventPlan::row_id).collect();
+            self.heard.borrow_mut().told.walk_stands.push(stands);
+        }
         Box::new(Rules {
             no_room: self.no_room.clone(),
+            little_room: self.little_room.clone(),
             apart: self.apart,
             takes_her_line: self.takes_her_line.clone(),
             heard: Rc::clone(&self.heard),
@@ -312,7 +364,104 @@ impl MakesTheRules for Makers {
         corridor: Option<&Corridor>,
         home_street: CellRect,
     ) -> Box<dyn StreetRule> {
+        let told = (corridor.is_some(), home_street);
+        self.heard.borrow_mut().told.off_the_routes.push(told);
         self.fakes.off_the_routes(city, corridor, home_street)
+    }
+}
+
+/// The ground for rows: the fake street's, with each role's own ground and the fronts short of road as a test set
+/// them.
+#[derive(Clone)]
+pub(crate) struct Ground {
+    street: ports::FakeStreet,
+    roles: Vec<(base::BlockerRole, Vec<(Cell, f64)>)>,
+    short_of_road: Vec<Cell>,
+}
+
+impl GroundForRows for Ground {
+    fn offers_for(&self, row: &Rc<EventDef>, side: Option<base::StreetSide>) -> &[(Cell, f64)] {
+        self.street.offers_for(row, side)
+    }
+    fn offers_for_role(&self, row: &Rc<EventDef>, role: base::BlockerRole) -> &[(Cell, f64)] {
+        let own = self.roles.iter().find(|(of, _)| *of == role);
+        match own {
+            Some((_, offers)) => offers,
+            None if self.roles.is_empty() => self.street.offers_for_role(row, role),
+            None => &[],
+        }
+    }
+    fn fronts_short_of_road(&self, _: &Rc<EventDef>) -> &[Cell] {
+        &self.short_of_road
+    }
+    fn stops_for(
+        &self,
+        city: CityNow<'_>,
+        at: Vec2,
+        within: f64,
+        burning: Vec2,
+    ) -> Vec<ports::FrontStop> {
+        self.street.stops_for(city, at, within, burning)
+    }
+    fn mast_sites(&self) -> &[(String, Vec2)] {
+        self.street.mast_sites()
+    }
+    fn may_hold_a_mast(&self, city: CityNow<'_>, at: Vec2) -> bool {
+        self.street.may_hold_a_mast(city, at)
+    }
+    fn posters_go_up_at(&self) -> &[Cell] {
+        self.street.posters_go_up_at()
+    }
+    fn is_a_wall_by_cost(&self, row: &Rc<EventDef>) -> bool {
+        self.street.is_a_wall_by_cost(row)
+    }
+    fn weights(&self) -> ports::GroundWeights {
+        self.street.weights()
+    }
+}
+
+impl Makers {
+    /// The ground for rows as the test set it.
+    pub fn ground_for_rows(&self) -> Ground {
+        Ground {
+            street: self.fakes.street.clone(),
+            roles: self.role_ground.clone(),
+            short_of_road: self.short_of_road.clone(),
+        }
+    }
+}
+
+/// Her paths as a test names them: straight to each tile asked from that is not shut, but round a circle the test
+/// answers for.
+struct Paths {
+    shut: Vec<Cell>,
+    round: Vec<(Vec2, Vec<Cell>)>,
+    heard: Rc<RefCell<Heard>>,
+}
+
+impl DayPaths for Paths {
+    fn is_shut(&self, tile: Cell) -> bool {
+        self.shut.contains(&tile)
+    }
+    fn with_more(&self, _: CityNow<'_>, _: &[&EventPlan]) -> Box<dyn DayPaths> {
+        Box::new(Self {
+            shut: self.shut.clone(),
+            round: self.round.clone(),
+            heard: Rc::clone(&self.heard),
+        })
+    }
+    fn paths_over(
+        &self,
+        _: CityNow<'_>,
+        from: &[Cell],
+        center: Vec2,
+        radius: f64,
+    ) -> Vec<(Cell, f64)> {
+        let told = (from.to_vec(), center, radius);
+        self.heard.borrow_mut().told.paths_over.push(told);
+        let named = self.round.iter().find(|(at, _)| *at == center);
+        let reached = named.map_or(from, |(_, tiles)| tiles);
+        reached.iter().map(|tile| (*tile, 0.0)).collect()
     }
 }
 
@@ -342,6 +491,7 @@ impl StreetRule for ParkGround {
 /// A judge that stands a row on the first tile it is offered that the test does not refuse.
 struct Judge {
     refused: Vec<Cell>,
+    heard: Rc<RefCell<Heard>>,
 }
 
 impl PlaceJudge for Judge {
@@ -353,8 +503,10 @@ impl PlaceJudge for Judge {
         row: &Rc<EventDef>,
         _: &Location,
         tiles: &[Cell],
-        _: &[&EventPlan],
+        among: &[&EventPlan],
     ) -> Option<EventPlan> {
+        let told = rows_of(among);
+        self.heard.borrow_mut().told.offered_among.push(told);
         let tile = tiles.iter().find(|tile| !self.refused.contains(tile))?;
         Some(EventPlan::new(row, city.tile_to_world(*tile), &[]))
     }
@@ -455,6 +607,7 @@ impl MakesTheDraw for Makers {
         });
         Box::new(Judge {
             refused: self.refused.clone(),
+            heard: Rc::clone(&self.heard),
         })
     }
     fn draw(
@@ -478,8 +631,13 @@ impl MakesTheDraw for Makers {
     fn reach(&self, city: CityNow<'_>, placed: &[&EventPlan]) -> Box<dyn DayReach> {
         self.fakes.reach(city, placed)
     }
-    fn paths(&self, city: CityNow<'_>, placed: &[&EventPlan]) -> Box<dyn DayPaths> {
-        self.fakes.paths(city, placed)
+    fn paths(&self, _: CityNow<'_>, placed: &[&EventPlan]) -> Box<dyn DayPaths> {
+        self.heard.borrow_mut().told.paths_of.push(placed.len());
+        Box::new(Paths {
+            shut: self.fakes.paths.shut.clone(),
+            round: self.paths_round.clone(),
+            heard: Rc::clone(&self.heard),
+        })
     }
 }
 
@@ -508,7 +666,6 @@ pub(crate) struct Day {
     pub doors: Vec<Vec2>,
     pub standing: Vec<EventPlan>,
     pub sites: Vec<facts::MastSite>,
-    pub roadblock: Option<&'static str>,
     pub sacks: Vec<Cell>,
     /// The tiles the resistance's task of the day is on.
     pub sent_to: Vec<Cell>,
@@ -554,7 +711,6 @@ impl Day {
             doors: Vec::new(),
             standing: Vec::new(),
             sites: Vec::new(),
-            roadblock: None,
             sacks: Vec::new(),
             sent_to: Vec::new(),
             seed: 4242,
@@ -580,7 +736,12 @@ impl Day {
     pub fn lend<R>(&self, asked: impl FnOnce(&Given<'_>) -> R) -> R {
         let number = self.spec.day_number();
         let calm = CalmAreas::of(self.now(), &self.used, number, &self.sent_to);
-        let beside = self.roadblock.map(|id| self.row(id));
+        let (wall, seals) = self
+            .standing
+            .iter()
+            .cloned()
+            .partition(EventPlan::is_in_the_wall);
+        let standing = Standing::of(seals, wall);
         let builds: Rc<dyn BuildsPlans> = self.builder.clone();
         let fires = FireStreets::default();
         asked(&Given {
@@ -596,9 +757,8 @@ impl Day {
             heat: self.heat,
             doors: &self.doors,
             fires: Some(&fires),
-            standing: &self.standing,
+            standing: &standing,
             mast_sites: &self.sites,
-            roadblock_row: beside.as_ref(),
             sack_piles: &self.sacks,
             is_traced: self.is_traced,
             makes_rules: &self.makes,

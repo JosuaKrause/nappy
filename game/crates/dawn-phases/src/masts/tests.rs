@@ -198,3 +198,17 @@ fn the_walls_bodies_hold_their_places_and_a_seals_bodies_none() {
         .collect();
     assert_eq!(walls, [true, false]);
 }
+
+/// A mast put up for her task has no site to give way elsewhere: where a body stands on its foot it is not stood.
+#[test]
+fn an_added_mast_gives_way_to_what_stands_on_its_foot() {
+    let mut day = with_two_sites(12);
+    let foot = day.middle_of(Cell::new(80, 50));
+    day.scars = vec![Scar {
+        id: SILENCED_MAST.to_owned(),
+        position: foot,
+        since_day: 11,
+    }];
+    day.standing = vec![day.plan("delivery_van", foot)];
+    assert_eq!(mast_ids(&day), ["mast_0", "mast_1"]);
+}

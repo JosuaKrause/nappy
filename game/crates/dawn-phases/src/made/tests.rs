@@ -103,3 +103,50 @@ fn the_escapes_rules_keep_her_walk_open_give_one_notice_at_a_time_and_may_seal_t
     );
     assert_eq!(day.makes.heard.borrow().from_her_door, [false]);
 }
+
+/// The ground for rows and the rule off the routes are both made with the day's routes, and the rule is told the
+/// street her door opens onto: without either, a row is drawn onto a route or beside her door.
+#[test]
+fn the_ground_and_the_rule_off_the_routes_are_made_with_the_routes_and_her_street() {
+    let day = Day::new(5);
+    day.lend(|given| {
+        Made::new(given);
+    });
+    let heard = day.makes.heard.borrow();
+    assert_eq!(heard.told.ground_has_a_corridor, [true]);
+    let street = crate::hand::her_street().tile_rect();
+    assert_eq!(heard.told.off_the_routes, [(true, street)]);
+}
+
+/// A scar and a spoiler are asked for her line among the plans placed and what stands for the day besides.
+#[test]
+fn her_line_is_asked_among_what_is_placed_and_what_stands() {
+    let mut day = Day::new(5);
+    day.standing = vec![day.plan("roadblock", day.middle_of(Cell::new(80, 16)))];
+    day.lend(|given| {
+        let mut made = Made::new(given);
+        made.add(day.plan("homeless_yeller", day.middle_of(Cell::new(100, 16))));
+        let scar = day.plan("busker", day.middle_of(Cell::new(40, 16)));
+        assert!(made.keeps_the_routes(given, &scar));
+    });
+    let heard = day.makes.heard.borrow();
+    assert_eq!(heard.told.lines_among, [["homeless_yeller", "roadblock"]]);
+}
+
+/// Where the walk is kept open, the rules are told what stands for the day, so that no draw shuts the way past it.
+#[test]
+fn rules_that_keep_her_walk_open_are_told_what_stands() {
+    let mut day = Day::new(2);
+    // The escape keeps its walk open.
+    day.spec = rows::DaySpec::for_section(2, 200.0, "", rows::day_spec::DEFAULT_ESCAPE_BAG);
+    assert!(day.spec.keeps_her_walk_open());
+    day.standing = vec![day.plan("roadblock", day.middle_of(Cell::new(80, 16)))];
+    day.lend(|given| {
+        Made::new(given).rules(given);
+    });
+    let heard = day.makes.heard.borrow();
+    assert_eq!(
+        heard.told.walk_stands.last(),
+        Some(&vec!["roadblock".to_owned()])
+    );
+}
