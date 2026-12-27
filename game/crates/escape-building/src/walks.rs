@@ -204,3 +204,6 @@ impl Building {
         CellRect::at(Part::StairwellRight.origin(), crate::layout::STAIRWELL_SIZE)
     }
 }
+
+#[cfg(test)]
+mod tests;

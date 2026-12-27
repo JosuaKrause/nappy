@@ -385,3 +385,6 @@ fn lay_the_lobby(building: &Building, laying: &mut Laying<'_>) {
         laying.piece("interior/open_threshold", sill, Layer::Doors);
     }
 }
+
+#[cfg(test)]
+mod tests;

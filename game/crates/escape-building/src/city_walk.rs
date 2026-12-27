@@ -359,3 +359,6 @@ fn calm_places(city: CityNow<'_>, grid: &ReachabilityGrid) -> Vec<CalmPlace> {
     }
     found
 }
+
+#[cfg(test)]
+mod tests;

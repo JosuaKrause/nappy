@@ -33,3 +33,6 @@ pub fn ground_for_the_baby(part: Option<Part>) -> GroundForTheBaby {
         | None => GroundForTheBaby::ORDINARY,
     }
 }
+
+#[cfg(test)]
+mod tests;

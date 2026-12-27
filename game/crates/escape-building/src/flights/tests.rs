@@ -1,0 +1,95 @@
+use super::*;
+
+/// The two flights of a stairwell slope, one each way, and there are two stairwells.
+#[test]
+fn every_run_of_treads_of_one_slope_is_one_flight() {
+    let plan = Layout::laid();
+    let bands = bands_of(&plan);
+    assert_eq!(
+        bands.len(),
+        4,
+        "one down to the middle landing and one on, a stairwell"
+    );
+    for band in &bands {
+        assert!(band.beside().count() > 4);
+        assert!(band.beside().all(|tile| !plan.is_walkable(tile)));
+    }
+}
+
+/// Between a flight's two edges her body of 28 px has room, which between the whole tiles beside it it would not.
+#[test]
+fn a_flight_cut_to_its_edges_has_room_for_her() {
+    let between = HALF_WIDTH * 2.0 * (tuning::TILE_SIZE as f64) / 2.0_f64.sqrt();
+    assert!(between > tuning::PLAYER_BODY_RADIUS * 2.0, "{between}");
+}
+
+/// Nothing of what stays solid of a tile beside a flight reaches into the flight's band: the cut is along the slope.
+#[test]
+fn no_cut_tile_reaches_into_the_flight_it_lies_beside() {
+    let plan = Layout::laid();
+    let bands = bands_of(&plan);
+    let mut cuts = 0;
+    for band in &bands {
+        for tile in band.beside() {
+            let Some(outline) = cut_outline(&plan, &bands, tile) else {
+                continue;
+            };
+            cuts += 1;
+            let middle = tile.to_vec2() + HALF;
+            let side = signf(band.normal.dot(middle) - band.center);
+            for point in outline {
+                let at = middle + point / (tuning::TILE_SIZE as f64);
+                let off = side * (band.normal.dot(at) - band.center);
+                assert!(off >= HALF_WIDTH - 1.0e-4, "{tile:?}: {off}");
+                assert!(
+                    point.x().abs() <= 16.001 && point.y().abs() <= 16.001,
+                    "in its own tile: {point:?}"
+                );
+            }
+        }
+    }
+    assert!(cuts > 20, "{cuts}");
+}
+
+/// The wedge between the flight that comes down to a landing and the one that leaves it has its point cut off too, so
+/// that her middle is past the landing's edge wherever she comes against it.
+#[test]
+fn the_wedge_between_two_flights_stops_short_of_the_landing() {
+    let plan = Layout::laid();
+    let bands = bands_of(&plan);
+    let mut wedges = 0;
+    for tile in plan.floor.keys().copied() {
+        if plan.is_walkable(tile) {
+            continue;
+        }
+        let down = slope_down_from_the_wedge(&plan, &bands, tile);
+        if down == 0 {
+            continue;
+        }
+        wedges += 1;
+        let beside_the_landing = plan.kind_at(tile + Cell::RIGHT) == Kind::StairwellFloor;
+        let way = if beside_the_landing { 1.0 } else { -1.0 };
+        let outline = cut_outline(&plan, &bands, tile).expect("cut");
+        let furthest = outline
+            .iter()
+            .map(|point| way * point.x())
+            .fold(f64::MIN, base::floats::maxf);
+        let face = 16.0 - (tuning::PLAYER_BODY_RADIUS + 1.5);
+        assert!(furthest <= face + 1.0e-4, "{tile:?}: {furthest}");
+        // It names the flight below, which is the one she walks down from there.
+        assert_eq!(down, -(way as i64), "{tile:?}");
+    }
+    // One at the middle landing of each stairwell.
+    assert_eq!(wedges, 2);
+}
+
+#[test]
+fn a_tile_with_no_flight_beside_it_stays_whole() {
+    let plan = Layout::laid();
+    let bands = bands_of(&plan);
+    assert_eq!(cut_outline(&plan, &bands, Cell::new(30, 0)), None);
+    assert_eq!(
+        slope_down_from_the_wedge(&plan, &bands, Cell::new(30, 0)),
+        0
+    );
+}

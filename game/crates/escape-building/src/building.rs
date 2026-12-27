@@ -280,3 +280,6 @@ impl SolidThings for Building {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -163,3 +163,6 @@ fn beyond(outline: &[Vec2], normal: Vec2, limit: f64) -> Vec<Vec2> {
     }
     kept
 }
+
+#[cfg(test)]
+mod tests;

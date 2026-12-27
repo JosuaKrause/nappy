@@ -137,3 +137,6 @@ fn the_explosions_outside(rows: &EventCatalogue, building: &Building) -> EventPl
     );
     bang
 }
+
+#[cfg(test)]
+mod tests;
