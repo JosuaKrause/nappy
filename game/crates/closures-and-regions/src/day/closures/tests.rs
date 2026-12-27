@@ -1,0 +1,345 @@
+//! The streets a day closes, on the drawn city: the old `tests/test_closure_planner.gd`, the planner's half of
+//! `tests/test_routes_closures_a.gd`, `_b`, `_c` and `tests/test_routes_fallen_trees.gd`.
+
+use super::*;
+use crate::drawn::{City, MAIN_ROAD, PARKS, SPLIT, city, city_with, key, tree_along};
+use base::tuning::{DAY_LENGTH_SECONDS, RUN_LENGTH_DAYS};
+use facts::{CityFixtures, DawnWishes, RouteTree};
+use rows::DaySpec;
+use rows::fixture::Fixture;
+
+struct Dawn {
+    spec: DaySpec,
+    tree: RouteTree,
+    region: RegionPlan,
+    fires: FireStreets,
+}
+
+fn walked() -> [StreetId; 3] {
+    [key(2, 5, false), key(3, 5, false), key(4, 2, true)]
+}
+
+fn dawn(city: &City, day: i64) -> Dawn {
+    Dawn {
+        spec: DaySpec::for_day(day, DAY_LENGTH_SECONDS),
+        tree: tree_along(city, &walked()),
+        region: RegionPlan::new(),
+        fires: FireStreets::default(),
+    }
+}
+
+impl Dawn {
+    fn closes(&self, city: &City, seed: i64) -> (Vec<RoadClosure>, Today) {
+        let mut today = city.today.clone();
+        let day = DayToPlan {
+            spec: &self.spec,
+            tree: &self.tree,
+        };
+        let mut draws = Random::new(seed);
+        let closed = plan(
+            day,
+            &city.map,
+            &mut today,
+            &self.region,
+            &self.fires,
+            &mut draws,
+            &mut RunTrace::new(),
+        );
+        (closed, today)
+    }
+}
+
+fn streets_of(closed: &[RoadClosure]) -> Vec<StreetId> {
+    closed
+        .iter()
+        .filter_map(RoadClosure::street)
+        .map(Segment::key)
+        .collect()
+}
+
+/// The first day that closes this many streets or more.
+fn day_closing(city: &City, at_least: i64) -> i64 {
+    (1..=RUN_LENGTH_DAYS)
+        .find(|&day| counts::count_on(day, city.map.city_seed()) >= at_least)
+        .expect("a day closes that many")
+}
+
+fn pool(city: &City, dawn: &Dawn, seed: i64) -> Vec<Segment> {
+    let day = DayToPlan {
+        spec: &dawn.spec,
+        tree: &dawn.tree,
+    };
+    let areas = city.now().calm_areas();
+    let home = city.map.home_street();
+    let mut draws = Random::new(seed);
+    shuffled_candidates(city.now(), home, &areas, day, &dawn.region, &mut draws)
+}
+
+#[test]
+fn every_street_may_close_but_her_routes_her_own_the_ways_into_calm_a_border_and_the_main_road() {
+    let city = city();
+    let mut dawn = dawn(&city, 2);
+    dawn.region.add_wall(city.street(9, SPLIT - 1, true));
+    dawn.region.add_door(city.street(10, SPLIT - 1, true));
+    let mut kept: Vec<StreetId> = walked().to_vec();
+    kept.push(city.map.home_street().key());
+    kept.push(key(9, SPLIT - 1, true));
+    kept.push(key(10, SPLIT - 1, true));
+    for area in city.now().calm_areas() {
+        kept.extend(area.access.iter().map(Segment::key));
+    }
+    for segment in city.map.street_network().segments() {
+        if city.map.is_main_road_segment(segment) {
+            kept.push(segment.key());
+        }
+    }
+    assert_eq!(city.now().calm_areas().len(), PARKS.len());
+    assert!(
+        kept.iter()
+            .any(|street| street.runs_up && i64::from(street.junction.x) == MAIN_ROAD)
+    );
+    let offered: Vec<StreetId> = pool(&city, &dawn, 1).iter().map(Segment::key).collect();
+    for segment in city.map.street_network().segments() {
+        let street = segment.key();
+        let may = city.map.has_street(street) && !kept.contains(&street);
+        assert_eq!(offered.contains(&street), may, "{street:?}");
+    }
+    assert_eq!(offered.len(), pool(&city, &dawn, 2).len());
+}
+
+#[test]
+fn a_street_beside_her_routes_is_tried_sooner_than_one_far_from_them() {
+    let city = city();
+    let dawn = dawn(&city, 2);
+    let rim: Vec<StreetId> = dawn.tree.rim();
+    let all = pool(&city, &dawn, 0);
+    let of_them = all
+        .iter()
+        .filter(|segment| rim.contains(&segment.key()))
+        .count();
+    assert!(of_them > 0);
+    let first: usize = (0..400)
+        .filter(|&seed| rim.contains(&pool(&city, &dawn, seed)[0].key()))
+        .count();
+    // Drawn alike they would come first as often as their share of the streets; beside the routes they weigh
+    // several times as much.
+    let alike = 400 * of_them / all.len();
+    assert!(first > alike * 2, "{first} of 400, alike {alike}");
+}
+
+#[test]
+fn a_day_closes_as_many_streets_as_it_draws_and_none_on_her_walk_or_kept_open() {
+    let city = city();
+    let number = day_closing(&city, 2);
+    let mut dawn = dawn(&city, number);
+    let wanted = counts::count_on(number, city.map.city_seed()) as usize;
+    let (closed, _) = dawn.closes(&city, 3);
+    assert_eq!(closed.len(), wanted);
+    for seed in 0..20 {
+        let (closed, _) = dawn.closes(&city, seed);
+        for street in streets_of(&closed) {
+            assert!(!walked().contains(&street), "{street:?}");
+            assert!(city.map.home_street().key() != street);
+        }
+    }
+    // Every street but the first one closed is kept open for an engine: only that one is left to close.
+    let free = streets_of(&closed)[0];
+    for segment in city.map.street_network().segments() {
+        if segment.key() != free {
+            dawn.fires.kept_open.insert(segment.key());
+        }
+    }
+    assert_eq!(streets_of(&dawn.closes(&city, 3).0), [free]);
+}
+
+#[test]
+fn no_street_closes_in_a_city_with_one_calm_area() {
+    let city = city_with(&PARKS[..1], |_| {});
+    let dawn = dawn(&city, day_closing(&city, 1));
+    assert!(dawn.closes(&city, 1).0.is_empty());
+    let two = city_with(&PARKS[..2], |_| {});
+    let dawn = self::dawn(&two, day_closing(&two, 1));
+    assert!(!dawn.closes(&two, 1).0.is_empty());
+}
+
+/// The judgement of one candidate on a city with these parks, these streets shut and this place to reach.
+fn holds(city: &City, shut: &[StreetId], places: &[Vec<Cell>]) -> bool {
+    let grid = ReachabilityGrid::build(city.now(), None);
+    let mut closed = OrderedSet::new();
+    for &street in shut {
+        closed.insert(street);
+    }
+    invariant_holds(city.now(), &grid, &city.now().calm_areas(), &closed, places)
+}
+
+/// Every street round `block`.
+fn round(block: Cell) -> [StreetId; 4] {
+    [
+        key(block.x, block.y, false),
+        key(block.x, block.y + 1, false),
+        key(block.x, block.y, true),
+        key(block.x + 1, block.y, true),
+    ]
+}
+
+#[test]
+fn two_calm_areas_stay_within_reach_of_her_door() {
+    let city = city();
+    assert!(holds(&city, &[], &[]));
+    assert!(holds(&city, &round(PARKS[2]), &[]), "two are left");
+    let mut two = round(PARKS[2]).to_vec();
+    two.extend(round(PARKS[1]));
+    assert!(!holds(&city, &two, &[]), "one is left");
+}
+
+#[test]
+fn a_place_she_must_reach_keeps_one_of_its_tiles_within_reach() {
+    let city = city();
+    let rect = city.street(PARKS[2].x, PARKS[2].y, false).tile_rect();
+    let cut = round(PARKS[2]);
+    // The middle of a street with a barrier at both mouths of it.
+    let behind = rect.position + Cell::new(rect.size.x / 2, 1);
+    let open = city.street(9, 9, false).tile_rect().position;
+    assert!(holds(&city, &[], &[vec![behind]]));
+    assert!(!holds(&city, &cut, &[vec![behind]]));
+    assert!(
+        holds(&city, &cut, &[vec![behind, open]]),
+        "one of a place's tiles is enough"
+    );
+    assert!(
+        !holds(&city, &cut, &[vec![open], vec![behind]]),
+        "every place is asked"
+    );
+}
+
+/// A tree at the curb of the middle of every street of `streets`.
+fn planted(streets: impl Fn(&City) -> Vec<StreetId>) -> City {
+    let mut city = city();
+    let trees: Vec<Fixture> = streets(&city)
+        .into_iter()
+        .map(|street| {
+            let segment = city.map.street_network().by_key(street).expect("a street");
+            let rect = segment.tile_rect();
+            let mut tile = rect.position + Cell::new(rect.size.x / 2, rect.size.y / 2);
+            if segment.is_horizontal() {
+                tile.y = rect.position.y + 1;
+            } else {
+                tile.x = rect.position.x + 1;
+            }
+            let at = city.map.grid().middle_of(tile);
+            Fixture::new(FixtureKind::StreetTree, at, tile, street, base::Vec2::ZERO)
+        })
+        .collect();
+    let fixtures = CityFixtures::new(&trees, city.map.grid());
+    city = city_with(&PARKS, |draft| draft.lay_fixtures(fixtures));
+    city
+}
+
+fn every_street(city: &City) -> Vec<StreetId> {
+    city.map
+        .street_network()
+        .segments()
+        .iter()
+        .map(Segment::key)
+        .collect()
+}
+
+#[test]
+fn a_fallen_tree_lies_only_where_a_tree_stood_and_leaves_that_pit_empty() {
+    let bare = city();
+    let lined = planted(every_street);
+    let mut fallen = 0;
+    let number = day_closing(&bare, 2);
+    for seed in 0..20 {
+        let (closed, _) = dawn(&bare, number).closes(&bare, seed);
+        assert!(
+            closed
+                .iter()
+                .all(|closure| closure.kind() != ClosureKind::FallenTree)
+        );
+        let (closed, today) = dawn(&lined, number).closes(&lined, seed);
+        for closure in &closed {
+            let street = closure.street().expect("a street's").key();
+            if closure.kind() != ClosureKind::FallenTree {
+                continue;
+            }
+            fallen += 1;
+            let pit = lined
+                .map
+                .fixtures()
+                .of_kind(FixtureKind::StreetTree)
+                .into_iter()
+                .find(|tree| tree.street() == street)
+                .expect("a tree on its street")
+                .tile();
+            assert!(today.is_tree_pit_emptied(pit), "{street:?}");
+        }
+    }
+    assert!(
+        fallen > 20,
+        "most closed streets that have trees get one: {fallen}"
+    );
+}
+
+#[test]
+fn a_street_without_trees_takes_its_cause_from_the_days_hand() {
+    let city = city();
+    let number = day_closing(&city, 2);
+    let hand = counts::kinds_for(number, city.map.city_seed());
+    for seed in 0..20 {
+        let (closed, _) = dawn(&city, number).closes(&city, seed);
+        let mut left = hand.clone();
+        for closure in closed {
+            let kind = closure.kind();
+            if kind == ClosureKind::Crane {
+                continue;
+            }
+            let at = left
+                .iter()
+                .position(|&held| held == kind)
+                .expect("in the hand");
+            left.remove(at);
+        }
+    }
+}
+
+#[test]
+fn a_fenced_parks_fence_is_no_street_of_the_days_quota() {
+    let city = city();
+    let number = day_closing(&city, 1);
+    let mut fenced = city.today.clone();
+    let wishes = DawnWishes {
+        day: number,
+        act: 1,
+        fenced: Some((PARKS[1], 1)),
+        spent_calm: vec![PARKS[1]],
+    };
+    fenced.repaint(
+        &city.map,
+        &facts::CityState::new(),
+        &wishes,
+        &mut RunTrace::new(),
+    );
+    let fenced = City {
+        map: city.map.clone(),
+        today: fenced,
+    };
+    assert_eq!(fenced.today.fenced_park_block(), Some(PARKS[1]));
+    let (closed, _) = dawn(&fenced, number).closes(&fenced, 2);
+    let park: Vec<&RoadClosure> = closed
+        .iter()
+        .filter(|closure| closure.kind() == ClosureKind::Park)
+        .collect();
+    assert_eq!(park.len(), ParkFence::fence(&fenced.map, PARKS[1]).len());
+    assert!(!park.is_empty());
+    let streets = closed.len() - park.len();
+    assert_eq!(
+        streets as i64,
+        counts::count_on(number, city.map.city_seed())
+    );
+    assert!(
+        closed[streets..]
+            .iter()
+            .all(|closure| closure.kind() == ClosureKind::Park)
+    );
+}

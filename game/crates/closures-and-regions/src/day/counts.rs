@@ -105,3 +105,6 @@ fn count_marbles(planned: i64, days: usize, ceiling: i64) -> Vec<i64> {
     }
     marbles
 }
+
+#[cfg(test)]
+mod tests;

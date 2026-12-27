@@ -123,3 +123,6 @@ fn carries_cars(city: CityNow<'_>, segment: &Segment) -> bool {
             .into_iter()
             .all(|junction| map.is_driveable_at(false, map.lattice().box_rect(junction).center()))
 }
+
+#[cfg(test)]
+mod tests;

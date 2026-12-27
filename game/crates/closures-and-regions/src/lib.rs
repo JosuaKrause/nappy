@@ -4,6 +4,8 @@
 //! streets kept open for a fire engine and the closed streets, is planned at each dawn (`day`).
 
 mod day;
+#[cfg(test)]
+mod drawn;
 mod regions;
 
 pub use day::{DayToPlan, plan_closures, plan_fire_streets, plan_walls_and_doors};
