@@ -282,6 +282,25 @@ fn who_is_told_that_a_car_cannot_stop_stands_on_the_road_until_it_is_by() {
     assert!(body.now().place.x() > at.x() + 0.9 * PACE);
 }
 
+/// Pushed onto the road while he steps aside he has taken no line over it, and no car holds him.
+#[test]
+fn who_has_no_line_over_the_road_walks_on_though_a_car_cannot_stop() {
+    let mut street = Street::new();
+    let mut body = street.walker(40.0, true);
+    street.with(|streets| {
+        body.step_aside(streets, Vec2::DOWN, 20.0, 2.0);
+        body.be_pushed(streets, Vec2::RIGHT * 50.0);
+    });
+    street.goes_for(&mut body, STEP);
+    assert!(
+        street.short_of_the_curb(&body) < 0.0,
+        "the case needs him on it"
+    );
+    street.cars.before_a_car = vec![WalkerId(1)];
+    street.with(|streets| body.hear_of_the_cars(streets));
+    assert!(body.now().velocity.x() > 0.0);
+}
+
 /// A place nobody gives back holds that curb for the rest of the day.
 #[test]
 fn every_way_out_gives_the_place_at_the_curb_back() {
