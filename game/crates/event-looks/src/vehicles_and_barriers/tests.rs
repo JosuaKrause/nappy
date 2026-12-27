@@ -715,3 +715,448 @@ fn the_guard_on_his_way_off_is_drawn_between_the_two_steps() {
     assert_eq!(man(0.5) - man(0.0), 10.0);
     assert_eq!(man(1.0) - man(0.0), 20.0);
 }
+
+/// Where the picture named `name` lies, the first one laid on `layer`.
+fn lies(all: &[(String, Drawn)], name: &str, layer: Layer) -> Rect {
+    let found = all.iter().find(|(its, d)| its == name && d.layer == layer);
+    box_of(&found.unwrap_or_else(|| panic!("no {name} in {all:?}")).1)
+}
+
+/// The box of a picture of 200 by 200 that stands with the middle of its lower edge at `foot`.
+fn standing_at(foot: Vec2) -> Rect {
+    Rect::at(foot - Vec2::new(100.0, 200.0), SIZE)
+}
+
+#[test]
+fn a_barrier_stays_where_it_stood_however_far_the_man_who_set_off_has_walked() {
+    for facing in [Vec2::RIGHT, Vec2::DOWN] {
+        let mut one = standing("roadblock");
+        (one.facing, one.axis) = (facing, facing);
+        one.posts = Some(PostsSeen {
+            chaser_side: -1,
+            posted: vec![1],
+            far_guard: None,
+        });
+        let before = laid(&roadblock(), &one);
+        let walked = Vec2::new(150.0, 90.0);
+        one.place += walked;
+        one.place_before = one.place;
+        let after = laid(&roadblock(), &one);
+        assert_eq!(before.len(), after.len());
+        let moved: Vec<bool> = before
+            .iter()
+            .zip(&after)
+            .map(|(one, then)| one != then)
+            .collect();
+        // Only the man and his shadow go with him.
+        assert_eq!(moved.iter().filter(|&&is| is).count(), 2, "{after:?}");
+        for ((name, was), (_, is)) in before.iter().zip(&after).filter(|(one, then)| one != then) {
+            assert!(name.contains("police"), "{name}");
+            let by = box_of(is).position - box_of(was).position;
+            assert!((by - walked).length() < 0.001, "{name} {by:?}");
+        }
+    }
+}
+
+#[test]
+fn each_posted_man_stands_on_his_side_of_the_barrier_and_looks_out_from_it() {
+    let man = ModelledFigure::Policeman;
+    for facing in [Vec2::RIGHT, Vec2::DOWN] {
+        let mut one = standing("roadblock");
+        (one.facing, one.axis) = (facing, facing);
+        for side in [-1, 1] {
+            one.posts = Some(PostsSeen {
+                chaser_side: 0,
+                posted: vec![side],
+                far_guard: None,
+            });
+            // A barrier down the screen has a man to each side of it, one across it has them behind and before.
+            let out = if facing == Vec2::DOWN {
+                Vec2::new(f64::from(side), 0.0)
+            } else {
+                Vec2::new(0.0, f64::from(side))
+            };
+            let way = base::eight_direction::nearest(out) as u8;
+            let name = man.picture(FigurePose::Standing, way, 0.0, None);
+            let all = laid(&roadblock(), &one);
+            let drawn = lies(&all, &name, Layer::Entities);
+            let feet = all.iter().find(|(its, _)| *its == name);
+            let off = feet.expect("him").1.feet - one.body_place.y();
+            if facing == Vec2::DOWN {
+                assert_eq!(off, 0.0);
+                let middle = drawn.center().x() - one.body_place.x();
+                assert!(middle * f64::from(side) > 10.0, "{middle}");
+            } else {
+                assert!(off * f64::from(side) > 10.0, "{off}");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_man_after_her_takes_the_pose_he_is_handed_and_both_who_walk_face_their_way() {
+    let man = ModelledFigure::Guard;
+    let look = RoadblockLook::new(Force::Army, man, pieces, |_, _| FigurePose::Jogging);
+    let mut one = standing("roadblock");
+    (one.way, one.travelled) = (3, 11.0);
+    one.posts = Some(PostsSeen {
+        chaser_side: 1,
+        posted: Vec::new(),
+        far_guard: Some(FarGuardSeen {
+            place: Vec2::new(300.0, 300.0),
+            place_before: Vec2::new(300.0, 300.0),
+            heading: Vec2::LEFT,
+            travelled: 23.0,
+            way: 5,
+        }),
+    });
+    let all = laid(&look, &one);
+    for name in [
+        man.picture(FigurePose::Jogging, 3, 11.0, None),
+        man.picture(FigurePose::Jogging, 5, 23.0, None),
+    ] {
+        assert!(all.iter().any(|(its, _)| *its == name), "{name}: {all:?}");
+    }
+    // Each has his long shadow, and the barrier is the army's.
+    let shadows = all.iter().filter(|(_, d)| d.layer == Layer::Shadows);
+    assert_eq!(shadows.count(), 4);
+    assert!(!with(&all, "army_road").is_empty() && with(&all, "police").is_empty());
+}
+
+#[test]
+fn what_is_handed_as_the_pieces_is_what_lies_there() {
+    fn nothing(_: &BodyStance) -> Vec<PieceLaid> {
+        Vec::new()
+    }
+    fn a_mouth(_: &BodyStance) -> Vec<PieceLaid> {
+        vec![PieceLaid {
+            piece: Piece::Alley,
+            along: 24.0,
+            length: 32.0,
+        }]
+    }
+    let barrier = |pieces: PiecesOf, one: &EventSeen| {
+        let look = RoadblockLook::new(Force::Police, ModelledFigure::Policeman, pieces, |_, _| {
+            FigurePose::Alert
+        });
+        laid(&look, one)
+    };
+    let one = standing("roadblock");
+    assert!(with(&barrier(nothing, &one), "barrier-kit/").is_empty());
+    let all = barrier(a_mouth, &one);
+    // It lies across the screen: its own picture, its middle as far along as was said.
+    let its = rows::barrier_kit::piece(Force::Police, Piece::Alley, true);
+    let on = lies(&all, &its.picture(), Layer::Entities);
+    assert_eq!(on.position, one.body_place + Vec2::new(24.0, 0.0) - its.middle());
+    let shadow = lies(&all, &its.shadow(), Layer::Shadows);
+    let at = one.body_place + Vec2::new(24.0, 0.0) - its.middle_of_the_shadow();
+    assert_eq!(shadow.position, at);
+    assert_eq!(with(&all, "police_").len(), 2);
+}
+
+#[test]
+fn a_boom_shows_how_far_it_is_up_for_the_way_its_street_runs_and_whether_it_has_power() {
+    use rows::barrier_kit::{boom, boom_steps};
+    let mut one = seen("checkpoint_gate");
+    one.clock = 100.0;
+    for (facing, runs_up) in [(Vec2::DOWN, true), (Vec2::RIGHT, false)] {
+        one.facing = facing;
+        let runs_up = rows::event_pictures::gate_runs_north_south(facing) && runs_up;
+        for (is_raised, step) in [(false, 0), (true, boom_steps() - 1)] {
+            for powered in [true, false] {
+                one.has_power = powered;
+                one.guard = Some(GuardNow {
+                    is_a_boom: true,
+                    is_raised,
+                    ..guard(false, false)
+                });
+                let all = laid(&BoomLook, &one);
+                let its = boom(runs_up, step, powered);
+                let shadow = lies(&all, &its.shadow(), Layer::Shadows);
+                assert_eq!(shadow.position, one.place - its.middle_of_the_shadow());
+                let slices: Vec<_> = all
+                    .iter()
+                    .filter(|(_, d)| d.layer == Layer::Entities)
+                    .collect();
+                assert!(slices.iter().all(|(name, _)| *name == its.picture()));
+                // Every slice is its part of one picture laid with its middle on the boom.
+                for (_, drawn) in slices {
+                    let Shape::Part { part, on, .. } = drawn.what else {
+                        panic!("a slice is a part");
+                    };
+                    assert_eq!(on.position - part.position, one.body_place - its.middle());
+                    assert_eq!(on.size, part.size);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn the_hut_is_the_booth_of_its_sidewalk_with_its_door_as_it_stands_and_its_guard_before_it() {
+    use base::Cell;
+    use rows::{barrier_kit::booth, event_boxes::hut_place};
+    let mut one = seen("checkpoint_hut");
+    one.guard = Some(guard(false, false));
+    for doorway in [Cell::UP, Cell::RIGHT, Cell::LEFT, Cell::DOWN] {
+        for (open, powered) in [(false, true), (true, true), (false, false)] {
+            (one.doorway, one.is_its_door_open, one.has_power) = (doorway, open, powered);
+            let all = laid(&CheckpointLook, &one);
+            let its = booth(hut_place(doorway), open, powered);
+            let on = lies(&all, &its.picture(), Layer::Entities);
+            assert_eq!(on.position, one.place - its.middle());
+            let shadow = lies(&all, &its.shadow(), Layer::Shadows);
+            assert_eq!(shadow.position, one.place - its.middle_of_the_shadow());
+        }
+    }
+    // He faces down the screen, standing, and raises his hand as he warns.
+    let man = ModelledFigure::Guard;
+    let south = base::eight_direction::nearest(Vec2::DOWN) as u8;
+    for (warns, pose) in [(false, FigurePose::Standing), (true, FigurePose::Alert)] {
+        one.guard = Some(guard(warns, false));
+        let all = laid(&CheckpointLook, &one);
+        let name = man.picture(pose, south, 0.0, None);
+        assert!(all.iter().any(|(its, _)| *its == name), "{name}: {all:?}");
+        assert_eq!(all.iter().filter(|(_, d)| d.layer == Layer::Shadows).count(), 2);
+    }
+}
+
+fn marked(mut one: EventSeen) -> EventSeen {
+    one.caret = Some(Caret {
+        is_lethal: false,
+        is_hollow: false,
+        strength: 1.0,
+    });
+    one
+}
+
+#[test]
+fn the_caret_lies_over_the_thing_it_marks() {
+    let mut hut = seen("checkpoint_hut");
+    hut.guard = Some(guard(false, false));
+    let mut block = standing("roadblock");
+    block.posts = Some(PostsSeen {
+        chaser_side: 1,
+        posted: Vec::new(),
+        far_guard: None,
+    });
+    let mut filling = standing("cafe_tables");
+    filling.variant = 1;
+    let all: [(&dyn Look<EventSeen>, EventSeen); 8] = [
+        (&BoomLook, seen("checkpoint_gate")),
+        (&CheckpointLook, hut),
+        (&CrashLook, seen("car_accident")),
+        (&FireLook, burning(front())),
+        (&SidewalkFillingLook, filling),
+        (&StreetLoopLook, standing("works_fence")),
+        (&VehicleLook, standing("delivery_van")),
+        (&roadblock(), block),
+    ];
+    for (look, one) in all {
+        let id = one.row.id().to_owned();
+        let without = laid(look, &one);
+        let with_it = laid(look, &marked(one));
+        assert!(with_it.len() > without.len(), "{id} has no caret");
+        let added = with_it.len() - without.len();
+        // The caret is what is new, after everything else of the thing, and no farther back than what it marks.
+        let first = without
+            .iter()
+            .zip(&with_it)
+            .position(|(one, then)| one != then)
+            .unwrap_or(without.len());
+        let caret = &with_it[first..first + added];
+        assert!(caret.iter().all(|(name, _)| name.is_empty()), "{id}");
+        if id == "car_accident" {
+            continue;
+        }
+        assert_eq!(first, without.len(), "{id}");
+    }
+}
+
+#[test]
+fn a_vehicle_heading_one_of_the_eight_ways_shows_that_ways_pictures_all_on_one_foot() {
+    use rows::VehicleKit;
+    for id in ["police_patrol", "fire_truck"] {
+        let mut one = seen(id);
+        let kit = VehicleKit::driving_as(one.row.look().picture()).expect("a kit");
+        for (way, name) in paint::SHADOW_WAYS.iter().enumerate() {
+            one.way = way as u8;
+            let all = laid(&VehicleLook, &one);
+            let body = lies(&all, &kit.body(name), Layer::Entities);
+            // The wheels are on the body's own canvas, and whoever rides in it is placed on that canvas.
+            let wheels = lies(&all, &kit.wheels(name, one.travelled), Layer::Entities);
+            assert_eq!(wheels, body, "{id} {name}");
+            for person in kit.people(name) {
+                let on = lies(&all, person.picture(), Layer::Entities);
+                assert_eq!(on.position, body.position + person.at(), "{id} {name}");
+            }
+            // Its long shadow lies under it: the shadow's ground point is where the thing stands.
+            let shadow = lies(&all, &kit.shadow(name), Layer::Shadows);
+            let ground = shadow.position + kit.ground_point_on_the_shadow() - one.place;
+            assert_eq!(ground.x(), 0.0);
+            let foot = body.end().y() - one.place.y();
+            assert!(foot >= ground.y() - 0.001, "{id} {name}: {foot} {ground:?}");
+        }
+    }
+}
+
+#[test]
+fn a_lamp_is_on_the_body_it_belongs_to_and_rides_with_it() {
+    use rows::VehicleKit;
+    let mut one = seen("police_patrol");
+    let kit = VehicleKit::driving_as(one.row.look().picture()).expect("a kit");
+    (one.is_on_a_call, one.has_a_way, one.is_walking) = (true, true, true);
+    one.covered_last_step = 2.0;
+    let mut heights = Vec::new();
+    for tenth in 0..40 {
+        one.travelled = f64::from(tenth) * 1.3;
+        one.way = 2;
+        let all = laid(&VehicleLook, &one);
+        let body = lies(&all, &kit.body("south"), Layer::Entities);
+        let lamps: Vec<_> = all
+            .iter()
+            .filter(|(_, d)| d.shine == Shine::InItsOwnColor)
+            .collect();
+        assert!(!lamps.is_empty());
+        for (name, drawn) in &lamps {
+            let on = box_of(drawn);
+            assert!((on.position - body.position).length() < 0.001, "{name}");
+            assert_eq!(drawn.feet, one.place.y(), "a lamp sorts with its vehicle");
+        }
+        heights.push(body.position.y());
+    }
+    assert!(heights.iter().any(|at| *at != heights[0]), "it never bobbed");
+}
+
+#[test]
+fn a_drawn_van_and_truck_face_the_way_they_head() {
+    use rows::event_pictures::{ARMY_TRUCK_BY_VIEW, UNMARKED_VAN_BY_VIEW};
+    for (id, views) in [
+        ("abduction", UNMARKED_VAN_BY_VIEW),
+        ("military_convoy", ARMY_TRUCK_BY_VIEW),
+    ] {
+        let mut one = seen(id);
+        // The ways from east on, clockwise, and whether the picture is turned over: the side picture is painted
+        // heading west and the diagonal ones heading east.
+        let ways = [
+            ("side", true),
+            ("front_diagonal", false),
+            ("front", false),
+            ("front_diagonal", true),
+            ("side", false),
+            ("back_diagonal", true),
+            ("back", false),
+            ("back_diagonal", false),
+        ];
+        for (way, (view, turned)) in ways.into_iter().enumerate() {
+            one.way = way as u8;
+            let name = crate::common::picture_of(views, view).expect("a view");
+            let all = laid(&VehicleLook, &one);
+            let found = all.iter().find(|(its, _)| its == name);
+            let drawn = &found.unwrap_or_else(|| panic!("{id} {way}: {all:?}")).1;
+            let Shape::Picture { turn, .. } = drawn.what else {
+                panic!("a picture");
+            };
+            assert_eq!(turn.is_mirrored, turned, "{id} {way}");
+            // Its wheels, a picture of their own, are turned the same way.
+            for (name, other) in &all {
+                if let Shape::Picture { turn, .. } = other.what
+                    && other.layer == Layer::Entities
+                {
+                    assert_eq!(turn.is_mirrored, turned, "{id} {way} {name}");
+                }
+            }
+        }
+    }
+}
+
+/// A stance of the parked vehicle `id` somewhere on the lattice where `is` holds, seen heading north or south.
+fn parked_where(is: impl Fn(&BodyStance, Vec2) -> bool) -> EventSeen {
+    let lattice = Rc::new(base::StreetLattice::new(
+        &base::CitySizes::of_the_game(),
+        None,
+    ));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    for row in rows.all().iter().filter(|r| !r.body().vehicles().is_empty()) {
+        for x in 0..120 {
+            for y in [5, 12, 19] {
+                let at = Vec2::new(f64::from(x) * 32.0 + 16.0, f64::from(y) * 32.0 + 16.0);
+                for facing in [Vec2::DOWN, Vec2::UP, Vec2::RIGHT] {
+                    let stance = BodyStance::by_the_lattice(row, at, facing);
+                    if is(&stance, facing) {
+                        let mut one = seen(row.id());
+                        (one.place, one.place_before) = (stance.center(), stance.center());
+                        one.body_place = stance.center();
+                        (one.facing, one.axis) = (facing, facing);
+                        one.way = base::eight_direction::nearest(facing) as u8;
+                        one.stance = Some(Rc::new(stance));
+                        return one;
+                    }
+                }
+            }
+        }
+    }
+    panic!("no parked vehicle stands so")
+}
+
+fn parked_kit(one: &EventSeen) -> &'static rows::VehicleKit {
+    let vehicles = one.row.body().vehicles();
+    rows::VehicleKit::of(vehicles[one.variant as usize % vehicles.len()]).expect("a kit")
+}
+
+#[test]
+fn the_row_on_the_road_beside_one_is_over_it_where_it_is_nearer_and_under_it_where_it_is_farther() {
+    use rows::VehicleKit;
+    for below in [true, false] {
+        let one = parked_where(|stance, _| {
+            let row = stance.row_on_the_road();
+            row.has_area() && (row.center().y() > 0.0) == below
+        });
+        let kit = parked_kit(&one);
+        let stance = one.stance.as_ref().expect("a stance");
+        let way = kit.standing_way(one.row.body(), i64::from(one.way));
+        let other = VehicleKit::of(one.row.body().row_on_the_road()).expect("the row's kit");
+        let row = stance.row_on_the_road();
+        let all = laid(&VehicleLook, &one);
+        let at = |name: &str| {
+            let found = all
+                .iter()
+                .position(|(its, d)| its == name && d.layer == Layer::Entities);
+            found.unwrap_or_else(|| panic!("no {name}: {all:?}"))
+        };
+        let (mine, theirs) = (at(&kit.body(way)), at(&other.body(way)));
+        assert_eq!(theirs > mine, below);
+        // It stands abreast of the thing where the road is, its shadow under it.
+        let along = base::floats::clampf(0.0, row.position.x(), row.end().x());
+        let foot = one.place + Vec2::new(along, row.end().y());
+        assert_eq!(box_of(&all[theirs].1), standing_at(foot));
+        let shadow = lies(&all, &other.shadow(way), Layer::Shadows);
+        assert_eq!(shadow.position, foot - other.ground_point_on_the_shadow());
+    }
+}
+
+#[test]
+fn whoever_works_at_a_parked_one_is_placed_on_its_canvas_and_its_shadow_lies_under_it() {
+    let mut one = standing("ice_cream_van");
+    let mut crew = ports::VanCrew::new(true, 1, Vec::new());
+    let way = parked_kit(&one).standing_way(one.row.body(), i64::from(one.way));
+    let kit = parked_kit(&one);
+    let mut found = false;
+    for tenth in 0..400 {
+        crew.go_on_to(f64::from(tenth) * 0.1);
+        one.carried.crew = Some(crew.clone());
+        let all = laid(&VehicleLook, &one);
+        let body = lies(&all, &kit.body(way), Layer::Entities);
+        for person in kit.people(way) {
+            if all.iter().any(|(name, _)| name == person.picture()) {
+                found = true;
+                let on = lies(&all, person.picture(), Layer::Entities);
+                assert!((on.position - (body.position + person.at())).length() < 0.001);
+            }
+        }
+        let shadow = lies(&all, &kit.shadow(way), Layer::Shadows);
+        let ground = shadow.position + kit.ground_point_on_the_shadow();
+        assert!((ground.x() - body.center().x()).abs() < 0.001, "{ground:?} {body:?}");
+    }
+    assert!(found);
+}
