@@ -180,7 +180,13 @@ fn the_guard_is_set_as_the_task_is_told_of_goes_where_the_arrow_points_and_comes
     });
     task.arrow = Arrow::at(Target::Event(other_event));
     stage.events.told.clear();
+    let his = stage.events.live.get(him).expect("he stands").place;
+    stage.view.picture = base::Rect::at(his - Vec2::new(8.0, 8.0), Vec2::new(16.0, 16.0));
     bench.lend(&mut stage, |lent| task.step(0.1, &mut offer, lent));
+    assert!(stage.events.told.is_empty(), "never while she sees him");
+    // Asked again as the arrow next chooses, with nothing else changed.
+    stage.view.picture = base::Rect::at(stage.her.place, Vec2::new(1.0, 1.0));
+    bench.lend(&mut stage, |lent| task.step(0.5, &mut offer, lent));
     assert!(
         stage
             .events
