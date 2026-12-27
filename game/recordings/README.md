@@ -12,8 +12,8 @@ classes, and change nothing of it.
   ([rows/README.md](rows/README.md)).
 - **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
   ([facts/README.md](facts/README.md)).
-- **`steps/`** has no script yet: it says what both games write of each step of a walked day, and how two such walks are
-  compared ([steps/README.md](steps/README.md)).
+- **`steps/`** says what both games write of each step of a walked day and how two such walks are compared, and has the
+  script by which the old game writes one ([steps/README.md](steps/README.md)).
 
 **A question is written twice**, in GDScript here and in Rust in the crate's `tests/old_game/`, under one name. Where
 both sides draw the inputs, they draw the same from that name, so only answers are kept. When a question changes, the

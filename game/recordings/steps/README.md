@@ -190,8 +190,8 @@ it.
 - **What a listener of a signal asks is asked in the part that gave the signal.** The new game reads what was told later,
   so such a question, as the run log's after a loss, is asked by each alone, which is no difference.
 
-**A question is noted by a function put in front of the old one.** On the tag the old one gets another name, and one of
-the old name writes the question down, asks it, and writes down what it answers: a line at its head would know no answer
+**A question is noted by a function put in front of the old one**, in a subclass, which writes the question down, asks
+it, and writes down what it answers: a line at its head would know no answer
 of a function with many ways out. The few the table calls `no function` are noted where it says.
 
 The parts of a step in the old game, each said by a line at the head of the function:
@@ -219,6 +219,12 @@ Read off the old game, for those whose name leaves it open:
 | `events`: `intensity` | the share of its most that it has now, as `EventLook._share_of_its_peak_now()` works it out: `current_intensity()` over `peak()`, 0 to 1, and 1 for a row without a peak | `ports::EventSeen::intensity` |
 | `events`: `gives her` | `source().contribution_at()` at her place at the step's end, excitement a second: walls counted, before the baby's own sensitivity, and before anything is left out because a door holds her or a stronger barrier counts | `ports::ExcitementSource::gives_at()` there, after 0 seconds |
 | `walkers`, `cars`: `lane` | `LaneMover.lane_key()`, the one number made of street, lane and direction; not `_lane`, which is the lane's place across its street | `ports::LaneBodyNow::lane`, made by `facts::lane_key()` |
+| `given`: `keys` | `Stroller.input_she_moves_by()`: the way on the picture, after the ground's rule | `ports::HerKeys` |
+| `her`: `stride` | `DrawnStep.at_the_tick()` of her figure, which a walk and a run share | `ports::HerSeen::stride` |
+| `walkers`: `doing` | `is_held_back()`; `_door_state` is not `WALKING`; it is `INSPECTION`; `_stands_at_the_curb()`; the tile it stands on is a road's | the same five |
+| `cars`: `doing` | `is_held_back()`; `mood().is_startled()`; `waits_for_people()`; `_stopped_for_her` | the same four |
+| `events`: `flock` | the places of its birds, `global_position` and offset narrowed to 32 bits, added up in 32 bits | the same |
+| `ground written`: `shut for` | `BlockedLayer.blocks()` of each layer but the ground's own, once for each tile of `obstruct()` and `release()`: the body's, then its lanes' up, across and for walkers | the same |
 | `orders to her`: `which` and its numbers | the line of the order in `ports::HerOrder`, from 0, and its values in the order they stand there; a mark's level 0 to 2 and its source, 0 the crowd and 1 the events | the same |
 
 `HerOrder::ComeFromBehind` has six numbers where there is room for four. It is given while she waits behind her door,
@@ -299,19 +305,43 @@ it.
   group one of them does not say, unless `--without` names it, and two words that have one number.
 - **A walk that ends sooner** is a difference like any other.
 
-## For the recorder in the old game
+## The recorder of the old game
 
-It stands on the tag `last-godot`, beside `moments/`, which boots the game from `main.tscn`, holds its flags and its
-fixed step, and hears its signals already. What this form asks beyond that:
+```sh
+game/recordings/steps/record.sh day-06.walk day-06 -- --seed 4242 --day 6 --route mark,task,calm,home
+game/recordings/steps/record.sh whole.walk day-06 --whole 400-405 --of 525 -- --seed 4242 --day 6 --route mark,task,calm,home
+game/recordings/steps/record.sh alone day-06 -- --seed 4242 --day 6 --route mark,task,calm,home
+```
 
-- **When it writes.** A node of `process_physics_priority` above every other's, as `moments/count.gd` has, comes after
-  the whole step. For `given` a second node, added to the stroller as its last child once she is in the tree: the
+`--help` has every flag. A walk is played twice and kept only where both files are the same. `alone` plays it with the
+recorder and without it and holds the last step of both against each other. **What the old game does not say yet stands in
+`UNSAID` of `record.gd`**, with why; the script names it after every walk, and the comparison is asked `--without` it.
+
+**`small/` holds the walks of `small.tsv`, each packed with gzip**: `gunzip -c small/NAME.walk.gz > NAME.walk` before it is
+compared. `record.sh small` makes them again.
+
+**Nothing of `src/` is changed and nothing of it copied.** What no state and no signal tells is heard by the subclasses in
+`heard/`: one is put on the living thing (`Notes.put_on()`), which keeps every value it holds, and each of its functions
+notes what it is called with and calls the one it stands in front of. A `static` function cannot be heard in this way.
+
+`draws` has a line for every name of `GENERATORS` in `state.gd`, in that order and in every step, 0 where none is alive.
+After the first and the last step the recorder walks all that `main` holds and names each generator that nobody counts.
+Under `route bag` stands the bag of what her route brings (`EventDirector._route`), under `resistance`
+`ResistanceDirector._rng`. A bag that a unit of the streets draws from while its work is under way (`ViewBag`) is counted by
+nobody: what it decided shows in the events.
+
+### How it works, and why
+
+It boots the game from `main.tscn` under a node of its own, with its flags and its fixed step:
+
+- **When it writes.** A node of `process_physics_priority` above every other's comes after
+  the whole step. For `given` a second node, kept the last child of the stroller: the
   children step in order after her, the baby first and `CameraTickPlace` last, and before all that stands beside her.
 - **From the first step of the day that is walked** (`RunFlow.Mode.WALKING`, her way home included) to the one in which
   the day ends, that one included. The first is step 1. **A step counts by whether the tree was paused before it**,
   noted at its beginning by a node of the lowest `process_physics_priority` that runs always: one that begins paused is
   none and has no number. By the end of the last step the tree is paused always, since whatever ends the day pauses it
-  on the spot; so `count.gd`, which asks only then, leaves that step out, and this recorder may not.
+  on the spot.
 - **In the last step the second node may not be called**, the one that notes `given`: the tree was paused before her
   turn. Then `given` is written with 0 things.
 - **The bytes.** A `PackedByteArray` for the step, filled with `encode_float()`, `encode_double()`, `encode_s32()` and
@@ -325,15 +355,14 @@ fixed step, and hears its signals already. What this form asks beyond that:
 - **`answers`** go by `answers.tsv` and "Which questions are written down" above. They need one variable that says who is
   stepping, the part and the walker, the car or the event, and one count for each seam. A question's print is two short
   sums.
-- **Which steps are whole** comes from outside, as `moments/` takes its settings (`FROM-TO`), so that the first
+- **Which steps are whole** comes from outside (`FROM-TO`), so that the first
   difference can be asked for again. It may quit after the last of them: it writes its end then, and the comparison
   finds the difference it was made for, or says that the rest of the walk is not proven.
-- **What signals do not tell** is noted by one line added on the tag at the head of the old function, as the plan allows
-  there: each function of `Stroller` that `ports::HerOrder` stands for (`shove()`, `detain()`, `lead()`, `release()`,
+- **What signals do not tell** is noted in front of the old function: each function of `Stroller` that `ports::HerOrder` stands for (`shove()`, `detain()`, `lead()`, `release()`,
   `teleport_to()`, `warn()` and the rest), and the functions that shut and open a tile of the day's map for `ground
   written`. **The signals of `EventBus` that `ports::Told::signal()`
   names, with `about()`'s word, are `told`**; the others are left out.
-- **`drawn`** is worked out from the nodes as `ports::fingerprint` says. It is the largest piece, and the walks are
+- **`drawn`** is to be worked out from the nodes as `ports::fingerprint` says. It is the largest piece, and the walks are
   worth recording before it is there: a group that is not said has the byte 2.
 - **`draws`** counts a generator from the state its seed gives, one more generator seeded alike, to its own, one bit of
   the distance after another (whole numbers wrap in GDScript as this needs):
@@ -358,8 +387,7 @@ fixed step, and hears its signals already. What this form asks beyond that:
   `PanTimetable`, where one of them is still there once the day is walked. One that is made, asked and thrown away
   within a step is seen in what it decided.
 - **Three clocks of the machine stand still**, or a busy machine records another day than an idle one, which days 13 and
-  14 did. `count.gd` stands beside with all three, two of them as each node comes into the tree
-  (`get_tree().node_added`):
+  14 did. Two of them are stopped as each node comes into the tree (`get_tree().node_added`):
   - the work ahead of her: `EventManager.use_clock()` with a clock that always says 0, and `Engine.get_process_frames`;
   - the scenery made ready round her: `SceneryResidency.budget_usec`, set to more than is ever spent (`1 << 40`);
   - the limit on a rig's run: `RigLock._quit_deadline_msec` of `main._rig_lock`, set to 0 in every step. The recorder

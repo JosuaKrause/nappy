@@ -1,0 +1,280 @@
+extends Node
+## **Plays one walk of the old game and writes it down step by step**, in the form of `README.md` beside this file. It boots
+## the game from `main.tscn` under this node, with the same dev flags, read by `main` itself. `record.sh` runs it and says
+## how; what it sets in the environment:
+##
+## - `STEPS_OUT`: the file. `STEPS_WALK`: the walk's name. `STEPS_FLAGS`: the dev flags, for the head.
+## - `STEPS_LAST`: after how many steps of the day the walk ends; 0 where the day ends it.
+## - `STEPS_WHOLE`: `FROM-TO`, the steps written whole. `STEPS_OF`: how many steps the whole walk has, where the recording
+##   may stop behind the last whole one.
+## - `STEPS_ALONE`: 1 to play the walk with nothing heard and nothing put on, and to read the last step alone: what
+##   the last step says then is what it says with the recorder.
+##
+## **It only reads, but for the machine's clocks**, which stand still, or a busy machine would play another walk than an idle
+## one. What no state tells is heard by the subclasses in `heard/`, put on the living things as they come into the tree.
+##
+## A step is noted at its beginning (a child that runs before every other node), right after the camera's place (a last
+## child of the stroller) and at its end (this node, which runs after every other).
+
+const MAIN := preload("res://scenes/main.tscn")
+const MainScript := preload("res://src/main.gd")
+const Book := preload("res://game/recordings/steps/book.gd")
+const State := preload("res://game/recordings/steps/state.gd")
+const Notes := preload("res://game/recordings/steps/heard/notes.gd")
+const Her := preload("res://game/recordings/steps/heard/her.gd")
+const Blocked := preload("res://game/recordings/steps/heard/blocked.gd")
+const NOTES_WHAT_IS_GIVEN := "NotesWhatIsGiven"
+## The generators that draw at dawn alone, by their holder: what they drew is in the recordings of the cities.
+const OF_DAWN: Array[String] = ["_rng of park_layout.gd"]
+const NO_BUDGET_USEC := 1 << 40
+## What the clock says to whoever asks how long a thing took.
+const LAST := 2147483647
+## The groups this game does not say yet, and why.
+const UNSAID: Dictionary[String, String] = {
+	"drawn": "the list of what is drawn has to be worked out from the nodes",
+	"answers": "the questions at the seven seams are not heard yet",
+}
+## The signals of the bus that `ports::Told` has no line for.
+const NOT_TOLD: Array[String] = ["sleepiness_changed", "excitement_changed", "day_time_changed"]
+## Those whose whole number is the number of a kind, which says nothing about whom it was.
+const OF_A_KIND: Array[String] = ["baby_state_changed", "run_ended", "tutorial_place_entered", "escape_out"]
+
+var _main: MainScript
+var _book := Book.new()
+var _state: State
+var _steps := 0
+## The day that is walked: the run is a day further once it is won.
+var _day := 0
+var _last := 0
+var _alone := false
+## Whether the step under way counts: she walks the day and the tree was not paused before it.
+var _counts := false
+var _given := []
+var _over := false
+
+
+## A child that calls back in its turn of the step.
+class InItsTurn extends Node:
+	var calls: Callable
+
+	func _init(callback: Callable, first: bool) -> void:
+		calls = callback
+		if first:
+			process_physics_priority = -LAST
+			process_mode = Node.PROCESS_MODE_ALWAYS
+
+	func _physics_process(_delta: float) -> void:
+		calls.call()
+
+
+## A run log that writes nothing on disk. It is open, so that the log's own look at the step asks what it asks.
+class SilentLog extends "res://tests/recording_log.gd":
+	## Overrides Telemetry.note.
+	func note(_kind: String, _text: String) -> void:
+		pass
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_physics_priority = LAST
+	_alone = OS.get_environment("STEPS_ALONE") == "1"
+	_last = OS.get_environment("STEPS_LAST").to_int()
+	var whole := OS.get_environment("STEPS_WHOLE")
+	var from := whole.get_slice("-", 0).to_int()
+	var to := whole.get_slice("-", 1).to_int() if whole.contains("-") else -1
+	if not _book.open(OS.get_environment("STEPS_OUT"), from, to):
+		push_error("steps: cannot write %s" % OS.get_environment("STEPS_OUT"))
+		get_tree().quit(2)
+		return
+	add_child(InItsTurn.new(_begin_the_step, true))
+	get_tree().node_added.connect(_node_came)
+	if not _alone:
+		_listen()
+	var silent := SilentLog.new()
+	silent.begin_run(0)
+	_main = MAIN.instantiate() as MainScript
+	_main.use_run_log(silent)
+	_state = State.new(_main)
+	add_child(_main)
+
+
+## Stops the clocks a node has, and hears it where something has to be heard.
+func _node_came(node: Node) -> void:
+	if node is EventManager:
+		(node as EventManager).use_clock(func() -> int: return 0, Engine.get_process_frames)
+	elif node is SceneryResidency:
+		(node as SceneryResidency).budget_usec = NO_BUDGET_USEC
+	_state.node_came(node)
+	if _alone:
+		return
+	if node is Stroller:
+		_put_on(node, Her)
+		node.ready.connect(func() -> void:
+			var notes := InItsTurn.new(_note_what_is_given, false)
+			notes.name = NOTES_WHAT_IS_GIVEN
+			node.add_child(notes), CONNECT_ONE_SHOT)
+
+
+func _put_on(thing: Object, script: GDScript) -> void:
+	if not Notes.put_on(thing, script):
+		_fail("the recorder cannot hear %s" % script.resource_path)
+
+
+func _fail(why: String) -> void:
+	push_error("steps: %s" % why)
+	get_tree().quit(2)
+
+
+func _begin_the_step() -> void:
+	var lock: RigLock = _main.get("_rig_lock") as RigLock
+	if lock != null:
+		lock.set("_quit_deadline_msec", 0)
+	var flow: RunFlow = _main.get("_flow") as RunFlow
+	_counts = not _over and flow != null and flow.mode() == RunFlow.Mode.WALKING and not get_tree().paused \
+			and _state.day() != null and _state.day().is_running()
+	_given = []
+	Notes.clear()
+	if not _counts:
+		return
+	_steps += 1
+	if _steps == 1:
+		_day = _state.run().header().day()
+	if _alone:
+		return
+	var map: CityMap = _state.crowd().get("_map") as CityMap if _state.crowd() else null
+	if map != null:
+		_put_on(map.get("_blocked") as Object, Blocked)
+	var player := _state.her()
+	var notes: Node = player.get_node(NOTES_WHAT_IS_GIVEN)
+	if notes.get_index() < player.get_child_count() - 1:
+		player.move_child(notes, -1)
+
+
+func _note_what_is_given() -> void:
+	if _counts:
+		_given = _state.say_given()
+
+
+## The end of a step.
+func _physics_process(_delta: float) -> void:
+	if not _counts:
+		return
+	var ended := _state.day().phase() == GameEnums.DayPhase.OVER
+	var is_last := ended or (_last > 0 and _steps >= _last)
+	if not _alone or is_last:
+		_write_the_step()
+	var whole_to := OS.get_environment("STEPS_WHOLE").get_slice("-", 1).to_int()
+	var may_stop := OS.get_environment("STEPS_OF").to_int() > 0 and _steps >= whole_to
+	if is_last or may_stop:
+		_over = true
+		_finish(is_last)
+
+
+func _write_the_step() -> void:
+	var words := _state.words
+	_book.say("given", _given)
+	_book.say("her", _state.say_her())
+	_book.say("camera", _state.say_camera())
+	_book.say("baby", _state.say_baby())
+	_book.say("day", _state.say_day())
+	_book.say("orders to her", Notes.orders)
+	_book.say("walkers", _state.say_walkers())
+	_book.say("cars", _state.say_cars())
+	_book.say("events", _state.say_events())
+	_book.say("warnings", _state.say_warnings())
+	_book.say("ground written", Notes.ground)
+	_book.say("told", Notes.told)
+	words["told"] = Notes.told
+	_book.say("draws", _state.say_draws())
+	if _steps == 1 or _alone:
+		_look_for_uncounted_generators()
+	_book.end_step(words)
+
+
+func _finish(is_last: bool) -> void:
+	var header := _state.run().header()
+	var of := OS.get_environment("STEPS_OF").to_int()
+	var head := [
+		["walk", OS.get_environment("STEPS_WALK")], ["game", "old last-godot"], ["moved by", "keys"],
+		["seed", header.run_seed()], ["day", _day], ["steps a second", Engine.physics_ticks_per_second],
+		["steps", of if of > 0 else _steps], ["settings", OS.get_environment("STEPS_FLAGS")], ["run", "-"],
+		["answers", FileAccess.get_md5(Book.ANSWERS)],
+	]
+	_look_for_uncounted_generators()
+	if not _book.close(head):
+		_fail("the file could not be closed")
+		return
+	for group in UNSAID:
+		print("steps: NOT SAID: %s: %s" % [group, UNSAID[group]])
+	print("steps: %d steps of day %d, %s" % [_steps, _day, "to the walk's end" if is_last else "stopped early"])
+	get_tree().quit()
+
+
+## Walks everything `main` holds and names each generator that `draws` counts under no name: one that nobody counts could draw
+## otherwise and no recording would show it.
+func _look_for_uncounted_generators() -> void:
+	var counted := {}
+	var by_name := _state.generators()
+	for named: String in by_name:
+		for generator: RandomNumberGenerator in by_name[named] as Array:
+			counted[generator.get_instance_id()] = true
+	var seen := {}
+	var told := {}
+	var left: Array = [[_main, "main"]]
+	while not left.is_empty():
+		var next: Array = left.pop_back()
+		var thing: Variant = next[0]
+		var holder: String = next[1]
+		if thing is Array:
+			for one: Variant in thing as Array:
+				if one is Object or one is Array or one is Dictionary:
+					left.append([one, holder])
+		elif thing is Dictionary:
+			for one: Variant in (thing as Dictionary).values():
+				if one is Object or one is Array or one is Dictionary:
+					left.append([one, holder])
+		elif thing is Object and is_instance_valid(thing):
+			var object: Object = thing
+			if seen.has(object.get_instance_id()) or object == self:
+				continue
+			seen[object.get_instance_id()] = true
+			if object is RandomNumberGenerator:
+				if not counted.has(object.get_instance_id()) and not told.has(holder) and holder not in OF_DAWN:
+					told[holder] = true
+					print("steps: NOT COUNTED in draws: %s" % holder)
+				continue
+			if object is Node:
+				left.append([(object as Node).get_children(), holder])
+			var script: Script = object.get_script() as Script
+			if script == null:
+				continue
+			for property in object.get_property_list():
+				var usage: int = property["usage"]
+				var kind: int = property["type"]
+				if usage & PROPERTY_USAGE_SCRIPT_VARIABLE != 0 and kind in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY, TYPE_NIL]:
+					var named: String = property["name"]
+					left.append([object.get(named), "%s of %s" % [named, script.resource_path.get_file()]])
+
+
+func _listen() -> void:
+	for described: Dictionary in EventBus.get_signal_list():
+		var named: String = described["name"]
+		if named in NOT_TOLD or ClassDB.class_has_signal("Node", named) or ClassDB.class_has_signal("Object", named):
+			continue
+		EventBus.connect(named, func(...arguments: Array) -> void: _heard(named, arguments))
+
+
+## Notes a signal and whom it was about: the first word it carries, a node's row, or else its first whole number.
+func _heard(named: String, arguments: Array) -> void:
+	if not _counts:
+		return
+	var about := ""
+	var number := ""
+	for argument: Variant in arguments:
+		if about == "" and argument is EventInstance:
+			about = (argument as EventInstance).row_id()
+		elif about == "" and (argument is String or argument is StringName):
+			about = str(argument)
+		elif number == "" and argument is int and named not in OF_A_KIND:
+			number = str(argument)
+	Notes.told.append_array([named, about if about != "" else number])

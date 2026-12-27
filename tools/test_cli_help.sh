@@ -334,6 +334,8 @@ assert_exit "ci-local.sh --help" zero ./tools/ci-local.sh --help
 assert_exit "ci-local.sh -h"     zero ./tools/ci-local.sh -h
 assert_exit "game.sh --help" zero ./tools/game.sh --help
 assert_exit "game.sh -h"     zero ./tools/game.sh -h
+assert_exit "record.sh --help" zero ./game/recordings/steps/record.sh --help
+assert_exit "record.sh -h"     zero ./game/recordings/steps/record.sh -h
 assert_exit "test_runner_fixtures.sh --help" zero ./tools/test_runner_fixtures.sh --help
 assert_exit "land-prs.sh --help" zero ./tools/land-prs.sh --help
 assert_exit "land-prs.sh -h"     zero ./tools/land-prs.sh -h
@@ -529,6 +531,17 @@ assert_exit "game.sh check (stray word)" nonzero ./tools/game.sh check her cars
 assert_exit "game.sh test (no crate)"    nonzero ./tools/game.sh test
 assert_exit "game.sh page (stray word)"  nonzero ./tools/game.sh page her
 # What follows `steps` is the program's own to refuse, which its tests hold (crates/runner-and-comparer, cli/tests.rs).
+assert_exit "record.sh (no word)" nonzero ./game/recordings/steps/record.sh
+assert_exit "record.sh (--bogus)" nonzero ./game/recordings/steps/record.sh --bogus
+assert_exit "record.sh (no walk)" nonzero ./game/recordings/steps/record.sh out.walk
+assert_exit "record.sh (no dev flags)" nonzero ./game/recordings/steps/record.sh out.walk day --steps 3 --
+assert_exit "record.sh (unknown dev flag)" nonzero ./game/recordings/steps/record.sh out.walk day -- --bogus
+assert_exit "record.sh (steps no number)" nonzero ./game/recordings/steps/record.sh out.walk day --steps x -- --seed 1
+assert_exit "record.sh (whole backward)" nonzero ./game/recordings/steps/record.sh out.walk day --whole 5-3 -- --seed 1
+assert_exit "record.sh (of alone)" nonzero ./game/recordings/steps/record.sh out.walk day --of 9 -- --seed 1
+assert_exit "record.sh (no such folder)" nonzero ./game/recordings/steps/record.sh no-such-folder/out.walk day -- --seed 1
+assert_exit "record.sh (small, stray word)" nonzero ./game/recordings/steps/record.sh small a b
+assert_exit "record.sh (alone, no walk)" nonzero ./game/recordings/steps/record.sh alone
 assert_exit "game.sh steps (no command)" nonzero ./tools/game.sh steps
 assert_exit "ci-local.sh --bogus"    nonzero ./tools/ci-local.sh --bogus
 assert_exit "ci-local.sh (stray word)" nonzero ./tools/ci-local.sh gates
