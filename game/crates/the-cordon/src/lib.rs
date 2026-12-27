@@ -14,6 +14,7 @@ mod cordon;
 mod kept;
 mod leaving;
 mod line;
+mod look;
 mod officer;
 #[cfg(test)]
 mod old_game;
@@ -25,3 +26,4 @@ mod walks;
 
 pub use cordon::ParkCordon;
 pub use kept::KeptWalkField;
+pub use look::{CordonHands, CordonLook};

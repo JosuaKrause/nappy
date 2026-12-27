@@ -6,6 +6,7 @@
 
 use base::floats::{clampf, maxf, move_toward, roundi};
 use base::{Vec2, polygons};
+use ports::CordonHandSeen;
 
 /// How far he has walked after letting a pole go when the hand sets off for the next, is at the bundle, leaves it, and
 /// is out at his side again, in px.
@@ -81,6 +82,8 @@ pub(crate) struct Pole {
     pub(crate) place: Vec2,
     pub(crate) falls_for: f64,
     pub(crate) fallen: f64,
+    /// The hand it was let go from, `None` for one simply put there.
+    pub(crate) from: Option<CordonHandSeen>,
 }
 
 impl Pole {
@@ -107,37 +110,46 @@ impl Poles {
             .position(|pole| pole.place.distance_to(place) < 1.0)
     }
 
-    fn put(&mut self, place: Vec2, falls_for: f64, fallen: f64) {
+    fn put(&mut self, place: Vec2, falls_for: f64, fallen: f64, from: Option<CordonHandSeen>) {
         self.0.push(Pole {
             place,
             falls_for,
             fallen,
+            from,
         });
     }
 
     /// He comes toward `place`, `left` px of his walk away at `pace`: lets its pole go in time for it to stand when he
     /// is there. `another` says whether there is one more after it.
-    pub fn come_toward(&mut self, arm: &mut Arm, place: Vec2, left: f64, pace: f64, another: bool) {
+    pub fn come_toward(
+        &mut self,
+        arm: &mut Arm,
+        hand: CordonHandSeen,
+        place: Vec2,
+        left: f64,
+        pace: f64,
+        another: bool,
+    ) {
         if left > LETS_GO_BEFORE || pace <= 0.0 || left / pace > FALLS_AT_MOST {
             return;
         }
         if self.at(place).is_none() && arm.is_ready() {
-            self.put(place, maxf(left / pace, 0.001), 0.0);
+            self.put(place, maxf(left / pace, 0.001), 0.0, Some(hand));
             arm.let_go(another);
         }
     }
 
     /// The pole at `place` stands from now: the one let go on the way, one that falls from his hand where he is beside
     /// it with one, and otherwise simply there.
-    pub fn plant(&mut self, arm: &mut Arm, officer: Vec2, place: Vec2, another: bool) {
+    pub fn plant(&mut self, arm: &mut Arm, hand: CordonHandSeen, place: Vec2, another: bool) {
         if self.at(place).is_some() {
             return;
         }
-        if arm.is_ready() && officer.distance_to(place) <= BESIDE {
-            self.put(place, FALLS_LATE, 0.0);
+        if arm.is_ready() && hand.place.distance_to(place) <= BESIDE {
+            self.put(place, FALLS_LATE, 0.0, Some(hand));
             arm.let_go(another);
         } else {
-            self.put(place, 0.0, f64::INFINITY);
+            self.put(place, 0.0, f64::INFINITY, None);
         }
     }
 }

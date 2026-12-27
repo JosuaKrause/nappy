@@ -10,7 +10,10 @@ use crate::strung::Poles;
 use crate::walks::Read;
 use base::{Cell, CellRect, OrderedSet, Rect, RunTrace, Vec2};
 use facts::{BodyOwner, CityNow, EventId, ParkFence, PlanId, Today, WorldMap};
-use ports::{AroundHer, Cordon, CordonOfficerSeen, CordonSeen, HoldsGround, ParkFolk};
+use ports::{
+    AroundHer, Cordon, CordonFall, CordonOfficerSeen, CordonPoleSeen, CordonRibbonEnd,
+    CordonRibbonSeen, CordonSeen, HoldsGround, ParkFolk,
+};
 
 /// The row whose drawing an officer is, the policeman on foot's.
 const OFFICER_ROW: &str = "policeman_giving_chase";
@@ -202,7 +205,20 @@ impl ParkCordon {
             .filter(|stretch| stretch.taped)
             .map(|stretch| (stretch.a, stretch.b))
             .collect();
-        seen.poles = self.poles.0.iter().map(|pole| pole.place).collect();
+        seen.poles.clear();
+        seen.poles.extend(self.poles.0.iter().map(|pole| {
+            CordonPoleSeen {
+                place: pole.place,
+                falls: pole
+                    .from
+                    .filter(|_| pole.is_falling())
+                    .map(|from| CordonFall {
+                        lasts: pole.falls_for,
+                        since: pole.fallen,
+                        from,
+                    }),
+            }
+        }));
         seen.ribbons.clear();
         seen.officers.clear();
         for officer in &self.officers {
@@ -210,25 +226,31 @@ impl ParkCordon {
                 continue;
             }
             let figure = &officer.figure;
+            let number = seen.officers.len();
             for ribbon in [&officer.ribbons.loose, &officer.ribbons.pulled] {
                 let Some(from) = ribbon.from.filter(|_| ribbon.is_shown()) else {
                     continue;
                 };
-                let start = self.poles.0[from].place;
-                let end = match ribbon.to {
-                    crate::strung::End::Pole(to) => self.poles.0[to].place,
-                    _ => figure.stands_at,
-                };
-                seen.ribbons.push((start, start.lerp(end, ribbon.out)));
+                seen.ribbons.push(CordonRibbonSeen {
+                    from,
+                    to: match ribbon.to {
+                        crate::strung::End::Pole(to) => CordonRibbonEnd::Pole(to),
+                        _ => CordonRibbonEnd::Hand(number),
+                    },
+                    out: ribbon.out,
+                    sunk: ribbon.sunk,
+                    lies: ribbon.lies,
+                    is_across: ribbon.is_across,
+                });
             }
             seen.officers.push(CordonOfficerSeen {
                 place_before: figure.stood_at,
                 place: figure.stands_at,
-                heading: figure.heading,
+                way: u8::try_from(figure.sector).expect("one of eight"),
                 travelled: figure.step.at_the_tick(),
                 covered_last_step: figure.stood_at.distance_to(figure.stands_at),
                 stands: (!figure.moving).then(|| figure.motion.now()),
-                has_a_pole: figure.arm.is_some(),
+                carries: figure.hand(officer.forward).map(|hand| hand.carries),
             });
         }
         seen.leavers = self.people.iter().filter_map(Leaver::seen).collect();

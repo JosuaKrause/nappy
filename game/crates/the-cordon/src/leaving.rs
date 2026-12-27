@@ -13,7 +13,7 @@ use crate::taping::place_of;
 use crate::walks::{Read, length_from};
 use base::{Cell, TileType, Vec2, eight_direction, tuning, words};
 use facts::EventId;
-use ports::{AroundHer, EventPhase, EventWord, ParkFolk, ParkPersonSeen, Told};
+use ports::{AroundHer, CordonLeaverSeen, EventPhase, EventWord, ParkFolk, ParkPersonSeen, Told};
 use std::collections::{BTreeMap, VecDeque};
 
 /// How many officers come to walk the people of the events out; the rest are sent off at once.
@@ -38,6 +38,8 @@ const SEARCH_LIMIT: usize = 6000;
 pub(crate) struct Leaver {
     pub(crate) person: u32,
     pub(crate) at: Vec2,
+    /// The roll a grown-up's walk is picked by: the hash of where they sat.
+    pub(crate) dress: i64,
     pub(crate) path: Vec<Vec2>,
     pub(crate) wait: f64,
     /// What their picture is made from, once they are up.
@@ -46,8 +48,13 @@ pub(crate) struct Leaver {
 }
 
 impl Leaver {
-    pub fn seen(&self) -> Option<ParkPersonSeen> {
-        self.up.clone()
+    /// What is seen of one who is up and not gone.
+    pub fn seen(&self) -> Option<CordonLeaverSeen> {
+        let who = self.up.clone().filter(|_| !self.gone)?;
+        Some(CordonLeaverSeen {
+            who,
+            dress: self.dress,
+        })
     }
 }
 
@@ -288,6 +295,7 @@ impl ParkCordon {
             self.people.push(Leaver {
                 person,
                 at,
+                dress: base::hash::hash_vec2(at),
                 path,
                 wait,
                 up: None,

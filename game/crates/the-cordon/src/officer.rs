@@ -9,7 +9,7 @@ use crate::walks::{Read, officer_walks};
 use base::floats::signf;
 use base::{Cell, CellRect, DrawnStep, Vec2, eight_direction, words};
 use facts::{EventId, MoveId};
-use ports::StandingMotion;
+use ports::{CordonCarries, CordonHandSeen, StandingMotion};
 
 /// How fast the officers walk in and away: a brisk walk, slower than hers, so they never read as coming after her.
 pub(crate) const SPEED: f64 = 80.0;
@@ -86,6 +86,20 @@ impl Figure {
         }
         self.out_for += base::floats::maxf(delta, 0.0);
         self.motion.follow(!self.moving, self.out_for);
+    }
+
+    /// His hand as it is now, `None` for one with free hands. The line he tapes is at his right going one way round.
+    pub fn hand(&self, is_right: bool) -> Option<CordonHandSeen> {
+        let arm = self.arm.as_ref()?;
+        Some(CordonHandSeen {
+            place: self.stands_at,
+            carries: CordonCarries {
+                is_right,
+                arm: u8::try_from(arm.state()).expect("one of seven"),
+            },
+            way: u8::try_from(self.sector).expect("one of eight"),
+            walked: self.moving.then(|| self.step.at_the_tick()),
+        })
     }
 
     /// The side he goes along: the one he is on while he goes nearly that way or half way to the next.

@@ -46,9 +46,10 @@ impl ParkCordon {
 
     fn plant(&mut self, i: usize, at: Vec2, another: bool) {
         let officer = &mut self.officers[i];
-        let place = officer.figure.stands_at;
+        let hand = officer.figure.hand(officer.forward);
         if let Some(arm) = &mut officer.figure.arm {
-            self.poles.plant(arm, place, at, another);
+            let hand = hand.expect("one with an arm has a hand");
+            self.poles.plant(arm, hand, at, another);
         }
     }
 
@@ -308,10 +309,16 @@ impl ParkCordon {
             let officer = &mut self.officers[i];
             let left = officer.trail.stands_at().distance_to(beside);
             let place = officer.figure.stands_at;
-            if let Some(arm) = &mut officer.figure.arm {
-                self.poles.come_toward(arm, end, left, COMES_ON_AT, false);
-                if left <= SHORT_OF_THE_GAP * 0.5 {
-                    self.poles.plant(arm, place, end, false);
+            if let Some(hand) = officer.figure.hand(officer.forward)
+                && let Some(arm) = &mut officer.figure.arm
+            {
+                self.poles
+                    .come_toward(arm, hand, end, left, COMES_ON_AT, false);
+                if left <= SHORT_OF_THE_GAP * 0.5
+                    && let Some(hand) = officer.figure.hand(officer.forward)
+                    && let Some(arm) = &mut officer.figure.arm
+                {
+                    self.poles.plant(arm, hand, end, false);
                 }
             }
             officer.ribbons.pull(&self.poles, place, None, None);
@@ -376,8 +383,10 @@ impl ParkCordon {
             let start = self.ends_of(officer.forward, first).0;
             let left = officer.left_to_walk();
             let officer = &mut self.officers[i];
+            let hand = officer.figure.hand(officer.forward);
             if let Some(arm) = &mut officer.figure.arm {
-                self.poles.come_toward(arm, start, left, SPEED, true);
+                let hand = hand.expect("one with an arm has a hand");
+                self.poles.come_toward(arm, hand, start, left, SPEED, true);
             }
             return;
         }
@@ -402,9 +411,11 @@ impl ParkCordon {
         let officer = &mut self.officers[i];
         if k == officer.next && !(now.gets_tape && now.is_crossed) {
             let (left, pace) = (officer.left_to_walk(), officer.tape_speed);
+            let hand = officer.figure.hand(officer.forward);
             if let Some(arm) = &mut officer.figure.arm {
+                let hand = hand.expect("one with an arm has a hand");
                 self.poles
-                    .come_toward(arm, now.to, left, pace, next.is_some());
+                    .come_toward(arm, hand, now.to, left, pace, next.is_some());
             }
         }
         officer.ribbons.pull(&self.poles, place, Some(now), next);
