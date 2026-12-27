@@ -16,7 +16,7 @@ use rows::{EventCatalogue, EventDef, PictureSizes, barrier_kit, picture_sizes::P
 use std::{collections::BTreeSet, rc::Rc};
 
 /// The events a test stands, each with the noise it is given: a level within a distance of its place.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(crate) struct Events {
     pub ids: Vec<EventId>,
     pub list: Vec<EventNow>,
@@ -92,6 +92,7 @@ impl LiveEvents for Events {
 /// The junction the tests work at.
 pub(crate) const JUNCTION: Cell = Cell::new(4, 4);
 
+#[derive(Clone)]
 pub(crate) struct Ground {
     pub lattice: Rc<StreetLattice>,
     pub map: CityMap,

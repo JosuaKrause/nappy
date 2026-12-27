@@ -53,7 +53,7 @@ impl SeenThing {
 /// for is offered no more that walk.
 ///
 /// It holds the leave to cross as well, which one thought gives and the crosswalk's hint asks about.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub(crate) struct SeenThings {
     walked: bool,
     last_frame: Option<HintFrame>,
