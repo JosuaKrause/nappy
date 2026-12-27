@@ -12,7 +12,7 @@ mod pen;
 mod table;
 mod water;
 
-use base::{Color, Rect, Vec2, angles, floats};
+use base::{Color, Rect, Vec2, angles, floats, polygons};
 use glass::Onto;
 use paint::card::{CardCall, CardProgram, CardSetup, CardTarget, CardTexture, CardWork, READS};
 use paint::{
@@ -35,6 +35,8 @@ const FOAM: usize = 7;
 const PICTURE: usize = 8;
 const STONE: usize = 9;
 const MARK: usize = 10;
+/// A picture that fades from corner to corner, its own program since the colors of its quads are read otherwise.
+const FADED: usize = 11;
 
 /// What the shell makes before the first picture, and again after the drawing surface was lost
 /// ([`Painter::lost_the_surface`]).
@@ -82,6 +84,11 @@ pub fn setup() -> CardSetup {
                 "mark",
                 common.to_owned() + include_str!("shaders/water_mark.frag"),
             ),
+            CardProgram {
+                name: "faded",
+                vertex: include_str!("shaders/faded.vert").to_owned(),
+                fragment: include_str!("shaders/faded.frag").to_owned(),
+            },
         ],
         kept: water::KEPT.to_vec(),
         noise: "assets/shaders/harbor_noise.png",
@@ -210,6 +217,11 @@ impl Painter {
                 let ink = ink(drawn, *picture, tint, page.pictures);
                 page.slanted(ink, *part, [*at, *right, *down]);
             }
+            Shape::Faded {
+                picture,
+                whole,
+                corners,
+            } => page.faded(*picture, *whole, corners, tint, drawn.shine),
             Shape::Filled(on) => {
                 page.pen.lay(
                     &Quad {
@@ -451,6 +463,98 @@ impl Page<'_> {
         let sheet = Some(CardTexture::Sheet(ink.region.sheet));
         self.pen
             .lay(&ink.quad(corners, part_of(from)), sheet, self.work);
+    }
+
+    /// The triangles of the outline, each corner with the px of the sheet that lies there and its share of the picture's
+    /// strength. The px are clamped to half a px inside the picture, so that a cut at its own edge does not read what is
+    /// past it, as the old game's drawer does. A run of them off one sheet is one call.
+    fn faded(
+        &mut self,
+        picture: PictureId,
+        whole: Rect,
+        corners: &[(Vec2, f32)],
+        tint: Color,
+        shine: Shine,
+    ) {
+        let region = self.pictures.region(picture);
+        let outline: Vec<Vec2> = corners.iter().map(|&(at, _)| at).collect();
+        // The px of the picture to the px of the world, and the part of the picture the sheet holds.
+        let texels = Vec2::new(
+            region.size.x() / whole.size.x(),
+            region.size.y() / whole.size.y(),
+        );
+        let held = Rect::at(region.at, region.rect.size);
+        let (least, most) = (
+            held.position + Vec2::new(0.5, 0.5),
+            held.end() - Vec2::new(0.5, 0.5),
+        );
+        let on_the_sheet = |place: Vec2| {
+            let at = (place - whole.position) * texels;
+            let at = Vec2::new(
+                floats::clampf(at.x(), least.x(), most.x()),
+                floats::clampf(at.y(), least.y(), most.y()),
+            );
+            region.rect.position + (at - region.at)
+        };
+        let is_rim = matches!(shine, Shine::Halo(_));
+        self.pen.end(self.work);
+        let first = self.work.count();
+        for triangle in polygons::triangulate(&outline) {
+            let place = triangle.map(|corner| self.onto.place(outline[corner]));
+            let [one, two, three] = triangle.map(|corner| on_the_sheet(outline[corner]));
+            let share = triangle.map(|corner| corners[corner].1 * tint.a);
+            let quad = Quad {
+                corners: place,
+                part: [one.x, one.y, two.x, two.y],
+                tint: Color {
+                    r: three.x,
+                    g: three.y,
+                    b: share[0],
+                    a: share[1],
+                },
+                way: if is_rim { Way::Outline } else { Way::ByThePx },
+                also: 0,
+                // The third share in 65535ths, the two bytes the others do not need.
+                row: (floats::clampf(f64::from(share[2]), 0.0, 1.0) * 65535.0).round() as u16,
+            };
+            pen::write(&quad, 0, self.work);
+        }
+        self.end_a_faded_run(first, CardTexture::Sheet(region.sheet), tint);
+        self.pen = Pen::after(self.work);
+    }
+
+    /// Puts the quads written from `first` on into a call of the faded program: the last one, where it is of the same
+    /// sheet and light and ends here.
+    fn end_a_faded_run(&mut self, first: usize, sheet: CardTexture, tint: Color) {
+        let to = self.work.count();
+        if to == first {
+            return;
+        }
+        let light = [tint.r, tint.g, tint.b, 1.0];
+        let mut reads = [None; READS];
+        reads[0] = Some(sheet);
+        let goes_on = self.work.calls.last().is_some_and(|call| {
+            call.program == FADED
+                && call.reads == reads
+                && call.quads.end == first
+                && self.work.numbers.get(call.numbers.start) == Some(&light)
+        });
+        if goes_on {
+            if let Some(call) = self.work.calls.last_mut() {
+                call.quads.end = to;
+            }
+            return;
+        }
+        let numbers = self.work.numbers.len();
+        self.work.numbers.push(light);
+        self.work.calls.push(CardCall {
+            program: FADED,
+            on: CardTarget::Glass,
+            is_laid_over: true,
+            quads: first..to,
+            numbers: numbers..numbers + 1,
+            reads,
+        });
     }
 
     fn harbor(&mut self, picture: HarborPicture, part: Rect, on: Rect, turned: bool, tint: Color) {

@@ -19,6 +19,7 @@
 
 use crate::{BodyPiece, PlacePerson};
 use base::{Rect, Vec2};
+use std::sync::LazyLock;
 
 /// The atlas group that holds every picture here and its shadow.
 pub const PAGE: &str = "car_crash";
@@ -88,13 +89,14 @@ const PEOPLE_ACROSS: &[Vec2] = &[
     Vec2::new(30.0, -98.0),
 ];
 
+/// The scene on a street running up the screen and the one on a street running across it, each made at its first ask
+/// and lent from then on: a look asks for one in every picture.
+static UP: LazyLock<Scene> = LazyLock::new(on_a_street_up);
+static ACROSS: LazyLock<Scene> = LazyLock::new(on_a_street_across);
+
 /// The scene on a street running up the screen where `runs_up`, and on one running across it otherwise.
-pub fn on(runs_up: bool) -> Scene {
-    if runs_up {
-        on_a_street_up()
-    } else {
-        on_a_street_across()
-    }
+pub fn on(runs_up: bool) -> &'static Scene {
+    if runs_up { &UP } else { &ACROSS }
 }
 
 /// The two cars, each solid on its own ground.

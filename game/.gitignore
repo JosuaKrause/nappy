@@ -6,4 +6,5 @@
 
 # The old game's answers about every event's life, made again by recordings/an-event/ask.sh large.
 /crates/an-event/tests/old_game/large.txt
+/crates/an-event/tests/old_game/drives-large.txt
 /crates/an-event/tests/old_game/chases-large.txt
