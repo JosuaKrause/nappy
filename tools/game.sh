@@ -34,7 +34,7 @@ source "$root/tools/lib_platform.sh"
 
 usage() {
     cat <<'USAGE'
-usage: tools/game.sh [--help|-h] check [CRATE] | test CRATE [NAME] | steps COMMAND ... | page
+usage: tools/game.sh [--help|-h] check [CRATE] | test CRATE [NAME] | steps COMMAND ... | page [TRIAL]
 
 The new game in Rust (game/), checked, tested and built with the one pinned Rust.
 
@@ -45,7 +45,11 @@ The new game in Rust (game/), checked, tested and built with the one pinned Rust
   test CRATE [NAME]  The tests of one crate, or those of them whose name has NAME in it.
   steps COMMAND ...  Two recorded walks (game/recordings/steps) compared step by step, or one played again: the
                      program of the crate runner-and-comparer, which `steps --help` has say what it takes.
-  page               The build for the browser. There is no page yet: it says so and fails.
+  page               The game for the browser, into game/target/page/game: the root's own page
+                     (game/crates/the-game/src/main.rs). It fails while there is none.
+  page TRIAL         One of the shell's try-out pages (game/crates/shell/src/bin/), into
+                     game/target/page/TRIAL. Any web server shows the folder:
+                     python3 -m http.server --directory game/target/page/one_box
 
 The first use installs Rust into NAPPY_RUST_TOOLS (default: nappy-rust in XDG_CACHE_HOME, else in
 ~/.cache), on Linux x86_64 and on a Mac. What is built goes to game/target. CARGO_BUILD_JOBS
@@ -53,6 +57,7 @@ bounds how many compilers run side by side.
 
   tools/game.sh check
   tools/game.sh test crowd
+  tools/game.sh page one_box
 USAGE
 }
 
@@ -80,7 +85,11 @@ case "${1:-}" in
     steps)
         [[ $# -ge 2 ]] || refuse "steps needs a command (tools/game.sh steps --help)" ;;
     page)
-        [[ $# -eq 1 ]] || refuse "page takes nothing" ;;
+        [[ $# -le 2 ]] || refuse "page takes one try-out page at most"
+        trial="${2:-}"
+        [[ $# -eq 1 || "$trial" =~ ^[a-z][a-z0-9_]*$ ]] || refuse "no try-out page is named '$trial'"
+        [[ -z "$trial" || -f "$root/game/crates/shell/src/bin/$trial.rs" ]] ||
+            refuse "no try-out page is named $trial; they are the files in game/crates/shell/src/bin/" ;;
     "") refuse "nothing to do" ;;
     *) refuse "unknown argument: $1" ;;
 esac
@@ -90,8 +99,8 @@ case "$crate" in
 esac
 [[ -z "$crate" || -f "$root/game/crates/$crate/Cargo.toml" ]] || refuse "no crate is named $crate; they are the folders under game/crates/"
 
-if [[ "$1" == page ]]; then
-    echo "tools/game.sh: there is no page of the new game yet" >&2
+if [[ "$1" == page && -z "$trial" && ! -f "$root/game/crates/the-game/src/main.rs" ]]; then
+    echo "tools/game.sh: there is no page of the new game yet: the root has no main.rs" >&2
     exit 1
 fi
 
@@ -205,6 +214,78 @@ if [[ "$1" == steps ]]; then
     rust build --quiet --locked --release --package runner-and-comparer --features base/old-game-angles || exit 2
     cd "$from" || exit 2
     exec "$root/game/target/release/runner-and-comparer" "$@"
+fi
+
+# The tool that makes a page of what the compiler wrote, installed as Rust is: held to its checksum, under another name
+# until it is whole, once for this machine.
+page_tools="$root/game/page-tools.sha256"
+PAGE_TOOL_DOWNLOADS=https://github.com/wasm-bindgen/wasm-bindgen/releases/download
+
+install_page_tool() {
+    local host="$1" into="$2" new="$tools/unfinished-page-tool" machine sum path got
+    echo "tools/game.sh: installing what makes the page into $into (once for this machine)" >&2
+    rm -rf "$new"
+    mkdir -p "$new" || return 1
+    while read -r machine sum path; do
+        [[ "$machine" == "$host" ]] || continue
+        watched curl --fail --silent --show-error --location --retry 3 -o "$new/archive" "$PAGE_TOOL_DOWNLOADS/$path" || return 1
+        got="$(sha256 "$new/archive")"
+        if [[ "$got" != "$sum" ]]; then
+            echo "tools/game.sh: $path is not what it should be: its SHA-256 is $got, and $sum was expected" >&2
+            return 1
+        fi
+        watched tar -xzf "$new/archive" --strip-components=1 -C "$new" || return 1
+        rm "$new/archive"
+    done < "$page_tools"
+    "$new/wasm-bindgen" --version >/dev/null || return 1
+    mv "$new" "$into"
+}
+
+# What the root's page fetches (the root's `FILES`) and its sheets of pictures, baked anew without Godot and packed.
+lay_the_files_beside_it() {
+    local out="$1"
+    "$root/tools/bake-atlases.sh" --without-godot >&2 || return 1
+    mkdir -p "$out/assets/shaders" || return 1
+    cp "$root/assets/shaders/harbor_noise.png" "$out/assets/shaders/" || return 1
+    (cd "$root" && uv run --quiet python tools/page-files.py --into "$out")
+}
+
+make_the_page() {
+    local host tool out what built
+    host="$(host_triple)" || return 1
+    tool="$(sha256 "$page_tools")"
+    tool="$tools/wasm-bindgen-${tool:0:12}"
+    if [[ ! -d "$tool" ]]; then
+        exec 9>"$tools/lock"
+        python3 -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX)' || return 1
+        [[ -d "$tool" ]] || install_page_tool "$host" "$tool" || return 1
+        exec 9>&-
+    fi
+    built="$root/game/target/wasm32-unknown-unknown/release"
+    if [[ -n "$trial" ]]; then
+        what=(--package shell --bin "$trial")
+        built="$built/$trial.wasm"
+    else
+        what=(--package the-game --bin the-game)
+        built="$built/the-game.wasm"
+    fi
+    out="$root/game/target/page/${trial:-game}"
+    # The names and what the machine code asks of a browser stay in for wasm-bindgen, which takes them out itself.
+    rust build --locked --release --target wasm32-unknown-unknown --config 'profile.release.strip="debuginfo"' "${what[@]}" || return 1
+    rm -rf "$out"
+    mkdir -p "$out" || return 1
+    "$tool/wasm-bindgen" --target web --no-typescript --remove-name-section --remove-producers-section --out-dir "$out" --out-name page "$built" || return 1
+    cp "$root/game/crates/shell/page/index.html" "$out/" || return 1
+    if [[ -z "$trial" ]]; then
+        lay_the_files_beside_it "$out" || return 1
+    fi
+    echo "$out"
+    (cd "$out" && find . -type f -exec wc -c {} + | sort -k2) | sed 's/^/  /'
+}
+
+if [[ "$1" == page ]]; then
+    make_the_page || { echo "tools/game.sh: the page was not made" >&2; exit 1; }
+    exit 0
 fi
 
 failed=""

@@ -488,11 +488,13 @@ jobs:
         with:
           filter: blob:none
           # art is what the bake without Godot paints every drawing of; the tests of `rows` hold their names against
-          # it and against the list of the pages in assets/atlases.
+          # it and against the list of the pages in assets/atlases. The tests of `houses` lay the houses of the scenes in
+          # scene-recipes.
           sparse-checkout: |
             art
             assets/atlases
             game
+            scene-recipes
             tools
 
       - name: Install uv

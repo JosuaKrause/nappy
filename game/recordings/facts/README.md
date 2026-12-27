@@ -30,7 +30,8 @@ the same name in `crates/facts/tests/old_game/` (`cities.gd` has `the_city.rs`, 
 that seed's city has to have made the same one. `CityMap::of_a_file()` reads it, for these tests and for any other proof
 that begins with a made city. Every third seed stands on streets whose tiles differ in size from its blocks'. Trees and
 walks are written to `routes-<seed>.json` in the forms `ROUTES_FORM` and `LESSON_WALK_FORM` (`routes_file.gd`). A day
-0 there is the tree the city was made against.
+0 there is the run's reference tree grown on the finished city. The tree the city was made against is another: the
+maker asks for it midway, before it places a dead end or a big building.
 
 `plans.gd`, `plan_rules.gd` and the closures and gates of `days.gd` draw what they ask about; none of it is a dawn's own.
 

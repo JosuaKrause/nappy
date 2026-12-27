@@ -1,0 +1,74 @@
+moment 0000000000000000 0
+moment 000000000000e03f 4
+moment 000000000000f43f 5
+moment 3333333333331d40 0
+moment 0000000000804e40 2
+moment 0000000000000000 0
+moment 0000000000000000 0
+moment fca9f1d24d62503f 0
+moment 9a9999999999a93f 0
+moment 8195438b6ce7bb3f 0
+moment 295c8fc2f528bc3f 1
+moment d122dbf97e6abc3f 1
+moment 7b14ae47e17ac43f 1
+moment d578e9263108cc3f 1
+moment 295c8fc2f528cc3f 2
+moment 7d3f355eba49cc3f 2
+moment 48e17a14ae47d13f 2
+moment 75931804560ed53f 2
+moment 1f85eb51b81ed53f 3
+moment c976be9f1a2fd53f 3
+moment 52b81e85eb51d83f 3
+moment 7f6abc749318dc3f 3
+moment 295c8fc2f528dc3f 4
+moment d34d62105839dc3f 4
+moment 5c8fc2f5285cdf3f 4
+moment c520b0726891e13f 4
+moment 9a9999999999e13f 5
+moment 6f1283c0caa1e13f 5
+moment 343333333333e33f 5
+moment 4a0c022b8716e53f 5
+moment 1f85eb51b81ee53f 0
+moment f4fdd478e926e53f 0
+moment b91e85eb51b8e63f 0
+moment cff753e3a59be83f 0
+moment a4703d0ad7a3e83f 0
+moment 79e9263108ace83f 1
+moment 3e0ad7a3703dea3f 1
+moment 54e3a59bc420ec3f 1
+moment 295c8fc2f528ec3f 1
+moment fed478e92631ec3f 2
+moment c3f5285c8fc2ed3f 2
+moment d9cef753e3a5ef3f 2
+moment ae47e17a14aeef3f 2
+moment 83c0caa145b6ef3f 3
+moment a4703d0ad7a3f03f 3
+moment 30dd24068195f13f 3
+moment 9a9999999999f13f 4
+moment 04560e2db29df13f 4
+moment 676666666666f23f 4
+moment f2d24d621058f33f 4
+moment 5c8fc2f5285cf33f 4
+moment c64b37894160f33f 5
+moment 295c8fc2f528f43f 5
+moment b5c876be9f1af53f 5
+moment 1f85eb51b81ef53f 0
+moment 894160e5d022f53f 0
+moment ec51b81e85ebf53f 0
+moment 77be9f1a2fddf63f 0
+moment e17a14ae47e1f63f 0
+moment 4b37894160e5f63f 1
+moment ae47e17a14aef73f 1
+size illustrated/park-things/fountain_water_0 0000484200004442
+size illustrated/park-things/fountain_water_1 0000484200004442
+size illustrated/park-things/fountain_water_2 0000484200004442
+size illustrated/park-things/fountain_water_3 0000484200004442
+size illustrated/park-things/fountain_water_4 0000484200004442
+size illustrated/park-things/fountain_water_5 0000484200004442
+foot 00509a4400902944
+water 0 0030974400501f44 0000484200004442
+water 1 0030974400501f44 0000484200004442
+water 2 0030974400501f44 0000484200004442
+water 3 0030974400501f44 0000484200004442
+water 4 0030974400501f44 0000484200004442
+water 5 0030974400501f44 0000484200004442

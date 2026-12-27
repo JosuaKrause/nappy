@@ -1141,11 +1141,15 @@ plans the saved day, and the file does not say so.
 A start that builds no city (an escape resumed in its building) shows the second figure alone. The
 figures are the first start's of a page: a reload of the game's scene reads no clock.
 
+The new game's page has no title yet, so its line stands from the first picture she could walk from until her
+first step, and one who walks at once does not see it.
+
 The file, `nappy-start-times-<time>.json`, holds the build, the two figures, what the browser says of
 the download (the bytes the page, the engine and the game's file came as, the seconds until the last
 of them had arrived, and whether any came from its cache; each null where the browser does not say),
-the screen's and the window's size, and the browser's own name (its user agent). Nothing about the
-player or their run.
+the screen's and the window's size, and the browser's own name (its user agent). The new game's has the
+same names, counts its sheets of pictures among the page's files, and says under `still_to_come` which
+sheets had not come when the city stood. Nothing about the player or their run.
 
 ## Three constraints on the implementation
 

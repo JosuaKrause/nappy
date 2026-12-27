@@ -473,7 +473,7 @@ the-event-manager	EventsAhead	PlacementUnit	trait	ports::DawnsDraw ports::UnitId
 the-event-manager	EventsAhead	RowGround	trait	ports::GroundForRows	
 the-event-manager	EventsAhead	UnitDraw	trait	ports::DawnsDraw ports::UnitId	
 the-event-manager	EventsAhead	WayConfirmation	moved	ports::ground_round ports::DayReach::way_kept	
-the-event-manager	RoadToAStop	WayOn	moved	ports::LaysLegs	
+the-event-manager	RoadToAStop	WayOn	moved	ports::Turns::turn_into_an_arm ports::Turns::places_of_a_long_turn	
 the-event-manager	SetOffWatch	SpawnSiting	moved	ports::WhereToStart	
 the-event-manager	SitedGround	RowGround	trait	ports::GroundForRows	
 the-event-manager	SitingMaker	DayLocations	moved	ports::PlaceBook	

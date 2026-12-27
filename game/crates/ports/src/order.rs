@@ -50,7 +50,8 @@ pub enum StepPart {
     /// where she is and how she goes, it gives by what it was told in the events' step before. Then [`crate::HerNow`] is
     /// made again, since whether the baby is awake stands in it.
     Baby,
-    /// The camera has eased after her; its place and how far the drawn one can stand off it are noted.
+    /// The camera has eased after her; its place and how far the drawn one can stand off it are noted (`her`'s
+    /// `Her::note_the_camera`).
     CameraPlace,
     /// The mark or the person she goes to for the resistance: whether she touches it **in this step**, from her place of
     /// now.
@@ -82,6 +83,10 @@ pub enum StepPart {
     /// What the crowd told her is carried out: the mark over her stands in this step's picture, a shove moves her in her
     /// next step.
     CrowdsOrders,
+    /// The camera eases a second time, toward where every order has left her, and **that place is what pictures are drawn
+    /// toward until the next step ends** (`her`'s `Her::end_the_step`, which the root calls here). Left out, nothing fails:
+    /// the picture stands still, and the noted place trails her by more than the old one did.
+    CameraDrawnTo,
     /// The last night's lights.
     Blackout,
     /// What she thinks.
@@ -96,7 +101,7 @@ pub enum StepPart {
 }
 
 /// A step of a day in the city.
-pub const CITY_STEP: [StepPart; 27] = [
+pub const CITY_STEP: [StepPart; 28] = [
     StepPart::Header,
     StepPart::Resistance,
     StepPart::CarsMakeWay,
@@ -119,6 +124,7 @@ pub const CITY_STEP: [StepPart; 27] = [
     StepPart::CarFreeStart,
     StepPart::Crowd,
     StepPart::CrowdsOrders,
+    StepPart::CameraDrawnTo,
     StepPart::Blackout,
     StepPart::Hints,
     StepPart::Scenes,
@@ -127,7 +133,7 @@ pub const CITY_STEP: [StepPart; 27] = [
 ];
 
 /// A step of the escape's building.
-pub const BUILDING_STEP: [StepPart; 13] = [
+pub const BUILDING_STEP: [StepPart; 14] = [
     StepPart::Header,
     StepPart::Day,
     StepPart::LedByAScene,
@@ -138,6 +144,7 @@ pub const BUILDING_STEP: [StepPart; 13] = [
     StepPart::CameraPlace,
     StepPart::Events,
     StepPart::HerOrders,
+    StepPart::CameraDrawnTo,
     StepPart::Scenes,
     StepPart::Observers,
     StepPart::ToldIsRead,
@@ -229,7 +236,11 @@ impl StepPart {
         );
         let is_hers = matches!(
             self,
-            Self::LedByAScene | Self::SolidNearHer | Self::Her | Self::CameraPlace
+            Self::LedByAScene
+                | Self::SolidNearHer
+                | Self::Her
+                | Self::CameraPlace
+                | Self::CameraDrawnTo
         );
         match pause {
             Pause::No => true,
@@ -271,6 +282,10 @@ pub enum EventsPart {
     /// Each live event is told where she is ([`crate::LiveEvent::mind_her`]), **the one place in a step where they hear
     /// it**, and which of several barriers counts. She and the baby have stepped by now, so what an event gives to the
     /// baby's meter goes by what it heard here one step before.
+    ///
+    /// **The manager first fills [`crate::HerNow::is_held_at_a_door`]** in the value it hands round here and in
+    /// [`EventsPart::MeetHer`]: whether she stands within the reach of a hut whose hold runs, asked of its own checkpoints,
+    /// which alone know (the old `CheckpointController.door_holding_her_at()`).
     TellWhereSheIs,
     /// Every live event steps ([`crate::LiveEvent::step`]), in the order they came into the world, over the list as it was
     /// when this part began. What one says to others they hear before the next one steps.

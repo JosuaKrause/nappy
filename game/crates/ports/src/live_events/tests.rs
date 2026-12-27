@@ -108,3 +108,25 @@ fn a_look_sees_whether_it_waits_telegraphs_and_stands_for_its_notice_and_whether
     now.ways.push(Vec2::new(32.0, 0.0));
     assert_eq!(of(&now), [false, true, true, true]);
 }
+
+#[test]
+fn a_place_back_along_a_trail_is_on_it_and_past_its_oldest_on_in_the_same_line() {
+    // Oldest first: 30 px to the east, then 40 px to the south, where it stands.
+    let trail = [
+        Vec2::new(0.0, 0.0),
+        Vec2::new(30.0, 0.0),
+        Vec2::new(30.0, 40.0),
+    ];
+    assert_eq!(super::place_back(&trail, 0.0), Vec2::new(30.0, 40.0));
+    assert_eq!(super::place_back(&trail, -5.0), Vec2::new(30.0, 40.0));
+    assert_eq!(super::place_back(&trail, 10.0), Vec2::new(30.0, 30.0));
+    assert_eq!(super::place_back(&trail, 40.0), Vec2::new(30.0, 0.0));
+    assert_eq!(super::place_back(&trail, 55.0), Vec2::new(15.0, 0.0));
+    assert_eq!(super::place_back(&trail, 100.0), Vec2::new(-30.0, 0.0));
+    assert_eq!(
+        super::place_back(&trail[..1], 10.0),
+        Vec2::new(0.0, 0.0),
+        "one place has no line"
+    );
+    assert_eq!(super::place_back(&[], 10.0), Vec2::ZERO);
+}

@@ -265,7 +265,7 @@ the-event-manager	EventInstance	take_what_it_leaves	calls	1	src/events/simulatio
 event-looks	EventInstance	telegraphs_for	calls	1	src/events/simulation/views/event_look.gd:880	maybe: ports::EventNow::phase ports::EventNow::age ports::EventNow::row
 frame-figures	EventInstance	telegraphs_for	calls	1	src/dev/debug_readout.gd:405	ports::EventNow::phase ports::EventNow::age ports::EventNow::row
 screens	EventInstance	telegraphs_for	calls	1	src/ui/hud.gd:299	maybe: ports::EventNow::phase ports::EventNow::age ports::EventNow::row
-event-looks	EventInstance	texture_filter	writes	1	src/events/simulation/views/steam_look.gd:92
+event-looks	EventInstance	texture_filter	writes	1	src/events/simulation/views/steam_look.gd:92	paint::Drawn::is_smooth
 hints	EventInstance	thought	calls	3	src/player/hints/seen_thing.gd:20
 hints	EventInstance	thought_picture	calls	1	src/player/hints/seen_thing.gd:21
 frame-figures	EventInstance	travel_velocity	calls	1	src/dev/debug_layers.gd:198	ports::EventNow::velocity
@@ -311,7 +311,7 @@ the-event-manager	WayOn	end_a_sweep	calls	1	src/events/simulation/event_director
 the-event-manager	WayOn	leg_out_by	calls	1	src/events/simulation/event_director.gd:2037	ports::LaysLegs::leg_out_by
 the-event-manager	WayOn	new	makes	2	src/events/simulation/event_director.gd:1765	the-game::WayOn
 the-event-manager	WayOn	next_leg	calls	4	src/events/simulation/event_director.gd:1995	ports::LaysLegs::next_leg
-the-event-manager	WayOn	through	calls	1	src/events/simulation/road_to_a_stop.gd:42
+the-event-manager	WayOn	through	calls	1	src/events/simulation/road_to_a_stop.gd:42	ports::Turns::turn_into_an_arm ports::Turns::places_of_a_long_turn
 the-event-manager	WayOn	use_the_days_rule	calls	1	src/events/simulation/event_director.gd:1758
 
 ## closures-and-regions

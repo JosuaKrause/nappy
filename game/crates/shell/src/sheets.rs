@@ -1,0 +1,263 @@
+//! Which sheets of pictures are held, asked for and let go of.
+
+use paint::SheetId;
+
+/// How long a sheet nobody draws from stays. She turns a corner and back, and a sheet fetched twice in a minute costs
+/// more than one held.
+const STAYS_MS: f64 = 30_000.0;
+/// A fetch of which nothing comes for this long is given up and counts as one that failed, so that it is asked for again.
+/// The wait begins anew with each piece: a sheet on a slow line, which the day's others share, is left to arrive.
+pub(crate) const SILENT_AFTER_MS: i32 = 30_000;
+/// How soon one that did not come is asked for again, once two tries right after each other failed. Each further time it
+/// is twice as long, up to the most: a line that is gone for a moment is not waited out, and a server without the file is
+/// not asked all day.
+const AGAIN_AFTER_MS: f64 = 5_000.0;
+const AT_MOST_AGAIN_AFTER_MS: f64 = 40_000.0;
+/// Bytes of one px once it is decoded, the one figure that says what a phone's memory has to bear.
+const PX_BYTES: u64 = 4;
+
+/// Where a sheet is fetched from.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SheetFile {
+    pub address: String,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+enum Is {
+    #[default]
+    Away,
+    /// On its way, asked for the first or the second time.
+    Coming {
+        is_second: bool,
+    },
+    /// It did not come twice, and is asked for again from then on.
+    Refused {
+        until: f64,
+    },
+    Here {
+        bytes: u64,
+    },
+}
+
+/// What the browser has to do.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum SheetOrder {
+    Fetch(SheetId, String),
+    LetGo(SheetId),
+}
+
+/// What is held now, for the page's figures.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SheetsNow {
+    pub held: usize,
+    /// Decoded.
+    pub bytes: u64,
+    /// The most there ever were.
+    pub most_bytes: u64,
+    pub coming: usize,
+}
+
+/// The sheets as a game asks for them: [`Sheets`] in the browser. What the browser does with them it does past this.
+pub trait DaySheets {
+    /// The day that begins needs these, and they are held until another day says otherwise.
+    fn need(&mut self, sheets: &[SheetId], now: f64);
+    /// The picture at `now` draws from these. A number no file answers to is passed over.
+    fn name(&mut self, sheets: &[SheetId], now: f64);
+    /// How many of those the day needs are here, and how many it needs: what [`crate::Loading::say`] is told. What is
+    /// held from the start to the end counts among them.
+    fn ready(&self) -> (usize, usize);
+    /// How many of those the day needs did not come, of which it says so: the start waits for none of these, since what
+    /// stands on one is only not drawn until it is there.
+    fn missing(&self) -> usize;
+    /// What went wrong since the last call, a line each, for the log.
+    fn take_problems(&mut self) -> Vec<String>;
+}
+
+/// **A day holds only the sheets it draws.** The root names those of each picture's list ([`paint::DrawList::sheets`]) and before
+/// a day all it will need; what is not here is fetched, what nobody named for half a minute is let go of. A sheet that does not come stops nothing: what
+/// stands on it is not drawn until it is there.
+#[derive(Clone, Debug, Default)]
+pub struct Sheets {
+    files: Vec<SheetFile>,
+    is: Vec<Is>,
+    named_at: Vec<f64>,
+    /// How often it was refused since it was here last: above nothing it is missing, asked for again or not.
+    refused: Vec<u32>,
+    /// Held whether or not they are named: a day that is being made ready.
+    needed: Vec<SheetId>,
+    /// Held from the start to the end: the noise the card reads beside the sheets.
+    always: Option<SheetId>,
+    orders: Vec<SheetOrder>,
+    problems: Vec<String>,
+    most_bytes: u64,
+}
+
+impl Sheets {
+    /// The files in the order of [`SheetId`].
+    pub fn new(files: Vec<SheetFile>) -> Self {
+        Self {
+            is: vec![Is::Away; files.len()],
+            named_at: vec![f64::NEG_INFINITY; files.len()],
+            refused: vec![0; files.len()],
+            files,
+            ..Self::default()
+        }
+    }
+
+    /// The same with one that is held from the first [`Sheets::tidy`] on, whoever names it or does not.
+    pub(crate) fn holding(self, always: Option<SheetId>) -> Self {
+        Self { always, ..self }
+    }
+
+    /// Lets go of what nobody named for a while, and asks again for what the day needs and did not come: nobody else would
+    /// before she stands where it is drawn. Called once a picture.
+    pub fn tidy(&mut self, now: f64) {
+        if let Some(sheet) = self.always {
+            self.name(&[sheet], now);
+        }
+        for at in 0..self.needed.len() {
+            let sheet = self.needed[at];
+            if self.is_missing(sheet) {
+                self.name(&[sheet], now);
+            }
+        }
+        for (line, is) in self.is.iter_mut().enumerate() {
+            let sheet = SheetId(line as u16);
+            let is_old = now - self.named_at[line] > STAYS_MS;
+            if is_old && matches!(is, Is::Here { .. }) && !self.needed.contains(&sheet) {
+                *is = Is::Away;
+                self.orders.push(SheetOrder::LetGo(sheet));
+            }
+        }
+    }
+
+    /// It is there, so large in px.
+    pub(crate) fn came(&mut self, sheet: SheetId, width: u32, height: u32) {
+        let bytes = u64::from(width) * u64::from(height) * PX_BYTES;
+        if let Some(is) = self.is.get_mut(usize::from(sheet.0)) {
+            *is = Is::Here { bytes };
+            self.refused[usize::from(sheet.0)] = 0;
+        }
+        self.most_bytes = self.most_bytes.max(self.now().bytes);
+    }
+
+    /// It did not come: asked for once more at once, then after a while that grows. Whether this was no slip any more.
+    pub(crate) fn did_not_come(&mut self, sheet: SheetId, why: &str, now: f64) -> bool {
+        let line = usize::from(sheet.0);
+        let (Some(is), Some(file)) = (self.is.get_mut(line), self.files.get(line)) else {
+            return false;
+        };
+        if *is == (Is::Coming { is_second: false }) {
+            *is = Is::Coming { is_second: true };
+            let address = file.address.clone();
+            self.orders.push(SheetOrder::Fetch(sheet, address));
+            false
+        } else {
+            let longer = f64::from(1_u32 << self.refused[line].min(5));
+            *is = Is::Refused {
+                until: now + (AGAIN_AFTER_MS * longer).min(AT_MOST_AGAIN_AFTER_MS),
+            };
+            self.refused[line] += 1;
+            let address = &file.address;
+            self.problems.push(format!("{address} did not load: {why}"));
+            true
+        }
+    }
+
+    /// The browser took the drawing surface and every sheet with it: those that were here are asked for again.
+    pub(crate) fn all_are_lost(&mut self) {
+        for line in 0..self.is.len() {
+            if matches!(self.is[line], Is::Here { .. }) {
+                self.is[line] = Is::Coming { is_second: false };
+                let address = self.files[line].address.clone();
+                self.orders
+                    .push(SheetOrder::Fetch(SheetId(line as u16), address));
+            }
+        }
+    }
+
+    pub fn is_here(&self, sheet: SheetId) -> bool {
+        let is = self.is.get(usize::from(sheet.0));
+        matches!(is, Some(Is::Here { .. }))
+    }
+
+    /// The addresses of all that are not here, needed or not: what the start of the page left for later.
+    pub(crate) fn still_to_come(&self) -> Vec<String> {
+        let all = self.files.iter().zip(&self.is);
+        all.filter(|(_, is)| !matches!(is, Is::Here { .. }))
+            .map(|(file, _)| file.address.clone())
+            .collect()
+    }
+
+    fn is_missing(&self, sheet: SheetId) -> bool {
+        let refused = self.refused.get(usize::from(sheet.0));
+        refused.is_some_and(|times| *times > 0)
+    }
+
+    pub fn now(&self) -> SheetsNow {
+        let mut now = SheetsNow {
+            most_bytes: self.most_bytes,
+            ..SheetsNow::default()
+        };
+        for is in &self.is {
+            match is {
+                Is::Here { bytes } => {
+                    now.held += 1;
+                    now.bytes += bytes;
+                }
+                Is::Coming { .. } => now.coming += 1,
+                Is::Away | Is::Refused { .. } => {}
+            }
+        }
+        now
+    }
+
+    pub(crate) fn take_orders(&mut self) -> Vec<SheetOrder> {
+        std::mem::take(&mut self.orders)
+    }
+}
+
+impl DaySheets for Sheets {
+    fn need(&mut self, sheets: &[SheetId], now: f64) {
+        self.needed = sheets.to_vec();
+        self.name(sheets, now);
+    }
+
+    fn name(&mut self, sheets: &[SheetId], now: f64) {
+        for sheet in sheets {
+            let line = usize::from(sheet.0);
+            let Some(is) = self.is.get_mut(line) else {
+                continue;
+            };
+            self.named_at[line] = now;
+            let is_due = match *is {
+                Is::Away => true,
+                Is::Refused { until } => now >= until,
+                Is::Coming { .. } | Is::Here { .. } => false,
+            };
+            if is_due {
+                *is = Is::Coming { is_second: false };
+                let address = self.files[line].address.clone();
+                self.orders.push(SheetOrder::Fetch(*sheet, address));
+            }
+        }
+    }
+
+    fn ready(&self) -> (usize, usize) {
+        let needed = self.needed.iter().chain(&self.always);
+        let of = needed.clone().count();
+        (needed.filter(|sheet| self.is_here(**sheet)).count(), of)
+    }
+
+    fn missing(&self) -> usize {
+        let needed = self.needed.iter().chain(&self.always);
+        needed.filter(|sheet| self.is_missing(**sheet)).count()
+    }
+
+    fn take_problems(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.problems)
+    }
+}
+
+#[cfg(test)]
+mod tests;

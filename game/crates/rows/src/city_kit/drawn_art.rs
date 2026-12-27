@@ -1,5 +1,5 @@
 //! **The drawn pictures and the render's own numbers, read for the tests that hold the kits to them**: a PNG's
-//! pixels and the JSON beside the pictures. Only tests use it: the game never reads a pixel, and no crate from
+//! pixels and the JSON beside the pictures. Only tests use it, those of other crates too: the game never reads a pixel, and no crate from
 //! outside comes in to decode one, so the few lines that inflate and unfilter a PNG stand here.
 
 use std::cell::RefCell;
@@ -9,7 +9,7 @@ use std::rc::Rc;
 use base::{Json, Rect, Vec2};
 
 /// Every look a window has, in the order of the enum, for the tests of what deals and moves windows.
-pub(crate) fn every_window_look() -> Vec<super::WindowLook> {
+pub fn every_window_look() -> Vec<super::WindowLook> {
     let mut looks: Vec<super::WindowLook> = super::WINDOWS.iter().map(|&(look, _)| look).collect();
     looks.sort();
     looks
@@ -18,50 +18,50 @@ pub(crate) fn every_window_look() -> Vec<super::WindowLook> {
 const ART: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../art/");
 
 /// One picture, four bytes a pixel, red, green, blue and alpha, row by row from the top.
-pub(crate) struct Picture {
+pub struct Picture {
     width: i64,
     height: i64,
     rgba: Vec<u8>,
 }
 
 impl Picture {
-    pub(crate) fn width(&self) -> i64 {
+    pub fn width(&self) -> i64 {
         self.width
     }
 
-    pub(crate) fn height(&self) -> i64 {
+    pub fn height(&self) -> i64 {
         self.height
     }
 
-    pub(crate) fn size(&self) -> Vec2 {
+    pub fn size(&self) -> Vec2 {
         Vec2::new(self.width as f64, self.height as f64)
     }
 
-    pub(crate) fn has(&self, x: i64, y: i64) -> bool {
+    pub fn has(&self, x: i64, y: i64) -> bool {
         x >= 0 && y >= 0 && x < self.width && y < self.height
     }
 
     /// The bytes of the pixel at (`x`, `y`), which has to be in the picture.
-    pub(crate) fn pixel(&self, x: i64, y: i64) -> [u8; 4] {
+    pub fn pixel(&self, x: i64, y: i64) -> [u8; 4] {
         assert!(self.has(x, y), "({x}, {y}) is outside the picture");
         let at = usize::try_from((y * self.width + x) * 4).expect("a place in the picture");
         [0, 1, 2, 3].map(|channel| self.rgba[at + channel])
     }
 
     /// How opaque it is, 0 to 1.
-    pub(crate) fn alpha(&self, x: i64, y: i64) -> f64 {
+    pub fn alpha(&self, x: i64, y: i64) -> f64 {
         f64::from(self.pixel(x, y)[3]) / 255.0
     }
 
     /// How bright it is, as the engine weighs the three colors.
-    pub(crate) fn luminance(&self, x: i64, y: i64) -> f64 {
+    pub fn luminance(&self, x: i64, y: i64) -> f64 {
         let [r, g, b, _] = self.pixel(x, y).map(|channel| f64::from(channel) / 255.0);
         0.2126 * r + 0.7152 * g + 0.0722 * b
     }
 
     /// The smallest rect round the pixels that are not clear, `None` for a picture with none: what a sheet
     /// keeps of it.
-    pub(crate) fn drawn_rect(&self) -> Option<Rect> {
+    pub fn drawn_rect(&self) -> Option<Rect> {
         let mut found: Option<(i64, i64, i64, i64)> = None;
         for y in 0..self.height {
             for x in 0..self.width {
@@ -88,7 +88,7 @@ thread_local! {
 }
 
 /// The picture the region name `region` is baked from, `art/<region>.png`.
-pub(crate) fn picture(region: &str) -> Rc<Picture> {
+pub fn picture(region: &str) -> Rc<Picture> {
     if let Some(found) = READ.with(|read| read.borrow().get(region).cloned()) {
         return found;
     }
@@ -100,12 +100,12 @@ pub(crate) fn picture(region: &str) -> Rc<Picture> {
 }
 
 /// Whether there is a picture for the region name `region`.
-pub(crate) fn has_picture(region: &str) -> bool {
+pub fn has_picture(region: &str) -> bool {
     std::path::Path::new(&format!("{ART}{region}.png")).is_file()
 }
 
 /// The names, without `.png`, of the pictures in the art folder `folder`.
-pub(crate) fn pictures_in(folder: &str) -> BTreeSet<String> {
+pub fn pictures_in(folder: &str) -> BTreeSet<String> {
     let listed = std::fs::read_dir(format!("{ART}{folder}")).expect("a folder of the art");
     let mut names = BTreeSet::new();
     for entry in listed {
@@ -118,13 +118,13 @@ pub(crate) fn pictures_in(folder: &str) -> BTreeSet<String> {
 }
 
 /// The JSON file `file` under `art/`.
-pub(crate) fn json(file: &str) -> Json {
+pub fn json(file: &str) -> Json {
     let text = std::fs::read_to_string(format!("{ART}{file}")).expect("a file beside the art");
     Json::parse(&text).expect("JSON beside the art")
 }
 
 /// The numbers of a list of numbers, the empty list where `value` is none.
-pub(crate) fn numbers(value: Option<&Json>) -> Vec<f64> {
+pub fn numbers(value: Option<&Json>) -> Vec<f64> {
     value
         .and_then(Json::as_list)
         .map(|list| list.iter().filter_map(Json::as_f64).collect())
@@ -132,7 +132,7 @@ pub(crate) fn numbers(value: Option<&Json>) -> Vec<f64> {
 }
 
 /// The pictures the atlas page `group` holds, each by its region name.
-pub(crate) fn members_of(group: &str) -> BTreeSet<String> {
+pub fn members_of(group: &str) -> BTreeSet<String> {
     let text = std::fs::read_to_string(format!("{ART}../assets/atlases/membership.json"))
         .expect("the pages of the atlas");
     let table = Json::parse(&text).expect("the pages are JSON");

@@ -42,7 +42,8 @@ pub enum SolidShape {
     Disc(f64),
     /// Half the length between its two round ends, and their radius.
     Capsule(f64, f64),
-    /// An outline round `at`, bent outward everywhere, its corners in order. A house of another form is several.
+    /// An outline round `at`, bent outward everywhere, its corners in order, clockwise on the screen: like the old game's
+    /// engine, the slide knows no side of one that is listed the other way round. A house of another form is several.
     Outline(Vec<Vec2>),
     /// The ground under an event, as the row gives it.
     Ground(GroundShape),

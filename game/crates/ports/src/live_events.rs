@@ -5,7 +5,8 @@
 //! draws is another value, [`EventSeen`]. What the manager itself does with an event is [`crate::LiveEvent`]. Replaces what the 45 scripts that name `EventInstance` read of it, and what
 //! `EventManager` gave out.
 
-use base::{Cell, Color, GroundShape, Rect, ShutLanes, Vec2};
+use crate::WhatComesToStand;
+use base::{Cell, Color, GroundShape, Rect, ShutLanes, Vec2, floats::maxf};
 use facts::{
     BodyOwner, BodyStance, CityNow, EventId, EventPlan, Gates, Moves, PlanId, PlanToday, WorldMap,
 };
@@ -138,7 +139,8 @@ pub struct GuardNow {
     pub is_chatting: bool,
     pub has_chatted: bool,
     pub is_warning: bool,
-    /// He left after her and the barrier stands alone.
+    /// He left after her and the barrier stands alone. True from when he sets off for good, while he still walks away,
+    /// since the mark over her head leaves his barrier alone from then on.
     pub is_gone: bool,
     /// Within this of her he stops her, and for how long.
     pub detain_distance: f64,
@@ -301,7 +303,8 @@ impl GroundAndPlans<'_> {
         if !plan.is_placed() {
             return;
         }
-        self.ground.make_way_for(plan);
+        self.ground
+            .make_way_for(WhatComesToStand::Plan(id), &*self.plans);
         if !plan.row().stands_as_a_fixed_body() {
             return;
         }
@@ -352,10 +355,10 @@ pub trait HoldsGround: WorldMap {
     /// a park that is taken stops being calm for whatever is placed or asked next. Nothing in the building. The root does
     /// it by [`facts::Today::recompute_calm`].
     fn recompute_calm(&mut self, blocks: &facts::CityState);
-    /// The heaps of garbage where `plan` will stand are moved aside now, each written anew where it went, since the next
-    /// question about the ground reads them ([`crate::Dressing::make_way_for`]). Nothing for a plan that stands on no
-    /// ground.
-    fn make_way_for(&mut self, plan: &EventPlan);
+    /// The heaps of garbage where `what` will stand are moved aside now, each written anew where it went, since the
+    /// next question about the ground reads them ([`crate::Dressing::make_way_for`]). Nothing for a thing that stands
+    /// on no ground.
+    fn make_way_for(&mut self, what: WhatComesToStand<'_>, plans: &dyn DaysPlans);
     /// Notes tiles a body was laid on after dawn, for the cars on them. The root hands them to
     /// [`crate::CarsMakeWay::recycle_cars_on`] when the part that laid the body has stepped
     /// ([`crate::StepPart::CarsMakeWay`]), always before the crowd steps.
@@ -570,9 +573,29 @@ pub struct FarGuardSeen {
 
 /// The place `back` px behind the last of `trail`, along it; past its oldest place on in the same line. The old
 /// `EventTrail.place_back()`.
+///
+/// **A trail is empty only until its event's first step, and holds two places from then on.** The old one then goes
+/// straight back behind its event's heading, which this is not handed: whoever asks with an empty trail does that
+/// itself, and is answered the world's corner here.
 pub fn place_back(trail: &[Vec2], back: f64) -> Vec2 {
-    let _ = (trail, back);
-    todo!()
+    let Some((&newest, older)) = trail.split_last() else {
+        return Vec2::ZERO;
+    };
+    let mut left = maxf(back, 0.0);
+    let mut from = newest;
+    for &to in older.iter().rev() {
+        let span = from.distance_to(to);
+        if left <= span {
+            return from.lerp(to, left / span);
+        }
+        left -= span;
+        from = to;
+    }
+    match trail {
+        [oldest, next, ..] => *oldest + next.direction_to(*oldest) * left,
+        // One place has no line to go on along.
+        _ => from,
+    }
 }
 
 impl EventSeen {
@@ -1044,8 +1067,8 @@ impl<W: WorldMap> HoldsGround for FakeGround<W> {
     fn recompute_calm(&mut self, _blocks: &facts::CityState) {
         self.calm_again += 1;
     }
-    fn make_way_for(&mut self, plan: &EventPlan) {
-        self.made_way.push(plan.placed_at());
+    fn make_way_for(&mut self, what: WhatComesToStand<'_>, plans: &dyn DaysPlans) {
+        self.made_way.push(what.plan(plans).placed_at());
     }
     fn clear_of_cars(&mut self, tiles: &[Cell]) {
         self.cars_leave.extend_from_slice(tiles);
@@ -1168,8 +1191,8 @@ impl HoldsGround for FakeCity {
     fn recompute_calm(&mut self, blocks: &facts::CityState) {
         self.today.recompute_calm(&self.map, blocks);
     }
-    fn make_way_for(&mut self, plan: &EventPlan) {
-        self.made_way.push(plan.placed_at());
+    fn make_way_for(&mut self, what: WhatComesToStand<'_>, plans: &dyn DaysPlans) {
+        self.made_way.push(what.plan(plans).placed_at());
     }
     fn clear_of_cars(&mut self, tiles: &[Cell]) {
         self.cars_leave.extend_from_slice(tiles);
