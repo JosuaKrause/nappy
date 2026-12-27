@@ -77,6 +77,11 @@ pub struct Lent<'a> {
     /// The counts, the log and the pictures kept for it ([`ports::Page`]).
     pub page: &'a mut dyn Page,
     pub loading: &'a mut Loading,
+    /// One line the page shows under the picture for as long as the game leaves it here.
+    pub says: &'a mut Option<String>,
+    /// The device's clock as it is when it is asked, in milliseconds since the page was opened: for how long something
+    /// took, and never for the play.
+    pub clock: &'a dyn Fn() -> f64,
     pub figures: &'a mut Figures,
     pub surface: &'a mut dyn Surface,
 }

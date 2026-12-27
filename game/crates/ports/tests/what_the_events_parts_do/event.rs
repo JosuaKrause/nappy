@@ -178,7 +178,6 @@ impl EventCore for Within<'_> {
     fn go_inside(&mut self, _: Vec2) {}
     fn come_out(&mut self, _: Vec2) {}
     fn appear_where_it_stands(&mut self) {}
-    fn lay_its_body_on(&mut self, _: &VehicleFootprint, _: Vec2) {}
     fn notice_her(&mut self) {
         self.core.phase = EventPhase::Telegraphing
     }
@@ -201,7 +200,7 @@ impl EventCore for Within<'_> {
             .others
             .iter()
             .flatten()
-            .find_map(|a| a.leaves_at())
+            .find_map(|a| a.leaves_at(self))
             .unwrap_or(0.0)
             <= 0.0
         {
@@ -258,9 +257,6 @@ impl EventCore for Within<'_> {
             }
         }
         false
-    }
-    fn turn_its_body_to(&mut self, axis: Vec2) {
-        self.core.axis = axis
     }
     fn pin_its_body(&mut self, _: Option<Vec2>) {}
     fn be_only_its_barrier(&mut self) {}
@@ -500,7 +496,7 @@ impl Event {
         let what = match word {
             EventWord::GoInAt(door) => Begin::GoingIn(*door),
             EventWord::LetOut(man) => Begin::LettingOut(*man),
-            EventWord::GotOutOf(car) => Begin::ComingOutOf(*car),
+            EventWord::GotOutOf { vehicle, .. } => Begin::ComingOutOf(*vehicle),
             EventWord::GoOnBy(rule) => Begin::GoingOnBy(*rule),
             EventWord::ForgetHerRun => Begin::ForgettingHerRun,
             _ => return,
@@ -521,18 +517,19 @@ impl Event {
     }
     pub fn save(&self) -> EventSave {
         let mut kept = OrderedMap::new();
-        for (name, state) in self
-            .abilities
-            .iter()
-            .flatten()
-            .filter_map(|a| a.save(&self.as_it_is(None)))
-        {
-            kept.insert(name.to_owned(), state);
+        for a in self.abilities.iter().flatten() {
+            if let Some(state) = a.save(&self.as_it_is(None)) {
+                kept.insert(a.kind().saved_as().to_owned(), state);
+            }
         }
         EventSave::new(0.0, 0.0, f64::INFINITY, kept)
     }
     pub fn restore(&mut self, from: &EventSave, on: &mut GroundAndPlans<'_>) {
         self.each(None, |a, core| a.stand_on_its_route(core, on));
-        self.each(None, |a, core| a.restore(&Json::Null, core, on));
+        self.each(None, |a, core| {
+            if let Some(state) = from.state_of(a.kind().saved_as()) {
+                a.restore(state, core, on)
+            }
+        });
     }
 }

@@ -7,3 +7,5 @@
 mod that_chase;
 mod that_drive_or_leave;
 mod the_event;
+
+pub use the_event::{Event, Kit, MakesTheOthers, compose};

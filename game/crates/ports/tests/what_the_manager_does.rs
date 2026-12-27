@@ -1,7 +1,7 @@
 //! How the event manager makes, steps and lets go of live events without naming the part that is one: the contract's own
 //! proof of [`LiveEvent`] and [`MakesEvents`], no deeper than its calls need.
 
-use base::{CitySizes, RunTrace, StreetLattice, Vec2};
+use base::{CitySizes, OrderedMap, RunTrace, StreetLattice, Vec2};
 use facts::{CityDraft, EventId, Gates, Moves};
 use ports::{
     AroundAnEvent, ChargeEnd, EventPhase, EventWord, FakeCity, FakeCrowd, FakeFronts, FakeLegs,
@@ -26,7 +26,13 @@ impl Manager {
     }
 
     /// `EventsPart::Repeats`: what is gone leaves, what it leaves behind joins at the end of the list.
-    fn repeats(&mut self, huts: &mut dyn HutLines, her: &HerNow, on: &mut GroundAndPlans<'_>) {
+    fn repeats(
+        &mut self,
+        huts: &mut dyn HutLines,
+        chases: &mut OrderedMap<EventId, FakeWays>,
+        her: &HerNow,
+        on: &mut GroundAndPlans<'_>,
+    ) {
         for id in LiveEvents::ids(&self.live).to_vec() {
             let Some(event) = self.live.get_mut(id) else {
                 continue;
@@ -39,6 +45,7 @@ impl Manager {
                 huts.leave(hut, InLine::Event(id));
             }
             self.live.take(id);
+            chases.erase(&id);
             if let Some(row) = left {
                 self.spawn(&Spawn::at(&row, place, Vec2::new(0.0, 1.0)), her, on);
             }
@@ -50,7 +57,7 @@ impl Manager {
         for id in LiveEvents::ids(&self.live).to_vec() {
             let mut words = Vec::new();
             self.live.lend(id, |event, others| {
-                event.step(&mut lent.around(others, &mut words), delta);
+                event.step(&mut lent.around(id, others, &mut words), delta);
             });
             for (to, word) in words {
                 let her = lent.her.clone();
@@ -67,7 +74,7 @@ impl Manager {
         for id in LiveEvents::ids(&self.live).to_vec() {
             let mut words = Vec::new();
             let met = self.live.lend(id, |event, others| {
-                event.meet_her(&mut lent.around(others, &mut words))
+                event.meet_her(&mut lent.around(id, others, &mut words))
             });
             push += met.unwrap_or_default();
         }
@@ -104,7 +111,8 @@ struct Lent {
     told: Vec<Told>,
     view: SeenGround,
     ways: FakeWays,
-    chase: FakeWays,
+    /// A way round for each event, by its number: made when it is first lent one, and dropped with the event.
+    chases: OrderedMap<EventId, FakeWays>,
     may_go_on: FakeMayGoOn,
     legs: FakeLegs,
     past_her: FakePastHer,
@@ -146,7 +154,7 @@ impl Lent {
                 covered: None,
             },
             ways: FakeWays::default(),
-            chase: FakeWays::default(),
+            chases: OrderedMap::new(),
             may_go_on: FakeMayGoOn::default(),
             legs: FakeLegs::default(),
             past_her: FakePastHer::default(),
@@ -172,6 +180,7 @@ impl Lent {
 
     fn around<'a>(
         &'a mut self,
+        id: EventId,
         others: &'a dyn LiveEvents,
         to_others: &'a mut Vec<(EventId, EventWord)>,
     ) -> AroundAnEvent<'a> {
@@ -193,7 +202,7 @@ impl Lent {
             to_others,
             view: &self.view,
             ways: &self.ways,
-            chase: &mut self.chase,
+            chase: self.chases.get_or_insert_with(id, FakeWays::default),
             may_go_on: &self.may_go_on,
             legs: &self.legs,
             turns: &self.past_her,
@@ -271,7 +280,9 @@ fn an_event_is_made_stepped_met_and_let_go_of_by_its_number_alone() {
         event.hear(&EventWord::TakeAway, Some(&her), &mut lent.on());
     }
     let mut huts = std::mem::take(&mut lent.huts);
-    manager.repeats(&mut huts, &her, &mut lent.on());
+    let mut chases = std::mem::take(&mut lent.chases);
+    manager.repeats(&mut huts, &mut chases, &her, &mut lent.on());
+    assert!(!chases.has(&first) && chases.has(&second));
     assert!(huts.lines.is_empty() && now(&manager, first).is_none());
     let ids = LiveEvents::ids(&manager.live);
     assert_eq!((ids.len(), ids[0]), (2, second));

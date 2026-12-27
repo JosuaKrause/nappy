@@ -8,6 +8,7 @@ use base::Vec2;
 use paint::card::{CardTarget, CardTexture, QUAD_BYTES};
 use ports::{FakePage, FakeStore, Key, Pointer};
 use shell::{DaySheets, Fault, Figures, Game, Loading, OldFiles, Surface, Turn};
+use std::cell::Cell;
 use std::collections::BTreeSet;
 
 /// One that is named wrongly is never asked for, and nothing says so: she comes to a park and the page has not begun to fetch it.
@@ -80,6 +81,9 @@ struct Desk {
     page: FakePage,
     loading: Loading,
     figures: Figures,
+    says: Option<String>,
+    /// The clock goes on by a millisecond at each asking.
+    asked: Cell<f64>,
     card: FakeCard,
 }
 
@@ -110,6 +114,8 @@ impl Desk {
             page: FakePage::default(),
             loading: Loading::default(),
             figures: Figures::default(),
+            says: None,
+            asked: Cell::new(0.0),
             card: FakeCard {
                 is_ready: true,
                 told: Vec::new(),
@@ -151,6 +157,11 @@ impl Desk {
             old_files: &mut OldFiles::default(),
             page: &mut self.page,
             loading: &mut self.loading,
+            says: &mut self.says,
+            clock: &|| {
+                self.asked.set(self.asked.get() + 1.0);
+                self.asked.get()
+            },
             figures: &mut self.figures,
             surface: &mut self.card,
         });
@@ -207,6 +218,62 @@ fn key(key: Key, is_down: bool) -> ScreenInput {
         is_repeat: false,
         has_modifier: false,
     }
+}
+
+/// A car that strikes her: the page says why she stands at her door again, and says it for a while.
+#[test]
+fn the_page_says_that_a_car_hit_her() {
+    let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert_eq!(desk.says, None);
+    let Some(Stage::Walked(play)) = &mut page.stage else {
+        panic!("she walks");
+    };
+    crate::people::tests::before_a_car(play, 2.0);
+    let mut pictures = 0;
+    while desk.says.is_none() && pictures < 60 {
+        desk.show(&mut page, 1, 0.0, &[]);
+        pictures += 1;
+    }
+    assert_eq!(desk.says.as_deref(), Some(STRUCK_SENTENCE));
+    let since = desk.now;
+    while desk.says.is_some() && desk.now < since + 10_000.0 {
+        desk.show(&mut page, 0, 0.0, &[]);
+    }
+    let stood = desk.now - since;
+    assert!((3000.0..8000.0).contains(&stood), "{stood} ms");
+}
+
+/// What the second gate asks of a phone: how many are out and seen, and how long a step and a picture take.
+#[test]
+fn the_figures_say_how_many_there_are_and_what_they_cost() {
+    let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
+    for _ in 0..3 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    let file = base::Json::parse(&desk.figures.text("a test")).expect("a record");
+    let middle = |what: &str| file.get(&format!("{what}_middle"))?.as_f64();
+    let [out, seen] = play_of(&page).counted();
+    assert_eq!(middle("people_in_the_streets"), Some(out.walkers as f64));
+    assert_eq!(middle("cars_in_the_streets"), Some(out.cars as f64));
+    assert_eq!(middle("cars_in_the_picture"), Some(seen.cars as f64));
+    let [in_the_parks, seen_there] = play_of(&page).counted_in_the_parks();
+    assert!(in_the_parks > seen_there);
+    assert_eq!(middle("people_in_the_parks"), Some(in_the_parks as f64));
+    assert_eq!(
+        middle("park_people_in_the_picture"),
+        Some(seen_there as f64)
+    );
+    let walkers = middle("people_in_the_picture").expect("it is there");
+    assert!((walkers - seen.walkers as f64).abs() < 3.0);
+    assert_eq!(middle("a_step_ms"), Some(1.0));
+    assert_eq!(middle("a_picture_ms"), Some(1.0));
+}
+
+/// Nobody walks before those near her can be drawn: their sheet is asked for with the first.
+#[test]
+fn the_crowds_sheet_is_fetched_before_there_is_a_city() {
+    assert!(Page::ahead().contains(&address_of("crowd")));
 }
 
 /// The quads that lie on the canvas, each with what it reads and its upper left corner and the one across from it.
