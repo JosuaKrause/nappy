@@ -47,3 +47,23 @@ fn a_tile_is_a_metre_and_a_half() {
     );
     assert_eq!(metres(32.0), texts::DISTANCE_METRES.replacen("%d", "2", 1));
 }
+
+/// The chevron has its dark line round it, so that it is read over any ground.
+#[test]
+fn an_arrow_has_a_dark_line_round_its_chevron() {
+    let arrow = HomeArrow::new(palette::HOME_ARROW, "home");
+    let shown = drawn(|paper, list| {
+        arrow.draw(Vec2::new(1100.0, 800.0), None, CAMERA, paper, list);
+    });
+    let chevron = shown.iter().find_map(|one| match &one.what {
+        Shape::Outline(points) => Some(points.clone()),
+        _ => None,
+    });
+    let mut round = chevron.expect("a chevron");
+    round.push(round[0]);
+    let dark = shown.iter().any(|one| {
+        one.tint == palette::OUTLINE
+            && matches!(&one.what, Shape::Line(points, _) if *points == round)
+    });
+    assert!(dark);
+}

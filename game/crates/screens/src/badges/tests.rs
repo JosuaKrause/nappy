@@ -1,6 +1,7 @@
 use super::*;
-use crate::text::tests::{drawn, texts_of};
+use crate::text::tests::{drawn, lines_of, texts_of};
 use base::{CitySizes, StreetLattice};
+use paint::{FakeLetters, FakePictures, Pictures};
 use ports::{EventNow, FakeEvents, SeenGround, WarningId};
 use rows::event_catalogue::EventCatalogue;
 
@@ -35,6 +36,12 @@ fn a_warned_thing_keeps_its_badge_until_it_is_seen_and_then_has_none() {
     model.step(here, &[subject(row, Some(3), false)]);
     assert!(model.coming().is_empty());
 }
+
+const FLAT: ScreenFit = ScreenFit {
+    window: screen::DESIGN_SIZE,
+    is_turned: false,
+    has_touch: false,
+};
 
 fn rows() -> EventCatalogue {
     let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
@@ -154,11 +161,7 @@ fn a_badge_rides_the_edge_toward_its_thing_in_the_color_of_what_it_costs() {
         middle: Vec2::ZERO,
         zoom: 2.0,
     };
-    let fit = ScreenFit {
-        window: screen::DESIGN_SIZE,
-        is_turned: false,
-        has_touch: false,
-    };
+    let fit = FLAT;
     for (ends_the_day, color) in [(true, palette::MARK_LETHAL), (false, palette::MARK_COSTLY)] {
         let row = announcing(&rows, ends_the_day);
         let mut edge = DangerEdge::default();
@@ -195,5 +198,136 @@ fn a_badge_rides_the_edge_toward_its_thing_in_the_color_of_what_it_costs() {
             drawn(|paper, list| edge.draw(camera, upright, paper, list)),
             shown
         );
+    }
+}
+
+fn camera() -> Camera {
+    Camera {
+        middle: Vec2::ZERO,
+        zoom: 2.0,
+    }
+}
+
+fn warned(row: &Rc<EventDef>, number: u32, points_at: Vec2, seconds_left: f64) -> Badge {
+    Badge {
+        id: WarningId(number),
+        row: Rc::clone(row),
+        logged_name: "one".into(),
+        points_at,
+        seconds_left,
+        shown_for: 0.0,
+    }
+}
+
+fn measured(badges: &[Badge]) -> DangerEdge {
+    let mut edge = DangerEdge::default();
+    let view = SeenGround::around(Vec2::ZERO);
+    edge.measure(0.1, Vec2::ZERO, &FakeEvents::default(), badges, &view);
+    edge
+}
+
+/// The clock is at the top of the screen and the meters at its bottom left, so the badges ride in from the edges by
+/// more there.
+#[test]
+fn a_badge_stays_clear_of_the_clock_and_of_the_meters() {
+    let rows = rows();
+    let row = announcing(&rows, false);
+    let reach = 34.0 * 0.95 + 19.0;
+    for (toward, at, way) in [
+        ((-6400.0, 0.0), (104.0, 360.0), (-1.0, 0.0)),
+        ((0.0, -6400.0), (640.0, 116.0), (0.0, -1.0)),
+        ((0.0, 6400.0), (640.0, 720.0 - 148.0), (0.0, 1.0)),
+    ] {
+        let edge = measured(&[warned(row, 1, Vec2::new(toward.0, toward.1), 1.0)]);
+        let shown = drawn(|paper, list| edge.draw(camera(), FLAT, paper, list));
+        let tip = shown
+            .iter()
+            .find_map(|one| match &one.what {
+                Shape::Outline(points) if points.len() == 4 => Some(points[0]),
+                _ => None,
+            })
+            .expect("a chevron");
+        let want = Vec2::new(at.0 + way.0 * reach, at.1 + way.1 * reach);
+        assert!(tip.distance_to(want) < 1e-3, "{tip:?} {want:?}");
+    }
+}
+
+/// It carries the thing's own picture in its disc, fitted with its shape kept, over its ground and under its
+/// distance.
+#[test]
+fn a_badge_carries_the_picture_of_what_is_coming() {
+    let rows = rows();
+    let row = announcing(&rows, false);
+    let names = event_pictures::silhouette_of(row.picture(), Force::Police);
+    assert!(!names.is_empty());
+    let pictures = FakePictures(
+        names
+            .iter()
+            .map(|name| ((*name).to_owned(), Vec2::new(68.0, 34.0)))
+            .collect(),
+    );
+    let letters = FakeLetters(paint::SheetId(0));
+    let paper = Paper {
+        pictures: &pictures,
+        letters: &letters,
+    };
+    let edge = measured(&[warned(row, 1, Vec2::new(6400.0, 0.0), 1.0)]);
+    let mut list = DrawList::default();
+    edge.draw(camera(), FLAT, &paper, &mut list);
+    let laid: Vec<(String, Rect)> = list
+        .drawn()
+        .iter()
+        .filter_map(|one| match &one.what {
+            Shape::Picture { picture, on, .. } => Some((pictures.name(*picture).to_owned(), *on)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(laid.len(), names.len());
+    for (laid, name) in laid.iter().zip(&names) {
+        assert_eq!(laid.0, *name);
+        assert_eq!(laid.1, Rect::new(1176.0 - 17.0, 360.0 - 8.5, 34.0, 17.0));
+    }
+}
+
+/// The soonest to arrive lies on top, and each distance has its dark copy a px down and right under it.
+#[test]
+fn the_soonest_badge_lies_on_the_others() {
+    let rows = rows();
+    let row = announcing(&rows, false);
+    let edge = measured(&[
+        warned(row, 1, Vec2::new(6400.0, 0.0), 1.0),
+        warned(row, 2, Vec2::new(-3200.0, 0.0), 5.0),
+    ]);
+    let shown = drawn(|paper, list| edge.draw(camera(), FLAT, paper, list));
+    let lines = lines_of(&shown);
+    let words: Vec<&str> = lines.iter().map(|line| line.words.as_str()).collect();
+    let (far, soon) = (metres(3200.0), metres(6400.0));
+    assert_eq!(words, [far.as_str(), &far, &soon, &soon]);
+    for pair in lines.chunks(2) {
+        assert_eq!(pair[0].at, pair[1].at + Vec2::new(1.0, 1.0));
+        assert_eq!(pair[0].color, palette::OUTLINE);
+        assert_eq!(pair[1].color, palette::MARK_COSTLY);
+    }
+}
+
+/// The dark disc is ringed in the color of what it costs.
+#[test]
+fn a_badges_disc_is_ringed_in_its_color() {
+    let rows = rows();
+    for (ends_the_day, color) in [(true, palette::MARK_LETHAL), (false, palette::MARK_COSTLY)] {
+        let row = announcing(&rows, ends_the_day);
+        let edge = measured(&[warned(row, 1, Vec2::new(6400.0, 0.0), 1.0)]);
+        let shown = drawn(|paper, list| edge.draw(camera(), FLAT, paper, list));
+        let middle = Vec2::new(1280.0 - 104.0, 360.0);
+        let ring = shown.iter().find_map(|one| match &one.what {
+            Shape::Line(points, _) if points.len() == 28 => Some((points.clone(), one.tint)),
+            _ => None,
+        });
+        let (points, tint) = ring.expect("a ring");
+        assert_eq!(tint, color);
+        assert_eq!(points[0], points[27]);
+        for point in points {
+            assert!((point.distance_to(middle) - 34.0 * 0.72).abs() < 1e-3);
+        }
     }
 }

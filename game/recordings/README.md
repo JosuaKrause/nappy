@@ -14,9 +14,9 @@ classes, and change nothing of it.
 - **`rows/`** asks for the event rows, their pictures, the days, the city's kits and what stands in the street
   ([rows/README.md](rows/README.md)).
 - **`day-flow/`** asks the opening shot, the beat on a loss and the morning fade: the shot's way and which cars it lets
-  drive, the beat's view step by step and the fade's cover. No whole day is walked yet. `day-flow/ask.sh --help` says how
-  it is run; its small set is `crates/day-flow/tests/old_game/answers/`, and `day-flow/large.sha256` holds the sum of the
-  large one.
+  drive, the beat's view step by step and the fade's cover. It asks in which order a walk is started too, and plays whole
+  short days through the game, step by step, won, lost and begun again. `day-flow/ask.sh --help` says how it is run; its
+  small set is `crates/day-flow/tests/old_game/answers/`, and `day-flow/large.sha256` holds the sum of the large one.
 - **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
   ([facts/README.md](facts/README.md)).
 - **`crowd/`** walks the walkers of a day's crowd and writes each down after every step: his place, his lane, his pace,
