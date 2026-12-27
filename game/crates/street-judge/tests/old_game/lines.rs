@@ -138,6 +138,10 @@ fn lasting(value: &Json) -> Option<&'static str> {
 /// The row made again as `row_form.gd` says it: the catalogue's own at a heat and on a day, with what was changed in it.
 pub fn row(rows: &EventCatalogue, day: i64, value: &Json) -> Rc<EventDef> {
     let id = text(of(value, "id"));
+    // It shares its id with the van of a day, so it is written by a name of its own and nothing else.
+    if id == "escape_van" {
+        return Rc::clone(rows.escape_van());
+    }
     let mut start = rows.by_id(id).unwrap_or_else(|| panic!("no row {id}"));
     let level = whole(of(value, "level"));
     if level > 0 {
@@ -206,10 +210,13 @@ fn lane(name: &str) -> Pavement {
 
 type Mark = fn(&mut EventPlan);
 
-/// The plan as it stood when it was written, with the role it had.
+/// The plan as it stood when it was written, with the role it had. A file written short leaves out a way, a role, a mark
+/// and a mast's name where there is none.
 pub fn plan(rows: &[Rc<EventDef>], value: &Json) -> EventPlan {
     let row = &rows[whole(of(of(value, "row"), "at")) as usize];
-    let way = list(of(value, "path"), place);
+    let way = value
+        .get("path")
+        .map_or_else(Vec::new, |way| list(way, place));
     let mut plan = EventPlan::new(row, place(of(value, "position")), &way);
     plan.face(place(of(value, "facing")));
     let marks: [(&str, Mark); 4] = [
@@ -219,15 +226,15 @@ pub fn plan(rows: &[Rc<EventDef>], value: &Json) -> EventPlan {
         ("permanent", EventPlan::make_permanent),
     ];
     for (name, mark) in marks {
-        if yes(of(value, name)) {
+        if value.get(name).is_some_and(yes) {
             mark(&mut plan);
         }
     }
-    let mast = text(of(value, "mast_id"));
+    let mast = value.get("mast_id").map_or("", text);
     if !mast.is_empty() {
         plan.stand_as_a_mast(mast);
     }
-    plan.give_role(role(text(of(value, "role"))));
+    plan.give_role(role(value.get("role").map_or("NONE", text)));
     assert_eq!(
         plan.body_at(),
         place(of(value, "body_at")),

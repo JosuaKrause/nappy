@@ -2,10 +2,11 @@
 
 use super::LineGround;
 use crate::drawn::{
-    Street, a_street, a_street_routed, a_street_starting, a_street_with, far_off, key,
+    Street, a_street, a_street_crossing, a_street_routed, a_street_starting, a_street_with,
+    far_off, key,
 };
 use crate::reads::{Read, Reads};
-use base::{BlockerRole, Cell, CellRect, TileType, Vec2};
+use base::{BlockerRole, Cell, CellRect, StreetId, TileType, Vec2};
 use facts::{CityNow, EventPlan, WorldMap};
 use std::rc::Rc;
 
@@ -224,4 +225,45 @@ fn a_way_across_may_be_joined_over_the_second_tile_past_the_box() {
     assert!(keeps(&first, &among), "the second tile is a way across");
     let with_the_first: Vec<&EventPlan> = among.iter().copied().chain([&first]).collect();
     assert!(!keeps(&second, &with_the_first), "and it was the last");
+}
+
+/// Somebody in the middle column of the box heard over three of its six rows, the upper ones or the lower.
+fn across_half_the_box(street: &Street, is_the_lower: bool) -> EventPlan {
+    let at_box = street.map.lattice().box_rect(Cell::new(4, 3));
+    assert_eq!(at_box.size, Cell::new(7, 6), "the case this asks about");
+    let row = if is_the_lower { 4 } else { 1 };
+    let middle = street
+        .city()
+        .tile_to_world(at_box.position + Cell::new(3, row));
+    quiet(street, middle, 50.0, &[])
+}
+
+#[test]
+fn two_that_split_a_box_between_two_route_streets_are_refused() {
+    let street = a_street_crossing(&[(key(4, 3), 0)]);
+    let upper = across_half_the_box(&street, false);
+    let lower = across_half_the_box(&street, true);
+    assert!(kept_now(&street, &upper, &[]));
+    assert!(kept_now(&street, &lower, &[]));
+    assert!(!kept_now(&street, &lower, &[&upper]));
+}
+
+#[test]
+fn three_route_streets_stay_joined_through_their_box_and_none_is_cut_from_it() {
+    let south = StreetId {
+        junction: Cell::new(4, 3),
+        runs_up: true,
+    };
+    let street = a_street_crossing(&[(key(4, 3), 0), (south, 1)]);
+    let at_box = street.map.lattice().box_rect(Cell::new(4, 3));
+    assert!(kept_now(&street, &across_half_the_box(&street, false), &[]));
+    // On the two tiles of the box that the southern street's eastern sidewalk opens from.
+    let at = |from_the_end: i32| {
+        let tile = at_box.end() - Cell::new(from_the_end, 1);
+        street.city().tile_to_world(tile)
+    };
+    let on_the_corner = quiet(&street, (at(1) + at(2)) * 0.5, 24.0, &[]);
+    assert!(!kept_now(&street, &on_the_corner, &[]));
+    let two_streets = a_street_crossing(&[(key(4, 3), 0)]);
+    assert!(kept_now(&two_streets, &on_the_corner, &[]));
 }

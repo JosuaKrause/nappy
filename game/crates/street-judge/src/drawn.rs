@@ -59,6 +59,32 @@ pub(crate) fn a_street_routed(
     lay: impl FnOnce(&mut CityDraft),
     rerouted: impl FnOnce(&CityMap) -> Vec<(CellRect, bool)>,
 ) -> Street {
+    a_street_over(home, lay, rerouted, &[])
+}
+
+/// Her route with the streets of `more` on it too, each walked along one of its two sidewalks: 0 for the upper or western
+/// one, 1 for the other.
+pub(crate) fn a_street_crossing(more: &[(StreetId, usize)]) -> Street {
+    let walked = |map: &CityMap| {
+        let band = |(of, side): &(StreetId, usize)| {
+            let street = map.street_network().by_key(*of).expect("a street");
+            let bands = map
+                .lattice()
+                .sidewalk_bands(street.tile_rect(), street.is_horizontal());
+            (bands[*side], true)
+        };
+        more.iter().map(band).collect()
+    };
+    let streets: Vec<StreetId> = more.iter().map(|(of, _)| *of).collect();
+    a_street_over(None, |_| {}, walked, &streets)
+}
+
+fn a_street_over(
+    home: Option<StreetId>,
+    lay: impl FnOnce(&mut CityDraft),
+    rerouted: impl FnOnce(&CityMap) -> Vec<(CellRect, bool)>,
+    routes: &[StreetId],
+) -> Street {
     let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
@@ -111,6 +137,9 @@ pub(crate) fn a_street_routed(
         .collect();
     segment_depth.insert(key(3, 3), 0);
     segment_depth.insert(key(8, 2), 2);
+    for street in routes {
+        segment_depth.insert(*street, 0);
+    }
     let found = FoundCorridor {
         node_depth,
         segment_depth,

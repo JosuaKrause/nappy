@@ -137,3 +137,67 @@ fn a_body_beside_a_street_reaches_it_where_her_own_radius_does() {
     assert!(reached(base::tuning::PLAYER_BODY_RADIUS - 2.0));
     assert!(!reached(40.0));
 }
+
+/// The two rows of tiles of her street's road, across it: its upper lane's and its lower lane's.
+fn lanes(street: &Street) -> [i32; 2] {
+    let lanes = street.map.lattice().across().road_lanes();
+    let ends = [lanes.first(), lanes.last()];
+    ends.map(|lane| *lane.expect("a road has lanes") as i32)
+}
+
+#[test]
+fn a_roadblock_leaves_the_far_sidewalk_and_shuts_the_street_across_from_a_stall() {
+    let street = a_street();
+    let route = key(3, 3);
+    let stall = on(&street, "market_stall", route, 6, 0);
+    let roadblock = on(&street, "roadblock", route, 6, lanes(&street)[1]);
+    assert!(said(&street, &roadblock, &[]));
+    assert!(!said(&street, &roadblock, &[&stall]));
+    assert!(!said(&street, &stall, &[&roadblock]));
+    // Read where it stands, on its curb: a crew against the front beside it leaves her the other row.
+    let crew = on(&street, "poster_crew", route, 6, 0);
+    assert!(crew.obstructs(), "a body to read it beside");
+    assert!(said(&street, &roadblock, &[&crew]));
+    // Where its guard hunts, the ground it blocks with is still its band and no more.
+    let row = street.rows.heated(&street.row("roadblock"), 4);
+    assert!(row.ends_the_day(), "the case this asks about");
+    let hunting = EventPlan::new(&row, roadblock.placed_at(), &[]);
+    assert!(said(&street, &hunting, &[]));
+    assert!(!said(&street, &stall, &[&hunting]));
+}
+
+#[test]
+fn a_body_is_read_where_it_stands_and_not_on_the_tile_it_was_drawn_on() {
+    let street = a_street();
+    let route = key(3, 3);
+    // Drawn on the outer row of the lower sidewalk, it stands on the middle of it and takes both rows.
+    let blower = on(&street, "leaf_blower", route, 6, last(&street));
+    let above = on(&street, "market_stall", route, 6, 0);
+    assert!(blower.obstructs());
+    assert!(said(&street, &blower, &[]));
+    assert!(!said(&street, &blower, &[&above]));
+}
+
+#[test]
+fn a_roadblock_that_takes_the_whole_street_stands_only_off_her_routes() {
+    let street = a_street();
+    for lane in lanes(&street) {
+        let closing = on(&street, "closing_roadblock", key(3, 3), 6, lane);
+        assert!(!said(&street, &closing, &[]), "{lane}");
+        let elsewhere = on(&street, "closing_roadblock", far_off(), 6, lane);
+        assert!(said(&street, &elsewhere, &[]), "{lane}");
+    }
+}
+
+#[test]
+fn a_body_in_the_box_at_the_streets_end_shuts_its_last_sidewalk() {
+    let street = a_street();
+    let route = key(3, 3);
+    let above = on(&street, "market_stall", route, 6, 0);
+    let in_the_box = on(&street, "barricade", route, -1, last(&street) - 1);
+    let network = street.map.street_network();
+    let tile = street.tile(route, -1, last(&street) - 1);
+    assert!(network.segment_containing(tile).is_none(), "on no street");
+    assert!(said(&street, &in_the_box, &[]));
+    assert!(!said(&street, &in_the_box, &[&above]));
+}

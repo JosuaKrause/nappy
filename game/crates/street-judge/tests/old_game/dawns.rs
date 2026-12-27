@@ -8,8 +8,9 @@ use crate::lines::{
 };
 use base::{BlockerRole, Cell, Json, Random, Rect, StreetLattice, Vec2, hash::hash_text};
 use facts::{
-    CityMap, CityNow, CityState, ClosureKind, Corridor, DawnWishes, DrawnBox, EventPlan,
-    FireStreets, HeldFor, Mover, ReachabilityGrid, RoadClosure, RoadDugUp, Today, WorldMap,
+    CityMap, CityNow, CityState, ClosureKind, Corridor, DawnWishes, DayWalk, DrawnBox, EscapeWalk,
+    EventPlan, FireStreets, HeldFor, Mover, ReachabilityGrid, RoadClosure, RoadDugUp, Today,
+    WorldMap,
 };
 use ports::{BuildAsk, BuildsPlans, DrawnBoxes, MakesTheRules, RoomOnTheStreet, RulesAsk};
 use rows::{EventCatalogue, EventDef};
@@ -193,24 +194,54 @@ fn closure_kind(name: &str) -> ClosureKind {
     }
 }
 
+/// The escape's walk, as far as the judge reads it: its streets, where she starts and where it ends.
+fn escape_walk(said: &Json) -> DayWalk {
+    DayWalk::Escape(Box::new(EscapeWalk {
+        streets: list(of(said, "streets"), street),
+        tiles: Default::default(),
+        street_tiles: Default::default(),
+        end_tiles: Default::default(),
+        starts_in: None,
+        start: place(of(said, "start")),
+        ends: list(of(said, "ends"), place),
+        corridor: None,
+    }))
+}
+
 fn a_dawn(seed: i64, day: i64, map: &CityMap, lines: &str) -> Vec<String> {
     let mut faults = Vec::new();
     let mut said = lines
         .lines()
         .map(|line| Json::parse(line).expect("a line of JSON"));
-    let mut next = |kind: &str| {
+    let mut next = || {
         let line = said.next().expect("a line");
-        assert_eq!(text(&line.as_list().expect("a list")[0]), kind);
-        line.as_list().expect("a list")[1].clone()
+        let line = line.as_list().expect("a list");
+        (text(&line[0]).to_owned(), line[1].clone())
     };
-    let (today, grid) = ground(map, day, &next("ground"));
-    let corridor = Corridor::new(lines::found_corridor(&next("corridor")), grid, map);
+    let (kind, of_the_ground) = next();
+    assert_eq!(kind, "ground");
+    let (today, grid) = ground(map, day, &of_the_ground);
+    // A day has the corridor of its routes; the escape grows none and keeps its walk open instead.
+    let (kind, of_the_walk) = next();
+    let (corridor, escape, from_her_door) = match kind.as_str() {
+        "corridor" => {
+            let found = lines::found_corridor(&of_the_walk);
+            (Some(Corridor::new(found, grid, map)), None, true)
+        }
+        "walk" => (
+            None,
+            Some(escape_walk(&of_the_walk)),
+            yes(of(&of_the_walk, "from_her_door")),
+        ),
+        other => panic!("no walk of the kind {other:?}"),
+    };
     let city = CityNow { map, today: &today };
     let shared = Rc::new(map.lattice().clone());
     let catalogue = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &shared);
     let boxes = Rc::new(ReadBoxes::default());
     let rules = StreetRules::new(Rc::clone(&boxes) as Rc<dyn DrawnBoxes>);
-    let ground = rules.ground(city, Some(&corridor), true);
+    let ground = rules.ground(city, corridor.as_ref(), from_her_door);
+    let mut standing: Vec<EventPlan> = Vec::new();
     let mut judges: Vec<Box<dyn RoomOnTheStreet>> = Vec::new();
     let mut rows: Vec<Rc<EventDef>> = Vec::new();
     let mut plans: Vec<EventPlan> = Vec::new();
@@ -236,12 +267,15 @@ fn a_dawn(seed: i64, day: i64, map: &CityMap, lines: &str) -> Vec<String> {
                 boxes.put(&plan, lines::boxes(&line[2]));
                 plans.push(plan);
             }
+            "standing" => {
+                let at = list(&line[1], |at| whole(at) as usize);
+                standing = at.iter().map(|at| plans[*at].clone()).collect();
+            }
             "judge" => {
                 let of = |name: &str| of(&line[1], name);
-                assert!(
-                    !yes(of("one_notice")),
-                    "a day's dawn has no notice one at a time"
-                );
+                let keeps_her_walk_open = list(of("rules"), |rule| text(rule) == "WalkOpenRule")
+                    .contains(&true)
+                    .then(|| (standing.as_slice(), escape.as_ref().expect("the walk")));
                 let fires = FireStreets {
                     may_burn: list(of("may_burn"), street).into_iter().collect(),
                     kept_open: list(of("kept_open"), street).into_iter().collect(),
@@ -249,13 +283,14 @@ fn a_dawn(seed: i64, day: i64, map: &CityMap, lines: &str) -> Vec<String> {
                 judges.push(rules.room(
                     city,
                     &RulesAsk {
-                        corridor: Some(&corridor),
+                        corridor: corridor.as_ref(),
+                        notices_one_at_a_time: yes(of("one_notice")),
+                        keeps_her_walk_open,
                         leave_alone: &list(of("leave_alone"), lines::area),
                         doors: &list(of("doors"), place),
                         keeps_the_main_road_open: yes(of("main_open")),
                         fires: Some(&fires),
                         judges_what_is_drawn: yes(of("drawn")),
-                        ..RulesAsk::default()
                     },
                 ));
             }

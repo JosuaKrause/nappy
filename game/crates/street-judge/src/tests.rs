@@ -388,6 +388,16 @@ fn a_street_of_her_routes_keeps_a_sidewalk_past_bodies_that_cost_nothing() {
         f64::INFINITY,
         "it is her route that asks for one"
     );
+    let walk = an_escape(&street);
+    let escape = RulesAsk {
+        keeps_her_walk_open: Some((&[], &walk)),
+        ..street.routes()
+    };
+    assert_eq!(
+        street.left(&below, &escape, &[&waits]).room,
+        f64::INFINITY,
+        "the escape keeps its walk open by a rule of its own and does not ask this one"
+    );
     let on_no_route = on("skip", far_off(), 9, last);
     let waits_there = on("robber_giving_chase", far_off(), 2, 0);
     assert_eq!(room(&on_no_route, &[&waits_there]), f64::INFINITY);
