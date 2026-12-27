@@ -20,12 +20,13 @@ impl Look<EventSeen> for RankLook {
         let Some(mut stage) = Stage::new(seen, between, pictures, list) else {
             return;
         };
+        // The caret is the event's own and its slices are put in after it, so a slice level with it is drawn over it.
+        stage.caret();
         let half = seen.row.body().drawn_width() * 0.5;
         match stage.look() {
             Picture::Protest => protest(&mut stage, half),
             _ => firefight(&mut stage, half),
         }
-        stage.caret();
     }
 }
 

@@ -273,13 +273,12 @@ fn mast(stage: &mut Stage<'_>) {
     }
     let every = row.pulses_every();
     let warns = every > 0.0 && floats::fmod(seen.age, every) < row.telegraphs_for();
-    let lift = Vec2::new(0.0, stage.bob());
     let lamp: Color = if warns {
         palette::SIGNAL_AMBER
     } else {
         palette::SIGNAL_GREEN
     };
-    let at = pictures_of::MAST_LAMP_AT + lift;
+    let at = pictures_of::MAST_LAMP_AT;
     stage.stand(pictures_of::MAST_LAMP, at, None, false, lamp);
     if !warns {
         stage.stand_lifted(pictures_of::SOUND_PULSE, pictures_of::MAST_PULSE_AT, false);

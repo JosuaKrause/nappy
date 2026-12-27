@@ -19,9 +19,12 @@ const HELD_BACK: f64 = 4.0;
 const DRAWN_IN: f64 = 10.0;
 const COMES_OUT_OVER: f64 = 32.0;
 
+/// Lays a lead worked out on the ground the old canvas has: under its lift, so every point is lifted by the bob after. A
+/// lead is worked out with the lift taken off its ends, which the loose dog's hanging lead does not undo.
 fn line(stage: &mut Stage<'_>, (mut points, color): (Vec<Vec2>, Color)) {
+    let lift = stage.at + Vec2::new(0.0, stage.bob());
     for point in &mut points {
-        *point += stage.at;
+        *point += lift;
     }
     stage.add(Shape::Line(points, leash::WIDTH), color);
 }
@@ -60,7 +63,11 @@ impl Look<EventSeen> for DogWalkerLook {
         let collar = dog_at
             + leash::point(&leash::WALKED_COLLAR, its_way)
             + dog.off_his_ground(walking, its_way, its_ground);
-        line(&mut stage, leash::held(hand, collar));
+        let on_the_ground = Vec2::new(0.0, -stage.bob());
+        line(
+            &mut stage,
+            leash::held(on_the_ground + hand, on_the_ground + collar),
+        );
         if dog_is_nearer {
             stage.modelled(dog, its_pose, its_way, its_ground, dog_at, None);
         } else {
@@ -90,7 +97,11 @@ impl Look<EventSeen> for LooseDogLook {
         let covered = seen.carried.ground + (drawn - ran);
         let bound = std::f64::consts::TAU * dog.into_a_cycle(running, way, covered);
         stage.cast_modelled(dog, running, way, covered, Vec2::ZERO);
-        let lies = lies_along(seen, way, bound);
+        let on_the_ground = Vec2::new(0.0, -stage.bob());
+        let mut lies = lies_along(seen, way, bound);
+        for point in &mut lies {
+            *point += on_the_ground;
+        }
         line(&mut stage, leash::lying(&lies));
         let pose = if dog_barks(seen.intensity) {
             FigurePose::RunningBarking
@@ -101,6 +112,7 @@ impl Look<EventSeen> for LooseDogLook {
         let bob = Vec2::new(0.0, leash::RUNNING_BOB * angles::sin(bound + 0.3));
         let collar = leash::point(&leash::LOOSE_COLLAR, way) - bob;
         let lies_on = lies[0].direction_to(lies[1]);
+        let collar = on_the_ground + collar;
         line(&mut stage, leash::hanging(way, collar, lies[0], lies_on));
         stage.caret();
     }

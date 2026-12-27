@@ -46,11 +46,10 @@ impl Look<EventSeen> for LeafBlowerLook {
             let shadow = Shadow::Rendered(picture, stage.at - MANS_SHADOW_AT);
             paint::cast(&[shadow], stage.at, stage.pictures, stage.list);
         }
-        let lift = Vec2::new(0.0, stage.bob());
         let mut lay = |name: String, at: Vec2| {
             if let Some(picture) = stage.pictures.find(&name) {
                 let size = stage.pictures.region(picture).size;
-                stage.paint(&name, Rect::at(lift - at, size));
+                stage.paint(&name, Rect::at(-at, size));
             }
         };
         let air = format!("illustrated/sweeper/air_{way}_{n}");
