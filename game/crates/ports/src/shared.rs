@@ -510,6 +510,9 @@ pub trait CameraWay {
     fn point_at(&self, moment: f64) -> Vec2;
     fn ends_at(&self) -> f64;
     fn lets_a_car_drive(&self, from: Vec2, velocity: Vec2, since: f64, until: f64) -> bool;
+    /// The way as a value of its own, which answers [`CameraWay::point_at`] the same for every moment after the lent one is
+    /// gone. The timetable of the shot's cars keeps one, since it is asked what the picture shows later in the shot.
+    fn kept(&self) -> Box<dyn CameraWay>;
 }
 
 /// A camera that stands still and minds no car.
@@ -528,6 +531,9 @@ impl CameraWay for FakeCameraWay {
     }
     fn lets_a_car_drive(&self, _from: Vec2, _velocity: Vec2, _since: f64, _until: f64) -> bool {
         true
+    }
+    fn kept(&self) -> Box<dyn CameraWay> {
+        Box::new(*self)
     }
 }
 

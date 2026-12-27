@@ -188,15 +188,18 @@ lines do not run, and the caller goes on with 0, `false`, `""` or null.
 - **A step is compared by named quantities** (place, pace, phase, who is there, what is drawn where), never by
   a class's fields, and **to the bit**: a recording holds a number's bits, never its decimals. The first step
   and the first thing that differ are where to look: all after them follows from that.
-- **Her place is given from the recording** in every comparison but her own: one digit in her slide would make
+- **Her place is given from the recording** in every comparison but her own: one digit in her place would make
   each later step differ for no fault.
 - **A recording does not see a moment it does not hold.** A gap of 14 px carried over as 15 passed a proof of
   132,000 places, bit for bit, in `trials/rust-and-typescript/README.md`. So every number is also read against
   the old line, and every rule has a test of its own: the recordings go when the old game goes, the tests
   stay.
-- **Two things are held by their rules and not to the bit**: her slide along a wall, since Godot's is a
-  general solver, and the escape's building, whose numbers the player does not hold to (inbox #2890 in
-  plush-hedgehog).
+- **One thing is held by its rules and not to the bit**: the escape's building, whose numbers the player does
+  not hold to (inbox #2890 in plush-hedgehog). **Her slide is held to the bit**, with the old machine's angles:
+  it is Godot's solver cut down to her two circles, every sum in the engine's order. One thing of it cannot be
+  handed in, the order in which the engine goes through several things she touches at once, so a step in which
+  two press on her together may end elsewhere. With the page's angles a corner can turn out otherwise for a
+  moment, so a bound measured there is that walk's alone.
 
 ## The one command
 

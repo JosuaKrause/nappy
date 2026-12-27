@@ -138,35 +138,44 @@ class AssembleSiteTests(unittest.TestCase):
             self.assertEqual(site.main_to_lay_out(main, "success", moved), (main, None))
             self.assertEqual(site.main_to_lay_out(None, "success", moved), (None, None), "none was handed in")
 
-    def lay_out_with_a_trial(self, trial: Path) -> tuple[subprocess.CompletedProcess[str], Path]:
-        out = self.root / "site"
+    # What is laid beside main's build: the word that hands it in, and its folder under rc/.
+    BESIDE_MAIN = (("--trial", "trial"), ("--new-game", "next"))
+
+    def lay_out_with(self, word: str, pages: Path) -> tuple[subprocess.CompletedProcess[str], Path]:
+        out = self.root / f"site{word}"
+        for name in ("v0.30.0", "v0.30.0-4-gab12cd3"):
+            if not (self.root / name).exists():
+                self.export(name)
         return self.run_tool(
-            "--release", str(self.export("v0.30.0")),
-            "--main", str(self.export("v0.30.0-4-gab12cd3")),
-            "--trial", str(trial),
+            "--release", str(self.root / "v0.30.0"),
+            "--main", str(self.root / "v0.30.0-4-gab12cd3"),
+            word, str(pages),
             "--social-card", str(self.card),
             "--out", str(out),
         ), out  # fmt: skip
 
-    def test_a_trials_pages_go_under_rc_trial_and_leave_the_games_pages_as_they_are(self) -> None:
-        trial = self.root / "built"
-        (trial / "rust").mkdir(parents=True)
-        (trial / "index.html").write_text("start")
-        (trial / "rust" / "walk.wasm").write_bytes(b"wasm")
-        result, out = self.lay_out_with_a_trial(trial)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((out / "rc" / "trial" / "index.html").read_text(), "start")
-        self.assertEqual((out / "rc" / "trial" / "rust" / "walk.wasm").read_bytes(), b"wasm")
-        self.assertEqual(
-            (out / "rc" / "index.html").read_text(), (self.root / "v0.30.0-4-gab12cd3" / "index.html").read_text()
-        )
+    def test_pages_beside_main_go_under_a_folder_of_their_own_and_leave_the_games_pages_as_they_are(self) -> None:
+        pages = self.root / "built"
+        (pages / "rust").mkdir(parents=True)
+        (pages / "index.html").write_text("start")
+        (pages / "rust" / "walk.wasm").write_bytes(b"wasm")
+        for word, folder in self.BESIDE_MAIN:
+            with self.subTest(word):
+                result, out = self.lay_out_with(word, pages)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual((out / "rc" / folder / "index.html").read_text(), "start")
+                self.assertEqual((out / "rc" / folder / "rust" / "walk.wasm").read_bytes(), b"wasm")
+                main_page = self.root / "v0.30.0-4-gab12cd3" / "index.html"
+                self.assertEqual((out / "rc" / "index.html").read_text(), main_page.read_text())
 
-    def test_a_trial_that_cannot_be_laid_out_holds_nothing_back(self) -> None:
-        result, out = self.lay_out_with_a_trial(self.root / "nowhere")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("left out", result.stdout)
-        self.assertTrue((out / "rc" / "index.html").is_file())
-        self.assertFalse((out / "rc" / "trial").exists())
+    def test_pages_beside_main_that_cannot_be_laid_out_hold_nothing_back(self) -> None:
+        for word, folder in self.BESIDE_MAIN:
+            with self.subTest(word):
+                result, out = self.lay_out_with(word, self.root / "nowhere")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("left out", result.stdout)
+                self.assertTrue((out / "rc" / "index.html").is_file())
+                self.assertFalse((out / "rc" / folder).exists())
 
     def test_a_refusal_exits_non_zero_with_its_reason(self) -> None:
         result = self.run_tool(

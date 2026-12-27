@@ -32,6 +32,26 @@ tools/game.sh check crowd      # the same for one crate
 tools/game.sh test crowd       # its tests alone
 ```
 
+The game in a browser, and the shell tried out alone:
+
+```sh
+tools/game.sh page                                                 # into game/target/page/game
+node game/crates/the-game/page/look.mjs --browser /path/to/chrome --slow --picture door.png  # walks, a still, the start's seconds
+tools/game.sh page one_box                                         # into game/target/page/one_box
+node game/crates/shell/page/check.mjs --browser /path/to/chrome    # plays it and says what does not hold
+```
+
+`page` bakes the sheets without Godot and lays them beside the program, packed, with the table of the pictures
+(`tools/page-files.py`). There every file but `index.html` lies under a name that carries what is in it, which
+`index.html` says and the shell looks up, so that a browser never lays the files of two versions beside each other; the
+game asks by the plain names. The page takes the old game's flags as words of its address
+(`?seed=4711&daylight=0.1&controls=joystick`; without a seed it is 4242), `at=700,1000` puts her down at that place of
+the ground, and `tile=97,107` in the middle of a tile, as the old game's log names a place.
+
+`check` runs no browser, so what the shell does in one is held by the second line alone. wasm-bindgen, which makes the page of
+what the compiler wrote, is installed as Rust is, by `page-tools.sha256`. **The root starts the page from its `main`**, with
+`shell::run`: the browser calls a `main` by itself, and so no crate but the shell needs a word of wasm-bindgen's.
+
 It installs the one Rust of `rust-toolchain.sha256` on first use, outside the repository, and no setting of the
 machine's own Rust or Cargo takes part. What it holds a crate to:
 

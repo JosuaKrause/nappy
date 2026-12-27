@@ -1463,8 +1463,7 @@ fn pair_of(pair: i64) -> i64 {
     posmod(pair, GRAFFITI_PAIRS.len() as i64)
 }
 
-#[cfg(test)]
-pub(crate) mod drawn_art;
+pub mod drawn_art;
 
 #[cfg(test)]
 mod tests;

@@ -265,7 +265,7 @@ the-event-manager	EventInstance	take_what_it_leaves	calls	1	src/events/simulatio
 event-looks	EventInstance	telegraphs_for	calls	1	src/events/simulation/views/event_look.gd:880	maybe: ports::EventNow::phase ports::EventNow::age ports::EventNow::row
 frame-figures	EventInstance	telegraphs_for	calls	1	src/dev/debug_readout.gd:405	ports::EventNow::phase ports::EventNow::age ports::EventNow::row
 screens	EventInstance	telegraphs_for	calls	1	src/ui/hud.gd:299	maybe: ports::EventNow::phase ports::EventNow::age ports::EventNow::row
-event-looks	EventInstance	texture_filter	writes	1	src/events/simulation/views/steam_look.gd:92
+event-looks	EventInstance	texture_filter	writes	1	src/events/simulation/views/steam_look.gd:92	paint::Drawn::is_smooth
 hints	EventInstance	thought	calls	3	src/player/hints/seen_thing.gd:20
 hints	EventInstance	thought_picture	calls	1	src/player/hints/seen_thing.gd:21
 frame-figures	EventInstance	travel_velocity	calls	1	src/dev/debug_layers.gd:198	ports::EventNow::velocity
