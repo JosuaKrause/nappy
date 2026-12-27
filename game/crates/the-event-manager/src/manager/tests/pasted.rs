@@ -814,3 +814,45 @@ fn only_a_house_front_on_a_north_sidewalk_keeps_a_push_going() {
     walls.step(0.01);
     assert!(!walls.intact(7) && walls.intact(8));
 }
+
+#[test]
+fn a_tag_may_stand_where_a_sign_has_room_and_no_alley_is_within_three_tiles_of_the_wall() {
+    let mut street = Street::new(dressed::nothing);
+    // The walls are on row 4. Alley ground three tiles down and three up counts, four tiles down and up does not.
+    let mut drawn = vec![vec![b'.'; 40]; 10];
+    for (x, y) in [(4, 7), (13, 8), (20, 1), (29, 0)] {
+        drawn[y][x] = b'a';
+    }
+    let drawn: Vec<&str> = drawn
+        .iter()
+        .map(|row| std::str::from_utf8(row).expect("letters"))
+        .collect();
+    let lattice = street.ground.map.lattice().clone();
+    let map = facts::CityDraft::drawn(&lattice, &drawn).expect("letters it knows");
+    street.ground = ports::FakeCity::new(map.finish());
+    let before = |x: i32, takes_a_sign: bool| PastePlace {
+        column: i64::from(x) * 10,
+        tile: Cell::new(x, 5),
+        takes_a_sign,
+        is_glass: false,
+    };
+    let mut places: Vec<PastePlace> = (1..37).map(|x| before(x, x != 34 && x != 36)).collect();
+    // Of two before one tile the first counts.
+    places.push(before(36, true));
+    street.fronts.walls = vec![PasteWall {
+        house: 0,
+        is_burnt: true,
+        places,
+    }];
+    let city = CityNow {
+        map: &street.ground.map,
+        today: &street.ground.today,
+    };
+    let may: Vec<i32> = PosterWalls::cells_for_tags(city, &street.fronts)
+        .iter()
+        .map(|tile| tile.x)
+        .collect();
+    let clear = |x: &i32| !(1..=7).contains(x) && !(17..=23).contains(x) && *x != 34 && *x != 36;
+    let expected: Vec<i32> = (1..37).filter(clear).collect();
+    assert_eq!(may, expected);
+}
