@@ -614,4 +614,203 @@ fn a_run_taken_up_again_draws_the_same_marbles() {
         }
     }
     assert_eq!(both[0], both[1]);
+    // A lost day gives the run back its tears, and the same marbles come again.
+    let mut walls = Walls::new(15, 4);
+    walls.dawn(1);
+    let mut rounds = [Vec::new(), Vec::new()];
+    for sent in &mut rounds {
+        walls.street.run = facts::RunState::new();
+        walls.street.run.header_mut().use_seed(42);
+        walls.hangs_everywhere();
+        for x in 1..40 {
+            walls.she_pushes(x, NORTH);
+            sent.extend(walls.step(0.5).then_some(x));
+            walls.she_pushes(x, EAST);
+            walls.step(0.1);
+        }
+    }
+    assert_eq!(rounds[0], rounds[1]);
+}
+
+/// Which way a sheet tears is the run's, the place's and the count's: one place torn again tears another way.
+#[test]
+fn sheets_tear_in_more_than_one_way() {
+    let mut walls = Walls::new(4, 4);
+    walls.dawn(1);
+    let tears: Vec<i64> = (0..48)
+        .map(|turn| {
+            let x = 1 + turn % 3;
+            let state = walls.street.run.posters_mut();
+            state.paste(Cell::new(x, 1), 0, false, 1);
+            walls.she_pushes(x, EAST);
+            walls.step(0.1);
+            walls.she_pushes(x, NORTH);
+            walls.step(0.5);
+            let sheet = walls.street.run.posters().sheet_at(Cell::new(x, 1));
+            sheet.expect("it hangs").tear
+        })
+        .collect();
+    assert!(tears.iter().any(|tear| *tear != tears[0]), "{tears:?}");
+    let of_one: Vec<i64> = tears.iter().step_by(3).copied().collect();
+    assert!(of_one.iter().any(|tear| *tear != of_one[0]), "{of_one:?}");
+}
+
+#[test]
+fn a_push_is_steering_at_least_half_into_the_wall() {
+    let torn_steering = |into: f64| {
+        let mut walls = Walls::new(4, 4);
+        walls.dawn(1);
+        walls.hangs_everywhere();
+        walls.she_pushes(2, Vec2::new(1.0, -into));
+        walls.step(0.5);
+        !walls.intact(2)
+    };
+    // The sine of the angle with the wall's line: 0.6 over its length is 0.51, 0.55 is 0.48.
+    assert!(torn_steering(0.6));
+    assert!(!torn_steering(0.55));
+}
+
+/// One new sheet in four leaves the older one to be seen beside it, and none does beside its own kind.
+#[test]
+fn a_new_sheet_covers_the_old_one_or_hangs_beside_it_one_time_in_four() {
+    let wanted = rows::poster_art::Kind::Wanted as i64;
+    let (mut beside, mut pasted) = (0, 0);
+    for seed in 1..40 {
+        let mut walls = Walls::new(10, 4);
+        walls.street.run.header_mut().use_seed(seed);
+        walls.street.run.posters_mut().mark_pasted_through(4);
+        for x in 1..41 {
+            let state = walls.street.run.posters_mut();
+            state.paste(Cell::new(x, 1), wanted, false, 1);
+        }
+        walls.dawn(5);
+        let state = walls.street.run.posters();
+        for (_, sheet) in state.cells().iter() {
+            if sheet.kind != wanted {
+                pasted += 1;
+                beside += usize::from(sheet.under == wanted);
+            }
+        }
+    }
+    let share = beside * 100 / pasted;
+    assert!((20..30).contains(&share), "{beside} of {pasted}");
+}
+
+#[test]
+fn the_uniforms_working_covers_its_whole_wall() {
+    let uniform = rows::poster_art::Kind::Uniform as i64;
+    let mut walls_of_it = 0;
+    for seed in 1..20 {
+        let mut walls = Walls::new(8, 8);
+        walls.street.run.header_mut().use_seed(seed);
+        walls.street.run.posters_mut().mark_pasted_through(8);
+        walls.dawn(9);
+        let state = walls.street.run.posters();
+        for house in 0..8 {
+            let kinds: Vec<Option<i64>> = (1 + house * 8..9 + house * 8)
+                .map(|x| state.sheet_at(Cell::new(x, 1)).map(|sheet| sheet.kind))
+                .collect();
+            if kinds.contains(&Some(uniform)) {
+                walls_of_it += 1;
+                assert!(kinds.iter().all(|kind| *kind == Some(uniform)), "{kinds:?}");
+            }
+        }
+    }
+    assert!(walls_of_it > 20);
+}
+
+/// A crew's draws are its day's and its tile's; no sheet goes where a solid body stands before the wall, and what is torn
+/// anywhere along it goes under new paste.
+#[test]
+fn a_crew_works_its_own_wall_by_its_own_day() {
+    let worked = |day: i64, shut: &[i32], torn: &[i32]| {
+        let mut walls = Walls::new(1, 8);
+        walls.street.run.posters_mut().mark_pasted_through(30);
+        for &x in torn {
+            let state = walls.street.run.posters_mut();
+            let wanted = rows::poster_art::Kind::Wanted as i64;
+            state.paste(Cell::new(x, 1), wanted, false, 1);
+            state.tear(Cell::new(x, 1), 0);
+        }
+        walls.dawn(day);
+        for &x in shut {
+            let tile = [Cell::new(x, 1)];
+            let owner = facts::BodyOwner::Plan(facts::PlanId(0));
+            walls
+                .street
+                .ground
+                .today
+                .obstruct_tiles(owner, &tile, false);
+        }
+        walls.street.spawn("poster_crew", Vec2::new(48.0, 48.0));
+        for _ in 0..20 {
+            walls.step(2.0);
+        }
+        walls
+    };
+    let kinds: Vec<i64> = (13..30)
+        .map(|day| {
+            let walls = worked(day, &[], &[]);
+            let sheet = walls.street.run.posters().sheet_at(Cell::new(1, 1));
+            sheet.expect("its own place first").kind
+        })
+        .collect();
+    assert!(kinds.iter().any(|kind| *kind != kinds[0]), "{kinds:?}");
+
+    let free = worked(5, &[], &[]).sheets();
+    assert!(
+        free.len() >= 2 && free.len() <= 4 && free.contains(&1),
+        "{free:?}"
+    );
+    let shut = worked(5, &[2], &[]).sheets();
+    assert!(!shut.contains(&2) && shut.len() >= 2, "{shut:?}");
+
+    assert!(worked(5, &[], &[8]).intact(8));
+    assert!(!worked(5, &[8], &[8]).intact(8));
+}
+
+/// From act 4 a working covers at least half a wall, sheets hang to either side, and none beside one of its own kind.
+#[test]
+fn an_act_four_working_covers_half_its_wall_at_least() {
+    let mut sides = std::collections::BTreeSet::new();
+    let mut fewest = 8;
+    for seed in 1..20 {
+        let mut walls = Walls::new(8, 8);
+        walls.street.run.header_mut().use_seed(seed);
+        walls.street.run.posters_mut().mark_pasted_through(12);
+        walls.dawn(13);
+        walls.street.run.posters_mut().mark_pasted_through(13);
+        walls.dawn(15);
+        let state = walls.street.run.posters();
+        for house in 0..8 {
+            let sheets = (1 + house * 8..9 + house * 8)
+                .filter(|&x| state.has_sheet(Cell::new(x, 1)))
+                .count();
+            if sheets > 0 {
+                fewest = fewest.min(sheets);
+            }
+        }
+        for (_, sheet) in state.cells().iter() {
+            sides.insert(sheet.side);
+            assert_ne!(sheet.under, sheet.kind);
+        }
+    }
+    assert_eq!(fewest, 4);
+    assert_eq!(sides.into_iter().collect::<Vec<_>>(), [-1, 1]);
+}
+
+/// A wall that has no house front before its tile is no place to slide across.
+#[test]
+fn only_a_house_front_on_a_north_sidewalk_keeps_a_push_going() {
+    let mut walls = Walls::new(1, 3);
+    walls.street.fronts.walls[0].places = [7, 8].map(place).to_vec();
+    walls.dawn(1);
+    walls.hangs_everywhere();
+    walls.she_pushes(7, NORTH);
+    walls.step(0.5);
+    walls.she_pushes(6, NORTH);
+    walls.step(0.01);
+    walls.she_pushes(8, NORTH);
+    walls.step(0.01);
+    assert!(!walls.intact(7) && walls.intact(8));
 }

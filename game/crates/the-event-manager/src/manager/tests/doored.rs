@@ -168,8 +168,11 @@ fn a_hold_is_written_down_with_what_it_does_to_the_baby() {
 fn she_is_let_out_as_far_past_the_hut_as_she_stood_before_it_and_as_far_across() {
     let mut street = a_street();
     let hut = street.spawn(HUT, Vec2::new(300.0, 48.0));
+    let talker = street.spawn(TALKER, Vec2::new(250.0, 90.0));
     walk(&mut street, Vec2::new(350.0, 53.0));
     street.orders.clear();
+    street.step(0.1);
+    assert!(street.carried.is_empty(), "the hold goes on");
     street.step(2.0);
     assert_eq!(
         street.carried,
@@ -189,14 +192,23 @@ fn she_is_let_out_as_far_past_the_hut_as_she_stood_before_it_and_as_far_across()
         way: EAST,
         inspected: true
     }));
-    let notes = notes(&mut street);
+    let lines = notes(&mut street);
     let said = "2.0s, released on the west side";
-    assert!(notes.iter().any(|one| one.ends_with(said)), "{notes:?}");
+    assert!(lines.iter().any(|one| one.ends_with(said)), "{lines:?}");
     // The jump is no walk through the door.
     assert_eq!(crossed(&street), [(300.0, true)]);
+    // Who talks and stands in reach where she is let out stops her at once: only a hut waits for her to leave.
+    let now = street.manager.living().now(talker).expect("it lives");
+    assert!(now.guard.is_some_and(|guard| guard.is_chatting));
+    street.step(2.0);
     street.step(0.1);
     assert_eq!(crossed(&street).len(), 1);
-    assert_eq!(detained(&street), 0, "{hut:?} waits for her to leave");
+    assert!(
+        notes(&mut street)
+            .iter()
+            .all(|one| !one.contains("walked through"))
+    );
+    assert_eq!(street.orders, [HerOrder::Detain(2.0)], "{hut:?}");
 }
 
 #[test]
@@ -243,6 +255,9 @@ fn walking_over_a_doors_line_is_told_with_the_boom_and_the_way_she_went() {
             .0
             .is_empty()
     );
+    let (_, lines) = through(QUIET, at(290.0, 48.0), at(310.0, 48.0));
+    let said = "heading east — not inspected";
+    assert!(lines.iter().any(|one| one.ends_with(said)), "{lines:?}");
 }
 
 #[test]
@@ -415,7 +430,7 @@ fn a_door_beside_a_held_one_is_its_own() {
     let south = Vec2::new(0.0, 1.0);
     let at = |x: f64, y: f64| Vec2::new(x, y);
     assert_eq!(
-        held_and_then(at(400.0, 80.0), south, at(400.0, 70.0), at(400.0, 90.0)),
+        held_and_then(at(420.0, 48.0), south, at(420.0, 40.0), at(420.0, 56.0)),
         3
     );
     assert_eq!(
@@ -453,6 +468,7 @@ fn while_a_guard_is_after_her_no_door_warns_and_a_hut_that_takes_her_in_shakes_h
     walk(&mut street, Vec2::new(210.0, 48.0));
     let now = street.manager.living().now(guard).expect("he lives");
     assert_eq!(now.phase, ports::EventPhase::Leaving);
+    assert_eq!(now.ways, [now.place], "he gave up the chase");
 }
 
 #[test]

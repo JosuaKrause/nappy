@@ -339,7 +339,11 @@ impl LiveEvent for FakeLiveEvent {
                     guard.is_gone = true;
                 }
             }
-            EventWord::GiveUpTheChase => self.now.phase = EventPhase::Leaving,
+            EventWord::GiveUpTheChase => {
+                // His way ends where he stands.
+                self.now.phase = EventPhase::Leaving;
+                self.now.ways = vec![self.now.place];
+            }
             EventWord::StartTheChat => {
                 if let Some(guard) = &mut self.now.guard {
                     guard.is_chatting = true;

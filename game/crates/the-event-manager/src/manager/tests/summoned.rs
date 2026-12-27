@@ -242,3 +242,21 @@ fn a_cleared_day_forgets_who_was_to_call() {
     street.step(0.1);
     assert!(street.trace.take().is_empty());
 }
+
+/// What was warned of comes in at the head of its way, along it, its warning behind it: but one who waits before he
+/// charges is new, since his notice is given where she sees him.
+#[test]
+fn what_was_warned_of_comes_along_its_way_and_only_one_who_waits_comes_new() {
+    use super::super::living::{age_when_warned, warned_to_come};
+    let street = Street::new(dressed::nothing);
+    let way = vec![Vec2::new(900.0, 48.0), Vec2::new(200.0, 48.0)];
+    for (id, is_new) in [("charging_dog", true), ("fire_truck", false)] {
+        let row = rows::EventDef::as_warned_first(&street.row(id));
+        assert!(age_when_warned(&row) > 0.0);
+        let asked = warned_to_come(&row, way.clone(), &street.ground);
+        assert_eq!((asked.at, &asked.route), (way[0], &way), "{id}");
+        assert!(asked.was_warned);
+        let aged = if is_new { 0.0 } else { age_when_warned(&row) };
+        assert_eq!(asked.aged, aged, "{id}");
+    }
+}
