@@ -396,6 +396,7 @@ impl Play {
 
     /// What happened in the step. On the page a car that struck her begins the day anew at her door.
     fn read_what_was_told(&mut self) {
+        keep_for_the_days_to_come(&mut self.run, &self.told);
         if !self.is_the_page() {
             return;
         }
@@ -599,7 +600,7 @@ fn dawn(
 ) -> (Day, Option<Events>) {
     let mut day = Day::plan(city, run, config, made, at, trace);
     people.clear_for_the_day(day.planned.plan().gates().clone());
-    // Nothing of a dawn is told to anybody: her day has not begun.
+    // Nothing of a dawn is told to anybody but the run: her day has not begun.
     let (mut orders, mut told) = (HerOrders::new(), Vec::new());
     let mut events = None;
     if let (Plays::TheWholeDay { clock, .. }, Some(parts)) = (plays, day.planned.parts.take()) {
@@ -639,6 +640,7 @@ fn dawn(
     } else {
         day.lay(city, run, made, day.planned.plan().plans());
     }
+    keep_for_the_days_to_come(run, &told);
     let mut draws = run.day_rng(run.day(), "crowd");
     let streets = Streets {
         city: CityNow {
@@ -652,6 +654,19 @@ fn dawn(
     people.begin_the_day(streets, (&day.streets, &day.spec), begins, &mut draws);
     day.hold_the_doorstep(city);
     (day, events)
+}
+
+/// Writes what the events left behind on the run, which the dawns to come are planned by: the marks on the city, the rows
+/// that come once in a run, and how many riders were drawn from the pelican's bag.
+fn keep_for_the_days_to_come(run: &mut RunState, told: &[Told]) {
+    for told in told {
+        match told {
+            Told::ScarLeft(kind, place) => run.add_scar(kind, *place),
+            Told::OneShotSpent(row) => run.attempt_spend_mut().consume_one_shot(row),
+            Told::PelicanDrawn => run.pelican_mut().count_a_draw(),
+            _ => {}
+        }
+    }
 }
 
 /// A run at its beginning, or on the day the address asks for, in the mode, with the nerves and with the tasks done that it

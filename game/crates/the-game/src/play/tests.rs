@@ -6,6 +6,8 @@ use crate::tried::{read, table};
 use paint::{Layer, Pictures, Shape};
 use ports::{Crowd, Dressing, LiveEvents};
 
+mod whole_days;
+
 const STEP: f64 = 1.0 / 30.0;
 
 fn play(query: &str) -> Play {
@@ -1247,11 +1249,15 @@ fn a_picture_the_parks_people_lack_is_noted() {
 
 /// A whole day of this run, with its events.
 fn whole_day(query: &str) -> Play {
+    whole_day_of(run_of(4242, &words::run_config(query)), query)
+}
+
+/// The day `run` is in, in a city nobody has walked in yet.
+fn whole_day_of(run: RunState, query: &str) -> Play {
     let made = Rc::new(Made::of(&table()).expect("the table is read"));
     let config = words::run_config(query);
     let text = read("facts/tests/old_game/answers/city-4242.json");
     let city = City::of_a_file(&text, &config, &made).expect("the city is read");
-    let run = run_of(city.map.city_seed(), &config);
     let plays = Plays::TheWholeDay {
         clock: Rc::new(crate::StandsStill),
         steps_before: 0,
