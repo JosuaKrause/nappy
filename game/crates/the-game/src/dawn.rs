@@ -4,10 +4,11 @@
 //! Replaces the order of `City._close_streets()` and, with the manager's own part of a dawn, `DayPlanner._plan_a_day()`. **The order is behavior**: each planner
 //! reads what those before it wrote on the ground of today, and each draws from a stream of the day's own.
 
-use base::{Cell, OrderedSet, RunTrace, StreetId};
+use base::{Cell, OrderedSet, RunTrace, StreetId, Vec2};
 use closures_and_regions::{DayToPlan, plan_closures, plan_fire_streets, plan_walls_and_doors};
 use dawn_draws::DawnDraws;
-use dawn_phases::{Bags, Given, PartsOfADay, Standing, mast_sites_of, plan_the_dawn};
+use dawn_phases::{Bags, Given, PartsOfADay, Standing, plan_the_dawn};
+use facts::plan::placing::MastSite;
 use facts::{
     CityMap, CityNow, DayPlan, DayStreets, EventPlan, FallPlaces, FireStreets, RegionPlan,
     RoadClosure, RouteTree, RunState, Today,
@@ -110,20 +111,35 @@ impl Planned {
     }
 }
 
+/// What of the city beside its ground the rows are placed by.
+#[derive(Clone, Copy)]
+pub(crate) struct Sites<'a> {
+    /// The run's loudspeaker masts.
+    pub masts: &'a [MastSite],
+    /// The tiles before a wall where a poster may hang today, in front of which a crew stands.
+    pub posters: &'a [Cell],
+}
+
 /// The day's events, among the seals and the region wall that stand already.
 pub(crate) fn plan_the_events(
     city: CityNow<'_>,
     (rows, spec): (&EventCatalogue, &DaySpec),
     streets: &DayStreets,
     sealed: Vec<EventPlan>,
-    (dressing, sizes): (&dyn Dressing, &Rc<PictureSizes>),
+    (dressing, sites, sizes): (&dyn Dressing, Sites<'_>, &Rc<PictureSizes>),
     run: &RunState,
     trace: &mut RunTrace,
 ) -> Planned {
     let (day, region) = (spec.day_number(), streets.region_plan());
     let standing = Standing::of(sealed.clone(), region.wall_plans().to_vec());
     let before = before_the_rows(city, run, day, rows, sealed, region);
-    let rules = StreetRules::new(Rc::new(PlacementPictures::new(Rc::clone(sizes))));
+    let mut rules = StreetRules::new(Rc::new(PlacementPictures::new(Rc::clone(sizes))))
+        .with_poster_walls(sites.posters);
+    if let Some(mast) = rows.mast() {
+        let named = |site: &MastSite| (site.id.clone(), site.foot);
+        let masts: Vec<(String, Vec2)> = sites.masts.iter().map(named).collect();
+        rules = rules.with_masts(&mast, &masts);
+    }
     let builds: Rc<dyn BuildsPlans> = Rc::new(PlanBuilder);
     let spend = run.attempt_spend();
     let dawned = plan_the_dawn(&Given {
@@ -144,7 +160,7 @@ pub(crate) fn plan_the_events(
         doors: &before.doors,
         fires: Some(streets.fires()),
         standing: &standing,
-        mast_sites: &mast_sites_of(rows, city),
+        mast_sites: sites.masts,
         sack_piles: &dressing.alley_piles(city, day as u32),
         is_traced: true,
         makes_rules: &rules,

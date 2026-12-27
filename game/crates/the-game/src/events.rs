@@ -5,7 +5,7 @@
 //! What a step hands them is `the_event_manager::AroundTheEvents`. **The resistance is not there yet**, so nobody owns a
 //! warning of its and no placard points at a park.
 
-use crate::day::Day;
+use crate::day::{Day, tree_of};
 use crate::ground::GroundNow;
 use crate::people::People;
 use crate::{City, Made};
@@ -13,7 +13,7 @@ use an_event::{EveryAbility, Kit, WayOn};
 use base::{Cell, RunTrace, Vec2};
 use dawn_draws::DawnDraws;
 use dawn_phases::PartsOfADay;
-use facts::{CityNow, DayStreets, DayWalk, EventId, Mover, RunState, ThroughRoads};
+use facts::{CityNow, DayStreets, EventId, Mover, RunState, ThroughRoads};
 use finding_the_way::{ChaseWay, Navigator, SpawnSiting, WayPastHer};
 use picture_tables::PlacementPictures;
 use ports::{
@@ -23,9 +23,7 @@ use ports::{
 };
 use std::rc::Rc;
 use street_judge::{PlanBuilder, StreetRules};
-use the_event_manager::{
-    AroundTheEvents, Blackout, Director, EventManager, Living, PlannedBy, WalkPlans,
-};
+use the_event_manager::{AroundTheEvents, Director, EventManager, Living, PlannedBy, WalkPlans};
 
 /// The live events, the day's plans and what sends more of them to her.
 pub struct Events {
@@ -39,7 +37,6 @@ pub struct Events {
     reach: Box<dyn DayReach>,
     legs: WayOn,
     starts: SpawnSiting,
-    blackout: Blackout,
     clock: Rc<dyn WorkClock>,
     /// What the fronts and the cars are to do for what was laid since they were last told.
     fronts_do: Vec<FrontOrder>,
@@ -143,7 +140,6 @@ impl Events {
             reach,
             legs: way_on(now, among.people),
             starts: SpawnSiting::new(day.streets.siting_region().clone()),
-            blackout: Blackout::of(now, &day.spec, false),
             clock,
             fronts_do: Vec::new(),
             cars_leave: Vec::new(),
@@ -213,7 +209,6 @@ impl Events {
     /// The crossing of the last night to a city without power: [`ports::StepPart::Blackout`].
     pub(crate) fn darken(&mut self, among: &mut AmongTheOthers<'_>) {
         let is_sabotaged = among.run.resistance().sabotage_went_through();
-        let mut blackout = self.blackout.clone();
         let AmongTheOthers {
             city,
             day,
@@ -226,8 +221,12 @@ impl Events {
             today,
             dressing,
             signals,
+            blackout,
             ..
         } = &mut **city;
+        let Some(blackout) = blackout else {
+            return;
+        };
         let others = people.lent_to_the_events();
         let mut ground = GroundNow {
             map,
@@ -247,7 +246,6 @@ impl Events {
         let her = day.her.now().place;
         let living = self.manager.living_mut();
         blackout.step(her, is_sabotaged, signals, living, &mut on);
-        self.blackout = blackout;
     }
 
     /// The tiles a body was laid on since this was asked last, for the cars on them.
@@ -269,6 +267,25 @@ impl Events {
     pub(crate) fn end_the_day(&mut self, told: &mut Vec<Told>) {
         self.manager.end_the_charges_still_running(told);
         told.extend(self.sender.end_day());
+    }
+
+    /// The baby sleeps and she turns home: the way back is owed its patrols.
+    pub(crate) fn owe_the_return(&mut self, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |manager, sender, around| {
+            let (living, warnings) = manager.at_hand();
+            sender.ask(
+                SendAsk::OweTheReturn,
+                &mut around.around_her(living, warnings),
+            );
+        });
+    }
+
+    /// A sheet she tore brings somebody after her.
+    pub(crate) fn send_a_pursuer(&mut self, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |manager, sender, around| {
+            let (living, warnings) = manager.at_hand();
+            sender.ask(SendAsk::APursuer, &mut around.around_her(living, warnings));
+        });
     }
 
     pub fn living(&self) -> &Living {
@@ -312,7 +329,6 @@ impl Events {
         } = among;
         let mut her = day.her.now().clone();
         let on_the_street = people.what_she_is_to_a_car(&her, city.now());
-        let lamps = self.blackout.lamps(day.left());
         let view = day.her.camera().view(None);
         let City {
             map,
@@ -321,8 +337,13 @@ impl Events {
             houses,
             signals,
             rows,
+            blackout,
             ..
         } = &mut **city;
+        let blackout = blackout
+            .as_ref()
+            .expect("the city has its power since the day was planned");
+        let lamps = blackout.lamps(day.left());
         let others = people.lent_to_the_events();
         let mut ground = GroundNow {
             map,
@@ -332,9 +353,6 @@ impl Events {
             heaps_moved: &mut self.heaps_moved,
         };
         let streets: &DayStreets = &day.streets;
-        let DayWalk::Routes(routes) = streets.walk() else {
-            unreachable!("the root dawns only days that grow routes");
-        };
         let mut around = AroundTheEvents {
             her: &mut her,
             she_is_here: &true,
@@ -344,7 +362,7 @@ impl Events {
             baby: day.baby.now(),
             rows,
             sizes: &made.sizes,
-            routes,
+            routes: tree_of(streets),
             first_days_route: streets.tutorial(),
             fires: streets.fires(),
             run,

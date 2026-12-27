@@ -1,18 +1,22 @@
 //! A day in the city: its ground, its routes, and she with the baby in it.
 
-use crate::dawn::{Planned, plan_the_events, seal_the_streets, shut_the_streets};
+use crate::dawn::{Planned, Sites, plan_the_events, seal_the_streets, shut_the_streets};
 use crate::made::FOUNTAIN;
 use crate::{City, Made};
 use atlas_and_ground::Ground;
-use base::{BlockPurpose, DayPhase, DayResult, RunTrace, TileType, Vec2};
+use base::{BlockPurpose, DayPhase, DayResult, Rect, RunTrace, TileType, Vec2};
 use day_flow::StepOut;
-use facts::{BodyOwner, CityNow, DawnWishes, DayStreets, DayWalk, EventPlan, RunState, WalkPlace};
+use facts::{
+    BodyOwner, CityNow, DawnWishes, DayStreets, DayWalk, EventPlan, RouteTree, RunState, WalkPlace,
+    WorldMap as _,
+};
 use her::{Baby, Her, HerMakeup};
 use ports::{Dressing, Fronts, HerFigure, HerOrder, LessonRoutes, ParkFolk, TakesOrders, Told};
 use routes::{LaidWalks, routes_for_day};
 use rows::{DaySpec, RunConfig};
 use std::rc::Rc;
 use street_things::roads_dug_up;
+use the_event_manager::Blackout;
 
 /// How a day ended, for whoever goes on from there.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -138,6 +142,9 @@ impl Day {
         city.today.close_streets(&city.map, closures, &dug_up);
         city.things
             .close_streets(&city.map, closures, &dug_up, &lights_down, &made.pictures);
+        let blackout = Blackout::of(city.now(), &spec, config.asks_for_the_blackout());
+        city.blackout.get_or_insert(blackout);
+        city.paper_the_walls(&spec, Some(tree_of(&streets)), run, trace);
         city.dressing.begin_the_day(&mut city.today);
         city.today.clear_day_obstructions();
         city.today.clear_day_soft_seals();
@@ -150,12 +157,17 @@ impl Day {
             trace,
         );
         city.show_the_fallen(&falls, run, trace);
+        let posters = city.papered.tiles();
+        let sites = Sites {
+            masts: &city.mast_sites,
+            posters: &posters,
+        };
         let planned = plan_the_events(
             city.now(),
             (&rows, &spec),
             &streets,
             sealed,
-            (&city.dressing, &made.sizes),
+            (&city.dressing, sites, &made.sizes),
             run,
             trace,
         );
@@ -209,7 +221,7 @@ impl Day {
         city.things.record_the_monuments(&mut city.today);
         let mut kept_free = city.houses.doorways();
         kept_free.extend_from_slice(city.things.ground_shut_off());
-        let kept_open = city.houses.sheet_ground();
+        let kept_open = city.houses.sheet_ground(run.posters());
         city.dressing
             .lay_the_day(&mut city.today, day, plans, &kept_free, &kept_open);
         city.things
@@ -220,9 +232,31 @@ impl Day {
             map: &city.map,
             today: &city.today,
         };
+        let shown = self.ground_of_the_park_shown(now, plans);
         city.park_people
-            .dress(now, arcs, planned.plan.spoiled(), &[], &made.pictures);
+            .dress(now, arcs, planned.plan.spoiled(), &shown, &made.pictures);
         city.things.seat(&city.park_people.seats_taken());
+    }
+
+    /// **The ground the park of the opening shot keeps for its animals**, of whose people none stands among the squirrels: on
+    /// a day that opens on a shot, what the groups of `plans` in the park the first way leads to stand on. The people of no
+    /// other park give way to a group.
+    pub(crate) fn ground_of_the_park_shown(
+        &self,
+        city: CityNow<'_>,
+        plans: &[EventPlan],
+    ) -> Vec<Rect> {
+        let route = self.streets.tutorial();
+        let Some(route) = route.filter(|_| self.spec.opens_on_a_shot()) else {
+            return Vec::new();
+        };
+        let park = city.tile_rect_to_world(city.map.calm_area_rect(route.park_block()));
+        plans
+            .iter()
+            .filter(|plan| plan.is_ambient() && park.has_point(plan.placed_at()))
+            .map(|plan| plan.flock_ground(EventPlan::AMBIENT_ROOM))
+            .filter(|ground| ground.has_area())
+            .collect()
     }
 
     /// Before a day that walks a lesson she stands at her door and is walked down, led from the day's first step on.
@@ -373,6 +407,14 @@ impl Day {
 
     pub fn baby(&self) -> &Baby {
         &self.baby
+    }
+}
+
+/// The routes of a day the root dawns, which always grows some.
+pub(crate) fn tree_of(streets: &DayStreets) -> &RouteTree {
+    match streets.walk() {
+        DayWalk::Routes(routes) => routes,
+        DayWalk::Escape(_) => unreachable!("the root dawns only days that grow routes"),
     }
 }
 

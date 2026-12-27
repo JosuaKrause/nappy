@@ -10,8 +10,8 @@ use facts::{CityNow, RunState};
 use paint::{DrawList, Harbor, Look, PictureNow, SheetId, light_of_the_day, street_lamps_strength};
 use ports::{
     AllThatLands, CITY_STEP, CrowdView, Dressing as _, ExcitementSources, GroundForTheBaby,
-    HerKeys, HerOrder, HerOrders, HerPlaced, Pause, SolidNearHer, SolidThings, StepPart,
-    TakesHerPlace, TakesOrders, Told, WorkClock, all_that_lands,
+    HerKeys, HerOrder, HerOrders, HerPlaced, InView, LiveEvents, Pause, SolidNearHer, SolidThings,
+    StepPart, TakesHerPlace, TakesOrders, Told, WorkClock, all_that_lands,
 };
 use rows::RunConfig;
 use slide::BodySlide;
@@ -112,7 +112,7 @@ impl Play {
         let (day, events) = dawn(&mut city, &mut people, made_of, days, (at, &plays));
         let mut list = DrawList::default();
         list.lie_under(&city.overhangs);
-        Self {
+        let mut play = Self {
             config,
             made,
             run,
@@ -131,7 +131,27 @@ impl Play {
             carried_out: Vec::new(),
             trace,
             list,
+        };
+        play.set_the_meters_asked_for();
+        play
+    }
+
+    /// The word `meters` in the address, the baby's sleep and its excitement, from which a day is tried without being walked
+    /// up to there. A full sleep is a baby that sleeps, since one left to settle by itself never would.
+    fn set_the_meters_asked_for(&mut self) {
+        let asked = self.config.meters_override();
+        if asked.x() < 0.0 {
+            return;
         }
+        self.day.baby.set_meters(asked.x(), asked.y());
+        if asked.x() < tuning::METER_MAX {
+            return;
+        }
+        let mut told = Vec::new();
+        self.day.baby.fall_asleep(&mut told);
+        let city = self.city.now();
+        self.day.hear(&told, city, &mut self.run, &mut self.trace);
+        self.with_the_events(Events::owe_the_return);
     }
 
     /// Has `sent` stand in for the resistance, which is not written yet: what it sent at dawn is sent now, the rest in its
@@ -174,6 +194,10 @@ impl Play {
                 self.day.hear(told, city, &mut self.run, &mut self.trace);
                 if !is_over && self.end().is_some() {
                     self.close_the_day();
+                }
+                let turned_home = self.told[told_before..].contains(&Told::ReturnBegan);
+                if turned_home && self.end().is_none() {
+                    self.with_the_events(Events::owe_the_return);
                 }
             }
         }
@@ -251,6 +275,7 @@ impl Play {
                 self.stand_the_heaps_anew();
             }
             StepPart::Blackout => self.with_the_events(Events::darken),
+            StepPart::Posters => self.step_the_posters(delta),
             StepPart::CarsMakeWay => {
                 let Some(events) = &mut self.events else {
                     return;
@@ -291,9 +316,25 @@ impl Play {
             | StepPart::BuildingClock
             | StepPart::Contact
             | StepPart::TaskDone
-            | StepPart::Posters
             | StepPart::Hints
             | StepPart::Observers => {}
+        }
+    }
+
+    /// The crews and the sheets she tears. Nothing where no crew can be there.
+    fn step_the_posters(&mut self, delta: f64) {
+        let Some(events) = &self.events else {
+            return;
+        };
+        let her = self.day.her.now();
+        let view = self.day.her.camera().view(None);
+        let seen = (&view as &dyn InView, events.living() as &dyn LiveEvents);
+        let says = (&mut self.told, &mut self.trace);
+        let brings_somebody = self
+            .city
+            .step_the_posters(delta, her, seen, &mut self.run, says);
+        if brings_somebody {
+            self.with_the_events(Events::send_a_pursuer);
         }
     }
 
@@ -458,8 +499,8 @@ impl Play {
             seconds: self.seconds,
             light: light_of_the_day(left, self.run.current_act()),
             daylight: left,
-            lamps: street_lamps_strength(left, true),
-            is_powered: true,
+            lamps: street_lamps_strength(left, city.has_power()),
+            is_powered: city.has_power(),
         });
         list.count_as(DrawKind::Scenery);
         city.ground.draw(
@@ -613,7 +654,8 @@ fn dawn(
     (day, events)
 }
 
-/// A run at its beginning, or on the day the address asks for: who walks is known before there is a city.
+/// A run at its beginning, or on the day the address asks for, in the mode, with the nerves and with the tasks done that it
+/// asks for: who walks is known before there is a city.
 pub fn run_of(seed: i64, config: &RunConfig) -> RunState {
     let mut run = RunState::new();
     run.start_run(seed);
@@ -624,6 +666,17 @@ pub fn run_of(seed: i64, config: &RunConfig) -> RunState {
     }
     if config.day_override() > 0 {
         run.header_mut().set_day(config.day_override());
+    }
+    if config.asks_for_hard_mode() {
+        run.choose_mode(true, &mut RunTrace::new());
+    }
+    if config.nerves_override() > 0 {
+        run.header_mut().set_nerves(config.nerves_override());
+    }
+    // Before the first dawn, which photographs them, so that a day begun again has as many.
+    if config.tasks_override() >= 0 {
+        let tasks = config.tasks_override();
+        run.resistance_mut().set_progress(tasks);
     }
     run
 }
