@@ -3,6 +3,7 @@
 
 mod begun;
 mod dressed;
+mod kept;
 mod pasted;
 mod shown;
 mod solids;

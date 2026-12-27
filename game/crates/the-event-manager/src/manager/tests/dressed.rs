@@ -128,3 +128,31 @@ pub(super) fn draws_a_square(event: &mut FakeLiveEvent) {
     let at = event.now.place - Vec2::new(8.0, 8.0);
     event.now.drawn = Rect::at(at, Vec2::new(16.0, 16.0));
 }
+
+/// Its guard has gone and left the barrier.
+pub(super) fn a_barrier_whose_guard_left(event: &mut FakeLiveEvent) {
+    a_hut(event);
+    if let Some(guard) = &mut event.now.guard {
+        guard.is_gone = true;
+    }
+}
+
+/// A hut that gives ten.
+pub(super) fn a_hut_that_gives(event: &mut FakeLiveEvent) {
+    a_hut(event);
+    event.gives = 10.0;
+}
+
+/// The very first one made leaves one of its own row behind.
+pub(super) fn the_first_of_all_leaves_one(event: &mut FakeLiveEvent) {
+    if event.now.id.seat == 0 {
+        event.leaves = Some(Rc::clone(&event.now.row));
+    }
+}
+
+/// Nobody sees it go from farther than this.
+pub(super) const WATCHED_WITHIN: f64 = 500.0;
+
+pub(super) fn watched_from_far(event: &mut FakeLiveEvent) {
+    event.now.reach.out_of_sight = WATCHED_WITHIN;
+}
