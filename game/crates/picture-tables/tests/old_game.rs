@@ -3,10 +3,10 @@
 //! of a large one. The cities are the ones recorded beside `facts`.
 
 use base::{CitySizes, Json, OrderedMap, Rect, StreetLattice, Vec2};
-use facts::{CityMap, DrawnBox, EventPlan};
+use facts::{CityMap, DrawnBox, EventPlan, hut_doorway};
 use picture_tables::{
-    LookFamily, PlacementPictures, can_paint_faded, hut_doorway, look_family, modelled,
-    pursuer_pose, roadblock_man, scenery_layers, thought_picture_of,
+    LookFamily, PlacementPictures, can_paint_faded, look_family, modelled, pursuer_pose,
+    roadblock_man, scenery_layers, thought_picture_of,
 };
 use ports::{
     DrawnBoxes, EventIs, EventNow, EventPhase, EventSeen, FakeCity, FigurePose, ModelledFigure,

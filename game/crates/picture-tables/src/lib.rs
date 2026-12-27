@@ -8,11 +8,11 @@
 //! draws.
 //!
 //! Answers for `src/events/simulation/views/event_pictures.gd`, `event_looks.gd`, `pursuer_pose.gd`, `event_drawer.gd`,
-//! `src/events/simulation/event_scenery.gd`, `event_footprints.gd` and `placement_pictures.gd`.
+//! `src/events/simulation/event_scenery.gd` and `placement_pictures.gd`. What `event_footprints.gd` answers stands in the
+//! contracts and in the core of an event, the way of a checkpoint hut's doorway in `facts::hut_doorway` among them.
 
 mod figures;
 mod look_family;
-mod on_the_map;
 mod placement;
 mod pursuer;
 mod sheets;
@@ -20,7 +20,6 @@ mod thought;
 
 pub use figures::{figure_boxes, modelled, roadblock_man};
 pub use look_family::{LookFamily, look_family};
-pub use on_the_map::hut_doorway;
 pub use placement::PlacementPictures;
 pub use pursuer::pursuer_pose;
 pub use sheets::{SceneryLayer, can_paint_faded, scenery_layers};
