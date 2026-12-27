@@ -161,3 +161,12 @@ fn a_mast_on_a_closed_street_or_on_her_home_block_answers_nothing() {
     let mine = a_mast(&mut stage, "mast_1", at_home);
     assert!(stage.lend(|around, _| offered(mine, around).is_none()));
 }
+
+#[test]
+fn only_a_mast_that_speaks_answers_the_task() {
+    let mut stage = Stage::on(town());
+    let row = stage.rows.by_id("roadblock").expect("a row");
+    let at = stage.city.tile_to_world(sidewalk(4));
+    let plan = stage.plans.add(EventPlan::new(&row, at, &[]));
+    assert!(stage.lend(|around, _| offered(plan, around).is_none()));
+}

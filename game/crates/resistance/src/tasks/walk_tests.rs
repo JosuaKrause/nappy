@@ -481,6 +481,7 @@ fn a_task_done_counts_once_and_is_not_touched_again() {
     walk(&mut stage, &mut tasks, 0.5, true);
     assert_eq!(stage.run.resistance().progress(), 1);
     assert!(stage.told.is_empty() && stage.said().is_empty());
+    assert_eq!(tasks.on_offer().map(|offer| offer.step.index), Some(2), "done, and known");
 }
 
 /// What the log says of a robber once the task of `day` is done, under the boom or not.
@@ -625,7 +626,8 @@ fn a_moved_mark_and_its_guard_stand_only_where_the_street_takes_them() {
     // Ground the street refuses for the mark, a guard she would see, and a guard within his notice of her.
     let ground = (StartRule::LegalGround, best);
     let seen = (StartRule::DrawingOffTheView, guard_at);
-    for refused in [ground, seen] {
+    let mark_in_view = (StartRule::DrawingOffTheView, best);
+    for refused in [ground, seen, mark_in_view] {
         let mut tasks = begun(&mut stage, 6, &[]);
         let mut siting = by_her_view();
         siting.refused = vec![refused];
@@ -695,4 +697,62 @@ fn a_mark_at_dawn_has_its_guard_clear_of_her_door_and_a_moved_one_out_of_her_vie
     });
     let place = near_her.map(|id| stage.events.live.get(id).expect("he stands").place);
     assert!(place.is_none_or(|at| at.distance_to(stage.her.place) > robber.notice_within()));
+}
+
+#[test]
+fn the_man_with_the_note_is_the_task_and_shouts_on_before_he_leaves_as_the_van_does_not() {
+    for (day, lingers) in [(6, true), (7, false)] {
+        let mut stage = two_alleys();
+        let mut tasks = read(&mut stage, day, TASKS);
+        let offer = tasks.on_offer().expect("the task").clone();
+        let rider = offer.rider.expect("it rides on him");
+        put(&mut stage, offer.at);
+        stage.told.clear();
+        touch(&mut stage, &mut tasks);
+        assert!(stage.told.contains(&Told::ResistanceProgress(1)), "day {day}");
+        for _ in 0..6 {
+            walk(&mut stage, &mut tasks, 0.5, true);
+        }
+        let left = stage.events.told.iter().any(|(id, word)| {
+            *id == rider && matches!(word, EventWord::LeaveForACompletedTask)
+        });
+        assert_eq!(left, lingers, "day {day}");
+    }
+}
+
+/// Takes the owner of the warnings through their time.
+fn warnings_run(stage: &mut Stage, tasks: &mut ResistanceTasks, seconds: f64) {
+    let mut left = seconds;
+    while left > 0.0 {
+        stage.lend(|around, _| {
+            ports::run_the_warnings(0.1, around, &mut |_, ask| ask(tasks));
+        });
+        left -= 0.1;
+    }
+}
+
+#[test]
+fn whoever_is_sent_after_her_comes_by_his_badge_and_is_owed_until_there_is_a_start() {
+    let mut stage = two_alleys();
+    let mut tasks = read(&mut stage, 6, PLACED);
+    let mut siting = by_her_view();
+    stage.siting = Some(siting.clone());
+    put(&mut stage, tasks.on_offer().expect("the task").at);
+    touch(&mut stage, &mut tasks);
+    assert!(stage.warnings.badges().is_empty(), "no start: he is owed");
+    let at = stage.her.place + Vec2::new(0.0, 500.0);
+    siting.start = Some(ports::Start {
+        at,
+        clear: true,
+        beside: false,
+        across: false,
+    });
+    stage.siting = Some(siting);
+    // Far enough on that he is looked for again.
+    stage.her.place += Vec2::new(0.0, 2000.0);
+    warnings_run(&mut stage, &mut tasks, 1.0);
+    let badge = stage.warnings.badges().first().expect("his badge").seconds_left;
+    let before = stage.events.spawned.len();
+    warnings_run(&mut stage, &mut tasks, badge + 0.5);
+    assert_eq!(stage.events.spawned.len(), before + 1);
 }

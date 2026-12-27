@@ -51,6 +51,7 @@ fn the_task_rides_on_the_days_own_shell_and_stands_on_the_door_behind_it() {
     let offer = place(&mut stage).expect("a task");
     assert_eq!(offer.at, door);
     assert_eq!(offer.off_the_rider, door - shell_at);
+    assert!(offer.rider.is_some(), "the door goes with the shell");
     assert_eq!(stage.events.ids().len(), 1, "no second shell");
     assert!(stage.events.streamed.contains(&(plan, true)) || !stage.events.spawned.is_empty());
     assert!(stage.fronts_do.is_empty(), "nothing burns anew");

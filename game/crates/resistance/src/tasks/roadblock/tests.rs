@@ -149,3 +149,48 @@ fn a_spent_a_doors_or_a_walls_roadblock_or_one_past_the_reach_is_never_the_task(
     stage.plans.today_mut(id).spend();
     assert_eq!(found(&mut stage, 5000.0), None);
 }
+
+#[test]
+fn the_guard_is_set_as_the_task_is_told_of_goes_where_the_arrow_points_and_comes_once_done() {
+    let mut stage = with_roadblocks(&[14, 30]);
+    let mut siting = crate::testing::Siting::that_allows(ports::StartRule::LegalGround);
+    siting.by_the_view = true;
+    siting.start = Some(ports::Start {
+        at: stage.her.place + Vec2::new(0.0, 500.0),
+        clear: true,
+        beside: false,
+        across: false,
+    });
+    stage.siting = Some(siting);
+    stage.view.picture = base::Rect::at(stage.her.place, Vec2::new(1.0, 1.0));
+    let mark = stage.her.place;
+    let mut bench = Bench::where_a_way(true);
+    let mut task = Roadblock::default();
+    let mut offer = bench
+        .lend(&mut stage, |lent| task.place(&the_roadblock(), mark, lent))
+        .expect("a roadblock");
+    bench.lend(&mut stage, |lent| task.is_told_of(&offer, lent));
+    let (him, _) = stage.events.spawned.last().expect("its guard").clone();
+    stage.events.live.get_mut(him).expect("he stands").is.waiting = true;
+    // Her beside the other, far from the first: the arrow and he go to it.
+    let other = stage.plans.ids()[1];
+    let there = stage.plans.plan(other).placed_at();
+    let other_event = stage.lend(|around, _| {
+        kept::the_days_own("roadblock", there, around).expect("the day's own")
+    });
+    task.arrow = Arrow::at(Target::Event(other_event));
+    stage.events.told.clear();
+    bench.lend(&mut stage, |lent| task.step(0.1, &mut offer, lent));
+    assert!(
+        stage
+            .events
+            .told
+            .iter()
+            .any(|(id, word)| *id == him && matches!(word, ports::EventWord::MoveTo(_))),
+        "{:?}",
+        stage.said()
+    );
+    stage.said();
+    bench.lend(&mut stage, |lent| task.done(&offer, lent));
+    assert!(stage.said()[0].starts_with("the roadblock is done"));
+}

@@ -41,3 +41,22 @@ fn home_the_neighbor_is_lost_and_taken_once_she_does_not_see_it() {
     assert_eq!(stage.events.told.len(), 1);
     assert_eq!(stage.said(), ["the neighbor is taken with the raid"]);
 }
+
+#[test]
+fn warned_the_neighbor_runs() {
+    let mut stage = Stage::on(town());
+    let row = stage.rows.neighbor_heading_home();
+    let rider = stage.events.stand(EventNow::standing(&row, stage.her.place));
+    let step = resistance_steps::all()
+        .into_iter()
+        .find(|step| step.day == 10 && !step.is_pickup)
+        .expect("day 10 has a task");
+    let mut offer = OnOffer::of_a_place(step, Vec2::ZERO, Cell::default(), Touch::Near, REACH);
+    offer.rider = Some(rider);
+    let mut task = NeighborWalksHome::default();
+    Bench::where_a_way(true).lend(&mut stage, |lent| task.done(&offer, lent));
+    assert!(matches!(
+        stage.events.told[..],
+        [(id, EventWord::LeaveForACompletedTask)] if id == rider
+    ));
+}
