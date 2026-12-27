@@ -4,8 +4,8 @@
 //! places are other crates'.
 
 use super::*;
-use crate::test_art;
-use base::Json;
+use crate::{BodySpec, test_art};
+use base::{Json, Rect};
 use std::collections::BTreeSet;
 
 /// The view a heading is seen in, as `canvas_margins()` is keyed.
@@ -203,4 +203,38 @@ fn an_ask_hands_out_the_tables_own_row() {
     let drawn = VehicleKit::driving_as(crate::event_def::Look::FireEngine).expect("it drives");
     assert!(std::ptr::eq(row, drawn));
     assert!(VehicleKit::all().iter().any(|kit| std::ptr::eq(kit, row)));
+}
+
+#[test]
+fn a_vehicle_that_stands_is_pictured_the_way_it_is_parked_and_a_wreck_by_an_end_it_has() {
+    let van = VehicleKit::of("delivery_van").expect("a van");
+    let along = BodySpec::vehicle(&["delivery_van"]);
+    for (sector, way) in [(0, "east"), (2, "south"), (4, "west"), (6, "north")] {
+        assert_eq!(van.standing_way(&along, sector), way);
+    }
+    // A wreck lies up and down the screen on every street: its back where it has that picture, else its front.
+    let across = BodySpec::vehicle(&["delivery_van"]).across_its_street();
+    let ends: Vec<&str> = VehicleKit::all()
+        .iter()
+        .filter(|kit| !kit.drives() && kit.name().starts_with("burnt"))
+        .map(|kit| {
+            let way = kit.standing_way(&across, 0);
+            let has_north = kit.headings().contains(&"north");
+            assert_eq!(way == "north", has_north, "{}", kit.name());
+            way
+        })
+        .collect();
+    assert!(!ends.is_empty());
+    assert_eq!(van.standing_way(&across, 2), "north");
+}
+
+#[test]
+fn a_vehicle_backed_into_a_house_has_its_nose_at_the_curb_of_that_ground() {
+    let van = VehicleKit::of("moving_van").expect("a van");
+    let half = base::VehicleFootprint::of("moving_van").half_length(false);
+    let house = Rect::new(-20.0, -30.0, 100.0, 60.0);
+    // Heading west, its nose is at the ground's west edge; heading east, at its east edge.
+    assert_eq!(van.middle_of_a_backed_in_one(house, "west"), -20.0 + half);
+    assert_eq!(van.middle_of_a_backed_in_one(house, "east"), 80.0 - half);
+    assert_eq!(van.middle_of_a_backed_in_one(Rect::default(), "east"), 0.0);
 }

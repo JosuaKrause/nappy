@@ -109,6 +109,40 @@ impl Hands {
         let _hut = event.leave_the_world(on);
     }
 }
+impl Hands {
+    /// One who lets a man out is told, and then the man whose he is, in the crowd where it is lent.
+    fn say(
+        &mut self,
+        on: &mut GroundAndPlans<'_>,
+        her: Option<&HerNow>,
+        crowd: Option<&CrowdAtHand<'_>>,
+        id: EventId,
+        word: EventWord,
+    ) {
+        if let EventWord::LetOut(man) = &word {
+            let man = *man;
+            let Some(vehicle) = self.live.get_mut(id) else {
+                return;
+            };
+            vehicle.hear(&word, her, on);
+            let at = vehicle.now().place;
+            if let Some(e) = self.live.get_mut(man) {
+                let out = EventWord::GotOutOf { vehicle: id, at };
+                match crowd {
+                    Some(crowd) => e.hear_in_the_crowd(&out, her, crowd, on),
+                    None => e.hear(&out, her, on),
+                }
+            }
+            return;
+        }
+        if let Some(e) = self.live.get_mut(id) {
+            match crowd {
+                Some(crowd) => e.hear_in_the_crowd(&word, her, crowd, on),
+                None => e.hear(&word, her, on),
+            }
+        }
+    }
+}
 impl EventsAtHand for Hands {
     fn spawn(&mut self, on: &mut GroundAndPlans<'_>, asked: &Spawn) -> EventId {
         let stands = EventPlan::as_it_stands(&asked.row, asked.at, asked.facing);
@@ -127,21 +161,17 @@ impl EventsAtHand for Hands {
         id: EventId,
         word: EventWord,
     ) {
-        if let EventWord::LetOut(man) = &word {
-            let man = *man;
-            let Some(vehicle) = self.live.get_mut(id) else {
-                return;
-            };
-            vehicle.hear(&word, her, on);
-            let at = vehicle.now().place;
-            if let Some(e) = self.live.get_mut(man) {
-                e.hear(&EventWord::GotOutOf { vehicle: id, at }, her, on)
-            }
-            return;
-        }
-        if let Some(e) = self.live.get_mut(id) {
-            e.hear(&word, her, on)
-        }
+        self.say(on, her, None, id, word);
+    }
+    fn tell_in_the_crowd(
+        &mut self,
+        on: &mut GroundAndPlans<'_>,
+        her: Option<&HerNow>,
+        crowd: &CrowdAtHand<'_>,
+        id: EventId,
+        word: EventWord,
+    ) {
+        self.say(on, her, Some(crowd), id, word);
     }
     fn stream(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId, into: bool) -> Option<EventId> {
         if !into {
@@ -291,6 +321,7 @@ macro_rules! around_her {
             fires: $l.fires,
             run: &mut *$l.run,
             view: $l.view,
+            passers_by: &*$l.passers,
             ways: $l.ways,
             starts: $l.starts,
             ground: $l.street,
