@@ -74,3 +74,38 @@ fn every_row_has_each_ability_once_and_in_the_order_they_need() {
     }
     assert!(seen > 0, "a row that trails something was asked");
 }
+
+#[test]
+fn a_row_has_the_abilities_of_what_it_says_and_no_other() {
+    use AbilityKind::*;
+    let kinds = |set: fn(&mut rows::EventDraft)| -> Vec<AbilityKind> {
+        let row = crate::the_event::testing::row_of(set);
+        compose(&row, &StandIns)
+            .iter()
+            .map(|one| one.kind())
+            .collect()
+    };
+    assert_eq!(kinds(|_| {}), [Departure]);
+    let waits = kinds(|d| d.notice = Some(rows::NoticeSpec::at(9.0)));
+    assert_eq!(waits, [Departure, NoticeRun]);
+    let holds = kinds(|d| d.hold = rows::HoldSpec::for_seconds(1.0));
+    assert_eq!(holds, [Departure, Hold]);
+    let comes = kinds(|d| {
+        d.spawn_mode = rows::event_def::SpawnMode::TowardPlayer;
+        d.warning = d.warning.unannounced();
+    });
+    assert_eq!(comes, [Departure, Unreachable]);
+    let announced = kinds(|d| d.spawn_mode = rows::event_def::SpawnMode::TowardPlayer);
+    assert_eq!(announced, [Departure]);
+    let set_off = kinds(|d| {
+        d.set_off_within = 9.0;
+        d.route = rows::RouteSpec::at(9.0, rows::route_spec::Kind::AlongStreet);
+    });
+    assert_eq!(set_off, [Departure, SetOffRun, RouteWalk]);
+    assert_eq!(kinds(|d| d.set_off_within = 9.0), [Departure]);
+    let seen = kinds(|d| {
+        d.warning = d.warning.from_the_moment_she_sees_it(1.0, 9.0);
+        d.body = rows::BodySpec::solid(base::GroundShape::point(8.0)).walked_into();
+    });
+    assert_eq!(seen, [SeenWarning, Departure, Bump]);
+}

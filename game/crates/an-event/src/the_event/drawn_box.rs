@@ -44,3 +44,6 @@ fn parked_box(sizes: &PictureSizes, stance: &BodyStance) -> Rect {
     }
     Rect::at(ground.position - stance.center(), ground.size).grow_side(Edge::Top, high)
 }
+
+#[cfg(test)]
+mod tests;
