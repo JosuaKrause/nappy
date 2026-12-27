@@ -13,7 +13,7 @@ fn wide(reach: f64) -> Mover {
 }
 
 fn goes(ground: &Ground, from: Vec2, by: Vec2, mover: Mover) -> Vec2 {
-    Navigator.step(&ground.now(), from, by, mover)
+    Navigator::part_of_the_step(&ground.now(), from, by, mover)
 }
 
 /// Twelve tiles square with a wall down the sixth column.
@@ -527,7 +527,7 @@ fn a_route_is_kept_whole_exactly_where_trim_keeps_it_whole() {
 fn over_open_ground_everything_is_open() {
     let open = facts::OpenGround::new(base::GroundRule::shipped());
     let (from, far) = (Vec2::ZERO, Vec2::ONE * 500.0);
-    assert_eq!(Navigator.step(&open, from, far, walker()), far);
+    assert_eq!(Navigator::part_of_the_step(&open, from, far, walker()), far);
     assert!(Navigator.is_open_way(&open, from, far, walker()));
     assert_eq!(Navigator.trim(&open, &[from, far], walker()), [from, far]);
     assert!(Navigator.keeps_whole(&open, &[from, far], walker()));
@@ -562,4 +562,16 @@ fn a_car_keeps_to_street_ground_and_a_figure_does_not() {
     assert!(Navigator.passable_at(&now, middle(1, 1), car));
     assert!(!Navigator.passable_at(&now, middle(4, 1), car));
     assert!(Navigator.passable_at(&now, middle(4, 1), walker()));
+}
+
+/// Who asks for a step is told where the mover comes to, and not how far that is: the crowd puts a pushed walker there.
+#[test]
+fn a_step_answers_the_place_it_ends_at() {
+    let lattice = base::StreetLattice::new(&base::CitySizes::of_the_game(), None);
+    let open = facts::OpenGround::new(lattice.ground_rule());
+    let (from, by) = (Vec2::new(500.0, 300.0), Vec2::new(-3.0, 4.0));
+    assert_eq!(
+        Navigator.step(&open, from, by, walker()),
+        Vec2::new(497.0, 304.0)
+    );
 }

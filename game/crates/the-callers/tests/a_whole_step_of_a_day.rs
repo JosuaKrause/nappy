@@ -238,7 +238,7 @@ pub struct Root<H, S> {
     view: SeenGround,
     crowd_view: CrowdView,
     ways: Box<dyn WayFinder>,
-    chase: Box<dyn ChaseWays>,
+    chases: Chases,
     starts: Box<dyn WhereToStart>,
     past_her: Box<dyn PastHer>,
     turns: Box<dyn Turns>,
@@ -306,6 +306,25 @@ pub trait FrontsPart: Fronts {
     fn carry_out(&mut self, orders: &[FrontOrder], run: &RunState);
 }
 
+/// **A way round for each event, by its number**: made when the event is first lent one, and dropped with the event.
+/// Never one for them all, since when a sweep is begun and taken up hangs on how far its own chaser is.
+pub struct Chases {
+    fresh: fn() -> Box<dyn ChaseWays>,
+    of: OrderedMap<EventId, Box<dyn ChaseWays>>,
+}
+impl Chases {
+    fn lend(&mut self, id: EventId) -> &mut dyn ChaseWays {
+        &mut **self.of.get_or_insert_with(id, self.fresh)
+    }
+    fn drop_the_gone(&mut self, live: &[EventId]) {
+        let ids = self.of.keys().copied();
+        let gone: Vec<EventId> = ids.filter(|id| !live.contains(id)).collect();
+        for id in &gone {
+            self.of.erase(id);
+        }
+    }
+}
+
 macro_rules! ground {
     ($r:ident) => {
         Ground {
@@ -361,7 +380,7 @@ macro_rules! around_her {
     };
 }
 macro_rules! an_event {
-    ($r:ident, $g:ident, $others:ident, $words:ident) => {
+    ($r:ident, $g:ident, $id:ident, $others:ident, $words:ident) => {
         AroundAnEvent {
             her: Some(&$r.her_now),
             on_the_street: &$r.on_the_street,
@@ -373,7 +392,7 @@ macro_rules! an_event {
             to_others: &mut $words,
             view: &$r.view,
             ways: &*$r.ways,
-            chase: &mut *$r.chase,
+            chase: $r.chases.lend($id),
             may_go_on: &$r.manager.sender,
             legs: &*$r.legs,
             turns: &*$r.turns,
@@ -536,8 +555,11 @@ impl<H: Boxes, S: SendsToHer> Root<H, S> {
             let r = &mut *self;
             let mut ground = ground!(r);
             match part {
+                // what has gone takes its way with it
+                EventsPart::Repeats => r
+                    .chases
+                    .drop_the_gone(LiveEvents::ids(r.manager.hands.live())),
                 EventsPart::Broadcast
-                | EventsPart::Repeats
                 | EventsPart::Stream
                 | EventsPart::Summon
                 | EventsPart::PelicansInView
@@ -607,7 +629,7 @@ impl<H: Boxes, S: SendsToHer> Root<H, S> {
                     for id in LiveEvents::ids(r.manager.hands.live()).to_vec() {
                         let mut words = Vec::new();
                         r.manager.hands.live().lend(id, |event, others| {
-                            event.step(&mut an_event!(r, ground, others, words), delta)
+                            event.step(&mut an_event!(r, ground, id, others, words), delta)
                         });
                         for (to, word) in words {
                             r.manager
@@ -628,7 +650,7 @@ impl<H: Boxes, S: SendsToHer> Root<H, S> {
                             .hands
                             .live()
                             .lend(id, |event, others| {
-                                event.meet_her(&mut an_event!(r, ground, others, words))
+                                event.meet_her(&mut an_event!(r, ground, id, others, words))
                             })
                             .unwrap_or_default();
                     }

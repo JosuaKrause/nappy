@@ -28,6 +28,31 @@ const ROUND: [Cell; 4] = [Cell::UP, Cell::RIGHT, Cell::DOWN, Cell::LEFT];
 pub struct Navigator;
 
 impl Navigator {
+    /// The whole step where it is open; otherwise the larger of its two parts along an axis that is, then the smaller,
+    /// so a mover meeting a wall slides along it; otherwise nothing.
+    pub fn part_of_the_step(world: &dyn WorldMap, from: Vec2, by: Vec2, mover: Mover) -> Vec2 {
+        if !world.has_ground() || by.is_zero_approx() {
+            return by;
+        }
+        if Self::sweep_is_clear(world, from, by, mover) {
+            return by;
+        }
+        let along_x = Vec2::new(by.x(), 0.0);
+        let along_y = Vec2::new(0.0, by.y());
+        let first = if by.x().abs() >= by.y().abs() {
+            along_x
+        } else {
+            along_y
+        };
+        let second = if first == along_x { along_y } else { along_x };
+        for candidate in [first, second] {
+            if !candidate.is_zero_approx() && Self::sweep_is_clear(world, from, candidate, mover) {
+                return candidate;
+            }
+        }
+        Vec2::ZERO
+    }
+
     /// Whether the whole step from `from` by `delta` is open to `mover`, its body's reach past the landing point
     /// included. **One standing on blocked ground may walk off it**: it is asked only about the ground's own type
     /// until it stands clear, and one inside the ground itself about nothing.
@@ -161,7 +186,7 @@ impl Navigator {
             if toward.length() <= REACH_STEP {
                 return true;
             }
-            let moved = Navigator.step(world, at, toward.normalized() * REACH_STEP, mover);
+            let moved = Self::part_of_the_step(world, at, toward.normalized() * REACH_STEP, mover);
             if !makes_ground(moved, REACH_STEP) || may_not(at, at + moved) {
                 return false;
             }
@@ -195,34 +220,13 @@ impl WayFinder for Navigator {
         world.passable(world.world_to_tile(at), mover)
     }
 
-    /// The whole step where it is open; otherwise the larger of its two parts along an axis that is, then the smaller,
-    /// so a mover meeting a wall slides along it; otherwise nothing.
     fn step(&self, world: &dyn WorldMap, from: Vec2, by: Vec2, mover: Mover) -> Vec2 {
-        if !world.has_ground() || by.is_zero_approx() {
-            return by;
-        }
-        if Self::sweep_is_clear(world, from, by, mover) {
-            return by;
-        }
-        let along_x = Vec2::new(by.x(), 0.0);
-        let along_y = Vec2::new(0.0, by.y());
-        let first = if by.x().abs() >= by.y().abs() {
-            along_x
-        } else {
-            along_y
-        };
-        let second = if first == along_x { along_y } else { along_x };
-        for candidate in [first, second] {
-            if !candidate.is_zero_approx() && Self::sweep_is_clear(world, from, candidate, mover) {
-                return candidate;
-            }
-        }
-        Vec2::ZERO
+        from + Self::part_of_the_step(world, from, by, mover)
     }
 
     fn move_to(&self, world: &dyn WorldMap, from: Vec2, to: Vec2, mover: Mover) -> Vec2 {
         let wanted = to - from;
-        let taken = self.step(world, from, wanted, mover);
+        let taken = Self::part_of_the_step(world, from, wanted, mover);
         if taken == wanted { to } else { from + taken }
     }
 
@@ -255,7 +259,7 @@ impl WayFinder for Navigator {
             if length > walked.unwalked {
                 let heading = toward.normalized();
                 let wanted = heading * walked.unwalked;
-                let taken = self.step(world, walked.at, wanted, mover);
+                let taken = Self::part_of_the_step(world, walked.at, wanted, mover);
                 walked.heading = heading;
                 if taken == wanted {
                     walked.at += wanted;
@@ -266,7 +270,7 @@ impl WayFinder for Navigator {
                 }
                 break;
             }
-            let taken = self.step(world, walked.at, toward, mover);
+            let taken = Self::part_of_the_step(world, walked.at, toward, mover);
             if taken != toward {
                 if length > 0.0 {
                     walked.heading = toward.normalized();
@@ -339,7 +343,8 @@ impl WayFinder for Navigator {
         })
     }
 
-    /// Tile centers to the nearest tile `mover` may stand on more than `beyond` and a tile from `her`.
+    /// Tile centers, from the tile after `from`'s, to the nearest tile `mover` may stand on more than `beyond` and a
+    /// tile from `her`.
     fn way_out(
         &self,
         world: &dyn WorldMap,
