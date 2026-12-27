@@ -94,6 +94,10 @@ pub enum Told {
     PelicanExcitedHer(EventId, &'static str),
     PelicanStruckHer(EventId, &'static str),
     PlayerDetained(&'static str),
+    /// A hut has let her out ([`crate::HerOrder::ShowAfterInspection`]), told before the [`Told::DoorCrossed`] of the same
+    /// door. The root hands it to the on-screen controls, which drop a way that was locked in and has no finger on it any
+    /// more, so that she stands until the player chooses again.
+    LetOutOfTheHold,
     PasserByTaken,
     PosterTorn,
     PosterPursuitSent,
@@ -210,6 +214,7 @@ impl Told {
             Self::PelicanExcitedHer(..) => "pelican_excited_her",
             Self::PelicanStruckHer(..) => "pelican_struck_her",
             Self::PlayerDetained(_) => "player_detained",
+            Self::LetOutOfTheHold => "let_out_of_the_hold",
             Self::PasserByTaken => "passer_by_taken",
             Self::PosterTorn => "poster_torn",
             Self::PosterPursuitSent => "poster_pursuit_sent",

@@ -1,0 +1,48 @@
+use super::*;
+
+fn fault() -> Fault {
+    Fault {
+        what: "index out of bounds\n\"3\"".to_owned(),
+        place: "crates/crowd/src/lib.rs:12:5".to_owned(),
+        build: "rc 7".to_owned(),
+    }
+}
+
+#[test]
+fn a_fault_is_read_back_as_it_was_kept() {
+    assert_eq!(Fault::read(&fault().text()), fault());
+}
+
+#[test]
+fn its_line_for_the_log_is_one_line() {
+    let line = fault().line();
+    assert!(
+        line.contains("crates/crowd/src/lib.rs:12:5")
+            && line.contains("rc 7")
+            && !line.contains('\n')
+    );
+}
+
+#[test]
+fn a_text_nobody_can_read_is_a_fault_all_the_same() {
+    for text in ["", "{", "[]", "{\"what\": 3}"] {
+        assert!(!Fault::read(text).what.is_empty(), "{text}");
+    }
+}
+
+#[test]
+fn an_endless_message_takes_no_room_from_the_save() {
+    let long = Fault {
+        what: "ä".repeat(LONGEST * 5),
+        ..fault()
+    };
+    assert_eq!(Fault::read(&long.text()).what.chars().count(), LONGEST);
+}
+
+#[test]
+fn the_page_that_has_no_code_says_the_same_sentences() {
+    let page = include_str!("../../page/index.html");
+    for word in [FAULT_SENTENCE, NO_START_SENTENCE, FAULT_NAME] {
+        assert!(page.contains(&format!("\"{word}\"")), "{word}");
+    }
+}

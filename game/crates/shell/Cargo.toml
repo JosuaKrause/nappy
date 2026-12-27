@@ -14,7 +14,18 @@ ports.workspace = true
 paint.workspace = true
 js-sys.workspace = true
 wasm-bindgen.workspace = true
-web-sys.workspace = true
+
+[dependencies.web-sys]
+workspace = true
+features = [
+    "AbortController", "AbortSignal", "AddEventListenerOptions", "Blob", "Document", "Element", "Event", "EventTarget",
+    "HtmlAnchorElement", "HtmlCanvasElement", "HtmlElement", "HtmlHeadElement", "Node", "IdbDatabase", "IdbFactory", "IdbObjectStore", "IdbOpenDbRequest",
+    "IdbRequest", "IdbTransaction", "ImageBitmap", "ImageBitmapOptions", "KeyboardEvent", "Location", "MouseEvent", "Navigator",
+    "Performance", "PremultiplyAlpha", "ColorSpaceConversion", "ReadableStream", "ReadableWritablePair", "RequestInit",
+    "Response", "Storage", "TransformStream", "TransformStreamDefaultController", "Transformer", "WritableStream", "Touch", "TouchEvent", "TouchList", "Url",
+    "VisibilityState", "WebGl2RenderingContext", "WebGlBuffer", "WebGlFramebuffer", "WebGlProgram", "WebGlShader",
+    "WebGlTexture", "WebGlUniformLocation", "Window",
+]
 
 # The workspace's lints, but for clippy's at "deny": the code wasm-bindgen writes allows whole groups, which does not
 # compile under "forbid". tools/lib_game_crates.py holds the rest to the workspace's, and says what may be allowed.

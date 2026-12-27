@@ -84,8 +84,8 @@ impl HoldsGround for Ground<'_> {
     fn recompute_calm(&mut self, blocks: &CityState) {
         self.today.recompute_calm(self.map, blocks)
     }
-    fn make_way_for(&mut self, plan: &EventPlan) {
-        self.heaps.make_way_for(plan, self.today)
+    fn make_way_for(&mut self, what: WhatComesToStand<'_>, plans: &dyn DaysPlans) {
+        self.heaps.make_way_for(what, plans, self.today)
     }
     fn clear_of_cars(&mut self, tiles: &[Cell]) {
         self.cars_leave.extend_from_slice(tiles)
@@ -494,6 +494,7 @@ impl<H: Boxes, S: SendsToHer> Root<H, S> {
                     let orders = std::mem::take(&mut r.orders);
                     r.her_now = r.her.carry_out(&orders);
                 }
+                StepPart::CameraDrawnTo => {}
                 StepPart::Crowd => {
                     let mut around = AroundTheCrowd {
                         city: CityNow {

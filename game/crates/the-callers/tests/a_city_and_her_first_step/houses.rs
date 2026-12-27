@@ -9,8 +9,8 @@ use paint::{
     Shades, Shape,
 };
 use ports::{
-    Dressing, FrontNow, FrontOrder, FrontParts, Fronts, Solid, SolidNearHer, SolidOf, SolidShape,
-    SolidThings, WindowPlace, Windows, WindowsAsk,
+    Dressing, FrontNow, FrontOrder, FrontParts, Fronts, PasteWall, Solid, SolidNearHer, SolidOf,
+    SolidShape, SolidThings, WindowPlace, Windows, WindowsAsk,
 };
 use rows::{
     WallFall,
@@ -341,7 +341,7 @@ impl Look<HouseSeen<'_>> for HouseLook {
         // `seen_moving_in(cell, seconds)`, then `room_runner.gd` lays the piece over the window.
         for cell in seen.windows.moving_windows(house.number) {
             let lit = house.is_lit(i64::from(cell.x), i64::from(cell.y), list.now().daylight);
-            let piece: Option<room_moves::Piece> =
+            let piece: Option<&room_moves::Piece> =
                 seen.windows
                     .mover_at(house.number, cell, lit, list.now().seconds);
             let Some(piece) = piece else { continue };
@@ -517,6 +517,12 @@ impl Fronts for Houses {
         Vec::new()
     }
     fn ways_in_along(&self, _wall: f64, _near: f64) -> Vec<f64> {
+        Vec::new()
+    }
+    fn way_in_behind(&self, sidewalk: Vec2) -> Option<Vec2> {
+        self.front_behind(sidewalk, 64.0).map(|front| front.door)
+    }
+    fn walls_to_paste_on(&self) -> Vec<PasteWall> {
         Vec::new()
     }
     fn home_doorway(&self) -> Rect {

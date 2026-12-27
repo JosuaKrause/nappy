@@ -1,10 +1,15 @@
 //! The smaller seams: house fronts, the lamps, the cordon and the hands that carry it, a part's day, and the page.
 
-use base::{Cell, CellRect, FrontPlaces, Random, Rect, Vec2};
+use base::{
+    Cell, CellRect, FrontPlaces, Random, Rect, Vec2,
+    floats::{maxf, minf},
+    hash::{self, Hashed},
+    tuning,
+};
 use rows::{
     DaySpec,
     city_kit::{Cage, WindowLook},
-    room_moves,
+    park_person_clock, room_moves,
 };
 
 /// A part that lives a day. The root begins and ends each in the order it lists them, where the old day's flow named
@@ -34,6 +39,12 @@ pub trait Fronts {
     /// Of the fronts whose foot is at the height `wall`, the x of the way in nearest `near`, one each: a road that is dug up
     /// keeps a bridge before every one.
     fn ways_in_along(&self, wall: f64, near: f64) -> Vec<f64>;
+    /// The way in of the house right north of this place on a sidewalk, on the door half a tile up it, the one nearest where a
+    /// front has several: where a task at a house ends.
+    fn way_in_behind(&self, sidewalk: Vec2) -> Option<Vec2>;
+    /// Every house by its line that a crew may paste on, each with the places a sheet may hang today, from the west. A place
+    /// before no sidewalk is not among them.
+    fn walls_to_paste_on(&self) -> Vec<PasteWall>;
     /// The opening of her own door, without the light over it: she comes out of it and is seen in it alone until then.
     fn home_doorway(&self) -> Rect;
     /// Every wall that could fall into a street today, over every house that stands, by the street it would lie in: what
@@ -42,10 +53,51 @@ pub trait Fronts {
     fn falls(&self, city: facts::CityNow<'_>) -> facts::FallPlaces;
 }
 
-/// The parts of one front.
+/// The wall of one house as a crew that pastes sees it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct PasteWall {
+    pub house: u32,
+    pub is_burnt: bool,
+    pub places: Vec<PastePlace>,
+}
+
+/// One place a sheet may hang.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PastePlace {
+    /// The column of the front it hangs over, which names it on its house, and the sidewalk's tile before it, which names its
+    /// sheet in the run. Over a wide tile two places can lie before one.
+    pub column: i64,
+    pub tile: Cell,
+    /// Whether the resistance's sign may be sprayed there, and whether it is an open shop's glass, which holds one on the
+    /// paper alone.
+    pub takes_a_sign: bool,
+    pub is_glass: bool,
+}
+
+/// The fronts as whoever pastes on them has them. Implemented by `houses`, lent to the poster walls.
+pub trait Pasting: Fronts {
+    /// What hangs on this house from now on, all of it.
+    fn hang(&mut self, house: u32, hung: HungNow);
+}
+
+/// What hangs on one house, each by the column of the front it hangs over ([`PastePlace::column`]), in the order it is laid.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct HungNow {
+    pub posters: Vec<(i64, facts::PosterCell)>,
+    /// The tags whose paint lies over the sheet, or on bare wall, and those beneath a sheet.
+    pub over: Vec<(i64, TagNow)>,
+    pub under: Vec<(i64, TagNow)>,
+    /// The neighbor was taken, whose face is then crossed out on the wanted notices.
+    pub neighbor_was_taken: bool,
+}
+
+/// The parts of one front. Every place is from its foot, the west end of the wall's ground line, x to the east and y down the
+/// screen; a part of the kit is told by its ground point.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct FrontParts {
-    /// Each window: its column and floor, and its middle.
+    /// The foot itself, in the world.
+    pub foot: Vec2,
+    /// Each window: its column and floor, and its ground point.
     pub windows: Vec<(Cell, Vec2)>,
     /// Those that are two floors high, and those no flame comes out of.
     pub tall: Vec<Cell>,
@@ -55,8 +107,28 @@ pub struct FrontParts {
     /// The px of the wall's upper edge, and the rows of roof over it.
     pub head: f64,
     pub roof_rows: u32,
-    /// What stands out of the wall: the picture's name and where it lies.
+    /// What stands out of the wall: the picture's name and where it lies, whole. A fire escape alone does, and none is cut at
+    /// the wall's end: it hangs over whole bays, and its pictures are narrower than them.
     pub standing_out: Vec<(&'static str, Rect)>,
+    /// The windows with heavy stone round them or an entrance under them, which stays whole while they burn.
+    pub in_stone: Vec<Cell>,
+    /// Its door, a public building's portico or the entrance in its place, and each shop.
+    pub entrance: Option<Vec2>,
+    pub portico: Option<Vec2>,
+    pub stone_entrance: Option<(rows::city_kit::Entrance, Vec2)>,
+    pub shops: Vec<Vec2>,
+    /// The cells of the roof its equipment stands on: the row over the wall's head, and where the cell begins.
+    pub roof_units: Vec<(u32, f64)>,
+}
+
+impl FrontParts {
+    /// Whether no equipment stands on this row of the roof between `west` and `east`.
+    pub fn roof_is_free(&self, row: u32, west: f64, east: f64) -> bool {
+        const TILE: f64 = base::tuning::TILE_SIZE as f64;
+        self.roof_units
+            .iter()
+            .all(|(there, at)| *there != row || *at >= east || *at + TILE <= west)
+    }
 }
 
 /// What is laid on the made city and what lies under it, as others ask for it. Implemented by `city-dressing`; the
@@ -67,15 +139,45 @@ pub trait Dressing {
     /// The alley tiles where a pile of sacks lies on this day, which some rows are drawn to: the root hands them to the
     /// judge of a dawn ([`crate::JudgeAsk::sack_piles`]).
     fn alley_piles(&self, city: facts::CityNow<'_>, day: u32) -> Vec<Cell>;
-    /// Everything laid out: sacks, litter, fixtures. The picture's name and where it stands.
+    /// The day's litter and then its garbage, each as the picture's name and where it lies; nothing before the day is
+    /// laid. **What is built into the sidewalks is not in it**: trees, lamps and the rest are asked of
+    /// `facts::CityMap::fixtures()`.
     fn laid(&self) -> &[(&'static str, Vec2)];
-    /// The heaps where a plan will stand are moved aside, and from now on nothing is laid there. A heap that is solid is
-    /// written on `today` where it went and off it where it was, at once. The root calls it from
-    /// [`crate::HoldsGround::make_way_for`], for every plan laid after dawn and every event that comes without one.
-    fn make_way_for(&mut self, plan: &facts::EventPlan, today: &mut facts::Today);
+    /// The heaps where `what` will stand are moved aside, and from now on nothing is laid there. A heap that is solid
+    /// is written on `today` where it went and off it where it was, at once. The root calls it from
+    /// [`crate::HoldsGround::make_way_for`], for every plan laid after dawn or moved and every thing that comes without
+    /// one. `plans` is the day's list as it stands: a plan that is spent keeps no ground any more, and dawn's plans are
+    /// the first of the list, in the order the day was laid with. **As a day begins and before its first plan is made,
+    /// the root has yesterday's heaps taken away** (`city-dressing`'s `begin_the_day()`), which know yesterday's list
+    /// only: from then until the day is laid, a plan told here moves nothing.
+    fn make_way_for(
+        &mut self,
+        what: WhatComesToStand<'_>,
+        plans: &dyn crate::DaysPlans,
+        today: &mut facts::Today,
+    );
     /// The tag on the front before this tile, and whether that front keeps bare.
     fn tag_at(&self, tile: Cell) -> Option<TagNow>;
     fn keeps_bare(&self, tile: Cell) -> bool;
+}
+
+/// What comes to stand on ground where heaps may lie.
+#[derive(Clone, Copy, Debug)]
+pub enum WhatComesToStand<'a> {
+    /// A plan of the day, by its number, so that whoever keeps it can ask later whether it is spent.
+    Plan(facts::PlanId),
+    /// A thing outside the day's plan, as it stands ([`facts::EventPlan::as_it_stands`]): it is never spent.
+    WithNoPlan(&'a facts::EventPlan),
+}
+
+impl<'a> WhatComesToStand<'a> {
+    /// The plan that says where it stands.
+    pub fn plan(self, plans: &'a dyn crate::DaysPlans) -> &'a facts::EventPlan {
+        match self {
+            Self::Plan(id) => plans.plan(id),
+            Self::WithNoPlan(plan) => plan,
+        }
+    }
 }
 
 /// A tag on a wall: its sign, which of its pictures, and how far along the wall it is moved.
@@ -107,8 +209,13 @@ impl Dressing for FakeDressing {
     fn laid(&self) -> &[(&'static str, Vec2)] {
         &self.laid
     }
-    fn make_way_for(&mut self, plan: &facts::EventPlan, _today: &mut facts::Today) {
-        self.gave_way.push(plan.placed_at());
+    fn make_way_for(
+        &mut self,
+        what: WhatComesToStand<'_>,
+        plans: &dyn crate::DaysPlans,
+        _today: &mut facts::Today,
+    ) {
+        self.gave_way.push(what.plan(plans).placed_at());
     }
     fn tag_at(&self, tile: Cell) -> Option<TagNow> {
         self.tags
@@ -143,14 +250,15 @@ pub trait Windows {
     /// What lies over this window now, `seconds` into the city's own time, by what moves in its room; `None` where the
     /// window is as the front has it. A loop is seen in a lit window alone. Where only the light goes on and off, the piece
     /// is the glass of the window's other look, so it hangs on `is_lit` too. Which kind moves there is
-    /// [`Windows::moving_in_column`].
+    /// [`Windows::moving_in_column`]. The piece is lent: a loop's pictures stand in the rows' own table and a light's
+    /// glass is made with the deal, so nothing is made for a picture.
     fn mover_at(
         &self,
         house: u32,
         window: Cell,
         is_lit: bool,
         seconds: f64,
-    ) -> Option<room_moves::Piece>;
+    ) -> Option<&room_moves::Piece>;
 }
 
 /// What a house has windows dealt for.
@@ -232,27 +340,117 @@ pub struct StandingMotion {
 }
 
 impl StandingMotion {
-    /// Somebody told apart from the others by this number, at the beginning of a stand.
+    /// The least somebody stands before the weight first goes to one leg, in seconds, so that a stop of a moment is only
+    /// a stop.
+    pub const STANDS_FIRST: f64 = 1.0;
+
+    /// Somebody told apart from the others by this number, at the beginning of a stand. The same number gives the same
+    /// breath and waits.
     pub fn of(number: i64) -> Self {
-        let _ = number;
-        todo!()
+        let seeded = |word| {
+            Random::new(hash::hash_list(&[
+                Hashed::Whole(number),
+                Hashed::Text(word),
+            ]))
+        };
+        let mut chance = seeded("stands");
+        let breath = between(&mut chance, park_person_clock::BREATH);
+        let mut motion = Self {
+            chance,
+            // The eyes draw from a row of their own, so that whoever has none to be seen moves as if there were none.
+            eyes_chance: seeded("blinks"),
+            breath,
+            now: StandsNow::default(),
+            next_leg: StandsOn::Left,
+            next_side: LooksTo::Left,
+            breath_in: 0.0,
+            weight_in: 0.0,
+            look_in: 0.0,
+            eyes_in: 0.0,
+            stood: false,
+            followed_to: 0.0,
+            keeps_the_head_still: false,
+        };
+        motion.begin();
+        motion
     }
     /// He stops here and stands from now on; the draws go on where the last stand left them.
     pub fn begin(&mut self) {
-        let _ = (&mut self.chance, &mut self.eyes_chance, self.breath);
-        let _ = (self.next_leg, self.next_side, self.breath_in, self.look_in);
-        todo!()
+        self.now = StandsNow::default();
+        self.next_leg = if self.chance.randf() < 0.5 {
+            StandsOn::Left
+        } else {
+            StandsOn::Right
+        };
+        self.next_side = if self.chance.randf() < 0.5 {
+            LooksTo::Left
+        } else {
+            LooksTo::Right
+        };
+        self.breath_in = self
+            .chance
+            .randf_range(0.0, self.breath * park_person_clock::BREATH_IN_SHARE);
+        self.weight_in = self
+            .chance
+            .randf_range(Self::STANDS_FIRST, park_person_clock::ON_ONE_LEG.y());
+        self.eyes_in = self.until_the_next_blink();
+        // Past the time somebody stops for her, or whoever lets her pass would look round as she does.
+        self.look_in = self.chance.randf_range(
+            tuning::BUMP_STEP_ASIDE_TIME,
+            park_person_clock::BETWEEN_TURNS.y(),
+        );
     }
     /// So many seconds of a stand go by. Whether anything of it changed.
     pub fn run_on(&mut self, seconds: f64) -> bool {
-        let _ = (seconds, self.weight_in, self.eyes_in);
-        todo!()
+        self.breath_in -= seconds;
+        self.weight_in -= seconds;
+        self.look_in -= seconds;
+        self.eyes_in -= seconds;
+        let next = minf(
+            minf(self.breath_in, self.weight_in),
+            minf(self.look_in, self.eyes_in),
+        );
+        if next > 0.0 {
+            return false;
+        }
+        while self.breath_in <= 0.0 {
+            self.now.breathes_out = !self.now.breathes_out;
+            let share = if self.now.breathes_out {
+                1.0 - park_person_clock::BREATH_IN_SHARE
+            } else {
+                park_person_clock::BREATH_IN_SHARE
+            };
+            self.breath_in += self.breath * share;
+        }
+        while self.weight_in <= 0.0 {
+            self.shift_the_weight();
+        }
+        while self.look_in <= 0.0 {
+            self.turn_the_head();
+        }
+        while self.eyes_in <= 0.0 {
+            self.now.has_its_eyes_shut = !self.now.has_its_eyes_shut;
+            self.eyes_in += if self.now.has_its_eyes_shut {
+                park_person_clock::BLINK
+            } else {
+                self.until_the_next_blink() - park_person_clock::BLINK
+            };
+        }
+        true
     }
     /// It is `now` on his owner's clock and he stands or does not: he begins a stand, or the time since he was last
     /// followed goes by. Whether anything of it changed.
     pub fn follow(&mut self, stands: bool, now: f64) -> bool {
-        let _ = (stands, now, self.stood, self.followed_to);
-        todo!()
+        let mut changed = false;
+        if stands && self.stood {
+            changed = self.run_on(maxf(now - self.followed_to, 0.0));
+        } else if stands {
+            self.begin();
+            changed = true;
+        }
+        self.stood = stands;
+        self.followed_to = now;
+        changed
     }
     /// He looks at her and not about.
     pub fn keep_the_head_still(&mut self, is_kept: bool) {
@@ -266,6 +464,43 @@ impl StandingMotion {
         };
         StandsNow { looks, ..self.now }
     }
+
+    fn until_the_next_blink(&mut self) -> f64 {
+        between(&mut self.eyes_chance, park_person_clock::BETWEEN_BLINKS)
+    }
+    /// Onto one leg, and from it to the other by way of both.
+    fn shift_the_weight(&mut self) {
+        if self.now.weight != StandsOn::Both {
+            self.now.weight = StandsOn::Both;
+            self.weight_in += park_person_clock::ON_BOTH_LEGS;
+            return;
+        }
+        self.now.weight = self.next_leg;
+        self.next_leg = match self.now.weight {
+            StandsOn::Left => StandsOn::Right,
+            StandsOn::Right | StandsOn::Both => StandsOn::Left,
+        };
+        self.weight_in += between(&mut self.chance, park_person_clock::ON_ONE_LEG);
+    }
+    /// To one side and back ahead, the next time to the other.
+    fn turn_the_head(&mut self) {
+        if self.now.looks != LooksTo::Ahead {
+            self.now.looks = LooksTo::Ahead;
+            self.look_in += between(&mut self.chance, park_person_clock::BETWEEN_TURNS);
+            return;
+        }
+        self.now.looks = self.next_side;
+        self.next_side = match self.now.looks {
+            LooksTo::Left => LooksTo::Right,
+            LooksTo::Right | LooksTo::Ahead => LooksTo::Left,
+        };
+        self.look_in += between(&mut self.chance, park_person_clock::HELD_TURN);
+    }
+}
+
+/// A wait between the two ends of a pair.
+fn between(chance: &mut Random, ends: Vec2) -> f64 {
+    chance.randf_range(ends.x(), ends.y())
 }
 
 /// The lessons' routes of the first days, by the walk a day has. Implemented by `routes`; asked where a day is dressed
@@ -496,6 +731,62 @@ pub struct ScreenFit {
     pub has_touch: bool,
 }
 
+impl ScreenFit {
+    /// How the game lies on a window of this size: turned on a device with a touchscreen whose window is upright.
+    pub fn of(window: Vec2, has_touch: bool) -> Self {
+        Self {
+            window,
+            is_turned: base::screen::wants_rotation(window, has_touch),
+            has_touch,
+        }
+    }
+
+    /// The box the game is laid out in, as it is presented: 1280 by 720, or 720 by 1280 while turned.
+    pub fn presented(self) -> Vec2 {
+        if self.is_turned {
+            base::screen::ROTATED_SIZE
+        } else {
+            base::screen::DESIGN_SIZE
+        }
+    }
+
+    /// Where that box lies on the window, in its px: as large as fits with its shape kept, in the middle, black at the
+    /// sides (the old game's `window/stretch/aspect` of `keep`). Whole px, as the engine lays it (`Window::_update_viewport_size()`).
+    pub fn on_the_window(self) -> Rect {
+        let (window, asked) = (self.window, self.presented());
+        if window.x() < 1.0 || window.y() < 1.0 {
+            return Rect::default();
+        }
+        let (asked_shape, shape) = (asked.x() / asked.y(), window.x() / window.y());
+        let size = if base::floats::is_equal_approx(asked_shape, shape) {
+            window
+        } else if asked_shape < shape {
+            Vec2::new(window.y() * asked_shape, window.y())
+        } else {
+            Vec2::new(window.x(), window.x() / asked_shape)
+        };
+        let size = size.floor();
+        Rect::at(((window - size) / 2.0).round(), size)
+    }
+
+    /// A place on the window, in its px, in the box as it is presented. What lies beside the box comes out beside it.
+    pub fn to_presented(self, on_the_window: Vec2) -> Vec2 {
+        let lies = self.on_the_window();
+        if !lies.has_area() {
+            return Vec2::ZERO;
+        }
+        // The engine's transform turned round, each number in 32 bits.
+        let large = self.presented();
+        let (across, down) = (lies.size.x / large.x, lies.size.y / large.y);
+        let whole = 1.0 / (across * down);
+        let (across, down) = (down * whole, across * whole);
+        Vec2 {
+            x: across * on_the_window.x + across * -lies.position.x,
+            y: down * on_the_window.y + down * -lies.position.y,
+        }
+    }
+}
+
 /// The browser's store. Implemented by the shell. What is written is there for the next call at once; whether the
 /// browser kept it is told later ([`crate::Told::SaveSettled`]).
 pub trait Store {
@@ -566,6 +857,15 @@ impl Fronts for FakeFronts {
     fn home_doorway(&self) -> Rect {
         self.home
     }
+    fn way_in_behind(&self, sidewalk: Vec2) -> Option<Vec2> {
+        let mut fronts = self.fronts.iter().map(|(front, _)| front);
+        fronts
+            .find(|front| (front.door.x() - sidewalk.x()).abs() < 16.0)
+            .map(|front| front.door)
+    }
+    fn walls_to_paste_on(&self) -> Vec<PasteWall> {
+        Vec::new()
+    }
     fn front_behind(&self, at: Vec2, within: f64) -> Option<FrontNow> {
         let mut fronts = self.fronts.iter().map(|(front, _)| *front);
         fronts.find(|front| front.door.distance_to(at) <= within)
@@ -617,7 +917,7 @@ impl Windows for FakeStill {
         _window: Cell,
         _is_lit: bool,
         _seconds: f64,
-    ) -> Option<room_moves::Piece> {
+    ) -> Option<&room_moves::Piece> {
         None
     }
 }
@@ -755,3 +1055,6 @@ impl LivesADay for FakeDays {
         self.ended += 1;
     }
 }
+
+#[cfg(test)]
+mod tests;

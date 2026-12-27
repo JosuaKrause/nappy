@@ -49,9 +49,10 @@ impl Region {
     }
 }
 
-/// The table of every picture. The painter holds the one read from the baked table (`regions.json`, version 1); a look
-/// is handed it to find its pictures. Replaces what looks ask of `AtlasLibrary` and `AtlasTable`; what loads a sheet and
-/// lets go of it is the shell's, which reads the list of a step for the sheets it names ([`crate::DrawList::sheets`]).
+/// The table of every picture. The painter holds the one read from the baked table (`pictures.txt`); a look
+/// is handed it to find its pictures. Replaces what looks ask of `AtlasLibrary` and `AtlasTable`; what loads a
+/// sheet and lets go of it is the shell's, which reads the list of a step for the sheets it names
+/// ([`crate::DrawList::sheets`]).
 pub trait Pictures {
     /// The picture of this name, `None` where the table has none: a look then draws nothing and says so in the log,
     /// since a missing picture stops no day.

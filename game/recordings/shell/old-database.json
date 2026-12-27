@@ -1,0 +1,51 @@
+[
+ {
+  "name": "/userfs",
+  "version": 21,
+  "stores": [
+   {
+    "name": "FILE_DATA",
+    "keyPath": null,
+    "autoIncrement": false,
+    "indexes": [
+     {
+      "name": "timestamp",
+      "keyPath": "timestamp",
+      "unique": false
+     }
+    ],
+    "files": [
+     {
+      "key": "/userfs/godot",
+      "fields": {
+       "timestamp": "Date",
+       "mode": 16893
+      }
+     },
+     {
+      "key": "/userfs/godot/app_userdata",
+      "fields": {
+       "timestamp": "Date",
+       "mode": 16893
+      }
+     },
+     {
+      "key": "/userfs/godot/app_userdata/Nappy",
+      "fields": {
+       "timestamp": "Date",
+       "mode": 16893
+      }
+     },
+     {
+      "key": "/userfs/godot/app_userdata/Nappy/save-rc.json",
+      "fields": {
+       "timestamp": "Date",
+       "mode": 33206,
+       "contents": "Int8Array"
+      }
+     }
+    ]
+   }
+  ]
+ }
+]

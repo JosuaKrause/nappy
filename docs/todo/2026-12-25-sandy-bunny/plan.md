@@ -428,7 +428,7 @@ their width and order; never of a class's fields, since the new game's insides d
 | 2. Tables | every row asked every question, every number, every text, every sheet's regions | to the letter |
 | 3. Dawn | the cities of 200 seeds (the number `tests/test_generator.gd` checks); every result of dawn for 14 days of a smaller set | to the bit |
 | 4. Steps | the walks recorded for this proof (below), **her place and the camera's given from the recording**: each step a fingerprint of the walkers, the cars, the live events, the baby's meter, what was written on the ground, **every order to her** (so that a wrong shove, hold or move is not written over by the next given place), and **the list of what is drawn**, names and places, HUD and badges too (so that a warning seen a moment late shows); the answers at the seven seams by step and question | to the bit |
-| 5. Her walk and the camera | pace, turning, sliding along walls, squeezing past, and the camera's place beside hers, from the same held keys | by rule: the same to the bit while she touches nothing; touching, within a bound **measured in step 1 and then written down**; never inside a body, never stuck |
+| 5. Her walk and the camera | pace, turning, sliding along walls, squeezing past, and the camera's place beside hers, from the same held keys | to the bit with the old machine's angles, along walls too, but where two things press on her at once (the engine's own search says which of them comes first); with the page's angles her pace and the meters to the bit, her place and the camera within what is measured walk by walk; never inside a body, never stuck |
 | 6. Whole days | **all fourteen days walked, from the door to the park and home, at 30 steps a second**, recorded for this proof; beside them the three full runs (`tests/full_run_rig.gd`), the scripted run (`tests/fixtures/observed_run_log.txt`) and the route rig's walk, for the planning and the log alone | her place given: the same log lines and pictures named; her own slide: the same rules, outcomes explained where they differ |
 | 7. Pictures | the same moment in both games: the 27 scene recipes, every row of the catalogue put on a street, every screen at four window shapes | by a measure of difference first; only the pairs over the bound go to a person, the worst first |
 
@@ -439,8 +439,8 @@ their width and order; never of a class's fields, since the new game's insides d
   until each is met: every way to lose a day, every row of the catalogue once near her, a car that brakes for her
   and one that does not, every kind of door, running, a shove, being held, being led. Step 4 is passed by these
   walks, not by the full runs.
-- **Why her place is given:** Godot's slide is a general solver; one differing digit in her place would make every
-  later comparison fail for no reason. Giving it tests everything else to the bit, and her alone by rule.
+- **Why her place is given:** one differing digit in her place, by an angle or by which of two walls the engine asks
+  first, would make every later comparison fail for no reason. Giving it tests everything else apart from her.
 - **A run's full state would be about 400 MB** (88,000 steps of fourteen days, 400 bodies), so a step holds a
   fingerprint, and the full state round the first difference is had by playing that day again to that step.
 - **The angles.** Counted on a million inputs each, this Linux against a page's own functions
