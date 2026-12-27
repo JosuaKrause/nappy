@@ -15,6 +15,7 @@ mod ground;
 mod looks;
 mod made;
 mod page;
+mod papered;
 mod people;
 mod play;
 mod stands_in;

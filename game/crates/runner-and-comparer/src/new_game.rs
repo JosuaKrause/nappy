@@ -15,6 +15,7 @@ use ports::{
     Alert, AlertSource, CrowdBody, CrowdId, EventPhase, ExcitementSources, HerOrder, HerPlaced,
     LiveEvents, SourceId,
 };
+use rows::RunConfig;
 use std::rc::Rc;
 use the_game::{City, Made, Placed, Play, Plays, Sent, StandsStill, run_config, run_of};
 
@@ -27,6 +28,47 @@ const PAST_THE_PICTURE: f64 = 32.0;
 
 /// The old game's city takes two steps before a day begun by its dev flags is put down in it. The crowd counts them.
 const OLD_STEPS_BEFORE_A_DAY: u32 = 2;
+
+/// The dev flags of a recorded walk that the new game reads, each as the old one does.
+const READ: [&str; 21] = [
+    "seed",
+    "day",
+    "parent",
+    "hard",
+    "nerves",
+    "tasks",
+    "meters",
+    "blackout",
+    "invincible",
+    "day-length",
+    "daylight",
+    "step-rate",
+    "lead-grows",
+    "block",
+    "tile",
+    "streets-up",
+    "streets-across",
+    "house-rows",
+    "archways",
+    "roof-reach",
+    "up-the-screen",
+];
+
+/// Those that change nothing here: who walked, since the walk itself holds what was pressed, and what is shown or kept.
+const CHANGES_NOTHING: [&str; 12] = [
+    "route",
+    "walk",
+    "smooth-walk",
+    "flee",
+    "press",
+    "tap",
+    "steady-camera",
+    "no-title",
+    "no-focus-pause",
+    "no-save",
+    "no-telemetry",
+    "player-view",
+];
 
 /// The game, with no day before [`Game::begin`].
 #[derive(Default)]
@@ -81,6 +123,38 @@ impl NewGame {
     }
 }
 
+/// The settings of the root by the dev flags of a head, with the words of a page's address it was made of. **A flag nobody
+/// reads is refused by its name**, and so is one whose value says nothing: let pass, it would play another day.
+fn settings_of(flags: &str) -> Result<(RunConfig, String), String> {
+    let query = query_of(flags);
+    let names = query.split('&').filter(|word| !word.is_empty());
+    let names = names.map(|word| word.split_once('=').map_or(word, |(name, _)| name));
+    let is_known = |name: &str| READ.contains(&name) || CHANGES_NOTHING.contains(&name);
+    let unread: Vec<String> = names
+        .filter(|name| !is_known(name))
+        .map(|name| format!("--{name}"))
+        .collect();
+    if !unread.is_empty() {
+        let unread = unread.join(", ");
+        return Err(format!("the new game does not read {unread} yet"));
+    }
+    // A recording is made with no window, where the old game's camera is the steady one.
+    let query = query_of(&format!("{flags} --steady-camera"));
+    let config = run_config(&query);
+    let mut refused = config.refused_flags().to_vec();
+    if !config.settings_refusal().is_empty() {
+        refused.push(config.settings_refusal().to_owned());
+    }
+    if refused.is_empty() {
+        Ok((config, query))
+    } else {
+        Err(format!(
+            "a flag of the walk is refused: {}",
+            refused.join(", ")
+        ))
+    }
+}
+
 /// The dev flags of a head as the words of a page's address, which the root reads its settings from.
 fn query_of(settings: &str) -> String {
     let flags = settings.split("--").map(str::trim);
@@ -105,9 +179,7 @@ impl Game for NewGame {
     }
 
     fn begin(&mut self, head: &Head) -> Result<(), String> {
-        // A recording is made with no window, where the old game's camera is the steady one.
-        let query = query_of(&format!("{} --steady-camera", head.settings));
-        let config = run_config(&query);
+        let (config, query) = settings_of(&head.settings)?;
         let made = Rc::new(Made::of(&the_game::table_of_the_checkout())?);
         let mut trace = RunTrace::new();
         let run = if head.run == "-" {

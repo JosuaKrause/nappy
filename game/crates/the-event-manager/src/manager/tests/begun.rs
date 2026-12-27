@@ -7,6 +7,7 @@ use facts::plan::day_events::DayEvents;
 use facts::{CityNow, ClosureKind, EventPlan, HeldFor, RegionPlan, RoadClosure, WorldMap};
 use ports::{DaysPlans, LiveEvents, SendAsk, Told};
 use rows::DaySpec;
+use std::rc::Rc;
 
 fn spec(day: i64) -> DaySpec {
     DaySpec::for_day(day, tuning::day_length(day))
@@ -249,4 +250,93 @@ fn a_mast_in_the_world_hears_that_it_is_silent() {
     let ids = LiveEvents::ids(living).iter();
     let silent = ids.filter(|id| living.now(**id).expect("it lives").is.silenced);
     assert_eq!(silent.count(), 1);
+}
+
+/// The escape's city was dark before she came into it, and its city section holds none of the streets round home.
+#[test]
+fn the_escape_is_dark_from_its_first_step_and_holds_no_home_streets() {
+    let escape = DaySpec::for_section(2, 60.0, "", rows::day_spec::DEFAULT_ESCAPE_BAG);
+    let mut street = Street::new(dressed::nothing);
+    let city = CityNow {
+        map: &street.ground.map,
+        today: &street.ground.today,
+    };
+    let mut power = Blackout::of(city, &escape, false);
+    look(&mut street, &mut power, false);
+    assert!(!power.has_power());
+    let ground = &mut street.ground;
+    hold_the_streets(
+        &mut ground.today,
+        &ground.map,
+        &escape,
+        &[],
+        &RegionPlan::new(),
+    );
+    let home = ground.map.home_block_coordinate();
+    let round = CellRect::new(home.x, home.y, 1, 1);
+    let held = ground.today.held_streets();
+    let network = ground.map.street_network();
+    let mut beside = network.around_blocks(round).into_iter();
+    assert!(beside.all(|street| !held.has(street.key())));
+}
+
+#[test]
+fn the_power_station_is_as_far_as_its_nearest_point_from_every_side() {
+    let mut street = Street::new(dressed::nothing);
+    let map = {
+        let lattice = street.ground.map.lattice().clone();
+        let line = ".".repeat(80);
+        let drawn = [&*line, &*line, &*line, &*line, &*line];
+        let mut draft = facts::CityDraft::drawn(&lattice, &drawn).expect("letters it knows");
+        let door = segments(&street)[0].key();
+        draft.record_power_station(CellRect::new(0, 0, 2, 1), door, CellRect::new(0, 0, 1, 1));
+        draft.finish()
+    };
+    let today = facts::Today::new(&map);
+    let city = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let lot = city.tile_rect_to_world(map.lattice().blocks_rect(map.power_station_blocks()));
+    let middle = lot.position + lot.size * 0.5;
+    let end = lot.end();
+    for (near, out) in [
+        (Vec2::new(middle.x(), end.y() + 511.0), Vec2::new(0.0, 1.0)),
+        (
+            Vec2::new(middle.x(), lot.position.y() - 511.0),
+            Vec2::new(0.0, -1.0),
+        ),
+        (Vec2::new(end.x() + 511.0, middle.y()), EAST),
+        (Vec2::new(lot.position.x() - 511.0, middle.y()), -EAST),
+    ] {
+        let mut power = Blackout::of(city, &spec(14), false);
+        street.her_at(near);
+        look(&mut street, &mut power, true);
+        assert!(power.has_power(), "{near:?}");
+        street.her_at(near + out * 1.5);
+        look(&mut street, &mut power, true);
+        assert!(!power.has_power(), "{near:?}");
+    }
+}
+
+#[test]
+fn the_roadblock_of_day_13_is_as_hot_as_the_run_and_the_days_gates_go_with_its_plan() {
+    let mut street = Street::new(dressed::nothing);
+    street.run.resistance_mut().set_progress(4);
+    let mut regions = RegionPlan::new();
+    regions.add_gate(facts::GateState::new(Vec2::new(64.0, 32.0), true));
+    let city = CityNow {
+        map: &street.ground.map,
+        today: &street.ground.today,
+    };
+    let before = before_the_rows(city, &street.run, 13, &street.rows, Vec::new(), &regions);
+    let row = street.row(rows::resistance_steps::guarded_row_on(13));
+    let hot = street.rows.heated(&row, 4);
+    assert!(!Rc::ptr_eq(&hot, &row), "the row has a hot copy");
+    let roadblock = before.roadblock.clone().expect("the task of day 13");
+    assert!(Rc::ptr_eq(&roadblock, &hot));
+    let events = DayEvents::over(before.calm.clone(), before.standing.clone());
+    let plan = before.with_the_rows(&events, &regions);
+    assert_eq!(plan.gates().all(), regions.gates().all());
+    assert_eq!(plan.gates().all().len(), 1);
 }

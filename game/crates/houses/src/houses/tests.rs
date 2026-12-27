@@ -8,7 +8,7 @@ use crate::roof_units::TILE;
 use base::hash::hash_text;
 use base::{BlockPurpose, Cell, CellRect, OrderedMap, Rect, RunTrace, StreetId, Vec2, whole};
 use facts::map::city_map::PowerStation;
-use facts::{BlockPlan, CityMap, CityNow, PosterCell, PosterState, RunState, Today};
+use facts::{BlockPlan, CityMap, CityNow, RunState, Today};
 use paint::{DrawList, Drawn, FakeShades, Layer, PictureNow, Shape};
 use ports::{FrontOrder, Fronts, HungNow, Pasting, SolidShape, SolidThings};
 use rows::wall_fall::Wall;
@@ -342,28 +342,16 @@ fn only_the_fronts_on_one_line_tell_where_they_are_gone_into() {
 #[test]
 fn a_whole_sheet_keeps_the_middle_of_its_tile_free_and_a_torn_one_does_not() {
     let map = a_street();
-    let mut houses = houses_on(&map);
+    let houses = houses_on(&map);
     let wall = houses.walls_to_paste_on().remove(0);
     let (first, second) = (wall.places[0], wall.places[1]);
-    assert!(houses.sheet_ground().is_empty());
-    let sheet = |tear| PosterCell {
-        kind: 0,
-        tear,
-        under: PosterState::NONE,
-        under_tear: 0,
-        side: 1,
-    };
-    houses.hang(
-        wall.house,
-        HungNow {
-            posters: vec![
-                (first.column, sheet(PosterState::INTACT)),
-                (second.column, sheet(PosterState::INTACT + 1)),
-            ],
-            ..HungNow::default()
-        },
-    );
-    let ground = houses.sheet_ground();
+    let mut run = RunState::new();
+    assert!(houses.sheet_ground(run.posters()).is_empty());
+    let posters = run.posters_mut();
+    posters.paste(first.tile, 0, false, 1);
+    posters.paste(second.tile, 0, false, 1);
+    assert!(posters.tear(second.tile, 1));
+    let ground = houses.sheet_ground(run.posters());
     let tile = map.grid().rect_of(CellRect {
         position: first.tile,
         size: Cell::new(1, 1),

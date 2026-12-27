@@ -10,6 +10,9 @@ use ports::AroundHer;
 use rows::EventDef;
 use std::rc::Rc;
 
+#[cfg(test)]
+mod tests;
+
 const TILE: f64 = tuning::TILE_SIZE as f64;
 /// What a run across her path may be short of the whole width and still count as whole.
 const HAIR: f64 = 0.01;

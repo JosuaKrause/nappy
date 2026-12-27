@@ -224,3 +224,20 @@ impl Street {
             .collect()
     }
 }
+
+/// The street of fakes with its map open sidewalk all round her, for a way that leaves the street: she is at tile
+/// (10, 30) of 80 by 60.
+pub(super) fn open_ground() -> Street {
+    let mut street = Street::new();
+    let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    let row = ".".repeat(80);
+    let rows = vec![row.as_str(); 60];
+    let map = CityDraft::drawn(&lattice, &rows).expect("letters it knows");
+    street.ground = FakeCity::new(map.finish());
+    street.her.place = at(Cell::new(10, 30));
+    street.view.picture = Rect::at(
+        street.her.place - Vec2::new(300.0, 200.0),
+        Vec2::new(600.0, 400.0),
+    );
+    street
+}

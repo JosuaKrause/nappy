@@ -157,3 +157,182 @@ fn a_figure_that_ends_the_day_harms_nobody_and_its_ground_is_given_back_with_the
 fn is_taken(street: &Street) -> bool {
     !street.ground.obstructed_tiles().is_empty()
 }
+
+/// The opening shot runs behind the title, where she is not in the city.
+#[test]
+fn the_shot_goes_on_with_nobody_in_the_city() {
+    let (mut street, way) = a_shot_from(1200.0);
+    let sight = sight(&street);
+    street.lay("dog_walker", Vec2::new(1200.0 + sight + 160.0, 48.0));
+    begin(&mut street, &way);
+    street.she_is_here = false;
+    street.camera.as_mut().expect("it runs").now = 0.11;
+    street.step(0.1);
+    assert_eq!(figures(&street).len(), 1);
+}
+
+/// A figure stands on its ground as any other, and no car is left standing in it.
+#[test]
+fn a_figure_of_the_shot_has_the_cars_on_its_ground_taken_off() {
+    let (mut street, way) = a_shot(1200.0, dressed::a_body_that_stands);
+    street.lay("market_stall", Vec2::new(1300.0, 48.0));
+    begin(&mut street, &way);
+    assert!(!street.ground.cars_leave.is_empty());
+}
+
+fn a_unit(x: f64, y: f64, plan: EventPlan) -> FakeUnit {
+    FakeUnit {
+        ground: Rect::at(Vec2::new(x - 1.0, y - 1.0), Vec2::new(2.0, 2.0)),
+        work: 3,
+        done: 0,
+        plans: vec![(LocationId(0), plan)],
+        is_drawn: false,
+    }
+}
+
+fn a_walker(street: &Street, x: f64) -> EventPlan {
+    EventPlan::as_it_stands(&street.row("dog_walker"), Vec2::new(x, 48.0), EAST)
+}
+
+/// The way's units are those within sight of it, looked for every so often along it, and only those.
+#[test]
+fn only_the_units_in_sight_of_the_way_are_worked_on() {
+    let (mut street, way) = a_shot_from(1200.0);
+    let sight = tuning::OUT_OF_SIGHT;
+    // Halfway between two looks along the way, a sight and a bit off it: found all the same.
+    let near = a_walker(&street, 2300.0);
+    let off = a_walker(&street, 2300.0);
+    street.draw.units = vec![
+        a_unit(1300.0, 48.0 + sight + 150.0, near),
+        a_unit(1300.0, 48.0 + sight + 260.0, off),
+    ];
+    begin(&mut street, &way);
+    street.step(0.0);
+    assert_eq!(
+        [street.draw.units[0].done, street.draw.units[1].done],
+        [3, 0]
+    );
+}
+
+/// A step's time for the work ahead is spent in the units' order: what is not reached waits.
+#[test]
+fn the_units_are_worked_on_in_their_order_as_far_as_a_steps_time_goes() {
+    let (mut street, way) = a_shot_from(100.0);
+    let plan = a_walker(&street, 2300.0);
+    street.draw.units = vec![
+        a_unit(2000.0, 48.0, plan.clone()),
+        a_unit(2200.0, 48.0, plan),
+    ];
+    begin(&mut street, &way);
+    street.a_look_takes = 1_000_000;
+    street.step(0.0);
+    let done: Vec<i64> = street
+        .draw
+        .units
+        .iter()
+        .map(|unit| unit.done.into())
+        .collect();
+    assert_eq!(done, [0, 0]);
+    street.a_look_takes = 0;
+    street.step(0.0);
+    assert_eq!(street.draw.units[0].done, 3);
+}
+
+#[test]
+fn a_plan_with_no_place_yet_is_not_shown() {
+    let (mut street, way) = a_shot_from(1200.0);
+    let row = street.row("dog_walker");
+    let nowhere = EventPlan::as_it_stands(&row, Vec2::INF, EAST);
+    street.sender.will_send = Vec::new();
+    let id = street.plans.add(nowhere.clone());
+    let mut in_a_unit = a_unit(1220.0, 48.0, nowhere);
+    in_a_unit.ground = Rect::at(Vec2::new(1220.0, 32.0), Vec2::new(64.0, 32.0));
+    street.draw.units = vec![in_a_unit];
+    begin(&mut street, &way);
+    street.step(0.0);
+    assert!(figures(&street).is_empty(), "{id:?}");
+}
+
+/// A shot begun anew, or one after another, shows nothing of the one before.
+#[test]
+fn a_shot_that_is_over_leaves_nothing_for_the_next() {
+    let (mut street, way) = a_shot_from(1200.0);
+    let sight = sight(&street);
+    // One in the first picture, two the front meets in one step, and one far ahead.
+    for x in [1200.0, 1360.0 + sight, 1360.5 + sight, 2390.0] {
+        street.lay("dog_walker", Vec2::new(x, 48.0));
+    }
+    begin(&mut street, &way);
+    begin(&mut street, &way);
+    assert_eq!(figures(&street), [1200.0]);
+    street.camera.as_mut().expect("it runs").now = 0.11;
+    street.step(0.0);
+    street.with(|manager, around| manager.show_no_more(&mut around.on()));
+    street.camera.as_mut().expect("it runs").now = 0.0;
+    begin(&mut street, &way);
+    assert_eq!(figures(&street), [1200.0]);
+    street.step(0.0);
+    assert_eq!(figures(&street), [1200.0], "nothing is left to stand");
+    street.camera.as_mut().expect("it runs").now = 11.0;
+    for _ in 0..3 {
+        street.step(0.0);
+    }
+    let at_the_far_end = figures(&street).iter().filter(|x| **x == 2390.0).count();
+    assert_eq!(at_the_far_end, 1);
+}
+
+fn gone_as_it_is_made(event: &mut ports::FakeLiveEvent) {
+    event.now.phase = ports::EventPhase::Gone;
+}
+
+#[test]
+fn a_figure_that_is_over_goes_and_one_near_the_front_or_the_camera_stays() {
+    let (mut street, way) = a_shot(1200.0, gone_as_it_is_made);
+    street.lay("dog_walker", Vec2::new(1210.0, 48.0));
+    begin(&mut street, &way);
+    assert_eq!(figures(&street).len(), 1);
+    street.step(0.0);
+    assert!(figures(&street).is_empty());
+
+    let (mut street, way) = a_shot_from(1200.0);
+    street.lay("dog_walker", Vec2::new(2000.0, 48.0));
+    begin(&mut street, &way);
+    street.camera.as_mut().expect("it runs").now = 7.0;
+    street.step(0.0);
+    assert_eq!(figures(&street), [2000.0]);
+    // Far behind the camera, but not the front, which runs 150 px ahead of it.
+    let gone_at = tuning::EVENT_STREAM_RADIUS + tuning::EVENT_STREAM_HYSTERESIS;
+    street.camera = Some(CameraAt {
+        from: Vec2::new(2000.0 - gone_at - 100.0, 48.0),
+        pace: 100.0,
+        now: 0.0,
+    });
+    street.step(0.0);
+    assert_eq!(figures(&street), [2000.0]);
+}
+
+fn one_that_speaks(event: &mut ports::FakeLiveEvent) {
+    event.speaks = true;
+}
+
+/// What a figure tells, orders and notes is heard by nobody, and it is told nothing of her.
+#[test]
+fn a_figure_of_the_shot_is_heard_by_nobody() {
+    let (mut street, way) = a_shot(1200.0, one_that_speaks);
+    street.lay("dog_walker", Vec2::new(1210.0, 48.0));
+    begin(&mut street, &way);
+    street.told.clear();
+    street.step(0.1);
+    street.step(0.1);
+    assert!(street.orders.is_empty(), "{:?}", street.orders);
+    assert!(street.told.is_empty(), "{:?}", street.told);
+    assert!(street.trace.take().is_empty());
+
+    let mut live = Street::new(one_that_speaks);
+    live.spawn("dog_walker", Vec2::new(300.0, 48.0));
+    live.told.clear();
+    live.step(0.1);
+    assert!(live.told.contains(&Told::PelicanDrawn) && live.told.contains(&Told::LetOutOfTheHold));
+    assert_eq!(live.orders, [ports::HerOrder::Detain(1.0)]);
+    assert_eq!(live.trace.take().len(), 1);
+}

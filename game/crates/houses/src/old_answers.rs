@@ -296,12 +296,6 @@ impl Beside {
         whole(words[words.len() - 2])
     }
 
-    /// Leaves out a long list that asks something else than the new game is asked here.
-    pub(crate) fn pass_over(&mut self, word: &str) {
-        self.line(word);
-        self.go_past_the_entries();
-    }
-
     /// Only a large set has a list's entries, each set in under its line.
     fn go_past_the_entries(&mut self) {
         let entries = self.lines[self.next..].iter();

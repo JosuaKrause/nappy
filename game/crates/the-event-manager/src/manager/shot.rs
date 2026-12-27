@@ -142,9 +142,8 @@ impl ShotEvents {
             return;
         };
         let clock = around.clock;
-        let mut began = None;
-        let mut spent =
-            || clock.now() - *began.get_or_insert_with(|| clock.now()) >= WORK_AHEAD_BUDGET_USEC;
+        let began = clock.now();
+        let mut spent = || clock.now() - began >= WORK_AHEAD_BUDGET_USEC;
         for unit in &self.units {
             let street = DrawnStreet {
                 city,

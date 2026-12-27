@@ -20,7 +20,7 @@ use paint::{
 use ports::{
     AllThatLands, CITY_STEP, CameraWay, CrowdView, Dressing as _, EndsTheEventsDay,
     ExcitementSources, Fronts as _, GroundForTheBaby, HerKeys, HerOrder, HerOrders, HerPlaced,
-    LiveEvents, Pause, SolidNearHer, SolidThings, SourceId, StepPart, Summary, TakesHerPlace,
+    InView, LiveEvents, Pause, SolidNearHer, SolidThings, SourceId, StepPart, Summary, TakesHerPlace,
     TakesOrders, Told, WorkClock, all_that_lands,
 };
 use rows::RunConfig;
@@ -239,6 +239,10 @@ impl Play {
                 if turned_home && self.end().is_none() {
                     self.with_the_events(Events::owe_the_return);
                 }
+                let turned_home = self.told[told_before..].contains(&Told::ReturnBegan);
+                if turned_home && self.end().is_none() {
+                    self.with_the_events(Events::owe_the_return);
+                }
             }
         }
         if pause == Pause::No && self.end().is_some() {
@@ -322,6 +326,7 @@ impl Play {
                 self.stand_the_heaps_anew();
             }
             StepPart::Blackout => self.with_the_events(Events::darken),
+            StepPart::Posters => self.step_the_posters(delta),
             StepPart::CarsMakeWay => {
                 let tiles = self.events.take_the_ground_cars_leave();
                 let streets = Streets {
@@ -356,10 +361,23 @@ impl Play {
             | StepPart::BuildingClock
             | StepPart::Contact
             | StepPart::TaskDone
-            | StepPart::Posters
             | StepPart::Hints
             | StepPart::ToldIsRead
             | StepPart::Observers => {}
+        }
+    }
+
+    /// The crews and the sheets she tears.
+    fn step_the_posters(&mut self, delta: f64) {
+        let her = self.day.her.now();
+        let view = self.day.her.camera().view(None);
+        let seen = (&view as &dyn InView, self.events.living() as &dyn LiveEvents);
+        let says = (&mut self.told, &mut self.trace);
+        let brings_somebody = self
+            .city
+            .step_the_posters(delta, her, seen, &mut self.run, says);
+        if brings_somebody {
+            self.with_the_events(Events::send_a_pursuer);
         }
     }
 
@@ -486,8 +504,8 @@ impl Play {
             seconds: self.seconds,
             light: light_of_the_day(left, self.run.current_act()),
             daylight: left,
-            lamps: street_lamps_strength(left, true),
-            is_powered: true,
+            lamps: street_lamps_strength(left, city.has_power()),
+            is_powered: city.has_power(),
         });
         list.show_carets(day.flow.loss_marks().is_none());
         list.count_as(DrawKind::Scenery);
@@ -647,7 +665,8 @@ impl Play {
     }
 }
 
-/// A run at its beginning, or on the day the address asks for: who walks is known before there is a city.
+/// A run at its beginning, or on the day the address asks for, in the mode, with the nerves and with the tasks done that it
+/// asks for: who walks is known before there is a city.
 pub fn run_of(seed: i64, config: &RunConfig) -> RunState {
     let mut run = RunState::new();
     run.start_run(seed);
@@ -658,6 +677,17 @@ pub fn run_of(seed: i64, config: &RunConfig) -> RunState {
     }
     if config.day_override() > 0 {
         run.header_mut().set_day(config.day_override());
+    }
+    if config.asks_for_hard_mode() {
+        run.choose_mode(true, &mut RunTrace::new());
+    }
+    if config.nerves_override() > 0 {
+        run.header_mut().set_nerves(config.nerves_override());
+    }
+    // Before the first dawn, which photographs them, so that a day begun again has as many.
+    if config.tasks_override() >= 0 {
+        let tasks = config.tasks_override();
+        run.resistance_mut().set_progress(tasks);
     }
     run
 }

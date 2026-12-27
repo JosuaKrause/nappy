@@ -41,6 +41,8 @@ pub struct Living {
     words: Vec<(EventId, EventWord)>,
     /// The list as a walk over it began, for what changes the list as it goes; kept for its room.
     walked: Vec<EventId>,
+    /// Those a scene's recipe took into its hand: they step only as it walks them on.
+    held_by_hand: Vec<EventId>,
     pub(super) streamed: OrderedMap<PlanId, Streamed>,
     /// Whose plan a live event is of. A plan may have let go of one that stays.
     pub(super) plan_of: OrderedMap<EventId, PlanId>,
@@ -69,6 +71,7 @@ impl Living {
             huts_to_leave: Vec::new(),
             words: Vec::new(),
             walked: Vec::new(),
+            held_by_hand: Vec::new(),
             streamed: OrderedMap::new(),
             plan_of: OrderedMap::new(),
             reach: Reach::default(),
@@ -168,6 +171,7 @@ impl Living {
         }
         self.chases.erase(&id);
         self.plan_of.erase(&id);
+        self.held_by_hand.retain(|held| *held != id);
     }
 
     pub(super) fn give_back_the_huts(&mut self, huts: &mut dyn HutLines) {
@@ -227,6 +231,9 @@ impl Living {
     ) {
         let walked = self.begin_a_walk();
         for &id in &walked {
+            if self.held_by_hand.contains(&id) {
+                continue;
+            }
             let mut words = std::mem::take(&mut self.words);
             self.lend(id, |event, chase, others| {
                 event.step(
@@ -453,6 +460,10 @@ impl Living {
             return;
         };
         match &word {
+            EventWord::HoldByHand => {
+                self.held_by_hand.push(id);
+                event.hear(&word, her, on);
+            }
             EventWord::MoveTo(to) => {
                 let row = Rc::clone(&event.now().row);
                 on.ground.release(BodyOwner::Live(id));
