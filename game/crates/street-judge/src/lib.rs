@@ -19,5 +19,8 @@ mod rules;
 mod walk_ground;
 mod window;
 
+#[cfg(test)]
+mod tests;
+
 pub use maker::StreetRules;
 pub use plan_builder::PlanBuilder;
