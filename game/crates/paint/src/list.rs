@@ -257,6 +257,12 @@ impl DrawList {
         self.drawn.push(drawn);
     }
 
+    /// Adds what was written once and kept, in its order: a front is laid when something of it changes and is on every
+    /// picture that shows it.
+    pub fn add_all(&mut self, kept: &[Drawn]) {
+        self.drawn.extend_from_slice(kept);
+    }
+
     /// Adds a picture that stands on the ground: its lower edge's middle at `feet`, in its own size and colors.
     pub fn stand(&mut self, picture: PictureId, feet: Vec2, pictures: &dyn Pictures) {
         self.add(Drawn::standing(picture, feet, None, false, pictures));

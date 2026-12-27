@@ -94,6 +94,7 @@ ENTRY_POINTS = (
     "game_contracts.py",
     "compare-placement-rows.py",
     "compare-bakes.py",
+    "page-files.py",
     "dead_code.py",
     "machine-quiet.py",
     "lib_machine_setup.py",

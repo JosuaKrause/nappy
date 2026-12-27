@@ -346,6 +346,54 @@ jobs:
           path: build/web
           if-no-files-found: error
 
+  # The page of the new game in Rust, for rc/next/: beside the game and never in its way. **Nothing waits for its
+  # success**: `assemble` runs whatever it came to and leaves the page out where there is none, so a fault here holds
+  # neither the root nor /rc/ back; its `timeout-minutes` bounds how long they wait for it. It needs no Godot. The
+  # sheets it packed once are kept by their own checksums, since packing all of them takes minutes.
+  build-new-game:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/evidence/
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+
+      - name: Cache Rust and the crates from outside
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/nappy-rust
+          key: nappy-rust-page-linux-x86_64-${{ hashFiles('tools/game.sh', 'game/rust-toolchain.sha256', 'game/page-tools.sha256', 'game/Cargo.lock', 'tools/bake-without-godot/Cargo.lock') }}
+
+      - name: Keep the packed sheets
+        uses: actions/cache@v6
+        with:
+          path: build/page-sheets
+          key: page-sheets-${{ hashFiles('tools/page-files.py', 'tools/bake-without-godot/src/**', 'assets/atlases/membership.json', 'art/**') }}
+          restore-keys: page-sheets-
+
+      - name: Build the page of the new game
+        env:
+          NAPPY_BUILD: ${{ needs.plan.outputs.main }}
+        run: ./tools/game.sh page
+
+      - name: Keep the page for the site
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-new-game
+          path: game/target/page/game
+          if-no-files-found: error
+
   # One Pages artifact: the root's release at the root, the build of main under rc/ or a page
   # there that forwards to the root (tools/assemble-site.py, whose dry run
   # tools/test_assemble_site.py is). It runs whenever the release built. When main's build did not
@@ -361,7 +409,7 @@ jobs:
   # copied at all because art/ carries a .gdignore: the export never sees it, so the card is not in
   # the .pck and could not be served out of one anyway.
   assemble:
-    needs: [plan, build-release, build-main]
+    needs: [plan, build-release, build-main, build-new-game]
     if: ${{ !cancelled() && needs.build-release.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -392,6 +440,14 @@ jobs:
           name: site-main
           path: build/main
 
+      - name: Fetch the page of the new game
+        if: needs.build-new-game.result == 'success'
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: site-new-game
+          path: build/new-game
+
       - name: Lay out the site
         shell: bash
         env:
@@ -400,7 +456,7 @@ jobs:
         run: |
           set -euo pipefail
           args=(--release build/release --main build/main --main-build "$MAIN_BUILD"
-            --trial trials/rust-and-typescript/built --social-card art/social-card.png --out build/site)
+            --trial trials/rust-and-typescript/built --new-game build/new-game --social-card art/social-card.png --out build/site)
           if [[ "$ROOT_MOVED" == true ]]; then
             args+=(--root-moved)
           fi

@@ -305,6 +305,17 @@ impl Segment {
     pub fn other_end(&self, junction: Cell) -> Cell {
         if junction == self.a { self.b } else { self.a }
     }
+
+    /// The corner of `junction`'s box where one of the street's sidewalks meets it: 0 west or 1 east, 0 north or 1 south.
+    /// `side` is the sidewalk's place in `StreetLattice::sidewalk_bands()`, 0 for the upper or the left one.
+    pub fn corner_at(&self, side: i64, junction: Cell) -> Cell {
+        let other = self.other_end(junction);
+        if self.horizontal {
+            Cell::new(i32::from(other.x >= junction.x), side as i32)
+        } else {
+            Cell::new(side as i32, i32::from(other.y >= junction.y))
+        }
+    }
 }
 
 /// One more unit of flow from `source` to `sink`, or false when there is no way through left. A breadth-first search

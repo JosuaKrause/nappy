@@ -1,0 +1,218 @@
+use super::*;
+
+const HER: SheetId = SheetId(0);
+const HOUSE: SheetId = SheetId(1);
+
+fn sheets() -> Sheets {
+    let file = |address: &str| SheetFile {
+        address: address.to_owned(),
+    };
+    Sheets::new(vec![file("her.png"), file("house.png")])
+}
+
+fn fetch(sheet: SheetId, address: &str) -> SheetOrder {
+    SheetOrder::Fetch(sheet, address.to_owned())
+}
+
+#[test]
+fn a_sheet_is_fetched_once_when_it_is_first_named() {
+    let mut sheets = sheets();
+    sheets.name(&[HER], 0.0);
+    sheets.name(&[HER], 16.0);
+    assert_eq!(sheets.take_orders(), [fetch(HER, "her.png")]);
+    assert!(!sheets.is_here(HER));
+    assert_eq!(sheets.now().coming, 1);
+    sheets.came(HER, 100, 50);
+    sheets.name(&[HER], 32.0);
+    assert!(sheets.is_here(HER) && sheets.take_orders().is_empty());
+    assert_eq!((sheets.now().held, sheets.now().bytes), (1, 100 * 50 * 4));
+}
+
+#[test]
+fn a_sheet_nobody_draws_from_goes_after_a_while_and_comes_again() {
+    let mut sheets = sheets();
+    sheets.name(&[HER], 0.0);
+    sheets.came(HER, 10, 10);
+    sheets.take_orders();
+    sheets.tidy(STAYS_MS);
+    assert!(sheets.is_here(HER));
+    sheets.tidy(STAYS_MS + 1.0);
+    assert_eq!(sheets.take_orders(), [SheetOrder::LetGo(HER)]);
+    assert_eq!((sheets.now().bytes, sheets.now().most_bytes), (0, 400));
+    sheets.name(&[HER], STAYS_MS + 2.0);
+    assert_eq!(sheets.take_orders(), [fetch(HER, "her.png")]);
+}
+
+#[test]
+fn what_the_day_needs_stays_until_another_day() {
+    let mut sheets = sheets();
+    sheets.need(&[HER, HOUSE], 0.0);
+    assert_eq!(sheets.ready(), (0, 2));
+    sheets.came(HER, 10, 10);
+    assert_eq!(sheets.ready(), (1, 2));
+    sheets.came(HOUSE, 10, 10);
+    sheets.take_orders();
+    sheets.tidy(STAYS_MS * 10.0);
+    assert!(sheets.take_orders().is_empty());
+    sheets.need(&[HOUSE], STAYS_MS * 10.0);
+    sheets.tidy(STAYS_MS * 10.0);
+    assert_eq!(sheets.take_orders(), [SheetOrder::LetGo(HER)]);
+}
+
+#[test]
+fn one_that_does_not_come_is_asked_for_twice_and_then_after_a_while() {
+    let mut sheets = sheets();
+    sheets.name(&[HER], 0.0);
+    sheets.take_orders();
+    sheets.did_not_come(HER, "no net", 100.0);
+    assert_eq!(sheets.take_orders(), [fetch(HER, "her.png")]);
+    assert!(
+        sheets.take_problems().is_empty(),
+        "one slip is not worth a line"
+    );
+    sheets.did_not_come(HER, "no net", 200.0);
+    sheets.name(&[HER], 200.0 + AGAIN_AFTER_MS - 1.0);
+    assert!(sheets.take_orders().is_empty());
+    assert_eq!(sheets.take_problems(), ["her.png did not load: no net"]);
+    sheets.name(&[HER], 200.0 + AGAIN_AFTER_MS);
+    assert_eq!(sheets.take_orders(), [fetch(HER, "her.png")]);
+}
+
+/// She may be far from what is drawn from it, and nobody names it there.
+#[test]
+fn what_the_day_needs_is_asked_for_again_though_nobody_draws_from_it() {
+    let mut sheets = sheets();
+    sheets.need(&[HER, HOUSE], 0.0);
+    sheets.came(HOUSE, 10, 10);
+    let mut now = 0.0;
+    let mut waits = Vec::new();
+    for _ in 0..6 {
+        sheets.did_not_come(HER, "no net", now);
+        sheets.take_orders();
+        assert!(sheets.did_not_come(HER, "no net", now));
+        let from = now;
+        while sheets.take_orders().is_empty() {
+            now += 500.0;
+            sheets.tidy(now);
+        }
+        waits.push(now - from);
+    }
+    assert_eq!(
+        waits,
+        [5_000.0, 10_000.0, 20_000.0, 40_000.0, 40_000.0, 40_000.0]
+    );
+    sheets.came(HER, 10, 10);
+    sheets.tidy(now + STAYS_MS);
+    assert!(sheets.take_orders().is_empty() && sheets.missing() == 0);
+}
+
+/// One that was here and went is as one that never failed.
+#[test]
+fn a_sheet_that_came_starts_its_waits_anew() {
+    let mut sheets = sheets();
+    for from in [0.0, 100_000.0] {
+        sheets.name(&[HER], from);
+        assert!(!sheets.did_not_come(HER, "no net", from), "one slip");
+        assert!(sheets.did_not_come(HER, "no net", from));
+        sheets.take_orders();
+        sheets.name(&[HER], from + AGAIN_AFTER_MS);
+        assert_eq!(sheets.take_orders(), [fetch(HER, "her.png")]);
+        sheets.came(HER, 10, 10);
+        sheets.tidy(from + 60_000.0);
+        sheets.take_orders();
+    }
+}
+
+#[test]
+fn a_lost_surface_asks_for_what_was_there_and_nothing_else() {
+    let mut sheets = sheets();
+    sheets.name(&[HER], 0.0);
+    sheets.came(HER, 10, 10);
+    sheets.take_orders();
+    sheets.all_are_lost();
+    assert_eq!(sheets.take_orders(), [fetch(HER, "her.png")]);
+    assert!(!sheets.is_here(HER));
+}
+
+#[test]
+fn a_number_no_file_answers_to_stops_nothing() {
+    let mut sheets = sheets();
+    let nobody = SheetId(9);
+    sheets.name(&[nobody], 0.0);
+    sheets.came(nobody, 10, 10);
+    sheets.did_not_come(nobody, "no net", 0.0);
+    assert!(sheets.take_orders().is_empty() && !sheets.is_here(nobody));
+}
+
+#[test]
+fn what_is_held_from_the_start_is_fetched_by_itself_waited_for_and_never_let_go() {
+    let mut sheets = sheets().holding(Some(HOUSE));
+    sheets.tidy(0.0);
+    assert_eq!(sheets.take_orders(), [fetch(HOUSE, "house.png")]);
+    sheets.need(&[HER], 0.0);
+    assert_eq!(sheets.ready(), (0, 2));
+    sheets.did_not_come(HOUSE, "no net", 1.0);
+    sheets.did_not_come(HOUSE, "no net", 2.0);
+    sheets.take_orders();
+    sheets.tidy(2.0 + AGAIN_AFTER_MS);
+    assert_eq!(sheets.take_orders(), [fetch(HOUSE, "house.png")]);
+    sheets.came(HOUSE, 8, 8);
+    assert_eq!(sheets.ready(), (1, 2));
+    sheets.tidy(STAYS_MS * 10.0);
+    assert!(sheets.take_orders().is_empty() && sheets.is_here(HOUSE));
+}
+
+/// The start waits for no sheet that failed twice, and the page says so until it is there, however often it is asked for.
+#[test]
+fn a_sheet_the_day_needs_is_missing_from_its_second_failure_until_it_comes() {
+    let mut sheets = sheets();
+    sheets.need(&[HER], 0.0);
+    sheets.name(&[HOUSE], 0.0);
+    sheets.did_not_come(HER, "no net", 1.0);
+    assert_eq!(sheets.missing(), 0);
+    sheets.did_not_come(HER, "no net", 2.0);
+    sheets.did_not_come(HOUSE, "no net", 2.0);
+    sheets.did_not_come(HOUSE, "no net", 2.0);
+    assert_eq!(sheets.missing(), 1);
+    sheets.name(&[HER], 2.0 + AGAIN_AFTER_MS);
+    assert_eq!(sheets.missing(), 1);
+    sheets.came(HER, 8, 8);
+    assert_eq!(sheets.missing(), 0);
+}
+
+#[test]
+fn a_sheet_drawn_from_in_every_picture_is_never_let_go() {
+    let mut sheets = sheets();
+    sheets.name(&[HER], 0.0);
+    sheets.came(HER, 10, 10);
+    sheets.take_orders();
+    let mut now = 0.0;
+    while now <= STAYS_MS * 3.0 {
+        sheets.name(&[HER], now);
+        sheets.tidy(now);
+        now += 1000.0;
+    }
+    assert!(sheets.take_orders().is_empty() && sheets.is_here(HER));
+}
+
+/// She turns a corner and comes back: a sheet fetched twice in that time costs more than one held.
+#[test]
+fn a_sheet_left_for_ten_seconds_is_still_there() {
+    let mut sheets = sheets();
+    sheets.name(&[HER], 0.0);
+    sheets.came(HER, 10, 10);
+    sheets.take_orders();
+    sheets.tidy(10_000.0);
+    sheets.name(&[HER], 10_000.0);
+    assert!(sheets.take_orders().is_empty() && sheets.is_here(HER));
+}
+
+/// Those nobody asked for are among them: the start of the page says what it left for later.
+#[test]
+fn what_is_still_to_come_is_all_that_is_not_here() {
+    let mut sheets = sheets();
+    sheets.name(&[HER], 0.0);
+    assert_eq!(sheets.still_to_come(), ["her.png", "house.png"]);
+    sheets.came(HER, 10, 10);
+    assert_eq!(sheets.still_to_come(), ["house.png"]);
+}

@@ -591,11 +591,26 @@ dependencies = [
 name = "the-game"
 version = "0.1.0"
 dependencies = [
+ "atlas-and-ground",
  "base",
+ "city-dressing",
+ "city-making",
+ "closures-and-regions",
+ "controls",
  "facts",
+ "figures",
+ "her",
+ "houses",
  "paint",
+ "painter",
  "ports",
+ "routes",
  "rows",
+ "shadows",
+ "shell",
+ "slide",
+ "street-things",
+ "water-and-edge",
 ]
 
 [[package]]

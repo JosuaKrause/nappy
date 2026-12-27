@@ -337,6 +337,19 @@ impl CityMap {
             .expect("the generator puts the home where its doorstep is on a street")
     }
 
+    /// The side of `home`, the doorstep's street, her front door is on, as a place in `StreetLattice::sidewalk_bands()`: 0 for the
+    /// upper or the left sidewalk.
+    pub fn side_of_the_door(&self, home: &Segment) -> i64 {
+        let door = self.home_tile_rect().center();
+        let street = home.tile_rect().center();
+        let is_on_the_first = if home.is_horizontal() {
+            door.y < street.y
+        } else {
+            door.x < street.x
+        };
+        i64::from(!is_on_the_first)
+    }
+
     /// Whether `segment` lies in a precinct. The old game's `TutorialRoute.is_a_precinct()`.
     pub fn is_a_precinct(&self, segment: &Segment) -> bool {
         let middle = segment.tile_rect().center();

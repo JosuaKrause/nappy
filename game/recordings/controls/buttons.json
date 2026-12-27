@@ -1,0 +1,6 @@
+[
+{"name":"joystick on the left, walking up and to the right","mode":0,"side":0,"fingers":[[0,[270,440]]]},
+{"name":"joystick on the left, running","mode":0,"side":0,"fingers":[[0,[280,480]],[1,[1040,480]]]},
+{"name":"joystick on the right, standing","mode":0,"side":1,"fingers":[]},
+{"name":"tap, the pause held","mode":1,"side":0,"fingers":[[0,[1218,62]]]}
+]

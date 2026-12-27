@@ -132,6 +132,10 @@ pub struct CardCall {
 /// picture and keeps its room.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct CardWork {
+    /// The part of the canvas the game is shown on: how far from the left, how far from the upper edge, how wide and how
+    /// high, in px. **Every call on [`CardTarget::Glass`] is cut to it**, so that what reaches past the picture's edge
+    /// does not run into the black beside it. A picture that names none shows nothing.
+    pub area: [i32; 4],
     pub quads: Vec<u8>,
     pub numbers: Vec<[f32; 4]>,
     pub calls: Vec<CardCall>,
