@@ -174,15 +174,19 @@ fn tiles_round(world: &dyn WorldMap, at: Vec2, within: f64, tiles: &mut Vec<Cell
     }
 }
 
-/// The way a chaser takes to her, swept once from where she stands and read by all who chase her. It changes as it is
-/// asked, since a sweep is laid only when somebody asks and is kept for the next. A chaser keeps nothing of it.
-/// Replaces `src/world/chase_way.gd`.
+/// **One chaser's way round to her**: a sweep out from where she stood, over the ground that chaser can walk. It
+/// changes as it is asked, since a sweep is laid only when somebody asks and is kept for the next. **Each chaser that has
+/// one has its own**, since when a sweep is begun hangs on how far that chaser is and when it is taken up on whether it
+/// has come to it: the root keeps one for each, lends an event its own, and drops it with him. A new one is what the old
+/// `Navigator.way_to()` made; whether a chaser has one at all is the chaser's to remember. Replaces
+/// `src/world/chase_way.gd`.
 pub trait ChaseWays {
-    /// Whether the sweep is new enough for her at `her` and somebody at `from`; lays it again where not.
+    /// Whether the sweep is new enough for her at `her` and the chaser at `from`; lays it again where not, and runs a
+    /// slice of the one under way.
     fn keep_fresh(&mut self, world: &dyn WorldMap, mover: Mover, her: Vec2, from: Vec2);
     /// How many tiles the way is, `None` where no way is known.
     fn tiles_from(&self, world: &dyn WorldMap, mover: Mover, from: Vec2) -> Option<u32>;
-    /// How many it would be with nothing in between.
+    /// How many it would be with nothing in between, and 0 before the first sweep.
     fn tiles_straight_from(&self, from: Vec2) -> u32;
     /// Whether anything is known of the way from `from`: a sweep has come as far as it, or has run out without.
     /// Where this is true and [`ChaseWays::tiles_from`] is `None`, there is no way; where it is false, none is known

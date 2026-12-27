@@ -511,6 +511,7 @@ pub struct AroundAnEvent<'a> {
     pub to_others: &'a mut Vec<(EventId, EventWord)>,
     pub view: &'a dyn InView,
     pub ways: &'a dyn WayFinder,
+    /// This event's own way round to her, which the root keeps for it.
     pub chase: &'a mut dyn ChaseWays,
     pub may_go_on: &'a dyn MayGoOn,
     pub legs: &'a dyn LaysLegs,
