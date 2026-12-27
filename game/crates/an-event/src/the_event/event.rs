@@ -12,10 +12,10 @@ use super::turn::{Changing, Slot, Turn};
 use base::{OrderedMap, Rect, Vec2, tuning};
 use facts::{BodyStance, EventId, EventSave, GateId, MoveProposal, WorldMap};
 use ports::{
-    Ability, AbilityAsk, AbilityKind, AroundAnEvent, Begin, Caret, ChargeEnd, EventCore, EventNow,
-    EventPhase, EventReach, EventSeen, EventState, EventWord, Gives, GroundAndPlans, GuardNow,
-    HerNow, Landed, LiveEvent, MakesEvents, Spawn, Told, VehicleNow, WarningClock, WayFinder,
-    expected_impact, mover_for, sees_along,
+    Ability, AbilityAsk, AbilityKind, AroundAnEvent, Begin, Caret, ChargeEnd, CrowdAtHand,
+    EventCore, EventNow, EventPhase, EventReach, EventSeen, EventState, EventWord, Gives,
+    GroundAndPlans, GuardNow, HerNow, Landed, LiveEvent, MakesEvents, Spawn, Told, VehicleNow,
+    WarningClock, WayFinder, expected_impact, mover_for, sees_along,
 };
 use rows::route_spec::Kind;
 use rows::{EventDef, PictureSizes, barrier_kit};
@@ -588,6 +588,112 @@ fn across_its_alley(world: &dyn WorldMap, at: Vec2) -> [Vec2; 2] {
     }
 }
 
+impl Event {
+    /// Does what a word says, lent the crowd where the one who says it lends it.
+    fn do_as_told(
+        &mut self,
+        word: &EventWord,
+        her: Option<&HerNow>,
+        crowd: Option<&CrowdAtHand<'_>>,
+        on: &mut GroundAndPlans<'_>,
+    ) {
+        let mut event = self.changing(her);
+        match word {
+            EventWord::Retire => event.be_done(true, on),
+            EventWord::TakeAway => event.core_mut().go_to(EventPhase::Gone),
+            EventWord::Silence => event.core_mut().is_silenced = true,
+            EventWord::GoOnBy(rule) => {
+                event.begin(Begin::GoingOnBy(*rule), on);
+            }
+            EventWord::HoldStill(seconds) => {
+                if *seconds > 0.0 && event.core().row.holds_still() {
+                    event.core_mut().notice_length = Some(event.core().notice_time() + seconds);
+                }
+            }
+            EventWord::LetOut(man) => {
+                event.begin(Begin::LettingOut(*man), on);
+            }
+            EventWord::GotOutOf { vehicle, at } => {
+                let is_on_foot = event.core().row.pursues();
+                if is_on_foot && event.core().place != *at {
+                    event.core_mut().heading = at.direction_to(event.core().place);
+                }
+                event.begin(Begin::ComingOutOf(*vehicle), on);
+                if let Some(crowd) = crowd {
+                    event.each(on, |ability, core, on| {
+                        ability.look_as_put_down(core, crowd, on)
+                    });
+                }
+                if is_on_foot {
+                    // His first picture is of him looking so, with no turn before it.
+                    let heading = event.core().heading;
+                    event.core_mut().figure.face(heading);
+                }
+            }
+            EventWord::LetsOutAs(row) => event.core_mut().man = Some(Rc::clone(row)),
+            EventWord::NoticeHer {
+                her: at,
+                notice,
+                stand,
+            } => self.notice_her_at(*at, *notice, *stand, her, on),
+            EventWord::LeaveForACompletedTask => {
+                if event.core().phase < EventPhase::Parked {
+                    event.be_done(false, on);
+                    if event.core().is_leaving() {
+                        event.begin(Begin::LeavingACompletedTask, on);
+                    }
+                }
+            }
+            EventWord::LeaveAlong {
+                way,
+                speed,
+                keep_off,
+            } => event.leave_along(way.clone(), *speed, *keep_off, on),
+            EventWord::GoInAt(door) => {
+                event.begin(Begin::GoingIn(*door), on);
+            }
+            EventWord::MoveTo(at) => {
+                let world: &dyn WorldMap = &*on.ground;
+                let stance = BodyStance::of(world, &event.core().row, *at, event.core().heading);
+                event.core_mut().land_at(world, stance);
+                event.appear_where_it_stands();
+            }
+            EventWord::StartTheChat => {
+                event.begin(Begin::TheChat, on);
+            }
+            EventWord::GiveUpTheChase => {
+                if event.core().phase < EventPhase::Leaving {
+                    event.give_up(on);
+                }
+            }
+            EventWord::RaiseTheGuardsHand(is_up) => event.core_mut().warns_with_his_hand = *is_up,
+            EventWord::LetAGuardOut => {
+                event.core_mut().door_opened_at = event.core().clock;
+            }
+            // The manager steps no event it holds by hand, so there is nothing to keep here.
+            EventWord::HoldByHand => {}
+            EventWord::WalkOnByHand(seconds) => {
+                let px = event.leaves_at() * seconds;
+                let way = event.core().heading * px;
+                event.core_mut().place += way;
+                event.core_mut().travelled += px;
+                event.core_mut().last_step = *seconds;
+                event.core_mut().advance_the_stride(px);
+            }
+            EventWord::ForgetHerRun => {
+                event.begin(Begin::ForgettingHerRun, on);
+            }
+        }
+        self.stand_in_the_list(on);
+        self.write();
+        if self.core.seen.caret.is_some() {
+            // What it said of her is worked out anew: silenced, set on her or moved it may say something else, and it goes
+            // with an event that is over, since one that is gone is never stepped again.
+            self.core.seen.caret = self.caret(&*on.ground);
+        }
+    }
+}
+
 impl Gives for Event {
     fn gives_at(&self, world: &dyn WorldMap, at: Vec2, after: f64) -> f64 {
         noise::gives_at(&self.reading(), world, at, after)
@@ -756,95 +862,17 @@ impl LiveEvent for Event {
     }
 
     fn hear(&mut self, word: &EventWord, her: Option<&HerNow>, on: &mut GroundAndPlans<'_>) {
-        let mut event = self.changing(her);
-        match word {
-            EventWord::Retire => event.be_done(true, on),
-            EventWord::TakeAway => event.core_mut().go_to(EventPhase::Gone),
-            EventWord::Silence => event.core_mut().is_silenced = true,
-            EventWord::GoOnBy(rule) => {
-                event.begin(Begin::GoingOnBy(*rule), on);
-            }
-            EventWord::HoldStill(seconds) => {
-                if *seconds > 0.0 && event.core().row.holds_still() {
-                    event.core_mut().notice_length = Some(event.core().notice_time() + seconds);
-                }
-            }
-            EventWord::LetOut(man) => {
-                event.begin(Begin::LettingOut(*man), on);
-            }
-            EventWord::GotOutOf { vehicle, at } => {
-                let is_on_foot = event.core().row.pursues();
-                if is_on_foot && event.core().place != *at {
-                    event.core_mut().heading = at.direction_to(event.core().place);
-                }
-                event.begin(Begin::ComingOutOf(*vehicle), on);
-                if is_on_foot {
-                    // His first picture is of him looking so, with no turn before it.
-                    let heading = event.core().heading;
-                    event.core_mut().figure.face(heading);
-                }
-            }
-            EventWord::LetsOutAs(row) => event.core_mut().man = Some(Rc::clone(row)),
-            EventWord::NoticeHer {
-                her: at,
-                notice,
-                stand,
-            } => self.notice_her_at(*at, *notice, *stand, her, on),
-            EventWord::LeaveForACompletedTask => {
-                if event.core().phase < EventPhase::Parked {
-                    event.be_done(false, on);
-                    if event.core().is_leaving() {
-                        event.begin(Begin::LeavingACompletedTask, on);
-                    }
-                }
-            }
-            EventWord::LeaveAlong {
-                way,
-                speed,
-                keep_off,
-            } => event.leave_along(way.clone(), *speed, *keep_off, on),
-            EventWord::GoInAt(door) => {
-                event.begin(Begin::GoingIn(*door), on);
-            }
-            EventWord::MoveTo(at) => {
-                let world: &dyn WorldMap = &*on.ground;
-                let stance = BodyStance::of(world, &event.core().row, *at, event.core().heading);
-                event.core_mut().land_at(world, stance);
-                event.appear_where_it_stands();
-            }
-            EventWord::StartTheChat => {
-                event.begin(Begin::TheChat, on);
-            }
-            EventWord::GiveUpTheChase => {
-                if event.core().phase < EventPhase::Leaving {
-                    event.give_up(on);
-                }
-            }
-            EventWord::RaiseTheGuardsHand(is_up) => event.core_mut().warns_with_his_hand = *is_up,
-            EventWord::LetAGuardOut => {
-                event.core_mut().door_opened_at = event.core().clock;
-            }
-            // The manager steps no event it holds by hand, so there is nothing to keep here.
-            EventWord::HoldByHand => {}
-            EventWord::WalkOnByHand(seconds) => {
-                let px = event.leaves_at() * seconds;
-                let way = event.core().heading * px;
-                event.core_mut().place += way;
-                event.core_mut().travelled += px;
-                event.core_mut().last_step = *seconds;
-                event.core_mut().advance_the_stride(px);
-            }
-            EventWord::ForgetHerRun => {
-                event.begin(Begin::ForgettingHerRun, on);
-            }
-        }
-        self.stand_in_the_list(on);
-        self.write();
-        if self.core.seen.caret.is_some() {
-            // What it said of her is worked out anew: silenced, set on her or moved it may say something else, and it goes
-            // with an event that is over, since one that is gone is never stepped again.
-            self.core.seen.caret = self.caret(&*on.ground);
-        }
+        self.do_as_told(word, her, None, on);
+    }
+
+    fn hear_in_the_crowd(
+        &mut self,
+        word: &EventWord,
+        her: Option<&HerNow>,
+        crowd: &CrowdAtHand<'_>,
+        on: &mut GroundAndPlans<'_>,
+    ) {
+        self.do_as_told(word, her, Some(crowd), on);
     }
 
     fn be_outranked(&mut self, is_outranked: bool) {

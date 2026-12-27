@@ -14,8 +14,8 @@ use base::floats::minf;
 use base::{Color, Json, Vec2, run_trace, words};
 use facts::EventId;
 use ports::{
-    Ability, AbilityKind, AroundAnEvent, Begin, EventCore, EventNow, EventPhase, EventSeen,
-    EventState, GroundAndPlans, HerNow, Told, WalkerId,
+    Ability, AbilityKind, AroundAnEvent, Begin, CrowdAtHand, EventCore, EventNow, EventPhase,
+    EventSeen, EventState, GroundAndPlans, HerNow, HoldsGround, Told, WalkerId,
 };
 use rows::TakeSpec;
 
@@ -56,23 +56,24 @@ impl Grab {
     fn the_one_he_is_after(
         &self,
         take: &TakeSpec,
-        core: &dyn EventCore,
-        around: &AroundAnEvent<'_>,
+        here: Vec2,
+        crowd: CrowdAtHand<'_>,
+        ground: &dyn HoldsGround,
     ) -> Option<Quarry> {
         // There are walkers on a city's streets alone.
-        let city = around.on.ground.city()?;
-        let (here, reach) = (core.place(), take.grabs_within());
+        let city = ground.city()?;
+        let reach = take.grabs_within();
         let still = self.quarry_at.and_then(|at| {
-            around
+            crowd
                 .passers_by
                 .walker_still_near(city, at, QUARRY_MOVES_WITHIN)
         });
         still
             .filter(|(_, at)| here.distance_to(*at) <= reach)
             .or_else(|| {
-                around
+                crowd
                     .passers_by
-                    .walker_near(city, here, reach, around.view.picture())
+                    .walker_near(city, here, reach, crowd.picture)
             })
     }
 
@@ -81,9 +82,10 @@ impl Grab {
         &mut self,
         take: &TakeSpec,
         core: &mut dyn EventCore,
-        around: &AroundAnEvent<'_>,
+        crowd: CrowdAtHand<'_>,
+        ground: &dyn HoldsGround,
     ) {
-        let quarry = self.the_one_he_is_after(take, core, around);
+        let quarry = self.the_one_he_is_after(take, core.place(), crowd, ground);
         self.quarry_at = quarry.map(|(_, at)| at);
         if let Some(at) = self.quarry_at.filter(|at| *at != core.place()) {
             core.turn_to((at - core.place()).normalized());
@@ -149,11 +151,15 @@ impl Ability for Grab {
         let Some(take) = row.pursuit().and_then(|chase| chase.take()) else {
             return;
         };
+        let crowd = CrowdAtHand {
+            passers_by: &*around.passers_by,
+            picture: around.view.picture(),
+        };
         if core.is_telegraphing() {
-            self.look_at_the_one_he_is_after(take, core, around);
+            self.look_at_the_one_he_is_after(take, core, crowd, &*around.on.ground);
             return;
         }
-        let quarry = self.the_one_he_is_after(take, core, around);
+        let quarry = self.the_one_he_is_after(take, core.place(), crowd, &*around.on.ground);
         if self.stage == Stage::Waiting {
             if quarry.is_none() {
                 self.give_up("no passer-by in reach", core, around);
@@ -178,8 +184,6 @@ impl Ability for Grab {
         core.step_by(by, around);
     }
 
-    /// He looks at the one he is after from his first turn on. **Here he cannot choose them**, since the word that puts him
-    /// down is lent no crowd, so until that turn he looks away from the van as the core turned him.
     fn begin(
         &mut self,
         what: &Begin,
@@ -192,6 +196,19 @@ impl Ability for Grab {
         };
         self.vehicle = Some(*vehicle);
         true
+    }
+
+    /// He looks at the one he is after from the picture he is put down in (inbox #2329 in pebbly-otter).
+    fn look_as_put_down(
+        &mut self,
+        core: &mut dyn EventCore,
+        crowd: &CrowdAtHand<'_>,
+        on: &mut GroundAndPlans<'_>,
+    ) {
+        let row = std::rc::Rc::clone(core.row());
+        if let Some(take) = row.pursuit().and_then(|chase| chase.take()) {
+            self.look_at_the_one_he_is_after(take, core, *crowd, &*on.ground);
+        }
     }
 
     fn shows(&self, now: &mut EventNow, seen: &mut EventSeen) {

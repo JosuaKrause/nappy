@@ -360,6 +360,7 @@ macro_rules! around_her {
             fires: &$r.fires,
             run: &mut $r.run,
             view: &$r.view,
+            passers_by: &*$r.crowd,
             ways: &*$r.ways,
             starts: &*$r.starts,
             ground: &*$r.street,
@@ -804,9 +805,13 @@ fn whose_man_he_is(man: EventId, van: EventId, around: &mut AroundHer<'_>) {
         return;
     };
     let word = EventWord::GotOutOf { vehicle: van, at };
+    let crowd = CrowdAtHand {
+        passers_by: around.passers_by,
+        picture: around.view.picture(),
+    };
     around
         .events
-        .tell(&mut around.on, Some(around.her), man, word);
+        .tell_in_the_crowd(&mut around.on, Some(around.her), &crowd, man, word);
 }
 
 /// `EventPlan.live()` as the resistance asks it: the stall of a plan is taken away where it is in the world.

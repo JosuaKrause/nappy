@@ -14,6 +14,8 @@ mod officer;
 mod pursuit;
 #[cfg(test)]
 mod testing;
+#[cfg(test)]
+mod tests;
 
 use ports::{Ability, AbilityKind};
 use rows::EventDef;

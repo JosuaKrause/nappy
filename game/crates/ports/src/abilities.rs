@@ -116,6 +116,15 @@ pub trait Ability {
         _delta: f64,
     ) {
     }
+    /// The event has just been put down out of a vehicle and is lent the crowd ([`EventWord::GotOutOf`]): the grab
+    /// turns its man to the one he is after, so that his first picture has him looking there.
+    fn look_as_put_down(
+        &mut self,
+        _core: &mut dyn EventCore,
+        _crowd: &crate::CrowdAtHand<'_>,
+        _on: &mut GroundAndPlans<'_>,
+    ) {
+    }
     /// Another ability or a word from outside asks it to begin. False where it cannot. It begins at once and goes on in
     /// its own next turn, so it is lent where she is and what an event is written on, and no ways.
     fn begin(

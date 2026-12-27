@@ -39,6 +39,16 @@ fn with_walkers(at: &[Vec2]) -> Street {
         .collect();
     street
 }
+/// He is told in the crowd, so he looks at whom he is after before he has had a turn.
+#[test]
+fn he_looks_at_the_one_he_is_after_in_the_picture_he_is_put_down_in() {
+    let mut street = with_walkers(&[Vec2::new(-80.0, 0.0)]);
+    let mut event = made(&mut street, &taker());
+    let at = down(-40.0);
+    let vehicle = street.others.stand(EventNow::standing(&taker(), at));
+    street.tell_in_the_crowd(&mut event, &EventWord::GotOutOf { vehicle, at });
+    assert_eq!(event.now().facing, Vec2::new(-1.0, 0.0));
+}
 /// Out of the van whose row is called `a_row`.
 fn out_of_a_van(street: &mut Street) -> Event {
     let mut event = made(street, &taker());

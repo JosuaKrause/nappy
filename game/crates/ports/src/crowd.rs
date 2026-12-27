@@ -10,6 +10,16 @@ use base::floats::{maxf, signf};
 use base::{Cell, Color, HerGround, Random, Rect, StreetId, StreetLane, Vec2, VehicleFootprint};
 use facts::{CityNow, DrivenWay, GateId, Gates, LaneRun, Moves, RoadShare, TrafficSignals};
 
+/// The crowd and her picture as they are lent with a word to an event that has to look round the street as it hears it:
+/// the man a van lets out looks at whom he is after from his first picture on
+/// ([`crate::LiveEvent::hear_in_the_crowd`]).
+#[derive(Clone, Copy)]
+pub struct CrowdAtHand<'a> {
+    pub passers_by: &'a dyn PassersBy,
+    /// Her picture of this step, as [`PassersBy::walker_near`] asks for it.
+    pub picture: Rect,
+}
+
 /// Who walks near an event. `crowd` implements it.
 pub trait PassersBy {
     /// The nearest walker to `at` within `reach` whose picture lies whole inside `inside` and who is on a sidewalk or a

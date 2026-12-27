@@ -12,10 +12,10 @@ use facts::{
 };
 use ports::{
     AroundHer, AskedAgain, Comes, ComesBy, DaysPlans, DrawnStreet, EventNow, EventWord, FakeCity,
-    FakeClock, FakeDawn, FakeEvents, FakeFronts, FakeLegs, FakePlaces, FakePlans, FakeReach,
-    FakeStreet, FakeUnit, FakeWays, GoesOnBy, GroundAndPlans, HerNow, InView, LocationId, MayGoOn,
-    Owed, OwnsWarnings, PlaceBook, Readiness, SeenGround, Sight, Spawn, Start, StartAsk, Told,
-    VehicleNow, Warned, WarnedBy, WarningBoard, WarningId, WhatStands,
+    FakeClock, FakeCrowd, FakeDawn, FakeEvents, FakeFronts, FakeLegs, FakePlaces, FakePlans,
+    FakeReach, FakeStreet, FakeUnit, FakeWays, GoesOnBy, GroundAndPlans, HerNow, InView,
+    LocationId, MayGoOn, Owed, OwnsWarnings, PlaceBook, Readiness, SeenGround, Sight, Spawn, Start,
+    StartAsk, Told, VehicleNow, Warned, WarnedBy, WarningBoard, WarningId, WhatStands,
 };
 use rows::{EventCatalogue, EventDef, PictureSizes};
 use std::rc::Rc;
@@ -423,6 +423,7 @@ struct Street {
     fires: FireStreets,
     run: RunState,
     view: SeenGround,
+    passers: FakeCrowd,
     ways: FakeWays,
     dawn: FakeStreet,
     legs: FakeLegs,
@@ -523,6 +524,7 @@ impl Street {
             routes,
             fires: FireStreets::default(),
             run: RunState::new(),
+            passers: FakeCrowd::default(),
             view: SeenGround {
                 picture: Rect::at(her - Vec2::new(300.0, 200.0), Vec2::new(600.0, 400.0)),
                 margin: 0.0,
@@ -560,6 +562,7 @@ impl Street {
             fires: &self.fires,
             run: &mut self.run,
             view: &self.view,
+            passers_by: &self.passers,
             ways: &self.ways,
             starts: &self.ways,
             ground: &self.dawn,

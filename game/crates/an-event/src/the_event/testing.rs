@@ -212,6 +212,24 @@ impl Street {
         self.around(|around| event.hear(word, Some(&her), &mut around.on));
     }
 
+    /// The same word lent the crowd and her picture.
+    pub fn tell_in_the_crowd(&mut self, event: &mut Event, word: &EventWord) {
+        let her = self.her.clone();
+        let crowd = ports::CrowdAtHand {
+            passers_by: &self.crowd,
+            picture: ports::InView::picture(&self.view),
+        };
+        let mut on = GroundAndPlans {
+            ground: &mut self.ground,
+            ways: &self.ways,
+            plans: &mut self.plans,
+            moves: &mut self.moves,
+            gates: &self.gates,
+            told: &mut self.told,
+        };
+        event.hear_in_the_crowd(word, Some(&her), &crowd, &mut on);
+    }
+
     pub fn put_her(&mut self, at: Vec2) {
         self.her = HerNow::standing(at, Vec2::new(1.0, 0.0));
     }
