@@ -15,12 +15,13 @@ fn ask(columns: u32, floors: u32) -> WindowsAsk {
     }
 }
 
-/// A house of every size up to eleven bays and three floors, some ground floor bays taken by a door or a shop, and in
-/// every fifth a landing or an alley at its first two bays.
+/// A house of every size up to eleven bays and three floors, and some so wide that a floor runs out of looks it has not
+/// shown; some ground floor bays taken by a door or a shop, and in every fifth a landing or an alley at its first two bays.
 fn houses_of_every_size() -> Vec<WindowsAsk> {
     let mut houses = Vec::new();
-    for number in 0..330_i32 {
-        let (columns, floors) = (1 + number % 11, 1 + number / 11 % 3);
+    for number in 0..390_i32 {
+        let wide = if number < 330 { 0 } else { 20 };
+        let (columns, floors) = (1 + number % 11 + wide, 1 + number / 11 % 3);
         let mut asked = ask(columns as u32, floors as u32);
         asked
             .windows
