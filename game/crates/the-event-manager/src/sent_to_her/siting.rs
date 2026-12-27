@@ -551,9 +551,11 @@ impl Siting {
         }
         let mut first_choice = OrderedSet::new();
         if row.stands_at_a_front() {
+            // Both lists are a city long, so the walls are looked up in a set.
             let walls = around.ground.posters_go_up_at();
+            let walls: OrderedSet<Cell> = walls.iter().copied().collect();
             for (tile, _) in around.ground.fronts_for(row) {
-                if walls.contains(tile) {
+                if walls.has(tile) {
                     first_choice.insert(*tile);
                 }
             }
