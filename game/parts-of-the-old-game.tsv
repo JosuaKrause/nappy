@@ -450,7 +450,7 @@ WarningBoard	ports
 WayIn	ports
 WhereSheIs	ports
 ContactPoint	resistance
-HandPlaces	resistance
+HandPlaces	the-cordon
 NeighborStarts	resistance
 RaidVans	resistance
 ResistanceDirector	resistance
