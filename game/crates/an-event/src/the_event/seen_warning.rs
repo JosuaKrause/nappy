@@ -72,11 +72,11 @@ impl Ability for SeenWarning {
     fn loudness(&self, core: &dyn EventState) -> Option<f64> {
         (!self.is_over || spares_her(core)).then_some(0.0)
     }
-    fn save(&self, _core: &dyn EventState) -> Option<(&'static str, Json)> {
+    fn save(&self, _core: &dyn EventState) -> Option<Json> {
         let mut state = OrderedMap::default();
         state.insert("seen_for".to_owned(), Json::Number(self.seen_for));
         state.insert("is_over".to_owned(), Json::Bool(self.is_over));
-        Some(("EventSeenWarning", Json::Record(state)))
+        Some(Json::Record(state))
     }
     fn restore(&mut self, state: &Json, _core: &mut dyn EventCore, _on: &mut GroundAndPlans<'_>) {
         self.seen_for = state.get("seen_for").and_then(Json::as_f64).unwrap_or(0.0);

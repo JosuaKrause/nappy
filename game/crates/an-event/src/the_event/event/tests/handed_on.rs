@@ -1,0 +1,526 @@
+//! What an event hands on: to the others ([`EventNow`]), to its look ([`EventSeen`]) and to its plan.
+//!
+//! Each value is asked in a state that differs from what an event is made with, since a line that is left out or takes
+//! another's value shows nowhere else: nothing in the core reads what it hands on.
+
+use super::*;
+use ports::{AbilityAsk, EventIs};
+use rows::{HoldSpec, HuntSpec, LethalSpec, NoticeSpec, PursuitSpec, RouteSpec, VehicleSpec};
+
+fn says(ask: AbilityAsk) -> Box<dyn Ability> {
+    Box::new(Answers {
+        says: vec![ask],
+        leaves_at: Some(60.0),
+        ..Answers::default()
+    })
+}
+/// It goes `by` in each step and looks that way.
+fn goes(by: Vec2) -> Box<dyn Ability> {
+    does(move |core, around| {
+        core.turn_to(by.normalized());
+        core.step_by(by, around);
+    })
+}
+/// It notices her in its first step, and its charge begins in its second.
+fn notices_and_charges() -> Box<dyn Ability> {
+    does(|core, around| {
+        if core.is_waiting() {
+            core.notice_her();
+        } else {
+            core.charge_began(&mut around.on);
+        }
+    })
+}
+/// One who waits for her within 100 px and comes at 90 px a second.
+fn chaser(set: impl FnOnce(&mut rows::EventDraft)) -> Rc<EventDef> {
+    row_of(|d| {
+        d.notice = Some(NoticeSpec::at(100.0));
+        d.pursuit = Some(PursuitSpec::at(90.0).warning_for(1.0));
+        set(d);
+    })
+}
+
+#[test]
+fn what_it_is_said_to_be_is_what_it_is_and_nothing_else() {
+    let mut street = Street::new();
+    let is = EventIs::default();
+    let mut look_at = |row: &Rc<EventDef>, abilities, seconds, words: &[EventWord]| {
+        let mut event = street.with(row, abilities);
+        street.step(&mut event, seconds);
+        for word in words {
+            street.tell(&mut event, word);
+        }
+        event.now().is
+    };
+    let plain = row_of(|_| {});
+    assert_eq!(
+        look_at(&plain, vec![], STEP, &[]),
+        EventIs {
+            telegraphing: true,
+            ..is
+        }
+    );
+    let walks = row_of(|d| d.route = RouteSpec::at(20.0, Kind::AlongStreet));
+    assert_eq!(
+        look_at(&walks, vec![], 2.1, &[EventWord::Silence]),
+        EventIs {
+            past_its_warning: true,
+            moving: true,
+            silenced: true,
+            ..is
+        }
+    );
+    let lamp = row_of(|d| {
+        d.kind = base::EventKind::Ambient;
+        d.field = d.field.as_one_barrier();
+        d.lethal = LethalSpec::at_its_core();
+    });
+    assert_eq!(
+        look_at(&lamp, vec![], 2.1, &[]),
+        EventIs {
+            past_its_warning: true,
+            ambient: true,
+            counted_as_one_barrier: true,
+            ending_the_day: true,
+            ..is
+        }
+    );
+    let waits = EventIs {
+        pursuing: true,
+        sent_at_her: true,
+        warning_by_radius: true,
+        ..is
+    };
+    let robber = chaser(|_| {});
+    assert_eq!(
+        look_at(&robber, vec![], 1.0, &[]),
+        EventIs {
+            waiting: true,
+            ..waits
+        }
+    );
+    let by_hand = chaser(|d| {
+        d.pursuit = Some(PursuitSpec::at(90.0).warning_for(1.0).standing());
+        d.warning = rows::WarningSpec::lasting(2.0).by_the_raised_hand_alone();
+    });
+    assert_eq!(
+        look_at(&by_hand, vec![notices_and_charges()], STEP, &[]),
+        EventIs {
+            telegraphing: true,
+            standing_for_its_notice: true,
+            warning_by_his_hand_alone: true,
+            ..waits
+        }
+    );
+    let taker = chaser(|d| {
+        d.pursuit = Some(
+            PursuitSpec::at(90.0)
+                .warning_for(1.0)
+                .after_a_passer_by(&rows::TakeSpec::a_passer_by()),
+        );
+    });
+    let charges = EventIs {
+        past_its_warning: true,
+        chasing: true,
+        ..waits
+    };
+    assert_eq!(
+        look_at(&taker, vec![notices_and_charges()], 1.2, &[]),
+        EventIs {
+            after_a_passer_by: true,
+            ..charges
+        }
+    );
+    assert_eq!(
+        look_at(
+            &robber,
+            vec![notices_and_charges(), says(AbilityAsk::HasStoppedHer)],
+            1.2,
+            &[]
+        ),
+        EventIs {
+            stopping_her: true,
+            ..charges
+        }
+    );
+    assert_eq!(
+        look_at(
+            &robber,
+            vec![notices_and_charges(), says(AbilityAsk::IsFacingHer)],
+            1.2,
+            &[EventWord::GiveUpTheChase]
+        ),
+        EventIs {
+            facing_her_shut_off: true,
+            given_up: true,
+            past_its_warning: false,
+            chasing: false,
+            ..charges
+        }
+    );
+    let car = row_of(|d| {
+        d.body = rows::BodySpec::footprint(base::GroundShape::point(10.0));
+        d.vehicle = Some(VehicleSpec::driving().called_to_a_scene());
+    });
+    let on_a_call = EventIs {
+        past_its_warning: true,
+        driving: true,
+        on_a_call: true,
+        ..is
+    };
+    assert_eq!(look_at(&car, vec![], 2.1, &[]), on_a_call);
+    let leaves = says(AbilityAsk::MenAreOut);
+    assert_eq!(
+        look_at(&car, vec![leaves], 2.1, &[EventWord::Retire]),
+        EventIs {
+            past_its_warning: false,
+            on_a_call: false,
+            ..on_a_call
+        }
+    );
+    let goes_in = does(|core, _| core.go_inside(here()));
+    assert!(look_at(&plain, vec![goes_in], STEP, &[]).inside);
+}
+
+#[test]
+fn a_car_her_men_wait_in_is_on_a_call_while_it_stands_for_her() {
+    let row = row_of(|d| {
+        d.body = rows::BodySpec::footprint(base::GroundShape::point(10.0));
+        d.vehicle = Some(VehicleSpec::driving().called_by_her());
+        d.hunting = Some(HuntSpec::letting_out(1));
+    });
+    for (ask, on_a_call) in [
+        (AbilityAsk::StandsForHer, true),
+        (AbilityAsk::RunsItsRoute, false),
+    ] {
+        let mut street = Street::new();
+        let mut event = street.with(&row, vec![says(ask)]);
+        street.step(&mut event, STEP);
+        assert_eq!(event.now().is.on_a_call, on_a_call);
+        assert_eq!(event.seen().is_on_a_call, on_a_call);
+        let man = row_of(|_| {});
+        street.tell(&mut event, &EventWord::LetsOutAs(Rc::clone(&man)));
+        let vehicle = event.now().vehicle.as_ref().expect("a vehicle");
+        assert!(!vehicle.has_parked);
+        assert!(
+            vehicle
+                .lets_out
+                .as_ref()
+                .is_some_and(|row| Rc::ptr_eq(row, &man))
+        );
+    }
+    let mut street = Street::new();
+    let mut event = street.with(&row, vec![does(|core, _| core.go_to(EventPhase::Parked))]);
+    street.step(&mut event, STEP);
+    assert!(event.now().vehicle.as_ref().expect("a vehicle").has_parked);
+}
+
+#[test]
+fn one_sent_after_its_warning_says_so_and_a_pelican_is_drawn_as_one() {
+    let mut street = Street::new();
+    let mut spawn = asked(&row_of(|_| {}));
+    (spawn.was_warned, spawn.is_the_pelican) = (true, true);
+    let event = street.spawned(&spawn, Vec::new());
+    assert!(event.now().is.warned_of && event.now().is.drawn_as_the_pelican);
+}
+
+#[test]
+fn its_reaches_are_those_of_its_noise_its_catch_its_body_and_what_it_trails() {
+    let mut street = Street::new();
+    let reach = |street: &mut Street, row: &Rc<EventDef>| {
+        let event = street.with(row, Vec::new());
+        let reach = event.now().reach;
+        [reach.heard, reach.core, reach.solid, reach.out_of_sight]
+    };
+    let trails = tuning::OUT_OF_SIGHT + 70.0;
+    let quiet = row_of(|d| {
+        d.body = disc();
+        d.look = d.look.trailing(70.0);
+    });
+    assert_eq!(reach(&mut street, &quiet), [150.0, 40.0, 12.0, trails]);
+    let deadly = row_of(|d| d.lethal = LethalSpec::within(20.0));
+    let plain = tuning::OUT_OF_SIGHT;
+    assert_eq!(reach(&mut street, &deadly), [150.0, 20.0, 0.0, plain]);
+}
+
+#[test]
+fn a_step_is_seen_from_where_it_was_to_where_it_is() {
+    let mut street = Street::new();
+    let row = row_of(|d| d.route = RouteSpec::at(120.0, Kind::AlongStreet));
+    let mut spawn = asked(&row);
+    spawn.route = vec![here(), here() + Vec2::new(500.0, 0.0)];
+    spawn.aged = 7.0;
+    let mut event = street.spawned(&spawn, vec![goes(Vec2::new(2.0, 0.0))]);
+    assert_eq!(event.seen().place_before, here());
+    street.step(&mut event, 3.0 * STEP);
+    let (now, seen) = (event.now(), event.seen());
+    let steps = |count: f64| here() + Vec2::new(2.0 * count, 0.0);
+    assert_eq!((seen.place_before, seen.place), (steps(2.0), steps(3.0)));
+    assert_eq!((now.place, now.body_place), (steps(3.0), steps(3.0)));
+    assert_eq!(
+        (now.facing, seen.facing, seen.axis),
+        (Vec2::RIGHT, Vec2::RIGHT, Vec2::DOWN)
+    );
+    assert_eq!(now.velocity, Vec2::new(120.0, 0.0));
+    assert_eq!(
+        (now.ways.as_slice(), seen.has_a_way),
+        (&spawn.route[..], true)
+    );
+    assert_eq!((seen.travelled, seen.covered_last_step), (6.0, 2.0));
+    assert!(seen.is_walking && (seen.clock - 3.0 * STEP).abs() < 1e-9);
+    assert!((seen.age - 7.0 - 3.0 * STEP).abs() < 1e-9 && now.age == seen.age);
+    let mut stands = street.with(&row, Vec::new());
+    street.step(&mut stands, STEP);
+    assert!(!stands.seen().is_walking && !stands.seen().has_a_way);
+}
+
+#[test]
+fn one_moved_or_come_back_is_not_slid_there() {
+    let mut street = Street::new();
+    let mut event = street.with(&row_of(|_| {}), vec![goes(Vec2::new(2.0, 0.0))]);
+    street.step(&mut event, 1.0);
+    let there = Vec2::new(1200.0, 1000.0);
+    street.tell(&mut event, &EventWord::MoveTo(there));
+    assert_eq!(
+        (event.seen().place, event.seen().place_before),
+        (there, there)
+    );
+    let saved = event.save();
+    let sets_it = move |core: &mut dyn EventCore| core.arrive_at(there);
+    struct OnItsRoute<F>(F);
+    impl<F: Fn(&mut dyn EventCore)> Ability for OnItsRoute<F> {
+        fn kind(&self) -> AbilityKind {
+            AbilityKind::RouteWalk
+        }
+        fn step(&mut self, _: &mut dyn EventCore, _: &mut AroundAnEvent<'_>, _: f64) {}
+        fn stand_on_its_route(&mut self, core: &mut dyn EventCore, _: &mut GroundAndPlans<'_>) {
+            (self.0)(core);
+        }
+    }
+    let mut spawn = asked(&row_of(|d| {
+        d.route = RouteSpec::at(20.0, Kind::AlongStreet)
+    }));
+    spawn.route = vec![here(), there];
+    let mut again = street.spawned(&spawn, vec![Box::new(OnItsRoute(sets_it))]);
+    street.around(|around| again.restore(&saved, &mut around.on));
+    assert_eq!(
+        (again.seen().place, again.seen().place_before),
+        (there, there)
+    );
+    assert_eq!(again.seen().travelled, event.seen().travelled);
+}
+
+#[test]
+fn a_look_is_told_of_the_power_the_arrow_and_how_loud_it_is() {
+    let mut street = Street::new();
+    let mut event = street.with(&row_of(|_| {}), Vec::new());
+    for (has_power, arrow) in [(true, None), (false, Some(Vec2::new(0.0, -1.0)))] {
+        (street.lamps.has_power, street.placards_point_at) = (has_power, arrow);
+        street.step(&mut event, STEP);
+        assert_eq!(event.seen().has_power, has_power);
+        assert_eq!(event.seen().placards_point_at, arrow);
+    }
+    street.step(&mut event, 2.0);
+    assert_eq!(event.seen().intensity, 1.0);
+    street.tell(&mut event, &EventWord::Silence);
+    assert!(event.seen().intensity == 0.0 && event.seen().is_silenced);
+}
+
+#[test]
+fn only_a_chaser_who_waits_and_sees_her_looks_at_her() {
+    let to_her = Vec2::new(130.0, 0.0);
+    let looks = |row: &Rc<EventDef>, wall: bool, noticed: bool| {
+        let mut street = Street::new();
+        street.put_her(here() + to_her);
+        if wall {
+            street.ways.shut.push(base::Cell::new(27, 25));
+        }
+        let abilities = if noticed {
+            vec![notices_and_charges()]
+        } else {
+            Vec::new()
+        };
+        let mut event = street.with(row, abilities);
+        street.step(&mut event, STEP);
+        event.seen().looks_at_her
+    };
+    let robber = chaser(|_| {});
+    assert_eq!(looks(&robber, false, false), Some(to_her));
+    assert_eq!(looks(&robber, true, false), None, "a wall between");
+    assert_eq!(looks(&robber, false, true), None, "he comes for her");
+    let waits = row_of(|d| d.notice = Some(NoticeSpec::at(100.0)));
+    assert_eq!(looks(&waits, false, false), None, "a thing looks at nobody");
+}
+
+#[test]
+fn a_guard_says_whom_he_holds_and_for_how_long_and_when_his_hand_is_up() {
+    let row = row_of(|d| {
+        d.body = disc();
+        d.hold = HoldSpec::for_seconds(3.0).again();
+    });
+    let mut street = Street::new();
+    let mut event = street.with(&row, Vec::new());
+    let guard = event.now().guard.expect("he holds her");
+    let wanted = GuardNow {
+        is_a_boom: false,
+        is_raised: false,
+        moved_at: f64::NEG_INFINITY,
+        detains_her: true,
+        detains_again: true,
+        inspects_her: true,
+        is_chatting: false,
+        has_chatted: false,
+        is_warning: false,
+        is_gone: false,
+        detain_distance: row.detain_distance(),
+        detains_for: 3.0,
+        feet: event.now().place + event.core.guard_from_here,
+    };
+    assert_eq!(guard, wanted);
+    assert!(guard.detain_distance > 0.0 && guard.feet != event.now().place);
+    assert_eq!(event.seen().guard, Some(guard));
+    for is_up in [true, false] {
+        street.tell(&mut event, &EventWord::RaiseTheGuardsHand(is_up));
+        assert_eq!(event.now().guard.expect("he").is_warning, is_up);
+    }
+    let once = row_of(|d| d.hold = HoldSpec::for_seconds(3.0));
+    let event = street.with(&once, Vec::new());
+    let guard = event.now().guard.expect("he holds her");
+    assert!(guard.detains_her && !guard.detains_again && !guard.inspects_her);
+    assert!(
+        street
+            .with(&row_of(|_| {}), Vec::new())
+            .now()
+            .guard
+            .is_none()
+    );
+}
+
+#[test]
+fn a_boom_says_that_it_is_up_and_since_when() {
+    let boom = row_of(|d| d.body = disc().while_lowered());
+    let mut street = Street::new();
+    let gate = street.gates.add(facts::GateState::new(here(), false));
+    street.gates.gate_to_move(gate).set_boom_up(false);
+    let mut spawn = asked(&boom);
+    (spawn.gate, spawn.aged) = (Some(gate), 9.0);
+    let mut event = street.spawned(&spawn, Vec::new());
+    street.step(&mut event, 1.0);
+    let guard = event.now().guard.expect("a boom");
+    assert!(guard.is_a_boom && !guard.is_raised && !guard.detains_her);
+    assert_eq!(guard.moved_at, f64::NEG_INFINITY);
+    street.gates.gate_to_move(gate).set_boom_up(true);
+    street.step(&mut event, STEP);
+    let since = event.seen().clock;
+    street.step(&mut event, 0.5);
+    let guard = event.now().guard.expect("a boom");
+    assert!(guard.is_raised && since > 1.0);
+    assert_eq!(guard.moved_at, since, "by its own clock");
+}
+
+#[test]
+fn one_saved_while_it_warns_has_left_nothing_yet_and_warns_as_long_as_before() {
+    let left = row_of(|_| {});
+    let row = row_of(|d| d.aftermath = rows::Aftermath::none().then(&left));
+    for (seconds, has_left) in [(1.5, false), (2.5, true)] {
+        let mut street = Street::new();
+        let mut event = street.with(&row, Vec::new());
+        street.step(&mut event, seconds);
+        let mut again = street.with(&row, Vec::new());
+        street.around(|around| again.restore(&event.save(), &mut around.on));
+        assert_eq!(again.now().is.telegraphing, !has_left);
+        street.step(&mut again, 0.45);
+        assert_eq!(again.now().is.telegraphing, !has_left, "{seconds}");
+        street.step(&mut again, 0.1);
+        assert!(again.now().is.past_its_warning);
+        assert_eq!(again.leaves_behind().is_none(), has_left, "{seconds}");
+    }
+}
+
+#[test]
+fn a_task_that_is_done_sends_away_what_would_have_parked() {
+    let row = row_of(|d| {
+        d.route = RouteSpec::at(60.0, Kind::AlongStreet).parking_where_it_arrives();
+    });
+    let mut street = Street::new();
+    let mut event = street.with(&row, vec![says(AbilityAsk::MenAreOut)]);
+    street.tell(&mut event, &EventWord::LeaveForACompletedTask);
+    assert_eq!(event.now().phase, EventPhase::Leaving);
+}
+
+#[test]
+fn a_caret_goes_with_the_event_and_with_its_noise() {
+    let deadly = row_of(|d| d.lethal = LethalSpec::at_its_core());
+    let loud = row_of(|d| d.field = rows::FieldSpec::of(200.0, 40.0, 300.0));
+    let marked = |row: &Rc<EventDef>, px: f64| {
+        let mut street = Street::new();
+        street.put_her(here() + Vec2::new(px, 0.0));
+        let mut event = street.with(row, vec![says(AbilityAsk::MenAreOut)]);
+        street.lands = Some(ports::AllThatLands {
+            her: street.her.ground,
+            her_velocity: Vec2::new(-30.0, 0.0),
+            decay_rate: 0.0,
+            sensitivity: 1.0,
+            total: 1.0,
+            decay_taken: 0.0,
+        });
+        street.step(&mut event, STEP);
+        assert!(event.seen().caret.is_some());
+        (street, event)
+    };
+    for word in [EventWord::Retire, EventWord::TakeAway] {
+        let (mut street, mut event) = marked(&deadly, 0.0);
+        street.tell(&mut event, &word);
+        assert!(event.now().phase >= EventPhase::Leaving);
+        assert_eq!(event.seen().caret, None, "{word:?}");
+    }
+    let (mut street, mut event) = marked(&loud, 150.0);
+    street.tell(&mut event, &EventWord::RaiseTheGuardsHand(false));
+    assert!(
+        event.seen().caret.is_some(),
+        "a word that changes nothing of it"
+    );
+    street.tell(&mut event, &EventWord::Silence);
+    assert_eq!(event.seen().caret, None, "silent now");
+}
+
+#[test]
+fn a_mark_on_a_thing_that_comes_past_a_wall_goes_by_where_it_will_be() {
+    // A house of three tiles across from two tiles beside him on, which ends five tiles below him.
+    let open = ".".repeat(60);
+    let plain = Street::drawn(&[open.as_str(); 60]);
+    let grid = plain.ground.map.grid();
+    let (its, ends) = (grid.tile_at(here()), grid.tile_at(here()).y + 5);
+    let house = usize::try_from(its.x + 2).expect("on the map");
+    let house = format!("{}###{}", ".".repeat(house), ".".repeat(57 - house));
+    let lines: Vec<&str> = (0..60)
+        .map(|row| if row < ends { &*house } else { &*open })
+        .collect();
+    let mut street = Street::drawn(&lines);
+    let row = row_of(|d| {
+        d.route = RouteSpec::at(100.0, Kind::AlongStreet);
+        d.field = rows::FieldSpec::of(10.0, 40.0, 400.0);
+    });
+    let mut spawn = asked(&row);
+    spawn.route = vec![here(), here() + Vec2::new(0.0, 900.0)];
+    let mut event = street.spawned(&spawn, Vec::new());
+    street.step(&mut event, 2.1);
+    let beyond = here() + Vec2::new(250.0, 0.0);
+    assert_eq!(event.gives_at(&street.ground, beyond, 0.0), 0.0);
+    assert_eq!(event.gives_at(&street.ground, beyond, 0.1), 0.0);
+    let below = grid.start_of(base::Cell::new(0, ends)).y() + 40.0;
+    let under = Vec2::new(beyond.x(), below);
+    assert!(
+        event.gives_at(&street.ground, under, 2.0) > 0.0,
+        "past it by then"
+    );
+    // And one that is on the open now and will be behind it.
+    let mut spawn = asked(&row);
+    spawn.at = Vec2::new(here().x(), under.y());
+    spawn.facing = Vec2::new(0.0, -1.0);
+    spawn.route = vec![spawn.at, here()];
+    let mut event = street.spawned(&spawn, Vec::new());
+    street.step(&mut event, 2.1);
+    assert!(event.gives_at(&street.ground, under, 0.0) > 0.0);
+    assert_eq!(event.gives_at(&street.ground, under, 3.0), 0.0);
+}

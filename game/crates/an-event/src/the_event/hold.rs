@@ -58,11 +58,11 @@ impl Ability for Hold {
             }
         })
     }
-    fn save(&self, _core: &dyn EventState) -> Option<(&'static str, Json)> {
+    fn save(&self, _core: &dyn EventState) -> Option<Json> {
         let mut state = OrderedMap::default();
         state.insert("has_chatted".to_owned(), Json::Bool(self.has_held));
         state.insert("seconds_left".to_owned(), Json::Number(self.seconds_left));
-        Some(("EventHold", Json::Record(state)))
+        Some(Json::Record(state))
     }
     fn restore(&mut self, state: &Json, _core: &mut dyn EventCore, _on: &mut GroundAndPlans<'_>) {
         self.has_held = state

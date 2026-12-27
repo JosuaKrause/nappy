@@ -5,7 +5,7 @@ use crate::the_event::testing::*;
 use base::{Vec2, tuning};
 use ports::{
     Ability, AbilityKind, AroundAnEvent, Begin, EventCore, EventNow, EventPhase, EventSeen,
-    EventWord, LiveEvent, SeenGround, Told, VehicleDoor,
+    EventState, EventWord, LiveEvent, SeenGround, Told, VehicleDoor,
 };
 use rows::pursuit_spec::Start;
 use rows::route_spec::Kind;
@@ -31,7 +31,7 @@ impl Ability for Goes {
         self.0.borrow_mut().push(what.clone());
         true
     }
-    fn leaves_at(&self) -> Option<f64> {
+    fn leaves_at(&self, _core: &dyn EventState) -> Option<f64> {
         Some(60.0)
     }
 }

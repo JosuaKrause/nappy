@@ -23,7 +23,7 @@ impl Ability for Leaves {
         AbilityKind::Departure
     }
     fn step(&mut self, _core: &mut dyn EventCore, _around: &mut AroundAnEvent<'_>, _delta: f64) {}
-    fn leaves_at(&self) -> Option<f64> {
+    fn leaves_at(&self, _core: &dyn EventState) -> Option<f64> {
         Some(60.0)
     }
 }
@@ -70,6 +70,10 @@ pub(super) struct Street {
     pub(super) huts: FakeCrowd,
     pub(super) orders: Vec<HerOrder>,
     pub(super) trace: RunTrace,
+    /// The other events, and what this one says to them.
+    pub(super) others: FakeEvents,
+    pub(super) to_others: Vec<(EventId, EventWord)>,
+    pub(super) placards_point_at: Option<Vec2>,
 }
 
 impl Street {
@@ -118,6 +122,9 @@ impl Street {
             huts: FakeCrowd::default(),
             orders: Vec::new(),
             trace: RunTrace::new(),
+            others: FakeEvents::default(),
+            to_others: Vec::new(),
+            placards_point_at: None,
         }
     }
 
@@ -173,8 +180,8 @@ impl Street {
                 gates: &self.gates,
                 told: &mut self.told,
             },
-            others: &FakeEvents::default(),
-            to_others: &mut Vec::new(),
+            others: &self.others,
+            to_others: &mut self.to_others,
             view: &self.view,
             ways: &self.ways,
             chase: &mut self.chase,
@@ -184,7 +191,7 @@ impl Street {
             past_her: &self.past_her,
             fronts: &self.fronts,
             lamps: &self.lamps,
-            placards_point_at: None,
+            placards_point_at: self.placards_point_at.as_ref(),
             lights: &self.lights,
             passers_by: &mut self.crowd,
             huts: &mut self.huts,
@@ -265,7 +272,7 @@ impl Ability for Answers {
     ) -> Option<bool> {
         self.strikes
     }
-    fn leaves_at(&self) -> Option<f64> {
+    fn leaves_at(&self, _core: &dyn EventState) -> Option<f64> {
         self.leaves_at
     }
 }

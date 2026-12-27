@@ -10,8 +10,8 @@ use super::landed::Ledger;
 use base::angles::TAU;
 use base::floats::{ceili, wrapf};
 use base::{Cell, GroundShape, Rect, Vec2, tuning};
-use facts::{BodyStance, MoveId, WorldMap};
-use ports::{AllThatLands, EventNow, EventPhase, EventSeen, HerNow, Told, WarningClock};
+use facts::{BodyStance, EventId, MoveId, WorldMap};
+use ports::{AllThatLands, Begin, EventPhase, EventSeen, HerNow, Told, WarningClock};
 use rows::body_spec::SolidWhen;
 use rows::pursuit_spec::Start;
 use rows::{EventDef, PictureSizes, event_boxes};
@@ -22,10 +22,10 @@ const STRIDE_RATE: f64 = 0.09;
 
 #[derive(Clone)]
 pub(super) struct Core {
+    pub id: EventId,
     pub row: Rc<EventDef>,
     pub sizes: Rc<PictureSizes>,
-    /// What others and the look read, written anew after every change.
-    pub now: EventNow,
+    /// What the look reads, written anew after every change.
     pub seen: EventSeen,
     pub place: Vec2,
     pub heading: Vec2,
@@ -57,6 +57,8 @@ pub(super) struct Core {
     pub left_what_it_leaves: bool,
     pub warns_with_his_hand: bool,
     pub ends_its_route: bool,
+    /// What an ability left for another to begin once its own turn is over, in order.
+    pub waits_to_begin: Vec<Begin>,
     /// The row of the men it lets out, once it was told.
     pub man: Option<Rc<EventDef>>,
     pub gate: Option<facts::GateId>,

@@ -762,3 +762,30 @@ fn what_the_core_of_an_event_asks(
         seen.trail_covered,
     )
 }
+
+/// `EventInstance.walk_back_to()`: the man a vehicle let out is told of it with the place it stands at.
+fn whose_man_he_is(man: EventId, van: EventId, around: &mut AroundHer<'_>) {
+    let Some(at) = around.events.now(van).map(|van| van.place) else {
+        return;
+    };
+    let word = EventWord::GotOutOf { vehicle: van, at };
+    around
+        .events
+        .tell(&mut around.on, Some(around.her), man, word);
+}
+
+/// `EventPlan.live()` as the resistance asks it: the stall of a plan is taken away where it is in the world.
+fn takes_the_plans_event_away(plan: PlanId, around: &mut AroundHer<'_>) -> bool {
+    let live = around.events.of_plan(plan);
+    if let Some(id) = live {
+        around
+            .events
+            .tell(&mut around.on, Some(around.her), id, EventWord::TakeAway);
+    }
+    live.is_some()
+}
+
+/// `RoadblockLook._roadblock_band_at()`: the row of barriers is drawn where it stands, not where its guard runs.
+fn where_the_barriers_are_drawn(seen: &EventSeen) -> Vec2 {
+    seen.body_place - seen.place
+}

@@ -101,7 +101,7 @@ impl Ability for Recorded {
         }
         sets_off
     }
-    fn leaves_at(&self) -> Option<f64> {
+    fn leaves_at(&self, _core: &dyn EventState) -> Option<f64> {
         (self.kind == AbilityKind::Departure).then_some(self.leaves_at)
     }
     fn bird_reach(&self) -> Option<f64> {

@@ -110,6 +110,29 @@ fn what_lies_ahead_is_heard_from_where_it_will_be() {
     assert!((now - ahead).abs() < 1e-3 && now > 0.0, "{now} {ahead}");
 }
 
+#[test]
+fn a_long_body_is_heard_further_along_itself_and_a_thing_that_goes_further_ahead() {
+    let heard_to = |event: &Event, way: Vec2| {
+        let reaches = |px: &f64| event.field_reaches(event.now().place + way * *px);
+        (0..400).map(f64::from).take_while(reaches).count()
+    };
+    let long = row_of(|d| {
+        d.body = rows::BodySpec::solid(base::GroundShape::segment(50.0, 10.0)).as_a_spread();
+    });
+    let (_, event) = made(&long);
+    let along = event.seen().axis;
+    assert_eq!(heard_to(&event, along), 201, "150 px from its end");
+    assert_eq!(heard_to(&event, along.orthogonal()), 151);
+
+    let goes = row_of(|d| d.route = RouteSpec::at(60.0, Kind::AlongStreet));
+    let mut street = Street::new();
+    let mut spawn = asked(&goes);
+    spawn.route = vec![here(), here() + Vec2::new(0.0, 600.0)];
+    let event = street.spawned(&spawn, Vec::new());
+    let (ahead, behind) = (heard_to(&event, Vec2::DOWN), heard_to(&event, -Vec2::DOWN));
+    assert!(ahead > 151 && behind < 151, "{ahead} {behind}");
+}
+
 /// Two birds, 100 px either side of it, each heard within 50 px.
 struct Birds;
 

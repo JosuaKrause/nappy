@@ -34,6 +34,8 @@ const LOOKS_AHEAD_EVERY: f64 = 0.25;
 /// One event in the world.
 pub struct Event {
     core: Core,
+    /// What others read, written anew after every change where it stands, so that no name in it is made twice.
+    now: EventNow,
     slots: Vec<Slot>,
 }
 
@@ -88,9 +90,9 @@ impl Event {
         the_move.use_body_radius(mover_for(row).body_reach());
         the_move.be_walked_round(row.body().is_walked_round());
         let mut core = Core {
+            id,
             row: Rc::clone(row),
             sizes: Rc::clone(sizes),
-            now,
             seen,
             place: stance.center(),
             heading: asked.facing,
@@ -118,6 +120,7 @@ impl Event {
             left_what_it_leaves: false,
             warns_with_his_hand: false,
             ends_its_route: false,
+            waits_to_begin: Vec::new(),
             man: None,
             gate: asked.gate,
             arm_is_up: asked
@@ -151,8 +154,10 @@ impl Event {
         core.body_is_down = row.body().has_a_body() && !core.waits_to_come_down();
         let mut event = Self {
             core,
+            now,
             slots: abilities.into_iter().map(Some).collect(),
         };
+        event.changing(her).let_a_cars_body_down();
         event.settle();
         if asked.aged > 0.0 {
             event.come_back_at(asked.aged, 0.0, f64::INFINITY, on);
@@ -213,7 +218,7 @@ impl Event {
         if self.core.row.moves() && self.core.path.len() > 1 {
             let her = self.core.her.clone();
             self.changing(her.as_ref())
-                .each(|ability, core| ability.stand_on_its_route(core, on));
+                .each(on, |ability, core, on| ability.stand_on_its_route(core, on));
         }
     }
 
@@ -224,7 +229,7 @@ impl Event {
             return;
         }
         let mut event = self.changing(around.her);
-        let is_kept = event.first(|ability, core| {
+        let is_kept = event.first(around, |ability, core, around| {
             ability
                 .keeps_the_notice()
                 .then(|| ability.mind_the_notice(core, around, delta))
@@ -241,7 +246,9 @@ impl Event {
             event.core_mut().notice.hold(delta);
             return;
         }
-        event.each(|ability, core| ability.mind_the_notice(core, around, delta));
+        event.each(around, |ability, core, around| {
+            ability.mind_the_notice(core, around, delta);
+        });
     }
 
     /// What it does in a step, between the opening of its move and the closing.
@@ -252,29 +259,33 @@ impl Event {
         self.mind_the_notice(around, delta);
         self.settle();
         let mut event = self.changing(around.her);
-        event.each(|ability, core| ability.go_on_beside_it(core, around, delta));
+        event.each(around, |ability, core, around| {
+            ability.go_on_beside_it(core, around, delta);
+        });
         let before = event.core().travelled;
         if !event.core().activation_told && !event.core().is_telegraphing() {
             event.core_mut().activation_told = true;
-            around.on.told.push(Told::EventActivated(
-                event.core().now.id,
-                event.core().row.id(),
-            ));
+            around
+                .on
+                .told
+                .push(Told::EventActivated(event.core().id, event.core().row.id()));
         }
         if event.core().is_leaving() {
-            event.each(|ability, core| ability.step_leaving(core, around, delta));
+            event.each(around, |ability, core, around| {
+                ability.step_leaving(core, around, delta);
+            });
             let covered = event.core().travelled - before;
             event.core_mut().advance_the_stride(covered);
             return;
         }
         if event.says(AbilityAsk::IsChatting) {
-            event.first(|ability, core| {
+            event.first(around, |ability, core, around| {
                 (ability.kind() == AbilityKind::Hold).then(|| ability.step(core, around, delta))
             });
             event.core_mut().advance_the_stride(0.0);
             return;
         }
-        event.each(|ability, core| {
+        event.each(around, |ability, core, around| {
             if ability.is_stepped() {
                 ability.step(core, around, delta);
             }
@@ -290,6 +301,7 @@ impl Event {
         {
             event.core_mut().body_is_down = false;
         }
+        event.let_a_cars_body_down();
         event
             .core_mut()
             .come_down_clear_of_her(around.her.map(|her| her.place));
@@ -372,7 +384,8 @@ impl Event {
     }
 
     fn write(&mut self) {
-        let event = self.reading();
+        let Self { core, now, slots } = self;
+        let event = Reading::new(&*core, &**slots, core.her.as_ref());
         let (chats, has_chatted) = (
             event.says(AbilityAsk::IsChatting),
             event.says(AbilityAsk::HasChatted),
@@ -382,7 +395,6 @@ impl Event {
         let stands_for_her = event.says(AbilityAsk::StandsForHer);
         let has_left_it = event.says(AbilityAsk::HasLeftItsBody);
         let intensity = noise::share_of_its_most(&event);
-        let core = &mut self.core;
         let row = Rc::clone(&core.row);
         let is_over = core.phase >= EventPhase::Leaving;
         let (solid, solid_box) = if core.is_solid() {
@@ -406,7 +418,6 @@ impl Event {
         let (is_waiting, is_telegraphing) = (core.is_waiting(), core.is_telegraphing());
         let is_standing = core.is_standing_for_its_notice();
 
-        let mut now = std::mem::replace(&mut core.now, EventNow::standing(&row, core.place));
         write_text(&mut now.logged_name, named);
         write_text(&mut now.loss_name, lost_to);
         now.place = core.place;
@@ -476,6 +487,7 @@ impl Event {
 
         let seen = &mut core.seen;
         seen.place = core.place;
+        seen.body_place = now.body_place;
         seen.facing = core.heading;
         seen.phase = core.phase;
         seen.is_waiting = is_waiting;
@@ -500,16 +512,19 @@ impl Event {
             officers: Vec::new(),
             doors: Vec::new(),
         });
-        for ability in self.slots.iter().filter_map(|slot| slot.as_deref()) {
-            ability.shows(&mut now, &mut core.seen);
+        if is_over {
+            // It goes with the event at once: one that is gone is never stepped again.
+            seen.caret = None;
+        }
+        for ability in slots.iter().filter_map(|slot| slot.as_deref()) {
+            ability.shows(now, &mut core.seen);
         }
         core.seen.guard = now.guard;
-        core.figure.go_on(&now, &mut core.seen);
+        core.figure.go_on(now, &mut core.seen);
         if let Some(vehicle) = &mut now.vehicle {
-            vehicle.doors = Turn::new(&*core, &self.slots[..], core.her.as_ref())
+            vehicle.doors = Reading::new(&*core, &**slots, core.her.as_ref())
                 .places_of_its_men(i64::from(vehicle.officers_owed));
         }
-        core.now = now;
     }
 
     /// It is set on her by what she did and not by what it saw, from wherever it stands: a warning of its own that was up
@@ -525,8 +540,7 @@ impl Event {
         let mut event = self.changing(lent);
         let may_be = event.core().is_waiting()
             || (event.core().is_telegraphing() && event.core().warns_by_radius());
-        if !event.has(AbilityKind::Pursuit) || !may_be || event.core().phase >= EventPhase::Leaving
-        {
+        if !event.core().row.pursues() || !may_be || event.core().phase >= EventPhase::Leaving {
             return;
         }
         if stand {
@@ -606,7 +620,7 @@ impl Gives for Event {
 
 impl LiveEvent for Event {
     fn now(&self) -> &EventNow {
-        &self.core.now
+        &self.now
     }
     fn seen(&self) -> &EventSeen {
         &self.core.seen
@@ -671,7 +685,9 @@ impl LiveEvent for Event {
             the_move.propose(self.core.place);
         }
         self.changing(around.her)
-            .each(|ability, core| ability.before_its_step(core, around, delta));
+            .each(around, |ability, core, around| {
+                ability.before_its_step(core, around, delta);
+            });
         self.tick(around, delta);
 
         let to = self.core.place;
@@ -680,7 +696,9 @@ impl LiveEvent for Event {
         }
         let mut ends = std::mem::take(&mut self.core.ends_its_route);
         let mut event = self.changing(around.her);
-        event.each(|ability, core| ends = ability.check_its_step(core, around, ends));
+        event.each(around, |ability, core, around| {
+            ends = ability.check_its_step(core, around, ends);
+        });
         if let Some(the_move) = around.on.moves.proposed.the_move_mut(its_move) {
             event.core_mut().place = the_move.commit();
         }
@@ -688,7 +706,9 @@ impl LiveEvent for Event {
             if ends {
                 event.be_done(true, &mut around.on);
             }
-            event.each(|ability, core| ability.after_its_step(core, around));
+            event.each(around, |ability, core, around| {
+                ability.after_its_step(core, around);
+            });
         }
         self.stand_in_the_list(&mut around.on);
 
@@ -728,7 +748,9 @@ impl LiveEvent for Event {
             return Vec2::ZERO;
         }
         let push = event
-            .first(|ability, core| ability.meet_her(core, around))
+            .first(around, |ability, core, around| {
+                ability.meet_her(core, around)
+            })
             .unwrap_or_default();
         self.stand_in_the_list(&mut around.on);
         self.write();
@@ -752,8 +774,17 @@ impl LiveEvent for Event {
             EventWord::LetOut(man) => {
                 event.begin(Begin::LettingOut(*man), on);
             }
-            EventWord::GotOutOf(vehicle) => {
+            EventWord::GotOutOf { vehicle, at } => {
+                let is_on_foot = event.core().row.pursues();
+                if is_on_foot && event.core().place != *at {
+                    event.core_mut().heading = at.direction_to(event.core().place);
+                }
                 event.begin(Begin::ComingOutOf(*vehicle), on);
+                if is_on_foot {
+                    // His first picture is of him looking so, with no turn before it.
+                    let heading = event.core().heading;
+                    event.core_mut().figure.face(heading);
+                }
             }
             EventWord::LetsOutAs(row) => event.core_mut().man = Some(Rc::clone(row)),
             EventWord::NoticeHer {
@@ -773,16 +804,7 @@ impl LiveEvent for Event {
                 way,
                 speed,
                 keep_off,
-            } => {
-                event.begin(
-                    Begin::Leaving {
-                        way: way.clone(),
-                        speed: *speed,
-                        keep_off: *keep_off,
-                    },
-                    on,
-                );
-            }
+            } => event.leave_along(way.clone(), *speed, *keep_off, on),
             EventWord::GoInAt(door) => {
                 event.begin(Begin::GoingIn(*door), on);
             }
@@ -820,6 +842,10 @@ impl LiveEvent for Event {
         }
         self.stand_in_the_list(on);
         self.write();
+        if self.core.seen.caret.is_some() {
+            // What it said of her is worked out anew: silenced, set on her or moved it may say something else.
+            self.core.seen.caret = self.caret(&*on.ground);
+        }
     }
 
     fn be_outranked(&mut self, is_outranked: bool) {
@@ -855,8 +881,10 @@ impl LiveEvent for Event {
     fn save(&self) -> EventSave {
         let event = self.reading();
         let mut states = OrderedMap::default();
-        for (name, state) in event.abilities().filter_map(|ability| ability.save(&event)) {
-            states.insert(name.to_owned(), state);
+        for ability in event.abilities() {
+            if let Some(state) = ability.save(&event) {
+                states.insert(ability.kind().saved_as().to_owned(), state);
+            }
         }
         EventSave::new(
             self.core.age,
@@ -868,11 +896,8 @@ impl LiveEvent for Event {
     fn restore(&mut self, from: &EventSave, on: &mut GroundAndPlans<'_>) {
         self.come_back_at(from.age(), from.travelled(), from.noticed_at(), on);
         let her = self.core.her.clone();
-        self.changing(her.as_ref()).each(|ability, core| {
-            if let Some(state) = ability
-                .save(&*core)
-                .and_then(|(name, _)| from.state_of(name))
-            {
+        self.changing(her.as_ref()).each(on, |ability, core, on| {
+            if let Some(state) = from.state_of(ability.kind().saved_as()) {
                 ability.restore(state, core, on);
             }
         });
@@ -882,8 +907,10 @@ impl LiveEvent for Event {
     }
     fn leave_the_world(&mut self, on: &mut GroundAndPlans<'_>) -> Option<GateId> {
         on.moves.proposed.leave(self.core.its_move);
-        self.changing(None)
-            .first(|ability, _core| ability.leave_the_world())
+        self.slots
+            .iter_mut()
+            .flatten()
+            .find_map(|ability| ability.leave_the_world())
     }
 }
 

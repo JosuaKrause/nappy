@@ -42,7 +42,7 @@ fn a_look_at_her_starts_the_wait_anew_and_a_save_keeps_it() {
     let mut street = Street::new();
     let mut ability = Unreachable::default();
     street.around(|around| (0..20).for_each(|_| ability.step(&mut core, around, 0.1)));
-    let (_, state) = ability.save(&core).expect("kept");
+    let state = ability.save(&core).expect("kept");
     let mut again = Unreachable::default();
     street.around(|around| again.restore(&state, &mut core, &mut around.on));
     let mut left = 0;

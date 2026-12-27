@@ -82,7 +82,7 @@ impl Ability for Trail {
         seen.trail.clone_from(&self.places);
         seen.trail_covered = self.covered;
     }
-    fn save(&self, _core: &dyn EventState) -> Option<(&'static str, Json)> {
+    fn save(&self, _core: &dyn EventState) -> Option<Json> {
         let places = self
             .places
             .iter()
@@ -90,7 +90,7 @@ impl Ability for Trail {
         let mut state = OrderedMap::default();
         state.insert("places".to_owned(), Json::List(places.collect()));
         state.insert("covered".to_owned(), Json::Number(self.covered));
-        Some(("EventTrail", Json::Record(state)))
+        Some(Json::Record(state))
     }
     fn restore(&mut self, state: &Json, _core: &mut dyn EventCore, _on: &mut GroundAndPlans<'_>) {
         let places = state

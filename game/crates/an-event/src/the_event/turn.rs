@@ -4,7 +4,7 @@
 
 use super::core::Core;
 use super::noise;
-use base::{Cell, GroundShape, Vec2, VehicleFootprint};
+use base::{Cell, GroundShape, Vec2};
 use facts::{EventId, MoveId, WorldMap};
 use ports::{
     Ability, AbilityAsk, AbilityKind, AroundAnEvent, Aside, Begin, EventCore, EventPhase,
@@ -37,6 +37,21 @@ impl<'h, C, S> Turn<'h, C, S> {
     }
 }
 
+/// What an ability is handed for its turn, as far as the core itself writes on it once the turn is over.
+pub(super) trait WrittenOn<'a> {
+    fn on(&mut self) -> &mut GroundAndPlans<'a>;
+}
+impl<'a> WrittenOn<'a> for GroundAndPlans<'a> {
+    fn on(&mut self) -> &mut GroundAndPlans<'a> {
+        self
+    }
+}
+impl<'a> WrittenOn<'a> for AroundAnEvent<'a> {
+    fn on(&mut self) -> &mut GroundAndPlans<'a> {
+        &mut self.on
+    }
+}
+
 /// What one who wanted to go `by` from `from` was moved by, when he came to `to`. **It is not the way between the two
 /// places**, whose sum was rounded: where a whole part of the step was taken, that part is it.
 pub(super) fn moved_by(from: Vec2, by: Vec2, to: Vec2) -> Vec2 {
@@ -58,13 +73,10 @@ impl<C: Deref<Target = Core>, S: Deref<Target = [Slot]>> Turn<'_, C, S> {
     pub fn abilities(&self) -> impl Iterator<Item = &dyn Ability> {
         self.slots.iter().filter_map(|slot| slot.as_deref())
     }
-    pub fn has(&self, kind: AbilityKind) -> bool {
-        self.abilities().any(|ability| ability.kind() == kind)
-    }
     /// How fast it goes away, 0 for one that cannot.
     pub fn leaves_at(&self) -> f64 {
         self.abilities()
-            .find_map(|ability| ability.leaves_at())
+            .find_map(|ability| ability.leaves_at(self))
             .unwrap_or(0.0)
     }
 }
@@ -73,40 +85,130 @@ impl<C: DerefMut<Target = Core>, S: DerefMut<Target = [Slot]>> Turn<'_, C, S> {
     pub fn core_mut(&mut self) -> &mut Core {
         &mut self.core
     }
-    /// Gives each ability its turn, in the list's order.
-    pub fn each(&mut self, mut turn: impl FnMut(&mut dyn Ability, &mut dyn EventCore)) {
-        self.first(|ability, core| {
-            turn(ability, core);
+    /// Gives each ability its turn, in the list's order, and lends it `lent`.
+    pub fn each<'a, L: WrittenOn<'a>>(
+        &mut self,
+        lent: &mut L,
+        mut turn: impl FnMut(&mut dyn Ability, &mut dyn EventCore, &mut L),
+    ) {
+        self.first(lent, |ability, core, lent| {
+            turn(ability, core, lent);
             None::<()>
         });
     }
-    /// The same until one answers.
-    pub fn first<T>(
+    /// The same until one answers. What an ability left for the others to begin begins as its turn is over.
+    pub fn first<'a, L: WrittenOn<'a>, T>(
         &mut self,
-        mut turn: impl FnMut(&mut dyn Ability, &mut dyn EventCore) -> Option<T>,
+        lent: &mut L,
+        mut turn: impl FnMut(&mut dyn Ability, &mut dyn EventCore, &mut L) -> Option<T>,
     ) -> Option<T> {
         for at in 0..self.slots.len() {
             let Some(mut ability) = self.slots[at].take() else {
                 continue;
             };
-            let mut lent = Turn {
+            let mut core = Turn {
                 core: &mut *self.core,
                 slots: &mut *self.slots,
                 her: self.her,
             };
-            let answer = turn(&mut *ability, &mut lent);
+            let answer = turn(&mut *ability, &mut core, lent);
             self.slots[at] = Some(ability);
+            self.begin_what_waits(lent.on());
             if answer.is_some() {
                 return answer;
             }
         }
         None
     }
+
+    /// The solid body of a car comes down where the car stands clear of her.
+    pub fn let_a_cars_body_down(&mut self) {
+        if self.core.body_is_down {
+            return;
+        }
+        let is_clear = self
+            .abilities()
+            .find_map(|ability| ability.is_clear_of_her(self));
+        self.core.body_is_down = is_clear == Some(true);
+    }
+
+    /// An ability begins this once nobody is out of his slot for his turn any more, so that whoever ended the event can
+    /// be asked by the one that takes it away: at once where the core itself ends it.
+    fn begin_with_all_there(&mut self, what: Begin, on: &mut GroundAndPlans<'_>) {
+        self.core.waits_to_begin.push(what);
+        self.begin_what_waits(on);
+    }
+    fn begin_what_waits(&mut self, on: &mut GroundAndPlans<'_>) {
+        if self.core.waits_to_begin.is_empty() || self.slots.iter().any(Option::is_none) {
+            return;
+        }
+        // Taken out as a whole: each of them is heard by all before the next one, and `begin` comes by here again.
+        for what in std::mem::take(&mut self.core.waits_to_begin) {
+            self.begin(what, on);
+        }
+    }
+
+    /// It is over ([`EventCore::be_done`]); `its_speed` is that of a way chosen for it, by which one goes that has no
+    /// speed of its own.
+    fn be_over(&mut self, may_park: bool, its_speed: Option<f64>, on: &mut GroundAndPlans<'_>) {
+        if self.core.phase >= EventPhase::Parked {
+            return;
+        }
+        let how = Told::PursuitEnded {
+            row: self.core.charger_name(),
+            shaken_off: self.core.gave_up,
+        };
+        self.core.end_the_charge(how, on.told);
+        if self.core.row.parks_where_it_arrives() && may_park {
+            self.core.go_to(EventPhase::Parked);
+            // Its stride goes by the ground it covered, so that ends here with the whole of its way.
+            let mut length = 0.0;
+            for leg in self.core.path.windows(2) {
+                length += leg[1].distance_to(leg[0]);
+            }
+            self.core.travelled = length;
+        } else if its_speed.unwrap_or_else(|| self.leaves_at()) <= 0.0
+            || !self.core.row.leaves_behind().is_empty()
+        {
+            self.core.go_to(EventPhase::Gone);
+        } else {
+            self.core.go_to(EventPhase::Leaving);
+            let leaving = Begin::Leaving {
+                way: Vec::new(),
+                speed: None,
+                keep_off: base::CellRect::default(),
+            };
+            self.begin_with_all_there(leaving, on);
+        }
+    }
+
+    /// It goes out by a way chosen for it. A guard who left his barrier keeps his own.
+    pub fn leave_along(
+        &mut self,
+        way: Vec<Vec2>,
+        speed: Option<f64>,
+        keep_off: base::CellRect,
+        on: &mut GroundAndPlans<'_>,
+    ) {
+        if self.says(AbilityAsk::HasLeftItsBody) {
+            return;
+        }
+        let speed = speed.filter(|speed| *speed > 0.0);
+        self.be_over(false, speed, on);
+        if self.core.is_leaving() {
+            let leaving = Begin::Leaving {
+                way,
+                speed,
+                keep_off,
+            };
+            self.begin_with_all_there(leaving, on);
+        }
+    }
 }
 
 impl<C: Deref<Target = Core>, S: Deref<Target = [Slot]>> EventState for Turn<'_, C, S> {
     fn id(&self) -> EventId {
-        self.core.now.id
+        self.core.id
     }
     fn row(&self) -> &Rc<EventDef> {
         &self.core.row
@@ -196,7 +298,7 @@ impl<C: Deref<Target = Core>, S: Deref<Target = [Slot]>> EventState for Turn<'_,
         if !around.view.picture().has_area() {
             return true;
         }
-        if self.has(AbilityKind::Investigation) {
+        if self.core.row.investigates() {
             let drawn = self.core.drawn();
             return self.core.man.is_some()
                 && (!drawn.has_area() || around.view.sees_all(drawn))
@@ -378,7 +480,7 @@ impl<C: Deref<Target = Core>, S: Deref<Target = [Slot]>> Turn<'_, C, S> {
 
     /// The ground his warning's picture fills: for a roadblock's guard at the post on her side.
     fn warning_rect(&self) -> base::Rect {
-        if self.has(AbilityKind::BarrierPost) {
+        if self.core.row.leaves_its_body() {
             let her = self
                 .her
                 .map_or(Vec2::new(f64::INFINITY, f64::INFINITY), |her| her.place);
@@ -438,13 +540,9 @@ impl<C: DerefMut<Target = Core>, S: DerefMut<Target = [Slot]>> EventCore for Tur
     fn appear_where_it_stands(&mut self) {
         self.core.seen.place_before = self.core.place;
     }
-    /// Nothing is kept of it, nor of the next but one: the pieces of a body are laid out by its heading whenever they are
-    /// asked for.
-    fn turn_its_body_to(&mut self, _axis: Vec2) {}
     fn pin_its_body(&mut self, at: Option<Vec2>) {
         self.core.body_pinned_at = at;
     }
-    fn lay_its_body_on(&mut self, _ground: &VehicleFootprint, _heading: Vec2) {}
     fn be_only_its_barrier(&mut self) {
         self.core.go_to(EventPhase::BarrierAlone);
         self.core.notice.stop();
@@ -484,36 +582,12 @@ impl<C: DerefMut<Target = Core>, S: DerefMut<Target = [Slot]>> EventCore for Tur
     }
     /// What leaves something behind stops where that belongs, and what has no way to go is simply over.
     fn be_done(&mut self, may_park: bool, on: &mut GroundAndPlans<'_>) {
-        if self.core.phase >= EventPhase::Parked {
-            return;
-        }
-        let how = Told::PursuitEnded {
-            row: self.core.charger_name(),
-            shaken_off: self.core.gave_up,
-        };
-        self.core.end_the_charge(how, on.told);
-        if self.core.row.parks_where_it_arrives() && may_park {
-            self.core.go_to(EventPhase::Parked);
-            // Its stride goes by the ground it covered, so that ends here with the whole of its way.
-            let mut length = 0.0;
-            for leg in self.core.path.windows(2) {
-                length += leg[1].distance_to(leg[0]);
-            }
-            self.core.travelled = length;
-        } else if self.leaves_at() <= 0.0 || !self.core.row.leaves_behind().is_empty() {
-            self.core.go_to(EventPhase::Gone);
-        } else {
-            self.core.go_to(EventPhase::Leaving);
-            let leaving = Begin::Leaving {
-                way: Vec::new(),
-                speed: None,
-                keep_off: base::CellRect::default(),
-            };
-            self.begin(leaving, on);
-        }
+        self.be_over(may_park, None, on);
     }
     fn end_its_route(&mut self, on: &mut GroundAndPlans<'_>) {
-        if self.core.row.drives() {
+        let its_move = on.moves.proposed.the_move(self.core.its_move);
+        let is_mid_step = its_move.is_some_and(|its_move| its_move.is_mid_step());
+        if self.core.row.drives() && is_mid_step {
             self.core.ends_its_route = true;
         } else {
             self.be_done(true, on);
@@ -526,7 +600,7 @@ impl<C: DerefMut<Target = Core>, S: DerefMut<Target = [Slot]>> EventCore for Tur
     fn is_shut_off(&mut self, on: &mut GroundAndPlans<'_>) {
         self.be_done(true, on);
         if self.core.is_leaving() {
-            self.begin(Begin::FacingHerFirst(FACES_HER_SHUT_OFF), on);
+            self.begin_with_all_there(Begin::FacingHerFirst(FACES_HER_SHUT_OFF), on);
         }
     }
     fn stopped_her(&mut self, on: &mut GroundAndPlans<'_>) {
@@ -537,14 +611,14 @@ impl<C: DerefMut<Target = Core>, S: DerefMut<Target = [Slot]>> EventCore for Tur
     fn begin(&mut self, what: Begin, on: &mut GroundAndPlans<'_>) -> bool {
         let her = self.her;
         let mut began = false;
-        self.first(|ability, core| {
+        self.first(on, |ability, core, on| {
             began |= ability.begin(&what, core, her, on);
             (began && !what.is_for_all()).then_some(())
         });
         began
     }
     fn step_aside(&mut self, aside: Aside, around: &mut AroundAnEvent<'_>) -> Option<Vec2> {
-        self.first(|ability, core| {
+        self.first(around, |ability, core, around| {
             (ability.kind() == AbilityKind::Bump).then(|| ability.step_aside(aside, core, around))
         })
         .unwrap_or(match aside {
@@ -553,7 +627,7 @@ impl<C: DerefMut<Target = Core>, S: DerefMut<Target = [Slot]>> EventCore for Tur
         })
     }
     fn walk_back(&mut self, around: &mut AroundAnEvent<'_>, px: f64) -> bool {
-        self.first(|ability, core| {
+        self.first(around, |ability, core, around| {
             (ability.kind() == AbilityKind::Officer).then(|| ability.walk_back(core, around, px))
         })
         .unwrap_or(false)

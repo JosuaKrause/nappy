@@ -64,7 +64,7 @@ impl Ability for Unreachable {
             core.go_to(EventPhase::Gone);
         }
     }
-    fn save(&self, _core: &dyn EventState) -> Option<(&'static str, Json)> {
+    fn save(&self, _core: &dyn EventState) -> Option<Json> {
         let mut state = OrderedMap::default();
         state.insert("gap_looked_at".to_owned(), Json::Number(self.gap_looked_at));
         state.insert("look_clock".to_owned(), Json::Number(self.look_clock));
@@ -72,7 +72,7 @@ impl Ability for Unreachable {
             "not_closing_for".to_owned(),
             Json::Number(self.not_closing_for),
         );
-        Some(("EventUnreachable", Json::Record(state)))
+        Some(Json::Record(state))
     }
     fn restore(&mut self, state: &Json, _core: &mut dyn EventCore, _on: &mut GroundAndPlans<'_>) {
         let read = |key: &str| state.get(key).and_then(Json::as_f64);

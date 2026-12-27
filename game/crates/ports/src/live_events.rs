@@ -18,8 +18,6 @@ use std::rc::Rc;
 #[derive(Clone, Debug)]
 pub struct EventNow {
     pub id: EventId,
-    /// The plan it came from, `None` for one a scene or a task sent.
-    pub plan: Option<PlanId>,
     pub row: Rc<EventDef>,
     /// Its name in the log, which tells two of a row apart.
     pub logged_name: String,
@@ -34,7 +32,8 @@ pub struct EventNow {
     pub age: f64,
     pub reach: EventReach,
     pub is: EventIs,
-    /// What it stands on, `None` for one with no solid part.
+    /// What it stands on, `None` for one with no solid part. It lies along [`EventSeen::axis`]. A car has one as soon as it
+    /// stood clear of her once, driving or not.
     pub solid: Option<(GroundShape, Vec2)>,
     /// The box round that, turned as it is.
     pub solid_box: Option<Rect>,
@@ -258,6 +257,9 @@ pub trait EventsAtHand: LiveEvents {
         gone: &[PlanId],
         new: PlanId,
     ) -> Option<EventId>;
+    /// The plan's event, where it is in the world. Whoever brings the events in and out keeps this, and no event says it of
+    /// itself: a plan may let go of one that stays ([`EventsAtHand::let_go_of_the_last`]).
+    fn of_plan(&self, plan: PlanId) -> Option<EventId>;
     /// Whether the plan's waiting event may set off unseen.
     fn may_set_off(&self, plan: PlanId) -> bool;
     /// Lets it set off, `None` where it may not after all.
@@ -429,13 +431,13 @@ pub enum EventWord {
     /// One of its men is out, as this event. The manager tells that one in turn whose man he is
     /// ([`EventWord::GotOutOf`]).
     LetOut(EventId),
-    /// This event is a man who got out of that vehicle, the one he walks back to (`EventInstance.walk_back_to()`).
-    /// **The core does not turn him as it hears this.** The old call turned him, in the same breath, away from the
-    /// vehicle's place (unless he stands on it), and then to the one he is after where there is one
-    /// (`EventPursuit.face_the_one_he_is_after()`). Both are for the ability that answers [`Begin::ComingOutOf`] to do
-    /// (the part `an-event`, its chasing module), which knows him for a man on foot. **Neither this word nor that one
-    /// brings the vehicle's place**, only its number, so the first turn needs the place handed to it.
-    GotOutOf(EventId),
+    /// This event is a man who got out of that vehicle, which stands `at`, and the one he walks back to
+    /// (`EventInstance.walk_back_to()`). He turns away from it, unless he stands on it, and in the same breath to the one
+    /// he is after where there is one ([`crate::Begin::ComingOutOf`]). Nothing for one that is no man on foot.
+    GotOutOf {
+        vehicle: EventId,
+        at: Vec2,
+    },
     LetsOutAs(Rc<EventDef>),
     /// It notices her here, with this notice in place of its own, and stands for it or not.
     NoticeHer {
@@ -445,7 +447,9 @@ pub enum EventWord {
     },
     /// It goes away because its task is done.
     LeaveForACompletedTask,
-    /// It walks this way out, at this speed (its own where `None`), and keeps off this ground.
+    /// It walks this way out, at this speed (its own where `None`), and keeps off this ground. One on its way out already
+    /// takes this one; nothing for one that is gone, parked, only its barrier or a guard who left it. It parks nowhere, and
+    /// one that leaves something behind is simply gone.
     LeaveAlong {
         way: Vec<Vec2>,
         speed: Option<f64>,
@@ -487,6 +491,8 @@ pub struct EventSeen {
     /// The place of the step before; a picture is drawn between the two. It is [`EventSeen::place`] once the event was put
     /// down, moved or came back, so that nothing slides there.
     pub place_before: Vec2,
+    /// Where its solid part stands: its place, or where the barrier stands whose guard walks elsewhere.
+    pub body_place: Vec2,
     pub facing: Vec2,
     /// The way its long side runs.
     pub axis: Vec2,
@@ -528,8 +534,6 @@ pub struct EventSeen {
     pub posts: Option<PostsSeen>,
     /// Where the placards of a protest point ([`crate::AroundAnEvent::placards_point_at`]), `None` for nowhere.
     pub placards_point_at: Option<Vec2>,
-    /// The pieces a barrier of several is made of: each piece's name and where it stands.
-    pub pieces: Vec<(&'static str, Vec2)>,
     /// Somebody it holds, where he stood and his coat.
     pub holds: Option<(Vec2, Color)>,
     /// The birds or beasts it is made of, in the order they were scattered; empty for a thing that is no flock.
@@ -618,6 +622,7 @@ impl EventSeen {
             row: Rc::clone(&event.row),
             place: event.place,
             place_before: event.place,
+            body_place: event.body_place,
             facing: event.facing,
             axis: event.facing,
             phase: event.phase,
@@ -643,7 +648,6 @@ impl EventSeen {
             guard: event.guard,
             posts: None,
             placards_point_at: None,
-            pieces: Vec::new(),
             holds: None,
             flock: Vec::new(),
             footprint: Rect::default(),
@@ -671,6 +675,8 @@ pub struct Caret {
 #[derive(Clone, Debug, Default)]
 pub struct FakeEvents {
     pub live: crate::Seats<EventNow>,
+    /// Which event is whose plan's.
+    pub of_plans: Vec<(PlanId, EventId)>,
     pub loudest: Vec<(EventId, f64)>,
     pub seen: Vec<EventSeen>,
     pub spawned: Vec<(EventId, Spawn)>,
@@ -695,15 +701,6 @@ impl FakeEvents {
         self.live.get_mut(id).expect("it just sat down").id = id;
         id
     }
-
-    fn of_plan(&self, plan: PlanId) -> Option<EventId> {
-        let is_its = |id: &&EventId| {
-            self.live
-                .get(**id)
-                .is_some_and(|event| event.plan == Some(plan))
-        };
-        self.live.ids().iter().find(is_its).copied()
-    }
 }
 
 impl EventNow {
@@ -714,7 +711,6 @@ impl EventNow {
                 seat: 0,
                 filling: 0,
             },
-            plan: None,
             row: Rc::clone(row),
             logged_name: row.id().to_owned(),
             place,
@@ -839,9 +835,9 @@ impl EventsAtHand for FakeEvents {
         }
         into_the_world.then(|| {
             let what = on.plans.plan(plan);
-            let mut event = EventNow::standing(what.row(), what.placed_at());
-            event.plan = Some(plan);
-            self.stand(event)
+            let id = self.stand(EventNow::standing(what.row(), what.placed_at()));
+            self.of_plans.push((plan, id));
+            id
         })
     }
     fn move_the_body(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) {
@@ -864,6 +860,11 @@ impl EventsAtHand for FakeEvents {
         }
         self.stream(on, new, true)
     }
+    fn of_plan(&self, plan: PlanId) -> Option<EventId> {
+        let mut its = self.of_plans.iter();
+        its.find(|(whose, id)| *whose == plan && self.live.get(*id).is_some())
+            .map(|(_, id)| *id)
+    }
     fn may_set_off(&self, plan: PlanId) -> bool {
         self.may_set_off.contains(&plan)
     }
@@ -873,9 +874,7 @@ impl EventsAtHand for FakeEvents {
             .flatten()
     }
     fn let_go_of_the_last(&mut self, _on: &mut GroundAndPlans<'_>, plan: PlanId, _her: Vec2) {
-        if let Some(event) = self.of_plan(plan).and_then(|id| self.live.get_mut(id)) {
-            event.plan = None;
-        }
+        self.of_plans.retain(|(whose, _)| *whose != plan);
     }
 }
 
