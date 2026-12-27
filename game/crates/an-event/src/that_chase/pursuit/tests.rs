@@ -664,9 +664,18 @@ fn neither_a_man_who_stops_her_nor_one_after_a_passer_by_is_at_her() {
     for row in [stops, taker] {
         let mut street = Street::new();
         street.put_her(down(10.0));
+        // Somebody for the one who takes a passer-by to run at, or he would be on his way back at once.
+        let coat = base::Color {
+            r: 0.0,
+            g: 0.0,
+            b: 0.0,
+            a: 1.0,
+        };
+        street.view = SeenGround::around(here());
+        street.crowd.walkers = vec![(ports::WalkerId(1), down(-100.0), coat)];
         let mut event = made(&mut street, &row);
         street.step(&mut event, 2.0 * STEP);
-        assert!(!event.now().is.at_her);
+        assert!(event.now().phase < EventPhase::Leaving && !event.now().is.at_her);
     }
 }
 
