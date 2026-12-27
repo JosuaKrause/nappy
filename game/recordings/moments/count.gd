@@ -9,11 +9,13 @@ extends Node
 ## - `log:<kind> <text>`: a line of the run log, as handed to the log.
 ## - `signal:<name> <args>`: a signal of `EventBus`; a node among the args is its row's id, a place
 ##   is left out. While no walk is on, only those of `TOLD_BETWEEN_WALKS`.
-## - `row:<id>:<phase>`: a live event of the catalogue row `<id>`: `waiting`, `warning`, `active`,
-##   `stopped`, `leaving`, `parked`, `spent`; the one drawn as a pelican is `row:pelican:<phase>`.
+## - `row:<id>:<phase>`: a live event of the catalogue row `<id>`, in the phase it keeps itself
+##   (`EventInstance.Phase`); the one drawn as a pelican is `row:pelican:<phase>`.
 ## - `behaviour:<name> <id>`: one of the things an event does, seen doing it.
 ## - `car:<state>`, `walker:<state>`, `park:<state>`, `her:<state>`, `baby:<state>`, `badge:<state>`,
 ##   `arrow:<name>`, `seal:near`, `wall:near`, `door:near`: states asked each step.
+## - `her:touched`, `baby:fed_by_others`: whether anything but the ground has moved, held or stopped her yet, and whether
+##   anything but herself has fed the meter: until then step 1's game, with nobody in it, is held to the same walk.
 ## - `flow:<mode>`: the screen in front of the walk, with `flow:paused` and `flow:resumed`.
 ## - `carried:<what>`: what a walk that goes on after a day's end finds of the day before.
 ## - `escape:<section>:row:<id>:<phase>`: a row again while she is in the escape, 1 its building,
@@ -26,6 +28,9 @@ extends Node
 ## Nothing is asked by a distance alone, and no state is asked but while a walk is on: not behind the
 ## title, a brief, a summary or the pause.
 ##
+## Here a state is only read; what is said of it is said by `signs.gd`, beside this file. `count.sh check` tries the
+## column `not_by` of the list: for each moment one case in which it must not come (`_check_the_signs()`).
+##
 ## **It only reads, but for the machine's clock.** A private variable is read by `get()`. What the game
 ## does by the time a machine takes would make two runs of one walk differ, so those clocks stand
 ## (`_stop_the_clocks()`): the budget of the work ahead of her, that of the scenery made ready round her,
@@ -36,23 +41,17 @@ extends Node
 ##   fact) and `<path>.facts.tsv` (fact, step, day: every distinct fact, for writing patterns).
 ## - `MOMENTS_STEPS`: physics steps after which the game is quit; 0, the default, lets it end itself.
 ## - `MOMENTS_LOG`: a run log to read in place of a run.
+## - `MOMENTS_CHECK`: 1 to try each moment's `not_by`, with no game, and quit with 1 where one does not hold.
 
 const MAIN := preload("res://scenes/main.tscn")
 const MainScript := preload("res://src/main.gd")
+const Signs := preload("res://game/recordings/moments/signs.gd")
 const LIST := "res://game/recordings/moments.tsv"
-const CAR_CLOSE_PX := 128.0
-const WALKER_CLOSE_PX := 40.0
-const FAST_PX_PER_SECOND := 80.0
-const MOVED_PX := 48.0
-## A step that covers less than this is a stand.
-const STOOD_PX := 0.25
 const PLANS_EVERY := 10
 const LAST_COUNT := 1000000
 ## The kinds of the run log's lines that say how long the machine took.
 const TIMED_KINDS: Array[String] = ["texture", "frame"]
 const NO_BUDGET_USEC := 1 << 40
-## A car or a walker that moved further than this in one step was put down anew.
-const PUT_DOWN_PX := 64.0
 const LOOK_UP_EVERY := 15
 const SKIPPED_SIGNALS: Array[String] = ["sleepiness_changed", "excitement_changed",
 		"day_time_changed"]
@@ -90,9 +89,14 @@ var _is_walking := false
 var _was_paused := false
 var _badges_up: Dictionary[String, bool] = {}
 var _excited := -1.0
-## Where each car and walker was a step ago, and which was put down anew and not seen since.
+## The tile she stood on a step ago.
+var _last_tile := ""
+## Where each car and walker was a step ago, which way along which street, and which was put down anew and not seen since.
 var _places: Dictionary[int, Vector2] = {}
+var _ways: Dictionary[int, Vector3i] = {}
 var _put_down: Dictionary[int, bool] = {}
+## The way each long vehicle went a step ago.
+var _ways_of_events: Dictionary[int, Vector2] = {}
 ## When each of the park's people in sight moves next, by their own clock.
 var _park_clocks: Dictionary[int, float] = {}
 
@@ -110,6 +114,9 @@ class Heard extends "res://tests/recording_log.gd":
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_physics_priority = 1000
+	if OS.get_environment("MOMENTS_CHECK") == "1":
+		_check_the_signs()
+		return
 	_open_the_answers()
 	_cap = OS.get_environment("MOMENTS_STEPS").to_int()
 	var from_log := OS.get_environment("MOMENTS_LOG")
@@ -136,38 +143,112 @@ func _stop_the_clocks(node: Node) -> void:
 		(node as SceneryResidency).budget_usec = NO_BUDGET_USEC
 
 
-## Reads the list once a process, and opens the two files the answers go into.
-func _open_the_answers() -> void:
-	if _loaded:
-		return
-	_loaded = true
+## Every moment of the list, as its line's cells by the names of the columns; none where the list cannot be read.
+static func _read_the_list() -> Array[Dictionary]:
+	var moments: Array[Dictionary] = []
 	var list := FileAccess.open(LIST, FileAccess.READ)
 	if list == null:
 		push_error("moments: cannot read %s" % LIST)
-		get_tree().quit(2)
-		return
-	var told := -1
+		return moments
+	var columns := PackedStringArray()
 	while not list.eof_reached():
 		var line := list.get_line()
 		if line.is_empty() or line.begins_with("#"):
 			continue
 		var cells := line.split("\t")
-		if told < 0:
-			told = cells.find("told_by")
+		if columns.is_empty():
+			columns = cells
 			continue
-		if cells.size() <= told:
+		if cells.size() != columns.size():
 			push_error("moments: a line without its columns: %s" % line)
 			continue
+		var moment := {}
+		for i in columns.size():
+			moment[columns[i]] = cells[i]
 		var pattern := RegEx.new()
-		if pattern.compile(cells[told]) != OK:
+		if pattern.compile(cells[columns.find("told_by")]) != OK:
 			push_error("moments: %s has a pattern that does not compile" % cells[0])
 			continue
-		_unmet.append({"name": cells[0], "pattern": pattern})
+		moment["pattern"] = pattern
+		moments.append(moment)
+	return moments
+
+
+## Reads the list once a process, and opens the two files the answers go into.
+func _open_the_answers() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	_unmet = _read_the_list()
+	if _unmet.is_empty():
+		get_tree().quit(2)
+		return
 	var out := OS.get_environment("MOMENTS_OUT")
 	if out == "":
 		out = "user://moments"
 	_met_file = FileAccess.open(out + ".met.tsv", FileAccess.WRITE)
 	_facts_file = FileAccess.open(out + ".facts.tsv", FileAccess.WRITE)
+
+
+## **Tries for each moment the case in which it must not come** (its `not_by`), and says each that does not hold. A case is
+## a fact as it stands, or `read:<kind>` with what is read on a made-up step, handed to `Signs`: `what=value`, and for one
+## thing at least `what=value>other`, which does not come to the moment with the first and does with the other.
+func _check_the_signs() -> void:
+	var wrong := PackedStringArray()
+	var moments := _read_the_list()
+	for moment in moments:
+		var named: String = moment["name"]
+		var pattern: RegEx = moment["pattern"]
+		var cases: String = moment["not_by"]
+		for case: String in cases.split(" | "):
+			if not case.begins_with("read:"):
+				if case.strip_edges().is_empty() or not case.contains(":"):
+					wrong.append("%s: no case in which it must not come" % named)
+				elif pattern.search(case) != null:
+					wrong.append("%s comes by '%s'" % [named, case])
+				continue
+			var words := case.trim_prefix("read:").split(" ", false)
+			var without := {}
+			var with := {}
+			for word in words.slice(1):
+				var what := word.get_slice("=", 0)
+				var values := word.substr(what.length() + 1).split(">")
+				without[what] = _as_read(values[0])
+				with[what] = _as_read(values[values.size() - 1])
+			if words[0] not in Signs.kinds() or not case.contains(">"):
+				wrong.append("%s: a case that cannot be tried: %s" % [named, case])
+				continue
+			if _any_tells(pattern, Signs.of(words[0], without)):
+				wrong.append("%s comes on the step it must not: %s" % [named, case])
+			if not _any_tells(pattern, Signs.of(words[0], with)):
+				wrong.append("%s does not come on the step it must: %s" % [named, case])
+	for line in wrong:
+		print("WRONG %s" % line)
+	print("%d moments tried, %d wrong" % [moments.size(), wrong.size()])
+	get_tree().quit(0 if wrong.is_empty() and not moments.is_empty() else 1)
+
+
+## A value of a made-up step as the game would hand it: a yes, a number, or a word with a `~` for each space.
+static func _as_read(word: String) -> Variant:
+	if word == "yes":
+		return true
+	if word == "no":
+		return false
+	if word.is_valid_float():
+		return word.to_float()
+	return word.replace("~", " ")
+
+
+static func _any_tells(pattern: RegEx, facts: PackedStringArray) -> bool:
+	for fact in facts:
+		if pattern.search(fact) != null:
+			return true
+	return false
+
+
+func _see_all(facts: PackedStringArray) -> void:
+	for fact in facts:
+		_see(fact)
 
 
 ## Says `fact` happened now: written once, and matched against every moment not met yet.
@@ -299,7 +380,6 @@ func _physics_process(_delta: float) -> void:
 	if flow == null:
 		return
 	var mode := flow.mode()
-	_see("flow:%s" % str(RunFlow.Mode.keys()[mode]).to_lower())
 	# A scene recipe's escape walks without a screen to continue from, in the mode it booted in.
 	var walks := mode == RunFlow.Mode.WALKING \
 			or (mode == RunFlow.Mode.BOOTING and flow.plays_an_authored_scene())
@@ -308,15 +388,13 @@ func _physics_process(_delta: float) -> void:
 		walks = false
 	var pause: PauseScreen = _main.get("_pause") as PauseScreen
 	var paused := walks and pause != null and pause.is_open()
-	if paused:
-		_see("flow:paused")
 	_is_walking = walks and not get_tree().paused
+	_see_all(Signs.walk({"mode": str(RunFlow.Mode.keys()[mode]).to_lower(), "walks": walks, "pause_open": paused,
+			"was_paused": _was_paused and _is_walking}))
 	if not _is_walking:
-		_was_paused = _was_paused or paused
+		_was_paused = walks and (_was_paused or paused)
 		return
-	if _was_paused:
-		_was_paused = false
-		_see("flow:resumed")
+	_was_paused = false
 	_ask_what_was_carried_on()
 	var at := player.global_position
 	_ask_about_her(player, at)
@@ -354,21 +432,15 @@ func _ask_what_was_carried_on() -> void:
 		_walked_day = _day
 		return
 	var now := _what_stands()
-	if _ended == GameEnums.DayResult.WON and _day == _walked_day + 1:
-		_see("carried:the_next_day")
-		if now["spent"] != _at_dawn["spent"]:
-			_see("carried:what_the_day_left")
-		if now["tasks"] != _at_dawn["tasks"]:
-			_see("carried:the_tasks_done")
-	elif _ended != GameEnums.DayResult.WON and _day == _walked_day:
-		_see("carried:the_day_again")
-		if _at_the_end["spent"] != _at_dawn["spent"] and now["spent"] == _at_dawn["spent"]:
-			_see("carried:what_a_lost_day_gives_back")
+	_see_all(Signs.carried({"day": _day, "walked": _walked_day, "won": _ended == GameEnums.DayResult.WON,
+			"spent": now["spent"], "tasks": now["tasks"], "dawn_spent": _at_dawn["spent"], "dawn_tasks": _at_dawn["tasks"],
+			"end_spent": _at_the_end["spent"]}))
 	_ended = -1
 	_at_dawn = now
 	_walked_day = _day
 	_last_at = Vector2.INF
 	_excited = -1.0
+	_badges_up = {}
 
 
 ## The badges at the screen's edge and the two arrows of the HUD.
@@ -378,18 +450,15 @@ func _ask_about_the_screen() -> void:
 	if edge != null and is_instance_valid(edge):
 		for badge: EdgeBadges.Badge in edge.badges().announcing():
 			up[badge.logged_name()] = true
-			_see("badge:up %s" % badge.logged_name())
-			_see("row:%s:warning" % badge.logged_name())
-	for named: String in _badges_up:
-		if not up.has(named):
-			_see("badge:down %s" % named)
+	for named: String in up.keys() + _badges_up.keys():
+		_see_all(Signs.badges({"id": named, "up": up.has(named), "was_up": _badges_up.has(named)}))
 	_badges_up = up
 	var hud: Node = _main.get("_hud") as Node
 	if hud != null and is_instance_valid(hud):
 		for arrow: String in ["_home_arrow", "_task_arrow"]:
 			var shown: HomeArrow = hud.get(arrow) as HomeArrow
-			if shown != null and shown.visible and shown.active:
-				_see("arrow:%s" % arrow.trim_prefix("_").trim_suffix("_arrow"))
+			_see_all(Signs.badges({"id": arrow.trim_prefix("_").trim_suffix("_arrow"),
+					"arrow_shown": shown != null and shown.visible and shown.active}))
 
 
 func _ask_about_her(player: Stroller, at: Vector2) -> void:
@@ -397,57 +466,32 @@ func _ask_about_her(player: Stroller, at: Vector2) -> void:
 		_last_day = _day
 		_last_at = Vector2.INF
 	var covered := at.distance_to(_last_at) if _last_at != Vector2.INF else INF
-	if covered > MOVED_PX and covered < INF:
-		_see("her:moved")
 	_last_at = at
-	if player.is_detained():
-		_see("her:detained")
-	if player.is_led():
-		_see("her:led")
-	if not player.visible:
-		_see("her:hidden")
-	if player.is_carrying():
-		_see("her:carrying")
 	var shove: Vector2 = player.get("_shove")
-	if shove != Vector2.ZERO:
-		_see("her:shoved")
 	var focused: bool = player.get("_camera_focused")
-	if focused:
-		_see("her:camera_focused")
-	var alert: int = player.alert_level()
-	if alert != Stroller.Alert.NONE:
-		_see("her:alert:%s" % str(Stroller.Alert.keys()[alert]).to_lower())
-	if player.run_excess_ratio() > 0.0:
-		_see("her:running")
-	elif player.is_idle():
-		_see("her:standing")
-	else:
-		_see("her:walking")
-	# A slide or a stand is hers only where her own step met something: not while the game holds or
-	# leads her, when the last step's collisions are old.
-	var pressed := player.input_she_moves_by()
-	if pressed != Vector2.ZERO and not player.is_detained() and not player.is_led():
-		for i in player.get_slide_collision_count():
-			var met := _what_she_met(player.get_slide_collision(i).get_collider())
-			_see("her:%s %s" % ["blocked" if covered < STOOD_PX else "slides", met])
+	var tile := ""
 	var on_calm := false
 	var city: City = _main.get("_city") as City
 	if city != null and is_instance_valid(city) and city.map() != null:
-		var tile := city.map().tile_type_at_world(at)
-		_see("her:on:%s" % str(GameEnums.TileType.keys()[tile]).to_lower())
-		on_calm = Tile.is_calm(tile)
+		var type := city.map().tile_type_at_world(at)
+		tile = str(GameEnums.TileType.keys()[type]).to_lower()
+		on_calm = Tile.is_calm(type)
+	var read := {"covered": covered, "section": _section, "detained": player.is_detained(), "led": player.is_led(),
+			"hidden": not player.visible, "carrying": player.is_carrying(), "shoved": shove != Vector2.ZERO,
+			"camera_focused": focused, "alert": str(Stroller.Alert.keys()[player.alert_level()]).to_lower(),
+			"runs": player.run_excess_ratio() > 0.0, "idle": player.is_idle(),
+			"pressed": player.input_she_moves_by() != Vector2.ZERO, "tile": tile, "came_from": _last_tile}
+	_see_all(Signs.her(read))
+	for i in player.get_slide_collision_count():
+		read["met"] = _what_she_met(player.get_slide_collision(i).get_collider())
+		_see_all(Signs.her(read))
+	_last_tile = tile
 	var baby: Baby = _main.get("_baby") as Baby
 	if baby != null and is_instance_valid(baby):
-		_see("baby:%s" % str(GameEnums.BabyState.keys()[baby.condition()]).to_lower())
-		var cue: int = baby.cue()
-		_see("baby:cue:%s" % str(Baby.Cue.keys()[cue]).to_lower())
-		if baby.stall_reason() != "":
-			_see("baby:stall:%s" % baby.stall_reason())
-		if baby.self_landed() > 0.0:
-			_see("baby:fed_by_her_own_running_or_the_alley")
 		var excited := baby.excitement_level()
-		if on_calm and baby.is_awake() and _excited > excited:
-			_see("baby:soothed_awake_on_calm_ground")
+		_see_all(Signs.baby({"state": str(GameEnums.BabyState.keys()[baby.condition()]).to_lower(),
+				"cue": str(Baby.Cue.keys()[baby.cue()]).to_lower(), "stall": baby.stall_reason(), "on_calm": on_calm,
+				"self_landed": baby.self_landed(), "falls": _excited > excited}))
 		_excited = excited
 
 
@@ -477,127 +521,107 @@ static func _is_in_sight(instance: EventInstance, view: VisibleView) -> bool:
 
 
 func _ask_about_events(events: EventManager, at: Vector2, view: VisibleView) -> void:
+	var baby: Baby = _main.get("_baby") as Baby
+	var incoming := baby.last_frame_incoming() if baby != null and is_instance_valid(baby) else 0.0
+	# A badge whose thing is not in the world yet is its warning.
+	var warned_of := _badges_up.duplicate()
 	for instance: EventInstance in events.instances():
 		if not is_instance_valid(instance) or instance.is_gone():
 			continue
-		var reaches := instance.field_reaches(at) and instance.current_intensity() > 0.0
-		if not reaches and not _is_in_sight(instance, view):
+		var named := instance.logged_name()
+		var has_a_badge := instance.was_warned_of() and _badges_up.has(named)
+		if has_a_badge:
+			warned_of.erase(named)
+		var hears := instance.field_reaches(at) and instance.current_intensity() > 0.0
+		var in_sight := _is_in_sight(instance, view)
+		if not hears and not in_sight and not has_a_badge:
 			continue
-		var id := instance.row_id()
-		var phase := "active"
-		if instance.is_waiting():
-			phase = "waiting"
-		elif instance.has_stopped_her():
-			phase = "stopped"
-		elif instance.is_on_its_way_out():
-			phase = "leaving"
-		elif instance.has_parked():
-			phase = "parked"
-		elif instance.is_telegraphing():
-			phase = "warning"
-		var composed: EventBehaviours = instance.get("_composed") as EventBehaviours
-		if composed != null and composed.barrier_post() != null \
-				and composed.barrier_post().is_spent():
-			phase = "spent"
-		_see("row:%s:%s" % ["pelican" if instance.is_drawn_as_a_pelican() else id, phase])
-		if _section != 0:
-			_see("escape:%d:row:%s:%s" % [_section, id, phase])
-		if reaches:
-			_see("baby:fed_by_row:%s" % id)
-		if composed != null:
-			_ask_what_it_does(instance, composed, id)
+		var kept: EventInstance.Phase = instance.get("_phase")
+		var phase := str(EventInstance.Phase.keys()[kept]).to_lower()
+		_see_all(Signs.event({"id": named, "phase": phase, "in_sight": in_sight, "heard": hears, "badge": has_a_badge,
+				"section": _section}))
+		if hears:
+			_see_all(Signs.baby({"state": "", "hears": instance.row_id(), "incoming": incoming,
+					"fed_by_others": true}))
+		if hears or in_sight:
+			_ask_what_it_does(instance, phase)
+	for named: String in warned_of:
+		_see_all(Signs.event({"id": named, "phase": "warning", "badge": true, "section": _section}))
 	if _step % PLANS_EVERY == 0:
 		for plan: EventPlan in events.plans():
 			var stands: Vector2 = plan.get("_position")
-			if not view.sees(stands):
-				continue
 			var is_a_seal: bool = plan.get("_is_a_seal")
-			if is_a_seal:
-				_see("seal:near")
-			if plan.is_in_the_wall():
-				_see("wall:near")
-			if plan.is_door():
-				_see("door:near")
+			_see_all(Signs.plan({"in_view": view.sees(stands), "spent": plan.is_spent(), "seal": is_a_seal,
+					"wall": plan.is_in_the_wall(), "door": plan.is_door()}))
 
 
-func _ask_what_it_does(instance: EventInstance, composed: EventBehaviours, id: String) -> void:
-	var moving := instance.pace_in_the_last_tick() > 0.0
+## Whether what went `before` goes another way `now`, both under way.
+static func _heads_off(before: Vector2, now: Vector2) -> bool:
+	return before != Vector2.ZERO and now != Vector2.ZERO and absf(before.angle_to(now)) > 0.001
+
+
+func _ask_what_it_does(instance: EventInstance, phase: String) -> void:
+	var composed: EventBehaviours = instance.get("_composed") as EventBehaviours
+	if composed == null:
+		return
+	var read := {"id": instance.row_id(), "phase": phase, "pace": instance.pace_in_the_last_tick()}
 	var post := composed.barrier_post()
 	if post != null:
-		if post.has_left_its_body():
-			_see("behaviour:barrier_post %s" % id)
-		if post.has_the_far_guard_left():
-			_see("behaviour:roadblock_far_guard %s" % id)
+		read["left_its_barrier"] = post.has_left_its_body()
+		read["far_guard_walks"] = post.where_the_far_guard_walks() != Vector2.INF
 	var bump := composed.bump()
 	if bump != null:
 		var aside: Vector2 = bump.get("_aside")
-		if aside != Vector2.ZERO:
-			_see("behaviour:bump %s" % id)
+		read["aside"] = aside != Vector2.ZERO
 	var car := composed.car()
 	if car != null:
-		if moving:
-			_see("behaviour:car_driving %s" % id)
-		var standing: bool = car.get("_standing")
+		read["drives"] = true
 		var travelled: float = car.get("_travelled")
-		if standing and travelled > 0.0:
-			_see("behaviour:car_stands_for_her %s" % id)
+		read["has_driven"] = travelled > 0.0
+		# What the car itself goes by as it checks its step: it stands, and does not set off for her.
+		read["stands_for_her"] = car.call("_stands_on_for_her", instance.global_position)
 		var berth: EventCarBerth = car.get("_berth") as EventCarBerth
-		if berth != null and berth.beside() != Vector2.ZERO:
-			_see("behaviour:car_berth %s" % id)
-	if composed.departure() != null and instance.is_on_its_way_out():
-		_see("behaviour:departure %s" % id)
+		read["over"] = berth != null and berth.beside() != Vector2.ZERO
 	var route := composed.route()
 	if route != null:
-		if moving:
-			_see("behaviour:route_walk %s" % id)
+		read["on_a_route"] = true
 		var queue: EventDoorQueue = route.get("_queue") as EventDoorQueue
 		if queue != null:
-			var state: int = queue.get("_state")
-			if state != 0:
-				_see("behaviour:door_queue %s" % id)
-		var back: TrailingBack = route.get("_back") as TrailingBack
-		if back != null and moving:
-			_see("behaviour:trailing_back %s" % id)
-	if composed.flock() != null and id == "pigeon_flock" and instance.is_past_its_warning():
-		_see("behaviour:flock %s" % id)
+			var state: EventDoorQueue.State = queue.get("_state")
+			read["waits_at_a_hut"] = state == EventDoorQueue.State.WAITING
+		if route.get("_back") as TrailingBack != null:
+			read["is_long"] = true
+			var walks := instance.travel_velocity()
+			read["its_back_swings"] = _heads_off(_ways_of_events.get(instance.get_instance_id(), walks) as Vector2, walks)
+			_ways_of_events[instance.get_instance_id()] = walks
+	read["is_a_flock"] = composed.flock() != null and instance.row_id() == "pigeon_flock"
 	var grab := composed.grab()
 	if grab != null:
-		if grab.is_holding():
-			_see("behaviour:grab_holding %s" % id)
-		elif grab.is_running():
-			_see("behaviour:grab_running %s" % id)
+		read["holds_somebody"] = grab.is_holding()
+		read["runs_at_somebody"] = grab.is_running()
 	var hold := composed.hold()
-	if hold != null and hold.is_running():
-		_see("behaviour:hold %s" % id)
+	read["holds_her"] = hold != null and hold.is_running()
 	var investigation := composed.investigation()
-	if investigation != null and not investigation.its_officers().is_empty():
-		_see("behaviour:investigation %s" % id)
+	read["has_men_out"] = investigation != null and not investigation.its_officers().is_empty()
 	var on_foot := composed.on_foot()
-	if on_foot != null:
-		if on_foot.has_stopped_her():
-			_see("behaviour:officer_stops_her %s" % id)
-		if on_foot.walks_back():
-			_see("behaviour:officer_walks_back %s" % id)
+	read["walks_back"] = on_foot != null and on_foot.walks_back()
 	if composed.pursuit() != null:
-		if instance.is_chasing():
-			_see("behaviour:pursuit %s" % id)
-		if instance.has_given_up():
-			_see("behaviour:pursuit_given_up %s" % id)
+		read["chases"] = instance.is_chasing()
+		read["gave_up"] = instance.has_given_up()
+		# A hut's hold ends its guard's chase the way an outrun one ends.
+		read["outrun"] = instance.row_id() != "door_guard"
 	var seen_warning := composed.seen_warning()
-	if seen_warning != null and seen_warning.is_over():
-		_see("behaviour:seen_warning %s" % id)
-	if composed.trail() != null and moving:
-		_see("behaviour:trail %s" % id)
+	if seen_warning != null:
+		read["warns_once_seen"] = true
+		read["warning_is_over"] = seen_warning.is_over()
+	read["has_a_trail"] = composed.trail() != null
 	var ticking: Array[EventBehaviour] = composed.get("_ticking")
 	for behaviour: EventBehaviour in ticking:
 		if behaviour is EventSetOffRun:
-			_see("behaviour:set_off_run %s" % id)
-		elif behaviour is EventUnreachable:
-			var closing: float = behaviour.get("_not_closing_for")
-			if closing > 0.0:
-				_see("behaviour:unreachable %s" % id)
-		elif behaviour is EventNoticeRun and instance.is_past_its_warning():
-			_see("behaviour:notice_run %s" % id)
+			read["is_set_off"] = true
+		elif behaviour is EventNoticeRun:
+			read["notices_her"] = true
+	_see_all(Signs.does(read))
 
 
 func _ask_about_the_crowd(crowd: Crowd, at: Vector2, view: VisibleView) -> void:
@@ -606,23 +630,33 @@ func _ask_about_the_crowd(crowd: Crowd, at: Vector2, view: VisibleView) -> void:
 			continue
 		var place := agent.global_position
 		var which := agent.get_instance_id()
-		if _places.has(which) and _places[which].distance_to(place) > PUT_DOWN_PX:
-			_put_down[which] = true
+		var lane := agent.lane()
+		var strategy := lane.strategy()
+		var door := ""
+		if not agent.is_car():
+			var state: WalkerStrategy.DoorState = strategy.get("_door_state")
+			door = str(WalkerStrategy.DoorState.keys()[state]).to_lower()
+		var way := Vector3i(lane.corridor_index(), int(lane.is_vertical()), int(signf(lane.direction())))
+		var back := false
+		if _places.has(which):
+			if Signs.is_put_down(_places[which].distance_to(place), door):
+				_put_down[which] = true
+			else:
+				back = Signs.turned_back(_ways[which], way)
 		_places[which] = place
+		_ways[which] = way
 		var hears: float = agent.mood().call("_field", at)
+		if hears > 0.0:
+			_see("baby:fed_by_others")
 		if hears <= 0.0 and not agent.is_touched() and not view.sees_any(agent.picture_box()):
 			continue
-		var strategy: Object = agent.get("_strategy") as Object
-		if strategy == null:
-			continue
-		if _put_down.has(which):
-			_put_down.erase(which)
-			_see("%s:comes_into_the_street" % ("car" if agent.is_car() else "walker"))
-		var distance := place.distance_to(at)
+		var read := {"speed": agent.velocity().length(), "distance": place.distance_to(at), "turned_back": back,
+				"put_down": _put_down.erase(which)}
 		if agent.is_car():
-			_ask_about_a_car(agent, strategy, distance)
+			_ask_about_a_car(agent, lane, strategy as CarStrategy, read)
 		else:
-			_ask_about_a_walker(agent, strategy, distance)
+			read["door"] = door
+			_ask_about_a_walker(agent, strategy as WalkerStrategy, read)
 
 
 ## The people of the parks, who are neither crowd nor events, and those the cordon walks out.
@@ -633,73 +667,51 @@ func _ask_about_the_parks_people(view: VisibleView) -> void:
 	for figure: ParkFigure in city.park_people_within(view.camera_view()):
 		if not figure.residence().is_resident() or not view.sees(figure.global_position):
 			continue
-		_see("park:%s" % str(ParkPeople.Pose.keys()[figure.look().kind()]).to_lower())
 		var clock: ParkPersonClock = figure.get("_clock") as ParkPersonClock
 		var which := figure.get_instance_id()
-		if _park_clocks.has(which) and _park_clocks[which] != clock.next_change():
-			_see("park:moves")
+		_see_all(Signs.park({"in_view": true, "pose": str(ParkPeople.Pose.keys()[figure.look().kind()]).to_lower(),
+				"changed": _park_clocks.has(which) and _park_clocks[which] != clock.next_change()}))
 		_park_clocks[which] = clock.next_change()
 	if _step % PLANS_EVERY == 0:
 		for node: Node in _main.find_children("*", "ParkLeaver", true, false):
-			if view.sees((node as Node2D).global_position):
-				_see("park:walks_out")
+			_see_all(Signs.park({"in_view": view.sees((node as Node2D).global_position), "walks_out": true}))
 
 
-func _ask_about_a_car(agent: CrowdAgent, strategy: Object, distance: float) -> void:
-	_see("car:near")
-	var speed := agent.speed()
+func _ask_about_a_car(agent: CrowdAgent, lane: LaneMover.Lane, strategy: CarStrategy, read: Dictionary) -> void:
 	var stops_for_her: bool = strategy.get("_stopped_for_her")
-	if speed < 1.0:
-		_see("car:standing")
-	if stops_for_her:
-		_see("car:brakes_for_her")
-	elif distance < CAR_CLOSE_PX and speed > FAST_PX_PER_SECOND:
-		_see("car:passes_her_without_braking")
-	# A car that waits stands, and stands for the first of these that holds it.
-	if speed < 1.0 and not stops_for_her:
-		var waits_for_people: bool = strategy.get("_waits_for_people")
-		var at_red: bool = strategy.get("_is_at_red")
-		if agent.lane().gap_ahead() < INF and agent.lane().leader_speed() < 1.0:
-			_see("car:queues_behind_another")
-		elif at_red:
-			_see("car:waits_at_a_red_light")
-		elif agent.lane().gate_hold() < INF:
-			_see("car:waits_at_a_gate")
-		elif waits_for_people:
-			_see("car:waits_for_people")
-		elif agent.lane().junction_hold() < INF:
-			_see("car:gives_way_at_a_junction")
-	if agent.get("_turn") != null:
-		_see("car:turns")
-	var turned_round: int = strategy.get("_turn_round_cause")
-	if turned_round != 0:
-		_see("car:turns_round")
-	if agent.mood().is_startled():
-		_see("car:sounds_its_horn")
+	var room: float = strategy.get("_room_before_people")
+	var is_red: bool = strategy.get("_is_at_red")
+	read["speed"] = agent.speed()
+	read["stops_for_her"] = stops_for_her
+	if lane.gap_ahead() < INF:
+		read["behind_a_car"] = strategy.call("_following_speed")
+		read["leader_speed"] = lane.leader_speed()
+	read["at_a_gate"] = _speed_short_of(lane.gate_hold())
+	read["at_a_junction"] = _speed_short_of(lane.junction_hold())
+	read["people_first"] = strategy.waits_for_people()
+	read["red"] = is_red
+	if not strategy.waits_for_people():
+		read["at_a_crosswalk"] = _speed_short_of(room)
+	read["in_the_arc"] = lane.is_in_the_arc()
+	_see_all(Signs.car(read))
 
 
-func _ask_about_a_walker(agent: CrowdAgent, strategy: Object, distance: float) -> void:
-	_see("walker:near")
-	if distance < WALKER_CLOSE_PX:
-		_see("walker:close")
-	var door_state: int = strategy.get("_door_state")
-	if door_state != 0:
-		_see("walker:door:%s" % str(WalkerStrategy.DoorState.keys()[door_state]).to_lower())
-	if strategy.get("_at_the_curb") != null:
-		_see("walker:waits_at_the_curb")
+## How fast a car goes that is to stand `room` px on, as the car reckons it (`CarStrategy._give_way()`).
+static func _speed_short_of(room: float) -> float:
+	return sqrt(2.0 * CarStrategy.CAR_ZEBRA_APPROACH_BRAKE * maxf(room, 0.0)) if room < INF else INF
+
+
+func _ask_about_a_walker(agent: CrowdAgent, strategy: WalkerStrategy, read: Dictionary) -> void:
+	var curb: WaitAtTheCurb = strategy.get("_at_the_curb") as WaitAtTheCurb
+	var sidestep: float = strategy.get("_detour_left")
+	var goes_round: bool = strategy.get("_body_detour_held")
 	var yields: float = strategy.get("_yield_left")
-	if yields > 0.0:
-		_see("walker:steps_aside")
 	var hurries: bool = strategy.get("_yield_hurry")
-	if hurries:
-		_see("walker:hurries_out_of_the_way")
-	var detour: float = strategy.get("_detour_left")
-	if detour > 0.0:
-		_see("walker:detours")
-	var shut: bool = strategy.get("_way_shut")
-	if shut:
-		_see("walker:finds_the_way_shut")
-	if agent.mood().is_startled():
-		_see("walker:startled")
-	if agent.velocity().length() < 1.0:
-		_see("walker:stands")
+	# One who keeps his line is on the road already, and stands there only before a car.
+	read["at_the_curb"] = curb != null and curb.holds() and not curb.keeps_his_line()
+	read["sidestep"] = sidestep
+	read["goes_round_a_body"] = goes_round
+	read["yields_for"] = yields
+	read["hurries"] = hurries
+	read["startled"] = agent.mood().is_startled()
+	_see_all(Signs.walker(read))

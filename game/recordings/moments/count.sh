@@ -6,6 +6,8 @@
 #   game/recordings/moments/count.sh walk FOLDER NAME STEPS [dev flags...]   # one walk of your own
 #   game/recordings/moments/count.sh log FOLDER NAME RUNLOG                  # one run log, without the game
 #   game/recordings/moments/count.sh summary FOLDER   # merge what FOLDER holds
+#   game/recordings/moments/count.sh claims FOLDER    # hold what walks.tsv says each walk meets against FOLDER
+#   game/recordings/moments/count.sh check            # try each moment's sign on the case in which it must not come
 #
 # STEPS is the number of physics steps (30 a second, 60 in a scene recipe) after which the game is quit; 0 lets
 # it end itself. The dev flags are the game's own (tools/run.sh --help lists them); one it does not know is refused.
@@ -23,7 +25,7 @@ PROJECT_DIR="$root"
 # shellcheck source=tools/lib_dev_flags.sh
 source "$root/tools/lib_dev_flags.sh"
 
-usage() { sed -n '2,17s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,19s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 die() { echo "count.sh: $1" >&2; usage >&2; exit 2; }
 
 # The walks that stand as `walked`, one a line: name, steps, how.
@@ -34,7 +36,8 @@ for word in "$@"; do
     [[ "$word" == --help || "$word" == -h ]] && { usage; exit 0; }
 done
 case "${1:-}" in
-    all|summary) [[ $# -eq 2 ]] || die "$1 takes one folder" ;;
+    all|summary|claims) [[ $# -eq 2 ]] || die "$1 takes one folder" ;;
+    check) [[ $# -eq 1 ]] || die "check takes nothing" ;;
     some) [[ $# -ge 3 ]] || die "some takes a folder and names of walks"
         for name in "${@:3}"; do
             walked | cut -f1 | grep -qxF -- "$name" || die "no walk of walks.tsv that is walked: $name"
@@ -46,10 +49,17 @@ case "${1:-}" in
     *) die "unknown word: $1" ;;
 esac
 command="$1"
-[[ "$2" == -* ]] && die "not a folder: $2"
-if [[ "$command" != summary && ( ! -d "$root/.godot/imported" || -z "$(ls "$root/assets/atlases/baked" 2>/dev/null)" ) ]]; then
+[[ "${2:-}" == -* ]] && die "not a folder: $2"
+if [[ "$command" != summary && "$command" != claims && ( ! -d "$root/.godot/imported" || -z "$(ls "$root/assets/atlases/baked" 2>/dev/null)" ) ]]; then
     echo "count.sh: this checkout is not imported and baked; run tools/check.sh first" >&2
     exit 2
+fi
+if [[ "$command" == check ]]; then
+    code=0
+    said="$(MOMENTS_CHECK=1 timeout 600 "${GODOT:-godot}" --headless --path "$root" \
+        res://game/recordings/moments/count.tscn -- --no-save --no-telemetry 2>&1)" || code=$?
+    grep -E '^WRONG|moments tried|ERROR|Error' <<<"$said" || code=1
+    exit "$code"
 fi
 mkdir -p "$2"
 folder="$(cd "$2" && pwd)"
@@ -108,8 +118,54 @@ summary() {
     ' "${met[@]}" "$list" >"$folder/summary.tsv"
 }
 
+# Holds walks.tsv against what FOLDER holds: each moment of the list stands under one walk and no other, a walked one's come on
+# it, and one of step 1 before anything touches her, for the baby's before anything but herself feeds the meter.
+claims() {
+    awk -F'\t' -v folder="$folder" '
+        function wrong(says) { print "WRONG " says; bad++ }
+        /^#/ || $0 == "" { next }
+        FNR == 1 { split("", at); for (i = 1; i <= NF; i++) at[$i] = i; next }
+        FILENAME == ARGV[1] { step_of[$1] = $at["step"]; next }
+        {
+            walk = $at["walk"]; stands = $at["stands"]; step = $at["step"]
+            split("", came); touched = fed = 1e9
+            if (stands == "walked") {
+                file = folder "/" walk ".met.tsv"
+                while ((getline line < file) > 0) { split(line, cell, "\t"); came[cell[1]] = cell[2] }
+                close(file)
+                file = folder "/" walk ".facts.tsv"
+                while ((getline line < file) > 0) {
+                    split(line, cell, "\t")
+                    if (cell[1] == "her:touched" && cell[2] < touched) touched = cell[2]
+                    if (cell[1] == "baby:fed_by_others" && cell[2] < fed) fed = cell[2]
+                }
+                close(file)
+            }
+            if ($at["meets"] == "-") next
+            n = split($at["meets"], named, " ")
+            for (i = 1; i <= n; i++) {
+                m = named[i]; held++
+                if (!(m in step_of)) wrong(walk " names a moment the list has not: " m)
+                if (m in under) wrong(m " stands under " under[m] " and " walk)
+                under[m] = walk
+                if (step == "-") wrong(walk " is recorded by nobody and is said to meet " m)
+                if (stands != "walked") continue
+                if (!(m in came)) wrong(walk " does not come to " m)
+                else if (step == 1 && step_of[m] == 1 && came[m] >= (m ~ /^baby_/ && fed < touched ? fed : touched))
+                    wrong(walk " comes to " m " at step " came[m] ", after she is touched (" touched ") or the meter is fed (" fed ")")
+            }
+        }
+        END {
+            for (m in step_of) if (!(m in under)) wrong(m " stands under no walk")
+            printf "%d moments held, %d wrong\n", held, bad
+            exit bad > 0
+        }
+    ' "$list" "$walks"
+}
+
 case "$command" in
     summary) summary ;;
+    claims) claims ;;
     log) run_one "$3" 0 "$(cd "$(dirname "$4")" && pwd)/$(basename "$4")"; summary ;;
     walk) name="$3"; steps="$4"; shift 4; run_one "$name" "$steps" "" "$@"; summary ;;
     all|some)
