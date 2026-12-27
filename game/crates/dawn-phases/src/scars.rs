@@ -21,3 +21,6 @@ pub(crate) fn stand_the_scars(given: &Given<'_>, made: &mut Made) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

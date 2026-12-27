@@ -77,3 +77,6 @@ fn stands_beyond_the_middle(stance: &BodyStance, lattice: &StreetLattice) -> boo
         off.x()
     }) > 0.0
 }
+
+#[cfg(test)]
+mod tests;

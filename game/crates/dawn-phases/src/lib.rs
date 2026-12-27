@@ -11,6 +11,8 @@
 mod ambient;
 mod draw;
 mod given;
+#[cfg(test)]
+mod hand;
 mod kept_clean;
 mod made;
 mod mast_sites;

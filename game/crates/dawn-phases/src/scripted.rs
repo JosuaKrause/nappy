@@ -91,3 +91,6 @@ fn weight_in(given: &Given<'_>, place: &Location, by_tile: &OrderedMap<Cell, f64
     }
     weight
 }
+
+#[cfg(test)]
+mod tests;

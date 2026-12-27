@@ -88,3 +88,6 @@ pub(crate) fn owe_the_run_lesson(given: &Given<'_>, made: &mut Made) {
         made.note("plan", text);
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -109,3 +109,6 @@ pub(crate) fn hold_the_walls_places(given: &Given<'_>, made: &mut Made) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

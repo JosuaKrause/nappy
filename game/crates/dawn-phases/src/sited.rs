@@ -136,3 +136,6 @@ pub fn recipe_placement(
     plan.give_role(rules.role_it_takes(city, &plan, role));
     Ok(plan)
 }
+
+#[cfg(test)]
+mod tests;

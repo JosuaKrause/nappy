@@ -127,3 +127,6 @@ fn main_road(city: CityNow<'_>) -> Vec<Vec2> {
     };
     blocks.filter_map(at).collect()
 }
+
+#[cfg(test)]
+mod tests;

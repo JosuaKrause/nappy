@@ -40,3 +40,6 @@ fn kept_clean(calm: &CalmAreas, events: &DayEvents) -> Cell {
     }
     least
 }
+
+#[cfg(test)]
+mod tests;

@@ -226,3 +226,6 @@ impl Made {
 fn home_street_ground(given: &Given<'_>) -> CellRect {
     given.city.map.home_street().tile_rect()
 }
+
+#[cfg(test)]
+mod tests;

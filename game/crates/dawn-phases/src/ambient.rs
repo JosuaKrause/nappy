@@ -155,3 +155,6 @@ fn lawn_inside(given: &Given<'_>, calm_ground: CellRect, inset: i32) -> Vec<Cell
     let tiles = given.city.map.rect_tiles(inside);
     tiles.into_iter().filter(is_lawn).collect()
 }
+
+#[cfg(test)]
+mod tests;

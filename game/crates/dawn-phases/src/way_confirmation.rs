@@ -103,3 +103,6 @@ fn draw_the_ground_round(at: Vec2, around: &mut AroundHer<'_>, owed: &mut Vec<Pl
     }
     !near.is_empty()
 }
+
+#[cfg(test)]
+mod tests;

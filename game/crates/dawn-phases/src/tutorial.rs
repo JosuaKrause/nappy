@@ -113,3 +113,6 @@ fn stand(
     }
     None
 }
+
+#[cfg(test)]
+mod tests;

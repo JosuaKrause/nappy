@@ -67,3 +67,6 @@ fn rows_of(given: &Given<'_>) -> Vec<Rc<EventDef>> {
         .map(|row| row.for_day(given.day()))
         .collect()
 }
+
+#[cfg(test)]
+mod tests;
