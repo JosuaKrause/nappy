@@ -20,7 +20,7 @@ mod swing;
 
 pub use placed::{CHILDREN, GROWN_UPS, Placed, placed};
 
-use base::{BlockPurpose, CellRect, Rect, Vec2, tuning};
+use base::{BlockPurpose, Cell, CellRect, Rect, Vec2};
 use clock::Clock;
 use facts::{CityMap, CityNow, CityState, Playground};
 use look::{FigureLook, Finder, Now, OnFoot, REACH_FROM, REACH_SIZE, Walking};
@@ -36,6 +36,8 @@ const SWINGS: &str = "swing";
 #[derive(Clone, Debug)]
 struct Figure {
     placed: Placed,
+    /// The tile of the map's grid they are on.
+    tile: Cell,
     look: FigureLook,
     clock: Clock,
     /// Whether they have got up and gone.
@@ -124,17 +126,18 @@ impl ParkPeople {
                 continue;
             }
             somebody_swings |= placed.pose == Pose::ChildSwinging;
-            self.add(placed, pictures);
+            self.add(placed, map.grid().tile_at(placed.at), pictures);
         }
     }
 
-    fn add(&mut self, placed: Placed, pictures: &dyn Pictures) {
+    fn add(&mut self, placed: Placed, tile: Cell, pictures: &dyn Pictures) {
         let mut finder = Finder {
             pictures,
             missing: &mut self.missing,
         };
         self.figures.push(Figure {
             placed,
+            tile,
             look: FigureLook::new(
                 placed.pose,
                 placed.who,
@@ -182,20 +185,9 @@ impl ParkPeople {
 
 impl ParkFolk for ParkPeople {
     fn people_on(&self, ground: CellRect) -> Vec<(u32, Vec2)> {
-        let tile = f64::from(tuning::TILE_SIZE as i32);
-        let on = Rect::at(
-            Vec2::new(
-                f64::from(ground.position.x) * tile,
-                f64::from(ground.position.y) * tile,
-            ),
-            Vec2::new(
-                f64::from(ground.size.x) * tile,
-                f64::from(ground.size.y) * tile,
-            ),
-        );
         (0..)
             .zip(&self.figures)
-            .filter(|(_, figure)| !figure.has_left && on.has_point(figure.placed.at))
+            .filter(|(_, figure)| !figure.has_left && ground.has_cell(figure.tile))
             .map(|(person, figure)| (person, figure.placed.at))
             .collect()
     }
@@ -290,7 +282,7 @@ fn reach(place: Vec2) -> Rect {
 
 /// The places somebody can sit at in the park on `block`: each bench, and the western seat of its swings, where the
 /// scene shows them.
-fn seats_of(map: &CityMap, block: base::Cell) -> Vec<Vec2> {
+fn seats_of(map: &CityMap, block: Cell) -> Vec<Vec2> {
     let Some(furniture) = map.park_furniture(block) else {
         return Vec::new();
     };
@@ -315,5 +307,7 @@ fn shows(map: &CityMap, at: Vec2) -> bool {
         .is_none_or(|scene| scene.window.has_cell(map.grid().tile_at(at)))
 }
 
+#[cfg(test)]
+mod old_game;
 #[cfg(test)]
 mod tests;
