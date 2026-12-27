@@ -421,3 +421,6 @@ impl ParkCordon {
         officer.ribbons.pull(&self.poles, place, Some(now), next);
     }
 }
+
+#[cfg(test)]
+mod tests;

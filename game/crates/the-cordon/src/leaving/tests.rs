@@ -170,3 +170,26 @@ fn what_the_day_planned_in_the_park_and_never_stood_is_spent_and_the_playground_
     assert!(park.until_closed(60.0));
     assert!(park.events.now(event).is_none(), "taken away as it closes");
 }
+
+#[test]
+fn one_with_no_pace_of_his_own_leaves_at_a_walk_and_one_with_his_own_keeps_it() {
+    let mut park = Closing::new();
+    let paced = a_row(&mut park, |row| {
+        row.departure_speed() > 0.0 && !row.is_ambient() && !row.was_sent_at_her() && !row.drives()
+    });
+    let middle = park.area().center();
+    for row in ["busker", "busker", "busker", &paced] {
+        park.events.stand(row, middle);
+    }
+    park.step();
+    let speeds: Vec<Option<f64>> = park
+        .events
+        .told
+        .iter()
+        .filter_map(|(_, word)| match word {
+            EventWord::LeaveAlong { speed, .. } => Some(*speed),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(speeds, [Some(50.0), None], "{paced}");
+}

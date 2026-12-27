@@ -91,9 +91,9 @@ pub struct Lent {
     fronts: FakeFronts,
     clock: FakeClock,
     judge: FakePlaces,
-    book: FakePlaces,
-    draw: FakeDawn,
-    reach: FakeReach,
+    pub(crate) book: FakePlaces,
+    pub(crate) draw: FakeDawn,
+    pub(crate) reach: FakeReach,
     warnings: WarningBoard,
     fronts_do: Vec<ports::FrontOrder>,
     crowd: RefCell<FakeCrowd>,
@@ -131,6 +131,16 @@ impl Lent {
         delta: f64,
         step: Step<'_>,
     ) -> (Vec<Told>, Vec<String>) {
+        let lent = self.lend(step, |around, folk| cordon.step(delta, around, folk));
+        (lent.1, lent.2)
+    }
+
+    /// Lends the whole of it to `what`, with the park's people; what it answered, what was told and the log's lines.
+    pub fn lend<R>(
+        &mut self,
+        step: Step<'_>,
+        what: impl FnOnce(&mut AroundHer<'_>, &mut dyn ParkFolk) -> R,
+    ) -> (R, Vec<Told>, Vec<String>) {
         let mut told = Vec::new();
         let mut trace = RunTrace::new();
         let crowd = self.crowd.borrow();
@@ -170,9 +180,9 @@ impl Lent {
             fronts_do: &mut self.fronts_do,
             trace: &mut trace,
         };
-        cordon.step(delta, &mut around, step.folk);
+        let answer = what(&mut around, step.folk);
         let notes = trace.take().into_iter().map(|note| note.text).collect();
-        (told, notes)
+        (answer, told, notes)
     }
 }
 
@@ -620,6 +630,14 @@ impl Closing {
             .view
             .set(Rect::at(self.her.place - half, half * 2.0));
         self.events.walk(STEP);
+        self.lend(|cordon, around, folk| cordon.step(STEP, around, folk));
+    }
+
+    /// Lends everything round the cordon to `what`, as a step of the game does.
+    pub fn lend<R>(
+        &mut self,
+        what: impl FnOnce(&mut ParkCordon, &mut AroundHer<'_>, &mut dyn ParkFolk) -> R,
+    ) -> R {
         let step = Step {
             her: &self.her,
             city: &mut self.city,
@@ -634,9 +652,13 @@ impl Closing {
             gates: &self.gates,
             moves: &mut self.moves,
         };
-        let (told, notes) = self.lent.step(&mut self.cordon, STEP, step);
+        let cordon = &mut self.cordon;
+        let (answer, told, notes) = self
+            .lent
+            .lend(step, |around, folk| what(cordon, around, folk));
         self.told.extend(told);
         self.notes.extend(notes);
+        answer
     }
 
     pub fn steps(&mut self, seconds: f64) {

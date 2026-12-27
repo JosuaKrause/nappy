@@ -1,9 +1,10 @@
 //! Which stretch the last gap is.
 
-use crate::rig::Closing;
-use base::Vec2;
-use facts::EventPlan;
-use ports::{Cordon, DaysPlans};
+use super::*;
+use crate::rig::{Closing, PARK};
+use base::Rect;
+use facts::{CityNow, EventPlan, WorldMap};
+use ports::{Cordon, SeenGround};
 use std::rc::Rc;
 
 /// The gap of a cordon set out with her at the park's middle, after `lay` has put down what it puts.
@@ -54,4 +55,167 @@ fn the_gap_opens_onto_ground_that_reaches_home_under_what_the_day_has_shut() {
         park.cordon.go_up(city, park.block, &shut);
     });
     assert!(open.y() < moved.y(), "{open:?} {moved:?}");
+}
+
+/// Where the officers' walk in starts in these cases.
+const START: Vec2 = Vec2::new(10000.0, 10000.0);
+
+/// A taper who walks `walk_in` px east, then tapes `stretches` on a round that goes `round` px south.
+fn taper(walk_in: f64, stretches: usize, round: f64) -> Officer {
+    let mut officer = Officer::new(Job::Tape, START, true);
+    let edge = START + Vec2::new(walk_in, 0.0);
+    officer.path = vec![edge];
+    officer.stretches = vec![0; stretches];
+    officer.legs = vec![vec![edge + Vec2::new(0.0, round)]];
+    officer
+}
+
+/// A picture that shows the ground from `from` to `to` of [`START`].
+fn view(from: (f64, f64), to: (f64, f64)) -> Rect {
+    let corner = START + Vec2::new(from.0, from.1);
+    Rect::at(corner, START + Vec2::new(to.0, to.1) - corner)
+}
+
+/// The deadline of `officers`, with the picture `seen` and her `from_gap` px from the last gap.
+fn deadline(officers: Vec<Officer>, seen: Rect, from_gap: f64) -> (f64, bool) {
+    let mut park = Closing::new();
+    park.starts.view.set(seen);
+    let nothing = SeenGround {
+        picture: Rect::default(),
+        margin: 0.0,
+        covered: None,
+    };
+    let read = Read {
+        world: &park.city,
+        city: CityNow {
+            map: &park.city.map,
+            today: &park.city.today,
+        },
+        ways: &park.ways,
+        starts: &park.starts,
+        view: &nothing,
+        drawing: Rect::default(),
+        block: PARK,
+    };
+    park.cordon.officers = officers;
+    park.cordon.last_gap = START;
+    park.cordon
+        .time_the_close(&read, START + Vec2::new(0.0, from_gap));
+    let plain = park
+        .cordon
+        .notes
+        .iter()
+        .any(|line| line.contains("plain clock"));
+    (park.cordon.deadline, plain)
+}
+
+/// Her walk to the gap of this many px takes 20 s, so she wants 22 s from her first sight of an officer.
+const FAR: f64 = 20.0 * tuning::WALK_SPEED;
+
+fn close_to(found: f64, wanted: f64) {
+    assert!((found - wanted).abs() < 0.02, "{found} {wanted}");
+}
+
+#[test]
+fn unseen_it_closes_on_the_plain_clock_or_no_faster_than_the_stretches_take() {
+    let none = Rect::default();
+    let (short, plain) = deadline(vec![taper(160.0, 10, 0.0)], none, 0.0);
+    close_to(short, CLOSING_SECONDS);
+    assert!(plain);
+    // 20 s of walking in and ten stretches of 0.3 s.
+    close_to(deadline(vec![taper(1600.0, 10, 0.0)], none, 0.0).0, 23.0);
+    close_to(deadline(vec![taper(1600.0, 100, 0.0)], none, FAR).0, 50.0);
+}
+
+#[test]
+fn it_waits_until_she_could_walk_to_the_gap_from_the_first_sight_of_the_first_officer() {
+    let seen = view((800.0, -10.0), (2000.0, 110.0));
+    let (found, plain) = deadline(vec![taper(1600.0, 10, 0.0)], seen, FAR);
+    close_to(found, 10.0 + 22.0);
+    assert!(!plain);
+    // With the gap at her feet the taping's own time is the longer.
+    close_to(deadline(vec![taper(1600.0, 10, 0.0)], seen, 0.0).0, 23.0);
+    // The officer who is seen first counts, whichever he is.
+    let both = view((400.0, 90.0), (2000.0, 110.0)).merge(view((800.0, -10.0), (2000.0, 10.0)));
+    assert!(both.has_point(START + Vec2::new(400.0, 100.0)));
+    for first_is_early in [false, true] {
+        let mut early = taper(1600.0, 10, 0.0);
+        early.at += Vec2::new(0.0, 100.0);
+        early.path[0] += Vec2::new(0.0, 100.0);
+        let late = taper(1600.0, 10, 0.0);
+        let officers = if first_is_early {
+            vec![early, late]
+        } else {
+            vec![late, early]
+        };
+        let narrow = view((400.0, 90.0), (600.0, 110.0));
+        close_to(deadline(officers, narrow, FAR).0, 5.0 + 22.0);
+    }
+    // Sight is asked every few px: a picture 8 px wide is not stepped over.
+    let slit = view((101.0, -10.0), (109.0, 10.0));
+    close_to(
+        deadline(vec![taper(1600.0, 1, 0.0)], slit, FAR).0,
+        1.3 + 22.0,
+    );
+}
+
+#[test]
+fn seen_only_on_his_round_the_rest_of_it_holds_her_walk_and_seen_only_at_its_end_it_counts_for_nothing()
+ {
+    let half = view((1590.0, 800.0), (1610.0, 1700.0));
+    let (found, plain) = deadline(vec![taper(1600.0, 10, 1600.0)], half, FAR);
+    close_to(found, 20.0 + 22.0 * 2.0);
+    assert!(!plain);
+    let end = view((1599.0, 1599.0), (1601.0, 1601.0));
+    let (found, plain) = deadline(vec![taper(1600.0, 10, 1600.0)], end, FAR);
+    close_to(found, 23.0);
+    assert!(plain);
+}
+
+#[test]
+fn an_escort_does_not_move_the_close() {
+    let mut escort = taper(1600.0, 10, 0.0);
+    escort.job = Job::Escort;
+    let (found, _) = deadline(vec![escort], view((0.0, -10.0), (2000.0, 10.0)), FAR);
+    close_to(found, CLOSING_SECONDS);
+}
+
+#[test]
+fn an_officer_comes_from_the_nearer_way_out_of_sight_and_from_far_along_where_neither_is() {
+    let park = Closing::new();
+    let area = park.area();
+    let door = Vec2::new(area.center().x(), area.position.y() + 8.0);
+    let kerb =
+        door + Cell::UP.to_vec2() * park.city.grid().size_beyond(area_tiles(&park), Cell::UP);
+    let nothing = SeenGround {
+        picture: Rect::default(),
+        margin: 0.0,
+        covered: None,
+    };
+    let spawn = |from: f64, to: f64| {
+        let shown = Rect::at(kerb + Vec2::new(from, -10.0), Vec2::new(to - from, 20.0));
+        park.starts.view.set(shown);
+        let read = Read {
+            world: &park.city,
+            city: CityNow {
+                map: &park.city.map,
+                today: &park.city.today,
+            },
+            ways: &park.ways,
+            starts: &park.starts,
+            view: &nothing,
+            drawing: Rect::default(),
+            block: PARK,
+        };
+        let mut cordon = park.cordon.clone();
+        cordon.park = area_tiles(&park);
+        cordon.spawn_out_of_sight(&read, door, Cell::UP).0 - kerb
+    };
+    assert_eq!(spawn(-40.0, 200.0), Vec2::new(-48.0, 0.0));
+    assert_eq!(spawn(-200.0, 40.0), Vec2::new(48.0, 0.0));
+    assert_eq!(spawn(-5000.0, 5000.0), Vec2::new(16.0 * 80.0, 0.0));
+}
+
+fn area_tiles(park: &Closing) -> base::CellRect {
+    park.city.map.calm_area_rect(PARK)
 }

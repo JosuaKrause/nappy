@@ -367,3 +367,6 @@ impl Cordon for ParkCordon {
         self.is_emptied
     }
 }
+
+#[cfg(test)]
+mod tests;

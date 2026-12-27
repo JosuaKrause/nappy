@@ -537,3 +537,41 @@ fn what_is_seen_of_an_officer_follows_his_walk_and_his_poles_and_tape_come_down_
     assert!(walked && stood && fell && ran_out && to_a_hand);
     assert_eq!(across, [true, true]);
 }
+
+#[test]
+fn seen_late_from_far_off_the_police_give_her_the_time_to_walk_to_the_gap() {
+    let mut park = Closing::new();
+    park.her.place = park.area().center() + Vec2::new(400.0, 0.0);
+    park.steps(14.0);
+    assert!(!park.cordon.is_closed(), "the plain 12 s would be too soon");
+    assert!(park.until_closed(30.0));
+}
+
+#[test]
+fn the_log_says_who_set_out_whom_they_walk_out_and_how_it_ended() {
+    let mut park = Closing::new();
+    park.events.stand("busker", park.area().center());
+    park.person(park.area().center() + Vec2::new(20.0, 0.0));
+    park.person(park.area().center() + Vec2::new(0.0, 186.0));
+    assert!(park.until_closed(60.0));
+    let log = park.notes.join("\n");
+    for said in [
+        "the police set out to cordon the park at block (3, 3): 40 stretches, the last gap at (",
+        ", closing 12.0s after the swing",
+        "1 officers come to walk the park's people out, 0 more sent off",
+        "1 of the park's people get up and walk out through the last gap, 1 out of her sight are gone",
+        "with her inside: she is shut in",
+    ] {
+        assert!(log.contains(said), "{said}: {log}");
+    }
+    let mut park = Closing::new();
+    park.her.place = Vec2::new(0.0, 0.0);
+    assert!(park.until_closed(60.0));
+    assert!(
+        park.notes
+            .iter()
+            .any(|line| line.contains("is cordoned off") && line.contains("with her outside")),
+        "{:?}",
+        park.notes
+    );
+}
