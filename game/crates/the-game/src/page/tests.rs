@@ -868,6 +868,33 @@ fn a_click_steers_from_where_she_is_seen() {
     );
 }
 
+/// A tap has her walk on by herself. A gatehouse on her way lets her out standing, until the player says where she goes.
+#[test]
+fn she_stands_as_a_gatehouse_lets_her_out() {
+    let (mut page, mut desk) = Desk::walked("day=6&invincible&tile=60,20", WIDE, false);
+    let Some(Stage::Walked(play)) = &mut page.stage else {
+        panic!("she walks");
+    };
+    crate::play::tests::whole_days::stand_a_gatehouse_before_her(play);
+    let far_right = seen_at(&page, 0.0) + Vec2::RIGHT * 400.0;
+    let tap = [
+        ScreenInput::Down(Pointer::Mouse, far_right),
+        ScreenInput::Up(Pointer::Mouse, far_right),
+    ];
+    desk.show(&mut page, 1, 0.0, &tap);
+    assert!(desk.pace(&mut page, 5).x() > 10.0, "she walks to it");
+    let is_let_out = |page: &Page| play_of(page).told().contains(&ports::Told::LetOutOfTheHold);
+    desk.until(&mut page, 900, is_let_out);
+    let let_out_at = her(&page);
+    desk.pace(&mut page, 30);
+    assert_eq!(her(&page), let_out_at);
+    desk.show(&mut page, 1, 0.0, &tap);
+    assert!(
+        desk.pace(&mut page, 10).x() > 10.0,
+        "a new tap has her go on"
+    );
+}
+
 /// She goes on the screen where the finger points.
 #[test]
 fn a_click_aslant_is_followed_aslant() {

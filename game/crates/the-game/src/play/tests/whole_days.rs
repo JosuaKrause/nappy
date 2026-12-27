@@ -27,6 +27,14 @@ fn comes(play: &mut Play, row: &str, at: Vec2) -> facts::EventId {
     among(play, |events, among| events.spawn(&asked, among))
 }
 
+/// A gatehouse in her way to the right, whose guard looks into the stroller before he lets her out on its far side.
+pub(crate) fn stand_a_gatehouse_before_her(play: &mut Play) {
+    let hut = play.city().rows.by_id("checkpoint_hut");
+    let at = place(play) + Vec2::new(120.0, 0.0);
+    let asked = Spawn::at(&hut.expect("a row of the table"), at, Vec2::RIGHT);
+    among(play, |events, among| events.spawn(&asked, among));
+}
+
 fn age(play: &Play, id: facts::EventId) -> f64 {
     let living = play.events().living();
     living.now(id).expect("it is there").age

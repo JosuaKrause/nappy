@@ -9,7 +9,7 @@ use facts::RunState;
 use paint::card::CardWork;
 use paint::{DrawList, SheetId};
 use painter::Painter;
-use ports::{Key, ScreenFit, ScreenInput, StartMoment, WorkClock};
+use ports::{Key, ScreenFit, ScreenInput, StartMoment, Told, WorkClock};
 use rows::RunConfig;
 use rows::controls_mode::Mode;
 use screens::Pressed;
@@ -346,6 +346,9 @@ impl Page {
                 play.step(1.0 / STEPS_A_SECOND, keys);
                 lent.figures.note("a_step_ms", (lent.clock)() - from);
                 self.front.hear(play);
+                if play.told().contains(&Told::LetOutOfTheHold) {
+                    self.controls.stand_still_after_the_hold();
+                }
                 if let Some(end) = play.end().filter(|_| !was_over) {
                     lent.page
                         .log(&format!("the day is over: {:?} {}", end.result, end.cause));

@@ -8,7 +8,7 @@ use ports::{Crowd, Dressing, LiveEvents};
 
 mod mornings;
 mod thoughts;
-mod whole_days;
+pub(crate) mod whole_days;
 
 const STEP: f64 = 1.0 / 30.0;
 
