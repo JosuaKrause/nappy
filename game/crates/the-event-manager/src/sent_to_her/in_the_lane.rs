@@ -201,8 +201,8 @@ impl ByRoad<'_, '_> {
     }
 
     /// Whether it has a way from its lane wherever she is by the time its badge is over: every half tile up and down her
-    /// walk, and up and down its own lane where it crosses her street. **The far end ahead of her is asked first**: where
-    /// one place has no way it is nearly always there, and one is enough.
+    /// walk, and up and down its own lane where it crosses her street. **The two ends are asked in turn**, the far end
+    /// ahead of her first: one place without a way is enough, and on one walk they lie ahead of her, on another behind.
     fn holds_while_its_badge_is_up(
         &self,
         place: Vec2,
@@ -228,8 +228,14 @@ impl ByRoad<'_, '_> {
                 shifts.push(shift);
                 shift += TILE * 0.5;
             }
-            shifts.into_iter().rev().all(|shift| {
-                let by = way * shift;
+            (0..shifts.len()).all(|turn| {
+                let from_its_end = turn / 2;
+                let index = if turn % 2 == 0 {
+                    shifts.len() - 1 - from_its_end
+                } else {
+                    from_its_end
+                };
+                let by = way * shifts[index];
                 let leg = self.leg(place + going * by.dot(going), at + by, going, at, asked);
                 !leg.is_empty() && self.is_clear(&leg, asked)
             })
