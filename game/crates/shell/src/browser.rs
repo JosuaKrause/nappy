@@ -10,6 +10,7 @@ mod storage;
 use crate::away::{AWAY_SENTENCE, Away};
 use crate::names::Names;
 use crate::sheets::SheetOrder;
+use crate::start_times::{StartLine, StartTimes};
 use crate::trouble::FAULT_NAME;
 use crate::{
     FAULT_SENTENCE, Fault, Figures, Kept, KeptStore, Lent, Loading, NO_START_SENTENCE, OldFiles,
@@ -64,6 +65,8 @@ struct Page {
     sent_home: SentHome,
     loading: Loading,
     figures: Figures,
+    /// The file of the start's seconds, its name and what is in it, while the page shows their line.
+    start_file: Option<(String, String)>,
     /// Filled anew for each picture.
     input: Vec<ScreenInput>,
 }
@@ -163,6 +166,11 @@ fn begin(
     if setup.shows_figures {
         show_the_links(&document, &heard);
     }
+    let mut sent_home = SentHome::default();
+    if setup.shows_start_times {
+        sent_home.start = StartTimes::on(clock_of_the_page);
+        listen::on_click(&by_id(&document, "save-start-times"), &heard, "start times");
+    }
     let page = Page {
         card,
         gl,
@@ -180,9 +188,10 @@ fn begin(
         sheets,
         names,
         old_files: OldFiles::default(),
-        sent_home: SentHome::default(),
+        sent_home,
         loading: Loading::default(),
         figures,
+        start_file: None,
         input: Vec::new(),
         window: window.clone(),
         canvas,
@@ -271,6 +280,7 @@ impl Page {
         };
         HAS_BEGUN.with(|has| has.set(true));
         self.setup.game.picture(&mut lent);
+        self.show_the_start_times();
         self.input.clear();
         self.fault = None;
         self.picture += 1;
@@ -386,7 +396,38 @@ impl Page {
         for link in heard.links.drain(..) {
             match link {
                 "figures" => self.save("nappy-figures.json", &self.figures.text(&self.setup.build)),
+                "start times" => {
+                    if let Some((name, text)) = &self.start_file {
+                        self.save(name, text);
+                    }
+                }
                 _ => self.save("nappy-log.txt", &self.sent_home.log_text()),
+            }
+        }
+    }
+
+    /// The line of the start's seconds comes with the first picture she could walk from and goes with her first step.
+    fn show_the_start_times(&mut self) {
+        let sheets = &self.sheets;
+        let line = self
+            .sent_home
+            .start
+            .a_picture_is_drawn(|| sheets.still_to_come());
+        let (Some(line), Some(document)) = (line, self.window.document()) else {
+            return;
+        };
+        let shown: HtmlElement = by_id(&document, "nappy-start-times");
+        match line {
+            StartLine::Comes(figures) => {
+                let says: HtmlElement = by_id(&document, "start-times");
+                says.set_text_content(Some(&figures.line()));
+                let text = figures.text(&self.setup.build, &start_facts(&self.window));
+                self.start_file = Some((format!("nappy-start-times-{}.json", time_of_day()), text));
+                shown.set_hidden(false);
+            }
+            StartLine::Goes => {
+                self.start_file = None;
+                shown.set_hidden(true);
             }
         }
     }
@@ -469,6 +510,34 @@ fn look_for_a_newer_page(window: &Window) {
         // It answers by what it writes on the page.
         let _ = look.call0(window);
     }
+}
+
+/// What the browser says of the download, the screen and itself, as the page's own script writes it; empty where it cannot.
+fn start_facts(window: &Window) -> String {
+    let facts = Reflect::get(window, &"nappyStartFacts".into());
+    let facts: Result<js_sys::Function, _> = facts.and_then(JsCast::dyn_into);
+    let said = facts.and_then(|facts| facts.call0(window));
+    said.ok()
+        .and_then(|said| said.as_string())
+        .unwrap_or_default()
+}
+
+/// The date and the time where the player is, as a file's name can hold them.
+fn time_of_day() -> String {
+    let now = js_sys::Date::new_0();
+    format!(
+        "{:04}-{:02}-{:02}T{:02}-{:02}-{:02}",
+        now.get_full_year(),
+        now.get_month() + 1,
+        now.get_date(),
+        now.get_hours(),
+        now.get_minutes(),
+        now.get_seconds()
+    )
+}
+
+fn clock_of_the_page() -> f64 {
+    web_sys::window().map_or(0.0, |window| clock(&window))
 }
 
 /// The clock since the page was opened, in milliseconds.

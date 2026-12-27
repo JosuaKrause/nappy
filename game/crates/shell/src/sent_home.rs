@@ -1,6 +1,7 @@
-//! What the game counts, writes down and photographs.
+//! What the game counts, writes down and photographs, and how far it says its start is.
 
-use ports::Page;
+use crate::start_times::StartTimes;
+use ports::{Page, StartMoment};
 
 /// The most lines of the log that are held: hours of play, and still little beside one sheet.
 const MOST_LINES: usize = 50_000;
@@ -13,6 +14,7 @@ pub struct SentHome {
     lines: Vec<String>,
     pictures: Vec<String>,
     left_out: usize,
+    pub(crate) start: StartTimes,
 }
 
 impl SentHome {
@@ -47,6 +49,9 @@ impl Page for SentHome {
     }
     fn keep_the_picture(&mut self, name: &str) {
         self.pictures.push(name.to_owned());
+    }
+    fn start_comes_to(&mut self, moment: StartMoment) {
+        self.start.come_to(moment);
     }
 }
 

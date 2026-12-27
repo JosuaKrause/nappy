@@ -200,6 +200,14 @@ impl Sheets {
         (needed.filter(|sheet| self.is_here(**sheet)).count(), of)
     }
 
+    /// The addresses of all that are not here, needed or not: what the start of the page left for later.
+    pub(crate) fn still_to_come(&self) -> Vec<String> {
+        let all = self.files.iter().zip(&self.is);
+        all.filter(|(_, is)| !matches!(is, Is::Here { .. }))
+            .map(|(file, _)| file.address.clone())
+            .collect()
+    }
+
     /// How many of those the day needs did not come, of which it says so: the start waits for none of these, since what
     /// stands on one is only not drawn until it is there.
     pub fn missing(&self) -> usize {

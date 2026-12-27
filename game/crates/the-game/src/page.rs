@@ -2,13 +2,13 @@
 
 use crate::{City, Made, Play, run_config, run_of};
 use base::screen::DESIGN_SIZE;
-use base::{Rect, RunTrace, tuning};
+use base::{Rect, RunTrace, Vec2, tuning};
 use controls::{Controls, Glass, Now, ReturnWindow, SoftArrival};
 use facts::RunState;
 use paint::card::CardWork;
 use paint::{Letter, Letters, SheetId};
 use painter::Painter;
-use ports::{ScreenFit, ScreenInput};
+use ports::{ScreenFit, ScreenInput, StartMoment};
 use rows::RunConfig;
 use shell::{Lent, STEPS_A_SECOND, Setup, SheetFile, Start};
 use std::rc::Rc;
@@ -54,8 +54,11 @@ enum Stage {
     Told,
     /// The city stands, and what lies round her is worked out.
     Laying(Box<Play>),
-    /// It is drawn, and the world stands until everything of its first picture is there.
+    /// It is drawn, and the world stands until every sheet of its first picture is there: only then does the city stand for
+    /// whoever looks at it.
     Waiting(Box<Play>),
+    /// Every sheet is there, and the card's programs are not made yet.
+    Seen(Box<Play>),
     /// She walks. From here on nothing waits for a sheet: what stands on one that is still to come is not drawn yet.
     Walked(Box<Play>),
 }
@@ -74,6 +77,8 @@ pub struct Page {
     arrival: SoftArrival,
     painter: Painter,
     work: CardWork,
+    /// She was steered: the page's start is over.
+    has_set_out: bool,
 }
 
 /// Where a sheet is, relative to the page.
@@ -126,11 +131,14 @@ impl Page {
             arrival: SoftArrival::default(),
             painter: Painter::default(),
             work: CardWork::default(),
+            has_set_out: false,
         };
+        let asks_for_start_times = page.config.asks_for_start_times();
         let build = option_env!("NAPPY_BUILD").unwrap_or("a build of its own");
         Setup::new(Box::new(page), files, build.to_owned(), has_touch)
             .with_at_most_px(most_px)
             .with_figures(true)
+            .with_start_times(asks_for_start_times)
     }
 
     /// Whether a street needs this sheet, whoever walks it.
@@ -156,7 +164,8 @@ impl Page {
             }
             Stage::Told => {
                 let mut trace = RunTrace::new();
-                let city = City::of_a_seed(self.seed, &self.config, &self.made, &mut trace);
+                let city = City::of_a_seed(self.seed, &self.config, &self.made, &mut trace)
+                    .unwrap_or_else(|why| panic!("{why}"));
                 for note in trace.take() {
                     lent.page.log(&format!("{} {}", note.kind, note.text));
                 }
@@ -175,7 +184,7 @@ impl Page {
                     lent.page.log(line);
                 }
                 lent.loading.say("the city", 1, 1);
-                lent.figures.reach("the_city_stands", *lent.now);
+                lent.figures.reach("the_city_is_made", *lent.now);
                 let sheets = play.sheets_in_view();
                 lent.sheets.need(&sheets, *lent.now);
                 let names = sheets.iter().filter_map(|sheet| self.made.sheet(*sheet));
@@ -190,10 +199,22 @@ impl Page {
             Stage::Waiting(mut play) => {
                 let (here, of) = lent.sheets.ready();
                 lent.loading.say("the pictures", here, of);
-                self.play_on(&mut play, false, lent);
-                if here + lent.sheets.missing() < of || !lent.surface.is_ready() {
-                    return Stage::Waiting(play);
+                if here + lent.sheets.missing() >= of {
+                    lent.page.start_comes_to(StartMoment::CityStands);
+                    return self.go_on(Stage::Seen(play), lent);
                 }
+                self.play_on(&mut play, false, lent);
+                Stage::Waiting(play)
+            }
+            Stage::Seen(mut play) => {
+                if !lent.surface.is_ready() {
+                    self.play_on(&mut play, false, lent);
+                    return Stage::Seen(play);
+                }
+                lent.page
+                    .start_comes_to(StartMoment::SheCanWalkFromTheNextPicture);
+                self.play_on(&mut play, false, lent);
+                let (_, of) = lent.sheets.ready();
                 lent.loading.say("the pictures", of, of);
                 lent.figures.reach("she_can_walk", *lent.now);
                 let sheets =
@@ -215,6 +236,11 @@ impl Page {
         if may_step {
             for _ in 0..lent.turn.steps {
                 let keys = self.controls.her_keys(play.config().ground_rule());
+                // Nothing stands before her walk yet that is left by a press, so her first step is what ends the start.
+                if keys.way != Vec2::ZERO && !self.has_set_out {
+                    self.has_set_out = true;
+                    lent.page.start_comes_to(StartMoment::IsOver);
+                }
                 play.step(1.0 / STEPS_A_SECOND, keys);
             }
             self.arrival.pass(lent.turn.seconds);

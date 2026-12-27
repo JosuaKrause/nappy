@@ -15,7 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 const USAGE = `usage: node look.mjs --browser CHROME [options]
 
-  --query WORDS        what stands behind ? in the address: "daylight=0.1&at=700,1000"
+  --query WORDS        what stands behind ? in the address: "daylight=0.1&at=700,1000". With starttimes=1 the line of the
+                       start's seconds is held to what it owes: there before she walks, gone after, its file printed
   --size WIDTHxHEIGHT  the window in px of the page; 1280x720 where it is left out
   --ratio NUMBER       px of the picture for each px of the page; 1 where it is left out
   --touch              a phone: the page is told of a touchscreen
@@ -23,6 +24,7 @@ const USAGE = `usage: node look.mjs --browser CHROME [options]
                        "ArrowLeft:800,ArrowUp+ArrowRight:400"; aslant she slides along houses and gets far
   --long FILE.json     what each picture of the walk that took over 50 ms was busy with, and the browser's whole trace of
                        it in FILE.json, which chrome://tracing shows
+  --first FILE.png     the picture before the walk
   --picture FILE.png   the picture after the walk
   --slow               10 Mbit/s and a processor four times slower, as the old page's start was measured
   --card               drawn by this machine's graphics card where the browser has one, and else by the processor. Under
@@ -30,7 +32,7 @@ const USAGE = `usage: node look.mjs --browser CHROME [options]
                        some runs, whatever the page is
   --log                prints the page's log as well`;
 const refuse = (what) => { console.error(`look.mjs: ${what}\n${USAGE}`); process.exit(2); };
-const TAKE_A_VALUE = ['--browser', '--query', '--size', '--ratio', '--walk', '--picture', '--long'];
+const TAKE_A_VALUE = ['--browser', '--query', '--size', '--ratio', '--walk', '--first', '--picture', '--long'];
 const TAKE_NONE = ['--touch', '--slow', '--card', '--log'];
 const words = process.argv.slice(2), asked = {};
 if (words.includes('--help') || words.includes('-h')) { console.log(USAGE); process.exit(0); }
@@ -146,8 +148,27 @@ try {
     }
     await wait(20);
   }
+  const saved = async (link) => {
+    // The page hands a file over by clicking a link of its own: its address is the file.
+    const address = await ask(`new Promise((done) => {
+      const click = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () { HTMLAnchorElement.prototype.click = click; done(this.href); };
+      document.getElementById(${JSON.stringify(link)}).dispatchEvent(new MouseEvent('click', { cancelable: true }));
+    })`);
+    return decodeURIComponent(address.slice(address.indexOf(',') + 1));
+  };
+  const keepThePicture = async (file) => {
+    const { data } = await send('Page.captureScreenshot', { format: 'png' });
+    await writeFile(file, Buffer.from(data, 'base64'));
+  };
+  const startLine = () => ask('document.getElementById("nappy-start-times").checkVisibility() && document.getElementById("start-times").textContent');
   const downloaded = sent;
   await wait(400);
+  if (asked.first) await keepThePicture(asked.first);
+  const asksForStartTimes = (asked.query ?? '').split('&').includes('starttimes=1');
+  const line = await startLine();
+  if (asksForStartTimes !== /^Since the page opened: city [0-9.]+ s, walking [0-9.]+ s$/.test(line)) throw new Error(`the line of the start's seconds: ${line}`);
+  if (line) console.log(`${line}\n${await saved('save-start-times')}`);
   if (asked.long) await send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'toplevel', 'blink.user_timing', 'v8', 'disabled-by-default-v8.gc', 'gpu'] } });
   for (const { keys, ms } of walk) {
     const press = (type) => Promise.all(keys.map((key) => send('Input.dispatchKeyEvent', { type, key, code: key })));
@@ -162,10 +183,8 @@ try {
     await writeFile(asked.long, JSON.stringify({ traceEvents: trace }));
     tellTheLong(trace);
   }
-  if (asked.picture) {
-    const { data } = await send('Page.captureScreenshot', { format: 'png' });
-    await writeFile(asked.picture, Buffer.from(data, 'base64'));
-  }
+  if (asked.picture) await keepThePicture(asked.picture);
+  if (walk.length && await startLine()) throw new Error('she walks and the line of the start is still there');
   for (const { now, at } of told) console.log(`${(at / 1000).toFixed(1)} s  ${now || 'she can walk'}`);
   console.log(`${(downloaded / 1e6).toFixed(2)} MB downloaded until then, ${(sent / 1e6).toFixed(2)} MB in all`);
   if (asked.slow) {
@@ -173,15 +192,6 @@ try {
       .map((one) => (one.startTime / 1000).toFixed(1) + ' to ' + ((one.startTime + one.duration) / 1000).toFixed(1) + ' s  ' + one.name.split('/').pop()).join('\\n')`);
     console.log(came);
   }
-  const saved = async (link) => {
-    // The page hands a file over by clicking a link of its own: its address is the file.
-    const address = await ask(`new Promise((done) => {
-      const click = HTMLAnchorElement.prototype.click;
-      HTMLAnchorElement.prototype.click = function () { HTMLAnchorElement.prototype.click = click; done(this.href); };
-      document.getElementById(${JSON.stringify(link)}).dispatchEvent(new MouseEvent('click', { cancelable: true }));
-    })`);
-    return decodeURIComponent(address.slice(address.indexOf(',') + 1));
-  };
   console.log(await saved('figures'));
   if (asked.log) console.log(await saved('log'));
   failed = false;

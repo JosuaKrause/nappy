@@ -23,6 +23,7 @@ pub struct Setup {
     pub(crate) has_touch: bool,
     pub(crate) most_px: Option<f64>,
     pub(crate) shows_figures: bool,
+    pub(crate) shows_start_times: bool,
 }
 
 impl Setup {
@@ -35,6 +36,7 @@ impl Setup {
             has_touch,
             most_px: None,
             shows_figures: false,
+            shows_start_times: false,
         }
     }
 
@@ -47,6 +49,14 @@ impl Setup {
     pub fn with_figures(self, shows_figures: bool) -> Self {
         Self {
             shows_figures,
+            ..self
+        }
+    }
+
+    /// The page reads its clock at the moments of its start and shows them ([`ports::Page::start_comes_to`]).
+    pub fn with_start_times(self, shows_start_times: bool) -> Self {
+        Self {
+            shows_start_times,
             ..self
         }
     }
