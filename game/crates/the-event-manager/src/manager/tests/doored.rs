@@ -425,6 +425,8 @@ fn every_door_walked_through_under_a_warning_is_told_with_it_unless_she_goes_bac
     assert_eq!(told_after(&[410.0]), [300.0, 400.0]);
     assert_eq!(told_after(&[410.0, 510.0]), [300.0, 400.0, 500.0]);
     assert_eq!(told_after(&[410.0, 390.0]), [300.0]);
+    // Back across the first calls the warning off, and the next one, through the first again, holds nothing of it.
+    assert_eq!(told_after(&[410.0, 290.0, 310.0]), [300.0]);
 }
 
 /// Only the same door takes a held one off again: one across the other way, one on another line and one farther off than

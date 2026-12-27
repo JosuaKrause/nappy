@@ -11,11 +11,11 @@
 //! the sender's (in `the-event-manager`) and `resistance`'s own.
 
 use crate::{
-    AroundHer, AskedAgain, FrontStop, StopOnAWay, TurnAsk, Turns, WarningClock, WarningId,
-    junction_boxes,
+    AroundHer, AskedAgain, FrontStop, InView, SeenGround, Sight, StartAsk, StartRule, StopOnAWay,
+    TurnAsk, Turns, WarningClock, WarningId, junction_boxes,
 };
 use base::crowd_numbers::{box_index, is_for};
-use base::floats::minf;
+use base::floats::{clampf, minf, signf};
 use base::polygons::closest_on_segment;
 use base::{Cell, Vec2, VehicleFootprint, run_trace, tuning};
 use facts::{CityNow, CrowdLanes, EventId, PlanId, WorldMap};
@@ -86,6 +86,86 @@ pub enum Comes {
     NotYet,
     /// It may not come at all where it would be; it is withdrawn at once.
     Never,
+}
+
+/// Where a thing that comes down a lane stands for `her`, the place asked about, which need not be where she is now:
+/// level with it on the line of `lane` (of which only the part across `going` is read), just out of her sight back along
+/// it, and held between `low` and `high` along it; none where an end of the lane holds it where she would see it. What a
+/// warned thing of the road asks as its badge goes up and again when its time is over. Replaces
+/// `PendingWarning.in_its_lane()`.
+pub fn in_its_lane(
+    row: &EventDef,
+    her: Vec2,
+    lane: Vec2,
+    going: Vec2,
+    (low, high): (f64, f64),
+    around: &AroundHer<'_>,
+) -> Option<Vec2> {
+    let is_vertical = going.y().abs() > going.x().abs();
+    let (toward_her, level) = if is_vertical {
+        (
+            Vec2::new(0.0, -signf(going.y())),
+            Vec2::new(lane.x(), her.y()),
+        )
+    } else {
+        (
+            Vec2::new(-signf(going.x()), 0.0),
+            Vec2::new(her.x(), lane.y()),
+        )
+    };
+    let asked = StartAsk {
+        her,
+        drawing: rows::event_boxes::arriving_footprint_of(around.sizes, row),
+        mover: None,
+        in_sight: true,
+    };
+    let out = what_she_may_see(her, around).clear_of_sight(
+        level,
+        toward_her,
+        asked.drawing,
+        row.nearest_it_is_created(),
+    );
+    let (along, sign) = if is_vertical {
+        (her.y(), toward_her.y())
+    } else {
+        (her.x(), toward_her.x())
+    };
+    let wanted = along + sign * out;
+    let held = clampf(wanted, low, high);
+    let at = if is_vertical {
+        Vec2::new(lane.x(), held)
+    } else {
+        Vec2::new(held, lane.y())
+    };
+    #[expect(
+        clippy::float_cmp,
+        reason = "held is wanted itself unless an end held it back"
+    )]
+    let was_held_back = held != wanted;
+    let sight = Sight {
+        world: &*around.on.ground,
+        view: around.view,
+    };
+    (!was_held_back
+        || around
+            .starts
+            .allows(sight, &[StartRule::OutOfSight], &asked, at))
+    .then_some(at)
+}
+
+/// The camera's whole picture with its margin and nothing covered, or, where the camera has looked through none, the
+/// picture about her.
+fn what_she_may_see(her: Vec2, around: &AroundHer<'_>) -> SeenGround {
+    let whole = around.view.picture_to_place_out_of();
+    if whole.has_area() {
+        SeenGround {
+            picture: whole,
+            margin: 0.0,
+            covered: None,
+        }
+    } else {
+        SeenGround::around(her)
+    }
 }
 
 /// The roads a vehicle may come to `stop` by, in the order they are tried, each from the stop back as in

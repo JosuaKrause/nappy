@@ -15,9 +15,11 @@ use ports::{
     FakeClock, FakeCrowd, FakeDawn, FakeEvents, FakeFronts, FakeLegs, FakePlaces, FakePlans,
     FakeReach, FakeStreet, FakeUnit, FakeWays, GoesOnBy, GroundAndPlans, HerNow, InView,
     LocationId, MayGoOn, Owed, OwnsWarnings, PlaceBook, Readiness, SeenGround, Sight, Spawn, Start,
-    StartAsk, Told, VehicleNow, Warned, WarnedBy, WarningBoard, WarningId, WhatStands,
+    StartAsk, StartRule, Told, VehicleNow, Warned, WarnedBy, WarningBoard, WarningId, WhatStands,
+    WhereToStart,
 };
 use rows::{EventCatalogue, EventDef, PictureSizes};
+use std::cell::RefCell;
 use std::rc::Rc;
 
 /// What the part keeps of its own between two steps, as far as the askers below need it.
@@ -914,4 +916,187 @@ fn what_she_never_met_is_lit_once_and_its_ground_given_back() {
     assert_eq!(street.events.streamed, [(id, true), (id, false)]);
     assert_eq!(street.told, [Told::EventLitUnmet(fire.id())]);
     assert_eq!(sender.light_what_she_never_met(&mut street.around()), None);
+}
+
+/// A siting that keeps what it is asked and allows a start under one rule alone.
+struct KeptSiting {
+    yes_to: StartRule,
+    asked: RefCell<Vec<(Vec<StartRule>, StartAsk, Vec2)>>,
+}
+
+impl KeptSiting {
+    fn that_allows(yes_to: StartRule) -> Self {
+        Self {
+            yes_to,
+            asked: RefCell::default(),
+        }
+    }
+}
+
+impl WhereToStart for KeptSiting {
+    fn allows(&self, _: Sight<'_>, rules: &[StartRule], ask: &StartAsk, at: Vec2) -> bool {
+        self.asked.borrow_mut().push((rules.to_vec(), *ask, at));
+        rules == [self.yes_to]
+    }
+    fn is_open_where_legal(&self, _: Sight<'_>, _: &StartAsk, _: Cell) -> bool {
+        panic!("not asked")
+    }
+    fn comes_to_her(&self, _: Sight<'_>, _: &StartAsk, _: Vec2, _: Vec2) -> bool {
+        panic!("not asked")
+    }
+    fn start_out_of_sight(&self, _: Sight<'_>, _: &StartAsk, _: &[Vec2], _: bool) -> Option<Start> {
+        panic!("not asked")
+    }
+    fn across_the_street(&self, _: Sight<'_>, _: &StartAsk) -> Vec2 {
+        panic!("not asked")
+    }
+    fn just_out_of_sight(&self, _: Sight<'_>, _: Rect, _: Vec2, _: Vec2) -> Vec2 {
+        panic!("not asked")
+    }
+}
+
+/// A street whose pictures have their baked sizes, so that a thing draws something.
+fn street_with_drawings() -> Street {
+    let file = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../rows/data/picture_sizes.json"
+    );
+    let text = std::fs::read_to_string(file).expect("the baked sizes");
+    let mut street = Street::new();
+    street.sizes = PictureSizes::read(&base::Json::parse(&text).expect("JSON")).expect("sizes");
+    street
+}
+
+/// A picture of no size: the camera has looked through none, so the picture about her is asked.
+fn no_picture() -> SeenGround {
+    SeenGround {
+        picture: Rect::at(Vec2::ZERO, Vec2::ZERO),
+        margin: 0.0,
+        covered: None,
+    }
+}
+
+const WEST: Vec2 = Vec2::new(-1.0, 0.0);
+const NORTH: Vec2 = Vec2::new(0.0, -1.0);
+const NO_ENDS: (f64, f64) = (-1.0e6, 1.0e6);
+
+#[test]
+fn a_thing_in_its_lane_is_made_level_with_the_place_asked_about_just_out_of_her_picture_and_margin()
+{
+    let mut street = street_with_drawings();
+    let row = street.row(RIDES_AT_HER);
+    let drawing = drawing_of(&row, &street.sizes);
+    assert_ne!(
+        drawing,
+        rows::event_boxes::footprint_of(&street.sizes, &row),
+        "a fast row draws further on the step it is made"
+    );
+    let her = street.her.place + Vec2::new(512.0, 64.0);
+    let half = tuning::VIEW_HALF_EXTENT;
+    for margin in [0.0, 40.0] {
+        street.view = SeenGround {
+            picture: Rect::at(her - half, half * 2.0),
+            margin,
+            covered: None,
+        };
+        // Going west, it comes from the east of her: past the picture's right edge with all of its drawing.
+        let lane = Vec2::new(0.0, her.y() + 32.0);
+        let at =
+            ports::in_its_lane(&row, her, lane, WEST, NO_ENDS, &street.around()).expect("a place");
+        let out = half.x() + margin - drawing.position.x() + 1.0;
+        assert_eq!(at, Vec2::new(her.x() + out, lane.y()));
+        // Going north, it comes from below.
+        let lane = Vec2::new(her.x() + 32.0, 0.0);
+        let at =
+            ports::in_its_lane(&row, her, lane, NORTH, NO_ENDS, &street.around()).expect("a place");
+        let out = half.y() + margin - drawing.position.y() + 1.0;
+        assert_eq!(at, Vec2::new(lane.x(), her.y() + out));
+    }
+    // With no picture looked through, the one about the place asked about.
+    street.view = no_picture();
+    let lane = Vec2::new(0.0, her.y() + 32.0);
+    let at = ports::in_its_lane(&row, her, lane, WEST, NO_ENDS, &street.around()).expect("a place");
+    let out = half.x() - drawing.position.x() + 1.0;
+    assert_eq!(at, Vec2::new(her.x() + out, lane.y()));
+}
+
+#[test]
+fn a_thing_in_its_lane_is_never_made_nearer_than_its_row_says() {
+    let mut street = street_with_drawings();
+    let row = street.row(RIDES_AT_HER);
+    let her = street.her.place;
+    let small = Vec2::new(8.0, 8.0);
+    street.view = SeenGround {
+        picture: Rect::at(her - small, small * 2.0),
+        margin: 0.0,
+        covered: None,
+    };
+    let lane = Vec2::new(0.0, her.y());
+    let at = ports::in_its_lane(&row, her, lane, WEST, NO_ENDS, &street.around()).expect("a place");
+    let out = row.nearest_it_is_created();
+    assert_eq!(at, Vec2::new(her.x() + out, lane.y()));
+}
+
+#[test]
+fn only_a_place_that_an_end_of_the_road_holds_it_at_is_asked_whether_she_would_see_it() {
+    let mut street = street_with_drawings();
+    let row = street.row(RIDES_AT_HER);
+    let her = street.her.place + Vec2::new(512.0, 64.0);
+    street.view = no_picture();
+    let lane = Vec2::new(0.0, her.y() + 32.0);
+    let held = her.x() + 10.0;
+    let end = Vec2::new(held, lane.y());
+    for (rule, place) in [
+        (StartRule::OutOfSight, Some(end)),
+        (StartRule::DrawingOffTheView, None),
+    ] {
+        let siting = KeptSiting::that_allows(rule);
+        let mut around = street.around();
+        around.starts = &siting;
+        let free = ports::in_its_lane(&row, her, lane, WEST, NO_ENDS, &around);
+        assert!(free.is_some() && siting.asked.borrow().is_empty());
+        let at = ports::in_its_lane(&row, her, lane, WEST, (0.0, held), &around);
+        assert_eq!(at, place);
+        let asked = siting.asked.borrow();
+        let [(rules, ask, where_)] = &asked[..] else {
+            panic!("asked once: {}", asked.len());
+        };
+        assert_eq!(rules, &[StartRule::OutOfSight]);
+        assert_eq!(*where_, end);
+        assert_eq!(ask.her, her);
+        assert_eq!(ask.drawing, drawing_of(&row, around.sizes));
+        assert!(ask.mover.is_none() && ask.in_sight);
+    }
+    // Going east it comes from the west, where the road's other end holds it.
+    let low = her.x() - 10.0;
+    let at = ports::in_its_lane(&row, her, lane, -WEST, (low, 1.0e6), &street.around());
+    assert_eq!(at, Some(Vec2::new(low, lane.y())));
+}
+
+#[test]
+fn a_thing_in_its_lane_is_not_made_under_a_corner_the_controls_cover() {
+    let mut street = street_with_drawings();
+    let row = street.row(RIDES_AT_HER);
+    let her = street.her.place;
+    let half = tuning::VIEW_HALF_EXTENT;
+    // The two bottom corners, a third of the picture wide and half of it high, which the controls cover.
+    let corner = Vec2::new(half.x() * 2.0 / 3.0, half.y());
+    let low = her.y() + half.y() - corner.y();
+    let right = her.x() + half.x() - corner.x();
+    street.view = SeenGround {
+        picture: Rect::at(her - half, half * 2.0),
+        margin: 0.0,
+        covered: Some([
+            Rect::at(Vec2::new(her.x() - half.x(), low), corner),
+            Rect::at(Vec2::new(right, low), corner),
+        ]),
+    };
+    let mut made = |lane_x: f64| {
+        let lane = Vec2::new(lane_x, 0.0);
+        ports::in_its_lane(&row, her, lane, NORTH, NO_ENDS, &street.around()).expect("a place")
+    };
+    let in_the_middle = made(her.x());
+    let under_the_corner = made(right + corner.x() * 0.5);
+    assert_eq!(under_the_corner.y(), in_the_middle.y());
+    assert!(in_the_middle.y() > her.y() + half.y());
 }

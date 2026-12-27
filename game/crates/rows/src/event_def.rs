@@ -1460,6 +1460,30 @@ impl EventDef {
         self.telegraphs_for() + point * base::floats::maxf(self.pulses_every(), 0.0)
     }
 
+    /// This row as one that is warned of before it exists: itself where it already is one, else
+    /// [`EventDef::as_warned_first`]. The old `EventSpawner.as_warned()`.
+    pub fn as_warned(self: &Rc<Self>) -> Rc<Self> {
+        if self.warns_before_it_exists() {
+            Rc::clone(self)
+        } else {
+            self.as_warned_first()
+        }
+    }
+
+    /// How old one comes in whose warning ran before it existed: its telegraph spent, and, for one that moves and
+    /// pulses, at the moment of its beat at which it is loudest as it reaches her. The old
+    /// `EventSpawner.age_when_warned()`.
+    pub fn age_when_warned(&self) -> f64 {
+        let spent = self.telegraphs_for();
+        let beat = self.pulses_every();
+        if beat <= 0.0 || !self.moves() || self.speed() <= 0.0 {
+            return spent;
+        }
+        let flight = base::offscreen::min_boundary() / (self.speed() + tuning::WALK_SPEED);
+        let loud_on_her = beat * 0.5 - flight;
+        loud_on_her + ((spent - loud_on_her) / beat - 0.001).ceil() * beat
+    }
+
     /// A copy of this row that enters the world only under a warning that runs first
     /// (`WarningSpec::warned_first()`), for a row otherwise placed some other way: day 13's column of
     /// `military_convoy` (a `MAP` place planned at dawn) and `charging_dog` sent at her down her heading
