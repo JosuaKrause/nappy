@@ -350,6 +350,7 @@ impl Page {
             self.input.push(match raw {
                 Raw::Down(who, x, y) => ScreenInput::Down(who, at(x, y)),
                 Raw::Moved(who, x, y) => ScreenInput::Moved(who, at(x, y)),
+                Raw::Hovered(x, y) => ScreenInput::Hovered(at(x, y)),
                 Raw::Up(who, x, y) => ScreenInput::Up(who, at(x, y)),
                 Raw::Other(input) => input,
             });

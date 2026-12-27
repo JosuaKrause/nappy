@@ -4,18 +4,24 @@ mod table_file;
 
 use figures::{CrowdLook, HerLook};
 use houses::RoofSilhouettes;
-use paint::{Pictures, SheetId};
+use paint::{DrawList, Drawn, Pictures, Shape, SheetId};
 use painter::Table;
 use rows::PictureSizes;
 use std::rc::Rc;
+use text_and_menus::LetterSheet;
 use water_and_edge::{EdgeLook, FountainWater};
 
 /// The one kind of fountain whose water moves: the park's, by its name in the parks' table.
 pub(crate) const FOUNTAIN: &str = "fountain";
 
+/// The sheet of letters, by its file's name. It stands after the last of the table's, which knows pictures alone.
+pub(crate) const LETTERS: &str = "letters";
+
 /// All that is made once and read from then on.
 pub struct Made {
     pub(crate) pictures: Table,
+    letters: LetterSheet,
+    letters_sheet: SheetId,
     pub(crate) sizes: Rc<PictureSizes>,
     pub(crate) outlines: RoofSilhouettes,
     pub(crate) her: HerLook,
@@ -30,6 +36,11 @@ impl Made {
     pub fn of(table: &str) -> Result<Self, String> {
         let (pictures, sizes, rest) = table_file::read(table)?;
         let mut problems = Vec::new();
+        let is_past_the_last = |sheet: &SheetId| pictures.sheet(*sheet).is_none();
+        let letters_sheet = (0..)
+            .map(SheetId)
+            .find(is_past_the_last)
+            .ok_or("the table has too many sheets")?;
         let outlines = RoofSilhouettes::read(&rest, &sizes).unwrap_or_else(|why| {
             problems.push(format!("what stands on the roofs throws no shade: {why}"));
             RoofSilhouettes::default()
@@ -45,6 +56,8 @@ impl Made {
             fountain: FountainWater::new(FOUNTAIN, &pictures),
             sizes: Rc::new(sizes),
             pictures,
+            letters: LetterSheet::new(letters_sheet),
+            letters_sheet,
             outlines,
             her,
             crowd,
@@ -57,9 +70,24 @@ impl Made {
         &self.pictures
     }
 
+    pub fn letters(&self) -> &LetterSheet {
+        &self.letters
+    }
+
+    /// Every sheet this list is drawn from, the letters' too where it has words.
+    pub fn sheets_of(&self, list: &DrawList) -> Vec<SheetId> {
+        let mut sheets = list.sheets(&self.pictures);
+        let is_text = |drawn: &Drawn| matches!(drawn.what, Shape::Text { .. });
+        if list.drawn().iter().any(is_text) {
+            sheets.push(self.letters_sheet);
+        }
+        sheets
+    }
+
     /// The name of a sheet, `None` past the last.
     pub fn sheet(&self, sheet: SheetId) -> Option<&str> {
-        self.pictures.sheet(sheet)
+        let is_letters = sheet == self.letters_sheet;
+        self.pictures.sheet(sheet).or(is_letters.then_some(LETTERS))
     }
 
     /// What is not as it should be, a line each, for the log.

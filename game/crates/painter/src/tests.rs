@@ -3,8 +3,8 @@ use super::{Glass, Painter, setup};
 use base::{Color, Rect, Vec2};
 use paint::card::{CardTexture, CardWork, QUAD_BYTES, READS};
 use paint::{
-    DrawList, Drawn, FakeLetters, FakePictures, Harbor, HarborPicture, Layer, PictureId,
-    PictureNow, Pictures, Region, Shape, SheetId, Shine, Turn,
+    DrawList, Drawn, FakeLetters, FakePictures, Harbor, HarborPicture, Layer, Letter, Letters,
+    PictureId, PictureNow, Pictures, Region, Shape, SheetId, Shine, Turn,
 };
 
 /// A picture of 40 by 60 px of which the sheet has the 20 by 30 from (10, 20) on; [`LOPSIDED`] has them from (5, 20) on.
@@ -411,8 +411,38 @@ fn every_outline_of_a_line_of_text_lies_under_its_letters() {
     );
 }
 
+/// The fake's letters, but a space with nothing to show and no `?` at all.
+struct SomeLetters;
+
+impl Letters for SomeLetters {
+    fn letter(&self, letter: char, size: f64, outline: Option<f64>) -> Option<Letter> {
+        let mut found = FakeLetters(SheetId(9)).letter(letter, size, outline)?;
+        if letter == ' ' {
+            found.from = Rect::default();
+        }
+        (letter != '?').then_some(found)
+    }
+}
+
 #[test]
-fn letters_and_their_outline_take_the_days_light_and_are_read_smooth() {
+fn a_space_lays_nothing_and_a_letter_the_sheet_has_not_is_left_out_of_its_line() {
+    let what = Shape::Text {
+        words: "a ?b".to_owned(),
+        at: Vec2::new(1000.0, 1100.0),
+        size: 20.0,
+        outline: None,
+    };
+    let mut list = DrawList::default();
+    list.begin(now());
+    list.add(Drawn::new(Layer::Entities, 0.0, what));
+    let mut work = CardWork::default();
+    Painter::default().paint(&list, &GLASS, &Trimmed, &SomeLetters, &mut work);
+    let across: Vec<f32> = quads(&work)[1..].iter().map(|quad| quad.at[0]).collect();
+    assert_eq!(across, [0.0, 20.0]);
+}
+
+#[test]
+fn letters_and_their_outline_take_the_days_light_and_are_read_by_their_edge() {
     let what = Shape::Text {
         words: "a".to_owned(),
         at: Vec2::new(1000.0, 1100.0),
@@ -422,11 +452,19 @@ fn letters_and_their_outline_take_the_days_light_and_are_read_smooth() {
     let tint = Color::with_alpha(1.0, 1.0, 0.0, 0.5);
     let light = Color::new(0.5, 0.5, 0.25);
     let line = Drawn::new(Layer::Entities, 0.0, what).tinted(tint);
-    let quads = quads(&work_of(PictureNow { light, ..now() }, &[line])).split_off(1);
+    let work = work_of(PictureNow { light, ..now() }, &[line]);
+    let reads = work.calls.iter().flat_map(|call| call.reads);
+    assert!(
+        reads
+            .flatten()
+            .any(|read| read == CardTexture::Sheet(SheetId(9))),
+        "off the letters' own sheet"
+    );
+    let quads = quads(&work).split_off(1);
     let laid: Vec<([f32; 4], u8)> = quads.iter().map(|quad| (quad.tint, quad.way)).collect();
     assert_eq!(
         laid,
-        [([0.5, 0.5, 0.25, 0.5], 1), ([0.5, 0.5, 0.0, 0.5], 1)]
+        [([0.5, 0.5, 0.25, 0.5], 7), ([0.5, 0.5, 0.0, 0.5], 7)]
     );
 }
 
@@ -523,6 +561,48 @@ fn every_program_reads_what_it_is_handed() {
     assert!(setup.programs[1].fragment.contains(&last));
 }
 
+/// A letter of the fake is 8 px of its sheet wide with a reach of 4, laid 10 px of the text wide. On a canvas of twice the
+/// screen's size that is 2.5 px a px of the sheet, and an outline of 2 px is 4 of the canvas.
+#[test]
+fn a_letters_edge_is_as_sharp_as_the_canvas_can_show() {
+    let what = |outline| Shape::Text {
+        words: "a".to_owned(),
+        at: Vec2::new(10.0, 40.0),
+        size: 20.0,
+        outline,
+    };
+    let edge = |glass: &Glass, outline: Option<(f64, Color)>| {
+        let mut list = DrawList::default();
+        list.begin(now());
+        list.add(Drawn::new(Layer::Screen, 0.0, what(outline)));
+        let mut work = CardWork::default();
+        let pictures = FakePictures::default();
+        let letters = FakeLetters(SheetId(9));
+        Painter::default().paint(&list, glass, &pictures, &letters, &mut work);
+        let row = &work.quads[work.quads.len() - 2..];
+        let first = &work.quads[work.quads.len() - 2 * 60 + 58..][..2];
+        ([row[0], row[1]], [first[0], first[1]])
+    };
+    let straight = Glass {
+        width: 2560,
+        height: 1440,
+        area: Rect::new(0.0, 0.0, 2560.0, 1440.0),
+        is_turned: false,
+    };
+    let turned = Glass {
+        width: 1440,
+        height: 2560,
+        area: Rect::new(0.0, 0.0, 1440.0, 2560.0),
+        is_turned: true,
+    };
+    let outline = Some((2.0, Color::BLACK));
+    for glass in [straight, turned] {
+        assert_eq!(edge(&glass, outline).0, [20, 0]);
+        // The outline's quad is grown by what the outline takes: 14 px of the text for the same 8 of the fake's sheet.
+        assert_eq!(edge(&glass, outline).1, [28, 64]);
+    }
+}
+
 /// The shaders cannot ask `pen.rs`, so its numbers stand in each, and in nothing that draws without a card.
 #[test]
 fn the_shaders_know_the_pens_numbers_by_the_same_names() {
@@ -535,6 +615,7 @@ fn the_shaders_know_the_pens_numbers_by_the_same_names() {
         (Way::Flat, "FLAT"),
         (Way::Water, "WATER"),
         (Way::SmoothOutline, "SMOOTH_OUTLINE"),
+        (Way::Letter, "LETTER"),
     ];
     let ways = ways.map(|(way, name)| format!("{name} = {}u", way as u8));
     let says = |text: &str, line: String| assert!(text.contains(&line), "{line}");

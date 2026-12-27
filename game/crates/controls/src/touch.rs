@@ -177,6 +177,7 @@ impl Controls {
             ScreenInput::KeysLost => self.held.release_all(),
             ScreenInput::Down(..)
             | ScreenInput::Moved(..)
+            | ScreenInput::Hovered(..)
             | ScreenInput::Up(..)
             | ScreenInput::Hidden
             | ScreenInput::CameBack => {}
@@ -210,7 +211,8 @@ impl Controls {
                 self.yield_to(key, now);
                 None
             }
-            ScreenInput::Key { .. }
+            ScreenInput::Hovered(..)
+            | ScreenInput::Key { .. }
             | ScreenInput::KeysLost
             | ScreenInput::Hidden
             | ScreenInput::CameBack => None,
