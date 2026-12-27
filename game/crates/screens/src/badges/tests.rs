@@ -106,8 +106,8 @@ fn the_edge_measures_warned_things_alone_and_takes_a_badge_down_the_picture_its_
     let row = announcing(&rows, false);
     let mut events = FakeEvents::default();
     let far = Vec2::new(3000.0, 0.0);
-    let unwarned = events.stand(EventNow::standing(row, far));
     let warned = events.stand(EventNow::standing(row, far));
+    let unwarned = events.stand(EventNow::standing(row, far));
     events.live.get_mut(warned).expect("it stands").is.warned_of = true;
     let badge = Badge {
         id: WarningId(1),

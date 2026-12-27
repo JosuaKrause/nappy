@@ -262,3 +262,51 @@ fn the_task_is_silent_until_a_mark_was_touched_and_is_cleared_when_it_is_done() 
     hud.hear(&Told::ResistanceStepCompleted(number), &run, &|_| None);
     assert!(!words(&hud, &run).contains(&task));
 }
+
+#[test]
+fn her_words_and_the_arrows_home_and_to_the_task_are_drawn_with_the_hud() {
+    let mut hud = Hud::new(HudSetup::default());
+    let run = run_on(2);
+    let her = HerNow::standing(Vec2::ZERO, Vec2::new(1.0, 0.0));
+    let (baby, ground) = (BabyNow::awake(), GroundRule::shipped());
+    let thought = ports::Thought {
+        hint: "head_home",
+        arrow: base::Cell::new(0, 0),
+        about: "",
+        thing: None,
+        called: "",
+    };
+    hud.hear(&Told::ThoughtPutUp(thought), &run, &|_| None);
+    let shown = |home, task| {
+        let now = HudNow {
+            home,
+            task,
+            ..now(&run, &baby, &her, &ground)
+        };
+        let lines = texts_of(&drawn(|paper, list| hud.draw(&now, FLAT, paper, list)));
+        lines.into_iter().map(|line| line.0).collect::<Vec<_>>()
+    };
+    let there = Some(Vec2::new(100.0, 0.0));
+    let bare = shown(None, None);
+    assert!(bare.iter().any(|line| line == texts::THOUGHT_HEAD_HOME));
+    let arrows = [texts::ARROW_HOME, texts::ARROW_TASK];
+    assert!(!bare.iter().any(|line| arrows.contains(&line.as_str())));
+    for (home, task, word) in [(there, None, arrows[0]), (None, there, arrows[1])] {
+        let said = shown(home, task);
+        assert_eq!(said.len(), bare.len() + 1);
+        assert!(said.iter().any(|line| line == word), "{word}");
+    }
+}
+
+#[test]
+fn a_completed_step_that_is_no_touched_mark_puts_nothing_on_the_screen() {
+    let steps = resistance_steps::all();
+    let run = run_on(9);
+    for step in &steps {
+        let mut hud = Hud::new(HudSetup::default());
+        let number = u32::try_from(step.index).expect("small");
+        hud.hear(&Told::ResistanceStepCompleted(number), &run, &|_| None);
+        let is_said = step.is_pickup && !step.brief.is_empty();
+        assert_eq!(!hud.lines.is_free(), is_said, "{}", step.index);
+    }
+}

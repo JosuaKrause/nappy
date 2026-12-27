@@ -81,12 +81,12 @@ fn a_press_or_space_goes_on_with_the_number_it_was_raised_with() {
     assert_eq!(summary.input(&key(Key::Escape), FLAT), None);
     let press = ScreenInput::Down(Pointer::Mouse, Vec2::new(5.0, 5.0));
     assert_eq!(summary.input(&press, FLAT), None);
+    assert_eq!(summary.step(0.02), None);
     assert_eq!(
         summary.input(&press, FLAT),
         None,
         "a double tap goes on once"
     );
-    assert_eq!(summary.step(0.02), None);
     assert_eq!(summary.step(0.02), on);
     assert_eq!(summary.step(0.02), None);
     assert!(summary.is_showing());
@@ -122,6 +122,7 @@ fn a_loss_lets_more_of_the_world_through_and_its_sentence_stands_where_the_scree
     };
     let (summary, list) = shown(loss.clone());
     assert!(summary.shows_a_loss());
+    assert!(!shown(model()).0.shows_a_loss());
     assert_eq!(list[0].tint, BASE.faded_to(LOSS_DIM));
     assert_eq!(shown(model()).1[0].tint, BASE.faded_to(DIM));
     let before = drawn(|paper, list| SummaryScreen::draw_the_reason(&loss, paper, list));

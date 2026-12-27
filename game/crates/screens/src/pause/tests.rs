@@ -72,7 +72,9 @@ fn the_restart_is_held_and_a_second_finger_neither_carries_on_nor_breaks_the_hol
         &ScreenInput::Down(Pointer::Finger(2), Vec2::new(5.0, 5.0)),
         touch,
     );
-    assert_eq!(pause.step(0.5), Some(Pressed::Restart));
+    assert_eq!(pause.step(0.02), None);
+    assert_eq!(pause.step(0.02), None, "the second finger did not carry on");
+    assert_eq!(pause.step(0.46), Some(Pressed::Restart));
     assert_eq!(pause.step(1.0), None, "once");
     pause.input(&ScreenInput::Up(Pointer::Finger(1), restart), touch);
     assert!(pause.is_open());

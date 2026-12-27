@@ -140,6 +140,8 @@ fn hard_mode_is_offered_for_a_new_game_only_and_its_press_begins_nothing() {
         ..TitleOpens::default()
     };
     let mut title = open(new_game);
+    let words = texts_of(&drawn(|paper, list| title.draw(paper, list)));
+    assert!(words.iter().any(|line| line.0 == texts::TITLE_HARD_MODE));
     let box_at = Vec2::new(640.0, 650.0);
     let press = ScreenInput::Down(Pointer::Mouse, box_at);
     assert_eq!(give(&mut title, press, FLAT), None);
@@ -205,4 +207,17 @@ fn it_shows_three_buttons_their_captions_and_its_words_and_lights_the_one_the_mo
         FLAT,
     );
     assert_eq!(tints(&title)[1], palette::BUTTON_PRESSED);
+}
+
+#[test]
+fn the_click_a_touch_device_sends_with_a_finger_presses_nothing() {
+    let mut title = open(TitleOpens::default());
+    let touch = ScreenFit {
+        has_touch: true,
+        ..FLAT
+    };
+    let click = ScreenInput::Down(Pointer::Mouse, Vec2::new(640.0, 480.0));
+    give(&mut title, click, touch);
+    assert_eq!(title.step(0.02), None);
+    assert_eq!(title.step(0.02), None);
 }
