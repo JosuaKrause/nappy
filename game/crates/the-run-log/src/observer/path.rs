@@ -33,22 +33,21 @@ pub(super) struct Corridor {
 
 impl Corridor {
     pub(super) fn watch(&mut self, book: &mut Book, walk: &Walk<'_>) {
-        let (Some(city), Some(streets)) = (walk.city, walk.streets) else {
+        let (Some(city), Some(routes)) = (walk.city, walk.routes) else {
             return;
         };
-        let Some(tree) = streets.routes() else { return };
         self.has_routes = true;
         let now = book.clock();
         let tile = walk.world.world_to_tile(walk.her.place);
         let side = if Tile::is_calm(city.tile_at(tile)) {
             Side::Away
-        } else if tree.corridor().depth(tile) == 0 {
+        } else if routes.is_on_the_corridor(tile) {
             Side::On
         } else {
             Side::Off
         };
         if side == Side::On {
-            self.branch(book, tile, tree.branches_on(tile));
+            self.branch(book, tile, routes.branches_on(tile));
         } else {
             self.branches.clear();
         }

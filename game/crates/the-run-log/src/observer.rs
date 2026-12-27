@@ -3,8 +3,8 @@
 
 use crate::Book;
 use crate::session::{tenth, whole};
-use base::{BabyState, DayResult, Vec2, run_trace};
-use facts::{CityNow, CityState, DayStreets, WorldMap};
+use base::{BabyState, Cell, DayResult, Vec2, run_trace};
+use facts::{CityNow, CityState, DayStreets, RouteTree, WorldMap};
 use ports::{
     BabyNow, DayNow, DaysPlans, EventNow, EventPhase, EventsAtHand, ExcitementSources, HerNow,
     Page, Told,
@@ -14,6 +14,23 @@ mod chase;
 mod near;
 mod path;
 mod spans;
+
+/// What the log asks of the day's routes.
+pub trait Strands {
+    /// Whether the tile is one of the corridor's own.
+    fn is_on_the_corridor(&self, tile: Cell) -> bool;
+    /// The branches of the routes that run over the tile, by number.
+    fn branches_on(&self, tile: Cell) -> Vec<i64>;
+}
+
+impl Strands for RouteTree {
+    fn is_on_the_corridor(&self, tile: Cell) -> bool {
+        self.corridor().depth(tile) == 0
+    }
+    fn branches_on(&self, tile: Cell) -> Vec<i64> {
+        RouteTree::branches_on(self, tile)
+    }
+}
 
 /// A screen-edge badge that is up, as the edge tells it: the name of what it points at, how far that is and how fast it
 /// closes, in px and px a second.
@@ -35,6 +52,8 @@ pub struct Walk<'a> {
     /// The city, `None` in the escape's building, which switches off all that asks about streets.
     pub city: Option<CityNow<'a>>,
     pub streets: Option<&'a DayStreets>,
+    /// The day's routes ([`DayStreets::routes`]), `None` on a day that has none.
+    pub routes: Option<&'a dyn Strands>,
     /// The live events and what they charge her.
     pub events: Option<(&'a dyn EventsAtHand, &'a dyn ExcitementSources)>,
     pub crowd: Option<&'a dyn ExcitementSources>,

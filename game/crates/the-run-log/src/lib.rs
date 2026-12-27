@@ -2,6 +2,7 @@
 //!
 //! The mechanisms, each with what it keeps, who asks it and when:
 //!
+//! - [`keeps_a_log`]: whether this page logs at all, asked by the root before it opens the book.
 //! - [`Book`]: the lines, the day's clock and the attempts at each day. Whoever writes a line writes it here; the root
 //!   takes the lines out and hands each to the page.
 //! - [`session`]: what heads a walk, what stands there once it is planned, and how it ended. The root asks it as the
@@ -16,8 +17,10 @@
 //! Nothing here draws, sets or orders anything of the game: every input is a shared borrow.
 
 mod book;
+mod gate;
 mod observer;
 pub mod session;
 
 pub use book::Book;
-pub use observer::{BadgeSeen, Observer, Walk};
+pub use gate::keeps_a_log;
+pub use observer::{BadgeSeen, Observer, Strands, Walk};
