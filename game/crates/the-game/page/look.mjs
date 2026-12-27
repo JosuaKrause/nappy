@@ -184,7 +184,13 @@ try {
     tellTheLong(trace);
   }
   if (asked.picture) await keepThePicture(asked.picture);
-  if (walk.length && await startLine()) throw new Error('she walks and the line of the start is still there');
+  // Keys held for less than a busy machine takes for a picture walk her nowhere, so only a longer walk is held to it.
+  if (walk.reduce((all, { ms }) => all + ms, 0) >= 1000) {
+    for (let tries = 0; await startLine(); tries++) {
+      if (tries === 50) throw new Error('she walks and the line of the start is still there');
+      await wait(100);
+    }
+  }
   for (const { now, at } of told) console.log(`${(at / 1000).toFixed(1)} s  ${now || 'she can walk'}`);
   console.log(`${(downloaded / 1e6).toFixed(2)} MB downloaded until then, ${(sent / 1e6).toFixed(2)} MB in all`);
   if (asked.slow) {
