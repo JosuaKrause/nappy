@@ -693,8 +693,11 @@ fn a_badge_withdrawn_is_put_up_again_at_the_next_step() {
     street.events.may_set_off.push(id);
     director.watch_what_sets_off(&mut street.around());
     let warning = warned(&row, ComesBy::SetsOff(id), street.her.place);
+    director.watch_what_sets_off(&mut street.around());
+    assert_eq!(street.warnings.badges().len(), 1, "one badge at a time");
     director.was_withdrawn(&warning, WarningId(0), &mut street.around());
-    assert_eq!(street.warnings.badges().len(), 1);
+    director.watch_what_sets_off(&mut street.around());
+    assert_eq!(street.warnings.badges().len(), 2);
 }
 
 #[test]
@@ -917,6 +920,9 @@ fn a_place_behind_her_is_given_up_and_one_crew_at_a_time_waits() {
     street.her.place = at(Cell::new(20, 2));
     street.a_place_for(&row, 60, false);
     street.dawn.posters.push(Cell::new(60, 2));
+    // Another place far to the left, for when she has turned away.
+    street.a_place_for(&row, 2, false);
+    street.dawn.posters.push(Cell::new(2, 2));
     let mut director = begun(&mut street, 5);
     let ids = [0, 1].map(|_| street.plans.add(EventPlan::new(&row, Vec2::INF, &[])));
     for id in ids {
@@ -933,11 +939,17 @@ fn a_place_behind_her_is_given_up_and_one_crew_at_a_time_waits() {
     assert_eq!(placed(&street), [true, false], "the second waits");
     let first = street.plans.plan(ids[0]).placed_at();
     // She walks on past it and away: its place is behind her, and after a few seconds it is laid ahead again.
-    street.her.place = at(Cell::new(70, 2));
-    street.a_place_for(&row, 75, false);
-    street.dawn.posters.push(Cell::new(75, 2));
+    street.her.place = at(Cell::new(45, 2));
+    street.her.velocity = Vec2::LEFT * tuning::WALK_SPEED;
+
     steps(&mut director, &mut street, 2);
     assert_eq!(street.plans.plan(ids[0]).placed_at(), first, "not at once");
+    steps(&mut director, &mut street, 4);
+    assert_ne!(
+        street.plans.plan(ids[0]).placed_at(),
+        first,
+        "laid ahead again"
+    );
 }
 
 // Whoever is sent for a poster.
@@ -950,4 +962,21 @@ fn a_day_that_sends_nobody_for_a_torn_poster_sends_nobody() {
     let answer = director.ask(SendAsk::APursuer, &mut street.around());
     let sends = DaySpec::for_day(1, 300.0).sends_a_pursuer_for_a_torn_poster();
     assert_eq!(answer == Sent::Owed, sends);
+}
+
+#[test]
+fn nothing_is_laid_before_her_door() {
+    let mut street = Street::new();
+    let row = street.row("dog_walker");
+    let home = street.ground.map.home_world_position();
+    street.a_place_for(&row, 60, false);
+    let mut director = begun(&mut street, 5);
+    let id = street.plans.add(EventPlan::new(&row, Vec2::INF, &[]));
+    director.ask(SendAsk::OnHerWay(id), &mut street.around());
+    street.she_walks();
+    street.her.place = home + Vec2::new(300.0, 0.0);
+    for _ in 0..30 * 60 {
+        director.site_what_is_on_her_way(STEP, &mut street.around());
+    }
+    assert!(!street.plans.plan(id).is_placed());
 }

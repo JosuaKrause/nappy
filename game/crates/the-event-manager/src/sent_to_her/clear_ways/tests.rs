@@ -89,3 +89,14 @@ fn a_thing_with_one_route_is_never_let_on() {
     assert!(!may(GoesOnBy::ItsRouteAlone));
     assert!(may(GoesOnBy::AnyWay) && may(GoesOnBy::TheDaysRule));
 }
+
+#[test]
+fn what_is_no_door_of_the_day_is_not_kept_off_as_one() {
+    let mut street = Street::new();
+    let row = patrol(&street);
+    street.plan("dog_walker", at(Cell::new(30, 1)));
+    let ways = ClearWays::of_the_day(&street.plans);
+    assert!(!ways.has_doors());
+    let nothing = ports::FakePlans::default();
+    assert!(ways.among_all().to_go_on(&way(), &row, &nothing));
+}
