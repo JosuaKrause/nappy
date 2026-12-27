@@ -669,6 +669,20 @@ fn a_barrier_lies_whole_across_the_screen_and_in_runs_down_it() {
             .filter(|(_, d)| d.layer == Layer::Shadows)
             .count();
         assert_eq!(shadows, 2);
+        // Each lies on the line through the body: what its kit calls its middle is on that line.
+        for (name, drawn) in &barrier {
+            let its = pieces(one.stance.as_ref().expect("a stance"))
+                .into_iter()
+                .map(|piece| rows::barrier_kit::piece(Force::Police, piece.piece, !runs))
+                .find(|its| its.picture() == *name)
+                .expect("a piece of the kit");
+            let middle = box_of(drawn).position + its.middle() - one.body_place;
+            if runs {
+                assert!(middle.x().abs() < 0.001, "{name}: {middle:?}");
+            } else {
+                assert!(middle.y().abs() < 0.001, "{name}: {middle:?}");
+            }
+        }
         if runs {
             // The short piece is one run and the long one three, each at its own foot, abutting and together whole.
             assert_eq!(barrier.len(), 4);
