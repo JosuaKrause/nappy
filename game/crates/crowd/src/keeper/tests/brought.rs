@@ -86,7 +86,7 @@ fn beside() -> Vec2 {
 fn on_the_street() -> Vec2 {
     let lattice = bare_streets().0;
     Vec2::new(
-        lattice.up().middle_px(3) + 100.0,
+        lattice.up().middle_px(3) - 300.0,
         lattice.across().middle_px(3),
     )
 }
@@ -107,7 +107,8 @@ fn a_parked_car_goes_for_one_put_down_on_its_way_out_of_her_sight() {
     assert_eq!(car.lane, lane);
     assert_eq!(car.speed, tuning::CAR_SPEED.x(), "the slowest, to be seen");
     let sight = tuning::OUT_OF_SIGHT + street.keeper.car.half_length(false);
-    assert!(car.place.distance_to(on_the_street()) > sight, "{car:?}");
+    let off = car.place.distance_to(on_the_street());
+    assert!(off > sight && off < sight + 2.0, "just out of sight: {off}");
     assert!(car.place.x() > crosswalk);
     assert_eq!(car.has_stood, f64::INFINITY, "the curb lets it go at once");
     // The last parked one went for it.
@@ -301,6 +302,11 @@ fn the_first_day_brings_a_car_as_she_comes_onto_the_street_before_the_crossing()
 fn a_car_said_to_have_stood_its_time_has_its_turn_at_once() {
     let mut street = Street::new();
     let at = street.in_a_lane(true);
+    let city = CityNow {
+        map: &street.map,
+        today: &street.today,
+    };
+    street.keeper.grounds.field.center_on(city, at);
     let car = street.stands(true, at, Vec2::RIGHT, 150.0);
     let at = street.in_a_lane(false);
     let walker = street.stands(false, at, Vec2::RIGHT, tuning::PEDESTRIAN_SPEED.x());
@@ -310,6 +316,8 @@ fn a_car_said_to_have_stood_its_time_has_its_turn_at_once() {
         street.keeper.bodies[line].has_stood_its_time_already();
     }
     assert!(street.now(car).has_its_turn);
+    // Its own step keeps it at that junction: the time is not begun anew there.
+    street.keeper.step_the_bodies(&mut around!(street), 0.1);
     assert_eq!(street.now(car).has_stood, f64::INFINITY);
     assert!(!street.now(walker).has_its_turn);
     assert_eq!(street.now(walker).has_stood, 0.0);

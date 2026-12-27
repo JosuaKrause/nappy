@@ -123,7 +123,7 @@ fn it_comes_down_the_street_to_the_crosswalk() {
         // Nearer by one try it could not stop before the box.
         let brakes = braking_distance(tuning::CAR_SPEED.x());
         let tries = (brakes / CarsComingBy::STEP).ceil();
-        let whole = crosswalk.nose() + tries * CarsComingBy::STEP;
+        let whole = crosswalk.nose() + tries * 16.0;
         assert!(
             (before - whole).abs() < 1e-3,
             "{before} and not {whole} px before it"
@@ -143,6 +143,13 @@ fn it_is_put_down_out_of_her_sight_and_within_reach() {
                 let there = if crosswalk.runs_up { at.y() } else { at.x() };
                 assert!((along - there) * crosswalk.direction <= REACH, "{at:?}");
                 assert!(crosswalk.way.before_the_crosswalk(at) > 0.0, "{at:?}");
+                // It is outside every junction, its tail too, or it would stand on the crossing street.
+                let tail = at - crosswalk.way.lane().heading() * crosswalk.nose();
+                let lattice = crosswalk.map.lattice();
+                for corner in (0..8).flat_map(|x| (0..8).map(move |y| Cell::new(x, y))) {
+                    let held = lattice.grid().rect_of(lattice.box_rect(corner));
+                    assert!(!held.has_point(tail), "{at:?} in the box at {corner:?}");
+                }
             }
         }
         assert!(nearest > SIGHT, "{nearest}");
