@@ -103,6 +103,7 @@ pub(crate) struct Ground {
     pub view: SeenGround,
     pub pictures: FakePictures,
     pub sizes: PictureSizes,
+    native: OrderedMap<String, PictureSize>,
     pub rows: EventCatalogue,
     pub route: Option<TutorialRoute>,
     pub mark: Option<Vec2>,
@@ -187,6 +188,7 @@ impl Ground {
             view: SeenGround::around(Vec2::ZERO),
             pictures: FakePictures(Vec::new()),
             sizes: PictureSizes::default(),
+            native: OrderedMap::new(),
             rows,
             route: None,
             mark: None,
@@ -282,12 +284,9 @@ impl Ground {
         self.pictures.0.push((name.to_owned(), size));
         let native = Cell::new(size.x() as i32, size.y() as i32);
         let drawn = CellRect::new(0, 0, native.x, native.y);
-        let sizes = std::mem::take(&mut self.sizes);
-        self.sizes = sizes.with_pictures(
-            [(name.to_owned(), PictureSize { native, drawn })]
-                .into_iter()
-                .collect(),
-        );
+        self.native
+            .insert(name.to_owned(), PictureSize { native, drawn });
+        self.sizes = PictureSizes::default().with_pictures(self.native.clone());
     }
 
     pub fn around(&self) -> Around<'_> {

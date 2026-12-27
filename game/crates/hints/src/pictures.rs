@@ -301,3 +301,6 @@ pub(crate) fn picture_of(
         HintKind::WalkWide | HintKind::WalkThroughHut | HintKind::TurnHere => None,
     }
 }
+
+#[cfg(test)]
+mod tests;
