@@ -598,6 +598,7 @@ dependencies = [
  "closures-and-regions",
  "controls",
  "crowd",
+ "escape-building",
  "facts",
  "figures",
  "finding-the-way",

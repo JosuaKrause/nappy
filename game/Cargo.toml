@@ -23,6 +23,7 @@ city-making = { path = "crates/city-making" }
 closures-and-regions = { path = "crates/closures-and-regions" }
 controls = { path = "crates/controls" }
 crowd = { path = "crates/crowd" }
+escape-building = { path = "crates/escape-building" }
 figures = { path = "crates/figures" }
 finding-the-way = { path = "crates/finding-the-way" }
 her = { path = "crates/her" }
