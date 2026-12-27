@@ -28,7 +28,27 @@ impl Ways {
             place: Vec2::INF,
             ..around.her.clone()
         };
-        let stands = confirms.a_way_stands(tile, still_stands, &mut lent_with(&nobody, around));
+        self.lead_to(
+            tile,
+            still_stands,
+            &mut lent_with(&nobody, around),
+            confirms,
+        )
+    }
+
+    /// The same asked while she walks, with her where she is: a place inside the ground drawn round her is confirmed
+    /// with no search.
+    pub(super) fn lead_to(
+        &mut self,
+        tile: Cell,
+        still_stands: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
+        around: &mut AroundHer<'_>,
+        confirms: &mut dyn ConfirmsAWay,
+    ) -> bool {
+        if self.confirmed.contains(&tile) {
+            return true;
+        }
+        let stands = confirms.a_way_stands(tile, still_stands, around);
         if stands {
             self.confirmed.push(tile);
         }

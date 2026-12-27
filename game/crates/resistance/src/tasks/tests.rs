@@ -27,7 +27,7 @@ pub(super) fn with_an_alley() -> Stage {
 }
 
 fn begun(stage: &mut Stage, day: i64, a_way_stands: bool) -> ResistanceTasks {
-    let mut tasks = ResistanceTasks::new();
+    let mut tasks = ResistanceTasks::new(&[]);
     stage.lend(|around, _| tasks.begin_day(day, around, &mut FakeConfirms(a_way_stands)));
     tasks
 }

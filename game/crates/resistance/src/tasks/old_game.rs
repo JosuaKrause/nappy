@@ -127,7 +127,7 @@ fn check(map: &CityMap, dawn: &Json, day: i64, label: &str) -> bool {
         answers: old.ways.clone(),
         asked: Vec::new(),
     };
-    let mut tasks = ResistanceTasks::new();
+    let mut tasks = ResistanceTasks::new(&[]);
     stage.lend(|around, _| tasks.begin_day(day, around, &mut ways));
 
     let siting = stage.siting.as_ref().expect("set above");
