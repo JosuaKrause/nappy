@@ -9,4 +9,5 @@
 **Done when:**
 - all fourteen days walked from the door to the park and home agree with the recordings (section 8, rung 6);
 - the start, and the phone's speed on a late day, are measured again;
+- a save that a real web build of the old game wrote during a run is read by the new page in a browser, and the run goes on from it; where that does not work, the player is told ([plan.md](plan.md), "For the player" and section 14);
 - the page says how much of a step's and a picture's time is still free on the phone on a late day.

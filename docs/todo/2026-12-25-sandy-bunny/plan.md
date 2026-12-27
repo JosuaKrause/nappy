@@ -15,7 +15,8 @@ own part's pull request (section 3), a builder's first commit is the part's skel
 as `tools/rollup.py` does (section 6), and gate 1's old wait is read on the old page's second figure (section 9). Two
 are proposals, not asked for: the page reads the pictures' sizes from the sheets' table (section 11), and a check
 fails a sentence for the screen outside `rows`' `texts.rs` (section 12). And two things the signed text had wrong are
-put right: the order of a step (section 7), and that the baked sheets are in the repository (section 11).
+put right: the order of a step (section 7), and that the baked sheets are in the repository (section 11). The new
+game's address is `/rc/next/`, and a save of the old game is tried at step 4 and not at step 1.
 
 ## For the player
 
@@ -31,7 +32,7 @@ game later. Today Godot and nearly all pictures must be there before you see any
 show something early and fetch pictures when needed. It cannot be done bit by bit inside Godot, and all in one go
 would give you nothing to look at until the end.
 
-**The steps, each at `/rc/rust/` on your phone:**
+**The steps, each at `/rc/next/` on your phone:**
 
 | Step | What you open | What you judge |
 |---|---|---|
@@ -42,6 +43,8 @@ would give you nothing to look at until the end.
 | 4 | All fourteen days, the resistance, saving. | Whether anything is missing. A late day is still smooth. We tell you how much room is left for more. |
 | 5 | The escape and every ending. | The whole game. You play it to its end. |
 | 6 | The normal address shows the new game. | We mean to carry your run over. |
+
+**Step 1 is done:** you wrote "looks good" (inbox #2978 in lilac-penguin), which we read as: it goes on.
 
 **What to expect.** The start takes 54 seconds today in our test with a slow connection and a slow phone. We hope
 for about 10, at first without people and events; those will add some seconds, and we measure the start again at
@@ -61,7 +64,7 @@ thrown away. We do not stop on our own: if a step misses what you asked of it tw
 the figures, and you decide.
 
 **The old game** stays where it is and stands still; after step 6 it stays at `/old/` until you let it go. **Your
-save:** we mean to carry your run over; we try it at step 1 and tell you if it does not work. Until step 6 the new
+save:** we mean to carry your run over; we try it at step 4, where saving is built, and tell you if it does not work. Until step 6 the new
 game keeps a save of its own. **Your pictures** all stay. A new tool prepares the drawn ones in Godot's place, and
 we compare its pictures with today's first.
 
@@ -106,7 +109,7 @@ Counts are of `main` at d408e086c. The scripts behind them are in the evidence f
 
 ### 1. The way, and why not the others
 
-A Rust game beside the old one, published from `main` at `/rc/rust/` as the trial is at `/rc/trial/`
+A Rust game beside the old one, published from `main` at `/rc/next/` as the trial is at `/rc/trial/`
 (`tools/assemble-site.py`), nothing at the root before the switch. The code is in one workspace, `game/`, a crate
 for each contract and each part.
 
@@ -471,11 +474,11 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
 
 ### 9. The steps and the gates
 
-| Step | At `/rc/rust/` | Passed when |
+| Step | At `/rc/next/` | Passed when |
 |---|---|---|
 | 0 | nothing new | section 3's four conditions |
 | 1, first look | a recorded city, she walks | nothing is decided on it |
-| 1, judged | the page makes its city itself | **gate 1** |
+| 1, judged | the page makes its city itself | **gate 1**, passed |
 | 2 | people, cars, lights | **gate 2**; rung 4 for the crowd |
 | 3 | day 1, any seed | rungs 3, 4 and 6 for these parts; the start and the phone's speed measured again; the player has played it |
 | 4 | days 1 to 14, saving | rung 6 for the fourteen walked days; the start, and the phone's speed on a late day, measured again; the figure of the room that is left |
@@ -498,7 +501,8 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
   seconds until the city stands are compared, and she walks after at most a quarter of the old wait. **The new game
   still lacks the people and the events here, which will add some seconds; the start is measured again at steps 3
   and 4**, and the player is told so. The memory in use is written down beside it.
-- **Behind gate 1 stands the wave.** Before it only stage 0, step 1 and the crowd's three parts are built.
+- **Gate 1 is passed** (inbox #2978 in lilac-penguin). What was measured, and which of the figures above were not taken, is in the record sandy-bunny-cozy-newt.
+- **Behind gate 1 stands the wave,** which is open. Before the gate only stage 0, step 1 and the crowd's three parts are built.
 - **Gate 2, on the phone:** people and cars, 50 pictures a second beside the old game on the same street (22 to 33
   today). `--skip events` stops only the drawing of events in the old game (`src/dev/dev_flags.gd`), which still
   works them out, so the old game's figure has the events' time taken off by its own frame record. It holds nothing
@@ -622,7 +626,7 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
 - **Nothing new in play before the switch,** in either game: the whole-day comparisons hold every part.
 - **The switch:** the whole game, when the player says so. `/rc/` becomes the new game, then `/` with a release; the
   new game reads the old save once (Emscripten keeps it in a browser database named after the folder, in a store
-  `FILE_DATA`, under the file's path; not yet tried in a browser, step 1 tries it). One pull request then deletes `src/`,
+  `FILE_DATA`, under the file's path; not yet tried with a save of a real run, step 4 tries it). One pull request then deletes `src/`,
   `tests/`, `scenes/` and the Godot tools.
 
 ### 15. Size and risk
