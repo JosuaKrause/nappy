@@ -95,3 +95,18 @@ fn a_step_with_no_route_step_carries_no_arrow() {
     walk.step(home, 0.1);
     assert_eq!(walk.ground.ask(|ask| walk.watcher.way(ask)), Way::NONE);
 }
+
+#[test]
+fn the_doorsteps_cloud_is_not_put_up_again_once_it_is_down() {
+    let mut walk = Walking::new(false);
+    let home = walk.ground.walk(0, 8) + Vec2::new(3000.0, 0.0);
+    assert!(walk.step(home, 9.0));
+    walk.ground.ask(|ask| walk.watcher.shown(ask));
+    walk.watcher.cloud_down();
+    assert!(!walk.step(home, 9.0));
+}
+
+#[test]
+fn its_standing_cloud_takes_the_arrow_of_each_new_step() {
+    assert!(WayToPark::default().stands_again());
+}

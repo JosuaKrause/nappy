@@ -574,3 +574,267 @@ fn a_cloud_the_mark_took_down_as_it_faded_says_again_that_it_is_leaving() {
     stand.step(0.05);
     assert_eq!(leaving(&stand.said()), 1);
 }
+
+/// A watcher that records the step it is asked against, and is counted under an id of its own.
+struct Recording(Rc<Switch<HintFrame>>);
+
+impl Watcher for Recording {
+    fn kind(&self) -> HintKind {
+        HintKind::WalkWide
+    }
+    fn begin_walk(&mut self, _ask: &mut Ask<'_, '_>) {}
+    fn asks(&mut self, _ask: &mut Ask<'_, '_>, frame: &HintFrame) -> bool {
+        self.0.set(*frame);
+        true
+    }
+    fn shown(&mut self, _ask: &mut Ask<'_, '_>) {}
+    fn counted_as(&self) -> std::borrow::Cow<'static, str> {
+        "walk_wide/dog".into()
+    }
+    fn counts_per_thing(&self) -> bool {
+        true
+    }
+    fn subject(&self) -> Option<crate::pictures::Subject> {
+        Some(crate::pictures::Subject::ParksFence)
+    }
+}
+
+fn recording() -> (Stand, Rc<Switch<HintFrame>>) {
+    let seen = Rc::<Switch<HintFrame>>::default();
+    let mut stand = Stand::new();
+    for name in [picture_names::FENCE_ACROSS, picture_names::MOUNTED_SIGN] {
+        stand.ground.picture(name, Vec2::new(10.0, 10.0));
+    }
+    stand.watch = HintWatch::of(vec![Box::new(Recording(Rc::clone(&seen)))]);
+    (stand, seen)
+}
+
+#[test]
+fn a_watcher_is_asked_against_her_own_step() {
+    let (mut stand, seen) = recording();
+    let mut her = HerNow::standing(Vec2::new(3.0, 4.0), Vec2::LEFT);
+    let step = |stand: &mut Stand, her: &HerNow| {
+        let around = stand.ground.around();
+        let mut says = Says {
+            ledger: stand.run.hints_mut(),
+            trace: &mut stand.trace,
+            told: &mut stand.told,
+        };
+        stand.watch.step(&around, her, 0.125, &mut says);
+        seen.get()
+    };
+    let first = step(&mut stand, &her);
+    assert_eq!(
+        (first.position, first.heading, first.delta),
+        (Vec2::new(3.0, 4.0), Vec2::LEFT, 0.125)
+    );
+    assert!(!first.walking && !first.led && first.asleep != her.baby_is_awake);
+    her.steering = Vec2::LEFT;
+    her.hold.led = Some((Vec2::ZERO, 1.0));
+    her.baby_is_awake = !her.baby_is_awake;
+    let second = step(&mut stand, &her);
+    assert!(second.walking && second.led);
+    assert_eq!(second.asleep, !her.baby_is_awake);
+    assert_eq!(second.tick, first.tick + 1);
+}
+
+#[test]
+fn a_hint_counted_under_its_own_id_is_given_back_under_it_and_said_as_spent_in_order() {
+    let (mut stand, _seen) = recording();
+    stand.step(0.25);
+    assert_eq!(stand.shows("walk_wide/dog"), 1);
+    assert_eq!(stand.shows("walk_wide"), 0);
+    stand.run.hints_mut().record_show("walk_wide/cat", false);
+    stand.run.hints_mut().record_show("walk_wide/cat", false);
+    stand.trace.take();
+    let around = stand.ground.around();
+    let mut says = Says {
+        ledger: stand.run.hints_mut(),
+        trace: &mut stand.trace,
+        told: &mut stand.told,
+    };
+    stand.watch.begin_walk(&around, &mut says);
+    let said: Vec<String> = stand
+        .trace
+        .take()
+        .into_iter()
+        .map(|note| note.text)
+        .collect();
+    assert_eq!(
+        said.last().map(String::as_str),
+        Some("hint shows left: walk_wide spent cat 2, dog 1")
+    );
+}
+
+#[test]
+fn a_walk_says_the_shows_each_hint_has_left() {
+    let mut stand = Stand::new();
+    stand.high.every_time.set(true);
+    let around = stand.ground.around();
+    let mut says = Says {
+        ledger: stand.run.hints_mut(),
+        trace: &mut stand.trace,
+        told: &mut stand.told,
+    };
+    stand.watch.begin_walk(&around, &mut says);
+    let said = stand.trace.take().remove(0);
+    assert_eq!(said.kind, "plan");
+    assert_eq!(
+        said.text,
+        "hint shows left: chalk_mark every time, way_to_park 3"
+    );
+    let (mut stand, _seen) = recording();
+    let around = stand.ground.around();
+    let mut says = Says {
+        ledger: stand.run.hints_mut(),
+        trace: &mut stand.trace,
+        told: &mut stand.told,
+    };
+    stand.watch.begin_walk(&around, &mut says);
+    assert_eq!(
+        stand.trace.take()[0].text,
+        "hint shows left: walk_wide spent none"
+    );
+}
+
+#[test]
+fn what_becomes_of_a_bubble_is_said_in_the_run_log() {
+    let said = |stand: &mut Stand| -> Vec<String> {
+        stand
+            .trace
+            .take()
+            .into_iter()
+            .map(|note| note.text)
+            .collect()
+    };
+    let mut stand = Stand::new();
+    stand.low.applies.set(true);
+    stand.step(0.25);
+    stand.high.pre_empts.set(true);
+    stand.high.applies.set(true);
+    stand.step(0.25);
+    assert_eq!(
+        said(&mut stand),
+        [
+            "thought bubble: way_to_park (show 1)",
+            "thought bubble: way_to_park replaced after 0.00 s, its show given back",
+            "thought bubble: chalk_mark (show 1)",
+        ]
+    );
+    stand.high.applies.set(false);
+    stand.low.applies.set(false);
+    stand.high.obsolete.set(true);
+    stand.steps(6);
+    assert_eq!(
+        said(&mut stand),
+        [
+            "thought bubble: chalk_mark obsolete after 0.25 s",
+            "thought bubble: chalk_mark taken down after 0.25 s, its show given back",
+        ]
+    );
+    let mut stand = Stand::new();
+    stand.high.counted_once_seen.set(true);
+    stand.high.applies.set(true);
+    stand.step(0.25);
+    stand.steps(4);
+    assert_eq!(
+        said(&mut stand),
+        [
+            "thought bubble: chalk_mark (counted once seen)",
+            "thought bubble: chalk_mark seen (show 1)",
+        ]
+    );
+    let mut stand = Stand::new();
+    stand.high.counted_once_seen.set(true);
+    stand.high.applies.set(true);
+    stand.step(0.25);
+    stand.high.obsolete.set(true);
+    stand.high.applies.set(false);
+    stand.steps(6);
+    assert_eq!(
+        said(&mut stand).last().map(String::as_str),
+        Some("thought bubble: chalk_mark taken down after 0.25 s, not counted")
+    );
+}
+
+#[test]
+fn the_bubble_holds_the_winners_picture_and_sign() {
+    let mut stand = Stand::new();
+    stand.high.applies.set(true);
+    stand.step(0.25);
+    let bubble = stand.watch.bubble().expect("up");
+    assert_eq!(bubble.size, Vec2::new(26.0, 21.0));
+    assert_eq!(bubble.layers.len(), 2);
+    assert_eq!(bubble.strength, 1.0);
+    let sign = bubble.sign.as_ref().expect("the way's arrow");
+    assert_eq!((sign.picture, sign.quarter_turns), (crate::sign::MOVE, 0));
+}
+
+#[test]
+fn a_walk_begun_under_the_mark_brings_nothing_back() {
+    let mut stand = Stand::new();
+    stand.high.applies.set(true);
+    stand.step(0.25);
+    stand.alert = Alert::Soon;
+    stand.step(0.25);
+    stand.high.applies.set(false);
+    let around = stand.ground.around();
+    let mut says = Says {
+        ledger: stand.run.hints_mut(),
+        trace: &mut stand.trace,
+        told: &mut stand.told,
+    };
+    stand.watch.begin_walk(&around, &mut says);
+    stand.alert = Alert::None;
+    stand.step(0.25);
+    assert_eq!(stand.up(), None);
+}
+
+#[test]
+fn a_thought_that_replaces_a_fading_one_stands_whole() {
+    let mut stand = Stand::new();
+    stand.low.applies.set(true);
+    stand.step(0.25);
+    stand.low.applies.set(false);
+    for _ in 0..15 {
+        stand.step(0.25);
+    }
+    assert!(stand.watch.bubble().expect("fading").strength < 1.0);
+    stand.high.applies.set(true);
+    stand.step(0.01);
+    assert_eq!(stand.up(), Some(HIGH));
+    assert_eq!(stand.watch.bubble().expect("up").strength, 1.0);
+}
+
+#[test]
+fn each_hint_has_its_own_id_in_the_ledger_and_the_log() {
+    use HintKind::*;
+    let ids = [
+        BackToRoute,
+        UseZebra,
+        TurnBack,
+        CrossStreet,
+        WalkWide,
+        WayToPark,
+        ChalkMark,
+        WalkThroughHut,
+        TurnHere,
+        HeadHome,
+    ]
+    .map(HintKind::id);
+    assert_eq!(
+        ids,
+        [
+            "back_to_route",
+            "use_zebra",
+            "turn_back",
+            "cross_street",
+            "walk_wide",
+            "way_to_park",
+            "chalk_mark",
+            "walk_through_hut",
+            "turn_here",
+            "head_home",
+        ]
+    );
+}

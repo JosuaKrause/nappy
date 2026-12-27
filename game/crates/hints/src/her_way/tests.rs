@@ -77,3 +77,16 @@ fn on_a_route_it_ends_where_the_route_turns() {
         "off the route it is whole"
     );
 }
+
+#[test]
+fn it_says_where_a_point_is_along_it_and_which_axis_its_street_runs() {
+    let ground = Ground::new();
+    let start = ground.walk(0, 1);
+    let way = HerWay::straight_on(ground.now(), start, Vec2::RIGHT);
+    let off = start + Vec2::new(50.0, 30.0);
+    assert_eq!(way.nearest_to(off), start + Vec2::new(50.0, 0.0));
+    assert_eq!(way.distance_to(off), 30.0);
+    assert_eq!(way.street_runs(), base::Cell::new(1, 0));
+    let down = HerWay::straight_on(ground.now(), start, Vec2::DOWN);
+    assert_eq!(down.street_runs(), base::Cell::new(0, 1));
+}

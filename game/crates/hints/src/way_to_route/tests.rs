@@ -155,3 +155,14 @@ fn ground_behind_closed_streets_has_no_way_and_a_new_walk_forgets_the_last_field
         (NO_WAY, Cell::ZERO)
     );
 }
+
+#[test]
+fn a_sealed_tile_of_the_route_is_still_on_it() {
+    let mut ground = laid();
+    let on = ground.tile(0, 4, 0);
+    ground.today.seal_soft_tile(on);
+    assert_eq!(
+        ask(&ground, &mut WayToRoute::default(), on, Vec2::RIGHT),
+        (0, Cell::ZERO)
+    );
+}

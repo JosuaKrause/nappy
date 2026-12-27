@@ -95,3 +95,20 @@ fn a_street_the_day_has_shut_is_not_remembered_as_the_way_back() {
         Cell::ZERO
     );
 }
+
+#[test]
+fn on_the_barriers_own_row_and_inside_a_closed_street_there_is_no_way() {
+    let mut ground = Ground::new();
+    let barrier = ground.tile(0, 5, 0);
+    ground.close(&[barrier]);
+    let mut back = WayBack::default();
+    back.walked(ground.now(), ground.tile(0, 5, 1));
+    assert_eq!(back.from(ground.now(), barrier), Cell::ZERO);
+    let street: Vec<Cell> = (0..2)
+        .flat_map(|side| (0..10).flat_map(move |along| [(side, along, 0), (side, along, 1)]))
+        .map(|(side, along, lane)| ground.tile(side, along, lane))
+        .collect();
+    ground.close(&street);
+    back.walked(ground.now(), ground.tile(0, 8, 0));
+    assert_eq!(back.from(ground.now(), barrier), Cell::ZERO);
+}

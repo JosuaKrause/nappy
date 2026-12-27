@@ -139,3 +139,15 @@ fn it_is_obsolete_once_the_door_is_out_of_view_or_has_held_her() {
     assert!(walk.is_obsolete());
     assert_eq!(walk.thing(), None);
 }
+
+#[test]
+fn a_thing_that_is_no_door_is_not_walked_through() {
+    let mut walk = Walk::new();
+    walk.ground.events.ids.clear();
+    walk.ground.events.list.clear();
+    let row = walk
+        .ground
+        .row(|row| !row.detains_again() && row.thought().raises());
+    walk.ground.stand(&row, walk.ground.walk(0, 6), 0.0);
+    assert!(!walk.ask(Vec2::RIGHT));
+}

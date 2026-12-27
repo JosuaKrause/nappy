@@ -87,6 +87,7 @@ fn a_subject_wins_and_a_badge_lays_its_parts_over_one_canvas_in_the_force_of_the
         assert_eq!(picture.size, Vec2::new(60.0, 40.0));
         assert_eq!(picture.layers[0].1, at(0.0, 0.0, 60.0, 40.0));
         assert_eq!(picture.layers[1].1, at(0.0, 0.0, 60.0, 40.0));
+        assert_eq!(picture.layers[0].2, Color::WHITE);
     }
     let look = picture_sizes::LOOKS
         .into_iter()

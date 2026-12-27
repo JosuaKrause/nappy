@@ -310,6 +310,14 @@ fn a_thing_in_the_box_on_her_way_is_judged_on_the_sidewalk_she_walks() {
     walk.loud(avoided, at);
     walk.walk(her, Vec2::RIGHT, 0.2);
     assert!(walk.found().is_some());
+    let mut walk = Walk::new();
+    walk.ground.look_from(her);
+    walk.loud(crossed, at);
+    walk.walk(her - Vec2::new(64.0, 0.0), Vec2::RIGHT, 0.2);
+    assert_eq!(
+        walk.found().map(|thing| thing.case),
+        Some(seen_case::Kind::Cross)
+    );
 }
 
 #[test]
@@ -475,7 +483,11 @@ fn what_she_did_not_see_at_a_look_waits_for_the_next_one() {
             walk.look();
         } else {
             // Behind her.
-            walk.walk(walk.ground.walk(0, 8), Vec2::RIGHT, 0.2);
+            walk.walk(
+                walk.ground.walk(0, 6) + Vec2::new(20.0, 0.0),
+                Vec2::RIGHT,
+                0.2,
+            );
         }
         walk.ground.look_from(walk.her());
         walk.walk(walk.her(), Vec2::RIGHT, 0.01);
@@ -592,4 +604,18 @@ fn a_thing_on_its_way_out_is_not_in_sight() {
     assert!(is_in_sight(&walk.ground.around(), id));
     walk.event(id).phase = EventPhase::Leaving;
     assert!(!is_in_sight(&walk.ground.around(), id));
+}
+
+#[test]
+fn what_stands_on_a_side_streets_sidewalk_above_the_box_is_not_named() {
+    let mut walk = Walk::new();
+    let box_at = walk.ground.lattice.box_rect(JUNCTION + Cell::RIGHT);
+    let row = walk.ground.tile(0, 0, 0).y;
+    let at = walk.ground.at(Cell::new(box_at.position.x, row - 2));
+    let her = walk.ground.walk(0, 6);
+    walk.ground.look_from(her);
+    let id = walk.stand(avoided, at, 0.0);
+    walk.ground.noisy(id, LOUD, 200.0);
+    walk.walk(her, Vec2::RIGHT, 0.2);
+    assert!(walk.found().is_none());
 }

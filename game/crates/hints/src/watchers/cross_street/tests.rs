@@ -245,3 +245,19 @@ fn once_its_cloud_is_down_the_street_she_walks_is_read_as_hers_again() {
         "while its cloud stood it was still the first street"
     );
 }
+
+#[test]
+fn from_the_lane_of_the_road_beside_her_sidewalk_it_asks_nothing() {
+    let mut walk = Walk::shut();
+    let road = walk.ground.at(walk.ground.tile(0, 2, 1) + Cell::DOWN);
+    assert!(!walk.ask(road, Vec2::RIGHT));
+}
+
+#[test]
+fn a_body_past_where_her_way_ends_shuts_nothing() {
+    let mut walk = Walk::new();
+    walk.ground
+        .close(&[walk.ground.tile(0, 5, 0), walk.ground.tile(0, 5, 1)]);
+    walk.body(walk.ground.walk(0, 8), 70.0);
+    assert!(!walk.ask_here());
+}

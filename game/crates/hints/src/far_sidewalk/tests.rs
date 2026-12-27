@@ -136,3 +136,83 @@ fn where_she_stands_is_her_side_crossing_it_or_across_it() {
     assert!(street.is_headed_from_the_far_side(Vec2::UP));
     assert!(!street.is_headed_from_the_far_side(Vec2::DOWN));
 }
+
+#[test]
+fn a_pass_takes_the_lane_farthest_from_the_thing_and_her_stretch_runs_along() {
+    let ground = Ground::new();
+    let street = street(&ground);
+    let upper = ground.at(ground.tile(0, 6, 0));
+    let lower = ground.at(ground.tile(0, 6, 1));
+    assert_eq!(street.farthest_lane_abreast_of(upper).y(), lower.y());
+    assert_eq!(street.farthest_lane_abreast_of(lower).y(), upper.y());
+    assert_eq!(
+        street
+            .farthest_lane_abreast_of(upper + Vec2::new(90.0, 0.0))
+            .x(),
+        upper.x() + 90.0
+    );
+    let far = street.farthest_far_lane_from(upper).expect("a far side");
+    assert_eq!(far.y(), ground.at(ground.tile(1, 6, 1)).y());
+    let stretch = street.her_stretch(100.0);
+    assert_eq!(stretch.position.x(), ground.walk(0, 6).x());
+    assert_eq!(stretch.size.x(), 100.0);
+}
+
+#[test]
+fn a_point_stands_across_on_the_far_sidewalk_alone_and_on_her_side_short_of_it() {
+    let ground = Ground::new();
+    let street = street(&ground);
+    let her = ground.walk(0, 6);
+    let road = (ground.walk(0, 6) + ground.walk(1, 6)) * 0.5;
+    let over = ground.walk(1, 6);
+    let beyond = over + Vec2::new(0.0, 200.0);
+    for (point, across, hers) in [
+        (her, false, true),
+        (road, false, true),
+        (over, true, false),
+        (beyond, false, false),
+        (her - Vec2::new(0.0, 100.0), false, false),
+    ] {
+        assert_eq!(street.stands_across(point), across, "{point:?}");
+        assert_eq!(street.is_on_her_side(point), hers, "{point:?}");
+    }
+}
+
+#[test]
+fn a_street_down_the_screen_is_crossed_to_the_side() {
+    let ground = Ground::new();
+    let down = ground.lattice.street_rect(Cell::new(4, 4), false);
+    let middle = |x: i32| {
+        (ground.at(down.position + Cell::new(x, 4))
+            + ground.at(down.position + Cell::new(x + 1, 4)))
+            * 0.5
+    };
+    let left = middle(0);
+    let street = FarSidewalk::new(ground.now(), left, Vec2::DOWN);
+    assert_eq!(street.way_across(), Cell::RIGHT);
+    let right = middle(down.size.x - 2);
+    let street = FarSidewalk::new(ground.now(), right, Vec2::DOWN);
+    assert_eq!(street.way_across(), Cell::LEFT);
+}
+
+#[test]
+fn walking_her_street_over_a_side_street_is_her_side_and_the_road_of_her_own_is_crossing() {
+    let ground = Ground::new();
+    let street = street(&ground);
+    let box_at = ground.lattice.box_rect(Cell::new(5, 4));
+    let through = ground.at(Cell::new(box_at.position.x + 3, ground.tile(0, 0, 0).y));
+    assert_eq!(
+        her_place(&street, ground.now(), &frame(1, through, Vec2::RIGHT)),
+        HerPlace::OnHerSide
+    );
+    let off = FarSidewalk::new(
+        ground.now(),
+        ground.at(ground.lattice.block_rect(Cell::new(4, 4)).position),
+        Vec2::RIGHT,
+    );
+    assert_eq!(
+        her_place(&off, ground.now(), &frame(1, ground.walk(1, 6), Vec2::DOWN)),
+        HerPlace::OnHerSide,
+        "no far side"
+    );
+}
