@@ -1,6 +1,6 @@
 use super::super::tests::with_an_alley;
 use super::*;
-use ports::FakeConfirms;
+use ports::{DaysPlans, FakeConfirms};
 
 const TILES: [Cell; 3] = [Cell::new(2, 0), Cell::new(9, 0), Cell::new(5, 0)];
 
@@ -48,4 +48,18 @@ fn of_the_open_tiles_the_nearest_to_the_last_draw_stands_in_and_of_two_the_first
         nearest_open(&equal, Cell::new(5, 0), &mut |_| true),
         Some(equal[0])
     );
+}
+
+#[test]
+fn what_brings_a_thing_of_its_own_may_stand_in_no_other_plan_of_the_day() {
+    let mut stage = with_an_alley();
+    let tile = TILES[1];
+    let row = stage.rows.by_id("delivery_van").expect("a row");
+    let mut there = EventPlan::new(&row, stage.city.tile_to_world(tile), &[]);
+    there.face(Vec2::RIGHT);
+    let free = stage.lend(|around, _| stands_in_something(around, &row, tile));
+    stage.plans.add(there);
+    let taken = stage.lend(|around, _| stands_in_something(around, &row, tile));
+    let far = stage.lend(|around, _| stands_in_something(around, &row, TILES[2] + Cell::new(9, 0)));
+    assert_eq!((free, taken, far), (false, true, false));
 }

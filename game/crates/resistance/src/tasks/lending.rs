@@ -45,6 +45,8 @@ pub(super) struct Bench {
     pub(super) pursuers: Pursuers,
     pub(super) day: i64,
     pub(super) sweeps: [[Sweep; 2]; 2],
+    /// Begun by a test that takes day 12's park.
+    pub(super) happenings: ResistanceHappenings,
 }
 
 impl Bench {
@@ -56,6 +58,7 @@ impl Bench {
             pursuers: Pursuers::default(),
             day: 13,
             sweeps: Default::default(),
+            happenings: ResistanceHappenings::new(),
         }
     }
 
@@ -71,7 +74,7 @@ impl Bench {
                 task: &mut ForTheTask {
                     confirms: &mut self.confirms,
                     sender: &mut *beside.sender,
-                    happenings: &mut ResistanceHappenings::new(),
+                    happenings: &mut self.happenings,
                     cordon: &mut *beside.cordon,
                     neighbors_walks: [&mut FakePark::default(), &mut FakePark::default()],
                     districts: None,

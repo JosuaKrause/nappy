@@ -6,7 +6,9 @@ use crate::tasks::pursuers::Pursuers;
 use crate::tasks::{ForTheTask, Ways};
 use crate::testing::{Stage, town};
 use base::Random;
+use base::frontage;
 use facts::EventPlan;
+use facts::WorldMap;
 use ports::{DaysPlans, FakeConfirms, FakePark, FakeSweep, LiveEvents};
 
 fn place(stage: &mut Stage) -> Option<OnOffer> {
@@ -52,4 +54,38 @@ fn the_task_rides_on_the_days_own_shell_and_stands_on_the_door_behind_it() {
     assert_eq!(stage.events.ids().len(), 1, "no second shell");
     assert!(stage.events.streamed.contains(&(plan, true)) || !stage.events.spawned.is_empty());
     assert!(stage.fronts_do.is_empty(), "nothing burns anew");
+}
+
+#[test]
+fn a_door_with_no_way_in_behind_the_shell_is_the_facade_above_it() {
+    let mut stage = Stage::on(town());
+    stage.run.start_run(7);
+    let shell_at = stage.her.place;
+    stage.run.add_scar("burnt_shell", shell_at);
+    let offer = place(&mut stage).expect("a task");
+    let up = frontage::door_over_frontage(&crate::testing::lattice());
+    assert_eq!(offer.at, shell_at + Vec2::UP * up);
+    assert_eq!(
+        offer.reach,
+        frontage::door_reach(&crate::testing::lattice())
+    );
+}
+
+#[test]
+fn a_run_whose_fire_left_no_shell_burns_a_front_for_it() {
+    let mut stage = Stage::on(town());
+    stage.run.start_run(7);
+    let her = stage.city.world_to_tile(stage.her.place);
+    let front = her + Cell::new(3, 0);
+    stage.dawn.offers.push((front, 1.0));
+    let offer = place(&mut stage);
+    assert!(offer.is_some());
+    assert_eq!(stage.fronts_do, [FrontOrder::ShowTheBurnt]);
+    assert!(
+        stage
+            .run
+            .attempt_spend()
+            .scar_position("burnt_shell")
+            .is_some()
+    );
 }

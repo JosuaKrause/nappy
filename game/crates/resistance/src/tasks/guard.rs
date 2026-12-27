@@ -158,3 +158,6 @@ fn near_the_inner_end(
     places.push(inner_end);
     places
 }
+
+#[cfg(test)]
+mod tests;

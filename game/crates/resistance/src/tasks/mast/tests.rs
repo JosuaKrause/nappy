@@ -127,3 +127,23 @@ fn the_mast_she_stands_at_is_the_one_she_silences_for_good() {
     );
     assert!(matches!(stage.events.told[..], [(_, EventWord::Silence)]));
 }
+
+#[test]
+fn the_nearer_of_two_masts_is_drawn_the_oftener() {
+    let mut stage = Stage::on(town());
+    stage.her.place = stage.city.tile_to_world(sidewalk(0));
+    let near = a_mast(&mut stage, "mast_0", sidewalk(4));
+    let far = a_mast(&mut stage, "mast_1", sidewalk(12));
+    let masts = [(far, sidewalk(11)), (near, sidewalk(3))];
+    let mut chance = Random::new(5);
+    let drawn = (0..200)
+        .filter(|_| {
+            stage
+                .lend(|around, _| drawn_by_nearness(&masts, &mut chance, around))
+                .0
+                == near
+        })
+        .count();
+    // Sixteen ninths of the other's weight would be a coin's; the square of the distance is far from one.
+    assert!(drawn > 170, "{drawn}");
+}

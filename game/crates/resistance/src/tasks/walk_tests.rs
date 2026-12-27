@@ -4,7 +4,7 @@ use super::*;
 use crate::testing::{Stage, across_start, lattice, town, town_with, up_start};
 use base::{CellRect, Rect, TileType};
 use facts::WorldMap;
-use ports::{EventWord, FakeConfirms, FakePark, FakeSweep, SendAsk, SeenGround, Sent};
+use ports::{EventWord, FakeConfirms, FakePark, FakeSweep, SeenGround, SendAsk, Sent};
 
 /// An alley that leads through the house block in this column of the second row, a tile wide.
 fn alley(column: i32) -> CellRect {
@@ -398,10 +398,7 @@ fn a_move_prefers_an_alley_no_earlier_task_used() {
             far(a).total_cmp(&far(b))
         })
         .expect("a mark tile");
-    stage
-        .run
-        .facts_mut()
-        .record_completed_alley_tile(nearest);
+    stage.run.facts_mut().record_completed_alley_tile(nearest);
     put(&mut stage, her);
     walk(&mut stage, &mut tasks, 0.5, true);
     let moved = tasks.mark_on_offer().expect("a mark");
@@ -529,7 +526,10 @@ fn a_task_sends_a_robber_but_not_the_neighbors_the_roadblocks_or_one_done_under_
 #[test]
 fn a_mark_that_rigs_a_row_asks_the_sender_for_it_and_says_what_comes() {
     let steps = resistance_steps::all();
-    for step in steps.iter().filter(|step| !step.is_pickup && step.rigs_within > 0) {
+    for step in steps
+        .iter()
+        .filter(|step| !step.is_pickup && step.rigs_within > 0)
+    {
         let mut stage = two_alleys();
         stage.sender.answer = Some(Sent::NextOnHerRoute(vec!["one".into(), "two".into()]));
         let mut tasks = begun(&mut stage, step.day, PLACED);
