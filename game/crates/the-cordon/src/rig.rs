@@ -233,13 +233,18 @@ pub fn drawn_city_with_a_park_at(block: Cell) -> CityMap {
 pub struct Starts {
     pub(crate) view: std::cell::Cell<Rect>,
     pub(crate) shut: OrderedSet<Cell>,
+    /// The drawing of the last one asked about being out of the picture.
+    pub(crate) drawn: std::cell::Cell<Rect>,
 }
 
 impl WhereToStart for Starts {
-    fn allows(&self, sight: Sight<'_>, rules: &[StartRule], _: &StartAsk, at: Vec2) -> bool {
+    fn allows(&self, sight: Sight<'_>, rules: &[StartRule], asked: &StartAsk, at: Vec2) -> bool {
         rules.iter().all(|&rule| match rule {
             StartRule::OpenToIt => !self.shut.has(&sight.world.world_to_tile(at)),
-            StartRule::DrawingOffTheView => !self.view.get().has_point(at),
+            StartRule::DrawingOffTheView => {
+                self.drawn.set(asked.drawing);
+                !self.view.get().has_point(at)
+            }
             _ => unimplemented!("not asked by the cordon"),
         })
     }

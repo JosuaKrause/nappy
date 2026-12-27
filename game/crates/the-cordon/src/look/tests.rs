@@ -154,3 +154,216 @@ fn a_child_walking_out_is_drawn_as_the_parks_and_a_grown_up_as_one_of_the_crowd(
     look.draw(&seen, 1.0, &pictures, &mut list);
     assert_eq!(*asked.0.borrow(), ["grown-up", "child"]);
 }
+
+/// A table of hands that answers the same for every arm and writes down what it is asked.
+#[derive(Clone, Default)]
+struct FakeHands(Rc<RefCell<Vec<(String, u32)>>>);
+
+const CORNER: Vec2 = Vec2::new(3.0, -30.0);
+const HAND: Vec2 = Vec2::new(5.0, -12.0);
+
+impl HandPlaces for FakeHands {
+    fn corner(&self, _: &str) -> Vec2 {
+        CORNER
+    }
+    fn hand(&self, arm: &str, frame: u32) -> Vec2 {
+        self.0.borrow_mut().push((arm.to_string(), frame));
+        HAND
+    }
+}
+
+/// Everything drawn of `seen`, with the made-up table of hands.
+fn all_drawn(seen: &CordonSeen, hands: &FakeHands) -> Vec<Drawn> {
+    let pictures = baked();
+    let asked = Asked::default();
+    let look = CordonLook::new(
+        Box::new(hands.clone()),
+        Box::new(GrownUps(asked.clone())),
+        Box::new(Children(asked)),
+        &pictures,
+    );
+    let mut list = DrawList::default();
+    list.begin(PictureNow {
+        view: Rect::new(-1000.0, -1000.0, 4000.0, 4000.0),
+        ..PictureNow::default()
+    });
+    look.draw(seen, 1.0, &pictures, &mut list);
+    list.drawn().to_vec()
+}
+
+/// The names and places of the pictures drawn of the officers.
+fn officers_drawn(seen: &CordonSeen) -> Vec<(String, Rect)> {
+    let pictures = baked();
+    all_drawn(seen, &FakeHands::default())
+        .into_iter()
+        .filter_map(|one| match one.what {
+            Shape::Picture { picture, on, .. } => {
+                let name = pictures.name(picture).to_string();
+                (name.contains("policeman") && !name.contains("shadow")).then_some((name, on))
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+fn officer(carries: Option<u8>, stands: bool) -> CordonOfficerSeen {
+    CordonOfficerSeen {
+        place_before: Vec2::new(30.0, 0.0),
+        place: Vec2::new(40.0, 0.0),
+        way: 0,
+        travelled: 10.0,
+        covered_last_step: 10.0,
+        stands: stands.then_some(ports::StandingMotion::of(1).now()),
+        carries: carries.map(|arm| ports::CordonCarries {
+            is_right: true,
+            arm,
+        }),
+    }
+}
+
+#[test]
+fn one_with_the_poles_is_drawn_as_his_body_and_his_arm_and_one_without_as_a_policeman() {
+    let mut seen = CordonSeen::default();
+    seen.officers.push(officer(Some(6), false));
+    let found = officers_drawn(&seen);
+    let names: Vec<&str> = found.iter().map(|one| one.0.as_str()).collect();
+    assert_eq!(found.len(), 2, "{names:?}");
+    let body = names[0].strip_prefix("illustrated/policeman-carrying/right_east_");
+    let arm = names[1].strip_prefix("illustrated/policeman-carrying/right_east_held000_");
+    assert_eq!(body, arm, "the same picture of his walk: {names:?}");
+    assert_ne!(body.expect("a walking picture"), "stand");
+    // The arm is laid at its corner from where his body is put.
+    let foot = found[0].1.position + Vec2::new(4.0, 8.0) - ModelledFigure::Policeman.foot();
+    assert_eq!(found[1].1.position, foot + CORNER);
+
+    seen.officers[0] = officer(Some(0), true);
+    let found = officers_drawn(&seen);
+    assert!(found[0].0.ends_with("right_east_stand"), "{found:?}");
+    assert!(
+        found[1].0.ends_with("right_east_empty000_stand"),
+        "{found:?}"
+    );
+
+    seen.officers[0] = officer(None, false);
+    let found = officers_drawn(&seen);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(!found[0].0.contains("carrying"), "{found:?}");
+}
+
+/// The pieces of the loose tape, as their two ends along the slant.
+fn pieces(seen: &CordonSeen) -> Vec<(Vec2, Vec2)> {
+    all_drawn(seen, &FakeHands::default())
+        .into_iter()
+        .filter_map(|one| match one.what {
+            Shape::Slanted { at, right, .. } => Some((at, at + right)),
+            _ => None,
+        })
+        .collect()
+}
+
+fn pole_at(x: f64) -> CordonPoleSeen {
+    CordonPoleSeen {
+        place: Vec2::new(x, 0.0),
+        falls: None,
+    }
+}
+
+fn loose(to: CordonRibbonEnd, out: f64, sunk: f64) -> CordonSeen {
+    let ribbon = CordonRibbonSeen {
+        from: 0,
+        to,
+        out,
+        sunk,
+        lies: false,
+        is_across: true,
+    };
+    CordonSeen {
+        poles: vec![pole_at(0.0), pole_at(64.0)],
+        ribbons: vec![ribbon],
+        ..CordonSeen::default()
+    }
+}
+
+/// How high the tape runs on a pole, to the middle of the band of its picture.
+const AT_THE_HOUSING: f64 = -HOUSING - ACROSS_MIDDLE;
+
+#[test]
+fn the_loose_tape_runs_from_a_poles_housing_sagging_as_far_as_it_has_run_out() {
+    let whole = pieces(&loose(CordonRibbonEnd::Pole(1), 1.0, 0.0));
+    let (from, to) = (whole[0].0, whole[whole.len() - 1].1);
+    assert!(from.distance_to(Vec2::new(0.0, AT_THE_HOUSING)) < 0.1);
+    assert!(to.distance_to(Vec2::new(64.0, AT_THE_HOUSING)) < 0.1);
+    for pair in whole.windows(2) {
+        assert!(pair[0].1.distance_to(pair[1].0) < 0.01, "no gap");
+    }
+    let low = whole.iter().map(|p| p.0.y()).fold(f64::MIN, f64::max);
+    assert!((low - AT_THE_HOUSING - SAG).abs() < 0.1, "{low}");
+
+    let half = pieces(&loose(CordonRibbonEnd::Pole(1), 0.5, 0.0));
+    assert!((half[half.len() - 1].1.x() - 32.0).abs() < 0.1);
+
+    // Sunk, its middle lies on the ground and its ends stay up.
+    let sunk = pieces(&loose(CordonRibbonEnd::Pole(1), 1.0, 1.0));
+    let low = sunk.iter().map(|p| p.0.y()).fold(f64::MIN, f64::max);
+    assert!((low - AT_THE_HOUSING - HOUSING).abs() < 0.1, "{low}");
+    assert!(sunk[0].0.distance_to(Vec2::new(0.0, AT_THE_HOUSING)) < 0.1);
+}
+
+#[test]
+fn in_his_hand_it_ends_where_his_hand_is_in_the_picture_shown() {
+    let hands = FakeHands::default();
+    for (arm, up) in [(0, 0.0), (6, HOUSING - GRIP)] {
+        let mut seen = loose(CordonRibbonEnd::Hand(0), 1.0, 0.0);
+        seen.officers.push(officer(Some(arm), true));
+        let drawn = pieces(&seen);
+        let end = drawn[drawn.len() - 1].1;
+        let hand = Vec2::new(40.0, -ACROSS_MIDDLE - up) + HAND;
+        assert!(end.distance_to(hand) < 0.1, "{arm}: {end:?} {hand:?}");
+    }
+    let mut seen = loose(CordonRibbonEnd::Hand(0), 1.0, 0.0);
+    seen.officers.push(officer(Some(0), false));
+    all_drawn(&seen, &hands);
+    let shown = ModelledFigure::Policeman.frame(FigurePose::Walking, 10.0);
+    assert!(
+        hands
+            .0
+            .borrow()
+            .contains(&("right_east_empty000".to_string(), shown))
+    );
+}
+
+#[test]
+fn a_pole_falls_from_his_grip_to_stand_on_its_place() {
+    let from = CordonHandSeen {
+        place: Vec2::new(100.0, 0.0),
+        carries: ports::CordonCarries {
+            is_right: true,
+            arm: 6,
+        },
+        way: 0,
+        walked: None,
+    };
+    let foot = |since: f64| {
+        let mut seen = CordonSeen::default();
+        seen.poles.push(CordonPoleSeen {
+            place: Vec2::new(130.0, 40.0),
+            falls: Some(CordonFall {
+                lasts: 0.3,
+                since,
+                from,
+            }),
+        });
+        let drawn = all_drawn(&seen, &FakeHands::default());
+        let Shape::Picture { on, .. } = drawn[0].what else {
+            panic!("{drawn:?}");
+        };
+        assert_eq!(drawn[0].feet, 40.0, "it sorts by its place all the way");
+        on.position + Vec2::new(on.size.x() / 2.0, on.size.y())
+    };
+    let start = from.place + HAND + Vec2::new(0.0, GRIP);
+    assert!(foot(0.0).distance_to(start) < 0.1, "{:?}", foot(0.0));
+    let halfway = foot(0.15);
+    assert!(halfway.x() > start.x() && halfway.x() < 130.0);
+    assert!(foot(0.35).y() < 40.0, "it bounces");
+    assert!(foot(0.4).distance_to(Vec2::new(130.0, 40.0)) < 0.1);
+}

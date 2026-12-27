@@ -135,21 +135,18 @@ fn it_waits_until_she_could_walk_to_the_gap_from_the_first_sight_of_the_first_of
     assert!(!plain);
     // With the gap at her feet the taping's own time is the longer.
     close_to(deadline(vec![taper(1600.0, 10, 0.0)], seen, 0.0).0, 23.0);
-    // The officer who is seen first counts, whichever he is.
-    let both = view((400.0, 90.0), (2000.0, 110.0)).merge(view((800.0, -10.0), (2000.0, 10.0)));
-    assert!(both.has_point(START + Vec2::new(400.0, 100.0)));
+    // The officer who is seen first counts, whichever he is: one walks 800 px to the picture, one 400.
     for first_is_early in [false, true] {
-        let mut early = taper(1600.0, 10, 0.0);
-        early.at += Vec2::new(0.0, 100.0);
-        early.path[0] += Vec2::new(0.0, 100.0);
         let late = taper(1600.0, 10, 0.0);
+        let mut early = taper(1600.0, 10, 0.0);
+        early.at += Vec2::new(400.0, 0.0);
+        early.path[0] += Vec2::new(400.0, 0.0);
         let officers = if first_is_early {
             vec![early, late]
         } else {
             vec![late, early]
         };
-        let narrow = view((400.0, 90.0), (600.0, 110.0));
-        close_to(deadline(officers, narrow, FAR).0, 5.0 + 22.0);
+        close_to(deadline(officers, seen, FAR).0, 5.0 + 22.0);
     }
     // Sight is asked every few px: a picture 8 px wide is not stepped over.
     let slit = view((101.0, -10.0), (109.0, 10.0));

@@ -45,7 +45,7 @@ fn the_last_gap_does_not_close_on_a_taper_inside_the_park_but_on_an_escort_or_on
 
 fn ribbon(to: End, out: f64, sunk: f64, lies: bool, is_across: bool) -> Ribbon {
     Ribbon {
-        from: Some(0),
+        from: Some(1),
         to,
         out,
         sunk,
@@ -59,6 +59,10 @@ fn ribbon(to: End, out: f64, sunk: f64, lies: bool, is_across: bool) -> Ribbon {
 fn what_is_seen_of_the_loose_tape_and_a_falling_pole_is_as_the_officers_hold_it() {
     let mut park = Closing::new();
     park.step();
+    // Each of the two holds his own tape.
+    park.cordon.officers[1].ribbons.loose = ribbon(End::Hand, 0.25, 0.75, false, false);
+    park.cordon.keep_what_is_seen();
+    assert_eq!(park.cordon.seen().ribbons[0].to, CordonRibbonEnd::Hand(1));
     // The first taper is gone: the second is the first seen, and his tape's hand is number 0.
     park.cordon.officers[0].phase = Phase::Gone;
     let officer = &mut park.cordon.officers[1];
@@ -94,8 +98,8 @@ fn what_is_seen_of_the_loose_tape_and_a_falling_pole_is_as_the_officers_hold_it(
     assert_eq!(
         found,
         [
-            (0, CordonRibbonEnd::Hand(0), 0.25, 0.75, false, false),
-            (0, CordonRibbonEnd::Pole(1), 0.5, 0.125, true, true),
+            (1, CordonRibbonEnd::Hand(0), 0.25, 0.75, false, false),
+            (1, CordonRibbonEnd::Pole(1), 0.5, 0.125, true, true),
         ]
     );
     let falls = seen.poles[0].falls.expect("still in the air");
@@ -196,4 +200,26 @@ fn what_is_drawn_over_the_park_is_shut_on_the_days_ground_and_what_waits_for_her
     let owed = park.cordon.take_what_her_walk_is_owed();
     assert_eq!(owed.len(), 1);
     assert!(park.cordon.take_what_her_walk_is_owed().is_empty());
+}
+
+#[test]
+fn each_officer_out_is_a_body_on_the_days_moves_that_stands_where_he_stands() {
+    let mut park = Closing::new();
+    park.steps(1.0);
+    for officer in &park.cordon.officers {
+        let id = officer.on_the_list.expect("out");
+        let the_move = park.moves.proposed.the_move(id).expect("on the list");
+        assert_eq!(the_move.stands_at(), officer.trail.stands_at());
+        assert!(the_move.body_radius() > 0.0);
+    }
+    assert_eq!(park.moves.proposed.size(), 2);
+}
+
+#[test]
+fn an_officer_is_hidden_only_where_the_whole_of_his_figure_is_out_of_sight() {
+    let mut park = Closing::new();
+    park.step();
+    let drawn = park.starts.drawn.get();
+    assert!(drawn.has_point(Vec2::new(0.0, -20.0)), "{drawn:?}");
+    assert!(drawn.size.x() > 8.0);
 }

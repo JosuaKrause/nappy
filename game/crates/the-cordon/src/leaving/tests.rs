@@ -193,3 +193,26 @@ fn one_with_no_pace_of_his_own_leaves_at_a_walk_and_one_with_his_own_keeps_it() 
         .collect();
     assert_eq!(speeds, [Some(50.0), None], "{paced}");
 }
+
+#[test]
+fn one_of_the_parks_people_is_seen_walking_the_way_he_goes_and_standing_where_his_way_ends() {
+    let mut park = Closing::new();
+    let at = park.area().center() + Vec2::new(30.0, 0.0);
+    park.person(at);
+    park.steps(0.5);
+    let before = park.cordon.people[0].seen().expect("up").who;
+    park.step();
+    let now = park.cordon.people[0].seen().expect("up").who;
+    assert_eq!(now.place_before, before.place);
+    let way = (now.place - now.place_before).normalized();
+    assert!(now.facing.dot(way) > 0.9, "{:?} {way:?}", now.facing);
+    let step = now.place_before.distance_to(now.place);
+    assert!(step > 0.5 && (now.clock - before.clock - step).abs() < 1e-3);
+    assert_eq!(now.doing, "walks");
+    park.cordon.people[0].path.clear();
+    park.step();
+    let stood = park.cordon.people[0].seen().expect("still seen").who;
+    assert_eq!(stood.doing, "stands");
+    assert_eq!((stood.place, stood.clock), (now.place, now.clock));
+    assert_eq!(stood.facing, now.facing);
+}

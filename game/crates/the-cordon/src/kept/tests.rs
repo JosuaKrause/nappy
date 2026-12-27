@@ -150,3 +150,26 @@ fn the_sweep_outside_the_park_is_from_home_with_the_park_and_the_obstruction_shu
         "what it was asked under is left as it was"
     );
 }
+
+#[test]
+fn asked_as_the_resistance_asks_it_the_same_sweeps_are_laid_over_what_it_names() {
+    let ground = Ground::new();
+    let mut kept = KeptWalkField::default();
+    let asked: &mut dyn KeptWalk = &mut kept;
+    let tiles = [ground.beside(1), ground.beside(2)];
+    let field = asked.lay(ground.now(), ground.door, &tiles).to_vec();
+    assert_eq!(field, ground.swept(ground.door, &shut(&tiles)));
+    let park = ground.city.map.calm_area_rect(PARK);
+    let field = asked.outside(ground.now(), park, &tiles).to_vec();
+    let mut all = shut(&tiles);
+    for tile in ground.city.map.rect_tiles(park) {
+        all.insert(tile);
+    }
+    let home = ground.city.map.home_tile_rect().position;
+    assert_eq!(field, ground.swept(home, &all));
+    asked.forget();
+    assert_eq!(
+        asked.lay(ground.now(), ground.door, &tiles),
+        ground.swept(ground.door, &shut(&tiles))
+    );
+}
