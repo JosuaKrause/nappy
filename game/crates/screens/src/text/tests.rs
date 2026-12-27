@@ -23,6 +23,13 @@ fn a_text_breaks_only_where_it_must_and_only_between_sentences() {
     );
 }
 
+/// The old engine strokes an outline of size 40 as 10 px on every side.
+#[test]
+fn an_outline_is_a_quarter_of_the_engines_size_for_it() {
+    let style = Style::plain(20.0, Color::WHITE).outlined(40.0, 0.5);
+    assert_eq!(style.outline, Some((10.0, Color::BLACK.faded_to(0.5))));
+}
+
 #[test]
 fn a_line_of_help_is_parted_at_its_symbols() {
     assert_eq!(

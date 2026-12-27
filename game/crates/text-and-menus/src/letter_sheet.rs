@@ -86,11 +86,7 @@ impl Letters for LetterSheet {
         // What no edge reaches is left out, since most of a letter's px are round it.
         let kept = SOFT + outline.unwrap_or(0.0) / scale;
         let away = base::floats::maxf((self.reach / 2.0 - kept).floor(), 0.0);
-        let from = if line.on_the_sheet.has_area() {
-            line.on_the_sheet.grow(-away)
-        } else {
-            line.on_the_sheet
-        };
+        let from = line.on_the_sheet.grow(-away);
         let corner = line.corner + (from.position - line.on_the_sheet.position);
         Some(Letter {
             sheet: self.sheet,

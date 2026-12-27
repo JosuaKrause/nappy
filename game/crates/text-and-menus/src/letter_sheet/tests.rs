@@ -81,6 +81,8 @@ fn a_letter_stands_on_its_line_with_room_for_its_edge_and_its_outline() {
             .letter('I', size, (outline > 0.0).then_some(outline))
             .unwrap();
         assert_eq!(laid.sheet, SheetId(3));
+        // `tools/bake-without-godot/tests/letters.rs` holds the sheet's px to the same number.
+        assert_eq!(laid.reach, 24.0);
         let px = size / 64.0;
         let room = |side: f64| (side - outline) / px;
         let above = room(-laid.on.position.y() - 1462.0 / 2048.0 * size);

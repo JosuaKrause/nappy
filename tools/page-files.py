@@ -118,7 +118,9 @@ def main() -> int:
         print("page-files.py: the sheets are not baked: tools/bake-atlases.sh --without-godot", file=sys.stderr)
         return 1
     if (BAKED / f"{LETTERS}.txt").read_text() != CARRIED.read_text():
-        print(f"page-files.py: the sheet of letters is not the one {CARRIED.relative_to(ROOT)} tells of", file=sys.stderr)
+        print(
+            f"page-files.py: the sheet of letters is not the one {CARRIED.relative_to(ROOT)} tells of", file=sys.stderr
+        )
         return 1
     shutil.copyfile(LICENSE, into / "letters-license.txt")
     regions = json.loads((BAKED / "regions.json").read_text())
