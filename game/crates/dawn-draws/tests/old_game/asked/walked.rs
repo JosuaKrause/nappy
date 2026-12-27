@@ -17,6 +17,8 @@ struct Walk {
     at: base::Vec2,
     /// What her walk laid last at each place: the place and the plan.
     laid: Vec<(i64, PlanId)>,
+    /// Every plan a unit drew so far, since a unit may have drawn as another's turn waited for it.
+    drawn: Vec<PlanId>,
 }
 
 impl Walk {
@@ -97,6 +99,7 @@ impl Walk {
             }
             "drew" => {
                 let laid = self.on.draw(unit(&line[1]));
+                self.drawn.extend(&laid);
                 let plan = |id: &PlanId| {
                     let plan = self.on.plans.plan(*id);
                     words_of(plan, plan.role())
@@ -113,7 +116,7 @@ impl Walk {
                 ));
                 for (at, told) in places.into_iter().zip(wholes(&line[3])) {
                     let held = self.on.book.held_by(place_at(at));
-                    let is_laid = held.is_some_and(|plan| laid.contains(&plan));
+                    let is_laid = held.is_some_and(|plan| self.drawn.contains(&plan));
                     if is_laid != (told >= 0) {
                         self.on.differs(format!("place {at} holds {held:?}"));
                     }
@@ -165,6 +168,7 @@ fn a_walk(city: &City, day: Day, lines: &[Json]) -> Vec<String> {
         at: day.ground.map.stepping_out_position(),
         on: Drawing::new(city, day, lines),
         laid: Vec::new(),
+        drawn: Vec::new(),
     };
     let mut looks = 0;
     for line in lines {
