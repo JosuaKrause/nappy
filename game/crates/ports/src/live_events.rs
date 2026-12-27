@@ -550,6 +550,8 @@ pub struct EventSeen {
     pub trail_covered: f64,
     /// The door of its hut stands open, for a guard who comes out of it.
     pub is_its_door_open: bool,
+    /// What its figures and animals are drawn by that goes on from step to step; the event takes it on in its step.
+    pub carried: crate::Carried,
 }
 
 /// One bird or beast of a flock.
@@ -655,6 +657,7 @@ impl EventSeen {
             trail: Vec::new(),
             trail_covered: 0.0,
             is_its_door_open: false,
+            carried: crate::Carried::default(),
         }
     }
 }
