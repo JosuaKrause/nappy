@@ -305,6 +305,8 @@ fn one_that_slides_along_something_keeps_its_way_while_it_still_makes_ground() {
         let from = event.now().place;
         town.street.ways.ends_at = Some(from - Vec2::new(step * 0.9, 0.0));
         town.steps(&mut event, 1);
+        // It strides as far as it moved and no further.
+        assert!((event.seen().covered_last_step - step * 0.9).abs() < 1e-3);
     }
     town.street.ways.ends_at = None;
     assert_eq!(event.now().facing, -Vec2::RIGHT);
@@ -523,6 +525,8 @@ fn saved_while_it_leaves_by_any_way_and_come_back_it_begins_to_go_anew() {
                 was.begin(word, &mut core, Some(&her), &mut around.on);
             }
         });
+        was.leaving_for = 2.0;
+        was.stood_for = 0.3;
         let state = was.save(&core).expect("it has begun");
         let mut again = Departure::default();
         core.heading = Vec2::RIGHT;
@@ -533,16 +537,12 @@ fn saved_while_it_leaves_by_any_way_and_come_back_it_begins_to_go_anew() {
             again.begin(&plain(), &mut core, Some(&her), &mut around.on);
         });
         assert_eq!(core.heading, -Vec2::RIGHT, "{name}: it turns away");
-        let mut fresh = Departure::default();
-        town.street.around(|around| {
-            fresh.begin(&plain(), &mut core, Some(&her), &mut around.on);
-        });
         // A barrier's guard plans a way of his own as he begins; every other keeps the one it came back with.
         if name != "out of his barrier" {
             assert_eq!(again.way, way, "{name}");
             assert_eq!(again.walks_a_way, was.walks_a_way, "{name}");
         }
-        assert_eq!(again.leaving_for, fresh.leaving_for, "{name}");
+        assert_eq!((again.leaving_for, again.stood_for), (0.0, 0.0), "{name}");
     }
 }
 
@@ -560,4 +560,374 @@ fn what_goes_straight_away_from_her_strides_as_far_as_it_moves() {
     let moved = event.now().place.distance_to(at);
     assert!((moved - 1.0).abs() < 1e-3, "{moved}");
     assert!((event.seen().covered_last_step - moved).abs() < 1e-6);
+}
+
+/// A departure told the plain way, for what is asked of the ability alone.
+fn plain_leaving() -> Begin {
+    Begin::Leaving {
+        way: Vec::new(),
+        speed: None,
+        keep_off: CellRect::default(),
+    }
+}
+
+/// What a guard back at his barrier keeps: the way he was given, its pace and how he goes on.
+#[test]
+fn one_no_longer_leaving_keeps_the_way_it_had_and_how_it_goes_on() {
+    let row = walker(|d| d.route = RouteSpec::none());
+    let at = Vec2::new(500.0, 500.0);
+    let planned = vec![at + Vec2::new(0.0, 40.0)];
+    let mut town = Town::new();
+    let mut core = ports::FakeCore::of(&row, at);
+    let mut leaving = Departure::default();
+    leaving.way_on.clone_from(&planned);
+    town.street.around(|around| {
+        let on = &mut around.on;
+        let way = Begin::Leaving {
+            way: vec![at + Vec2::new(0.0, 90.0)],
+            speed: Some(90.0),
+            keep_off: CellRect::default(),
+        };
+        leaving.begin(&way, &mut core, None, on);
+        leaving.way_on.clone_from(&planned);
+        leaving.begin(&Begin::NoLongerLeaving, &mut core, None, on);
+    });
+    assert_eq!(leaving.way, [at + Vec2::new(0.0, 90.0)]);
+    assert_eq!(
+        (leaving.way_on.clone(), leaving.leaves_at(&core)),
+        (planned, Some(90.0))
+    );
+    assert!(!leaving.walks_a_way && !leaving.must_clear_sight);
+    // Told how it goes on before it was stood again, it still goes on so: it starts to walk a way, the old one dropped.
+    town.street.around(|around| {
+        let on = &mut around.on;
+        leaving.begin(&Begin::GoingOnBy(GoesOnBy::AnyWay), &mut core, None, on);
+        leaving.begin(&Begin::NoLongerLeaving, &mut core, None, on);
+        leaving.begin(&plain_leaving(), &mut core, None, on);
+    });
+    assert!(leaving.walks_a_way && leaving.must_clear_sight);
+    assert!(leaving.way.is_empty() && leaving.way_on.is_empty());
+}
+
+#[test]
+fn a_guard_out_of_his_barrier_walks_a_way_of_his_own_for_as_long_as_she_could_watch() {
+    let row = walker(|d| d.route = RouteSpec::none());
+    let at = Vec2::new(500.0, 500.0);
+    let her = HerNow::standing(at + Vec2::new(80.0, 0.0), Vec2::RIGHT);
+    let mut town = Town::new();
+    town.street.her = her.clone();
+    town.street.ways.out = Some(Vec::new());
+    let mut core = ports::FakeCore::of(&row, at);
+    core.says = vec![AbilityAsk::HasLeftItsBody];
+    // A way left from before he stood at his barrier.
+    let mut leaving = Departure {
+        way: vec![at],
+        way_on: vec![at],
+        ..Departure::default()
+    };
+    town.street.around(|around| {
+        leaving.begin(&plain_leaving(), &mut core, Some(&her), &mut around.on);
+    });
+    assert!(leaving.way.is_empty() && leaving.way_on.is_empty());
+    leaving.leaving_for = LEAVING_GIVES_UP;
+    town.street
+        .around(|around| leaving.step_leaving(&mut core, around, STEP));
+    assert!(
+        leaving.begun && leaving.walks_a_way,
+        "it has not stood again"
+    );
+}
+
+/// A departure that walks a way, for what is asked of the ability alone: she stands to its right.
+fn walking(way: Vec<Vec2>, speed: f64) -> (Town, ports::FakeCore, Departure) {
+    let row = walker(|d| d.route = RouteSpec::none());
+    let at = Vec2::new(500.0, 500.0);
+    let mut town = Town::new();
+    town.street.her = HerNow::standing(at + Vec2::new(80.0, 0.0), Vec2::RIGHT);
+    let mut core = ports::FakeCore::of(&row, at);
+    let mut leaving = Departure::default();
+    let her = town.street.her.clone();
+    let way = Begin::Leaving {
+        way: way.iter().map(|&off| at + off).collect(),
+        speed: Some(speed),
+        keep_off: CellRect::default(),
+    };
+    town.street.around(|around| {
+        leaving.begin(&plain_leaving(), &mut core, Some(&her), &mut around.on);
+        leaving.begin(&way, &mut core, Some(&her), &mut around.on);
+    });
+    (town, core, leaving)
+}
+fn goes(town: &mut Town, core: &mut ports::FakeCore, leaving: &mut Departure, seconds: f64) {
+    town.street
+        .around(|around| leaving.step_leaving(core, around, seconds));
+}
+
+#[test]
+fn a_place_of_a_given_way_reached_to_the_digit_turns_no_one_who_goes_on_by_no_leg() {
+    let (mut town, mut core, mut leaving) = walking(vec![Vec2::new(0.0, 1.0)], 60.0);
+    let faced = core.heading;
+    goes(&mut town, &mut core, &mut leaving, STEP);
+    assert_eq!(core.heading, faced);
+}
+
+#[test]
+fn a_leg_is_asked_from_the_way_the_leg_before_it_went() {
+    let mut town = Town::new();
+    let (mut event, at) = over(&mut town, Vec::new());
+    town.street
+        .tell(&mut event, &EventWord::GoOnBy(GoesOnBy::AnyWay));
+    let short = at + Vec2::new(0.0, 0.25);
+    // The first ends to the digit inside the step, so only the way it went says how it faces.
+    *town.says.legs.borrow_mut() = vec![Vec::new(), vec![at, short]];
+    town.street.tell(&mut event, &EventWord::Retire);
+    town.steps(&mut event, 1);
+    let asked = town.says.asked_for_legs.take();
+    assert_eq!((asked.len(), asked[1].heading), (2, Vec2::DOWN));
+}
+
+#[test]
+fn a_leg_of_one_place_is_asked_for_once_a_step() {
+    let mut town = Town::new();
+    let (mut event, at) = over(&mut town, Vec::new());
+    town.street
+        .tell(&mut event, &EventWord::GoOnBy(GoesOnBy::AnyWay));
+    *town.says.legs.borrow_mut() = vec![vec![at], vec![at]];
+    town.street.tell(&mut event, &EventWord::Retire);
+    town.steps(&mut event, 1);
+    assert_eq!(town.says.asked_for_legs.take().len(), 1);
+}
+
+#[test]
+fn with_nobody_there_a_leg_is_asked_from_nobody_and_it_goes_on_by_its_heading() {
+    let (mut town, mut core, mut leaving) = walking(Vec::new(), 60.0);
+    leaving.goes_on_by = GoesOnBy::AnyWay;
+    core.heading = Vec2::UP;
+    let from = core.place;
+    town.street.around(|around| {
+        around.her = None;
+        leaving.step_leaving(&mut core, around, STEP);
+    });
+    let asked = town.says.asked_for_legs.take();
+    assert!(!asked[0].her.is_finite());
+    assert!((core.place - from - Vec2::UP).length() < 0.001);
+}
+
+#[test]
+fn past_the_end_of_its_way_it_plans_one_and_walks_that_to_its_end() {
+    let (mut town, mut core, mut leaving) = walking(Vec::new(), 60.0);
+    let from = core.place;
+    let turn = from + Vec2::new(0.0, 5.0);
+    town.street.ways.out = Some(vec![turn, turn + Vec2::new(0.0, 500.0)]);
+    goes(&mut town, &mut core, &mut leaving, 1.0);
+    town.street.ways.out = Some(vec![from]);
+    goes(&mut town, &mut core, &mut leaving, 1.0);
+    assert!((core.place - from - Vec2::new(0.0, 120.0)).length() < 0.01);
+    assert_eq!(town.street.ways.asked_out.take().len(), 1);
+}
+
+#[test]
+fn where_no_way_leads_on_it_goes_straight_away_from_her_and_not_on_as_it_faced() {
+    let (mut town, mut core, mut leaving) = walking(vec![Vec2::new(0.0, 60.0)], 60.0);
+    town.street.ways.out = Some(Vec::new());
+    goes(&mut town, &mut core, &mut leaving, 0.5);
+    assert_eq!(core.heading, Vec2::DOWN);
+    let end = core.place + Vec2::new(0.0, 30.0);
+    goes(&mut town, &mut core, &mut leaving, 1.0);
+    let away = (end - town.street.her.place).normalized();
+    assert!(core.heading.distance_to(away) < 0.001, "{:?}", core.heading);
+}
+
+#[test]
+fn a_way_something_solid_stands_across_is_given_up_where_it_stops() {
+    let (mut town, mut core, mut leaving) = walking(vec![Vec2::new(0.0, 200.0)], 60.0);
+    let from = core.place;
+    town.street.ways.out = Some(Vec::new());
+    town.street.ways.ends_at = Some(from);
+    goes(&mut town, &mut core, &mut leaving, STEP);
+    assert!(leaving.way.is_empty());
+}
+
+#[test]
+fn it_stands_facing_her_for_the_time_it_is_told_and_no_shorter() {
+    let (mut town, mut core, mut leaving) = walking(Vec::new(), 60.0);
+    let her = town.street.her.clone();
+    town.street.around(|around| {
+        leaving.begin(
+            &Begin::FacingHerFirst(1.0),
+            &mut core,
+            Some(&her),
+            &mut around.on,
+        );
+    });
+    goes(&mut town, &mut core, &mut leaving, 0.6);
+    assert!(leaving.says(AbilityAsk::IsFacingHer));
+    goes(&mut town, &mut core, &mut leaving, 0.6);
+    assert!(!leaving.says(AbilityAsk::IsFacingHer));
+}
+
+#[test]
+fn a_man_still_walking_back_is_gone_for_no_distance() {
+    let row = walker(|d| d.route = RouteSpec::none());
+    let mut town = Town::new();
+    let mut core = ports::FakeCore::of(&row, Vec2::new(500.0, 500.0));
+    core.says = vec![AbilityAsk::WalksBack];
+    let mut leaving = Departure::default();
+    town.street.her = HerNow::standing(Vec2::new(5000.0, 500.0), Vec2::RIGHT);
+    town.street.around(|around| {
+        leaving.begin(&plain_leaving(), &mut core, around.her, &mut around.on);
+        core.phase = EventPhase::Leaving;
+        leaving.step_leaving(&mut core, around, STEP);
+    });
+    assert_eq!(core.phase, EventPhase::Leaving);
+}
+
+#[test]
+fn ground_made_starts_the_half_second_over() {
+    let mut town = Town::new();
+    let (mut event, at) = over(&mut town, Vec::new());
+    town.street.ways.out = Some(vec![at + Vec2::new(0.0, 300.0)]);
+    town.street.tell(&mut event, &EventWord::Retire);
+    for held in [true, false, true] {
+        for _ in 0..20 {
+            let from = event.now().place;
+            town.street.ways.ends_at = held.then(|| from - Vec2::new(0.1, 0.0));
+            town.steps(&mut event, 1);
+        }
+    }
+    assert_eq!(event.now().facing, -Vec2::RIGHT);
+}
+
+#[test]
+fn with_no_step_left_to_it_it_looks_round_at_once() {
+    let mut town = Town::new();
+    let (mut event, at) = over(&mut town, Vec::new());
+    town.street.ways.out = Some(vec![at + Vec2::new(0.0, 300.0)]);
+    town.street.tell(&mut event, &EventWord::Retire);
+    town.street.ways.ends_at = Some(at);
+    town.steps(&mut event, 1);
+    town.street.ways.ends_at = None;
+    town.steps(&mut event, 1);
+    assert_eq!(event.now().facing, Vec2::DOWN);
+}
+
+#[test]
+fn a_step_of_no_time_shuts_nothing() {
+    let row = walker(|d| {
+        d.route = RouteSpec::none();
+        d.departs_at = 60.0;
+    });
+    let mut town = Town::new();
+    let mut core = ports::FakeCore::of(&row, Vec2::new(500.0, 500.0));
+    core.heading = Vec2::LEFT;
+    let mut leaving = Departure::default();
+    town.street
+        .around(|around| leaving.step_leaving(&mut core, around, 0.0));
+    assert!(!leaving.walks_a_way);
+}
+
+#[test]
+fn it_looks_round_in_the_step_it_is_shut_in_and_keeps_to_the_way_it_then_plans() {
+    let mut town = Town::new();
+    let (mut event, at) = over(&mut town, Vec::new());
+    let corner = at + Vec2::new(0.0, 10.0);
+    town.street.ways.out = Some(vec![corner, corner + Vec2::new(100.0, 0.0)]);
+    town.street.tell(&mut event, &EventWord::Retire);
+    town.street.ways.stops_once.set(Some(at));
+    town.steps(&mut event, 1);
+    assert!((event.now().place - at - Vec2::new(0.0, 1.0)).length() < 0.01);
+    town.steps(&mut event, 30);
+    assert_eq!(event.now().facing, Vec2::RIGHT);
+}
+
+#[test]
+fn one_that_is_shut_in_drops_the_way_it_had_and_plans_none_with_nobody_there() {
+    for has_her in [true, false] {
+        let row = walker(|d| {
+            d.route = RouteSpec::none();
+            d.departs_at = 60.0;
+        });
+        let at = Vec2::new(500.0, 500.0);
+        let mut town = Town::new();
+        town.street.her = HerNow::standing(at + Vec2::new(80.0, 0.0), Vec2::RIGHT);
+        town.street.ways.ends_at = Some(at);
+        let mut core = ports::FakeCore::of(&row, at);
+        core.heading = Vec2::LEFT;
+        let mut leaving = Departure {
+            way: vec![at + Vec2::new(0.0, 90.0)],
+            way_on: vec![at + Vec2::new(90.0, 0.0)],
+            ..Departure::default()
+        };
+        town.street.ways.out = Some(Vec::new());
+        town.street.around(|around| {
+            around.her = around.her.filter(|_| has_her);
+            leaving.step_leaving(&mut core, around, STEP);
+        });
+        assert_eq!(leaving.walks_a_way, has_her);
+        assert_eq!(leaving.way.is_empty() && leaving.way_on.is_empty(), has_her);
+    }
+}
+
+#[test]
+fn a_guard_gone_stands_as_his_barrier_again_and_has_nothing_to_save() {
+    let row = walker(|d| d.route = RouteSpec::none());
+    let mut town = Town::new();
+    town.street.ways.out = Some(Vec::new());
+    let mut core = ports::FakeCore::of(&row, Vec2::new(500.0, 500.0));
+    core.says = vec![AbilityAsk::HasLeftItsBody];
+    let mut leaving = Departure::default();
+    town.street.her = HerNow::standing(Vec2::new(5000.0, 500.0), Vec2::RIGHT);
+    town.street.around(|around| {
+        leaving.begin(&plain_leaving(), &mut core, around.her, &mut around.on);
+        leaving.step_leaving(&mut core, around, STEP);
+    });
+    assert_eq!(leaving.save(&core), None);
+}
+
+#[test]
+fn a_way_chosen_for_it_replaces_what_it_had_planned_and_holds_it_to_her_sight() {
+    let (mut town, mut core, mut leaving) = walking(Vec::new(), 60.0);
+    leaving.way_on = vec![core.place];
+    leaving.must_clear_sight = false;
+    let her = town.street.her.clone();
+    let way = Begin::Leaving {
+        way: vec![core.place + Vec2::new(0.0, 9.0)],
+        speed: None,
+        keep_off: CellRect::default(),
+    };
+    town.street.around(|around| {
+        leaving.begin(&way, &mut core, Some(&her), &mut around.on);
+    });
+    assert!(leaving.way_on.is_empty());
+    leaving.leaving_for = LEAVING_GIVES_UP;
+    core.phase = EventPhase::Leaving;
+    goes(&mut town, &mut core, &mut leaving, STEP);
+    assert_eq!(core.phase, EventPhase::Leaving);
+}
+
+#[test]
+fn a_telling_that_names_a_way_a_pace_or_ground_is_no_plain_start() {
+    let row = walker(|d| d.route = RouteSpec::none());
+    let at = Vec2::new(500.0, 500.0);
+    let her = HerNow::standing(at + Vec2::new(80.0, 0.0), Vec2::RIGHT);
+    let told = |way, speed, keep_off| Begin::Leaving {
+        way,
+        speed,
+        keep_off,
+    };
+    for word in [
+        told(vec![at], None, CellRect::default()),
+        told(Vec::new(), Some(90.0), CellRect::default()),
+        told(Vec::new(), None, CellRect::new(1, 1, 2, 2)),
+    ] {
+        let mut town = Town::new();
+        let mut core = ports::FakeCore::of(&row, at);
+        core.heading = Vec2::RIGHT;
+        let mut leaving = Departure::default();
+        town.street.around(|around| {
+            leaving.begin(&word, &mut core, Some(&her), &mut around.on);
+        });
+        // The plain start would turn it away from her.
+        assert_eq!((core.heading, leaving.walks_a_way), (Vec2::RIGHT, true));
+    }
 }
