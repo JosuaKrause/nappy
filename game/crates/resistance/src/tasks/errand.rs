@@ -2,9 +2,11 @@
 //! on day 7. One of them is set down near the mark; where any of his kind will do, the one she comes within reach of is
 //! the one she hands it to.
 
+use super::arrow::{Arrow, Target};
 use super::contact::{self, Touch};
+use super::look_alikes::LookAlikes;
 use super::{Lent, OnOffer, REACH, Task, near};
-use base::{Vec2, tuning, words};
+use base::{Vec2, words};
 use facts::EventId;
 use ports::{AroundHer, EventWord, Spawn};
 use rows::resistance_steps::Step;
@@ -14,6 +16,9 @@ const LINGERS_FOR: f64 = 2.5;
 
 #[derive(Default)]
 pub(super) struct Errand {
+    /// Where any of his kind will do: those it may be, and which of them the arrow points at.
+    alike: Option<LookAlikes>,
+    arrow: Arrow,
     /// Who has the note, and how long he stays yet, in seconds.
     lingering: Option<(EventId, f64)>,
 }
@@ -33,13 +38,23 @@ impl Task for Errand {
         let at = contact::there(around, rider).map_or(at, |event| event.place);
         let mut offer = OnOffer::of_a_place(step.clone(), at, ground, Touch::Near, REACH);
         offer.rider = Some(rider);
+        if !step.is_one_place {
+            self.alike = Some(LookAlikes::of(step, rider));
+            self.arrow = Arrow::at(Target::Event(rider));
+        }
         Some(offer)
     }
 
-    fn step(&mut self, offer: &mut OnOffer, lent: &mut Lent<'_, '_, '_>) {
-        if !offer.step.is_one_place {
-            follow_her_between_look_alikes(offer, lent);
+    fn step(&mut self, delta: f64, offer: &mut OnOffer, lent: &mut Lent<'_, '_, '_>) {
+        if let Some(alike) = &mut self.alike {
+            alike.follow_her(offer, lent);
+            self.arrow.choose_in_time(delta, alike, lent);
+            self.arrow.sweep_on(alike, lent);
         }
+    }
+
+    fn arrow(&self) -> Option<EventId> {
+        self.arrow.event()
     }
 
     fn done(&mut self, offer: &OnOffer, lent: &mut Lent<'_, '_, '_>) {
@@ -73,53 +88,6 @@ impl Task for Errand {
         around.events.tell(&mut around.on, her, rider, leave);
         let line = "he stops shouting and leaves".to_owned();
         around.trace.note("contact", line);
-    }
-}
-
-/// The task rides on the nearest of its kind within reach of her, once a way to where she stands is confirmed.
-pub(super) fn follow_her_between_look_alikes(offer: &mut OnOffer, lent: &mut Lent<'_, '_, '_>) {
-    let around = &mut *lent.around;
-    let her = around.her.place;
-    let mut best = None;
-    let mut best_far = f64::INFINITY;
-    for &id in around.events.ids() {
-        let Some(event) = contact::there(around, id) else {
-            continue;
-        };
-        if event.row.id() != offer.step.task_event_id {
-            continue;
-        }
-        let far = her.distance_to(event.place);
-        if far > touch_reach(event.row.solid_reach()) || far >= best_far {
-            continue;
-        }
-        best_far = far;
-        best = Some((id, event.place));
-    }
-    let Some((id, place)) = best.filter(|&(id, _)| Some(id) != offer.rider) else {
-        return;
-    };
-    let stands = around.on.ground.world_to_tile(her);
-    if !lent
-        .ways
-        .lead_to(stands, &mut |_| true, around, lent.task.confirms)
-    {
-        return;
-    }
-    offer.rider = Some(id);
-    offer.off_the_rider = Vec2::ZERO;
-    offer.at = place;
-    let index = offer.step.index;
-    let line = format!("step {index} retargeted onto the nearest look-alike in reach");
-    around.trace.note("contact", line);
-}
-
-/// How near its middle a thing of this solid reach is touched.
-fn touch_reach(solid: f64) -> f64 {
-    if solid > 0.0 {
-        contact::body_reach(solid, REACH)
-    } else {
-        tuning::PLAYER_BODY_RADIUS + REACH
     }
 }
 

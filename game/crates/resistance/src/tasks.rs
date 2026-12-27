@@ -18,12 +18,15 @@
 //! several places, the tasks of days 11 and 13 and who comes after her are not here yet.
 
 mod alley;
+mod arrow;
 mod burnt_door;
 mod contact;
 mod district_door;
 mod errand;
 mod guard;
+mod look_alikes;
 mod mark;
+mod mast;
 mod near;
 mod neighbor_walks_home;
 mod pick;
@@ -35,8 +38,8 @@ use base::{Cell, Random, Vec2, run_trace, words};
 use facts::{ChalkMarks, EventId, RegionPlan, RunNews};
 use mark::Notice;
 use ports::{
-    AroundHer, ConfirmsAWay, Cordon, EventWord, KeptWalk, SendAsk, SendsToHer, Sent, StartRule,
-    Told,
+    AroundHer, ConfirmsAWay, Cordon, EventPhase, EventWord, KeptWalk, LiveEvents, SendAsk,
+    SendsToHer, Sent, StartRule, SweptWalks, Told,
 };
 use rows::resistance_steps::{self, Step, TargetKind};
 use way::Ways;
@@ -92,6 +95,9 @@ pub struct ForTheTask<'a> {
     pub neighbors_walks: [&'a mut dyn KeptWalk; 2],
     /// The day's districts, whose doors are day 9's task; `None` before they are walled.
     pub districts: Option<&'a RegionPlan>,
+    /// The red arrow's sweeps, kept from day to day: two from every place that answers the task, of which one is read while
+    /// the other is under way, and two from the place it points at.
+    pub sweeps: [[&'a mut dyn SweptWalks; 2]; 2],
 }
 
 /// All that a task's own rules ask with, lent for one call.
@@ -106,8 +112,12 @@ struct Lent<'l, 'a, 'b> {
 trait Task {
     /// Places the task of the mark she has just read at `mark`, `None` where it has nowhere to go today.
     fn place(&mut self, step: &Step, mark: Vec2, lent: &mut Lent<'_, '_, '_>) -> Option<OnOffer>;
-    /// A step while it is on offer: which of several things she is at.
-    fn step(&mut self, _offer: &mut OnOffer, _lent: &mut Lent<'_, '_, '_>) {}
+    /// A step while it is on offer: which of several things she is at, and which the arrow points at.
+    fn step(&mut self, _delta: f64, _offer: &mut OnOffer, _lent: &mut Lent<'_, '_, '_>) {}
+    /// The thing in the street the red arrow ends on, where that need not be the one the place rides on.
+    fn arrow(&self) -> Option<EventId> {
+        None
+    }
     /// Why it is lost in this step, for a task with an end of its own.
     fn why_lost(&mut self, _offer: &OnOffer, _around: &AroundHer<'_>) -> Option<&'static str> {
         None
@@ -145,6 +155,10 @@ const TASKS: &[TaskLine] = &[
     TaskLine {
         is_of: |step| step.target_kind() == TargetKind::Neighbor,
         make: || Box::new(neighbor_walks_home::NeighborWalksHome::default()),
+    },
+    TaskLine {
+        is_of: |step| step.target_kind() == TargetKind::Mast,
+        make: || Box::new(mast::Mast::default()),
     },
     TaskLine {
         is_of: |step| step.target_kind() == TargetKind::ParkSwing,
@@ -297,7 +311,7 @@ impl ResistanceTasks {
                 chance,
                 ways: &mut self.ways,
             };
-            task.step(offer, &mut lent);
+            task.step(delta, offer, &mut lent);
         }
     }
 
@@ -555,11 +569,16 @@ impl ResistanceTasks {
         self.read_mark
     }
 
-    /// Where the red arrow ends. **A mark has none**: it is found, and only the task it names is pointed at.
-    pub fn arrow_points_at(&self) -> Option<Vec2> {
-        self.open()
-            .filter(|offer| !offer.step.is_pickup)
-            .map(|offer| offer.at)
+    /// Where the red arrow ends, on the thing itself as it stands now. **A mark has none**: it is found, and only the
+    /// task it names is pointed at.
+    pub fn arrow_points_at(&self, events: &dyn LiveEvents) -> Option<Vec2> {
+        let offer = self.open().filter(|offer| !offer.step.is_pickup)?;
+        let thing = self.task.as_ref().and_then(|task| task.arrow());
+        let at = thing
+            .and_then(|id| events.now(id))
+            .filter(|event| event.phase != EventPhase::Gone)
+            .map(|event| event.place);
+        Some(at.unwrap_or(offer.at))
     }
 
     /// The robber who waits by the mark, by his number.
@@ -704,6 +723,8 @@ fn number(step: i64) -> u32 {
     u32::try_from(step).expect("a step's number is its place in the calendar")
 }
 
+#[cfg(test)]
+mod lending;
 #[cfg(test)]
 mod old_game;
 #[cfg(test)]

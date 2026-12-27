@@ -6,7 +6,7 @@ use crate::ResistanceHappenings;
 use crate::tasks::{ForTheTask, Ways};
 use crate::testing::{Stage, town};
 use base::Random;
-use ports::{FakeConfirms, FakePark};
+use ports::{FakeConfirms, FakePark, FakeSweep};
 
 #[test]
 fn a_town_with_no_swing_has_no_such_task() {
@@ -22,6 +22,10 @@ fn a_town_with_no_swing_has_no_such_task() {
                 happenings: &mut ResistanceHappenings::new(),
                 cordon: &mut *beside.cordon,
                 neighbors_walks: [&mut FakePark::default(), &mut FakePark::default()],
+                sweeps: [
+                    [&mut FakeSweep::default(), &mut FakeSweep::default()],
+                    [&mut FakeSweep::default(), &mut FakeSweep::default()],
+                ],
                 districts: None,
             },
             chance: &mut Random::new(7),

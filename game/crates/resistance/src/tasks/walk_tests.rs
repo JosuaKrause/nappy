@@ -4,7 +4,7 @@ use super::*;
 use crate::testing::{Stage, across_start, lattice, town, town_with, up_start};
 use base::{CellRect, Rect, TileType};
 use facts::WorldMap;
-use ports::{EventWord, FakeConfirms, FakePark, SeenGround};
+use ports::{EventWord, FakeConfirms, FakePark, FakeSweep, SeenGround};
 
 /// An alley that leads through the house block in this column of the second row, a tile wide.
 fn alley(column: i32) -> CellRect {
@@ -36,14 +36,17 @@ fn for_the_task<'a>(
     confirms: &'a mut FakeConfirms,
     happenings: &'a mut ResistanceHappenings,
     walks: &'a mut [FakePark; 2],
+    sweeps: &'a mut [FakeSweep; 4],
 ) -> ForTheTask<'a> {
     let [first, second] = walks;
+    let [all, all_next, one, one_next] = sweeps;
     ForTheTask {
         confirms,
         sender: &mut *beside.sender,
         happenings,
         cordon: &mut *beside.cordon,
         neighbors_walks: [first, second],
+        sweeps: [[all, all_next], [one, one_next]],
         districts: None,
     }
 }
@@ -78,7 +81,13 @@ fn walk(stage: &mut Stage, tasks: &mut ResistanceTasks, seconds: f64, a_way_stan
         tasks.step(
             seconds,
             around,
-            &mut for_the_task(beside, &mut confirms, &mut happenings, &mut walks),
+            &mut for_the_task(
+                beside,
+                &mut confirms,
+                &mut happenings,
+                &mut walks,
+                &mut <[FakeSweep; 4]>::default(),
+            ),
         );
     });
 }
@@ -91,7 +100,13 @@ fn touch(stage: &mut Stage, tasks: &mut ResistanceTasks) {
         let mut confirms = FakeConfirms(true);
         tasks.carry_out_the_touch(
             around,
-            &mut for_the_task(beside, &mut confirms, &mut happenings, &mut walks),
+            &mut for_the_task(
+                beside,
+                &mut confirms,
+                &mut happenings,
+                &mut walks,
+                &mut <[FakeSweep; 4]>::default(),
+            ),
         );
     });
 }
@@ -221,7 +236,7 @@ fn a_mark_touched_is_done_and_places_its_task_in_the_same_step() {
         (task.step.index, task.at),
         (2, mark + Vec2::new(500.0, 0.0))
     );
-    assert_eq!(tasks.arrow_points_at(), Some(task.at));
+    assert_eq!(tasks.arrow_points_at(&stage.events), Some(task.at));
     assert_eq!(tasks.read_mark(), Some(mark));
     assert_eq!(tasks.mark_on_offer(), None);
     assert!(stage.run.resistance().has_completed(1));
@@ -241,7 +256,7 @@ fn a_mark_touched_is_done_and_places_its_task_in_the_same_step() {
     touch(&mut stage, &mut tasks);
     assert!(stage.run.resistance().has_completed(2));
     assert_eq!(stage.run.resistance().progress(), 1);
-    assert_eq!(tasks.arrow_points_at(), None);
+    assert_eq!(tasks.arrow_points_at(&stage.events), None);
     assert_eq!(stage.said(), ["step 2 completed", "done by its rules"]);
 }
 
@@ -296,14 +311,16 @@ fn the_last_nights_door_is_offered_at_dawn_touched_at_its_reach_and_is_the_sabot
     stage.run.start_run(7);
     stage.run.resistance_mut().set_progress(14);
     let mut tasks = begun(&mut stage, 14, &[]);
-    let door = tasks.arrow_points_at().expect("the door, with its arrow");
+    let door = tasks
+        .arrow_points_at(&stage.events)
+        .expect("the door, with its arrow");
     let reach = base::frontage::door_reach(&lattice());
     put(&mut stage, door + Vec2::new(0.0, reach + 0.5));
     touch(&mut stage, &mut tasks);
     assert!(!stage.run.resistance().sabotage_went_through());
     // No distance but its own: a door is not one she is let through.
     stage.lend(|around, _| tasks.crossed_a_door(door, Vec2::UP, true, around));
-    assert!(tasks.arrow_points_at().is_some());
+    assert!(tasks.arrow_points_at(&stage.events).is_some());
     put(&mut stage, door + Vec2::new(0.0, reach - 0.5));
     touch(&mut stage, &mut tasks);
     assert!(stage.run.resistance().sabotage_went_through());

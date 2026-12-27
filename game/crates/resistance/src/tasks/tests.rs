@@ -42,7 +42,7 @@ fn a_task_day_begins_with_a_mark_one_tile_into_an_alley_its_guard_past_it_and_no
     let last = lot.position.y + lot.size.y - 1;
     assert_eq!(tile.x, lot.position.x);
     assert!([lot.position.y + 1, last - 1].contains(&tile.y), "{tile:?}");
-    assert_eq!(tasks.arrow_points_at(), None);
+    assert_eq!(tasks.arrow_points_at(&stage.events), None);
     let [(guard, spawn)] = &stage.events.spawned[..] else {
         panic!("one guard");
     };

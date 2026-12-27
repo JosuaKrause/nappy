@@ -7,6 +7,7 @@
 //! **Not held yet, for who comes after her at a task's end is not written**: its lines,
 //! what it asks and the draws once a task is done; and where the arrow points among several places.
 
+use super::lending::Sweep;
 use super::old_game::{asked, begun, bits_of, maybe, of, tile};
 use super::*;
 use crate::testing::old_ground::{WALKS, cells, list, place, whole};
@@ -16,7 +17,7 @@ use facts::{BodyStance, CityMap, WorldMap};
 use ports::{DaysPlans, EventNow, FakePlans, SeenGround};
 
 /// The days whose task is written: the walk of another day is held up to the step its mark is read in.
-const WRITTEN: [i64; 7] = [6, 7, 8, 9, 10, 12, 14];
+const WRITTEN: [i64; 8] = [6, 7, 8, 9, 10, 11, 12, 14];
 
 /// The lines nobody writes yet.
 const NOT_YET: [&str; 4] = [
@@ -101,6 +102,11 @@ fn plan_of(stage: &Stage, line: &Json) -> Option<facts::EventPlan> {
     });
     let mut plan = facts::EventPlan::new(&row, place(&parts[1]), &walks);
     plan.face(place(&parts[2]));
+    if let Some(mast) = parts.get(3).and_then(Json::as_str)
+        && !mast.is_empty()
+    {
+        plan.stand_as_a_mast(mast);
+    }
     Some(plan)
 }
 
@@ -154,6 +160,11 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
     let mut anywhere = Walked::with(&stage, &[]);
     let mut alike: Vec<EventId> = Vec::new();
     let mut held = 0;
+    // No sweep of a whole city is done within so few steps.
+    let [mut all, mut all_next, mut one, mut one_next] = std::array::from_fn(|_| Sweep {
+        size: u32::MAX,
+        ..Sweep::default()
+    });
     for (number, step) in steps.iter().enumerate() {
         let label = format!("{label} day {day} step {number}");
         let was_read = *of(step, "read") != Json::Null;
@@ -186,7 +197,13 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
         if let Some(plans) = step.get("plans") {
             stage.plans = FakePlans::default();
             for line in plans.as_list().expect("plans") {
-                if let Some(plan) = plan_of(&stage, line) {
+                let Some(plan) = plan_of(&stage, line) else {
+                    continue;
+                };
+                // The one mast of no site of the city's is put up in this step.
+                if plan.mast_id().starts_with("added") {
+                    stage.sender.lays = Some(plan);
+                } else {
                     stage.plans.add(plan);
                 }
             }
@@ -239,6 +256,7 @@ fn check(map: &CityMap, walk: &Json, label: &str) -> usize {
                 happenings: &mut happenings,
                 cordon: &mut *beside.cordon,
                 neighbors_walks: [&mut on_the_sidewalks, &mut anywhere],
+                sweeps: [[&mut all, &mut all_next], [&mut one, &mut one_next]],
                 districts: region.as_ref(),
             };
             tasks.step(0.5, around, &mut lent);
@@ -352,10 +370,8 @@ fn compare(
     let old_told: Vec<i64> = list(step, "told").iter().map(whole).collect();
     assert_eq!(told, old_told, "{label}: what was told");
     if is_open {
-        if offer.is_some_and(|offer| offer.step.is_one_place) {
-            let arrow = tasks.arrow_points_at().map(bits_of);
-            assert_eq!(arrow, maybe(of(step, "arrow")), "{label}: the arrow");
-        }
+        let arrow = tasks.arrow_points_at(&stage.events).map(bits_of);
+        assert_eq!(arrow, maybe(of(step, "arrow")), "{label}: the arrow");
         let draws: i64 = of(step, "draws")
             .as_str()
             .and_then(|state| state.parse().ok())

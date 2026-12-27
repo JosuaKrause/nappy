@@ -1,0 +1,129 @@
+//! Which mast the task is at, where none is near, and what silencing one leaves.
+
+use super::*;
+use crate::tasks::lending::Bench;
+use crate::testing::{Stage, across_start, lattice, town, up_start};
+use facts::PlanToday;
+use ports::{DaysPlans, EventNow};
+use rows::resistance_steps;
+
+fn the_mast() -> Step {
+    let steps = resistance_steps::all();
+    let mast = |step: &Step| step.day == 11 && !step.is_pickup;
+    steps.into_iter().find(mast).expect("day 11 has a task")
+}
+
+/// A tile of the top sidewalk of the third street across, `east` tiles from its first.
+fn sidewalk(east: i32) -> Cell {
+    let lattice = lattice();
+    Cell::new(up_start(&lattice, 2) + east, across_start(&lattice, 2))
+}
+
+fn a_mast(stage: &mut Stage, name: &str, tile: Cell) -> PlanId {
+    let row = stage.rows.mast().expect("the masts' row");
+    let mut plan = EventPlan::new(&row, stage.city.tile_to_world(tile), &[]);
+    plan.stand_as_a_mast(name);
+    stage.plans.add(plan)
+}
+
+/// Her on that street, and a mast `near` and one `far` tiles east of her.
+fn placed(near: i32, far: i32, a_way: bool) -> (Stage, Bench, Mast, Option<OnOffer>) {
+    let mut stage = Stage::on(town());
+    stage.her.place = stage.city.tile_to_world(sidewalk(0));
+    let mark = stage.her.place;
+    a_mast(&mut stage, "mast_0", sidewalk(near));
+    a_mast(&mut stage, "mast_1", sidewalk(far));
+    let mut bench = Bench::where_a_way(a_way);
+    let mut task = Mast::default();
+    let offer = bench.lend(&mut stage, |lent| task.place(&the_mast(), mark, lent));
+    (stage, bench, task, offer)
+}
+
+#[test]
+fn one_of_the_masts_her_paths_reach_is_drawn_and_she_is_sent_beside_it() {
+    let (stage, _, _, offer) = placed(12, 200, true);
+    let offer = offer.expect("a mast is near");
+    assert_eq!(offer.at, stage.city.tile_to_world(sidewalk(12)));
+    assert_eq!(offer.ground, sidewalk(11));
+    assert!(offer.reach > stage.rows.mast().expect("a row").solid_reach());
+}
+
+#[test]
+fn a_mast_no_way_leads_to_is_no_task() {
+    let (mut stage, _, _, offer) = placed(12, 200, false);
+    assert!(offer.is_none());
+    let said = stage.said();
+    let last = said.last().expect("a line");
+    assert!(last.contains("no way stands to"), "{last}");
+}
+
+#[test]
+fn where_none_is_near_one_is_asked_for_out_of_her_view_and_else_the_nearest_stands_in() {
+    let (mut stage, _, _, offer) = placed(120, 90, true);
+    let offer = offer.expect("one stands somewhere");
+    assert_eq!(offer.at, stage.city.tile_to_world(sidewalk(90)));
+    let said = stage.said();
+    assert!(said[0].contains("can take a mast"), "{said:?}");
+    assert!(said[1].contains("the nearest live one a way is confirmed to is"));
+}
+
+#[test]
+fn the_mast_that_is_put_up_is_the_task() {
+    let mut stage = Stage::on(town());
+    stage.her.place = stage.city.tile_to_world(sidewalk(0));
+    let row = stage.rows.mast().expect("the masts' row");
+    let at = stage.city.tile_to_world(sidewalk(20));
+    let mut plan = EventPlan::new(&row, at, &[]);
+    plan.stand_as_a_mast("added-1-1");
+    stage.sender.lays = Some(plan);
+    let mark = stage.her.place;
+    let mut task = Mast::default();
+    let offer =
+        Bench::where_a_way(true).lend(&mut stage, |lent| task.place(&the_mast(), mark, lent));
+    let tiles = stage.sender.asked.iter().find_map(|ask| match ask {
+        SendAsk::AMast(tiles) => Some(tiles.clone()),
+        _ => None,
+    });
+    let tiles = tiles.expect("ground was offered");
+    let radius = mark_reach(&lattice());
+    for tile in &tiles {
+        let far = stage.city.tile_to_world(*tile).distance_to(mark);
+        assert!(
+            far >= radius && far < radius + 64.0,
+            "{tile:?} is on the circle"
+        );
+    }
+    assert_eq!(offer.expect("the new one").at, at);
+}
+
+#[test]
+fn the_mast_she_stands_at_is_the_one_she_silences_for_good() {
+    let (mut stage, mut bench, mut task, offer) = placed(12, 30, true);
+    let mut offer = offer.expect("a mast");
+    let other = if offer.at == stage.city.tile_to_world(sidewalk(12)) {
+        30
+    } else {
+        12
+    };
+    let foot = stage.city.tile_to_world(sidewalk(other));
+    stage.her.place = stage.city.tile_to_world(sidewalk(other + 1));
+    let id = stage.plans.ids()[usize::from(other == 30)];
+    let row = stage.rows.mast().expect("a row");
+    let speaks = stage.events.stand(EventNow::standing(&row, foot));
+    stage.events.of_plans.push((id, speaks));
+    bench.lend(&mut stage, |lent| task.step(0.01, &mut offer, lent));
+    assert_eq!(offer.at, foot);
+    bench.lend(&mut stage, |lent| task.done(&offer, lent));
+    let silent: Vec<bool> = stage
+        .plans
+        .ids()
+        .iter()
+        .map(|&id| PlanToday::is_silenced(stage.plans.today(id)))
+        .collect();
+    assert_eq!(silent, [other == 12, other == 30]);
+    assert_eq!(
+        stage.run.attempt_spend().scar_position(SILENCED_MAST),
+        Some(foot)
+    );
+    assert!(matches!(stage.events.told[..], [(_, EventWord::Silence)]));
+}

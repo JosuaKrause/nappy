@@ -57,6 +57,11 @@ pub(super) struct Circle {
 }
 
 impl Circle {
+    /// Whether her paths reach this tile, inside it or on its edge.
+    pub(super) fn has(&self, tile: &Cell) -> bool {
+        self.inside.has(tile) || self.edge.has(tile)
+    }
+
     /// The one round where she stands, over ground nothing shuts today. Empty where she stands on no ground.
     pub(super) fn round_her(around: &AroundHer<'_>) -> Self {
         let mut circle = Self {
@@ -80,11 +85,7 @@ impl Circle {
             head += 1;
             for step in STEPS {
                 let next = tile + step;
-                if circle.inside.has(&next)
-                    || circle.edge.has(&next)
-                    || !city.map.is_walkable(next)
-                    || around.reach.is_shut(next)
-                {
+                if circle.has(&next) || !city.map.is_walkable(next) || around.reach.is_shut(next) {
                     continue;
                 }
                 if city.tile_to_world(next).distance_to(center) >= radius {

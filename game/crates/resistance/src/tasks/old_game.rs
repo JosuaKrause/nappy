@@ -182,7 +182,7 @@ pub(super) fn begun(map: &CityMap, dawn: &Json, day: i64, label: &str) -> (Stage
         "{label}: the mark"
     );
     assert_eq!(
-        tasks.arrow_points_at().map(bits_of),
+        tasks.arrow_points_at(&stage.events).map(bits_of),
         maybe(of(dawn, "arrow")),
         "{label}: the arrow"
     );
