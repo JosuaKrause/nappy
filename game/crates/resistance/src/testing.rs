@@ -269,7 +269,8 @@ impl ports::WhereToStart for Siting {
             return starts.contains(&sight.world.world_to_tile(at));
         }
         self.asked.borrow_mut().push((rules.to_vec(), *ask, at));
-        let refuses = |(rule, place): &(ports::StartRule, Vec2)| *place == at && rules.contains(rule);
+        let refuses =
+            |(rule, place): &(ports::StartRule, Vec2)| *place == at && rules.contains(rule);
         if self.refused.iter().any(refuses) {
             return false;
         }

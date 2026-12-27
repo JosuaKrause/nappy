@@ -1,9 +1,9 @@
 //! The day's step while she walks: the mark she notices or that moves, the touch of a place, and what it does.
 
 use super::*;
-use facts::CityNow;
 use crate::testing::{Stage, across_start, lattice, town, town_with, up_start};
 use base::{CellRect, Rect, TileType};
+use facts::CityNow;
 use facts::WorldMap;
 use ports::{EventWord, FakeConfirms, FakePark, FakeSweep, SeenGround, SendAsk, Sent};
 
@@ -481,7 +481,11 @@ fn a_task_done_counts_once_and_is_not_touched_again() {
     walk(&mut stage, &mut tasks, 0.5, true);
     assert_eq!(stage.run.resistance().progress(), 1);
     assert!(stage.told.is_empty() && stage.said().is_empty());
-    assert_eq!(tasks.on_offer().map(|offer| offer.step.index), Some(2), "done, and known");
+    assert_eq!(
+        tasks.on_offer().map(|offer| offer.step.index),
+        Some(2),
+        "done, and known"
+    );
 }
 
 /// What the log says of a robber once the task of `day` is done, under the boom or not.
@@ -671,9 +675,9 @@ fn a_mark_at_dawn_has_its_guard_clear_of_her_door_and_a_moved_one_out_of_her_vie
         siting.refused = vec![(rule, stood)];
         stage.siting = Some(siting);
         let tasks = begun(&mut stage, 6, &[]);
-        let now = tasks.guard_of_the_mark().map(|id| {
-            stage.events.live.get(id).expect("he stands").place
-        });
+        let now = tasks
+            .guard_of_the_mark()
+            .map(|id| stage.events.live.get(id).expect("he stands").place);
         assert_ne!(now, Some(stood), "{rule:?}");
     }
     let door = stage.city.map.doorstep_world_position();
@@ -709,13 +713,17 @@ fn the_man_with_the_note_is_the_task_and_shouts_on_before_he_leaves_as_the_van_d
         put(&mut stage, offer.at);
         stage.told.clear();
         touch(&mut stage, &mut tasks);
-        assert!(stage.told.contains(&Told::ResistanceProgress(1)), "day {day}");
+        assert!(
+            stage.told.contains(&Told::ResistanceProgress(1)),
+            "day {day}"
+        );
         for _ in 0..6 {
             walk(&mut stage, &mut tasks, 0.5, true);
         }
-        let left = stage.events.told.iter().any(|(id, word)| {
-            *id == rider && matches!(word, EventWord::LeaveForACompletedTask)
-        });
+        let left =
+            stage.events.told.iter().any(|(id, word)| {
+                *id == rider && matches!(word, EventWord::LeaveForACompletedTask)
+            });
         assert_eq!(left, lingers, "day {day}");
     }
 }
@@ -751,7 +759,12 @@ fn whoever_is_sent_after_her_comes_by_his_badge_and_is_owed_until_there_is_a_sta
     // Far enough on that he is looked for again.
     stage.her.place += Vec2::new(0.0, 2000.0);
     warnings_run(&mut stage, &mut tasks, 1.0);
-    let badge = stage.warnings.badges().first().expect("his badge").seconds_left;
+    let badge = stage
+        .warnings
+        .badges()
+        .first()
+        .expect("his badge")
+        .seconds_left;
     let before = stage.events.spawned.len();
     warnings_run(&mut stage, &mut tasks, badge + 0.5);
     assert_eq!(stage.events.spawned.len(), before + 1);

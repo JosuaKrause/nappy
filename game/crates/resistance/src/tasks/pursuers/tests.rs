@@ -138,7 +138,13 @@ fn the_start_his_badge_pointed_at_is_asked_again_by_each_of_four_rules() {
         siting.by_the_view = true;
     });
     let (mut pursuers, mut bench) = sent(&mut stage, false);
-    stage.siting.as_ref().expect("set").asked.borrow_mut().clear();
+    stage
+        .siting
+        .as_ref()
+        .expect("set")
+        .asked
+        .borrow_mut()
+        .clear();
     let steps = (stage.warnings.badges()[0].seconds_left / 0.1) as u32;
     run(&mut stage, &mut pursuers, &mut bench, steps + 2);
     let siting = stage.siting.as_ref().expect("set");

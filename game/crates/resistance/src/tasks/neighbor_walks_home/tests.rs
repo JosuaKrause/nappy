@@ -46,7 +46,9 @@ fn home_the_neighbor_is_lost_and_taken_once_she_does_not_see_it() {
 fn warned_the_neighbor_runs() {
     let mut stage = Stage::on(town());
     let row = stage.rows.neighbor_heading_home();
-    let rider = stage.events.stand(EventNow::standing(&row, stage.her.place));
+    let rider = stage
+        .events
+        .stand(EventNow::standing(&row, stage.her.place));
     let step = resistance_steps::all()
         .into_iter()
         .find(|step| step.day == 10 && !step.is_pickup)

@@ -214,17 +214,29 @@ fn he_stands_only_on_open_ground_out_of_her_view_and_notice_with_a_line_to_the_b
         let mut refused = siting.clone();
         refused.refused = vec![(rule, one)];
         stage.siting = Some(refused);
-        assert!(!every_place(&mut stage, roadblock).contains(&one), "{rule:?}");
+        assert!(
+            !every_place(&mut stage, roadblock).contains(&one),
+            "{rule:?}"
+        );
     }
     stage.siting = Some(siting);
     stage.view = picture(one, Vec2::new(8.0, 8.0));
-    assert!(!every_place(&mut stage, roadblock).contains(&one), "in view");
+    assert!(
+        !every_place(&mut stage, roadblock).contains(&one),
+        "in view"
+    );
     stage.view = picture(Vec2::ZERO, Vec2::ZERO);
     stage.ways.hidden = vec![one];
-    assert!(!every_place(&mut stage, roadblock).contains(&one), "no line");
+    assert!(
+        !every_place(&mut stage, roadblock).contains(&one),
+        "no line"
+    );
     stage.ways.hidden.clear();
     let notice = stage.rows.task_guard().notice_within();
     stage.her.place = one + Vec2::new(notice - 1.0, 0.0);
     let near = every_place(&mut stage, roadblock);
-    assert!(near.iter().all(|place| place.distance_to(stage.her.place) > notice));
+    assert!(
+        near.iter()
+            .all(|place| place.distance_to(stage.her.place) > notice)
+    );
 }

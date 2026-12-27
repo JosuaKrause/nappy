@@ -88,7 +88,14 @@ fn a_tile_with_something_on_it_is_left_however_its_way_was_confirmed_before() {
         let mut confirms = FakeConfirms(true);
         assert!(ways.lead_to(TILES[0], &mut |_| true, around, &mut confirms));
         let wanted = Wanted::at_dawn(StartRule::LegalGround);
-        pick_reachable(&TILES[..1], wanted, &mut chance, &mut ways, around, &mut confirms)
+        pick_reachable(
+            &TILES[..1],
+            wanted,
+            &mut chance,
+            &mut ways,
+            around,
+            &mut confirms,
+        )
     });
     assert_eq!(chosen, None);
 }

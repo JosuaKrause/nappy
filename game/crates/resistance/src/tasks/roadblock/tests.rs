@@ -171,13 +171,18 @@ fn the_guard_is_set_as_the_task_is_told_of_goes_where_the_arrow_points_and_comes
         .expect("a roadblock");
     bench.lend(&mut stage, |lent| task.is_told_of(&offer, lent));
     let (him, _) = stage.events.spawned.last().expect("its guard").clone();
-    stage.events.live.get_mut(him).expect("he stands").is.waiting = true;
+    stage
+        .events
+        .live
+        .get_mut(him)
+        .expect("he stands")
+        .is
+        .waiting = true;
     // Her beside the other, far from the first: the arrow and he go to it.
     let other = stage.plans.ids()[1];
     let there = stage.plans.plan(other).placed_at();
-    let other_event = stage.lend(|around, _| {
-        kept::the_days_own("roadblock", there, around).expect("the day's own")
-    });
+    let other_event = stage
+        .lend(|around, _| kept::the_days_own("roadblock", there, around).expect("the day's own"));
     task.arrow = Arrow::at(Target::Event(other_event));
     stage.events.told.clear();
     let his = stage.events.live.get(him).expect("he stands").place;

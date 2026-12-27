@@ -66,7 +66,9 @@ fn a_stand_in_is_on_open_ground_she_reaches_out_of_her_view_and_in_no_other_plan
     let candidates = [close, farther];
     let chosen = |stage: &mut Stage| {
         let mut bench = Bench::where_a_way(true);
-        bench.lend(stage, |lent| nearest_to_the_mark(&candidates, &row, mark, lent))
+        bench.lend(stage, |lent| {
+            nearest_to_the_mark(&candidates, &row, mark, lent)
+        })
     };
     let mut siting = Siting::that_allows(StartRule::LegalGround);
     siting.by_the_view = true;

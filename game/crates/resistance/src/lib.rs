@@ -5,8 +5,8 @@
 //! each leaving something the run keeps. [`NeighborStarts`] says where the neighbor of day 10's task may be drawn.
 //!
 //! **The tasks** ([`ResistanceTasks`]) are the day's one step: which it is, where it stands and who guards it, the mark
-//! while she walks and the touch that completes a place. A task with rules of its own hangs in as a [`Task`]; those are
-//! not here yet, and day 12's will ask [`ResistanceHappenings::take_the_park`], day 10's [`NeighborStarts`].
+//! while she walks and the touch that completes a place. A task with rules of its own hangs in as a module of its own;
+//! day 12's asks [`ResistanceHappenings::take_the_park`], day 10's [`NeighborStarts`].
 
 mod happenings;
 mod neighbor_starts;
