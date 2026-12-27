@@ -99,3 +99,6 @@ fn disc(middle: Vec2, radius: f64) -> Vec<Vec2> {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests;

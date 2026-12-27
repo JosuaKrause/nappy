@@ -12,6 +12,9 @@ mod rank;
 mod spread;
 mod vents_and_rats;
 
+#[cfg(test)]
+pub(crate) mod testing;
+
 pub use dogs::{ChargingDogLook, DogWalkerLook, LooseDogLook};
 pub use figure::{FigureLook, PartLayer};
 pub use flock::FlockLook;
