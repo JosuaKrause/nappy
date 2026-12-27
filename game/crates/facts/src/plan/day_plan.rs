@@ -15,7 +15,8 @@ pub struct DayPlan {
     plans: Vec<EventPlan>,
     /// The booms of the day's checkpoints.
     gates: Gates,
-    /// Where the doors of the escape's city stand; empty on a day.
+    /// Where the doors stand that she is let through, for what is sited after dawn: on a day the bodies of the region's
+    /// doors, in the order of their plans; in the escape's city the doors she may run to.
     doors: Vec<Vec2>,
     /// False for the escape's city, which is no day.
     belongs_to_a_day: bool,
@@ -25,17 +26,18 @@ pub struct DayPlan {
 }
 
 impl DayPlan {
-    /// A plan of these rows over the calm areas `calm`.
+    /// A day's plan of these rows over the calm areas `calm`, the region's doors standing at `doors`.
     pub fn new(
         plans: Vec<EventPlan>,
         gates: Gates,
+        doors: Vec<Vec2>,
         calm: CalmAreas,
         spoiled: Vec<CellRect>,
     ) -> Self {
         Self {
             plans,
             gates,
-            doors: Vec::new(),
+            doors,
             belongs_to_a_day: true,
             calm,
             spoiled,
@@ -123,3 +125,6 @@ impl Gates {
         &self.gates
     }
 }
+
+#[cfg(test)]
+mod tests;

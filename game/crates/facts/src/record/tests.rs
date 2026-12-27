@@ -200,7 +200,13 @@ fn bits_are_sixteen_small_digits_and_bytes_are_hex_pairs() {
     for wrong in ["3ff", "3FF0000000000000", "3ff00000000000000"] {
         assert!(bits(wrong).is_some(), "{wrong}");
     }
-    assert!(stops(Written::Bytes, r#""zz""#).is_some());
+    assert!(stops(Written::Bytes, r#""0a9f""#).is_none());
+    for wrong in ["zz", "0A9F", "0a9"] {
+        assert!(
+            stops(Written::Bytes, &format!(r#""{wrong}""#)).is_some(),
+            "{wrong}"
+        );
+    }
     assert!(from_bits(&Json::Text("3ff".into())).is_none());
     assert!(from_bits(&Json::Text("3ff00000000000000".into())).is_none());
 }
