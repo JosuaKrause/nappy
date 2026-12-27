@@ -1,17 +1,23 @@
 extends Node
 ## **Plays one walk of the old game and writes down what its hints were lent and what they said**, step by step.
 ## It boots the game from `main.tscn` under this node, with the same dev flags, read by `main` itself. `ask.sh` runs it
-## and sets `HINTS_OUT`, the file, and `HINTS_LAST`, after how many steps of the hints the walk ends.
+## and sets `HINTS_OUT`, the file, `HINTS_LAST`, after how many steps of the hints the walk ends, and for some
+## walks `HINTS_VIA`, the tiles she is steered to.
 ##
-## It only reads, but for the machine's clocks, which stand still.
+## It only reads, but for the machine's clocks, which stand still, and her keys on a walk that is steered.
 
 const Rec := preload("res://game/recordings/hints/rec.gd")
 const Notes := preload("res://game/recordings/steps/heard/notes.gd")
 const Watch := preload("res://game/recordings/hints/heard_watch.gd")
 const Event := preload("res://game/recordings/hints/heard_event.gd")
+## How near a waypoint's middle counts as there, in px.
+const ARRIVES_WITHIN := 8.0
 
 var _main: Node
 var _over := false
+## The tiles she is steered to in turn, for a walk whose way no `--walk` word spells: `HINTS_VIA` as
+## "x,y x,y". The keys are pressed as a player presses them, once the game has let go of her hand.
+var _via: Array[Vector2i] = []
 
 
 ## A run log that writes nothing on disk.
@@ -22,6 +28,8 @@ class SilentLog extends "res://tests/recording_log.gd":
 
 
 func _ready() -> void:
+	for tile: String in OS.get_environment("HINTS_VIA").split(" ", false):
+		_via.append(Vector2i(tile.get_slice(",", 0).to_int(), tile.get_slice(",", 1).to_int()))
 	name = "Record"
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_physics_priority = 2147483647
@@ -56,9 +64,26 @@ func _physics_process(_delta: float) -> void:
 	var lock: Object = _main.get("_rig_lock") as Object
 	if lock != null:
 		lock.set("_quit_deadline_msec", 0)
+	_steer()
 	if not _over and Rec.steps >= OS.get_environment("HINTS_LAST").to_int():
 		_finish()
 		get_tree().quit()
+
+
+## Presses toward the next tile of `_via`, and lets go at the last one.
+func _steer() -> void:
+	if _via.is_empty() or not is_instance_valid(Rec.watch) or Rec.map == null:
+		return
+	var her := Rec.watch.get("_player") as Stroller
+	if her == null or her.is_led():
+		return
+	var to := Rec.map.tile_to_world(_via[0]) - her.global_position
+	if to.length() < ARRIVES_WITHIN:
+		_via.pop_front()
+		to = Vector2.ZERO
+	var press := to.normalized()
+	TouchControls.set_axis(&"move_left", &"move_right", press.x)
+	TouchControls.set_axis(&"move_up", &"move_down", press.y)
 
 
 func _exit_tree() -> void:

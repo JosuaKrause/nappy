@@ -34,14 +34,12 @@ func _physics_process(delta: float) -> void:
 		return
 	var sleeps := false
 	var mark := Vector2.INF
-	var map: CityMap = null
 	for watcher in _watchers:
 		if watcher is HeadHomeWatcher:
 			sleeps = (watcher.get("_sleeps") as Callable).call()
-			map = watcher.get("_map") as CityMap
 		elif watcher is ChalkMarkWatcher:
 			mark = (watcher.get("_where") as Callable).call()
-	Rec.before(_player, delta, sleeps, mark, map)
+	Rec.before(_player, delta, sleeps, mark)
 	Rec.listening = true
 	super(delta)
 	Rec.listening = false

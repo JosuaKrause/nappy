@@ -415,3 +415,6 @@ pub(crate) fn her_place(street: &FarSidewalk, city: CityNow<'_>, frame: &HintFra
     }
     HerPlace::OnHerSide
 }
+
+#[cfg(test)]
+mod tests;

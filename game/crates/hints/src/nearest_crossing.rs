@@ -39,3 +39,6 @@ impl NearestCrossing {
         self.last = None;
     }
 }
+
+#[cfg(test)]
+mod tests;

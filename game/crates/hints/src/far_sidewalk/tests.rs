@@ -1,0 +1,138 @@
+use super::*;
+use crate::testing::{Ground, frame};
+
+fn street(ground: &Ground) -> FarSidewalk {
+    FarSidewalk::new(ground.now(), ground.walk(0, 6), Vec2::RIGHT)
+}
+
+#[test]
+fn from_the_upper_sidewalk_the_far_side_lies_down_and_from_the_lower_up() {
+    let ground = Ground::new();
+    let upper = street(&ground);
+    assert!(upper.is_on_a_sidewalk() && upper.has_a_far_side());
+    assert_eq!(upper.way_across(), Cell::DOWN);
+    let lower = FarSidewalk::new(ground.now(), ground.walk(1, 6), Vec2::RIGHT);
+    assert_eq!(lower.way_across(), Cell::UP);
+}
+
+#[test]
+fn off_a_sidewalk_there_is_no_street_to_cross() {
+    let ground = Ground::new();
+    let off = FarSidewalk::new(
+        ground.now(),
+        ground.at(ground.lattice.block_rect(Cell::new(4, 4)).position),
+        Vec2::RIGHT,
+    );
+    assert!(!off.is_on_a_sidewalk() && !off.has_a_far_side());
+    assert_eq!(off.way_across(), Cell::ZERO);
+    assert_eq!(off.room_beside(Rect::new(0.0, 0.0, 1.0, 1.0)), 0.0);
+}
+
+#[test]
+fn a_body_as_wide_as_the_sidewalk_leaves_no_room_and_a_small_one_leaves_it() {
+    let ground = Ground::new();
+    let street = street(&ground);
+    let middle = ground.walk(0, 6);
+    let body = |high: f64, down: f64| {
+        Rect::at(
+            middle + Vec2::new(-8.0, down - high * 0.5),
+            Vec2::new(16.0, high),
+        )
+    };
+    let lanes = street.her_stretch(64.0).size.y();
+    assert!(street.room_beside(body(lanes, 0.0)) < ROOM);
+    assert!(
+        street.room_beside(body(4.0, -lanes * 0.45)) > ROOM,
+        "at the edge it leaves the rest"
+    );
+}
+
+#[test]
+fn a_far_side_is_a_way_only_with_a_crosswalk_open_tiles_and_nothing_loud() {
+    let mut ground = Ground::new();
+    let street = street(&ground);
+    let asks = |ground: &mut Ground| {
+        ground.look_from(ground.walk(0, 6));
+        let mut crossings = NearestCrossing::default();
+        street.is_a_way_across(&ground.around(), &mut crossings, 0.0, 128.0)
+    };
+    assert!(asks(&mut ground));
+    let shut = [ground.tile(1, 7, 0)];
+    ground.close(&shut);
+    assert!(!asks(&mut ground), "a closed tile on the far sidewalk");
+    let mut ground = Ground::without_crossings();
+    assert!(!asks(&mut ground), "no crosswalk near");
+    for (noise, way) in [(20.0, false), (1.0, true)] {
+        let mut ground = Ground::new();
+        let row = ground.row(|row| !row.thought().raises());
+        let loud = ground.stand(&row, ground.walk(1, 8), 0.0);
+        ground.noisy(loud, noise, 200.0);
+        assert_eq!(asks(&mut ground), way, "noise {noise}");
+    }
+}
+
+#[test]
+fn a_far_side_with_a_body_that_shuts_it_or_a_door_or_a_boom_is_no_way() {
+    for (size, way) in [(64.0, false), (6.0, true)] {
+        let mut ground = Ground::new();
+        let street = street(&ground);
+        let row = ground.row(|row| !row.detains_again() && !row.is_a_boom());
+        ground.stand(&row, ground.walk(1, 8), size);
+        let mut crossings = NearestCrossing::default();
+        assert_eq!(
+            street.is_a_way_across(&ground.around(), &mut crossings, 0.0, 320.0),
+            way,
+            "a body {size} wide"
+        );
+    }
+    let kinds: [fn(&rows::EventDef) -> bool; 2] =
+        [|row| row.detains_again(), |row| row.is_a_boom()];
+    for kind in kinds {
+        let mut ground = Ground::new();
+        let street = street(&ground);
+        let row = ground.row(kind);
+        ground.stand(&row, ground.walk(1, 8), 6.0);
+        let mut crossings = NearestCrossing::default();
+        assert!(!street.is_a_way_across(&ground.around(), &mut crossings, 0.0, 320.0));
+    }
+}
+
+#[test]
+fn what_a_walk_past_nets_counts_only_noise_above_the_walking_decay() {
+    let mut ground = Ground::new();
+    let street = street(&ground);
+    let row = ground.row(|row| row.heard_within() > 64.0);
+    let id = ground.stand(&row, ground.walk(1, 6), 0.0);
+    ground.noisy(id, tuning::EXCITEMENT_DECAY_WALKING + 3.0, 100.0);
+    let lane = Some(ground.walk(1, 6));
+    let net =
+        |ground: &Ground, lane| street.pass_net_beside(&ground.around(), id, lane, -400.0, 400.0);
+    assert!(net(&ground, lane) > 0.0);
+    assert_eq!(net(&ground, None), 0.0);
+    let mut quiet = Ground::new();
+    let same = quiet.stand(&row, quiet.walk(1, 6), 0.0);
+    quiet.noisy(same, tuning::EXCITEMENT_DECAY_WALKING - 3.0, 100.0);
+    assert!(net(&quiet, lane) < 0.0, "a calm pass lowers her meter");
+}
+
+#[test]
+fn where_she_stands_is_her_side_crossing_it_or_across_it() {
+    let ground = Ground::new();
+    let street = street(&ground);
+    let place = |at: Vec2, heading: Vec2| her_place(&street, ground.now(), &frame(1, at, heading));
+    let road = (ground.walk(0, 6) + ground.walk(1, 6)) * 0.5;
+    assert_eq!(place(ground.walk(0, 6), Vec2::DOWN), HerPlace::OnHerSide);
+    assert_eq!(place(road, Vec2::DOWN), HerPlace::CrossingIt);
+    assert_eq!(
+        place(road, Vec2::RIGHT),
+        HerPlace::OnHerSide,
+        "along the road is no crossing"
+    );
+    assert_eq!(place(ground.walk(1, 6), Vec2::UP), HerPlace::AcrossIt);
+    assert!(
+        street.is_headed_across(Vec2::new(0.6, 0.8))
+            && !street.is_headed_across(Vec2::new(0.8, 0.6))
+    );
+    assert!(street.is_headed_from_the_far_side(Vec2::UP));
+    assert!(!street.is_headed_from_the_far_side(Vec2::DOWN));
+}

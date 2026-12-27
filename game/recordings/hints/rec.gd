@@ -13,6 +13,8 @@ static var steps := 0
 static var listening := false
 static var manager: EventManager = null
 static var watch: HintWatch = null
+## The city of the walk that stands.
+static var map: CityMap = null
 static var ids := {}
 static var sizes := {}
 static var _blocked := ""
@@ -68,20 +70,21 @@ static func cells(tiles: Array) -> String:
 
 
 ## The city, the ground of the day, the lesson walk and what the run's ledger holds, as a walk begins.
-static func begin(map: CityMap, route: TutorialRoute, state: RunState) -> void:
+static func begin(city: CityMap, route: TutorialRoute, state: RunState) -> void:
+	map = city
 	var file := DawnFile.new()
 	var day := state.header().day()
 	var seed_value := state.header().run_seed()
 	say("walk", [seed_value, day])
 	FileAccess.open(folder.path_join("city-%d.json" % seed_value), FileAccess.WRITE).store_string(
-			file.written(map, map.city_seed()))
-	say("today", [file.file("today", seed_value, day, file.today(map))])
+			file.written(city, city.city_seed()))
+	say("today", [file.file("today", seed_value, day, file.today(city))])
 	if route != null:
 		say("lesson", [file.file("lesson-walk", seed_value, day, file.lesson_walk(route))])
 	_blocked = ""
 
 
-static func before(her: Stroller, delta: float, baby_sleeps: bool, mark: Vector2, map: CityMap) -> void:
+static func before(her: Stroller, delta: float, baby_sleeps: bool, mark: Vector2) -> void:
 	steps += 1
 	var view := manager.world.visible_view()
 	say("step", [steps, num(delta), place(her.global_position), place(her.facing_direction()),

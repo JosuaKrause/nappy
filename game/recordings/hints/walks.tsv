@@ -1,4 +1,4 @@
-# name	steps	dev flags
+# name	steps	dev flags	tiles she is steered to, "x,y x,y", for a walk no --walk word spells
 doorstep	300	--seed 4242 --day 1 --screenshot unused.png --after 200 --walk 10p4s
 off-route	600	--seed 4242 --day 1 --screenshot unused.png --after 200 --walk 1p3s4e2w3n2s3w
 accident	300	--seed 4242 --day 2 --spawn closure:0 --screenshot unused.png --after 200 --walk 2s2n2e2w
@@ -9,3 +9,4 @@ door	450	--seed 4242 --day 9 --screenshot unused.png --after 200 --walk 1s2p2E2W
 long	2700	--seed 4242 --day 8 --route mark,task,calm,home --invincible
 day5	1800	--seed 11 --day 5 --route mark,task,calm,home --invincible
 day14	1800	--seed 1 --day 14 --route mark,task,calm,home --invincible
+turn	600	--seed 2 --day 1 --screenshot unused.png --after 200 --invincible	97,113 74,113 74,108 69,108

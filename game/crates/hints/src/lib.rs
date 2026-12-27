@@ -14,6 +14,8 @@ mod pictures;
 mod seen;
 mod shut_streets;
 mod sign;
+#[cfg(test)]
+mod testing;
 mod watch;
 mod watcher;
 mod watchers;

@@ -44,11 +44,12 @@ asked="$(mktemp -d "${TMPDIR:-/tmp}/ask-hints.XXXXXX")"
 trap 'rm -rf "$asked"' EXIT
 mkdir "$asked/first" "$asked/second"
 
-# One play of a walk: the file, then the steps, then the dev flags.
+# One play of a walk: the file, then the steps, then the tiles she is steered to (empty for a walk the dev flags
+# walk), then the dev flags.
 play() {
-    local file="$1" steps="$2" code=0
-    shift 2
-    HINTS_OUT="$file" HINTS_LAST="$steps" timeout 900 "${GODOT:-godot}" --headless --path "$root" --fixed-fps 30 \
+    local file="$1" steps="$2" via="$3" code=0
+    shift 3
+    HINTS_OUT="$file" HINTS_LAST="$steps" HINTS_VIA="$via" timeout 900 "${GODOT:-godot}" --headless --path "$root" --fixed-fps 30 \
         --log-file "$file.godot.log" res://game/recordings/hints/record.tscn -- --no-save --no-telemetry "$@" \
         >"$file.log" 2>&1 || code=$?
     if [[ $code -ne 0 || ! -s "$file" ]] || grep -qE 'SCRIPT ERROR|Parse Error' "$file.log"; then
@@ -58,13 +59,13 @@ play() {
     fi
 }
 
-while IFS=$'\t' read -r name steps how; do
+while IFS=$'\t' read -r name steps how via; do
     [[ "$name" == "#"* || -z "$name" ]] && continue
     [[ -z "$only" || " $only " == *" $name "* ]] || continue
     read -ra flags <<<"$how"
     echo "== $name"
-    play "$asked/first/$name.walk" "$steps" "${flags[@]}" </dev/null
-    play "$asked/second/$name.walk" "$steps" "${flags[@]}" </dev/null
+    play "$asked/first/$name.walk" "$steps" "$via" "${flags[@]}" </dev/null
+    play "$asked/second/$name.walk" "$steps" "$via" "${flags[@]}" </dev/null
     if ! cmp "$asked/first/$name.walk" "$asked/second/$name.walk"; then
         echo "ask.sh: the old game walked $name otherwise the second time; nothing was written down" >&2
         exit 1
