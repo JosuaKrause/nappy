@@ -731,3 +731,34 @@ fn let_the_officers_out(around: &mut AroundHer<'_>) {
         around.trace.note("ahead", format!("{} stops", row.id()));
     }
 }
+
+// ---- what the core of a live event needed beside the reviews' calls ------------------------------------------------
+
+/// `EventInstance._sees_along()`, the doors of `VehicleDoor`, a hut's open door and the ground those behind a thing
+/// have covered.
+fn what_the_core_of_an_event_asks(
+    row: &EventDef,
+    seen: &EventSeen,
+) -> (Mover, f64, bool, u32, f64, bool, f64) {
+    let along = sees_along(row);
+    let heading = Vec2::new(1.0, 0.0);
+    let (stands, proud, faces, pictures, slides) = VehicleDoor::of(row.look().picture(), heading)
+        .map_or((Vec2::ZERO, 0.0, false, 0, 0.0), |door| {
+            (
+                door.stands_at(9.0, 0, 2),
+                door.stands_proud(),
+                door.is_in_view(heading, Vec2::new(0.0, 1.0)),
+                door.pictures(),
+                door.through_after(),
+            )
+        });
+    (
+        along,
+        stands.x() + proud,
+        faces,
+        pictures,
+        slides,
+        seen.is_its_door_open,
+        seen.trail_covered,
+    )
+}

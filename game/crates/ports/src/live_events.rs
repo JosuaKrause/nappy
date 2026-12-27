@@ -429,6 +429,12 @@ pub enum EventWord {
     /// One of its men is out, as this event. The manager tells that one in turn whose man he is
     /// ([`EventWord::GotOutOf`]).
     LetOut(EventId),
+    /// This event is a man who got out of that vehicle, the one he walks back to (`EventInstance.walk_back_to()`).
+    /// **The core does not turn him as it hears this.** The old call turned him, in the same breath, away from the
+    /// vehicle's place (unless he stands on it), and then to the one he is after where there is one
+    /// (`EventPursuit.face_the_one_he_is_after()`). Both are for the ability that answers [`Begin::ComingOutOf`] to do
+    /// (the part `an-event`, its chasing module), which knows him for a man on foot. **Neither this word nor that one
+    /// brings the vehicle's place**, only its number, so the first turn needs the place handed to it.
     GotOutOf(EventId),
     LetsOutAs(Rc<EventDef>),
     /// It notices her here, with this notice in place of its own, and stands for it or not.
