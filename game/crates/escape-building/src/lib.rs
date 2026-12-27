@@ -31,6 +31,9 @@ mod night;
 mod rooms;
 mod walks;
 
+#[cfg(test)]
+mod old_game;
+
 pub use building::Building;
 pub use city_walk::{Chain, EscapeRoute};
 pub use doors::Doors;
