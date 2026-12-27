@@ -22,10 +22,6 @@ impl DoorstepHold {
         }
     }
 
-    pub fn is_held(&self) -> bool {
-        self.is_held
-    }
-
     /// Where she stands: the first time that finds her off the ground gives it back, for good.
     pub fn watch_her(&mut self, map: &CityMap, today: &mut Today, at: Vec2) {
         if self.is_held && !self.tiles.contains(&map.grid().tile_at(at)) {

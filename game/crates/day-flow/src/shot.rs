@@ -30,7 +30,6 @@ const PICTURE_ROOM: f64 = 60.0;
 enum Stage {
     Travel,
     DoorOpen,
-    Over,
 }
 
 /// The shot's line, the distance along it at each of its points, and how long the view stands before it moves.
@@ -137,10 +136,6 @@ impl OpeningShot {
         }
     }
 
-    pub fn is_running(&self) -> bool {
-        self.stage != Stage::Over
-    }
-
     /// The middle of the shot's view, which the crowd's box goes with.
     pub fn looks_at(&self) -> Vec2 {
         self.looks_at
@@ -151,14 +146,13 @@ impl OpeningShot {
         self.path.at(self.elapsed + lead)
     }
 
-    /// The ground to keep cars off as it stands, `None` once the shot is over and where no picture was told.
+    /// The ground to keep cars off as it stands, `None` where no picture was told.
     /// `door_takes` is what her door's sequence will take, read on the way back; `door_has_left` the rest of it,
     /// read with the view on her door.
     pub fn held_ground(&self, door_takes: f64, door_has_left: f64) -> Option<HeldGround> {
         let to_go = match self.stage {
             Stage::Travel => maxf(self.path.arrives_at() - self.elapsed, 0.0) + door_takes,
             Stage::DoorOpen => door_has_left,
-            Stage::Over => return None,
         };
         self.picture
             .has_area()
@@ -191,11 +185,6 @@ impl OpeningShot {
         self.looks_at = self.path.at(self.elapsed);
         self.stage = Stage::DoorOpen;
         true
-    }
-
-    /// She stands where play begins: her camera has the view back.
-    pub fn hand_back(&mut self) {
-        self.stage = Stage::Over;
     }
 
     /// The shot's way as the crowd is told of it, for the cars it seats along it, its moments the seconds since the

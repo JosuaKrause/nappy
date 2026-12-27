@@ -20,7 +20,7 @@ fn the_ground_is_given_back_once_she_stands_off_it_and_not_before() {
     let tiles = map.doorstep_tiles();
     assert!(!tiles.is_empty());
     hold.watch_her(&map, &mut today, map.grid().middle_of(tiles[0]));
-    assert!(hold.is_held());
+    assert!(hold.is_held);
     hold.watch_her(&map, &mut today, Vec2::new(-500.0, -500.0));
-    assert!(!hold.is_held());
+    assert!(!hold.is_held);
 }

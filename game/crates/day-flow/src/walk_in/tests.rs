@@ -30,7 +30,7 @@ fn into_the_tunnel_she_walks_into_the_dark_and_arrives_once() {
     orders.clear();
     assert!(walk.step(&her(Vec2::new(100.0, end)), &mut orders));
     assert_eq!(orders, [HerOrder::GoIntoTheDark(1.0), HerOrder::Release]);
-    assert!(!walk.step(&her(threshold), &mut orders) && !walk.is_walking());
+    assert!(!walk.step(&her(threshold), &mut orders), "once");
 }
 
 #[test]

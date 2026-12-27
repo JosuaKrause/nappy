@@ -53,10 +53,6 @@ impl EscapeWalkIn {
         walk
     }
 
-    pub fn is_walking(&self) -> bool {
-        self.is_walking
-    }
-
     /// One tick. Answers whether she is in, once.
     pub fn step(&mut self, her: &HerNow, orders: &mut Vec<HerOrder>) -> bool {
         if !self.is_walking {

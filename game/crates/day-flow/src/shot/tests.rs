@@ -81,9 +81,7 @@ fn a_press_cuts_to_her_door_once() {
     let mut shot = shot();
     assert!(shot.cut_to_her_door());
     assert_eq!(shot.looks_at(), at(900.0, 300.0));
-    assert!(!shot.cut_to_her_door() && !shot.step(1.0) && shot.is_running());
-    shot.hand_back();
-    assert!(!shot.is_running());
+    assert!(!shot.cut_to_her_door() && !shot.step(1.0));
 }
 
 #[test]
@@ -95,8 +93,8 @@ fn the_ground_held_shrinks_as_the_hand_over_nears() {
     assert_eq!(drive(&shot), Some(185.0 * to_go + 64.0));
     shot.cut_to_her_door();
     assert_eq!(drive(&shot), Some(185.0 * 0.5 + 64.0));
-    shot.hand_back();
-    assert_eq!(drive(&shot), None);
+    shot.picture = Rect::default();
+    assert_eq!(drive(&shot), None, "no picture, no patch");
 }
 
 #[test]
