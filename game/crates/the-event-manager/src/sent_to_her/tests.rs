@@ -3,13 +3,15 @@
 
 use super::Director;
 use super::testing::{Street, at};
-use base::{Cell, Vec2, tuning};
-use facts::{EventPlan, WorldMap as _};
+use base::{Cell, Rect, Vec2, tuning};
+use facts::{CityNow, EventPlan, Location, WorldMap as _};
 use ports::{
-    Comes, DaysPlans, EventNow, EventWord, LocationId, OwnsWarnings, SendAsk, SendsToHer, Sent,
-    Start, VehicleNow, WarnedBy,
+    Comes, DaysPlans, EventNow, EventWord, FakePlaces, GroundForRows, LocationId, OwnsWarnings,
+    PlaceJudge, SendAsk, SendsToHer, Sent, Sight, Start, StartAsk, StartRule, VehicleNow, WarnedBy,
+    WhereToStart,
 };
-use rows::DaySpec;
+use rows::{DaySpec, EventDef};
+use std::rc::Rc;
 
 const STEP: f64 = 1.0 / 60.0;
 
@@ -295,4 +297,159 @@ fn what_is_told_of_the_day_goes_out_as_it_ends() {
     director.watch_the_encounters(STEP, &mut street.around());
     let told: Vec<&str> = director.end_day().iter().map(ports::Told::signal).collect();
     assert_eq!(told, ["encounter_influenced"]);
+}
+
+// Where the men of a vehicle get out, by what each rule says of each door.
+
+/// Refuses a place by the one rule it is asked with.
+struct ShutBy(Vec<(StartRule, Vec2)>);
+
+impl WhereToStart for ShutBy {
+    fn allows(&self, _: Sight<'_>, rules: &[StartRule], _: &StartAsk, at: Vec2) -> bool {
+        !rules.iter().any(|rule| self.0.contains(&(*rule, at)))
+    }
+    fn is_open_where_legal(&self, _: Sight<'_>, _: &StartAsk, _: Cell) -> bool {
+        true
+    }
+    fn comes_to_her(&self, _: Sight<'_>, _: &StartAsk, _: Vec2, _: Vec2) -> bool {
+        true
+    }
+    fn start_out_of_sight(&self, _: Sight<'_>, _: &StartAsk, _: &[Vec2], _: bool) -> Option<Start> {
+        None
+    }
+    fn across_the_street(&self, _: Sight<'_>, _: &StartAsk) -> Vec2 {
+        Vec2::INF
+    }
+    fn just_out_of_sight(&self, _: Sight<'_>, _: Rect, _: Vec2, _: Vec2) -> Vec2 {
+        Vec2::INF
+    }
+}
+
+#[test]
+fn a_man_takes_the_first_open_door_with_a_clear_run_else_one_he_reaches_her_from_else_the_first() {
+    use StartRule::{ClearRun, OpenToIt, ReachesHer};
+    let doors: Vec<Vec2> = [10, 12, 14].map(|x| at(Cell::new(x, 2))).to_vec();
+    let [a, b, c] = [doors[0], doors[1], doors[2]];
+    let out_at = |shut: Vec<(StartRule, Vec2)>| {
+        let mut street = Street::new();
+        let car = street.row("police_patrol");
+        let mut event = EventNow::standing(&car, c);
+        event.vehicle = Some(VehicleNow {
+            has_parked: false,
+            officers_owed: 1,
+            lets_out: None,
+            officers: Vec::new(),
+            doors: vec![doors.clone()],
+        });
+        street.events.stand(event);
+        let mut director = begun(&mut street, 9);
+        let shut = ShutBy(shut);
+        let mut around = street.around();
+        around.starts = &shut;
+        director.let_the_officers_out(&mut around);
+        street.events.spawned[0].1.at
+    };
+    // A shut door is no door, however clear the run from it is.
+    assert_eq!(out_at(vec![(OpenToIt, a)]), b);
+    assert_eq!(out_at(vec![(ClearRun, a), (ClearRun, b)]), c);
+    let no_run = [a, b, c].map(|door| (ClearRun, door)).to_vec();
+    let mut reaches_from_c = no_run.clone();
+    reaches_from_c.extend([(ReachesHer, a), (ReachesHer, b)]);
+    assert_eq!(out_at(reaches_from_c), c);
+    let mut none_reaches = no_run;
+    none_reaches.extend([(OpenToIt, a), (ReachesHer, b), (ReachesHer, c)]);
+    assert_eq!(out_at(none_reaches), b);
+    assert_eq!(out_at([a, b, c].map(|door| (OpenToIt, door)).to_vec()), c);
+}
+
+// The masts the resistance asks for.
+
+/// A judge that writes down where the plans stand that each place is judged among.
+struct Watched {
+    judge: FakePlaces,
+    among: Vec<Vec<Vec2>>,
+}
+
+impl PlaceJudge for Watched {
+    fn prepare(&mut self) {}
+    fn read_ahead(&mut self, _: &[&EventPlan]) {}
+    fn offer_on(
+        &mut self,
+        city: CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &Location,
+        tiles: &[Cell],
+        among: &[&EventPlan],
+    ) -> Option<EventPlan> {
+        self.among
+            .push(among.iter().map(|plan| plan.placed_at()).collect());
+        self.judge.offer_on(city, row, location, tiles, among)
+    }
+    fn offer(
+        &mut self,
+        city: CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &Location,
+        among: &[&EventPlan],
+    ) -> Option<EventPlan> {
+        self.judge.offer(city, row, location, among)
+    }
+    fn go_on_with_offer(
+        &mut self,
+        city: CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &Location,
+        among: &[&EventPlan],
+    ) -> Option<Option<EventPlan>> {
+        self.judge.go_on_with_offer(city, row, location, among)
+    }
+    fn ground(&self) -> Rc<dyn GroundForRows> {
+        self.judge.ground()
+    }
+    fn scale(&mut self, city: CityNow<'_>, row: &Rc<EventDef>, location: &Location) -> f64 {
+        self.judge.scale(city, row, location)
+    }
+}
+
+#[test]
+fn a_second_mast_is_judged_with_the_first_standing() {
+    let mut street = Street::new();
+    let mast = street.rows.mast().expect("a mast row");
+    street.a_place_for(&mast, 20, false);
+    street.a_place_for(&mast, 50, false);
+    let mut director = begun(&mut street, 9);
+    let mut watched = Watched {
+        judge: street.judge.clone(),
+        among: Vec::new(),
+    };
+    for x in [20, 50] {
+        let mut around = street.around();
+        around.judge = &mut watched;
+        let put = director.ask(SendAsk::AMast(vec![Cell::new(x, 2)]), &mut around);
+        assert!(matches!(put, Sent::Placed(_)), "{x}");
+    }
+    assert_eq!(watched.among, [vec![], vec![at(Cell::new(20, 2))]]);
+}
+
+#[test]
+fn a_pursuer_whose_badge_goes_up_again_is_told_once() {
+    let mut street = Street::new();
+    let mut director = begun(&mut street, 9);
+    street.ways.start = Some(start(20));
+    director.ask(SendAsk::APursuer, &mut street.around());
+    // His place is gone by the time the badge is over, and no other is found: it comes down.
+    street.ways.start = None;
+    street.ways.refused.push(start(20).at);
+    run_the_warnings(&mut street, &mut director, 8.0);
+    assert!(street.warnings.badges().is_empty() && street.events.spawned.is_empty());
+    street.ways.start = Some(start(30));
+    street.ways.refused.clear();
+    street.her.place = at(Cell::new(4, 2));
+    run_the_warnings(&mut street, &mut director, 0.1);
+    assert_eq!(street.warnings.badges().len(), 1, "up again");
+    let told = street
+        .told
+        .iter()
+        .filter(|it| it.signal() == "poster_pursuit_sent");
+    assert_eq!(told.count(), 1);
 }

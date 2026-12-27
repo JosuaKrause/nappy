@@ -15,6 +15,9 @@ use rows::EventDef;
 use rows::tutorial_lessons::Lesson;
 use std::rc::Rc;
 
+#[cfg(test)]
+mod tests;
+
 const LESSON: Lesson = Lesson::NoiseWithLessRoom;
 /// How soon a place is looked for again where there was none, in seconds.
 const LOOKS_AGAIN_AFTER: f64 = 0.2;
