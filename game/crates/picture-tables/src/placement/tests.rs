@@ -4,6 +4,7 @@ use super::*;
 use base::{Cell, CitySizes, Json, StreetLattice};
 use facts::map::city_draft::CityDraft;
 use ports::FakeCity;
+use rows::body_spec::Lie;
 use rows::{EventCatalogue, EventDef};
 
 /// A street running up the screen: a sidewalk, the road and a sidewalk, between houses.
@@ -123,45 +124,151 @@ fn a_guard_stands_at_each_post_and_sorts_at_his_own_feet() {
     }
 }
 
+/// Where the picture of `plan`'s vehicle lies about the middle of its ground when its canvas is 44 by 90 px and its sheet
+/// holds 30 by 80 of it from (2, 3), worked out from its way, the view that way is seen in, and `middle`.
+fn parked_box_by_hand(plan: &EventPlan, facing: Vec2, middle: f64) -> (String, Rect) {
+    // A plan's row carries the one vehicle that stands at its place.
+    let [vehicle] = plan.row().body().vehicles() else {
+        panic!("one vehicle a plan: {:?}", plan.row().body().vehicles());
+    };
+    let kit = VehicleKit::of(vehicle).expect("a vehicle of the kit");
+    let across = plan.row().body().lies() == Lie::Across;
+    let way = if across {
+        ["north", "south"]
+            .into_iter()
+            .find(|way| kit.headings().contains(way))
+            .expect("a wreck has an end")
+    } else if facing == Vec2::RIGHT {
+        "east"
+    } else if facing == Vec2::LEFT {
+        "west"
+    } else if facing == Vec2::DOWN {
+        "south"
+    } else {
+        "north"
+    };
+    let view = match way {
+        "south" => "front",
+        "north" => "back",
+        _ => "side",
+    };
+    let toward = if across { Vec2::DOWN } else { facing };
+    let line = VehicleFootprint::of(kit.name()).southern_reach(toward);
+    let margin = kit.canvas_margins().get(&view).copied().unwrap_or(0.0);
+    let corner = Vec2::new(middle, line + margin) - Vec2::new(22.0, 90.0);
+    let shown = Rect::at(corner + Vec2::new(2.0, 3.0), Vec2::new(30.0, 80.0));
+    (kit.body(way), shown)
+}
+
+fn one_picture(name: &str) -> Rc<PictureSizes> {
+    let size = rows::picture_sizes::PictureSize {
+        native: Cell::new(44, 90),
+        drawn: base::CellRect::new(2, 3, 30, 80),
+    };
+    let pictures = [(name.to_owned(), size)].into_iter().collect();
+    Rc::new(PictureSizes::new(pictures, Default::default()))
+}
+
 #[test]
-fn a_standing_vehicle_is_covered_by_what_its_sheet_holds_of_its_picture() {
+fn a_standing_vehicle_is_covered_by_what_its_sheet_holds_of_the_way_it_stands() {
     let map = a_street();
-    let plan = standing(&map, "delivery_van", 20);
-    let stance = BodyStance::of_plan(&map, &plan);
-    // Three vehicles may stand for the row; each is given a picture of its own width, the sheet holding it from
-    // (2, 3), and the box holds all of them.
-    let mut pictures = base::OrderedMap::new();
-    let mut expected: Option<Rect> = None;
-    for (at, vehicle) in plan.row().body().vehicles().iter().enumerate() {
-        let kit = VehicleKit::of(vehicle).expect("a vehicle of the kit");
-        let way = kit.standing_way(plan.row().body(), 2);
-        let wide = 40 + 10 * at as i32;
-        let size = rows::picture_sizes::PictureSize {
-            native: Cell::new(wide, 90),
-            drawn: base::CellRect::new(2, 3, 30 + at as i32, 80),
-        };
-        pictures.insert(kit.body(way), size);
-        let line = VehicleFootprint::of(kit.name()).southern_reach(Vec2::DOWN);
-        let margin = kit.canvas_margins().get(&"front").copied().unwrap_or(0.0);
-        let shown = Rect::new(
-            -f64::from(wide) * 0.5 + 2.0,
-            line + margin - 90.0 + 3.0,
-            f64::from(30 + at as i32),
-            80.0,
-        );
-        expected = Some(expected.map_or(shown, |so_far| so_far.merge(shown)));
+    // Every row with a vehicle to itself, so that each way's own room under its picture is asked for.
+    let mut asked = 0;
+    for def in catalogue().all() {
+        let id = def.id();
+        if def.moves() || def.body().vehicles().is_empty() {
+            continue;
+        }
+        asked += 1;
+        for facing in [Vec2::RIGHT, Vec2::DOWN, Vec2::LEFT, Vec2::UP] {
+            let mut plan = standing(&map, id, 20);
+            plan.face(facing);
+            let stance = BodyStance::of_plan(&map, &plan);
+            let (picture, shown) = parked_box_by_hand(&plan, facing, 0.0);
+            let found = PlacementPictures::new(one_picture(&picture))
+                .vehicle_of(&map, &plan)
+                .expect("a van has a picture");
+            let expected = Rect::at(stance.center() + shown.position, shown.size);
+            assert_eq!(found.bounds(), expected, "{id} {facing:?}");
+            assert_eq!(found.sorts_at(), stance.center().y());
+            assert_eq!(found.may_be_covered(), 0.0);
+        }
     }
-    let sizes = Rc::new(PictureSizes::new(pictures, Default::default()));
-    let found = PlacementPictures::new(sizes)
-        .vehicle_of(&map, &plan)
-        .expect("a van has a picture");
-    let expected = expected.expect("the row has vehicles");
-    assert_eq!(
-        found.bounds(),
-        Rect::at(stance.center() + expected.position, expected.size)
-    );
-    assert_eq!(found.sorts_at(), stance.center().y());
-    assert_eq!(found.may_be_covered(), 0.0);
+    assert!(asked >= 5);
+}
+
+#[test]
+fn a_van_backed_into_a_house_stands_with_its_nose_at_the_curb() {
+    let map = a_street();
+    for facing in [Vec2::LEFT, Vec2::RIGHT] {
+        let at = map.tile_to_world(Cell::new(6, 12));
+        let mut plan = EventPlan::new(&row("reversing_lorry"), at, &[]);
+        plan.face(facing);
+        let stance = BodyStance::of_plan(&map, &plan);
+        let house = stance.backs_in_over();
+        assert!(house.has_area(), "the van backs into the house east of it");
+        let half = VehicleFootprint::of(plan.row().body().vehicles()[0]).half_length(false);
+        let middle = if facing == Vec2::LEFT {
+            house.position.x() + half
+        } else {
+            house.end().x() - half
+        };
+        assert!(middle != 0.0);
+        let (picture, shown) = parked_box_by_hand(&plan, facing, middle);
+        let found = PlacementPictures::new(one_picture(&picture))
+            .vehicle_of(&map, &plan)
+            .expect("a van has a picture");
+        assert_eq!(found.bounds().position, stance.center() + shown.position);
+    }
+}
+
+#[test]
+fn whoever_is_the_event_or_stands_at_its_thing_covers_what_his_row_draws() {
+    let map = a_street();
+    let sizes = baked();
+    let pictures = PlacementPictures::new(Rc::clone(&sizes));
+    let somebody = [
+        Look::Busker,
+        Look::LeafBlower,
+        Look::PosterCrew,
+        Look::PosterCrewSquare,
+        Look::FoodCart,
+        Look::Robber,
+        Look::ChargingDog,
+        Look::Protest,
+        Look::Firefight,
+    ];
+    for look in somebody {
+        let mut met = 0;
+        for def in catalogue().all() {
+            if def.look().picture() != look || def.moves() {
+                continue;
+            }
+            let mut plan = EventPlan::new(def, map.tile_to_world(Cell::new(1, 20)), &[]);
+            plan.face(Vec2::DOWN);
+            let stance = BodyStance::of_plan(&map, &plan);
+            let own = event_boxes::drawn_box_of(&sizes, plan.row(), stance.lies_vertically());
+            let found = pictures.people_of(&map, &plan);
+            let id = def.id();
+            assert_eq!(found.len(), 1, "{id}");
+            let covered = Rect::at(stance.center() + own.position, own.size);
+            assert_eq!(found[0].bounds(), covered, "{id}");
+            assert_eq!(found[0].sorts_at(), stance.center().y(), "{id}");
+            assert_eq!(found[0].may_be_covered(), 0.0, "{id}");
+            met += 1;
+        }
+        assert!(met > 0, "no standing row is drawn as {}", look.name());
+    }
+    // A barrier with a guard posted has a man at each of its sides.
+    for def in catalogue().all() {
+        let posted = [Look::Roadblock, Look::ClosingRoadblock].contains(&def.look().picture());
+        if !posted || def.moves() {
+            continue;
+        }
+        let plan = EventPlan::new(def, map.tile_to_world(Cell::new(1, 20)), &[]);
+        let guards = pictures.people_of(&map, &plan);
+        assert_eq!(guards.len(), def.look().guard_sides().len(), "{}", def.id());
+    }
 }
 
 #[test]
@@ -207,6 +314,10 @@ fn whoever_walks_is_not_meant() {
         &[from, from + Vec2::new(0.0, 200.0)],
     );
     assert!(pictures.people_of(&map, &walking_guard).is_empty());
+    assert_eq!(pictures.people_reach(&map, &walking_guard), Rect::default());
+    // A thing that stands with nobody at it says so before anything of it is worked out.
+    let van = standing(&map, "delivery_van", 20);
+    assert_eq!(pictures.people_reach(&map, &van), Rect::default());
 }
 
 #[test]

@@ -1,5 +1,6 @@
 use super::*;
 use base::{CitySizes, StreetLattice};
+use rows::event_def::Look;
 use rows::vehicle_kit::VehicleKit;
 use rows::{EventCatalogue, SidewalkFilling, StreetLoop};
 use std::rc::Rc;
@@ -43,5 +44,41 @@ fn every_row_of_the_catalogue_is_drawn_by_the_family_its_parts_ask_for() {
 fn a_thing_that_shows_nothing_in_the_street_is_plain() {
     for look in [Look::None, Look::BurntShell, Look::Explosion] {
         assert_eq!(look_family(look), LookFamily::Plain);
+    }
+}
+
+#[test]
+fn whatever_shows_in_the_street_has_a_family_that_draws_it() {
+    for row in catalogue().all() {
+        let look = row.look().picture();
+        if row.look().is_drawn_in_the_world() && look != Look::BurntShell {
+            assert_ne!(look_family(look), LookFamily::Plain, "{}", row.id());
+        }
+    }
+}
+
+#[test]
+fn a_thing_with_a_drawing_of_its_own_is_drawn_by_it() {
+    for (look, family) in [
+        (Look::Rat, LookFamily::Rat),
+        (Look::Steam, LookFamily::Steam),
+        (Look::DogWalker, LookFamily::DogWalker),
+        (Look::LooseDog, LookFamily::LooseDog),
+        (Look::ChargingDog, LookFamily::ChargingDog),
+        (Look::LeafBlower, LookFamily::LeafBlower),
+        (Look::CarAccident, LookFamily::Crash),
+        (Look::BurningBuilding, LookFamily::Fire),
+        (Look::CheckpointHut, LookFamily::Checkpoint),
+        (Look::CheckpointGate, LookFamily::Boom),
+        // What lies across what it shuts, and what stands in a row.
+        (Look::Barricade, LookFamily::Spread),
+        (Look::FallenTree, LookFamily::Spread),
+        (Look::Protest, LookFamily::Rank),
+        (Look::Firefight, LookFamily::Rank),
+        (Look::Roadblock, LookFamily::Roadblock),
+        (Look::ClosingRoadblock, LookFamily::Roadblock),
+        (Look::Robber, LookFamily::Pursuer),
+    ] {
+        assert_eq!(look_family(look), family, "{}", look.name());
     }
 }

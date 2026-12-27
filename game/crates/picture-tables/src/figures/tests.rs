@@ -94,3 +94,55 @@ fn a_look_drawn_by_hand_has_no_figure() {
     assert!(modelled(Look::Cat).is_empty());
     assert!(modelled(Look::Cafe).is_empty());
 }
+
+#[test]
+fn a_man_at_a_booth_or_a_barrier_is_there_and_the_chase_and_the_walk_have_both() {
+    assert_eq!(modelled(Look::CheckpointHut), [ModelledFigure::Guard]);
+    for look in [Look::Roadblock, Look::ClosingRoadblock] {
+        assert_eq!(
+            modelled(look),
+            [ModelledFigure::Guard, ModelledFigure::Policeman]
+        );
+    }
+    // The robber runs and the policeman behind him; the man walks and his dog ahead of him.
+    assert_eq!(
+        modelled(Look::StreetChase),
+        [ModelledFigure::Robber, ModelledFigure::Policeman]
+    );
+    assert_eq!(
+        modelled(Look::DogWalker),
+        [ModelledFigure::DogWalker, ModelledFigure::WalkedDog]
+    );
+}
+
+#[test]
+fn each_figures_two_boxes_go_into_the_table_of_sizes_in_the_order_it_is_drawn() {
+    let walker = ModelledFigure::DogWalker;
+    let dog = ModelledFigure::WalkedDog;
+    let walking = ports::FigurePose::Walking;
+    let names: Vec<(String, i32, i32)> = [walker, dog]
+        .iter()
+        .enumerate()
+        .flat_map(|(at, figure)| {
+            let wide = 30 + 10 * at as i32;
+            [
+                (figure.picture(walking, 0, 0.0, None), wide, 40),
+                (figure.shadow(walking, 0, 0.0).0, wide + 4, 16),
+            ]
+        })
+        .collect();
+    let sizes = canvases(
+        &names
+            .iter()
+            .map(|(name, wide, high)| (name.as_str(), *wide, *high))
+            .collect::<Vec<_>>(),
+    );
+    let boxes = figure_boxes(&sizes);
+    let of_the_walk = boxes.get(&Look::DogWalker).expect("he is modelled");
+    assert_eq!(of_the_walk.len(), 2);
+    for (found, figure) in of_the_walk.iter().zip([walker, dog]) {
+        assert_eq!(found.body, figure.box_about(&sizes));
+        assert_eq!(found.shadow, figure.shadow_box_about(&sizes));
+    }
+    assert_ne!(of_the_walk[0].body, of_the_walk[1].body);
+}

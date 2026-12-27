@@ -30,6 +30,8 @@ fn a_thought_about_the_dog_walker_shows_the_dog_alone() {
     let table = sizes(&[(WALKED_DOG, 30, 20)]);
     let picture = of(&table, Look::DogWalker);
     assert_eq!(names(&picture), [WALKED_DOG]);
+    // The dog he walks, and neither the walker nor the dog that runs loose.
+    assert!(WALKED_DOG.starts_with("illustrated/walked-dog/"));
     assert_eq!(picture.size(), Vec2::new(30.0, 20.0));
 }
 
