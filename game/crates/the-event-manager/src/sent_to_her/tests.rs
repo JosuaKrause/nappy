@@ -864,3 +864,90 @@ fn a_door_of_the_day_is_kept_off_and_a_day_counts_what_it_is_told_under_it() {
     let past = [at(Cell::new(20, 2)), at(Cell::new(40, 2))];
     assert!(!director.may_take(on, GoesOnBy::TheDaysRule, &row, &past));
 }
+
+// What waits at a place.
+
+/// The explosion that comes all at once, waiting at `tile`, and the director of a day that watches for it.
+fn waiting(street: &mut Street, tile: i32) -> (Director, facts::PlanId, Rc<EventDef>) {
+    let mut rows = street.rows.all().iter();
+    let row = rows
+        .find(|row| row.is_set_off_by_a_place() && row.comes_all_at_once())
+        .expect("a row of the catalogue")
+        .clone();
+    let plan = EventPlan::new(&row, at(Cell::new(tile, 2)), &[]);
+    let id = street.plans.add(plan);
+    let director = begun(street, 9);
+    (director, id, row)
+}
+
+#[test]
+fn what_waits_far_off_or_is_spent_shows_no_badge() {
+    let mut street = Street::new();
+    let (mut director, id, _) = waiting(&mut street, 75);
+    street.events.may_set_off.push(id);
+    director.watch_what_sets_off(&mut street.around());
+    assert!(street.warnings.badges().is_empty(), "she is far from it");
+    let mut street = Street::new();
+    let (mut director, _, _) = waiting(&mut street, 3);
+    director.watch_what_sets_off(&mut street.around());
+    assert!(street.warnings.badges().is_empty(), "it may not set off");
+    let mut street = Street::new();
+    let (mut director, id, _) = waiting(&mut street, 3);
+    street.events.may_set_off.push(id);
+    street.ways.broken.push(StartRule::OutOfSight);
+    director.watch_what_sets_off(&mut street.around());
+    assert!(street.warnings.badges().is_empty(), "she can see the place");
+}
+
+#[test]
+fn what_cannot_set_off_after_all_is_over_with() {
+    let mut street = Street::new();
+    let (mut director, id, row) = waiting(&mut street, 3);
+    let warning = warned(&row, ComesBy::SetsOff(id), at(Cell::new(3, 2)));
+    let came = director.comes(&warning, WarningId(0), &mut street.around());
+    assert_eq!(came, Comes::Never);
+}
+
+// What stands on her way, over time.
+
+#[test]
+fn a_place_behind_her_is_given_up_and_one_crew_at_a_time_waits() {
+    let mut street = Street::new();
+    let row = street.row("poster_crew");
+    street.her.place = at(Cell::new(20, 2));
+    street.a_place_for(&row, 60, false);
+    street.dawn.posters.push(Cell::new(60, 2));
+    let mut director = begun(&mut street, 5);
+    let ids = [0, 1].map(|_| street.plans.add(EventPlan::new(&row, Vec2::INF, &[])));
+    for id in ids {
+        director.ask(SendAsk::OnHerWay(id), &mut street.around());
+    }
+    street.she_walks();
+    let steps = |director: &mut Director, street: &mut Street, seconds: u32| {
+        for _ in 0..seconds * 60 {
+            director.site_what_is_on_her_way(STEP, &mut street.around());
+        }
+    };
+    steps(&mut director, &mut street, 25);
+    let placed = |street: &Street| ids.map(|id| street.plans.plan(id).is_placed());
+    assert_eq!(placed(&street), [true, false], "the second waits");
+    let first = street.plans.plan(ids[0]).placed_at();
+    // She walks on past it and away: its place is behind her, and after a few seconds it is laid ahead again.
+    street.her.place = at(Cell::new(70, 2));
+    street.a_place_for(&row, 75, false);
+    street.dawn.posters.push(Cell::new(75, 2));
+    steps(&mut director, &mut street, 2);
+    assert_eq!(street.plans.plan(ids[0]).placed_at(), first, "not at once");
+}
+
+// Whoever is sent for a poster.
+
+#[test]
+fn a_day_that_sends_nobody_for_a_torn_poster_sends_nobody() {
+    let mut street = Street::new();
+    let mut director = begun(&mut street, 1);
+    street.ways.start = Some(start(20));
+    let answer = director.ask(SendAsk::APursuer, &mut street.around());
+    let sends = DaySpec::for_day(1, 300.0).sends_a_pursuer_for_a_torn_poster();
+    assert_eq!(answer == Sent::Owed, sends);
+}
