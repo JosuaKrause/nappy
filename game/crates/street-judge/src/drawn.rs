@@ -49,6 +49,16 @@ pub(crate) fn a_street_starting(
     home: Option<StreetId>,
     lay: impl FnOnce(&mut CityDraft),
 ) -> Street {
+    a_street_routed(home, lay, |_| Vec::new())
+}
+
+/// The same, with her route changed: `rerouted` names ground the route runs over (`true`) or leaves out (`false`) beside
+/// what is drawn.
+pub(crate) fn a_street_routed(
+    home: Option<StreetId>,
+    lay: impl FnOnce(&mut CityDraft),
+    rerouted: impl FnOnce(&CityMap) -> Vec<(CellRect, bool)>,
+) -> Street {
     let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
@@ -85,6 +95,12 @@ pub(crate) fn a_street_starting(
     for tile in CellRect::at(Cell::ZERO, map.lattice().map_tiles()).cells() {
         if city.tile_at(tile) == TileType::Forest {
             node_depth[grid.node_at(tile) as usize] = 0;
+        }
+    }
+    for (rect, is_walked) in rerouted(&map) {
+        let depth = if is_walked { 0 } else { Corridor::DEEP as u8 };
+        for tile in rect.cells() {
+            node_depth[grid.node_at(tile) as usize] = depth;
         }
     }
     let mut segment_depth: OrderedMap<StreetId, i64> = map

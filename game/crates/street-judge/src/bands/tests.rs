@@ -62,3 +62,17 @@ fn bodies_alone_shut_a_run_and_the_road_is_no_way_past_them() {
     assert!(!closed(&[body(0), body(1)]));
     assert!(closed(&[body(0), body(1), body(last - 1), body(last)]));
 }
+
+#[test]
+fn a_row_is_gathered_from_as_far_as_its_body_keeps_her_off() {
+    let street = a_street();
+    let mut asked = 0;
+    for row in street.rows.all() {
+        if row.obstructs_within() > 0.0 && !row.body().stands_on_its_ground() {
+            let keeps_her_off = row.obstructs_within() + base::tuning::PLAYER_BODY_RADIUS;
+            assert!(super::lane_reach_of(row) >= keeps_her_off, "{}", row.id());
+            asked += 1;
+        }
+    }
+    assert!(asked > 0);
+}

@@ -210,3 +210,20 @@ fn what_is_only_heard_on_quiet_ground_may_stand_and_what_is_loud_on_it_may_not()
     assert!(!said(&beside(&leaf, between)));
     assert!(said(&beside(&street.row("pigeon_flock"), 0.0)));
 }
+
+#[test]
+fn somebody_a_tenth_hidden_behind_a_tree_is_not_offered_first() {
+    let park = a_park();
+    let furniture = park
+        .map
+        .park_furniture(PARK)
+        .expect("a park with its things");
+    let slightly = park_tiles(&park).into_iter().find(|tile| {
+        let at = park.city().tile_to_world(*tile);
+        let hidden = furniture.share_hidden(at, Vec2::new(16.0, 46.0));
+        hidden > 0.0 && hidden <= 0.1
+    });
+    let tile = slightly.expect("a tile where a crown takes a little of somebody");
+    let flock = park.plan("pigeon_flock", tile);
+    assert!(!allows(&mut ParkGround, park.city(), &flock, &[]));
+}

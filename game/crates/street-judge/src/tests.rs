@@ -683,3 +683,25 @@ fn what_backs_in_looks_out_of_the_wall_behind_it() {
     assert_eq!(above.faces(), Vec2::new(0.0, 1.0));
     assert_eq!(below.faces(), Vec2::new(0.0, -1.0));
 }
+
+#[test]
+fn two_of_a_kind_are_apart_enough_at_the_spacing_and_not_short_of_it() {
+    let street = a_street();
+    let row = street.row("busker");
+    let from = street.city().tile_to_world(street.tile(far_off(), 1, 1));
+    let at = |off: f64| {
+        let mut plan = EventPlan::new(&row, from + Vec2::new(off, 0.0), &[]);
+        plan.give_role(BlockerRole::Friction);
+        plan
+    };
+    let first = at(0.0);
+    let spacing = rows::event_rules::EVENT_SPACING_SAME;
+    // The gap grows with the distance, px for px.
+    let off_for = |gap: f64| 400.0 + gap - at(400.0).gap_to(&first);
+    let room = |gap: f64| {
+        let second = at(off_for(gap));
+        street.left(&second, &RulesAsk::default(), &[&first]).room
+    };
+    assert!((room(spacing - 2.0) - (spacing - 2.0)).abs() < 0.01);
+    assert_eq!(room(spacing + 2.0), f64::INFINITY);
+}

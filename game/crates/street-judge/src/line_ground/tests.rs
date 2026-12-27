@@ -1,9 +1,9 @@
 //! Her line past a box a route crosses, and what counts as ground on the way.
 
 use super::LineGround;
-use crate::drawn::{Street, a_street, a_street_starting, a_street_with, far_off, key};
+use crate::drawn::{Street, a_street, a_street_routed, a_street_starting, a_street_with, far_off, key};
 use crate::reads::{Read, Reads};
-use base::{BlockerRole, Cell, CellRect, TileType};
+use base::{BlockerRole, Cell, CellRect, TileType, Vec2};
 use facts::{CityNow, EventPlan, WorldMap};
 use std::rc::Rc;
 
@@ -122,4 +122,92 @@ fn a_man_pacing_the_street_opens_its_far_sidewalk_to_her_line() {
     let (mut ground, mut reads) = (lines(&street), Reads::default());
     assert!(!kept(&mut ground, &mut reads, city, &shuts, &[]));
     assert!(kept(&mut ground, &mut reads, city, &shuts, &[&pacer]));
+}
+
+/// Somebody heard no further than `reach` round where he stands, so that he denies that ground and no more.
+fn quiet(street: &Street, at: Vec2, reach: f64, route: &[Vec2]) -> EventPlan {
+    let row = street.row("homeless_yeller");
+    let mut draft = row.redraft();
+    draft.field = row.field().holding_to(reach / 4.0).reaching(reach);
+    let mut plan = EventPlan::new(&draft.build(), at, route);
+    plan.give_role(BlockerRole::Friction);
+    assert!(plan.counts_against_the_line() && plan.line_reach() > 0.0);
+    plan
+}
+
+fn kept_now(street: &Street, candidate: &EventPlan, among: &[&EventPlan]) -> bool {
+    let (mut ground, mut reads) = (lines(street), Reads::default());
+    kept(&mut ground, &mut reads, street.city(), candidate, among)
+}
+
+#[test]
+fn her_line_ends_where_her_route_leaves_the_street() {
+    // The route leaves the sidewalk and comes back to it further on, so the stretch between is none of her line's.
+    let street = a_street_routed(None, |_| {}, |map| {
+        let run = map.street_network().by_key(key(3, 3)).expect("a street");
+        let from = run.tile_rect().position;
+        vec![(CellRect::new(from.x + 6, from.y, 6, 2), false)]
+    });
+    let shut = |along: i32| street.plan("skip", street.tile(key(3, 3), along, 0));
+    assert!(!street.corridor.carries_a_route(street.tile(key(3, 3), 8, 0)));
+    assert!(street.corridor.carries_a_route(street.tile(key(3, 3), 14, 0)));
+    assert!(kept_now(&street, &shut(9), &[]));
+    assert!(!kept_now(&street, &shut(2), &[]));
+}
+
+#[test]
+fn her_line_joins_a_street_her_route_turns_into_and_does_not_walk() {
+    let turns = |map: &facts::CityMap| {
+        let corner = map.lattice().box_rect(Cell::new(4, 3)).position;
+        vec![(CellRect::new(corner.x, corner.y - 3, 2, 3), true)]
+    };
+    let street = a_street_routed(None, |_| {}, turns);
+    let mouth = at_the_box(&street, 0, -2);
+    let at = street.city().tile_to_world(mouth) + Vec2::new(16.0, 0.0);
+    let across_it = quiet(&street, at, 60.0, &[]);
+    assert!(!kept_now(&street, &across_it, &[]));
+    assert!(kept_now(&a_street(), &across_it, &[]));
+}
+
+#[test]
+fn a_man_whose_beat_only_ends_on_the_street_opens_its_far_sidewalk_too() {
+    let street = a_street();
+    let city = street.city();
+    let shuts = street.plan("skip", street.tile(key(3, 3), 6, 0));
+    let in_the_box = city.tile_to_world(at_the_box(&street, 3, 1));
+    let on_the_street = city.tile_to_world(at_the_box(&street, -6, 1));
+    let beat = [in_the_box, on_the_street];
+    let man = quiet(&street, in_the_box, 40.0, &beat);
+    assert!(man.walks_a_beat());
+    assert!(!kept_now(&street, &shuts, &[]));
+    assert!(kept_now(&street, &shuts, &[&man]));
+}
+
+#[test]
+fn a_way_across_may_be_joined_over_the_second_tile_past_the_box() {
+    let street = a_street();
+    let city = street.city();
+    let size = street.map.lattice().box_rect(Cell::new(4, 3)).size.x;
+    let width = street.map.lattice().across().width() as i32;
+    let on = |along: i32| {
+        let at = city.tile_to_world(at_the_box(&street, along, width - 1));
+        quiet(&street, at, 12.0, &[])
+    };
+    // The tiles against the buildings across the street: the four of the box's corners, and the two before it.
+    let corners = [0, 1, size - 2, size - 1].map(on);
+    let among: Vec<&EventPlan> = corners.iter().collect();
+    let keeps = |candidate: &EventPlan, among: &[&EventPlan]| {
+        let (mut ground, mut reads) = (lines(&street), Reads::default());
+        reads.ask_among(None, among);
+        let candidate = reads.read_anew(candidate);
+        ground
+            .pieces_touched_by(city, &candidate)
+            .into_iter()
+            .all(|piece| ground.keeps_the_ways_across(city, piece, &candidate, reads.among()))
+    };
+    let first = on(-1);
+    let second = on(-2);
+    assert!(keeps(&first, &among), "the second tile is a way across");
+    let with_the_first: Vec<&EventPlan> = among.iter().copied().chain([&first]).collect();
+    assert!(!keeps(&second, &with_the_first), "and it was the last");
 }

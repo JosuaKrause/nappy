@@ -2,7 +2,7 @@
 
 use super::{OneSidewalkOpen, RouteSidewalk};
 use crate::drawn::{Street, a_street, allows, far_off, key};
-use base::StreetId;
+use base::{StreetId, Vec2};
 use facts::{EventPlan, WorldMap};
 use std::rc::Rc;
 
@@ -114,4 +114,26 @@ fn her_routes_sidewalk_is_shut_by_noise_alone_and_by_bodies_that_are_hardly_hear
     let below = street.city().tile_to_world(street.tile(route, 9, 1));
     let cart = EventPlan::new(&quiet, (tile + below) * 0.5, &[]);
     assert!(!allows(&mut rule, street.city(), &cart, &[]));
+}
+
+#[test]
+fn a_body_beside_a_street_reaches_it_where_her_own_radius_does() {
+    let street = a_street();
+    let city = street.city();
+    let run = city
+        .map
+        .street_network()
+        .by_key(far_off())
+        .expect("a street");
+    let top = city.tile_rect_to_world(run.tile_rect()).position.y();
+    let cart = street.row("food_cart");
+    let reached = |short: f64| {
+        let y = top - cart.obstructs_within() - short;
+        let x = city.tile_to_world(street.tile(far_off(), 5, 0)).x();
+        let plan = EventPlan::new(&cart, Vec2::new(x, y), &[]);
+        let streets = super::streets_reached_by(city, &plan);
+        streets.iter().any(|one| one.key() == far_off())
+    };
+    assert!(reached(base::tuning::PLAYER_BODY_RADIUS - 2.0));
+    assert!(!reached(40.0));
 }

@@ -2,7 +2,7 @@
 
 use super::WalkGround;
 use crate::drawn::{Street, a_street_with, an_escape};
-use base::{Cell, CellRect, TileType};
+use base::{Cell, CellRect, GroundShape, TileType, Vec2};
 use facts::{CityDraft, EventPlan, WorldMap};
 
 /// The block south of the street the walk goes along, with an alley one tile wide down into it.
@@ -139,4 +139,45 @@ fn her_middle_stands_no_nearer_a_wall_than_she_is_wide() {
         let fits = is_the_alleys(x - clear) && is_the_alleys(x + clear);
         assert_eq!(ground.she_fits(street.city(), at), fits, "{x}");
     }
+}
+
+#[test]
+fn the_discs_over_a_long_piece_leave_none_of_it_bare_and_reach_little_past_it() {
+    let shapes = [
+        GroundShape::segment(40.0, 10.0),
+        GroundShape::rect(Vec2::new(60.0, 8.0)),
+        GroundShape::rect(Vec2::new(8.0, 60.0)),
+    ];
+    for shape in shapes {
+        let half = if shape.is_rect() {
+            shape.rect_half_extents()
+        } else {
+            Vec2::new(
+                shape.spine_half_length() + shape.rounding_radius(),
+                shape.rounding_radius(),
+            )
+        };
+        let discs = super::Held::new(Vec2::ZERO, shape, Vec2::RIGHT).discs();
+        for (x, y) in (-20..=20).flat_map(|x| (-20..=20).map(move |y| (x, y))) {
+            let at = Vec2::new(half.x() * f64::from(x) / 20.0, half.y() * f64::from(y) / 20.0);
+            let is_on_it =
+                shape.is_rect() || shape.distance_to_spine(at) <= shape.rounding_radius();
+            let is_under = |disc: &base::Disc| disc.middle.distance_to(at) <= disc.radius() + 0.001;
+            assert!(!is_on_it || discs.iter().any(is_under), "{at:?}");
+        }
+        let narrow = base::floats::minf(half.x(), half.y());
+        let close = narrow + super::STEP * 0.5;
+        assert!(discs.iter().all(|disc| disc.radius() <= close));
+    }
+}
+
+#[test]
+fn what_leaves_a_way_round_it_in_the_open_is_taken() {
+    let street = a_street_with(|_| {});
+    let walk = an_escape(&street);
+    let none: [EventPlan; 0] = [];
+    let mut ground = WalkGround::new(street.city(), &none, &walk);
+    let width = street.map.lattice().across().width() as i32;
+    let tile = street.tile(crate::drawn::far_off(), 9, width / 2);
+    assert!(ground.accepts(street.city(), &street.plan("food_cart", tile)));
 }

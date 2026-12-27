@@ -47,3 +47,14 @@ fn nothing_shuts_the_end_a_pacing_man_leaves_open_and_he_takes_no_street_without
         "it is her route's street that is asked"
     );
 }
+
+#[test]
+fn what_stands_beside_the_street_counts_where_it_reaches_in() {
+    let street = a_street();
+    let route = key(3, 3);
+    let man = pacer(&street, route);
+    let width = street.map.lattice().across().width() as i32;
+    let beside = street.plan("busker", street.tile(route, 6, width));
+    assert!(said(&street, &man, &[]));
+    assert!(!said(&street, &man, &[&beside]));
+}
