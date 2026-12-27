@@ -398,3 +398,64 @@ fn the_table_of_hands_answers_each_arm_its_corner_and_each_picture_of_his_walk_i
         (Vec2::ZERO, Vec2::ZERO)
     );
 }
+
+/// The crowd's look, writing down the whole of who it is handed.
+struct Crowds(Rc<RefCell<Vec<CrowdSeen>>>);
+
+impl Look<CrowdSeen> for Crowds {
+    fn draw(&self, seen: &CrowdSeen, _: f64, _: &dyn Pictures, _: &mut DrawList) {
+        self.0.borrow_mut().push(seen.clone());
+    }
+}
+
+#[test]
+fn a_grown_up_is_handed_to_the_crowds_look_as_they_walk_or_stand() {
+    let handed = Rc::new(RefCell::new(Vec::new()));
+    let pictures = baked();
+    let look = CordonLook::new(
+        Box::new(FakeHands::default()),
+        Box::new(Crowds(handed.clone())),
+        Box::new(Children(Asked::default())),
+        &pictures,
+    );
+    let coat = base::Color {
+        r: 0.5,
+        g: 0.25,
+        b: 1.0,
+        a: 1.0,
+    };
+    let leaver = |doing| CordonLeaverSeen {
+        who: ParkPersonSeen {
+            place_before: Vec2::new(10.0, 20.0),
+            place: Vec2::new(13.0, 24.0),
+            facing: Vec2::new(0.0, 1.0),
+            figure: "one",
+            is_a_child: false,
+            coat,
+            doing,
+            clock: 37.0,
+        },
+        dress: 12345,
+    };
+    let seen = CordonSeen {
+        leavers: vec![leaver("walks"), leaver("stands")],
+        ..CordonSeen::default()
+    };
+    let mut list = DrawList::default();
+    list.begin(PictureNow::default());
+    look.draw(&seen, 1.0, &pictures, &mut list);
+    let handed = handed.borrow();
+    let one = &handed[0];
+    assert_eq!(
+        (one.place_before, one.place),
+        (Vec2::new(10.0, 20.0), Vec2::new(13.0, 24.0))
+    );
+    assert_eq!(
+        (one.heading, one.way, one.dress),
+        (Vec2::new(0.0, 1.0), 2, 12345)
+    );
+    assert_eq!((one.travelled, one.covered_last_step), (37.0, 5.0));
+    assert!(one.coat == coat && one.is_shown && !one.is_standing);
+    assert!(handed[1].is_standing);
+    assert_ne!(one.id, handed[1].id, "two are two");
+}
