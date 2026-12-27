@@ -700,7 +700,9 @@ pub trait ParkFolk {
     fn take(&mut self, person: u32) -> Option<ParkPersonSeen>;
 }
 
-/// What the picture of somebody in a park is made from.
+/// What the picture of somebody in a park is made from. For a child who walks out ([`CordonSeen::leavers`]) `park-people`
+/// draws from `figure`, `place`, `facing` and `coat`, and takes the step of its walk from `doing`, "walks" or "stands",
+/// and `clock`, the ground it has covered in px.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ParkPersonSeen {
     pub place: Vec2,
