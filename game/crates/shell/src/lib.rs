@@ -29,6 +29,7 @@ pub use old_files::OldFiles;
 pub use pace::{Pace, Turn};
 pub use sent_home::SentHome;
 pub use sheets::{DaySheets, SheetFile, Sheets, SheetsNow};
+pub use start_times::Clock;
 pub use trouble::{FAULT_SENTENCE, Fault, NO_START_SENTENCE};
 
 /// How long a step is.

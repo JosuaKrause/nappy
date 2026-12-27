@@ -10,6 +10,7 @@ mod day;
 mod edge_walls;
 mod events;
 mod ground;
+mod looks;
 mod made;
 mod page;
 mod people;

@@ -1,16 +1,16 @@
 //! What the browser's page calls once a picture: the city is made while the page says so, then she walks.
 
-use crate::{City, Made, Play, run_config, run_of};
+use crate::{City, DayEnd, Made, Play, Plays, run_config, run_of};
 use base::screen::DESIGN_SIZE;
-use base::{Rect, RunTrace, Vec2, tuning};
+use base::{DayResult, Rect, RunTrace, Vec2, tuning};
 use controls::{Controls, Glass, Now, ReturnWindow, SoftArrival};
 use facts::RunState;
 use paint::card::CardWork;
 use paint::{Letter, Letters, SheetId};
 use painter::Painter;
-use ports::{ScreenFit, ScreenInput, StartMoment};
-use rows::RunConfig;
-use shell::{Asks, Lent, STEPS_A_SECOND, Setup, SheetFile, Start};
+use ports::{ScreenFit, ScreenInput, StartMoment, WorkClock};
+use rows::{RunConfig, texts};
+use shell::{Asks, Clock, Lent, STEPS_A_SECOND, Setup, SheetFile, Start};
 use std::rc::Rc;
 
 /// What the page fetches before there is a game: the table of the pictures. `index.html` asks for it ahead.
@@ -31,8 +31,18 @@ const FIRST_SHEETS: [&str; 8] = [
     "ui",
 ];
 
-/// The rest of what a city is drawn from, fetched once she walks and before she comes to a park or to the city's edge.
-const LATER_SHEETS: [&str; 5] = ["buildings", "park", "decoration", "garbage", "city_edge"];
+/// The rest of what a city is drawn from, fetched once she walks and before she comes to a park or to the city's edge; and
+/// the men, since a vehicle lets one out in the middle of the picture.
+const LATER_SHEETS: [&str; 6] = [
+    "buildings",
+    "park",
+    "decoration",
+    "garbage",
+    "city_edge",
+    "men",
+];
+/// How many pictures lie between two looks at what the live events will need.
+const PICTURES_BETWEEN_LOOKS: u64 = 15;
 
 /// How many px of the layout one px of the ground is.
 const ZOOM: f64 = DESIGN_SIZE.x as f64 / (tuning::VIEW_HALF_EXTENT.x as f64 * 2.0);
@@ -40,9 +50,35 @@ const ZOOM: f64 = DESIGN_SIZE.x as f64 / (tuning::VIEW_HALF_EXTENT.x as f64 * 2.
 /// the page goes on telling what it does.
 const PIECES_A_CALL: usize = 24;
 
-/// What the page says once a car has struck her, and for how long, in milliseconds.
-const STRUCK_SENTENCE: &str = "A car hit her. The day begins again at her door.";
-const STRUCK_STANDS_MS: f64 = 5000.0;
+/// What the page says once a day is over, behind why it was lost, and for how long, in milliseconds. **It stands in for the
+/// evening's screen and for the next day**, neither of which is there yet.
+const WON_SENTENCE: &str = "We're home and she sleeps. The day is won.";
+const AGAIN_SENTENCE: &str = "It begins again at the door.";
+const END_STANDS_MS: f64 = 8000.0;
+
+/// The device's clock for work done ahead of her, in microseconds.
+struct DevicesClock(Clock);
+
+impl WorkClock for DevicesClock {
+    fn now(&self) -> i64 {
+        ((self.0)() * 1000.0) as i64
+    }
+}
+
+/// How the day went, in her words where it was lost.
+fn said_of(end: &DayEnd) -> String {
+    let how = match end.result {
+        DayResult::Won => WON_SENTENCE,
+        DayResult::LostTimeout => texts::DAY_LOST_DUSK,
+        DayResult::LostCrying => texts::DAY_LOST_CRYING,
+        DayResult::LostHardFail => {
+            let lines = texts::HARD_FAIL_TEXT.iter();
+            let line = lines.clone().find(|(cause, _)| *cause == end.cause);
+            line.map_or(texts::DAY_LOST_DEFAULT, |(_, line)| line)
+        }
+    };
+    format!("{how} {AGAIN_SENTENCE}")
+}
 
 /// No sheet of letters is made yet, and nothing is written on the picture.
 struct NoLetters;
@@ -79,9 +115,9 @@ pub struct Page {
     arrival: SoftArrival,
     painter: Painter,
     work: CardWork,
-    /// How often a car has struck her, as it was said last, and until when that stands on the page.
-    strikes: u32,
-    says_until: f64,
+    clock: Rc<dyn WorkClock>,
+    /// How the last day ended, and until when that stands on the page.
+    ended: Option<(String, f64)>,
     /// How far the page's start is, as it was said last.
     start: Option<StartMoment>,
 }
@@ -142,8 +178,8 @@ impl Page {
             arrival: SoftArrival::default(),
             painter: Painter::default(),
             work: CardWork::default(),
-            strikes: 0,
-            says_until: 0.0,
+            clock: Rc::new(DevicesClock(start.clock)),
+            ended: None,
             start: None,
         };
         let build = option_env!("NAPPY_BUILD").unwrap_or("a build of its own");
@@ -188,7 +224,11 @@ impl Page {
                 }
                 let run = self.run.take().expect("a city is made once");
                 let made = Rc::clone(&self.made);
-                let play = Play::begin(self.config.clone(), made, run, city, lent.query);
+                let plays = Plays {
+                    clock: Rc::clone(&self.clock),
+                    steps_before: 0,
+                };
+                let play = Play::begin(plays, self.config.clone(), made, run, city, lent.query);
                 self.painter.enter(Some(play.harbor()));
                 Stage::Laying(Box::new(play))
             }
@@ -231,12 +271,21 @@ impl Page {
                 }
                 lent.loading.say("the pictures", of, of);
                 lent.figures.reach("she_can_walk", *lent.now);
-                let sheets =
+                let mut sheets =
                     self.sheets_named(|name| self.is_first(name) || LATER_SHEETS.contains(&name));
+                for sheet in play.sheets_of_the_events() {
+                    if !sheets.contains(&sheet) {
+                        sheets.push(sheet);
+                    }
+                }
                 lent.sheets.need(&sheets, *lent.now);
                 Stage::Walked(play)
             }
             Stage::Walked(mut play) => {
+                if lent.picture.is_multiple_of(PICTURES_BETWEEN_LOOKS) {
+                    let sheets = play.sheets_of_the_events();
+                    lent.sheets.name(&sheets, *lent.now);
+                }
                 self.play_on(&mut play, true, lent);
                 Stage::Walked(play)
             }
@@ -262,8 +311,16 @@ impl Page {
                 let from = (lent.clock)();
                 play.step(1.0 / STEPS_A_SECOND, keys);
                 lent.figures.note("a_step_ms", (lent.clock)() - from);
+                if let Some(end) = play.end() {
+                    let said = said_of(end);
+                    lent.page.log(&format!("the day is over: {said}"));
+                    self.ended = Some((said, *lent.now + END_STANDS_MS));
+                    play.begin_the_day_anew();
+                    break;
+                }
             }
-            self.say_what_struck_her(play, lent);
+            let stands = self.ended.as_ref().filter(|(_, until)| lent.now < until);
+            *lent.says = stands.map(|(said, _)| said.clone());
             let [out, seen] = play.counted();
             let [in_the_parks, seen_in_the_parks] = play.counted_in_the_parks();
             for (what, many) in [
@@ -304,16 +361,6 @@ impl Page {
         if may_step {
             lent.figures.note("a_picture_ms", (lent.clock)() - from);
         }
-    }
-
-    /// Nothing ends a day yet, so the page says in a sentence why she stands at her door again.
-    fn say_what_struck_her(&mut self, play: &Play, lent: &mut Lent<'_>) {
-        if play.strikes() != self.strikes {
-            self.strikes = play.strikes();
-            self.says_until = *lent.now + STRUCK_STANDS_MS;
-        }
-        let stands = *lent.now < self.says_until;
-        *lent.says = stands.then(|| STRUCK_SENTENCE.to_owned());
     }
 
     fn hear(&mut self, play: &Play, lent: &Lent<'_>) {

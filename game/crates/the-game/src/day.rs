@@ -240,11 +240,6 @@ impl Day {
         self.step_out = Some(walk);
     }
 
-    /// The clock of a page whose days do not end yet: the light stays as it is at dusk.
-    pub(crate) fn pass(&mut self, delta: f64) {
-        self.seconds_left = (self.seconds_left - delta).max(0.0);
-    }
-
     /// The day's own part of a step: its clock, what ground she has come to, and whether she stands at her goal. Replaces
     /// `DayController.tick()`. An invincible day's clock stands, so that its light never runs down.
     pub(crate) fn tick(&mut self, delta: f64, city: CityNow<'_>, told: &mut Vec<Told>) {

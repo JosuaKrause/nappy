@@ -1,13 +1,14 @@
 //! The new game as the comparer plays it: the root's own [`Play`], a whole day with its events, and what it says of each
 //! step under the names of `ports::fingerprint`.
 //!
-//! **Four groups are not said yet**, and a comparison leaves them out by name: `drawn`, as long as the events have no look;
-//! `ground written`, `draws` and `answers`, which each need an ear at a seam the root does not have.
+//! **Three groups are not said yet**, and a comparison leaves them out by name: `ground written`, `draws` and `answers`,
+//! which each need an ear at a seam the root does not have.
 
+use crate::drawn::tell_what_is_drawn;
 use crate::head::Head;
 use crate::runner::{Game, Given};
 use crate::writer::StepBook;
-use base::{Json, RunTrace, Vec2};
+use base::{Json, Rect, RunTrace, Vec2, tuning};
 use facts::RunState;
 use ports::fingerprint::{NO_CELL, Value};
 use ports::{
@@ -19,7 +20,10 @@ use the_game::{City, Made, Placed, Play, Plays, Sent, StandsStill, run_config, r
 
 use Value::{F32, F64, I32, U8, U32};
 
-const UNSAID: [&str; 4] = ["ground written", "drawn", "draws", "answers"];
+const UNSAID: [&str; 3] = ["ground written", "draws", "answers"];
+
+/// How far past the picture what is drawn is said: a tile.
+const PAST_THE_PICTURE: f64 = 32.0;
 
 /// The old game's city takes two steps before a day begun by its dev flags is put down in it. The crowd counts them.
 const OLD_STEPS_BEFORE_A_DAY: u32 = 2;
@@ -115,11 +119,11 @@ impl Game for NewGame {
             run_of_a_save(&saved)?
         };
         let city = City::of_a_seed(head.seed, &config, &made, &mut trace)?;
-        let plays = Plays::TheWholeDay {
+        let plays = Plays {
             clock: Rc::new(StandsStill),
             steps_before: OLD_STEPS_BEFORE_A_DAY,
         };
-        let mut play = Play::begin_as(plays, config, made, run, city, &query);
+        let mut play = Play::begin(plays, config, made, run, city, &query);
         play.stand_in_for_the_resistance(std::mem::take(&mut self.sent));
         self.play = Some(play);
         self.delta = 1.0 / f64::from(head.steps_a_second);
@@ -141,7 +145,7 @@ impl Game for NewGame {
         let play = self.play.as_mut().expect("a day is begun before its steps");
         play.step_to(self.delta, given.keys, at.as_ref());
         // The old game looks once a picture, and a recorded walk has a picture for each step.
-        play.see_what_lands();
+        play.draw(1.0).sort();
         play.end().is_none()
     }
 
@@ -164,7 +168,7 @@ impl Game for NewGame {
             F64(day.seconds_left()),
             I32(run.header().nerves() as i32),
             I32(run.resistance().progress() as i32),
-            U32(play.events().map_or(0, the_game::Events::owed)),
+            U32(play.events().owed()),
         ]);
         book.begin("orders to her");
         for order in play.carried_out() {
@@ -172,6 +176,7 @@ impl Game for NewGame {
         }
         self.tell_of_the_crowd(book);
         self.tell_of_the_events(book);
+        self.tell_what_is_drawn(book);
         book.begin("told");
         for told in play.told() {
             if !told.signal().is_empty() {
@@ -340,9 +345,22 @@ impl NewGame {
         }
     }
 
+    /// Everything where the step took it, and nothing in a day's last step, whose picture nobody sees.
+    fn tell_what_is_drawn(&self, book: &mut StepBook) {
+        let play = self.play();
+        if play.end().is_some() {
+            book.begin("drawn");
+            return;
+        }
+        let half = tuning::VIEW_HALF_EXTENT;
+        let view = Rect::at(play.day().her().camera().place() - half, half * 2.0);
+        let view = view.grow(PAST_THE_PICTURE);
+        tell_what_is_drawn(play.last_drawn(), play.pictures(), view, book);
+    }
+
     fn tell_of_the_events(&self, book: &mut StepBook) {
         let play = self.play();
-        let events = play.events().expect("a whole day has its events");
+        let events = play.events();
         let (living, her) = (events.living(), play.day().her().now().place);
         let gives = living.sources_at(&play.city().now(), her);
         book.begin("events");

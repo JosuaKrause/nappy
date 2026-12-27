@@ -603,6 +603,7 @@ dependencies = [
  "dawn-draws",
  "dawn-phases",
  "day-flow",
+ "event-looks",
  "facts",
  "figures",
  "finding-the-way",

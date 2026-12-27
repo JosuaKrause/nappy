@@ -10,6 +10,7 @@ mod answers;
 mod bounds;
 pub mod cli;
 mod compare;
+mod drawn;
 mod draws;
 mod fault;
 mod groups;

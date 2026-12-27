@@ -7,6 +7,7 @@
 
 use crate::day::Day;
 use crate::ground::GroundNow;
+use crate::looks::EventLooks;
 use crate::people::People;
 use crate::{City, Made};
 use an_event::{EveryAbility, Kit, WayOn};
@@ -15,11 +16,13 @@ use dawn_draws::DawnDraws;
 use dawn_phases::PartsOfADay;
 use facts::{CityNow, DayStreets, DayWalk, EventId, Mover, RunState, ThroughRoads};
 use finding_the_way::{ChaseWay, Navigator, SpawnSiting, WayPastHer};
+use paint::{DrawList, Pictures};
 use picture_tables::PlacementPictures;
 use ports::{
     AllThatLands, AroundHer, Comes, DawnsDraw, DayReach, EventWord, EventsAtHand as _, FrontOrder,
-    GroundForRows, HerOrder, JudgeAsk, MakesTheDraw, MakesTheRules, Owed, OwnsWarnings, PlaceBook,
-    PlaceJudge, RulesAsk, SendAsk, SendsToHer, Spawn, Told, Warned, WarningId, WorkClock,
+    GroundForRows, HerOrder, JudgeAsk, LiveEvents as _, MakesTheDraw, MakesTheRules, Owed,
+    OwnsWarnings, PlaceBook, PlaceJudge, RulesAsk, SendAsk, SendsToHer, Spawn, Told, Warned,
+    WarningId, WorkClock,
 };
 use std::rc::Rc;
 use street_judge::{PlanBuilder, StreetRules};
@@ -37,6 +40,7 @@ pub struct Events {
     draw: Box<dyn DawnsDraw>,
     judge: Box<dyn PlaceJudge>,
     reach: Box<dyn DayReach>,
+    looks: EventLooks,
     legs: WayOn,
     starts: SpawnSiting,
     blackout: Blackout,
@@ -141,6 +145,7 @@ impl Events {
             draw,
             judge,
             reach,
+            looks: EventLooks::of(&day.spec, &among.made.sizes),
             legs: way_on(now, among.people),
             starts: SpawnSiting::new(day.streets.siting_region().clone()),
             blackout: Blackout::of(now, &day.spec, false),
@@ -269,6 +274,16 @@ impl Events {
     pub(crate) fn end_the_day(&mut self, told: &mut Vec<Told>) {
         self.manager.end_the_charges_still_running(told);
         told.extend(self.sender.end_day());
+    }
+
+    /// Every live event `between` its last two steps, in the order they came: who stands before whom is the list's to say.
+    pub(crate) fn draw(&self, between: f64, pictures: &dyn Pictures, list: &mut DrawList) {
+        let living = self.manager.living();
+        for id in living.ids() {
+            if let Some(seen) = living.seen(*id) {
+                self.looks.draw(seen, between, pictures, list);
+            }
+        }
     }
 
     pub fn living(&self) -> &Living {
