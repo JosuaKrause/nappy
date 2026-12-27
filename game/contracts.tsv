@@ -644,7 +644,7 @@ street-things	CityDecals	Litter	trait	ports::Dressing ports::TagNow
 street-things	Prop	GarbageSacks	trait	ports::Dressing ports::TagNow	
 the-cordon	CarriedPoles	HandPlaces	trait	ports::HandPlaces	
 the-cordon	CordonOfficer	HandPlaces	trait	ports::HandPlaces	
-the-cordon	KeptWalkField	WalkFieldRepair	moved	ports::KeptWalk::lay	
+the-cordon	KeptWalkField	WalkFieldRepair	moved	facts::walk_repair::shut_more	
 the-cordon	ParkCordon	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 the-cordon	ParkCordon	EventManager	trait	ports::LiveEvents ports::EventsAtHand ports::SendAsk ports::LivesADay	
 the-cordon	ParkCordon	Navigator	trait	ports::WayFinder	

@@ -92,8 +92,13 @@ pub struct Walked {
     pub left: Vec<Vec2>,
     pub heading: Vec2,
     pub travelled: f64,
-    /// The ground stopped it before the distance was covered.
+    /// A solid stopped it short of a point with nothing at all taken.
     pub stopped: bool,
+    /// The way it was last walking toward any point, reached or not; zero where it walked toward none.
+    pub toward: Vec2,
+    /// How much of the distance it was given is left: the points ran out first, or it was stopped. Nothing where a
+    /// solid let it slide.
+    pub unwalked: f64,
 }
 
 /// What a way is asked for.
@@ -110,6 +115,65 @@ pub struct PathAsk {
     pub near: f64,
 }
 
+impl PathAsk {
+    /// Where `inner` has a size the way may run along it, `avoid` less its outer ring, rather than outside `avoid`,
+    /// if going outside is more than this much longer, in px, or there is no way outside. The old
+    /// `ParkCordon.EDGE_ROW_SLACK`, the only slack the old way round is asked with.
+    pub const EDGE_ROW_SLACK: f64 = 4.0 * 32.0;
+}
+
+/// How long something makes no ground before it looks for another way, in seconds: a chase for a way round, a
+/// departure for a way out. The old `Navigator.LOOKS_ROUND_AFTER`.
+pub const LOOKS_ROUND_AFTER: f64 = 0.5;
+
+/// How far up its lane the front of a column is created from her, just out of sight: the view's half height and the
+/// height of what it draws. What a caller asks to know whether the map holds a column's start before it asks where
+/// the start is. The old `SpawnSiting.lead_up_a_lane()`.
+pub fn lead_up_a_lane(drawing: Rect) -> f64 {
+    base::offscreen::min_boundary() + drawing.size.y()
+}
+
+/// A goal of a sweep, as [`SweptWalks::sweep`] takes it: the number it is told apart by and its tiles. **The first
+/// tile is where it stands** (the start of its beat where it paces one, which does not move as it walks it), by which
+/// a sweep tells whether its goals are still the ones it was swept from; **the rest are where a touch counts**, every
+/// tile whose middle lies within `reach` and one tile of `at` or of any place of `beat`, in the order the sweep is
+/// seeded in. The old `WalkField._anchor_of()` and `_begin()`.
+pub fn goal_of(
+    world: &dyn WorldMap,
+    number: u32,
+    at: Vec2,
+    reach: f64,
+    beat: &[Vec2],
+) -> (u32, Vec<Cell>) {
+    let tile_size = base::tuning::TILE_SIZE as f64;
+    let within = reach + tile_size;
+    let mut tiles = vec![world.world_to_tile(beat.first().copied().unwrap_or(at))];
+    tiles_round(world, at, within, &mut tiles);
+    for pair in beat.windows(2) {
+        let (from, to) = (pair[0], pair[1]);
+        let steps = base::floats::ceili(from.distance_to(to) / tile_size).max(1);
+        for step in 0..=steps {
+            let place = from.lerp(to, f64::from(step as f32) / steps as f64);
+            tiles_round(world, place, within, &mut tiles);
+        }
+    }
+    (number, tiles)
+}
+
+/// Every tile on the map whose middle is within `within` of `at`, row by row.
+fn tiles_round(world: &dyn WorldMap, at: Vec2, within: f64, tiles: &mut Vec<Cell>) {
+    let center = world.world_to_tile(at);
+    let reach = world.grid().most_tiles_in(within) as i32;
+    for down in -reach..=reach {
+        for across in -reach..=reach {
+            let tile = center + Cell::new(across, down);
+            if world.in_bounds(tile) && world.tile_to_world(tile).distance_to(at) <= within {
+                tiles.push(tile);
+            }
+        }
+    }
+}
+
 /// The way a chaser takes to her, swept once from where she stands and read by all who chase her. It changes as it is
 /// asked, since a sweep is laid only when somebody asks and is kept for the next. A chaser keeps nothing of it.
 /// Replaces `src/world/chase_way.gd`.
@@ -120,6 +184,10 @@ pub trait ChaseWays {
     fn tiles_from(&self, world: &dyn WorldMap, mover: Mover, from: Vec2) -> Option<u32>;
     /// How many it would be with nothing in between.
     fn tiles_straight_from(&self, from: Vec2) -> u32;
+    /// Whether anything is known of the way from `from`: a sweep has come as far as it, or has run out without.
+    /// Where this is true and [`ChaseWays::tiles_from`] is `None`, there is no way; where it is false, none is known
+    /// yet. The old `tiles_from() != ChaseWay.NOT_KNOWN`.
+    fn knows_the_way(&self, world: &dyn WorldMap, from: Vec2) -> bool;
     /// The way itself.
     fn way_from(&self, world: &dyn WorldMap, mover: Mover, from: Vec2) -> Vec<Vec2>;
     /// The way to go now, of length 1: `straight` where the line to her is open, else along the way.
@@ -175,6 +243,14 @@ pub enum StartRule {
     ClearOfTheBoundary,
     ClearRun,
     ReachesHer,
+}
+
+impl StartRule {
+    /// What a contact, a guard, a mast's foot or a neighbor's start passes to stand where it does: legal ground she
+    /// can walk onto today.
+    pub const CONTACT_GROUND: [Self; 2] = [Self::LegalGround, Self::OpenToIt];
+    /// The same with held ground allowed, for the contact on a held street.
+    pub const HELD_CONTACT_GROUND: [Self; 2] = [Self::GroundEvenIfHeld, Self::OpenToIt];
 }
 
 /// Who wants to start.
@@ -294,6 +370,8 @@ impl WayFinder for FakeWays {
             heading: Vec2::default(),
             travelled: 0.0,
             stopped: false,
+            toward: Vec2::default(),
+            unwalked: 0.0,
         };
         while let Some(&next) = walked.left.first() {
             let far = walked.at.distance_to(next);
@@ -309,6 +387,7 @@ impl WayFinder for FakeWays {
             let got = self.move_to(world, walked.at, wanted, mover);
             if far > 0.0 {
                 walked.heading = walked.at.direction_to(next);
+                walked.toward = walked.heading;
             }
             walked.travelled += walked.at.distance_to(got);
             walked.stopped = got != wanted;
@@ -318,6 +397,7 @@ impl WayFinder for FakeWays {
             }
             walked.left.remove(0);
         }
+        walked.unwalked = (distance - walked.travelled).max(0.0);
         walked
     }
     fn clear_line(
@@ -386,6 +466,9 @@ impl ChaseWays for FakeWays {
         let legs = std::iter::once(&from).chain(&self.round).zip(&self.round);
         let far: f64 = legs.map(|(one, next)| one.distance_to(*next)).sum();
         (!self.round.is_empty()).then(|| whole_tiles(far / self.tile))
+    }
+    fn knows_the_way(&self, _world: &dyn WorldMap, _from: Vec2) -> bool {
+        !self.round.is_empty()
     }
     fn tiles_straight_from(&self, from: Vec2) -> u32 {
         let far = self.round.last().map_or(0.0, |her| from.distance_to(*her));
