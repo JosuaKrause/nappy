@@ -74,6 +74,7 @@ impl Turns for Corners {
             exit_corridor: 0,
             length: 80.0 + self.longer,
             covered: 0.0,
+            radius: 50.0,
             room_behind: 0.0,
         })
     }

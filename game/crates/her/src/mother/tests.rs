@@ -404,3 +404,150 @@ fn who_is_led_goes_no_way_of_her_own_for_the_lead_that_grows() {
     };
     assert_eq!(led_with(Vec2::new(60.0, 40.0)), led_with(Vec2::ZERO));
 }
+
+/// Where a recording has her: nothing like where `keys` would take her from [`HOME`].
+fn there() -> HerPlaced {
+    HerPlaced {
+        place: HOME + Vec2::new(-30.0, 20.0),
+        facing: Vec2::new(-1.0, 0.0),
+        velocity: Vec2::new(0.0, -100.0),
+        run_excess: 0.25,
+        stride: 7.5,
+    }
+}
+
+fn put(her: &mut Her, keys: HerKeys, at: &HerPlaced) -> HerNow {
+    her.step_to(STEP, &keys, &street(), at)
+}
+
+#[test]
+fn put_somewhere_by_a_recording_she_is_as_it_says_and_not_as_her_keys_would_have_her() {
+    let mut her = made(false);
+    let at = there();
+    let now = put(&mut her, keys(EAST), &at);
+    assert_eq!(
+        (now.place, now.facing, now.velocity),
+        (at.place, at.facing, at.velocity)
+    );
+    assert_eq!((now.run_excess, her.now().run_excess), (0.25, 0.25));
+    assert_eq!((now.keys, now.steering), (EAST, EAST));
+    assert_eq!(now.went, (at.place - HOME) / STEP);
+    assert!(now.has_stepped);
+    let beside = at.place + at.facing * tuning::PLAYER_BODY_RADIUS;
+    assert_eq!(
+        now.ground,
+        HerGround::with_stroller(at.place, beside, PRAM_BODY_RADIUS)
+    );
+    let seen = her.seen();
+    assert_eq!((seen.place_before, seen.place), (HOME, at.place));
+    assert_eq!((seen.facing, seen.stride), (at.facing, 7.5));
+    assert_eq!(seen.way, her.makeup.figure.way_after(None, at.facing));
+    // Her legs went by the pace she is given: 100 px a second, which is no run.
+    let cycle = her.makeup.figure.cycle(false);
+    let covered = street().ground_rule().travel().length(at.velocity * STEP) / cycle;
+    assert!((seen.covered_last_step - covered).abs() < 1e-12);
+}
+
+#[test]
+fn put_by_a_recording_she_has_stepped_only_by_keys_of_her_own_and_to_another_place() {
+    let has_stepped = |way: Vec2, at: Vec2, is_led: bool| {
+        let mut her = made(false);
+        if is_led {
+            her.carry_out(&[HerOrder::Lead(EAST, 60.0)]);
+        }
+        let at = HerPlaced {
+            place: at,
+            ..there()
+        };
+        put(&mut her, keys(way), &at).has_stepped
+    };
+    let away = HOME + EAST * 2.0;
+    assert!(has_stepped(EAST, away, false));
+    assert!(!has_stepped(Vec2::ZERO, away, false));
+    assert!(!has_stepped(EAST, HOME, false));
+    assert!(!has_stepped(EAST, away, true));
+}
+
+#[test]
+fn put_by_a_recording_her_hold_the_shove_and_the_mark_over_her_run_down() {
+    let mut her = made(false);
+    her.carry_out(&[
+        HerOrder::Detain(0.5),
+        HerOrder::Shove(EAST * 90.0),
+        HerOrder::Warn(Alert::Soon, 0.1, AlertSource::Events),
+    ]);
+    let still = HerPlaced {
+        place: HOME,
+        velocity: Vec2::ZERO,
+        ..there()
+    };
+    let now = put(&mut her, keys(EAST), &still);
+    assert_eq!((now.steering, now.alert), (Vec2::ZERO, Alert::Soon));
+    assert_eq!(
+        now.place, HOME,
+        "what is left of a shove is in the place given"
+    );
+    assert!((her.seen().alert_phase - STEP).abs() < 1e-12);
+    // 30 px a second of the shove ran out in that step, so her own next one is pushed by 60.
+    let pushed = free(&mut her, keys(Vec2::ZERO), 1).place;
+    assert_eq!(pushed, HOME + EAST * 60.0 * STEP);
+    for _ in 0..3 {
+        put(&mut her, keys(EAST), &still);
+    }
+    assert_eq!(
+        (her.now().alert, her.seen().alert),
+        (Alert::None, Alert::None)
+    );
+    assert!(!her.now().hold.is_free());
+    for _ in 0..12 {
+        put(&mut her, keys(EAST), &still);
+    }
+    assert!(her.now().hold.is_free());
+}
+
+/// Walks her by keys, with a wall, a shove, a hold and a mark on the way, and once more with each step's end handed in.
+#[test]
+fn a_walk_put_where_another_went_is_that_walk_in_all_but_how_far_she_got_under_a_push() {
+    let (mut walked, mut given) = (made(false), made(false));
+    let street = street();
+    let mut was_pushed = false;
+    for step in 0..120 {
+        let orders: &[HerOrder] = match step {
+            30 => &[HerOrder::Shove(SOUTH * 120.0)],
+            50 => &[HerOrder::Detain(0.4)],
+            80 => &[HerOrder::Warn(Alert::Now, 0.5, AlertSource::Crowd)],
+            _ => &[],
+        };
+        walked.carry_out(orders);
+        given.carry_out(orders);
+        let keys = if step < 70 { keys(EAST) } else { run(SOUTH) };
+        let solid = if step < 10 { all_round() } else { Vec::new() };
+        let own = walked.step(STEP, &keys, &street, &FakeSlide, &solid);
+        walked.note_the_camera();
+        let at = HerPlaced {
+            place: own.place,
+            facing: own.facing,
+            velocity: own.velocity,
+            run_excess: own.run_excess,
+            stride: walked.seen().stride,
+        };
+        let mut put = given.step_to(STEP, &keys, &street, &at);
+        let camera = walked.camera();
+        given.note_the_camera_at(camera.place(), camera.margin());
+        was_pushed |= put.went != own.went;
+        assert!(put.went == own.went || (30..34).contains(&step), "{step}");
+        put.went = own.went;
+        assert_eq!(put, own, "{step}");
+        assert_eq!(given.seen(), walked.seen(), "{step}");
+        assert_eq!(
+            (given.camera().place(), given.camera().margin()),
+            (camera.place(), camera.margin()),
+        );
+        walked.end_the_step();
+        given.end_the_step();
+    }
+    assert!(
+        was_pushed,
+        "a recording has her place after the push, so it counts into how far she got"
+    );
+}

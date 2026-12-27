@@ -200,6 +200,10 @@ pub trait CrowdBody: Gives {
     fn step(&mut self, streets: &mut Streets<'_>, delta: f64);
     /// It is no longer sure of any step ahead.
     fn end_the_plan(&mut self);
+    /// Whether somebody on the road stands before a car has changed outside their own step: they were told to, or may go on
+    /// ([`Traffic::stands_before_a_car`]). They have another velocity from now on, which the next car asked and what she
+    /// gets of them go by.
+    fn hear_of_the_cars(&mut self, streets: &Streets<'_>);
     /// The caret over it is worked out ([`CrowdSeen::caret`]), for a car: from whether its way strikes her and from
     /// [`crate::expected_impact`], both for where she stood in the last picture ([`AllThatLands::her`]). The keeper calls
     /// it after its step; a body no picture has met yet is handed `None` and has no caret.
@@ -600,6 +604,9 @@ impl CrowdBody for FakeLaneBody {
     }
     fn end_the_plan(&mut self) {
         self.asked.push("end_the_plan");
+    }
+    fn hear_of_the_cars(&mut self, _streets: &Streets<'_>) {
+        self.asked.push("hear_of_the_cars");
     }
     fn mark(&mut self, _city: CityNow<'_>, lands: Option<&AllThatLands>) {
         self.asked

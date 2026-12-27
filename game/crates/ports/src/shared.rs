@@ -12,7 +12,7 @@ use base::{
     Cell, HerGround, Rect, StreetKind, StreetLattice, Vec2, VehicleFootprint, tuning, vehicle_touch,
 };
 use facts::{BodyStance, CityNow, EventPlan, TrafficSignals, WorldMap};
-use rows::EventDef;
+use rows::{EventDef, PictureSizes, event_pictures, kit_fire};
 use std::rc::Rc;
 
 /// The junction boxes along a street, by their number from its beginning. Replaces `src/crowd/junction_boxes.gd`:
@@ -567,6 +567,13 @@ pub trait Gives {
         let _ = at;
         0.0
     }
+    /// Whether it gives nothing to her, who is at `at` and goes on at `velocity`, now and at every moment the sums look
+    /// ahead to ([`tuning::EXPECTED_IMPACT_HORIZON`]), however it and she close in on each other: then the sums leave it
+    /// out without asking moment by moment. `false` where it cannot tell, and it is asked.
+    fn is_out_of_reach(&self, at: Vec2, velocity: Vec2) -> bool {
+        let _ = (at, velocity);
+        false
+    }
 }
 
 /// A source that gives the same everywhere for as long as it lasts.
@@ -670,12 +677,48 @@ pub fn stands_in_a_pit(city: CityNow<'_>, row: &EventDef, at: Vec2, facing: Vec2
     is_in_a_pit(city, &row, &stance)
 }
 
-/// The middle of what burns of a house front that is on fire, in px along the front from its western edge, `None` where
-/// nothing does: a fire on any one tile of a front burns its whole width. The engine stops before it, and the flames are
-/// drawn round it. Replaces `BuildingFire.middle()`.
-pub fn middle_of_the_fire(parts: &crate::FrontParts) -> Option<f64> {
-    let _ = parts;
-    todo!()
+/// The middle of what burns of a house front that is on fire, in px along the front from its foot, `None` where nothing
+/// does: a fire on any one tile of a front burns its whole width. The engine stops before it. Replaces
+/// `BuildingFire.middle()`.
+///
+/// Half way between the west end of the first window, door, shop or way into a public house that burns and the east end of
+/// the last, each as wide as the picture of its fire with no flame out of it (`sizes`). A window the fire leaves out
+/// counts for nothing, and so does the hole in the roof.
+pub fn middle_of_the_fire(parts: &crate::FrontParts, sizes: &PictureSizes) -> Option<f64> {
+    let (mut from, mut to) = (f64::INFINITY, f64::NEG_INFINITY);
+    let mut burn = |opening: kit_fire::Loop, at: Vec2| {
+        let size = event_pictures::native_size(sizes, &opening.picture(0));
+        let lit = Rect::at(at - opening.ground_point(), size);
+        from = minf(from, lit.position.x());
+        to = maxf(to, lit.end().x());
+    };
+    for &(window, at) in &parts.windows {
+        if parts.kept_from_fire.contains(&window) {
+            continue;
+        }
+        // A ground floor's window has bars, and only one of an upper floor is told tall.
+        let which = match (window.y, parts.in_stone.contains(&window)) {
+            (0, false) => kit_fire::Opening::Barred,
+            (0, true) => kit_fire::Opening::BarredInStone,
+            (_, true) => kit_fire::Opening::InStone,
+            (_, false) if parts.tall.contains(&window) => kit_fire::Opening::Tall,
+            (_, false) => kit_fire::Opening::Plain,
+        };
+        burn(kit_fire::window(which, kit_fire::Flame::Inside), at);
+    }
+    if let Some(at) = parts.entrance {
+        burn(kit_fire::door(), at);
+    }
+    for &at in &parts.shops {
+        burn(kit_fire::shop(), at);
+    }
+    if let Some(at) = parts.portico {
+        burn(kit_fire::porch(), at);
+    }
+    if let Some((which, at)) = parts.stone_entrance {
+        burn(kit_fire::entrance(which), at);
+    }
+    (from <= to).then_some((from + to) * 0.5)
 }
 
 /// The car that is called to a front, whose ground the road has to hold.
@@ -844,6 +887,9 @@ pub fn add_what_it_will_give(
     world: &dyn WorldMap,
     series: &mut [f64],
 ) {
+    if source.is_out_of_reach(her.place, her.velocity) {
+        return;
+    }
     if stays_as_it_is(source, her.velocity) {
         // What it gives now, held for every moment: a named approximation, as its gain of 0 is.
         let rate = source.gives_at(world, her.place, 0.0);
