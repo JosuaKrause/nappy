@@ -92,6 +92,12 @@ impl ParkCordon {
         }
     }
 
+    /// Takes over the walk home already swept outside the park, so that the first step sweeps no city: the field the
+    /// root keeps as `ports::KeptWalk` for the resistance, handed over once the cordon has gone up.
+    pub fn use_ground(&mut self, ground: &KeptWalkField) {
+        self.kept = ground.clone();
+    }
+
     /// The plans drawn for her walk while the park's ground was cleared, which have no place yet: whoever sends things
     /// to her lays them on her way ([`ports::SendAsk::OnHerWay`]). Taken after each step.
     pub fn take_what_her_walk_is_owed(&mut self) -> Vec<PlanId> {
