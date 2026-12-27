@@ -93,3 +93,50 @@ fn a_tile_with_no_flight_beside_it_stays_whole() {
         0
     );
 }
+
+/// A stairwell turned about, so that its landing lies west of the wedge: the wedge is found and cut from that side too,
+/// and the way down from it is the other way.
+#[test]
+fn a_wedge_with_its_landing_to_the_west_is_cut_from_there() {
+    let laid = Layout::laid();
+    let origin = crate::layout::Part::StairwellLeft.origin();
+    let mut plan = laid.clone();
+    plan.floor = base::OrderedMap::new();
+    for (tile, kind) in laid.floor.iter() {
+        if crate::layout::Part::at(*tile) != Some(crate::layout::Part::StairwellLeft) {
+            continue;
+        }
+        let turned = match kind {
+            Kind::StairTopE => Kind::StairTopW,
+            Kind::StairMiddleE => Kind::StairMiddleW,
+            Kind::StairCornerE => Kind::StairCornerW,
+            Kind::StairTopW => Kind::StairTopE,
+            Kind::StairMiddleW => Kind::StairMiddleE,
+            Kind::StairCornerW => Kind::StairCornerE,
+            other => *other,
+        };
+        let x = origin.x + 9 - (tile.x - origin.x);
+        plan.floor.insert(Cell::new(x, tile.y), turned);
+    }
+    plan.rubble = base::CellRect::new(0, 0, 0, 0);
+    let bands = bands_of(&plan);
+    let found: Vec<(Cell, i64)> = (0..18)
+        .flat_map(|y| (0..10).map(move |x| origin + Cell::new(x, y)))
+        .filter(|tile| !plan.is_walkable(*tile))
+        .map(|tile| (tile, slope_down_from_the_wedge(&plan, &bands, tile)))
+        .filter(|(_, down)| *down != 0)
+        .collect();
+    assert_eq!(found.len(), 1, "{found:?}");
+    let (tile, down) = found[0];
+    assert_eq!(plan.kind_at(tile + Cell::LEFT), Kind::StairwellFloor);
+    assert_eq!(down, 1);
+    let outline = cut_outline(&plan, &bands, tile).expect("cut");
+    let furthest = outline
+        .iter()
+        .map(|point| -point.x())
+        .fold(f64::MIN, base::floats::maxf);
+    assert!(
+        furthest <= 16.0 - (tuning::PLAYER_BODY_RADIUS + 1.5) + 1.0e-4,
+        "{furthest}"
+    );
+}

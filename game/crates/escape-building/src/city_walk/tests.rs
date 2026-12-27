@@ -420,3 +420,67 @@ fn both_exits_are_walked_to_over_the_ways_alone_and_the_same_city_gives_them_aga
     assert_eq!(again.walk().streets, walk.streets);
     assert_eq!(again.summary(3), first.summary(3));
 }
+
+/// The steps of a way are one walk: from the door, each next to the one before, over exactly its cells.
+#[test]
+fn every_step_of_a_way_is_beside_the_one_before_and_in_its_cells() {
+    let map = drawn(&PARKS).finish();
+    let route = route(&map);
+    let mut today = Today::new(&map);
+    today.recompute_calm(&map, &CityState::new());
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let grid = ReachabilityGrid::build(now, None);
+    let door = grid.node_at(map.grid().tile_at(route.walk().start));
+    for chain in route.chains() {
+        assert_eq!(chain.nodes[0], door);
+        for pair in chain.nodes.windows(2) {
+            let is_beside = pair[0] == pair[1]
+                || grid
+                    .neighbors(pair[0])
+                    .iter()
+                    .any(|edge| edge.neighbor == pair[1]);
+            assert!(is_beside, "{pair:?}");
+        }
+        let mut walked = OrderedSet::new();
+        for node in &chain.nodes {
+            walked.insert(grid.cell_of(*node));
+        }
+        assert_eq!(walked.len(), chain.cells.len());
+        assert!(walked.iter().all(|cell| chain.cells.has(cell)));
+    }
+    // The planner of a day is handed the same walk through the building's head.
+    let here = crate::building::Building::new(map.lattice().ground_rule());
+    let handed = ports::PlansTheEscape::walk_through_the_city(&here, now);
+    let walk = route.walk();
+    assert_eq!(handed.streets, walk.streets);
+    assert_eq!(
+        (handed.start, handed.ends.clone()),
+        (walk.start, walk.ends.clone())
+    );
+    assert_eq!(handed.tiles.len(), walk.tiles.len());
+}
+
+/// Calm ground that is one place only by the way westward is one place: two arms of it, neither large enough alone.
+#[test]
+fn a_calm_place_is_one_however_its_ground_turns() {
+    let lattice = lattice();
+    let corner = lattice.block_rect(Cell::new(5, 0)).position;
+    // An arm down from the top, 10 tiles, and from its foot an arm to the west, 8 more.
+    let down = CellRect::at(corner + Cell::new(8, 0), Cell::new(2, 5));
+    let west = CellRect::at(corner + Cell::new(0, 4), Cell::new(8, 1));
+    let mut draft = drawn(&PARKS);
+    draft.fill_rect(down, TileType::Park);
+    draft.fill_rect(west, TileType::Park);
+    let map = draft.finish();
+    let route = route(&map);
+    let (ground, arm) = (cells_of(&map, down), cells_of(&map, west));
+    assert!(
+        route.chains()[0]
+            .cells
+            .iter()
+            .any(|cell| ground.has(cell) || arm.has(cell))
+    );
+}

@@ -165,3 +165,11 @@ fn a_black_that_ends_exactly_takes_her_through_at_the_next_picture_with_all_of_i
     let (told, black) = picture(0.175);
     assert_eq!((told, black), (1, 0.5));
 }
+
+#[test]
+fn the_light_is_that_of_the_part_she_stands_in_from_the_first_picture_on() {
+    let mut walk = Walk::begun();
+    assert_eq!(walk.doors.lit_for(), Some(Part::HallwaySecond));
+    walk.stand(walk.building.start_in("basement"), 0.1);
+    assert_eq!(walk.doors.lit_for(), Some(Part::Basement));
+}

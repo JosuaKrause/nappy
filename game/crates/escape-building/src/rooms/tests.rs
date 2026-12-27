@@ -369,3 +369,26 @@ fn a_picture_the_table_does_not_have_is_left_out() {
     rooms.draw(true, &mut list);
     assert!(list.drawn().is_empty());
 }
+
+/// What the fire lights breathes with it.
+#[test]
+fn the_fires_light_on_the_pictures_is_as_strong_as_the_fire_is() {
+    let mut rooms = Rooms::new(&building(), &pictures());
+    rooms.picture(0.4);
+    let strength = flicker(0.4);
+    assert_ne!(strength, flicker(0.0));
+    let mut lit = 0;
+    for (name, drawn) in drawn_of(&rooms, false, None) {
+        if name.contains("firelight") {
+            assert_eq!(
+                drawn.tint,
+                Color::new(strength, strength, strength),
+                "{name}"
+            );
+            lit += 1;
+        } else {
+            assert_eq!(drawn.tint, Color::WHITE, "{name}");
+        }
+    }
+    assert_eq!(lit, 4);
+}
