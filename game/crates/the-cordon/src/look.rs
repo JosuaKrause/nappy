@@ -240,10 +240,10 @@ impl CordonLook {
         &self.missing
     }
 
-    /// Where the hand of one who carries is, from his place.
+    /// Where the hand of one who carries is: the old order of the sum, each in 32 bits.
     fn held_at(&self, carries: ports::CordonCarries, drawing: Drawing) -> Vec2 {
         let name = &self.arm_names[arm_at(carries, drawing.way)];
-        drawing.off() + self.hands.hand(name, drawing.number())
+        drawing.at + drawing.off() + self.hands.hand(name, drawing.number())
     }
 
     /// Where the hand of an officer was as he let a pole go.
@@ -257,7 +257,7 @@ impl CordonLook {
             },
             shown: from.walked.unwrap_or(0.0),
         };
-        drawing.at + self.held_at(from.carries, drawing)
+        self.held_at(from.carries, drawing)
     }
 
     /// How far off its place a pole is drawn.
@@ -423,7 +423,7 @@ impl CordonLook {
                 if drawing.way == UP && carries.arm != 0 && carries.arm != HOLDING as u8 {
                     ends_on = drawing.at.y() - 2.0 * A_HAIR;
                 }
-                let hand = drawing.at + self.held_at(carries, drawing);
+                let hand = self.held_at(carries, drawing);
                 let up = if carries.arm >= FIRST_WITH_A_POLE {
                     (HOUSING - GRIP) * HOW_FAR_OUT[usize::from(carries.arm)]
                 } else {

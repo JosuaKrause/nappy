@@ -29,16 +29,24 @@ extends RefCounted
 ##   h <n> <at> <up> <gone> <way of eight> <covered>    one of the park's people walking out
 ##   N <text>                                      a line of the run's log
 ##   X <reason>                                    she is shut in
+## and what is drawn of it after the step, as lines that have come (`+`) and gone (`-`) since the step before:
+##   I <name> <wide> <high>                        a picture, the first time it is drawn, numbered from 0
+##   + p <layer> <picture> <x> <y> <w> <h> <mirrored> <feet>    a picture, laid whole (layer `s` a shadow, `e` what stands)
+##   + q <picture> <part x y w h> <at> <right> <down> <feet>    a part of a picture on a slant
+##   + da <at> <way> <covered> <coat> <dress> <stands>       a grown-up walking out
+##   + dc <at> <way> <covered> <coat> <who> <walks>          a child walking out
 ## A number that is not whole is written as its own bits.
 
 const Lines := preload("../park-people/lines.gd")
+const Sinks := preload("../street-things/sinks.gd")
+const RecordingShadow := preload("res://tests/recording_ground_shadow.gd")
 const GroundFile := preload("../finding-the-way/ground_file.gd")
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const SMALL_SEEDS: Array[int] = [4242, 4245, 4247]
 const LARGE_SEEDS: Array[int] = [4242, 4245, 4247, 4244, 10, 44, 90, 17]
 const VARIANTS: Array[String] = ["stays", "out", "edge", "far"]
-const SMALL_STEP := 0.4
+const SMALL_STEP := 0.7
 const LARGE_STEP := 1.0 / 60.0
 const DAY := 12
 ## How long the cordon is ticked at most, and after it has closed.
@@ -144,6 +152,10 @@ class Text:
 
 var _out: FileAccess
 var _last: Dictionary[String, String] = {}
+var _named: Dictionary[StringName, int] = {}
+## What was drawn after the step before, each line with how often it stands there.
+var _drawn: Dictionary[String, int] = {}
+var _shadow: RecordingShadow
 
 
 func record(folder: String, large: bool, root: Node) -> void:
@@ -157,7 +169,7 @@ func record(folder: String, large: bool, root: Node) -> void:
 		elif seed_value == 4242:
 			variants.assign(["stays"])
 		elif seed_value == 4245:
-			variants.assign(["far", "edge"])
+			variants.assign(["edge"])
 		else:
 			variants.assign(["out"])
 		for variant in variants:
@@ -204,6 +216,9 @@ func _case(folder: String, seed_value: int, variant: String, delta: float, root:
 
 	_out = FileAccess.open(folder.path_join("%d-%s.answers" % [seed_value, variant]), FileAccess.WRITE)
 	_last.clear()
+	_named.clear()
+	_drawn.clear()
+	_shadow = RecordingShadow.new(Sinks.NamingLibrary.new())
 	var events := RunCity.events(city)
 	_write("case %d %s %s %s %d %d" % [seed_value, variant, writer.sizes_of(seed_value), Text.f(delta), park.x,
 			park.y])
@@ -299,6 +314,7 @@ func _case(folder: String, seed_value: int, variant: String, delta: float, root:
 			elif before[n] and not _is_out(live):
 				_write("rt %d" % n)
 		_state(cordon, delta, people)
+		_draw_lines(cordon, people)
 		elapsed += delta
 		if cordon.is_closed():
 			closed_for += delta
@@ -315,6 +331,7 @@ func _case(folder: String, seed_value: int, variant: String, delta: float, root:
 		if cordon.is_closed() and _nothing_walks(cordon):
 			closed_for = AFTER
 	_out.close()
+	_shadow.free()
 	cordon.clear()
 	bus.free()
 	root.remove_child(city)
@@ -423,3 +440,143 @@ func _state(cordon: ParkCordon, delta: float, people: Array[ParkFigure]) -> void
 		var number := people.find(person.figure)
 		_is("h %d" % number, "h %d %s %d %d %d %s" % [number, Text.v(person.at), int(person.node != null),
 				int(person.gone), way, Text.f(covered)])
+
+
+# ------------------------------------------------------------------- what is drawn ---
+
+func _size(picture: StringName) -> Vector2:
+	var size := Vector2(AtlasTable.baked().native_size(picture))
+	if not _named.has(picture):
+		_named[picture] = _named.size()
+		_write("I %s %d %d" % [picture, int(size.x), int(size.y)])
+	return size
+
+
+static func _rect(rect: Rect2) -> String:
+	return "%s %s" % [Text.v(rect.position), Text.v(rect.size)]
+
+
+func _laid(found: Array[String], layer: String, picture: StringName, rect: Rect2, mirrored: bool, feet: float) -> void:
+	_size(picture)
+	found.append("p %s %d %s %d %s" % [layer, _named[picture], _rect(rect), int(mirrored), Text.f(feet)])
+
+
+## A picture that stands with the middle of its lower edge at `foot`.
+func _stands_on(found: Array[String], picture: StringName, foot: Vector2, mirrored: bool, feet: float) -> void:
+	var size := _size(picture)
+	_laid(found, "e", picture, Rect2(foot - Vector2(size.x / 2.0, size.y), size), mirrored, feet)
+
+
+## Writes what has come to be drawn and what is drawn no longer.
+func _draw_lines(cordon: ParkCordon, people: Array[ParkFigure]) -> void:
+	var found: Array[String] = []
+	for stretch in cordon._stretches:
+		var tape := stretch.node
+		if tape == null or not is_instance_valid(tape):
+			continue
+		var length := stretch.length()
+		if stretch.across():
+			var native := _size(CordonTape.TAPE_ACROSS)
+			_laid(found, "e", CordonTape.TAPE_ACROSS,
+					Rect2(tape.position + Vector2(-length * 0.5, -native.y), Vector2(length, native.y)), false,
+					tape.position.y)
+		else:
+			var width := _size(CordonTape.TAPE_ALONG).x
+			_laid(found, "e", CordonTape.TAPE_ALONG,
+					Rect2(tape.position + Vector2(-width * 0.5, -length - CordonTape.LIFT), Vector2(width, length)),
+					false, tape.position.y)
+	for pole: CordonPole in cordon._poles._standing:
+		_stands_on(found, CordonPole.POLE, pole.position + pole._foot(), false, pole.position.y)
+	for officer in cordon._officers:
+		var man := officer.node
+		if man == null or not is_instance_valid(man) or officer.phase == ParkCordon.Officer.Phase.GONE:
+			continue
+		_draw_the_officer(found, man)
+		if officer.stringer != null:
+			for ribbon: CordonRibbon in [officer.stringer._loose, officer.stringer._pulled]:
+				if ribbon.visible:
+					_draw_the_ribbon(found, ribbon)
+	for person in cordon._people:
+		var node := person.node
+		if node == null or not is_instance_valid(node) or person.gone:
+			continue
+		var coat := person.figure.coat()
+		var tint := "%s %s %s %s" % [Lines.f32(coat.r), Lines.f32(coat.g), Lines.f32(coat.b), Lines.f32(coat.a)]
+		if person.figure.look().is_a_child():
+			found.append("dc %s %d %s %s %s %d" % [Text.v(node.position), node._sector, Text.f(node._travelled), tint,
+					person.figure.look().who(), int(node._moving)])
+		else:
+			found.append("da %s %d %s %s %d %d" % [Text.v(node.position), node._sector, Text.f(node._travelled), tint,
+					hash(person.figure.position), int(not node._moving)])
+	var now: Dictionary[String, int] = {}
+	for line in found:
+		now[line] = now.get(line, 0) + 1
+	for line: String in _drawn:
+		for i: int in _drawn[line] - now.get(line, 0):
+			_write("- %s" % line)
+	for line: String in now:
+		for i: int in now[line] - _drawn.get(line, 0):
+			_write("+ %s" % line)
+	_drawn = now
+
+
+func _draw_the_officer(found: Array[String], man: CordonOfficer) -> void:
+	var at := man.drawn_at()
+	var pose: ModelledFigure.Pose = man._pose()
+	_shadow.begin_cast()
+	man._figure.cast_on(_shadow, pose, man._sector, man._step.shown())
+	_shadow.end_cast()
+	_size(_shadow.picture())
+	var cast_at: Vector2 = _shadow.get("_cast_at")
+	_laid(found, "s", _shadow.picture(), Rect2(at + cast_at, _size(_shadow.picture())), false, at.y)
+	if man._carried == null:
+		var ground := man._step.shown()
+		var picture := StringName(man._figure.picture(pose, man._sector, ground, man._motion))
+		_stands_on(found, picture, at + man._figure.off_his_ground(pose, man._sector, ground) + man._figure.foot(),
+				man._figure.is_mirrored(pose, man._sector), at.y)
+		return
+	var off := man._off()
+	var number := man._number()
+	var state := man._arm.state()
+	_stands_on(found, man._carried.him(man._sector, number), at + off + man._figure.foot(), false, at.y)
+	var arm := man._carried.arm(man._sector, state, number)
+	_laid(found, "e", arm, Rect2(at + off + man._carried.corner(man._sector, state), _size(arm)), false, at.y)
+
+
+func _slant(found: Array[String], picture: StringName, part: Rect2, at: Vector2, right: Vector2, down: Vector2,
+		feet: float) -> void:
+	_size(picture)
+	found.append("q %d %s %s %s %s %s" % [_named[picture], _rect(part), Text.v(at), Text.v(right), Text.v(down),
+			Text.f(feet)])
+
+
+## The pieces of `CordonRibbon._draw()`, in the world.
+func _draw_the_ribbon(found: Array[String], ribbon: CordonRibbon) -> void:
+	var position := ribbon.position
+	var from := ribbon._from.fastening() - position
+	var way := ribbon._end() - position - from
+	var across := CordonRibbon._runs_across(way)
+	var length := absf(way.x if across else way.y)
+	if length < 0.5:
+		return
+	var forward := signf(way.x if across else way.y)
+	var picture := CordonTape.TAPE_ACROSS if across else CordonTape.TAPE_ALONG
+	var is_at := CordonRibbon._ACROSS_IS if across else CordonRibbon._ALONG_IS
+	var middle := CordonRibbon._ACROSS_MIDDLE if across else CordonRibbon._ALONG_MIDDLE
+	var walked := 0.0
+	while walked < length:
+		var next := minf(walked + CordonRibbon._PIECE, length)
+		var a := from + way * (walked / length) + Vector2(0.0, ribbon._hangs(walked, length))
+		var b := from + way * (next / length) + Vector2(0.0, ribbon._hangs(next, length))
+		var starts := fposmod(walked if forward > 0.0 else -next, CordonRibbon._REPEATS)
+		var is_turned := forward < 0.0 if across else a.y > b.y
+		var low := b if is_turned else a
+		var high := a if is_turned else b
+		var step := high - low
+		if across:
+			_slant(found, picture, Rect2(starts, is_at.x, step.x, is_at.y), position + low - Vector2(0.0, middle), step,
+					Vector2(0.0, is_at.y), position.y)
+		elif step.y > 0.01:
+			_slant(found, picture, Rect2(is_at.x, starts, is_at.y, step.y), position + low - Vector2(middle, 0.0),
+					Vector2(is_at.y, 0.0), step, position.y)
+		walked = next

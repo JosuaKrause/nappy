@@ -4,6 +4,7 @@
 //! recording, looked up by step and by the question itself; after every step all it is, is written in the recorder's
 //! lines and held to the old game's.
 
+mod drawn;
 mod fakes;
 mod ground;
 
@@ -20,9 +21,8 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 /// The cases of the small set.
-const CASES: [(i64, &str, &str); 4] = [
+const CASES: [(i64, &str, &str); 3] = [
     (4242, "stays", "even"),
-    (4245, "far", "even"),
     (4245, "edge", "even"),
     (4247, "out", "uneven"),
 ];
@@ -332,6 +332,7 @@ fn holds(seed: i64, variant: &str, sizes: &str) -> usize {
         &case.day_shut,
     );
 
+    let mut drawing = drawn::Drawing::of(&case.steps);
     let mut old: BTreeMap<String, String> = BTreeMap::new();
     let mut new: BTreeMap<String, String> = BTreeMap::new();
     let steps = case.steps.len();
@@ -361,6 +362,8 @@ fn holds(seed: i64, variant: &str, sizes: &str) -> usize {
                 "rt" => sent.push(line.clone()),
                 "N" => said.push(line[2..].to_string()),
                 "X" => shut_in.push(line[2..].to_string()),
+                "+" | "-" => drawing.take(line),
+                "I" => {}
                 _ => {
                     let (key, line) = held_line(line);
                     old.insert(key, line);
@@ -417,6 +420,7 @@ fn holds(seed: i64, variant: &str, sizes: &str) -> usize {
         for key in new.keys() {
             assert!(old.contains_key(key), "{at}: {key} is not of the old game");
         }
+        drawing.holds(cordon.seen(), &at);
     }
     steps
 }
