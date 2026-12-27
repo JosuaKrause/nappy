@@ -44,6 +44,11 @@ classes, and change nothing of it.
   `crates/houses/tests/old_game/answers/` and is read by the tests of `houses` and of `shadows`.
 - **`city-making/`** makes cities and writes down every try at one, with what the routes and the regions answered while it
   was made. `city-making/ask.sh --help` says how it is run. Its small set stands in `crates/city-making/tests/answers/`.
+- **`finding-the-way/`** builds city days with their closures, seals and bodies and her walking, and asks for steps,
+  walks, ways, chases, sweeps and their repairs, the way past her and where a thing may start.
+  `finding-the-way/ask.sh --help` says how it is run. The small set and the grounds it was asked on stand in
+  `crates/finding-the-way/tests/old_game/answers/`, `finding-the-way/large.sha256` holds the large set's checksums, and
+  `OLD_GAME_ANSWERS` points the test at it.
 - **`bake/`** asks for the pictures the old game puts together as it starts, the grass with its clumps and the curbs
   in the route's yellow, which the bake without Godot makes, and for the engine's outlines of made pictures, which
   that bake traces itself. `bake/ask.sh --help` says how it is run; the answers stand in

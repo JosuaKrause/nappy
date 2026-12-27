@@ -86,9 +86,11 @@ func record(tree: SceneTree, folder: String, is_large: bool) -> void:
 		var laid := CityGenerator.generate(seed_value, lattice)
 		writer.keep(laid, seed_value, folder)
 		for day in range(1, int(days.max()) + 1):
+			var fence := starts.run().facts().fenced_park()
+			var fence_act := starts.run().facts().fenced_park_act()
 			starts.start(day)
 			if days.has(day):
-				_a_day(starts, writer, questions, asking, laid, seed_value, day, folder)
+				_a_day(starts, writer, questions, asking, laid, seed_value, day, fence, fence_act, folder)
 				list.store_line("%d %d %s" % [seed_value, day, writer.sizes_of(seed_value)])
 			starts.touch_the_steps_on_offer()
 			starts.settle()
@@ -105,12 +107,13 @@ func record(tree: SceneTree, folder: String, is_large: bool) -> void:
 
 
 func _a_day(starts: DayStarts, writer: GroundFile, questions: Questions, asking: Asking, laid: CityMap,
-		seed_value: int, day: int, folder: String) -> void:
+		seed_value: int, day: int, fence: Vector2i, fence_act: int, folder: String) -> void:
 	var city := starts.city()
 	RunCity.events(city).stream_within(INF)
 	var map := city.map()
 	var walk := _her_walk(map, seed_value * 100 + day)
-	var text := writer.ground(city, laid, starts.run().attempt_spend().block_arcs(), starts.run().calendar(), walk)
+	var text := writer.ground(city, laid, starts.run().attempt_spend().block_arcs(), starts.run().calendar(), fence,
+			fence_act, walk)
 	var file := FileAccess.open(folder.path_join("ground-%d-%d.json" % [seed_value, day]), FileAccess.WRITE)
 	file.store_string(text)
 	file.close()

@@ -4,7 +4,11 @@ extends "res://game/recordings/facts/city_file.gd"
 
 
 ## `laid` is the city as it was made, `city` the one the day stands in, `walk` her way as `[place, going]` pairs.
-func ground(city: City, laid: CityMap, state: CityState, calendar: RunCalendar, walk: Array) -> String:
+## `fence` is the park the run remembered as fenced when the day was dawned and `fence_act` the act it chose it in,
+## which is what the dawn is handed: a fence of an earlier act stands no longer and still keeps another from being
+## chosen.
+func ground(city: City, laid: CityMap, state: CityState, calendar: RunCalendar, fence: Vector2i, fence_act: int,
+		walk: Array) -> String:
 	var map := city.map()
 	var closures: Array[RoadClosure] = city.streets().closures()
 	var streets: Array = closures.filter(func(closure: RoadClosure) -> bool: return not closure is ParkClosure)
@@ -27,8 +31,8 @@ func ground(city: City, laid: CityMap, state: CityState, calendar: RunCalendar, 
 		_named("state", JSON.stringify(state.snapshot())),
 		_named("act", str(calendar.current_act())),
 		_named("spent", _list(calendar.settled_this_act(), _cell)),
-		_named("fenced", _cell(map.fenced_park_block()) if map.fenced_park_block() != Vector2i(-1, -1) else "null"),
-		_named("fenced_act", str(map.fenced_park_act())),
+		_named("fenced", _cell(fence) if fence != Vector2i(-1, -1) else "null"),
+		_named("fenced_act", str(fence_act)),
 		_named("changed", _list(changed, _cell)),
 		_named("held", _pairs(map.held_streets()._reasons, _street, _whole)),
 		_named("soft", _list(map.soft_sealed_tiles().keys(), _cell)),

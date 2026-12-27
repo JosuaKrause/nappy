@@ -261,3 +261,54 @@ fn the_sweep_is_over_the_ground_its_own_chaser_is_stopped_by() {
     assert_eq!(tiles_from(&on_foot, &ground, from), None);
     assert_eq!(tiles_from(&car, &ground, from), Some(9));
 }
+
+/// Round a wall that leaves two ways as long, on either side of it.
+#[test]
+fn of_two_ways_round_a_wall_the_left_one_is_taken_and_of_up_and_down_the_upper() {
+    let below = Ground::yard(21, 20, &[CellRect::new(8, 8, 5, 1)]);
+    let way = swept(&below, middle(10, 12), middle(10, 6));
+    let told = way_from(&way, &below, middle(10, 6));
+    assert!(told.contains(&middle(7, 8)), "{told:?}");
+    assert!(!told.contains(&middle(13, 8)));
+    let aside = Ground::yard(20, 21, &[CellRect::new(8, 8, 1, 5)]);
+    let way = swept(&aside, middle(12, 10), middle(6, 10));
+    let told = way_from(&way, &aside, middle(6, 10));
+    assert!(told.contains(&middle(8, 7)), "{told:?}");
+    assert!(!told.contains(&middle(8, 13)));
+}
+
+#[test]
+fn how_far_off_she_is_straight_counts_both_ways() {
+    let ground = Ground::yard(20, 20, &[]);
+    let way = swept(&ground, middle(2, 2), middle(6, 5));
+    assert_eq!(way.tiles_straight_from(middle(6, 5)), 7);
+}
+
+/// A car sees her across a park it cannot drive over, and goes straight at her.
+#[test]
+fn a_car_sees_her_over_ground_it_does_not_drive_on() {
+    let mut rows = vec![".".repeat(20); 6];
+    for row in rows.iter_mut().take(5) {
+        row.replace_range(8..10, ",,");
+    }
+    let rows: Vec<&str> = rows.iter().map(String::as_str).collect();
+    let ground = Ground::drawn(&rows);
+    let (her, from) = (middle(14, 2), middle(3, 2));
+    let car = Mover::vehicle(9.0);
+    let mut way = ChaseWay::new();
+    for _ in 0..4 {
+        way.keep_fresh(&ground.now(), car, her, from);
+    }
+    assert!(way.tiles_from(&ground.now(), car, from).is_some());
+    let toward = way.toward(&ground.now(), car, from, her, Vec2::UP);
+    assert_eq!(toward, Vec2::UP);
+}
+
+/// Where the first tile of the way is the only one it can see, it makes for that.
+#[test]
+fn round_a_corner_it_makes_for_the_next_tile() {
+    let ground = Ground::yard(20, 12, &[CellRect::new(0, 5, 11, 1)]);
+    let (her, from) = (middle(5, 7), middle(10, 4));
+    let way = swept(&ground, her, from);
+    assert_eq!(toward(&way, &ground, from, her), Vec2::RIGHT);
+}
