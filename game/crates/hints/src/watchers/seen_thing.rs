@@ -192,3 +192,6 @@ impl Watcher for SeenThingWatcher {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

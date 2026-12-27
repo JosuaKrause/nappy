@@ -103,7 +103,7 @@ pub(crate) struct Ground {
     pub view: SeenGround,
     pub pictures: FakePictures,
     pub sizes: PictureSizes,
-    native: OrderedMap<String, PictureSize>,
+    pub native: OrderedMap<String, PictureSize>,
     pub rows: EventCatalogue,
     pub route: Option<TutorialRoute>,
     pub mark: Option<Vec2>,
