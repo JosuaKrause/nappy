@@ -1,6 +1,7 @@
 //! The day's step while she walks: the mark she notices or that moves, the touch of a place, and what it does.
 
 use super::*;
+use facts::CityNow;
 use crate::testing::{Stage, across_start, lattice, town, town_with, up_start};
 use base::{CellRect, Rect, TileType};
 use facts::WorldMap;
@@ -601,4 +602,76 @@ fn a_new_day_holds_nothing_of_the_last_ones_task() {
     assert_eq!(tasks.guard_of_the_mark(), None);
     assert_eq!(tasks.arrow_points_at(&stage.events), None);
     assert_eq!(tasks.pulsed_for(), 0.0);
+}
+
+#[test]
+fn a_moved_mark_and_its_guard_stand_only_where_the_street_takes_them() {
+    let mut stage = two_alleys();
+    let mut tasks = begun(&mut stage, 6, &[]);
+    let mark = tasks.mark_on_offer().expect("a mark");
+    let (her, column) = far_from_the_mark(&stage, mark);
+    stage.siting = Some(by_her_view());
+    put(&mut stage, her);
+    walk(&mut stage, &mut tasks, 0.5, true);
+    let best = tasks.mark_on_offer().expect("moved");
+    assert_eq!(stage.city.world_to_tile(best).x, column);
+    let city = CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    let robber = stage.rows.mark_guard();
+    let marks = tasks.marks.as_ref().expect("marks");
+    let guard_at = guard::spot(city, marks, best, &robber, REACH);
+    // Ground the street refuses for the mark, a guard she would see, and a guard within his notice of her.
+    let ground = (StartRule::LegalGround, best);
+    let seen = (StartRule::DrawingOffTheView, guard_at);
+    for refused in [ground, seen] {
+        let mut tasks = begun(&mut stage, 6, &[]);
+        let mut siting = by_her_view();
+        siting.refused = vec![refused];
+        stage.siting = Some(siting);
+        put(&mut stage, her);
+        walk(&mut stage, &mut tasks, 0.5, true);
+        assert_ne!(tasks.mark_on_offer(), Some(best), "{refused:?}");
+    }
+    let mut tasks = begun(&mut stage, 6, &[]);
+    stage.siting = Some(by_her_view());
+    let beside_him = guard_at + Vec2::new(robber.notice_within() - 1.0, 0.0);
+    put(&mut stage, beside_him);
+    stage.view.picture = Rect::at(beside_him, Vec2::new(1.0, 1.0));
+    walk(&mut stage, &mut tasks, 0.5, true);
+    assert_ne!(tasks.mark_on_offer(), Some(best));
+}
+
+#[test]
+fn a_mark_at_dawn_has_its_guard_clear_of_her_door_and_a_moved_one_out_of_her_view() {
+    let mut stage = two_alleys();
+    let tasks = begun(&mut stage, 6, &[]);
+    let guard = tasks.guard_of_the_mark().expect("a guard");
+    let stood = stage.events.live.get(guard).expect("he stands").place;
+    let robber = stage.rows.mark_guard();
+    // The same day with that very ground refused: he stands a step on, or not at all.
+    for rule in [StartRule::LegalGround, StartRule::OpenToIt] {
+        let mut siting = by_her_view();
+        siting.refused = vec![(rule, stood)];
+        stage.siting = Some(siting);
+        let tasks = begun(&mut stage, 6, &[]);
+        let now = tasks.guard_of_the_mark().map(|id| {
+            stage.events.live.get(id).expect("he stands").place
+        });
+        assert_ne!(now, Some(stood), "{rule:?}");
+    }
+    let door = stage.city.map.doorstep_world_position();
+    assert!(stood.distance_to(door) > robber.notice_within());
+    // Set again as she walks, he is kept out of her picture.
+    stage.siting = Some(by_her_view());
+    let marks = tasks.marks.as_ref().expect("marks");
+    let mark = tasks.mark_on_offer().expect("a mark");
+    stage.view.picture = Rect::at(mark - Vec2::new(900.0, 900.0), Vec2::new(1800.0, 1800.0));
+    stage.her.place = mark + Vec2::new(5000.0, 0.0);
+    let mut chance = Random::new(1);
+    let again = stage.lend(|around, _| {
+        guard::set_over_the_mark(marks, mark, guard::ClearOf::Her, &mut chance, around)
+    });
+    assert_eq!(again, None);
 }

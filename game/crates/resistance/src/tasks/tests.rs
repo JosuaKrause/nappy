@@ -116,3 +116,14 @@ fn a_guard_with_no_ground_is_none_and_the_mark_stays() {
         Some("chalk mark unguarded: no walkable ground for the robber in 24 draws")
     );
 }
+
+#[test]
+fn every_task_a_mark_names_has_one_line_of_rules() {
+    for step in resistance_steps::all() {
+        if step.is_pickup || step.target_kind() == TargetKind::StationDoor {
+            continue;
+        }
+        let lines = TASKS.iter().filter(|line| (line.is_of)(&step)).count();
+        assert_eq!(lines, 1, "day {}", step.day);
+    }
+}

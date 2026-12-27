@@ -233,6 +233,8 @@ pub(crate) struct Siting {
     /// Where somebody sent after her starts out of her sight, and where across the street; asked by no rule of its own.
     pub start: Option<ports::Start>,
     pub across: Vec2,
+    /// A rule that refuses one place, whatever else is answered.
+    pub refused: Vec<(ports::StartRule, Vec2)>,
 }
 
 /// One question to a [`Siting`].
@@ -248,6 +250,7 @@ impl Siting {
             by_the_view: false,
             start: None,
             across: Vec2::INF,
+            refused: Vec::new(),
         }
     }
 }
@@ -266,6 +269,10 @@ impl ports::WhereToStart for Siting {
             return starts.contains(&sight.world.world_to_tile(at));
         }
         self.asked.borrow_mut().push((rules.to_vec(), *ask, at));
+        let refuses = |(rule, place): &(ports::StartRule, Vec2)| *place == at && rules.contains(rule);
+        if self.refused.iter().any(refuses) {
+            return false;
+        }
         if self.by_the_view {
             let drawn = base::Rect::at(at + ask.drawing.position, ask.drawing.size);
             return rules != [ports::StartRule::DrawingOffTheView] || !sight.view.sees_any(drawn);

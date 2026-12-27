@@ -63,3 +63,14 @@ fn what_brings_a_thing_of_its_own_may_stand_in_no_other_plan_of_the_day() {
     let far = stage.lend(|around, _| stands_in_something(around, &row, TILES[2] + Cell::new(9, 0)));
     assert_eq!((free, taken, far), (false, true, false));
 }
+
+#[test]
+fn a_tile_something_stands_on_today_is_never_the_one() {
+    let mut stage = with_an_alley();
+    let mut siting = crate::testing::Siting::that_allows(StartRule::LegalGround);
+    siting.by_the_view = true;
+    siting.refused = vec![(StartRule::OpenToIt, stage.city.tile_to_world(TILES[0]))];
+    stage.siting = Some(siting);
+    assert_eq!(picked(&mut stage, &TILES[..1]), None);
+    assert_eq!(picked(&mut stage, &TILES[..2]), Some(TILES[1]));
+}

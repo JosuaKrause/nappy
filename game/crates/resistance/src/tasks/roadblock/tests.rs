@@ -122,3 +122,30 @@ fn a_section_beside_her_routes_out_of_her_view_has_its_content_replaced_by_a_roa
         .collect();
     assert_eq!(sections, [LocationId(1)]);
 }
+
+#[test]
+fn a_spent_a_doors_or_a_walls_roadblock_or_one_past_the_reach_is_never_the_task() {
+    let mut stage = with_roadblocks(&[14]);
+    let id = stage.plans.ids()[0];
+    let row = stage.rows.by_id("roadblock").expect("a row");
+    let paths: Paths = stage.reach.paths[0].1.iter().copied().collect();
+    let found = |stage: &mut Stage, reach: f64| {
+        stage.lend(|around, _| the_days_nearest(&row, &paths, reach, around))
+    };
+    let (_, ground) = found(&mut stage, 5000.0).expect("it stands near");
+    let far = paths.get(&ground).copied().expect("on her paths");
+    assert_eq!(found(&mut stage, far), None);
+    assert!(found(&mut stage, far + 1.0).is_some());
+    let whole = stage.plans.plan(id).clone();
+    let mut door = whole.clone();
+    door.stand_as_a_door();
+    let mut wall = whole.clone();
+    wall.stand_in_the_wall();
+    for other in [door, wall] {
+        *stage.plans.plan_mut(id) = other;
+        assert_eq!(found(&mut stage, 5000.0), None);
+    }
+    *stage.plans.plan_mut(id) = whole;
+    stage.plans.today_mut(id).spend();
+    assert_eq!(found(&mut stage, 5000.0), None);
+}

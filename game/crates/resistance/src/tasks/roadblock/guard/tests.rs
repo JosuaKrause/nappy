@@ -186,3 +186,45 @@ fn an_awake_guard_is_neither_moved_nor_told() {
     });
     assert!(stage.events.told.is_empty());
 }
+
+/// Every place he may stand at for this roadblock, on either side.
+fn every_place(stage: &mut Stage, roadblock: EventId) -> Vec<Vec2> {
+    let target = stage.events.live.get(roadblock).expect("it stands").clone();
+    let approach = stage.her.place - target.body_place;
+    let sides = stage.lend(|around, _| places_round(&target, approach, around));
+    let all = sides.expect("a city").into_iter().flat_map(|side| {
+        let past = side.past.into_values().flatten();
+        side.alleys.into_iter().chain(side.band).chain(past)
+    });
+    all.collect()
+}
+
+#[test]
+fn he_stands_only_on_open_ground_out_of_her_view_and_notice_with_a_line_to_the_body() {
+    let mut stage = Stage::on(town());
+    let roadblock = a_roadblock(&mut stage, 8);
+    stage.her.place = at(&stage, roadblock) - Vec2::new(700.0, 0.0);
+    let mut siting = Siting::that_allows(StartRule::LegalGround);
+    siting.by_the_view = true;
+    stage.siting = Some(siting.clone());
+    let all = every_place(&mut stage, roadblock);
+    let one = all[0];
+    assert!(all.len() > 4);
+    for rule in [StartRule::LegalGround, StartRule::OpenToIt] {
+        let mut refused = siting.clone();
+        refused.refused = vec![(rule, one)];
+        stage.siting = Some(refused);
+        assert!(!every_place(&mut stage, roadblock).contains(&one), "{rule:?}");
+    }
+    stage.siting = Some(siting);
+    stage.view = picture(one, Vec2::new(8.0, 8.0));
+    assert!(!every_place(&mut stage, roadblock).contains(&one), "in view");
+    stage.view = picture(Vec2::ZERO, Vec2::ZERO);
+    stage.ways.hidden = vec![one];
+    assert!(!every_place(&mut stage, roadblock).contains(&one), "no line");
+    stage.ways.hidden.clear();
+    let notice = stage.rows.task_guard().notice_within();
+    stage.her.place = one + Vec2::new(notice - 1.0, 0.0);
+    let near = every_place(&mut stage, roadblock);
+    assert!(near.iter().all(|place| place.distance_to(stage.her.place) > notice));
+}

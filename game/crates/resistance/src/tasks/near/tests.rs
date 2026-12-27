@@ -2,7 +2,8 @@
 
 use super::*;
 use crate::tasks::lending::Bench;
-use crate::testing::{Stage, town};
+use crate::testing::{Siting, Stage, town};
+use ports::DaysPlans;
 
 #[test]
 fn her_paths_end_at_the_circle_and_go_round_what_is_shut() {
@@ -52,4 +53,38 @@ fn a_thing_near_the_mark_is_drawn_on_the_circle_out_of_her_view_and_else_the_nea
             .iter()
             .any(|line| line.starts_with("nothing qualifies"))
     );
+}
+
+#[test]
+fn a_stand_in_is_on_open_ground_she_reaches_out_of_her_view_and_in_no_other_plan() {
+    let mut stage = Stage::on(town());
+    let her = stage.city.world_to_tile(stage.her.place);
+    let mark = stage.her.place;
+    let row = stage.rows.by_id("delivery_van").expect("a row");
+    let (close, farther) = (her + Cell::new(3, 0), her + Cell::new(12, 0));
+    let at = stage.city.tile_to_world(close);
+    let candidates = [close, farther];
+    let chosen = |stage: &mut Stage| {
+        let mut bench = Bench::where_a_way(true);
+        bench.lend(stage, |lent| nearest_to_the_mark(&candidates, &row, mark, lent))
+    };
+    let mut siting = Siting::that_allows(StartRule::LegalGround);
+    siting.by_the_view = true;
+    stage.siting = Some(siting.clone());
+    assert_eq!(chosen(&mut stage), Some(close));
+    let mut refused = siting.clone();
+    refused.refused = vec![(StartRule::LegalGround, at)];
+    stage.siting = Some(refused);
+    assert_eq!(chosen(&mut stage), Some(farther));
+    stage.siting = Some(siting);
+    stage.reach.shut = vec![close];
+    assert_eq!(chosen(&mut stage), Some(farther));
+    stage.reach.shut.clear();
+    stage.view.picture = base::Rect::at(at - Vec2::new(8.0, 8.0), Vec2::new(16.0, 16.0));
+    assert_eq!(chosen(&mut stage), Some(farther));
+    stage.view.picture = base::Rect::at(Vec2::ZERO, Vec2::ZERO);
+    let mut there = facts::EventPlan::new(&row, at, &[]);
+    there.face(Vec2::RIGHT);
+    stage.plans.add(there);
+    assert_eq!(chosen(&mut stage), Some(farther));
 }

@@ -147,3 +147,17 @@ fn the_nearer_of_two_masts_is_drawn_the_oftener() {
     // Sixteen ninths of the other's weight would be a coin's; the square of the distance is far from one.
     assert!(drawn > 170, "{drawn}");
 }
+
+#[test]
+fn a_mast_on_a_closed_street_or_on_her_home_block_answers_nothing() {
+    let mut stage = Stage::on(town());
+    let open = a_mast(&mut stage, "mast_0", sidewalk(4));
+    assert!(stage.lend(|around, _| offered(open, around).is_some()));
+    let shut = [sidewalk(4)].into_iter().collect();
+    stage.city.today.shut_as_recorded(shut, Default::default());
+    assert!(stage.lend(|around, _| offered(open, around).is_none()));
+    let home = stage.city.map.home_block_coordinate();
+    let at_home = stage.city.map.lot_rect(home).position;
+    let mine = a_mast(&mut stage, "mast_1", at_home);
+    assert!(stage.lend(|around, _| offered(mine, around).is_none()));
+}
