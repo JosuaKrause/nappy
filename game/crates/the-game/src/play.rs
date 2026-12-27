@@ -691,7 +691,7 @@ impl Play {
     }
 
     /// The rims of this picture; in the beat on a loss the cause's alone, full and white.
-    fn rims_now(&self) -> Vec<(SourceId, HaloNow)> {
+    pub(crate) fn rims_now(&self) -> Vec<(SourceId, HaloNow)> {
         match self.day.flow.loss_marks() {
             None => self.halo.rims().to_vec(),
             Some(marks) => {

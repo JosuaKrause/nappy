@@ -27,6 +27,8 @@ classes, and change nothing of it.
   (`crowd/day.gd`, `crowd/her.gd`).
 - **`steps/`** says what both games write of each step of a walked day and how two such walks are compared, and has the
   script by which the old game writes one ([steps/README.md](steps/README.md)).
+- **`sittings/`** plays the old game from its title on, by what a table says is pressed in which picture, and writes a line
+  for each picture: the screen, the view, her, the day and who is out. The root's page is pressed the same and held to it.
 - **`event-looks/`** has the old looks of events draw, for a stand-in of the event, each in its states, the ways of eight
   and several moments: of people and animals, walking through steps what they keep between frames too, and of vehicles,
   barriers, wreckage, what fills a street and fire. `event-looks/ask.sh --help`
@@ -79,8 +81,6 @@ classes, and change nothing of it.
   asks of the street's rules, the ground and the places, what it is answered, and the plans and places it leaves.
   `dawn-phases/ask.sh --help` says how it is run. Its small set stands in `crates/dawn-phases/src/order/tests/answers/`,
   beside the test that reads it, and `dawn-phases/large.sha256` holds the large set's checksums.
-- **`sent-to-her/`** asks in what order each day hands her what it owes and how long it waits between two, for the
-  tests of `the-event-manager`.
 - **`finding-the-way/`** builds city days with their closures, seals and bodies and her walking, and asks for steps,
   walks, ways, chases, sweeps and their repairs, the way past her and where a thing may start.
   `finding-the-way/ask.sh --help` says how it is run. The small set and the grounds it was asked on stand in

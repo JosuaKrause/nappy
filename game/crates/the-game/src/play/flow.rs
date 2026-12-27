@@ -36,6 +36,15 @@ impl Play {
         is_black
     }
 
+    /// Once a picture, from the title until the day is hers: the street round her door is kept stocked, since what happens
+    /// streams round whoever walks and nobody does.
+    pub fn stock_the_street(&mut self) {
+        if self.flow.mode() == Mode::Title {
+            let at = self.day.her.now().place;
+            self.with_the_events(|events, among| events.stock_the_street(at, among));
+        }
+    }
+
     fn stands_at_her_door(&self) -> bool {
         let door = self.city.map.stepping_out_position();
         self.day.spec.start_point() == Start::Doorstep

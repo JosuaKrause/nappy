@@ -11,6 +11,8 @@ use shell::{DaySheets, Fault, Figures, Game, Loading, OldFiles, Surface, Turn};
 use std::cell::Cell;
 use std::collections::BTreeSet;
 
+mod sittings;
+
 /// One that is named wrongly is never asked for, and nothing says so: she comes to a park and the page has not begun to fetch it.
 #[test]
 fn the_sheets_asked_for_ahead_are_sheets_of_the_bake() {
@@ -143,11 +145,22 @@ impl Desk {
 
     /// One picture, 20 ms after the last, with what came in before it.
     fn show(&mut self, page: &mut Page, steps: u32, into: f64, input: &[ScreenInput]) {
-        self.now += 20.0;
+        self.show_after(page, 0.02, (steps, into), input);
+    }
+
+    /// One picture, `seconds` after the last.
+    fn show_after(
+        &mut self,
+        page: &mut Page,
+        seconds: f64,
+        (steps, into): (u32, f64),
+        input: &[ScreenInput],
+    ) {
+        self.now += seconds * 1000.0;
         let turn = Turn {
             steps,
             into,
-            seconds: 0.02,
+            seconds,
             lost: 0.0,
         };
         page.picture(&mut Lent {

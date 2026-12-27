@@ -266,6 +266,14 @@ impl Events {
         self.cars_leave.clear();
     }
 
+    /// While nobody walks the events do not stream round her, and what stood in the street at dawn would play out and leave it
+    /// empty: they are brought in round `at` by themselves. Nothing that is owed ahead of her is placed.
+    pub(crate) fn stock_the_street(&mut self, at: Vec2, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |WhoSends { manager, .. }, around| {
+            manager.living_mut().stream_around(at, &mut around.on());
+        });
+    }
+
     /// What the resistance's story puts in the street this morning, once the heaps lie and before the ground round her start is
     /// drawn: her neighbor sets off for work, the raid is planned.
     pub(crate) fn happenings_begin(&mut self, among: &mut AmongTheOthers<'_>) {

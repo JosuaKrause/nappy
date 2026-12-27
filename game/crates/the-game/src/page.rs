@@ -350,10 +350,6 @@ impl Page {
         }
         self.hear(play, may_step, lent);
         play.cover(&self.controls.now().covered);
-        if may_step && play.advance_the_fade(lent.turn.seconds) {
-            self.front.close_the_title();
-            self.wait_at_her_door();
-        }
         if may_step {
             for _ in 0..lent.turn.steps {
                 if self.front.stands() == Stands::Pause {
@@ -376,10 +372,16 @@ impl Page {
                         .log(&format!("the day is over: {:?} {}", end.result, end.cause));
                 }
             }
+            play.stock_the_street();
             self.greet_the_day(play, lent);
             self.front.show_the_evening(play);
             if let Some(asked) = self.front.step(lent.turn.seconds, play) {
                 self.carry_out(asked, play, lent);
+            }
+            // Behind the screens, so that the picture in which the title is left is the fade's first.
+            if play.advance_the_fade(lent.turn.seconds) {
+                self.front.close_the_title();
+                self.wait_at_her_door();
             }
             self.dawn_behind_the_evening(play, lent);
             let is_stopped = self.front.stands() != Stands::Nothing || !play.is_she_walked();

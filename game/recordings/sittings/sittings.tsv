@@ -1,0 +1,3 @@
+# What is played from the title on: name, how many pictures, dev flags, and what is pressed (record.gd has the words).
+sitting	pictures	flags	input
+lost	900	--seed 4242 --daylight 0.02	20:H 30:Tap@240@480 640:Escape 660:Space 860:Space
