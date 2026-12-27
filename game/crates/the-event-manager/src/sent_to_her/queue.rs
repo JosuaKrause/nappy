@@ -13,6 +13,9 @@ use rows::{EventCatalogue, EventDef};
 use std::collections::VecDeque;
 use std::rc::Rc;
 
+#[cfg(test)]
+mod tests;
+
 /// Seconds of walking between two things sent, drawn anew each time.
 const AHEAD_INTERVAL: (f64, f64) = (11.0, 26.0);
 /// The same on the way home of a day that owes patrols: closer, so that they fit into it.

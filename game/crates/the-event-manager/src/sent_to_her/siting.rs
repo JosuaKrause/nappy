@@ -607,12 +607,7 @@ impl Siting {
         !row.is_a_mast() || self.a_mast_may_stand(tile, around)
     }
 
-    fn an_engine_comes_near(
-        &mut self,
-        row: &EventDef,
-        tile: Cell,
-        around: &AroundHer<'_>,
-    ) -> bool {
+    fn an_engine_comes_near(&mut self, row: &EventDef, tile: Cell, around: &AroundHer<'_>) -> bool {
         if let Some(known) = self.engine_comes_near.get(&tile) {
             return *known;
         }
