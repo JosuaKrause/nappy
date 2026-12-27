@@ -267,6 +267,7 @@ fn what_the_painter_takes(list: &DrawList, pictures: &dyn Pictures) -> Vec<(Shee
             | Shape::Outline(_)
             | Shape::Line(..)
             | Shape::Slanted { .. }
+            | Shape::Faded { .. }
             | Shape::Harbor { .. }
             | Shape::Text { .. } => continue,
         };

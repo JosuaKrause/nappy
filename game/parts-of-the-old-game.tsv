@@ -369,7 +369,7 @@ RatLook	event-looks	people_and_animals
 SpreadLook	event-looks	people_and_animals
 SteamLook	event-looks	people_and_animals
 ThoughtPicture	event-looks	people_and_animals
-VehicleLamps	event-looks	people_and_animals
+VehicleLamps	event-looks	vehicles_and_barriers
 BoomLook	event-looks	vehicles_and_barriers
 BuildingFire	event-looks	vehicles_and_barriers
 CheckpointLook	event-looks	vehicles_and_barriers
@@ -455,7 +455,7 @@ NeighborStarts	resistance
 RaidVans	resistance
 ResistanceDirector	resistance
 ResistanceHappenings	resistance
-StationWay	resistance
+StationWay	facts
 AutoScreenshot	rigs
 BriefPresser	rigs
 BuildingWalker	rigs

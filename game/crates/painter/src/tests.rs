@@ -506,10 +506,11 @@ fn the_harbor_is_worked_out_while_it_is_on_the_list_and_anew_when_the_surface_wa
 #[test]
 fn every_program_reads_what_it_is_handed() {
     let setup = setup();
-    assert_eq!(setup.programs.len(), 11);
+    assert_eq!(setup.programs.len(), 12);
     assert_eq!(setup.programs[super::DRAIN].name, "drain");
     assert_eq!(setup.programs[super::FIELD].name, "field");
     assert_eq!(setup.programs[super::MARK].name, "mark");
+    assert_eq!(setup.programs[super::FADED].name, "faded");
     for program in &setup.programs {
         assert!(program.vertex.starts_with("#version 300 es\n"));
         assert!(
@@ -589,4 +590,125 @@ fn what_reaches_past_the_games_part_of_the_canvas_is_cut_to_it() {
     let letters = FakeLetters(SheetId(9));
     Painter::default().paint(&list, &upright, &Trimmed, &letters, &mut work);
     assert_eq!(work.area, [5, 100, 390, 693]);
+}
+
+/// A faded picture of `LOPSIDED`, whose sheet holds its px from (5, 20) on, laid into 40 by 60 px of the world.
+fn faded(corners: &[(f64, f64, f32)]) -> Drawn {
+    let what = Shape::Faded {
+        picture: LOPSIDED,
+        whole: Rect::new(1000.0, 1000.0, 40.0, 60.0),
+        corners: corners
+            .iter()
+            .map(|&(x, y, share)| (Vec2::new(x, y), share))
+            .collect(),
+    };
+    Drawn::new(Layer::Entities, 0.0, what)
+}
+
+#[test]
+fn a_faded_outline_is_cut_into_triangles_that_carry_each_corners_px_and_share() {
+    let shape = faded(&[
+        (1010.0, 1030.0, 0.0),
+        (1020.0, 1030.0, 0.5),
+        (1020.0, 1045.0, 1.0),
+        (1010.0, 1045.0, 0.25),
+    ]);
+    let mut dimmed = now();
+    dimmed.light = Color::new(0.5, 0.75, 1.0);
+    let work = work_of(dimmed, &[shape.tinted(Color::WHITE.faded_to(0.5))]);
+    let laid = quads(&work).split_off(1);
+    assert_eq!(laid.len(), 2, "four corners are two triangles");
+    let call = work.calls.last().expect("a call");
+    assert_eq!(
+        (call.program, call.quads.clone(), call.reads[0]),
+        (super::FADED, 1..3, Some(CardTexture::Sheet(SheetId(0))))
+    );
+    assert_eq!(work.numbers[call.numbers.clone()], [[0.5, 0.75, 1.0, 1.0]]);
+    // The sheet's px of (1010, 1030) is the picture's (10, 30), the sheet holding (5, 20) at (100, 200).
+    let px = |x: f32, y: f32| [100.0 + x - 5.0, 200.0 + y - 20.0];
+    let mut corners: Vec<([f32; 2], [f32; 2], u32)> = Vec::new();
+    for (at, quad) in laid
+        .iter()
+        .zip(work.quads.chunks(QUAD_BYTES as usize).skip(1))
+    {
+        let third = u16::from_le_bytes([quad[58], quad[59]]);
+        let shares = [at.tint[2], at.tint[3], f32::from(third) / 65535.0];
+        let places = [at.at, at.right, at.down];
+        let pxs = [
+            [at.part[0], at.part[1]],
+            [at.part[2], at.part[3]],
+            [at.tint[0], at.tint[1]],
+        ];
+        for ((place, px), share) in places.into_iter().zip(pxs).zip(shares) {
+            corners.push((place, px, (share * 1000.0).round() as u32));
+        }
+        assert_eq!(at.way, Way::ByThePx as u8);
+    }
+    corners.sort_by(|a, b| a.partial_cmp(b).expect("numbers"));
+    corners.dedup();
+    // A share is halved with the tint's own, and the places are the canvas's, 40 px down.
+    assert_eq!(
+        corners,
+        [
+            ([10.0, 70.0], px(10.0, 30.0), 0),
+            ([10.0, 85.0], px(10.0, 45.0), 125),
+            ([20.0, 70.0], px(20.0, 30.0), 250),
+            ([20.0, 85.0], px(20.0, 45.0), 500),
+        ]
+    );
+}
+
+/// What lies past the picture, at its own edge or past what the sheet holds, is half a px inside it.
+#[test]
+fn a_faded_corner_reads_no_px_past_the_pictures_edge() {
+    let shape = faded(&[
+        (1000.0, 1000.0, 1.0),
+        (1040.0, 1000.0, 1.0),
+        (1040.0, 1060.0, 1.0),
+    ]);
+    let work = work_of(now(), &[shape]);
+    let quad = &quads(&work)[1];
+    let mut pxs = [
+        [quad.part[0], quad.part[1]],
+        [quad.part[2], quad.part[3]],
+        [quad.tint[0], quad.tint[1]],
+    ];
+    pxs.sort_by(|a, b| a.partial_cmp(b).expect("numbers"));
+    // The sheet holds the picture's (5, 20) to (25, 50) at (100, 200).
+    assert_eq!(pxs, [[100.5, 200.5], [119.5, 200.5], [119.5, 229.5]]);
+}
+
+#[test]
+fn faded_pieces_of_one_sheet_are_one_call_and_end_at_anything_else() {
+    let triangle = faded(&[
+        (1000.0, 1000.0, 1.0),
+        (1040.0, 1000.0, 1.0),
+        (1040.0, 1060.0, 0.0),
+    ]);
+    let between = picture(
+        PLAIN,
+        Rect::new(1000.0, 1000.0, 40.0, 60.0),
+        Turn::default(),
+    );
+    let work = work_of(
+        now(),
+        &[triangle.clone(), triangle.clone(), between, triangle],
+    );
+    let programs: Vec<usize> = work.calls.iter().map(|call| call.program).collect();
+    assert_eq!(programs, [0, super::FADED, 0, super::FADED]);
+    assert_eq!(work.calls[1].quads.len(), 2);
+    assert_eq!(work.numbers.len(), 2);
+    // What is faded is seen through, as every picture is: laid solid, smoke would be a dark box over the roof.
+    assert!(work.calls.iter().all(|call| call.is_laid_over));
+}
+
+#[test]
+fn a_faded_picture_in_a_halo_is_drawn_as_its_rim() {
+    let triangle = faded(&[
+        (1000.0, 1000.0, 1.0),
+        (1040.0, 1000.0, 1.0),
+        (1040.0, 1060.0, 0.0),
+    ]);
+    let work = work_of(now(), &[triangle.shining(Shine::Halo(1))]);
+    assert_eq!(quads(&work)[1].way, Way::Outline as u8);
 }

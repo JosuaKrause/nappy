@@ -884,7 +884,7 @@ impl VehicleKit {
 
 /// **One step of the round somebody at a vehicle goes through** (`worker_round()`): the word of its picture,
 /// and the least and the most seconds it is held.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Beat {
     /// Starts as `""`.
     step: String,

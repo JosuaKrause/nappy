@@ -1,7 +1,11 @@
 //! Held to what the old game's events were on open ground, as `game/recordings/an-event/ask.sh` wrote it down.
 //!
-//! What the abilities of the other two modules made of the event is given from the recording, turn by turn. **A car is in
-//! none of it**: how it drives is not the core's. The large set is asked with `OLD_GAME_ANSWERS` naming its file.
+//! What the chasing abilities made of the event is given from the recording, turn by turn; the walk and the departure are
+//! the crate's own. **A car is in none of it**: `drives` beside this holds those. The large set is asked with `OLD_GAME_ANSWERS` naming its file.
+
+mod drives;
+mod legs;
+mod walks;
 
 use super::*;
 use base::Json;
@@ -138,7 +142,10 @@ struct Life<'a> {
 }
 
 impl MakesTheOthers for Life<'_> {
-    fn make(&self, kind: AbilityKind, _row: &Rc<EventDef>) -> Box<dyn Ability> {
+    fn make(&self, kind: AbilityKind, row: &Rc<EventDef>) -> Box<dyn Ability> {
+        if let Some(real) = crate::that_drive_or_leave::make_one_that_drives_or_leaves(kind, row) {
+            return real;
+        }
         let whose = format!("Event{kind:?}");
         let mut made = self.made.get(whose.as_str()).cloned().unwrap_or_default();
         let gone_by = made

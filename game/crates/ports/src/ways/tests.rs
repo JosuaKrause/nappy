@@ -166,3 +166,18 @@ fn the_stand_in_says_what_is_left_of_a_walk_and_whether_it_knows_a_way() {
     ways.round = vec![middle(3, 1)];
     assert!(ways.knows_the_way(&now, middle(1, 1)));
 }
+
+#[test]
+fn the_stand_ins_ways_refuse_one_move_alone_where_a_test_says_so() {
+    let (map, today) = yard();
+    let now = CityNow {
+        map: &map,
+        today: &today,
+    };
+    let walker = Mover::on_foot(9.0);
+    let ways = FakeWays::default();
+    let (from, to, short) = (middle(1, 1), middle(3, 1), middle(2, 1));
+    ways.stops_once.set(Some(short));
+    assert_eq!(ways.move_to(&now, from, to, walker), short);
+    assert_eq!(ways.move_to(&now, from, to, walker), to);
+}
