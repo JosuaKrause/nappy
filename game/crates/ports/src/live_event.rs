@@ -319,6 +319,17 @@ impl LiveEvent for FakeLiveEvent {
             EventWord::TakeAway => self.now.phase = EventPhase::Gone,
             EventWord::MoveTo(at) => self.stands(*at),
             EventWord::Silence => self.now.is.silenced = true,
+            EventWord::RaiseTheGuardsHand(raise) => {
+                if let Some(guard) = &mut self.now.guard {
+                    guard.is_warning = *raise;
+                }
+            }
+            EventWord::LetAGuardOut => {
+                if let Some(guard) = &mut self.now.guard {
+                    guard.is_gone = true;
+                }
+            }
+            EventWord::GiveUpTheChase => self.now.phase = EventPhase::Leaving,
             EventWord::StartTheChat => {
                 if let Some(guard) = &mut self.now.guard {
                     guard.is_chatting = true;

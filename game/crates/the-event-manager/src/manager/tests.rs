@@ -2,6 +2,7 @@
 //! who is put where a door lets her out.
 
 mod begun;
+mod doored;
 mod dressed;
 mod kept;
 mod pasted;
@@ -26,11 +27,12 @@ use ports::{
 use rows::{EventCatalogue, EventDef, PictureSizes};
 use std::rc::Rc;
 
-/// She is where the last order put her.
-struct PutsHer(HerNow);
+/// She is where the last order put her, and what was ordered is written down.
+struct PutsHer<'a>(HerNow, &'a mut Vec<HerOrder>);
 
-impl TakesOrders for PutsHer {
+impl TakesOrders for PutsHer<'_> {
     fn carry_out(&mut self, orders: &[HerOrder]) -> HerNow {
+        self.1.extend_from_slice(orders);
         for order in orders {
             if let HerOrder::TeleportTo(at) = order {
                 self.0 = HerNow::standing(*at, self.0.facing);
@@ -94,6 +96,8 @@ struct Street {
     resistance: FakeSender,
     huts: FakeCrowd,
     sends_on_her_way: bool,
+    /// What a door had carried out on her at once.
+    carried: Vec<HerOrder>,
 }
 
 impl Street {
@@ -161,6 +165,7 @@ impl Street {
             resistance: FakeSender::default(),
             huts: FakeCrowd::default(),
             sends_on_her_way: true,
+            carried: Vec::new(),
         }
     }
 
@@ -222,7 +227,7 @@ impl Street {
             horn_seconds: 0.0,
         };
         let mut around = AroundTheEvents {
-            lets_her_out: &mut PutsHer(self.her.clone()),
+            lets_her_out: &mut PutsHer(self.her.clone(), &mut self.carried),
             her: &mut self.her,
             she_is_here: &self.she_is_here,
             sends_on_her_way: &self.sends_on_her_way,
