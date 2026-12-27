@@ -10,6 +10,16 @@ use base::floats::{maxf, signf};
 use base::{Cell, Color, HerGround, Random, Rect, StreetId, StreetLane, Vec2, VehicleFootprint};
 use facts::{CityNow, DrivenWay, GateId, Gates, LaneRun, Moves, RoadShare, TrafficSignals};
 
+/// The crowd and her picture as they are lent with a word to an event that has to look round the street as it hears it:
+/// the man a van lets out looks at whom he is after from his first picture on
+/// ([`crate::LiveEvent::hear_in_the_crowd`]).
+#[derive(Clone, Copy)]
+pub struct CrowdAtHand<'a> {
+    pub passers_by: &'a dyn PassersBy,
+    /// Her picture of this step, as [`PassersBy::walker_near`] asks for it.
+    pub picture: Rect,
+}
+
 /// Who walks near an event. `crowd` implements it.
 pub trait PassersBy {
     /// The nearest walker to `at` within `reach` whose picture lies whole inside `inside` and who is on a sidewalk or a
@@ -988,6 +998,8 @@ pub struct FakeCrowd {
     /// Where one goes in at each of them, in the same order; (0, 0) for one past its end.
     pub huts_stand_at: Vec<Vec2>,
     pub huts_seen_from: f64,
+    /// How far off somebody's line a hut may stand and still be ahead of him; any where `None`.
+    pub huts_within: Option<f64>,
     pub lines: Vec<(GateId, InLine)>,
     pub inside: Vec<(GateId, InLine)>,
     pub freed: Vec<Cell>,
@@ -1096,8 +1108,11 @@ impl HutLines for FakeCrowd {
         self.huts_seen_from
     }
     fn in_front_of(&self, hut: GateId, at: Vec2, way: Vec2, reach: f64) -> Option<f64> {
-        let ahead = (self.stands_at(hut) - at).dot(way);
-        (ahead >= 0.0 && ahead <= reach).then_some(ahead)
+        let offset = self.stands_at(hut) - at;
+        let ahead = offset.dot(way);
+        let is_near =
+            (self.huts_within).is_none_or(|within| (offset - way * ahead).length() <= within);
+        (ahead >= 0.0 && ahead <= reach && is_near).then_some(ahead)
     }
     fn join(&mut self, hut: GateId, who: InLine) {
         if self.place_of(hut, who).is_none() {

@@ -35,7 +35,8 @@ pub struct EventNow {
     /// What it stands on, `None` for one with no solid part. It lies along [`EventSeen::axis`]. A car has one as soon as it
     /// stood clear of her once, driving or not.
     pub solid: Option<(GroundShape, Vec2)>,
-    /// The box round that, turned as it is.
+    /// The box round that, turned as it is. **A car that drives has an empty one at its middle**: its body is
+    /// [`EventNow::solid`], as long as its vehicle, and closes no ground.
     pub solid_box: Option<Rect>,
     /// What it draws, on the ground.
     pub drawn: Rect,
@@ -237,6 +238,15 @@ pub trait EventsAtHand: LiveEvents {
         id: EventId,
         word: EventWord,
     );
+    /// The same, lent the crowd ([`LiveEvent::hear_in_the_crowd`]): how the manager says which vehicle a man got out of.
+    fn tell_in_the_crowd(
+        &mut self,
+        on: &mut GroundAndPlans<'_>,
+        her: Option<&crate::HerNow>,
+        crowd: &crate::CrowdAtHand<'_>,
+        id: EventId,
+        word: EventWord,
+    );
     /// Brings the plan's event into the world now, or takes it out and keeps its state in the plan.
     fn stream(
         &mut self,
@@ -260,8 +270,9 @@ pub trait EventsAtHand: LiveEvents {
     /// The plan's event, where it is in the world. Whoever brings the events in and out keeps this, and no event says it of
     /// itself: a plan may let go of one that stays ([`EventsAtHand::let_go_of_the_last`]).
     fn of_plan(&self, plan: PlanId) -> Option<EventId>;
-    /// Whether the plan's waiting event may set off unseen.
-    fn may_set_off(&self, plan: PlanId) -> bool;
+    /// Whether the plan's waiting event may set off: it has a place, is not over for the day and has no event in the
+    /// world. Asked before a warning of it goes up, so that none goes up for a plan that is over.
+    fn may_set_off(&self, plans: &dyn DaysPlans, plan: PlanId) -> bool;
     /// Lets it set off, `None` where it may not after all.
     fn set_off(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) -> Option<EventId>;
     /// A plan that comes whenever she steps on its ground lets go of the event it sent last, so that it can send again.
@@ -472,7 +483,12 @@ pub enum EventWord {
     ForgetHerRun,
 }
 
-/// A door a figure goes in at.
+/// A figure is sent in at the power station's front door, and is gone there.
+///
+/// **Which door is not this word's to say.** It goes to the station's (`facts::StationWay`) and waits at every hut in
+/// front of it, so nobody reads the three fields. Whoever sends it owes the first way alone, as the event's route, which
+/// `facts::StationWay::first_way` lays. The event lays the flood toward the door anew as it hears this, and by it gives
+/// the figure its way again where ground shuts on it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DoorIn {
     pub door: Vec2,
@@ -497,6 +513,8 @@ pub struct EventSeen {
     /// The way its long side runs.
     pub axis: Vec2,
     pub phase: EventPhase,
+    /// What the event is, whole, for the rule of a pose, which asks more of it than the three below say again.
+    pub is: EventIs,
     /// As the three of [`EventIs`], none of which is a phase by another name: a pose hangs on them. One that holds still
     /// through its warning does so while it is telegraphing and its row says so ([`EventDef::holds_still`]).
     pub is_waiting: bool,
@@ -550,6 +568,15 @@ pub struct EventSeen {
     pub trail_covered: f64,
     /// The door of its hut stands open, for a guard who comes out of it.
     pub is_its_door_open: bool,
+    /// What its figures and animals are drawn by that goes on from step to step; the event takes it on in its step.
+    pub carried: crate::Carried,
+    /// How it stands on its street, made where it is put down: what a parked vehicle, what fills a sidewalk, what
+    /// shuts a whole street and a roadblock's pieces are drawn from. `None` until it stands somewhere.
+    pub stance: Option<Rc<BodyStance>>,
+    /// The way from a hut's place to its doorway ([`facts::hut_doorway`]), which picks its booth.
+    pub doorway: Cell,
+    /// The front behind a street fire, asked once, `None` where it burns on none or the row is no such fire.
+    pub front: Option<Rc<crate::FrontParts>>,
 }
 
 /// One bird or beast of a flock.
@@ -582,9 +609,13 @@ pub struct PostsSeen {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FarGuardSeen {
     pub place: Vec2,
+    /// Where he was a step before, for drawing him between the two.
+    pub place_before: Vec2,
     pub heading: Vec2,
     /// px he has walked, which his stride is read from.
     pub travelled: f64,
+    /// The way of eight he is drawn in, kept until he has turned well past it.
+    pub way: u8,
 }
 
 /// The place `back` px behind the last of `trail`, along it; past its oldest place on in the same line. The old
@@ -626,6 +657,7 @@ impl EventSeen {
             facing: event.facing,
             axis: event.facing,
             phase: event.phase,
+            is: event.is,
             is_waiting: event.is.waiting,
             is_telegraphing: event.is.telegraphing,
             is_standing_for_its_notice: event.is.standing_for_its_notice,
@@ -655,6 +687,10 @@ impl EventSeen {
             trail: Vec::new(),
             trail_covered: 0.0,
             is_its_door_open: false,
+            carried: crate::Carried::default(),
+            stance: None,
+            doorway: Cell::ZERO,
+            front: None,
         }
     }
 }
@@ -820,6 +856,16 @@ impl EventsAtHand for FakeEvents {
         }
         self.told.push((id, word));
     }
+    fn tell_in_the_crowd(
+        &mut self,
+        on: &mut GroundAndPlans<'_>,
+        her: Option<&crate::HerNow>,
+        _crowd: &crate::CrowdAtHand<'_>,
+        id: EventId,
+        word: EventWord,
+    ) {
+        self.tell(on, her, id, word);
+    }
     fn stream(
         &mut self,
         on: &mut GroundAndPlans<'_>,
@@ -865,11 +911,12 @@ impl EventsAtHand for FakeEvents {
         its.find(|(whose, id)| *whose == plan && self.live.get(*id).is_some())
             .map(|(_, id)| *id)
     }
-    fn may_set_off(&self, plan: PlanId) -> bool {
+    fn may_set_off(&self, _plans: &dyn DaysPlans, plan: PlanId) -> bool {
         self.may_set_off.contains(&plan)
     }
     fn set_off(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) -> Option<EventId> {
-        self.may_set_off(plan)
+        self.may_set_off
+            .contains(&plan)
             .then(|| self.stream(on, plan, true))
             .flatten()
     }
@@ -1095,6 +1142,8 @@ pub struct FakeCity {
     pub today: facts::Today,
     /// As in [`FakeGround`].
     pub made_way: Vec<Vec2>,
+    /// How many tiles bodies held each time the heaps gave way, which look for ground none holds.
+    pub held_at_each_way: Vec<usize>,
     pub cars_leave: Vec<Cell>,
 }
 
@@ -1106,6 +1155,7 @@ impl FakeCity {
             map,
             today,
             made_way: Vec::new(),
+            held_at_each_way: Vec::new(),
             cars_leave: Vec::new(),
         }
     }
@@ -1205,6 +1255,7 @@ impl HoldsGround for FakeCity {
         self.today.recompute_calm(&self.map, blocks);
     }
     fn make_way_for(&mut self, what: WhatComesToStand<'_>, plans: &dyn DaysPlans) {
+        self.held_at_each_way.push(self.obstructed_tiles().len());
         self.made_way.push(what.plan(plans).placed_at());
     }
     fn clear_of_cars(&mut self, tiles: &[Cell]) {

@@ -13,10 +13,10 @@ use ports::{
 use rows::{EventCatalogue, EventDef, EventDraft, FieldSpec, PictureSizes, WarningSpec};
 use std::rc::Rc;
 
-pub(super) const STEP: f64 = 1.0 / 60.0;
+pub(crate) const STEP: f64 = 1.0 / 60.0;
 
 /// It goes at a speed once the event is over, and does nothing else.
-pub(super) struct Leaves;
+pub(crate) struct Leaves;
 
 impl Ability for Leaves {
     fn kind(&self) -> AbilityKind {
@@ -28,7 +28,7 @@ impl Ability for Leaves {
     }
 }
 
-pub(super) struct StandIns;
+pub(crate) struct StandIns;
 
 impl MakesTheOthers for StandIns {
     fn make(&self, kind: AbilityKind, _row: &Rc<EventDef>) -> Box<dyn Ability> {
@@ -45,35 +45,38 @@ impl MakesTheOthers for StandIns {
     }
 }
 
-pub(super) struct Street {
-    pub(super) her: HerNow,
-    pub(super) on_the_street: HerOnTheStreet,
-    pub(super) baby: ports::BabyNow,
-    pub(super) rows: EventCatalogue,
-    pub(super) ground: FakeCity,
-    pub(super) sizes: Rc<PictureSizes>,
-    pub(super) lands: Option<ports::AllThatLands>,
-    pub(super) plans: FakePlans,
-    pub(super) moves: Moves,
-    pub(super) gates: Gates,
-    pub(super) told: Vec<Told>,
-    pub(super) view: SeenGround,
-    pub(super) ways: FakeWays,
-    pub(super) chase: FakeWays,
-    pub(super) may_go_on: FakeMayGoOn,
-    pub(super) legs: FakeLegs,
-    pub(super) past_her: FakePastHer,
-    pub(super) fronts: FakeFronts,
-    pub(super) lamps: LampsNow,
-    pub(super) lights: facts::TrafficSignals,
-    pub(super) crowd: FakeCrowd,
-    pub(super) huts: FakeCrowd,
-    pub(super) orders: Vec<HerOrder>,
-    pub(super) trace: RunTrace,
+pub(crate) struct Street {
+    pub(crate) her: HerNow,
+    pub(crate) on_the_street: HerOnTheStreet,
+    pub(crate) baby: ports::BabyNow,
+    pub(crate) rows: EventCatalogue,
+    pub(crate) ground: FakeCity,
+    pub(crate) sizes: Rc<PictureSizes>,
+    pub(crate) lands: Option<ports::AllThatLands>,
+    pub(crate) plans: FakePlans,
+    pub(crate) moves: Moves,
+    pub(crate) gates: Gates,
+    pub(crate) told: Vec<Told>,
+    pub(crate) view: SeenGround,
+    pub(crate) ways: FakeWays,
+    pub(crate) chase: FakeWays,
+    pub(crate) may_go_on: FakeMayGoOn,
+    pub(crate) legs: FakeLegs,
+    pub(crate) past_her: FakePastHer,
+    pub(crate) fronts: FakeFronts,
+    pub(crate) lamps: LampsNow,
+    pub(crate) lights: facts::TrafficSignals,
+    pub(crate) crowd: FakeCrowd,
+    pub(crate) huts: FakeCrowd,
+    pub(crate) orders: Vec<HerOrder>,
+    pub(crate) trace: RunTrace,
     /// The other events, and what this one says to them.
-    pub(super) others: FakeEvents,
-    pub(super) to_others: Vec<(EventId, EventWord)>,
-    pub(super) placards_point_at: Option<Vec2>,
+    pub(crate) others: FakeEvents,
+    pub(crate) to_others: Vec<(EventId, EventWord)>,
+    pub(crate) placards_point_at: Option<Vec2>,
+    /// Who answers what she means to a vehicle, and who lays the legs, where the test's own do it.
+    pub(crate) looks: Option<Rc<dyn ports::PastHer>>,
+    pub(crate) lays: Option<Rc<dyn ports::LaysLegs>>,
 }
 
 impl Street {
@@ -83,10 +86,14 @@ impl Street {
     }
 
     pub fn drawn(lines: &[&str]) -> Self {
+        Self::drawn_and(lines, |_| {})
+    }
+    /// The same, with what else the test writes on the map.
+    pub fn drawn_and(lines: &[&str], write: impl FnOnce(&mut CityDraft)) -> Self {
         let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
-        let map = CityDraft::drawn(&lattice, lines)
-            .expect("letters it knows")
-            .finish();
+        let mut draft = CityDraft::drawn(&lattice, lines).expect("letters it knows");
+        write(&mut draft);
+        let map = draft.finish();
         let her = HerNow::standing(Vec2::new(1700.0, 1700.0), Vec2::new(1.0, 0.0));
         Self {
             on_the_street: HerOnTheStreet {
@@ -125,6 +132,8 @@ impl Street {
             others: FakeEvents::default(),
             to_others: Vec::new(),
             placards_point_at: None,
+            looks: None,
+            lays: None,
         }
     }
 
@@ -186,9 +195,9 @@ impl Street {
             ways: &self.ways,
             chase: &mut self.chase,
             may_go_on: &self.may_go_on,
-            legs: &self.legs,
+            legs: self.lays.as_deref().unwrap_or(&self.legs),
             turns: &self.past_her,
-            past_her: &self.past_her,
+            past_her: self.looks.as_deref().unwrap_or(&self.past_her),
             fronts: &self.fronts,
             lamps: &self.lamps,
             placards_point_at: self.placards_point_at.as_ref(),
@@ -212,21 +221,39 @@ impl Street {
         self.around(|around| event.hear(word, Some(&her), &mut around.on));
     }
 
+    /// The same word lent the crowd and her picture.
+    pub fn tell_in_the_crowd(&mut self, event: &mut Event, word: &EventWord) {
+        let her = self.her.clone();
+        let crowd = ports::CrowdAtHand {
+            passers_by: &self.crowd,
+            picture: ports::InView::picture(&self.view),
+        };
+        let mut on = GroundAndPlans {
+            ground: &mut self.ground,
+            ways: &self.ways,
+            plans: &mut self.plans,
+            moves: &mut self.moves,
+            gates: &self.gates,
+            told: &mut self.told,
+        };
+        event.hear_in_the_crowd(word, Some(&her), &crowd, &mut on);
+    }
+
     pub fn put_her(&mut self, at: Vec2) {
         self.her = HerNow::standing(at, Vec2::new(1.0, 0.0));
     }
 }
 
-pub(super) fn here() -> Vec2 {
+pub(crate) fn here() -> Vec2 {
     Vec2::new(800.0, 800.0)
 }
 
-pub(super) fn asked(row: &Rc<EventDef>) -> Spawn {
+pub(crate) fn asked(row: &Rc<EventDef>) -> Spawn {
     Spawn::at(row, here(), Vec2::new(0.0, 1.0))
 }
 
 /// A row of the test's own: it warns for two seconds, stands, and is heard at 10 a second within 40 px and out to 150.
-pub(super) fn row_of(set: impl FnOnce(&mut EventDraft)) -> Rc<EventDef> {
+pub(crate) fn row_of(set: impl FnOnce(&mut EventDraft)) -> Rc<EventDef> {
     let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
     let mut draft = EventDraft::new("a_row", &lattice);
     draft.warning = WarningSpec::lasting(2.0);
@@ -237,7 +264,7 @@ pub(super) fn row_of(set: impl FnOnce(&mut EventDraft)) -> Rc<EventDef> {
 
 /// Another ability of the kind it is named by, which answers what the test sets and nothing else.
 #[derive(Clone, Default)]
-pub(super) struct Answers {
+pub(crate) struct Answers {
     pub kind: Option<AbilityKind>,
     pub warning_over: Option<bool>,
     pub says: Vec<ports::AbilityAsk>,
@@ -300,7 +327,7 @@ impl Street {
 }
 
 /// Does what the test says at its turn in each step, as the chasing or driving part would.
-pub(super) struct Does<F>(AbilityKind, F);
+pub(crate) struct Does<F>(AbilityKind, F);
 
 impl<F: FnMut(&mut dyn EventCore, &mut AroundAnEvent<'_>)> Ability for Does<F> {
     fn kind(&self) -> AbilityKind {
@@ -311,13 +338,13 @@ impl<F: FnMut(&mut dyn EventCore, &mut AroundAnEvent<'_>)> Ability for Does<F> {
     }
 }
 
-pub(super) fn does(
+pub(crate) fn does(
     act: impl FnMut(&mut dyn EventCore, &mut AroundAnEvent<'_>) + 'static,
 ) -> Box<dyn Ability> {
     Box::new(Does(AbilityKind::Officer, act))
 }
 
 /// One solid disc of 12 px.
-pub(super) fn disc() -> rows::BodySpec {
+pub(crate) fn disc() -> rows::BodySpec {
     rows::BodySpec::solid(base::GroundShape::point(12.0))
 }

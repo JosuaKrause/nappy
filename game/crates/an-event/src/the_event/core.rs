@@ -10,7 +10,7 @@ use super::landed::Ledger;
 use base::angles::TAU;
 use base::floats::{ceili, wrapf};
 use base::{Cell, GroundShape, Rect, Vec2, tuning};
-use facts::{BodyStance, EventId, MoveId, WorldMap};
+use facts::{BodyStance, EventId, MoveId, WorldMap, hut_doorway};
 use ports::{AllThatLands, Begin, EventPhase, EventSeen, HerNow, Told, WarningClock};
 use rows::body_spec::SolidWhen;
 use rows::pursuit_spec::Start;
@@ -80,6 +80,8 @@ pub(super) struct Core {
     pub figure: Figure,
     /// When its hut's door was opened for a guard, on its own clock.
     pub door_opened_at: f64,
+    /// The front behind a street fire has been asked for, so it is asked once.
+    pub has_looked_for_a_front: bool,
 }
 
 impl Core {
@@ -99,14 +101,11 @@ impl Core {
         }
         let tile = world.grid().tile_at(self.place);
         self.seen.variant = u32::try_from(self.row.look().variant_at(tile)).unwrap_or(0);
-        let inward = world.sidewalk_inward(tile);
-        let doorway = if inward == Cell::ZERO {
-            Cell::new(0, 1)
-        } else {
-            -inward
-        };
+        let doorway = hut_doorway(Some(world), self.place);
         self.guard_from_here = event_boxes::hut_guard_beside(doorway);
+        self.seen.doorway = doorway;
         self.seen.footprint = stance.footprint();
+        self.seen.stance = Some(Rc::new(stance.clone()));
         self.stance = stance;
         self.figure.stand_at(self.place);
     }

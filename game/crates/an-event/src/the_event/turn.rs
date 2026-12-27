@@ -54,7 +54,7 @@ impl<'a> WrittenOn<'a> for AroundAnEvent<'a> {
 
 /// What one who wanted to go `by` from `from` was moved by, when he came to `to`. **It is not the way between the two
 /// places**, whose sum was rounded: where a whole part of the step was taken, that part is it.
-pub(super) fn moved_by(from: Vec2, by: Vec2, to: Vec2) -> Vec2 {
+pub(crate) fn moved_by(from: Vec2, by: Vec2, to: Vec2) -> Vec2 {
     let wanted = from + by;
     let part = |to: f32, wanted: f32, by: f32, from: f32| if to == wanted { by } else { to - from };
     Vec2 {

@@ -260,7 +260,6 @@ city-dressing	GameEnums	TileType.BUILDING	reads	4	src/city/garbage_sacks.gd:365	
 city-making	GameEnums	TileType.BUILDING	reads	4	src/city/city_generator.gd:1095	base::TileType::Building
 closures-and-regions	GameEnums	TileType.BUILDING	reads	1	src/routes/fire_streets.gd:59	base::TileType::Building
 houses	GameEnums	TileType.BUILDING	reads	1	src/city/city_fronts.gd:215	base::TileType::Building
-resistance	GameEnums	TileType.BUILDING	reads	1	src/resistance/station_way.gd:94	base::TileType::Building
 seals	GameEnums	TileType.BUILDING	reads	1	src/routes/seal_planner.gd:1734	base::TileType::Building
 street-judge	GameEnums	TileType.BUILDING	reads	2	src/events/model/row_ground.gd:459	base::TileType::Building
 the-run-log	GameEnums	TileType.BUILDING	reads	1	src/telemetry/telemetry_map.gd:193	base::TileType::Building
@@ -1597,7 +1596,6 @@ city-making	CityMap	power_station_door_street	calls	1	src/city/city_generator.gd
 seals	CityMap	power_station_door_street	calls	1	src/routes/seal_planner.gd:1317	facts::CityMap::power_station_door_street
 city-making	CityMap	power_station_door_tiles	calls	1	src/city/city_generator.gd:1617	facts::CityMap::power_station_door_tiles
 closures-and-regions	CityMap	power_station_door_tiles	calls	1	src/routes/narrow_target_pool.gd:35	facts::CityMap::power_station_door_tiles
-resistance	CityMap	power_station_door_tiles	calls	3	src/resistance/station_way.gd:65	facts::CityMap::power_station_door_tiles
 routes	CityMap	power_station_door_tiles	calls	1	src/routes/route_tree.gd:381	facts::CityMap::power_station_door_tiles
 seals	CityMap	power_station_door_tiles	calls	2	src/routes/seal_planner.gd:1308	facts::CityMap::power_station_door_tiles
 street-things	CityMap	power_station_door_tiles	calls	1	src/city/city.gd:1323	facts::CityMap::power_station_door_tiles
@@ -1625,7 +1623,6 @@ closures-and-regions	CityMap	rect_tiles	calls	10	src/routes/closure_planner.gd:2
 dawn-phases	CityMap	rect_tiles	calls	2	src/events/model/dawn_phases/dawn_ambient.gd:156	facts::CityMap::rect_tiles
 escape-building	CityMap	rect_tiles	calls	2	src/finale/finale_planner.gd:212	facts::CityMap::rect_tiles
 hints	CityMap	rect_tiles	calls	1	src/player/hints/shut_streets.gd:55	facts::CityMap::rect_tiles
-resistance	CityMap	rect_tiles	calls	1	src/resistance/station_way.gd:67	facts::CityMap::rect_tiles
 routes	CityMap	rect_tiles	calls	19	src/routes/route_tree.gd:381	facts::CityMap::rect_tiles
 seals	CityMap	rect_tiles	calls	3	src/routes/seal_planner.gd:626	facts::CityMap::rect_tiles
 street-things	CityMap	rect_tiles	calls	1	src/city/city.gd:2197	facts::CityMap::rect_tiles
@@ -1948,7 +1945,7 @@ street-judge	EventPlan	keeps_its_field_clear	calls	3	src/events/model/street_inv
 the-event-manager	EventPlan	keeps_its_field_clear	calls	2	src/events/simulation/event_director.gd:1697	facts::EventPlan::keeps_its_field_clear
 the-event-manager	EventPlan	leave_the_world	calls	4	src/events/simulation/event_streaming.gd:152	facts::PlanToday::leave_the_world
 street-judge	EventPlan	line_reach	calls	8	src/events/model/street_rules/route_ground_rule.gd:70	facts::EventPlan::line_reach
-dawn-draws	EventPlan	line_version	calls	2	src/events/model/marble_draw_job.gd:130
+dawn-draws	EventPlan	line_version	calls	2	src/events/model/marble_draw_job.gd:130	facts::EventPlan::version
 street-judge	EventPlan	line_version	calls	15	src/events/model/plan_boxes.gd:98
 dawn-phases	EventPlan	make_permanent	calls	1	src/events/model/dawn_phases/dawn_scars.gd:23	facts::EventPlan::make_permanent
 resistance	EventPlan	mast_id	calls	5	src/resistance/resistance_director.gd:2308	facts::EventPlan::mast_id
@@ -2101,10 +2098,10 @@ escape-building	InteriorTile	is_walkable	calls	1	src/interior/interior_map_plan.
 dawn-draws	Location	Kind.ALLEY	reads	2	src/events/model/day_locations.gd:219	rows::Kind::Alley
 dawn-draws	Location	Kind.JUNCTION	reads	1	src/events/model/day_locations.gd:270	rows::Kind::Junction
 dawn-draws	Location	Kind.OPEN	reads	2	src/events/model/day_locations.gd:45	rows::Kind::Open
-dawn-draws	Location	Kind.SECTION	reads	6	src/events/model/day_locations.gd:84
-dawn-draws	Location	Kind.SIDEWALK	reads	6	src/events/model/day_locations.gd:173
+dawn-draws	Location	Kind.SECTION	reads	6	src/events/model/day_locations.gd:84	facts::LocationKind::Section
+dawn-draws	Location	Kind.SIDEWALK	reads	6	src/events/model/day_locations.gd:173	facts::LocationKind::Sidewalk
 dawn-draws	Location	beat	calls	2	src/events/model/marble_draw_job.gd:171	facts::Location::beat
-dawn-draws	Location	centre	calls	1	src/events/model/ruled_location_ground.gd:294
+dawn-draws	Location	centre	calls	1	src/events/model/ruled_location_ground.gd:294	facts::Location::center
 dawn-phases	Location	centre	calls	4	src/events/model/dawn_phases/ruled_roadblock_ground.gd:84
 the-event-manager	Location	centre	calls	1	src/events/simulation/events_ahead.gd:729
 dawn-draws	Location	give_back	calls	1	src/events/model/day_locations.gd:153	facts::Location::give_back
@@ -2138,17 +2135,17 @@ dawn-phases	Location	tiles	calls	3	src/events/model/dawn_phases/dawn_scripted.gd
 resistance	Location	tiles	calls	2	src/resistance/resistance_director.gd:2008	facts::Location::tiles
 the-event-manager	Location	tiles	calls	1	src/events/simulation/events_ahead.gd:730	facts::Location::tiles
 dawn-draws	Location	view	calls	2	src/events/model/day_locations.gd:290	facts::Location::view
-dawn-draws	LocationFit	build	calls	1	src/events/model/ruled_location_ground.gd:139
+dawn-draws	LocationFit	build	calls	1	src/events/model/ruled_location_ground.gd:139	ports::BuildsPlans::build
 dawn-phases	LocationFit	build	calls	1	src/events/model/event_scheduler.gd:433
 dawn-phases	LocationFit	new	makes	4	src/events/model/dawn_phases/dawn_draw.gd:53
 the-event-manager	LocationFit	new	makes	1	src/events/simulation/siting_maker.gd:59
-dawn-draws	LocationFit	tiles	calls	1	src/events/model/ruled_location_ground.gd:215
+dawn-draws	LocationFit	tiles	calls	1	src/events/model/ruled_location_ground.gd:215	away: the judge of a place is this part's own, asked by others through ports::PlaceJudge
 dawn-phases	LocationFit	tiles	calls	1	src/events/model/event_scheduler.gd:424
-dawn-draws	LocationOffer	_plan	writes	1	src/events/model/ruled_location_ground.gd:151
-dawn-draws	LocationOffer	advance	calls	1	src/events/model/marble_draw_job.gd:280
-dawn-draws	LocationOffer	answered	calls	2	src/events/model/ruled_location_ground.gd:214
-dawn-draws	LocationOffer	is_done	calls	1	src/events/model/marble_draw_job.gd:281	maybe: facts::ReachabilityFlood::is_done ports::SweptWalks::is_done
-dawn-draws	LocationOffer	plan	calls	3	src/events/model/location_ground.gd:27
+dawn-draws	LocationOffer	_plan	writes	1	src/events/model/ruled_location_ground.gd:151	away: the judge of a place is this part's own, asked by others through ports::PlaceJudge
+dawn-draws	LocationOffer	advance	calls	1	src/events/model/marble_draw_job.gd:280	ports::PlaceJudge::go_on_with_offer
+dawn-draws	LocationOffer	answered	calls	2	src/events/model/ruled_location_ground.gd:214	away: the judge of a place is this part's own, asked by others through ports::PlaceJudge
+dawn-draws	LocationOffer	is_done	calls	1	src/events/model/marble_draw_job.gd:281	ports::PlaceJudge::go_on_with_offer
+dawn-draws	LocationOffer	plan	calls	3	src/events/model/location_ground.gd:27	ports::PlaceJudge::offer
 day-flow	LossCause	names_one_thing	calls	1	src/run/day_director.gd:506	facts::LossCause::names_one_thing
 day-flow	LossCause	of	calls	2	src/run/day_director.gd:517	facts::LossCause::of
 an-event	MoveProposal	be_parked	calls	3	src/events/simulation/event_instance.gd:137	facts::MoveProposal::be_parked
@@ -2582,6 +2579,9 @@ street-judge	StandingPiece	ground_shape	calls	1	src/events/model/walk_ground.gd:
 city-dressing	StandingPiece	new	makes	1	src/city/taken_ground.gd:119	facts::StandingPiece::new
 the-event-manager	StandingPiece	shut_lanes	calls	1	src/events/simulation/event_spawner.gd:85	facts::StandingPiece::shut_lanes
 the-event-manager	StandingPiece	tiles	calls	1	src/events/simulation/event_spawner.gd:115	facts::StandingPiece::tiles
+resistance	StationWay	lay_the_way	calls	1	src/resistance/happenings.gd:677	facts::StationWay::first_way
+resistance	StationWay	new	makes	1	src/resistance/happenings.gd:676	facts::StationWay::lay
+resistance	StationWay	reaches_the_door	calls	1	src/resistance/happenings.gd:687	facts::FirstWay::reaches_the_door
 closures-and-regions	StreetNetwork	Side.EAST	reads	1	src/routes/region_planner.gd:232	facts::BlockSide::East
 routes	StreetNetwork	Side.EAST	reads	1	src/routes/route_tree.gd:1328	facts::BlockSide::East
 city-making	StreetNetwork	Side.NORTH	reads	1	src/city/city_generator.gd:1878	facts::BlockSide::North
@@ -2803,7 +2803,7 @@ the-event-manager	WorldMap	ground_rule	calls	1	src/events/simulation/event_direc
 finding-the-way	WorldMap	has_ground	calls	7	src/world/chase_way.gd:82	facts::WorldMap::has_ground
 frame-figures	WorldMap	has_ground	calls	1	src/dev/debug_layers.gd:322	facts::WorldMap::has_ground
 crowd	WorldMap	has_solid_bodies	calls	3	src/crowd/walker_strategy.gd:963	facts::WorldMap::obstructed_tiles
-an-event	WorldMap	has_street_lattice	calls	4	src/events/simulation/behaviours/event_car_driving.gd:166
+an-event	WorldMap	has_street_lattice	calls	4	src/events/simulation/behaviours/event_car_driving.gd:166	facts::WorldMap::lattice
 an-event	WorldMap	in_bounds	calls	6	src/events/simulation/way_on.gd:195	facts::WorldMap::in_bounds
 closures-and-regions	WorldMap	in_bounds	calls	1	src/routes/fire_streets.gd:59	facts::WorldMap::in_bounds
 crowd	WorldMap	in_bounds	calls	8	src/crowd/car_strategy.gd:1608	facts::WorldMap::in_bounds
@@ -2811,7 +2811,6 @@ dawn-draws	WorldMap	in_bounds	calls	1	src/events/model/day_locations.gd:200	fact
 dawn-phases	WorldMap	in_bounds	calls	5	src/events/model/dawn_phases/ruled_roadblock_ground.gd:145	facts::WorldMap::in_bounds
 escape-building	WorldMap	in_bounds	calls	2	src/finale/finale_planner.gd:403	facts::WorldMap::in_bounds
 finding-the-way	WorldMap	in_bounds	calls	4	src/world/chase_way.gd:204	facts::WorldMap::in_bounds
-resistance	WorldMap	in_bounds	calls	5	src/resistance/station_way.gd:94	facts::WorldMap::in_bounds
 routes	WorldMap	in_bounds	calls	1	src/routes/tutorial_route.gd:1165	facts::WorldMap::in_bounds
 street-judge	WorldMap	in_bounds	calls	3	src/events/model/row_ground.gd:280	facts::WorldMap::in_bounds
 the-cordon	WorldMap	in_bounds	calls	3	src/resistance/kept_walk_field.gd:46	facts::WorldMap::in_bounds

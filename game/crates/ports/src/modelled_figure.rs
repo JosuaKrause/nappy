@@ -592,6 +592,40 @@ impl ModelledFigure {
         let name = format!("illustrated/long-shadows/{}_{file}", figure.word);
         (name, off - figure.ground_on_the_shadow)
     }
+    /// The box any picture of him can fill about where he is: the canvas of the first of his gaits' pictures, grown by the
+    /// farthest a picture is ever moved on to keep his foot where it was put down. Replaces `ModelledFigure.box()`.
+    pub fn box_about(self, sizes: &PictureSizes) -> Rect {
+        let named = self.picture(self.first_gait(), 0, 0.0, None);
+        let (_, canvas) = drawn_part(&named, sizes);
+        let corner = Vec2::new(
+            -canvas.x() * 0.5,
+            self.figure().below_the_ground - canvas.y(),
+        );
+        Rect::at(corner, canvas).grow(self.farthest_moved_on(Gait::stride))
+    }
+    /// The box any shadow of him can fill about where he is: what his long shadows reach at most. Replaces
+    /// `ModelledFigure.shadow_box()`.
+    pub fn shadow_box_about(self, sizes: &PictureSizes) -> Rect {
+        let (named, _) = self.shadow(self.first_gait(), 0, 0.0);
+        let (_, canvas) = drawn_part(&named, sizes);
+        let corner = -self.figure().ground_on_the_shadow;
+        Rect::at(corner, canvas).grow(self.farthest_moved_on(Gait::shadow_stride))
+    }
+    fn first_gait(self) -> FigurePose {
+        self.figure().gaits[0].0
+    }
+    /// The farthest any gait's picture is moved on from where he is, either way: half of what one picture is shown for.
+    fn farthest_moved_on(self, pictures: fn(&Gait) -> Stride) -> f64 {
+        self.figure()
+            .gaits
+            .iter()
+            .filter(|(_, gait)| gait.keeps_the_foot_down)
+            .map(|(_, gait)| {
+                let stride = pictures(gait);
+                0.5 * stride.ground() / stride.pictures() as f64
+            })
+            .fold(0.0, floats::maxf)
+    }
     /// The ground of the picture that is not empty, round his place; and the shadow's.
     pub fn filled(self, pose: FigurePose, way: u8, covered: f64, sizes: &PictureSizes) -> Rect {
         let named = self.picture(pose, way, covered, None);

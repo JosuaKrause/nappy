@@ -16,7 +16,8 @@ pub const READS: usize = 16;
 pub const QUAD_BYTES: i32 = 60;
 
 /// What a quad is made of, in this order: one line for each attribute of the vertex shader, whose number is the line's.
-/// A quad is drawn as a strip of four corners, `gl_VertexID` 0 to 3, one instance each.
+/// A quad is drawn as a strip of four corners, `gl_VertexID` 0 to 3, one instance each. A program may read what a part
+/// stands for otherwise, as long as its attribute takes the same kind of numbers.
 pub const QUAD_PARTS: [QuadPart; 5] = [
     // The upper left corner and the upper right.
     QuadPart::floats(0),

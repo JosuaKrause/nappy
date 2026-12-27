@@ -150,6 +150,7 @@ fn a_halo_stands_at_the_old_twelve_places() {
             | Shape::Outline(_)
             | Shape::Line(..)
             | Shape::Slanted { .. }
+            | Shape::Faded { .. }
             | Shape::Harbor { .. }
             | Shape::Text { .. } => None,
         })

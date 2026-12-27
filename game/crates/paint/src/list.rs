@@ -138,6 +138,14 @@ pub enum Shape {
         right: Vec2,
         down: Vec2,
     },
+    /// The part of a picture inside `corners`, in their order round it, when the whole picture fills `whole`, at each
+    /// corner's share of its own strength and evenly in between: a picture that fades toward an edge that is not upright,
+    /// which the smoke over a burning front does. The picture is whole on its sheet.
+    Faded {
+        picture: PictureId,
+        whole: Rect,
+        corners: Vec<(Vec2, f32)>,
+    },
     /// A piece of the harbor, `part` in the px of its picture, laid into `on` or on its head. Along the wall the picture goes
     /// round, so `part` may reach past its end. [`crate::Harbor`] writes these.
     Harbor {
@@ -321,7 +329,8 @@ impl DrawList {
             if let Shape::Picture { picture, .. }
             | Shape::Part { picture, .. }
             | Shape::Tiled { picture, .. }
-            | Shape::Slanted { picture, .. } = thing.what
+            | Shape::Slanted { picture, .. }
+            | Shape::Faded { picture, .. } = thing.what
             {
                 let sheet = pictures.region(picture).sheet;
                 if !met.contains(&sheet) {

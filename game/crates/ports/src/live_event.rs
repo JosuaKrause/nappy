@@ -67,6 +67,15 @@ pub trait LiveEvent: Gives {
     fn meet_her(&mut self, around: &mut AroundAnEvent<'_>) -> Vec2;
     /// It does what it is told, at once.
     fn hear(&mut self, word: &EventWord, her: Option<&HerNow>, on: &mut GroundAndPlans<'_>);
+    /// The same, lent the crowd: how [`EventWord::GotOutOf`] is said, so that the man who is after a passer-by looks at
+    /// them as he is put down. Every other word is heard as [`LiveEvent::hear`] hears it.
+    fn hear_in_the_crowd(
+        &mut self,
+        word: &EventWord,
+        her: Option<&HerNow>,
+        crowd: &crate::CrowdAtHand<'_>,
+        on: &mut GroundAndPlans<'_>,
+    );
     /// A stronger barrier of the same ground counts in its place, or no longer does.
     fn be_outranked(&mut self, is_outranked: bool);
     /// These points of it reached her meter ([`crate::ExcitementSources::take_what_landed`]).
@@ -189,6 +198,8 @@ pub struct FakeLiveEvent {
     pub now: EventNow,
     pub seen: EventSeen,
     pub its_move: facts::MoveId,
+    /// The body it stands with, for what takes and gives back its ground.
+    pub stance: Option<BodyStance>,
     pub gives: f64,
     /// It ends her day within this of its place.
     pub ends_her_day_within: f64,
@@ -207,6 +218,10 @@ pub struct FakeLiveEvent {
     pub restored: Option<EventSave>,
     /// How often it was told of her.
     pub minded_her: u32,
+    /// How long the hold or the talk goes on that it was told to begin ([`EventWord::StartTheChat`]), in seconds.
+    pub chats_for: f64,
+    /// Whether it has something to say to all who listen in each step: a message, an order for her and a note.
+    pub speaks: bool,
 }
 
 impl FakeLiveEvent {
@@ -237,7 +252,7 @@ impl LiveEvent for FakeLiveEvent {
         &self.seen
     }
     fn stance(&self) -> Option<&BodyStance> {
-        None
+        self.stance.as_ref()
     }
     fn loudest_at(&self, _place: Vec2) -> f64 {
         self.gives
@@ -271,7 +286,20 @@ impl LiveEvent for FakeLiveEvent {
             .filter(|id| around.others.now(**id).is_some())
             .count();
         around.to_others.append(&mut self.says);
+        if self.speaks {
+            around.on.told.push(Told::PelicanDrawn);
+            around.orders.push(crate::HerOrder::Detain(1.0));
+            around.trace.note("chat", "speaks".to_owned());
+            if around.her.is_some() {
+                around.on.told.push(Told::LetOutOfTheHold);
+            }
+        }
         self.now.age += delta;
+        if let Some(guard) = self.now.guard.as_mut().filter(|guard| guard.is_chatting) {
+            self.chats_for -= delta;
+            guard.is_chatting = self.chats_for > 0.0;
+            guard.has_chatted = !guard.is_chatting;
+        }
         self.seen.place_before = self.now.place;
         if let Some(proposal) = around.on.moves.proposed.the_move_mut(self.its_move) {
             proposal.propose_to(self.now.place, self.now.place + self.now.velocity * delta);
@@ -282,11 +310,54 @@ impl LiveEvent for FakeLiveEvent {
     fn meet_her(&mut self, _around: &mut AroundAnEvent<'_>) -> Vec2 {
         self.pushes
     }
+    fn hear_in_the_crowd(
+        &mut self,
+        word: &EventWord,
+        her: Option<&HerNow>,
+        _crowd: &crate::CrowdAtHand<'_>,
+        on: &mut GroundAndPlans<'_>,
+    ) {
+        // What shows a test that the word came with the crowd lent.
+        if matches!(word, EventWord::GotOutOf { .. }) {
+            self.now.is.after_a_passer_by = true;
+        }
+        self.hear(word, her, on);
+    }
     fn hear(&mut self, word: &EventWord, _her: Option<&HerNow>, _on: &mut GroundAndPlans<'_>) {
         match word {
             EventWord::Retire => self.now.phase = EventPhase::Leaving,
             EventWord::TakeAway => self.now.phase = EventPhase::Gone,
-            EventWord::MoveTo(at) => self.stands(*at),
+            EventWord::MoveTo(at) => {
+                self.stands(*at);
+                // A body goes where its event does.
+                if let Some(stance) = &mut self.stance {
+                    *stance = BodyStance::by_the_lattice(&self.now.row, *at, self.now.facing);
+                }
+            }
+            // His way back ends at his vehicle.
+            EventWord::GotOutOf { at, .. } => self.now.ways = vec![*at],
+            EventWord::Silence => self.now.is.silenced = true,
+            EventWord::RaiseTheGuardsHand(raise) => {
+                if let Some(guard) = &mut self.now.guard {
+                    guard.is_warning = *raise;
+                }
+            }
+            EventWord::LetAGuardOut => {
+                if let Some(guard) = &mut self.now.guard {
+                    guard.is_gone = true;
+                }
+            }
+            EventWord::GiveUpTheChase => {
+                // His way ends where he stands.
+                self.now.phase = EventPhase::Leaving;
+                self.now.ways = vec![self.now.place];
+            }
+            EventWord::StartTheChat => {
+                if let Some(guard) = &mut self.now.guard {
+                    guard.is_chatting = true;
+                    self.chats_for = guard.detains_for;
+                }
+            }
             _ => {}
         }
         self.told.push(word.clone());
@@ -298,8 +369,17 @@ impl LiveEvent for FakeLiveEvent {
         self.landed.ever += points;
         self.landed.lately += points;
     }
-    fn charge_ends(&mut self, how: ChargeEnd, _told: &mut Vec<Told>) {
+    fn charge_ends(&mut self, how: ChargeEnd, told: &mut Vec<Told>) {
         self.ended.push(how);
+        let row = self.now.row.id();
+        told.push(match how {
+            ChargeEnd::Caught => Told::PursuitCaught(row),
+            ChargeEnd::CutShort => Told::PursuitCutShort(row),
+            ChargeEnd::Outlasted => Told::PursuitEnded {
+                row,
+                shaken_off: false,
+            },
+        });
     }
     fn leaves_behind(&mut self) -> Option<Rc<EventDef>> {
         self.leaves.take()
@@ -358,6 +438,7 @@ impl MakesEvents for FakeMakesEvents {
             seen: EventSeen::of(&now),
             now,
             its_move,
+            stance: None,
             gives: 0.0,
             ends_her_day_within: -1.0,
             pushes: Vec2::default(),
@@ -371,6 +452,8 @@ impl MakesEvents for FakeMakesEvents {
             landed: Landed::default(),
             restored: None,
             minded_her: 0,
+            chats_for: 0.0,
+            speaks: false,
         };
         (self.dressed)(&mut event);
         Box::new(event)

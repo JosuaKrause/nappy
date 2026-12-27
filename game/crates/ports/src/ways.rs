@@ -321,6 +321,16 @@ pub struct FakeWays {
     pub refused: Vec<Vec2>,
     /// The way a chaser goes to her, her place last and his own not in it; empty where he goes straight at her.
     pub round: Vec<Vec2>,
+    /// What [`WayFinder::way_out`] answers; straight away from her where a test says none.
+    pub out: Option<Vec<Vec2>>,
+    /// Where [`WayFinder::move_to`] ends, wherever it was to go; for a test whose map has walls this ground has not.
+    pub ends_at: Option<Vec2>,
+    /// Where the next [`WayFinder::move_to`] ends, and no later one; for a step of which one move alone is refused.
+    pub stops_once: std::cell::Cell<Option<Vec2>>,
+    /// Every way out asked for: from where, from her, how far off it was to end and the ground it was not to enter.
+    pub asked_out: std::cell::RefCell<Vec<(Vec2, Vec2, f64, CellRect)>>,
+    /// Where [`WayFinder::trim`] ends a route, wherever it would have; for ground that shuts partway along.
+    pub trims_to: Option<Vec2>,
 }
 
 impl Default for FakeWays {
@@ -331,6 +341,11 @@ impl Default for FakeWays {
             start: None,
             refused: Vec::new(),
             round: Vec::new(),
+            out: None,
+            ends_at: None,
+            stops_once: std::cell::Cell::new(None),
+            asked_out: std::cell::RefCell::default(),
+            trims_to: None,
         }
     }
 }
@@ -375,7 +390,7 @@ impl WayFinder for FakeWays {
         self.move_to(world, from, from + by, mover)
     }
     fn move_to(&self, _world: &dyn WorldMap, from: Vec2, to: Vec2, _mover: Mover) -> Vec2 {
-        self.as_far_as(from, to, &[])
+        (self.stops_once.take().or(self.ends_at)).unwrap_or_else(|| self.as_far_as(from, to, &[]))
     }
     fn walk(
         &self,
@@ -394,31 +409,45 @@ impl WayFinder for FakeWays {
             toward: Vec2::default(),
             unwalked: 0.0,
         };
-        while let Some(&next) = walked.left.first() {
-            let far = walked.at.distance_to(next);
-            let go = far.min(distance - walked.travelled);
-            if go <= 0.0 && far > 0.0 {
-                break;
+        // To the digit as the real one covers it, so that a step walked whole leaves nothing over.
+        let mut left = distance;
+        while left > 0.0
+            && let Some(&next) = walked.left.first()
+        {
+            let toward = next - walked.at;
+            let far = toward.length();
+            if far > 0.001 {
+                walked.toward = toward / far;
             }
-            let wanted = if go == far {
-                next
+            let goes_all_the_way = far <= left;
+            let wanted = if goes_all_the_way {
+                toward
             } else {
-                walked.at.move_toward(next, go)
+                toward.normalized() * left
             };
-            let got = self.move_to(world, walked.at, wanted, mover);
-            if far > 0.0 {
-                walked.heading = walked.at.direction_to(next);
-                walked.toward = walked.heading;
+            let got = self.move_to(world, walked.at, walked.at + wanted, mover);
+            if !goes_all_the_way || got != walked.at + wanted {
+                walked.heading = toward.normalized();
             }
-            walked.travelled += walked.at.distance_to(got);
-            walked.stopped = got != wanted;
-            walked.at = got;
-            if walked.stopped || got != next {
+            if got != walked.at + wanted {
+                walked.stopped = got == walked.at;
+                walked.travelled += walked.at.distance_to(got);
+                left = if walked.stopped { left } else { 0.0 };
+                walked.at = got;
                 break;
             }
+            if !goes_all_the_way {
+                walked.at = got;
+                walked.travelled += left;
+                left = 0.0;
+                break;
+            }
+            walked.at = next;
+            walked.travelled += far;
+            left -= far;
             walked.left.remove(0);
         }
-        walked.unwalked = (distance - walked.travelled).max(0.0);
+        walked.unwalked = left;
         walked
     }
     fn clear_line(
@@ -457,8 +486,12 @@ impl WayFinder for FakeWays {
         her: Vec2,
         beyond: f64,
         _mover: Mover,
-        _avoid: CellRect,
+        avoid: CellRect,
     ) -> Vec<Vec2> {
+        (self.asked_out.borrow_mut()).push((from, her, beyond, avoid));
+        if let Some(out) = &self.out {
+            return out.clone();
+        }
         if from.distance_to(her) > beyond + self.tile {
             return Vec::new();
         }
@@ -466,6 +499,9 @@ impl WayFinder for FakeWays {
         vec![her + away * (beyond + 2.0 * self.tile)]
     }
     fn trim(&self, world: &dyn WorldMap, route: &[Vec2], mover: Mover) -> Vec<Vec2> {
+        if let (Some(end), Some(&first)) = (self.trims_to, route.first()) {
+            return vec![first, end];
+        }
         let mut kept: Vec<Vec2> = route.first().copied().into_iter().collect();
         for pair in route.windows(2) {
             let end = self.move_to(world, pair[0], pair[1], mover);
