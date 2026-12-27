@@ -294,6 +294,19 @@ The new game's page grows part by part, and what it does not have yet it leaves 
 Before that both walks are written with some steps `--whole`, and a person reads the first things that differ: the houses,
 the fixtures and her stand there from the first page on, each with its place.
 
+**What a player sees of `drawn` is held by `seen.py`**, on two walks written whole:
+
+```sh
+game/recordings/steps/record.sh old.walk day-01 --whole 1-1201 --once -- --seed 4242 --day 1 --route calm,home --invincible
+tools/game.sh steps play old.walk new.walk --sent old.walk.sent --whole 1-1201
+game/recordings/steps/seen.py old.walk new.walk
+```
+
+The prints of the two games differ in every step even where the pictures are the same: the new painter lays a roof's shade in
+pieces and leaves out what is just outside the picture, a figure in a park lives on while nobody is near, and the old game
+draws a thing anew only where its picture changes. Each of these has a name in `seen.py --help` and is left out by it, so
+that whatever else differs is shown with its first step.
+
 ### What both games may leave empty
 
 A group or a seam that both games left empty is the same in both and says nothing. So the comparison calls it "not

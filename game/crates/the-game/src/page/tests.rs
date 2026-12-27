@@ -327,6 +327,14 @@ fn a_first_day_that_begins_again_says_again_how_she_walks() {
     assert!(is_said(&page));
 }
 
+/// The way the address has her steered is the one the lesson tells of, with no title before the day to choose it on.
+#[test]
+fn the_lesson_says_how_she_is_steered_by_the_address() {
+    let (mut page, mut desk) = Desk::walked("controls=joystick", UPRIGHT, true);
+    desk.show(&mut page, 1, 0.0, &[]);
+    assert!(is_said(&page, "Tap to walk, hold"));
+}
+
 /// Title, fade, the view from the park to her door, and she is the player's; the city lives meanwhile and no clock runs.
 #[test]
 fn the_first_day_comes_from_the_title_over_the_park_to_her_door() {

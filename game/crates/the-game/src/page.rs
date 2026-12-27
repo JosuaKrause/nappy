@@ -146,8 +146,8 @@ impl Page {
             asked => asked,
         };
         let run = run_of(seed, &config);
-        let front = Front::new(&config);
         let page = Self {
+            front: front_of(&config, &controls),
             seed,
             parent: if run.header().parent_is_father() {
                 "father"
@@ -164,7 +164,6 @@ impl Page {
             painter: Painter::default(),
             work: CardWork::default(),
             clock: Rc::new(DevicesClock(start.clock)),
-            front,
             over: DrawList::default(),
             evening_for: 0,
             last_picture: None,
@@ -284,7 +283,7 @@ impl Page {
                 }
                 self.play_on(&mut play, true, lent);
                 if self.begins_again {
-                    self.front = Front::new(&self.config);
+                    self.front = front_of(&self.config, &self.controls);
                     self.run = Some(run_of(self.seed, &self.config));
                     lent.loading.say("the city", 0, 1);
                     return Stage::Told;
@@ -553,6 +552,13 @@ impl Page {
             Pressed::Quit => {}
         }
     }
+}
+
+/// The screens, whose words say how she is steered.
+fn front_of(config: &RunConfig, controls: &Controls) -> Front {
+    let mut front = Front::new(config);
+    front.steers_by(controls.now().is_a_joystick);
+    front
 }
 
 /// The canvas as the painter wants it.
