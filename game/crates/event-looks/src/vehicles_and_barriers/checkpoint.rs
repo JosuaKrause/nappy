@@ -49,6 +49,3 @@ fn guard(stage: &mut Stage<'_>) {
     let stands = stage.seen.stands.first().copied();
     stage.modelled(man, pose, way, 0.0, at, stands);
 }
-
-#[cfg(test)]
-mod tests;

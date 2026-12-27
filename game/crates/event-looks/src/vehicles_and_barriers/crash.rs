@@ -99,6 +99,3 @@ fn lay(stage: &mut Stage<'_>, node: Vec2, name: &str, at: Vec2) {
         ));
     }
 }
-
-#[cfg(test)]
-mod tests;

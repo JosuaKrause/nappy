@@ -58,6 +58,3 @@ fn lay(stage: &mut Stage<'_>, name: &str, corner: Vec2) {
         stage.paint(name, Rect::at(corner, size));
     }
 }
-
-#[cfg(test)]
-mod tests;

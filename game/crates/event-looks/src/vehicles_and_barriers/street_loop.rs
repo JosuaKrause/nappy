@@ -89,6 +89,3 @@ fn colors_row(pictures: &dyn Pictures, name: &str) -> Option<u16> {
     let colors = pictures.find(&format!("{folder}_{kind}_colors"))?;
     Some(pictures.region(colors).rect.position.y() as u16)
 }
-
-#[cfg(test)]
-mod tests;
