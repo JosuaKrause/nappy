@@ -1,14 +1,13 @@
 //! Following a route or pacing a beat, and what a car's route needs beside: its berth, its back and the way it drives.
 //!
-//! Replaces `src/events/simulation/behaviours/event_route_walk.gd` and the door of `src/events/simulation/way_in.gd`.
+//! Replaces `src/events/simulation/behaviours/event_route_walk.gd`.
 
 use super::car_berth::CarBerth;
 use super::door_queue::DoorQueue;
-use super::station_way::StationWay;
 use super::trailing_back::TrailingBack;
 use base::floats::{fmod, maxf};
 use base::{Json, Vec2, VehicleFootprint, tuning};
-use facts::{DrivenWay, GateId, WorldMap};
+use facts::{DrivenWay, GateId, StationWay, WorldMap};
 use ports::{
     Ability, AbilityAsk, AbilityKind, AroundAnEvent, Aside, Begin, EventCore, EventPhase,
     EventState, GoesOnBy, GroundAndPlans, HerNow, LegAsk, WhatStands, mover_for,
@@ -226,14 +225,14 @@ impl RouteWalk {
     /// Whether a figure stopped on its way is given another from where it stands: only one that goes to a door, and no
     /// more than [`REROUTES`] times.
     fn is_given_a_way_again(&mut self, core: &mut dyn EventCore, on: &GroundAndPlans<'_>) -> bool {
-        let Some(way_in) = &self.way_in else {
+        let (Some(way_in), Some(city)) = (&self.way_in, on.ground.city()) else {
             return false;
         };
         if self.reroutes >= REROUTES {
             return false;
         }
         self.reroutes += 1;
-        let way = way_in.way_from(on, core.place(), mover_for(core.row()));
+        let way = way_in.way_from(city, core.place());
         if way.len() < 2 {
             return false;
         }
@@ -244,13 +243,13 @@ impl RouteWalk {
     /// Whether its route has ended on the ground in front of its door: it starts to step into the doorway, or is gone at
     /// once for a door with no step.
     fn has_come_to_the_door(&mut self, core: &mut dyn EventCore, on: &GroundAndPlans<'_>) -> bool {
-        let Some(way_in) = &self.way_in else {
+        let (Some(way_in), Some(city)) = (&self.way_in, on.ground.city()) else {
             return false;
         };
-        if !way_in.is_at_the_door(&*on.ground, core.place()) {
+        if !way_in.is_at_the_door(city, core.place()) {
             return false;
         }
-        self.into_the_doorway = way_in.doorway_at(on, core.place());
+        self.into_the_doorway = way_in.doorway_at(city, core.place());
         if self.into_the_doorway.is_none() {
             core.go_to(EventPhase::Gone);
         }
@@ -474,9 +473,11 @@ impl Ability for RouteWalk {
         _her: Option<&HerNow>,
         on: &mut GroundAndPlans<'_>,
     ) -> bool {
-        // Laid as it is sent, over the ground as it is then. What the word says of the door is the city's to say.
+        // Laid as it is sent, over the ground as it is then. Which door is the city's to say, so nothing the word holds
+        // of one is read. The building has no city and nobody is sent in there.
         if matches!(what, Begin::GoingIn(_)) {
-            self.way_in = Some(StationWay::lay(on, mover_for(core.row())));
+            let mover = mover_for(core.row());
+            self.way_in = on.ground.city().map(|city| StationWay::lay(city, mover));
             return true;
         }
         self.hears(what, core)

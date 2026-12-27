@@ -272,7 +272,8 @@ fn it_is_given_a_way_again_no_more_than_so_often() {
     let mut walk = RouteWalk::default();
     let mut core = ports::FakeCore::of(&row, at);
     town.street.around(|around| {
-        walk.way_in = Some(StationWay::lay(&around.on, mover_for(&row)));
+        let city = around.on.ground.city().expect("streets");
+        walk.way_in = Some(StationWay::lay(city, mover_for(&row)));
         // Eight times, and no more.
         walk.reroutes = 8;
         assert!(!walk.is_given_a_way_again(&mut core, &around.on));

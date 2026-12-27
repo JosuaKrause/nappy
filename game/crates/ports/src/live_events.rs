@@ -473,7 +473,12 @@ pub enum EventWord {
     ForgetHerRun,
 }
 
-/// A door a figure goes in at.
+/// A figure is sent in at the power station's front door, and is gone there.
+///
+/// **Which door is not this word's to say.** It goes to the station's (`facts::StationWay`) and waits at every hut in
+/// front of it, so nobody reads the three fields. Whoever sends it owes the first way alone, as the event's route, which
+/// `facts::StationWay::first_way` lays. The event lays the flood toward the door anew as it hears this, and by it gives
+/// the figure its way again where ground shuts on it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DoorIn {
     pub door: Vec2,

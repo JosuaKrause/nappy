@@ -163,6 +163,7 @@ fn a_departure_is_saved_whole() {
     assert_eq!(Departure::default().save(&core), None);
     let was = Departure {
         begun: true,
+        told_to_go: true,
         must_clear_sight: true,
         leaving_for: 1.5,
         stood_for: 0.25,
@@ -466,4 +467,77 @@ fn one_leaving_by_further_legs_is_held_to_her_sight_and_not_to_the_backstop() {
     town.put_her(at + Vec2::new(tuning::OUT_OF_SIGHT + 200.0, 0.0));
     town.steps(&mut event, 2);
     assert_eq!(event.now().phase, EventPhase::Gone);
+}
+
+/// What comes back is told to go anew, as the first time: the word is no second one that chooses it a way.
+#[test]
+fn saved_while_it_leaves_by_any_way_and_come_back_it_begins_to_go_anew() {
+    let row = walker(|d| d.route = RouteSpec::none());
+    let at = Vec2::new(500.0, 500.0);
+    let her = HerNow::standing(at + Vec2::new(80.0, 0.0), Vec2::RIGHT);
+    let go = |way: Vec<Vec2>, speed: Option<f64>| Begin::Leaving {
+        way,
+        speed,
+        keep_off: CellRect::default(),
+    };
+    let plain = || go(Vec::new(), None);
+    let ways: [(&str, Vec<Begin>, Vec<AbilityAsk>); 6] = [
+        ("as it can", vec![plain()], Vec::new()),
+        (
+            "by a way",
+            vec![plain(), go(vec![at + Vec2::new(0.0, 90.0)], Some(90.0))],
+            Vec::new(),
+        ),
+        (
+            "for a task",
+            vec![plain(), Begin::LeavingACompletedTask],
+            Vec::new(),
+        ),
+        (
+            "facing her",
+            vec![plain(), Begin::FacingHerFirst(1.0)],
+            Vec::new(),
+        ),
+        (
+            "back to the vehicle",
+            vec![plain()],
+            vec![AbilityAsk::WalksBack],
+        ),
+        (
+            "out of his barrier",
+            vec![plain()],
+            vec![AbilityAsk::HasLeftItsBody],
+        ),
+    ];
+    for (name, told, says) in ways {
+        let mut town = Town::new();
+        let mut core = ports::FakeCore::of(&row, at);
+        core.says = says;
+        let mut was = Departure::default();
+        town.street.around(|around| {
+            for word in &told {
+                was.begin(word, &mut core, Some(&her), &mut around.on);
+            }
+        });
+        let state = was.save(&core).expect("it has begun");
+        let mut again = Departure::default();
+        core.heading = Vec2::RIGHT;
+        town.street
+            .around(|around| again.restore(&state, &mut core, &mut around.on));
+        let way = again.way.clone();
+        town.street.around(|around| {
+            again.begin(&plain(), &mut core, Some(&her), &mut around.on);
+        });
+        assert_eq!(core.heading, -Vec2::RIGHT, "{name}: it turns away");
+        let mut fresh = Departure::default();
+        town.street.around(|around| {
+            fresh.begin(&plain(), &mut core, Some(&her), &mut around.on);
+        });
+        // A barrier's guard plans a way of his own as he begins; every other keeps the one it came back with.
+        if name != "out of his barrier" {
+            assert_eq!(again.way, way, "{name}");
+            assert_eq!(again.walks_a_way, was.walks_a_way, "{name}");
+        }
+        assert_eq!(again.leaving_for, fresh.leaving_for, "{name}");
+    }
 }
