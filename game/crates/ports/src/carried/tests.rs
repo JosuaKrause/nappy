@@ -142,6 +142,37 @@ fn a_walked_dog_keeps_where_it_was_the_step_before_and_the_ground_of_the_last_st
 }
 
 #[test]
+fn whoever_is_held_eases_by_the_ground_of_each_step_once_however_often_it_is_asked() {
+    let (mut carried, mut seen) = (Carried::default(), seen("abduction"));
+    seen.holds = Some((Vec2::new(90.0, 0.0), Color::WHITE));
+    step(&mut carried, &mut seen, 0.0, 0.0);
+    let mut held = vec![carried.held_at];
+    for k in 1..=3 {
+        seen.place += Vec2::new(10.0, 0.0);
+        step(
+            &mut carried,
+            &mut seen,
+            0.1 * f64::from(k),
+            10.0 * f64::from(k),
+        );
+        let kept = carried.clone();
+        step(
+            &mut carried,
+            &mut seen,
+            0.1 * f64::from(k),
+            10.0 * f64::from(k),
+        );
+        assert_eq!(carried, kept, "asked again");
+        held.push(carried.held_at);
+    }
+    // 0.3 px for each of his 10, in whole px.
+    for pair in held.windows(2) {
+        let went = pair[0].distance_to(pair[1]);
+        assert!((2.0..=4.0).contains(&went), "{held:?}");
+    }
+}
+
+#[test]
 fn each_bird_keeps_its_way_until_it_has_turned_well_past_it() {
     let (mut carried, mut seen) = (Carried::default(), seen("pigeon_flock"));
     seen.flock = vec![crate::BirdSeen {

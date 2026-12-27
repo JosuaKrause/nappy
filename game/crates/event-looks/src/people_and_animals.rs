@@ -14,6 +14,8 @@ mod vents_and_rats;
 
 #[cfg(test)]
 pub(crate) mod testing;
+#[cfg(test)]
+mod tests;
 
 pub use dogs::{ChargingDogLook, DogWalkerLook, LooseDogLook};
 pub use figure::{FigureLook, PartLayer};

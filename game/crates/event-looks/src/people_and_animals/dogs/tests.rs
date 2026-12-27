@@ -20,6 +20,7 @@ fn walker(way: u8) -> EventSeen {
     one.intensity = QUIET;
     one.carried.ground = 21.0;
     one.carried.dog_at = Vec2::new(20.0, 6.0);
+    one.carried.dog_at_before = one.carried.dog_at;
     one.carried.dog_way = (way + 1) % 8;
     one.carried.dog_ground = 9.0;
     one
@@ -81,6 +82,15 @@ fn the_walker_and_his_dog_are_drawn_on_their_own_ground_and_the_dog_barks_at_the
             dog.shadow(walking, 1, 9.0).0
         ]
     );
+    // Each shadow lies at the feet of its own.
+    let corner = |p: (String, Vec2)| place() + p.1;
+    let lie = shot.shadows();
+    assert!(near(
+        lie[0].on.position,
+        corner(man.shadow(walking, 0, 21.0 + on))
+    ));
+    let dogs = corner(dog.shadow(walking, 1, 9.0)) + one.carried.dog_at;
+    assert!(near(lie[1].on.position, dogs), "{:?}", lie[1].on.position);
     one.intensity = BARKING;
     let names = Shot::between(&DogWalkerLook, &one, 0.0).names();
     assert!(
@@ -154,6 +164,18 @@ fn a_dog_that_comes_round_is_laid_between_where_it_was_and_where_it_is() {
     assert!(near(dog(0.5).1, from.lerp(to, 0.5)));
     // Who is nearer goes by where it is drawn: a quarter of the way it is still farther than he is.
     assert_eq!((dog(0.25).0, dog(0.75).0), (0, 1));
+}
+
+/// The pictures of the dogs going west are those going east turned over, so their collars are too.
+#[test]
+fn the_collar_of_a_dog_going_west_is_where_the_mirrored_picture_has_it() {
+    for table in [&leash::WALKED_COLLAR, &leash::LOOSE_COLLAR] {
+        for (west, east) in [(3, 1), (4, 0), (5, 7)] {
+            let turned = leash::point(table, east);
+            let collar = leash::point(table, west);
+            assert_eq!(collar, Vec2::new(-turned.x(), turned.y()), "{west}");
+        }
+    }
 }
 
 /// A loose dog that has run `covered` px, going east with no way behind it.
@@ -348,6 +370,12 @@ fn a_dog_sent_at_her_is_held_back_as_it_comes_out_over_32_px_and_one_that_waited
             "{covered}: {shadow_at:?}"
         );
     }
+    // Between two steps it has come out by the ground that is drawn.
+    let mut coming = charging(Some(pose));
+    (coming.travelled, coming.covered_last_step) = (20.0, 8.0);
+    coming.carried.charge_into = 20.0;
+    let foot = place() + dog.off_his_ground(pose, 2, 16.0) + dog.foot() + Vec2::new(-2.0, 0.0);
+    assert!(near(pictured(&coming, 0.5).1, standing_at(foot).position));
     let mut waited = charging(Some(pose));
     waited.row = waited.row.for_day(base::tuning::RUN_TAUGHT_DAY + 1);
     assert!(waited.row.waits_for_her());
