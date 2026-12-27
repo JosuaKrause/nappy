@@ -1,0 +1,10 @@
+walk 0 950
+plan 1000 48 0 1 1
+plan 2500 48 0 0 0
+plan 1100 48 9 0 0
+after 1
+walk 1 950
+plan 1000 48 0 1 1
+plan 2500 48 0 0 1
+plan 1100 48 9 0 1
+after 1
