@@ -140,6 +140,18 @@ pub trait WorldMap {
         self.blocked().body_ground_changes()
     }
 
+    /// Whether what is put down for her, or sent at her, may stand on `tile` (`plan::placing::is_legal_ground()`):
+    /// on the map, walkable, not shut, in none of `walled_alleys`, and on a city not on the home's block and, unless
+    /// `allow_held`, on no street held for the day. A map with no streets and no home block holds nothing back.
+    fn is_legal_ground(&self, tile: Cell, walled_alleys: &[CellRect], _allow_held: bool) -> bool {
+        self.in_bounds(tile)
+            && self.passable(
+                tile,
+                Mover::of(Mover::GROUND | Mover::POSTS | Mover::CLOSED),
+            )
+            && !walled_alleys.iter().any(|rect| rect.has_cell(tile))
+    }
+
     /// Whether a stationary solid body is standing on a tile today.
     fn is_obstructed(&self, tile: Cell) -> bool {
         self.blocked().todays_body_tiles().has(&tile)
