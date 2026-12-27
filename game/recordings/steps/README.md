@@ -28,10 +28,12 @@ UTF-8, one line for each of these in this order, name and value with a tab betwe
 | `steps` | how many steps the walk has, from the first to its end, 1 at the least |
 | `settings` | the dev flags the day was begun with, with one space between, or `-` |
 | `run` | the run as the day began, the save's JSON in one line, or `-` for a fresh run of that seed |
+| `answers` | the MD5 of `answers.tsv` beside this file, in hex (`FileAccess.get_md5()`) |
 | `group` | once for each group, in order: its name, a tab, and its quantities as `name:width`, a tab between |
 
 The `group` lines are those of `groups.tsv` beside this file, letter for letter. So a file made by another list is
-refused with the line that differs, and a recorder needs no list of its own: it reads this one.
+refused with the line that differs, and a recorder needs no list of its own: it reads this one. So is one whose questions
+were written down by another `answers.tsv`.
 
 **`steps` is the walk's own number, and a file may hold fewer**: one that was ended early on purpose, or the new game's
 whose day ended sooner. Two such files are never the same walk to its end, and the comparison says so.
@@ -97,15 +99,15 @@ where its seed put it to where it stands; those of one name are added up over al
 
 **`answers` are looked up by their question**, never by the order they were asked in. A question is:
 
-- `seam`, 0 to 6, by the table under "What a walk may leave empty";
-- `asked in`, the part of the step that asks, by its name in `ports::StepPart`: `Resistance`, `Her`, `Events`, `Crowd`;
+- `seam`, 0 to 6, by the table under "What both games may leave empty"; it follows from the function;
+- `asked in`, the part of the step that asks, by its name in `ports::StepPart`;
 - `asker` and `which asker`: `walker`, `car` or `event`, and its place among those of its kind as the game walks them,
   from 0; the empty word and 0 where the part itself asks;
-- `asked`, the name of the function as `ports` has it;
-- six numbers of what it asks about, 0 where it has fewer. A place is two numbers, a yes 1 and a no 0, a word its
-  number, and -0 is written as 0. A question of more than six numbers puts Godot's `hash()` of the rest, from the sixth
-  on, in the sixth. **What is hashed is an `Array` of floats**, each number made one with `float()`: Godot hashes `[1.0,
-  2.0]`, `[1, 2]` and a `PackedFloat64Array` to three different numbers, and only the first is this one (188,094,798).
+- `asked`, the function's name in `answers.tsv`;
+- six numbers, those it is asked with, 0 where it has fewer; -0 is written as 0. A question of more than six numbers
+  puts Godot's `hash()` of the rest, from the sixth on, in the sixth. **What is hashed is an `Array` of floats**, each
+  number made one with `float()`: Godot hashes `[1.0, 2.0]`, `[1, 2]` and a `PackedFloat64Array` to three different
+  numbers, and only the first is this one (188,094,798).
 
 Each number of its answer is a thing: the question, `turn`, `line` and `answer`. Line 0 says how many numbers the answer
 has, and they follow from line 1, as the question's are written but with -0 as it is. A question asked again with the
@@ -115,7 +117,72 @@ same answer as before is written once; where the answer has changed meanwhile it
 **The same question answered differently is a difference**, a turn more or less included. **One that only one of the
 games asked is none**: it is counted, compared with nothing, and named where both files have the step whole. The two
 games are built differently and will ask differently from the first step on, so each question is compared by itself in
-every step, and one more hides nothing that goes wrong later.
+every step, and one more hides nothing that goes wrong later. But **in each step in which a seam is asked at all, both
+have to have asked one question there**, or the two walks are not proven to be the same.
+
+### Which questions are written down
+
+**`answers.tsv` has a line for every function of the seven seams** (the traits of `ports`' table), and both games go by it.
+Its columns are the seam, the function's name, the parts of the step that ask it in the old game, what it is asked with,
+what it answers, and what stands behind it in the old game. **Where the third says `-` it is not written down**, by
+neither game, and the last says why. The program reads the file too: a game that tells a question it does not have is
+stopped, and a whole step with one is refused. The file is a copy of the one in the crate's `data`, printed by
+`tools/game.sh steps answers`.
+
+**What is asked and answered is spelled in numbers, one after the other in the order of the column**; `nothing` is none.
+What a question hangs on and does not name (the city of now, the plans a place is judged among) is left out by both.
+
+| Kind | Numbers | Which |
+|---|---|---|
+| `yes` | 1 | 1 or 0 |
+| `number` | 1 | itself, a count or a number of an enum too |
+| `place` | 2 | x and y of a `Vector2`, as wide as Godot hands them out; infinite twice for nowhere, where no `maybe` stands before it |
+| `cell` | 2 | x and y of a `Vector2i` |
+| `rect` | 4 | a `Rect2`: x and y of `position`, then of `size` |
+| `cells` | 4 | a `Rect2i`, the same |
+| `mover` | 2 | `layers_blocked()`, then `body_reach()` |
+| `row` | 1 | `hash()` of the row's id |
+| `color` | 1 | `Color.to_abgr32()`: red the lowest, as the tint of `drawn` |
+| `event` | 1 | its place among the live events as `EventWorld.instances()` has them now, from 0; -1 for one that is not there any more |
+| `walker` | 1 | its place among the crowd's walkers, as `walkers` has them, from 0 |
+| `hut` | 1 | its place among the day's huts, as `Crowd.door_holds()` has them, from 0 |
+| `who` | 2 | 0 for a walker or 1 for an event, then its place |
+| `location` | 4 | its `tiles()`, as `cells`; no two of a day have the same |
+| `list(...)` | | how many, then each |
+| `maybe(...)` | | 0 for nothing; or 1, and then it |
+
+**What counts as asked**, so that both note the same:
+
+- **From the start of a step to its end.** What a picture asks (`_process()`, `_draw()`), the rigs of `src/dev` and what
+  is asked before the first step are left out.
+- **The first asked alone.** What the one who answers at a seam asks at that same seam to find its answer is not noted;
+  what it asks at another seam is. So `SpawnSiting.start_out_of_sight()` is one question to the way-finder, though it asks
+  its own rules and the navigator, and the picture it places out of is a question to what is in view. One counter for each
+  seam, up as a question begins and down as it is answered, is enough: noted is what finds it at 0.
+- **The events ask themselves nothing.** At the live events, what `src/events` asks is not noted.
+- **Of what is in view, the day's one view**, `EventWorld.visible_view()`. One made to ask it something is a value.
+- **The question is written down before the function runs**, since `Navigator.walk()` takes the points it reaches off the
+  very list it was handed.
+
+- **What a listener of a signal asks is asked in the part that gave the signal.** The new game reads what was told later,
+  so such a question, as the run log's after a loss, is asked by each alone, which is no difference.
+
+**A question is noted by a function put in front of the old one.** On the tag the old one gets another name, and one of
+the old name writes the question down, asks it, and writes down what it answers: a line at its head would know no answer
+of a function with many ways out. The few the table calls `no function` are noted where it says.
+
+The parts of a step in the old game, each said by a line at the head of the function:
+
+| `asked in` | Where the old game takes it |
+|---|---|
+| `Resistance` | `ResistanceDirector.tick()` |
+| `Contact`, `TaskDone` | `ContactPoint._physics_process()`; `ResistanceDirector._on_contact_completed()`, which it calls |
+| `Her`, `Baby`, `Posters` | the `_physics_process()` of `Stroller`, `Baby`, `PosterWalls` |
+| `Events` | `EventManager._physics_process()`; an event asks from `EventInstance.step()` on, until the next one steps |
+| `CarFreeStart` | `Crowd._tick_the_car_free_start()`, after which it is `Crowd` again |
+| `CarsMakeWay` | nowhere by itself: `recycle_cars_on` alone is noted as asked in it, by its line in the table |
+| `Crowd` | `Crowd._physics_process()`; a walker asks where the crowd goes through them |
+| `Hints`, `Observers` | the `_physics_process()` of `HintWatch`, `TelemetryObserver` |
 
 ### What some quantities are
 
@@ -134,33 +201,39 @@ Read off the old game, for those whose name leaves it open:
 `HerOrder::ComeFromBehind` has six numbers where there is room for four. It is given while she waits behind her door,
 before the first step, so no walk holds it.
 
-### What a walk may leave empty
+### What both games may leave empty
 
-A group or a seam that both games left empty is the same in both and says nothing, so the comparison calls it "not
-proven" unless it stands here with a reason. `groups.rs` has the same list, and a test holds the two together.
+A group or a seam that both games left empty is the same in both and says nothing. So the comparison calls it "not
+proven" in every step in which the walk itself says that something has to be there: by its day, by whether an event is
+live, by what `her` and `day` say. `owed.rs` has the same list, and a test holds the two together.
 
-| Group | Where it is empty |
+| Group | Where both may leave it empty |
 |---|---|
-| orders to her | nobody shoves, holds, leads or warns her |
-| warnings | nothing is announced at the picture's edge |
-| ground written | no body is laid on the ground or taken up |
-| cars | in some steps, not in all |
+| given | in the walk's last step |
+| orders to her | in a step in which neither a hold nor the mark over her comes up |
+| cars | in all steps of day 1, which holds them back until she is some way off |
 | events | in some steps, not in all |
-| told | in some steps, not in all |
+| warnings | in all steps: nothing is announced at the picture's edge |
+| ground written | in all steps: no body is laid on the ground or taken up |
+| told | in some steps, not in all and not in the one in which the day ends |
 
-Every other group has something in every step, but `given` in the walk's last.
+Every other group has something in every step.
 
 The seams are those of the table in `ports`, 0 to 6 from the top:
 
-| Seam | Where nobody asks |
+| Seam | Where nobody may ask |
 |---|---|
-| the live events | never |
-| the way-finder | nobody looks for a way |
-| the crowd's seams | nobody takes a passer-by, stands in a hut's line or has cars make way |
-| what is in view | never |
-| the generator's checks | they are dawn's, before the first step |
-| a place judged and taken | nothing is placed after dawn |
-| may it go on this way | no event comes to a corner |
+| the live events | in the step in which the day ends |
+| the way-finder | in some steps, and in all where no event is live in any |
+| the crowd's seams | in all steps: no checkpoint has a hut, nobody takes a passer-by and no car makes way |
+| what is in view | in the step in which the day ends |
+| the generator's checks | in all steps: they are dawn's, before the first |
+| a place judged and taken | in all steps: she comes near no street that was not drawn yet |
+| may it go on this way | in all steps: no event comes to a corner |
+
+The posters ask for the live events in every step and the count of encounters for the picture, so those two are never
+silent while the day runs. A step in which the day ends is one whose `day` has the phase 2: what ends it stops the parts
+behind.
 
 ## Comparing two walks
 
@@ -183,10 +256,11 @@ far each number was off at most, which is also how a bound is measured.
 | 0 | the same, in every step of the walk |
 | 1 | they differ |
 | 2 | refused: a file is not sound, or the two do not go together |
-| 3 | not proven: nothing differs, and something was not compared. Both files end before the walk does; both left a group or a seam empty that every walk has something of; or something was asked at a seam and no question by both |
+| 3 | not proven: nothing differs, and something was not compared. Both files end before the walk does; both left a group or a seam empty where the walk has something of it; or in some step something was asked at a seam and no question by both |
 
-Below it stands for every group how many things were laid beside each other in how many steps, for every seam how many
-questions both asked and how many one game alone, and which groups were left out because `--only` or `--without` said
+What was not compared is named with the first step and how many there are. Below it stands for every group how many things
+were laid beside each other in how many steps, for every seam how many questions both asked in how many steps and how many
+one game alone, and which groups were left out because `--only` or `--without` said
 so. Where a group was empty the reason stands beside it: whoever knows the walk sees that nobody can have been shoved on
 it.
 
@@ -222,16 +296,17 @@ fixed step, and hears its signals already. What this form asks beyond that:
 - **The head's `steps`** is known only once the walk is over. So the records go into a file beside, and at the end the
   head is written and they are copied behind it, piece by piece through the sum. A recording that quits early on purpose
   is handed the number of the whole one and writes that.
-- **`answers`** need one variable that says who is stepping: the part, set by a line at the head of each node's step,
-  and the walker, the car or the event, set where the crowd and the events go through theirs. A question's print is two
-  short sums, so a step with 600 questions makes 1,200 of them.
+- **`answers`** go by `answers.tsv` and "Which questions are written down" above. They need one variable that says who is
+  stepping, the part and the walker, the car or the event, and one count for each seam. `SpawnSiting.Ask` does not say
+  whether the thing may start in her sight, which is `in_sight`: `ask_in_sight()` notes a yes on the `Ask` it makes
+  (`set_meta()`), and `ask()`, which calls it, a no after. A question's print is two short sums.
 - **Which steps are whole** comes from outside, as `moments/` takes its settings (`FROM-TO`), so that the first
   difference can be asked for again. It may quit after the last of them: it writes its end then, and the comparison
   finds the difference it was made for, or says that the rest of the walk is not proven.
 - **What signals do not tell** is noted by one line added on the tag at the head of the old function, as the plan allows
   there: each function of `Stroller` that `ports::HerOrder` stands for (`shove()`, `detain()`, `lead()`, `release()`,
-  `teleport_to()`, `warn()` and the rest), the functions that shut and open a tile of the day's map for `ground
-  written`, and those behind the seven seams for `answers`. **The signals of `EventBus` that `ports::Told::signal()`
+  `teleport_to()`, `warn()` and the rest), and the functions that shut and open a tile of the day's map for `ground
+  written`. **The signals of `EventBus` that `ports::Told::signal()`
   names, with `about()`'s word, are `told`**; the others are left out.
 - **`drawn`** is worked out from the nodes as `ports::fingerprint` says. It is the largest piece, and the walks are
   worth recording before it is there: a group that is not said has the byte 2.
@@ -267,9 +342,13 @@ fixed step, and hears its signals already. What this form asks beyond that:
 - **Every walk is recorded twice** and kept when `cmp` finds the two files the same.
 
 **What ran in Godot 4.7.2:** the counting of draws, against five seeds and 1,000 draws each; the bytes of
-`encode_float()` and its like; `hash()` of a text and of the lists above; and who is still called in a step in which the
-tree is paused. To encode and sum 600 things drawn took about 0.5 ms. **What was not tried:** the last child of the
-stroller, the prints of a step's questions, and what `drawn` costs, which are the recorder's first measurements.
+`encode_float()` and its like; `hash()` of a text and of the lists above; who is still called in a step in which the
+tree is paused; and the questions of five days, noted by functions put in front of the old ones. Three hard ones came out
+as the table says: `walk`, which leaves the list it was handed shorter; `start_out_of_sight`, whose `in_sight` the `Ask`
+had to be told; and `offer_on`, which is `nothing` or a plan with an empty list of walks. A test of the crate holds the
+prints that Godot made of the first two. To encode and sum 600 things drawn took about 0.5 ms. **What was not tried:** the last child of the
+stroller; what a step's prints and `drawn` cost; and `now`, `mean_at`, `stance` and the functions of the table that no
+event of those five days asked. Those are the recorder's first measurements.
 
 ## What the root owes
 
@@ -301,9 +380,11 @@ crate's `main.rs` in place of `None`. For its builder:
   - the list of what was drawn at `between` 1, without the still ground and the repeats of a halo;
   - every generator kept between steps, by the names above, its state and the seed it was last given: `base::Random` has
     both, and a part that keeps one has to show it;
-  - for `answers`, each seam behind a small wrapper that hands the question on and notes it, and which part and which
-    walker, car or event is stepping: an event stands in a question by its place among the live ones, a row or another
-    name by its word's number, never by an `EventId`.
+  - for `answers`, each seam behind a small wrapper that hands the question on and notes it by `answers.tsv`, and which
+    part and which walker, car or event is stepping. The wrapper has every function of its trait, those with a body in
+    `ports` too, or `sees_any()` would be noted as the `picture()` it asks; what the table leaves out it hands on and
+    does not note. An event, a walker and a hut stand in a question by their place, never by an `EventId`, a `WalkerId`
+    or a `GateId`.
 - **What it cannot say yet** it leaves out with `StepBook::does_not_say()`, and the comparison is asked `--without` it.
   So the proof can begin with her, the baby and the day.
 - **The angles**: `tools/game.sh steps` builds the program with `base/old-game-angles`, so a day is played with the
@@ -313,5 +394,6 @@ crate's `main.rs` in place of `None`. For its builder:
 
 A day has 6,300 steps (210 seconds), and more only where `--invincible` holds its clock. As full as the old game's
 streets get, a step takes about 370 bytes without its answers, 2.4 MB for the day, and each question in each step 10
-more: with 300 questions a step the day is about 21 MB, with 600 about 40 MB. How many the old game really asks is the
-recorder's to count. The answers of such a day whole would be about 600 MB.
+more. On the five days that were counted, half of the steps asked fewer than 13 to 83 different questions, the most of
+them on days with checkpoints, and the fullest asked 1,872; `now` adds one for each live event, about 40. So a day is
+about 10 MB, and its answers whole would be about 600 MB, most of it `now`.

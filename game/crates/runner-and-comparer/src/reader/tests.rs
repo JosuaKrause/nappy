@@ -172,27 +172,95 @@ fn a_word_has_its_own_number_and_stands_once_before_it_is_used() {
     assert_refused(&file_of(&other, 1), "has the number 177671");
 }
 
-/// Two answers to a question of the word "a", asked by "a" in "a", or two prints.
-fn two_answers(kept: u8, first: &[u8], second: &[u8]) -> Vec<u8> {
-    let word = b"W\x06\xb6\x02\0\x01\0a".to_vec();
+/// Two lines of answers of the function `asked`, whose name stands in every place of a word, or two prints.
+fn two_lines(asked: &str, kept: u8, first: &[u8], second: &[u8]) -> Vec<u8> {
+    let long = u16::try_from(asked.len()).expect("a name").to_le_bytes();
+    let word = [b"W", &number_of(asked)[..], &long, asked.as_bytes()].concat();
     let mut step = step_with(1, "answers", &[first, second].concat(), 2);
     let at = step.len() - first.len() - second.len() - 5;
     step[at] = kept;
     file_of(&[word, step].concat(), 1)
 }
 
-fn an_answer(seam: u8, line: u32, answer: f64) -> Vec<u8> {
-    let a = [6, 0xb6, 2, 0];
-    let mut thing = [&[seam][..], &a, &a, &[0; 4], &a, &[0; 48], &[0]].concat();
+fn number_of(word: &str) -> [u8; 4] {
+    let number = u32::try_from(base::hash::hash_text(word)).expect("32 bits");
+    number.to_le_bytes()
+}
+
+/// One line: which function of which seam it is of, the first number of the question, the line and its number.
+fn a_line(asked: &str, seam: u8, first: f64, line: u32, answer: f64) -> Vec<u8> {
+    let a = number_of(asked);
+    let mut thing = [
+        &[seam][..],
+        &a,
+        &a,
+        &[0; 4],
+        &a,
+        &first.to_le_bytes(),
+        &[0; 41],
+    ]
+    .concat();
     thing.extend(line.to_le_bytes());
     thing.extend(answer.to_le_bytes());
     thing
 }
 
+/// Two answers of a hut that is asked how far off it is seen.
+fn two_answers(kept: u8, first: &[u8], second: &[u8]) -> Vec<u8> {
+    two_lines("seen_from", kept, first, second)
+}
+
+fn an_answer(seam: u8, line: u32, answer: f64) -> Vec<u8> {
+    a_line("seen_from", seam, 0.0, line, answer)
+}
+
+/// Whoever records in other words than the table's is told so by the first step that is whole.
+#[test]
+fn a_whole_answer_that_is_not_spelled_as_the_table_says_is_refused() {
+    let file = |asked: &str, seam, first, answers: [f64; 2]| {
+        let [one, two] = [(0, answers[0]), (1, answers[1])]
+            .map(|(line, answer)| a_line(asked, seam, first, line, answer));
+        two_lines(asked, 1, &one, &two)
+    };
+    assert_eq!(refused(&file("sees", 3, 7.0, [1.0, 1.0])), None);
+    for (file, why) in [
+        (file("a", 3, 7.0, [1.0, 1.0]), "answers.tsv does not have"),
+        (
+            file("landed", 0, 7.0, [1.0, 1.0]),
+            "answers.tsv does not have",
+        ),
+        (
+            file("sees", 1, 7.0, [1.0, 1.0]),
+            "\"sees\" is of seam 1, and it is of 3",
+        ),
+        (
+            file("picture", 3, 7.0, [1.0, 1.0]),
+            "\"picture\" was asked with other numbers",
+        ),
+        (
+            file("sees", 3, 7.0, [2.0, 1.0]),
+            "an answer of \"sees\" is not there whole",
+        ),
+        (
+            file("sees", 3, 7.0, [1.0, 0.5]),
+            "\"sees\" answered with other numbers",
+        ),
+        (
+            file("picture", 3, 0.0, [1.0, 1.0]),
+            "\"picture\" answered with other numbers",
+        ),
+    ] {
+        assert_refused(&file, "in \"answers\" of step 1 ");
+        assert_refused(&file, why);
+    }
+    let gap = two_answers(1, &an_answer(2, 0, 1.0), &an_answer(2, 2, 1.0));
+    assert_refused(&gap, "is not there whole");
+}
+
 #[test]
 fn answers_that_do_not_stand_in_their_order_are_refused() {
     let file = |first: &[u8], second: &[u8]| two_answers(1, first, second);
-    let (one, two) = (an_answer(6, 0, 1.0), an_answer(6, 1, 0.5));
+    let (one, two) = (an_answer(2, 0, 1.0), an_answer(2, 1, 0.5));
     assert_eq!(refused(&file(&one, &two)), None);
     assert_refused(&file(&two, &one), "the number 1 is not behind");
     assert_refused(
@@ -213,7 +281,7 @@ fn answers_that_do_not_stand_in_their_order_are_refused() {
 
 #[test]
 fn an_answer_at_a_seam_that_is_none_is_refused() {
-    let file = two_answers(1, &an_answer(6, 0, 1.0), &an_answer(7, 0, 1.0));
+    let file = two_answers(1, &an_answer(2, 0, 1.0), &an_answer(7, 0, 1.0));
     assert_refused(&file, "an answer is of seam 7, and the last is 6");
     let file = two_answers(3, &[6; 10], &[7; 10]);
     assert_refused(&file, "an answer is of seam 7, and the last is 6");

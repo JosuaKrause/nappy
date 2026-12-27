@@ -3,10 +3,9 @@
 use crate::answers::{Told, WHICH_QUESTION, beside, prints, questions, which_line};
 use crate::bounds::{Bounds, apart};
 use crate::fault::Fault;
-use crate::groups::{
-    ANSWERS_NAME, GIVEN_NAME, GROUPS, Owes, SEAMS, bytes_before, owes, says_which,
-};
+use crate::groups::{ANSWERS_NAME, GROUPS, bytes_before, says_which};
 use crate::head::MovedBy;
+use crate::owed::{SEAMS, Says, of_group};
 use crate::pairing::{Pair, pair_up};
 use crate::reader::WalkReader;
 use crate::step::{Filled, Kept, Step, bits, bytes_of, thing_of, value_in};
@@ -37,6 +36,9 @@ pub struct Report {
     pub ended: Option<Ended>,
     /// One for each group that was compared.
     pub tallies: Vec<Tally>,
+    pub is_day_one: bool,
+    /// An event is live in a step of the walk, or one of the files does not say.
+    pub has_an_event: bool,
     /// In one of the two she and the camera were put where a recording had them.
     pub is_her_place_given: bool,
     /// The texts of the words that are told of.
@@ -53,19 +55,40 @@ pub enum Verdict {
     NotProven,
 }
 
-/// What was to be compared and was not.
+/// Some of the steps: the first of them, and how many there are.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Steps {
+    pub first: u32,
+    pub many: u32,
+}
+
+impl Steps {
+    /// Counts one step more.
+    fn add(some: &mut Option<Self>, step: u32) {
+        some.get_or_insert(Self {
+            first: step,
+            many: 0,
+        })
+        .many += 1;
+    }
+}
+
+/// What was to be compared and was not. Where something may be missing is in `owed.rs`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Lack {
     /// Both files end before the walk does, after this step.
     TheEnd(u32),
-    /// Neither says anything of a group that every step has something of; the first such step.
-    AStep { group: usize, step: u32 },
-    /// Neither says anything of a group in any step, and every walk has something of it.
+    /// Neither says anything of a group in steps that have something of it.
+    AGroupIn { group: usize, steps: Steps },
+    /// Neither says anything of a group in any step, and the walk has something of it.
     AGroup(usize),
-    /// Nobody asked anything at a seam where something is asked on every walk.
+    /// Something was asked at a seam in these steps, and no question by both: one game asked nothing, or each something
+    /// else.
+    NothingShared { seam: usize, steps: Steps },
+    /// Neither asked anything at a seam in steps in which something is asked there.
+    ASeamIn { seam: usize, steps: Steps },
+    /// Neither asked anything at a seam in any step, and on this walk something is asked there.
     ASeam(usize),
-    /// Something was asked at a seam, and nothing by both.
-    NothingShared(usize),
 }
 
 impl Report {
@@ -87,24 +110,26 @@ impl Report {
             lacks.push(Lack::TheEnd(last));
         }
         for tally in &self.tallies {
-            match owes(tally.group) {
-                Owes::EachStep => lacks.extend(tally.empty_in.map(|step| Lack::AStep {
-                    group: tally.group,
-                    step,
-                })),
-                Owes::TheWalk if tally.steps == 0 && tally.differ == 0 => {
-                    lacks.push(Lack::AGroup(tally.group));
-                }
-                Owes::TheWalk | Owes::Nothing(_) => {}
+            let group = tally.group;
+            if let Some(steps) = tally.lacks_in {
+                lacks.push(Lack::AGroupIn { group, steps });
+            } else if tally.seams.is_empty()
+                && tally.steps == 0
+                && tally.differ == 0
+                && of_group(group).is_owed_in_a_walk(self.is_day_one, self.has_an_event)
+            {
+                lacks.push(Lack::AGroup(group));
             }
-            for (at, (asked, seam)) in tally.seams.iter().zip(&SEAMS).enumerate() {
-                if asked.both > 0 {
-                    continue;
+            for (seam, asked) in tally.seams.iter().enumerate() {
+                if let Some(steps) = asked.unshared {
+                    lacks.push(Lack::NothingShared { seam, steps });
                 }
-                if asked.only_left + asked.only_right > 0 {
-                    lacks.push(Lack::NothingShared(at));
-                } else if seam.unasked.is_none() {
-                    lacks.push(Lack::ASeam(at));
+                if let Some(steps) = asked.lacks_in {
+                    lacks.push(Lack::ASeamIn { seam, steps });
+                } else if asked.is_silent()
+                    && SEAMS[seam].is_owed_in_a_walk(self.is_day_one, self.has_an_event)
+                {
+                    lacks.push(Lack::ASeam(seam));
                 }
             }
         }
@@ -184,8 +209,8 @@ pub struct Tally {
     /// steps there was any.
     pub things: u64,
     pub steps: u32,
-    /// The first step in which neither has a thing.
-    pub empty_in: Option<u32>,
+    /// The steps in which neither has a thing and there has to be one.
+    pub lacks_in: Option<Steps>,
     /// How many steps differ, and the first that does.
     pub differ: u32,
     pub first: Option<u32>,
@@ -207,6 +232,30 @@ pub struct AskedAt {
     pub both: u64,
     pub only_left: u64,
     pub only_right: u64,
+    /// In how many steps one was asked by both.
+    pub steps: u32,
+    /// The steps in which something was asked, and nothing by both.
+    pub unshared: Option<Steps>,
+    /// The steps in which nobody asked and somebody has to.
+    pub lacks_in: Option<Steps>,
+}
+
+impl AskedAt {
+    /// Whether neither game asked anything there in the whole walk.
+    pub fn is_silent(&self) -> bool {
+        self.both + self.only_left + self.only_right == 0
+    }
+
+    /// Counts a step in which it was asked as often as it is now, and `before` as often as it was.
+    fn end_the_step(&mut self, before: Self, step: u32, is_owed: bool) {
+        if self.both > before.both {
+            self.steps += 1;
+        } else if (self.only_left, self.only_right) != (before.only_left, before.only_right) {
+            Steps::add(&mut self.unshared, step);
+        } else if is_owed {
+            Steps::add(&mut self.lacks_in, step);
+        }
+    }
 }
 
 /// The questions that one game alone asked.
@@ -246,8 +295,10 @@ pub fn compare<L: Read, R: Read>(
     let mut first = None;
     let mut ended = None;
     // The last steps, the newest behind; the one that is read next takes the room of the oldest.
-    let mut held: VecDeque<(Step, Step)> = vec![Default::default(); asked.before + 1].into();
+    // One before it is always held, for what came up since.
+    let mut held: VecDeque<(Step, Step)> = vec![Default::default(); asked.before.max(1) + 1].into();
     let mut held_steps = 0;
+    let mut has_an_event = false;
     loop {
         let mut now = held.pop_front().unwrap_or_default();
         let last = left.steps();
@@ -266,9 +317,12 @@ pub fn compare<L: Read, R: Read>(
                 break;
             }
         }
+        let before = held.back().filter(|_| held_steps > 0);
+        let says = Says::of(&now, before, left.head().day, left.head().steps);
+        has_an_event |= says.has_an_event;
         let mut differ = Vec::new();
         for tally in &mut tallies {
-            if !tally.judge(&now.0, &now.1, left.head().steps, &asked.bounds)? {
+            if !tally.judge(&now.0, &now.1, says, &asked.bounds)? {
                 differ.push(tally.group);
             }
         }
@@ -307,6 +361,8 @@ pub fn compare<L: Read, R: Read>(
         first,
         ended,
         tallies,
+        is_day_one: left.head().day == 1,
+        has_an_event,
         is_her_place_given: [left.head(), right.head()]
             .iter()
             .any(|head| head.moved_by == MovedBy::Places),
@@ -320,7 +376,7 @@ impl Tally {
             group,
             things: 0,
             steps: 0,
-            empty_in: None,
+            lacks_in: None,
             differ: 0,
             first: None,
             counts_differ: 0,
@@ -335,13 +391,13 @@ impl Tally {
         }
     }
 
-    /// Whether the group is the same in both, counted on. `last` is the walk's last step: the day may end in it before she
-    /// takes hers, and then nothing was given.
+    /// Whether the group is the same in both, counted on. `says` is what the step says of itself, by which something of the
+    /// group or at a seam has to be there or not.
     fn judge(
         &mut self,
         left: &Step,
         right: &Step,
-        last: u32,
+        says: Says,
         bounds: &Bounds,
     ) -> Result<bool, Fault> {
         let (one, two) = (&left.groups[self.group], &right.groups[self.group]);
@@ -356,6 +412,7 @@ impl Tally {
         }
         let is_whole = one.kept == Kept::Whole && two.kept == Kept::Whole;
         let compared_before = self.things;
+        let asked_before = self.seams.clone();
         let is_the_same = if name == ANSWERS_NAME {
             if is_whole {
                 self.judge_questions(one, two, bounds, left.number)
@@ -373,9 +430,12 @@ impl Tally {
         if self.things > compared_before {
             self.steps += 1;
         }
-        let may_be_empty = name == GIVEN_NAME && left.number == last;
-        if one.things == 0 && two.things == 0 && !may_be_empty {
-            self.empty_in = self.empty_in.or(Some(left.number));
+        if name == ANSWERS_NAME {
+            for ((asked, before), seam) in self.seams.iter_mut().zip(asked_before).zip(&SEAMS) {
+                asked.end_the_step(before, left.number, seam.is_owed_in(says));
+            }
+        } else if one.things == 0 && two.things == 0 && of_group(self.group).is_owed_in(says) {
+            Steps::add(&mut self.lacks_in, left.number);
         }
         if !is_the_same {
             self.differ += 1;

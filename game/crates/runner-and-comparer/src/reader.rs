@@ -1,10 +1,11 @@
 //! Reads a recorded walk step by step, and refuses a file that is not whole and sound with what is wrong and where.
 
-use crate::answers::A_PRINT;
+use crate::answers::{A_PRINT, questions};
 use crate::fault::Fault;
-use crate::groups::{ANSWERS_NAME, GROUPS, SEAMS, says_which};
+use crate::groups::{ANSWERS_NAME, GROUPS, says_which};
 use crate::head::Head;
 use crate::md5::Md5;
+use crate::owed::SEAMS;
 use crate::step::{Filled, Kept, Step};
 use crate::writer::{
     A_FINGERPRINT, A_STEP, A_WHOLE, A_WORD, BY_QUESTION, FORM, MARK, THE_END, UNSAID, words_in,
@@ -221,6 +222,12 @@ impl<R: Read> WalkReader<R> {
                     )));
                 }
                 before = &bytes[..key];
+            }
+        }
+        if GROUPS[group].name == ANSWERS_NAME && filled.kept == Kept::Whole {
+            for told in questions(&filled.bytes) {
+                told.is_spelled_right()
+                    .map_err(|what| Fault::new(format!("{place} {what}")))?;
             }
         }
         Ok(())

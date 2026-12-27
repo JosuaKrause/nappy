@@ -25,9 +25,8 @@ fn one_step(
 }
 
 /// A question that an event asks in the events' step.
-fn of<'a>(seam: u8, asked: &'a str, numbers: &'a [f64]) -> Question<'a> {
+fn of<'a>(asked: &'a str, numbers: &'a [f64]) -> Question<'a> {
     Question {
-        seam,
         asked_in: StepPart::Events,
         asker: "event",
         which: 0,
@@ -137,11 +136,11 @@ fn a_full_day_stays_small() {
 fn a_question_stands_once_and_again_where_its_answer_has_changed() {
     let file = one_step(steps(1, 1), &["answers"], |book| {
         book.begin("answers");
-        book.answer(&of(3, "sees", &[2.0, 5.0]), &[1.0]);
-        book.answer(&of(3, "sees", &[2.0, 5.0]), &[1.0]);
-        book.answer(&of(1, "step", &[1.0]), &[7.5, 8.5]);
-        book.answer(&of(3, "sees", &[2.0, 5.0]), &[0.0]);
-        book.answer(&of(1, "path", &[]), &[]);
+        book.answer(&of("sees", &[2.0, 5.0]), &[1.0]);
+        book.answer(&of("sees", &[2.0, 5.0]), &[1.0]);
+        book.answer(&of("tiles_straight_from", &[1.0, 2.0]), &[7.5]);
+        book.answer(&of("sees", &[2.0, 5.0]), &[0.0]);
+        book.answer(&of("let_cars_in", &[]), &[]);
     });
     let step = step_of(&file);
     let mut said: Vec<(u8, u8, u32, f64)> = Vec::new();
@@ -172,10 +171,9 @@ fn a_question_stands_once_and_again_where_its_answer_has_changed() {
     assert_eq!(
         said,
         [
-            (1, 0, 0, 0.0), // the path's, which has no number
-            (1, 0, 0, 2.0),
+            (1, 0, 0, 1.0),
             (1, 0, 1, 7.5),
-            (1, 0, 2, 8.5),
+            (2, 0, 0, 0.0), // it answers nothing
             (3, 0, 0, 1.0),
             (3, 0, 1, 1.0),
             (3, 1, 0, 1.0),
@@ -188,10 +186,10 @@ fn a_question_stands_once_and_again_where_its_answer_has_changed() {
 fn an_answer_that_only_got_longer_has_changed() {
     let file = one_step(steps(1, 1), &["answers"], |book| {
         book.begin("answers");
-        book.answer(&of(1, "path", &[1.0]), &[7.0]);
-        book.answer(&of(1, "path", &[1.0]), &[7.0, 8.0]);
+        book.answer(&of("bodies_on", &[1.0; 4]), &[1.0, 7.0]);
+        book.answer(&of("bodies_on", &[1.0; 4]), &[2.0, 7.0, 8.0]);
     });
-    assert_eq!(step_of(&file).things("answers"), 2 + 3);
+    assert_eq!(step_of(&file).things("answers"), 3 + 4);
 }
 
 /// What was asked in one step is asked anew in the next, whatever the answer was.
@@ -203,7 +201,7 @@ fn a_question_stands_in_every_step_that_asks_it() {
             for group in &GROUPS {
                 book.begin(group.name);
             }
-            book.answer(&of(1, "path", &[1.0]), &[7.0]);
+            book.answer(&of("seen_from", &[1.0]), &[7.0]);
         };
         to.step(step, tell).expect("a list takes all");
     }
@@ -219,7 +217,7 @@ fn a_question_stands_in_every_step_that_asks_it() {
 fn a_question_of_six_numbers_is_written_as_it_is() {
     let file = one_step(steps(1, 1), &["answers"], |book| {
         book.begin("answers");
-        book.answer(&of(1, "path", &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]), &[]);
+        book.answer(&of("step", &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]), &[0.0, 0.0]);
     });
     let thing = step_of(&file).thing("answers", 0).expect("it is whole");
     assert_eq!(thing[5..11], [1.0, 2.0, 3.0, 4.0, 5.0, 6.0].map(F64));
@@ -230,12 +228,12 @@ fn a_long_question_is_told_from_another_by_its_last_number_too() {
     let numbers = |last: f64| [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, last];
     let file = one_step(steps(1, 1), &["answers"], |book| {
         book.begin("answers");
-        book.answer(&of(1, "walk", &numbers(7.0)), &[1.0]);
-        book.answer(&of(1, "walk", &numbers(8.0)), &[0.0]);
+        book.answer(&of("walker_near", &numbers(7.0)), &[1.0, 2.0, 3.0]);
+        book.answer(&of("walker_near", &numbers(8.0)), &[0.0]);
     });
     let step = step_of(&file);
-    assert_eq!(step.things("answers"), 4);
-    let turns = (0..4).map(|thing| step.thing("answers", thing).expect("whole")[11]);
+    assert_eq!(step.things("answers"), 4 + 2);
+    let turns = (0..6).map(|thing| step.thing("answers", thing).expect("whole")[11]);
     assert!(turns.into_iter().all(|turn| turn == U8(0)), "two questions");
 }
 
@@ -304,7 +302,7 @@ fn the_answers_stand_in_the_order_of_their_bytes() {
     let file = one_step(steps(1, 1), &["answers"], |book| {
         book.begin("answers");
         for number in [3.0, -1.0, 2.0, 0.5] {
-            book.answer(&of(1, "step", &[number]), &[number]);
+            book.answer(&of("seen_from", &[number]), &[number]);
         }
     });
     let step = step_of(&file);
@@ -319,9 +317,9 @@ fn the_answers_stand_in_the_order_of_their_bytes() {
 fn the_two_zeros_ask_the_same_and_answer_differently() {
     let file = one_step(steps(1, 1), &["answers"], |book| {
         book.begin("answers");
-        book.answer(&of(1, "path", &[0.0]), &[0.0]);
-        book.answer(&of(1, "path", &[-0.0]), &[0.0]);
-        book.answer(&of(1, "path", &[-0.0]), &[-0.0]);
+        book.answer(&of("seen_from", &[0.0]), &[0.0]);
+        book.answer(&of("seen_from", &[-0.0]), &[0.0]);
+        book.answer(&of("seen_from", &[-0.0]), &[-0.0]);
     });
     let step = step_of(&file);
     let turns: Vec<_> = (0..step.things("answers"))
@@ -331,8 +329,8 @@ fn the_two_zeros_ask_the_same_and_answer_differently() {
     let long = |last: f64| [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, last];
     let file = one_step(steps(1, 1), &["answers"], |book| {
         book.begin("answers");
-        book.answer(&of(1, "walk", &long(0.0)), &[1.0]);
-        book.answer(&of(1, "walk", &long(-0.0)), &[1.0]);
+        book.answer(&of("walker_near", &long(0.0)), &[0.0]);
+        book.answer(&of("walker_near", &long(-0.0)), &[0.0]);
     });
     assert_eq!(step_of(&file).things("answers"), 2, "also in a long one");
 }
@@ -342,7 +340,10 @@ fn the_two_zeros_ask_the_same_and_answer_differently() {
 fn the_rest_of_a_long_question_is_one_number() {
     let file = one_step(steps(1, 1), &["answers"], |book| {
         book.begin("answers");
-        book.answer(&of(1, "walk", &[1.0, 2.0, 3.0, 4.0, 5.0, 1.0, 2.0]), &[]);
+        book.answer(
+            &of("walker_near", &[1.0, 2.0, 3.0, 4.0, 5.0, 1.0, 2.0]),
+            &[0.0],
+        );
     });
     let thing = step_of(&file).thing("answers", 0).expect("it is whole");
     assert_eq!(
@@ -351,12 +352,37 @@ fn the_rest_of_a_long_question_is_one_number() {
     );
 }
 
-#[test]
-#[should_panic(expected = "there is no seam 7")]
-fn there_are_seven_seams() {
+fn tell_one(asked: &str, numbers: &[f64], answer: &[f64]) {
     one_step(vec![], &["answers"], |book| {
         book.begin("answers");
-        book.answer(&of(6, "may_take", &[]), &[]);
-        book.answer(&of(7, "may_take", &[]), &[]);
+        book.answer(&of("may_take", &[7.0, 1.0, 2.0, 3.0]), &[1.0]);
+        book.answer(&of(asked, numbers), answer);
     });
+}
+
+/// A game that asks in words of its own is told so by the first question, and not after a day in which nothing it asked was
+/// compared.
+#[test]
+#[should_panic(expected = "\"may_go\" is not written down")]
+fn a_question_has_a_line_in_the_table() {
+    tell_one("may_go", &[], &[1.0]);
+}
+
+/// The table says of some why they are left out, and that is no line to ask by.
+#[test]
+#[should_panic(expected = "\"landed\" is not written down")]
+fn a_function_the_table_leaves_out_is_not_told() {
+    tell_one("landed", &[1.0], &[1.0]);
+}
+
+#[test]
+#[should_panic(expected = "\"sees\" is not asked with [1.0]")]
+fn a_question_is_asked_with_the_numbers_of_the_table() {
+    tell_one("sees", &[1.0], &[1.0]);
+}
+
+#[test]
+#[should_panic(expected = "\"sees\" does not answer with [2.0]")]
+fn an_answer_has_the_numbers_of_the_table() {
+    tell_one("sees", &[1.0, 2.0], &[2.0]);
 }

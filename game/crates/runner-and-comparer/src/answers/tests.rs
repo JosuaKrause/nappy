@@ -26,13 +26,12 @@ fn told(is_whole: bool, tell: impl FnOnce(&mut StepBook)) -> Step {
     step
 }
 
-fn a_question(numbers: &[f64]) -> Question<'_> {
+fn a_question<'a>(asked: &'a str, numbers: &'a [f64]) -> Question<'a> {
     Question {
-        seam: 6,
         asked_in: StepPart::Crowd,
-        asker: "car",
+        asker: "walker",
         which: 7,
-        asked: "sees",
+        asked,
         numbers,
     }
 }
@@ -42,21 +41,59 @@ fn a_question(numbers: &[f64]) -> Question<'_> {
 #[test]
 fn a_print_is_reckoned_as_the_readme_says() {
     let tell = |book: &mut StepBook| {
-        book.answer(&a_question(&[1.5]), &[-0.0]);
-        book.answer(&a_question(&[1.5]), &[1.0]);
+        book.answer(&a_question("seen_from", &[1.5]), &[-0.0]);
+        book.answer(&a_question("seen_from", &[1.5]), &[1.0]);
     };
-    let wanted = [6, 0x93, 0x0a, 0x05, 0xde, 0x05, 0xf0, 0x29, 0x04, 0x2e];
+    let wanted = [2, 0x7d, 0x7f, 0xef, 0x60, 0x79, 0xf0, 0x29, 0x04, 0x2e];
     for is_whole in [false, true] {
         let step = told(is_whole, tell);
         assert_eq!(prints(&step.groups[place_of("answers")])[..], [wanted]);
     }
 }
 
+/// What the old game was asked and answered in Godot, put into prints there by the README and the table: an event that
+/// walks 50 px along three points and turns the first corner, and a start for a man who may not appear in her sight.
+#[test]
+fn two_long_questions_have_the_prints_that_godot_reckoned() {
+    let walk = Question {
+        asked_in: StepPart::Events,
+        asker: "event",
+        which: 7,
+        asked: "walk",
+        numbers: &[
+            10.5, 20.25, 3.0, 40.0, 20.25, 40.0, 80.0, 8.0, 80.0, 50.0, 31.0, 9.0,
+        ],
+    };
+    let walked = [40.0, 40.75, 2.0, 40.0, 80.0, 8.0, 80.0, 0.0, 1.0, 50.0, 0.0];
+    let start = Question {
+        asked_in: StepPart::TaskDone,
+        asker: "",
+        which: 0,
+        asked: "start_out_of_sight",
+        numbers: &[
+            1000.0, 2000.0, -16.0, -60.0, 32.0, 64.0, 1.0, 31.0, 9.0, 0.0, 2.0, 1.0, 0.0, 0.0, 1.0,
+            1.0,
+        ],
+    };
+    let step = told(false, |book| {
+        book.answer(&start, &[1.0, 1337.0, 2000.0, 1.0, 1.0, 0.0]);
+        book.answer(&walk, &walked);
+    });
+    let wanted = [
+        [1, 0x3c, 0x82, 0x36, 0x2b, 0x62, 0x90, 0x1d, 0xfd, 0xb2],
+        [1, 0x73, 0x95, 0xd8, 0xf9, 0x93, 0x99, 0x9a, 0xdd, 0x0e],
+    ];
+    assert_eq!(prints(&step.groups[place_of("answers")])[..], wanted);
+}
+
 #[test]
 fn whole_or_not_a_step_has_the_same_prints_in_their_order() {
     let tell = |book: &mut StepBook| {
         for at in 0..40 {
-            book.answer(&a_question(&[f64::from(at)]), &[1.0, f64::from(at % 3)]);
+            book.answer(
+                &a_question("stands_at", &[f64::from(at)]),
+                &[1.0, f64::from(at % 3)],
+            );
         }
     };
     let (whole, not) = (told(true, tell), told(false, tell));
@@ -73,9 +110,12 @@ fn whole_or_not_a_step_has_the_same_prints_in_their_order() {
 #[test]
 fn the_lines_of_a_question_stand_together() {
     let step = told(true, |book| {
-        book.answer(&a_question(&[2.0]), &[]);
-        book.answer(&a_question(&[1.0]), &[5.0, 6.0]);
-        book.answer(&a_question(&[1.0]), &[5.0]);
+        book.answer(&a_question("sections_in", &[2.0]), &[0.0]);
+        book.answer(
+            &a_question("sections_in", &[1.0]),
+            &[1.0, 5.0, 6.0, 7.0, 8.0],
+        );
+        book.answer(&a_question("sections_in", &[1.0]), &[0.0]);
     });
     let bytes = &step.groups[place_of("answers")].bytes;
     let found: Vec<_> = questions(bytes)
@@ -83,14 +123,20 @@ fn the_lines_of_a_question_stand_together() {
         .map(|told| (told.from, told.lines.len()))
         .collect();
     // 2 stands before 1: its bytes do.
-    assert_eq!(found, [(0, 1), (1, 3 + 2)]);
+    assert_eq!(found, [(0, 2), (2, 6 + 2)]);
 }
 
 #[test]
 fn two_questions_that_differ_in_the_sixth_number_alone_are_two() {
     let step = told(true, |book| {
-        book.answer(&a_question(&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]), &[1.0]);
-        book.answer(&a_question(&[1.0, 2.0, 3.0, 4.0, 5.0, 7.0]), &[1.0]);
+        book.answer(
+            &a_question("is_open_way", &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]),
+            &[1.0],
+        );
+        book.answer(
+            &a_question("is_open_way", &[1.0, 2.0, 3.0, 4.0, 5.0, 7.0]),
+            &[1.0],
+        );
     });
     let answers = &step.groups[place_of("answers")];
     assert_eq!(questions(&answers.bytes).len(), 2);

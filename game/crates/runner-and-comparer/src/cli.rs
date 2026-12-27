@@ -6,13 +6,15 @@ use crate::fault::Fault;
 use crate::groups::{GROUPS, group_named, head_lines};
 use crate::head::MovedBy;
 use crate::reader::WalkReader;
+use crate::recorded::TABLE;
 use crate::runner::{Game, play};
 use std::fs::File;
 use std::io::{BufReader, BufWriter, Write};
 use std::ops::RangeInclusive;
 
 const USAGE: &str = "\
-usage: tools/game.sh steps [--help|-h] compare LEFT RIGHT [FLAG...] | play WALK OUT [FLAG...] | groups
+usage: tools/game.sh steps [--help|-h] compare LEFT RIGHT [FLAG...] | play WALK OUT [FLAG...] | groups |
+       answers
 
 Says at which step, in which thing and in which number two recorded walks first differ, and plays one again with the
 new game. What a recorded walk holds is in game/recordings/steps/README.md.
@@ -27,10 +29,12 @@ new game. What a recorded walk holds is in game/recordings/steps/README.md.
     --by keys|places   She walks by the recorded keys, or is put where the recording has her (default places).
     --whole FROM-TO    Writes these steps whole. May be given more than once.
   groups               Prints the groups of a step with their quantities, as game/recordings/steps/groups.tsv has them.
+  answers              Prints the table of the questions that are written down, as game/recordings/steps/answers.tsv has
+                       it.
 
 Ends with 0 where two walks are the same or a walk was played, 1 where they differ, 2 where something is refused, and
 3 where nothing differs and not everything was compared: a file that ends before the walk, a group or a seam that both
-left empty.
+left empty where the walk has something of it, a step in which no question at a seam was asked by both.
 
   tools/game.sh steps compare old/day-06.walk new/day-06.walk --without drawn
   tools/game.sh steps play old/day-06.walk new/day-06.walk --whole 809-814
@@ -98,6 +102,11 @@ fn answer(
             }
             Ok(SAME)
         }
+        ["answers"] => {
+            out.write_all(TABLE.as_bytes())?;
+            Ok(SAME)
+        }
+        ["answers", stray, ..] => Err(Refusal::Words(format!("answers takes nothing: {stray}"))),
         ["groups", stray, ..] => Err(Refusal::Words(format!("groups takes nothing: {stray}"))),
         ["compare", ref rest @ ..] => compare_files(rest, out),
         ["play", ref rest @ ..] => play_file(rest, game, out),
@@ -184,7 +193,11 @@ fn compare_files(words: &[&str], out: &mut dyn Write) -> Result<u8, Refusal> {
         asked.bounds = Bounds::read(&text).map_err(|fault| fault.of_file(name))?;
     }
     let [left, right] = taken.files;
-    if left == right {
+    let is_one_file = match (std::fs::canonicalize(left), std::fs::canonicalize(right)) {
+        (Ok(left), Ok(right)) => left == right,
+        _ => left == right,
+    };
+    if is_one_file {
         return Err(Refusal::Words(format!(
             "LEFT and RIGHT are one file, which is the same as itself: {left}"
         )));

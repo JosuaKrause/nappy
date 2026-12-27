@@ -1,6 +1,4 @@
-use super::{
-    ANSWERS, DRAWS, GIVEN, GROUPS, MAY_BE_EMPTY, OWED_ONCE, SEAMS, group_named, head_lines,
-};
+use super::{ANSWERS, DRAWS, GIVEN, GROUPS, group_named, head_lines};
 use ports::fingerprint::SECTIONS;
 
 #[test]
@@ -28,26 +26,4 @@ fn the_list_for_the_recorder_is_this_one() {
         written == own,
         "write it anew: tools/game.sh steps groups > game/recordings/steps/groups.tsv"
     );
-}
-
-/// Whoever writes the recorder reads there what may be empty, in the same words.
-#[test]
-fn the_readme_says_what_a_walk_may_leave_empty_and_why() {
-    let file = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../recordings/steps/README.md"
-    );
-    let readme = std::fs::read_to_string(file).expect("it stands there");
-    let empty = MAY_BE_EMPTY.iter().copied();
-    let unasked = SEAMS
-        .iter()
-        .map(|seam| (seam.name, seam.unasked.unwrap_or("never")));
-    for (name, why) in empty.chain(unasked) {
-        let line = format!("| {name} | {why} |");
-        assert!(readme.contains(&line), "no line {line}");
-    }
-    for name in OWED_ONCE {
-        let line = format!("| {name} | in some steps, not in all |");
-        assert!(readme.contains(&line), "no line {line}");
-    }
 }

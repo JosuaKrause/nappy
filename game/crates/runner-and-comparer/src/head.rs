@@ -2,6 +2,7 @@
 
 use crate::fault::Fault;
 use crate::groups::head_lines;
+use crate::recorded::sum_of_the_table;
 
 /// How she was moved while a file was written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -27,6 +28,9 @@ impl MovedBy {
             .find(|by| by.word() == word)
     }
 }
+
+/// The line of the head with the sum over `game/recordings/steps/answers.tsv`.
+const ANSWERS: &str = "answers";
 
 /// What stands before the steps.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -62,7 +66,7 @@ impl Head {
         ]
     }
 
-    /// The text of the head, the groups included.
+    /// The text of the head, the sum of the table of questions and the groups included.
     pub(crate) fn text(&self) -> Result<String, Fault> {
         self.has_steps()?;
         let mut text = String::new();
@@ -74,6 +78,7 @@ impl Head {
             }
             text += &format!("{name}\t{value}\n");
         }
+        text += &format!("{ANSWERS}\t{}\n", sum_of_the_table());
         for line in head_lines() {
             text += &line;
             text.push('\n');
@@ -110,6 +115,14 @@ impl Head {
             run: value_of("run")?,
         };
         head.has_steps()?;
+        let table = value_of(ANSWERS)?;
+        if table != sum_of_the_table() {
+            return Err(Fault::new(format!(
+                "it was written by another table of questions: `{ANSWERS}` is {table}, and the sum of this comparer's \
+                 answers.tsv {}",
+                sum_of_the_table()
+            )));
+        }
         for wanted in head_lines() {
             let line = lines.next().unwrap_or_default();
             if line != wanted {

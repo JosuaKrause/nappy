@@ -4,7 +4,7 @@ use crate::bounds::Bounds;
 use crate::compare::{Asked, compare};
 use crate::groups::{GROUPS, place_of};
 use crate::head::MovedBy;
-use crate::toy::{SMALL, Said, Toy, read, recorded, steps};
+use crate::toy::{Answer, SMALL, Said, Toy, read, recorded, steps};
 use ports::fingerprint::Value::{F32, F64};
 use std::ops::RangeInclusive;
 
@@ -43,8 +43,8 @@ fn what_is_the_same_says_over_what() {
         &[
             "\n  \"walkers\": 48 things in 12 steps\n",
             "\n  \"answers\": 36 questions both asked in 12 steps\n",
-            "\n    what is in view: 24 by both, 0 by the left alone, 0 by the right alone\n",
-            "\n    the way-finder: nobody asked (nobody looks for a way)\n",
+            "\n    what is in view: 12 by both in 12 steps, 0 by the left alone, 0 by the right alone\n",
+            "\n    may it go on this way: nobody asked (may be so in all steps: no event comes to a corner)\n",
         ],
     );
     for group in &GROUPS {
@@ -57,15 +57,14 @@ fn a_seam_is_said_to_be_asked_from_the_first_question_on() {
     let of = || {
         let asks_once = |step: u32, said: &mut Said| {
             if step == 5 {
-                let mut one = said.answers()[0].clone();
-                one.seam = 6;
-                said.answers().push(one);
+                said.answers()
+                    .push(Answer::of("give_up_the_walker", &[0.0]));
             }
         };
         recorded(Toy::new(SMALL).changed_by(asks_once), STEPS, vec![])
     };
     let told = of_two(&of(), &of(), (0..GROUPS.len()).collect());
-    assert_says(&told, &["may it go on this way: 1 by both, 0 by"]);
+    assert_says(&told, &["the crowd's seams: 1 by both in 1 steps, 0 by"]);
 }
 
 /// A walk may leave them empty, and then what that says of it is told: whoever knows the walk sees that it is wrong.
@@ -78,7 +77,7 @@ fn what_a_walk_left_empty_is_told_with_what_it_says() {
         &told,
         &[
             "The same in all 12 steps.",
-            "\"warnings\": 0 things in 0 steps (nothing is announced at the picture's edge)\n",
+            "\"warnings\": 0 things in 0 steps (may be empty in all steps: nothing is announced at the picture's edge)\n",
         ],
     );
 }
@@ -119,22 +118,22 @@ fn what_was_not_compared_is_named_and_nothing_is_said_to_be_the_same() {
         (
             &no_her,
             &no_her,
-            "\"her\" is empty in both in step 4, and every step has something of it.",
+            "\"her\" is empty in both in 9 steps from step 4 on, and has to have something there.",
         ),
         (
             &none_told,
             &none_told,
-            "\"told\" is empty in both in every step, and every walk has something of it.",
+            "\"told\" is empty in both in every step, and this walk has something of it.",
         ),
         (
             &asks_nothing,
             &asks_nothing,
-            "the live events, a seam where neither game asked anything, and every walk does.",
+            "the live events, a seam where neither game asked anything in 12 steps from step 1 on, and somebody has to.",
         ),
         (
             &sound,
             &asks_nothing,
-            "what is in view, a seam where the games asked, and no question was asked by both.",
+            "what is in view, a seam where the games asked in 12 steps from step 1 on and no question was asked by both.",
         ),
     ] {
         let told = of_two(left, right, everything());
@@ -148,8 +147,8 @@ fn what_was_not_compared_is_named_and_nothing_is_said_to_be_the_same() {
 fn what_only_one_game_asked_is_named() {
     let asks_more = |step: u32, said: &mut Said| {
         if step >= 5 {
-            let mut one = said.answers()[0].clone();
-            (one.asked, one.which) = ("share_seen", 77);
+            let mut one = Answer::of("share_seen", &[1.0]);
+            one.which = 77;
             said.answers().push(one);
         }
     };
@@ -158,7 +157,7 @@ fn what_only_one_game_asked_is_named() {
         &prints,
         &[
             "The same in all 12 steps.",
-            "what is in view: 24 by both, 0 by the left alone, 8 by the right alone",
+            "what is in view: 12 by both in 12 steps, 0 by the left alone, 8 by the right alone",
             "is no difference and was compared with nothing. The first is in step 5.",
             "--whole 5-5\n",
         ],
@@ -166,7 +165,7 @@ fn what_only_one_game_asked_is_named() {
     assert_says(
         &told(steps(6, 6), "", asks_more),
         &[
-            "step 6, the right alone: seam 3, asked in \"Events\", asker \"event\", which asker 77, asked \"share_seen\", ",
+            "step 6, the right alone: seam 3, asked in \"Events\", asker \"\", which asker 77, asked \"share_seen\", ",
         ],
     );
     let old = recorded(Toy::new(SMALL).changed_by(asks_more), STEPS, steps(6, 6));

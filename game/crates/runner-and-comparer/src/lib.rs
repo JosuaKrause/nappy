@@ -15,8 +15,10 @@ mod fault;
 mod groups;
 mod head;
 mod md5;
+mod owed;
 mod pairing;
 mod reader;
+mod recorded;
 mod report;
 mod runner;
 mod step;
@@ -27,7 +29,7 @@ mod writer;
 pub use answers::Question;
 pub use bounds::Bounds;
 pub use compare::{
-    Alone, Asked, AskedAt, Ended, Finding, First, Lack, Report, Tally, Verdict, compare,
+    Alone, Asked, AskedAt, Ended, Finding, First, Lack, Report, Steps, Tally, Verdict, compare,
 };
 pub use draws::draws_between;
 pub use fault::Fault;

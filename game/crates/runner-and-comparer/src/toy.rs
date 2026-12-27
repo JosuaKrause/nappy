@@ -60,13 +60,36 @@ pub struct Said {
 
 #[derive(Clone, Debug)]
 pub struct Answer {
-    pub seam: u8,
     pub asked_in: StepPart,
     pub asker: &'static str,
     pub which: u32,
     pub asked: &'static str,
     pub question: Vec<f64>,
     pub answer: Vec<f64>,
+}
+
+impl Answer {
+    /// What a function of `answers.tsv` answers that the events ask, each number of the question an 8 but a yes, a count
+    /// or the like, which is 1.
+    pub fn of(asked: &'static str, answer: &[f64]) -> Self {
+        let question = match asked {
+            "sees" | "tiles_straight_from" => vec![8.0; 2],
+            "loudest_at" => vec![8.0; 3],
+            "bodies_on" | "share_seen" => vec![8.0; 4],
+            "stands_at" | "seen_from" | "give_up_the_walker" => vec![8.0],
+            "may_take" => vec![8.0, 1.0, 8.0, 8.0],
+            "is_open_way" => vec![8.0; 6],
+            other => panic!("the tests ask no {other:?} yet"),
+        };
+        Self {
+            asked_in: StepPart::Events,
+            asker: "",
+            which: 0,
+            asked,
+            question,
+            answer: answer.to_vec(),
+        }
+    }
 }
 
 impl Said {
@@ -187,7 +210,11 @@ impl<'a> Toy<'a> {
         *said.of("camera") = vec![vec![F32(her.x), F32(her.y), F64(12.0)]];
         *said.of("baby") = vec![vec![F64(step / 3.0), F64(1.5), F64(0.1), F64(0.2), U8(0)]];
         *said.of("day") = vec![vec![
-            U8(1),
+            U8(if self.ends_at == Some(self.step) {
+                2
+            } else {
+                1
+            }),
             F64(900.0 - step / 30.0),
             I32(3),
             I32(0),
@@ -261,15 +288,21 @@ impl<'a> Toy<'a> {
         let drawn = draws_between(Random::new(self.seed).state(), self.chance.state());
         *said.of("draws") = vec![vec![word(5), U32(drawn)]];
         said.answers = (0..self.size.answers)
-            .map(|at| Answer {
-                // The two seams at which every walk asks.
-                seam: if at % 2 == 0 { 3 } else { 0 },
-                asked_in: StepPart::Events,
-                asker: "event",
-                which: at as u32,
-                asked: "sees",
-                question: vec![at as f64, step],
-                answer: vec![1.0],
+            .map(|at| {
+                // The two seams at which every step asks, and the way-finder, where an event is live.
+                let (asked, question) = match at % 3 {
+                    0 => ("sees", vec![at as f64, step]),
+                    1 => ("loudest_at", vec![0.0, at as f64, step]),
+                    _ => ("tiles_straight_from", vec![at as f64, step]),
+                };
+                Answer {
+                    asked_in: StepPart::Events,
+                    asker: "event",
+                    which: at as u32,
+                    asked,
+                    question,
+                    answer: vec![1.0],
+                }
             })
             .collect();
         (self.change)(self.step, &mut said);
@@ -330,7 +363,6 @@ impl Game for Toy<'_> {
         // The answers are the last of the groups.
         for one in &said.answers {
             let question = Question {
-                seam: one.seam,
                 asked_in: one.asked_in,
                 asker: one.asker,
                 which: one.which,
@@ -373,11 +405,15 @@ pub fn keys_at(step: u32) -> HerKeys {
 }
 
 /// A walk of `steps` steps as the toy records it; one whose day ends sooner is shorter than its head says.
-pub fn recorded(mut toy: Toy<'_>, steps: u32, whole: Vec<RangeInclusive<u32>>) -> Vec<u8> {
-    let head = head(steps);
-    toy.begin(&head).expect("it knows no setting");
-    let mut to = WalkWriter::new(Vec::new(), &head, whole).expect("a head");
-    for step in 1..=steps {
+pub fn recorded(toy: Toy<'_>, steps: u32, whole: Vec<RangeInclusive<u32>>) -> Vec<u8> {
+    recorded_as(&head(steps), toy, whole)
+}
+
+/// The same walk under a head of the test's own.
+pub fn recorded_as(head: &Head, mut toy: Toy<'_>, whole: Vec<RangeInclusive<u32>>) -> Vec<u8> {
+    toy.begin(head).expect("it knows no setting");
+    let mut to = WalkWriter::new(Vec::new(), head, whole).expect("a head");
+    for step in 1..=head.steps {
         let given = Given {
             keys: keys_at(step),
             her: None,

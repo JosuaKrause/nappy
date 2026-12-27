@@ -3,11 +3,11 @@
 use crate::answers::{Question, prints};
 use crate::fault::Fault;
 use crate::groups::{
-    A_QUESTION, AN_ANSWER, ANSWERS_NAME, GROUPS, NUMBERS_OF_A_QUESTION, SEAMS, kept_unasked,
-    place_of,
+    A_QUESTION, AN_ANSWER, ANSWERS_NAME, GROUPS, NUMBERS_OF_A_QUESTION, kept_unasked, place_of,
 };
 use crate::head::Head;
 use crate::md5::Md5;
+use crate::recorded::recorded;
 use crate::step::{Kept, Step, put, value_in};
 use base::hash::{Hashed, hash_list, hash_text};
 use ports::fingerprint::{Value, Width};
@@ -104,16 +104,26 @@ impl StepBook {
     /// What one of the seven seams was asked in this step, and its answer. The group `answers` has to be begun.
     ///
     /// # Panics
-    /// Where it was not, or there is no such seam.
+    /// Where it was not, or the question or the answer is not spelled as `answers.tsv` says: one the other game spells
+    /// otherwise is compared with nothing.
     pub fn answer(&mut self, question: &Question<'_>, answer: &[f64]) {
         assert_eq!(
             GROUPS[self.telling].name, ANSWERS_NAME,
             "the answers were not begun"
         );
+        let asked = self.number_of(question.asked);
+        let function = recorded(asked)
+            .unwrap_or_else(|| panic!("{:?} is not written down by answers.tsv", question.asked));
         assert!(
-            usize::from(question.seam) < SEAMS.len(),
-            "there is no seam {}",
-            question.seam
+            function.is_asked_with(question.numbers),
+            "{:?} is not asked with {:?}",
+            question.asked,
+            question.numbers
+        );
+        assert!(
+            function.answers_with(answer),
+            "{:?} does not answer with {answer:?}",
+            question.asked
         );
         // The two zeros are one place, so they are one question. An answer is held to its bits.
         let said: Vec<f64> = question.numbers.iter().map(|one| one + 0.0).collect();
@@ -127,12 +137,12 @@ impl StepBook {
             numbers[first.len()] = hash_list(&rest) as f64;
         }
         let mut key = [0; A_QUESTION];
-        key[0] = question.seam;
+        key[0] = function.seam;
         let words = [
             self.number_of(&format!("{:?}", question.asked_in)),
             self.number_of(question.asker),
             question.which,
-            self.number_of(question.asked),
+            asked,
         ];
         let (fours, eights) = key[1..].split_at_mut(4 * words.len());
         for (four, word) in fours.as_chunks_mut::<4>().0.iter_mut().zip(words) {

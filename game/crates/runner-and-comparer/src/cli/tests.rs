@@ -84,6 +84,7 @@ fn what_is_not_understood_is_refused_with_the_usage() {
         (&[][..], "nothing to do"),
         (&["campare", "a", "b"], "unknown command: campare"),
         (&["groups", "her"], "groups takes nothing: her"),
+        (&["answers", "her"], "answers takes nothing: her"),
         (&["compare", "a"], "takes two files, not 1"),
         (&["compare", "a", "b", "c"], "takes two files, not 3"),
         (
@@ -139,6 +140,17 @@ fn what_is_not_understood_is_refused_with_the_usage() {
             "{words:?}: {err}"
         );
     }
+}
+
+/// A file is the same as itself, which says nothing of two games.
+#[test]
+fn one_file_under_two_names_is_not_compared() {
+    let folder = Folder::new("one");
+    let walk = folder.file("a.walk", &recorded(Toy::new(SMALL), 3, vec![]));
+    let again = folder.place("./a.walk");
+    let (code, out, err) = typed(&["compare", &walk, &again], None);
+    assert_eq!((code, out.as_str()), (2, ""));
+    assert!(err.contains("are one file"), "{err}");
 }
 
 #[test]
@@ -304,6 +316,12 @@ fn the_groups_are_printed_as_a_head_has_them() {
     assert!(out.lines().eq(head_lines()));
 }
 
+#[test]
+fn the_table_of_questions_is_printed_as_it_is() {
+    let (code, out, _) = typed(&["answers"], None);
+    assert_eq!((code, out.as_str()), (0, crate::recorded::TABLE));
+}
+
 /// Not a test but a measurement, since no crate of the game may read a clock: it writes and compares the longest day,
 /// as full as days get, once each for `time` to tell apart. `WALKS=FOLDER WALKS_DO=write|compare cargo test --release -p
 /// runner-and-comparer a_full_day -- --ignored`.
@@ -316,8 +334,8 @@ fn a_full_day_is_written_and_compared() {
     let what = std::env::var("WALKS_DO").expect("WALKS_DO says what is measured");
     let place = format!("{folder}/a-full-day.walk");
     if what == "compare" {
-        // The same file by another name.
-        let other = format!("{folder}/./a-full-day.walk");
+        let other = format!("{folder}/a-full-day-again.walk");
+        std::fs::copy(&place, &other).expect("room for a file");
         assert_eq!(typed(&["compare", &place, &other], None).0, 0);
         return;
     }

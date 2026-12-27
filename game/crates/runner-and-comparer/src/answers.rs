@@ -3,6 +3,7 @@
 use crate::groups::{A_QUESTION, AN_ANSWER};
 use crate::md5::Md5;
 use crate::pairing::Pair;
+use crate::recorded::recorded;
 use crate::step::{Filled, Kept};
 use ports::StepPart;
 use std::borrow::Cow;
@@ -11,17 +12,15 @@ use std::cmp::Ordering;
 /// One question at a seam. Two are the same where all of it is.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Question<'a> {
-    /// The seam's line in the table of `ports`, from 0.
-    pub seam: u8,
     /// The part of the step in which it is asked.
     pub asked_in: StepPart,
     /// Who asks: `walker`, `car` or `event`, `""` for the part itself.
     pub asker: &'a str,
     /// Its place among those of its kind as the game walks them, 0 for the part itself.
     pub which: u32,
-    /// The function's name.
+    /// The function's name, as `ports` and `game/recordings/steps/answers.tsv` have it. Its seam follows from that.
     pub asked: &'a str,
-    /// What it is asked about.
+    /// What it is asked with, spelled as the table says.
     pub numbers: &'a [f64],
 }
 
@@ -44,6 +43,53 @@ impl<'a> Told<'a> {
         &self.lines[0][..A_QUESTION]
     }
 
+    /// Whether it is spelled as `answers.tsv` says and each of its answers is there whole, or what is wrong.
+    pub fn is_spelled_right(&self) -> Result<(), String> {
+        let (seam, words) = self.question().split_at(1);
+        let (words, numbers) = words.split_at(4 * 4);
+        let asked = words
+            .last_chunk()
+            .map(|word| u32::from_le_bytes(*word))
+            .expect("four words");
+        let Some(function) = recorded(asked) else {
+            return Err(format!(
+                "a function was asked that answers.tsv does not have, its word is {asked}"
+            ));
+        };
+        let name = function.name;
+        if seam != [function.seam] {
+            return Err(format!(
+                "{name:?} is of seam {}, and it is of {}",
+                seam[0], function.seam
+            ));
+        }
+        if !function.may_be_asked_with(&floats(numbers)) {
+            return Err(format!(
+                "{name:?} was asked with other numbers than answers.tsv says"
+            ));
+        }
+        for turn in self.lines.chunk_by(|one, two| turn_of(one) == turn_of(two)) {
+            let said: Vec<f64> = turn
+                .iter()
+                .flat_map(|line| floats(&line[A_QUESTION + 5..]))
+                .collect();
+            let is_whole = turn
+                .iter()
+                .zip(0u32..)
+                .all(|(line, wanted)| line[A_QUESTION + 1..A_QUESTION + 5] == wanted.to_le_bytes());
+            let (many, numbers) = said.split_first().expect("a turn has a line");
+            if !is_whole || *many != numbers.len() as f64 {
+                return Err(format!("an answer of {name:?} is not there whole"));
+            }
+            if !function.answers_with(numbers) {
+                return Err(format!(
+                    "{name:?} answered with other numbers than answers.tsv says"
+                ));
+            }
+        }
+        Ok(())
+    }
+
     fn print(&self) -> [u8; A_PRINT] {
         let question = self.question();
         let mut of_question = Md5::default();
@@ -57,6 +103,18 @@ impl<'a> Told<'a> {
         print[WHICH_QUESTION..].copy_from_slice(&of_answers.sum()[..A_PRINT - WHICH_QUESTION]);
         print
     }
+}
+
+fn floats(bytes: &[u8]) -> Vec<f64> {
+    let eights = bytes.as_chunks::<8>().0;
+    eights
+        .iter()
+        .map(|eight| f64::from_le_bytes(*eight))
+        .collect()
+}
+
+fn turn_of(line: &[u8; AN_ANSWER]) -> u8 {
+    line[A_QUESTION]
 }
 
 /// Which line of a question's a line is: its turn and its line.

@@ -33,6 +33,10 @@ fn a_line_that_is_not_in_its_place_is_named() {
     }
     assert!(refused(&format!("{text}more\t1\n")).contains("a line too many"));
     assert!(refused(&text.replace("velocity.x", "pace.x")).contains("groups are not those"));
+    // A sum as long as this one, over other bytes.
+    let sum = crate::recorded::sum_of_the_table();
+    let other = text.replace(&sum, &sum.chars().rev().collect::<String>());
+    assert!(refused(&other).contains("another table of questions"));
 }
 
 #[test]

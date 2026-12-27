@@ -1,8 +1,9 @@
 //! A comparison in words.
 
 use crate::bounds::apart;
-use crate::compare::{Finding, First, Lack, Report, Tally, Verdict};
-use crate::groups::{GROUPS, Owes, SEAMS, owes};
+use crate::compare::{Finding, First, Lack, Report, Steps, Tally, Verdict};
+use crate::groups::GROUPS;
+use crate::owed::{SEAMS, of_group};
 use crate::step::bits;
 use ports::fingerprint::Value;
 use std::fmt;
@@ -42,6 +43,12 @@ impl fmt::Display for Report {
     }
 }
 
+impl fmt::Display for Steps {
+    fn fmt(&self, to: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(to, "in {} steps from step {} on", self.many, self.first)
+    }
+}
+
 impl Report {
     /// Whether anything had other bits and was let pass.
     fn is_within_bounds(&self) -> bool {
@@ -58,24 +65,30 @@ impl Report {
                     "  Not compared: the walk has {} steps, and both files end after step {after}.",
                     self.walk
                 )?,
-                Lack::AStep { group, step } => writeln!(
+                Lack::AGroupIn { group, steps } => writeln!(
                     to,
-                    "  Not compared: {:?} is empty in both in step {step}, and every step has something of it.",
+                    "  Not compared: {:?} is empty in both {steps}, and has to have something there.",
                     GROUPS[group].name
                 )?,
                 Lack::AGroup(group) => writeln!(
                     to,
-                    "  Not compared: {:?} is empty in both in every step, and every walk has something of it.",
+                    "  Not compared: {:?} is empty in both in every step, and this walk has something of it.",
                     GROUPS[group].name
+                )?,
+                Lack::NothingShared { seam, steps } => writeln!(
+                    to,
+                    "  Not compared: {}, a seam where the games asked {steps} and no question was asked by both.",
+                    SEAMS[seam].name
+                )?,
+                Lack::ASeamIn { seam, steps } => writeln!(
+                    to,
+                    "  Not compared: {}, a seam where neither game asked anything {steps}, and somebody has to.",
+                    SEAMS[seam].name
                 )?,
                 Lack::ASeam(seam) => writeln!(
                     to,
-                    "  Not compared: {}, a seam where neither game asked anything, and every walk does.",
-                    SEAMS[seam].name
-                )?,
-                Lack::NothingShared(seam) => writeln!(
-                    to,
-                    "  Not compared: {}, a seam where the games asked, and no question was asked by both.",
+                    "  Not compared: {}, a seam where neither game asked anything in any step, and on this walk \
+                     somebody has to.",
                     SEAMS[seam].name
                 )?,
             }
@@ -190,11 +203,8 @@ impl Report {
                 "  {:?}: {} {things} in {} steps",
                 GROUPS[tally.group].name, tally.things, tally.steps
             )?;
-            if tally.things == 0
-                && tally.differ == 0
-                && let Owes::Nothing(why) = owes(tally.group)
-            {
-                write!(to, " ({why})")?;
+            if tally.things == 0 && tally.differ == 0 && tally.seams.is_empty() {
+                write!(to, " (may be empty {})", of_group(tally.group).may_be_empty)?;
             }
             if let Some(first) = tally.first {
                 write!(
@@ -237,16 +247,18 @@ impl Report {
     /// Who asked at each seam, and what one game alone asked.
     fn tell_who_asked(&self, tally: &Tally, to: &mut fmt::Formatter<'_>) -> fmt::Result {
         for (asked, seam) in tally.seams.iter().zip(&SEAMS) {
-            let nobody = asked.both + asked.only_left + asked.only_right == 0;
-            match seam.unasked {
-                Some(why) if nobody => {
-                    writeln!(to, "    {}: nobody asked ({why})", seam.name)?;
-                }
-                _ => writeln!(
+            if asked.is_silent() {
+                writeln!(
                     to,
-                    "    {}: {} by both, {} by the left alone, {} by the right alone",
-                    seam.name, asked.both, asked.only_left, asked.only_right
-                )?,
+                    "    {}: nobody asked (may be so {})",
+                    seam.name, seam.may_be_empty
+                )?;
+            } else {
+                writeln!(
+                    to,
+                    "    {}: {} by both in {} steps, {} by the left alone, {} by the right alone",
+                    seam.name, asked.both, asked.steps, asked.only_left, asked.only_right
+                )?;
             }
         }
         let Some(alone) = &tally.alone else {
