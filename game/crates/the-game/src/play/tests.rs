@@ -417,7 +417,8 @@ fn the_traffic_lights_change() {
 }
 
 /// What the baby's step made of the baby reaches her, who shows it and is told by it whether she may be hinted at; and a
-/// baby that cries is quiet again at once while no part ends the day for it. What was told in a step is let go of.
+/// baby that cries is quiet again at once while no part ends the day for it. What was told in a step stands until
+/// the next one begins, for whoever writes the step down, and no longer.
 #[test]
 fn she_hears_of_the_baby_and_no_cry_lasts() {
     // Asleep it is so for her too. A day of its own: after a run past the cars the next step may wake it.
@@ -430,13 +431,15 @@ fn she_hears_of_the_baby_and_no_cry_lasts() {
     let (mut cues, mut most) = (Vec::new(), 0.0_f64);
     for step in 0..7200 {
         let way = WAYS[step / 90 % 4];
+        // Nothing of the page's says this one itself.
+        play.told.push(Told::DayPlanned);
         play.step(STEP, HerKeys { way, runs: true });
         let (her, baby) = (&play.day.her, &play.day.baby);
         assert_ne!(baby.now().state, base::BabyState::Crying, "step {step}");
         assert_eq!(her.seen().cue, baby.cue());
         let is_awake = baby.now().state == base::BabyState::Awake;
         assert_eq!(her.now().baby_is_awake, is_awake);
-        assert!(play.told.is_empty());
+        assert!(!play.told.contains(&Told::DayPlanned));
         cues.push(baby.cue());
         most = most.max(baby.now().excitement);
     }
