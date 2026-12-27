@@ -106,7 +106,6 @@ impl World {
             routes: RouteTree::grown(grown, grid, corridor, &map),
             fires: FireStreets::default(),
             run: RunState::new(),
-            crowd: FakeCrowd::default(),
             view: SeenGround {
                 picture: Rect::at(her, Vec2::new(1.0, 1.0)),
                 margin: 0.0,
@@ -298,9 +297,6 @@ impl DawnsDraw for Endless {
     }
     fn distance_from(&self, _: UnitId, _: Vec2) -> f64 {
         0.0
-    }
-    fn rows_worked_out(&self, _: UnitId) -> Vec<&facts::EventPlan> {
-        Vec::new()
     }
     fn draw_ahead(&self) -> f64 {
         0.0
