@@ -691,15 +691,17 @@ func _write_the_figures(out: FileAccess) -> void:
 ## What each car holds of her after the step, where it changed: how it goes past her is another part's answer in the new
 ## game (`finding-the-way`), so the new crowd is handed the old one's.
 func _write_what_cars_were_told(out: FileAccess) -> void:
+	# A car brought to the second crossing is made after the day's start and takes the next number, as the new game
+	# numbers it, also one that is held aside again in the step that made it. The cars of an opening shot take none.
+	if _kind in ["free", "second"]:
+		for agent: CrowdAgent in _crowd.agents() + _crowd._parked:
+			if agent.lane().kind() == CrowdAgent.Kind.CAR and not _car_numbers.has(agent):
+				_car_numbers[agent] = _car_numbers.size()
 	for agent: CrowdAgent in _crowd.agents():
 		if agent.lane().kind() != CrowdAgent.Kind.CAR:
 			continue
-		# A car brought to the second crossing is made after the day's start and takes the next number, as the new game
-		# numbers it. The cars of an opening shot take none.
 		if not _car_numbers.has(agent):
-			if not _kind in ["free", "second"]:
-				continue
-			_car_numbers[agent] = _car_numbers.size()
+			continue
 		var strategy := agent.lane().strategy() as CarStrategy
 		var told := strategy._past_her
 		var turn := agent.lane().turn()
