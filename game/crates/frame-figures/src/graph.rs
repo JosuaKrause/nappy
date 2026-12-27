@@ -72,7 +72,8 @@ impl Graph {
             let on = Rect::at(corner + Vec2::new(x, y), Vec2::new(w, h));
             list.add(Drawn::new(Layer::Screen, 0.0, Shape::Filled(on)).tinted(color));
         };
-        let up = |ms: f64| HEIGHT - (ms / TOP_MS).clamp(0.0, 1.0) * HEIGHT;
+        let tall = |ms: f64| (ms / TOP_MS).clamp(0.0, 1.0) * HEIGHT;
+        let up = |ms: f64| HEIGHT - tall(ms);
         fill(
             0.0,
             0.0,
@@ -87,22 +88,18 @@ impl Graph {
             f64::from(text.a) * 0.5,
         );
         for (i, (seconds, class)) in self.bars.iter().enumerate() {
-            let top = up(seconds * 1000.0);
+            let height = tall(seconds * 1000.0);
             let color = match class {
                 PictureClass::Lethal => palette::MARK_LETHAL,
                 PictureClass::Costly => palette::MARK_COSTLY,
                 PictureClass::Normal => half,
             };
             let x = width - self.bars.len() as f64 + i as f64;
-            fill(x, top, 1.0, HEIGHT - top, color);
+            fill(x, HEIGHT - height, 1.0, height, color);
         }
-        for ms in [COSTLY_MS, TOP_MS] {
-            fill(0.0, up(ms) - 0.5, width, 1.0, text);
-        }
-        if !self.bars.is_empty() {
-            fill(0.0, up(self.mean() * 1000.0) - 0.5, width, 1.0, text);
-        }
+        let mean = (!self.bars.is_empty()).then(|| up(self.mean() * 1000.0));
         for (ms, words) in [(COSTLY_MS, "60"), (TOP_MS, "30")] {
+            line_across(list, corner, up(ms), text);
             let words = Shape::Text {
                 words: words.to_owned(),
                 at: corner + Vec2::new(2.0, up(ms) + 9.0),
@@ -111,7 +108,19 @@ impl Graph {
             };
             list.add(Drawn::new(Layer::Screen, 0.0, words).tinted(text));
         }
+        if let Some(mean) = mean {
+            line_across(list, corner, mean, text);
+        }
     }
+}
+
+/// A line of one px across the box, its middle `y` under the box's upper edge.
+fn line_across(list: &mut DrawList, corner: Vec2, y: f64, color: Color) {
+    let on = Rect::at(
+        corner + Vec2::new(0.0, y - 0.5),
+        Vec2::new(GRAPH_PICTURES as f64, 1.0),
+    );
+    list.add(Drawn::new(Layer::Screen, 0.0, Shape::Filled(on)).tinted(color));
 }
 
 #[cfg(test)]

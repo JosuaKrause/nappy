@@ -34,12 +34,34 @@ fn keys_toggle_in_a_debug_build_alone_and_the_graph_off_is_emptied() {
     }
     assert_eq!(shown(&debug), [Fields, Readout, Bars]);
     graph.push(0.01);
-    debug.title(true);
+    debug.open_the_title();
     assert_eq!(shown(&debug), [Fields]);
-    debug.title(false);
+    debug.close_the_title();
+    assert_eq!(shown(&debug), [Fields]);
+    debug.show_for_the_walk();
+    assert_eq!(shown(&debug), [Fields, Readout, Bars]);
     assert_eq!(graph.classes().count(), 1);
     debug.press(6, &mut graph);
     assert_eq!(graph.classes().count(), 0);
+}
+
+#[test]
+fn a_screen_takes_the_readout_and_the_graph_off_and_leaves_their_switches() {
+    let mut graph = Graph::default();
+    let mut debug = switches("?layers=1,6", true);
+    debug.hide_for_a_screen();
+    assert_eq!(shown(&debug), [Fields]);
+    assert!(debug.writes_the_readout());
+    debug.open_the_title();
+    debug.stand_ready();
+    assert_eq!(shown(&debug), [Fields, Readout]);
+    // Behind the title the graph's key turns its switch and shows nothing.
+    debug.press(6, &mut graph);
+    debug.press(6, &mut graph);
+    assert_eq!(shown(&debug), [Fields, Readout]);
+    debug.press(4, &mut graph);
+    assert!(!debug.writes_the_readout());
+    assert_eq!(shown(&debug), [Fields]);
 }
 
 #[test]

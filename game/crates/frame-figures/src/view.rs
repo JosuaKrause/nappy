@@ -8,12 +8,14 @@ mod fields;
 
 pub use fields::{fields, open_runs};
 
+use base::her_numbers::PRAM_BODY_RADIUS;
 use base::vehicle_footprint::CROWD_CAR;
-use base::{Cell, Color, GroundShape, Vec2, VehicleFootprint, angles, palette, tuning};
+use base::{Cell, Color, GroundShape, Rect, Vec2, VehicleFootprint, angles, palette, tuning};
 use facts::{CityMap, RouteTree};
-use paint::{DrawList, Drawn, Layer, Shape};
+use paint::{DrawList, Drawn, Layer, Pictures, SHADOW_OVAL_PICTURE, Shape};
 use ports::{CrowdId, HerNow, LaneBodyNow, LiveEvents, Solid, SolidShape};
 use rows::picture_names::CORRIDOR_MARK;
+use std::ops::Range;
 
 const LINE: f64 = 1.5;
 /// Hot pink, unlike every other line of the view: an event's way.
@@ -22,7 +24,12 @@ const SHADOW: Color = Color::with_alpha(0.32, 0.78, 0.95, 0.85);
 const BODY: Color = Color::with_alpha(0.55, 1.0, 0.55, 0.9);
 /// The half size of a way's end marks.
 const MARK: f64 = 4.0;
+/// The corners of an outline of `base`'s fields, and of a half turn twice.
 const SEGMENTS: usize = 40;
+/// The points of a solid circle's line: the old engine's arc of 40 points goes round in 39 steps.
+const CIRCLE_STEPS: usize = 39;
+/// The corners of a filled round, as the old engine draws a circle.
+const DISC_CORNERS: usize = 64;
 
 fn line(list: &mut DrawList, points: Vec<Vec2>, color: Color) {
     if points.len() >= 2 {
@@ -39,6 +46,12 @@ fn closed(list: &mut DrawList, mut points: Vec<Vec2>, color: Color) {
 
 fn filled(list: &mut DrawList, outline: Vec<Vec2>, color: Color) {
     list.add(Drawn::new(Layer::Debug, 0.0, Shape::Outline(outline)).tinted(color));
+}
+
+fn disc(at: Vec2, radius: f64) -> Vec<Vec2> {
+    let steps = DISC_CORNERS - 1;
+    let sweep = angles::TAU * steps as f64 / DISC_CORNERS as f64;
+    arc(at, radius, 0.0, sweep, steps).collect()
 }
 
 /// Points round a circle, from `from` over `sweep` radians, both ends in.
@@ -88,11 +101,7 @@ pub fn event_ways(list: &mut DrawList, events: &dyn LiveEvents) {
             continue;
         }
         line(list, now.ways.clone(), EVENT_WAY);
-        filled(
-            list,
-            arc(*first, MARK, 0.0, angles::TAU, 12).collect(),
-            EVENT_WAY,
-        );
+        filled(list, disc(*first, MARK), EVENT_WAY);
         let end = rectangle(*last, Vec2::RIGHT, Vec2::new(MARK, MARK));
         filled(list, end, EVENT_WAY);
     }
@@ -129,8 +138,13 @@ fn route_points(
     points
 }
 
+/// The line round a solid circle, its last point on its first.
+fn circle(at: Vec2, radius: f64) -> Vec<Vec2> {
+    arc(at, radius, 0.0, angles::TAU, CIRCLE_STEPS).collect()
+}
+
 fn solid_outline(solid: &Solid) -> Vec<Vec2> {
-    let round = |radius: f64| arc(solid.at, radius, 0.0, angles::TAU, SEGMENTS).collect();
+    let round = |radius: f64| circle(solid.at, radius);
     match &solid.shape {
         SolidShape::Rectangle(half) => rectangle(solid.at, solid.axis, *half),
         SolidShape::Disc(radius) => round(*radius),
@@ -151,11 +165,22 @@ fn solid_outline(solid: &Solid) -> Vec<Vec2> {
     }
 }
 
-/// Every solid thing her slide is handed, so that the lines cannot differ from what stops her, and the front half of
-/// each car fast enough to strike, which is no body and ends the day all the same.
-pub fn bodies(list: &mut DrawList, solids: &[Solid], crowd: &[&LaneBodyNow]) {
+/// Every solid thing her slide is handed, so that the lines cannot differ from what stops her, her own circle and the
+/// stroller's (`stroller` is where its middle lies beside hers, `None` while the baby is on her arm), and the front half
+/// of each car fast enough to strike, which is no body and ends the day all the same.
+pub fn bodies(
+    list: &mut DrawList,
+    solids: &[Solid],
+    her: Vec2,
+    stroller: Option<Vec2>,
+    crowd: &[&LaneBodyNow],
+) {
     for solid in solids {
         closed(list, solid_outline(solid), BODY);
+    }
+    line(list, circle(her, tuning::PLAYER_BODY_RADIUS), BODY);
+    if let Some(beside) = stroller {
+        line(list, circle(her + beside, PRAM_BODY_RADIUS), BODY);
     }
     for car in crowd {
         if !matches!(car.id, CrowdId::Car(_)) || car.speed < tuning::CAR_STRIKE_MIN_SPEED {
@@ -169,24 +194,54 @@ pub fn bodies(list: &mut DrawList, solids: &[Solid], crowd: &[&LaneBodyNow]) {
     }
 }
 
-/// The ground each shadow is cast over: the events', hers and the stroller's, and `others`, those of the crowd and the
-/// street things, each as its shape, its place and the way its long side runs.
+fn corners(on: Rect) -> Vec<Vec2> {
+    let end = on.end();
+    vec![
+        on.position,
+        Vec2::new(end.x(), on.position.y()),
+        end,
+        Vec2::new(on.position.x(), end.y()),
+    ]
+}
+
+/// The ground each shadow is cast over, traced from **what is on the list**, so that the lines cannot differ from the
+/// shadows the picture shows: `of` names the stretches of the list that the looks of the events, the crowd and the street
+/// things wrote, and every shadow in them is outlined (a rendered one by the box of its picture, the oval by the ellipse
+/// in it). Her own and the stroller's are outlined by their shapes, as the old view did, not by what her look draws.
 pub fn shadows(
     list: &mut DrawList,
-    events: &dyn LiveEvents,
+    of: &[Range<usize>],
+    pictures: &dyn Pictures,
     her: &HerNow,
     stroller_at: Vec2,
-    others: &[(GroundShape, Vec2, Vec2)],
 ) {
-    for id in events.ids() {
-        let Some((shape, at)) = events.now(*id).and_then(|now| now.solid) else {
-            continue;
-        };
-        let axis = events.seen(*id).map_or(Vec2::RIGHT, |seen| seen.axis);
-        closed(list, shape.shadow_outline(at, axis), SHADOW);
-    }
-    for (shape, at, axis) in others {
-        closed(list, shape.shadow_outline(*at, *axis), SHADOW);
+    let oval = pictures.find(SHADOW_OVAL_PICTURE);
+    let drawn = list.drawn();
+    let traced: Vec<Vec<Vec2>> = of
+        .iter()
+        .filter_map(|stretch| drawn.get(stretch.clone()))
+        .flatten()
+        .filter(|thing| thing.layer == Layer::Shadows)
+        .filter_map(|thing| match &thing.what {
+            Shape::Outline(points) => Some(points.clone()),
+            Shape::Picture { picture, on, .. } => Some(if Some(*picture) == oval {
+                GroundShape::oval_outline(*on)
+            } else {
+                corners(*on)
+            }),
+            // No look casts a shadow of another shape.
+            Shape::Part { .. }
+            | Shape::Tiled { .. }
+            | Shape::Filled(_)
+            | Shape::Line(..)
+            | Shape::Slanted { .. }
+            | Shape::Faded { .. }
+            | Shape::Harbor { .. }
+            | Shape::Text { .. } => None,
+        })
+        .collect();
+    for outline in traced {
+        closed(list, outline, SHADOW);
     }
     closed(
         list,

@@ -62,8 +62,11 @@ fn every_solid_is_outlined_and_a_fast_cars_front_is_red() {
     };
     let (slow, fast) = (car(19.0), car(20.0));
     let mut list = DrawList::default();
-    bodies(&mut list, &[solid], &[&slow, &fast]);
-    let drawn = lines(&list);
+    bodies(&mut list, &[solid], Vec2::ZERO, None, &[&slow, &fast]);
+    let mut drawn = lines(&list);
+    let hers = drawn.remove(1);
+    assert_eq!(hers.0.len(), 40);
+    assert_eq!(hers.0[0], Vec2::new(tuning::PLAYER_BODY_RADIUS, 0.0));
     assert_eq!(drawn.len(), 2);
     assert_eq!(drawn[0].0[0], Vec2::new(6.0, 18.0));
     assert_eq!(drawn[0].0.len(), 5);

@@ -9,7 +9,7 @@ use crate::view::SEGMENTS;
 use base::{Color, GroundShape, Rect, Vec2, palette, tuning};
 use facts::WorldMap;
 use paint::DrawList;
-use ports::{CrowdId, LaneBodyNow, LiveEvents};
+use ports::{Burst, CrowdId, LaneBodyNow, LiveEvents};
 
 /// The longest stretch of an outline asked about as one, in px: the widest outlines have edges of a hundred.
 const PIECE: f64 = 8.0;
@@ -24,15 +24,17 @@ struct Level {
     velocity: Vec2,
     level: f64,
     shape: Option<GroundShape>,
+    /// Whether a wall keeps it from a point: one whose row's noise passes walls is asked nothing.
+    walls: bool,
     color: Color,
 }
 
 /// Every emitter's two levels: amber, and deep red for one whose event ends the day. A flock has a pair for each bird;
-/// a body of the crowd is a point.
+/// a body of the crowd is a point, and one that is startled has the two levels of the burst it gives out beside its own.
 pub fn fields(
     list: &mut DrawList,
     events: &dyn LiveEvents,
-    crowd: &[&LaneBodyNow],
+    crowd: &[(&LaneBodyNow, Option<Burst>)],
     world: &dyn WorldMap,
 ) {
     for id in events.ids() {
@@ -45,6 +47,7 @@ pub fn fields(
         } else {
             palette::MARK_COSTLY
         };
+        let walls = !row.passes_walls();
         let one = |at: Vec2, axis: Vec2, velocity: Vec2, level: f64, shape| Level {
             source: now.place,
             at,
@@ -52,10 +55,11 @@ pub fn fields(
             velocity,
             level,
             shape,
+            walls,
             color,
         };
         if seen.flock.is_empty() {
-            let shape = now.solid.map(|solid| solid.0);
+            let shape = row.datum();
             for level in [core, row.heard_within()] {
                 draw(
                     list,
@@ -77,7 +81,7 @@ pub fn fields(
             }
         }
     }
-    for body in crowd {
+    for (body, burst) in crowd {
         let (inner, outer) = match body.id {
             CrowdId::Car(_) => (tuning::CAR_INNER_RADIUS, tuning::CAR_OUTER_RADIUS),
             CrowdId::Walker(_) => (
@@ -85,7 +89,8 @@ pub fn fields(
                 tuning::PEDESTRIAN_OUTER_RADIUS,
             ),
         };
-        for level in [inner, outer] {
+        let bursting = burst.iter().flat_map(|burst| [burst.inner, burst.outer]);
+        for level in [inner, outer].into_iter().chain(bursting) {
             let point = Level {
                 source: body.place,
                 at: body.place,
@@ -93,6 +98,7 @@ pub fn fields(
                 velocity: body.velocity,
                 level,
                 shape: None,
+                walls: true,
                 color: palette::MARK_COSTLY,
             };
             draw(list, world, point);
@@ -116,12 +122,13 @@ fn draw(list: &mut DrawList, world: &dyn WorldMap, of: Level) {
         return;
     }
     let walled = |to: Vec2| {
-        world.wall_between(
-            of.source,
-            to,
-            tuning::WALL_SHIELD_DEPTH,
-            tuning::THIN_WALL_SHIELD_DEPTH,
-        )
+        of.walls
+            && world.wall_between(
+                of.source,
+                to,
+                tuning::WALL_SHIELD_DEPTH,
+                tuning::THIN_WALL_SHIELD_DEPTH,
+            )
     };
     match open_runs(&outline, &walled) {
         None => closed(list, outline, of.color),
