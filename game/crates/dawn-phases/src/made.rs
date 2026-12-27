@@ -54,7 +54,7 @@ impl Made {
         };
         let rules = given.makes_rules;
         Self {
-            events: DayEvents::over(given.calm.clone(), given.standing.to_vec()),
+            events: DayEvents::over(given.calm.clone(), given.standing.plans().to_vec()),
             book: given.makes_the_draw.book(city, given.walk),
             ground: rules.ground(city, corridor, spec.keeps_the_home_streets_clear()),
             kept_clean: CalmAreas::NONE,
@@ -171,7 +171,7 @@ impl Made {
             notices_one_at_a_time: spec.notices_one_at_a_time(),
             keeps_her_walk_open: spec
                 .keeps_her_walk_open()
-                .then_some((given.standing, given.walk)),
+                .then_some((given.standing.plans(), given.walk)),
             keeps_the_main_road_open: !spec.seals_off_the_main_road(),
             fires: given.fires,
             judges_what_is_drawn: true,

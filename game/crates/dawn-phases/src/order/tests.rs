@@ -12,13 +12,12 @@ mod files;
 mod stand_ins;
 
 use super::PHASES;
-use crate::{Bags, Given, Made, mast_sites_of};
+use crate::{Bags, Given, Made, RecipeRow, Standing, mast_sites_of, recipe_placement};
 use base::Cell;
-use facts::{CalmAreas, CityNow, EventPlan};
+use facts::{CalmAreas, CityNow, EventPlan, WorldMap};
 use files::{City, Day};
 use ports::BuildsPlans;
-use rows::resistance_steps::guarded_row_on;
-use stand_ins::{Answered, Asked, Holder};
+use stand_ins::{Answered, Asked, Holder, RecipeGround, RecipeRules};
 use std::rc::Rc;
 
 /// Everything of a plan two games may differ in, its row by all that is declared of it: a row itself also shows what was
@@ -48,6 +47,42 @@ fn words_of(plan: &EventPlan) -> String {
     )
 }
 
+/// A scene's rows, each asked for on the tiles the old game was asked about: the first that stands elsewhere, or for
+/// another reason does not, is what differs.
+fn the_recipes(city: &City, day: &Day, asked: &Asked, given: &Given<'_>) -> Result<(), String> {
+    let builds = crate::hand::Builder::default();
+    let standing = given.standing.plans();
+    for recipe in asked.recipes() {
+        let row = city
+            .rows
+            .by_id(&recipe.row)
+            .expect("a row of the catalogue");
+        let recipe_row = RecipeRow {
+            row: &row,
+            day: day.day,
+            at: given.city.tile_to_world(recipe.tile),
+            seed: 1,
+            already: &[],
+            standing,
+            ground: &RecipeGround::of(recipe),
+            builds: &builds,
+            book: &*asked.book(),
+        };
+        let found = recipe_placement(&recipe_row, given.city, &mut RecipeRules(recipe));
+        let (answer, role) = match &found {
+            Ok(plan) => ("stands".to_owned(), Some(plan.role())),
+            Err(why) => (why.clone(), None),
+        };
+        if (&answer, role) != (&recipe.answer, recipe.role) {
+            return Err(format!(
+                "{}: {} on {:?}: {answer} as {role:?}, was {} as {:?}",
+                day.at, recipe.row, recipe.tile, recipe.answer, recipe.role
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// Runs the phases of one day and gives back the first thing that differs.
 fn a_dawn(city: &City, day: &Day, lines: &str) -> Result<(), String> {
     let asked = Rc::new(Asked::read(city, day, lines));
@@ -64,12 +99,12 @@ fn a_dawn(city: &City, day: &Day, lines: &str) -> Result<(), String> {
         &target[..]
     };
     let calm = CalmAreas::of(now, &day.run.settled_this_act(), day.day, sent_to);
-    let standing = day.standing();
+    let (wall, seals) = day
+        .standing()
+        .into_iter()
+        .partition(EventPlan::is_in_the_wall);
+    let standing = Standing::of(seals, wall);
     let sites = mast_sites_of(&city.rows, now);
-    let beside = city
-        .rows
-        .by_id(guarded_row_on(day.day))
-        .map(|row| city.rows.heated(&row, heat));
     let answered = Answered(Rc::clone(&asked));
     let builds: Rc<dyn BuildsPlans> = Rc::new(answered.clone());
     let given = Given {
@@ -87,7 +122,6 @@ fn a_dawn(city: &City, day: &Day, lines: &str) -> Result<(), String> {
         fires: Some(&day.fires),
         standing: &standing,
         mast_sites: &sites,
-        roadblock_row: beside.as_ref(),
         sack_piles: &[],
         is_traced: true,
         makes_rules: &answered,
@@ -151,7 +185,8 @@ fn a_dawn(city: &City, day: &Day, lines: &str) -> Result<(), String> {
             return Err(format!("{}: the recorder has another plan {line}", day.at));
         }
     }
-    asked.holds_the_draw(day, made.events().placements())
+    asked.holds_the_draw(day, made.events().placements())?;
+    the_recipes(city, day, &asked, &given)
 }
 
 fn holders(made: &Made) -> Vec<Holder> {
@@ -234,7 +269,6 @@ fn the_fixed_parts_stand_first_and_the_same_day_is_planned_the_same_twice() {
 #[test]
 fn every_set_of_the_days_rules_leaves_the_park_kept_clean_alone() {
     let mut day = crate::hand::Day::new(13);
-    day.roadblock = Some("roadblock");
     day.used = vec![
         crate::hand::PARK,
         crate::hand::OTHER_PARK,
@@ -259,7 +293,6 @@ fn a_planned_dawn_holds_what_each_phase_had_to_do_that_day() {
     let planned = |day: &Day| day.lend(crate::plan_the_dawn);
 
     let mut late = Day::new(13);
-    late.roadblock = Some("roadblock");
     late.is_traced = true;
     late.used = vec![PARK];
     let at = |x| base::Cell::new(x, 16);
@@ -404,7 +437,6 @@ fn a_mast_gives_way_to_a_scar() {
 #[test]
 fn no_roadblock_takes_a_section_the_wall_holds() {
     let mut day = crate::hand::Day::new(13);
-    day.roadblock = Some("roadblock");
     let street = crate::hand::segment((1, 1), true);
     day.walk = crate::hand::walk_along(&day.map, &day.today, &[street], base::Vec2::ZERO);
     let ground = street.tile_rect();

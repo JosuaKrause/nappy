@@ -56,7 +56,6 @@ fn middle_of(day: &Day, ground: CellRect) -> Cell {
 /// roadblock all of it.
 fn roadblock_day(map: facts::CityMap, grounds: &[(Segment, i32)]) -> Day {
     let mut day = Day::on(13, map);
-    day.roadblock = Some("roadblock");
     day.walk = walk_along(
         &day.map,
         &day.today,
@@ -119,7 +118,7 @@ fn one_stands_in_the_middle_of_the_road_of_each_section_that_brings_one_close() 
 #[test]
 fn a_day_without_the_roadblocks_row_has_none() {
     let mut day = roadblock_day(city(|_, _| {}), &two_sections());
-    day.roadblock = None;
+    day.spec = rows::DaySpec::for_day(12, base::tuning::day_length(12));
     let made = day.after(&PHASE);
     assert!(made.events().placements().is_empty() && made.notes().is_empty());
 }
@@ -156,7 +155,6 @@ fn none_stands_on_the_main_road() {
     let along_it = |main_road| {
         let map = city(|draft, _| draft.lay_main_road(main_road));
         let mut day = Day::on(13, map);
-        day.roadblock = Some("roadblock");
         day.walk = walk_along(&day.map, &day.today, &[upright[0].0], Vec2::ZERO);
         let ground = upright[0].0.tile_rect();
         let tiles = CellRect::at(ground.position, Cell::new(ground.size.x, 3));
@@ -288,11 +286,14 @@ fn a_door_or_a_wall_of_the_row_counts_as_no_roadblock_on_the_route() {
     assert!(counted(&day) > with_one);
 }
 
-/// The roadblock is asked for the ground of the role it takes that day, and its room for that role.
+/// The roadblock is asked for the ground of the role it takes that day, and its room for that role: a wall's, once
+/// the run's heat has its guard hunt.
 #[test]
 fn a_roadblock_stands_on_the_ground_of_its_own_role() {
     let mut day = roadblock_day(city(|_, _| {}), &two_sections());
+    day.heat = 8;
     let role = rows::event_rules::role_for(&day.row("roadblock"), 13);
+    assert_eq!(role, base::BlockerRole::Wall);
     let offers = day.makes.fakes.street.offers.clone();
     day.makes.role_ground = vec![(role, offers)];
     assert_eq!(stood(&day).len(), 2);

@@ -2,7 +2,7 @@
 //! buildings, with her home notched into the first block and three parks, one with a playground. The other parts are fakes that
 //! answer from what a test sets and keep what they were asked.
 
-use crate::{Given, Made};
+use crate::{Given, Made, Standing};
 use base::{
     BlockPurpose, Cell, CellRect, CitySizes, Random, Rect, RunTrace, StreetLattice, TileType, Vec2,
 };
@@ -660,7 +660,6 @@ pub(crate) struct Day {
     pub doors: Vec<Vec2>,
     pub standing: Vec<EventPlan>,
     pub sites: Vec<facts::MastSite>,
-    pub roadblock: Option<&'static str>,
     pub sacks: Vec<Cell>,
     /// The tiles the resistance's task of the day is on.
     pub sent_to: Vec<Cell>,
@@ -706,7 +705,6 @@ impl Day {
             doors: Vec::new(),
             standing: Vec::new(),
             sites: Vec::new(),
-            roadblock: None,
             sacks: Vec::new(),
             sent_to: Vec::new(),
             seed: 4242,
@@ -732,7 +730,12 @@ impl Day {
     pub fn lend<R>(&self, asked: impl FnOnce(&Given<'_>) -> R) -> R {
         let number = self.spec.day_number();
         let calm = CalmAreas::of(self.now(), &self.used, number, &self.sent_to);
-        let beside = self.roadblock.map(|id| self.row(id));
+        let (wall, seals) = self
+            .standing
+            .iter()
+            .cloned()
+            .partition(EventPlan::is_in_the_wall);
+        let standing = Standing::of(seals, wall);
         let builds: Rc<dyn BuildsPlans> = self.builder.clone();
         let fires = FireStreets::default();
         asked(&Given {
@@ -748,9 +751,8 @@ impl Day {
             heat: self.heat,
             doors: &self.doors,
             fires: Some(&fires),
-            standing: &self.standing,
+            standing: &standing,
             mast_sites: &self.sites,
-            roadblock_row: beside.as_ref(),
             sack_piles: &self.sacks,
             is_traced: self.is_traced,
             makes_rules: &self.makes,

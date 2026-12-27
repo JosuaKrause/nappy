@@ -24,7 +24,7 @@ const MOST: usize = 25;
 /// help one more, or until the most stand. Each is drawn among the sections beside the routes that have room for one,
 /// likelier the farther it is from those standing.
 pub(crate) fn stand_the_roadblocks(given: &Given<'_>, made: &mut Made) {
-    let Some(row) = given.roadblock_row else {
+    let Some(row) = given.roadblock_row() else {
         return;
     };
     let corridor = given
@@ -308,7 +308,7 @@ fn route_tiles(given: &Given<'_>, corridor: &Corridor, paths: &dyn DayPaths) -> 
 /// **How many tiles of the routes have no roadblock close by as the dawn leaves the day**, a line of the run log and nothing
 /// more. What the units draw as she walks is not in it.
 pub(crate) fn count_the_route_without_one(given: &Given<'_>, made: &mut Made) {
-    let (Some(row), Some(corridor)) = (given.roadblock_row, given.corridor()) else {
+    let (Some(row), Some(corridor)) = (given.roadblock_row(), given.corridor()) else {
         return;
     };
     if !given.is_traced {
