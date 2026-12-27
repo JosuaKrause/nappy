@@ -33,6 +33,7 @@ her.workspace = true
 houses.workspace = true
 painter.workspace = true
 park-people.workspace = true
+picture-tables.workspace = true
 routes.workspace = true
 shadows.workspace = true
 shell.workspace = true

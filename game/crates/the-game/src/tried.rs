@@ -23,9 +23,34 @@ pub(crate) fn sheets() -> BTreeMap<String, Vec<String>> {
         paths.filter_map(name).collect()
     };
     let groups = groups.expect("groups").iter();
-    groups
-        .map(|(name, group)| (name.clone(), names(group)))
-        .collect()
+    let listed = groups.map(|(name, group)| (name.clone(), names(group)));
+    let mut sheets: BTreeMap<String, Vec<String>> = listed.collect();
+    cut(&mut sheets);
+    sheets
+}
+
+/// The pages the new game's bake cuts out of the list's (`tools/bake-without-godot/src/cuts.rs`).
+fn cut(sheets: &mut BTreeMap<String, Vec<String>>) {
+    let file = Json::parse(&read("../../tools/bake-without-godot/cuts.json"));
+    let file = file.expect("the bake's own cuts");
+    let pages = file.get("pages").and_then(Json::as_record);
+    for (page, beginnings) in pages.expect("pages").iter() {
+        let beginnings = beginnings.as_list().expect("a list").iter();
+        let beginnings: Vec<&str> = beginnings
+            .filter_map(|one| one.as_str()?.strip_prefix("art/"))
+            .collect();
+        let mut taken = Vec::new();
+        for names in sheets.values_mut() {
+            names.retain(|name| {
+                let is_taken = beginnings.iter().any(|one| name.starts_with(one));
+                if is_taken {
+                    taken.push(name.clone());
+                }
+                !is_taken
+            });
+        }
+        sheets.insert(page.clone(), taken);
+    }
 }
 
 /// The page's table over the pictures the bake last measured, each on the sheet the bake lays it on; what the bake puts

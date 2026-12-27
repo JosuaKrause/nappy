@@ -19,6 +19,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 
 use crate::composed::{self, Composed};
+use crate::cuts;
 use crate::membership::{self, Group};
 use crate::outlines;
 use crate::pack::{self, Layout, MAX_ATLAS_SIDE, Rect, Size};
@@ -55,7 +56,7 @@ struct Page {
     data: Vec<u8>,
 }
 
-/// Bakes every page of `root`'s membership file into `into`.
+/// Bakes every page of `root`'s membership file into `into`, with the cuts of `cuts.rs` made.
 ///
 /// Every page and table is written beside its name first and takes it when all are made, so that a
 /// bake that fails while it makes them leaves the folder's last one as it was. One that fails while
@@ -67,7 +68,7 @@ pub fn bake(root: &Path, into: &Path, svg_mode: bool) -> Result<Done, String> {
     let list = root.join("assets/atlases/membership.json");
     let text = fs::read_to_string(&list)
         .map_err(|e| format!("no membership file at {}: {e}", list.display()))?;
-    let groups = membership::read(&text, svg_mode)?;
+    let groups = cuts::apply(root, membership::read(&text, svg_mode)?)?;
     fs::create_dir_all(into).map_err(|e| format!("cannot create {}: {e}", into.display()))?;
     let earlier = earlier_pages(into);
     let files: Vec<String> = groups

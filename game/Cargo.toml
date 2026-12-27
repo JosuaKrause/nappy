@@ -29,6 +29,7 @@ her = { path = "crates/her" }
 houses = { path = "crates/houses" }
 painter = { path = "crates/painter" }
 park-people = { path = "crates/park-people" }
+picture-tables = { path = "crates/picture-tables" }
 routes = { path = "crates/routes" }
 shadows = { path = "crates/shadows" }
 shell = { path = "crates/shell" }
