@@ -149,7 +149,9 @@ What a question hangs on and does not name (the city of now, the plans a place i
 | `mover` | 2, 7, 8 | written |
 | `in_sight` | none | 0 |
 
-Rules asked in one question (`allows_every()`, `still_stands()`) read a part where one of them does. **`in_sight` is 0
+**Where a `mover` is read and the caller names none, both write `Mover.on_foot()`, which is what the old `Ask` then
+holds** (`ask_of_ground()` puts it there), though `StartAsk` can hold none. Rules asked in one question (`allows_every()`,
+`still_stands()`) read a part where one of them does. **`in_sight` is 0
 in every question**, also at `comes_to_her`, `start_out_of_sight` and `across_the_street`: no `Ask` of the old game has
 it.
 
