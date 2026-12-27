@@ -273,3 +273,6 @@ impl Officer {
         Some(left)
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -196,3 +196,6 @@ fn edge_tiles(world: &dyn WorldMap, rect: CellRect, stretch: &Stretch) -> Vec<Ce
     }
     found
 }
+
+#[cfg(test)]
+mod tests;

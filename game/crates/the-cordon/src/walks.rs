@@ -237,3 +237,6 @@ impl Read<'_> {
         crossed
     }
 }
+
+#[cfg(test)]
+mod tests;

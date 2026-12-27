@@ -312,6 +312,11 @@ impl Persons {
         self.speed[id.seat as usize] = speed;
     }
 
+    /// One gone from the world.
+    pub fn remove(&mut self, id: EventId) {
+        self.now[id.seat as usize] = None;
+    }
+
     pub fn walk(&mut self, delta: f64) {
         for (now, &speed) in self.now.iter_mut().zip(&self.speed) {
             let Some(one) = now else { continue };
