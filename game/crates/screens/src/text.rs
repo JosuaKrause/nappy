@@ -59,10 +59,24 @@ impl Style {
         }
     }
 
-    /// The same under an outline of black, this solid and as wide as the engine draws one of this size.
-    pub(crate) fn outlined(self, size: f64, alpha: f64) -> Self {
+    /// The same under an outline of black, as wide as the engine draws one of this size and `solid` as it is seen. The
+    /// engine's outline is not thinned by the letters' own alpha, and the painter lays an outline at its alpha times
+    /// the line's ([`Shape::Text`]), so what is kept here is `solid` over the letters' own: above 1 where the letters
+    /// are thinner than their outline.
+    pub(crate) fn outlined(self, size: f64, solid: f64) -> Self {
+        let alpha = solid / f64::from(self.color.a);
         Self {
             outline: Some((size / OUTLINE_SIZE, Color::BLACK.faded_to(alpha))),
+            ..self
+        }
+    }
+
+    /// The whole line this far into view, letters and outline alike. After [`Style::outlined`], which reads the
+    /// letters' own alpha.
+    pub(crate) fn faded(self, share: f64) -> Self {
+        let alpha = f64::from(self.color.a) * share;
+        Self {
+            color: self.color.faded_to(alpha),
             ..self
         }
     }

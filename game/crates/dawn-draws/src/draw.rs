@@ -439,6 +439,14 @@ impl DawnsDraw for UnitDraw {
         self.units.unit(unit).is_drawn() || self.is_worked_out(unit.0)
     }
 
+    fn rows_worked_out(&self, unit: UnitId) -> Vec<&EventPlan> {
+        let kept = self.kept.get(&unit.0);
+        let draw = kept.and_then(|kept| kept.job.finished());
+        draw.map_or_else(Vec::new, |draw| {
+            draw.placed.iter().map(Rc::as_ref).collect()
+        })
+    }
+
     fn read_one_again(&mut self, street: DrawnStreet<'_>) -> bool {
         if self.kept.is_empty() {
             return false;

@@ -26,6 +26,8 @@ const TEACH_RUN_SECONDS: f64 = 5.0;
 const ANNOUNCEMENT_SECONDS: f64 = 7.0;
 /// Below so many seconds left the clock turns red.
 const URGENT_UNDER: f64 = 60.0;
+/// How solid the dark line round each of the HUD's lines is.
+const OUTLINE_SOLID: f64 = 0.9;
 
 const CREAM: Color = Color::new(0.94, 0.9, 0.83);
 const URGENT: Color = Color::hex(0xe5765f);
@@ -323,8 +325,9 @@ impl Hud {
         let teaching = self.lines.teaching_line();
         if !teaching.is_empty() {
             let alpha = self.lines.teaching_alpha();
-            let style = Style::plain(TEACH_SIZE, CREAM.faded_to(alpha))
-                .outlined(TEACH_OUTLINE, 0.9 * alpha);
+            let style = Style::plain(TEACH_SIZE, CREAM)
+                .outlined(TEACH_OUTLINE, OUTLINE_SOLID)
+                .faded(alpha);
             let broken = break_at_sentences(paper, teaching, TEACH_SIZE, TEACH_WIDTH);
             let lines = broken.split('\n').count() as f64;
             let top = minf(
@@ -343,13 +346,14 @@ impl Hud {
         let words = self.lines.words_line();
         if !words.is_empty() {
             let alpha = self.lines.words_alpha();
-            let style = Style::plain(THOUGHT_SIZE, CREAM.faded_to(alpha))
-                .outlined(THOUGHT_OUTLINE, 0.9 * alpha);
+            let style = Style::plain(THOUGHT_SIZE, CREAM)
+                .outlined(THOUGHT_OUTLINE, OUTLINE_SOLID)
+                .faded(alpha);
             let middle = screen::DESIGN_SIZE.x() / 2.0;
             help(list, paper, &words, middle, THOUGHT_TOP, style);
         }
         let white = |alpha| Color::WHITE.faded_to(alpha);
-        let header = Style::plain(13.0, white(0.85)).outlined(5.0, 0.9);
+        let header = Style::plain(13.0, white(0.85)).outlined(5.0, OUTLINE_SOLID);
         let said = self.header(now.run);
         if !said.is_empty() {
             line(list, &said, 18.0, 14.0, header);
@@ -362,7 +366,7 @@ impl Hud {
         let urgent = now.time_left < URGENT_UNDER && now.time_total > 0.0;
         // The last minute tints the whole label, its white letters to red.
         let color = if urgent { URGENT } else { Color::WHITE };
-        let style = Style::plain(22.0, color.faded_to(0.9)).outlined(5.0, 0.9);
+        let style = Style::plain(22.0, color.faded_to(0.9)).outlined(5.0, OUTLINE_SOLID);
         centered(
             list,
             paper,
@@ -380,13 +384,14 @@ impl Hud {
             meter.draw(Vec2::new(left, top), METER_WIDTH, paper, list);
             top += METER_HEIGHT + METER_GAP;
         }
-        let task = Style::plain(12.0, Color::with_alpha(0.85, 0.86, 0.78, 0.85)).outlined(5.0, 0.9);
+        let task = Style::plain(12.0, Color::with_alpha(0.85, 0.86, 0.78, 0.85))
+            .outlined(5.0, OUTLINE_SOLID);
         let said = self.task_line(now.run);
         if !said.is_empty() {
             line(list, &said, left, top, task);
         }
         top += crate::text::line_height(12.0) + METER_GAP;
-        let state = Style::plain(12.0, white(0.8)).outlined(5.0, 0.9);
+        let state = Style::plain(12.0, white(0.8)).outlined(5.0, OUTLINE_SOLID);
         let said = self.state_line(now.baby);
         if !said.is_empty() {
             line(list, &said, left, top, state);
