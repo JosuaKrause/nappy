@@ -594,6 +594,8 @@ fn a_man_let_out_is_told_with_the_crowd_lent_where_the_word_is_said_in_it() {
         }
         let now = street.manager.living().now(man).expect("it lives");
         assert_eq!(now.is.after_a_passer_by, in_the_crowd);
+        // He walks back to where his vehicle stands, not to where he does.
+        assert_eq!(now.ways, [Vec2::new(200.0, 48.0)]);
     }
 }
 
