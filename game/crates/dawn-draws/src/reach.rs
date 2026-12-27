@@ -1,9 +1,7 @@
-//! Where she can get to from home today: the ground the day's plans shut and the flood from home over it.
+//! Where she can get to from home today: the ground the day's plans shut ([`crate::paths`]) and the flood from home
+//! over it.
 //!
-//! Replaces `src/events/model/day_reach.gd`.
-//!
-//! **What is shut**: today's closures, the ground of every plan that blocks the way and the soft seals' bands. A
-//! region door's bodies shut nothing, since she walks through a door.
+//! Replaces `src/events/model/day_reach.gd`, but for its two static functions.
 //!
 //! **What a unit's draw costs a question is kept small**, since the questions are asked in the step she reads a mark.
 //! Ground only ever gets shut, so what the flood reached before a draw bounds what it reaches after: a tile the old
@@ -12,14 +10,11 @@
 //! way a question is answered. A reach the day's task will ask is flooded ahead.
 
 use base::{Cell, OrderedSet, Vec2};
-use facts::map::mover::Mover;
-use facts::plan::placing::blocked_by;
 use facts::{CityNow, EventPlan, ReachabilityFlood, ReachabilityGrid, Reached, WorldMap as _};
-use ports::DayReach;
+use ports::{DayPaths as _, DayReach};
 use std::cell::RefCell;
 
-/// The four steps a walk takes from a tile.
-const STEPS: [Cell; 4] = [Cell::LEFT, Cell::RIGHT, Cell::UP, Cell::DOWN];
+use crate::paths::{Paths, STEPS, blockers, paths_over};
 
 /// How many circles' paths are kept before the memory is emptied.
 const KEPT_CIRCLES: usize = 4;
@@ -56,7 +51,7 @@ struct Circle {
 pub(crate) struct Reach {
     grid: ReachabilityGrid,
     home: Cell,
-    shut: OrderedSet<Cell>,
+    ground: Paths,
     /// The shut tiles in the order they were shut.
     shut_list: Vec<Cell>,
     times_shut_more: u32,
@@ -69,30 +64,15 @@ pub(crate) struct Reach {
     circles: Vec<Circle>,
 }
 
-/// The ground `plans` shut on the city as it stands: today's closures, the ground of every plan that blocks the way and
-/// the soft seals' bands, in that order.
-fn shut_by(city: CityNow<'_>, plans: &[&EventPlan]) -> OrderedSet<Cell> {
-    let blockers: Vec<EventPlan> = plans
-        .iter()
-        .filter(|plan| plan.obstructs())
-        .map(|plan| (*plan).clone())
-        .collect();
-    let mut shut = blocked_by(city, &blockers);
-    for tile in city.tiles_shut_to(Mover::SOFT_SEALS).iter() {
-        shut.insert(*tile);
-    }
-    shut
-}
-
 impl Reach {
     /// The reach of `plans` on the city as it stands: its closures and its soft seals.
     pub(crate) fn of(city: CityNow<'_>, plans: &[&EventPlan]) -> Self {
-        let shut = shut_by(city, plans);
+        let ground = Paths::of(city, plans);
         let reach = Self {
             grid: ReachabilityGrid::build(city, None),
             home: city.map.home_tile(),
-            shut_list: shut.iter().copied().collect(),
-            shut,
+            shut_list: ground.shut().iter().copied().collect(),
+            ground,
             times_shut_more: 0,
             flooded: RefCell::new(Flooded::default()),
             keeps_flooded: false,
@@ -106,7 +86,7 @@ impl Reach {
     }
 
     fn flood(&self, flooded: &mut Flooded) {
-        flooded.reached = self.grid.flood(&[self.home], &self.shut);
+        flooded.reached = self.grid.flood(&[self.home], self.ground.shut());
         flooded.is_stale = false;
     }
 
@@ -119,8 +99,7 @@ impl Reach {
     /// the flood can say within the searches' allowance.
     fn answer_without_the_flood(&self, tile: Cell, flooded: &mut Flooded) -> Option<bool> {
         let home = self.home;
-        if self.shut.has(&tile) || self.shut.has(&home) || !self.is_reached(tile, &flooded.reached)
-        {
+        if self.is_shut(tile) || self.is_shut(home) || !self.is_reached(tile, &flooded.reached) {
             return Some(false);
         }
         self.search_from_home(tile, &mut flooded.search_left)
@@ -152,7 +131,7 @@ impl Reach {
             for step in STEPS {
                 let next = at + step;
                 if seen.has(&next)
-                    || self.shut.has(&next)
+                    || self.is_shut(next)
                     || self.grid.node_at(next) == ReachabilityGrid::NONE
                 {
                     continue;
@@ -175,7 +154,7 @@ impl Reach {
         let home = self.home;
         // A tile no walk reaches is answered by the flood, not by a search that walks all the open ground before it
         // knows. A shut home is the one case the flood does not answer for.
-        if !self.shut.has(&home) && !self.reaches(tile) {
+        if !self.is_shut(home) && !self.reaches(tile) {
             return Vec::new();
         }
         let mut came_from = base::OrderedMap::new();
@@ -199,7 +178,7 @@ impl Reach {
                 if came_from
                     .get(&next)
                     .is_some_and(|(_, known)| *known <= steps)
-                    || self.shut.has(&next)
+                    || self.is_shut(next)
                     || self.grid.node_at(next) == ReachabilityGrid::NONE
                 {
                     continue;
@@ -236,7 +215,7 @@ impl Reach {
             if spent() {
                 return;
             }
-            flooded.under_way = Some(self.grid.begin_flood(&[self.home], &self.shut));
+            flooded.under_way = Some(self.grid.begin_flood(&[self.home], self.ground.shut()));
         }
         let flood = flooded.under_way.as_mut().expect("begun above");
         while !flood.is_done() && !spent() {
@@ -256,49 +235,6 @@ impl Reach {
 
 fn steps_between(one: Cell, other: Cell) -> i32 {
     (one.x - other.x).abs() + (one.y - other.y).abs()
-}
-
-/// The ground her paths reach from `from` without leaving the circle, walked tile by tile over walkable ground that is
-/// not shut, going on only from a tile inside the circle: each tile with its distance from `center`, in the order
-/// reached.
-fn paths_over(
-    city: CityNow<'_>,
-    shut: &OrderedSet<Cell>,
-    from: &[Cell],
-    center: Vec2,
-    radius: f64,
-) -> Vec<(Cell, f64)> {
-    let mut seen = OrderedSet::new();
-    let mut found = Vec::new();
-    for tile in from {
-        // A seed is walked from even where the ground is shut: she may stand inside a body's disc.
-        if seen.has(tile) || !city.is_walkable(*tile) {
-            continue;
-        }
-        let distance = city.tile_to_world(*tile).distance_to(center);
-        if distance >= radius {
-            continue;
-        }
-        seen.insert(*tile);
-        found.push((*tile, distance));
-    }
-    let mut head = 0;
-    while let Some((tile, _)) = found.get(head).copied() {
-        head += 1;
-        for step in STEPS {
-            let next = tile + step;
-            if seen.has(&next) || !city.is_walkable(next) || shut.has(&next) {
-                continue;
-            }
-            let distance = city.tile_to_world(next).distance_to(center);
-            if distance >= radius {
-                continue;
-            }
-            seen.insert(next);
-            found.push((next, distance));
-        }
-    }
-    found
 }
 
 impl DayReach for Reach {
@@ -321,7 +257,7 @@ impl DayReach for Reach {
     }
 
     fn is_shut(&self, tile: Cell) -> bool {
-        self.shut.has(&tile)
+        self.ground.is_shut(tile)
     }
 
     fn shut(&self) -> &[Cell] {
@@ -338,22 +274,14 @@ impl DayReach for Reach {
     }
 
     fn shut_more(&mut self, city: CityNow<'_>, placed: &[&EventPlan]) {
-        let blockers: Vec<EventPlan> = placed
-            .iter()
-            .filter(|plan| plan.obstructs())
-            .map(|plan| (*plan).clone())
-            .collect();
+        let blockers = blockers(placed);
         if blockers.is_empty() {
             return;
         }
         let flooded = self.flooded.get_mut();
         flooded.under_way = None;
         self.times_shut_more += 1;
-        for tile in blocked_by(city, &blockers).iter() {
-            if self.shut.insert(*tile) {
-                self.shut_list.push(*tile);
-            }
-        }
+        self.shut_list.extend(self.ground.close(city, &blockers));
         if !flooded.is_stale {
             flooded.is_stale = true;
             flooded.search_left = flooded.reached.size();
@@ -413,7 +341,7 @@ impl DayReach for Reach {
         if self.circles.len() >= KEPT_CIRCLES {
             self.circles.clear();
         }
-        let found = paths_over(city, &self.shut, from, center, radius);
+        let found = paths_over(city, self.ground.shut(), from, center, radius);
         self.circles.push(Circle {
             from: from.to_vec(),
             center,
@@ -463,10 +391,7 @@ impl DayReach for Reach {
             let left = steps_between(tile, at);
             for step in STEPS {
                 let next = at + step;
-                if seen.has(&next)
-                    || !city.is_walkable(next)
-                    || self.shut.has(&next)
-                    || outside(next)
+                if seen.has(&next) || !city.is_walkable(next) || self.is_shut(next) || outside(next)
                 {
                     continue;
                 }
@@ -486,11 +411,9 @@ impl DayReach for Reach {
     }
 
     fn would_reach(&self, city: CityNow<'_>, tile: Cell, more: &[&EventPlan]) -> bool {
-        let mut shut = self.shut.clone();
-        for shut_by_them in shut_by(city, more).iter() {
-            shut.insert(*shut_by_them);
-        }
-        let reached = self.grid.flood(&[self.home], &shut);
+        let mut ground = self.ground.clone();
+        ground.close(city, &blockers(more));
+        let reached = self.grid.flood(&[self.home], ground.shut());
         self.grid.reaches(tile, &reached)
     }
 }

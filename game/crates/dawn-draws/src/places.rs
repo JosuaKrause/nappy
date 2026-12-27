@@ -249,26 +249,42 @@ impl Book {
         Some(&self.streets[line as usize])
     }
 
+    /// A section of a street and its two sidewalks, which go where it goes.
+    fn with_its_sidewalks(&self, section: LocationId) -> Vec<LocationId> {
+        let beside = self.street_of(section).into_iter().flat_map(|street| {
+            let sidewalks = street.sidewalks.iter().copied();
+            sidewalks.filter(|one| self.place(*one).shares_a_section_with(self.place(section)))
+        });
+        std::iter::once(section).chain(beside).collect()
+    }
+
     /// The section takes `plan`, its two sidewalks with it.
     fn take_section(&mut self, section: LocationId, plan: PlanId) {
-        let Some(street) = self.street_of(section) else {
-            return;
-        };
-        let sidewalks = street.sidewalks.clone();
-        self.take(section, plan);
-        for sidewalk in sidewalks {
-            if self
-                .place(sidewalk)
-                .shares_a_section_with(self.place(section))
-            {
-                self.take(sidewalk, plan);
-            }
+        for id in self.with_its_sidewalks(section) {
+            self.take(id, plan);
         }
     }
 
     fn take(&mut self, id: LocationId, plan: PlanId) {
         self.places[id.0 as usize].take(plan);
         self.held[id.0 as usize] = Some(plan);
+    }
+
+    /// Dawn gives `id` away, as `take_one` marks a place: a section goes with its sidewalks, and a sidewalk closes its
+    /// section.
+    fn give_away(&mut self, id: LocationId, mut take_one: impl FnMut(&mut Self, LocationId)) {
+        self.standing_writes += 1;
+        let kind = self.place(id).kind();
+        if kind == LocationKind::Section && self.street_of(id).is_some() {
+            for one in self.with_its_sidewalks(id) {
+                take_one(self, one);
+            }
+        } else {
+            take_one(self, id);
+            if kind == LocationKind::Sidewalk {
+                self.close_the_section_of(id);
+            }
+        }
     }
 
     /// The section of a sidewalk a phase has filled is drawn as the empty event: an event that spans the street would
@@ -368,16 +384,13 @@ impl PlaceBook for Book {
     }
 
     fn assign(&mut self, id: LocationId, plan: PlanId) {
-        self.standing_writes += 1;
-        let kind = self.place(id).kind();
-        if kind == LocationKind::Section && self.street_of(id).is_some() {
-            self.take_section(id, plan);
-        } else {
-            self.take(id, plan);
-            if kind == LocationKind::Sidewalk {
-                self.close_the_section_of(id);
-            }
-        }
+        self.give_away(id, |book, one| book.take(one, plan));
+    }
+
+    fn hold_for_the_wall(&mut self, id: LocationId) {
+        self.give_away(id, |book, one| {
+            book.places[one.0 as usize].take_for_the_wall();
+        });
     }
 
     fn take_for_her_walk(&mut self, id: LocationId, plan: PlanId) {

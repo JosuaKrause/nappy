@@ -374,12 +374,12 @@ resistance	DayReach	keep_no_way_ahead	calls	1	src/resistance/resistance_director
 resistance	DayReach	of	calls	1	src/resistance/resistance_director.gd:2973
 the-event-manager	DayReach	of	calls	1	src/events/simulation/event_manager.gd:335
 dawn-phases	DayReach	path_reaches_within	calls	1	src/events/model/way_confirmation.gd:93	ports::DayReach::path_reaches_within
-dawn-phases	DayReach	paths_over	calls	1	src/events/model/dawn_phases/ruled_roadblock_ground.gd:134
+dawn-phases	DayReach	paths_over	calls	1	src/events/model/dawn_phases/ruled_roadblock_ground.gd:134	ports::DayPaths::paths_over
 resistance	DayReach	paths_within	calls	1	src/resistance/resistance_director.gd:2098	ports::DayReach::paths_within
 dawn-phases	DayReach	reaches	calls	1	src/events/model/way_confirmation.gd:88	ports::DayReach::reaches
 resistance	DayReach	reaches	calls	1	src/resistance/resistance_director.gd:3048	ports::DayReach::reaches
 resistance	DayReach	shut	calls	3	src/resistance/happenings.gd:300	ports::DayReach::shut
-dawn-phases	DayReach	shut_by	calls	2	src/events/model/dawn_phases/dawn_roadblock_count.gd:26	maybe: base::ShutLanes::shut_by
+dawn-phases	DayReach	shut_by	calls	2	src/events/model/dawn_phases/dawn_roadblock_count.gd:26	ports::MakesTheDraw::paths
 the-event-manager	DayReach	shut_more	calls	1	src/events/simulation/events_ahead.gd:711	ports::DayReach::shut_more
 resistance	DayReach	times_shut_more	calls	2	src/resistance/happenings.gd:298	ports::DayReach::times_shut_more
 dawn-phases	DayReach	way_from_home	calls	1	src/events/model/way_confirmation.gd:110	ports::DayReach::way_from_home

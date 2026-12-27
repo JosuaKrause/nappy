@@ -10,12 +10,14 @@
 //! | `room`, `fills` | what a unit has left to speak for, and what its bag holds |
 //! | `job`, `draw` | one unit's draw, and the order the units draw in |
 //! | `ground` | the judge of a place for a row |
+//! | `paths` | the ground the day's plans shut, and her paths over the rest |
 //! | `reach` | the ground she can get to from home |
 
 mod draw;
 mod fills;
 mod ground;
 mod job;
+mod paths;
 mod places;
 mod reach;
 mod room;
@@ -26,8 +28,8 @@ mod tests;
 
 use facts::{CityNow, DayWalk, EventPlan};
 use ports::{
-    BuildsPlans, DawnsDraw, DayReach, DrawAsk, GroundForRows, JudgeAsk, LocationId, MakesBags,
-    MakesTheDraw, PlaceBook, PlaceJudge, RoomOnTheStreet,
+    BuildsPlans, DawnsDraw, DayPaths, DayReach, DrawAsk, GroundForRows, JudgeAsk, LocationId,
+    MakesBags, MakesTheDraw, PlaceBook, PlaceJudge, RoomOnTheStreet,
 };
 use rows::EventDef;
 use std::cell::RefCell;
@@ -120,5 +122,9 @@ impl MakesTheDraw for DawnDraws {
 
     fn reach(&self, city: CityNow<'_>, placed: &[&EventPlan]) -> Box<dyn DayReach> {
         Box::new(reach::Reach::of(city, placed))
+    }
+
+    fn paths(&self, city: CityNow<'_>, placed: &[&EventPlan]) -> Box<dyn DayPaths> {
+        Box::new(paths::Paths::of(city, placed))
     }
 }

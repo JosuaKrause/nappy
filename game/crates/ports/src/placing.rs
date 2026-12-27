@@ -74,7 +74,7 @@ pub trait PlaceBook {
     /// The sections of streets that lie so to the day's routes and that nobody holds, in the book's order.
     fn sections_in(&self, view: PlacementView) -> Vec<LocationId>;
     fn get(&self, id: LocationId) -> Option<&Location>;
-    /// The plan that holds the place now.
+    /// The plan that holds the place now, `None` for a place of nobody and for one a body of the region wall holds.
     fn held_by(&self, id: LocationId) -> Option<PlanId>;
     /// The place is drawn: `plan` stands there, or nothing does.
     ///
@@ -87,6 +87,10 @@ pub trait PlaceBook {
     /// Dawn gives the place to `plan`, and no draw happens there: a section takes its two sidewalks with it, and a sidewalk
     /// closes its section to a draw. A part of a wall or of a door is given the place that holds the tile it stands on.
     fn assign(&mut self, id: LocationId, plan: PlanId);
+    /// A body of the region wall holds the place, as [`PlaceBook::assign`] would have a plan of dawn hold it. The wall's
+    /// bodies stand beside the day's plans and have no number while the dawn runs, so [`PlaceBook::held_by`] names nobody
+    /// for it; [`Location::is_taken`] says that it is held and [`Location::is_the_walls`] by what.
+    fn hold_for_the_wall(&mut self, id: LocationId);
     /// Her walk takes it, so the next question finds it held. A place taken by her walk is given back when the thing is
     /// moved on, one of dawn's never.
     fn take_for_her_walk(&mut self, id: LocationId, plan: PlanId);
@@ -139,6 +143,7 @@ pub trait DawnsDraw {
     /// Draws every unit in the middle of dawn, for a day that is drawn whole before she sets off: in the city's order,
     /// each judged among `among` and all drawn so far. The day has no list yet, so the plans are the answer, in their
     /// order; the first will have the number `first`, the next the one after, and by those the places are recorded.
+    /// It is asked before any unit is drawn: one drawn already is passed over, and its rows are not among the others'.
     fn draw_them_all(
         &mut self,
         city: CityNow<'_>,
@@ -166,8 +171,32 @@ pub enum Readiness {
     Stale,
 }
 
+/// The ground the day's plans shut and her paths over the rest, with nothing flooded from home. Implemented by
+/// `dawn-draws`. Replaces the two static functions of `src/events/model/day_reach.gd`, `shut_by()` and `paths_over()`.
+///
+/// **Who asks for which.** Dawn's roadblock phase, and its count of the route tiles left without a roadblock, ask this
+/// one ([`crate::MakesTheDraw::paths`]): all they want is the shut ground and the paths within a circle, once for every
+/// roadblock tried. Whoever asks what can be walked to from home, for a way from home or for a way kept known asks
+/// [`DayReach`] ([`crate::MakesTheDraw::reach`]), which is this ground flooded from home over the whole city and many
+/// times the work to make.
+pub trait DayPaths {
+    fn is_shut(&self, tile: Cell) -> bool;
+    /// A value of its own with what the bodies of `more` shut as well; this one stays as it is.
+    fn with_more(&self, city: CityNow<'_>, more: &[&EventPlan]) -> Box<dyn DayPaths>;
+    /// The tiles her paths reach from `from` without leaving the circle round `center`, each with its distance from
+    /// there, in the order they are reached. Nothing is kept: each ask walks them.
+    fn paths_over(
+        &self,
+        city: CityNow<'_>,
+        from: &[Cell],
+        center: base::Vec2,
+        radius: f64,
+    ) -> Vec<(Cell, f64)>;
+}
+
 /// What can be walked to today with the plans' bodies in the way, kept up as more is laid. Implemented by `dawn-draws`.
-/// Replaces `src/events/model/day_reach.gd`.
+/// Replaces `src/events/model/day_reach.gd`, whose two static functions are [`DayPaths`]: who asks for which is said
+/// there.
 pub trait DayReach {
     fn reaches(&self, tile: Cell) -> bool;
     fn is_shut(&self, tile: Cell) -> bool;
@@ -309,13 +338,19 @@ impl PlaceBook for FakePlaces {
             .collect()
     }
     fn open(&self) -> Vec<LocationId> {
-        let is_open = |id: &LocationId| self.held_by(*id).is_none() && !self.drawn.contains(id);
+        let is_walls = |id: &LocationId| self.places[id.0 as usize].0.is_the_walls();
+        let is_open = |id: &LocationId| {
+            self.held_by(*id).is_none() && !is_walls(id) && !self.drawn.contains(id)
+        };
         self.all().into_iter().filter(is_open).collect()
     }
     fn sections_in(&self, view: PlacementView) -> Vec<LocationId> {
         let is_one = |id: &LocationId| {
             let (place, held) = &self.places[id.0 as usize];
-            held.is_none() && place.kind() == LocationKind::Section && place.view() == view
+            held.is_none()
+                && !place.is_the_walls()
+                && place.kind() == LocationKind::Section
+                && place.view() == view
         };
         self.all().into_iter().filter(is_one).collect()
     }
@@ -332,6 +367,9 @@ impl PlaceBook for FakePlaces {
     fn assign(&mut self, id: LocationId, plan: PlanId) {
         self.writes += 1;
         self.places[id.0 as usize].1 = Some(plan);
+    }
+    fn hold_for_the_wall(&mut self, id: LocationId) {
+        self.places[id.0 as usize].0.take_for_the_wall();
     }
     fn take_for_her_walk(&mut self, id: LocationId, plan: PlanId) {
         self.assign(id, plan);
@@ -461,6 +499,48 @@ impl DawnsDraw for FakeDawn {
     }
 }
 
+/// As [`FakeReach`], with no home to flood from: what is named shut, and her paths straight to each tile asked from.
+#[derive(Clone, Debug, Default)]
+pub struct FakePaths {
+    pub shut: Vec<Cell>,
+}
+
+impl DayPaths for FakePaths {
+    fn is_shut(&self, tile: Cell) -> bool {
+        self.shut.contains(&tile)
+    }
+    fn with_more(&self, city: CityNow<'_>, more: &[&EventPlan]) -> Box<dyn DayPaths> {
+        let mut shut = self.shut.clone();
+        shut.extend(under(city, more));
+        Box::new(Self { shut })
+    }
+    fn paths_over(
+        &self,
+        city: CityNow<'_>,
+        from: &[Cell],
+        center: base::Vec2,
+        radius: f64,
+    ) -> Vec<(Cell, f64)> {
+        straight_from(city, from, center, radius, &self.shut)
+    }
+}
+
+/// Each of `from` within the circle that is not shut, with its distance from `center`.
+fn straight_from(
+    city: CityNow<'_>,
+    from: &[Cell],
+    center: base::Vec2,
+    radius: f64,
+    shut: &[Cell],
+) -> Vec<(Cell, f64)> {
+    let with_its_way = from
+        .iter()
+        .map(|tile| (*tile, city.tile_to_world(*tile).distance_to(center)));
+    with_its_way
+        .filter(|(tile, far)| *far <= radius && !shut.contains(tile))
+        .collect()
+}
+
 /// Everything not named shut, nor under a plan laid since, is reached, straight from home.
 #[derive(Clone, Debug, Default)]
 pub struct FakeReach {
@@ -509,12 +589,7 @@ impl DayReach for FakeReach {
         center: base::Vec2,
         radius: f64,
     ) -> Vec<(Cell, f64)> {
-        let with_its_way = from
-            .iter()
-            .map(|tile| (*tile, city.tile_to_world(*tile).distance_to(center)));
-        with_its_way
-            .filter(|(tile, far)| *far <= radius && !self.is_shut(*tile))
-            .collect()
+        straight_from(city, from, center, radius, &self.shut)
     }
     fn path_reaches_within(
         &mut self,

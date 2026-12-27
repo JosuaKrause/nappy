@@ -241,6 +241,8 @@ fn the_book_is_the_walks_and_the_reach_is_shut_by_what_is_placed() {
     let body = EventPlan::new(&row("market_stall"), city.tile_to_world(tile), &[]);
     assert!(!DawnDraws.reach(city, &[]).is_shut(tile));
     assert!(DawnDraws.reach(city, &[&body]).is_shut(tile));
+    assert!(!DawnDraws.paths(city, &[]).is_shut(tile));
+    assert!(DawnDraws.paths(city, &[&body]).is_shut(tile));
 }
 
 /// The draw of the street's unit on the day of `seed`, with one roadblock of dawn's standing: the seeds of the bags

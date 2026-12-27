@@ -383,3 +383,46 @@ fn only_the_plan_that_holds_a_place_gives_it_back_and_a_draw_is_no_write() {
     assert_eq!(book.held_by(LocationId(6)), None);
     assert!(book.get(LocationId(9)).is_none() && book.held_by(LocationId(9)).is_none());
 }
+
+/// Two parks a tile apart share a cell of the grid of four: the cell is a part of the one met first, row by row.
+#[test]
+fn a_cell_over_two_lots_is_a_part_of_the_lot_of_its_first_tile() {
+    let mut draft = drawn();
+    let block = lattice().block_rect(Cell::new(5, 4)).position;
+    let at = Cell::new((block.x + 3) / 4 * 4, (block.y + 3) / 4 * 4);
+    let first = CellRect::at(at, Cell::new(1, 4));
+    let second = CellRect::at(at + Cell::new(2, 0), Cell::new(1, 4));
+    draft.fill_rect(first, TileType::Park);
+    draft.fill_rect(second, TileType::Park);
+    let book = Book::lay_out(draft.so_far(), &corridor(&draft));
+    let cells = places_of(&book, LocationKind::Open);
+    let over_both = cells.iter().find(|cell| cell.tiles().position == at);
+    assert_eq!(over_both.expect("a cell there").part_of(), first);
+}
+
+/// A body of the region wall holds a place as dawn's gift does, but no plan of the day's list is it.
+#[test]
+fn a_wall_takes_a_place_as_dawn_does_and_no_plan_holds_it() {
+    let mut book = one_street();
+    book.hold_for_the_wall(LocationId(1));
+    for id in 0..9 {
+        let is_its = [1, 5, 6].contains(&id);
+        let place = book.place(LocationId(id));
+        assert_eq!(
+            (place.is_the_walls(), place.is_taken()),
+            (is_its, is_its),
+            "{id}"
+        );
+        assert_eq!(place.is_open(), !is_its, "{id}");
+        assert_eq!(book.held_by(LocationId(id)), None);
+    }
+    assert_eq!(book.standing_writes(), 1);
+    assert!(!book.open().contains(&LocationId(5)));
+    assert_eq!(book.sections_in(ON), [LocationId(0), LocationId(2)]);
+    // On a sidewalk it closes the section to a draw, and leaves the other side open.
+    let mut small = one_street();
+    small.hold_for_the_wall(LocationId(3));
+    assert!(small.place(LocationId(3)).is_the_walls());
+    assert!(small.place(LocationId(0)).is_drawn() && !small.place(LocationId(0)).is_taken());
+    assert!(small.place(LocationId(4)).is_open());
+}
