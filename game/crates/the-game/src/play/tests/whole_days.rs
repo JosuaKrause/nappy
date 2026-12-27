@@ -58,6 +58,19 @@ fn an_event_is_as_old_as_the_steps_it_was_there() {
     assert!((older - 10.0 * STEP).abs() < 1e-9, "{older} s in ten steps");
 }
 
+/// From the twelfth day on some heaps are large, and those stop her.
+#[test]
+fn a_large_heap_stops_her() {
+    let mut play = whole_day("day=12");
+    let laid = play.city().dressing.laid().iter();
+    let mut heaps = laid.filter(|(what, _)| *what == "illustrated/garbage/heap_large_up");
+    let heap = heaps.next().expect("one lies along a wall that runs up").1;
+    play.put_her(heap - Vec2::new(0.0, 60.0));
+    walk(&mut play, Vec2::DOWN, 35);
+    let past = place(&play).y() - heap.y();
+    assert!(past < 0.0, "she went {past} px past the middle of it");
+}
+
 /// She is stopped by what an event stands on, as by a wall.
 #[test]
 fn what_an_event_stands_on_stops_her() {
