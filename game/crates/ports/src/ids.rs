@@ -75,6 +75,14 @@ impl<T> Seats<T> {
         id
     }
 
+    /// Seats what `make` makes, as [`Seats::seat_made`] does, and leaves it out of the walk: a figure that is there for show
+    /// alone. Its number finds it like any other's.
+    pub fn seat_beside(&mut self, make: impl FnOnce(EventId) -> T) -> EventId {
+        let id = self.seat_made(make);
+        self.came.pop();
+        id
+    }
+
     /// Takes the thing out, `None` where the number is of one already gone.
     pub fn take(&mut self, id: EventId) -> Option<T> {
         let (filling, held) = self.seats.get_mut(id.seat as usize)?;

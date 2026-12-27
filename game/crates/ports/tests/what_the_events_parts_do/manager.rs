@@ -215,8 +215,8 @@ impl EventsAtHand for Hands {
         let its = self.of_plan.iter().find(|(p, _)| *p == plan);
         its.map(|(_, id)| *id)
     }
-    fn may_set_off(&self, plan: PlanId) -> bool {
-        EventsAtHand::of_plan(self, plan).is_none()
+    fn may_set_off(&self, plans: &dyn DaysPlans, plan: PlanId) -> bool {
+        !plans.today(plan).is_spent() && EventsAtHand::of_plan(self, plan).is_none()
     }
     fn set_off(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) -> Option<EventId> {
         self.stream(on, plan, true)

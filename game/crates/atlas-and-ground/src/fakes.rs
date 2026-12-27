@@ -142,6 +142,9 @@ impl Dressing for Floors {
     fn keeps_bare(&self, _tile: Cell) -> bool {
         unimplemented!("the ground asks only which ground a tile is")
     }
+    fn has_a_tag_place(&self, _tile: Cell) -> bool {
+        false
+    }
 }
 
 /// The streets as the game lays them.
