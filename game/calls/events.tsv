@@ -391,7 +391,7 @@ the-event-manager	DayUnits	undrawn_within	calls	7	src/events/simulation/events_a
 dawn-phases	LocationGround	offer	calls	1	src/events/model/scripted_phase.gd:52	ports::PlaceJudge::offer
 the-event-manager	LocationGround	offer_on	calls	3	src/events/simulation/walk_siting.gd:256	ports::PlaceJudge::offer_on
 the-event-manager	LocationGround	prepare	calls	1	src/events/simulation/walk_siting.gd:142	ports::PlaceJudge::prepare
-the-event-manager	LocationGround	read_ahead	calls	1	src/events/simulation/walk_siting.gd:150	ports::PlaceJudge::read_ahead
+the-event-manager	LocationGround	read_ahead	calls	1	src/events/simulation/walk_siting.gd:150	away: one place judged as the day begins has the judge read what it keeps
 dawn-phases	MarbleDraw	new	makes	1	src/events/model/dawn_phases/dawn_draw.gd:57
 the-event-manager	PlacementUnit	distance_from	calls	2	src/events/simulation/events_ahead.gd:646	ports::DawnsDraw::distance_from
 the-event-manager	PlacementUnit	is_drawn	calls	2	src/events/simulation/events_ahead.gd:582	maybe: facts::Location::is_drawn

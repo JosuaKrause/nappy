@@ -49,9 +49,14 @@ fn next_ones(queue: &mut Queue, count: usize, rows: &EventCatalogue) -> Vec<Stri
 #[test]
 fn the_first_day_with_a_lesson_for_one_sends_two_dog_walkers_first() {
     let rows = catalogue();
-    let mut queue = begun(1, &owed(&[DAY_ONE_DOG_WALKER; 4], &rows), &rows);
-    assert!(queue.begins_with_a_marble());
-    assert_eq!(next_ones(&mut queue, 2, &rows), [DAY_ONE_DOG_WALKER; 2]);
+    let plans = owed(&["dog_walker"; 4], &rows);
+    // Whatever the day's own bag would have put there: over many seeds no luck does it.
+    for seed in 0..12 {
+        let mut queue = Queue::default();
+        queue.start_day(of_the_day(1, &plans), Random::new(seed), &rows);
+        assert!(queue.begins_with_a_marble());
+        assert_eq!(next_ones(&mut queue, 2, &rows), ["dog_walker"; 2]);
+    }
 }
 
 #[test]

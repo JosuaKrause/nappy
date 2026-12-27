@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::sent_to_her::testing::{
-    Street, Watched, at, lesson_street, lesson_walk_with, open_ground,
+    StraightOn, Street, Watched, at, crossroads, lesson_street, lesson_walk_with, open_ground,
 };
 use base::{Cell, CellRect, tuning};
 use facts::{CityDraft, WorldMap as _};
@@ -478,4 +478,40 @@ fn what_comes_down_her_line_unannounced_comes_with_its_warning_spent() {
         spent += spawned.aged;
     }
     assert!(spent > 0.0, "none of them warns");
+}
+
+/// One that comes down the crossing street turns the corner to where she was as its badge went up, though she has walked
+/// into the junction since.
+#[test]
+fn it_turns_the_corner_it_was_warned_of_though_she_is_in_the_junction_by_then() {
+    let mut street = crossroads(false);
+    let row = street.row("military_convoy").as_sent_ahead();
+    let section = street.ground.map.lattice().up().clone();
+    let lane = facts::CrowdLanes::road_lane(&section, 1.0);
+    let lane = Vec2::new(facts::CrowdLanes::lane_center(&section, 2, lane), 0.0);
+    let warned_at = street.her.place;
+    street.stand_her_at(Vec2::new(section.start_px(2) + 20.0, warned_at.y()));
+    let mut director = Director::default();
+    let warning = Warned {
+        logged_name: row.id().to_owned(),
+        row,
+        is_the_pelican: false,
+        by: WarnedBy::Sender,
+        way: ComesBy::ItsLane {
+            lane,
+            going: Vec2::DOWN,
+            low: -2000.0,
+            high: 2000.0,
+        },
+        place: lane,
+        her: warned_at,
+        along: None,
+    };
+    let legs = StraightOn::but_where(|_, _| false);
+    let mut around = street.around();
+    around.legs = &legs;
+    let came = director.comes(&warning, WarningId(1), &mut around);
+    assert!(matches!(came, Comes::Came(_)), "{came:?}");
+    let route = &street.events.spawned[0].1.route;
+    assert!(route[route.len() - 1].x() < route[0].x(), "{route:?}");
 }
