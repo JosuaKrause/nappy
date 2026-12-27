@@ -91,3 +91,24 @@ fn a_sidewalk_with_room_for_one_holds_one_and_none_holds_none() {
     assert_eq!(only(&[3, 4]), [3]);
     assert_eq!(only(&[]), [0; 0]);
 }
+
+#[test]
+fn a_van_may_stand_seven_tiles_from_her_door_and_no_further() {
+    let only = |kept: i32| {
+        let map = town_with(|draft, _| {
+            for along in -9..=9 {
+                let is = if along == kept {
+                    base::TileType::Sidewalk
+                } else {
+                    base::TileType::Road
+                };
+                draft.set_tile(far_side(along), is);
+            }
+        });
+        along(&map, &Today::new(&map))
+    };
+    assert_eq!(only(7), [7]);
+    assert_eq!(only(-7), [-7]);
+    assert_eq!(only(8), [0; 0]);
+    assert_eq!(only(-8), [0; 0]);
+}

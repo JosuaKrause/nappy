@@ -1,6 +1,8 @@
 use super::{Market, Way};
-use crate::testing::{Stage, across_start, lattice, route_along, town_with, up_start};
-use base::{BlockCause, BlockPurpose, Cell, Rect, Vec2};
+use crate::testing::{
+    Stage, across_start, frontage, lattice, moved_on, route_along, shops, town_with, up_start,
+};
+use base::{BlockCause, BlockPurpose, Cell, Vec2};
 use facts::{BlockPlan, BodyOwner, EventPlan, PlanId, WorldMap};
 use ports::{DaysPlans, EventNow, EventWord, FrontOrder, SendAsk};
 
@@ -41,13 +43,6 @@ fn step(stage: &mut Stage, market: &mut Market, delta: f64, walked: f64, elapsed
 fn purpose(stage: &Stage, block: Cell) -> BlockPurpose {
     let arcs = stage.run.attempt_spend().block_arcs();
     arcs.purpose_of(stage.city.map.plans_by_block(), block)
-}
-
-fn frontage(stage: &Stage, block: Cell) -> Rect {
-    let sidewalk = i32::try_from(stage.city.map.lattice().sidewalk()).expect("tiles");
-    stage
-        .city
-        .tile_rect_to_world(stage.city.map.lot_rect(block).grow(sidewalk))
 }
 
 fn boarded(stage: &Stage) -> Vec<FrontOrder> {
@@ -258,4 +253,43 @@ fn only_a_shop_is_a_market_whatever_else_waits_to_board_up() {
     let mut market = Market::of(true);
     step(&mut stage, &mut market, 1.0, 100.0, 100.0);
     assert!(boarded(&stage).is_empty());
+}
+
+#[test]
+fn of_the_blocks_ahead_of_her_the_first_along_her_route_goes_however_far_it_is() {
+    let (first, second) = (Cell::new(2, 2), Cell::new(4, 2));
+    let mut stage = shops(&[first, second]);
+    let walk = frontage(&stage, first).position.x() - stage.her.place.x();
+    assert!(walk > 1000.0, "far down her route: {walk}");
+    let mut market = Market::of(true);
+    step(&mut stage, &mut market, 1.0, 20.0, 20.0);
+    assert_eq!(boarded(&stage), [FrontOrder::PresentBlock(first)]);
+    assert_eq!(moved_on(&stage, first), Some(DAY));
+    assert_eq!(moved_on(&stage, second), None);
+}
+
+#[test]
+fn a_block_on_her_way_that_she_can_see_is_passed_over_for_one_she_cannot() {
+    let (seen, unseen) = (Cell::new(2, 2), Cell::new(4, 2));
+    for (blocks, goes) in [(&[seen, unseen][..], Some(unseen)), (&[seen][..], None)] {
+        let mut stage = shops(blocks);
+        let x = frontage(&stage, seen).position.x() - tuning_out_of_sight() + 1.0;
+        stage.her.place = Vec2::new(x, stage.her.place.y());
+        let mut market = Market::of(true);
+        step(&mut stage, &mut market, 1.0, 20.0, 20.0);
+        let want: Vec<FrontOrder> = goes.map(FrontOrder::PresentBlock).into_iter().collect();
+        assert_eq!(boarded(&stage), want);
+    }
+}
+
+#[test]
+fn a_block_boarded_up_stays_boarded_the_next_morning() {
+    let mut stage = shops(&[NEAR]);
+    stage.her.place = Vec2::new(-5000.0, -5000.0);
+    let mut market = Market::of(true);
+    step(&mut stage, &mut market, 1.0, 100.0, 100.0);
+    let plans = stage.city.map.plans_by_block().clone();
+    let arcs = stage.run.attempt_spend_mut().block_arcs_mut();
+    arcs.begin_day(&plans, DAY + 1, &mut base::RunTrace::new());
+    assert_eq!(purpose(&stage, NEAR), BlockPurpose::BoardedUp);
 }

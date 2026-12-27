@@ -1,5 +1,5 @@
 use super::Raid;
-use crate::testing::{Stage, door_tile, town};
+use crate::testing::{Siting, Stage, baked_sizes, door_tile, town};
 use base::{Cell, Vec2, tuning};
 use facts::{CrowdLanes, WorldMap};
 use ports::FrontOrder;
@@ -103,15 +103,60 @@ fn a_day_with_no_raid_brings_none() {
 fn what_is_asked_of_every_place_is_that_nothing_is_drawn_in_her_view() {
     let (mut stage, mut raid) = planned();
     walk_her_off(&mut stage, tuning::OUT_OF_SIGHT + 1.0);
-    stage.only_rule = Some(crate::testing::OnlyRule(ports::StartRule::OutOfSight));
+    stage.siting = Some(Siting::that_allows(ports::StartRule::OutOfSight));
     stage.lend(|around, _| raid.step(around));
     assert!(stage.events.spawned.is_empty());
-    stage.only_rule = Some(crate::testing::OnlyRule(
-        ports::StartRule::DrawingOffTheView,
-    ));
+    stage.siting = Some(Siting::that_allows(ports::StartRule::DrawingOffTheView));
     stage.lend(|around, _| raid.step(around));
     assert_eq!(stage.events.spawned.len(), 3);
     let patrol = &stage.events.spawned[2].1.row;
     let police = stage.rows.by_id("police_patrol").expect("the patrol");
     assert_eq!(patrol.vehicle_ground(), police.vehicle_ground());
+}
+
+#[test]
+fn the_camera_is_asked_about_the_whole_drawing_of_each_van_and_of_the_car_at_both_ends_of_its_beat()
+{
+    let (mut stage, mut raid) = planned();
+    stage.sizes = baked_sizes();
+    walk_her_off(&mut stage, tuning::OUT_OF_SIGHT + 1.0);
+    stage.siting = Some(Siting::that_allows(ports::StartRule::DrawingOffTheView));
+    stage.lend(|around, _| raid.step(around));
+    let drawing = |stage: &Stage, id: &str| {
+        let row = stage.rows.by_id(id).expect("a row");
+        rows::event_boxes::footprint_of(&stage.sizes, &row)
+    };
+    let (van, car) = (
+        drawing(&stage, "night_raid"),
+        drawing(&stage, "police_patrol"),
+    );
+    assert!(van.has_area() && car.has_area() && van != car);
+    let asked = stage.siting.as_ref().expect("set").asked.borrow().clone();
+    let want = [
+        (van, raid.vans[0]),
+        (van, raid.vans[1]),
+        (car, raid.beat[0]),
+        (car, raid.beat[1]),
+    ];
+    assert_eq!(asked.len(), want.len());
+    for ((rules, ask, at), (drawing, place)) in asked.iter().zip(want) {
+        assert_eq!(rules, &[ports::StartRule::DrawingOffTheView]);
+        assert_eq!((ask.drawing, *at), (drawing, place));
+        assert_eq!(ask.her, stage.her.place);
+        assert!(ask.mover.is_none());
+    }
+}
+
+#[test]
+fn what_is_sent_faces_as_it_would_stand_there_and_the_vans_along_their_street() {
+    let (mut stage, mut raid) = planned();
+    walk_her_off(&mut stage, tuning::OUT_OF_SIGHT + 1.0);
+    stage.lend(|around, _| raid.step(around));
+    for (_, spawn) in &stage.events.spawned[..2] {
+        assert_eq!(
+            spawn.facing,
+            Vec2::RIGHT,
+            "as the lane beside the far sidewalk goes"
+        );
+    }
 }

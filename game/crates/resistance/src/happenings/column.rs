@@ -122,7 +122,7 @@ fn send(chance: &mut Random, around: &mut AroundHer<'_>) -> bool {
     };
     let lane = Vec2::new(lane_x, 0.0);
     let heading = Vec2::new(0.0, going);
-    let Some(place) = ports::in_its_lane(&def, lane, heading, (top, bottom), around) else {
+    let Some(place) = ports::in_its_lane(&def, her, lane, heading, (top, bottom), around) else {
         return false;
     };
     around.warnings.put_up(Warned {
@@ -162,7 +162,8 @@ pub(super) fn comes(warning: &Warned, around: &mut AroundHer<'_>) -> Comes {
         return Comes::Never;
     };
     let def = truck(around);
-    match ports::in_its_lane(&def, lane, going, (low, high), around) {
+    let her = around.her.place;
+    match ports::in_its_lane(&def, her, lane, going, (low, high), around) {
         Some(place) => Comes::Came(bring(&def, place, lane.x(), going.y(), around)),
         None => Comes::NotYet,
     }

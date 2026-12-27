@@ -148,6 +148,17 @@ fn where_no_way_reaches_the_station_he_walks_as_far_as_the_ground_goes() {
         .obstruct_tiles(BodyOwner::Garbage(1), &wall, false);
     send(&mut stage, 1);
     assert_eq!(stage.events.spawned.len(), 1);
+    let told = stage
+        .events
+        .told
+        .iter()
+        .map(|(who, word)| (*who, matches!(word, EventWord::GoInAt(_))));
+    let him = stage.events.spawned[0].0;
+    assert_eq!(
+        told.collect::<Vec<_>>(),
+        [(him, true)],
+        "told to go in still"
+    );
     let said = stage.said();
     assert!(
         said.iter()
@@ -199,4 +210,38 @@ fn the_walk_he_is_said_to_have_counts_every_way_it_turns() {
         walk > across + up * 0.5,
         "{walk} of {across} across and {up} up"
     );
+}
+
+#[test]
+fn the_coin_takes_him_west_on_its_low_half() {
+    let lattice = crate::testing::lattice();
+    let period = u32::try_from(lattice.up().period()).expect("a period");
+    for seed in 0..12 {
+        let mut stage = morning(period, period);
+        stage.run.start_run(seed);
+        let is_low = stage.run.day_rng(1, "happenings").randf() < 0.5;
+        send(&mut stage, 1);
+        let went_west = stage.events.spawned[0].1.at.x() < door(&stage).x();
+        assert_eq!(went_west, is_low, "seed {seed}");
+    }
+}
+
+#[test]
+fn he_walks_as_somebody_on_foot_whom_a_shut_sidewalk_stops() {
+    let mut stage = morning(20, 3);
+    let below = stage.city.world_to_tile(door(&stage));
+    let shut = below + Cell::new(9, 0);
+    stage.city.today.seal_soft_tile(shut);
+    send(&mut stage, 1);
+    assert_eq!(stage.sender.asked.len(), 2, "no further than the seal");
+    let route = stage.events.spawned[0].1.route.clone();
+    let through = route.windows(2).any(|leg| {
+        let (from, to) = (
+            stage.city.world_to_tile(leg[0]),
+            stage.city.world_to_tile(leg[1]),
+        );
+        let between = |a: i32, at: i32, b: i32| a.min(b) <= at && at <= a.max(b);
+        between(from.x, shut.x, to.x) && between(from.y, shut.y, to.y)
+    });
+    assert!(!through, "and his way goes round it: {route:?}");
 }

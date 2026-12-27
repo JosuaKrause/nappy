@@ -1,5 +1,5 @@
 use super::{COLUMN_DAY, MARKET_DAY, ResistanceHappenings, every_days_pages, pages_of};
-use crate::testing::{Stage, lattice, town_with};
+use crate::testing::{Stage, frontage, lattice, moved_on, shops, town_with};
 use base::{BlockCause, BlockPurpose, Cell, Vec2, tuning};
 use facts::{BlockPlan, WorldMap};
 use ports::{Comes, ComesBy, FrontOrder, Owed, OwnsWarnings, Warned, WarnedBy, WarningId};
@@ -337,12 +337,12 @@ fn a_park_is_taken_on_the_swings_day_and_its_cordon_steps_from_then_on() {
         "the ground is swept as the day starts"
     );
     walk(&mut stage, &mut happenings, 0.1, WALKING);
-    assert_eq!(stage.cordon.steps, 0);
+    assert!(stage.cordon.steps.is_empty());
     let mut cordon = ports::FakeCordon::default();
     let taken = stage.lend(|around, _| happenings.take_the_park(&[], around, &mut cordon));
     assert!(taken && cordon.round == Some(Cell::new(1, 1)));
     walk(&mut stage, &mut happenings, 0.1, WALKING);
-    assert_eq!(stage.cordon.steps, 1);
+    assert_eq!(stage.cordon.steps.len(), 1);
 }
 
 #[test]
@@ -364,4 +364,139 @@ fn a_day_holds_the_pages_it_alone_draws() {
     let mut want = vec![van, picture_names::ATLAS_GROUP];
     want.sort_unstable();
     assert_eq!(both, want);
+}
+
+/// A shop two blocks down her route, and the day's happenings begun on the market's day.
+fn a_shop_down_her_route() -> (Stage, ResistanceHappenings, Cell) {
+    let block = Cell::new(3, 2);
+    let mut stage = shops(&[block]);
+    let mut happenings = ResistanceHappenings::new();
+    begin(&mut stage, &mut happenings, MARKET_DAY, true);
+    stage.fronts_do.clear();
+    (stage, happenings, block)
+}
+
+fn is_gone(stage: &Stage, block: Cell) -> bool {
+    stage.fronts_do.contains(&FrontOrder::PresentBlock(block))
+}
+
+#[test]
+fn the_market_does_not_go_for_time_she_spends_standing() {
+    let (mut stage, mut happenings, block) = a_shop_down_her_route();
+    walk(&mut stage, &mut happenings, 1.0, WALKING);
+    for _ in 0..60 {
+        walk(&mut stage, &mut happenings, 1.0, Vec2::ZERO);
+    }
+    walk(&mut stage, &mut happenings, 16.0, WALKING);
+    assert!(!is_gone(&stage, block), "seventeen seconds of walking");
+    walk(&mut stage, &mut happenings, 1.0, WALKING);
+    assert!(is_gone(&stage, block));
+    assert_eq!(moved_on(&stage, block), Some(MARKET_DAY));
+}
+
+#[test]
+fn the_market_is_looked_for_once_a_second_of_the_days_own_time() {
+    let (mut stage, mut happenings, block) = a_shop_down_her_route();
+    let from = stage.her.place;
+    stage.her.place = frontage(&stage, block).center();
+    walk(&mut stage, &mut happenings, 18.0, WALKING);
+    stage.her.place = from;
+    for _ in 0..3 {
+        walk(&mut stage, &mut happenings, 0.3, WALKING);
+        assert!(!is_gone(&stage, block), "no second look yet");
+    }
+    walk(&mut stage, &mut happenings, 0.3, WALKING);
+    assert!(is_gone(&stage, block));
+}
+
+#[test]
+fn the_way_she_was_going_holds_while_she_stands() {
+    let (behind, ahead) = (Cell::new(4, 2), Cell::new(1, 2));
+    let mut stage = shops(&[behind, ahead]);
+    let row = stage.her.place.y();
+    let west = frontage(&stage, ahead).end().x();
+    let east = frontage(&stage, behind).position.x();
+    let mut happenings = ResistanceHappenings::new();
+    begin(&mut stage, &mut happenings, MARKET_DAY, true);
+    stage.fronts_do.clear();
+    // Off every route while she walks west.
+    stage.her.place = Vec2::new(-5000.0, -5000.0);
+    walk(&mut stage, &mut happenings, 20.0, -WALKING);
+    assert!(stage.fronts_do.is_empty());
+    stage.her.place = Vec2::new((west + east) * 0.5, row);
+    walk(&mut stage, &mut happenings, 1.0, Vec2::ZERO);
+    assert!(is_gone(&stage, ahead), "{:?}", stage.fronts_do);
+    assert!(!is_gone(&stage, behind));
+}
+
+#[test]
+fn a_block_a_scene_boards_up_is_boarded_under_the_day_that_is_walked() {
+    let block = Cell::new(1, 2);
+    let mut stage = shops(&[block]);
+    let mut happenings = ResistanceHappenings::new();
+    begin(&mut stage, &mut happenings, 5, false);
+    stage.lend(|around, beside| happenings.board_up(block, around, beside.sender));
+    assert_eq!(moved_on(&stage, block), Some(5));
+}
+
+/// A town whose one park is forced open on the swing's day, and that day's arcs begun.
+fn a_park_on_the_swings_day() -> Stage {
+    let map = town_with(|draft, _| {
+        let mut plan = BlockPlan::of(BlockPurpose::Park).then(
+            BlockPurpose::Requisitioned,
+            20,
+            BlockCause::Taken,
+        );
+        plan.force_open_on(resistance_steps::swing_day());
+        draft.plan_block(Cell::new(1, 1), plan);
+    });
+    let mut stage = Stage::on(map);
+    stage.run.start_run(7);
+    let plans = stage.city.map.plans_by_block().clone();
+    let arcs = stage.run.attempt_spend_mut().block_arcs_mut();
+    arcs.begin_day(
+        &plans,
+        resistance_steps::swing_day(),
+        &mut base::RunTrace::new(),
+    );
+    stage
+}
+
+#[test]
+fn the_cordon_is_told_what_is_shut_and_is_stepped_by_the_steps_time_until_the_day_ends() {
+    let mut stage = a_park_on_the_swings_day();
+    let day = resistance_steps::swing_day();
+    let mut happenings = ResistanceHappenings::new();
+    begin(&mut stage, &mut happenings, day, true);
+    let shut = [Cell::new(2, 3)];
+    let taken = stage.lend(|around, beside| happenings.take_the_park(&shut, around, beside.cordon));
+    assert!(taken);
+    assert_eq!(stage.cordon.shut, shut);
+    walk(&mut stage, &mut happenings, 0.25, WALKING);
+    assert_eq!(stage.cordon.steps, [0.25]);
+    begin(&mut stage, &mut happenings, day + 1, true);
+    walk(&mut stage, &mut happenings, 0.25, WALKING);
+    assert_eq!(
+        stage.cordon.steps,
+        [0.25],
+        "yesterday's cordon is not walked on"
+    );
+}
+
+#[test]
+fn a_park_nobody_reached_is_not_looked_ahead_to_on_the_next_day() {
+    let mut stage = a_park_on_the_swings_day();
+    let day = resistance_steps::swing_day();
+    let mut happenings = ResistanceHappenings::new();
+    begin(&mut stage, &mut happenings, day, true);
+    begin(&mut stage, &mut happenings, day + 1, true);
+    let rect = stage.city.map.calm_area_rect(Cell::new(1, 1));
+    stage.her.place = stage.city.tile_rect_to_world(rect).center();
+    stage.reach.laid.push(facts::EventPlan::new(
+        &stage.rows.by_id("busker").expect("a row"),
+        Vec2::new(50.0, 50.0),
+        &[],
+    ));
+    walk(&mut stage, &mut happenings, 0.25, WALKING);
+    assert!(stage.park.laid.is_empty());
 }

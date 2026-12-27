@@ -88,18 +88,19 @@ pub enum Comes {
     Never,
 }
 
-/// Where a thing that comes down a lane stands for her now: level with her on the line of `lane` (of which only the
-/// part across `going` is read), just out of her sight back along it, and held between `low` and `high` along it; none
-/// where an end of the lane holds it where she would see it. What a warned thing of the road asks as its badge goes up
-/// and again when its time is over. Replaces `PendingWarning.in_its_lane()`.
+/// Where a thing that comes down a lane stands for `her`, the place asked about, which need not be where she is now:
+/// level with it on the line of `lane` (of which only the part across `going` is read), just out of her sight back along
+/// it, and held between `low` and `high` along it; none where an end of the lane holds it where she would see it. What a
+/// warned thing of the road asks as its badge goes up and again when its time is over. Replaces
+/// `PendingWarning.in_its_lane()`.
 pub fn in_its_lane(
     row: &EventDef,
+    her: Vec2,
     lane: Vec2,
     going: Vec2,
     (low, high): (f64, f64),
     around: &AroundHer<'_>,
 ) -> Option<Vec2> {
-    let her = around.her.place;
     let is_vertical = going.y().abs() > going.x().abs();
     let (toward_her, level) = if is_vertical {
         (
@@ -118,7 +119,7 @@ pub fn in_its_lane(
         mover: None,
         in_sight: true,
     };
-    let out = what_she_may_see(around).clear_of_sight(
+    let out = what_she_may_see(her, around).clear_of_sight(
         level,
         toward_her,
         asked.drawing,
@@ -154,7 +155,7 @@ pub fn in_its_lane(
 
 /// The camera's whole picture with its margin and nothing covered, or, where the camera has looked through none, the
 /// picture about her.
-fn what_she_may_see(around: &AroundHer<'_>) -> SeenGround {
+fn what_she_may_see(her: Vec2, around: &AroundHer<'_>) -> SeenGround {
     let whole = around.view.picture_to_place_out_of();
     if whole.has_area() {
         SeenGround {
@@ -163,7 +164,7 @@ fn what_she_may_see(around: &AroundHer<'_>) -> SeenGround {
             covered: None,
         }
     } else {
-        SeenGround::around(around.her.place)
+        SeenGround::around(her)
     }
 }
 

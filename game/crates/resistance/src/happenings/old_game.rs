@@ -9,12 +9,11 @@
 mod ground;
 
 use crate::ResistanceHappenings;
-use crate::testing::Stage;
+use crate::testing::{Stage, baked_sizes};
 use base::{Json, Rect, ShutLanes, Vec2};
 use facts::{BodyOwner, Today};
 use ground::{bits, cells, list, place, text, whole};
 use ports::{EventWord, SeenGround, Spawn};
-use rows::PictureSizes;
 
 fn of<'a>(value: &'a Json, name: &str) -> &'a Json {
     value
@@ -169,13 +168,7 @@ fn check_walk(stage: &mut Stage, happenings: &mut ResistanceHappenings, old: &Js
 
 #[test]
 fn the_new_game_sends_what_the_old_one_sent() {
-    let file = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../rows/data/picture_sizes.json"
-    );
-    let file = std::fs::read_to_string(file).expect("the baked sizes");
-    let sizes = Json::parse(&file).expect("JSON");
-    let sizes = PictureSizes::read(&sizes).expect("the pictures' sizes");
+    let sizes = baked_sizes();
     let mut compared = 0;
     for line in text("days.list").lines() {
         let words: Vec<&str> = line.split(' ').collect();

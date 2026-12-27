@@ -10,13 +10,15 @@ use base::{
 use facts::{
     CityDraft, CityMap, CityNow, Corridor, EventPlan, FireStreets, FoundCorridor, Gates,
     GrownRoutes, Moves, ReachabilityGrid, RouteBranch, RouteTree, RunState, TrafficSignals,
+    WorldMap,
 };
 use ports::{
-    AroundHer, BuildAsk, BuildsPlans, FakeClock, FakeCordon, FakeCrowd, FakeDawn, FakeEvents,
-    FakeFronts, FakeLegs, FakePark, FakePlaces, FakePlans, FakeReach, FakeSender, FakeStreet,
-    FakeWays, GroundAndPlans, HerNow, SeenGround, WarningBoard,
+    AroundHer, BuildAsk, BuildsPlans, FakeClock, FakeCrowd, FakeDawn, FakeEvents, FakeFronts,
+    FakeLegs, FakePark, FakePlaces, FakePlans, FakeReach, FakeSender, FakeStreet, FakeWays,
+    GroundAndPlans, HerNow, SeenGround, WarningBoard,
 };
 use rows::{EventCatalogue, PictureSizes};
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use crate::BesideHer;
@@ -207,25 +209,41 @@ pub(crate) struct Stage {
     pub trace: RunTrace,
     pub sender: FakeSender,
     pub crowd: FakeCrowd,
-    pub cordon: FakeCordon,
+    pub cordon: KeptCordon,
     pub park: FakePark,
-    /// The one rule of a start that is answered yes, where a test holds which rule is asked.
-    pub only_rule: Option<OnlyRule>,
+    /// The siting asked in place of [`Stage::ways`], where a test holds what is asked and by which rule.
+    pub siting: Option<Siting>,
 }
 
-/// A siting that allows a start under one rule alone, and is asked for nothing else.
-#[derive(Clone, Copy)]
-pub(crate) struct OnlyRule(pub ports::StartRule);
+/// A siting that keeps what it is asked, allows a start under one rule alone, and is asked for nothing else.
+#[derive(Clone)]
+pub(crate) struct Siting {
+    pub yes_to: ports::StartRule,
+    pub asked: RefCell<Vec<Asked>>,
+}
 
-impl ports::WhereToStart for OnlyRule {
+/// One question to a [`Siting`].
+pub(crate) type Asked = (Vec<ports::StartRule>, ports::StartAsk, Vec2);
+
+impl Siting {
+    pub(crate) fn that_allows(yes_to: ports::StartRule) -> Self {
+        Self {
+            yes_to,
+            asked: RefCell::default(),
+        }
+    }
+}
+
+impl ports::WhereToStart for Siting {
     fn allows(
         &self,
         _: ports::Sight<'_>,
         rules: &[ports::StartRule],
-        _: &ports::StartAsk,
-        _: Vec2,
+        ask: &ports::StartAsk,
+        at: Vec2,
     ) -> bool {
-        rules == [self.0]
+        self.asked.borrow_mut().push((rules.to_vec(), *ask, at));
+        rules == [self.yes_to]
     }
     fn is_open_where_legal(&self, _: ports::Sight<'_>, _: &ports::StartAsk, _: Cell) -> bool {
         panic!("not asked")
@@ -248,6 +266,104 @@ impl ports::WhereToStart for OnlyRule {
     fn just_out_of_sight(&self, _: ports::Sight<'_>, _: base::Rect, _: Vec2, _: Vec2) -> Vec2 {
         panic!("not asked")
     }
+}
+
+/// A cordon that keeps what it was sent up with and every step it was given.
+#[derive(Clone, Default)]
+pub(crate) struct KeptCordon {
+    pub round: Option<Cell>,
+    pub shut: Vec<Cell>,
+    pub steps: Vec<f64>,
+    pub seen: ports::CordonSeen,
+}
+
+impl ports::Cordon for KeptCordon {
+    fn go_up(&mut self, _: CityNow<'_>, park: Cell, day_shut: &[Cell]) {
+        self.round = Some(park);
+        self.shut = day_shut.to_vec();
+        self.steps.clear();
+    }
+    fn step(&mut self, delta: f64, _: &mut AroundHer<'_>, _: &mut dyn ports::ParkFolk) {
+        self.steps.push(delta);
+    }
+    fn come_down(&mut self, _: &mut facts::Today) {
+        self.round = None;
+    }
+    fn is_closed(&self) -> bool {
+        false
+    }
+    fn shuts(&self, _: Vec2) -> bool {
+        false
+    }
+    fn is_empty_of_people(&self) -> bool {
+        true
+    }
+    fn seen(&self) -> &ports::CordonSeen {
+        &self.seen
+    }
+}
+
+/// The block boarded up, and the day it was, as the city's arcs save it.
+pub(crate) fn moved_on(stage: &Stage, block: Cell) -> Option<i64> {
+    let kept = stage.run.attempt_spend().block_arcs().to_data();
+    let days = kept.get("changed_on").and_then(base::Json::as_list);
+    days.expect("the days of the moves")
+        .iter()
+        .find(|day| {
+            let is = |name, part: i32| {
+                day.get(name).and_then(base::Json::as_i64) == Some(i64::from(part))
+            };
+            is("x", block.x) && is("y", block.y)
+        })
+        .and_then(|day| day.get("v").and_then(base::Json::as_i64))
+}
+
+/// The day the shops of [`shops`] would board up on their own.
+pub(crate) const SHOPS_BOARD_UP_ON: i64 = 13;
+
+/// A town with a shop waiting to board up in each of `blocks`, all in the row below the third street across, and her on
+/// the sidewalk above them at its western end. Her route is that sidewalk, listed from its eastern end home.
+pub(crate) fn shops(blocks: &[Cell]) -> Stage {
+    let map = town_with(|draft, _| {
+        for &block in blocks {
+            let shop = facts::BlockPlan::of(base::BlockPurpose::Commercial).then(
+                base::BlockPurpose::BoardedUp,
+                SHOPS_BOARD_UP_ON,
+                base::BlockCause::Scheduled,
+            );
+            draft.plan_block(block, shop);
+        }
+    });
+    let mut stage = Stage::on(map);
+    stage.run.start_run(7);
+    let lattice = lattice();
+    let row =
+        across_start(&lattice, 2) + i32::try_from(lattice.across().width()).expect("tiles") - 1;
+    let tiles: Vec<Cell> = (0..up_start(&lattice, TILES_UP))
+        .rev()
+        .map(|x| Cell::new(x, row))
+        .collect();
+    stage.routes = route_along(&stage.city.map, &stage.city.today, &tiles);
+    stage.her.place = stage.city.tile_to_world(Cell::new(1, row));
+    stage
+}
+
+/// What a market on `block` stands in: its lot and the sidewalk round it.
+pub(crate) fn frontage(stage: &Stage, block: Cell) -> base::Rect {
+    let sidewalk = i32::try_from(stage.city.map.lattice().sidewalk()).expect("tiles");
+    let lot = stage.city.map.lot_rect(block).grow(sidewalk);
+    stage.city.tile_rect_to_world(lot)
+}
+
+/// The baked sizes of the game's pictures, which a drawing's box is worked out from.
+pub(crate) fn baked_sizes() -> PictureSizes {
+    let file = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../rows/data/picture_sizes.json"
+    );
+    let text = std::fs::read_to_string(file).expect("the baked sizes");
+    let json = base::Json::parse(&text).expect("JSON");
+    PictureSizes::read(&json).expect("the pictures' sizes")
 }
 
 impl Stage {
@@ -297,9 +413,9 @@ impl Stage {
             trace: RunTrace::new(),
             sender: FakeSender::default(),
             crowd: FakeCrowd::default(),
-            cordon: FakeCordon::default(),
+            cordon: KeptCordon::default(),
             park: FakePark::default(),
-            only_rule: None,
+            siting: None,
             city,
         }
     }
@@ -324,8 +440,8 @@ impl Stage {
             run: &mut self.run,
             view: &self.view,
             ways: &self.ways,
-            starts: match &self.only_rule {
-                Some(only) => only,
+            starts: match &self.siting {
+                Some(siting) => siting,
                 None => &self.ways,
             },
             ground: &self.dawn,

@@ -92,6 +92,12 @@ fn reaching_the_swing_takes_the_park_for_the_rest_of_the_run_and_sends_the_cordo
     let mut park = Park::default();
     look(&mut stage, &mut park, day);
     stage.said();
+    let arcs = stage.run.attempt_spend().block_arcs();
+    stage.city.today.recompute_calm(&stage.city.map, arcs);
+    assert!(
+        stage.city.today.calm_blocks_now().contains(&PARK),
+        "a calm block until it is taken"
+    );
     let taken = stage.lend(|around, beside| park.take(day, &[], around, beside.cordon));
     assert!(taken);
     assert_eq!(stage.cordon.round, Some(PARK));
@@ -115,7 +121,11 @@ fn reaching_the_swing_takes_the_park_for_the_rest_of_the_run_and_sends_the_cordo
     assert!(park.ahead.is_none());
     step(&mut stage, &mut park);
     step(&mut stage, &mut park);
-    assert_eq!(stage.cordon.steps, 2, "the cordon steps from then on");
+    assert_eq!(
+        stage.cordon.steps,
+        [0.1, 0.1],
+        "the cordon steps from then on, by the step's own time"
+    );
     let again = stage.lend(|around, beside| park.take(day, &[], around, beside.cordon));
     assert!(!again, "a park is taken once");
 }
@@ -132,33 +142,6 @@ fn a_day_the_park_is_not_forced_open_takes_nothing() {
     let taken =
         stage.lend(|around, beside| Park::default().take(day + 1, &[], around, beside.cordon));
     assert!(!taken && stage.cordon.round.is_none());
-}
-
-/// A cordon that keeps what it was sent up with.
-#[derive(Default)]
-struct SentUp {
-    shut: Vec<Cell>,
-    seen: ports::CordonSeen,
-}
-
-impl ports::Cordon for SentUp {
-    fn go_up(&mut self, _: facts::CityNow<'_>, _: Cell, day_shut: &[Cell]) {
-        self.shut = day_shut.to_vec();
-    }
-    fn step(&mut self, _: f64, _: &mut ports::AroundHer<'_>, _: &mut dyn ports::ParkFolk) {}
-    fn come_down(&mut self, _: &mut facts::Today) {}
-    fn is_closed(&self) -> bool {
-        false
-    }
-    fn shuts(&self, _: Vec2) -> bool {
-        false
-    }
-    fn is_empty_of_people(&self) -> bool {
-        true
-    }
-    fn seen(&self) -> &ports::CordonSeen {
-        &self.seen
-    }
 }
 
 #[test]
@@ -179,10 +162,9 @@ fn the_cordon_is_told_what_the_day_keeps_shut_and_it_is_near_five_tiles_out() {
     stage.her.place = Vec2::new(rect.position.x() - 161.0, rect.center().y());
     step(&mut stage, &mut park);
     assert_eq!(swept(&stage), 0);
-    let mut cordon = SentUp::default();
     let shut = [Cell::new(2, 3), Cell::new(4, 5)];
-    assert!(stage.lend(|around, _| park.take(day, &shut, around, &mut cordon)));
-    assert_eq!(cordon.shut, shut);
+    assert!(stage.lend(|around, beside| park.take(day, &shut, around, beside.cordon)));
+    assert_eq!(stage.cordon.shut, shut);
 }
 
 #[test]

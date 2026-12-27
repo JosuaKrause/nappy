@@ -1,8 +1,8 @@
 use super::{Column, bring_at, comes, fits_at};
-use crate::testing::{Stage, town_with};
-use base::{Random, Vec2, tuning};
+use crate::testing::{Siting, Stage, town_with};
+use base::{Random, Rect, Vec2, tuning};
 use facts::{CityNow, CrowdLanes, WorldMap};
-use ports::{Comes, ComesBy, WarnedBy, WarningId};
+use ports::{Comes, ComesBy, SeenGround, StartRule, WarnedBy, WarningId};
 
 /// The street up the town that is the main road.
 const MAIN: i64 = 3;
@@ -42,6 +42,12 @@ fn it_comes_once_she_is_near_the_main_road_and_on_her_way_or_late_wherever_she_i
     );
     assert_eq!(step(&mut near, &mut column, 18.0, 99.0), 1);
     assert_eq!(step(&mut near, &mut column, 18.0, 99.0), 1, "once");
+    for (off_the_middle, up) in [(481.0, 0), (480.0, 1)] {
+        let mut east = stage();
+        let x = middle(&east) + off_the_middle;
+        east.her.place = Vec2::new(x, east.her.place.y());
+        assert_eq!(step(&mut east, &mut Column::of(true), 18.0, 99.0), up);
+    }
     let mut late = stage();
     late.her.place = Vec2::new(0.0, late.her.place.y());
     assert_eq!(step(&mut late, &mut Column::of(true), 0.0, 100.0), 1);
@@ -95,6 +101,8 @@ fn the_warning_is_for_the_resistance_and_comes_down_its_lane_just_out_of_her_sig
         warning.row.warns_before_it_exists() && warning.along.is_none() && !warning.is_the_pelican
     );
     assert_eq!(warning.place.x(), Vec2::new(x, 0.0).x());
+    assert_eq!(warning.logged_name, "military_convoy");
+    assert_eq!(warning.her, stage.her.place);
     let off = (warning.place.y() - stage.her.place.y()) * going;
     assert!(off < 0.0, "up the road from her: {off}");
     let way = if going > 0.0 { "south" } else { "north" };
@@ -148,27 +156,52 @@ fn when_its_time_is_over_the_trucks_come_one_behind_the_other() {
     );
 }
 
+/// Makes the whole road seen, and no place that an end of it holds the column at one she cannot see.
+fn leave_no_place(stage: &mut Stage) {
+    stage.view = SeenGround {
+        picture: Rect::at(Vec2::new(-1.0e5, -1.0e5), Vec2::new(2.0e5, 2.0e5)),
+        margin: 0.0,
+        covered: None,
+    };
+    stage.siting = Some(Siting::that_allows(StartRule::LegalGround));
+}
+
+fn open_a_place(stage: &mut Stage) {
+    stage.view = Stage::on(town_with(|_, _| {})).view;
+    stage.siting = None;
+}
+
 #[test]
-fn where_the_lane_has_no_place_out_of_her_sight_the_warning_waits_and_the_column_stays_owed() {
+fn where_the_lane_has_no_place_out_of_her_sight_the_column_stays_owed_until_it_has() {
+    let mut stage = stage();
+    let mut column = Column::of(true);
+    leave_no_place(&mut stage);
+    assert_eq!(step(&mut stage, &mut column, 100.0, 100.0), 0);
+    assert!(stage.said().is_empty(), "nothing is said to come");
+    open_a_place(&mut stage);
+    assert_eq!(step(&mut stage, &mut column, 100.0, 100.0), 1);
+}
+
+#[test]
+fn a_warning_whose_time_is_over_waits_while_the_lane_has_no_place_out_of_her_sight() {
     let mut stage = stage();
     let (warning, _) = warned(&mut stage);
-    // At the road's end, with every place in sight.
-    stage.her.place = Vec2::new(warning.place.x(), 8.0);
-    stage.ways.refused.push(Vec2::new(warning.place.x(), 16.0));
-    let north_is_shut = Vec2::new(warning.place.x(), ends(&stage).1);
-    stage.ways.refused.push(north_is_shut);
-    if let ComesBy::ItsLane { going, .. } = warning.way
-        && going.y() > 0.0
-    {
-        assert_eq!(
-            stage.lend(|around, _| comes(&warning, around)),
-            Comes::NotYet
-        );
-    }
-    let mut column = Column::of(true);
-    column.owed = false;
-    column.owe_again();
-    assert!(column.owed);
+    leave_no_place(&mut stage);
+    let answer = stage.lend(|around, _| comes(&warning, around));
+    assert_eq!(answer, Comes::NotYet);
+    assert!(stage.events.spawned.is_empty());
+}
+
+#[test]
+fn the_trucks_are_made_level_with_where_she_has_walked_to_by_then() {
+    let mut stage = stage();
+    let (warning, _) = warned(&mut stage);
+    let off = warning.place.y() - stage.her.place.y();
+    stage.her.place += Vec2::new(0.0, 200.0);
+    stage.lend(|around, _| comes(&warning, around));
+    let front = stage.events.spawned[0].1.at;
+    assert_eq!(front.y() - stage.her.place.y(), off);
+    assert_ne!(front, warning.place);
 }
 
 #[test]
