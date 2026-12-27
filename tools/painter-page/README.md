@@ -9,6 +9,7 @@ writes (`paint::card`) is carried out here by the card of the game's own page, `
 what the page draws.
 
 `draw.mjs --screens` draws the game's screens with their letters instead, in the sizes of a phone held both ways and of a
-computer's window, to be looked at: title, meters, pause, a loss, a won day, a long text, and a line at every size.
+computer's window, to be looked at: title, meters, pause, a loss, a won day, a long text, and a line at every size. The old game's
+own pictures of the same states come from `game/recordings/screens/pictures.sh`.
 
 `draw.mjs --card` draws by the graphics card instead of by software, which is how a fault that only a card shows is seen.

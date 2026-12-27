@@ -3,8 +3,8 @@ use super::{Glass, Painter, setup};
 use base::{Color, Rect, Vec2};
 use paint::card::{CardTexture, CardWork, QUAD_BYTES, READS};
 use paint::{
-    DrawList, Drawn, FakeLetters, FakePictures, Harbor, HarborPicture, Layer, PictureId,
-    PictureNow, Pictures, Region, Shape, SheetId, Shine, Turn,
+    DrawList, Drawn, FakeLetters, FakePictures, Harbor, HarborPicture, Layer, Letter, Letters,
+    PictureId, PictureNow, Pictures, Region, Shape, SheetId, Shine, Turn,
 };
 
 /// A picture of 40 by 60 px of which the sheet has the 20 by 30 from (10, 20) on; [`LOPSIDED`] has them from (5, 20) on.
@@ -411,6 +411,36 @@ fn every_outline_of_a_line_of_text_lies_under_its_letters() {
     );
 }
 
+/// The fake's letters, but a space with nothing to show and no `?` at all.
+struct SomeLetters;
+
+impl Letters for SomeLetters {
+    fn letter(&self, letter: char, size: f64, outline: Option<f64>) -> Option<Letter> {
+        let mut found = FakeLetters(SheetId(9)).letter(letter, size, outline)?;
+        if letter == ' ' {
+            found.from = Rect::default();
+        }
+        (letter != '?').then_some(found)
+    }
+}
+
+#[test]
+fn a_space_lays_nothing_and_a_letter_the_sheet_has_not_is_left_out_of_its_line() {
+    let what = Shape::Text {
+        words: "a ?b".to_owned(),
+        at: Vec2::new(1000.0, 1100.0),
+        size: 20.0,
+        outline: None,
+    };
+    let mut list = DrawList::default();
+    list.begin(now());
+    list.add(Drawn::new(Layer::Entities, 0.0, what));
+    let mut work = CardWork::default();
+    Painter::default().paint(&list, &GLASS, &Trimmed, &SomeLetters, &mut work);
+    let across: Vec<f32> = quads(&work)[1..].iter().map(|quad| quad.at[0]).collect();
+    assert_eq!(across, [0.0, 20.0]);
+}
+
 #[test]
 fn letters_and_their_outline_take_the_days_light_and_are_read_by_their_edge() {
     let what = Shape::Text {
@@ -422,7 +452,15 @@ fn letters_and_their_outline_take_the_days_light_and_are_read_by_their_edge() {
     let tint = Color::with_alpha(1.0, 1.0, 0.0, 0.5);
     let light = Color::new(0.5, 0.5, 0.25);
     let line = Drawn::new(Layer::Entities, 0.0, what).tinted(tint);
-    let quads = quads(&work_of(PictureNow { light, ..now() }, &[line])).split_off(1);
+    let work = work_of(PictureNow { light, ..now() }, &[line]);
+    let reads = work.calls.iter().flat_map(|call| call.reads);
+    assert!(
+        reads
+            .flatten()
+            .any(|read| read == CardTexture::Sheet(SheetId(9))),
+        "off the letters' own sheet"
+    );
+    let quads = quads(&work).split_off(1);
     let laid: Vec<([f32; 4], u8)> = quads.iter().map(|quad| (quad.tint, quad.way)).collect();
     assert_eq!(
         laid,

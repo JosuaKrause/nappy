@@ -87,10 +87,16 @@ fn a_letter_stands_on_its_line_with_room_for_its_edge_and_its_outline() {
         let room = |side: f64| (side - outline) / px;
         let above = room(-laid.on.position.y() - 1462.0 / 2048.0 * size);
         let below = room(laid.on.end().y());
-        // At least four px of the sheet for the edge to grow soft in, and not all the sheet has.
+        // At least five px of the sheet for the edge to grow soft in, and not all the sheet has.
         for left in [above, below] {
-            assert!((4.0..7.5).contains(&left), "{size} {outline}: {left}");
+            assert!((4.999..7.5).contains(&left), "{size} {outline}: {left}");
         }
+        // And as much room on its left as on its right, since an `I` stands in the middle of its way.
+        let middle = laid.on.position.x() + laid.on.size.x() / 2.0;
+        assert!(
+            (middle - laid.width / 2.0).abs() < 1.5 * px,
+            "{size}: {middle}"
+        );
         assert!((laid.on.size.x() / laid.from.size.x() - px).abs() < 1e-5);
         assert!((laid.on.size.y() / laid.from.size.y() - px).abs() < 1e-5);
     }
