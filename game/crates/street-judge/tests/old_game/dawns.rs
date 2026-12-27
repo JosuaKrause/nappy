@@ -118,7 +118,10 @@ fn ground(map: &CityMap, day: i64, said: &Json) -> (Today, Rc<ReachabilityGrid>)
         day,
     };
     let mut today = Today::new(map);
-    today.repaint(map, &arcs, &wishes, trace);
+    // A city no day was ever painted over, the escape's on a run that played none, is as it was made.
+    if wishes.act != 0 {
+        today.repaint(map, &arcs, &wishes, trace);
+    }
     let grid = ReachabilityGrid::build(CityNow { map, today: &today }, Some(Mover::ground()));
     today.set_closure_tree_pits(&list(of(said, "closure_pits"), cell));
     let closures = pairs(

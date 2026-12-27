@@ -12,6 +12,8 @@ const LARGE := [
 const SMALL := [
 	[4242, {}, [1, 9]],
 ]
+## The seed whose escape city is asked too, in the small set alone, on a run of its own that plays no day.
+const ESCAPE_SEED := 4242
 
 
 func _initialize() -> void:
@@ -46,10 +48,27 @@ func _ask() -> void:
 		var of_rows: Array[String] = run.call("row_faults")
 		faults.append_array(of_rows)
 		await run.call("close")
-		if not faults.is_empty():
-			for fault in faults:
-				printerr("ask.gd: %s" % fault)
-			quit(1)
+		if _stops_on(faults):
+			return
+	if words[1] == "small" and (words.size() <= 3 or words[3] == str(ESCAPE_SEED)):
+		var run: RefCounted = script.new()
+		run.call("open_judged", self, words[0], ESCAPE_SEED, {}, [] as Array[int], false)
+		var faults: Array[String] = run.get("faults")
+		if faults.is_empty():
+			await run.call("play_the_escape")
+		var of_rows: Array[String] = run.call("row_faults")
+		faults.append_array(of_rows)
+		await run.call("close")
+		if _stops_on(faults):
 			return
 	FileAccess.open(words[0].path_join("done"), FileAccess.WRITE).store_string("done")
 	quit()
+
+
+## Says what went wrong and ends the asking, where anything did.
+func _stops_on(faults: Array[String]) -> bool:
+	for fault in faults:
+		printerr("ask.gd: %s" % fault)
+	if not faults.is_empty():
+		quit(1)
+	return not faults.is_empty()
