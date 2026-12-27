@@ -1,6 +1,6 @@
 //! What the browser's page calls once a picture: the city is made while the page says so, then she walks.
 
-use crate::{City, Made, Play, run_config, run_of};
+use crate::{City, Made, Play, comers, run_config, run_of};
 use base::screen::DESIGN_SIZE;
 use base::{Rect, RunTrace, Vec2, tuning};
 use controls::{Controls, Glass, Now, ReturnWindow, SoftArrival};
@@ -9,7 +9,7 @@ use paint::SheetId;
 use paint::card::CardWork;
 use painter::Painter;
 use ports::{ScreenFit, ScreenInput, StartMoment};
-use rows::RunConfig;
+use rows::{EventCatalogue, RunConfig};
 use shell::{Asks, Lent, STEPS_A_SECOND, Setup, SheetFile, Start};
 use std::rc::Rc;
 
@@ -20,7 +20,7 @@ const SEED: i64 = 4242;
 /// The sheets that are on nearly every picture of a street, asked for before there is a city to say which it needs, so that they
 /// come while it is made. The parent's own is asked for with them. The page asks for these before anything else it
 /// does ([`Page::ahead`]).
-const FIRST_SHEETS: [&str; 8] = [
+const FIRST_SHEETS: [&str; 9] = [
     "ground",
     "house_fronts",
     "street_kit",
@@ -29,6 +29,8 @@ const FIRST_SHEETS: [&str; 8] = [
     "stroller",
     "moving_rooms",
     "ui",
+    // Who any day's streets have on foot: the old man who shouts, the man with the leaf blower and whoever walks a dog.
+    "men",
 ];
 
 /// The rest of what a city is drawn from, fetched once she walks and before she comes to a park or to the city's edge.
@@ -64,6 +66,8 @@ pub struct Page {
     run: Option<RunState>,
     /// The sheet of who walks.
     parent: &'static str,
+    /// The day she walks, by its number, and the sheets of whom it can bring (`comers.rs`).
+    comers: Option<(i64, Vec<SheetId>)>,
     stage: Option<Stage>,
     controls: Controls,
     returned: ReturnWindow,
@@ -124,6 +128,7 @@ impl Page {
             } else {
                 "mother"
             },
+            comers: None,
             run: Some(run),
             config,
             made: Rc::new(made),
@@ -159,6 +164,24 @@ impl Page {
         all.filter(|(_, name)| is_asked(name))
             .map(|(sheet, _)| sheet)
             .collect()
+    }
+
+    /// From her first step on, at every picture: whom the day can bring is named, so that their sheets come and stay.
+    fn name_the_comers(&mut self, lent: &mut Lent<'_>) {
+        let Some(Stage::Walked(play)) = &self.stage else {
+            return;
+        };
+        let spec = &play.day().spec;
+        let day = spec.day_number();
+        if self.comers.as_ref().is_none_or(|(of, _)| *of != day) {
+            let lattice = Rc::new(play.city().map.lattice().clone());
+            let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+            let sheets = comers::sheets_of(&rows, spec, self.made.pictures.pictures());
+            self.comers = Some((day, sheets));
+        }
+        if let Some((_, sheets)) = &self.comers {
+            lent.sheets.name(sheets, *lent.now);
+        }
     }
 
     /// One piece of the start.
@@ -358,6 +381,8 @@ impl shell::Game for Page {
         for problem in lent.sheets.take_problems() {
             lent.page.log(&problem);
         }
+        // Before the picture's own sheets are named, which stay the last that are.
+        self.name_the_comers(lent);
         let stage = self
             .stage
             .take()
