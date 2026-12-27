@@ -30,13 +30,26 @@ impl<'a> Stage<'a> {
         pictures: &'a dyn Pictures,
         list: &'a mut DrawList,
     ) -> Option<Self> {
+        Self::reaching(seen, between, pictures, list, None)
+    }
+
+    /// The same for a thing that reaches farther than [`REACH`]: it is drawn where `box_of_it`, in the world, or the
+    /// reach round its place is in view.
+    pub(crate) fn reaching(
+        seen: &'a EventSeen,
+        between: f64,
+        pictures: &'a dyn Pictures,
+        list: &'a mut DrawList,
+        box_of_it: Option<Rect>,
+    ) -> Option<Self> {
         if seen.phase == EventPhase::Gone {
             return None;
         }
         let at = seen.place_before.lerp(seen.place, between);
         let reach = REACH + seen.row.look().trails_behind();
         let around = Rect::new(at.x() - reach, at.y() - reach, reach * 2.0, reach * 2.0);
-        list.shows(around).then_some(Self {
+        let shown = list.shows(around) || box_of_it.is_some_and(|area| list.shows(area));
+        shown.then_some(Self {
             seen,
             at,
             between,
@@ -94,15 +107,42 @@ impl<'a> Stage<'a> {
         is_mirrored: bool,
         tint: Color,
     ) {
+        self.stand_from(self.at, name, foot, size, is_mirrored, tint);
+    }
+
+    /// The same from a thing of the event that stands at `from` in the world, which it sorts at: a guard beside a
+    /// barrier.
+    pub(crate) fn stand_from(
+        &mut self,
+        from: Vec2,
+        name: &str,
+        foot: Vec2,
+        size: Option<Vec2>,
+        is_mirrored: bool,
+        tint: Color,
+    ) {
         let Some(picture) = self.pictures.find(name) else {
             return;
         };
-        let drawn = Drawn::standing(picture, self.at + foot, size, is_mirrored, self.pictures);
+        let drawn = Drawn::standing(picture, from + foot, size, is_mirrored, self.pictures);
         self.list.add(Drawn {
-            feet: self.at.y(),
+            feet: from.y(),
             tint,
             ..drawn
         });
+    }
+
+    /// A rendered shadow whose upper left corner is at `corner` from the event.
+    pub(crate) fn cast_picture(&mut self, name: &str, corner: Vec2) {
+        self.cast_picture_at(self.at, name, corner);
+    }
+
+    /// The same for a thing of the event that stands at `from` in the world.
+    pub(crate) fn cast_picture_at(&mut self, from: Vec2, name: &str, corner: Vec2) {
+        if let Some(picture) = self.pictures.find(name) {
+            let shadow = Shadow::Rendered(picture, from + corner);
+            paint::cast(&[shadow], from, self.pictures, self.list);
+        }
     }
 
     /// A picture in its own size and colors, lifted by the bob.
@@ -253,10 +293,25 @@ impl<'a> Stage<'a> {
         from: Vec2,
         stands: Option<StandsNow>,
     ) {
+        self.modelled_at(self.at, figure, pose, way, ground, from, stands);
+    }
+
+    /// The same for a figure of the event that stands at `node` in the world, which it sorts at.
+    #[allow(clippy::too_many_arguments)] // What a figure is drawn by, each said once.
+    pub(crate) fn modelled_at(
+        &mut self,
+        node: Vec2,
+        figure: ModelledFigure,
+        pose: FigurePose,
+        way: u8,
+        ground: f64,
+        from: Vec2,
+        stands: Option<StandsNow>,
+    ) {
         let name = figure.picture(pose, way, ground, stands);
         let foot = from + figure.off_his_ground(pose, way, ground) + figure.foot();
         let mirrored = figure.is_mirrored(pose, way);
-        self.stand(&name, foot, None, mirrored, Color::WHITE);
+        self.stand_from(node, &name, foot, None, mirrored, Color::WHITE);
     }
 
     /// Its long shadow, from the same place.
@@ -269,10 +324,20 @@ impl<'a> Stage<'a> {
         from: Vec2,
     ) {
         let (name, corner) = figure.shadow(pose, way, ground);
-        if let Some(picture) = self.pictures.find(&name) {
-            let shadow = Shadow::Rendered(picture, self.at + from + corner);
-            paint::cast(&[shadow], self.at, self.pictures, self.list);
-        }
+        self.cast_picture(&name, from + corner);
+    }
+
+    /// The same for a figure that stands at `node` in the world.
+    pub(crate) fn cast_modelled_at(
+        &mut self,
+        node: Vec2,
+        figure: ModelledFigure,
+        pose: FigurePose,
+        way: u8,
+        ground: f64,
+    ) {
+        let (name, corner) = figure.shadow(pose, way, ground);
+        self.cast_picture_at(node, &name, corner);
     }
 
     /// A picture laid again from its upper left corner, turned over left to right or not.
@@ -309,6 +374,17 @@ impl<'a> Stage<'a> {
     /// The caret over it: flashing while it warns, larger and higher the louder it is, doubled for what ends the day; none
     /// while what hangs over the street hides it whole. Called last by every look.
     pub(crate) fn caret(&mut self) {
+        let drop = if event_pictures::is_anchored_over_its_body(self.look()) {
+            self.body_anchor(self.view().0).y()
+        } else {
+            0.0
+        };
+        self.caret_over(self.at, Vec2::new(0.0, drop), self.at.y());
+    }
+
+    /// The same with its foot at `foot` from `from` in the world, sorted at `feet`: a scene that says where its own
+    /// mark stands.
+    pub(crate) fn caret_over(&mut self, from: Vec2, foot: Vec2, feet: f64) {
         let Some(caret) = self.seen.caret else {
             return;
         };
@@ -321,11 +397,6 @@ impl<'a> Stage<'a> {
             return;
         }
         let width = event_pictures::MARK_WIDTH * (0.55 + 0.45 * caret.strength);
-        let drop = if event_pictures::is_anchored_over_its_body(self.look()) {
-            self.body_anchor(self.view().0).y()
-        } else {
-            0.0
-        };
         let height = event_pictures::MARK_HEIGHT + 10.0 * caret.strength;
         let color = if caret.is_lethal {
             palette::MARK_LETHAL
@@ -333,12 +404,12 @@ impl<'a> Stage<'a> {
             palette::MARK_COSTLY
         };
         carets(
-            self.at + Vec2::new(0.0, drop - height),
+            from + Vec2::new(foot.x(), foot.y() - height),
             width,
             color,
             self.seen.is_telegraphing,
             caret.is_lethal,
-            self.at.y(),
+            feet,
             self.list,
         );
     }

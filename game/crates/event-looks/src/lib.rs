@@ -8,6 +8,7 @@ mod people_and_animals;
 mod vehicles_and_barriers;
 
 pub use people_and_animals::*;
+pub use vehicles_and_barriers::*;
 
 #[cfg(test)]
 mod tests;
