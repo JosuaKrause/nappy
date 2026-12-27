@@ -9,7 +9,7 @@ fn picked(stage: &mut crate::testing::Stage, tiles: &[Cell]) -> Option<Cell> {
     stage.lend(|around, _| {
         pick_reachable(
             tiles,
-            StartRule::LegalGround,
+            Wanted::at_dawn(StartRule::LegalGround),
             &mut chance,
             &mut Ways::default(),
             around,

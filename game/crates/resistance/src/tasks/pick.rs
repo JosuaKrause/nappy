@@ -1,11 +1,38 @@
 //! The draw of a place out of many: the day's stream picks one, and one she cannot be sent to is drawn again.
+//!
+//! What stands there for the task, where it brings a thing of its own, may stand over nothing: no foot of a tree or a
+//! lamp, and no other plan of the day.
 
 use super::way::Ways;
 use base::{Cell, Random, Rect, Vec2};
+use facts::{EventPlan, WorldMap};
 use ports::{AroundHer, ConfirmsAWay, Sight, StartAsk, StartRule};
+use rows::EventDef;
+use std::rc::Rc;
 
 /// How often a refused draw is drawn again before the nearest place that takes her stands in for it.
 const REDRAWS: usize = 24;
+
+/// What is asked of a tile beside the ground's own rule.
+#[derive(Clone, Copy)]
+pub(super) struct Wanted<'a> {
+    pub(super) legal: StartRule,
+    /// She walks: the way is confirmed from where she is, not from home with her nowhere.
+    pub(super) while_she_walks: bool,
+    /// The row that comes to stand there.
+    pub(super) row: Option<&'a Rc<EventDef>>,
+}
+
+impl Wanted<'_> {
+    /// What a dawn asks: a bare place under `legal`.
+    pub(super) fn at_dawn(legal: StartRule) -> Self {
+        Self {
+            legal,
+            while_she_walks: false,
+            row: None,
+        }
+    }
+}
 
 /// A tile of `candidates` she can be sent to today, drawn from `chance`; `None` where there is none.
 ///
@@ -14,7 +41,7 @@ const REDRAWS: usize = 24;
 /// of them it would draw the whole city's ground for one mark, and move the draw with everything that stands.
 pub(super) fn pick_reachable(
     candidates: &[Cell],
-    legal: StartRule,
+    wanted: Wanted<'_>,
     chance: &mut Random,
     ways: &mut Ways,
     around: &mut AroundHer<'_>,
@@ -24,7 +51,7 @@ pub(super) fn pick_reachable(
     let reachable: Vec<Cell> = candidates
         .iter()
         .copied()
-        .filter(|&tile| allows(around, legal, tile))
+        .filter(|&tile| allows(around, wanted.legal, tile))
         .collect();
     let unused: Vec<Cell> = reachable
         .iter()
@@ -36,14 +63,20 @@ pub(super) fn pick_reachable(
         return None;
     }
     let mut open = |tile: Cell| {
-        allows(around, StartRule::OpenToIt, tile)
-            && around.reach.reaches(tile)
-            && ways.lead_from_home_to(
-                tile,
-                &mut |around| allows(around, StartRule::OpenToIt, tile),
-                around,
-                confirms,
-            )
+        if !allows(around, StartRule::OpenToIt, tile)
+            || wanted
+                .row
+                .is_some_and(|row| stands_in_something(around, row, tile))
+            || !around.reach.reaches(tile)
+        {
+            return false;
+        }
+        let mut free = |around: &mut AroundHer<'_>| allows(around, StartRule::OpenToIt, tile);
+        if wanted.while_she_walks {
+            ways.lead_to(tile, &mut free, around, confirms)
+        } else {
+            ways.lead_from_home_to(tile, &mut free, around, confirms)
+        }
     };
     let mut drawn = draw(&pool, chance);
     for _ in 0..REDRAWS {
@@ -80,6 +113,30 @@ fn nearest_open(pool: &[Cell], from: Cell, open: &mut dyn FnMut(Cell) -> bool) -
         }
     }
     nearest
+}
+
+/// Whether `row`, put down on `tile` unplanned, would stand over the foot of a tree or a lamp or on the ground of a plan
+/// of the day that is not over.
+pub(super) fn stands_in_something(
+    around: &AroundHer<'_>,
+    row: &Rc<EventDef>,
+    tile: Cell,
+) -> bool {
+    let Some(city) = around.on.ground.city() else {
+        return false;
+    };
+    let at = city.tile_to_world(tile);
+    let heading = facts::unplanned_heading(&city, row, at);
+    if ports::stands_over_a_foot(city, row, at, heading) {
+        return true;
+    }
+    let mut there = EventPlan::new(row, at, &[]);
+    there.face(heading);
+    let plans = &*around.on.plans;
+    plans.ids().iter().any(|&id| {
+        let plan = plans.plan(id);
+        plan.is_placed() && !plans.today(id).is_spent() && plan.shares_ground_with(&there)
+    })
 }
 
 fn allows(around: &AroundHer<'_>, rule: StartRule, tile: Cell) -> bool {

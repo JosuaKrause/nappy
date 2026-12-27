@@ -12,22 +12,28 @@
 //! the task rides on), [`ResistanceTasks::touch`] once she has moved, and [`ResistanceTasks::carry_out_the_touch`] for
 //! what a completed place does.
 //!
-//! A task whose place has rules of its own hangs in as a [`Task`] of the table the tasks are made with.
+//! A task whose place has rules of its own hangs in as a [`Task`] by a line of the table [`TASKS`].
 //!
 //! Replaces `src/resistance/resistance_director.gd` and `src/resistance/contact_point.gd`. The red arrow's choice among
-//! several places, the look-alikes, day 10's deadline and who comes after her are not here yet.
+//! several places, the tasks of days 10, 11 and 13 and who comes after her are not here yet.
 
 mod alley;
+mod burnt_door;
 mod contact;
+mod district_door;
+mod errand;
 mod guard;
 mod mark;
+mod near;
 mod pick;
+mod swing;
 mod way;
 
-use base::{Cell, Random, Vec2, run_trace};
-use facts::{ChalkMarks, EventId, RunNews};
+use base::{Cell, Random, Vec2, run_trace, words};
+use facts::{ChalkMarks, EventId, RegionPlan, RunNews};
 use mark::Notice;
-use ports::{AroundHer, ConfirmsAWay, EventWord, StartRule, Told};
+use crate::ResistanceHappenings;
+use ports::{AroundHer, ConfirmsAWay, Cordon, EventWord, SendAsk, SendsToHer, StartRule, Told};
 use rows::resistance_steps::{self, Step, TargetKind};
 use way::Ways;
 
@@ -70,23 +76,67 @@ impl OnOffer {
     }
 }
 
-/// **A task whose place has rules of its own.** The tasks are made with a table of these; a task no line of it is of has
-/// no place, so reading its mark leaves the day without one.
-pub trait Task: Sync {
-    /// Whether these are the rules of `step`.
-    fn is_of(&self, step: &Step) -> bool;
-    /// Places the task of the mark she has just read at `mark`, `None` where it has nowhere to go today.
-    fn place(
-        &self,
-        step: &Step,
-        mark: Vec2,
-        chance: &mut Random,
-        around: &mut AroundHer<'_>,
-        confirms: &mut dyn ConfirmsAWay,
-    ) -> Option<OnOffer>;
-    /// What doing it changes, beside what every step's completion does.
-    fn done(&self, _offer: &OnOffer, _around: &mut AroundHer<'_>) {}
+/// What the tasks are lent besides what everybody is lent who sends things to her ([`AroundHer`]).
+pub struct ForTheTask<'a> {
+    pub confirms: &'a mut dyn ConfirmsAWay,
+    /// Who draws the ground round her at once, and lays a row on her way.
+    pub sender: &'a mut dyn SendsToHer,
+    /// Day 12's park is taken in the middle of what its swing does.
+    pub happenings: &'a mut ResistanceHappenings,
+    pub cordon: &'a mut dyn Cordon,
+    /// The day's districts, whose doors are day 9's task; `None` before they are walled.
+    pub districts: Option<&'a RegionPlan>,
 }
+
+/// All that a task's own rules ask with, lent for one call.
+struct Lent<'l, 'a, 'b> {
+    around: &'l mut AroundHer<'a>,
+    task: &'l mut ForTheTask<'b>,
+    chance: &'l mut Random,
+    ways: &'l mut Ways,
+}
+
+/// **A task whose place has rules of its own**, with what it keeps while the day lasts. It is made as its mark is read.
+trait Task {
+    /// Places the task of the mark she has just read at `mark`, `None` where it has nowhere to go today.
+    fn place(&mut self, step: &Step, mark: Vec2, lent: &mut Lent<'_, '_, '_>) -> Option<OnOffer>;
+    /// A step while it is on offer: which of several things she is at.
+    fn step(&mut self, _offer: &mut OnOffer, _lent: &mut Lent<'_, '_, '_>) {}
+    /// What doing it changes, beside what every step's completion does.
+    fn done(&mut self, _offer: &OnOffer, _lent: &mut Lent<'_, '_, '_>) {}
+    /// A step after it is done or lost: whoever has still to go.
+    fn after(&mut self, _delta: f64, _around: &mut AroundHer<'_>) {}
+    /// The door the task asks her to cross, where her crossing at `at`, going along `axis`, is of that one.
+    fn door_crossed(&self, _at: Vec2, _axis: Vec2, _around: &AroundHer<'_>) -> Option<Vec2> {
+        None
+    }
+}
+
+/// One line of the table of tasks: which steps it is of, and how its task is made.
+struct TaskLine {
+    is_of: fn(&Step) -> bool,
+    make: fn() -> Box<dyn Task>,
+}
+
+/// The tasks with rules of their own. A task no line is of has no place, so reading its mark leaves the day without one.
+const TASKS: &[TaskLine] = &[
+    TaskLine {
+        is_of: |step| step.target_kind() == TargetKind::Event && !step.is_a_guarded_band,
+        make: || Box::new(errand::Errand::default()),
+    },
+    TaskLine {
+        is_of: |step| step.target_kind() == TargetKind::Scar,
+        make: || Box::new(burnt_door::BurntDoor),
+    },
+    TaskLine {
+        is_of: |step| step.target_kind() == TargetKind::Door,
+        make: || Box::new(district_door::DistrictDoor::default()),
+    },
+    TaskLine {
+        is_of: |step| step.target_kind() == TargetKind::ParkSwing,
+        make: || Box::new(swing::Swing),
+    },
+];
 
 /// Where the day's step stands. **One value**: she is offered one place or none, and it is open, touched or done.
 #[derive(Clone, Debug, Default)]
@@ -104,10 +154,12 @@ enum Today {
 }
 
 /// The resistance's task of the day that is walked.
-#[derive(Clone, Default)]
+#[derive(Default)]
 pub struct ResistanceTasks {
-    /// The rules of the tasks that have their own.
-    rules: &'static [&'static dyn Task],
+    /// The tasks with rules of their own.
+    lines: &'static [TaskLine],
+    /// The day's task from the step its mark is read in.
+    task: Option<Box<dyn Task>>,
     day: i64,
     /// The day's own stream, none before a day has begun. The guard of a mark that moves is drawn from it too.
     chance: Option<Random>,
@@ -124,9 +176,13 @@ pub struct ResistanceTasks {
 }
 
 impl ResistanceTasks {
-    pub fn new(rules: &'static [&'static dyn Task]) -> Self {
+    pub fn new() -> Self {
+        Self::with(TASKS)
+    }
+
+    fn with(lines: &'static [TaskLine]) -> Self {
         Self {
-            rules,
+            lines,
             ..Self::default()
         }
     }
@@ -142,7 +198,7 @@ impl ResistanceTasks {
         around: &mut AroundHer<'_>,
         confirms: &mut dyn ConfirmsAWay,
     ) {
-        *self = Self::new(self.rules);
+        *self = Self::with(self.lines);
         self.day = day;
         let mut chance = around.run.day_rng(day, "resistance");
         // A try of a day begins without the package, the first and each one after a lost nerve.
@@ -197,9 +253,12 @@ impl ResistanceTasks {
         &mut self,
         delta: f64,
         around: &mut AroundHer<'_>,
-        confirms: &mut dyn ConfirmsAWay,
+        lent: &mut ForTheTask<'_>,
     ) {
-        let Today::Open { offer, .. } = &self.today else {
+        let Today::Open { offer, .. } = &mut self.today else {
+            if let Some(task) = &mut self.task {
+                task.after(delta, around);
+            }
             return;
         };
         if let Some(rider) = offer.rider
@@ -214,7 +273,15 @@ impl ResistanceTasks {
             return;
         }
         if offer.step.is_pickup {
-            self.watch_the_mark(delta, around, confirms);
+            self.watch_the_mark(delta, around, lent.confirms);
+        } else if let (Some(task), Some(chance)) = (&mut self.task, &mut self.chance) {
+            let mut lent = Lent {
+                around,
+                task: lent,
+                chance,
+                ways: &mut self.ways,
+            };
+            task.step(offer, &mut lent);
         }
     }
 
@@ -325,20 +392,39 @@ impl ResistanceTasks {
         }
     }
 
-    /// Completes a place that is done by being let through it: the call of who lets her through.
-    pub fn let_through(&mut self) {
-        if let Today::Open { offer, .. } = &self.today
-            && offer.touch == Touch::Crossing
-        {
-            self.today = Today::Touched(offer.clone());
-        }
+    /// She crossed a door of the districts at `at`, going along `axis`, let through after an inspection where `inspected`:
+    /// day 9's task is done where it is that door. The root says it for each crossing told
+    /// ([`Told::DoorCrossed`]) and carries out the touch right after.
+    pub fn crossed_a_door(
+        &mut self,
+        at: Vec2,
+        axis: Vec2,
+        inspected: bool,
+        around: &mut AroundHer<'_>,
+    ) {
+        let (Today::Open { offer, .. }, Some(task)) = (&self.today, &self.task) else {
+            return;
+        };
+        let Some(door) = task.door_crossed(at, axis, around) else {
+            return;
+        };
+        let tile = run_trace::tile(around.on.ground.world_to_tile(door));
+        let how = if inspected {
+            "let through after the inspection"
+        } else {
+            "under the boom, not inspected"
+        };
+        let index = offer.step.index;
+        let line = format!("step {index}: she crossed the district door at {tile}, {how}");
+        around.trace.note("contact", line);
+        self.today = Today::Touched(offer.clone());
     }
 
     /// What the place she touched in this step does. A mark places the task it names at once, so a task is one day.
     pub fn carry_out_the_touch(
         &mut self,
         around: &mut AroundHer<'_>,
-        confirms: &mut dyn ConfirmsAWay,
+        lent: &mut ForTheTask<'_>,
     ) {
         let Today::Touched(offer) = &self.today else {
             return;
@@ -358,7 +444,7 @@ impl ResistanceTasks {
             let tile = around.on.ground.world_to_tile(offer.at);
             around.run.facts_mut().record_completed_alley_tile(tile);
             self.read_mark = Some(offer.at);
-            self.place_the_task(index + 1, offer.at, around, confirms);
+            self.place_the_task(index + 1, offer.at, around, lent);
             return;
         }
         if step.applies_package_weight {
@@ -366,16 +452,18 @@ impl ResistanceTasks {
             let line = "the package is heavier now; the rest of today costs more";
             around.trace.note("contact", line.to_owned());
         }
-        if let Some(rules) = self.rules_of(step) {
-            rules.done(&offer, around);
+        if let (Some(task), Some(chance)) = (&mut self.task, &mut self.chance) {
+            let mut lent = Lent {
+                around,
+                task: lent,
+                chance,
+                ways: &mut self.ways,
+            };
+            task.done(&offer, &mut lent);
         }
         if step.needs_goal {
             around.run.resistance_mut().record_the_sabotage();
         }
-    }
-
-    fn rules_of(&self, step: &Step) -> Option<&'static dyn Task> {
-        self.rules.iter().copied().find(|rules| rules.is_of(step))
     }
 
     fn place_the_task(
@@ -383,21 +471,41 @@ impl ResistanceTasks {
         index: i64,
         mark: Vec2,
         around: &mut AroundHer<'_>,
-        confirms: &mut dyn ConfirmsAWay,
+        lent: &mut ForTheTask<'_>,
     ) {
         self.today = Today::Nothing;
         let steps = resistance_steps::all();
-        let Some(task) = resistance_steps::by_index(index, &steps) else {
+        let Some(step) = resistance_steps::by_index(index, &steps) else {
             return;
         };
-        let (Some(rules), Some(chance)) = (self.rules_of(&task), &mut self.chance) else {
+        let (Some(line), Some(chance)) = (
+            self.lines.iter().find(|line| (line.is_of)(&step)),
+            &mut self.chance,
+        ) else {
             return;
         };
-        let Some(offer) = rules.place(&task, mark, chance, around, confirms) else {
-            return;
-        };
-        tell_it_is_on_offer(&offer, around);
-        self.today = Today::Open { offer, pulsed: 0.0 };
+        let mut task = (line.make)();
+        let placed = task.place(
+            &step,
+            mark,
+            &mut Lent {
+                around,
+                task: lent,
+                chance,
+                ways: &mut self.ways,
+            },
+        );
+        if let Some(offer) = placed {
+            tell_it_is_on_offer(&offer, around);
+            let away = words::fixed(mark.distance_to(offer.at), 0);
+            let line = format!("step {index} stands {away}px from the mark it was read at");
+            around.trace.note("contact", line);
+            self.today = Today::Open { offer, pulsed: 0.0 };
+            self.task = Some(task);
+        } else {
+            around.reach.keep_a_way_to(None);
+        }
+        lay_its_row_on_her_way(&step, lent.sender, around);
     }
 
     /// The step she is offered, done or not, `None` on a day without one.
@@ -446,6 +554,29 @@ impl ResistanceTasks {
     pub fn guard_of_the_mark(&self) -> Option<EventId> {
         self.guard
     }
+}
+
+/// A second of the task's things is on her way within the next few she meets, for the tasks any of them does. It is asked
+/// for whether or not the task found its place.
+fn lay_its_row_on_her_way(
+    step: &Step,
+    sender: &mut dyn SendsToHer,
+    around: &mut AroundHer<'_>,
+) {
+    let Ok(size @ 1..) = u32::try_from(step.rigs_within) else {
+        return;
+    };
+    let row = if step.target_kind() == TargetKind::Mast {
+        around.rows.mast()
+    } else {
+        around.rows.by_id(step.task_event_id)
+    };
+    let ask = SendAsk::OnHerRoute {
+        rows: row.into_iter().collect(),
+        size,
+        just_ahead: step.lays_its_rigged_row_just_ahead(),
+    };
+    sender.ask(ask, around);
 }
 
 fn tell_it_is_on_offer(offer: &OnOffer, around: &mut AroundHer<'_>) {
@@ -506,7 +637,14 @@ fn place_at_dawn(
             StartRule::GroundEvenIfHeld,
         )
     };
-    let ground = pick::pick_reachable(&tiles, legal, chance, ways, around, confirms)?;
+    let ground = pick::pick_reachable(
+        &tiles,
+        pick::Wanted::at_dawn(legal),
+        chance,
+        ways,
+        around,
+        confirms,
+    )?;
     if step.is_pickup {
         let at = around.on.ground.tile_to_world(ground);
         return Some(OnOffer::of_a_place(

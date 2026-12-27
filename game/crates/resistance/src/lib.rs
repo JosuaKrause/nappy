@@ -19,4 +19,4 @@ pub use happenings::{
     BesideHer, COLUMN_DAY, MARKET_DAY, ResistanceHappenings, every_days_pages, pages_of,
 };
 pub use neighbor_starts::{NeighborStarts, StartsAmong};
-pub use tasks::{OnOffer, ResistanceTasks, Task, Touch};
+pub use tasks::{ForTheTask, OnOffer, ResistanceTasks, Touch};

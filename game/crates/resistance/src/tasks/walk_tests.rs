@@ -30,9 +30,24 @@ fn two_alleys() -> Stage {
     stage
 }
 
+/// What a step's call is lent besides, with nothing of the districts.
+fn for_the_task<'a>(
+    beside: &'a mut crate::BesideHer<'_>,
+    confirms: &'a mut FakeConfirms,
+    happenings: &'a mut ResistanceHappenings,
+) -> ForTheTask<'a> {
+    ForTheTask {
+        confirms,
+        sender: &mut *beside.sender,
+        happenings,
+        cordon: &mut *beside.cordon,
+        districts: None,
+    }
+}
+
 /// Day 6 begun with its mark, the guard asleep at his post.
-fn begun(stage: &mut Stage, day: i64, rules: &'static [&'static dyn Task]) -> ResistanceTasks {
-    let mut tasks = ResistanceTasks::new(rules);
+fn begun(stage: &mut Stage, day: i64, lines: &'static [TaskLine]) -> ResistanceTasks {
+    let mut tasks = ResistanceTasks::with(lines);
     stage.lend(|around, _| tasks.begin_day(day, around, &mut FakeConfirms(true)));
     if let Some(id) = tasks.guard_of_the_mark() {
         stage.events.live.get_mut(id).expect("he stands").is.waiting = true;
@@ -53,13 +68,19 @@ fn put(stage: &mut Stage, at: Vec2) {
 }
 
 fn walk(stage: &mut Stage, tasks: &mut ResistanceTasks, seconds: f64, a_way_stands: bool) {
-    stage.lend(|around, _| tasks.step(seconds, around, &mut FakeConfirms(a_way_stands)));
+    stage.lend(|around, beside| {
+        let mut confirms = FakeConfirms(a_way_stands);
+        let mut happenings = ResistanceHappenings::new();
+        tasks.step(seconds, around, &mut for_the_task(beside, &mut confirms, &mut happenings));
+    });
 }
 
 fn touch(stage: &mut Stage, tasks: &mut ResistanceTasks) {
-    stage.lend(|around, _| {
+    stage.lend(|around, beside| {
+        let mut happenings = ResistanceHappenings::new();
         tasks.touch(0.5, around);
-        tasks.carry_out_the_touch(around, &mut FakeConfirms(true));
+        let mut confirms = FakeConfirms(true);
+        tasks.carry_out_the_touch(around, &mut for_the_task(beside, &mut confirms, &mut happenings));
     });
 }
 
@@ -150,17 +171,7 @@ fn a_mark_she_has_noticed_is_told_and_never_moves() {
 struct Placed;
 
 impl Task for Placed {
-    fn is_of(&self, _: &Step) -> bool {
-        true
-    }
-    fn place(
-        &self,
-        step: &Step,
-        mark: Vec2,
-        _: &mut Random,
-        _: &mut AroundHer<'_>,
-        _: &mut dyn ConfirmsAWay,
-    ) -> Option<OnOffer> {
+    fn place(&mut self, step: &Step, mark: Vec2, _: &mut Lent<'_, '_, '_>) -> Option<OnOffer> {
         let at = mark + Vec2::new(500.0, 0.0);
         Some(OnOffer::of_a_place(
             step.clone(),
@@ -170,12 +181,15 @@ impl Task for Placed {
             REACH,
         ))
     }
-    fn done(&self, _: &OnOffer, around: &mut AroundHer<'_>) {
-        around.trace.note("contact", "done by its rules".to_owned());
+    fn done(&mut self, _: &OnOffer, lent: &mut Lent<'_, '_, '_>) {
+        lent.around.trace.note("contact", "done by its rules".to_owned());
     }
 }
 
-const PLACED: &[&dyn Task] = &[&Placed];
+const PLACED: &[TaskLine] = &[TaskLine {
+    is_of: |_| true,
+    make: || Box::new(Placed),
+}];
 
 #[test]
 fn a_mark_touched_is_done_and_places_its_task_in_the_same_step() {
@@ -274,7 +288,7 @@ fn the_last_nights_door_is_offered_at_dawn_touched_at_its_reach_and_is_the_sabot
     touch(&mut stage, &mut tasks);
     assert!(!stage.run.resistance().sabotage_went_through());
     // No distance but its own: a door is not one she is let through.
-    stage.lend(|_, _| tasks.let_through());
+    stage.lend(|around, _| tasks.crossed_a_door(door, Vec2::UP, true, around));
     assert!(tasks.arrow_points_at().is_some());
     put(&mut stage, door + Vec2::new(0.0, reach - 0.5));
     touch(&mut stage, &mut tasks);
