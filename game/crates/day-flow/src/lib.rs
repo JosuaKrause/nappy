@@ -21,6 +21,10 @@
 //! next step on: [`Day::walk_into_the_way_out`] between the scenes that lead her and her own step, and
 //! [`Day::hold_the_loss`] once the scenes have run.
 //!
+//! **The next dawn**, which is made in one step and hangs the page for as long, has two moments where nothing moves:
+//! while the screen after a day stands (once [`SceneNews::LossShown`] was told of a loss, and at the end itself of a
+//! won day; [`finish_day`] has moved the calendar by then), and at the morning fade's black ([`Day::advance_the_fade`]).
+//!
 //! **In a picture**, after hers: [`Day::watch_the_door`], [`Day::advance_the_fade`], [`Day::draw`].
 
 mod clock;
