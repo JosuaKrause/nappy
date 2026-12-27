@@ -5,3 +5,8 @@
 
 mod manager;
 mod sent_to_her;
+
+pub use manager::{
+    AroundTheEvents, AroundTheWalls, BeforeTheRows, Blackout, EventManager, Living, Pastes,
+    PlannedBy, PosterWalls, StreamsBy, WalkPlans, before_the_rows, hold_the_streets,
+};

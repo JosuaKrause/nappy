@@ -17,7 +17,7 @@ use crate::{
 use base::crowd_numbers::{box_index, is_for};
 use base::floats::{clampf, minf, signf};
 use base::polygons::closest_on_segment;
-use base::{Cell, Vec2, VehicleFootprint, tuning};
+use base::{Cell, Vec2, VehicleFootprint, run_trace, tuning};
 use facts::{CityNow, CrowdLanes, EventId, PlanId, WorldMap};
 use rows::EventDef;
 use std::rc::Rc;
@@ -543,6 +543,11 @@ impl WarningBoard {
         }
     }
 
+    /// How long the warning on `line` has been up.
+    fn shown_for(&self, line: usize) -> f64 {
+        self.up.get(line).map_or(0.0, |up| up.shown)
+    }
+
     /// Takes down what is over.
     pub fn sweep(&mut self) {
         self.up.retain(|up| !up.is_over);
@@ -648,6 +653,14 @@ pub fn run_the_warnings(delta: f64, around: &mut AroundHer<'_>, owner: &mut Asks
                 .get(id)
                 .expect("a warning that is up")
                 .clone();
+            let shown_for = around.warnings.shown_for(line);
+            let at = around.on.ground.world_to_tile(her);
+            let text = format!(
+                "{}'s warning is withdrawn after {shown_for:.2}s: nowhere out of sight to put it at {}",
+                warned.logged_name,
+                run_trace::tile(at)
+            );
+            around.trace.note("ahead", text);
             owner(warned.by, &mut |owns| {
                 owns.was_withdrawn(&warned, id, around)
             });

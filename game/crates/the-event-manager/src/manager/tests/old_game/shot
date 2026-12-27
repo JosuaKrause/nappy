@@ -1,0 +1,73 @@
+plan market_stall 100 1
+plan moving_van 620 0
+plan market_stall 1490 0
+plan moving_van 1500 0
+plan market_stall 2900 0
+plan moving_van 4200 0
+way 6400 0000000000007940 000000000000d03f
+figures
+figures 620
+figures 620
+figures 620
+figures 620 1490
+figures 620 1490 1500
+figures 620 1490 1500
+figures 620 1490 1500
+figures 620 1490 1500
+figures 620 1490 1500
+figures 620 1490 1500
+figures 620 1490 1500
+figures 620 1490 1500
+figures 620 1490 1500
+figures 620 1490 1500
+figures 620 1490 1500
+figures 620 1490 1500
+figures 620 1490 1500
+figures 1490 1500 2900
+figures 1490 1500 2900
+figures 1490 1500 2900
+figures 1490 1500 2900
+figures 1490 1500 2900
+figures 1490 1500 2900
+figures 1490 1500 2900
+figures 1490 1500 2900
+figures 1490 1500 2900
+figures 2900
+figures 2900
+figures 2900
+figures 2900
+figures 2900 4200
+figures 2900 4200
+figures 2900 4200
+figures 2900 4200
+figures 2900 4200
+figures 2900 4200
+figures 2900 4200
+figures 2900 4200
+figures 2900 4200
+figures 2900 4200
+figures 4200
+figures 4200
+figures 4200
+figures 4200
+figures 4200
+figures 4200
+figures 4200
+figures 4200
+figures 4200
+figures 4200
+figures 4200
+figures 4200
+figures 4200
+figures
+figures
+figures
+figures
+figures
+figures
+figures
+figures
+figures
+figures
+figures
+figures

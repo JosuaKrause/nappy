@@ -161,3 +161,7 @@ feature.
   the partly animated pictures, the pose of a man who comes after her, which pictures are held whole, and on a city what
   each placement covers and which way a hut's doorway looks. `picture-tables/ask.sh --help` says how it is run; its small
   set is `crates/picture-tables/tests/old_game/answers/`, and `picture-tables/large.sha256` holds the large one's sums.
+- **`the-event-manager/`** asks what no recorded walk reaches of the live events: whether a plan may set off, what comes
+  again, how the escape and a scene's recipe begin, what the opening shot stands, which rider is the pelican, and on four
+  cities which tiles a tag may stand on and which sheets hang after a morning. `the-event-manager/ask.sh --help` says how
+  it is run; its answers stand in `crates/the-event-manager/src/manager/tests/old_game/`.
