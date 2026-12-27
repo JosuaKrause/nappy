@@ -9,7 +9,8 @@ const RoutesFile := preload("routes_file.gd")
 const Questions := preload("routes_questions.gd")
 
 
-## Day 0 is the tree the city was made against.
+## Day 0 is the run's reference tree grown on the finished city. The tree the city was made against is another: the maker
+## asks for it midway, before it places a dead end or a big building.
 func record(folder: String, is_large: bool) -> void:
 	var asking := Asking.new(folder.path_join("routes.answers"), 40 if is_large else 12)
 	var writer := RoutesFile.new()

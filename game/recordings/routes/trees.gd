@@ -12,7 +12,9 @@ const DAYS: Array[int] = [0, 1, 5, 9, 14]
 
 
 ## The small set keeps of each tree the length and the hash of each field, since whole trees would not fit beside the
-## cities. A day 0 is the tree the city was made against.
+## cities. A day 0 is the run's reference tree grown on the finished city. The tree the city was made against is another:
+## the maker asks for it midway, before it places a dead end or a big building, and the walk at random then runs over
+## another graph.
 func record(folder: String, is_large: bool) -> void:
 	var writer := RoutesFile.new()
 	var list := FileAccess.open(folder.path_join("routes.list"), FileAccess.WRITE)

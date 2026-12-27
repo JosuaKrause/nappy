@@ -68,6 +68,22 @@ pub(crate) fn lay_a_park(draft: &mut CityDraft, blocks: CellRect) {
     draft.fill_rect(ground, TileType::Park);
 }
 
+/// A court inside `block`, a calm area with one archway, down to the street south of it. Gives the court's ground.
+pub(crate) fn lay_a_court(draft: &mut CityDraft, block: Cell) -> CellRect {
+    let lot = draft.laid().lattice().block_rect(block);
+    let court = CellRect::new(lot.position.x + 2, lot.position.y + 2, 4, 4);
+    let way_in = lot.end().y - court.end().y;
+    let archway = CellRect::new(court.position.x + 2, court.end().y, 2, way_in);
+    draft.plan_block(block, BlockPlan::of(BlockPurpose::Courtyard));
+    let mut layout = BlockLayout::new();
+    layout.carve_open_ground(court);
+    layout.carve_passage(archway);
+    draft.carve_block(block, layout);
+    draft.fill_rect(court, TileType::Courtyard);
+    draft.fill_rect(archway, TileType::Alley);
+    court
+}
+
 /// Makes `street` a dead end: gone, with a wall across one of its ends.
 pub(crate) fn wall_off(draft: &mut CityDraft, street: StreetId, at_a: bool) {
     let network = draft.laid().street_network();

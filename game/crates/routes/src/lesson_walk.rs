@@ -18,8 +18,8 @@ use rows::tutorial_lessons::{Layout, Lesson};
 const LESSONS: [Lesson; 7] = [
     Lesson::AShutSidewalk,
     Lesson::NoiseWithLessRoom,
-    Lesson::CrossingWithNoCars,
     Lesson::CrossingWithCars,
+    Lesson::CrossingWithNoVan,
     Lesson::TimingTheYeller,
     Lesson::APinchOnHerSidewalk,
     Lesson::CrossingInTraffic,

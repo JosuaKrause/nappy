@@ -106,8 +106,8 @@ fn lesson(of: Lesson) -> Json {
     text(match of {
         Lesson::AShutSidewalk => "A_SHUT_SIDEWALK",
         Lesson::NoiseWithLessRoom => "NOISE_WITH_LESS_ROOM",
-        Lesson::CrossingWithNoCars => "CROSSING_WITH_NO_CARS",
         Lesson::CrossingWithCars => "CROSSING_WITH_CARS",
+        Lesson::CrossingWithNoVan => "CROSSING_WITH_NO_VAN",
         Lesson::TimingTheYeller => "TIMING_THE_YELLER",
         Lesson::APinchOnHerSidewalk => "A_PINCH_ON_HER_SIDEWALK",
         Lesson::CrossingInTraffic => "CROSSING_IN_TRAFFIC",

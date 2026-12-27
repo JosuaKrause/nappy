@@ -152,6 +152,8 @@ fn the_units_run_from_her_step_to_the_park_and_count_on_without_a_gap() {
     with_both(|map, _, first, second| {
         for laid in [first.found(), second.found()] {
             assert_eq!(laid.units[0].rect, map.home_tile_rect());
+            // Her door is in the south front of her block, so she steps down onto her street.
+            assert_eq!(laid.units[0].step, Cell::DOWN);
             assert_eq!(
                 (laid.units[0].starts_after, laid.units[1].starts_after),
                 (0, 0)
@@ -168,6 +170,19 @@ fn the_units_run_from_her_step_to_the_park_and_count_on_without_a_gap() {
                     1
                 };
                 assert_eq!(pair[1].starts_after - pair[0].starts_after, steps);
+            }
+            // Every piece up to the last box points on to the next. The last box and the end cell point nowhere.
+            let pointing = laid.units.len() - 2;
+            assert!(
+                laid.units[pointing..]
+                    .iter()
+                    .all(|unit| unit.step == Cell::ZERO)
+            );
+            for pair in laid.units[..=pointing].windows(2) {
+                let on = pair[1].rect.center() - pair[0].rect.center();
+                let step = pair[0].step;
+                assert_eq!(step.x.abs() + step.y.abs(), 1);
+                assert!(on.x * step.x + on.y * step.y > 0, "{:?}", pair[0]);
             }
             let end = laid.units.last().expect("a walk").rect;
             let edge = map.calm_edge(laid.park_block).expect("an edge");
@@ -340,6 +355,8 @@ fn the_days_tree_has_the_walk_as_its_parks_only_route_and_nothing_else_on_its_gr
         for branch in tree.branches() {
             if branch.area == first.park_block() {
                 assert_eq!(branch.routes.len(), 1);
+                // The walk ends there as every route ends at its park.
+                assert!(tree.end_tiles().has(&tile_of(&branch.routes[0][0])));
                 assert!(
                     branch.routes[0]
                         .iter()
@@ -549,6 +566,16 @@ fn the_bend_names_the_far_corners_and_the_sidewalks_straight_on() {
         for ahead in &bend.ahead {
             assert!(straight_on.tile_rect().encloses(*ahead) && ahead.has_area());
         }
+        // The two lists go by the sidewalk: each corner is at the near end of its own strip of ground straight on.
+        let near_end = straight_on.mouth_rect(straight_on.a() == junction);
+        for (corner, ahead) in bend.corners.iter().zip(&bend.ahead) {
+            assert!(ahead.intersects(near_end));
+            if straight_on.is_horizontal() {
+                assert!(ahead.has_cell(Cell::new(ahead.position.x, corner.center().y)));
+            } else {
+                assert!(ahead.has_cell(Cell::new(corner.center().x, ahead.position.y)));
+            }
+        }
         let taken = laid.lesson_streets[at + 1];
         let taken = map.street_network().by_key(taken).expect("a street");
         assert_eq!(
@@ -649,4 +676,251 @@ fn the_alleys_opening_onto_a_walk_are_those_still_alleys() {
         };
         assert_eq!(first.found().alley_mouths.contains(&mouth), is_still_one);
     }
+}
+
+/// Her line may cross a street's mouth only where there is a street: where the one straight up from the walk's first junction
+/// is a dead end and the walk turns down, there is nothing to cross, and the second walk's line starts on the other sidewalk
+/// of its first street than it would with that street there.
+#[test]
+fn a_dead_end_beside_the_walk_costs_her_line_no_crossing() {
+    for east in [true, false] {
+        for (is_gone, first_side) in [(false, 1), (true, 0)] {
+            let mut draft = drawn(east, true);
+            let junction = walks_of(draft.laid())[1].junctions()[0];
+            let arms = draft.laid().street_network().at_junction(junction);
+            let up = arms
+                .into_iter()
+                .find(|arm| arm.other_end(junction) - junction == Cell::UP)
+                .expect("a street up from it");
+            if is_gone {
+                wall_off(&mut draft, up.key(), up.a() != junction);
+            }
+            let map = draft.finish();
+            let laid = LaidWalks::on(on(&map, &painted(&map, 1, &[])));
+            let second = laid.route_for(TutorialWalk::Second).expect("a walk");
+            assert_eq!(second.found().sides[0], first_side, "{east} {is_gone}");
+        }
+    }
+}
+
+/// A side street's seal stands on the half at its mouth, whether the street runs across the screen or up it.
+#[test]
+fn the_near_half_of_a_street_is_the_half_at_that_end() {
+    let map = streets(9, HOME).finish();
+    for street in map.street_network().at_junction(Cell::new(3, 3)) {
+        let whole = street.tile_rect();
+        for at_a in [true, false] {
+            let half = near_half_of(&street, at_a);
+            assert!(whole.encloses(half));
+            assert_eq!(half.area() * 2, whole.area());
+            assert!(half.encloses(street.mouth_rect(at_a)));
+            assert!(!half.intersects(street.mouth_rect(!at_a)));
+        }
+    }
+}
+
+/// The step out of her door leads toward the street, on whichever side of it the street lies.
+#[test]
+fn her_step_leads_from_her_door_to_the_street_beside_it() {
+    let step = CellRect::new(10, 10, 2, 2);
+    for (street, way) in [
+        (CellRect::new(4, 12, 20, 6), Cell::DOWN),
+        (CellRect::new(4, 4, 20, 6), Cell::UP),
+        (CellRect::new(12, 4, 6, 20), Cell::RIGHT),
+        (CellRect::new(4, 4, 6, 20), Cell::LEFT),
+    ] {
+        assert_eq!(step_toward(street, step), way);
+    }
+}
+
+/// Another calm area may lie beside a street of the walk. The walk is laid ground and is walked all the same, being let
+/// onto the streets beside parks, and no other branch is: away from the walk, none runs beside any calm area.
+#[test]
+fn only_the_walk_itself_goes_beside_a_park() {
+    for (east, south) in LIES {
+        let mut draft = drawn(east, south);
+        let walk = &walks_of(draft.laid())[1];
+        let network = draft.laid().street_network();
+        let key = walk.lesson_street_keys()[1];
+        let street = *network.by_key(key).expect("a street");
+        // The block across the street from the sidewalk her line takes, so that the walk goes by on the far side of it.
+        let bare = draft.laid().clone();
+        let before = LaidWalks::on(on(&bare, &painted(&bare, 1, &[])));
+        let line_side = before
+            .route_for(TutorialWalk::Second)
+            .expect("a walk")
+            .found()
+            .sides[1];
+        let beside = if line_side == 1 {
+            let step = if street.is_horizontal() {
+                Cell::UP
+            } else {
+                Cell::LEFT
+            };
+            street.a() + step
+        } else {
+            street.a()
+        };
+        lay_a_park(&mut draft, CellRect::at(beside, Cell::new(1, 1)));
+        let map = draft.finish();
+        let today = painted(&map, 1, &[]);
+        let now = on(&map, &today);
+        let laid = LaidWalks::on(now);
+        let second = laid.route_for(TutorialWalk::Second).expect("a walk");
+        let tree = routes_for_day(now, 2, Some(second));
+        let tile_of = |cell: &Cell| map.route_cells().rect_of(*cell).position;
+        let branches = tree.branches();
+        let taught = branches
+            .iter()
+            .find(|branch| branch.area == second.park_block())
+            .expect("the walk's park has its branch");
+        assert_eq!(taught.routes.len(), 1, "{east} {south}");
+        let line = second.line_ground();
+        let walked = &taught.routes[0];
+        assert!(walked.iter().all(|cell| line.has(&tile_of(cell))));
+        assert!(branches.iter().any(|branch| branch.area == beside));
+        let areas = now.calm_areas();
+        let edges = areas.iter().filter_map(|area| map.calm_edge(area.block));
+        let beside_parks: Vec<StreetId> = edges.flat_map(|edge| edge.streets().to_vec()).collect();
+        let others = branches.iter().filter(|branch| branch.area != taught.area);
+        for cell in others
+            .flat_map(|branch| &branch.routes)
+            .flat_map(|route| &route[1..])
+        {
+            let street = map.street_network().segment_containing(tile_of(cell));
+            let runs_beside = street.is_some_and(|street| beside_parks.contains(&street.key()));
+            assert!(walked.contains(cell) || !runs_beside, "{cell:?}");
+        }
+        // And its own park's way does not join the walk where that runs along the park, on either sidewalk.
+        let own = map.calm_edge(beside).expect("a park has an edge");
+        for branch in branches.iter().filter(|branch| branch.area == beside) {
+            for cell in branch.routes.iter().flat_map(|route| &route[1..]) {
+                let street = map.street_network().segment_containing(tile_of(cell));
+                assert!(!street.is_some_and(|street| own.streets().contains(&street.key())));
+            }
+        }
+    }
+}
+
+/// Alleys are listed by every mouth of theirs that is on a lesson street, on a street left open or on the half of a side
+/// street its seal stands on, and by no other: the upper or left mouth of an alley before its other one.
+#[test]
+fn an_alley_is_listed_by_each_mouth_that_is_on_the_walks_ground() {
+    let mut draft = streets(9, HOME);
+    let lattice = draft.laid().lattice().clone();
+    // An alley across `block`, up the screen `along` tiles from its left, or across it `along` tiles from its top.
+    let across = |block: Cell, runs_up: bool, along: i32| {
+        let lot = lattice.block_rect(block);
+        if runs_up {
+            CellRect::new(lot.position.x + along, lot.position.y, 2, lot.size.y)
+        } else {
+            CellRect::new(lot.position.x, lot.position.y + along, lot.size.x, 2)
+        }
+    };
+    // Between two of her streets that run across the screen, and between two that run up it.
+    let between_two = across(Cell::new(3, 3), true, 4);
+    let between_two_more = across(Cell::new(7, 3), false, 4);
+    // Above the street left open, and above the two halves of a side street.
+    let above_the_open_one = across(Cell::new(3, 6), true, 4);
+    let above_the_near_half = across(Cell::new(7, 6), true, 0);
+    let above_the_far_half = across(Cell::new(8, 6), true, 8);
+    for alley in [
+        between_two,
+        between_two_more,
+        above_the_open_one,
+        above_the_near_half,
+        above_the_far_half,
+    ] {
+        let mut layout = BlockLayout::new();
+        layout.carve_passage(alley);
+        let block = lattice.block_of(alley.position);
+        draft.plan_block(block, BlockPlan::of(BlockPurpose::Residential));
+        draft.carve_block(block, layout);
+        draft.fill_rect(alley, TileType::Alley);
+        draft.add_alley(alley);
+    }
+    let map = draft.finish();
+    let today = painted(&map, 1, &[]);
+    let street = |x, y, runs_up| {
+        let found = map
+            .street_network()
+            .by_key(crate::drawn::key(x, y, runs_up));
+        found.expect("a street")
+    };
+    let none = Layout::new(&OrderedMap::new(), &[], &[]);
+    let laying = Laying {
+        city: on(&map, &today),
+        map: &map,
+        home: map.home_street(),
+        streets: vec![
+            street(3, 3, false),
+            street(3, 4, false),
+            street(7, 3, true),
+            street(8, 3, true),
+        ],
+        junctions: Vec::new(),
+        park_block: Cell::ZERO,
+        park_rect: CellRect::default(),
+        park_street: None,
+        also_open: vec![street(3, 7, false)],
+        remembered_park: CellRect::default(),
+        layout: &none,
+    };
+    // Two side streets, one opening at its left end and one at its right, so that each alley is over one half.
+    let sides = [(*street(7, 7, false), true), (*street(8, 7, false), true)];
+    let mouth = |alley, at_start| AlleyMouth { alley, at_start };
+    assert_eq!(
+        laying.alley_mouths(&sides),
+        [
+            mouth(between_two, true),
+            mouth(between_two, false),
+            mouth(between_two_more, true),
+            mouth(between_two_more, false),
+            mouth(above_the_open_one, false),
+            mouth(above_the_near_half, false),
+        ]
+    );
+}
+
+/// A side street the city does not have opens onto nothing.
+#[test]
+fn a_street_that_is_gone_opens_onto_no_walk() {
+    let mut draft = drawn(true, true);
+    let bare = draft.laid().clone();
+    let laid = LaidWalks::on(on(&bare, &painted(&bare, 1, &[])));
+    let walk = laid
+        .route_for(TutorialWalk::Second)
+        .expect("a walk")
+        .found();
+    let is_once = |mouth: &LessonMouth| {
+        let all = walk.side_street_mouths.iter();
+        all.filter(|other| other.street == mouth.street).count() == 1
+    };
+    let mouth = walk.side_street_mouths.iter().find(|mouth| is_once(mouth));
+    let mouth = mouth.expect("a side street with one mouth");
+    wall_off(&mut draft, mouth.street, !mouth.opens_at_a);
+    let map = draft.finish();
+    let laid = LaidWalks::on(on(&map, &painted(&map, 1, &[])));
+    let found = laid
+        .route_for(TutorialWalk::Second)
+        .expect("a walk")
+        .found();
+    assert!(
+        found
+            .side_street_mouths
+            .iter()
+            .all(|other| other.street != mouth.street)
+    );
+    assert_eq!(
+        found.side_street_mouths.len(),
+        walk.side_street_mouths.len() - 1
+    );
+}
+
+/// A day that teaches nothing has no walk of its own.
+#[test]
+fn a_day_with_no_lesson_walk_has_no_route() {
+    let map = drawn(true, true).finish();
+    let laid = LaidWalks::on(on(&map, &painted(&map, 1, &[])));
+    assert!(laid.route_for(TutorialWalk::None).is_none());
 }

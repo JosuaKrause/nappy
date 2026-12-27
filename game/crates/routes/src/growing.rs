@@ -27,8 +27,9 @@ use std::rc::Rc;
 /// The day the run's reference tree is grown under. No day is played under it.
 const REFERENCE_DAY: i64 = 0;
 
-/// A walk at random that has taken so many steps gives way to the shortest way from where it began. It would arrive
-/// all the same; this is for the one that takes minutes.
+/// A walk at random that has taken so many steps gives way to the shortest way from where it began. **It is a number of
+/// the game and no guard against a rare case**: walks of ordinary days give way here, and with another number most
+/// cities would have other routes.
 const LONGEST_WALK: i64 = 20_000;
 
 /// One example of a way to everywhere calm, with nothing shut: what the generator places its lasting barriers off,
