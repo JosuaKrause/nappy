@@ -17,6 +17,9 @@ struct Script {
     counted_once_seen: Switch<bool>,
     again: Switch<bool>,
     walks: Switch<bool>,
+    about: Switch<&'static str>,
+    called: Switch<&'static str>,
+    thing: Switch<Option<facts::EventId>>,
     shown: Switch<u32>,
     given_back: Switch<u32>,
     down: Switch<u32>,
@@ -70,6 +73,15 @@ impl Watcher for Scripted {
     }
     fn stands_again(&mut self) -> bool {
         self.1.again.get()
+    }
+    fn about(&self) -> &'static str {
+        self.1.about.get()
+    }
+    fn called(&self) -> &'static str {
+        self.1.called.get()
+    }
+    fn thing(&self, _ask: &Ask<'_, '_>) -> Option<facts::EventId> {
+        self.1.thing.get()
     }
 }
 
@@ -420,4 +432,54 @@ fn the_ten_watchers_stand_in_their_order_of_priority() {
             WalkThroughHut,
         ]
     );
+}
+
+#[test]
+fn what_is_told_carries_the_case_the_thing_and_what_she_calls_it() {
+    let mut stand = Stand::new();
+    let thing = facts::EventId {
+        seat: 7,
+        filling: 1,
+    };
+    stand.high.about.set("cross");
+    stand.high.called.set("dog");
+    stand.high.thing.set(Some(thing));
+    stand.high.applies.set(true);
+    stand.step(0.25);
+    let told = stand.said();
+    let [Told::ThoughtPutUp(thought)] = &told[..] else {
+        panic!("one thought put up, {told:?}");
+    };
+    assert_eq!(
+        (thought.about, thought.called, thought.thing),
+        ("cross", "dog", Some(thing))
+    );
+    assert_eq!(
+        stand.trace.take()[0].text,
+        "thought bubble: chalk_mark (show 1), case cross"
+    );
+}
+
+#[test]
+fn a_thought_whose_case_thing_or_name_changes_is_told_again() {
+    let other = facts::EventId {
+        seat: 8,
+        filling: 1,
+    };
+    let changes: [&dyn Fn(&Script); 3] = [
+        &|script| script.about.set("keep_away"),
+        &|script| script.called.set("man"),
+        &|script| script.thing.set(Some(other)),
+    ];
+    for change in changes {
+        let mut stand = Stand::new();
+        stand.high.applies.set(true);
+        stand.step(0.25);
+        stand.said();
+        change(&stand.high);
+        stand.step(0.25);
+        assert_eq!(put_up(&stand.said()).len(), 1);
+        stand.step(0.25);
+        assert!(stand.said().is_empty(), "and then no more");
+    }
 }
