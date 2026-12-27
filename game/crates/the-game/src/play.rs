@@ -76,7 +76,7 @@ pub struct Play {
     events: Events,
     /// What the last picture found of all that excites the baby, `None` before the first of the day.
     pub(crate) lands: Option<AllThatLands>,
-    /// What the resistance sent, where a recorded walk brings it along.
+    /// What the resistance's tasks sent, where a recorded walk brings it along.
     stands_in: StandsIn,
     /// The scenery's clock.
     seconds: f64,
@@ -196,9 +196,9 @@ impl Play {
         play
     }
 
-    /// Has `sent` stand in for the resistance, which is not written yet: what it sent at dawn is sent now, the rest in its
-    /// steps. Asked once, before the first step.
-    pub fn stand_in_for_the_resistance(&mut self, sent: Vec<(u32, Sent)>) {
+    /// Has `sent` stand in for the resistance's tasks, which are not written yet: what they sent at dawn is sent now, the rest
+    /// in their steps. Asked once, before the first step.
+    pub fn stand_in_for_the_tasks(&mut self, sent: Vec<(u32, Sent)>) {
         self.stands_in = StandsIn::of(sent);
         self.send_what_was_sent();
     }
@@ -328,7 +328,10 @@ impl Play {
                 self.people
                     .step(streets, (her, focus, shot), seen, delta, says);
             }
-            StepPart::Resistance => self.send_what_was_sent(),
+            StepPart::Resistance => {
+                self.with_the_events(|events, among| events.happen(delta, among));
+                self.send_what_was_sent();
+            }
             StepPart::Events => {
                 self.with_the_events(|events, among| events.step(delta, among));
                 self.stand_the_heaps_anew();

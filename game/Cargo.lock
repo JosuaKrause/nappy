@@ -614,6 +614,7 @@ dependencies = [
  "park-people",
  "picture-tables",
  "ports",
+ "resistance",
  "routes",
  "rows",
  "screens",

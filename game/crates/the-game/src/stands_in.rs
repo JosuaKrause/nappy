@@ -1,13 +1,13 @@
-//! **What the resistance sent among the live events, as the old game wrote it down: a stand-in for the part that is not
-//! written yet, for the comparison with a recorded walk alone.** It goes, with whoever names it, as soon as the
-//! resistance itself steps in [`ports::StepPart::Resistance`].
+//! **What the resistance's tasks sent among the live events, as the old game wrote it down: a stand-in for the director of
+//! the tasks, who is not written yet, for the comparison with a recorded walk alone.** It goes, with whoever names it, as
+//! soon as he steps in [`ports::StepPart::Resistance`].
 
 use crate::events::{AmongTheOthers, Events};
 use base::Vec2;
 use facts::EventId;
 use ports::{DoorIn, EventWord, Spawn};
 
-/// One thing the resistance did in a step. The number is that of who was sent, from 0, in the order they were.
+/// One thing the tasks did in a step. The number is that of who was sent, from 0, in the order they were.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Sent {
     /// The ground round a place was drawn, before a way was laid over it.

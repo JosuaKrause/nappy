@@ -88,3 +88,34 @@ fn what_was_sent_is_read_by_its_bits() {
         assert_eq!(sent_of(wrong), None, "{wrong}");
     }
 }
+
+/// The new game sends the neighbor who leaves for work itself, on the mornings before he waits at a task. Sent twice, two of
+/// him would go to the station; and who is named by his number is another without him.
+#[test]
+fn the_neighbor_who_leaves_for_work_is_not_sent_again() {
+    let draws = || Sent::Draws {
+        at: Vec2::ZERO,
+        reach: 9.0,
+    };
+    let spawns = |row: &str| Sent::Spawns {
+        row: row.to_owned(),
+        at: Vec2::ZERO,
+        facing: Vec2::RIGHT,
+        way: Vec::new(),
+    };
+    let sent = vec![
+        (0, draws()),
+        (0, spawns("neighbor")),
+        (0, Sent::GoesIn(0)),
+        (0, draws()),
+        (0, spawns("alley_robbery")),
+        (1, Sent::Retires(1)),
+    ];
+    let of_the_task = [
+        (0, draws()),
+        (0, spawns("alley_robbery")),
+        (1, Sent::Retires(0)),
+    ];
+    assert_eq!(of_the_tasks(sent.clone(), 9), of_the_task);
+    assert_eq!(of_the_tasks(sent.clone(), 10), sent);
+}

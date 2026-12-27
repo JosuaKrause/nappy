@@ -35,6 +35,7 @@ houses = { path = "crates/houses" }
 painter = { path = "crates/painter" }
 park-people = { path = "crates/park-people" }
 picture-tables = { path = "crates/picture-tables" }
+resistance = { path = "crates/resistance" }
 routes = { path = "crates/routes" }
 screens = { path = "crates/screens" }
 seals = { path = "crates/seals" }

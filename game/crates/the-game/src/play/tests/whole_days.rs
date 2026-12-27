@@ -3,6 +3,7 @@
 //! with what the run keeps of this one and with nothing else.
 
 use super::*;
+use facts::WorldMap as _;
 use ports::Spawn;
 
 /// The rows an event of a test is made of: one that stands in the way, and one that is loud.
@@ -238,4 +239,55 @@ fn a_second_day_starts_clean() {
     assert_eq!(events(&play), events(&fresh));
     let bodies = |play: &Play| format!("{:?}", play.people().crowd().bodies());
     assert!(bodies(&play) == bodies(&fresh), "others are out");
+}
+
+fn is_out(play: &Play, row: &str) -> usize {
+    let living = play.events().living();
+    let rows = living.ids().iter().filter_map(|id| living.now(*id));
+    rows.filter(|now| now.row.id() == row).count()
+}
+
+/// He is out as she comes to her door, on every morning before the raid and on none from it on.
+#[test]
+fn her_neighbor_leaves_for_work_until_the_raid() {
+    for (day, there) in [(1, 1), (2, 1), (9, 1), (10, 0), (11, 0)] {
+        let play = play(&format!("day={day}"));
+        assert_eq!(is_out(&play, "neighbor"), there, "day {day}");
+    }
+}
+
+/// What the happenings have the fronts do as a day begins is done before its first picture: the neighbor is gone, and his
+/// window is boarded up.
+#[test]
+fn the_window_of_the_neighbor_is_boarded_as_the_day_begins() {
+    let boards = |day: i64| {
+        let mut play = play(&format!("day={day}"));
+        let notes = play.take_notes();
+        notes.iter().any(|note| note.contains("window is boarded"))
+    };
+    assert!(!boards(10) && boards(11));
+}
+
+/// What the happenings wait for on her way comes with her steps, and what they warn of comes once its warning is over: the
+/// column of the last days, down the main road.
+#[test]
+fn the_column_comes_as_she_walks_by_the_main_road() {
+    let mut play = play("day=13&invincible");
+    let map = &play.city().map;
+    let (streets, corridor) = (map.lattice().up(), map.main_road_corridor());
+    let beside = streets.middle_px(corridor) - streets.road_px() * 0.5 - 24.0;
+    let at = Vec2::new(beside, play.city().now().world_size().y() * 0.5);
+    put(&mut play, at);
+    let mut warned = false;
+    for turn in 0..80 {
+        let way = if turn % 2 == 0 { Vec2::UP } else { Vec2::DOWN };
+        walk(&mut play, way, 30);
+        let notes = play.take_notes();
+        warned |= notes.iter().any(|note| note.contains("a column of"));
+        if is_out(&play, "military_convoy") > 0 {
+            assert!(warned, "it comes with its warning");
+            return;
+        }
+    }
+    panic!("no truck came, warned of: {warned}");
 }

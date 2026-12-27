@@ -74,7 +74,7 @@ pub struct NewGame {
     /// The meters and the button over it.
     shown: Option<Shown>,
     delta: f64,
-    /// What stands in for the resistance.
+    /// What the resistance sent, its tasks and the rest.
     sent: Vec<(u32, Sent)>,
 }
 
@@ -114,6 +114,28 @@ fn sent_of(text: &str) -> Option<Vec<(u32, Sent)>> {
         Some((step.parse().ok()?, sent))
     };
     text.lines().map(line).collect()
+}
+
+/// What of `sent` stands in for the tasks: all but the neighbor who leaves for work on the mornings before he waits at one,
+/// whom the new game sends itself. He is the first who comes on such a day, up to the word that he goes in at a door.
+fn of_the_tasks(sent: Vec<(u32, Sent)>, day: i64) -> Vec<(u32, Sent)> {
+    if day >= rows::resistance_steps::NEIGHBOR_DAY {
+        return sent;
+    }
+    let goes_in = |(step, sent): &(u32, Sent)| *step == 0 && *sent == Sent::GoesIn(0);
+    let Some(his) = sent.iter().position(goes_in) else {
+        return sent;
+    };
+    let behind_him = sent.into_iter().skip(his + 1);
+    let numbered = behind_him.map(|(step, sent)| {
+        let sent = match sent {
+            Sent::GoesIn(who) => Sent::GoesIn(who - 1),
+            Sent::Retires(who) => Sent::Retires(who - 1),
+            Sent::Draws { .. } | Sent::Spawns { .. } => sent,
+        };
+        (step, sent)
+    });
+    numbered.collect()
 }
 
 impl NewGame {
@@ -196,7 +218,8 @@ impl Game for NewGame {
         };
         self.shown = Some(Shown::new(&config, &made));
         let mut play = Play::begin(plays, config, made, run, city, &query);
-        play.stand_in_for_the_resistance(std::mem::take(&mut self.sent));
+        let sent = std::mem::take(&mut self.sent);
+        play.stand_in_for_the_tasks(of_the_tasks(sent, i64::from(head.day)));
         self.play = Some(play);
         self.delta = 1.0 / f64::from(head.steps_a_second);
         Ok(())
