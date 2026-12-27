@@ -270,9 +270,16 @@ fn the_eight_views_turn_west_over_and_take_the_second_table_only_while_it_steps(
         0,
         "no shadow asked for"
     );
-    // A side view drawn facing west is turned over the other way round.
+    // A side view drawn facing west is turned over the other way round, and no other view is.
     assert!(shown(0, false, second, true, true).1);
     assert!(!shown(4, false, second, true, true).1);
+    let mut down = seen("cyclist");
+    down.way = 2;
+    let front: &[(&str, &'static str)] = &[("front", "one")];
+    let (lines, table) = laid(&down, |stage| {
+        stage.eight_view(front, &[], false, Vec2::ZERO, true);
+    });
+    assert!(!pictures(&lines, &table)[0].2);
 }
 
 #[test]
@@ -302,6 +309,10 @@ fn a_vans_wheels_stay_on_the_road_behind_or_before_its_body_as_its_view_asks() {
     let (front, _) = shown(2);
     assert_eq!(front[0].0, "events/unmarked_van_front_wheels");
     assert_eq!(front[1].0, "body");
+    assert!(
+        near(front[0].1.position, standing_at(place()).position),
+        "on the road"
+    );
 }
 
 /// The lines [`carets`] lays for a mark whose foot is at `tip`.

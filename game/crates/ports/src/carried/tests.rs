@@ -128,3 +128,100 @@ fn each_bird_keeps_its_way_until_it_has_turned_well_past_it_and_the_stride_wraps
 fn a_dog_barks_at_the_top_of_its_swell() {
     assert!(!dog_barks(0.88) && dog_barks(0.89) && dog_barks(0.97) && !dog_barks(0.978));
 }
+
+/// The ticks of a shouter walking at `pace` from `sets_out_at` into its life: the share of the beat and what is carried.
+fn walked(pace: f64, seconds: f64, sets_out_at: f64) -> Vec<(f64, f64, Carried)> {
+    let (mut carried, mut seen) = (Carried::default(), seen("homeless_yeller"));
+    let ticks = (seconds * 60.0) as i64;
+    let tick = |at: i64| {
+        let time = at as f64 / 60.0;
+        seen.age = sets_out_at + time;
+        step(&mut carried, &mut seen, time, time * pace);
+        (
+            seen.row.field().into_a_beat(seen.age),
+            seen.travelled,
+            carried.clone(),
+        )
+    };
+    (0..ticks).map(tick).collect()
+}
+
+#[test]
+fn at_his_own_pace_the_top_of_every_beat_finds_him_ranting_whenever_he_set_out() {
+    let row = seen("homeless_yeller").row;
+    let pace = row.route().speed();
+    for sets_out_at in [0.0, 0.3, 0.7, 1.4, 2.6, 4.1] {
+        let told = walked(pace, 6.0 * row.pulses_every(), sets_out_at);
+        let tops: Vec<bool> = told
+            .iter()
+            .filter(|(beat, ..)| (beat - 0.5).abs() < 0.002)
+            .map(|(.., carried)| carried.is_ranting)
+            .collect();
+        assert!(
+            !tops.is_empty() && tops.iter().all(|rants| *rants),
+            "{sets_out_at}: {tops:?}"
+        );
+    }
+}
+
+#[test]
+fn a_rant_is_whole_and_begins_and_ends_where_a_walk_ends() {
+    let walk = crate::ModelledFigure::SHUFFLE_CYCLE;
+    let rant = f64::from(crate::ModelledFigure::RANT_WALKS) * walk;
+    for pace in [20.0, 30.0, 60.0] {
+        let told = walked(pace, 40.0, 0.0);
+        let a_step = pace / 60.0 + 0.001;
+        let mut rants = 0;
+        for pair in told.windows(2) {
+            let ((_, _, was), (_, covered, is)) = (&pair[0], &pair[1]);
+            assert!(
+                !is.is_ranting || (0.0..rant).contains(&is.rant_ground),
+                "{pace}"
+            );
+            if was.is_ranting == is.is_ranting {
+                continue;
+            }
+            assert!(covered % walk <= a_step, "{pace}: at {covered}");
+            if is.is_ranting {
+                rants += 1;
+                assert!(is.rant_ground <= a_step, "{pace}");
+            } else {
+                assert!(was.rant_ground >= rant - a_step, "{pace}: cut short");
+            }
+        }
+        assert!(rants > 2, "{pace}: {rants}");
+    }
+}
+
+#[test]
+fn a_dog_sent_at_her_runs_from_its_first_step_and_one_that_has_given_up_never_barks() {
+    let (mut carried, mut seen) = (Carried::default(), seen("charging_dog"));
+    step(&mut carried, &mut seen, 0.0, 0.0);
+    assert_eq!(carried.charge_pose, Some(FigurePose::Running));
+    seen.phase = EventPhase::Leaving;
+    for at in 1..200 {
+        seen.covered_last_step = 0.0;
+        seen.clock = f64::from(at) * 0.02;
+        carried.go_on(&seen, true);
+        if seen.clock > 0.05 {
+            assert_eq!(
+                carried.charge_pose,
+                Some(FigurePose::Alert),
+                "{}",
+                seen.clock
+            );
+        }
+    }
+}
+
+#[test]
+fn the_walked_dog_belongs_ahead_of_its_walker_whichever_way_he_goes() {
+    for way in 0..8 {
+        let ahead = base::eight_direction::way(i64::from(way));
+        assert!(
+            dog_place(way).dot(ahead) > 14.0,
+            "{way}: {:?}",
+            dog_place(way)
+        );
+    }
+}
