@@ -136,6 +136,9 @@ fn the_baby_feels_them() {
     stand(&mut play, 20);
     let upset = play.day().baby.now().excitement;
     assert!(upset > felt + 0.5, "{felt} and then {upset}");
+    // And what the picture finds coming to her counts them too, which a car's amber caret is reckoned with.
+    play.draw(1.0);
+    assert!(play.lands.is_some_and(|lands| lands.total > 0.5));
 }
 
 /// A look at what the crowd's pictures cost: they are left out, and everybody goes on as ever.
@@ -203,7 +206,7 @@ fn they_are_drawn_where_they_are() {
 }
 
 /// Puts her before the nearest car that drives, and steps until it has struck her or `most` steps are over.
-fn before_a_car(play: &mut Play, off: f64) -> LaneBodyNow {
+pub(crate) fn before_a_car(play: &mut Play, off: f64) -> LaneBodyNow {
     stand(play, 1);
     let her = play.day().her().now().place;
     let cars = bodies(play).into_iter();
@@ -232,6 +235,7 @@ fn a_car_that_strikes_her_begins_the_day_anew_at_her_door() {
         steps += 1;
     }
     assert_eq!(play.strikes(), 1);
+    assert_eq!(play.lands, None, "no picture of the new day was made yet");
     assert_eq!(play.day().her().now().place, door);
     let again = bodies(&play);
     assert_eq!(again.len(), morning.len());

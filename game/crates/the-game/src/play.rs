@@ -7,8 +7,8 @@ use base::{Cell, DrawKind, Rect, RunTrace, Vec2, tuning};
 use facts::{CityNow, RunState};
 use paint::{DrawList, Harbor, Look, PictureNow, SheetId, light_of_the_day, street_lamps_strength};
 use ports::{
-    AllThatLands, CITY_STEP, GroundForTheBaby, HerKeys, HerOrders, SolidNearHer, SolidThings,
-    StepPart, TakesOrders, Told, all_that_lands,
+    AllThatLands, CITY_STEP, CrowdView, GroundForTheBaby, HerKeys, HerOrders, SolidNearHer,
+    SolidThings, StepPart, TakesOrders, Told, all_that_lands,
 };
 use rows::RunConfig;
 use slide::BodySlide;
@@ -81,12 +81,12 @@ impl Play {
     /// One step of a day: one walk over the order of `ports`, and the only one.
     pub fn step(&mut self, delta: f64, keys: HerKeys) {
         for part in CITY_STEP {
+            let view = self.crowd_view();
             let city = &mut self.city;
             let now = CityNow {
                 map: &city.map,
                 today: &city.today,
             };
-            let camera = self.day.her.camera().place();
             match part {
                 StepPart::Header => self.day.watch_the_doorstep(city),
                 StepPart::Day => self.day.pass(delta),
@@ -133,7 +133,7 @@ impl Play {
                         city: now,
                         lights: &mut city.signals,
                     };
-                    let seen = (&seen_from(camera), self.lands.as_ref());
+                    let seen = (&view, self.lands.as_ref());
                     let says = (&mut self.orders, &mut self.told);
                     self.people
                         .step(streets, self.day.her.now(), seen, delta, says);
@@ -187,8 +187,12 @@ impl Play {
 
     /// Everybody on the street, and those of them in the picture.
     pub fn counted(&self) -> [Counted; 2] {
-        self.people
-            .counted(seen_from(self.day.her.camera().place()).shown)
+        self.people.counted(self.crowd_view().shown)
+    }
+
+    /// What the crowd takes for seen: the picture of the camera as it was noted last.
+    fn crowd_view(&self) -> CrowdView {
+        seen_from(self.day.her.camera().place())
     }
 
     /// She stands at `place` and looks as she did.
