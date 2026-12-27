@@ -23,6 +23,7 @@ const State := preload("res://game/recordings/steps/state.gd")
 const Notes := preload("res://game/recordings/steps/heard/notes.gd")
 const Her := preload("res://game/recordings/steps/heard/her.gd")
 const Blocked := preload("res://game/recordings/steps/heard/blocked.gd")
+const Listeners := preload("res://game/recordings/steps/heard/listeners.gd")
 const NOTES_WHAT_IS_GIVEN := "NotesWhatIsGiven"
 ## The generators that draw at dawn alone, by their holder: what they drew is in the recordings of the cities.
 const OF_DAWN: Array[String] = ["_rng of park_layout.gd"]
@@ -32,8 +33,11 @@ const LAST := 2147483647
 ## The groups this game does not say yet, and why.
 const UNSAID: Dictionary[String, String] = {
 	"drawn": "the list of what is drawn has to be worked out from the nodes",
-	"answers": "the questions at the seven seams are not heard yet",
 }
+## The questions that are asked of something made for the one question or through a `static` function, which nobody can
+## stand in front of.
+const UNHEARD: Array[String] = ["just_out_of_sight of a warning", "is_open_way of a warning",
+		"comes_to_her of a warning, and what its own way-finder answers"]
 ## The signals of the bus that `ports::Told` has no line for.
 const NOT_TOLD: Array[String] = ["sleepiness_changed", "excitement_changed", "day_time_changed"]
 ## Those whose whole number is the number of a kind, which says nothing about whom it was.
@@ -88,6 +92,7 @@ func _ready() -> void:
 		return
 	add_child(InItsTurn.new(_begin_the_step, true))
 	get_tree().node_added.connect(_node_came)
+	Notes.read_the_table(Book.ANSWERS)
 	if not _alone:
 		_listen()
 	var silent := SilentLog.new()
@@ -107,6 +112,9 @@ func _node_came(node: Node) -> void:
 	_state.node_came(node)
 	if _alone:
 		return
+	var listener := Listeners.of_a_node(node)
+	if listener != null:
+		_put_on(node, listener)
 	if node is Stroller:
 		_put_on(node, Her)
 		node.ready.connect(func() -> void:
@@ -144,6 +152,9 @@ func _begin_the_step() -> void:
 	var map: CityMap = _state.crowd().get("_map") as CityMap if _state.crowd() else null
 	if map != null:
 		_put_on(map.get("_blocked") as Object, Blocked)
+	for heard: Array in Listeners.of_the_day(_main, _state):
+		_put_on(heard[0] as Object, heard[1] as GDScript)
+	Listeners.get_ready(_state)
 	var player := _state.her()
 	var notes: Node = player.get_node(NOTES_WHAT_IS_GIVEN)
 	if notes.get_index() < player.get_child_count() - 1:
@@ -186,6 +197,9 @@ func _write_the_step() -> void:
 	_book.say("told", Notes.told)
 	words["told"] = Notes.told
 	_book.say("draws", _state.say_draws())
+	if not _alone:
+		_book.say_as("answers", Notes.answers_said())
+		words["answers"] = Notes.asked_words.keys()
 	if _steps == 1 or _alone:
 		_look_for_uncounted_generators()
 	_book.end_step(words)
@@ -206,6 +220,11 @@ func _finish(is_last: bool) -> void:
 		return
 	for group in UNSAID:
 		print("steps: NOT SAID: %s: %s" % [group, UNSAID[group]])
+	for asked in UNHEARD:
+		print("steps: NOT HEARD: %s" % asked)
+	for asked: String in Notes.surprises:
+		print("steps: NOT IN answers.tsv: %s" % asked)
+	Notes.live = Callable()
 	print("steps: %d steps of day %d, %s" % [_steps, _day, "to the walk's end" if is_last else "stopped early"])
 	get_tree().quit()
 

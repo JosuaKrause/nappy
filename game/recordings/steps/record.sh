@@ -69,7 +69,7 @@ play() {
     local game=$!
     # A script that breaks leaves the game standing, with nobody to end it.
     while kill -0 "$game" 2>/dev/null; do
-        if grep -q 'SCRIPT ERROR' "$file.log"; then kill "$game" 2>/dev/null || true; fi
+        if grep -q 'SCRIPT ERROR' "$file.log" 2>/dev/null; then kill "$game" 2>/dev/null || true; fi
         sleep 0.5
     done
     wait "$game" || code=$?

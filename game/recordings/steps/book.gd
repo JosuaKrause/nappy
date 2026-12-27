@@ -69,6 +69,11 @@ func say(group: String, values: Array) -> void:
 	_bytes_whole[group] = bytes.data_array
 
 
+## Says a group whose bytes are worked out already.
+func say_as(group: String, bytes: PackedByteArray) -> void:
+	_bytes_whole[group] = bytes
+
+
 static func _put(bytes: StreamPeerBuffer, width: String, value: Variant) -> void:
 	match width:
 		"f32": bytes.put_float(value as float)
