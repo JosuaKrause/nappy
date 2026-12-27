@@ -299,7 +299,7 @@ impl Shown {
     }
 }
 
-fn paper(made: &Made) -> Paper<'_> {
+pub(crate) fn paper(made: &Made) -> Paper<'_> {
     Paper {
         pictures: made.pictures(),
         letters: made.letters(),

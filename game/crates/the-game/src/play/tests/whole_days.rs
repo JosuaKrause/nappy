@@ -291,3 +291,16 @@ fn the_column_comes_as_she_walks_by_the_main_road() {
     }
     panic!("no truck came, warned of: {warned}");
 }
+
+/// A day lost to its crying is hers alone: she stands below the middle, clear of the sentence over her.
+#[test]
+fn whoever_is_shown_alone_at_the_end_stands_below_the_words() {
+    let mut play = play("day=6");
+    walk(&mut play, Vec2::ZERO, 1);
+    play.day.baby.set_meters(0.0, tuning::METER_MAX);
+    while !play.is_the_evening_due() {
+        walk(&mut play, Vec2::ZERO, 1);
+    }
+    let off = place(&play) - play.view(1.0).center;
+    assert!(off.y() > 20.0 && off.x().abs() < 1.0, "{off:?}");
+}

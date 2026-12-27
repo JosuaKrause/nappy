@@ -4,9 +4,10 @@
 use super::*;
 use crate::day::walked_ground;
 use crate::evening::ending;
+use crate::front::paper;
 use ports::HeldGround;
 use rows::day_spec::{Goal, Start};
-use screens::ExcitementHalo;
+use screens::{ExcitementHalo, SummaryScreen};
 
 /// Her own camera's zoom, from which the view closes in on what ended a day.
 pub(super) const HER_ZOOM: f64 =
@@ -323,13 +324,17 @@ impl Play {
     /// A lost day holds its beat on what did it. Nothing for a won one, or once the beat is over.
     pub(super) fn hold_the_loss(&mut self) {
         let behind = self.loss_behind.take();
+        let paper = paper(&self.made);
+        let words_end = self.evening.as_ref();
+        let words_end = words_end.map_or(0.0, |said| SummaryScreen::reason_ends_at(said, &paper));
         let framing = LossFraming {
             drawn: self.view(1.0),
+            // On a phone held upright the layout is turned with all that is in it, the world too.
             turned: 0.0,
             view_size: base::screen::DESIGN_SIZE,
             her: self.day.her.now().place,
             cause: behind.map(|behind| behind.at),
-            words_end: 0.0,
+            words_end,
         };
         let source = behind.map(|behind| behind.source);
         self.day
