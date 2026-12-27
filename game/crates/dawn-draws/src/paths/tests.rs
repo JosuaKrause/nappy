@@ -1,7 +1,8 @@
 //! Rules of the shut ground and her paths over it, on squares of sidewalk with houses drawn into them.
 
 use super::*;
-use crate::tests::{city, rows};
+use crate::tests::{city, lattice, rows};
+use base::TileType;
 use facts::map::city_draft::CityDraft;
 
 /// Twelve tiles square, a row of houses across it but for a gap at x 5 and another at x 10.
@@ -66,6 +67,24 @@ fn closed_streets_and_soft_seals_are_shut_with_no_plan_at_all() {
     assert!(none.is_shut(GAP) && !none.is_shut(OTHER_GAP));
     assert!(none.with_more(city, &[]).is_shut(GAP));
     assert!(!Paths::of(draft.so_far(), &[]).is_shut(GAP));
+
+    // A street is closed on a generated lattice's ground, since a drawn map has no street to close.
+    let lattice = lattice();
+    let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
+    let size = draft.so_far().size_in_tiles();
+    draft.fill_rect(CellRect::at(Cell::ZERO, size), TileType::Sidewalk);
+    let mut today = facts::Today::new(draft.laid());
+    let street = draft.so_far().map.street_segments()[20];
+    let closure = facts::RoadClosure::of_a_street(facts::ClosureKind::Crane, street);
+    today.close_streets(draft.laid(), &[closure], &[]);
+    let city = CityNow {
+        map: draft.laid(),
+        today: &today,
+    };
+    let closed: Vec<Cell> = today.closed_tile_set().iter().copied().collect();
+    let paths = Paths::of(city, &[]);
+    assert!(!closed.is_empty() && closed.iter().all(|tile| paths.is_shut(*tile)));
+    assert!(!Paths::of(draft.so_far(), &[]).is_shut(closed[0]));
 }
 
 /// The walk ends at the circle and begins from shut ground she stands in, but not from a house.

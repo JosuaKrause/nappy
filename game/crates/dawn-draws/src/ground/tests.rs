@@ -433,7 +433,8 @@ fn a_question_asked_a_piece_at_a_time_takes_a_rule_a_step_and_ends_as_the_whole_
     again.stand_where(&beside);
     assert!(again.version() > beside.version() && again.placed_at() == beside.placed_at());
     for other in [&elsewhere, &again] {
-        judge.prepare();
+        // A judge of its own, so that the rules it is asked count from the first one again.
+        let mut judge = judge_of(&rules, everywhere(&place), &asked);
         rules.built.take();
         for among in [&beside, other] {
             assert!(
