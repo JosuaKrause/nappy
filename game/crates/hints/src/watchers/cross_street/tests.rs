@@ -261,3 +261,25 @@ fn a_body_past_where_her_way_ends_shuts_nothing() {
     walk.body(walk.ground.walk(0, 8), 70.0);
     assert!(!walk.ask_here());
 }
+
+#[test]
+fn a_body_that_leaves_less_than_her_own_width_shuts_her_sidewalk() {
+    let mut walk = Walk::new();
+    walk.body(walk.ground.walk(0, 6), 32.0);
+    assert!(walk.ask_here());
+}
+
+#[test]
+fn a_slant_into_the_houses_still_walks_along_the_street() {
+    let mut walk = Walk::shut();
+    let her = walk.her();
+    assert!(walk.ask(her, Vec2::new(0.8, -0.6)));
+}
+
+#[test]
+fn from_inside_a_junction_box_it_asks_nothing() {
+    let mut walk = Walk::shut();
+    let middle = walk.ground.walk(0, 0) - Vec2::new(100.0, 0.0);
+    walk.ground.look_from(middle + Vec2::new(150.0, 0.0));
+    assert!(!walk.ask(middle, Vec2::RIGHT));
+}

@@ -312,6 +312,8 @@ fn a_thing_in_the_box_on_her_way_is_judged_on_the_sidewalk_she_walks() {
     assert!(walk.found().is_some());
     let mut walk = Walk::new();
     walk.ground.look_from(her);
+    // In the middle of the box, on no sidewalk.
+    let at = walk.ground.at(Cell::new(end.position.x + 3, row));
     walk.loud(crossed, at);
     walk.walk(her - Vec2::new(64.0, 0.0), Vec2::RIGHT, 0.2);
     assert_eq!(
@@ -618,4 +620,23 @@ fn what_stands_on_a_side_streets_sidewalk_above_the_box_is_not_named() {
     walk.ground.noisy(id, LOUD, 200.0);
     walk.walk(her, Vec2::RIGHT, 0.2);
     assert!(walk.found().is_none());
+}
+
+#[test]
+fn a_quarter_turn_makes_her_look_at_once_for_what_is_ahead_now() {
+    let mut walk = Walk::new();
+    let her = walk.her();
+    walk.walk(her, Vec2::DOWN, 0.2);
+    walk.loud(avoided, walk.ground.walk(0, 6));
+    walk.walk(her, Vec2::RIGHT, 0.001);
+    assert!(walk.found().is_some());
+}
+
+#[test]
+fn the_near_lane_of_the_far_sidewalk_is_not_her_sidewalk() {
+    let mut walk = Walk::new();
+    let at = walk.ground.at(walk.ground.tile(1, 6, 0));
+    let id = walk.stand(avoided, at, 0.0);
+    walk.ground.noisy(id, LOUD, 1000.0);
+    assert_eq!(walk.case(), None);
 }

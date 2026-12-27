@@ -302,3 +302,18 @@ fn the_field_is_swept_as_the_walk_is_made_ready_and_again_for_a_new_walk() {
     let asks = walk.ask(off, Vec2::RIGHT, 0.5);
     assert!(!asks || walk.way() != Way::back(Cell::LEFT), "swept anew");
 }
+
+#[test]
+fn standing_still_on_the_route_after_the_bubble_does_not_arm_it_again() {
+    let mut walk = Walk::new();
+    for along in 1..=7 {
+        let at = walk.on(along);
+        walk.ask(at, Vec2::RIGHT, 0.1);
+    }
+    walk.shown();
+    let at = walk.on(7);
+    walk.ask(at, Vec2::RIGHT, 0.1);
+    let off = walk.off(3);
+    walk.ask(off, Vec2::RIGHT, 0.5);
+    assert!(!walk.ask(off, Vec2::RIGHT, 0.5));
+}

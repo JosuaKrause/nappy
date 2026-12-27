@@ -838,3 +838,31 @@ fn each_hint_has_its_own_id_in_the_ledger_and_the_log() {
         ]
     );
 }
+
+#[test]
+fn the_fade_grows_with_what_is_left_of_it() {
+    for (seconds, strength) in [(3.7, 0.75), (3.9, 0.25)] {
+        let mut stand = Stand::new();
+        stand.high.applies.set(true);
+        stand.step(0.25);
+        stand.high.applies.set(false);
+        stand.step(seconds);
+        let faded = stand.watch.bubble().expect("fading").strength;
+        assert!((faded - strength).abs() < 1e-9, "{faded}");
+    }
+}
+
+#[test]
+fn an_obsolete_bubble_has_no_time_back_once_it_has_begun_to_fade() {
+    let mut stand = Stand::new();
+    stand.high.applies.set(true);
+    stand.steps(6);
+    stand.high.applies.set(false);
+    stand.high.obsolete.set(true);
+    stand.step(0.25);
+    stand.step(0.7);
+    stand.high.obsolete.set(false);
+    stand.step(0.25);
+    stand.step(0.25);
+    assert_eq!(stand.up(), None);
+}

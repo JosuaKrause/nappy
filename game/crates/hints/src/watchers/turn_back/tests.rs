@@ -191,3 +191,20 @@ fn a_body_that_shuts_its_street_is_pressed_by_her_or_by_the_pram() {
         "no barrier on an open street"
     );
 }
+
+#[test]
+fn a_quarter_tile_away_is_walked_away_and_a_press_from_beside_the_barrier_has_no_arrow() {
+    let (mut ground, mut watcher, at) = closed();
+    for _ in 0..30 {
+        press(&mut ground, &mut watcher, at, Vec2::LEFT);
+    }
+    ground.ask(|ask| watcher.shown(ask));
+    let away = at + Vec2::new(10.0, 0.0);
+    press(&mut ground, &mut watcher, away, Vec2::RIGHT);
+    assert!(ground.ask(|ask| watcher.is_obsolete(ask, &frame(3, away, Vec2::RIGHT))));
+
+    let (mut ground, mut watcher, _) = closed();
+    let over = ground.at(ground.tile(0, 7, 0)) + Vec2::new(22.0, 0.0);
+    assert!((0..30).any(|_| press(&mut ground, &mut watcher, over, Vec2::LEFT)));
+    assert_eq!(ground.ask(|ask| watcher.way(ask)), Way::NONE);
+}
