@@ -964,6 +964,10 @@ impl CityNow<'_> {
 }
 
 impl WorldMap for CityNow<'_> {
+    fn is_legal_ground(&self, tile: Cell, walled_alleys: &[CellRect], allow_held: bool) -> bool {
+        crate::plan::placing::is_legal_ground(*self, tile, walled_alleys, allow_held)
+    }
+
     fn blocked(&self) -> &BlockedLayer {
         &self.today.blocked
     }
