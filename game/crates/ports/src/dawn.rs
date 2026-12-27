@@ -307,6 +307,8 @@ pub struct FakeStreet {
     pub plan: Option<EventPlan>,
     pub room: crate::Answers<Cell, RoomLeft>,
     pub weights: GroundWeights,
+    /// What [`GroundForRows::posters_go_up_at`] answers.
+    pub posters: Vec<Cell>,
 }
 
 impl GroundForRows for FakeStreet {
@@ -338,7 +340,7 @@ impl GroundForRows for FakeStreet {
         false
     }
     fn posters_go_up_at(&self) -> &[Cell] {
-        &[]
+        &self.posters
     }
     fn is_a_wall_by_cost(&self, row: &Rc<EventDef>) -> bool {
         self.walls.contains(&row.id())
