@@ -988,6 +988,8 @@ pub struct FakeCrowd {
     /// Where one goes in at each of them, in the same order; (0, 0) for one past its end.
     pub huts_stand_at: Vec<Vec2>,
     pub huts_seen_from: f64,
+    /// How far off somebody's line a hut may stand and still be ahead of him; any where `None`.
+    pub huts_within: Option<f64>,
     pub lines: Vec<(GateId, InLine)>,
     pub inside: Vec<(GateId, InLine)>,
     pub freed: Vec<Cell>,
@@ -1096,8 +1098,11 @@ impl HutLines for FakeCrowd {
         self.huts_seen_from
     }
     fn in_front_of(&self, hut: GateId, at: Vec2, way: Vec2, reach: f64) -> Option<f64> {
-        let ahead = (self.stands_at(hut) - at).dot(way);
-        (ahead >= 0.0 && ahead <= reach).then_some(ahead)
+        let offset = self.stands_at(hut) - at;
+        let ahead = offset.dot(way);
+        let is_near =
+            (self.huts_within).is_none_or(|within| (offset - way * ahead).length() <= within);
+        (ahead >= 0.0 && ahead <= reach && is_near).then_some(ahead)
     }
     fn join(&mut self, hut: GateId, who: InLine) {
         if self.place_of(hut, who).is_none() {

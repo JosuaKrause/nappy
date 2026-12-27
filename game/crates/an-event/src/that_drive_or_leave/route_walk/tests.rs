@@ -163,7 +163,7 @@ fn it_goes_in_at_its_door_and_is_given_another_way_no_more_than_so_often() {
     let from = at + Vec2::new(90.0, 0.0);
     town.put_her(from + Vec2::new(0.0, 60.0));
     let mut event = town.event(&walker(|_| {}), &[from, at]);
-    let way_in = DoorIn {
+    let way_in = ports::DoorIn {
         door: at,
         inward: Vec2::UP,
         through: None,

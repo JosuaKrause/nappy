@@ -5,6 +5,7 @@
 
 mod drives;
 mod legs;
+mod walks;
 
 use super::*;
 use base::Json;

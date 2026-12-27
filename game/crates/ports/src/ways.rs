@@ -325,6 +325,8 @@ pub struct FakeWays {
     pub out: Option<Vec<Vec2>>,
     /// Where [`WayFinder::move_to`] ends, wherever it was to go; for a test whose map has walls this ground has not.
     pub ends_at: Option<Vec2>,
+    /// Where the next [`WayFinder::move_to`] ends, and no later one; for a step of which one move alone is refused.
+    pub stops_once: std::cell::Cell<Option<Vec2>>,
 }
 
 impl Default for FakeWays {
@@ -337,6 +339,7 @@ impl Default for FakeWays {
             round: Vec::new(),
             out: None,
             ends_at: None,
+            stops_once: std::cell::Cell::new(None),
         }
     }
 }
@@ -381,8 +384,7 @@ impl WayFinder for FakeWays {
         self.move_to(world, from, from + by, mover)
     }
     fn move_to(&self, _world: &dyn WorldMap, from: Vec2, to: Vec2, _mover: Mover) -> Vec2 {
-        self.ends_at
-            .unwrap_or_else(|| self.as_far_as(from, to, &[]))
+        (self.stops_once.take().or(self.ends_at)).unwrap_or_else(|| self.as_far_as(from, to, &[]))
     }
     fn walk(
         &self,

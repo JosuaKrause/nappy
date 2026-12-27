@@ -3,14 +3,14 @@
 //! Replaces `src/events/simulation/behaviours/event_route_walk.gd` and the door of `src/events/simulation/way_in.gd`.
 
 use super::car_berth::CarBerth;
-use super::departure::holds_tile;
 use super::door_queue::DoorQueue;
+use super::station_way::StationWay;
 use super::trailing_back::TrailingBack;
 use base::floats::{fmod, maxf};
-use base::{Json, TileType, Vec2, VehicleFootprint, tuning};
+use base::{Json, Vec2, VehicleFootprint, tuning};
 use facts::{DrivenWay, GateId, WorldMap};
 use ports::{
-    Ability, AbilityAsk, AbilityKind, AroundAnEvent, Aside, Begin, DoorIn, EventCore, EventPhase,
+    Ability, AbilityAsk, AbilityKind, AroundAnEvent, Aside, Begin, EventCore, EventPhase,
     EventState, GoesOnBy, GroundAndPlans, HerNow, LegAsk, WhatStands, mover_for,
 };
 
@@ -19,9 +19,9 @@ const REROUTES: u32 = 8;
 
 #[derive(Default)]
 pub(super) struct RouteWalk {
-    /// The door it goes in at, its place in a hut's line on the way, and the point in the doorway it is stepping to once
-    /// it has come there.
-    door: Option<DoorIn>,
+    /// The way to the door it goes in at, its place in a hut's line on the way, and the point in the doorway it is
+    /// stepping to once it has come there.
+    way_in: Option<StationWay>,
     queue: DoorQueue,
     into_the_doorway: Option<Vec2>,
     reroutes: u32,
@@ -97,7 +97,7 @@ impl RouteWalk {
         {
             return;
         }
-        if self.door.is_some() && self.queue.holds_still(core, around, delta) {
+        if self.way_in.is_some() && self.queue.holds_still(core, around, delta) {
             return;
         }
         let Some((target, is_the_end)) = self.cover_and_aim(core, delta) else {
@@ -226,27 +226,17 @@ impl RouteWalk {
     /// Whether a figure stopped on its way is given another from where it stands: only one that goes to a door, and no
     /// more than [`REROUTES`] times.
     fn is_given_a_way_again(&mut self, core: &mut dyn EventCore, on: &GroundAndPlans<'_>) -> bool {
-        let Some(door) = self.door else {
+        let Some(way_in) = &self.way_in else {
             return false;
         };
         if self.reroutes >= REROUTES {
             return false;
         }
         self.reroutes += 1;
-        let asked = ports::PathAsk {
-            from: core.place(),
-            to: door.door,
-            mover: mover_for(core.row()),
-            avoid: base::CellRect::default(),
-            inner: base::CellRect::default(),
-            near: 0.0,
-        };
-        let world: &dyn WorldMap = &*on.ground;
-        let mut way = on.ways.path(world, &asked);
-        if way.is_empty() {
+        let way = way_in.way_from(on, core.place(), mover_for(core.row()));
+        if way.len() < 2 {
             return false;
         }
-        way.insert(0, core.place());
         core.walk_anew(way);
         true
     }
@@ -254,34 +244,15 @@ impl RouteWalk {
     /// Whether its route has ended on the ground in front of its door: it starts to step into the doorway, or is gone at
     /// once for a door with no step.
     fn has_come_to_the_door(&mut self, core: &mut dyn EventCore, on: &GroundAndPlans<'_>) -> bool {
-        if self.door.is_none() {
-            return false;
-        }
-        let Some(city) = on.ground.city() else {
+        let Some(way_in) = &self.way_in else {
             return false;
         };
-        let world: &dyn WorldMap = &*on.ground;
-        let tile = world.world_to_tile(core.place());
-        if !city.map.has_power_station() || !holds_tile(city.map.power_station_door_tiles(), tile) {
+        if !way_in.is_at_the_door(&*on.ground, core.place()) {
             return false;
         }
-        let into = [
-            base::Cell::RIGHT,
-            base::Cell::DOWN,
-            base::Cell::LEFT,
-            base::Cell::UP,
-        ]
-        .into_iter()
-        .find(|&step| {
-            world.in_bounds(tile + step) && city.tile_at(tile + step) == TileType::Building
-        });
-        match into {
-            Some(step) => {
-                let toward = Vec2::new(f64::from(step.x), f64::from(step.y));
-                let size = world.grid().size_of(tile);
-                self.into_the_doorway = Some(world.tile_to_world(tile) + toward * size * 0.5);
-            }
-            None => core.go_to(EventPhase::Gone),
+        self.into_the_doorway = way_in.doorway_at(on, core.place());
+        if self.into_the_doorway.is_none() {
+            core.go_to(EventPhase::Gone);
         }
         true
     }
@@ -429,13 +400,13 @@ impl RouteWalk {
         }
     }
 
-    /// What it hears from the others: the door it goes in at, how it goes on, a walk given it.
+    /// What it hears from the others that a car hears too: how it goes on, a walk given it.
     pub fn hears(&mut self, what: &Begin, core: &mut dyn EventCore) -> bool {
         match what {
-            Begin::GoingIn(door) => self.door = Some(*door),
             Begin::GoingOnBy(rule) => self.goes_on_by = *rule,
             Begin::ItsWalk(points) => core.walk_anew(points.clone()),
-            Begin::TheChase { .. }
+            Begin::GoingIn(_)
+            | Begin::TheChase { .. }
             | Begin::TheGuardsChase
             | Begin::Leaving { .. }
             | Begin::LettingGo
@@ -501,8 +472,13 @@ impl Ability for RouteWalk {
         what: &Begin,
         core: &mut dyn EventCore,
         _her: Option<&HerNow>,
-        _on: &mut GroundAndPlans<'_>,
+        on: &mut GroundAndPlans<'_>,
     ) -> bool {
+        // Laid as it is sent, over the ground as it is then. What the word says of the door is the city's to say.
+        if matches!(what, Begin::GoingIn(_)) {
+            self.way_in = Some(StationWay::lay(on, mover_for(core.row())));
+            return true;
+        }
         self.hears(what, core)
     }
     fn stand_on_its_route(&mut self, core: &mut dyn EventCore, on: &mut GroundAndPlans<'_>) {

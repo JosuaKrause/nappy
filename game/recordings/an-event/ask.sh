@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Asks the old game how its events live on open ground, and writes the answers down for the crate's tests.
 #
-# usage: game/recordings/an-event/ask.sh [large|drives|drives-large]
+# usage: game/recordings/an-event/ask.sh [large|drives|drives-large|walks]
 #
 # The old game is asked twice and the answers are written only when both are the same: one event of each sort to
 # game/crates/an-event/tests/old_game/small.txt, and with `large` every row that does not drive, whose
@@ -24,12 +24,12 @@ root="$(cd "$here/../../.." && pwd)"
 answers="$root/game/crates/an-event/tests/old_game"
 set_of="small"
 
-usage() { sed -n '2,20s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,22s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;
     "") ;;
-    large|drives|drives-large) set_of="$1" ;;
+    large|drives|drives-large|walks) set_of="$1" ;;
     *) echo "ask.sh: unknown argument: $1" >&2; usage >&2; exit 2 ;;
 esac
 
