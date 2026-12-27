@@ -13,6 +13,7 @@ use base::{Cell, OrderedSet, Vec2};
 use facts::{CityNow, EventPlan, ReachabilityFlood, ReachabilityGrid, Reached, WorldMap as _};
 use ports::{DayPaths as _, DayReach};
 use std::cell::RefCell;
+use std::rc::Rc;
 
 use crate::paths::{Paths, STEPS, blockers, paths_over};
 
@@ -49,7 +50,7 @@ struct Circle {
 
 /// The reach of one day.
 pub(crate) struct Reach {
-    grid: ReachabilityGrid,
+    grid: Rc<ReachabilityGrid>,
     home: Cell,
     ground: Paths,
     /// The shut tiles in the order they were shut.
@@ -69,7 +70,7 @@ impl Reach {
     pub(crate) fn of(city: CityNow<'_>, plans: &[&EventPlan]) -> Self {
         let ground = Paths::of(city, plans);
         let reach = Self {
-            grid: ReachabilityGrid::build(city, None),
+            grid: city.lattice_grid(),
             home: city.map.home_tile(),
             shut_list: ground.shut().iter().copied().collect(),
             ground,
