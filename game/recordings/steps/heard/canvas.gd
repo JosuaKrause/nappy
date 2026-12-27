@@ -27,10 +27,21 @@ const NO_COAT := -1
 
 ## What the still ground is laid by: dawn's, and compared there.
 const STILL: Array[String] = ["scenery_region.gd", "city_decals.gd", "building_shadows.gd"]
+## What stands on the still ground and moves.
+const MOVING: Array[String] = ["scenery_water.gd", "sea_wall_splash.gd"]
+## The harbor's one picture holds two: the water with its splash, and under them how wet the wall's stone is.
+const WATER := "harbor"
+const WET_STONE := "harbor stone"
 ## The developer's own lines, which tell what the machine measures.
 const OF_THE_MACHINE := "Status"
 
 static var pages: Dictionary[int, Page] = {}
+## The engine's kinds of item that lay nothing by themselves.
+const LAYS_NOTHING: Array[String] = ["Node2D", "Control", "Camera2D", "CanvasModulate", "CanvasGroup", "CollisionShape2D",
+		"CollisionPolygon2D", "CharacterBody2D", "StaticBody2D", "AnimatableBody2D", "Area2D", "Marker2D",
+		"AudioStreamPlayer2D", "VisibleOnScreenNotifier2D", "Container", "BoxContainer", "VBoxContainer", "HBoxContainer",
+		"MarginContainer", "CenterContainer", "GridContainer", "AspectRatioContainer"]
+
 ## What was seen and has no line in the list, each once.
 static var surprises: Dictionary[String, bool] = {}
 
@@ -50,10 +61,9 @@ class Page extends RefCounted:
 	func _init(of: CanvasItem) -> void:
 		item = of
 		is_left_out = of.name == OF_THE_MACHINE
-		draws_itself = of is Sprite2D or of is ColorRect or of is TextureRect or of is Label or of is RichTextLabel \
-				or of is BaseButton or of is Panel or of is ProgressBar or of is NinePatchRect or of is Line2D \
-				or of is Polygon2D or of is TileMapLayer
-		var over: Node = of
+		draws_itself = of.get_class() not in LAYS_NOTHING
+		var its_own := of.get_script() as Script
+		var over: Node = null if its_own != null and its_own.resource_path.get_file() in MOVING else of
 		while over is CanvasItem and not is_left_out:
 			var script := over.get_script() as Script
 			is_left_out = script != null and script.resource_path.get_file() in STILL
@@ -102,6 +112,7 @@ static func listen() -> bool:
 		told = told.replace("on_the_page, texture.atlas)", "on_the_page, texture)")
 		# Each thing where it is after the step, none between two.
 		told = told.replace("Engine.get_physics_interpolation_fraction()", "1.0")
+		_name_what_is_not_heard(path, told)
 		if told == source:
 			continue
 		var script := load(path) as GDScript
@@ -111,6 +122,18 @@ static func listen() -> bool:
 			push_error("steps: %s cannot be heard drawing" % path)
 			ready = false
 	return ready
+
+
+## Names each call that still goes to the engine past the functions here: one of the canvas's own drawing, or what is laid on a
+## canvas by its number.
+static func _name_what_is_not_heard(path: String, source: String) -> void:
+	var laying := RegEx.create_from_string("\\b(draw_\\w+|canvas_item_add_\\w+|get_canvas_item)\\(")
+	for line in source.split("\n"):
+		for found in laying.search_all(line.get_slice("#", 0)):
+			var called := found.get_string(1)
+			if called.begins_with("draw_") and not ClassDB.class_has_method("CanvasItem", called):
+				continue
+			surprises["%s() in %s" % [called, path]] = true
 
 
 static func _scripts_in(folder: String) -> PackedStringArray:
@@ -182,14 +205,18 @@ static func _note_picture(item: CanvasItem, texture: Texture2D, part: Rect2, rec
 	if texture == null or _page_of(item).is_left_out:
 		return
 	var by_number := item.material is ShaderMaterial and (item.material as ShaderMaterial).shader == AtlasLibrary.COLORS_BY_NUMBER
+	if texture is ViewportTexture:
+		var is_stone := part.position.y >= HarborWater.STONE_ROW
+		if is_stone:
+			part.position.y -= HarborWater.STONE_ROW
+		_note(item, WET_STONE if is_stone else WATER, part, rect, tint)
+		return
 	_note(item, name_of(texture, item), part, rect, tint, 0 if by_number else NO_COAT)
 
 
 static func name_of(texture: Texture2D, item: CanvasItem) -> String:
 	if texture.has_meta(&"named"):
 		return str(texture.get_meta(&"named"))
-	if texture is ViewportTexture:
-		return "harbor"
 	if texture.resource_path != "":
 		return texture.resource_path
 	var script := item.get_script() as Script
@@ -393,9 +420,9 @@ static func _say_a_call(call: Call, frame: Transform2D, tint: Color, one: Seen, 
 	if is_mirrored:
 		# It is its own picture about its middle, and turned the other way round where it lies on its head.
 		at += right
-		right = -right
-	# Never -0, which is another number to the bit.
-	var turned := (right.angle() if size.x > 0.0 else 0.0) + 0.0
+		# Never -0, which is another number to the bit, and half a turn the other way round.
+		right = Vector2(0.0 - right.x, 0.0 - right.y)
+	var turned := right.angle() if size.x > 0.0 else 0.0
 	if not is_zero_approx(turned) and is_zero_approx(right.dot(down)):
 		at = laid * call.rect.get_center() - size * 0.5
 	words.append(call.picture)

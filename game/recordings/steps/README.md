@@ -237,8 +237,8 @@ What it holds:
 
 | Quantity | What it is |
 |---|---|
-| `picture` | its name in the table of pictures; `rectangle` for a filled one along the axes and a colored box, `outline` for any other filled shape, a circle and the shade on a roof too, `line` for a line, an arc and the rim of a rectangle; `harbor` for the water; a line of text itself, without the spaces at its ends where a label broke it |
-| `part.x` to `part height` | the part that is laid, in the picture's own px; 0 four times for the whole |
+| `picture` | its name in the table of pictures; `rectangle` for a filled one along the axes and a colored box, `outline` for any other filled shape, a circle and the shade on a roof too, `line` for a line, an arc and the rim of a rectangle; `harbor` for the water and its splash up the wall, `harbor stone` for how wet the wall is (`paint::HarborPicture`); a line of text itself, without the spaces at its ends where a label broke it |
+| `part.x` to `part height` | the part that is laid, in the picture's own px; 0 four times for the whole. Of the harbor as `paint::Harbor::region_for()` has it, the stone's too |
 | `layer` | its number in `paint::Layer`; 12 for whatever is on the screen and not in the world |
 | `at.x`, `at.y` | its upper left corner, of a turned one the corner it would have unturned about its middle; of a shape that is no picture the corner of the box round it; of a line of text the left end of its base line. In the world's px, on layer 12 in the screen's |
 | `width`, `height` | as it is laid. A line of text has 0 and the size of its letters. How thick a line is stands nowhere |
@@ -254,7 +254,8 @@ What it holds:
 - **It is on the list where it touches the picture**: what the camera's noted place shows, a tile more on each side. Each
   thing by itself, not the item it is a part of. What has no strength at all is not there.
 - **Each thing where the step took it.** Whatever asks how far a picture is into the next step is told: all the way.
-- **Left out:** the still ground (`SceneryRegion`, `CityDecals`, `BuildingShadows`), eleven of the twelve places a halo is
+- **Left out:** the still ground (`SceneryRegion` but for the harbor's water and splash on it, `CityDecals`,
+  `BuildingShadows`), eleven of the twelve places a halo is
   traced at, the outline round letters, the button's picture inside a line of help, the developer's lines in the corner, which tell what the machine measures, and the
   light over the world and what a shader makes of a picture, which are no quantity.
 - **In the walk's last step nothing is drawn**, whatever ends it: the tree is paused, so no figure goes where the step took
@@ -362,7 +363,15 @@ game/recordings/steps/record.sh alone day-06 -- --seed 4242 --day 6 --route mark
 
 `--help` has every flag. A walk is played twice and kept only where both files are the same. `alone` plays it with the
 recorder and without it and holds the last step of both against each other. The old game says
-every group; the script names after a walk what it met and could not say.
+every group. **After a walk the script names what it met and could not say:** a question in a part for which `answers.tsv`
+does not have it, a drawing call of the engine that nobody hears, an item on the picture of a kind that is not read, a
+picture without a name, and a generator nobody counts. It cannot name a question asked outside every part of the table, nor
+a generator it did not find: it looks after the first and the last step, among what `main` holds, so one in a `static`
+variable, one that lived only in between and the engine's own `randf()` are missed. In the old game as it stands there is
+none of these.
+
+**The same bytes come from the same machine alone.** The last digit of a sine is the machine's library's, so a set made on
+another system can be another set, which is no fault of the walk.
 
 **`small/` holds the walks of `small.tsv`, each packed with gzip**: `gunzip -c small/NAME.walk.gz > NAME.walk` before it is
 compared. `record.sh small` makes them again.
@@ -415,7 +424,7 @@ It boots the game from `main.tscn` under a node of its own, with its flags and i
 - **`drawn`** is heard by `heard/canvas.gd`. A canvas cannot be asked what it was handed, and no subclass can stand in front
   of the engine's own `draw_texture()`. So before the game is made, each script of `src/` that draws is given its own source
   again, in memory alone, in which every drawing call goes to a function that notes it and hands it on; a new script that
-  draws is heard without a word here. A canvas item keeps what it was drawn with until it draws again, and so do the notes.
+  draws is heard without a word here, and a call the list does not have is named. A canvas item keeps what it was drawn with until it draws again, and so do the notes.
   The list is put together as the next step begins, since a canvas is drawn on between two steps: a step waits for its
   picture before it is written.
 - **`draws`** counts a generator from the state its seed gives, one more generator seeded alike, to its own, one bit of

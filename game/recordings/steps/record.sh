@@ -17,6 +17,8 @@
 # `alone` plays the walk with the recorder and without it, and holds the last step of both against each other: the
 # recorder changes nothing.
 #
+# The same bytes come from the same machine alone: another system's sines may end on another digit.
+#
 # Godot is started without a window; GODOT names it, `godot` by default. The project has to be imported and its sheets
 # baked: tools/check.sh does both. No save and no log of the game is written.
 set -euo pipefail
@@ -27,7 +29,7 @@ PROJECT_DIR="$root"
 # shellcheck source=tools/lib_dev_flags.sh
 source "$root/tools/lib_dev_flags.sh"
 
-usage() { sed -n '2,25s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,27s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 refuse() { echo "record.sh: $1" >&2; usage >&2; exit 2; }
 
 last=0 whole="" of=0 times=2

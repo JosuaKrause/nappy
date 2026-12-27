@@ -4,6 +4,13 @@ extends Stroller
 const Notes := preload("res://game/recordings/steps/heard/notes.gd")
 
 
+## Overrides Stroller._physics_process.
+func _physics_process(delta: float) -> void:
+	var before := Notes.enter("Her")
+	super(delta)
+	Notes.leave(before)
+
+
 ## 0 for a mark the crowd puts over her, 1 for one of the events.
 static func _whose(source: StringName) -> int:
 	return 1 if source == Notes.EVENTS else 0
