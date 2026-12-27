@@ -67,12 +67,23 @@ impl Bench {
         stage: &mut Stage,
         call: impl FnOnce(&mut Lent<'_, '_, '_>) -> T,
     ) -> T {
+        let mut confirms = self.confirms;
+        self.lend_with(stage, &mut confirms, call)
+    }
+
+    /// The same with another answer to whether a way stands.
+    pub(super) fn lend_with<T>(
+        &mut self,
+        stage: &mut Stage,
+        confirms: &mut dyn ConfirmsAWay,
+        call: impl FnOnce(&mut Lent<'_, '_, '_>) -> T,
+    ) -> T {
         let [[all, all_next], [one, one_next]] = &mut self.sweeps;
         stage.lend(|around, beside| {
             call(&mut Lent {
                 around,
                 task: &mut ForTheTask {
-                    confirms: &mut self.confirms,
+                    confirms,
                     sender: &mut *beside.sender,
                     happenings: &mut self.happenings,
                     cordon: &mut *beside.cordon,

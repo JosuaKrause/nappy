@@ -65,32 +65,78 @@ fn with_none_near_and_no_section_to_swap_there_is_no_task() {
     assert!(said[0].ends_with("the task has no roadblock"), "{said:?}");
 }
 
+/// A section of the third street across, four tiles long, so many tiles east of her.
+fn section(stage: &Stage, east: i32) -> Location {
+    let lattice = lattice();
+    let start = stage.city.world_to_tile(stage.her.place);
+    let network = stage.city.map.street_network();
+    let street = network
+        .segment_containing(start + Cell::new(15, 3))
+        .expect("a street");
+    let wide = i32::try_from(lattice.across().width()).expect("tiles");
+    let tiles = CellRect::new(start.x + east, start.y, 4, wide);
+    let center = stage.city.tile_to_world(tiles.position + Cell::new(2, 3));
+    let (view, kind) = (PlacementView::RouteAdjacent, LocationKind::Section);
+    let none = CellRect::default();
+    Location::new(Some(*street), 0, tiles, center, view, true, kind, none)
+}
+
+/// Refuses the way to one tile, and what is drawn for it stands on another from then on.
+struct DrawsAsItRefuses {
+    refuses: Cell,
+    shuts: Cell,
+    asked: Vec<Cell>,
+}
+
+impl ports::ConfirmsAWay for DrawsAsItRefuses {
+    fn a_way_stands(
+        &mut self,
+        tile: Cell,
+        _: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
+        around: &mut AroundHer<'_>,
+    ) -> bool {
+        self.asked.push(tile);
+        if tile != self.refuses {
+            return true;
+        }
+        let row = around.rows.by_id("busker").expect("a row");
+        let at = around.on.ground.tile_to_world(self.shuts);
+        let drawn = EventPlan::new(&row, at, &[]);
+        let city = around.on.ground.city().expect("a city");
+        around.reach.shut_more(city, &[&drawn]);
+        false
+    }
+}
+
+#[test]
+fn a_section_whose_nearest_tile_was_shut_by_an_earlier_refusal_takes_it_on_its_next_tile() {
+    let mut stage = with_roadblocks(&[]);
+    let start = stage.city.world_to_tile(stage.her.place);
+    stage.book.places = vec![(section(&stage, 18), None), (section(&stage, 12), None)];
+    let row = stage.rows.by_id("roadblock").expect("a row");
+    let at = stage.city.tile_to_world(start + Cell::new(14, 3));
+    stage.builds.plan = Some(EventPlan::new(&row, at, &[]));
+    let paths: Paths = stage.reach.paths[0].1.iter().copied().collect();
+    let mut confirms = DrawsAsItRefuses {
+        refuses: start + Cell::new(12, 0),
+        shuts: start + Cell::new(18, 0),
+        asked: Vec::new(),
+    };
+    let found = Bench::where_a_way(true).lend_with(&mut stage, &mut confirms, |lent| {
+        section_to_swap(&row, &paths, lent)
+    });
+    let (id, _, ground) = found.expect("the farther section still has ground she can reach");
+    assert_eq!(id, LocationId(0));
+    assert!(!stage.reach.shut.contains(&ground));
+    assert_eq!(ground.y, start.y);
+    assert_eq!(confirms.asked, [start + Cell::new(12, 0), ground]);
+}
+
 #[test]
 fn a_section_beside_her_routes_out_of_her_view_has_its_content_replaced_by_a_roadblock() {
     let mut stage = with_roadblocks(&[]);
-    let lattice = lattice();
-    let start = Cell::new(up_start(&lattice, 1), across_start(&lattice, 2));
-    let network = stage.city.map.street_network();
-    let street = *network
-        .segment_containing(start + Cell::new(15, 3))
-        .expect("a street");
-    let section = |east: i32| {
-        let wide = i32::try_from(lattice.across().width()).expect("tiles");
-        let tiles = CellRect::new(start.x + east, start.y, 4, wide);
-        let center = stage.city.tile_to_world(tiles.position + Cell::new(2, 3));
-        let (view, kind) = (PlacementView::RouteAdjacent, LocationKind::Section);
-        Location::new(
-            Some(street),
-            0,
-            tiles,
-            center,
-            view,
-            true,
-            kind,
-            CellRect::default(),
-        )
-    };
-    stage.book.places = vec![(section(18), None), (section(12), None)];
+    let start = stage.city.world_to_tile(stage.her.place);
+    stage.book.places = vec![(section(&stage, 18), None), (section(&stage, 12), None)];
     let row = stage.rows.by_id("roadblock").expect("a row");
     let at = stage.city.tile_to_world(start + Cell::new(14, 3));
     stage.builds.plan = Some(EventPlan::new(&row, at, &[]));

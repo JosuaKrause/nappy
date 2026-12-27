@@ -255,21 +255,24 @@ fn section_to_swap(
     lent: &mut Lent<'_, '_, '_>,
 ) -> Option<(LocationId, EventPlan, Cell)> {
     let around = &*lent.around;
-    let mut ranked: Vec<(f64, LocationId, Cell)> = Vec::new();
+    let mut ranked: Vec<(f64, LocationId)> = Vec::new();
     for id in around.book.sections_in(PlacementView::RouteAdjacent) {
         let Some(section) = around.book.get(id) else {
             continue;
         };
-        if let Some((tile, far)) = nearest_of(tiles_in(section.tiles()), paths, around) {
-            ranked.push((far, id, tile));
+        if let Some((_, far)) = nearest_of(tiles_in(section.tiles()), paths, around) {
+            ranked.push((far, id));
         }
     }
     base::sort::sort_custom(&mut ranked, |one, other| one.0 < other.0);
-    ranked.into_iter().find_map(|(_, id, ground)| {
+    ranked.into_iter().find_map(|(_, id)| {
         let across = across_the_section(row, id, lent.around)?;
         if shows(row, across.body_at(), lent.around) {
             return None;
         }
+        // Asked anew: what was drawn for the way to a section refused before may have shut the tile it was ranked by.
+        let tiles = lent.around.book.get(id)?.tiles();
+        let (ground, _) = nearest_of(tiles_in(tiles), paths, lent.around)?;
         // It replaces what the section holds, so nothing more is asked of the tile.
         let is_open = lent
             .ways

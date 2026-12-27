@@ -469,6 +469,37 @@ fn read(stage: &mut Stage, day: i64, lines: &'static [TaskLine]) -> ResistanceTa
     tasks
 }
 
+/// The placards of a protest point on at the one place of a task that is done, and at none of one several places answer.
+#[test]
+fn placards_point_where_the_arrow_does_and_on_at_the_one_place_of_a_task_that_is_done() {
+    for (day, is_of_one_place) in [(6, false), (7, true), (8, true), (11, false), (13, false)] {
+        let mut stage = two_alleys();
+        let mut tasks = begun(&mut stage, day, PLACED);
+        let mark = tasks.mark_on_offer().expect("a mark");
+        assert_eq!(tasks.placards_point_at(&stage.events), None, "a mark");
+        put(&mut stage, mark);
+        touch(&mut stage, &mut tasks);
+        let at = tasks.arrow_points_at(&stage.events).expect("the task's");
+        assert_eq!(tasks.placards_point_at(&stage.events), Some(at));
+        put(&mut stage, at);
+        touch(&mut stage, &mut tasks);
+        assert_eq!(tasks.arrow_points_at(&stage.events), None);
+        let still = tasks.placards_point_at(&stage.events);
+        assert_eq!(still, is_of_one_place.then_some(at), "day {day}");
+    }
+    // Lost, it is no place any more, whichever task it was.
+    let mut stage = two_alleys();
+    let mut tasks = read(&mut stage, 7, TASKS);
+    let rider = tasks.on_offer().and_then(|offer| offer.rider);
+    stage.events.live.take(rider.expect("it rides on the van"));
+    walk(&mut stage, &mut tasks, 0.5, true);
+    assert_eq!(tasks.placards_point_at(&stage.events), None);
+    // A mark read with no place for its task leaves nothing to point at, the mark least of all.
+    let mut stage = two_alleys();
+    let tasks = read(&mut stage, 7, &[]);
+    assert_eq!(tasks.placards_point_at(&stage.events), None);
+}
+
 #[test]
 fn a_task_done_counts_once_and_is_not_touched_again() {
     let mut stage = two_alleys();
@@ -731,9 +762,14 @@ fn the_man_with_the_note_is_the_task_and_shouts_on_before_he_leaves_as_the_van_d
 /// Takes the owner of the warnings through their time.
 fn warnings_run(stage: &mut Stage, tasks: &mut ResistanceTasks, seconds: f64) {
     let mut left = seconds;
+    let mut happenings = ResistanceHappenings::new();
+    let mut owner = ResistanceWarnings {
+        tasks,
+        happenings: &mut happenings,
+    };
     while left > 0.0 {
         stage.lend(|around, _| {
-            ports::run_the_warnings(0.1, around, &mut |_, ask| ask(tasks));
+            ports::run_the_warnings(0.1, around, &mut |_, ask| ask(&mut owner));
         });
         left -= 0.1;
     }

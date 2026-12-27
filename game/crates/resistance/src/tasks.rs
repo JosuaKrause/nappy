@@ -33,6 +33,7 @@ mod pick;
 mod pursuers;
 mod roadblock;
 mod swing;
+mod warnings;
 mod way;
 
 use crate::ResistanceHappenings;
@@ -40,14 +41,15 @@ use base::{Cell, Random, Vec2, run_trace, words};
 use facts::{ChalkMarks, EventId, RegionPlan, RunNews};
 use mark::Notice;
 use ports::{
-    AroundHer, Comes, ConfirmsAWay, Cordon, EventPhase, EventWord, KeptWalk, LiveEvents, Owed,
-    OwnsWarnings, SendAsk, SendsToHer, Sent, StartRule, SweptWalks, Told, Warned, WarningId,
+    AroundHer, ConfirmsAWay, Cordon, EventPhase, EventWord, KeptWalk, LiveEvents, SendAsk,
+    SendsToHer, Sent, StartRule, SweptWalks, Told,
 };
 use pursuers::Pursuers;
 use rows::resistance_steps::{self, Step, TargetKind};
 use way::Ways;
 
 pub use contact::Touch;
+pub use warnings::ResistanceWarnings;
 
 /// How far from her middle a bare place is touched, in px: a chalk mark, and what stands on no body.
 const REACH: f64 = 36.0;
@@ -640,27 +642,22 @@ impl ResistanceTasks {
         Some(at.unwrap_or(offer.at))
     }
 
+    /// Where a protest's placards point: where the red arrow ends, and **still there once a task of one place is done**,
+    /// for the rest of the day. A task several places answer is over for them with it, and one that is lost is for all.
+    pub fn placards_point_at(&self, events: &dyn LiveEvents) -> Option<Vec2> {
+        match &self.today {
+            Today::Touched(offer) | Today::Done(offer) => {
+                let step = &offer.step;
+                let is_of_one_place = !resistance_steps::answers_at_several_places(step.clone());
+                (!step.is_pickup && is_of_one_place).then_some(offer.at)
+            }
+            Today::Nothing | Today::Open { .. } => self.arrow_points_at(events),
+        }
+    }
+
     /// The robber who waits by the mark, by his number.
     pub fn guard_of_the_mark(&self) -> Option<EventId> {
         self.guard
-    }
-}
-
-/// Who was sent after her is the tasks' own to answer for, from his badge to his coming.
-impl OwnsWarnings for ResistanceTasks {
-    fn comes(&mut self, warning: &Warned, id: WarningId, around: &mut AroundHer<'_>) -> Comes {
-        let Some(chance) = &mut self.chance else {
-            return Comes::Never;
-        };
-        self.pursuers.comes(warning, id, chance, around)
-    }
-    fn search_again(&mut self, owed: Owed, around: &mut AroundHer<'_>) {
-        if let Some(chance) = &mut self.chance {
-            self.pursuers.search_again(&owed, chance, around);
-        }
-    }
-    fn was_withdrawn(&mut self, _: &Warned, id: WarningId, around: &mut AroundHer<'_>) {
-        self.pursuers.was_withdrawn(id, around);
     }
 }
 

@@ -7,6 +7,8 @@
 //! **The tasks** ([`ResistanceTasks`]) are the day's one step: which it is, where it stands and who guards it, the mark
 //! while she walks and the touch that completes a place. A task with rules of its own hangs in as a module of its own;
 //! day 12's asks [`ResistanceHappenings::take_the_park`], day 10's [`NeighborStarts`].
+//!
+//! **The warnings** of both are answered for by one, [`ResistanceWarnings`].
 
 mod happenings;
 mod neighbor_starts;
@@ -19,4 +21,4 @@ pub use happenings::{
     BesideHer, COLUMN_DAY, MARKET_DAY, ResistanceHappenings, every_days_pages, pages_of,
 };
 pub use neighbor_starts::{NeighborStarts, StartsAmong};
-pub use tasks::{ForTheTask, OnOffer, ResistanceTasks, Touch};
+pub use tasks::{ForTheTask, OnOffer, ResistanceTasks, ResistanceWarnings, Touch};
