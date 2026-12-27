@@ -142,10 +142,18 @@ fn hard_mode_is_offered_for_a_new_game_only_and_its_press_begins_nothing() {
     let mut title = open(new_game);
     let words = texts_of(&drawn(|paper, list| title.draw(paper, list)));
     assert!(words.iter().any(|line| line.0 == texts::TITLE_HARD_MODE));
+    // An empty box is darkened and a checked one holds the pressed buttons' color, never both.
+    let looks = |title: &Title| {
+        let shown = drawn(|paper, list| title.draw(paper, list));
+        let has = |color| shown.iter().any(|one| one.tint == color);
+        (has(CHECK_EMPTY), has(palette::BUTTON_PRESSED))
+    };
+    assert_eq!(looks(&title), (true, false));
     let box_at = Vec2::new(640.0, 650.0);
     let press = ScreenInput::Down(Pointer::Mouse, box_at);
     assert_eq!(give(&mut title, press, FLAT), None);
     assert!(title.is_checked());
+    assert_eq!(looks(&title), (false, true));
     let said = give(&mut title, key(Key::Space), FLAT);
     assert!(matches!(said, Some(Pressed::Begin { is_hard: true, .. })));
     give(&mut title, key(Key::Sign('H')), FLAT);
