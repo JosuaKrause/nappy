@@ -3,24 +3,23 @@
 //! laid; here the new look is handed the same and its list is compared line by line. It also walks the old looks' memory
 //! through steps and holds [`ports::Carried`] to it, since what these looks draw goes on there.
 //!
-//! `OLD_GAME_ANSWERS` points at another folder, the large set; with the feature `base/old-game-angles` every number is
-//! held to the bit, and without it to a thousandth of a px, since a sine of another library may differ in a last digit.
+//! `OLD_GAME_ANSWERS` points at another folder, the large set, whose answers need the feature `base/old-game-angles`.
+//! **A drawn place is held to a thousandth of a px**, since nothing reads it but the eye and a sine of another library
+//! may differ in a last digit; which picture, on which layer, in which order, turned which way and under which tint are
+//! held exactly. `OLD_GAME_BITS` holds the places to the bit too.
 
 use base::{CitySizes, Color, Rect, StreetLattice, Vec2};
 use event_looks::{
     ChargingDogLook, DogWalkerLook, FigureLook, FlockLook, LeafBlowerLook, LooseDogLook, PartLayer,
     PursuerLook, RankLook, RatLook, SpreadLook, SteamLook, steam_puffs,
 };
-use paint::{DrawList, FakePictures, Look, PictureNow, Pictures, Shape};
+use paint::{DrawList, Drawn, FakePictures, Layer, Look, PictureNow, Pictures, Shape};
 use ports::{BirdSeen, Caret, Carried, EventNow, EventPhase, EventSeen, FigurePose, GuardNow};
 use rows::{EventCatalogue, EventDef};
 use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::rc::Rc;
-
-mod old_game;
-use old_game::{color, double, fields, in_order, matches, new_laid, old_laid, place, single};
 
 const POSES: [FigurePose; 15] = [
     FigurePose::Standing,
@@ -51,6 +50,231 @@ fn answers() -> String {
         PathBuf::from,
     );
     std::fs::read_to_string(folder.join("people.txt")).expect("the old game's answers")
+}
+
+fn bytes<const N: usize>(word: &str) -> [u8; N] {
+    let mut all = [0; N];
+    for (at, byte) in all.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(&word[at * 2..at * 2 + 2], 16).expect("hex");
+    }
+    all
+}
+
+fn double(word: &str) -> f64 {
+    f64::from_le_bytes(bytes(word))
+}
+
+fn single(word: &str) -> f32 {
+    f32::from_le_bytes(bytes(word))
+}
+
+fn place(word: &str) -> Vec2 {
+    let (x, y) = word.split_once(',').expect("a place");
+    Vec2::new(f64::from(single(x)), f64::from(single(y)))
+}
+
+fn color(word: &str) -> Color {
+    let mut parts = word.split(',').map(single);
+    let mut next = || parts.next().expect("a part of a color");
+    Color {
+        r: next(),
+        g: next(),
+        b: next(),
+        a: next(),
+    }
+}
+
+/// The words of a line that have a name, by their names.
+fn fields(line: &str) -> BTreeMap<&str, &str> {
+    line.split(' ')
+        .filter_map(|word| word.split_once('='))
+        .collect()
+}
+
+/// One thing laid, in the old game or the new.
+#[derive(Clone, Debug)]
+struct Laid {
+    is_shadow: bool,
+    feet: f32,
+    what: String,
+    numbers: Vec<f32>,
+}
+
+fn rgba(color: Color) -> [f32; 4] {
+    [color.r, color.g, color.b, color.a]
+}
+
+fn boxed(on: Rect) -> [f32; 4] {
+    [on.position.x, on.position.y, on.size.x, on.size.y]
+}
+
+fn flat(points: &[Vec2]) -> impl Iterator<Item = f32> {
+    points.iter().flat_map(|point| [point.x, point.y])
+}
+
+/// The old game's line: `d <E|S> <feet> <kind> ...`.
+fn old_laid(line: &str) -> Laid {
+    let mut words = line.split(' ').skip(1);
+    let mut next = || words.next().expect("a word");
+    let is_shadow = next() == "S";
+    let feet = single(next());
+    let kind = next();
+    let mut what = kind.to_owned();
+    let mut numbers = Vec::new();
+    match kind {
+        "picture" => {
+            what = format!("picture {}", next());
+            numbers.extend((0..4).map(|_| single(next())));
+            numbers.push(f32::from(u8::from(next() == "1")));
+            numbers.extend(rgba(color(next())));
+        }
+        "part" => {
+            what = format!("part {}", next());
+            numbers.extend((0..8).map(|_| single(next())));
+            numbers.extend(rgba(color(next())));
+        }
+        "outline" => {
+            numbers.extend(rgba(color(next())));
+            numbers.extend(words.flat_map(|word| flat(&[place(word)]).collect::<Vec<_>>()));
+        }
+        _ => {
+            numbers.push(single(next()));
+            numbers.extend(rgba(color(next())));
+            numbers.extend(words.flat_map(|word| flat(&[place(word)]).collect::<Vec<_>>()));
+        }
+    }
+    Laid {
+        is_shadow,
+        feet,
+        what,
+        numbers,
+    }
+}
+
+fn new_laid(drawn: &Drawn, pictures: &FakePictures) -> Laid {
+    let mut numbers = Vec::new();
+    let what = match &drawn.what {
+        Shape::Picture { picture, on, turn } => {
+            numbers.extend(boxed(*on));
+            numbers.push(f32::from(u8::from(turn.is_mirrored)));
+            numbers.extend(rgba(drawn.tint));
+            format!("picture {}", pictures.name(*picture))
+        }
+        Shape::Part { picture, part, on } => {
+            numbers.extend(boxed(*part));
+            numbers.extend(boxed(*on));
+            numbers.extend(rgba(drawn.tint));
+            format!("part {}", pictures.name(*picture))
+        }
+        Shape::Outline(points) => {
+            numbers.extend(rgba(drawn.tint));
+            numbers.extend(flat(points));
+            "outline".to_owned()
+        }
+        Shape::Line(points, width) => {
+            numbers.push(*width as f32);
+            numbers.extend(rgba(drawn.tint));
+            numbers.extend(flat(points));
+            "line".to_owned()
+        }
+        other => panic!("no look here lays {other:?}"),
+    };
+    assert!(
+        matches!(drawn.layer, Layer::Shadows | Layer::Entities),
+        "a layer no case reaches: {:?}",
+        drawn.layer
+    );
+    Laid {
+        is_shadow: drawn.layer == Layer::Shadows,
+        feet: drawn.feet as f32,
+        what,
+        numbers,
+    }
+}
+
+/// In the order they are seen in: the shadows, whose order shows nowhere since all are one color, by what they are; then
+/// everything that stands, by its feet and then as laid.
+fn in_order(mut laid: Vec<Laid>) -> Vec<Laid> {
+    laid.sort_by(|a, b| {
+        b.is_shadow.cmp(&a.is_shadow).then_with(|| {
+            if a.is_shadow {
+                let key = |l: &Laid| (l.what.clone(), l.numbers.first().map(|n| n.round() as i64));
+                key(a).cmp(&key(b)).then_with(|| {
+                    a.numbers
+                        .get(1)
+                        .partial_cmp(&b.numbers.get(1))
+                        .expect("numbers")
+                })
+            } else {
+                a.feet.partial_cmp(&b.feet).expect("feet")
+            }
+        })
+    });
+    laid
+}
+
+/// How far a drawn place may lie from the old game's, in px: nothing reads it but the eye.
+const TOLERANCE: f32 = 0.001;
+
+/// A number of a drawn place: a corner, a size, a point or the feet.
+fn near(a: f32, b: f32) -> bool {
+    if std::env::var_os("OLD_GAME_BITS").is_some() {
+        exact(a, b)
+    } else {
+        (a - b).abs() <= TOLERANCE
+    }
+}
+
+/// Every other number: a tint, a turn, a width.
+fn exact(a: f32, b: f32) -> bool {
+    a.to_bits() == b.to_bits() || a == b
+}
+
+/// Which of a line's numbers are places: all but the turn and the tint of a picture, the tint of a part and of an
+/// outline, and the width and tint of a line.
+fn is_a_place(what: &str, at: usize) -> bool {
+    match what.split(' ').next() {
+        Some("picture") => at < 4,
+        Some("part") => at < 8,
+        Some("outline") => at >= 4,
+        _ => at >= 5,
+    }
+}
+
+/// The old game's circle is the new one's outline of many corners: its middle and radius.
+fn is_the_circle(old: &Laid, new: &Laid) -> bool {
+    if old.what != "circle" || new.what != "outline" || new.numbers.len() < 12 {
+        return false;
+    }
+    let (radius, middle) = (old.numbers[0], &old.numbers[5..7]);
+    let corners: Vec<_> = new.numbers[4..].chunks(2).collect();
+    let count = corners.len() as f32;
+    let x = corners.iter().map(|c| c[0]).sum::<f32>() / count;
+    let y = corners.iter().map(|c| c[1]).sum::<f32>() / count;
+    old.numbers[1..5] == new.numbers[..4]
+        && (x - middle[0]).abs() < 0.001
+        && (y - middle[1]).abs() < 0.001
+        && ((corners[0][0] - x) - radius).abs() < 0.001
+}
+
+fn matches(old: &Laid, new: &Laid) -> bool {
+    old.is_shadow == new.is_shadow
+        && (old.is_shadow || near(old.feet, new.feet))
+        && (is_the_circle(old, new)
+            || (old.what == new.what
+                && old.numbers.len() == new.numbers.len()
+                && old
+                    .numbers
+                    .iter()
+                    .zip(&new.numbers)
+                    .enumerate()
+                    .all(|(at, (a, b))| {
+                        if is_a_place(&old.what, at) {
+                            near(*a, *b)
+                        } else {
+                            exact(*a, *b)
+                        }
+                    })))
 }
 
 struct Old {

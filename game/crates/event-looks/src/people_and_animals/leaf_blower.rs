@@ -65,3 +65,6 @@ impl Look<EventSeen> for LeafBlowerLook {
         stage.caret();
     }
 }
+
+#[cfg(test)]
+mod tests;

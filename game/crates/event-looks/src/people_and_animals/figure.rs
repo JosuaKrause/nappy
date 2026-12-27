@@ -54,7 +54,11 @@ impl FigureLook {
         for (first, second) in moving {
             for &(view, name) in first {
                 if picture_of(second, view) != Some(name) {
-                    parts.push((name, layers_of(name)));
+                    let layers = layers_of(name);
+                    // One with no layers stands whole, as one with no moving part does.
+                    if !layers.is_empty() {
+                        parts.push((name, layers));
+                    }
                 }
             }
         }
@@ -378,3 +382,6 @@ fn street_chase(stage: &mut Stage<'_>) {
         stage.modelled(robber, fleeing, seen.way, covered, Vec2::ZERO, None);
     }
 }
+
+#[cfg(test)]
+mod tests;

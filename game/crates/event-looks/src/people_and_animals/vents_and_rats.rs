@@ -109,3 +109,6 @@ impl Look<EventSeen> for RatLook {
         stage.caret();
     }
 }
+
+#[cfg(test)]
+mod tests;

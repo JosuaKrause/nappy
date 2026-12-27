@@ -176,3 +176,6 @@ impl Look<EventSeen> for ChargingDogLook {
         stage.caret();
     }
 }
+
+#[cfg(test)]
+mod tests;

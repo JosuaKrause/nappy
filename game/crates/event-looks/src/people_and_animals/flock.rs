@@ -64,3 +64,6 @@ impl Look<EventSeen> for FlockLook {
         stage.caret();
     }
 }
+
+#[cfg(test)]
+mod tests;

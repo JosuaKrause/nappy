@@ -135,3 +135,6 @@ fn fallen_tree(stage: &mut Stage<'_>) {
         stage.list.add(Drawn::new(Layer::Entities, depth, what));
     }
 }
+
+#[cfg(test)]
+mod tests;
