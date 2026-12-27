@@ -59,6 +59,8 @@ classes, and change nothing of it.
   asks of the street's rules, the ground and the places, what it is answered, and the plans and places it leaves.
   `dawn-phases/ask.sh --help` says how it is run. Its small set stands in `crates/dawn-phases/src/order/tests/answers/`,
   beside the test that reads it, and `dawn-phases/large.sha256` holds the large set's checksums.
+- **`sent-to-her/`** asks in what order each day hands her what it owes and how long it waits between two, for the
+  tests of `the-event-manager`.
 - **`finding-the-way/`** builds city days with their closures, seals and bodies and her walking, and asks for steps,
   walks, ways, chases, sweeps and their repairs, the way past her and where a thing may start.
   `finding-the-way/ask.sh --help` says how it is run. The small set and the grounds it was asked on stand in

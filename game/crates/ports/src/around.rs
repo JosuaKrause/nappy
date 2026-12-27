@@ -159,6 +159,9 @@ pub trait Dressing {
     /// The tag on the front before this tile, and whether that front keeps bare.
     fn tag_at(&self, tile: Cell) -> Option<TagNow>;
     fn keeps_bare(&self, tile: Cell) -> bool;
+    /// Whether a tag has its place on that front in this run, sprayed yet or not: on a shop's glass a sheet hangs under it
+    /// from the first dawn on.
+    fn has_a_tag_place(&self, tile: Cell) -> bool;
 }
 
 /// What comes to stand on ground where heaps may lie.
@@ -194,6 +197,8 @@ pub struct FakeDressing {
     pub ground: i64,
     pub laid: Vec<(&'static str, Vec2)>,
     pub tags: Vec<(Cell, TagNow)>,
+    /// The places that get no first sheet.
+    pub bare: Vec<Cell>,
     pub piles: Vec<Cell>,
     /// Where each plan was placed that heaps gave way to.
     pub gave_way: Vec<Vec2>,
@@ -223,8 +228,11 @@ impl Dressing for FakeDressing {
             .find(|(at, _)| *at == tile)
             .map(|(_, tag)| *tag)
     }
-    fn keeps_bare(&self, _tile: Cell) -> bool {
-        false
+    fn keeps_bare(&self, tile: Cell) -> bool {
+        self.bare.contains(&tile)
+    }
+    fn has_a_tag_place(&self, tile: Cell) -> bool {
+        self.keeps_bare(tile) || self.tags.iter().any(|(at, _)| *at == tile)
     }
 }
 
@@ -844,6 +852,15 @@ pub struct FakeFronts {
     pub places: Option<FrontPlaces>,
     pub home: Rect,
     pub falls: facts::FallPlaces,
+    /// The walls a crew may paste on, and what was hung on which house, in the order it was.
+    pub walls: Vec<PasteWall>,
+    pub hung: Vec<(u32, HungNow)>,
+}
+
+impl Pasting for FakeFronts {
+    fn hang(&mut self, house: u32, hung: HungNow) {
+        self.hung.push((house, hung));
+    }
 }
 
 impl Fronts for FakeFronts {
@@ -877,7 +894,7 @@ impl Fronts for FakeFronts {
             .map(|front| front.door)
     }
     fn walls_to_paste_on(&self) -> Vec<PasteWall> {
-        Vec::new()
+        self.walls.clone()
     }
     fn front_behind(&self, at: Vec2, within: f64) -> Option<FrontNow> {
         let mut fronts = self.fronts.iter().map(|(front, _)| *front);
