@@ -146,6 +146,7 @@ impl OneBox {
         match input {
             ScreenInput::Down(_, at) | ScreenInput::Moved(_, at) => self.finger = Some(at),
             ScreenInput::Up(..) => self.finger = None,
+            ScreenInput::Hovered(_) => {}
             ScreenInput::Key { key, is_down, .. } => {
                 let ways = [Key::Left, Key::Right, Key::Up, Key::Down];
                 if let Some(way) = ways.iter().position(|way| *way == key) {

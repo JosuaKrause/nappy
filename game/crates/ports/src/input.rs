@@ -34,8 +34,11 @@ pub enum ScreenInput {
     /// A finger or the left button goes down here. **Every place is in px of the box the game is laid out in, as it is
     /// presented** ([`crate::ScreenFit::to_presented`]): 1280 by 720, and 720 by 1280 while the layout is turned.
     Down(Pointer, Vec2),
-    /// It moved here and is still down. A mouse whose button is up tells nothing.
+    /// It moved here and is still down.
     Moved(Pointer, Vec2),
+    /// The mouse moved here with no button down, which lights the button it rests on. A finger tells nothing of the
+    /// sort.
+    Hovered(Vec2),
     /// It is up again; one the browser took away for a gesture of its own is told so too.
     Up(Pointer, Vec2),
     Key {

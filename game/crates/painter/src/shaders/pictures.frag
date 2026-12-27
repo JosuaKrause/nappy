@@ -16,7 +16,7 @@ uniform highp sampler2D read4, read5, read6, read7, read8, read9, read10, read11
 out vec4 color;
 
 // The ways of `pen.rs`.
-const uint BY_THE_PX = 0u, SMOOTH = 1u, BY_NUMBER = 2u, OUTLINE = 3u, FLAT = 4u, WATER = 5u, SMOOTH_OUTLINE = 6u;
+const uint BY_THE_PX = 0u, SMOOTH = 1u, BY_NUMBER = 2u, OUTLINE = 3u, FLAT = 4u, WATER = 5u, SMOOTH_OUTLINE = 6u, LETTER = 7u;
 const uint LIGHT = 16u;
 const uint CUT = 64u;
 
@@ -93,6 +93,9 @@ void main() {
 		seen = smoothly(inside);
 	} else if (how == SMOOTH_OUTLINE) {
 		seen.a = smoothly(inside).a;
+	} else if (how == LETTER) {
+		// How many px of the canvas this one lies inside the edge that is asked for, and half of the one it lies on.
+		seen.a = clamp((smoothly(inside).a - 0.5) * float(way.z) * 0.5 + float(way.w) / 16.0 + 0.5, 0.0, 1.0);
 #endif
 	} else if (how == BY_NUMBER) {
 		int number = int(round(px(ivec2(floor(inside))).r * 255.0));
