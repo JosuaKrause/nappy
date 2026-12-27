@@ -311,3 +311,46 @@ fn each_column_stands_on_one_of_the_two_that_are_painted_on_the_strip() {
         }
     }
 }
+
+#[test]
+fn on_a_house_of_one_floor_smoke_rises_from_its_door_each_shop_and_the_porch() {
+    let low = |entrance: bool, shops: usize, portico: bool| {
+        let mut one = front();
+        one.head = -city_kit::FLOOR;
+        one.windows = Vec::new();
+        one.entrance = entrance.then_some(Vec2::new(40.0, 0.0));
+        one.shops = vec![Vec2::new(100.0, 0.0); shops];
+        one.portico = portico.then_some(Vec2::new(90.0, 0.0));
+        smoke(one, 0.0).len()
+    };
+    assert_eq!(low(false, 0, false), 0);
+    for (entrance, shops, portico) in [(true, 0, false), (false, 1, false), (false, 0, true)] {
+        assert!(
+            low(entrance, shops, portico) > 0,
+            "{entrance} {shops} {portico}"
+        );
+    }
+    assert!(low(true, 1, true) > low(true, 0, true));
+}
+
+#[test]
+fn a_window_two_floors_high_smokes_from_its_higher_head_and_any_stretch_of_open_wall_carries_it() {
+    let highest = |one: FrontParts| {
+        smoke(one, 0.0)
+            .iter()
+            .flat_map(|piece| piece.2.clone())
+            .map(|corner| corner.0.y())
+            .fold(f64::MAX, f64::min)
+    };
+    let mut tall = front();
+    tall.tall = vec![Cell::new(0, 0)];
+    assert!(highest(tall) < highest(front()));
+    let mut parted = front();
+    parted.open_wall = vec![(-200.0, -100.0), (0.0, 200.0)];
+    assert!(!smoke(parted, 0.0).is_empty());
+    // The wall's head says which floor is the top one.
+    let mut lower = front();
+    lower.head = -city_kit::FLOOR;
+    lower.windows = vec![(Cell::new(0, 0), Vec2::new(60.0, -8.0))];
+    assert!(!smoke(lower, 0.0).is_empty());
+}

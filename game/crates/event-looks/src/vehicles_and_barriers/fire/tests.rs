@@ -95,3 +95,13 @@ fn the_hole_burns_up_to_either_end_of_its_wall_and_goes_west_where_both_ways_are
     let middle = 200.0 - 6.0;
     assert_eq!(hole(400.0, middle - 17.0), Some(middle - 48.0));
 }
+
+#[test]
+fn the_hole_stands_over_the_head_of_its_own_wall() {
+    for head in [-64.0, -96.0, -160.0] {
+        let mut one = front(vec![(0.0, 300.0)], 2);
+        one.head = head;
+        let at = hole_in(&one).expect("a hole");
+        assert_eq!(at.y(), head - kit_fire::HOLE_OVER_THE_HEAD);
+    }
+}

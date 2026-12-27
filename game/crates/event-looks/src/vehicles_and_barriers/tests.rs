@@ -46,7 +46,7 @@ impl Pictures for Every {
 }
 
 /// What a look laid, in the order it laid it, each with its picture's name.
-fn laid(look: &dyn Look<EventSeen>, seen: &EventSeen) -> Vec<(String, Drawn)> {
+pub(super) fn laid(look: &dyn Look<EventSeen>, seen: &EventSeen) -> Vec<(String, Drawn)> {
     laid_between(look, seen, 1.0)
 }
 
@@ -779,6 +779,11 @@ fn each_posted_man_stands_on_his_side_of_the_barrier_and_looks_out_from_it() {
             let way = base::eight_direction::nearest(out) as u8;
             let name = man.picture(FigurePose::Standing, way, 0.0, None);
             let all = laid(&roadblock(), &one);
+            // His long shadow lies from his own post.
+            let (shadow, corner) = man.shadow(FigurePose::Standing, way, 0.0);
+            let cast = lies(&all, &shadow, Layer::Shadows);
+            let post = rows::event_boxes::guard_post_offset(facing == Vec2::DOWN, side.into());
+            assert_eq!(cast.position, one.body_place + post + corner);
             let drawn = lies(&all, &name, Layer::Entities);
             let feet = all.iter().find(|(its, _)| *its == name);
             let off = feet.expect("him").1.feet - one.body_place.y();
@@ -950,7 +955,7 @@ fn the_caret_lies_over_the_thing_it_marks() {
     });
     let mut filling = standing("cafe_tables");
     filling.variant = 1;
-    let all: [(&dyn Look<EventSeen>, EventSeen); 8] = [
+    let all: [(&dyn Look<EventSeen>, EventSeen); 10] = [
         (&BoomLook, seen("checkpoint_gate")),
         (&CheckpointLook, hut),
         (&CrashLook, seen("car_accident")),
@@ -958,6 +963,8 @@ fn the_caret_lies_over_the_thing_it_marks() {
         (&SidewalkFillingLook, filling),
         (&StreetLoopLook, standing("works_fence")),
         (&VehicleLook, standing("delivery_van")),
+        (&VehicleLook, seen("police_patrol")),
+        (&VehicleLook, seen("abduction")),
         (&roadblock(), block),
     ];
     for (look, one) in all {
@@ -1191,12 +1198,18 @@ fn every_piece_of_a_canvas_that_shuts_a_street_lies_where_it_lies_on_the_canvas(
             .iter()
             .filter(|(_, d)| d.layer == Layer::Entities)
             .collect();
-        assert!(pieces.len() >= it.len(), "{id}: each part is there");
+        let each: usize = it.iter().map(|part| part.piece().parts().len()).sum();
+        assert_eq!(
+            pieces.len(),
+            each,
+            "{id}: every piece of every part is there"
+        );
         for (name, drawn) in pieces {
             let part = it
                 .iter()
                 .find(|part| part.pictures().contains(name))
                 .unwrap_or_else(|| panic!("{name} is no part"));
+            assert_eq!(drawn.tint, part.color(), "{name}");
             let corner = one.body_place - part.middle();
             match drawn.what {
                 Shape::Part { part, on, .. } => {
@@ -1523,5 +1536,110 @@ fn the_trucks_shadow_lies_under_it_whichever_way_it_lies() {
             off.x().abs() < 12.0 && off.y().abs() < 12.0,
             "{way}: {off:?}"
         );
+    }
+}
+
+#[test]
+fn a_man_who_stands_is_drawn_holding_himself_as_it_is_said_of_him() {
+    let stands = ports::StandsNow {
+        breathes_out: true,
+        ..ports::StandsNow::default()
+    };
+    let south = base::eight_direction::nearest(Vec2::DOWN) as u8;
+    let has = |all: &[(String, Drawn)], man: ModelledFigure, pose, way| {
+        let name = man.picture(pose, way, 0.0, Some(stands));
+        assert_ne!(name, man.picture(pose, way, 0.0, None));
+        assert!(all.iter().any(|(its, _)| *its == name), "{name}: {all:?}");
+    };
+    let mut hut = seen("checkpoint_hut");
+    hut.guard = Some(guard(false, false));
+    hut.stands = vec![stands];
+    let all = laid(&CheckpointLook, &hut);
+    has(&all, ModelledFigure::Guard, FigurePose::Standing, south);
+    // At a barrier the last motions of the list are the posted men's, the first the man's who set off.
+    let mut block = standing("roadblock");
+    block.way = 0;
+    block.posts = Some(PostsSeen {
+        chaser_side: -1,
+        posted: vec![1],
+        far_guard: None,
+    });
+    block.stands = vec![ports::StandsNow::default(), stands];
+    let look = RoadblockLook::new(Force::Police, ModelledFigure::Policeman, pieces, |_, _| {
+        FigurePose::Standing
+    });
+    let way = base::eight_direction::nearest(Vec2::DOWN) as u8;
+    let man = ModelledFigure::Policeman;
+    has(&laid(&look, &block), man, FigurePose::Standing, way);
+    block.stands = vec![stands, ports::StandsNow::default()];
+    has(&laid(&look, &block), man, FigurePose::Standing, 0);
+}
+
+#[test]
+fn every_person_at_a_filling_who_casts_a_shadow_has_it_at_his_feet() {
+    let lattice = Rc::new(base::StreetLattice::new(
+        &base::CitySizes::of_the_game(),
+        None,
+    ));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let mut shadowed = 0;
+    for row in rows
+        .all()
+        .iter()
+        .filter(|r| !r.body().fills_as().is_empty())
+    {
+        let mut one = standing(row.id());
+        one.variant = 1;
+        let stance = one.stance.clone().expect("a stance");
+        let here = stance.filling_picture().expect("a filling");
+        let all = laid(&SidewalkFillingLook, &one);
+        for person in here.people().iter().filter(|person| person.has_shadows()) {
+            let now = one.clock + one.carried.idle_offset * here.people()[0].round_seconds();
+            let shadow = lies(&all, &person.shadow(now), Layer::Shadows);
+            assert_eq!(shadow.position, one.place - person.middle_of_the_shadow());
+            shadowed += 1;
+        }
+    }
+    assert!(shadowed > 0);
+}
+
+/// Every picture, those of numbers among them: the colors of the burst main's pages stand in the ninth row.
+#[derive(Default)]
+struct Numbers(Every);
+
+impl Pictures for Numbers {
+    fn find(&self, name: &str) -> Option<PictureId> {
+        self.0.find(name)
+    }
+    fn region(&self, picture: PictureId) -> Region {
+        let mut region = self.0.region(picture);
+        let name = self.0.name(picture);
+        let is_colors = name.ends_with("_colors");
+        region.is_by_number = !is_colors;
+        if is_colors && name.starts_with("burst_water_main_") {
+            region.rect.position = Vec2::new(0.0, 9.0);
+        }
+        region
+    }
+    fn name(&self, picture: PictureId) -> &str {
+        self.0.name(picture)
+    }
+    fn of_the_ground(&self, _: i64, _: u32) -> Option<PictureId> {
+        None
+    }
+}
+
+#[test]
+fn a_picture_of_numbers_is_colored_by_the_row_of_its_own_page() {
+    let one = standing("burst_water_main");
+    let mut list = DrawList::default();
+    list.begin(PictureNow {
+        view: Rect::new(-3000.0, -3000.0, 6000.0, 6000.0),
+        ..PictureNow::default()
+    });
+    StreetLoopLook.draw(&one, 1.0, &Numbers::default(), &mut list);
+    assert!(!list.drawn().is_empty());
+    for drawn in list.drawn() {
+        assert_eq!(drawn.shine, Shine::ByNumber(9), "{drawn:?}");
     }
 }
