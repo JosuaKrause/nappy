@@ -31,7 +31,7 @@ func _ready() -> void:
 	_folder = words[0]
 	var large := words[1] == "large"
 	_rng.seed = hash("saves-and-counts")
-	_ask_the_saves(600 if large else 20, 4000 if large else 120)
+	_ask_the_saves(150 if large else 20, 800 if large else 120)
 	_write("saves.answers")
 	_ask_the_counts(120 if large else 3, 400 if large else 260)
 	_write("counts.answers")

@@ -175,13 +175,15 @@ fn a_state_short_of_any_one_field_is_refused() {
 }
 
 #[test]
-fn the_format_is_read_as_the_old_game_casts_it() {
+fn the_format_number_is_read_as_a_whole_number_is_cast() {
     let text = file_text(&a_run_well_on(), Walk::Nothing, "b");
     for version in [
         Json::Whole(7),
         Json::Number(7.9),
         Json::Text("7".to_owned()),
         Json::Text("v7.3".to_owned()),
+        // A minus sign counts before the first digit alone.
+        Json::Text("7-".to_owned()),
     ] {
         let mut run = RunState::new();
         assert!(

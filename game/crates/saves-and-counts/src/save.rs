@@ -82,7 +82,6 @@ pub fn file_text(run: &RunState, under_way: Walk, build_text: &str) -> String {
 /// the old game's error did: what was read before it stays in `run`, and nothing is resumed.
 pub fn read(run: &mut RunState, text: &str) -> Option<Resumed> {
     let data = Json::parse(text).ok()?;
-    data.as_record()?;
     let version = match data.get("format_version") {
         None => -1,
         Some(found) => whole_of(found)?,
@@ -90,10 +89,8 @@ pub fn read(run: &mut RunState, text: &str) -> Option<Resumed> {
     if version != FORMAT_VERSION {
         return None;
     }
-    let state = data
-        .get("state")
-        .filter(|state| state.as_record().is_some())?;
-    if !run.snapshot_is_complete(state) {
+    // A `"state"` that is no record holds none of the fields, so it is short of all of them.
+    if !run.snapshot_is_complete(data.get("state")?) {
         return None;
     }
 
@@ -113,10 +110,7 @@ pub fn read(run: &mut RunState, text: &str) -> Option<Resumed> {
 /// this build writes. Anything else is checkpoint zero, `None`.
 fn usable_checkpoint<'a>(run: &RunState, kept: Option<&'a Json>) -> Option<&'a Json> {
     let kept = kept?;
-    let state = kept
-        .get("state")
-        .filter(|state| state.as_record().is_some())?;
-    run.snapshot_is_complete(state).then_some(kept)
+    run.snapshot_is_complete(kept.get("state")?).then_some(kept)
 }
 
 /// The old `bool(data.get(key, false))`: no where the key is missing, `None` where the old conversion fails.
@@ -128,11 +122,11 @@ fn flag(data: &Json, key: &str) -> Option<bool> {
     }
 }
 
-/// The old `int(value)`: `None` where the conversion fails. A text is read by the engine's `String.to_int()`: every
+/// The old `int(value)`, as far as it can make the format's number: `None` where the conversion fails, and for a
+/// yes-or-no, whose 0 or 1 is never that number. A text is read by the engine's `String.to_int()`: every
 /// digit before the first point, a minus sign before the first digit, and nothing else.
 fn whole_of(value: &Json) -> Option<i64> {
     match value {
-        Json::Bool(yes) => Some(i64::from(*yes)),
         Json::Text(text) => {
             let mut whole = 0i64;
             let mut sign = 1;

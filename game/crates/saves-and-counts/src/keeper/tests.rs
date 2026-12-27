@@ -78,7 +78,9 @@ impl Around {
 
 #[test]
 fn the_release_and_the_candidate_keep_saves_of_their_own() {
-    assert_ne!(key_of(&release()), key_of(&candidate()));
+    // The browser's store holds these names, so a change of one loses every run kept under it.
+    assert_eq!(key_of(&release()), "save");
+    assert_eq!(key_of(&candidate()), "save-rc");
     assert_eq!(name_of_the_old_file(&release()), "save.json");
     assert_eq!(name_of_the_old_file(&candidate()), "save-rc.json");
 }
@@ -142,6 +144,15 @@ fn without_a_configuration_nothing_is_read_written_or_deleted() {
     assert_eq!(around.clear(&mut save), None);
     assert!(around.told.is_empty());
     assert_eq!(around.store.0.len(), 1);
+}
+
+#[test]
+fn a_run_that_is_not_the_players_own_writes_nothing() {
+    let mut around = Around::default();
+    let mut save = a_keeper();
+    save.configure(&config(&["--seed", "3"], "", true));
+    assert_eq!(around.write(&mut save, &a_run(), Walk::Day), None);
+    assert!(around.store.0.is_empty());
 }
 
 #[test]
