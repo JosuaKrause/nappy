@@ -7,8 +7,6 @@ use crate::{EventPhase, EventSeen, FigurePose, Legs, ModelledFigure, ground_seen
 use base::{Vec2, crowd_numbers, eight_direction, floats};
 use rows::{event_def::Look, event_pictures};
 
-/// The radians the stride's phase goes on in each px covered.
-pub const GAIT_RATE: f64 = 0.09;
 /// How far ahead of its walker the walked dog goes, and how far beside, by the way of eight.
 pub const DOG_AHEAD: f64 = 27.0;
 pub const DOG_ASIDE: [f64; 8] = [4.0, 5.0, 9.0, 4.0, 4.0, 9.0, 14.0, 9.0];
@@ -47,7 +45,8 @@ pub fn dog_place(way: u8) -> Vec2 {
 pub struct Carried {
     /// 0 to 1, from where it was put down: by it one shifts about, strums and pastes unlike the next.
     pub idle_offset: f64,
-    /// Where in its stride it is, in radians from 0 to a turn.
+    /// Where in its stride it is, in radians from 0 to a turn. **Not taken on here**: the event counts its stride by
+    /// the ground each step covered and hands it in, since what is here is taken on more than once in a step.
     pub gait_phase: f64,
     /// The ground the legs of the figure have covered, stretched at each turn of one seen as the camera sees it: the
     /// walker of a walked dog, the loose dog, the charging dog while it goes.
@@ -98,11 +97,6 @@ impl Carried {
         } else {
             0.0
         };
-        self.gait_phase = floats::wrapf(
-            self.gait_phase + seen.covered_last_step * GAIT_RATE,
-            0.0,
-            std::f64::consts::TAU,
-        );
         match seen.row.look().picture() {
             Look::DogWalker => self.walk_the_dog(seen),
             Look::LooseDog => {

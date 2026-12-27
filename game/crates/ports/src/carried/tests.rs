@@ -109,7 +109,7 @@ fn whoever_is_held_comes_from_where_they_stood_to_the_mans_side_as_he_goes() {
 }
 
 #[test]
-fn each_bird_keeps_its_way_until_it_has_turned_well_past_it_and_the_stride_wraps() {
+fn each_bird_keeps_its_way_until_it_has_turned_well_past_it() {
     let (mut carried, mut seen) = (Carried::default(), seen("pigeon_flock"));
     seen.flock = vec![crate::BirdSeen {
         heading: Vec2::DOWN,
@@ -121,7 +121,6 @@ fn each_bird_keeps_its_way_until_it_has_turned_well_past_it_and_the_stride_wraps
     seen.flock[0].heading = Vec2::new(-0.45, 1.0).normalized();
     step(&mut carried, &mut seen, 0.1, 100.0);
     assert_eq!(carried.bird_ways, [2]);
-    assert!((carried.gait_phase - (9.0 - std::f64::consts::TAU)).abs() < 1e-9);
 }
 
 #[test]
