@@ -1235,6 +1235,8 @@ pub struct Summary {
     pub title: String,
     pub is_the_title_a_sentence: bool,
     pub note: String,
+    /// The body's opening prose, which a screen breaks between sentences; `body` follows it as it stands.
+    pub body_prose: String,
     pub body: String,
     pub brief: String,
     pub offers_to_continue: bool,
