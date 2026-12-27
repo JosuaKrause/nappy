@@ -239,3 +239,18 @@ fn the_footprint_runs_from_the_first_painted_tile_to_the_last() {
     assert!(tiles.iter().any(|tile| tile.x == all.end().x - 1));
     assert!(tiles.iter().any(|tile| tile.y == all.end().y - 1));
 }
+
+/// Where the old game has them in their parts: a player finds the heap, the vents and the way out in the same places.
+#[test]
+fn the_heap_the_narrows_and_the_exit_lie_where_they_lay() {
+    let plan = Layout::laid();
+    let top = Part::HallwaySecond.origin();
+    let basement = Part::Basement.origin();
+    assert_eq!(
+        plan.rubble,
+        CellRect::at(top + Cell::new(8, 0), Cell::new(2, 2))
+    );
+    let narrows = [(4, 9), (3, 6), (2, 3)].map(|(x, y)| basement + Cell::new(x, y));
+    assert_eq!(plan.narrows, narrows);
+    assert_eq!(plan.exit, basement + Cell::new(1, 0));
+}

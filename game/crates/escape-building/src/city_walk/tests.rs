@@ -484,3 +484,76 @@ fn a_calm_place_is_one_however_its_ground_turns() {
             .any(|cell| ground.has(cell) || arm.has(cell))
     );
 }
+
+/// Each way goes one direction: the northern places from the south on up, the southern ones from the north on down.
+#[test]
+fn each_way_takes_its_stops_in_one_direction() {
+    let map = drawn(&PARKS).finish();
+    let route = route(&map);
+    let order = |chain: &Chain| -> Vec<usize> {
+        let mut met: Vec<usize> = Vec::new();
+        for cell in chain.cells.iter() {
+            for (index, park) in PARKS.iter().enumerate() {
+                let ground = cells_of(&map, map.lattice().block_rect(*park));
+                if ground.has(cell) && !met.contains(&index) {
+                    met.push(index);
+                }
+            }
+        }
+        met
+    };
+    let [tunnel, bridge] = route.chains();
+    assert_eq!(order(tunnel), [2, 1, 0]);
+    assert_eq!(order(bridge), [3, 4, 5]);
+}
+
+/// The two ways keep off each other's ground where one would lie along the other: every calm place to the north of her.
+#[test]
+fn the_ways_stay_apart_where_both_go_north_first() {
+    let northern = [
+        Cell::new(2, 1),
+        Cell::new(8, 1),
+        Cell::new(5, 2),
+        Cell::new(2, 3),
+        Cell::new(8, 3),
+        Cell::new(5, 4),
+    ];
+    let map = drawn(&northern).finish();
+    let route = route(&map);
+    let [tunnel, bridge] = route.chains();
+    let door = map
+        .route_cells()
+        .cell_of(map.grid().tile_at(route.walk().start));
+    assert!(
+        tunnel
+            .cells
+            .iter()
+            .all(|cell| *cell == door || !bridge.cells.has(cell))
+    );
+    assert!(bridge.cells.len() > 20);
+}
+
+/// A place is north or south by its middle, not by where it begins.
+#[test]
+fn a_long_calm_place_counts_by_its_middle() {
+    let lattice = lattice();
+    let others = [Cell::new(7, 2), Cell::new(7, 3), Cell::new(7, 9)];
+    let mut draft = drawn(&others);
+    // It begins north of all the others and reaches far south.
+    let top = lattice.block_rect(Cell::new(1, 0));
+    let foot = lattice.block_rect(Cell::new(1, 8));
+    let long = CellRect::at(
+        top.position,
+        Cell::new(top.size.x, foot.end().y - top.position.y),
+    );
+    draft.fill_rect(long, TileType::Park);
+    let map = draft.finish();
+    let route = route(&map);
+    let [tunnel, bridge] = route.chains();
+    let ground = cells_of(&map, long);
+    assert!(
+        bridge.cells.iter().any(|cell| ground.has(cell)),
+        "a southern place"
+    );
+    assert!(enters(&map, tunnel, others[0]) && enters(&map, tunnel, others[1]));
+}

@@ -194,6 +194,7 @@ fn the_rat_stands_on_the_basements_walk_short_of_its_middle() {
         "{along} of {}",
         walk.len()
     );
+    assert_eq!(along, walk.len() / 3, "a third of the way along");
 }
 
 #[test]
@@ -284,4 +285,22 @@ fn the_explosions_come_where_she_stands_and_on_every_floor_but_his_stairs() {
         }
     }
     assert!(asked > 100);
+}
+
+/// The vents' clocks as she finds them: the old game's periods, and how long after she sets out each blows first.
+#[test]
+fn the_vents_blow_every_four_four_and_a_half_and_five_and_a_half_seconds() {
+    let inside = inside();
+    let clocks: Vec<(f64, f64)> = inside
+        .of("basement_steam")
+        .iter()
+        .map(|vent| {
+            (
+                vent.comes_again_every(),
+                (vent.first_comes_in() * 1000.0).round(),
+            )
+        })
+        .collect();
+    // A third, two thirds and a whole period, less the 5.4 s the clocks are ahead.
+    assert_eq!(clocks, [(4.0, 3933.0), (4.5, 2100.0), (5.5, 100.0)]);
 }

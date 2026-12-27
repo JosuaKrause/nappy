@@ -196,3 +196,23 @@ fn wherever_she_stands_on_his_landing_he_passes_within_his_catch() {
         );
     }
 }
+
+/// Past her door in the middle he runs along the landing's inner side, the one the flights leave from.
+#[test]
+fn past_the_middle_door_the_man_runs_on_the_flights_side_of_the_landing() {
+    let here = building();
+    let door = here
+        .plan
+        .door("stairwell_right:landing_first")
+        .expect("a door")
+        .tile;
+    let middle = here.tile_to_world(door);
+    let line = here.run_down_the_right_stairs();
+    let on_the_landing: Vec<Vec2> = line
+        .windows(2)
+        .filter(|leg| leg[0].x() == leg[1].x() && leg[1].y() - leg[0].y() > 64.0)
+        .map(|leg| leg[0])
+        .collect();
+    assert_eq!(on_the_landing.len(), 1, "{line:?}");
+    assert_eq!(on_the_landing[0].x(), middle.x() - 8.0);
+}

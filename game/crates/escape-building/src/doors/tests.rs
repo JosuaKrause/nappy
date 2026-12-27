@@ -173,3 +173,49 @@ fn the_light_is_that_of_the_part_she_stands_in_from_the_first_picture_on() {
     walk.stand(walk.building.start_in("basement"), 0.1);
     assert_eq!(walk.doors.lit_for(), Some(Part::Basement));
 }
+
+/// The circle round where a door put her down is a tile and a half, and at the door on the masked man's stairs as much
+/// more as she is put down below it.
+#[test]
+fn a_door_holds_until_she_is_past_its_circle() {
+    for (from, to, radius) in [
+        ("hallway_second:left", "stairwell_left:landing_second", 48.0),
+        (
+            "hallway_first:right",
+            "stairwell_right:landing_first",
+            106.0,
+        ),
+    ] {
+        for (off, times) in [(radius - 1.0, 1), (radius + 1.0, 2)] {
+            let mut walk = Walk::begun();
+            walk.stand(walk.at_door(from), 0.8);
+            let out = walk.her;
+            walk.stand(out + Vec2::new(off, 0.0), 0.1);
+            walk.stand(walk.at_door(to), 0.8);
+            assert_eq!(walk.told.len(), times, "{to}: {off}");
+        }
+    }
+}
+
+/// With somebody after her the door takes her again while the picture is still coming back, and the black goes on from
+/// where it is.
+#[test]
+fn a_door_that_takes_her_on_the_way_back_goes_to_black_from_there() {
+    let mut walk = Walk::begun();
+    walk.stand(walk.at_door("hallway_second:left"), 0.48);
+    let lit = walk.doors.black();
+    assert!(lit > 0.5 && lit < 1.0, "on its way back: {lit}");
+    walk.is_chased = true;
+    walk.stand(walk.her + Vec2::new(0.0, -2.0), PICTURE);
+    let darker = walk.doors.black();
+    assert!(darker > lit && darker < 1.0, "{lit} then {darker}");
+}
+
+#[test]
+fn half_a_pixel_on_the_doors_own_tile_is_no_turning_back() {
+    let mut walk = Walk::begun();
+    walk.stand(walk.at_door("hallway_second:left"), 0.8);
+    walk.is_chased = true;
+    walk.stand(walk.her + Vec2::new(0.0, -0.5), 0.4);
+    assert_eq!(walk.told.len(), 1);
+}

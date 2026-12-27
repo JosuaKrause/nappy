@@ -28,7 +28,7 @@ fn a_flight_cut_to_its_edges_has_room_for_her() {
 fn no_cut_tile_reaches_into_the_flight_it_lies_beside() {
     let plan = Layout::laid();
     let bands = bands_of(&plan);
-    let mut cuts = 0;
+    let (mut cuts, mut nearest) = (0, f64::MAX);
     for band in &bands {
         for tile in band.beside() {
             let Some(outline) = cut_outline(&plan, &bands, tile) else {
@@ -40,7 +40,9 @@ fn no_cut_tile_reaches_into_the_flight_it_lies_beside() {
             for point in outline {
                 let at = middle + point / (tuning::TILE_SIZE as f64);
                 let off = side * (band.normal.dot(at) - band.center);
-                assert!(off >= HALF_WIDTH - 1.0e-4, "{tile:?}: {off}");
+                // The old game's half width of a flight, in units of 22.6 px.
+                assert!(off >= 1.125 - 1.0e-4, "{tile:?}: {off}");
+                nearest = base::floats::minf(nearest, off);
                 assert!(
                     point.x().abs() <= 16.001 && point.y().abs() <= 16.001,
                     "in its own tile: {point:?}"
@@ -49,6 +51,10 @@ fn no_cut_tile_reaches_into_the_flight_it_lies_beside() {
         }
     }
     assert!(cuts > 20, "{cuts}");
+    assert!(
+        (nearest - 1.125).abs() < 1.0e-4,
+        "the edges are cut to the band: {nearest}"
+    );
 }
 
 /// The wedge between the flight that comes down to a landing and the one that leaves it has its point cut off too, so
@@ -75,7 +81,7 @@ fn the_wedge_between_two_flights_stops_short_of_the_landing() {
             .map(|point| way * point.x())
             .fold(f64::MIN, base::floats::maxf);
         let face = 16.0 - (tuning::PLAYER_BODY_RADIUS + 1.5);
-        assert!(furthest <= face + 1.0e-4, "{tile:?}: {furthest}");
+        assert!((furthest - face).abs() < 1.0e-4, "{tile:?}: {furthest}");
         // It names the flight below, which is the one she walks down from there.
         assert_eq!(down, -(way as i64), "{tile:?}");
     }

@@ -392,3 +392,86 @@ fn the_fires_light_on_the_pictures_is_as_strong_as_the_fire_is() {
     }
     assert_eq!(lit, 4);
 }
+
+/// Where each picture of a room lies on it, as the old game lays them.
+#[test]
+fn each_rooms_pictures_lie_where_they_belong_on_it() {
+    let here = building();
+    let drawn = whole();
+    let at = |name: &str| {
+        drawn
+            .iter()
+            .find(|(here, _)| here == name)
+            .map(|(_, drawn)| on(drawn))
+            .expect(name)
+    };
+    let pictures = pictures();
+    let size = |name: &str| pictures.region(pictures.find(name).expect(name)).size;
+    let stairs = corner(&here, Part::StairwellLeft, STAIRWELL_TOP_LANDING);
+    let room = stairs + Vec2::new(23.0, -48.0);
+    for (name, from) in [
+        ("stairwell_burning", (0.0, 0.0)),
+        ("stairwell_burning_firelight", (0.0, 0.0)),
+        ("smoke_0", (7.0, 10.0)),
+        ("sparks_0", (155.0, 219.0)),
+        ("stairwell_burning_rail_upper", (9.0, 132.0)),
+        ("stairwell_burning_rail_lower", (42.0, 388.0)),
+    ] {
+        let name = format!("{ROOMS}{name}");
+        assert_eq!(
+            at(&name).position,
+            room + Vec2::new(from.0, from.1),
+            "{name}"
+        );
+    }
+    let smoke = format!("{ROOMS}smoke_0");
+    assert_eq!(at(&smoke).size, size(&smoke) * 2.0, "drawn twice its size");
+    let right = corner(&here, Part::StairwellRight, STAIRWELL_TOP_LANDING);
+    let name = format!("{ROOMS}stairwell");
+    assert_eq!(at(&name).position, right + Vec2::new(23.0, -48.0));
+    let middle = Cell::new(HALLWAY_START_COLUMN, 1);
+    let lower = corner(&here, Part::HallwayFirst, middle) + Vec2::new(-9.0, -82.0);
+    assert_eq!(at(&format!("{ROOMS}hallway_lower")).position, lower);
+    assert_eq!(
+        at(&format!("{ROOMS}haze_0")).position,
+        lower + Vec2::new(9.0, 6.0)
+    );
+    let upper = corner(&here, Part::HallwaySecond, middle) + Vec2::new(-9.0, -82.0);
+    assert_eq!(at(&format!("{ROOMS}hallway_top")).position, upper);
+    let basement = corner(&here, Part::Basement, BASEMENT_ENTRY);
+    assert_eq!(
+        at(&format!("{BASEMENT}basement")).position,
+        basement + Vec2::new(-9.0, -118.0)
+    );
+    assert_eq!(
+        at(&format!("{BASEMENT}rat_0")).position,
+        basement + Vec2::new(61.0, 68.0)
+    );
+}
+
+/// The fire lights her by three quarters of its strength where it is brightest, and by a third of that as far off as it
+/// reaches: at the fire itself, and where its light comes through the opening into the hallway beside it.
+#[test]
+fn the_fires_light_on_her_falls_off_by_its_reach() {
+    let here = building();
+    let rooms = Rooms::new(&here, &pictures());
+    let stairs = corner(&here, Part::StairwellLeft, STAIRWELL_TOP_LANDING);
+    let hallway = corner(
+        &here,
+        Part::HallwayFirst,
+        Cell::new(HALLWAY_START_COLUMN, 1),
+    );
+    let strength = 0.75 * flicker(0.0);
+    for (from, reach) in [
+        (stairs + Vec2::new(246.0, 332.0), 105.0),
+        (hallway + Vec2::new(16.0, 84.0), 90.0),
+    ] {
+        for (off, share) in [(0.0, strength), (reach, strength * exp(-1.0))] {
+            let lit = rooms.firelight_on(from + Vec2::new(0.0, off), Color::WHITE);
+            assert!(
+                (f64::from(lit.r) - 1.0 - share).abs() < 1.0e-4,
+                "{off}: {lit:?}"
+            );
+        }
+    }
+}
