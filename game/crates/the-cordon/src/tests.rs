@@ -1,0 +1,455 @@
+//! The rules of the cordon by what a player meets on day 12, on one drawn park with everything round the cordon a
+//! fake ([`crate::rig`]). **A suite of the whole cordon, for a stated reason**: what she is never shut in by, what
+//! is taped and what is walked out are properties of its pieces together, which no one module holds.
+
+use crate::rig::{Closing, STEP};
+use base::{Rect, Vec2, polygons, tuning};
+use facts::WorldMap;
+use ports::{Cordon, LiveEvents};
+
+/// How far her shape reaches from her middle: the pram's circle out along her facing, half the tape and a margin.
+const HER_REACH: f64 = tuning::PLAYER_BODY_RADIUS + base::her_numbers::PRAM_BODY_RADIUS + 4.0 + 2.0;
+/// The same for anybody else on foot.
+const WALKER_REACH: f64 = tuning::PLAYER_BODY_RADIUS + 4.0 + 2.0;
+
+fn away(at: Vec2, tape: (Vec2, Vec2)) -> f64 {
+    polygons::closest_on_segment(at, tape.0, tape.1).distance_to(at)
+}
+
+/// The rectangle the tape stands on, half a barrier's depth in from the park's ground.
+fn tape_line(park: &Closing) -> Rect {
+    park.area().grow(-(tuning::CLOSURE_BARRIER_DEPTH * 0.5))
+}
+
+/// Points every 2 px round the tape's line, in order.
+fn round_the_line(line: Rect) -> Vec<Vec2> {
+    let (a, b) = (line.position, line.end());
+    let corners = [a, Vec2::new(b.x(), a.y()), b, Vec2::new(a.x(), b.y())];
+    (0..4)
+        .flat_map(|side| {
+            let (from, to) = (corners[side], corners[(side + 1) % 4]);
+            let many = (from.distance_to(to) / 2.0).round() as usize;
+            (0..many).map(move |i| from.lerp(to, i as f64 / many as f64))
+        })
+        .collect()
+}
+
+/// How many stretches of the line are open, as she would find walking round it.
+fn open_ways(park: &Closing) -> usize {
+    let open: Vec<bool> = round_the_line(tape_line(park))
+        .into_iter()
+        .map(|p| !park.cordon.shuts(p))
+        .collect();
+    let starts = (0..open.len()).filter(|&i| open[i] && !open[(i + open.len() - 1) % open.len()]);
+    starts.count()
+}
+
+/// Where a walk out of the park through the last gap ends: a tile and a half beyond it.
+fn beyond_the_gap(park: &Closing) -> Vec2 {
+    let middle = park.area().center();
+    let gap = park.cordon.last_gap;
+    let out = gap - middle;
+    let way = if out.x().abs() > out.y().abs() {
+        Vec2::new(out.x().signum(), 0.0)
+    } else {
+        Vec2::new(0.0, out.y().signum())
+    };
+    gap + way * 48.0
+}
+
+fn walk_toward(park: &mut Closing, to: Vec2) {
+    let at = park.her.place;
+    let step = tuning::WALK_SPEED * STEP;
+    park.her.place = if at.distance_to(to) <= step {
+        to
+    } else {
+        at + (to - at).normalized() * step
+    };
+}
+
+fn obstructed(park: &Closing) -> usize {
+    park.city.obstructed_tiles().len()
+}
+
+#[test]
+fn standing_still_she_is_shut_in_once_the_last_gap_is_taped_and_is_told_it_once() {
+    let mut park = Closing::new();
+    park.steps(10.0);
+    assert!(!park.is_shut_in() && !park.cordon.is_closed());
+    assert!(park.until_closed(60.0), "the cordon closes");
+    assert!(park.is_shut_in());
+    park.steps(10.0);
+    assert_eq!(park.told.len(), 1, "{:?}", park.told);
+    assert_eq!(open_ways(&park), 0, "nothing of the line is open");
+}
+
+#[test]
+fn setting_out_a_second_after_the_swing_she_walks_out_and_no_tape_stands_in_her_way() {
+    let mut park = Closing::new();
+    park.steps(1.0);
+    let (gap, out) = (park.cordon.last_gap, beyond_the_gap(&park));
+    let line = tape_line(&park);
+    let mut was_inside = true;
+    let mut crossed_open = false;
+    while !park.cordon.is_closed() {
+        let to = if was_inside && park.her.place.distance_to(gap) > 1.0 {
+            gap
+        } else {
+            out
+        };
+        walk_toward(&mut park, to);
+        park.step();
+        let inside = line.has_point(park.her.place);
+        if was_inside && !inside {
+            crossed_open = park
+                .cordon
+                .seen()
+                .tapes
+                .iter()
+                .all(|&tape| away(park.her.place, tape) >= HER_REACH - 0.5);
+        }
+        was_inside = inside;
+    }
+    assert!(crossed_open && !was_inside);
+    assert!(!park.is_shut_in());
+}
+
+#[test]
+fn the_open_edge_is_one_way_the_whole_time_and_shrinks_to_the_gap_nearest_her() {
+    let mut park = Closing::new();
+    park.her.place = park.area().center() + Vec2::new(40.0, -20.0);
+    let her_at_the_touch = park.her.place;
+    park.step();
+    let gap = park.cordon.last_gap;
+    let nearest = round_the_line(tape_line(&park))
+        .into_iter()
+        .map(|p| her_at_the_touch.distance_to(p))
+        .fold(f64::INFINITY, f64::min);
+    assert!(her_at_the_touch.distance_to(gap) <= nearest + tuning::TILE_SIZE as f64 * 1.5);
+    let mut last_taped = (Vec2::ZERO, Vec2::ZERO);
+    let mut taped: Vec<(Vec2, Vec2)> = Vec::new();
+    while !park.cordon.is_closed() {
+        park.step();
+        // The tapes are listed by stretch, not by when they went up.
+        for &tape in &park.cordon.seen().tapes {
+            if !taped.contains(&tape) {
+                taped.push(tape);
+                last_taped = tape;
+            }
+        }
+        assert!(open_ways(&park) <= 1);
+    }
+    assert!(away(gap, last_taped) <= tuning::TILE_SIZE as f64 * 1.5);
+}
+
+#[test]
+fn while_she_stands_in_the_gap_it_stays_open_with_a_taper_on_each_side_of_her_reach() {
+    let mut park = Closing::new();
+    park.step();
+    let gap = park.cordon.last_gap;
+    park.her.place = gap;
+    park.steps(40.0);
+    assert!(!park.cordon.is_closed() && !park.is_shut_in());
+    let officers = &park.cordon.seen().officers;
+    assert_eq!(officers.len(), 2);
+    let out = beyond_the_gap(&park) - gap;
+    let along = Vec2::new(out.y(), -out.x()).normalized();
+    let sides: Vec<f64> = officers
+        .iter()
+        .map(|o| (o.place - gap).dot(along))
+        .collect();
+    assert!(
+        sides.iter().any(|&s| s > HER_REACH) && sides.iter().any(|&s| s < -HER_REACH),
+        "one at each side, clear of her: {sides:?}"
+    );
+    assert!(
+        park.cordon
+            .seen()
+            .tapes
+            .iter()
+            .all(|&tape| away(park.her.place, tape) >= HER_REACH - 0.5)
+    );
+    park.her.place = park.area().center();
+    assert!(
+        park.until_closed(1.0),
+        "it closes once she is out of the way"
+    );
+    park.steps(5.0);
+    let middle_pole = park
+        .cordon
+        .seen()
+        .poles
+        .iter()
+        .filter(|pole| pole.place.distance_to(gap) < 1.0)
+        .count();
+    assert_eq!(middle_pole, 1, "the pole at the gap goes down");
+}
+
+#[test]
+fn no_tape_goes_up_through_her_wherever_she_stands_beside_the_line() {
+    let line = tape_line(&Closing::new());
+    let north = Vec2::new(line.center().x(), line.position.y());
+    for offset in [-18.0, -9.0, 0.0, 9.0, 18.0] {
+        let mut park = Closing::new();
+        park.her.place = north + Vec2::new(0.0, offset);
+        park.steps(30.0);
+        assert!(
+            park.cordon
+                .seen()
+                .tapes
+                .iter()
+                .all(|&tape| away(park.her.place, tape) >= HER_REACH - 0.5),
+            "{offset} px from the line"
+        );
+    }
+}
+
+#[test]
+fn no_tape_goes_up_through_one_of_the_events_people_who_cannot_leave() {
+    let line = tape_line(&Closing::new());
+    let mut park = Closing::new();
+    park.her.place = Vec2::new(0.0, 0.0);
+    let north = Vec2::new(line.center().x(), line.position.y() + 4.0);
+    park.events.stand("busker", north);
+    park.events.deaf = true;
+    park.step();
+    let officers = park.cordon.seen().officers.len();
+    park.steps(2.0);
+    assert!(officers >= 2);
+    assert!(
+        park.cordon
+            .seen()
+            .tapes
+            .iter()
+            .all(|&tape| away(north, tape) >= WALKER_REACH - 0.5)
+    );
+}
+
+#[test]
+fn a_tape_stands_between_two_poles_and_no_pole_stands_that_holds_no_tape() {
+    let mut park = Closing::new();
+    park.her.place = park.area().center() + Vec2::new(40.0, -20.0);
+    park.step();
+    let gap = park.cordon.last_gap;
+    let tile = tuning::TILE_SIZE as f64;
+    let has_pole = |park: &Closing, at: Vec2| {
+        park.cordon
+            .seen()
+            .poles
+            .iter()
+            .filter(|pole| pole.place.distance_to(at) < 1.0)
+            .count()
+    };
+    while !park.cordon.is_closed() {
+        park.step();
+        for &(a, b) in &park.cordon.seen().tapes {
+            for end in [a, b] {
+                assert!(
+                    has_pole(&park, end) == 1 || end.distance_to(gap) <= tile * 1.5,
+                    "a tape ends at {end:?} with no pole"
+                );
+            }
+        }
+    }
+    park.steps(5.0);
+    let seen = park.cordon.seen();
+    assert!(!seen.tapes.is_empty());
+    for &(a, b) in &seen.tapes {
+        assert_eq!((has_pole(&park, a), has_pole(&park, b)), (1, 1));
+    }
+    for pole in &seen.poles {
+        assert!(
+            seen.tapes
+                .iter()
+                .any(|&(a, b)| pole.place.distance_to(a) < 1.0 || pole.place.distance_to(b) < 1.0),
+            "a pole nobody's tape uses at {:?}",
+            pole.place
+        );
+        assert!(pole.falls.is_none(), "every pole has come to stand");
+    }
+}
+
+#[test]
+fn the_officers_who_tape_come_from_out_of_sight_and_never_step_into_the_park_or_into_a_house() {
+    let mut park = Closing::new();
+    park.step();
+    let view = park.starts.view.get();
+    let first: Vec<Vec2> = park
+        .cordon
+        .seen()
+        .officers
+        .iter()
+        .map(|o| o.place)
+        .collect();
+    assert_eq!(first.len(), 2);
+    assert!(first.iter().all(|&at| !view.has_point(at)), "{first:?}");
+    let mut seen_walking_in = 0;
+    while !park.cordon.is_closed() {
+        park.step();
+        for officer in &park.cordon.seen().officers {
+            if officer.carries.is_none() {
+                continue;
+            }
+            assert!(!park.area().has_point(officer.place), "{:?}", officer.place);
+            let tile = park.city.world_to_tile(officer.place);
+            assert!(!park.starts.shut.has(&tile), "{tile:?}");
+            if view.has_point(officer.place) {
+                seen_walking_in += 1;
+            }
+        }
+    }
+    assert!(seen_walking_in > 0);
+}
+
+#[test]
+fn what_is_taped_is_shut_to_her_and_on_the_ground_in_the_same_step_and_nothing_else_is() {
+    let mut park = Closing::new();
+    park.her.place = park.area().center() + Vec2::new(40.0, -20.0);
+    let line = tape_line(&park);
+    while !park.cordon.is_closed() {
+        park.step();
+        let tapes = park.cordon.seen().tapes.clone();
+        for &(a, b) in &tapes {
+            let middle = (a + b) * 0.5;
+            let tile = park.city.world_to_tile(middle);
+            assert!(
+                park.cordon.shuts(middle) && park.city.is_obstructed(tile),
+                "{tile:?}"
+            );
+        }
+        for point in round_the_line(line) {
+            let near = tapes
+                .iter()
+                .map(|&tape| away(point, tape))
+                .fold(f64::INFINITY, f64::min);
+            let at_an_end = tapes
+                .iter()
+                .any(|&(a, b)| point.distance_to(a) < 5.0 || point.distance_to(b) < 5.0);
+            assert!(
+                near >= 0.5 || at_an_end || park.cordon.shuts(point),
+                "{point:?}"
+            );
+            assert!(near <= 4.5 || !park.cordon.shuts(point), "{point:?}");
+        }
+        for (&tile, _) in park.city.obstructed_tiles().iter() {
+            let at = park.city.tile_to_world(tile);
+            assert!(
+                tapes
+                    .iter()
+                    .any(|&tape| away(at, tape) <= tuning::TILE_SIZE as f64),
+                "{tile:?} is shut with no tape on it"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_cordon_taken_down_leaves_nothing_and_goes_up_again() {
+    let mut park = Closing::new();
+    assert!(park.until_closed(60.0));
+    assert!(obstructed(&park) > 0);
+    park.cordon.come_down(&mut park.city.today);
+    assert_eq!(obstructed(&park), 0);
+    assert!(park.cordon.seen().tapes.is_empty() && park.cordon.seen().poles.is_empty());
+    assert!(park.cordon.seen().officers.is_empty());
+    assert!(!park.cordon.is_closed() && !park.cordon.is_empty_of_people());
+    let line = tape_line(&park);
+    assert!(
+        round_the_line(line)
+            .into_iter()
+            .all(|p| !park.cordon.shuts(p))
+    );
+    let told = park.told.len();
+    park.steps(2.0);
+    assert!(park.cordon.seen().officers.is_empty() && park.told.len() == told);
+    park.go_up();
+    assert!(park.until_closed(60.0));
+}
+
+/// Whether walking from `from` to `to` goes across tape.
+fn across_tape(park: &Closing, from: Vec2, to: Vec2) -> bool {
+    let many = (from.distance_to(to) / 2.0).ceil().max(1.0) as usize;
+    (0..=many).any(|i| park.cordon.shuts(from.lerp(to, i as f64 / many as f64)))
+}
+
+#[test]
+fn everybody_leaves_through_the_last_gap_across_no_tape_and_the_gap_closes_behind_them() {
+    let mut park = Closing::new();
+    let middle = park.area().center();
+    let line = tape_line(&park);
+    let seen: Vec<Vec2> = [(-60.0, -40.0), (20.0, 50.0), (-10.0, -90.0), (80.0, 0.0)]
+        .map(|(x, y)| middle + Vec2::new(x, y))
+        .to_vec();
+    for &at in &seen {
+        park.person(at);
+    }
+    // Out of her picture, which reaches 180 px up and down.
+    park.person(middle + Vec2::new(0.0, 186.0));
+    let busker = park
+        .events
+        .stand("busker", middle + Vec2::new(-90.0, -120.0));
+    park.step();
+    assert_eq!(
+        park.folk.people.len(),
+        3,
+        "one out of her sight is gone, one is up"
+    );
+    let gap = park.cordon.last_gap;
+    let mut was: Vec<(i64, Vec2)> = Vec::new();
+    let mut busker_was = park.events.now(busker).map(|n| n.place);
+    let mut crossings = 0;
+    let mut crossed_out = |from: Vec2, to: Vec2| {
+        if line.has_point(from) && !line.has_point(to) {
+            assert!(
+                to.distance_to(gap) <= tuning::TILE_SIZE as f64 * 1.5,
+                "out of the park {to:?} away from the gap {gap:?}"
+            );
+            crossings += 1;
+        }
+    };
+    let mut closed_at_step = false;
+    for _ in 0..3600 {
+        park.step();
+        let now: Vec<(i64, Vec2)> = park
+            .cordon
+            .seen()
+            .leavers
+            .iter()
+            .map(|l| (l.dress, l.who.place))
+            .collect();
+        for &(who, place) in &now {
+            if let Some(&(_, before)) = was.iter().find(|(one, _)| *one == who) {
+                assert!(!across_tape(&park, before, place));
+                crossed_out(before, place);
+            }
+        }
+        was = now;
+        let busker_now = park.events.now(busker).map(|n| n.place);
+        if let (Some(before), Some(place)) = (busker_was, busker_now) {
+            assert!(!across_tape(&park, before, place));
+            crossed_out(before, place);
+        }
+        busker_was = busker_now;
+        if park.cordon.is_closed() && !closed_at_step {
+            closed_at_step = true;
+            assert!(was.iter().all(|&(_, at)| !line.has_point(at)));
+            assert!(busker_now.is_none_or(|at| !line.has_point(at)));
+            for officer in &park.cordon.seen().officers {
+                assert!(!line.has_point(officer.place), "{:?}", officer.place);
+            }
+            assert!(park.cordon.is_empty_of_people());
+        }
+    }
+    assert!(closed_at_step);
+    assert_eq!(
+        crossings,
+        4 + 1,
+        "each in the park walks out through the gap"
+    );
+    assert!(park.folk.people.is_empty(), "nobody stays in their place");
+    assert!(park.cordon.seen().leavers.is_empty() && park.events.now(busker).is_none());
+    assert!(
+        park.cordon.seen().officers.is_empty(),
+        "the police have gone"
+    );
+}

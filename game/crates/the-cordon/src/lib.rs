@@ -23,6 +23,8 @@ mod plan;
 mod rig;
 mod strung;
 mod taping;
+#[cfg(test)]
+mod tests;
 mod trail;
 mod walks;
 
