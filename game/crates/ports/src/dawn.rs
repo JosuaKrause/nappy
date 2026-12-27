@@ -309,6 +309,10 @@ pub struct FakeStreet {
     pub weights: GroundWeights,
     /// What [`GroundForRows::posters_go_up_at`] answers.
     pub posters: Vec<Cell>,
+    /// What [`GroundForRows::fronts_short_of_road`] answers.
+    pub short_of_road: Vec<Cell>,
+    /// What [`GroundForRows::may_hold_a_mast`] answers, wherever it is asked.
+    pub holds_masts: bool,
 }
 
 impl GroundForRows for FakeStreet {
@@ -322,7 +326,7 @@ impl GroundForRows for FakeStreet {
         &self.offers
     }
     fn fronts_short_of_road(&self, _row: &Rc<EventDef>) -> &[Cell] {
-        &[]
+        &self.short_of_road
     }
     fn stops_for(
         &self,
@@ -337,7 +341,7 @@ impl GroundForRows for FakeStreet {
         &[]
     }
     fn may_hold_a_mast(&self, _city: CityNow<'_>, _at: Vec2) -> bool {
-        false
+        self.holds_masts
     }
     fn posters_go_up_at(&self) -> &[Cell] {
         &self.posters

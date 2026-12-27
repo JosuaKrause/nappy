@@ -101,6 +101,8 @@ fn rides(street: &mut Street, heading: Vec2, door: Option<f64>) -> Option<Vec<Ve
         street.plans.plan_mut(id).stand_as_a_door();
     }
     let ways = ClearWays::of_the_day(&street.plans);
+    // The hut's own field is left out of it, so that the doors alone are asked.
+    street.plans = ports::FakePlans::default();
     let starts = Starts::but_where(|_, _| false);
     let mut around = street.around();
     around.starts = &starts;
