@@ -1,6 +1,6 @@
 //! What dawn's parts ask of each other while a day is planned: the ground for a row, the plan a row gets at a tile, and
-//! whether there is room. `street-judge` implements all three; `dawn-draws`, `dawn-phases`, `seals`, `resistance` and
-//! the manager are handed them. Who makes them in the middle of a dawn is in [`crate::MakesTheRules`].
+//! whether there is room. `street-judge` implements all three; `dawn-draws`, `dawn-phases`, `resistance` and the
+//! manager are handed them. Who makes them in the middle of a dawn is in [`crate::MakesTheRules`].
 
 use base::{BlockerRole, Cell, CellRect, Random, Rect, StreetSide, Vec2};
 use facts::{CityNow, DrawnBox, EventPlan, WorldMap};
