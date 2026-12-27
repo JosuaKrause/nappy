@@ -2,7 +2,7 @@
 
 use super::PlanBuilder;
 use crate::drawn::{Street, a_street, a_street_with, key};
-use base::{Cell, CellRect, Random, TileType};
+use base::{Cell, CellRect, Random, StreetId, TileType, Vec2};
 use facts::{BodyOwner, CityNow, EventPlan, PlanId, WorldMap};
 use ports::{BuildAsk, BuildsPlans, mover_for};
 use rows::{EventDef, route_spec::Kind};
@@ -183,9 +183,81 @@ fn a_man_who_sets_out_by_the_citys_edge_takes_no_way_that_ends_there() {
     // Past the street along the edge, so that he walks along this one and not up that one.
     let beside = street.map.lattice().up().width() as i32 + 1;
     assert!(beside + 5 < edge);
-    let none = end(street.city(), &row, Cell::new(beside, y), kept_to(beside), 1);
+    let none = end(
+        street.city(),
+        &row,
+        Cell::new(beside, y),
+        kept_to(beside),
+        1,
+    );
     assert_eq!(none, None);
     let further_in = Cell::new(edge + beside, y);
     let way = end(street.city(), &row, further_in, kept_to(edge + beside), 1);
     assert!(way.is_some());
+}
+
+/// The street from junction (5, 5) that runs up the screen or across it, and the tile `along` it on its first row of
+/// sidewalk, a number below nothing counted back from its far end.
+fn along_a_street(street: &Street, runs_up: bool, along: i32) -> Cell {
+    let of = StreetId {
+        junction: Cell::new(MIDDLE.0, MIDDLE.1),
+        runs_up,
+    };
+    let run = street.map.street_network().by_key(of).expect("a street");
+    let size = run.tile_rect().size;
+    let length = if runs_up { size.y } else { size.x };
+    let along = if along < 0 { length + along } else { along };
+    if runs_up {
+        street.tile(of, 0, along)
+    } else {
+        street.tile(of, along, 0)
+    }
+}
+
+#[test]
+fn a_stalls_front_looks_to_the_nearer_junction() {
+    let street = a_street();
+    let faces = |runs_up, along| {
+        let tile = along_a_street(&street, runs_up, along);
+        street.plan("market_stall", tile).faces()
+    };
+    assert_eq!(faces(true, 0), Vec2::UP);
+    assert_eq!(faces(true, -2), Vec2::DOWN);
+    assert_eq!(faces(false, 1), Vec2::LEFT);
+    assert_eq!(faces(false, -2), Vec2::RIGHT);
+}
+
+#[test]
+fn a_beat_is_as_long_as_the_side_of_the_block_its_street_runs_along() {
+    let street = a_street();
+    let block = street.map.lattice().block_size();
+    assert_ne!(block.x, block.y, "the case this asks about");
+    for runs_up in [true, false] {
+        let tile = along_a_street(&street, runs_up, 3);
+        for id in ["homeless_yeller", "chatting_mother"] {
+            let plan = street.plan(id, tile);
+            let [from, to] = [0, 1].map(|end| street.city().world_to_tile(plan.walks()[end]));
+            let side = if runs_up {
+                Cell::new(0, block.y)
+            } else {
+                Cell::new(block.x, 0)
+            };
+            assert_eq!((to - from).abs(), side, "{id}");
+        }
+    }
+}
+
+#[test]
+fn a_way_keeps_one_period_of_the_streets_it_crosses_from_the_citys_wall() {
+    let street = a_street();
+    let lattice = street.map.lattice();
+    let period = |runs_up| lattice.cross_streets(runs_up).period() as i32;
+    let (across, up) = (period(true), period(false));
+    assert_ne!(across, up, "the case this asks about");
+    let size = street.map.size_in_tiles();
+    let room = |x, y, way| PlanBuilder.room_along(street.city(), Cell::new(x, y), way) as i32;
+    assert_eq!(room(10, 10, Cell::new(0, 1)), size.y - 1 - 10 - across);
+    assert_eq!(room(100, 100, Cell::new(0, -1)), 100 - across);
+    assert_eq!(room(10, 10, Cell::new(1, 0)), size.x - 1 - 10 - up);
+    assert_eq!(room(100, 100, Cell::new(-1, 0)), 100 - up);
 }

@@ -53,3 +53,23 @@ fn a_wide_field_is_asked_about_from_further_off_than_the_spacing() {
     let area = Rect::at(Vec2::new(off, plan.placed_at().y()), Vec2::ZERO);
     assert!(read.may_matter_to(area, 16.0));
 }
+
+#[test]
+fn a_plan_with_no_place_matters_to_nothing_and_a_moved_one_is_asked_where_it_stands_now() {
+    let street = a_street();
+    let plan = street.plan("busker", street.tile(far_off(), 2, 1));
+    let area = plan.bounds();
+    let nowhere = facts::EventPlan::new(plan.row(), Vec2::INF, &[]);
+    assert!(!Read::new(1, &nowhere).may_matter_to(area, 64.0));
+    let mut reads = Reads::default();
+    let mut near = |plan: &facts::EventPlan| {
+        reads.ask_among(None, &[plan]);
+        reads.among().reads[0].may_matter_to(area, 64.0)
+    };
+    let mut moved = plan.clone();
+    assert!(near(&moved));
+    moved.came_at(plan.placed_at() + Vec2::new(900.0, 0.0));
+    assert!(!near(&moved));
+    moved.stand_where(&plan);
+    assert!(near(&moved));
+}

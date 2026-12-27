@@ -3,10 +3,12 @@ extends "res://game/recordings/dawn/played_run.gd"
 ## dawn recorder's; this puts a judge, a builder and a dawn that say what they are asked in the place of the game's.
 ## `game/crates/street-judge/tests/old_game/dawns.rs` reads the lines and gives the same.
 ##
-## One file is one dawn, `judge-<seed>-<day>.jsonl`, each line a list whose first word says what it is:
+## One file is one dawn, `judge-<seed>-<day>.jsonl`, each line a list whose first word says what it is. The escape's city
+## has a dawn of its own, under the day it counts as, of a run that has played no day (`play_the_escape()`).
 ##
 ## - `ground`: what the ground is made of, `Today`'s steps with their inputs, and what they came to;
-## - `corridor`: the corridor of the day's routes; `judge`: the settings of one judge; `quiet`: what it keeps quiet;
+## - `corridor`: the corridor of the day's routes, or `walk`: the escape's, which has none; `standing`: the plans that
+##   stand as the escape's dawn begins; `judge`: the settings of one judge; `quiet`: what it keeps quiet;
 ## - `row`, `plan`: a row or a plan the lines after it name by its place in the order written;
 ## - `among`: the plans the next questions are asked among, as what differs from the list before (so many kept at the
 ##   head, so many at the end, those between), with how many the day had placed itself;
@@ -14,6 +16,8 @@ extends "res://game/recordings/dawn/played_run.gd"
 ## - `offers`: the ground of a row, summed up.
 ##
 ## The small set leaves out most questions: each rule keeps its first refusals of each row, and one in so many of the rest.
+## It and the escape's file are written short, to stay small beside the tests: rows that are written alike are one row, and
+## a plan says only what the reader takes from it and only where that is not the reader's own default.
 
 const Listening := preload("listening.gd")
 
@@ -31,11 +35,27 @@ class Rows extends RefCounted:
 	func fail(why: String) -> void:
 		inner.call("fail", why)
 
+	## The escape's van (`EventCatalogue.escape_van()`), which shares its id with the van of a day and is no row the
+	## recorder's form makes again: it is written by its own name.
+	var van: EventDef
+	## Whether rows written alike are written once: the seals of a day are each a copy of their own of a few rows.
+	var is_short := false
+	var _by_text := {}
+	var _written := 0
+
 	func place_of(file: RefCounted, plan: EventPlan, day: int) -> int:
 		if not known.has(plan._declared):
-			var fields: Array[String] = inner.call("written", file, plan, day)
-			known[plan._declared] = known.size()
-			write.call("[\"row\",{%s}]" % ",".join(fields))
+			var fields: Array[String] = ["\"id\":\"escape_van\""]
+			if plan._declared != van:
+				fields = inner.call("written", file, plan, day)
+			var text := ",".join(fields)
+			if is_short and _by_text.has(text):
+				known[plan._declared] = _by_text[text]
+			else:
+				known[plan._declared] = _written
+				_by_text[text] = _written
+				_written += 1
+				write.call("[\"row\",{%s}]" % text)
 		return known[plan._declared]
 
 	## As `row_form.gd` answers a plan's row, but only where it stands among the rows written.
@@ -44,11 +64,16 @@ class Rows extends RefCounted:
 
 
 var is_small := false
+## Whether the file under way is written short.
+var _is_short := false
 var _own_folder := ""
 var _judged_days: Array[int] = []
 var _out: FileAccess
 var _lines_file: DawnFile
 var _row_book: Rows
+var _is_the_escape := false
+## The escape's dawn once it is made, whose ground its plan does not hand on.
+var _escape_dawn: DawnContext
 var _known := {}
 var _last: Array[int] = []
 var _judges := 0
@@ -73,23 +98,44 @@ func open_judged(tree: SceneTree, folder: String, seed_value: int, asked: Dictio
 	events._planner = planner
 
 
-## The game's planner with the one line that makes the dawn handed to us: its text is read and not copied.
+## The game's planner with the one line that makes each dawn handed to us, a day's and the escape's city's: its text is
+## read and not copied. The escape's is made in a static function, which cannot reach what was handed to the planner, so it
+## is taken as a function of the planner's own.
 func _planner_with_our_dawn() -> GDScript:
 	var text := FileAccess.get_file_as_string("res://src/events/simulation/day_planner.gd")
-	var from := text.find("\nfunc _plan_a_day(")
-	var end := text.find("\n## ", from)
-	var body := text.substr(from, end - from)
-	var made := "var dawn := DawnContext.new("
-	if from < 0 or end < 0 or body.count(made) != 1:
-		faults.append("the day planner makes its dawn in another way than dawns.gd knows")
+	var day := _with_our_dawn(_text_of(text, "\nfunc _plan_a_day("))
+	var city := _text_of(text, "\nfunc _plan_the_escape_city(")
+	var sited := _with_our_dawn(_text_of(text, "\nstatic func plan_the_escape_city("))
+	var called := " := plan_the_escape_city("
+	if city.count(called) != 1:
+		faults.append("the day planner sites the escape's city in another way than dawns.gd knows")
 	var script := GDScript.new()
 	script.source_code = "extends DayPlanner\nvar on_start := Callable()\nvar on_planned := Callable()\nvar dawn_of := Callable()\n" \
 			+ "\nfunc plan(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[String]) -> Plan:\n" \
 			+ "\ton_start.call()\n\tvar made := super(spec, rng, consumed)\n\ton_planned.call(made, rng.seed)\n\treturn made\n" \
-			+ body.replace(made, "var dawn: DawnContext = dawn_of.call(") + "\n"
+			+ day + "\n" + city.replace(called, " := _sited_with_our_dawn(") + "\n" \
+			+ sited.replace("\nstatic func plan_the_escape_city(", "\nfunc _sited_with_our_dawn(") + "\n"
 	if script.reload() != OK:
 		faults.append("the day planner's text does not stand by itself")
 	return script
+
+
+## The function of `text` that begins with `head`, as far as the next doc comment at the left edge.
+func _text_of(text: String, head: String) -> String:
+	var from := text.find(head)
+	var end := text.find("\n## ", from)
+	if from < 0 or end < 0:
+		faults.append("the day planner has no function as dawns.gd knows it: %s" % head.strip_edges())
+		return ""
+	return text.substr(from, end - from)
+
+
+## `body` with its dawn made by what was handed to the planner.
+func _with_our_dawn(body: String) -> String:
+	var made := "var dawn := DawnContext.new("
+	if body.count(made) != 1:
+		faults.append("the day planner makes its dawn in another way than dawns.gd knows")
+	return body.replace(made, "var dawn: DawnContext = dawn_of.call(")
 
 
 ## Overrides the recorder's: of its files only the city's is the judge's.
@@ -101,19 +147,63 @@ func _store(file_name: String, text: String) -> void:
 func play(day: int) -> void:
 	_out = null
 	if _judged_days.has(day):
-		_out = FileAccess.open(_own_folder.path_join("judge-%d-%d.jsonl" % [_seed, day]), FileAccess.WRITE)
-		_row_book = Rows.new()
-		_row_book.inner = _rows
-		_row_book.write = _line
-		_lines_file = DawnFile.new(_row_book)
-		_known = {}
-		_last = []
-		_judges = 0
-		_kinds = {}
+		_begin_file(day)
 	await super(day)
 	if _out != null:
-		_out.close()
-		print("[judge] seed %d day %d: %d questions so far, %d ms" % [_seed, day, asked_in_all, Listening.Judge.took / 1000])
+		_end_file(day)
+
+
+## The escape's city, started as a boot that begins at it starts it (`main._escape_section_spec()`), on a run that has
+## played no day. The run is opened as one of a large set, so that every question is written: an escape asks few.
+func play_the_escape() -> void:
+	_is_the_escape = true
+	_day = DaySpec.CITY_DAY
+	_writes = false
+	_begin_file(_day)
+	var director := DayDirector.new(_run.calendar(), _run.facts(), _run.attempt_spend())
+	director.use_the_world(null, _resistance, _clock)
+	director.use_worlds(_standing)
+	director.use_first_day(false)
+	var spec := DaySpec.for_section(DaySpec.Section.CITY, _config.escape_section_length(), "", _config.escape_bag())
+	_run.facts().set_escape_section(spec.section_kind())
+	for error in director.start(spec):
+		faults.append("seed %d, the escape: %s" % [_seed, error])
+	if _escape_dawn == null:
+		faults.append("seed %d: the escape was started and no dawn of its city was made" % _seed)
+	_end_file(_day)
+	await _tree.process_frame
+
+
+func _begin_file(day: int) -> void:
+	_out = FileAccess.open(_own_folder.path_join("judge-%d-%d.jsonl" % [_seed, day]), FileAccess.WRITE)
+	_row_book = Rows.new()
+	_row_book.inner = _rows
+	_row_book.write = _line
+	_row_book.van = _simulation.events().world.rows().escape_van()
+	_is_short = is_small or _is_the_escape
+	_row_book.is_short = _is_short
+	_lines_file = DawnFile.new(_row_book)
+	_known = {}
+	_last = []
+	_judges = 0
+	_kinds = {}
+
+
+func _end_file(day: int) -> void:
+	_out.close()
+	print("[judge] seed %d day %d: %d questions so far, %d ms" % [_seed, day, asked_in_all, Listening.Judge.took / 1000])
+
+
+## Overrides the recorder's: the escape grows no routes, and nothing of it but the judge's lines is written.
+func _on_streets_begun() -> void:
+	if not _is_the_escape:
+		super()
+
+
+## Overrides the recorder's, which holds a day's seals to the doors and windows its region plan was handed.
+func _on_planning_starts() -> void:
+	if not _is_the_escape:
+		super()
 
 
 func _line(text: String) -> void:
@@ -152,16 +242,26 @@ func _dawn_of(rows: EventCatalogue, spec: DaySpec, day_seed: int, map: CityMap, 
 		f._named("closed", f._list(map.closed_tile_set().keys(), f._cell)),
 	]))
 	var corridor := walk.corridor()
-	var home := corridor.street_it_starts_in()
-	_line("[\"corridor\",{%s}]" % ",".join([
-		f._named("node_depth", f._text(corridor._node_depth.hex_encode())),
-		f._named("segment_depth", f._pairs(corridor._segment_depth, f._street, f._whole)),
-		f._named("gaps", f._list(corridor._gaps.keys(), f._street)),
-		f._named("junctions", f._list(corridor.route_junctions(), f._cell)),
-		f._named("home_street", f._segment(home) if home != null else "null"),
-	]))
+	if corridor == null:
+		_line("[\"walk\",{%s}]" % ",".join([
+			f._named("streets", f._list(walk.streets_on_the_walk(), f._segment)),
+			f._named("start", f._place(walk.start())),
+			f._named("ends", f._list(walk.ends(), f._place)),
+			f._named("from_her_door", f._yes(spec.keeps_the_home_streets_clear())),
+		]))
+	else:
+		var home := corridor.street_it_starts_in()
+		_line("[\"corridor\",{%s}]" % ",".join([
+			f._named("node_depth", f._text(corridor._node_depth.hex_encode())),
+			f._named("segment_depth", f._pairs(corridor._segment_depth, f._street, f._whole)),
+			f._named("gaps", f._list(corridor._gaps.keys(), f._street)),
+			f._named("junctions", f._list(corridor.route_junctions(), f._cell)),
+			f._named("home_street", f._segment(home) if home != null else "null"),
+		]))
 	var dawn := Listening.Dawn.new(rows, spec, day_seed, map, walk, calm, Listening.Builder.over(builder, _on_built), ground_of)
 	dawn.on_made = _on_a_judge
+	if _is_the_escape:
+		_escape_dawn = dawn
 	return dawn
 
 
@@ -174,16 +274,28 @@ func _on_a_judge(judge: Listening.Judge, dawn: DawnContext, is_the_days: bool) -
 		_line("[\"quiet\",%d,%s]" % [of.number, _lines_file._list(ground, _lines_file._area)])
 	var f := _lines_file
 	var alone: Array[Rect2] = []
+	var kept_open: Array = []
+	var may_burn: Array = []
 	if is_the_days:
 		alone = dawn._leave_alone()
+		# The escape's dawn has no fire streets at all.
+		if dawn._fire_streets != null:
+			kept_open = dawn._fire_streets._open.keys()
+			may_burn = dawn._fire_streets._burn.keys()
 	var spec := dawn.spec()
+	# What stands as the dawn begins, which the walk the escape keeps open is made with.
+	if spec.keeps_her_walk_open():
+		var standing: Array[int] = []
+		for plan in dawn.events().standing():
+			standing.append(_place_of(plan))
+		_line("[\"standing\",%s]" % str(standing))
 	_line("[\"judge\",{%s}]" % ",".join([
 		f._named("leave_alone", f._list(alone, f._area)),
 		f._named("doors", f._list(Array(dawn.doors()), f._place)),
 		f._named("one_notice", f._yes(is_the_days and spec.notices_one_at_a_time())),
 		f._named("main_open", f._yes(not is_the_days or not spec.seals_off_the_main_road())),
-		f._named("kept_open", f._list(dawn._fire_streets._open.keys() if is_the_days else [], f._street)),
-		f._named("may_burn", f._list(dawn._fire_streets._burn.keys() if is_the_days else [], f._street)),
+		f._named("kept_open", f._list(kept_open, f._street)),
+		f._named("may_burn", f._list(may_burn, f._street)),
 		f._named("drawn", f._yes(is_the_days)),
 		f._named("rules", f._list(judge._rules, _class_of)),
 	]))
@@ -208,10 +320,34 @@ func _takes(kind: String) -> bool:
 func _place_of(plan: EventPlan) -> int:
 	var key := [plan.get_instance_id(), plan.line_version(), plan.role()]
 	if not _known.has(key):
-		var written := _lines_file._placement(plan, _streets.region_plan().gate_states(), _day)
+		var written := _short(plan) if _is_short else _lines_file._placement(plan, _streets.region_plan().gate_states(), _day)
 		_known[key] = _known.size()
 		_line("[\"plan\",%s,%s]" % [written, _boxes(plan)])
 	return _known[key]
+
+
+## `PLAN_FORM` cut down to what the reader of these lines takes from a plan, a field that says the reader's own default
+## left out.
+func _short(plan: EventPlan) -> String:
+	var f := _lines_file
+	var fields: Array[String] = [
+		f._named("row", "{\"at\":%d}" % _row_book.place_of(f, plan, _day)),
+		f._named("position", f._place(plan.placed_at())),
+		f._named("body_at", f._place(plan.body_at())),
+		f._named("facing", f._place(plan.faces())),
+	]
+	if not plan.walks().is_empty():
+		fields.append(f._named("path", f._list(Array(plan.walks()), f._place)))
+	if plan.role() != GameEnums.BlockerRole.NONE:
+		fields.append(f._named("role", f._text(str(GameEnums.BlockerRole.find_key(plan.role())))))
+	var marks := {"is_door": plan.is_door(), "in_the_wall": plan.is_in_the_wall(), "is_a_seal": plan._is_a_seal,
+			"permanent": plan._permanent}
+	for mark: String in marks:
+		if marks[mark]:
+			fields.append(f._named(mark, "true"))
+	if plan.mast_id() != "":
+		fields.append(f._named("mast_id", f._text(plan.mast_id())))
+	return "{%s}" % ",".join(fields)
 
 
 func _among(around: Array[EventPlan], placed: int, but: EventPlan = null) -> void:
@@ -290,10 +426,11 @@ func _on_built(def: EventDef, tile: Vector2i, within: Rect2i, passes: bool, rng:
 # ------------------------------------------------------------------------- the ground ---
 
 func _on_planned(plan: DayPlanner.Plan, day_seed: int) -> void:
-	super(plan, day_seed)
+	if not _is_the_escape:
+		super(plan, day_seed)
 	if _out == null:
 		return
-	var ground := plan.ground()
+	var ground := _escape_dawn.ground() if _is_the_escape else plan.ground()
 	var rows := _simulation.events().world.rows()
 	for kind: int in GameEnums.EventKind.values():
 		for def in rows.of_kind(kind, _day, 0):

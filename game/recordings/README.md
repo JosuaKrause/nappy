@@ -46,7 +46,8 @@ classes, and change nothing of it.
   `crates/houses/tests/old_game/answers/` and is read by the tests of `houses` and of `shadows`.
 - **`street-judge/`** plays runs through their dawns and writes down every question put to the day's street rules, every
   plan built and the ground of every row, in the order asked. It stands on the dawn recorder's run in `dawn/`
-  (`played_run.gd`, `dawn_file.gd`, `row_form.gd`), and reads the day planner's own text to put its judge there.
+  (`played_run.gd`, `dawn_file.gd`, `row_form.gd`), and reads the day planner's own text to put its judge there. Its
+  small set holds the escape's city of one seed too, on a run that has played no day.
 - **`dawn-draws/`** plays runs of the dawn recorder's sets once more and writes down what the draws of a day's units ask
   and are answered: each bag with every marble that came up, the rows' own ground, each plan built and judged. It
   draws the units of a few days on a walk besides, ahead of their turn and round what her walk lays. The city, the places

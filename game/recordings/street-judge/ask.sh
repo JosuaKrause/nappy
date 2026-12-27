@@ -6,9 +6,10 @@
 #   game/recordings/street-judge/ask.sh FOLDER      # the large one, into FOLDER, which has to be empty or not there
 #
 # The large set is ten dawns of three played runs: days 1, 5, 9 and 14 of the city 4242, 3, 7 and 13 of 4245, and 2, 8 and
-# 12 of 4247 on streets of other sizes. The small set is a few questions of each kind of two of them. Everything is asked
-# twice, and written down only when both answers are the same. The checksums of the large set go to large.sha256 beside
-# this script. Then the tests are held to it, in game/:
+# 12 of 4247 on streets of other sizes. The small set is a few questions of each kind of two of them, and every question
+# of the escape's city of 4242, whose file is named by the day the escape counts as. Everything is asked twice, and
+# written down only when both answers are the same. The checksums of the large set go to large.sha256 beside this script.
+# Then the tests are held to it, in game/:
 #
 #   OLD_GAME_ANSWERS=FOLDER cargo test --release -p street-judge --test old_game --features base/old-game-angles
 #
@@ -20,7 +21,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
 small="$root/game/crates/street-judge/tests/old_game/answers"
 
-usage() { sed -n '2,18s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,17s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;
