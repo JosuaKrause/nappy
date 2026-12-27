@@ -236,8 +236,9 @@ impl Case {
         self.people.as_mut().expect("dressed above")
     }
 
-    fn done(&self) {
-        let people = self.people.as_ref().expect("somebody was asked about");
+    fn done(&mut self, pictures: &dyn Pictures) {
+        self.people(pictures);
+        let people = self.people.as_ref().expect("dressed above");
         assert_eq!(
             people.figures.len(),
             self.written,
@@ -255,7 +256,9 @@ impl Case {
 
     /// The pictures of who is in `view`, and every person's state, against what the old game last wrote of them.
     fn moment(&mut self, view: Rect, named: &Named) {
-        let people = self.people.as_ref().expect("dressed");
+        // A day with no park of its own has no line before its first moment.
+        self.people(&named.pictures);
+        let people = self.people.as_ref().expect("dressed above");
         let mut old = Vec::new();
         for (number, figure) in people.figures.iter().enumerate() {
             let clock = &figure.clock;
@@ -301,8 +304,8 @@ fn the_people_of_every_day_are_the_old_games_and_do_what_they_did() {
         }
         for words in asked {
             if words[0] == "case" {
-                if let Some(case) = &case {
-                    case.done();
+                if let Some(case) = &mut case {
+                    case.done(&named.pictures);
                 }
                 case = Some(Case::new(&words));
                 continue;
@@ -401,7 +404,7 @@ fn the_people_of_every_day_are_the_old_games_and_do_what_they_did() {
                 other => panic!("no line begins with {other}"),
             }
         }
-        case.expect("a file has a case").done();
+        case.expect("a file has a case").done(&named.pictures);
     }
     assert!(persons > 200 && moments > 100 && taken > 20);
 }

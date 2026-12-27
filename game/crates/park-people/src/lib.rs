@@ -95,8 +95,7 @@ impl ParkPeople {
                 continue;
             };
             let open = layout.open_ground();
-            if !layout.has_open_ground()
-                || state.purpose_of(map.plans_by_block(), block) != BlockPurpose::Park
+            if state.purpose_of(map.plans_by_block(), block) != BlockPurpose::Park
                 || city.today.fenced_park_block() == Some(block)
                 || spoiled.iter().any(|ground| ground.intersects(open))
             {

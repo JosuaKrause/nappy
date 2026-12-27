@@ -293,6 +293,11 @@ fn one_way_of_sitting_becomes_another_through_the_pictures_between() {
                 assert_ne!(three[0], three[2], "the other one the next time");
             }
         }
+        let seen = changes(clock(Pose::Sitting, number));
+        assert!(
+            seen.iter().all(|one| !(one.2 && is_on_the_way(one.1))),
+            "no picture has the chest up on the way"
+        );
         for two in poses.windows(2) {
             assert!(
                 follows(two[0].0).contains(&two[1].0),
@@ -396,6 +401,26 @@ fn a_child_in_the_sand_makes_a_few_strokes_and_rests() {
         let longer: Vec<f64> = rests.iter().copied().skip(1).step_by(2).collect();
         fill(&longer, 0.8, 2.6, "a rest between strokes");
         fill(&paces, 0.9, 1.2, "a pace");
+    }
+}
+
+#[test]
+fn the_breath_the_look_and_the_pose_each_draw_from_a_stream_of_their_own() {
+    for number in 0..50 {
+        // How far into its range each stream's first draw fell.
+        let child = clock(Pose::Child, number);
+        let (look, pose) = (child.look_changes / 5.5, child.pose_changes / 2.6);
+        assert!((look - pose).abs() > 1e-4, "{number}");
+        let stands = clock(Pose::Standing, number);
+        let breath = (stands.breath - 3.0) / 1.4;
+        assert!(
+            (stands.look_changes / 5.5 - breath).abs() > 1e-4,
+            "{number}"
+        );
+        assert!(
+            (stands.pose_changes / 6.0 - breath).abs() > 1e-4,
+            "{number}"
+        );
     }
 }
 

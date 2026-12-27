@@ -539,13 +539,18 @@ fn a_talking_pair_stands_only_where_there_are_two_grown_ups_left() {
     for adults in 0..7 {
         let (mut taken, mut stood) = (Vec::new(), Vec::new());
         let mut rng = Random::new(11);
-        stand_the_others(&mut rng, park, adults, 2.5, &mut taken, &mut stood);
+        let grounds = Grounds::of(park);
+        stand_the_others(
+            &mut rng, park, &grounds, adults, 2.5, &mut taken, &mut stood,
+        );
         assert_eq!(stood.len(), adults, "{adults}");
     }
     // Two parents at the playground of a larger park, one of a park of one block's.
     let beside_the_playground = |lots: f64| {
         let (mut taken, mut stood) = (Vec::new(), Vec::new());
-        stand_the_others(&mut Random::new(11), park, 2, lots, &mut taken, &mut stood);
+        let grounds = Grounds::of(park);
+        let mut rng = Random::new(11);
+        stand_the_others(&mut rng, park, &grounds, 2, lots, &mut taken, &mut stood);
         let near = park.play_ground().grow(15.0);
         stood.iter().filter(|one| near.has_point(one.at)).count()
     };
@@ -554,19 +559,97 @@ fn a_talking_pair_stands_only_where_there_are_two_grown_ups_left() {
     // Who is left over after the pairs stands alone at the open place, two at the most.
     let open = park.paths().meets();
     let (mut taken, mut stood) = (Vec::new(), Vec::new());
-    stand_the_others(
-        &mut Random::new(11),
-        park,
-        1000,
-        1.0,
-        &mut taken,
-        &mut stood,
-    );
+    let grounds = Grounds::of(park);
+    let mut rng = Random::new(11);
+    stand_the_others(&mut rng, park, &grounds, 1000, 1.0, &mut taken, &mut stood);
     assert!(
         stood.len() < 1000,
         "a park with too few reasons to stand holds fewer"
     );
     assert!(stood.iter().any(|one| one.at.distance_to(open) < 90.0));
+}
+
+#[test]
+fn parents_stand_at_the_playground_pairs_beside_the_paths_and_two_alone_at_the_open_place() {
+    let map = city(2);
+    let park = map.park_layout(LARGE).expect("a park");
+    let patch = clear_patch(park, Vec2::new(40.0, 10.0));
+    let count = |playground: bool, runs: bool, place: bool, lots: f64| {
+        let only = |is: bool| if is { vec![patch] } else { Vec::new() };
+        let grounds = Grounds {
+            playground: only(playground),
+            runs: only(runs),
+            place: only(place),
+        };
+        let (mut taken, mut stood) = (Vec::new(), Vec::new());
+        stand_the_others(
+            &mut Random::new(3),
+            park,
+            &grounds,
+            5,
+            lots,
+            &mut taken,
+            &mut stood,
+        );
+        stood.len()
+    };
+    assert_eq!(count(true, false, false, 1.0), 1);
+    assert_eq!(count(true, false, false, 2.0), 2);
+    assert_eq!(count(false, true, false, 1.0), 4);
+    assert_eq!(count(false, false, true, 1.0), 2);
+
+    // The open place is as wide round the meeting of the paths as its kind.
+    let grounds = Grounds::of(park);
+    let kind = ParkPaths::PLACES
+        .iter()
+        .find(|(name, _)| *name == park.paths().place());
+    let rim = kind.expect("the large park has an open place").1;
+    assert_eq!(
+        grounds.place,
+        [Rect::at(park.paths().meets() - rim, rim * 2.0)]
+    );
+    assert_eq!(grounds.playground, [park.play_ground()]);
+    assert!(!grounds.runs.is_empty());
+}
+
+#[test]
+fn the_grown_ups_are_rounded_from_the_lawn_and_the_odd_one_sits() {
+    for (lots, adults, sits) in [(1.1, 3, 2), (1.2, 4, 2), (2.34, 7, 4)] {
+        let (mut most, mut seen) = (0, 0);
+        for seed in 0..12 {
+            let map = city(seed);
+            let furniture = map.park_furniture(LARGE).expect("its things");
+            let park = Park {
+                city_seed: seed,
+                block: LARGE,
+                park: map.park_layout(LARGE).expect("a park"),
+                furniture,
+                lots,
+                playground: None,
+            };
+            let (all, sitting) = grown(&park.people(&[]));
+            assert_eq!(sitting, sits.min(furniture.benches().len()), "lots {lots}");
+            seen = seen.max(sitting);
+            most = most.max(all);
+        }
+        assert_eq!((most, seen), (adults, sits), "lots {lots}");
+    }
+}
+
+#[test]
+fn grown_ups_and_children_wear_many_coats() {
+    let (mut grown_ups, mut children) = (BTreeSet::new(), BTreeSet::new());
+    for (_, _, there) in parks() {
+        for one in there {
+            let coat = format!("{:?}", one.coat);
+            if is_a_child(&one) {
+                children.insert(coat);
+            } else {
+                grown_ups.insert(coat);
+            }
+        }
+    }
+    assert!(grown_ups.len() > 4 && children.len() > 4);
 }
 
 #[test]

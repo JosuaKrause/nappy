@@ -136,6 +136,7 @@ impl Park<'_> {
         stand_the_others(
             &mut rng,
             self.park,
+            &Grounds::of(self.park),
             adults as usize,
             self.lots,
             &mut taken,
@@ -194,43 +195,67 @@ fn seated(
     found
 }
 
+/// What a grown-up has a reason to stand beside in one park: its playground, the straight stretches of its paths, and its
+/// open place; each empty where the park has none.
+struct Grounds {
+    playground: Vec<Rect>,
+    runs: Vec<Rect>,
+    place: Vec<Rect>,
+}
+
+impl Grounds {
+    fn of(park: &ParkLayout) -> Self {
+        let mut playground = Vec::new();
+        if park.playground().has_area() {
+            playground.push(park.play_ground());
+        }
+        let mut runs = Vec::new();
+        for way in park.paths().runs() {
+            runs.extend(way.straights());
+        }
+        let mut place = Vec::new();
+        if !park.paths().place().is_empty() {
+            let rim = ParkPaths::PLACES
+                .iter()
+                .find(|(name, _)| *name == park.paths().place())
+                .expect("an open place has one of the three rims")
+                .1;
+            place.push(Rect::at(park.paths().meets() - rim, rim * 2.0));
+        }
+        Self {
+            playground,
+            runs,
+            place,
+        }
+    }
+}
+
 /// Stands grown-ups into `stood` until there are `adults`, each with a reason to be there: at the playground, talking in
 /// pairs beside a path, and at most [`ALONE`] at the open place. Their room goes into `taken`.
 fn stand_the_others(
     rng: &mut Random,
     park: &ParkLayout,
+    grounds: &Grounds,
     adults: usize,
     lots: f64,
     taken: &mut Vec<Rect>,
     stood: &mut Vec<Stood>,
 ) {
-    let mut playground = Vec::new();
-    if park.playground().has_area() {
-        playground.push(park.play_ground());
-    }
-    let mut runs = Vec::new();
-    for way in park.paths().runs() {
-        runs.extend(way.straights());
-    }
-    let mut place = Vec::new();
-    if !park.paths().place().is_empty() {
-        let rim = ParkPaths::PLACES
-            .iter()
-            .find(|(name, _)| *name == park.paths().place())
-            .expect("an open place has one of the three rims")
-            .1;
-        place.push(Rect::at(park.paths().meets() - rim, rim * 2.0));
-    }
+    let Grounds {
+        playground,
+        runs,
+        place,
+    } = grounds;
     let parents = if lots > 1.5 { PARENTS } else { 1 };
     for _ in 0..parents {
         if stood.len() < adults {
-            stand_beside(rng, park, &playground, 1, taken, stood);
+            stand_beside(rng, park, playground, 1, taken, stood);
         }
     }
-    while stood.len() + 2 <= adults && stand_beside(rng, park, &runs, 2, taken, stood) {}
+    while stood.len() + 2 <= adults && stand_beside(rng, park, runs, 2, taken, stood) {}
     for _ in 0..ALONE {
         if stood.len() < adults {
-            stand_beside(rng, park, &place, 1, taken, stood);
+            stand_beside(rng, park, place, 1, taken, stood);
         }
     }
 }

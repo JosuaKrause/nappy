@@ -3,7 +3,9 @@
 
 use super::*;
 use base::{CellRect, CitySizes, Color, Json, RunTrace, StreetLattice};
-use facts::{BlockLayout, BlockPlan, CityDraft, CityState, DawnWishes, Today};
+use facts::{
+    AuthoredScene, BlockLayout, BlockPlan, CityDraft, CityState, DawnWishes, Stretch, Today,
+};
 use paint::{FakePictures, Layer, PictureNow, Shape};
 use std::path::PathBuf;
 
@@ -76,6 +78,11 @@ fn ground_of(lattice: &StreetLattice, block: Cell) -> CellRect {
 
 /// A city of nothing but the two parks, each with a playground, and a forest, drawn from `seed`.
 pub(crate) fn city(seed: i64) -> CityMap {
+    city_of(seed, None)
+}
+
+/// The same with an authored scene laid over it.
+fn city_of(seed: i64, scene: Option<AuthoredScene>) -> CityMap {
     let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     draft.generated_from(seed);
@@ -93,6 +100,9 @@ pub(crate) fn city(seed: i64) -> CityMap {
         draft.fill_rect(sand, base::TileType::Playground);
         draft.plan_block(block, BlockPlan::of(purpose));
         draft.carve_block(block, layout);
+    }
+    if let Some(scene) = scene {
+        draft.lay_a_scene(scene);
     }
     draft.finish()
 }
@@ -300,7 +310,8 @@ fn those_on_some_tiles_are_told_in_their_order_and_nobody_who_has_left() {
 #[test]
 fn who_gets_up_is_handed_over_once_with_what_their_picture_is_made_from() {
     let (_, mut people) = stood(4242);
-    people.step(3.0, None);
+    // Out of her view for a while, so their clocks are behind when they are asked.
+    people.step(30.0, Some(Rect::new(-90_000.0, -90_000.0, 10.0, 10.0)));
     for number in 0..people.figures.len() as u32 {
         let placed = people.figures[number as usize].placed;
         let mut clock = people.figures[number as usize].clock.clone();
@@ -366,6 +377,29 @@ fn who_swings_is_waited_for_from_now_and_everybody_else_gets_up_when_asked() {
         clock.run_to(people.now + wait + 0.001);
         assert!(swing::hangs_straight(clock.pose()), "{}", clock.pose());
     }
+}
+
+#[test]
+fn a_scenes_window_stands_only_who_is_in_it_and_a_stretch_nobody() {
+    let (map, everywhere) = stood(4242);
+    let small = map.layout_of(SMALL).expect("a park").open_ground();
+    let scene = |has_exterior: bool, stretch: Option<Stretch>| {
+        let map = city_of(
+            4242,
+            Some(AuthoredScene {
+                window: small,
+                has_exterior,
+                stretch,
+                ..AuthoredScene::default()
+            }),
+        );
+        let people = dressed(&map, &Today::new(&map), &[], &[]);
+        who(&people)
+    };
+    assert_eq!(scene(true, None), in_park(&map, &everywhere, SMALL));
+    // A scene with no city round it shows all it has.
+    assert_eq!(scene(false, None), who(&everywhere));
+    assert!(scene(true, Some(Stretch::default())).is_empty());
 }
 
 /// The view whose edge is `gap` px past what the person at `place` covers on one side; over it by `-gap`.
@@ -533,6 +567,8 @@ fn a_child_who_walks_out_is_drawn_and_a_grown_up_is_the_crowds() {
             "illustrated/park-people/head_south_fair_open",
         ]
     );
+    seen.clock = 14.0;
+    assert!(lines(&seen, all)[1].ends_with("child_south_steps_2_coat"));
     // Stopped, both feet together, however far they have come.
     seen.doing = "stands";
     assert!(lines(&seen, all)[1].ends_with("child_south_stands_coat"));
