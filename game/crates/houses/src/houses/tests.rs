@@ -70,6 +70,7 @@ fn names(drawn: &[Drawn], pictures: &AllPictures) -> Vec<String> {
         | Shape::Outline(_)
         | Shape::Line(..)
         | Shape::Slanted { .. }
+        | Shape::Faded { .. }
         | Shape::Harbor { .. }
         | Shape::Text { .. } => None,
     };

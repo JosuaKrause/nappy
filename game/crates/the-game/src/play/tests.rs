@@ -40,6 +40,7 @@ fn places_of(play: &Play, list: &DrawList, begins: &str) -> Vec<Rect> {
         Shape::Part { .. }
         | Shape::Tiled { .. }
         | Shape::Slanted { .. }
+        | Shape::Faded { .. }
         | Shape::Harbor { .. }
         | Shape::Filled(_)
         | Shape::Outline(_)
@@ -285,6 +286,7 @@ fn names(play: &Play, list: &DrawList, begins: &str) -> Vec<String> {
         }
         Shape::Tiled { .. }
         | Shape::Slanted { .. }
+        | Shape::Faded { .. }
         | Shape::Harbor { .. }
         | Shape::Filled(_)
         | Shape::Outline(_)
@@ -609,6 +611,7 @@ fn a_street_shows_the_houses_their_shade_and_the_way_out_of_the_city() {
         Shape::Picture { .. }
         | Shape::Tiled { .. }
         | Shape::Slanted { .. }
+        | Shape::Faded { .. }
         | Shape::Harbor { .. }
         | Shape::Filled(_)
         | Shape::Outline(_)
@@ -661,6 +664,7 @@ fn still(play: &mut Play) -> Vec<paint::Drawn> {
             .starts_with("illustrated/moving-rooms/"),
         Shape::Tiled { .. }
         | Shape::Slanted { .. }
+        | Shape::Faded { .. }
         | Shape::Harbor { .. }
         | Shape::Filled(_)
         | Shape::Outline(_)
@@ -952,6 +956,7 @@ fn what_stands_on_the_roofs_throws_a_shade() {
             | Shape::Part { .. }
             | Shape::Tiled { .. }
             | Shape::Slanted { .. }
+            | Shape::Faded { .. }
             | Shape::Harbor { .. }
             | Shape::Filled(_)
             | Shape::Line(..)
@@ -1023,6 +1028,7 @@ fn lines_of(play: &Play, list: &DrawList, begins: &str) -> Vec<paint::Drawn> {
         }
         Shape::Tiled { .. }
         | Shape::Slanted { .. }
+        | Shape::Faded { .. }
         | Shape::Harbor { .. }
         | Shape::Filled(_)
         | Shape::Outline(_)

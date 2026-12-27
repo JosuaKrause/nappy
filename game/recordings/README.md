@@ -23,8 +23,9 @@ classes, and change nothing of it.
   (`crowd/day.gd`, `crowd/her.gd`).
 - **`steps/`** says what both games write of each step of a walked day and how two such walks are compared, and has the
   script by which the old game writes one ([steps/README.md](steps/README.md)).
-- **`event-looks/`** has the old looks of people and animals draw, for a stand-in of the event, each in its states, the
-  ways of eight and several moments, and walks through steps what they keep between frames. `event-looks/ask.sh --help`
+- **`event-looks/`** has the old looks of events draw, for a stand-in of the event, each in its states, the ways of eight
+  and several moments: of people and animals, walking through steps what they keep between frames too, and of vehicles,
+  barriers, wreckage, what fills a street and fire. `event-looks/ask.sh --help`
   says how it is run. Its small set stands in `crates/event-looks/tests/old_game/answers/`, and
   `event-looks/large.sha256` holds the large set's checksum.
 - **`her/`** walks her with held keys. `walks.gd` goes through city 4242: past houses, into corners, between two parked

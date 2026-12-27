@@ -21,7 +21,7 @@ pub use dogs::{ChargingDogLook, DogWalkerLook, LooseDogLook};
 pub use figure::{FigureLook, PartLayer};
 pub use flock::FlockLook;
 pub use leaf_blower::LeafBlowerLook;
-pub use pursuer::PursuerLook;
+pub use pursuer::{PoseOf, PursuerLook};
 pub use rank::RankLook;
 pub use spread::SpreadLook;
 pub use vents_and_rats::{RatLook, SteamLook, steam_puffs};

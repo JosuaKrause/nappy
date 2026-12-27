@@ -4,8 +4,9 @@
 //! `held_passer_by_look.gd` and `flock_look.gd`, and the stride and idle numbers of `event_instance.gd`.
 
 use crate::{EventPhase, EventSeen, FigurePose, Legs, ModelledFigure, ground_seen};
+use base::hash::hash_float;
 use base::{Vec2, crowd_numbers, eight_direction, floats};
-use rows::{event_def::Look, event_pictures};
+use rows::{VehicleKit, event_def::Look, event_pictures};
 
 /// How far ahead of its walker the walked dog goes, and how far beside, by the way of eight.
 pub const DOG_AHEAD: f64 = 27.0;
@@ -70,6 +71,8 @@ pub struct Carried {
     pub held_at: Vec2,
     /// The way of eight of each bird or beast, in their order.
     pub bird_ways: Vec<u8>,
+    /// What the person at a van does, `None` for any other vehicle and every other thing.
+    pub crew: Option<crate::VanCrew>,
     pub memory: CarriedMemory,
 }
 
@@ -116,6 +119,7 @@ impl Carried {
             _ => {}
         }
         self.hold_somebody(seen);
+        self.work_at_the_van(seen);
         for (at, bird) in seen.flock.iter().enumerate() {
             match self.bird_ways.get_mut(at) {
                 Some(way) => *way = turned(*way, bird.heading),
@@ -126,6 +130,27 @@ impl Carried {
         }
         self.memory.has_begun = true;
         self.memory.clock = seen.clock;
+    }
+
+    /// The ice cream van's seller and the repair van's crew go on by the van's clock. A vehicle that stands as one of
+    /// several works the set round of its kind.
+    fn work_at_the_van(&mut self, seen: &EventSeen) {
+        let look = seen.row.look().picture();
+        if !matches!(look, Look::IceCreamVan | Look::RepairVan) {
+            return;
+        }
+        let crew = self.crew.get_or_insert_with(|| {
+            let parked = seen.row.body().vehicles();
+            let kit = parked
+                .get(seen.variant as usize % parked.len().max(1))
+                .and_then(|name| VehicleKit::of(name));
+            crate::VanCrew::new(
+                look == Look::IceCreamVan,
+                hash_float(self.idle_offset),
+                kit.map(VehicleKit::worker_round).unwrap_or_default(),
+            )
+        });
+        crew.go_on_to(seen.clock);
     }
 
     fn walk_the_dog(&mut self, seen: &EventSeen) {

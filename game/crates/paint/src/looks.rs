@@ -187,7 +187,8 @@ fn traced(drawn: &Drawn, by: Vec2) -> Option<Shape> {
         Shape::Picture { .. }
         | Shape::Part { .. }
         | Shape::Tiled { .. }
-        | Shape::Slanted { .. } => drawn.what.clone(),
+        | Shape::Slanted { .. }
+        | Shape::Faded { .. } => drawn.what.clone(),
         Shape::Filled(_)
         | Shape::Outline(_)
         | Shape::Line(..)
@@ -201,6 +202,12 @@ fn traced(drawn: &Drawn, by: Vec2) -> Option<Shape> {
             *anchor += by;
         }
         Shape::Slanted { at, .. } => *at += by,
+        Shape::Faded { whole, corners, .. } => {
+            whole.position += by;
+            for (corner, _) in corners {
+                *corner += by;
+            }
+        }
         Shape::Filled(_)
         | Shape::Outline(_)
         | Shape::Line(..)
