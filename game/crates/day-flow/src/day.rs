@@ -455,11 +455,16 @@ impl Day {
 
     /// The scenes that lead her ([`ports::StepPart::LedByAScene`]): out of her door, and on into the tunnel or over
     /// the bridge. Answers the height she is set on, where her walk came down.
+    ///
+    /// **The step in which her walk hands her over is the day's first**: the day's own tick stands before the scenes in
+    /// a step and found a morning, so it is made here, over where she stands now.
     pub fn lead(
         &mut self,
         delta: f64,
         her: &HerNow,
+        ground: Ground<'_>,
         orders: &mut Vec<HerOrder>,
+        told: &mut Vec<Told>,
         news: &mut Vec<SceneNews>,
     ) -> Option<f64> {
         if let Moment::WalkingIn(walking) = &mut self.moment {
@@ -472,6 +477,8 @@ impl Day {
         let (stand_at, has_stepped_out) = self.door.as_mut()?.lead(delta, her, orders);
         if has_stepped_out {
             self.engage(news);
+            let at = stand_at.map_or(her.place, |height| Vec2::new(her.place.x(), height));
+            self.tick(delta, at, ground, told);
         }
         stand_at
     }

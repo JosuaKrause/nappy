@@ -1,23 +1,13 @@
-//! The opening shot, the beat on a loss and the morning fade beside the old game's, to the bit: what
-//! `game/recordings/day-flow/ask.sh` wrote, read and asked again. `OLD_GAME_ANSWERS` names the folder of a larger set.
+//! The opening shot, the beat on a loss and the morning fade, asked one by one (`ask.gd`).
 
 use base::{Color, Rect, Vec2};
 use day_flow::{LossFraming, LossHold, LossView, MorningFadeClock, OpeningShot, ShotWay};
 use ports::CameraWay;
-use std::path::PathBuf;
+
+use crate::{answers, numbers};
 
 /// The room the old script gave the shot's picture, centered on where the view ends.
 const PICTURE: Vec2 = Vec2::new(640.0, 360.0);
-
-fn numbers(hex: &str) -> Vec<f64> {
-    (0..hex.len() / 16)
-        .map(|i| {
-            let word = u64::from_str_radix(&hex[i * 16..i * 16 + 16], 16).expect("hex");
-            // The bytes stand in the order of memory, the least first.
-            f64::from_bits(word.swap_bytes())
-        })
-        .collect()
-}
 
 fn place(x: f64, y: f64) -> Vec2 {
     Vec2::new(x, y)
@@ -60,11 +50,7 @@ fn color(of: Color) -> [f64; 4] {
 
 #[test]
 fn the_shot_the_beat_and_the_fade_answer_as_the_old_game_does() {
-    let folder = std::env::var_os("OLD_GAME_ANSWERS").map_or_else(
-        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/old_game/answers"),
-        PathBuf::from,
-    );
-    let answers = std::fs::read_to_string(folder.join("day-flow.answers")).expect("the answers");
+    let answers = answers("day-flow.answers");
     let (mut way, mut hold, mut fade) = (None, None, MorningFadeClock::default());
     let mut orders = Vec::new();
     let mut asked = 0;

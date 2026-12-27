@@ -275,7 +275,15 @@ fn a_way_out_of_the_city_wins_and_she_is_walked_on_into_it() {
     assert_eq!(day.pause(), Pause::SheAlone);
     assert!(!orders.is_empty() && !day.takes_a_pause());
     let there = HerNow::standing(Vec2::new(500.0, 2500.0), Vec2::DOWN);
-    day.lead(1.0, &there, &mut orders, &mut news);
+    let mut told = Vec::new();
+    day.lead(
+        1.0,
+        &there,
+        city.ground(),
+        &mut orders,
+        &mut told,
+        &mut news,
+    );
     assert_eq!(news, [SceneNews::WalkedIn]);
     assert_eq!(day.pause(), Pause::Still);
 }
@@ -323,22 +331,55 @@ fn a_door_morning_ends_as_she_has_stepped_out() {
     let spec = DaySpec::for_day(3, 100.0);
     let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
     let (mut orders, mut fronts, mut news) = (Vec::new(), Vec::new(), Vec::new());
+    let mut told = Vec::new();
     day.open_the_door(waiting_walk(), &mut fronts);
     let inside = HerNow::standing(Vec2::new(0.0, -32.0), Vec2::DOWN);
     day.press(&inside, &mut orders, &mut fronts, &mut news);
     assert_eq!(news, [], "no press skips the door");
     day.scenes(1.0, &inside, &mut orders, &mut fronts, &mut news);
-    assert_eq!(
-        day.lead(
-            1.0,
-            &HerNow::standing(Vec2::new(0.0, 99.6), Vec2::DOWN),
-            &mut orders,
-            &mut news
-        ),
-        Some(100.0)
-    );
+    let down = HerNow::standing(Vec2::new(0.0, 99.6), Vec2::DOWN);
+    let stand_at = day.lead(1.0, &down, city.ground(), &mut orders, &mut told, &mut news);
+    assert_eq!(stand_at, Some(100.0));
     assert_eq!(news, [SceneNews::DayBegins]);
     assert_eq!(day.pause(), Pause::No);
+    assert_eq!(
+        day.clock().seconds_left(),
+        99.0,
+        "the step she is handed over in is the day's first"
+    );
+}
+
+/// The day's first tick reads where she stands once she is set on the walk's end, not where her last step took her.
+#[test]
+fn the_first_tick_reads_the_height_she_is_set_on() {
+    let city = City::new();
+    let spec = DaySpec::for_day(3, 100.0);
+    // The road's row begins at the height the walk ends at, and she stands a hair above it.
+    let edge = city.at(5, 14).y() - 16.0;
+    let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
+    let (mut orders, mut fronts, mut news) = (Vec::new(), Vec::new(), Vec::new());
+    let mut told = Vec::new();
+    let x = city.at(5, 5).x();
+    let doorway = Rect::new(x - 10.0, edge - 100.0, 20.0, 40.0);
+    let walk = StepOut::wait_behind(doorway, Vec2::new(x, edge), Vec2::DOWN, &mut orders);
+    day.open_the_door(walk, &mut fronts);
+    day.scenes(
+        1.0,
+        &HerNow::standing(Vec2::new(x, edge - 90.0), Vec2::DOWN),
+        &mut orders,
+        &mut fronts,
+        &mut news,
+    );
+    let above = HerNow::standing(Vec2::new(x, edge - 0.4), Vec2::DOWN);
+    day.lead(
+        1.0,
+        &above,
+        city.ground(),
+        &mut orders,
+        &mut told,
+        &mut news,
+    );
+    assert_eq!(told, [Told::RoadEntered]);
 }
 
 #[test]
@@ -436,7 +477,14 @@ fn the_cars_ground_shrinks_by_what_her_door_has_left_after_the_step() {
     // The step she is handed over in holds nothing: her camera has the view.
     day.scenes(10.0, &her, &mut orders, &mut fronts, &mut news);
     let down = HerNow::standing(Vec2::new(0.0, 500.0), Vec2::DOWN);
-    day.lead(1.0 / 30.0, &down, &mut orders, &mut news);
+    day.lead(
+        1.0 / 30.0,
+        &down,
+        city.ground(),
+        &mut orders,
+        &mut Vec::new(),
+        &mut news,
+    );
     news.clear();
     day.scenes(0.1, &down, &mut orders, &mut fronts, &mut news);
     assert!(

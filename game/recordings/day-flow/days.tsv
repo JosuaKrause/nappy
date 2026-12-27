@@ -1,0 +1,27 @@
+# The short days `ask.sh` plays: the file's name, the case of `days.gd`, the set it is in, and the game's flags.
+# `small` is checked in beside the tests; `large` is asked with `small` into a folder, held by its checksum.
+first-day	first-day	small	--seed 4245 --day 1
+first-day-pressed	first-day-pressed	small	--seed 4245 --day 1
+first-day-pressed-late	first-day-pressed-late	small	--seed 4245 --day 1
+car-strikes	car-strikes	small	--seed 4242 --day 3
+other-strikes	other-strikes	small	--seed 4242 --day 5
+dusk	dusk	small	--seed 4242 --day 5 --day-length 6
+crying	crying	small	--seed 4242 --day 9
+asleep-on-the-doorstep	asleep-on-the-doorstep	small	--seed 4242 --day 4
+last-nerve	last-nerve	small	--seed 4242 --day 6
+tunnel	tunnel	small	--seed 4242 --start-escape city
+bridge	bridge	small	--seed 4242 --start-escape city
+building	building	small	--seed 4242 --start-escape floor:1
+lost-in-the-city	lost-in-the-city	small	--seed 4242 --start-escape city
+second-day	first-day	large	--seed 4245 --day 2
+first-day-4242	first-day-pressed	large	--seed 4242 --day 1
+car-strikes-day-1	car-strikes	large	--seed 4245 --day 1
+car-strikes-day-14	car-strikes	large	--seed 4245 --day 14
+other-strikes-day-12	other-strikes	large	--seed 4245 --day 12
+dusk-day-2	dusk	large	--seed 4245 --day 2 --day-length 9
+dusk-day-14	dusk	large	--seed 4245 --day 14 --day-length 13
+crying-day-13	crying	large	--seed 4245 --day 13
+asleep-day-8	asleep-on-the-doorstep	large	--seed 4245 --day 8
+last-nerve-day-11	last-nerve	large	--seed 4245 --day 11
+building-4245	building	large	--seed 4245 --start-escape basement
+tunnel-4245	tunnel	large	--seed 4245 --start-escape city
