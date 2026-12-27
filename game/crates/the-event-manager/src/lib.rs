@@ -6,4 +6,7 @@
 mod manager;
 mod sent_to_her;
 
-pub use manager::{AroundTheEvents, EventManager, Living, StreamsBy};
+pub use manager::{
+    AroundTheEvents, BeforeTheRows, Blackout, EventManager, Living, PlannedBy, StreamsBy,
+    before_the_rows, hold_the_streets,
+};

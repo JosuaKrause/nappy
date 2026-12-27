@@ -6,8 +6,11 @@
 //! in fields of their own, so that the list of the living can be lent to the sender while the doors are not.
 
 mod around;
+mod blackout;
+mod dawn;
 mod doors;
 mod living;
+mod shot;
 mod sources;
 mod streaming;
 mod summons;
@@ -15,6 +18,8 @@ mod summons;
 mod tests;
 
 pub use around::AroundTheEvents;
+pub use blackout::Blackout;
+pub use dawn::{BeforeTheRows, before_the_rows, hold_the_streets};
 pub use living::Living;
 pub use streaming::StreamsBy;
 
@@ -23,14 +28,26 @@ use base::crowd_numbers::BUMP_SHOVE_SPEED;
 use doors::Doors;
 use facts::EventId;
 use ports::{
-    Alert, AlertSource, ChargeEnd, EVENTS_STEP, EventsPart, HerOrder, LiveEvents, MakesEvents,
-    SendsToHer, SourceId, Told, WarnedBy, WarningBoard,
+    Alert, AlertSource, CameraWay, ChargeEnd, EVENTS_STEP, EventsPart, HerOrder, LiveEvents,
+    MakesEvents, SendAsk, SendsToHer, SourceId, Told, WarnedBy, WarningBoard,
 };
+use shot::ShotEvents;
 use summons::Summons;
 
 /// How long the mark over her head stands after the last step that raised it, in seconds, so that a gap between two
 /// dangers does not take it down.
 const MARK_HOLDS: f64 = 0.35;
+
+/// Who planned the walk that begins, which says what is still to be laid while she walks.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PlannedBy {
+    /// Dawn: its bodies are on the ground, and what the day owes her is sent as she goes.
+    Dawn,
+    /// The escape, whole before she sets off: what comes again comes by its own clock.
+    TheEscape,
+    /// A scene's recipe, whole as well, its bodies on the ground as a day's are.
+    AScene,
+}
 
 /// The live events of a day, and what goes on among them from step to step.
 pub struct EventManager {
@@ -38,6 +55,7 @@ pub struct EventManager {
     warnings: WarningBoard,
     summons: Summons,
     doors: Doors,
+    shot: ShotEvents,
     /// Who ended the day, and what that one is called in the log.
     struck_by: Option<(EventId, String)>,
 }
@@ -55,6 +73,7 @@ impl EventManager {
             warnings: WarningBoard::default(),
             summons: Summons::default(),
             doors: Doors::new(crossing_warns_for, door_guard),
+            shot: ShotEvents::default(),
             struck_by: None,
         }
     }
@@ -83,6 +102,32 @@ impl EventManager {
         self.struck_by
             .as_ref()
             .map(|(id, name)| (*id, name.as_str()))
+    }
+
+    /// A walk begins with her where she stands: its plans are in the day's list already, and the last walk was cleared
+    /// ([`EventManager::clear`]). What is round her is in the world when this is through and does not come up before her.
+    pub fn begin_day(
+        &mut self,
+        spec: &rows::DaySpec,
+        planned: PlannedBy,
+        sender: &mut dyn SendsToHer,
+        around: &mut AroundTheEvents<'_>,
+    ) {
+        let run = &*around.run;
+        self.living
+            .use_the_pelicans_bag(run.header().run_seed(), run.pelican().draws());
+        if planned != PlannedBy::TheEscape {
+            self.living.write_the_bodies(&mut around.on());
+        }
+        if planned != PlannedBy::Dawn {
+            self.living.find_what_repeats(&*around.plans);
+        }
+        let at = around.her.place;
+        let round_her = SendAsk::TheGroundRound(at, self.living.stream_radius());
+        let mut lent = self.around_her(around);
+        sender.begin_day(spec, &mut lent);
+        sender.ask(round_her, &mut lent);
+        self.living.stream_around(at, &mut around.on());
     }
 
     /// **One step of the events.** Without her in the city only the parts that ask nothing of her run.
@@ -143,8 +188,9 @@ impl EventManager {
                 EventsPart::LetTheOfficersOut => {
                     sender.let_the_officers_out(&mut self.around_her(around));
                 }
-                // No event of an opening shot is made yet, so none goes on.
-                EventsPart::ShotEvents => {}
+                EventsPart::ShotEvents => {
+                    self.shot.step(delta, &mut self.living, &*sender, around);
+                }
                 EventsPart::WarnHer => {
                     let (level, _) =
                         ports::mark_over_her(&self.living, &*around.ground, around.her);
@@ -252,6 +298,30 @@ impl EventManager {
         behind
     }
 
+    /// Shows the day along `way` to a camera that is not hers, until [`EventManager::show_no_more`]. The camera of each step
+    /// is then [`AroundTheEvents::shot`].
+    pub fn show_along(
+        &mut self,
+        way: &[Vec2],
+        camera: &dyn CameraWay,
+        sender: &dyn SendsToHer,
+        around: &mut AroundTheEvents<'_>,
+    ) {
+        let will_be_sent = sender.what_the_route_will_send(&self.around_her(around));
+        let Self { living, shot, .. } = self;
+        shot.begin(way, camera, living, will_be_sent, around);
+    }
+
+    /// The shot is over, and what stood for it goes.
+    pub fn show_no_more(&mut self, on: &mut ports::GroundAndPlans<'_>) {
+        self.shot.end(&mut self.living, on);
+    }
+
+    /// The figures of the shot, by their numbers among the living, for whoever draws them; no list of the living has them.
+    pub fn figures_of_the_shot(&self) -> &[EventId] {
+        self.shot.figures()
+    }
+
     /// Every charge that still runs is over, cut short, before the day's own end is told.
     pub fn end_the_charges_still_running(&mut self, told: &mut Vec<Told>) {
         for id in LiveEvents::ids(&self.living).to_vec() {
@@ -262,6 +332,7 @@ impl EventManager {
     /// Everything goes: the day before a new one begins, or a world she has left.
     pub fn clear(&mut self, on: &mut ports::GroundAndPlans<'_>) {
         self.end_the_charges_still_running(on.told);
+        self.shot.end(&mut self.living, on);
         self.living.clear(on);
         self.warnings.clear();
         self.summons.clear();

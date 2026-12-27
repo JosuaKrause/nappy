@@ -8,8 +8,11 @@
 use super::around::AroundTheEvents;
 use super::living::Living;
 use base::{Vec2, tuning};
-use facts::{BodyOwner, EventId, EventSave, PlanId, Standing};
-use ports::{ChargeEnd, DaysPlans, EventPhase, EventWord, GroundAndPlans, LiveEvents, Spawn, Told};
+use facts::{BodyOwner, BodyStance, EventId, EventSave, PlanId, Standing};
+use ports::{
+    ChargeEnd, DaysPlans, EventPhase, EventWord, GroundAndPlans, LiveEvents, Spawn, Told,
+    obstruct_with,
+};
 
 /// When a planned event is in the world.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -104,6 +107,10 @@ impl Living {
     /// How plans come into the world. [`StreamsBy::AllAtOnce`] for a world she does not walk about in.
     pub fn stream_by(&mut self, by: StreamsBy) {
         self.streams_by = by;
+    }
+
+    pub(super) fn stream_radius(&self) -> f64 {
+        self.streams_by.radius()
     }
 
     pub(super) fn advance_the_broadcast(&mut self, delta: f64) {
@@ -395,6 +402,40 @@ impl Living {
         self.charge_ends(id, ChargeEnd::Outlasted, on.told);
         self.done_for_now(on, plan);
         self.take_out(on, id);
+    }
+
+    /// Every mast is silent for the rest of the day, one she is far from as well. Answers how many there are.
+    pub(super) fn silence_every_mast(&mut self, on: &mut GroundAndPlans<'_>) -> usize {
+        let mut masts: Vec<String> = Vec::new();
+        for line in 0..on.plans.ids().len() {
+            let id = on.plans.ids()[line];
+            let mast = on.plans.plan(id).mast_id();
+            if mast.is_empty() {
+                continue;
+            }
+            if masts.iter().all(|known| known != mast) {
+                masts.push(mast.to_owned());
+            }
+            on.plans.today_mut(id).silence();
+            let live = self.streamed.get(&id).and_then(|kept| kept.live);
+            if let Some(event) = live.and_then(|live| self.live.get_mut(live)) {
+                event.hear(&EventWord::Silence, None, on);
+            }
+        }
+        masts.len()
+    }
+
+    /// The bodies of the day's plans as it begins are written on the ground, in the list's order. There is no car and no heap
+    /// yet to give way.
+    pub(super) fn write_the_bodies(&self, on: &mut GroundAndPlans<'_>) {
+        for line in 0..on.plans.ids().len() {
+            let id = on.plans.ids()[line];
+            let plan = on.plans.plan(id);
+            if plan.is_placed() && plan.row().stands_as_a_fixed_body() {
+                let stance = BodyStance::of_plan(&*on.ground, plan);
+                obstruct_with(on.ground, BodyOwner::Plan(id), &stance);
+            }
+        }
     }
 
     pub(super) fn forget_the_plans(&mut self, plans: &mut dyn DaysPlans) {

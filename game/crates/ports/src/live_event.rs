@@ -189,6 +189,8 @@ pub struct FakeLiveEvent {
     pub now: EventNow,
     pub seen: EventSeen,
     pub its_move: facts::MoveId,
+    /// The body it stands with, for what takes and gives back its ground.
+    pub stance: Option<BodyStance>,
     pub gives: f64,
     /// It ends her day within this of its place.
     pub ends_her_day_within: f64,
@@ -239,7 +241,7 @@ impl LiveEvent for FakeLiveEvent {
         &self.seen
     }
     fn stance(&self) -> Option<&BodyStance> {
-        None
+        self.stance.as_ref()
     }
     fn loudest_at(&self, _place: Vec2) -> f64 {
         self.gives
@@ -294,6 +296,7 @@ impl LiveEvent for FakeLiveEvent {
             EventWord::Retire => self.now.phase = EventPhase::Leaving,
             EventWord::TakeAway => self.now.phase = EventPhase::Gone,
             EventWord::MoveTo(at) => self.stands(*at),
+            EventWord::Silence => self.now.is.silenced = true,
             EventWord::StartTheChat => {
                 if let Some(guard) = &mut self.now.guard {
                     guard.is_chatting = true;
@@ -371,6 +374,7 @@ impl MakesEvents for FakeMakesEvents {
             seen: EventSeen::of(&now),
             now,
             its_move,
+            stance: None,
             gives: 0.0,
             ends_her_day_within: -1.0,
             pushes: Vec2::default(),

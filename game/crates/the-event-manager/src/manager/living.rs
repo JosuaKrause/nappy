@@ -10,7 +10,7 @@ use super::source;
 use super::streaming::{Reach, Streamed, StreamsBy};
 use base::hash::hash_text;
 use base::{MarbleBag, OrderedMap, Rect, Vec2, tuning};
-use facts::{BodyOwner, EventId, EventPlan, GateId, PlanId, Standing, WorldMap};
+use facts::{BodyOwner, EventId, EventPlan, EventSave, GateId, PlanId, Standing, WorldMap};
 use ports::{
     ChargeEnd, ChaseWays, EventNow, EventPhase, EventSeen, EventWord, EventsAtHand, GroundAndPlans,
     HerNow, HutLines, InLine, InView, Landed, LiveEvent, LiveEvents, MakesEvents, Seats,
@@ -111,6 +111,25 @@ impl Living {
         let scar = asked.row.scar_id();
         if records_its_scar && !scar.is_empty() {
             on.told.push(Told::ScarLeft(scar, event.now().place));
+        }
+        id
+    }
+
+    /// Makes a figure for show, as old as `save` says: it stands on its ground as any other and is in no list, so nobody
+    /// meets it and nothing of it charges her. It is told nothing of her.
+    pub(super) fn create_for_show(
+        &mut self,
+        on: &mut GroundAndPlans<'_>,
+        asked: &Spawn,
+        save: &EventSave,
+    ) -> EventId {
+        let Self { live, makes, .. } = self;
+        let id = live.seat_beside(|id| makes.make(id, asked, None, on));
+        let event = live.get_mut(id).expect("it was just seated");
+        event.restore(save, on);
+        if let Some(stance) = event.stance() {
+            let tiles = obstruct_with(on.ground, BodyOwner::Live(id), stance);
+            on.ground.clear_of_cars(&tiles);
         }
         id
     }
@@ -230,7 +249,7 @@ impl Living {
     }
 
     /// Lends one event out with its own way round to her.
-    fn lend<R>(
+    pub(super) fn lend<R>(
         &mut self,
         id: EventId,
         with: impl FnOnce(&mut Box<dyn LiveEvent>, &mut dyn ChaseWays, &dyn LiveEvents) -> R,

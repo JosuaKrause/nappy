@@ -65,3 +65,12 @@ pub fn a_boom_and_a_hut(event: &mut FakeLiveEvent) {
     guard.detains_again = !is_a_boom;
     guard.detain_distance = 30.0;
 }
+/// Solid as its row is, where it stands.
+pub fn solid(event: &mut FakeLiveEvent) {
+    let (row, at) = (&event.now.row, event.now.place);
+    event.stance = Some(facts::BodyStance::by_the_lattice(row, at, event.now.facing));
+}
+pub fn ends_her_day_and_is_solid(event: &mut FakeLiveEvent) {
+    solid(event);
+    ends_her_day_everywhere(event);
+}

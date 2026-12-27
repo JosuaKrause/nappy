@@ -6,8 +6,8 @@ use facts::{
     EventId, FireStreets, Gates, Moves, RouteTree, RunState, TrafficSignals, TutorialRoute,
 };
 use ports::{
-    AllThatLands, AroundAnEvent, AroundHer, BabyNow, BuildsPlans, ChaseWays, DawnsDraw, DayReach,
-    DaysPlans, EventWord, FrontOrder, Fronts, GroundAndPlans, GroundForRows, HerNow,
+    AllThatLands, AroundAnEvent, AroundHer, BabyNow, BuildsPlans, CameraWay, ChaseWays, DawnsDraw,
+    DayReach, DaysPlans, EventWord, FrontOrder, Fronts, GroundAndPlans, GroundForRows, HerNow,
     HerOnTheStreet, HerOrder, HoldsGround, HutLines, InView, LampsNow, LaysLegs, LiveEvents,
     PassersBy, PastHer, PlaceBook, PlaceJudge, SendsToHer, TakesOrders, Told, Turns, WarningBoard,
     WayFinder, WhereToStart, WorkClock,
@@ -49,6 +49,8 @@ pub struct AroundTheEvents<'a> {
     pub lands: Option<&'a AllThatLands>,
     pub lights: &'a TrafficSignals,
     pub clock: &'a dyn WorkClock,
+    /// The camera of an opening shot while one runs, `None` in every other step.
+    pub shot: Option<&'a dyn CameraWay>,
     pub ground: &'a mut dyn HoldsGround,
     pub plans: &'a mut dyn DaysPlans,
     pub moves: &'a mut Moves,

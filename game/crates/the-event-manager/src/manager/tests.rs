@@ -1,7 +1,9 @@
 //! The manager on a drawn street, with events that write down what they are told, a sender that sends nothing and a mother
 //! who is put where a door lets her out.
 
+mod begun;
 mod dressed;
+mod shown;
 mod summoned;
 
 use super::{AroundTheEvents, EventManager, StreamsBy};
@@ -35,6 +37,32 @@ impl TakesOrders for PutsHer {
     }
 }
 
+/// A camera that goes east from where it is, so many px a second.
+#[derive(Clone, Copy, Debug)]
+struct CameraAt {
+    from: Vec2,
+    pace: f64,
+    now: f64,
+}
+
+impl ports::CameraWay for CameraAt {
+    fn now(&self) -> f64 {
+        self.now
+    }
+    fn point_at(&self, moment: f64) -> Vec2 {
+        self.from + EAST * (moment * self.pace)
+    }
+    fn ends_at(&self) -> f64 {
+        f64::INFINITY
+    }
+    fn lets_a_car_drive(&self, _: Vec2, _: Vec2, _: f64, _: f64) -> bool {
+        true
+    }
+    fn kept(&self) -> Box<dyn ports::CameraWay> {
+        Box::new(*self)
+    }
+}
+
 /// A street of 80 by 5 tiles, its sidewalk in the second row, and all the manager asks.
 struct Street {
     manager: EventManager,
@@ -56,6 +84,8 @@ struct Street {
     dawn: FakeStreet,
     ways: FakeWays,
     fronts: FakeFronts,
+    draw: FakeDawn,
+    camera: Option<CameraAt>,
 }
 
 impl Street {
@@ -118,6 +148,8 @@ impl Street {
             dawn: FakeStreet::default(),
             ways: FakeWays::default(),
             fronts: FakeFronts::default(),
+            draw: FakeDawn::default(),
+            camera: None,
         }
     }
 
@@ -169,7 +201,7 @@ impl Street {
         let (legs, past_her) = (FakeLegs::default(), FakePastHer::default());
         let clock = FakeClock::default();
         let (mut judge, mut book) = (FakePlaces::default(), FakePlaces::default());
-        let (mut draw, mut reach) = (FakeDawn::default(), FakeReach::default());
+        let mut reach = FakeReach::default();
         let (mut crowd, mut huts) = (FakeCrowd::default(), FakeCrowd::default());
         let on_the_street = HerOnTheStreet {
             ground: self.her.ground,
@@ -204,6 +236,7 @@ impl Street {
             lands: None,
             lights: &self.lights,
             clock: &clock,
+            shot: self.camera.as_ref().map(|at| at as &dyn ports::CameraWay),
             ground: &mut self.ground,
             plans: &mut self.plans,
             moves: &mut self.moves,
@@ -211,7 +244,7 @@ impl Street {
             told: &mut self.told,
             judge: &mut judge,
             book: &mut book,
-            draw: &mut draw,
+            draw: &mut self.draw,
             reach: &mut reach,
             fronts_do: &mut Vec::new(),
             passers_by: &mut crowd,

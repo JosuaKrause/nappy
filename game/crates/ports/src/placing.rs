@@ -117,6 +117,9 @@ pub trait DawnsDraw {
         street: DrawnStreet<'_>,
         spent: &mut dyn FnMut() -> bool,
     ) -> bool;
+    /// The plans a worked-out unit would lay as things stand, to be looked at and never changed, for a picture of ground she
+    /// is far from; none for a unit that is not worked out.
+    fn rows_worked_out(&self, unit: UnitId) -> Vec<&EventPlan>;
     /// Looks again at one worked-out unit whose surroundings may have changed; true where it has to be worked anew.
     fn read_one_again(&mut self, street: DrawnStreet<'_>) -> bool;
     /// Draws the unit, worked out before or not: lays each of its plans with its ground taken ([`GroundAndPlans::lay`]),
@@ -402,6 +405,12 @@ impl DawnsDraw for FakeDawn {
             unit.done += 1;
         }
         unit.done == unit.work
+    }
+    fn rows_worked_out(&self, unit: UnitId) -> Vec<&EventPlan> {
+        let unit = &self.units[unit.0 as usize];
+        let is_worked_out = unit.done == unit.work;
+        let plans = unit.plans.iter().map(|(_, plan)| plan);
+        plans.filter(|_| is_worked_out).collect()
     }
     fn read_one_again(&mut self, _street: DrawnStreet<'_>) -> bool {
         false
