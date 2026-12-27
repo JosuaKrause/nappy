@@ -263,6 +263,11 @@ impl DrawList {
         self.drawn.extend_from_slice(kept);
     }
 
+    /// Puts what was added from line `end` on before line `from`: what stands level is drawn in the order of the lines.
+    pub(crate) fn lay_the_end_under(&mut self, from: usize, end: usize) {
+        self.drawn[from..].rotate_left(end - from);
+    }
+
     /// Adds a picture that stands on the ground: its lower edge's middle at `feet`, in its own size and colors.
     pub fn stand(&mut self, picture: PictureId, feet: Vec2, pictures: &dyn Pictures) {
         self.add(Drawn::standing(picture, feet, None, false, pictures));
