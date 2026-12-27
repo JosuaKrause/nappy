@@ -98,6 +98,11 @@ impl Desk {
 
     /// The same with another table of the pictures.
     fn open_with(table: String, query: &str, window: Vec2, has_touch: bool) -> (Page, Self) {
+        Self::open_at(table, &format!("{query}&no-title"), window, has_touch)
+    }
+
+    /// The page as a player opens it, its title before the game.
+    fn open_at(table: String, query: &str, window: Vec2, has_touch: bool) -> (Page, Self) {
         let start = Start {
             query: query.to_owned(),
             has_touch,
@@ -221,33 +226,113 @@ fn key(key: Key, is_down: bool) -> ScreenInput {
     }
 }
 
-/// A car that strikes her: the page says why she stands at her door again, and says it for a while.
+impl Desk {
+    /// Pictures of one step each until `is_so`, at most `most`.
+    fn until(&mut self, page: &mut Page, most: u32, is_so: impl Fn(&Page) -> bool) -> u32 {
+        let mut pictures = 0;
+        while !is_so(page) {
+            assert!(pictures < most, "it never comes to that");
+            self.show(page, 1, 0.0, &[]);
+            pictures += 1;
+        }
+        pictures
+    }
+
+    fn press(&mut self, page: &mut Page, pressed: Key) {
+        self.show(page, 0, 0.0, &[key(pressed, true)]);
+        self.show(page, 0, 0.0, &[key(pressed, false)]);
+    }
+}
+
+fn is_walked(page: &Page) -> bool {
+    play_of(page).is_she_walked()
+}
+
+/// A car that strikes her: the beat on it, the evening's screen, the same day's dawn behind it, and her door again.
 #[test]
-fn the_page_says_how_a_day_ended_and_begins_it_again() {
+fn a_lost_day_is_said_and_begins_again_from_her_door_once_the_screen_is_left() {
     let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
-    desk.show(&mut page, 1, 0.0, &[]);
-    assert_eq!(desk.says, None);
+    let nerves = play_of(&page).run().header().nerves();
     let Some(Stage::Walked(play)) = &mut page.stage else {
         panic!("she walks");
     };
     crate::people::tests::before_a_car(play, 2.0);
-    let mut pictures = 0;
-    while desk.says.is_none() && pictures < 60 {
+    desk.until(&mut page, 60, |page| play_of(page).end().is_some());
+    assert_eq!(play_of(&page).run().header().nerves(), nerves - 1);
+    assert_eq!(page.front.stands(), Stands::Nothing, "the beat comes first");
+    desk.press(&mut page, Key::Space);
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Nothing, "nothing skips it");
+    let beat = desk.until(&mut page, 300, |page| {
+        page.front.stands() == Stands::Summary
+    });
+    assert!(beat > 30, "{beat} steps");
+    let said = play_of(&page).evening().expect("the day is over").clone();
+    assert!(said.title.contains("I was in the road") && said.tells_of_a_loss);
+    // The city under it is the next morning's by now, and the picture still the last of the day.
+    let before = play_of(&page).last_drawn().drawn().len();
+    for _ in 0..10 {
         desk.show(&mut page, 1, 0.0, &[]);
-        pictures += 1;
     }
-    let said = desk.says.as_deref().expect("it says how the day ended");
+    assert_eq!(play_of(&page).last_drawn().drawn().len(), before);
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Summary, "no pause over a loss");
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 60, |page| page.front.stands() == Stands::Nothing);
+    assert!(play_of(&page).end().is_none() && !is_walked(&page));
+    assert_eq!(play_of(&page).run().day(), 5);
+    let morning = desk.until(&mut page, 300, is_walked);
     assert!(
-        said.contains("I was in the road") && said.ends_with(AGAIN_SENTENCE),
-        "{said}"
+        morning > 20,
+        "her door opens and she comes out: {morning} steps"
     );
-    assert!(play_of(&page).end().is_none(), "the day has begun again");
-    let since = desk.now;
-    while desk.says.is_some() && desk.now < since + 15_000.0 {
+}
+
+/// Title, fade, the view from the park to her door, and she is the player's; the city lives meanwhile and no clock runs.
+#[test]
+fn the_first_day_comes_from_the_title_over_the_park_to_her_door() {
+    let (mut page, mut desk) = Desk::open_at(table(), "", WIDE, false);
+    while !matches!(page.stage, Some(Stage::Walked(_))) {
         desk.show(&mut page, 0, 0.0, &[]);
     }
-    let stood = desk.now - since;
-    assert!((5000.0..12_000.0).contains(&stood), "{stood} ms");
+    let left = play_of(&page).day().seconds_left();
+    let door = her(&page);
+    for _ in 0..30 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert_eq!(page.front.stands(), Stands::Title);
+    assert_eq!(her(&page), door);
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
+    let far = seen_at(&page, 0.0).distance_to(door);
+    assert!(far > 200.0, "the view is on the park, {far} px away");
+    assert!(!is_walked(&page));
+    desk.press(&mut page, Key::Space);
+    let near = seen_at(&page, 0.0).distance_to(door);
+    assert!(near < 60.0, "the press cut to her door, {near} px away");
+    desk.until(&mut page, 300, is_walked);
+    let now = play_of(&page).day().seconds_left();
+    assert!(
+        left - now < 0.1,
+        "no second of the day was spent: {}",
+        left - now
+    );
+}
+
+/// Escape stops everything, the clock too, and a press goes on.
+#[test]
+fn a_pause_stops_the_day_and_a_press_carries_on() {
+    let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
+    desk.show(&mut page, 3, 0.0, &[]);
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Pause);
+    let left = play_of(&page).day().seconds_left();
+    desk.show(&mut page, 9, 0.0, &[]);
+    assert_eq!(play_of(&page).day().seconds_left(), left);
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 30, |page| page.front.stands() == Stands::Nothing);
+    desk.show(&mut page, 3, 0.0, &[]);
+    assert!(play_of(&page).day().seconds_left() < left);
 }
 
 /// What the second gate asks of a phone: how many are out and seen, and how long a step and a picture take.

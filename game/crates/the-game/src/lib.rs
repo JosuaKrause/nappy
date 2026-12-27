@@ -8,7 +8,9 @@ mod city;
 mod dawn;
 mod day;
 mod edge_walls;
+mod evening;
 mod events;
+mod front;
 mod ground;
 mod looks;
 mod made;
@@ -21,7 +23,7 @@ mod words;
 
 pub use city::City;
 pub use dawn::Planned;
-pub use day::{Day, DayEnd};
+pub use day::Day;
 pub use edge_walls::EdgeWalls;
 pub use events::{Events, StandsStill};
 pub use made::Made;

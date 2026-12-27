@@ -226,7 +226,7 @@ pub(crate) fn before_a_car(play: &mut Play, off: f64) -> LaneBodyNow {
 
 /// The day is over there. Begun anew she stands at her door again and the crowd is the morning's.
 #[test]
-fn a_car_that_strikes_her_ends_the_day_which_can_begin_anew_at_her_door() {
+fn a_car_that_strikes_her_ends_the_day_and_the_same_day_dawns_again_at_her_door() {
     let mut play = play(&format!("day=5&{CROSSING}"));
     let door = self::play("day=5").day().her().now().place;
     let morning = bodies(&self::play("day=5"));
@@ -239,9 +239,21 @@ fn a_car_that_strikes_her_ends_the_day_which_can_begin_anew_at_her_door() {
     }
     let end = play.end().expect("it struck her");
     assert_eq!(end.result, base::DayResult::LostHardFail);
-    play.begin_the_day_anew();
+    let nerves = play.run().header().nerves();
+    assert_eq!(
+        play.go_on_from(play.flow().mode().number()),
+        day_flow::Step::NextDay
+    );
     assert_eq!(play.lands, None, "no picture of the new day was made yet");
-    assert_eq!(play.day().her().now().place, door);
+    assert!(
+        play.day().her().now().place.y() < door.y(),
+        "she waits inside"
+    );
+    assert_eq!(
+        play.run().header().nerves(),
+        nerves,
+        "it was paid as the day ended"
+    );
     let again = bodies(&play);
     assert_eq!(again.len(), morning.len());
     stand(&mut play, 30);

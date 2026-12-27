@@ -16,13 +16,13 @@ use dawn_draws::DawnDraws;
 use dawn_phases::PartsOfADay;
 use facts::{CityNow, DayStreets, DayWalk, EventId, Mover, RunState, ThroughRoads};
 use finding_the_way::{ChaseWay, Navigator, SpawnSiting, WayPastHer};
-use paint::{DrawList, Pictures};
+use paint::{DrawList, HaloNow, Pictures, trace_halo};
 use picture_tables::PlacementPictures;
 use ports::{
     AllThatLands, AroundHer, Comes, DawnsDraw, DayReach, EventWord, EventsAtHand as _, FrontOrder,
     GroundForRows, HerOrder, JudgeAsk, LiveEvents as _, MakesTheDraw, MakesTheRules, Owed,
-    OwnsWarnings, PlaceBook, PlaceJudge, RulesAsk, SendAsk, SendsToHer, Spawn, Told, Warned,
-    WarningId, WorkClock,
+    OwnsWarnings, PlaceBook, PlaceJudge, RulesAsk, SendAsk, SendsToHer, SourceId, Spawn, Told,
+    Warned, WarningId, WorkClock,
 };
 use std::rc::Rc;
 use street_judge::{PlanBuilder, StreetRules};
@@ -114,6 +114,19 @@ fn judge_of_the_walk(
 fn way_on(city: CityNow<'_>, people: &People) -> WayOn {
     let roads = ThroughRoads::over(city, Mover::vehicle(0.0));
     WayOn::new(roads, Rc::new(Navigator), people.turns())
+}
+
+/// Draws the rim of what was put on `list` from line `from` on, if it is one of `glows`.
+pub(crate) fn trace_its_rim(
+    glows: &[(SourceId, HaloNow)],
+    whose: SourceId,
+    from: usize,
+    list: &mut DrawList,
+) {
+    let lit = (0..).zip(glows).find(|(_, (id, _))| *id == whose);
+    if let Some((number, (_, glow))) = lit {
+        trace_halo(*glow, number, from, list);
+    }
 }
 
 impl Events {
@@ -276,12 +289,32 @@ impl Events {
         told.extend(self.sender.end_day());
     }
 
+    /// A fire her walk was owed and she never came by is lit where nobody is.
+    pub(crate) fn light_what_she_never_met(&mut self, her: Vec2, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |manager, sender, around| {
+            let (living, warnings) = manager.at_hand();
+            sender.ask(
+                SendAsk::WhatSheNeverMet(her),
+                &mut around.around_her(living, warnings),
+            );
+        });
+    }
+
     /// Every live event `between` its last two steps, in the order they came: who stands before whom is the list's to say.
-    pub(crate) fn draw(&self, between: f64, pictures: &dyn Pictures, list: &mut DrawList) {
+    /// Each that has one of `glows` gets its rim.
+    pub(crate) fn draw(
+        &self,
+        between: f64,
+        glows: &[(SourceId, HaloNow)],
+        pictures: &dyn Pictures,
+        list: &mut DrawList,
+    ) {
         let living = self.manager.living();
         for id in living.ids() {
             if let Some(seen) = living.seen(*id) {
+                let from = list.drawn().len();
                 self.looks.draw(seen, between, pictures, list);
+                trace_its_rim(glows, SourceId::Event(*id), from, list);
             }
         }
     }

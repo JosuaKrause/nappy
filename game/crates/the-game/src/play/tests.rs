@@ -715,13 +715,15 @@ fn nothing_of_yesterday_stays() {
     let made = Rc::clone(&run.made);
     let mut trace = RunTrace::new();
     let (made_of, days) = ((&run.config, &*made), (&mut run.run, &mut trace));
-    (run.day, run.events) = dawn(
-        &mut run.city,
-        &mut run.people,
-        made_of,
-        days,
-        (None, &plays().clock),
-    );
+    let mut dawning = first_light(&mut run.city, made_of, (&mut *days.0, &mut *days.1), None);
+    (run.day, run.events) = loop {
+        let lent = (&mut run.city, &mut run.people);
+        let days = (&mut *days.0, &mut *days.1);
+        match go_on_dawning(dawning, lent, &made, days, &plays().clock) {
+            Dawning::Done(done) => break *done,
+            further => dawning = further,
+        }
+    };
     run.lands = None;
     run.seconds = 0.0;
     assert_eq!(run.city.dressing.laid(), fresh.city.dressing.laid());

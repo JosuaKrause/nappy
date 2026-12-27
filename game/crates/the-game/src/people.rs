@@ -4,15 +4,17 @@
 //! What a step hands them is `ports::AroundTheCrowd`. **No opening shot is there yet**, so the camera of one is nobody's.
 
 use crate::Made;
+use crate::events::trace_its_rim;
 use base::screen::{DESIGN_SIZE, ROTATED_SIZE};
 use base::{Cell, Random, Rect, Vec2, tuning};
 use crowd::{Arcs, Curbs, DayOfTheCrowd, Huts, Keeper, Kit};
 use facts::{CityMap, CityNow, DayStreets, Gates, Moves, TrafficSignals};
 use finding_the_way::{Navigator, WayPastHer};
+use paint::HaloNow;
 use paint::{DrawList, Look};
 use ports::{
     AllThatLands, AroundTheCrowd, CarsMakeWay, Crowd, CrowdId, CrowdView, ExcitementSources,
-    HerNow, HerOnTheStreet, HerOrder, HutLines, PassersBy, Told, Turns,
+    HeldGround, HerNow, HerOnTheStreet, HerOrder, HutLines, PassersBy, SourceId, Told, Turns,
 };
 use rows::{DaySpec, EventCatalogue};
 use std::rc::Rc;
@@ -207,10 +209,38 @@ impl People {
         });
     }
 
+    /// No car comes on this ground, or none anywhere, and those out of sight there are parked.
+    pub(crate) fn hold_new_cars(
+        &mut self,
+        streets: Streets<'_>,
+        view: &CrowdView,
+        on: Option<HeldGround>,
+    ) {
+        self.lent(streets, (view, None), None, |keeper, around| {
+            keeper.hold_new_cars(around, on);
+        });
+    }
+
+    /// The view has jumped to `view`: its cars are parked and every walker has a new place.
+    pub(crate) fn cut_to(&mut self, streets: Streets<'_>, view: &CrowdView) {
+        self.lent(streets, (view, None), None, |keeper, around| {
+            keeper.park_cars_in(around, view.shown);
+            keeper.place_the_walkers_anew(around);
+        });
+    }
+
     /// Everybody's picture `between` their last two steps.
-    pub(crate) fn draw(&self, between: f64, made: &Made, list: &mut DrawList) {
+    pub(crate) fn draw(
+        &self,
+        between: f64,
+        glows: &[(SourceId, HaloNow)],
+        made: &Made,
+        list: &mut DrawList,
+    ) {
         for seen in self.keeper.seen() {
+            let from = list.drawn().len();
             made.crowd.draw(seen, between, &made.pictures, list);
+            trace_its_rim(glows, SourceId::Crowd(seen.id), from, list);
         }
     }
 

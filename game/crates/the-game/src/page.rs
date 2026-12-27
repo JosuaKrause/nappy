@@ -1,15 +1,18 @@
 //! What the browser's page calls once a picture: the city is made while the page says so, then she walks.
 
-use crate::{City, DayEnd, Made, Play, Plays, run_config, run_of};
+use crate::front::{Front, Stands};
+use crate::{City, Made, Play, Plays, run_config, run_of};
 use base::screen::DESIGN_SIZE;
-use base::{DayResult, Rect, RunTrace, Vec2, tuning};
-use controls::{Controls, Glass, Now, ReturnWindow, SoftArrival};
+use base::{Rect, RunTrace, tuning};
+use controls::{Asked, Controls, Glass, Now, ReturnWindow, Side, SoftArrival};
 use facts::RunState;
-use paint::SheetId;
 use paint::card::CardWork;
+use paint::{DrawList, SheetId};
 use painter::Painter;
-use ports::{ScreenFit, ScreenInput, StartMoment, WorkClock};
-use rows::{RunConfig, texts};
+use ports::{Key, ScreenFit, ScreenInput, StartMoment, WorkClock};
+use rows::RunConfig;
+use rows::controls_mode::Mode;
+use screens::Pressed;
 use shell::{Asks, Clock, Lent, STEPS_A_SECOND, Setup, SheetFile, Start};
 use std::rc::Rc;
 
@@ -20,7 +23,7 @@ const SEED: i64 = 4242;
 /// The sheets that are on nearly every picture of a street, asked for before there is a city to say which it needs, so that they
 /// come while it is made. The parent's own is asked for with them. The page asks for these before anything else it
 /// does ([`Page::ahead`]).
-const FIRST_SHEETS: [&str; 8] = [
+const FIRST_SHEETS: [&str; 9] = [
     "ground",
     "house_fronts",
     "street_kit",
@@ -29,6 +32,7 @@ const FIRST_SHEETS: [&str; 8] = [
     "stroller",
     "moving_rooms",
     "ui",
+    "letters",
 ];
 
 /// The rest of what a city is drawn from, fetched once she walks and before she comes to a park or to the city's edge; and
@@ -50,11 +54,8 @@ const ZOOM: f64 = DESIGN_SIZE.x as f64 / (tuning::VIEW_HALF_EXTENT.x as f64 * 2.
 /// the page goes on telling what it does.
 const PIECES_A_CALL: usize = 24;
 
-/// What the page says once a day is over, behind why it was lost, and for how long, in milliseconds. **It stands in for the
-/// evening's screen and for the next day**, neither of which is there yet.
-const WON_SENTENCE: &str = "We're home and she sleeps. The day is won.";
-const AGAIN_SENTENCE: &str = "It begins again at the door.";
-const END_STANDS_MS: f64 = 8000.0;
+/// How many pictures the evening's screen has stood before the next day dawns behind it, so that it is seen first.
+const PICTURES_BEFORE_THE_DAWN: u32 = 3;
 
 /// The device's clock for work done ahead of her, in microseconds.
 struct DevicesClock(Clock);
@@ -63,21 +64,6 @@ impl WorkClock for DevicesClock {
     fn now(&self) -> i64 {
         ((self.0)() * 1000.0) as i64
     }
-}
-
-/// How the day went, in her words where it was lost.
-fn said_of(end: &DayEnd) -> String {
-    let how = match end.result {
-        DayResult::Won => WON_SENTENCE,
-        DayResult::LostTimeout => texts::DAY_LOST_DUSK,
-        DayResult::LostCrying => texts::DAY_LOST_CRYING,
-        DayResult::LostHardFail => {
-            let lines = texts::HARD_FAIL_TEXT.iter();
-            let line = lines.clone().find(|(cause, _)| *cause == end.cause);
-            line.map_or(texts::DAY_LOST_DEFAULT, |(_, line)| line)
-        }
-    };
-    format!("{how} {AGAIN_SENTENCE}")
 }
 
 /// How far the start is.
@@ -107,8 +93,15 @@ pub struct Page {
     painter: Painter,
     work: CardWork,
     clock: Rc<dyn WorkClock>,
-    /// How the last day ended, and until when that stands on the page.
-    ended: Option<(String, f64)>,
+    front: Front,
+    /// What the screens lay over the world, filled anew for each picture.
+    over: DrawList,
+    /// For how many pictures the evening's screen has stood.
+    evening_for: u32,
+    /// When the last picture was, for how far two of them are apart.
+    last_picture: Option<f64>,
+    /// The run is thrown away and another begins at its title.
+    begins_again: bool,
     /// How far the page's start is, as it was said last.
     start: Option<StartMoment>,
 }
@@ -153,6 +146,7 @@ impl Page {
             asked => asked,
         };
         let run = run_of(seed, &config);
+        let front = Front::new(&config);
         let page = Self {
             seed,
             parent: if run.header().parent_is_father() {
@@ -170,7 +164,11 @@ impl Page {
             painter: Painter::default(),
             work: CardWork::default(),
             clock: Rc::new(DevicesClock(start.clock)),
-            ended: None,
+            front,
+            over: DrawList::default(),
+            evening_for: 0,
+            last_picture: None,
+            begins_again: false,
             start: None,
         };
         let build = option_env!("NAPPY_BUILD").unwrap_or("a build of its own");
@@ -219,7 +217,13 @@ impl Page {
                     clock: Rc::clone(&self.clock),
                     steps_before: 0,
                 };
-                let play = Play::begin(plays, self.config.clone(), made, run, city, lent.query);
+                let mut play = Play::begin(plays, self.config.clone(), made, run, city, lent.query);
+                if !self.config.skips_the_title() {
+                    play.wait_behind_the_title();
+                    self.front.open_the_title(self.begins_again);
+                    self.arrival.hold_back();
+                }
+                self.begins_again = false;
                 self.painter.enter(Some(play.harbor()));
                 Stage::Laying(Box::new(play))
             }
@@ -241,7 +245,6 @@ impl Page {
                     .log(&format!("the first picture needs {}", names.join(", ")));
                 let (here, of) = lent.sheets.ready();
                 lent.loading.say("the pictures", here, of);
-                self.controls.match_the_pause(false);
                 Stage::Waiting(play)
             }
             Stage::Waiting(mut play) => {
@@ -278,6 +281,12 @@ impl Page {
                     lent.sheets.name(&sheets, *lent.now);
                 }
                 self.play_on(&mut play, true, lent);
+                if self.begins_again {
+                    self.front = Front::new(&self.config);
+                    self.run = Some(run_of(self.seed, &self.config));
+                    lent.loading.say("the city", 0, 1);
+                    return Stage::Told;
+                }
                 Stage::Walked(play)
             }
         }
@@ -291,27 +300,42 @@ impl Page {
     /// The input, the steps that are due, and the picture.
     fn play_on(&mut self, play: &mut Play, may_step: bool, lent: &mut Lent<'_>) {
         self.controls.turn(lent.fit.is_turned);
-        self.hear(play, lent);
+        if may_step {
+            self.note_how_far_apart(play, lent);
+        }
+        self.hear(play, may_step, lent);
+        if may_step && play.advance_the_fade(lent.turn.seconds) {
+            self.front.close_the_title();
+            self.wait_at_her_door();
+        }
         if may_step {
             for _ in 0..lent.turn.steps {
+                if self.front.stands() == Stands::Pause {
+                    break;
+                }
+                let was_over = play.end().is_some();
                 let keys = self.controls.her_keys(play.config().ground_rule());
-                // Nothing stands before her walk yet that is left by a press, so her first step is what ends the start.
-                if keys.way != Vec2::ZERO && self.start != Some(StartMoment::IsOver) {
+                if keys.way != base::Vec2::ZERO && self.start != Some(StartMoment::IsOver) {
                     self.come_to(StartMoment::IsOver, lent);
                 }
                 let from = (lent.clock)();
                 play.step(1.0 / STEPS_A_SECOND, keys);
                 lent.figures.note("a_step_ms", (lent.clock)() - from);
-                if let Some(end) = play.end() {
-                    let said = said_of(end);
-                    lent.page.log(&format!("the day is over: {said}"));
-                    self.ended = Some((said, *lent.now + END_STANDS_MS));
-                    play.begin_the_day_anew();
-                    break;
+                self.front.hear(play);
+                if let Some(end) = play.end().filter(|_| !was_over) {
+                    lent.page
+                        .log(&format!("the day is over: {:?} {}", end.result, end.cause));
                 }
             }
-            let stands = self.ended.as_ref().filter(|(_, until)| lent.now < until);
-            *lent.says = stands.map(|(said, _)| said.clone());
+            self.greet_the_day(play, lent);
+            self.front.show_the_evening(play);
+            if let Some(asked) = self.front.step(lent.turn.seconds, play) {
+                self.carry_out(asked, play, lent);
+            }
+            self.dawn_behind_the_evening(play, lent);
+            let is_stopped = self.front.stands() != Stands::Nothing || !play.is_she_walked();
+            self.controls.match_the_pause(is_stopped);
+            play.light_the_rims(lent.turn.seconds);
             let [out, seen] = play.counted();
             let [in_the_parks, seen_in_the_parks] = play.counted_in_the_parks();
             for (what, many) in [
@@ -330,8 +354,14 @@ impl Page {
         let from = (lent.clock)();
         let (her, share) = (play.day().her().now().clone(), self.arrival.share());
         let rule = play.config().ground_rule().clone();
+        self.over.begin(play.last_drawn().now());
+        self.front
+            .draw(play, lent.turn.into, *lent.fit, &self.made, &mut self.over);
         let list = play.draw(lent.turn.into);
         self.controls.draw(Some(&her), &rule, share, list);
+        for drawn in self.over.drawn() {
+            list.add(drawn.clone());
+        }
         list.sort();
         let sheets = self.made.sheets_of(list);
         lent.sheets.name(&sheets, *lent.now);
@@ -354,19 +384,70 @@ impl Page {
         }
     }
 
-    fn hear(&mut self, play: &Play, lent: &Lent<'_>) {
+    /// The figures say how far two pictures were apart in each moment of a day, the longest among them.
+    fn note_how_far_apart(&mut self, play: &Play, lent: &mut Lent<'_>) {
+        if let Some(last) = self.last_picture.replace(*lent.now) {
+            lent.figures.note(play.moment_named(), *lent.now - last);
+        }
+    }
+
+    /// Her door holds the start of a day: a finger that is down is the press that closed the screen before it.
+    fn wait_at_her_door(&mut self) {
+        self.controls.wait_at_her_door();
+        self.arrival.hold_back();
+    }
+
+    /// She became the player's in one of the steps: the controls come in, and a finger that waited walks her.
+    fn greet_the_day(&mut self, play: &mut Play, lent: &Lent<'_>) {
+        if !play.take_the_beginning() {
+            return;
+        }
+        self.arrival.come_in();
+        self.controls.match_the_pause(false);
+        let now = self.now_of(play, lent);
+        self.controls
+            .walk_with_the_held_finger(&now, play.config().ground_rule());
+    }
+
+    /// The next day is made while the evening's screen stands over a world that is still, one piece a picture.
+    fn dawn_behind_the_evening(&mut self, play: &mut Play, lent: &mut Lent<'_>) {
+        if self.front.stands() != Stands::Summary {
+            self.evening_for = 0;
+            return;
+        }
+        self.evening_for = self.evening_for.saturating_add(1);
+        if self.evening_for <= PICTURES_BEFORE_THE_DAWN {
+            return;
+        }
+        let from = (lent.clock)();
+        if play.dawn_behind_the_evening() {
+            lent.figures
+                .note("a_piece_of_a_dawn_ms", (lent.clock)() - from);
+        }
+    }
+
+    fn now_of(&self, play: &Play, lent: &Lent<'_>) -> Now {
         let her = play.day().her();
         let middle = her.camera().drawn_from(lent.turn.into);
-        let now = Now {
-            is_stopped: false,
+        Now {
+            is_stopped: self.front.stands() != Stands::Nothing || !play.is_she_walked(),
             milliseconds: *lent.now,
             picture: *lent.picture,
             her: Some(her.now().place),
             glass: Glass::of_a_camera(middle, ZOOM, lent.fit.is_turned),
-        };
+        }
+    }
+
+    /// Hands each input to the screen that stands, and else to the morning and the controls.
+    fn hear(&mut self, play: &mut Play, may_press: bool, lent: &mut Lent<'_>) {
         for input in lent.input {
             match input {
-                ScreenInput::Hidden | ScreenInput::KeysLost => self.returned.leave(),
+                ScreenInput::Hidden | ScreenInput::KeysLost => {
+                    self.returned.leave();
+                    if may_press && play.leave_the_window() {
+                        self.pause(play);
+                    }
+                }
                 ScreenInput::CameBack => self.returned.come_back(*lent.now),
                 ScreenInput::Down(..)
                 | ScreenInput::Moved(..)
@@ -374,13 +455,101 @@ impl Page {
                 | ScreenInput::Up(..)
                 | ScreenInput::Key { .. } => {}
             }
-            // A pause has no screen yet, so what a press asks for beside her way is let go.
-            self.controls.take(
-                *input,
-                self.returned.hears(*lent.now),
-                &now,
-                play.config().ground_rule(),
+            let is_heard = self.returned.hears(*lent.now);
+            let now = self.now_of(play, lent);
+            let ground = play.config().ground_rule();
+            let asked = self.controls.take(*input, is_heard, &now, ground);
+            if !may_press || !is_heard {
+                continue;
+            }
+            if asked == Some(Asked::Pause) {
+                self.pause(play);
+                continue;
+            }
+            let is_down = matches!(
+                input,
+                ScreenInput::Down(..)
+                    | ScreenInput::Key {
+                        is_down: true,
+                        is_repeat: false,
+                        ..
+                    }
             );
+            let is_escape = is_down
+                && matches!(
+                    input,
+                    ScreenInput::Key {
+                        key: Key::Escape,
+                        ..
+                    }
+                );
+            if is_escape && self.front.stands() != Stands::Pause {
+                self.pause(play);
+            } else if self.front.stands() == Stands::Nothing {
+                if is_down {
+                    play.press();
+                }
+            } else if let Some(asked) = self.front.input(input, *lent.fit, &self.made) {
+                self.carry_out(asked, play, lent);
+            }
+        }
+    }
+
+    fn pause(&mut self, play: &Play) {
+        self.controls.remember_before_the_pause();
+        self.front.open_the_pause(play);
+    }
+
+    /// What a press on a screen asks for.
+    fn carry_out(&mut self, asked: Pressed, play: &mut Play, lent: &mut Lent<'_>) {
+        match asked {
+            Pressed::Begin {
+                mode,
+                is_right,
+                is_hard,
+                ..
+            } => {
+                if play.flow().mode() != day_flow::Mode::Title || play.day().flow().fade().is_some()
+                {
+                    return;
+                }
+                let side = if is_right { Side::Right } else { Side::Left };
+                self.controls.set_mode(mode, side);
+                self.front.steers_by(mode == Mode::Joystick);
+                play.choose_the_mode(is_hard);
+                if self.start != Some(StartMoment::IsOver) {
+                    self.come_to(StartMoment::IsOver, lent);
+                }
+                if !play.leave_the_title() {
+                    self.front.close_the_title();
+                    self.wait_at_her_door();
+                }
+            }
+            Pressed::GoOn { raised_in } => match play.go_on_from(raised_in) {
+                day_flow::Step::NextDay | day_flow::Step::CarryToCheckpoint => {
+                    self.front.put_the_summary_down();
+                    self.wait_at_her_door();
+                }
+                day_flow::Step::RestartRun => self.begins_again = true,
+                day_flow::Step::ShowEnding => {
+                    self.front.put_the_summary_down();
+                    self.front.show_the_evening(play);
+                }
+                day_flow::Step::Nothing
+                | day_flow::Step::Engage
+                | day_flow::Step::RetrySection
+                | day_flow::Step::ReloadScene
+                | day_flow::Step::RetryAuthored
+                | day_flow::Step::ShowOutcome => {}
+            },
+            Pressed::Resume => {
+                self.front.close_the_pause();
+                self.controls.match_the_pause(false);
+                self.controls
+                    .go_on_after_the_pause(play.config().ground_rule());
+            }
+            Pressed::Restart => self.begins_again = true,
+            Pressed::Quit => {}
         }
     }
 }
