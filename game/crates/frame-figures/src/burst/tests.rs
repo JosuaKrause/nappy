@@ -47,18 +47,19 @@ fn twelve_a_second_for_three_seconds_under_names_of_their_own() {
 }
 
 #[test]
-fn it_ends_at_36_frames_and_a_cut_one_says_why() {
+fn it_takes_36_frames_at_most_and_a_cut_one_says_why() {
     let mut bursts = Bursts::default();
     let mut trace = RunTrace::new();
     bursts.start(0, true, "x", &mut trace);
-    // A clock that stands just short of the time's end lets a frame be due at every picture.
+    // A clock that stands just short of the time's end lets every frame be due at once, and no more than those.
     for _ in 0..36 {
         assert!(bursts.picture(2_999_999, &mut trace).0.is_some());
     }
-    let ended = bursts.picture(2_999_999, &mut trace).1.expect("full");
+    assert_eq!(bursts.picture(2_999_999, &mut trace), (None, None));
+    let ended = bursts.picture(3_000_000, &mut trace).1.expect("its time");
     assert_eq!(
         parsed(ended).get("reason").and_then(Json::as_str),
-        Some("frame_cap")
+        Some("duration")
     );
     bursts.start(0, true, "x", &mut trace);
     bursts.picture(0, &mut trace);

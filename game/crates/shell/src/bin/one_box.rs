@@ -130,6 +130,8 @@ struct OneBox {
     steps: u32,
     has_noise: bool,
     is_cut: bool,
+    /// It keeps a file of its own for the player.
+    has_file: bool,
     /// Filled anew for each picture.
     work: CardWork,
 }
@@ -222,6 +224,15 @@ impl OneBox {
 }
 
 impl Game for OneBox {
+    fn file_link(&self) -> Option<&'static str> {
+        self.has_file.then_some("Save the steps")
+    }
+
+    fn file(&mut self) -> Option<(String, String)> {
+        let text = format!("{{\"steps\":{}}}", self.steps);
+        Some(("box-steps.json".to_owned(), text))
+    }
+
     fn picture(&mut self, lent: &mut Lent<'_>) {
         let query = lent.query;
         if *lent.picture == 0 {
@@ -294,6 +305,7 @@ fn main() {
             steps: 0,
             has_noise: word(&start.query, "noise").is_some(),
             is_cut: word(&start.query, "cut").is_some(),
+            has_file: word(&start.query, "file").is_some(),
             work: CardWork::default(),
         };
         let address = word(&start.query, "sheet").unwrap_or("none").to_owned();

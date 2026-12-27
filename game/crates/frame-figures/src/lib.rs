@@ -26,6 +26,8 @@
 mod burst;
 mod graph;
 mod ledger;
+#[cfg(test)]
+mod old_game;
 mod readout;
 mod switches;
 mod trace;

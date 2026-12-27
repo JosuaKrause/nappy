@@ -37,11 +37,13 @@ fn line(list: &mut DrawList, points: Vec<Vec2>, color: Color) {
     }
 }
 
-fn closed(list: &mut DrawList, mut points: Vec<Vec2>, color: Color) {
-    if let Some(first) = points.first().copied() {
-        points.push(first);
-        line(list, points, color);
-    }
+fn closed_up(mut points: Vec<Vec2>) -> Vec<Vec2> {
+    points.extend(points.first().copied());
+    points
+}
+
+fn closed(list: &mut DrawList, points: Vec<Vec2>, color: Color) {
+    line(list, closed_up(points), color);
 }
 
 fn filled(list: &mut DrawList, outline: Vec<Vec2>, color: Color) {
@@ -126,7 +128,7 @@ pub fn routes(list: &mut DrawList, tree: &RouteTree, map: &CityMap) {
 }
 
 /// A branch's cells run from the calm ground to the doorstep: turned round, the tile of the calm ground put on.
-fn route_points(
+pub(crate) fn route_points(
     cells: &[Cell],
     center: impl Fn(Cell) -> Vec2,
     inside: impl FnOnce(Cell) -> Option<Vec2>,
@@ -143,25 +145,27 @@ fn circle(at: Vec2, radius: f64) -> Vec<Vec2> {
     arc(at, radius, 0.0, angles::TAU, CIRCLE_STEPS).collect()
 }
 
+/// A solid's line, ending where it begins: a circle's arc does of itself.
 fn solid_outline(solid: &Solid) -> Vec<Vec2> {
     let round = |radius: f64| circle(solid.at, radius);
+    let boxed = |half: Vec2| closed_up(rectangle(solid.at, solid.axis, half));
+    let long = |half_length: f64, radius: f64| {
+        closed_up(capsule(solid.at, solid.axis, half_length, radius))
+    };
     match &solid.shape {
-        SolidShape::Rectangle(half) => rectangle(solid.at, solid.axis, *half),
+        SolidShape::Rectangle(half) => boxed(*half),
         SolidShape::Disc(radius) => round(*radius),
-        SolidShape::Capsule(half_length, radius) => {
-            capsule(solid.at, solid.axis, *half_length, *radius)
+        SolidShape::Capsule(half_length, radius) => long(*half_length, *radius),
+        SolidShape::Outline(corners) => {
+            closed_up(corners.iter().map(|corner| solid.at + *corner).collect())
         }
-        SolidShape::Outline(corners) => corners.iter().map(|corner| solid.at + *corner).collect(),
-        SolidShape::Ground(shape) if shape.is_segment() => capsule(
-            solid.at,
-            solid.axis,
-            shape.spine_half_length(),
-            shape.rounding_radius(),
-        ),
+        SolidShape::Ground(shape) if shape.is_segment() => {
+            long(shape.spine_half_length(), shape.rounding_radius())
+        }
         SolidShape::Ground(shape) if shape.rounding_radius() > 0.0 => {
             round(shape.rounding_radius())
         }
-        SolidShape::Ground(shape) => rectangle(solid.at, solid.axis, shape.rect_half_extents()),
+        SolidShape::Ground(shape) => boxed(shape.rect_half_extents()),
     }
 }
 
@@ -176,7 +180,7 @@ pub fn bodies(
     crowd: &[&LaneBodyNow],
 ) {
     for solid in solids {
-        closed(list, solid_outline(solid), BODY);
+        line(list, solid_outline(solid), BODY);
     }
     line(list, circle(her, tuning::PLAYER_BODY_RADIUS), BODY);
     if let Some(beside) = stroller {
@@ -204,13 +208,16 @@ fn corners(on: Rect) -> Vec<Vec2> {
     ]
 }
 
-/// The ground each shadow is cast over, traced from **what is on the list**, so that the lines cannot differ from the
-/// shadows the picture shows: `of` names the stretches of the list that the looks of the events, the crowd and the street
-/// things wrote, and every shadow in them is outlined (a rendered one by the box of its picture, the oval by the ellipse
-/// in it). Her own and the stroller's are outlined by their shapes, as the old view did, not by what her look draws.
+/// The ground each shadow is cast over. Where what is drawn is that ground, it is traced from **the list**, so that the
+/// lines cannot differ from the shadows the picture shows: `of` names the stretches that the looks of the events (a
+/// flock's left out) and of the crowd wrote, and every shadow in them is outlined (the oval by the ellipse in it, a
+/// rendered one by the box of its picture). **A prop casts a rendered picture and a flock's birds cast their own
+/// ovals**, where the old view outlined the ground shape of the one and of the other: those come as `shapes`, a polygon
+/// each, its first point not said again. Her own and the stroller's are outlined by their shapes too.
 pub fn shadows(
     list: &mut DrawList,
     of: &[Range<usize>],
+    shapes: &[Vec<Vec2>],
     pictures: &dyn Pictures,
     her: &HerNow,
     stroller_at: Vec2,
@@ -240,7 +247,7 @@ pub fn shadows(
             | Shape::Text { .. } => None,
         })
         .collect();
-    for outline in traced {
+    for outline in traced.into_iter().chain(shapes.iter().cloned()) {
         closed(list, outline, SHADOW);
     }
     closed(

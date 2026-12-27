@@ -5,12 +5,13 @@
 //! once a second and not every picture; here each picture asks, and only the layer that shows pays.
 
 use super::{closed, line};
-use crate::view::SEGMENTS;
 use base::{Color, GroundShape, Rect, Vec2, palette, tuning};
 use facts::WorldMap;
 use paint::DrawList;
 use ports::{Burst, CrowdId, LaneBodyNow, LiveEvents};
 
+/// How many points an outline is sampled at: what `base` uses where a caller has no count of its own.
+const SAMPLES: i64 = 28;
 /// The longest stretch of an outline asked about as one, in px: the widest outlines have edges of a hundred.
 const PIECE: f64 = 8.0;
 /// How often a piece is halved to find where the wall starts: the cut is then within half a px.
@@ -113,10 +114,9 @@ fn draw(list: &mut DrawList, world: &dyn WorldMap, of: Level) {
     if !list.now().view.grow(reach).has_point(of.at) {
         return;
     }
-    let samples = SEGMENTS as i64;
     let outline = match of.shape {
-        Some(shape) => shape.field_outline(of.at, of.axis, of.velocity, of.level, samples),
-        None => GroundShape::field_outline_at(of.at, of.velocity, of.level, samples),
+        Some(shape) => shape.field_outline(of.at, of.axis, of.velocity, of.level, SAMPLES),
+        None => GroundShape::field_outline_at(of.at, of.velocity, of.level, SAMPLES),
     };
     if outline.is_empty() || !list.shows(bounds(&outline)) {
         return;

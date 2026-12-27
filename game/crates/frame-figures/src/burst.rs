@@ -8,9 +8,8 @@
 use base::{Json, OrderedMap, RunTrace};
 
 const TARGET_FPS: usize = 12;
-/// In seconds.
+/// In seconds. With the rate it is the most frames a sequence has, 36: the one after those would be due at the end.
 const DURATION: f64 = 3.0;
-const MOST_FRAMES: usize = 36;
 
 struct Running {
     folder: String,
@@ -71,9 +70,6 @@ impl Bursts {
         if elapsed >= DURATION {
             return (None, self.finish(now, "duration", trace));
         }
-        if running.frames.len() >= MOST_FRAMES {
-            return (None, self.finish(now, "frame_cap", trace));
-        }
         if elapsed < running.frames.len() as f64 / TARGET_FPS as f64 {
             return (None, None);
         }
@@ -91,7 +87,7 @@ impl Bursts {
     fn finish(&mut self, now: i64, reason: &str, trace: &mut RunTrace) -> Option<Manifest> {
         let running = self.running.take()?;
         let count = running.frames.len();
-        let by_itself = (reason == "duration" || reason == "frame_cap") && count > 0;
+        let by_itself = reason == "duration" && count > 0;
         let ending = if !by_itself && count == 0 && reason == "duration" {
             "no frames captured before deadline"
         } else {

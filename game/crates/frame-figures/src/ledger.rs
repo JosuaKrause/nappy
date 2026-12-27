@@ -17,7 +17,7 @@ use base::{Bucket, DrawKind, FrameTiming, words};
 pub const CAPACITY: usize = 18_000;
 
 /// The buckets in the order the record writes them.
-const BUCKETS: [Bucket; 14] = [
+pub(crate) const BUCKETS: [Bucket; 14] = [
     Bucket::PhysicsRest,
     Bucket::ProcessRest,
     Bucket::Scenery,

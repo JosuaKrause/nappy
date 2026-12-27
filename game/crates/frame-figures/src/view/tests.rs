@@ -88,3 +88,54 @@ fn an_outline_is_cut_where_the_wall_starts_and_stays_whole_without_one() {
     let ends = [runs[0][0], runs[0][runs[0].len() - 1]];
     assert_eq!(ends, [Vec2::new(11.0, 16.0), Vec2::new(11.0, 0.0)]);
 }
+
+#[test]
+fn a_shadow_is_traced_from_the_list_or_taken_as_it_is_handed() {
+    let pictures = paint::FakePictures(vec![(
+        SHADOW_OVAL_PICTURE.to_owned(),
+        Vec2::new(1.0, 1.0),
+    )]);
+    let oval = pictures.find(SHADOW_OVAL_PICTURE).expect("the oval");
+    let on = Rect::new(10.0, 20.0, 30.0, 8.0);
+    let other = paint::PictureId(oval.0 + 1);
+    let mut list = DrawList::default();
+    let cast = |what| Drawn::new(Layer::Shadows, 0.0, what);
+    list.add(cast(Shape::picture(oval, on)));
+    list.add(cast(Shape::picture(other, on)));
+    list.add(Drawn::new(Layer::Screen, 0.0, Shape::picture(other, on)));
+    let traced = list.drawn().len();
+    // Outside the stretches handed: not traced.
+    list.add(cast(Shape::picture(other, on)));
+    let from = list.drawn().len();
+    let handed = vec![Vec2::ZERO, Vec2::new(5.0, 0.0), Vec2::new(5.0, 5.0)];
+    let mut her = HerNow::standing(Vec2::new(100.0, 0.0), Vec2::DOWN);
+    her.body = GroundShape::point(10.0);
+    her.stroller = Some(GroundShape::point(6.0));
+    let pram = Vec2::new(100.0, 30.0);
+    let one = [0..traced];
+    shadows(&mut list, &one, &[handed], &pictures, &her, pram);
+    let ours = lines(&{
+        let mut only = DrawList::default();
+        for thing in &list.drawn()[from..] {
+            only.add(thing.clone());
+        }
+        only
+    });
+    assert!(ours.iter().all(|(_, color)| *color == SHADOW));
+    let outlines: Vec<Vec<Vec2>> = ours.into_iter().map(|(points, _)| points).collect();
+    let [round, boxed, given, hers, prams] = outlines.as_slice() else {
+        panic!("five: {outlines:?}");
+    };
+    assert_eq!(round[..round.len() - 1], GroundShape::oval_outline(on));
+    assert_eq!(boxed.len(), 5);
+    assert_eq!((boxed[0], boxed[2]), (on.position, on.end()));
+    assert_eq!(given.len(), 4);
+    assert_eq!(given[3], given[0]);
+    assert_eq!(hers[0], her.body.shadow_outline(her.place, Vec2::RIGHT)[0]);
+    assert_eq!(prams[0], her.stroller.expect("one").shadow_outline(pram, Vec2::RIGHT)[0]);
+    // Carried, the stroller casts none of its own.
+    her.is_carrying = true;
+    let mut carried = DrawList::default();
+    shadows(&mut carried, &[], &[], &pictures, &her, pram);
+    assert_eq!(carried.drawn().len(), 1);
+}
