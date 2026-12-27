@@ -5,7 +5,7 @@ extends "res://game/recordings/resistance/dawns.gd"
 ## Nothing but the director steps, so whoever stands in the street stands still.
 
 const TASK_DAYS := {
-	false: {4242: {"done": [6, 7, 8, 9, 10, 11, 12, 13, 14], "lost": [6, 7, 8, 10]}},
+	false: {4242: {"done": [6, 7, 8, 9, 10, 11, 12, 13, 14], "lost": [6, 8]}},
 	true: {
 		4242: {"done": [6, 7, 8, 9, 10, 11, 12, 13, 14], "lost": [6, 7, 8, 10]},
 		90: {"done": [6, 7, 8, 9, 10, 11, 12, 13, 14], "lost": [6, 7, 8, 10]},
@@ -14,7 +14,7 @@ const TASK_DAYS := {
 }
 const STEP := 0.5
 ## What the day has farther from her than this, in px, is left out: no task is looked for so far off but the masts,
-## which are kept, and day 10's walk home, for which all is.
+## which are kept, and those of days 8 and 10, for which all is.
 const KEPT_WITHIN := 1500.0
 
 var _steps: Array[String] = []
@@ -164,7 +164,8 @@ func _stand(starts: Watch, at: Vector2, crosses := false) -> void:
 			fields.append(_named("burned", _place(burned)))
 		var map := starts.city().map()
 		var is_kept := func(place: Vector2) -> bool:
-			return step.target_kind == ResistanceSteps.TargetKind.NEIGHBOR or place.distance_to(at) <= KEPT_WITHIN
+			return step.target_kind in [ResistanceSteps.TargetKind.NEIGHBOR, ResistanceSteps.TargetKind.SCAR] \
+					or place.distance_to(at) <= KEPT_WITHIN
 		var shut := director._reach().shut().keys().filter(
 				func(tile: Vector2i) -> bool: return is_kept.call(map.tile_to_world(tile)))
 		fields.append(_named("shut", _list(shut, _cell)))
