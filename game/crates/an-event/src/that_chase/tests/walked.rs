@@ -847,3 +847,29 @@ fn squirrels_run_off_before_she_is_among_them_and_cost_her_nothing() {
         "{warned}"
     );
 }
+
+/// The player's word: police cars chasing like running people is silly (inbox #664), so a hunting vehicle stops and
+/// lets men out; and the man on foot is a guardsman from day 9 (inbox #591 in olive-hedgehog).
+#[test]
+fn no_vehicle_chases_her_and_from_day_9_the_man_on_foot_is_a_guardsman() {
+    let street = Street::new();
+    let mut vehicles = 0;
+    for row in street.rows.all().iter().filter(|row| row.drives()) {
+        vehicles += 1;
+        for level in 0..EventCatalogue::heat_levels() {
+            let sent = street.rows.heated(row, level);
+            assert!(!sent.pursues(), "{} {level}", row.id());
+        }
+    }
+    assert!(vehicles >= 3, "{vehicles}");
+    for day in 1..=tuning::RUN_LENGTH_DAYS {
+        let spec = DaySpec::for_day(day, tuning::DAY_LENGTH_SECONDS);
+        let man = street.rows.on_foot_on(&spec);
+        let who = if day < 9 {
+            "policeman_giving_chase"
+        } else {
+            "guardsman_giving_chase"
+        };
+        assert_eq!(man.id(), who, "day {day}");
+    }
+}
