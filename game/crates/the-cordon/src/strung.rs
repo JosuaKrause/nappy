@@ -84,7 +84,7 @@ pub(crate) struct Pole {
 }
 
 impl Pole {
-    fn is_falling(&self) -> bool {
+    pub(crate) fn is_falling(&self) -> bool {
         self.fallen < self.falls_for + BOUNCES_FOR
     }
 
@@ -158,7 +158,7 @@ pub(crate) enum End {
 }
 
 /// The tape while it is still loose.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub(crate) struct Ribbon {
     pub(crate) from: Option<usize>,
     pub(crate) to: End,
@@ -168,6 +168,22 @@ pub(crate) struct Ribbon {
     pub(crate) out: f64,
     pub(crate) runs: bool,
     pub(crate) lies: bool,
+}
+
+/// One that is nowhere yet, across the screen as the old one starts.
+impl Default for Ribbon {
+    fn default() -> Self {
+        Self {
+            from: None,
+            to: End::Nowhere,
+            crossed: false,
+            is_across: true,
+            sunk: 0.0,
+            out: 0.0,
+            runs: false,
+            lies: false,
+        }
+    }
 }
 
 impl Ribbon {

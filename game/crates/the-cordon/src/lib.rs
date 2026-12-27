@@ -15,6 +15,8 @@ mod kept;
 mod leaving;
 mod line;
 mod officer;
+#[cfg(test)]
+mod old_game;
 mod plan;
 mod strung;
 mod taping;
