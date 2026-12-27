@@ -19,7 +19,9 @@ use base::{
     palette, tuning,
 };
 use facts::{CityNow, CrowdLanes, GateId, Mover, SeparationPass, Tile, WorldMap};
-use ports::{CrowdSeen, InALane, InLine, LaneBody, LaneNow, StandingMotion, Streets, WalkerId};
+use ports::{
+    CrowdSeen, InALane, InLine, KeptBy, LaneBody, LaneNow, StandingMotion, Streets, WalkerId,
+};
 use std::rc::Rc;
 
 /// The ground two steps cover, by the pictures of his walk.
@@ -935,6 +937,14 @@ impl LaneKind for Walker {
             return true;
         }
         self.is_inside_a_hut()
+    }
+    fn is_kept(&self) -> KeptBy {
+        KeptBy {
+            at_a_hut: self.state != DoorState::Walking,
+            inside_a_hut: self.is_inside_a_hut(),
+            at_a_curb: self.curb.holds(),
+            for_her: false,
+        }
     }
     fn hear_of_the_cars(&mut self, streets: &Streets<'_>) {
         self.curb.hear_of_the_cars(streets);

@@ -198,6 +198,8 @@ pub struct FakeLiveEvent {
     pub now: EventNow,
     pub seen: EventSeen,
     pub its_move: facts::MoveId,
+    /// The body it stands with, for what takes and gives back its ground.
+    pub stance: Option<BodyStance>,
     pub gives: f64,
     /// It ends her day within this of its place.
     pub ends_her_day_within: f64,
@@ -216,6 +218,8 @@ pub struct FakeLiveEvent {
     pub restored: Option<EventSave>,
     /// How often it was told of her.
     pub minded_her: u32,
+    /// How long the hold or the talk goes on that it was told to begin ([`EventWord::StartTheChat`]), in seconds.
+    pub chats_for: f64,
 }
 
 impl FakeLiveEvent {
@@ -246,7 +250,7 @@ impl LiveEvent for FakeLiveEvent {
         &self.seen
     }
     fn stance(&self) -> Option<&BodyStance> {
-        None
+        self.stance.as_ref()
     }
     fn loudest_at(&self, _place: Vec2) -> f64 {
         self.gives
@@ -281,6 +285,11 @@ impl LiveEvent for FakeLiveEvent {
             .count();
         around.to_others.append(&mut self.says);
         self.now.age += delta;
+        if let Some(guard) = self.now.guard.as_mut().filter(|guard| guard.is_chatting) {
+            self.chats_for -= delta;
+            guard.is_chatting = self.chats_for > 0.0;
+            guard.has_chatted = !guard.is_chatting;
+        }
         self.seen.place_before = self.now.place;
         if let Some(proposal) = around.on.moves.proposed.the_move_mut(self.its_move) {
             proposal.propose_to(self.now.place, self.now.place + self.now.velocity * delta);
@@ -305,6 +314,13 @@ impl LiveEvent for FakeLiveEvent {
             EventWord::Retire => self.now.phase = EventPhase::Leaving,
             EventWord::TakeAway => self.now.phase = EventPhase::Gone,
             EventWord::MoveTo(at) => self.stands(*at),
+            EventWord::Silence => self.now.is.silenced = true,
+            EventWord::StartTheChat => {
+                if let Some(guard) = &mut self.now.guard {
+                    guard.is_chatting = true;
+                    self.chats_for = guard.detains_for;
+                }
+            }
             _ => {}
         }
         self.told.push(word.clone());
@@ -376,6 +392,7 @@ impl MakesEvents for FakeMakesEvents {
             seen: EventSeen::of(&now),
             now,
             its_move,
+            stance: None,
             gives: 0.0,
             ends_her_day_within: -1.0,
             pushes: Vec2::default(),
@@ -389,6 +406,7 @@ impl MakesEvents for FakeMakesEvents {
             landed: Landed::default(),
             restored: None,
             minded_her: 0,
+            chats_for: 0.0,
         };
         (self.dressed)(&mut event);
         Box::new(event)

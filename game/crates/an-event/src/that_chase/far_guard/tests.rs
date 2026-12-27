@@ -265,3 +265,20 @@ fn he_faces_away_from_her_in_the_frame_he_is_sent_off() {
     let seen = guard.seen().expect("he walks");
     assert!(seen.heading.dot(her.direction_to(seen.place)) > 0.999);
 }
+
+#[test]
+fn he_is_drawn_from_where_he_was_a_step_ago_in_the_way_he_goes() {
+    let mut street = Street::new();
+    street.put_her(down(200.0));
+    let mut guard = FarGuard::default();
+    guard.send_off(Some(-1), here(), false, Some(street.her.place));
+    let first = guard.seen().expect("he walks");
+    assert_eq!(first.place_before, first.place);
+    walks(&mut street, &mut guard, CellRect::default(), 0.5);
+    let was = guard.seen().expect("he walks").place;
+    walks(&mut street, &mut guard, CellRect::default(), 1.5 * STEP);
+    let seen = guard.seen().expect("he walks");
+    assert!(seen.place_before == was && seen.place != was);
+    // Up the screen is the seventh way of eight.
+    assert_eq!((first.way, seen.way), (6, 6));
+}

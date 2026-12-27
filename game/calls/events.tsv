@@ -684,7 +684,7 @@ screens	SeenCase	id_of	calls	2	src/ui/hint_words.gd:35	rows::seen_case::id_of
 screens	WalkThroughHutWatcher	HUT	reads	1	src/ui/hint_words.gd:34	rows::picture_names::HUT
 
 ## ports
-an-event	DoorHolds	huts	calls	1	src/events/simulation/behaviours/event_door_queue.gd:110
+an-event	DoorHolds	huts	calls	1	src/events/simulation/behaviours/event_door_queue.gd:110	ports::HutLines::huts
 the-event-manager	DoorHolds	new	makes	1	src/events/simulation/event_manager.gd:52
 day-flow	EventBus	baby_state_changed	listens	1	src/day/day_controller.gd:73	ports::Told::BabyStateChanged
 her	EventBus	baby_state_changed	tells	1	src/player/baby.gd:579	ports::Told::BabyStateChanged
@@ -807,10 +807,10 @@ the-event-manager	EventReports	tell_pursuit_warned	calls	1	src/events/simulation
 the-event-manager	EventReports	tell_run_bout_began	calls	1	src/events/simulation/encounter_watch.gd:286
 the-event-manager	EventReports	use_bus	calls	1	src/events/simulation/event_manager.gd:242
 the-event-manager	JunctionBoxes	ahead	calls	1	src/events/simulation/event_director.gd:2087
-an-event	JunctionBoxes	behind	calls	1	src/events/simulation/way_on.gd:315
-an-event	JunctionBoxes	centre	calls	2	src/events/simulation/way_on.gd:322
+an-event	JunctionBoxes	behind	calls	1	src/events/simulation/way_on.gd:315	ports::junction_boxes::behind
+an-event	JunctionBoxes	centre	calls	2	src/events/simulation/way_on.gd:322	ports::junction_boxes::center
 the-event-manager	JunctionBoxes	entry	calls	2	src/events/simulation/event_director.gd:1892
-an-event	JunctionBoxes	exit	calls	3	src/events/simulation/way_on.gd:492
+an-event	JunctionBoxes	exit	calls	3	src/events/simulation/way_on.gd:492	ports::junction_boxes::exit
 the-event-manager	JunctionBoxes	holding	calls	1	src/events/simulation/event_director.gd:2025
 the-event-manager	JunctionBoxes	past	calls	1	src/events/simulation/event_director.gd:1891
 the-event-manager	JunctionBoxes	short_of	calls	2	src/events/simulation/event_director.gd:2029
@@ -842,9 +842,9 @@ the-event-manager	WarningBoard	run	calls	1	src/events/simulation/event_manager.g
 the-event-manager	WarningBoard	send_from_out_of_sight	calls	2	src/events/simulation/event_manager.gd:1076
 the-event-manager	WarningBoard	warn_about_the_ground_she_is_on	calls	1	src/events/simulation/event_manager.gd:696
 the-event-manager	WarningBoard	warn_first	calls	6	src/events/simulation/event_manager.gd:1069
-an-event	WayIn	into_the_door	calls	1	src/events/simulation/behaviours/event_route_walk.gd:186	maybe: ports::EventSeen::into_the_door
-an-event	WayIn	is_at_the_door	calls	1	src/events/simulation/behaviours/event_route_walk.gd:184
-an-event	WayIn	way_from	calls	1	src/events/simulation/behaviours/event_route_walk.gd:214	maybe: ports::ChaseWays::way_from
+an-event	WayIn	into_the_door	calls	1	src/events/simulation/behaviours/event_route_walk.gd:186	away: the way into the station is this part's own (that_drive_or_leave), laid as the figure is sent to the door
+an-event	WayIn	is_at_the_door	calls	1	src/events/simulation/behaviours/event_route_walk.gd:184	away: the way into the station is this part's own (that_drive_or_leave), laid as the figure is sent to the door
+an-event	WayIn	way_from	calls	1	src/events/simulation/behaviours/event_route_walk.gd:214	away: the way into the station is this part's own (that_drive_or_leave), laid as the figure is sent to the door
 
 ## resistance
 hints	ContactPoint	MARK	reads	1	src/player/hints/hint_pictures.gd:161	rows::picture_names::MARK

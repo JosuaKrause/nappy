@@ -198,7 +198,14 @@ fn played(kind: &str) -> (usize, usize) {
     let text = read("facts/tests/old_game/answers/city-4242.json");
     let city = || City::of_a_file(&text, &config, &made).expect("the city is read");
     let run = run_of(4242, &config);
-    let day = Play::begin(config.clone(), Rc::clone(&made), run, city(), "");
+    let day = Play::begin(
+        crate::play::tests::plays(),
+        config.clone(),
+        Rc::clone(&made),
+        run,
+        city(),
+        "",
+    );
     // The old script's crowd walks a city in which nothing of a day stands.
     let City {
         map, mut signals, ..

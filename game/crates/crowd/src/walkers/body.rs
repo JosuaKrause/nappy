@@ -15,7 +15,7 @@ use facts::{
 };
 use ports::{
     AllThatLands, Burst, BurstLeft, CrowdBody, CrowdField, CrowdId, CrowdSeen, CrowdView, Gives,
-    HerOnTheStreet, InALane, Landed, LaneBody, LaneBodyNow, LaneKey, LaneNow, Leader,
+    HerOnTheStreet, InALane, KeptBy, Landed, LaneBody, LaneBodyNow, LaneKey, LaneNow, Leader,
     PastHerAnswer, RoadBefore, Seat, SetDown, StandsNow, Streets, TurnNow,
 };
 use std::rc::Rc;
@@ -1684,6 +1684,9 @@ impl CrowdBody for Body {
     }
     fn is_startled(&self) -> bool {
         self.core.excitement.is_startled()
+    }
+    fn is_kept(&self) -> KeptBy {
+        self.kind.is_kept()
     }
     fn sounds_its_horn_at(&mut self, her: Vec2, seconds: f64) -> bool {
         self.kind.sounds_its_horn_at(&self.core, her, seconds)

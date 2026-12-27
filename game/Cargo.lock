@@ -416,6 +416,7 @@ dependencies = [
  "paint",
  "ports",
  "rows",
+ "the-game",
 ]
 
 [[package]]
@@ -591,6 +592,7 @@ dependencies = [
 name = "the-game"
 version = "0.1.0"
 dependencies = [
+ "an-event",
  "atlas-and-ground",
  "base",
  "city-dressing",
@@ -598,6 +600,10 @@ dependencies = [
  "closures-and-regions",
  "controls",
  "crowd",
+ "dawn-draws",
+ "dawn-phases",
+ "day-flow",
+ "event-looks",
  "facts",
  "figures",
  "finding-the-way",
@@ -606,13 +612,17 @@ dependencies = [
  "paint",
  "painter",
  "park-people",
+ "picture-tables",
  "ports",
  "routes",
  "rows",
+ "seals",
  "shadows",
  "shell",
  "slide",
+ "street-judge",
  "street-things",
+ "the-event-manager",
  "water-and-edge",
 ]
 

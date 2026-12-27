@@ -61,6 +61,23 @@ all of its lines, one after the other: turn, line and number, 13 bytes each.
 
 **Widths**: `f32` and `f64`; `i32` and `u32`; `u8`; `word`, a `u32` that is a word's number.
 
+## What the resistance sent
+
+Beside each recording lies `NAME.sent`: what the old game's resistance sent among the live events, the neighbor who leaves
+for work each morning and who waits at a task. **It stands in for the resistance as long as the new game has none**
+(`steps play WALK OUT --sent NAME.sent`), so that the crowd round him and everything behind him can be compared, and goes
+with the first step of a resistance of its own. A line has four cells with tabs between: the step, 0 for the dawn; what was
+done; a word; and places, each part the four bytes of an `f32` in hex, the lowest first.
+
+| What | Word | Places |
+|---|---|---|
+| `draws` | how far, in px | round where the ground was drawn before a way was laid |
+| `spawns` | the row | where, which way it faces, then its way |
+| `goes in` | who, counted from 0 in the order they were sent: at the door its way leads to | none |
+| `retires` | who | none |
+
+What a task does to the run (its progress, the marks, what is told of it) is not in it.
+
 ## The groups
 
 A step is taken at its end (`ports::StepPart::ToldIsRead`), but `given`, which is taken in its middle. What each

@@ -1,19 +1,18 @@
 //! The people and the cars of the day with everything they ask of the others, which is why they are joined here: the
 //! crowd names no other part, and what it is lent for a call is made of the city, the lights, the ways and the picture.
 //!
-//! What a step hands them is `ports::AroundTheCrowd`. **No opening shot, no booms, no huts and no event is there yet**, so
-//! the lists of those are empty and the camera of a shot is nobody's; each is handed in here once its part is.
+//! What a step hands them is `ports::AroundTheCrowd`. **No opening shot is there yet**, so the camera of one is nobody's.
 
 use crate::Made;
 use base::screen::{DESIGN_SIZE, ROTATED_SIZE};
-use base::{Random, Rect, Vec2, tuning};
+use base::{Cell, Random, Rect, Vec2, tuning};
 use crowd::{Arcs, Curbs, DayOfTheCrowd, Huts, Keeper, Kit};
 use facts::{CityMap, CityNow, DayStreets, Gates, Moves, TrafficSignals};
 use finding_the_way::{Navigator, WayPastHer};
 use paint::{DrawList, Look};
 use ports::{
-    AllThatLands, AroundTheCrowd, Crowd, CrowdId, CrowdView, ExcitementSources, HerNow, HerOrder,
-    Told,
+    AllThatLands, AroundTheCrowd, CarsMakeWay, Crowd, CrowdId, CrowdView, ExcitementSources,
+    HerNow, HerOnTheStreet, HerOrder, HutLines, PassersBy, Told, Turns,
 };
 use rows::{DaySpec, EventCatalogue};
 use std::rc::Rc;
@@ -28,6 +27,15 @@ pub struct Counted {
     pub cars: usize,
 }
 
+/// What of the crowd the events ask and what of it both write on. Lent for one call.
+pub(crate) struct OfTheCrowd<'a> {
+    pub passers_by: &'a mut dyn PassersBy,
+    pub huts: &'a mut dyn HutLines,
+    pub moves: &'a mut Moves,
+    pub gates: &'a Gates,
+    pub turns: &'a dyn Turns,
+}
+
 /// The crowd of one city, joined with what it is lent.
 pub struct People {
     keeper: Keeper,
@@ -35,7 +43,7 @@ pub struct People {
     gates: Gates,
     moves: Moves,
     huts: Huts,
-    turns: Arcs,
+    turns: Rc<Arcs>,
 }
 
 /// What of the city a call of the crowd reads and what of it the crowd moves on.
@@ -74,9 +82,55 @@ impl People {
             gates: Gates::default(),
             moves: Moves::default(),
             huts: Huts::new(&lattice),
-            turns: Arcs::new(&lattice),
+            turns: Rc::new(Arcs::new(&lattice)),
             kit,
         }
+    }
+
+    /// So many steps of the city went by before its first day.
+    pub(crate) fn nobody_was_out_for(&mut self, steps: u32) {
+        self.keeper.nobody_was_out_for(steps);
+    }
+
+    /// Before a day's events begin: nobody means to step anywhere yet, and the booms are the day's.
+    pub(crate) fn clear_for_the_day(&mut self, gates: Gates) {
+        self.moves = Moves::default();
+        self.gates = gates;
+    }
+
+    pub(crate) fn lent_to_the_events(&mut self) -> OfTheCrowd<'_> {
+        OfTheCrowd {
+            passers_by: &mut self.keeper,
+            huts: &mut self.huts,
+            moves: &mut self.moves,
+            gates: &self.gates,
+            turns: &*self.turns,
+        }
+    }
+
+    pub(crate) fn turns(&self) -> Rc<dyn Turns> {
+        self.turns.clone()
+    }
+
+    /// What she is to a vehicle by what the crowd's cars wait for: the events' cars, which step before them, read what was
+    /// followed in the step before.
+    pub(crate) fn what_she_is_to_a_car(&self, her: &HerNow, city: CityNow<'_>) -> HerOnTheStreet {
+        self.keeper.crosswalk_wish().her_on_the_street(her, &city)
+    }
+
+    /// The cars on `tiles`, where a body was laid, are taken off where she does not see it.
+    pub(crate) fn clear_of_cars(
+        &mut self,
+        streets: Streets<'_>,
+        (view, focus): (&CrowdView, Vec2),
+        tiles: &[Cell],
+    ) {
+        if tiles.is_empty() {
+            return;
+        }
+        self.lent(streets, (view, Some(focus)), None, |keeper, around| {
+            keeper.recycle_cars_on(around, tiles);
+        });
     }
 
     /// Lends the keeper all it asks for one call.
@@ -94,7 +148,7 @@ impl People {
             moves: &mut self.moves,
             huts: &mut self.huts,
             ways: &Navigator,
-            turns: &self.turns,
+            turns: &*self.turns,
             past_her: &WayPastHer,
             view,
             focus: focus.as_ref(),
@@ -116,7 +170,6 @@ impl People {
         draws: &mut Random,
     ) {
         let (map, share) = (streets.city.map, spec.crowd_share());
-        self.moves = Moves::default();
         let route = day.tutorial().filter(|_| spec.starts_car_free());
         if share > 0.0 {
             self.keeper.use_car_free_start(route, map, true);

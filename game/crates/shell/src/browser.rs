@@ -147,6 +147,7 @@ fn begin(
         query: window.location().search().unwrap_or_default(),
         has_touch: window.navigator().max_touch_points() > 0,
         texts,
+        clock: clock_of_the_page,
     };
     let setup = make(&start);
     BUILD.with(|name| name.replace(setup.asks.build.clone()));

@@ -995,9 +995,7 @@ fn a_road_dug_up_keeps_clear_of_the_doors_above_its_street() {
         };
         ports::FakeFronts {
             fronts: vec![(front, parts)],
-            places: None,
-            home: Rect::default(),
-            falls: facts::FallPlaces::default(),
+            ..ports::FakeFronts::default()
         }
     };
     for runs_up in [false, true] {

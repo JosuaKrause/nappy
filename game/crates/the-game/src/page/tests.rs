@@ -102,6 +102,7 @@ impl Desk {
             query: query.to_owned(),
             has_touch,
             texts: vec![table],
+            clock: || 0.0,
         };
         let (page, asks) = Page::of(&start);
         let desk = Self {
@@ -222,7 +223,7 @@ fn key(key: Key, is_down: bool) -> ScreenInput {
 
 /// A car that strikes her: the page says why she stands at her door again, and says it for a while.
 #[test]
-fn the_page_says_that_a_car_hit_her() {
+fn the_page_says_how_a_day_ended_and_begins_it_again() {
     let (mut page, mut desk) = Desk::walked("day=5", WIDE, false);
     desk.show(&mut page, 1, 0.0, &[]);
     assert_eq!(desk.says, None);
@@ -235,13 +236,18 @@ fn the_page_says_that_a_car_hit_her() {
         desk.show(&mut page, 1, 0.0, &[]);
         pictures += 1;
     }
-    assert_eq!(desk.says.as_deref(), Some(STRUCK_SENTENCE));
+    let said = desk.says.as_deref().expect("it says how the day ended");
+    assert!(
+        said.contains("I was in the road") && said.ends_with(AGAIN_SENTENCE),
+        "{said}"
+    );
+    assert!(play_of(&page).end().is_none(), "the day has begun again");
     let since = desk.now;
-    while desk.says.is_some() && desk.now < since + 10_000.0 {
+    while desk.says.is_some() && desk.now < since + 15_000.0 {
         desk.show(&mut page, 0, 0.0, &[]);
     }
     let stood = desk.now - since;
-    assert!((3000.0..8000.0).contains(&stood), "{stood} ms");
+    assert!((5000.0..12_000.0).contains(&stood), "{stood} ms");
 }
 
 /// What the second gate asks of a phone: how many are out and seen, and how long a step and a picture take.
@@ -326,6 +332,7 @@ fn what_stands_in_the_address_reaches_the_page_and_the_game() {
         query: "?seed=77&parent=father&touch&controls=joystick-right&debug=1&dpr=2".to_owned(),
         has_touch: false,
         texts: vec![table()],
+        clock: || 0.0,
     });
     let there = sheets();
     let lie: Vec<String> = asks.files.iter().map(|file| file.address.clone()).collect();
@@ -346,6 +353,7 @@ fn what_stands_in_the_address_reaches_the_page_and_the_game() {
         query: "?starttimes=1".to_owned(),
         has_touch: true,
         texts: vec![table()],
+        clock: || 0.0,
     });
     assert_eq!((asks.has_touch, asks.most_px), (true, None));
     assert!(asks.shows_start_times);
@@ -453,7 +461,12 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
             .all(|name| needed.contains(&(*name).to_owned())),
         "{needed:?}"
     );
-    assert_eq!(needed.len(), later.count());
+    // And what the day's live events are drawn from, though none of them is in the picture yet.
+    assert!(
+        needed.contains(&"sidewalk_fillings".to_owned()),
+        "{needed:?}"
+    );
+    assert!(needed.len() > later.count());
 
     desk.sheets.problems.push("another did not".to_owned());
     desk.show(&mut page, 1, 0.0, &[]);

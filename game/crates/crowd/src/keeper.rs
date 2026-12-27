@@ -225,6 +225,13 @@ impl Keeper {
     }
 
     // ---- the day
+    /// So many steps went by before anybody was out. Which cars are asked of the people next goes on through them, as it does
+    /// from one day to the next: **it is never set back**, so a car sees somebody on the road a step or two later or
+    /// earlier for it.
+    pub fn nobody_was_out_for(&mut self, steps: u32) {
+        self.asks_of_the_people = (self.asks_of_the_people + steps) % Self::PEOPLE_ASKED_EVERY;
+    }
+
     /// `streets` has the day's doors, whose huts get a line each.
     pub fn start_day(
         &mut self,
@@ -341,6 +348,11 @@ impl Keeper {
         for &line in &self.cars {
             self.bodies[line].be_told_of_her(streets, None);
         }
+    }
+
+    /// Everybody, in the crowd's own order, for whoever writes a step down.
+    pub fn everybody(&self) -> impl Iterator<Item = &dyn CrowdBody> {
+        self.bodies.iter().map(|body| &**body)
     }
 
     /// Which crosswalks are hers, as the crowd follows it; the events' cars read the same answer.

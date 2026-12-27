@@ -2803,7 +2803,7 @@ the-event-manager	WorldMap	ground_rule	calls	1	src/events/simulation/event_direc
 finding-the-way	WorldMap	has_ground	calls	7	src/world/chase_way.gd:82	facts::WorldMap::has_ground
 frame-figures	WorldMap	has_ground	calls	1	src/dev/debug_layers.gd:322	facts::WorldMap::has_ground
 crowd	WorldMap	has_solid_bodies	calls	3	src/crowd/walker_strategy.gd:963	facts::WorldMap::obstructed_tiles
-an-event	WorldMap	has_street_lattice	calls	4	src/events/simulation/behaviours/event_car_driving.gd:166
+an-event	WorldMap	has_street_lattice	calls	4	src/events/simulation/behaviours/event_car_driving.gd:166	facts::WorldMap::lattice
 an-event	WorldMap	in_bounds	calls	6	src/events/simulation/way_on.gd:195	facts::WorldMap::in_bounds
 closures-and-regions	WorldMap	in_bounds	calls	1	src/routes/fire_streets.gd:59	facts::WorldMap::in_bounds
 crowd	WorldMap	in_bounds	calls	8	src/crowd/car_strategy.gd:1608	facts::WorldMap::in_bounds

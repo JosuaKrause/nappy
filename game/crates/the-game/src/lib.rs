@@ -5,21 +5,29 @@
 //! steps before whom ([`ports::CITY_STEP`]) and who draws before whom. [`Page`] hands it to the browser's page.
 
 mod city;
+mod dawn;
 mod day;
 mod edge_walls;
+mod events;
+mod ground;
+mod looks;
 mod made;
 mod page;
 mod people;
 mod play;
-#[cfg(test)]
+mod stands_in;
 mod tried;
 mod words;
 
 pub use city::City;
-pub use day::Day;
+pub use dawn::Planned;
+pub use day::{Day, DayEnd};
 pub use edge_walls::EdgeWalls;
+pub use events::{Events, StandsStill};
 pub use made::Made;
 pub use page::{FILES, Page};
 pub use people::{Counted, People};
-pub use play::{Play, run_of};
+pub use play::{Placed, Play, Plays, run_of};
+pub use stands_in::Sent;
+pub use tried::table as table_of_the_checkout;
 pub use words::run_config;
