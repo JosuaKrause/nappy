@@ -59,3 +59,16 @@ fn a_scar_spoils_no_park_she_could_settle_in() {
     assert_eq!(made.events().placements().len(), 1);
     assert!(!made.events().is_spoiled(PARK));
 }
+
+/// A mark is the row as the run's heat makes it: what hunts on a hot day hunts where it was left too.
+#[test]
+fn a_scar_stands_as_the_heat_makes_its_row() {
+    let mut day = with_a_scar("roadblock", 2);
+    day.heat = 8;
+    let cold = day.rows.by_id("roadblock").expect("the row");
+    let hot = day.row("roadblock");
+    let words = |row: &rows::EventDef| format!("{:?}", row.redraft());
+    assert_ne!(words(&cold), words(&hot));
+    let made = day.after(&PHASE);
+    assert_eq!(words(made.events().placements()[0].row()), words(&hot));
+}

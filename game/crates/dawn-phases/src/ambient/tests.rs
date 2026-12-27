@@ -60,13 +60,16 @@ fn a_park_she_used_moves_no_other_parks_group() {
             .collect::<Vec<_>>()
     };
     let all = places(&day);
-    day.used = vec![PARK];
-    let left = places(&day);
-    assert_eq!(left.len(), 2);
-    assert!(
-        left.iter().all(|at| all.contains(at)),
-        "{left:?} of {all:?}"
-    );
+    // Whichever park it is, the first in the city's order too.
+    for used in [PARK, OTHER_PARK, THIRD_PARK] {
+        day.used = vec![used];
+        let left = places(&day);
+        assert_eq!(left.len(), 2);
+        assert!(
+            left.iter().all(|at| all.contains(at)),
+            "{used:?}: {left:?} of {all:?}"
+        );
+    }
 }
 
 #[test]
