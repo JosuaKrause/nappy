@@ -1625,7 +1625,12 @@ fn what_it_notes_of_a_stop_it_is_near_cuts_how_far_it_asks_and_warns() {
 #[test]
 fn a_vehicle_drawn_at_a_size_of_its_own_keeps_the_body_its_move_has() {
     let mut town = Town::new();
-    let row = car(|d| d.vehicle = Some(rows::VehicleSpec::driving()));
+    // The unmarked van's picture is not at its real size.
+    let row = town
+        .street
+        .row(|row| row.drives() && !row.drives_at_its_real_size());
+    let ground = row.vehicle_ground().expect("it drives");
+    assert!(ground.half_extents(Vec2::RIGHT).x() > 0.0);
     let at = town.past(1, 200.0);
     let (mut car, mut core) = about_to_step(&mut town, &row, at, at + Vec2::new(0.0, 900.0));
     let body = |town: &Town, core: &ports::FakeCore| {
@@ -1633,6 +1638,7 @@ fn a_vehicle_drawn_at_a_size_of_its_own_keeps_the_body_its_move_has() {
         let moving = moving.expect("it joined");
         (moving.body_radius(), moving.body_places().to_vec())
     };
+    core.axis = Vec2::RIGHT;
     let was = body(&town, &core);
     town.street
         .around(|around| car.after_its_step(&mut core, around));

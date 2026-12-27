@@ -751,3 +751,25 @@ fn somebody_on_foot_stops_short_of_a_body_and_of_ground_the_way_finder_shuts() {
     let cut = WayOn::new(roads, Rc::new(ways), turns);
     assert!(cut.next_leg(lays.stands(), &lays.may, &ask).is_empty());
 }
+
+#[test]
+fn a_slanted_piece_of_a_turn_is_not_taken_by_the_other_lane() {
+    let start = Town::new();
+    let up = start.lattice.streets(true);
+    // It begins in a lane up the map, inside the box, with a body under the slant.
+    let from = Vec2::new(
+        CrowdLanes::lane_center(up, 2, CrowdLanes::road_lane(up, 1.0)),
+        start.lane(),
+    );
+    let slant = [from, from + Vec2::new(4.0, 150.0)];
+    let mut lays = Lays::in_a(Town::new());
+    let tile = lays
+        .town
+        .street
+        .ground
+        .world_to_tile(from + Vec2::new(2.0, 75.0));
+    let none = base::ShutLanes::new(&lays.town.lattice);
+    (lays.town.street.ground.today).obstruct_body(facts::BodyOwner::Garbage(1), &[tile], &none);
+    let row = of_the_road();
+    assert_eq!(lays.legs().driven(lays.stands(), &row, &slant), slant);
+}

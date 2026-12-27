@@ -689,6 +689,12 @@ fn stopped_on_its_way_to_the_door_it_comes_to_it_by_another() {
     )];
     town.steps(&mut event, 600);
     assert_eq!(event.now().phase, EventPhase::Gone);
+    // It went in at the door: it did not give up and walk away.
+    let place = event.now().place;
+    assert!(
+        place.x() == at.x() && place.y() < at.y(),
+        "{place:?} at {at:?}"
+    );
 }
 
 #[test]
