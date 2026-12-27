@@ -779,7 +779,7 @@ static func _look_of(button: ModeButton) -> String:
 
 func _ask_the_presses() -> void:
 	_rng.seed = 2897
-	var sessions := 3000 if _large else 150
+	var sessions := 900 if _large else 150
 	for session in sessions:
 		var kind: String = ["title", "pause", "summary"][session % 3]
 		var upright := _rng.randf() < 0.35

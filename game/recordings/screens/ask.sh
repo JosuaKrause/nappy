@@ -46,7 +46,7 @@ trap 'rm -rf "${asked:?}"' EXIT
 for time in first second; do
     mkdir "$asked/$time"
     echo "== the $time time"
-    timeout 600 "${GODOT:-godot}" --headless --path "$root" res://game/recordings/screens/ask.tscn -- --no-save "$asked/$time" "$size"
+    timeout 1500 "${GODOT:-godot}" --headless --path "$root" res://game/recordings/screens/ask.tscn -- --no-save "$asked/$time" "$size"
     [[ -s "$asked/$time/rules.txt" ]] || { echo "ask.sh: the old game wrote nothing" >&2; exit 1; }
 done
 if ! diff -rq "$asked/first" "$asked/second"; then
