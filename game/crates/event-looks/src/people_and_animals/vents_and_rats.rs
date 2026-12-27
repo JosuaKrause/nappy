@@ -49,7 +49,9 @@ impl Look<EventSeen> for SteamLook {
             let blowing = (seen.age / BLOWING_FOR) as i64 % BLOWING_PICTURES;
             format!("illustrated/escape-basement/steam_{blowing}")
         };
-        smooth(stage.list, pictures, &name, at, STEAM_BOX);
+        let lift = Vec2::new(0.0, stage.bob());
+        let on = Rect::at(STEAM_BOX.position + lift, STEAM_BOX.size);
+        smooth(stage.list, pictures, &name, at, on);
         let mut stage = stage;
         stage.caret();
     }
@@ -101,8 +103,9 @@ impl Look<EventSeen> for RatLook {
             let sniff = now - RUNNING_PICTURES;
             format!("illustrated/escape-basement/rat_wait_{way}_{sniff}")
         };
-        // Laid where the box is: the drawing's lift and the look's own take each other back.
-        stage.paint(&name, RAT_BOX);
+        // Its feet are in its pictures, so the lift every picture laid gets is taken off again.
+        let grounded = RAT_BOX.position - Vec2::new(0.0, stage.bob());
+        stage.paint(&name, Rect::at(grounded, RAT_BOX.size));
         stage.caret();
     }
 }

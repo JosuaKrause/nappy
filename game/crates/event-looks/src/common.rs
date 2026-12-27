@@ -62,9 +62,13 @@ impl<'a> Stage<'a> {
         self.seen.row.look().picture()
     }
 
-    /// How far its drawing is lifted: a vehicle on its wheels, a thing on foot or on a way in a stride's hop.
+    /// How far its drawing is lifted: a vehicle on its wheels, a thing on foot or on a way in a stride's hop, and a man
+    /// who comes after her not at all, since his feet are in his pictures.
     pub(crate) fn bob(&self) -> f64 {
         let (seen, row) = (self.seen, &self.seen.row);
+        if is_a_man_after_her(self.look()) {
+            return 0.0;
+        }
         if event_pictures::rolls_on_its_wheels(self.look()) {
             return if seen.is_walking {
                 base::wheel_bob::lift(seen.travelled, 1.0)
@@ -97,8 +101,8 @@ impl<'a> Stage<'a> {
         self.seen.axis.y().abs() > self.seen.axis.x().abs()
     }
 
-    /// A picture with the middle of its lower edge at `foot` from the event, as large as `size` or as it is. It sorts at the
-    /// event's feet, and nothing is drawn for a name the table has not.
+    /// A picture with the middle of its lower edge at `foot` from the event, as large as `size` or as it is, the whole of
+    /// it lifted by the bob. It sorts at the event's feet, and nothing is drawn for a name the table has not.
     pub(crate) fn stand(
         &mut self,
         name: &str,
@@ -124,7 +128,11 @@ impl<'a> Stage<'a> {
         let Some(picture) = self.pictures.find(name) else {
             return;
         };
-        let drawn = Drawn::standing(picture, from + foot, size, is_mirrored, self.pictures);
+        let mut drawn = Drawn::standing(picture, from + foot, size, is_mirrored, self.pictures);
+        // The box is laid first and lifted after, as the old canvas was: another order is another last digit.
+        if let Shape::Picture { on, .. } = &mut drawn.what {
+            on.position += Vec2::new(0.0, self.bob());
+        }
         self.list.add(Drawn {
             feet: from.y(),
             tint,
@@ -145,16 +153,16 @@ impl<'a> Stage<'a> {
         }
     }
 
-    /// A picture in its own size and colors, lifted by the bob.
+    /// The same in the picture's own size and colors.
     pub(crate) fn stand_lifted(&mut self, name: &str, foot: Vec2, is_mirrored: bool) {
-        let lifted = foot + Vec2::new(0.0, self.bob());
-        self.stand(name, lifted, None, is_mirrored, Color::WHITE);
+        self.stand(name, foot, None, is_mirrored, Color::WHITE);
     }
 
-    /// A picture laid into `on`, from the event's place.
+    /// A picture laid into `on`, from the event's place, lifted by the bob.
     pub(crate) fn paint(&mut self, name: &str, on: Rect) {
         if let Some(picture) = self.pictures.find(name) {
-            let on = Rect::at(self.at + on.position, on.size);
+            let lift = Vec2::new(0.0, self.bob());
+            let on = Rect::at(self.at + on.position + lift, on.size);
             self.add(Shape::picture(picture, on), Color::WHITE);
         }
     }
@@ -175,12 +183,15 @@ impl<'a> Stage<'a> {
 
     /// The oval under a figure `radius` px wide that stands at `foot` from the event; it hops with the bob.
     pub(crate) fn oval(&mut self, foot: Vec2, radius: f64) {
-        let lifted = self.at + foot + Vec2::new(0.0, self.bob());
-        self.lay_ovals(&GroundShape::point(radius).shadow_ovals(lifted));
+        self.lift_ovals(&GroundShape::point(radius).shadow_ovals(self.at + foot));
     }
 
-    fn lay_ovals(&mut self, ovals: &[Rect]) {
-        for &oval in ovals {
+    /// Lays ovals worked out on the ground, lifted by the bob: worked out first and lifted after, as the old shadow node
+    /// was handed them.
+    fn lift_ovals(&mut self, ovals: &[Rect]) {
+        let lift = Vec2::new(0.0, self.bob());
+        for oval in ovals {
+            let oval = Rect::at(oval.position + lift, oval.size);
             paint::cast(&[Shadow::Oval(oval)], self.at, self.pictures, self.list);
         }
     }
@@ -206,16 +217,20 @@ impl<'a> Stage<'a> {
         if !self.seen.row.look().casts_a_shadow() {
             return;
         }
-        let from = self.at + origin + Vec2::new(0.0, self.bob());
+        let from = self.at + origin;
+        let lift = Vec2::new(0.0, self.bob());
         let pieces = self.pieces();
         for piece in &pieces {
-            self.lay_ovals(&piece.ground_shape().shadow_ovals(from + piece.center()));
+            self.lift_ovals(&piece.ground_shape().shadow_ovals(from + piece.center()));
         }
         // The long ones are drawn with the thing itself, not on the layer of shadows.
         for piece in &pieces {
             let shape = piece.ground_shape();
             if shape.casts_a_shadow() && shape.shadow_ovals(Vec2::ZERO).is_empty() {
-                let outline = shape.shadow_outline(from + piece.center(), piece.axis());
+                let mut outline = shape.shadow_outline(from + piece.center(), piece.axis());
+                for point in &mut outline {
+                    *point += lift;
+                }
                 self.add(Shape::Outline(outline), palette::SHADOW);
             }
         }
@@ -263,13 +278,13 @@ impl<'a> Stage<'a> {
         let behind =
             wheels.is_some_and(|name| event_pictures::WHEELS_BEHIND_THE_BODY.contains(&name));
         if let Some(name) = wheels.filter(|_| behind) {
-            self.stand(name, grounded + lift, None, mirrored, Color::WHITE);
+            self.stand(name, grounded, None, mirrored, Color::WHITE);
         }
         if let Some(name) = picture_of(table, view) {
-            self.stand(name, from + lift, None, mirrored, Color::WHITE);
+            self.stand(name, from, None, mirrored, Color::WHITE);
         }
         if let Some(name) = wheels.filter(|_| !behind) {
-            self.stand(name, grounded + lift, None, mirrored, Color::WHITE);
+            self.stand(name, grounded, None, mirrored, Color::WHITE);
         }
     }
 
@@ -283,7 +298,8 @@ impl<'a> Stage<'a> {
         }
     }
 
-    /// A modeled figure whose place is `from` the event's. It is rendered, so it does not hop.
+    /// A modeled figure whose place is `from` the event's. It is rendered, so it does not hop: the lift every picture
+    /// gets is taken off first.
     pub(crate) fn modelled(
         &mut self,
         figure: ModelledFigure,
@@ -309,7 +325,8 @@ impl<'a> Stage<'a> {
         stands: Option<StandsNow>,
     ) {
         let name = figure.picture(pose, way, ground, stands);
-        let foot = from + figure.off_his_ground(pose, way, ground) + figure.foot();
+        let grounded = from + figure.off_his_ground(pose, way, ground) - Vec2::new(0.0, self.bob());
+        let foot = grounded + figure.foot();
         let mirrored = figure.is_mirrored(pose, way);
         self.stand_from(node, &name, foot, None, mirrored, Color::WHITE);
     }
@@ -413,6 +430,20 @@ impl<'a> Stage<'a> {
             self.list,
         );
     }
+}
+
+/// The looks of a man who comes after her on foot: [`crate::PursuerLook`]'s.
+pub(crate) fn is_a_man_after_her(look: Look) -> bool {
+    matches!(
+        look,
+        Look::Robber
+            | Look::RobberGivingChase
+            | Look::MaskedPursuer
+            | Look::DoorGuard
+            | Look::VanGuardGivingChase
+            | Look::GuardsmanGivingChase
+            | Look::PolicemanGivingChase
+    )
 }
 
 /// The view one of the eight ways draws and whether it is mirrored.
