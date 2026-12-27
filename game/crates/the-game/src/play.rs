@@ -23,13 +23,13 @@ const PIECES_AHEAD: usize = 1;
 /// The one owner of everything that changes.
 pub struct Play {
     config: RunConfig,
-    made: Rc<Made>,
+    pub(crate) made: Rc<Made>,
     run: RunState,
     city: City,
     people: People,
     day: Day,
     /// What the last picture found of all that excites the baby, `None` before the first of the day.
-    lands: Option<AllThatLands>,
+    pub(crate) lands: Option<AllThatLands>,
     /// How often a car has struck her.
     strikes: u32,
     /// The scenery's clock.
@@ -191,6 +191,15 @@ impl Play {
             .counted(seen_from(self.day.her.camera().place()).shown)
     }
 
+    /// She stands at `place` and looks as she did.
+    #[cfg(test)]
+    pub(crate) fn put_her(&mut self, place: Vec2) {
+        let facing = self.day.her.now().facing;
+        self.day
+            .her
+            .carry_out(&[ports::HerOrder::ResetAt(place, facing)]);
+    }
+
     /// Writes the picture `between` the last two steps on the list, 0 for the step before and 1 for the last one. Whoever has
     /// something to add, the controls, adds it before [`DrawList::sort`]. **She and the camera are both drawn there**, so that neither jumps from step to step.
     pub fn draw(&mut self, between: f64) -> &mut DrawList {
@@ -238,7 +247,9 @@ impl Play {
             made.fountain.draw(fountain, between, &made.pictures, list);
         }
         list.count_as(DrawKind::Crowd);
-        self.people.draw(between, made, list);
+        if !self.config.leaves_out_the_crowd() {
+            self.people.draw(between, made, list);
+        }
         list.count_as(DrawKind::Player);
         made.her.draw(day.her.seen(), between, &made.pictures, list);
         list
