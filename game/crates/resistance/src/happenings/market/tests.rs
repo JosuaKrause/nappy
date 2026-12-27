@@ -1,7 +1,7 @@
 use super::{Market, Way};
 use crate::testing::{Stage, across_start, lattice, route_along, town_with, up_start};
 use base::{BlockCause, BlockPurpose, Cell, Rect, Vec2};
-use facts::{BlockPlan, BodyOwner, EventPlan, PlanId, WorldMap};
+use facts::{BlockPlan, BodyOwner, EventPlan, Mover, PlanId, WorldMap};
 use ports::{DaysPlans, EventNow, EventWord, FrontOrder, SendAsk};
 
 const DAY: i64 = 11;
@@ -180,7 +180,8 @@ fn the_stalls_at_its_frontage_are_taken_out_of_the_day() {
     let lot = frontage(&stage, NEAR);
     let stall = stage.rows.by_id("market_stall").expect("a stall");
     let bin = stage.rows.by_id("busker").expect("another row");
-    let inside = lot.center();
+    // A sidewalk tile of the frontage.
+    let inside = lot.position + Vec2::new(20.0, 20.0);
     let outside = lot.end() + Vec2::new(40.0, 40.0);
     let add =
         |stage: &mut Stage, row, at| -> PlanId { stage.plans.add(EventPlan::new(row, at, &[])) };
@@ -214,7 +215,9 @@ fn the_stalls_at_its_frontage_are_taken_out_of_the_day() {
     // One in the world goes by its event, which the manager spends once it is gone.
     assert_eq!(spent_now, [false, true, false, false]);
     assert!(
-        !stage.city.today.is_shut(stage.city.world_to_tile(inside)),
+        stage
+            .city
+            .passable(stage.city.world_to_tile(inside), Mover::ground()),
         "the ground its body shut is open again"
     );
     let drawn = stage.sender.asked.iter().map(|ask| match ask {
@@ -232,4 +235,27 @@ fn the_stalls_at_its_frontage_are_taken_out_of_the_day() {
             .expect("a line")
             .ends_with("2 stall(s) taken away")
     );
+}
+
+#[test]
+fn before_the_day_is_far_in_nothing_goes_that_is_not_ahead_of_her() {
+    let mut stage = stage(&[(NEAR, shop())]);
+    let mut market = Market::of(true);
+    step(&mut stage, &mut market, 1.0, 20.0, 89.0);
+    assert!(boarded(&stage).is_empty(), "her route leads past no market");
+    step(&mut stage, &mut market, 1.0, 20.0, 90.0);
+    assert_eq!(boarded(&stage).len(), 1);
+}
+
+#[test]
+fn only_a_shop_is_a_market_whatever_else_waits_to_board_up() {
+    let homes = BlockPlan::of(BlockPurpose::Residential).then(
+        BlockPurpose::BoardedUp,
+        DAY + 2,
+        BlockCause::Scheduled,
+    );
+    let mut stage = stage(&[(NEAR, homes)]);
+    let mut market = Market::of(true);
+    step(&mut stage, &mut market, 1.0, 100.0, 100.0);
+    assert!(boarded(&stage).is_empty());
 }

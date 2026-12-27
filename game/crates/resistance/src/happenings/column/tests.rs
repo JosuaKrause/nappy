@@ -248,3 +248,59 @@ fn a_scene_sets_the_trucks_down_where_it_says() {
         .collect();
     assert_eq!(at, [600.0, 600.0 - 128.0, 600.0 - 256.0]);
 }
+
+#[test]
+fn the_trucks_behind_are_kept_on_the_map_and_each_drives_to_the_far_end() {
+    let mut stage = stage();
+    let (top, bottom) = ends(&stage);
+    let street = stage.city.map.lattice().up();
+    let x = |going| CrowdLanes::lane_center(street, MAIN, CrowdLanes::road_lane(street, going));
+    let (south, north) = (x(1.0), x(-1.0));
+    stage.lend(|around, _| bring_at(Vec2::new(south, top + 100.0), 1.0, around));
+    stage.lend(|around, _| bring_at(Vec2::new(north, 900.0), -1.0, around));
+    let spawned: Vec<_> = stage
+        .events
+        .spawned
+        .iter()
+        .map(|(_, spawn)| spawn)
+        .collect();
+    let at: Vec<f64> = spawned.iter().map(|spawn| spawn.at.y()).collect();
+    assert_eq!(at, [top + 100.0, top, top, 900.0, 1028.0, 1156.0]);
+    let to: Vec<f64> = spawned.iter().map(|spawn| spawn.route[1].y()).collect();
+    assert_eq!(to, [bottom, bottom, bottom, top, top, top]);
+}
+
+#[test]
+fn a_column_going_north_does_not_fit_with_its_front_off_the_top() {
+    let stage = stage();
+    let city = CityNow {
+        map: &stage.city.map,
+        today: &stage.city.today,
+    };
+    let street = stage.city.map.lattice().up();
+    let north = CrowdLanes::lane_center(street, MAIN, CrowdLanes::road_lane(street, -1.0));
+    assert!(fits_at(city, Vec2::new(north, 16.0), -1.0));
+    assert!(!fits_at(city, Vec2::new(north, 15.0), -1.0));
+}
+
+#[test]
+fn which_end_it_comes_from_is_the_days_own_draw() {
+    let mut both = [false, false];
+    for seed in 0..12 {
+        let mut stage = stage();
+        stage.run.start_run(seed);
+        let day = crate::COLUMN_DAY;
+        let south = stage.run.day_rng(day, "happenings").randf() < 0.5;
+        let mut happenings = crate::ResistanceHappenings::new();
+        stage.lend(|around, beside| happenings.begin_day(day, true, around, beside));
+        stage.her.velocity = Vec2::new(90.0, 0.0);
+        stage.lend(|around, beside| happenings.step(100.0, around, beside));
+        let warning = stage.warnings.get(WarningId(1)).expect("up");
+        let ComesBy::ItsLane { going, .. } = warning.way else {
+            panic!("in its lane");
+        };
+        assert_eq!(going.y() > 0.0, south, "seed {seed}");
+        both[usize::from(south)] = true;
+    }
+    assert_eq!(both, [true, true]);
+}

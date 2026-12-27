@@ -167,6 +167,73 @@ fn a_new_day_forgets_the_day_before() {
 }
 
 #[test]
+fn nothing_of_the_day_before_is_carried_into_the_next() {
+    let mut stage = stage();
+    let mut happenings = ResistanceHappenings::new();
+    begin(
+        &mut stage,
+        &mut happenings,
+        resistance_steps::NEIGHBOR_DAY,
+        true,
+    );
+    begin(&mut stage, &mut happenings, 2, false);
+    let door = stage.city.map.doorstep_world_position();
+    stage.her.place = door + Vec2::new(0.0, tuning::OUT_OF_SIGHT + 1.0);
+    walk(&mut stage, &mut happenings, 99.0, WALKING);
+    assert!(sent(&stage).is_empty(), "no raid is planned any more");
+    begin(&mut stage, &mut happenings, COLUMN_DAY, true);
+    set_her_out(&mut stage);
+    walk(&mut stage, &mut happenings, 2.0, Vec2::ZERO);
+    assert!(
+        stage.warnings.badges().is_empty(),
+        "the day has run two seconds"
+    );
+    walk(&mut stage, &mut happenings, 98.0, Vec2::ZERO);
+    assert_eq!(stage.warnings.badges().len(), 1);
+}
+
+#[test]
+fn the_market_looks_along_the_way_she_is_going() {
+    for (velocity, block) in [(WALKING, Cell::new(4, 2)), (-WALKING, Cell::new(1, 2))] {
+        let map = town_with(|draft, _| {
+            for block in [Cell::new(1, 2), Cell::new(4, 2)] {
+                let shop = BlockPlan::of(BlockPurpose::Commercial).then(
+                    BlockPurpose::BoardedUp,
+                    MARKET_DAY + 2,
+                    BlockCause::Scheduled,
+                );
+                draft.plan_block(block, shop);
+            }
+        });
+        let mut stage = Stage::on(map);
+        let lattice = lattice();
+        let row = crate::testing::across_start(&lattice, 2)
+            + i32::try_from(lattice.across().width()).expect("tiles")
+            - 1;
+        let tiles: Vec<Cell> = (0..crate::testing::up_start(&lattice, 6))
+            .rev()
+            .map(|x| Cell::new(x, row))
+            .collect();
+        stage.routes = crate::testing::route_along(&stage.city.map, &stage.city.today, &tiles);
+        let sidewalk = i32::try_from(stage.city.map.lattice().sidewalk()).expect("tiles");
+        let west = stage.city.map.lot_rect(Cell::new(1, 2)).grow(sidewalk);
+        let east = stage.city.map.lot_rect(Cell::new(4, 2)).grow(sidewalk);
+        let low = stage.city.tile_rect_to_world(west).end().x();
+        let high = stage.city.tile_rect_to_world(east).position.x();
+        let y = stage.city.tile_to_world(Cell::new(0, row)).y();
+        stage.her.place = Vec2::new((low + high) * 0.5, y);
+        let mut happenings = ResistanceHappenings::new();
+        begin(&mut stage, &mut happenings, MARKET_DAY, true);
+        walk(&mut stage, &mut happenings, 20.0, velocity);
+        assert!(
+            stage.fronts_do.contains(&FrontOrder::PresentBlock(block)),
+            "{:?}",
+            stage.fronts_do
+        );
+    }
+}
+
+#[test]
 fn a_column_whose_warning_is_withdrawn_is_owed_again_and_another_warnings_end_is_nothing_to_it() {
     let mut stage = stage();
     let mut happenings = ResistanceHappenings::new();

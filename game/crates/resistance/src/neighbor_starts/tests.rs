@@ -179,7 +179,9 @@ fn whether_one_tile_is_offered_agrees_with_the_list() {
 
 #[test]
 fn legal_ground_is_asked_once_at_dawn_of_each_tile_of_the_band() {
-    let town = Town::new();
+    let mut town = Town::new();
+    let refused = town.sidewalk(7..=11)[1];
+    town.ground.not_legal.push(town.at(refused));
     let mut fresh = NeighborStarts::new(BAND, CLEAR);
     let unprimed = fresh.offered(9, &town.among(AWAY));
     town.ground.asked_legal.borrow_mut().clear();

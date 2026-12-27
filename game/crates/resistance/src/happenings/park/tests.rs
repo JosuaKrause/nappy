@@ -133,3 +133,64 @@ fn a_day_the_park_is_not_forced_open_takes_nothing() {
         stage.lend(|around, beside| Park::default().take(day + 1, &[], around, beside.cordon));
     assert!(!taken && stage.cordon.round.is_none());
 }
+
+/// A cordon that keeps what it was sent up with.
+#[derive(Default)]
+struct SentUp {
+    shut: Vec<Cell>,
+    seen: ports::CordonSeen,
+}
+
+impl ports::Cordon for SentUp {
+    fn go_up(&mut self, _: facts::CityNow<'_>, _: Cell, day_shut: &[Cell]) {
+        self.shut = day_shut.to_vec();
+    }
+    fn step(&mut self, _: f64, _: &mut ports::AroundHer<'_>, _: &mut dyn ports::ParkFolk) {}
+    fn come_down(&mut self, _: &mut facts::Today) {}
+    fn is_closed(&self) -> bool {
+        false
+    }
+    fn shuts(&self, _: Vec2) -> bool {
+        false
+    }
+    fn is_empty_of_people(&self) -> bool {
+        true
+    }
+    fn seen(&self) -> &ports::CordonSeen {
+        &self.seen
+    }
+}
+
+#[test]
+fn the_cordon_is_told_what_the_day_keeps_shut_and_it_is_near_five_tiles_out() {
+    let mut stage = stage();
+    let day = resistance_steps::swing_day();
+    let mut park = Park::default();
+    look(&mut stage, &mut park, day);
+    stage.park.laid.clear();
+    stage.reach.laid.push(facts::EventPlan::new(
+        &stage.rows.by_id("busker").expect("a row"),
+        Vec2::new(50.0, 50.0),
+        &[],
+    ));
+    let rect = stage
+        .city
+        .tile_rect_to_world(stage.city.map.calm_area_rect(PARK));
+    stage.her.place = Vec2::new(rect.position.x() - 161.0, rect.center().y());
+    step(&mut stage, &mut park);
+    assert_eq!(swept(&stage), 0);
+    let mut cordon = SentUp::default();
+    let shut = [Cell::new(2, 3), Cell::new(4, 5)];
+    assert!(stage.lend(|around, _| park.take(day, &shut, around, &mut cordon)));
+    assert_eq!(cordon.shut, shut);
+}
+
+#[test]
+fn another_days_start_drops_the_ground_swept_for_the_swing() {
+    let mut stage = stage();
+    let mut park = Park::default();
+    look(&mut stage, &mut park, resistance_steps::swing_day());
+    assert_eq!(swept(&stage), 1);
+    look(&mut stage, &mut park, 1);
+    assert_eq!(swept(&stage), 0);
+}

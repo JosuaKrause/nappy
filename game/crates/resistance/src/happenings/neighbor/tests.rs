@@ -155,3 +155,48 @@ fn where_no_way_reaches_the_station_he_walks_as_far_as_the_ground_goes() {
         "{said:?}"
     );
 }
+
+#[test]
+fn of_two_ways_with_the_same_room_he_takes_the_eastern() {
+    let mut stage = morning(9, 9);
+    send(&mut stage, 1);
+    assert!(stage.events.spawned[0].1.at.x() > door(&stage).x());
+}
+
+#[test]
+fn shut_in_at_his_door_he_does_not_leave() {
+    let mut stage = morning(20, 3);
+    let size = stage.city.map.size_in_tiles();
+    let all: Vec<Cell> = (0..size.y)
+        .flat_map(|y| (0..size.x).map(move |x| Cell::new(x, y)))
+        .collect();
+    stage
+        .city
+        .today
+        .obstruct_tiles(BodyOwner::Garbage(1), &all, false);
+    send(&mut stage, 1);
+    assert!(stage.events.spawned.is_empty());
+}
+
+#[test]
+fn the_walk_he_is_said_to_have_counts_every_way_it_turns() {
+    let mut stage = morning(20, 3);
+    send(&mut stage, 1);
+    let route = stage.events.spawned[0].1.route.clone();
+    let travel = stage.city.map.ground_rule().travel();
+    let across = travel.length(Vec2::new(route[route.len() - 1].x() - route[0].x(), 0.0));
+    let up = travel.length(Vec2::new(0.0, route[route.len() - 1].y() - route[0].y()));
+    let line = stage.said().pop().expect("a line");
+    let words = line.split(", ").nth(1).expect("the tiles");
+    let tiles: f64 = words
+        .split(' ')
+        .next()
+        .expect("a number")
+        .parse()
+        .expect("tiles");
+    let walk = tiles * stage.city.map.mean_tile_of_walk();
+    assert!(
+        walk > across + up * 0.5,
+        "{walk} of {across} across and {up} up"
+    );
+}

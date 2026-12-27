@@ -98,3 +98,20 @@ fn a_day_with_no_raid_brings_none() {
     stage.lend(|around, _| raid.step(around));
     assert!(stage.events.spawned.is_empty() && stage.fronts_do.is_empty());
 }
+
+#[test]
+fn what_is_asked_of_every_place_is_that_nothing_is_drawn_in_her_view() {
+    let (mut stage, mut raid) = planned();
+    walk_her_off(&mut stage, tuning::OUT_OF_SIGHT + 1.0);
+    stage.only_rule = Some(crate::testing::OnlyRule(ports::StartRule::OutOfSight));
+    stage.lend(|around, _| raid.step(around));
+    assert!(stage.events.spawned.is_empty());
+    stage.only_rule = Some(crate::testing::OnlyRule(
+        ports::StartRule::DrawingOffTheView,
+    ));
+    stage.lend(|around, _| raid.step(around));
+    assert_eq!(stage.events.spawned.len(), 3);
+    let patrol = &stage.events.spawned[2].1.row;
+    let police = stage.rows.by_id("police_patrol").expect("the patrol");
+    assert_eq!(patrol.vehicle_ground(), police.vehicle_ground());
+}

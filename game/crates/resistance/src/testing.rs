@@ -208,6 +208,45 @@ pub(crate) struct Stage {
     pub sender: FakeSender,
     pub cordon: FakeCordon,
     pub park: FakePark,
+    /// The one rule of a start that is answered yes, where a test holds which rule is asked.
+    pub only_rule: Option<OnlyRule>,
+}
+
+/// A siting that allows a start under one rule alone, and is asked for nothing else.
+#[derive(Clone, Copy)]
+pub(crate) struct OnlyRule(pub ports::StartRule);
+
+impl ports::WhereToStart for OnlyRule {
+    fn allows(
+        &self,
+        _: ports::Sight<'_>,
+        rules: &[ports::StartRule],
+        _: &ports::StartAsk,
+        _: Vec2,
+    ) -> bool {
+        rules == [self.0]
+    }
+    fn is_open_where_legal(&self, _: ports::Sight<'_>, _: &ports::StartAsk, _: Cell) -> bool {
+        panic!("not asked")
+    }
+    fn comes_to_her(&self, _: ports::Sight<'_>, _: &ports::StartAsk, _: Vec2, _: Vec2) -> bool {
+        panic!("not asked")
+    }
+    fn start_out_of_sight(
+        &self,
+        _: ports::Sight<'_>,
+        _: &ports::StartAsk,
+        _: &[Vec2],
+        _: bool,
+    ) -> Option<ports::Start> {
+        panic!("not asked")
+    }
+    fn across_the_street(&self, _: ports::Sight<'_>, _: &ports::StartAsk) -> Vec2 {
+        panic!("not asked")
+    }
+    fn just_out_of_sight(&self, _: ports::Sight<'_>, _: base::Rect, _: Vec2, _: Vec2) -> Vec2 {
+        panic!("not asked")
+    }
 }
 
 impl Stage {
@@ -258,6 +297,7 @@ impl Stage {
             sender: FakeSender::default(),
             cordon: FakeCordon::default(),
             park: FakePark::default(),
+            only_rule: None,
             city,
         }
     }
@@ -282,7 +322,10 @@ impl Stage {
             run: &mut self.run,
             view: &self.view,
             ways: &self.ways,
-            starts: &self.ways,
+            starts: match &self.only_rule {
+                Some(only) => only,
+                None => &self.ways,
+            },
             ground: &self.dawn,
             builds: &self.builds,
             legs: &self.legs,

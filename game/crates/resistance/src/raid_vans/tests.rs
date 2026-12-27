@@ -87,5 +87,7 @@ fn a_sidewalk_with_room_for_one_holds_one_and_none_holds_none() {
         along(&map, &Today::new(&map))
     };
     assert_eq!(only(&[6]), [6]);
+    // Two tiles side by side are not clear of each other.
+    assert_eq!(only(&[3, 4]), [3]);
     assert_eq!(only(&[]), [0; 0]);
 }
