@@ -133,3 +133,7 @@ feature.
   each machine takes the one or the other.
 - **`paint/`** asks how the old game cuts shade, draws a caret and eases a halo; its answers stand in
   `crates/paint/tests/old_game/` and are part of that crate's tests.
+- **`picture-tables/`** asks which picture each row's look shows, whom it draws from a model, its thought, the layers of
+  the partly animated pictures, the pose of a man who comes after her, which pictures are held whole, and on a city what
+  each placement covers and which way a hut's doorway looks. `picture-tables/ask.sh --help` says how it is run; its small
+  set is `crates/picture-tables/tests/old_game/answers/`, and `picture-tables/large.sha256` holds the large one's sums.
