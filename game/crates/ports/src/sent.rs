@@ -84,7 +84,8 @@ pub trait SendsToHer: MayGoOn + OwnsWarnings {
     /// This one ended her day: the encounter with it is looked at once more, so that it is counted
     /// ([`crate::EventsPart::HardFails`]). It counts no time.
     fn caught_by(&mut self, event: EventId, around: &mut AroundHer<'_>);
-    /// A day begins with her at the door.
+    /// A day begins with her at the door. **The judge lent here holds the day's poster walls already**: the fronts a row
+    /// may stand at are read now and kept, so with walls handed over afterwards no crew is laid all day.
     fn begin_day(&mut self, spec: &DaySpec, around: &mut AroundHer<'_>);
     /// The day is over, and with it every encounter that was still open. **The answer is what influenced her and was never
     /// seen**, under the day it was: whoever runs the day hands it on at that moment.

@@ -360,6 +360,22 @@ fn kept_lines(street: &Street, place: Vec2) -> Vec<Warned> {
         .collect()
 }
 
+/// Her camera runs ahead of her as she walks: what comes is made past the edge of that picture, not past one about her.
+#[test]
+fn what_her_badge_warned_of_is_made_out_of_the_picture_she_sees() {
+    let mut street = open_ground();
+    let mut director = begun(&mut street, 5);
+    street.view.picture.position += Vec2::new(150.0, 0.0);
+    let edge = street.view.picture.end().x();
+    let warnings = kept_lines(&street, street.her.place + Vec2::RIGHT * 400.0);
+    for warning in &warnings[..2] {
+        let came = director.comes(warning, WarningId(1), &mut street.around());
+        assert!(matches!(came, Comes::Came(_)), "{came:?}");
+        let place = street.events.spawned.last().expect("it came").1.at;
+        assert!(place.x() > edge, "{:?}: {place:?}", warning.way);
+    }
+}
+
 #[test]
 fn what_has_no_place_yet_as_its_badge_ends_is_waited_for() {
     let mut street = Street::new();
