@@ -22,10 +22,11 @@ mod notice_run;
 mod seen_warning;
 mod set_off_run;
 #[cfg(test)]
-mod testing;
+pub(crate) mod testing;
 mod trail;
 mod turn;
 mod unreachable;
 
 pub use compose::{MakesTheOthers, compose};
 pub use event::{Event, Kit};
+pub(crate) use turn::moved_by;

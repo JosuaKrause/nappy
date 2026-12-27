@@ -863,6 +863,9 @@ pub fn gate_runs_north_south(along_axis: Vec2) -> bool {
     along_axis.y().abs() > along_axis.x().abs()
 }
 
+/// The size a figure rendered from a model is taken to be where he stands, a roadblock's man at his post among them.
+pub const MODELLED_FIGURE_STANDS_AS: Vec2 = Vec2::new(34.0, 44.0);
+
 /// The size a warning robber's picture is taken to be: his arms up, on the canvas he stands on.
 pub(crate) const ROBBER_WARNS_AS: Vec2 = Vec2::new(26.0, 44.0);
 
@@ -889,7 +892,7 @@ const STANDS_AS: &[(&[Look], Vec2)] = &[
             Look::RobberGivingChase,
             Look::StreetChase,
         ],
-        Vec2::new(34.0, 44.0),
+        MODELLED_FIGURE_STANDS_AS,
     ),
     (
         &[
