@@ -56,13 +56,15 @@ impl BuildsPlans for Rules {
 impl RoomOnTheStreet for Rules {
     fn room(
         &mut self,
-        _: CityNow<'_>,
-        _: &EventPlan,
-        _: BlockerRole,
-        _: Cell,
-        _: &[&EventPlan],
+        city: CityNow<'_>,
+        candidate: &EventPlan,
+        role: BlockerRole,
+        tile: Cell,
+        among: &[&EventPlan],
     ) -> RoomLeft {
-        unreachable!("the judge asks a rule at a time")
+        self.asked = self.rules;
+        let left = self.go_on_with_room(city, candidate, role, tile, among);
+        left.expect("every rule was asked")
     }
     fn go_on_with_room(
         &mut self,
@@ -427,6 +429,10 @@ fn a_question_asked_a_piece_at_a_time_takes_a_rule_a_step_and_ends_as_the_whole_
             .is_none()
     );
     assert_eq!(rules.built.take().len(), 1, "and so does a new round");
+    // Asked whole in the middle, it goes on from the tile it had come to, whose rules are asked again.
+    let taken = judge.offer(city, &cafe, &place, &[&beside]);
+    assert_eq!(rules.built.take().len(), 1, "the second tile alone");
+    assert_ne!(tile_of(taken).expect("it is taken"), first);
     // So does the same row standing somewhere else, and the same plan laid anew where it stood.
     let elsewhere = EventPlan::new(&cafe, Vec2::new(2500.0, 2000.0), &[]);
     let mut again = beside.clone();

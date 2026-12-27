@@ -58,6 +58,8 @@ pub(crate) struct ListeningJudge {
     pub asked: Rc<RefCell<Vec<Asked>>>,
     /// The steps taken of all questions.
     pub steps: Rc<RefCell<u32>>,
+    /// How many questions were asked to their end at once.
+    pub wholes: Rc<RefCell<u32>>,
     /// A row stands at none of the places but these, where it has any.
     pub only_at: Vec<(&'static str, base::CellRect)>,
     /// A row stands nowhere among plans that hold the other.
@@ -68,6 +70,22 @@ pub(crate) struct ListeningJudge {
     pub steps_an_offer: u32,
     /// The question under way, and how many steps of it were taken.
     pub under_way: Option<(Asked, u32)>,
+}
+
+fn asked_of(row: &EventDef, location: &Location, among: &[&EventPlan]) -> Asked {
+    let name = |plan: &&EventPlan| {
+        let id = plan.row_id();
+        if plan.is_placed() {
+            id
+        } else {
+            format!("({id})")
+        }
+    };
+    Asked {
+        row: row.id(),
+        place: location.tiles(),
+        among: among.iter().map(name).collect(),
+    }
 }
 
 impl ListeningJudge {
@@ -92,12 +110,17 @@ impl PlaceJudge for ListeningJudge {
     }
     fn offer(
         &mut self,
-        _city: CityNow<'_>,
-        _row: &Rc<EventDef>,
-        _location: &Location,
-        _among: &[&EventPlan],
+        city: CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &Location,
+        among: &[&EventPlan],
     ) -> Option<EventPlan> {
-        unreachable!("a unit's draw asks a piece at a time")
+        *self.wholes.borrow_mut() += 1;
+        loop {
+            if let Some(answer) = self.go_on_with_offer(city, row, location, among) {
+                return answer;
+            }
+        }
     }
     fn go_on_with_offer(
         &mut self,
@@ -107,19 +130,7 @@ impl PlaceJudge for ListeningJudge {
         among: &[&EventPlan],
     ) -> Option<Option<EventPlan>> {
         *self.steps.borrow_mut() += 1;
-        let name = |plan: &&EventPlan| {
-            let id = plan.row_id();
-            if plan.is_placed() {
-                id
-            } else {
-                format!("({id})")
-            }
-        };
-        let question = Asked {
-            row: row.id(),
-            place: location.tiles(),
-            among: among.iter().map(name).collect(),
-        };
+        let question = asked_of(row, location, among);
         let taken = match self.under_way.take() {
             Some((asked, taken)) if asked == question => taken + 1,
             _ => {

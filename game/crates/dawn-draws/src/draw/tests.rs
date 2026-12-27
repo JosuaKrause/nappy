@@ -412,6 +412,8 @@ fn a_draw_under_way_is_gone_on_with_by_a_later_step_and_by_its_own_turn() {
         }
         assert_eq!(case.bags.made.borrow().len(), 1);
         assert_eq!(*case.judge.steps.borrow(), 3);
+        // What is needed now is not asked in steps.
+        assert_eq!(*case.judge.wholes.borrow(), u32::from(by_its_turn));
     }
 }
 
