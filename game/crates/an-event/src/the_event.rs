@@ -29,3 +29,5 @@ mod unreachable;
 
 pub use compose::{MakesTheOthers, compose};
 pub use event::{Event, Kit};
+/// What one was moved by, for whatever drives or leaves.
+pub(crate) use turn::moved_by;
