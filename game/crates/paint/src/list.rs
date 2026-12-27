@@ -148,7 +148,9 @@ pub enum Shape {
     },
     /// A line of text already broken, its left end on its base line. The painter lays its letters, and under them their
     /// outline, so many px wide on every side and in this color, where there is one: what makes a line readable over
-    /// the street.
+    /// the street. **The outline is laid at its color's alpha times the line's tint's**, so the tint alone fades a
+    /// whole line, and an outline's color says nothing of the fade; its alpha may pass 1 where the letters are
+    /// thinner than their outline is to be.
     Text {
         words: String,
         at: Vec2,

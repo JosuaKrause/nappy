@@ -230,6 +230,8 @@ struct Item {
     what: String,
     at: [f64; 4],
     color: [u8; 4],
+    /// Of a line of text, how solid its outline is seen.
+    edge: u8,
     /// Of a line of text, how wide its letters are on the side that laid it; 0 for anything else.
     wide: f64,
 }
@@ -256,6 +258,7 @@ impl Item {
                 .iter()
                 .zip(other.color)
                 .all(|(a, b)| a.abs_diff(b) <= 1)
+            && self.edge.abs_diff(other.edge) <= 1
     }
 }
 
@@ -287,7 +290,8 @@ fn old_items(state: &State) -> Vec<Item> {
             };
             Item {
                 kind,
-                what: format!("{} [{outline}/{edge}]", words_of(&plain(&parts[7]))),
+                what: format!("{} [{outline}]", words_of(&plain(&parts[7]))),
+                edge,
                 at: [short(&parts[1]), short(&parts[2]), short_of(&parts[3]), 0.0],
                 color: bytes(&parts[4]),
                 wide: short(&parts[8]),
@@ -303,6 +307,7 @@ fn old_items(state: &State) -> Vec<Item> {
                     short(&parts[4]),
                 ],
                 color: bytes(&parts[5]),
+                edge: 0,
                 wide: 0.0,
             }
         });
@@ -374,22 +379,29 @@ fn new_items(list: &DrawList, sheet: &Sheet) -> Vec<Item> {
                 size,
                 outline,
             } => {
-                let (width, edge) = outline.map_or((0.0, 0), |(width, color)| {
-                    (width * crate::text::OUTLINE_SIZE, bytes_of(color)[3])
-                });
+                let width = outline.map_or(0.0, |(width, _)| width * crate::text::OUTLINE_SIZE);
                 (
                     "text",
-                    format!("{} [{width}/{edge}]", words_of(words)),
+                    format!("{} [{width}]", words_of(words)),
                     [at.x(), at.y(), *size, 0.0],
                 )
             }
             other => panic!("a screen draws no {other:?}"),
+        };
+        // As the painter lays it: the outline's alpha times the tint's.
+        let edge = match &drawn.what {
+            Shape::Text {
+                outline: Some((_, dark)),
+                ..
+            } => bytes_of(dark.faded_to(f64::from(dark.a) * f64::from(drawn.tint.a)))[3],
+            _ => 0,
         };
         items.push(Item {
             kind,
             what,
             at,
             color,
+            edge,
             wide: match &drawn.what {
                 Shape::Text { words, size, .. } => paper(sheet).width(words.trim(), *size),
                 _ => 0.0,
