@@ -20,6 +20,19 @@ fn a_street_is_shut_only_when_neither_sidewalk_can_be_walked_through() {
 }
 
 #[test]
+fn a_street_up_the_screen_is_shut_by_the_same_two_sidewalks() {
+    let mut ground = Ground::new();
+    let street = ground.lattice.street_rect(crate::testing::JUNCTION, false);
+    let bands = ground.lattice.sidewalk_bands(street, false);
+    let row =
+        |side: usize, along: i32| [0, 1].map(|lane| bands[side].position + Cell::new(lane, along));
+    ground.close(&row(0, 5));
+    assert!(!is_shut(ground.now(), street.position));
+    ground.close(&row(1, 2));
+    assert!(is_shut(ground.now(), street.position));
+}
+
+#[test]
 fn a_gap_of_one_lane_keeps_a_sidewalk_open() {
     let mut ground = Ground::new();
     let one_lane = [ground.tile(0, 5, 0), ground.tile(1, 5, 0)];
@@ -111,4 +124,27 @@ fn a_body_is_a_barrier_only_on_a_shut_street_and_only_a_soft_seals_or_a_held_one
         !shuts_its_street(ground.now(), ground.tile(0, 2, 0)),
         "a cafe on a shut street is no barrier"
     );
+}
+
+#[test]
+fn the_body_of_an_accident_with_free_sidewalks_is_a_barrier() {
+    let mut ground = Ground::new();
+    let (upper, lower) = (ground.tile(0, 4, 0), ground.tile(1, 4, 0));
+    let street = ground.map.street_network().segment_containing(upper);
+    let key = street.expect("on a street").key();
+    let road: Vec<Cell> = (upper.y.min(lower.y)..=upper.y.max(lower.y))
+        .map(|y| Cell::new(upper.x, y))
+        .filter(|tile| ground.now().tile_at(*tile) == base::TileType::Road)
+        .collect();
+    assert!(!road.is_empty());
+    ground.today.hold_segment(key, HeldFor::Seal);
+    ground
+        .today
+        .obstruct_tiles(facts::BodyOwner::Garbage(0), &road, false);
+    assert!(
+        !shuts_its_street(ground.now(), road[0]),
+        "both sidewalks are free"
+    );
+    ground.today.hold_segment(key, HeldFor::Noise);
+    assert!(shuts_its_street(ground.now(), road[0]));
 }

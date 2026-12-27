@@ -7,6 +7,9 @@
 //! what [`HintWatch::bubble`] answers, and what the cloud says goes on the list of what happened
 //! ([`ports::Told`]).
 //!
+//! **The hints are not stepped behind the title, nor before the day begins at her door**: until then she does not
+//! walk, and no second on her doorstep counts.
+//!
 //! **Today's chalk mark is the resistance's to hand in** ([`Around::mark`]): the root asks the resistance's tasks
 //! where the mark on offer is and lends it each step. It is `None` while none is on offer, and until a part
 //! answers it the chalk mark's thought never comes.

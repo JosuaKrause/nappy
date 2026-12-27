@@ -129,12 +129,32 @@ fn where_she_stands_is_her_side_crossing_it_or_across_it() {
         "along the road is no crossing"
     );
     assert_eq!(place(ground.walk(1, 6), Vec2::UP), HerPlace::AcrossIt);
+    let next_box = ground.lattice.box_rect(Cell::new(5, 4));
+    let stripes = Vec2::new(ground.at(next_box.position).x(), road.y());
+    assert_eq!(
+        place(stripes, Vec2::DOWN),
+        HerPlace::CrossingIt,
+        "on the stripes across her street"
+    );
     assert!(
         street.is_headed_across(Vec2::new(0.6, 0.8))
             && !street.is_headed_across(Vec2::new(0.8, 0.6))
     );
     assert!(street.is_headed_from_the_far_side(Vec2::UP));
     assert!(!street.is_headed_from_the_far_side(Vec2::DOWN));
+    assert_eq!(
+        place(road, Vec2::UP),
+        HerPlace::OnHerSide,
+        "headed back to her own sidewalk is no crossing"
+    );
+    assert_eq!(
+        place(ground.walk(0, 6), Vec2::new(0.6, 0.8)),
+        HerPlace::OnHerSide,
+        "a slant on her own sidewalk is no crossing"
+    );
+    // Turned onto a diagonal, her heading ends a float's noise short of it.
+    assert!(street.is_headed_across(Vec2::new(0.7073, 0.7069)));
+    assert!(street.is_headed_from_the_far_side(Vec2::new(0.7073, -0.7069)));
 }
 
 #[test]

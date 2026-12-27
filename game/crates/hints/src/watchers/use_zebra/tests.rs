@@ -125,3 +125,16 @@ fn on_a_street_down_the_screen_the_way_across_is_to_the_side() {
     asks(&mut ground, &mut watcher, at, Vec2::RIGHT);
     assert_eq!(watcher.across_the_street(), Cell::RIGHT);
 }
+
+#[test]
+fn stripes_five_tiles_ahead_are_too_far_to_be_headed_for() {
+    let mut ground = Ground::new();
+    for (tiles, speaks) in [(3, false), (4, true)] {
+        let at = road(&ground, tiles);
+        assert_eq!(
+            asks(&mut ground, &mut UseZebra::default(), at, Vec2::LEFT),
+            speaks,
+            "{tiles}"
+        );
+    }
+}

@@ -45,6 +45,13 @@ fn a_way_begun_in_a_junction_comes_to_its_first_sidewalk_past_the_box() {
     let way = HerWay::straight_on(ground.now(), at, Vec2::RIGHT);
     let first = way.first_sidewalk(ground.now()).expect("past the box");
     assert!(ground.band(0).has_cell(ground.now().world_to_tile(first)));
+    let off_the_middle = Vec2::new(at.x(), ground.at(ground.tile(0, 0, 1)).y());
+    let way = HerWay::straight_on(ground.now(), off_the_middle, Vec2::RIGHT);
+    assert_eq!(
+        way.start().y(),
+        ground.walk(0, 0).y(),
+        "in the box it lies on the sidewalk past it"
+    );
 }
 
 #[test]
@@ -89,4 +96,8 @@ fn it_says_where_a_point_is_along_it_and_which_axis_its_street_runs() {
     assert_eq!(way.street_runs(), base::Cell::new(1, 0));
     let down = HerWay::straight_on(ground.now(), start, Vec2::DOWN);
     assert_eq!(down.street_runs(), base::Cell::new(0, 1));
+    let back = HerWay::straight_on(ground.now(), start, Vec2::LEFT);
+    assert_eq!(back.street_runs(), base::Cell::new(1, 0));
+    let up = HerWay::straight_on(ground.now(), start, Vec2::UP);
+    assert_eq!(up.street_runs(), base::Cell::new(0, 1));
 }

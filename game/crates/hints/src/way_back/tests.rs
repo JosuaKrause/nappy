@@ -61,6 +61,68 @@ fn a_second_barrier_between_her_and_the_box_leaves_no_way() {
         walked(&ground, &[her]).from(ground.now(), barrier),
         Cell::ZERO
     );
+    let mut ground = Ground::new();
+    let level_with_her = [ground.tile(1, 7, 1)];
+    ground.close(&level_with_her);
+    assert_eq!(
+        walked(&ground, &[her]).from(ground.now(), barrier),
+        Cell::ZERO,
+        "a fence on her own row, in another lane"
+    );
+}
+
+#[test]
+fn a_body_that_shuts_nothing_leaves_the_way_back_though_the_street_is_shut() {
+    let mut ground = Ground::new();
+    let behind_the_barrier =
+        [(0, 0), (0, 1), (1, 0), (1, 1)].map(|(side, lane)| ground.tile(side, 1, lane));
+    ground.close(&behind_the_barrier);
+    let cafe = [ground.tile(0, 9, 1)];
+    ground
+        .today
+        .obstruct_tiles(facts::BodyOwner::Garbage(0), &cafe, false);
+    let her = ground.tile(0, 7, 0);
+    assert_eq!(
+        walked(&ground, &[her]).from(ground.now(), ground.tile(0, 4, 0)),
+        Cell::RIGHT
+    );
+}
+
+#[test]
+fn on_a_street_up_the_screen_the_way_back_leads_away_from_the_barrier_too() {
+    let ground = Ground::new();
+    let street = ground.lattice.street_rect(JUNCTION, false).position;
+    let barrier = street + Cell::new(0, 4);
+    for (along, step) in [(7, Cell::DOWN), (1, Cell::UP), (4, Cell::ZERO)] {
+        let way = walked(&ground, &[street + Cell::new(1, along)]);
+        assert_eq!(way.from(ground.now(), barrier), step, "{along}");
+    }
+}
+
+#[test]
+fn from_the_box_back_is_the_arm_she_came_by_whichever_side_it_lies_on() {
+    let ground = Ground::new();
+    let barrier = ground.tile(0, 0, 0);
+    let in_box = ground.lattice.box_rect(JUNCTION).position + Cell::new(1, 3);
+    let street = |junction: Cell, runs_up: bool| {
+        ground.lattice.street_rect(junction, !runs_up).position + Cell::new(1, 1)
+    };
+    let left = street(JUNCTION + Cell::LEFT, false);
+    for (came_by, step) in [
+        (left, Cell::LEFT),
+        (street(JUNCTION + Cell::UP, true), Cell::UP),
+        // A street of another box, which she left by an alley.
+        (street(JUNCTION + Cell::DOWN, false), Cell::ZERO),
+    ] {
+        let way = walked(&ground, &[came_by, in_box]);
+        assert_eq!(way.from(ground.now(), barrier), step, "{came_by:?}");
+    }
+    let up_the_arm = ground.tile(0, 2, 0);
+    assert_eq!(
+        walked(&ground, &[left, in_box]).from(ground.now(), up_the_arm),
+        Cell::ZERO,
+        "a barrier up an arm does not stand against the box"
+    );
 }
 
 #[test]

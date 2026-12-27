@@ -63,6 +63,12 @@ fn both_sidewalks_must_be_barred_and_seen() {
     ground.look_from(at + Vec2::new(4000.0, 0.0));
     let answer = ground.ask(|ask| watcher.asks(ask, &frame(1, at, Vec2::LEFT)));
     assert!(!answer, "out of the picture");
+    let ahead = bend_of(&ground.around()).expect("a bend").ahead.clone();
+    for seen in ahead {
+        ground.view.picture = ground.now().tile_rect_to_world(seen);
+        let answer = ground.ask(|ask| watcher.asks(ask, &frame(1, at, Vec2::LEFT)));
+        assert!(!answer, "one barrier out of the picture");
+    }
 }
 
 #[test]
