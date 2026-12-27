@@ -11,9 +11,12 @@ over:
   outside       what lies outside the picture: the old game's list reaches a tile further than the new one's
   own time      who sits, stands and plays in a park: the old game's figures live only while their ground is loaded, the
                 new one's all day
-  shade         the shade on a roof, which the new painter lays in pieces
-  text's corner a number of a meter, `home` and a distance: the old list says where the box of a right-aligned or
-                centered word begins, the new one where the word does, half a px beside it for a line of an odd width
+  shade         the shade on a roof, which the new painter lays in pieces: the outlines among what stands that are of
+                the shade's own black. An outline of any other color is compared, a rifle's flash among them
+  text's corner how far across the screen the words of a meter's number, of `home` and of a distance begin, which
+                alone is left out: the old list says where the box of a right-aligned or centered word begins, the new
+                one where the word does, half a px beside it for a line of an odd width. What they say, their height
+                and their color are compared
   turn          a whole turn more: a sign turned by three quarters one way is the one turned by a quarter the other way
   redraw        a place less than 0.3 px off: the old game draws a figure anew only where its picture changes
 
@@ -38,9 +41,11 @@ OF_THE_PARK = (
     "illustrated/long-shadows/bench_",
 )
 SHADOWS, STANDING, SCREEN = 6, 7, 12
+# The tint of the houses' shade as `drawn` says it: black at 0.22 of full strength.
+SHADE = 0x38000000
 REDRAWN = 0.3
 HALF_A_PX = 0.5
-TURNED = 10
+ACROSS, TURNED, TINT = 6, 10, 13
 VIEW = (640.0, 360.0)
 
 type Thing = tuple[str | float | int, ...]
@@ -94,9 +99,14 @@ def is_left_out(thing: Thing) -> bool:
     name, layer = str(thing[0]), thing[5]
     if name.startswith(OF_THE_PARK):
         return True
-    if layer == SCREEN:
-        return re.fullmatch(r" *\d+( m)?|home", name) is not None
-    return name == "outline" and layer == STANDING
+    return name == "outline" and layer == STANDING and thing[TINT] == SHADE
+
+
+def without_its_corner(thing: Thing) -> Thing:
+    """A number's words with no say on where across the screen they begin: all else of them is compared."""
+    if thing[5] != SCREEN or re.fullmatch(r" *\d+( m)?|home", str(thing[0])) is None:
+        return thing
+    return (*thing[:ACROSS], 0.0, *thing[ACROSS + 1 :])
 
 
 def seen(step: Step) -> list[Thing]:
@@ -110,7 +120,8 @@ def seen(step: Step) -> list[Thing]:
         if (thing[5] != SCREEN and is_outside) or is_left_out(thing):
             continue
         same_turn = float(thing[TURNED]) % math.tau
-        said = (*thing[:TURNED], 0.0 if math.isclose(same_turn, math.tau) else same_turn, *thing[TURNED + 1 :])
+        turned = 0.0 if math.isclose(same_turn, math.tau) else same_turn
+        said = without_its_corner((*thing[:TURNED], turned, *thing[TURNED + 1 :]))
         # A zero is a zero, whatever its sign.
         shown.append(tuple(round(value, 2) + 0.0 if isinstance(value, float) else value for value in said))
     return shown
