@@ -20,6 +20,8 @@ mod walk_ground;
 mod window;
 
 #[cfg(test)]
+mod drawn;
+#[cfg(test)]
 mod tests;
 
 pub use maker::StreetRules;

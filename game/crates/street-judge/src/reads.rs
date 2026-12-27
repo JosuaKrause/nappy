@@ -186,3 +186,6 @@ impl Reads {
         read
     }
 }
+
+#[cfg(test)]
+mod tests;

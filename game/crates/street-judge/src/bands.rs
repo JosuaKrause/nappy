@@ -109,3 +109,6 @@ fn is_walked(free: &Window, rect: CellRect, horizontal: bool, (first, last): (i3
         .iter()
         .any(|tile| along(*tile, horizontal) == last)
 }
+
+#[cfg(test)]
+mod tests;

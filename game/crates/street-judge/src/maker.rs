@@ -111,3 +111,6 @@ impl MakesTheRules for StreetRules {
         Box::new(RouteGround::new(corridor, Some(home_street)))
     }
 }
+
+#[cfg(test)]
+mod tests;

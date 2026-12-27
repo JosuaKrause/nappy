@@ -61,3 +61,6 @@ impl Rule for SharedGround {
         })
     }
 }
+
+#[cfg(test)]
+mod tests;

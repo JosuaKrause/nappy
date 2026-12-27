@@ -171,3 +171,6 @@ impl StreetRule for ParkGround {
         HIDDEN.map(offered).to_vec()
     }
 }
+
+#[cfg(test)]
+mod tests;

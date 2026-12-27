@@ -65,3 +65,6 @@ impl Rule for NobodyHidden {
                 .any(|person| near.iter().any(|vehicle| person.is_hidden_by(vehicle)))
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -160,3 +160,6 @@ impl Rule for OneSidewalkOpen {
             .any(closes_the_last)
     }
 }
+
+#[cfg(test)]
+mod tests;

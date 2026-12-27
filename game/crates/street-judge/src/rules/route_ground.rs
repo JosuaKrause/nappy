@@ -93,3 +93,6 @@ impl StreetRule for RouteGround {
         self.lets(city, candidate)
     }
 }
+
+#[cfg(test)]
+mod tests;

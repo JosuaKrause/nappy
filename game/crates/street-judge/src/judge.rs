@@ -281,3 +281,6 @@ impl RoomOnTheStreet for Judge {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -627,3 +627,6 @@ fn mouths_of(
     }
     mouths
 }
+
+#[cfg(test)]
+mod tests;

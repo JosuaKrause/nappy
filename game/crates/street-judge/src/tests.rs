@@ -1,160 +1,13 @@
-//! The judge, the ground and the builder as another part asks them, on a drawn city of nothing but streets with one route
-//! east along a street, and the catalogue's own rows. The rules are asked together because their order, and which of them a
-//! refusal is told of, is what the judge adds to them.
+//! The judge, the ground and the builder as another part asks them, on the drawn city of [`crate::drawn`]. The rules are
+//! asked together because their order, and which of them a refusal is told of, is what the judge adds to them.
 
-use crate::{PlanBuilder, StreetRules};
-use base::{
-    BlockerRole, Cell, CellRect, CitySizes, OrderedMap, Random, Rect, StreetId, StreetLattice,
-    TileType, Vec2,
-};
-use facts::{
-    CityDraft, CityMap, CityNow, Corridor, DrawnBox, EventPlan, FoundCorridor, ReachabilityGrid,
-    Today, WorldMap,
-};
-use ports::{
-    BuildAsk, BuildsPlans, FakeDrawnBoxes, MakesTheRules, RoomLeft, RoomOnTheStreet, RulesAsk,
-};
-use rows::{EventCatalogue, EventDef};
+use crate::PlanBuilder;
+use crate::drawn::{FAR_OFF, Street, a_street, a_street_with, an_escape, far_off, key};
+use base::{BlockerRole, Cell, CellRect, Random, Rect, StreetId, TileType, Vec2};
+use facts::{CityDraft, DrawnBox, EventPlan, WorldMap};
+use ports::{BuildAsk, BuildsPlans, FakeDrawnBoxes, MakesTheRules, RoomOnTheStreet, RulesAsk};
+use rows::EventDef;
 use std::rc::Rc;
-
-struct Street {
-    map: CityMap,
-    today: Today,
-    corridor: Corridor,
-    rows: EventCatalogue,
-    pictures: FakeDrawnBoxes,
-}
-
-fn key(x: i32, y: i32) -> StreetId {
-    StreetId {
-        junction: Cell::new(x, y),
-        runs_up: false,
-    }
-}
-
-/// The streets with a route along the upper sidewalk of the street from junction (3, 3) to (4, 3), and its boxes.
-fn a_street() -> Street {
-    a_street_with(|_| {})
-}
-
-/// The same, with what `lay` puts into the city before it is finished.
-fn a_street_with(lay: impl FnOnce(&mut CityDraft)) -> Street {
-    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
-    let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
-    for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
-        let into = lattice.offsets_at(tile);
-        let is_road =
-            |section: &base::StreetSection, at: i32| at >= 0 && section.is_road(i64::from(at));
-        if is_road(lattice.up(), into.x) || is_road(lattice.across(), into.y) {
-            draft.set_tile(tile, TileType::Road);
-        } else if into.x >= 0 || into.y >= 0 {
-            draft.set_tile(tile, TileType::Sidewalk);
-        }
-    }
-    lay(&mut draft);
-    let map = draft.finish();
-    let today = Today::new(&map);
-    let city = CityNow {
-        map: &map,
-        today: &today,
-    };
-    let grid = Rc::new(ReachabilityGrid::build(city, None));
-    let mut node_depth = vec![Corridor::DEEP as u8; grid.node_count() as usize];
-    let street = map.street_network().by_key(key(3, 3)).expect("a street");
-    let band = map.lattice().sidewalk_bands(street.tile_rect(), true)[0];
-    let boxes = [Cell::new(3, 3), Cell::new(4, 3)].map(|at| map.lattice().box_rect(at));
-    let walked = band.merge(boxes[0].intersection(CellRect::new(
-        0,
-        band.position.y,
-        i32::MAX / 2,
-        band.size.y,
-    )));
-    for tile in walked.cells().chain(boxes[1].cells()) {
-        node_depth[grid.node_at(tile) as usize] = 0;
-    }
-    let mut segment_depth: OrderedMap<StreetId, i64> = map
-        .street_network()
-        .segments()
-        .iter()
-        .map(|segment| (segment.key(), 1))
-        .collect();
-    segment_depth.insert(key(3, 3), 0);
-    let found = FoundCorridor {
-        node_depth,
-        segment_depth,
-        gaps: [key(3, 4)].into_iter().collect(),
-        junctions: vec![Cell::new(3, 3), Cell::new(4, 3)],
-        home_street: None,
-    };
-    let corridor = Corridor::new(found, grid, &map);
-    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &Rc::new(lattice));
-    Street {
-        map,
-        today,
-        corridor,
-        rows,
-        pictures: FakeDrawnBoxes::default(),
-    }
-}
-
-impl Street {
-    fn city(&self) -> CityNow<'_> {
-        CityNow {
-            map: &self.map,
-            today: &self.today,
-        }
-    }
-
-    fn row(&self, id: &str) -> Rc<EventDef> {
-        self.rows.by_id(id).expect("a row of the catalogue")
-    }
-
-    /// `across` tiles into the street from its upper front and `along` tiles from its west end.
-    fn tile(&self, street: StreetId, along: i32, across: i32) -> Cell {
-        let street = self.map.street_network().by_key(street).expect("a street");
-        street.tile_rect().position + Cell::new(along, across)
-    }
-
-    fn plan(&self, id: &str, tile: Cell) -> EventPlan {
-        let asked = BuildAsk {
-            row: self.row(id),
-            tile,
-            within: CellRect::default(),
-            passes_todays_bodies: false,
-        };
-        PlanBuilder
-            .build(self.city(), &asked, &mut Random::new(1))
-            .expect("room for a plan")
-    }
-
-    fn rules(&self) -> StreetRules {
-        StreetRules::new(Rc::new(self.pictures.clone()))
-    }
-
-    fn judge(&self, asked: &RulesAsk<'_>) -> Box<dyn RoomOnTheStreet> {
-        self.rules().room(self.city(), asked)
-    }
-
-    fn left(&self, plan: &EventPlan, asked: &RulesAsk<'_>, among: &[&EventPlan]) -> RoomLeft {
-        let tile = self.city().world_to_tile(plan.placed_at());
-        let mut judge = self.judge(asked);
-        judge.room(self.city(), plan, BlockerRole::Friction, tile, among)
-    }
-
-    fn routes(&self) -> RulesAsk<'_> {
-        RulesAsk {
-            corridor: Some(&self.corridor),
-            ..RulesAsk::default()
-        }
-    }
-}
-
-/// A street no route comes near.
-const FAR_OFF: (i32, i32) = (7, 7);
-
-fn far_off() -> StreetId {
-    key(FAR_OFF.0, FAR_OFF.1)
-}
 
 #[test]
 fn a_like_row_near_by_leaves_less_room_and_one_on_the_spot_none() {
@@ -477,33 +330,6 @@ fn one_waiting_guard_at_a_time_notices_her_on_the_escape() {
         f64::INFINITY,
         "a busker waits for nobody"
     );
-}
-
-/// The escape's walk along the street `far_off()`, from its west end to its east end.
-fn an_escape(street: &Street) -> facts::DayWalk {
-    let run = street
-        .map
-        .street_network()
-        .by_key(far_off())
-        .expect("a street");
-    let rect = run.tile_rect();
-    let at = |along: i32| {
-        street
-            .city()
-            .tile_to_world(street.tile(far_off(), along, 1))
-    };
-    facts::DayWalk::Escape(Box::new(facts::EscapeWalk {
-        streets: vec![far_off()],
-        tiles: rect.cells().collect(),
-        street_tiles: rect.cells().collect(),
-        end_tiles: [street.tile(far_off(), rect.size.x - 1, 1)]
-            .into_iter()
-            .collect(),
-        starts_in: Some(far_off()),
-        start: at(0),
-        ends: vec![at(rect.size.x - 1)],
-        corridor: None,
-    }))
 }
 
 #[test]
@@ -856,4 +682,26 @@ fn what_backs_in_looks_out_of_the_wall_behind_it() {
     let below = street.plan("reversing_lorry", street.tile(far_off(), 5, last));
     assert_eq!(above.faces(), Vec2::new(0.0, 1.0));
     assert_eq!(below.faces(), Vec2::new(0.0, -1.0));
+}
+
+#[test]
+fn two_of_a_kind_are_apart_enough_at_the_spacing_and_not_short_of_it() {
+    let street = a_street();
+    let row = street.row("busker");
+    let from = street.city().tile_to_world(street.tile(far_off(), 1, 1));
+    let at = |off: f64| {
+        let mut plan = EventPlan::new(&row, from + Vec2::new(off, 0.0), &[]);
+        plan.give_role(BlockerRole::Friction);
+        plan
+    };
+    let first = at(0.0);
+    let spacing = rows::event_rules::EVENT_SPACING_SAME;
+    // The gap grows with the distance, px for px.
+    let off_for = |gap: f64| 400.0 + gap - at(400.0).gap_to(&first);
+    let room = |gap: f64| {
+        let second = at(off_for(gap));
+        street.left(&second, &RulesAsk::default(), &[&first]).room
+    };
+    assert!((room(spacing - 2.0) - (spacing - 2.0)).abs() < 0.01);
+    assert_eq!(room(spacing + 2.0), f64::INFINITY);
 }

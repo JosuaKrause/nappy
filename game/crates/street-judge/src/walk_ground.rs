@@ -396,3 +396,6 @@ fn pieces_of(open: &[bool], width: usize) -> Vec<usize> {
         .map(Option::unwrap_or_default)
         .collect()
 }
+
+#[cfg(test)]
+mod tests;
