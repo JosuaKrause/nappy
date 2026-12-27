@@ -1518,6 +1518,8 @@ fn a_day_can_be_tried_from_the_meters_the_address_asks_for() {
     while !asleep.advance_the_fade(STEP) {}
     asleep.press();
     asleep.press();
+    // She waits at home, and a day settled there would have the run stand on its second.
+    assert_eq!((asleep.run().day(), asleep.evening()), (1, None));
     for _ in 0..200 {
         asleep.step(STEP, HerKeys::default());
     }

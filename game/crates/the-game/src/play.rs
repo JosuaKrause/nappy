@@ -214,7 +214,9 @@ impl Play {
             has_been_met: !is_at_the_title,
         };
         play.begin_to_think();
-        play.set_the_meters_asked_for();
+        if !is_at_the_title {
+            play.set_the_meters_asked_for();
+        }
         play
     }
 
