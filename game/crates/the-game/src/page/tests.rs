@@ -437,6 +437,25 @@ fn a_run_back_at_its_checkpoint_goes_on_in_a_city_that_knows_nothing_of_what_cam
     assert!(is_said(&page, "Tap to walk"), "the first day's lesson");
 }
 
+/// What the log says is what a player sends about a day, whichever it was.
+#[test]
+fn what_the_next_day_notes_reaches_the_log() {
+    let (mut page, mut desk) = Desk::walked("day=5&meters=100,0", WIDE, false);
+    desk.until(&mut page, 300, |page| {
+        page.front.stands() == Stands::Summary
+    });
+    let said_of_the_first = desk.page.lines.len();
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 60, |page| page.front.stands() == Stands::Nothing);
+    let said_since = &desk.page.lines[said_of_the_first..];
+    assert!(
+        said_since
+            .iter()
+            .any(|line| line.contains("the neighbor leaves for work")),
+        "{said_since:?}"
+    );
+}
+
 /// Escape stops everything, the clock too, and a press goes on.
 #[test]
 fn a_pause_stops_the_day_and_a_press_carries_on() {

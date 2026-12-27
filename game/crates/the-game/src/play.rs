@@ -102,6 +102,8 @@ pub struct Play {
     orders: HerOrders,
     carried_out: HerOrders,
     trace: RunTrace,
+    /// The pictures the log has been told that no sheet has.
+    named_as_missing: Vec<String>,
     /// Filled anew for each picture.
     list: DrawList,
     /// Everything live, wherever it is, for the sheets it will need.
@@ -204,6 +206,7 @@ impl Play {
             orders: Vec::new(),
             carried_out: Vec::new(),
             trace,
+            named_as_missing: Vec::new(),
             list,
             ahead: DrawList::default(),
             cause: DrawList::default(),
@@ -761,7 +764,8 @@ impl Play {
         self.city.ground.harbor()
     }
 
-    /// What was noted since the last call, a line each, for the log.
+    /// What was noted since the last call, a line each, for the log: asked in every picture, in most of which it is nothing. A
+    /// picture no sheet has is named once in a run.
     pub fn take_notes(&mut self) -> Vec<String> {
         let notes = self.trace.take().into_iter();
         let mut lines: Vec<String> = notes
@@ -769,7 +773,12 @@ impl Play {
             .collect();
         let missing = self.city.things.missing_pictures().iter();
         let missing = missing.chain(self.city.park_people.missing_pictures());
-        lines.extend(missing.map(|name| format!("no sheet has the picture {name}")));
+        for name in missing {
+            if !self.named_as_missing.contains(name) {
+                self.named_as_missing.push(name.clone());
+                lines.push(format!("no sheet has the picture {name}"));
+            }
+        }
         lines
     }
 }

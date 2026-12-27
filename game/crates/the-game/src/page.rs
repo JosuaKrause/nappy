@@ -376,6 +376,9 @@ impl Page {
                 lent.figures.note(what, many as f64);
             }
             self.arrival.pass(lent.turn.seconds);
+            for line in play.take_notes() {
+                lent.page.log(&line);
+            }
         }
         play.work_ahead();
         let from = (lent.clock)();

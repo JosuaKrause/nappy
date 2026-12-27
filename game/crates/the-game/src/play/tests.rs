@@ -1323,6 +1323,8 @@ fn a_picture_the_parks_people_lack_is_noted() {
     let lacks =
         |line: &String| line.starts_with("no sheet has the picture illustrated/park-people/");
     assert!(notes.iter().any(lacks), "{notes:?}");
+    // They lack it on every day; the log is told once.
+    assert!(!play.take_notes().iter().any(lacks));
 }
 
 /// The live events of a day are round her from its first step on.
