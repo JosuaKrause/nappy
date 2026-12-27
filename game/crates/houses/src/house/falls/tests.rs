@@ -35,7 +35,7 @@ fn dealt_at(bay: i64) -> House {
 
 /// A wall of the house that lies in the street, its heap's middle at this place.
 fn fallen(house: &House, side: Wall, middle: Vec2) -> WallFall {
-    let bricks = palette::color_of_brick(3);
+    let bricks = palette::color_of_brick(5);
     WallFall::new(house.lot, side, middle, house.floors(), bricks)
 }
 
@@ -164,6 +164,10 @@ fn the_front_falls_about_its_pier_only_where_both_bays_at_it_show_a_window_on_ev
     };
     assert_eq!(covered(&[6]), None);
     assert_eq!(covered(&[8]), None);
+    // An alley takes the ground floor's window alone, which is enough.
+    let mut at_an_alley = dealt_at(4);
+    at_an_alley.covers.alley = (0..16).map(|column| column == 6).collect();
+    assert_eq!(at_an_alley.where_its_front_may_fall(), None);
     // The bays beside the two count for nothing here.
     assert_eq!(covered(&[4, 10]), Some(576.0));
     let mut burnt = dealt_at(4);
@@ -203,11 +207,9 @@ fn nothing_on_the_roof_stands_in_a_side_walls_gap_or_right_before_it() {
     assert_eq!(with(13, 1), (true, true));
     assert_eq!(with(14, 1), (true, false));
     assert_eq!(with(15, 1), (true, false));
-    // Rows: 448 - 32 r is in [310, 496) for r from -1 to 4.
+    // Rows: of those over the wall's head, 448 - 32 r is in the ground up to row 4.
     assert_eq!(with(0, 4), (false, true));
     assert_eq!(with(0, 5), (true, true));
-    assert_eq!(with(0, -1), (false, true));
-    assert_eq!(with(0, -2), (true, true));
 }
 
 #[test]
@@ -268,8 +270,8 @@ fn a_back_wall_is_offered_every_sixteen_px_along_the_street_behind_it() {
             && fall.lot_of_the_house() == CellRect::new(10, 10, 16, 10)
             && fall.bricks() == palette::color_of_brick(3)
     }));
-    // From the lot's own west end where the street runs past it, and only where a gap keeps from the sides.
-    let long = Rect::new(0.0, 192.0, 2000.0, 128.0);
+    // From the lot's own west end where the street begins west of it, and only where a gap keeps from the sides.
+    let long = Rect::new(3.0, 192.0, 2000.0, 128.0);
     let found = added(&house, Wall::North, long);
     let xs: Vec<f64> = found.iter().map(|fall| fall.middle().x()).collect();
     assert_eq!((xs.first(), xs.last()), (Some(&400.0), Some(&752.0)));
@@ -303,6 +305,9 @@ fn a_side_wall_is_offered_every_sixteen_px_up_from_half_a_gap_over_the_lots_foot
     let short = Rect::new(832.0, 0.0, 128.0, 576.0);
     let found = added(&house, Wall::East, short);
     assert_eq!(middles(&found), [(896.0, 560.0)]);
+    // A place on the ground's north end is not among them.
+    let low = Rect::new(832.0, 566.0, 128.0, 400.0);
+    assert_eq!(middles(&added(&house, Wall::East, low)), [(896.0, 582.0)]);
     // Each wall only toward its own side.
     assert!(added(&house, Wall::West, east).is_empty());
     assert!(added(&house, Wall::East, west).is_empty());
@@ -392,7 +397,7 @@ fn what_is_left_of_an_open_front_is_its_picture_about_the_pier_and_the_empty_win
     // The pier is at x 576, the house's middle too; the wall is 3 floors of 64 px and the roof is torn 40 px over it.
     assert_eq!(left[0].at, Vec2::new(-100.0, -232.0));
     assert_eq!(left[1].at, left[0].at);
-    assert_eq!(left[0].tint, palette::building_wall(3));
+    assert_eq!(left[0].tint, palette::building_wall(5));
     assert!(left[1..].iter().all(|one| one.tint == Color::WHITE));
     // The windows beside, west then east on each floor over the ground: bay 2 begins at x 128 of the front, bay 5 at 320,
     // the front at -256 from the house's origin, and a window's picture reaches from the floor above its own.
@@ -430,7 +435,7 @@ fn a_gap_is_drawn_where_the_roof_has_it_and_torn_down_to_the_heap_on_a_house_of_
         let left = house.what_is_left_of(house.today.fall.expect("it fell"));
         assert_eq!(names.len(), 2, "{names:?}");
         assert_eq!(left[1].at, left[0].at);
-        assert_eq!(left[0].tint, palette::building_wall(3));
+        assert_eq!(left[0].tint, palette::building_wall(5));
         assert_eq!(left[1].tint, Color::WHITE);
         (names[0].clone(), left[0].at.x(), left[0].at.y())
     };

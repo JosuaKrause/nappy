@@ -5,7 +5,8 @@ use crate::a_city::{ACity, AllPictures, BLOCK, DealtWindows, HOME, houses_on, no
 use crate::house::Condition;
 use crate::houses::light_of;
 use crate::roof_units::TILE;
-use base::{BlockPurpose, Cell, CellRect, OrderedMap, Rect, RunTrace, StreetId, Vec2};
+use base::hash::hash_text;
+use base::{BlockPurpose, Cell, CellRect, OrderedMap, Rect, RunTrace, StreetId, Vec2, whole};
 use facts::map::city_map::PowerStation;
 use facts::{BlockPlan, CityMap, CityNow, PosterCell, PosterState, RunState, Today};
 use paint::{DrawList, Drawn, FakeShades, Layer, PictureNow, Shape};
@@ -819,6 +820,65 @@ fn each_street_across_has_one_house_above_it_dealt_so_that_its_front_can_fall() 
         assert_eq!(again, falls_into(&map, &houses, key));
     }
     assert!(picked[0] > 5 && picked[1] > 5, "{picked:?}");
+}
+
+/// The lots of the houses whose fronts can fall into the street right south of this block, and where their heaps lie.
+fn fronts_south_of(map: &CityMap, houses: &Houses, block: Cell) -> Vec<(CellRect, f64)> {
+    let key = street_by(map, map.lattice().block_rect(block), true);
+    falls_into(map, houses, key)
+        .iter()
+        .filter(|fall| fall.side() == Wall::South)
+        .map(|fall| (fall.lot_of_the_house(), fall.middle().x()))
+        .collect()
+}
+
+/// Every street across is dealt for itself: one with houses on the same line as another's picks among its own.
+#[test]
+fn each_street_picks_among_the_houses_above_it_by_a_roll_of_its_own() {
+    let blocks = [BLOCK, Cell::new(2, 1), Cell::new(4, 1)];
+    let (mut alike, mut apart) = (0, 0);
+    for seed in 0..40 {
+        let mut city = a_wide_city(seed);
+        let size = city.block(BLOCK).size;
+        let lots = blocks.map(|block| {
+            city.is_a(block, BlockPurpose::Residential);
+            [0, size.x / 2].map(|west| city.lot(block, (west, size.y - 12), (size.x / 2, 12)))
+        });
+        let map = city.map();
+        let houses = houses_on(&map);
+        let picks: Vec<usize> = blocks
+            .into_iter()
+            .zip(lots)
+            .map(|(block, own)| {
+                let found = fronts_south_of(&map, &houses, block);
+                assert_eq!(found.len(), 1, "{seed} {block:?}");
+                let lot = found[0].0;
+                own.iter().position(|one| *one == lot).expect("its own")
+            })
+            .collect();
+        alike += usize::from(picks[0] == picks[1]);
+        apart += usize::from(picks[0] != picks[1]);
+    }
+    assert!(alike > 5 && apart > 5, "{alike} {apart}");
+}
+
+/// The roll is the old game's, by the city's number and the street's three: the same street of the same city picks the
+/// same pier in both games. Twelve tiles of front offer the piers of bays 2, 3 and 4.
+#[test]
+fn the_pier_is_the_one_the_old_games_roll_picks() {
+    for seed in 0..12 {
+        let mut city = a_wide_city(seed);
+        city.is_a(BLOCK, BlockPurpose::Residential);
+        let size = city.block(BLOCK).size;
+        let lot = city.lot(BLOCK, (0, size.y - 12), (12, 12));
+        let map = city.map();
+        let key = street_by(&map, map.lattice().block_rect(BLOCK), true);
+        let text = format!("fall:{seed}:({}, {}, 0)", key.junction.x, key.junction.y);
+        let pier = 2 + whole::posmod(hash_text(&text), 3);
+        let found = fronts_south_of(&map, &houses_on(&map), BLOCK);
+        let west = map.grid().rect_of(lot).position.x();
+        assert_eq!(found, [(lot, west + 64.0 * pier as f64)], "{seed}");
+    }
 }
 
 #[test]
