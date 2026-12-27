@@ -3,6 +3,7 @@
 
 use super::*;
 use day_flow::Step;
+use facts::WorldMap as _;
 
 const CLOUD: &str = "ui/thought_bubble";
 /// The first thought of the first day: the way to the park.
@@ -69,8 +70,8 @@ fn the_cloud_stands_over_her_as_long_as_she_thinks() {
     assert!(!is_the_cloud_drawn(&mut play));
 }
 
-/// A day that is over takes its thought with it, and the next one is asked anew: the thought of the morning comes on day 2 as
-/// well, and what day 1 has shown is still counted.
+/// A day that is over takes its thought with it, and her thoughts begin anew with the next one: they are about its lesson, and
+/// what day 1 has shown is still counted.
 #[test]
 fn a_thought_ends_with_its_day_and_the_run_remembers_it() {
     let mut play = play("");
@@ -91,12 +92,22 @@ fn a_thought_ends_with_its_day_and_the_run_remembers_it() {
     assert_eq!(play.go_on_from(raised_in), Step::NextDay);
     assert!(!is_the_cloud_drawn(&mut play), "yesterday's thought");
     assert_eq!(shows_left(&play), after_one);
-    let next = thinks(&mut play, 600);
-    assert_eq!(
-        next.expect("day 2 walks a lesson too").0,
-        TO_THE_PARK,
-        "on day 2"
+    while !play.is_she_walked() {
+        play.step(STEP, HerKeys::default());
+    }
+    // Day 2 says nothing before her door: its park is thought of as she comes to see it.
+    let lesson = play.day.lesson_walked().expect("day 2 walks one too");
+    let park = play
+        .city()
+        .now()
+        .tile_rect_to_world(play.city().map.calm_area_rect(lesson.park_block()));
+    put(
+        &mut play,
+        Vec2::new(park.position.x() - 16.0, park.center().y()),
     );
+    let next = thinks(&mut play, 60).expect("the park is in sight");
+    assert_eq!(next.0, TO_THE_PARK);
+    assert_eq!(shows_left(&play), after_one - 1);
 }
 
 /// What lies under the stick and the run's disc she cannot see: the corners the layout names are laid on her picture by its
