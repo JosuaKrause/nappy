@@ -222,3 +222,29 @@ fn a_roadblock_across_a_section_never_stands_on_its_sidewalks() {
     let found = across_the_section(&row, &*day.builder, day.now(), &place, &mut Random::new(1));
     assert!(found.is_none());
 }
+
+#[test]
+fn a_recipes_row_of_another_day_or_that_cannot_be_built_is_refused_by_name() {
+    let tile = Cell::new(40, 16);
+    let day = Day::new(5);
+    let number = (1..=14)
+        .find(|&number| !day.row("busker").available_on(number))
+        .expect("the row is not out on every day");
+    let early = recipe(tile, 0.0, tile, true, number);
+    let why = early.expect_err("not today");
+    assert!(
+        why.contains("busker is not placed on the map on day"),
+        "{why}"
+    );
+    let mut day = Day::new(5);
+    day.builder = std::rc::Rc::new(crate::hand::Builder {
+        refuses: vec![tile],
+        ..Default::default()
+    });
+    let (unbuilt, _) = recipe_on(day, tile, 0.0, tile, true, 5, &[]);
+    assert!(
+        unbuilt
+            .expect_err("unbuilt")
+            .contains("busker cannot be built on tile")
+    );
+}

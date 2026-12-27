@@ -251,3 +251,114 @@ fn every_set_of_the_days_rules_leaves_the_park_kept_clean_alone() {
         heard.left_alone
     );
 }
+
+/// Each phase's work is in the planned day, asked of a day that has that work to do.
+#[test]
+fn a_planned_dawn_holds_what_each_phase_had_to_do_that_day() {
+    use crate::hand::{Day, PARK, ids, lesson_walk, location, tiles_of};
+    let planned = |day: &Day| day.lend(crate::plan_the_dawn);
+
+    let mut late = Day::new(13);
+    late.roadblock = Some("roadblock");
+    late.is_traced = true;
+    late.used = vec![PARK];
+    let at = |x| base::Cell::new(x, 16);
+    late.scars = vec![facts::Scar {
+        id: "busker".to_owned(),
+        position: late.middle_of(at(40)),
+        since_day: 2,
+    }];
+    let mut wall = late.plan("busker", late.middle_of(at(80)));
+    wall.stand_in_the_wall();
+    late.standing = vec![wall];
+    late.book([location(
+        None,
+        facts::LocationKind::Junction,
+        rows::PlacementView::OffTheRoute,
+        base::CellRect::at(at(80), base::Cell::new(1, 1)),
+    )]);
+    let made = planned(&late);
+    assert_eq!(
+        tiles_of(&late, &made, "busker").first(),
+        Some(&at(40)),
+        "the scar"
+    );
+    let wall_holds = made.book().all().into_iter();
+    let wall_holds = wall_holds.filter(|id| {
+        made.book()
+            .get(*id)
+            .is_some_and(facts::Location::is_the_walls)
+    });
+    assert_eq!(wall_holds.count(), 1);
+    assert!(
+        made.events().placements().iter().any(|plan| {
+            late.map.lot_holding(plan.placed_at()) == PARK
+                && plan.row().ambient_source() == rows::event_def::AmbientSource::None
+        }),
+        "the used park is spoiled"
+    );
+    let notes: Vec<&str> = made.notes().iter().map(|note| note.text.as_str()).collect();
+    assert!(
+        notes
+            .iter()
+            .any(|text| text.contains("roadblock placed beside"))
+    );
+    assert!(
+        notes
+            .iter()
+            .any(|text| text.contains("route tiles have no roadblock"))
+    );
+    let owed = |number: i64| {
+        let day = Day::new(number);
+        let made = planned(&day);
+        let found = ids(&made);
+        let (_, _, _, draw) = made.into_parts();
+        assert!(
+            draw.undrawn_within(base::Vec2::ZERO, f64::INFINITY)
+                .is_empty()
+        );
+        found
+    };
+    let moments = rows::placement_density::moments_on(13);
+    let open = made.events().placements().iter();
+    assert!(open.filter(|plan| !plan.is_placed()).count() as i64 >= moments);
+
+    let day = Day::new(1);
+    let has_one_shot = (1..=14).any(|number| {
+        let day = Day::new(number);
+        let made = planned(&day);
+        made.notes()
+            .iter()
+            .any(|note| note.text.starts_with("one-shot "))
+    });
+    assert!(has_one_shot);
+    let mut lesson = day;
+    lesson.tutorial = Some(lesson_walk(&lesson.map, PARK, None));
+    assert!(
+        planned(&lesson)
+            .notes()
+            .iter()
+            .any(|note| note.text.starts_with("day 1's tutorial"))
+    );
+    assert!(
+        !owed(10).contains(&"night_raid".to_owned()),
+        "no place for it here"
+    );
+    let mut raided = Day::new(10);
+    raided.offer([at(40)]);
+    raided.book([location(
+        None,
+        facts::LocationKind::Junction,
+        rows::PlacementView::OnTheRoute,
+        base::CellRect::at(at(40), base::Cell::new(1, 1)),
+    )]);
+    assert!(
+        ids(&planned(&raided)).contains(&"night_raid".to_owned()),
+        "the day's own row"
+    );
+    for seed in 0..40 {
+        let mut taught = Day::new(base::tuning::RUN_TAUGHT_DAY);
+        taught.seed = seed;
+        assert!(planned(&taught).events().has_a_pursuit(), "seed {seed}");
+    }
+}

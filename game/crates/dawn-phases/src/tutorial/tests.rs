@@ -154,3 +154,23 @@ fn a_day_with_no_lesson_walk_has_no_lessons() {
     let made = day.after(&PHASE);
     assert!(made.events().placements().is_empty() && made.notes().is_empty());
 }
+
+#[test]
+fn the_ground_the_walk_leaves_open_beside_it_is_drawn_with_nothing() {
+    let mut day = lesson_day();
+    let open = route(&day).left_open_units()[0];
+    let beside = facts::Location::new(
+        None,
+        0,
+        open,
+        day.now().tile_rect_to_world(open).center(),
+        PlacementView::OffTheRoute,
+        true,
+        LocationKind::Junction,
+        open,
+    );
+    day.makes.fakes.places.places.push((beside, None));
+    let made = day.after(&PHASE);
+    let last = *made.book().all().last().expect("places");
+    assert!(made.book().get(last).expect("a place").is_drawn());
+}
