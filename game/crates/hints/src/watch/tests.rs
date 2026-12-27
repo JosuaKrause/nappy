@@ -396,3 +396,28 @@ fn a_hint_with_no_picture_on_the_sheets_lets_the_next_one_speak() {
     stand.step(0.25);
     assert_eq!(stand.up(), Some(LOW));
 }
+
+#[test]
+fn the_ten_watchers_stand_in_their_order_of_priority() {
+    use HintKind::*;
+    let kinds: Vec<HintKind> = HintWatch::new()
+        .watchers
+        .iter()
+        .map(|watcher| watcher.kind())
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            TurnBack,
+            BackToRoute,
+            UseZebra,
+            TurnHere,
+            WalkWide,
+            CrossStreet,
+            HeadHome,
+            WayToPark,
+            ChalkMark,
+            WalkThroughHut,
+        ]
+    );
+}
