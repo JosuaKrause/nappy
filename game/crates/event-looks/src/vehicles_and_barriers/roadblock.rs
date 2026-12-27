@@ -198,7 +198,7 @@ impl RoadblockLook {
         if !set_off || seen.phase == EventPhase::BarrierAlone {
             return;
         }
-        let pose = (self.pose_of)(seen);
+        let pose = (self.pose_of)(&seen.is, seen);
         let stands = seen.stands.first().copied();
         stage.cast_modelled(self.man, pose, seen.way, seen.travelled, Vec2::ZERO);
         stage.modelled(self.man, pose, seen.way, seen.travelled, Vec2::ZERO, stands);

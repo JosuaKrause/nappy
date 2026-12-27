@@ -312,7 +312,7 @@ impl Old {
             | Picture::DoorGuard
             | Picture::VanGuardGivingChase
             | Picture::GuardsmanGivingChase
-            | Picture::PolicemanGivingChase => Box::new(PursuerLook::new(|_| POSES[POSE.get()])),
+            | Picture::PolicemanGivingChase => Box::new(PursuerLook::new(|_, _| POSES[POSE.get()])),
             Picture::Protest | Picture::Firefight => Box::new(RankLook),
             Picture::Birds | Picture::Squirrels => Box::new(FlockLook),
             Picture::Barricade | Picture::FallenTree => Box::new(SpreadLook),
