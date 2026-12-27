@@ -50,6 +50,11 @@ classes, and change nothing of it.
   asks of the street's rules, the ground and the places, what it is answered, and the plans and places it leaves.
   `dawn-phases/ask.sh --help` says how it is run. Its small set stands in `crates/dawn-phases/src/order/tests/answers/`,
   beside the test that reads it, and `dawn-phases/large.sha256` holds the large set's checksums.
+- **`finding-the-way/`** builds city days with their closures, seals and bodies and her walking, and asks for steps,
+  walks, ways, chases, sweeps and their repairs, the way past her and where a thing may start.
+  `finding-the-way/ask.sh --help` says how it is run. The small set and the grounds it was asked on stand in
+  `crates/finding-the-way/tests/old_game/answers/`, `finding-the-way/large.sha256` holds the large set's checksums, and
+  `OLD_GAME_ANSWERS` points the test at it.
 - **`bake/`** asks for the pictures the old game puts together as it starts, the grass with its clumps and the curbs
   in the route's yellow, which the bake without Godot makes, and for the engine's outlines of made pictures, which
   that bake traces itself. `bake/ask.sh --help` says how it is run; the answers stand in
