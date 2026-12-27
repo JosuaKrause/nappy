@@ -189,7 +189,7 @@ impl ByRoad<'_, '_> {
             low,
             high,
         };
-        let Some(place) = down_her_line::in_its_lane(self.row, at, &lane, self.around) else {
+        let Some(place) = lane.place_for(self.row, at, self.around) else {
             return Vec::new();
         };
         if self.row.is_warned_in_its_lane()
@@ -201,7 +201,8 @@ impl ByRoad<'_, '_> {
     }
 
     /// Whether it has a way from its lane wherever she is by the time its badge is over: every half tile up and down her
-    /// walk, and up and down its own lane where it crosses her street.
+    /// walk, and up and down its own lane where it crosses her street. **The far end ahead of her is asked first**: where
+    /// one place has no way it is nearly always there, and one is enough.
     fn holds_while_its_badge_is_up(
         &self,
         place: Vec2,
@@ -221,16 +222,17 @@ impl ByRoad<'_, '_> {
             } else {
                 reach + down_her_line::growth_during_the_badge(going)
             };
+            let mut shifts = Vec::new();
             let mut shift = -furthest;
             while shift <= furthest {
-                let by = way * shift;
-                let leg = self.leg(place + going * by.dot(going), at + by, going, at, asked);
-                if leg.is_empty() || !self.is_clear(&leg, asked) {
-                    return false;
-                }
+                shifts.push(shift);
                 shift += TILE * 0.5;
             }
-            true
+            shifts.into_iter().rev().all(|shift| {
+                let by = way * shift;
+                let leg = self.leg(place + going * by.dot(going), at + by, going, at, asked);
+                !leg.is_empty() && self.is_clear(&leg, asked)
+            })
         })
     }
 

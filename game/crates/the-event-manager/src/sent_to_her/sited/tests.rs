@@ -1,7 +1,7 @@
 //! A run across her path, on open ground all round her: the fake way-finder cuts it at a shut tile.
 
 use super::*;
-use crate::sent_to_her::testing::{Street, at, open_ground};
+use crate::sent_to_her::testing::{Starts, Street, at, crossroads, open_ground};
 use facts::EventPlan;
 use ports::DaysPlans;
 
@@ -44,4 +44,97 @@ fn a_way_past_a_door_of_the_day_is_not_taken() {
     street.plans.plan_mut(id).stand_as_a_door();
     assert_eq!(run(&mut street, &[]).0, None);
     assert_eq!(at(Cell::new(10, 30)), street.her.place);
+}
+
+/// The one who charges at her stands there at once, and is never made inside something.
+#[test]
+fn a_dog_is_not_sited_in_something_solid() {
+    let mut street = open_ground();
+    let dog = street.row("charging_dog");
+    let her = street.her.place;
+    let place = |street: &mut Street| {
+        let (queue, ways) = (&mut Queue::default(), ClearWays::default());
+        find(&dog, her, Vec2::RIGHT, queue, &ways, &street.around()).map(|sited| sited.path[0])
+    };
+    let there = place(&mut street).expect("open ground");
+    assert!(there.x() > her.x());
+    street.ways.shut = vec![(there / TILE).floor().to_cell()];
+    assert_eq!(place(&mut street), None);
+}
+
+#[test]
+fn a_run_that_would_leave_the_map_is_not_made() {
+    let mut street = open_ground();
+    let bottom = facts::WorldMap::world_size(&street.ground).y();
+    for (down, comes) in [(140.0, false), (1000.0, true), (bottom - 140.0, false)] {
+        street.her.place = Vec2::new(336.0, down);
+        let row_def = street.row("cat_dash");
+        let her = street.her.place;
+        let (queue, ways) = (&mut Queue::default(), ClearWays::default());
+        let found = find(&row_def, her, Vec2::RIGHT, queue, &ways, &street.around());
+        assert_eq!(found.is_some(), comes, "{down} px down");
+    }
+}
+
+#[test]
+fn a_run_comes_from_either_side_of_her() {
+    let mut street = open_ground();
+    let cat = street.row("cat_dash");
+    let her = street.her.place;
+    let (queue, ways) = (&mut Queue::default(), ClearWays::default());
+    let from_above = (0..40).filter(|_| {
+        let found = find(&cat, her, Vec2::RIGHT, queue, &ways, &street.around());
+        found.expect("open ground").path[0].y() < her.y()
+    });
+    let count = from_above.count();
+    assert!((8..=32).contains(&count), "{count} of 40 from above");
+}
+
+// What comes at her on foot.
+
+/// The rider's way with her walking `heading` down the crossroads' sidewalk, with a door of the day so far ahead of her.
+fn rides(street: &mut Street, heading: Vec2, door: Option<f64>) -> Option<Vec<Vec2>> {
+    let rider = street.row("cyclist");
+    let her = street.her.place;
+    if let Some(ahead) = door {
+        let id = street.plan("checkpoint_hut", her + Vec2::RIGHT * ahead);
+        street.plans.plan_mut(id).stand_as_a_door();
+    }
+    let ways = ClearWays::of_the_day(&street.plans);
+    let starts = Starts::but_where(|_, _| false);
+    let mut around = street.around();
+    around.starts = &starts;
+    let queue = &mut Queue::default();
+    find(&rider, her, heading, queue, &ways, &around).map(|sited| sited.path)
+}
+
+#[test]
+fn he_comes_straight_down_her_street_though_she_walks_it_aslant() {
+    let mut street = crossroads(false);
+    let her = street.her.place;
+    let path = rides(&mut street, Vec2::new(0.9, 0.3).normalized(), None).expect("open");
+    assert_eq!((path[0].y(), path[1].y()), (her.y(), her.y()));
+    assert!(path[0].x() > her.x() && path[1].x() < her.x());
+}
+
+/// He keeps off a door wherever she has walked by the time his badge is over, and not only from here.
+#[test]
+fn a_rider_she_would_walk_into_a_doors_ground_is_not_sent() {
+    let reach = crossroads(false).row("cyclist").field_reach();
+    let clear_of_him_now = 400.0 + tuning::CHECKPOINT_EVENT_GAP + reach + 40.0;
+    for (door, comes) in [(clear_of_him_now, false), (3000.0, true)] {
+        let mut street = crossroads(false);
+        let path = rides(&mut street, Vec2::RIGHT, Some(door));
+        assert_eq!(path.is_some(), comes, "a door {door} px ahead");
+    }
+}
+
+#[test]
+fn he_rides_no_farther_than_the_first_thing_in_his_way() {
+    let mut street = crossroads(false);
+    let her = street.her.place;
+    let shut = her - Vec2::RIGHT * 200.0;
+    street.ways.trims_to = Some(shut);
+    let path = rides(&mut street, Vec2::RIGHT, None).expect("up to there");
+    assert_eq!(path[1], shut);
 }

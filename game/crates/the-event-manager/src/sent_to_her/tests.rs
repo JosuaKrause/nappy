@@ -3,13 +3,13 @@
 
 use super::Director;
 use super::down_her_line;
-use super::testing::{Street, at, open_ground};
+use super::testing::{Street, Watched, at, open_ground};
 use base::{Cell, OrderedMap, Rect, Vec2, tuning};
-use facts::{CityNow, EventPlan, Location, WorldMap as _};
+use facts::{EventPlan, WorldMap as _};
 use ports::{
-    Comes, ComesBy, DaysPlans, EventNow, EventWord, FakePlaces, FakeUnit, GoesOnBy, GroundForRows,
-    LocationId, MayGoOn, OwnsWarnings, PlaceJudge, SendAsk, SendsToHer, Sent, Sight, Start,
-    StartAsk, StartRule, VehicleNow, Warned, WarnedBy, WarningId, WhatStands, WhereToStart,
+    Comes, ComesBy, DaysPlans, EventNow, EventWord, FakeUnit, GoesOnBy, LocationId, MayGoOn,
+    OwnsWarnings, SendAsk, SendsToHer, Sent, Sight, Start, StartAsk, StartRule, VehicleNow, Warned,
+    WarnedBy, WarningId, WhatStands, WhereToStart,
 };
 use rows::event_def::Look;
 use rows::picture_sizes::FigureBoxes;
@@ -378,53 +378,6 @@ fn a_man_takes_the_first_open_door_with_a_clear_run_else_one_he_reaches_her_from
 
 // The masts the resistance asks for.
 
-/// A judge that writes down where the plans stand that each place is judged among.
-struct Watched {
-    judge: FakePlaces,
-    among: Vec<Vec<Vec2>>,
-}
-
-impl PlaceJudge for Watched {
-    fn prepare(&mut self) {}
-    fn read_ahead(&mut self, _: &[&EventPlan]) {}
-    fn offer_on(
-        &mut self,
-        city: CityNow<'_>,
-        row: &Rc<EventDef>,
-        location: &Location,
-        tiles: &[Cell],
-        among: &[&EventPlan],
-    ) -> Option<EventPlan> {
-        self.among
-            .push(among.iter().map(|plan| plan.placed_at()).collect());
-        self.judge.offer_on(city, row, location, tiles, among)
-    }
-    fn offer(
-        &mut self,
-        city: CityNow<'_>,
-        row: &Rc<EventDef>,
-        location: &Location,
-        among: &[&EventPlan],
-    ) -> Option<EventPlan> {
-        self.judge.offer(city, row, location, among)
-    }
-    fn go_on_with_offer(
-        &mut self,
-        city: CityNow<'_>,
-        row: &Rc<EventDef>,
-        location: &Location,
-        among: &[&EventPlan],
-    ) -> Option<Option<EventPlan>> {
-        self.judge.go_on_with_offer(city, row, location, among)
-    }
-    fn ground(&self) -> Rc<dyn GroundForRows> {
-        self.judge.ground()
-    }
-    fn scale(&mut self, city: CityNow<'_>, row: &Rc<EventDef>, location: &Location) -> f64 {
-        self.judge.scale(city, row, location)
-    }
-}
-
 #[test]
 fn a_second_mast_is_judged_with_the_first_standing() {
     let mut street = Street::new();
@@ -434,7 +387,7 @@ fn a_second_mast_is_judged_with_the_first_standing() {
     let mut director = begun(&mut street, 9);
     let mut watched = Watched {
         judge: street.judge.clone(),
-        among: Vec::new(),
+        ..Watched::default()
     };
     for x in [20, 50] {
         let mut around = street.around();
@@ -442,7 +395,8 @@ fn a_second_mast_is_judged_with_the_first_standing() {
         let put = director.ask(SendAsk::AMast(vec![Cell::new(x, 2)]), &mut around);
         assert!(matches!(put, Sent::Placed(_)), "{x}");
     }
-    assert_eq!(watched.among, [vec![], vec![at(Cell::new(20, 2))]]);
+    let among: Vec<Vec<Vec2>> = watched.asked.into_iter().map(|asked| asked.2).collect();
+    assert_eq!(among, [vec![], vec![at(Cell::new(20, 2))]]);
 }
 
 #[test]
@@ -574,8 +528,10 @@ fn a_set_piece_she_never_met_is_lit_once_as_she_comes_home() {
     let mut street = Street::new();
     let row = street.row("burning_building");
     let front = Cell::new(60, 2);
-    street.a_place_for(&row, front.x, false);
+    let place = street.a_place_for(&row, front.x, false);
     street.dawn.posters.push(front);
+    let tiles = street.book.places[place.0 as usize].0.tiles();
+    street.judge.offers.say(("poster_crew", tiles), None);
     // Neither what is no set piece nor one she has met is lit.
     street.plan("poster_crew", Vec2::INF);
     let met = street
@@ -696,7 +652,7 @@ fn a_car_warned_in_its_lane_drives_on_by_the_days_rule() {
         high: 2000.0,
     };
     let her = street.her.place;
-    let place = down_her_line::in_its_lane(&row, her, &lane, &street.around());
+    let place = lane.place_for(&row, her, &street.around());
     let place = place.expect("a place in the lane");
     let far = Vec2::new((2.0 * her.x() - place.x()).max(16.0), place.y());
     street.legs.0.say(far, vec![far, far + Vec2::LEFT * 64.0]);

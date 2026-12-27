@@ -79,7 +79,7 @@ impl SetOff {
         if !is_out_of_sight(&row, start, comes_nearer_meanwhile(&row), around) {
             return;
         }
-        let row = super::as_warned(&row);
+        let row = row.as_warned();
         around.warnings.put_up(Warned {
             logged_name: row.id().to_owned(),
             row,

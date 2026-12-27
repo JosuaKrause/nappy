@@ -1,7 +1,7 @@
 //! The places a warned thing comes from, on open ground and with places the fake search refuses.
 
 use super::*;
-use crate::sent_to_her::testing::{Street, at};
+use crate::sent_to_her::testing::{Starts, Street, at, crossroads};
 
 const RIDER: &str = "cyclist";
 
@@ -68,7 +68,102 @@ fn a_place_in_its_lane_is_ahead_against_the_way_it_drives() {
         low: 16.0,
         high: 80.0 * 32.0 - 16.0,
     };
-    let place = in_its_lane(&row, her, &lane, &around).expect("the lane is open");
+    let place = lane
+        .place_for(&row, her, &around)
+        .expect("the lane is open");
     assert_eq!(place.y(), lane.at.y());
     assert!(place.x() > around.view.picture().end().x(), "{place:?}");
+}
+
+// On the crossroads, in the middle of a block, with places that a test says are refused.
+
+/// Where the rider and the charging dog would come from with her walking right, `None` for one with no place. How far each
+/// is ahead of her and on which line is all that is looked at.
+fn both_come_from(starts: &Starts<'_>) -> [Option<Vec2>; 2] {
+    let mut street = crossroads(false);
+    let (rider, dog) = (
+        street.row(RIDER),
+        street.row("charging_dog").as_warned_first(),
+    );
+    let her = street.her.place;
+    let mut around = street.around();
+    around.starts = starts;
+    [
+        down_her_line(&rider, her, Vec2::RIGHT, &around).map(|place| place - her),
+        down_her_heading(&dog, her, Vec2::RIGHT, &around).map(|place| place - her),
+    ]
+}
+
+fn her_across() -> (Vec2, f64) {
+    let street = crossroads(false);
+    let middle = street.ground.map.lattice().across().middle_px(1);
+    (street.her.place, middle)
+}
+
+#[test]
+fn what_comes_down_her_line_is_made_on_it_and_out_of_her_sight() {
+    let (her, _) = her_across();
+    let open = both_come_from(&Starts::but_where(|_, _| false));
+    let [Some(rider), Some(dog)] = open else {
+        panic!("both have a place: {open:?}");
+    };
+    assert!(rider.x() > 0.0 && dog.x() > 0.0);
+    let she_sees = |rule, at: Vec2| rule == StartRule::OutOfSight && at.x() < her.x() + 500.0;
+    let farther = both_come_from(&Starts::but_where(she_sees));
+    for place in farther {
+        let place = place.expect("farther down the line");
+        assert!(place.x() >= 500.0 && place.y() == 0.0, "{place:?}");
+    }
+}
+
+#[test]
+fn a_rider_comes_over_the_road_only_where_her_side_has_no_ground_at_all() {
+    let (_, middle) = her_across();
+    let of_her_side =
+        |refuses: StartRule| move |rule: StartRule, at: Vec2| rule == refuses && at.y() < middle;
+    // Something shut stands on her side: nobody comes past it down the other.
+    let shut = both_come_from(&Starts::but_where(of_her_side(StartRule::OpenToIt)));
+    assert_eq!(shut[0], None);
+    let none = both_come_from(&Starts::but_where(of_her_side(StartRule::OutOfSight)));
+    assert!(none[0].is_some_and(|place| place.y() > 100.0), "{none:?}");
+}
+
+#[test]
+fn nothing_comes_from_where_it_has_no_way_to_her() {
+    let mut starts = Starts::but_where(|_, _| false);
+    starts.has_a_way = false;
+    assert_eq!(both_come_from(&starts), [None, None]);
+}
+
+/// Wherever she runs while the badge is up, there is a place for the thing after it.
+#[test]
+fn no_badge_goes_up_where_the_line_ends_before_she_could_be() {
+    let (her, _) = her_across();
+    for (from, comes) in [(480.0, false), (3000.0, true)] {
+        let shut = |rule, at: Vec2| rule == StartRule::OpenToIt && at.x() > her.x() + from;
+        let places = both_come_from(&Starts::but_where(shut));
+        assert_eq!(
+            places.map(|place| place.is_some()),
+            [comes, comes],
+            "{from}"
+        );
+    }
+}
+
+#[test]
+fn a_place_asked_again_is_neither_in_something_shut_nor_in_her_sight() {
+    let mut street = crossroads(false);
+    let row = street.row(RIDER);
+    let her = street.her.place;
+    let chosen = her + Vec2::RIGHT * 400.0;
+    for rule in [StartRule::OpenToIt, StartRule::OutOfSight] {
+        let starts = Starts::but_where(|asked, at: Vec2| asked == rule && at.x() < her.x() + 500.0);
+        let mut around = street.around();
+        around.starts = &starts;
+        let place = further_along_the_line(&row, chosen, her, her, Vec2::RIGHT, &around);
+        assert!(
+            place.expect("farther on").x() >= her.x() + 500.0,
+            "{rule:?}"
+        );
+    }
 }

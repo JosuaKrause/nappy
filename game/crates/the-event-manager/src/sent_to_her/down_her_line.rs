@@ -27,6 +27,19 @@ pub(super) struct Lane {
     pub high: f64,
 }
 
+impl Lane {
+    /// Where the row stands in it for `her`, out of her sight on the side it comes from.
+    pub(super) fn place_for(
+        &self,
+        row: &EventDef,
+        her: Vec2,
+        around: &AroundHer<'_>,
+    ) -> Option<Vec2> {
+        let ends = (self.low, self.high);
+        ports::in_its_lane(row, her, self.at, self.going, ends, around)
+    }
+}
+
 /// How far her view can come while the row's badge is up, running and led by the camera.
 pub(super) fn reach_during_the_badge(row: &EventDef) -> f64 {
     let up = tuning::CAMERA_LOOK_AHEAD_UP;
@@ -140,55 +153,6 @@ pub(super) fn further_along_the_line(
         (at - level).dot(direction),
     );
     is_open_way(row, at, level + direction * gone_back, around).then_some(at)
-}
-
-/// The place in its lane out of her sight, on the side it comes from.
-pub(super) fn in_its_lane(
-    row: &EventDef,
-    her: Vec2,
-    lane: &Lane,
-    around: &AroundHer<'_>,
-) -> Option<Vec2> {
-    let is_vertical = lane.going.y().abs() > lane.going.x().abs();
-    let (toward_her, level) = if is_vertical {
-        (
-            Vec2::new(0.0, -floats::signf(lane.going.y())),
-            Vec2::new(lane.at.x(), her.y()),
-        )
-    } else {
-        (
-            Vec2::new(-floats::signf(lane.going.x()), 0.0),
-            Vec2::new(her.x(), lane.at.y()),
-        )
-    };
-    let asked = StartAsk {
-        mover: None,
-        ..asked_of(row, her, around)
-    };
-    let out = what_she_may_see(her, around).clear_of_sight(
-        level,
-        toward_her,
-        asked.drawing,
-        row.nearest_it_is_created(),
-    );
-    let (along, sign) = if is_vertical {
-        (her.y(), toward_her.y())
-    } else {
-        (her.x(), toward_her.x())
-    };
-    let wanted = along + sign * out;
-    let held = floats::clampf(wanted, lane.low, lane.high);
-    let at = if is_vertical {
-        Vec2::new(lane.at.x(), held)
-    } else {
-        Vec2::new(held, lane.at.y())
-    };
-    #[expect(
-        clippy::float_cmp,
-        reason = "held is wanted itself unless an end held it back"
-    )]
-    let was_held_back = held != wanted;
-    (!was_held_back || allows(StartRule::OutOfSight, &asked, at, around)).then_some(at)
 }
 
 /// Between which two places of the map a thing driving `going` may be created: half a tile in from both edges.

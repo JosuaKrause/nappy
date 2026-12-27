@@ -105,17 +105,24 @@ impl ToLay {
 }
 
 impl Siting {
-    /// Reads the row's ground at the day's beginning, which would be a scan in the middle of her walk.
+    /// Reads the row's ground at the day's beginning, which would be a scan in the middle of her walk. **One place of it is
+    /// judged as well and the answer dropped**: the book makes its index of the tiles, and the judge its lists of the
+    /// street, at the first question, and that one would else be the dearest step of the walk. No answer depends on what
+    /// was asked before it.
     pub(super) fn prepare(&mut self, row: &Rc<EventDef>, around: &mut AroundHer<'_>) {
         around.judge.prepare();
-        self.tiles_of(row, around);
-    }
-
-    /// Has the judge read what the day has laid so far, before the first offer needs it.
-    pub(super) fn read_the_walk_ahead(around: &mut AroundHer<'_>) {
-        let plans = &*around.on.plans;
-        let all: Vec<&EventPlan> = plans.ids().iter().map(|id| plans.plan(*id)).collect();
-        around.judge.read_ahead(&all);
+        let known = self.rows.len();
+        let line = self.tiles_of(row, around);
+        if line < known {
+            return;
+        }
+        let tiles = self.rows.get(line).into_iter();
+        let first = tiles
+            .flat_map(|ground| ground.first_choice.iter())
+            .find_map(|tile| Some((*tile, free_location_at(*tile, around)?)));
+        if let Some((tile, place)) = first {
+            self.offer(row, None, place, &[tile], around);
+        }
     }
 
     /// Every ask up to [`Siting::end_look`] is about the way ahead of her as she walks `heading` from `at`.

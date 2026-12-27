@@ -24,7 +24,6 @@ mod units_ahead;
 
 pub use director::Director;
 
-use crate::manager::as_warned;
 use base::tuning;
 use ports::AroundHer;
 

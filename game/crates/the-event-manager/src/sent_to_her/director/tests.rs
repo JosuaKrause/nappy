@@ -1,7 +1,9 @@
 //! How a thing goes out once its way is found.
 
 use super::*;
-use crate::sent_to_her::testing::{Street, at, lesson_street, lesson_walk_with, open_ground};
+use crate::sent_to_her::testing::{
+    Street, Watched, at, lesson_street, lesson_walk_with, open_ground,
+};
 use base::{Cell, CellRect, tuning};
 use facts::{CityDraft, WorldMap as _};
 use ports::{DaysPlans, EventNow, FakeCity};
@@ -159,66 +161,30 @@ fn a_day_and_the_escape_each_draw_their_queue_from_a_stream_of_their_own() {
     }
 }
 
-/// A judge that counts how often it is told to read before a walk.
-struct Read(ports::FakePlaces, u32);
-
-impl ports::PlaceJudge for Read {
-    fn prepare(&mut self) {
-        self.1 += 1;
-    }
-    fn read_ahead(&mut self, _: &[&EventPlan]) {
-        self.1 += 100;
-    }
-    fn offer_on(
-        &mut self,
-        city: facts::CityNow<'_>,
-        row: &Rc<EventDef>,
-        location: &facts::Location,
-        tiles: &[Cell],
-        among: &[&EventPlan],
-    ) -> Option<EventPlan> {
-        self.0.offer_on(city, row, location, tiles, among)
-    }
-    fn offer(
-        &mut self,
-        city: facts::CityNow<'_>,
-        row: &Rc<EventDef>,
-        location: &facts::Location,
-        among: &[&EventPlan],
-    ) -> Option<EventPlan> {
-        self.0.offer(city, row, location, among)
-    }
-    fn go_on_with_offer(
-        &mut self,
-        city: facts::CityNow<'_>,
-        row: &Rc<EventDef>,
-        location: &facts::Location,
-        among: &[&EventPlan],
-    ) -> Option<Option<EventPlan>> {
-        self.0.go_on_with_offer(city, row, location, among)
-    }
-    fn ground(&self) -> Rc<dyn ports::GroundForRows> {
-        self.0.ground()
-    }
-    fn scale(
-        &mut self,
-        city: facts::CityNow<'_>,
-        row: &Rc<EventDef>,
-        location: &facts::Location,
-    ) -> f64 {
-        self.0.scale(city, row, location)
-    }
-}
-
+/// The day's first question about a place is the dear one, so it is asked before she sets off, and nothing comes of it.
 #[test]
-fn what_a_unit_may_hand_her_walk_is_read_as_the_day_begins() {
+fn what_a_unit_may_hand_her_walk_is_read_and_judged_once_as_the_day_begins() {
     let mut street = Street::new();
-    let mut judge = Read(street.judge.clone(), 0);
+    let crew = street.row("poster_crew");
+    let place = street.a_place_for(&crew, 50, false);
+    street.a_place_for(&crew, 60, false);
+    street.dawn.posters = vec![Cell::new(50, 2), Cell::new(60, 2)];
+    let mut judge = Watched {
+        judge: street.judge.clone(),
+        ..Watched::default()
+    };
     let mut around = street.around();
     around.judge = &mut judge;
     Director::default().begin_day(&DaySpec::for_day(5, 300.0), &mut around);
-    assert!(judge.1 % 100 > 0, "the ground of a row is read");
-    assert!(judge.1 >= 100, "and what the day has laid");
+    let crews: Vec<_> = judge
+        .asked
+        .iter()
+        .filter(|ask| ask.0 == crew.id())
+        .collect();
+    assert_eq!(crews, [&(crew.id(), vec![Cell::new(50, 2)], vec![])]);
+    assert!(judge.prepared > 0, "it holds nothing of another day");
+    assert!(street.plans.ids().is_empty());
+    assert_eq!(street.book.places[place.0 as usize].1, None);
 }
 
 #[test]
