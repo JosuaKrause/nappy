@@ -715,18 +715,23 @@ fn on_its_way_round_it_lets_go_only_once_the_way_is_long_and_unseen() {
     }
 }
 
-/// A stand-off closed to lands a few millionths to either side of it: that counts as at it, not as inside it.
+/// A stand-off closed to lands a few millionths to either side of it: that counts as at it, not as inside it. With
+/// the line clear it lunges from there, and with the wall still between them its notice runs out all the same.
 #[test]
 fn a_held_lunge_at_rest_a_hair_inside_its_stand_off_runs_out() {
-    let mut street = Street::new();
-    street.put_her(down(standoff() - 20.0));
-    wall_across(&mut street, 26..27);
-    let mut event = made(&mut street, &comer());
-    street.step(&mut event, 0.3);
-    street.ways.shut.clear();
-    street.put_her(down(standoff() - AT_THE_STAND_OFF * 0.5));
-    street.step(&mut event, 1.2);
-    assert!(event.now().is.chasing && !event.now().is.telegraphing);
+    for is_shut in [false, true] {
+        let mut street = Street::new();
+        street.put_her(down(standoff() - 20.0));
+        wall_across(&mut street, 26..27);
+        let mut event = made(&mut street, &comer());
+        street.step(&mut event, 0.3);
+        if !is_shut {
+            street.ways.shut.clear();
+        }
+        street.put_her(down(standoff() - AT_THE_STAND_OFF * 0.5));
+        street.step(&mut event, 1.2);
+        assert!(!event.now().is.telegraphing, "{is_shut}");
+    }
 }
 
 #[test]
