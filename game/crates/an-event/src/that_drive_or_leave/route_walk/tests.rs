@@ -1,6 +1,7 @@
 use super::*;
 use crate::that_drive_or_leave::testing::{Town, With, car, vehicle, walker};
 use base::Cell;
+use ports::Gives;
 use ports::{EventWord, LiveEvent};
 use rows::EventDef;
 use rows::RouteSpec;
@@ -272,11 +273,152 @@ fn it_is_given_a_way_again_no_more_than_so_often() {
     let mut core = ports::FakeCore::of(&row, at);
     town.street.around(|around| {
         walk.way_in = Some(StationWay::lay(&around.on, mover_for(&row)));
-        walk.reroutes = REROUTES;
+        // Eight times, and no more.
+        walk.reroutes = 8;
         assert!(!walk.is_given_a_way_again(&mut core, &around.on));
-        assert_eq!(walk.reroutes, REROUTES);
-        walk.reroutes = REROUTES - 1;
+        assert_eq!(walk.reroutes, 8);
+        walk.reroutes = 7;
         walk.is_given_a_way_again(&mut core, &around.on);
-        assert_eq!(walk.reroutes, REROUTES);
+        assert_eq!(walk.reroutes, 8);
     });
+}
+
+/// The one that steps aside for her has him walk back to the end of his way first.
+struct StepsAside(Rc<std::cell::Cell<bool>>);
+
+impl ports::Ability for StepsAside {
+    fn kind(&self) -> ports::AbilityKind {
+        ports::AbilityKind::Bump
+    }
+    fn step(&mut self, _: &mut dyn ports::EventCore, _: &mut ports::AroundAnEvent<'_>, _: f64) {}
+    fn step_aside(
+        &mut self,
+        aside: ports::Aside,
+        _: &mut dyn ports::EventCore,
+        _: &mut ports::AroundAnEvent<'_>,
+    ) -> Option<Vec2> {
+        match aside {
+            ports::Aside::Beside { on_its_way, .. } => Some(on_its_way),
+            ports::Aside::GoesBackTo(to) => self.0.get().then_some(to),
+            ports::Aside::StepsBack { .. } => None,
+        }
+    }
+}
+
+#[test]
+fn one_who_has_stepped_aside_comes_back_to_the_end_of_his_way_before_it_is_over() {
+    let mut town = Town::new();
+    let from = town.past(1, 20.0);
+    town.put_her(from + Vec2::new(0.0, 60.0));
+    let row = walker(|_| {});
+    let goes_back = Rc::new(std::cell::Cell::new(true));
+    let abilities: Vec<Box<dyn ports::Ability>> = vec![
+        Box::new(StepsAside(Rc::clone(&goes_back))),
+        crate::that_drive_or_leave::make_one_that_drives_or_leaves(
+            ports::AbilityKind::RouteWalk,
+            &row,
+        )
+        .expect("one of its"),
+    ];
+    let mut spawn = crate::the_event::testing::asked(&row);
+    spawn.at = from;
+    spawn.route = vec![from, from + Vec2::new(30.0, 0.0)];
+    let mut event = town.street.spawned(&spawn, abilities);
+    town.steps(&mut event, 90);
+    assert_eq!(event.now().phase, EventPhase::Running);
+    goes_back.set(false);
+    town.steps(&mut event, 1);
+    assert_ne!(event.now().phase, EventPhase::Running);
+}
+
+#[test]
+fn a_cyclist_on_course_for_her_will_strike_and_one_passing_wide_will_not() {
+    let mut town = Town::new();
+    let row = town.street.row(|row| row.id() == "cyclist");
+    let from = town.past(1, 20.0);
+    town.put_her(from + Vec2::new(150.0, 0.0));
+    let mut event = town.event(&row, &[from, from + Vec2::new(900.0, 0.0)]);
+    // Past its warning.
+    town.steps(&mut event, (row.telegraphs_for() * 60.0) as u32 + 5);
+    let ahead = event.now().place + Vec2::new(60.0, 0.0);
+    assert!(town.will_strike(&event, ahead));
+    assert!(!town.will_strike(&event, ahead + Vec2::new(0.0, 60.0)));
+}
+
+#[test]
+fn passing_a_loose_dog_costs_more_a_second_than_passing_a_dog_walker() {
+    // What each gives her a second while it is near enough to give anything, past its warning.
+    let cost = |id: &str| {
+        let mut town = Town::new();
+        let row = town.street.row(|row| row.id() == id);
+        let from = town.past(1, 20.0);
+        town.put_her(from + Vec2::new(3000.0, 20.0));
+        let mut event = town.event(&row, &[from, from + Vec2::new(900.0, 0.0)]);
+        town.steps(&mut event, (row.telegraphs_for() * 60.0) as u32 + 5);
+        let her = event.now().place + Vec2::new(150.0, 20.0);
+        town.put_her(her);
+        let mut given = Vec::new();
+        for _ in 0..900 {
+            town.steps(&mut event, 1);
+            given.push(event.gives_at(&town.street.ground, her, 0.0));
+        }
+        given.retain(|&now| now > 0.0);
+        given.iter().sum::<f64>() / given.len() as f64
+    };
+    let (loose, walked) = (cost("loose_dog"), cost("dog_walker"));
+    assert!(loose > walked && walked > 0.0, "{loose} and {walked}");
+}
+
+#[test]
+fn a_leg_of_one_place_is_no_leg_and_it_is_over_at_its_end() {
+    let mut town = Town::new();
+    let (from, end) = (town.past(1, 20.0), town.past(1, 80.0));
+    town.put_her(end + Vec2::new(100.0, 0.0));
+    let mut event = town.event(&walker(|_| {}), &[from, end]);
+    town.street
+        .tell(&mut event, &EventWord::GoOnBy(GoesOnBy::AnyWay));
+    *town.says.legs.borrow_mut() = vec![vec![end]];
+    while town.says.asked_for_legs.borrow().is_empty() {
+        town.steps(&mut event, 1);
+    }
+    // In the step that asks it is over: it does not walk on to one place.
+    assert_eq!(event.now().phase, EventPhase::Leaving);
+}
+
+#[test]
+fn a_long_ones_way_round_a_corner_is_laid_every_few_px_while_its_back_swings_on() {
+    let row = vehicle("fire_truck", |_| {});
+    let at = Vec2::new(800.0, 800.0);
+    let corner = at + Vec2::new(200.0, 0.0);
+    // Two short pieces after the corner, then a long one.
+    let points = vec![
+        at,
+        corner,
+        corner + Vec2::new(0.0, 6.0),
+        corner + Vec2::new(0.0, 12.0),
+        corner + Vec2::new(0.0, 400.0),
+    ];
+    let mut core = ports::FakeCore::of(&row, at);
+    core.heading = Vec2::RIGHT;
+    core.walks = points;
+    let mut walk = RouteWalk::default();
+    let lattice = Town::new().lattice;
+    walk.pull_its_back_by(TrailingBack::new(*lattice.ground_rule().drawn()));
+    let vehicle = VehicleFootprint::of("fire_truck");
+    let way = walk.its_way(&core, &vehicle, at, 600.0, 0.0);
+    let swung: Vec<_> = (way.pieces().iter())
+        .filter(|piece| {
+            let heading = piece.heading();
+            piece.place(0.0).y() > at.y() && heading.x().abs() > 0.02 && heading.y().abs() > 0.02
+        })
+        .collect();
+    assert!(swung.len() > 8, "{}", swung.len());
+    let gaps: Vec<f64> = (swung.windows(2))
+        .map(|two| two[1].place(0.0).distance_to(two[0].place(0.0)))
+        .collect();
+    assert!(
+        gaps.iter()
+            .all(|gap| (gap - DrivenWay::PLACES_EVERY).abs() < 0.5),
+        "{gaps:?}"
+    );
 }

@@ -73,3 +73,48 @@ fn whoever_takes_him_out_of_the_world_is_told_which_line_he_stands_in() {
     town.steps(&mut event, 120);
     assert_eq!(leaves(&mut town, &mut event), Some(hut));
 }
+
+#[test]
+fn out_of_the_hut_he_is_still_its_until_he_is_well_clear() {
+    let mut town = Town::new();
+    let (mut event, hut_at, hut) = on_his_way(&mut town);
+    while event.now().place.x() <= hut_at.x() {
+        town.steps(&mut event, 1);
+    }
+    let mut clear_at = None;
+    let mut event2 = event;
+    while event2.now().place.x() < hut_at.x() + 200.0 {
+        let held = leaves(&mut town, &mut event2);
+        let off = event2.now().place.x() - hut_at.x();
+        if off > 0.0 && held.is_none() {
+            clear_at = Some(off);
+            break;
+        }
+        assert!(off <= 0.0 || held == Some(hut));
+        town.steps(&mut event2, 1);
+    }
+    let off = clear_at.expect("he is clear of it");
+    assert!((96.0..99.0).contains(&off), "{off}");
+}
+
+#[test]
+fn of_two_huts_ahead_he_waits_at_the_nearer() {
+    let mut town = Town::new();
+    let from = town.past(1, 0.0);
+    town.put_her(from + Vec2::new(0.0, 60.0));
+    let (near, far) = (GateId(1), GateId(2));
+    town.street.huts.open_for_the_day(&[
+        (near, from + Vec2::new(60.0, 0.0)),
+        (far, from + Vec2::new(120.0, 0.0)),
+    ]);
+    town.street.huts.huts_seen_from = 150.0;
+    let mut event = town.event(&walker(|_| {}), &[from, from + Vec2::new(900.0, 0.0)]);
+    let door = DoorIn {
+        door: from + Vec2::new(900.0, 0.0),
+        inward: Vec2::UP,
+        through: None,
+    };
+    town.street.tell(&mut event, &EventWord::GoInAt(door));
+    town.steps(&mut event, 2);
+    assert_eq!(leaves(&mut town, &mut event), Some(near));
+}

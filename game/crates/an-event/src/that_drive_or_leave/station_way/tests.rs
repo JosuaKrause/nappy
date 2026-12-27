@@ -165,3 +165,49 @@ fn places_of_one_priority_come_off_in_the_old_heaps_order() {
     let popped: Vec<usize> = std::iter::from_fn(|| heap.pop()).collect();
     assert_eq!(popped, [4, 1, 3, 2, 0]);
 }
+
+#[test]
+fn from_the_door_itself_no_way_is_given() {
+    let mut street = town(&drawn(&["...."]), Cell::new(2, 0));
+    let laid = lay(&mut street);
+    let at = street
+        .ground
+        .map
+        .grid()
+        .rect_of(CellRect::new(2, 0, 1, 1))
+        .center();
+    let places = street.around(|around| laid.way_from(&around.on, at, Mover::on_foot(ON_FOOT)));
+    assert_eq!(places, []);
+}
+
+#[test]
+fn it_looks_toward_the_door_first_so_an_open_square_costs_it_little() {
+    let line = ".".repeat(60);
+    let lines = vec![line; 40];
+    let mut street = town(&lines, Cell::new(59, 20));
+    let laid = lay(&mut street);
+    assert_eq!(way(&mut street, &laid, Cell::new(0, 20)), [(59, 20)]);
+}
+
+#[test]
+fn a_place_found_again_by_a_cheaper_step_is_walked_by_that_one() {
+    // From the top of the way through the carriageway, or round by the sidewalk above; the short way past the
+    // carriageway to the door shuts after the figure is sent.
+    let lines = drawn(&[
+        "...########",
+        ".#.########",
+        ".#.########",
+        ".#.########",
+        ".#.########",
+        ".#.########",
+        ".=.........",
+        "#.########.",
+        "#.########.",
+        "#..........",
+    ]);
+    let mut street = town(&lines, Cell::new(1, 9));
+    let laid = lay(&mut street);
+    shut(&mut street, Cell::new(1, 7));
+    let corners = way(&mut street, &laid, Cell::new(0, 6));
+    assert_eq!(corners, [(0, 0), (2, 0), (2, 6), (10, 6), (10, 9), (1, 9)]);
+}

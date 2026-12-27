@@ -411,3 +411,114 @@ fn a_body_or_paving_beside_where_it_crosses_over_keeps_it_from_swerving() {
             .is_empty()
     );
 }
+
+#[test]
+fn a_swerve_is_a_tile_long_two_holes_a_tile_apart_are_one_and_none_runs_past_the_leg() {
+    let (hole, other) = hole_and_other();
+    let at = Town::new().past(1, 60.0);
+    let row = of_the_road();
+    let two = |apart: f64| {
+        Lays::in_a(Town::with(|draft| {
+            shut(draft, hole);
+            shut(draft, hole + Vec2::new(apart, 0.0));
+        }))
+    };
+    let end = Vec2::new(hole.x() + 300.0, at.y());
+    let lays = two(64.0);
+    let driven = lays.legs().driven(lays.stands(), &row, &[at, end]);
+    assert_eq!(driven.len(), 6, "one swerve round both: {driven:?}");
+    assert!((driven[2].x() - driven[1].x() - 32.0).abs() < 0.01);
+    assert!((driven[3].y() - other).abs() < 0.01);
+    // A leg that ends before the swerve back has no way round.
+    let lays = Lays::in_a(Town::with(|draft| shut(draft, hole)));
+    let short = Vec2::new(hole.x() + 30.0, at.y());
+    assert!(
+        lays.legs()
+            .driven(lays.stands(), &row, &[at, short])
+            .is_empty()
+    );
+}
+
+/// The turns of [`Corners`], but each begins where the car has already been.
+struct Behind(Corners);
+
+impl Turns for Behind {
+    fn turn_into_an_arm(&self, asked: &TurnAsk) -> Option<TurnNow> {
+        let mut turn = self.0.turn_into_an_arm(asked)?;
+        turn.entry = asked.at - asked.heading * 10.0;
+        Some(turn)
+    }
+    fn along(&self, turn: &TurnNow, covered: f64) -> (Vec2, Vec2) {
+        self.0.along(turn, covered)
+    }
+    fn places_of_a_long_turn(&self, turn: &TurnNow) -> Vec<Vec2> {
+        self.0.places_of_a_long_turn(turn)
+    }
+}
+
+#[test]
+fn somebody_on_foot_walks_no_further_than_the_street_goes() {
+    let row = walker(|_| {});
+    let at = Town::new().past(1, 60.0);
+    // Eight tiles on the street gives out into open ground he could walk over.
+    let lays = Lays::in_a(Town::with(|draft| {
+        for off in 8..40 {
+            let ahead = at + Vec2::new(f64::from(off) * 32.0, 0.0);
+            let tile = draft.so_far().map.grid().tile_at(ahead);
+            draft.set_tile(tile, base::TileType::Park);
+        }
+    }));
+    let leg = lays.leg(&row, at, Vec2::RIGHT, nowhere());
+    assert!(!leg.is_empty());
+    assert!(leg[1].x() - at.x() < 9.0 * 32.0, "{leg:?}");
+}
+
+#[test]
+fn a_leg_after_which_none_may_go_on_is_taken_only_where_there_is_no_other() {
+    let mut lays = Lays::in_a(Town::new());
+    let at = lays.town.past(1, 60.0);
+    let row = of_the_road();
+    let by_day = |lays: &Lays, at: Vec2| LegAsk {
+        rule: GoesOnBy::TheDaysRule,
+        ..lays.ask(&of_the_road(), at, Vec2::RIGHT, nowhere())
+    };
+    let straight = lays.leg(&row, at, Vec2::RIGHT, nowhere());
+    let end = straight[1];
+    for out in [Vec2::RIGHT, Vec2::UP, Vec2::DOWN] {
+        let further = lays
+            .legs()
+            .leg_out_by(lays.stands(), &lays.may, &by_day(&lays, end), out);
+        if !further.is_empty() {
+            lays.may.0.say((row.id(), further), false);
+        }
+    }
+    let leg = lays
+        .legs()
+        .next_leg(lays.stands(), &lays.may, &by_day(&lays, at));
+    assert!(!leg.is_empty() && leg != straight, "{leg:?}");
+}
+
+#[test]
+fn a_turn_said_to_begin_behind_it_is_no_way_through() {
+    let lays = Lays::in_a(Town::new());
+    let at = lays.town.past(1, 60.0);
+    let now = facts::CityNow {
+        map: &lays.town.street.ground.map,
+        today: &lays.town.street.ground.today,
+    };
+    let roads = ThroughRoads::over(now, Mover::vehicle(0.0));
+    let behind = Rc::new(Behind(Corners(
+        Rc::clone(&lays.town.lattice),
+        Default::default(),
+    )));
+    let legs = WayOn::new(roads, Rc::new(FakeWays::default()), behind);
+    let (way, junction) = (Cell::new(1, 0), Cell::new(2, 1));
+    for name in ["police_car", "fire_truck"] {
+        let ground = VehicleFootprint::of(name);
+        let on = legs.through(&lays.town.street.ground, at, way, junction, way, ground);
+        assert_eq!(on.len(), 2);
+        let out = Cell::new(0, 1);
+        let turned = legs.through(&lays.town.street.ground, at, way, junction, out, ground);
+        assert!(turned.is_empty(), "{name}: {turned:?}");
+    }
+}

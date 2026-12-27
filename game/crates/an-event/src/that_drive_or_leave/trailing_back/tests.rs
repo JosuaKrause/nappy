@@ -45,3 +45,16 @@ fn turned_round_on_the_spot_it_faces_the_new_way_at_once_and_another_route_is_wo
     ];
     assert!(back.is_straight(&longer, 2, 0.0));
 }
+
+#[test]
+fn a_bend_of_more_than_half_a_degree_is_followed_and_a_slighter_one_is_not() {
+    // The second stretch bends by 0.3 and by 2 degrees: so many px aside over its 100.
+    for (aside, straight) in [(0.524, true), (3.492, false)] {
+        let at = Vec2::new(0.0, 0.0);
+        let corner = at + Vec2::new(100.0, 0.0);
+        let route = [at, corner, corner + Vec2::new(100.0, aside)];
+        let lattice = base::StreetLattice::new(&base::CitySizes::of_the_game(), None);
+        let mut back = TrailingBack::new(*lattice.ground_rule().drawn());
+        assert_eq!(back.is_straight(&route, 2, 1.0), straight, "{aside}");
+    }
+}

@@ -62,7 +62,13 @@ fn its_strike_is_a_tenth_of_a_second_before_its_nose_and_nowhere_else() {
         town.put_her(at);
         town.strikes(&event)
     };
-    let reach = 60.0 * STRIKE_LEAD;
+    // A tenth of a second of its 60 px a second.
+    let reach = 6.0;
+    let nose = VehicleFootprint::of("police_car")
+        .core_extents(Vec2::RIGHT)
+        .x();
+    let inside = event.now().place + Vec2::new(nose - 1.0, 0.0);
+    assert!(!struck(&mut town, inside), "within its own body");
     assert!(struck(&mut town, before(&event, reach - 0.1)));
     assert!(!struck(&mut town, before(&event, reach + 0.1)));
     let half = VehicleFootprint::of("police_car").half_extents(Vec2::RIGHT);
@@ -724,4 +730,418 @@ fn a_berth_is_asked_of_each_stretch_where_it_begins_and_of_the_lane_it_lies_in()
         (to, with),
         "back in the lane it went out in"
     );
+}
+
+#[test]
+fn one_that_stands_does_not_set_off_while_it_would_strike_her_as_it_did() {
+    let mut town = Town::new();
+    let mut event = driving(&mut town);
+    town.put_her(before(&event, 3.0));
+    town.says.past_her.set(PastHerAnswer {
+        pace: 0.0,
+        may_set_off: false,
+        ..PastHerAnswer::NOTHING
+    });
+    town.steps(&mut event, 30);
+    // Its way is free again, and she is still a fifth of a second of its travel before its nose at the most.
+    town.says.past_her.set(PastHerAnswer::NOTHING);
+    let at = event.now().place;
+    town.put_her(before(&event, 11.9));
+    town.steps(&mut event, 30);
+    assert_eq!(event.now().place, at);
+    town.put_her(before(&event, 13.0));
+    town.steps(&mut event, 2);
+    assert!(event.now().place.x() > at.x());
+}
+
+#[test]
+fn a_car_that_strikes_her_drives_on_and_one_told_no_pace_stands_and_is_no_danger() {
+    let mut town = Town::new();
+    let mut event = driving(&mut town);
+    town.put_her(before(&event, 0.6));
+    town.steps(&mut event, 30);
+    assert!(
+        town.strikes(&event),
+        "it was driving, and its nose is at her"
+    );
+
+    let mut town = Town::new();
+    let from = town.past(1, 60.0);
+    town.put_her(town.past(1, 120.0));
+    town.says.past_her.set(PastHerAnswer {
+        pace: 0.0,
+        ..PastHerAnswer::NOTHING
+    });
+    let mut event = town.event(&car(|_| {}), &[from, town.past(1, 900.0)]);
+    // Long past its warning.
+    town.steps(&mut event, 600);
+    let her = town.street.her.place;
+    assert_eq!(event.now().place, from);
+    assert!(!town.strikes(&event) && !town.warns(&event, her));
+}
+
+#[test]
+fn one_that_is_kept_from_moving_slides_no_further_over() {
+    let mut town = Town::new();
+    let row = vehicle("police_car", |_| {});
+    town.put_her(town.past(1, 2000.0));
+    let mut event = town.event(&row, &[town.past(1, 60.0), town.past(1, 900.0)]);
+    town.steps(&mut event, 60);
+    town.says.berth.set(20.0);
+    town.put_her(before(&event, 0.6));
+    town.steps(&mut event, 60);
+    let held = event.now().place;
+    town.put_her(town.past(1, 2000.0));
+    town.steps(&mut event, 1);
+    let moved = event.now().place - held;
+    assert!(moved.y().abs() < 1.0, "{moved:?}");
+}
+
+#[test]
+fn a_standing_one_asks_whether_it_may_set_off_for_somebody_walking_far_off() {
+    let mut town = Town::new();
+    let from = town.past(1, 60.0);
+    town.put_her(town.past(1, 700.0));
+    town.street.on_the_street.going = Vec2::new(-1200.0, 0.0);
+    let mut event = town.event(&car(|_| {}), &[from, town.past(1, 900.0)]);
+    town.says.ways.take();
+    town.steps(&mut event, 1);
+    assert!(town.says.ways.take().iter().any(|way| way.1));
+}
+
+/// A car of the police's size facing right at `at` as its step is noted, she at `her`.
+fn noted_at(
+    town: &mut Town,
+    row: &Rc<EventDef>,
+    at: Vec2,
+    her: Vec2,
+) -> (CarDriving, ports::FakeCore) {
+    let mut car = CarDriving::of(row);
+    car.learn_what_it_is(row, &town.street.ground);
+    car.standing = false;
+    car.noted = Noted {
+        heading_was: Vec2::RIGHT,
+        known: true,
+        warning: 2.0,
+        ..Noted::default()
+    };
+    town.put_her(her);
+    let mut core = on_its_way(row, at);
+    core.her = Some(town.street.her.clone());
+    (car, core)
+}
+
+#[test]
+fn a_berth_is_asked_as_far_as_it_sees_or_warns_and_on_straight_pieces_alone() {
+    let mut town = Town::new();
+    let at = town.past(1, 60.0);
+    let row = vehicle("police_car", |_| {});
+    let asks = |town: &mut Town, row: &Rc<EventDef>, far: f64, walks: Option<Vec<Vec2>>| {
+        let (mut car, mut core) = noted_at(town, row, at, at + Vec2::new(far, 40.0));
+        if let Some(walks) = walks {
+            core.walks = walks;
+        }
+        town.says.berths.take();
+        town.street
+            .around(|around| car.berth_for_her(&core, around, at));
+        town.says.berths.take()
+    };
+    let touch = VehicleTouch::new(&VehicleFootprint::of("police_car"));
+    let sees = tuning::CAR_JUNCTION_SIGHT + town.lattice.widest_street_px();
+    let near = sees + touch.reach();
+    assert!(!asks(&mut town, &row, near, None).is_empty());
+    assert!(asks(&mut town, &row, near + 100.0, None).is_empty());
+    // A fast one sees as far as its warning.
+    let fast = vehicle("police_car", |d| {
+        d.route = RouteSpec::at(400.0, Kind::AlongStreet)
+    });
+    assert!(!asks(&mut town, &fast, near + 300.0, None).is_empty());
+    let slant = vec![at, at + Vec2::new(60.0, 40.0), at + Vec2::new(900.0, 40.0)];
+    let asked = asks(&mut town, &row, 100.0, Some(slant));
+    assert!(!asked.is_empty() && asked.iter().all(|one| one.heading == Vec2::RIGHT));
+}
+
+#[test]
+fn a_long_one_is_on_its_lanes_line_again_before_its_turn() {
+    let mut town = Town::new();
+    let at = town.past(1, 60.0);
+    for (turns_after, is_over) in [(40.0, false), (300.0, true)] {
+        let (mut car, mut core) = long_at(&mut town, at);
+        let corner = at + Vec2::new(turns_after, 0.0);
+        core.walks = vec![at, corner, corner + Vec2::new(0.0, 400.0)];
+        town.put_her(at + Vec2::new(100.0, 40.0));
+        core.her = Some(town.street.her.clone());
+        car.noted.known = true;
+        town.says.berth.set(5.0);
+        let by = town
+            .street
+            .around(|around| car.berth_for_her(&core, around, at));
+        assert_eq!(by > 0.0, is_over, "{turns_after}");
+    }
+}
+
+#[test]
+fn it_holds_its_line_only_before_a_box_it_is_coming_up_to_along_a_street() {
+    let mut town = Town::new();
+    let row = car(|_| {});
+    let up = town.lattice.streets(true).clone();
+    let lane = town.lane();
+    let holds = PastHerAnswer {
+        holds_before_the_junction: true,
+        ..PastHerAnswer::NOTHING
+    };
+    let room = |town: &mut Town, x: f64, heading: Vec2| {
+        let at = Vec2::new(x, lane);
+        let (mut car, mut core) = noted_at(town, &row, at, at + Vec2::new(0.0, 900.0));
+        car.past_her = holds;
+        core.heading = heading;
+        let road = facts::RoadShare::default();
+        town.street
+            .around(|around| car.room_to_its_line(&core, around, &road, at))
+    };
+    let coming = up.start_px(2) - 100.0;
+    assert!(room(&mut town, coming, Vec2::RIGHT) < 100.0);
+    let slant = Vec2::new(0.8, 0.6);
+    assert_eq!(room(&mut town, coming, slant), f64::INFINITY);
+    assert_eq!(
+        room(&mut town, up.middle_px(2), Vec2::RIGHT),
+        f64::INFINITY,
+        "inside it"
+    );
+    let far = up.start_px(2) - tuning::CAR_JUNCTION_SIGHT - 100.0;
+    assert_eq!(room(&mut town, far, Vec2::RIGHT), f64::INFINITY);
+}
+
+#[test]
+fn a_long_one_alone_waits_for_the_crowds_cars_in_a_box_and_for_any_where_it_turns_there() {
+    let mut town = Town::new();
+    let up = town.lattice.streets(true).clone();
+    let lane = town.lane();
+    let at = Vec2::new(up.start_px(2) - 150.0, lane);
+    let junction = Cell::new(2, 1);
+    let half = VehicleFootprint::of(base::vehicle_footprint::CROWD_CAR).half_extents(Vec2::RIGHT);
+    let mut held = OrderedMap::default();
+    held.insert(junction, RoadShare::HELD_UP);
+    let room = |town: &mut Town, long: bool, held_as: i64, turns: bool| {
+        let row = if long {
+            vehicle("fire_truck", |_| {})
+        } else {
+            car(|_| {})
+        };
+        let (mut car, mut core) = noted_at(town, &row, at, at + Vec2::new(0.0, 900.0));
+        if turns {
+            let corner = Vec2::new(up.middle_px(2), lane);
+            core.walks = vec![at, corner, corner + Vec2::new(0.0, 400.0)];
+        }
+        let mut road = facts::RoadShare::default();
+        let mut boxes = OrderedMap::default();
+        boxes.insert(junction, held_as);
+        road.asks(
+            &CarOnTheRoad::new(at, Vec2::RIGHT, half),
+            &DrivenWay::new(&VehicleFootprint::of("fire_truck")),
+        );
+        road.tell(&[], &boxes);
+        town.street
+            .around(|around| car.room_to_its_line(&core, around, &road, at))
+    };
+    // One of the crossing street's in the box stops the long one and not the short one.
+    assert!(room(&mut town, true, RoadShare::HELD_UP, false) < 100.0);
+    assert_eq!(
+        room(&mut town, false, RoadShare::HELD_UP, false),
+        f64::INFINITY
+    );
+    // One going its own way does not stop it, unless it turns there.
+    assert_eq!(room(&mut town, true, 2, false), f64::INFINITY);
+    assert!(room(&mut town, true, 2, true) < 100.0);
+}
+
+/// Somebody setting out across its way a little ahead: whether it comes over him.
+fn comes_over(road: &facts::RoadShare, at: Vec2) -> bool {
+    road.comes_over(at + Vec2::new(150.0, -100.0), Vec2::DOWN)
+}
+fn asks(town: &mut Town, car: &mut CarDriving, core: &ports::FakeCore) -> facts::RoadShare {
+    let mut road = facts::RoadShare::default();
+    let at = core.place;
+    car.asks_for_room(
+        core,
+        &town.street.ground,
+        &town.street.lights,
+        &mut road,
+        at,
+    );
+    // The next tick's telling keeps what it asked.
+    road.tell(&[], &OrderedMap::default());
+    road
+}
+
+#[test]
+fn one_that_is_held_comes_over_nobody_and_one_in_a_box_is_not_held() {
+    let mut town = Town::new();
+    let at = town.past(1, 200.0);
+    let (mut car, core) = long_at(&mut town, at);
+    assert!(comes_over(&asks(&mut town, &mut car, &core), at));
+    car.past_her = PastHerAnswer {
+        pace: 0.0,
+        ..PastHerAnswer::NOTHING
+    };
+    assert!(
+        !comes_over(&asks(&mut town, &mut car, &core), at),
+        "she holds it"
+    );
+    car.past_her = PastHerAnswer {
+        holds_before_the_junction: true,
+        ..PastHerAnswer::NOTHING
+    };
+    assert!(
+        !comes_over(&asks(&mut town, &mut car, &core), at),
+        "before the box"
+    );
+    let inside = Vec2::new(town.lattice.streets(true).middle_px(2), town.lane());
+    let (mut car, core) = long_at(&mut town, inside);
+    car.past_her = PastHerAnswer {
+        holds_before_the_junction: true,
+        ..PastHerAnswer::NOTHING
+    };
+    assert!(
+        comes_over(&asks(&mut town, &mut car, &core), inside),
+        "in the box"
+    );
+}
+
+#[test]
+fn it_clears_nothing_on_red_nor_past_where_it_stops() {
+    let mut town = Town::new();
+    let lane = town.lane();
+    let at = town.past(MAIN - 1, 100.0);
+    let junction = Cell::new(MAIN as i32, 1);
+    for _ in 0..6000 {
+        if town.street.lights.is_red(junction, false) {
+            break;
+        }
+        town.street.lights.advance(STEP);
+    }
+    assert!(town.street.lights.is_red(junction, false));
+    let at = Vec2::new(at.x(), lane);
+    let (mut car, mut core) = long_at(&mut town, at);
+    car.noted.left = f64::INFINITY;
+    core.walks = vec![at, at + Vec2::new(900.0, 0.0)];
+    let mut road = asks(&mut town, &mut car, &core);
+    assert!(road.boxes_cleared().iter().next().is_none(), "on red");
+    let at = town.past(1, 60.0);
+    let (mut car, core) = long_at(&mut town, at);
+    car.noted.left = 50.0;
+    let mut road = asks(&mut town, &mut car, &core);
+    assert!(
+        road.boxes_cleared().iter().next().is_none(),
+        "it stops before it"
+    );
+}
+
+#[test]
+fn a_long_one_comes_down_behind_a_car_rather_than_stop_at_once() {
+    let mut town = Town::new();
+    let row = vehicle("fire_truck", |_| {});
+    let ahead = town.past(1, 600.0);
+    town.put_her(town.past(1, 2000.0));
+    let mut event = town.event(&row, &[town.past(1, 60.0), town.past(5, 0.0)]);
+    let full = row.speed() * STEP;
+    let mut in_between = 0;
+    for _ in 0..600 {
+        tell(&mut town, Some((ahead, Vec2::RIGHT)));
+        town.steps(&mut event, 1);
+        let covered = event.seen().covered_last_step;
+        in_between += i32::from(covered > 0.1 * full && covered < 0.9 * full);
+    }
+    assert!(in_between > 3, "{in_between}");
+}
+
+#[test]
+fn a_turn_it_was_already_facing_her_before_is_not_refused_nor_one_that_begins_its_leaving() {
+    let mut town = Town::new();
+    let row = car(|_| {});
+    let at = town.past(1, 200.0);
+    let refused = |town: &mut Town, ahead_before: bool, leaving: bool, her: Vec2, to: Vec2| {
+        let (mut car, mut core) = noted_at(town, &row, at, her);
+        car.noted.ahead_before = ahead_before;
+        car.noted.was = f64::INFINITY;
+        core.heading = Vec2::UP;
+        if leaving {
+            core.phase = EventPhase::Leaving;
+        }
+        core.its_move = (town.street.moves.proposed).join(facts::MoveProposal::new(false), at);
+        let moving = town.street.moves.proposed.the_move_mut(core.its_move);
+        moving.expect("it joined").propose_to(at, to);
+        town.street
+            .around(|around| car.check(&mut core, around, false));
+        (core.heading, car.standing)
+    };
+    // She is above it on the road, in front of it once it faces up the screen.
+    let below = at + Vec2::new(0.0, -60.0);
+    let (turned, _) = refused(&mut town, false, false, below, at);
+    assert_eq!(turned, Vec2::RIGHT, "it turns onto her: taken back");
+    let (turned, _) = refused(&mut town, true, false, below, at);
+    assert_eq!(turned, Vec2::UP);
+    // Refused a step into her as it sets out to leave, it keeps the way it leaves in.
+    let ahead = at + Vec2::new(0.0, -75.0);
+    let into = at + Vec2::new(0.0, -40.0);
+    let (turned, _) = refused(&mut town, false, true, ahead, into);
+    assert_eq!(turned, Vec2::UP);
+    let moved = town
+        .street
+        .moves
+        .proposed
+        .all()
+        .last()
+        .map(|(_, one)| one.steps_to());
+    assert_eq!(moved, Some(at), "the step itself is taken back");
+}
+
+#[test]
+fn it_projects_and_warns_no_further_than_the_line_it_will_hold_at() {
+    let mut town = Town::new();
+    let row = car(|_| {});
+    let at = town.past(1, 200.0);
+    let (mut car, core) = noted_at(&mut town, &row, at, at + Vec2::new(0.0, 900.0));
+    car.noted.line = 30.0;
+    car.noted.asked_at = at;
+    let reach = half_long("police_car") + tuning::PLAYER_BODY_RADIUS;
+    // Past the line by more than its strike reaches, and well within its warning's way.
+    let her = HerNow::standing(at + Vec2::new(reach + 60.0, 0.0), Vec2::RIGHT);
+    assert!(!car.will_strike(&core, &town.street.ground, &her));
+    assert!(!car.closes_on(&core, &town.street.ground, &her));
+    car.noted.line = f64::INFINITY;
+    assert!(car.will_strike(&core, &town.street.ground, &her));
+    assert!(car.closes_on(&core, &town.street.ground, &her));
+}
+
+#[test]
+fn one_that_stops_where_it_arrives_projects_no_further_than_there() {
+    let mut town = Town::new();
+    let row = car(|d| d.route = RouteSpec::at(60.0, Kind::AlongStreet).parking_where_it_arrives());
+    let at = town.past(1, 200.0);
+    let (mut car, mut core) = noted_at(&mut town, &row, at, at + Vec2::new(0.0, 900.0));
+    car.noted.line = f64::INFINITY;
+    core.walks = vec![at, at + Vec2::new(30.0, 0.0)];
+    let reach = half_long("police_car") + tuning::PLAYER_BODY_RADIUS;
+    let past = HerNow::standing(at + Vec2::new(reach + 60.0, 0.0), Vec2::RIGHT);
+    assert!(!car.will_strike(&core, &town.street.ground, &past));
+    let before = HerNow::standing(at + Vec2::new(reach + 20.0, 0.0), Vec2::RIGHT);
+    assert!(car.will_strike(&core, &town.street.ground, &before));
+}
+
+#[test]
+fn one_that_stands_and_proposes_no_step_stands_on() {
+    let mut town = Town::new();
+    let row = car(|_| {});
+    let at = town.past(1, 200.0);
+    let (mut car, mut core) = noted_at(&mut town, &row, at, at + Vec2::new(0.0, 900.0));
+    car.standing = true;
+    car.noted.was = f64::INFINITY;
+    core.heading = Vec2::RIGHT;
+    core.its_move = (town.street.moves.proposed).join(facts::MoveProposal::new(false), at);
+    let moving = town.street.moves.proposed.the_move_mut(core.its_move);
+    moving.expect("it joined").propose_to(at, at);
+    town.street
+        .around(|around| car.check(&mut core, around, false));
+    assert!(car.standing);
 }

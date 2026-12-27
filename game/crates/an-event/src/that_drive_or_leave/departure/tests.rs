@@ -288,3 +288,157 @@ fn a_guard_who_leaves_his_barrier_takes_the_far_one_along_and_keeps_off_the_band
         assert!(!holds_tile(keeps_off, on));
     }
 }
+
+#[test]
+fn one_that_slides_along_something_keeps_its_way_while_it_still_makes_ground() {
+    let mut town = Town::new();
+    let (mut event, at) = over(&mut town, Vec::new());
+    town.street.tell(&mut event, &EventWord::Retire);
+    // A step gets nine tenths of what it wants, along the way it goes.
+    let step = 60.0 * STEP;
+    for _ in 0..60 {
+        let from = event.now().place;
+        town.street.ways.ends_at = Some(from - Vec2::new(step * 0.9, 0.0));
+        town.steps(&mut event, 1);
+    }
+    town.street.ways.ends_at = None;
+    assert_eq!(event.now().facing, -Vec2::RIGHT);
+    assert!(at.x() - event.now().place.x() > 50.0);
+}
+
+#[test]
+fn one_that_paces_leaves_away_from_her_when_its_task_is_done_on_either_half_of_its_beat() {
+    for steps in [30, 90] {
+        let mut town = Town::new();
+        let from = town.past(1, 100.0);
+        town.put_her(from + Vec2::new(30.0, 60.0));
+        let row =
+            walker(|d| d.route = RouteSpec::at(60.0, rows::route_spec::Kind::AlongStreet).pacing());
+        let mut event = town.event(&row, &[from, from + Vec2::new(60.0, 0.0)]);
+        town.steps(&mut event, steps);
+        town.street
+            .tell(&mut event, &EventWord::LeaveForACompletedTask);
+        let away = (event.now().place - town.street.her.place).normalized();
+        assert!(event.now().facing.distance_to(away) < 0.01, "{steps}");
+    }
+}
+
+#[test]
+fn it_looks_round_after_half_a_second_of_making_no_ground() {
+    for (held, looks) in [(28, false), (33, true)] {
+        let mut town = Town::new();
+        let (mut event, at) = over(&mut town, Vec::new());
+        town.street.ways.out = Some(vec![at + Vec2::new(0.0, 300.0)]);
+        town.street.tell(&mut event, &EventWord::Retire);
+        // A step gets a tenth of what it wants, which is no ground made.
+        for _ in 0..held {
+            let from = event.now().place;
+            town.street.ways.ends_at = Some(from - Vec2::new(0.1, 0.0));
+            town.steps(&mut event, 1);
+        }
+        town.street.ways.ends_at = None;
+        town.steps(&mut event, 5);
+        assert_eq!(event.now().facing.y() > 0.9, looks, "{held}");
+    }
+}
+
+#[test]
+fn with_nobody_to_watch_it_the_backstop_ends_even_what_must_clear_her_sight() {
+    let row = walker(|_| {});
+    let mut town = Town::new();
+    let mut core = ports::FakeCore::of(&row, Vec2::new(500.0, 500.0));
+    let mut leaving = Departure {
+        begun: true,
+        must_clear_sight: true,
+        leaving_for: LEAVING_GIVES_UP,
+        ..Departure::default()
+    };
+    town.street.around(|around| {
+        around.her = None;
+        leaving.step_leaving(&mut core, around, STEP);
+    });
+    assert_eq!(core.phase, EventPhase::Gone);
+}
+
+#[test]
+fn what_it_trails_behind_it_counts_before_it_is_gone() {
+    let mut town = Town::new();
+    let row = town
+        .street
+        .row(|row| row.out_of_sight_beyond() > tuning::OUT_OF_SIGHT + 40.0);
+    let at = town.past(1, 60.0);
+    town.put_her(at + Vec2::new(100.0, 0.0));
+    let departs = make_one_that_drives_or_leaves(AbilityKind::Departure, &row).expect("one of its");
+    let mut spawn = crate::the_event::testing::asked(&row);
+    spawn.at = at;
+    let mut event = town.street.spawned(&spawn, vec![departs]);
+    town.street
+        .tell(&mut event, &EventWord::LeaveForACompletedTask);
+    let mut last = 0.0;
+    while event.now().phase != EventPhase::Gone {
+        town.steps(&mut event, 1);
+        last = event.now().place.distance_to(town.street.her.place);
+        assert!(last < 3000.0);
+    }
+    assert!(last > row.out_of_sight_beyond(), "{last}");
+}
+
+#[test]
+fn once_it_has_faced_her_it_turns_away() {
+    let row = walker(|_| {});
+    let at = Vec2::new(500.0, 500.0);
+    let her = HerNow::standing(at + Vec2::new(0.0, 80.0), Vec2::RIGHT);
+    let mut town = Town::new();
+    let mut core = ports::FakeCore::of(&row, at);
+    let mut leaving = Departure::default();
+    town.street.her = her.clone();
+    town.street.around(|around| {
+        let on = &mut around.on;
+        leaving.begin(&Begin::FacingHerFirst(1.0), &mut core, Some(&her), on);
+        leaving.step_leaving(&mut core, around, 2.0);
+    });
+    assert_eq!(core.heading, Vec2::UP);
+}
+
+#[test]
+fn walled_off_straight_away_it_goes_along_the_side_that_takes_it_farther() {
+    for (her_off, down) in [(-20.0, true), (20.0, false)] {
+        let mut town = Town::new();
+        let at = town.past(1, 60.0);
+        town.put_her(at + Vec2::new(-100.0, her_off));
+        let row = walker(|d| {
+            d.route = RouteSpec::none();
+            d.departs_at = 60.0;
+        });
+        let mut event = town.event_with(&row, &[at], &With(Vec::new()));
+        town.street.ways.out = Some(Vec::new());
+        let side = town.street.ways.tile;
+        let column = (at.x() / side) as i32;
+        let row_of = (at.y() / side) as i32;
+        // Every tile of the column to the right of her is shut.
+        town.street.ways.shut = (-9..10)
+            .map(|off| Cell::new(column + 1, row_of + off))
+            .collect();
+        town.street.tell(
+            &mut event,
+            &leave_along(Vec::new(), None, CellRect::default()),
+        );
+        town.steps(&mut event, 200);
+        assert_eq!(event.now().place.y() > at.y(), down, "{her_off}");
+        assert!(event.now().facing.y().abs() > 0.9, "along the wall");
+    }
+}
+
+#[test]
+fn it_walks_two_legs_in_a_step_where_one_is_shorter_than_the_step() {
+    let mut town = Town::new();
+    let (mut event, at) = over(&mut town, Vec::new());
+    town.street
+        .tell(&mut event, &EventWord::GoOnBy(GoesOnBy::AnyWay));
+    let short = at + Vec2::new(0.0, 0.25);
+    *town.says.legs.borrow_mut() = vec![vec![short, short + Vec2::new(0.0, 90.0)], vec![at, short]];
+    town.street.tell(&mut event, &EventWord::Retire);
+    town.steps(&mut event, 1);
+    assert_eq!(town.says.asked_for_legs.take().len(), 2);
+    assert!((event.now().place.y() - at.y() - 1.0).abs() < 0.01);
+}
