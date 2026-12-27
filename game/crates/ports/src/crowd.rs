@@ -1007,6 +1007,8 @@ pub struct FakeCrowd {
     /// The crosswalk a held car was asked to wait at, and what was last said to those that come by there.
     pub waits_at: Option<(StreetId, Cell)>,
     pub another_follows: Option<bool>,
+    /// The car that hit her today.
+    pub struck: Option<CarId>,
 }
 
 impl PassersBy for FakeCrowd {
@@ -1082,7 +1084,7 @@ impl Crowd for FakeCrowd {
         self.bodies.iter().collect()
     }
     fn car_that_struck_her(&self) -> Option<CarId> {
-        None
+        self.struck
     }
     fn seen(&self) -> Vec<&CrowdSeen> {
         self.seen.iter().collect()

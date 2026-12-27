@@ -20,7 +20,7 @@ saves-and-counts	BuildInfo	is_the_release_candidate	calls	2	src/autoload/game_sa
 the-run-log	BuildInfo	source_version	calls	2	src/autoload/telemetry.gd:167
 screens	BuildInfo	version_text	calls	1	src/ui/title_screen.gd:179
 escape-building	CityExit	Kind.BRIDGE	reads	3	src/finale/finale_planner.gd:185
-day-flow	CityExit	Kind.TUNNEL	reads	3	src/day/escape_walk_in.gd:28
+day-flow	CityExit	Kind.TUNNEL	reads	3	src/day/escape_walk_in.gd:28	base::CityExit::Tunnel
 escape-building	CityExit	Kind.TUNNEL	reads	6	src/finale/finale_planner.gd:177
 escape-building	CityExit	name_of	calls	1	src/finale/finale_planner.gd:142	maybe: ports::DawnsDraw::name_of
 the-run-log	CityExit	name_of	calls	1	src/telemetry/telemetry_observer.gd:427	maybe: ports::DawnsDraw::name_of
@@ -1640,9 +1640,9 @@ the-event-manager	CityMap	route_cells	calls	2	src/events/simulation/walk_siting.
 the-run-log	CityMap	route_cells	calls	1	src/telemetry/telemetry_map.gd:250	facts::CityMap::route_cells
 seals	CityMap	seal_soft_tile	calls	1	src/routes/seal_planner.gd:1801	facts::Today::seal_soft_tile
 closures-and-regions	CityMap	set_closure_tree_pits	calls	2	src/routes/closure_planner.gd:132	facts::Today::set_closure_tree_pits
-day-flow	CityMap	set_fenced_park_state	calls	1	src/run/day_director.gd:252
+day-flow	CityMap	set_fenced_park_state	calls	1	src/run/day_director.gd:252	facts::DawnWishes::fenced
 seals	CityMap	set_seal_tree_pits	calls	2	src/routes/seal_planner.gd:355	facts::Today::set_seal_tree_pits
-day-flow	CityMap	set_spent_calm	calls	1	src/run/day_director.gd:248
+day-flow	CityMap	set_spent_calm	calls	1	src/run/day_director.gd:248	facts::DawnWishes::spent_calm
 city-making	CityMap	set_tile	calls	4	src/city/city_generator.gd:868	facts::CityDraft::set_tile
 routes	CityMap	shut_calm	calls	1	src/routes/route_tree.gd:393	facts::Today::shut_calm
 hints	CityMap	soft_sealed_tiles	calls	1	src/player/hints/shut_streets.gd:47	facts::Today::soft_sealed_tiles
@@ -2352,7 +2352,7 @@ closures-and-regions	RegionPlan	door_segments	calls	3	src/routes/closure_planner
 resistance	RegionPlan	door_segments	calls	1	src/resistance/resistance_director.gd:2147	facts::RegionPlan::door_segments
 street-things	RegionPlan	door_segments	calls	2	src/city/city.gd:1518	facts::RegionPlan::door_segments
 the-event-manager	RegionPlan	door_segments	calls	2	src/events/simulation/day_planner.gd:175	facts::RegionPlan::door_segments
-day-flow	RegionPlan	gate_states	calls	1	src/run/day_director.gd:342
+day-flow	RegionPlan	gate_states	calls	1	src/run/day_director.gd:342	facts::RegionPlan::gates
 street-things	RegionPlan	lights_taken_down	calls	1	src/city/city.gd:1494	facts::RegionPlan::lights_taken_down
 closures-and-regions	RegionPlan	new	makes	1	src/routes/region_planner.gd:597	facts::RegionPlan::new
 closures-and-regions	RegionPlan	take_down_lights	calls	1	src/routes/region_planner.gd:619	facts::RegionPlan::take_down_lights
@@ -2832,7 +2832,7 @@ an-event	WorldMap	list_move	calls	1	src/events/simulation/event_instance.gd:2150
 crowd	WorldMap	list_move	calls	1	src/crowd/lane_mover.gd:593	facts::ProposedMoves::join
 the-cordon	WorldMap	list_move	calls	1	src/resistance/park_cordon.gd:1708	facts::ProposedMoves::join
 the-event-manager	WorldMap	obstruct_body	calls	1	src/events/simulation/event_spawner.gd:74	maybe: facts::Today::obstruct_body
-day-flow	WorldMap	obstruct_tiles	calls	1	src/day/doorstep_hold.gd:24	maybe: facts::Today::obstruct_tiles
+day-flow	WorldMap	obstruct_tiles	calls	1	src/day/doorstep_hold.gd:24	facts::Today::obstruct_tiles
 street-things	WorldMap	obstruct_tiles	calls	2	src/city/city.gd:1906	facts::Today::obstruct_tiles
 the-cordon	WorldMap	obstruct_tiles	calls	1	src/resistance/park_cordon.gd:1553	maybe: facts::Today::obstruct_tiles
 resistance	WorldMap	obstructed_tiles	calls	1	src/resistance/resistance_director.gd:2634	facts::WorldMap::obstructed_tiles
@@ -2852,7 +2852,7 @@ hints	WorldMap	passable	calls	2	src/player/hints/shut_streets.gd:57	facts::World
 resistance	WorldMap	passable	calls	4	src/resistance/happenings.gd:673	facts::WorldMap::passable
 street-judge	WorldMap	passable	calls	1	src/events/model/plan_builder.gd:208	facts::WorldMap::passable
 picture-tables	WorldMap	pavement_inward	calls	1	src/events/simulation/event_footprints.gd:332
-day-flow	WorldMap	release_obstruction	calls	1	src/day/doorstep_hold.gd:35	maybe: facts::Today::release_obstruction
+day-flow	WorldMap	release_obstruction	calls	1	src/day/doorstep_hold.gd:35	facts::Today::release_obstruction
 street-things	WorldMap	release_obstruction	calls	2	src/city/city.gd:1911	facts::Today::release_obstruction
 the-cordon	WorldMap	release_obstruction	calls	1	src/resistance/park_cordon.gd:388	maybe: facts::Today::release_obstruction
 the-event-manager	WorldMap	release_obstruction	calls	13	src/events/simulation/event_spawner.gd:327	maybe: facts::Today::release_obstruction
@@ -3226,7 +3226,7 @@ dawn-phases	DaySpec	keeps_the_home_streets_clear	calls	1	src/events/model/dawn_c
 the-event-manager	DaySpec	keeps_the_home_streets_clear	calls	2	src/events/simulation/day_planner.gd:177	rows::DaySpec::keeps_the_home_streets_clear
 dawn-phases	DaySpec	keeps_the_unused_calm_clean	calls	2	src/events/model/dawn_context.gd:426	rows::DaySpec::keeps_the_unused_calm_clean
 dawn-phases	DaySpec	marbles_a_street	calls	1	src/events/model/dawn_phases/dawn_draw.gd:57	rows::DaySpec::marbles_a_street
-day-flow	DaySpec	new	makes	3	src/day/day_controller.gd:18
+day-flow	DaySpec	new	makes	3	src/day/day_controller.gd:18	away: the root hands the day's row in
 frame-figures	DaySpec	new	makes	1	src/dev/debug_readout.gd:102	away: the root hands the day's row in
 the-event-manager	DaySpec	new	makes	1	src/events/simulation/events_ahead.gd:35
 dawn-phases	DaySpec	notices_one_at_a_time	calls	1	src/events/model/dawn_context.gd:341	rows::DaySpec::notices_one_at_a_time
