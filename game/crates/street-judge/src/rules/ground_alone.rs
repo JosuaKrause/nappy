@@ -50,15 +50,16 @@ impl Rule for MainRoadOpen {
     }
 }
 
-/// Nothing shuts the road of a street kept open for the fire's engine. What stands on the sidewalk beside it is none of this
-/// rule's. Replaces `src/events/model/street_rules/kept_road_rule.gd`.
+/// Nothing shuts the road of a street kept open for the fire's engine, its zebras included, which are road like the rest.
+/// What stands on the sidewalk beside it is none of this rule's. Replaces
+/// `src/events/model/street_rules/kept_road_rule.gd`.
 pub(crate) struct KeptRoad(pub(crate) FireStreets);
 
 impl Rule for KeptRoad {
     fn allows(&mut self, asked: &mut Asked<'_>) -> bool {
         let (map, plan) = (asked.city.map, &asked.candidate.plan);
         let is_kept = |tile: &Cell| {
-            (map.is_carriageway(*tile) || map.is_crossing(*tile))
+            map.is_carriageway(*tile)
                 && map
                     .street_network()
                     .segment_containing(*tile)
