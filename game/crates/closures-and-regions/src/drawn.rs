@@ -33,7 +33,8 @@ pub(crate) fn rows() -> EventCatalogue {
     )
 }
 
-/// What a case changes about the drawn city.
+/// The drawn city and its ground before the first day.
+#[derive(Clone)]
 pub(crate) struct City {
     pub map: CityMap,
     pub today: Today,
@@ -123,6 +124,16 @@ pub(crate) fn city_with(parks: &[Cell], more: impl FnOnce(&mut CityDraft)) -> Ci
 /// A tree of routes along the whole of each of `streets`, by their upper or left sidewalk: a route begins in the
 /// junction before its street, which it ends at, and runs through every cell of the street.
 pub(crate) fn tree_along(city: &City, streets: &[StreetId]) -> RouteTree {
+    tree_with(city, streets, false, FoundCorridor::default())
+}
+
+/// `tree_along()`, by the lower or right sidewalk where `far`, and with the corridor `found`.
+pub(crate) fn tree_with(
+    city: &City,
+    streets: &[StreetId],
+    far: bool,
+    found: FoundCorridor,
+) -> RouteTree {
     let map = &city.map;
     let routes: Vec<Vec<Cell>> = streets
         .iter()
@@ -134,9 +145,14 @@ pub(crate) fn tree_along(city: &City, streets: &[StreetId]) -> RouteTree {
             } else {
                 (Cell::DOWN, rect.size.y)
             };
+            let side = if far {
+                Cell::new(step.y * (rect.size.x - 1), step.x * (rect.size.y - 1))
+            } else {
+                Cell::ZERO
+            };
             let mut cells: Vec<Cell> = Vec::new();
             for at in -1..long {
-                let tile = rect.position + Cell::new(step.x * at, step.y * at);
+                let tile = rect.position + side + Cell::new(step.x * at, step.y * at);
                 let cell = map.route_cells().cell_of(tile);
                 if cells.last() != Some(&cell) {
                     cells.push(cell);
@@ -187,6 +203,6 @@ pub(crate) fn tree_along(city: &City, streets: &[StreetId]) -> RouteTree {
         adopted: routes,
         end_tiles,
     };
-    let corridor = Corridor::new(FoundCorridor::default(), Rc::clone(&grid), map);
+    let corridor = Corridor::new(found, Rc::clone(&grid), map);
     RouteTree::grown(grown, grid, corridor, map)
 }

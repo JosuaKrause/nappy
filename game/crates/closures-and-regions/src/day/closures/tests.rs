@@ -2,9 +2,10 @@
 //! `tests/test_routes_closures_a.gd`, `_b`, `_c` and `tests/test_routes_fallen_trees.gd`.
 
 use super::*;
-use crate::drawn::{City, MAIN_ROAD, PARKS, SPLIT, city, city_with, key, tree_along};
+use crate::drawn::{City, MAIN_ROAD, PARKS, SPLIT, city, city_with, key, tree_along, tree_with};
+use base::TileType;
 use base::tuning::{DAY_LENGTH_SECONDS, RUN_LENGTH_DAYS};
-use facts::{CityFixtures, DawnWishes, RouteTree};
+use facts::{CityFixtures, DawnWishes, FoundCorridor, RouteTree};
 use rows::DaySpec;
 use rows::fixture::Fixture;
 
@@ -342,4 +343,87 @@ fn a_fenced_parks_fence_is_no_street_of_the_days_quota() {
             .iter()
             .all(|closure| closure.kind() == ClosureKind::Park)
     );
+}
+
+#[test]
+fn a_street_between_two_routes_is_tried_sooner_than_another_beside_them() {
+    let city = city();
+    let mut dawn = dawn(&city, 2);
+    let gap = dawn.tree.rim()[0];
+    let mut found = FoundCorridor::default();
+    found.gaps.insert(gap);
+    dawn.tree = tree_with(&city, &walked(), false, found);
+    let first = |street: StreetId| {
+        (0..600)
+            .filter(|&seed| pool(&city, &dawn, seed)[0].key() == street)
+            .count()
+    };
+    let beside: usize = dawn.tree.rim()[1..]
+        .iter()
+        .map(|&street| first(street))
+        .sum();
+    let each = beside / (dawn.tree.rim().len() - 1);
+    assert!(first(gap) > each * 2, "{} against {each}", first(gap));
+}
+
+#[test]
+fn a_refused_closure_leaves_no_barrier_behind_for_the_next_one() {
+    // Two streets alone lead away from hers, so one of them may close and then not the other.
+    let ways = [key(1, 5, false), key(3, 5, false)];
+    let city = city_with(&PARKS[..2], |draft| {
+        for street in [
+            key(2, 4, true),
+            key(2, 5, true),
+            key(3, 4, true),
+            key(3, 5, true),
+        ] {
+            let network = draft.laid().street_network();
+            let rect = network.by_key(street).expect("a street").tile_rect();
+            draft.fill_rect(rect, TileType::Building);
+        }
+    });
+    let far = key(9, 9, false);
+    let number = day_closing(&city, 3);
+    let mut dawn = self::dawn(&city, number);
+    dawn.tree = tree_along(&city, &[]);
+    for segment in city.map.street_network().segments() {
+        if !ways.contains(&segment.key()) && segment.key() != far {
+            dawn.fires.kept_open.insert(segment.key());
+        }
+    }
+    for seed in 0..30 {
+        let closed = streets_of(&dawn.closes(&city, seed).0);
+        assert_eq!(closed.len(), 2, "seed {seed}: {closed:?}");
+        assert!(closed.contains(&far));
+    }
+}
+
+#[test]
+fn a_fenced_parks_ground_is_no_way_to_anything() {
+    let city = city();
+    let areas = city.now().calm_areas();
+    let mut today = city.today.clone();
+    let wishes = DawnWishes {
+        day: 8,
+        act: 1,
+        fenced: Some((PARKS[1], 1)),
+        spent_calm: vec![PARKS[1]],
+    };
+    today.repaint(
+        &city.map,
+        &facts::CityState::new(),
+        &wishes,
+        &mut RunTrace::new(),
+    );
+    let grid = ReachabilityGrid::build(city.now(), None);
+    let mut shut = OrderedSet::new();
+    for street in round(PARKS[2]) {
+        shut.insert(street);
+    }
+    assert!(invariant_holds(city.now(), &grid, &areas, &shut, &[]));
+    let fenced = CityNow {
+        map: &city.map,
+        today: &today,
+    };
+    assert!(!invariant_holds(fenced, &grid, &areas, &shut, &[]));
 }

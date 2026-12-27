@@ -5,6 +5,7 @@ use super::*;
 use crate::drawn::{City, MAIN_ROAD, SPLIT, city, city_with, key, rows, tree_along};
 use base::tuning::{DAY_LENGTH_SECONDS, PLAYER_BODY_RADIUS, RUN_LENGTH_DAYS};
 use base::{Cell, OrderedMap, StreetId, TileType};
+use facts::WorldMap;
 use rows::DaySpec;
 
 fn walled_day() -> i64 {
@@ -166,4 +167,15 @@ fn an_alley_that_comes_out_in_both_regions_is_walled_at_both_mouths_and_no_other
         .map(|body| body.row().look().guard_sides().to_vec())
         .collect();
     assert_eq!(guards, [vec![-1], vec![1]]);
+}
+
+#[test]
+fn a_doors_bodies_stand_as_a_door_and_face_along_their_street() {
+    let city = city();
+    let plan = planned(&city, &[border(2)], walled_day());
+    assert!(!plan.door_plans().is_empty());
+    for body in plan.door_plans() {
+        assert!(body.is_door());
+        assert_eq!(body.faces(), Vec2::DOWN);
+    }
 }

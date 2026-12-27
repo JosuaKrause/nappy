@@ -2,10 +2,10 @@
 //! `tests/test_fire_streets.gd`.
 
 use super::*;
-use crate::drawn::{City, city, city_with, key, rows, tree_along};
+use crate::drawn::{City, city, city_with, key, rows, tree_along, tree_with};
 use base::tuning::{DAY_LENGTH_SECONDS, RUN_LENGTH_DAYS};
-use facts::PrecinctSpan;
 use facts::map::street_network::Segment;
+use facts::{FoundCorridor, PrecinctSpan};
 use rows::DaySpec;
 
 /// A row of streets running across with houses above it.
@@ -131,5 +131,36 @@ fn no_house_burns_on_the_streets_round_her_block_while_they_are_kept_clear() {
         let clear = DaySpec::for_day(day, DAY_LENGTH_SECONDS).keeps_the_home_streets_clear();
         let fires = planned(&city, &[beside_home], day, &RegionPlan::new());
         assert_eq!(fires.may_burn_on(beside_home), !clear, "day {day}");
+    }
+}
+
+#[test]
+fn a_route_on_the_sidewalk_away_from_the_houses_burns_none() {
+    let city = city();
+    let spec = DaySpec::for_day(fire_day(), DAY_LENGTH_SECONDS);
+    let tree = tree_with(&city, &[across(5)], true, FoundCorridor::default());
+    let day = DayToPlan {
+        spec: &spec,
+        tree: &tree,
+    };
+    assert!(plan(day, &rows(), city.now(), &RegionPlan::new()).is_empty());
+}
+
+#[test]
+fn no_house_burns_on_a_pedestrian_street_of_one_block() {
+    let paved = city_with(&[], |draft| {
+        draft.add_precinct(PrecinctSpan {
+            runs_up: false,
+            corridor: i64::from(ROW),
+            from_block: 3,
+            to_block: 3,
+        });
+    });
+    for x in 0..11 {
+        let street = paved.street(x, ROW, false);
+        if paved.map.is_a_precinct(&street) {
+            let fires = planned(&paved, &[street.key()], fire_day(), &RegionPlan::new());
+            assert!(!fires.may_burn_on(street.key()));
+        }
     }
 }

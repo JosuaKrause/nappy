@@ -37,6 +37,7 @@ struct Case {
     fires: Option<FireStreets>,
     doors: Option<FrontPlaces>,
     escape: bool,
+    walk: Option<DayWalk>,
 }
 
 struct Planned {
@@ -52,7 +53,7 @@ fn planned(
     falls: Option<&mut FallPlaces>,
 ) -> Planned {
     let spec = DaySpec::for_day(day, DAY_LENGTH_SECONDS);
-    let walk = city.walk(&walked());
+    let walk = case.walk.clone().unwrap_or_else(|| city.walk(&walked()));
     let alleys = OrderedSet::new();
     let mut today = city.today();
     let bodies = plan_day(
@@ -170,7 +171,7 @@ fn a_hard_seal_leaves_no_way_past_and_a_soft_one_takes_each_sidewalk_and_leaves_
                     let shuts = bodies.iter().any(|body| {
                         let row = body.row();
                         row.is_solid_in_parts()
-                            || body.shut_ground().is_within(place, PLAYER_BODY_RADIUS)
+                            || body.body_ground().is_within(place, PLAYER_BODY_RADIUS)
                     });
                     assert!(shuts, "a way past {:?} at {place:?}", bodies[0].row_id());
                 }
@@ -195,6 +196,10 @@ fn a_hard_seal_leaves_no_way_past_and_a_soft_one_takes_each_sidewalk_and_leaves_
             };
             assert!(!keeps_off(&bodies, on_the_road), "{}", bodies[0].row_id());
         }
+    }
+    let sealed = planned(&city, plain_day(), 0, &Case::default(), None);
+    for &tile in sealed.today.soft_sealed_tiles().iter() {
+        assert_eq!(city.now().tile_at(tile), TileType::Sidewalk, "{tile:?}");
     }
     assert!(hard > 50 && soft > 50, "{hard} hard, {soft} soft");
     // A few pairs lose one of their two, so that the walls do not read as rails.
@@ -407,4 +412,128 @@ fn an_alley_is_shut_at_both_mouths_or_not_at_all_and_never_one_her_routes_reach(
     }
     // Drawn for each alley, so some and by far not all.
     assert!(shut > 0 && shut * 3 < 20 * far.len(), "{shut}");
+}
+
+#[test]
+fn the_street_she_sets_off_in_is_never_shut() {
+    let city = city();
+    let case = Case {
+        walk: Some(city.walk(&[key(3, 5, false)])),
+        ..Case::default()
+    };
+    let sealed = planned(&city, plain_day(), 1, &case, None);
+    let her_own = city.map().home_street().key();
+    assert!(!by_street(&city, &sealed.bodies).contains_key(&named(her_own)));
+}
+
+#[test]
+fn an_alley_her_routes_reach_is_never_shut() {
+    let near = alley_in(Cell::new(2, 5));
+    let city = city_with(|draft| {
+        draft.fill_rect(near, TileType::Alley);
+        draft.add_alley(near);
+    });
+    let case = Case {
+        walk: Some(city.routes(&[key(2, 5, false)])),
+        ..Case::default()
+    };
+    for seed in 0..40 {
+        let sealed = planned(&city, plain_day(), seed, &case, None);
+        assert!(
+            !sealed
+                .bodies
+                .iter()
+                .any(|body| near.has_cell(city.map().grid().tile_at(body.body_at())))
+        );
+    }
+}
+
+#[test]
+fn a_seal_stands_clear_of_the_end_of_a_route() {
+    let city = city();
+    let street = city.street(8, 2, false);
+    let rect = street.tile_rect();
+    let middle = rect.position.x + rect.size.x / 2;
+    let ends = CellRect::new(middle - 1, rect.position.y, 3, rect.size.y);
+    let DayWalk::Escape(mut walk) = city.walk(&walked()) else {
+        unreachable!("the plain walk");
+    };
+    walk.end_tiles = ends.cells().collect();
+    // Carried, but beside the middle row of tiles that says a street is walked.
+    let carried = CellRect::new(middle - 1, rect.position.y, 1, rect.size.y);
+    for tile in carried.cells() {
+        walk.tiles.insert(tile);
+    }
+    let case = Case {
+        walk: Some(DayWalk::Escape(walk)),
+        ..Case::default()
+    };
+    let ground = city.now().tile_rect_to_world(ends);
+    for seed in 0..12 {
+        let sealed = planned(&city, plain_day(), seed, &case, None);
+        let streets = by_street(&city, &sealed.bodies);
+        let bodies = streets.get(&named(street.key())).expect("it is sealed");
+        for body in bodies {
+            assert!(
+                !ground.has_point(body.body_at()),
+                "seed {seed}: {}",
+                body.row_id()
+            );
+        }
+    }
+}
+
+#[test]
+fn no_seal_stands_in_a_tree_pit_and_the_burst_main_before_no_door() {
+    let all: Vec<StreetId> = city()
+        .map()
+        .street_network()
+        .segments()
+        .iter()
+        .map(Segment::key)
+        .collect();
+    let lined = city_with_trees(&all);
+    let tree = crate::candidate_named(FALLEN_TREE_SEAL_ID)
+        .expect("a picture")
+        .def_ids[0];
+    let mut doors = FrontPlaces::default();
+    for segment in lined.map().street_network().segments() {
+        let street = lined.now().tile_rect_to_world(segment.tile_rect());
+        if segment.is_horizontal() {
+            doors.add(Vec2::new(street.center().x(), street.position.y()));
+        }
+    }
+    let case = Case {
+        doors: Some(doors.clone()),
+        ..Case::default()
+    };
+    let mut looping = 0;
+    for seed in 0..6 {
+        let sealed = planned(&lined, plain_day(), seed, &case, None);
+        let pits = lined.map().fixtures().refused_tiles();
+        for body in &sealed.bodies {
+            let tile = lined.map().grid().tile_at(body.placed_at());
+            assert!(
+                body.row_id() == tree || !pits.has(&tile),
+                "{}",
+                body.row_id()
+            );
+        }
+        for (at, bodies) in by_street(&lined, &sealed.bodies) {
+            let segment = lined.street(at.0, at.1, at.2);
+            let mouths = mouths_onto(lined.now(), &segment);
+            for body in bodies {
+                if body.row().body().loops_as().is_empty() {
+                    continue;
+                }
+                looping += 1;
+                assert!(
+                    !shuts_a_way_in(lined.now(), &segment, body, Some(&doors), &mouths),
+                    "{} of {at:?}",
+                    body.row_id()
+                );
+            }
+        }
+    }
+    assert!(looping > 0);
 }
