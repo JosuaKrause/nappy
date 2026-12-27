@@ -58,6 +58,7 @@ pub mod map {
     pub mod tiles;
     pub mod today;
     pub mod tutorial_ground;
+    pub mod walk_repair;
     pub mod world_map;
 }
 
@@ -111,6 +112,7 @@ pub mod run {
 pub mod record;
 
 pub use ids::*;
+pub use map::walk_repair;
 pub use map::{
     blocks::*, city_draft::*, city_map::*, crowd_lanes::*, fixtures::*, held_streets::*,
     marks_and_lights::*, mover::*, park_furniture::*, park_layout::*, route_cells::*,
