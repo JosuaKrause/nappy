@@ -12,9 +12,9 @@ use base::hash::hash_text;
 use base::{MarbleBag, OrderedMap, Rect, Vec2, tuning};
 use facts::{BodyOwner, EventId, EventPlan, EventSave, GateId, PlanId, Standing, WorldMap};
 use ports::{
-    ChargeEnd, ChaseWays, EventNow, EventPhase, EventSeen, EventWord, EventsAtHand, GroundAndPlans,
-    HerNow, HutLines, InLine, InView, Landed, LiveEvent, LiveEvents, MakesEvents, Seats,
-    SendsToHer, Spawn, Told, WhatComesToStand, obstruct_with,
+    ChargeEnd, ChaseWays, CrowdAtHand, EventNow, EventPhase, EventSeen, EventWord, EventsAtHand,
+    GroundAndPlans, HerNow, HutLines, InLine, InView, Landed, LiveEvent, LiveEvents, MakesEvents,
+    Seats, SendsToHer, Spawn, Told, WhatComesToStand, obstruct_with,
 };
 use rows::EventDef;
 use rows::pursuit_spec::Start;
@@ -438,6 +438,55 @@ impl LiveEvents for Living {
     }
 }
 
+impl Living {
+    /// What [`EventsAtHand::tell`] and [`EventsAtHand::tell_in_the_crowd`] say: the crowd reaches the man a vehicle lets
+    /// out, who looks at whom he is after as he is put down.
+    fn say(
+        &mut self,
+        on: &mut GroundAndPlans<'_>,
+        her: Option<&HerNow>,
+        crowd: Option<&CrowdAtHand<'_>>,
+        id: EventId,
+        word: EventWord,
+    ) {
+        let Some(event) = self.live.get_mut(id) else {
+            return;
+        };
+        match &word {
+            EventWord::MoveTo(to) => {
+                let row = Rc::clone(&event.now().row);
+                on.ground.release(BodyOwner::Live(id));
+                let facing = facts::unplanned_heading(&*on.ground, &row, *to);
+                let stands = EventPlan::as_it_stands(&row, *to, facing);
+                on.ground
+                    .make_way_for(WhatComesToStand::WithNoPlan(&stands), &*on.plans);
+                event.hear(&word, her, on);
+                if let Some(stance) = event.stance() {
+                    obstruct_with(on.ground, BodyOwner::Live(id), stance);
+                }
+            }
+            EventWord::LetOut(man) => {
+                event.hear(&word, her, on);
+                let got_out = EventWord::GotOutOf {
+                    vehicle: id,
+                    at: event.now().place,
+                };
+                if let Some(man) = self.live.get_mut(*man) {
+                    match crowd {
+                        Some(crowd) => man.hear_in_the_crowd(&got_out, her, crowd, on),
+                        None => man.hear(&got_out, her, on),
+                    }
+                }
+            }
+            _ => match crowd {
+                Some(crowd) => event.hear_in_the_crowd(&word, her, crowd, on),
+                None => event.hear(&word, her, on),
+            },
+        }
+        self.note_where_it_came_to(id, on.plans);
+    }
+}
+
 impl EventsAtHand for Living {
     fn spawn(&mut self, on: &mut GroundAndPlans<'_>, asked: &Spawn) -> EventId {
         let stands = EventPlan::as_it_stands(&asked.row, asked.at, asked.facing);
@@ -466,35 +515,18 @@ impl EventsAtHand for Living {
         id: EventId,
         word: EventWord,
     ) {
-        let Some(event) = self.live.get_mut(id) else {
-            return;
-        };
-        match &word {
-            EventWord::MoveTo(to) => {
-                let row = Rc::clone(&event.now().row);
-                on.ground.release(BodyOwner::Live(id));
-                let facing = facts::unplanned_heading(&*on.ground, &row, *to);
-                let stands = EventPlan::as_it_stands(&row, *to, facing);
-                on.ground
-                    .make_way_for(WhatComesToStand::WithNoPlan(&stands), &*on.plans);
-                event.hear(&word, her, on);
-                if let Some(stance) = event.stance() {
-                    obstruct_with(on.ground, BodyOwner::Live(id), stance);
-                }
-            }
-            EventWord::LetOut(man) => {
-                event.hear(&word, her, on);
-                let got_out = EventWord::GotOutOf {
-                    vehicle: id,
-                    at: event.now().place,
-                };
-                if let Some(man) = self.live.get_mut(*man) {
-                    man.hear(&got_out, her, on);
-                }
-            }
-            _ => event.hear(&word, her, on),
-        }
-        self.note_where_it_came_to(id, on.plans);
+        self.say(on, her, None, id, word);
+    }
+
+    fn tell_in_the_crowd(
+        &mut self,
+        on: &mut GroundAndPlans<'_>,
+        her: Option<&HerNow>,
+        crowd: &CrowdAtHand<'_>,
+        id: EventId,
+        word: EventWord,
+    ) {
+        self.say(on, her, Some(crowd), id, word);
     }
 
     fn stream(
