@@ -196,3 +196,52 @@ fn the_arrow_is_untrue_once_the_way_across_is_another() {
     assert!(walk.is_over(), "from the other sidewalk across is up");
     walk.watcher.cloud_down();
 }
+
+#[test]
+fn from_the_road_it_asks_nothing() {
+    let mut walk = Walk::shut();
+    let road = (walk.ground.walk(0, 2) + walk.ground.walk(1, 2)) * 0.5;
+    assert!(!walk.ask(road, Vec2::RIGHT));
+}
+
+#[test]
+fn a_body_she_stands_alongside_or_slants_away_from_shuts_nothing() {
+    let mut walk = Walk::new();
+    walk.body(walk.her() + Vec2::new(3.0, 14.0), 70.0);
+    assert!(!walk.ask_here(), "alongside");
+    let mut walk = Walk::shut();
+    let her = walk.her();
+    assert!(!walk.ask(her, Vec2::new(0.8, 0.6)), "walking away from it");
+}
+
+#[test]
+fn a_body_inside_a_hut_shuts_nothing() {
+    let mut walk = Walk::shut();
+    walk.ground.events.list[0].is.inside = true;
+    assert!(!walk.ask_here());
+}
+
+#[test]
+fn once_its_cloud_is_down_the_street_she_walks_is_read_as_hers_again() {
+    let mut walk = Walk::shut();
+    assert!(walk.ask_here());
+    walk.shown();
+    // A street running down the screen, and its road, level with no part of the first street.
+    let down = walk
+        .ground
+        .lattice
+        .street_rect(crate::testing::JUNCTION + Cell::new(0, 2), false);
+    let beside = walk.ground.at(down.position + Cell::new(0, 5));
+    let road = walk
+        .ground
+        .at(down.position + Cell::new(down.size.x / 2, 5));
+    walk.ask(beside, Vec2::DOWN);
+    let stale = walk.is_obsolete(road, Vec2::RIGHT);
+    walk.watcher.cloud_down();
+    walk.ask(beside, Vec2::DOWN);
+    assert!(walk.is_obsolete(road, Vec2::RIGHT), "between its sidewalks");
+    assert!(
+        !stale,
+        "while its cloud stood it was still the first street"
+    );
+}

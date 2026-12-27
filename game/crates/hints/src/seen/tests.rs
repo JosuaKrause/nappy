@@ -462,3 +462,134 @@ fn what_stands_past_where_the_route_turns_off_is_not_named() {
         assert_eq!(walk.found().is_some(), named, "with a route: {routed}");
     }
 }
+
+#[test]
+fn what_she_did_not_see_at_a_look_waits_for_the_next_one() {
+    for cut in [true, false] {
+        let mut walk = Walk::new();
+        let at = walk.ground.walk(0, 6);
+        walk.loud(avoided, at);
+        if cut {
+            // Partly in view.
+            walk.ground.look_from(Vec2::new(at.x() - 320.0, at.y()));
+            walk.look();
+        } else {
+            // Behind her.
+            walk.walk(walk.ground.walk(0, 8), Vec2::RIGHT, 0.2);
+        }
+        walk.ground.look_from(walk.her());
+        walk.walk(walk.her(), Vec2::RIGHT, 0.01);
+        assert!(walk.found().is_none());
+    }
+}
+
+#[test]
+fn a_new_walk_waits_for_her_first_step_again_and_drops_the_leave() {
+    let mut walk = Walk::new();
+    walk.loud(crossed, walk.ground.walk(0, 6));
+    walk.look();
+    let thing = walk.found().expect("named");
+    walk.things.give_leave(thing, walk.her());
+    walk.things.begin_walk();
+    walk.tick += 1;
+    let mut standing = frame(walk.tick, walk.her(), Vec2::RIGHT);
+    standing.walking = false;
+    walk.step(standing);
+    assert!(walk.found().is_none());
+    let road = (walk.ground.walk(0, 4) + walk.ground.walk(1, 4)) * 0.5;
+    let around = walk.ground.around();
+    assert!(
+        !walk
+            .things
+            .sent_her_across(&around, &frame(99, road, Vec2::DOWN))
+    );
+}
+
+#[test]
+fn the_leave_ends_once_she_is_farther_than_a_crosswalk_is_looked_for() {
+    let mut walk = Walk::new();
+    walk.loud(crossed, walk.ground.walk(0, 6));
+    walk.look();
+    let thing = walk.found().expect("named");
+    walk.things.give_leave(thing, walk.her());
+    let road = (walk.ground.walk(0, 4) + walk.ground.walk(1, 4)) * 0.5;
+    let far = walk.her() - Vec2::new(3000.0, 0.0);
+    let around = walk.ground.around();
+    walk.things
+        .end_the_leave(&around, &frame(98, far, Vec2::LEFT));
+    assert!(
+        !walk
+            .things
+            .sent_her_across(&around, &frame(99, road, Vec2::DOWN))
+    );
+}
+
+#[test]
+fn a_door_ahead_that_her_slant_leads_past_is_not_on_her_way() {
+    let mut walk = Walk::new();
+    let id = walk.stand(EventDef::detains_again, walk.ground.walk(0, 8), 0.0);
+    let around = walk.ground.around();
+    let door = around.event(id).expect("there");
+    assert!(!is_a_door_on_her_way(
+        &around,
+        door,
+        &frame(1, walk.her(), Vec2::new(0.8, 0.6))
+    ));
+}
+
+#[test]
+fn a_thing_she_walks_toward_from_a_junction_box_is_judged_on_the_street_ahead() {
+    let mut walk = Walk::new();
+    let box_at = walk.ground.lattice.box_rect(JUNCTION);
+    let row = walk.ground.tile(0, 0, 0).y;
+    let her = walk.ground.at(Cell::new(box_at.position.x + 2, row));
+    let at = walk.ground.at(Cell::new(box_at.end().x - 1, row));
+    walk.ground.look_from(her);
+    walk.loud(avoided, at);
+    walk.walk(her, Vec2::RIGHT, 0.2);
+    assert_eq!(
+        walk.found().map(|thing| thing.case),
+        Some(seen_case::Kind::KeepAway)
+    );
+}
+
+#[test]
+fn a_thing_to_cross_for_that_has_grown_loud_across_is_none_even_out_of_sight() {
+    let mut walk = Walk::new();
+    walk.loud(crossed, walk.ground.walk(0, 6));
+    walk.look();
+    let thing = walk.found().expect("named");
+    walk.ground.events.noise[0].2 = 1000.0;
+    walk.ground.look_from(walk.ground.walk(0, 40));
+    assert!(!walk.still_to_cross_for(&thing));
+}
+
+#[test]
+fn a_thing_inside_a_hut_is_not_seen_and_a_large_one_is_plain_when_half_of_it_is() {
+    let mut walk = Walk::new();
+    let id = walk.loud(avoided, walk.ground.walk(0, 6));
+    walk.event(id).is.inside = true;
+    assert!(!is_in_sight(&walk.ground.around(), id));
+    assert_eq!(walk.case(), None);
+    let event = walk.event(id);
+    event.is.inside = false;
+    let at = event.place;
+    for (size, seen) in [(700.0, true), (100.0, false)] {
+        let corner = Vec2::new(at.x() - size * 0.5, at.y() - 8.0);
+        walk.event(id).drawn = Rect::at(corner, Vec2::new(size, 16.0));
+        // The picture ends at the middle of what it draws.
+        walk.ground.look_from(Vec2::new(at.x() - 320.0, at.y()));
+        let around = walk.ground.around();
+        let event = around.event(id).expect("there");
+        assert_eq!(around.sees_plainly(event), seen, "{size} wide");
+    }
+}
+
+#[test]
+fn a_thing_on_its_way_out_is_not_in_sight() {
+    let mut walk = Walk::new();
+    let id = walk.loud(avoided, walk.ground.walk(0, 6));
+    assert!(is_in_sight(&walk.ground.around(), id));
+    walk.event(id).phase = EventPhase::Leaving;
+    assert!(!is_in_sight(&walk.ground.around(), id));
+}

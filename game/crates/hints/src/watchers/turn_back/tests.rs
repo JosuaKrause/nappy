@@ -64,3 +64,130 @@ fn walking_along_the_barrier_or_standing_still_presses_nothing() {
     assert!(!(0..30).any(|_| press(&mut ground, &mut watcher, at, Vec2::ZERO)));
     assert!(!(0..30).any(|_| press(&mut ground, &mut watcher, at, Vec2::DOWN)));
 }
+
+#[test]
+fn a_new_walk_and_a_break_in_the_press_count_it_afresh() {
+    let (mut ground, mut watcher, at) = closed();
+    for _ in 0..30 {
+        press(&mut ground, &mut watcher, at, Vec2::LEFT);
+    }
+    ground.ask(|ask| watcher.shown(ask));
+    ground.ask(|ask| watcher.begin_walk(ask));
+    assert!((0..30).any(|_| press(&mut ground, &mut watcher, at, Vec2::LEFT)));
+    ground.ask(|ask| watcher.shown(ask));
+    let away = at + Vec2::new(60.0, 0.0);
+    press(&mut ground, &mut watcher, away, Vec2::RIGHT);
+    assert!(
+        !press(&mut ground, &mut watcher, at, Vec2::LEFT),
+        "not at once"
+    );
+    assert!(
+        (0..30).any(|_| press(&mut ground, &mut watcher, at, Vec2::LEFT)),
+        "armed again"
+    );
+}
+
+#[test]
+fn a_shut_parks_fence_is_the_picture_of_its_press() {
+    let (mut ground, mut watcher, at) = closed();
+    for _ in 0..30 {
+        press(&mut ground, &mut watcher, at, Vec2::LEFT);
+    }
+    assert_eq!(watcher.subject(), None, "a closed street's barrier");
+    ground.fenced = ground.closed.clone();
+    ground.close(&[]);
+    for _ in 0..30 {
+        press(&mut ground, &mut watcher, at, Vec2::LEFT);
+    }
+    assert_eq!(watcher.subject(), Some(Subject::ParksFence));
+}
+
+#[test]
+fn a_second_press_under_the_standing_cloud_is_the_one_the_cloud_follows() {
+    let (mut ground, mut watcher, at) = closed();
+    // Pressed from the side, down against the barrier: no arrow.
+    let side = ground.at(ground.tile(0, 7, 0)) - Vec2::new(0.0, 30.0);
+    assert!((0..30).any(|_| press(&mut ground, &mut watcher, side, Vec2::DOWN)));
+    ground.ask(|ask| watcher.shown(ask));
+    assert!(!ground.ask(|ask| watcher.is_over(ask, &frame(2, side, Vec2::DOWN))));
+    press(
+        &mut ground,
+        &mut watcher,
+        at + Vec2::new(60.0, 0.0),
+        Vec2::RIGHT,
+    );
+    assert!((0..30).any(|_| press(&mut ground, &mut watcher, at, Vec2::LEFT)));
+    assert_eq!(ground.ask(|ask| watcher.way(ask)), Way::back(Cell::RIGHT));
+    assert!(watcher.stands_again());
+    assert!(!ground.ask(|ask| watcher.is_over(ask, &frame(3, at, Vec2::LEFT))));
+    ground.close(&[ground.tile(0, 9, 0), ground.tile(0, 9, 1)]);
+    assert!(
+        ground.ask(|ask| watcher.is_over(ask, &frame(3, at, Vec2::LEFT))),
+        "the way it carries is shut"
+    );
+}
+
+/// A soft seal's body on a street shut farther on, and the row it is of.
+fn sealed_body() -> (Ground, Vec2, facts::EventId) {
+    let mut ground = Ground::new();
+    let far: Vec<Cell> = [(0, 0), (0, 1), (1, 0), (1, 1)]
+        .iter()
+        .map(|&(side, lane)| ground.tile(side, 9, lane))
+        .collect();
+    ground.close(&far);
+    let tile = ground.tile(0, 4, 0);
+    ground.today.seal_soft_tile(tile);
+    let at = ground.at(tile);
+    let stance_of = |row: &std::rc::Rc<rows::EventDef>| {
+        facts::BodyStance::new(row, at, false, false, Vec2::RIGHT, None, None)
+    };
+    let row = std::rc::Rc::clone(
+        ground
+            .rows
+            .all()
+            .iter()
+            .find(|row| !row.detains_again() && !stance_of(row).pieces().is_empty())
+            .expect("a row with a body"),
+    );
+    let id = ground.stand(&row, at, 200.0);
+    ground.events.stances.push((id, stance_of(&row)));
+    (ground, at, id)
+}
+
+#[test]
+fn a_body_that_shuts_its_street_is_pressed_by_her_or_by_the_pram() {
+    let (mut ground, body, id) = sealed_body();
+    let mut found = [None, None];
+    for dx in (0..120).rev() {
+        for dy in 0..60 {
+            let at = body - Vec2::new(f64::from(dx), f64::from(dy));
+            let around = ground.around();
+            let her = around.holds_off(id, at + Vec2::new(SLACK, 0.0), tuning::PLAYER_BODY_RADIUS);
+            let pram = around.holds_off(
+                id,
+                at + Vec2::new(tuning::PLAYER_BODY_RADIUS + SLACK, 0.0),
+                her_numbers::PRAM_BODY_RADIUS,
+            );
+            if her != pram {
+                found[usize::from(pram)].get_or_insert(at);
+            }
+        }
+    }
+    for at in found {
+        let at = at.expect("a place where only one of the two touches");
+        let mut watcher = TurnBack::default();
+        ground.ask(|ask| watcher.begin_walk(ask));
+        assert!(
+            (0..30).any(|_| press(&mut ground, &mut watcher, at, Vec2::RIGHT)),
+            "{at:?}"
+        );
+        assert!(watcher.subject().is_some());
+    }
+    ground.today = facts::Today::new(&ground.map);
+    let mut watcher = TurnBack::default();
+    let near = found[0].expect("found");
+    assert!(
+        !(0..30).any(|_| press(&mut ground, &mut watcher, near, Vec2::RIGHT)),
+        "no barrier on an open street"
+    );
+}

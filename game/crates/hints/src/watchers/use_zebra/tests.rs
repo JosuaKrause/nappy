@@ -70,3 +70,48 @@ fn off_the_lesson_route_before_the_park_the_wrong_way_hint_answers_instead() {
         "she has stood in the park"
     );
 }
+
+#[test]
+fn a_new_walk_arms_it_again_and_forgets_that_she_stood_in_the_park() {
+    let mut ground = Ground::new();
+    let at = road(&ground, 7);
+    let mut watcher = UseZebra::default();
+    assert!(asks(&mut ground, &mut watcher, at, Vec2::DOWN));
+    ground.ask(|ask| watcher.shown(ask));
+    ground.ask(|ask| watcher.begin_walk(ask));
+    assert!(asks(&mut ground, &mut watcher, at, Vec2::DOWN));
+    ground.lay_route(false, false);
+    let off = ground.at(ground
+        .lattice
+        .street_rect(JUNCTION + Cell::DOWN, true)
+        .position
+        + Cell::new(7, 3));
+    let inside = ground.at(ground
+        .lattice
+        .block_rect(JUNCTION + Cell::new(0, -2))
+        .position);
+    asks(&mut ground, &mut watcher, inside, Vec2::DOWN);
+    ground.ask(|ask| watcher.begin_walk(ask));
+    assert!(!asks(&mut ground, &mut watcher, off, Vec2::DOWN));
+}
+
+#[test]
+fn not_while_she_crosses_as_a_thought_sent_her() {
+    let mut ground = Ground::new();
+    let row = ground.row(|row| {
+        row.thought().raises() && row.thought().may_be_crossed_for() && !row.detains_again()
+    });
+    let from = ground.walk(0, 2);
+    ground.look_from(from);
+    let id = ground.stand(&row, ground.walk(0, 6), 0.0);
+    ground.noisy(id, 20.0, 70.0);
+    let thing = ground.ask(|ask| {
+        ask.things
+            .look(ask.around, ask.crossings, &frame(7, from, Vec2::RIGHT));
+        ask.things.nearest(ask.around)
+    });
+    let thing = thing.expect("to cross for");
+    ground.things.give_leave(thing, from);
+    let at = road(&ground, 4);
+    assert!(!asks(&mut ground, &mut UseZebra::default(), at, Vec2::DOWN));
+}

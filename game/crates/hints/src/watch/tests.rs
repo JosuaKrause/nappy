@@ -483,3 +483,94 @@ fn a_thought_whose_case_thing_or_name_changes_is_told_again() {
         assert!(stand.said().is_empty(), "and then no more");
     }
 }
+
+/// A watcher that records what it is asked to make ready and whether a crosswalk is near her start.
+struct Probe(Rc<Switch<(u32, bool)>>);
+
+impl Watcher for Probe {
+    fn kind(&self) -> HintKind {
+        HintKind::UseZebra
+    }
+    fn begin_walk(&mut self, _ask: &mut Ask<'_, '_>) {}
+    fn get_ready(&mut self, _ask: &mut Ask<'_, '_>) {
+        self.0.set((self.0.get().0 + 1, self.0.get().1));
+    }
+    fn asks(&mut self, ask: &mut Ask<'_, '_>, _frame: &HintFrame) -> bool {
+        let city = ask.around.city;
+        let near = ask.crossings.is_near(
+            &city,
+            city.map.lattice().sidewalk_bands(
+                city.map
+                    .lattice()
+                    .street_rect(crate::testing::JUNCTION, true),
+                true,
+            )[0]
+            .position,
+        );
+        self.0.set((self.0.get().0, near));
+        false
+    }
+    fn shown(&mut self, _ask: &mut Ask<'_, '_>) {}
+}
+
+#[test]
+fn every_watcher_is_made_ready_and_a_new_walk_looks_for_the_crosswalk_afresh() {
+    let seen = Rc::<Switch<(u32, bool)>>::default();
+    let mut watch = HintWatch::of(vec![
+        Box::new(Probe(Rc::clone(&seen))),
+        Box::new(Probe(Rc::clone(&seen))),
+    ]);
+    let mut stand = Stand::new();
+    watch.get_ready(&stand.ground.around());
+    assert_eq!(seen.get().0, 2);
+    stand.watch = watch;
+    stand.step(0.1);
+    assert!(seen.get().1);
+    stand.ground = Ground::without_crossings();
+    let around = stand.ground.around();
+    let mut says = Says {
+        ledger: stand.run.hints_mut(),
+        trace: &mut stand.trace,
+        told: &mut stand.told,
+    };
+    stand.watch.begin_walk(&around, &mut says);
+    stand.step(0.1);
+    assert!(!seen.get().1, "the last walk's answer is forgotten");
+}
+
+#[test]
+fn a_bubble_that_came_back_from_under_the_mark_is_not_judged_again() {
+    let mut stand = Stand::new();
+    stand.high.applies.set(true);
+    stand.step(0.25);
+    stand.alert = Alert::Soon;
+    stand.step(0.25);
+    stand.alert = Alert::None;
+    stand.step(0.25);
+    stand.high.stays_away.set(true);
+    stand.step(0.25);
+    assert_eq!(stand.up(), Some(HIGH));
+}
+
+#[test]
+fn a_cloud_the_mark_took_down_as_it_faded_says_again_that_it_is_leaving() {
+    let mut stand = Stand::new();
+    stand.high.applies.set(true);
+    stand.step(0.25);
+    stand.high.applies.set(false);
+    for _ in 0..15 {
+        stand.step(0.25);
+    }
+    let leaving = |told: &[Told]| {
+        told.iter()
+            .filter(|told| matches!(told, Told::ThoughtLeaving { .. }))
+            .count()
+    };
+    assert_eq!(leaving(&stand.said()), 1);
+    stand.alert = Alert::Soon;
+    stand.step(0.05);
+    stand.alert = Alert::None;
+    stand.step(0.05);
+    stand.step(0.05);
+    assert_eq!(leaving(&stand.said()), 1);
+}

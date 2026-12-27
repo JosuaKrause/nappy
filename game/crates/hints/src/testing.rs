@@ -21,6 +21,7 @@ pub(crate) struct Events {
     pub ids: Vec<EventId>,
     pub list: Vec<EventNow>,
     pub noise: Vec<(EventId, f64, f64)>,
+    pub stances: Vec<(EventId, facts::BodyStance)>,
 }
 
 impl Events {
@@ -66,8 +67,10 @@ impl LiveEvents for Events {
         unreachable!("no hint asks")
     }
     fn stance(&self, id: EventId) -> Option<&facts::BodyStance> {
-        let _ = id;
-        None
+        self.stances
+            .iter()
+            .find(|line| line.0 == id)
+            .map(|line| &line.1)
     }
     fn ends_her_day_at(
         &self,

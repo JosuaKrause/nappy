@@ -217,3 +217,34 @@ fn the_arrow_across_is_over_once_crossing_no_longer_answers_and_stays_off() {
     walk.ground.events.noise.clear();
     assert!(!walk.is_over(her, Vec2::RIGHT), "it has no arrow");
 }
+
+#[test]
+fn going_up_it_gives_her_leave_to_cross_and_asking_ends_it() {
+    let mut walk = Walk::up(crossed);
+    let road = (walk.ground.walk(0, 4) + walk.ground.walk(1, 4)) * 0.5;
+    let now = walk.now(road, Vec2::DOWN);
+    let around = walk.ground.around();
+    let mut things = walk.ground.things.clone();
+    assert!(things.sent_her_across(&around, &now));
+    // Far off, asking the watcher ends the leave.
+    let her = walk.ground.walk(0, 2) - Vec2::new(3000.0, 0.0);
+    walk.ask(her, Vec2::LEFT);
+    let around = walk.ground.around();
+    let mut things = walk.ground.things.clone();
+    assert!(!things.sent_her_across(&around, &now));
+}
+
+#[test]
+fn a_new_show_has_its_arrow_again_and_a_new_walk_forgets_what_was_spoken_for() {
+    let mut walk = Walk::up(crossed);
+    let her = walk.ground.walk(0, 2);
+    walk.ground.close(&[walk.ground.tile(1, 7, 0)]);
+    assert!(walk.is_over(her, Vec2::RIGHT));
+    walk.ground.closed.clear();
+    walk.ground.close(&[]);
+    walk.shown();
+    assert!(!walk.is_over(her, Vec2::RIGHT));
+    let watcher = &mut walk.watcher;
+    walk.ground.ask(|ask| watcher.begin_walk(ask));
+    assert!(walk.ask_here());
+}

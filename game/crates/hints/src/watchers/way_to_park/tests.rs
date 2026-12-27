@@ -69,3 +69,29 @@ fn it_speaks_again_once_the_park_comes_into_view_and_not_on_a_walk_walked_before
     walk.watcher.cloud_down();
     assert!(!walk.step(near, 0.1), "once the park was seen");
 }
+
+#[test]
+fn steps_the_game_leads_her_through_are_no_part_of_the_doorstep() {
+    let mut walk = Walking::new(false);
+    let home = walk.ground.walk(0, 8);
+    let mut led = frame(1, home - Vec2::new(200.0, 0.0), Vec2::LEFT);
+    led.led = true;
+    led.delta = 9.0;
+    assert!(!walk.ground.ask(|ask| walk.watcher.asks(ask, &led)));
+    assert!(!walk.step(home, 7.9));
+    assert!(
+        walk.step(home, 0.2),
+        "her own doorstep is where she takes control"
+    );
+}
+
+#[test]
+fn a_step_with_no_route_step_carries_no_arrow() {
+    let mut walk = Walking::new(false);
+    let home = walk.ground.walk(0, 8);
+    walk.step(home, 9.0);
+    walk.ground.ask(|ask| walk.watcher.shown(ask));
+    walk.ground.route = None;
+    walk.step(home, 0.1);
+    assert_eq!(walk.ground.ask(|ask| walk.watcher.way(ask)), Way::NONE);
+}

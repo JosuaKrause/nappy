@@ -253,3 +253,52 @@ fn with_no_route_there_is_no_bubble() {
     assert!(!walk.ask(off, Vec2::RIGHT, 5.0));
     assert!(walk.is_obsolete());
 }
+
+#[test]
+fn stepping_off_from_beside_the_park_counts_the_moment_afresh() {
+    let mut walk = Walk::new();
+    let route = walk.ground.route.clone().expect("laid");
+    let size = walk.ground.lattice.map_tiles();
+    let city = walk.ground.now();
+    let beside = (0..size.x)
+        .flat_map(|x| (0..size.y).map(move |y| Cell::new(x, y)))
+        .find(|tile| {
+            route.is_beside_its_park(*tile)
+                && !route.has_in_its_park(city, *tile)
+                && !route.runs_over(*tile)
+                && city.is_walkable(*tile)
+        })
+        .expect("ground beside the park off the route");
+    let beside = walk.ground.at(beside);
+    let off = walk.off(3);
+    walk.ask(off, Vec2::RIGHT, 0.5);
+    walk.ask(beside, Vec2::DOWN, 0.1);
+    assert!(!walk.ask(off, Vec2::RIGHT, 0.3));
+}
+
+#[test]
+fn the_field_is_swept_as_the_walk_is_made_ready_and_again_for_a_new_walk() {
+    let mut walk = Walk::new();
+    let watcher = &mut walk.watcher;
+    walk.ground.ask(|ask| watcher.get_ready(ask));
+    let off = walk.off(3);
+    let street = walk
+        .ground
+        .lattice
+        .street_rect(JUNCTION + Cell::RIGHT, true);
+    let across: Vec<Cell> = (0..street.size.y)
+        .map(|lane| street.position + Cell::new(1, lane))
+        .collect();
+    walk.ground.close(&across);
+    walk.ask(off, Vec2::RIGHT, 0.5);
+    assert!(
+        walk.ask(off, Vec2::RIGHT, 0.5),
+        "swept before the street was shut"
+    );
+    assert_eq!(walk.way(), Way::back(Cell::LEFT));
+    let watcher = &mut walk.watcher;
+    walk.ground.ask(|ask| watcher.begin_walk(ask));
+    walk.ask(off, Vec2::RIGHT, 0.5);
+    let asks = walk.ask(off, Vec2::RIGHT, 0.5);
+    assert!(!asks || walk.way() != Way::back(Cell::LEFT), "swept anew");
+}

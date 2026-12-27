@@ -105,3 +105,16 @@ fn a_walk_with_no_bend_says_nothing() {
     let at = corner(&ground, 0);
     assert!(!asks_at(&mut ground, &mut watcher, at, Vec2::LEFT));
 }
+
+#[test]
+fn a_new_walk_and_a_show_given_back_let_it_speak_again() {
+    let (mut ground, mut watcher) = barred([true, true]);
+    let at = corner(&ground, 0);
+    assert!(asks_at(&mut ground, &mut watcher, at, Vec2::LEFT));
+    ground.ask(|ask| watcher.shown(ask));
+    ground.ask(|ask| watcher.show_given_back(ask));
+    assert!(asks_at(&mut ground, &mut watcher, at, Vec2::LEFT));
+    ground.ask(|ask| watcher.shown(ask));
+    ground.ask(|ask| watcher.begin_walk(ask));
+    assert!(asks_at(&mut ground, &mut watcher, at, Vec2::LEFT));
+}
