@@ -12,9 +12,9 @@ use facts::{
     GrownRoutes, Moves, ReachabilityGrid, RouteBranch, RouteTree, RunState, TrafficSignals,
 };
 use ports::{
-    AroundHer, BuildAsk, BuildsPlans, FakeClock, FakeCordon, FakeDawn, FakeEvents, FakeFronts,
-    FakeLegs, FakePark, FakePlaces, FakePlans, FakeReach, FakeSender, FakeStreet, FakeWays,
-    GroundAndPlans, HerNow, SeenGround, WarningBoard,
+    AroundHer, BuildAsk, BuildsPlans, FakeClock, FakeCordon, FakeCrowd, FakeDawn, FakeEvents,
+    FakeFronts, FakeLegs, FakePark, FakePlaces, FakePlans, FakeReach, FakeSender, FakeStreet,
+    FakeWays, GroundAndPlans, HerNow, SeenGround, WarningBoard,
 };
 use rows::{EventCatalogue, PictureSizes};
 use std::rc::Rc;
@@ -206,6 +206,7 @@ pub(crate) struct Stage {
     pub told: Vec<ports::Told>,
     pub trace: RunTrace,
     pub sender: FakeSender,
+    pub crowd: FakeCrowd,
     pub cordon: FakeCordon,
     pub park: FakePark,
     /// The one rule of a start that is answered yes, where a test holds which rule is asked.
@@ -295,6 +296,7 @@ impl Stage {
             told: Vec::new(),
             trace: RunTrace::new(),
             sender: FakeSender::default(),
+            crowd: FakeCrowd::default(),
             cordon: FakeCordon::default(),
             park: FakePark::default(),
             only_rule: None,
@@ -346,6 +348,7 @@ impl Stage {
             draw: &mut self.draw,
             reach: &mut self.reach,
             events: &mut self.events,
+            passers_by: &mut self.crowd,
             warnings: &mut self.warnings,
             fronts_do: &mut self.fronts_do,
             trace: &mut self.trace,
