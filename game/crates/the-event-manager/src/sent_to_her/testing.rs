@@ -1,17 +1,22 @@
 //! A street of fakes for the tests of this module: a road between two sidewalks, her on the upper one at its left end, and
 //! everything [`AroundHer`] lends. Every collaborator is a fake of `ports`; the map is drawn by hand.
 
-use base::{Cell, CellRect, CitySizes, OrderedMap, Rect, RunTrace, StreetLattice, Vec2, tuning};
+use base::{
+    Cell, CellRect, CitySizes, OrderedMap, Rect, RunTrace, StreetId, StreetLattice, Vec2, tuning,
+};
 use facts::{
     CityDraft, CityNow, Corridor, EventPlan, FireStreets, FoundCorridor, Gates, GrownRoutes,
-    Location, LocationKind, Moves, PlanId, ReachabilityGrid, RouteBranch, RouteTree, RunState,
-    Today,
+    LaidLessonWalk, Location, LocationKind, Moves, PlanId, ReachabilityGrid, RouteBranch,
+    RouteTree, RunState, Today, TutorialRoute, WalkUnit,
 };
 use ports::{
     AroundHer, DaysPlans, FakeCity, FakeClock, FakeCrowd, FakeDawn, FakeEvents, FakeFronts,
     FakeLegs, FakePlaces, FakePlans, FakeReach, FakeStreet, FakeWays, GroundAndPlans, HerNow,
     LocationId, SeenGround, Told, WarningBoard,
 };
+use rows::event_def::Look;
+use rows::picture_sizes::FigureBoxes;
+use rows::tutorial_lessons::Lesson;
 use rows::{EventCatalogue, EventDef, PictureSizes};
 use std::rc::Rc;
 
@@ -181,6 +186,17 @@ impl Street {
         }
     }
 
+    /// Gives the man and his dog a picture as large as a figure, so that a place out of her sight can be told.
+    pub(super) fn draw_the_walker_as_a_figure(&mut self) {
+        let figure = FigureBoxes {
+            body: Rect::new(-8.0, -30.0, 16.0, 30.0),
+            shadow: Rect::new(-8.0, -4.0, 16.0, 8.0),
+        };
+        let mut figures = OrderedMap::new();
+        figures.insert(Look::DogWalker, vec![figure, figure]);
+        self.sizes = PictureSizes::new(OrderedMap::new(), figures);
+    }
+
     pub(super) fn row(&self, id: &str) -> Rc<EventDef> {
         self.rows.by_id(id).expect("a row of the catalogue")
     }
@@ -240,4 +256,43 @@ pub(super) fn open_ground() -> Street {
         Vec2::new(600.0, 400.0),
     );
     street
+}
+
+/// One lesson street, the noise's, between the first two junctions.
+pub(super) fn lesson_street(street: &Street) -> TutorialRoute {
+    let map = &street.ground.map;
+    let street_of_lesson = StreetId {
+        junction: Cell::new(0, 0),
+        runs_up: false,
+    };
+    let segment = map.street_network().by_key(street_of_lesson);
+    let street_of_lesson_tiles = segment.expect("a street of the lattice").tile_rect();
+    let mut lessons = OrderedMap::new();
+    lessons.insert(Lesson::NoiseWithLessRoom, 0);
+    let laid = LaidLessonWalk {
+        doorstep_street: street_of_lesson,
+        junctions: vec![Cell::new(0, 0), Cell::new(1, 0)],
+        lesson_streets: vec![street_of_lesson],
+        lessons,
+        sides: vec![0],
+        also_open: Vec::new(),
+        left_open: Vec::new(),
+        park_block: Cell::default(),
+        park_rect: CellRect::default(),
+        park_street: None,
+        remembered_park: CellRect::default(),
+        units: vec![WalkUnit {
+            rect: street_of_lesson_tiles,
+            step: Cell::new(1, 0),
+            starts_after: 0,
+            is_street: true,
+        }],
+        slots: Vec::new(),
+        bend: None,
+        side_street_mouths: Vec::new(),
+        alley_mouths: Vec::new(),
+        named_mouths: OrderedMap::new(),
+        kept_ground: Default::default(),
+    };
+    TutorialRoute::laid(laid, map)
 }

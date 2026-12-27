@@ -2,66 +2,16 @@
 
 use super::*;
 use crate::sent_to_her::queue::DayStart;
-use crate::sent_to_her::testing::{Street, open_ground};
-use base::{Cell, CellRect, OrderedMap, Rect, StreetId};
-use facts::{LaidLessonWalk, WalkUnit};
+use crate::sent_to_her::testing::{Street, lesson_street, open_ground};
+use base::Rect;
 use ports::{DaysPlans, FakePlans};
-use rows::PictureSizes;
 use rows::day_spec::DirectorSends;
-use rows::event_def::Look;
-use rows::picture_sizes::FigureBoxes;
-
-/// One lesson street, the noise's, between the first two junctions.
-fn walk(street: &Street) -> TutorialRoute {
-    let map = &street.ground.map;
-    let street_of_lesson = StreetId {
-        junction: Cell::new(0, 0),
-        runs_up: false,
-    };
-    let segment = map.street_network().by_key(street_of_lesson);
-    let street_of_lesson_tiles = segment.expect("a street of the lattice").tile_rect();
-    let mut lessons = OrderedMap::new();
-    lessons.insert(LESSON, 0);
-    let laid = LaidLessonWalk {
-        doorstep_street: street_of_lesson,
-        junctions: vec![Cell::new(0, 0), Cell::new(1, 0)],
-        lesson_streets: vec![street_of_lesson],
-        lessons,
-        sides: vec![0],
-        also_open: Vec::new(),
-        left_open: Vec::new(),
-        park_block: Cell::default(),
-        park_rect: CellRect::default(),
-        park_street: None,
-        remembered_park: CellRect::default(),
-        units: vec![WalkUnit {
-            rect: street_of_lesson_tiles,
-            step: Cell::new(1, 0),
-            starts_after: 0,
-            is_street: true,
-        }],
-        slots: Vec::new(),
-        bend: None,
-        side_street_mouths: Vec::new(),
-        alley_mouths: Vec::new(),
-        named_mouths: OrderedMap::new(),
-        kept_ground: Default::default(),
-    };
-    TutorialRoute::laid(laid, map)
-}
 
 /// A first day that owes two of its dog walkers, and her on the lesson's street a little way in, walking down it.
 fn on_his_street() -> (Street, Queue, TutorialRoute, Vec2) {
     let mut street = open_ground();
-    let route = walk(&street);
-    // The man and his dog, as large as a figure.
-    let figure = FigureBoxes {
-        body: Rect::new(-8.0, -30.0, 16.0, 30.0),
-        shadow: Rect::new(-8.0, -4.0, 16.0, 8.0),
-    };
-    let mut figures = OrderedMap::new();
-    figures.insert(Look::DogWalker, vec![figure, figure]);
-    street.sizes = PictureSizes::new(OrderedMap::new(), figures);
+    let route = lesson_street(&street);
+    street.draw_the_walker_as_a_figure();
     let row = street.row(DAY_ONE_DOG_WALKER);
     let mut plans = FakePlans::default();
     for _ in 0..2 {

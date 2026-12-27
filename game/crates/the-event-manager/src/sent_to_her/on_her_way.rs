@@ -12,6 +12,9 @@ use ports::{AroundHer, DaysPlans};
 use rows::{EventDef, event_rules};
 use std::rc::Rc;
 
+#[cfg(test)]
+mod tests;
+
 /// How long she has to have walked today, in seconds, and how far from home she is, in px.
 const AFTER: f64 = 18.0;
 const BEYOND_HOME: f64 = 400.0;
