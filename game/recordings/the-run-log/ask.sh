@@ -58,7 +58,7 @@ cases() {
     if [[ "$set" == small ]]; then
         printf '%s\n' 'days --seed 4242' 'walk-5 --seed 4245 --day 5'
     else
-        printf '%s\n' 'long-1 --seed 4247 --day 1' 'long-5 --seed 4245 --day 5' 'long-9 --seed 4247 --day 9' \
+        printf '%s\n' 'long-1 --seed 4245 --day 1' 'long-5 --seed 4245 --day 5' 'long-9 --seed 4242 --day 9' \
             'long-14 --seed 4242 --day 14'
     fi
 }

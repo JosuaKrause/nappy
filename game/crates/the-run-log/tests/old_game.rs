@@ -8,11 +8,12 @@
 //! the observer writes. The lines other parts leave on the trace are left out.
 
 use base::{
-    BabyState, Cell, CitySizes, DayPhase, DayResult, Json, OrderedMap, RunTrace, StreetLattice, Vec2,
+    BabyState, Cell, CitySizes, DayPhase, DayResult, Json, OrderedMap, RunTrace, StreetLattice,
+    Vec2,
 };
 use facts::{
-    CityMap, CityNow, CityState, ClosureKind, DawnWishes, DayStreets, DayWalk, EscapeWalk, EventId, EventPlan,
-    FireStreets, RegionPlan, RoadClosure, Today,
+    CityMap, CityNow, CityState, ClosureKind, DawnWishes, DayStreets, DayWalk, EscapeWalk, EventId,
+    EventPlan, FireStreets, RegionPlan, RoadClosure, Today,
 };
 use ports::{
     Alert, BabyNow, DayNow, DaysPlans, EventNow, EventPhase, FakeEvents, FakePage, FakePlans,
@@ -30,6 +31,8 @@ fn folder() -> PathBuf {
     )
 }
 
+/// The city of `seed` as `facts` has it written down, on the game's own sizes, which the dev flags make it on: of its
+/// recorded cities those of 4242 and 4245 are such.
 fn city(seed: i64) -> (StreetLattice, CityMap) {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join(format!("../facts/tests/old_game/answers/city-{seed}.json"));
@@ -43,7 +46,11 @@ fn city(seed: i64) -> (StreetLattice, CityMap) {
 }
 
 fn number(word: &str) -> f64 {
-    f64::from_bits(u64::from_str_radix(word, 16).expect("a number's bits").swap_bytes())
+    f64::from_bits(
+        u64::from_str_radix(word, 16)
+            .expect("a number's bits")
+            .swap_bytes(),
+    )
 }
 
 fn numbers(words: &str) -> Vec<f64> {
@@ -224,12 +231,16 @@ impl State {
                 .find(|def| def.id() == row)
                 .unwrap_or_else(|| panic!("no row {row}"));
             let logged_name = words.next().expect("a name").to_owned();
-            let flags: Vec<bool> = words.next().expect("flags").chars().map(|c| c == '1').collect();
+            let flags: Vec<bool> = words
+                .next()
+                .expect("flags")
+                .chars()
+                .map(|c| c == '1')
+                .collect();
             let x = number(words.next().expect("x"));
             let y = number(words.next().expect("y"));
             let ours = *self.ids.get_or_insert_with(old.clone(), || {
-                self.events
-                    .stand(EventNow::standing(row, Vec2::new(x, y)))
+                self.events.stand(EventNow::standing(row, Vec2::new(x, y)))
             });
             let event = self.events.live.get_mut(ours).expect("it stands");
             event.logged_name = logged_name;
@@ -272,8 +283,8 @@ fn is_ours(line: &str) -> bool {
         "contact" => text.starts_with("walked within"),
         // The other `cue` lines are the hints'.
         "cue" => text.starts_with("the mark over") || text.starts_with("edge badge"),
-        "start" | "path" | "cross" | "road" | "calm" | "left" | "freeze" | "thaw"
-        | "run" | "idle" | "blocked" | "turn" | "crowd" | "near" | "chase" | "closure" | "home"
+        "start" | "path" | "cross" | "road" | "calm" | "left" | "freeze" | "thaw" | "run"
+        | "idle" | "blocked" | "turn" | "crowd" | "near" | "chase" | "closure" | "home"
         | "lost" | "woke" | "asleep" | "quiet" => true,
         _ => false,
     }
@@ -355,6 +366,12 @@ impl Replay {
             act,
             ..DawnWishes::default()
         };
+        // The blocks as far as the calendar alone has brought them by this day: these cases sleep in none that
+        // moves a block by itself.
+        for so_far in 1..=day {
+            self.arcs
+                .begin_day(map.plans_by_block(), so_far, &mut RunTrace::default());
+        }
         today.repaint(&map, &self.arcs, &wishes, &mut RunTrace::default());
         let mut plans = FakePlans::default();
         let nowhere = Vec2::INF;
@@ -419,13 +436,7 @@ impl Replay {
             map: &map,
             today: &today,
         };
-        let walk = Self::walk(
-            &self.state,
-            &self.walked,
-            &now,
-            Some(&streets),
-            &self.arcs,
-        );
+        let walk = Self::walk(&self.state, &self.walked, &now, Some(&streets), &self.arcs);
         session::day_planned(&mut self.book, &mut self.observer, &walk, closes, false);
         (self.map, self.today, self.streets) = (Some(map), Some(today), Some(streets));
     }
@@ -447,7 +458,13 @@ impl Replay {
             .step(&mut self.book, &walk, told, delta, &mut self.page);
         if let Some((result, cause, reason)) = ended {
             let how = (result, cause.as_str(), reason.as_str());
-            session::day_ended(&mut self.book, &mut self.observer, &walk, how, &mut self.page);
+            session::day_ended(
+                &mut self.book,
+                &mut self.observer,
+                &walk,
+                how,
+                &mut self.page,
+            );
         }
     }
 
@@ -504,7 +521,10 @@ fn replay(name: &str) -> (usize, usize) {
         if ends_the_step {
             replay.step(delta, &told, ended.take());
             replay.steps += 1;
-            replay.hold(&mut old, &format!("{name}: the step before line {}", at + 1));
+            replay.hold(
+                &mut old,
+                &format!("{name}: the step before line {}", at + 1),
+            );
             told.clear();
             in_a_step = false;
         }
@@ -519,7 +539,10 @@ fn replay(name: &str) -> (usize, usize) {
             && let Some((said, rows, closures)) = head.take()
         {
             replay.a_walk_is_planned(&said, &rows, &closures);
-            replay.hold(&mut old, &format!("{name}: the walk before line {}", at + 1));
+            replay.hold(
+                &mut old,
+                &format!("{name}: the walk before line {}", at + 1),
+            );
         }
         match kind {
             "S" => (delta, in_a_step) = (number(rest), true),
@@ -582,7 +605,10 @@ fn old_game_the_log_of_each_case_is_written_line_for_line() {
     let names = std::env::var("RUN_LOG_CASES").unwrap_or_else(|_| "days walk-5".to_owned());
     for name in names.split_whitespace() {
         let (steps, lines) = replay(name);
-        assert!(steps > 100 && lines > 10, "{name}: {steps} steps, {lines} lines");
+        assert!(
+            steps > 100 && lines > 10,
+            "{name}: {steps} steps, {lines} lines"
+        );
         println!("{name}: {steps} steps, {lines} lines the same");
     }
 }
