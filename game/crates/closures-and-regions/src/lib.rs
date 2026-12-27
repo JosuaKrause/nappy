@@ -1,8 +1,7 @@
 //! The city's regions, and the closures, walls and doors of a day.
 //!
-//! The regions are made once with the city (`assign_regions()`). What a day does with them (the walls and doors, the
-//! streets kept open for a fire engine, the closed streets) comes with `seals` in step 3, and the heads of those stand
-//! in `day` with no body.
+//! The regions are made once with the city (`assign_regions()`). What a day does with them, the walls and doors, the
+//! streets kept open for a fire engine and the closed streets, is planned at each dawn (`day`).
 
 mod day;
 mod regions;
