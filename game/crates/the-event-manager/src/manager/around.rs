@@ -95,6 +95,7 @@ impl AroundTheEvents<'_> {
             fires: self.fires,
             run: &mut *self.run,
             view: self.view,
+            passers_by: &*self.passers_by,
             ways: self.ways,
             starts: self.starts,
             ground: self.ground_for_rows,

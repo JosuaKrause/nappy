@@ -307,6 +307,10 @@ impl LiveEvent for FakeLiveEvent {
         _crowd: &crate::CrowdAtHand<'_>,
         on: &mut GroundAndPlans<'_>,
     ) {
+        // What shows a test that the word came with the crowd lent.
+        if matches!(word, EventWord::GotOutOf { .. }) {
+            self.now.is.after_a_passer_by = true;
+        }
         self.hear(word, her, on);
     }
     fn hear(&mut self, word: &EventWord, _her: Option<&HerNow>, _on: &mut GroundAndPlans<'_>) {

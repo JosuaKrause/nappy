@@ -1,7 +1,8 @@
 //! How each event of a test is made different from one that only stands there.
 
-use base::Vec2;
-use ports::{EventWord, FakeLiveEvent, GuardNow};
+use base::{CitySizes, GroundShape, Rect, StreetLattice, Vec2};
+use facts::{BodyStance, CityDraft};
+use ports::{EventWord, FakeCity, FakeLiveEvent, GuardNow};
 use std::rc::Rc;
 
 pub fn nothing(_: &mut FakeLiveEvent) {}
@@ -73,4 +74,40 @@ pub fn solid(event: &mut FakeLiveEvent) {
 pub fn ends_her_day_and_is_solid(event: &mut FakeLiveEvent) {
     solid(event);
     ends_her_day_everywhere(event);
+}
+
+/// A thing that ends the day where she stands, drawn as the pelican.
+pub(super) fn a_pelican_that_strikes(event: &mut FakeLiveEvent) {
+    ends_her_day_everywhere(event);
+    event.now.is.drawn_as_the_pelican = true;
+    event.now.logged_name = "pelican".to_owned();
+    event.now.loss_name = "pelican".to_owned();
+}
+
+/// The ground under the car of the tests.
+pub(super) fn the_cars_ground() -> GroundShape {
+    GroundShape::new(30.0, 20.0)
+}
+
+/// It stands on the ground its row gives it.
+pub(super) fn a_body_that_stands(event: &mut FakeLiveEvent) {
+    let plan = facts::EventPlan::as_it_stands(&event.now.row, event.now.place, event.now.facing);
+    let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    let map = CityDraft::drawn(&lattice, &["..."])
+        .expect("letters it knows")
+        .finish();
+    event.stance = Some(BodyStance::of_plan(&FakeCity::new(map), &plan));
+    let at = event.now.place - Vec2::new(8.0, 8.0);
+    event.now.solid_box = Some(Rect::at(at, Vec2::new(16.0, 16.0)));
+}
+
+/// The same with no box: hidden, say.
+pub(super) fn a_body_that_is_up(event: &mut FakeLiveEvent) {
+    a_body_that_stands(event);
+    event.now.solid_box = None;
+}
+
+pub(super) fn a_car_that_drives(event: &mut FakeLiveEvent) {
+    event.now.solid = Some((the_cars_ground(), Vec2::ZERO));
+    event.now.solid_box = Some(Rect::default());
 }

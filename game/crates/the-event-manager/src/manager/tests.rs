@@ -5,6 +5,7 @@ mod begun;
 mod dressed;
 mod pasted;
 mod shown;
+mod solids;
 mod summoned;
 
 use super::{AroundTheEvents, EventManager, StreamsBy};
@@ -498,4 +499,56 @@ fn only_what_ends_the_day_raises_the_mark_over_her() {
         street.orders,
         [HerOrder::Warn(level, 0.35, AlertSource::Events)]
     );
+}
+
+/// The day's loss picks its line by the row, and the cause the log and the counts name is the pelican.
+#[test]
+fn a_loss_is_told_by_its_row_and_named_as_what_struck_her() {
+    let mut street = Street::new(dressed::a_pelican_that_strikes);
+    let id = street.spawn("dog_walker", Vec2::new(200.0, 48.0));
+    street.step(0.1);
+    assert!(
+        street
+            .told
+            .contains(&Told::HardFail("dog_walker".to_owned()))
+    );
+    assert_eq!(street.manager.struck_by(), Some((id, "pelican")));
+    assert_eq!(street.manager.behind_the_loss("pelican"), Some(id));
+}
+
+/// The man after a passer-by looks at them as he is put down only where the word comes with the crowd.
+#[test]
+fn a_man_let_out_is_told_with_the_crowd_lent_where_the_word_is_said_in_it() {
+    let mut street = Street::new(dressed::nothing);
+    for in_the_crowd in [false, true] {
+        let vehicle = street.spawn("abduction", Vec2::new(200.0, 48.0));
+        let man = street.spawn("dog_walker", Vec2::new(300.0, 48.0));
+        let word = EventWord::LetOut(man);
+        if in_the_crowd {
+            street.with(|manager, around| {
+                let nobody = FakeCrowd::default();
+                let crowd = ports::CrowdAtHand {
+                    passers_by: &nobody,
+                    picture: Rect::default(),
+                };
+                let living = manager.living_mut();
+                living.tell_in_the_crowd(&mut around.on(), None, &crowd, vehicle, word);
+            });
+        } else {
+            street.tell(vehicle, word);
+        }
+        let now = street.manager.living().now(man).expect("it lives");
+        assert_eq!(now.is.after_a_passer_by, in_the_crowd);
+    }
+}
+
+#[test]
+fn one_a_recipe_holds_by_hand_takes_no_step_of_its_own() {
+    let mut street = Street::new(dressed::nothing);
+    let held = street.spawn("dog_walker", Vec2::new(200.0, 48.0));
+    let free = street.spawn("dog_walker", Vec2::new(300.0, 48.0));
+    street.tell(held, EventWord::HoldByHand);
+    street.step(0.5);
+    let age = |id| street.manager.living().now(id).expect("it lives").age;
+    assert_eq!((age(held), age(free)), (0.0, 0.5));
 }
