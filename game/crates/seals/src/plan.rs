@@ -412,3 +412,6 @@ fn thin_soft_pairs(
 fn is_closed(city: CityNow<'_>, key: StreetId) -> bool {
     city.today.held_streets().is_for(key, HeldFor::Closure)
 }
+
+#[cfg(test)]
+mod tests;

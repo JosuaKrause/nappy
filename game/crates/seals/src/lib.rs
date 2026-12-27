@@ -10,6 +10,8 @@
 //! adds ground she can reach.
 
 mod alleys;
+#[cfg(test)]
+mod drawn;
 mod ground;
 mod mouths;
 mod pictures;
