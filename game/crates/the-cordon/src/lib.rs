@@ -19,6 +19,8 @@ mod officer;
 #[cfg(test)]
 mod old_game;
 mod plan;
+#[cfg(test)]
+mod rig;
 mod strung;
 mod taping;
 mod trail;

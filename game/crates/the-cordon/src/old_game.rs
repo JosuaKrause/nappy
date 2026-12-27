@@ -10,11 +10,10 @@ mod ground;
 
 use crate::cordon::ParkCordon;
 use crate::officer::{Job, Phase};
+use crate::rig::{Lent, Step};
 use base::{Cell, CitySizes, Color, OrderedMap, StreetLattice, Vec2};
 use facts::{CityMap, CityNow, EventPlan, FireStreets, Gates, Moves, RunState, TrafficSignals};
-use fakes::{
-    Lent, RecordedEvents, RecordedPark, RecordedStarts, RecordedWays, Words, f, r, v, way,
-};
+use fakes::{RecordedEvents, RecordedPark, RecordedStarts, RecordedWays, Words, f, r, v, way};
 use ports::{Cordon, DaysPlans, FakePlans, HerNow, Told};
 use rows::EventCatalogue;
 use std::collections::BTreeMap;
@@ -373,7 +372,7 @@ fn holds(seed: i64, variant: &str, sizes: &str) -> usize {
         let (told, notes) = lent.step(
             &mut cordon,
             case.delta,
-            fakes::Step {
+            Step {
                 her: &her,
                 city: &mut city,
                 ways: &ways,
