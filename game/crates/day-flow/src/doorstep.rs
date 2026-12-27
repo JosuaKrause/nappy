@@ -41,3 +41,6 @@ impl DoorstepHold {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -204,3 +204,6 @@ pub fn finish_day(
     }
     Some(end)
 }
+
+#[cfg(test)]
+mod tests;

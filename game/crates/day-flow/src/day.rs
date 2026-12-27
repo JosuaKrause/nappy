@@ -675,3 +675,6 @@ fn is_home(ground: Ground<'_>, at: Vec2) -> bool {
         .home
         .is_some_and(|city| city.tile_type_at_world(at) == TileType::Home)
 }
+
+#[cfg(test)]
+mod tests;

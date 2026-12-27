@@ -87,3 +87,6 @@ impl EscapeWalkIn {
         orders.push(HerOrder::Lead(way, self.speed));
     }
 }
+
+#[cfg(test)]
+mod tests;

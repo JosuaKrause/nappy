@@ -313,3 +313,6 @@ impl CameraWay for ShotWay {
         Box::new(self.clone())
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -118,3 +118,6 @@ pub fn start_of_a_walk(spec: &DaySpec, walk: WalkStart) -> Vec<Start> {
     steps.push(Start::AnnounceThePlan);
     steps
 }
+
+#[cfg(test)]
+mod tests;

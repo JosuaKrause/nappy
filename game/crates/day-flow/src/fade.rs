@@ -99,3 +99,6 @@ impl MorningFade {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

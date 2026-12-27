@@ -63,3 +63,6 @@ impl Clock {
         clampf(self.total - self.left, 0.0, self.total)
     }
 }
+
+#[cfg(test)]
+mod tests;

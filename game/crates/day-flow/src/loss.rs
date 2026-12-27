@@ -232,3 +232,6 @@ fn drop_for(words_end: f64, view_size: Vec2, zoom: f64, turned: f64) -> f64 {
     let wanted = words_end + WORDS_GAP - f64::from(CLOUD.position.y) * zoom - height * 0.5;
     clampf(wanted, 0.0, maxf(height * 0.5 - MARGIN, 0.0))
 }
+
+#[cfg(test)]
+mod tests;

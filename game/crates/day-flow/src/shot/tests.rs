@@ -1,0 +1,114 @@
+use super::*;
+
+fn at(x: f64, y: f64) -> Vec2 {
+    Vec2::new(x, y)
+}
+
+#[test]
+fn the_line_leaves_the_park_straight_across_to_the_street_it_comes_in_by() {
+    let up = line_from(
+        at(0.0, 0.0),
+        [at(500.0, 200.0), at(500.0, 600.0)].into_iter(),
+    );
+    assert_eq!(
+        up,
+        [
+            at(0.0, 0.0),
+            at(500.0, 0.0),
+            at(500.0, 200.0),
+            at(500.0, 600.0)
+        ]
+    );
+    let across = line_from(
+        at(0.0, 0.0),
+        [at(500.0, 200.0), at(900.0, 200.0)].into_iter(),
+    );
+    assert_eq!(across[1], at(0.0, 200.0));
+}
+
+#[test]
+fn a_corner_is_a_quarter_circle_but_for_the_last_one() {
+    let line = [
+        at(0.0, 0.0),
+        at(1000.0, 0.0),
+        at(1000.0, 1000.0),
+        at(1500.0, 1000.0),
+    ];
+    let way = rounded(&line);
+    // Twelve pieces in place of the first corner, and the last stays square.
+    assert_eq!(way.len(), 1 + 13 + 1 + 1);
+    assert_eq!(way[1], at(880.0, 0.0));
+    assert_eq!(way[13], at(1000.0, 120.0));
+    assert_eq!(way[14], at(1000.0, 1000.0));
+    // As wide as half its shorter leg allows.
+    let short = rounded(&[
+        at(0.0, 0.0),
+        at(100.0, 0.0),
+        at(100.0, 100.0),
+        at(200.0, 100.0),
+    ]);
+    assert_eq!(short[1], at(50.0, 0.0));
+}
+
+fn shot() -> OpeningShot {
+    let line = [at(0.0, 0.0), at(600.0, 0.0), at(600.0, 300.0)];
+    OpeningShot::begin(
+        &line,
+        at(900.0, 300.0),
+        1.0,
+        Rect::new(850.0, 250.0, 100.0, 100.0),
+    )
+}
+
+#[test]
+fn it_rests_then_travels_at_one_speed_and_arrives_once() {
+    let mut shot = shot();
+    // Level with her door: the way goes on along the last leg with no corner of its own.
+    assert!(!shot.step(3.0));
+    assert_eq!(shot.looks_at(), at(0.0, 0.0));
+    assert!(!shot.step(1.0));
+    assert_eq!(shot.looks_at(), at(300.0, 0.0));
+    assert_eq!(shot.point_in(0.5), at(450.0, 0.0));
+    let mut arrivals = 0;
+    for _ in 0..200 {
+        arrivals += i32::from(shot.step(0.1));
+    }
+    assert_eq!((arrivals, shot.looks_at()), (1, at(900.0, 300.0)));
+}
+
+#[test]
+fn a_press_cuts_to_her_door_once() {
+    let mut shot = shot();
+    assert!(shot.cut_to_her_door());
+    assert_eq!(shot.looks_at(), at(900.0, 300.0));
+    assert!(!shot.cut_to_her_door() && !shot.step(1.0) && shot.is_running());
+    shot.hand_back();
+    assert!(!shot.is_running());
+}
+
+#[test]
+fn the_ground_held_shrinks_as_the_hand_over_nears() {
+    let mut shot = shot();
+    let drive = |shot: &OpeningShot| shot.held_ground(2.0, 0.5).map(|ground| ground.drive);
+    // 3 s of rest, the way at 300 px a second, then the door.
+    let to_go = 3.0 + shot.way(0.0).path.length() / 300.0 + 2.0;
+    assert_eq!(drive(&shot), Some(185.0 * to_go + 64.0));
+    shot.cut_to_her_door();
+    assert_eq!(drive(&shot), Some(185.0 * 0.5 + 64.0));
+    shot.hand_back();
+    assert_eq!(drive(&shot), None);
+}
+
+#[test]
+fn the_crowd_is_told_the_way_and_no_car_drives_into_its_last_picture() {
+    let shot = shot();
+    let way = shot.way(1.0);
+    assert_eq!((way.now(), way.point_at(0.0)), (0.0, at(0.0, 0.0)));
+    assert_eq!(way.ends_at(), way.kept().ends_at());
+    // Driving at her door from just beside it.
+    assert!(!way.lets_a_car_drive(at(700.0, 300.0), at(100.0, 0.0), 0.0, 1.0));
+    // Far off and driving away.
+    assert!(way.lets_a_car_drive(at(9000.0, 9000.0), at(100.0, 0.0), 0.0, 1.0));
+    // Far off the view but near enough to reach the picture in the time left.
+    assert!(!way.lets_a_car_drive(at(1000.0, 900.0), at(100.0, 0.0), 0.0, 0.0));
+}

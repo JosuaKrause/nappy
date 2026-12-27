@@ -148,3 +148,6 @@ impl StepOut {
             + her.facing.angle_to(self.facing).abs() / TURNS_AT
     }
 }
+
+#[cfg(test)]
+mod tests;

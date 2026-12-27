@@ -123,3 +123,6 @@ impl DoorOpening {
         false
     }
 }
+
+#[cfg(test)]
+mod tests;
