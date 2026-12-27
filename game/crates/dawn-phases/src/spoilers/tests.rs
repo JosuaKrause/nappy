@@ -1,4 +1,6 @@
-use super::{MOST_IN_A_PARK, grid_over, is_nearest_to, nearest_first, nearest_of, spoil_the_used_parks};
+use super::{
+    MOST_IN_A_PARK, grid_over, is_nearest_to, nearest_first, nearest_of, spoil_the_used_parks,
+};
 use crate::hand::{Day, OTHER_PARK, PARK, THIRD_PARK, lesson_walk};
 use crate::{Given, Made};
 use base::{Cell, CitySizes, EventKind, Rect, StreetLattice, Vec2};
@@ -112,13 +114,21 @@ fn what_stands_in_a_park_stays_put_shuts_nothing_and_keeps_apart() {
             assert!(!row.ends_the_day() && !row.moves(), "{}", plan.row_id());
             assert!(!row.is_handed_to_her_walk());
             assert_eq!(row.spawn_mode_on(12), SpawnMode::Map);
-            assert!(row.obstructs_within() <= 16.0_f64.max(330.0 / 16.0), "{}", plan.row_id());
+            assert!(
+                row.obstructs_within() <= 16.0_f64.max(330.0 / 16.0),
+                "{}",
+                plan.row_id()
+            );
             for other in plans.iter().filter(|other| !std::ptr::eq(*other, plan)) {
                 let apart = plan.placed_at().distance_to(other.placed_at());
                 assert!(apart >= rows::event_rules::EVENT_SPACING_ANY, "seed {seed}");
             }
         }
-        assert!(made.notes()[0].text.contains("in the park she used yesterday"));
+        assert!(
+            made.notes()[0]
+                .text
+                .contains("in the park she used yesterday")
+        );
         assert_eq!(made.notes()[0].kind, "roll");
     }
 }
@@ -159,12 +169,19 @@ fn the_park_of_the_day_before_is_spoiled_in_sight_of_the_way_on() {
             from.fold(f64::INFINITY, f64::min)
         };
         let edge = open.iter().map(|&tile| (far(tile), tile));
-        let edge = edge.min_by(|one, two| one.0.total_cmp(&two.0)).expect("a park").1;
+        let edge = edge
+            .min_by(|one, two| one.0.total_cmp(&two.0))
+            .expect("a park")
+            .1;
         let nearest = made
             .events()
             .placements()
             .iter()
-            .map(|plan| (day.now().world_to_tile(plan.placed_at()) - edge).to_vec2().length())
+            .map(|plan| {
+                (day.now().world_to_tile(plan.placed_at()) - edge)
+                    .to_vec2()
+                    .length()
+            })
             .fold(f64::INFINITY, f64::min);
         assert!(nearest <= 2.0, "seed {seed}: {nearest}");
     }

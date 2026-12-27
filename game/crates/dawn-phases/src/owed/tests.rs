@@ -21,7 +21,12 @@ fn one_shot_day() -> Day {
 fn every_one_shot_the_run_has_not_spent_is_owed_with_no_place() {
     let mut day = one_shot_day();
     let made = day.after(&ONE_SHOTS);
-    assert!(made.events().placements().iter().all(|plan| !plan.is_placed()));
+    assert!(
+        made.events()
+            .placements()
+            .iter()
+            .all(|plan| !plan.is_placed())
+    );
     assert!(made.notes()[0].text.contains("owed to her walk"));
     let owed = ids(&made);
     day.spent = vec![owed[0].clone()];
@@ -38,7 +43,11 @@ fn a_day_owes_as_many_moments_as_its_act_has_and_no_row_more_than_its_most() {
         assert_eq!(plans.len() as i64, moments, "day {number}");
         for plan in plans {
             let mode = plan.row().spawn_mode_on(number);
-            assert!(mode != SpawnMode::Map || plan.row().is_sent_ahead(), "{}", plan.row_id());
+            assert!(
+                mode != SpawnMode::Map || plan.row().is_sent_ahead(),
+                "{}",
+                plan.row_id()
+            );
             let same = plans.iter().filter(|other| other.row_id() == plan.row_id());
             assert!(same.count() as i64 <= plan.row().most_in_a_day());
             assert!(!plan.is_placed());
@@ -58,9 +67,19 @@ fn the_day_that_teaches_running_owes_her_a_pursuit_and_only_one() {
         SpawnMode::AheadOfPlayer
     );
     let twice = day.after(&[owe_the_run_lesson, owe_the_run_lesson]);
-    assert_eq!(twice.events().placements().len(), 1, "a pursuit is there already");
+    assert_eq!(
+        twice.events().placements().len(),
+        1,
+        "a pursuit is there already"
+    );
     for other in [tuning::RUN_TAUGHT_DAY - 1, tuning::RUN_TAUGHT_DAY + 1] {
-        assert!(Day::new(other).after(&[owe_the_run_lesson]).events().placements().is_empty());
+        assert!(
+            Day::new(other)
+                .after(&[owe_the_run_lesson])
+                .events()
+                .placements()
+                .is_empty()
+        );
     }
 }
 
@@ -75,5 +94,10 @@ fn the_same_seed_owes_the_same_moments_and_another_seed_others() {
     };
     assert_eq!(of(1), of(1));
     assert!((2..12).any(|seed| of(seed) != of(1)));
-    assert!(!Day::new(14).rows.of_kind(EventKind::Recurring, 14, 0).is_empty());
+    assert!(
+        !Day::new(14)
+            .rows
+            .of_kind(EventKind::Recurring, 14, 0)
+            .is_empty()
+    );
 }

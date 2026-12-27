@@ -1,5 +1,7 @@
 use super::{stand_the_ambient_rows, takes_every_bench};
-use crate::hand::{Day, OTHER_PARK, PARK, THIRD_PARK, city, lattice, lesson_walk, location, playground};
+use crate::hand::{
+    Day, OTHER_PARK, PARK, THIRD_PARK, city, lattice, lesson_walk, location, playground,
+};
 use crate::{Given, Made};
 use base::{Cell, CellRect, Rect, TileType, Vec2};
 use facts::{BlockLayout, EventPlan, LocationKind, WorldMap};
@@ -8,7 +10,7 @@ use rows::event_def::AmbientSource;
 
 const PHASE: [fn(&Given<'_>, &mut Made); 1] = [stand_the_ambient_rows];
 
-fn of<'a>(made: &'a Made, source: AmbientSource) -> Vec<&'a EventPlan> {
+fn of(made: &Made, source: AmbientSource) -> Vec<&EventPlan> {
     let plans = made.events().placements().iter();
     plans
         .filter(|plan| plan.row().ambient_source() == source)
@@ -52,13 +54,19 @@ fn a_park_she_used_moves_no_other_parks_group() {
     let places = |day: &Day| {
         let made = day.after(&PHASE);
         let groups = of(&made, AmbientSource::ParkLawn);
-        groups.iter().map(|plan| plan.placed_at()).collect::<Vec<_>>()
+        groups
+            .iter()
+            .map(|plan| plan.placed_at())
+            .collect::<Vec<_>>()
     };
     let all = places(&day);
     day.used = vec![PARK];
     let left = places(&day);
     assert_eq!(left.len(), 2);
-    assert!(left.iter().all(|at| all.contains(at)), "{left:?} of {all:?}");
+    assert!(
+        left.iter().all(|at| all.contains(at)),
+        "{left:?} of {all:?}"
+    );
 }
 
 #[test]
@@ -106,7 +114,9 @@ fn a_lawn_too_thin_holds_no_group_but_in_the_park_she_is_shown() {
     let groups = of(&made, AmbientSource::ParkLawn);
     let tile = lattice().block_rect(THIRD_PARK).position + Cell::new(2, 2);
     assert!(
-        groups.iter().any(|plan| plan.placed_at() == shown.middle_of(tile)),
+        groups
+            .iter()
+            .any(|plan| plan.placed_at() == shown.middle_of(tile)),
         "the park of the opening shot has its group two tiles inside"
     );
 }
@@ -119,7 +129,10 @@ fn nothing_ambient_stands_within_reach_of_a_door() {
     let made = day.after(&PHASE);
     assert!(of(&made, AmbientSource::Playground).is_empty());
     let left = parks_with_a_group(&day, &made);
-    assert!(left == [PARK, THIRD_PARK] || left == [THIRD_PARK, PARK], "{left:?}");
+    assert!(
+        left == [PARK, THIRD_PARK] || left == [THIRD_PARK, PARK],
+        "{left:?}"
+    );
 }
 
 #[test]
@@ -127,9 +140,8 @@ fn a_row_that_takes_no_ground_holds_no_place() {
     let mut day = Day::new(5);
     let ground = playground();
     let parks = [PARK, OTHER_PARK, THIRD_PARK].map(|block| lattice().block_rect(block));
-    let open = |tiles: CellRect| {
-        location(None, LocationKind::Open, PlacementView::OffTheRoute, tiles)
-    };
+    let open =
+        |tiles: CellRect| location(None, LocationKind::Open, PlacementView::OffTheRoute, tiles);
     day.book([open(ground), open(parks[0]), open(parks[1]), open(parks[2])]);
     let made = day.after(&PHASE);
     let held: Vec<bool> = made
@@ -186,7 +198,12 @@ fn in_a_small_park_a_group_moves_off_the_last_bench() {
             continue;
         }
         let row = day.row("squirrels");
-        let lawn: Vec<Cell> = day.map.calm_area_rect(THIRD_PARK).grow(-3).cells().collect();
+        let lawn: Vec<Cell> = day
+            .map
+            .calm_area_rect(THIRD_PARK)
+            .grow(-3)
+            .cells()
+            .collect();
         let leaves_one = |tile: &Cell| {
             let there = EventPlan::new(&row, day.middle_of(*tile), &[]);
             !takes_every_bench(&there, Some(&park))
@@ -201,11 +218,17 @@ fn in_a_small_park_a_group_moves_off_the_last_bench() {
             let made = day.after(&PHASE);
             for plan in of(&made, AmbientSource::ParkLawn) {
                 if day.map.lot_holding(plan.placed_at()) == THIRD_PARK {
-                    assert!(!takes_every_bench(plan, Some(&park)), "side {side} seed {seed}");
+                    assert!(
+                        !takes_every_bench(plan, Some(&park)),
+                        "side {side} seed {seed}"
+                    );
                     moved += 1;
                 }
             }
         }
     }
-    assert!(moved > 0, "no size had a tile that takes every bench and one that does not");
+    assert!(
+        moved > 0,
+        "no size had a tile that takes every bench and one that does not"
+    );
 }

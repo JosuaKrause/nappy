@@ -3,7 +3,9 @@
 //! answer from what a test sets and keep what they were asked.
 
 use crate::{Given, Made};
-use base::{BlockPurpose, Cell, CellRect, CitySizes, Random, Rect, RunTrace, StreetLattice, TileType, Vec2};
+use base::{
+    BlockPurpose, Cell, CellRect, CitySizes, Random, Rect, RunTrace, StreetLattice, TileType, Vec2,
+};
 use facts::{
     BlockLayout, BlockPlan, CalmAreas, CityDraft, CityMap, CityNow, CityState, Corridor,
     DawnWishes, DayWalk, EventPlan, FireStreets, Location, LocationKind, PlanId, Scar, Segment,
@@ -11,8 +13,8 @@ use facts::{
 };
 use ports::{
     BuildAsk, BuildsPlans, DawnsDraw, DayReach, DrawAsk, FakeMakers, FakePlaces, GroundForRows,
-    JudgeAsk, LocationId, MakesBags, MakesTheDraw, MakesTheRules, PlaceBook, PlaceJudge, RoomLeft, RoomOnTheStreet,
-    RulesAsk, StreetRule, ViewBag,
+    JudgeAsk, LocationId, MakesBags, MakesTheDraw, MakesTheRules, PlaceBook, PlaceJudge, RoomLeft,
+    RoomOnTheStreet, RulesAsk, StreetRule, ViewBag,
 };
 use rows::{DaySpec, EventCatalogue, EventDef, PlacementView};
 use std::cell::RefCell;
@@ -80,7 +82,12 @@ pub(crate) fn her_street() -> Segment {
 }
 
 /// A walk whose routes run over every cell of `streets`.
-pub(crate) fn walk_along(map: &CityMap, today: &Today, streets: &[Segment], start: Vec2) -> DayWalk {
+pub(crate) fn walk_along(
+    map: &CityMap,
+    today: &Today,
+    streets: &[Segment],
+    start: Vec2,
+) -> DayWalk {
     let now = CityNow { map, today };
     let grid = Rc::new(facts::ReachabilityGrid::build(now, None));
     let mut found = facts::FoundCorridor {
@@ -121,7 +128,7 @@ pub(crate) fn location(
 }
 
 /// Builds the row it is asked for in the middle of the tile it is asked on, but on the tiles it is told to refuse.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(crate) struct Builder {
     pub refuses: Vec<Cell>,
     pub asked: RefCell<Vec<(String, Cell, CellRect)>>,
@@ -150,7 +157,7 @@ pub(crate) struct Judged {
 }
 
 /// What the fakes were asked while a dawn ran.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(crate) struct Heard {
     /// The calm ground each set of the day's rules was told to leave alone.
     pub left_alone: Vec<Vec<Rect>>,
@@ -161,7 +168,7 @@ pub(crate) struct Heard {
 }
 
 /// Every maker at once: the answers a test sets, and what was asked.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(crate) struct Makers {
     pub fakes: FakeMakers,
     /// Tiles the day's rules leave no room on.
@@ -431,6 +438,7 @@ impl MakesBags for Makers {
 }
 
 /// A day as a test has it, everything a dawn may ask for held here.
+#[derive(Clone)]
 pub(crate) struct Day {
     pub map: CityMap,
     pub today: Today,
@@ -646,7 +654,8 @@ pub(crate) fn lesson_walk(map: &CityMap, park: Cell, remembered: Option<Cell>) -
         park_block: park,
         park_rect: map.calm_area_rect(park),
         park_street: None,
-        remembered_park: remembered.map_or_else(CellRect::default, |block| map.calm_area_rect(block)),
+        remembered_park: remembered
+            .map_or_else(CellRect::default, |block| map.calm_area_rect(block)),
         units,
         slots: layout.slots().to_vec(),
         bend: None,

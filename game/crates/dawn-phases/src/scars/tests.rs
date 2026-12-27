@@ -2,7 +2,7 @@ use super::stand_the_scars;
 use crate::hand::{Day, PARK, ids, tiles_of};
 use crate::{Given, Made, SILENCED_MAST};
 use base::Cell;
-use facts::{Scar, WorldMap};
+use facts::Scar;
 
 const PHASE: [fn(&Given<'_>, &mut Made); 1] = [stand_the_scars];
 const AT: Cell = Cell::new(20, 20);

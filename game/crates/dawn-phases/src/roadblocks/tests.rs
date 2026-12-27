@@ -44,7 +44,9 @@ fn stretch(street: &Segment, along: i32) -> CellRect {
 
 /// The road tile in the middle of a stretch.
 fn middle_of(day: &Day, ground: CellRect) -> Cell {
-    let center = day.now().world_to_tile(day.now().tile_rect_to_world(ground).center());
+    let center = day
+        .now()
+        .world_to_tile(day.now().tile_rect_to_world(ground).center());
     let road = |tile: &Cell| day.now().tile_at(*tile) == TileType::Road;
     assert!(road(&center), "{center:?}");
     center
@@ -55,7 +57,12 @@ fn middle_of(day: &Day, ground: CellRect) -> Cell {
 fn roadblock_day(map: facts::CityMap, grounds: &[(Segment, i32)]) -> Day {
     let mut day = Day::on(13, map);
     day.roadblock = Some("roadblock");
-    day.walk = walk_along(&day.map, &day.today, &route(), day.map.stepping_out_position());
+    day.walk = walk_along(
+        &day.map,
+        &day.today,
+        &route(),
+        day.map.stepping_out_position(),
+    );
     let places = grounds.iter().map(|(street, along)| {
         location(
             Some(*street),
@@ -90,10 +97,20 @@ fn one_stands_in_the_middle_of_the_road_of_each_section_that_brings_one_close() 
     let [one, two] = two_sections().map(|(street, along)| middle_of(&day, stretch(&street, along)));
     assert_eq!(found, [one, two]);
     let made = day.after(&PHASE);
-    assert!(made.book().all().iter().all(|id| made.book().held_by(*id).is_some()));
+    assert!(
+        made.book()
+            .all()
+            .iter()
+            .all(|id| made.book().held_by(*id).is_some())
+    );
     let note = &made.notes()[0];
     assert_eq!(note.kind, "plan");
-    assert!(note.text.starts_with("2 roadblock placed beside the day's routes"), "{}", note.text);
+    assert!(
+        note.text
+            .starts_with("2 roadblock placed beside the day's routes"),
+        "{}",
+        note.text
+    );
 }
 
 #[test]
@@ -121,7 +138,11 @@ fn no_more_stand_once_every_route_tile_has_one_close_by() {
         .flat_map(|street| day.map.rect_tiles(street.tile_rect()))
         .filter(|tile| *tile != kept)
         .collect();
-    assert_eq!(stood(&day).len(), 2, "each of the two leaves tiles for the other");
+    assert_eq!(
+        stood(&day).len(),
+        2,
+        "each of the two leaves tiles for the other"
+    );
     day.makes.fakes.reach.shut = shut;
     assert_eq!(stood(&day).len(), 1);
 }
@@ -179,7 +200,8 @@ fn none_stands_within_reach_of_where_she_is_put_down() {
     let near = stood(&day);
     let spot = day.middle_of(found[0]);
     assert!(
-        near.iter().all(|tile| day.middle_of(*tile).distance_to(beside) > clear),
+        near.iter()
+            .all(|tile| day.middle_of(*tile).distance_to(beside) > clear),
         "{near:?} round {spot:?}"
     );
 }
@@ -215,15 +237,25 @@ fn no_more_stand_than_the_most_whatever_is_left_uncovered() {
 #[test]
 fn the_route_left_without_one_is_counted_for_the_run_log_alone() {
     let mut day = roadblock_day(city(|_, _| {}), &two_sections());
-    let phases = [stand_the_roadblocks as fn(&Given<'_>, &mut Made), count_the_route_without_one];
+    let phases = [
+        stand_the_roadblocks as fn(&Given<'_>, &mut Made),
+        count_the_route_without_one,
+    ];
     assert_eq!(day.after(&phases).notes().len(), 1);
     day.is_traced = true;
     let made = day.after(&phases);
     let counted = &made.notes()[1].text;
     let of_the_route = day.after(&PHASE);
-    let left = of_the_route.notes()[0].text.split("; ").nth(1).expect("the count");
+    let left = of_the_route.notes()[0]
+        .text
+        .split("; ")
+        .nth(1)
+        .expect("the count");
     let left: usize = left.split(' ').next().unwrap().parse().unwrap();
-    assert!(counted.starts_with(&format!("{left} of ")), "{counted} against {left}");
+    assert!(
+        counted.starts_with(&format!("{left} of ")),
+        "{counted} against {left}"
+    );
     assert!(counted.contains("have no roadblock within"), "{counted}");
 }
 
@@ -232,10 +264,19 @@ fn a_door_or_a_wall_of_the_row_counts_as_no_roadblock_on_the_route() {
     let mut day = roadblock_day(city(|_, _| {}), &[]);
     day.is_traced = true;
     let [(street, along), _] = two_sections();
-    let mut wall = day.plan("roadblock", day.middle_of(middle_of(&day, stretch(&street, along))));
+    let mut wall = day.plan(
+        "roadblock",
+        day.middle_of(middle_of(&day, stretch(&street, along))),
+    );
     let counted = |day: &Day| {
         let made = day.after(&[count_the_route_without_one]);
-        made.notes()[0].text.split(' ').next().unwrap().parse::<usize>().unwrap()
+        made.notes()[0]
+            .text
+            .split(' ')
+            .next()
+            .unwrap()
+            .parse::<usize>()
+            .unwrap()
     };
     day.standing = vec![wall.clone()];
     let with_one = counted(&day);

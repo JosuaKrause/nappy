@@ -70,5 +70,8 @@ fn a_mast_may_stand_on_the_main_road_between_two_junctions_and_on_a_square() {
     let square = day.map.lattice().block_rect(Cell::new(9, 0));
     let middle_of_it = day.now().tile_rect_to_world(square).center();
     let tile = day.now().world_to_tile(middle_of_it);
-    assert!(found.contains(&day.middle_of(tile)), "the square's own middle");
+    assert!(
+        found.contains(&day.middle_of(tile)),
+        "the square's own middle"
+    );
 }

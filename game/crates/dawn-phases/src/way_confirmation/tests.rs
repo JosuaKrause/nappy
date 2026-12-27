@@ -78,8 +78,7 @@ impl World {
             end_tiles: base::OrderedSet::new(),
         };
         let her = at(Cell::new(2, 2));
-        let mut book = FakePlaces::default();
-        book.places = vec![(
+        let place = (
             Location::new(
                 None,
                 0,
@@ -91,7 +90,11 @@ impl World {
                 CellRect::default(),
             ),
             None,
-        )];
+        );
+        let book = FakePlaces {
+            places: vec![place],
+            ..FakePlaces::default()
+        };
         Self {
             lights: facts::TrafficSignals::new(&map),
             her: HerNow::standing(her, Vec2::new(1.0, 0.0)),
@@ -174,7 +177,10 @@ impl World {
             ground,
             work: 0,
             done: 0,
-            plans: plans.into_iter().map(|plan| (LocationId(0), plan)).collect(),
+            plans: plans
+                .into_iter()
+                .map(|plan| (LocationId(0), plan))
+                .collect(),
             is_drawn: false,
         });
     }
@@ -227,7 +233,11 @@ fn a_place_farther_off_stands_once_the_ground_round_a_way_to_it_is_drawn() {
     assert_eq!(world.drawn(), [true]);
     let mut world = World::new();
     world.unit(60, Vec::new());
-    assert_eq!(world.stands(&mut way, 62, false), (false, 1), "what was asked no longer holds");
+    assert_eq!(
+        world.stands(&mut way, 62, false),
+        (false, 1),
+        "what was asked no longer holds"
+    );
 }
 
 #[test]
@@ -248,9 +258,7 @@ fn what_a_unit_drawn_has_for_her_walk_is_handed_on_once() {
         .rows
         .available_on(14, 0)
         .iter()
-        .find(|row| {
-            EventPlan::new(row, Vec2::INF, &[]).is_handed_to_her_walk()
-        })
+        .find(|row| EventPlan::new(row, Vec2::INF, &[]).is_handed_to_her_walk())
         .map(Rc::clone)
         .expect("a row is handed to her walk");
     let plain = world.rows.by_id("busker").expect("a row");

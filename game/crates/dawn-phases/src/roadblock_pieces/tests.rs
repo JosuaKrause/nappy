@@ -41,7 +41,12 @@ fn the_pieces_cover_the_ground_the_body_closes_the_upper_or_left_one_first() {
         let street = day.map.lattice().streets(is_upright);
         let (road, width) = (street.road_px(), street.width_px());
         let sidewalk = (width - road) * 0.5;
-        let whole = pieces(&day, &row_that_spans(&day, Span::WholeStreet), is_upright, 0.0);
+        let whole = pieces(
+            &day,
+            &row_that_spans(&day, Span::WholeStreet),
+            is_upright,
+            0.0,
+        );
         assert_eq!(
             kinds(&whole),
             [Piece::Sidewalk, Piece::Road, Piece::SidewalkBeyond]
@@ -66,13 +71,19 @@ fn a_roadblock_that_leaves_a_sidewalk_open_shuts_the_one_it_stands_on() {
         let upper = pieces(&day, "roadblock", is_upright, -sidewalk * 0.5);
         assert_eq!(kinds(&upper), [Piece::Sidewalk, Piece::RoadOpen]);
         assert_eq!(
-            [(upper[0].along, upper[0].length), (upper[1].along, upper[1].length)],
+            [
+                (upper[0].along, upper[0].length),
+                (upper[1].along, upper[1].length)
+            ],
             [(-road * 0.5, sidewalk), (sidewalk * 0.5, road)]
         );
         let lower = pieces(&day, "roadblock", is_upright, sidewalk * 0.5);
         assert_eq!(kinds(&lower), [Piece::RoadOpen, Piece::SidewalkBeyond]);
         assert_eq!(
-            [(lower[0].along, lower[0].length), (lower[1].along, lower[1].length)],
+            [
+                (lower[0].along, lower[0].length),
+                (lower[1].along, lower[1].length)
+            ],
             [(-sidewalk * 0.5, road), (road * 0.5, sidewalk)]
         );
     }
@@ -91,7 +102,8 @@ fn a_body_that_covers_no_more_than_a_sidewalk_is_one_piece_of_it() {
         assert_eq!((laid[0].along, laid[0].length), (0.0, sidewalk));
     }
     let row = day.row(&id);
-    let in_the_block = day.middle_of(day.map.lattice().block_rect(Cell::new(4, 4)).position + Cell::new(4, 4));
+    let in_the_block =
+        day.middle_of(day.map.lattice().block_rect(Cell::new(4, 4)).position + Cell::new(4, 4));
     let mouth = pieces_of_a_roadblock(&BodyStance::of(&day.now(), &row, in_the_block, Vec2::ZERO));
     assert_eq!(kinds(&mouth), [Piece::Alley]);
     assert_eq!(mouth[0].length, row.body().drawn_width());

@@ -35,7 +35,10 @@ fn the_park_kept_clean_is_left_alone_though_she_used_it() {
     let mut day = Day::new(5);
     day.used = vec![PARK, OTHER_PARK, THIRD_PARK];
     assert!(left_alone(&day, None).is_empty());
-    assert_eq!(left_alone(&day, Some(OTHER_PARK)), [ground(&day, OTHER_PARK)]);
+    assert_eq!(
+        left_alone(&day, Some(OTHER_PARK)),
+        [ground(&day, OTHER_PARK)]
+    );
 }
 
 #[test]

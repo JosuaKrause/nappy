@@ -73,7 +73,11 @@ fn each_lesson_stands_on_the_sidewalk_of_its_street_and_takes_its_place() {
         assert!(made.book().held_by(*id).is_some());
     }
     assert_eq!(made.notes().len(), slots.len());
-    assert!(made.notes()[0].text.starts_with("day 1's tutorial: moving_van at "));
+    assert!(
+        made.notes()[0]
+            .text
+            .starts_with("day 1's tutorial: moving_van at ")
+    );
 }
 
 #[test]
@@ -96,7 +100,10 @@ fn the_first_lesson_takes_the_middle_of_its_sidewalk_and_the_others_the_end_she_
     }
     for line in 1..slots.len() {
         let ground = band(&day, &slots[line]);
-        assert_eq!(found[line][0].x, ground.position.x, "from the junction behind it");
+        assert_eq!(
+            found[line][0].x, ground.position.x,
+            "from the junction behind it"
+        );
     }
 }
 

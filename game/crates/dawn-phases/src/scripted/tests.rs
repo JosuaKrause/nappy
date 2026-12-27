@@ -2,7 +2,7 @@ use super::stand_the_scripted_rows;
 use crate::hand::{Day, location};
 use crate::{Given, Made};
 use base::{Cell, CellRect, EventKind, TileType};
-use facts::{LocationKind, WorldMap};
+use facts::LocationKind;
 use rows::PlacementView;
 use rows::event_def::SpawnMode;
 
@@ -20,7 +20,8 @@ fn two_places() -> Day {
         .find(|day| {
             let number = day.spec.day_number();
             let rows = day.rows.of_kind(EventKind::Scripted, number, 0);
-            rows.iter().any(|row| row.spawn_mode_on(number) == SpawnMode::Map)
+            rows.iter()
+                .any(|row| row.spawn_mode_on(number) == SpawnMode::Map)
         })
         .expect("the catalogue scripts such a row");
     for tile in [WEST, EAST] {
@@ -61,13 +62,22 @@ fn a_place_that_refuses_is_passed_over_and_where_all_do_the_row_does_not_happen(
     for seed in 0..8 {
         day.seed = seed;
         let made = day.after(&PHASE);
-        let placed = made.events().placements().iter().find(|plan| plan.is_placed());
+        let placed = made
+            .events()
+            .placements()
+            .iter()
+            .find(|plan| plan.is_placed());
         let at = placed.expect("one place takes it").placed_at();
         assert_eq!(at, day.middle_of(EAST), "seed {seed}");
     }
     day.makes.refused.push(EAST);
     let made = day.after(&PHASE);
-    assert!(made.events().placements().iter().all(|plan| !plan.is_placed()));
+    assert!(
+        made.events()
+            .placements()
+            .iter()
+            .all(|plan| !plan.is_placed())
+    );
 }
 
 #[test]
@@ -78,7 +88,11 @@ fn a_place_is_drawn_as_often_as_the_ground_offers_the_row_on_it() {
         .filter(|&seed| {
             day.seed = seed;
             let made = day.after(&PHASE);
-            let placed = made.events().placements().iter().find(|plan| plan.is_placed());
+            let placed = made
+                .events()
+                .placements()
+                .iter()
+                .find(|plan| plan.is_placed());
             placed.expect("placed").placed_at() == day.middle_of(EAST)
         })
         .count();
@@ -91,5 +105,8 @@ fn the_judge_takes_the_roomiest_and_stands_nothing_near_where_she_steps_out() {
     day.after(&PHASE);
     let heard = day.makes.heard.borrow();
     assert!(heard.judges[0].takes_the_roomiest);
-    assert_eq!(heard.judges[0].she_starts_at, Some(day.map.stepping_out_position()));
+    assert_eq!(
+        heard.judges[0].she_starts_at,
+        Some(day.map.stepping_out_position())
+    );
 }

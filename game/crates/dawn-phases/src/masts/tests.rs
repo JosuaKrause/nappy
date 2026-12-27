@@ -2,9 +2,7 @@ use super::{hold_the_walls_places, stand_the_masts};
 use crate::hand::{Day, her_street, location};
 use crate::{Given, Made, SILENCED_MAST};
 use base::{Cell, CellRect, Vec2};
-use facts::{
-    ClosureKind, EventPlan, HeldFor, LocationKind, MastSite, RoadClosure, Scar, WorldMap,
-};
+use facts::{ClosureKind, EventPlan, HeldFor, LocationKind, MastSite, RoadClosure, Scar, WorldMap};
 use rows::PlacementView;
 
 const PHASE: [fn(&Given<'_>, &mut Made); 1] = [stand_the_masts];

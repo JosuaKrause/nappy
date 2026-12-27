@@ -2,7 +2,7 @@ use super::keep_one_calm_area_clean;
 use crate::Made;
 use crate::hand::{Day, OTHER_PARK, PARK, THIRD_PARK};
 use base::Cell;
-use facts::{CalmAreas, WorldMap};
+use facts::CalmAreas;
 
 /// The area kept clean once a busker stands in each of `spoiled`, once for each time it is named.
 fn kept(day: &Day, spoiled: &[Cell]) -> Cell {
@@ -46,7 +46,11 @@ fn where_each_is_spoiled_the_least_spoiled_stays() {
     let spoiled = [THIRD_PARK, THIRD_PARK, OTHER_PARK, PARK, PARK];
     assert_eq!(kept(&all_used(), &spoiled), OTHER_PARK);
     let even = [THIRD_PARK, OTHER_PARK, PARK];
-    assert_eq!(kept(&all_used(), &even), THIRD_PARK, "of equals the one used longest ago");
+    assert_eq!(
+        kept(&all_used(), &even),
+        THIRD_PARK,
+        "of equals the one used longest ago"
+    );
 }
 
 #[test]

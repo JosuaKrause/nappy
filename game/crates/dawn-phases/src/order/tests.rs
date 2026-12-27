@@ -196,3 +196,36 @@ fn each_phase_of_the_old_games_dawns_adds_what_it_added_there() {
         told.join("\n")
     );
 }
+
+/// A day written by hand: the parts that are fixed come before anything drawn, and the same seed plans the same day.
+#[test]
+fn the_fixed_parts_stand_first_and_the_same_day_is_planned_the_same_twice() {
+    let mut day = crate::hand::Day::new(6);
+    day.sites = day.lend(|given| mast_sites_of(given.rows, given.city));
+    day.used = vec![crate::hand::PARK];
+    let plan = |day: &crate::hand::Day| {
+        day.lend(|given| {
+            let made = crate::plan_the_dawn(given);
+            let plans = made.events().placements().iter();
+            plans.map(words_of).collect::<Vec<_>>()
+        })
+    };
+    let first = plan(&day);
+    assert_eq!(first, plan(&day));
+    let kinds: Vec<&str> = first
+        .iter()
+        .map(|words| words.split(' ').next().unwrap_or_default())
+        .collect();
+    let at = |id: &str| kinds.iter().position(|kind| *kind == id);
+    let ambient = at("squirrels").expect("the parks' groups");
+    let mast_row = day.rows.mast().expect("the masts' row");
+    let mast = at(mast_row.id()).expect("the masts");
+    assert_eq!(
+        ambient.min(mast),
+        ambient,
+        "the ambient rows before the masts"
+    );
+    let last_mast = kinds.iter().rposition(|kind| *kind == "curfew_announce");
+    let spoiler = first.iter().position(|words| words.contains("owed, "));
+    assert!(last_mast.expect("announced") < spoiler.expect("something is owed"));
+}
