@@ -437,6 +437,43 @@ fn a_run_back_at_its_checkpoint_goes_on_in_a_city_that_knows_nothing_of_what_cam
     assert!(is_said(&page, "Tap to walk"), "the first day's lesson");
 }
 
+/// "Pause can keep the last direction": a window that is left is told of twice, in one picture or in two, and Escape may
+/// have opened the pause before.
+#[test]
+fn she_walks_on_after_a_pause_however_the_window_was_left() {
+    let escape = key(Key::Escape, true);
+    let (lost, hidden) = (ScreenInput::KeysLost, ScreenInput::Hidden);
+    for told in [
+        vec![vec![lost, hidden]],
+        vec![vec![lost], vec![hidden]],
+        vec![vec![hidden], vec![lost]],
+        vec![vec![escape], vec![hidden]],
+    ] {
+        let (mut page, mut desk) = Desk::walked("day=6&invincible&tile=60,20", WIDE, false);
+        let far_right = seen_at(&page, 0.0) + Vec2::RIGHT * 400.0;
+        let tap = [
+            ScreenInput::Down(Pointer::Mouse, far_right),
+            ScreenInput::Up(Pointer::Mouse, far_right),
+        ];
+        desk.show(&mut page, 1, 0.0, &tap);
+        desk.pace(&mut page, 10);
+        for input in &told {
+            desk.show(&mut page, 1, 0.0, input);
+        }
+        assert_eq!(page.front.stands(), Stands::Pause);
+        desk.show(&mut page, 1, 0.0, &[ScreenInput::CameBack]);
+        desk.now += 5000.0;
+        desk.press(&mut page, Key::Space);
+        desk.until(&mut page, 60, |page| page.front.stands() == Stands::Nothing);
+        desk.pace(&mut page, 10);
+        let walks = desk.pace(&mut page, 10).x();
+        assert!(
+            walks > tuning::WALK_SPEED * 0.9,
+            "{told:?}: {walks} px a second"
+        );
+    }
+}
+
 /// What the log says is what a player sends about a day, whichever it was.
 #[test]
 fn what_the_next_day_notes_reaches_the_log() {

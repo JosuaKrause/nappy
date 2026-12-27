@@ -524,9 +524,12 @@ impl Page {
         }
     }
 
+    /// What she walks on with is remembered as the pause opens, before the controls let go: asked again while it stands, or
+    /// where none opens, they have let go already.
     fn pause(&mut self, play: &Play) {
-        self.controls.remember_before_the_pause();
-        self.front.open_the_pause(play);
+        if self.front.open_the_pause(play) {
+            self.controls.remember_before_the_pause();
+        }
     }
 
     /// What a press on a screen asks for.
