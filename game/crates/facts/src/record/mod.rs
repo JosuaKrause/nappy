@@ -25,7 +25,10 @@ pub use forms::*;
 
 use crate::below::*;
 
-/// The number of the file's form. It goes up with every change of a form below.
+/// The number of the file's form, one for every form below. It goes up when a form changes of which a file has landed in
+/// `main`, so that a reader of such a file is told at its head that it is of another form. Before that there is no such
+/// file to tell apart, so a form changes under the number it has, however much it grows. Which files of a dawn are the
+/// current ones, `files.list` of the small set and `dawn/large.sha256` of the large one say.
 pub const FORM_NUMBER: i64 = 1;
 
 /// How a field is written.
@@ -53,7 +56,8 @@ pub enum Written {
     Street,
     /// `Disc`: three numbers by their bits, `[x, y, radius]`.
     Disc,
-    /// Bytes: the text of two hexadecimal digits each, in order. For a tile's type, the number is `TileType`'s.
+    /// Bytes: the text of two hexadecimal digits each, small letters, in order. For a tile's type, the number is
+    /// `TileType`'s.
     Bytes,
     /// `null` where there is none, else as said.
     Maybe(&'static Written),
@@ -189,6 +193,11 @@ fn not_read(at: &str, why: &str) -> NotRead {
     }
 }
 
+/// A hexadecimal digit as the files write one.
+fn is_small_hex(byte: u8) -> bool {
+    matches!(byte, b'0'..=b'9' | b'a'..=b'f')
+}
+
 /// A number with no fraction.
 fn is_whole(value: &Json) -> bool {
     match value {
@@ -233,9 +242,9 @@ fn check_written(value: &Json, written: Written, at: &str) -> Result<(), NotRead
         Written::YesNo => is(value.as_bool().is_some(), "not true or false"),
         Written::Whole => is(is_whole(value), "not a whole number"),
         Written::Bits => is(
-            value.as_str().is_some_and(|text| {
-                text.len() == 16 && text.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
-            }),
+            value
+                .as_str()
+                .is_some_and(|text| text.len() == 16 && text.bytes().all(is_small_hex)),
             "not the bits of a number",
         ),
         Written::Text | Written::Named(_) => is(value.as_str().is_some(), "not a text"),
@@ -253,9 +262,9 @@ fn check_written(value: &Json, written: Written, at: &str) -> Result<(), NotRead
             )
         }
         Written::Bytes => is(
-            value.as_str().is_some_and(|text| {
-                text.len() % 2 == 0 && text.bytes().all(|b| b.is_ascii_hexdigit())
-            }),
+            value
+                .as_str()
+                .is_some_and(|text| text.len() % 2 == 0 && text.bytes().all(is_small_hex)),
             "not bytes",
         ),
         Written::Maybe(one) => match value {
