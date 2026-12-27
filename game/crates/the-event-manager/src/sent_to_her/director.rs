@@ -32,6 +32,9 @@ use std::rc::Rc;
 /// How soon a turn that sent nothing comes again, in seconds of walking.
 const ASKED_AGAIN_AFTER: f64 = 1.0;
 
+#[cfg(test)]
+mod tests;
+
 /// Sends her what she meets while she walks. See the module.
 #[derive(Clone, Debug, Default)]
 pub struct Director {

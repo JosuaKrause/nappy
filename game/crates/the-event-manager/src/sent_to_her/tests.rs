@@ -3,15 +3,17 @@
 
 use super::Director;
 use super::down_her_line;
-use super::testing::{Street, at};
-use base::{Cell, Rect, Vec2, tuning};
+use super::testing::{Street, at, open_ground};
+use base::{Cell, OrderedMap, Rect, Vec2, tuning};
 use facts::{CityNow, EventPlan, Location, WorldMap as _};
 use ports::{
     Comes, ComesBy, DaysPlans, EventNow, EventWord, FakePlaces, FakeUnit, GoesOnBy, GroundForRows,
     LocationId, MayGoOn, OwnsWarnings, PlaceJudge, SendAsk, SendsToHer, Sent, Sight, Start,
     StartAsk, StartRule, VehicleNow, Warned, WarnedBy, WarningId, WhatStands, WhereToStart,
 };
-use rows::{DaySpec, EventDef};
+use rows::event_def::Look;
+use rows::picture_sizes::FigureBoxes;
+use rows::{DaySpec, EventDef, PictureSizes};
 use std::rc::Rc;
 
 const STEP: f64 = 1.0 / 60.0;
@@ -753,4 +755,112 @@ fn he_keeps_his_start_while_it_is_one_and_is_looked_for_along_its_bearing_where_
             }
         }
     }
+}
+
+// What it sends, as it goes out.
+
+/// A director that owes `row` alone, and her walking on open ground with everything sent at once.
+fn owing(street: &mut Street, id: &str) -> (Director, Rc<EventDef>) {
+    let row = street.row(id).as_sent_ahead();
+    let mut director = Director::default();
+    let force = SendAsk::Force(street.row(id), 5.0);
+    director.ask(force, &mut street.around());
+    director.begin_day(&DaySpec::for_day(5, 300.0), &mut street.around());
+    street.she_walks();
+    (director, row)
+}
+
+#[test]
+fn a_cyclists_badge_names_him_and_his_line_and_he_comes_as_it_said() {
+    let mut street = Street::new();
+    // Drawn wide, so that the place just out of sight of him is well up her line.
+    let wide = FigureBoxes {
+        body: Rect::new(-200.0, -30.0, 400.0, 30.0),
+        shadow: Rect::new(-8.0, -4.0, 16.0, 8.0),
+    };
+    let mut figures = OrderedMap::new();
+    figures.insert(Look::Cyclist, vec![wide, wide]);
+    street.sizes = PictureSizes::new(OrderedMap::new(), figures);
+    street.events.rolls_the_pelican = true;
+    let (mut director, row) = owing(&mut street, "cyclist");
+    director.place_what_is_owed(1000.0, &mut street.around());
+    let [badge] = &street.warnings.badges()[..] else {
+        panic!("one badge: {}", street.warnings.badges().len());
+    };
+    let warning = street.warnings.get(badge.id).expect("it is up").clone();
+    assert!(warning.is_the_pelican);
+    let named = rows::picture_names::named_for_the_log(row.id(), true);
+    assert_eq!(warning.logged_name, named);
+    assert_eq!(warning.her, street.her.place);
+    assert_eq!(warning.along, Some(Vec2::RIGHT));
+    assert!(matches!(warning.way, ComesBy::HerLine { direction } if direction == Vec2::RIGHT));
+    let came = director.comes(&warning, badge.id, &mut street.around());
+    assert!(matches!(came, Comes::Came(_)), "{came:?}");
+    let [(_, spawned)] = &street.events.spawned[..] else {
+        panic!("he came");
+    };
+    assert!(spawned.is_the_pelican && spawned.was_warned);
+}
+
+#[test]
+fn the_charging_dogs_badge_looks_down_her_heading() {
+    let mut street = open_ground();
+    let (mut director, _) = owing(&mut street, "charging_dog");
+    director.place_what_is_owed(1000.0, &mut street.around());
+    let [badge] = &street.warnings.badges()[..] else {
+        panic!("one badge: {}", street.warnings.badges().len());
+    };
+    let warning = street.warnings.get(badge.id).expect("it is up");
+    assert_eq!(warning.along, Some(Vec2::RIGHT));
+    assert!(matches!(warning.way, ComesBy::HerHeading { direction } if direction == Vec2::RIGHT));
+}
+
+#[test]
+fn a_walker_sent_down_her_line_is_part_way_along_and_goes_on_by_the_days_rule() {
+    let mut street = open_ground();
+    // The man and his dog, as large as a figure.
+    let figure = FigureBoxes {
+        body: Rect::new(-8.0, -30.0, 16.0, 30.0),
+        shadow: Rect::new(-8.0, -4.0, 16.0, 8.0),
+    };
+    let mut figures = OrderedMap::new();
+    figures.insert(Look::DogWalker, vec![figure, figure]);
+    street.sizes = PictureSizes::new(OrderedMap::new(), figures);
+    let (mut director, row) = owing(&mut street, "dog_walker");
+    director.place_what_is_owed(1000.0, &mut street.around());
+    let [(_, spawned)] = &street.events.spawned[..] else {
+        panic!("he came: {}", street.events.spawned.len());
+    };
+    assert!(row.is_sent_ahead());
+    assert_eq!(spawned.goes_on_by, GoesOnBy::TheDaysRule);
+    assert!(spawned.route.len() >= 2);
+    assert!(spawned.aged > 0.0, "{}", spawned.aged);
+}
+
+#[test]
+fn a_cat_is_sent_across_her_path_on_its_one_run() {
+    let mut street = open_ground();
+    let (mut director, _) = owing(&mut street, "cat_dash");
+    director.place_what_is_owed(1000.0, &mut street.around());
+    let [(_, spawned)] = &street.events.spawned[..] else {
+        panic!("it came: {}", street.events.spawned.len());
+    };
+    assert!(street.events.told.is_empty(), "a whole run holds no longer");
+    assert_eq!(spawned.goes_on_by, GoesOnBy::ItsRouteAlone);
+}
+
+#[test]
+fn a_door_of_the_day_is_kept_off_and_a_day_counts_what_it_is_told_under_it() {
+    let mut street = Street::new();
+    let id = street.plan("checkpoint_hut", at(Cell::new(30, 1)));
+    street.plans.plan_mut(id).stand_as_a_door();
+    let director = begun(&mut street, 5);
+    let row = street.row("police_patrol").as_sent_ahead();
+    let around = street.around();
+    let on = WhatStands {
+        world: &*around.on.ground,
+        plans: &*around.on.plans,
+    };
+    let past = [at(Cell::new(20, 2)), at(Cell::new(40, 2))];
+    assert!(!director.may_take(on, GoesOnBy::TheDaysRule, &row, &past));
 }
