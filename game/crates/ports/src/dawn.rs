@@ -3,7 +3,7 @@
 //! the manager are handed them. Who makes them in the middle of a dawn is in [`crate::MakesTheRules`].
 
 use base::{BlockerRole, Cell, CellRect, Random, Rect, StreetSide, Vec2};
-use facts::{CityNow, EventPlan};
+use facts::{CityNow, DrawnBox, EventPlan, WorldMap};
 use rows::EventDef;
 use std::rc::Rc;
 
@@ -168,6 +168,60 @@ impl StreetRule for FakeRule {
         _among: &[&EventPlan],
     ) -> bool {
         !self.0.contains(&tile)
+    }
+}
+
+/// What a day's placement asks about the pictures on the screen, so that nobody stands where a parked vehicle is drawn
+/// over him. `picture-tables` implements it; `street-judge` is handed it as it is made. The boxes are in px of the world,
+/// where the plan stands. Replaces `src/events/model/drawn_boxes.gd`.
+pub trait DrawnBoxes {
+    /// The box the picture covers where the plan is a vehicle standing still.
+    fn vehicle_of(&self, world: &dyn WorldMap, plan: &EventPlan) -> Option<DrawnBox>;
+    /// A box that holds every box of `people_of()`, with no area for a plan with nobody: asked first, since it is cheap.
+    fn people_reach(&self, world: &dyn WorldMap, plan: &EventPlan) -> Rect;
+    /// The boxes of those who stand or sit in one place in the plan's picture.
+    fn people_of(&self, world: &dyn WorldMap, plan: &EventPlan) -> Vec<DrawnBox>;
+}
+
+/// Boxes by the row's id, each about the place its plan was given.
+#[derive(Clone, Debug, Default)]
+pub struct FakeDrawnBoxes {
+    pub vehicles: Vec<(&'static str, DrawnBox)>,
+    pub people: Vec<(&'static str, DrawnBox)>,
+}
+
+impl FakeDrawnBoxes {
+    fn drawn(boxes: &[(&'static str, DrawnBox)], plan: &EventPlan) -> Vec<DrawnBox> {
+        let at = plan.placed_at();
+        boxes
+            .iter()
+            .filter(|(row, _)| *row == plan.row().id())
+            .map(|(_, one)| {
+                let about = one.bounds();
+                DrawnBox::new(
+                    Rect::at(about.position + at, about.size),
+                    one.sorts_at() + at.y(),
+                    one.may_be_covered(),
+                )
+            })
+            .collect()
+    }
+}
+
+impl DrawnBoxes for FakeDrawnBoxes {
+    fn vehicle_of(&self, _world: &dyn WorldMap, plan: &EventPlan) -> Option<DrawnBox> {
+        Self::drawn(&self.vehicles, plan).pop()
+    }
+    fn people_reach(&self, world: &dyn WorldMap, plan: &EventPlan) -> Rect {
+        let people = self.people_of(world, plan);
+        people
+            .iter()
+            .map(DrawnBox::bounds)
+            .reduce(Rect::merge)
+            .unwrap_or_default()
+    }
+    fn people_of(&self, _world: &dyn WorldMap, plan: &EventPlan) -> Vec<DrawnBox> {
+        Self::drawn(&self.people, plan)
     }
 }
 
