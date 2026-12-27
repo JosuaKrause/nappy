@@ -30,6 +30,10 @@ fn a_roof_runs_up_the_wall_of_the_house_right_behind_it() {
     let up = before.house.rows_up_the_wall_of(&behind.house, false);
     assert!(up > 0);
     assert_eq!(before.house.covers.goes_on, vec![up; 6]);
+    // On tiles as wide as a column nothing is moved along a front.
+    for one in &houses {
+        assert!(one.house.covers.partly.is_empty() && one.house.covers.shifts.is_empty());
+    }
     assert_eq!(before.house.covers.covered, vec![false; 6]);
     assert_eq!(behind.house.covers.covered, vec![true; 6]);
     assert_eq!(behind.house.covers.rows, vec![(up, up); 6]);
@@ -71,6 +75,15 @@ fn a_column_with_nothing_solid_that_has_a_roof_before_it_keeps_its_front() {
     city.lot(BLOCK, (0, 0), (6, 6));
     let houses = standing_on(&city.map());
     assert_eq!(houses[0].house.covers.covered, vec![false; 6]);
+    assert_eq!(houses[0].house.covers.rows, vec![(0, 0); 6]);
+    // Nor does one with a way to walk before it.
+    let mut city = ACity::new(7);
+    let lot = city.lot(BLOCK, (0, 0), (6, 6));
+    city.lay(
+        CellRect::new(lot.position.x, lot.end().y, 6, 1),
+        TileType::Sidewalk,
+    );
+    let houses = standing_on(&city.map());
     assert_eq!(houses[0].house.covers.rows, vec![(0, 0); 6]);
 }
 
@@ -210,15 +223,13 @@ fn a_scene_stands_its_own_house_as_its_file_lists_it() {
     assert_eq!(houses[0].house.covers.goes_on, vec![2; 6]);
 }
 
-#[test]
-fn the_power_stations_yard_is_the_block_its_door_is_not_on() {
+/// The station's mass of two blocks and the street between, with its door this many tiles from its west end.
+fn a_station(door_at: i32) -> (ACity, CellRect) {
     let mut city = ACity::new(7);
     let blocks = CellRect::new(1, 1, 2, 1);
     let mass = city.lattice.blocks_rect(blocks);
     city.lay(mass, TileType::Building);
     city.is_a(BLOCK, BlockPurpose::BigBuilding);
-    let block = city.block(BLOCK).size.x;
-    let door = CellRect::new(mass.end().x - block + 2, mass.end().y, 2, 1);
     city.facts.building_lots.push(mass);
     city.facts.power_station = Some(PowerStation {
         blocks,
@@ -226,16 +237,50 @@ fn the_power_stations_yard_is_the_block_its_door_is_not_on() {
             junction: Cell::ZERO,
             runs_up: false,
         },
-        door,
+        door: CellRect::new(mass.position.x + door_at, mass.end().y, 2, 1),
     });
-    let map = city.map();
-    let houses = standing_on(&map);
-    let hall = houses[0].house.hall();
-    assert!(houses[0].house.is_the_power_station());
-    assert_eq!(hall.start, i64::from(block));
-    assert_eq!(hall.end, houses[0].house.columns());
-    let door_middle = map.grid().rect_of(door).center().x();
-    assert!((houses[0].house.ways_in()[0] - door_middle).abs() < TILE);
+    (city, mass)
+}
+
+#[test]
+fn the_power_stations_yard_is_the_block_its_door_is_not_on() {
+    let block = ACity::new(7).block(BLOCK).size.x;
+    let wide = a_station(0).1.size.x;
+    // The door in the eastern block, from its first tile on, leaves the yard the western one.
+    for door_at in [block, wide - block + 2] {
+        let (city, mass) = a_station(door_at);
+        let map = city.map();
+        let houses = standing_on(&map);
+        let station = &houses[0].house;
+        assert!(station.is_the_power_station());
+        assert_eq!(station.hall(), i64::from(block)..station.columns());
+        let door = map.grid().rect_of(map.power_station_door_tiles());
+        assert_eq!(
+            map.power_station_door_tiles().position.x,
+            mass.position.x + door_at
+        );
+        assert!((station.ways_in()[0] - door.center().x()).abs() < TILE);
+    }
+    // And one in the western block leaves it the eastern one.
+    for door_at in [2, block - 1] {
+        let (city, _) = a_station(door_at);
+        let houses = standing_on(&city.map());
+        let station = &houses[0].house;
+        assert_eq!(station.hall(), 0..station.columns() - i64::from(block));
+    }
+}
+
+#[test]
+fn no_other_house_is_the_power_station() {
+    let (mut city, mass) = a_station(2);
+    city.facts.building_lots.push(CellRect::new(
+        mass.position.x,
+        mass.position.y - 8,
+        mass.size.x,
+        6,
+    ));
+    let houses = standing_on(&city.map());
+    assert!(houses[0].house.is_the_power_station() && !houses[1].house.is_the_power_station());
 }
 
 /// A wall right behind the power station is covered over its hall and keeps its front over its yard, where no roof
@@ -309,6 +354,34 @@ fn each_district_builds_its_own_heights() {
     assert_eq!(heights(BlockPurpose::BoardedUp, 14), [1]);
     assert_eq!(heights(BlockPurpose::Civic, 6), [1]);
     assert_eq!(heights(BlockPurpose::Civic, 7), [2]);
+    // A big building is higher than any other, since it is what one finds the way by.
+    assert_eq!(heights(BlockPurpose::BigBuilding, 24), [5, 6]);
+    assert_eq!(heights(BlockPurpose::Courtyard, 14), [2, 3]);
+}
+
+/// A lot of three rows has one floor under its roof.
+#[test]
+fn a_lot_of_three_rows_has_a_floor_and_a_roof() {
+    let mut city = ACity::new(3);
+    city.lot(BLOCK, (0, 0), (4, 3));
+    let house = &standing_on(&city.map())[0].house;
+    assert_eq!((house.floors(), house.roof_rows()), (1, 1));
+}
+
+/// A house behind one with fewer floors is covered as high as the lower one's wall alone, with a seam between the two.
+#[test]
+fn a_lower_house_in_front_covers_a_wall_as_high_as_its_own() {
+    let mut city = ACity::new(7);
+    city.lot(BLOCK, (0, 0), (6, 7));
+    city.lot(BLOCK, (0, 7), (6, 5));
+    let houses = standing_on(&city.map());
+    let (behind, before) = (&houses[0].house, &houses[1].house);
+    assert!(behind.floors() > before.floors());
+    let own = before.floors() * 2;
+    assert!(own < behind.wall_rows());
+    assert_eq!(behind.covers.rows, vec![(own, own); 6]);
+    assert_eq!(before.covers.goes_on, vec![own; 6]);
+    assert_eq!(behind.covers.seamless, vec![false; 6]);
 }
 
 fn read(entry: &str) -> Result<Listed, &'static str> {
@@ -406,4 +479,115 @@ fn a_scenes_listed_district_shapes_the_front() {
         standing_on(&city.map())[0].house.ways_in().len()
     };
     assert_eq!((ways_in("residential"), ways_in("commercial")), (1, 2));
+}
+
+/// A scene that shows a window of its city stands the houses that lie in it whole, and no other.
+#[test]
+fn a_window_scene_stands_the_houses_inside_it() {
+    let mut city = ACity::new(7);
+    let inside = city.lot(BLOCK, (0, 0), (6, 6));
+    city.lot(BLOCK, (4, 6), (6, 6));
+    city.show_a_window(CellRect::new(inside.position.x, inside.position.y, 8, 12));
+    let map = city.map();
+    let houses = standing_on(&map);
+    assert_eq!(houses.len(), 1);
+    assert_eq!(houses[0].house.lot, inside);
+}
+
+/// A courtyard's pieces wear the color of its first, also where a window leaves that one out of the picture.
+#[test]
+fn a_courtyards_color_is_its_first_pieces_wherever_the_window_is() {
+    let yard = |shows_the_second_alone: bool| {
+        let mut city = ACity::new(7);
+        city.is_a(BLOCK, BlockPurpose::Courtyard);
+        city.facts
+            .block_layouts
+            .insert(BLOCK, facts::map::blocks::BlockLayout::new());
+        city.lot(BLOCK, (0, 0), (6, 6));
+        let second = city.lot(BLOCK, (0, 6), (6, 6));
+        if shows_the_second_alone {
+            city.show_a_window(second);
+        }
+        standing_on(&city.map())
+    };
+    let (shown, whole) = (yard(true), yard(false));
+    assert_eq!(shown.len(), 1);
+    assert_eq!(shown[0].house.tint, Some(whole[0].house.variant()));
+}
+
+/// On streets whose tiles are wider than a column, one column stands over two of them: it is covered where both have a
+/// roof before them, and where one has, it says how far to move to stand clear of it. An alley under either makes it a
+/// plain wall, and anything but sidewalk behind either takes the roof's reach there.
+#[test]
+fn a_column_over_two_of_the_streets_wider_tiles_answers_for_both() {
+    let asked = |front: Option<(i32, i32)>, at_its_foot: TileType, behind: TileType| {
+        let mut city = ACity::sized(7, &uneven());
+        let block = city.block(BLOCK);
+        // Eight tiles from two before the block's end on into the street.
+        let lot = city.lot(BLOCK, (block.size.x - 2, 2), (8, 4));
+        city.lay(lot, TileType::Building);
+        let map = city.map();
+        // The column of the front from 96 px on lies over the lot's third and fourth tile.
+        let tiles = map.grid().columns();
+        let west = tiles.start_of(i64::from(lot.position.x));
+        let edge = tiles.start_of(i64::from(lot.position.x) + 3);
+        assert_eq!(edge - west, 104.0);
+        let mut city = ACity::sized(7, &uneven());
+        city.lot(BLOCK, (block.size.x - 2, 2), (8, 4));
+        city.lay(lot, TileType::Building);
+        let south = CellRect::new(lot.position.x + 3, lot.end().y, 1, 1);
+        city.lay(south, at_its_foot);
+        city.lay(
+            CellRect::new(lot.position.x + 3, lot.position.y - 1, 1, 1),
+            behind,
+        );
+        if let Some((from, wide)) = front {
+            let front = CellRect::new(lot.position.x + from, lot.end().y, wide, 4);
+            city.lay(front, TileType::Building);
+            city.facts.building_lots.push(front);
+        }
+        let houses = standing_on(&city.map());
+        houses[0].house.covers.clone()
+    };
+    let partly = |covers: &crate::house::Covers| {
+        let found = covers.partly.iter().find(|(column, _)| *column == 3);
+        found.map(|(_, shift)| *shift)
+    };
+    // A roof before the eastern of the two tiles alone: the column moves west of it, and before the western one, east.
+    let east = asked(Some((3, 5)), TileType::Building, TileType::Sidewalk);
+    assert!(!east.covered[3] && east.covered[4]);
+    assert_eq!(partly(&east), Some(-24.0));
+    let west = asked(Some((0, 3)), TileType::Sidewalk, TileType::Sidewalk);
+    assert!(!west.covered[3] && west.covered[2]);
+    assert_eq!(partly(&west), Some(8.0));
+    // Before both it is covered, and moves nowhere.
+    let both = asked(Some((0, 8)), TileType::Building, TileType::Sidewalk);
+    assert!(both.covered[3] && partly(&both).is_none());
+    let bare = asked(None, TileType::Sidewalk, TileType::Sidewalk);
+    assert!(!bare.alley[3] && bare.reach[3] > 0.0);
+    let alley = asked(None, TileType::Alley, TileType::Sidewalk);
+    assert!(alley.alley[3] && !alley.alley[2]);
+    let park = asked(None, TileType::Sidewalk, TileType::Park);
+    assert!(park.reach[3] == 0.0 && park.reach[2] > 0.0);
+}
+
+fn uneven() -> base::OrderedMap<String, String> {
+    let mut asked = base::OrderedMap::new();
+    asked.insert("streets-up".to_owned(), "80,128".to_owned());
+    asked
+}
+
+/// A house's height goes by how many rows of 32 px its lot is deep, to the nearest whole one.
+#[test]
+fn a_lot_of_tiles_lower_than_a_column_is_counted_in_rows_of_32_px() {
+    let floors = |deep| {
+        let mut asked = base::OrderedMap::new();
+        asked.insert("tile".to_owned(), "32x28".to_owned());
+        let mut city = ACity::sized(3, &asked);
+        city.is_a(BLOCK, BlockPurpose::Civic);
+        city.lot(BLOCK, (0, 0), (4, deep));
+        standing_on(&city.map())[0].house.floors()
+    };
+    // Nine tiles of 28 px are 7.9 rows, and ten are 8.75.
+    assert_eq!((floors(9), floors(10)), (2, 3));
 }

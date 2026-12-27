@@ -99,6 +99,19 @@ impl ACity {
         });
     }
 
+    /// Makes a scene of it that shows this window of the city and nothing round it.
+    pub(crate) fn show_a_window(&mut self, window: CellRect) {
+        self.facts.scene = Some(AuthoredScene {
+            window,
+            has_exterior: true,
+            dawn_tiles: Vec::new(),
+            closures: Vec::new(),
+            trees: Vec::new(),
+            tree_moves: OrderedMap::new(),
+            stretch: None,
+        });
+    }
+
     pub(crate) fn map(self) -> CityMap {
         let rule = GroundRule::new(1.0, 1.0);
         CityDraft::of_facts(self.facts, &self.lattice, rule).finish()

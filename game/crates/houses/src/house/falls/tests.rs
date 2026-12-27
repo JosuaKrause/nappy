@@ -499,3 +499,32 @@ fn a_sheet_may_hang_on_the_boards_beside_an_open_front() {
     };
     assert!(boards(&house) > boards(&whole));
 }
+
+/// Whatever wall a house may lose, over every number of floors a city builds, every picture of what is left of it is on
+/// the sheets.
+#[test]
+fn a_house_loses_no_wall_there_is_no_picture_for() {
+    let sizes = baked_sizes();
+    let mut asked = 0;
+    for floors in 1..=6 {
+        let mut house = a_house((16, 16), floors, BlockPurpose::Residential, 3);
+        house.deal_for_a_fall(4);
+        let mut house = settled(house, &mut DealtWindows::default());
+        for side in Wall::ALL {
+            if !house.may_lose(side) {
+                continue;
+            }
+            house.today.fall = Some(fallen(&house, side, Vec2::new(576.0, 700.0)));
+            for one in house.what_is_left_of(house.today.fall.expect("it fell")) {
+                let size = rows::event_pictures::native_size(&sizes, &one.picture);
+                assert!(
+                    size.x() > 0.0 && size.y() > 0.0,
+                    "{floors}: {}",
+                    one.picture
+                );
+                asked += 1;
+            }
+        }
+    }
+    assert!(asked > 20, "{asked}");
+}
