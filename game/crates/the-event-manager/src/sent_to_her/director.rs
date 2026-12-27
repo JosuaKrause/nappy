@@ -733,7 +733,8 @@ fn comes_down_her_heading(warning: &Warned, direction: Vec2, around: &mut Around
 fn further(warning: &Warned, direction: Vec2, around: &AroundHer<'_>) -> Option<Vec2> {
     let (chosen, stood) = (warning.place, warning.her);
     let her = around.her.place;
-    down_her_line::further_along_the_line(&warning.row, chosen, stood, her, direction, around)
+    let view = around.view;
+    down_her_line::further_along_the_line(&warning.row, chosen, stood, her, direction, view, around)
 }
 
 fn sent_down(row: &Rc<EventDef>, path: Vec<Vec2>, around: &AroundHer<'_>) -> Spawn {

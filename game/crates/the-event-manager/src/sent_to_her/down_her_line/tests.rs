@@ -31,7 +31,17 @@ fn a_place_kept_for_her_moves_out_along_its_line_alone() {
     let chosen = at(Cell::new(20, 2));
     let aside = warned_at + Vec2::new(64.0, 32.0);
     let around = street.around();
-    let from = |her| further_along_the_line(&row, chosen, warned_at, her, Vec2::RIGHT, &around);
+    let from = |her| {
+        further_along_the_line(
+            &row,
+            chosen,
+            warned_at,
+            her,
+            Vec2::RIGHT,
+            around.view,
+            &around,
+        )
+    };
     let (stood, walked) = (from(warned_at).expect("open"), from(aside).expect("open"));
     assert_eq!((stood.y(), walked.y()), (chosen.y(), chosen.y()));
     assert_eq!(walked.x() - stood.x(), 0.0, "her picture has not moved");
@@ -46,7 +56,7 @@ fn a_place_shut_off_from_her_is_none() {
     let chosen = at(Cell::new(20, 2));
     let around = street.around();
     assert_eq!(
-        further_along_the_line(&row, chosen, her, her, Vec2::RIGHT, &around),
+        further_along_the_line(&row, chosen, her, her, Vec2::RIGHT, around.view, &around),
         None
     );
 }
@@ -179,7 +189,8 @@ fn a_place_asked_again_is_neither_in_something_shut_nor_in_her_sight() {
         let starts = Starts::but_where(|asked, at: Vec2| asked == rule && at.x() < her.x() + 500.0);
         let mut around = street.around();
         around.starts = &starts;
-        let place = further_along_the_line(&row, chosen, her, her, Vec2::RIGHT, &around);
+        let place =
+            further_along_the_line(&row, chosen, her, her, Vec2::RIGHT, around.view, &around);
         assert!(
             place.expect("farther on").x() >= her.x() + 500.0,
             "{rule:?}"

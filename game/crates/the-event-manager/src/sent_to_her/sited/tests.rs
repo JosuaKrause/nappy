@@ -215,3 +215,17 @@ fn nothing_is_sent_from_beside_what_stands_there() {
     street.plan("dog_walker", start);
     assert_eq!(comes_from(&mut street), None);
 }
+
+/// Where he would come from once she has run on is out of the picture as it is there, which goes with her, and not out of
+/// the one her camera shows now.
+#[test]
+fn a_door_is_kept_off_where_her_picture_will_be_by_then() {
+    let rider = crossroads(false).row("cyclist");
+    let she_comes = down_her_line::reach_during_the_badge(&rider)
+        + down_her_line::growth_during_the_badge(Vec2::RIGHT);
+    let out_of_it = she_comes + tuning::VIEW_HALF_EXTENT.x();
+    let keeps_off = tuning::CHECKPOINT_EVENT_GAP + rider.field_reach();
+    let mut street = crossroads(false);
+    let door = out_of_it + keeps_off - 20.0;
+    assert_eq!(rides(&mut street, Vec2::RIGHT, Some(door)), None);
+}

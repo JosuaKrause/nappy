@@ -124,7 +124,7 @@ pub(super) fn down_her_heading(
 ) -> Option<Vec2> {
     let asked = asked_of(row, her, around);
     let ahead = just_out_of_sight(&asked, direction, around);
-    first_start(row, &asked, ahead, direction, 0.0, around).filter(|at| {
+    first_start(row, &asked, ahead, direction, 0.0, around.view, around).filter(|at| {
         around
             .starts
             .comes_to_her(sight(around), &asked, *at, -direction)
@@ -133,20 +133,22 @@ pub(super) fn down_her_heading(
 }
 
 /// The place chosen for her at `warned_at`, asked again with her at `her`: on the same line, out of her sight from where
-/// she is by now. `None` where the line is shut between them.
+/// she is by now. `None` where the line is shut between them. `view` is her picture with her at `her`: the camera's for
+/// where she is, the one about her ([`SeenGround::around`]) for a place she has not walked to yet.
 pub(super) fn further_along_the_line(
     row: &EventDef,
     chosen: Vec2,
     warned_at: Vec2,
     her: Vec2,
     direction: Vec2,
+    view: &dyn InView,
     around: &AroundHer<'_>,
 ) -> Option<Vec2> {
     let asked = asked_of(row, her, around);
     let level = chosen + direction * (her - chosen).dot(direction);
-    let ahead = level + direction * out_of_sight_along(&asked, level, direction, around);
+    let ahead = level + direction * out_of_sight_along(&asked, level, direction, view);
     let to_there = (chosen - ahead).dot(direction);
-    let at = first_start(row, &asked, ahead, direction, to_there, around)?;
+    let at = first_start(row, &asked, ahead, direction, to_there, view, around)?;
     let gone_back = floats::clampf(
         (warned_at - her).dot(direction),
         0.0,
@@ -203,8 +205,8 @@ pub(super) fn route_down_her_line(
 
 /// What a place is kept out of: all the camera's picture can come to show, the corners under the controls included, since a
 /// thing that appears there shows as soon as a thumb is lifted. Where nothing says what she sees, half a view round her.
-fn what_she_may_see(her: Vec2, around: &AroundHer<'_>) -> SeenGround {
-    let whole = around.view.picture_to_place_out_of();
+fn what_she_may_see(her: Vec2, view: &dyn InView) -> SeenGround {
+    let whole = view.picture_to_place_out_of();
     let half = tuning::VIEW_HALF_EXTENT;
     SeenGround {
         picture: if whole.has_area() {
@@ -339,17 +341,23 @@ fn first_start(
     from: Vec2,
     direction: Vec2,
     to_there: f64,
+    view: &dyn InView,
     around: &AroundHer<'_>,
 ) -> Option<Vec2> {
     let map = around.on.ground.city()?.map;
+    let sight = Sight {
+        world: &*around.on.ground,
+        view,
+    };
+    let allows = |rule: StartRule, at: Vec2| around.starts.allows(sight, &[rule], asked, at);
     let step = TILE * 0.5;
     let most = (further_tiles(map) * 2).max(floats::ceili(to_there / step));
     (0..=most)
         .map(|further| from + direction * (step * further as f64))
         .find(|at| {
             may_start_on(row, *at, around)
-                && allows(StartRule::OpenToIt, asked, *at, around)
-                && allows(StartRule::OutOfSight, asked, *at, around)
+                && allows(StartRule::OpenToIt, *at)
+                && allows(StartRule::OutOfSight, *at)
         })
 }
 
@@ -365,21 +373,16 @@ fn has_a_start_wherever_she_goes(
     let level = at + direction * (asked.her - at).dot(direction);
     let furthest = floats::maxf(
         (at - level).dot(direction),
-        out_of_sight_along(asked, level, direction, around)
+        out_of_sight_along(asked, level, direction, around.view)
             + how_far_her_view_can_come(row, asked, direction, around),
     );
     let from = level + direction * furthest;
-    first_start(row, asked, from, direction, 0.0, around)
+    first_start(row, asked, from, direction, 0.0, around.view, around)
         .is_some_and(|beyond| is_open_way(row, at, beyond, around))
 }
 
-fn out_of_sight_along(
-    asked: &StartAsk,
-    level: Vec2,
-    direction: Vec2,
-    around: &AroundHer<'_>,
-) -> f64 {
-    what_she_may_see(asked.her, around).clear_of_sight(
+fn out_of_sight_along(asked: &StartAsk, level: Vec2, direction: Vec2, view: &dyn InView) -> f64 {
+    what_she_may_see(asked.her, view).clear_of_sight(
         level,
         direction,
         asked.drawing,
@@ -393,7 +396,8 @@ fn how_far_her_view_can_come(
     direction: Vec2,
     around: &AroundHer<'_>,
 ) -> f64 {
-    let lead = (what_she_may_see(asked.her, around).picture.center() - asked.her).dot(direction);
+    let lead =
+        (what_she_may_see(asked.her, around.view).picture.center() - asked.her).dot(direction);
     let furthest = floats::maxf(
         tuning::CAMERA_LOOK_AHEAD,
         her_numbers::longest_lead_for(direction).dot(direction),
