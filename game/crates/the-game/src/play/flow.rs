@@ -158,6 +158,16 @@ impl Play {
         }
     }
 
+    /// Her street door shuts in the first picture in which nothing of her lies over it any more, and is drawn shut in it.
+    pub(super) fn shut_the_door_behind_her(&mut self, between: f64) {
+        let mut fronts = Vec::new();
+        let doorway = self.city.houses.home_doorway();
+        let (her, look) = (self.day.her.seen(), &self.made.her);
+        let flow = &mut self.day.flow;
+        flow.watch_the_door(her, between, look, doorway, &mut fronts);
+        self.tell_the_fronts(&fronts);
+    }
+
     /// A press while no screen stands: it cuts the shot to her door, and at her door she is out at once.
     pub fn press(&mut self) {
         let (mut fronts, mut news) = (Vec::new(), Vec::new());

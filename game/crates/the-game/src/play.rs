@@ -559,6 +559,7 @@ impl Play {
             return &mut self.list;
         }
         self.see_what_lands();
+        self.shut_the_door_behind_her(between);
         let looks = self.view(between);
         let shows_her = !self.is_at_the_title;
         let glows = self.rims_now();

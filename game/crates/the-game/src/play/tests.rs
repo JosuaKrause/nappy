@@ -6,6 +6,7 @@ use crate::tried::{read, table};
 use paint::{Layer, Pictures, Shape};
 use ports::{Crowd, Dressing, LiveEvents};
 
+mod mornings;
 mod thoughts;
 mod whole_days;
 
@@ -35,6 +36,18 @@ fn walk(play: &mut Play, way: Vec2, steps: u32) {
     for _ in 0..steps {
         play.step(STEP, HerKeys { way, runs: false });
     }
+}
+
+/// The baby falls asleep with her at home, and the day is settled.
+fn win(play: &mut Play) {
+    let map = &play.city().map;
+    let home = map.grid().middle_of(map.home_tile());
+    play.put_her(home);
+    let mut told = Vec::new();
+    play.day.baby.fall_asleep(&mut told);
+    let city = play.city.now();
+    play.day.hear(&told, city, &mut play.run, &mut play.trace);
+    play.settle_the_day();
 }
 
 /// The list of the picture `between` the last two steps, sorted as the page sorts it.
@@ -1441,14 +1454,7 @@ fn what_happens_in_the_street_goes_on_evenly_from_step_to_step() {
 #[test]
 fn a_won_day_leads_to_the_next_one_from_her_door() {
     let mut play = play("");
-    let map = &play.city().map;
-    let home = map.grid().middle_of(map.home_tile());
-    play.put_her(home);
-    let mut told = Vec::new();
-    play.day.baby.fall_asleep(&mut told);
-    let city = play.city.now();
-    play.day.hear(&told, city, &mut play.run, &mut play.trace);
-    play.settle_the_day();
+    win(&mut play);
     let evening = play.evening().expect("the day is won");
     assert!(!evening.tells_of_a_loss && evening.body.starts_with("Day 2 of"));
     assert!(play.is_the_evening_due(), "a won day holds no beat");
