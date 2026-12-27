@@ -241,7 +241,7 @@ fn the_cars_taken_aside_come_in_over_so_many_seconds() {
 /// her first step.
 #[test]
 fn a_days_start_lifts_the_hold_of_the_day_before() {
-    for is_a_patch in [false, true] {
+    for (is_a_patch, has_a_title) in [(false, false), (false, true), (true, false), (true, true)] {
         let mut street = Street::new();
         let patch = HeldGround {
             area: Rect::at(Vec2::ZERO, Vec2::new(500.0, 500.0)),
@@ -255,8 +255,11 @@ fn a_days_start_lifts_the_hold_of_the_day_before() {
             road.holds_every_entry() || road.holds_the_entry_at(somewhere)
         };
         assert!(holds(&street), "the case needs it held");
-        street.keeper.use_car_free_start(None, &street.map, false);
-        assert!(!holds(&street));
+        let route = has_a_title.then(|| lesson(&street.map));
+        street
+            .keeper
+            .use_car_free_start(route.as_ref(), &street.map, false);
+        assert!(!holds(&street), "a title in front: {has_a_title}");
         assert!(!street.keeper.is_a_patch_held);
     }
 }

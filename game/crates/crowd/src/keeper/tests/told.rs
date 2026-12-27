@@ -616,9 +616,22 @@ fn who_is_told_to_stand_before_a_car_ends_his_plan_and_stands_for_the_next() {
         him.stands_as_told = true;
         street.add(him)
     });
-    // It comes the other way, in the lane beyond the first one's.
+    // Two cars far aside, so that the next one is asked in the same step as the first.
+    for number in [90, 91] {
+        let aside = at + Vec2::new(0.0, 4000.0 + 200.0 * f64::from(number));
+        let car = street.spy(CrowdId::Car(CarId(number)), aside, Vec2::RIGHT);
+        street.add(car);
+    }
+    // It comes the other way, in the lane beyond the first one's: the real car's state in a spy, which keeps what it
+    // hears.
     let from = Vec2::new(line + 190.0, 2.0 * middle - at.y());
-    let other = street.stands(true, from, Vec2::LEFT, 150.0);
+    let real = street.stands(true, from, Vec2::LEFT, 150.0);
+    let now = street.now(real).clone();
+    street.keeper.bodies.pop();
+    let id = now.id;
+    let mut car = street.spy(id, from, Vec2::LEFT);
+    car.body.now = now;
+    let hears = street.add(car);
     street.keeper.grounds.road.sets_out(&ports::WalkOver {
         who: WalkerId(0),
         junction: Cell::new(4, 4),
@@ -640,7 +653,13 @@ fn who_is_told_to_stand_before_a_car_ends_his_plan_and_stands_for_the_next() {
     }
     assert!(!said(&logs[0], "end_the_plan").is_empty());
     assert_eq!(said(&logs[1], "end_the_plan"), [""; 0]);
-    let CrowdId::Car(other) = street.now(other).id else {
+    let heard = said(&hears, "told_of_people");
+    assert_eq!(heard.len(), 1, "asked once in these steps");
+    assert!(
+        heard[0].contains("room: inf,"),
+        "he stands for it already: {heard:?}"
+    );
+    let CrowdId::Car(other) = id else {
         panic!("it is a car");
     };
     let waits =
