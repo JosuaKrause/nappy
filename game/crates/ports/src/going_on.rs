@@ -45,6 +45,12 @@ pub enum GoesOnBy {
 
 /// The next leg of a thing that goes on through the city, laid on the lanes by `an-event`. The
 /// director asks it as well, to know a whole way before it sends the thing.
+///
+/// **Where she is decides only which of a corner's two turns a `next_leg` tries first, by which side of the middle of
+/// the street it starts along she is on**; `leg_out_by` and `driven` do not ask where she is. So an asker may keep an
+/// answer **for one row and one rule, within one call**: by where it was asked from, the heading and, of `next_leg`, her
+/// side, of `leg_out_by` the way out, of `driven` the path alone. Never over steps: a plan that is over frees its ground,
+/// and a body, a closure or a fallen front changes it without any plan.
 pub trait LaysLegs {
     /// The next leg from `at`, headed `heading`, away from her where two are as good; empty where none may be taken.
     fn next_leg(&self, on: WhatStands<'_>, may: &dyn MayGoOn, asked: &LegAsk) -> Vec<Vec2>;

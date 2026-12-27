@@ -717,6 +717,10 @@ pub struct FakeEvents {
     pub seen: Vec<EventSeen>,
     pub spawned: Vec<(EventId, Spawn)>,
     pub told: Vec<(EventId, EventWord)>,
+    /// Those of `told` that were lent the crowd, each with the picture that came with it.
+    pub told_in_the_crowd: Vec<(EventId, EventWord, base::Rect)>,
+    /// Where she stood, for each word of `told` that came with her.
+    pub told_of_her: Vec<(EventId, Vec2)>,
     pub streamed: Vec<(PlanId, bool)>,
     pub swapped: Vec<(Vec<PlanId>, PlanId)>,
     /// The plans whose event may set off.
@@ -841,10 +845,11 @@ impl EventsAtHand for FakeEvents {
     fn tell(
         &mut self,
         _on: &mut GroundAndPlans<'_>,
-        _her: Option<&crate::HerNow>,
+        her: Option<&crate::HerNow>,
         id: EventId,
         word: EventWord,
     ) {
+        self.told_of_her.extend(her.map(|her| (id, her.place)));
         match word {
             EventWord::TakeAway => drop(self.live.take(id)),
             EventWord::Retire => {
@@ -860,10 +865,12 @@ impl EventsAtHand for FakeEvents {
         &mut self,
         on: &mut GroundAndPlans<'_>,
         her: Option<&crate::HerNow>,
-        _crowd: &crate::CrowdAtHand<'_>,
+        crowd: &crate::CrowdAtHand<'_>,
         id: EventId,
         word: EventWord,
     ) {
+        self.told_in_the_crowd
+            .push((id, word.clone(), crowd.picture));
         self.tell(on, her, id, word);
     }
     fn stream(
