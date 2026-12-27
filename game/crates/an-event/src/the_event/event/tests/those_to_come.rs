@@ -215,21 +215,21 @@ fn a_car_that_may_not_go_on_takes_its_step_and_the_end_of_its_route_back() {
         }),
     );
     let keeps = 10.0 + tuning::PLAYER_BODY_RADIUS;
-    street.put_her(down(30.0 + keeps - 1.5));
-    let mut event = street.make_with(&on_its_way(&row, 30.0), &Drafts);
+    street.put_her(down(30.5 + keeps - 0.25));
+    let mut event = street.make_with(&on_its_way(&row, 30.5), &Drafts);
     street.step(&mut event, 2.0);
     let stands = event.now().place;
-    assert!(stands.y() < down(29.0).y(), "{stands:?}");
+    assert!((stands.y() - down(30.0).y()).abs() < 0.1, "{stands:?}");
     assert!(event.now().phase < EventPhase::Parked);
     assert_eq!(event.seen().covered_last_step, 0.0);
     street.put_her(down(400.0));
     street.step(&mut event, 0.2);
     assert_eq!(
         (event.now().phase, event.now().place),
-        (EventPhase::Parked, down(30.0))
+        (EventPhase::Parked, down(30.5))
     );
-    assert_eq!(event.seen().travelled, 30.0);
-    let again = goes_on(&mut street, &event, &on_its_way(&row, 30.0));
+    assert_eq!(event.seen().travelled, 30.5);
+    let again = goes_on(&mut street, &event, &on_its_way(&row, 30.5));
     assert_eq!(again.now().phase, EventPhase::Parked, "at once, in no step");
 }
 
@@ -396,6 +396,7 @@ fn a_guard_leaves_his_barrier_standing_and_once_he_is_gone_it_is_a_barrier_alone
     street.step(&mut event, STEP);
     for (mut event, name) in [(event, "he went"), (back, "came back")] {
         assert!(is_a_barrier_alone(&event), "{name}");
+        assert!(event.now().guard.expect("still").is_gone, "{name}");
         assert_eq!(
             (event.now().place, event.now().solid_box),
             (here(), solid),
@@ -462,6 +463,17 @@ fn a_way_chosen_for_it_takes_it_out_in_front_of_her_and_ends_its_charge() {
         (from.distance_to(event.now().place) - 15.0).abs() < 1.0,
         "another way on"
     );
+
+    street.tell(&mut event, &along(Some(0.0)));
+    street.step(&mut event, STEP);
+    let covered = event.seen().covered_last_step;
+    assert!((covered - 80.0 * STEP).abs() < 1e-3, "at its own again");
+    let parks = row_of(|d| {
+        d.route = RouteSpec::at(60.0, Kind::AlongStreet).parking_where_it_arrives();
+    });
+    let mut event = street.make(&asked(&parks));
+    street.tell(&mut event, &along(None));
+    assert_eq!(event.now().phase, EventPhase::Leaving, "it does not park");
 
     // Who has no speed of its own goes at the one it is given, and without one is gone.
     for (speed, phase) in [

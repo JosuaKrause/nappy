@@ -50,7 +50,21 @@ fn what_it_is_said_to_be_is_what_it_is_and_nothing_else() {
         for word in words {
             street.tell(&mut event, word);
         }
-        event.now().is
+        let (now, seen) = (event.now(), event.seen());
+        assert_eq!(seen.phase, now.phase);
+        assert_eq!(
+            [
+                seen.is_waiting,
+                seen.is_telegraphing,
+                seen.is_standing_for_its_notice
+            ],
+            [
+                now.is.waiting,
+                now.is.telegraphing,
+                now.is.standing_for_its_notice
+            ]
+        );
+        now.is
     };
     let plain = row_of(|_| {});
     assert_eq!(

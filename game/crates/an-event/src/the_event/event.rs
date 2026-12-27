@@ -512,10 +512,6 @@ impl Event {
             officers: Vec::new(),
             doors: Vec::new(),
         });
-        if is_over {
-            // It goes with the event at once: one that is gone is never stepped again.
-            seen.caret = None;
-        }
         for ability in slots.iter().filter_map(|slot| slot.as_deref()) {
             ability.shows(now, &mut core.seen);
         }
@@ -843,7 +839,8 @@ impl LiveEvent for Event {
         self.stand_in_the_list(on);
         self.write();
         if self.core.seen.caret.is_some() {
-            // What it said of her is worked out anew: silenced, set on her or moved it may say something else.
+            // What it said of her is worked out anew: silenced, set on her or moved it may say something else, and it goes
+            // with an event that is over, since one that is gone is never stepped again.
             self.core.seen.caret = self.caret(&*on.ground);
         }
     }
