@@ -5,3 +5,5 @@
 
 mod manager;
 mod sent_to_her;
+
+pub use manager::{AroundTheEvents, EventManager, Living, StreamsBy};
