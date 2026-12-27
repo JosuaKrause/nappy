@@ -572,3 +572,73 @@ fn it_drives_over_no_park_no_building_and_nothing_off_the_map() {
     }));
     assert!(driven(&park, &[at, end]).is_empty());
 }
+
+#[test]
+fn a_body_in_the_corner_of_a_turn_keeps_it_from_turning() {
+    let lays = Lays::in_a(Town::new());
+    let at = lays.town.past(1, 60.0);
+    let row = of_the_road();
+    let ask = lays.ask(&row, at, Vec2::RIGHT, nowhere());
+    let turn = lays
+        .legs()
+        .leg_out_by(lays.stands(), &lays.may, &ask, Vec2::DOWN);
+    assert!(turn.len() > 4);
+    // A body that shuts the way over a place of the arc, and no lane.
+    let mut ways = FakeWays::default();
+    let tile = turn[3] / ways.tile;
+    ways.shut = vec![Cell::new(tile.x() as i32, tile.y() as i32)];
+    let now = facts::CityNow {
+        map: &lays.town.street.ground.map,
+        today: &lays.town.street.ground.today,
+    };
+    let roads = ThroughRoads::over(now, Mover::vehicle(0.0));
+    let turns = Rc::new(Corners(Rc::clone(&lays.town.lattice), Default::default()));
+    let legs = WayOn::new(roads, Rc::new(ways), turns);
+    assert!(
+        legs.leg_out_by(lays.stands(), &lays.may, &ask, Vec2::DOWN)
+            .is_empty()
+    );
+}
+
+/// The turns of [`Corners`], a long one's places ending so far past where it leaves them.
+struct Wide(Corners, f64);
+
+impl Turns for Wide {
+    fn turn_into_an_arm(&self, asked: &TurnAsk) -> Option<TurnNow> {
+        self.0.turn_into_an_arm(asked)
+    }
+    fn along(&self, turn: &TurnNow, covered: f64) -> (Vec2, Vec2) {
+        self.0.along(turn, covered)
+    }
+    fn places_of_a_long_turn(&self, turn: &TurnNow) -> Vec<Vec2> {
+        vec![turn.entry, turn.exit + turn.exit_heading * self.1]
+    }
+}
+
+#[test]
+fn a_long_turn_leads_on_to_the_edge_of_its_box_and_never_back_to_it() {
+    let lays = Lays::in_a(Town::new());
+    let at = lays.town.past(1, 60.0);
+    let (way, junction, out) = (Cell::new(1, 0), Cell::new(2, 1), Cell::new(0, 1));
+    let edge = lays.town.lattice.streets(false).end_px(1);
+    let middle = lays.town.lattice.streets(false).middle_px(1);
+    let ground = VehicleFootprint::of("fire_truck");
+    for past in [0.0, 100.0] {
+        let now = facts::CityNow {
+            map: &lays.town.street.ground.map,
+            today: &lays.town.street.ground.today,
+        };
+        let roads = ThroughRoads::over(now, Mover::vehicle(0.0));
+        let corners = Corners(Rc::clone(&lays.town.lattice), Default::default());
+        let legs = WayOn::new(
+            roads,
+            Rc::new(FakeWays::default()),
+            Rc::new(Wide(corners, past)),
+        );
+        let turned = legs.through(&lays.town.street.ground, at, way, junction, out, ground);
+        let last = turned.last().expect("a way through").y();
+        // The turn ends 60 px past the middle, short of the edge, or past it by the rest.
+        assert_eq!(last, edge.max(middle + 60.0 + past), "{past}");
+        assert!(turned.windows(2).all(|two| two[1].y() >= two[0].y()));
+    }
+}

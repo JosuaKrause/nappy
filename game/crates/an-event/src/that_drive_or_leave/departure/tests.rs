@@ -138,8 +138,9 @@ fn a_tile_lies_in_a_rectangle_but_for_its_far_edges() {
 fn it_goes_on_by_legs_two_a_step_at_the_most_and_faces_along_the_last() {
     let mut town = Town::new();
     let (mut event, at) = over(&mut town, Vec::new());
+    // What is leaving asks its legs by no rule of the day, whatever it went on by while it was live.
     town.street
-        .tell(&mut event, &EventWord::GoOnBy(GoesOnBy::AnyWay));
+        .tell(&mut event, &EventWord::GoOnBy(GoesOnBy::TheDaysRule));
     let end = at + Vec2::new(0.0, 60.0);
     *town.says.legs.borrow_mut() = vec![vec![at, end]];
     town.street.tell(&mut event, &EventWord::Retire);
@@ -283,6 +284,9 @@ fn a_guard_who_leaves_his_barrier_takes_the_far_one_along_and_keeps_off_the_band
     town.steps(&mut event, 1);
     assert!(told.get());
     let keeps_off = around_the_tiles(&band);
+    let asked = town.street.ways.asked_out.take();
+    let her = town.street.her.place;
+    assert_eq!(asked[0], (at, her, tuning::OUT_OF_SIGHT, keeps_off));
     for _ in 0..200 {
         town.steps(&mut event, 1);
         let on = town.street.ground.world_to_tile(event.now().place);
@@ -540,4 +544,20 @@ fn saved_while_it_leaves_by_any_way_and_come_back_it_begins_to_go_anew() {
         }
         assert_eq!(again.leaving_for, fresh.leaving_for, "{name}");
     }
+}
+
+#[test]
+fn what_goes_straight_away_from_her_strides_as_far_as_it_moves() {
+    let mut town = Town::new();
+    let (mut event, at) = over(&mut town, Vec::new());
+    // No way out is found, so it goes straight away.
+    town.street.ways.out = Some(Vec::new());
+    town.street.tell(
+        &mut event,
+        &leave_along(Vec::new(), None, CellRect::default()),
+    );
+    town.steps(&mut event, 1);
+    let moved = event.now().place.distance_to(at);
+    assert!((moved - 1.0).abs() < 1e-3, "{moved}");
+    assert!((event.seen().covered_last_step - moved).abs() < 1e-6);
 }

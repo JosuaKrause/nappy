@@ -118,3 +118,29 @@ fn of_two_huts_ahead_he_waits_at_the_nearer() {
     town.steps(&mut event, 2);
     assert_eq!(leaves(&mut town, &mut event), Some(near));
 }
+
+#[test]
+fn a_corner_that_takes_him_past_a_hut_gives_back_his_place_in_its_line() {
+    let mut town = Town::new();
+    let from = town.past(1, 0.0);
+    town.put_her(from + Vec2::new(0.0, 60.0));
+    let hut = GateId(3);
+    (town.street.huts).open_for_the_day(&[(hut, from + Vec2::new(200.0, 0.0))]);
+    town.street.huts.huts_seen_from = 150.0;
+    town.street.huts.huts_within = Some(20.0);
+    let corner = from + Vec2::new(90.0, 0.0);
+    let route = [from, corner, corner + Vec2::new(0.0, 300.0)];
+    let mut event = town.event(&walker(|_| {}), &route);
+    let door = DoorIn {
+        door: corner,
+        inward: Vec2::UP,
+        through: None,
+    };
+    town.street.tell(&mut event, &EventWord::GoInAt(door));
+    town.steps(&mut event, 70);
+    assert_eq!(town.street.huts.lines.len(), 1, "he joins as he sees it");
+    town.steps(&mut event, 60);
+    assert!(event.now().place.y() > from.y());
+    assert!(town.street.huts.lines.is_empty());
+    assert_eq!(leaves(&mut town, &mut event), None);
+}

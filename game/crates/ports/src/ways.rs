@@ -327,6 +327,8 @@ pub struct FakeWays {
     pub ends_at: Option<Vec2>,
     /// Where the next [`WayFinder::move_to`] ends, and no later one; for a step of which one move alone is refused.
     pub stops_once: std::cell::Cell<Option<Vec2>>,
+    /// Every way out asked for: from where, from her, how far off it was to end and the ground it was not to enter.
+    pub asked_out: std::cell::RefCell<Vec<(Vec2, Vec2, f64, CellRect)>>,
 }
 
 impl Default for FakeWays {
@@ -340,6 +342,7 @@ impl Default for FakeWays {
             out: None,
             ends_at: None,
             stops_once: std::cell::Cell::new(None),
+            asked_out: std::cell::RefCell::default(),
         }
     }
 }
@@ -480,8 +483,9 @@ impl WayFinder for FakeWays {
         her: Vec2,
         beyond: f64,
         _mover: Mover,
-        _avoid: CellRect,
+        avoid: CellRect,
     ) -> Vec<Vec2> {
+        (self.asked_out.borrow_mut()).push((from, her, beyond, avoid));
         if let Some(out) = &self.out {
             return out.clone();
         }

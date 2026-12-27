@@ -472,3 +472,18 @@ fn what_comes_on_over_her_is_marked_as_its_projection_says() {
         "a cat costs too little to be marked"
     );
 }
+
+#[test]
+fn a_paced_ones_way_ahead_goes_by_the_half_of_the_beat_it_is_on() {
+    let row = walker(|d| d.route = RouteSpec::at(60.0, Kind::AlongStreet).pacing());
+    let at = Vec2::new(800.0, 800.0);
+    let vehicle = VehicleFootprint::of("police_car");
+    for (beats, heading) in [(0.25, 1.0), (1.25, -1.0), (1.75, -1.0), (2.25, 1.0)] {
+        let mut core = ports::FakeCore::of(&row, at);
+        core.walks = vec![at, at + Vec2::new(100.0, 0.0)];
+        core.travelled = beats * 100.0;
+        core.heading = Vec2::RIGHT;
+        let way = RouteWalk::default().its_way(&core, &vehicle, at, 20.0, 0.0);
+        assert_eq!(way.pieces()[0].heading().x(), heading, "{beats}");
+    }
+}

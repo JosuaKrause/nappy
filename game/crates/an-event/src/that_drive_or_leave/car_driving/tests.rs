@@ -1112,6 +1112,16 @@ fn it_projects_and_warns_no_further_than_the_line_it_will_hold_at() {
     car.noted.line = f64::INFINITY;
     assert!(car.will_strike(&core, &town.street.ground, &her));
     assert!(car.closes_on(&core, &town.street.ground, &her));
+    // Short of the line both reach a tenth of a second of its travel past it, its strike's lead, and no further.
+    car.noted.line = 30.0;
+    for (on, is_reached) in [(30.0 + 6.0 - 0.1, true), (30.0 + 6.0 + 0.1, false)] {
+        let her = HerNow::standing(at + Vec2::new(reach + on, 0.0), Vec2::RIGHT);
+        assert_eq!(car.closes_on(&core, &town.street.ground, &her), is_reached);
+        assert_eq!(
+            car.will_strike(&core, &town.street.ground, &her),
+            is_reached
+        );
+    }
 }
 
 #[test]
@@ -1144,4 +1154,107 @@ fn one_that_stands_and_proposes_no_step_stands_on() {
     town.street
         .around(|around| car.check(&mut core, around, false));
     assert!(car.standing);
+}
+
+#[test]
+fn her_way_is_asked_with_her_as_the_street_has_her_and_with_her_crosswalks() {
+    let mut town = Town::new();
+    let crossing = ports::HerCrossing {
+        ground: base::Rect::new(10.0, 20.0, 30.0, 40.0),
+        road_runs_up: true,
+        hers_in: 1.5,
+        wants_to_cross: true,
+        steps_out: false,
+    };
+    town.street.on_the_street.crossings = vec![crossing];
+    town.street.on_the_street.going = Vec2::new(3.0, -2.0);
+    town.street.on_the_street.horn_seconds = 0.7;
+    // One that stands asks whether it may set off, one that drives what she means to its way.
+    let from = town.past(1, 60.0);
+    town.put_her(town.past(1, 170.0));
+    town.says.past_her.set(PastHerAnswer {
+        may_set_off: false,
+        ..PastHerAnswer::NOTHING
+    });
+    let mut event = town.event(&car(|_| {}), &[from, town.past(1, 900.0)]);
+    town.says.handed.take();
+    town.steps(&mut event, 1);
+    let handed = town.says.handed.take();
+    assert!(handed.iter().any(|(_, crossings)| crossings.is_none()));
+    assert!(handed.iter().any(|(_, crossings)| crossings.is_some()));
+    for (her, crossings) in handed {
+        assert_eq!(her, town.street.on_the_street);
+        assert!(crossings.is_none_or(|crossings| crossings == [crossing]));
+    }
+}
+
+#[test]
+fn what_is_left_to_its_line_is_measured_from_where_the_line_was_asked() {
+    let mut town = Town::new();
+    let mut event = driving(&mut town);
+    town.says.past_her.set(PastHerAnswer {
+        room: 120.0,
+        ..PastHerAnswer::NOTHING
+    });
+    town.put_her(before(&event, 20.0));
+    town.steps(&mut event, 1);
+    let her = town.street.her.place;
+    assert!(town.warns(&event, her) && town.will_strike(&event, her));
+}
+
+#[test]
+fn her_pram_counts_to_its_own_side_before_the_nose() {
+    let mut town = Town::new();
+    let event = driving(&mut town);
+    let half = VehicleFootprint::of("police_car").half_extents(Vec2::RIGHT);
+    let at = event.now().place + Vec2::new(half.x() + 2.0, 0.0);
+    // Her body stands clear of it, on the road toward the middle.
+    let body = at - Vec2::new(0.0, half.y() + 30.0);
+    let beside = half.y() + PRAM_BODY_RADIUS;
+    for (off, struck) in [(beside - 0.1, true), (beside + 0.1, false)] {
+        town.put_her(body);
+        let pram = at - Vec2::new(0.0, off);
+        town.street.her.ground = base::HerGround::with_stroller(body, pram, PRAM_BODY_RADIUS);
+        town.street.on_the_street.ground = town.street.her.ground;
+        assert_eq!(town.strikes(&event), struck, "{off}");
+    }
+}
+
+#[test]
+fn the_long_body_it_hands_on_lies_along_the_way_it_drives() {
+    let mut town = Town::new();
+    let up = town.lattice.streets(true).clone();
+    let x = CrowdLanes::lane_center(&up, 2, CrowdLanes::road_lane(&up, 1.0));
+    let from = Vec2::new(x, town.lattice.streets(false).end_px(0) + 30.0);
+    let row = vehicle("fire_truck", |_| {});
+    town.put_her(town.past(1, 2000.0));
+    let mut event = town.event(&row, &[from, from + Vec2::new(0.0, 500.0)]);
+    town.steps(&mut event, 3);
+    assert_eq!(event.now().facing, Vec2::DOWN);
+    let moves = town.street.moves.proposed.all();
+    let (_, moving) = moves.last().expect("it joined the list");
+    let places = moving.body_places();
+    assert!(places.len() > 2, "{places:?}");
+    assert!(places.iter().all(|place| place.x() == 0.0), "{places:?}");
+    assert!(places.iter().any(|place| place.y() > 20.0), "{places:?}");
+}
+
+#[test]
+fn a_paced_one_on_its_way_back_keeps_over_toward_the_middle_as_it_did_on_its_way_out() {
+    let mut town = Town::new();
+    let row = vehicle("police_car", |d| {
+        d.route = RouteSpec::at(60.0, Kind::AlongStreet).pacing();
+    });
+    let (from, to) = (town.past(1, 60.0), town.past(1, 500.0));
+    town.put_her(from + Vec2::new(200.0, 60.0));
+    let mut event = town.event(&row, &[from, to]);
+    // It turns round with nothing to keep over for, and only then finds her at the curb.
+    while event.now().facing.x() > 0.0 {
+        town.steps(&mut event, 1);
+    }
+    town.says.berth.set(5.0);
+    town.steps(&mut event, 90);
+    assert_eq!(event.now().facing, -Vec2::RIGHT);
+    let over = town.lane() - event.now().place.y();
+    assert!((over - 5.0).abs() < 0.01, "{over}");
 }
