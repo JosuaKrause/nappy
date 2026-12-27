@@ -332,6 +332,7 @@ impl Page {
                 ScreenInput::CameBack => self.returned.come_back(*lent.now),
                 ScreenInput::Down(..)
                 | ScreenInput::Moved(..)
+                | ScreenInput::Hovered(..)
                 | ScreenInput::Up(..)
                 | ScreenInput::Key { .. } => {}
             }

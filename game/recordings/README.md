@@ -46,6 +46,9 @@ classes, and change nothing of it.
   (`atlas-and-ground/ask.sh --help`). Its small set stands in `crates/atlas-and-ground/tests/old_game/answers/` and is
   part of that crate's tests; a large one goes to a folder outside the repository, `atlas-and-ground/large.sha256` holds
   its checksums, and `OLD_GAME_ANSWERS` points the tests at it.
+- **`screens/`** has the old screens drawn in each of their states, plays sessions of presses to the title, the pause and
+  the summary, and asks their pure rules. `screens/ask.sh --help` says how it is run; the small set stands in
+  `crates/screens/tests/old_game/answers/` and `screens/large.sha256` holds the large set's checksums.
 - **`water-and-edge/`** builds real cities and writes down every call the city's edge draws through a recording drawer,
   what hangs over the street, what the water and the splash lay over every cell of the shore, and which picture a
   fountain's water shows. `water-and-edge/ask.sh --help` says how it is run; the small set stands in
