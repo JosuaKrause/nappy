@@ -9,4 +9,5 @@ mod that_drive_or_leave;
 mod the_event;
 
 pub use that_chase::make_one_that_chases;
+pub use that_drive_or_leave::{WayOn, make_one_that_drives_or_leaves};
 pub use the_event::{Event, Kit, MakesTheOthers, compose};

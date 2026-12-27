@@ -35,7 +35,8 @@ pub struct EventNow {
     /// What it stands on, `None` for one with no solid part. It lies along [`EventSeen::axis`]. A car has one as soon as it
     /// stood clear of her once, driving or not.
     pub solid: Option<(GroundShape, Vec2)>,
-    /// The box round that, turned as it is.
+    /// The box round that, turned as it is. **A car that drives has an empty one at its middle**: its body is
+    /// [`EventNow::solid`], as long as its vehicle, and closes no ground.
     pub solid_box: Option<Rect>,
     /// What it draws, on the ground.
     pub drawn: Rect,
@@ -481,7 +482,12 @@ pub enum EventWord {
     ForgetHerRun,
 }
 
-/// A door a figure goes in at.
+/// A figure is sent in at the power station's front door, and is gone there.
+///
+/// **Which door is not this word's to say.** It goes to the station's (`facts::StationWay`) and waits at every hut in
+/// front of it, so nobody reads the three fields. Whoever sends it owes the first way alone, as the event's route, which
+/// `facts::StationWay::first_way` lays. The event lays the flood toward the door anew as it hears this, and by it gives
+/// the figure its way again where ground shuts on it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DoorIn {
     pub door: Vec2,
