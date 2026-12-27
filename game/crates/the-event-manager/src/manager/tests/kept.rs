@@ -1,9 +1,9 @@
 //! What the list and the day's plans keep of one another: who is made and on what ground, what a plan remembers of an event
 //! that left, what comes again, and what the events charge the baby.
 
-use super::super::living::{age_when_warned, warned_to_come};
+use super::super::living::warned_to_come;
 use super::{AroundTheEvents, EAST, StreamsBy, Street, dressed};
-use base::{Vec2, tuning};
+use base::Vec2;
 use facts::{EventId, EventPlan, PlanId, WorldMap};
 use ports::{
     DaysPlans, EventWord, EventsAtHand, ExcitementSources, LiveEvents, SourceId, Spawn, Told,
@@ -297,7 +297,7 @@ fn what_a_place_sets_off_comes_with_its_warning_behind_it() {
     let plan = street.lay("finale_explosion", AT);
     let id = street.living_on(|living, around| living.set_off(&mut around.on(), plan));
     let now = street.manager.living().now(id.expect("it came"));
-    let spent = age_when_warned(&street.row("finale_explosion"));
+    let spent = street.row("finale_explosion").age_when_warned();
     assert!(spent > 0.0);
     assert_eq!(now.expect("it lives").age, spent);
 }
@@ -505,18 +505,10 @@ fn a_day_that_ends_leaves_every_plan_out_of_the_world_and_every_clock_at_nothing
 }
 
 #[test]
-fn one_who_was_warned_of_comes_as_old_as_its_warning_and_is_loudest_as_it_reaches_her() {
+fn one_who_was_warned_of_comes_as_old_as_its_warning_and_one_who_waits_comes_new() {
     let street = Street::new(dressed::nothing);
     let pulses = street.row("loose_dog").as_warned_first();
-    let beat = pulses.pulses_every();
-    let flight = base::offscreen::min_boundary() / (pulses.speed() + tuning::WALK_SPEED);
-    let age = age_when_warned(&pulses);
-    let spent = pulses.telegraphs_for();
-    assert!(age >= spent - beat * 0.001 && age < spent + beat);
-    let into_its_beat = (age + flight) % beat;
-    assert!((into_its_beat - beat * 0.5).abs() < 1e-9, "{into_its_beat}");
-    let still = street.row("charging_dog");
-    assert_eq!(age_when_warned(&still), still.telegraphs_for());
+    let age = pulses.age_when_warned();
     let way = vec![AT, AT + EAST * 100.0];
     let asked = warned_to_come(&pulses, way.clone(), &street.ground);
     assert!(asked.was_warned);

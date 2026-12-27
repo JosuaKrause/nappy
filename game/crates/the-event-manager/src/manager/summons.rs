@@ -5,7 +5,7 @@
 //! picture's edge and made once the warning is over, on a road that leads to a stop before what burns, just out of her
 //! sight.
 
-use super::living::{as_warned, warned_to_come};
+use super::living::warned_to_come;
 use base::{Vec2, tuning};
 use facts::PlanId;
 use facts::plan::placing::{place_on_its_road, reach_with_the_growth};
@@ -122,7 +122,7 @@ fn warn_of_what_it_calls(
             let Some(place) = first_place_on(&road, &row, around) else {
                 continue;
             };
-            let warned = as_warned(&row);
+            let warned = row.as_warned();
             return Some(around.warnings.put_up(Warned {
                 logged_name: warned.id().to_owned(),
                 row: warned,

@@ -384,7 +384,7 @@ impl Living {
         }
         let of_it = on.plans.plan(plan);
         let today = on.plans.today(plan);
-        let aged = super::living::age_when_warned(of_it.row());
+        let aged = of_it.row().age_when_warned();
         let asked = Spawn {
             was_warned: true,
             aged,
