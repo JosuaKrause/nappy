@@ -7,6 +7,7 @@
 use base::OrderedSet;
 use base::{Cell, CellRect};
 use facts::{CityNow, walk_repair};
+use ports::KeptWalk;
 
 #[derive(Clone, Debug, Default)]
 pub struct KeptWalkField {
@@ -92,5 +93,19 @@ impl KeptWalkField {
         }
         let door = city.map.home_tile_rect().position;
         self.lay(city, door, &shut)
+    }
+}
+
+impl KeptWalk for KeptWalkField {
+    fn forget(&mut self) {
+        Self::forget(self);
+    }
+
+    fn lay(&mut self, city: CityNow<'_>, door: Cell, shut: &[Cell]) -> &[i32] {
+        Self::lay(self, city, door, &shut.iter().copied().collect())
+    }
+
+    fn outside(&mut self, city: CityNow<'_>, ground: CellRect, shut: &[Cell]) -> &[i32] {
+        Self::outside(self, city, ground, &shut.iter().copied().collect())
     }
 }

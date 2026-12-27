@@ -78,7 +78,10 @@ impl Park {
         if self.ground_laid_at == Some(times) {
             return;
         }
-        ground.outside(rect, around.reach.shut());
+        let Some(city) = around.on.ground.city() else {
+            return;
+        };
+        ground.outside(city, rect, around.reach.shut());
         self.ground_laid_at = Some(times);
     }
 
