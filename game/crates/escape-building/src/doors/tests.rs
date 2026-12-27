@@ -136,3 +136,32 @@ fn every_door_leads_to_one_that_leads_back() {
         assert!(building.is_walkable(out + Cell::DOWN) || building.is_walkable(out + Cell::UP));
     }
 }
+
+#[test]
+fn the_exits_black_runs_down_once_she_is_out_and_the_building_is_lent_no_more() {
+    let mut walk = Walk::begun();
+    let exit = walk.building.tile_to_world(walk.building.plan.exit);
+    walk.stand(exit, 1.0);
+    walk.doors.picture_outside(1.0);
+    assert_eq!(walk.doors.black(), 1.0, "it stays until it is cleared");
+    walk.doors.clear();
+    walk.doors.picture_outside(0.175);
+    assert_eq!(walk.doors.black(), 0.5);
+    walk.doors.picture_outside(0.2);
+    assert_eq!(walk.doors.black(), 0.0);
+}
+
+/// The old fade passes on what of a picture is left over, and nothing is left at the very end.
+#[test]
+fn a_black_that_ends_exactly_takes_her_through_at_the_next_picture_with_all_of_its_time() {
+    let mut walk = Walk::begun();
+    let door = walk.at_door("hallway_second:left");
+    let mut picture = |delta| {
+        walk.doors
+            .picture(&walk.building, door, false, delta, &mut walk.told);
+        (walk.told.len(), walk.doors.black())
+    };
+    assert_eq!(picture(0.35), (0, 1.0));
+    let (told, black) = picture(0.175);
+    assert_eq!((told, black), (1, 0.5));
+}

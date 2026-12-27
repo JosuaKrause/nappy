@@ -3,6 +3,7 @@
 //! ground, the walks, the plans of events and the pictures of the one building.
 
 use crate::building::Building;
+use crate::doors::Doors;
 use crate::inside;
 use crate::layout::Part;
 use crate::rooms::Rooms;
@@ -13,22 +14,22 @@ use base::{
 };
 use facts::{Mover, WorldMap};
 use paint::{DrawList, FakePictures, Layer, PictureId, Pictures as _, Shape, Shine};
-use ports::{SolidShape, SolidThings as _};
+use ports::{SolidShape, SolidThings as _, Told};
 use rows::EventCatalogue;
 use std::rc::Rc;
 
-fn answers() -> Vec<String> {
-    let path = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/old_game/answers/building.txt"
+fn answers(file: &str) -> Vec<String> {
+    let path = format!(
+        "{}/tests/old_game/answers/{file}",
+        env!("CARGO_MANIFEST_DIR")
     );
-    let text = std::fs::read_to_string(path).unwrap_or_else(|why| panic!("{path}: {why}"));
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|why| panic!("{path}: {why}"));
     text.lines().map(str::to_string).collect()
 }
 
 /// The old lines that begin with one of `kinds` are ours, in their order.
 fn hold(kinds: &[&str], ours: &[String]) {
-    let old: Vec<String> = answers()
+    let old: Vec<String> = answers("building.txt")
         .into_iter()
         .filter(|line| kinds.contains(&line.split(' ').next().unwrap_or_default()))
         .collect();
@@ -251,7 +252,7 @@ fn pictures() -> FakePictures {
         let part = |word: &str| word.parse::<f64>().expect("a number");
         (words[1].clone(), Vec2::new(part(wide), part(high)))
     };
-    let old = answers()
+    let old = answers("building.txt")
         .into_iter()
         .filter(|line| line.starts_with("picture "));
     FakePictures(old.map(line).collect())
@@ -305,7 +306,7 @@ fn every_picture_is_laid_where_the_old_game_lays_it() {
     });
     hold(&["drawn"], &ours);
     ground.sort();
-    let mut old: Vec<String> = answers()
+    let mut old: Vec<String> = answers("building.txt")
         .into_iter()
         .filter(|line| line.starts_with("ground "))
         .collect();
@@ -318,7 +319,10 @@ fn every_picture_is_laid_where_the_old_game_lays_it() {
 fn the_fires_light_on_her_is_the_old_games() {
     let mut rooms = Rooms::new(&building(), &pictures());
     let mut asked = 0;
-    for line in answers().iter().filter(|line| line.starts_with("light ")) {
+    for line in answers("building.txt")
+        .iter()
+        .filter(|line| line.starts_with("light "))
+    {
         rooms.picture(0.137);
         let words: Vec<&str> = line.split(' ').collect();
         let bytes: Vec<u8> = (0..8)
@@ -341,4 +345,72 @@ fn the_fires_light_on_her_is_the_old_games() {
         asked += 1;
     }
     assert_eq!(asked, 40);
+}
+
+/// Every picture of the recorded walk over the doors, with her put where the old game had her: how black the screen is, to
+/// the bit, which part is lit and what is said.
+#[test]
+fn the_doors_and_their_black_are_the_old_games_picture_by_picture() {
+    let building = building();
+    let mut doors = Doors::new(&building);
+    let old = answers("doors.txt");
+    assert!(!old.is_empty(), "nothing was asked of the doors");
+    for (number, line) in old.iter().enumerate() {
+        let words: Vec<&str> = line.split(' ').collect();
+        let mut told = Vec::new();
+        match words[0] {
+            "picture" => {
+                let her = Vec2 {
+                    x: f32::from_bits(bits(words[3], 0, 4) as u32),
+                    y: f32::from_bits(bits(words[3], 4, 4) as u32),
+                };
+                let is_chased = words[2] == "1";
+                doors.picture(&building, her, is_chased, seconds(words[1]), &mut told);
+            }
+            "outside" => doors.picture_outside(seconds(words[1])),
+            "clear" => doors.clear(),
+            other => panic!("line {number}: {other}"),
+        }
+        let asked = match words[0] {
+            "picture" => 4,
+            "outside" => 2,
+            _ => 1,
+        };
+        let said: Vec<String> = told
+            .iter()
+            .map(|told| match told {
+                Told::CameThroughADoor { at, look, black } => {
+                    format!("door:{}:{}:{}", v(*at), v(*look), n(*black))
+                }
+                Told::ReachedTheExit => "exit".to_string(),
+                other => panic!("line {number}: a door says {other:?}"),
+            })
+            .collect();
+        let or_none = |words: String| {
+            if words.is_empty() {
+                "-".to_string()
+            } else {
+                words
+            }
+        };
+        let ours = format!(
+            "{} {} {}",
+            hex((doors.black() as f32).to_le_bytes()),
+            or_none(doors.lit_for().map_or("", Part::name).to_string()),
+            or_none(said.join(",")),
+        );
+        assert_eq!(ours, words[asked..].join(" "), "line {number}: {line}");
+    }
+}
+
+/// The number whose bytes, least first, stand in `hex` from byte `from` for `count` bytes.
+fn bits(hex: &str, from: usize, count: usize) -> u64 {
+    (from..from + count).rev().fold(0, |sum, byte| {
+        let digits = &hex[byte * 2..byte * 2 + 2];
+        sum << 8 | u64::from(u8::from_str_radix(digits, 16).expect("two hex digits"))
+    })
+}
+
+fn seconds(hex: &str) -> f64 {
+    f64::from_bits(bits(hex, 0, 8))
 }

@@ -15,7 +15,7 @@ func _ask() -> void:
 		return
 	var words := OS.get_cmdline_user_args()
 	# Loaded here and not above: the game's own classes name its autoloads, which are not there before.
-	for name: String in ["building", "ways"]:
+	for name: String in ["building", "doors", "ways"]:
 		var script := load("res://game/recordings/escape-building/%s.gd" % name) as GDScript
 		if script == null or not script.can_instantiate():
 			quit(1)

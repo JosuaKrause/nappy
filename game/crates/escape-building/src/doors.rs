@@ -3,7 +3,7 @@
 
 use crate::building::Building;
 use crate::layout::{Door, Part};
-use base::floats::{maxf, minf};
+use base::floats::maxf;
 use base::{Vec2, tuning};
 use facts::WorldMap;
 use ports::{ReleaseLatch, Told};
@@ -52,8 +52,8 @@ enum Behind {
 #[derive(Clone, Debug)]
 pub struct Doors {
     fade: Fade,
-    /// How black the screen is, 0 to 1.
-    black: f64,
+    /// How black the screen is, 0 to 1: an alpha, kept in 32 bits as every color is.
+    black: f32,
     latch: ReleaseLatch,
     /// Where she was at the last picture, or where a door has put her since.
     was_at: Vec2,
@@ -94,12 +94,20 @@ impl Doors {
             && let Some(behind) = self.takes_her(building, from, her, is_chased)
         {
             self.fade = Fade::Closing {
-                from: self.black,
+                from: self.black(),
                 gone: 0.0,
                 then: behind,
             };
         }
-        self.fade_on(building, delta, told);
+        let left = self.close_on(building, delta, told);
+        self.open_on(left);
+    }
+
+    /// Once a picture, unless the game is stopped, **once she has left the building**: no door is left to take her, and
+    /// only the black the exit left still has to go. So the building is lent no more: it lies on the same places as the
+    /// city's northern streets.
+    pub fn picture_outside(&mut self, delta: f64) {
+        self.open_on(delta);
     }
 
     /// The black goes at once back to the picture: once the city stands behind the exit, and as a lost section begins
@@ -107,7 +115,7 @@ impl Doors {
     pub fn clear(&mut self) {
         self.fade = if self.black > 0.0 {
             Fade::Opening {
-                from: self.black,
+                from: self.black(),
                 gone: 0.0,
             }
         } else {
@@ -117,7 +125,7 @@ impl Doors {
 
     /// How black the screen is, 0 to 1, laid over everything ([`paint::Layer::Screen`]).
     pub fn black(&self) -> f64 {
-        self.black
+        f64::from(self.black)
     }
 
     /// The part whose light lies over the picture: hers, and from the moment she is put down behind a door that one's.
@@ -143,41 +151,47 @@ impl Doors {
         (tile == building.plan.exit && !self.latch.holds()).then_some(Behind::Exit)
     }
 
-    /// The time left over at one end of the fade goes on into the next.
-    fn fade_on(&mut self, building: &Building, delta: f64, told: &mut Vec<Told>) {
-        let mut left = delta;
-        if let Fade::Closing { from, gone, then } = self.fade {
-            let gone = gone + left;
-            self.black = toward(from, 1.0, gone);
-            if gone < FADE {
-                self.fade = Fade::Closing { from, gone, then };
-                return;
+    /// The way to black, `delta` seconds on, with what the black has behind it once time is left over. The answer is what
+    /// of `delta` is left for the way back, which goes on in the same picture. **A black that reaches its end with nothing
+    /// over takes her through at the next picture**, which then has the whole of its time for the way back.
+    fn close_on(&mut self, building: &Building, delta: f64, told: &mut Vec<Told>) -> f64 {
+        let Fade::Closing { from, gone, then } = self.fade else {
+            return delta;
+        };
+        let gone = gone + delta;
+        self.black = toward(from, 1.0, gone);
+        if gone <= FADE {
+            self.fade = Fade::Closing { from, gone, then };
+            return 0.0;
+        }
+        match then {
+            Behind::Door(door) => {
+                self.put_down_behind(building, &door, told);
+                self.fade = Fade::Opening {
+                    from: 1.0,
+                    gone: 0.0,
+                };
             }
-            left = gone - FADE;
-            match then {
-                Behind::Door(door) => {
-                    self.put_down_behind(building, &door, told);
-                    self.fade = Fade::Opening {
-                        from: 1.0,
-                        gone: 0.0,
-                    };
-                }
-                Behind::Exit => {
-                    told.push(Told::ReachedTheExit);
-                    self.fade = Fade::Held;
-                    return;
-                }
+            Behind::Exit => {
+                told.push(Told::ReachedTheExit);
+                self.fade = Fade::Held;
             }
         }
-        if let Fade::Opening { from, gone } = self.fade {
-            let gone = gone + left;
-            self.black = toward(from, 0.0, gone);
-            self.fade = if gone < FADE {
-                Fade::Opening { from, gone }
-            } else {
-                Fade::None
-            };
-        }
+        gone - FADE
+    }
+
+    /// The way back from black, `delta` seconds on.
+    fn open_on(&mut self, delta: f64) {
+        let Fade::Opening { from, gone } = self.fade else {
+            return;
+        };
+        let gone = gone + delta;
+        self.black = toward(from, 0.0, gone);
+        self.fade = if gone < FADE {
+            Fade::Opening { from, gone }
+        } else {
+            Fade::None
+        };
     }
 
     fn put_down_behind(&mut self, building: &Building, door: &Door, told: &mut Vec<Told>) {
@@ -193,9 +207,14 @@ impl Doors {
     }
 }
 
-/// How dark a fade from `from` to `to` is after `gone` seconds.
-fn toward(from: f64, to: f64, gone: f64) -> f64 {
-    from + (to - from) * minf(maxf(gone, 0.0) / FADE, 1.0)
+/// How dark a fade from `from` to `to` is after `gone` seconds: the share of the way is reckoned in 32 bits, the way itself
+/// in 64, and the whole is an alpha.
+fn toward(from: f64, to: f64, gone: f64) -> f32 {
+    if gone >= FADE {
+        return to as f32;
+    }
+    let share = maxf(gone, 0.0) as f32 / FADE as f32;
+    (from + (to - from) * f64::from(share)) as f32
 }
 
 /// Whether she, come from `from` to `her` on the tile of the door she came out at, goes back in: she steps onto it toward
