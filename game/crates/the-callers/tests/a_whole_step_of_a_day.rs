@@ -144,10 +144,19 @@ impl Resistance {
         delta: f64,
         around: &mut AroundHer<'_>,
         sender: &mut dyn SendsToHer,
+        confirms: &mut dyn ConfirmsAWay,
         cordon: &mut dyn Cordon,
         folk: &mut dyn ParkFolk,
     ) {
         cordon.step(delta, around, folk);
+        // `ResistanceDirector._she_can_be_sent_to()`: a contact stands where a way to it does
+        if let Some((_, at, _)) = self.contact {
+            let city = around.on.ground.city();
+            let tile = city.map(|city| city.world_to_tile(at));
+            if !tile.is_some_and(|tile| confirms.a_way_stands(tile, &mut |_| true, around)) {
+                self.contact = None;
+            }
+        }
         if sender.owed() == 0 {
             sender.ask(SendAsk::OweTheReturn, around);
         }
@@ -241,6 +250,7 @@ pub struct Root<H, S> {
     day: Box<dyn DayPart>,
     manager: Manager<H, S>,
     resistance: Resistance,
+    confirms: Box<dyn ConfirmsAWay>,
     cordon: Box<dyn Cordon>,
     folk: Box<dyn ParkFolk>,
     crowd: Box<dyn CrowdPart>,
@@ -377,6 +387,7 @@ macro_rules! around_her {
             fires: &$r.fires,
             run: &mut $r.run,
             view: &$r.view,
+            passers_by: &*$r.crowd,
             ways: &*$r.ways,
             starts: &*$r.starts,
             ground: &*$r.street,
@@ -478,9 +489,15 @@ impl<H: Boxes, S: SendsToHer> Root<H, S> {
                         delta,
                         &mut around_her!(r, ground),
                         &mut r.manager.sender,
+                        &mut *r.confirms,
                         &mut *r.cordon,
                         &mut *r.folk,
                     );
+                    // `EventsAhead._take_what_was_drawn()`: the poster crews drawn for her way are owed to her walk
+                    for plan in r.confirms.take_what_her_walk_is_owed() {
+                        let sender = &mut r.manager.sender;
+                        sender.ask(SendAsk::OnHerWay(plan), &mut around_her!(r, ground));
+                    }
                 }
                 StepPart::CarsMakeWay => r.cars_make_way(),
                 StepPart::FrontOrders => r.front_orders(),
@@ -821,9 +838,13 @@ fn whose_man_he_is(man: EventId, van: EventId, around: &mut AroundHer<'_>) {
         return;
     };
     let word = EventWord::GotOutOf { vehicle: van, at };
+    let crowd = CrowdAtHand {
+        passers_by: around.passers_by,
+        picture: around.view.picture(),
+    };
     around
         .events
-        .tell(&mut around.on, Some(around.her), man, word);
+        .tell_in_the_crowd(&mut around.on, Some(around.her), &crowd, man, word);
 }
 
 /// `EventPlan.live()` as the resistance asks it: the stall of a plan is taken away where it is in the world.

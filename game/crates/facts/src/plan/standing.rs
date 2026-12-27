@@ -172,6 +172,11 @@ impl DrawnBox {
         self.sorts_at
     }
 
+    /// The share of the box that may lie under a vehicle.
+    pub fn may_be_covered(&self) -> f64 {
+        self.may_be_covered
+    }
+
     /// Whether `vehicle`'s picture hides more of this one than it may: it is drawn after it, and lies over more of
     /// its box than `may_be_covered` of it.
     pub fn is_hidden_by(&self, vehicle: &DrawnBox) -> bool {

@@ -347,7 +347,7 @@ fn calm_of_the_regions(city: CityNow<'_>, region_of: &[i32]) -> Vec<bool> {
     flags
 }
 
-fn region_at(city: CityNow<'_>, junction: Cell) -> i64 {
+pub(crate) fn region_at(city: CityNow<'_>, junction: Cell) -> i64 {
     if StreetNetwork::in_bounds(junction) {
         city.map.region_of_node(StreetNetwork::node_of(junction))
     } else {
@@ -367,7 +367,7 @@ fn region_of_street(city: CityNow<'_>, key: StreetId) -> i64 {
 }
 
 /// The two streets a through-alley lies between, or none where either is off the lattice or the lot is no alley.
-fn alley_borders(city: CityNow<'_>, lot: CellRect) -> Option<(StreetId, StreetId)> {
+pub(crate) fn alley_borders(city: CityNow<'_>, lot: CellRect) -> Option<(StreetId, StreetId)> {
     if city.tile_at(lot.position) != TileType::Alley {
         return None;
     }

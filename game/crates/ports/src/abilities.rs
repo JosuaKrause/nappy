@@ -46,6 +46,9 @@ pub trait Ability {
     fn is_stepped(&self) -> bool {
         true
     }
+    /// The event stands where it was made and has had no step: a flock scatters round its place. Asked once, before the
+    /// event is seen by anybody and before a save is given back.
+    fn is_set_down(&mut self, _core: &dyn EventState) {}
     /// Its turn, in the order of the kit's list.
     ///
     /// **Nobody but the route's walk drives the route.** In the old game four behaviors called it from their own turn;
@@ -111,6 +114,15 @@ pub trait Ability {
         _core: &mut dyn EventCore,
         _around: &mut AroundAnEvent<'_>,
         _delta: f64,
+    ) {
+    }
+    /// The event has just been put down out of a vehicle and is lent the crowd ([`EventWord::GotOutOf`]): the grab
+    /// turns its man to the one he is after, so that his first picture has him looking there.
+    fn look_as_put_down(
+        &mut self,
+        _core: &mut dyn EventCore,
+        _crowd: &crate::CrowdAtHand<'_>,
+        _on: &mut GroundAndPlans<'_>,
     ) {
     }
     /// Another ability or a word from outside asks it to begin. False where it cannot. It begins at once and goes on in
