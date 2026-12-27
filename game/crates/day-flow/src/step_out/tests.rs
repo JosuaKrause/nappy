@@ -35,3 +35,17 @@ fn she_turns_on_the_spot_and_is_given_back_once() {
     assert!(walk.is_over());
     assert_eq!(ordered(&mut walk, 0.4, Vec2::LEFT), []);
 }
+
+/// Eased as she is, she runs past the place by a px or two, and stands on it all the same.
+#[test]
+fn she_is_set_on_the_place_once_as_she_comes_down() {
+    let mut walk = StepOut::to(100.0, Vec2::LEFT);
+    let mut set_on = |left: f64| {
+        let her = HerNow::standing(Vec2::new(0.0, 100.0 - left), Vec2::DOWN);
+        walk.step(STEP, &her, &mut Vec::new())
+    };
+    assert_eq!(
+        [60.0, 0.6, -1.3, 0.0].map(&mut set_on),
+        [None, None, Some(100.0), None]
+    );
+}

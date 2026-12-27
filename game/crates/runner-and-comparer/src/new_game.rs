@@ -7,7 +7,7 @@
 use crate::head::Head;
 use crate::runner::{Game, Given};
 use crate::writer::StepBook;
-use base::{Json, RunTrace, TileType, Vec2};
+use base::{Json, RunTrace, Vec2};
 use facts::RunState;
 use ports::fingerprint::{NO_CELL, Value};
 use ports::{
@@ -114,7 +114,7 @@ impl Game for NewGame {
             U32(play.events().map_or(0, the_game::Events::owed)),
         ]);
         book.begin("orders to her");
-        for order in play.orders() {
+        for order in play.carried_out() {
             book.thing(&an_order(order));
         }
         self.tell_of_the_crowd(book);
@@ -258,7 +258,7 @@ impl NewGame {
                     kept.at_a_hut,
                     kept.inside_a_hut,
                     kept.at_a_curb,
-                    on == TileType::Road,
+                    facts::Tile::is_road(on),
                 ]),
             ]);
         }

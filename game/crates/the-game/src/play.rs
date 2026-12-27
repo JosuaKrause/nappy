@@ -249,7 +249,10 @@ impl Play {
             }
             StepPart::Scenes => {
                 if let Some(walk) = &mut self.day.step_out {
-                    walk.step(delta, self.day.her.now(), &mut self.orders);
+                    let is_down_at = walk.step(delta, self.day.her.now(), &mut self.orders);
+                    if let Some(place) = is_down_at {
+                        self.day.her.stand_level_with(place);
+                    }
                     self.day.her.carry_out(&self.orders);
                     self.carried_out.append(&mut self.orders);
                 }
@@ -359,7 +362,7 @@ impl Play {
     }
 
     /// Everything she was ordered in the last step, whoever ordered it, in order.
-    pub fn orders(&self) -> &[HerOrder] {
+    pub fn carried_out(&self) -> &[HerOrder] {
         &self.carried_out
     }
 

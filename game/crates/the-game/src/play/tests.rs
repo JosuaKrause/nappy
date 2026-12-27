@@ -4,7 +4,7 @@
 use super::*;
 use crate::tried::{read, table};
 use paint::{Layer, Pictures, Shape};
-use ports::{Crowd, Dressing};
+use ports::{Crowd, Dressing, LiveEvents};
 
 const STEP: f64 = 1.0 / 30.0;
 
@@ -1204,4 +1204,105 @@ fn a_picture_the_parks_people_lack_is_noted() {
     let lacks =
         |line: &String| line.starts_with("no sheet has the picture illustrated/park-people/");
     assert!(notes.iter().any(lacks), "{notes:?}");
+}
+
+/// A whole day of this run, with its events.
+fn whole_day(query: &str) -> Play {
+    let made = Rc::new(Made::of(&table()).expect("the table is read"));
+    let config = words::run_config(query);
+    let text = read("facts/tests/old_game/answers/city-4242.json");
+    let city = City::of_a_file(&text, &config, &made).expect("the city is read");
+    let run = run_of(city.map.city_seed(), &config);
+    let plays = Plays::TheWholeDay(Rc::new(crate::StandsStill));
+    Play::begin_as(plays, config, made, run, city, query)
+}
+
+/// What nobody sees may not stop her: the page has no look of an event yet.
+#[test]
+fn a_whole_day_has_live_events_and_the_page_has_none() {
+    let mut whole = whole_day("day=1");
+    walk(&mut whole, Vec2::ZERO, 2);
+    let events = whole.events().expect("a whole day has its events");
+    assert!(!events.living().ids().is_empty());
+    assert!(play("day=1").events().is_none());
+}
+
+/// The first press that moves her is hers once she stands where the lesson begins and faces its way.
+#[test]
+fn before_a_lesson_she_is_walked_down_from_her_door_and_given_back() {
+    let mut play = whole_day("day=1");
+    let door = play.city().map.stepping_out_position();
+    let begins = play.city().map.doorstep_world_position();
+    assert_eq!(play.day().her().now().place, door);
+    walk(&mut play, Vec2::RIGHT, 10);
+    assert!(play.day().her().now().hold.led.is_some());
+    walk(&mut play, Vec2::ZERO, 20);
+    let her = play.day().her().now();
+    assert!(her.hold.led.is_none());
+    assert_eq!(her.place, Vec2::new(door.x(), begins.y()));
+}
+
+/// A day lost at dusk says so once, and nothing goes on after it.
+#[test]
+fn the_day_ends_at_dusk_and_no_step_after_it_does_anything() {
+    let mut play = whole_day("day=6&daylight=0.0001");
+    walk(&mut play, Vec2::ZERO, 5);
+    let end = play.end().expect("the day is over");
+    assert_eq!(end.result, base::DayResult::LostTimeout);
+    let left = play.day().seconds_left();
+    walk(&mut play, Vec2::RIGHT, 5);
+    assert_eq!(play.day().seconds_left(), left);
+    assert!(play.told().is_empty());
+}
+
+/// An invincible day's clock stands, or its light would run down on whoever looks around.
+#[test]
+fn an_invincible_day_has_no_dusk() {
+    let mut play = whole_day("day=6&invincible");
+    let left = play.day().seconds_left();
+    walk(&mut play, Vec2::ZERO, 5);
+    assert_eq!(play.day().seconds_left(), left);
+    assert!(play.end().is_none());
+}
+
+/// She is out and the baby sleeps: only then does her door end the day, and only while it sleeps.
+#[test]
+fn the_day_is_won_at_her_door_with_the_baby_asleep() {
+    use base::BabyState::{Asleep, Awake};
+    let mut play = whole_day("day=6");
+    let hears = |play: &mut Play, told: &[Told]| {
+        let city = play.city.now();
+        play.day.hear(told, city, &mut play.run, &mut play.trace);
+    };
+    let doorstep = play.city().map.doorstep_world_position();
+    play.put_her(doorstep);
+    hears(
+        &mut play,
+        &[Told::BabyStateChanged(Asleep), Told::ReturnBegan],
+    );
+    assert_eq!(play.day().phase(), base::DayPhase::Returning);
+    hears(&mut play, &[Told::BabyStateChanged(Awake)]);
+    assert_eq!(play.day().phase(), base::DayPhase::Walking);
+    hears(&mut play, &[Told::ReturnBegan]);
+    let map = &play.city().map;
+    let home = map.grid().middle_of(map.home_tile());
+    play.put_her(home);
+    let city = play.city.now();
+    play.day.tick(STEP, city, &mut Vec::new());
+    let end = play.end().expect("she is home");
+    assert_eq!(end.result, base::DayResult::Won);
+}
+
+/// Whatever struck her is named, for the words of the day that is lost.
+#[test]
+fn what_struck_her_ends_the_day_under_its_name() {
+    let mut play = whole_day("day=6");
+    let told = [Told::HardFail("car".to_owned())];
+    let city = play.city.now();
+    play.day.hear(&told, city, &mut play.run, &mut play.trace);
+    let end = play.end().expect("the day is lost");
+    assert_eq!(
+        (end.result, end.cause.as_str()),
+        (base::DayResult::LostHardFail, "car")
+    );
 }

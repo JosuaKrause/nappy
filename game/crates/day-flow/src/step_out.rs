@@ -41,10 +41,12 @@ impl StepOut {
         self.stage == Stage::Over
     }
 
-    /// Asked after she has stepped: what leads her in her next step of `delta` seconds, or gives her back.
-    pub fn step(&mut self, delta: f64, her: &HerNow, orders: &mut Vec<HerOrder>) {
+    /// Asked after she has stepped: what leads her in her next step of `delta` seconds, or gives her back. The answer is the
+    /// height she is set on as she is down, since her last step may take her a little too far.
+    pub fn step(&mut self, delta: f64, her: &HerNow, orders: &mut Vec<HerOrder>) -> Option<f64> {
         let left = self.down_to - her.place.y();
-        if self.stage == Stage::Down && left <= THERE {
+        let is_down = self.stage == Stage::Down && left <= THERE;
+        if is_down {
             self.stage = Stage::Turn;
         }
         match self.stage {
@@ -60,6 +62,7 @@ impl StepOut {
             }
             Stage::Turn => orders.push(HerOrder::Lead(self.facing, 0.0)),
         }
+        is_down.then_some(self.down_to)
     }
 }
 
