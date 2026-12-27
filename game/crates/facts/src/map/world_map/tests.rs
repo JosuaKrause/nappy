@@ -706,3 +706,36 @@ fn a_sweep_walks_out_of_a_scenes_window() {
     let swept = ground.so_far().ground_for(Mover::lattice());
     assert!(swept.iter().all(|cell| *cell == UNREACHED));
 }
+
+/// Where a hut at tile `(x, y)` has its doorway, on the game's own streets drawn as `rows`.
+fn doorway_on(rows: &[&str], x: i32, y: i32) -> Cell {
+    let streets = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let draft = CityDraft::drawn(&streets, rows).expect("it is well drawn");
+    let now = draft.so_far();
+    hut_doorway(Some(&now), now.tile_to_world(Cell::new(x, y)))
+}
+
+/// A street running up the screen: two sidewalks and the road between, the houses east of it.
+const UP_THE_SCREEN: [&str; 24] = ["..====..####"; 24];
+
+#[test]
+fn a_huts_doorway_faces_the_road_from_either_sidewalk() {
+    assert_eq!(doorway_on(&UP_THE_SCREEN, 1, 16), Cell::new(1, 0));
+    assert_eq!(doorway_on(&UP_THE_SCREEN, 6, 16), Cell::new(-1, 0));
+}
+
+#[test]
+fn a_huts_doorway_faces_south_off_a_sidewalk_and_without_a_map() {
+    assert_eq!(doorway_on(&UP_THE_SCREEN, 3, 16), Cell::new(0, 1));
+    assert_eq!(hut_doorway(None, Vec2::new(40.0, 40.0)), Cell::new(0, 1));
+}
+
+#[test]
+fn a_huts_doorway_faces_the_road_of_a_street_across_the_screen_too() {
+    // The street across the lattice's top, and a column between the streets that run up the screen.
+    let mut rows = vec!["................"; 2];
+    rows.extend(["================"; 3]);
+    rows.extend(["................"; 2]);
+    assert_eq!(doorway_on(&rows, 12, 5), Cell::new(0, -1));
+    assert_eq!(doorway_on(&rows, 12, 1), Cell::new(0, 1));
+}
