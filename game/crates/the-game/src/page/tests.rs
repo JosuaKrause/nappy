@@ -411,7 +411,8 @@ fn what_stands_in_the_address_reaches_the_page_and_the_game() {
     let lie: Vec<String> = asks.files.iter().map(|file| file.address.clone()).collect();
     // Where `tools/page-files.py` lays them.
     let lies = |name: &String| format!("sheets/{name}.webp");
-    let all: Vec<String> = there.keys().map(lies).collect();
+    let mut all: Vec<String> = there.keys().map(lies).collect();
+    all.push(lies(&"letters".to_owned()));
     assert_eq!(lie, all, "in the order of their numbers");
     assert!(Page::ahead().iter().all(|address| lie.contains(address)));
     assert!(asks.has_touch && asks.shows_figures && !asks.build.is_empty());

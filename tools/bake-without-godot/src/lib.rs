@@ -2,6 +2,7 @@
 
 pub mod bake;
 pub mod composed;
+pub mod letters;
 pub mod membership;
 pub mod outlines;
 pub mod pack;
