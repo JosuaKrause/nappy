@@ -69,6 +69,7 @@ fn what_is_made_takes_its_ground_after_the_heaps_there_gave_way() {
     // The old writing is taken off before the new one, so no tile counts it twice.
     let counts = street.ground.obstructed_tiles().values();
     assert!(counts.copied().all(|owners| owners == 1));
+    assert!(!street.shut_tiles().is_empty());
     street.tell(id, EventWord::TakeAway);
     street.step(0.1);
     assert!(street.shut_tiles().is_empty());
@@ -444,7 +445,7 @@ fn the_last_one_goes_so_a_fresh_one_may_start_unless_she_could_be_watching() {
 #[test]
 fn a_day_that_ends_leaves_every_plan_out_of_the_world_and_every_clock_at_nothing() {
     let mut street = Street::new(dressed::nothing);
-    let repeats = street.comes_again(AT, |_| {});
+    let repeats = street.comes_again(FAR, |_| {});
     let plan = street.lay("dog_walker", AT);
     street.step(2.5);
     assert!(street.plans.today(plan).is_in_the_world());
@@ -457,8 +458,8 @@ fn a_day_that_ends_leaves_every_plan_out_of_the_world_and_every_clock_at_nothing
     let mut mast = EventPlan::as_it_stands(&row, AT, EAST);
     mast.stand_as_a_mast("mast");
     let mast = street.plans.add(mast);
-    street.plans.today_mut(repeats).spend();
     street.step(1.0);
+    assert_eq!(street.of(repeats), None);
     let id = street.of(mast).expect("it is near");
     assert_eq!(street.manager.living().now(id).expect("it lives").age, 2.0);
 }
@@ -542,9 +543,10 @@ fn a_source_answers_for_its_event() {
     let row = living.row_of(source).expect("it is an event");
     assert_eq!(row.id(), "dog_walker");
     let event = living.live.get(lone).expect("it lives");
+    let expected = ports::expected_impact(&**event, her.place, None, ground);
     assert_eq!(
         living.expected_impact(source, ground, her.place, None),
-        ports::expected_impact(&**event, her.place, None, ground)
+        expected
     );
     let will_give = |id| {
         let mut series = vec![0.0; 8];
@@ -572,4 +574,17 @@ fn a_source_says_what_landed_of_it_and_whether_it_will_strike() {
     let living = street.manager.living();
     assert_eq!(ExcitementSources::landed(living, source).ever, 3.0);
     assert!(living.will_be_lethal(source, &street.ground, &street.her));
+}
+
+/// A plan that is moved near her comes, though it was not among those near her before.
+#[test]
+fn a_plan_moved_near_her_is_looked_at_again() {
+    let mut street = Street::new(dressed::nothing);
+    let plan = street.lay("market_stall", FAR);
+    street.step(0.1);
+    let sited = EventPlan::as_it_stands(&street.row("market_stall"), AT, EAST);
+    street.plans.stand_where(plan, &sited);
+    street.living_on(|living, around| living.move_the_body(&mut around.on(), plan));
+    street.step(0.1);
+    assert!(street.of(plan).is_some());
 }

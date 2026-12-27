@@ -170,3 +170,12 @@ fn the_shot_goes_on_with_nobody_in_the_city() {
     street.step(0.1);
     assert_eq!(figures(&street).len(), 1);
 }
+
+/// A figure stands on its ground as any other, and no car is left standing in it.
+#[test]
+fn a_figure_of_the_shot_has_the_cars_on_its_ground_taken_off() {
+    let (mut street, way) = a_shot(1200.0, dressed::a_body_that_stands);
+    street.lay("market_stall", Vec2::new(1300.0, 48.0));
+    begin(&mut street, &way);
+    assert!(!street.ground.cars_leave.is_empty());
+}
