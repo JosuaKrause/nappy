@@ -1,6 +1,7 @@
 use super::*;
 use crate::day::{DayRules, Ground};
 use base::{CitySizes, StreetLattice};
+use facts::map::city_draft::CityDraft;
 use ports::{
     AllThatLands, EventNow, FakeCrowd, FakeEvents, FakeEventsDay, HerNow, Landed, LaneBodyNow,
 };
@@ -314,4 +315,156 @@ fn nothing_is_settled_of_a_day_that_runs() {
         &mut RunTrace::new(),
     );
     assert_eq!((end, events.charges_ended), (None, 0));
+}
+
+/// Day `number` won by carrying her home asleep, on a street with her door at (10, 10).
+fn day_won_home(number: i64) -> Day {
+    let lines: Vec<String> = (0..30)
+        .map(|y| {
+            (0..30)
+                .map(|x| if (x, y) == (10, 10) { 'H' } else { '.' })
+                .collect()
+        })
+        .collect();
+    let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
+    let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    let map = CityDraft::drawn(&lattice, &lines)
+        .expect("letters it knows")
+        .finish();
+    let today = facts::Today::new(&map);
+    let ground = Ground {
+        home: Some(facts::CityNow {
+            map: &map,
+            today: &today,
+        }),
+        route: None,
+    };
+    let rules = DayRules {
+        is_invincible: false,
+        daylight: 1.0,
+    };
+    let home = map.grid().middle_of(base::Cell::new(10, 10));
+    let mut day = Day::new(DaySpec::for_day(number, 100.0), rules, Vec2::ZERO, ground);
+    day.engage(&mut Vec::new());
+    let (mut run, mut trace) = (RunState::new(), RunTrace::new());
+    day.hear(&Told::ReturnBegan, home, ground, &mut run, &mut trace);
+    assert_eq!(day.over().map(|over| over.result), Some(DayResult::Won));
+    day
+}
+
+fn final_run(tasks_done: bool) -> RunState {
+    let mut run = RunState::new();
+    run.header_mut().set_day(base::tuning::RUN_LENGTH_DAYS);
+    if tasks_done {
+        run.resistance_mut()
+            .set_progress(base::tuning::RESISTANCE_GOAL);
+        run.resistance_mut().record_the_sabotage();
+    }
+    run
+}
+
+#[test]
+fn a_won_day_lights_what_she_never_met_and_moves_the_calendar_on() {
+    let mut run = RunState::new();
+    let settled = settle(&day_won_home(1), &mut run);
+    assert_eq!(settled.events.lit_from, [Vec2::new(3.0, 4.0)]);
+    assert_eq!(settled.events.charges_ended, 1);
+    assert!(!settled.end.shows_its_cause());
+    assert!(!settled.end.ends_a_section() && !settled.end.ends_the_run());
+    assert_eq!(run.day(), 2);
+}
+
+#[test]
+fn the_last_night_with_every_task_done_hands_over_and_keeps_the_calendar() {
+    let mut run = final_run(true);
+    assert!(hands_over_to_the_escape(DayResult::Won, &run, true));
+    let settled = settle(&day_won_home(base::tuning::RUN_LENGTH_DAYS), &mut run);
+    assert!(settled.end.continues_into_the_escape() && !settled.end.ends_the_run());
+    assert_eq!(
+        run.day(),
+        base::tuning::RUN_LENGTH_DAYS,
+        "the save keeps the run"
+    );
+    // A lost night, an authored scene and a run without the tasks hand nothing over.
+    let run = final_run(true);
+    assert!(!hands_over_to_the_escape(DayResult::LostCrying, &run, true));
+    assert!(!hands_over_to_the_escape(DayResult::Won, &run, false));
+    assert!(!hands_over_to_the_escape(
+        DayResult::Won,
+        &final_run(false),
+        true
+    ));
+    let mut early = final_run(true);
+    early
+        .header_mut()
+        .set_day(base::tuning::RUN_LENGTH_DAYS - 1);
+    assert!(!hands_over_to_the_escape(DayResult::Won, &early, true));
+    let mut run = final_run(false);
+    let settled = settle(&day_won_home(base::tuning::RUN_LENGTH_DAYS), &mut run);
+    assert!(settled.end.ends_the_run() && !settled.end.continues_into_the_escape());
+}
+
+#[test]
+fn the_last_nerve_ends_the_run_or_sends_it_back() {
+    let mut run = RunState::new();
+    let nerves = run.header().nerves();
+    for _ in 1..nerves {
+        let settled = settle(&day_over(1, true), &mut run);
+        assert!(!settled.end.ends_the_run() && !settled.end.sends_the_run_back());
+    }
+    let goes_back = run.a_loss_goes_back_to_the_checkpoint();
+    let settled = settle(&day_over(1, true), &mut run);
+    assert_eq!(settled.end.sends_the_run_back(), goes_back);
+    assert_eq!(settled.end.ends_the_run(), !goes_back);
+}
+
+#[test]
+fn dusk_costs_a_nerve_and_names_no_cause() {
+    let ground = Ground {
+        home: None,
+        route: None,
+    };
+    let rules = DayRules {
+        is_invincible: false,
+        daylight: 1.0,
+    };
+    let mut day = Day::new(DaySpec::for_day(1, 10.0), rules, Vec2::ZERO, ground);
+    day.engage(&mut Vec::new());
+    day.tick(11.0, Vec2::ZERO, ground, &mut Vec::new());
+    let over = day.over().expect("dusk").clone();
+    let nothing = TheLoss {
+        struck: None,
+        events: None,
+        crowd: None,
+        from_herself: 3.0,
+    };
+    let (cause, behind) = what_ended_the_day(&over, &nothing);
+    assert_eq!((cause.as_str(), behind), ("", None));
+    let mut run = RunState::new();
+    let nerves = run.header().nerves();
+    let settled = settle(&day, &mut run);
+    assert_eq!(settled.end.loss_reason(), texts::DAY_LOST_DUSK);
+    assert_eq!(settled.news[0], RunNews::NervesChanged(nerves - 1));
+    assert_eq!(settled.end.lasted_seconds(), 10.0);
+}
+
+#[test]
+fn a_section_won_at_a_way_out_carries_the_way() {
+    let ground = Ground {
+        home: None,
+        route: None,
+    };
+    let rules = DayRules {
+        is_invincible: false,
+        daylight: 1.0,
+    };
+    let mut spec = DaySpec::for_section(2, 100.0, "", DEFAULT_ESCAPE_BAG);
+    let mut exits = base::OrderedMap::new();
+    exits.insert(base::CityExit::Tunnel, Vec2::new(5.0, 5.0));
+    spec.use_exits(&exits, 100.0, 32.0);
+    let mut day = Day::new(spec, rules, Vec2::ZERO, ground);
+    day.engage(&mut Vec::new());
+    day.tick(1.0, Vec2::new(5.0, 5.0), ground, &mut Vec::new());
+    let settled = settle(&day, &mut RunState::new());
+    assert_eq!(settled.end.exit_taken(), base::CityExit::Tunnel as i64);
 }

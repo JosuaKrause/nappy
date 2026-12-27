@@ -1,5 +1,5 @@
 use super::*;
-use crate::loss::LossView;
+use crate::loss::{LossMarks, LossView};
 use base::{CitySizes, StreetLattice};
 use facts::map::city_draft::CityDraft;
 use ports::CameraWay;
@@ -500,5 +500,163 @@ fn the_cars_ground_goes_by_what_her_door_has_left_as_the_step_begins() {
         !news
             .iter()
             .any(|one| matches!(one, SceneNews::HoldCarsOn(_)))
+    );
+}
+
+#[test]
+fn her_door_still_shuts_once_she_is_clear_after_the_day_has_begun() {
+    let city = City::new();
+    let spec = DaySpec::for_day(3, 100.0);
+    let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
+    let (mut orders, mut fronts, mut news) = (Vec::new(), Vec::new(), Vec::new());
+    day.open_the_door(waiting_walk(), &mut fronts);
+    day.scenes(1.0, &inside(), &mut orders, &mut fronts, &mut news);
+    let down = HerNow::standing(Vec2::new(0.0, 100.0), Vec2::DOWN);
+    day.lead(
+        0.1,
+        &down,
+        city.ground(),
+        &mut orders,
+        &mut Vec::new(),
+        &mut news,
+    );
+    assert_eq!(news, [SceneNews::DayBegins]);
+    fronts.clear();
+    let picture = ports::FakeHerPicture(20.0);
+    let doorway = Rect::new(-10.0, 0.0, 20.0, 40.0);
+    day.watch_the_door(&seen_at(45.0), 1.0, &picture, doorway, &mut fronts);
+    assert_eq!(fronts, [], "she stands before it");
+    day.watch_the_door(&seen_at(90.0), 1.0, &picture, doorway, &mut fronts);
+    assert_eq!(fronts, [FrontOrder::HomeDoor { is_open: false }]);
+}
+
+fn inside() -> HerNow {
+    HerNow::standing(Vec2::new(0.0, -32.0), Vec2::DOWN)
+}
+
+fn seen_at(y: f64) -> HerSeen {
+    let at = Vec2::new(0.0, y);
+    HerSeen {
+        place_before: at,
+        place: at,
+        way: 0,
+        facing: Vec2::DOWN,
+        gait: 0.0,
+        is_running: false,
+        stride: 0.0,
+        covered_last_step: 0.0,
+        goes_in_a_cycle: Vec2::ZERO,
+        rolled: 0.0,
+        is_the_father: false,
+        is_carrying: false,
+        is_shown: true,
+        cue: ports::BabyCue::None,
+        alert: ports::Alert::None,
+        alert_phase: 0.0,
+        in_the_dark: 0.0,
+        doorway: None,
+    }
+}
+
+#[test]
+fn the_beats_marks_name_the_one_cause_and_go_with_the_beat() {
+    let city = City::new();
+    let cause = ports::SourceId::Crowd(ports::CrowdId::Car(ports::CarId(7)));
+    for named in [Some(cause), None] {
+        let mut day = walking(&city, RULES);
+        day.tick(101.0, city.at(5, 5), city.ground(), &mut Vec::new());
+        assert_eq!(
+            day.loss_marks(),
+            None,
+            "nothing is taken off before the beat"
+        );
+        let view = LossView {
+            center: Vec2::ZERO,
+            zoom: 1.0,
+        };
+        let framing = LossFraming {
+            drawn: view,
+            turned: 0.0,
+            view_size: Vec2::new(1280.0, 720.0),
+            her: Vec2::ZERO,
+            cause: None,
+            words_end: 0.0,
+        };
+        day.hold_the_loss(framing, named, &mut Vec::new());
+        assert_eq!(day.loss_marks(), Some(LossMarks { cause: named }));
+        let (mut orders, mut fronts, mut news) = (Vec::new(), Vec::new(), Vec::new());
+        day.scenes(3.0, &inside(), &mut orders, &mut fronts, &mut news);
+        assert_eq!(day.loss_marks(), None);
+    }
+}
+
+#[test]
+fn a_fade_that_is_done_is_dropped_from_the_morning() {
+    let city = City::new();
+    let spec = DaySpec::for_day(1, 100.0);
+    let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
+    day.fade_from_the_title();
+    assert!(day.advance_the_fade(1.0));
+    assert!(day.fade().is_some());
+    day.advance_the_fade(2.0);
+    assert!(day.fade().is_none());
+}
+
+/// A walk whose park is the calm ground of columns 20 to 22 and whose park of the day before that of columns 25 to 27.
+fn route(city: &City) -> TutorialRoute {
+    let rect = |x| base::CellRect::new(x, 0, 3, 8);
+    let laid = facts::LaidLessonWalk {
+        doorstep_street: base::StreetId {
+            junction: base::Cell::new(1, 1),
+            runs_up: false,
+        },
+        junctions: Vec::new(),
+        lesson_streets: Vec::new(),
+        lessons: base::OrderedMap::new(),
+        sides: Vec::new(),
+        also_open: Vec::new(),
+        left_open: Vec::new(),
+        park_block: base::Cell::new(1, 0),
+        park_rect: rect(20),
+        park_street: None,
+        remembered_park: rect(25),
+        units: Vec::new(),
+        slots: Vec::new(),
+        bend: None,
+        side_street_mouths: Vec::new(),
+        alley_mouths: Vec::new(),
+        named_mouths: base::OrderedMap::new(),
+        kept_ground: Default::default(),
+    };
+    TutorialRoute::laid(laid, &city.map)
+}
+
+#[test]
+fn an_arrival_in_a_place_of_the_route_is_told_once() {
+    let city = City::new();
+    let route = route(&city);
+    let ground = Ground {
+        route: Some(&route),
+        ..city.ground()
+    };
+    let spec = DaySpec::for_day(3, 100.0);
+    let mut day = Day::new(spec, RULES, city.at(21, 5), ground);
+    day.engage(&mut Vec::new());
+    let mut told = Vec::new();
+    // In the park at dawn, then over no place, the other park twice, and back.
+    for x in [21, 23, 26, 26, 21, 21] {
+        day.tick(1.0, city.at(x, 5), ground, &mut told);
+    }
+    let places: Vec<_> = told
+        .iter()
+        .filter(|one| matches!(one, Told::TutorialPlaceEntered(_)))
+        .cloned()
+        .collect();
+    assert_eq!(
+        places,
+        [
+            Told::TutorialPlaceEntered(WalkPlace::RememberedPark),
+            Told::TutorialPlaceEntered(WalkPlace::Park),
+        ]
     );
 }

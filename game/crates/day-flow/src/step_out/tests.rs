@@ -98,3 +98,12 @@ fn the_time_left_is_her_walk_and_her_turn() {
     let past = walk.seconds_left(&her(200.0, Vec2::LEFT));
     assert_eq!(past, 0.0);
 }
+
+#[test]
+fn already_on_the_place_and_turned_she_is_given_back_at_once() {
+    let mut walk = StepOut::to(100.0, Vec2::LEFT);
+    let mut orders = Vec::new();
+    let done = walk.step(STEP, &her(100.0, Vec2::LEFT), &mut orders);
+    assert!(done.walked_out && !done.came_through);
+    assert_eq!(orders, [HerOrder::Release, HerOrder::ReleaseCameraFocus]);
+}

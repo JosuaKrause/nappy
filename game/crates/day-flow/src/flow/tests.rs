@@ -73,3 +73,37 @@ fn a_section_lost_is_tried_again_behind_its_brief_until_the_run_is_over() {
     assert!(flow.escape_screen_waits(&spec));
     assert!(!flow.escape_screen_waits(&DaySpec::for_day(1, 100.0)));
 }
+
+#[test]
+fn only_an_escape_a_run_handed_over_has_a_run_behind_it() {
+    for (opening, stands) in [
+        (Opening::Fresh, false),
+        (Opening::Resumed, false),
+        (Opening::CarriedFromCheckpoint, false),
+        (Opening::EscapeHandedOver, true),
+        (Opening::EscapeResumed, true),
+        (Opening::EscapeByFlag, false),
+    ] {
+        let mut flow = RunFlow::new(false);
+        flow.set_opening(opening);
+        assert_eq!(
+            (flow.opening(), flow.escape_from_a_run()),
+            (opening, stands)
+        );
+    }
+}
+
+#[test]
+fn only_a_sections_brief_and_the_epilogue_hold_escape_back() {
+    let section = DaySpec::for_section(1, 100.0, "", DEFAULT_ESCAPE_BAG);
+    let mut flow = RunFlow::new(false);
+    assert!(!flow.escape_screen_waits(&section), "no screen");
+    flow.open_title();
+    assert!(!flow.escape_screen_waits(&section));
+    flow.open_brief(&mut Vec::new());
+    assert!(flow.escape_screen_waits(&section));
+    flow.engage();
+    assert!(!flow.escape_screen_waits(&section));
+    flow.show_ending();
+    assert_eq!(flow.continued(Mode::Ending.number()), Step::RestartRun);
+}

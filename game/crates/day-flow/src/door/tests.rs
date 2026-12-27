@@ -94,3 +94,16 @@ fn the_time_left_is_the_beat_and_the_walk() {
     assert!((DoorOpening::takes(&walk, &here) - 1.5).abs() < 1e-6);
     assert!((door.seconds_until_she_steps_out(&here) - 1.5).abs() < 1e-6);
 }
+
+#[test]
+fn a_door_that_has_shut_stays_shut_when_she_comes_back() {
+    let (mut fronts, mut orders) = (Vec::new(), Vec::new());
+    let mut door = opened(&mut fronts);
+    door.step_out_now(&her(-32.0), &mut orders);
+    fronts.clear();
+    let picture = FakeHerPicture(20.0);
+    door.watch(&seen(100.0), 1.0, &picture, doorway(), &mut fronts);
+    door.watch(&seen(20.0), 1.0, &picture, doorway(), &mut fronts);
+    door.watch(&seen(100.0), 1.0, &picture, doorway(), &mut fronts);
+    assert_eq!(fronts, [FrontOrder::HomeDoor { is_open: false }]);
+}
