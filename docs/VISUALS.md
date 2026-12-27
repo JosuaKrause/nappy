@@ -113,6 +113,12 @@ out of layers, so the whole authored pictures of those 46 are members of an `--s
 and the layers they are composed from are members of a default bake alone. Any other key in a
 group record, or a picture listed twice in the mode being baked, fails the bake by name.
 
+**The new game's bake cuts some of these pages further** (`tools/bake-without-godot/cuts.json`,
+read by that bake alone): the policeman, the guard, the robber and the charging dog, each with
+his long shadow, and the smoke of the burning building lie on pages of their own, so that a day
+fetches nothing of a page it cannot show. A cut names the beginnings of paths, so a new picture in
+such a folder goes to its page by itself. The pictures keep their names and pixels.
+
 **The pages are baked on demand and never committed.** Every tool that starts the engine calls
 the wrapper first — `tools/check.sh`, `tools/test.sh`, `tools/run.sh`, `tools/shot.sh` and
 `tools/export-web.sh`, and `tools/serve-web.sh` through the export — so nothing has to be
