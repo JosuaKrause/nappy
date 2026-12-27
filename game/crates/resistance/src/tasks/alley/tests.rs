@@ -1,5 +1,6 @@
 use super::super::tests::with_an_alley;
 use super::*;
+use facts::ChalkMarks;
 
 #[test]
 fn an_alley_that_leads_through_ends_at_its_two_tiles_the_nearer_first() {
@@ -13,14 +14,14 @@ fn an_alley_that_leads_through_ends_at_its_two_tiles_the_nearer_first() {
     let last = city.tile_to_world(lot.position + Cell::new(0, lot.size.y - 1));
     let down = Vec2::new(0.0, 32.0);
     assert_eq!(
-        ends_from(city, first + down),
+        ends_from(city, &ChalkMarks::of(city), first + down),
         Some(Ends {
             near: first,
             far: last
         })
     );
     assert_eq!(
-        ends_from(city, last - down),
+        ends_from(city, &ChalkMarks::of(city), last - down),
         Some(Ends {
             near: last,
             far: first
@@ -44,5 +45,12 @@ fn a_place_in_the_street_is_in_no_alley() {
         map: &stage.city.map,
         today: &stage.city.today,
     };
-    assert_eq!(ends_from(city, city.map.doorstep_world_position()), None);
+    assert_eq!(
+        ends_from(
+            city,
+            &ChalkMarks::of(city),
+            city.map.doorstep_world_position()
+        ),
+        None
+    );
 }

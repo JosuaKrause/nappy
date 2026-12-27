@@ -4,7 +4,7 @@
 use super::REACH;
 use super::alley::{self, Ends};
 use base::{Random, Rect, Vec2, floats::clampf, floats::maxf, tuning, words};
-use facts::{CityNow, EventId};
+use facts::{ChalkMarks, CityNow, EventId};
 use ports::{AroundHer, Sight, Spawn, StartAsk, StartRule};
 use rows::EventDef;
 
@@ -18,6 +18,7 @@ const DRAWS: usize = 24;
 /// Sets the guard of the mark at `at` as the day begins. He stands nowhere he would notice her from at her door, nor
 /// where he would reach her as she steps out. **No guard is better than one in a wall**, so there may be none.
 pub(super) fn set_over_the_mark(
+    marks: &ChalkMarks,
     at: Vec2,
     chance: &mut Random,
     around: &mut AroundHer<'_>,
@@ -39,7 +40,7 @@ pub(super) fn set_over_the_mark(
         ),
         None => (
             "courtyard's inner end",
-            alley::ends_from(city, at).map_or_else(Vec::new, |ends| {
+            alley::ends_from(city, marks, at).map_or_else(Vec::new, |ends| {
                 near_the_inner_end(at, ends.far, &robber, chance)
             }),
         ),

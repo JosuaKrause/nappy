@@ -16,7 +16,7 @@ mod pick;
 mod way;
 
 use base::{Cell, Random, Vec2, run_trace};
-use facts::EventId;
+use facts::{ChalkMarks, EventId};
 use ports::{AroundHer, ConfirmsAWay, StartRule, Told};
 use rows::resistance_steps::{self, Step, TargetKind};
 use way::Ways;
@@ -48,6 +48,9 @@ pub struct ResistanceTasks {
     /// The robber who waits by the mark.
     guard: Option<EventId>,
     ways: Ways,
+    /// Where a mark may stand on the day, made as a day with a mark begins. **A day's repaint moves some of them**, so
+    /// they are the day's and not the laid city's.
+    marks: Option<ChalkMarks>,
 }
 
 impl ResistanceTasks {
@@ -93,7 +96,12 @@ impl ResistanceTasks {
         around: &mut AroundHer<'_>,
         confirms: &mut dyn ConfirmsAWay,
     ) {
-        let Some(on_offer) = place_at_dawn(&step, chance, &mut self.ways, around, confirms) else {
+        if step.is_pickup {
+            self.marks = around.on.ground.city().map(ChalkMarks::of);
+        }
+        let tiles = self.marks.as_ref().map_or(&[][..], ChalkMarks::tiles);
+        let Some(on_offer) = place_at_dawn(&step, tiles, chance, &mut self.ways, around, confirms)
+        else {
             // Nowhere to go in this city: the day has no task.
             return;
         };
@@ -104,8 +112,10 @@ impl ResistanceTasks {
         let tile = around.on.ground.world_to_tile(on_offer.at);
         let line = format!("step {} on offer at {}", step.index, run_trace::tile(tile));
         around.trace.note("contact", line);
-        if step.is_pickup && day >= FIRST_GUARDED_DAY {
-            self.guard = guard::set_over_the_mark(on_offer.at, chance, around);
+        if let Some(marks) = &self.marks
+            && day >= FIRST_GUARDED_DAY
+        {
+            self.guard = guard::set_over_the_mark(marks, on_offer.at, chance, around);
         }
         if step.is_pickup {
             keep_ways_ahead(&step, around);
@@ -144,6 +154,7 @@ impl ResistanceTasks {
 /// reached from the sidewalk before it. No other step is offered at a dawn ([`resistance_steps::for_day`]).
 fn place_at_dawn(
     step: &Step,
+    marks: &[Cell],
     chance: &mut Random,
     ways: &mut Ways,
     around: &mut AroundHer<'_>,
@@ -155,10 +166,7 @@ fn place_at_dawn(
     let door = city.map.power_station_door_position()
         + Vec2::UP * base::frontage::door_over_frontage(lattice);
     let (tiles, legal) = if step.is_pickup {
-        (
-            city.map.chalk_marks().tiles().to_vec(),
-            StartRule::LegalGround,
-        )
+        (marks.to_vec(), StartRule::LegalGround)
     } else {
         debug_assert_eq!(step.target_kind(), TargetKind::StationDoor);
         (
@@ -201,5 +209,7 @@ fn number(step: &Step) -> u32 {
     u32::try_from(step.index).expect("a step's number is its place in the calendar")
 }
 
+#[cfg(test)]
+mod old_game;
 #[cfg(test)]
 mod tests;

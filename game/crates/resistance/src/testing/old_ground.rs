@@ -1,5 +1,5 @@
-//! A city day the old game had, laid out again for [`super`]: the city from its file and the day painted on it by the
-//! same writers a dawn uses, held to what the old map then answered about its ground.
+//! A city day the old game had, laid out again for the comparisons with it: the city from its file and the day painted on
+//! it by the same writers a dawn uses, held to what the old map then answered about its ground.
 
 use base::{Cell, CitySizes, Json, OrderedMap, RunTrace, ShutLanes, StreetId, StreetLattice, Vec2};
 use facts::{
@@ -24,22 +24,52 @@ pub struct Day {
     pub today: Today,
 }
 
-pub fn bytes(name: &str) -> Vec<u8> {
-    let path = std::env::var_os("OLD_GAME_ANSWERS")
-        .map_or_else(
-            || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/old_game/answers"),
+/// One set of the old game's answers: the small one beside the tests, or a large one a variable of the environment names.
+#[derive(Clone, Copy)]
+pub struct Answers {
+    variable: &'static str,
+    small: &'static str,
+}
+
+/// What `ask.sh` asks: what goes on beside the tasks.
+pub const HAPPENINGS: Answers = Answers {
+    variable: "OLD_GAME_ANSWERS",
+    small: "tests/old_game/answers",
+};
+
+/// What `ask_dawns.sh` asks: what a dawn offers. Its small set keeps no city of its own.
+pub const DAWNS: Answers = Answers {
+    variable: "OLD_GAME_DAWNS",
+    small: "tests/old_game/dawns",
+};
+
+impl Answers {
+    fn folder(self) -> PathBuf {
+        std::env::var_os(self.variable).map_or_else(
+            || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(self.small),
             PathBuf::from,
         )
-        .join(name);
-    std::fs::read(&path).unwrap_or_else(|why| panic!("{}: {why}", path.display()))
-}
+    }
 
-pub fn text(name: &str) -> String {
-    String::from_utf8(bytes(name)).unwrap_or_else(|why| panic!("{name}: {why}"))
-}
+    pub fn text(self, name: &str) -> String {
+        let path = self.folder().join(name);
+        std::fs::read_to_string(&path).unwrap_or_else(|why| panic!("{}: {why}", path.display()))
+    }
 
-pub fn json(name: &str) -> Json {
-    Json::parse(&text(name)).unwrap_or_else(|why| panic!("{name}: {why:?}"))
+    pub fn json(self, name: &str) -> Json {
+        Json::parse(&self.text(name)).unwrap_or_else(|why| panic!("{name}: {why:?}"))
+    }
+
+    /// The city of `seed`, whose file stands in this set or, for a small set without one, beside the happenings'.
+    pub fn city(self, seed: i64, sizes: &str) -> CityMap {
+        let name = format!("city-{seed}.json");
+        let set = if self.folder().join(&name).exists() {
+            self
+        } else {
+            HAPPENINGS
+        };
+        city_of(&set.json(&name), seed, sizes)
+    }
 }
 
 pub fn list<'a>(value: &'a Json, name: &str) -> &'a [Json] {
@@ -100,24 +130,25 @@ fn same(mut one: Vec<Cell>, mut other: Vec<Cell>, what: &str, label: &str) {
     assert_eq!(one, other, "{label}: {what}");
 }
 
-pub fn laid(seed: i64, day: i64, sizes: &str) -> Day {
-    let label = format!("{seed} {day}");
+fn city_of(file: &Json, seed: i64, sizes: &str) -> CityMap {
     let asked: OrderedMap<String, String> = UNEVEN
         .iter()
         .filter(|_| sizes == "uneven")
         .map(|(name, said)| (name.to_string(), said.to_string()))
         .collect();
     let lattice = StreetLattice::new(&CitySizes::read(&asked), None);
-    let file = json(&format!("city-{seed}.json"));
     let value = file.get("value").expect("a file holds a value");
-    let map = CityMap::of_a_file(value, &lattice, &lattice.ground_rule())
-        .unwrap_or_else(|why| panic!("{seed}: {} {}", why.at, why.why));
-    let ground = json(&format!("{seed}-{day}-ground.json"));
+    CityMap::of_a_file(value, &lattice, &lattice.ground_rule())
+        .unwrap_or_else(|why| panic!("{seed}: {} {}", why.at, why.why))
+}
 
+/// The day of `ground` as the city is at its dawn: its blocks moved on and its calm and fence chosen, the ground types
+/// held to the old map's.
+pub fn repainted(map: &CityMap, ground: &Json, day: i64, label: &str) -> Today {
     let mut state = CityState::new();
     state.restore(ground.get("state").expect("the blocks"));
     state.begin_day(map.plans_by_block(), day, &mut RunTrace::new());
-    let mut today = Today::new(&map);
+    let mut today = Today::new(map);
     let fenced_act = whole(ground.get("fenced_act").expect("the fence's act"));
     let fenced = ground.get("fenced").expect("the fence");
     let wishes = DawnWishes {
@@ -126,7 +157,24 @@ pub fn laid(seed: i64, day: i64, sizes: &str) -> Day {
         act: whole(ground.get("act").expect("the act")),
         day,
     };
-    today.repaint(&map, &state, &wishes, &mut RunTrace::new());
+    today.repaint(map, &state, &wishes, &mut RunTrace::new());
+
+    let now = CityNow { map, today: &today };
+    let mut types = map.laid_tiles().to_vec();
+    for change in list(ground, "changed") {
+        let change = cell(change);
+        types[change.x as usize] = change.y as u8;
+    }
+    assert!(now.tile_types() == types, "{label}: the ground types");
+    today
+}
+
+pub fn laid(seed: i64, day: i64, sizes: &str) -> Day {
+    let label = format!("{seed} {day}");
+    let map = HAPPENINGS.city(seed, sizes);
+    let ground = HAPPENINGS.json(&format!("{seed}-{day}-ground.json"));
+    let lattice = map.lattice().clone();
+    let mut today = repainted(&map, &ground, day, &label);
 
     for held in list(&ground, "held") {
         let pair = held.as_list().expect("a street and its reasons");
@@ -188,12 +236,6 @@ pub fn laid(seed: i64, day: i64, sizes: &str) -> Day {
         map: &map,
         today: &today,
     };
-    let mut types = map.laid_tiles().to_vec();
-    for change in list(&ground, "changed") {
-        let change = cell(change);
-        types[change.x as usize] = change.y as u8;
-    }
-    assert!(now.tile_types() == types, "{label}: the ground types");
     let closed = cells(ground.get("closed").expect("the closed tiles"));
     same(
         today.closed_tile_set().iter().copied().collect(),

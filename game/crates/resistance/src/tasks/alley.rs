@@ -2,7 +2,7 @@
 //! the passage to a courtyard; its guard stands at the other end.
 
 use base::{Cell, TileType, Vec2, floats::clampf};
-use facts::{CityNow, WorldMap};
+use facts::{ChalkMarks, CityNow, WorldMap};
 
 /// The ways out of a tile, in the order an alley's end is looked for.
 const STEPS: [Cell; 4] = [Cell::UP, Cell::DOWN, Cell::LEFT, Cell::RIGHT];
@@ -16,9 +16,9 @@ pub(super) struct Ends {
 
 /// The ends of the alley the mark at `at` stands in, `None` where it stands in none: of an alley that leads through, or
 /// the street's end of a passage and the courtyard's inner end.
-pub(super) fn ends_from(city: CityNow<'_>, at: Vec2) -> Option<Ends> {
+pub(super) fn ends_from(city: CityNow<'_>, marks: &ChalkMarks, at: Vec2) -> Option<Ends> {
     let tile = city.world_to_tile(at);
-    through_alley(city, at, tile).or_else(|| past_a_passage(city, at, tile))
+    through_alley(city, at, tile).or_else(|| past_a_passage(city, marks, at, tile))
 }
 
 /// The edges of the alley that leads through, along the line of the mark: its whole length, from the outer edge of one
@@ -80,12 +80,12 @@ fn through_alley(city: CityNow<'_>, at: Vec2, tile: Cell) -> Option<Ends> {
     })
 }
 
-fn past_a_passage(city: CityNow<'_>, at: Vec2, tile: Cell) -> Option<Ends> {
+fn past_a_passage(city: CityNow<'_>, marks: &ChalkMarks, at: Vec2, tile: Cell) -> Option<Ends> {
     match city.tile_at(tile) {
         // A passage of one tile has its mark on the courtyard's tile just past it.
         TileType::Courtyard => STEPS.iter().find_map(|&step| {
             let mouth = tile + step;
-            if !city.map.chalk_marks().belongs_to(tile, mouth) {
+            if !marks.belongs_to(tile, mouth) {
                 return None;
             }
             Some(Ends {

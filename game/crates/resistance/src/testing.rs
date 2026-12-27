@@ -23,6 +23,8 @@ use std::rc::Rc;
 
 use crate::BesideHer;
 
+pub(crate) mod old_ground;
+
 pub(crate) const TILES_UP: i32 = 6;
 pub(crate) const TILES_ACROSS: i32 = 4;
 
@@ -215,10 +217,12 @@ pub(crate) struct Stage {
     pub siting: Option<Siting>,
 }
 
-/// A siting that keeps what it is asked, allows a start under one rule alone, and is asked for nothing else.
+/// A siting that keeps what it is asked and is asked for nothing else. It allows a start under one rule alone, or,
+/// handed answers, what they say of the rules and the place asked.
 #[derive(Clone)]
 pub(crate) struct Siting {
     pub yes_to: ports::StartRule,
+    pub answers: Vec<(Vec<ports::StartRule>, Vec2, bool)>,
     pub asked: RefCell<Vec<Asked>>,
 }
 
@@ -229,6 +233,7 @@ impl Siting {
     pub(crate) fn that_allows(yes_to: ports::StartRule) -> Self {
         Self {
             yes_to,
+            answers: Vec::new(),
             asked: RefCell::default(),
         }
     }
@@ -243,7 +248,16 @@ impl ports::WhereToStart for Siting {
         at: Vec2,
     ) -> bool {
         self.asked.borrow_mut().push((rules.to_vec(), *ask, at));
-        rules == [self.yes_to]
+        if self.answers.is_empty() {
+            return rules == [self.yes_to];
+        }
+        let answer = self.answers.iter().find(|(of, place, _)| {
+            of == rules
+                && place.x().to_bits() == at.x().to_bits()
+                && place.y().to_bits() == at.y().to_bits()
+        });
+        // A question the old game never asked is answered no, and the test that holds what was asked names it.
+        answer.is_some_and(|line| line.2)
     }
     fn is_open_where_legal(&self, _: ports::Sight<'_>, _: &ports::StartAsk, _: Cell) -> bool {
         panic!("not asked")
