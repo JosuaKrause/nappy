@@ -52,9 +52,9 @@ fn her_door_shows_what_the_run_and_the_city_have_made_of_it() {
     assert_eq!(shows(&door, true), part(false, false, false));
 }
 
-/// The shadow of her gardens lies at their west end, on the ground, and the door sorts by its own foot.
+/// It sorts by its own foot, and lays nothing on the ground: the shadow of her gardens is `street-things`'.
 #[test]
-fn her_gardens_shadow_lies_west_of_her_steps_and_her_door_stands_on_its_foot() {
+fn her_door_stands_on_its_foot_alone() {
     let mut city = ACity::new(1);
     let notch = city.facts.home_rect;
     let west = base::CellRect::new(notch.position.x - 2, notch.position.y, 2, 1);
@@ -68,18 +68,10 @@ fn her_gardens_shadow_lies_west_of_her_steps_and_her_door_stands_on_its_foot() {
         ..paint::PictureNow::default()
     });
     door.draw(&pictures, &mut list);
-    let [shadow, front] = list.drawn() else {
-        panic!("a shadow and a door: {:?}", list.drawn());
+    let [front] = list.drawn() else {
+        panic!("a door: {:?}", list.drawn());
     };
     let steps = map.grid().rect_of(map.home_tile_rect());
-    assert_eq!(shadow.layer, paint::Layer::GroundMarks);
-    assert!(shadow.feet == steps.end().y() && front.feet == steps.position.y());
-    let paint::Shape::Picture { on, .. } = shadow.what else {
-        panic!("a picture");
-    };
-    let part = city_kit::her_gardens_shadow();
-    assert_eq!(
-        on.position.x() + part.ground_point().x(),
-        steps.center().x() - 160.0
-    );
+    assert_eq!(front.layer, paint::Layer::Entities);
+    assert_eq!(front.feet, steps.position.y());
 }

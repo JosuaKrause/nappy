@@ -17,7 +17,7 @@ use ports::{
 };
 use rows::RunConfig;
 use std::rc::Rc;
-use the_game::{City, Made, Placed, Play, Plays, Sent, StandsStill, run_config, run_of};
+use the_game::{City, Made, Placed, Play, Plays, Sent, Shown, StandsStill, run_config, run_of};
 
 use Value::{F32, F64, I32, U8, U32};
 
@@ -74,6 +74,8 @@ const CHANGES_NOTHING: [&str; 12] = [
 #[derive(Default)]
 pub struct NewGame {
     play: Option<Play>,
+    /// The meters and the button over it.
+    shown: Option<Shown>,
     delta: f64,
     /// What stands in for the resistance.
     sent: Vec<(u32, Sent)>,
@@ -195,6 +197,7 @@ impl Game for NewGame {
             clock: Rc::new(StandsStill),
             steps_before: OLD_STEPS_BEFORE_A_DAY,
         };
+        self.shown = Some(Shown::new(&config, &made));
         let mut play = Play::begin(plays, config, made, run, city, &query);
         play.stand_in_for_the_resistance(std::mem::take(&mut self.sent));
         self.play = Some(play);
@@ -217,7 +220,9 @@ impl Game for NewGame {
         let play = self.play.as_mut().expect("a day is begun before its steps");
         play.step_to(self.delta, given.keys, at.as_ref());
         // The old game looks once a picture, and a recorded walk has a picture for each step.
-        play.draw(1.0).sort();
+        let shown = self.shown.as_mut();
+        let shown = shown.expect("made with the day");
+        shown.follow(self.delta, play);
         play.end().is_none()
     }
 

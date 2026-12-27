@@ -201,10 +201,10 @@ fn a_house_is_laid_again_only_when_something_of_it_changed() {
     };
     let day = PictureNow::default();
     let (first, laid_all) = asked(&mut houses, day);
-    // Her door and the shadow of her yards are looked up in every picture.
+    // Her door is looked up in every picture.
     let (second, laid_none) = asked(&mut houses, day);
     assert_eq!(first, second);
-    assert!(laid_none <= 2 && laid_all > 100, "{laid_none}, {laid_all}");
+    assert!(laid_none <= 1 && laid_all > 100, "{laid_none}, {laid_all}");
     // The same light with the clock on and less of the day left, but not by a step.
     let later = PictureNow {
         seconds: 1.0,
@@ -406,17 +406,12 @@ fn a_roof_is_furnished_on_a_lot_that_has_a_house() {
 }
 
 #[test]
-fn what_lies_on_the_ground_lies_under_what_stands() {
+fn a_house_lays_nothing_on_the_ground_and_her_door_comes_after_it() {
     let map = a_street();
     let mut houses = houses_on(&map);
     let pictures = AllPictures::default();
     let drawn = drawn_by(&mut houses, PictureNow::default(), &pictures);
-    let shadow: Vec<&Drawn> = drawn
-        .iter()
-        .filter(|it| it.layer != Layer::Entities)
-        .collect();
-    assert_eq!(shadow.len(), 1);
-    assert_eq!(shadow[0].layer, Layer::GroundMarks);
+    assert!(drawn.iter().all(|it| it.layer == Layer::Entities));
     // Her door stands on the line of her house's foot and is added after it.
     let her_house = map.grid().rect_of(map.building_lots()[2]).end().y();
     assert_eq!(drawn.last().map(|door| door.feet), Some(her_house));

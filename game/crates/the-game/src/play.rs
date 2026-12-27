@@ -40,7 +40,7 @@ use flow::{HER_ZOOM, first_light, go_on_dawning};
 pub struct Plays {
     /// What work done ahead is timed by.
     pub clock: Rc<dyn WorkClock>,
-    /// How many steps the city stood there before the day was put down in it, with nobody out.
+    /// How many steps the city stood there before the day was put down in it, with nobody out. The scenery's clock ran.
     pub steps_before: u32,
 }
 
@@ -176,7 +176,7 @@ impl Play {
             events,
             lands: None,
             stands_in: StandsIn::default(),
-            seconds: 0.0,
+            seconds: f64::from(plays.steps_before) * A_STEP,
             solid: Vec::new(),
             told: Vec::new(),
             orders: Vec::new(),
@@ -613,6 +613,10 @@ impl Play {
     /// The list of the last picture, as [`Play::draw`] and whoever sorted it left it.
     pub fn last_drawn(&self) -> &DrawList {
         &self.list
+    }
+
+    pub(crate) fn made(&self) -> Rc<Made> {
+        Rc::clone(&self.made)
     }
 
     pub fn pictures(&self) -> &dyn Pictures {

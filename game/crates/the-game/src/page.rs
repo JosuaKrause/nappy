@@ -1,6 +1,6 @@
 //! What the browser's page calls once a picture: the city is made while the page says so, then she walks.
 
-use crate::front::{Front, Stands};
+use crate::front::{Front, Laid, Stands, lay_the_picture};
 use crate::{City, Made, Play, Plays, run_config, run_of};
 use base::screen::DESIGN_SIZE;
 use base::{Rect, RunTrace, tuning};
@@ -354,22 +354,13 @@ impl Page {
         }
         play.work_ahead();
         let from = (lent.clock)();
-        let (her, share) = (play.day().her().now().clone(), self.arrival.share());
-        let rule = play.config().ground_rule().clone();
-        self.over.begin(play.last_drawn().now());
-        self.front.draw(
-            play,
-            (lent.turn.into, share),
-            *lent.fit,
-            &self.made,
-            &mut self.over,
-        );
-        let list = play.draw(lent.turn.into);
-        for drawn in self.over.drawn() {
-            list.add(drawn.clone());
-        }
-        self.controls.draw(Some(&her), &rule, share, list);
-        list.sort();
+        let laid = Laid {
+            between: lent.turn.into,
+            share: self.arrival.share(),
+            fit: *lent.fit,
+        };
+        let screens = (&mut self.front, &self.controls);
+        let list = lay_the_picture(play, screens, laid, &self.made, &mut self.over);
         let sheets = self.made.sheets_of(list);
         lent.sheets.name(&sheets, *lent.now);
         // What is painted while nothing can be drawn is lost, the water's kept picture with it.

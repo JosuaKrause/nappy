@@ -3,6 +3,8 @@
 
 use crate::evening::standing_line;
 use crate::{Made, Play};
+use base::screen::DESIGN_SIZE;
+use controls::Controls;
 use day_flow::{Mode, Moment};
 use paint::DrawList;
 use ports::{ScreenFit, ScreenInput, SeenGround};
@@ -37,9 +39,14 @@ pub(crate) struct Front {
 
 impl Front {
     pub fn new(config: &RunConfig) -> Self {
+        Self::with_the_developers_lines(config, false)
+    }
+
+    /// `is_debug` for the lines a build of the developer's says beside the meters, as the old game's recordings have them.
+    fn with_the_developers_lines(config: &RunConfig, is_debug: bool) -> Self {
         Self {
             hud: Hud::new(HudSetup {
-                is_debug: false,
+                is_debug,
                 is_invincible: config.is_invincible(),
                 lessons_learned: false,
             }),
@@ -221,6 +228,74 @@ impl Front {
         self.summary.draw(&paper, list);
         self.title.draw(&paper, list);
         self.pause.draw(&paper, list);
+    }
+}
+
+/// How a picture lies on the glass: how far it is into the step, how much of the meters and controls is there, and the window.
+#[derive(Clone, Copy)]
+pub(crate) struct Laid {
+    pub between: f64,
+    pub share: f64,
+    pub fit: ScreenFit,
+}
+
+/// One picture whole, in its order: the world, the screens over it, and the controls. `over` is filled anew.
+pub(crate) fn lay_the_picture<'a>(
+    play: &'a mut Play,
+    (front, controls): (&mut Front, &Controls),
+    laid: Laid,
+    made: &Made,
+    over: &mut DrawList,
+) -> &'a mut DrawList {
+    let her = play.day().her().now().clone();
+    let rule = play.config().ground_rule().clone();
+    over.begin(play.last_drawn().now());
+    front.draw(play, (laid.between, laid.share), laid.fit, made, over);
+    let list = play.draw(laid.between);
+    for drawn in over.drawn() {
+        list.add(drawn.clone());
+    }
+    controls.draw(Some(&her), &rule, laid.share, list);
+    list.sort();
+    list
+}
+
+/// The screens over a day that is played with no page: what a recorded walk is compared with. On the old game's own window,
+/// with a mouse and keys, everything there from the first step on, and the developer's lines beside the meters.
+pub struct Shown {
+    front: Front,
+    controls: Controls,
+    over: DrawList,
+    fit: ScreenFit,
+}
+
+impl Shown {
+    pub fn new(config: &RunConfig, made: &Made) -> Self {
+        let mut controls = Controls::new(false, made.pictures());
+        controls.match_the_pause(false);
+        Self {
+            front: Front::with_the_developers_lines(config, true),
+            controls,
+            over: DrawList::default(),
+            fit: ScreenFit::of(DESIGN_SIZE, false),
+        }
+    }
+
+    /// The step `play` has just taken, `delta` seconds long, with a picture of its own.
+    pub fn follow(&mut self, delta: f64, play: &mut Play) {
+        self.front.hear(play);
+        self.front.show_the_evening(play);
+        self.front.step(delta, play);
+        let made = play.made();
+        let laid = Laid {
+            between: 1.0,
+            share: 1.0,
+            fit: self.fit,
+        };
+        let over = &mut self.over;
+        lay_the_picture(play, (&mut self.front, &self.controls), laid, &made, over);
+        // In the old game's recordings a rim is a picture behind what it is for.
+        play.light_the_rims(delta);
     }
 }
 

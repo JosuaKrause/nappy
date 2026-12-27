@@ -755,8 +755,12 @@ impl LaneKind for Walker {
     }
 
     fn dress(&mut self, seen: &mut CrowdSeen, roll: i64) {
+        // Whoever is dressed as he is put down begins his picture first and is given his waits after it: begun once more, his
+        // first stand would be another.
+        self.begin_its_picture_anew(seen);
         seen.dress = roll;
         self.look.motion = StandingMotion::of(roll);
+        seen.stands = self.look.motion.now();
     }
     fn begin_its_picture_anew(&mut self, seen: &mut CrowdSeen) {
         if std::mem::take(&mut self.look.begins_anew) {

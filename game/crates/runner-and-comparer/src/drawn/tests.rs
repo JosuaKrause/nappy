@@ -28,6 +28,13 @@ fn a_picture_keeps_its_name_its_turn_and_the_part_that_is_laid() {
     assert!(whole.is_mirrored && whole.turned == 0.5);
     let part = Rect::new(1.0, 2.0, 3.0, 4.0);
     assert_eq!(said(Shape::Part { picture, part, on }).part, part);
+    let all = Rect::new(0.0, 0.0, 20.0, 30.0);
+    let part = said(Shape::Part {
+        picture,
+        part: all,
+        on,
+    });
+    assert_eq!(part.part, Rect::default(), "all of it is no part");
 }
 
 #[test]
@@ -71,6 +78,41 @@ fn a_tint_is_a_number_with_red_the_lowest() {
     };
     assert_eq!(number_of(tint, 1.0), 0xff80_00ff);
     assert_eq!(number_of(tint, 0.0) >> 24, 0);
+    // Nine tenths of 255 is a half in 32 bits, which goes up.
+    assert_eq!(number_of(tint, 0.9) >> 24, 230);
+}
+
+/// A halo is its thing drawn round and round; the old game's recording has the first round.
+#[test]
+fn of_a_halo_one_round_is_said() {
+    let mut list = DrawList::default();
+    let on = Shape::picture(PictureId(0), Rect::new(0.0, 0.0, 20.0, 30.0));
+    list.begin(paint::PictureNow {
+        view: Rect::new(-50.0, -50.0, 100.0, 100.0),
+        ..paint::PictureNow::default()
+    });
+    let glow = paint::HaloNow {
+        color: Color::WHITE,
+        strength: 1.0,
+    };
+    for number in 0..2 {
+        let from = list.drawn().len();
+        for _ in 0..=number {
+            list.add(Drawn::new(Layer::Entities, 0.0, on.clone()));
+        }
+        paint::trace_halo(glow, number, from, &mut list);
+    }
+    let mut rounds = Rounds::of(&list);
+    let said = list.drawn().iter();
+    let said: Vec<Shine> = said
+        .filter(|drawn| rounds.is_in_the_first(drawn))
+        .map(|drawn| drawn.shine)
+        .collect();
+    let of = |shine: Shine| said.iter().filter(|one| **one == shine).count();
+    assert_eq!(
+        [of(Shine::Halo(0)), of(Shine::Halo(1)), of(Shine::Plain)],
+        [1, 2, 3]
+    );
 }
 
 #[test]

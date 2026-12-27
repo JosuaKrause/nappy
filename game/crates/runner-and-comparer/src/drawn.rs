@@ -3,7 +3,7 @@
 
 use crate::writer::StepBook;
 use base::{Color, Rect, Vec2};
-use paint::{DrawList, Drawn, HarborPicture, Layer, Pictures, Shape, Shine};
+use paint::{DrawList, Drawn, HALO_PLACES, HarborPicture, Layer, Pictures, Shape, Shine};
 use ports::fingerprint::Value;
 
 use Value::{F32, I32, U8, U32};
@@ -55,7 +55,12 @@ fn line_of(drawn: &Drawn, pictures: &dyn Pictures) -> Line {
             ..Line::new(pictures.name(*picture), *on)
         },
         Shape::Part { picture, part, on } => Line {
-            part: *part,
+            // Whoever lays all of a picture as a part of it lays the picture.
+            part: if *part == Rect::at(Vec2::ZERO, pictures.region(*picture).size) {
+                Rect::default()
+            } else {
+                *part
+            },
             ..Line::new(pictures.name(*picture), *on)
         },
         Shape::Tiled { picture, on, .. } => Line::new(pictures.name(*picture), *on),
@@ -119,9 +124,9 @@ fn line_of(drawn: &Drawn, pictures: &dyn Pictures) -> Line {
 
 /// The old game's `Color.to_abgr32()`.
 fn number_of(tint: Color, strength: f64) -> u32 {
-    let share =
-        |part: f32, by: f64| ((f64::from(part) * by).clamp(0.0, 1.0) * 255.0).round() as u32;
-    share(tint.a, strength) << 24
+    // In 32 bits throughout, as Godot has it: nine tenths of 255 is a half there, which goes up, and just under one in 64.
+    let share = |part: f32, by: f32| ((part * by).clamp(0.0, 1.0) * 255.0).round() as u32;
+    share(tint.a, strength as f32) << 24
         | share(tint.b, 1.0) << 16
         | share(tint.g, 1.0) << 8
         | share(tint.r, 1.0)
@@ -132,6 +137,38 @@ fn is_said(drawn: &Drawn) -> bool {
     drawn.layer != Layer::Ground || matches!(drawn.what, Shape::Harbor { .. })
 }
 
+/// Of a halo's rounds of its thing the first is said, as of the old game's: which of its lines have come so far, by the
+/// halo's number.
+struct Rounds(Vec<(u32, usize, usize)>);
+
+impl Rounds {
+    fn of(list: &DrawList) -> Self {
+        let mut lines: Vec<(u32, usize, usize)> = Vec::new();
+        for drawn in list.drawn() {
+            let Shine::Halo(number) = drawn.shine else {
+                continue;
+            };
+            match lines.iter_mut().find(|(of, ..)| *of == number) {
+                Some((_, all, _)) => *all += 1,
+                None => lines.push((number, 1, 0)),
+            }
+        }
+        Self(lines)
+    }
+    /// Asked of each line of the list, in its order.
+    fn is_in_the_first(&mut self, drawn: &Drawn) -> bool {
+        let Shine::Halo(number) = drawn.shine else {
+            return true;
+        };
+        let lines = self.0.iter_mut().find(|(of, ..)| *of == number);
+        let Some((_, all, passed)) = lines else {
+            return true;
+        };
+        *passed += 1;
+        *passed <= *all / HALO_PLACES
+    }
+}
+
 /// Says every line of `list`, which is in order, that touches `view`.
 pub(crate) fn tell_what_is_drawn(
     list: &DrawList,
@@ -140,7 +177,9 @@ pub(crate) fn tell_what_is_drawn(
     book: &mut StepBook,
 ) {
     book.begin("drawn");
-    for drawn in list.drawn().iter().filter(|drawn| is_said(drawn)) {
+    let mut rounds = Rounds::of(list);
+    let said = list.drawn().iter().filter(|drawn| is_said(drawn));
+    for drawn in said.filter(|drawn| rounds.is_in_the_first(drawn)) {
         let line = line_of(drawn, pictures);
         let touches = Rect::at(line.at, line.size).grow(0.001).intersects(view);
         let tint = number_of(drawn.tint, line.strength);

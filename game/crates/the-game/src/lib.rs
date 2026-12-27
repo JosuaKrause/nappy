@@ -27,6 +27,7 @@ pub use dawn::Planned;
 pub use day::Day;
 pub use edge_walls::EdgeWalls;
 pub use events::{Events, StandsStill};
+pub use front::Shown;
 pub use made::Made;
 pub use page::{FILES, Page};
 pub use people::{Counted, People};
