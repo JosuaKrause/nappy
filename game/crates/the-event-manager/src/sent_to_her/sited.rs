@@ -6,7 +6,7 @@ use super::clear_ways::ClearWays;
 use super::queue::Queue;
 use super::{down_her_line, in_the_lane};
 use base::{Cell, Vec2, floats, offscreen, tuning};
-use ports::AroundHer;
+use ports::{AroundHer, SeenGround};
 use rows::EventDef;
 use std::rc::Rc;
 
@@ -179,8 +179,11 @@ fn passes_the_doors(
         return true;
     }
     let is_clear = |path: &[Vec2]| ways.among_all().to_send(path, row, &*around.on.plans);
-    let further =
-        |her: Vec2| down_her_line::further_along_the_line(row, place, at, her, direction, around);
+    // Her picture goes with her: the camera's is of where she is now, and these are places she may walk to.
+    let further = |her: Vec2| {
+        let view = SeenGround::around(her);
+        down_her_line::further_along_the_line(row, place, at, her, direction, &view, around)
+    };
     let reach = down_her_line::reach_during_the_badge(row)
         + down_her_line::growth_during_the_badge(direction);
     // Every such route lies on this one line, which is nearly always clear.

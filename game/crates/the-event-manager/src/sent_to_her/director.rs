@@ -7,7 +7,7 @@
 use super::clear_ways::ClearWays;
 use super::down_her_line::{self, Lane};
 use super::encounters::Encounters;
-use super::in_the_lane::ByRoad;
+use super::in_the_lane::{Asked, ByRoad};
 use super::lesson_walk::LessonWalk;
 use super::on_her_way::{self, OnHerWay};
 use super::poster_pursuer::PosterPursuer;
@@ -31,6 +31,9 @@ use std::rc::Rc;
 
 /// How soon a turn that sent nothing comes again, in seconds of walking.
 const ASKED_AGAIN_AFTER: f64 = 1.0;
+
+#[cfg(test)]
+mod tests;
 
 /// Sends her what she meets while she walks. See the module.
 #[derive(Clone, Debug, Default)]
@@ -242,7 +245,8 @@ impl Director {
         }
     }
 
-    /// Reads the ground of every row a unit may hand her walk today, so that no step of the walk has to.
+    /// Reads the ground of every row a unit may hand her walk today, and has one place of each judged, so that no step of
+    /// the walk is the first to.
     fn prepare_for_what_a_unit_may_hand_her(
         &mut self,
         day: i64,
@@ -250,15 +254,10 @@ impl Director {
         around: &mut AroundHer<'_>,
     ) {
         let rows = around.rows.of_kind(EventKind::Recurring, day, heat);
-        let mut has_one = false;
         for row in rows {
             if row.is_handed_to_her_walk() && row.spawn_mode_on(day) == SpawnMode::Map {
                 self.siting.prepare(&row, around);
-                has_one = true;
             }
-        }
-        if has_one {
-            Siting::read_the_walk_ahead(around);
         }
     }
 
@@ -432,7 +431,7 @@ impl Director {
         };
         let clear = self.ways.among_all();
         let by_road = ByRoad { row, clear, around };
-        let path = by_road.leg(place, her, lane.going, warning.her);
+        let path = by_road.leg(place, her, lane.going, warning.her, &mut Asked::default());
         if path.is_empty() || !clear.to_send(&path, row, &*around.on.plans) {
             return Comes::Never;
         }
@@ -734,7 +733,8 @@ fn comes_down_her_heading(warning: &Warned, direction: Vec2, around: &mut Around
 fn further(warning: &Warned, direction: Vec2, around: &AroundHer<'_>) -> Option<Vec2> {
     let (chosen, stood) = (warning.place, warning.her);
     let her = around.her.place;
-    down_her_line::further_along_the_line(&warning.row, chosen, stood, her, direction, around)
+    let view = around.view;
+    down_her_line::further_along_the_line(&warning.row, chosen, stood, her, direction, view, around)
 }
 
 fn sent_down(row: &Rc<EventDef>, path: Vec<Vec2>, around: &AroundHer<'_>) -> Spawn {

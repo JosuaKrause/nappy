@@ -1,18 +1,25 @@
 //! A street of fakes for the tests of this module: a road between two sidewalks, her on the upper one at its left end, and
 //! everything [`AroundHer`] lends. Every collaborator is a fake of `ports`; the map is drawn by hand.
 
-use base::{Cell, CellRect, CitySizes, OrderedMap, Rect, RunTrace, StreetLattice, Vec2, tuning};
+use base::{
+    Cell, CellRect, CitySizes, OrderedMap, Rect, RunTrace, StreetId, StreetLattice, Vec2, tuning,
+};
 use facts::{
     CityDraft, CityNow, Corridor, EventPlan, FireStreets, FoundCorridor, Gates, GrownRoutes,
-    Location, LocationKind, Moves, PlanId, ReachabilityGrid, RouteBranch, RouteTree, RunState,
-    Today,
+    LaidLessonWalk, Location, LocationKind, Moves, PlanId, ReachabilityGrid, RouteBranch,
+    RouteTree, RunState, Today, TutorialRoute, WalkUnit,
 };
 use ports::{
     AroundHer, DaysPlans, FakeCity, FakeClock, FakeCrowd, FakeDawn, FakeEvents, FakeFronts,
-    FakeLegs, FakePlaces, FakePlans, FakeReach, FakeStreet, FakeWays, GroundAndPlans, HerNow,
-    LocationId, SeenGround, Told, WarningBoard,
+    FakeLegs, FakePlaces, FakePlans, FakeReach, FakeStreet, FakeWays, GroundAndPlans,
+    GroundForRows, HerNow, LaysLegs, LegAsk, LocationId, MayGoOn, PlaceJudge, SeenGround, Sight,
+    Start, StartAsk, StartRule, Told, WarningBoard, WhatStands, WhereToStart,
 };
+use rows::event_def::Look;
+use rows::picture_sizes::FigureBoxes;
+use rows::tutorial_lessons::Lesson;
 use rows::{EventCatalogue, EventDef, PictureSizes};
+use std::cell::RefCell;
 use std::rc::Rc;
 
 /// A straight street of fakes with her on it, and everything [`AroundHer`] lends.
@@ -181,8 +188,26 @@ impl Street {
         }
     }
 
+    /// Gives the man and his dog a picture as large as a figure, so that a place out of her sight can be told.
+    pub(super) fn draw_the_walker_as_a_figure(&mut self) {
+        let figure = FigureBoxes {
+            body: Rect::new(-8.0, -30.0, 16.0, 30.0),
+            shadow: Rect::new(-8.0, -4.0, 16.0, 8.0),
+        };
+        let mut figures = OrderedMap::new();
+        figures.insert(Look::DogWalker, vec![figure, figure]);
+        self.sizes = PictureSizes::new(OrderedMap::new(), figures);
+    }
+
     pub(super) fn row(&self, id: &str) -> Rc<EventDef> {
         self.rows.by_id(id).expect("a row of the catalogue")
+    }
+
+    /// Her at `place`, with the picture round her as she sees it.
+    pub(super) fn stand_her_at(&mut self, place: Vec2) {
+        let half = tuning::VIEW_HALF_EXTENT;
+        self.her.place = place;
+        self.view.picture = Rect::at(place - half, half * 2.0);
     }
 
     /// She walks right along her sidewalk.
@@ -240,4 +265,221 @@ pub(super) fn open_ground() -> Street {
         Vec2::new(600.0, 400.0),
     );
     street
+}
+
+/// Two streets across the screen and two up it with the blocks between them, as the lattice lays them, and her in the
+/// middle of a block: on the upper sidewalk of a street across the screen, or on the left one of a street up it. The next
+/// box is 160 px from her on the first, which her view reaches, and 192 px on the second, which it does not.
+pub(super) fn crossroads(runs_up: bool) -> Street {
+    let mut street = Street::new();
+    let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    let tile = |x, y| {
+        let into = lattice.offsets_at(Cell::new(x, y));
+        let is_road = |street: &base::StreetSection, offset: i32| street.is_road(offset.into());
+        match (into.x >= 0, into.y >= 0) {
+            (false, false) => '#',
+            (true, true) => '=',
+            (true, false) if is_road(lattice.up(), into.x) => '=',
+            (false, true) if is_road(lattice.across(), into.y) => '=',
+            _ => '.',
+        }
+    };
+    let rows: Vec<String> = (0..60)
+        .map(|y| (0..60).map(|x| tile(x, y)).collect())
+        .collect();
+    let rows: Vec<&str> = rows.iter().map(String::as_str).collect();
+    let map = CityDraft::drawn(&lattice, &rows).expect("letters it knows");
+    street.ground = FakeCity::new(map.finish());
+    let block = Vec2::new(1056.0, 1056.0);
+    let place = if runs_up {
+        Vec2::new(lattice.up().start_px(1) + 20.0, block.y())
+    } else {
+        Vec2::new(block.x(), lattice.across().start_px(1) + 20.0)
+    };
+    street.stand_her_at(place);
+    street
+}
+
+/// Legs that go straight on from wherever they are asked, but where a test shuts them, each written down with its heading.
+pub(super) struct StraightOn<'a> {
+    pub(super) shut: Box<dyn Fn(Vec2, Vec2) -> bool + 'a>,
+    pub(super) asked: RefCell<Vec<(Vec2, Vec2)>>,
+}
+
+impl<'a> StraightOn<'a> {
+    pub(super) fn but_where(shut: impl Fn(Vec2, Vec2) -> bool + 'a) -> Self {
+        Self {
+            shut: Box::new(shut),
+            asked: RefCell::default(),
+        }
+    }
+}
+
+impl LaysLegs for StraightOn<'_> {
+    fn next_leg(&self, _: WhatStands<'_>, _: &dyn MayGoOn, asked: &LegAsk) -> Vec<Vec2> {
+        self.asked.borrow_mut().push((asked.at, asked.heading));
+        if (self.shut)(asked.at, asked.heading) {
+            return Vec::new();
+        }
+        vec![asked.at, asked.at + asked.heading * 200.0]
+    }
+    fn leg_out_by(
+        &self,
+        _: WhatStands<'_>,
+        _: &dyn MayGoOn,
+        asked: &LegAsk,
+        out: Vec2,
+    ) -> Vec<Vec2> {
+        vec![asked.at, asked.at + out * 64.0]
+    }
+    fn driven(&self, _: WhatStands<'_>, _: &Rc<EventDef>, path: &[Vec2]) -> Vec<Vec2> {
+        path.to_vec()
+    }
+}
+
+/// Starts of which a test says which rule refuses which place, and from where there is a way to her; else as [`FakeWays`].
+pub(super) struct Starts<'a> {
+    pub(super) refused: Box<dyn Fn(StartRule, Vec2) -> bool + 'a>,
+    pub(super) has_a_way: bool,
+    ways: FakeWays,
+}
+
+impl<'a> Starts<'a> {
+    pub(super) fn but_where(refused: impl Fn(StartRule, Vec2) -> bool + 'a) -> Self {
+        Self {
+            refused: Box::new(refused),
+            has_a_way: true,
+            ways: FakeWays::default(),
+        }
+    }
+}
+
+impl WhereToStart for Starts<'_> {
+    fn allows(&self, _: Sight<'_>, rules: &[StartRule], _: &StartAsk, at: Vec2) -> bool {
+        !rules.iter().any(|rule| (self.refused)(*rule, at))
+    }
+    fn is_open_where_legal(&self, _: Sight<'_>, _: &StartAsk, _: Cell) -> bool {
+        true
+    }
+    fn comes_to_her(&self, _: Sight<'_>, _: &StartAsk, _: Vec2, _: Vec2) -> bool {
+        self.has_a_way
+    }
+    fn start_out_of_sight(
+        &self,
+        sight: Sight<'_>,
+        asked: &StartAsk,
+        bearings: &[Vec2],
+        may_walk_round: bool,
+    ) -> Option<Start> {
+        self.ways
+            .start_out_of_sight(sight, asked, bearings, may_walk_round)
+    }
+    fn across_the_street(&self, _: Sight<'_>, asked: &StartAsk) -> Vec2 {
+        asked.her
+    }
+    fn just_out_of_sight(&self, _: Sight<'_>, _: Rect, her: Vec2, way: Vec2) -> Vec2 {
+        her + way * 400.0
+    }
+}
+
+/// A judge that writes down what it is asked: which row, on which tiles, and where the plans stand that it is judged among.
+#[derive(Default)]
+pub(super) struct Watched {
+    pub(super) judge: FakePlaces,
+    pub(super) prepared: u32,
+    pub(super) asked: Vec<(&'static str, Vec<Cell>, Vec<Vec2>)>,
+}
+
+impl PlaceJudge for Watched {
+    fn prepare(&mut self) {
+        self.prepared += 1;
+    }
+    fn read_ahead(&mut self, _: &[&EventPlan]) {}
+    fn offer_on(
+        &mut self,
+        city: CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &Location,
+        tiles: &[Cell],
+        among: &[&EventPlan],
+    ) -> Option<EventPlan> {
+        let among_places = among.iter().map(|plan| plan.placed_at()).collect();
+        self.asked.push((row.id(), tiles.to_vec(), among_places));
+        self.judge.offer_on(city, row, location, tiles, among)
+    }
+    fn offer(
+        &mut self,
+        city: CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &Location,
+        among: &[&EventPlan],
+    ) -> Option<EventPlan> {
+        self.judge.offer(city, row, location, among)
+    }
+    fn go_on_with_offer(
+        &mut self,
+        city: CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &Location,
+        among: &[&EventPlan],
+    ) -> Option<Option<EventPlan>> {
+        self.judge.go_on_with_offer(city, row, location, among)
+    }
+    fn ground(&self) -> Rc<dyn GroundForRows> {
+        self.judge.ground()
+    }
+    fn scale(&mut self, city: CityNow<'_>, row: &Rc<EventDef>, location: &Location) -> f64 {
+        self.judge.scale(city, row, location)
+    }
+}
+
+/// One lesson street, the noise's, between the first two junctions.
+pub(super) fn lesson_street(street: &Street) -> TutorialRoute {
+    lesson_walk_with(street, CellRect::default(), &[])
+}
+
+/// The same with its park at `park_rect`, and with more ground of the walk that leads to no lesson.
+pub(super) fn lesson_walk_with(
+    street: &Street,
+    park_rect: CellRect,
+    also: &[CellRect],
+) -> TutorialRoute {
+    let map = &street.ground.map;
+    let street_of_lesson = StreetId {
+        junction: Cell::new(0, 0),
+        runs_up: false,
+    };
+    let segment = map.street_network().by_key(street_of_lesson);
+    let street_of_lesson_tiles = segment.expect("a street of the lattice").tile_rect();
+    let mut lessons = OrderedMap::new();
+    lessons.insert(Lesson::NoiseWithLessRoom, 0);
+    let laid = LaidLessonWalk {
+        doorstep_street: street_of_lesson,
+        junctions: vec![Cell::new(0, 0), Cell::new(1, 0)],
+        lesson_streets: vec![street_of_lesson],
+        lessons,
+        sides: vec![0],
+        also_open: Vec::new(),
+        left_open: Vec::new(),
+        park_block: Cell::default(),
+        park_rect,
+        park_street: None,
+        remembered_park: CellRect::default(),
+        units: std::iter::once(street_of_lesson_tiles)
+            .chain(also.iter().copied())
+            .map(|rect| WalkUnit {
+                rect,
+                step: Cell::new(1, 0),
+                starts_after: 0,
+                is_street: true,
+            })
+            .collect(),
+        slots: Vec::new(),
+        bend: None,
+        side_street_mouths: Vec::new(),
+        alley_mouths: Vec::new(),
+        named_mouths: OrderedMap::new(),
+        kept_ground: Default::default(),
+    };
+    TutorialRoute::laid(laid, map)
 }

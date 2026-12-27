@@ -89,3 +89,35 @@ fn a_thing_with_one_route_is_never_let_on() {
     assert!(!may(GoesOnBy::ItsRouteAlone));
     assert!(may(GoesOnBy::AnyWay) && may(GoesOnBy::TheDaysRule));
 }
+
+#[test]
+fn what_is_no_door_of_the_day_is_not_kept_off_as_one() {
+    let mut street = Street::new();
+    let row = patrol(&street);
+    street.plan("dog_walker", at(Cell::new(30, 1)));
+    let ways = ClearWays::of_the_day(&street.plans);
+    assert!(!ways.has_doors());
+    let nothing = ports::FakePlans::default();
+    assert!(ways.among_all().to_go_on(&way(), &row, &nothing));
+}
+
+#[test]
+fn a_door_with_no_place_yet_is_none_to_keep_off() {
+    let mut street = Street::new();
+    let id = street.plan("checkpoint_hut", Vec2::INF);
+    street.plans.plan_mut(id).stand_as_a_door();
+    assert!(!ClearWays::of_the_day(&street.plans).has_doors());
+}
+
+/// Nothing is sent from right beside what stands there: two bodies' room is between them.
+#[test]
+fn what_stands_near_its_start_keeps_it_from_being_sent() {
+    for (away, is_sent) in [(40.0, false), (100.0, true)] {
+        let mut street = Street::new();
+        let row = patrol(&street);
+        street.plan("dog_walker", way()[0] - Vec2::RIGHT * away);
+        let ways = ClearWays::default();
+        let sends = ways.among_all().to_send(&way(), &row, &street.plans);
+        assert_eq!(sends, is_sent, "{away} px off");
+    }
+}

@@ -9,6 +9,9 @@ use ports::{AroundHer, CrowdAtHand, EventWord, Sight, Spawn, StartAsk, StartRule
 use rows::{DaySpec, EventDef};
 use std::rc::Rc;
 
+#[cfg(test)]
+mod tests;
+
 /// One step, over every vehicle that lets men out.
 pub(super) fn step(spec: &DaySpec, around: &mut AroundHer<'_>) {
     for id in around.events.ids().to_vec() {

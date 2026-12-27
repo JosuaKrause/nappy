@@ -9,6 +9,9 @@ use facts::PlanId;
 use ports::{AroundHer, Comes, ComesBy, DaysPlans, Sight, StartAsk, StartRule, Warned, WarnedBy};
 use rows::{EventDef, event_boxes};
 
+#[cfg(test)]
+mod tests;
+
 /// See the module.
 #[derive(Clone, Debug, Default)]
 pub(super) struct SetOff {

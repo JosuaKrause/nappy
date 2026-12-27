@@ -63,3 +63,20 @@ fn a_draw_that_was_not_ready_is_named_in_the_log() {
     let log = street.log();
     assert!(log[0].starts_with("unit 0 is drawn on a tick with its draw not begun"));
 }
+
+#[test]
+fn what_has_a_place_already_is_not_owed_to_her_walk() {
+    let mut street = Street::new();
+    let row = street.row("poster_crew");
+    let placed = street.plan("poster_crew", Vec2::new(100.0, 80.0));
+    let waiting = street.plan("poster_crew", Vec2::INF);
+    assert!(row.is_handed_to_her_walk());
+    assert_eq!(for_her_walk(&[placed, waiting], &street.plans), [waiting]);
+}
+
+#[test]
+fn what_is_not_handed_to_her_walk_is_left_where_it_was_drawn() {
+    let mut street = Street::new();
+    let waiting = street.plan("dog_walker", Vec2::INF);
+    assert!(for_her_walk(&[waiting], &street.plans).is_empty());
+}

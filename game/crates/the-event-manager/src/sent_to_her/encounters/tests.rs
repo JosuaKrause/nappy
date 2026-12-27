@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::sent_to_her::testing::{Street, at};
-use base::{Cell, Vec2};
+use base::{Cell, Vec2, tuning};
 use ports::{EventNow, Landed};
 
 const A_LOOK: f64 = 0.5;
@@ -102,4 +102,95 @@ fn a_run_taken_up_again_at_once_is_the_same_bout() {
         encounters.watch(seconds, &mut street.around());
     }
     assert_eq!(told(&mut street), ["run_bout_began"; 2]);
+}
+
+fn looks(encounters: &mut Encounters, street: &mut Street, seconds: f64) {
+    for _ in 0..(seconds / A_LOOK).round() as u32 {
+        encounters.watch(A_LOOK, &mut street.around());
+    }
+}
+
+/// Takes it out of her picture, or back in.
+fn moved(street: &mut Street, id: EventId, tiles: i32) {
+    let place = at(Cell::new(2 + tiles, 2));
+    if let Some(event) = street.events.live.get_mut(id) {
+        event.drawn = Rect::at(place, Vec2::new(20.0, 20.0));
+    }
+}
+
+#[test]
+fn back_inside_the_gap_it_is_the_same_encounter_and_after_it_a_second_one() {
+    let mut street = Street::new();
+    let mut encounters = Encounters::default();
+    let id = stand(&mut street, 3);
+    looks(&mut encounters, &mut street, A_LOOK);
+    moved(&mut street, id, 40);
+    looks(&mut encounters, &mut street, 3.0);
+    moved(&mut street, id, 3);
+    looks(&mut encounters, &mut street, A_LOOK);
+    assert_eq!(told(&mut street), ["encounter_seen"], "one bout of it");
+    moved(&mut street, id, 40);
+    looks(&mut encounters, &mut street, 8.0);
+    moved(&mut street, id, 3);
+    looks(&mut encounters, &mut street, A_LOOK);
+    assert_eq!(told(&mut street), ["encounter_passed", "encounter_seen"]);
+}
+
+#[test]
+fn a_sliver_at_the_edge_of_her_picture_is_not_seen() {
+    let mut street = Street::new();
+    let id = stand(&mut street, 3);
+    let edge = street.view.picture.end().x();
+    if let Some(event) = street.events.live.get_mut(id) {
+        event.drawn = Rect::at(
+            Vec2::new(edge - 2.0, street.her.place.y()),
+            Vec2::new(40.0, 20.0),
+        );
+    }
+    let mut encounters = Encounters::default();
+    looks(&mut encounters, &mut street, A_LOOK);
+    assert!(told(&mut street).is_empty());
+}
+
+#[test]
+fn what_is_after_her_or_would_hold_or_end_her_has_influenced_her() {
+    for which in 0..3 {
+        let mut street = Street::new();
+        let id = stand(&mut street, 3);
+        match which {
+            0 => {
+                street
+                    .events
+                    .live
+                    .get_mut(id)
+                    .expect("it stands")
+                    .is
+                    .chasing = true
+            }
+            1 => street.events.deadly.push(id),
+            _ => street.events.would_hold_her = Some(id),
+        }
+        let mut encounters = Encounters::default();
+        looks(&mut encounters, &mut street, 3.0);
+        let expected = ["encounter_seen", "encounter_influenced"];
+        assert_eq!(told(&mut street), expected, "{which}");
+    }
+}
+
+#[test]
+fn two_of_a_row_are_two_encounters_and_a_tenth_of_the_meter_influences_once() {
+    let mut street = Street::new();
+    let one = stand(&mut street, 3);
+    stand(&mut street, 4);
+    let mut encounters = Encounters::default();
+    looks(&mut encounters, &mut street, A_LOOK);
+    assert_eq!(told(&mut street), ["encounter_seen", "encounter_seen"]);
+    has_put_on_her(&mut street, one, tuning::METER_MAX * 0.09);
+    looks(&mut encounters, &mut street, A_LOOK);
+    assert!(told(&mut street).is_empty());
+    for points in [0.11, 0.5] {
+        has_put_on_her(&mut street, one, tuning::METER_MAX * points);
+        looks(&mut encounters, &mut street, A_LOOK);
+    }
+    assert_eq!(told(&mut street), ["encounter_influenced"]);
 }

@@ -14,6 +14,9 @@ use rows::{DaySpec, EventDef, event_boxes};
 use std::f64::consts::PI;
 use std::rc::Rc;
 
+#[cfg(test)]
+mod tests;
+
 /// The ways he is looked for along, besides straight up and down her street: this far to either side of it.
 const CONE: f64 = PI / 6.0;
 /// What a place has to pass for him to keep it from his badge on.
