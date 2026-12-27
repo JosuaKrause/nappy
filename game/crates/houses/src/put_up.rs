@@ -4,13 +4,13 @@
 //! **Everything here is settled once for a city.** A house's own rolls come from its lot and the city's seed, so no house's
 //! moves another's; what lies over which wall is measured with every lot known, and only then is any house settled.
 
-use crate::house::{Covers, House, Plot, Station, Whose};
+use crate::house::{Condition, Covers, House, Plot, Station, Whose};
 use crate::roof_units::TILE;
 use crate::stone;
 use base::hash::hash_text;
 use base::{
     BlockPurpose, Cell, CellRect, FrontGrid, Json, OrderedMap, Random, TileType, Vec2, front_grid,
-    tuning,
+    run_trace, tuning,
 };
 use facts::{CityMap, Tile};
 use ports::Windows;
@@ -33,6 +33,69 @@ pub(crate) struct Standing {
     pub(crate) piece_of: Option<u32>,
     /// By tile of its lot's width: whether the sidewalk right before it is a front's, where people paste and tear.
     pub(crate) faces_a_sidewalk: Vec<bool>,
+    /// What an authored scene's file has happen to it, whatever its block has come to; none in a city.
+    pub(crate) listed_condition: Option<Condition>,
+}
+
+/// What a scene's file says of the house on one lot: a word for its district and one for its condition, a whole number
+/// for its variant and one for its height in tiles.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Listed {
+    district: BlockPurpose,
+    variant: i64,
+    rows: i64,
+    condition: Condition,
+}
+
+/// What the old recipe reader says of an entry that lacks one of the four or has a word it does not know.
+const NO_SUCH_HOUSE: &str = "stretch.buildings: requires lot [x,y,w,h], a district, an integer variant, a height in tiles and a condition";
+/// And of a height that is no front yard's one tile and no whole number of floors.
+const NO_WHOLE_FLOORS: &str =
+    "stretch.buildings: a height is whole floors of 2 tiles, or a front yard's one";
+
+impl Listed {
+    /// Reads one entry as the old game's recipe reader does (`SceneRecipe._validate_stretch`), which refuses the whole
+    /// recipe for an entry it cannot read.
+    fn read(entry: &Json) -> Result<Self, &'static str> {
+        let word = |key: &str| entry.get(key).and_then(Json::as_str);
+        let whole = |key: &str| {
+            let number = entry.get(key).and_then(Json::as_f64);
+            number
+                .filter(|number| number.fract() == 0.0)
+                .map(|number| number as i64)
+        };
+        let listed = (|| {
+            Some(Self {
+                district: purpose_called(word("district")?)?,
+                condition: Condition::called(word("condition")?)?,
+                variant: whole("variant")?,
+                rows: whole("height").filter(|rows| *rows >= 1)?,
+            })
+        })()
+        .ok_or(NO_SUCH_HOUSE)?;
+        if listed.rows > 1 && listed.rows % front_grid::FLOOR_TILES != 0 {
+            return Err(NO_WHOLE_FLOORS);
+        }
+        Ok(listed)
+    }
+}
+
+/// Everything an authored scene's file says of its houses, or a line for each it cannot be read for.
+fn listed_in(map: &CityMap) -> Result<Vec<(CellRect, Listed)>, Vec<&'static str>> {
+    let entries = map.stretch().map(|stretch| stretch.buildings.as_slice());
+    let mut listed = Vec::new();
+    let mut refused = Vec::new();
+    for (lot, entry) in entries.unwrap_or_default() {
+        match Listed::read(entry) {
+            Ok(one) => listed.push((*lot, one)),
+            Err(why) => refused.push(why),
+        }
+    }
+    if refused.is_empty() {
+        Ok(listed)
+    } else {
+        Err(refused)
+    }
 }
 
 /// How many floors a house rolls in its district, the fewest and the most. A big building's lowest is higher than any other's
@@ -65,18 +128,20 @@ pub(crate) fn her_door_span(map: &CityMap) -> Vec2 {
 
 /// Puts up every house of `shown`, each dealt its windows under its line in what is returned. `whole` is the same city with
 /// the edges of its authored scene off ([`CityMap::whole_city`]), against which they are measured, since the void round a
-/// scene would read as more houses; in a run the two are one.
+/// scene would read as more houses; in a run the two are one. A scene that lists a house in words the old game does not
+/// know is refused.
 pub(crate) fn put_up(
     shown: &CityMap,
     whole: &CityMap,
     sizes: &PictureSizes,
     windows: &mut dyn Windows,
-) -> Vec<Standing> {
+) -> Result<Vec<Standing>, Vec<&'static str>> {
     let site = Site {
         shown,
         whole,
         grid: FrontGrid::new(front_grid::BAY_TILES, front_grid::FLOOR_TILES),
         door: her_door_span(shown),
+        listed: listed_in(shown)?,
         lots: shown
             .building_lots()
             .iter()
@@ -105,12 +170,13 @@ pub(crate) fn put_up(
         .map(|(house, piece_of)| Standing {
             block: shown.lattice().block_of(house.lot.position),
             faces_a_sidewalk: site.faces_a_sidewalk(house.lot),
+            listed_condition: site.listed(house.lot).map(|listed| listed.condition),
             house,
             piece_of,
         })
         .collect();
     settle_from_the_west(&mut standing, windows, sizes);
-    standing
+    Ok(standing)
 }
 
 /// Settles every house once the one wall to wall with it on the west is, since that one's last bay says what may not move
@@ -147,6 +213,8 @@ struct Site<'a> {
     door: Vec2,
     /// The lots of the houses and after them the front yards beside her steps, where a low house is solid and drawn.
     lots: Vec<CellRect>,
+    /// What an authored scene's file says of its houses, by lot; none in a city.
+    listed: Vec<(CellRect, Listed)>,
 }
 
 /// Of a covered column: how far up its wall the roofs in front go, on the map's tiles that lie under it.
@@ -182,8 +250,9 @@ impl Site<'_> {
     }
 
     /// What an authored scene says of the house on this lot.
-    fn listed(&self, lot: CellRect) -> Option<&Json> {
-        listed_on(self.shown, lot)
+    fn listed(&self, lot: CellRect) -> Option<&Listed> {
+        let listed = self.listed.iter().find(|(there, _)| *there == lot)?;
+        Some(&listed.1)
     }
 
     fn house_on(&self, lot: CellRect) -> House {
@@ -199,12 +268,9 @@ impl Site<'_> {
         // What a scene lists decides the shape too, how far a roof goes on and what color a courtyard's pieces share, so it is
         // told before any of that is measured.
         if let Some(listed) = self.listed(lot) {
-            let whole = |key: &str| listed.get(key).and_then(Json::as_i64);
-            let district = whole("district").and_then(purpose_numbered);
-            plot.district = district.unwrap_or(plot.district);
-            plot.variant = whole("variant").unwrap_or(plot.variant);
-            let height = listed.get("height").and_then(Json::as_f64);
-            plot.height = height.map_or(plot.height, |rows| rows * tuning::TILE_SIZE as f64);
+            plot.district = listed.district;
+            plot.variant = listed.variant;
+            plot.height = listed.rows as f64 * tuning::TILE_SIZE as f64;
         }
         let whose = if map.front_yard_lots().contains(&lot) {
             Whose::HerYard {
@@ -517,30 +583,28 @@ impl Site<'_> {
     }
 }
 
-/// The purpose a scene's file means by a number, the old game's own.
-fn purpose_numbered(number: i64) -> Option<BlockPurpose> {
-    const BY_NUMBER: [BlockPurpose; 12] = [
-        BlockPurpose::Park,
-        BlockPurpose::Forest,
-        BlockPurpose::QuietSquare,
-        BlockPurpose::Courtyard,
-        BlockPurpose::Residential,
-        BlockPurpose::Commercial,
-        BlockPurpose::Industrial,
-        BlockPurpose::Civic,
-        BlockPurpose::Requisitioned,
-        BlockPurpose::BoardedUp,
-        BlockPurpose::BurntOut,
-        BlockPurpose::BigBuilding,
-    ];
-    BY_NUMBER.get(usize::try_from(number).ok()?).copied()
-}
-
-/// What an authored scene's stretch says of the house on this lot, none anywhere else.
-pub(crate) fn listed_on(map: &CityMap, lot: CellRect) -> Option<&Json> {
-    let stretch = map.stretch()?;
-    let listed = stretch.buildings.iter().find(|(there, _)| *there == lot)?;
-    Some(&listed.1)
+/// The purpose a scene's file calls by this word: the old enum's name in small letters, as the log writes it.
+fn purpose_called(word: &str) -> Option<BlockPurpose> {
+    use BlockPurpose::{
+        BigBuilding, BoardedUp, BurntOut, Civic, Commercial, Courtyard, Forest, Industrial, Park,
+        QuietSquare, Requisitioned, Residential,
+    };
+    [
+        Park,
+        Forest,
+        QuietSquare,
+        Courtyard,
+        Residential,
+        Commercial,
+        Industrial,
+        Civic,
+        Requisitioned,
+        BoardedUp,
+        BurntOut,
+        BigBuilding,
+    ]
+    .into_iter()
+    .find(|purpose| run_trace::purpose(*purpose) == word)
 }
 
 /// The columns of `front` over this column of tiles that a roof stands on: none where it is the power station's yard, which is

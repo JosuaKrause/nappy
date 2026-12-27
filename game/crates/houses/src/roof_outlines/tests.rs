@@ -128,6 +128,16 @@ fn two_patches_have_an_outline_each_and_a_slant_is_straightened() {
     assert!(found[0].len() <= 5, "{found:?}");
 }
 
+/// Two px that touch by a corner alone are one patch, walked round through the corner as the engine walks it: which way
+/// it turns there goes by where it came from. The answers are the engine's own.
+#[test]
+fn px_that_touch_by_a_corner_are_walked_as_the_engine_walks_them() {
+    let found = drawn(&[".#", "#."]).outlines(SLACK);
+    let first = places(&[(1.0, 1.0), (2.0, 1.0), (2.0, 0.0), (1.0, 0.0)]);
+    let second = places(&[(0.0, 1.0), (0.0, 2.0), (1.0, 2.0), (1.0, 1.0)]);
+    assert_eq!(found, vec![first, second]);
+}
+
 #[test]
 fn every_picture_of_a_roofs_equipment_throws_a_shadow_to_its_south_west() {
     let mut outlines = OrderedMap::new();
@@ -210,4 +220,17 @@ fn each_thing_on_a_roof_throws_the_old_games_shadow() {
         let mine: Vec<String> = shade.0.iter().map(|one| old::of_places(one)).collect();
         assert_eq!(words[4], mine.join(";"), "{} {}", words[1], words[3]);
     }
+}
+
+#[test]
+fn a_thing_shown_at_half_its_size_throws_half_the_shadow() {
+    let (file, sizes) = table("[2,4,8,4,8,20,2,20]");
+    let silhouettes = RoofSilhouettes::read(&file, &sizes).expect("a table");
+    let name = traced_pictures().next().expect("a picture");
+    let [whole, half] = [1.0, 0.5].map(|scale| bounds(&silhouettes.shadow_of(name, scale, None)));
+    assert!(
+        (half.size.x() - whole.size.x() * 0.5).abs() < 0.01,
+        "{half:?} {whole:?}"
+    );
+    assert!((half.size.y() - whole.size.y() * 0.5).abs() < 0.01);
 }

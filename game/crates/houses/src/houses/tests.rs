@@ -2,11 +2,15 @@
 
 use crate::Houses;
 use crate::a_city::{ACity, AllPictures, BLOCK, DealtWindows, HOME, houses_on, no_sizes};
+use crate::house::Condition;
+use crate::houses::light_of;
 use crate::roof_units::TILE;
 use base::{BlockPurpose, Cell, CellRect, Rect, RunTrace, Vec2};
+use facts::map::city_map::PowerStation;
 use facts::{BlockPlan, CityMap, PosterCell, PosterState, RunState};
 use paint::{DrawList, Drawn, FakeShades, Layer, PictureNow, Shape};
 use ports::{FrontOrder, Fronts, HungNow, Pasting, SolidShape, SolidThings};
+use rows::city_kit;
 use std::rc::Rc;
 
 /// A front on the street in a block that is boarded up from day 5 on, one beside it, and her own house with its yards.
@@ -289,6 +293,17 @@ fn a_front_is_found_from_the_sidewalk_before_it() {
         map.grid().rect_of(map.building_lots()[1]).end().y()
     );
     assert!(houses.front_behind(at, 9.0).is_none());
+    // Exactly as far as asked is near enough.
+    let far = at.y() - front.wall.end().y();
+    assert!(houses.front_behind(at, far).is_some());
+    assert!(houses.front_behind(at, far - 0.5).is_none());
+    // The wall is as high as its floors, two rows of 32 px each.
+    assert_eq!(front.wall.size.y(), f64::from(front.floors) * 64.0);
+    let lot = map.grid().rect_of(map.building_lots()[1]);
+    assert_eq!(
+        (front.wall.position.x(), front.wall.size.x()),
+        (lot.position.x(), lot.size.x())
+    );
     assert!(
         houses
             .front_behind(at + Vec2::new(0.0, TILE), 90.0)
@@ -379,7 +394,8 @@ fn a_roof_is_furnished_on_a_lot_that_has_a_house() {
         &map,
         Rc::new(no_sizes()),
         &mut DealtWindows::default(),
-    );
+    )
+    .expect("a city");
     let nowhere = CellRect::new(0, 0, 1, 1);
     let refused = houses.furnish_a_roof(nowhere, &[]).expect_err("no house");
     assert!(refused[0].starts_with("roof_fixtures.lot"));
@@ -413,4 +429,327 @@ fn what_lies_on_the_ground_lies_under_what_stands() {
     // Her door stands on the line of her house's foot and is added after it.
     let her_house = map.grid().rect_of(map.building_lots()[2]).end().y();
     assert_eq!(drawn.last().map(|door| door.feet), Some(her_house));
+}
+
+/// Draws the street with these windows, `seconds` into the run.
+fn drawn_with(
+    houses: &mut Houses,
+    windows: &DealtWindows,
+    power: bool,
+    seconds: f64,
+) -> Vec<String> {
+    let pictures = AllPictures::default();
+    let mut list = DrawList::default();
+    let now = PictureNow {
+        is_powered: power,
+        seconds,
+        ..PictureNow::default()
+    };
+    list.begin(now);
+    houses.draw(windows, &FakeShades::default(), &pictures, &mut list);
+    names(list.drawn(), &pictures)
+}
+
+/// What moves behind a window is laid over it while its house has power, and her door goes dark with the city's.
+#[test]
+fn what_moves_is_drawn_over_its_window_and_all_goes_dark_with_the_city() {
+    let map = a_street();
+    let mut windows = DealtWindows {
+        moves: vec![(Cell::new(1, 1), rows::room_moves::Kind::Pot)],
+        is_seen_moving: true,
+        ..DealtWindows::default()
+    };
+    let mut houses = Houses::put_up(&map, &map, Rc::new(no_sizes()), &mut windows).expect("a city");
+    let movers = |names: &[String]| names.iter().filter(|name| *name == "a_mover").count();
+    let lit = drawn_with(&mut houses, &windows, true, 0.0);
+    assert!(movers(&lit) > 0);
+    let door = |dark| city_kit::her_door(false, false, dark).picture().to_owned();
+    assert!(lit.contains(&door(false)) && !lit.contains(&door(true)));
+    let dark = drawn_with(&mut houses, &windows, false, 0.0);
+    assert_eq!(movers(&dark), 0);
+    assert!(dark.contains(&door(true)) && !dark.contains(&door(false)));
+    assert_ne!(lit, dark);
+    assert_eq!(drawn_with(&mut houses, &windows, true, 0.0), lit);
+}
+
+/// A dawn dresses the houses anew and moves none: what she walks into stays, and every lot has its body.
+#[test]
+fn a_dawn_replaces_no_body_and_leaves_no_lot_without_one() {
+    let map = a_street();
+    let mut houses = houses_on(&map);
+    let all = Rect::new(-1e5, -1e5, 2e5, 2e5);
+    let solid = |houses: &Houses| {
+        let mut found = Vec::new();
+        houses.solid_within(all, &mut found);
+        found
+    };
+    let before = solid(&houses);
+    let lots = map.building_lots().len() + map.front_yard_lots().len();
+    assert_eq!(before.len(), lots);
+    houses.begin_the_day(&map, &run_on_day(&map, 5), 5);
+    assert_eq!(solid(&houses), before);
+}
+
+/// One wide front on the street with so many windows that shares of them can be told.
+fn a_long_front() -> CityMap {
+    let mut city = ACity::new(7);
+    let size = city.block(BLOCK).size;
+    city.lot(BLOCK, (0, 0), (size.x, size.y));
+    city.map()
+}
+
+/// The light goes on in twelve steps a day, from the share of the windows lit at dawn to the share lit at dusk, the old
+/// game's 12 and 62 in a hundred (`Building.LIT_BY_DAY`, `LIT_AT_DUSK`): each step lays the fronts in view anew.
+#[test]
+fn the_light_goes_on_in_twelve_even_steps() {
+    let share = |daylight| {
+        light_of(&PictureNow {
+            daylight,
+            ..PictureNow::default()
+        })
+        .share
+    };
+    let mut steps: Vec<f64> = (0..=1200)
+        .map(|left| share(f64::from(left) / 1200.0))
+        .collect();
+    steps.dedup();
+    assert_eq!(steps.len(), 13, "{steps:?}");
+    assert_eq!((steps[0], steps[12]), (0.62, 0.12));
+    let each = steps.windows(2).map(|pair| pair[0] - pair[1]);
+    assert!(each.clone().all(|step| (step - 0.5 / 12.0).abs() < 1.0e-12));
+}
+
+/// About one window in eight is lit at full day and three in five at dusk, the light going on in steps.
+#[test]
+fn more_windows_are_lit_as_the_day_goes_and_in_steps() {
+    let at = |daylight| {
+        light_of(&PictureNow {
+            daylight,
+            ..PictureNow::default()
+        })
+    };
+    assert_eq!(at(0.93), at(0.95));
+    assert_ne!(at(0.9), at(0.95));
+    assert!(at(1.0).share < at(0.5).share && at(0.5).share < at(0.0).share);
+    let (mut windows, mut day, mut dusk) = (0, 0, 0);
+    for seed in 0..12 {
+        let mut city = ACity::new(seed);
+        let size = city.block(BLOCK).size;
+        city.lot(BLOCK, (0, 0), (size.x, size.y));
+        let houses = houses_on(&city.map());
+        let house = &houses.standing[0].house;
+        day += house.lit_at(at(1.0).share);
+        dusk += house.lit_at(at(0.0).share);
+        windows += house.lit_at(1.0);
+    }
+    let [day, dusk] = [day, dusk].map(|lit| lit as f64 / windows as f64);
+    assert!((0.08..0.16).contains(&day), "{day}");
+    assert!((0.55..0.69).contains(&dusk), "{dusk}");
+}
+
+#[test]
+fn a_roof_furnished_anew_is_drawn_anew() {
+    let map = a_long_front();
+    let mut houses = houses_on(&map);
+    let pictures = AllPictures::default();
+    let before = drawn_by(&mut houses, PictureNow::default(), &pictures).len();
+    let lot = map.building_lots()[0];
+    houses.furnish_a_roof(lot, &[]).expect("an empty list");
+    let after = drawn_by(&mut houses, PictureNow::default(), &pictures).len();
+    assert!(after < before, "{after} {before}");
+    assert!(houses.furnish_a_roof(lot.grow(1), &[]).is_err());
+}
+
+#[test]
+fn a_scenes_listed_condition_is_its_houses_whatever_its_block_has_come_to() {
+    for (word, block, condition) in [
+        ("boarded", BlockPurpose::Commercial, Condition::Boarded),
+        ("burnt", BlockPurpose::Residential, Condition::Burnt),
+        ("lived_in", BlockPurpose::BurntOut, Condition::LivedIn),
+    ] {
+        let mut city = ACity::new(7);
+        city.is_a(BLOCK, block);
+        let lot = city.lot(BLOCK, (0, 0), (6, 6));
+        // The burnt house of `scene-recipes/task-08-burnt-shell.json`, under each word of a condition.
+        let listed = format!(
+            r#"{{"district": "residential", "variant": 2595083162, "height": 6, "condition": "{word}"}}"#
+        );
+        city.show_alone(lot.grow(2), lot, &listed);
+        let map = city.map();
+        let mut houses = houses_on(&map);
+        houses.begin_the_day(&map, &run_on_day(&map, 1), 1);
+        assert_eq!(
+            houses.standing[0].house.today.condition, condition,
+            "{word}"
+        );
+    }
+}
+
+/// A later day is drawn as it is, and a block shown anew changes its own houses alone.
+#[test]
+fn a_new_day_is_drawn_and_a_block_shown_anew_is_its_own() {
+    let map = a_street();
+    let mut houses = houses_on(&map);
+    let pictures = AllPictures::default();
+    let names_on = |houses: &mut Houses| {
+        let drawn = drawn_by(houses, PictureNow::default(), &pictures);
+        names(&drawn, &pictures)
+    };
+    houses.begin_the_day(&map, &run_on_day(&map, 1), 1);
+    let first = names_on(&mut houses);
+    let run = run_on_day(&map, 14);
+    houses.begin_the_day(&map, &run_on_day(&map, 4), 14);
+    assert_ne!(names_on(&mut houses), first, "windows are broken by then");
+    let order = [FrontOrder::PresentBlock(BLOCK)];
+    houses.carry_out(&order, &map, &run, &mut RunTrace::new());
+    let boarded: Vec<bool> = houses
+        .standing
+        .iter()
+        .map(|one| one.house.today.condition == Condition::Boarded)
+        .collect();
+    assert_eq!(boarded[..2], [true, false]);
+}
+
+/// The neighbor's window is the one nearest her door, the western of two as near.
+#[test]
+fn the_neighbors_window_is_the_nearest_to_her_door() {
+    let mut city = ACity::new(7);
+    let notch = city.facts.home_rect;
+    let corner = city.block(HOME).position;
+    city.lot(HOME, (1, 0), (8, notch.position.y - corner.y));
+    let map = city.map();
+    let mut houses = houses_on(&map);
+    let mut trace = RunTrace::new();
+    let order = [FrontOrder::BoardNeighborWindow];
+    houses.carry_out(&order, &map, &RunState::new(), &mut trace);
+    assert_eq!(houses.standing[0].house.today.neighbor_window, Some(1));
+    // With her door in the house's western bay, that bay's window is the nearest.
+    let mut city = ACity::new(7);
+    let off = notch.position - corner;
+    city.lot(HOME, (off.x, 0), (8, off.y));
+    let map = city.map();
+    let mut houses = houses_on(&map);
+    houses.carry_out(&order, &map, &RunState::new(), &mut trace);
+    assert_eq!(houses.standing[0].house.today.neighbor_window, Some(0));
+}
+
+/// A house is solid where its body is and no farther, on each of its four sides.
+#[test]
+fn a_house_is_solid_as_far_as_its_body_on_every_side() {
+    let map = a_street();
+    let houses = houses_on(&map);
+    let (shape, at) = houses.standing[1].house.body();
+    let half = shape.rect_half_extents();
+    let met = |from: Vec2| {
+        let mut out = Vec::new();
+        houses.solid_within(Rect::at(from, Vec2::new(1.0, 1.0)), &mut out);
+        !out.is_empty()
+    };
+    // The body is the whole lot but a strip of its north edge.
+    let lot = map.grid().rect_of(map.building_lots()[1]);
+    assert_eq!(at.x(), lot.center().x());
+    assert_eq!(half.x(), lot.size.x() * 0.5);
+    let (west, east) = (at.x() - half.x(), at.x() + half.x());
+    let (north, south) = (at.y() - half.y(), at.y() + half.y());
+    assert!(met(Vec2::new(west - 0.5, at.y())) && !met(Vec2::new(west - 1.5, at.y())));
+    assert!(met(Vec2::new(east - 0.5, at.y())) && !met(Vec2::new(east + 0.5, at.y())));
+    assert!(met(Vec2::new(at.x(), north - 0.5)) && !met(Vec2::new(at.x(), north - 1.5)));
+    assert!(met(Vec2::new(at.x(), south - 0.5)) && !met(Vec2::new(at.x(), south + 0.5)));
+}
+
+/// What moves in a house's windows is drawn over that house, also where another house stands before it on the list.
+#[test]
+fn what_moves_in_a_house_is_drawn_on_that_house() {
+    let map = a_street();
+    let mut windows = DealtWindows {
+        moves: vec![(Cell::new(1, 1), rows::room_moves::Kind::Pot)],
+        is_seen_moving: true,
+        ..DealtWindows::default()
+    };
+    let mut houses = Houses::put_up(&map, &map, Rc::new(no_sizes()), &mut windows).expect("a city");
+    let lot = map.grid().rect_of(map.building_lots()[1]);
+    let pictures = AllPictures::default();
+    let mut list = DrawList::default();
+    list.begin(PictureNow {
+        view: lot,
+        daylight: 1.0,
+        is_powered: true,
+        ..PictureNow::default()
+    });
+    houses.draw(&windows, &FakeShades::default(), &pictures, &mut list);
+    let moving: Vec<&Drawn> = list
+        .drawn()
+        .iter()
+        .filter(|drawn| {
+            matches!(drawn.what, Shape::Part { picture, .. } if pictures.name_of(picture) == "a_mover")
+        })
+        .collect();
+    assert_eq!(moving.len(), 1);
+    assert_eq!(moving[0].feet, lot.end().y());
+}
+
+/// A front is told from the sidewalk before it: it faces down the screen, has the house's floors, is gone into at its
+/// ways in alone, and is pasted on only where a sidewalk lies before it.
+#[test]
+fn a_front_tells_where_it_is_and_where_one_goes_in() {
+    let mut city = ACity::new(7);
+    let deep = city.block(BLOCK).size.y;
+    let lot = city.lot(BLOCK, (0, 0), (10, deep));
+    city.lay(
+        CellRect::new(lot.position.x, lot.end().y, 4, 1),
+        base::TileType::Road,
+    );
+    let map = city.map();
+    let houses = houses_on(&map);
+    let ground = map.grid().rect_of(lot);
+    let before = Vec2::new(ground.center().x(), ground.end().y() + 8.0);
+    let front = houses.front_behind(before, 48.0).expect("a front");
+    assert_eq!(
+        (front.side, front.floors),
+        (Cell::DOWN, houses.standing[0].house.floors() as u32)
+    );
+    let ways: Vec<i32> = houses.standing[0]
+        .house
+        .ways_in()
+        .iter()
+        .map(|x| map.grid().tile_at(Vec2::new(*x, before.y())).x)
+        .collect();
+    for x in lot.position.x..lot.end().x {
+        let tile = Cell::new(x, lot.end().y);
+        assert_eq!(houses.front_at(tile).is_some(), ways.contains(&x), "{x}");
+    }
+    let places = houses.walls_to_paste_on().remove(0).places;
+    assert!(!places.is_empty());
+    for place in places {
+        assert_eq!(place.tile.y, lot.end().y);
+        assert!(
+            place.tile.x >= lot.position.x + 4,
+            "a road lies there: {:?}",
+            place.tile
+        );
+    }
+}
+
+#[test]
+fn a_fire_finds_no_front_on_the_power_station() {
+    let mut city = ACity::new(7);
+    let blocks = CellRect::new(1, 1, 2, 1);
+    let mass = city.lattice.blocks_rect(blocks);
+    city.lay(mass, base::TileType::Building);
+    city.is_a(BLOCK, BlockPurpose::BigBuilding);
+    let door = CellRect::new(mass.end().x - 8, mass.end().y, 2, 1);
+    city.facts.building_lots.push(mass);
+    city.facts.power_station = Some(PowerStation {
+        blocks,
+        door_street: base::StreetId {
+            junction: Cell::ZERO,
+            runs_up: false,
+        },
+        door,
+    });
+    let map = city.map();
+    let houses = houses_on(&map);
+    let ground = map.grid().rect_of(mass);
+    let before = Vec2::new(ground.center().x(), ground.end().y() + 8.0);
+    assert!(houses.front_behind(before, 48.0).is_none());
 }

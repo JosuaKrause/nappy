@@ -6,7 +6,7 @@
 use super::HousesShade;
 use base::hash::hash_text;
 use base::{Cell, CellRect, CitySizes, Json, OrderedMap, StreetLattice, TileGrid, Vec2};
-use facts::CityMap;
+use facts::{AuthoredScene, CityDraft, CityMap, Stretch};
 use paint::{Roof, RoofOutlines, RoofThing, Shade, Shades};
 use std::path::{Path, PathBuf};
 
@@ -36,6 +36,46 @@ fn answers(name: &str) -> Vec<String> {
         .lines()
         .map(str::to_owned)
         .collect()
+}
+
+/// The map of an authored scene as far as the shade asks for it: the city the old game built for the recipe, in the
+/// window or on the stretch the scene shows. Outside a stretch there is no ground for a shade to fall on.
+fn scene_city(name: &str) -> CityMap {
+    let folder = std::env::var_os("OLD_GAME_ANSWERS").expect("a large set");
+    let file = Json::parse(&read(&Path::new(&folder).join(format!("{name}.json"))));
+    let file = file.expect("the old game's own file");
+    let of = |field: &str| file.get(field).unwrap_or_else(|| panic!("{name}: {field}"));
+    let numbers = |of: &Json| -> Vec<i32> {
+        let of = of.as_list().unwrap_or_default();
+        of.iter()
+            .map(|number| number.as_i64().expect("a whole number") as i32)
+            .collect()
+    };
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let value = of("city").get("value").expect("a file holds a value");
+    let mut city = CityDraft::of_a_file(value, &lattice, &lattice.ground_rule())
+        .unwrap_or_else(|why| panic!("{name}: {} {}", why.at, why.why));
+    let mut scene = AuthoredScene::default();
+    if let [x, y, across, down] = numbers(of("window"))[..] {
+        scene.window = CellRect::new(x, y, across, down);
+        scene.has_exterior = true;
+    }
+    if let Some(runs) = of("stretch").as_list() {
+        let mut stretch = Stretch::default();
+        for run in runs {
+            let run = numbers(run);
+            for x in run[1]..=run[2] {
+                let tile = Cell::new(x, run[0]);
+                stretch.tiles.insert(tile, city.laid().laid_tile(tile));
+            }
+        }
+        scene.stretch = Some(stretch);
+        scene.dawn_tiles = city.tiles_snapshot();
+    }
+    if scene.has_exterior || scene.stretch.is_some() {
+        city.lay_a_scene(scene);
+    }
+    city.finish()
 }
 
 fn grid_of(seed: i64, is_uneven: bool) -> TileGrid {
@@ -133,11 +173,11 @@ impl RoofOutlines for Thrown {
     }
 }
 
-/// The roofs of a city, each under the lot its house's line names; a front yard has none.
-fn roofs_of(seed: i64) -> Vec<Roof> {
+/// The roofs of the houses a file tells of, each under the lot its house's line names; a front yard has none.
+fn roofs_of(houses: &str) -> Vec<Roof> {
     let mut roofs = Vec::new();
     let mut lot = CellRect::default();
-    for line in answers(&format!("houses-{seed}.txt")) {
+    for line in answers(houses) {
         let words: Vec<&str> = line.split(' ').collect();
         match words[0] {
             "house" => lot = cells(words[2]),
@@ -198,46 +238,85 @@ fn differs(lines: &[String], at: usize, mine: &[String]) -> Option<String> {
     Some(format!("{what}\n    old {theirs:?}\n    new {ours:?}"))
 }
 
+/// Asks the shade of a city or a scene what its file of shades asked the old one, and gives how many outlines were
+/// compared.
+fn compare(name: &str, houses: &str, grid: &TileGrid, falls_on: impl Fn(Cell) -> bool) -> usize {
+    let lines = answers(name);
+    let lots: Vec<CellRect> = lines[0]
+        .split_once(' ')
+        .map(|(_, lots)| listed(lots).map(cells).collect())
+        .expect("the lots stand first");
+    let shade = HousesShade::of(&lots, &roofs_of(houses), &Thrown::read(), grid, falls_on);
+    let mut wrong = Vec::new();
+    let mut asked = 0;
+    for (at, line) in lines.iter().enumerate().skip(1) {
+        let words: Vec<&str> = line.split(' ').collect();
+        let mine: Vec<String> = match words[0] {
+            "on_roof" => {
+                let dark = shade.on_roof(cells(words[1]));
+                dark.0.iter().map(|one| written(one)).collect()
+            }
+            // The tiles a house shades lie apart from each other, so that no order of them shows.
+            "tiles" => {
+                let mut tiles = split_patch(&shade, words[1]).0;
+                tiles.sort();
+                tiles
+            }
+            "fallen" => split_patch(&shade, words[1]).1,
+            _ => continue,
+        };
+        asked += mine.len();
+        wrong.extend(differs(&lines, at, &mine));
+    }
+    let told: Vec<&String> = wrong.iter().take(8).collect();
+    assert!(
+        wrong.is_empty(),
+        "{name}: {} differ\n{told:#?}",
+        wrong.len()
+    );
+    asked
+}
+
 #[test]
 fn the_shade_of_three_cities_is_the_old_games() {
-    let thrown = Thrown::read();
     for (seed, is_uneven) in CITIES {
-        let lines = answers(&format!("shades-{seed}.txt"));
-        let lots: Vec<CellRect> = lines[0]
-            .split_once(' ')
-            .map(|(_, lots)| listed(lots).map(cells).collect())
-            .expect("the lots stand first");
-        let grid = grid_of(seed, is_uneven);
-        let shade = HousesShade::of(&lots, &roofs_of(seed), &thrown, &grid, |_| true);
-        let mut wrong = Vec::new();
-        let mut asked = 0;
-        for (at, line) in lines.iter().enumerate().skip(1) {
-            let words: Vec<&str> = line.split(' ').collect();
-            let mine: Vec<String> = match words[0] {
-                "on_roof" => {
-                    let dark = shade.on_roof(cells(words[1]));
-                    dark.0.iter().map(|one| written(one)).collect()
-                }
-                // The tiles a house shades lie apart from each other, so that no order of them shows.
-                "tiles" => {
-                    let mut tiles = split_patch(&shade, words[1]).0;
-                    tiles.sort();
-                    tiles
-                }
-                "fallen" => split_patch(&shade, words[1]).1,
-                _ => continue,
-            };
-            asked += mine.len();
-            wrong.extend(differs(&lines, at, &mine));
-        }
+        let asked = compare(
+            &format!("shades-{seed}.txt"),
+            &format!("houses-{seed}.txt"),
+            &grid_of(seed, is_uneven),
+            |_| true,
+        );
         assert!(asked > 1000, "{seed}: only {asked} outlines were compared");
-        let told: Vec<&String> = wrong.iter().take(8).collect();
-        assert!(
-            wrong.is_empty(),
-            "{seed}: {} differ\n{told:#?}",
-            wrong.len()
+    }
+}
+
+/// Only a large set has a scene's shade, since a square is written for the whole map.
+#[test]
+fn the_shade_of_the_authored_scenes_is_the_old_games() {
+    let Some(folder) = std::env::var_os("OLD_GAME_ANSWERS") else {
+        return;
+    };
+    let files = std::fs::read_dir(folder).expect("the folder of a large set");
+    let scenes: Vec<String> = files
+        .filter_map(|file| {
+            let name = file.expect("a file of the folder").file_name();
+            Some(name.to_str()?.strip_suffix("-shades.txt")?.to_owned())
+        })
+        .filter(|name| name.starts_with("scene-"))
+        .collect();
+    assert!(!scenes.is_empty(), "a large set has its scenes");
+    let mut asked = 0;
+    for name in scenes {
+        let map = scene_city(&name);
+        // A scene that shows a park alone has no shade to compare, so they are counted together.
+        asked += compare(
+            &format!("{name}-shades.txt"),
+            &format!("{name}.txt"),
+            map.grid(),
+            |tile| !map.is_void(tile),
         );
     }
+    assert!(asked > 1000, "only {asked} outlines were compared");
 }
 
 /// The square of ground of this name: the tiles its houses shade, and after them what falls there from the roofs.
@@ -250,7 +329,9 @@ fn split_patch(shade: &HousesShade, name: &str) -> (Vec<String>, Vec<String>) {
     let at = square - shade.patches.position;
     let patch = (at.y * shade.patches.size.x + at.x) as usize;
     let area = CellRect::at(square * super::PATCH, Cell::new(super::PATCH, super::PATCH));
-    let tiles = super::ground::tiles_in(&shade.lots, area);
+    let mut tiles = super::ground::tiles_in(&shade.lots, area);
+    tiles.full.retain(|tile| !shade.is_void(*tile));
+    tiles.triangles.retain(|tile| !shade.is_void(*tile));
     let of_the_houses = tiles.full.len() + tiles.triangles.len();
     let mut all: Vec<String> = shade
         .on_patch(patch)

@@ -31,7 +31,12 @@ pub(crate) struct ACity {
 impl ACity {
     /// Sidewalk everywhere between the blocks, no lot yet, her door's notch in the south of her block.
     pub(crate) fn new(seed: i64) -> Self {
-        let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+        Self::sized(seed, &OrderedMap::new())
+    }
+
+    /// The same on streets and blocks of the sizes a run was started on.
+    pub(crate) fn sized(seed: i64, asked: &OrderedMap<String, String>) -> Self {
+        let lattice = StreetLattice::new(&CitySizes::read(asked), None);
         let mut facts = CityFacts::nothing_laid(lattice.map_tiles());
         facts.seed = seed;
         facts.tiles.fill(TileType::Sidewalk as u8);
@@ -94,6 +99,19 @@ impl ACity {
         });
     }
 
+    /// Makes a scene of it that shows this window of the city and nothing round it.
+    pub(crate) fn show_a_window(&mut self, window: CellRect) {
+        self.facts.scene = Some(AuthoredScene {
+            window,
+            has_exterior: true,
+            dawn_tiles: Vec::new(),
+            closures: Vec::new(),
+            trees: Vec::new(),
+            tree_moves: OrderedMap::new(),
+            stretch: None,
+        });
+    }
+
     pub(crate) fn map(self) -> CityMap {
         let rule = GroundRule::new(1.0, 1.0);
         CityDraft::of_facts(self.facts, &self.lattice, rule).finish()
@@ -108,6 +126,7 @@ pub(crate) fn no_sizes() -> PictureSizes {
 pub(crate) fn houses_on(map: &CityMap) -> Houses {
     let mut windows = DealtWindows::default();
     Houses::put_up(map, map, Rc::new(no_sizes()), &mut windows)
+        .expect("houses the old game would stand")
 }
 
 /// Every picture there is asked for, 32 px square, and how often one was looked for.
@@ -156,6 +175,10 @@ pub(crate) struct DealtWindows {
     /// The windows that show a look of their own, and the one whose room lights with another.
     pub(crate) tall: Vec<Cell>,
     pub(crate) lit_with: Vec<(Cell, Cell)>,
+    /// What every window shows, dark and lit, where a test wants another than the doorway.
+    pub(crate) shows: Option<WindowLook>,
+    /// The second of the city's time at which it was last asked what is seen.
+    pub(crate) asked_at: Counter<f64>,
     /// Whether what moves behind a window is seen.
     pub(crate) is_seen_moving: bool,
     /// The piece that is lent then.
@@ -188,6 +211,9 @@ impl Windows for DealtWindows {
         here.map(|(cell, kind)| (cell.y, *kind)).collect()
     }
     fn look_at(&self, _house: u32, _window: Cell, is_lit: bool) -> Option<WindowLook> {
+        if self.shows.is_some() {
+            return self.shows;
+        }
         Some(if is_lit {
             WindowLook::LitLivingDoorway
         } else {
@@ -201,7 +227,8 @@ impl Windows for DealtWindows {
         let room = self.lit_with.iter().find(|(there, _)| *there == window);
         room.map_or(window, |(_, other)| *other)
     }
-    fn mover_at(&self, _house: u32, _at: Cell, _is_lit: bool, _seconds: f64) -> Option<&Piece> {
+    fn mover_at(&self, _house: u32, _at: Cell, _is_lit: bool, seconds: f64) -> Option<&Piece> {
+        self.asked_at.set(seconds);
         let piece = || Piece::new("a_mover".to_owned(), Rect::default(), Vec2::new(3.0, 5.0));
         self.is_seen_moving.then(|| self.mover.get_or_init(piece))
     }
@@ -235,3 +262,13 @@ pub(crate) const DAY_LIGHT: Light = Light {
     has_power: true,
     share: 0.12,
 };
+
+/// The sizes of the game's pictures, as the bake wrote them.
+pub(crate) fn baked_sizes() -> PictureSizes {
+    let file = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../rows/data/picture_sizes.json"
+    );
+    let file = std::fs::read_to_string(file).expect("the bake's own file");
+    PictureSizes::read(&Json::parse(&file).expect("JSON")).expect("sizes")
+}

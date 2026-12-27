@@ -3,7 +3,7 @@
 
 use base::hash::hash_text;
 use base::{Cell, CellRect, CitySizes, Color, Json, OrderedMap, Rect, StreetLattice, Vec2};
-use facts::CityMap;
+use facts::{AuthoredScene, CityDraft, CityMap, Stretch};
 use rows::PictureSizes;
 use std::path::{Path, PathBuf};
 
@@ -51,6 +51,104 @@ pub(crate) fn city(seed: i64) -> CityMap {
     CityMap::of_a_file(value, &lattice, &lattice.ground_rule()).unwrap_or_else(|why| {
         panic!("{seed}: {} {}", why.at, why.why);
     })
+}
+
+// ------------------------------------------------------------------------------------------------- the authored scenes
+
+/// The one scene of the small set, whose city stands with the small set of the facts.
+const SCENE_OF_THE_SMALL_SET: &str = "task-12-swing";
+
+/// The repository's folder of recipes, whose files are the old game's and the new one's alike.
+fn recipes() -> PathBuf {
+    crates().join("../../scene-recipes")
+}
+
+pub(crate) fn recipe(name: &str) -> Json {
+    let file = read(&recipes().join(format!("{name}.json")));
+    Json::parse(&file).expect("a recipe's own file")
+}
+
+/// The scenes this set holds: in a large one every recipe whose houses are not a plain city's, since it shows a part of
+/// its city or furnishes a roof, as `game/recordings/houses/scenes.gd` picks them.
+pub(crate) fn scenes() -> Vec<String> {
+    if std::env::var_os("OLD_GAME_ANSWERS").is_none() {
+        return vec![SCENE_OF_THE_SMALL_SET.to_owned()];
+    }
+    let is_asked = |name: &String| {
+        let recipe = recipe(name);
+        let scope = recipe.get("extent").and_then(|it| it.get("scope"));
+        let setup = recipe.get("setup").expect("every recipe sets a day up");
+        scope.and_then(Json::as_str) != Some("full") || setup.get("roof_fixtures").is_some()
+    };
+    let files = std::fs::read_dir(recipes()).expect("the recipes");
+    let mut names: Vec<String> = files
+        .filter_map(|file| {
+            let name = file.expect("a file of the folder").file_name();
+            Some(name.to_str()?.strip_suffix(".json")?.to_owned())
+        })
+        .filter(is_asked)
+        .collect();
+    names.sort();
+    names
+}
+
+fn numbers(of: &Json) -> Vec<i32> {
+    let of = of.as_list().unwrap_or_default();
+    of.iter()
+        .map(|number| number.as_i64().expect("a whole number") as i32)
+        .collect()
+}
+
+fn cells_of(of: &Json) -> CellRect {
+    let of = numbers(of);
+    CellRect::new(of[0], of[1], of[2], of[3])
+}
+
+/// The map of a scene: the city the old game built for its recipe, with the window or the stretch it shows laid on it
+/// here, and each house as the recipe's own file lists it.
+pub(crate) fn scene_city(name: &str) -> CityMap {
+    let file = format!("scene-{name}.json");
+    let folder = std::env::var_os("OLD_GAME_ANSWERS").map_or_else(
+        || crates().join("facts/tests/old_game/answers"),
+        PathBuf::from,
+    );
+    let file = Json::parse(&read(&folder.join(file))).expect("the old game's own file");
+    let of = |field: &str| file.get(field).unwrap_or_else(|| panic!("{name}: {field}"));
+    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    let value = of("city").get("value").expect("a file holds a value");
+    let mut city = CityDraft::of_a_file(value, &lattice, &lattice.ground_rule())
+        .unwrap_or_else(|why| panic!("{name}: {} {}", why.at, why.why));
+    let mut scene = AuthoredScene::default();
+    if *of("window") != Json::Null {
+        scene.window = cells_of(of("window"));
+        scene.has_exterior = true;
+    }
+    if let Some(runs) = of("stretch").as_list() {
+        let mut stretch = Stretch::default();
+        for run in runs {
+            let run = numbers(run);
+            for x in run[1]..=run[2] {
+                let tile = Cell::new(x, run[0]);
+                stretch.tiles.insert(tile, city.laid().laid_tile(tile));
+            }
+        }
+        let listed = recipe(name);
+        let listed = listed.get("stretch").and_then(|it| it.get("buildings"));
+        let listed = listed.and_then(Json::as_list).expect("its houses");
+        stretch.buildings = listed
+            .iter()
+            .map(|entry| {
+                let lot = cells_of(entry.get("lot").expect("a house has a lot"));
+                (lot, entry.clone())
+            })
+            .collect();
+        scene.stretch = Some(stretch);
+        scene.dawn_tiles = city.tiles_snapshot();
+    }
+    if scene.has_exterior || scene.stretch.is_some() {
+        city.lay_a_scene(scene);
+    }
+    city.finish()
 }
 
 pub(crate) fn sizes() -> PictureSizes {

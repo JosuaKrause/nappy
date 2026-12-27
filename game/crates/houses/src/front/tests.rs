@@ -222,3 +222,78 @@ fn no_band_of_brick_runs_over_smooth_stone() {
     assert_eq!(met, [true; 3]);
     assert!(LOOKS.contains(&Look::Vase));
 }
+
+/// Every bay begun has its foot and every floor over the ground its band, none under the ground.
+#[test]
+fn a_bay_begun_at_the_end_is_banded_too() {
+    let laid = front(5.5 * BAY, 3).laid();
+    let at = |start: &str| {
+        let these = laid.iter().filter(|one| name(one).starts_with(start));
+        these.map(|one| one.at.y()).collect::<Vec<f64>>()
+    };
+    assert_eq!(at("plinth").len(), 6);
+    assert_eq!(at("course").len(), 12);
+    assert!(at("course").iter().all(|y| *y <= 0.0));
+}
+
+/// A front with two floors of stone has it on both, the line over the upper one, the corner's stones at both ends of each,
+/// and a surround round each window that has one.
+#[test]
+fn stone_is_laid_on_every_floor_it_takes() {
+    let mut met = 0;
+    for roll in 0..200 {
+        let open = vec![true; 6];
+        let stone = Stone::new(
+            Look::Framed,
+            roll,
+            FrontGrid::new(2, 2),
+            (6.0 * BAY, 3),
+            2,
+            open,
+        );
+        if stone.stone_floors() != 2 || !stone.has_corner_stones() {
+            continue;
+        }
+        met += 1;
+        let mut house = front(6.0 * BAY, 3);
+        house.stone = Some(&stone);
+        house.windows = (1..5)
+            .map(|bay| {
+                (
+                    window_at(bay, 0),
+                    city_kit::window(WindowLook::Boarded, true, Cage::Box),
+                )
+            })
+            .collect();
+        let laid = house.laid();
+        let floors_of = |start: &str| {
+            let these = laid.iter().filter(|one| name(one).contains(start));
+            let mut floors: Vec<i64> = these.map(|one| (-one.at.y() / FLOOR) as i64).collect();
+            floors.sort_unstable();
+            floors.dedup();
+            floors
+        };
+        let smooth = city_kit::smooth_stone(false);
+        let smooth = smooth.picture().rsplit('/').next().unwrap_or_default();
+        assert_eq!(floors_of(smooth), [0, 1]);
+        let line = city_kit::stone_strip(stone.line_over_the_stone(), false);
+        assert_eq!(
+            floors_of(line.picture().rsplit('/').next().unwrap_or_default()),
+            [1]
+        );
+        let corner = city_kit::corner_stones(false, false);
+        let corner = corner.picture().rsplit('/').next().unwrap_or_default();
+        assert_eq!(floors_of(corner), [0, 1]);
+        let mut round = 0;
+        for bay in 1..5 {
+            if let Some(part) = stone.surround_at(window_at(bay, 0), false) {
+                let at = Vec2::new(bay as f64 * BAY, 0.0);
+                let is_it = |one: &&Laid| one.at == at && one.part.picture() == part.picture();
+                assert_eq!(laid.iter().filter(is_it).count(), 1, "{bay}");
+                round += 1;
+            }
+        }
+        assert!(round > 0);
+    }
+    assert!(met > 0);
+}

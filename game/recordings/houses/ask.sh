@@ -5,8 +5,9 @@
 #   game/recordings/houses/ask.sh FOLDER      # the large one, into FOLDER, which has to be empty or not there
 #
 # The two sets ask the same. The small one has of each house a count and a hash of its pieces, the large one the pieces
-# themselves, one a line, which say what differs. Everything is asked twice, and written down only when both answers are
-# the same. The checksums of the large set go to large.sha256 beside this script. The tests are held to it, in game/, with
+# themselves, one a line, which say what differs. The authored scenes are asked too: one in the small set, and in the large
+# one every scene that shows a part of its city or furnishes a roof. Everything is asked twice, and written down only when
+# both answers are the same. The checksums of the large set go to large.sha256 beside this script. The tests are held to it, in game/, with
 #
 #   OLD_GAME_ANSWERS=FOLDER cargo test --release -p houses -p shadows old_game
 #
@@ -18,7 +19,7 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
 
-usage() { sed -n '2,16s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,17s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;

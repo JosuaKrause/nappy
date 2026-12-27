@@ -278,11 +278,17 @@ func _the_day(name: String, buildings: Array[Building], city: City, map: CityMap
 		_summed("places", places)
 	var door := city.home_door()
 	var doors: PackedStringArray = []
-	doors.append("%s,%s" % [door._shown(), Noted.at(door.position + door.offset)])
-	door.swing_open()
-	doors.append("%s,%s" % [door._shown(), Noted.at(door.position + door.offset)])
-	doors.append(Noted.rect(door.doorway()))
-	door.swing_shut()
+	# A scene that does not show the steps below her door shows no door.
+	var home := map.world_to_tile(map.home_world_position())
+	var is_shown := not map.has_recipe_exterior() or map.recipe_window().has_point(home)
+	if map.has_stretch():
+		is_shown = map.in_stretch(home)
+	if door != null and is_shown:
+		doors.append("%s,%s" % [door._shown(), Noted.at(door.position + door.offset)])
+		door.swing_open()
+		doors.append("%s,%s" % [door._shown(), Noted.at(door.position + door.offset)])
+		doors.append(Noted.rect(door.doorway()))
+		door.swing_shut()
 	_lines.append("door %s" % _listed(doors))
 	var ground: PackedStringArray = []
 	for rect in city.fronts().sheet_ground():
