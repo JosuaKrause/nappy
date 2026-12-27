@@ -10,10 +10,7 @@ use crate::writer::StepBook;
 use base::{Json, RunTrace, Vec2};
 use facts::RunState;
 use ports::fingerprint::{NO_CELL, Value};
-use ports::{
-    Alert, AlertSource, CrowdBody, CrowdId, EventPhase, ExcitementSources, HerOrder, HerPlaced,
-    LiveEvents, SourceId,
-};
+use ports::{Alert, AlertSource, CrowdBody, CrowdId, EventPhase, HerOrder, HerPlaced, LiveEvents};
 use rows::RunConfig;
 use std::rc::Rc;
 use the_game::{City, Made, Placed, Play, Plays, Sent, StandsStill, run_config, run_of};
@@ -416,14 +413,12 @@ impl NewGame {
         let play = self.play();
         let events = play.events().expect("a whole day has its events");
         let (living, her) = (events.living(), play.day().her().now().place);
-        let gives = living.sources_at(&play.city().now(), her);
+        let city = play.city().now();
         book.begin("events");
         for id in living.ids() {
             let Some(seen) = LiveEvents::seen(living, *id) else {
                 continue;
             };
-            let source = SourceId::Event(*id);
-            let given = gives.iter().find(|(of, _)| *of == source);
             let row = book.word(seen.row.id());
             let birds = seen.flock.iter();
             let flock = birds.fold(Vec2::ZERO, |sum, bird| sum + (seen.place + bird.place));
@@ -437,7 +432,7 @@ impl NewGame {
                 F64(seen.age),
                 F64(seen.travelled),
                 F64(seen.intensity),
-                F64(given.map_or(0.0, |(_, gives)| *gives)),
+                F64(living.gives_alone(*id, &city, her)),
                 F32(flock.x),
                 F32(flock.y),
             ]);
