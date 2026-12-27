@@ -129,11 +129,13 @@ impl EventsAtHand for Hands {
     ) {
         if let EventWord::LetOut(man) = &word {
             let man = *man;
-            if let Some(e) = self.live.get_mut(id) {
-                e.hear(&word, her, on)
-            }
+            let Some(vehicle) = self.live.get_mut(id) else {
+                return;
+            };
+            vehicle.hear(&word, her, on);
+            let at = vehicle.now().place;
             if let Some(e) = self.live.get_mut(man) {
-                e.hear(&EventWord::GotOutOf(id), her, on)
+                e.hear(&EventWord::GotOutOf { vehicle: id, at }, her, on)
             }
             return;
         }
@@ -179,8 +181,12 @@ impl EventsAtHand for Hands {
         on.plans.today_mut(new).keep_in_the_world();
         id
     }
+    fn of_plan(&self, plan: PlanId) -> Option<EventId> {
+        let its = self.of_plan.iter().find(|(p, _)| *p == plan);
+        its.map(|(_, id)| *id)
+    }
     fn may_set_off(&self, plan: PlanId) -> bool {
-        !self.of_plan.iter().any(|(p, _)| *p == plan)
+        EventsAtHand::of_plan(self, plan).is_none()
     }
     fn set_off(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) -> Option<EventId> {
         self.stream(on, plan, true)
@@ -203,6 +209,24 @@ impl OwnsWarnings for Summons {
     fn search_again(&mut self, _: Owed, _: &mut AroundHer<'_>) {}
     fn was_withdrawn(&mut self, _: &Warned, id: WarningId, _: &mut AroundHer<'_>) {
         self.called.retain(|(_, w)| *w != Some(id))
+    }
+}
+/// **A way round for each event, by its number**: made when the event is first lent one, and dropped with the event.
+/// Never one for them all, since when a sweep is begun and taken up hangs on how far its own chaser is.
+pub struct Chases {
+    fresh: fn() -> Box<dyn ChaseWays>,
+    of: OrderedMap<EventId, Box<dyn ChaseWays>>,
+}
+impl Chases {
+    fn lend(&mut self, id: EventId) -> &mut dyn ChaseWays {
+        &mut **self.of.get_or_insert_with(id, self.fresh)
+    }
+    fn drop_the_gone(&mut self, live: &[EventId]) {
+        let ids = self.of.keys().copied();
+        let gone: Vec<EventId> = ids.filter(|id| !live.contains(id)).collect();
+        for id in &gone {
+            self.of.erase(id);
+        }
     }
 }
 /// All the root lends for the events' step.
@@ -235,7 +259,7 @@ pub struct Lent<'a> {
     reach: &'a mut dyn DayReach,
     warnings: &'a mut WarningBoard,
     trace: &'a mut RunTrace,
-    chase: &'a mut dyn ChaseWays,
+    chases: &'a mut Chases,
     turns: &'a dyn Turns,
     past: &'a dyn PastHer,
     lamps: &'a LampsNow,
@@ -318,7 +342,7 @@ impl Manager {
                     to_others: &mut words,
                     view: l.view,
                     ways: l.ways,
-                    chase: &mut *l.chase,
+                    chase: l.chases.lend(id),
                     may_go_on: &*l.sender,
                     legs: l.legs,
                     turns: l.turns,
@@ -338,6 +362,8 @@ impl Manager {
                 self.hands.tell(&mut l.on, Some(&l.her), to, word)
             }
         }
+        // what has gone takes its way with it
+        l.chases.drop_the_gone(LiveEvents::ids(&self.hands.live));
         l.sender
             .let_the_officers_out(&mut around_her!(l, &mut self.hands));
         // the doors

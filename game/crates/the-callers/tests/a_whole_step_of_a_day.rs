@@ -115,6 +115,23 @@ pub trait Boxes: EventsAtHand + ExcitementSources + SolidThings {
     fn keep_her(&mut self, her: &HerNow);
 }
 
+/// `ParkCordon._walk_out()` and `ParkLeaver.walk()`: whoever got up is a step further, in the value they are drawn from,
+/// turned with the old hold.
+fn walk_out(seen: &mut ParkPersonSeen, to: Vec2) {
+    seen.place_before = seen.place;
+    seen.place = to;
+    let covered = seen.place_before.distance_to(to);
+    if covered > 0.01 {
+        let went = (to - seen.place_before).normalized();
+        let shown = eight_direction::nearest(seen.facing);
+        seen.facing = eight_direction::way(eight_direction::update(shown, went, 0.0));
+        seen.clock += covered;
+        seen.doing = "walks";
+    } else {
+        seen.doing = "stands";
+    }
+}
+
 /// `resistance`.
 pub struct Resistance {
     contact: Option<(u32, Vec2, Option<EventId>)>,
@@ -240,7 +257,7 @@ pub struct Root<H, S> {
     view: SeenGround,
     crowd_view: CrowdView,
     ways: Box<dyn WayFinder>,
-    chase: Box<dyn ChaseWays>,
+    chases: Chases,
     starts: Box<dyn WhereToStart>,
     past_her: Box<dyn PastHer>,
     turns: Box<dyn Turns>,
@@ -308,6 +325,25 @@ pub trait FrontsPart: Fronts {
     fn carry_out(&mut self, orders: &[FrontOrder], run: &RunState);
 }
 
+/// **A way round for each event, by its number**: made when the event is first lent one, and dropped with the event.
+/// Never one for them all, since when a sweep is begun and taken up hangs on how far its own chaser is.
+pub struct Chases {
+    fresh: fn() -> Box<dyn ChaseWays>,
+    of: OrderedMap<EventId, Box<dyn ChaseWays>>,
+}
+impl Chases {
+    fn lend(&mut self, id: EventId) -> &mut dyn ChaseWays {
+        &mut **self.of.get_or_insert_with(id, self.fresh)
+    }
+    fn drop_the_gone(&mut self, live: &[EventId]) {
+        let ids = self.of.keys().copied();
+        let gone: Vec<EventId> = ids.filter(|id| !live.contains(id)).collect();
+        for id in &gone {
+            self.of.erase(id);
+        }
+    }
+}
+
 macro_rules! ground {
     ($r:ident) => {
         Ground {
@@ -363,7 +399,7 @@ macro_rules! around_her {
     };
 }
 macro_rules! an_event {
-    ($r:ident, $g:ident, $others:ident, $words:ident) => {
+    ($r:ident, $g:ident, $id:ident, $others:ident, $words:ident) => {
         AroundAnEvent {
             her: Some(&$r.her_now),
             on_the_street: &$r.on_the_street,
@@ -375,7 +411,7 @@ macro_rules! an_event {
             to_others: &mut $words,
             view: &$r.view,
             ways: &*$r.ways,
-            chase: &mut *$r.chase,
+            chase: $r.chases.lend($id),
             may_go_on: &$r.manager.sender,
             legs: &*$r.legs,
             turns: &*$r.turns,
@@ -549,8 +585,11 @@ impl<H: Boxes, S: SendsToHer> Root<H, S> {
             let r = &mut *self;
             let mut ground = ground!(r);
             match part {
+                // what has gone takes its way with it
+                EventsPart::Repeats => r
+                    .chases
+                    .drop_the_gone(LiveEvents::ids(r.manager.hands.live())),
                 EventsPart::Broadcast
-                | EventsPart::Repeats
                 | EventsPart::Stream
                 | EventsPart::Summon
                 | EventsPart::PelicansInView
@@ -620,7 +659,7 @@ impl<H: Boxes, S: SendsToHer> Root<H, S> {
                     for id in LiveEvents::ids(r.manager.hands.live()).to_vec() {
                         let mut words = Vec::new();
                         r.manager.hands.live().lend(id, |event, others| {
-                            event.step(&mut an_event!(r, ground, others, words), delta)
+                            event.step(&mut an_event!(r, ground, id, others, words), delta)
                         });
                         for (to, word) in words {
                             r.manager
@@ -641,7 +680,7 @@ impl<H: Boxes, S: SendsToHer> Root<H, S> {
                             .hands
                             .live()
                             .lend(id, |event, others| {
-                                event.meet_her(&mut an_event!(r, ground, others, words))
+                                event.meet_her(&mut an_event!(r, ground, id, others, words))
                             })
                             .unwrap_or_default();
                     }
@@ -743,4 +782,62 @@ fn let_the_officers_out(around: &mut AroundHer<'_>) {
         }
         around.trace.note("ahead", format!("{} stops", row.id()));
     }
+}
+
+// ---- what the core of a live event needed beside the reviews' calls ------------------------------------------------
+
+/// `EventInstance._sees_along()`, the doors of `VehicleDoor`, a hut's open door and the ground those behind a thing
+/// have covered.
+fn what_the_core_of_an_event_asks(
+    row: &EventDef,
+    seen: &EventSeen,
+) -> (Mover, f64, bool, u32, f64, bool, f64) {
+    let along = sees_along(row);
+    let heading = Vec2::new(1.0, 0.0);
+    let (stands, proud, faces, pictures, slides) = VehicleDoor::of(row.look().picture(), heading)
+        .map_or((Vec2::ZERO, 0.0, false, 0, 0.0), |door| {
+            (
+                door.stands_at(9.0, 0, 2),
+                door.stands_proud(),
+                door.is_in_view(heading, Vec2::new(0.0, 1.0)),
+                door.pictures(),
+                door.through_after(),
+            )
+        });
+    (
+        along,
+        stands.x() + proud,
+        faces,
+        pictures,
+        slides,
+        seen.is_its_door_open,
+        seen.trail_covered,
+    )
+}
+
+/// `EventInstance.walk_back_to()`: the man a vehicle let out is told of it with the place it stands at.
+fn whose_man_he_is(man: EventId, van: EventId, around: &mut AroundHer<'_>) {
+    let Some(at) = around.events.now(van).map(|van| van.place) else {
+        return;
+    };
+    let word = EventWord::GotOutOf { vehicle: van, at };
+    around
+        .events
+        .tell(&mut around.on, Some(around.her), man, word);
+}
+
+/// `EventPlan.live()` as the resistance asks it: the stall of a plan is taken away where it is in the world.
+fn takes_the_plans_event_away(plan: PlanId, around: &mut AroundHer<'_>) -> bool {
+    let live = around.events.of_plan(plan);
+    if let Some(id) = live {
+        around
+            .events
+            .tell(&mut around.on, Some(around.her), id, EventWord::TakeAway);
+    }
+    live.is_some()
+}
+
+/// `RoadblockLook._roadblock_band_at()`: the row of barriers is drawn where it stands, not where its guard runs.
+fn where_the_barriers_are_drawn(seen: &EventSeen) -> Vec2 {
+    seen.body_place - seen.place
 }

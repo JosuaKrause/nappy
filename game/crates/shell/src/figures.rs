@@ -1,7 +1,10 @@
 //! What the page measures of itself.
 
+mod spread;
+
 use crate::{SheetsNow, Turn};
 use base::{Json, OrderedMap};
+use spread::Spread;
 
 /// Below this a picture is told from its neighbor: what counts as a stutter.
 const LONG_MS: f64 = 50.0;
@@ -22,6 +25,8 @@ pub struct Figures {
     surfaces_lost: u32,
     sheets: SheetsNow,
     last: Option<f64>,
+    /// What is taken again and again, by its name in the file.
+    spreads: OrderedMap<&'static str, Spread>,
 }
 
 impl Figures {
@@ -33,6 +38,17 @@ impl Figures {
         }
     }
 
+    /// `what` was so much this time: how long a step took, how many cars are out. The file has the middle one and the one that
+    /// only one in a hundred passed.
+    pub fn note(&mut self, what: &'static str, value: f64) {
+        if self.spreads.get(&what).is_none() {
+            self.spreads.insert(what, Spread::default());
+        }
+        if let Some(spread) = self.spreads.get_mut(&what) {
+            spread.take(value);
+        }
+    }
+
     /// One picture was made: asked for at `now`, and the game was at work for `work_ms`.
     pub(crate) fn picture(&mut self, now: f64, turn: &Turn, work_ms: f64, sheets: SheetsNow) {
         if let Some(last) = self.last.replace(now) {
@@ -41,7 +57,9 @@ impl Figures {
             self.between_ms += between;
             self.longest_ms = self.longest_ms.max(between);
             self.long_pictures += u32::from(between > LONG_MS);
+            self.note("between_pictures_ms", between);
         }
+        self.note("work_ms", work_ms);
         self.steps += turn.steps;
         self.work_ms += work_ms;
         self.longest_work_ms = self.longest_work_ms.max(work_ms);
@@ -93,6 +111,13 @@ impl Figures {
             ("sheets_most_megabytes", megabytes(self.sheets.most_bytes)),
         ] {
             record.insert(name.to_owned(), number(value));
+        }
+        for (what, spread) in self.spreads.iter() {
+            record.insert(format!("{what}_middle"), number(spread.at(0.5)));
+            record.insert(
+                format!("{what}_worst_of_a_hundred"),
+                number(spread.at(0.99)),
+            );
         }
         Json::Record(record).write("  ", false)
     }
