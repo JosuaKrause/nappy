@@ -135,6 +135,9 @@ pub trait MakesBags {
     /// So many marbles of each row, `None` for the marble that says nothing stands here, drawn with this seed. The order
     /// of `fill` is the order a draw walks over them, and so decides what comes up.
     fn bag(&self, fill: &[(Option<&'static str>, u32)], seed: i64) -> Box<dyn ViewBag>;
+    /// A maker of the same bags that can be kept for the day: a unit drawn while she walks takes a fresh bag, and takes
+    /// another where the draw worked out ahead no longer holds.
+    fn kept(&self) -> Rc<dyn MakesBags>;
 }
 
 /// Hands out copies of the fakes it is given, whatever it is asked for.
@@ -201,6 +204,9 @@ impl MakesTheDraw for FakeMakers {
 }
 
 impl MakesBags for FakeMakers {
+    fn kept(&self) -> Rc<dyn MakesBags> {
+        Rc::new(self.clone())
+    }
     /// One marble of each kind, in the order of `fill`.
     fn bag(&self, fill: &[(Option<&'static str>, u32)], _seed: i64) -> Box<dyn ViewBag> {
         Box::new(FakeBag {

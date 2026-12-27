@@ -116,6 +116,17 @@ pub trait RoomOnTheStreet {
         tile: Cell,
         among: &[&EventPlan],
     ) -> Option<RoomLeft>;
+    /// The role `candidate`, asked about in `role`, takes on the ground it was built on: a wall where it walks a beat that
+    /// leaves her no way off its sidewalk, else `role`. [`RoomOnTheStreet::room`] judges it so, and whoever takes the
+    /// place gives the plan this one.
+    fn role_it_takes(
+        &self,
+        _city: CityNow<'_>,
+        _candidate: &EventPlan,
+        role: BlockerRole,
+    ) -> BlockerRole {
+        role
+    }
     /// Whether the lines she can walk past `candidate` stay open.
     fn keeps_her_lines(
         &mut self,
@@ -152,6 +163,16 @@ pub trait StreetRule {
     /// The tiles in the order the rule would have them, best first, for a rule that has a wish.
     fn best_first(&self, tiles: &[Cell]) -> Vec<Cell> {
         tiles.to_vec()
+    }
+    /// Those of `tiles`, in their order, where the rule lets `row` stand, in lists of which each holds the one before it:
+    /// the best places, and then more and more of the lesser ones. The old `ParkGroundRule.best_first()`.
+    fn lists_best_first(
+        &self,
+        _city: CityNow<'_>,
+        _row: &EventDef,
+        tiles: &[Cell],
+    ) -> Vec<Vec<Cell>> {
+        vec![self.best_first(tiles)]
     }
 }
 
