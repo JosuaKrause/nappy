@@ -15,7 +15,8 @@ own part's pull request (section 3), a builder's first commit is the part's skel
 as `tools/rollup.py` does (section 6), and gate 1's old wait is read on the old page's second figure (section 9). Two
 are proposals, not asked for: the page reads the pictures' sizes from the sheets' table (section 11), and a check
 fails a sentence for the screen outside `rows`' `texts.rs` (section 12). And two things the signed text had wrong are
-put right: the order of a step (section 7), and that the baked sheets are in the repository (section 11).
+put right: the order of a step (section 7), and that the baked sheets are in the repository (section 11). The new
+game's address is `/rc/next/`, and a save of the old game is tried at step 4 and not at step 1.
 
 ## For the player
 
@@ -43,7 +44,7 @@ would give you nothing to look at until the end.
 | 5 | The escape and every ending. | The whole game. You play it to its end. |
 | 6 | The normal address shows the new game. | We mean to carry your run over. |
 
-**Step 1 is done:** you have judged it and it goes on (inbox #2978 in lilac-penguin).
+**Step 1 is done:** you wrote "looks good" (inbox #2978 in lilac-penguin), which we read as: it goes on.
 
 **What to expect.** The start takes 54 seconds today in our test with a slow connection and a slow phone. We hope
 for about 10, at first without people and events; those will add some seconds, and we measure the start again at
@@ -63,7 +64,7 @@ thrown away. We do not stop on our own: if a step misses what you asked of it tw
 the figures, and you decide.
 
 **The old game** stays where it is and stands still; after step 6 it stays at `/old/` until you let it go. **Your
-save:** we mean to carry your run over; we try it at step 1 and tell you if it does not work. Until step 6 the new
+save:** we mean to carry your run over; we try it at step 4, where saving is built, and tell you if it does not work. Until step 6 the new
 game keeps a save of its own. **Your pictures** all stay. A new tool prepares the drawn ones in Godot's place, and
 we compare its pictures with today's first.
 
@@ -625,7 +626,7 @@ its own; the route rig's walk stays, by the player's choice (inbox #2491 in moss
 - **Nothing new in play before the switch,** in either game: the whole-day comparisons hold every part.
 - **The switch:** the whole game, when the player says so. `/rc/` becomes the new game, then `/` with a release; the
   new game reads the old save once (Emscripten keeps it in a browser database named after the folder, in a store
-  `FILE_DATA`, under the file's path; not yet tried in a browser, step 1 tries it). One pull request then deletes `src/`,
+  `FILE_DATA`, under the file's path; not yet tried with a save of a real run, step 4 tries it). One pull request then deletes `src/`,
   `tests/`, `scenes/` and the Godot tools.
 
 ### 15. Size and risk

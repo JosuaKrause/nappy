@@ -1,6 +1,6 @@
 # A tree is walked past and looks right
 
-**What the player gets:** no tree stops her, in a park or anywhere else, and she does not look wrong where she passes its trunk.
+**What the player gets:** no standing tree stops her, in a park or anywhere else, and she does not look wrong where she passes its trunk. The trees stand where they stand today.
 
 **The pictures come first.** How the picture shows her passing a trunk is tried as pictures, or clips, for the player to choose from. Proposed, not asked for: she is in front of the trunk or behind it by where her feet are, or the trunk thins while she is in it.
 

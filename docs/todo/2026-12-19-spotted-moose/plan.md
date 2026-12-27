@@ -29,7 +29,7 @@ Not measured: the walk on streets running across and past a body two tiles long,
 ### 1.1 The rules every fixture keeps
 
 1. **One strip at the curb.** A street fixture stands with its near face 6 px behind the road's edge. The bin's foot has its middle 14 px behind it, so that its trash lies on the sidewalk. Every place across a street is asked of `StreetSection` in px; every place along is px from the side's end. Nothing is written as a count of tiles of 32.
-2. **A body where it looks like one.** What is wider than a post and stands at her height has a body: she must never be drawn in front of or behind a thing while her feet are inside it. A post, a lamp and a light have none, as today's traffic light has none. A tree has none, in a park or on a street (inbox #2979 in lilac-penguin; the parks' trees stop her at the trunk until the entry gray-finch is built). A body is the foot as drawn, rounded so that she slides off it, and nothing more.
+2. **A body where it looks like one.** What is wider than a post and stands at her height has a body: she must never be drawn in front of or behind a thing while her feet are inside it. A post, a lamp and a light have none, as today's traffic light has none. A standing tree has none, in a park or on a street (inbox #2979 in lilac-penguin; the parks' trees stop her at the trunk until the entry gray-finch is built). A body is the foot as drawn, rounded so that she slides off it, and nothing more.
 3. **She keeps 42 px and more.** The deepest reach is 22 px. That leaves 42 of today's 64, 58 of 80, and 53 of 72 beside a bin.
 4. **One body to a cross-section.** No body of the day shares a cross-section with a fixture's body. A body of the day that leaves the curb lane open keeps two clear tiles along from it. So a fixture never adds to what the day shuts, and no route rule learns about fixtures.
 5. **Nothing stands on a foot.** The ground of anything the day stands or parks keeps 8 px from every foot, with a body or without.
@@ -285,7 +285,7 @@ One mechanism and one pull request each. A round is built side by side: no two s
 - **The fixture gives way to the day**: about twenty spots would vanish a city each day, some in her view.
 - **A bend inside the lane for walkers**: four times the contacts on her careless line.
 - **A tile record read by every figure**: by arithmetic it cuts two curb-lane walks in three (a dog walker's 30 tiles pass two sides, and two sides in five have a spot), it stops a chaser at a mailbox, and it hides her behind one.
-- **Bodies for poles**: each costs the walkers a lane. A trunk's small body is set aside too: the player asks for no body on a tree (inbox #2979 in lilac-penguin).
+- **Bodies for poles**: each costs the walkers a lane. A trunk's small body is set aside too: the player asks for no body on a standing tree (inbox #2979 in lilac-penguin).
 - **No body for a bin, a bench or a slide**: she is drawn in a thing as wide as the stroller.
 - **Three bodies for a hydrant and its posts**: pockets of 13 px.
 - **A body larger than what is drawn** (an empty bicycle stand as wide as a bicycle): she is stopped by air.
@@ -309,7 +309,7 @@ One mechanism and one pull request each. A round is built side by side: no two s
 Nothing waits for an answer. How many, and how each thing looks to walk past, is judged on the pictures of section 5 and in the game.
 
 **Told:**
-- hydrants, mailboxes, newspaper boxes, bicycle stands, bins, benches, flower beds, the slide and the seesaw stop her; lamps, lights, the swing and the sandbox do not (in the game the swings and the sandbox do stop her, the record minty-ibis-pebbly-walrus); no tree stops her (inbox #2979 in lilac-penguin; the parks' trees do until the entry gray-finch is built);
+- hydrants, mailboxes, newspaper boxes, bicycle stands, bins, benches, flower beds, the slide and the seesaw stop her; lamps, lights, the swing and the sandbox do not (in the game the swings and the sandbox do stop her, the record minty-ibis-pebbly-walrus); no standing tree stops her (inbox #2979 in lilac-penguin; the parks' trees do until the entry gray-finch is built);
 - the walkers of the crowd step to the other lane at such a thing and back;
 - her own street and the main road have no boxes and no bins, and her street no lamp but at its crossings;
 - the sidewalks the lessons of days 1 and 2 stand on have no boxes and no bins either;

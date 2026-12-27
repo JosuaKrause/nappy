@@ -2,7 +2,7 @@
 
 **Step 18 of the plan** (sections 1.2 and 1.4). **She sees:** linden, acacia and birch on the streets at about 5 m, one kind to a run, in place of today's trees; no more of them than today.
 
-**The player's words:** the trees "look mostly good now" and "the big versions of the trees generally look better than the small versions" (inbox #2451 in bouncy-finch); trees stay rare because they hide events (PLAYTEST-58). A street tree has no body and is walked through, and gets none with this step: the player asks for no body on a tree (inbox #2979 in lilac-penguin). The parks' trees stop her at the trunk until the entry gray-finch takes that body out.
+**The player's words:** the trees "look mostly good now" and "the big versions of the trees generally look better than the small versions" (inbox #2451 in bouncy-finch); trees stay rare because they hide events (PLAYTEST-58). A street tree has no body and is walked through, and gets none with this step: the player asks for no body on a standing tree (inbox #2979 in lilac-penguin). The parks' trees stop her at the trunk until the entry gray-finch takes that body out.
 
 **What it is:** the three larger trees keep the rule of the entry freckled-magpie (on the upper sidewalk of a street running across the foot 38 px or more beside a door, an alley's mouth or a way in; on the lower one only the pit kept off a door's front; on a street running up 102 px or more south of an opening's south edge or 14 px north of its north edge). Rules 5 and 6 (8 px kept from every foot, nothing that stands still in a crown's `hides` box) begin for trees here. A row that walks is let through, hidden for a step at most.
 
