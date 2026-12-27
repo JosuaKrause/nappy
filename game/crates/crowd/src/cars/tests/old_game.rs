@@ -48,7 +48,8 @@ fn json(path: &str) -> Json {
     Json::parse(&text).expect("it is JSON")
 }
 
-/// The city of a run, from the files of `facts`, which has it for every proof that begins with a made city.
+/// The city of a run, from the files of `facts`, which has it for every proof that begins with a made city, or from beside
+/// the runs.
 fn city(seed: i64) -> CityMap {
     let asked: OrderedMap<String, String> = UNEVEN
         .iter()
@@ -56,7 +57,12 @@ fn city(seed: i64) -> CityMap {
         .map(|(name, size)| ((*name).to_owned(), (*size).to_owned()))
         .collect();
     let lattice = StreetLattice::new(&CitySizes::read(&asked), None);
-    let file = json(&format!("../facts/tests/old_game/answers/city-{seed}.json"));
+    let name = format!("city-{seed}.json");
+    let of_facts = beside_the_crate("../facts/tests/old_game/answers").join(&name);
+    let text = std::fs::read_to_string(of_facts)
+        .or_else(|_| std::fs::read_to_string(folder().join(&name)))
+        .expect("a city of the old game");
+    let file = Json::parse(&text).expect("it is JSON");
     let value = file.get("value").expect("a city's file has a value");
     CityMap::of_a_file(value, &lattice, &lattice.ground_rule()).expect("a city")
 }

@@ -172,6 +172,8 @@ pub trait LaneKind {
         streets: &mut Streets<'_>,
         delta: f64,
     ) -> bool;
+    /// Whether it stands before a car has changed outside its own step.
+    fn hear_of_the_cars(&mut self, _streets: &Streets<'_>) {}
     /// How fast it goes in this step, and how it is seen to go.
     fn paced(&self, _lane: &LaneNow, _streets: &Streets<'_>, speed: f64) -> f64 {
         speed

@@ -237,6 +237,30 @@ fn the_cars_taken_aside_come_in_over_so_many_seconds() {
     assert_eq!(let_in(&mut street, Keeper::LET_IN_OVER + 0.1), 2);
 }
 
+/// A day begins with its cars, whatever the day before held: with no start of its own, and with one that holds them only at
+/// her first step.
+#[test]
+fn a_days_start_lifts_the_hold_of_the_day_before() {
+    for is_a_patch in [false, true] {
+        let mut street = Street::new();
+        let patch = HeldGround {
+            area: Rect::at(Vec2::ZERO, Vec2::new(500.0, 500.0)),
+            drive: 0.0,
+        };
+        let on = is_a_patch.then_some(patch);
+        street.keeper.hold_new_cars(&mut around!(street), on);
+        let somewhere = Vec2::new(100.0, 100.0);
+        let holds = |street: &Street| {
+            let road = &street.keeper.grounds.road;
+            road.holds_every_entry() || road.holds_the_entry_at(somewhere)
+        };
+        assert!(holds(&street), "the case needs it held");
+        street.keeper.use_car_free_start(None, &street.map, false);
+        assert!(!holds(&street));
+        assert!(!street.keeper.is_a_patch_held);
+    }
+}
+
 /// The cars with anything of them on the tiles named are told to leave, and nobody on foot.
 #[test]
 fn the_cars_on_wanted_ground_are_told_to_leave() {
@@ -253,7 +277,8 @@ fn the_cars_on_wanted_ground_are_told_to_leave() {
         .tiles_under(&grid, at, Vec2::RIGHT);
     assert!(under.len() > 1, "it lies on more than one tile");
     let elsewhere = [Cell::new(0, 0)];
-    for (tiles, leaves) in [(&elsewhere[..], 0), (&[], 0), (&under[..1], 1)] {
+    let last = &under[under.len() - 1..];
+    for (tiles, leaves) in [(&elsewhere[..], 0), (&[], 0), (&under[..1], 1), (last, 1)] {
         car.borrow_mut().clear();
         street.keeper.recycle_cars_on(&mut around!(street), tiles);
         assert_eq!(said(&car, "leave_if_unseen").len(), leaves, "{tiles:?}");

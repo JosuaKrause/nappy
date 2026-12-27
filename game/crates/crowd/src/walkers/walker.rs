@@ -936,6 +936,9 @@ impl LaneKind for Walker {
         }
         self.is_inside_a_hut()
     }
+    fn hear_of_the_cars(&mut self, streets: &Streets<'_>) {
+        self.curb.hear_of_the_cars(streets);
+    }
     fn paced(&self, lane: &LaneNow, streets: &Streets<'_>, speed: f64) -> f64 {
         if self.curb.holds() {
             return speed * self.curb.goes();

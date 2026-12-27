@@ -42,3 +42,21 @@ fn a_junction_is_left_behind_a_tail_and_some_room_past_it() {
     assert_eq!(behind(half + 10.0), Some(JUNCTION));
     assert_eq!(behind(half + 15.0), None);
 }
+
+/// A turn that was moved over for her is another one, and the others go by where that ends.
+#[test]
+fn a_turn_moved_over_ends_where_it_ends_now() {
+    let streets = streets();
+    let mut turn = streets
+        .lays()
+        .into_an_arm(its_lane(&streets), across(&streets), 4, 1.0);
+    let mut now = car(&streets, 200.0, 60.0);
+    now.turn = Some(turn.now());
+    let mut kept = CarOnTheStreet::new(&now, &streets);
+    turn.land_off_its_line(6.0);
+    now.turn = Some(turn.now());
+    kept.is_now(&now, &streets);
+    let ends = kept.turn.as_ref().map(CarTurn::lands_at);
+    let off = ends.expect("it turns").distance_to(turn.lands_at());
+    assert!(off < 0.001, "{off} px off");
+}

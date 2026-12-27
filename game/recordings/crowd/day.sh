@@ -51,7 +51,12 @@ for time in first second; do
     for subject in "${subjects[@]}"; do
         echo "== $subject, the $time time"
         "${GODOT:-godot}" --headless --path "$root" --script res://game/recordings/crowd/day_ask.gd -- \
-            "$subject" "$asked/$time" "$size" --no-save
+            "$subject" "$asked/$time" "$size" --no-save 2>&1 | tee "$asked/told"
+        # An error of a script leaves its function where it stands and the day goes on, so it is no answer.
+        if grep -q 'SCRIPT ERROR' "$asked/told"; then
+            echo "day.sh: a script stopped on an error; nothing is to be used" >&2
+            exit 1
+        fi
     done
 done
 if ! diff -rq "$asked/first" "$asked/second"; then

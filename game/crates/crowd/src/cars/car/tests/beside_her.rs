@@ -87,6 +87,10 @@ fn its_way_is_straight_on_as_far_as_it_asks_from_as_far_over_as_it_keeps() {
     assert_eq!(from, lane.place);
     assert_eq!(to, lane.place + Vec2::DOWN * straight);
     assert!((length - straight).abs() < 0.01, "{length}");
+    // From where it first looks for a junction it comes past her who waits beyond that.
+    let past_the_box = tuning::CAR_JUNCTION_SIGHT + car.sizes.crossing(true).width_px();
+    let its_nose_comes = straight - car.sizes.nose.at(true) - past_the_box;
+    assert!((its_nose_comes - base::crowd_numbers::CAR_ZEBRA_WAIT_RADIUS).abs() < 0.01);
     assert!(!way.is_turning_onto(true) && !way.is_turning_onto(false));
     (car.berth.over, car.berth.keeps) = (4.0, 4.0);
     let turned_in = LaneNow {
@@ -489,5 +493,32 @@ fn its_horn_covers_a_band_and_sounds_again_while_it_stands_for_her() {
     ] {
         car.stood_for_her = stood;
         assert_eq!(car.sounds_it(&lane, far, 2.0), sounds, "{stood}");
+    }
+}
+
+/// A half turn in the street is not begun while she stands where it goes, and is once she is gone.
+#[test]
+fn no_half_turn_is_begun_over_her() {
+    let mut car = car_up();
+    let mut round = Round::new(bare_streets());
+    let mut body = Lent::new(lane(true, 700.0, 1.0));
+    let at = body.lane.along() + 60.0;
+    let entry = lane_of(&body.lane);
+    let across = body.lane.across();
+    let lays = car.sizes.streets.lays();
+    let turn = lays.about_face(entry, across, at, None);
+    let which = TurnCandidate::StreetAboutFace;
+    for (off, is_begun) in [(0.0, false), (400.0, true)] {
+        car.her = Some(SheIs {
+            ground: HerGround::new(turn.point_at(turn.length() * 0.5) + Vec2::DOWN * off),
+            going: Vec2::ZERO,
+        });
+        let begins =
+            round.with(|streets| car.try_to_face_about(&mut body, streets, which, at, None));
+        assert_eq!(begins, is_begun, "she is {off} px on");
+        assert_eq!(
+            car.refusals[which as usize] == TurnRefusal::SheIsThere,
+            !is_begun
+        );
     }
 }

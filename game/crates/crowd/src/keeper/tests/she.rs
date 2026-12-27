@@ -134,10 +134,26 @@ fn the_car_that_strikes_her_ends_the_step_and_strikes_once() {
     let at = street.in_a_lane(true);
     let car = street.stands(true, at, Vec2::RIGHT, 150.0);
     let her = HerNow::standing(at + Vec2::new(20.0, 0.0), Vec2::UP);
+    // Somebody walked into her in the same step, who shoves her in any other.
+    let there = her.place + Vec2::new(3.0, 0.0);
+    let him = street.spy(CrowdId::Walker(WalkerId(9)), there, Vec2::LEFT);
+    street.add(him);
     let (orders, told) = street.step_her(&her);
-    assert_eq!(told, [Told::HardFail(Keeper::CAR_STRIKE.to_owned())]);
-    assert_eq!(orders, [], "nothing is left to warn of");
-    let (_, told) = street.step_her(&her);
+    assert_eq!(
+        told.last(),
+        Some(&Told::HardFail(Keeper::CAR_STRIKE.to_owned()))
+    );
+    assert_eq!(
+        orders,
+        [],
+        "nothing is left to warn of, and nobody shoves her"
+    );
+    let (orders, told) = street.step_her(&her);
+    assert!(
+        orders
+            .iter()
+            .any(|order| matches!(order, HerOrder::Shove(_)))
+    );
     assert!(!told.iter().any(|told| matches!(told, Told::HardFail(_))));
     assert_eq!(
         street.keeper.car_that_struck_her().map(CrowdId::Car),

@@ -126,6 +126,10 @@ fn a_car_of_the_shot_comes_unseen_and_goes_unseen() {
     let shows = car(&street, at + 100.0, 2.0, 130.0);
     street.seats(&[comes, shows]);
     assert_eq!(street.at_the_moment(0.5), 0, "its moment has not come");
+    // A step in which nobody hands the camera in takes nothing of the timetable.
+    let camera = street.camera.take();
+    street.keeper.seat_the_shots_next_car(&mut around!(street));
+    street.camera = camera;
     assert_eq!(street.at_the_moment(1.0), 1);
     assert_eq!(street.at_the_moment(2.0), 1, "one would come from nowhere");
     let line = street.keeper.bodies.len() - 1;
@@ -160,6 +164,12 @@ fn a_car_of_the_shot_needs_room_in_its_lane() {
         let car = car(&street, at.x() - gap, 0.0, 130.0);
         street.seats(&[car]);
         assert_eq!(street.keeper.shot_cars.len(), seated, "{gap} px behind");
+        // One that is refused has drawn nothing: the next one has the seed it would have had.
+        let drawn = street.keeper.shot_draws.as_ref().map(Random::state);
+        let mut nobody = Street::new();
+        nobody.seats(&[]);
+        let undrawn = nobody.keeper.shot_draws.as_ref().map(Random::state);
+        assert_eq!(drawn == undrawn, seated == 0);
     }
 }
 

@@ -107,3 +107,22 @@ fn he_is_where_he_was_seen_last_until_he_leaves_the_road() {
     people.leaves(over.who);
     assert!(people.where_they_are().is_empty());
 }
+
+/// A tail that comes round toward somebody makes him stand though it already reaches him; a car that goes straight over his
+/// line is past him by then.
+#[test]
+fn a_tail_that_comes_round_makes_him_stand() {
+    let streets = streets();
+    let over = walker(&streets, 20.0, 30.0);
+    for (swings_away, is) in [(true, HeIs::ToStand), (false, HeIs::Nothing)] {
+        let tail = CarOverALine {
+            distance: 10.0,
+            across: across(&streets),
+            half_strip: 33.0,
+            half_long: 44.0,
+            until_past: 0.0,
+            swings_away,
+        };
+        assert_eq!(what_he_is_to(&car(&streets, 10.0, 60.0), &tail, &over), is);
+    }
+}

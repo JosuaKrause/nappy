@@ -49,6 +49,11 @@ impl Road {
         }
         self.cars.iter().position(|kept| kept.id() == car)
     }
+
+    /// Who may go on, his three steps before a car being over, since this was asked last.
+    pub fn let_go(&mut self) -> Vec<WalkerId> {
+        self.people.let_go()
+    }
 }
 
 impl Traffic for Road {

@@ -259,7 +259,10 @@ fn a_scene_may_stand_somebody_on_a_crosswalk_and_no_roll_does() {
     let mut street = Street::on(map);
     let on_it = city(&street).tile_to_world(first);
     let line = Street::at(&street.map, 0.0).y();
-    let mut body = street.walker_at(2, Vec2::new(on_it.x(), line), Vec2::RIGHT, true);
+    let there = Vec2::new(on_it.x(), line);
+    let mut body = street.walker_at(2, there, Vec2::RIGHT, true);
+    let beside_one = Street::new().walker_if_it_takes_him(2, there, Vec2::RIGHT, true);
+    assert!(beside_one.is_err(), "no road takes him but by a crosswalk");
     for _ in 0..300 {
         street.with(|streets| body.be_placed_anew(streets, 0.0));
         let tile = tile_under(&street, body.lane().place);
@@ -326,7 +329,7 @@ fn walls_across_a_precinct_turn_him_round_and_gaps_that_line_up_do_not() {
     let start = lattice.across().block_middle(2) - 4;
     let half = wide / 2;
     // Each case: the rows that are shut, by how far below him and which lanes.
-    let cases: [(&str, &[Shut], bool); 4] = [
+    let cases: [(&str, &[Shut], bool); 5] = [
         ("a wall of one row", &[(4, 0, wide)], false),
         ("half of it shut", &[(4, 0, half)], true),
         (
@@ -339,6 +342,11 @@ fn walls_across_a_precinct_turn_him_round_and_gaps_that_line_up_do_not() {
             &[(4, 0, half), (6, half, wide)],
             true,
         ),
+        (
+            "half of it shut and past an open row all of it",
+            &[(2, 0, half), (9, 0, wide)],
+            true,
+        ),
     ];
     for (what, rows, gets_by) in cases {
         let (mut street, mut body) = in_a_precinct(start);
@@ -349,13 +357,14 @@ fn walls_across_a_precinct_turn_him_round_and_gaps_that_line_up_do_not() {
         street
             .today
             .obstruct_tiles(BodyOwner::Garbage(0), &shut, false);
+        let mut row = start;
         for _ in 0..(10.0 * 32.0 / PACE / STEP) as u32 {
             street.goes_for(&mut body, STEP);
             let tile = tile_under(&street, body.lane().place);
             assert!(!shut.contains(&tile), "{what}: he stands in it at {tile:?}");
+            row = row.max(i64::from(tile.y));
         }
-        let row = i64::from(tile_under(&street, body.lane().place).y);
-        assert_eq!(row > start + 6, gets_by, "{what}: he is at row {row}");
+        assert_eq!(row > start + 6, gets_by, "{what}: he came to row {row}");
     }
 }
 

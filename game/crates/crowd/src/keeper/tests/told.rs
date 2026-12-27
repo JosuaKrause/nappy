@@ -486,7 +486,9 @@ fn every_third_car_a_step_is_told_who_is_on_the_road_before_it() {
     };
     let mut rounds = Vec::new();
     for _ in 0..3 {
-        street.keeper.tell_the_cars_of_the_people();
+        street
+            .keeper
+            .tell_the_cars_of_the_people(&mut around!(street));
         rounds.push(told(&logs));
     }
     assert_eq!(rounds[0], [0, 1, 0, 0, 1, 0]);
@@ -564,7 +566,9 @@ fn the_road_hears_of_a_car_that_answers() {
     }
     street.keeper.resolve_the_queues(&mut around!(street));
     street.keeper.index_the_queues();
-    street.keeper.tell_the_cars_of_the_people();
+    street
+        .keeper
+        .tell_the_cars_of_the_people(&mut around!(street));
     knows_everybody_as_they_are(&street);
 }
 
@@ -596,19 +600,25 @@ fn the_horn_is_timed_by_the_road_she_is_by() {
 }
 
 /// Somebody a car cannot stop for, and who is still short of its way, is told to stand: he ends his plan, and nobody
-/// else does.
+/// else does. For every car asked from then on he stands, in the same step too, and for one asked in the step he is let go
+/// he walks.
 #[test]
-fn who_is_told_to_stand_before_a_car_ends_his_plan() {
+fn who_is_told_to_stand_before_a_car_ends_his_plan_and_stands_for_the_next() {
     let mut street = Street::new();
     let at = street.in_a_lane(true);
     let line = street.map.lattice().up().middle_px(4) - 60.0;
+    let middle = street.map.lattice().across().middle_px(4);
     street.stands(true, Vec2::new(line - 60.0, at.y()), Vec2::RIGHT, 150.0);
-    let place = Vec2::new(line, at.y() - 21.0);
+    let place = Vec2::new(line, at.y() + 21.0);
     let logs = [0, 1].map(|number| {
         let id = CrowdId::Walker(WalkerId(number));
-        let him = street.spy(id, place, Vec2::DOWN);
+        let mut him = street.spy(id, place, Vec2::UP);
+        him.stands_as_told = true;
         street.add(him)
     });
+    // It comes the other way, in the lane beyond the first one's.
+    let from = Vec2::new(line + 190.0, 2.0 * middle - at.y());
+    let other = street.stands(true, from, Vec2::LEFT, 150.0);
     street.keeper.grounds.road.sets_out(&ports::WalkOver {
         who: WalkerId(0),
         junction: Cell::new(4, 4),
@@ -616,7 +626,7 @@ fn who_is_told_to_stand_before_a_car_ends_his_plan() {
         road_runs_up: false,
         line,
         place,
-        going: Vec2::DOWN,
+        going: Vec2::UP,
         pace: 60.0,
         goes: 60.0,
         has_waited: 0.0,
@@ -624,10 +634,29 @@ fn who_is_told_to_stand_before_a_car_ends_his_plan() {
     street.keeper.resolve_the_queues(&mut around!(street));
     street.keeper.index_the_queues();
     for _ in 0..Keeper::PEOPLE_ASKED_EVERY {
-        street.keeper.tell_the_cars_of_the_people();
+        street
+            .keeper
+            .tell_the_cars_of_the_people(&mut around!(street));
     }
     assert!(!said(&logs[0], "end_the_plan").is_empty());
     assert_eq!(said(&logs[1], "end_the_plan"), [""; 0]);
+    let CrowdId::Car(other) = street.now(other).id else {
+        panic!("it is a car");
+    };
+    let waits =
+        |street: &mut Street| street.keeper.grounds.road.road_before(other).room < f64::INFINITY;
+    assert!(!waits(&mut street), "he stands, short of its way");
+    let first = street.keeper.bodies[0].now().id;
+    street
+        .keeper
+        .take_off_the_street(&mut around!(street), first);
+    for step in 1..=Keeper::PEOPLE_ASKED_EVERY {
+        street
+            .keeper
+            .advance_the_world(&mut around!(street), None, 0.1);
+        let is_let_go = step == Keeper::PEOPLE_ASKED_EVERY;
+        assert_eq!(waits(&mut street), is_let_go, "after {step} steps");
+    }
 }
 
 /// The wish at the crosswalks goes by the length of the step.
@@ -697,7 +726,9 @@ fn a_car_is_told_who_is_on_the_road_before_it() {
         format!("told_of_people {:?}", road.road_before(CarId(99)))
     );
     for _ in 0..Keeper::PEOPLE_ASKED_EVERY {
-        street.keeper.tell_the_cars_of_the_people();
+        street
+            .keeper
+            .tell_the_cars_of_the_people(&mut around!(street));
     }
     assert_eq!(said(&log, "told_of_people").first(), Some(&before));
 }

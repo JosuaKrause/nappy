@@ -623,9 +623,14 @@ impl Body {
         self.kind
             .paced_velocity(lane, streets, lane.heading * lane.speed * pace)
     }
+    fn takes_its_velocity(&mut self, streets: &Streets<'_>) {
+        let velocity = self.velocity(streets);
+        self.core.now.velocity = velocity;
+        self.core.seen.velocity = velocity;
+    }
     /// What others read of it, made anew.
     fn made_anew(&mut self, streets: &Streets<'_>) {
-        let velocity = self.velocity(streets);
+        self.takes_its_velocity(streets);
         let is_a_car = self.is_a_car();
         self.kind.begin_its_picture_anew(&mut self.core.seen);
         let core = &mut self.core;
@@ -635,7 +640,6 @@ impl Body {
         let now = &mut core.now;
         now.place = lane.place;
         now.heading = lane.heading;
-        now.velocity = velocity;
         now.speed = lane.speed;
         now.street_runs_up = lane.runs_up;
         now.corridor = lane.corridor;
@@ -647,7 +651,6 @@ impl Body {
         now.cruise = lane.cruise;
         core.seen.place = lane.place;
         core.seen.heading = lane.heading;
-        core.seen.velocity = velocity;
         core.seen.is_shown = !now.is_held_at_a_hut;
         if is_a_car {
             self.made_anew_for_the_cars();
@@ -1560,6 +1563,10 @@ impl CrowdBody for Body {
     fn end_the_plan(&mut self) {
         self.stop_the_plan();
     }
+    fn hear_of_the_cars(&mut self, streets: &Streets<'_>) {
+        self.kind.hear_of_the_cars(streets);
+        self.takes_its_velocity(streets);
+    }
     fn mark(&mut self, city: CityNow<'_>, lands: Option<&AllThatLands>) {
         let shape = self.kind.shape();
         self.core.seen.caret = if self.is_a_car() {
@@ -1614,6 +1621,7 @@ impl CrowdBody for Body {
         self.core.now.is_held_at_a_hut = self.kind.is_held_at_a_hut();
         self.core.seen.is_shown = !self.core.now.is_held_at_a_hut;
         self.core.now.place = self.core.lane.place;
+        self.takes_its_velocity(streets);
     }
     fn be_told_of_her(&mut self, streets: &Streets<'_>, her: Option<&HerOnTheStreet>) -> bool {
         let answer = match her {

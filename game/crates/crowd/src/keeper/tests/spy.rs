@@ -30,6 +30,8 @@ pub(super) struct Spy {
     pub then_moves: bool,
     /// Whether it waits for people once it has been told of its junction, as a car does that finds somebody there.
     pub then_waits: bool,
+    /// Whether he goes at 60 px a second and stands for as long as the road says a car keeps him, once he hears of it.
+    pub stands_as_told: bool,
 }
 
 impl Spy {
@@ -47,6 +49,7 @@ impl Spy {
             picture: None,
             then_waits: false,
             then_moves: false,
+            stands_as_told: false,
         }
     }
     fn move_if_told(&mut self) {
@@ -121,6 +124,19 @@ impl CrowdBody for Spy {
     }
     fn end_the_plan(&mut self) {
         self.say("end_the_plan".into());
+    }
+    fn hear_of_the_cars(&mut self, streets: &Streets<'_>) {
+        self.say("hear_of_the_cars".into());
+        if let CrowdId::Walker(who) = self.body.now.id
+            && self.stands_as_told
+        {
+            let stands = streets.traffic.stands_before_a_car(who);
+            self.body.now.velocity = if stands {
+                Vec2::ZERO
+            } else {
+                self.body.now.heading * 60.0
+            };
+        }
     }
     fn mark(&mut self, _: CityNow<'_>, lands: Option<&AllThatLands>) {
         self.say(format!("mark {}", lands.map_or(0.0, |lands| lands.total)));

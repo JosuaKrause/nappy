@@ -180,6 +180,87 @@ fn a_long_vehicles_turn_goes_through_its_places_and_a_cars_has_none() {
     }
 }
 
+/// The turn of an event's vehicle goes by that vehicle's length, and whoever asks where it is on it has the turn alone: it
+/// is there to the last digit, begun where its street lets it or later on a tighter circle, and as good as there where it
+/// ends off its line.
+#[test]
+fn a_turn_is_the_same_again_whatever_vehicle_it_was_laid_for() {
+    let streets = streets();
+    let arcs = Arcs::new(&streets.lattice);
+    let mut on_circles_of_their_own = 0;
+    for name in ["police_car", "events_vehicle_turning"] {
+        let vehicle = VehicleFootprint::of(name);
+        let lays = Lays {
+            vehicle: &vehicle,
+            ..streets.lays()
+        };
+        for number in 0..64 {
+            let is = |bit: i64| if number & bit == 0 { 1.0 } else { -1.0 };
+            let entry = LaneOfATurn {
+                corridor: 2 + number / 8 % 4,
+                ..lane(&streets, number & 1 == 0, is(2))
+            };
+            let across = line(&streets, entry);
+            let band = 3 + number / 32;
+            let own = lays.into_an_arm(entry, across, band, is(4));
+            let of_a_car = streets.lays().into_an_arm(entry, across, band, is(4));
+            on_circles_of_their_own += u32::from(own.radius != of_a_car.radius);
+            let mut later = own.clone();
+            later.tighten_to(own.entry_along() + entry.direction * 1.5, across);
+            for turn in [&own, &later] {
+                let now = turn.now();
+                for part in 0..=11 {
+                    let at = turn.length() * f64::from(part) / 11.0;
+                    assert_eq!(
+                        arcs.along(&now, at),
+                        (turn.point_at(at), turn.heading_at(at)),
+                        "{name} {number}, part {part}"
+                    );
+                }
+            }
+            let mut over = own.clone();
+            over.land_off_its_line(4.0);
+            let again = CarTurn::again(arcs.lays(), &over.now());
+            assert!((again.off_its_line() - 4.0).abs() < 0.001);
+            assert!(again.lands_at().distance_to(over.lands_at()) < 0.001);
+        }
+    }
+    assert!(on_circles_of_their_own > 20, "{on_circles_of_their_own}");
+}
+
+/// A car that turns comes over her at the very px its box does, on the arc and on the lane it lands in, off that lane's
+/// line where it ends so.
+#[test]
+fn a_turning_car_comes_over_her_where_its_box_does() {
+    let streets = streets();
+    let entry = lane(&streets, true, 1.0);
+    let mut turn = streets
+        .lays()
+        .into_an_arm(entry, line(&streets, entry), 4, 1.0);
+    let car = &streets.car;
+    for share in [0.3, 0.45, 0.6, 0.75, 0.9] {
+        // Just outside of the arc, so that a corner of the box alone comes over her.
+        let at = turn.length() * share;
+        let out = turn.heading_at(at).rotated(-PI * 0.5 * turn.spin);
+        let here = turn.point_at(at) + turn.heading_at(at) * 30.0 + out * 12.0;
+        let covers =
+            |on: f64| CarStrike::covers(car, turn.point_at(on), turn.heading_at(on), here, 1.0);
+        let first = (0..turn.length() as i32)
+            .map(f64::from)
+            .find(|on| covers(*on));
+        let first = first.expect("the arc brings it over her");
+        assert_eq!(turn.covered_after(car, here, 500.0, 1.0), first, "{share}");
+    }
+    turn.land_off_its_line(10.0);
+    let on_it = turn.lands_at() + turn.landing_heading() * 200.0;
+    let half_wide = car.half_width(turn.exit().runs_up);
+    for (across, is_covered) in [(half_wide - 1.0, true), (1.0 - half_wide - 10.0, false)] {
+        let here = on_it + Vec2::new(0.0, across);
+        let after = turn.covered_after(car, here, 1000.0, 1.0);
+        assert_eq!(after < f64::INFINITY, is_covered, "{across} px beside it");
+    }
+}
+
 /// `test_turns.gd`: a half turn takes the road before it that it says, and keeps as much of its lane free behind the
 /// landing as it sweeps back over past the gap a queue keeps.
 #[test]

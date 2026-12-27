@@ -370,8 +370,9 @@ pub trait Traffic {
     fn road_before(&mut self, car: CarId) -> RoadBefore;
     /// Whether this walker is to stand where he is, for a car that cannot stop.
     fn stands_before_a_car(&self, who: WalkerId) -> bool;
-    /// Those told so since this was asked last. The keeper asks it once it has asked for its cars, and ends the plan of
-    /// each ([`crate::CrowdBody::end_the_plan`]), who would else walk on unseen by steps he was sure of.
+    /// Those told so since this was asked last. The keeper asks it after each car it has asked for, and ends the plan of
+    /// each ([`crate::CrowdBody::end_the_plan`]), who would else walk on unseen by steps he was sure of. He stands from
+    /// then on for the next car as well ([`crate::CrowdBody::hear_of_the_cars`]).
     fn told_to_stand(&mut self) -> Vec<WalkerId>;
 
     /// No car comes in at an edge any more; with a patch, none on that. Said by the keeper ([`CarsMakeWay::hold_new_cars`]).
@@ -503,6 +504,9 @@ pub struct TurnNow {
     /// Its whole length, and what is covered, in px.
     pub length: f64,
     pub covered: f64,
+    /// The radius of its circle on the ground, which goes by the vehicle that takes it, so that whoever lays it again needs
+    /// no vehicle; 0 for one longer than a road is wide, whose turn is no circle.
+    pub radius: f64,
     /// The room it needs behind where it lands.
     pub room_behind: f64,
 }

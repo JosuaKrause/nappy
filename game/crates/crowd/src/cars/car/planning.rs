@@ -171,7 +171,7 @@ impl Car {
         further_over.land_off_its_line(-joins.curb_side() * over);
         self.try_a_turn(body, streets, which, further_over)
     }
-    fn try_to_face_about(
+    pub(super) fn try_to_face_about(
         &mut self,
         body: &mut dyn LaneBody,
         streets: &mut Streets<'_>,

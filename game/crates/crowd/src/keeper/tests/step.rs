@@ -138,6 +138,7 @@ fn a_step_orders_the_traffic_before_the_bodies_move() {
         exit_corridor: 4,
         length: 100.0,
         covered: 0.0,
+        radius: 60.0,
         room_behind: 30.0,
     });
     street.add(turner);

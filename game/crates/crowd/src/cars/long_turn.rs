@@ -117,6 +117,7 @@ impl LongTurn {
             exit_corridor: exit.corridor,
             length: self.length(),
             covered: 0.0,
+            radius: 0.0,
             room_behind: 0.0,
         })
     }

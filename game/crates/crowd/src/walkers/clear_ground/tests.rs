@@ -2,7 +2,7 @@
 
 use super::ClearGround;
 use crate::walkers::tests::{bare_streets, streets_with};
-use base::{Cell, CellRect, OrderedMap, crowd_numbers};
+use base::{Cell, CellRect, OrderedMap, ShutLanes, crowd_numbers};
 use facts::{
     AuthoredScene, BodyOwner, CityMap, CityNow, ClosureKind, HeldFor, PrecinctSpan, RoadClosure,
     Stretch, Today, WorldMap,
@@ -143,11 +143,22 @@ fn a_body_put_down_or_taken_away_leaves_the_ground_as_a_whole_new_look_would() {
     let (sidewalk, lane) = (ground.sidewalk(), ground.lane());
     let far = sidewalk + Cell::DOWN * 40;
     let owners = [BodyOwner::Garbage(0), BodyOwner::Garbage(1)];
-    let steps: [&dyn Fn(&mut Today); 4] = [
+    let lattice = ground.map.lattice().clone();
+    let shuts_more = |today: &mut Today, owner: BodyOwner| {
+        let mut shut = ShutLanes::under(&lattice, &[sidewalk]);
+        shut.shut_to_walkers(&[sidewalk + Cell::RIGHT]);
+        today.obstruct_body(owner, &[sidewalk], &shut);
+    };
+    let steps: [&dyn Fn(&mut Today); 8] = [
         &|today| today.obstruct_tiles(owners[0], &[lane, lane + Cell::DOWN], false),
         &|today| today.obstruct_tiles(owners[1], &[sidewalk, far], false),
         &|today| today.release_obstruction(owners[0]),
         &|today| today.release_obstruction(owners[1]),
+        // Where one stands another comes that shuts the tile beside it too; and one is put down again as it stood, but for that.
+        &|today| today.obstruct_tiles(owners[0], &[sidewalk], false),
+        &|today| shuts_more(today, owners[1]),
+        &|today| today.release_obstruction(owners[1]),
+        &|today| shuts_more(today, owners[0]),
     ];
     for (number, step) in steps.iter().enumerate() {
         step(&mut ground.today);

@@ -7,13 +7,13 @@ use super::super::Body;
 use crate::walkers::{ClearGround, Field, Huts, Kit, Walker};
 use base::{Cell, Rect, Vec2};
 use facts::{
-    BodyOwner, CityMap, CityNow, CrowdLanes, MoveId, MoveProposal, Moves, Today, TrafficSignals,
-    WorldMap,
+    BodyOwner, CityMap, CityNow, CrowdLanes, GateId, MoveId, MoveProposal, Moves, Today,
+    TrafficSignals, WorldMap,
 };
 use ports::{
     CarId, ClearRuns, CrowdBody, CrowdField, CrowdId, CrowdView, FakeField, FakePastHer,
-    FakeTraffic, FakeWays, HeldGround, LaneBodyNow, LaneKey, RoadBefore, SetDown, Streets, Traffic,
-    WalkOver, WalkerId,
+    FakeTraffic, FakeWays, HeldGround, HutLines, InLine, LaneBodyNow, LaneKey, RoadBefore, SetDown,
+    Streets, Traffic, WalkOver, WalkerId,
 };
 use std::rc::Rc;
 
@@ -152,6 +152,17 @@ impl Street {
         heading: Vec2,
         heeds: bool,
     ) -> Body {
+        self.walker_if_it_takes_him(number, place, heading, heeds)
+            .expect("a sidewalk's lane takes him")
+    }
+    /// The same where the ground may take nobody, and why not.
+    pub(super) fn walker_if_it_takes_him(
+        &mut self,
+        number: u32,
+        place: Vec2,
+        heading: Vec2,
+        heeds: bool,
+    ) -> Result<Body, &'static str> {
         let seed = (1..)
             .filter(|seed| {
                 let share = (base::hash::hash_whole(*seed) % 1000) as f64 / 1000.0;
@@ -168,7 +179,6 @@ impl Street {
             speed: Some(PACE),
         };
         self.with(|streets| Body::new(CrowdId::Walker(who), kind, &lattice, seed, down, streets))
-            .expect("a sidewalk's lane takes him")
     }
     /// Somebody nobody sees, so far before the curb, who goes on by a plan.
     pub(super) fn on_a_plan(&mut self, before: f64) -> Body {
@@ -261,9 +271,13 @@ fn who_is_told_that_a_car_cannot_stop_stands_on_the_road_until_it_is_by() {
     let at = body.now().place;
     street.cars.before_a_car = vec![WalkerId(1)];
     body.end_the_plan();
+    street.with(|streets| body.hear_of_the_cars(streets));
+    assert_eq!(body.now().velocity, Vec2::ZERO, "before his next step");
     street.goes_for(&mut body, 1.0);
     assert_eq!(body.now().place, at);
     street.cars.before_a_car.clear();
+    street.with(|streets| body.hear_of_the_cars(streets));
+    assert_eq!(body.now().velocity, Vec2::RIGHT * PACE, "at once again");
     street.goes_for(&mut body, 1.0);
     assert!(body.now().place.x() > at.x() + 0.9 * PACE);
 }
@@ -868,4 +882,126 @@ fn who_is_placed_elsewhere_keeps_no_step_of_his_plan_in_his_picture() {
     street.goes_for(&mut body, STEP);
     let travelled = body.seen().travelled;
     assert!(travelled.abs() < 1.5 * PACE * STEP, "{travelled}");
+}
+
+/// A standing thing pushes him aside, and there is no ground beside it: he stays before it and is not pressed into it.
+#[test]
+fn he_is_held_before_a_standing_thing_where_no_ground_is_beside_it() {
+    let mut street = Street::new();
+    let mut body = street.walker(200.0, true);
+    // As wide as a parked van, which leaves him no room in his own lane.
+    let wide = 24.0;
+    let (van, at) = a_figure(&mut street, 100.0, true);
+    let the_move = street.moves.proposed.the_move_mut(van);
+    the_move.expect("it is listed").use_body_radius(wide);
+    let beside = street.map.lattice().grid().tile_at(at) + Cell::DOWN;
+    let shut: Vec<Cell> = (-2..=2).map(|on| beside + Cell::RIGHT * on).collect();
+    street
+        .today
+        .obstruct_tiles(BodyOwner::Garbage(0), &shut, false);
+    let touching = body.shape().reach() + wide;
+    for _ in 0..150 {
+        street.goes_for(&mut body, STEP);
+        let apart = body.now().place.distance_to(at);
+        let place = body.now().place;
+        assert!(place.x() < at.x(), "he pressed past it to {place:?}");
+        assert!(apart > touching - 3.0, "{apart} of {touching}");
+    }
+}
+
+/// On the road already, and every lane of the sidewalk on its far side is shut since: he turns round there.
+#[test]
+fn he_turns_round_on_the_road_before_a_far_side_that_is_shut() {
+    let mut street = Street::new();
+    let mut body = street.walker(40.0, true);
+    while street.short_of_the_curb(&body) > -20.0 {
+        street.goes_for(&mut body, STEP);
+    }
+    let road = street.map.lattice().up().road_px();
+    let far = Street::at(&street.map, -road - 4.0);
+    let first = street.map.lattice().grid().tile_at(far);
+    let shut: Vec<Cell> = (-1..=2).map(|row| first + Cell::DOWN * row).collect();
+    street
+        .today
+        .obstruct_tiles(BodyOwner::Garbage(0), &shut, false);
+    let mut turned_at = None;
+    for step in 0..120 {
+        street.goes_for(&mut body, STEP);
+        if body.now().heading == Vec2::LEFT {
+            turned_at = turned_at.or(Some((step, street.short_of_the_curb(&body))));
+        }
+    }
+    let (_, short) = turned_at.expect("he turns round");
+    assert!(short < 0.0 && short > -road, "on the road, {short}");
+}
+
+/// With a tile of room between two bodies he turns no oftener than he takes a stride, seen or not; and held by one of
+/// them he goes by no plan.
+#[test]
+fn between_two_bodies_he_takes_a_stride_before_he_turns_again() {
+    for is_seen in [true, false] {
+        let mut street = Street::new();
+        let mut body = street.walker(200.0, true);
+        street.is_seen = is_seen;
+        let here = street.map.lattice().grid().tile_at(body.now().place);
+        let shut: Vec<Cell> = [-1, 1]
+            .iter()
+            .flat_map(|on| (0..2).map(move |row| here + Cell::RIGHT * *on + Cell::DOWN * row))
+            .collect();
+        street
+            .today
+            .obstruct_tiles(BodyOwner::Garbage(0), &shut, false);
+        let stride = body.kind.stride_length() / PACE;
+        let (mut way, mut since) = (body.now().heading, Vec::new());
+        let mut has_been_held = false;
+        for step in 0..600 {
+            street.goes_for(&mut body, STEP);
+            if body.now().heading != way {
+                since.push(f64::from(step) * STEP);
+                way = body.now().heading;
+            }
+            let is_held = body.core.is_held_by_a_body;
+            has_been_held |= is_held;
+            assert!(!(is_held && body.core.plan.is_laid()), "at step {step}");
+        }
+        assert!(since.len() > 3 && has_been_held, "{since:?}");
+        let soonest = since.windows(2).map(|two| two[1] - two[0]);
+        let soonest = soonest.fold(f64::INFINITY, f64::min);
+        assert!(soonest > stride - 2.0 * STEP, "{soonest} s of {stride}");
+    }
+}
+
+/// Three stand at a hut; who comes to it then goes another way.
+#[test]
+fn no_more_than_three_stand_at_a_hut() {
+    let hut = GateId(0);
+    let stands_in_line = |street: &mut Street, number: u32, before_him: u32| {
+        let place = Street::at(&street.map, 200.0);
+        let mut body = street.walker_at(number, place, Vec2::RIGHT, true);
+        let at = place + Vec2::new(60.0, 0.0);
+        street.huts.open_for_the_day(&[(hut, at)]);
+        for other in 0..before_him {
+            street.huts.join(hut, InLine::Walker(WalkerId(100 + other)));
+        }
+        body.see_a_hut_ahead(Some((hut, 60.0)));
+        street.with(|streets| body.keep_in_the_huts_line(streets, STEP));
+        let him = InLine::Walker(WalkerId(number));
+        street.huts.place_of(hut, him).is_some()
+    };
+    let mut street = Street::new();
+    let who = (1..50)
+        .find(|number| stands_in_line(&mut street, *number, 0))
+        .expect("most of them are held there");
+    for (before_him, stands) in [(2, true), (3, false), (5, false)] {
+        let does = stands_in_line(&mut street, who, before_him);
+        assert_eq!(does, stands, "with {before_him} there");
+    }
+    // At the hut he waits, and what she gets of him later in that step is of somebody who stands.
+    let place = Street::at(&street.map, 200.0);
+    let mut body = street.walker_at(who, place, Vec2::RIGHT, true);
+    street.huts.open_for_the_day(&[(hut, place)]);
+    assert_eq!(body.now().velocity, Vec2::RIGHT * PACE);
+    body.see_a_hut_ahead(Some((hut, 1.0)));
+    street.with(|streets| body.keep_in_the_huts_line(streets, STEP));
+    assert_eq!(body.now().velocity, Vec2::ZERO);
 }

@@ -314,7 +314,7 @@ impl Keeper {
     }
 
     /// The first day begins without cars along its `route`; every other day is told `None`, which takes the start away.
-    /// Said before [`Keeper::start_day`]. With a title in front of the day `holds_now` is false and her first step holds
+    /// Either way the hold of the day before is over. Said before [`Keeper::start_day`]. With a title in front of the day `holds_now` is false and her first step holds
     /// the cars, so that the title keeps its traffic.
     pub fn use_car_free_start(
         &mut self,
@@ -322,6 +322,7 @@ impl Keeper {
         map: &CityMap,
         holds_now: bool,
     ) {
+        self.let_cars_in();
         self.car_free_start = route.map(|route| CarFreeStart::for_route(route, map.lattice()));
         if holds_now
             && let Some(start) = &mut self.car_free_start
@@ -566,6 +567,9 @@ impl Keeper {
             .curbs
             .a_step_goes_by(around.city, around.lights);
         self.grounds.road.a_step_goes_by();
+        for who in self.grounds.road.let_go() {
+            self.tell_of_the_cars(around, who, false);
+        }
         self.grounds.pockets.refresh(around.city);
         self.grounds.clear.refresh(around.city);
         if let (Some(start), Some(her)) = (&mut self.car_free_start, her) {
@@ -606,7 +610,7 @@ impl Keeper {
         if let Some(her) = her {
             self.tell_the_cars_of_her(around, her, delta);
         }
-        self.tell_the_cars_of_the_people();
+        self.tell_the_cars_of_the_people(around);
         self.give_way_at_junctions(around);
         self.stop_for_gates(around, her, delta);
     }
@@ -765,30 +769,40 @@ impl Keeper {
         }
     }
 
-    /// Every third car a step is told who is on the road before it.
-    fn tell_the_cars_of_the_people(&mut self) {
+    /// Every third car a step is told who is on the road before it. Who has to stand for it stands for the next one too.
+    fn tell_the_cars_of_the_people(&mut self, around: &mut AroundTheCrowd<'_>) {
         let every = Self::PEOPLE_ASKED_EVERY;
         self.asks_of_the_people = (self.asks_of_the_people + 1) % every;
-        let road = &mut self.grounds.road;
-        for &line in self
-            .cars
-            .iter()
-            .skip(self.asks_of_the_people as usize)
-            .step_by(every as usize)
-        {
-            let car = &mut self.bodies[line];
+        for number in (self.asks_of_the_people as usize..self.cars.len()).step_by(every as usize) {
+            let (road, car) = (&mut self.grounds.road, &mut self.bodies[self.cars[number]]);
             if let CrowdId::Car(id) = car.now().id {
                 let before = road.road_before(id);
                 car.be_told_of_the_people(before);
                 road.sees(car.now());
             }
-        }
-        for who in road.told_to_stand() {
-            let id = CrowdId::Walker(who);
-            if let Some(body) = self.bodies.iter_mut().find(|body| body.now().id == id) {
-                body.end_the_plan();
+            for who in self.grounds.road.told_to_stand() {
+                self.tell_of_the_cars(around, who, true);
             }
         }
+    }
+
+    /// Somebody on the road stands before a car from now on, or no longer.
+    fn tell_of_the_cars(
+        &mut self,
+        around: &mut AroundTheCrowd<'_>,
+        who: WalkerId,
+        is_to_stand: bool,
+    ) {
+        let id = CrowdId::Walker(who);
+        let Some(body) = self.bodies.iter_mut().find(|body| body.now().id == id) else {
+            return;
+        };
+        let streets = &mut self.grounds.streets(around);
+        if is_to_stand {
+            body.end_the_plan();
+        }
+        body.hear_of_the_cars(streets);
+        streets.traffic.sees(body.now());
     }
 
     /// Whether the car on `line` has some of itself in the box it holds, and is not only too near to stop before it.
@@ -1020,8 +1034,8 @@ impl Keeper {
 
     /// Each walker sees the nearest hut before him, the first of two as near, and keeps in its line.
     fn hold_walkers_at_doors(&mut self, around: &mut AroundTheCrowd<'_>, delta: f64) {
-        let huts: Vec<GateId> = around.huts.huts().to_vec();
-        if huts.is_empty() {
+        let huts = around.huts.huts().len();
+        if huts == 0 {
             return;
         }
         let streets = &mut self.grounds.streets(around);
@@ -1031,7 +1045,8 @@ impl Keeper {
                 self.bodies[line].now().heading,
             );
             let mut ahead: Option<(GateId, f64)> = None;
-            for &hut in &huts {
+            for number in 0..huts {
+                let hut = streets.huts.huts()[number];
                 let sees = streets.huts.seen_from(hut);
                 if let Some(along) = streets.huts.in_front_of(hut, at, way, sees)
                     && ahead.is_none_or(|(_, nearest)| along < nearest)
@@ -1321,7 +1336,11 @@ impl Keeper {
 
     /// One car of the shot a step: one comes whose moment it is, or one goes that has left the picture.
     fn seat_the_shots_next_car(&mut self, around: &mut AroundTheCrowd<'_>) {
-        let (Some(way), Some(mut timetable)) = (around.shot, self.shot_timetable.take()) else {
+        // A step without the camera leaves the timetable as it is: the shot's cars come once it goes on.
+        let Some(way) = around.shot else {
+            return;
+        };
+        let Some(mut timetable) = self.shot_timetable.take() else {
             return;
         };
         let now = way.now();

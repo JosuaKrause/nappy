@@ -102,6 +102,7 @@ fn turn_to(junction: Cell, landing: f64, room_behind: f64) -> TurnNow {
         exit_corridor: 4,
         length: 100.0,
         covered: 0.0,
+        radius: 60.0,
         room_behind,
     }
 }

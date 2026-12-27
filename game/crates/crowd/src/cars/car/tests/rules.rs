@@ -5,7 +5,8 @@ use super::super::super::turn::CarTurn;
 use super::lent::{Lent, Round, Says};
 use super::*;
 use crate::cars::tests::{bare_streets, drawn_streets};
-use base::{HerGround, Rect, TileType};
+use base::{HerGround, Rect, TileType, VehicleFootprint};
+use facts::{CarOnTheRoad, DrivenWay};
 use ports::{HerCrossing, HerOnTheStreet, PastHerAnswer, RoadBefore};
 
 const STEP: f64 = 1.0 / 30.0;
@@ -111,6 +112,19 @@ fn a_turn_lands_only_in_room_behind_and_ahead() {
         round.traffic.claimed.push((exit.key(), at));
         let found = round.with(|streets| car.has_room_to_land(&turn, streets));
         assert_eq!(found, is_room, "a car at {at}, it lands at {lands}");
+    }
+    // A long car that comes down the lane it lands in keeps that lane clear before it.
+    let engine = VehicleFootprint::of("fire_truck");
+    let (on, heading) = (turn.lands_at(), turn.landing_heading());
+    for (behind, is_room) in [(120.0, false), (1500.0, true)] {
+        let mut round = Round::new(bare_streets());
+        let from = on - heading * behind;
+        let mut way = DrivenWay::new(&engine);
+        way.goes_straight(from, heading, 400.0);
+        let it = CarOnTheRoad::new(from, heading, engine.half_extents(heading));
+        round.moves.road.asks(&it, &way);
+        let found = round.with(|streets| car.has_room_to_land(&turn, streets));
+        assert_eq!(found, is_room, "{behind} px behind");
     }
 }
 

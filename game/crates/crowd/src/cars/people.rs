@@ -20,8 +20,9 @@ pub struct OnTheRoad {
 pub struct PeopleOnTheRoad {
     /// By junction and whether the road under the crosswalk runs up, in the order they set out.
     on_it: OrderedMap<(Cell, bool), Vec<OnTheRoad>>,
-    /// Who was told to stand since that was asked last.
+    /// Who was told to stand since that was asked last, and who may go on since that was.
     told_to_stand: Vec<WalkerId>,
+    let_go: Vec<WalkerId>,
 }
 
 impl PeopleOnTheRoad {
@@ -76,6 +77,9 @@ impl PeopleOnTheRoad {
     pub fn a_step_goes_by(&mut self) {
         for (_, there) in self.on_it.iter_mut() {
             for on in there {
+                if on.stands_for == 1 {
+                    self.let_go.push(on.over.who);
+                }
                 on.stands_for = on.stands_for.saturating_sub(1);
             }
         }
@@ -170,8 +174,14 @@ impl PeopleOnTheRoad {
     pub fn told_to_stand(&mut self) -> Vec<WalkerId> {
         std::mem::take(&mut self.told_to_stand)
     }
+    /// Those whose three steps before a car were over with a step that went by, since this was asked last.
+    pub fn let_go(&mut self) -> Vec<WalkerId> {
+        std::mem::take(&mut self.let_go)
+    }
     pub fn empty(&mut self) {
         self.on_it.clear();
+        self.told_to_stand.clear();
+        self.let_go.clear();
     }
 }
 

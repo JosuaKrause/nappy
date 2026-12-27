@@ -48,6 +48,9 @@ func record(root: Node, folder: String, is_large: bool) -> void:
 			for day: int in [1, 5, 9]:
 				runs.append(Run.new("cars-%d-%d" % [seed_value, day], seed_value, day, 0, false, 1800, true))
 				runs.append(Run.new("day-%d-%d" % [seed_value, day], seed_value, day, 0, true, 1800, true))
+		# A car meets somebody on the very step another car lets him go on. No file of `facts` has this city.
+		runs.append(Run.new("day-4248-3", 4248, 3, 0, true, 900, true))
+		_keep_the_city(4248, folder)
 	else:
 		runs.append(Run.new("one-4242-1", 4242, 1, 1, false, 600, true))
 		runs.append(Run.new("cars-4247-5", 4247, 5, 0, false, 900, false))
@@ -57,6 +60,12 @@ func record(root: Node, folder: String, is_large: bool) -> void:
 	for run in runs:
 		if only == "" or run.name.begins_with(only):
 			_drive(root, run, folder)
+
+
+func _keep_the_city(seed_value: int, folder: String) -> void:
+	var writer := CityFile.new()
+	var file := FileAccess.open(folder.path_join("city-%d.json" % seed_value), FileAccess.WRITE)
+	file.store_string(writer.written(writer.made(seed_value), seed_value))
 
 
 func _drive(root: Node, run: Run, folder: String) -> void:

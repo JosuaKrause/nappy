@@ -18,6 +18,9 @@ const EASES_BY: f64 = PI / 6.0;
 /// places needs, since its road has no more to give.
 pub const INSIDE_THE_CURB: f64 = 0.1;
 
+/// px that a place worked out again may be off the one a [`TurnNow`] holds, which has fewer digits.
+const ROUNDED_BY: f64 = 0.01;
+
 /// What stands for "in no junction" in a [`TurnNow`].
 const NO_JUNCTION: Cell = Cell { x: -1, y: -1 };
 
@@ -251,9 +254,9 @@ impl Lays<'_> {
 }
 
 impl CarTurn {
-    /// The turn `now` was made of, `covered` as far. A turn is laid anew by where it begins, so the two are the same to the
-    /// last digit wherever a car stands on its lane's line; only a turn that ends off its line and has not begun may differ
-    /// in the last digit of a place.
+    /// The turn `now` was made of, `covered` as far, whatever vehicle it was laid for: it is laid anew by where it begins and
+    /// by its circle's radius, so the two are the same to the last digit; only a turn that ends off its line and has not
+    /// begun may differ in the last digit of a place.
     pub fn again(lays: Lays<'_>, now: &TurnNow) -> Self {
         let up = now.entry_heading.y().abs() > now.entry_heading.x().abs();
         let (along, across, ahead) = if up {
@@ -282,9 +285,9 @@ impl CarTurn {
             lays.about_face(entry, across, along, junction)
         } else {
             let mut turn = lays.into_an_arm(entry, across, now.exit_corridor, exit.direction);
-            // Its radius is one of two: the arm's own, or the tighter one of a car that learned late that it turns.
-            if turn.length() != now.length {
-                turn.tighten_to(along, across);
+            // Another circle than the one laid here: of another vehicle, or of a car that learned late that it turns.
+            if turn.radius != now.radius {
+                turn.lay_on_a_circle(now.radius, along, across);
             }
             if Vec2::new(turn.entry_along, 0.0).x() != along {
                 turn.land_off_its_line(along - turn.entry_along);
@@ -373,6 +376,19 @@ impl CarTurn {
         self.entry_along = along;
         self.begin_at(across);
         true
+    }
+    /// It goes round on a circle of `radius` that begins `along` its street, or from a place off that by as much as the turn
+    /// ends off its line.
+    fn lay_on_a_circle(&mut self, radius: f64, along: f64, across: f64) {
+        self.radius = radius;
+        let on_its_line = self.exit_line
+            - self.entry.direction * self.ground.seen_length(self.entry.runs_up, radius);
+        self.entry_along = if (along - on_its_line).abs() < ROUNDED_BY {
+            along
+        } else {
+            on_its_line
+        };
+        self.begin_at(across);
     }
     /// Whether there is a circle to drive at all: none for a half turn in the street from the very middle of its road.
     pub fn has_a_circle(&self) -> bool {
@@ -521,6 +537,7 @@ impl CarTurn {
             exit_corridor: self.exit.corridor,
             length: self.length(),
             covered: self.travelled,
+            radius: self.radius,
             room_behind: self.room_behind,
         }
     }
@@ -555,7 +572,7 @@ fn carriageway_edge(street: &StreetSection, band: i64, direction: f64) -> f64 {
 pub struct Arcs {
     lattice: StreetLattice,
     ground: UnshortenedGround,
-    /// Which vehicle went along a turn is no matter to its places, so any will do to lay one again.
+    /// A turn laid again has its circle from its [`TurnNow`], so any vehicle will do for it.
     any: VehicleFootprint,
 }
 
@@ -574,10 +591,9 @@ impl Arcs {
             vehicle: &self.any,
         }
     }
-    /// The long vehicle's turn that `turn` stands for, `arc` being the circle it would be for any other: a turn whose
-    /// circle does not end where the turn does is a long vehicle's. `None` for one on a circle.
+    /// The long vehicle's turn that `turn` stands for, `arc` being what it would be for any other. `None` for one on a circle.
     fn long_again(&self, arc: &CarTurn, turn: &TurnNow) -> Option<LongTurn> {
-        if arc.is_about_face() || arc.lands_at().distance_to(turn.exit) < 1.0 {
+        if arc.is_about_face() || turn.radius > 0.0 {
             return None;
         }
         let entry = arc.entry();

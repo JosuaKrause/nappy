@@ -178,6 +178,14 @@ fn none_comes_past_the_last_or_once_the_cars_are_let_in_or_without_one_parked() 
     street.brings(0.0);
     assert!(street.cars_there().is_empty(), "no crosswalk any more");
 
+    // She turns back from over it straight to the curb: it is the same crosswalk, and nobody says so again.
+    let mut street = Street::with_held_cars(2, beside());
+    street.waits();
+    street.keeper.send_cars_by(false);
+    street.keeper.send_cars_by(true);
+    street.brings(0.1);
+    assert_eq!(street.cars_there().len(), 1);
+
     let mut street = Street::with_held_cars(0, beside());
     street.waits();
     street.brings(0.1);
