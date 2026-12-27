@@ -2,9 +2,9 @@
 
 use crate::drawn::{FAR_OFF, Street, a_street, a_street_with, far_off, key};
 use base::{BlockerRole, Cell, CellRect, TileType};
-use facts::{CityDraft, PrecinctSpan, RoadClosure};
+use facts::{CityDraft, HeldFor, PrecinctSpan, RoadClosure, WorldMap};
 use ports::{GroundForRows, MakesTheRules};
-use rows::{EventDef, event_def::Pavement};
+use rows::{EventDef, event_def::Pavement, sidewalk_stance::HER_WIDTH};
 use std::rc::Rc;
 
 fn ground(street: &Street) -> Rc<dyn GroundForRows> {
@@ -265,4 +265,108 @@ fn a_wall_that_costs_crowds_the_rim_and_one_that_ends_the_day_lies_past_it() {
     assert_eq!(more(&costly, deep), 1.0);
     assert!(more(&lethal, deep) > more(&lethal, beside));
     assert_eq!(more(&lethal, beside), 1.0);
+}
+
+#[test]
+fn nothing_is_offered_on_a_street_held_for_a_wall() {
+    let mut street = a_street();
+    let row = anywhere(&street);
+    let tile = street.tile(far_off(), 5, 0);
+    street.today.hold_segment(far_off(), HeldFor::Wall);
+    assert!(!offered(&*ground(&street), &row, tile));
+    assert!(offered(&*ground(&street), &row, street.tile(key(2, 2), 5, 0)));
+}
+
+#[test]
+fn what_burns_is_offered_no_front_of_the_power_station() {
+    const STATION: Cell = Cell::new(6, 6);
+    let street = a_street_with(|draft| {
+        let lattice = draft.so_far().map.lattice().clone();
+        let door = lattice.block_rect(STATION).position;
+        let pair = CellRect::new(STATION.x, STATION.y, 2, 1);
+        draft.record_power_station(pair, far_off(), CellRect::at(door, Cell::ONE));
+    });
+    let burns = first_row(&street, |row| row.burns_its_front());
+    // The sidewalk before the south wall of a block, three tiles in from its west side.
+    let before = |block: Cell| {
+        let rect = street.map.lattice().block_rect(block);
+        Cell::new(rect.position.x + 3, rect.end().y)
+    };
+    let ground = ground(&street);
+    assert!(offered(&*ground, &burns, before(Cell::new(5, 6))));
+    assert!(!offered(&*ground, &burns, before(STATION)));
+    assert!(!offered(&*ground, &burns, before(Cell::new(7, 6))));
+    assert!(offered(&*ground, &anywhere(&street), before(STATION)));
+}
+
+#[test]
+fn what_burns_is_offered_the_front_that_is_seen_and_not_the_one_across() {
+    let street = a_street();
+    let burns = first_row(&street, |row| row.burns_its_front());
+    let ground = ground(&street);
+    let last = street.map.lattice().across().width() as i32 - 1;
+    // Above the street the wall is seen; below it the house turns its back to the screen.
+    assert!(offered(&*ground, &burns, street.tile(far_off(), 5, 0)));
+    assert!(!offered(&*ground, &burns, street.tile(far_off(), 5, last)));
+}
+
+#[test]
+fn what_fills_its_sidewalk_ends_before_its_houses_corner() {
+    let street = a_street();
+    let row = first_row(&street, |row| {
+        row.body().keeps_to_its_house()
+            && row.sidewalk_lane() == Pavement::Any
+            && row.ground_kinds().contains(&TileType::Sidewalk)
+    });
+    let ground = ground(&street);
+    assert!(!offered(&*ground, &row, street.tile(far_off(), 0, 0)));
+    assert!(offered(&*ground, &row, street.tile(far_off(), 4, 0)));
+}
+
+#[test]
+fn a_long_vehicle_leaves_her_width_of_the_crossing_streets_sidewalk() {
+    let street = a_street();
+    let ground = ground(&street);
+    let width = street.map.lattice().across().width() as i32;
+    let edge = street.city().tile_to_world(street.tile(far_off(), 0, 0)).x() - 16.0;
+    let sidewalk = street.map.lattice().up().sidewalk_px();
+    // How much of the crossing street's sidewalk is left past the end of what stands on the tile.
+    let left_free = |row: &Rc<EventDef>, tile: Cell| {
+        let at = street.city().tile_to_world(tile);
+        let fitted = row.on_the_street_at(at);
+        at.x() - fitted.body().half_along_its_street(false) - (edge - sidewalk)
+    };
+    let mut narrow = 0;
+    for row in street.rows.all() {
+        if row.body().keeps_to_its_house() || row.sidewalk_lane() != Pavement::Parked {
+            continue;
+        }
+        for along in 0..12 {
+            let tile = street.tile(far_off(), along, width - 2);
+            let free = left_free(row, tile);
+            let is_offered = offered(&*ground, row, tile);
+            assert!(!is_offered || free >= HER_WIDTH, "{} {along}", row.id());
+            narrow += i32::from((0.0..HER_WIDTH).contains(&free));
+        }
+    }
+    assert!(narrow > 0, "a tile where something is left, but not her width");
+}
+
+#[test]
+fn what_is_met_on_the_way_is_likelier_on_the_routes_street() {
+    let street = a_street();
+    let ground = street
+        .rules()
+        .ground(street.city(), Some(&street.corridor), false);
+    let row = anywhere(&street);
+    let times = |role, tile: Cell| {
+        let offers = ground.offers_for_role(&row, role);
+        offers
+            .iter()
+            .find(|(one, _)| *one == tile)
+            .map_or(0.0, |(_, times)| *times)
+    };
+    let (on, off) = (street.tile(key(3, 3), 5, 0), street.tile(key(2, 2), 5, 0));
+    assert!(times(BlockerRole::Friction, on) > times(BlockerRole::Friction, off));
+    assert_eq!(times(BlockerRole::None, on), times(BlockerRole::None, off));
 }
