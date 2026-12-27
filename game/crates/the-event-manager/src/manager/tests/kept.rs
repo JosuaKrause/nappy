@@ -254,12 +254,48 @@ fn a_plan_sets_off_once_and_only_while_it_may() {
     let plan = street.lay("dog_walker", AT);
     let spent = street.lay("dog_walker", AT);
     street.plans.today_mut(spent).spend();
-    assert!(street.manager.living().may_set_off(plan));
-    for (which, goes) in [(plan, true), (plan, false), (spent, false)] {
+    let row = street.row("dog_walker");
+    let nowhere = street.plans.add(EventPlan::new(&row, Vec2::INF, &[]));
+    let may = |street: &Street, which| {
+        let living = street.manager.living();
+        living.may_set_off(&street.plans, which)
+    };
+    assert!(may(&street, plan));
+    assert!(!may(&street, spent) && !may(&street, nowhere));
+    for (which, goes) in [
+        (plan, true),
+        (plan, false),
+        (spent, false),
+        (nowhere, false),
+    ] {
         let id = street.living_on(|living, around| living.set_off(&mut around.on(), which));
         assert_eq!(id.is_some(), goes);
     }
-    assert!(!street.manager.living().may_set_off(plan));
+    assert!(!may(&street, plan), "it is in the world");
+}
+
+/// The last night's explosions go off once: she is still near the place as the event goes, and no badge may come up for
+/// it again.
+#[test]
+fn what_went_off_and_is_over_may_not_set_off_again() {
+    let mut street = Street::new(dressed::nothing);
+    let plan = street.lay("finale_explosion", AT);
+    let id = street.living_on(|living, around| living.set_off(&mut around.on(), plan));
+    street.tell(id.expect("it came"), EventWord::TakeAway);
+    street.step(0.1);
+    assert!(street.of(plan).is_none());
+    assert!(!street.manager.living().may_set_off(&street.plans, plan));
+}
+
+#[test]
+fn what_a_place_sets_off_comes_with_its_warning_behind_it() {
+    let mut street = Street::new(dressed::nothing);
+    let plan = street.lay("finale_explosion", AT);
+    let id = street.living_on(|living, around| living.set_off(&mut around.on(), plan));
+    let now = street.manager.living().now(id.expect("it came"));
+    let spent = age_when_warned(&street.row("finale_explosion"));
+    assert!(spent > 0.0);
+    assert_eq!(now.expect("it lives").age, spent);
 }
 
 /// The ground was found out of her sight for both, and by the next step she may have walked on.

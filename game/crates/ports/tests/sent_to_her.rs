@@ -368,7 +368,7 @@ impl OwnsWarnings for Sender {
                 ..
             } => *at,
             ComesBy::SetsOff(plan) => {
-                if !around.events.may_set_off(*plan) {
+                if !around.events.may_set_off(&*around.on.plans, *plan) {
                     return Comes::NotYet;
                 }
                 let set_off = around.events.set_off(&mut around.on, *plan);
