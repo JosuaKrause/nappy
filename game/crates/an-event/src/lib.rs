@@ -4,10 +4,11 @@
 //! beside the core and is handed the core while it runs. The third column of `game/parts-of-the-old-game.tsv` says which
 //! old script is whose module.
 
+mod every_ability;
 mod that_chase;
 mod that_drive_or_leave;
 mod the_event;
 
-pub use that_chase::make_one_that_chases;
-pub use that_drive_or_leave::{WayOn, make_one_that_drives_or_leaves};
+pub use every_ability::EveryAbility;
+pub use that_drive_or_leave::WayOn;
 pub use the_event::{Event, Kit, MakesTheOthers, compose};
