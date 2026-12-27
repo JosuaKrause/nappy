@@ -1,8 +1,45 @@
 //! How a thing goes out once its way is found.
 
 use super::*;
-use crate::sent_to_her::testing::{Street, at};
-use base::Cell;
+use crate::sent_to_her::testing::{Street, at, lesson_street, lesson_walk_with, open_ground};
+use base::{Cell, CellRect, tuning};
+use facts::{CityDraft, WorldMap as _};
+use ports::{DaysPlans, EventNow, FakeCity};
+use rows::day_spec::DEFAULT_ESCAPE_BAG;
+
+const STEP: f64 = 1.0 / 60.0;
+
+fn begun(street: &mut Street, day: i64) -> Director {
+    let mut director = Director::default();
+    director.begin_day(&DaySpec::for_day(day, 300.0), &mut street.around());
+    director
+}
+
+/// A day on which `row` alone is sent, every five seconds, and her walking.
+fn owing(street: &mut Street, row: &str) -> Director {
+    let mut director = Director::default();
+    let force = SendAsk::Force(street.row(row), 5.0);
+    director.ask(force, &mut street.around());
+    director.begin_day(&DaySpec::for_day(5, 300.0), &mut street.around());
+    street.she_walks();
+    director
+}
+
+/// The same day with doors of it all along her, so that nothing sent from here has a way, and where she stands clear of it.
+fn owing_by_a_door(street: &mut Street, row: &str) -> Director {
+    for step in -5..15 {
+        let beside = street.her.place + Vec2::new(f64::from(step) * 32.0, 0.0);
+        let door = street.plan("checkpoint_hut", beside);
+        street.plans.plan_mut(door).stand_as_a_door();
+    }
+    owing(street, row)
+}
+
+/// Sets her and her picture well past the last of the doors.
+fn walk_clear_of_them(street: &mut Street) {
+    street.her.place += Vec2::new(1200.0, 0.0);
+    street.view.picture.position += Vec2::new(1200.0, 0.0);
+}
 
 #[test]
 fn a_run_that_was_cut_short_is_told_to_hold_still_the_longer() {
@@ -26,4 +63,244 @@ fn a_run_that_was_cut_short_is_told_to_hold_still_the_longer() {
     assert_eq!((to, *longer), (id, 0.5));
     let log = street.log();
     assert!(log.iter().any(|line| line.contains("crosses")), "{log:?}");
+}
+
+#[test]
+fn the_opening_shot_is_told_of_the_man_the_first_days_walk_will_send() {
+    let mut street = open_ground();
+    street.draw_the_walker_as_a_figure();
+    let route = lesson_street(&street);
+    let row = street.row("dog_walker");
+    street.plans.add(EventPlan::new(&row, Vec2::INF, &[]));
+    let mut director = Director::default();
+    let mut around = street.around();
+    around.first_days_route = Some(&route);
+    director.begin_day(&DaySpec::for_day(1, 300.0), &mut around);
+    let will = director.what_the_route_will_send(&around);
+    let [plan] = &will[..] else {
+        panic!("one: {}", will.len());
+    };
+    assert_eq!(plan.row().id(), "dog_walker");
+    assert!(plan.is_placed());
+}
+
+#[test]
+fn that_she_has_been_in_the_park_is_noted_though_nothing_is_owed() {
+    let mut street = open_ground();
+    let lattice = Rc::new(base::StreetLattice::new(
+        &base::CitySizes::of_the_game(),
+        None,
+    ));
+    let mut rows = vec![".".repeat(80); 60];
+    rows[2].replace_range(60..64, ",,,,");
+    let rows: Vec<&str> = rows.iter().map(String::as_str).collect();
+    let map = CityDraft::drawn(&lattice, &rows).expect("letters it knows");
+    street.ground = FakeCity::new(map.finish());
+    // Ground of the walk that leads to no lesson: held there until she has been in the park.
+    let her = street.ground.world_to_tile(street.her.place);
+    let before_it = CellRect::new(her.x - 2, her.y - 1, 8, 3);
+    let route = lesson_walk_with(&street, CellRect::new(60, 2, 4, 1), &[before_it]);
+    let there = street.her.place;
+    let mut director = owing(&mut street, "cat_dash");
+    let step = |director: &mut Director, street: &mut Street, delta: f64| {
+        let mut around = street.around();
+        around.first_days_route = Some(&route);
+        director.place_what_is_owed(delta, &mut around);
+    };
+    step(&mut director, &mut street, 1000.0);
+    assert!(street.events.spawned.is_empty(), "the lessons hold her");
+    street.her.place = street.ground.tile_to_world(Cell::new(61, 2));
+    step(&mut director, &mut street, STEP);
+    street.her.place = there;
+    step(&mut director, &mut street, 1000.0);
+    assert_eq!(street.events.spawned.len(), 1);
+}
+
+#[test]
+fn what_she_sees_of_a_day_is_counted_under_that_day() {
+    let mut street = Street::new();
+    let mut director = begun(&mut street, 4);
+    let walker = EventNow::standing(&street.row("dog_walker"), at(Cell::new(50, 2)));
+    let id = street.events.stand(walker);
+    let points = tuning::METER_MAX;
+    let landed = ports::Landed {
+        lately: points,
+        ever: points,
+    };
+    street.events.landed = vec![(id, landed)];
+    director.watch_the_encounters(STEP, &mut street.around());
+    let told = director.end_day();
+    let [Told::EncounterInfluenced { day, .. }] = &told[..] else {
+        panic!("{told:?}");
+    };
+    assert_eq!(*day, 4);
+}
+
+#[test]
+fn a_day_and_the_escape_each_draw_their_queue_from_a_stream_of_their_own() {
+    let day = DaySpec::for_day(9, 300.0);
+    let escape = DaySpec::for_section(2, 60.0, "", DEFAULT_ESCAPE_BAG);
+    for (spec, number, stream) in [(day, 9, "ahead"), (escape, 14, "finale-ahead")] {
+        let mut street = Street::new();
+        street.run.header_mut().set_day(14);
+        let mut director = Director::default();
+        director.begin_day(&spec, &mut street.around());
+        let mut expected = Queue::default();
+        let start = DayStart {
+            day: number,
+            heat: 0,
+            sends: spec.director_sends(),
+            wait_share: spec.handout_wait_share(),
+            has_a_way_with_lessons: false,
+            plans: &street.plans,
+        };
+        expected.start_day(start, street.run.day_rng(number, stream), &street.rows);
+        assert_eq!(format!("{:?}", director.queue), format!("{expected:?}"));
+    }
+}
+
+/// A judge that counts how often it is told to read before a walk.
+struct Read(ports::FakePlaces, u32);
+
+impl ports::PlaceJudge for Read {
+    fn prepare(&mut self) {
+        self.1 += 1;
+    }
+    fn read_ahead(&mut self, _: &[&EventPlan]) {
+        self.1 += 100;
+    }
+    fn offer_on(
+        &mut self,
+        city: facts::CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &facts::Location,
+        tiles: &[Cell],
+        among: &[&EventPlan],
+    ) -> Option<EventPlan> {
+        self.0.offer_on(city, row, location, tiles, among)
+    }
+    fn offer(
+        &mut self,
+        city: facts::CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &facts::Location,
+        among: &[&EventPlan],
+    ) -> Option<EventPlan> {
+        self.0.offer(city, row, location, among)
+    }
+    fn go_on_with_offer(
+        &mut self,
+        city: facts::CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &facts::Location,
+        among: &[&EventPlan],
+    ) -> Option<Option<EventPlan>> {
+        self.0.go_on_with_offer(city, row, location, among)
+    }
+    fn ground(&self) -> Rc<dyn ports::GroundForRows> {
+        self.0.ground()
+    }
+    fn scale(
+        &mut self,
+        city: facts::CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &facts::Location,
+    ) -> f64 {
+        self.0.scale(city, row, location)
+    }
+}
+
+#[test]
+fn what_a_unit_may_hand_her_walk_is_read_as_the_day_begins() {
+    let mut street = Street::new();
+    let mut judge = Read(street.judge.clone(), 0);
+    let mut around = street.around();
+    around.judge = &mut judge;
+    Director::default().begin_day(&DaySpec::for_day(5, 300.0), &mut around);
+    assert!(judge.1 % 100 > 0, "the ground of a row is read");
+    assert!(judge.1 >= 100, "and what the day has laid");
+}
+
+#[test]
+fn a_marble_that_waited_for_room_is_sent_once() {
+    let mut street = open_ground();
+    let mut director = begun(&mut street, 5);
+    director.waits_for_room.push(street.row("cat_dash"));
+    street.she_walks();
+    assert_eq!(director.owed(), 1);
+    director.place_what_is_owed(1000.0, &mut street.around());
+    director.place_what_is_owed(1000.0, &mut street.around());
+    assert_eq!(street.events.spawned.len(), 1);
+    assert_eq!(director.owed(), 0);
+}
+
+#[test]
+fn what_finds_no_room_is_asked_again_after_a_second_of_walking() {
+    let mut street = open_ground();
+    let mut director = owing_by_a_door(&mut street, "cat_dash");
+    director.place_what_is_owed(1000.0, &mut street.around());
+    assert!(street.events.spawned.is_empty(), "no room");
+    walk_clear_of_them(&mut street);
+    director.place_what_is_owed(0.6, &mut street.around());
+    assert!(street.events.spawned.is_empty(), "no second is up");
+    director.place_what_is_owed(0.6, &mut street.around());
+    assert_eq!(street.events.spawned.len(), 1);
+}
+
+#[test]
+fn a_dog_with_nowhere_to_stand_is_owed_and_not_lost() {
+    let mut street = open_ground();
+    let mut director = begun(&mut street, 5);
+    street.she_walks();
+    let row = street.row("charging_dog");
+    street.ways.broken.push(ports::StartRule::OutOfSight);
+    let ahead = street.her.place + Vec2::RIGHT;
+    director.warn_down_her_heading(&row, ahead, &mut street.around());
+    assert!(street.warnings.badges().is_empty());
+    street.ways.broken.clear();
+    for _ in 0..90 {
+        director.send_the_owed_dog(STEP, &mut street.around());
+    }
+    assert_eq!(street.warnings.badges().len(), 1);
+}
+
+/// A day that rigs a row to her route, her walking with nothing else owed to her walk.
+fn rigged(street: &mut Street, row: &str, just_ahead: bool) -> Director {
+    let mut director = begun(street, 13);
+    let rig = SendAsk::OnHerRoute {
+        rows: vec![street.row(row)],
+        size: 1,
+        just_ahead,
+    };
+    assert_eq!(director.ask(rig, &mut street.around()), Sent::Owed);
+    street.she_walks();
+    director.place_what_is_owed(1000.0, &mut street.around());
+    for _ in 0..40 * 60 {
+        director.site_what_is_on_her_way(STEP, &mut street.around());
+    }
+    director
+}
+
+#[test]
+fn a_marble_of_her_route_that_names_a_place_is_laid_on_her_walk() {
+    // Laid just ahead of her it has to be near; else it may be far down her way.
+    for (tile, just_ahead, is_laid) in [(75, false, true), (75, true, false), (30, true, true)] {
+        let mut street = Street::new();
+        street.her.place = at(Cell::new(15, 2));
+        let row = street.row("poster_crew");
+        street.a_place_for(&row, tile, false);
+        street.dawn.posters.push(Cell::new(tile, 2));
+        rigged(&mut street, "poster_crew", just_ahead);
+        let laid: Vec<&str> = street
+            .plans
+            .ids()
+            .iter()
+            .map(|id| street.plans.plan(*id).row().id())
+            .collect();
+        let expected: &[&str] = if is_laid { &["poster_crew"] } else { &[] };
+        assert_eq!(
+            laid, expected,
+            "a place at tile {tile}, just ahead: {just_ahead}"
+        );
+    }
 }

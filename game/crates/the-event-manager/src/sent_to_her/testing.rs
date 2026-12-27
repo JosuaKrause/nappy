@@ -260,6 +260,15 @@ pub(super) fn open_ground() -> Street {
 
 /// One lesson street, the noise's, between the first two junctions.
 pub(super) fn lesson_street(street: &Street) -> TutorialRoute {
+    lesson_walk_with(street, CellRect::default(), &[])
+}
+
+/// The same with its park at `park_rect`, and with more ground of the walk that leads to no lesson.
+pub(super) fn lesson_walk_with(
+    street: &Street,
+    park_rect: CellRect,
+    also: &[CellRect],
+) -> TutorialRoute {
     let map = &street.ground.map;
     let street_of_lesson = StreetId {
         junction: Cell::new(0, 0),
@@ -278,15 +287,18 @@ pub(super) fn lesson_street(street: &Street) -> TutorialRoute {
         also_open: Vec::new(),
         left_open: Vec::new(),
         park_block: Cell::default(),
-        park_rect: CellRect::default(),
+        park_rect,
         park_street: None,
         remembered_park: CellRect::default(),
-        units: vec![WalkUnit {
-            rect: street_of_lesson_tiles,
-            step: Cell::new(1, 0),
-            starts_after: 0,
-            is_street: true,
-        }],
+        units: std::iter::once(street_of_lesson_tiles)
+            .chain(also.iter().copied())
+            .map(|rect| WalkUnit {
+                rect,
+                step: Cell::new(1, 0),
+                starts_after: 0,
+                is_street: true,
+            })
+            .collect(),
         slots: Vec::new(),
         bend: None,
         side_street_mouths: Vec::new(),

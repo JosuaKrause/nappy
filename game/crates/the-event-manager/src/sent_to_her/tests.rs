@@ -232,7 +232,11 @@ fn a_dog_whose_badge_came_down_with_nothing_is_owed_again() {
     let warning = street.warnings.get(badge).expect("it is up").clone();
     street.warnings.clear();
     director.was_withdrawn(&warning, badge, &mut street.around());
-    for _ in 0..90 {
+    for _ in 0..30 {
+        director.place_what_is_owed(STEP, &mut street.around());
+    }
+    assert!(street.warnings.badges().is_empty(), "not at once");
+    for _ in 0..60 {
         director.place_what_is_owed(STEP, &mut street.around());
     }
     assert_eq!(street.warnings.badges().len(), 1);
@@ -246,6 +250,8 @@ fn a_section_taken_over_loses_what_stood_there() {
     let inside = street.ground.tile_to_world(Cell::new(31, 2));
     let old = street.plan("dog_walker", inside);
     let beside = street.plan("dog_walker", at(Cell::new(50, 2)));
+    let over = street.plan("dog_walker", inside);
+    street.plans.today_mut(over).spend();
     let mut director = begun(&mut street, 9);
     let new = EventPlan::new(&row, at(Cell::new(32, 2)), &[]);
     let ask = SendAsk::InASection(LocationId(section.0), Box::new(new));
@@ -281,6 +287,11 @@ fn a_mast_asked_for_stands_on_one_of_the_tiles_and_is_named_by_its_foot() {
     let plan = street.plans.plan(laid[0]);
     assert_eq!(plan.placed_at(), at(Cell::new(30, 2)));
     assert!(plan.mast_id().starts_with("added-"));
+    let place = plan.placed_at();
+    assert!(
+        street.ground.made_way.contains(&place),
+        "its ground is taken"
+    );
 }
 
 #[test]
@@ -565,6 +576,16 @@ fn a_set_piece_she_never_met_is_lit_once_as_she_comes_home() {
     let front = Cell::new(60, 2);
     street.a_place_for(&row, front.x, false);
     street.dawn.posters.push(front);
+    // Neither what is no set piece nor one she has met is lit.
+    street.plan("poster_crew", Vec2::INF);
+    let met = street
+        .plans
+        .add(EventPlan::new(&row, at(Cell::new(30, 2)), &[]));
+    let stands = facts::Standing {
+        at: at(Cell::new(30, 2)),
+        facing: Vec2::RIGHT,
+    };
+    street.plans.today_mut(met).enter_the_world(stands);
     let id = street.plans.add(EventPlan::new(&row, Vec2::INF, &[]));
     let mut director = begun(&mut street, 3);
     let home = street.her.place;
@@ -573,6 +594,13 @@ fn a_set_piece_she_never_met_is_lit_once_as_she_comes_home() {
     assert!(
         street.plans.today(id).is_spent(),
         "burnt out for the days to come"
+    );
+    let tile = street
+        .ground
+        .world_to_tile(street.plans.plan(id).placed_at());
+    assert!(
+        !street.ground.is_obstructed(tile),
+        "its ground is given back"
     );
     assert!(
         street
@@ -979,4 +1007,21 @@ fn nothing_is_laid_before_her_door() {
         director.site_what_is_on_her_way(STEP, &mut street.around());
     }
     assert!(!street.plans.plan(id).is_placed());
+}
+
+#[test]
+fn how_far_along_its_beat_a_walker_sent_at_her_is_differs_from_one_run_to_the_next() {
+    let aged = |seed: i64| {
+        let mut street = open_ground();
+        street.draw_the_walker_as_a_figure();
+        street.run.header_mut().use_seed(seed);
+        let (mut director, _) = owing(&mut street, "dog_walker");
+        director.place_what_is_owed(1000.0, &mut street.around());
+        let [(_, spawned)] = &street.events.spawned[..] else {
+            panic!("he came: {}", street.events.spawned.len());
+        };
+        spawned.aged
+    };
+    let ages: Vec<f64> = (0..4).map(aged).collect();
+    assert!(ages.iter().any(|age| *age != ages[0]), "{ages:?}");
 }
