@@ -873,3 +873,21 @@ fn no_vehicle_chases_her_and_from_day_9_the_man_on_foot_is_a_guardsman() {
         assert_eq!(man.id(), who, "day {day}");
     }
 }
+
+/// The doubled red caret says his course brings his own reach over her, and a guard's arms are far shorter than the
+/// loud middle of the barrier he belongs to.
+#[test]
+fn a_chasing_guards_course_is_red_within_his_reach_and_not_within_his_field() {
+    let (mut street, event, row) = a_charging_guard(Vec2::new(0.0, 120.0));
+    assert!(row.lethal_reach() < 45.0 && row.core_within() > 55.0);
+    let ahead = event.now().place + event.now().facing * (row.chase_speed() * 0.5);
+    for (aside, red) in [(20.0, true), (50.0, false)] {
+        let across = event.now().facing.orthogonal() * aside;
+        street.put_her(ahead + across);
+        assert_eq!(
+            event.will_strike(&street.ground, &street.her),
+            red,
+            "{aside}"
+        );
+    }
+}
