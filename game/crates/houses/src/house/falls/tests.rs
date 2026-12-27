@@ -2,8 +2,9 @@
 //! hand: sixteen tiles wide (eight bays) and ten deep, the lot from (320, 320) to (832, 640) of the world.
 
 use crate::a_city::{DAY_LIGHT, DealtWindows, a_house, baked_sizes, settled};
-use crate::house::{Condition, House, Station, Whose};
+use crate::house::{Condition, House, Light, Station, Whose};
 use crate::roof_units::{Furniture, Unit};
+use crate::stone::window_at;
 use base::{BlockPurpose, Cell, CellRect, Color, Rect, StreetId, Vec2, palette};
 use facts::FallPlaces;
 use rows::WallFall;
@@ -327,20 +328,48 @@ fn a_front_is_offered_at_its_pier_alone_and_only_on_the_streets_ground() {
     assert!(added(&house, Wall::South, apart).is_empty());
 }
 
+/// A light changes nothing at the break: its panes are broken or boarded, lit or not, and no room behind them goes on
+/// moving.
 #[test]
 fn the_lowest_windows_beside_an_open_front_are_boarded_and_the_others_of_the_four_bays_broken() {
     let house = open_front(3);
-    let look = |bay, level| house.window_look(bay, level, false);
-    for bay in [2, 5] {
-        assert_eq!(look(bay, 0), WindowLook::Boarded);
-        assert_eq!(look(bay, 1), WindowLook::Broken);
+    for (is_lit, room) in [
+        (false, WindowLook::DarkLivingDoorway),
+        (true, WindowLook::LitLivingDoorway),
+    ] {
+        let look = |bay, level| house.window_look(bay, level, is_lit);
+        for bay in [2, 5] {
+            assert_eq!(look(bay, 0), WindowLook::Boarded);
+            assert_eq!(look(bay, 1), WindowLook::Broken);
+        }
+        for bay in [3, 4] {
+            assert_eq!(look(bay, 0), WindowLook::Broken);
+            assert_eq!(look(bay, 2), WindowLook::Broken);
+        }
+        for bay in [0, 1, 6, 7] {
+            assert_eq!(look(bay, 1), room);
+        }
     }
-    for bay in [3, 4] {
-        assert_eq!(look(bay, 0), WindowLook::Broken);
-        assert_eq!(look(bay, 2), WindowLook::Broken);
-    }
-    for bay in [0, 1, 6, 7] {
-        assert_eq!(look(bay, 1), WindowLook::DarkLivingDoorway);
+    let windows = DealtWindows {
+        is_seen_moving: true,
+        ..DealtWindows::default()
+    };
+    for share in [0.0, 1.0] {
+        let light = Light {
+            has_power: true,
+            share,
+        };
+        let moves = |bay, level| {
+            let window = window_at(bay, level);
+            let seen = house.seen_moving_in(0, window, light, 0.0, &windows);
+            seen.is_some()
+        };
+        for (bay, level) in (2..6).flat_map(|bay| (0..3).map(move |level| (bay, level))) {
+            assert!(!moves(bay, level), "{share}: {bay}, {level}");
+        }
+        for bay in [0, 1, 6, 7] {
+            assert!(moves(bay, 1), "{share}: {bay}");
+        }
     }
     // Whole again without the fall, and a wall at its side breaks no window.
     let mut whole = house.clone();
@@ -473,6 +502,23 @@ fn an_open_front_is_drawn_over_the_roof_things_and_a_gap_under_them() {
         house.units = vec![unit(8, 1)];
         house.today.fall = Some(fallen(&house, side, Vec2::new(576.0, 560.0)));
         let dressed = house.dressed(DAY_LIGHT, &size_of);
+        // The bricks of what is left are drawn in the house's color, all else of it as it is painted.
+        let mut in_bricks = 0;
+        for piece in dressed.front.iter().chain(&dressed.units) {
+            if !piece.picture.contains("house-falls") {
+                continue;
+            }
+            let is_bricks = piece.picture.ends_with("_bricks");
+            let tint = if is_bricks {
+                palette::building_wall(5)
+            } else {
+                Color::WHITE
+            };
+            assert_eq!(piece.tint, tint, "{side:?}: {}", piece.picture);
+            in_bricks += usize::from(is_bricks);
+        }
+        assert_eq!(in_bricks, 1, "{side:?}");
+        assert_ne!(palette::building_wall(5), Color::WHITE);
         let ends_in_the_wall = |pieces: &[crate::house::Piece]| {
             pieces
                 .last()

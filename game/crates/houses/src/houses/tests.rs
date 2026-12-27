@@ -659,7 +659,8 @@ fn a_house_is_solid_as_far_as_its_body_on_every_side() {
     assert!(met(Vec2::new(at.x(), south - 0.5)) && !met(Vec2::new(at.x(), south + 0.5)));
 }
 
-/// What moves in a house's windows is drawn over that house, also where another house stands before it on the list.
+/// What moves in a house's windows is drawn over that house, also where another house stands before it on the list, and
+/// goes on while a side wall of that house lies in the street.
 #[test]
 fn what_moves_in_a_house_is_drawn_on_that_house() {
     let map = a_street();
@@ -678,16 +679,23 @@ fn what_moves_in_a_house_is_drawn_on_that_house() {
         is_powered: true,
         ..PictureNow::default()
     });
-    houses.draw(&windows, &FakeShades::default(), &pictures, &mut list);
-    let moving: Vec<&Drawn> = list
-        .drawn()
-        .iter()
-        .filter(|drawn| {
-            matches!(drawn.what, Shape::Part { picture, .. } if pictures.name_of(picture) == "a_mover")
-        })
-        .collect();
-    assert_eq!(moving.len(), 1);
-    assert_eq!(moving[0].feet, lot.end().y());
+    let feet_of_movers = |houses: &mut Houses, list: &mut DrawList| {
+        list.begin(list.now());
+        houses.draw(&windows, &FakeShades::default(), &pictures, list);
+        list.drawn()
+            .iter()
+            .filter(|drawn| {
+                matches!(drawn.what, Shape::Part { picture, .. } if pictures.name_of(picture) == "a_mover")
+            })
+            .map(|drawn| drawn.feet)
+            .collect::<Vec<f64>>()
+    };
+    assert_eq!(feet_of_movers(&mut houses, &mut list), [lot.end().y()]);
+    let house = &houses.standing[1].house;
+    let fall = WallFall::new(house.lot, Wall::West, lot.position, house.floors(), 0);
+    let order = [FrontOrder::LoseAWall(fall)];
+    houses.carry_out(&order, &map, &RunState::new(), &mut RunTrace::new());
+    assert_eq!(feet_of_movers(&mut houses, &mut list), [lot.end().y()]);
 }
 
 /// A front is told from the sidewalk before it: it faces down the screen, has the house's floors, is gone into at its
@@ -983,4 +991,85 @@ fn a_dawn_stands_every_house_whole_and_then_without_the_walls_that_fell() {
     tell(&mut houses, FrontOrder::LoseAWall(nowhere));
     assert_eq!(left(&mut houses), 0);
     assert!(lots.contains(&front.lot_of_the_house()));
+}
+
+/// Two walls lie in the streets after one dawn, of two houses of different sizes: both are open, the house as large as
+/// the first stands whole, and all three are as solid and as open to her as before, since a fall takes neither a body nor
+/// a way in, and their fronts are found and pasted on as before. The next dawn stands both whole.
+#[test]
+fn two_walls_fallen_on_one_day_open_their_two_houses_and_leave_every_body_and_way_in() {
+    let mut city = a_wide_city(7);
+    let apart = Cell::new(2, 1);
+    for block in [BLOCK, apart] {
+        city.is_a(block, BlockPurpose::Residential);
+    }
+    let size = city.block(BLOCK).size;
+    let lots = [
+        city.lot(BLOCK, (0, size.y - 12), (12, 12)),
+        city.lot(BLOCK, (12, size.y - 12), (12, 12)),
+        city.lot(apart, (0, size.y - 16), (10, 16)),
+    ];
+    let map = city.map();
+    let mut houses = houses_on(&map);
+    let of_line = |houses: &Houses, line: usize, side, middle| {
+        let house = &houses.standing[line].house;
+        WallFall::new(house.lot, side, middle, house.floors(), 0)
+    };
+    let grounds = lots.map(|lot| map.grid().rect_of(lot));
+    let beside_the_first = Vec2::new(grounds[0].position.x() - 64.0, grounds[0].end().y() - 60.0);
+    let behind_the_third = Vec2::new(grounds[2].center().x(), grounds[2].position.y() - 64.0);
+    let orders = [
+        FrontOrder::StandWhole,
+        FrontOrder::LoseAWall(of_line(&houses, 0, Wall::West, beside_the_first)),
+        FrontOrder::LoseAWall(of_line(&houses, 2, Wall::North, behind_the_third)),
+    ];
+    let solids = |houses: &Houses| {
+        let mut found = Vec::new();
+        houses.solid_within(Rect::new(-1e5, -1e5, 2e5, 2e5), &mut found);
+        found
+    };
+    let fronts = |houses: &Houses| {
+        let found = grounds.map(|ground| {
+            let before = Vec2::new(ground.center().x(), ground.end().y() + 8.0);
+            houses.front_behind(before, 48.0).expect("a front")
+        });
+        (found, houses.walls_to_paste_on())
+    };
+    let (solid, ways_in, told) = (solids(&houses), houses.doorways(), fronts(&houses));
+    for ground in grounds {
+        let is_its = |door: &Rect| {
+            door.position.y() == ground.end().y()
+                && door.center().x() > ground.position.x()
+                && door.center().x() < ground.end().x()
+        };
+        assert!(ways_in.iter().any(is_its), "a way into each");
+    }
+    houses.carry_out(&orders, &map, &RunState::new(), &mut RunTrace::new());
+    let pictures = AllPictures::default();
+    let left_of = |houses: &mut Houses| -> Vec<Rect> {
+        drawn_by(houses, PictureNow::default(), &pictures)
+            .iter()
+            .filter_map(|drawn| match drawn.what {
+                Shape::Picture { picture, on, .. } => pictures
+                    .name_of(picture)
+                    .contains("house-falls")
+                    .then_some(on),
+                _ => None,
+            })
+            .collect()
+    };
+    let left = left_of(&mut houses);
+    let on_each = grounds.map(|ground| {
+        let is_on = |on: &&Rect| {
+            on.center().x() > ground.position.x() && on.center().x() < ground.end().x()
+        };
+        left.iter().filter(is_on).count()
+    });
+    // The bricks and what lies over them, of each of the two.
+    assert_eq!((left.len(), on_each), (4, [2, 0, 2]));
+    assert_eq!(solids(&houses), solid);
+    assert_eq!(houses.doorways(), ways_in);
+    assert_eq!(fronts(&houses), told);
+    houses.carry_out(&orders[..1], &map, &RunState::new(), &mut RunTrace::new());
+    assert!(left_of(&mut houses).is_empty());
 }
