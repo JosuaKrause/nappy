@@ -60,6 +60,17 @@ fn the_rule_of_the_pose_is_handed_what_the_event_is_and_what_is_seen_of_him() {
 }
 
 #[test]
+fn a_man_who_walks_is_drawn_on_the_ground_between_two_steps() {
+    let look = PursuerLook::new(|_, _| FigurePose::Walking);
+    let mut one = seen("door_guard");
+    (one.travelled, one.covered_last_step) = (30.0, 4.0);
+    let figure = ModelledFigure::Guard;
+    let name = |ground| figure.picture(FigurePose::Walking, 0, ground, None);
+    assert_ne!(name(28.0), name(30.0));
+    assert_eq!(Shot::between(&look, &one, 0.5).names(), [name(28.0)]);
+}
+
+#[test]
 fn one_who_stands_holds_himself_as_it_is_seen() {
     let stands = StandsNow {
         breathes_out: true,
@@ -84,7 +95,12 @@ fn whoever_he_holds_is_drawn_in_their_coat_behind_him_above_and_before_him_below
     let body =
         |table: &[(&str, &'static str)]| crate::common::picture_of(table, "side").expect("a view");
     let figure = ModelledFigure::Guard;
-    for (held_at, under) in [(Vec2::new(6.0, -4.0), true), (Vec2::new(6.0, 4.0), false)] {
+    // Level with him, which is where the side view puts them, they are behind him.
+    for (held_at, under) in [
+        (Vec2::new(6.0, -4.0), true),
+        (Vec2::new(6.0, 0.0), true),
+        (Vec2::new(6.0, 4.0), false),
+    ] {
         one.carried.held_at = held_at;
         for stepping in [false, true] {
             one.travelled = (0..200)
