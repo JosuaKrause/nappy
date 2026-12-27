@@ -3,4 +3,5 @@
 //! What stands here is asked by the manager through [`ports::SendsToHer`]; each question has a file of its own.
 
 mod encounters;
+mod queue;
 mod siting;
