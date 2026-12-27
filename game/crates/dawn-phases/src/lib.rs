@@ -33,7 +33,7 @@ pub use given::{Given, Standing};
 pub use made::{Made, Note, PartsOfADay};
 pub use mast_sites::mast_sites_of;
 pub use masts::SILENCED_MAST;
-pub use order::{Dawning, plan_the_dawn};
+pub use order::{Dawn, Dawning, plan_the_dawn};
 pub use roadblock_pieces::{Laid, pieces_of_a_roadblock};
 pub use sited::{RecipeRow, across_the_section, recipe_placement, street_ground};
 pub use view_bag::Bags;
