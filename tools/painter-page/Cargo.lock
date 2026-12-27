@@ -108,12 +108,15 @@ version = "0.1.0"
 dependencies = [
  "base",
  "controls",
+ "facts",
  "js-sys",
  "paint",
  "painter",
  "ports",
  "rows",
+ "screens",
  "shell",
+ "text-and-menus",
  "wasm-bindgen",
  "web-sys",
 ]
@@ -165,6 +168,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
+name = "screens"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "facts",
+ "paint",
+ "ports",
+ "rows",
+]
+
+[[package]]
 name = "shell"
 version = "0.1.0"
 dependencies = [
@@ -193,6 +207,17 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "text-and-menus"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "facts",
+ "paint",
+ "ports",
+ "rows",
 ]
 
 [[package]]
