@@ -43,3 +43,6 @@ impl Rule for WalkOpen {
         self.0.accepts(asked.city, &asked.candidate.plan)
     }
 }
+
+#[cfg(test)]
+mod tests;

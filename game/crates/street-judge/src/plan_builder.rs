@@ -149,3 +149,6 @@ fn as_it_stops(mover: Mover, passes_todays_bodies: bool) -> Mover {
         Mover::new(layers, mover.body_reach())
     }
 }
+
+#[cfg(test)]
+mod tests;

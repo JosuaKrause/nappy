@@ -41,3 +41,6 @@ impl Rule for WayAcross {
             .all(|piece| lines.keeps_the_ways_across(*city, piece, candidate, among))
     }
 }
+
+#[cfg(test)]
+mod tests;

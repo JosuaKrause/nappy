@@ -135,3 +135,6 @@ fn where_road_ends(city: CityNow<'_>, at: Vec2, front: Cell, within: f64) -> Vec
     });
     ends.into_iter().map(|end| FrontStop(vec![end])).collect()
 }
+
+#[cfg(test)]
+mod tests;

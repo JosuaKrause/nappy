@@ -64,3 +64,6 @@ impl Rule for PacingOpening {
         })
     }
 }
+
+#[cfg(test)]
+mod tests;
