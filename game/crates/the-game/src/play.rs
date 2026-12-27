@@ -255,10 +255,6 @@ impl Play {
                 if turned_home && self.end().is_none() {
                     self.with_the_events(Events::owe_the_return);
                 }
-                let turned_home = self.told[told_before..].contains(&Told::ReturnBegan);
-                if turned_home && self.end().is_none() {
-                    self.with_the_events(Events::owe_the_return);
-                }
             }
         }
         if pause == Pause::No && self.end().is_some() {

@@ -24,7 +24,7 @@ pub use around::AroundTheEvents;
 pub use blackout::Blackout;
 pub use dawn::{BeforeTheRows, before_the_rows, hold_the_streets};
 pub use living::Living;
-pub(crate) use living::{age_when_warned, as_warned, warned_to_come};
+pub(crate) use living::warned_to_come;
 pub use posters::{AroundTheWalls, Pastes, PosterWalls};
 pub use streaming::StreamsBy;
 pub use walk_plans::WalkPlans;

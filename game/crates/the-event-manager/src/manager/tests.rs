@@ -7,6 +7,7 @@ mod doored;
 mod dressed;
 mod kept;
 mod lost;
+mod old_game;
 mod pasted;
 mod shown;
 mod solids;
@@ -285,6 +286,11 @@ const EAST: Vec2 = Vec2 { x: 1.0, y: 0.0 };
 
 /// A day's routes of which one runs through `tile`.
 fn routes_through(street: &Street, tile: base::Cell) -> RouteTree {
+    routes_through_all(street, &[tile])
+}
+
+/// A day's routes that run through each of `tiles`.
+fn routes_through_all(street: &Street, tiles: &[base::Cell]) -> RouteTree {
     let map = &street.ground.map;
     let city = CityNow {
         map,
@@ -293,7 +299,9 @@ fn routes_through(street: &Street, tile: base::Cell) -> RouteTree {
     let grid = Rc::new(ReachabilityGrid::build(city, None));
     let corridor = Corridor::new(FoundCorridor::default(), grid.clone(), map);
     let mut branches_of_node = OrderedMap::new();
-    branches_of_node.insert(grid.node_at(tile), Vec::new());
+    for tile in tiles {
+        branches_of_node.insert(grid.node_at(*tile), Vec::new());
+    }
     let grown = GrownRoutes {
         branches: Vec::new(),
         parents: OrderedMap::new(),
@@ -586,6 +594,8 @@ fn a_man_let_out_is_told_with_the_crowd_lent_where_the_word_is_said_in_it() {
         }
         let now = street.manager.living().now(man).expect("it lives");
         assert_eq!(now.is.after_a_passer_by, in_the_crowd);
+        // He walks back to where his vehicle stands, not to where he does.
+        assert_eq!(now.ways, [Vec2::new(200.0, 48.0)]);
     }
 }
 

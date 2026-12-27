@@ -50,25 +50,3 @@ fn a_place_shut_off_from_her_is_none() {
         None
     );
 }
-
-#[test]
-fn a_place_in_its_lane_is_ahead_against_the_way_it_drives() {
-    let mut street = Street::new();
-    let row = street.row("police_patrol").as_sent_ahead();
-    street.her.place = at(Cell::new(40, 2));
-    street.view.picture = Rect::at(
-        street.her.place - Vec2::new(300.0, 200.0),
-        Vec2::new(600.0, 400.0),
-    );
-    let her = street.her.place;
-    let around = street.around();
-    let lane = Lane {
-        at: at(Cell::new(0, 3)),
-        going: Vec2::LEFT,
-        low: 16.0,
-        high: 80.0 * 32.0 - 16.0,
-    };
-    let place = in_its_lane(&row, her, &lane, &around).expect("the lane is open");
-    assert_eq!(place.y(), lane.at.y());
-    assert!(place.x() > around.view.picture().end().x(), "{place:?}");
-}

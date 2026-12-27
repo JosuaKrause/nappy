@@ -163,7 +163,7 @@ impl ByRoad<'_, '_> {
             low,
             high,
         };
-        let Some(place) = down_her_line::in_its_lane(self.row, at, &lane, self.around) else {
+        let Some(place) = lane.place_for(self.row, at, self.around) else {
             return Vec::new();
         };
         if self.row.is_warned_in_its_lane()

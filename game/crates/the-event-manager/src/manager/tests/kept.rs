@@ -1,9 +1,9 @@
 //! What the list and the day's plans keep of one another: who is made and on what ground, what a plan remembers of an event
 //! that left, what comes again, and what the events charge the baby.
 
-use super::super::living::{age_when_warned, warned_to_come};
+use super::super::living::warned_to_come;
 use super::{AroundTheEvents, EAST, StreamsBy, Street, dressed};
-use base::{Vec2, tuning};
+use base::Vec2;
 use facts::{EventId, EventPlan, PlanId, WorldMap};
 use ports::{
     DaysPlans, EventWord, EventsAtHand, ExcitementSources, LiveEvents, SourceId, Spawn, Told,
@@ -66,6 +66,10 @@ fn what_is_made_takes_its_ground_after_the_heaps_there_gave_way() {
     let to = AT + EAST * 320.0;
     street.tell(id, EventWord::MoveTo(to));
     assert_eq!(street.ground.made_way, [AT, to]);
+    let moved = street.shut_tiles();
+    assert!(first.iter().all(|tile| !moved.contains(tile)), "{moved:?}");
+    // The old ground is free before the heaps look for somewhere to go.
+    assert_eq!(street.ground.held_at_each_way, [0, 0]);
     // The old writing is taken off before the new one, so no tile counts it twice.
     let counts = street.ground.obstructed_tiles().values();
     assert!(counts.copied().all(|owners| owners == 1));
@@ -254,12 +258,48 @@ fn a_plan_sets_off_once_and_only_while_it_may() {
     let plan = street.lay("dog_walker", AT);
     let spent = street.lay("dog_walker", AT);
     street.plans.today_mut(spent).spend();
-    assert!(street.manager.living().may_set_off(plan));
-    for (which, goes) in [(plan, true), (plan, false), (spent, false)] {
+    let row = street.row("dog_walker");
+    let nowhere = street.plans.add(EventPlan::new(&row, Vec2::INF, &[]));
+    let may = |street: &Street, which| {
+        let living = street.manager.living();
+        living.may_set_off(&street.plans, which)
+    };
+    assert!(may(&street, plan));
+    assert!(!may(&street, spent) && !may(&street, nowhere));
+    for (which, goes) in [
+        (plan, true),
+        (plan, false),
+        (spent, false),
+        (nowhere, false),
+    ] {
         let id = street.living_on(|living, around| living.set_off(&mut around.on(), which));
         assert_eq!(id.is_some(), goes);
     }
-    assert!(!street.manager.living().may_set_off(plan));
+    assert!(!may(&street, plan), "it is in the world");
+}
+
+/// The last night's explosions go off once: she is still near the place as the event goes, and no badge may come up for
+/// it again.
+#[test]
+fn what_went_off_and_is_over_may_not_set_off_again() {
+    let mut street = Street::new(dressed::nothing);
+    let plan = street.lay("finale_explosion", AT);
+    let id = street.living_on(|living, around| living.set_off(&mut around.on(), plan));
+    street.tell(id.expect("it came"), EventWord::TakeAway);
+    street.step(0.1);
+    assert!(street.of(plan).is_none());
+    assert!(!street.manager.living().may_set_off(&street.plans, plan));
+}
+
+#[test]
+fn what_a_place_sets_off_comes_with_its_warning_behind_it() {
+    let mut street = Street::new(dressed::nothing);
+    let plan = street.lay("finale_explosion", AT);
+    let id = street.living_on(|living, around| living.set_off(&mut around.on(), plan));
+    let now = street.manager.living().now(id.expect("it came"));
+    let spent = street.row("finale_explosion").age_when_warned();
+    assert!(spent > 0.0);
+    assert_eq!(now.expect("it lives").age, spent);
 }
 
 /// The ground was found out of her sight for both, and by the next step she may have walked on.
@@ -465,18 +505,10 @@ fn a_day_that_ends_leaves_every_plan_out_of_the_world_and_every_clock_at_nothing
 }
 
 #[test]
-fn one_who_was_warned_of_comes_as_old_as_its_warning_and_is_loudest_as_it_reaches_her() {
+fn one_who_was_warned_of_comes_as_old_as_its_warning_and_one_who_waits_comes_new() {
     let street = Street::new(dressed::nothing);
     let pulses = street.row("loose_dog").as_warned_first();
-    let beat = pulses.pulses_every();
-    let flight = base::offscreen::min_boundary() / (pulses.speed() + tuning::WALK_SPEED);
-    let age = age_when_warned(&pulses);
-    let spent = pulses.telegraphs_for();
-    assert!(age >= spent - beat * 0.001 && age < spent + beat);
-    let into_its_beat = (age + flight) % beat;
-    assert!((into_its_beat - beat * 0.5).abs() < 1e-9, "{into_its_beat}");
-    let still = street.row("charging_dog");
-    assert_eq!(age_when_warned(&still), still.telegraphs_for());
+    let age = pulses.age_when_warned();
     let way = vec![AT, AT + EAST * 100.0];
     let asked = warned_to_come(&pulses, way.clone(), &street.ground);
     assert!(asked.was_warned);
@@ -587,4 +619,53 @@ fn a_plan_moved_near_her_is_looked_at_again() {
     street.living_on(|living, around| living.move_the_body(&mut around.on(), plan));
     street.step(0.1);
     assert!(street.of(plan).is_some());
+}
+
+#[test]
+fn what_is_left_behind_faces_east_whichever_way_the_one_before_it_faced() {
+    let mut street = Street::new(dressed::the_first_of_all_leaves_one);
+    let row = street.row("dog_walker");
+    let first = street.spawn_row(&Spawn::at(&row, AT, EAST * -1.0));
+    street.step(0.1);
+    let living = street.manager.living();
+    let ids = LiveEvents::ids(living);
+    assert_eq!((ids.len(), ids[0]), (2, first));
+    assert_eq!(living.now(ids[1]).expect("it lives").facing, EAST);
+}
+
+/// A step runs past the time the next one is due, and the clock keeps what it ran over.
+#[test]
+fn the_clock_of_what_comes_again_keeps_what_a_step_ran_over() {
+    let mut street = Street::new(dressed::nothing);
+    // Due at 5 s and every ten after.
+    let plan = street.comes_again(AT, |_| {});
+    street.step(5.9);
+    let first = street.of(plan).expect("it was due");
+    street.tell(first, EventWord::TakeAway);
+    street.step(9.0);
+    assert!(street.of(plan).is_none(), "14.9 s");
+    street.step(0.2);
+    assert!(street.of(plan).is_some(), "15.1 s");
+}
+
+/// He is seen when eight tenths of him are in the picture, not at his first pixel.
+#[test]
+fn a_pelican_is_sighted_once_eight_tenths_of_him_are_in_the_picture() {
+    let mut street = Street::new(dressed::draws_a_square);
+    let asked = Spawn {
+        is_the_pelican: true,
+        ..Spawn::at(&street.row("cyclist"), AT, EAST)
+    };
+    let id = street.spawn_row(&asked);
+    let sighted = Told::PelicanSighted(id, "cyclist");
+    // His 16 px square begins 8 px west of his place.
+    let picture =
+        |px: f64| base::Rect::at(Vec2::new(AT.x() - 108.0 + px, 0.0), Vec2::new(100.0, 100.0));
+    street.view.picture = picture(12.0);
+    street.step(0.1);
+    assert_eq!(street.told_times(&sighted), 0, "three quarters");
+    street.view.picture = picture(14.0);
+    street.step(0.1);
+    street.step(0.1);
+    assert_eq!(street.told_times(&sighted), 1, "seven eighths, told once");
 }

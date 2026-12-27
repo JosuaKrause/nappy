@@ -171,36 +171,35 @@ impl Living {
     pub fn stream_around(&mut self, at: Vec2, on: &mut GroundAndPlans<'_>) {
         let radius = self.streams_by.radius();
         self.reach.pick(at, radius, &*on.plans);
-        let picked = std::mem::take(&mut self.reach.picked);
-        for plan in &picked {
+        // By line, since each that comes in asks the list whether it is in it. Nothing in the walk picks anew.
+        for line in 0..self.reach.picked.len() {
+            let plan = self.reach.picked[line];
             let distance = on
                 .plans
-                .today(*plan)
-                .streaming_distance_from(on.plans.plan(*plan), at);
+                .today(plan)
+                .streaming_distance_from(on.plans.plan(plan), at);
             if distance == f64::INFINITY {
                 continue;
             }
-            let kept = self.streamed.get(plan).copied().unwrap_or_default();
+            let kept = self.streamed.get(&plan).copied().unwrap_or_default();
             // One that waits to come again comes by its clock and not by her.
             if kept.comes_in > 0.0 {
                 continue;
             }
             match kept.live {
                 None if distance <= radius => {
-                    self.stream_in(on, *plan);
+                    self.stream_in(on, plan);
                 }
                 Some(id)
                     if distance > radius + tuning::EVENT_STREAM_HYSTERESIS
-                        && !on.plans.today(*plan).is_kept_in_the_world()
+                        && !on.plans.today(plan).is_kept_in_the_world()
                         && !self.could_be_watched(id, at) =>
                 {
-                    self.stream_out(on, *plan);
+                    self.stream_out(on, plan);
                 }
                 None | Some(_) => {}
             }
         }
-        // They are of the picking this began with, which holds each that came in.
-        self.reach.picked = picked;
     }
 
     /// Whether she may be watching it: it may be near her though the way it was given lies far behind.
@@ -363,6 +362,16 @@ impl Living {
             .leave_the_world(EventSave::aged(arrives_aged));
     }
 
+    /// Whether a plan a place sets off may come: it has a place, is not over for the day and has no event in the world.
+    pub(super) fn waits_to_set_off(&self, plans: &dyn DaysPlans, plan: PlanId) -> bool {
+        !plans.today(plan).is_spent()
+            && plans.plan(plan).is_placed()
+            && self
+                .streamed
+                .get(&plan)
+                .is_none_or(|kept| kept.live.is_none())
+    }
+
     /// What a place set off comes where its warning pointed, its telegraph spent, and what it leaves behind comes with it in
     /// this step: the ground was found out of her sight for both, and by the next step she may have walked on.
     pub(super) fn comes_from_its_place(
@@ -370,16 +379,12 @@ impl Living {
         on: &mut GroundAndPlans<'_>,
         plan: PlanId,
     ) -> Option<EventId> {
-        let of_it = on.plans.plan(plan);
-        let today = on.plans.today(plan);
-        let is_in = self
-            .streamed
-            .get(&plan)
-            .is_some_and(|kept| kept.live.is_some());
-        if today.is_spent() || !of_it.is_placed() || is_in {
+        if !self.waits_to_set_off(&*on.plans, plan) {
             return None;
         }
-        let aged = super::living::age_when_warned(of_it.row());
+        let of_it = on.plans.plan(plan);
+        let today = on.plans.today(plan);
+        let aged = of_it.row().age_when_warned();
         let asked = Spawn {
             was_warned: true,
             aged,

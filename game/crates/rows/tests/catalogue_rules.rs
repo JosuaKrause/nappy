@@ -349,3 +349,39 @@ fn every_vehicle_of_a_kind_lets_out_the_same_man() {
     }
     assert!(asked > 0);
 }
+
+/// The old `EventSpawner.as_warned()` and `age_when_warned()`, for whatever is made only once its warning has run.
+#[test]
+fn whatever_is_made_after_its_warning_comes_in_with_its_telegraph_spent_and_loud_as_it_reaches_her()
+{
+    for row in every(&catalogue()) {
+        let warned = row.as_warned();
+        assert!(warned.warns_before_it_exists(), "{}", row.id());
+        assert_eq!(
+            Rc::ptr_eq(&warned, &row),
+            row.warns_before_it_exists(),
+            "{}",
+            row.id()
+        );
+        let spent = row.telegraphs_for();
+        let age = row.age_when_warned();
+        let beat = row.pulses_every();
+        if beat <= 0.0 || !row.moves() || row.speed() <= 0.0 {
+            assert_eq!(age, spent, "{}", row.id());
+            continue;
+        }
+        assert!(
+            age > spent - beat * 0.001 && age < spent + beat,
+            "{}: {age}",
+            row.id()
+        );
+        // As old as puts the middle of a beat on the moment it reaches her from just out of sight.
+        let flight = base::offscreen::min_boundary() / (row.speed() + tuning::WALK_SPEED);
+        let into = (age + flight).rem_euclid(beat);
+        assert!(
+            is_equal_approx(into, beat * 0.5),
+            "{}: {into} of {beat}",
+            row.id()
+        );
+    }
+}

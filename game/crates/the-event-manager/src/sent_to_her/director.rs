@@ -16,8 +16,8 @@ use super::set_off::SetOff;
 use super::sited::{self, Sited};
 use super::siting::{Siting, ToLay};
 use super::units_ahead::{self, UnitsAhead};
-use super::{as_warned, is_under_way, men_out};
-use crate::manager::{age_when_warned, warned_to_come};
+use super::{is_under_way, men_out};
+use crate::manager::warned_to_come;
 use base::{Cell, EventKind, Vec2, run_trace};
 use facts::{BodyOwner, EventId, EventPlan, PlanId};
 use ports::{
@@ -163,7 +163,7 @@ impl Director {
         let aged = if row.is_sent_ahead() {
             row.age_at_a_point_of_its_beat(self.queue.draw())
         } else {
-            age_when_warned(row)
+            row.age_when_warned()
         };
         let asked = Spawn {
             aged,
@@ -427,7 +427,7 @@ impl Director {
         around: &mut AroundHer<'_>,
     ) -> Comes {
         let (row, her) = (&warning.row, around.her.place);
-        let Some(place) = down_her_line::in_its_lane(row, her, lane, around) else {
+        let Some(place) = lane.place_for(row, her, around) else {
             return Comes::NotYet;
         };
         let clear = self.ways.among_all();
@@ -647,7 +647,7 @@ fn warn_of(
     is_the_pelican: bool,
     around: &mut AroundHer<'_>,
 ) {
-    let row = as_warned(row);
+    let row = row.as_warned();
     around.warnings.put_up(Warned {
         logged_name: picture_names::named_for_the_log(row.id(), is_the_pelican),
         row,
@@ -684,7 +684,7 @@ fn warn_in_its_lane(row: &Rc<EventDef>, her: Vec2, path: &[Vec2], around: &mut A
         low,
         high,
     };
-    if let Some(place) = down_her_line::in_its_lane(row, her, &lane, around) {
+    if let Some(place) = lane.place_for(row, her, around) {
         let way = ComesBy::ItsLane {
             lane: first,
             going,

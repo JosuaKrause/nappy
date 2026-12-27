@@ -43,7 +43,7 @@ impl SetOff {
             } else if here.distance_to(plan.placed_at()) > self.how_near(id, around) {
                 continue;
             }
-            if around.events.may_set_off(id) {
+            if around.events.may_set_off(&*around.on.plans, id) {
                 self.warn_of(id, here, around);
             }
         }
@@ -76,7 +76,7 @@ impl SetOff {
         if !is_out_of_sight(&row, start, comes_nearer_meanwhile(&row), around) {
             return;
         }
-        let row = super::as_warned(&row);
+        let row = row.as_warned();
         around.warnings.put_up(Warned {
             logged_name: row.id().to_owned(),
             row,

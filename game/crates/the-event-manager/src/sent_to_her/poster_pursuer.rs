@@ -137,7 +137,7 @@ impl PosterPursuer {
             self.owe(row, her, around);
             return;
         };
-        let row = super::as_warned(&row);
+        let row = row.as_warned();
         around.warnings.put_up(Warned {
             logged_name: row.id().to_owned(),
             row,
