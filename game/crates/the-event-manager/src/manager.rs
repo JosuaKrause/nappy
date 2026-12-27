@@ -10,6 +10,7 @@ mod blackout;
 mod dawn;
 mod doors;
 mod living;
+mod posters;
 mod shot;
 mod sources;
 mod streaming;
@@ -21,6 +22,7 @@ pub use around::AroundTheEvents;
 pub use blackout::Blackout;
 pub use dawn::{BeforeTheRows, before_the_rows, hold_the_streets};
 pub use living::Living;
+pub use posters::{AroundTheWalls, Pastes, PosterWalls};
 pub use streaming::StreamsBy;
 
 use base::Vec2;

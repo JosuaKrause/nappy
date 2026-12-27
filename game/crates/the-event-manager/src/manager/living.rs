@@ -39,6 +39,8 @@ pub struct Living {
     huts_to_leave: Vec<(GateId, EventId)>,
     /// What one event says to others in its step; empty between two events, and kept for its room.
     words: Vec<(EventId, EventWord)>,
+    /// The list as a walk over it began, for what changes the list as it goes; kept for its room.
+    walked: Vec<EventId>,
     pub(super) streamed: OrderedMap<PlanId, Streamed>,
     /// Whose plan a live event is of. A plan may have let go of one that stays.
     pub(super) plan_of: OrderedMap<EventId, PlanId>,
@@ -66,6 +68,7 @@ impl Living {
             last_word_of_her: None,
             huts_to_leave: Vec::new(),
             words: Vec::new(),
+            walked: Vec::new(),
             streamed: OrderedMap::new(),
             plan_of: OrderedMap::new(),
             reach: Reach::default(),
@@ -184,11 +187,24 @@ impl Living {
         self.latches.clear();
     }
 
+    /// The list as it stands now, to be walked while it changes, and given back by [`Living::has_walked`].
+    pub(super) fn begin_a_walk(&mut self) -> Vec<EventId> {
+        let mut walked = std::mem::take(&mut self.walked);
+        walked.clear();
+        walked.extend_from_slice(LiveEvents::ids(&self.live));
+        walked
+    }
+
+    pub(super) fn has_walked(&mut self, walked: Vec<EventId>) {
+        self.walked = walked;
+    }
+
     /// Everybody hears where she is; of the barriers that count as one, all but `strongest` hear that they are outranked.
     pub(super) fn tell_of_her(&mut self, her: &HerNow, strongest: Option<EventId>) {
         self.last_word_of_her = Some(her.clone());
         self.outranked.clear();
-        for id in LiveEvents::ids(&self.live).to_vec() {
+        for line in 0..LiveEvents::ids(&self.live).len() {
+            let id = LiveEvents::ids(&self.live)[line];
             if let Some(event) = self.live.get_mut(id) {
                 event.mind_her(her);
                 let counts_as_one = event.now().is.counted_as_one_barrier;
@@ -209,7 +225,8 @@ impl Living {
         sender: &dyn SendsToHer,
         around: &mut AroundTheEvents<'_>,
     ) {
-        for id in LiveEvents::ids(&self.live).to_vec() {
+        let walked = self.begin_a_walk();
+        for &id in &walked {
             let mut words = std::mem::take(&mut self.words);
             self.lend(id, |event, chase, others| {
                 event.step(
@@ -226,6 +243,7 @@ impl Living {
             }
             self.words = words;
         }
+        self.has_walked(walked);
     }
 
     /// The pushes of all who meet her, added up in the list's order.
@@ -236,13 +254,15 @@ impl Living {
     ) -> Vec2 {
         let mut push = Vec2::ZERO;
         let mut words = std::mem::take(&mut self.words);
-        for id in LiveEvents::ids(&self.live).to_vec() {
+        let walked = self.begin_a_walk();
+        for &id in &walked {
             let met = self.lend(id, |event, chase, others| {
                 event.meet_her(&mut around.an_event(sender, chase, others, &mut words))
             });
             push += met.unwrap_or_default();
             self.note_where_it_came_to(id, &mut *around.plans);
         }
+        self.has_walked(walked);
         words.clear();
         self.words = words;
         push

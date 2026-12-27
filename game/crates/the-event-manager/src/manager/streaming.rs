@@ -125,7 +125,8 @@ impl Living {
     }
 
     fn retire_the_gone(&mut self, on: &mut GroundAndPlans<'_>) {
-        for id in LiveEvents::ids(&self.live).to_vec() {
+        let walked = self.begin_a_walk();
+        for &id in &walked {
             self.successor_of(on, id);
             let is_gone =
                 LiveEvents::now(&self.live, id).is_some_and(|now| now.phase == EventPhase::Gone);
@@ -134,6 +135,7 @@ impl Living {
                 self.take_out(on, id);
             }
         }
+        self.has_walked(walked);
     }
 
     /// Its event is over, so walking back past the place does not start it anew; one that comes again waits for its time.

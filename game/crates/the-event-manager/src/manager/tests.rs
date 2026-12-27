@@ -3,6 +3,7 @@
 
 mod begun;
 mod dressed;
+mod pasted;
 mod shown;
 mod summoned;
 

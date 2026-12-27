@@ -264,6 +264,10 @@ impl ports::Dressing for Dressing {
     fn keeps_bare(&self, tile: Cell) -> bool {
         self.graffiti.keeps_bare(tile)
     }
+
+    fn has_a_tag_place(&self, tile: Cell) -> bool {
+        self.graffiti.has_a_place_at(tile)
+    }
 }
 
 #[cfg(test)]
