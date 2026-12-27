@@ -2,7 +2,8 @@ extends Node
 ## **Plays short days of the old game and writes down what the flow did in every step**: `ask.sh` runs it, one boot of the
 ## game for each case. It boots the game from `main.tscn` under this node, as `recordings/steps/record.gd` does, and plays
 ## a case's script through it: the title's press, a press that skips, the baby put to sleep, woken or made to cry, what
-## hits her, her put down somewhere, a screen's continue. Set in the environment:
+## hits her, her put down somewhere, a screen's continue, the window left, Escape, the screen turned, a run picked up
+## from a save. Set in the environment:
 ##
 ## - `DAYS_OUT`: the file. `DAYS_CASE`: the case's name, in `CASES`.
 ##

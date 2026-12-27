@@ -109,7 +109,10 @@ fn escape_opens_a_pause_by_the_screen_that_stands() {
     assert!(!flow.takes_a_pause(&section), "the epilogue");
     flow.show_ending();
     assert!(!flow.takes_a_pause(&unbegun), "the ending a load came to");
-    let mut won = day(DaySpec::for_section(1, 100.0, "", DEFAULT_ESCAPE_BAG), false);
+    let mut won = day(
+        DaySpec::for_section(1, 100.0, "", DEFAULT_ESCAPE_BAG),
+        false,
+    );
     won.engage(&mut Vec::new());
     won.reach_the_exit();
     assert!(flow.takes_a_pause(&won), "over a won run's ending");
