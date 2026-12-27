@@ -9,13 +9,12 @@ each other whatever their order, and the order apart. What is left out has a nam
 over:
 
   outside       what lies outside the picture: the old game's list reaches a tile further than the new one's
-  thought       the cloud over her and what is in it, with her words, as long as the new game has no hints
-  lesson        the line that says how she walks: her words take its place in the old game
   own time      who sits, stands and plays in a park: the old game's figures live only while their ground is loaded, the
                 new one's all day
   shade         the shade on a roof, which the new painter lays in pieces
   text's corner a number of a meter, `home` and a distance: the old list says where the box of a right-aligned or
-                centered word begins, the new one where the word does
+                centered word begins, the new one where the word does, half a px beside it for a line of an odd width
+  turn          a whole turn more: a sign turned by three quarters one way is the one turned by a quarter the other way
   redraw        a place less than 0.3 px off: the old game draws a figure anew only where its picture changes
 
   --step N      also prints what differs in that step. Without it the first of each kind is named.
@@ -24,6 +23,7 @@ Ends with 0 where nothing else differs in any step, 1 where something does, 2 wh
 """
 
 import argparse
+import math
 import re
 import struct
 import sys
@@ -37,10 +37,11 @@ OF_THE_PARK = (
     "illustrated/long-shadows/park_",
     "illustrated/long-shadows/bench_",
 )
-SHADOWS, STANDING, OVER_HER, SCREEN = 6, 7, 9, 12
+SHADOWS, STANDING, SCREEN = 6, 7, 12
 REDRAWN = 0.3
+HALF_A_PX = 0.5
+TURNED = 10
 VIEW = (640.0, 360.0)
-THOUGHT_SIZE = 26.0
 
 type Thing = tuple[str | float | int, ...]
 type Step = dict[str, list[Thing]]
@@ -91,11 +92,10 @@ def read(path: Path) -> dict[int, Step]:
 
 def is_left_out(thing: Thing) -> bool:
     name, layer = str(thing[0]), thing[5]
-    if layer == OVER_HER or name.startswith(OF_THE_PARK):
+    if name.startswith(OF_THE_PARK):
         return True
     if layer == SCREEN:
-        is_a_number = re.fullmatch(r" *\d+( m)?|home", name) is not None
-        return is_a_number or thing[9] == THOUGHT_SIZE or name.startswith(("Tap to walk", "Press "))
+        return re.fullmatch(r" *\d+( m)?|home", name) is not None
     return name == "outline" and layer == STANDING
 
 
@@ -109,15 +109,19 @@ def seen(step: Step) -> list[Thing]:
         is_outside = x >= left + VIEW[0] or y >= top + VIEW[1] or x + width <= left or y + height <= top
         if (thing[5] != SCREEN and is_outside) or is_left_out(thing):
             continue
+        same_turn = float(thing[TURNED]) % math.tau
+        said = (*thing[:TURNED], 0.0 if math.isclose(same_turn, math.tau) else same_turn, *thing[TURNED + 1 :])
         # A zero is a zero, whatever its sign.
-        shown.append(tuple(round(value, 2) + 0.0 if isinstance(value, float) else value for value in thing))
+        shown.append(tuple(round(value, 2) + 0.0 if isinstance(value, float) else value for value in said))
     return shown
 
 
 def is_redrawn(one: Thing, two: Thing) -> bool:
     if one[:6] != two[:6] or one[8:] != two[8:]:
         return False
-    return all(abs(float(one[at]) - float(two[at])) <= REDRAWN for at in (6, 7))
+    is_a_line = one[5] == SCREEN and " " in str(one[0])
+    beside = HALF_A_PX if is_a_line else REDRAWN
+    return all(abs(float(one[at]) - float(two[at])) <= beside for at in (6, 7))
 
 
 def differs(old: list[Thing], new: list[Thing]) -> tuple[list[Thing], list[Thing]]:

@@ -472,7 +472,9 @@ impl Play {
         }
         while let Some(dawning) = self.dawning.take() {
             if let Dawning::Done(day) = dawning {
+                let covered = self.day.covered;
                 (self.day, self.events) = *day;
+                self.day.covered = covered;
                 break;
             }
             self.dawning = Some(go_on_dawning(
@@ -489,6 +491,7 @@ impl Play {
         self.loss_behind = None;
         self.lands = None;
         self.orders.clear();
+        self.begin_to_think();
         self.begin_the_morning();
     }
 }

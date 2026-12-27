@@ -7,7 +7,7 @@ use base::screen::DESIGN_SIZE;
 use controls::Controls;
 use day_flow::{Mode, Moment};
 use paint::DrawList;
-use ports::{ScreenFit, ScreenInput, SeenGround};
+use ports::{ScreenFit, ScreenInput};
 use rows::RunConfig;
 use screens::{
     Camera, DangerEdge, Hud, HudNow, HudSetup, Paper, Pause, Pressed, SummaryScreen, Title,
@@ -146,7 +146,7 @@ impl Front {
         self.hud.step(delta, &self.hud_now(play));
         let events = play.events();
         let her = play.day().her();
-        let view: SeenGround = her.camera().view(None);
+        let view = play.day().view();
         let badges = events.manager().warnings().badges();
         self.edge
             .measure(delta, her.now().place, events.living(), &badges, &view);

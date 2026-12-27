@@ -6,6 +6,7 @@ use crate::tried::{read, table};
 use paint::{Layer, Pictures, Shape};
 use ports::{Crowd, Dressing, LiveEvents};
 
+mod thoughts;
 mod whole_days;
 
 const STEP: f64 = 1.0 / 30.0;

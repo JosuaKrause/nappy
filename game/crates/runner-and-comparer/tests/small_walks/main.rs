@@ -80,30 +80,27 @@ fn is_the_same(report: &Report, but_for: &[Differs], by_the_page: &[Differs]) {
     }
 }
 
-/// Lead by the lesson's route to the park and home, 1,201 steps. Left: her thoughts and the flow of a day's end in what is
-/// told, and that her place is noted in the step in which she is put down from her door.
+/// Lead by the lesson's route to the park and home, 1,201 steps. Left: that her place is noted in the step in which she is put
+/// down from her door.
 #[test]
 fn the_first_day_is_the_old_games_to_its_last_step() {
     let report = played("day-01");
-    is_the_same(
-        &report,
-        &[("given", 18, 2), ("told", 113, 16)],
-        &[("events", 6, 91)],
-    );
+    is_the_same(&report, &[("given", 18, 2)], &[("events", 6, 91)]);
     // As many of them in every step all the same.
     let events = group_named("events").expect("a group");
     let events = report.tallies.iter().find(|tally| tally.group == events);
     assert_eq!(events.expect("it is compared").counts_differ, 0);
 }
 
-/// To step 443. In the next she completes the day's task, and what follows of it is the resistance's.
+/// To step 443, but for the thought about the chalk mark, which the resistance's tasks will say. In the next step she completes
+/// the day's task, and what follows of it is theirs.
 #[test]
 fn the_sixth_day_is_the_old_games_until_she_does_her_task() {
     let report = played("day-06");
     is_the_same(
         &report,
         &[
-            ("told", 87, 13),
+            ("told", 87, 12),
             ("day", 444, 82),
             ("warnings", 444, 15),
             ("events", 459, 67),

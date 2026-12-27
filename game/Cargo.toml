@@ -31,6 +31,7 @@ day-flow = { path = "crates/day-flow" }
 figures = { path = "crates/figures" }
 finding-the-way = { path = "crates/finding-the-way" }
 her = { path = "crates/her" }
+hints = { path = "crates/hints" }
 houses = { path = "crates/houses" }
 painter = { path = "crates/painter" }
 park-people = { path = "crates/park-people" }

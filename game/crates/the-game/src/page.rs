@@ -305,6 +305,7 @@ impl Page {
             self.note_how_far_apart(play, lent);
         }
         self.hear(play, may_step, lent);
+        play.cover(&self.controls.now().covered);
         if may_step && play.advance_the_fade(lent.turn.seconds) {
             self.front.close_the_title();
             self.wait_at_her_door();

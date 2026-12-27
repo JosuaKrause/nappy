@@ -13,17 +13,20 @@ use day_flow::{
     TheLoss, finish_day, what_ended_the_day,
 };
 use facts::{CityNow, RunState};
+use figures::ThoughtOverHer;
+use hints::HintWatch;
 use paint::{
     DrawList, Drawn, HaloNow, Harbor, Layer, Look, PictureNow, Pictures, Shape, SheetId, Shine,
     lay_over_the_grey, light_of_the_day, street_lamps_strength,
 };
 use ports::{
     AllThatLands, CITY_STEP, CameraWay, CrowdView, Dressing as _, EndsTheEventsDay,
-    ExcitementSources, Fronts as _, GroundForTheBaby, HerKeys, HerOrder, HerOrders, HerPlaced,
-    InView, LiveEvents, Pause, SolidNearHer, SolidThings, SourceId, StepPart, Summary,
+    ExcitementSources, Fronts as _, GroundForTheBaby, HerKeys, HerNow, HerOrder, HerOrders,
+    HerPlaced, InView, LiveEvents, Pause, SolidNearHer, SolidThings, SourceId, StepPart, Summary,
     TakesHerPlace, TakesOrders, Told, WorkClock, all_that_lands,
 };
 use rows::RunConfig;
+use rows::barrier_kit::force_on;
 use slide::BodySlide;
 use std::rc::Rc;
 
@@ -104,6 +107,8 @@ pub struct Play {
     /// What ended the day, for the beat that follows in the same step.
     loss_behind: Option<day_flow::Behind>,
     halo: screens::ExcitementHalo,
+    /// What she thinks. One for the whole run, since what it has taught her is counted there.
+    hints: HintWatch,
     /// The title stands, going to black included: she is not there yet.
     is_at_the_title: bool,
     /// She waits behind the title or her door: nothing of the day sees her yet.
@@ -187,11 +192,13 @@ impl Play {
             has_begun: false,
             loss_behind: None,
             halo: screens::ExcitementHalo::default(),
+            hints: HintWatch::new(),
             still: None,
             is_at_the_title: false,
             stands_aside: false,
             has_been_met: true,
         };
+        play.begin_to_think();
         play.set_the_meters_asked_for();
         play
     }
@@ -366,13 +373,13 @@ impl Play {
                 self.run_the_scenes(delta);
             }
             StepPart::LedByAScene => self.lead_her(delta),
+            StepPart::Hints => self.think(delta),
             // The crowd steps it itself, within its own part.
             StepPart::CarFreeStart
             // Nobody is there yet who steps in these.
             | StepPart::BuildingClock
             | StepPart::Contact
             | StepPart::TaskDone
-            | StepPart::Hints
             | StepPart::ToldIsRead
             | StepPart::Observers => {}
         }
@@ -381,7 +388,7 @@ impl Play {
     /// The crews and the sheets she tears.
     fn step_the_posters(&mut self, delta: f64) {
         let her = self.day.her.now();
-        let view = self.day.her.camera().view(None);
+        let view = self.day.view();
         let seen = (
             &view as &dyn InView,
             self.events.living() as &dyn LiveEvents,
@@ -405,6 +412,52 @@ impl Play {
         baby.step(delta, her, &city, &ground, &mut sources, &mut self.told);
         let is_awake = baby.now().state == base::BabyState::Awake;
         self.day.her.hear_of_the_baby(is_awake, baby.cue());
+    }
+
+    /// Lends her thoughts what they read of the game and what they write on. **No chalk mark is on offer as long as nobody
+    /// has written the resistance's tasks**: their director is who will say where today's is, and until then no thought is
+    /// about one.
+    fn with_her_thoughts(
+        &mut self,
+        call: impl FnOnce(&mut HintWatch, &hints::Around<'_>, &HerNow, &mut hints::Says<'_>),
+    ) {
+        let around = hints::Around {
+            city: self.city.now(),
+            events: self.events.living(),
+            view: &self.day.view(),
+            pictures: &self.made.pictures,
+            sizes: &self.made.sizes,
+            route: self.day.lesson_walked(),
+            mark: None,
+            force: force_on(self.day.spec.day_number()),
+        };
+        let mut says = hints::Says {
+            ledger: self.run.hints_mut(),
+            trace: &mut self.trace,
+            told: &mut self.told,
+        };
+        call(&mut self.hints, &around, self.day.her.now(), &mut says);
+    }
+
+    /// Her thoughts begin a walk, once its day is planned: nothing of the last one stands over her.
+    fn begin_to_think(&mut self) {
+        self.with_her_thoughts(|hints, around, _, says| {
+            hints.begin_walk(around, says);
+            hints.get_ready(around);
+        });
+    }
+
+    /// [`StepPart::Hints`]. **Behind the title and at her door she thinks nothing**, though the order of a step has the part
+    /// go on there: nobody walks yet.
+    fn think(&mut self, delta: f64) {
+        if !self.stands_aside {
+            self.with_her_thoughts(|hints, around, her, says| hints.step(around, her, delta, says));
+        }
+    }
+
+    /// Which corners of the screen the controls cover, in the layout's px.
+    pub fn cover(&mut self, corners: &[Rect]) {
+        self.day.covered = corners.first_chunk().copied();
     }
 
     /// Lends the live events everything they ask of the rest.
@@ -553,7 +606,12 @@ impl Play {
         // feet are level.
         list.count_as(DrawKind::Player);
         if shows_her {
-            made.her.draw(day.her.seen(), between, &made.pictures, list);
+            let her = day.her.seen();
+            made.her.draw(her, between, &made.pictures, list);
+            if let Some(thought) = self.hints.bubble() {
+                let over = ThoughtOverHer { her, thought };
+                made.thought.draw(&over, between, &made.pictures, list);
+            }
         }
         list.count_as(DrawKind::Events);
         if !self.config.leaves_out_the_events() {

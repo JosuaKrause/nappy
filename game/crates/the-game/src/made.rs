@@ -2,7 +2,7 @@
 
 mod table_file;
 
-use figures::{CrowdLook, HerLook};
+use figures::{CrowdLook, HerLook, ThoughtLook};
 use houses::RoofSilhouettes;
 use paint::{DrawList, Drawn, Pictures, Shape, SheetId};
 use painter::Table;
@@ -25,6 +25,7 @@ pub struct Made {
     pub(crate) sizes: Rc<PictureSizes>,
     pub(crate) outlines: RoofSilhouettes,
     pub(crate) her: HerLook,
+    pub(crate) thought: ThoughtLook,
     pub(crate) crowd: CrowdLook,
     pub(crate) edge: EdgeLook,
     pub(crate) fountain: FountainWater,
@@ -55,11 +56,12 @@ impl Made {
         Ok(Self {
             fountain: FountainWater::new(FOUNTAIN, &pictures),
             sizes: Rc::new(sizes),
-            pictures,
             letters: LetterSheet::new(letters_sheet),
             letters_sheet,
             outlines,
             her,
+            thought: ThoughtLook::new(&pictures),
+            pictures,
             crowd,
             edge,
             problems,

@@ -35,6 +35,7 @@ event-looks.workspace = true
 figures.workspace = true
 finding-the-way.workspace = true
 her.workspace = true
+hints.workspace = true
 houses.workspace = true
 painter.workspace = true
 park-people.workspace = true

@@ -4,13 +4,16 @@ use crate::dawn::{Planned, Sites, plan_the_events, seal_the_streets, shut_the_st
 use crate::made::FOUNTAIN;
 use crate::{City, Made};
 use atlas_and_ground::Ground;
+use base::screen::DESIGN_SIZE;
 use base::{BlockPurpose, DayPhase, Rect, RunTrace, Vec2};
 use day_flow::{DayOver, DayRules, Ground as WalkedGround, StepOut};
 use facts::{
     CityNow, DawnWishes, DayStreets, DayWalk, EventPlan, RouteTree, RunState, WorldMap as _,
 };
 use her::{Baby, Her, HerMakeup};
-use ports::{Dressing, Fronts, HerFigure, HerOrder, LessonRoutes, ParkFolk, TakesOrders, Told};
+use ports::{
+    Dressing, Fronts, HerFigure, HerOrder, LessonRoutes, ParkFolk, SeenGround, TakesOrders, Told,
+};
 use routes::{LaidWalks, routes_for_day};
 use rows::{DaySpec, RunConfig};
 use std::rc::Rc;
@@ -31,6 +34,9 @@ pub struct Day {
     /// A day begun with no title and no morning: she is walked down from outside her door and turned the way the lesson goes;
     /// `None` on a day with no lesson, where she begins somewhere else, and once a morning brings her out from inside.
     pub(crate) step_out: Option<StepOut>,
+    /// The two corners of the screen the controls cover, in the layout's px: nothing is seen under them. `None` where they
+    /// cover none.
+    pub(crate) covered: Option<[Rect; 2]>,
 }
 
 impl Day {
@@ -189,6 +195,7 @@ impl Day {
             flow,
             fountains,
             step_out: None,
+            covered: None,
         }
     }
 
@@ -312,6 +319,24 @@ impl Day {
     /// What the dawn stood in the streets. Nothing of it is drawn or steps yet.
     pub fn planned(&self) -> &Planned {
         &self.planned
+    }
+
+    /// What she sees: her camera's picture as it was noted last, but for the corners the controls cover.
+    pub(crate) fn view(&self) -> SeenGround {
+        let camera = self.her.camera();
+        let picture = camera.view(None).picture;
+        let share = picture.size / DESIGN_SIZE;
+        let lay = |corner: Rect| Rect {
+            position: picture.position + corner.position * share,
+            size: corner.size * share,
+        };
+        camera.view(self.covered.map(|corners| corners.map(lay)))
+    }
+
+    /// The way of a day that walks a lesson, which the first thoughts are about.
+    pub(crate) fn lesson_walked(&self) -> Option<&facts::TutorialRoute> {
+        let walks_it = self.spec.walks_the_tutorial();
+        self.streets.tutorial().filter(|_| walks_it)
     }
 
     pub fn her(&self) -> &Her {

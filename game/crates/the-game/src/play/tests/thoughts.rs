@@ -1,0 +1,128 @@
+//! What she thinks, as the root alone can hold it: when her thoughts are asked at all, that the cloud stands over her in the
+//! picture, that the run counts what it has shown, and what the controls hide from her. What each thought is about is `hints`'.
+
+use super::*;
+use day_flow::Step;
+
+const CLOUD: &str = "ui/thought_bubble";
+/// The first thought of the first day: the way to the park.
+const TO_THE_PARK: &str = "way_to_park";
+
+fn is_the_cloud_drawn(play: &mut Play) -> bool {
+    let list = picture(play, 1.0);
+    !places_of(play, &list, CLOUD).is_empty()
+}
+
+fn shows_left(play: &Play) -> i64 {
+    play.run().hints().shows_left(TO_THE_PARK, 10)
+}
+
+/// Steps until a thought is told, `most` steps at the most, with nobody at the keys. The thought, and how many steps it took.
+fn thinks(play: &mut Play, most: u32) -> Option<(String, u32)> {
+    (1..=most).find_map(|steps| {
+        play.step(STEP, HerKeys::default());
+        let thought = play.told().iter().find_map(|told| match told {
+            Told::ThoughtPutUp(thought) => Some(thought.hint.to_owned()),
+            _ => None,
+        });
+        thought.map(|thought| (thought, steps))
+    })
+}
+
+/// Nobody walks yet behind the title and at her door, so nobody thinks there, however long it lasts; and it counts for
+/// nothing in the run. The thought comes as soon as she is the player's.
+#[test]
+fn she_thinks_nothing_before_the_day_is_hers() {
+    let mut play = play("");
+    play.wait_behind_the_title();
+    let before = shows_left(&play);
+    assert_eq!(thinks(&mut play, 300), None);
+    play.leave_the_title();
+    while !play.advance_the_fade(STEP) {}
+    while !play.is_she_walked() {
+        assert!(!is_the_cloud_drawn(&mut play), "at her door");
+        assert_eq!(shows_left(&play), before);
+        play.step(STEP, HerKeys::default());
+    }
+    let first = thinks(&mut play, 300);
+    let (thought, _) = first.expect("she stands before her door and thinks of the park");
+    assert_eq!(thought, TO_THE_PARK);
+    assert_eq!(shows_left(&play), before - 1);
+}
+
+/// The cloud stands over her in the picture, goes where she goes, and is gone with the thought.
+#[test]
+fn the_cloud_stands_over_her_as_long_as_she_thinks() {
+    let mut play = play("");
+    assert!(!is_the_cloud_drawn(&mut play));
+    thinks(&mut play, 300).expect("the first day has a first thought");
+    let list = picture(&mut play, 1.0);
+    let cloud = places_of(&play, &list, CLOUD)[0];
+    let her = place(&play);
+    assert!((cloud.center().x() - her.x()).abs() < 1.0 && cloud.end().y() < her.y());
+    let mut steps = 0;
+    while !play.told().contains(&Told::ThoughtTakenDown) {
+        assert!(steps < 400, "it stands for ever");
+        play.step(STEP, HerKeys::default());
+        steps += 1;
+    }
+    assert!(!is_the_cloud_drawn(&mut play));
+}
+
+/// A day that is over takes its thought with it, and the next one is asked anew: the thought of the morning comes on day 2 as
+/// well, and what day 1 has shown is still counted.
+#[test]
+fn a_thought_ends_with_its_day_and_the_run_remembers_it() {
+    let mut play = play("");
+    thinks(&mut play, 300).expect("the first day has a first thought");
+    let after_one = shows_left(&play);
+    let home = play
+        .city()
+        .map
+        .grid()
+        .middle_of(play.city().map.home_tile());
+    play.put_her(home);
+    let mut told = Vec::new();
+    play.day.baby.fall_asleep(&mut told);
+    let city = play.city.now();
+    play.day.hear(&told, city, &mut play.run, &mut play.trace);
+    play.settle_the_day();
+    let raised_in = play.flow().mode().number();
+    assert_eq!(play.go_on_from(raised_in), Step::NextDay);
+    assert!(!is_the_cloud_drawn(&mut play), "yesterday's thought");
+    assert_eq!(shows_left(&play), after_one);
+    let next = thinks(&mut play, 600);
+    assert_eq!(
+        next.expect("day 2 walks a lesson too").0,
+        TO_THE_PARK,
+        "on day 2"
+    );
+}
+
+/// What lies under the stick and the run's disc she cannot see: the corners the layout names are laid on her picture by its
+/// own size, and none are where the tap steers her.
+#[test]
+fn the_controls_cover_two_corners_of_what_she_sees() {
+    use ports::InView as _;
+    let mut play = play("");
+    let screen = DESIGN_SIZE;
+    let left = Rect::new(0.0, screen.y() - 144.0, 256.0, 144.0);
+    let right = Rect::new(screen.x() - 256.0, screen.y() - 144.0, 256.0, 144.0);
+    let picture = play.day.view().picture;
+    let low = |across: f64| {
+        picture.position + Vec2::new(picture.size.x() * across, picture.size.y() * 0.95)
+    };
+    let sees = |play: &Play| [0.1, 0.5, 0.9].map(|across| play.day.view().sees(low(across)));
+    assert_eq!(sees(&play), [true; 3]);
+    play.cover(&[left, right]);
+    assert_eq!(sees(&play), [false, true, false]);
+    let share = 256.0 / screen.x();
+    let ends = [share - 0.01, share + 0.01].map(|across| play.day.view().sees(low(across)));
+    assert_eq!(ends, [false, true]);
+    play.cover(&[]);
+    assert_eq!(sees(&play), [true; 3]);
+}
+
+fn place(play: &Play) -> Vec2 {
+    play.day().her().now().place
+}
