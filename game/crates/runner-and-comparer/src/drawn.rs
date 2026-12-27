@@ -167,3 +167,6 @@ pub(crate) fn tell_what_is_drawn(
         ]);
     }
 }
+
+#[cfg(test)]
+mod tests;
