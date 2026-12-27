@@ -229,6 +229,7 @@ fn a_car_that_strikes_her_begins_the_day_anew_at_her_door() {
     let door = self::play("day=5").day().her().now().place;
     let morning = bodies(&self::play("day=5"));
     before_a_car(&mut play, 2.0);
+    play.draw(1.0);
     let mut steps = 0;
     while play.strikes() == 0 && steps < 30 {
         stand(&mut play, 1);
