@@ -425,10 +425,34 @@ fn holds(seed: i64, variant: &str, sizes: &str) -> usize {
     steps
 }
 
+/// Every case of the folder `OLD_GAME_ANSWERS` names, by the names of its files, the sizes read off each one's head.
+fn cases_of(folder: &std::ffi::OsStr) -> Vec<(i64, String, String)> {
+    let mut cases: Vec<(i64, String, String)> = std::fs::read_dir(folder)
+        .expect("the folder of answers")
+        .map(|entry| entry.expect("a file").file_name())
+        .filter_map(|name| {
+            let name = name.to_str()?.strip_suffix(".answers")?.to_string();
+            let (seed, variant) = name.split_once('-')?;
+            let text = ground::text(&format!("{name}.answers"));
+            let sizes = text.lines().next()?.split_whitespace().nth(3)?.to_string();
+            Some((seed.parse().ok()?, variant.to_string(), sizes))
+        })
+        .collect();
+    cases.sort();
+    cases
+}
+
 #[test]
-fn every_step_of_the_small_set_is_the_old_games() {
-    for (seed, variant, sizes) in CASES {
-        let steps = holds(seed, variant, sizes);
+fn every_step_of_every_case_is_the_old_games() {
+    let cases = match std::env::var_os("OLD_GAME_ANSWERS") {
+        Some(folder) => cases_of(&folder),
+        None => CASES
+            .map(|(seed, variant, sizes)| (seed, variant.to_string(), sizes.to_string()))
+            .to_vec(),
+    };
+    assert!(cases.len() >= CASES.len(), "{} cases", cases.len());
+    for (seed, variant, sizes) in cases {
+        let steps = holds(seed, &variant, &sizes);
         assert!(steps > 40, "{seed} {variant}: {steps} steps");
     }
 }
