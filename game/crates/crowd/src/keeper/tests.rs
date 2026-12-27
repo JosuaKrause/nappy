@@ -4,20 +4,31 @@
 use super::*;
 use crate::walkers::Kit;
 use crate::{Arcs, Curbs};
-use base::{CitySizes, StreetId};
+use base::{CitySizes, GroundShape, HerGround, StreetId};
 use facts::{CityDraft, GateState, Gates, Moves, Today, TrafficSignals};
-use ports::{FakeCrowd, FakeLaneBody, FakePastHer, FakeWays, PastHer, Pockets};
+use ports::{
+    AllThatLands, FakeCrowd, FakeLaneBody, FakePastHer, FakeWays, Gives, HerOnTheStreet, Landed,
+    LaneNow, PastHer, PastHerAnswer, Pockets, RoadBefore,
+};
 use rows::EventCatalogue;
 
 /// Sidewalks and roads round blocks of buildings.
 pub(super) fn bare_streets() -> (StreetLattice, CityMap) {
-    let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
+    streets_of(&CitySizes::of_the_game(), false)
+}
+
+/// Streets of these sizes; `painted` lays a crosswalk where a road runs over the other street's sidewalk.
+pub(super) fn streets_of(sizes: &CitySizes, painted: bool) -> (StreetLattice, CityMap) {
+    let lattice = StreetLattice::new(sizes, None);
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
         let at = lattice.offsets_at(tile);
-        let is_road = at.x >= 0 && lattice.up().is_road(i64::from(at.x))
-            || at.y >= 0 && lattice.across().is_road(i64::from(at.y));
-        if is_road {
+        let on_the_road_up = at.x >= 0 && lattice.up().is_road(i64::from(at.x));
+        let on_the_road_across = at.y >= 0 && lattice.across().is_road(i64::from(at.y));
+        let is_paint = painted && at.x >= 0 && at.y >= 0 && on_the_road_up != on_the_road_across;
+        if is_paint {
+            draft.set_tile(tile, TileType::Crossing);
+        } else if on_the_road_up || on_the_road_across {
             draft.set_tile(tile, TileType::Road);
         } else if at.x >= 0 || at.y >= 0 {
             draft.set_tile(tile, TileType::Sidewalk);
@@ -40,6 +51,7 @@ struct Street {
     focus: Option<Vec2>,
     camera: Option<a_shot::Camera>,
     view: ports::CrowdView,
+    lands: Option<AllThatLands>,
     kit: Kit,
     keeper: Keeper,
 }
@@ -65,19 +77,30 @@ macro_rules! around {
                 .camera
                 .as_ref()
                 .map(|camera| camera as &dyn CameraWay),
-            lands: None,
+            lands: $street.lands.as_ref(),
             makes: &$street.kit,
         }
     };
 }
 
 mod a_shot;
+mod aside;
 mod day;
+mod driving;
+mod morning;
 mod she;
+mod spy;
+mod step;
+mod still;
+mod told;
 
 impl Street {
     fn new() -> Self {
         let (lattice, map) = bare_streets();
+        Self::on(lattice, map)
+    }
+
+    fn on(lattice: StreetLattice, map: CityMap) -> Self {
         let rows = EventCatalogue::new(
             &EventCatalogue::shipped_charger_timing(),
             &Rc::new(lattice.clone()),
@@ -97,6 +120,7 @@ impl Street {
             focus: None,
             camera: None,
             view: ports::CrowdView::default(),
+            lands: None,
             kit,
             keeper,
             map,
@@ -119,6 +143,29 @@ impl Street {
         keeper.bodies.push(made.expect("a lane takes it"));
         keeper.sort_by_kind();
         keeper.bodies.len() - 1
+    }
+
+    /// The bare streets' tiles, to be laid on further.
+    fn draft_of_the_streets() -> CityDraft {
+        let (lattice, bare) = bare_streets();
+        let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
+        let bare_day = Today::new(&bare);
+        let laid = CityNow {
+            map: &bare,
+            today: &bare_day,
+        };
+        for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
+            draft.set_tile(tile, laid.tile_at(tile));
+        }
+        draft
+    }
+
+    /// The same streets with the main road up corridor `corridor`, lit where it crosses.
+    fn on_a_main_road(corridor: i64) -> Self {
+        let lattice = bare_streets().0;
+        let mut draft = Self::draft_of_the_streets();
+        draft.lay_main_road(corridor);
+        Self::on(lattice, draft.finish())
     }
 
     /// The line of the first lane of a street on foot, or of the lane in which cars go right, and the middle of a block of it.

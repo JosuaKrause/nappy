@@ -4,6 +4,9 @@ use base::{Cell, CellRect, Rect, Vec2};
 use facts::{CityNow, WorldMap};
 use ports::Pockets;
 
+#[cfg(test)]
+mod tests;
+
 #[derive(Clone, Debug, Default)]
 pub struct CrowdPockets {
     /// By tile, row by row: whether it is in a pocket. Built anew only when the day's record has changed.

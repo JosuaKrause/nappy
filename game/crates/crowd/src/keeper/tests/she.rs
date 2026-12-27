@@ -288,3 +288,96 @@ fn a_car_she_has_left_behind_knows_nothing_of_her() {
         .tell_the_cars_of_her(&mut around!(street), &her, STEP);
     assert!(!street.keeper.bodies[car].past_her().is_worked_out);
 }
+
+/// Seconds from the horn to the strike of one car that drives at `speed` the `way` of its lane at her, who stands
+/// `along` its street in that lane; `None` where it never sounds or never strikes. It starts further off than the
+/// longest horn reaches, so the first of it is heard.
+/// The street is a new one for each: a day is struck once.
+fn warning_of_a_car(
+    mut street: Street,
+    vertical: bool,
+    way: f64,
+    along: f64,
+    speed: f64,
+) -> Option<f64> {
+    let lattice = street.map.lattice();
+    let road = if vertical {
+        lattice.up()
+    } else {
+        lattice.across()
+    };
+    let line = CrowdLanes::lane_center(road, 3, CrowdLanes::road_lane(road, way));
+    let her = if vertical {
+        Vec2::new(line, along)
+    } else {
+        Vec2::new(along, line)
+    };
+    let heading = (if vertical { Vec2::DOWN } else { Vec2::RIGHT }) * way;
+    let from = her - heading * (tuning::car_horn_watch(lattice.widest_road_px()) + 60.0);
+    street.stands(true, from, heading, speed);
+    street.focus = Some(her);
+    let her = HerNow::standing(her, Vec2::UP);
+    let mut horn = None;
+    for tick in 0..480 {
+        let (mut orders, mut told) = (Vec::new(), Vec::new());
+        let keeper = &mut street.keeper;
+        keeper.step(
+            &mut around!(street),
+            Some(&her),
+            STEP,
+            &mut orders,
+            &mut told,
+        );
+        for told in told {
+            match told {
+                Told::CarNearMiss(_) => horn = horn.or(Some(tick)),
+                Told::HardFail(_) => {
+                    return horn.map(|horn| f64::from(tick - horn) * STEP);
+                }
+                _ => {}
+            }
+        }
+    }
+    None
+}
+
+/// The fairness the road owes: a driven car warns her at least as long before it strikes as she needs to walk the
+/// road, at the slowest and the fastest a car goes, both ways of both kinds of street.
+#[test]
+fn a_driven_car_warns_her_long_enough_to_leave_the_road() {
+    let lattice = bare_streets().0;
+    for vertical in [false, true] {
+        let (road, cross) = if vertical {
+            (lattice.up().road_px(), lattice.across())
+        } else {
+            (lattice.across().road_px(), lattice.up())
+        };
+        let mid_block = (cross.middle_px(3) + cross.middle_px(4)) * 0.5;
+        for way in [1.0, -1.0] {
+            for speed in [tuning::CAR_SPEED.x(), tuning::CAR_SPEED.y()] {
+                let warned = warning_of_a_car(Street::new(), vertical, way, mid_block, speed)
+                    .expect("it sounds its horn and strikes");
+                let needs = tuning::required_horn_time(road);
+                assert!(
+                    warned >= needs,
+                    "{vertical} {way} {speed}: {warned} < {needs}"
+                );
+            }
+        }
+    }
+}
+
+/// In a junction box she has the wider road's warning, whichever street the car is on: driven across at her in the
+/// middle of the box of the main road, its lights out, where a car owes her its horn alone.
+#[test]
+fn a_car_driven_into_a_box_warns_for_the_wider_road() {
+    let mut street = Street::on_a_main_road(3);
+    street.lights.use_power(false);
+    let lattice = street.map.lattice();
+    let widest = lattice.up().road_px();
+    assert!(widest > lattice.across().road_px());
+    let in_the_box = lattice.up().middle_px(3);
+    let warned = warning_of_a_car(street, false, 1.0, in_the_box, tuning::CAR_SPEED.y())
+        .expect("it sounds its horn and strikes");
+    assert!(warned >= tuning::required_horn_time(widest), "{warned}");
+}
