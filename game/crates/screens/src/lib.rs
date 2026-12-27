@@ -15,6 +15,8 @@ mod halo;
 mod hud;
 mod hud_lines;
 mod meter;
+#[cfg(test)]
+mod old_game;
 mod pause;
 mod save_sign;
 mod summary;

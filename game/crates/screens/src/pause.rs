@@ -91,13 +91,16 @@ impl Pause {
             Row::Nothing => {}
         }
         let ScreenInput::Key {
-            key, is_down: true, ..
+            key,
+            is_down: true,
+            is_repeat,
+            ..
         } = *input
         else {
             return None;
         };
         match key {
-            Key::Escape | Key::Space | Key::Enter => {
+            Key::Escape | Key::Space | Key::Enter if !is_repeat => {
                 self.close();
                 Some(Pressed::Resume)
             }
@@ -200,8 +203,8 @@ impl Default for ButtonRow {
 }
 
 impl ButtonRow {
-    /// A disc, the gap and its word.
-    pub(crate) const HEIGHT: f64 = 92.0 + CAPTION_GAP + 19.0;
+    /// A disc, the gap and its word, a line of 13 px.
+    pub(crate) const HEIGHT: f64 = 92.0 + CAPTION_GAP + 18.0;
 
     pub(crate) fn rest(&mut self) {
         self.go_on.rest();
@@ -252,7 +255,7 @@ impl ButtonRow {
                 self.restart.end_hold(pointer);
                 Row::Held
             }
-            ScreenInput::Moved(Pointer::Mouse, at) if !fit.has_touch => {
+            ScreenInput::Moved(Pointer::Mouse, at) | ScreenInput::Hovered(at) if !fit.has_touch => {
                 let at = screen::to_design_space(at, fit.is_turned);
                 self.go_on.set_hovered(has_go_on && self.go_on.contains(at));
                 self.restart.set_hovered(self.restart.contains(at));

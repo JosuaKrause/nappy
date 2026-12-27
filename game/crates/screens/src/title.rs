@@ -109,6 +109,11 @@ impl Title {
         self.opens.is_some()
     }
 
+    #[cfg(test)]
+    pub(crate) fn is_checked(&self) -> bool {
+        self.has_a_checkbox() && self.is_checked
+    }
+
     fn has_a_checkbox(&self) -> bool {
         self.opens.is_some_and(|opens| opens.new_game)
     }
@@ -122,7 +127,7 @@ impl Title {
             return None;
         }
         self.starting = None;
-        self.buttons[number].rest();
+        self.buttons[number].release_the_look();
         let mode = if number == TAP {
             Mode::Tap
         } else {
@@ -167,9 +172,13 @@ impl Title {
                     self.is_checked ^= self.has_a_checkbox();
                     None
                 }
-                Key::Sign('Q') => self.can_quit.then_some(Pressed::Quit),
                 _ => None,
             },
+            ScreenInput::Key {
+                key: Key::Sign('Q'),
+                is_down: true,
+                ..
+            } => self.can_quit.then_some(Pressed::Quit),
             ScreenInput::Down(pointer, at) => {
                 // A touch device's own mouse is the same finger twice.
                 if fit.has_touch && pointer == Pointer::Mouse {
@@ -186,7 +195,7 @@ impl Title {
                 }
                 None
             }
-            ScreenInput::Moved(Pointer::Mouse, at) if !fit.has_touch => {
+            ScreenInput::Moved(Pointer::Mouse, at) | ScreenInput::Hovered(at) if !fit.has_touch => {
                 let at = screen::to_design_space(at, fit.is_turned);
                 for button in &mut self.buttons {
                     let over = button.contains(at);

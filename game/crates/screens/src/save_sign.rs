@@ -109,7 +109,17 @@ impl SaveSign {
         maxf(self.shown_left, struck)
     }
 
-    fn alpha(&self) -> f64 {
+    #[cfg(test)]
+    pub(crate) fn is_struck(&self) -> bool {
+        self.is_struck
+    }
+
+    #[cfg(test)]
+    pub(crate) fn is_idle(&self) -> bool {
+        self.phase == Phase::Hidden
+    }
+
+    pub(crate) fn alpha(&self) -> f64 {
         match self.phase {
             Phase::Hidden => 0.0,
             Phase::Full => 1.0,

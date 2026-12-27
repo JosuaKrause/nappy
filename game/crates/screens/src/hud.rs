@@ -8,7 +8,7 @@ use crate::hud_lines::{HudLines, Teach};
 use crate::meter::MeterBar;
 use crate::text::{Paper, Style, break_at_sentences, centered, help, line};
 use crate::way::{Camera, HomeArrow};
-use base::floats::maxf;
+use base::floats::{maxf, minf};
 use base::ground_rule::GroundRule;
 use base::{BabyState, Color, Vec2, palette, screen, tuning};
 use facts::RunState;
@@ -38,7 +38,9 @@ const THOUGHT_TOP: f64 = 598.0;
 const THOUGHT_SIZE: f64 = 26.0;
 const THOUGHT_OUTLINE: f64 = 8.0;
 /// The column of meters: low on the left, or under the header where a thumb walks.
-const METERS_LOW: (f64, f64) = (18.0, 588.0);
+const METERS_LOW: (f64, f64) = (18.0, 584.0);
+/// The teaching label grows upward from here once its lines are taller than its own 60 px.
+const TEACH_FOOT: f64 = 574.0;
 const METERS_HIGH: (f64, f64) = (18.0, 40.0);
 const METER_WIDTH: f64 = 280.0;
 const METER_HEIGHT: f64 = 33.0;
@@ -324,14 +326,17 @@ impl Hud {
             let style = Style::plain(TEACH_SIZE, CREAM.faded_to(alpha))
                 .outlined(TEACH_OUTLINE, 0.9 * alpha);
             let broken = break_at_sentences(paper, teaching, TEACH_SIZE, TEACH_WIDTH);
-            // It grows upward from its foot.
-            let grown = broken.matches('\n').count() as f64 * crate::text::line_height(TEACH_SIZE);
+            let lines = broken.split('\n').count() as f64;
+            let top = minf(
+                TEACH_TOP,
+                TEACH_FOOT - lines * crate::text::line_height(TEACH_SIZE),
+            );
             help(
                 list,
                 paper,
                 &broken,
                 screen::DESIGN_SIZE.x() / 2.0,
-                TEACH_TOP - grown,
+                top,
                 style,
             );
         }

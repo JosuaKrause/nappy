@@ -21,8 +21,8 @@ const LEAST_GAP: f64 = 0.4;
 pub struct FlashRhythm {
     clock: f64,
     last_start: f64,
-    /// The flashes still lit: each one's start and brightest.
-    lit: Vec<(f64, f64)>,
+    /// The flashes still lit: each one's start and brightest, in the 32 bits the old game keeps them in.
+    lit: Vec<Vec2>,
     is_a_bang_waiting: bool,
     /// The far flashes' draws and the seconds to the next, `None` while the night is not running.
     far: Option<(Random, f64)>,
@@ -80,13 +80,13 @@ impl FlashRhythm {
         }
         let clock = self.clock;
         self.lit
-            .retain(|(start, _)| clock - start < RISE_SECONDS + FALL_SECONDS);
+            .retain(|flash| clock - flash.x() < RISE_SECONDS + FALL_SECONDS);
     }
 
     /// How lit the sky is, 0 to 1: the brightest of the flashes still lit.
     pub fn light(&self) -> f64 {
-        self.lit.iter().fold(0.0, |level, (start, peak)| {
-            maxf(level, peak * shape(self.clock - start))
+        self.lit.iter().fold(0.0, |level, flash| {
+            maxf(level, flash.y() * shape(self.clock - flash.x()))
         })
     }
 
@@ -96,7 +96,7 @@ impl FlashRhythm {
 
     fn begin(&mut self, peak: f64) {
         self.last_start = self.clock;
-        self.lit.push((self.clock, peak));
+        self.lit.push(Vec2::new(self.clock, peak));
     }
 }
 

@@ -22,12 +22,12 @@ const RIM_BUDGET: usize = 15;
 const LEAST_STRENGTH: f64 = 0.2;
 const LOW_EMPHASIS_POINTS: f64 = 15.0;
 
-fn strength_for(net: f64) -> f64 {
+pub(crate) fn strength_for(net: f64) -> f64 {
     clampf((net / LOW_EMPHASIS_POINTS).sqrt(), LEAST_STRENGTH, 1.0)
 }
 
 /// Through the middle color, so that the ramp stays as saturated as its ends.
-fn color_for(net: f64) -> Color {
+pub(crate) fn color_for(net: f64) -> Color {
     let share = clampf(net / tuning::EXPECTED_IMPACT_POINTS, 0.0, 1.0);
     if share < 0.5 {
         palette::HALO_WEAK.lerp(palette::HALO_MID, share * 2.0)

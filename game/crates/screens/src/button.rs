@@ -135,6 +135,11 @@ impl ModeButton {
         self.is_pressed_look = true;
     }
 
+    /// Ends the look of a press; what the mouse rests on stays lit.
+    pub fn release_the_look(&mut self) {
+        self.is_pressed_look = false;
+    }
+
     /// Back to rest, and to nothing hovered.
     pub fn rest(&mut self) {
         self.cancel_hold();

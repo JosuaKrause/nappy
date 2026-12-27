@@ -110,7 +110,9 @@ func _text(words: String, at: Vector2, size: int, color: Color, outline: int, ou
 	if words == "" or color.a8 == 0:
 		return
 	_learn(words, size)
-	_say(["text", _bits(at.x), _bits(at.y), size, color.to_html(true), outline, outline_color.to_html(true), _plain(words)])
+	var wide := ThemeDB.fallback_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	_say(["text", _bits(at.x), _bits(at.y), size, color.to_html(true), outline, outline_color.to_html(true), _plain(words),
+			_bits(wide)])
 
 
 ## The advance of each letter of `words` at this size.
@@ -205,6 +207,10 @@ func _lay_the_calls(item: CanvasItem, tint: Color) -> void:
 		if color.a8 == 0:
 			continue
 		var box := frame * call.base * call.rect
+		# A meter's number is drawn right-aligned in a box of 30 px, and heard by the box's left end.
+		if item is MeterBar and call.picture.strip_edges().is_valid_int():
+			box.position.x += 30.0 - ThemeDB.fallback_font.get_string_size(call.picture, HORIZONTAL_ALIGNMENT_LEFT, -1,
+					int(call.rect.size.y)).x
 		if call.picture in [Canvas.FILLED, Canvas.OUTLINE, Canvas.LINE]:
 			_box(call.picture, box, color)
 		elif call.rect.size.x == 0.0 and call.rect.size.y >= 1.0:
@@ -508,17 +514,15 @@ func _a_hud(name_of: String, upright: bool, day: int, args: Dictionary, steps: A
 	var run := _run_of(day, args.get("nerves", 3) as int, false)
 	var progress: int = args.get("progress", 0)
 	for done in progress:
-		run.resistance().completed_steps().append(done)
+		run.resistance().complete(done, true)
 	var debug: bool = args.get("debug", false)
 	var invincible: bool = args.get("invincible", false)
-	var baby: Baby = null
-	if args.has("state"):
-		var crib := Crib.new()
-		crib.stalls = args.get("stall", "")
-		baby = crib
-		baby.set("_state", args.state)
-		add_child(baby)
-		baby.add_to_group("baby")
+	# There is always a baby in a day: the HUD's line about her keeps the scene's word without one.
+	var baby := Crib.new()
+	baby.stalls = args.get("stall", "")
+	baby.set("_state", args.get("state", 0))
+	add_child(baby)
+	baby.add_to_group("baby")
 	var walker: Node2D = null
 	var her: Vector2 = args.get("her", MIDDLE)
 	if args.has("home") or args.has("task"):
@@ -576,8 +580,7 @@ func _a_hud(name_of: String, upright: bool, day: int, args: Dictionary, steps: A
 	_describe(hud)
 	if walker != null:
 		walker.free()
-	if baby != null:
-		baby.free()
+	baby.free()
 	await _retire(hud)
 
 
@@ -675,7 +678,7 @@ func _ask_the_badges() -> void:
 			for one: Array in chosen:
 				var def: EventDef = one[0]
 				var place: Vector2 = one[1]
-				said.append("%s,%s,%s,%s" % [def.id, _wide(place.x), _wide(place.y), _wide(place.distance_to(MIDDLE))])
+				said.append("%s,%s,%s,%s" % [def.id(), _wide(place.x), _wide(place.y), _wide(place.distance_to(MIDDLE))])
 			_state("badges", "%d%s" % [at, " upright" if upright else ""], {"do": ";".join(said), "touch": upright})
 			_describe(layer)
 			await _retire(layer)
@@ -892,6 +895,7 @@ func _ask_the_flashes() -> void:
 		var rhythm := FlashRhythm.new()
 		var seed_of := night * 77 + 3
 		rhythm.start_the_night(seed_of)
+		_say(["rhythm"])
 		_say(["night", seed_of])
 		var steps := 2000 if _large else 200
 		for step in steps:
@@ -955,7 +959,7 @@ func _ask_the_badge_model() -> void:
 					subject.pending = true
 					subject.left = left
 				subjects.append(subject)
-				said.append("%s,%d,%d,%s,%s,%s" % [def.id, one if live[one] else -1, int(shown),
+				said.append("%s,%d,%d,%s,%s,%s" % [def.id(), one if live[one] else -1, int(shown),
 						_wide(places[one].x), _wide(places[one].y), _wide(left)])
 			model.step(here, subjects)
 			var came: PackedStringArray = []
@@ -964,7 +968,7 @@ func _ask_the_badge_model() -> void:
 			var drawn: PackedStringArray = []
 			for badge: BadgeModel.Drawn in model.drawn():
 				var def: EventDef = badge.row()
-				drawn.append("%s,%s,%s,%s" % [def.id, _wide(badge.distance()), _wide(badge.points_at().x),
+				drawn.append("%s,%s,%s,%s" % [def.id(), _wide(badge.distance()), _wide(badge.points_at().x),
 						_wide(badge.points_at().y)])
 			_say(["step", _wide(here.x), _wide(here.y), ";".join(said), ";".join(drawn)])
 

@@ -132,7 +132,7 @@ impl SummaryScreen {
             return None;
         }
         self.going_on = None;
-        self.buttons.go_on.rest();
+        self.buttons.go_on.release_the_look();
         Some(Pressed::GoOn { raised_in })
     }
 
