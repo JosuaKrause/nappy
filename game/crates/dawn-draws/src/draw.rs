@@ -520,3 +520,6 @@ impl DawnsDraw for UnitDraw {
         placed
     }
 }
+
+#[cfg(test)]
+mod tests;

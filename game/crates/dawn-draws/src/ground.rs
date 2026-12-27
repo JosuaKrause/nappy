@@ -460,3 +460,6 @@ impl PlaceJudge for Ground {
         Rc::clone(&self.ground)
     }
 }
+
+#[cfg(test)]
+mod tests;

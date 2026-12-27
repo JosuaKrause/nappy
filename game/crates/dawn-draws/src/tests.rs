@@ -1,12 +1,12 @@
-//! What the tests of this crate's modules share: a city drawn by hand, the catalogue's rows and a book over one or two
-//! of its streets.
+//! What the tests of this crate's modules share: a city drawn by hand, the catalogue's rows, a judge that takes every
+//! place and says what it was asked, and bags whose marbles come up as told.
 
 use super::*;
 use base::{CitySizes, StreetLattice};
-use facts::Segment;
+use facts::Location;
 use facts::map::city_draft::CityDraft;
+use ports::{FakeStreet, ViewBag};
 use rows::EventCatalogue;
-use rows::event_def::StreetShare;
 
 pub(crate) fn lattice() -> Rc<StreetLattice> {
     Rc::new(StreetLattice::new(
@@ -28,22 +28,188 @@ pub(crate) fn city(side: i32, walls: &[(i32, i32)]) -> CityDraft {
     CityDraft::drawn(&lattice(), &rows).expect("a map of sidewalk")
 }
 
-/// The first street that runs across the screen.
-pub(crate) fn street() -> Segment {
-    Segment::new(&lattice(), base::Cell::new(0, 0), true)
-}
-
 pub(crate) fn rows() -> EventCatalogue {
     EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice())
 }
 
-/// The first row of the catalogue drawn on a street that takes `share` of it and goes to nobody's walk.
-pub(crate) fn row_taking(share: StreetShare) -> Rc<EventDef> {
+pub(crate) fn row(id: &str) -> Rc<EventDef> {
+    rows().by_id(id).expect("a row of the catalogue")
+}
+
+pub(crate) fn rows_named(ids: &[&str]) -> OrderedMap<&'static str, Rc<EventDef>> {
     let rows = rows();
-    let row = rows.all().iter().find(|row| {
-        row.takes_of_a_street() == share
-            && !row.is_handed_to_her_walk()
-            && row.weight_on(rows::placement_ground::Kind::Street) > 0.0
-    });
-    Rc::clone(row.expect("the catalogue has one of each"))
+    ids.iter()
+        .map(|id| rows.by_id(id).expect("a row of the catalogue"))
+        .map(|row| (row.id(), row))
+        .collect()
+}
+
+/// One question to the judge: the row, the place, and the rows it was judged among, one with no place in brackets.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Asked {
+    pub row: &'static str,
+    pub place: base::CellRect,
+    pub among: Vec<String>,
+}
+
+/// A judge that stands every row in the middle of every place, but where a test says otherwise.
+#[derive(Clone, Default)]
+pub(crate) struct ListeningJudge {
+    pub asked: Rc<RefCell<Vec<Asked>>>,
+    /// The steps taken of all questions.
+    pub steps: Rc<RefCell<u32>>,
+    /// A row stands at none of the places but these, where it has any.
+    pub only_at: Vec<(&'static str, base::CellRect)>,
+    /// A row stands nowhere among plans that hold the other.
+    pub refused_among: Vec<(&'static str, &'static str)>,
+    /// How much a place weighs a row, 1 where nothing is said.
+    pub scales: Vec<(&'static str, base::CellRect, f64)>,
+    /// How many steps a question takes, one where nothing is said.
+    pub steps_an_offer: u32,
+    /// The question under way, and how many steps of it were taken.
+    pub under_way: Option<(Asked, u32)>,
+}
+
+impl ListeningJudge {
+    pub(crate) fn asks_for(&self, row: &str) -> Vec<Asked> {
+        let asked = self.asked.borrow();
+        asked.iter().filter(|ask| ask.row == row).cloned().collect()
+    }
+}
+
+impl PlaceJudge for ListeningJudge {
+    fn prepare(&mut self) {}
+    fn read_ahead(&mut self, _among: &[&EventPlan]) {}
+    fn offer_on(
+        &mut self,
+        _city: CityNow<'_>,
+        _row: &Rc<EventDef>,
+        _location: &Location,
+        _tiles: &[base::Cell],
+        _among: &[&EventPlan],
+    ) -> Option<EventPlan> {
+        unreachable!("a unit's draw asks over the whole place")
+    }
+    fn offer(
+        &mut self,
+        _city: CityNow<'_>,
+        _row: &Rc<EventDef>,
+        _location: &Location,
+        _among: &[&EventPlan],
+    ) -> Option<EventPlan> {
+        unreachable!("a unit's draw asks a piece at a time")
+    }
+    fn go_on_with_offer(
+        &mut self,
+        _city: CityNow<'_>,
+        row: &Rc<EventDef>,
+        location: &Location,
+        among: &[&EventPlan],
+    ) -> Option<Option<EventPlan>> {
+        *self.steps.borrow_mut() += 1;
+        let name = |plan: &&EventPlan| {
+            let id = plan.row_id();
+            if plan.is_placed() {
+                id
+            } else {
+                format!("({id})")
+            }
+        };
+        let question = Asked {
+            row: row.id(),
+            place: location.tiles(),
+            among: among.iter().map(name).collect(),
+        };
+        let taken = match self.under_way.take() {
+            Some((asked, taken)) if asked == question => taken + 1,
+            _ => {
+                self.asked.borrow_mut().push(question.clone());
+                1
+            }
+        };
+        if taken < self.steps_an_offer {
+            self.under_way = Some((question, taken));
+            return None;
+        }
+        let mut only = self
+            .only_at
+            .iter()
+            .filter(|(id, _)| *id == row.id())
+            .peekable();
+        let is_elsewhere = only.peek().is_some() && !only.any(|(_, at)| *at == location.tiles());
+        let is_beside = self
+            .refused_among
+            .iter()
+            .any(|(id, other)| *id == row.id() && among.iter().any(|plan| plan.row_id() == *other));
+        if is_elsewhere || is_beside {
+            return Some(None);
+        }
+        Some(Some(EventPlan::new(row, location.center(), &[])))
+    }
+    fn scale(&mut self, _city: CityNow<'_>, row: &Rc<EventDef>, location: &Location) -> f64 {
+        let said = self
+            .scales
+            .iter()
+            .find(|(id, at, _)| *id == row.id() && *at == location.tiles());
+        said.map_or(1.0, |(_, _, scale)| *scale)
+    }
+    fn ground(&self) -> Rc<dyn GroundForRows> {
+        Rc::new(FakeStreet::default())
+    }
+}
+
+/// Makes bags whose marbles come up in the order told, and after them the empty one, and writes down what each was asked.
+#[derive(Clone, Default)]
+pub(crate) struct ToldBags {
+    pub marbles: Vec<Option<&'static str>>,
+    /// The seed of each bag made, and what each was filled with.
+    pub made: Rc<RefCell<Vec<i64>>>,
+    pub fills: Rc<RefCell<Vec<crate::fills::Fill>>>,
+    /// Each marble that came up of the rows told, with whether it was taken.
+    pub said: Rc<RefCell<Vec<(&'static str, bool)>>>,
+    /// What each row told weighs in the unit, as the bag asks at the first marble.
+    pub weighed: Rc<RefCell<Vec<(&'static str, f64)>>>,
+}
+
+pub(crate) struct ToldBag {
+    of: ToldBags,
+    at: usize,
+}
+
+impl ViewBag for ToldBag {
+    fn come_up(&mut self, scale: &dyn Fn(&str) -> f64) -> Option<&'static str> {
+        if self.at == 0 {
+            let rows = self.of.marbles.iter().flatten();
+            *self.of.weighed.borrow_mut() = rows.map(|id| (*id, scale(id))).collect();
+        }
+        self.at += 1;
+        self.of.marbles.get(self.at - 1).copied().flatten()
+    }
+    fn take(&mut self) {
+        self.hears(true);
+    }
+    fn refuse(&mut self) {
+        self.hears(false);
+    }
+}
+
+impl ToldBag {
+    fn hears(&mut self, taken: bool) {
+        let up = self.of.marbles[self.at - 1].expect("a row's marble is up");
+        self.of.said.borrow_mut().push((up, taken));
+    }
+}
+
+impl MakesBags for ToldBags {
+    fn bag(&self, fill: &[(Option<&'static str>, u32)], seed: i64) -> Box<dyn ViewBag> {
+        self.fills.borrow_mut().push(fill.to_vec());
+        self.made.borrow_mut().push(seed);
+        Box::new(ToldBag {
+            of: self.clone(),
+            at: 0,
+        })
+    }
+    fn kept(&self) -> Rc<dyn MakesBags> {
+        Rc::new(self.clone())
+    }
 }
