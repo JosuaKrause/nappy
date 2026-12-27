@@ -211,13 +211,33 @@ pub fn in_order(mut laid: Vec<Laid>) -> Vec<Laid> {
     laid
 }
 
+/// How far a drawn place may lie from the old game's, in px: nothing reads it but the eye.
 pub const TOLERANCE: f32 = 0.001;
 
-pub fn same(a: f32, b: f32) -> bool {
+/// A number of a drawn place: a corner, a size, a point or the feet. `OLD_GAME_BITS` holds these to the bit too.
+pub fn near(a: f32, b: f32) -> bool {
     if std::env::var_os("OLD_GAME_BITS").is_some() {
-        a.to_bits() == b.to_bits() || a == b
+        exact(a, b)
     } else {
         (a - b).abs() <= TOLERANCE
+    }
+}
+
+/// Every other number: a tint, a turn, a width, a share of the smoke's strength.
+pub fn exact(a: f32, b: f32) -> bool {
+    a.to_bits() == b.to_bits() || a == b
+}
+
+/// Which of a line's numbers are places: all but the turn and the tint of a picture, the tint of a part and of an
+/// outline, and the width and tint of a line. The strength at a corner of a faded picture is worked out from the
+/// corner's place, so it is held as one.
+pub fn is_a_place(what: &str, at: usize) -> bool {
+    match what.split(' ').next() {
+        Some("picture") => at < 4,
+        Some("part") => at < 8,
+        Some("faded") => true,
+        Some("outline") => at >= 4,
+        _ => at >= 5,
     }
 }
 
@@ -239,7 +259,7 @@ pub fn is_the_circle(old: &Laid, new: &Laid) -> bool {
 
 pub fn matches(old: &Laid, new: &Laid) -> bool {
     old.layer == new.layer
-        && (matches!(old.layer, 'S' | 'G') || same(old.feet, new.feet))
+        && (matches!(old.layer, 'S' | 'G') || near(old.feet, new.feet))
         && (is_the_circle(old, new)
             || (old.what == new.what
                 && old.numbers.len() == new.numbers.len()
@@ -247,5 +267,12 @@ pub fn matches(old: &Laid, new: &Laid) -> bool {
                     .numbers
                     .iter()
                     .zip(&new.numbers)
-                    .all(|(a, b)| same(*a, *b))))
+                    .enumerate()
+                    .all(|(at, (a, b))| {
+                        if is_a_place(&old.what, at) {
+                            near(*a, *b)
+                        } else {
+                            exact(*a, *b)
+                        }
+                    })))
 }

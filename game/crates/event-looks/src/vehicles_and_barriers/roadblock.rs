@@ -230,16 +230,9 @@ impl RoadblockLook {
             return;
         };
         let pose = FigurePose::Jogging;
-        stage.cast_modelled_at(far.place, self.man, pose, far.way, far.travelled);
-        stage.modelled_at(
-            far.place,
-            self.man,
-            pose,
-            far.way,
-            far.travelled,
-            Vec2::ZERO,
-            None,
-        );
+        let at = far.place_before.lerp(far.place, stage.between);
+        stage.cast_modelled_at(at, self.man, pose, far.way, far.travelled);
+        stage.modelled_at(at, self.man, pose, far.way, far.travelled, Vec2::ZERO, None);
     }
 }
 

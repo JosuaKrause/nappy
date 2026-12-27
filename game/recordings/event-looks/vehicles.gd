@@ -44,12 +44,11 @@ class Answering extends Fake:
 		get_tree().root.add_child(node)
 		added.append(node)
 
-	## Overrides FakeEvent.add_slices_beside_it.
+	## Overrides FakeEvent.add_slices_beside_it: as the game does (`DrawLayer.add_slices()`), each slice ahead of the
+	## event in the tree, so that at a tie of feet its caret is drawn over its own picture.
 	func add_slices_beside_it(slices: Array[Node2D], feet: PackedVector2Array) -> void:
-		for i in slices.size():
-			slices[i].position = feet[i]
-			get_tree().root.add_child(slices[i])
-			added.append(slices[i])
+		DrawLayer.add_slices_beside(self, slices, feet)
+		added.append_array(slices)
 
 
 ## The drawer every look is handed, which also hears what a house's front and a column of smoke lay.

@@ -593,6 +593,8 @@ pub struct PostsSeen {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FarGuardSeen {
     pub place: Vec2,
+    /// Where he was a step before, for drawing him between the two.
+    pub place_before: Vec2,
     pub heading: Vec2,
     /// px he has walked, which his stride is read from.
     pub travelled: f64,

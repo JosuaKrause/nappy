@@ -47,6 +47,11 @@ impl Pictures for Every {
 
 /// What a look laid, in the order it laid it, each with its picture's name.
 fn laid(look: &dyn Look<EventSeen>, seen: &EventSeen) -> Vec<(String, Drawn)> {
+    laid_between(look, seen, 1.0)
+}
+
+/// As [`laid`], at this share of the way from the step before to this one.
+fn laid_between(look: &dyn Look<EventSeen>, seen: &EventSeen, share: f64) -> Vec<(String, Drawn)> {
     let pictures = Every::default();
     let mut list = DrawList::default();
     list.begin(PictureNow {
@@ -54,7 +59,7 @@ fn laid(look: &dyn Look<EventSeen>, seen: &EventSeen) -> Vec<(String, Drawn)> {
         light: Color::WHITE,
         ..PictureNow::default()
     });
-    look.draw(seen, 1.0, &pictures, &mut list);
+    look.draw(seen, share, &pictures, &mut list);
     let named = |drawn: &Drawn| {
         let name = match drawn.what {
             Shape::Picture { picture, .. }
@@ -634,6 +639,7 @@ fn a_roadblocks_men_stand_at_their_own_feet_and_the_one_after_her_is_drawn_once_
             posted: vec![1],
             far_guard: Some(FarGuardSeen {
                 place: Vec2::new(300.0, 300.0),
+                place_before: Vec2::new(300.0, 300.0),
                 heading: Vec2::RIGHT,
                 travelled: 4.0,
                 way: 0,
@@ -683,4 +689,29 @@ fn a_barrier_lies_whole_across_the_screen_and_in_runs_down_it() {
             assert!(box_of(&barrier[0].1).position.x() < box_of(&barrier[1].1).position.x());
         }
     }
+}
+
+#[test]
+fn the_guard_on_his_way_off_is_drawn_between_the_two_steps() {
+    let mut one = standing("roadblock");
+    one.posts = Some(PostsSeen {
+        chaser_side: 0,
+        posted: Vec::new(),
+        far_guard: Some(FarGuardSeen {
+            place: Vec2::new(300.0, 300.0),
+            place_before: Vec2::new(280.0, 300.0),
+            heading: Vec2::RIGHT,
+            travelled: 4.0,
+            way: 0,
+        }),
+    });
+    let man = |share: f64| {
+        let all = laid_between(&roadblock(), &one, share);
+        let found = all.into_iter().find(|(name, d)| {
+            d.layer == Layer::Entities && d.feet == 300.0 && name.contains("police")
+        });
+        box_of(&found.expect("the far guard").1).center().x()
+    };
+    assert_eq!(man(0.5) - man(0.0), 10.0);
+    assert_eq!(man(1.0) - man(0.0), 20.0);
 }

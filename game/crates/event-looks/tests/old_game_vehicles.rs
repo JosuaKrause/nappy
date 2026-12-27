@@ -4,8 +4,8 @@
 //! compared line by line. What the old looks were handed by others, a roadblock's pieces and its man's pose, is handed
 //! in from the recording too.
 //!
-//! `OLD_GAME_ANSWERS` points at another folder, the large set; with the feature `base/old-game-angles` every number is
-//! held to the bit where `OLD_GAME_BITS` is set, and else to a thousandth of a px.
+//! `OLD_GAME_ANSWERS` points at another folder, the large set, whose answers need the feature `base/old-game-angles`.
+//! A drawn place is held to a thousandth of a px, and to the bit where `OLD_GAME_BITS` is set; everything else exactly.
 
 use base::{CitySizes, Color, Rect, StreetLattice, Vec2};
 use event_looks::{
@@ -337,6 +337,7 @@ impl Old {
                     let part: Vec<&str> = word.split(';').collect();
                     FarGuardSeen {
                         place: place(part[0]),
+                        place_before: place(part[0]),
                         heading: place(part[1]),
                         travelled: double(part[2]),
                         way: part[3].parse().expect("a way"),
