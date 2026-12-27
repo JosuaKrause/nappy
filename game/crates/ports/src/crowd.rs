@@ -6,6 +6,7 @@
 //! crowd is and what the keeper does with one is in the traits [`crate::LaneBody`] and [`crate::CrowdBody`].
 
 use crate::{CarId, CrowdId, HerCrossing, HerOnTheStreet, WalkerId};
+use base::floats::{maxf, signf};
 use base::{Cell, Color, HerGround, Random, Rect, StreetId, StreetLane, Vec2, VehicleFootprint};
 use facts::{CityNow, DrivenWay, GateId, Gates, LaneRun, Moves, RoadShare, TrafficSignals};
 
@@ -81,9 +82,9 @@ pub trait CarsMakeWay {
     /// one she sees stays and gives way as to any body. The root calls it at [`crate::StepPart::CarsMakeWay`] with the
     /// tiles bodies were laid on, already written on the map.
     fn recycle_cars_on(&mut self, around: &mut AroundTheCrowd<'_>, tiles: &[Cell]);
-    /// No new car comes in until [`CarsMakeWay::let_cars_in`], and those nobody sees are taken aside now; with patches,
-    /// that is so on those alone.
-    fn hold_new_cars(&mut self, around: &mut AroundTheCrowd<'_>, on: Option<Vec<Rect>>);
+    /// No new car comes in until [`CarsMakeWay::let_cars_in`], and those nobody sees are taken aside now; with a patch,
+    /// that is so on it alone, at once and in every step after.
+    fn hold_new_cars(&mut self, around: &mut AroundTheCrowd<'_>, on: Option<HeldGround>);
     /// The cars taken aside come in again one after the other, and none waits before a crosswalk any more.
     fn let_cars_in(&mut self);
     /// One of the held cars waits before the crosswalk over `street` at `junction`, an end of it, while the others stay
@@ -99,6 +100,29 @@ pub trait CarsMakeWay {
     /// once none is on its way there: one at a time, so that whoever stands at that curb sees a car come again. Without it
     /// the one on its way is the last. Said on every step.
     fn send_cars_by(&mut self, another_follows: bool);
+}
+
+/// The ground a hold keeps the crowd's cars off: an area of the city, and every place a car could drive to it from within
+/// `drive` px of road. An opening shot names it at every step of its way back: the picture it ends on, and as far round it
+/// as the fastest car comes in the time that is left. Replaces `src/crowd/held_ground.gd`.
+///
+/// **How far a car is from the area is measured along the streets**, as far across as it is and then as far up or down,
+/// since a car has no shorter way. The area grown by `drive` on every side would take in the far corners too, and empty
+/// the street the picture travels before it comes there.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HeldGround {
+    pub area: Rect,
+    pub drive: f64,
+}
+
+impl HeldGround {
+    /// Whether a car that stands at `at` is on it, its edge included.
+    pub fn covers(&self, at: Vec2) -> bool {
+        let (from, to) = (self.area.position, self.area.end());
+        let across = maxf(maxf(from.x() - at.x(), at.x() - to.x()), 0.0);
+        let along = maxf(maxf(from.y() - at.y(), at.y() - to.y()), 0.0);
+        across + along <= self.drive
+    }
 }
 
 /// What the root lends the keeper for its step and for every other call that moves a body. With the parts the keeper holds
@@ -169,7 +193,6 @@ pub struct LaneBodyNow {
     pub run_up: f64,
     /// It wants to leave its edge and is held off the street ([`Traffic::hold_entries`]).
     pub is_held_back: bool,
-    pub is_out_of_sight: bool,
     pub is_held_at_a_hut: bool,
 
     // What the keeper and the traffic reckon with, a car's.
@@ -220,7 +243,6 @@ impl LaneBodyNow {
             turn: None,
             run_up: 0.0,
             is_held_back: false,
-            is_out_of_sight: false,
             is_held_at_a_hut: false,
             runs_up,
             cruise: 0.0,
@@ -335,7 +357,8 @@ pub trait Traffic {
 
     /// Whether somebody who goes `over` a road finds a gap to go now: by whose turn the lights make it, and never before
     /// an event's long car that comes there (`road`, [`Moves::road`]).
-    fn has_a_gap(&self, over: &WalkOver, lights: &TrafficSignals, road: &RoadShare) -> bool;
+    /// It may gather the cars near the junction for this, so it is asked by whoever may change the road.
+    fn has_a_gap(&mut self, over: &WalkOver, lights: &TrafficSignals, road: &RoadShare) -> bool;
     /// Somebody sets out over the road; every car that comes reckons with them until they leave it. Where they are from
     /// then on comes from [`Traffic::sees`].
     fn sets_out(&mut self, over: &WalkOver);
@@ -347,14 +370,15 @@ pub trait Traffic {
     fn road_before(&mut self, car: CarId) -> RoadBefore;
     /// Whether this walker is to stand where he is, for a car that cannot stop.
     fn stands_before_a_car(&self, who: WalkerId) -> bool;
-    /// Those told so since this was asked last. The keeper asks it once it has asked for its cars, and ends the plan of
-    /// each ([`crate::CrowdBody::end_the_plan`]), who would else walk on unseen by steps he was sure of.
+    /// Those told so since this was asked last. The keeper asks it after each car it has asked for, and ends the plan of
+    /// each ([`crate::CrowdBody::end_the_plan`]), who would else walk on unseen by steps he was sure of. He stands from
+    /// then on for the next car as well ([`crate::CrowdBody::hear_of_the_cars`]).
     fn told_to_stand(&mut self) -> Vec<WalkerId>;
 
-    /// No car comes in at an edge any more; with patches, none on those. Said by the keeper ([`CarsMakeWay::hold_new_cars`]).
-    fn hold_entries(&mut self, on: Option<Vec<Rect>>);
+    /// No car comes in at an edge any more; with a patch, none on that. Said by the keeper ([`CarsMakeWay::hold_new_cars`]).
+    fn hold_entries(&mut self, on: Option<HeldGround>);
     fn let_entries_in(&mut self);
-    /// Whether no car may come in at all, and whether none may at `at`.
+    /// Whether no car may come in at all; and whether `at` is on the one patch that is held, false where all are held out.
     fn holds_every_entry(&self) -> bool;
     fn holds_the_entry_at(&self, at: Vec2) -> bool;
 }
@@ -480,8 +504,24 @@ pub struct TurnNow {
     /// Its whole length, and what is covered, in px.
     pub length: f64,
     pub covered: f64,
+    /// The radius of its circle on the ground, which goes by the vehicle that takes it, so that whoever lays it again needs
+    /// no vehicle; 0 for one longer than a road is wide, whose turn is no circle.
+    pub radius: f64,
     /// The room it needs behind where it lands.
     pub room_behind: f64,
+}
+
+impl TurnNow {
+    /// How far along its new lane it lands, growing the way it goes. Read off the place, since the heading an arc ends at
+    /// is a last digit off its lane's.
+    pub fn landing(&self) -> f64 {
+        let (at, way) = (self.exit, self.exit_heading);
+        if way.y().abs() > way.x().abs() {
+            at.y() * signf(way.y())
+        } else {
+            at.x() * signf(way.x())
+        }
+    }
 }
 
 /// What she means to a vehicle, worked out in one place for the crowd's cars and the events'. `finding-the-way`
@@ -1004,7 +1044,7 @@ impl CarsMakeWay for FakeCrowd {
     fn recycle_cars_on(&mut self, _around: &mut AroundTheCrowd<'_>, tiles: &[Cell]) {
         self.freed.extend_from_slice(tiles);
     }
-    fn hold_new_cars(&mut self, _around: &mut AroundTheCrowd<'_>, _on: Option<Vec<Rect>>) {
+    fn hold_new_cars(&mut self, _around: &mut AroundTheCrowd<'_>, _on: Option<HeldGround>) {
         self.cars_are_held = true;
     }
     fn let_cars_in(&mut self) {
@@ -1105,7 +1145,7 @@ pub struct FakeTraffic {
     pub is_full: bool,
     pub is_red: bool,
     /// The patches no car comes in on; the whole city with `None`.
-    pub held: Option<Option<Vec<Rect>>>,
+    pub held: Option<Option<HeldGround>>,
 }
 
 impl Traffic for FakeTraffic {
@@ -1162,7 +1202,7 @@ impl Traffic for FakeTraffic {
         let is_across = |(at, held): &(Cell, u8)| *at == junction && held & !arms != 0;
         self.boxes.iter().any(is_across)
     }
-    fn has_a_gap(&self, _over: &WalkOver, _lights: &TrafficSignals, _road: &RoadShare) -> bool {
+    fn has_a_gap(&mut self, _over: &WalkOver, _lights: &TrafficSignals, _road: &RoadShare) -> bool {
         !self.is_full
     }
     fn sets_out(&mut self, over: &WalkOver) {
@@ -1186,7 +1226,7 @@ impl Traffic for FakeTraffic {
     fn told_to_stand(&mut self) -> Vec<WalkerId> {
         std::mem::take(&mut self.told_to_stand)
     }
-    fn hold_entries(&mut self, on: Option<Vec<Rect>>) {
+    fn hold_entries(&mut self, on: Option<HeldGround>) {
         self.held = Some(on);
     }
     fn let_entries_in(&mut self) {
@@ -1196,10 +1236,7 @@ impl Traffic for FakeTraffic {
         self.held == Some(None)
     }
     fn holds_the_entry_at(&self, at: Vec2) -> bool {
-        self.held.as_ref().is_some_and(|on| {
-            on.as_ref()
-                .is_none_or(|patches| patches.iter().any(|patch| patch.has_point(at)))
-        })
+        self.held.flatten().is_some_and(|patch| patch.covers(at))
     }
 }
 
