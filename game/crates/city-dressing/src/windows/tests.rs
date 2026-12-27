@@ -15,6 +15,68 @@ fn ask(columns: u32, floors: u32) -> WindowsAsk {
     }
 }
 
+/// A house of every size up to eleven bays and three floors, some ground floor bays taken by a door or a shop, and in
+/// every fifth a landing or an alley at its first two bays.
+fn houses_of_every_size() -> Vec<WindowsAsk> {
+    let mut houses = Vec::new();
+    for number in 0..330_i32 {
+        let (columns, floors) = (1 + number % 11, 1 + number / 11 % 3);
+        let mut asked = ask(columns as u32, floors as u32);
+        asked
+            .windows
+            .retain(|(cell, _)| cell.y > 0 || (cell.x + number).rem_euclid(7) != 0);
+        for (cell, there) in &mut asked.windows {
+            if number % 5 == 0 && cell.x < 2 && cell.y > 0 {
+                *there = WindowPlace::BehindALanding;
+            } else if number % 5 == 1 {
+                *there = WindowPlace::Plain;
+            }
+        }
+        houses.push(asked);
+    }
+    houses
+}
+
+/// Carried from `tests/test_window_deal.gd` and `tests/test_front_grid_readers.gd`. By day and by night no window shows
+/// what the one west of it does, nor what the one under it does, though both be of one room; one with a cooling machine
+/// alone may hang over its like, and does. A house of a dozen windows shows four looks or more.
+#[test]
+fn no_two_windows_of_a_house_look_alike_by_day_or_by_night() {
+    let mut stacked = 0;
+    for (number, asked) in houses_of_every_size().iter().enumerate() {
+        let deals = dealt(asked, number as i64);
+        let looks = |cell: Cell| [true, false].map(|is_lit| deals.look_at(0, cell, is_lit));
+        for &(cell, _) in &asked.windows {
+            let own = looks(cell);
+            for (other, is_under) in [(cell + Cell::LEFT, false), (cell + Cell::UP, true)] {
+                for there in looks(other).into_iter().flatten() {
+                    for look in own.into_iter().flatten().filter(|&look| look == there) {
+                        let hangs_over_its_like = is_under && city_kit::has_a_machine(look);
+                        assert!(
+                            hangs_over_its_like,
+                            "house {number}: {look:?} at {cell:?} and {other:?}"
+                        );
+                        stacked += 1;
+                    }
+                }
+            }
+        }
+        if asked.windows.len() >= 12 {
+            for is_lit in [true, false] {
+                let mut kinds: Vec<WindowLook> = Vec::new();
+                for &(cell, _) in &asked.windows {
+                    let look = deals.look_at(0, cell, is_lit).expect("dealt");
+                    if !kinds.contains(&look) {
+                        kinds.push(look);
+                    }
+                }
+                assert!(kinds.len() >= 4, "house {number}: {kinds:?}");
+            }
+        }
+    }
+    assert!(stacked > 0, "cooling machines hang over each other");
+}
+
 /// A window with a cooling machine stands over its like, floor by floor.
 #[test]
 fn every_window_shows_a_look_unlike_the_one_left_of_it_and_the_one_under_it() {
