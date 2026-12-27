@@ -192,19 +192,39 @@ fn it_moves_to_the_nearest_tile_that_has_room_all_round() {
 
 #[test]
 fn none_stands_within_reach_of_where_she_is_put_down() {
-    let mut day = roadblock_day(city(|_, _| {}), &two_sections()[..1]);
-    let found = stood(&day);
-    let clear = rows::event_rules::clearance_around_her(&day.row("roadblock"));
-    let beside = day.middle_of(found[0]) + Vec2::new(0.0, clear - 32.0);
-    day.spec = rows::DaySpec::for_section(2, 200.0, "", rows::day_spec::DEFAULT_ESCAPE_BAG);
-    day.walk = walk_along(&day.map, &day.today, &route(), beside);
-    let near = stood(&day);
-    let spot = day.middle_of(found[0]);
-    assert!(
-        near.iter()
-            .all(|tile| day.middle_of(*tile).distance_to(beside) > clear),
-        "{near:?} round {spot:?}"
+    let mut day = roadblock_day(city(|_, _| {}), &[]);
+    let her = day.map.stepping_out_position();
+    day.walk = walk_along(&day.map, &day.today, &[crate::hand::her_street()], her);
+    // A section round the step out of her door: its middle is where she is put down.
+    let ground = CellRect::at(
+        day.now().world_to_tile(her) - Cell::new(8, 1),
+        Cell::new(17, 3),
     );
+    day.book([location(
+        Some(crate::hand::her_street()),
+        LocationKind::Section,
+        PlacementView::RouteAdjacent,
+        ground,
+    )]);
+    day.offer(day.map.rect_tiles(ground));
+    let clear = rows::event_rules::clearance_around_her(&day.row("roadblock"));
+    let found = stood(&day);
+    assert!(!found.is_empty(), "a tile far enough takes it");
+    for tile in found {
+        assert!(day.middle_of(tile).distance_to(her) > clear, "{tile:?}");
+    }
+}
+
+/// A roadblock takes a tile only where the rules leave all the room there is: some of it is not enough.
+#[test]
+fn a_tile_with_only_some_room_is_passed_over() {
+    let mut day = roadblock_day(city(|_, _| {}), &two_sections()[..1]);
+    let [(street, along), _] = two_sections();
+    let middle = middle_of(&day, stretch(&street, along));
+    day.makes.little_room = vec![middle];
+    let found = stood(&day);
+    assert_eq!(found.len(), 1);
+    assert_ne!(found[0], middle);
 }
 
 #[test]

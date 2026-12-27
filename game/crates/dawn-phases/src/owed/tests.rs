@@ -137,3 +137,31 @@ fn a_moment_is_drawn_by_its_weight() {
         );
     }
 }
+
+/// What comes at her from ahead and what is sent ahead of her are both among the moments.
+#[test]
+fn a_thing_coming_at_her_and_a_thing_sent_ahead_are_among_the_moments() {
+    let (mut comes_at_her, mut is_sent_ahead) = (false, false);
+    for number in 1..=14 {
+        let mut day = Day::new(number);
+        for seed in 0..20 {
+            day.seed = seed;
+            let made = day.after(&MOMENTS);
+            for plan in made.events().placements() {
+                let mode = plan.row().spawn_mode_on(number);
+                comes_at_her |= mode == SpawnMode::TowardPlayer;
+                is_sent_ahead |= mode == SpawnMode::Map && plan.row().is_sent_ahead();
+            }
+        }
+    }
+    assert!(comes_at_her && is_sent_ahead);
+}
+
+/// Only the day that teaches the run adds a pursuit of its own.
+#[test]
+fn no_other_day_adds_the_run_lesson() {
+    for number in (1..=14).filter(|&number| number != tuning::RUN_TAUGHT_DAY) {
+        let made = Day::new(number).after(&[owe_the_run_lesson]);
+        assert!(made.events().placements().is_empty(), "day {number}");
+    }
+}

@@ -336,3 +336,56 @@ fn recipe_of(id: &str, mut day: Day, number: i64, tile: Cell) -> Result<EventPla
     let mut rules = ports::MakesTheRules::room(&day.makes, day.now(), &Default::default());
     recipe_placement(&asked, day.now(), &mut *rules)
 }
+
+/// A location takes only its own kind of ground: a section, its carriageway, however the row's ground lies.
+#[test]
+fn a_recipes_row_is_refused_where_the_location_does_not_take_the_ground() {
+    let tile = Cell::new(40, 16);
+    let mut day = Day::new(5);
+    day.offer([tile]);
+    let book = FakePlaces {
+        places: vec![(section(CellRect::at(tile, Cell::new(1, 1))), None)],
+        ..FakePlaces::default()
+    };
+    let row = day.row("busker");
+    let ground = day.makes.ground_for_rows();
+    let asked = RecipeRow {
+        row: &row,
+        day: 5,
+        at: day.middle_of(tile),
+        seed: 3,
+        already: &[],
+        standing: &[],
+        ground: &ground,
+        builds: &*day.builder,
+        book: &book,
+    };
+    let mut rules = ports::MakesTheRules::room(&day.makes, day.now(), &Default::default());
+    let found = recipe_placement(&asked, day.now(), &mut *rules);
+    let why = found.expect_err("a section takes no sidewalk");
+    assert!(why.contains("does not take busker there"), "{why}");
+}
+
+/// A roadblock is not laid across a tree's pit: the next road tile takes it.
+#[test]
+fn a_roadblock_across_a_section_keeps_off_a_trees_pit() {
+    let place = section(stretch(4));
+    let row = Day::new(13).row("roadblock");
+    let across = |day: &Day| {
+        let found = across_the_section(&row, &*day.builder, day.now(), &place, &mut Random::new(1));
+        found.map(|plan| plan.placed_at())
+    };
+    let clean = across(&Day::new(13)).expect("a road tile takes it");
+    let map = crate::hand::city(|draft, lattice| {
+        let tree = rows::Fixture::new(
+            rows::fixture::Kind::StreetTree,
+            clean,
+            lattice.grid().tile_at(clean),
+            her_street().key(),
+            Vec2::ZERO,
+        );
+        draft.lay_fixtures(facts::CityFixtures::new(&[tree], lattice.grid()));
+    });
+    let moved = across(&Day::on(13, map));
+    assert_ne!(moved, Some(clean));
+}

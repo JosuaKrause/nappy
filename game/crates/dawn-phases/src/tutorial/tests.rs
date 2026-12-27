@@ -191,3 +191,15 @@ fn a_lesson_is_judged_among_what_was_placed_before_it() {
         Some(&vec!["busker".to_owned()])
     );
 }
+
+/// A place already filled takes no lesson.
+#[test]
+fn a_lesson_stands_on_no_filled_place() {
+    let mut day = lesson_day();
+    let before = stood(&day);
+    assert!(!before[0].is_empty());
+    day.makes.fakes.places.places[0].0.record(None);
+    let after = stood(&day);
+    assert!(after[0].is_empty(), "{after:?}");
+    assert_eq!(after[1..], before[1..]);
+}

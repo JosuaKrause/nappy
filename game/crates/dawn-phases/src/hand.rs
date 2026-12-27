@@ -223,6 +223,8 @@ pub(crate) struct Makers {
     pub fakes: FakeMakers,
     /// Tiles the day's rules leave no room on.
     pub no_room: Vec<Cell>,
+    /// Tiles they leave some room on and not all of it.
+    pub little_room: Vec<Cell>,
     /// How far apart the day's rules hold two that stand, in px.
     pub apart: f64,
     /// Tiles whose plan would take her line from her.
@@ -243,6 +245,7 @@ pub(crate) struct Makers {
 /// The day's rules: room everywhere but on the tiles named.
 struct Rules {
     no_room: Vec<Cell>,
+    little_room: Vec<Cell>,
     apart: f64,
     takes_her_line: Vec<Cell>,
     heard: Rc<RefCell<Heard>>,
@@ -265,6 +268,8 @@ impl RoomOnTheStreet for Rules {
         RoomLeft {
             room: if is_refused {
                 f64::NEG_INFINITY
+            } else if self.little_room.contains(&tile) {
+                1.0
             } else {
                 f64::INFINITY
             },
@@ -342,6 +347,7 @@ impl MakesTheRules for Makers {
         }
         Box::new(Rules {
             no_room: self.no_room.clone(),
+            little_room: self.little_room.clone(),
             apart: self.apart,
             takes_her_line: self.takes_her_line.clone(),
             heard: Rc::clone(&self.heard),
