@@ -16,6 +16,8 @@ use web_sys::{
 pub(super) enum Raw {
     Down(Pointer, f64, f64),
     Moved(Pointer, f64, f64),
+    /// The mouse, with no button down.
+    Hovered(f64, f64),
     Up(Pointer, f64, f64),
     Other(ScreenInput),
 }
@@ -115,13 +117,13 @@ fn mouse(window: &Window, canvas: &HtmlCanvasElement, heard: &Shared) {
     // On the window: a drag that leaves the page is followed, and its end is heard.
     let moved = Rc::clone(heard);
     hear(window, "mousemove", move |event: &MouseEvent| {
-        if event.buttons() & LEFT_IS_HELD != 0 {
-            let (x, y) = place(event);
-            moved
-                .borrow_mut()
-                .input
-                .push(Raw::Moved(Pointer::Mouse, x, y));
-        }
+        let (x, y) = place(event);
+        let heard = if event.buttons() & LEFT_IS_HELD != 0 {
+            Raw::Moved(Pointer::Mouse, x, y)
+        } else {
+            Raw::Hovered(x, y)
+        };
+        moved.borrow_mut().input.push(heard);
     });
     let up = Rc::clone(heard);
     hear(window, "mouseup", move |event: &MouseEvent| {
