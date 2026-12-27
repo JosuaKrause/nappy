@@ -9,7 +9,7 @@ use facts::{BodyStance, CityMap, EventId, Today, ways::tutorial_route::TutorialR
 use hints::{Around, HintWatch, Says};
 use paint::FakePictures;
 use ports::{Alert, EventNow, EventPhase, EventSeen, HerNow, SeenGround, Told};
-use rows::{ChargerTiming, EventCatalogue, PictureSizes, barrier_kit, picture_sizes::PictureSize};
+use rows::{EventCatalogue, PictureSizes, barrier_kit, picture_sizes::PictureSize};
 use std::{collections::BTreeMap, path::Path, rc::Rc};
 
 fn bits(text: &str) -> f64 {
@@ -202,9 +202,15 @@ fn read(text: &str) -> Walk {
 
 /// One event of a step, made as the old one stood.
 fn event(fields: &[String], rows: &EventCatalogue, map: &CityMap) -> Recorded {
+    // A day's row may be a hotter one of the same id, which is told apart by how far it is heard.
+    let heard = bits(&fields[13]);
     let row = rows
-        .by_id(&fields[1])
-        .unwrap_or_else(|| panic!("no row {}", fields[1]));
+        .all()
+        .iter()
+        .filter(|row| row.id() == fields[1])
+        .flat_map(|row| (0..=4).map(|level| rows.heated(row, level)))
+        .find(|row| row.heard_within() == heard)
+        .unwrap_or_else(|| panic!("no row {} heard within {heard}", fields[1]));
     let id = id_of(&fields[0]);
     let mut now = EventNow::standing(&row, place(&fields[3]));
     now.id = id;
@@ -228,12 +234,6 @@ fn event(fields: &[String], rows: &EventCatalogue, map: &CityMap) -> Recorded {
     });
     now.is.inside = fields[9] == "1";
     now.guard = Some(live::guard(fields[10] == "1", fields[14] == "1"));
-    assert_eq!(
-        bits(&fields[13]),
-        row.heard_within(),
-        "how far {} is heard",
-        row.id()
-    );
     assert_eq!(
         fields[14] == "1",
         row.detains_again(),
@@ -298,7 +298,7 @@ pub fn replay(folder: &Path, text: &str) -> Result<String, String> {
     let mut today: Today = ground::today(&map, &walk.today);
     let route: Option<TutorialRoute> = walk.lesson.as_ref().map(|file| ground::route(&map, file));
     let rows = EventCatalogue::new(
-        &ChargerTiming::of(0.0, 1.0),
+        &EventCatalogue::shipped_charger_timing(),
         &Rc::new(map.lattice().clone()),
     );
     let pictures = FakePictures(

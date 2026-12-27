@@ -115,7 +115,10 @@ pub fn route(map: &CityMap, file: &str) -> TutorialRoute {
             "A_SHUT_SIDEWALK" => Lesson::AShutSidewalk,
             "NOISE_WITH_LESS_ROOM" => Lesson::NoiseWithLessRoom,
             "CROSSING_WITH_CARS" => Lesson::CrossingWithCars,
+            "CROSSING_WITH_NO_VAN" => Lesson::CrossingWithNoVan,
             "TIMING_THE_YELLER" => Lesson::TimingTheYeller,
+            "A_PINCH_ON_HER_SIDEWALK" => Lesson::APinchOnHerSidewalk,
+            "CROSSING_IN_TRAFFIC" => Lesson::CrossingInTraffic,
             other => panic!("a lesson nobody knows: {other}"),
         };
         lessons.insert(lesson, whole(&list(pair)[1]));
