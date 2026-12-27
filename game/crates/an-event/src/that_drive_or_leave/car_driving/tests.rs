@@ -1628,10 +1628,15 @@ fn a_vehicle_drawn_at_a_size_of_its_own_keeps_the_body_its_move_has() {
     let row = car(|d| d.vehicle = Some(rows::VehicleSpec::driving()));
     let at = town.past(1, 200.0);
     let (mut car, mut core) = about_to_step(&mut town, &row, at, at + Vec2::new(0.0, 900.0));
+    let body = |town: &Town, core: &ports::FakeCore| {
+        let moving = town.street.moves.proposed.the_move(core.its_move);
+        let moving = moving.expect("it joined");
+        (moving.body_radius(), moving.body_places().to_vec())
+    };
+    let was = body(&town, &core);
     town.street
         .around(|around| car.after_its_step(&mut core, around));
-    let moving = town.street.moves.proposed.the_move(core.its_move);
-    assert!(moving.expect("it joined").body_places().len() <= 1);
+    assert_eq!(body(&town, &core), was);
 }
 
 #[test]
@@ -1670,4 +1675,35 @@ fn a_long_one_before_a_red_box_is_held_and_comes_over_nobody() {
     let at = town.past(MAIN - 1, 100.0);
     let (mut car, core) = long_at(&mut town, at);
     assert!(!comes_over(&asks(&mut town, &mut car, &core), at));
+}
+
+#[test]
+fn a_car_up_or_down_the_map_keeps_over_toward_the_middle_of_its_road() {
+    let mut town = Town::new();
+    let row = vehicle("police_car", |_| {});
+    let up = town.lattice.streets(true).clone();
+    let across = town.lattice.streets(false).clone();
+    for (heading, way) in [(Vec2::DOWN, 1.0), (Vec2::UP, -1.0)] {
+        let x = CrowdLanes::lane_center(&up, 2, CrowdLanes::road_lane(&up, way));
+        let from = Vec2::new(x, across.end_px(0) + 120.0);
+        let from = if way > 0.0 {
+            from
+        } else {
+            from + Vec2::new(0.0, 150.0)
+        };
+        // Beside it and behind the way it faces as it is made.
+        town.put_her(from - Vec2::new(60.0, 0.0));
+        town.says.berth.set(5.0);
+        town.says.past_her.set(PastHerAnswer {
+            may_set_off: true,
+            ..PastHerAnswer::NOTHING
+        });
+        let mut event = town.event(&row, &[from, from + heading * 500.0]);
+        town.steps(&mut event, 90);
+        let over = event.now().place.x() - x;
+        assert!(
+            (over - 5.0 * (up.middle_px(2) - x).signum()).abs() < 0.01,
+            "{over}"
+        );
+    }
 }

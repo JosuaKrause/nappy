@@ -850,7 +850,8 @@ fn one_that_is_shut_in_drops_the_way_it_had_and_plans_none_with_nobody_there() {
         let at = Vec2::new(500.0, 500.0);
         let mut town = Town::new();
         town.street.her = HerNow::standing(at + Vec2::new(80.0, 0.0), Vec2::RIGHT);
-        town.street.ways.ends_at = Some(at);
+        // Its step straight on alone is refused.
+        town.street.ways.stops_once.set(Some(at));
         let mut core = ports::FakeCore::of(&row, at);
         core.heading = Vec2::LEFT;
         let mut leaving = Departure {
@@ -929,5 +930,6 @@ fn a_telling_that_names_a_way_a_pace_or_ground_is_no_plain_start() {
         });
         // The plain start would turn it away from her.
         assert_eq!((core.heading, leaving.walks_a_way), (Vec2::RIGHT, true));
+        assert!(leaving.save(&core).is_some());
     }
 }
