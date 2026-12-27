@@ -92,3 +92,17 @@ func let_cars_in() -> void:
 	var key := Notes.ask(2, "let_cars_in", [])
 	super()
 	Notes.answer(2, key, [])
+
+
+## Overrides Crowd.wait_with_a_car_at.
+func wait_with_a_car_at(street: StreetNetwork.Segment, junction: Vector2i) -> void:
+	var key := Notes.ask(2, "wait_with_a_car_at", [street.a.x, street.a.y, int(not street.horizontal), junction.x, junction.y])
+	super(street, junction)
+	Notes.answer(2, key, [])
+
+
+## Overrides Crowd.send_cars_by.
+func send_cars_by(another_follows: bool) -> void:
+	var key := Notes.ask(2, "send_cars_by", [int(another_follows)])
+	super(another_follows)
+	Notes.answer(2, key, [])

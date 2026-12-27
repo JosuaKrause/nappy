@@ -92,6 +92,10 @@ static func get_ready(state: State) -> void:
 static var _rule: Rule
 
 
+static func forget() -> void:
+	_rule = null
+
+
 ## The day's rule on whether a row may take a leg of a way.
 class Rule extends RefCounted:
 	var asks: Callable

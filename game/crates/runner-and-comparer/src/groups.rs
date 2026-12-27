@@ -28,7 +28,8 @@ const GIVEN: Section = Section {
 
 pub(crate) const GIVEN_NAME: &str = "given";
 
-/// One for each name a generator that is kept between steps goes by, in the order of the names' first use in a step.
+/// One for each name a generator that is kept between steps goes by, in the order of `GENERATORS` in
+/// `game/recordings/steps/state.gd`, 0 where none of the name is alive.
 const DRAWS: Section = Section {
     name: "draws",
     quantities: &[("generator", Word), ("drawn", U32)],

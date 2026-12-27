@@ -201,10 +201,10 @@ The parts of a step in the old game, each said by a line at the head of the func
 | `Resistance` | `ResistanceDirector.tick()` |
 | `Contact`, `TaskDone` | `ContactPoint._physics_process()`; `ResistanceDirector._on_contact_completed()`, which it calls |
 | `Her`, `Baby`, `Posters` | the `_physics_process()` of `Stroller`, `Baby`, `PosterWalls` |
-| `Events` | `EventManager._physics_process()`; an event asks from `EventInstance.step()` on, until the next one steps |
+| `Events` | `EventManager._physics_process()`; an event asks while its `EventInstance.step()` runs |
 | `CarFreeStart` | `Crowd._tick_the_car_free_start()`, after which it is `Crowd` again |
 | `CarsMakeWay` | nowhere by itself: `recycle_cars_on` alone is noted as asked in it, by its line in the table |
-| `Crowd` | `Crowd._physics_process()`; a walker asks where the crowd goes through them |
+| `Crowd` | `Crowd._physics_process()`; at the huts a walker asks from `_find_the_hut_in_front_of()` on, until the next one looks, and the one she bumps into while `_bump()` runs |
 | `Hints`, `Observers` | the `_physics_process()` of `HintWatch`, `TelemetryObserver` |
 
 ### What some quantities are
@@ -322,7 +322,10 @@ compared. `record.sh small` makes them again.
 
 **Nothing of `src/` is changed and nothing of it copied.** What no state and no signal tells is heard by the subclasses in
 `heard/`: one is put on the living thing (`Notes.put_on()`), which keeps every value it holds, and each of its functions
-notes what it is called with and calls the one it stands in front of. A `static` function cannot be heard in this way.
+notes what it is called with and calls the one it stands in front of. **What nobody can stand in front of is a `static`
+function, and a thing that is made for one question and thrown away**: a warning at the picture's edge asks both. Those
+questions stand in `UNHEARD` of `record.gd`, and the script names them after every walk. In the comparison they are asked by
+the new game alone. The script names too what was asked in a part for which `answers.tsv` does not have it.
 
 `draws` has a line for every name of `GENERATORS` in `state.gd`, in that order and in every step, 0 where none is alive.
 After the first and the last step the recorder walks all that `main` holds and names each generator that nobody counts.
@@ -340,7 +343,8 @@ It boots the game from `main.tscn` under a node of its own, with its flags and i
 - **From the first step of the day that is walked** (`RunFlow.Mode.WALKING`, her way home included) to the one in which
   the day ends, that one included. The first is step 1. **A step counts by whether the tree was paused before it**,
   noted at its beginning by a node of the lowest `process_physics_priority` that runs always: one that begins paused is
-  none and has no number. By the end of the last step the tree is paused always, since whatever ends the day pauses it
+  none and has no number. A walk may end sooner: after the number of steps it is given (`--steps`), or where a route rig
+  that has arrived quits the game. By the end of the last step the tree is paused always, since whatever ends the day pauses it
   on the spot.
 - **In the last step the second node may not be called**, the one that notes `given`: the tree was paused before her
   turn. Then `given` is written with 0 things.
@@ -352,9 +356,8 @@ It boots the game from `main.tscn` under a node of its own, with its flags and i
 - **The head's `steps`** is known only once the walk is over. So the records go into a file beside, and at the end the
   head is written and they are copied behind it, piece by piece through the sum. A recording that quits early on purpose
   is handed the number of the whole one and writes that.
-- **`answers`** go by `answers.tsv` and "Which questions are written down" above. They need one variable that says who is
-  stepping, the part and the walker, the car or the event, and one count for each seam. A question's print is two short
-  sums.
+- **`answers`** go by `answers.tsv` and "Which questions are written down" above. `heard/notes.gd` holds who is stepping,
+  the part and the walker or the event, and one count for each seam. A question's print is two short sums.
 - **Which steps are whole** comes from outside (`FROM-TO`), so that the first
   difference can be asked for again. It may quit after the last of them: it writes its end then, and the comparison
   finds the difference it was made for, or says that the rest of the walk is not proven.
@@ -380,7 +383,8 @@ It boots the game from `main.tscn` under a node of its own, with its flags and i
   ```
 
   The names, and whose generators they add up, read off `src/` and open to more: `walkers and cars` (`LaneMover._rng` of
-  each), `lights` (`LightTurns`), `events` (`EventDirector`), `pelican` (the run's `MarbleBag`), `park`
+  each), `lights` (`LightTurns`), `events` (`EventDirector`), `pelican` (the run's `MarbleBag`,
+  which `EventSpawner` holds), `park`
   (`ParkPersonClock`, its three), `standing` (`StandingMotion`, its two), `van crew` (`VanCrewClock`), `task guard`
   (`ResistanceDirector._task_guard_moves`), `flashes` (`FlashRhythm` and the building's), `happenings`
   (`ResistanceHappenings`), and `opening shot`, the two that `main` hands to `Crowd` for `StreetsComingIn` and
@@ -399,9 +403,12 @@ It boots the game from `main.tscn` under a node of its own, with its flags and i
 tree is paused; and the questions of five days, noted by functions put in front of the old ones. Three hard ones came out
 as the table says, `in_sight` apart: `walk`, which leaves the list it was handed shorter; `start_out_of_sight`; and
 `offer_on`, which is `nothing` or a plan with an empty list of walks. A test of the crate holds the
-prints that Godot made of the first two. To encode and sum 600 things drawn took about 0.5 ms. **What was not tried:** the last child of the
-stroller; what a step's prints and `drawn` cost; and `now`, `mean_at`, `stance` and the functions of the table that no
-event of those five days asked. Those are the recorder's first measurements.
+prints that Godot made of the first two. To encode and sum 600 things drawn took about 0.5 ms.
+
+**What no walk has asked yet, so that nobody has seen it written:** `stance`, `closes_on`, `field_reaches`, `is_open_way`,
+`path`, `comes_to_her`, `across_the_street`, all of a chaser's way (`keep_fresh` to `toward`), `walker_near`,
+`walker_still_near`, `give_up_the_walker`, `hold_new_cars`, `wait_with_a_car_at`, `send_cars_by`, and of the places on her
+way all but `record`. Days 1, 6 and 10 to their ends and 850 steps of day 13 were read for it.
 
 ## What the root owes
 
@@ -447,6 +454,7 @@ crate's `main.rs` in place of `None`. For its builder:
 
 A day has 6,300 steps (210 seconds), and more only where `--invincible` holds its clock. As full as the old game's
 streets get, a step takes about 370 bytes without its answers, 2.4 MB for the day, and each question in each step 10
-more. On the five days that were counted, half of the steps asked fewer than 13 to 83 different questions, the most of
-them on days with checkpoints, and the fullest asked 1,872; `now` adds one for each live event, about 40. So a day is
-about 10 MB, and its answers whole would be about 600 MB, most of it `now`.
+more. A step of day 1 comes to 1 KB, one of day 6 to 1.3 KB and one of day 10 or 13, with checkpoints and what stands at
+them, to 3 KB, most of it the prints of what the walkers ask the huts. So a day walked to its last second is 6 to 20 MB,
+and its answers whole would be some hundred. gzip takes it to a quarter. The old game plays about 30 to 40 steps a second
+while it writes, so such a day takes about three minutes, and twice that since it is played twice.

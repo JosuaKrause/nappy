@@ -49,6 +49,7 @@ var _state: State
 var _steps := 0
 ## The day that is walked: the run is a day further once it is won.
 var _day := 0
+var _seed := 0
 var _last := 0
 var _alone := false
 ## Whether the step under way counts: she walks the day and the tree was not paused before it.
@@ -147,6 +148,7 @@ func _begin_the_step() -> void:
 	_steps += 1
 	if _steps == 1:
 		_day = _state.run().header().day()
+		_seed = _state.run().header().run_seed()
 	if _alone:
 		return
 	var map: CityMap = _state.crowd().get("_map") as CityMap if _state.crowd() else null
@@ -178,7 +180,17 @@ func _physics_process(_delta: float) -> void:
 	var may_stop := OS.get_environment("STEPS_OF").to_int() > 0 and _steps >= whole_to
 	if is_last or may_stop:
 		_over = true
-		_finish(is_last)
+		_finish("to the walk's end" if is_last else "stopped early")
+
+
+## A route rig that has come to where it was to go, or finds no way, quits the game in mid-day: the walk ends there.
+func _exit_tree() -> void:
+	if _main != null and not _over and _steps > 0:
+		_over = true
+		_finish("where the rig quit the game")
+	# What a script still holds as the engine goes down is freed in an order nobody keeps.
+	Notes.live = Callable()
+	Listeners.forget()
 
 
 func _write_the_step() -> void:
@@ -205,16 +217,16 @@ func _write_the_step() -> void:
 	_book.end_step(words)
 
 
-func _finish(is_last: bool) -> void:
-	var header := _state.run().header()
+func _finish(how: String) -> void:
 	var of := OS.get_environment("STEPS_OF").to_int()
 	var head := [
 		["walk", OS.get_environment("STEPS_WALK")], ["game", "old last-godot"], ["moved by", "keys"],
-		["seed", header.run_seed()], ["day", _day], ["steps a second", Engine.physics_ticks_per_second],
+		["seed", _seed], ["day", _day], ["steps a second", Engine.physics_ticks_per_second],
 		["steps", of if of > 0 else _steps], ["settings", OS.get_environment("STEPS_FLAGS")], ["run", "-"],
 		["answers", FileAccess.get_md5(Book.ANSWERS)],
 	]
-	_look_for_uncounted_generators()
+	if is_inside_tree():
+		_look_for_uncounted_generators()
 	if not _book.close(head):
 		_fail("the file could not be closed")
 		return
@@ -224,9 +236,9 @@ func _finish(is_last: bool) -> void:
 		print("steps: NOT HEARD: %s" % asked)
 	for asked: String in Notes.surprises:
 		print("steps: NOT IN answers.tsv: %s" % asked)
-	Notes.live = Callable()
-	print("steps: %d steps of day %d, %s" % [_steps, _day, "to the walk's end" if is_last else "stopped early"])
-	get_tree().quit()
+	print("steps: %d steps of day %d, %s" % [_steps, _day, how])
+	if is_inside_tree():
+		get_tree().quit()
 
 
 ## Walks everything `main` holds and names each generator that `draws` counts under no name: one that nobody counts could draw
@@ -244,21 +256,24 @@ func _look_for_uncounted_generators() -> void:
 		var next: Array = left.pop_back()
 		var thing: Variant = next[0]
 		var holder: String = next[1]
+		# A thing that is freed can be asked for nothing, its kind included.
+		if typeof(thing) == TYPE_OBJECT and not is_instance_valid(thing):
+			continue
 		if thing is Array:
 			for one: Variant in thing as Array:
-				if one is Object or one is Array or one is Dictionary:
+				if typeof(one) in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY]:
 					left.append([one, holder])
 		elif thing is Dictionary:
 			for one: Variant in (thing as Dictionary).values():
-				if one is Object or one is Array or one is Dictionary:
+				if typeof(one) in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY]:
 					left.append([one, holder])
-		elif thing is Object and is_instance_valid(thing):
+		elif is_instance_valid(thing):
 			var object: Object = thing
 			if seen.has(object.get_instance_id()) or object == self:
 				continue
 			seen[object.get_instance_id()] = true
 			if object is RandomNumberGenerator:
-				if not counted.has(object.get_instance_id()) and not told.has(holder) and holder not in OF_DAWN:
+				if not counted.has(object.get_instance_id()) and not told.has(holder) and holder.get_slice(",", 0) not in OF_DAWN:
 					told[holder] = true
 					print("steps: NOT COUNTED in draws: %s" % holder)
 				continue
@@ -272,7 +287,8 @@ func _look_for_uncounted_generators() -> void:
 				var kind: int = property["type"]
 				if usage & PROPERTY_USAGE_SCRIPT_VARIABLE != 0 and kind in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY, TYPE_NIL]:
 					var named: String = property["name"]
-					left.append([object.get(named), "%s of %s" % [named, script.resource_path.get_file()]])
+					left.append([object.get(named), "%s of %s, %s" % [named, script.resource_path.get_file(),
+							holder.get_slice(",", 0)]])
 
 
 func _listen() -> void:

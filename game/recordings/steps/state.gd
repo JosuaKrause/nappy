@@ -222,6 +222,9 @@ func generators() -> Dictionary[String, Array]:
 	add.call("events", director, "_rng")
 	if director:
 		add.call("route bag", director.get("_route") as Object, "_rng")
+	var spawner: Object = manager().get("_spawner") as Object
+	if spawner != null:
+		add.call("pelican", spawner.get("_pelican_bag") as Object, "_rng")
 	for event in manager().instances():
 		for look: Object in looks_of(event):
 			stands.call(look.get("_motion"))

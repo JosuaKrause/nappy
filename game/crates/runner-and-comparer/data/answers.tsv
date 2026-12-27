@@ -50,6 +50,8 @@ seam	function	asked in	asked with	answers	in the old game
 2	recycle_cars_on	CarsMakeWay	tiles:list(cell)	nothing	`Crowd.recycle_cars_on()`, called for each body as it is laid: the tiles of all calls in one part of the step in one list, noted as that part ends, and not where there is none
 2	hold_new_cars	CarFreeStart	on:maybe(list(rect))	nothing	`Crowd.hold_new_cars()`, with nothing. `hold_new_cars_in()` is the opening shot's, before the first step
 2	let_cars_in	CarFreeStart	nothing	nothing	`Crowd.let_cars_in()`
+2	wait_with_a_car_at	CarFreeStart	street:cell runs_up:yes junction:cell	nothing	`Crowd.wait_with_a_car_at()`: `a` of the street and whether it is not `horizontal`
+2	send_cars_by	CarFreeStart	another_follows:yes	nothing	`Crowd.send_cars_by()`
 3	picture	TaskDone Events	nothing	rect	`VisibleView.camera_view()`
 3	margin	-	-	-	nobody asks it alone; it is a quantity of the group `camera`
 3	covered	-	-	-	nobody asks it alone; what is under a thumb shows in the answers to the others

@@ -48,7 +48,7 @@ read_the_flags() {
     done
     [[ ${#flags[@]} -gt 0 ]] || refuse "no dev flags: a walk needs a seed and a day at the least"
     [[ "$of" == 0 || -n "$whole" ]] || refuse "--of goes with --whole"
-    { validate_dev_flags "${flags[@]}" && reject_input_flag_without_carrier "" "${flags[@]}"; } || exit 2
+    { validate_dev_flags "${flags[@]}" && reject_input_flag_without_carrier "" "${flags[@]}"; } || refuse "a dev flag is not right"
 }
 
 ready() {
