@@ -138,6 +138,11 @@ fn no_smoke_begins_over_another_building_and_none_where_nothing_burns_or_no_wall
         smoke(narrow.clone(), 0.0).is_empty(),
         "the head is not in it"
     );
+    narrow.open_wall = vec![(head.x() - 90.0, head.x())];
+    assert!(
+        smoke(narrow.clone(), 0.0).is_empty(),
+        "the head is at its end"
+    );
     let mut kept = front();
     kept.kept_from_fire = vec![Cell::new(0, 0)];
     assert!(smoke(kept, 0.0).is_empty());
@@ -278,4 +283,31 @@ fn where_the_sides_of_a_narrow_column_cross_both_halves_of_its_middle_meet_at_th
         })
         .count();
     assert!(meeting >= 2, "nothing meets at ({x}, {y})");
+}
+
+#[test]
+fn each_column_stands_on_one_of_the_two_that_are_painted_on_the_strip() {
+    let mut two = front();
+    two.windows.push((Cell::new(1, 0), Vec2::new(140.0, -40.0)));
+    let heads = burning_heads(&two);
+    // The strip is 160 px wide, and the feet of its two painted columns are 38 and 121 px along it. They are
+    // taken in turn from the west.
+    for (which, painted) in [(0, 38.0), (1, 121.0)] {
+        let frame = picture_name(3 * which);
+        let head = 1000.0
+            + heads.iter().map(|head| head.x()).fold(0.0, |least, x| {
+                if which == 0 && (least == 0.0 || x < least) || which == 1 && x > least {
+                    x
+                } else {
+                    least
+                }
+            });
+        let pieces = smoke(two.clone(), 0.0);
+        let its: Vec<&Piece> = pieces.iter().filter(|piece| piece.0 == frame).collect();
+        assert!(!its.is_empty());
+        for piece in its {
+            let along = head - piece.1.position.x();
+            assert!(((along - painted) / 160.0).fract().abs() < 1e-9, "{along}");
+        }
+    }
 }

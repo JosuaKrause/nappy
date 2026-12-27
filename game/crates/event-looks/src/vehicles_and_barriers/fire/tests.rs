@@ -78,3 +78,20 @@ fn the_hole_stays_in_its_stretch_of_wall_stepping_west_first_to_get_clear() {
     exactly.roof_units = vec![unit(72.0)];
     assert_eq!(hole_in(&exactly).expect("a hole").x(), 36.0);
 }
+
+#[test]
+fn the_hole_burns_up_to_either_end_of_its_wall_and_goes_west_where_both_ways_are_as_near() {
+    // A unit on the roof covers 32 px from where it stands.
+    let hole = |width: f64, at: f64| {
+        let mut one = front(vec![(0.0, width)], 2);
+        one.roof_units = vec![(HOLE_ROW, at)];
+        hole_in(&one).map(|hole| hole.x())
+    };
+    // The picture's foot reaches 33 px west and 31 px east of its middle, which is what is left at each end.
+    assert_eq!(hole(110.0, 64.0), Some(33.0));
+    assert_eq!(hole(130.0, 34.0), Some(99.0));
+    // Six px west of the wall's middle is where it would burn. With what stands there, 48 px west and 48 px
+    // east are both free.
+    let middle = 200.0 - 6.0;
+    assert_eq!(hole(400.0, middle - 17.0), Some(middle - 48.0));
+}

@@ -1488,3 +1488,40 @@ fn what_burns_at_the_ground_and_what_stands_out_of_it_lies_where_the_front_says_
         assert_eq!(box_of(&all[5].1), Rect::new(103.0, 60.0, 8.0, 9.0));
     }
 }
+
+#[test]
+fn the_trucks_shadow_lies_under_it_whichever_way_it_lies() {
+    let mut one = seen("military_convoy");
+    for (way, axis) in [(0, Vec2::RIGHT), (2, Vec2::DOWN), (4, Vec2::LEFT)] {
+        (one.way, one.facing, one.axis) = (way, axis, axis);
+        let all = laid(&VehicleLook, &one);
+        let shadow: Vec<Rect> = all
+            .iter()
+            .filter(|(_, d)| d.layer == Layer::Shadows)
+            .map(|(_, d)| box_of(d))
+            .collect();
+        assert!(!shadow.is_empty(), "{way}");
+        let north = shadow
+            .iter()
+            .map(|on| on.position.y())
+            .fold(f64::MAX, f64::min);
+        let south = shadow
+            .iter()
+            .map(|on| on.end().y())
+            .fold(f64::MIN, f64::max);
+        let west = shadow
+            .iter()
+            .map(|on| on.position.x())
+            .fold(f64::MAX, f64::min);
+        let east = shadow
+            .iter()
+            .map(|on| on.end().x())
+            .fold(f64::MIN, f64::max);
+        let off = Vec2::new((west + east) * 0.5, (north + south) * 0.5) - one.place;
+        // Its shadow is round its own place: a light from the upper left moves it by a few px at most.
+        assert!(
+            off.x().abs() < 12.0 && off.y().abs() < 12.0,
+            "{way}: {off:?}"
+        );
+    }
+}
