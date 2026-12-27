@@ -270,6 +270,20 @@ glyph	17	59	00009540
 glyph	17	53	00801b41
 glyph	26	59	0000e040
 glyph	22	65	00007041
+glyph	40	73	00004041
+glyph	40	39	00002041
+glyph	17	68	00404741
+glyph	17	69	00c01741
+glyph	40	65	0000d041
+glyph	40	58	00003041
+glyph	40	78	0000f841
+glyph	40	72	0000f041
+glyph	22	76	00004041
+glyph	22	102	00000041
+glyph	22	8212	0000b041
+glyph	22	49	00005041
+glyph	22	52	00005041
+glyph	17	79	00005641
 glyph	38	84	0000a841
 glyph	38	97	0000b041
 glyph	38	112	0000c041
@@ -309,7 +323,6 @@ glyph	11	54	0080c940
 glyph	11	53	0080c940
 glyph	11	57	0080c940
 glyph	11	49	0080c940
-glyph	22	49	00005041
 glyph	13	121	0080de40
 glyph	13	55	0000ee40
 glyph	13	47	0080a240
@@ -385,6 +398,9 @@ glyph	38	102	00006041
 glyph	38	87	00001042
 glyph	26	72	0000a041
 glyph	26	63	00004041
+glyph	26	106	0000e040
+glyph	26	66	00008841
+glyph	38	69	0000a841
 glyph	14	49	00000041
 glyph	14	51	00000041
 glyph	14	32	00006940
@@ -1233,6 +1249,483 @@ text	0000fb43	00809243	22	c7e0b8ff	0	000000ff	A note. And a second one.	00808943
 disc	00801444	0000cc43	0000b842	0000b842	2e2621e0
 picture	00401a44	0080d743	00003842	00003842	f7f5f0ff	ui/restart
 text	00801444	00000344	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	21	heading=	title=Dusk. I'm still out here.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0000d143	00002543	40	f0e6d4ff	0	000000ff	Dusk. I'm still out here.	0080dd43
+text	00401344	00005a43	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00008843	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	00809543	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0080b043	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0000cc43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080fa43	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00801444	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080fa43	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00801444	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	22	heading=	title=It went wrong. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0080c043	00002543	40	f0e6d4ff	0	000000ff	It went wrong. After 10:00.	0080fe43
+text	00401344	00005a43	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00008843	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	00809543	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0080b043	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0000cc43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080fa43	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00801444	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080fa43	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00801444	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	23	heading=	title=She started crying after 10:00. I can't settle her now.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0000b043	00000843	40	f0e6d4ff	0	000000ff	She started crying after 10:00.	00001044
+text	0000d843	00004243	40	f0e6d4ff	0	000000ff	I can't settle her now.	0080cf43
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	24	heading=	title=She fell asleep after 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	0000c243	00003243	40	f0e6d4ff	0	000000ff	She fell asleep after 10:00.	0080fb43
+text	00401344	00006743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00808e43	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00000d44	0080a943	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0000c543	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0000e843	0000b842	0000b842	2e2621e0
+picture	00c00644	0080f343	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00001144	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0000e843	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080f343	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00001144	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	25	heading=	title=She started crying after 10:00. Too many people crowded around her.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0000b043	00000843	40	f0e6d4ff	0	000000ff	She started crying after 10:00.	00001044
+text	00008543	00004243	40	f0e6d4ff	0	000000ff	Too many people crowded around her.	00c03a44
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	26	heading=	title=She started crying after 10:00. The traffic noise was too much for her.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0000b043	00000843	40	f0e6d4ff	0	000000ff	She started crying after 10:00.	00001044
+text	00808543	00004243	40	f0e6d4ff	0	000000ff	The traffic noise was too much for her.	00803a44
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	27	heading=	title=She started crying after 10:00. All the rushing around upset her.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0000b043	00000843	40	f0e6d4ff	0	000000ff	She started crying after 10:00.	00001044
+text	0080a043	00004243	40	f0e6d4ff	0	000000ff	All the rushing around upset her.	00801f44
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	28	heading=	title=The van door opened. Nobody saw where I went. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0000d743	00000843	40	f0e6d4ff	0	000000ff	The van door opened.	0080d143
+text	00808643	00004243	40	f0e6d4ff	0	000000ff	Nobody saw where I went. After 10:00.	00403944
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	29	heading=	title=The van never slowed down. I was in the road. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0000b743	00000843	40	f0e6d4ff	0	000000ff	The van never slowed down.	00c00844
+text	0080b343	00004243	40	f0e6d4ff	0	000000ff	I was in the road. After 10:00.	00800c44
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	30	heading=	title=They were waiting in the alley. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	00006943	00002543	40	f0e6d4ff	0	000000ff	They were waiting in the alley. After 10:00.	00804b44
+text	00401344	00005a43	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00008843	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	00809543	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0080b043	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0000cc43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080fa43	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00801444	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080fa43	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00801444	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	31	heading=	title=They were waiting in the alley. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	00006943	00002543	40	f0e6d4ff	0	000000ff	They were waiting in the alley. After 10:00.	00804b44
+text	00401344	00005a43	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00008843	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	00809543	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0080b043	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0000cc43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080fa43	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00801444	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080fa43	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00801444	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	32	heading=	title=They were waiting for me. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	00008943	00002543	40	f0e6d4ff	0	000000ff	They were waiting for me. After 10:00.	00c03644
+text	00401344	00005a43	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00008843	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	00809543	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0080b043	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0000cc43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080fa43	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00801444	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080fa43	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00801444	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	33	heading=	title=They were waiting for me. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	00008943	00002543	40	f0e6d4ff	0	000000ff	They were waiting for me. After 10:00.	00c03644
+text	00401344	00005a43	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00008843	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	00809543	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0080b043	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0000cc43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080fa43	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00801444	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080fa43	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00801444	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	34	heading=	title=He caught me with the package. They took me in. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0080a543	00000843	40	f0e6d4ff	0	000000ff	He caught me with the package.	00801a44
+text	0000b643	00004243	40	f0e6d4ff	0	000000ff	They took me in. After 10:00.	00c00944
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	35	heading=	title=The policeman caught up with me. They took me in. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	00009a43	00000843	40	f0e6d4ff	0	000000ff	The policeman caught up with me.	00002644
+text	0000b643	00004243	40	f0e6d4ff	0	000000ff	They took me in. After 10:00.	00c00944
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	36	heading=	title=The guard caught up with me. They took me in. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0000b043	00000843	40	f0e6d4ff	0	000000ff	The guard caught up with me.	00c00f44
+text	0000b643	00004243	40	f0e6d4ff	0	000000ff	They took me in. After 10:00.	00c00944
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	37	heading=	title=I walked into the middle of it. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	00007343	00002543	40	f0e6d4ff	0	000000ff	I walked into the middle of it. After 10:00.	00804644
+text	00401344	00005a43	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00008843	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	00809543	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0080b043	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0000cc43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080fa43	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00801444	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080fa43	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00801444	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	38	heading=	title=It never slowed down. I was in the road. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0000d643	00000843	40	f0e6d4ff	0	000000ff	It never slowed down.	0000d443
+text	0080b343	00004243	40	f0e6d4ff	0	000000ff	I was in the road. After 10:00.	00800c44
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	39	heading=	title=The patrol car never slowed down. I was in the road. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	00809943	00000843	40	f0e6d4ff	0	000000ff	The patrol car never slowed down.	00402644
+text	0080b343	00004243	40	f0e6d4ff	0	000000ff	I was in the road. After 10:00.	00800c44
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	40	heading=	title=The fire engine never slowed down. I was in the road. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	00009543	00000843	40	f0e6d4ff	0	000000ff	The fire engine never slowed down.	00002b44
+text	0080b343	00004243	40	f0e6d4ff	0	000000ff	I was in the road. After 10:00.	00800c44
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	41	heading=	title=The bell, and then the bike. She is screaming. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0080bc43	00000843	40	f0e6d4ff	0	000000ff	The bell, and then the bike.	00400344
+text	0000b343	00004243	40	f0e6d4ff	0	000000ff	She is screaming. After 10:00.	00c00c44
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	42	heading=	title=It never saw me. Nobody was looking behind it. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0080f043	00000843	40	f0e6d4ff	0	000000ff	It never saw me.	00009f43
+text	00006943	00004243	40	f0e6d4ff	0	000000ff	Nobody was looking behind it. After 10:00.	00404b44
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	43	heading=	title=He caught me on the stairs. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	00808143	00002543	40	f0e6d4ff	0	000000ff	He caught me on the stairs. After 10:00.	00403e44
+text	00401344	00005a43	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00008843	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	00809543	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0080b043	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0000cc43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c00644	0080fa43	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00801444	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0000ef43	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080fa43	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00801444	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	44	heading=	title=The roadblock's guard caught up with me. They took me in. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	00006c43	00000843	40	f0e6d4ff	0	000000ff	The roadblock's guard caught up with me.	00004a44
+text	0000b643	00004243	40	f0e6d4ff	0	000000ff	They took me in. After 10:00.	00c00944
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	45	heading=	title=The roadblock's guard caught up with me. They took me in. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	00006c43	00000843	40	f0e6d4ff	0	000000ff	The roadblock's guard caught up with me.	00004a44
+text	0000b643	00004243	40	f0e6d4ff	0	000000ff	They took me in. After 10:00.	00c00944
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	46	heading=	title=The dog was on me before I could run. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	00808743	00000843	40	f0e6d4ff	0	000000ff	The dog was on me before I could run.	00403844
+text	00400444	00004243	40	f0e6d4ff	0	000000ff	After 10:00.	00005d43
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	47	heading=	title=The dog was on me before I could run. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	00808743	00000843	40	f0e6d4ff	0	000000ff	The dog was on me before I could run.	00403844
+text	00400444	00004243	40	f0e6d4ff	0	000000ff	After 10:00.	00005d43
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	48	heading=	title=I went under the barrier. They took me in. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	0000c943	00000843	40	f0e6d4ff	0	000000ff	I went under the barrier.	0080ed43
+text	0000b643	00004243	40	f0e6d4ff	0	000000ff	They took me in. After 10:00.	00c00944
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	49	heading=	title=They taped the park shut with me inside. After 10:00.	sentence=1	note=	prose=	body=Day 14 of 14\n\nNerves left: *\nYou try day 14 again.\n\nErrands run: 1 of 5	brief=The last night.	go_on=1	loss=1	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fb8
+text	00007643	00000843	40	f0e6d4ff	0	000000ff	They taped the park shut with me inside.	00004544
+text	00400444	00004243	40	f0e6d4ff	0	000000ff	After 10:00.	00005d43
+text	00401344	00007743	17	ccc7bdff	0	000000ff	Day 14 of 14	0000ca42
+text	00801244	00809643	17	ccc7bdff	0	000000ff	Nerves left: *	0000d842
+text	00800a44	0000a443	17	ccc7bdff	0	000000ff	You try day 14 again.	00002b43
+text	00000d44	0000bf43	17	ccc7bdff	0	000000ff	Errands run: 1 of 5	00001743
+text	00c00944	0080da43	26	c7e0b8e6	0	000000ff	The last night.	00003143
+disc	00000144	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c00644	00800444	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00c01b44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080fd43	0000b842	0000b842	2e2621e0
+picture	00c02d44	00800444	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00c01b44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	50	heading=	title=Day 9 of 14	sentence=0	note=Left before the day ended. That cost a nerve — it starts over from dawn.	prose=	body=Nerves left: **	brief=They have closed the districts off from each other. There are gatehouses at the crossings.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800544	00003a43	40	f0e6d4ff	0	000000ff	Day 9 of 14	00005443
+text	00008143	00007443	22	c7e0b8ff	0	000000ff	Left before the day ended. That cost a nerve — it starts over from dawn.	00003f44
+text	00401144	00009243	17	ccc7bdff	0	000000ff	Nerves left: **	0000ec42
+text	0000a343	0080ad43	26	c7e0b8e6	0	000000ff	They have closed the districts off from each other.	00001d44
+text	0080c743	0000c143	26	c7e0b8e6	0	000000ff	There are gatehouses at the crossings.	0000f143
+disc	00000144	0000e443	0000b842	0000b842	2e2621e0
+picture	00c00644	0080ef43	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00000f44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0000e443	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080ef43	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00000f44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	51	heading=	title=Day 9 of 14	sentence=0	note=Left before the day ended. That was the last nerve — back to day 14.	prose=	body=Nerves left: **	brief=They have closed the districts off from each other. There are gatehouses at the crossings.	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	00800544	00003a43	40	f0e6d4ff	0	000000ff	Day 9 of 14	00005443
+text	00808a43	00007443	22	c7e0b8ff	0	000000ff	Left before the day ended. That was the last nerve — back to day 14.	00403544
+text	00401144	00009243	17	ccc7bdff	0	000000ff	Nerves left: **	0000ec42
+text	0000a343	0080ad43	26	c7e0b8e6	0	000000ff	They have closed the districts off from each other.	00001d44
+text	0080c743	0000c143	26	c7e0b8e6	0	000000ff	There are gatehouses at the crossings.	0000f143
+disc	00000144	0000e443	0000b842	0000b842	2e2621e0
+picture	00c00644	0080ef43	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00000f44	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0000e443	0000b842	0000b842	2e2621e0
+picture	00c02d44	0080ef43	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00000f44	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	52	heading=THE END	title=You are out.	sentence=0	note=	prose=The mountain closes over the road behind you. She does not wake.	body=\n\nOut in: 10:00.000\nTime played: 0:00.000	brief=	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	0080e343	00004943	88	b2434aff	0	000000ff	THE END	0000b943
+text	00800244	00009243	40	f0e6d4ff	0	000000ff	You are out.	00006b43
+text	0080b643	0080ac43	17	ccc7bdff	0	000000ff	The mountain closes over the road behind you. She does not wake.	00400944
+text	00c00e44	0080c743	17	ccc7bdff	0	000000ff	Out in: 10:00.000	00000a43
+text	00c00944	0000d543	17	ccc7bdff	0	000000ff	Time played: 0:00.000	00003143
+disc	00000144	0080f643	0000b842	0000b842	2e2621e0
+picture	00c00644	00000144	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00401844	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080f643	0000b842	0000b842	2e2621e0
+picture	00c02d44	00000144	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00401844	13	ccc7bdff	0	000000ff	hold to restart	0000b642
+state	summary	53	heading=THE END	title=You are out.	sentence=0	note=	prose=The water is under you and the city is behind you. She does not wake.	body=\n\nOut in: 10:00.000\nTime played: 0:00.000	brief=	go_on=1	loss=0	touch=0
+rectangle	00000000	00000000	0000a044	00003444	0a0a0fdb
+text	0080e343	00004943	88	b2434aff	0	000000ff	THE END	0000b943
+text	00800244	00009243	40	f0e6d4ff	0	000000ff	You are out.	00006b43
+text	0080b143	0080ac43	17	ccc7bdff	0	000000ff	The water is under you and the city is behind you. She does not wake.	00800e44
+text	00c00e44	0080c743	17	ccc7bdff	0	000000ff	Out in: 10:00.000	00000a43
+text	00c00944	0000d543	17	ccc7bdff	0	000000ff	Time played: 0:00.000	00003143
+disc	00000144	0080f643	0000b842	0000b842	2e2621e0
+picture	00c00644	00000144	00003842	00003842	f7f5f0ff	ui/continue
+text	00800544	00401844	13	ccc7bdff	0	000000ff	continue	00006042
+disc	00002844	0080f643	0000b842	0000b842	2e2621e0
+picture	00c02d44	00000144	00003842	00003842	f7f5f0ff	ui/restart
+text	00002844	00401844	13	ccc7bdff	0	000000ff	hold to restart	0000b642
 state	hud	first	day=1	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40	her=0000000000408f40,0000000000008940
 text	0000b643	00c00a44	38	f0e6d4ff	12	000000e6	Tap to walk, double tap to run	00000a44
 text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
@@ -1838,6 +2331,756 @@ text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
 text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
 state	hud	hint way_to_park	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,way_to_park,-1,0,,	her=0000000000408f40,0000000000008940
 text	00c0b243	00801c44	26	f0e6d4ff	8	000000e6	I should take her to a park. She'll sleep there.	00400d44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 1	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,use_zebra,0,0,,	her=0000000000408f40,0000000000008940
+text	0000a443	00801c44	26	f0e6d4ff	8	000000e6	I shouldn't walk in the road. I'll use the crosswalk.	00001c44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 2	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,cross_street,0,0,,	her=0000000000408f40,0000000000008940
+text	00c0a543	00801c44	26	f0e6d4ff	8	000000e6	The sidewalk is blocked. I should cross the street.	00401a44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 3	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,yeller	her=0000000000408f40,0000000000008940
+text	0000c943	00801c44	26	f0e6d4ff	8	000000e6	That guy is yelling. I'll cross the street.	0000ee43
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 4	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,dog	her=0000000000408f40,0000000000008940
+text	0040c543	00801c44	26	f0e6d4ff	8	000000e6	That dog is barking. I'll cross the street.	0080f543
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 5	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,quiet_dog	her=0000000000408f40,0000000000008940
+text	0040b243	00801c44	26	f0e6d4ff	8	000000e6	That dog is about to bark. I'll cross the street.	00c00d44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 6	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,loose_dog	her=0000000000408f40,0000000000008940
+text	0000b343	00801c44	26	f0e6d4ff	8	000000e6	That loose dog is barking. I'll cross the street.	00000d44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 7	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,cafe	her=0000000000408f40,0000000000008940
+text	00c0aa43	00801c44	26	f0e6d4ff	8	000000e6	Those diners are chattering. I'll cross the street.	00401544
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 8	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,musician	her=0000000000408f40,0000000000008940
+text	0000a643	00801c44	26	f0e6d4ff	8	000000e6	That musician is playing loud. I'll cross the street.	00001a44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 9	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,kids	her=0000000000408f40,0000000000008940
+text	0080b643	00801c44	26	f0e6d4ff	8	000000e6	Those kids are shouting. I'll cross the street.	00800944
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 10	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,chase	her=0000000000408f40,0000000000008940
+text	00c0b743	00801c44	26	f0e6d4ff	8	000000e6	That robber is shouting. I'll cross the street.	00400844
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 11	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,market_stall	her=0000000000408f40,0000000000008940
+text	0000b743	00801c44	26	f0e6d4ff	8	000000e6	That seller is calling out. I'll cross the street.	00000944
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 12	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,leaf_blower	her=0000000000408f40,0000000000008940
+text	0000af43	00801c44	26	f0e6d4ff	8	000000e6	That leaf blower is roaring. I'll cross the street.	00001144
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 13	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,pigeons	her=0000000000408f40,0000000000008940
+text	00c0ac43	00801c44	26	f0e6d4ff	8	000000e6	Those pigeons are flapping. I'll cross the street.	00401344
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 14	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,ice_cream_van	her=0000000000408f40,0000000000008940
+text	0080a643	00801c44	26	f0e6d4ff	8	000000e6	That ice cream van is jingling. I'll cross the street.	00801944
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 15	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,loudspeaker	her=0000000000408f40,0000000000008940
+text	0080ab43	00801c44	26	f0e6d4ff	8	000000e6	That loudspeaker is blaring. I'll cross the street.	00801444
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 16	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,raid_van	her=0000000000408f40,0000000000008940
+text	00c0b243	00801c44	26	f0e6d4ff	8	000000e6	That police van is wailing. I'll cross the street.	00400d44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 17	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,protest	her=0000000000408f40,0000000000008940
+text	0000ba43	00801c44	26	f0e6d4ff	8	000000e6	That crowd is chanting. I'll cross the street.	00000644
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 18	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,crash	her=0000000000408f40,0000000000008940
+text	0040b843	00801c44	26	f0e6d4ff	8	000000e6	Those cars are honking. I'll cross the street.	00c00744
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 19	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,cross,steam	her=0000000000408f40,0000000000008940
+text	0000b043	00801c44	26	f0e6d4ff	8	000000e6	That steam pipe is hissing. I'll cross the street.	00001044
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 20	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,yeller	her=0000000000408f40,0000000000008940
+text	0000c343	00801c44	26	f0e6d4ff	8	000000e6	That guy is yelling. I'd better keep away.	0000fa43
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 21	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,dog	her=0000000000408f40,0000000000008940
+text	0040bf43	00801c44	26	f0e6d4ff	8	000000e6	That dog is barking. I'd better keep away.	00c00044
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 22	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,quiet_dog	her=0000000000408f40,0000000000008940
+text	0040ac43	00801c44	26	f0e6d4ff	8	000000e6	That dog is about to bark. I'd better keep away.	00c01344
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 23	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,loose_dog	her=0000000000408f40,0000000000008940
+text	0000ad43	00801c44	26	f0e6d4ff	8	000000e6	That loose dog is barking. I'd better keep away.	00001344
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 24	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,cafe	her=0000000000408f40,0000000000008940
+text	00c0a443	00801c44	26	f0e6d4ff	8	000000e6	Those diners are chattering. I'd better keep away.	00401b44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 25	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,musician	her=0000000000408f40,0000000000008940
+text	0000a043	00801c44	26	f0e6d4ff	8	000000e6	That musician is playing loud. I'd better keep away.	00002044
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 26	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,kids	her=0000000000408f40,0000000000008940
+text	0080b043	00801c44	26	f0e6d4ff	8	000000e6	Those kids are shouting. I'd better keep away.	00800f44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 27	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,chase	her=0000000000408f40,0000000000008940
+text	00c0b143	00801c44	26	f0e6d4ff	8	000000e6	That robber is shouting. I'd better keep away.	00400e44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 28	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,market_stall	her=0000000000408f40,0000000000008940
+text	0000b143	00801c44	26	f0e6d4ff	8	000000e6	That seller is calling out. I'd better keep away.	00000f44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 29	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,leaf_blower	her=0000000000408f40,0000000000008940
+text	0000a943	00801c44	26	f0e6d4ff	8	000000e6	That leaf blower is roaring. I'd better keep away.	00001744
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 30	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,pigeons	her=0000000000408f40,0000000000008940
+text	00c0a643	00801c44	26	f0e6d4ff	8	000000e6	Those pigeons are flapping. I'd better keep away.	00401944
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 31	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,ice_cream_van	her=0000000000408f40,0000000000008940
+text	0080a043	00801c44	26	f0e6d4ff	8	000000e6	That ice cream van is jingling. I'd better keep away.	00801f44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 32	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,loudspeaker	her=0000000000408f40,0000000000008940
+text	0080a543	00801c44	26	f0e6d4ff	8	000000e6	That loudspeaker is blaring. I'd better keep away.	00801a44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 33	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,raid_van	her=0000000000408f40,0000000000008940
+text	00c0ac43	00801c44	26	f0e6d4ff	8	000000e6	That police van is wailing. I'd better keep away.	00401344
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 34	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,protest	her=0000000000408f40,0000000000008940
+text	0000b443	00801c44	26	f0e6d4ff	8	000000e6	That crowd is chanting. I'd better keep away.	00000c44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 35	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,crash	her=0000000000408f40,0000000000008940
+text	0040b243	00801c44	26	f0e6d4ff	8	000000e6	Those cars are honking. I'd better keep away.	00c00d44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 36	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_wide,0,0,keep_away,steam	her=0000000000408f40,0000000000008940
+text	0000aa43	00801c44	26	f0e6d4ff	8	000000e6	That steam pipe is hissing. I'd better keep away.	00001644
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 37	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,turn_back,0,0,,	her=0000000000408f40,0000000000008940
+text	0080f443	00801c44	26	f0e6d4ff	8	000000e6	I can't get through here.	00009743
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 38	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,turn_back,-1,0,,	her=0000000000408f40,0000000000008940
+text	0080c343	00801c44	26	f0e6d4ff	8	000000e6	The way is blocked. I'd better turn back.	0000f943
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 39	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,turn_here,0,0,,	her=0000000000408f40,0000000000008940
+text	0080be43	00801c44	26	f0e6d4ff	8	000000e6	Both sidewalks are blocked. I'll turn here.	00800144
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 40	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,way_to_park,0,0,,	her=0000000000408f40,0000000000008940
+text	00c0b243	00801c44	26	f0e6d4ff	8	000000e6	I should take her to a park. She'll sleep there.	00400d44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 41	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,back_to_route,0,0,,	her=0000000000408f40,0000000000008940
+text	00e00044	00801c44	26	f0e6d4ff	8	000000e6	I should find a park.	00007943
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 42	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,back_to_route,-1,0,,	her=0000000000408f40,0000000000008940
+text	0000b643	00801c44	26	f0e6d4ff	8	000000e6	This isn't the way I planned. I'll go back to it.	00000a44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 43	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,back_to_route,-1,0,shut_way,	her=0000000000408f40,0000000000008940
+text	0040b243	00801c44	26	f0e6d4ff	8	000000e6	This doesn't look right. I'll try a different way.	00c00d44
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 44	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,walk_through_hut,0,0,,hut	her=0000000000408f40,0000000000008940
+text	0080d543	00801c44	26	f0e6d4ff	8	000000e6	I can walk through the gatehouse.	0000d543
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 45	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,chalk_mark,0,0,,	her=0000000000408f40,0000000000008940
+text	0080de43	00801c44	26	f0e6d4ff	8	000000e6	Hmm, what is that chalk mark?	0000c343
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	line 46	day=2	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;thought,head_home,0,0,,	her=0000000000408f40,0000000000008940
+text	00c0c543	00801c44	26	f0e6d4ff	8	000000e6	She's asleep. I should head back home.	0080f443
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	lesson 46	day=3	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;say,Double tap to run	her=0000000000408f40,0000000000008940
+text	00c0ee43	00c00a44	38	f0e6d4ff	12	000000e6	Double tap to run	0080a243
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	lesson 47	day=3	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;say,Hold {run} or double tap to run	her=0000000000408f40,0000000000008940
+text	0080bf43	00c00a44	38	f0e6d4ff	12	000000e6	Hold   or double tap to run	0000f343
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	lesson 48	day=3	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;say,Escape the building	her=0000000000408f40,0000000000008940
+text	0040e743	00c00a44	38	f0e6d4ff	12	000000e6	Escape the building	0080b143
+text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
+rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
+rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
+line	00009041	00c01544	00008c43	00008041	ffffff47
+text	00009841	00c01444	11	ffffffd9	0	00000000	SLEEPINESS	00007842
+text	00808d43	00c01444	11	ffffffd9	0	00000000	  0	00005041
+rectangle	00009041	00801f44	00008c43	00008041	0f0f17b8
+rectangle	00009041	00801f44	00000000	00008041	d9a648ff
+line	0000e842	00001f44	00000000	0000a041	ffffff8c
+line	00003a43	00001f44	00000000	0000a041	ffffff8c
+line	00009041	00801f44	00008c43	00008041	ffffff47
+text	00009841	00801e44	11	ffffffd9	0	00000000	EXCITEMENT	00008642
+text	00808d43	00801e44	11	ffffffd9	0	00000000	  0	00005041
+state	hud	lesson 49	day=3	touch=0	debug=0	invincible=0	progress=0	nerves=3	do=clock,0000000000406a40,0000000000406a40;say,Escape the city	her=0000000000408f40,0000000000008940
+text	0000fc43	00c00a44	38	f0e6d4ff	12	000000e6	Escape the city	00008843
 text	00801a44	00001842	22	ffffffe6	5	000000e6	3:30	00003042
 rectangle	00009041	00c01544	00008c43	00008041	0f0f17b8
 rectangle	00009041	00c01544	00000000	00008041	4a5f9eff
