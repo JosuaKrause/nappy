@@ -1,0 +1,198 @@
+//! Whole dawns, phase by phase, beside the old game's.
+//!
+//! What a dawn is given is read from the dawn recorder's files (`game/recordings/dawn/`). What the other parts would answer
+//! our phases, the rules of the street, the ground of the rows, the judge of a place, is answered with what the old game's
+//! answered its phases (`game/recordings/dawn-phases/ask.sh`, whose `--help` says how the tests are held to the large set),
+//! looked up by the question and never by its order. A question the old game was not asked is a fault.
+//!
+//! **After each phase the plans it added and the places it gave away are the old game's.** Each phase has its own stream of
+//! draws, which ends with it, so a draw more or fewer shows in what is asked next and in no later phase.
+
+mod files;
+mod stand_ins;
+
+use super::PHASES;
+use crate::{Bags, Given, Made, mast_sites_of};
+use base::Cell;
+use facts::{CalmAreas, CityNow, EventPlan};
+use files::{City, Day};
+use ports::BuildsPlans;
+use rows::resistance_steps::guarded_row_on;
+use stand_ins::{Answered, Asked, Holder};
+use std::rc::Rc;
+
+/// Everything of a plan two games may differ in, its row by all that is declared of it: a row itself also shows what was
+/// already worked out from it.
+fn words_of(plan: &EventPlan) -> String {
+    let bits = |at: &base::Vec2| (at.x.to_bits(), at.y.to_bits());
+    let way: Vec<_> = plan.walks().iter().map(bits).collect();
+    format!(
+        "{} at {:?} by {way:?} faces {:?} as {:?}, {}{}{}mast {:?}, row {}",
+        plan.row_id(),
+        bits(&plan.placed_at()),
+        bits(&plan.faces()),
+        plan.role(),
+        if plan.is_a_fixed_part() {
+            "fixed, "
+        } else {
+            ""
+        },
+        if plan.is_silent_from_dawn() {
+            "silent, "
+        } else {
+            ""
+        },
+        if plan.is_placed() { "" } else { "owed, " },
+        plan.mast_id(),
+        base::hash::hash_text(&format!("{:?}", plan.row().redraft())),
+    )
+}
+
+/// Runs the phases of one day and gives back the first thing that differs.
+fn a_dawn(city: &City, day: &Day, lines: &str) -> Result<(), String> {
+    let asked = Rc::new(Asked::read(city, day, lines));
+    let now = CityNow {
+        map: &city.map,
+        today: &day.today,
+    };
+    let spend = day.run.attempt_spend();
+    let heat = day.run.resistance().progress();
+    let target = [Cell::ZERO];
+    let sent_to = if day.besides == CalmAreas::NONE {
+        &[][..]
+    } else {
+        &target[..]
+    };
+    let calm = CalmAreas::of(now, &day.run.settled_this_act(), day.day, sent_to);
+    let standing = day.standing();
+    let sites = mast_sites_of(&city.rows, now);
+    let beside = city
+        .rows
+        .by_id(guarded_row_on(day.day))
+        .map(|row| city.rows.heated(&row, heat));
+    let answered = Answered(Rc::clone(&asked));
+    let builds: Rc<dyn BuildsPlans> = Rc::new(answered.clone());
+    let given = Given {
+        city: now,
+        spec: &day.spec,
+        seed: day.seed(),
+        rows: &city.rows,
+        walk: &day.walk,
+        tutorial: day.tutorial.as_ref(),
+        calm: &calm,
+        spent_one_shots: spend.consumed_one_shots(),
+        scars: spend.scars(),
+        heat,
+        doors: &day.doors,
+        fires: Some(&day.fires),
+        standing: &standing,
+        mast_sites: &sites,
+        roadblock_row: beside.as_ref(),
+        sack_piles: &[],
+        is_traced: true,
+        makes_rules: &answered,
+        makes_the_draw: &answered,
+        makes_bags: &Bags,
+        builds: &builds,
+    };
+    let mut made = Made::new(&given);
+    let mut held: Vec<Holder> = holders(&made);
+    let mut placed = 0;
+    let mut noted = 0;
+    for (line, phase) in PHASES.iter().enumerate() {
+        let told = asked.begin(line);
+        phase(&given, &mut made);
+        let at = |what: String| Err(format!("{} {}: {what}", day.at, told.name));
+        if let Some(fault) = asked.fault() {
+            return at(fault);
+        }
+        let ours = &made.events().placements()[placed..];
+        for (line, plan) in told.added.iter().enumerate() {
+            let here = ours.get(line).map(words_of);
+            if here.as_ref() != Some(&words_of(plan)) {
+                return at(format!(
+                    "plan {}:\n  {here:?}\n  was {}",
+                    placed + line,
+                    words_of(plan)
+                ));
+            }
+        }
+        if ours.len() != told.added.len() {
+            return at(format!("{} plans, was {}", ours.len(), told.added.len()));
+        }
+        placed += ours.len();
+        for (place, holder) in &told.changed {
+            held[*place] = *holder;
+        }
+        for (place, (here, was)) in holders(&made).iter().zip(&held).enumerate() {
+            if here != was {
+                return at(format!("place {place} is held by {here:?}, was {was:?}"));
+            }
+        }
+        let notes: Vec<(String, String)> = made.notes()[noted..]
+            .iter()
+            .map(|note| (note.kind.to_owned(), note.text.clone()))
+            .collect();
+        noted = made.notes().len();
+        if notes != told.notes {
+            return at(format!("noted {notes:?}, was {:?}", told.notes));
+        }
+    }
+    if placed != day.placed() {
+        return Err(format!(
+            "{}: the recorder has {} plans",
+            day.at,
+            day.placed()
+        ));
+    }
+    let first = day.plans.iter().zip(made.events().placements());
+    for (line, (was, here)) in first.enumerate() {
+        if words_of(was) != words_of(here) {
+            return Err(format!("{}: the recorder has another plan {line}", day.at));
+        }
+    }
+    asked.holds_the_draw(day, made.events().placements())
+}
+
+fn holders(made: &Made) -> Vec<Holder> {
+    let book = made.book();
+    let ids = book.all().into_iter();
+    ids.map(|id| {
+        let place = book.get(id).expect("a place of the book");
+        match book.held_by(id) {
+            Some(plan) => Holder::Plan(plan.0),
+            None if place.is_the_walls() => Holder::Wall,
+            None if place.is_drawn() => Holder::Empty,
+            None => Holder::Nobody,
+        }
+    })
+    .collect()
+}
+
+#[test]
+fn each_phase_of_the_old_games_dawns_adds_what_it_added_there() {
+    let mut of_a_seed: Option<City> = None;
+    let (mut asked, mut faults) = (0, Vec::new());
+    for (seed, day) in files::days() {
+        let Some(lines) = files::answers(seed, day) else {
+            continue;
+        };
+        if of_a_seed.as_ref().is_none_or(|city| city.seed != seed) {
+            of_a_seed = Some(files::city(seed));
+        }
+        let city = of_a_seed.as_ref().expect("made above");
+        asked += 1;
+        if let Err(fault) = a_dawn(city, &files::day(city, day), &lines) {
+            faults.push(fault);
+        }
+    }
+    assert!(asked > 0, "no dawn was asked about");
+    println!("{asked} dawns");
+    let told = faults.iter().take(12).cloned().collect::<Vec<_>>();
+    assert!(
+        faults.is_empty(),
+        "{} of {asked}:\n{}",
+        faults.len(),
+        told.join("\n")
+    );
+}

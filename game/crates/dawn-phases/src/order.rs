@@ -36,3 +36,6 @@ pub fn plan_the_dawn(given: &Given<'_>) -> Made {
     }
     made
 }
+
+#[cfg(test)]
+mod tests;

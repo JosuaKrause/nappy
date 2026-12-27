@@ -38,6 +38,10 @@ classes, and change nothing of it.
   `crates/houses/tests/old_game/answers/` and is read by the tests of `houses` and of `shadows`.
 - **`city-making/`** makes cities and writes down every try at one, with what the routes and the regions answered while it
   was made. `city-making/ask.sh --help` says how it is run. Its small set stands in `crates/city-making/tests/answers/`.
+- **`dawn-phases/`** runs the phases of a dawn one by one in the dawn recorder's runs (`dawn/`) and writes down what each
+  asks of the street's rules, the ground and the places, what it is answered, and the plans and places it leaves.
+  `dawn-phases/ask.sh --help` says how it is run. Its small set stands in `crates/dawn-phases/src/order/tests/answers/`,
+  beside the test that reads it, and `dawn-phases/large.sha256` holds the large set's checksums.
 - **`bake/`** asks for the pictures the old game puts together as it starts, the grass with its clumps and the curbs
   in the route's yellow, which the bake without Godot makes, and for the engine's outlines of made pictures, which
   that bake traces itself. `bake/ask.sh --help` says how it is run; the answers stand in

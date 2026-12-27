@@ -127,10 +127,19 @@ impl Resistance {
         delta: f64,
         around: &mut AroundHer<'_>,
         sender: &mut dyn SendsToHer,
+        confirms: &mut dyn ConfirmsAWay,
         cordon: &mut dyn Cordon,
         folk: &mut dyn ParkFolk,
     ) {
         cordon.step(delta, around, folk);
+        // `ResistanceDirector._she_can_be_sent_to()`: a contact stands where a way to it does
+        if let Some((_, at, _)) = self.contact {
+            let city = around.on.ground.city();
+            let tile = city.map(|city| city.world_to_tile(at));
+            if !tile.is_some_and(|tile| confirms.a_way_stands(tile, &mut |_| true, around)) {
+                self.contact = None;
+            }
+        }
         if sender.owed() == 0 {
             sender.ask(SendAsk::OweTheReturn, around);
         }
@@ -222,6 +231,7 @@ pub struct Root<H, S> {
     day: Box<dyn DayPart>,
     manager: Manager<H, S>,
     resistance: Resistance,
+    confirms: Box<dyn ConfirmsAWay>,
     cordon: Box<dyn Cordon>,
     folk: Box<dyn ParkFolk>,
     crowd: Box<dyn CrowdPart>,
@@ -440,9 +450,15 @@ impl<H: Boxes, S: SendsToHer> Root<H, S> {
                         delta,
                         &mut around_her!(r, ground),
                         &mut r.manager.sender,
+                        &mut *r.confirms,
                         &mut *r.cordon,
                         &mut *r.folk,
                     );
+                    // `EventsAhead._take_what_was_drawn()`: the poster crews drawn for her way are owed to her walk
+                    for plan in r.confirms.take_what_her_walk_is_owed() {
+                        let sender = &mut r.manager.sender;
+                        sender.ask(SendAsk::OnHerWay(plan), &mut around_her!(r, ground));
+                    }
                 }
                 StepPart::CarsMakeWay => r.cars_make_way(),
                 StepPart::FrontOrders => r.front_orders(),

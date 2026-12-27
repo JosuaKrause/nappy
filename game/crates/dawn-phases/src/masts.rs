@@ -101,12 +101,11 @@ fn shares_ground(mast: &EventPlan, before: &[&EventPlan]) -> bool {
 }
 
 /// **Each body of the region wall holds its place**, so nothing is drawn there. A seal's bodies hold none: a row may stand
-/// elsewhere in their street. A body that stands beside the day's plans has no number in their list yet, so its place is
-/// held by one counted from the end, which no plan ever has: that it is held is all anybody asks.
+/// elsewhere in their street.
 pub(crate) fn hold_the_walls_places(given: &Given<'_>, made: &mut Made) {
-    for (part, line) in given.standing.iter().zip(0u32..) {
+    for part in given.standing {
         if part.is_in_the_wall() && part.is_placed() {
-            made.hold_its_place(given, part, PlanId(u32::MAX - line));
+            made.hold_a_place_for_the_wall(given, part);
         }
     }
 }

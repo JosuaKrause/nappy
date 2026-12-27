@@ -33,6 +33,8 @@ pub struct Location {
     available: bool,
     /// What a phase put here, or none while nothing has.
     plan: Option<PlanId>,
+    /// Whether a body of the region wall holds it, which has no number among the day's plans.
+    is_the_walls: bool,
     /// The beat her walk stood here (`take_for_her_walk()`) and has not given back, or null.
     beat: Option<PlanId>,
     kind: LocationKind,
@@ -66,6 +68,7 @@ impl Location {
             view,
             available,
             plan: None,
+            is_the_walls: false,
             beat: None,
             kind,
             drawn: false,
@@ -116,7 +119,18 @@ impl Location {
 
     /// Whether a phase has already put a plan here (`take()`), so no draw happens for it.
     pub fn is_taken(&self) -> bool {
-        self.plan.is_some()
+        self.plan.is_some() || self.is_the_walls
+    }
+
+    /// Whether a body of the region wall holds it for the day (`take_for_the_wall()`).
+    pub fn is_the_walls(&self) -> bool {
+        self.is_the_walls
+    }
+
+    /// A body of the region wall holds the place for the day. It stands beside the day's plans and has no number among
+    /// them while the dawn runs, so the place names no plan: that it is held is all there is to ask.
+    pub fn take_for_the_wall(&mut self) {
+        self.is_the_walls = true;
     }
 
     /// Puts `plan` here for the day, as a phase assigns it: by `StreetLocations` on a street, by `DayLocations` on
@@ -128,7 +142,7 @@ impl Location {
     /// Whether a draw may still fill it: available, nothing put here and not drawn yet. What a unit's draw speaks
     /// for (`UnitRoom`, `MarbleDraw`) and what a phase may still fill (`DayLocations.open_locations()`).
     pub fn is_open(&self) -> bool {
-        self.available && self.plan.is_none() && !self.drawn
+        self.available && !self.is_taken() && !self.drawn
     }
 
     /// Whether `other` lies inside this location's section: the same street and the same section, whichever side.

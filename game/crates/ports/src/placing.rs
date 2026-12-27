@@ -70,7 +70,7 @@ pub trait PlaceBook {
     /// The sections of streets that lie so to the day's routes and that nobody holds, in the book's order.
     fn sections_in(&self, view: PlacementView) -> Vec<LocationId>;
     fn get(&self, id: LocationId) -> Option<&Location>;
-    /// The plan that holds the place now.
+    /// The plan that holds the place now, `None` for a place of nobody and for one a body of the region wall holds.
     fn held_by(&self, id: LocationId) -> Option<PlanId>;
     /// The place is drawn: `plan` stands there, or nothing does.
     ///
@@ -83,6 +83,10 @@ pub trait PlaceBook {
     /// Dawn gives the place to `plan`, and no draw happens there: a section takes its two sidewalks with it, and a sidewalk
     /// closes its section to a draw. A part of a wall or of a door is given the place that holds the tile it stands on.
     fn assign(&mut self, id: LocationId, plan: PlanId);
+    /// A body of the region wall holds the place, as [`PlaceBook::assign`] would have a plan of dawn hold it. The wall's
+    /// bodies stand beside the day's plans and have no number while the dawn runs, so [`PlaceBook::held_by`] names nobody
+    /// for it; [`Location::is_taken`] says that it is held and [`Location::is_the_walls`] by what.
+    fn hold_for_the_wall(&mut self, id: LocationId);
     /// Her walk takes it, so the next question finds it held. A place taken by her walk is given back when the thing is
     /// moved on, one of dawn's never.
     fn take_for_her_walk(&mut self, id: LocationId, plan: PlanId);
@@ -294,13 +298,19 @@ impl PlaceBook for FakePlaces {
             .collect()
     }
     fn open(&self) -> Vec<LocationId> {
-        let is_open = |id: &LocationId| self.held_by(*id).is_none() && !self.drawn.contains(id);
+        let is_walls = |id: &LocationId| self.places[id.0 as usize].0.is_the_walls();
+        let is_open = |id: &LocationId| {
+            self.held_by(*id).is_none() && !is_walls(id) && !self.drawn.contains(id)
+        };
         self.all().into_iter().filter(is_open).collect()
     }
     fn sections_in(&self, view: PlacementView) -> Vec<LocationId> {
         let is_one = |id: &LocationId| {
             let (place, held) = &self.places[id.0 as usize];
-            held.is_none() && place.kind() == LocationKind::Section && place.view() == view
+            held.is_none()
+                && !place.is_the_walls()
+                && place.kind() == LocationKind::Section
+                && place.view() == view
         };
         self.all().into_iter().filter(is_one).collect()
     }
@@ -316,6 +326,9 @@ impl PlaceBook for FakePlaces {
     }
     fn assign(&mut self, id: LocationId, plan: PlanId) {
         self.places[id.0 as usize].1 = Some(plan);
+    }
+    fn hold_for_the_wall(&mut self, id: LocationId) {
+        self.places[id.0 as usize].0.take_for_the_wall();
     }
     fn take_for_her_walk(&mut self, id: LocationId, plan: PlanId) {
         self.assign(id, plan);

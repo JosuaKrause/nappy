@@ -108,10 +108,21 @@ impl Made {
 
     /// Gives `id` the place that holds the tile `plan` stands on, where there is one.
     pub(crate) fn hold_its_place(&mut self, given: &Given<'_>, plan: &EventPlan, id: PlanId) {
-        let tile = given.tile_of(plan.placed_at());
-        if let Some(place) = self.book.holding(tile, given.city.tile_at(tile)) {
+        if let Some(place) = self.place_under(given, plan) {
             self.book.assign(place, id);
         }
+    }
+
+    /// Has the wall hold the place that holds the tile `body` stands on, where there is one.
+    pub(crate) fn hold_a_place_for_the_wall(&mut self, given: &Given<'_>, body: &EventPlan) {
+        if let Some(place) = self.place_under(given, body) {
+            self.book.hold_for_the_wall(place);
+        }
+    }
+
+    fn place_under(&self, given: &Given<'_>, plan: &EventPlan) -> Option<LocationId> {
+        let tile = given.tile_of(plan.placed_at());
+        self.book.holding(tile, given.city.tile_at(tile))
     }
 
     pub(crate) fn keep_clean(&mut self, block: Cell) {
