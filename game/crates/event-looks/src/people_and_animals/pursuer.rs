@@ -84,3 +84,6 @@ fn held(stage: &mut Stage<'_>, at: Vec2, coat: Color, stepping: bool) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
