@@ -15,6 +15,13 @@ tunnel	tunnel	small	--seed 4242 --start-escape city
 bridge	bridge	small	--seed 4242 --start-escape city
 building	building	small	--seed 4242 --start-escape floor:1
 lost-in-the-city	lost-in-the-city	small	--seed 4242 --start-escape city
+left-day-one	left-day-one	small	--seed 4245 --day 1
+left-at-the-way-out	left-at-the-way-out	small	--seed 4242 --start-escape city
+resumed-pressed	resumed-pressed	small	--seed 4245 --day 1
+turned	turned	small	--seed 4242 --day 5
+event-near	event-near	small	--seed 4242 --day 5
+event-gone	event-gone	small	--seed 4242 --day 5
+event-cries-far	event-cries-far	small	--seed 4245 --day 10
 second-day	first-day	large	--seed 4245 --day 2
 car-strikes-day-1	car-strikes	large	--seed 4245 --day 1
 car-strikes-day-14	car-strikes	large	--seed 4245 --day 14
@@ -33,3 +40,25 @@ lost-in-the-building	lost-in-the-city	large	--seed 4245 --start-escape basement
 lost-in-the-city-4245	lost-in-the-city	large	--seed 4245 --start-escape city
 tunnel-4245	tunnel	large	--seed 4245 --start-escape city
 bridge-4245	bridge	large	--seed 4245 --start-escape city
+asleep-and-struck	asleep-and-struck	large	--seed 4242 --day 7
+struck-and-asleep-at-home	struck-and-asleep-at-home	large	--seed 4242 --day 10
+asleep-at-home-and-struck	asleep-at-home-and-struck	large	--seed 4245 --day 3
+home-and-struck-by-a-car	home-and-struck-by-a-car	large	--seed 4245 --day 2
+home-then-struck	home-then-struck	large	--seed 4242 --day 7
+asleep-and-crying	asleep-and-crying	large	--seed 4245 --day 6
+asleep-and-woken	asleep-and-woken	large	--seed 4242 --day 12
+left-in-the-fade	left-in-the-fade	large	--seed 4245 --day 1
+esc-at-the-door	esc-at-the-door	large	--seed 4242 --day 5
+key-held	key-held	large	--seed 4245 --day 1
+resumed	resumed	large	--seed 4245 --day 1
+resumed-day-9	resumed	large	--seed 4242 --day 9
+won-day-11	won	large	--seed 4242 --day 11
+won-day-3	won	large	--seed 4242 --day 3
+event-near-13	event-near	large	--seed 4245 --day 13
+event-far	event-far	large	--seed 4242 --day 9
+event-cries	event-cries	large	--seed 4242 --day 9
+event-cries-gone	event-cries-gone	large	--seed 4242 --day 5
+invincible	no-loss	large	--seed 4242 --day 5 --invincible
+daylight	dusk-asleep	large	--seed 4242 --day 8 --day-length 20 --daylight 0.3
+left-in-the-shot	left-in-the-shot	large	--seed 4245 --day 1
+title-again	title-again	large	--seed 4245 --day 1

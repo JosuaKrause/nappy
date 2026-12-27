@@ -60,6 +60,15 @@ fn she_waits_inside_until_the_door_is_open_and_the_wall_is_told_once() {
     let mut orders = Vec::new();
     let off = walk.set_off(STEP, &her(-32.0, Vec2::DOWN), &mut orders);
     assert!(!off.came_through && !orders.is_empty());
+    // Her feet at the foot of the wall are not through it yet.
+    for y in [0.0, 39.5, 40.0] {
+        assert!(
+            !walk
+                .step(STEP, &her(y, Vec2::DOWN), &mut orders)
+                .came_through,
+            "{y}"
+        );
+    }
     assert!(
         walk.step(STEP, &her(40.5, Vec2::DOWN), &mut orders)
             .came_through

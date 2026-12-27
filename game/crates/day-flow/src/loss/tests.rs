@@ -39,6 +39,11 @@ fn with_no_cause_she_stands_below_the_sentence() {
     assert_eq!(aim(&told).center, Vec2::new(0.0, -270.0 / 1.25));
     told.words_end = 1.0;
     assert_eq!(aim(&told).center, Vec2::new(0.0, 0.0));
+    // With a cause the sentence moves nothing.
+    let cause = Some(Vec2::new(0.0, 100.0));
+    let mut told = framing(cause);
+    told.words_end = 350.0;
+    assert_eq!(aim(&told), aim(&framing(cause)));
 }
 
 #[test]

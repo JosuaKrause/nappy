@@ -67,10 +67,76 @@ const CASES: Dictionary[String, Array] = {
 	"lost-in-the-city": [
 		["brief", "continue"], ["walking", "nothing"], [5, "fail robber"], ["screen", "continue"], ["brief", "continue"],
 		["walking", "nothing"], [3, "stop"]],
+	# The ends that come two at once, in one step.
+	"asleep-and-struck": [
+		["title", "press_title"], ["walking", "nothing"], [3, "sidewalk"], [3, "sleep+fail robber"],
+		["screen", "continue"], ["walking", "nothing"], [3, "stop"]],
+	"struck-and-asleep-at-home": [
+		["title", "press_title"], ["walking", "nothing"], [3, "home"], [1, "fail robber+sleep"], ["screen", "stop"]],
+	"asleep-at-home-and-struck": [
+		["title", "press_title"], ["walking", "nothing"], [3, "home"], [1, "sleep+fail robber"],
+		["screen", "continue"], ["walking", "nothing"], [3, "stop"]],
+	"home-and-struck-by-a-car": [
+		["title", "press_title"], ["walking", "nothing"], [3, "sidewalk"], [3, "sleep"], [5, "home+car"],
+		["screen", "stop"]],
+	"home-then-struck": [
+		["title", "press_title"], ["walking", "nothing"], [3, "sidewalk"], [3, "sleep"], [5, "home"], [1, "car+cry"],
+		["screen", "continue"], ["walking", "nothing"], [3, "stop"]],
+	"asleep-and-crying": [
+		["title", "press_title"], ["walking", "nothing"], [3, "calm"], [3, "sleep+cry"], ["screen", "stop"]],
+	"asleep-and-woken": [
+		["title", "press_title"], ["walking", "nothing"], [3, "sidewalk"], [3, "sleep+wake+home"], [9, "sleep"],
+		["screen", "stop"]],
+	# The window left (`leave`) and Escape (`esc`), and whether the pause opened.
+	"left-day-one": [
+		["title", "leave"], ["title", "esc"], ["title", "press_title"], [3, "leave"], [1, "esc"], ["shot", "leave"],
+		[2, "leave"], ["door", "leave"], ["walking", "leave"], [4, "esc"], [2, "fail robber"], [5, "leave"],
+		[5, "esc"], ["screen", "leave"], ["screen", "esc"], ["screen", "continue"], ["shut", "leave"], [4, "esc"],
+		["walking", "nothing"], [3, "home"], [1, "sleep"], ["screen", "leave"], ["screen", "esc"], [3, "stop"]],
+	"left-in-the-fade": [["title", "press_title"], [3, "leave"], ["walking", "nothing"], [3, "stop"]],
+	"left-in-the-shot": [["title", "press_title"], ["shot", "nothing"], [20, "leave"], ["walking", "nothing"], [3, "stop"]],
+	"esc-at-the-door": [["title", "press_title"], ["shut", "esc"], [4, "esc"], ["walking", "esc"], [3, "stop"]],
+	"left-at-the-way-out": [
+		["brief", "leave"], ["brief", "esc"], ["brief", "continue"], ["walking", "leave"], [2, "tunnel"], [6, "leave"],
+		[2, "esc"], ["screen", "leave"], ["screen", "esc"], [1, "stop"]],
+	"title-again": [
+		["title", "press_title"], [4, "press_title"], [4, "press_title"], ["walking", "nothing"], [3, "stop"]],
+	"key-held": [
+		["title", "press_title"], ["shot", "echo"], [1, "echo"], [1, "press"], [1, "echo"], [1, "echo"], [12, "echo"],
+		["walking", "nothing"], [3, "stop"]],
+	# A run picked up from a save, behind its brief (`resume`).
+	"resumed": [
+		["title", "resume"], ["title", "press_title"], ["brief", "leave"], ["brief", "esc"], ["brief", "continue"],
+		["walking", "nothing"], [3, "stop"]],
+	"resumed-pressed": [
+		["title", "resume"], ["title", "press_title"], ["brief", "continue"], [7, "press"], [9, "press"],
+		["walking", "nothing"], [3, "stop"]],
+	"won": [
+		["title", "press_title"], ["walking", "nothing"], [3, "sidewalk"], [3, "sleep"], [3, "home"],
+		["screen", "continue"], ["walking", "nothing"], [3, "stop"]],
+	# A loss with an event behind it: of those that stand, the nearest or the farthest one does it, or one that goes
+	# in that step (`struck` by its reach, `cried` by what it landed).
+	"event-near": [
+		["title", "press_title"], ["walking", "nothing"], [6, "struck near"], ["screen", "continue"],
+		["walking", "nothing"], [3, "stop"]],
+	"event-far": [["title", "press_title"], ["walking", "nothing"], [6, "struck far"], ["screen", "stop"]],
+	"event-gone": [["title", "press_title"], ["walking", "nothing"], [6, "struck gone"], ["screen", "stop"]],
+	"event-cries": [["title", "press_title"], ["walking", "nothing"], [6, "cried near"], ["screen", "stop"]],
+	"event-cries-far": [["title", "press_title"], ["walking", "nothing"], [6, "cried far"], ["screen", "stop"]],
+	"event-cries-gone": [["title", "press_title"], ["walking", "nothing"], [6, "cried gone"], ["screen", "stop"]],
+	# The screen turned under the beat and back behind the summary.
+	"turned": [
+		["title", "press_title"], ["walking", "nothing"], [3, "fail robber"], [20, "turn"], ["screen", "turn_back"],
+		[2, "stop"]],
+	"no-loss": [
+		["title", "press_title"], ["walking", "nothing"], [3, "fail robber"], [3, "cry"], [3, "wake"],
+		[3, "sidewalk"], [3, "sleep"], [3, "home"], ["screen", "continue"], ["walking", "nothing"], [3, "stop"]],
+	"dusk-asleep": [
+		["title", "press_title"], ["walking", "sleep"], ["screen", "continue"], ["walking", "nothing"], [3, "stop"]],
 }
 ## Done in the middle of a step, after her own; all others at its start.
 const IN_THE_MIDDLE: Array[String] = ["sleep", "wake", "cry", "fail", "car", "home", "road", "calm", "sidewalk",
-		"place", "tunnel", "bridge", "reach", "tasks"]
+		"place", "tunnel", "bridge", "reach", "tasks", "struck", "cried"]
 
 var _main: MainScript
 var _lines := PackedStringArray()
@@ -225,6 +291,11 @@ func _is_there(at: Variant) -> bool:
 		"door":
 			var door: DoorOpening = _main.get("_door_opening")
 			return _main.get("_opening_shot") != null and door != null and door.is_holding()
+		"shot":
+			return _main.get("_opening_shot") != null and _since >= 1
+		"shut":
+			var the_door: DoorOpening = _main.get("_door_opening")
+			return _main.get("_opening_shot") == null and the_door != null and the_door.is_holding()
 		"walking":
 			return flow.mode() == RunFlow.Mode.WALKING and _day().is_running() and not get_tree().paused \
 					and _since >= 1
@@ -250,12 +321,14 @@ func _do_what_is_due(in_the_middle: bool) -> void:
 		return
 	var next: Array = _script[_at]
 	var what: String = next[1]
-	var words := what.split(" ")
+	# Several things of one step are joined by a `+`, and waited for as the first of them is.
+	var words := what.split("+")[0].split(" ")
 	if (words[0] in IN_THE_MIDDLE) != in_the_middle or not _is_there(next[0]):
 		return
 	_at += 1
 	_since = 0
-	_act(words)
+	for one in what.split("+"):
+		_act(one.split(" "))
 
 
 func _put_her(at: Vector2) -> void:
@@ -304,6 +377,35 @@ func _act(words: PackedStringArray) -> void:
 			event.keycode = KEY_SPACE
 			event.pressed = true
 			shot.call("_unhandled_input", event)
+		"resume":
+			_say("A", ["resume"])
+			_main.set("_resume", {"day_under_way": false})
+		"leave":
+			_main.call("_pause_on_focus_lost")
+			_say_the_pause("leave")
+		"esc":
+			# Given to `main` itself, so not in the opening shot, which takes any key before it gets there.
+			var key := InputEventKey.new()
+			key.keycode = KEY_ESCAPE
+			key.physical_keycode = KEY_ESCAPE
+			key.pressed = true
+			_main.call("_unhandled_input", key)
+			_say_the_pause("esc")
+		"echo":
+			var held := InputEventKey.new()
+			held.keycode = KEY_SPACE
+			held.pressed = true
+			held.echo = true
+			var the_shot: OpeningShot = _main.get("_opening_shot")
+			if the_shot != null:
+				the_shot.call("_unhandled_input", held)
+		"turn", "turn_back":
+			var size := Vector2(720, 1280) if words[0] == "turn" else Vector2(1280, 720)
+			var hold: LossHold = _main.get("_loss_hold")
+			hold.turn(_player().camera(), size)
+			_say("A", [words[0]])
+		"struck", "cried":
+			_events_at_the_loss(words)
 		"sleep":
 			baby.force_sleep()
 		"wake":
@@ -356,6 +458,51 @@ func _act(words: PackedStringArray) -> void:
 			_fail("no such act: %s" % words[0])
 
 
+## Whether the pause is open, said and then closed again, so that the case goes on.
+func _say_the_pause(why: String) -> void:
+	var pause: Node = _main.get("_pause")
+	var is_open: bool = pause.call("is_open")
+	_say("U", [why, str(int(is_open))])
+	if is_open:
+		pause.call("_close")
+
+
+## Ends the day by one of the events that stand: the nearest or the farthest from her, one `gone` set to go in this
+## step. `E` is every event (its two names, whether it is over, its place and what it landed), `X` the one that struck.
+func _events_at_the_loss(words: PackedStringArray) -> void:
+	var events: EventManager = _main.call("_event_source")
+	var all: Array[EventInstance] = events.instances()
+	var her := _player().global_position
+	var one: EventInstance = null
+	for instance in all:
+		if instance.is_gone():
+			continue
+		var away := instance.global_position.distance_to(her)
+		if one == null or (away > one.global_position.distance_to(her)) == (words[1] == "far"):
+			one = instance
+	if one == null:
+		_fail("no event stands")
+		return
+	if words[0] == "cried":
+		one.source().accumulate_landed(400.0)
+	if words[1] == "gone":
+		one.set("_phase", EventInstance.Phase.DONE)
+	var said := []
+	for instance in all:
+		said.append_array([instance.logged_name(), instance.logged_name_at_a_loss(), str(int(instance.is_gone())),
+				_hex([instance.global_position.x, instance.global_position.y, instance.source().landed()])])
+	_say("E", said)
+	_say_what_landed()
+	if words[0] == "struck":
+		_say("X", [str(all.find(one))])
+		events.set("_hard_failed", true)
+		events.set("_struck_by", one.logged_name_at_a_loss())
+		events.set("_striker", one)
+		EventBus.hard_fail_triggered.emit(one.loss_cause())
+	else:
+		(_main.get("_baby") as Baby).call("_set_state", GameEnums.BabyState.CRYING)
+
+
 ## What `DayDirector` reads of what landed on the baby, for a day that is about to be lost by crying.
 func _say_what_landed() -> void:
 	var director: DayDirector = _main.call("_new_director")
@@ -379,6 +526,9 @@ func _end_of_a_step() -> void:
 	if _steps > MOST_STEPS:
 		_fail("the case does not end")
 		return
+	var pause: Node = _main.get("_pause")
+	if pause.call("is_open"):
+		_say_the_pause("owed")
 	_say_the_step(get_physics_process_delta_time())
 
 

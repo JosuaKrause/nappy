@@ -3,6 +3,7 @@
 //! Replaces `src/run/run_flow.gd` and, of `src/run/authored_scene.gd`, the one answer the flow asks of a scene: that
 //! there is one.
 
+use crate::day::Day;
 use facts::DayEnd;
 use ports::Told;
 use rows::{DaySpec, day_spec::Section};
@@ -138,6 +139,17 @@ impl RunFlow {
     /// Whether a section's brief or the epilogue is up, over which Escape opens no pause.
     pub fn escape_screen_waits(&self, spec: &DaySpec) -> bool {
         spec.section_kind() != Section::None && matches!(self.mode, Mode::Brief | Mode::Epilogue)
+    }
+
+    /// Whether Escape opens the pause over `day` and the screen that stands: not over the title, a section's brief,
+    /// the epilogue or the ending a load came to before any walk; else as the day's moment says.
+    pub fn takes_a_pause(&self, day: &Day) -> bool {
+        match self.mode {
+            Mode::Booting | Mode::Title | Mode::Reloading => false,
+            // A run whose last nerve the load itself spent: its ending is a loss's, and its day never began.
+            Mode::Ending if day.is_running() => false,
+            _ => !self.escape_screen_waits(day.spec()) && day.takes_a_pause(),
+        }
     }
 
     pub fn open_title(&mut self) {

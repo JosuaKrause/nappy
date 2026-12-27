@@ -237,11 +237,11 @@ fn day_over(number: i64, lost: bool) -> Day {
     day
 }
 
-fn settle(day: &Day, run: &mut RunState) -> Settled {
+fn settle(day: &mut Day, run: &mut RunState) -> Settled {
     settle_behind(day, None, run)
 }
 
-fn settle_behind(day: &Day, behind: Option<Behind>, run: &mut RunState) -> Settled {
+fn settle_behind(day: &mut Day, behind: Option<Behind>, run: &mut RunState) -> Settled {
     let (mut events, mut news, mut told) = (FakeEventsDay::default(), Vec::new(), Vec::new());
     let end = finish_day(
         day,
@@ -267,7 +267,7 @@ fn settle_behind(day: &Day, behind: Option<Behind>, run: &mut RunState) -> Settl
 fn a_lost_day_is_told_shown_and_costs_a_nerve() {
     let mut run = RunState::new();
     let nerves = run.header().nerves();
-    let settled = settle(&day_over(1, true), &mut run);
+    let settled = settle(&mut day_over(1, true), &mut run);
     assert_eq!(settled.end.loss_reason(), texts::crying_reason("crowd"));
     assert_eq!(settled.end.lasted_seconds(), 30.0);
     assert!(settled.end.shows_its_cause() && !settled.end.has_a_cause_in_view());
@@ -289,7 +289,7 @@ fn a_lost_day_is_told_shown_and_costs_a_nerve() {
 #[test]
 fn a_section_ends_without_the_calendar() {
     let mut run = RunState::new();
-    let settled = settle(&day_over(1, false), &mut run);
+    let settled = settle(&mut day_over(1, false), &mut run);
     assert!(settled.end.ends_a_section() && !settled.end.shows_its_cause());
     assert_eq!((run.day(), settled.news), (1, Vec::new()));
     assert_eq!(settled.events.lit_from, [], "no fire is lit in the escape");
@@ -305,10 +305,10 @@ fn nothing_is_settled_of_a_day_that_runs() {
         is_invincible: false,
         daylight: 1.0,
     };
-    let day = Day::new(DaySpec::for_day(1, 10.0), rules, Vec2::ZERO, ground);
+    let mut day = Day::new(DaySpec::for_day(1, 10.0), rules, Vec2::ZERO, ground);
     let mut events = FakeEventsDay::default();
     let end = finish_day(
-        &day,
+        &mut day,
         ("", None),
         Vec2::ZERO,
         true,
@@ -370,7 +370,7 @@ fn final_run(tasks_done: bool) -> RunState {
 #[test]
 fn a_won_day_lights_what_she_never_met_and_moves_the_calendar_on() {
     let mut run = RunState::new();
-    let settled = settle(&day_won_home(1), &mut run);
+    let settled = settle(&mut day_won_home(1), &mut run);
     assert_eq!(settled.events.lit_from, [Vec2::new(3.0, 4.0)]);
     assert_eq!(settled.events.charges_ended, 1);
     assert!(!settled.end.shows_its_cause());
@@ -382,7 +382,7 @@ fn a_won_day_lights_what_she_never_met_and_moves_the_calendar_on() {
 fn the_last_night_with_every_task_done_hands_over_and_keeps_the_calendar() {
     let mut run = final_run(true);
     assert!(hands_over_to_the_escape(DayResult::Won, &run, true));
-    let settled = settle(&day_won_home(base::tuning::RUN_LENGTH_DAYS), &mut run);
+    let settled = settle(&mut day_won_home(base::tuning::RUN_LENGTH_DAYS), &mut run);
     assert!(settled.end.continues_into_the_escape() && !settled.end.ends_the_run());
     assert_eq!(
         run.day(),
@@ -404,7 +404,7 @@ fn the_last_night_with_every_task_done_hands_over_and_keeps_the_calendar() {
         .set_day(base::tuning::RUN_LENGTH_DAYS - 1);
     assert!(!hands_over_to_the_escape(DayResult::Won, &early, true));
     let mut run = final_run(false);
-    let settled = settle(&day_won_home(base::tuning::RUN_LENGTH_DAYS), &mut run);
+    let settled = settle(&mut day_won_home(base::tuning::RUN_LENGTH_DAYS), &mut run);
     assert!(settled.end.ends_the_run() && !settled.end.continues_into_the_escape());
 }
 
@@ -413,11 +413,11 @@ fn the_last_nerve_ends_the_run_or_sends_it_back() {
     let mut run = RunState::new();
     let nerves = run.header().nerves();
     for _ in 1..nerves {
-        let settled = settle(&day_over(1, true), &mut run);
+        let settled = settle(&mut day_over(1, true), &mut run);
         assert!(!settled.end.ends_the_run() && !settled.end.sends_the_run_back());
     }
     let goes_back = run.a_loss_goes_back_to_the_checkpoint();
-    let settled = settle(&day_over(1, true), &mut run);
+    let settled = settle(&mut day_over(1, true), &mut run);
     assert_eq!(settled.end.sends_the_run_back(), goes_back);
     assert_eq!(settled.end.ends_the_run(), !goes_back);
 }
@@ -446,7 +446,7 @@ fn dusk_costs_a_nerve_and_names_no_cause() {
     assert_eq!((cause.as_str(), behind), ("", None));
     let mut run = RunState::new();
     let nerves = run.header().nerves();
-    let settled = settle(&day, &mut run);
+    let settled = settle(&mut day, &mut run);
     assert_eq!(settled.end.loss_reason(), texts::DAY_LOST_DUSK);
     assert_eq!(settled.news[0], RunNews::NervesChanged(nerves - 1));
     assert_eq!(settled.end.lasted_seconds(), 10.0);
@@ -469,7 +469,7 @@ fn a_section_won_at_a_way_out_carries_the_way() {
     let mut day = Day::new(spec, rules, Vec2::ZERO, ground);
     day.engage(&mut Vec::new());
     day.tick(1.0, Vec2::new(5.0, 5.0), ground, &mut Vec::new());
-    let settled = settle(&day, &mut RunState::new());
+    let settled = settle(&mut day, &mut RunState::new());
     assert_eq!(settled.end.exit_taken(), base::CityExit::Tunnel as i64);
 }
 
@@ -543,7 +543,7 @@ fn what_is_behind_a_loss_stands_on_its_end_and_a_car_is_named() {
         (SourceId::Crowd(CrowdId::Walker(ports::WalkerId(1))), None),
     ] {
         let behind = Some(Behind { source, at });
-        let end = settle_behind(&day_over(1, true), behind, &mut RunState::new()).end;
+        let end = settle_behind(&mut day_over(1, true), behind, &mut RunState::new()).end;
         assert!(end.has_a_cause_in_view());
         assert_eq!((end.cause_stands_at(), end.cause_body()), (at, body));
     }
@@ -552,13 +552,13 @@ fn what_is_behind_a_loss_stands_on_its_end_and_a_car_is_named() {
 #[test]
 fn the_won_last_night_gives_a_nerve_back() {
     let mut run = RunState::new();
-    settle(&day_over(1, true), &mut run);
+    settle(&mut day_over(1, true), &mut run);
     let after_a_loss = run.header().nerves();
     run.header_mut().set_day(base::tuning::RUN_LENGTH_DAYS);
     run.resistance_mut()
         .set_progress(base::tuning::RESISTANCE_GOAL);
     run.resistance_mut().record_the_sabotage();
-    let settled = settle(&day_won_home(base::tuning::RUN_LENGTH_DAYS), &mut run);
+    let settled = settle(&mut day_won_home(base::tuning::RUN_LENGTH_DAYS), &mut run);
     assert!(settled.end.continues_into_the_escape());
     assert_eq!(run.header().nerves(), after_a_loss + 1);
 }
@@ -567,10 +567,10 @@ fn the_won_last_night_gives_a_nerve_back() {
 fn a_won_day_never_sends_the_run_back() {
     let mut run = RunState::new();
     for _ in 1..run.header().nerves() {
-        settle(&day_over(1, true), &mut run);
+        settle(&mut day_over(1, true), &mut run);
     }
     assert!(run.a_loss_goes_back_to_the_checkpoint());
-    let settled = settle(&day_won_home(run.day()), &mut run);
+    let settled = settle(&mut day_won_home(run.day()), &mut run);
     assert!(!settled.end.sends_the_run_back());
 }
 
@@ -600,4 +600,49 @@ fn what_landed_nothing_is_no_cause() {
     let empty = FakeEvents::default();
     let nothing = what_ended_the_day(&crying, &loss(&empty, &crowd, &sources));
     assert_eq!(quiet, nothing);
+}
+
+#[test]
+fn a_day_is_finished_once() {
+    let mut run = RunState::new();
+    let nerves = run.header().nerves();
+    let mut day = day_over(1, true);
+    settle(&mut day, &mut run);
+    let (mut events, mut news, mut told) = (FakeEventsDay::default(), Vec::new(), Vec::new());
+    let again = finish_day(
+        &mut day,
+        ("crowd", None),
+        Vec2::ZERO,
+        true,
+        &mut run,
+        &mut events,
+        &mut news,
+        &mut told,
+        &mut RunTrace::new(),
+    );
+    assert_eq!((again, events.charges_ended), (None, 0));
+    assert_eq!((news, told), (Vec::new(), Vec::new()));
+    assert_eq!(run.header().nerves(), nerves - 1);
+    let mut run = RunState::new();
+    let mut day = day_won_home(1);
+    settle(&mut day, &mut run);
+    assert!(day.settle().is_none());
+    assert_eq!(run.day(), 2);
+}
+
+/// The cyclist whom the run draws as the pelican is named by what she saw, not by its row.
+#[test]
+fn a_day_lost_to_the_pelican_names_the_pelican() {
+    let mut events = FakeEvents::default();
+    let bird = event(&mut events, "pelican", 1.0, 0.0);
+    let crowd = FakeCrowd::default();
+    let sources = Lands(Vec::new());
+    let mut told = loss(&events, &crowd, &sources);
+    told.struck = Some((bird, "pelican"));
+    let (cause, behind) = what_ended_the_day(&over(DayResult::LostHardFail, "cyclist"), &told);
+    assert_eq!(cause, "pelican");
+    assert_eq!(
+        behind.map(|behind| behind.source),
+        Some(SourceId::Event(bird))
+    );
 }

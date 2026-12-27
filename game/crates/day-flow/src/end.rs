@@ -131,15 +131,15 @@ pub fn hands_over_to_the_escape(result: DayResult, run: &RunState, escape_follow
     escape_follows && result == DayResult::Won && run.is_final_day() && run.earned_good_ending()
 }
 
-/// Settles a day that is over and says what was settled; the save and the screen are the caller's. `cause` and
+/// Settles a day that has ended and says what was settled; the save and the screen are the caller's. `cause` and
 /// `behind` are [`what_ended_the_day`]'s, read before this is called, and `her` is where she stands. Nothing of a day
-/// that still runs.
+/// that still runs, and nothing a second time: the end is taken ([`Day::end_to_settle`]).
 #[allow(
     clippy::too_many_arguments,
     reason = "each is a different owner's, lent for this call"
 )]
 pub fn finish_day(
-    day: &Day,
+    day: &mut Day,
     (cause, behind): (&str, Option<Behind>),
     her: Vec2,
     escape_follows: bool,
@@ -149,7 +149,7 @@ pub fn finish_day(
     told: &mut Vec<Told>,
     trace: &mut RunTrace,
 ) -> Option<DayEnd> {
-    let over = day.over()?;
+    let over = day.settle()?;
     let spec = day.spec();
     let result = over.result;
     // A day's number is the calendar's; a section's is its own, after the last day.

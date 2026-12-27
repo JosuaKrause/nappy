@@ -1,4 +1,5 @@
 use super::*;
+use crate::day::{DayRules, Ground};
 use base::DayResult;
 use rows::day_spec::DEFAULT_ESCAPE_BAG;
 
@@ -53,6 +54,63 @@ fn a_continue_from_a_screen_that_was_left_leads_nowhere() {
     assert_eq!(flow.mode(), Mode::Walking);
     assert_eq!(flow.continued(Mode::Brief.number()), Step::Nothing);
     assert_eq!(flow.continued(Mode::Walking.number()), Step::Nothing);
+    // A brief's continue that comes late, over the summary of the day it began.
+    flow.day_ended(&ended(|_| {}));
+    assert_eq!(flow.continued(Mode::Brief.number()), Step::Nothing);
+    assert_eq!(flow.mode(), Mode::DayOver);
+}
+
+#[test]
+fn nothing_is_continued_once_a_reload_is_on_its_way() {
+    let mut flow = RunFlow::new(false);
+    flow.show_ending();
+    flow.reload();
+    assert_eq!(flow.mode(), Mode::Reloading);
+    for left in [Mode::Ending.number(), Mode::Reloading.number()] {
+        assert_eq!(flow.continued(left), Step::Nothing);
+    }
+}
+
+/// A day of `spec`, `lost` or not yet begun.
+fn day(spec: DaySpec, is_lost: bool) -> Day {
+    let ground = Ground {
+        home: None,
+        route: None,
+    };
+    let rules = DayRules {
+        is_invincible: false,
+        daylight: 1.0,
+    };
+    let mut day = Day::new(spec, rules, base::Vec2::ZERO, ground);
+    if is_lost {
+        day.engage(&mut Vec::new());
+        day.tick(1000.0, base::Vec2::ZERO, ground, &mut Vec::new());
+    }
+    day
+}
+
+#[test]
+fn escape_opens_a_pause_by_the_screen_that_stands() {
+    let unbegun = day(DaySpec::for_day(3, 100.0), false);
+    let lost = day(DaySpec::for_day(3, 100.0), true);
+    let section = day(
+        DaySpec::for_section(1, 100.0, "", DEFAULT_ESCAPE_BAG),
+        false,
+    );
+    let mut flow = RunFlow::new(false);
+    assert!(!flow.takes_a_pause(&unbegun), "the boot");
+    flow.open_title();
+    assert!(!flow.takes_a_pause(&unbegun), "the title");
+    flow.open_brief(&mut Vec::new());
+    assert!(flow.takes_a_pause(&unbegun), "a day's brief");
+    assert!(!flow.takes_a_pause(&section), "a section's brief");
+    assert!(!flow.takes_a_pause(&lost), "the day says no");
+    flow.escape_won();
+    assert!(!flow.takes_a_pause(&section), "the epilogue");
+    flow.show_ending();
+    assert!(!flow.takes_a_pause(&unbegun), "the ending a load came to");
+    flow.reload();
+    assert!(!flow.takes_a_pause(&unbegun));
 }
 
 #[test]
