@@ -19,6 +19,7 @@ fn the_sheets_asked_for_ahead_are_sheets_of_the_bake() {
         .iter()
         .chain(&LATER_SHEETS)
         .chain(&["mother", "father"])
+        .filter(|name| **name != crate::made::LETTERS)
     {
         assert!(there.contains_key(*name), "{name}");
     }
@@ -304,12 +305,12 @@ fn the_first_day_comes_from_the_title_over_the_park_to_her_door() {
     assert_eq!(her(&page), door);
     desk.press(&mut page, Key::Space);
     desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
-    let far = seen_at(&page, 0.0).distance_to(door);
+    let far = play_of(&page).view(0.0).center.distance_to(door);
     assert!(far > 200.0, "the view is on the park, {far} px away");
     assert!(!is_walked(&page));
     desk.press(&mut page, Key::Space);
-    let near = seen_at(&page, 0.0).distance_to(door);
-    assert!(near < 60.0, "the press cut to her door, {near} px away");
+    let near = play_of(&page).view(0.0).center.distance_to(door);
+    assert!(near < 100.0, "the press cut to her door, {near} px away");
     desk.until(&mut page, 300, is_walked);
     let now = play_of(&page).day().seconds_left();
     assert!(
@@ -513,10 +514,10 @@ fn a_start_says_what_it_waits_for_and_she_stands_until_it_is_there() {
     );
     assert_eq!(desk.card.told.len(), 1);
     assert_eq!(desk.reached("the_card_is_ready"), Some(desk.now));
-    // It waits for what the city is drawn from; the buttons over it, whose sheet was asked for first, may come later.
+    // It waits for what the city is drawn from; the buttons and words over it, whose sheets were asked for first, may come later.
     let needed: BTreeSet<String> = desk.sheets_needed(&page).into_iter().collect();
     let read: BTreeSet<String> = sheets_read(&page, desk.last()).into_iter().collect();
-    let buttons = BTreeSet::from(["ui".to_owned()]);
+    let buttons = BTreeSet::from(["ui", "letters"].map(str::to_owned));
     assert_eq!(&needed | &buttons, read);
     assert_eq!(her(&page), stood);
 

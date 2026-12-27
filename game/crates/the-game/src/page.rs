@@ -223,6 +223,8 @@ impl Page {
                     self.front.open_the_title(self.begins_again);
                     self.arrival.hold_back();
                 }
+                let has_a_title = !self.config.skips_the_title();
+                self.controls.match_the_pause(has_a_title);
                 self.begins_again = false;
                 self.painter.enter(Some(play.harbor()));
                 Stage::Laying(Box::new(play))
@@ -358,10 +360,10 @@ impl Page {
         self.front
             .draw(play, lent.turn.into, *lent.fit, &self.made, &mut self.over);
         let list = play.draw(lent.turn.into);
-        self.controls.draw(Some(&her), &rule, share, list);
         for drawn in self.over.drawn() {
             list.add(drawn.clone());
         }
+        self.controls.draw(Some(&her), &rule, share, list);
         list.sort();
         let sheets = self.made.sheets_of(list);
         lent.sheets.name(&sheets, *lent.now);

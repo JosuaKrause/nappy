@@ -93,6 +93,8 @@ pub struct Play {
     /// What ended the day, for the beat that follows in the same step.
     loss_behind: Option<day_flow::Behind>,
     halo: screens::ExcitementHalo,
+    /// The title stands, going to black included: she is not there yet.
+    is_at_the_title: bool,
     /// The last picture of the day that is over, shown while the next one dawns behind the evening's screen.
     still: Option<DrawList>,
 }
@@ -174,6 +176,7 @@ impl Play {
             loss_behind: None,
             halo: screens::ExcitementHalo::default(),
             still: None,
+            is_at_the_title: false,
         }
     }
 
@@ -448,7 +451,7 @@ impl Play {
         }
         self.see_what_lands();
         let looks = self.view(between);
-        let shows_her = self.flow.mode() != Mode::Title;
+        let shows_her = !self.is_at_the_title;
         let glows = self.rims_now();
         let screen = Rect::new(0.0, 0.0, DESIGN_SIZE.x(), DESIGN_SIZE.y());
         let list = &mut self.list;

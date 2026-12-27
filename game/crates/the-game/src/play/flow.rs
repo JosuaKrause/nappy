@@ -27,6 +27,8 @@ impl Play {
         let spec = self.day.spec.clone();
         self.renew_the_flow(day_flow::Day::new(spec, rules, begins, ground));
         self.flow.open_title();
+        self.is_at_the_title = true;
+        self.day.step_out = None;
     }
 
     /// Puts a day that has not begun in the place of one that has, the ground before her door still held.
@@ -71,6 +73,7 @@ impl Play {
     /// She waits inside and comes out as the door opens, on day 1 once the view has come back from the park; where she
     /// begins elsewhere she is the player's at once.
     fn begin_the_morning(&mut self) {
+        self.is_at_the_title = false;
         let mut news = Vec::new();
         if !self.stands_at_her_door() {
             self.day.flow.engage(&mut news);
@@ -213,7 +216,7 @@ impl Play {
 
     /// What a stopped game still steps: the city alone behind the title, and else what the day's moment says.
     pub(super) fn pause(&self) -> Pause {
-        if self.flow.mode() == Mode::Title {
+        if self.is_at_the_title {
             return Pause::CityAlone;
         }
         self.day.flow.pause()
@@ -221,11 +224,7 @@ impl Play {
 
     /// The middle of what the picture shows: her camera's, but for the opening shot.
     pub(super) fn looks_at(&self) -> Vec2 {
-        let shot = self
-            .day
-            .flow
-            .shot()
-            .filter(|_| self.flow.mode() != Mode::Title);
+        let shot = self.day.flow.shot();
         shot.map_or(self.day.her.camera().place(), OpeningShot::looks_at)
     }
 
@@ -395,7 +394,7 @@ impl Play {
 
     /// Which moment the page's figures name a long picture by.
     pub fn moment_named(&self) -> &'static str {
-        if self.flow.mode() == Mode::Title {
+        if self.is_at_the_title {
             return "pictures_apart_ms_at_the_title";
         }
         match self.day.flow.moment() {
