@@ -42,6 +42,7 @@ shell = { path = "crates/shell" }
 slide = { path = "crates/slide" }
 street-judge = { path = "crates/street-judge" }
 street-things = { path = "crates/street-things" }
+text-and-menus = { path = "crates/text-and-menus" }
 the-game = { path = "crates/the-game" }
 the-event-manager = { path = "crates/the-event-manager" }
 water-and-edge = { path = "crates/water-and-edge" }

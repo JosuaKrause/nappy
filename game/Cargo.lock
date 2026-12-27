@@ -623,6 +623,7 @@ dependencies = [
  "street-judge",
  "street-things",
  "the-event-manager",
+ "text-and-menus",
  "water-and-edge",
 ]
 

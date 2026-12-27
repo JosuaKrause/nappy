@@ -1,3 +1,4 @@
+use super::sharp;
 use super::{LIGHT, Pen, Quad, Way, write};
 use base::Color;
 use paint::SheetId;
@@ -80,6 +81,7 @@ fn the_least_program_that_can_do_it_does_it() {
         (4, Way::Smooth, 2),
         (5, Way::Water, 3),
         (4, Way::SmoothOutline, 2),
+        (4, Way::Letter, 2),
     ] {
         let mut work = CardWork::default();
         let mut pen = Pen::after(&work);
@@ -90,6 +92,14 @@ fn the_least_program_that_can_do_it_does_it() {
         pen.end(&mut work);
         assert_eq!(calls(&work), [(program, 0..sheets + 1, sheets)]);
     }
+}
+
+/// The shader reads the first byte as halves of a px and the second as sixteenths.
+#[test]
+fn a_letters_edge_is_told_in_two_bytes_and_stays_within_them() {
+    assert_eq!(sharp(2.5, 0.0).to_le_bytes(), [5, 0]);
+    assert_eq!(sharp(24.0, 2.0).to_le_bytes(), [48, 32]);
+    assert_eq!(sharp(900.0, 90.0).to_le_bytes(), [255, 255]);
 }
 
 #[test]

@@ -7,8 +7,11 @@ use base::{Rect, Vec2};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Letter {
     pub sheet: SheetId,
-    /// Where on the sheet, in px; of no size for one that shows nothing. White, and its cover is its shape.
+    /// Where on the sheet, in px; of no size for one that shows nothing. White, and its cover says how far the letter's edge
+    /// is: half of it at the edge, more inside. So one sheet serves every size and every outline.
     pub from: Rect,
+    /// Over how many px of the sheet the cover goes from none to whole.
+    pub reach: f64,
     /// Where it is laid, from the pen's place on the base line, in px of the text.
     pub on: Rect,
     /// How far the pen goes on.
@@ -17,7 +20,7 @@ pub struct Letter {
 
 /// The sheet of letters. Implemented by `text-and-menus`, asked by the painter for [`crate::Shape::Text`].
 pub trait Letters {
-    /// This letter at this size, or its outline so many px wide. `None` for a letter the sheet has not, which is left out.
+    /// This letter at this size, with room for an outline so many px of the text wide. `None` for a letter the sheet has not, which is left out.
     fn letter(&self, letter: char, size: f64, outline: Option<f64>) -> Option<Letter>;
 }
 
@@ -35,6 +38,7 @@ impl Letters for FakeLetters {
         Some(Letter {
             sheet: self.0,
             from: Rect::new(0.0, 0.0, 8.0, 16.0),
+            reach: 4.0,
             on: laid.grow(past),
             width: size * 0.5,
         })

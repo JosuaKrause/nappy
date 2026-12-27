@@ -1,0 +1,189 @@
+use super::*;
+use crate::text::tests::{drawn, texts_of};
+use base::{CitySizes, StreetLattice};
+use ports::{EventNow, FakeEvents, SeenGround, WarningId};
+use rows::event_catalogue::EventCatalogue;
+
+fn subject(row: &Rc<EventDef>, live: Option<u32>, is_shown: bool) -> Subject {
+    Subject {
+        live: live.map(|seat| EventId { seat, filling: 1 }),
+        row: Rc::clone(row),
+        logged_name: row.id().to_owned(),
+        place: Vec2::new(900.0, 0.0),
+        is_shown,
+        seconds_left: 1.0,
+    }
+}
+
+#[test]
+fn a_warned_thing_keeps_its_badge_until_it_is_seen_and_then_has_none() {
+    let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let row = rows
+        .all()
+        .iter()
+        .find(|row| row.announces_its_coming(tuning::WALK_SPEED))
+        .expect("a row that announces");
+    let mut model = BadgeModel::default();
+    let here = Vec2::ZERO;
+    model.step(here, &[subject(row, None, false)]);
+    assert_eq!(model.coming().len(), 1);
+    model.step(here, &[subject(row, Some(3), false)]);
+    assert_eq!(model.coming().len(), 1);
+    model.step(here, &[subject(row, Some(3), true)]);
+    assert!(model.coming().is_empty());
+    model.step(here, &[subject(row, Some(3), false)]);
+    assert!(model.coming().is_empty());
+}
+
+fn rows() -> EventCatalogue {
+    let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+    EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice)
+}
+
+/// A row that is warned of and ends the day or not, as asked.
+fn announcing(rows: &EventCatalogue, ends_the_day: bool) -> &Rc<EventDef> {
+    let mut found = rows.all().iter().filter(|row| {
+        row.announces_its_coming(tuning::WALK_SPEED) && row.ends_the_day() == ends_the_day
+    });
+    found.next().expect("a row of each kind")
+}
+
+#[test]
+fn a_row_that_does_not_announce_has_no_badge_and_the_rest_are_listed_soonest_first() {
+    let rows = rows();
+    let silent = rows
+        .all()
+        .iter()
+        .find(|row| !row.announces_its_coming(tuning::WALK_SPEED))
+        .expect("a quiet row");
+    let row = announcing(&rows, true);
+    let later = Subject {
+        seconds_left: 3.0,
+        ..subject(row, None, false)
+    };
+    let sooner = Subject {
+        seconds_left: -2.0,
+        logged_name: "sooner".into(),
+        ..subject(row, None, false)
+    };
+    // A live thing arrives at the edge of what it is heard in.
+    let gap = row.approach_speed() * 1.5;
+    let live = Subject {
+        place: Vec2::new(row.heard_within() + gap, 0.0),
+        logged_name: "live".into(),
+        ..subject(row, Some(1), false)
+    };
+    let mut model = BadgeModel::default();
+    model.step(
+        Vec2::ZERO,
+        &[later, live.clone(), subject(silent, None, false), sooner],
+    );
+    let names: Vec<&str> = model
+        .coming()
+        .iter()
+        .map(|one| one.logged_name.as_str())
+        .collect();
+    assert_eq!(names, ["sooner", "live", row.id()]);
+    assert_eq!(model.coming()[0].arrives_in, 0.0);
+    assert!((model.coming()[1].arrives_in - 1.5).abs() < 1e-3);
+    assert_eq!(model.coming()[2].arrives_in, 3.0);
+    assert_eq!(
+        model.coming()[1].distance,
+        live.place.distance_to(Vec2::ZERO)
+    );
+    assert_eq!(model.coming()[1].approach, row.approach_speed());
+    // One no longer handed over is forgotten: the same number afresh is badged.
+    model.step(Vec2::ZERO, &[subject(row, Some(1), true)]);
+    model.step(Vec2::ZERO, &[]);
+    model.step(Vec2::ZERO, &[subject(row, Some(1), false)]);
+    assert_eq!(model.coming().len(), 1);
+}
+
+#[test]
+fn the_edge_measures_warned_things_alone_and_takes_a_badge_down_the_picture_its_thing_shows() {
+    let rows = rows();
+    let row = announcing(&rows, false);
+    let mut events = FakeEvents::default();
+    let far = Vec2::new(3000.0, 0.0);
+    let warned = events.stand(EventNow::standing(row, far));
+    let unwarned = events.stand(EventNow::standing(row, far));
+    events.live.get_mut(warned).expect("it stands").is.warned_of = true;
+    let badge = Badge {
+        id: WarningId(1),
+        row: Rc::clone(row),
+        logged_name: "pending".into(),
+        points_at: far,
+        seconds_left: 1.0,
+        shown_for: 0.0,
+    };
+    let nowhere = Badge {
+        points_at: Vec2::new(f64::INFINITY, 0.0),
+        ..badge.clone()
+    };
+    let view = SeenGround::around(Vec2::ZERO);
+    let mut edge = DangerEdge::default();
+    let mut up = |events: &FakeEvents| {
+        edge.measure(
+            0.1,
+            Vec2::ZERO,
+            events,
+            &[badge.clone(), nowhere.clone()],
+            &view,
+        );
+        edge.coming().len()
+    };
+    assert_eq!(
+        up(&events),
+        2,
+        "the warned thing and the warning; not the other"
+    );
+    // Any of what it draws is enough.
+    events.live.get_mut(warned).expect("it stands").drawn =
+        Rect::at(Vec2::ZERO, Vec2::new(10.0, 10.0));
+    assert_eq!(up(&events), 1);
+    assert!(events.live.get_mut(unwarned).is_some());
+    edge.measure(0.0, Vec2::ZERO, &events, &[badge], &view);
+    assert!(edge.coming().is_empty(), "no picture, no badge");
+}
+
+#[test]
+fn a_badge_rides_the_edge_toward_its_thing_in_the_color_of_what_it_costs() {
+    let rows = rows();
+    let camera = Camera {
+        middle: Vec2::ZERO,
+        zoom: 2.0,
+    };
+    let fit = ScreenFit {
+        window: screen::DESIGN_SIZE,
+        is_turned: false,
+        has_touch: false,
+    };
+    for (ends_the_day, color) in [(true, palette::MARK_LETHAL), (false, palette::MARK_COSTLY)] {
+        let row = announcing(&rows, ends_the_day);
+        let mut edge = DangerEdge::default();
+        let badge = Badge {
+            id: WarningId(1),
+            row: Rc::clone(row),
+            logged_name: "one".into(),
+            points_at: Vec2::new(6400.0, 0.0),
+            seconds_left: 1.0,
+            shown_for: 0.0,
+        };
+        let view = SeenGround::around(Vec2::ZERO);
+        edge.measure(0.1, Vec2::ZERO, &FakeEvents::default(), &[badge], &view);
+        let shown = drawn(|paper, list| edge.draw(camera, fit, paper, list));
+        let chevron = shown.iter().find_map(|one| match &one.what {
+            Shape::Outline(points) if points.len() == 4 => Some((points[0], one.tint)),
+            _ => None,
+        });
+        // 104 px in from the right, and the chevron's point past the disc.
+        let at = 1280.0 - 104.0;
+        assert_eq!(
+            chevron,
+            Some((Vec2::new(at + 34.0 * 0.95 + 19.0, 360.0), color))
+        );
+        let words = texts_of(&shown);
+        assert_eq!(words.last().expect("the distance").0, metres(6400.0));
+    }
+}

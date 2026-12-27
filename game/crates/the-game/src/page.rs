@@ -5,8 +5,8 @@ use base::screen::DESIGN_SIZE;
 use base::{DayResult, Rect, RunTrace, Vec2, tuning};
 use controls::{Controls, Glass, Now, ReturnWindow, SoftArrival};
 use facts::RunState;
+use paint::SheetId;
 use paint::card::CardWork;
-use paint::{Letter, Letters, SheetId};
 use painter::Painter;
 use ports::{ScreenFit, ScreenInput, StartMoment, WorkClock};
 use rows::{RunConfig, texts};
@@ -78,15 +78,6 @@ fn said_of(end: &DayEnd) -> String {
         }
     };
     format!("{how} {AGAIN_SENTENCE}")
-}
-
-/// No sheet of letters is made yet, and nothing is written on the picture.
-struct NoLetters;
-
-impl Letters for NoLetters {
-    fn letter(&self, _letter: char, _size: f64, _outline: Option<f64>) -> Option<Letter> {
-        None
-    }
 }
 
 /// How far the start is.
@@ -342,7 +333,7 @@ impl Page {
         let list = play.draw(lent.turn.into);
         self.controls.draw(Some(&her), &rule, share, list);
         list.sort();
-        let sheets = list.sheets(self.made.pictures());
+        let sheets = self.made.sheets_of(list);
         lent.sheets.name(&sheets, *lent.now);
         // What is painted while nothing can be drawn is lost, the water's kept picture with it.
         if !lent.surface.is_ready() {
@@ -354,7 +345,7 @@ impl Page {
             list,
             &glass,
             self.made.pictures(),
-            &NoLetters,
+            self.made.letters(),
             &mut self.work,
         );
         lent.surface.carry_out(&self.work);
@@ -379,6 +370,7 @@ impl Page {
                 ScreenInput::CameBack => self.returned.come_back(*lent.now),
                 ScreenInput::Down(..)
                 | ScreenInput::Moved(..)
+                | ScreenInput::Hovered(..)
                 | ScreenInput::Up(..)
                 | ScreenInput::Key { .. } => {}
             }
