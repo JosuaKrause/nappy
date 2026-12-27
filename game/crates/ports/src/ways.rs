@@ -327,6 +327,10 @@ pub struct FakeWays {
     pub ends_at: Option<Vec2>,
     /// Where the next [`WayFinder::move_to`] ends, and no later one; for a step of which one move alone is refused.
     pub stops_once: std::cell::Cell<Option<Vec2>>,
+    /// Every way out asked for: from where, from her, how far off it was to end and the ground it was not to enter.
+    pub asked_out: std::cell::RefCell<Vec<(Vec2, Vec2, f64, CellRect)>>,
+    /// Where [`WayFinder::trim`] ends a route, wherever it would have; for ground that shuts partway along.
+    pub trims_to: Option<Vec2>,
 }
 
 impl Default for FakeWays {
@@ -340,6 +344,8 @@ impl Default for FakeWays {
             out: None,
             ends_at: None,
             stops_once: std::cell::Cell::new(None),
+            asked_out: std::cell::RefCell::default(),
+            trims_to: None,
         }
     }
 }
@@ -480,8 +486,9 @@ impl WayFinder for FakeWays {
         her: Vec2,
         beyond: f64,
         _mover: Mover,
-        _avoid: CellRect,
+        avoid: CellRect,
     ) -> Vec<Vec2> {
+        (self.asked_out.borrow_mut()).push((from, her, beyond, avoid));
         if let Some(out) = &self.out {
             return out.clone();
         }
@@ -492,6 +499,9 @@ impl WayFinder for FakeWays {
         vec![her + away * (beyond + 2.0 * self.tile)]
     }
     fn trim(&self, world: &dyn WorldMap, route: &[Vec2], mover: Mover) -> Vec<Vec2> {
+        if let (Some(end), Some(&first)) = (self.trims_to, route.first()) {
+            return vec![first, end];
+        }
         let mut kept: Vec<Vec2> = route.first().copied().into_iter().collect();
         for pair in route.windows(2) {
             let end = self.move_to(world, pair[0], pair[1], mover);

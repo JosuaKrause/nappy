@@ -18,7 +18,11 @@ const LEGS_IN_A_STEP: i32 = 2;
 
 #[derive(Default)]
 pub(super) struct Departure {
+    /// It has something to save.
     begun: bool,
+    /// It was told to go since it came into the world: a word to go that names no way is then the second of one
+    /// leaving, the way chosen for it. **Never saved**: one that comes back is told to go anew.
+    told_to_go: bool,
     /// Its time alone does not end it while she could be watching.
     must_clear_sight: bool,
     leaving_for: f64,
@@ -88,6 +92,7 @@ impl Departure {
         on: &mut GroundAndPlans<'_>,
     ) {
         self.begun = true;
+        self.told_to_go = true;
         self.leaving_for = 0.0;
         self.stood_for = 0.0;
         let has_a_route = core.row().moves() && core.walks().len() > 1;
@@ -321,7 +326,7 @@ impl Ability for Departure {
                 let names_no_way =
                     way.is_empty() && speed.is_none() && *keep_off == CellRect::default();
                 // Told so a second time it is given a way with no place in it: it plans one from where it stands.
-                if names_no_way && !self.begun {
+                if names_no_way && !self.told_to_go {
                     self.begin_to_go(core, her, on);
                 } else {
                     self.way_speed = speed.unwrap_or(0.0);

@@ -288,3 +288,65 @@ fn the_walked_dog_belongs_ahead_of_its_walker_whichever_way_he_goes() {
         );
     }
 }
+
+/// The words of the steps at a van over `seconds` of its own clock, asked every tenth, each with when it began.
+fn at_the_van(carried: &mut Carried, seen: &mut EventSeen, seconds: f64) -> Vec<(String, f64)> {
+    let mut steps = Vec::new();
+    let mut begun = 0;
+    let tenths = (seconds * 10.0) as i64;
+    for tenth in 0..tenths {
+        seen.clock = tenth as f64 * 0.1;
+        carried.go_on(seen, false);
+        let crew = carried.crew.as_ref().expect("somebody at a van");
+        if crew.begun() != begun {
+            begun = crew.begun();
+            steps.push((crew.step().to_owned(), seen.clock));
+        }
+    }
+    steps
+}
+
+fn words_at_the_van(id: &str, variant: u32) -> Vec<String> {
+    let (mut carried, mut seen) = (Carried::default(), seen(id));
+    seen.variant = variant;
+    let steps = at_the_van(&mut carried, &mut seen, 90.0);
+    steps.into_iter().map(|(word, _)| word).collect()
+}
+
+#[test]
+fn the_ice_cream_van_has_its_seller_and_a_repair_van_the_crew_of_the_vehicle_that_stands_there() {
+    let has = |words: &[String], word: &str| words.iter().any(|its| its == word);
+    let sells = words_at_the_van("ice_cream_van", 0);
+    assert!(has(&sells, "holds_out") && !has(&sells, "top") && !has(&sells, ""));
+    // The first of the repair vans is the sewer's: its man climbs out and is gone below.
+    let sewer = words_at_the_van("repair_van", 0);
+    assert!(has(&sewer, "top") && has(&sewer, ""), "{sewer:?}");
+    for (variant, name) in [(1, "repair_van_cable"), (2, "repair_van_power")] {
+        let round = rows::VehicleKit::of(name).expect("a kit").worker_round();
+        let words = words_at_the_van("repair_van", variant);
+        let its_own = |word: &String| round.iter().any(|beat| beat.step() == word);
+        assert!(!round.is_empty() && words.iter().all(its_own), "{words:?}");
+    }
+}
+
+#[test]
+fn each_van_is_at_its_own_moment_of_its_round_by_its_own_clock() {
+    let steps = |offset: f64| {
+        let (mut carried, mut seen) = (Carried::default(), seen("ice_cream_van"));
+        carried.idle_offset = offset;
+        at_the_van(&mut carried, &mut seen, 20.0)
+    };
+    assert_eq!(steps(0.2), steps(0.2));
+    assert_ne!(steps(0.2), steps(0.7));
+    // The age of the event is not the van's clock: a van that came back grown old stands where it was.
+    let (mut carried, mut seen) = (Carried::default(), seen("ice_cream_van"));
+    let begun = |carried: &Carried| carried.crew.as_ref().expect("a seller").begun();
+    for age in [500.0, 900.0] {
+        seen.age = age;
+        carried.go_on(&seen, false);
+        assert_eq!(begun(&carried), 1, "at {age}");
+    }
+    seen.clock = 30.0;
+    carried.go_on(&seen, false);
+    assert!(begun(&carried) > 1);
+}

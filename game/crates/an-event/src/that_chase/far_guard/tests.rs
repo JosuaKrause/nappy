@@ -206,12 +206,11 @@ fn he_follows_the_way_out_place_by_place_facing_along_it() {
     let mut street = Street::new();
     let mut guard = sent(&mut street);
     let post = guard.seen().expect("he walks").place;
-    assert_eq!(
-        led(&mut street, &mut guard, &BENT, 0.25).heading,
-        Vec2::LEFT
-    );
+    let off = led(&mut street, &mut guard, &BENT, 0.25);
+    // Left is the fifth way of eight and up the screen the seventh: he is drawn the way he has turned.
+    assert_eq!((off.heading, off.way), (Vec2::LEFT, 4));
     let on = led(&mut street, &mut guard, &BENT, 0.75);
-    assert_eq!(on.heading, Vec2::UP);
+    assert_eq!((on.heading, on.way), (Vec2::UP, 6));
     assert!(
         on.place.distance_to(post + Vec2::new(-60.0, -60.0)) < 3.0,
         "{:?}",

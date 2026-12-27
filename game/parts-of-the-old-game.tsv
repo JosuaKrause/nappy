@@ -455,7 +455,7 @@ NeighborStarts	resistance
 RaidVans	resistance
 ResistanceDirector	resistance
 ResistanceHappenings	resistance
-StationWay	resistance
+StationWay	facts
 AutoScreenshot	rigs
 BriefPresser	rigs
 BuildingWalker	rigs

@@ -52,11 +52,21 @@ pub(super) fn laid(look: &dyn Look<EventSeen>, seen: &EventSeen) -> Vec<(String,
 
 /// As [`laid`], at this share of the way from the step before to this one.
 fn laid_between(look: &dyn Look<EventSeen>, seen: &EventSeen, share: f64) -> Vec<(String, Drawn)> {
+    laid_in_light(look, seen, share, Color::WHITE)
+}
+
+/// The same under `light` in place of white.
+fn laid_in_light(
+    look: &dyn Look<EventSeen>,
+    seen: &EventSeen,
+    share: f64,
+    light: Color,
+) -> Vec<(String, Drawn)> {
     let pictures = Every::default();
     let mut list = DrawList::default();
     list.begin(PictureNow {
         view: Rect::new(-3000.0, -3000.0, 6000.0, 6000.0),
-        light: Color::WHITE,
+        light,
         ..PictureNow::default()
     });
     look.draw(seen, share, &pictures, &mut list);
@@ -669,6 +679,20 @@ fn a_barrier_lies_whole_across_the_screen_and_in_runs_down_it() {
             .filter(|(_, d)| d.layer == Layer::Shadows)
             .count();
         assert_eq!(shadows, 2);
+        // Each lies on the line through the body: what its kit calls its middle is on that line.
+        for (name, drawn) in &barrier {
+            let its = pieces(one.stance.as_ref().expect("a stance"))
+                .into_iter()
+                .map(|piece| rows::barrier_kit::piece(Force::Police, piece.piece, !runs))
+                .find(|its| its.picture() == *name)
+                .expect("a piece of the kit");
+            let middle = box_of(drawn).position + its.middle() - one.body_place;
+            if runs {
+                assert!(middle.x().abs() < 0.001, "{name}: {middle:?}");
+            } else {
+                assert!(middle.y().abs() < 0.001, "{name}: {middle:?}");
+            }
+        }
         if runs {
             // The short piece is one run and the long one three, each at its own foot, abutting and together whole.
             assert_eq!(barrier.len(), 4);
@@ -1771,5 +1795,253 @@ fn what_fills_a_sidewalk_stays_as_it_is_while_its_people_move() {
         one.clock = f64::from(tenth) * 0.31;
         let all = laid(&SidewalkFillingLook, &one);
         assert_eq!(lies(&all, &here.picture(), Layer::Entities), first);
+    }
+}
+
+/// The box round the points of the caret on the list: its arrowheads are the outlines among what stands.
+fn caret_box(all: &[(String, Drawn)]) -> Rect {
+    let mut points = Vec::new();
+    for (_, drawn) in all.iter().filter(|(_, d)| d.layer == Layer::Entities) {
+        if let Shape::Outline(its) = &drawn.what {
+            points.extend_from_slice(its);
+        }
+    }
+    let first = Rect::at(*points.first().expect("a caret"), Vec2::ZERO);
+    points.iter().fold(first, |all, &point| all.expand(point))
+}
+
+#[test]
+fn the_caret_of_a_crash_is_over_the_blue_car_and_on_nobody() {
+    use rows::car_crash;
+    // A thing that lies across the screen is on a street that runs up it.
+    for (axis, runs_up) in [(Vec2::RIGHT, true), (Vec2::DOWN, false)] {
+        let scene = car_crash::on(runs_up);
+        // At its smallest and lowest, and at its largest and highest.
+        for strength in [0.0, 1.0] {
+            let mut one = seen("car_accident");
+            (one.facing, one.axis) = (axis, axis);
+            one.caret = Some(Caret {
+                is_lethal: false,
+                is_hollow: false,
+                strength,
+            });
+            let mark = caret_box(&laid(&CrashLook, &one));
+            // The red car is the first of the two and the blue one the second.
+            let is_over = |car: usize| {
+                let its = &car_crash::cars()[car];
+                let from = mark.center().x() - one.body_place.x() - its.middle_on(runs_up).x();
+                from.abs() <= its.shape_on(runs_up).rect_half_extents().x()
+            };
+            assert!(is_over(1) && !is_over(0), "{axis:?}: {mark:?}");
+            for (who, &feet) in scene.people().iter().zip(scene.feet()) {
+                // The middle of the canvas's width lies at his feet, and the sides of it are empty.
+                let feet_on_it = who.middle() + feet;
+                let figure = Rect::new(
+                    one.body_place.x() - who.middle().x() + 8.0,
+                    one.body_place.y() - who.middle().y(),
+                    feet_on_it.x() * 2.0 - 16.0,
+                    feet_on_it.y(),
+                );
+                assert!(!figure.intersects(mark), "{axis:?}: {figure:?} {mark:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_steam_of_a_crash_rises_and_each_ones_shadow_moves_as_he_does() {
+    let mut one = seen("car_accident");
+    let named = |all: &[(String, Drawn)], part: &str, layer: Layer| {
+        let its = all
+            .iter()
+            .filter(|(name, d)| name.contains(part) && d.layer == layer);
+        let mut names: Vec<String> = its.map(|(name, _)| name.clone()).collect();
+        names.sort();
+        names
+    };
+    let still = laid(&CrashLook, &one);
+    for clock in [0.0, 0.5, 1.7, 3.3, 5.0, 8.0] {
+        one.clock = clock;
+        let all = laid(&CrashLook, &one);
+        let standing = named(&all, "people", Layer::Entities);
+        let cast: Vec<String> = standing.iter().map(|n| format!("{n}_shadow")).collect();
+        assert_eq!(named(&all, "people", Layer::Shadows), cast, "at {clock}");
+        assert_eq!(named(&all, "steam", Layer::Entities).len(), 1);
+        if clock == 0.5 {
+            let steam = |all: &[(String, Drawn)]| named(all, "steam", Layer::Entities);
+            assert_ne!(steam(&all), steam(&still));
+        }
+    }
+}
+
+#[test]
+fn a_lorry_backed_into_a_house_ends_at_the_wall_with_its_nose_at_the_curb() {
+    let mut one = seen("reversing_lorry");
+    // A tile of a sidewalk of a street that runs up the screen: the house is beside it and not above it.
+    let (place, stance) = (0..60)
+        .flat_map(|x| (0..60).map(move |y| Vec2::new(f64::from(x), f64::from(y))))
+        .map(|tile| tile * 32.0 + Vec2::new(16.0, 16.0))
+        .map(|at| (at, BodyStance::by_the_lattice(&one.row, at, one.facing)))
+        .find(|(_, stance)| stance.backs_in_over().has_area())
+        .expect("a sidewalk of a street running up");
+    let house = stance.backs_in_over();
+    (one.place, one.place_before, one.body_place) = (place, place, place);
+    one.stance = Some(Rc::new(stance));
+    let half = base::VehicleFootprint::of("backing_truck").half_length(false);
+    // The fourth way of eight faces west, so that the house is to the east of it, and the first faces east.
+    for (way, name) in [(4, "west"), (0, "east")] {
+        one.way = way;
+        let all = laid(&VehicleLook, &one);
+        let kit = rows::VehicleKit::of("backing_truck").expect("its kit");
+        let found = all
+            .iter()
+            .find(|(its, d)| *its == kit.body(name) && d.layer == Layer::Entities);
+        let Some((_, drawn)) = found else {
+            panic!("no body heading {name}: {all:?}");
+        };
+        let Shape::Part { part, on, .. } = drawn.what else {
+            panic!("the house has a part of it: {:?}", drawn.what);
+        };
+        assert_eq!(on.size, part.size);
+        assert_eq!(on.size.y(), SIZE.y());
+        // Where the left edge of the whole canvas would lie: what is shown is the same part of it.
+        let canvas = on.position.x() - part.position.x() - place.x();
+        let middle = canvas + SIZE.x() * 0.5;
+        let shown = (on.position.x() - place.x(), on.end().x() - place.x());
+        if name == "west" {
+            assert_eq!(part.position.x(), 0.0);
+            assert_eq!(shown.1, house.end().x(), "it ends at the wall");
+            assert_eq!(middle - half, house.position.x(), "its nose at the curb");
+        } else {
+            assert_eq!(shown.0, house.position.x(), "it ends at the wall");
+            assert_eq!(part.end().x(), SIZE.x());
+            assert_eq!(middle + half, house.end().x(), "its nose at the curb");
+        }
+    }
+}
+
+#[test]
+fn the_windows_of_a_front_do_not_flicker_as_one() {
+    let all = flames(&burning(front()));
+    // A picture's name ends in which of its loop it is. The hole comes first, then three floors of five.
+    let shown: Vec<&str> = all[1..]
+        .iter()
+        .map(|(name, _)| name.rsplit('_').next().expect("a number"))
+        .collect();
+    for floor in shown.chunks(5) {
+        assert!(floor.windows(2).all(|two| two[0] != two[1]), "{shown:?}");
+    }
+    // Nor do two that lie one over the other.
+    for at in 0..10 {
+        assert_ne!(shown[at], shown[at + 5], "{shown:?}");
+    }
+}
+
+#[test]
+fn the_fire_on_the_stairs_keeps_its_color_in_a_dim_hall() {
+    let lattice = Rc::new(base::StreetLattice::new(
+        &base::CitySizes::of_the_game(),
+        None,
+    ));
+    let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &lattice);
+    let one = EventSeen::of(&EventNow::standing(rows.building_fire(), Vec2::ZERO));
+    let light = Color::new(0.4, 0.5, 0.8);
+    let all = laid_in_light(&FireLook, &one, 1.0, light);
+    let tint = all[0].1.tint;
+    for (is, under) in [(tint.r, light.r), (tint.g, light.g), (tint.b, light.b)] {
+        assert!((is * under - 1.0).abs() < 1e-5, "{tint:?}");
+    }
+}
+
+#[test]
+fn the_guard_on_his_way_off_strides_by_the_ground_he_has_walked() {
+    let man = ModelledFigure::Guard;
+    let look = RoadblockLook::new(Force::Army, man, pieces, |_, _| FigurePose::Jogging);
+    let jogs = |ground: f64| man.picture(FigurePose::Jogging, 5, ground, None);
+    // His partner stands still, and he is where his legs show another picture than standing ground does.
+    let walked = (1..40)
+        .map(|k| f64::from(k) * 4.0)
+        .find(|&ground| jogs(ground) != jogs(0.0))
+        .expect("a stride");
+    let mut one = standing("roadblock");
+    one.travelled = 0.0;
+    one.posts = Some(PostsSeen {
+        chaser_side: 0,
+        posted: Vec::new(),
+        far_guard: Some(FarGuardSeen {
+            place: Vec2::new(300.0, 300.0),
+            place_before: Vec2::new(300.0, 300.0),
+            heading: Vec2::LEFT,
+            travelled: walked,
+            way: 5,
+        }),
+    });
+    let all = laid(&look, &one);
+    assert!(!with(&all, &jogs(walked)).is_empty(), "{all:?}");
+    let (shadow, _) = man.shadow(FigurePose::Jogging, 5, walked);
+    assert!(with(&all, &shadow).len() == 1, "{all:?}");
+}
+
+/// The canvases of the views end at different heights under the wheels: one whose canvas goes on under them is stood that
+/// much lower, so that the wheels stay on their shadow.
+#[test]
+fn a_parked_one_stands_its_canvas_as_far_under_its_shadows_ground_as_the_view_is_empty() {
+    let mut empty_below = 0;
+    for id in ["delivery_van", "ice_cream_van", "repair_van", "moving_van"] {
+        let mut one = standing(id);
+        for (way, view) in [(0, "side"), (2, "front"), (6, "back")] {
+            one.way = way;
+            let all = laid(&VehicleLook, &one);
+            let kit = rows::VehicleKit::of(one.row.body().vehicles()[0]).expect("a kit");
+            let heading = kit.standing_way(one.row.body(), way.into());
+            let body = lies(&all, &kit.body(heading), Layer::Entities);
+            let shadow = lies(&all, &kit.shadow(heading), Layer::Shadows);
+            let ground = shadow.position.y() + kit.ground_point_on_the_shadow().y();
+            let margin = kit.canvas_margins().get(&view).copied().unwrap_or(0.0);
+            assert!(
+                (body.end().y() - ground - margin).abs() < 0.001,
+                "{id} {heading}"
+            );
+            empty_below += usize::from(margin > 0.0);
+        }
+    }
+    assert!(empty_below > 0);
+    // A wreck lies across its street and has one of its two ends, so its front's margin and its back's are its own.
+    for variant in 0..4 {
+        let mut one = standing("burnt_out_car");
+        one.variant = variant;
+        let all = laid(&VehicleLook, &one);
+        let vehicles = one.row.body().vehicles();
+        let kit = rows::VehicleKit::of(vehicles[variant as usize % vehicles.len()]).expect("a kit");
+        let heading = kit.standing_way(one.row.body(), one.way.into());
+        let view = if heading == "north" { "back" } else { "front" };
+        let margin = kit.canvas_margins().get(&view).copied().expect("an end");
+        let body = lies(&all, &kit.body(heading), Layer::Entities);
+        let shadow = lies(&all, &kit.shadow(heading), Layer::Shadows);
+        let ground = shadow.position.y() + kit.ground_point_on_the_shadow().y();
+        assert!(
+            (body.end().y() - ground - margin).abs() < 0.001,
+            "{heading}"
+        );
+    }
+}
+
+#[test]
+fn the_cars_of_a_crash_sort_below_the_middle_of_the_road() {
+    for axis in [Vec2::RIGHT, Vec2::DOWN] {
+        let mut one = seen("car_accident");
+        (one.facing, one.axis) = (axis, axis);
+        let all = laid(&CrashLook, &one);
+        let cars = all.iter().find(|(name, d)| {
+            let is_them = ["car-crash/across", "car-crash/up"]
+                .iter()
+                .any(|way| name.ends_with(way));
+            is_them && d.layer == Layer::Entities
+        });
+        // Whoever walks just behind the middle is under them.
+        assert!(
+            cars.expect("the cars").1.feet > one.body_place.y(),
+            "{axis:?}"
+        );
     }
 }

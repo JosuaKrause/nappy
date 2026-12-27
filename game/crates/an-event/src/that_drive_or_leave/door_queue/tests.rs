@@ -118,3 +118,52 @@ fn of_two_huts_ahead_he_waits_at_the_nearer() {
     town.steps(&mut event, 2);
     assert_eq!(leaves(&mut town, &mut event), Some(near));
 }
+
+#[test]
+fn a_corner_that_takes_him_past_a_hut_gives_back_his_place_in_its_line() {
+    let mut town = Town::new();
+    let from = town.past(1, 0.0);
+    town.put_her(from + Vec2::new(0.0, 60.0));
+    let hut = GateId(3);
+    (town.street.huts).open_for_the_day(&[(hut, from + Vec2::new(200.0, 0.0))]);
+    town.street.huts.huts_seen_from = 150.0;
+    town.street.huts.huts_within = Some(20.0);
+    let corner = from + Vec2::new(90.0, 0.0);
+    let route = [from, corner, corner + Vec2::new(0.0, 300.0)];
+    let mut event = town.event(&walker(|_| {}), &route);
+    let door = DoorIn {
+        door: corner,
+        inward: Vec2::UP,
+        through: None,
+    };
+    town.street.tell(&mut event, &EventWord::GoInAt(door));
+    town.steps(&mut event, 70);
+    assert_eq!(town.street.huts.lines.len(), 1, "he joins as he sees it");
+    town.steps(&mut event, 60);
+    assert!(event.now().place.y() > from.y());
+    assert!(town.street.huts.lines.is_empty());
+    assert_eq!(leaves(&mut town, &mut event), None);
+}
+
+#[test]
+fn out_of_the_hut_he_is_drawn_again_on_its_far_side() {
+    let mut town = Town::new();
+    let hut = GateId(3);
+    let from = town.past(1, 0.0);
+    (town.street.huts).open_for_the_day(&[(hut, from + Vec2::new(10.0, 0.0))]);
+    town.street.huts.huts_seen_from = 150.0;
+    let row = walker(|_| {});
+    let mut core = ports::FakeCore::of(&row, from);
+    core.heading = Vec2::RIGHT;
+    let mut queue = DoorQueue::default();
+    town.street.around(|around| {
+        // He joins and is at the door at once, goes in, and waits inside.
+        queue.holds_still(&mut core, around, STEP);
+        queue.holds_still(&mut core, around, STEP);
+        assert!(core.is_inside);
+        queue.holds_still(&mut core, around, WALKER_DOOR_HOLD_SECONDS);
+    });
+    assert!(!core.is_inside);
+    let out = from + Vec2::new(10.0 + WALKER_DOOR_STOP_DISTANCE, 0.0);
+    assert_eq!(core.place, out);
+}

@@ -27,9 +27,9 @@ impl Look<EventSeen> for CrashLook {
             .first()
             .map_or(0.0, |one| one.round_seconds());
         let now = seen.clock + seen.carried.idle_offset * round;
-        shadows(stage, &scene, now);
-        road(stage, &scene);
-        slices(stage, &scene, now);
+        shadows(stage, scene, now);
+        road(stage, scene);
+        slices(stage, scene, now);
     }
 }
 

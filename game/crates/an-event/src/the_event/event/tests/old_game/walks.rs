@@ -1,14 +1,15 @@
 //! Held to how the old game's morning neighbor walked to the power station's door on drawn streets, as
 //! `game/recordings/an-event/ask.sh walks` wrote it down.
 //!
-//! The walk, the way he is given again, the hut's line he stands in and the departure are the crate's own. Given from the
-//! recording: the first way, where a step was stopped, the ways out, and what the hut sees from how far.
+//! The walk, the hut's line he stands in and the departure are the crate's own, and the way he is given again is
+//! `facts::StationWay`'s, as is the first way, which is compared too. Given from the recording: where a step was stopped,
+//! the ways out, and what the hut sees from how far. A walk begins with the recorded first way.
 
 use super::*;
 use base::CellRect;
 use base::hash::hash_text;
-use facts::{BodyOwner, GateId};
-use ports::{DoorIn, HutLines, InLine};
+use facts::{BodyOwner, GateId, StationWay};
+use ports::{DoorIn, HoldsGround, HutLines, InLine};
 
 /// One of those that drive or leave, or an ability that does nothing.
 struct Walks;
@@ -108,6 +109,14 @@ fn differs(
         }
     }
     let row = street.row(|row| row.id() == "neighbor");
+    let city = street.ground.city().expect("streets");
+    let laid = StationWay::lay(city, ports::mover_for(&row)).first_way(city, walk.first[0]);
+    if laid.places != walk.first || !laid.reaches_the_door {
+        return Some(format!(
+            "the first way is {:?}, was {:?}",
+            laid.places, walk.first
+        ));
+    }
     let mut asked = asked(&row);
     asked.at = walk.first[0];
     asked.facing = Vec2::RIGHT;

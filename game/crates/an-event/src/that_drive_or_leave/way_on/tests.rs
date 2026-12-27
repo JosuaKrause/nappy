@@ -572,3 +572,204 @@ fn it_drives_over_no_park_no_building_and_nothing_off_the_map() {
     }));
     assert!(driven(&park, &[at, end]).is_empty());
 }
+
+#[test]
+fn a_body_in_the_corner_of_a_turn_keeps_it_from_turning() {
+    let lays = Lays::in_a(Town::new());
+    let at = lays.town.past(1, 60.0);
+    let row = of_the_road();
+    let ask = lays.ask(&row, at, Vec2::RIGHT, nowhere());
+    let turn = lays
+        .legs()
+        .leg_out_by(lays.stands(), &lays.may, &ask, Vec2::DOWN);
+    assert!(turn.len() > 4);
+    // A body that shuts the way over a place of the arc, and no lane.
+    let mut ways = FakeWays::default();
+    let tile = turn[3] / ways.tile;
+    ways.shut = vec![Cell::new(tile.x() as i32, tile.y() as i32)];
+    let now = facts::CityNow {
+        map: &lays.town.street.ground.map,
+        today: &lays.town.street.ground.today,
+    };
+    let roads = ThroughRoads::over(now, Mover::vehicle(0.0));
+    let turns = Rc::new(Corners(Rc::clone(&lays.town.lattice), Default::default()));
+    let legs = WayOn::new(roads, Rc::new(ways), turns);
+    assert!(
+        legs.leg_out_by(lays.stands(), &lays.may, &ask, Vec2::DOWN)
+            .is_empty()
+    );
+}
+
+/// The turns of [`Corners`], a long one's places ending so far past where it leaves them.
+struct Wide(Corners, f64);
+
+impl Turns for Wide {
+    fn turn_into_an_arm(&self, asked: &TurnAsk) -> Option<TurnNow> {
+        self.0.turn_into_an_arm(asked)
+    }
+    fn along(&self, turn: &TurnNow, covered: f64) -> (Vec2, Vec2) {
+        self.0.along(turn, covered)
+    }
+    fn places_of_a_long_turn(&self, turn: &TurnNow) -> Vec<Vec2> {
+        vec![turn.entry, turn.exit + turn.exit_heading * self.1]
+    }
+}
+
+#[test]
+fn a_long_turn_leads_on_to_the_edge_of_its_box_and_never_back_to_it() {
+    let lays = Lays::in_a(Town::new());
+    let at = lays.town.past(1, 60.0);
+    let (way, junction, out) = (Cell::new(1, 0), Cell::new(2, 1), Cell::new(0, 1));
+    let edge = lays.town.lattice.streets(false).end_px(1);
+    let middle = lays.town.lattice.streets(false).middle_px(1);
+    let ground = VehicleFootprint::of("fire_truck");
+    for past in [0.0, 100.0] {
+        let now = facts::CityNow {
+            map: &lays.town.street.ground.map,
+            today: &lays.town.street.ground.today,
+        };
+        let roads = ThroughRoads::over(now, Mover::vehicle(0.0));
+        let corners = Corners(Rc::clone(&lays.town.lattice), Default::default());
+        let legs = WayOn::new(
+            roads,
+            Rc::new(FakeWays::default()),
+            Rc::new(Wide(corners, past)),
+        );
+        let turned = legs.through(&lays.town.street.ground, at, way, junction, out, ground);
+        let last = turned.last().expect("a way through").y();
+        // The turn ends 60 px past the middle, short of the edge, or past it by the rest.
+        assert_eq!(last, edge.max(middle + 60.0 + past), "{past}");
+        assert!(turned.windows(2).all(|two| two[1].y() >= two[0].y()));
+    }
+}
+
+/// The day lets a leg be taken that begins at this place, and no other.
+struct FromHere(Vec2);
+
+impl MayGoOn for FromHere {
+    fn may_take(&self, _: WhatStands<'_>, _: GoesOnBy, _: &Rc<EventDef>, leg: &[Vec2]) -> bool {
+        leg.first() == Some(&self.0)
+    }
+}
+
+#[test]
+fn where_no_leg_after_it_may_be_taken_it_still_takes_the_first_that_drives_clear() {
+    let lays = Lays::in_a(Town::new());
+    let at = lays.town.past(1, 60.0);
+    let row = of_the_road();
+    let ask = lays.ask(&row, at, Vec2::RIGHT, nowhere());
+    let leg = lays.legs().next_leg(lays.stands(), &FromHere(at), &ask);
+    assert_eq!(leg, lays.leg(&row, at, Vec2::RIGHT, nowhere()));
+}
+
+#[test]
+fn a_leg_out_by_an_arm_the_day_forbids_is_none() {
+    let mut lays = Lays::in_a(Town::new());
+    let at = lays.town.past(1, 60.0);
+    let row = of_the_road();
+    lays.may.0.otherwise(false);
+    let ask = LegAsk {
+        rule: GoesOnBy::TheDaysRule,
+        ..lays.ask(&row, at, Vec2::RIGHT, nowhere())
+    };
+    let leg = lays
+        .legs()
+        .leg_out_by(lays.stands(), &lays.may, &ask, Vec2::DOWN);
+    assert!(leg.is_empty());
+}
+
+#[test]
+fn a_piece_that_runs_along_neither_axis_is_taken_round_nothing() {
+    let lays = Lays::in_a(Town::new());
+    let at = lays.town.past(1, 60.0);
+    // A body in the lane under its middle that names that lane alone.
+    let mut today = Lays::in_a(Town::new());
+    let tile = today
+        .town
+        .street
+        .ground
+        .world_to_tile(at + Vec2::new(150.0, 0.0));
+    let lanes = base::ShutLanes::under(&today.town.lattice, &[tile]);
+    (today.town.street.ground.today).obstruct_body(
+        facts::BodyOwner::Garbage(1),
+        &[base::Cell::new(0, 0)],
+        &lanes,
+    );
+    let slant = [at, at + Vec2::new(300.0, 4.0)];
+    let row = of_the_road();
+    assert_eq!(today.legs().driven(today.stands(), &row, &slant), slant);
+}
+
+#[test]
+fn the_places_of_a_way_round_a_hole_come_in_their_order_and_none_of_its_own_within_it() {
+    let hole = Town::new().past(1, 170.0);
+    let lays = Lays::in_a(Town::with(|draft| shut(draft, hole)));
+    let at = lays.town.past(1, 60.0);
+    let end = Vec2::new(hole.x() + 200.0, at.y());
+    let row = of_the_road();
+    let within = Vec2::new(hole.x() - 10.0, at.y());
+    let past = Vec2::new(hole.x() + 120.0, at.y());
+    let driven = lays
+        .legs()
+        .driven(lays.stands(), &row, &[at, within, past, end]);
+    assert_eq!(driven.len(), 7, "{driven:?}");
+    assert!(driven.windows(2).all(|two| two[1].x() >= two[0].x()));
+    assert!(!driven.contains(&within) && driven.contains(&past));
+}
+
+#[test]
+fn somebody_on_foot_stops_short_of_a_body_and_of_ground_the_way_finder_shuts() {
+    let row = walker(|_| {});
+    let at = Town::new().past(1, 60.0);
+    let ahead = at + Vec2::new(6.0 * 32.0, 0.0);
+    let mut lays = Lays::in_a(Town::new());
+    let tile = lays.town.street.ground.world_to_tile(ahead);
+    (lays.town.street.ground.today).obstruct_tiles(facts::BodyOwner::Garbage(1), &[tile], false);
+    let leg = lays.leg(&row, at, Vec2::RIGHT, nowhere());
+    assert!(leg[1].x() < ahead.x(), "{leg:?}");
+    // And what the way-finder alone stops at leaves no leg where it cuts the whole of it.
+    let lays = Lays::in_a(Town::new());
+    let mut ways = FakeWays::default();
+    ways.shut = vec![Cell::new(
+        (ahead.x() / ways.tile) as i32,
+        (ahead.y() / ways.tile) as i32,
+    )];
+    let now = facts::CityNow {
+        map: &lays.town.street.ground.map,
+        today: &lays.town.street.ground.today,
+    };
+    let roads = ThroughRoads::over(now, Mover::vehicle(0.0));
+    let turns = Rc::new(Corners(Rc::clone(&lays.town.lattice), Default::default()));
+    let ask = lays.ask(&row, at, Vec2::RIGHT, nowhere());
+    let cut = WayOn::new(roads.clone(), Rc::new(ways), turns.clone());
+    assert!(cut.next_leg(lays.stands(), &lays.may, &ask).is_empty());
+    // Cut to under two tiles it is none either.
+    let ways = FakeWays {
+        trims_to: Some(at + Vec2::new(40.0, 0.0)),
+        ..FakeWays::default()
+    };
+    let cut = WayOn::new(roads, Rc::new(ways), turns);
+    assert!(cut.next_leg(lays.stands(), &lays.may, &ask).is_empty());
+}
+
+#[test]
+fn a_slanted_piece_of_a_turn_is_not_taken_by_the_other_lane() {
+    let start = Town::new();
+    let up = start.lattice.streets(true);
+    // It begins in a lane up the map, inside the box, with a body under the slant.
+    let from = Vec2::new(
+        CrowdLanes::lane_center(up, 2, CrowdLanes::road_lane(up, 1.0)),
+        start.lane(),
+    );
+    let slant = [from, from + Vec2::new(4.0, 150.0)];
+    let mut lays = Lays::in_a(Town::new());
+    let tile = lays
+        .town
+        .street
+        .ground
+        .world_to_tile(from + Vec2::new(2.0, 75.0));
+    let none = base::ShutLanes::new(&lays.town.lattice);
+    (lays.town.street.ground.today).obstruct_body(facts::BodyOwner::Garbage(1), &[tile], &none);
+    let row = of_the_road();
+    assert_eq!(lays.legs().driven(lays.stands(), &row, &slant), slant);
+}
