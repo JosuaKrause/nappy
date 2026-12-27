@@ -48,7 +48,7 @@ impl Play {
             self.day.flow.fade_from_the_title();
             return true;
         }
-        self.begin_the_morning();
+        self.begin_the_morning(false);
         false
     }
 
@@ -56,7 +56,7 @@ impl Play {
     pub fn advance_the_fade(&mut self, delta: f64) -> bool {
         let is_black = self.day.flow.advance_the_fade(delta);
         if is_black {
-            self.begin_the_morning();
+            self.begin_the_morning(true);
         }
         is_black
     }
@@ -73,9 +73,10 @@ impl Play {
             && self.day.streets.tutorial().is_some()
     }
 
-    /// She waits inside and comes out as the door opens, on day 1 once the view has come back from the park; where she
-    /// begins elsewhere she is the player's at once.
-    fn begin_the_morning(&mut self) {
+    /// She waits inside and comes out as the door opens, where `shows_the_way` once the view has come back from the park;
+    /// where she begins elsewhere she is the player's at once. **The park is shown behind the title alone**: whoever lost
+    /// the first day and begins it again has seen it.
+    fn begin_the_morning(&mut self, shows_the_way: bool) {
         self.is_at_the_title = false;
         let mut news = Vec::new();
         if !self.stands_at_her_door() {
@@ -83,7 +84,6 @@ impl Play {
             self.hear_the_scenes(news);
             return;
         }
-        let shows_the_way = self.opens_on_a_shot();
         self.day.step_out = None;
         self.stands_aside = true;
         let map = &self.city.map;
@@ -507,7 +507,7 @@ impl Play {
         self.lands = None;
         self.orders.clear();
         self.begin_to_think();
-        self.begin_the_morning();
+        self.begin_the_morning(false);
     }
 }
 

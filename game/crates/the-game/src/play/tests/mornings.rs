@@ -33,3 +33,26 @@ fn her_street_door_shuts_behind_her() {
         play.go_on_from(play.flow().mode().number());
     }
 }
+
+/// Behind the title the first day opens on the way from the park to her door. Lost and begun again it opens at her door.
+#[test]
+fn the_way_to_the_park_is_shown_behind_the_title_alone() {
+    let mut play = play("daylight=0.002");
+    play.wait_behind_the_title();
+    assert!(play.leave_the_title());
+    while !play.advance_the_fade(STEP) {}
+    let mut shown_for = 0;
+    while !play.is_the_evening_due() {
+        shown_for += u32::from(play.day().flow().shot().is_some());
+        play.step(STEP, HerKeys::default());
+    }
+    assert!(shown_for > 60, "{shown_for} steps");
+    let step = play.go_on_from(play.flow().mode().number());
+    assert_eq!((step, play.run().day()), (day_flow::Step::NextDay, 1));
+    let door = play.city().map.stepping_out_position();
+    while !play.is_she_walked() {
+        assert!(play.day().flow().shot().is_none());
+        assert!(play.looks_at().distance_to(door) < 100.0);
+        play.step(STEP, HerKeys::default());
+    }
+}
