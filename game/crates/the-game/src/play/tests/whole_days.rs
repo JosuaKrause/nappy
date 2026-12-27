@@ -304,3 +304,114 @@ fn whoever_is_shown_alone_at_the_end_stands_below_the_words() {
     let off = place(&play) - play.view(1.0).center;
     assert!(off.y() > 20.0 && off.x().abs() < 1.0, "{off:?}");
 }
+
+/// Someone after her at the day's end is no pursuit she got away from.
+#[test]
+fn a_charge_that_runs_at_the_days_end_is_cut_short() {
+    let mut play = play("day=6&daylight=0.01");
+    let at = place(&play) + Vec2::new(120.0, 0.0);
+    comes(&mut play, "charging_dog", at);
+    let mut last = Vec::new();
+    while play.end().is_none() {
+        walk(&mut play, Vec2::ZERO, 1);
+        last = play.told().to_vec();
+    }
+    let is_cut = |told: &Told| matches!(told, Told::PursuitCutShort(_));
+    assert!(last.iter().any(is_cut), "{last:?} {:?}", play.end());
+}
+
+/// The parts that only carry out what was said before it still run in the step the day ends in: an order to her is one.
+#[test]
+fn what_was_ordered_is_carried_out_in_the_step_that_ends_the_day() {
+    let mut play = play("day=6&daylight=0.00001");
+    let shove = ports::HerOrder::Shove(Vec2::RIGHT);
+    play.orders.push(shove.clone());
+    walk(&mut play, Vec2::ZERO, 1);
+    assert!(play.end().is_some());
+    assert!(play.carried_out().contains(&shove));
+}
+
+/// As above, asked where the baby falls asleep: in the middle of a step.
+#[test]
+fn the_step_in_which_the_baby_falls_asleep_owes_the_way_home() {
+    let mut play = play("day=8");
+    // On the sidewalk before her door, where no car comes.
+    let sidewalk = play.city().map.doorstep_world_position();
+    play.put_her(sidewalk);
+    play.day.baby.set_meters(tuning::METER_MAX - 0.001, 0.0);
+    let owed = |play: &Play| play.events().owed();
+    for _ in 0..90 {
+        let before = owed(&play);
+        walk(&mut play, Vec2::RIGHT, 1);
+        if play.told().contains(&Told::ReturnBegan) {
+            assert_eq!(play.day().phase(), base::DayPhase::Returning);
+            assert_eq!(owed(&play), before + 2);
+            return;
+        }
+    }
+    panic!("the baby is still awake");
+}
+
+/// She tears a sheet down by pushing against its wall, and one tear of a few brings somebody after her in the same step.
+#[test]
+fn a_sheet_she_tears_brings_somebody_after_her() {
+    let mut play = play("day=6");
+    let (mut tears, mut sent) = (0, 0);
+    for tile in play.city().papered.tiles() {
+        if play.run().posters().sheet_at(tile).is_none() {
+            continue;
+        }
+        let before_it = play.city().map.grid().middle_of(tile);
+        play.put_her(before_it);
+        for _ in 0..90 {
+            walk(&mut play, Vec2::UP, 1);
+            let told = |what: &Told| play.told().contains(what);
+            sent += usize::from(told(&Told::PosterPursuitSent));
+            if told(&Told::PosterTorn) {
+                tears += 1;
+                break;
+            }
+        }
+        if sent > 0 {
+            break;
+        }
+    }
+    assert!((1..12).contains(&tears), "{tears} sheets torn");
+    assert_eq!(play.run().posters().tears_made(), tears);
+    assert_eq!(sent, 1);
+}
+
+/// She slept in a park in the third act, so the next day shuts and fences it. That is written on the run, or a later dawn
+/// of the act fences another.
+#[test]
+fn the_fence_of_an_act_stays_where_it_was_put() {
+    let mut play = play("day=8");
+    let park = play.city().today.calm_blocks_now()[0];
+    dawns_again(&mut play, |run| {
+        run.settled_mut().remember(8, park);
+        run.header_mut().set_day(9);
+    });
+    assert_eq!(play.city().today.fenced_park_block(), Some(park));
+    assert_eq!(play.run().facts().fenced_park(), park);
+    dawns_again(&mut play, |run| run.header_mut().set_day(10));
+    assert_eq!(play.city().today.fenced_park_block(), Some(park));
+}
+
+/// The words of the address that change the run and not the city.
+#[test]
+fn a_run_is_as_far_as_the_address_says() {
+    let run = |query| run_of(4242, &words::run_config(query));
+    let said = |run: &RunState| {
+        let header = run.header();
+        (
+            run.resistance().progress(),
+            header.nerves(),
+            run.in_hard_mode(),
+        )
+    };
+    let fresh = said(&run(""));
+    assert!(fresh.0 == 0 && fresh.1 > 2 && !fresh.2, "{fresh:?}");
+    let asked = said(&run("day=9&tasks=4&nerves=2"));
+    assert_eq!(asked, (4, 2, false));
+    assert!(said(&run("hard")).2);
+}

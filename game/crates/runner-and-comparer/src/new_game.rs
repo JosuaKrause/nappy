@@ -74,6 +74,8 @@ pub struct NewGame {
     /// The meters and the button over it.
     shown: Option<Shown>,
     delta: f64,
+    /// Whether the key to run is held in this step.
+    runs: bool,
     /// What the resistance sent, its tasks and the rest.
     sent: Vec<(u32, Sent)>,
 }
@@ -237,6 +239,7 @@ impl Game for NewGame {
             camera: her.camera,
             camera_margin: her.camera_margin,
         });
+        self.runs = given.keys.runs;
         let play = self.play.as_mut().expect("a day is begun before its steps");
         play.step_to(self.delta, given.keys, at.as_ref());
         // The old game looks once a picture, and a recorded walk has a picture for each step.
@@ -362,7 +365,7 @@ impl NewGame {
         book.thing(&[
             F32(now.keys.x),
             F32(now.keys.y),
-            U8(0),
+            U8(u8::from(self.runs)),
             place[0],
             place[1],
             facing[0],
