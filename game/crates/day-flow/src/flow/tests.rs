@@ -107,3 +107,31 @@ fn only_a_sections_brief_and_the_epilogue_hold_escape_back() {
     flow.show_ending();
     assert_eq!(flow.continued(Mode::Ending.number()), Step::RestartRun);
 }
+
+#[test]
+fn every_mode_has_a_number_of_its_own_and_a_scenes_ending_plays_it_again() {
+    let modes = [
+        Mode::Booting,
+        Mode::Title,
+        Mode::Brief,
+        Mode::Walking,
+        Mode::DayOver,
+        Mode::BackToCheckpoint,
+        Mode::IntoEscape,
+        Mode::SectionLost,
+        Mode::RunOver,
+        Mode::Ending,
+        Mode::Epilogue,
+        Mode::Reloading,
+    ];
+    for (i, mode) in modes.iter().enumerate() {
+        assert!(
+            modes[..i]
+                .iter()
+                .all(|other| other.number() != mode.number())
+        );
+    }
+    let mut flow = RunFlow::new(true);
+    flow.show_ending();
+    assert_eq!(flow.continued(Mode::Ending.number()), Step::ReloadScene);
+}

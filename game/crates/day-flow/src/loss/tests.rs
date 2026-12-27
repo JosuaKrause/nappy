@@ -131,3 +131,23 @@ fn the_corners_darken_with_the_ease_and_not_before() {
     hold.step(0.4, &mut Vec::new());
     assert_eq!(hold.vignette(), 0.85);
 }
+
+#[test]
+fn a_turned_screen_is_framed_by_its_new_size_and_angle() {
+    let mut told = framing(Some(Vec2::new(0.0, 225.0)));
+    let straight = aim(&told);
+    told.turned = std::f64::consts::FRAC_PI_2;
+    let turned = aim(&told);
+    assert!(
+        straight.zoom < 1.2 && turned.zoom == 1.25,
+        "{straight:?} {turned:?}"
+    );
+    let mut hold = LossHold::begin(framing(Some(Vec2::new(0.0, 225.0))), &mut Vec::new());
+    hold.turn(told.turned, SCREEN);
+    hold.step(2.0, &mut Vec::new());
+    assert_eq!(hold.view().zoom, 1.25);
+    let mut hold = LossHold::begin(framing(Some(Vec2::new(0.0, 225.0))), &mut Vec::new());
+    hold.turn(0.0, Vec2::new(720.0, 1280.0));
+    hold.step(2.0, &mut Vec::new());
+    assert_eq!(hold.view().zoom, 1.25, "the long side has the room");
+}

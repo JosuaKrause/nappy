@@ -124,3 +124,14 @@ fn the_way_turns_once_to_her_door_and_not_at_all_where_it_is_level_with_it() {
     let last = &aside.path.line[aside.path.line.len() - 3..];
     assert_eq!(last[1..], [at(50.0, 300.0), at(50.0, 600.0)]);
 }
+
+#[test]
+fn the_door_the_shot_waits_for_holds_a_still_car_off_longer() {
+    let line = [at(0.0, 0.0), at(6000.0, 0.0)];
+    let picture = Rect::new(6000.0, 0.0, 10.0, 10.0);
+    let shot = OpeningShot::begin(&line, at(6000.0, 0.0), 0.0, picture);
+    // 2 s of rest and 20 of way: the patch reaches 185 px a second of what is left and 64 more.
+    let still = at(6010.0 + 4300.0, 0.0);
+    assert!(shot.way(0.0).lets_a_car_drive(still, Vec2::ZERO, 0.0, 0.0));
+    assert!(!shot.way(2.0).lets_a_car_drive(still, Vec2::ZERO, 0.0, 0.0));
+}

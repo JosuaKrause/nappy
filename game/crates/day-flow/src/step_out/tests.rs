@@ -80,8 +80,12 @@ fn cut_short_she_stands_at_the_end_and_is_given_back() {
     let out = walk.arrive_now(&her(-32.0, Vec2::DOWN), &mut orders);
     assert!(out.came_through && out.walked_out);
     assert_eq!(
-        orders[0],
-        HerOrder::ResetAt(Vec2::new(0.0, 100.0), Vec2::LEFT)
+        orders,
+        [
+            HerOrder::ResetAt(Vec2::new(0.0, 100.0), Vec2::LEFT),
+            HerOrder::Release,
+            HerOrder::ReleaseCameraFocus,
+        ]
     );
     assert_eq!(
         walk.arrive_now(&her(100.0, Vec2::LEFT), &mut orders),

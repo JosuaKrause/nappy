@@ -238,10 +238,14 @@ fn day_over(number: i64, lost: bool) -> Day {
 }
 
 fn settle(day: &Day, run: &mut RunState) -> Settled {
+    settle_behind(day, None, run)
+}
+
+fn settle_behind(day: &Day, behind: Option<Behind>, run: &mut RunState) -> Settled {
     let (mut events, mut news, mut told) = (FakeEventsDay::default(), Vec::new(), Vec::new());
     let end = finish_day(
         day,
-        ("crowd", None),
+        ("crowd", behind),
         Vec2::new(3.0, 4.0),
         true,
         run,
@@ -525,4 +529,47 @@ fn what_is_shown_behind_each_cause_of_loss() {
     assert_eq!(what_ended_the_day(&car, &nothing), ("car".into(), None));
     let lost = over(DayResult::LostHardFail, "a_dog");
     assert_eq!(what_ended_the_day(&lost, &nothing), ("a-dog".into(), None));
+}
+
+#[test]
+fn what_is_behind_a_loss_stands_on_its_end_and_a_car_is_named() {
+    let at = Vec2::new(40.0, 50.0);
+    let car = ports::CarId(2);
+    for (source, body) in [
+        (
+            SourceId::Crowd(CrowdId::Car(car)),
+            Some(CauseBody::Car(car.0)),
+        ),
+        (SourceId::Crowd(CrowdId::Walker(ports::WalkerId(1))), None),
+    ] {
+        let behind = Some(Behind { source, at });
+        let end = settle_behind(&day_over(1, true), behind, &mut RunState::new()).end;
+        assert!(end.has_a_cause_in_view());
+        assert_eq!((end.cause_stands_at(), end.cause_body()), (at, body));
+    }
+}
+
+#[test]
+fn the_won_last_night_gives_a_nerve_back() {
+    let mut run = RunState::new();
+    settle(&day_over(1, true), &mut run);
+    let after_a_loss = run.header().nerves();
+    run.header_mut().set_day(base::tuning::RUN_LENGTH_DAYS);
+    run.resistance_mut()
+        .set_progress(base::tuning::RESISTANCE_GOAL);
+    run.resistance_mut().record_the_sabotage();
+    let settled = settle(&day_won_home(base::tuning::RUN_LENGTH_DAYS), &mut run);
+    assert!(settled.end.continues_into_the_escape());
+    assert_eq!(run.header().nerves(), after_a_loss + 1);
+}
+
+#[test]
+fn a_won_day_never_sends_the_run_back() {
+    let mut run = RunState::new();
+    for _ in 1..run.header().nerves() {
+        settle(&day_over(1, true), &mut run);
+    }
+    assert!(run.a_loss_goes_back_to_the_checkpoint());
+    let settled = settle(&day_won_home(run.day()), &mut run);
+    assert!(!settled.end.sends_the_run_back());
 }

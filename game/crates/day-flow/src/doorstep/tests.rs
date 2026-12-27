@@ -54,3 +54,11 @@ fn it_keeps_the_ground_until_given_back_and_gives_it_once() {
         "a start above it gives it back the first time"
     );
 }
+
+#[test]
+fn the_doorstep_is_kept_as_a_body_that_stays() {
+    let (map, mut today) = city();
+    DoorstepHold::over(&map, &mut today);
+    let tile = map.doorstep_tiles()[0];
+    assert!(today.blocked().blocks(tile, facts::Mover::BODIES_THAT_STAY));
+}

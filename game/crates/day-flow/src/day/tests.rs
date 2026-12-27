@@ -2,6 +2,7 @@ use super::*;
 use crate::loss::{LossMarks, LossView};
 use base::{CitySizes, StreetLattice};
 use facts::map::city_draft::CityDraft;
+use paint::DrawList;
 use ports::CameraWay;
 use rows::day_spec::DEFAULT_ESCAPE_BAG;
 use std::rc::Rc;
@@ -658,5 +659,135 @@ fn an_arrival_in_a_place_of_the_route_is_told_once() {
             Told::TutorialPlaceEntered(WalkPlace::RememberedPark),
             Told::TutorialPlaceEntered(WalkPlace::Park),
         ]
+    );
+}
+
+#[test]
+fn the_mornings_cover_and_the_beat_are_drawn_by_the_day() {
+    let city = City::new();
+    let screen = Rect::new(0.0, 0.0, 1280.0, 720.0);
+    let drawn = |day: &Day| {
+        let mut list = DrawList::default();
+        day.draw(screen, screen, &mut list);
+        list.drawn().len()
+    };
+    let spec = DaySpec::for_day(1, 100.0);
+    let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
+    assert_eq!(drawn(&day), 0);
+    day.fade_from_the_title();
+    assert_eq!(drawn(&day), 1);
+    let mut day = walking(&city, RULES);
+    day.tick(101.0, city.at(5, 5), city.ground(), &mut Vec::new());
+    let view = LossView {
+        center: Vec2::ZERO,
+        zoom: 1.0,
+    };
+    let framing = LossFraming {
+        drawn: view,
+        turned: 0.0,
+        view_size: Vec2::new(1280.0, 720.0),
+        her: Vec2::ZERO,
+        cause: None,
+        words_end: 0.0,
+    };
+    day.hold_the_loss(framing, None, &mut Vec::new());
+    assert_eq!(drawn(&day), 2);
+}
+
+#[test]
+fn what_is_told_of_the_day_is_its_clock_and_the_way_taken() {
+    let city = City::new();
+    let mut day = walking(&city, RULES);
+    day.tick(30.0, city.at(5, 5), city.ground(), &mut Vec::new());
+    let now = day.now(4);
+    assert_eq!((now.seconds_left, now.seconds_total), (70.0, 100.0));
+    assert_eq!(
+        (now.phase, now.is_running, now.exit_taken),
+        (DayPhase::Walking, true, None)
+    );
+    let mut spec = DaySpec::for_section(2, 100.0, "", DEFAULT_ESCAPE_BAG);
+    let mut exits = base::OrderedMap::new();
+    exits.insert(CityExit::Bridge, city.at(5, 5));
+    spec.use_exits(&exits, 100.0, 32.0);
+    let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
+    day.engage(&mut Vec::new());
+    day.tick(1.0, city.at(5, 5), city.ground(), &mut Vec::new());
+    assert_eq!(day.now(15).exit_taken, Some(CityExit::Bridge));
+}
+
+#[test]
+fn a_pause_owed_from_the_morning_is_not_forgotten_at_a_second_leaving() {
+    let city = City::new();
+    let spec = DaySpec::for_day(3, 100.0);
+    let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
+    day.fade_from_the_title();
+    day.focus_lost();
+    day.advance_the_fade(1.0);
+    day.advance_the_fade(2.0);
+    day.focus_lost();
+    assert!(day.take_the_owed_pause());
+    // Under her door alone as under the fade.
+    let mut day = Day::new(
+        DaySpec::for_day(3, 100.0),
+        RULES,
+        city.at(5, 5),
+        city.ground(),
+    );
+    day.open_the_door(waiting_walk(), &mut Vec::new());
+    day.focus_lost();
+    assert!(day.take_the_owed_pause());
+}
+
+#[test]
+fn the_shots_way_is_told_with_its_time_and_her_doors() {
+    let city = City::new();
+    let spec = DaySpec::for_day(1, 100.0);
+    let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
+    let her = inside();
+    let line = [Vec2::ZERO, Vec2::new(6000.0, 0.0)];
+    let picture = Rect::new(6000.0, 0.0, 10.0, 10.0);
+    let (mut orders, mut fronts, mut news) = (Vec::new(), Vec::new(), Vec::new());
+    day.open_with_a_shot(
+        waiting_walk(),
+        &line,
+        Vec2::new(6000.0, 0.0),
+        picture,
+        &her,
+        &mut news,
+    );
+    day.scenes(1.0, &her, &mut orders, &mut fronts, &mut news);
+    let way = day.way_of_the_shot(&her).expect("a shot");
+    assert_eq!(way.now(), 1.0);
+    // The door's beat and her walk are still to come once the view is there.
+    let whole = DoorOpening::takes(&waiting_walk(), &her);
+    let reach = base::tuning::CAR_SPEED.y() * (way.ends_at() + whole * 0.5);
+    let still = Vec2::new(6010.0 + reach + 64.0, 0.0);
+    assert!(!way.lets_a_car_drive(still, Vec2::ZERO, 0.0, 0.0));
+}
+
+#[test]
+fn a_section_is_told_under_its_own_number() {
+    let city = City::new();
+    let spec = DaySpec::for_section(2, 100.0, "", DEFAULT_ESCAPE_BAG);
+    let number = spec.day_number();
+    let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
+    day.engage(&mut Vec::new());
+    day.tick(101.0, city.at(5, 5), city.ground(), &mut Vec::new());
+    let mut told = Vec::new();
+    crate::end::finish_day(
+        &day,
+        ("", None),
+        city.at(5, 5),
+        true,
+        &mut RunState::new(),
+        &mut ports::FakeEventsDay::default(),
+        &mut Vec::new(),
+        &mut told,
+        &mut RunTrace::new(),
+    );
+    assert!(number != 1);
+    assert!(
+        matches!(told[..], [Told::DayEnded { day, .. }] if i64::from(day) == number),
+        "{told:?}"
     );
 }
