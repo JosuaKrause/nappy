@@ -1,0 +1,89 @@
+use super::*;
+
+const SCREEN: Vec2 = Vec2::new(1280.0, 720.0);
+
+fn framing(cause: Option<Vec2>) -> LossFraming {
+    LossFraming {
+        drawn: LossView {
+            center: Vec2::new(0.0, 0.0),
+            zoom: 1.0,
+        },
+        turned: 0.0,
+        view_size: SCREEN,
+        her: Vec2::new(0.0, 0.0),
+        cause,
+        words_end: 0.0,
+    }
+}
+
+#[test]
+fn a_cause_beside_her_is_closed_in_on_and_a_far_one_never_zooms_out() {
+    assert_eq!(aim(&framing(None)).zoom, 1.25);
+    assert_eq!(aim(&framing(Some(Vec2::new(10.0, 0.0)))).zoom, 1.25);
+    let far = aim(&framing(Some(Vec2::new(5000.0, 0.0))));
+    assert_eq!(far.zoom, 1.0);
+    // She stays inside the margin: half the screen less 90.
+    assert_eq!(far.center, Vec2::new(550.0, 0.0));
+    let near = aim(&framing(Some(Vec2::new(100.0, -60.0))));
+    assert_eq!(near.center, Vec2::new(50.0, -30.0));
+}
+
+#[test]
+fn with_no_cause_she_stands_below_the_sentence() {
+    let mut told = framing(None);
+    told.words_end = 350.0;
+    let cleared = aim(&told);
+    let wanted = 350.0 + 12.0 - f64::from(CLOUD.position.y) * 1.25 - 360.0;
+    assert_eq!(cleared.center, Vec2::new(0.0, -wanted / 1.25));
+    told.words_end = 5000.0;
+    assert_eq!(aim(&told).center, Vec2::new(0.0, -270.0 / 1.25));
+    told.words_end = 1.0;
+    assert_eq!(aim(&told).center, Vec2::new(0.0, 0.0));
+}
+
+#[test]
+fn it_flashes_once_stands_eases_holds_and_gives_her_mark_back() {
+    let mut orders = Vec::new();
+    let mut hold = LossHold::begin(framing(Some(Vec2::new(100.0, 0.0))), &mut orders);
+    assert_eq!(orders, [HerOrder::MuteAlert(true)]);
+    orders.clear();
+    assert_eq!((hold.flash(), hold.shows_the_words()), (0.6, false));
+    assert!(!hold.step(0.3, &mut orders));
+    assert_eq!((hold.flash(), hold.shows_the_words()), (0.0, true));
+    assert_eq!(hold.view().center, Vec2::new(0.0, 0.0), "still");
+    assert!(!hold.step(1.0, &mut orders));
+    assert_eq!(hold.view().center, Vec2::new(50.0, 0.0));
+    assert_eq!((hold.view().zoom, hold.vignette()), (1.25, 0.85));
+    assert!(!hold.step(1.2, &mut orders));
+    assert!(hold.step(0.1, &mut orders), "2.55 s");
+    assert_eq!(orders, [HerOrder::MuteAlert(false)]);
+    assert!(!hold.is_running() && !hold.step(1.0, &mut orders));
+    assert_eq!(hold.view().center, Vec2::new(50.0, 0.0), "the view is kept");
+}
+
+#[test]
+fn a_turned_screen_is_framed_again_without_a_jump() {
+    let mut hold = LossHold::begin(framing(Some(Vec2::new(400.0, 0.0))), &mut Vec::new());
+    hold.step(0.7, &mut Vec::new());
+    let before = hold.view();
+    hold.turn(0.0, Vec2::new(720.0, 1280.0));
+    assert!(before.center.distance_to(hold.view().center) < 0.01);
+    assert!((before.zoom - hold.view().zoom).abs() < 1e-5);
+}
+
+#[test]
+fn it_draws_the_grey_and_the_flash_while_it_runs() {
+    let view = Rect::new(0.0, 0.0, 100.0, 100.0);
+    let mut hold = LossHold::begin(framing(None), &mut Vec::new());
+    let mut list = DrawList::default();
+    hold.draw(view, view, &mut list);
+    assert_eq!(list.drawn().len(), 2);
+    hold.step(1.0, &mut Vec::new());
+    let mut list = DrawList::default();
+    hold.draw(view, view, &mut list);
+    assert_eq!(list.drawn().len(), 1);
+    hold.step(2.0, &mut Vec::new());
+    let mut list = DrawList::default();
+    hold.draw(view, view, &mut list);
+    assert_eq!(list.drawn().len(), 0);
+}

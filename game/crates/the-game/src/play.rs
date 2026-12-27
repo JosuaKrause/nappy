@@ -245,8 +245,8 @@ impl Play {
             }
             StepPart::Scenes => {
                 if let Some(walk) = &mut self.day.step_out {
-                    let is_down_at = walk.step(delta, self.day.her.now(), &mut self.orders);
-                    if let Some(place) = is_down_at {
+                    let walked = walk.step(delta, self.day.her.now(), &mut self.orders);
+                    if let Some(place) = walked.stand_at {
                         self.day.her.stand_level_with(place);
                     }
                     self.day.her.carry_out(&self.orders);
