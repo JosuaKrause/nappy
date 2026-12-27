@@ -5,6 +5,7 @@ mod begun;
 mod doored;
 mod dressed;
 mod kept;
+mod lost;
 mod pasted;
 mod shown;
 mod solids;
@@ -274,6 +275,30 @@ impl Street {
 }
 
 const EAST: Vec2 = Vec2 { x: 1.0, y: 0.0 };
+
+/// A day's routes of which one runs through `tile`.
+fn routes_through(street: &Street, tile: base::Cell) -> RouteTree {
+    let map = &street.ground.map;
+    let city = CityNow {
+        map,
+        today: &street.ground.today,
+    };
+    let grid = Rc::new(ReachabilityGrid::build(city, None));
+    let corridor = Corridor::new(FoundCorridor::default(), grid.clone(), map);
+    let mut branches_of_node = OrderedMap::new();
+    branches_of_node.insert(grid.node_at(tile), Vec::new());
+    let grown = GrownRoutes {
+        branches: Vec::new(),
+        parents: OrderedMap::new(),
+        branches_of_node,
+        home_nodes: Vec::new(),
+        home_street: None,
+        streets: Vec::new(),
+        adopted: Vec::new(),
+        end_tiles: base::OrderedSet::new(),
+    };
+    RouteTree::grown(grown, grid, corridor, map)
+}
 
 #[test]
 fn a_plan_comes_near_her_and_keeps_what_it_was_in_the_middle_of_while_she_is_far() {
