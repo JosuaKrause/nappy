@@ -235,7 +235,13 @@ fn played(kind: &str) -> (usize, usize) {
         };
         let seen = (&seen_from(her.place), None);
         let says = (&mut orders, &mut told);
-        people.step(streets, &her, seen, 1.0 / 60.0, says);
+        people.step(
+            streets,
+            (Some(&her), her.place, None),
+            seen,
+            1.0 / 60.0,
+            says,
+        );
         let mut lines = vec![sum.to_string()];
         lines.extend(orders.iter().map(order_line));
         lines.extend(told.iter().map(told_line));

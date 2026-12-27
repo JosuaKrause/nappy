@@ -1,20 +1,23 @@
 //! The people and the cars of the day with everything they ask of the others, which is why they are joined here: the
 //! crowd names no other part, and what it is lent for a call is made of the city, the lights, the ways and the picture.
 //!
-//! What a step hands them is `ports::AroundTheCrowd`. **No opening shot is there yet**, so the camera of one is nobody's.
+//! What a step hands them is `ports::AroundTheCrowd`.
 
 use crate::Made;
 use crate::events::trace_its_rim;
+use base::hash::hash_text;
 use base::screen::{DESIGN_SIZE, ROTATED_SIZE};
 use base::{Cell, Random, Rect, Vec2, tuning};
 use crowd::{Arcs, Curbs, DayOfTheCrowd, Huts, Keeper, Kit};
 use facts::{CityMap, CityNow, DayStreets, Gates, Moves, TrafficSignals};
+use figures::PanTimetable;
 use finding_the_way::{Navigator, WayPastHer};
 use paint::HaloNow;
 use paint::{DrawList, Look};
 use ports::{
-    AllThatLands, AroundTheCrowd, CarsMakeWay, Crowd, CrowdId, CrowdView, ExcitementSources,
-    HeldGround, HerNow, HerOnTheStreet, HerOrder, HutLines, PassersBy, SourceId, Told, Turns,
+    AllThatLands, AroundTheCrowd, CameraWay, CarsMakeWay, Crowd, CrowdId, CrowdView,
+    ExcitementSources, HeldGround, HerNow, HerOnTheStreet, HerOrder, HutLines, PassersBy, SourceId,
+    Told, Turns,
 };
 use rows::{DaySpec, EventCatalogue};
 use std::rc::Rc;
@@ -130,16 +133,21 @@ impl People {
         if tiles.is_empty() {
             return;
         }
-        self.lent(streets, (view, Some(focus)), None, |keeper, around| {
-            keeper.recycle_cars_on(around, tiles);
-        });
+        self.lent(
+            streets,
+            (view, Some(focus), None),
+            None,
+            |keeper, around| {
+                keeper.recycle_cars_on(around, tiles);
+            },
+        );
     }
 
     /// Lends the keeper all it asks for one call.
     fn lent<T>(
         &mut self,
         streets: Streets<'_>,
-        (view, focus): (&CrowdView, Option<Vec2>),
+        (view, focus, shot): (&CrowdView, Option<Vec2>, Option<&dyn CameraWay>),
         lands: Option<&AllThatLands>,
         call: impl FnOnce(&mut Keeper, &mut AroundTheCrowd<'_>) -> T,
     ) -> T {
@@ -154,7 +162,7 @@ impl People {
             past_her: &WayPastHer,
             view,
             focus: focus.as_ref(),
-            shot: None,
+            shot,
             lands,
             makes: &self.kit,
         };
@@ -185,7 +193,7 @@ impl People {
             walkers_by: share,
             cars_by: share,
         };
-        self.lent(streets, (view, None), None, |keeper, around| {
+        self.lent(streets, (view, None, None), None, |keeper, around| {
             keeper.forget_her(around);
             if share > 0.0 {
                 keeper.start_day(around, Some(day), &crowd, draws);
@@ -195,37 +203,72 @@ impl People {
         });
     }
 
-    /// One step of the lights and of everybody on the street, with her as she is now. The crowd's field lies round her.
+    /// One step of the lights and of everybody on the street, with her as she is now once she walks among them. The crowd's
+    /// field lies round `focus`: she, or where the camera of an opening shot is.
     pub(crate) fn step(
         &mut self,
         streets: Streets<'_>,
-        her: &HerNow,
+        (her, focus, shot): (Option<&HerNow>, Vec2, Option<&dyn CameraWay>),
         (view, lands): (&CrowdView, Option<&AllThatLands>),
         delta: f64,
         (orders, told): (&mut Vec<HerOrder>, &mut Vec<Told>),
     ) {
-        self.lent(streets, (view, Some(her.place)), lands, |keeper, around| {
-            keeper.step(around, Some(her), delta, orders, told)
-        });
+        self.lent(
+            streets,
+            (view, Some(focus), shot),
+            lands,
+            |keeper, around| keeper.step(around, her, delta, orders, told),
+        );
     }
 
     /// No car comes on this ground, or none anywhere, and those out of sight there are parked.
     pub(crate) fn hold_new_cars(
         &mut self,
         streets: Streets<'_>,
-        view: &CrowdView,
+        looks_at: Vec2,
         on: Option<HeldGround>,
     ) {
-        self.lent(streets, (view, None), None, |keeper, around| {
+        let view = &seen_from(looks_at);
+        self.lent(streets, (view, None, None), None, |keeper, around| {
             keeper.hold_new_cars(around, on);
         });
     }
 
-    /// The view has jumped to `view`: its cars are parked and every walker has a new place.
-    pub(crate) fn cut_to(&mut self, streets: Streets<'_>, view: &CrowdView) {
-        self.lent(streets, (view, None), None, |keeper, around| {
+    /// The opening shot begins: the streets round its camera get their people, and cars drive where it will look.
+    pub(crate) fn go_along(
+        &mut self,
+        streets: Streets<'_>,
+        looks_at: Vec2,
+        camera: &dyn CameraWay,
+    ) {
+        let seed = streets.city.map.city_seed();
+        let draws = |stream: &str| Random::new(hash_text(&format!("{stream}:{seed}")));
+        let places = self.kit.places_of_cars();
+        let lent = (&seen_from(looks_at), Some(looks_at), Some(camera));
+        self.lent(streets, lent, None, |keeper, around| {
+            keeper.seat_walkers_for_the_shot(around, draws("opening_shot_walkers"));
+            let timetable = Box::new(PanTimetable::default());
+            let draws = draws("opening_shot_cars");
+            keeper.seat_cars_for_the_shot(around, camera, timetable, &places, draws);
+        });
+    }
+
+    /// The view has jumped there: the cars in it are parked and every walker has a new place.
+    pub(crate) fn cut_to(&mut self, streets: Streets<'_>, looks_at: Vec2) {
+        let view = &seen_from(looks_at);
+        self.lent(streets, (view, None, None), None, |keeper, around| {
             keeper.park_cars_in(around, view.shown);
             keeper.place_the_walkers_anew(around);
+        });
+    }
+
+    /// Her own camera has the view back: the shot's cars go, no other comes in, and the walkers are the day's number again.
+    pub(crate) fn let_go_of_the_shot(&mut self, streets: Streets<'_>, looks_at: Vec2) {
+        let view = &seen_from(looks_at);
+        self.lent(streets, (view, None, None), None, |keeper, around| {
+            keeper.let_go_of_the_shot_cars(around);
+            keeper.hold_new_cars(around, None);
+            keeper.let_go_of_the_shot_walkers(around);
         });
     }
 

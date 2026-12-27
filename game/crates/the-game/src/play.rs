@@ -18,10 +18,10 @@ use paint::{
     street_lamps_strength,
 };
 use ports::{
-    AllThatLands, CITY_STEP, CrowdView, Dressing as _, EndsTheEventsDay, ExcitementSources,
-    Fronts as _, GroundForTheBaby, HerKeys, HerOrder, HerOrders, HerPlaced, LiveEvents, Pause,
-    SolidNearHer, SolidThings, SourceId, StepPart, Summary, TakesHerPlace, TakesOrders, Told,
-    WorkClock, all_that_lands,
+    AllThatLands, CITY_STEP, CameraWay, CrowdView, Dressing as _, EndsTheEventsDay,
+    ExcitementSources, Fronts as _, GroundForTheBaby, HerKeys, HerOrder, HerOrders, HerPlaced,
+    LiveEvents, Pause, SolidNearHer, SolidThings, SourceId, StepPart, Summary, TakesHerPlace,
+    TakesOrders, Told, WorkClock, all_that_lands,
 };
 use rows::RunConfig;
 use slide::BodySlide;
@@ -95,6 +95,10 @@ pub struct Play {
     halo: screens::ExcitementHalo,
     /// The title stands, going to black included: she is not there yet.
     is_at_the_title: bool,
+    /// She waits behind the title or her door: nothing of the day sees her yet.
+    stands_aside: bool,
+    /// She has walked these streets since the title: from then on the crowd knows where she is.
+    has_been_met: bool,
     /// The last picture of the day that is over, shown while the next one dawns behind the evening's screen.
     still: Option<DrawList>,
 }
@@ -150,7 +154,7 @@ impl Play {
         flow.engage();
         let mut list = DrawList::default();
         list.lie_under(&city.overhangs);
-        Self {
+        let mut play = Self {
             config,
             made,
             run,
@@ -177,7 +181,11 @@ impl Play {
             halo: screens::ExcitementHalo::default(),
             still: None,
             is_at_the_title: false,
-        }
+            stands_aside: false,
+            has_been_met: true,
+        };
+        play.set_the_meters_asked_for();
+        play
     }
 
     /// Has `sent` stand in for the resistance, which is not written yet: what it sent at dawn is sent now, the rest in its
@@ -251,7 +259,7 @@ impl Play {
         delta: f64,
         (keys, at): (HerKeys, Option<&Placed>),
     ) {
-        let view = self.crowd_view();
+        let (view, looks_at) = (self.crowd_view(), self.looks_at());
         let city = &mut self.city;
         let now = CityNow {
             map: &city.map,
@@ -297,8 +305,13 @@ impl Play {
                 };
                 let seen = (&view, self.lands.as_ref());
                 let says = (&mut self.orders, &mut self.told);
+                let her = self.day.her.now();
+                let camera = self.day.flow.way_of_the_shot(her);
+                let shot = camera.as_ref().map(|camera| camera as &dyn CameraWay);
+                let focus = if shot.is_some() { looks_at } else { her.place };
+                let her = self.has_been_met.then_some(her);
                 self.people
-                    .step(streets, self.day.her.now(), seen, delta, says);
+                    .step(streets, (her, focus, shot), seen, delta, says);
             }
             StepPart::Resistance => self.send_what_was_sent(),
             StepPart::Events => {
@@ -361,12 +374,14 @@ impl Play {
 
     /// Lends the live events everything they ask of the rest.
     fn with_the_events(&mut self, call: impl FnOnce(&mut Events, &mut AmongTheOthers<'_>)) {
+        let is_she_here = !self.stands_aside;
         let mut among = AmongTheOthers {
             city: &mut self.city,
             day: &mut self.day,
             run: &mut self.run,
             people: &mut self.people,
             made: &self.made,
+            is_she_here: &is_she_here,
             lands: self.lands.as_ref(),
             orders: &mut self.orders,
             told: &mut self.told,
@@ -539,7 +554,7 @@ impl Play {
 
     /// Works out a little of what lies round the picture, so that none has to wait for it. How many pieces it did.
     pub fn work_ahead(&mut self) -> usize {
-        let around = self.day.her.camera().view(None).picture.grow(AHEAD);
+        let around = seen_from(self.looks_at()).shown.grow(AHEAD);
         let (city, made) = (&mut self.city, &*self.made);
         let done = city.shades.work_ahead(around, PIECES_AHEAD);
         if done > 0 {

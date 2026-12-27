@@ -28,6 +28,8 @@ impl Play {
         self.renew_the_flow(day_flow::Day::new(spec, rules, begins, ground));
         self.flow.open_title();
         self.is_at_the_title = true;
+        self.stands_aside = true;
+        self.has_been_met = false;
         self.day.step_out = None;
     }
 
@@ -82,6 +84,7 @@ impl Play {
         }
         let shows_the_way = self.opens_on_a_shot();
         self.day.step_out = None;
+        self.stands_aside = true;
         let map = &self.city.map;
         let (mut to, mut facing) = (map.stepping_out_position(), Vec2::DOWN);
         let lesson = self.day.streets.tutorial();
@@ -106,11 +109,40 @@ impl Play {
                 self.day
                     .flow
                     .open_with_a_shot(walk, &line, to, picture, her, &mut news);
+                self.show_the_way(&line);
             }
             None => self.day.flow.open_the_door(walk, &mut fronts),
         }
         self.tell_the_fronts(&fronts);
         self.hear_the_scenes(news);
+    }
+
+    /// What the day has on the way of the opening shot stands there, and its streets are peopled and driven, before the first
+    /// picture: the events first, so that nobody is put on the ground they take.
+    fn show_the_way(&mut self, line: &[Vec2]) {
+        let Some(camera) = self.day.flow.way_of_the_shot(self.day.her.now()) else {
+            return;
+        };
+        self.with_the_events(|events, among| events.show_along(line, &camera, among));
+        self.with_the_people(|people, streets, looks_at| {
+            people.go_along(streets, looks_at, &camera);
+        });
+    }
+
+    /// Lends the people the streets and the middle of the picture.
+    fn with_the_people(&mut self, call: impl FnOnce(&mut People, Streets<'_>, Vec2)) {
+        let at = self.looks_at();
+        let City {
+            signals,
+            map,
+            today,
+            ..
+        } = &mut self.city;
+        let streets = Streets {
+            city: CityNow { map, today },
+            lights: signals,
+        };
+        call(&mut self.people, streets, at);
     }
 
     fn carry_out_her_orders(&mut self) {
@@ -175,23 +207,19 @@ impl Play {
             match news {
                 SceneNews::HoldCarsOn(ground) => self.hold_new_cars(Some(ground)),
                 SceneNews::ShotCutToHerDoor => {
-                    let at = self.looks_at();
-                    let City {
-                        signals,
-                        map,
-                        today,
-                        ..
-                    } = &mut self.city;
-                    let streets = Streets {
-                        city: CityNow { map, today },
-                        lights: signals,
-                    };
-                    self.people.cut_to(streets, &seen_from(at));
+                    self.with_the_events(Events::show_no_more);
+                    self.with_the_people(People::cut_to);
                 }
-                SceneNews::ShotOver => self.hold_new_cars(None),
+                SceneNews::ShotOver => {
+                    self.with_the_events(Events::show_no_more);
+                    self.with_the_people(People::let_go_of_the_shot);
+                }
                 SceneNews::DayBegins => {
+                    self.stands_aside = false;
+                    self.has_been_met = true;
                     self.flow.engage();
                     self.has_begun = true;
+                    self.set_the_meters_asked_for();
                 }
                 // The page asks for the evening's screen itself ([`Play::evening`]).
                 SceneNews::LossShown | SceneNews::WalkedIn => {}
@@ -199,19 +227,26 @@ impl Play {
         }
     }
 
+    /// The word `meters` in the address, the baby's sleep and its excitement, from which a day is tried without being walked
+    /// up to there. A full sleep is a baby that sleeps, since one left to settle by itself never would.
+    pub(super) fn set_the_meters_asked_for(&mut self) {
+        let asked = self.config.meters_override();
+        if asked.x() < 0.0 {
+            return;
+        }
+        self.day.baby.set_meters(asked.x(), asked.y());
+        if asked.x() < tuning::METER_MAX {
+            return;
+        }
+        let mut told = Vec::new();
+        self.day.baby.fall_asleep(&mut told);
+        let city = self.city.now();
+        self.day.hear(&told, city, &mut self.run, &mut self.trace);
+        self.with_the_events(Events::owe_the_return);
+    }
+
     fn hold_new_cars(&mut self, on: Option<HeldGround>) {
-        let at = self.looks_at();
-        let City {
-            signals,
-            map,
-            today,
-            ..
-        } = &mut self.city;
-        let streets = Streets {
-            city: CityNow { map, today },
-            lights: signals,
-        };
-        self.people.hold_new_cars(streets, &seen_from(at), on);
+        self.with_the_people(|people, streets, at| people.hold_new_cars(streets, at, on));
     }
 
     /// What a stopped game still steps: the city alone behind the title, and else what the day's moment says.
@@ -474,6 +509,7 @@ pub(super) fn go_on_dawning(
                 run,
                 people,
                 made,
+                is_she_here: &true,
                 lands: None,
                 orders: &mut orders,
                 told: &mut told,
@@ -491,6 +527,7 @@ pub(super) fn go_on_dawning(
                 run,
                 people,
                 made,
+                is_she_here: &true,
                 lands: None,
                 orders: &mut orders,
                 told: &mut told,

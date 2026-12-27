@@ -19,10 +19,10 @@ use finding_the_way::{ChaseWay, Navigator, SpawnSiting, WayPastHer};
 use paint::{DrawList, HaloNow, Pictures, trace_halo};
 use picture_tables::PlacementPictures;
 use ports::{
-    AllThatLands, AroundHer, Comes, DawnsDraw, DayReach, EventWord, EventsAtHand as _, FrontOrder,
-    GroundForRows, HerOrder, JudgeAsk, LiveEvents as _, MakesTheDraw, MakesTheRules, Owed,
-    OwnsWarnings, PlaceBook, PlaceJudge, RulesAsk, SendAsk, SendsToHer, SourceId, Spawn, Told,
-    Warned, WarningId, WorkClock,
+    AllThatLands, AroundHer, CameraWay, Comes, DawnsDraw, DayReach, EventWord, EventsAtHand as _,
+    FrontOrder, GroundForRows, HerOrder, JudgeAsk, LiveEvents as _, MakesTheDraw, MakesTheRules,
+    Owed, OwnsWarnings, PlaceBook, PlaceJudge, RulesAsk, SendAsk, SendsToHer, SourceId, Spawn,
+    Told, Warned, WarningId, WorkClock,
 };
 use std::rc::Rc;
 use street_judge::{PlanBuilder, StreetRules};
@@ -58,6 +58,8 @@ pub(crate) struct AmongTheOthers<'a> {
     pub run: &'a mut RunState,
     pub people: &'a mut People,
     pub made: &'a Made,
+    /// Not while she waits behind the title or her door.
+    pub is_she_here: &'a bool,
     pub lands: Option<&'a AllThatLands>,
     pub orders: &'a mut Vec<HerOrder>,
     pub told: &'a mut Vec<Told>,
@@ -311,6 +313,24 @@ impl Events {
         });
     }
 
+    /// What the day has along `way` stands there for the camera of the opening shot, until [`Events::show_no_more`].
+    pub(crate) fn show_along(
+        &mut self,
+        way: &[Vec2],
+        camera: &dyn CameraWay,
+        among: &mut AmongTheOthers<'_>,
+    ) {
+        self.lent(among, |manager, sender, around| {
+            manager.show_along(way, camera, sender, around);
+        });
+    }
+
+    pub(crate) fn show_no_more(&mut self, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |manager, _, around| {
+            manager.show_no_more(&mut around.on());
+        });
+    }
+
     /// Every live event `between` its last two steps, in the order they came: who stands before whom is the list's to say.
     /// Each that has one of `glows` gets its rim.
     pub(crate) fn draw(
@@ -321,7 +341,11 @@ impl Events {
         list: &mut DrawList,
     ) {
         let living = self.manager.living();
-        for id in living.ids() {
+        for id in living
+            .ids()
+            .iter()
+            .chain(self.manager.figures_of_the_shot())
+        {
             if let Some(seen) = living.seen(*id) {
                 let from = list.drawn().len();
                 self.looks.draw(seen, between, pictures, list);
@@ -369,6 +393,7 @@ impl Events {
             run,
             people,
             made,
+            is_she_here,
             lands,
             orders,
             told,
@@ -378,6 +403,7 @@ impl Events {
         let on_the_street = people.what_she_is_to_a_car(&her, city.now());
         let lamps = self.blackout.lamps(day.left());
         let view = day.her.camera().view(None);
+        let camera = day.flow.way_of_the_shot(&her);
         let City {
             map,
             today,
@@ -401,7 +427,7 @@ impl Events {
         };
         let mut around = AroundTheEvents {
             her: &mut her,
-            she_is_here: &true,
+            she_is_here: is_she_here,
             sends_on_her_way: &true,
             lets_her_out: &mut day.her,
             on_the_street: &on_the_street,
@@ -426,7 +452,7 @@ impl Events {
             lands: *lands,
             lights: signals,
             clock: &*self.clock,
-            shot: None,
+            shot: camera.as_ref().map(|camera| camera as &dyn CameraWay),
             ground: &mut ground,
             plans: &mut self.plans,
             moves: others.moves,

@@ -1440,3 +1440,86 @@ fn a_won_day_leads_to_the_next_one_from_her_door() {
     assert!(steps > 20, "the door opens first: {steps}");
     assert!((play.day().left() - 1.0).abs() < 0.01);
 }
+
+/// `meters` in the address: a day tried from there, and a full sleep is a baby that sleeps, with her on the way home.
+#[test]
+fn a_day_can_be_tried_from_the_meters_the_address_asks_for() {
+    let awake = play("day=6&meters=40,90");
+    let baby = awake.day().baby().now();
+    assert_eq!((baby.sleepiness, baby.excitement), (40.0, 90.0));
+    assert_eq!(awake.day().phase(), base::DayPhase::Walking);
+    let away = play("meters=100,0&at=3488,3870");
+    assert_eq!(away.day().phase(), base::DayPhase::Returning);
+    let mut asleep = play("meters=100,0");
+    asleep.wait_behind_the_title();
+    assert_eq!(asleep.day().phase(), base::DayPhase::Walking);
+    // To the fade, the shot of the way, her door.
+    asleep.leave_the_title();
+    while !asleep.advance_the_fade(STEP) {}
+    asleep.press();
+    asleep.press();
+    for _ in 0..200 {
+        asleep.step(STEP, HerKeys::default());
+    }
+    assert!(asleep.is_she_walked());
+    assert_eq!(asleep.day().phase(), base::DayPhase::Returning);
+}
+
+/// The view goes along the way to her door over streets that are lived in: what the day has there stands in it, cars drive
+/// where it looks, the crowd goes with it, and nobody sees her yet. Once she is the player's all of it is gone.
+#[test]
+fn the_opening_view_passes_what_the_day_has_on_the_way() {
+    let mut play = play("");
+    play.wait_behind_the_title();
+    play.leave_the_title();
+    while !play.advance_the_fade(STEP) {}
+    let door = play.day().her().now().place;
+    let days_walkers = play.counted()[0].walkers;
+    assert!(play.looks_at().distance_to(door) > 1000.0);
+    let has_figures = |play: &Play| !play.events().manager().figures_of_the_shot().is_empty();
+    assert!(has_figures(&play), "the park has its squirrels");
+    let [mut events, mut cars, mut steps] = [0; 3];
+    while play.day().flow().shot().is_some() {
+        let [_, seen] = play.counted();
+        cars = cars.max(seen.cars);
+        assert!(
+            seen.walkers > 0 || steps > 0,
+            "the park's streets have people"
+        );
+        let list = picture(&mut play, 1.0);
+        let shown = seen_from(play.looks_at()).shown;
+        let living = play.events().living();
+        let here = |id: &&facts::EventId| {
+            let now = living.now(**id);
+            now.is_some_and(|now| shown.has_point(now.place))
+        };
+        let figures = play.events().manager().figures_of_the_shot().iter();
+        events = events.max(figures.filter(here).count());
+        assert!(!list.drawn().is_empty());
+        for _ in 0..20 {
+            play.step(STEP, HerKeys::default());
+        }
+        steps += 20;
+        assert!(steps < 3000);
+    }
+    assert!(events > 0 && cars > 0, "{events} events and {cars} cars");
+    while !play.is_she_walked() {
+        play.step(STEP, HerKeys::default());
+    }
+    assert!(!has_figures(&play));
+    assert!(play.counted()[0].walkers <= days_walkers + 4);
+}
+
+/// The title and her door have a street behind them that does not know of her; she walks into it as the day becomes hers.
+#[test]
+fn nothing_of_the_day_sees_her_before_it_is_hers() {
+    let mut play = play("day=6");
+    play.wait_behind_the_title();
+    assert!(play.stands_aside && !play.has_been_met);
+    play.leave_the_title();
+    assert!(play.stands_aside && !play.has_been_met);
+    while !play.is_she_walked() {
+        play.step(STEP, HerKeys::default());
+    }
+    assert!(!play.stands_aside && play.has_been_met);
+}
