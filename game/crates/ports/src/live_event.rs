@@ -327,7 +327,15 @@ impl LiveEvent for FakeLiveEvent {
         match word {
             EventWord::Retire => self.now.phase = EventPhase::Leaving,
             EventWord::TakeAway => self.now.phase = EventPhase::Gone,
-            EventWord::MoveTo(at) => self.stands(*at),
+            EventWord::MoveTo(at) => {
+                self.stands(*at);
+                // A body goes where its event does.
+                if let Some(stance) = &mut self.stance {
+                    *stance = BodyStance::by_the_lattice(&self.now.row, *at, self.now.facing);
+                }
+            }
+            // His way back ends at his vehicle.
+            EventWord::GotOutOf { at, .. } => self.now.ways = vec![*at],
             EventWord::Silence => self.now.is.silenced = true,
             EventWord::RaiseTheGuardsHand(raise) => {
                 if let Some(guard) = &mut self.now.guard {

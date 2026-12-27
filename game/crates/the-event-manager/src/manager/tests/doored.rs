@@ -212,6 +212,22 @@ fn she_is_let_out_as_far_past_the_hut_as_she_stood_before_it_and_as_far_across()
 }
 
 #[test]
+fn let_out_in_the_reach_of_two_huts_she_is_taken_in_by_neither_until_she_has_left_it() {
+    let mut street = a_street();
+    street.spawn(HUT, Vec2::new(300.0, 48.0));
+    street.spawn(HUT, Vec2::new(200.0, 48.0));
+    walk(&mut street, Vec2::new(350.0, 48.0));
+    assert_eq!(detained(&street), 1);
+    street.step(2.0);
+    // Let out 50 px from each.
+    assert_eq!(street.her.place, Vec2::new(250.0, 48.0));
+    street.orders.clear();
+    street.step(0.1);
+    street.step(0.1);
+    assert_eq!(detained(&street), 0);
+}
+
+#[test]
 fn a_boom_keeps_the_huts_of_its_line_from_taking_her_in_off_its_road() {
     let taken_at = |y: f64, hut_x: f64| {
         let mut street = a_street();
@@ -331,6 +347,12 @@ fn one_hut_warns_her_with_its_hand_up_and_its_guard_steps_out_on_her_side() {
             .is_gone
     );
     assert_eq!(crossed(&street), [(300.0, false)]);
+    // At the door she walked through, which a task goes by, and not at the hut that warned her.
+    assert!(street.told.contains(&Told::DoorCrossed {
+        at: Vec2::new(300.0, 48.0),
+        way: EAST,
+        inspected: false
+    }));
     street.step(0.1);
     assert!(!hand_is_up(&street, far), "down again");
 }
