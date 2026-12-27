@@ -168,7 +168,7 @@ impl Today {
             held: HeldStreets::default(),
             closure_tree_pits: CellSet::new(),
             seal_tree_pits: CellSet::new(),
-            blocked: BlockedLayer::default(),
+            blocked: BlockedLayer::of_a_map(map.size_in_tiles()),
             record_version: 0,
         };
         let posts: Vec<Cell> = map.post_tiles().iter().copied().collect();
