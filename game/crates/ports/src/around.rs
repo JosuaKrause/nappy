@@ -19,6 +19,36 @@ pub trait LivesADay {
     fn end_day(&mut self);
 }
 
+/// What the events do as a day ends, asked by `day-flow` while it settles the day. Implemented by the root over the
+/// events' manager and who sends things to her. Replaces what `DayDirector.finish_day()` called of `EventManager`.
+pub trait EndsTheEventsDay {
+    /// She won and never came by the fire that had to burn: it is lit off her path, seen by nobody. `her` is where she
+    /// stands.
+    fn light_what_she_never_met(&mut self, her: Vec2);
+    /// Every charge still running ends, cut short by the day, each told as its row counts it.
+    fn end_the_charges_still_running(&mut self, told: &mut Vec<crate::Told>);
+}
+
+/// Written down, and nothing more.
+#[derive(Clone, Debug, Default)]
+pub struct FakeEventsDay {
+    /// Where she stood at each call for the fire.
+    pub lit_from: Vec<Vec2>,
+    /// The lines the charges' end tells.
+    pub tells: Vec<crate::Told>,
+    pub charges_ended: u32,
+}
+
+impl EndsTheEventsDay for FakeEventsDay {
+    fn light_what_she_never_met(&mut self, her: Vec2) {
+        self.lit_from.push(her);
+    }
+    fn end_the_charges_still_running(&mut self, told: &mut Vec<crate::Told>) {
+        self.charges_ended += 1;
+        told.extend(self.tells.iter().cloned());
+    }
+}
+
 /// The fronts of the houses, for a fire that burns in one, a neighbor who goes in and a van that stops before one.
 /// Implemented by `houses`.
 pub trait Fronts {

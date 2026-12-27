@@ -250,7 +250,7 @@ hints	EventInstance	solid_box	calls	4	src/player/hints/cross_street_watcher.gd:2
 the-event-manager	EventInstance	solid_box	calls	1	src/events/simulation/event_manager.gd:577	ports::EventNow::solid_box
 resistance	EventInstance	solid_reach	calls	2	src/resistance/contact_point.gd:198
 the-event-manager	EventInstance	solid_reach	calls	4	src/events/simulation/checkpoint_controller.gd:282
-day-flow	EventInstance	source	calls	1	src/run/day_director.gd:539	maybe: ports::LiveEvents::loudest_at
+day-flow	EventInstance	source	calls	1	src/run/day_director.gd:539	ports::LiveEvents::landed
 event-looks	EventInstance	source	calls	5	src/events/simulation/views/event_look.gd:228	maybe: ports::LiveEvents::loudest_at
 frame-figures	EventInstance	source	calls	1	src/dev/debug_layers.gd:192	ports::LiveEvents::loudest_at
 the-event-manager	EventInstance	source	calls	14	src/events/simulation/encounter_watch.gd:145	maybe: ports::LiveEvents::loudest_at
@@ -675,9 +675,9 @@ figures	HintSign	is_on_picture	calls	1	src/player/hints/thought_bubble.gd:139	po
 figures	HintSign	quarter_turns	calls	2	src/player/hints/thought_bubble.gd:159	ports::SignSeen::quarter_turns
 figures	HintSign	region	calls	2	src/player/hints/thought_bubble.gd:158	ports::SignSeen::picture
 figures	HintSign	sits_left	calls	1	src/player/hints/thought_bubble.gd:149	ports::SignSeen::sits_left
-day-flow	HintWatch	begin_walk	calls	1	src/run/day_director.gd:407
-day-flow	HintWatch	get_ready	calls	1	src/day/world_simulation.gd:72
-day-flow	HintWatch	use_player	calls	1	src/day/world_simulation.gd:89
+day-flow	HintWatch	begin_walk	calls	1	src/run/day_director.gd:407	away: the root starts the thought bubbles at Start::StartTheHints
+day-flow	HintWatch	get_ready	calls	1	src/day/world_simulation.gd:72	away: the root starts the thought bubbles at Start::StartTheHints
+day-flow	HintWatch	use_player	calls	1	src/day/world_simulation.gd:89	away: nothing keeps her between steps, she is lent for each
 screens	SeenCase	Kind.CROSS	reads	1	src/ui/hint_words.gd:35	rows::Kind::Cross
 screens	SeenCase	Kind.KEEP_AWAY	reads	1	src/ui/hint_words.gd:36	rows::Kind::KeepAway
 screens	SeenCase	id_of	calls	2	src/ui/hint_words.gd:35	rows::seen_case::id_of
@@ -690,7 +690,7 @@ day-flow	EventBus	baby_state_changed	listens	1	src/day/day_controller.gd:73	port
 her	EventBus	baby_state_changed	tells	1	src/player/baby.gd:579	ports::Told::BabyStateChanged
 screens	EventBus	baby_state_changed	listens	1	src/ui/hud.gd:117	ports::Told::BabyStateChanged
 the-run-log	EventBus	baby_state_changed	listens	1	src/telemetry/telemetry_observer.gd:286	ports::Told::BabyStateChanged
-day-flow	EventBus	calm_ground_entered	tells	1	src/day/day_controller.gd:219
+day-flow	EventBus	calm_ground_entered	tells	1	src/day/day_controller.gd:219	ports::Told::CalmGroundEntered
 saves-and-counts	EventBus	calm_ground_entered	reads	1	src/autoload/visit_counter.gd:160
 crowd	EventBus	car_near_miss	tells	1	src/crowd/crowd.gd:1678	ports::Told::CarNearMiss
 the-run-log	EventBus	car_near_miss	listens	1	src/telemetry/telemetry_observer.gd:289	ports::Told::CarNearMiss
@@ -703,10 +703,10 @@ saves-and-counts	EventBus	controls_chosen	reads	1	src/autoload/visit_counter.gd:
 screens	EventBus	controls_chosen	listens	1	src/ui/hud.gd:129
 crowd	EventBus	crowd_bumped	tells	1	src/crowd/crowd.gd:1631	ports::Told::CrowdBumped
 the-run-log	EventBus	crowd_bumped	listens	1	src/telemetry/telemetry_observer.gd:288	ports::Told::CrowdBumped
-day-flow	EventBus	day_ended	tells	1	src/run/day_director.gd:468
+day-flow	EventBus	day_ended	tells	1	src/run/day_director.gd:468	ports::Told::DayEnded
 saves-and-counts	EventBus	day_ended	reads	1	src/autoload/visit_counter.gd:127
 the-run-log	EventBus	day_ended	listens	1	src/telemetry/run_session.gd:64
-day-flow	EventBus	day_time_changed	tells	4	src/day/day_controller.gd:121
+day-flow	EventBus	day_time_changed	tells	4	src/day/day_controller.gd:121	ports::DayNow::seconds_left
 screens	EventBus	day_time_changed	listens	1	src/ui/hud.gd:119
 saves-and-counts	EventBus	encounter_influenced	reads	1	src/autoload/visit_counter.gd:143
 saves-and-counts	EventBus	encounter_passed	reads	1	src/autoload/visit_counter.gd:158
@@ -754,7 +754,7 @@ her	EventBus	return_phase_started	tells	1	src/player/baby.gd:597	ports::Told::Re
 saves-and-counts	EventBus	return_phase_started	reads	1	src/autoload/visit_counter.gd:162	ports::Told::ReturnBegan
 the-event-manager	EventBus	return_phase_started	listens	2	src/events/simulation/event_manager.gd:243	ports::Told::ReturnBegan
 the-run-log	EventBus	return_phase_started	listens	1	src/telemetry/telemetry_observer.gd:285	ports::Told::ReturnBegan
-day-flow	EventBus	road_entered	tells	1	src/day/day_controller.gd:215
+day-flow	EventBus	road_entered	tells	1	src/day/day_controller.gd:215	ports::Told::RoadEntered
 saves-and-counts	EventBus	road_entered	reads	1	src/autoload/visit_counter.gd:159
 saves-and-counts	EventBus	run_begun	reads	1	src/autoload/visit_counter.gd:126
 saves-and-counts	EventBus	run_bout_began	reads	1	src/autoload/visit_counter.gd:144
@@ -777,7 +777,7 @@ hints	EventBus	thought_put_up	tells	1	src/player/hints/hint_watch.gd:427
 screens	EventBus	thought_put_up	listens	1	src/ui/hud.gd:130
 hints	EventBus	thought_taken_down	tells	1	src/player/hints/hint_watch.gd:445
 screens	EventBus	thought_taken_down	listens	1	src/ui/hud.gd:131
-day-flow	EventBus	tutorial_place_entered	tells	1	src/day/day_controller.gd:223
+day-flow	EventBus	tutorial_place_entered	tells	1	src/day/day_controller.gd:223	ports::Told::TutorialPlaceEntered
 saves-and-counts	EventBus	tutorial_place_entered	reads	1	src/autoload/visit_counter.gd:161
 saves-and-counts	EventBus	went_back_to_a_checkpoint	reads	1	src/autoload/visit_counter.gd:164
 an-event	EventReports	new	makes	2	src/events/simulation/behaviours/event_behaviours.gd:111
@@ -850,9 +850,9 @@ an-event	WayIn	way_from	calls	1	src/events/simulation/behaviours/event_route_wal
 hints	ContactPoint	MARK	reads	1	src/player/hints/hint_pictures.gd:161	rows::picture_names::MARK
 frame-figures	ContactPoint	is	asks	1	src/telemetry/frame_recorder.gd:223	paint::DrawList::count_as
 the-run-log	ResistanceDirector	contact_position	calls	1	src/telemetry/telemetry_observer.gd:1085
-day-flow	ResistanceDirector	start_day	calls	1	src/run/day_director.gd:327
+day-flow	ResistanceDirector	start_day	calls	1	src/run/day_director.gd:327	away: the root starts the resistance at Start::StartTheResistance
 the-event-manager	ResistanceDirector	target_ground	calls	1	src/events/simulation/day_planner.gd:240	facts::plan::placing::target_ground
-day-flow	ResistanceDirector	use_player	calls	1	src/run/day_director.gd:146
+day-flow	ResistanceDirector	use_player	calls	1	src/run/day_director.gd:146	away: nothing keeps her between steps, she is lent for each
 
 ## routes
 frame-figures	RouteTree	branches	calls	1	src/dev/route_lines.gd:92	facts::RouteTree::branches
@@ -877,7 +877,7 @@ closures-and-regions	RouteTree	rim	calls	1	src/routes/closure_planner.gd:569	fac
 frame-figures	RouteTree.Branch	area	reads	1	src/dev/route_lines.gd:93	facts::RouteBranch::area
 frame-figures	RouteTree.Branch	routes	reads	1	src/dev/route_lines.gd:94	facts::RouteBranch::routes
 saves-and-counts	TutorialRoute	Place.DEAD_END	reads	1	src/autoload/visit_counter.gd:389
-day-flow	TutorialRoute	Place.NONE	reads	3	src/day/day_controller.gd:58
+day-flow	TutorialRoute	Place.NONE	reads	3	src/day/day_controller.gd:58	facts::WalkPlace::None
 saves-and-counts	TutorialRoute	Place.PARK	reads	1	src/autoload/visit_counter.gd:391
 saves-and-counts	TutorialRoute	Place.REMEMBERED_PARK	reads	1	src/autoload/visit_counter.gd:387
 saves-and-counts	TutorialRoute	Place.REMEMBERED_PARK_JUNCTION	reads	1	src/autoload/visit_counter.gd:385
@@ -1025,42 +1025,42 @@ dawn-phases	WalkGround.Solid	discs	calls	1	src/events/model/event_scheduler.gd:5
 dawn-phases	WalkGround.Solid	new	makes	1	src/events/model/event_scheduler.gd:528	ports::Solid
 
 ## the-event-manager
-day-flow	Blackout	use_player	calls	1	src/day/world_simulation.gd:87
+day-flow	Blackout	use_player	calls	1	src/day/world_simulation.gd:87	away: nothing keeps her between steps, she is lent for each
 resistance	EventDirector	ON_HER_WAY_AFTER	reads	2	src/resistance/happenings.gd:390	rows::event_rules::ON_HER_WAY_AFTER
 resistance	EventDirector	ON_HER_WAY_LOOK	reads	1	src/resistance/happenings.gd:395	rows::event_rules::ON_HER_WAY_LOOK
 resistance	EventDirector	is_under_way	calls	1	src/resistance/happenings.gd:242
-day-flow	EventManager	active_count	calls	2	src/run/day_director.gd:360	maybe: ports::LiveEvents::ids
+day-flow	EventManager	active_count	calls	2	src/run/day_director.gd:360	ports::LiveEvents::ids
 frame-figures	EventManager	active_count	calls	2	src/dev/debug_readout.gd:377	ports::LiveEvents::ids
-day-flow	EventManager	ambient_ground	calls	1	src/run/day_director.gd:418
+day-flow	EventManager	ambient_ground	calls	1	src/run/day_director.gd:418	away: the root asks the manager for the shot's park ground and hands it to the park's people
 hints	EventManager	bodies_centred_on	calls	3	src/player/hints/cross_street_watcher.gd:199
 hints	EventManager	bodies_on	calls	1	src/player/hints/turn_back_watcher.gd:197	ports::LiveEvents::bodies_on
 resistance	EventManager	door_crossed	listens	2	src/resistance/resistance_director.gd:354
 resistance	EventManager	door_holds	calls	1	src/resistance/happenings.gd:681
 hints	EventManager	doors_in_sight	calls	2	src/player/hints/walk_through_hut_watcher.gd:87
-day-flow	EventManager	draw_round_her_start	calls	1	src/run/day_director.gd:333
+day-flow	EventManager	draw_round_her_start	calls	1	src/run/day_director.gd:333	away: the root asks the manager itself, at Start::BringInWhatIsNear
 resistance	EventManager	draw_the_ground_round	calls	5	src/resistance/happenings.gd:671
-day-flow	EventManager	end_the_charges_still_running	calls	1	src/run/day_director.gd:465
+day-flow	EventManager	end_the_charges_still_running	calls	1	src/run/day_director.gd:465	ports::EndsTheEventsDay::end_the_charges_still_running
 the-run-log	EventManager	event_summary	calls	1	src/telemetry/run_session.gd:189
-day-flow	EventManager	excitement_sources	calls	2	src/day/world_simulation.gd:31
+day-flow	EventManager	excitement_sources	calls	2	src/day/world_simulation.gd:31	ports::ExcitementSources::sources
 the-run-log	EventManager	excitement_sources	calls	1	src/telemetry/telemetry_observer.gd:1229
 resistance	EventManager	hold_the_days_pages	calls	1	src/resistance/happenings.gd:209
-day-flow	EventManager	instances	calls	1	src/run/day_director.gd:538	maybe: ports::LiveEvents::ids
+day-flow	EventManager	instances	calls	1	src/run/day_director.gd:538	ports::LiveEvents::ids
 frame-figures	EventManager	instances	calls	5	src/dev/debug_layers.gd:95	ports::LiveEvents::ids
 resistance	EventManager	instances	calls	2	src/resistance/resistance_director.gd:3167	maybe: ports::LiveEvents::ids
 screens	EventManager	instances	calls	1	src/ui/danger_edge.gd:163	maybe: ports::LiveEvents::ids
 the-cordon	EventManager	instances	calls	1	src/resistance/park_cordon.gd:1048	maybe: ports::LiveEvents::ids
 the-run-log	EventManager	instances	calls	1	src/telemetry/telemetry_observer.gd:391	maybe: ports::LiveEvents::ids
 resistance	EventManager	keep_live	calls	2	src/resistance/resistance_director.gd:837
-day-flow	EventManager	light_what_she_never_met	calls	1	src/run/day_director.gd:454
+day-flow	EventManager	light_what_she_never_met	calls	1	src/run/day_director.gd:454	ports::EndsTheEventsDay::light_what_she_never_met
 resistance	EventManager	mast_foot	calls	2	src/resistance/resistance_director.gd:2495
 resistance	EventManager	move_extra	calls	1	src/resistance/resistance_director.gd:3280
-day-flow	EventManager	owed_ahead	calls	2	src/run/day_director.gd:360	maybe: ports::SendsToHer::owed
+day-flow	EventManager	owed_ahead	calls	2	src/run/day_director.gd:360	ports::SendsToHer::owed
 frame-figures	EventManager	owed_ahead	calls	1	src/dev/debug_readout.gd:378	ports::SendsToHer::owed
 screens	EventManager	pending_warnings	calls	1	src/ui/danger_edge.gd:166
 resistance	EventManager	plan_builder	calls	2	src/resistance/happenings.gd:184
-day-flow	EventManager	planned_count	calls	2	src/run/day_director.gd:359	maybe: ports::DaysPlans::ids
+day-flow	EventManager	planned_count	calls	2	src/run/day_director.gd:359	ports::DaysPlans::ids
 frame-figures	EventManager	planned_count	calls	1	src/dev/debug_readout.gd:377	ports::DaysPlans::ids
-day-flow	EventManager	plans	calls	2	src/run/day_director.gd:297
+day-flow	EventManager	plans	calls	2	src/run/day_director.gd:297	ports::DaysPlans::ids
 resistance	EventManager	plans	calls	5	src/resistance/resistance_director.gd:2273
 the-run-log	EventManager	plans	calls	3	src/telemetry/run_session.gd:192
 resistance	EventManager	prepare_her_route_for	calls	1	src/resistance/resistance_director.gd:491
@@ -1075,23 +1075,23 @@ resistance	EventManager	send_from_out_of_sight	calls	1	src/resistance/resistance
 resistance	EventManager	silence_mast	calls	1	src/resistance/resistance_director.gd:2496
 resistance	EventManager	spawn_extra	calls	8	src/resistance/happenings.gd:353
 resistance	EventManager	spawn_warned	calls	2	src/resistance/happenings.gd:631
-day-flow	EventManager	spoiled_ground	calls	1	src/run/day_director.gd:303
-day-flow	EventManager	start_day	calls	1	src/run/day_director.gd:287
-day-flow	EventManager	stream_around	calls	1	src/run/day_director.gd:334
+day-flow	EventManager	spoiled_ground	calls	1	src/run/day_director.gd:303	away: the root asks the manager for the spoiled parks and hands them to the park's people
+day-flow	EventManager	start_day	calls	1	src/run/day_director.gd:287	ports::LivesADay::begin_day
+day-flow	EventManager	stream_around	calls	1	src/run/day_director.gd:334	ports::EventsAtHand::stream
 resistance	EventManager	swap_in_a_section	calls	1	src/resistance/resistance_director.gd:1942
 the-cordon	EventManager	take_away_the_unseen_within	calls	1	src/resistance/park_cordon.gd:1046
 resistance	EventManager	take_away_within	calls	1	src/resistance/happenings.gd:467
 the-cordon	EventManager	take_away_within	calls	1	src/resistance/park_cordon.gd:1671
-day-flow	EventManager	the_instance_behind	calls	1	src/run/day_director.gd:510
-day-flow	EventManager	use_player	calls	1	src/run/day_director.gd:144
+day-flow	EventManager	the_instance_behind	calls	1	src/run/day_director.gd:510	ports::LiveEvents::ids ports::LiveEvents::now ports::LiveEvents::landed
+day-flow	EventManager	use_player	calls	1	src/run/day_director.gd:144	away: nothing keeps her between steps, she is lent for each
 resistance	EventManager	use_protest_target	calls	1	src/resistance/resistance_director.gd:359
 resistance	EventManager	visible_view	calls	2	src/resistance/happenings.gd:576
 screens	EventManager	visible_view	calls	1	src/ui/danger_edge.gd:107
-day-flow	EventManager	walk	calls	1	src/run/day_director.gd:309
+day-flow	EventManager	walk	calls	1	src/run/day_director.gd:309	away: the root logs the finale's walk; the flow never sees it
 resistance	EventManager	walk_events	calls	3	src/resistance/happenings.gd:277
 the-cordon	EventManager	walk_events	calls	1	src/resistance/park_cordon.gd:639
 resistance	EventManager	warn_first	calls	1	src/resistance/happenings.gd:580
-day-flow	EventManager	what_struck_her	calls	1	src/run/day_director.gd:518
+day-flow	EventManager	what_struck_her	calls	1	src/run/day_director.gd:518	away: the root asks the manager and hands it in as day_flow TheLoss::struck
 an-event	EventSpawner	PelicanRig.BAG	reads	1	src/events/simulation/event_surroundings.gd:35
 an-event	EventSpawner	footprint_of	calls	1	src/events/simulation/event_body.gd:135	rows::event_boxes::footprint_of
 frame-figures	EventsAhead	WORK_AHEAD_BUDGET_USEC	reads	2	src/telemetry/frame_recorder.gd:314	base::work_budgets::WORK_AHEAD_BUDGET_USEC
@@ -1103,7 +1103,7 @@ screens	PendingWarning	seconds_left	calls	1	src/ui/danger_edge.gd:187	ports::Bad
 resistance	PendingWarning	when_withdrawn	calls	1	src/resistance/happenings.gd:583
 hints	PosterWalls	PRESS_REACH	reads	2	src/player/hints/turn_back_watcher.gd:62	rows::picture_names::PRESS_REACH
 hints	PosterWalls	PRESS_TO_TEAR	reads	1	src/player/hints/turn_back_watcher.gd:59	rows::picture_names::PRESS_TO_TEAR
-day-flow	PosterWalls	use_player	calls	1	src/day/world_simulation.gd:85
+day-flow	PosterWalls	use_player	calls	1	src/day/world_simulation.gd:85	away: nothing keeps her between steps, she is lent for each
 street-things	StreetLamps	glowing	listens	4	src/city/city.gd:700	paint::PictureNow::lamps paint::street_lamps_strength
 houses	StreetLamps	new	makes	1	src/city/city_dressing.gd:55	the-game::StreetLamps
 street-things	StreetLamps	new	makes	1	src/city/city.gd:181	the-game::StreetLamps

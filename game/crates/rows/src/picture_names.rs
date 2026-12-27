@@ -86,6 +86,10 @@ pub const PRESS_REACH: f64 = tuning::PLAYER_BODY_RADIUS + her_numbers::PRAM_BODY
 /// line she adds under it.
 pub const MARK: &str = "props/chalk_mark";
 
+/// The dog a walker walks, as a thought about the pair shows it: the part that is the lesson, not the walker, who
+/// makes no noise.
+pub const WALKED_DOG: &str = "illustrated/walked-dog/badge";
+
 pub const CORRIDOR_MARK: Color = Color::hex(0xb366ff);
 
 /// The case (`about()`) of a bubble that went up on a street that is shut.
