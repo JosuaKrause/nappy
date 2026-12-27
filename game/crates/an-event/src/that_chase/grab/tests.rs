@@ -262,3 +262,35 @@ fn one_who_is_on_his_way_back_takes_nobody() {
     assert_eq!(street.crowd.walkers.len(), 1);
     assert!(core.ended.is_empty() && grab.stage == Stage::Waiting);
 }
+
+/// Whom he runs at is still his out of her picture, though another stands nearer in it.
+#[test]
+fn the_one_he_runs_at_stays_his_out_of_her_view() {
+    let mut street = with_walkers(&[Vec2::new(-150.0, 0.0)]);
+    let mut event = out_of_a_van(&mut street);
+    street.step(&mut event, 0.5 + STEP);
+    // Her picture holds him and not the one he runs at; another walker stands in it, nearer him.
+    street.view.picture = base::Rect::at(here() - Vec2::new(40.0, 100.0), Vec2::new(200.0, 200.0));
+    let other = event.now().place + Vec2::new(0.0, 40.0);
+    street.crowd.walkers.push((WalkerId(7), other, COAT));
+    street.step(&mut event, 1.5);
+    assert!(event.now().is.holding_somebody);
+    assert_eq!(
+        event.seen().holds,
+        Some((here() + Vec2::new(-150.0, 0.0), COAT))
+    );
+}
+
+#[test]
+fn one_out_of_her_picture_is_nobody_he_goes_for() {
+    let mut street = with_walkers(&[Vec2::new(-80.0, 0.0)]);
+    street.view.picture = base::Rect::at(here() - Vec2::new(40.0, 100.0), Vec2::new(200.0, 200.0));
+    let mut event = out_of_a_van(&mut street);
+    let as_put_down = event.now().facing;
+    street.step(&mut event, 0.4);
+    // With nobody to look at he goes on looking the way he was put down: out from the van.
+    assert_eq!((event.now().facing, as_put_down), (Vec2::DOWN, Vec2::DOWN));
+    street.step(&mut event, 0.2);
+    assert_eq!(event.now().phase, EventPhase::Leaving);
+    assert!(event.seen().holds.is_none() && street.crowd.walkers.len() == 1);
+}

@@ -247,3 +247,13 @@ fn with_no_way_to_walk_he_goes_on_straight_away_from_her() {
         on.place
     );
 }
+
+/// So that no picture of him turns to her for a frame before he walks off.
+#[test]
+fn he_faces_away_from_her_in_the_frame_he_is_sent_off() {
+    let her = here() + Vec2::new(300.0, 150.0);
+    let mut guard = FarGuard::default();
+    guard.send_off(Some(-1), here(), false, Some(her));
+    let seen = guard.seen().expect("he walks");
+    assert!(seen.heading.dot(her.direction_to(seen.place)) > 0.999);
+}

@@ -252,3 +252,25 @@ fn a_spent_barrier_brought_back_stands_where_it_is_put_and_walks_nowhere() {
     );
     assert_eq!(post.chaser_side, -1);
 }
+
+/// The barrier across a street that runs across the picture stands up the screen, and its posts left and right of it.
+#[test]
+fn on_a_barrier_that_runs_up_the_screen_the_guard_on_her_side_is_left_or_right() {
+    for (away, side) in [(120.0, 1), (-120.0, -1)] {
+        let mut street = Street::new();
+        let mut post = BarrierPost::default();
+        let mut core = ports::FakeCore::of(&roadblock(), here());
+        core.axis = Vec2::DOWN;
+        let her = here() + Vec2::new(away, 0.0);
+        begun(
+            &mut street,
+            &mut post,
+            &mut core,
+            her,
+            Begin::TheGuardsChase,
+        );
+        let stands = here() + event_boxes::guard_post_offset(true, side);
+        assert_eq!((post.chaser_side, core.place), (side, stands));
+        assert!((core.place.x() - here().x()) * away > 0.0);
+    }
+}

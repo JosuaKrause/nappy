@@ -273,3 +273,40 @@ fn what_is_shown_of_each_bird_is_its_own() {
         assert_eq!(*shown, own);
     }
 }
+
+#[test]
+fn squirrels_stay_down_and_inside_their_spread_as_they_wait_and_warn() {
+    let mut street = Street::new();
+    street.put_her(down(500.0));
+    let mut event = made(&mut street, &flock(true));
+    let built = birds(&event);
+    for (her, seconds) in [(500.0, 4.0), (90.0, 0.9)] {
+        street.put_her(down(her));
+        for _ in 0..(seconds / STEP) as u32 {
+            street.step(&mut event, STEP);
+            assert!(event.seen().flock.iter().all(|one| one.lift == 0.0));
+            assert!(farthest(&event) <= SPREAD + 1e-3);
+        }
+    }
+    assert_ne!(birds(&event), built, "they shuffle about");
+}
+
+/// The middle turns as a way out goes round a corner.
+#[test]
+fn the_file_turns_when_the_middle_turns() {
+    let mut core = ports::FakeCore::of(&flock(true), here());
+    core.phase = EventPhase::Leaving;
+    let mut one = Flock::default();
+    one.is_set_down(&core);
+    for way in [Vec2::RIGHT, Vec2::DOWN] {
+        core.heading = way;
+        for _ in 0..120 {
+            one.fly(&core, STEP);
+        }
+        // The first three, as many as there are squirrels: farther back than that the spread holds them.
+        let file = one.birds.iter().take(3);
+        let behind: Vec<f64> = file.map(|bird| -bird.at.dot(way)).collect();
+        assert!(behind[0] > 0.0 && behind.windows(2).all(|two| two[1] > two[0]));
+        assert!(one.birds.iter().all(|bird| bird.heading == way));
+    }
+}

@@ -698,3 +698,48 @@ fn a_man_who_takes_a_passer_by_does_not_turn_to_her_as_he_gets_out() {
     street.tell(&mut event, &EventWord::GotOutOf { vehicle, at });
     assert_eq!(event.now().facing, Vec2::DOWN);
 }
+
+/// With her view gone on from it: it comes on while the way is still short, and lets go once it is long as well.
+#[test]
+fn on_its_way_round_it_lets_go_only_once_the_way_is_long_and_unseen() {
+    for (aside, lets_go) in [(1.5, false), (9.0, true)] {
+        let mut street = Street::new();
+        street.view = SeenGround::around(down(80.0));
+        let mut event = at_a_wall(&mut street, &dog(), 1.5, LOOKS_ROUND_AFTER + 0.4);
+        assert_eq!(event.now().phase, EventPhase::Running);
+        street.view = SeenGround::around(here() + Vec2::new(900.0, 0.0));
+        let aside = event.now().place - Vec2::new(32.0 * aside, 0.0);
+        street.chase.round = vec![aside, aside + Vec2::new(0.0, 40.0), street.her.place];
+        street.step(&mut event, 3.0 * STEP);
+        assert_eq!(event.now().phase == EventPhase::Leaving, lets_go);
+    }
+}
+
+/// A stand-off closed to lands a few millionths to either side of it: that counts as at it, not as inside it.
+#[test]
+fn a_held_lunge_at_rest_a_hair_inside_its_stand_off_runs_out() {
+    let mut street = Street::new();
+    street.put_her(down(standoff() - 20.0));
+    wall_across(&mut street, 26..27);
+    let mut event = made(&mut street, &comer());
+    street.step(&mut event, 0.3);
+    street.ways.shut.clear();
+    street.put_her(down(standoff() - AT_THE_STAND_OFF * 0.5));
+    street.step(&mut event, 1.2);
+    assert!(event.now().is.chasing && !event.now().is.telegraphing);
+}
+
+#[test]
+fn a_man_who_comes_for_her_turns_to_her_as_he_gets_out() {
+    let man = chaser(
+        |chase| chase.starting_by(Start::SetsOffBesideHer).standing(),
+        false,
+    );
+    let mut street = Street::new();
+    street.put_her(here() + Vec2::new(150.0, 0.0));
+    let mut event = made(&mut street, &man);
+    let at = down(-40.0);
+    let vehicle = street.others.stand(ports::EventNow::standing(&man, at));
+    street.tell(&mut event, &EventWord::GotOutOf { vehicle, at });
+    assert_eq!(event.now().facing, Vec2::RIGHT);
+}
