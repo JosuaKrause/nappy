@@ -56,3 +56,57 @@ fn the_last_nerve_sends_a_normal_run_back_and_ends_a_hard_one() {
     assert!(!taken.went_back_to_the_checkpoint);
     assert_eq!(hard.header().ending(), Ending::Bad);
 }
+
+/// A run taken up from the text of a save written while its day was walked.
+fn taken_up(run: &RunState) -> (RunState, TakenUp) {
+    let text = crate::file_text(run, crate::Walk::Day, "b");
+    let mut back = RunState::new();
+    let resumed = crate::read(&mut back, &text).expect("a save");
+    let (taken, _) = {
+        let mut news = Vec::new();
+        let taken = take_up(&mut back, resumed, &mut news, &mut RunTrace::new());
+        (taken, news)
+    };
+    (back, taken)
+}
+
+#[test]
+fn what_the_lost_day_did_is_given_back() {
+    let mut run = a_run(3, false);
+    run.photograph();
+    run.add_scar("burning_building", base::Vec2::new(1.0, 2.0));
+    let (back, _) = taken_up(&run);
+    assert!(back.attempt_spend().scars().is_empty());
+    assert_eq!(back.header().day(), 5);
+    assert_eq!(back.header().nerves(), 2);
+}
+
+#[test]
+fn a_save_charged_and_written_again_is_not_charged_twice() {
+    let (mut charged, taken) = taken_up(&a_run(3, false));
+    assert!(taken.writes_the_dawn);
+    let dawn = crate::file_text(&charged, crate::Walk::Nothing, "b");
+    let resumed = crate::read(&mut charged, &dawn).expect("a save");
+    let (again, _) = take(&mut charged, resumed.day_under_way);
+    assert!(!again.writes_the_dawn);
+    assert_eq!(charged.header().nerves(), 2);
+}
+
+#[test]
+fn the_checkpoint_a_save_holds_is_where_the_last_nerve_goes() {
+    // Days are won up to the first checkpoint, and two more beyond it.
+    let mut run = RunState::new();
+    run.start_run(4242);
+    let mut news = Vec::new();
+    let mut trace = RunTrace::new();
+    for _ in 1..6 {
+        run.begin_day(&mut trace);
+        run.finish_day(DayResult::Won, None, &mut news, &mut trace);
+    }
+    assert!(run.checkpoint().is_some());
+    run.header_mut().set_nerves(1);
+    let (back, taken) = taken_up(&run);
+    assert!(taken.went_back_to_the_checkpoint);
+    assert_eq!(back.header().day(), 4);
+    assert_eq!(back.header().nerves(), base::tuning::STARTING_NERVES);
+}

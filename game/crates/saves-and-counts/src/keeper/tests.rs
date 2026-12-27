@@ -318,3 +318,12 @@ fn an_old_save_is_read_by_the_same_reader_from_its_text() {
     );
     assert_eq!(taken_over.header().day(), 11);
 }
+
+#[test]
+fn a_run_with_no_save_yet_resumes_nothing() {
+    let around = Around::default();
+    let mut run = a_run();
+    let before = run.clone();
+    assert_eq!(a_keeper().try_resume(&mut run, &around.store), None);
+    assert_eq!(run, before);
+}

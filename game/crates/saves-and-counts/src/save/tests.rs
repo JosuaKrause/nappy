@@ -288,3 +288,43 @@ fn a_checkpoint_is_kept_only_when_it_could_be_given_back() {
         assert_eq!(run.checkpoint(), None, "{unusable:?}");
     }
 }
+
+#[test]
+fn a_save_from_before_any_one_rider_loads_with_that_part_as_a_new_run_has_it() {
+    let mut run = a_run_well_on();
+    run.pelican_mut().count_a_draw();
+    run.facts_mut().set_escape_section(1);
+    run.facts_mut()
+        .record_completed_alley_tile(Cell::new(77, 78));
+    run.facts_mut().set_last_day_seconds(84.5);
+    let text = file_text(&run, Walk::Nothing, "b");
+    let data = record_of(&text);
+    let fresh = record_of(&file_text(&RunState::new(), Walk::Nothing, "b"));
+    let riders = [
+        "completed_resistance_alley_tiles",
+        "escape_section",
+        "fenced_park",
+        "fenced_park_act",
+        "last_day_seconds",
+        "pelican",
+    ];
+    for key in riders {
+        let key = key.to_owned();
+        assert_ne!(data.get(&key), fresh.get(&key), "{key} is set for this");
+        let mut back = RunState::new();
+        assert!(read(&mut back, &without(&text, &key)).is_some(), "{key}");
+        let again = record_of(&file_text(&back, Walk::Nothing, "b"));
+        assert_eq!(again.get(&key), fresh.get(&key), "{key}");
+    }
+    for key in [
+        "build",
+        "checkpoint",
+        "hard_mode",
+        "day_under_way",
+        "section_under_way",
+    ] {
+        let mut back = RunState::new();
+        assert!(read(&mut back, &without(&text, key)).is_some(), "{key}");
+        assert_eq!(back.header().day(), 6, "{key}");
+    }
+}
