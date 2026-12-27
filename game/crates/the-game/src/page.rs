@@ -111,6 +111,8 @@ pub struct Page {
     last_picture: Option<f64>,
     /// The city she walks in is given up, for this.
     leads_to: Option<Anew>,
+    /// When the last run was thrown away, in the page's milliseconds.
+    restarted_at: Option<f64>,
     /// How far the page's start is, as it was said last.
     start: Option<StartMoment>,
 }
@@ -177,6 +179,7 @@ impl Page {
             evening_for: 0,
             last_picture: None,
             leads_to: None,
+            restarted_at: None,
             start: None,
         };
         let build = option_env!("NAPPY_BUILD").unwrap_or("a build of its own");
@@ -237,7 +240,8 @@ impl Page {
                 let play = Play::begin(plays, self.config.clone(), made, run, city, lent.query);
                 match opens {
                     Opens::AtTheTitle => {
-                        self.front.open_the_title(again.is_some());
+                        let since = self.restarted_at.map(|at| (*lent.now - at) / 1000.0);
+                        self.front.open_the_title(since);
                         self.arrival.hold_back();
                     }
                     Opens::AtHerDoor => self.wait_at_her_door(),
@@ -304,7 +308,10 @@ impl Page {
                 if let Some(leads_to) = self.leads_to {
                     self.front = front_of(&self.config, &self.controls);
                     self.run = Some(match leads_to {
-                        Anew::ARun => run_of(self.seed, &self.config),
+                        Anew::ARun => {
+                            self.restarted_at = Some(*lent.now);
+                            run_of(self.seed, &self.config)
+                        }
                         Anew::ItsCheckpoint => play.into_run(),
                     });
                     lent.loading.say("the city", 0, 1);

@@ -78,9 +78,11 @@ impl Front {
         }
     }
 
-    pub fn open_the_title(&mut self, again: bool) {
+    /// `since_restart` is how many seconds ago the last run was thrown away, for a title that stands where one was. Each restart
+    /// makes everything anew, so no title follows a run it could speak of.
+    pub fn open_the_title(&mut self, since_restart: Option<f64>) {
         self.title.open(TitleOpens {
-            again,
+            since_restart,
             new_game: true,
             ..TitleOpens::default()
         });

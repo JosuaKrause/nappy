@@ -474,6 +474,36 @@ fn she_walks_on_after_a_pause_however_the_window_was_left() {
     }
 }
 
+/// A restart comes back to the title it began with, and the press that asked for it, made twice, does not begin the next run.
+#[test]
+fn a_restart_leads_to_the_first_title_and_no_further() {
+    let (mut page, mut desk) = Desk::open_at(table(), "day=5", WIDE, false);
+    let come_to_the_title = |page: &mut Page, desk: &mut Desk| {
+        while !matches!(page.stage, Some(Stage::Walked(_))) {
+            desk.show(page, 0, 0.0, &[]);
+            // As a machine that has the city made at once.
+            desk.now -= 20.0;
+        }
+        assert_eq!(page.front.stands(), Stands::Title);
+    };
+    let is_begun = |page: &Page| page.front.stands() != Stands::Title;
+    come_to_the_title(&mut page, &mut desk);
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 90, is_begun);
+    desk.until(&mut page, 300, is_walked);
+    desk.press(&mut page, Key::Escape);
+    desk.show(&mut page, 1, 0.0, &[key(Key::Sign('R'), true)]);
+    come_to_the_title(&mut page, &mut desk);
+    desk.press(&mut page, Key::Space);
+    for _ in 0..60 {
+        desk.show(&mut page, 1, 0.0, &[]);
+    }
+    assert!(!is_begun(&page), "that press was the last run's");
+    assert!(is_said(&page, "press a button to begin"));
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 90, is_begun);
+}
+
 /// What the log says is what a player sends about a day, whichever it was.
 #[test]
 fn what_the_next_day_notes_reaches_the_log() {
