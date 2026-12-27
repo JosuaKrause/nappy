@@ -41,10 +41,14 @@ impl Look<EventSeen> for DogWalkerLook {
         let (man, dog) = (ModelledFigure::DogWalker, ModelledFigure::WalkedDog);
         let walking = FigurePose::Walking;
         let carried = &seen.carried;
-        // As far on from the step's ground as the walk is drawn.
+        // As far on from the step's ground as the walk is drawn. The dog too is laid between the step before and this
+        // one, on its own ground and in its place beside him, or a paw that stands would slide.
         let on = stage.ground_drawn(man, walking) - seen.travelled;
-        let (ground, its_ground) = (carried.ground + on, carried.dog_ground);
-        let (way, its_way, dog_at) = (seen.way, carried.dog_way, carried.dog_at);
+        let ground = carried.ground + on;
+        let its_ground =
+            DrawnStep::between_ticks(carried.dog_ground, carried.dog_covered_last_step, between);
+        let dog_at = carried.dog_at_before.lerp(carried.dog_at, between);
+        let (way, its_way) = (seen.way, carried.dog_way);
         let barks = dog_barks(seen.intensity);
         let its_pose = if barks {
             FigurePose::WalkingBarking

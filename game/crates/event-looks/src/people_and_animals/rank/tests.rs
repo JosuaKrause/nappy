@@ -1,5 +1,5 @@
 //! The protest and the firefight: who stands where in the row and at which feet, what the placards point at, the
-//! caret under the front row, and the flashes at the muzzles.
+//! caret over the rows, and the flashes at the muzzles.
 
 use super::RankLook;
 use crate::people_and_animals::testing::{Every, Shot, list, near, place, seen, size, standing_at};
@@ -98,7 +98,7 @@ fn a_protester_shows_his_view_and_stride_or_points_at_what_the_placards_point_at
 }
 
 #[test]
-fn the_front_row_of_a_protest_covers_its_caret_and_the_back_row_does_not() {
+fn the_caret_of_a_protest_lies_over_both_of_its_rows() {
     let mut one = protest();
     one.body_place = place();
     one.caret = Some(Caret {
@@ -121,7 +121,7 @@ fn the_front_row_of_a_protest_covers_its_caret_and_the_back_row_does_not() {
     let back = at(&|line| matches!(line.what, Shape::Picture { .. }) && line.feet < place().y());
     assert!(!marks.is_empty() && !front.is_empty() && !back.is_empty());
     assert!(
-        marks.iter().all(|m| front.iter().all(|f| m < f)),
+        marks.iter().all(|m| front.iter().all(|f| f < m)),
         "{marks:?} {front:?}"
     );
     assert!(

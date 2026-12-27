@@ -61,10 +61,12 @@ class Answering extends Fake:
 	func overhangs() -> Overhangs:
 		return null
 
-	## Overrides FakeEvent.add_slices_beside_it.
-	func add_slices_beside_it(slices: Array[Node2D], _feet: PackedVector2Array) -> void:
+	## Overrides FakeEvent.add_slices_beside_it. Where the game puts them for an event no world draws
+	## (`EventInstance.add_slices_beside_it()`): each ahead of the event in its parent, so that at a tie of feet the
+	## event's own lines, its caret among them, are drawn over the slice.
+	func add_slices_beside_it(slices: Array[Node2D], feet: PackedVector2Array) -> void:
+		DrawLayer.add_slices_beside(self, slices, feet)
 		for slice in slices:
-			get_tree().root.add_child(slice)
 			added.append(slice)
 
 
@@ -402,10 +404,8 @@ func _draw(batch: Array[Case]) -> void:
 			words.append("pose=%d" % one.look.call("_pose_now"))
 		words.append("way=%d" % one.look.get("_view_sector"))
 		_lines.append(" ".join(words))
-		_say(one.event, Vector2.ZERO)
-		for node: Node in one.event.added:
-			if is_instance_valid(node) and node is CanvasItem:
-				_say(node as CanvasItem, (node as Node2D).position)
+		for node: Node in _in_the_tree(one.event):
+			_say(node as CanvasItem, Vector2.ZERO if node == one.event else (node as Node2D).position)
 		var nodes := one.event.added.duplicate()
 		one.look.release_nodes()
 		one.event.queue_free()
@@ -416,6 +416,20 @@ func _draw(batch: Array[Case]) -> void:
 	batch.clear()
 	Heard.forget()
 	await _tree.process_frame
+
+
+## The event and what it put beside itself, in the order the engine draws those whose feet are level: their order under
+## their parent. What was never put in the tree comes last, as it was asked for.
+func _in_the_tree(event: Answering) -> Array[Node]:
+	var all: Array[Node] = []
+	var loose: Array[Node] = []
+	for node: Node in event.added:
+		if is_instance_valid(node) and node is CanvasItem:
+			(all if node.get_parent() == event.get_parent() else loose).append(node)
+	all.append(event)
+	all.sort_custom(func(a: Node, b: Node) -> bool: return a.get_index() < b.get_index())
+	all.append_array(loose)
+	return all
 
 
 ## What `canvas` and its children laid, in the order the engine draws them, on a node that stands at `at`.
