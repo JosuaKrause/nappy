@@ -15,7 +15,7 @@ use ports::{
     LiveEvents, SourceId,
 };
 use std::rc::Rc;
-use the_game::{City, Made, Placed, Play, Plays, StandsStill, run_config, run_of};
+use the_game::{City, Made, Placed, Play, Plays, Sent, StandsStill, run_config, run_of};
 
 use Value::{F32, F64, I32, U8, U32};
 
@@ -29,6 +29,46 @@ const OLD_STEPS_BEFORE_A_DAY: u32 = 2;
 pub struct NewGame {
     play: Option<Play>,
     delta: f64,
+    /// What stands in for the resistance.
+    sent: Vec<(u32, Sent)>,
+}
+
+/// The lines of what was sent: the step, what was done, a word, and places by their bits, with tabs between.
+fn sent_of(text: &str) -> Option<Vec<(u32, Sent)>> {
+    let place = |bits: &str| {
+        let part = |from: usize| {
+            let part = u32::from_str_radix(bits.get(from..from + 8)?, 16).ok()?;
+            Some(f32::from_bits(part.swap_bytes()))
+        };
+        Some(Vec2 {
+            x: part(0)?,
+            y: part(8)?,
+        })
+    };
+    let line = |line: &str| {
+        let [step, what, word, places] = line.split('\t').collect::<Vec<_>>()[..] else {
+            return None;
+        };
+        let starts = (0..places.len()).step_by(16);
+        let places: Option<Vec<Vec2>> = starts.map(|from| place(places.get(from..)?)).collect();
+        let sent = match (what, &places?[..]) {
+            ("draws", &[at]) => Sent::Draws {
+                at,
+                reach: word.parse().ok()?,
+            },
+            ("spawns", &[at, facing, ref way @ ..]) => Sent::Spawns {
+                row: word.to_owned(),
+                at,
+                facing,
+                way: way.to_vec(),
+            },
+            ("goes in", []) => Sent::GoesIn(word.parse().ok()?),
+            ("retires", []) => Sent::Retires(word.parse().ok()?),
+            _ => return None,
+        };
+        Some((step.parse().ok()?, sent))
+    };
+    text.lines().map(line).collect()
 }
 
 impl NewGame {
@@ -55,6 +95,11 @@ fn query_of(settings: &str) -> String {
 }
 
 impl Game for NewGame {
+    fn takes_what_was_sent(&mut self, text: &str) -> Result<(), String> {
+        self.sent = sent_of(text).ok_or("a line in it is not one of what was sent")?;
+        Ok(())
+    }
+
     fn begin(&mut self, head: &Head) -> Result<(), String> {
         // A recording is made with no window, where the old game's camera is the steady one.
         let query = query_of(&format!("{} --steady-camera", head.settings));
@@ -74,7 +119,9 @@ impl Game for NewGame {
             clock: Rc::new(StandsStill),
             steps_before: OLD_STEPS_BEFORE_A_DAY,
         };
-        self.play = Some(Play::begin_as(plays, config, made, run, city, &query));
+        let mut play = Play::begin_as(plays, config, made, run, city, &query);
+        play.stand_in_for_the_resistance(std::mem::take(&mut self.sent));
+        self.play = Some(play);
         self.delta = 1.0 / f64::from(head.steps_a_second);
         Ok(())
     }
@@ -287,7 +334,7 @@ impl NewGame {
                     body.is_held_back,
                     car.is_startled(),
                     body.waits_for_people,
-                    body.holds_for_her,
+                    car.is_kept().for_her,
                 ]),
             ]);
         }

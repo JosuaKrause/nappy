@@ -186,7 +186,7 @@ impl Day {
             streets,
             planned,
             her,
-            baby: Baby::new(0.0, false),
+            baby: Baby::new(0.0, config.is_invincible()),
             spec,
             is_doorstep_held: false,
             fountains,

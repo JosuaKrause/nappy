@@ -1271,6 +1271,26 @@ fn an_invincible_day_has_no_dusk() {
     assert!(play.end().is_none());
 }
 
+/// Nor does anything reach the baby, whoever she runs into.
+#[test]
+fn an_invincible_day_lets_nothing_reach_the_baby() {
+    let reached = |query| {
+        let mut play = whole_day(query);
+        let mut most = 0.0;
+        for _ in 0..60 {
+            let runs = HerKeys {
+                way: Vec2::RIGHT,
+                runs: true,
+            };
+            play.step(1.0 / 30.0, runs);
+            most = base::floats::maxf(most, play.day().baby().now().incoming);
+        }
+        most
+    };
+    assert!(reached("day=6") > 0.0);
+    assert_eq!(reached("day=6&invincible"), 0.0);
+}
+
 /// She is out and the baby sleeps: only then does her door end the day, and only while it sleeps.
 #[test]
 fn the_day_is_won_at_her_door_with_the_baby_asleep() {

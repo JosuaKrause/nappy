@@ -943,6 +943,7 @@ impl LaneKind for Walker {
             at_a_hut: self.state != DoorState::Walking,
             inside_a_hut: self.is_inside_a_hut(),
             at_a_curb: self.curb.holds(),
+            for_her: false,
         }
     }
     fn hear_of_the_cars(&mut self, streets: &Streets<'_>) {

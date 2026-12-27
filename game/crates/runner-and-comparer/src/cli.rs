@@ -27,6 +27,7 @@ new game. What a recorded walk holds is in game/recordings/steps/README.md.
     --without GROUPS   Leaves these out.
   play WALK OUT        Plays the walk of a recording again and writes OUT, which may not be there yet.
     --by keys|places   She walks by the recorded keys, or is put where the recording has her (default places).
+    --sent FILE        What the resistance sent in the walk (WALK.sent) stands in for it, as long as it is not written.
     --whole FROM-TO    Writes these steps whole. May be given more than once.
   groups               Prints the groups of a step with their quantities, as game/recordings/steps/groups.tsv has them.
   answers              Prints the table of the questions that are written down, as game/recordings/steps/answers.tsv has
@@ -229,11 +230,19 @@ fn play_file(
     game: Option<&mut dyn Game>,
     out: &mut dyn Write,
 ) -> Result<u8, Refusal> {
-    let taken = take("play", words, &["--by", "--whole"], &["--by"])?;
+    let taken = take(
+        "play",
+        words,
+        &["--by", "--sent", "--whole"],
+        &["--by", "--sent"],
+    )?;
     let mut moved_by = MovedBy::Places;
     let mut whole = Vec::new();
+    let mut sent = None;
     for (flag, value) in taken.flags {
-        if flag == "--by" {
+        if flag == "--sent" {
+            sent = Some(value);
+        } else if flag == "--by" {
             moved_by = MovedBy::of_word(value)
                 .ok_or_else(|| Refusal::Words(format!("--by takes `keys` or `places`: {value}")))?;
         } else {
@@ -245,6 +254,11 @@ fn play_file(
     })?;
     let [walk, to] = taken.files;
     let mut walk = open(walk)?;
+    if let Some(sent) = sent {
+        let text = std::fs::read_to_string(sent).map_err(|error| in_file(sent, error))?;
+        game.takes_what_was_sent(&text)
+            .map_err(|why| Fault::new(format!("{sent}: {why}")))?;
+    }
     let file = File::create_new(to).map_err(|error| in_file(to, error))?;
     let played =
         play(&mut walk, game, moved_by, whole, BufWriter::new(file)).inspect_err(|_| {

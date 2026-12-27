@@ -2,6 +2,7 @@
 
 use crate::events::AmongTheOthers;
 use crate::people::{Streets, seen_from};
+use crate::stands_in::{Sent, StandsIn};
 use crate::{City, Counted, Day, DayEnd, Events, Made, People, words};
 use atlas_and_ground::GroundAsk;
 use base::{Cell, DrawKind, Rect, RunTrace, Vec2, tuning};
@@ -61,6 +62,8 @@ pub struct Play {
     events: Option<Events>,
     /// What the last picture found of all that excites the baby, `None` before the first of the day.
     pub(crate) lands: Option<AllThatLands>,
+    /// What the resistance sent, where a recorded walk brings it along.
+    stands_in: StandsIn,
     /// How often a car has struck her.
     strikes: u32,
     /// The scenery's clock.
@@ -119,6 +122,7 @@ impl Play {
             plays,
             events,
             lands: None,
+            stands_in: StandsIn::default(),
             strikes: 0,
             seconds: 0.0,
             solid: Vec::new(),
@@ -128,6 +132,19 @@ impl Play {
             trace,
             list,
         }
+    }
+
+    /// Has `sent` stand in for the resistance, which is not written yet: what it sent at dawn is sent now, the rest in its
+    /// steps. Asked once, before the first step.
+    pub fn stand_in_for_the_resistance(&mut self, sent: Vec<(u32, Sent)>) {
+        self.stands_in = StandsIn::of(sent);
+        self.send_what_was_sent();
+    }
+
+    fn send_what_was_sent(&mut self) {
+        let mut stands_in = std::mem::take(&mut self.stands_in);
+        self.with_the_events(|events, among| stands_in.step(events, among));
+        self.stands_in = stands_in;
     }
 
     /// One step of a day: one walk over the order of `ports`, and the only one. **Once the day is over the parts of the same
@@ -228,6 +245,7 @@ impl Play {
                 self.people
                     .step(streets, self.day.her.now(), seen, delta, says);
             }
+            StepPart::Resistance => self.send_what_was_sent(),
             StepPart::Events => {
                 self.with_the_events(|events, among| events.step(delta, among));
                 self.stand_the_heaps_anew();
@@ -269,7 +287,6 @@ impl Play {
             // The crowd steps it itself, within its own part.
             StepPart::CarFreeStart
             // Nobody is there yet who steps in these.
-            | StepPart::Resistance
             | StepPart::LedByAScene
             | StepPart::BuildingClock
             | StepPart::Contact

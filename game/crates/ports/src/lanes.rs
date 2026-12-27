@@ -178,7 +178,7 @@ pub struct Streets<'a> {
     pub moves: &'a mut Moves,
 }
 
-/// What keeps a walker where he is.
+/// What keeps somebody of the crowd where they are.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct KeptBy {
     /// He is on his way into a hut, in it or on his way out.
@@ -186,6 +186,8 @@ pub struct KeptBy {
     pub inside_a_hut: bool,
     /// He waits at a curb for a car or for the light.
     pub at_a_curb: bool,
+    /// A car stands for her, or brakes to.
+    pub for_her: bool,
 }
 
 /// One body of the crowd, from its making until the crowd lets it go.

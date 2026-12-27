@@ -19,6 +19,18 @@ static func order(which: int, first := 0.0, second := 0.0, third := 0.0, fourth 
 	orders.append_array([which, first, second, third, fourth])
 
 
+## **What the resistance sent among the live events**, a line each, for a game that has no resistance yet (README.md, "What the
+## resistance sent"): the step, 0 for the dawn, what was done, a word and places by their bits.
+static var sent: Array[String] = []
+## Who was sent so far, in order, by the engine's number.
+static var were_sent: Array[int] = []
+static var step := 0
+
+
+static func sends(what: String, word: String, places: PackedVector2Array) -> void:
+	sent.append("%d\t%s\t%s\t%s" % [step, what, word, places.to_byte_array().hex_encode()])
+
+
 ## Which part of the step runs, by its name in `ports::StepPart`; "" where none does, and then nothing asked is noted.
 static var part := ""
 ## Who of that part asks: `walker` or `event` and its place among them; "" and 0 for the part itself.

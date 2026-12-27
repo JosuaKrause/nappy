@@ -24,8 +24,8 @@ use base::{
 };
 use facts::{CityNow, CrowdLanes, Mover, Moves, WorldMap, map::tiles::Tile};
 use ports::{
-    Berth, CrowdSeen, HerOnTheStreet, LaneBody, LaneKey, LaneNow, PastHerAnswer, RoadBefore,
-    Streets,
+    Berth, CrowdSeen, HerOnTheStreet, KeptBy, LaneBody, LaneKey, LaneNow, PastHerAnswer,
+    RoadBefore, Streets,
 };
 use std::rc::Rc;
 
@@ -641,6 +641,12 @@ impl LaneKind for Car {
     fn be_told_of_the_junction(&mut self, is_free_but_for_people: bool, is_red: bool) {
         self.is_free_but_for_people = is_free_but_for_people;
         self.is_at_red = is_red;
+    }
+    fn is_kept(&self) -> KeptBy {
+        KeptBy {
+            for_her: self.stopped_for_her,
+            ..KeptBy::default()
+        }
     }
     fn waits_for_people(&self) -> bool {
         self.before_people.waits_before_the_junction

@@ -10,16 +10,16 @@ use crate::ground::GroundNow;
 use crate::people::People;
 use crate::{City, Made};
 use an_event::{EveryAbility, Kit, WayOn};
-use base::{Cell, RunTrace};
+use base::{Cell, RunTrace, Vec2};
 use dawn_draws::DawnDraws;
 use dawn_phases::PartsOfADay;
-use facts::{CityNow, DayStreets, DayWalk, Mover, RunState, ThroughRoads};
+use facts::{CityNow, DayStreets, DayWalk, EventId, Mover, RunState, ThroughRoads};
 use finding_the_way::{ChaseWay, Navigator, SpawnSiting, WayPastHer};
 use picture_tables::PlacementPictures;
 use ports::{
-    AllThatLands, AroundHer, Comes, DawnsDraw, DayReach, FrontOrder, GroundForRows, HerOrder,
-    JudgeAsk, MakesTheDraw, MakesTheRules, Owed, OwnsWarnings, PlaceBook, PlaceJudge, RulesAsk,
-    SendAsk, SendsToHer, Told, Warned, WarningId, WorkClock,
+    AllThatLands, AroundHer, Comes, DawnsDraw, DayReach, EventWord, EventsAtHand as _, FrontOrder,
+    GroundForRows, HerOrder, JudgeAsk, MakesTheDraw, MakesTheRules, Owed, OwnsWarnings, PlaceBook,
+    PlaceJudge, RulesAsk, SendAsk, SendsToHer, Spawn, Told, Warned, WarningId, WorkClock,
 };
 use std::rc::Rc;
 use street_judge::{PlanBuilder, StreetRules};
@@ -177,6 +177,30 @@ impl Events {
             manager.living_mut().stream_around(at, &mut around.on());
         });
         self.cars_leave.clear();
+    }
+
+    /// The units round `at` that are not drawn yet, before something is laid there.
+    pub(crate) fn draw_round(&mut self, at: Vec2, reach: f64, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |manager, sender, around| {
+            let (living, warnings) = manager.at_hand();
+            sender.ask(
+                SendAsk::TheGroundRound(at, reach),
+                &mut around.around_her(living, warnings),
+            );
+        });
+    }
+
+    /// Somebody outside the day's plan comes.
+    pub(crate) fn spawn(&mut self, asked: &Spawn, among: &mut AmongTheOthers<'_>) -> EventId {
+        self.lent(among, |manager, _, around| {
+            manager.living_mut().spawn(&mut around.on(), asked)
+        })
+    }
+
+    pub(crate) fn tell(&mut self, who: EventId, word: EventWord, among: &mut AmongTheOthers<'_>) {
+        self.lent(among, |manager, _, around| {
+            manager.living_mut().tell(&mut around.on(), None, who, word);
+        });
     }
 
     /// [`ports::StepPart::Events`].
