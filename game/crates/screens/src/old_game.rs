@@ -374,8 +374,9 @@ fn new_items(list: &DrawList, sheet: &Sheet) -> Vec<Item> {
                 size,
                 outline,
             } => {
-                let (width, edge) =
-                    outline.map_or((0.0, 0), |(width, color)| (width, bytes_of(color)[3]));
+                let (width, edge) = outline.map_or((0.0, 0), |(width, color)| {
+                    (width * crate::text::OUTLINE_SIZE, bytes_of(color)[3])
+                });
                 (
                     "text",
                     format!("{} [{width}/{edge}]", words_of(words)),
