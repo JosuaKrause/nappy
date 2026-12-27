@@ -1,6 +1,6 @@
 //! Writes quads, and breaks them into as few calls as the order of the list allows.
 
-use base::{Color, Rect, Vec2};
+use base::{Color, Rect, Vec2, floats};
 use paint::card::{CardCall, CardTarget, CardTexture, CardWork, QUAD_BYTES, READS};
 
 /// How a quad's pixels are worked out: the numbers `pictures.frag` knows them by.
@@ -20,6 +20,8 @@ pub(crate) enum Way {
     Water = 5,
     /// [`Way::Outline`] of a picture that is read smooth.
     SmoothOutline = 6,
+    /// The tint in the shape of a letter, whose sheet says how far its edge is ([`sharp`]).
+    Letter = 7,
 }
 
 /// Added to a [`Way`]: `quad.vert` and `pictures.frag` read them.
@@ -41,8 +43,15 @@ pub(crate) struct Quad {
     pub way: Way,
     /// Any of the three above.
     pub also: u8,
-    /// The first of the sheet's rows of colors.
+    /// The first of the sheet's rows of colors; of a letter, how sharp its edge is and where ([`sharp`]).
     pub row: u16,
+}
+
+/// How a letter's edge is told in [`Quad::row`]: over how many px of the canvas its cover goes from none to whole, in halves
+/// of a px, and how many px outside its edge its outline ends, in sixteenths.
+pub(crate) fn sharp(reach: f64, outline: f64) -> u16 {
+    let byte = |number: f64| floats::clampf(number.round(), 0.0, 255.0) as u8;
+    u16::from_le_bytes([byte(reach * 2.0), byte(outline * 16.0)])
 }
 
 /// The numbers of a rectangle, as the card is told them.
@@ -72,7 +81,7 @@ impl Pen {
     /// Lays one quad over what is on the canvas. A call ends only where a seventeenth picture would have to be read.
     pub(crate) fn lay(&mut self, quad: &Quad, from: Option<CardTexture>, work: &mut CardWork) {
         let read = from.map_or(0, |texture| self.read_of(texture, work));
-        self.is_mixed |= matches!(quad.way, Way::Smooth | Way::Water | Way::SmoothOutline);
+        self.is_mixed |= matches!(quad.way, Way::Smooth | Way::Water | Way::SmoothOutline | Way::Letter);
         write(quad, read, work);
     }
 

@@ -9,6 +9,8 @@ what is on them.
 
 - `sheets/<name>.webp`: each sheet without loss in about two thirds of its bytes, the colors under what
   is wholly clear included, since the card mixes them in at an edge;
+- `sheets/letters.webp`: the sheet of letters, which is on no list of the bake's, and beside it the
+  license of its font, which goes wherever the letters go;
 - `pictures.txt`: the bake's own table of that name (`tools/bake-without-godot/src/table.rs` says its
   form), then a line `rest` and under it, as one record, what else `picture_sizes.json` has: the boxes
   of the modelled figures and the outlines of what stands on roofs. The sizes themselves are left out,
@@ -40,6 +42,10 @@ ROOT = Path(__file__).resolve().parent.parent
 BAKED = ROOT / "build" / "bake-without-godot"
 PACKED = ROOT / "build" / "page-sheets"
 SIZES = ROOT / "game" / "crates" / "rows" / "data" / "picture_sizes.json"
+# The sheet of letters and the table of it that the program carries (`game/crates/text-and-menus`).
+LETTERS = "letters"
+CARRIED = ROOT / "game" / "crates" / "text-and-menus" / "src" / "letter_sheet" / "letters.txt"
+LICENSE = ROOT / "game" / "fonts" / "open-sans" / "OFL.txt"
 # What of the packing changes a packed file, so that another way of packing finds none of the old ones.
 WAY = "lossless-exact-q100-m6"
 
@@ -111,6 +117,10 @@ def main() -> int:
     if not (BAKED / "regions.json").is_file():
         print("page-files.py: the sheets are not baked: tools/bake-atlases.sh --without-godot", file=sys.stderr)
         return 1
+    if (BAKED / f"{LETTERS}.txt").read_text() != CARRIED.read_text():
+        print(f"page-files.py: the sheet of letters is not the one {CARRIED.relative_to(ROOT)} tells of", file=sys.stderr)
+        return 1
+    shutil.copyfile(LICENSE, into / "letters-license.txt")
     regions = json.loads((BAKED / "regions.json").read_text())
     baked = (BAKED / "pictures.txt").read_text()
     (into / "pictures.txt").write_text(with_the_rest(baked, json.loads(SIZES.read_text())))
@@ -118,7 +128,7 @@ def main() -> int:
     (into / "sheets").mkdir(exist_ok=True)
     PACKED.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor() as workers:
-        for name, packed in workers.map(pack, [BAKED / f"{name}.png" for name in regions["pages"]]):
+        for name, packed in workers.map(pack, [BAKED / f"{name}.png" for name in [*regions["pages"], LETTERS]]):
             shutil.copyfile(packed, into / "sheets" / f"{name}.webp")
     tell_the_names(into / "index.html", name_by_content(into))
     return 0

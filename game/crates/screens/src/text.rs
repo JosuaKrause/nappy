@@ -38,6 +38,9 @@ pub(crate) fn line_height(size: f64) -> f64 {
 /// What the engine's theme puts between two lines of a label.
 pub(crate) const LINE_SPACING: f64 = 3.0;
 
+/// The engine strokes an outline of size 40 as 10 px on every side: seen in what it draws.
+pub(crate) const OUTLINE_SIZE: f64 = 4.0;
+
 /// How a line looks.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Style {
@@ -56,10 +59,10 @@ impl Style {
         }
     }
 
-    /// The same under an outline of black, this wide and this solid.
-    pub(crate) fn outlined(self, width: f64, alpha: f64) -> Self {
+    /// The same under an outline of black, this solid and as wide as the engine draws one of this size.
+    pub(crate) fn outlined(self, size: f64, alpha: f64) -> Self {
         Self {
-            outline: Some((width, Color::BLACK.faded_to(alpha))),
+            outline: Some((size / OUTLINE_SIZE, Color::BLACK.faded_to(alpha))),
             ..self
         }
     }

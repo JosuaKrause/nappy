@@ -109,23 +109,35 @@ impl State {
     }
 }
 
-#[derive(Default)]
+/// What each letter's advance is, in 2048 of an em, by its code: the table of the page's own sheet, which is lent as a file
+/// since no part names another. So these lines are held with the widths they have on the page.
+const LETTERS: &str = include_str!("../../text-and-menus/src/letter_sheet/letters.txt");
+
 struct Sheet {
-    /// The advance of each letter at each size, as the old font has it.
-    advances: BTreeMap<(i64, char), f64>,
+    advances: BTreeMap<u32, f64>,
     pictures: Vec<(String, Vec2)>,
 }
 
+impl Default for Sheet {
+    fn default() -> Self {
+        let advance = |line: &str| {
+            let mut words = line.split(' ');
+            let mut next = || words.next().and_then(|word| word.parse::<u32>().ok());
+            (next().expect("a code"), f64::from(next().expect("a width")))
+        };
+        Self {
+            advances: LETTERS.lines().skip(2).map(advance).collect(),
+            pictures: Vec::new(),
+        }
+    }
+}
+
 impl Sheet {
-    /// Takes a line that says what a letter or a picture measures; false for any other.
+    /// Takes a line that says what a letter or a picture measures; false for any other. The old engine's own answer for a
+    /// single letter is let go: it lays a line otherwise than its letters' answers add up to, by up to 8 px.
     fn learn(&mut self, parts: &[String]) -> bool {
         match parts[0].as_str() {
-            "glyph" => {
-                let code = u32::try_from(whole(&parts[2])).expect("a code");
-                let letter = char::from_u32(code).expect("a letter");
-                self.advances
-                    .insert((whole(&parts[1]) * 10, letter), short(&parts[3]));
-            }
+            "glyph" => {}
             "region" => {
                 if !self.pictures.iter().any(|(name, _)| *name == parts[1]) {
                     let size = Vec2::new(short(&parts[2]), short(&parts[3]));
@@ -138,26 +150,14 @@ impl Sheet {
     }
 }
 
-/// Sizes are kept in tenths, since a checkbox's letters are half as large again.
-fn tenths(size: f64) -> i64 {
-    (size * 10.0).round() as i64
-}
-
 impl Letters for Sheet {
     fn letter(&self, letter: char, size: f64, outline: Option<f64>) -> Option<Letter> {
-        let own = self.advances.get(&(tenths(size), letter)).copied();
-        let width = own.or_else(|| {
-            // A size the old game did not lay: the nearest one's, to scale.
-            self.advances
-                .iter()
-                .filter(|((_, one), _)| *one == letter)
-                .min_by_key(|((at, _), _)| (at - tenths(size)).abs())
-                .map(|((at, _), wide)| wide * size * 10.0 / *at as f64)
-        })?;
+        let width = self.advances.get(&u32::from(letter))? * size / 2048.0;
         let past = outline.unwrap_or(0.0);
         Some(Letter {
             sheet: SheetId(0),
             from: Rect::new(0.0, 0.0, 1.0, 1.0),
+            reach: 1.0,
             on: Rect::new(0.0, -size, width, size).grow(past),
             width,
         })
@@ -372,7 +372,9 @@ fn new_items(list: &DrawList, sheet: &Sheet) -> Vec<Item> {
                 outline,
             } => {
                 let (width, edge) =
-                    outline.map_or((0.0, 0), |(width, color)| (width, bytes_of(color)[3]));
+                    outline.map_or((0.0, 0), |(width, color)| {
+                        (width * crate::text::OUTLINE_SIZE, bytes_of(color)[3])
+                    });
                 (
                     "text",
                     format!("{} [{width}/{edge}]", words_of(words)),
