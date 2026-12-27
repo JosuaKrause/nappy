@@ -202,3 +202,59 @@ fn the_summarys_restart_is_held_by_one_finger_and_nothing_else_goes_on_meanwhile
         assert_eq!(summary.step(0.02), None, "nor does the release");
     }
 }
+
+/// The line the old label of hints keeps, though it says nothing here, holds its height between the brief and the
+/// buttons.
+#[test]
+fn the_buttons_stand_under_the_brief_and_the_empty_line_under_it() {
+    let (_, list) = shown(model());
+    let lines = lines_of(&list);
+    let brief = line_of(&lines, "A brief.");
+    let under = brief.at.y() - crate::text::ascent(26.0) + crate::text::line_height(26.0);
+    let restart = pictures_of(&list)
+        .into_iter()
+        .find(|one| one.0 == "ui/restart")
+        .expect("a restart")
+        .1;
+    assert_eq!(
+        restart.y() - 46.0,
+        under + 2.0 * GAP + crate::text::line_height(13.0)
+    );
+}
+
+#[test]
+fn a_key_held_down_does_not_go_on_again() {
+    for way in [Key::Space, Key::Enter] {
+        let (mut summary, _) = shown(model());
+        let repeat = ScreenInput::Key {
+            key: way,
+            is_down: true,
+            is_repeat: true,
+            has_modifier: false,
+        };
+        assert_eq!(summary.input(&repeat, FLAT), None);
+    }
+}
+
+/// A reason for a loss that does not fit the column breaks after a sentence, and so does nothing else of the column
+/// reach past it.
+#[test]
+fn a_long_title_breaks_after_a_sentence_and_no_line_is_wider_than_the_column() {
+    // Every letter is 20 px wide at this size: each sentence fits the column and the two together do not.
+    let first = "A first sentence of the reason.";
+    let second = "Another one that says what comes now.";
+    let long = Summary {
+        title: format!("{first} {second}"),
+        is_the_title_a_sentence: true,
+        note: "word ".repeat(120).trim().to_owned(),
+        ..model()
+    };
+    let (_, list) = shown(long);
+    let lines = lines_of(&list);
+    assert_eq!(line_of(&lines, first).size, 40.0);
+    assert_eq!(line_of(&lines, second).size, 40.0);
+    for line in &lines {
+        let wide = 2.0 * (middle_of(line) - line.at.x());
+        assert!(wide <= 900.0, "{}: {wide}", line.words);
+    }
+}

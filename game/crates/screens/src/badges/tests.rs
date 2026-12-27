@@ -309,3 +309,25 @@ fn the_soonest_badge_lies_on_the_others() {
         assert_eq!(pair[1].color, palette::MARK_COSTLY);
     }
 }
+
+/// The dark disc is ringed in the color of what it costs.
+#[test]
+fn a_badges_disc_is_ringed_in_its_color() {
+    let rows = rows();
+    for (ends_the_day, color) in [(true, palette::MARK_LETHAL), (false, palette::MARK_COSTLY)] {
+        let row = announcing(&rows, ends_the_day);
+        let edge = measured(&[warned(row, 1, Vec2::new(6400.0, 0.0), 1.0)]);
+        let shown = drawn(|paper, list| edge.draw(camera(), FLAT, paper, list));
+        let middle = Vec2::new(1280.0 - 104.0, 360.0);
+        let ring = shown.iter().find_map(|one| match &one.what {
+            Shape::Line(points, _) if points.len() == 28 => Some((points.clone(), one.tint)),
+            _ => None,
+        });
+        let (points, tint) = ring.expect("a ring");
+        assert_eq!(tint, color);
+        assert_eq!(points[0], points[27]);
+        for point in points {
+            assert!((point.distance_to(middle) - 34.0 * 0.72).abs() < 1e-3);
+        }
+    }
+}

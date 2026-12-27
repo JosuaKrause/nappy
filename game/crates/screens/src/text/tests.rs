@@ -170,3 +170,18 @@ pub(crate) fn middle_of(line: &Line) -> f64 {
 pub(crate) fn is_near(a: f64, b: f64) -> bool {
     (a - b).abs() < 1e-5
 }
+
+/// A button's symbol is a letter's height each way and stands in the middle of its line.
+#[test]
+fn a_symbol_in_a_line_of_help_stands_in_the_middle_of_its_height() {
+    let shown = drawn(|paper, list| {
+        let style = Style::plain(20.0, Color::WHITE);
+        help(list, paper, "go {pause}", 100.0, 50.0, style);
+    });
+    let symbol = shown.iter().find_map(|one| match &one.what {
+        Shape::Picture { on, .. } => Some(*on),
+        _ => None,
+    });
+    // A line of 20 px letters is 28 px high.
+    assert_eq!(symbol.expect("the symbol").position.y(), 54.0);
+}

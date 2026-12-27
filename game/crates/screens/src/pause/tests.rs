@@ -184,3 +184,40 @@ fn the_pause_stands_in_the_middle_from_the_run_down_to_its_two_buttons_with_thei
     assert!(go_on.x() < restart.x());
     assert_eq!(go_on.y(), restart.y());
 }
+
+#[test]
+fn the_lesson_breaks_between_its_sentences() {
+    let (mut pause, ..) = open(false);
+    let lines = lines_of(&drawn(|paper, list| pause.draw(paper, list)));
+    let lesson: Vec<&str> = lines
+        .iter()
+        .filter(|line| line.size == 32.0)
+        .map(|line| line.words.as_str())
+        .collect();
+    assert!(lesson.len() > 1, "{lesson:?}");
+    assert!(lesson.iter().all(|line| line.ends_with('.')), "{lesson:?}");
+}
+
+/// The round disc under the point `at`, by its color.
+fn disc_at(pause: &mut Pause, at: Vec2) -> Color {
+    let shown = drawn(|paper, list| pause.draw(paper, list));
+    let disc = shown.iter().find(|one| match &one.what {
+        Shape::Outline(points) if points.len() == 64 => (points[0].x() - 46.0 - at.x()).abs() < 1.0,
+        _ => false,
+    });
+    disc.expect("a disc").tint
+}
+
+/// A thumb rests on nothing: the mouse a touch device makes up lights no button.
+#[test]
+fn a_mouse_that_rests_lights_a_button_and_a_touch_devices_does_not() {
+    for (has_touch, color) in [
+        (false, base::palette::BUTTON_HOVER),
+        (true, base::palette::BUTTON_FILL),
+    ] {
+        let fit = ScreenFit { has_touch, ..FLAT };
+        let (mut pause, go_on, _) = open(false);
+        pause.input(&ScreenInput::Hovered(go_on), fit);
+        assert_eq!(disc_at(&mut pause, go_on), color, "{has_touch}");
+    }
+}

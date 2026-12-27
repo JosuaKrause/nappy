@@ -422,3 +422,42 @@ fn hard_mode_catches_a_press_past_its_box_and_no_further() {
     assert!(checked_at(least - 6.0 - 27.0));
     assert!(!checked_at(least - 6.0 - 29.0));
 }
+
+/// The first button pressed is the one that begins, and a press the restart's guard swallows leaves nothing lit.
+#[test]
+fn a_second_press_changes_nothing_and_a_swallowed_one_leaves_no_button_lit() {
+    let mouse = |x| ScreenInput::Down(Pointer::Mouse, Vec2::new(x, 480.0));
+    let mut title = open(TitleOpens::default());
+    give(&mut title, mouse(240.0), FLAT);
+    give(&mut title, mouse(1040.0), FLAT);
+    assert_eq!(title.step(0.02), None);
+    assert_eq!(title.step(0.02), begins(Mode::Joystick, false, false));
+    let mut title = open(TitleOpens {
+        since_restart: Some(0.0),
+        ..TitleOpens::default()
+    });
+    give(&mut title, mouse(640.0), FLAT);
+    assert_eq!(title.step(0.02), None);
+    assert_eq!(title.step(0.02), None, "swallowed");
+    let shown = drawn(|paper, list| title.draw(paper, list));
+    let lit = shown.iter().any(|one| one.tint == palette::BUTTON_PRESSED);
+    assert!(!lit);
+}
+
+#[test]
+fn a_title_opened_again_has_its_box_as_the_run_has_it_and_not_as_it_was_left() {
+    let new_game = TitleOpens {
+        new_game: true,
+        ..TitleOpens::default()
+    };
+    let mut title = open(new_game);
+    give(&mut title, key(Key::Sign('H')), FLAT);
+    assert!(title.is_checked());
+    title.open(new_game);
+    assert!(!title.is_checked());
+    title.open(TitleOpens {
+        in_hard_mode: true,
+        ..new_game
+    });
+    assert!(title.is_checked());
+}

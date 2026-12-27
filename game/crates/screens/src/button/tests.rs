@@ -74,3 +74,19 @@ fn a_held_disc_is_lit_the_same_for_a_finger_as_for_the_mouse() {
         assert_eq!(looks(&button).0, palette::BUTTON_FILL);
     }
 }
+
+/// The symbol is light on the dark disc, in its middle and well inside it.
+#[test]
+fn a_button_carries_its_symbol_in_its_middle() {
+    let middle = Vec2::new(100.0, 200.0);
+    let button = ModeButton::new(Symbol::Tap, "", middle);
+    let shown = drawn(|paper, list| button.draw(paper, list));
+    let symbol = shown.iter().find_map(|one| match &one.what {
+        Shape::Picture { on, .. } => Some((*on, one.tint)),
+        _ => None,
+    });
+    let (on, tint) = symbol.expect("a symbol");
+    assert_eq!(tint, palette::BUTTON_SYMBOL);
+    assert_eq!(on.center(), middle);
+    assert!(on.size.length() < 2.0 * RADIUS, "{on:?}");
+}

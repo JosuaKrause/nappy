@@ -1,6 +1,6 @@
 use super::*;
 use crate::text::tests::{Line, drawn, is_near, line_of, lines_of, texts_of};
-use base::{CitySizes, Rect, StreetLattice};
+use base::{BabyState, CitySizes, Rect, StreetLattice};
 use ports::Alert;
 use rows::event_catalogue::EventCatalogue;
 use std::rc::Rc;
@@ -123,7 +123,7 @@ fn the_pause_is_named_once_after_she_has_walked_and_then_stood_three_seconds_of_
     assert!(named(&hud));
     stand(&mut hud, &run, 0.0, 0.0, false, 8.0);
     stand(&mut hud, &run, walking, 0.0, false, 1.0);
-    stand(&mut hud, &run, 0.0, 0.0, false, 9.0);
+    stand(&mut hud, &run, 0.0, 0.0, false, 3.0);
     assert!(!named(&hud), "once a run");
 }
 
@@ -595,4 +595,51 @@ fn each_arrow_has_its_own_color() {
             .find(|one| matches!(one.what, paint::Shape::Outline(_)));
         assert_eq!(chevron.expect("a chevron").tint, color);
     }
+}
+
+/// The developer's lines say what the run and the baby are at.
+#[test]
+fn the_developers_lines_name_the_nerves_the_babys_state_and_the_errands_done() {
+    let run = run_with_a_task();
+    let mut hud = Hud::new(HudSetup {
+        is_debug: true,
+        lessons_learned: true,
+        ..HudSetup::default()
+    });
+    hud.use_the_day(&DaySpec::for_day(9, 210.0), false);
+    let said = |baby: &BabyNow| {
+        let lines = lines_of(&picture(&hud, &run, baby));
+        let words: Vec<String> = lines.into_iter().map(|line| line.words).collect();
+        words.join("|")
+    };
+    let stars = texts::nerve_stars(run.header().nerves());
+    assert!(said(&BabyNow::awake()).contains(&format!("nerves {stars}")));
+    assert!(said(&BabyNow::awake()).contains("resistance *...."));
+    for (state, word) in [
+        (BabyState::Awake, "|awake"),
+        (BabyState::Asleep, "|asleep - go home"),
+        (BabyState::Crying, "|crying - day lost"),
+    ] {
+        let mut baby = BabyNow::awake();
+        baby.state = state;
+        assert!(said(&baby).ends_with(word), "{word}");
+        baby.stall = "too loud";
+        assert!(said(&baby).ends_with("(not settling: too loud)"), "{word}");
+    }
+}
+
+/// The escape's sections are walked against a clock to the hundredth.
+#[test]
+fn a_section_of_the_escape_counts_its_clock_in_hundredths() {
+    let run = run_on(2);
+    let mut hud = Hud::new(HudSetup::default());
+    let clock = |hud: &Hud| {
+        let lines = said(hud, &run, &BabyNow::awake(), 61.5);
+        let line = lines.into_iter().find(|line| line.3 == 22.0);
+        line.expect("a clock").0
+    };
+    hud.use_the_day(&DaySpec::for_day(2, 210.0), false);
+    assert_eq!(clock(&hud), RunState::format_clock_seconds(61.5));
+    hud.use_the_day(&DaySpec::for_section(1, 90.0, "", "full"), false);
+    assert_eq!(clock(&hud), RunState::format_clock_hundredths(61.5));
 }
