@@ -366,13 +366,16 @@ impl Day {
     }
 
     /// Day 1's morning: her `walk` waits inside while the view comes back along `line` from the park to `her_view`,
-    /// the middle of what her camera shows, `picture` the ground it shows.
+    /// the middle of what her camera shows, `picture` the ground it shows. The ground to keep cars off is asked for at
+    /// once, since `her` already waits inside.
     pub fn open_with_a_shot(
         &mut self,
         walk: StepOut,
         line: &[Vec2],
         her_view: Vec2,
         picture: Rect,
+        her: &HerNow,
+        news: &mut Vec<SceneNews>,
     ) {
         if let Moment::Morning(morning) = &mut self.moment {
             // The rest on the park is counted from the picture's being whole, so under a fade it waits for that.
@@ -381,7 +384,9 @@ impl Day {
             } else {
                 0.0
             };
-            morning.shot = Some(OpeningShot::begin(line, her_view, whole_in, picture));
+            let shot = OpeningShot::begin(line, her_view, whole_in, picture);
+            news.extend(held_for_the_shot(Some(&walk), &shot, None, her));
+            morning.shot = Some(shot);
             morning.walk = Some(walk);
         }
     }
@@ -489,35 +494,29 @@ impl Day {
             }
             return;
         }
-        // A door that opens in this step is counted from the next one.
-        let has_the_door = self.door.is_some();
+        // Her door counts before the shot looks at it: the cars' ground shrinks by what is left after this step, and
+        // a door the shot opens here is counted from the next one.
+        if self
+            .door
+            .as_mut()
+            .is_some_and(|door| door.count(delta, her, orders))
+        {
+            self.engage(news);
+        }
         if let Moment::Morning(morning) = &mut self.moment
             && let Some(shot) = &mut morning.shot
         {
-            let takes = morning
-                .walk
-                .as_ref()
-                .map_or(0.0, |walk| DoorOpening::takes(walk, her));
-            let has_left = self
-                .door
-                .as_ref()
-                .map_or(0.0, |door| door.seconds_until_she_steps_out(her));
-            if let Some(ground) = shot.held_ground(takes, has_left) {
-                news.push(SceneNews::HoldCarsOn(ground));
-            }
+            news.extend(held_for_the_shot(
+                morning.walk.as_ref(),
+                shot,
+                self.door.as_ref(),
+                her,
+            ));
             if shot.step(delta)
                 && let Some(walk) = morning.walk.take()
             {
                 self.door = Some(DoorOpening::begin(walk, fronts));
             }
-        }
-        if has_the_door
-            && self
-                .door
-                .as_mut()
-                .is_some_and(|door| door.count(delta, her, orders))
-        {
-            self.engage(news);
         }
     }
 
@@ -668,6 +667,19 @@ impl Day {
             })
             .map(|(&exit, _)| exit)
     }
+}
+
+/// The ground the shot keeps cars off as it stands, by what her door still takes: the whole sequence while she waits
+/// (`walk`), its rest once it runs (`door`).
+fn held_for_the_shot(
+    walk: Option<&StepOut>,
+    shot: &OpeningShot,
+    door: Option<&DoorOpening>,
+    her: &HerNow,
+) -> Option<SceneNews> {
+    let takes = walk.map_or(0.0, |walk| DoorOpening::takes(walk, her));
+    let has_left = door.map_or(0.0, |door| door.seconds_until_she_steps_out(her));
+    shot.held_ground(takes, has_left).map(SceneNews::HoldCarsOn)
 }
 
 fn is_home(ground: Ground<'_>, at: Vec2) -> bool {

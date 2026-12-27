@@ -348,15 +348,22 @@ fn a_shot_morning_holds_the_cars_off_cuts_to_the_door_and_hands_back() {
     let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
     day.fade_from_the_title();
     let line = [Vec2::new(0.0, 0.0), Vec2::new(600.0, 0.0)];
+    let her = HerNow::standing(Vec2::new(0.0, -32.0), Vec2::DOWN);
+    let (mut orders, mut fronts, mut news) = (Vec::new(), Vec::new(), Vec::new());
     day.open_with_a_shot(
         waiting_walk(),
         &line,
         Vec2::new(600.0, 100.0),
         Rect::new(550.0, 50.0, 100.0, 100.0),
+        &her,
+        &mut news,
     );
+    assert!(
+        matches!(news[..], [SceneNews::HoldCarsOn(_)]),
+        "held as it begins"
+    );
+    news.clear();
     assert!(day.advance_the_fade(0.5), "black");
-    let her = HerNow::standing(Vec2::new(0.0, -32.0), Vec2::DOWN);
-    let (mut orders, mut fronts, mut news) = (Vec::new(), Vec::new(), Vec::new());
     // The fade's coming up, then the rest, before the view moves.
     day.scenes(3.1, &her, &mut orders, &mut fronts, &mut news);
     assert!(matches!(news[..], [SceneNews::HoldCarsOn(_)]));
@@ -381,16 +388,60 @@ fn a_shot_that_runs_out_opens_the_door_and_counts_it_from_the_next_step() {
     let city = City::new();
     let spec = DaySpec::for_day(1, 100.0);
     let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
+    let her = HerNow::standing(Vec2::new(0.0, -32.0), Vec2::DOWN);
+    let (mut orders, mut fronts, mut news) = (Vec::new(), Vec::new(), Vec::new());
     day.open_with_a_shot(
         waiting_walk(),
         &[Vec2::ZERO],
         Vec2::new(0.0, 100.0),
         Rect::default(),
+        &her,
+        &mut news,
     );
-    let her = HerNow::standing(Vec2::new(0.0, -32.0), Vec2::DOWN);
-    let (mut orders, mut fronts, mut news) = (Vec::new(), Vec::new(), Vec::new());
     day.scenes(10.0, &her, &mut orders, &mut fronts, &mut news);
     assert_eq!((fronts.len(), orders.len(), news.len()), (1, 0, 0));
     day.scenes(10.0, &her, &mut orders, &mut fronts, &mut news);
     assert!(!orders.is_empty(), "she sets off");
+}
+
+#[test]
+fn the_cars_ground_shrinks_by_what_her_door_has_left_after_the_step() {
+    let city = City::new();
+    let spec = DaySpec::for_day(1, 100.0);
+    let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
+    let her = HerNow::standing(Vec2::new(0.0, -32.0), Vec2::DOWN);
+    let (mut orders, mut fronts, mut news) = (Vec::new(), Vec::new(), Vec::new());
+    let picture = Rect::new(0.0, 0.0, 10.0, 10.0);
+    day.open_with_a_shot(
+        waiting_walk(),
+        &[Vec2::ZERO],
+        Vec2::ZERO,
+        picture,
+        &her,
+        &mut news,
+    );
+    day.scenes(10.0, &her, &mut orders, &mut fronts, &mut news);
+    let drive = |news: &[SceneNews]| match news {
+        [SceneNews::HoldCarsOn(ground)] => ground.drive,
+        other => panic!("{other:?}"),
+    };
+    news.clear();
+    day.scenes(0.1, &her, &mut orders, &mut fronts, &mut news);
+    let first = drive(&news);
+    news.clear();
+    day.scenes(0.1, &her, &mut orders, &mut fronts, &mut news);
+    let speed = base::tuning::CAR_SPEED.y();
+    assert!((first - drive(&news) - speed * 0.1).abs() < 1e-9);
+    news.clear();
+    // The step she is handed over in holds nothing: her camera has the view.
+    day.scenes(10.0, &her, &mut orders, &mut fronts, &mut news);
+    let down = HerNow::standing(Vec2::new(0.0, 500.0), Vec2::DOWN);
+    day.lead(1.0 / 30.0, &down, &mut orders, &mut news);
+    news.clear();
+    day.scenes(0.1, &down, &mut orders, &mut fronts, &mut news);
+    assert!(
+        !news
+            .iter()
+            .any(|one| matches!(one, SceneNews::HoldCarsOn(_)))
+    );
 }
