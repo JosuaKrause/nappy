@@ -206,6 +206,18 @@ fn officers_drawn(seen: &CordonSeen) -> Vec<(String, Rect)> {
         .collect()
 }
 
+/// Every picture's name, the shadows among them.
+fn drawn_names(seen: &CordonSeen) -> Vec<String> {
+    let pictures = baked();
+    all_drawn(seen, &FakeHands::default())
+        .into_iter()
+        .filter_map(|one| match one.what {
+            Shape::Picture { picture, .. } => Some(pictures.name(picture).to_string()),
+            _ => None,
+        })
+        .collect()
+}
+
 fn officer(carries: Option<u8>, stands: bool) -> CordonOfficerSeen {
     CordonOfficerSeen {
         place_before: Vec2::new(30.0, 0.0),
@@ -232,6 +244,12 @@ fn one_with_the_poles_is_drawn_as_his_body_and_his_arm_and_one_without_as_a_poli
     let arm = names[1].strip_prefix("illustrated/policeman-carrying/right_east_held000_");
     assert_eq!(body, arm, "the same picture of his walk: {names:?}");
     assert_ne!(body.expect("a walking picture"), "stand");
+    assert!(
+        drawn_names(&seen)
+            .iter()
+            .any(|name| name.contains("shadow")),
+        "he casts one"
+    );
     // The arm is laid at its corner from where his body is put.
     let foot = found[0].1.position + Vec2::new(4.0, 8.0) - ModelledFigure::Policeman.foot();
     assert_eq!(found[1].1.position, foot + CORNER);
@@ -366,4 +384,17 @@ fn a_pole_falls_from_his_grip_to_stand_on_its_place() {
     assert!(halfway.x() > start.x() && halfway.x() < 130.0);
     assert!(foot(0.35).y() < 40.0, "it bounces");
     assert!(foot(0.4).distance_to(Vec2::new(130.0, 40.0)) < 0.1);
+}
+
+#[test]
+fn the_table_of_hands_answers_each_arm_its_corner_and_each_picture_of_his_walk_its_hand() {
+    let json = Json::parse(r#"{"arms":{"a":{"at":[1,2],"hands":[[3,4],[5,6]]}}}"#).expect("JSON");
+    let table = CordonHands::read(&json).expect("a table");
+    assert_eq!(table.corner("a"), Vec2::new(1.0, 2.0));
+    assert_eq!(table.hand("a", 0), Vec2::new(3.0, 4.0));
+    assert_eq!(table.hand("a", 1), Vec2::new(5.0, 6.0));
+    assert_eq!(
+        (table.corner("b"), table.hand("a", 2)),
+        (Vec2::ZERO, Vec2::ZERO)
+    );
 }
