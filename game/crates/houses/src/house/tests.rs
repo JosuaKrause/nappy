@@ -1460,8 +1460,8 @@ fn a_taller_column_steps_up_on_either_hand() {
     assert!(lips(&station, "buildings/roof_edge_e").contains(&(0.0, -192.0, 32.0)));
 }
 
-/// What a house's roof tells the light is what stands on it: each thing at the middle of its cells, a duct with its
-/// links, and the power station's two stacks.
+/// What a house's roof tells the light is what stands on it: each thing at the middle of its cells and on the floor line
+/// of its own row, a duct with its links, and the power station's two stacks, which are drawn where they are told.
 #[test]
 fn a_roof_tells_the_light_where_each_thing_stands() {
     let (mut wide, mut ducts) = (0, 0);
@@ -1475,6 +1475,9 @@ fn a_roof_tells_the_light_where_each_thing_stands() {
                 let from_the_west = thing.foot.x() - house.place.x() - house.west();
                 let middle = f64::from(unit.cell.x) * TILE + unit.cells.len() as f64 * TILE * 0.5;
                 assert_eq!(from_the_west, middle);
+                // Three floors are a wall of six rows, and the roof's rows are counted on from its head.
+                let up = house.place.y() - thing.foot.y();
+                assert_eq!(up, f64::from(6 + unit.cell.y) * TILE);
                 assert_eq!(thing.links, unit.links);
                 wide += usize::from(unit.cells.len() == 2);
                 ducts += usize::from(unit.links.is_some());
@@ -1487,13 +1490,29 @@ fn a_roof_tells_the_light_where_each_thing_stands() {
         door: 1,
         yard: (12, 2),
     });
-    let roof = dealt(station).as_a_roof(None);
-    let feet: Vec<(f64, f64)> = roof
+    let station = dealt(station);
+    let feet: Vec<(f64, f64)> = station
+        .as_a_roof(None)
         .things
         .iter()
         .map(|thing| (thing.foot.x(), thing.foot.y()))
         .collect();
     assert_eq!(feet, [(624.0, 448.0), (464.0, 480.0)]);
+    let size = |_: &str| Vec2::new(TILE, TILE);
+    let drawn: Vec<(String, (f64, f64))> = station
+        .dressed(DAY_LIGHT, &size)
+        .units
+        .into_iter()
+        .map(|piece| {
+            let foot = station.place + Vec2::new(piece.on.center().x(), piece.on.end().y());
+            (piece.picture, (foot.x(), foot.y()))
+        })
+        .collect();
+    let stack = "buildings/power_station_stack".to_owned();
+    assert_eq!(
+        drawn,
+        [(stack.clone(), (624.0, 448.0)), (stack, (464.0, 480.0))]
+    );
 }
 
 /// Where sheets go on a bare stretch of wall: as far apart as a crew pastes them, spread evenly, moved on toward the
@@ -1701,6 +1720,19 @@ fn the_power_station_is_drawn_as_a_hall_beside_its_yard() {
     assert_eq!(count(&dressed.front, "wall_edge_e"), 8);
     assert_eq!(count(&dressed.roof, "roof_edge_s"), 10);
     assert_eq!(count(&dressed.front, "station_door"), 1);
+    // The hall is the ten columns west of the yard, from 224 px west of the middle: the band lies on the wall's fourth and
+    // top row, the dark lines down the hall's first column and its last.
+    let lies = |name: &str| {
+        let these = dressed.front.iter();
+        let these = these.filter(|piece| piece.picture.ends_with(name));
+        let at = these.map(|piece| (piece.on.position.x(), piece.on.position.y()));
+        at.collect::<Vec<(f64, f64)>>()
+    };
+    let band = lies("station_clerestory_lit");
+    assert_eq!((band[0], band[9]), ((-224.0, -128.0), (64.0, -128.0)));
+    assert!(band.iter().all(|it| it.1 == -128.0), "{band:?}");
+    assert!(lies("wall_edge_w").iter().all(|it| it.0 == -224.0));
+    assert!(lies("wall_edge_e").iter().all(|it| it.0 == 64.0));
     assert_eq!(dressed.yard.len(), 4 * 12 + 1);
     assert!(!dressed.yard.last().expect("its yard").is_mirrored);
     let dark = Light {
@@ -1716,6 +1748,9 @@ fn the_power_station_is_drawn_as_a_hall_beside_its_yard() {
     let dressed = low.dressed(DAY_LIGHT, &size);
     assert_eq!(count(&dressed.front, "clerestory"), 0);
     assert!(dressed.yard.last().expect("its yard").is_mirrored);
+    // Three rows of wall are the fewest with a band of high windows.
+    let dressed = station(3, (10, 4)).dressed(DAY_LIGHT, &size);
+    assert_eq!(count(&dressed.front, "station_clerestory"), 10);
 }
 
 /// What a fire keeps from, the tall windows and the ones in stone are those of the front as it stands; where it would
@@ -1846,15 +1881,13 @@ fn a_run_of_duct_reaches_the_sides_it_goes_on_to() {
     let mut spans = |links: u32| {
         house.units[0].links = Some(links);
         let pieces = house.dressed(DAY_LIGHT, &size).units;
-        let foot = house.west() + 2.0 * TILE + 16.0;
+        // The run's cell is the second row over a wall of two: its floor line lies three rows up from the house's foot.
+        let foot = Vec2::new(house.west() + 2.0 * TILE + 16.0, -3.0 * TILE);
         let spans = pieces.iter().map(|piece| {
-            let at = piece.on.position;
-            (at.x() - foot, at.y(), piece.on.size.x(), piece.on.size.y())
+            let at = piece.on.position - foot;
+            (at.x(), at.y(), piece.on.size.x(), piece.on.size.y())
         });
-        let feet = pieces[0].on.position.y();
-        spans
-            .map(|it| (it.0, it.1 - feet, it.2, it.3))
-            .collect::<Vec<_>>()
+        spans.collect::<Vec<_>>()
     };
     // West, east, south, north are 1, 2, 4 and 8.
     let wide = |links| {
@@ -1870,8 +1903,18 @@ fn a_run_of_duct_reaches_the_sides_it_goes_on_to() {
     assert_eq!(wide(0), [(-6.0, 12.0)]);
     assert_eq!(wide(4), [(-5.0, 10.0), (-6.0, 12.0)]);
     assert_eq!(wide(12), [(-5.0, 10.0), (-6.0, 12.0)]);
-    let tall: Vec<f64> = [4, 8].map(|links| spans(links)[0].3).to_vec();
-    assert_eq!(tall, [16.0, 32.0]);
+    // How high over that floor line each section lies and how tall it is: the level one, the stub of a run that goes
+    // neither west nor east, and over the stub the upright one, half as tall to the south as to the north.
+    let mut high = |links| {
+        spans(links)
+            .iter()
+            .map(|it| (it.1, it.3))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(high(3), [(-20.0, 20.0)]);
+    assert_eq!(high(0), [(-9.0, 9.0)]);
+    assert_eq!(high(4), [(-24.0, 16.0), (-9.0, 9.0)]);
+    assert_eq!(high(8), [(-40.0, 32.0), (-9.0, 9.0)]);
 }
 
 /// Which ends of a front a rain pipe runs down is picked by the house's color.
