@@ -12,6 +12,7 @@ use base::{
     Cell, HerGround, Rect, StreetKind, StreetLattice, Vec2, VehicleFootprint, tuning, vehicle_touch,
 };
 use facts::{BodyStance, CityNow, EventPlan, TrafficSignals, WorldMap};
+use rows::event_def::Look;
 use rows::{EventDef, PictureSizes, event_pictures, kit_fire};
 use std::rc::Rc;
 
@@ -1214,17 +1215,101 @@ impl CameraWay for FakeCameraWay {
 }
 
 /// A door of a vehicle, from its look and the way it is turned: where one gets out, and which picture shows it how far
-/// open. Replaces `src/events/simulation/vehicle_door.gd`; its numbers are a table beside the sheets' sizes.
+/// open. Replaces `src/events/data/vehicle_door.gd`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct VehicleDoor {
-    /// From the vehicle's middle to the door, and the way out.
-    pub at: Vec2,
-    pub out: Vec2,
-    /// The picture shows this side of the vehicle.
-    pub is_in_view: bool,
-    pub pictures: u32,
+    slides: bool,
+    is_in_the_back: bool,
+    /// Its two edges along the wall it is in, from the vehicle's middle and forward, or to the right in the back.
+    from: f64,
+    to: f64,
+    /// How far its wall is from the vehicle's middle, and how far it stands out of that wall once open.
+    off: f64,
+    proud: f64,
+}
+
+impl VehicleDoor {
+    /// Between a vehicle and whoever got out of it, in px.
+    pub const CLEAR: f64 = 1.0;
+    /// Between two who get out by one door, from middle to middle, in px.
+    pub const TWO_APART: f64 = 28.0;
+    /// Until a sliding door is open, and until one is through a door that turns, in seconds.
+    const SLIDE_TAKES: f64 = 0.15;
+    const THROUGH_AFTER: f64 = 0.2;
+    const SLIDE_PICTURES: u32 = 3;
+    /// The cosine of how far a door that turns stands open, 70 degrees, by its bits: the old game's own.
+    const OPEN_COSINE: f64 = f64::from_bits(0x3fd5_e3a8_748a_0bf7);
+
+    /// The door the men of a vehicle that looks so get out by, `None` for a look that has none.
+    pub fn of(look: Look, heading: Vec2) -> Option<Self> {
+        let side_is_edge_on = heading.y().abs() > heading.x().abs();
+        let (name, slides, is_in_the_back, from, to, proud) = if look == Look::FireEngine {
+            ("fire_truck", false, false, 65.0, 83.4, 0.0)
+        } else if look == Look::PoliceCar {
+            ("police_car", false, false, -3.2, 10.6, 0.0)
+        } else if look == Look::RiotVan && side_is_edge_on {
+            ("riot_van", false, true, -22.4, 22.4, 0.0)
+        } else if look == Look::RiotVan {
+            ("riot_van", true, false, -12.0, 12.0, 3.0)
+        } else if look == Look::UnmarkedVan && side_is_edge_on {
+            ("unmarked_van", false, true, -20.4, 20.4, 0.0)
+        } else if look == Look::UnmarkedVan {
+            ("unmarked_van", true, false, -17.0, 9.0, 0.0)
+        } else {
+            return None;
+        };
+        let body = VehicleFootprint::of(name).on_the_ground();
+        let wall = if is_in_the_back { body.x() } else { body.y() };
+        Some(Self {
+            slides,
+            is_in_the_back,
+            from,
+            to,
+            off: wall * 0.5,
+            proud,
+        })
+    }
+
+    /// Where the `place`th of `of` who get out stands, whose body reaches so far: along the vehicle from its middle, and
+    /// out of it. One who comes out by a door that turns stands behind its open leaf.
+    pub fn stands_at(&self, reach: f64, place: i64, of: i64) -> Vec2 {
+        let apart = maxf(Self::TWO_APART, 2.0 * reach + Self::CLEAR);
+        let across = apart * (of - 1) as f64;
+        let aside = apart * place as f64 - across * 0.5;
+        let out = self.off + self.proud + reach + Self::CLEAR;
+        if self.is_in_the_back {
+            return Vec2::new(-out, aside);
+        }
+        let mut along = (self.from + self.to) * 0.5;
+        if !self.slides {
+            let leaf_reaches_back_to = self.to - (self.to - self.from) * Self::OPEN_COSINE;
+            along = minf(
+                along,
+                leaf_reaches_back_to - reach - Self::CLEAR - across * 0.5,
+            );
+        }
+        Vec2::new(along + aside, out)
+    }
+    pub fn stands_proud(&self) -> f64 {
+        self.proud
+    }
+    /// The picture shows its wall, `out` being the side whoever gets out goes to.
+    pub fn is_in_view(&self, heading: Vec2, out: Vec2) -> bool {
+        let faces = if self.is_in_the_back { -heading } else { out };
+        faces.y() > -0.01
+    }
+    /// How many pictures it has on its way open.
+    pub fn pictures(&self) -> u32 {
+        if self.slides { Self::SLIDE_PICTURES } else { 1 }
+    }
     /// Seconds until somebody is through.
-    pub through_after: f64,
+    pub fn through_after(&self) -> f64 {
+        if self.slides {
+            Self::SLIDE_TAKES
+        } else {
+            Self::THROUGH_AFTER
+        }
+    }
 }
 
 /// What a day's summary, a brief, an ending says. The words are made here from the run and a screen lays them out.
