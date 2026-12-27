@@ -791,3 +791,58 @@ fn a_section_is_told_under_its_own_number() {
         "{told:?}"
     );
 }
+
+#[test]
+fn a_baby_put_to_sleep_before_the_day_begins_it_on_the_way_home() {
+    let city = City::new();
+    let spec = DaySpec::for_day(3, 100.0);
+    let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
+    hear(&mut day, &city, Told::ReturnBegan, city.at(5, 5));
+    day.engage(&mut Vec::new());
+    assert_eq!(day.phase(), DayPhase::Returning);
+}
+
+#[test]
+fn only_the_first_time_the_baby_goes_under_is_remembered() {
+    let city = City::new();
+    let mut day = walking(&city, RULES);
+    let (mut run, mut trace) = (RunState::new(), RunTrace::new());
+    day.hear(
+        &Told::ReturnBegan,
+        city.at(5, 5),
+        city.ground(),
+        &mut run,
+        &mut trace,
+    );
+    trace.take();
+    day.hear(
+        &Told::ReturnBegan,
+        city.at(25, 5),
+        city.ground(),
+        &mut run,
+        &mut trace,
+    );
+    assert!(trace.take().is_empty());
+}
+
+#[test]
+fn a_won_day_is_not_held_as_a_loss() {
+    let city = City::new();
+    let mut day = walking(&city, RULES);
+    hear(&mut day, &city, Told::ReturnBegan, city.at(10, 10));
+    let view = LossView {
+        center: Vec2::ZERO,
+        zoom: 1.0,
+    };
+    let framing = LossFraming {
+        drawn: view,
+        turned: 0.0,
+        view_size: Vec2::new(1280.0, 720.0),
+        her: Vec2::ZERO,
+        cause: None,
+        words_end: 0.0,
+    };
+    let mut orders = Vec::new();
+    day.hold_the_loss(framing, None, &mut orders);
+    assert!(day.loss_hold().is_none() && orders.is_empty());
+}

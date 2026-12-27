@@ -573,3 +573,31 @@ fn a_won_day_never_sends_the_run_back() {
     let settled = settle(&day_won_home(run.day()), &mut run);
     assert!(!settled.end.sends_the_run_back());
 }
+
+#[test]
+fn a_crying_day_shows_an_event_of_the_name_that_is_its_cause() {
+    let mut events = FakeEvents::default();
+    let first = event(&mut events, "a_dog", 1.0, 3.0);
+    event(&mut events, "a_dog", 2.0, 3.0);
+    event(&mut events, "a_bus", 3.0, 4.0);
+    let crowd = FakeCrowd::default();
+    let sources = Lands(Vec::new());
+    let told = loss(&events, &crowd, &sources);
+    let (cause, behind) = what_ended_the_day(&over(DayResult::LostCrying, ""), &told);
+    // Two dogs together outweigh the bus, and of equal dogs the first stands.
+    assert_eq!(cause, "a-dog");
+    assert_eq!(behind.map(|b| b.source), Some(SourceId::Event(first)));
+}
+
+#[test]
+fn what_landed_nothing_is_no_cause() {
+    let mut events = FakeEvents::default();
+    event(&mut events, "a_dog", 1.0, 0.0);
+    let crowd = FakeCrowd::default();
+    let sources = Lands(Vec::new());
+    let crying = over(DayResult::LostCrying, "");
+    let quiet = what_ended_the_day(&crying, &loss(&events, &crowd, &sources));
+    let empty = FakeEvents::default();
+    let nothing = what_ended_the_day(&crying, &loss(&empty, &crowd, &sources));
+    assert_eq!(quiet, nothing);
+}

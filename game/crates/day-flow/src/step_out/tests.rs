@@ -111,3 +111,18 @@ fn already_on_the_place_and_turned_she_is_given_back_at_once() {
     assert!(done.walked_out && !done.came_through);
     assert_eq!(orders, [HerOrder::Release, HerOrder::ReleaseCameraFocus]);
 }
+
+#[test]
+fn she_is_not_given_back_until_she_has_turned_and_sets_off_only_from_waiting() {
+    let mut walk = StepOut::to(100.0, Vec2::LEFT);
+    let mut orders = Vec::new();
+    let half = Vec2::new(-1.0, 1.0).normalized();
+    assert!(!walk.step(STEP, &her(100.0, half), &mut orders).walked_out);
+    assert!(!walk.is_over());
+    orders.clear();
+    assert_eq!(
+        walk.set_off(STEP, &her(100.0, half), &mut orders),
+        Walked::default()
+    );
+    assert_eq!(orders, []);
+}
