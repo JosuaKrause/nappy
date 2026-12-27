@@ -19,6 +19,36 @@ pub trait LivesADay {
     fn end_day(&mut self);
 }
 
+/// What the events do as a day ends, asked by `day-flow` while it settles the day. Implemented by the root over the
+/// events' manager and who sends things to her. Replaces what `DayDirector.finish_day()` called of `EventManager`.
+pub trait EndsTheEventsDay {
+    /// She won and never came by the fire that had to burn: it is lit off her path, seen by nobody. `her` is where she
+    /// stands.
+    fn light_what_she_never_met(&mut self, her: Vec2);
+    /// Every charge still running ends, cut short by the day, each told as its row counts it.
+    fn end_the_charges_still_running(&mut self, told: &mut Vec<crate::Told>);
+}
+
+/// Written down, and nothing more.
+#[derive(Clone, Debug, Default)]
+pub struct FakeEventsDay {
+    /// Where she stood at each call for the fire.
+    pub lit_from: Vec<Vec2>,
+    /// The lines the charges' end tells.
+    pub tells: Vec<crate::Told>,
+    pub charges_ended: u32,
+}
+
+impl EndsTheEventsDay for FakeEventsDay {
+    fn light_what_she_never_met(&mut self, her: Vec2) {
+        self.lit_from.push(her);
+    }
+    fn end_the_charges_still_running(&mut self, told: &mut Vec<crate::Told>) {
+        self.charges_ended += 1;
+        told.extend(self.tells.iter().cloned());
+    }
+}
+
 /// The fronts of the houses, for a fire that burns in one, a neighbor who goes in and a van that stops before one.
 /// Implemented by `houses`.
 pub trait Fronts {
@@ -159,6 +189,9 @@ pub trait Dressing {
     /// The tag on the front before this tile, and whether that front keeps bare.
     fn tag_at(&self, tile: Cell) -> Option<TagNow>;
     fn keeps_bare(&self, tile: Cell) -> bool;
+    /// Whether a tag has its place on that front in this run, sprayed yet or not: on a shop's glass a sheet hangs under it
+    /// from the first dawn on.
+    fn has_a_tag_place(&self, tile: Cell) -> bool;
 }
 
 /// What comes to stand on ground where heaps may lie.
@@ -194,6 +227,8 @@ pub struct FakeDressing {
     pub ground: i64,
     pub laid: Vec<(&'static str, Vec2)>,
     pub tags: Vec<(Cell, TagNow)>,
+    /// The places that get no first sheet.
+    pub bare: Vec<Cell>,
     pub piles: Vec<Cell>,
     /// Where each plan was placed that heaps gave way to.
     pub gave_way: Vec<Vec2>,
@@ -223,8 +258,11 @@ impl Dressing for FakeDressing {
             .find(|(at, _)| *at == tile)
             .map(|(_, tag)| *tag)
     }
-    fn keeps_bare(&self, _tile: Cell) -> bool {
-        false
+    fn keeps_bare(&self, tile: Cell) -> bool {
+        self.bare.contains(&tile)
+    }
+    fn has_a_tag_place(&self, tile: Cell) -> bool {
+        self.keeps_bare(tile) || self.tags.iter().any(|(at, _)| *at == tile)
     }
 }
 
@@ -844,6 +882,15 @@ pub struct FakeFronts {
     pub places: Option<FrontPlaces>,
     pub home: Rect,
     pub falls: facts::FallPlaces,
+    /// The walls a crew may paste on, and what was hung on which house, in the order it was.
+    pub walls: Vec<PasteWall>,
+    pub hung: Vec<(u32, HungNow)>,
+}
+
+impl Pasting for FakeFronts {
+    fn hang(&mut self, house: u32, hung: HungNow) {
+        self.hung.push((house, hung));
+    }
 }
 
 impl Fronts for FakeFronts {
@@ -877,7 +924,7 @@ impl Fronts for FakeFronts {
             .map(|front| front.door)
     }
     fn walls_to_paste_on(&self) -> Vec<PasteWall> {
-        Vec::new()
+        self.walls.clone()
     }
     fn front_behind(&self, at: Vec2, within: f64) -> Option<FrontNow> {
         let mut fronts = self.fronts.iter().map(|(front, _)| *front);

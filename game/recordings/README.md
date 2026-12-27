@@ -13,6 +13,10 @@ classes, and change nothing of it.
   `crates/controls/tests/old_game/controls.answers`, and `controls/large.sha256` the sum of the large one.
 - **`rows/`** asks for the event rows, their pictures, the days, the city's kits and what stands in the street
   ([rows/README.md](rows/README.md)).
+- **`day-flow/`** asks the opening shot, the beat on a loss and the morning fade: the shot's way and which cars it lets
+  drive, the beat's view step by step and the fade's cover. It asks in which order a walk is started too, and plays whole
+  short days through the game, step by step, won, lost and begun again. `day-flow/ask.sh --help` says how it is run; its
+  small set is `crates/day-flow/tests/old_game/answers/`, and `day-flow/large.sha256` holds the sum of the large one.
 - **`facts/`** makes cities, days, routes, plans and runs and asks what the game asks of them
   ([facts/README.md](facts/README.md)).
 - **`crowd/`** walks the walkers of a day's crowd and writes each down after every step: his place, his lane, his pace,
@@ -34,6 +38,10 @@ classes, and change nothing of it.
   stand in `crates/the-game/tests/her_walks/answers/`, since holding them takes her step and her slide together. The large
   set is twenty walks of two minutes with drawn keys through two cities; `her/large.sha256` has its checksums.
   `her/ask.sh --help` says how it is run.
+- **`hints/`** plays walks of the old game (`walks.tsv`) and writes down at each step what its hints were lent (her,
+  the view, the live events and what their noise is where it was asked) and what they said: the bubble, what was told
+  and the run log's lines. `hints/ask.sh --help` says how it is run. The small set stands in
+  `crates/hints/tests/old_game/answers/`, and `hints/large.sha256` holds the large set's checksums.
 - **`atlas-and-ground/`** asks for the ground the old game lays in a recorded city, piece by piece
   (`atlas-and-ground/ask.sh --help`). Its small set stands in `crates/atlas-and-ground/tests/old_game/answers/` and is
   part of that crate's tests; a large one goes to a folder outside the repository, `atlas-and-ground/large.sha256` holds
@@ -161,3 +169,7 @@ feature.
   the partly animated pictures, the pose of a man who comes after her, which pictures are held whole, and on a city what
   each placement covers and which way a hut's doorway looks. `picture-tables/ask.sh --help` says how it is run; its small
   set is `crates/picture-tables/tests/old_game/answers/`, and `picture-tables/large.sha256` holds the large one's sums.
+- **`the-event-manager/`** asks what no recorded walk reaches of the live events: whether a plan may set off, what comes
+  again, how the escape and a scene's recipe begin, what the opening shot stands, which rider is the pelican, and on four
+  cities which tiles a tag may stand on and which sheets hang after a morning. `the-event-manager/ask.sh --help` says how
+  it is run; its answers stand in `crates/the-event-manager/src/manager/tests/old_game/`.

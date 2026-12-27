@@ -37,3 +37,16 @@ fn the_walk_is_in_the_order_they_came_whatever_seat_they_got() {
     let third = live.seat(3);
     assert_eq!(live.ids(), [second, third]);
 }
+
+#[test]
+fn a_thing_seated_beside_the_walk_is_found_by_its_number_and_not_walked_over() {
+    let mut seats = Seats::default();
+    let first = seats.seat("first");
+    let shown = seats.seat_beside(|_| "for show");
+    let last = seats.seat("last");
+    assert_eq!(seats.ids(), [first, last]);
+    assert_eq!(seats.get(shown), Some(&"for show"));
+    assert_eq!(seats.take(shown), Some("for show"));
+    assert_eq!(seats.get(shown), None);
+    assert_eq!(seats.ids(), [first, last]);
+}
