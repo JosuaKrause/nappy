@@ -36,22 +36,107 @@ fn the_first_day_brings_nobody_who_comes_after_her() {
     }
 }
 
-/// The patrol car drives from the fourth day, and heated it lets its man out in the middle of the picture: no row of that
-/// day holds him.
-#[test]
-fn the_man_a_heated_patrol_car_lets_out_can_come_from_the_day_it_drives() {
-    assert!(!brought(2).contains(&ModelledFigure::Policeman));
-    assert!(brought(4).contains(&ModelledFigure::Policeman));
+/// Whether the day of `spec` asks for this very row.
+fn asks_for(rows: &EventCatalogue, spec: &DaySpec, wanted: &Rc<EventDef>) -> bool {
+    met(rows, spec).iter().any(|row| Rc::ptr_eq(row, wanted))
 }
 
-/// The first task is on the sixth day and whoever has done it is sent a robber, two days before any robber stands in an
-/// alley. The package's task, a day later, brings a guard before any guard stands at a barrier.
+fn row(rows: &EventCatalogue, id: &str) -> Rc<EventDef> {
+    rows.by_id(id).expect("the catalogue has it")
+}
+
+/// Once a crew has pasted, a torn poster sends the man on foot after her. No day's streets hold him and no task sends
+/// him, so the tear is why days 4 to 6 bring a policeman, whatever a patrol car of those days could do when heated.
 #[test]
-fn whom_a_done_task_sends_can_come_from_the_day_of_the_task() {
+fn whom_a_torn_poster_sends_can_come_from_the_day_the_crews_paste() {
+    let rows = rows();
+    let crew = row(&rows, "poster_crew");
+    let first = DAYS.clone().find(|&day| crew.available_on(day));
+    let first = first.expect("a crew pastes on some day");
+    assert!(first > 1);
+    for day in DAYS {
+        let spec = spec(day);
+        let man = rows.on_foot_on(&spec);
+        assert_eq!(asks_for(&rows, &spec, &man), day >= first, "day {day}");
+    }
+}
+
+/// The escape shows the posters and sends nobody for one.
+#[test]
+fn a_walk_that_sends_nobody_for_a_poster_does_not_ask_for_him() {
+    let rows = rows();
+    let spec = DaySpec::for_section(2, 60.0, "", rows::day_spec::DEFAULT_ESCAPE_BAG);
+    assert!(!spec.sends_a_pursuer_for_a_torn_poster());
+    assert!(!asks_for(&rows, &spec, &rows.on_foot_on(&spec)));
+}
+
+#[test]
+fn every_vehicle_of_a_day_that_lets_somebody_out_has_its_man_asked_for() {
+    let rows = rows();
+    let mut asked = 0;
+    for day in DAYS {
+        let spec = spec(day);
+        for heat in 0..=EventCatalogue::heat_levels() {
+            let vehicles = rows.available_on(day, heat).into_iter();
+            for vehicle in
+                vehicles.filter(|one| one.investigates() || one.takes_a_passer_by_by().is_some())
+            {
+                let man = rows.man_out_of(&vehicle, &spec);
+                assert!(
+                    asks_for(&rows, &spec, &man),
+                    "{} on day {day}",
+                    vehicle.id()
+                );
+                asked += 1;
+            }
+        }
+    }
+    assert!(asked > 0);
+}
+
+/// The first task is on the sixth day: a robber waits at its chalk mark, two days before any robber stands in an alley
+/// of himself, and whoever has done it is sent one. The package's task, a day later, brings a guard before any guard
+/// stands at a barrier, and day 13's guarded roadblock its own man, waiting and sent.
+#[test]
+fn whom_a_task_brings_can_come_from_the_day_of_the_task() {
+    let rows = rows();
+    for (who, from) in [
+        (rows.mark_guard(), 6),
+        (row(&rows, "robber_giving_chase"), 6),
+        (row(&rows, "van_guard_giving_chase"), 7),
+        (Rc::clone(rows.task_guard()), 13),
+        (Rc::clone(rows.task_guard_sent()), 13),
+    ] {
+        for day in DAYS {
+            let is_asked = asks_for(&rows, &spec(day), &who);
+            assert_eq!(is_asked, day >= from, "{} on day {day}", who.id());
+        }
+    }
     assert!(!brought(5).contains(&ModelledFigure::Robber));
     assert!(brought(6).contains(&ModelledFigure::Robber));
     assert!(!brought(6).contains(&ModelledFigure::Guard));
     assert!(brought(7).contains(&ModelledFigure::Guard));
+}
+
+/// The region wall's doors have a hut with a guard in it, and one who walks under a raised boom has a guard set on her
+/// from beside her.
+#[test]
+fn a_day_with_a_wall_and_no_other_asks_for_the_hut_and_the_doors_guard() {
+    let rows = rows();
+    let walls = DAYS.filter(|&day| spec(day).region_wall_stands()).count();
+    assert!(walls > 0 && walls < DAYS.count());
+    for who in [rows.door_guard(), row(&rows, "checkpoint_hut")] {
+        for day in DAYS {
+            let spec = spec(day);
+            let is_asked = asks_for(&rows, &spec, &who);
+            assert_eq!(
+                is_asked,
+                spec.region_wall_stands(),
+                "{} on day {day}",
+                who.id()
+            );
+        }
+    }
 }
 
 #[test]
@@ -67,11 +152,25 @@ fn once_the_guards_walk_the_city_no_policeman_comes() {
     }
 }
 
-/// A door under a raised boom sets its guard on her from beside her.
+/// A row nobody asks brings somebody whose pictures are not fetched: whoever comes after her, lets somebody out or is
+/// drawn from a model is asked for on some day of the run.
 #[test]
-fn a_day_with_a_wall_brings_the_doors_guard() {
-    for day in DAYS.filter(|&day| spec(day).region_wall_stands()) {
-        assert!(brought(day).contains(&ModelledFigure::Guard), "day {day}");
+fn every_row_that_brings_somebody_is_asked_for_on_some_day() {
+    // The escape's building alone has the masked man, and the page has no escape yet.
+    const OF_THE_ESCAPE: [&str; 1] = ["masked_pursuer"];
+    let rows = rows();
+    let asked: BTreeSet<&str> = DAYS
+        .flat_map(|day| met(&rows, &spec(day)))
+        .map(|row| row.id())
+        .collect();
+    for row in rows.all() {
+        let brings = row.pursues()
+            || row.investigates()
+            || row.takes_a_passer_by_by().is_some()
+            || !modelled(row.look().picture()).is_empty();
+        if brings && !OF_THE_ESCAPE.contains(&row.id()) {
+            assert!(asked.contains(row.id()), "{}", row.id());
+        }
     }
 }
 

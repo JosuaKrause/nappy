@@ -8,13 +8,22 @@
 use paint::{Region, SheetId};
 use picture_tables::{modelled, roadblock_man};
 use ports::{FigurePose, ModelledFigure};
-use rows::event_def::Look;
+use rows::event_def::{EventDef, Look};
 use rows::{DaySpec, EventCatalogue, resistance_steps};
 use std::collections::BTreeSet;
+use std::rc::Rc;
 
-/// Everybody drawn from a model whom the day can bring: who stands in one of its rows, however heated, who is let out of
-/// one of their vehicles, and whom a task of the day or of an earlier one sends after her.
-fn who(rows: &EventCatalogue, spec: &DaySpec) -> Vec<ModelledFigure> {
+/// Every row by which somebody can come on the day, a row as often as it is asked for:
+///
+/// - whoever stands or goes in the day's streets, however heated,
+/// - whom a vehicle among those lets out,
+/// - who waits at a task's place or is sent after her for a task, of this day or of an earlier one,
+/// - who stands at the region wall's doors and comes after her there,
+/// - and who is sent after her for a poster she tears.
+///
+/// **Each source is asked for itself**, although on most days two of them bring the same figure: what one of them
+/// brings may change without the other.
+fn met(rows: &EventCatalogue, spec: &DaySpec) -> Vec<Rc<EventDef>> {
     let day = spec.day_number();
     let heats = 0..=EventCatalogue::heat_levels();
     let mut met: Vec<_> = heats
@@ -24,14 +33,41 @@ fn who(rows: &EventCatalogue, spec: &DaySpec) -> Vec<ModelledFigure> {
         .iter()
         .filter(|row| row.investigates() || row.takes_a_passer_by_by().is_some());
     let let_out: Vec<_> = vehicles.map(|row| rows.man_out_of(row, spec)).collect();
-    let tasks = resistance_steps::all().into_iter();
-    let sent = tasks
-        .filter(|step| step.day <= day)
-        .filter_map(|step| rows.by_id(step.trap_row));
     met.extend(let_out);
-    met.extend(sent);
+    let tasks = resistance_steps::all().into_iter();
+    for step in tasks.filter(|step| step.day <= day) {
+        if step.is_pickup {
+            met.push(rows.mark_guard());
+        }
+        if step.is_a_guarded_band {
+            met.push(Rc::clone(rows.task_guard()));
+            met.push(Rc::clone(rows.task_guard_sent()));
+        }
+        met.extend(rows.by_id(step.trap_row));
+    }
+    if spec.region_wall_stands() {
+        met.push(rows.door_guard());
+        let huts = rows.all().iter();
+        let huts = huts.filter(|row| row.look().picture() == Look::CheckpointHut);
+        met.extend(huts.cloned());
+    }
+    // A poster hangs from the day a crew is first out pasting.
+    let is_pasting = |row: &Rc<EventDef>| {
+        matches!(
+            row.look().picture(),
+            Look::PosterCrew | Look::PosterCrewSquare
+        )
+    };
+    if spec.sends_a_pursuer_for_a_torn_poster() && met.iter().any(is_pasting) {
+        met.push(rows.on_foot_on(spec));
+    }
+    met
+}
+
+/// Everybody drawn from a model whom the day can bring.
+fn who(rows: &EventCatalogue, spec: &DaySpec) -> Vec<ModelledFigure> {
     let mut who = Vec::new();
-    for row in met {
+    for row in met(rows, spec) {
         let look = row.look().picture();
         // A roadblock's picture can hold either man, and by the day it holds one.
         let of_the_look = match look {

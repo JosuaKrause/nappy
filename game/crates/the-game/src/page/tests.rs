@@ -363,6 +363,30 @@ fn the_sheets_of_whom_the_day_can_bring_are_named_while_she_walks() {
     }
 }
 
+/// A day that follows another under the same page names its own people, and names no more those of the day before whom
+/// it cannot bring, so that their sheets are let go.
+#[test]
+fn a_new_day_asks_for_its_own_sheets_and_lets_go_what_it_cannot_bring() {
+    let (mut page, mut desk) = Desk::walked("day=1", WIDE, false);
+    let (mut twelfth, _) = Desk::walked("day=12", WIDE, false);
+    let after_her = ["guard", "robber"].map(|figure| sheet_of(&page, &a_picture_of(figure)));
+    desk.show(&mut page, 1, 0.0, &[]);
+    let first = std::mem::replace(&mut page.stage, twelfth.stage.take());
+    desk.show(&mut page, 1, 0.0, &[]);
+    let named = named_last(&page, &desk);
+    assert!(
+        after_her.iter().all(|sheet| named.contains(sheet)),
+        "{named:?}"
+    );
+    page.stage = first;
+    desk.show(&mut page, 1, 0.0, &[]);
+    let named = named_last(&page, &desk);
+    assert!(
+        !after_her.iter().any(|sheet| named.contains(sheet)),
+        "{named:?}"
+    );
+}
+
 /// The man who shouts round the first corner is in the first picture, and his sheet is asked for while the city is made
 /// rather than when it stands.
 #[test]
