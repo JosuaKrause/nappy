@@ -46,9 +46,6 @@ pub(super) struct Encounters {
     open: Vec<EventId>,
     is_running: bool,
     ran_last: f64,
-    /// What the end of a day still had to say. [`ports::SendsToHer::end_day`] is handed nowhere to tell it, so it waits for
-    /// the next call that is.
-    left_to_tell: Vec<Told>,
 }
 
 impl Default for Encounters {
@@ -61,15 +58,13 @@ impl Default for Encounters {
             open: Vec::new(),
             is_running: false,
             ran_last: f64::NEG_INFINITY,
-            left_to_tell: Vec::new(),
         }
     }
 }
 
 impl Encounters {
-    /// What follows is counted under `day`; what the day before left to say goes out under its own.
-    pub(super) fn count_under(&mut self, day: u32, told: &mut Vec<Told>) {
-        told.append(&mut self.left_to_tell);
+    /// What follows is counted under `day`.
+    pub(super) fn count_under(&mut self, day: u32) {
         self.day = day;
     }
 
@@ -105,18 +100,21 @@ impl Encounters {
         self.look_at(id, around);
     }
 
-    /// Every open encounter is over with the day, and none of them was passed.
-    pub(super) fn end_day(&mut self) {
+    /// Every open encounter is over with the day, and none of them was passed. What influenced her and she never saw is told
+    /// here, under the day it was.
+    pub(super) fn end_day(&mut self) -> Vec<Told> {
+        let mut told = Vec::new();
         for id in std::mem::take(&mut self.open) {
             let day = self.day;
             if let Some(record) = self.records.get_mut(&id) {
-                close(record, day, false, &mut self.left_to_tell);
+                close(record, day, false, &mut told);
             }
         }
         self.records = OrderedMap::new();
         self.clock = 0.0;
         self.is_running = false;
         self.ran_last = f64::NEG_INFINITY;
+        told
     }
 
     /// Most of what is live is out of her picture with nothing open and nothing new on her, and is left at this question.

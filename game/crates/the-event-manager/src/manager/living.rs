@@ -552,7 +552,7 @@ impl EventsAtHand for Living {
 
 /// How old one comes in whose warning ran before it existed: its telegraph spent, and, for one that moves and pulses, at the
 /// moment of its beat at which it is loudest as it reaches her.
-pub(super) fn age_when_warned(row: &EventDef) -> f64 {
+pub(crate) fn age_when_warned(row: &EventDef) -> f64 {
     let spent = row.telegraphs_for();
     let beat = row.pulses_every();
     if beat <= 0.0 || !row.moves() || row.speed() <= 0.0 {
@@ -564,7 +564,7 @@ pub(super) fn age_when_warned(row: &EventDef) -> f64 {
 }
 
 /// `row` as one that is warned of before it exists: itself where it already is one.
-pub(super) fn as_warned(row: &Rc<EventDef>) -> Rc<EventDef> {
+pub(crate) fn as_warned(row: &Rc<EventDef>) -> Rc<EventDef> {
     if row.warns_before_it_exists() {
         Rc::clone(row)
     } else {
@@ -574,7 +574,7 @@ pub(super) fn as_warned(row: &Rc<EventDef>) -> Rc<EventDef> {
 
 /// What is asked for as the warning of a row is over: at the head of its `way`, its warning behind it. One who waits before
 /// he charges is new all the same, since his notice is given where she sees him.
-pub(super) fn warned_to_come(row: &Rc<EventDef>, way: Vec<Vec2>, world: &dyn WorldMap) -> Spawn {
+pub(crate) fn warned_to_come(row: &Rc<EventDef>, way: Vec<Vec2>, world: &dyn WorldMap) -> Spawn {
     let at = way[0];
     let begins_at_once = !row.pursues() || row.starts_by(Start::ArrivesChasing);
     Spawn {

@@ -189,6 +189,10 @@ impl Queue {
         self.forced = Some((row.as_sent_ahead(), every));
     }
 
+    pub(super) fn day(&self) -> i64 {
+        self.day
+    }
+
     /// How many things are owed, without those that wait for room.
     pub(super) fn owed(&self) -> usize {
         self.owed.len()

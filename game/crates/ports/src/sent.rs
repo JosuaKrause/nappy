@@ -4,7 +4,8 @@
 use crate::{
     BuildsPlans, Comes, DawnsDraw, DayReach, EventsAtHand, FrontOrder, Fronts, GroundAndPlans,
     GroundForRows, HerNow, InView, LaysLegs, LocationId, MayGoOn, Owed, OwnsWarnings, PlaceBook,
-    PlaceJudge, Warned, WarningBoard, WarningId, WayFinder, WhatStands, WhereToStart, WorkClock,
+    PlaceJudge, Told, Warned, WarningBoard, WarningId, WayFinder, WhatStands, WhereToStart,
+    WorkClock,
 };
 use base::{Cell, RunTrace, Vec2};
 use facts::{EventId, EventPlan, FireStreets, PlanId, RouteTree, RunState, TutorialRoute};
@@ -83,7 +84,9 @@ pub trait SendsToHer: MayGoOn + OwnsWarnings {
     fn caught_by(&mut self, event: EventId, around: &mut AroundHer<'_>);
     /// A day begins with her at the door.
     fn begin_day(&mut self, spec: &DaySpec, around: &mut AroundHer<'_>);
-    fn end_day(&mut self);
+    /// The day is over, and with it every encounter that was still open. **The answer is what influenced her and was never
+    /// seen**, under the day it was: whoever runs the day hands it on at that moment.
+    fn end_day(&mut self) -> Vec<Told>;
     /// What it will send her on the first day's route on her way to the park, as it stands before she sets off, each as a
     /// plan that is on no list: the opening shot shows him where he will come from. Asking sends and spends nothing. Empty
     /// on a day with no such lesson and once he was sent.
@@ -104,6 +107,13 @@ pub trait ConfirmsAWay {
         still_stands: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
         around: &mut AroundHer<'_>,
     ) -> bool;
+    /// **The plans her walk is owed out of the units drawn for the ways asked about**, each told once: a row a unit draws
+    /// for her walk and gives no place (the poster crew). They are on the day's list and stand nowhere until who sends
+    /// things to her lays them on her way, so whoever runs the day takes them after the part that asked and hands each on
+    /// ([`SendAsk::OnHerWay`]), as the manager does with those of its own draws. Whoever draws nothing owes nothing.
+    fn take_what_her_walk_is_owed(&mut self) -> Vec<PlanId> {
+        Vec::new()
+    }
 }
 
 /// Confirms every way, or none, once `still_stands` agrees.
@@ -138,6 +148,9 @@ pub enum SendAsk {
         size: u32,
         just_ahead: bool,
     },
+    /// This plan, which a unit drew for her walk and which has no place yet, is laid on her way like those the dawn left
+    /// her walk ([`ConfirmsAWay::take_what_her_walk_is_owed`]).
+    OnHerWay(PlanId),
     /// This plan takes a section of a street over.
     InASection(LocationId, Box<EventPlan>),
     /// What she never met is lit once as she comes home.
@@ -205,7 +218,9 @@ impl SendsToHer for FakeSender {
     fn begin_day(&mut self, _spec: &DaySpec, _around: &mut AroundHer<'_>) {
         self.days_begun += 1;
     }
-    fn end_day(&mut self) {}
+    fn end_day(&mut self) -> Vec<Told> {
+        Vec::new()
+    }
     fn what_the_route_will_send(&self, _around: &AroundHer<'_>) -> Vec<EventPlan> {
         self.will_send.clone()
     }
