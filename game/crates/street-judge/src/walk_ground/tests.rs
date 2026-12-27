@@ -54,3 +54,89 @@ fn an_end_of_the_walk_is_not_shut_into_a_pocket() {
     }
     assert!(!accepts(&street, &walk, 5));
 }
+
+#[test]
+fn what_moves_is_traffic_and_closes_nothing() {
+    let street = a_street_with(|draft| {
+        let way = alley(draft);
+        draft.fill_rect(way, TileType::Alley);
+    });
+    let walk = an_escape(&street);
+    let at = street.city().tile_to_world(down_the_alley(&street, 5));
+    // A cart, and the same cart under way.
+    let cart = street.row("food_cart");
+    let mut draft = cart.redraft();
+    draft.route = street.row("chatting_mother").route().clone();
+    let pushed = draft.build();
+    assert!(pushed.moves() && pushed.obstructs_within() > 0.0);
+    let none: [EventPlan; 0] = [];
+    let mut ground = WalkGround::new(street.city(), &none, &walk);
+    assert!(!ground.accepts(street.city(), &EventPlan::new(&cart, at, &[])));
+    assert!(ground.accepts(street.city(), &EventPlan::new(&pushed, at, &[])));
+}
+
+#[test]
+fn the_ground_a_catch_shuts_and_what_is_left_behind_count_as_standing() {
+    let street = a_street_with(|draft| {
+        let way = alley(draft);
+        draft.fill_rect(way, TileType::Alley);
+    });
+    let walk = an_escape(&street);
+    // Neither has a body of its own that fills the alley.
+    assert!(!accepts_row(&street, &walk, "alley_robbery"));
+    assert!(!accepts_row(&street, &walk, "finale_explosion"));
+    // A gap narrower than she is beside it, on either side.
+    for off in [-1.0, 0.0, 1.0] {
+        let at = street.city().tile_to_world(down_the_alley(&street, 5));
+        let plan = EventPlan::new(
+            &street.row("loudspeaker"),
+            at + base::Vec2::new(off, 0.0),
+            &[],
+        );
+        let none: [EventPlan; 0] = [];
+        let mut ground = WalkGround::new(street.city(), &none, &walk);
+        assert!(!ground.accepts(street.city(), &plan), "{off}");
+    }
+}
+
+fn accepts_row(street: &Street, walk: &facts::DayWalk, id: &str) -> bool {
+    let at = street.city().tile_to_world(down_the_alley(street, 5));
+    let plan = EventPlan::new(&street.row(id), at, &[]);
+    let none: [EventPlan; 0] = [];
+    WalkGround::new(street.city(), &none, walk).accepts(street.city(), &plan)
+}
+
+#[test]
+fn her_middle_stands_no_nearer_a_wall_than_she_is_wide() {
+    let street = a_street_with(|draft| {
+        let way = alley(draft);
+        draft.fill_rect(way, TileType::Alley);
+    });
+    let walk = an_escape(&street);
+    let none: [EventPlan; 0] = [];
+    let mut ground = WalkGround::new(street.city(), &none, &walk);
+    let tile = down_the_alley(&street, 5);
+    let middle = street.city().tile_to_world(tile);
+    let place = |x: f64| {
+        Cell::new(
+            (x / super::STEP).round() as i32,
+            (middle.y() / super::STEP).round() as i32,
+        )
+    };
+    assert!(ground.she_fits(street.city(), place(middle.x())));
+    // The alley's own edges: its tile is open there, and the building beside it is not.
+    for off in -20..=20 {
+        let at = place(middle.x() + f64::from(off));
+        let x = at.to_vec2().x() * super::STEP;
+        let clear = base::tuning::PLAYER_BODY_RADIUS - 1.0;
+        let is_the_alleys = |x: f64| {
+            street
+                .city()
+                .world_to_tile(base::Vec2::new(x, middle.y()))
+                .x
+                == tile.x
+        };
+        let fits = is_the_alleys(x - clear) && is_the_alleys(x + clear);
+        assert_eq!(ground.she_fits(street.city(), at), fits, "{x}");
+    }
+}

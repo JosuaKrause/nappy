@@ -1,9 +1,9 @@
 //! A street of her routes keeps a sidewalk past bodies.
 
-use super::OneSidewalkOpen;
+use super::{OneSidewalkOpen, RouteSidewalk};
 use crate::drawn::{Street, a_street, allows, far_off, key};
 use base::StreetId;
-use facts::EventPlan;
+use facts::{EventPlan, WorldMap};
 use std::rc::Rc;
 
 fn on(street: &Street, id: &str, of: StreetId, along: i32, across: i32) -> EventPlan {
@@ -42,7 +42,7 @@ fn a_street_something_shuts_already_refuses_nothing() {
     let route = key(3, 3);
     let above = on(&street, "skip", route, 6, 0);
     let below = on(&street, "skip", route, 9, last(&street));
-    let third = on(&street, "skip", route, 12, 0);
+    let third = on(&street, "skip", route, 3, 0);
     assert!(said(&street, &third, &[&above, &below]));
 }
 
@@ -61,4 +61,57 @@ fn a_row_with_no_body_shuts_no_sidewalk() {
         "two abreast leave none"
     );
     assert!(said(&street, &flock, &[&above, &half]));
+    let mut door = other.clone();
+    door.stand_as_a_door();
+    assert!(
+        said(&street, &door, &[&above, &half]),
+        "a door shuts no sidewalk"
+    );
+}
+
+#[test]
+fn the_sidewalk_her_route_is_walked_along_keeps_a_free_line_but_past_a_man_who_paces() {
+    let street = a_street();
+    let route = key(3, 3);
+    let loud = on(&street, "leaf_blower", route, 5, 0);
+    let mut rule = RouteSidewalk::new(Some(Rc::new(street.corridor.clone())));
+    assert!(!allows(&mut rule, street.city(), &loud, &[]));
+    let off_it = on(&street, "leaf_blower", far_off(), 5, 0);
+    assert!(allows(&mut rule, street.city(), &off_it, &[]));
+    let at = |along: i32| street.city().tile_to_world(street.tile(route, along, 0));
+    let pacing = EventPlan::new(&street.row("homeless_yeller"), at(3), &[at(3), at(7)]);
+    assert!(pacing.paces_a_beat(), "the case this asks about");
+    assert!(allows(&mut rule, street.city(), &pacing, &[]));
+}
+
+#[test]
+fn her_routes_sidewalk_is_shut_by_noise_alone_and_by_bodies_that_are_hardly_heard() {
+    let street = a_street();
+    let route = key(3, 3);
+    let mut rule = RouteSidewalk::new(Some(Rc::new(street.corridor.clone())));
+    let noise = street.rows.all().iter().find(|row| {
+        let plan = EventPlan::new(row, base::Vec2::ZERO, &[]);
+        !row.moves()
+            && !plan.paces_a_beat()
+            && !plan.obstructs()
+            && row.line_reach() > 100.0
+            && plan.counts_against_the_line()
+    });
+    let noise = on(
+        &street,
+        noise.expect("a row of noise alone").id(),
+        route,
+        5,
+        0,
+    );
+    assert!(!allows(&mut rule, street.city(), &noise, &[]));
+    let row = street.row("food_cart");
+    let mut draft = row.redraft();
+    draft.field = row.field().holding_to(1.0).reaching(2.0);
+    let quiet = draft.build();
+    // Between the two rows of tiles, where its noise takes neither and its body both.
+    let tile = street.city().tile_to_world(street.tile(route, 9, 0));
+    let below = street.city().tile_to_world(street.tile(route, 9, 1));
+    let cart = EventPlan::new(&quiet, (tile + below) * 0.5, &[]);
+    assert!(!allows(&mut rule, street.city(), &cart, &[]));
 }

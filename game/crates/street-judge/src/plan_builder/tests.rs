@@ -122,3 +122,53 @@ fn todays_bodies_stop_a_way_unless_the_asker_passes_them() {
     assert_eq!(length(false), 1);
     assert!(length(true) > 1);
 }
+
+#[test]
+fn a_parked_vehicle_lies_along_its_street_and_a_way_has_no_room_within_a_block_of_the_edge() {
+    let street = a_street();
+    let van = street.row("delivery_van");
+    let asked = BuildAsk {
+        row: Rc::clone(&van),
+        tile: Cell::new(1, street.tile(key(3, 3), 0, 0).y + 10),
+        within: CellRect::default(),
+        passes_todays_bodies: false,
+    };
+    let plan = PlanBuilder
+        .build(street.city(), &asked, &mut Random::new(1))
+        .expect("a van");
+    assert_eq!(plan.faces().x(), 0.0, "{:?}", plan.faces());
+    let size = street.map.size_in_tiles();
+    let middle = size.y / 2;
+    let room =
+        |x: i32| PlanBuilder.room_along(street.city(), Cell::new(x, middle), Cell::new(1, 0));
+    assert_eq!(room(size.x - 4), 0);
+    assert!(room(size.x / 2) > 0);
+}
+
+#[test]
+fn a_car_drives_the_middle_of_its_lane() {
+    let street = a_street();
+    let row = street
+        .rows
+        .all()
+        .iter()
+        .find(|row| row.drives_at_its_real_size() && row.route().kind() == Kind::AlongStreet)
+        .expect("a car that drives");
+    let lane = street.map.lattice().across().road_lanes()[0] as i32;
+    let tile = street.tile(key(MIDDLE.0, MIDDLE.1), 3, lane);
+    let asked = BuildAsk {
+        row: Rc::clone(row),
+        tile,
+        within: CellRect::default(),
+        passes_todays_bodies: false,
+    };
+    let plan = PlanBuilder
+        .build(street.city(), &asked, &mut Random::new(1))
+        .expect("a way");
+    let middle = street.city().tile_to_world(tile).y;
+    assert!(
+        plan.walks().iter().all(|at| at.y == middle),
+        "{:?} {middle}",
+        plan.walks()
+    );
+}

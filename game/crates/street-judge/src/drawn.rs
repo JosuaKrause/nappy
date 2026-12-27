@@ -38,8 +38,17 @@ pub(crate) fn a_street() -> Street {
     a_street_with(|_| {})
 }
 
-/// The same, with what `lay` puts into the city before it is finished.
+/// The same, with what `lay` puts into the city before it is finished. A route runs over every forest tile it lays: ground
+/// off the streets that a route goes along.
 pub(crate) fn a_street_with(lay: impl FnOnce(&mut CityDraft)) -> Street {
+    a_street_starting(None, lay)
+}
+
+/// The same, with her walk setting off on the street `home`.
+pub(crate) fn a_street_starting(
+    home: Option<StreetId>,
+    lay: impl FnOnce(&mut CityDraft),
+) -> Street {
     let lattice = StreetLattice::new(&CitySizes::of_the_game(), None);
     let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
     for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
@@ -73,6 +82,11 @@ pub(crate) fn a_street_with(lay: impl FnOnce(&mut CityDraft)) -> Street {
     for tile in walked.cells().chain(boxes[1].cells()) {
         node_depth[grid.node_at(tile) as usize] = 0;
     }
+    for tile in CellRect::at(Cell::ZERO, map.lattice().map_tiles()).cells() {
+        if city.tile_at(tile) == TileType::Forest {
+            node_depth[grid.node_at(tile) as usize] = 0;
+        }
+    }
     let mut segment_depth: OrderedMap<StreetId, i64> = map
         .street_network()
         .segments()
@@ -80,12 +94,13 @@ pub(crate) fn a_street_with(lay: impl FnOnce(&mut CityDraft)) -> Street {
         .map(|segment| (segment.key(), 1))
         .collect();
     segment_depth.insert(key(3, 3), 0);
+    segment_depth.insert(key(8, 2), 2);
     let found = FoundCorridor {
         node_depth,
         segment_depth,
         gaps: [key(3, 4)].into_iter().collect(),
         junctions: vec![Cell::new(3, 3), Cell::new(4, 3)],
-        home_street: None,
+        home_street: home,
     };
     let corridor = Corridor::new(found, grid, &map);
     let rows = EventCatalogue::new(&EventCatalogue::shipped_charger_timing(), &Rc::new(lattice));
