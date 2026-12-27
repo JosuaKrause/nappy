@@ -8,6 +8,45 @@ fn the_flags_of_a_head_are_read_as_the_page_reads_its_address() {
     assert_eq!(query_of("-"), "");
 }
 
+/// What the root reads is in its settings, and every other flag is refused by its name, whatever else is there.
+#[test]
+fn a_flag_nobody_reads_is_refused_by_its_name() {
+    let said =
+        "--seed 7 --day 9 --hard --nerves 2 --tasks 4 --meters 60 10 --blackout --route calm";
+    let (config, query) = settings_of(said).expect("all of them are read");
+    assert!(config.asks_for_hard_mode() && config.asks_for_the_blackout());
+    assert!(config.forces_steady_camera(), "no window, no easing");
+    assert_eq!((config.nerves_override(), config.tasks_override()), (2, 4));
+    assert_eq!(config.meters_override(), Vec2::new(60.0, 10.0));
+    assert!(query.starts_with("seed=7&day=9&hard&"));
+    for unread in [
+        "force",
+        "spawn",
+        "pelican",
+        "chargers",
+        "skip",
+        "start-escape",
+    ] {
+        let why = settings_of(&format!("--seed 7 --{unread} word --day 2")).err();
+        let why = why.unwrap_or_else(|| panic!("--{unread} is let pass"));
+        assert!(why.contains(&format!("--{unread}")), "{why}");
+    }
+    let two = settings_of("--spikes --seed 7 --force cat 2").err();
+    let two = two.expect("neither is read");
+    assert!(two.contains("--spikes, --force"), "{two}");
+}
+
+/// A value that says nothing is ignored where a person plays, and the walk was then another.
+#[test]
+fn a_flag_whose_value_says_nothing_is_refused() {
+    for wrong in ["--nerves many", "--tasks 99", "--block 3x3"] {
+        assert!(
+            settings_of(&format!("--seed 7 {wrong}")).is_err(),
+            "{wrong}"
+        );
+    }
+}
+
 /// A mark that is told under another number would name the wrong order in every report.
 #[test]
 fn an_order_is_told_by_its_line_and_its_numbers() {
