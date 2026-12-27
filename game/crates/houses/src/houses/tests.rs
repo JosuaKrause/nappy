@@ -865,7 +865,7 @@ fn each_street_picks_among_the_houses_above_it_by_a_roll_of_its_own() {
 /// The roll is the old game's, by the city's number and the street's three: the same street of the same city picks the
 /// same pier in both games. Twelve tiles of front offer the piers of bays 2, 3 and 4.
 #[test]
-fn the_pier_is_the_one_the_old_games_roll_picks() {
+fn the_pier_is_picked_by_the_citys_number_and_the_streets() {
     for seed in 0..12 {
         let mut city = a_wide_city(seed);
         city.is_a(BLOCK, BlockPurpose::Residential);
@@ -929,12 +929,19 @@ fn a_street_the_city_does_not_have_is_offered_nothing() {
     let (map, _) = two_above_a_street(7, BlockPurpose::Residential);
     let key = street_by(&map, map.lattice().block_rect(BLOCK), true);
     let mut city = a_wide_city(7);
+    let below = Cell::new(1, 2);
     city.is_a(BLOCK, BlockPurpose::Residential);
+    city.is_a(below, BlockPurpose::Residential);
     let size = city.block(BLOCK).size;
-    city.lot(BLOCK, (0, size.y - 12), (size.x / 2, 12));
+    let north = city.lot(BLOCK, (0, size.y - 12), (size.x / 2, 12));
+    let south = city.lot(below, (0, 0), (size.x / 2, 12));
     city.facts.absent_streets.insert(key);
     let map = city.map();
-    assert!(falls_into(&map, &houses_on(&map), key).is_empty());
+    let mut houses = houses_on(&map);
+    for lot in [north, south] {
+        houses.furnish_a_roof(lot, &[]).expect("an empty roof");
+    }
+    assert!(falls_into(&map, &houses, key).is_empty());
 }
 
 #[test]
