@@ -19,6 +19,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 
 use crate::composed::{self, Composed};
+use crate::letters;
 use crate::membership::{self, Group};
 use crate::outlines;
 use crate::pack::{self, Layout, MAX_ATLAS_SIDE, Rect, Size};
@@ -39,7 +40,10 @@ const OUTLINES: &str = "roof_outlines.json";
 const PICTURES: &str = "pictures.txt";
 /// The files that say where things lie on the pages, or what was read off their pictures: they stand
 /// beside the pages of their own bake or not at all.
-const TABLES: [&str; 3] = [OUTLINES, PICTURES, TABLE];
+const TABLES: [&str; 4] = [OUTLINES, PICTURES, TABLE, LETTERS_TABLE];
+/// The sheet of letters is on no list of groups: its table is the game's own (`letters.rs`).
+const LETTERS: &str = "letters.png";
+const LETTERS_TABLE: &str = "letters.txt";
 
 /// What a bake did, for the one line the program prints.
 pub struct Done {
@@ -74,6 +78,7 @@ pub fn bake(root: &Path, into: &Path, svg_mode: bool) -> Result<Done, String> {
         .keys()
         .map(|name| format!("{name}.png"))
         .chain(TABLES.map(str::to_owned))
+        .chain([LETTERS.to_owned()])
         .collect();
 
     let done = make(root, &groups, into, svg_mode).and_then(|done| {
@@ -125,6 +130,17 @@ fn make(
     into: &Path,
     svg_mode: bool,
 ) -> Result<Done, String> {
+    let letters = letters::make(letters::FONT)?;
+    write_png(
+        &beside(into, LETTERS),
+        letters.wide as i32,
+        letters.high as i32,
+        png::ColorType::Rgba,
+        &letters.rgba,
+    )?;
+    let table = beside(into, LETTERS_TABLE);
+    fs::write(&table, letters.table)
+        .map_err(|e| format!("could not write {}: {e}", table.display()))?;
     let mut regions = Map::new();
     let mut pages = BTreeMap::new();
     let mut traced = Map::new();

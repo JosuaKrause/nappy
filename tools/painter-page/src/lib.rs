@@ -2,6 +2,8 @@
 //! touch controls in the states of `controls/buttons.json`. What it draws is carried out by the card of the game's own page
 //! (`shell::Card`).
 
+mod screens;
+
 use base::{Color, GroundRule, Json, Rect, Vec2};
 use controls::{Controls, Glass as Camera, Now, Side};
 use paint::card::CardWork;
@@ -351,8 +353,9 @@ fn add(item: &Json, table: &Table, list: &mut DrawList) {
                 color: color(item, "color"),
                 strength: number(item, "strength"),
             };
+            // The rim is laid under what it traces, so it is the first of the list afterwards.
             trace_halo(glow, 0, 0, &mut alone);
-            for drawn in &alone.drawn()[to..] {
+            for drawn in &alone.drawn()[..alone.drawn().len() - to] {
                 list.add(drawn.clone());
             }
             return;

@@ -10,10 +10,15 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import shutil
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest import mock
+
+from PIL import Image
 
 TOOLS = Path(__file__).resolve().parent
 INDEX = TOOLS.parent / "game" / "crates" / "shell" / "page" / "index.html"
@@ -64,6 +69,50 @@ class Names(unittest.TestCase):
         _, _, before = self.lay(FILES)
         _, _, after = self.lay(FILES, INDEX.read_text().replace("Loading the game", "Loading"))
         self.assertEqual({name for name in before if before[name] != after[name]}, {"index.html"})
+
+
+class Laid(unittest.TestCase):
+    """What the tool puts beside the program, from a made-up bake of one sheet and the sheet of letters."""
+
+    def lay(self, folder: str, table_of_the_letters: str) -> tuple[int, Path]:
+        root = Path(folder)
+        baked, into = root / "baked", root / "into"
+        baked.mkdir()
+        into.mkdir()
+        # Two pictures that differ, since a sheet is packed under the checksum of what is in it.
+        for name, wide in (("ui", 2), ("letters", 3)):
+            Image.new("RGBA", (wide, 2)).save(baked / f"{name}.png")
+        (baked / "letters.txt").write_text(table_of_the_letters)
+        (baked / "regions.json").write_text('{"pages": ["ui"]}')
+        (baked / "pictures.txt").write_text("a table\n")
+        (root / "sizes.json").write_text('{"pictures": {}}')
+        shutil.copyfile(INDEX, into / "index.html")
+        made_up = mock.patch.multiple(
+            page_files,
+            BAKED=baked,
+            PACKED=root / "packed",
+            SIZES=root / "sizes.json",
+            # A thread sees what is made up here, as a process of its own would not.
+            ProcessPoolExecutor=ThreadPoolExecutor,
+        )
+        with made_up, mock.patch.object(sys, "argv", ["page-files.py", "--into", str(into)]):
+            return page_files.main(), into
+
+    def test_the_letters_lie_beside_the_sheets_with_the_license_of_their_font(self) -> None:
+        fonts = TOOLS.parent / "game" / "fonts" / "open-sans"
+        carried = TOOLS.parent / "game" / "crates" / "text-and-menus" / "src" / "letter_sheet" / "letters.txt"
+        with tempfile.TemporaryDirectory() as folder:
+            answer, into = self.lay(folder, carried.read_text())
+            self.assertEqual(answer, 0)
+            sheets = sorted(path.name.split(".")[0] for path in (into / "sheets").iterdir())
+            self.assertEqual(sheets, ["letters", "ui"])
+            beside = next(into.glob("letters-license.*.txt"))
+            self.assertEqual(beside.read_text(), (fonts / "OFL.txt").read_text())
+
+    def test_a_sheet_of_letters_the_program_does_not_carry_the_table_of_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            answer, _ = self.lay(folder, "letters 1\n")
+            self.assertEqual(answer, 1)
 
 
 if __name__ == "__main__":
