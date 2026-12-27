@@ -88,7 +88,103 @@ fn the_shade_lies_on_the_roof_and_under_the_front() {
         .position(|it| matches!(it.what, Shape::Outline(_)));
     let last_of_the_roof = drawn.iter().rposition(|it| is(it, "buildings/roof"));
     let first_of_the_front = drawn.iter().position(|it| is(it, "house-fronts/"));
+    assert!(last_of_the_roof.is_some(), "no roof");
     assert!(last_of_the_roof < shade && shade < first_of_the_front);
+}
+
+/// What is drawn of a house is its pieces, the yard, the roof, its shade, the front and what stands on the roof in that
+/// order, each at the house's place plus its own, in its size, its part, its color and its mirroring. The house is a
+/// power station of three tiles by three whose yard is west of its hall, so that it has a mirrored piece, and whose roof
+/// reaches 11 px over the sidewalk behind, so that it has parts that are not their whole picture.
+#[test]
+fn a_houses_pieces_are_drawn_where_and_as_they_are() {
+    let mut station = a_house((3, 3), 1, BlockPurpose::BigBuilding, 1);
+    station.dress_as_the_power_station(Station {
+        door: 1,
+        yard: (0, 1),
+    });
+    station.covers.reach = vec![0.0, 11.0, 11.0];
+    let pictures = AllPictures::default();
+    let mut dark = Shade::default();
+    dark.lay(shade::corners(base::Rect::new(0.0, 0.0, 9.0, 9.0)));
+    let mut kept = Kept::of(&station, &no_sizes());
+    kept.bring_up_to_date(&station, DAY, &FakeShades(dark), &pictures);
+    let said: Vec<String> = kept
+        .drawn_at(0.0)
+        .iter()
+        .map(|one| {
+            let (picture, on, how) = match one.what {
+                Shape::Picture { picture, on, turn } => {
+                    let how = if turn.is_mirrored { " mirrored" } else { "" };
+                    (picture, on, how.to_owned())
+                }
+                Shape::Part { picture, part, on } => {
+                    let (at, size) = (part.position, part.size);
+                    let how = format!(" part {} {} {}x{}", at.x(), at.y(), size.x(), size.y());
+                    (picture, on, how)
+                }
+                Shape::Outline(_) => return "shade".to_owned(),
+                _ => return format!("{one:?}"),
+            };
+            let color = match one.tint {
+                base::Color::WHITE => "",
+                tint if tint == base::palette::building_roof(1) => " roof",
+                base::palette::STATION_YARD_GRAVEL => " gravel",
+                _ => " in another color",
+            };
+            let name = pictures.name_of(picture);
+            let at = on.position - station.place;
+            format!(
+                "{} {} {} {}x{}{how}{color}",
+                name.trim_start_matches("buildings/"),
+                at.x(),
+                at.y(),
+                on.size.x(),
+                on.size.y()
+            )
+        })
+        .collect();
+    assert_eq!(
+        said,
+        [
+            // The yard: gravel over its column, and the picture of the yard on it.
+            "roof -48 -32 32x32 gravel",
+            "roof -48 -64 32x32 gravel",
+            "roof -48 -96 32x32 gravel",
+            "power_station_yard -48 -32 32x32 mirrored",
+            // The hall's one row of roof, each cell with what reaches past it first.
+            "roof -16 -107 32x11 part 0 0 32x11 roof",
+            "roof_edge_n -16 -107 32x11 part 0 0 32x11",
+            "roof_edge_w -16 -107 32x11 part 0 0 32x11",
+            "roof -16 -96 32x32 roof",
+            "roof_edge_s -16 -96 32x32",
+            "roof_edge_w -16 -96 32x32 part 0 0 32x32",
+            "roof 16 -107 32x11 part 0 0 32x11 roof",
+            "roof_edge_n 16 -107 32x11 part 0 0 32x11",
+            "roof_edge_e 16 -107 32x11 part 0 0 32x11",
+            "roof 16 -96 32x32 roof",
+            "roof_edge_s 16 -96 32x32",
+            "roof_edge_e 16 -96 32x32 part 0 0 32x32",
+            "shade",
+            // The front: two rows of wall, the dark lines down its sides twice, the door.
+            "power_station_base -16 -32 32x32",
+            "power_station_base 16 -32 32x32",
+            "power_station_wall -16 -64 32x32",
+            "power_station_wall 16 -64 32x32",
+            "wall_edge_w -16 -32 32x32",
+            "wall_edge_e 16 -32 32x32",
+            "wall_edge_w -16 -64 32x32",
+            "wall_edge_e 16 -64 32x32",
+            "wall_edge_w -16 -32 32x32",
+            "wall_edge_e 16 -32 32x32",
+            "wall_edge_w -16 -64 32x32",
+            "wall_edge_e 16 -64 32x32",
+            "power_station_door 0 -32 32x32",
+            // Its two stacks, which on so small a roof stand on one cell.
+            "power_station_stack 16 -96 32x32",
+            "power_station_stack 16 -96 32x32",
+        ]
+    );
 }
 
 /// The rotor shows each of its two pictures for one second and two fifths.
