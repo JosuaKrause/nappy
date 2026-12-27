@@ -26,12 +26,6 @@ const CAR_PATCH_ROOM: f64 = 64.0;
 /// The room kept round the picture the shot ends on for a seated car's road not to lead to it.
 const PICTURE_ROOM: f64 = 60.0;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Stage {
-    Travel,
-    DoorOpen,
-}
-
 /// The shot's line, the distance along it at each of its points, and how long the view stands before it moves.
 #[derive(Debug, PartialEq)]
 struct Path {
@@ -83,10 +77,8 @@ fn car_patch(picture: Rect, seconds_to_go: f64) -> HeldGround {
 pub struct OpeningShot {
     path: Rc<Path>,
     elapsed: f64,
-    stage: Stage,
     /// The view the shot ends on, whose cars are kept out.
     picture: Rect,
-    looks_at: Vec2,
 }
 
 impl OpeningShot {
@@ -122,7 +114,6 @@ impl OpeningShot {
             let so_far = reached.last().copied().unwrap_or(0.0);
             reached.push(so_far + pair[0].distance_to(pair[1]));
         }
-        let looks_at = line.first().copied().unwrap_or(Vec2::ZERO);
         Self {
             path: Rc::new(Path {
                 line,
@@ -130,15 +121,18 @@ impl OpeningShot {
                 still_seconds: whole_in + REST_SECONDS,
             }),
             elapsed: 0.0,
-            stage: Stage::Travel,
             picture,
-            looks_at,
         }
     }
 
     /// The middle of the shot's view, which the crowd's box goes with.
     pub fn looks_at(&self) -> Vec2 {
-        self.looks_at
+        self.path.at(self.elapsed)
+    }
+
+    /// Whether the view is on her door, which opened as it came there.
+    fn has_arrived(&self) -> bool {
+        self.elapsed >= self.path.arrives_at()
     }
 
     /// Where the view is `lead` seconds from now, for the events that stand on its way.
@@ -150,9 +144,10 @@ impl OpeningShot {
     /// `door_takes` is what her door's sequence will take, read on the way back; `door_has_left` the rest of it,
     /// read with the view on her door.
     pub fn held_ground(&self, door_takes: f64, door_has_left: f64) -> Option<HeldGround> {
-        let to_go = match self.stage {
-            Stage::Travel => maxf(self.path.arrives_at() - self.elapsed, 0.0) + door_takes,
-            Stage::DoorOpen => door_has_left,
+        let to_go = if self.has_arrived() {
+            door_has_left
+        } else {
+            self.path.arrives_at() - self.elapsed + door_takes
         };
         self.picture
             .has_area()
@@ -162,28 +157,21 @@ impl OpeningShot {
     /// One step of `delta` seconds on the way back. Answers whether the view arrived in this step, when the door is
     /// to open.
     pub fn step(&mut self, delta: f64) -> bool {
-        if self.stage != Stage::Travel {
+        if self.has_arrived() {
             return false;
         }
         self.elapsed += delta;
-        self.looks_at = self.path.at(self.elapsed);
-        let has_arrived = self.elapsed >= self.path.arrives_at();
-        if has_arrived {
-            self.stage = Stage::DoorOpen;
-        }
-        has_arrived
+        self.has_arrived()
     }
 
     /// A press on the way back: the view is on her door at once. Answers whether it cut there, when everything that
     /// picture needs is put there and the door is to open; a press at the door is the door's
     /// ([`crate::DoorOpening::step_out_now`]).
     pub fn cut_to_her_door(&mut self) -> bool {
-        if self.stage != Stage::Travel {
+        if self.has_arrived() {
             return false;
         }
-        self.elapsed = maxf(self.elapsed, self.path.arrives_at());
-        self.looks_at = self.path.at(self.elapsed);
-        self.stage = Stage::DoorOpen;
+        self.elapsed = self.path.arrives_at();
         true
     }
 

@@ -375,6 +375,8 @@ struct Root {
     held: Vec<Order>,
     landed: Vec<(String, f64)>,
     struck: Option<Vec2>,
+    /// The day ended in this step at a way out of the city.
+    takes_a_way_out: bool,
     /// The old step whose running is held only after the next one's lead.
     late: Option<usize>,
 }
@@ -400,6 +402,7 @@ impl Root {
             held: Vec::new(),
             landed: Vec::new(),
             struck: None,
+            takes_a_way_out: false,
             late: None,
         }
     }
@@ -677,7 +680,13 @@ impl Root {
             let source = behind.map(|behind| behind.source);
             let walk = self.walk.as_mut().expect("the walk that ended");
             walk.day.hold_the_loss(framing, source, &mut self.orders);
-        } else if over.exit.is_some() {
+        }
+        self.takes_a_way_out = over.exit.is_some();
+    }
+
+    /// A day won at a way out of the city has her walked on into it, from the step it ended in on.
+    fn walk_out(&mut self) {
+        if std::mem::take(&mut self.takes_a_way_out) {
             let her = self.her();
             let walk = self.walk.as_mut().expect("the walk that ended");
             walk.day.walk_into_the_way_out(&her, &mut self.orders);
@@ -809,9 +818,26 @@ impl Root {
         assert_eq!(cover, old_cover, "{here}: the morning fade");
     }
 
-    /// The screen, whether the game runs and the day's phase, as the old game had them at the end of `step`.
+    /// The screen, whether the game runs, the day's phase and the opening shot, as the old game had them at the end of
+    /// `step`.
     fn hold_how_it_runs(&self, step: &OldStep<'_>, here: &str) {
-        let [_, mode, paused, running, phase, ..] = step.state[..] else {
+        let [
+            _,
+            mode,
+            paused,
+            running,
+            phase,
+            _,
+            _,
+            _,
+            _,
+            _,
+            shot,
+            looks_x,
+            looks_y,
+            ..,
+        ] = step.state[..]
+        else {
             panic!("a step's line");
         };
         assert_eq!(
@@ -833,6 +859,11 @@ impl Root {
             ],
             [paused, running, phase],
             "{here}: paused, running and the phase"
+        );
+        assert_eq!(
+            today.shot().map(|shot| across(shot.looks_at())),
+            (shot != 0.0).then_some([looks_x, looks_y]),
+            "{here}: where the shot looks"
         );
     }
 
@@ -860,9 +891,9 @@ impl Root {
             _,
             _,
             _,
-            shot,
-            looks_x,
-            looks_y,
+            _,
+            _,
+            _,
             _,
             loss,
             frame_x,
@@ -881,11 +912,6 @@ impl Root {
             seconds.to_bits(),
             left.to_bits(),
             "{here}: the clock, {seconds} and not {left}"
-        );
-        assert_eq!(
-            today.shot().map(|shot| across(shot.looks_at())),
-            (shot != 0.0).then_some([looks_x, looks_y]),
-            "{here}: where the shot looks"
         );
         assert_eq!(
             today.framed().map(|view| (
@@ -917,6 +943,14 @@ impl Root {
             .collect();
         assert_eq!(ours, old, "{here}: what was told");
     }
+}
+
+/// To the last bit with the old machine's angles. Without them the way a car drives may be off by a hundred thousandth of
+/// a px: it goes by the angle her turn at the door has left, whose last digit another library puts elsewhere.
+fn is_the_same_ground(ours: &Order, old: &Order) -> bool {
+    let ([area @ .., drive], [old_area @ .., old_drive]) = (ours, old);
+    let apart = (f64::from_bits(*drive) - f64::from_bits(*old_drive)).abs();
+    area == old_area && (drive == old_drive || !cfg!(feature = "old-game-angles") && apart < 1e-5)
 }
 
 /// The words of the press or the continue that stands at `step`'s start.
@@ -982,17 +1016,22 @@ fn walk_again(name: &str, text: &str) -> usize {
         root.settle(framed, &mut settled);
         // The walks that lead her, over the same place.
         root.lead(delta, &here);
+        root.walk_out();
         if at > 0 {
             let mut ours: Vec<Order> = std::mem::take(&mut root.before)
                 .into_iter()
                 .filter_map(noted)
                 .collect();
             ours.dedup();
-            assert_eq!(
-                ours,
-                old_orders(&old[at - 1]),
-                "{here}: the orders of the step before"
-            );
+            let mut orders = old_orders(&old[at - 1]);
+            // The old game had led her for this step already as a press at her door dropped the walk, unwalked.
+            if start_action(step).is_some_and(|words| words[0] == "press")
+                && matches!(root.day().moment(), Moment::Walking(_))
+                && orders.last().is_some_and(|of| of[0] == LEAD.to_bits())
+            {
+                orders.pop();
+            }
+            assert_eq!(ours, orders, "{here}: the orders of the step before");
         }
         if let Some(step_before) = root.late.take() {
             root.hold_how_it_runs(&old[step_before], &here);
@@ -1016,35 +1055,47 @@ fn walk_again(name: &str, text: &str) -> usize {
             );
         }
         root.take_the_news();
+        if root.is_not_yet_hers(step) {
+            assert!(root.late.is_none(), "{here}: two steps late");
+            root.late = Some(at);
+            // In the step the old game had handed her over in, its shot asked for no ground any more.
+            if root.day().shot().is_some() {
+                root.held.pop();
+            }
+        } else {
+            root.hold_how_it_runs(step, &here);
+        }
+        root.hold_to(step, &here);
         root.draw_the_picture(
             step,
             ahead(&old, at, "P"),
             ahead(&old, at, "W").map(Door::of),
             &here,
         );
-        if root.is_not_yet_hers(step) {
-            assert!(root.late.is_none(), "{here}: two steps late");
-            root.late = Some(at);
-        } else {
-            root.hold_how_it_runs(step, &here);
-        }
-        root.hold_to(step, &here);
         // What this step ordered waits for the next, whose lead may add to it.
         root.before = std::mem::take(&mut root.orders);
     }
     // The old game's recorder hears the ground from the step after the shot began: two asks late.
     if !old_held.is_empty() {
+        let ours = &root.held[2..];
+        for (at, (ours, old)) in ours.iter().zip(&old_held).enumerate() {
+            assert!(
+                is_the_same_ground(ours, old),
+                "{name}, ask {at}: the ground the shot keeps cars off, {:?} and not {:?}",
+                ours.map(f64::from_bits),
+                old.map(f64::from_bits)
+            );
+        }
         assert_eq!(
-            &root.held[2..],
-            &old_held[..],
-            "{name}: the ground the shot keeps cars off"
+            ours.len(),
+            old_held.len(),
+            "{name}: the asks for that ground"
         );
     }
     old.len()
 }
 
 #[test]
-#[ignore = "does not hold yet: the recording has no line for the morning fade's way in (#2998, what is left)"]
 fn short_days_go_as_the_old_games_do() {
     let mut names: Vec<String> = std::fs::read_dir(folder())
         .expect("the answers")

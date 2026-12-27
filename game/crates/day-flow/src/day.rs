@@ -145,7 +145,7 @@ pub struct Day {
     is_invincible: bool,
     stood_on: StoodOn,
     moment: Moment,
-    /// Her door, from the morning it opened until it has shut behind her.
+    /// Her door, from the morning it opened on: it shuts once she is clear of it, which may be after the day has begun.
     door: Option<DoorOpening>,
     doorstep: Option<DoorstepHold>,
     /// The beat's framing, kept behind the screen that follows it.
@@ -237,11 +237,12 @@ impl Day {
         matches!(self.moment, Moment::Walking(_) | Moment::Over(_))
     }
 
-    /// The window was left. Answers whether the pause opens now; left in the morning, it opens as play begins
-    /// ([`Day::take_the_owed_pause`]).
+    /// The window was left. Answers whether the pause opens now; left while the morning goes on, it opens as play begins
+    /// ([`Day::take_the_owed_pause`]), and left before it began, behind the title or a brief, not at all.
     pub fn focus_lost(&mut self) -> bool {
-        if matches!(self.moment, Moment::Morning(_)) {
-            self.owes_a_pause = true;
+        if let Moment::Morning(morning) = &self.moment {
+            self.owes_a_pause |=
+                morning.fade.is_some() || morning.shot.is_some() || self.door.is_some();
         }
         self.takes_a_pause()
     }
@@ -339,7 +340,7 @@ impl Day {
         }
     }
 
-    /// Whether the title stands yet under a fade that has not reached black.
+    /// The fade over the screen, from the title's press until the picture is whole.
     pub fn fade(&self) -> Option<&MorningFade> {
         match &self.moment {
             Moment::Morning(morning) => morning.fade.as_ref(),
@@ -439,6 +440,9 @@ impl Day {
         if shot.cut_to_her_door() {
             if let Some(fade) = &mut morning.fade {
                 fade.0.skip();
+                if fade.0.is_done() {
+                    morning.fade = None;
+                }
             }
             news.push(SceneNews::ShotCutToHerDoor);
             if let Some(walk) = morning.walk.take() {
@@ -501,15 +505,9 @@ impl Day {
             }
             return;
         }
-        // Her door counts before the shot looks at it: the cars' ground shrinks by what is left after this step, and
-        // a door the shot opens here is counted from the next one.
-        if self
-            .door
-            .as_mut()
-            .is_some_and(|door| door.count(delta, her, orders))
-        {
-            self.engage(news);
-        }
+        // The shot looks at her door before it counts: the cars' ground goes by what is left as this step begins, and a
+        // door the shot opens here is counted from the next one.
+        let mut opens_with = None;
         if let Moment::Morning(morning) = &mut self.moment
             && let Some(shot) = &mut morning.shot
         {
@@ -519,11 +517,19 @@ impl Day {
                 self.door.as_ref(),
                 her,
             ));
-            if shot.step(delta)
-                && let Some(walk) = morning.walk.take()
-            {
-                self.door = Some(DoorOpening::begin(walk, fronts));
+            if shot.step(delta) {
+                opens_with = morning.walk.take();
             }
+        }
+        if self
+            .door
+            .as_mut()
+            .is_some_and(|door| door.count(delta, her, orders))
+        {
+            self.engage(news);
+        }
+        if let Some(walk) = opens_with {
+            self.door = Some(DoorOpening::begin(walk, fronts));
         }
     }
 
@@ -557,6 +563,7 @@ impl Day {
     }
 
     /// A lost day's beat begins, `cause` the one thing that did it where one did. Nothing on a day that is not lost.
+    /// Asked behind this step's [`Day::scenes`], which counts the beat's time from the next step on.
     pub fn hold_the_loss(
         &mut self,
         framing: LossFraming,
@@ -608,7 +615,8 @@ impl Day {
         }
     }
 
-    /// The city's section, won at a way out: she is walked on into it.
+    /// The city's section, won at a way out: she is walked on into it, led in this step already. Asked behind this
+    /// step's [`Day::lead`], which runs the walk from the next step on.
     pub fn walk_into_the_way_out(&mut self, her: &HerNow, orders: &mut Vec<HerOrder>) {
         let Moment::Over(over) = &self.moment else {
             return;

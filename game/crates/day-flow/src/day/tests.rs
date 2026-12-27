@@ -80,6 +80,8 @@ fn the_morning_holds_the_clock_until_she_is_the_players() {
     assert!(day.is_running() && !day.takes_a_pause());
     day.tick(1000.0, city.at(5, 5), city.ground(), &mut Vec::new());
     assert_eq!(day.clock().seconds_left(), 100.0);
+    assert!(!day.focus_lost() && !day.take_the_owed_pause(), "a title");
+    day.fade_from_the_title();
     assert!(!day.focus_lost(), "it waits");
     let mut news = Vec::new();
     day.engage(&mut news);
@@ -413,7 +415,6 @@ fn a_shot_morning_holds_the_cars_off_cuts_to_the_door_and_hands_back() {
     day.press(&her, &mut orders, &mut fronts, &mut news);
     assert_eq!(news, [SceneNews::ShotCutToHerDoor]);
     assert_eq!(fronts, [FrontOrder::HomeDoor { is_open: true }]);
-    assert!(!day.advance_the_fade(0.0));
     assert!(
         day.fade().is_none(),
         "a cut ends the fade on the normal picture"
@@ -446,7 +447,7 @@ fn a_shot_that_runs_out_opens_the_door_and_counts_it_from_the_next_step() {
 }
 
 #[test]
-fn the_cars_ground_shrinks_by_what_her_door_has_left_after_the_step() {
+fn the_cars_ground_goes_by_what_her_door_has_left_as_the_step_begins() {
     let city = City::new();
     let spec = DaySpec::for_day(1, 100.0);
     let mut day = Day::new(spec, RULES, city.at(5, 5), city.ground());
@@ -469,9 +470,14 @@ fn the_cars_ground_shrinks_by_what_her_door_has_left_after_the_step() {
     news.clear();
     day.scenes(0.1, &her, &mut orders, &mut fronts, &mut news);
     let first = drive(&news);
+    let speed = base::tuning::CAR_SPEED.y();
+    let whole = DoorOpening::takes(&waiting_walk(), &her);
+    assert!(
+        (first - speed * whole).abs() < 65.0 && first > speed * whole,
+        "nothing of the beat is gone yet"
+    );
     news.clear();
     day.scenes(0.1, &her, &mut orders, &mut fronts, &mut news);
-    let speed = base::tuning::CAR_SPEED.y();
     assert!((first - drive(&news) - speed * 0.1).abs() < 1e-9);
     news.clear();
     // The step she is handed over in holds nothing: her camera has the view.

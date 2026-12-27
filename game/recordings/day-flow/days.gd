@@ -73,6 +73,8 @@ var _steps := 0
 var _shot_said: Object = null
 var _loss_said: Object = null
 var _wait_said := false
+## The morning fade from its first picture to its last: `main` lets go of it at black, and it lifts by itself.
+var _fade: MorningFade = null
 var _over := false
 ## The words of the line of each kind said last, for those of which only what changed is written.
 var _last: Dictionary[String, PackedStringArray] = {}
@@ -379,13 +381,19 @@ func _process(delta: float) -> void:
 		is_open = int(home_door.picture in [City.OPEN_DOOR_TEXTURE, City.SEALED_OPEN_DOOR_TEXTURE])
 	_say_orders()
 	_say_changed("V", [delta, is_open, covers])
-	var fade: Node = _main.get("_morning_fade")
-	if fade != null and is_instance_valid(fade) and not fade.is_queued_for_deletion():
-		var clock: MorningFadeClock = fade.get("_clock")
-		var cover := clock.cover()
-		_say_numbers("F", [cover.r, cover.g, cover.b, cover.a, int(clock.phase() == MorningFadeClock.Phase.DONE)])
+	_say_the_fade()
 	if _over:
 		_finish()
+
+
+func _say_the_fade() -> void:
+	var begun: MorningFade = _main.get("_morning_fade")
+	if begun != null:
+		_fade = begun
+	if is_instance_valid(_fade) and not _fade.is_queued_for_deletion():
+		var clock: MorningFadeClock = _fade.get("_clock")
+		var cover := clock.cover()
+		_say_numbers("F", [cover.r, cover.g, cover.b, cover.a, int(clock.phase() == MorningFadeClock.Phase.DONE)])
 
 
 func _say_the_step(delta: float) -> void:

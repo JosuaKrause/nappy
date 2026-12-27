@@ -11,7 +11,8 @@
 # Everything is asked twice, and written down only when both answers are the same. The checksum of the large set goes to
 # large.sha256 beside this script. Then the tests are held to it, in game/, with the angles of the machine that answered:
 #
-#   OLD_GAME_ANSWERS=FOLDER cargo test --release -p day-flow --features base/old-game-angles --test old_game
+#   OLD_GAME_ANSWERS=FOLDER cargo test --release -p day-flow \
+#       --features base/old-game-angles,day-flow/old-game-angles --test old_game
 #
 # Godot is started without a window; GODOT names it, `godot` by default. The project has to have been imported and its
 # sheets baked (tools/check.sh does both).
@@ -20,7 +21,7 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../.." && pwd)"
 
-usage() { sed -n '2,19s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
+usage() { sed -n '2,20s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 
 case "${1:-}" in
     --help|-h) usage; exit 0 ;;

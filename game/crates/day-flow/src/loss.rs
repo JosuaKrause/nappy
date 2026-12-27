@@ -73,7 +73,6 @@ pub struct LossHold {
     to: LossView,
     now: LossView,
     elapsed: f64,
-    is_running: bool,
 }
 
 impl LossHold {
@@ -87,19 +86,18 @@ impl LossHold {
             from,
             now: from,
             elapsed: 0.0,
-            is_running: true,
         }
     }
 
     /// Whether it has begun and not run out: nothing opens a pause over it then.
     pub fn is_running(&self) -> bool {
-        self.is_running
+        self.elapsed < STILL_SECONDS + EASE_SECONDS + HOLD_SECONDS
     }
 
     /// One step of `delta` seconds ([`ports::StepPart::Scenes`]). Answers whether it ran out in this step, when the
     /// cues come back and the summary may come up; the view stays as it is.
     pub fn step(&mut self, delta: f64, orders: &mut Vec<HerOrder>) -> bool {
-        if !self.is_running {
+        if !self.is_running() {
             return false;
         }
         self.elapsed += delta;
@@ -108,10 +106,9 @@ impl LossHold {
             center: self.from.center.lerp(self.to.center, share),
             zoom: f64::from(lerpf(self.from.zoom, self.to.zoom, share) as f32),
         };
-        if self.elapsed < STILL_SECONDS + EASE_SECONDS + HOLD_SECONDS {
+        if self.is_running() {
             return false;
         }
-        self.is_running = false;
         orders.push(HerOrder::MuteAlert(false));
         true
     }
@@ -160,7 +157,7 @@ impl LossHold {
     /// While it runs: the grey and the vignette over the world's `view`, and the flash over the whole `screen`. The
     /// cause in color is drawn over the grey by the caller.
     pub fn draw(&self, view: Rect, screen: Rect, list: &mut DrawList) {
-        if !self.is_running {
+        if !self.is_running() {
             return;
         }
         let drain = Shine::LossDrain {
