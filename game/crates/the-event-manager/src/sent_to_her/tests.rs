@@ -1,0 +1,256 @@
+//! The director on a drawn street of fakes: what it asks for, when it lays what is owed, and what it does with a warning
+//! that comes to nothing. The files beside it hold their own rules in tests of their own.
+
+use super::Director;
+use super::testing::{Street, at};
+use base::{Cell, Vec2, tuning};
+use facts::{EventPlan, WorldMap as _};
+use ports::{
+    Comes, DaysPlans, EventNow, EventWord, LocationId, OwnsWarnings, SendAsk, SendsToHer, Sent,
+    Start, VehicleNow, WarnedBy,
+};
+use rows::DaySpec;
+
+const STEP: f64 = 1.0 / 60.0;
+
+fn begun(street: &mut Street, day: i64) -> Director {
+    let mut director = Director::default();
+    let spec = DaySpec::for_day(day, 300.0);
+    director.begin_day(&spec, &mut street.around());
+    director
+}
+
+fn run_the_warnings(street: &mut Street, director: &mut Director, seconds: f64) {
+    for _ in 0..(seconds / STEP).ceil() as u32 {
+        let mut around = street.around();
+        ports::run_the_warnings(STEP, &mut around, &mut |by, asks| {
+            assert_eq!(by, WarnedBy::Sender);
+            asks(&mut *director);
+        });
+    }
+}
+
+fn start(tile: i32) -> Start {
+    Start {
+        at: at(Cell::new(tile, 2)),
+        clear: true,
+        beside: false,
+        across: false,
+    }
+}
+
+// What stands on her way.
+
+#[test]
+fn a_plan_handed_on_is_laid_once_she_has_walked_for_a_while_away_from_home() {
+    let mut street = Street::new();
+    let row = street.row("dog_walker");
+    street.her.place = at(Cell::new(20, 2));
+    let mut director = begun(&mut street, 5);
+    street.a_place_for(&row, 60, false);
+    let id = street.plans.add(EventPlan::new(&row, Vec2::INF, &[]));
+    let answer = director.ask(SendAsk::OnHerWay(id), &mut street.around());
+    assert_eq!(answer, Sent::Owed);
+    street.she_walks();
+    let mut waited = 0.0;
+    while !street.plans.plan(id).is_placed() && waited < 60.0 {
+        director.site_what_is_on_her_way(STEP, &mut street.around());
+        waited += STEP;
+    }
+    assert!((17.9..20.0).contains(&waited), "after {waited} s");
+    assert!(street.log().iter().any(|line| line.contains("is sited")));
+}
+
+#[test]
+fn nobody_who_stands_still_is_laid_anything() {
+    let mut street = Street::new();
+    let row = street.row("dog_walker");
+    street.her.place = at(Cell::new(20, 2));
+    let mut director = begun(&mut street, 5);
+    street.a_place_for(&row, 60, false);
+    let id = street.plans.add(EventPlan::new(&row, Vec2::INF, &[]));
+    director.ask(SendAsk::OnHerWay(id), &mut street.around());
+    for _ in 0..60 * 60 {
+        director.site_what_is_on_her_way(STEP, &mut street.around());
+    }
+    assert!(!street.plans.plan(id).is_placed());
+}
+
+// Who comes for a torn poster.
+
+#[test]
+fn one_pursuer_at_a_time_comes_for_a_torn_poster_after_his_badge() {
+    let mut street = Street::new();
+    let mut director = begun(&mut street, 9);
+    street.ways.start = Some(start(20));
+    assert_eq!(
+        director.ask(SendAsk::APursuer, &mut street.around()),
+        Sent::Owed
+    );
+    assert_eq!(
+        director.ask(SendAsk::APursuer, &mut street.around()),
+        Sent::Nothing
+    );
+    assert!(street.events.spawned.is_empty(), "his badge is up first");
+    run_the_warnings(&mut street, &mut director, 3.0);
+    let [(_, spawned)] = &street.events.spawned[..] else {
+        panic!("one comes: {:?}", street.events.spawned.len());
+    };
+    assert_eq!(spawned.at, start(20).at);
+    assert!(spawned.was_warned && spawned.row.pursues());
+    assert_eq!(
+        director.ask(SendAsk::APursuer, &mut street.around()),
+        Sent::Nothing,
+        "he is after her"
+    );
+    let told = street
+        .told
+        .iter()
+        .filter(|it| it.signal() == "poster_pursuit_sent");
+    assert_eq!(told.count(), 1);
+}
+
+#[test]
+fn a_pursuer_with_no_open_way_is_owed_and_comes_as_she_walks_on() {
+    let mut street = Street::new();
+    let mut director = begun(&mut street, 9);
+    director.ask(SendAsk::APursuer, &mut street.around());
+    assert!(street.warnings.badges().is_empty());
+    street.ways.start = Some(start(20));
+    run_the_warnings(&mut street, &mut director, 2.0);
+    assert!(street.warnings.badges().is_empty(), "she has not moved");
+    street.her.place = at(Cell::new(4, 2));
+    run_the_warnings(&mut street, &mut director, 5.0);
+    assert_eq!(street.events.spawned.len(), 1);
+}
+
+// What waits at a place.
+
+#[test]
+fn what_a_place_sets_off_shows_its_badge_before_it_does() {
+    let mut street = Street::new();
+    let mut rows = street.rows.all().iter();
+    let row = rows
+        .find(|row| row.is_set_off_by_a_place() && row.comes_all_at_once())
+        .expect("a row of the catalogue")
+        .clone();
+    let id = street
+        .plans
+        .add(EventPlan::new(&row, at(Cell::new(25, 2)), &[]));
+    street.events.may_set_off.push(id);
+    let mut director = begun(&mut street, 9);
+    director.watch_what_sets_off(&mut street.around());
+    director.watch_what_sets_off(&mut street.around());
+    assert_eq!(street.warnings.badges().len(), 1);
+    street.ways.refused.push(at(Cell::new(25, 2)));
+    let badge = street.warnings.badges()[0].id;
+    let warning = street.warnings.get(badge).expect("it is up").clone();
+    let comes = director.comes(&warning, badge, &mut street.around());
+    assert_eq!(comes, Comes::NotYet, "never in front of her eyes");
+}
+
+// The men of a vehicle.
+
+#[test]
+fn a_man_gets_out_at_the_first_of_his_doors_that_is_open() {
+    let mut street = Street::new();
+    let car = street.row("police_patrol");
+    let doors = [10, 12, 14].map(|x| at(Cell::new(x, 2))).to_vec();
+    street.ways.refused.push(doors[0]);
+    let mut event = EventNow::standing(&car, doors[2]);
+    event.vehicle = Some(VehicleNow {
+        has_parked: false,
+        officers_owed: 1,
+        lets_out: None,
+        officers: Vec::new(),
+        doors: vec![doors.clone()],
+    });
+    let id = street.events.stand(event);
+    let mut director = begun(&mut street, 9);
+    director.let_the_officers_out(&mut street.around());
+    let [(man, spawned)] = &street.events.spawned[..] else {
+        panic!("one gets out");
+    };
+    assert_eq!(spawned.at, doors[1]);
+    let told: Vec<&EventWord> = street.events.told.iter().map(|(_, word)| word).collect();
+    assert!(matches!(told[0], EventWord::LetsOutAs(_)));
+    assert!(matches!(told[1], EventWord::LetOut(out) if out == man));
+    assert!(street.events.told.iter().all(|(to, _)| *to == id));
+}
+
+// What a day begins and ends with.
+
+#[test]
+fn the_day_owes_what_the_dawn_left_her() {
+    let mut street = Street::new();
+    for _ in 0..3 {
+        street.plan("cyclist", Vec2::INF);
+    }
+    let director = begun(&mut street, 6);
+    assert!(director.owed() >= 3);
+}
+
+#[test]
+fn what_is_owed_comes_only_while_she_walks() {
+    let mut street = Street::new();
+    street.plan("charging_dog", Vec2::INF);
+    let mut director = begun(&mut street, 3);
+    for _ in 0..60 * 60 {
+        director.place_what_is_owed(STEP, &mut street.around());
+    }
+    assert!(street.warnings.badges().is_empty());
+    street.she_walks();
+    for _ in 0..60 * 8 {
+        director.place_what_is_owed(STEP, &mut street.around());
+    }
+    let badges = street.warnings.badges();
+    assert_eq!(badges.len(), 1, "the lesson comes early in her walk");
+    assert!(badges[0].row.id().starts_with("charging_dog"));
+}
+
+#[test]
+fn a_dog_whose_badge_came_down_with_nothing_is_owed_again() {
+    let mut street = Street::new();
+    street.plan("charging_dog", Vec2::INF);
+    let mut director = begun(&mut street, 3);
+    street.she_walks();
+    while street.warnings.badges().is_empty() {
+        director.place_what_is_owed(STEP, &mut street.around());
+    }
+    let badge = street.warnings.badges()[0].id;
+    let warning = street.warnings.get(badge).expect("it is up").clone();
+    street.warnings.clear();
+    director.was_withdrawn(&warning, badge, &mut street.around());
+    for _ in 0..90 {
+        director.place_what_is_owed(STEP, &mut street.around());
+    }
+    assert_eq!(street.warnings.badges().len(), 1);
+}
+
+#[test]
+fn a_section_taken_over_loses_what_stood_there() {
+    let mut street = Street::new();
+    let row = street.row("dog_walker");
+    let section = street.a_place_for(&row, 30, true);
+    let inside = street.ground.tile_to_world(Cell::new(31, 2));
+    let old = street.plan("dog_walker", inside);
+    let beside = street.plan("dog_walker", at(Cell::new(50, 2)));
+    let mut director = begun(&mut street, 9);
+    let new = EventPlan::new(&row, at(Cell::new(32, 2)), &[]);
+    let ask = SendAsk::InASection(LocationId(section.0), Box::new(new));
+    let Sent::Placed(laid) = director.ask(ask, &mut street.around()) else {
+        panic!("it is laid");
+    };
+    assert_eq!(street.events.swapped, [(vec![old], laid[0])]);
+    assert_eq!(street.book.places[section.0 as usize].1, Some(laid[0]));
+    assert!(!street.plans.today(beside).is_spent());
+}
+
+#[test]
+fn a_walk_keeps_to_the_speed_that_counts_as_one() {
+    let mut street = Street::new();
+    street.she_walks();
+    assert!(super::is_under_way(&street.around()));
+    street.her.velocity = Vec2::RIGHT * (tuning::AHEAD_MIN_SPEED * 0.9);
+    assert!(!super::is_under_way(&street.around()));
+}

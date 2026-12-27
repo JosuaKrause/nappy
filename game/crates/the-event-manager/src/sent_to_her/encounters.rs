@@ -8,6 +8,9 @@ use base::{OrderedMap, Rect, tuning};
 use facts::EventId;
 use ports::{AroundHer, LiveEvents, Told};
 
+#[cfg(test)]
+mod tests;
+
 /// How long a thing has to have been out of her picture, in seconds, before its coming back is another encounter: one that
 /// goes behind a corner and out again is one.
 const ENCOUNTER_GAP: f64 = 5.0;

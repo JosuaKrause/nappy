@@ -10,6 +10,9 @@ use facts::{CityMap, WorldMap};
 use ports::{AroundHer, InView, SeenGround, Sight, StartAsk, StartRule};
 use rows::EventDef;
 
+#[cfg(test)]
+mod tests;
+
 const TILE: f64 = tuning::TILE_SIZE as f64;
 
 /// The three axes a place down a line is reckoned in.

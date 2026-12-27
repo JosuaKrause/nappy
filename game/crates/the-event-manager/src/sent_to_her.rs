@@ -16,6 +16,10 @@ mod queue;
 mod set_off;
 mod sited;
 mod siting;
+#[cfg(test)]
+mod testing;
+#[cfg(test)]
+mod tests;
 mod units_ahead;
 
 pub use director::Director;

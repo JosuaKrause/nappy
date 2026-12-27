@@ -12,6 +12,9 @@ use ports::{AroundHer, LocationId};
 use rows::EventDef;
 use std::rc::Rc;
 
+#[cfg(test)]
+mod tests;
+
 /// Nothing is laid nearer than this: a plan that could be in the world already would be seen to appear.
 const NOT_YET_REAL: f64 = tuning::EVENT_STREAM_RADIUS + tuning::EVENT_STREAM_HYSTERESIS;
 /// How far from her the fire she never met is lit.

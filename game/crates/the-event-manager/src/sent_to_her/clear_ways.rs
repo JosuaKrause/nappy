@@ -11,6 +11,9 @@ use rows::EventDef;
 use rows::event_rules::EVENT_SPACING_ANY;
 use std::rc::Rc;
 
+#[cfg(test)]
+mod tests;
+
 /// How far round her a sweep reads the plans ahead. A way that leaves it is judged among all of them.
 const SWEEP_ROOM: f64 = 2000.0;
 
