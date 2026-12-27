@@ -298,6 +298,9 @@ fn nobody_goes_into_a_box_the_arm_across_his_way_holds() {
                 "{holds_arm} {runs_up}"
             );
             assert_eq!(said(&holder, "junction"), [""; 0]);
+            // And the road knows the box held: nobody across that arm may take it.
+            let road = &street.keeper.grounds.road;
+            assert!(road.is_held_across(JUNCTION, 3 - holds_arm));
         }
     }
 }

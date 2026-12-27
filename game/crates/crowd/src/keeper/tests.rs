@@ -145,8 +145,8 @@ impl Street {
         keeper.bodies.len() - 1
     }
 
-    /// The same streets with the main road up corridor `corridor`, lit where it crosses.
-    fn on_a_main_road(corridor: i64) -> Self {
+    /// The bare streets' tiles, to be laid on further.
+    fn draft_of_the_streets() -> CityDraft {
         let (lattice, bare) = bare_streets();
         let mut draft = CityDraft::new(&lattice, lattice.ground_rule());
         let bare_day = Today::new(&bare);
@@ -157,6 +157,13 @@ impl Street {
         for tile in CellRect::at(Cell::ZERO, lattice.map_tiles()).cells() {
             draft.set_tile(tile, laid.tile_at(tile));
         }
+        draft
+    }
+
+    /// The same streets with the main road up corridor `corridor`, lit where it crosses.
+    fn on_a_main_road(corridor: i64) -> Self {
+        let lattice = bare_streets().0;
+        let mut draft = Self::draft_of_the_streets();
         draft.lay_main_road(corridor);
         Self::on(lattice, draft.finish())
     }

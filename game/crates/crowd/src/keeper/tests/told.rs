@@ -629,3 +629,75 @@ fn who_is_told_to_stand_before_a_car_ends_his_plan() {
     assert!(!said(&logs[0], "end_the_plan").is_empty());
     assert_eq!(said(&logs[1], "end_the_plan"), [""; 0]);
 }
+
+/// The wish at the crosswalks goes by the length of the step.
+#[test]
+fn a_step_takes_the_wish_on_by_its_length() {
+    let (mut street, her) = at_a_crosswalk();
+    let mut wish = CrosswalkWish::default();
+    let mut lights = street.lights.clone();
+    for step in 0..40 {
+        street.step_of(Some(&her), 0.05);
+        lights.advance(0.05);
+        wish.follow(0.05, &her, &street.city(), &lights);
+        assert_eq!(street.keeper.crosswalk_wish(), &wish, "step {step}");
+    }
+}
+
+/// The road knows the cars as they are once the junctions have told them, and once they have heard who is on it.
+#[test]
+fn the_road_follows_the_cars_through_a_junction() {
+    let mut street = Street::new();
+    let at = street.in_a_lane(true);
+    let mut car = street.spy(CrowdId::Car(CarId(0)), at, Vec2::RIGHT);
+    car.body.now.junction_ahead = Some((Cell::new(4, 4), 60.0));
+    car.then_moves = true;
+    street.add(car);
+    street.keeper.resolve_the_queues(&mut around!(street));
+    street.keeper.index_the_queues();
+    street.keeper.give_way_at_junctions(&mut around!(street));
+    assert_ne!(street.now(0).place, at);
+    knows_everybody_as_they_are(&street);
+}
+
+/// A car is told who is on the road before it as the road has it.
+#[test]
+fn a_car_is_told_who_is_on_the_road_before_it() {
+    let mut street = Street::new();
+    let at = street.in_a_lane(true);
+    let line = street.map.lattice().up().middle_px(4) - 60.0;
+    let real = street.stands(true, Vec2::new(line - 120.0, at.y()), Vec2::RIGHT, 150.0);
+    let now = street.now(real).clone();
+    street.keeper.bodies.clear();
+    let mut car = street.spy(now.id, now.place, now.heading);
+    car.body.now = now.clone();
+    let log = street.add(car);
+    let place = Vec2::new(line, at.y() - 21.0);
+    street.keeper.grounds.road.sets_out(&ports::WalkOver {
+        who: WalkerId(0),
+        junction: Cell::new(4, 4),
+        road: 4,
+        road_runs_up: false,
+        line,
+        place,
+        going: Vec2::DOWN,
+        pace: 60.0,
+        goes: 60.0,
+        has_waited: 0.0,
+    });
+    street.keeper.resolve_the_queues(&mut around!(street));
+    street.keeper.index_the_queues();
+    let CrowdId::Car(id) = now.id else {
+        panic!("a car");
+    };
+    let mut road = street.keeper.grounds.road.clone();
+    let before = format!("told_of_people {:?}", road.road_before(id));
+    assert_ne!(
+        before,
+        format!("told_of_people {:?}", road.road_before(CarId(99)))
+    );
+    for _ in 0..Keeper::PEOPLE_ASKED_EVERY {
+        street.keeper.tell_the_cars_of_the_people();
+    }
+    assert_eq!(said(&log, "told_of_people").first(), Some(&before));
+}

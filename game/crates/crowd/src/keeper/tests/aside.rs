@@ -3,7 +3,7 @@
 
 use super::spy::{Log, said};
 use super::*;
-use facts::{LaidLessonWalk, TutorialRoute, WorldMap};
+use facts::{AuthoredScene, LaidLessonWalk, Stretch, TutorialRoute, WorldMap};
 use ports::{HeldGround, InLine};
 use rows::tutorial_lessons::Lesson;
 
@@ -87,24 +87,34 @@ fn the_first_day_holds_the_cars_until_she_is_past_the_crossing() {
 /// A cut-out stretch of the city is the field, every plan ends with it, and nobody is taken from it.
 #[test]
 fn a_stretch_is_the_field_and_ends_every_plan() {
-    let mut street = Street::new();
-    let at = street.spot(TileType::Road, 1000.0);
+    let lattice = bare_streets().0;
+    let mut draft = Street::draft_of_the_streets();
+    let across = lattice.across();
+    let street = CellRect::at(
+        Cell::new(0, across.start_of(4) as i32),
+        Cell::new(40, across.width() as i32),
+    );
+    let mut tiles = OrderedMap::new();
+    for tile in street.cells() {
+        tiles.insert(tile, draft.so_far().tile_at(tile));
+    }
+    draft.lay_a_scene(AuthoredScene {
+        stretch: Some(Stretch {
+            tiles,
+            ..Stretch::default()
+        }),
+        ..AuthoredScene::default()
+    });
+    let mut street = Street::on(lattice, draft.finish());
+    let at = Vec2::new(500.0, street.map.lattice().across().middle_px(4));
     let spy = street.spy(CrowdId::Walker(WalkerId(0)), at, Vec2::DOWN);
     let log = street.add(spy);
-    let mut today = Today::new(&street.map);
-    std::mem::swap(&mut today, &mut street.today);
     let city = CityNow {
         map: &street.map,
         today: &street.today,
     };
-    assert!(street.keeper.walker_still_near(city, at, 40.0).is_some());
-    let mut field = street.keeper.grounds.field.clone();
-    field.use_stretch(city);
     street.keeper.use_stretch(city);
-    assert_eq!(
-        format!("{:?}", street.keeper.grounds.field),
-        format!("{field:?}")
-    );
+    assert!(street.keeper.grounds.field.has_stretch());
     assert_eq!(said(&log, "end_the_plan"), ["end_the_plan"]);
 }
 
@@ -368,4 +378,26 @@ fn a_shot_walker_let_go_leaves_the_street_as_one_recycled_does() {
         .let_go_of_the_shot_walkers(&mut around!(street));
     assert_eq!(street.keeper.bodies.len(), 0);
     assert_eq!(said(&log, "off_the_street"), ["off_the_street"]);
+}
+
+/// The cars aside come in by the length of each step.
+#[test]
+fn the_parked_cars_come_in_by_the_steps_length() {
+    let looks_at = Vec2::new(1000.0, 1000.0);
+    let (mut street, _) = cars_at(&[looks_at; 3], looks_at);
+    let everywhere = Rect::at(Vec2::ZERO, Vec2::new(9000.0, 9000.0));
+    street.keeper.park_cars_in(&mut around!(street), everywhere);
+    street.keeper.let_cars_in();
+    let gap = Keeper::LET_IN_OVER / 3.0;
+    let mut waited = 0.0;
+    street.step_of(None, 0.1);
+    while waited + 0.2 < gap {
+        street.step_of(None, 0.1);
+        waited += 0.1;
+    }
+    assert_eq!(cars(&street), 1);
+    for _ in 0..3 {
+        street.step_of(None, 0.1);
+    }
+    assert_eq!(cars(&street), 2);
 }

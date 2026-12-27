@@ -52,6 +52,7 @@ impl Spy {
         if self.then_moves {
             self.body.now.speed += 7.0;
             self.body.now.place += Vec2::new(5.0, 0.0);
+            self.body.now.along += 5.0;
         }
     }
 
@@ -160,6 +161,7 @@ impl CrowdBody for Spy {
     fn be_told_of_the_junction(&mut self, is_free_but_for_people: bool, is_red: bool) {
         self.say(format!("junction {is_free_but_for_people} {is_red}"));
         self.body.now.waits_for_people |= self.then_waits;
+        self.move_if_told();
     }
     fn make_way_for(&mut self, _: &mut Streets<'_>, her: Vec2, going: Vec2) {
         self.say(format!("make_way {her:?} {going:?}"));

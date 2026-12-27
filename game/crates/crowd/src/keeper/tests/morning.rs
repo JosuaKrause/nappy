@@ -465,3 +465,29 @@ fn a_mornings_bodies_alternate_between_the_streets_and_are_rolled_from_the_days_
     }
     assert_ne!(morning, made(8));
 }
+
+/// Clearing ends a shot's seating, and takes off the road whoever is on it, somebody who is no body of the crowd's too.
+#[test]
+fn a_day_cleared_ends_the_shot_and_the_walks_over_the_road() {
+    let mut street = Street::new();
+    let at = street.in_a_lane(true);
+    let off = super::a_shot::car(&street, at.x() - 330.0, 1.0, 130.0);
+    street.seats(&[off]);
+    let line = street.map.lattice().up().middle_px(2) - 60.0;
+    street.keeper.grounds.road.sets_out(&ports::WalkOver {
+        who: WalkerId(0),
+        junction: Cell::new(2, 2),
+        road: 2,
+        road_runs_up: false,
+        line,
+        place: Vec2::new(line, 0.0),
+        going: Vec2::DOWN,
+        pace: 60.0,
+        goes: 60.0,
+        has_waited: 0.0,
+    });
+    assert!(street.keeper.shot_draws.is_some());
+    street.keeper.clear(&mut around!(street));
+    assert!(street.keeper.shot_draws.is_none() && street.keeper.shot_timetable.is_none());
+    assert!(street.keeper.grounds.road.walked_over().is_empty());
+}
