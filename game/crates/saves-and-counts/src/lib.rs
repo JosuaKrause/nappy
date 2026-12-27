@@ -13,6 +13,9 @@ pub mod keeper;
 pub mod resume;
 pub mod save;
 
+#[cfg(test)]
+mod old_game;
+
 pub use counter::{Counted, VisitCounter};
 pub use gate::{Gate, Outbox};
 pub use keeper::{GameSave, key_of, name_of_the_old_file};

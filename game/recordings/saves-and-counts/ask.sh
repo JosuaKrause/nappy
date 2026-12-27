@@ -53,12 +53,16 @@ for time in first second; do
     echo "== the $time time"
     log="$asked/log-$time"
     code=0
-    # A script that breaks leaves the engine standing with nobody to end it, so this run is ended as soon as one does.
+    # A script of the asking's own that breaks leaves the engine standing with nobody to end it, so this run is ended as
+    # soon as one does. The old game's errors on a broken save are answers: it reports them and goes on.
     timeout -k 5 900 "${GODOT:-godot}" --headless --path "$root" res://game/recordings/saves-and-counts/ask.tscn \
         -- "$asked/$time" "$size" >"$log" 2>&1 &
     game=$!
     while kill -0 "$game" 2>/dev/null; do
-        if grep -q 'SCRIPT ERROR' "$log" 2>/dev/null; then sleep 1; kill "$game" 2>/dev/null || true; fi
+        if grep -qE 'Parse Error|^ +at: .*\(res://game/recordings/' "$log" 2>/dev/null; then
+            sleep 1
+            kill "$game" 2>/dev/null || true
+        fi
         sleep 0.5
     done
     wait "$game" || code=$?
