@@ -4,7 +4,7 @@
 use super::*;
 use crate::drawn::{City, MAIN_ROAD, SPLIT, city, city_with, key, rows, tree_along};
 use base::tuning::{DAY_LENGTH_SECONDS, PLAYER_BODY_RADIUS, RUN_LENGTH_DAYS};
-use base::{Cell, OrderedMap, StreetId, TileType};
+use base::{Cell, FrontPlaces, OrderedMap, StreetId, TileType};
 use facts::WorldMap;
 use rows::DaySpec;
 
@@ -167,6 +167,63 @@ fn an_alley_that_comes_out_in_both_regions_is_walled_at_both_mouths_and_no_other
         .map(|body| body.row().look().guard_sides().to_vec())
         .collect();
     assert_eq!(guards, [vec![-1], vec![1]]);
+    for body in mouths {
+        assert_shuts_the_alley(&city, across, body);
+    }
+}
+
+/// The wall `body` in the alley `lot` reaches from house to house, and no place across it is left her to get by.
+fn assert_shuts_the_alley(city: &City, lot: CellRect, body: &EventPlan) {
+    let ground = city.now().tile_rect_to_world(lot);
+    let runs_up = lot.size.x < lot.size.y;
+    let (from, to) = if runs_up {
+        (ground.position.x(), ground.end().x())
+    } else {
+        (ground.position.y(), ground.end().y())
+    };
+    let wall = body.shut_ground().bounds(0.0);
+    let (first, last) = if runs_up {
+        (wall.position.x(), wall.end().x())
+    } else {
+        (wall.position.y(), wall.end().y())
+    };
+    assert!(
+        first <= from && last >= to,
+        "the wall in {lot:?} reaches from {first} to {last}, the alley from {from} to {to}"
+    );
+    let mut at = from + PLAYER_BODY_RADIUS;
+    while at <= to - PLAYER_BODY_RADIUS {
+        let place = if runs_up {
+            Vec2::new(at, body.body_at().y())
+        } else {
+            Vec2::new(body.body_at().x(), at)
+        };
+        assert!(
+            body.shut_ground().is_within(place, PLAYER_BODY_RADIUS),
+            "a way past the wall in {lot:?} at {at}"
+        );
+        at += 4.0;
+    }
+}
+
+#[test]
+fn an_alley_running_up_across_the_split_is_shut_from_side_to_side_at_both_mouths() {
+    let lot = alley_in(Cell::new(4, SPLIT - 1));
+    let city = city_with(&[], |draft| {
+        draft.fill_rect(lot, TileType::Alley);
+        draft.add_alley(lot);
+    });
+    let plan = planned(&city, &[], walled_day());
+    assert_eq!(plan.walled_alleys(), [lot]);
+    let mouths: Vec<&EventPlan> = plan
+        .wall_plans()
+        .iter()
+        .filter(|body| lot.has_cell(city.map.grid().tile_at(body.body_at())))
+        .collect();
+    assert_eq!(mouths.len(), 2);
+    for body in mouths {
+        assert_shuts_the_alley(&city, lot, body);
+    }
 }
 
 #[test]
@@ -178,4 +235,49 @@ fn a_doors_bodies_stand_as_a_door_and_face_along_their_street() {
         assert!(body.is_door());
         assert_eq!(body.faces(), Vec2::DOWN);
     }
+}
+
+#[test]
+fn a_wall_stands_before_no_houses_door() {
+    // Split between two columns of junctions, so that the boundary's streets run across, under houses.
+    let city = city_with(&[], |draft| {
+        let regions: Vec<i32> = (0..12 * 12).map(|node| i32::from(node % 12 >= 5)).collect();
+        draft.record_junction_regions(&regions);
+    });
+    let spec = DaySpec::for_day(walled_day(), DAY_LENGTH_SECONDS);
+    let tree = tree_along(&city, &[]);
+    let walled = |doors: Option<&FrontPlaces>| {
+        let day = DayToPlan {
+            spec: &spec,
+            tree: &tree,
+        };
+        plan(day, &rows(), city.now(), doors)
+    };
+    let bare = walled(None);
+    // A door in front of every wall as it stands where nothing asks it to make way.
+    let mut doors = FrontPlaces::default();
+    let mut feet = Vec::new();
+    for segment in bare.wall_segments() {
+        let street = city.now().tile_rect_to_world(segment.tile_rect());
+        let bodies = bodies_on(&city, bare.wall_plans(), segment);
+        let foot = Vec2::new(bodies[0].body_at().x(), street.position.y());
+        doors.add(foot);
+        feet.push(foot);
+    }
+    assert!(!feet.is_empty());
+    let before = foot_of_a_door_shut(&bare, &feet);
+    assert_eq!(before, feet.len());
+    assert_eq!(foot_of_a_door_shut(&walled(Some(&doors)), &feet), 0);
+}
+
+/// How many of the doors at `feet` have no place left before them.
+fn foot_of_a_door_shut(plan: &RegionPlan, feet: &[Vec2]) -> usize {
+    feet.iter()
+        .filter(|&&foot| {
+            let before = foot + Vec2::new(0.0, PLAYER_BODY_RADIUS);
+            plan.wall_plans()
+                .iter()
+                .any(|body| body.body_ground().is_within(before, PLAYER_BODY_RADIUS))
+        })
+        .count()
 }

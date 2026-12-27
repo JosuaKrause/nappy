@@ -14,7 +14,7 @@ use facts::record::{
     from_bits, read_file,
 };
 use facts::{
-    AlleyMouth, CityMap, CityNow, Corridor, DawnWishes, DayWalk, EventPlan, FallPlaces,
+    AlleyMouth, CityMap, CityNow, Corridor, DawnWishes, DayWalk, EscapeWalk, EventPlan, FallPlaces,
     FireStreets, FoundCorridor, GrownRoutes, HeldFor, LaidLessonWalk, LessonMouth, Mover,
     ReachabilityGrid, RouteBranch, RouteTree, RunState, Today, TutorialRoute,
 };
@@ -549,8 +549,17 @@ fn a_day_of_seals(city: &City, seed: i64, day: i64) -> usize {
             );
         }
     }
-    for pit in tiles(field(&sealed, "seal_tree_pits")) {
-        assert!(today.is_tree_pit_emptied(pit), "{at}: the pit at {pit:?}");
+    // Asked of every tree's tile: the old game empties these pits and no more.
+    let emptied = tiles(field(&sealed, "seal_tree_pits"));
+    for pit in &emptied {
+        assert!(today.is_tree_pit_emptied(*pit), "{at}: the pit at {pit:?}");
+    }
+    for &pit in city.map.fixtures().refused_tiles().iter() {
+        assert_eq!(
+            today.is_tree_pit_emptied(pit),
+            emptied.contains(&pit),
+            "{at}: the tree at {pit:?}"
+        );
     }
     made.len()
 }
@@ -569,4 +578,160 @@ fn every_recorded_dawn_is_sealed_as_the_old_game_sealed_it() {
         held += a_day_of_seals(made, seed, day);
     }
     println!("held {held} seals");
+}
+
+/// The old game's seals of the last night of the city of seed 1000 (`game/recordings/seals/`): the walk and the walls
+/// that can fall as it handed them in, then what it answered, a line a thing, every number by its bits.
+const ESCAPE: &str = include_str!("escape/escape-1000.txt");
+
+/// A number of the escape's file.
+fn number(word: &str) -> i64 {
+    word.parse().expect("a whole number")
+}
+
+fn of_hex(word: &str) -> f64 {
+    f64::from_bits(u64::from_str_radix(word, 16).expect("a number by its bits"))
+}
+
+fn hex(value: f64) -> String {
+    format!("{:016x}", value.to_bits())
+}
+
+fn pair(at: Vec2) -> String {
+    format!("{} {}", hex(at.x()), hex(at.y()))
+}
+
+fn a_cell(words: &[&str]) -> Cell {
+    Cell::new(number(words[0]) as i32, number(words[1]) as i32)
+}
+
+fn a_street(words: &[&str]) -> StreetId {
+    StreetId {
+        junction: a_cell(words),
+        runs_up: number(words[2]) == 1,
+    }
+}
+
+fn a_wall(words: &[&str]) -> WallFall {
+    let lot = CellRect::new(
+        number(words[0]) as i32,
+        number(words[1]) as i32,
+        number(words[2]) as i32,
+        number(words[3]) as i32,
+    );
+    WallFall::new(
+        lot,
+        wall_side(words[4]),
+        Vec2::new(of_hex(words[5]), of_hex(words[6])),
+        number(words[7]),
+        number(words[8]),
+    )
+}
+
+fn wall_words(fall: &WallFall) -> String {
+    let lot = fall.lot_of_the_house();
+    let side = format!("{:?}", fall.side()).to_uppercase();
+    format!(
+        "fallen {} {} {} {} {side} {} {} {}",
+        lot.position.x,
+        lot.position.y,
+        lot.size.x,
+        lot.size.y,
+        pair(fall.middle()),
+        fall.floors(),
+        fall.bricks()
+    )
+}
+
+fn seal_words(city: &City, plan: &EventPlan) -> String {
+    let held = ours(city, plan);
+    let sides: Vec<String> = held.guard_sides.iter().map(ToString::to_string).collect();
+    format!(
+        "seal {} {} [{}] {} {} {} {} {}",
+        held.id,
+        held.lane,
+        sides.join(","),
+        held.heap.as_deref().unwrap_or("-"),
+        pair(plan.placed_at()),
+        pair(plan.body_at()),
+        pair(plan.faces()),
+        held.path
+    )
+}
+
+/// No recorded dawn goes past the last day, so the last night's seals are asked for on their own.
+#[test]
+fn the_last_night_is_sealed_as_the_old_game_sealed_it() {
+    let city = city(1000);
+    let mut walk = EscapeWalk {
+        streets: Vec::new(),
+        tiles: OrderedSet::new(),
+        street_tiles: OrderedSet::new(),
+        end_tiles: OrderedSet::new(),
+        starts_in: None,
+        start: Vec2::ZERO,
+        ends: Vec::new(),
+        corridor: None,
+    };
+    let mut falls = FallPlaces::default();
+    let (mut day, mut draws) = (0, String::new());
+    let mut theirs = Vec::new();
+    for line in ESCAPE.lines() {
+        let words: Vec<&str> = line.split(' ').collect();
+        let rest = &words[1..];
+        match words[0] {
+            "day" => day = number(rest[0]),
+            "draws" => draws = rest[0].to_owned(),
+            "street" => walk.streets.push(a_street(rest)),
+            "cell" => {
+                for tile in city.map.route_cells().rect_of(a_cell(rest)).cells() {
+                    walk.tiles.insert(tile);
+                }
+            }
+            "end" => {
+                walk.end_tiles.insert(a_cell(rest));
+            }
+            "starts" => walk.starts_in = Some(a_street(rest)),
+            "fall" => falls.add(a_street(rest), a_wall(&rest[3..])),
+            "seal" | "fallen" | "next" => theirs.push(line.to_owned()),
+            other => panic!("no line is called {other}"),
+        }
+    }
+    let spec = DaySpec::for_section(2, 60.0, "", "E");
+    assert_eq!(spec.day_number(), day);
+    let walk = DayWalk::Escape(Box::new(walk));
+    let skip = OrderedSet::new();
+    let alleys = OrderedSet::new();
+    let asked = DayToSeal {
+        spec: &spec,
+        walk: &walk,
+        skip_streets: &skip,
+        skip_alleys: &alleys,
+        tutorial: None,
+        doors: &[],
+        wall: &[],
+        windows: None,
+        house_doors: None,
+        fires: None,
+        holds_streets: false,
+    };
+    let mut today = Today::new(&city.map);
+    let mut stream = Random::new(hash_text(&draws));
+    let seals = plan_day(
+        asked,
+        &city.rows,
+        &city.map,
+        &mut today,
+        &mut stream,
+        Some(&mut falls),
+    );
+    let mut made: Vec<String> = seals.iter().map(|plan| seal_words(&city, plan)).collect();
+    made.extend(falls.fallen().iter().map(wall_words));
+    made.push(format!("next {}", stream.randi()));
+    for (number, (one, other)) in made.iter().zip(&theirs).enumerate() {
+        assert_eq!(one, other, "line {number} of {}", theirs.len());
+    }
+    assert_eq!(made.len(), theirs.len(), "the count of seals and fronts");
+    assert!(today.soft_sealed_tiles().is_empty());
+    assert_eq!(today.held_streets().size(), 0);
 }

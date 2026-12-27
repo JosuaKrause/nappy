@@ -5,8 +5,8 @@
 
 use base::hash::hash_text;
 use base::{
-    Cell, CellRect, CitySizes, FrontPlaces, Json, OrderedMap, Random, RunTrace, StreetId,
-    StreetLattice, Vec2,
+    Cell, CellRect, CitySizes, FrontPlaces, GroundShape, Json, OrderedMap, Random, RunTrace,
+    StreetId, StreetLattice, Vec2,
 };
 use closures_and_regions::{DayToPlan, plan_closures, plan_fire_streets, plan_walls_and_doors};
 use facts::record::{
@@ -15,9 +15,11 @@ use facts::record::{
 };
 use facts::{
     CityMap, CityNow, Closed, Corridor, DawnWishes, EventPlan, FoundCorridor, GrownRoutes, Mover,
-    ReachabilityGrid, RouteBranch, RouteTree, RunState, Today,
+    ReachabilityGrid, RouteBranch, RouteTree, RunState, ShutGround, Today,
 };
-use rows::{DaySpec, EventCatalogue};
+use rows::body_spec::Span;
+use rows::event_def::Pavement;
+use rows::{Aftermath, DaySpec, EventCatalogue};
 use std::path::PathBuf;
 use std::rc::Rc;
 
@@ -255,6 +257,9 @@ struct Held {
     facing: Vec<Json>,
     path: usize,
     heap: Option<String>,
+    is_door: bool,
+    /// The ground its body covers: how big a wall in an alley's mouth is, is what shuts the alley.
+    ground: ShutGround,
 }
 
 fn of_bits(at: Vec2) -> Vec<Json> {
@@ -274,10 +279,40 @@ fn ours(city: &City, plan: &EventPlan) -> Held {
         facing: of_bits(plan.faces()),
         path: plan.walks().len(),
         heap: (heap != catalogue.body().loops_as()).then(|| heap.to_owned()),
+        is_door: plan.is_door(),
+        ground: plan.body_ground().clone(),
     }
 }
 
-fn old(of: &Json) -> Held {
+/// A recorded plan made again as far as what stands there goes: its row with the changes the recording names.
+fn standing(city: &City, of: &Json) -> EventPlan {
+    let row = field(of, "row");
+    let body = field(row, "body");
+    let base = city
+        .rows
+        .by_id(said(field(row, "id")))
+        .expect("a row of the catalogue");
+    let mut draft = base.redraft();
+    draft.aftermath = Aftermath::none();
+    let lane = said(field(row, "lane")).replace('_', "").to_lowercase();
+    draft.pavement_side = [Pavement::Any, Pavement::Parked, Pavement::AtTheKerb]
+        .into_iter()
+        .find(|one| format!("{one:?}").to_lowercase() == lane)
+        .unwrap_or_else(|| panic!("no lane is called {lane}"));
+    let sides: Vec<i64> = list(field(row, "guard_sides")).iter().map(whole).collect();
+    draft.look = base.look().guarded_on(&sides);
+    if let Some(radius) = from_bits(field(body, "point")) {
+        draft.body = base.body().reshaped(GroundShape::point(radius));
+    }
+    if yes(field(body, "spans_the_road")) {
+        draft.body = draft.body.spanning(Span::Road);
+    }
+    let mut plan = EventPlan::new(&draft.build(), place(field(of, "position")), &[]);
+    plan.face(place(field(of, "facing")));
+    plan
+}
+
+fn old(city: &City, of: &Json) -> Held {
     let row = field(of, "row");
     let heap = field(field(row, "body"), "heap");
     Held {
@@ -289,6 +324,8 @@ fn old(of: &Json) -> Held {
         facing: list(field(of, "facing")).to_vec(),
         path: list(field(of, "path")).len(),
         heap: heap.as_str().map(str::to_owned),
+        is_door: yes(field(of, "is_door")),
+        ground: standing(city, of).body_ground().clone(),
     }
 }
 
@@ -337,7 +374,10 @@ fn a_day_of_streets(city: &City, seed: i64, day: i64) -> usize {
         ("wall_plans", region.wall_plans()),
         ("door_plans", region.door_plans()),
     ] {
-        let theirs: Vec<Held> = list(field(&recorded, name)).iter().map(old).collect();
+        let theirs: Vec<Held> = list(field(&recorded, name))
+            .iter()
+            .map(|of| old(city, of))
+            .collect();
         let made: Vec<Held> = plans.iter().map(|plan| ours(city, plan)).collect();
         for (number, (one, other)) in made.iter().zip(&theirs).enumerate() {
             assert_eq!(one, other, "{at}: {name} {number}");
@@ -421,8 +461,17 @@ fn a_day_of_streets(city: &City, seed: i64, day: i64) -> usize {
     assert_eq!(made, theirs, "{at}: the closures");
 
     let closed = value(&format!("today-closed-{at}"), &TODAY_FORM);
-    for pit in tiles(field(&closed, "closure_tree_pits")) {
-        assert!(today.is_tree_pit_emptied(pit), "{at}: the pit at {pit:?}");
+    // Asked of every tree's tile: the old game empties these pits and no more.
+    let emptied = tiles(field(&closed, "closure_tree_pits"));
+    for pit in &emptied {
+        assert!(today.is_tree_pit_emptied(*pit), "{at}: the pit at {pit:?}");
+    }
+    for &pit in city.map.fixtures().refused_tiles().iter() {
+        assert_eq!(
+            today.is_tree_pit_emptied(pit),
+            emptied.contains(&pit),
+            "{at}: the tree at {pit:?}"
+        );
     }
     closures.len() + region.wall_plans().len() + region.door_plans().len()
 }

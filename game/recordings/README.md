@@ -57,6 +57,12 @@ classes, and change nothing of it.
   days of 20 runs, 14 on seeds of those and 6 on other sizes, outside the repository, with its checksums in
   `dawn/large.sha256`; `came.list` in it counts what its days hold.
 
+- **`seals/ask.sh`** (with `ask.gd` and `escape.gd`) asks for the seals of the last night of the city of seed 1000,
+  which no run of `dawn/` reaches: what the seals are handed, the escape's walk and the walls that can fall into each
+  street, and what they answer, every seal and fallen front and the number drawn next. Its answer is
+  `crates/seals/tests/old_game/escape/`, part of that crate's tests; the city is `dawn/`'s recorded one, and the script
+  stops where the one it makes is not.
+
 **What the files of `dawn/` hold that their names do not say:**
 
 - `cities.list` gives each seed's sizes, as the settings a run is started with.
@@ -88,7 +94,7 @@ classes, and change nothing of it.
 and the bags of `dawn-phases`: what they answer shows in `day-plan` and `draws` alone. The resistance's dawn: its wishes
 and the ground of its narrow target are handed to the planner and written nowhere; the area they set aside is
 `day-plan`'s `besides`. The mast sites and the sidewalks before the walls a poster may go up on: not written. The
-escape's dawn, whose seals are handed the walls that can fall too: no run here goes past the last day. The crossing of
+escape's dawn: no run here goes past the last day, so its seals have an asking of their own (`seals/`). The crossing of
 the first day's cars: what the crowd is handed for it follows from `lesson-walk`.
 
 **A question is written twice** (but in `controls/`), in GDScript here and in Rust in the crate's `tests/old_game/` or

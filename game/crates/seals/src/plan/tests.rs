@@ -3,11 +3,15 @@
 
 use super::*;
 use crate::drawn::{City, city, city_with, city_with_trees, key, lattice, rows};
+use crate::ground::axis_of;
 use crate::pictures::FALLEN_TREE_SEAL_ID;
 use base::tuning::{DAY_LENGTH_SECONDS, PLAYER_BODY_RADIUS, RUN_LENGTH_DAYS};
 use base::{CellRect, TileType, Vec2};
 use facts::{PrecinctSpan, WorldMap};
 use std::collections::BTreeMap;
+
+mod first_walk;
+mod refusals;
 
 /// The streets a plain walk runs: the one before her door and two more.
 fn walked() -> [StreetId; 3] {
@@ -34,15 +38,61 @@ fn plain_day() -> i64 {
 #[derive(Default)]
 struct Case {
     skip: OrderedSet<StreetId>,
+    /// The alleys the region walls.
+    skip_alleys: OrderedSet<Cell>,
+    /// The streets the day has closed before the seals.
+    closed: Vec<StreetId>,
     fires: Option<FireStreets>,
+    /// The houses' front doors.
     doors: Option<FrontPlaces>,
-    escape: bool,
+    windows: Option<FrontPlaces>,
+    /// The bodies of the region's doors, and those of its walls.
+    region_doors: Vec<EventPlan>,
+    wall: Vec<EventPlan>,
+    tutorial: Option<TutorialRoute>,
     walk: Option<DayWalk>,
 }
 
 struct Planned {
     bodies: Vec<EventPlan>,
     today: Today,
+}
+
+/// The seals of `spec`, whose streets are held where `holds_streets`: every day's are but the escape's.
+fn planned_on(
+    city: &City,
+    spec: &DaySpec,
+    holds_streets: bool,
+    seed: i64,
+    case: &Case,
+    falls: Option<&mut FallPlaces>,
+) -> Planned {
+    let walk = case.walk.clone().unwrap_or_else(|| city.walk(&walked()));
+    let mut today = city.today();
+    for &street in &case.closed {
+        today.hold_segment(street, HeldFor::Closure);
+    }
+    let bodies = plan_day(
+        DayToSeal {
+            spec,
+            walk: &walk,
+            skip_streets: &case.skip,
+            skip_alleys: &case.skip_alleys,
+            tutorial: case.tutorial.as_ref(),
+            doors: &case.region_doors,
+            wall: &case.wall,
+            windows: case.windows.as_ref(),
+            house_doors: case.doors.as_ref(),
+            fires: case.fires.as_ref(),
+            holds_streets,
+        },
+        &rows(),
+        city.map(),
+        &mut today,
+        &mut Random::new(seed),
+        falls,
+    );
+    Planned { bodies, today }
 }
 
 fn planned(
@@ -53,30 +103,7 @@ fn planned(
     falls: Option<&mut FallPlaces>,
 ) -> Planned {
     let spec = DaySpec::for_day(day, DAY_LENGTH_SECONDS);
-    let walk = case.walk.clone().unwrap_or_else(|| city.walk(&walked()));
-    let alleys = OrderedSet::new();
-    let mut today = city.today();
-    let bodies = plan_day(
-        DayToSeal {
-            spec: &spec,
-            walk: &walk,
-            skip_streets: &case.skip,
-            skip_alleys: &alleys,
-            tutorial: None,
-            doors: &[],
-            wall: &[],
-            windows: None,
-            house_doors: case.doors.as_ref(),
-            fires: case.fires.as_ref(),
-            holds_streets: !case.escape,
-        },
-        &rows(),
-        city.map(),
-        &mut today,
-        &mut Random::new(seed),
-        falls,
-    );
-    Planned { bodies, today }
+    planned_on(city, &spec, true, seed, case, falls)
 }
 
 /// The bodies on each street that has any.
@@ -206,23 +233,58 @@ fn a_hard_seal_leaves_no_way_past_and_a_soft_one_takes_each_sidewalk_and_leaves_
     assert!(single > 0 && single * 5 < soft, "{single} of {soft}");
 }
 
+/// The last night's city: the second part of the escape.
+fn the_escape() -> DaySpec {
+    DaySpec::for_section(2, 60.0, "", "E")
+}
+
 #[test]
-fn the_escape_holds_no_street_for_its_seals() {
-    let city = city();
-    let case = Case {
-        escape: true,
-        ..Case::default()
-    };
-    let sealed = planned(&city, plain_day(), 1, &case, None);
-    assert!(!sealed.bodies.is_empty());
-    for segment in city.map().street_network().segments() {
-        assert!(
-            !sealed
-                .today
-                .held_streets()
-                .is_for(segment.key(), HeldFor::Seal)
-        );
+fn the_last_night_shuts_every_street_off_her_walk_and_every_alley_with_what_no_city_at_work_has() {
+    let alleys: Vec<CellRect> = (0..11).map(|x| alley_in(Cell::new(x, 8))).collect();
+    let city = city_with(|draft| {
+        for &lot in &alleys {
+            draft.fill_rect(lot, TileType::Alley);
+            draft.add_alley(lot);
+        }
+    });
+    let ruins = [
+        "burnt_out_car",
+        "barricade",
+        "collapsed_frontage",
+        "impact_crater",
+    ];
+    for seed in 0..4 {
+        let sealed = planned_on(&city, &the_escape(), false, seed, &Case::default(), None);
+        let streets = by_street(&city, &sealed.bodies);
+        let mut main_road = 0;
+        for segment in city.map().street_network().segments() {
+            let street = segment.key();
+            let is_open = walked().contains(&street) || city.map().home_street().key() == street;
+            assert_eq!(streets.contains_key(&named(street)), !is_open, "{street:?}");
+            main_road += usize::from(!is_open && city.map().is_main_road_segment(segment));
+            // No street is written down as held: the escape keeps its own record of them.
+            assert!(!sealed.today.held_streets().is_for(street, HeldFor::Seal));
+        }
+        assert!(main_road > 0, "the main road is shut with the rest");
+        // Nothing with a sidewalk left open beside it.
+        assert!(sealed.today.soft_sealed_tiles().is_empty());
+        for bodies in streets.values() {
+            for body in bodies {
+                assert!(ruins.contains(&body.row_id().as_str()), "{}", body.row_id());
+            }
+        }
+        for &lot in &alleys {
+            assert_eq!(bodies_in(&city, &sealed.bodies, lot).len(), 2, "{lot:?}");
+        }
     }
+}
+
+/// The bodies that stand in `lot`.
+fn bodies_in<'a>(city: &City, bodies: &'a [EventPlan], lot: CellRect) -> Vec<&'a EventPlan> {
+    bodies
+        .iter()
+        .filter(|body| lot.has_cell(city.map().grid().tile_at(body.body_at())))
+        .collect()
 }
 
 #[test]
@@ -302,7 +364,7 @@ fn a_street_kept_open_for_the_engine_keeps_its_road() {
 }
 
 #[test]
-fn a_tree_falls_only_in_a_street_that_has_one_and_leaves_its_pit_empty() {
+fn a_tree_falls_only_in_a_street_that_has_one_and_leaves_its_own_pit_empty() {
     let tree = crate::candidate_named(FALLEN_TREE_SEAL_ID)
         .expect("a picture")
         .def_ids[0];
@@ -314,6 +376,7 @@ fn a_tree_falls_only_in_a_street_that_has_one_and_leaves_its_pit_empty() {
         let sealed = planned(&bare, plain_day(), seed, &Case::default(), None);
         assert!(sealed.bodies.iter().all(|body| body.row_id() != tree));
         let sealed = planned(&lined, plain_day(), seed, &Case::default(), None);
+        let mut felled = Vec::new();
         for (at, bodies) in by_street(&lined, &sealed.bodies) {
             if bodies.iter().all(|body| body.row_id() != tree) {
                 continue;
@@ -321,10 +384,15 @@ fn a_tree_falls_only_in_a_street_that_has_one_and_leaves_its_pit_empty() {
             fell += 1;
             let street = lined.street(at.0, at.1, at.2).key();
             assert!(lined_streets.contains(&street), "{street:?}");
-            let pits = lined.map().fixtures().refused_tiles();
-            assert!(
-                pits.iter()
-                    .any(|&pit| sealed.today.is_tree_pit_emptied(pit))
+            felled.push(street);
+        }
+        // The pit of the tree that fell is empty, and every other tree stands.
+        for pit in lined.map().fixtures().of_kind(FixtureKind::StreetTree) {
+            assert_eq!(
+                sealed.today.is_tree_pit_emptied(pit.tile()),
+                felled.contains(&pit.street()),
+                "seed {seed}: {:?}",
+                pit.street()
             );
         }
     }

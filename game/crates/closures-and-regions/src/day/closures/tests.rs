@@ -3,8 +3,8 @@
 
 use super::*;
 use crate::drawn::{City, MAIN_ROAD, PARKS, SPLIT, city, city_with, key, tree_along, tree_with};
-use base::TileType;
 use base::tuning::{DAY_LENGTH_SECONDS, RUN_LENGTH_DAYS};
+use base::{CellRect, TileType};
 use facts::{CityFixtures, DawnWishes, FoundCorridor, RouteTree};
 use rows::DaySpec;
 use rows::fixture::Fixture;
@@ -246,7 +246,7 @@ fn every_street(city: &City) -> Vec<StreetId> {
 }
 
 #[test]
-fn a_fallen_tree_lies_only_where_a_tree_stood_and_leaves_that_pit_empty() {
+fn a_fallen_tree_lies_only_where_a_tree_stood_and_leaves_its_own_pit_empty() {
     let bare = city();
     let lined = planted(every_street);
     let mut fallen = 0;
@@ -259,21 +259,20 @@ fn a_fallen_tree_lies_only_where_a_tree_stood_and_leaves_that_pit_empty() {
                 .all(|closure| closure.kind() != ClosureKind::FallenTree)
         );
         let (closed, today) = dawn(&lined, number).closes(&lined, seed);
-        for closure in &closed {
-            let street = closure.street().expect("a street's").key();
-            if closure.kind() != ClosureKind::FallenTree {
-                continue;
-            }
-            fallen += 1;
-            let pit = lined
-                .map
-                .fixtures()
-                .of_kind(FixtureKind::StreetTree)
-                .into_iter()
-                .find(|tree| tree.street() == street)
-                .expect("a tree on its street")
-                .tile();
-            assert!(today.is_tree_pit_emptied(pit), "{street:?}");
+        let felled: Vec<StreetId> = closed
+            .iter()
+            .filter(|closure| closure.kind() == ClosureKind::FallenTree)
+            .map(|closure| closure.street().expect("a street's").key())
+            .collect();
+        fallen += felled.len();
+        // The pit of the tree that fell is empty, and every other tree stands.
+        for tree in lined.map.fixtures().of_kind(FixtureKind::StreetTree) {
+            assert_eq!(
+                today.is_tree_pit_emptied(tree.tile()),
+                felled.contains(&tree.street()),
+                "seed {seed}: {:?}",
+                tree.street()
+            );
         }
     }
     assert!(
@@ -302,6 +301,42 @@ fn a_street_without_trees_takes_its_cause_from_the_days_hand() {
             left.remove(at);
         }
     }
+}
+
+#[test]
+fn a_crane_closes_a_street_under_a_house_large_enough_and_no_other() {
+    let bare = city();
+    let built = city_with(&PARKS, |draft| {
+        for block in CellRect::at(base::Cell::ZERO, base::Cell::new(11, 11)).cells() {
+            if !PARKS.contains(&block) {
+                draft.add_building_lot(crate::drawn::lattice().block_rect(block));
+            }
+        }
+    });
+    let number = day_closing(&built, 2);
+    let mut cranes = 0;
+    for seed in 0..30 {
+        let (closed, _) = dawn(&bare, number).closes(&bare, seed);
+        assert!(
+            closed
+                .iter()
+                .all(|closure| closure.kind() != ClosureKind::Crane),
+            "no house is large enough for one"
+        );
+        for closure in dawn(&built, number).closes(&built, seed).0 {
+            if closure.kind() != ClosureKind::Crane {
+                continue;
+            }
+            cranes += 1;
+            let street = closure.street().expect("a street's");
+            assert!(
+                RoadClosure::takes_a_crane(&built.map, street),
+                "{:?}",
+                street.key()
+            );
+        }
+    }
+    assert!(cranes > 0, "no crane in thirty days");
 }
 
 #[test]
