@@ -46,6 +46,9 @@ pub trait Ability {
     fn is_stepped(&self) -> bool {
         true
     }
+    /// The event stands where it was made and has had no step: a flock scatters round its place. Asked once, before the
+    /// event is seen by anybody and before a save is given back.
+    fn is_set_down(&mut self, _core: &dyn EventState) {}
     /// Its turn, in the order of the kit's list.
     ///
     /// **Nobody but the route's walk drives the route.** In the old game four behaviors called it from their own turn;

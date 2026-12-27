@@ -157,7 +157,9 @@ impl Event {
             now,
             slots: abilities.into_iter().map(Some).collect(),
         };
-        event.changing(her).let_a_cars_body_down();
+        let mut set_down = event.changing(her);
+        set_down.each(on, |ability, core, _| ability.is_set_down(core));
+        set_down.let_a_cars_body_down();
         event.settle();
         if asked.aged > 0.0 {
             event.come_back_at(asked.aged, 0.0, f64::INFINITY, on);

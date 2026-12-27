@@ -29,3 +29,4 @@ mod unreachable;
 
 pub use compose::{MakesTheOthers, compose};
 pub use event::{Event, Kit};
+pub(crate) use turn::moved_by;
