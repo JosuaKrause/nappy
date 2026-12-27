@@ -1948,7 +1948,7 @@ street-judge	EventPlan	keeps_its_field_clear	calls	3	src/events/model/street_inv
 the-event-manager	EventPlan	keeps_its_field_clear	calls	2	src/events/simulation/event_director.gd:1697	facts::EventPlan::keeps_its_field_clear
 the-event-manager	EventPlan	leave_the_world	calls	4	src/events/simulation/event_streaming.gd:152	facts::PlanToday::leave_the_world
 street-judge	EventPlan	line_reach	calls	8	src/events/model/street_rules/route_ground_rule.gd:70	facts::EventPlan::line_reach
-dawn-draws	EventPlan	line_version	calls	2	src/events/model/marble_draw_job.gd:130
+dawn-draws	EventPlan	line_version	calls	2	src/events/model/marble_draw_job.gd:130	facts::EventPlan::version
 street-judge	EventPlan	line_version	calls	15	src/events/model/plan_boxes.gd:98
 dawn-phases	EventPlan	make_permanent	calls	1	src/events/model/dawn_phases/dawn_scars.gd:23	facts::EventPlan::make_permanent
 resistance	EventPlan	mast_id	calls	5	src/resistance/resistance_director.gd:2308	facts::EventPlan::mast_id
@@ -2101,10 +2101,10 @@ escape-building	InteriorTile	is_walkable	calls	1	src/interior/interior_map_plan.
 dawn-draws	Location	Kind.ALLEY	reads	2	src/events/model/day_locations.gd:219	rows::Kind::Alley
 dawn-draws	Location	Kind.JUNCTION	reads	1	src/events/model/day_locations.gd:270	rows::Kind::Junction
 dawn-draws	Location	Kind.OPEN	reads	2	src/events/model/day_locations.gd:45	rows::Kind::Open
-dawn-draws	Location	Kind.SECTION	reads	6	src/events/model/day_locations.gd:84
-dawn-draws	Location	Kind.SIDEWALK	reads	6	src/events/model/day_locations.gd:173
+dawn-draws	Location	Kind.SECTION	reads	6	src/events/model/day_locations.gd:84	facts::LocationKind::Section
+dawn-draws	Location	Kind.SIDEWALK	reads	6	src/events/model/day_locations.gd:173	facts::LocationKind::Sidewalk
 dawn-draws	Location	beat	calls	2	src/events/model/marble_draw_job.gd:171	facts::Location::beat
-dawn-draws	Location	centre	calls	1	src/events/model/ruled_location_ground.gd:294
+dawn-draws	Location	centre	calls	1	src/events/model/ruled_location_ground.gd:294	facts::Location::center
 dawn-phases	Location	centre	calls	4	src/events/model/dawn_phases/ruled_roadblock_ground.gd:84
 the-event-manager	Location	centre	calls	1	src/events/simulation/events_ahead.gd:729
 dawn-draws	Location	give_back	calls	1	src/events/model/day_locations.gd:153	facts::Location::give_back
@@ -2138,17 +2138,17 @@ dawn-phases	Location	tiles	calls	3	src/events/model/dawn_phases/dawn_scripted.gd
 resistance	Location	tiles	calls	2	src/resistance/resistance_director.gd:2008	facts::Location::tiles
 the-event-manager	Location	tiles	calls	1	src/events/simulation/events_ahead.gd:730	facts::Location::tiles
 dawn-draws	Location	view	calls	2	src/events/model/day_locations.gd:290	facts::Location::view
-dawn-draws	LocationFit	build	calls	1	src/events/model/ruled_location_ground.gd:139
+dawn-draws	LocationFit	build	calls	1	src/events/model/ruled_location_ground.gd:139	ports::BuildsPlans::build
 dawn-phases	LocationFit	build	calls	1	src/events/model/event_scheduler.gd:433
 dawn-phases	LocationFit	new	makes	4	src/events/model/dawn_phases/dawn_draw.gd:53
 the-event-manager	LocationFit	new	makes	1	src/events/simulation/siting_maker.gd:59
-dawn-draws	LocationFit	tiles	calls	1	src/events/model/ruled_location_ground.gd:215
+dawn-draws	LocationFit	tiles	calls	1	src/events/model/ruled_location_ground.gd:215	away: the judge of a place is this part's own, asked by others through ports::PlaceJudge
 dawn-phases	LocationFit	tiles	calls	1	src/events/model/event_scheduler.gd:424
-dawn-draws	LocationOffer	_plan	writes	1	src/events/model/ruled_location_ground.gd:151
-dawn-draws	LocationOffer	advance	calls	1	src/events/model/marble_draw_job.gd:280
-dawn-draws	LocationOffer	answered	calls	2	src/events/model/ruled_location_ground.gd:214
-dawn-draws	LocationOffer	is_done	calls	1	src/events/model/marble_draw_job.gd:281	maybe: facts::ReachabilityFlood::is_done ports::SweptWalks::is_done
-dawn-draws	LocationOffer	plan	calls	3	src/events/model/location_ground.gd:27
+dawn-draws	LocationOffer	_plan	writes	1	src/events/model/ruled_location_ground.gd:151	away: the judge of a place is this part's own, asked by others through ports::PlaceJudge
+dawn-draws	LocationOffer	advance	calls	1	src/events/model/marble_draw_job.gd:280	ports::PlaceJudge::go_on_with_offer
+dawn-draws	LocationOffer	answered	calls	2	src/events/model/ruled_location_ground.gd:214	away: the judge of a place is this part's own, asked by others through ports::PlaceJudge
+dawn-draws	LocationOffer	is_done	calls	1	src/events/model/marble_draw_job.gd:281	ports::PlaceJudge::go_on_with_offer
+dawn-draws	LocationOffer	plan	calls	3	src/events/model/location_ground.gd:27	ports::PlaceJudge::offer
 day-flow	LossCause	names_one_thing	calls	1	src/run/day_director.gd:506	facts::LossCause::names_one_thing
 day-flow	LossCause	of	calls	2	src/run/day_director.gd:517	facts::LossCause::of
 an-event	MoveProposal	be_parked	calls	3	src/events/simulation/event_instance.gd:137	facts::MoveProposal::be_parked

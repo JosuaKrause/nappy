@@ -1,6 +1,6 @@
 //! What dawn's parts ask of each other while a day is planned: the ground for a row, the plan a row gets at a tile, and
-//! whether there is room. `street-judge` implements all three; `dawn-draws`, `dawn-phases`, `seals`, `resistance` and
-//! the manager are handed them. Who makes them in the middle of a dawn is in [`crate::MakesTheRules`].
+//! whether there is room. `street-judge` implements all three; `dawn-draws`, `dawn-phases`, `resistance` and the
+//! manager are handed them. Who makes them in the middle of a dawn is in [`crate::MakesTheRules`].
 
 use base::{BlockerRole, Cell, CellRect, Random, Rect, StreetSide, Vec2};
 use facts::{CityNow, DrawnBox, EventPlan, WorldMap};
@@ -14,6 +14,23 @@ pub trait GroundForRows {
     fn offers_for(&self, row: &Rc<EventDef>, side: Option<StreetSide>) -> &[(Cell, f64)];
     /// As above for a row that takes this role in the day's plan.
     fn offers_for_role(&self, row: &Rc<EventDef>, role: BlockerRole) -> &[(Cell, f64)];
+    /// The tiles a row may be put on in the one lane before a front the city draws, the north sidewalk of a street across
+    /// the screen: what her walk asks for a row that pastes a front. The old `offers_for(row, AT_THE_FRONT)`.
+    fn fronts_for(&self, row: &Rc<EventDef>) -> &[(Cell, f64)] {
+        self.offers_for(row, None)
+    }
+    /// Whether `offers_for_role()` names this one tile, with nothing worked out for any other. The old
+    /// `offers_for_role_at()`.
+    fn is_offered(&self, row: &Rc<EventDef>, role: BlockerRole, tile: Cell) -> bool {
+        self.offers_for_role(row, role)
+            .iter()
+            .any(|(offered, _)| *offered == tile)
+    }
+    /// How many times likelier a tile of a route's own street is than any other, for what is met on the way. The fifth
+    /// of the weights, beside the four of [`GroundWeights`].
+    fn weight_on_the_routes(&self) -> i64 {
+        1
+    }
     /// The house fronts whose road is too short for the vehicle that comes to them. They are offered too, after the
     /// others: the engine still comes near.
     fn fronts_short_of_road(&self, row: &Rc<EventDef>) -> &[Cell];
@@ -96,7 +113,9 @@ pub struct BuildAsk {
 /// Whether a plan leaves everybody the room the street's rules owe them. Replaces
 /// `src/events/model/street_rules/street_invalidation.gd` as it is asked from outside its part.
 pub trait RoomOnTheStreet {
-    /// How much room `candidate` in `role` on `tile` has left among the plans round it.
+    /// How much room `candidate` in `role` on `tile` has left among the plans round it. It may stand in `among` itself:
+    /// it is left out there only as the very reference handed in as `candidate`, so a copy of a plan that stands is
+    /// judged against that plan and refused.
     fn room(
         &mut self,
         city: CityNow<'_>,
@@ -116,6 +135,17 @@ pub trait RoomOnTheStreet {
         tile: Cell,
         among: &[&EventPlan],
     ) -> Option<RoomLeft>;
+    /// The role `candidate`, asked about in `role`, takes on the ground it was built on: a wall where it walks a beat that
+    /// leaves her no way off its sidewalk, else `role`. [`RoomOnTheStreet::room`] judges it so, and whoever takes the
+    /// place gives the plan this one.
+    fn role_it_takes(
+        &self,
+        _city: CityNow<'_>,
+        _candidate: &EventPlan,
+        role: BlockerRole,
+    ) -> BlockerRole {
+        role
+    }
     /// Whether the lines she can walk past `candidate` stay open.
     fn keeps_her_lines(
         &mut self,
@@ -123,7 +153,8 @@ pub trait RoomOnTheStreet {
         candidate: &EventPlan,
         among: &[&EventPlan],
     ) -> bool;
-    /// This ground is kept quiet for the rest of the day. Said once, by the first day's lessons; it only adds a refusal.
+    /// This ground is kept quiet for the rest of the day. Said once to each judge of the day, by the first day's lessons;
+    /// it only adds a refusal.
     fn keep_quiet(&mut self, ground: &[Rect]);
     /// The plans round `candidate` a rule could look at.
     fn round(&self, candidate: &EventPlan, among: &[&EventPlan]) -> Vec<usize>;
@@ -152,6 +183,16 @@ pub trait StreetRule {
     /// The tiles in the order the rule would have them, best first, for a rule that has a wish.
     fn best_first(&self, tiles: &[Cell]) -> Vec<Cell> {
         tiles.to_vec()
+    }
+    /// Those of `tiles`, in their order, where the rule lets `row` stand, in lists of which each holds the one before it:
+    /// the best places, and then more and more of the lesser ones. The old `ParkGroundRule.best_first()`.
+    fn lists_best_first(
+        &self,
+        _city: CityNow<'_>,
+        _row: &EventDef,
+        tiles: &[Cell],
+    ) -> Vec<Vec<Cell>> {
+        vec![self.best_first(tiles)]
     }
 }
 

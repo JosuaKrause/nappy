@@ -330,5 +330,12 @@ pub struct Reached {
     touched: OrderedSet<i64>,
 }
 
+impl Reached {
+    /// How many keys were reached, a node or a tile each: about what making the flood again costs.
+    pub fn size(&self) -> i64 {
+        (self.nodes.len() + self.tiles.len()) as i64
+    }
+}
+
 #[cfg(test)]
 mod tests;
