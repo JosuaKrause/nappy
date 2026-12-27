@@ -8,10 +8,10 @@ use facts::{
     Today,
 };
 use ports::{
-    AroundHer, ConfirmsAWay, DawnsDraw, DaysPlans, DrawnStreet, FakeCity, FakeClock, FakeDawn,
-    FakeEvents, FakeFronts, FakeLegs, FakePlaces, FakePlans, FakeReach, FakeStreet, FakeUnit,
-    FakeWays, GroundAndPlans, HerNow, LocationId, PlaceBook, Readiness, SeenGround, Told, UnitId,
-    WarningBoard,
+    AroundHer, ConfirmsAWay, DawnsDraw, DaysPlans, DrawnStreet, FakeCity, FakeClock, FakeCrowd,
+    FakeDawn, FakeEvents, FakeFronts, FakeLegs, FakePlaces, FakePlans, FakeReach, FakeStreet,
+    FakeUnit, FakeWays, GroundAndPlans, HerNow, LocationId, PlaceBook, Readiness, SeenGround, Told,
+    UnitId, WarningBoard,
 };
 use rows::{EventCatalogue, PictureSizes, PlacementView};
 use std::rc::Rc;
@@ -30,6 +30,7 @@ struct World {
     fires: FireStreets,
     run: RunState,
     view: SeenGround,
+    passers: FakeCrowd,
     ways: FakeWays,
     street: FakeStreet,
     legs: FakeLegs,
@@ -110,6 +111,7 @@ impl World {
                 margin: 0.0,
                 covered: None,
             },
+            passers: FakeCrowd::default(),
             ways: FakeWays::default(),
             street: FakeStreet::default(),
             legs: FakeLegs::default(),
@@ -145,6 +147,7 @@ impl World {
             fires: &self.fires,
             run: &mut self.run,
             view: &self.view,
+            passers_by: &self.passers,
             ways: &self.ways,
             starts: &self.ways,
             ground: &self.street,
