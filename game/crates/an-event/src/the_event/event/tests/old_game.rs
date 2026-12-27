@@ -8,6 +8,7 @@ use base::Json;
 use base::floats::roundi;
 use ports::{AllThatLands, BirdSeen, VehicleDoor};
 use rows::event_def::Look;
+use std::cell::Cell;
 use std::collections::BTreeMap;
 
 /// What an event was at the end of a turn: its place, its heading, the way it covered, its phase and its birds.
@@ -30,6 +31,8 @@ struct Recorded {
     next: usize,
     /// The way it turned as it set off where its own clock ended it, after every turn.
     turned: Option<Vec2>,
+    /// Where its way had brought it when it left the world, for one that was saved and comes back.
+    stood: Option<Made>,
 }
 
 impl Recorded {
@@ -79,6 +82,12 @@ impl Ability for Recorded {
     ) {
         self.take_its_turn(core, around);
     }
+    fn stand_on_its_route(&mut self, core: &mut dyn EventCore, _on: &mut GroundAndPlans<'_>) {
+        if let Some(stood) = &self.stood {
+            core.arrive_at(stood.place);
+            core.turn_to(stood.heading);
+        }
+    }
     fn begin(
         &mut self,
         what: &Begin,
@@ -118,17 +127,32 @@ struct Life<'a> {
     /// The step and what everybody was asked then.
     said: BTreeMap<i64, Vec<&'a str>>,
     pushes: Vec<&'a str>,
+    /// For one that lives on the drawn streets: where she is from which step on, how fast she goes and whether the old
+    /// game saw a clear line to her.
+    on_a_street: bool,
+    hers: BTreeMap<i64, Vec<&'a str>>,
+    /// When it was saved, and what the save held.
+    saved: Option<(i64, Vec<&'a str>)>,
+    /// The step from which the others' turns are still to come: after the save, for the one made anew.
+    since: Cell<i64>,
 }
 
 impl MakesTheOthers for Life<'_> {
     fn make(&self, kind: AbilityKind, _row: &Rc<EventDef>) -> Box<dyn Ability> {
         let whose = format!("Event{kind:?}");
+        let mut made = self.made.get(whose.as_str()).cloned().unwrap_or_default();
+        let gone_by = made
+            .iter()
+            .filter(|one| one.step <= self.since.get())
+            .count();
+        let stood = made.drain(..gone_by).next_back();
         Box::new(Recorded {
             kind,
             leaves_at: self.leaves_at,
             bird_reach: self.bird_reach,
-            made: self.made.get(whose.as_str()).cloned().unwrap_or_default(),
+            made,
             next: 0,
+            stood,
             turned: self
                 .made
                 .get("EventBegun")
@@ -164,11 +188,18 @@ const ALL_PHASES: [EventPhase; 8] = [
     EventPhase::Gone,
 ];
 
+/// The drawn streets the lives on a street are lived on.
+fn streets(text: &str) -> Vec<&str> {
+    text.lines()
+        .filter_map(|line| line.strip_prefix("map "))
+        .collect()
+}
+
 fn lives(text: &str) -> Vec<Life<'_>> {
     let mut lives: Vec<Life<'_>> = Vec::new();
     for line in text.lines() {
         let words: Vec<&str> = line.split(' ').collect();
-        if words[0] == "event" {
+        if words[0] == "event" || words[0] == "street" {
             lives.push(Life {
                 row: words[1],
                 she: words[2],
@@ -178,6 +209,10 @@ fn lives(text: &str) -> Vec<Life<'_>> {
                 made: BTreeMap::new(),
                 said: BTreeMap::new(),
                 pushes: Vec::new(),
+                on_a_street: words[0] == "street",
+                hers: BTreeMap::new(),
+                saved: None,
+                since: Cell::new(-1),
             });
             continue;
         }
@@ -185,6 +220,12 @@ fn lives(text: &str) -> Vec<Life<'_>> {
             continue;
         };
         match words[0] {
+            "map" => {}
+            "h" => {
+                life.hers
+                    .insert(words[1].parse().expect("a step"), words[2..].to_vec());
+            }
+            "k" => life.saved = Some((words[1].parse().expect("a step"), words[2..].to_vec())),
             "o" => life.made.entry(words[2]).or_default().push(Made {
                 step: words[1].parse().expect("a step"),
                 place: place(words[3]),
@@ -301,13 +342,18 @@ fn is_the_same(new: &str, old: &str) -> bool {
 }
 
 /// Lives it again and says what first came out otherwise.
-fn differs(life: &Life<'_>, sizes: &Rc<PictureSizes>) -> Option<String> {
-    let mut street = Street::new();
+fn differs(life: &Life<'_>, sizes: &Rc<PictureSizes>, drawn: &[&str]) -> Option<String> {
+    let mut street = if life.on_a_street {
+        Street::drawn(drawn)
+    } else {
+        Street::new()
+    };
     street.sizes = Rc::clone(sizes);
     let row = street.row(|row| row.id() == life.row);
     let here = life.here;
     let mut asked = asked(&row);
     asked.at = here;
+    asked.facing = Vec2::RIGHT;
     if row.moves() {
         asked.route = vec![here, here + Vec2::new(900.0, 0.0)];
     }
@@ -316,14 +362,54 @@ fn differs(life: &Life<'_>, sizes: &Rc<PictureSizes>) -> Option<String> {
         "passes" => (Vec2::new(-250.0, 45.0), tuning::WALK_SPEED),
         _ => (Vec2::new(-200.0, 3.0), tuning::WALK_SPEED),
     };
-    let going = Vec2::RIGHT * pace;
+    let mut going = Vec2::RIGHT * pace;
     street.put_her(here + from);
     street.her.velocity = going;
     let mut event = street.make_with(&asked, life);
     let mut pushes = life.pushes.iter();
     let last = life.said.keys().last().copied().unwrap_or(0);
     for step in 0..=last {
-        street.her.place += going * STEP;
+        if let Some((_, held)) = life.saved.as_ref().filter(|(at, _)| *at == step) {
+            let saved = event.save();
+            let hold = saved.state_of("EventHold").expect("she was held");
+            let new = [
+                bits(saved.age()),
+                bits(saved.travelled()),
+                bits(saved.noticed_at()),
+                u8::from(hold.get("has_chatted").and_then(Json::as_bool) == Some(true)).to_string(),
+                bits(
+                    hold.get("seconds_left")
+                        .and_then(Json::as_f64)
+                        .unwrap_or(-1.0),
+                ),
+            ];
+            if new
+                .iter()
+                .zip(held)
+                .any(|(new, old)| !is_the_same(new, old))
+            {
+                return Some(format!("step {step}: saves {new:?}, was {held:?}"));
+            }
+            life.since.set(step);
+            event = street.make_with(&asked, life);
+            street.around(|around| event.restore(&saved, &mut around.on));
+        }
+        if let Some(hers) = life.hers.get(&step) {
+            let at = place(hers[0]);
+            going = place(hers[1]);
+            street.ways.shut = match hers[2] {
+                "0" => vec![base::Cell::new(
+                    base::floats::floori(at.x() / street.ways.tile) as i32,
+                    base::floats::floori(at.y() / street.ways.tile) as i32,
+                )],
+                _ => Vec::new(),
+            };
+            street.her.place = at;
+        }
+        street.her.velocity = going;
+        if !life.on_a_street {
+            street.her.place += going * STEP;
+        }
         street.her.ground = HerNow::standing(street.her.place, street.her.facing).ground;
         street.view = SeenGround::around(street.her.place);
         event.mind_her(&street.her);
@@ -340,7 +426,7 @@ fn differs(life: &Life<'_>, sizes: &Rc<PictureSizes>) -> Option<String> {
         if step == 30 && row.detains_her() {
             street.tell(&mut event, &EventWord::StartTheChat);
         }
-        if life.she == "touches" {
+        if life.she == "touches" || life.on_a_street {
             let push = street.around(|around| event.meet_her(around));
             if push != Vec2::ZERO && pushes.next() != Some(&bits_of(push).as_str()) {
                 return Some(format!("step {step}: pushes her otherwise"));
@@ -367,6 +453,7 @@ fn answers() -> String {
 #[test]
 fn every_event_lives_as_the_old_games_did() {
     let text = answers();
+    let drawn = streets(&text);
     let lives = lives(&text);
     let table = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -386,7 +473,7 @@ fn every_event_lives_as_the_old_games_did() {
                 "{} {}: {}",
                 life.row,
                 life.she,
-                differs(life, &sizes)?
+                differs(life, &sizes, &drawn)?
             ))
         })
         .collect();

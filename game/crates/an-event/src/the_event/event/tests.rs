@@ -72,9 +72,13 @@ struct Street {
 
 impl Street {
     fn new() -> Self {
-        let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
         let line = ".".repeat(60);
-        let map = CityDraft::drawn(&lattice, &[line.as_str(); 60])
+        Self::drawn(&[line.as_str(); 60])
+    }
+
+    fn drawn(lines: &[&str]) -> Self {
+        let lattice = Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None));
+        let map = CityDraft::drawn(&lattice, lines)
             .expect("letters it knows")
             .finish();
         let her = HerNow::standing(Vec2::new(1700.0, 1700.0), Vec2::new(1.0, 0.0));
