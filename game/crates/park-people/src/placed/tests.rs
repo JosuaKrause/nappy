@@ -224,6 +224,61 @@ fn ground_over_one_child_takes_that_place_and_over_a_swing_takes_both() {
     assert!(there.iter().all(|one| one.at != sand[0].at()));
 }
 
+#[test]
+fn every_piece_of_ground_the_dawn_keeps_is_kept_and_not_the_first_alone() {
+    let nowhere = Rect::new(-9_000.0, -9_000.0, 2.0, 2.0);
+    for (map, block, there) in parks().take(8) {
+        for one in &there {
+            let kept = [nowhere, Rect::at(one.at, Vec2::new(1.0, 1.0))];
+            let left = people(&map, block, &kept);
+            assert!(left.iter().all(|other| other.at != one.at), "{one:?}");
+        }
+    }
+}
+
+#[test]
+fn somebody_is_still_found_a_place_where_only_three_rolls_in_a_hundred_would_do() {
+    let map = city(2);
+    let park = map.park_layout(LARGE).expect("a park");
+    let lawn = park.lawn();
+    // A ground 200 px by 100 on the grass, where 24 px of the side above it are free.
+    let free_at = |corner: Vec2| {
+        [0.0, 8.0, 16.0, 24.0].iter().all(|&along| {
+            [8.0, 14.0]
+                .iter()
+                .all(|&off| may_stand(park, corner + Vec2::new(80.0 + along, -off), &[]))
+        })
+    };
+    let corner = (0..40)
+        .flat_map(|row| (0..80).map(move |column| (column, row)))
+        .map(|(column, row)| {
+            lawn.position + Vec2::new(f64::from(column) * 8.0, f64::from(row) * 8.0)
+        })
+        .find(|&corner| free_at(corner))
+        .expect("free grass somewhere in a large park");
+    let ground = Rect::at(corner, Vec2::new(200.0, 100.0));
+    // Everything left and right of those 24 px is taken, and everything from the middle of the ground down.
+    let (x, y) = (corner.x(), corner.y());
+    let taken = vec![
+        Rect::new(x - 2_000.0, y - 2_000.0, 2_000.0 + 67.0, 4_000.0),
+        Rect::new(x + 104.0 + 13.0, y - 2_000.0, 2_000.0, 4_000.0),
+        Rect::new(x - 2_000.0, y + 50.0, 4_000.0, 2_000.0),
+    ];
+    for seed in 0..40 {
+        let (mut taken, mut stood) = (taken.clone(), Vec::new());
+        let mut rng = Random::new(seed);
+        assert!(
+            stand_beside(&mut rng, park, &[ground], 1, &mut taken, &mut stood),
+            "{seed}"
+        );
+        let at = stood[0].at;
+        assert!(
+            (x + 79.0..=x + 105.0).contains(&at.x()) && at.y() < y,
+            "{at:?}"
+        );
+    }
+}
+
 /// What a park may already hold: nothing, or one thing two tiles wide at each of six by six spots over it.
 fn clearings(map: &CityMap, block: Cell) -> Vec<Vec<Rect>> {
     let lawn = map

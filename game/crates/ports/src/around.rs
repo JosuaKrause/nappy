@@ -700,20 +700,31 @@ pub trait ParkFolk {
     fn take(&mut self, person: u32) -> Option<ParkPersonSeen>;
 }
 
-/// What the picture of somebody in a park is made from. For a child who walks out ([`CordonSeen::leavers`]) `park-people`
-/// draws from `figure`, `place`, `facing` and `coat`, and takes the step of its walk from `doing`, "walks" or "stands",
-/// and `clock`, the ground it has covered in px.
+/// What the picture of somebody in a park is made from, from the moment they are taken from their place
+/// ([`ParkFolk::take`]). `the-cordon` keeps this value for each it walks out and carries it on in each of its steps.
+/// `park-people` draws a child from it ([`CordonSeen::leavers`]) and keeps nothing, so all that goes on from step to step
+/// is in here.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ParkPersonSeen {
+    /// Where the last step began, the place itself as they are taken: a picture between two steps lies between the two.
+    pub place_before: Vec2,
     pub place: Vec2,
+    /// The way they are shown turned, which is not the way the last step went: one of the eight
+    /// ([`base::eight_direction::way`]), south as they are taken. After each step that covers more than 0.01 px the mover
+    /// holds it by [`base::eight_direction::update`], from `nearest(facing)` with `(place - place_before).normalized()`
+    /// and 0.0, so that who turns is drawn the old way until the step's way is 5 degrees past the border. After any other
+    /// step it stays.
     pub facing: Vec2,
     /// Which figure, in which coat, doing what.
     pub figure: &'static str,
     /// A child walks as it is drawn at play, a grown one as the crowd does.
     pub is_a_child: bool,
     pub coat: base::Color,
+    /// As they are taken, the pose they were in; then "walks" after a step that covers more than 0.01 px and "stands"
+    /// after any other.
     pub doing: &'static str,
-    /// Seconds into it.
+    /// The ground their walk has covered, in px, which its stride is read from: 0 as they are taken, then the sum of
+    /// `place_before.distance_to(place)` over the steps that cover more than 0.01 px. It stays while they stand.
     pub clock: f64,
 }
 

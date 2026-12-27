@@ -223,7 +223,9 @@ fn a_park_the_dawn_spoils_or_the_run_fences_stands_nobody_and_the_other_stands_w
 fn nobody_stands_on_ground_the_dawn_kept_clear() {
     let (map, everywhere) = stood(4242);
     let kept = Rect::at(everywhere.figures[0].placed.at, Vec2::new(2.0, 2.0));
-    let people = dressed(&map, &Today::new(&map), &[], &[kept]);
+    // The second of two pieces, the first of which is nowhere near.
+    let nowhere = Rect::new(-9_000.0, -9_000.0, 2.0, 2.0);
+    let people = dressed(&map, &Today::new(&map), &[], &[nowhere, kept]);
     assert!(
         people
             .figures
@@ -317,17 +319,13 @@ fn who_gets_up_is_handed_over_once_with_what_their_picture_is_made_from() {
         let mut clock = people.figures[number as usize].clock.clone();
         clock.run_to(people.now);
         let seen = people.take(number).expect("still there");
-        let facing = match placed.way {
-            "north" => Vec2::UP,
-            "east" => Vec2::RIGHT,
-            "west" => Vec2::LEFT,
-            _ => Vec2::DOWN,
-        };
+        // However they sat or knelt, the walk begins turned south, and with no step behind it.
         assert_eq!(
             seen,
             ParkPersonSeen {
+                place_before: placed.at,
                 place: placed.at,
-                facing,
+                facing: Vec2::DOWN,
                 figure: placed.who,
                 is_a_child: CHILDREN.contains(&placed.who),
                 coat: placed.coat,
@@ -532,6 +530,7 @@ fn a_child_who_walks_out_is_drawn_and_a_grown_up_is_the_crowds() {
     let people = ParkPeople::new(&table);
     assert!(people.missing_pictures().is_empty());
     let mut seen = ParkPersonSeen {
+        place_before: Vec2::new(300.0, 200.0),
         place: Vec2::new(300.0, 200.0),
         facing: Vec2::DOWN,
         figure: "fair",
@@ -584,6 +583,121 @@ fn a_child_who_walks_out_is_drawn_and_a_grown_up_is_the_crowds() {
     }
     seen.is_a_child = false;
     assert!(lines(&seen, all).is_empty());
+}
+
+#[test]
+fn a_child_who_walks_out_is_drawn_between_the_two_places_of_the_step() {
+    let table = pictures();
+    let people = ParkPeople::new(&table);
+    // A step far longer than any, so that where the picture lies tells which of its ends is looked at.
+    let seen = ParkPersonSeen {
+        place_before: Vec2::new(100.0, 200.0),
+        place: Vec2::new(500.0, 280.0),
+        facing: Vec2::DOWN,
+        figure: "fair",
+        is_a_child: true,
+        coat: Color::WHITE,
+        doing: "walks",
+        clock: 2.0,
+    };
+    let lines = |seen: &ParkPersonSeen, between: f64, view: Rect| {
+        let mut list = DrawList::default();
+        list.begin(PictureNow {
+            view,
+            ..PictureNow::default()
+        });
+        Look::<ParkPersonSeen>::draw(&people, seen, between, &table, &mut list);
+        list.drawn().to_vec()
+    };
+    let all = Rect::new(0.0, 0.0, 1000.0, 1000.0);
+    let at_rest_at = |place: Vec2| {
+        let mut there = seen.clone();
+        (there.place_before, there.place) = (place, place);
+        lines(&there, 1.0, all)
+    };
+    for (between, place) in [
+        (0.0, seen.place_before),
+        (0.25, Vec2::new(200.0, 220.0)),
+        (0.5, Vec2::new(300.0, 240.0)),
+        (1.0, seen.place),
+    ] {
+        assert_eq!(
+            lines(&seen, between, all),
+            at_rest_at(place),
+            "at {between}"
+        );
+        // What is out of the view is judged where the child is drawn and not where its step ends.
+        let near = Rect::at(place, Vec2::new(1.0, 1.0));
+        assert!(!lines(&seen, between, near).is_empty(), "at {between}");
+    }
+    assert!(lines(&seen, 0.0, Rect::at(seen.place, Vec2::new(1.0, 1.0))).is_empty());
+}
+
+#[test]
+fn a_child_in_the_sand_is_drawn_at_every_moment_in_the_strokes_of_its_own_way_of_playing() {
+    let table = pictures();
+    let mut plays = std::collections::BTreeSet::new();
+    for seed in 1..=8 {
+        let (_, mut people) = stood(seed);
+        people
+            .figures
+            .retain(|figure| figure.placed.pose == Pose::Child);
+        for _ in 0..60 {
+            people.step(0.13, None);
+            for figure in &people.figures {
+                let (play, pose) = (figure.placed.play, figure.clock.pose());
+                plays.insert(play);
+                assert!(pose.starts_with(play), "{play}: {pose}");
+                let mut one = people.clone();
+                one.figures = vec![figure.clone()];
+                let lines = drawn(&one, &table, beside(figure.placed.at, 0, -1.0));
+                // Shadow, coat, hands and legs, head: nothing of them is left out.
+                assert_eq!(lines.len(), 4, "{pose}");
+                let Shape::Picture { picture, .. } = &lines[1].what else {
+                    panic!("a picture");
+                };
+                let coat = paint::Pictures::name(&table, *picture);
+                assert!(coat.ends_with(&format!("_{pose}_coat")), "{coat}");
+            }
+        }
+    }
+    assert_eq!(plays.len(), 2);
+}
+
+#[test]
+fn who_is_taken_off_the_swing_at_either_end_of_its_way_leaves_the_seat_where_it_hung() {
+    let table = pictures();
+    for (end, from) in [("swings_0", 0_i64), ("swings_16", 16)] {
+        let (_, mut people) = stood(4242);
+        let swinger = first(&people, Pose::ChildSwinging) as usize;
+        people.figures = vec![people.figures[swinger].clone()];
+        let place = people.figures[0].placed.at;
+        while people.figures[0].clock.pose() != end {
+            people.step(0.02, None);
+        }
+        // Where the seat hangs in the picture, 8 is where it rests.
+        let seat = |people: &ParkPeople| {
+            drawn(people, &table, beside(place, 0, -1.0))
+                .iter()
+                .find_map(|line| match &line.what {
+                    Shape::Picture { picture, .. } => paint::Pictures::name(&table, *picture)
+                        .strip_prefix("illustrated/park-swings/seat_")
+                        .and_then(|number| number.parse::<i64>().ok()),
+                    _ => None,
+                })
+                .expect("the seat is in the picture")
+        };
+        assert_eq!(seat(&people), from);
+        people.take(0);
+        assert_eq!(seat(&people), from, "no jump as they get off");
+        let mut over_the_other_side = false;
+        for _ in 0..500 {
+            people.step(0.02, None);
+            over_the_other_side |= (seat(&people) - 8) * (from - 8) < 0;
+        }
+        assert!(over_the_other_side, "it swings on by itself");
+        assert_eq!(seat(&people), 8, "and comes to rest");
+    }
 }
 
 #[test]

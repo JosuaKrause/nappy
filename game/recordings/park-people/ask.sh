@@ -4,10 +4,11 @@
 #   game/recordings/park-people/ask.sh             # the small set, which stands beside the tests
 #   game/recordings/park-people/ask.sh FOLDER      # the large one, into FOLDER, which has to be empty or not there
 #
-# The small set holds cities 4242, 4244 and 4247 on days 1, 5, 9 and 14, every picture a person can be drawn with, and
-# 60 clocks; the large one eight cities on all 14 days, each stepped, and 3,000 clocks. Everything is asked twice, and
-# written down only when both answers are the same. The checksums of the large set go to large.sha256 beside this
-# script. Then the tests are held to it, in game/, with the angles of the machine that answered:
+# The small set holds cities 4242, 4244 and 4247 on days 1, 5, 9 and 14, every picture a person can be drawn with, 60
+# clocks and half a minute of each child walking out of a park; the large one eight cities on all 14 days, each stepped,
+# 3,000 clocks and two minutes of each child. Everything is asked twice, and written down only when both answers are the
+# same. The checksums of the large set go to large.sha256 beside this script. Then the tests are held to it, in game/,
+# with the angles of the machine that answered:
 #
 #   OLD_GAME_ANSWERS=FOLDER cargo test --release -p park-people --features base/old-game-angles old_game
 #
@@ -21,7 +22,7 @@ small="$root/game/crates/park-people/tests/old_game/answers"
 # The small set of `facts` holds the files of these cities already, written by the same writer.
 of_facts="$root/game/crates/facts/tests/old_game/answers"
 
-subjects=(looks clocks days)
+subjects=(looks clocks days leavers)
 
 usage() { sed -n '2,17s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 

@@ -1,5 +1,6 @@
 //! The park's people held to the old game, by `game/recordings/park-people/`: the cases of the days, every picture a
-//! person can be drawn with, and the clocks asked alone. It reaches into the crate, so it stands here and not in `tests/`.
+//! person can be drawn with, the clocks asked alone, and a child walking out. It reaches into the crate, so it stands here
+//! and not in `tests/`.
 
 use crate::clock::{self, Clock};
 use crate::look::{FigureLook, Finder, Now, OnFoot, Walking};
@@ -7,10 +8,11 @@ use crate::swing;
 use crate::{ParkPeople, reach};
 use base::{
     Cell, CellRect, CitySizes, Color, Json, OrderedMap, Rect, RunTrace, StreetLattice, Vec2,
+    eight_direction,
 };
 use facts::{CityMap, CityNow, CityState, DawnWishes, Today};
 use paint::{DrawList, Drawn, FakePictures, Layer, Look, PictureNow, Pictures, Shape};
-use ports::ParkFolk;
+use ports::{ParkFolk, ParkPersonSeen};
 use rows::park_person_clock::Pose;
 use std::path::{Path, PathBuf};
 
@@ -538,4 +540,81 @@ fn the_clocks_run_as_the_old_games() {
         }
     }
     assert!(moments > 2000 && rounds > 30);
+}
+
+/// A step of who walks out as `ports::ParkPersonSeen` says its mover keeps it.
+fn walk_on(seen: &mut ParkPersonSeen, to: Vec2) {
+    seen.place_before = seen.place;
+    seen.place = to;
+    let covered = seen.place_before.distance_to(to);
+    if covered > 0.01 {
+        let went = (to - seen.place_before).normalized();
+        let shown = eight_direction::nearest(seen.facing);
+        seen.facing = eight_direction::way(eight_direction::update(shown, went, 0.0));
+        seen.clock += covered;
+        seen.doing = "walks";
+    } else {
+        seen.doing = "stands";
+    }
+}
+
+#[test]
+fn a_child_walking_out_is_drawn_after_every_step_as_the_old_leaver_was() {
+    let file = files("leavers").remove(0);
+    let text = read(&file);
+    let mut named = Named::default();
+    let mut asked = Vec::new();
+    for line in text.lines() {
+        let words: Vec<&str> = line.split(' ').collect();
+        if !named.takes(&words) {
+            asked.push(words);
+        }
+    }
+    let people = ParkPeople::new(&named.pictures);
+    let mut walker: Option<ParkPersonSeen> = None;
+    let mut lines: Vec<&str> = Vec::new();
+    let (mut walkers, mut ticks) = (0, 0);
+    for (number, words) in asked.iter().enumerate() {
+        if words[0] == "v" {
+            let at = place(words[2], words[3]);
+            let coat: Vec<f32> = words[4..8].iter().map(|word| single(word) as f32).collect();
+            walker = Some(ParkPersonSeen {
+                place_before: at,
+                place: at,
+                facing: Vec2::DOWN,
+                figure: lasting(words[1]),
+                is_a_child: true,
+                coat: Color {
+                    r: coat[0],
+                    g: coat[1],
+                    b: coat[2],
+                    a: coat[3],
+                },
+                doing: "swings_0",
+                clock: 0.0,
+            });
+            walkers += 1;
+            continue;
+        }
+        assert_eq!(words[0], "k", "line {number}");
+        let seen = walker.as_mut().expect("somebody gets up first");
+        walk_on(seen, place(words[1], words[2]));
+        if words.len() > 3 {
+            lines = words[4..].to_vec();
+        }
+        let mut list = DrawList::default();
+        list.begin(PictureNow {
+            view: reach(seen.place),
+            ..PictureNow::default()
+        });
+        Look::<ParkPersonSeen>::draw(&people, seen, 1.0, &named.pictures, &mut list);
+        let old = named.drawn(&lines, seen.place, seen.coat);
+        assert_eq!(
+            named.told(list.drawn()),
+            named.told(&old),
+            "walker {walkers}, line {number}: {seen:?}"
+        );
+        ticks += 1;
+    }
+    assert!(walkers >= 2 && ticks >= 3600, "{walkers} {ticks}");
 }

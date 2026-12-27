@@ -3,10 +3,12 @@
 //! **Silent scenery, which is what keeps a park the quiet place it is**: a person here has no body, no field, no noise and
 //! is no one of the crowd. The parks' trees and things are `street-things`'.
 //!
-//! **The order of a day** is the root's: [`ParkPeople::dress`] once the day's plan is made, before the first frame, then
-//! [`ParkPeople::step`] each frame and the two looks (`paint::Look<()>` for those at rest and what they left,
-//! `paint::Look<ParkPersonSeen>` for a child walking out). `street-things` is told `ports::ParkFolk::seats_taken` once the
-//! people are dressed.
+//! **The order of a day** is the root's: [`ParkPeople::dress`] once the day's plan is made and its ground repainted
+//! (before that `Today` still has yesterday's fence, and nothing would tell), before the first frame. Then
+//! [`ParkPeople::step`] in each frame the park moves in, which is behind the title and the shot of her door too, where
+//! the day's clock stands, and not while the walk is paused; and the two looks (`paint::Look<()>` for those at rest and
+//! what they left, `paint::Look<ParkPersonSeen>` for a child walking out). `street-things` is told
+//! `ports::ParkFolk::seats_taken` once the people are dressed.
 //!
 //! **One time for all of them**, the seconds since they were placed: each has a clock of their own that is told it, and is
 //! run on to it only while they are in view, since the same time gives the same person however late it is asked.
@@ -27,7 +29,6 @@ use look::{FigureLook, Finder, Now, OnFoot, REACH_FROM, REACH_SIZE, Walking};
 use paint::{DrawList, Look, Pictures};
 use ports::{ParkFolk, ParkPersonSeen};
 use rows::park_person_clock::Pose;
-use rows::park_seat;
 
 /// The name of the swings among what stands in a park (`rows::park_things`).
 const SWINGS: &str = "swing";
@@ -215,11 +216,10 @@ impl ParkFolk for ParkPeople {
         figure.clock.get_up();
         let placed = figure.placed;
         Some(ParkPersonSeen {
+            place_before: placed.at,
             place: placed.at,
-            facing: park_seat::FACES
-                .iter()
-                .find(|(way, _)| *way == placed.way)
-                .map_or(Vec2::DOWN, |&(_, facing)| facing),
+            // However they sat or knelt, the walk begins turned south.
+            facing: Vec2::DOWN,
             figure: placed.who,
             is_a_child: CHILDREN.contains(&placed.who),
             coat: placed.coat,
@@ -249,23 +249,28 @@ impl Look<()> for ParkPeople {
     }
 }
 
-/// A child of a park walking out of it, at the place it is given: `doing` is "walks" or "stands" and `clock` the ground
-/// it has covered, in px. A grown-up who walks is one of the crowd's figures and nothing is written here.
+/// A child of a park walking out of it, between the two places it is given, as far into the step as the picture is: its
+/// step is taken from `doing` and `clock` as they stand. A grown-up who walks is one of the crowd's figures and nothing
+/// is written here.
 impl Look<ParkPersonSeen> for ParkPeople {
     fn draw(
         &self,
         seen: &ParkPersonSeen,
-        _between: f64,
+        between: f64,
         pictures: &dyn Pictures,
         list: &mut DrawList,
     ) {
-        if !seen.is_a_child || !list.shows(reach(seen.place)) {
+        if !seen.is_a_child {
+            return;
+        }
+        let at = seen.place_before.lerp(seen.place, between);
+        if !list.shows(reach(at)) {
             return;
         }
         let walked = (seen.doing == "walks").then_some(seen.clock);
         let child = Walking {
             who: seen.figure,
-            place: seen.place,
+            place: at,
             facing: seen.facing,
             walked,
             coat: seen.coat,
