@@ -13,7 +13,3 @@
 - its plan, its steps and its whole walk agree with the old game's recordings (section 8, rungs 3, 4 and 6 for these parts);
 - the start is measured again with people and events in it, and the phone's speed again;
 - the player has played it.
-
-## Left by a review
-
-**Found by a review, not the player's words** (review 6518556581 of pull request #2959, the first look at the new game): the days are not all as long, 210 s up to day 5 and 180 s from day 6 on (`tuning::day_length`), and no test holds that the length is that of the day being played. With `config.day_length_for(1)` in `Day::dawn` (`game/crates/the-game/src/day.rs`) every test passes, and dusk would come 30 s late from day 6 on. The page plays day 1 alone, so nobody can meet it there.
