@@ -43,7 +43,7 @@ pub struct Play {
 }
 
 impl Play {
-    /// Day 1 of `run` in its city. The word `at` puts her down at another place than her door for a
+    /// The day of `run` it stands on, in its city. The word `at` puts her down at another place than her door for a
     /// look at it, and `tile` in the middle of a tile, which is how the old game's log names a place.
     pub fn begin(
         config: RunConfig,
@@ -319,7 +319,7 @@ fn dawn(
     day
 }
 
-/// A run at its beginning: who walks is known before there is a city.
+/// A run at its beginning, or on the day the address asks for: who walks is known before there is a city.
 pub fn run_of(seed: i64, config: &RunConfig) -> RunState {
     let mut run = RunState::new();
     run.start_run(seed);
@@ -327,6 +327,9 @@ pub fn run_of(seed: i64, config: &RunConfig) -> RunState {
         "father" => run.header_mut().set_parent_is_father(true),
         "mother" => run.header_mut().set_parent_is_father(false),
         _ => {}
+    }
+    if config.day_override() > 0 {
+        run.header_mut().set_day(config.day_override());
     }
     run
 }
