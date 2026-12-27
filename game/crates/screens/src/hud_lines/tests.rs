@@ -43,3 +43,37 @@ fn her_words_fade_with_the_cloud_and_go_on_fading_when_said_again() {
     lines.the_thought_stands(&thought());
     assert!((lines.words_alpha() - 0.75).abs() < 1e-9);
 }
+
+#[test]
+fn a_lesson_may_start_only_with_nothing_standing_and_a_new_day_clears_both_lines() {
+    let mut lines = HudLines::default();
+    assert!(lines.is_free());
+    lines.the_thought_stands(&thought());
+    assert!(!lines.is_free());
+    lines.the_thought_is_down();
+    lines.say("teach".into(), 5.0, Teach::Plain);
+    assert!(!lines.is_free());
+    lines.step(5.1);
+    assert!(lines.is_free());
+    lines.say("teach".into(), 5.0, Teach::Plain);
+    lines.the_thought_stands(&thought());
+    lines.begin_day();
+    assert_eq!(
+        (lines.teaching_line(), lines.words_line().as_str()),
+        ("", "")
+    );
+    assert!(lines.is_free());
+}
+
+#[test]
+fn the_cloud_over_another_thing_stands_whole() {
+    let mut lines = HudLines::default();
+    lines.the_thought_stands(&thought());
+    lines.the_cloud_is_leaving(0.4);
+    lines.step(0.2);
+    lines.the_thought_stands(&Thought {
+        called: "another",
+        ..thought()
+    });
+    assert_eq!(lines.words_alpha(), 1.0);
+}

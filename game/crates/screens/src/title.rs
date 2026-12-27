@@ -172,13 +172,9 @@ impl Title {
                     self.is_checked ^= self.has_a_checkbox();
                     None
                 }
+                Key::Sign('Q') => self.can_quit.then_some(Pressed::Quit),
                 _ => None,
             },
-            ScreenInput::Key {
-                key: Key::Sign('Q'),
-                is_down: true,
-                ..
-            } => self.can_quit.then_some(Pressed::Quit),
             ScreenInput::Down(pointer, at) => {
                 // A touch device's own mouse is the same finger twice.
                 if fit.has_touch && pointer == Pointer::Mouse {
