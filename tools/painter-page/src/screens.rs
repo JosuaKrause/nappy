@@ -16,7 +16,7 @@ use std::rc::Rc;
 use text_and_menus::LetterSheet;
 use wasm_bindgen::prelude::*;
 
-const NAMES: [&str; 7] = [
+const NAMES: [&str; 9] = [
     "title",
     "meters",
     "fade-6",
