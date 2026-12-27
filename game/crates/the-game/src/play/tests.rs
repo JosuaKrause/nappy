@@ -4,7 +4,7 @@
 use super::*;
 use crate::tried::{read, table};
 use paint::{Layer, Pictures, Shape};
-use ports::Dressing;
+use ports::{Crowd, Dressing};
 
 const STEP: f64 = 1.0 / 30.0;
 
@@ -47,6 +47,33 @@ fn places_of(play: &Play, list: &DrawList, begins: &str) -> Vec<Rect> {
         | Shape::Text { .. } => None,
     };
     list.drawn().iter().filter_map(on).collect()
+}
+
+/// Who is out at a dawn is drawn from that day's own stream of the run, so that no day has another's people.
+#[test]
+fn the_people_of_a_day_are_drawn_from_that_days_own_stream() {
+    let played = play("day=5");
+    // The same dawn made by hand, with the crowd handed the run's stream of day 5.
+    let config = words::run_config("day=5");
+    let text = read("facts/tests/old_game/answers/city-4242.json");
+    let mut city = City::of_a_file(&text, &config, &played.made).expect("the city is read");
+    let mut run = run_of(city.map.city_seed(), &config);
+    let mut trace = RunTrace::new();
+    let day = Day::dawn(&mut city, &mut run, &config, &played.made, None, &mut trace);
+    let mut people = People::of(&city.map, &played.made);
+    let streets = Streets {
+        city: CityNow {
+            map: &city.map,
+            today: &city.today,
+        },
+        lights: &mut city.signals,
+    };
+    let view = seen_from(day.her().camera().place());
+    let begins = (day.her().now().place, &view);
+    let mut draws = run.day_rng(5, "crowd");
+    people.begin_the_day(streets, (&day.streets, &day.spec), begins, &mut draws);
+    let bodies = |people: &People| format!("{:?}", people.crowd().bodies());
+    assert!(bodies(played.people()) == bodies(&people));
 }
 
 const WAYS: [Vec2; 4] = [Vec2::DOWN, Vec2::LEFT, Vec2::UP, Vec2::RIGHT];
@@ -662,8 +689,9 @@ fn nothing_of_yesterday_stays() {
     run.run.header_mut().set_day(13);
     let made = Rc::clone(&run.made);
     let mut trace = RunTrace::new();
-    let (config, state) = (&run.config, &mut run.run);
-    run.day = Day::dawn(&mut run.city, state, config, &made, None, &mut trace);
+    let (made_of, days) = ((&run.config, &*made), (&mut run.run, &mut trace));
+    run.day = dawn(&mut run.city, &mut run.people, made_of, days, None);
+    run.lands = None;
     run.seconds = 0.0;
     assert_eq!(run.city.dressing.laid(), fresh.city.dressing.laid());
     let lights = run.city.signals.heads()[0].place();
@@ -833,12 +861,18 @@ fn a_look_at_another_place_begins_there() {
 fn the_list_says_what_is_scenery_and_what_is_she() {
     let mut play = play("");
     let counts = play.draw(1.0).counts();
-    let [(DrawKind::Scenery, city), (DrawKind::Player, her)] = counts[..] else {
+    let [
+        (DrawKind::Scenery, city),
+        (DrawKind::Crowd, crowd),
+        (DrawKind::Player, her),
+    ] = counts[..]
+    else {
         panic!("{counts:?}");
     };
     assert!(her >= 2 && city > her * 10, "{city} and {her}");
+    assert!(crowd >= 3, "the lesson's street has people: {crowd}");
     assert_eq!(
-        city + her,
+        city + crowd + her,
         play.list.drawn().len(),
         "and nothing is neither"
     );
@@ -936,4 +970,231 @@ fn a_city_of_other_sizes_is_made_as_the_address_asks() {
             .ground_rule()
             .same_as(config.ground_rule())
     );
+}
+
+// **The parks' people.** `park-people` holds who is stood where and how they move; here it is held that a day of the page
+// has them, is told of them and draws them.
+
+use park_people::ParkPeople;
+use ports::ParkFolk;
+
+const PARK_PEOPLE: &str = "illustrated/park-people/";
+const BENCH_NORTH: &str = "illustrated/park-benches/bench_north";
+
+fn places(play: &Play) -> Vec<Vec2> {
+    play.city.park_people.places().collect()
+}
+
+/// Puts her beside a place and lets the camera come there.
+fn go_to(play: &mut Play, place: Vec2) {
+    put(play, place + Vec2::DOWN * 48.0);
+    walk(play, Vec2::ZERO, 90);
+}
+
+/// Who sits on a bench, not on a swing.
+fn a_sitter(play: &Play) -> Vec2 {
+    let map = &play.city.map;
+    let blocks = map.blocks_with_plans().into_iter();
+    let parks = blocks.filter_map(|block| map.park_furniture(block));
+    let benches: Vec<Vec2> = parks
+        .flat_map(|park| park.benches().iter().map(facts::ParkStanding::at))
+        .collect();
+    let seats = play.city.park_people.seats_taken().into_iter();
+    let mut sat_on = seats.filter(|seat| benches.contains(seat));
+    sat_on.next().expect("somebody sits on a bench")
+}
+
+/// The whole of a picture's lines whose picture begins so, in the order they are written.
+fn lines_of(play: &Play, list: &DrawList, begins: &str) -> Vec<paint::Drawn> {
+    let pictures = &play.made.pictures;
+    let is_one = |drawn: &&paint::Drawn| match drawn.what {
+        Shape::Picture { picture, .. } | Shape::Part { picture, .. } => {
+            pictures.name(picture).starts_with(begins)
+        }
+        Shape::Tiled { .. }
+        | Shape::Slanted { .. }
+        | Shape::Harbor { .. }
+        | Shape::Filled(_)
+        | Shape::Outline(_)
+        | Shape::Line(..)
+        | Shape::Text { .. } => false,
+    };
+    list.drawn().iter().filter(is_one).cloned().collect()
+}
+
+/// What the old game wrote of the people it stood in this city on day 1, when no event of its own has spoiled a park:
+/// every one of them, in its order, by place, coat and figure, and the seats they came to.
+#[test]
+fn the_parks_of_the_first_day_hold_the_people_the_old_game_stood_there() {
+    let answers = read("park-people/tests/old_game/answers/days-4242.answers");
+    let lines = answers
+        .lines()
+        .skip_while(|line| !line.starts_with("case 4242 1 "))
+        .skip(1)
+        .take_while(|line| !line.starts_with("case "));
+    let single = |word: &str| f32::from_bits(u32::from_str_radix(word, 16).expect("bits"));
+    let place =
+        |words: &[&str]| Vec2::new(f64::from(single(words[0])), f64::from(single(words[1])));
+    let (mut people, mut seats) = (Vec::new(), Vec::new());
+    for line in lines {
+        let words: Vec<&str> = line.split(' ').collect();
+        match words[0] {
+            "p" => {
+                let part = |at: usize| f64::from(single(words[at]));
+                let coat = base::Color::with_alpha(part(3), part(4), part(5), part(6));
+                people.push((place(&words[1..]), coat, words[8].to_owned()));
+            }
+            "seat" => seats.push(place(&words[1..])),
+            _ => {}
+        }
+    }
+    assert!(people.len() > 20, "{}", people.len());
+    let mut play = play("");
+    assert_eq!(play.city.park_people.seats_taken(), seats);
+    let stood: Vec<Vec2> = people.iter().map(|(at, ..)| *at).collect();
+    assert_eq!(places(&play), stood);
+    for (number, (_, coat, who)) in (0..).zip(people) {
+        let taken = play.city.park_people.take(number).expect("they are there");
+        assert_eq!((taken.coat, taken.figure), (coat, who.as_str()));
+    }
+}
+
+/// The bench somebody sits on is in their picture, so the street draws none there.
+#[test]
+fn who_sits_on_a_bench_has_it_and_no_second_one_stands_there() {
+    let mut play = play("");
+    let seat = a_sitter(&play);
+    go_to(&mut play, seat);
+    let list = picture(&mut play, 1.0);
+    // The bench without its front, which is a picture of its own over who sits.
+    let benches = places_of(&play, &list, BENCH_NORTH);
+    let fronts = places_of(&play, &list, &format!("{BENCH_NORTH}_before"));
+    let under_them = |all: &[Rect]| all.iter().filter(|on| on.grow(1.0).has_point(seat)).count();
+    assert_eq!(under_them(&benches) - under_them(&fronts), 1, "{benches:?}");
+    assert!(!places_of(&play, &list, PARK_PEOPLE).is_empty());
+}
+
+/// Their small motions go by the time the steps take, as much as each step and once in it: after any number of steps the
+/// picture has them as people stood this morning and told the same time would be.
+#[test]
+fn the_parks_people_move_by_the_length_of_each_step() {
+    let mut play = play("");
+    let seat = a_sitter(&play);
+    let mut reference = ParkPeople::new(&play.made.pictures);
+    let arcs = play.run.attempt_spend().block_arcs();
+    reference.dress(play.city.now(), arcs, &[], &[], &play.made.pictures);
+    put(&mut play, seat + Vec2::DOWN * 48.0);
+    let mut seen: Vec<Vec<paint::Drawn>> = Vec::new();
+    for _ in 0..40 {
+        walk(&mut play, Vec2::ZERO, 30);
+        for _ in 0..30 {
+            reference.step(STEP, None);
+        }
+        let list = picture(&mut play, 1.0);
+        let mut expected = DrawList::default();
+        expected.begin(list.now());
+        Look::<()>::draw(&reference, &(), 1.0, &play.made.pictures, &mut expected);
+        expected.sort();
+        let here = lines_of(&play, &list, PARK_PEOPLE);
+        assert!(!here.is_empty());
+        assert_eq!(here, lines_of(&play, &expected, PARK_PEOPLE));
+        seen.push(here);
+    }
+    seen.dedup();
+    assert!(seen.len() > 3, "they moved {} times", seen.len());
+}
+
+/// The old game's order: the things of the street, the people of the parks, then everybody who walks. Where two stand on
+/// the same line, the later is drawn over the earlier.
+#[test]
+fn the_parks_people_are_written_between_the_things_of_the_street_and_the_crowd() {
+    let mut play = play("");
+    let at_a_place = |play: &mut Play, place: Vec2| {
+        go_to(play, place);
+        let list = play.draw(1.0).clone();
+        let first_of = |begins: &str| lines_of(play, &list, begins).first().cloned();
+        let index = |line: Option<paint::Drawn>| {
+            line.and_then(|line| list.drawn().iter().position(|drawn| *drawn == line))
+        };
+        let last_of = |begins: &str| lines_of(play, &list, begins).pop();
+        let walker = index(first_of("illustrated/crowd-"))?;
+        let thing = index(last_of("illustrated/park-things/"))?;
+        let first = index(first_of(PARK_PEOPLE))?;
+        let last = index(last_of(PARK_PEOPLE))?;
+        Some((thing, first, last, walker))
+    };
+    // A park is quiet: not every one of its pictures has somebody of the street in it too.
+    let all = places(&play);
+    let found = all
+        .into_iter()
+        .find_map(|place| at_a_place(&mut play, place));
+    let (thing, first, last, walker) = found.expect("a park lies by a street with people");
+    assert!(
+        thing < first && last < walker,
+        "{thing} {first} {last} {walker}"
+    );
+}
+
+/// The old game gives them no body and no noise: walking through where each of them is, she comes to the same places and
+/// the baby is the same as in a park with nobody in it.
+#[test]
+fn nobody_of_a_park_is_in_her_way_or_heard_by_the_baby() {
+    let mut peopled = play("");
+    let mut empty = play("");
+    empty.city.park_people.take_down();
+    let all = places(&peopled);
+    for place in all.iter().step_by(3) {
+        for play in [&mut peopled, &mut empty] {
+            put(play, *place - Vec2::RIGHT * 40.0);
+        }
+        for step in 0..45 {
+            walk(&mut peopled, Vec2::RIGHT, 1);
+            walk(&mut empty, Vec2::RIGHT, 1);
+            let her = [&peopled, &empty].map(|play| play.day.her.now().place);
+            assert_eq!(her[0], her[1], "{place:?}, step {step}");
+            let baby = [&peopled, &empty].map(|play| {
+                let baby = play.day.baby.now();
+                (baby.excitement, baby.sleepiness, baby.decay_rate)
+            });
+            assert_eq!(baby[0], baby[1], "{place:?}, step {step}");
+        }
+    }
+}
+
+#[test]
+fn the_parks_people_are_counted_and_those_in_the_picture_among_them() {
+    let mut play = play("");
+    let [all, at_her_door] = play.counted_in_the_parks();
+    assert_eq!(all, places(&play).len());
+    let seat = a_sitter(&play);
+    go_to(&mut play, seat);
+    let view = picture(&mut play, 1.0).now().view;
+    let within = places(&play)
+        .iter()
+        .filter(|place| view.has_point(**place))
+        .count();
+    let [still_all, seen] = play.counted_in_the_parks();
+    assert_eq!((still_all, seen), (all, within));
+    assert!(
+        seen > at_her_door && seen < all,
+        "{at_her_door} {seen} {all}"
+    );
+}
+
+/// What no sheet has is said in the log, of the parks' people as of everything else.
+#[test]
+fn a_picture_the_parks_people_lack_is_noted() {
+    let made = Rc::new(
+        Made::of(&crate::tried::without(|line| line.starts_with(PARK_PEOPLE)))
+            .expect("the table is read"),
+    );
+    let config = words::run_config("");
+    let text = read("facts/tests/old_game/answers/city-4242.json");
+    let city = City::of_a_file(&text, &config, &made).expect("the city is read");
+    let run = run_of(city.map.city_seed(), &config);
+    let mut play = Play::begin(config, made, run, city, "");
+    let notes = play.take_notes();
+    let lacks =
+        |line: &String| line.starts_with("no sheet has the picture illustrated/park-people/");
+    assert!(notes.iter().any(lacks), "{notes:?}");
 }

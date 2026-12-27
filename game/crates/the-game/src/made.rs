@@ -2,7 +2,7 @@
 
 mod table_file;
 
-use figures::HerLook;
+use figures::{CrowdLook, HerLook};
 use houses::RoofSilhouettes;
 use paint::{Pictures, SheetId};
 use painter::Table;
@@ -19,6 +19,7 @@ pub struct Made {
     pub(crate) sizes: Rc<PictureSizes>,
     pub(crate) outlines: RoofSilhouettes,
     pub(crate) her: HerLook,
+    pub(crate) crowd: CrowdLook,
     pub(crate) edge: EdgeLook,
     pub(crate) fountain: FountainWater,
     problems: Vec<String>,
@@ -34,9 +35,11 @@ impl Made {
             RoofSilhouettes::default()
         });
         let her = HerLook::new(&pictures);
+        let crowd = CrowdLook::new(&pictures);
         let edge = EdgeLook::new(&pictures);
         let lacks = |name: &str| format!("no sheet has the picture {name}");
         problems.extend(her.missing().iter().map(|name| lacks(name)));
+        problems.extend(crowd.missing().iter().map(|name| lacks(name)));
         problems.extend(edge.missing().map(lacks));
         Ok(Self {
             fountain: FountainWater::new(FOUNTAIN, &pictures),
@@ -44,6 +47,7 @@ impl Made {
             pictures,
             outlines,
             her,
+            crowd,
             edge,
             problems,
         })

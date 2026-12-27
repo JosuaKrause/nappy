@@ -580,7 +580,7 @@ event-looks	EventVehicleLook	EventDrawer	trait	paint::DrawList paint::caret pain
 event-looks	EventVehicleLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 event-looks	EventVehicleLook	LampShine	moved	paint::Shine::Light	
 event-looks	FireLook	BuildingFacade	trait	ports::Fronts ports::FrontNow ports::FrontParts ports::FrontOrder	
-event-looks	RoadblockLook	EventBarrierPost	trait	ports::EventSeen::guard ports::EventSeen::pieces	
+event-looks	RoadblockLook	EventBarrierPost	trait	ports::EventSeen::posts ports::EventSeen::body_place	
 event-looks	RoadblockLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
 event-looks	RoadblockLook	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 event-looks	StreetLoopLook	EventDrawer	trait	paint::DrawList paint::caret paint::cast paint::Pictures	
@@ -644,7 +644,7 @@ street-things	CityDecals	Litter	trait	ports::Dressing ports::TagNow
 street-things	Prop	GarbageSacks	trait	ports::Dressing ports::TagNow	
 the-cordon	CarriedPoles	HandPlaces	trait	ports::HandPlaces	
 the-cordon	CordonOfficer	HandPlaces	trait	ports::HandPlaces	
-the-cordon	KeptWalkField	WalkFieldRepair	moved	ports::KeptWalk::lay	
+the-cordon	KeptWalkField	WalkFieldRepair	moved	facts::walk_repair::shut_more	
 the-cordon	ParkCordon	EventInstance	trait	ports::EventNow ports::LiveEvents ports::EventWord ports::EventCore ports::EventSeen	
 the-cordon	ParkCordon	EventManager	trait	ports::LiveEvents ports::EventsAtHand ports::SendAsk ports::LivesADay	
 the-cordon	ParkCordon	Navigator	trait	ports::WayFinder	

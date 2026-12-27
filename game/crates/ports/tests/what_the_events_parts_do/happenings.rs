@@ -47,13 +47,7 @@ impl Happenings {
             {
                 continue;
             }
-            let live = around
-                .events
-                .ids()
-                .iter()
-                .copied()
-                .find(|id| around.events.now(*id).is_some_and(|e| e.plan == Some(plan)));
-            if let Some(id) = live {
+            if let Some(id) = around.events.of_plan(plan) {
                 around
                     .events
                     .tell(&mut around.on, Some(around.her), id, EventWord::TakeAway)

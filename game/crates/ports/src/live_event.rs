@@ -28,7 +28,8 @@ use std::rc::Rc;
 /// One live event, from its making until it leaves the world.
 ///
 /// What it answers is always its state of now: whatever changes it makes [`LiveEvent::now`] and [`LiveEvent::seen`] anew
-/// before it returns, but for [`EventSeen::place_before`], which changes in [`LiveEvent::step`] alone.
+/// before it returns, but for [`EventSeen::place_before`], which changes in [`LiveEvent::step`] and where the event is put somewhere else at once:
+/// moved, come back, or out of a door.
 pub trait LiveEvent: Gives {
     fn now(&self) -> &EventNow;
     fn seen(&self) -> &EventSeen;

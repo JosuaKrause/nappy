@@ -10,6 +10,7 @@ use facts::{
 };
 use houses::Houses;
 use paint::Overhangs;
+use park_people::ParkPeople;
 use ports::{CityChecks, FrontOrder};
 use routes::LaidWalks;
 use rows::RunConfig;
@@ -30,6 +31,7 @@ pub struct City {
     pub(crate) windows: WindowDeals,
     pub(crate) shades: HousesShade,
     pub(crate) things: StreetThings,
+    pub(crate) park_people: ParkPeople,
     pub(crate) dressing: Dressing,
     pub(crate) ground: Ground,
     pub(crate) edge: Edge,
@@ -117,6 +119,7 @@ impl City {
         });
         Ok(Self {
             things: StreetThings::new(&map, &signals, &made.sizes, &made.pictures),
+            park_people: ParkPeople::new(&made.pictures),
             overhangs: Overhangs {
                 areas: made.edge.overhangs(&edge, &made.pictures),
             },
