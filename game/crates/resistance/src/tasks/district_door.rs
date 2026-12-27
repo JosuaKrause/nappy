@@ -29,8 +29,7 @@ struct Door {
 impl Task for DistrictDoor {
     fn place(&mut self, step: &Step, _mark: Vec2, lent: &mut Lent<'_, '_, '_>) -> Option<OnOffer> {
         let districts = lent.task.districts;
-        let candidates =
-            facts::narrow_target_tiles(step, lent.around.on.ground.city()?, districts);
+        let candidates = facts::narrow_target_tiles(step, lent.around.on.ground.city()?, districts);
         let wanted = Wanted {
             legal: StartRule::GroundEvenIfHeld,
             while_she_walks: true,

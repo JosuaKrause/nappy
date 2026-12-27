@@ -12,7 +12,14 @@ var told: Array[int] = []
 var run_as_chosen := ""
 
 
+## A walk is watched from its first step on, not only its dawn (`walks.gd`).
+var walking := false
+
+
 func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
+	if walking:
+		super(step, at_dawn)
+		return
 	if at_dawn:
 		asked.clear()
 		notes.clear()
@@ -37,7 +44,7 @@ func _reachable_from_home(tile: Vector2i) -> bool:
 
 
 func _she_can_be_sent_to(tile: Vector2i, her: Vector2, still_stands: Callable) -> bool:
-	var first := not _cleared.has(tile)
+	var first := not _cleared.has(tile) and tile != NO_TILE and tile != OUT_OF_REACH
 	var was := watching
 	watching = false
 	var answer := super(tile, her, still_stands)
@@ -45,3 +52,9 @@ func _she_can_be_sent_to(tile: Vector2i, her: Vector2, still_stands: Callable) -
 	if watching and first:
 		asked.append("[\"way\",[%d,%d],%s]" % [tile.x, tile.y, "true" if answer else "false"])
 	return answer
+
+
+func _tell_the_mark_was_seen() -> void:
+	if watching:
+		told.append(-_step.index)
+	super()

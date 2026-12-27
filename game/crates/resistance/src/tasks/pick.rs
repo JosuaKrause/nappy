@@ -117,11 +117,7 @@ fn nearest_open(pool: &[Cell], from: Cell, open: &mut dyn FnMut(Cell) -> bool) -
 
 /// Whether `row`, put down on `tile` unplanned, would stand over the foot of a tree or a lamp or on the ground of a plan
 /// of the day that is not over.
-pub(super) fn stands_in_something(
-    around: &AroundHer<'_>,
-    row: &Rc<EventDef>,
-    tile: Cell,
-) -> bool {
+pub(super) fn stands_in_something(around: &AroundHer<'_>, row: &Rc<EventDef>, tile: Cell) -> bool {
     let Some(city) = around.on.ground.city() else {
         return false;
     };

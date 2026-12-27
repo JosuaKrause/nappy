@@ -25,8 +25,17 @@ func allows(rule: SpawnSiting.Rule, asked: SpawnSiting.Ask, at: Vector2) -> bool
 				word = "held"
 			SpawnSiting.Rule.OPEN_TO_IT:
 				word = "open"
-		_director.asked.append("[\"%s\",%s,%s]" % [word, _writer._place(at), _writer._yes(answer)])
+			SpawnSiting.Rule.DRAWING_OFF_THE_VIEW:
+				word = "unseen"
+		_write(word, asked, at, answer)
 	return answer
+
+
+func _write(word: String, asked: SpawnSiting.Ask, at: Vector2, answer: bool) -> void:
+	# A place of no place is asked of as any other, and is answered by the siting alone.
+	if at == Vector2.INF:
+		return
+	_director.asked.append("[\"%s\",%s,%s,%d]" % [word, _writer._place(at), _writer._yes(answer), int(asked.box.position.y)])
 
 
 func allows_every(rules: Array[SpawnSiting.Rule], asked: SpawnSiting.Ask, at: Vector2) -> bool:
@@ -35,6 +44,7 @@ func allows_every(rules: Array[SpawnSiting.Rule], asked: SpawnSiting.Ask, at: Ve
 	var answer := super(rules, asked, at)
 	_within = was
 	if _director.watching and not _within:
-		var word := "guard" if rules == SpawnSiting.CONTACT_GROUND else "?"
-		_director.asked.append("[\"%s\",%s,%s]" % [word, _writer._place(at), _writer._yes(answer)])
+		var word := "guard" if rules == SpawnSiting.CONTACT_GROUND \
+				else "before" if rules == SpawnSiting.HELD_CONTACT_GROUND else "?"
+		_write(word, asked, at, answer)
 	return answer

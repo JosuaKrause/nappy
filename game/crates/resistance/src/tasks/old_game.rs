@@ -35,23 +35,23 @@ impl ConfirmsAWay for Ways {
     }
 }
 
-fn of<'a>(value: &'a Json, name: &str) -> &'a Json {
+pub(super) fn of<'a>(value: &'a Json, name: &str) -> &'a Json {
     value
         .get(name)
         .unwrap_or_else(|| panic!("no field {name:?}"))
 }
 
-fn tile(value: &Json) -> Cell {
+pub(super) fn tile(value: &Json) -> Cell {
     let parts = value.as_list().expect("a tile");
     Cell::new(whole(&parts[0]) as i32, whole(&parts[1]) as i32)
 }
 
 /// A place by its bits, as a figure that keeps 32 of them holds it.
-fn bits_of(at: Vec2) -> [u64; 2] {
+pub(super) fn bits_of(at: Vec2) -> [u64; 2] {
     [at.x().to_bits(), at.y().to_bits()]
 }
 
-fn maybe(value: &Json) -> Option<[u64; 2]> {
+pub(super) fn maybe(value: &Json) -> Option<[u64; 2]> {
     (*value != Json::Null).then(|| bits_of(place(value)))
 }
 
@@ -61,18 +61,20 @@ fn rules(word: &str) -> Vec<StartRule> {
         "held" => vec![StartRule::GroundEvenIfHeld],
         "open" => vec![StartRule::OpenToIt],
         "guard" => StartRule::CONTACT_GROUND.to_vec(),
+        "before" => StartRule::HELD_CONTACT_GROUND.to_vec(),
+        "unseen" => vec![StartRule::DrawingOffTheView],
         other => panic!("no rule {other:?}"),
     }
 }
 
 /// What the old director asked of one kind, in its order.
-struct Asked {
-    siting: Vec<(Vec<StartRule>, Vec2, bool)>,
-    ways: Vec<(Cell, bool)>,
-    unreached: Vec<Cell>,
+pub(super) struct Asked {
+    pub(super) siting: Vec<(Vec<StartRule>, Vec2, bool)>,
+    pub(super) ways: Vec<(Cell, bool)>,
+    pub(super) unreached: Vec<Cell>,
 }
 
-fn asked(dawn: &Json) -> Asked {
+pub(super) fn asked(dawn: &Json) -> Asked {
     let mut asked = Asked {
         siting: Vec::new(),
         ways: Vec::new(),
@@ -89,6 +91,8 @@ fn asked(dawn: &Json) -> Asked {
                     asked.unreached.push(tile(&parts[1]));
                 }
             }
+            // What whoever comes after her is asked by, which is not the tasks' own.
+            "?" => {}
             _ => asked.siting.push((rules(word), place(&parts[1]), answer)),
         }
     }
@@ -114,8 +118,8 @@ fn stage_of(map: &CityMap, dawn: &Json, day: i64, label: &str) -> Stage {
     stage
 }
 
-/// Holds one dawn to the old game's, and says whether it offered a step.
-fn check(map: &CityMap, dawn: &Json, day: i64, label: &str) -> bool {
+/// The day begun as the old game began it, held to that.
+pub(super) fn begun(map: &CityMap, dawn: &Json, day: i64, label: &str) -> (Stage, ResistanceTasks) {
     let mut stage = stage_of(map, dawn, day, label);
     let old = asked(dawn);
     let mut siting = Siting::that_allows(StartRule::OpenToIt);
@@ -237,7 +241,7 @@ fn check(map: &CityMap, dawn: &Json, day: i64, label: &str) -> bool {
         .expect("a number");
     let now = tasks.chance.as_ref().expect("a day has begun").state();
     assert_eq!(now, draws, "{label}: the draws");
-    offer.is_some()
+    (stage, tasks)
 }
 
 #[test]
@@ -254,7 +258,8 @@ fn a_dawn_offers_what_the_old_game_offered() {
         for dawn in all.as_list().expect("dawns") {
             let day = whole(of(dawn, "day"));
             let label = format!("{seed} {answers} day {day}");
-            offered += u32::from(check(&map, dawn, day, &label));
+            let (_, tasks) = begun(&map, dawn, day, &label);
+            offered += u32::from(tasks.on_offer().is_some());
             dawns += 1;
         }
     }

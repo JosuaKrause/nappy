@@ -71,7 +71,11 @@ fn walk(stage: &mut Stage, tasks: &mut ResistanceTasks, seconds: f64, a_way_stan
     stage.lend(|around, beside| {
         let mut confirms = FakeConfirms(a_way_stands);
         let mut happenings = ResistanceHappenings::new();
-        tasks.step(seconds, around, &mut for_the_task(beside, &mut confirms, &mut happenings));
+        tasks.step(
+            seconds,
+            around,
+            &mut for_the_task(beside, &mut confirms, &mut happenings),
+        );
     });
 }
 
@@ -80,7 +84,10 @@ fn touch(stage: &mut Stage, tasks: &mut ResistanceTasks) {
         let mut happenings = ResistanceHappenings::new();
         tasks.touch(0.5, around);
         let mut confirms = FakeConfirms(true);
-        tasks.carry_out_the_touch(around, &mut for_the_task(beside, &mut confirms, &mut happenings));
+        tasks.carry_out_the_touch(
+            around,
+            &mut for_the_task(beside, &mut confirms, &mut happenings),
+        );
     });
 }
 
@@ -182,7 +189,9 @@ impl Task for Placed {
         ))
     }
     fn done(&mut self, _: &OnOffer, lent: &mut Lent<'_, '_, '_>) {
-        lent.around.trace.note("contact", "done by its rules".to_owned());
+        lent.around
+            .trace
+            .note("contact", "done by its rules".to_owned());
     }
 }
 

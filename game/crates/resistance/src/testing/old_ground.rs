@@ -43,6 +43,12 @@ pub const DAWNS: Answers = Answers {
     small: "tests/old_game/dawns",
 };
 
+/// What `ask_walks.sh` asks: a walk with each day's task. Its small set keeps no city of its own.
+pub const WALKS: Answers = Answers {
+    variable: "OLD_GAME_WALKS",
+    small: "tests/old_game/walks",
+};
+
 impl Answers {
     fn folder(self) -> PathBuf {
         std::env::var_os(self.variable).map_or_else(

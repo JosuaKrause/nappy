@@ -29,11 +29,13 @@ mod pick;
 mod swing;
 mod way;
 
+use crate::ResistanceHappenings;
 use base::{Cell, Random, Vec2, run_trace, words};
 use facts::{ChalkMarks, EventId, RegionPlan, RunNews};
 use mark::Notice;
-use crate::ResistanceHappenings;
-use ports::{AroundHer, ConfirmsAWay, Cordon, EventWord, SendAsk, SendsToHer, StartRule, Told};
+use ports::{
+    AroundHer, ConfirmsAWay, Cordon, EventWord, SendAsk, SendsToHer, Sent, StartRule, Told,
+};
 use rows::resistance_steps::{self, Step, TargetKind};
 use way::Ways;
 
@@ -249,12 +251,7 @@ impl ResistanceTasks {
 
     /// The resistance's part of a walked step, before she moves in it: the thing the day's place rides on may be gone,
     /// and a mark she has not noticed may move.
-    pub fn step(
-        &mut self,
-        delta: f64,
-        around: &mut AroundHer<'_>,
-        lent: &mut ForTheTask<'_>,
-    ) {
+    pub fn step(&mut self, delta: f64, around: &mut AroundHer<'_>, lent: &mut ForTheTask<'_>) {
         let Today::Open { offer, .. } = &mut self.today else {
             if let Some(task) = &mut self.task {
                 task.after(delta, around);
@@ -421,11 +418,7 @@ impl ResistanceTasks {
     }
 
     /// What the place she touched in this step does. A mark places the task it names at once, so a task is one day.
-    pub fn carry_out_the_touch(
-        &mut self,
-        around: &mut AroundHer<'_>,
-        lent: &mut ForTheTask<'_>,
-    ) {
+    pub fn carry_out_the_touch(&mut self, around: &mut AroundHer<'_>, lent: &mut ForTheTask<'_>) {
         let Today::Touched(offer) = &self.today else {
             return;
         };
@@ -558,11 +551,7 @@ impl ResistanceTasks {
 
 /// A second of the task's things is on her way within the next few she meets, for the tasks any of them does. It is asked
 /// for whether or not the task found its place.
-fn lay_its_row_on_her_way(
-    step: &Step,
-    sender: &mut dyn SendsToHer,
-    around: &mut AroundHer<'_>,
-) {
+fn lay_its_row_on_her_way(step: &Step, sender: &mut dyn SendsToHer, around: &mut AroundHer<'_>) {
     let Ok(size @ 1..) = u32::try_from(step.rigs_within) else {
         return;
     };
@@ -576,7 +565,17 @@ fn lay_its_row_on_her_way(
         size,
         just_ahead: step.lays_its_rigged_row_just_ahead(),
     };
-    sender.ask(ask, around);
+    let Sent::NextOnHerRoute(names) = sender.ask(ask, around) else {
+        return;
+    };
+    if !names.is_empty() {
+        let line = format!(
+            "the next {} on her route are drawn from a rigged bag: {}",
+            names.len(),
+            names.join(", ")
+        );
+        around.trace.note("roll", line);
+    }
 }
 
 fn tell_it_is_on_offer(offer: &OnOffer, around: &mut AroundHer<'_>) {
@@ -688,6 +687,8 @@ fn number(step: i64) -> u32 {
 
 #[cfg(test)]
 mod old_game;
+#[cfg(test)]
+mod old_walks;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

@@ -46,10 +46,7 @@ pub(super) fn tiles_of(around: &AroundHer<'_>, types: &[i64]) -> Vec<Cell> {
 /// Draws the ground round her as far as `reach` and what is seen from there, so that a place is judged by what stands on
 /// it and not by what has not drawn yet.
 pub(super) fn draw_the_ground(reach: f64, lent: &mut Lent<'_, '_, '_>) {
-    let ask = SendAsk::TheGroundRound(
-        lent.around.her.place,
-        reach + lent.around.draw.draw_ahead(),
-    );
+    let ask = SendAsk::TheGroundRound(lent.around.her.place, reach + lent.around.draw.draw_ahead());
     lent.task.sender.ask(ask, lent.around);
 }
 

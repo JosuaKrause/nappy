@@ -716,6 +716,8 @@ pub struct FakeEvents {
     pub loudest: Vec<(EventId, f64)>,
     pub seen: Vec<EventSeen>,
     pub spawned: Vec<(EventId, Spawn)>,
+    /// Where an event comes to stand that is made at the first of the two places, for a vehicle that is set to its curb.
+    pub set_aside: Option<(Vec2, Vec2)>,
     pub told: Vec<(EventId, EventWord)>,
     pub streamed: Vec<(PlanId, bool)>,
     pub swapped: Vec<(Vec<PlanId>, PlanId)>,
@@ -828,7 +830,9 @@ impl EventsAtHand for FakeEvents {
         self.rolls_the_pelican
     }
     fn spawn(&mut self, _on: &mut GroundAndPlans<'_>, asked: &Spawn) -> EventId {
-        let mut event = EventNow::standing(&asked.row, asked.at);
+        let stands = self.set_aside.filter(|(from, _)| *from == asked.at);
+        let at = stands.map_or(asked.at, |(_, to)| to);
+        let mut event = EventNow::standing(&asked.row, at);
         event.facing = asked.facing;
         event.ways.clone_from(&asked.route);
         event.age = asked.aged;
