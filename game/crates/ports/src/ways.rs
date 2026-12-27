@@ -323,6 +323,10 @@ pub struct FakeWays {
     pub refused: Vec<Vec2>,
     /// The way a chaser goes to her, her place last and his own not in it; empty where he goes straight at her.
     pub round: Vec<Vec2>,
+    /// Rules that no place passes.
+    pub broken: Vec<StartRule>,
+    /// The bearings of each look for a start out of sight, in the order they came.
+    pub looked_along: std::cell::RefCell<Vec<Vec<Vec2>>>,
     /// What [`WayFinder::way_out`] answers; straight away from her where a test says none.
     pub out: Option<Vec<Vec2>>,
     /// Where [`WayFinder::move_to`] ends, wherever it was to go; for a test whose map has walls this ground has not.
@@ -344,6 +348,8 @@ impl Default for FakeWays {
             start: None,
             refused: Vec::new(),
             round: Vec::new(),
+            broken: Vec::new(),
+            looked_along: std::cell::RefCell::default(),
             out: None,
             ends_at: None,
             stops_once: std::cell::Cell::new(None),
@@ -555,8 +561,9 @@ impl ChaseWays for FakeWays {
 }
 
 impl WhereToStart for FakeWays {
-    fn allows(&self, _sight: Sight<'_>, _rules: &[StartRule], _asked: &StartAsk, at: Vec2) -> bool {
-        !self.refused.contains(&at) && self.is_open(at, &[])
+    fn allows(&self, _sight: Sight<'_>, rules: &[StartRule], _asked: &StartAsk, at: Vec2) -> bool {
+        let is_broken = rules.iter().any(|rule| self.broken.contains(rule));
+        !is_broken && !self.refused.contains(&at) && self.is_open(at, &[])
     }
     fn is_open_where_legal(&self, _sight: Sight<'_>, _asked: &StartAsk, tile: Cell) -> bool {
         !self.shut.contains(&tile)
@@ -568,9 +575,10 @@ impl WhereToStart for FakeWays {
         &self,
         _sight: Sight<'_>,
         _asked: &StartAsk,
-        _bearings: &[Vec2],
+        bearings: &[Vec2],
         _may_walk_round: bool,
     ) -> Option<Start> {
+        self.looked_along.borrow_mut().push(bearings.to_vec());
         self.start
     }
     fn across_the_street(&self, _sight: Sight<'_>, asked: &StartAsk) -> Vec2 {
