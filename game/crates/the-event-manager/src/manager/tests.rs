@@ -2,6 +2,7 @@
 //! who is put where a door lets her out.
 
 mod dressed;
+mod summoned;
 
 use super::{AroundTheEvents, EventManager, StreamsBy};
 use base::crowd_numbers::BUMP_SHOVE_SPEED;
@@ -52,6 +53,9 @@ struct Street {
     moves: Moves,
     trace: RunTrace,
     lights: facts::TrafficSignals,
+    dawn: FakeStreet,
+    ways: FakeWays,
+    fronts: FakeFronts,
 }
 
 impl Street {
@@ -111,6 +115,9 @@ impl Street {
             },
             moves: Moves::default(),
             trace: RunTrace::new(),
+            dawn: FakeStreet::default(),
+            ways: FakeWays::default(),
+            fronts: FakeFronts::default(),
         }
     }
 
@@ -159,9 +166,8 @@ impl Street {
         &mut self,
         call: impl FnOnce(&mut EventManager, &mut AroundTheEvents<'_>) -> R,
     ) -> R {
-        let (dawn, ways) = (FakeStreet::default(), FakeWays::default());
         let (legs, past_her) = (FakeLegs::default(), FakePastHer::default());
-        let (fronts, clock) = (FakeFronts::default(), FakeClock::default());
+        let clock = FakeClock::default();
         let (mut judge, mut book) = (FakePlaces::default(), FakePlaces::default());
         let (mut draw, mut reach) = (FakeDawn::default(), FakeReach::default());
         let (mut crowd, mut huts) = (FakeCrowd::default(), FakeCrowd::default());
@@ -185,14 +191,14 @@ impl Street {
             fires: &FireStreets::default(),
             run: &mut self.run,
             view: &self.view,
-            ways: &ways,
-            starts: &ways,
-            ground_for_rows: &dawn,
-            builds: &dawn,
+            ways: &self.ways,
+            starts: &self.ways,
+            ground_for_rows: &self.dawn,
+            builds: &self.dawn,
             legs: &legs,
             turns: &past_her,
             past_her: &past_her,
-            fronts: &fronts,
+            fronts: &self.fronts,
             lamps: &LampsNow::default(),
             placards_point_at: None,
             lands: None,

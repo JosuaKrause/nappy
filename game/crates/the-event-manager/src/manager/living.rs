@@ -17,6 +17,7 @@ use ports::{
     SendsToHer, Spawn, Told, WhatComesToStand, obstruct_with,
 };
 use rows::EventDef;
+use rows::pursuit_spec::Start;
 use std::rc::Rc;
 
 /// The pelican's bag: one marble in so many is his.
@@ -521,4 +522,30 @@ pub(super) fn age_when_warned(row: &EventDef) -> f64 {
     let flight = base::offscreen::min_boundary() / (row.speed() + tuning::WALK_SPEED);
     let loud_on_her = beat * 0.5 - flight;
     loud_on_her + ((spent - loud_on_her) / beat - 0.001).ceil() * beat
+}
+
+/// `row` as one that is warned of before it exists: itself where it already is one.
+pub(super) fn as_warned(row: &Rc<EventDef>) -> Rc<EventDef> {
+    if row.warns_before_it_exists() {
+        Rc::clone(row)
+    } else {
+        row.as_warned_first()
+    }
+}
+
+/// What is asked for as the warning of a row is over: at the head of its `way`, its warning behind it. One who waits before
+/// he charges is new all the same, since his notice is given where she sees him.
+pub(super) fn warned_to_come(row: &Rc<EventDef>, way: Vec<Vec2>, world: &dyn WorldMap) -> Spawn {
+    let at = way[0];
+    let begins_at_once = !row.pursues() || row.starts_by(Start::ArrivesChasing);
+    Spawn {
+        route: way,
+        was_warned: true,
+        aged: if begins_at_once {
+            age_when_warned(row)
+        } else {
+            0.0
+        },
+        ..Spawn::at(row, at, facts::unplanned_heading(world, row, at))
+    }
 }

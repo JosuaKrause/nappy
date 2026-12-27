@@ -120,8 +120,9 @@ impl EventManager {
                     }
                 }
                 EventsPart::Summon => {
+                    let turns = around.turns;
                     let mut lent = around.around_her(&mut self.living, &mut self.warnings);
-                    self.summons.call_in_what_is_seen(delta, &mut lent);
+                    self.summons.call_in_what_is_seen(delta, turns, &mut lent);
                 }
                 EventsPart::PelicansInView => {
                     self.living
