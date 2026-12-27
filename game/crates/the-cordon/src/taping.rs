@@ -11,7 +11,7 @@ use crate::officer::{Job, Phase, SPEED};
 use crate::plan::{HER_REACH, STRETCH_MIN, TAPER_SPACING, WALKER_REACH};
 use crate::strung::Reach;
 use crate::walks::length_of;
-use base::{Vec2, polygons};
+use base::{ShutLanes, Vec2, polygons};
 use facts::{BodyOwner, EventId};
 use ports::{AroundHer, EventPhase, LiveEvents};
 
@@ -132,10 +132,11 @@ impl ParkCordon {
         let stretch = &mut self.line.stretches[s];
         stretch.taped = true;
         let number = u32::try_from(s).expect("a park's edge has few stretches");
-        around
-            .on
-            .ground
-            .obstruct(BodyOwner::Cordon(number), &stretch.tiles, None);
+        let ground = &mut *around.on.ground;
+        let lanes = ground
+            .lattice()
+            .map(|lattice| ShutLanes::under(lattice, &stretch.tiles));
+        ground.obstruct(BodyOwner::Cordon(number), &stretch.tiles, lanes.as_ref());
     }
 
     /// Whether tape on stretch `s` would stop somebody now.

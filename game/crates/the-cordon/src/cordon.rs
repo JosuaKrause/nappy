@@ -280,7 +280,6 @@ impl Cordon for ParkCordon {
         for i in 0..self.people.len() {
             self.walk_out(i, delta, around, folk);
         }
-        self.people.retain(|person| !person.gone);
         for pole in &mut self.poles.0 {
             pole.step(delta);
         }
