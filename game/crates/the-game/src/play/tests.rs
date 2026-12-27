@@ -1341,3 +1341,64 @@ fn what_struck_her_ends_the_day_under_its_name() {
         (base::DayResult::LostHardFail, "car")
     );
 }
+
+/// Where the pictures of each live event stand that stand on the ground, by the middle of each one's lower edge.
+fn where_events_are_drawn(play: &Play, between: f64) -> Vec<(facts::EventId, Vec<Vec2>)> {
+    let living = play.events().living();
+    let ids = living.ids().iter();
+    let foot = |drawn: &paint::Drawn| match drawn.what {
+        Shape::Picture { on, .. } | Shape::Part { on, .. } if drawn.layer == Layer::Entities => {
+            Some(on.position + Vec2::new(on.size.x() * 0.5, on.size.y()))
+        }
+        _ => None,
+    };
+    ids.map(|id| {
+        let mut list = DrawList::default();
+        list.begin(PictureNow {
+            view: Rect::new(-1.0e5, -1.0e5, 2.0e5, 2.0e5),
+            ..play.list.now()
+        });
+        let seen = living.seen(*id).expect("it is live");
+        play.events()
+            .looks()
+            .draw(seen, between, &play.made.pictures, &mut list);
+        (*id, list.drawn().iter().filter_map(foot).collect())
+    })
+    .collect()
+}
+
+/// A picture may lie anywhere between two steps, so every event stands at the end of one step where it stands at the
+/// beginning of the next: nothing of it jumps back or ahead as a step goes by.
+#[test]
+fn what_happens_in_the_street_goes_on_evenly_from_step_to_step() {
+    let mut moved = 0;
+    for query in [
+        "day=1&invincible&at=3308,3900",
+        "day=5&invincible&at=3308,4500",
+    ] {
+        let mut play = play(query);
+        for step in 0..700 {
+            let before = where_events_are_drawn(&play, 1.0);
+            walk(&mut play, Vec2::DOWN, 1);
+            let after = where_events_are_drawn(&play, 0.0);
+            for (id, was) in before {
+                let Some((_, is)) = after.iter().find(|(other, _)| *other == id) else {
+                    continue;
+                };
+                if is.len() != was.len() {
+                    continue;
+                }
+                let seen = play.events().living().seen(id).expect("it is live");
+                moved += i32::from(seen.place != seen.place_before);
+                for one in was {
+                    // The nearest, since birds are written by who stands farther up.
+                    let off = is.iter().map(|two| one.distance_to(*two));
+                    let off = off.fold(f64::INFINITY, f64::min);
+                    let row = seen.row.id();
+                    assert!(off < 5.0, "{query}, step {step}: {row} jumps {off} px");
+                }
+            }
+        }
+    }
+    assert!(moved > 500, "{moved}");
+}

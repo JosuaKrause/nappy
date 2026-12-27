@@ -286,6 +286,11 @@ impl Events {
         }
     }
 
+    #[cfg(test)]
+    pub(crate) fn looks(&self) -> &EventLooks {
+        &self.looks
+    }
+
     pub fn living(&self) -> &Living {
         self.manager.living()
     }
