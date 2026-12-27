@@ -464,3 +464,28 @@ fn a_body_held_where_it_was_stops_people_there_and_not_where_its_figure_went() {
     let solid = event.now().solid_box.expect("solid");
     assert_eq!(solid.position + solid.size * 0.5, pinned);
 }
+
+#[test]
+fn walkers_go_round_its_move_by_the_reach_and_the_sort_of_its_body() {
+    for round in [false, true] {
+        let row = row_of(|d| {
+            d.body = if round {
+                disc().walked_round()
+            } else {
+                disc().walked_through()
+            }
+        });
+        let mut street = Street::new();
+        let its = Rc::new(Cell::new(None));
+        let told = Rc::clone(&its);
+        let mut event = street.with(
+            &row,
+            vec![does(move |core, _| told.set(Some(core.its_move())))],
+        );
+        street.step(&mut event, STEP);
+        let id = its.get().expect("it stepped");
+        let the_move = street.moves.proposed.the_move_mut(id).expect("its move");
+        assert_eq!(the_move.is_walked_round(), round);
+        assert_eq!(the_move.body_radius(), ports::mover_for(&row).body_reach());
+    }
+}
