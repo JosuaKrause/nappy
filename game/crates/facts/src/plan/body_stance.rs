@@ -449,12 +449,19 @@ impl BodyStance {
         body.pieces()
             .iter()
             .chain(body.people_beside())
-            .map(|piece| self.standing(piece, center, spine))
+            .map(|piece| Self::lay_a_piece(piece, center, spine, self.vertical))
             .collect()
     }
 
-    fn standing(&self, piece: &BodyPiece, center: Vec2, spine: Vec2) -> StandingPiece {
-        let runs_up = !self.vertical;
+    /// One declared piece of a body laid round `center` on a street along `spine`. Asked by name too by a look, which
+    /// casts a figure's shadows from what it sees of the event and has no stance.
+    pub fn lay_a_piece(
+        piece: &BodyPiece,
+        center: Vec2,
+        spine: Vec2,
+        lies_vertically: bool,
+    ) -> StandingPiece {
+        let runs_up = !lies_vertically;
         let along = if piece.lies_as_its_street() {
             spine
         } else {
