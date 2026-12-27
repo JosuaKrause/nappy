@@ -25,7 +25,10 @@ pub use forms::*;
 
 use crate::below::*;
 
-/// The number of the file's form. It goes up with every change of a form below.
+/// The number of the file's form, one for every form below. It goes up when a form changes of which a file has landed in
+/// `main`, so that a reader of such a file is told at its head that it is of another form. Before that there is no such
+/// file to tell apart, so a form changes under the number it has, however much it grows. Which files of a dawn are the
+/// current ones, `files.list` of the small set and `dawn/large.sha256` of the large one say.
 pub const FORM_NUMBER: i64 = 1;
 
 /// How a field is written.

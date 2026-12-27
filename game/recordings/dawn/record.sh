@@ -7,7 +7,7 @@
 #   game/recordings/dawn/record.sh large <folder>    # the large set into a folder outside the repository
 #
 # The small set is recorded twice. The large one takes hours and is recorded once, and then ten of its dawns again.
-# What is recorded twice has to be the same bytes, or no set is written. `small` writes
+# What is recorded twice has to be the same files with the same bytes, or no set is written. `small` writes
 # game/crates/facts/tests/old_game/dawns/; `large` writes <folder>, which has to be empty or not there, and
 # large.sha256 beside this script: a line for each city no run is played on, and one for each run, the checksum of the
 # checksums of its files (<folder>/files.sha256 has them one by one). The sheets have to be baked and the project
@@ -64,7 +64,17 @@ if [[ "$set_name" == "small" ]]; then
     compared="twice the same"
 else
     record "$scratch/again" again
-    # The lists count the whole of a set, so the dawns' own files alone are held to each other.
+    # The lists count the whole of a set, so the dawns' own files alone are held to each other: every file the first
+    # recording has of those dawns and of their runs against every file of the second, by name, and then by bytes.
+    dawns="$(cd "$scratch/again" && printf '%s\n' *.json | sed -nE 's/^[a-z-]+-([0-9]+-[0-9]+)\.json$/\1/p' | sort -u)"
+    if [[ "$(wc -l <<<"$dawns")" -ne 10 ]]; then
+        echo "record.sh: the second recording does not have ten dawns" >&2
+        same=0
+    fi
+    of_dawns="-($(paste -sd'|' <<<"$dawns"))\.json\$"
+    of_runs="^(city|tags)-($(cut -d- -f1 <<<"$dawns" | sort -u | paste -sd'|'))\.json\$"
+    diff <(cd "$scratch/first" && printf '%s\n' *.json | grep -E -e "$of_dawns|$of_runs") \
+        <(cd "$scratch/again" && printf '%s\n' *.json) || same=0
     count=0
     for file in "$scratch/again"/*.json; do
         cmp "$file" "$scratch/first/$(basename "$file")" || same=0

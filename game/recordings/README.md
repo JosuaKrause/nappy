@@ -17,7 +17,7 @@ classes, and change nothing of it.
   `<result>-<seed>.json` for what a run has once (the city, by `facts/city_file.gd`, and the places of its tags) and
   `<result>-<seed>-<day>.json` for the rest.
   `dawn/record.sh --help` says how it is run. The small set is recorded twice; the large one once, and then ten of its
-  dawns again. What is recorded twice has to be the same bytes, or no set is written.
+  dawns again. What is recorded twice has to be the same files with the same bytes, or no set is written.
   The small set is `crates/facts/tests/old_game/dawns/`, three days of each of two seeds, one of them on streets
   of other sizes; the tests (`tests/old_game/dawns.rs` of `facts`) read another folder's with `DAWN_ANSWERS`. They
   hold that every day has every file, that each file is the one recorded under its name (`files.list`) and that its
@@ -37,7 +37,10 @@ classes, and change nothing of it.
   handed them.
 - `falls` is every wall that can fall into each street, as the standing houses offer them to the seals, and empty on a
   day no front may fall on, when the old game does not ask the houses. `fallen` is the walls the seals let fall, which
-  the houses are then shown without; their heaps are the seals of `day-plan` whose row's `heap` names them.
+  the houses are then shown without. Each lies in `day-plan` as a seal of `collapsed_frontage` at the wall's `middle`,
+  whose row's `heap` names the heap, and is null for a north wall of bricks 1: a row has a body before any wall is
+  chosen, the catalogue's is that wall's heap (`EventCatalogue._collapsed_frontage()`), and `SealPlanner._heap_of()`
+  makes the same body again for such a wall, so nothing of the row differs.
 - `locations` is what the draw of the day's units starts from. `draws` is every unit's draw: the recorder's walk has no
   end to its reach, so all of them draw as the day starts. A unit's rows are the same in whatever order they draw.
 - `dressing` is what lies on the city once the day is planned and every unit drawn. The plans it gives way to are the
