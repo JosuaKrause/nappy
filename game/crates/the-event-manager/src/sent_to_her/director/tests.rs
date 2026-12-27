@@ -462,3 +462,20 @@ fn a_thing_sent_ahead_that_finds_no_room_holds_up_nothing() {
     assert!(waits.contains(&"police_patrol"), "{waits:?}");
     assert_eq!(director.owed(), owed, "none is lost");
 }
+
+/// One that comes down her line with no badge has its warning behind it already: it is what it is from the first she sees.
+#[test]
+fn what_comes_down_her_line_unannounced_comes_with_its_warning_spent() {
+    let mut street = Street::new();
+    let mut spent = 0.0;
+    for id in ["loose_dog", "schoolchildren", "street_chase"] {
+        let row = street.row(id);
+        assert!(row.comes_down_her_line() && !row.warns_before_it_exists());
+        let way = vec![at(Cell::new(20, 2)), at(Cell::new(1, 2))];
+        Director::default().send(&row, Sited::down(way), &mut street.around());
+        let (_, spawned) = street.events.spawned.last().expect("it came");
+        assert_eq!(spawned.aged, row.age_when_warned(), "{id}");
+        spent += spawned.aged;
+    }
+    assert!(spent > 0.0, "none of them warns");
+}

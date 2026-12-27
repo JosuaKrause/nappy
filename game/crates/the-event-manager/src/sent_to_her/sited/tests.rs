@@ -1,7 +1,7 @@
 //! A run across her path, on open ground all round her: the fake way-finder cuts it at a shut tile.
 
 use super::*;
-use crate::sent_to_her::testing::{Starts, Street, at, crossroads, open_ground};
+use crate::sent_to_her::testing::{Starts, StraightOn, Street, at, crossroads, open_ground};
 use facts::EventPlan;
 use ports::DaysPlans;
 
@@ -122,9 +122,12 @@ fn he_comes_straight_down_her_street_though_she_walks_it_aslant() {
 /// He keeps off a door wherever she has walked by the time his badge is over, and not only from here.
 #[test]
 fn a_rider_she_would_walk_into_a_doors_ground_is_not_sent() {
-    let reach = crossroads(false).row("cyclist").field_reach();
-    let clear_of_him_now = 400.0 + tuning::CHECKPOINT_EVENT_GAP + reach + 40.0;
-    for (door, comes) in [(clear_of_him_now, false), (3000.0, true)] {
+    let mut street = crossroads(false);
+    let her = street.her.place;
+    let start = rides(&mut street, Vec2::RIGHT, None).expect("open")[0].x() - her.x();
+    // Just clear of the way he has now, and not of the ones a little farther on.
+    let clear = start + tuning::CHECKPOINT_EVENT_GAP + street.row("cyclist").field_reach() + 10.0;
+    for (door, comes) in [(clear, false), (3000.0, true)] {
         let mut street = crossroads(false);
         let path = rides(&mut street, Vec2::RIGHT, Some(door));
         assert_eq!(path.is_some(), comes, "a door {door} px ahead");
@@ -164,4 +167,51 @@ fn a_run_cut_short_waits_for_as_long_as_it_would_have_run() {
     street.ways.trims_to = None;
     let (open, ..) = run(&mut street, &[]);
     assert_eq!(open.expect("open ground").holds_longer, 0.0);
+}
+
+/// One that does not crouch before it runs cannot wait the longer, so it is not sent on a run that something cut.
+#[test]
+fn a_run_that_cannot_wait_is_made_whole_or_not_at_all() {
+    let mut street = open_ground();
+    let runs = |row: &&Rc<EventDef>| {
+        row.ahead_of_player_lead() > 0.0
+            && row.moves()
+            && !row.holds_still()
+            && !row.pursues()
+            && !row.comes_toward_her()
+            && !row.is_warned_in_its_lane()
+    };
+    let row = street
+        .rows
+        .all()
+        .iter()
+        .find(runs)
+        .expect("one that runs at once")
+        .clone();
+    let her = street.her.place;
+    let crosses = her + Vec2::RIGHT * row.ahead_of_player_lead();
+    for (cut_at, comes) in [(None, true), (Some(crosses + Vec2::UP * 240.0), false)] {
+        street.ways.trims_to = cut_at;
+        let (queue, ways) = (&mut Queue::default(), ClearWays::default());
+        let found = find(&row, her, Vec2::RIGHT, queue, &ways, &street.around());
+        assert_eq!(found.is_some(), comes, "{}", row.id());
+    }
+}
+
+/// What stands where a patrol would come from keeps it from being sent, whatever way was found for it.
+#[test]
+fn nothing_is_sent_from_beside_what_stands_there() {
+    let mut street = crossroads(false);
+    let row = street.row("police_patrol").as_sent_ahead();
+    let legs = StraightOn::but_where(|_, _| false);
+    let her = street.her.place;
+    let comes_from = |street: &mut Street| {
+        let mut around = street.around();
+        around.legs = &legs;
+        let (queue, ways) = (&mut Queue::default(), ClearWays::default());
+        find(&row, her, Vec2::RIGHT, queue, &ways, &around).map(|sited| sited.path[0])
+    };
+    let start = comes_from(&mut street).expect("the road is open");
+    street.plan("dog_walker", start);
+    assert_eq!(comes_from(&mut street), None);
 }

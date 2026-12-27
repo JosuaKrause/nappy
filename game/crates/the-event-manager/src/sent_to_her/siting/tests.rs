@@ -29,7 +29,7 @@ fn row(street: &Street) -> Rc<EventDef> {
 fn nothing_is_laid_where_it_could_be_in_the_world_already() {
     let mut street = Street::new();
     let row = row(&street);
-    let near = street.a_place_for(&row, 10, false);
+    let near = street.a_place_for(&row, 30, false);
     let far = street.a_place_for(&row, 50, false);
     let laid = lay(&mut street, &mut Siting::default(), &new(&row)).expect("there is room");
     assert_eq!(street.plans.plan(laid).placed_at(), at(Cell::new(50, 2)));
