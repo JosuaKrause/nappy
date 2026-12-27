@@ -50,7 +50,7 @@ figures	SixteenDirection	update	calls	1	src/player/pushing_figure.gd:55	base::si
 
 ## city-dressing
 street-things	GarbageSacks	LARGE_DAY	reads	1	src/city/city.gd:1858	away: city-dressing lays its heaps and litter itself and answers with what is laid
-dawn-draws	GarbageSacks	alley_pile_tiles	calls	1	src/events/model/ruled_location_ground.gd:204
+dawn-draws	GarbageSacks	alley_pile_tiles	calls	1	src/events/model/ruled_location_ground.gd:204	ports::JudgeAsk::sack_piles
 street-things	GarbageSacks	before_a_large_heap	calls	1	src/city/city.gd:1871	away: city-dressing lays its heaps and litter itself and answers with what is laid
 street-things	GarbageSacks	make_way_for	calls	1	src/city/city.gd:1881	ports::Dressing::make_way_for
 street-things	GarbageSacks	new	makes	1	src/city/city.gd:1860	the-game::GarbageSacks

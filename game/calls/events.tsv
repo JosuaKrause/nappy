@@ -374,12 +374,12 @@ resistance	DayReach	keep_no_way_ahead	calls	1	src/resistance/resistance_director
 resistance	DayReach	of	calls	1	src/resistance/resistance_director.gd:2973
 the-event-manager	DayReach	of	calls	1	src/events/simulation/event_manager.gd:335
 dawn-phases	DayReach	path_reaches_within	calls	1	src/events/model/way_confirmation.gd:93	ports::DayReach::path_reaches_within
-dawn-phases	DayReach	paths_over	calls	1	src/events/model/dawn_phases/ruled_roadblock_ground.gd:134
+dawn-phases	DayReach	paths_over	calls	1	src/events/model/dawn_phases/ruled_roadblock_ground.gd:134	ports::DayPaths::paths_over
 resistance	DayReach	paths_within	calls	1	src/resistance/resistance_director.gd:2098	ports::DayReach::paths_within
 dawn-phases	DayReach	reaches	calls	1	src/events/model/way_confirmation.gd:88	ports::DayReach::reaches
 resistance	DayReach	reaches	calls	1	src/resistance/resistance_director.gd:3048	ports::DayReach::reaches
 resistance	DayReach	shut	calls	3	src/resistance/happenings.gd:300	ports::DayReach::shut
-dawn-phases	DayReach	shut_by	calls	2	src/events/model/dawn_phases/dawn_roadblock_count.gd:26	maybe: base::ShutLanes::shut_by
+dawn-phases	DayReach	shut_by	calls	2	src/events/model/dawn_phases/dawn_roadblock_count.gd:26	ports::MakesTheDraw::paths
 the-event-manager	DayReach	shut_more	calls	1	src/events/simulation/events_ahead.gd:711	ports::DayReach::shut_more
 resistance	DayReach	times_shut_more	calls	2	src/resistance/happenings.gd:298	ports::DayReach::times_shut_more
 dawn-phases	DayReach	way_from_home	calls	1	src/events/model/way_confirmation.gd:110	ports::DayReach::way_from_home
@@ -399,10 +399,10 @@ the-event-manager	PlacementUnit	name	calls	1	src/events/simulation/events_ahead.
 dawn-phases	RuledLocationGround	new	makes	3	src/events/model/dawn_phases/dawn_draw.gd:51
 the-event-manager	RuledLocationGround	new	makes	1	src/events/simulation/siting_maker.gd:61
 dawn-phases	RuledLocationGround	offer_on	calls	1	src/events/model/dawn_phases/dawn_tutorial.gd:122	ports::PlaceJudge::offer_on
-dawn-draws	SteppedWork	advance	answered	3	src/events/model/stepped_work.gd:23
+dawn-draws	SteppedWork	advance	answered	3	src/events/model/stepped_work.gd:23	away: one unit's draw is stepped by this part's own job, and an offer by ports::PlaceJudge::go_on_with_offer
 street-judge	SteppedWork	advance	calls	1	src/events/model/room_ask.gd:68
 street-judge	SteppedWork	finish	calls	3	src/events/model/street_invalidation.gd:161
-dawn-draws	SteppedWork	is_done	answered	3	src/events/model/stepped_work.gd:22	maybe: facts::ReachabilityFlood::is_done ports::SweptWalks::is_done
+dawn-draws	SteppedWork	is_done	answered	3	src/events/model/stepped_work.gd:22	away: one unit's draw is stepped by this part's own job, and an offer by ports::PlaceJudge::go_on_with_offer
 dawn-phases	SteppedWork	is_done	calls	1	src/events/model/rule_ask.gd:18	maybe: facts::ReachabilityFlood::is_done ports::SweptWalks::is_done
 street-judge	SteppedWork	is_done	calls	1	src/events/model/room_ask.gd:69	maybe: facts::ReachabilityFlood::is_done ports::SweptWalks::is_done
 the-event-manager	UnitDraw	Readiness.NOT_BEGUN	reads	1	src/events/simulation/events_ahead.gd:643	ports::Readiness::NotBegun
@@ -484,9 +484,9 @@ the-event-manager	RoadsToAFront.Stop	ways_out	calls	1	src/events/simulation/even
 street-judge	RuleAsk	_allowed	writes	1	src/events/model/route_piece_ask.gd:39
 street-judge	RuleAsk	allowed	calls	3	src/events/model/room_ask.gd:70
 resistance	RuledRoadblockGround	tiles_touching	calls	1	src/resistance/resistance_director.gd:2078	facts::plan::placing::tiles_touching
-dawn-draws	ViewBag	EMPTY	reads	3	src/events/model/marble_draw_job.gd:201
+dawn-draws	ViewBag	EMPTY	reads	3	src/events/model/marble_draw_job.gd:201	ports::ViewBag::come_up
 dawn-draws	ViewBag	come_up	calls	1	src/events/model/marble_draw_job.gd:200	ports::ViewBag::come_up
-dawn-draws	ViewBag	new	makes	2	src/events/model/unit_fills.gd:50
+dawn-draws	ViewBag	new	makes	2	src/events/model/unit_fills.gd:50	ports::MakesBags::bag
 dawn-draws	ViewBag	refuse	calls	3	src/events/model/marble_draw_job.gd:208	ports::ViewBag::refuse
 dawn-draws	ViewBag	take	calls	1	src/events/model/marble_draw_job.gd:312	ports::ViewBag::take
 resistance	WayConfirmation	PASSES	reads	2	src/resistance/resistance_director.gd:2553
@@ -814,8 +814,8 @@ an-event	JunctionBoxes	exit	calls	3	src/events/simulation/way_on.gd:492
 the-event-manager	JunctionBoxes	holding	calls	1	src/events/simulation/event_director.gd:2025
 the-event-manager	JunctionBoxes	past	calls	1	src/events/simulation/event_director.gd:1891
 the-event-manager	JunctionBoxes	short_of	calls	2	src/events/simulation/event_director.gd:2029
-dawn-draws	PlacementView	View.OFF_THE_ROUTE	reads	2	src/events/model/placement_unit.gd:38
-dawn-draws	PlacementView	View.ON_THE_ROUTE	reads	2	src/events/model/day_locations.gd:57
+dawn-draws	PlacementView	View.OFF_THE_ROUTE	reads	2	src/events/model/placement_unit.gd:38	rows::PlacementView::OffTheRoute
+dawn-draws	PlacementView	View.ON_THE_ROUTE	reads	2	src/events/model/day_locations.gd:57	rows::PlacementView::OnTheRoute
 street-judge	PlacementView	View.ON_THE_ROUTE	reads	1	src/events/model/street_rules/one_sidewalk_open_rule.gd:115
 dawn-phases	PlacementView	View.ROUTE_ADJACENT	reads	1	src/events/model/roadblock_phase.gd:66
 resistance	PlacementView	View.ROUTE_ADJACENT	reads	2	src/resistance/resistance_director.gd:2013
@@ -984,10 +984,10 @@ resistance	PlanBuilder	room_along	calls	2	src/resistance/happenings.gd:663	ports
 resistance	PlanBuilder	unplanned_heading	calls	1	src/resistance/resistance_director.gd:2896	facts::plan::placing::unplanned_heading
 the-event-manager	PlanBuilder	unplanned_heading	calls	2	src/events/simulation/event_spawner.gd:128	facts::plan::placing::unplanned_heading
 dawn-phases	PlanBuilder	without_todays_bodies	calls	1	src/events/model/dawn_phases/dawn_draw.gd:53
-dawn-draws	RoomAsk	advance	calls	1	src/events/model/ruled_location_ground.gd:115
-dawn-draws	RoomAsk	is_done	calls	1	src/events/model/ruled_location_ground.gd:116	maybe: facts::ReachabilityFlood::is_done ports::SweptWalks::is_done
+dawn-draws	RoomAsk	advance	calls	1	src/events/model/ruled_location_ground.gd:115	ports::RoomOnTheStreet::go_on_with_room
+dawn-draws	RoomAsk	is_done	calls	1	src/events/model/ruled_location_ground.gd:116	ports::RoomOnTheStreet::go_on_with_room
 dawn-draws	RoomAsk	room	calls	1	src/events/model/ruled_location_ground.gd:118	ports::RoomOnTheStreet::room
-dawn-draws	RoomAsk	was_refused_by_the_ground_alone	calls	1	src/events/model/ruled_location_ground.gd:120
+dawn-draws	RoomAsk	was_refused_by_the_ground_alone	calls	1	src/events/model/ruled_location_ground.gd:120	ports::RoomLeft
 dawn-phases	RouteGroundRule	allows	calls	1	src/events/model/dawn_context.gd:392
 dawn-phases	RouteGroundRule	new	makes	1	src/events/model/dawn_context.gd:418
 dawn-phases	RouteLineGround	new	makes	1	src/events/model/dawn_context.gd:411
@@ -1005,21 +1005,21 @@ the-event-manager	RowGround	roads	calls	1	src/events/simulation/sited_ground.gd:
 resistance	RowGround	tiles_for	calls	1	src/resistance/resistance_director.gd:954
 dawn-draws	RowGround	weights	calls	2	src/events/model/ruled_location_ground.gd:281	ports::GroundForRows::weights
 dawn-phases	RowGround	weights	calls	1	src/events/model/dawn_phases/dawn_draw.gd:92	ports::GroundForRows::weights
-dawn-draws	RowGround.Weights	deep	calls	1	src/events/model/unit_fills.gd:115
-dawn-draws	RowGround.Weights	gap	calls	1	src/events/model/ruled_location_ground.gd:281
+dawn-draws	RowGround.Weights	deep	calls	1	src/events/model/unit_fills.gd:115	ports::GroundWeights::deep
+dawn-draws	RowGround.Weights	gap	calls	1	src/events/model/ruled_location_ground.gd:281	ports::GroundWeights::gap
 dawn-phases	RowGround.Weights	of	calls	1	src/events/model/event_scheduler.gd:271
-dawn-draws	RowGround.Weights	on_the_routes	calls	2	src/events/model/unit_fills.gd:109
-dawn-draws	RowGround.Weights	precinct	calls	1	src/events/model/ruled_location_ground.gd:297
-dawn-draws	RowGround.Weights	rim	calls	1	src/events/model/unit_fills.gd:117
-dawn-draws	StreetInvalidation	begin_room	calls	1	src/events/model/ruled_location_ground.gd:141
-dawn-draws	StreetInvalidation	is_reading_among	calls	1	src/events/model/ruled_location_ground.gd:110
+dawn-draws	RowGround.Weights	on_the_routes	calls	2	src/events/model/unit_fills.gd:109	ports::GroundForRows::weight_on_the_routes
+dawn-draws	RowGround.Weights	precinct	calls	1	src/events/model/ruled_location_ground.gd:297	ports::GroundWeights::precinct
+dawn-draws	RowGround.Weights	rim	calls	1	src/events/model/unit_fills.gd:117	ports::GroundWeights::rim
+dawn-draws	StreetInvalidation	begin_room	calls	1	src/events/model/ruled_location_ground.gd:141	ports::RoomOnTheStreet::go_on_with_room
+dawn-draws	StreetInvalidation	is_reading_among	calls	1	src/events/model/ruled_location_ground.gd:110	away: the street's judge keeps what it read of the plans itself and knows them by the list it is asked among
 dawn-phases	StreetInvalidation	keep_quiet	calls	1	src/events/model/dawn_phases/dawn_tutorial.gd:75	ports::RoomOnTheStreet::keep_quiet
 dawn-phases	StreetInvalidation	keeps_her_lines	calls	1	src/events/model/dawn_context.gd:396	ports::RoomOnTheStreet::keeps_her_lines
 dawn-phases	StreetInvalidation	new	makes	3	src/events/model/dawn_context.gd:340
 the-event-manager	StreetInvalidation	new	makes	1	src/events/simulation/siting_maker.gd:57
-dawn-draws	StreetInvalidation	prepare	calls	1	src/events/model/ruled_location_ground.gd:230
-dawn-draws	StreetInvalidation	read_ahead	calls	1	src/events/model/ruled_location_ground.gd:234	maybe: ports::PlaceJudge::read_ahead
-dawn-draws	StreetInvalidation	reads_among	calls	1	src/events/model/ruled_location_ground.gd:111
+dawn-draws	StreetInvalidation	prepare	calls	1	src/events/model/ruled_location_ground.gd:230	away: the street's judge keeps what it read of the plans itself and knows them by the list it is asked among
+dawn-draws	StreetInvalidation	read_ahead	calls	1	src/events/model/ruled_location_ground.gd:234	away: the street's judge keeps what it read of the plans itself and knows them by the list it is asked among
+dawn-draws	StreetInvalidation	reads_among	calls	1	src/events/model/ruled_location_ground.gd:111	away: the street's judge keeps what it read of the plans itself and knows them by the list it is asked among
 dawn-phases	StreetInvalidation	room	calls	2	src/events/model/dawn_phases/ruled_roadblock_ground.gd:101	ports::MakesTheRules::room
 the-event-manager	StreetInvalidation	room_around	calls	1	src/events/simulation/event_manager.gd:212	facts::plan::placing::room_around
 dawn-phases	WalkGround	Solid	reads	1	src/events/model/event_scheduler.gd:528

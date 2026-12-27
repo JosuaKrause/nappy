@@ -44,6 +44,15 @@ classes, and change nothing of it.
   shade on roofs and ground, the outlines of what stands on a roof, and the walls that can fall into a street with every
   house drawn without them, which the large set asks of the facts' cities too. Its small set stands in
   `crates/houses/tests/old_game/answers/` and is read by the tests of `houses` and of `shadows`.
+- **`street-judge/`** plays runs through their dawns and writes down every question put to the day's street rules, every
+  plan built and the ground of every row, in the order asked. It stands on the dawn recorder's run in `dawn/`
+  (`played_run.gd`, `dawn_file.gd`, `row_form.gd`), and reads the day planner's own text to put its judge there. Its
+  small set holds the escape's city of one seed too, on a run that has played no day.
+- **`dawn-draws/`** plays runs of the dawn recorder's sets once more and writes down what the draws of a day's units ask
+  and are answered: each bag with every marble that came up, the rows' own ground, each plan built and judged. It
+  draws the units of a few days on a walk besides, ahead of their turn and round what her walk lays. The city, the places
+  and what each unit drew are read from the recorder's files. It stands on `dawn/` and on the judge and the builder of
+  `street-judge/` that say what they are asked.
 - **`city-making/`** makes cities and writes down every try at one, with what the routes and the regions answered while it
   was made. `city-making/ask.sh --help` says how it is run. Its small set stands in `crates/city-making/tests/answers/`.
 - **`finding-the-way/`** builds city days with their closures, seals and bodies and her walking, and asks for steps,
@@ -96,8 +105,8 @@ classes, and change nothing of it.
   is where a mark on the city is left.
 
 **What of a dawn has no file of its own.** `seals`: its answer is the plans of `day-plan` that are seals, and `fallen`.
-`street-judge`
-and the bags of `dawn-phases`: what they answer shows in `day-plan` and `draws` alone. The resistance's dawn: its wishes
+`street-judge` and the bags of `dawn-phases`: what they answer shows in `day-plan` and `draws` alone, and question by
+question in `street-judge/` and `dawn-draws/`. The resistance's dawn: its wishes
 and the ground of its narrow target are handed to the planner and written nowhere; the area they set aside is
 `day-plan`'s `besides`. The mast sites and the sidewalks before the walls a poster may go up on: not written. The
 escape's dawn, whose seals are handed the walls that can fall too: no run here goes past the last day. The crossing of
