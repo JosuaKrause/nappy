@@ -194,6 +194,16 @@ fn the_units_left_to_draw_are_told_nearest_first_and_only_within_the_reach() {
     let street = units.unit(UnitId(0)).bounds;
     let above = Vec2::new(street.center().x(), street.position.y() - 200.0);
     assert_eq!(units.unit(UnitId(0)).distance_from(above), 200.0);
+    // Under the street across and under the one down, which is taller than it is wide.
+    for unit in [0, 6] {
+        let ground = units.unit(UnitId(unit)).bounds;
+        let below = Vec2::new(ground.center().x(), ground.end().y() + 200.0);
+        assert_eq!(
+            units.unit(UnitId(unit)).distance_from(below),
+            200.0,
+            "{unit}"
+        );
+    }
     let beside = Vec2::new(street.position.x() - 30.0, street.position.y() - 40.0);
     assert_eq!(units.unit(UnitId(0)).distance_from(beside), 50.0);
     assert!(units.undrawn_within(above, 200.0).contains(&UnitId(0)));
@@ -209,4 +219,22 @@ fn the_units_left_to_draw_are_told_nearest_first_and_only_within_the_reach() {
             .undrawn_within(street.center(), 300.0)
             .contains(&UnitId(0))
     );
+}
+
+/// A street meets the box at each of its ends, the lower one of a street down the screen among them.
+#[test]
+fn a_street_down_the_screen_touches_the_box_at_its_lower_end() {
+    let draft = city(4, &[]);
+    let lower = lattice().box_rect(Cell::new(0, 1));
+    let ground = [ground_at(&draft, lower, lower, OFF, LocationKind::Junction)];
+    // A street across, the one down from the first corner and their two boxes; then a street far off, so that the box
+    // below the first one can be laid.
+    let mut book = book_of(1, true);
+    let far = Segment::new(&lattice(), Cell::new(0, 5), true);
+    lay_beside(&mut book, far, &ground);
+    let units = units_of(&book, 1);
+    let street = units.unit(UnitId(1)).tiles.size;
+    assert!(street.y > street.x, "unit 1 runs down");
+    assert_eq!(touched(&units, 5), [1]);
+    assert!(touched(&units, 1).contains(&5));
 }

@@ -427,6 +427,23 @@ fn a_question_asked_a_piece_at_a_time_takes_a_rule_a_step_and_ends_as_the_whole_
             .is_none()
     );
     assert_eq!(rules.built.take().len(), 1, "and so does a new round");
+    // So does the same row standing somewhere else, and the same plan laid anew where it stood.
+    let elsewhere = EventPlan::new(&cafe, Vec2::new(2500.0, 2000.0), &[]);
+    let mut again = beside.clone();
+    again.stand_where(&beside);
+    assert!(again.version() > beside.version() && again.placed_at() == beside.placed_at());
+    for other in [&elsewhere, &again] {
+        judge.prepare();
+        rules.built.take();
+        for among in [&beside, other] {
+            assert!(
+                judge
+                    .go_on_with_offer(city, &cafe, &place, &[among])
+                    .is_none()
+            );
+        }
+        assert_eq!(rules.built.take().len(), 2, "begun again");
+    }
     // A tile no route has room from is passed over within a step.
     let unbuilt = Rules {
         unbuilt: vec![first],

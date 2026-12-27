@@ -213,6 +213,9 @@ fn a_near_question_after_a_draw_makes_no_flood_and_many_far_ones_make_one() {
     reach.shut_more(city, &[&body(city, GAP)]);
     let allowed = reach.flooded.borrow().search_left;
     assert_eq!(allowed, flood, "what the last flood came to");
+    let left = reach.flooded.borrow().search_left;
+    assert!(!reach.reaches(GAP), "shut ground is never searched for");
+    assert_eq!(reach.flooded.borrow().search_left, left);
     assert!(reach.reaches(reach.home + Cell::RIGHT));
     assert!(reach.reaches(reach.home));
     assert!(reach.flooded.borrow().is_stale);
@@ -255,11 +258,18 @@ fn a_way_kept_ahead_is_the_way_from_home_over_the_ground_as_it_stands() {
         !reach.work_ahead(city, &mut || false),
         "and nobody asked for one"
     );
+    assert_eq!(
+        reach.way_from_home(FAR),
+        Reach::of(city, &[&plan]).way_from_home(FAR),
+        "the kept way, which the body has closed, is not given out"
+    );
     reach.keep_flooded_ahead();
     assert!(reach.work_ahead(city, &mut || false));
     let round = Reach::of(city, &[&plan]).way_from_home(FAR);
     assert_eq!(reach.way_kept(), Some(round.as_slice()));
     assert_ne!(kept, round);
+    reach.keep_a_way_to(Some(Cell::new(9, 3)));
+    assert!(reach.way_kept().is_none(), "the way to FAR is no way there");
     reach.keep_a_way_to(None);
     assert!(reach.way_kept().is_none());
     assert_eq!(reach.way_from_home(FAR), round);

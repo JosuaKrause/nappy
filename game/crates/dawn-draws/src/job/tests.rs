@@ -387,3 +387,21 @@ fn a_street_owes_the_director_six_trucks_at_most() {
     assert_eq!(case.drawn().placed.len(), 6);
     assert_eq!(case.said().iter().filter(|(_, taken)| !taken).count(), 3);
 }
+
+/// A row that stands only at its third place leaves the row laid after it to begin at its own best one. A section fits
+/// once two small rows have filled one up between them, and is then laid before both.
+#[test]
+fn each_row_of_a_layout_is_asked_about_at_its_own_best_place_first() {
+    let mut case = street(&some(&["cafe_tables", "busker", "roadblock"]));
+    let (best, third) = (FIRST_SIDEWALK, SECTIONS[2]);
+    case.judge.scales = vec![
+        ("cafe_tables", case.tiles(best), 5.0),
+        ("roadblock", case.tiles(SECTIONS[0]), 9.0),
+        ("roadblock", case.tiles(SECTIONS[1]), 8.0),
+    ];
+    case.judge.only_at = vec![("roadblock", case.tiles(third))];
+    let draw = case.drawn();
+    assert_eq!(place_of(&draw, "roadblock"), LocationId(third));
+    assert_eq!(case.judge.asks_for("roadblock").len(), 3);
+    assert_eq!(place_of(&draw, "cafe_tables"), LocationId(best));
+}
