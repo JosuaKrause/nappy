@@ -2,7 +2,8 @@
 
 use super::*;
 use base::OrderedMap;
-use facts::{AlleyMouth, CityFixtures, LaidLessonWalk, LessonMouth};
+use facts::plan::placing::ends_at_its_corners;
+use facts::{AlleyMouth, CityFixtures, LaidLessonWalk, LessonMouth, PrecinctSpan};
 use rows::fixture::Fixture;
 
 /// How far the body begins inside its street from the end at `opens_at_a`, and how far its far end lies from there.
@@ -66,6 +67,10 @@ fn a_side_street_of_the_first_walk_is_shut_on_both_sidewalks_at_the_mouth_she_pa
                     assert!(
                         from >= PLAYER_BODY_RADIUS,
                         "{id} of {at:?} begins at {from}"
+                    );
+                    assert!(
+                        ends_at_its_corners(city.map(), body.row().body(), body.placed_at()),
+                        "{id} of {at:?} runs past its house's corner"
                     );
                     assert!((from + to) * 0.5 < half, "{id} of {at:?} is at {from}");
                     nearest = base::floats::minf(nearest, from);
@@ -324,6 +329,34 @@ fn the_crash_the_walk_names_does_not_stand_on_a_tree_and_a_drawn_pair_shuts_its_
         let sealed = planned(&lined, plain_day(), seed, &naming_the_crash(&lined), None);
         let [_, (_, _, bodies)] = mouths(&lined, &sealed.bodies);
         assert_eq!(bodies.len(), 2, "seed {seed}");
+        assert!(bodies.iter().all(|body| body.row_id() != "car_accident"));
+    }
+}
+
+#[test]
+fn the_crash_does_not_stand_in_a_side_street_that_is_a_pedestrian_one() {
+    // The second side street runs up, in the corridor 3, beside the blocks of row 4.
+    let city = city_with(|draft| {
+        draft.add_precinct(PrecinctSpan {
+            runs_up: true,
+            corridor: 3,
+            from_block: 4,
+            to_block: 4,
+        });
+    });
+    let (x, y, runs_up) = AT_ITS_SECOND_END;
+    assert!(city.map().is_a_precinct(&city.street(x, y, runs_up)));
+    let mut laid = lesson(&city).found().clone();
+    laid.named_mouths
+        .insert((key(x, y, runs_up), false), "car_accident_seal".to_owned());
+    let case = Case {
+        tutorial: Some(TutorialRoute::laid(laid, city.map())),
+        ..Case::default()
+    };
+    for seed in 0..6 {
+        let sealed = planned(&city, plain_day(), seed, &case, None);
+        let [_, (_, _, bodies)] = mouths(&city, &sealed.bodies);
+        assert!(!bodies.is_empty());
         assert!(bodies.iter().all(|body| body.row_id() != "car_accident"));
     }
 }
