@@ -698,6 +698,8 @@ fn faded_pieces_of_one_sheet_are_one_call_and_end_at_anything_else() {
     assert_eq!(programs, [0, super::FADED, 0, super::FADED]);
     assert_eq!(work.calls[1].quads.len(), 2);
     assert_eq!(work.numbers.len(), 2);
+    // What is faded is seen through, as every picture is: laid solid, smoke would be a dark box over the roof.
+    assert!(work.calls.iter().all(|call| call.is_laid_over));
 }
 
 #[test]

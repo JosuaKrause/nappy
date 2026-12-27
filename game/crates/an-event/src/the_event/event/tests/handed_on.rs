@@ -4,7 +4,9 @@
 //! another's value shows nowhere else: nothing in the core reads what it hands on.
 
 use super::*;
-use ports::{AbilityAsk, EventIs, EventSeen};
+use base::Rect;
+use facts::BodyStance;
+use ports::{AbilityAsk, EventIs, EventSeen, FrontNow, FrontParts};
 use rows::event_def::Look;
 use rows::{HoldSpec, HuntSpec, LethalSpec, NoticeSpec, PursuitSpec, RouteSpec, VehicleSpec};
 
@@ -340,6 +342,85 @@ fn a_look_is_told_of_the_power_the_arrow_and_how_loud_it_is() {
     assert_eq!(event.seen().intensity, 1.0);
     street.tell(&mut event, &EventWord::Silence);
     assert!(event.seen().intensity == 0.0 && event.seen().is_silenced);
+}
+
+/// The front of a house whose door is `tiles` north of where an event is asked for, its wall `head` px high.
+fn front_to_the_north(tiles: f64, head: f64) -> (FrontNow, FrontParts) {
+    let front = FrontNow {
+        house: 1,
+        side: base::Cell::new(0, 1),
+        wall: Rect::default(),
+        door: here() + Vec2::new(0.0, -32.0 * tiles),
+        inward: Vec2::new(0.0, -1.0),
+        floors: 3,
+    };
+    let parts = FrontParts {
+        head,
+        ..FrontParts::default()
+    };
+    (front, parts)
+}
+
+#[test]
+fn a_street_fire_burns_on_the_front_a_tile_north_of_it_looked_for_once() {
+    let head = |event: &Event| event.seen().front.as_ref().map(|front| front.head);
+    let mut street = Street::new();
+    let fire = street.rows.by_id("burning_building").expect("a row");
+    for (tiles, found) in [(1.0, Some(-96.0)), (1.5, None)] {
+        street.fronts.fronts = vec![front_to_the_north(tiles, -96.0)];
+        let mut event = street.with(&fire, Vec::new());
+        street.step(&mut event, STEP);
+        assert_eq!(head(&event), found, "{tiles} tiles off");
+        // Whatever stands there later, it is not asked again.
+        street.fronts.fronts = vec![front_to_the_north(0.5, -64.0)];
+        street.step(&mut event, STEP);
+        assert_eq!(head(&event), found, "{tiles} tiles off, asked again");
+    }
+}
+
+#[test]
+fn neither_the_fire_on_the_stairs_nor_a_thing_that_is_no_fire_asks_for_a_front() {
+    let mut street = Street::new();
+    street.fronts.fronts = vec![front_to_the_north(1.0, -96.0)];
+    let stairs = Rc::clone(street.rows.building_fire());
+    for row in [stairs, row_of(|_| {})] {
+        let mut event = street.with(&row, Vec::new());
+        street.step(&mut event, STEP);
+        assert!(event.seen().front.is_none(), "{}", row.id());
+    }
+}
+
+#[test]
+fn a_look_is_told_how_a_body_stands_and_where_a_huts_door_is_wherever_it_is_put() {
+    let mut street = Street::new();
+    let row = row_of(|d| d.body = disc());
+    // Two tiles of sidewalks beside streets that run up, the houses west of the one and east of the other.
+    let beside = |street: &Street, inward: base::Cell| {
+        let world: &dyn facts::WorldMap = &street.ground;
+        let tiles = (0..60).flat_map(|x| (0..60).map(move |y| base::Cell::new(x, y)));
+        let mut found = tiles.filter(|&tile| world.sidewalk_inward(tile) == inward);
+        world.tile_to_world(found.next().expect("such a sidewalk"))
+    };
+    let (west, east) = (
+        beside(&street, base::Cell::new(-1, 0)),
+        beside(&street, base::Cell::new(1, 0)),
+    );
+    let mut event = street.spawned(&Spawn::at(&row, west, Vec2::new(0.0, 1.0)), Vec::new());
+    for (at, doorway) in [
+        (west, base::Cell::new(1, 0)),
+        (east, base::Cell::new(-1, 0)),
+    ] {
+        street.tell(&mut event, &EventWord::MoveTo(at));
+        let seen = event.seen();
+        assert_eq!(seen.doorway, doorway);
+        let stance = seen.stance.as_deref().expect("how it stands");
+        let world: &dyn facts::WorldMap = &street.ground;
+        let stands = BodyStance::of(world, &row, at, Vec2::new(0.0, 1.0));
+        assert_eq!(stance.row().id(), row.id());
+        assert_eq!(stance.center(), stands.center());
+        assert_eq!(stance.lies_vertically(), stands.lies_vertically());
+        assert_eq!(seen.footprint, stance.footprint());
+    }
 }
 
 #[test]
