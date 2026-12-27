@@ -35,7 +35,8 @@ pub struct EventNow {
     /// What it stands on, `None` for one with no solid part. It lies along [`EventSeen::axis`]. A car has one as soon as it
     /// stood clear of her once, driving or not.
     pub solid: Option<(GroundShape, Vec2)>,
-    /// The box round that, turned as it is.
+    /// The box round that, turned as it is. **A car that drives has an empty one at its middle**: its body is
+    /// [`EventNow::solid`], as long as its vehicle, and closes no ground.
     pub solid_box: Option<Rect>,
     /// What it draws, on the ground.
     pub drawn: Rect,
@@ -481,7 +482,12 @@ pub enum EventWord {
     ForgetHerRun,
 }
 
-/// A door a figure goes in at.
+/// A figure is sent in at the power station's front door, and is gone there.
+///
+/// **Which door is not this word's to say.** It goes to the station's (`facts::StationWay`) and waits at every hut in
+/// front of it, so nobody reads the three fields. Whoever sends it owes the first way alone, as the event's route, which
+/// `facts::StationWay::first_way` lays. The event lays the flood toward the door anew as it hears this, and by it gives
+/// the figure its way again where ground shuts on it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DoorIn {
     pub door: Vec2,
@@ -506,6 +512,8 @@ pub struct EventSeen {
     /// The way its long side runs.
     pub axis: Vec2,
     pub phase: EventPhase,
+    /// What the event is, whole, for the rule of a pose, which asks more of it than the three below say again.
+    pub is: EventIs,
     /// As the three of [`EventIs`], none of which is a phase by another name: a pose hangs on them. One that holds still
     /// through its warning does so while it is telegraphing and its row says so ([`EventDef::holds_still`]).
     pub is_waiting: bool,
@@ -559,6 +567,15 @@ pub struct EventSeen {
     pub trail_covered: f64,
     /// The door of its hut stands open, for a guard who comes out of it.
     pub is_its_door_open: bool,
+    /// What its figures and animals are drawn by that goes on from step to step; the event takes it on in its step.
+    pub carried: crate::Carried,
+    /// How it stands on its street, made where it is put down: what a parked vehicle, what fills a sidewalk, what
+    /// shuts a whole street and a roadblock's pieces are drawn from. `None` until it stands somewhere.
+    pub stance: Option<Rc<BodyStance>>,
+    /// The way from a hut's place to its doorway ([`facts::hut_doorway`]), which picks its booth.
+    pub doorway: Cell,
+    /// The front behind a street fire, asked once, `None` where it burns on none or the row is no such fire.
+    pub front: Option<Rc<crate::FrontParts>>,
 }
 
 /// One bird or beast of a flock.
@@ -591,9 +608,13 @@ pub struct PostsSeen {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FarGuardSeen {
     pub place: Vec2,
+    /// Where he was a step before, for drawing him between the two.
+    pub place_before: Vec2,
     pub heading: Vec2,
     /// px he has walked, which his stride is read from.
     pub travelled: f64,
+    /// The way of eight he is drawn in, kept until he has turned well past it.
+    pub way: u8,
 }
 
 /// The place `back` px behind the last of `trail`, along it; past its oldest place on in the same line. The old
@@ -635,6 +656,7 @@ impl EventSeen {
             facing: event.facing,
             axis: event.facing,
             phase: event.phase,
+            is: event.is,
             is_waiting: event.is.waiting,
             is_telegraphing: event.is.telegraphing,
             is_standing_for_its_notice: event.is.standing_for_its_notice,
@@ -664,6 +686,10 @@ impl EventSeen {
             trail: Vec::new(),
             trail_covered: 0.0,
             is_its_door_open: false,
+            carried: crate::Carried::default(),
+            stance: None,
+            doorway: Cell::ZERO,
+            front: None,
         }
     }
 }

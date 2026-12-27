@@ -124,6 +124,8 @@ func _node(item: Dictionary) -> CanvasItem:
 				for piece in RectCut.parts(_rect(item.on), texture.get_size(), _place(item.anchor)):
 					var from := RectCut.offset_of(piece.position, texture.get_size(), _place(item.anchor))
 					node.draw_texture_rect_region(texture, piece, Rect2(from, piece.size), tint))
+		"faded":
+			node.draw.connect(func() -> void: _draw_faded(node, item))
 		"oval":
 			node.draw.connect(func() -> void:
 				node.draw_texture_rect(_atlas.region(GroundShape.SHADOW_OVAL_PICTURE), _rect(item.on), false, Palette.SHADOW))
@@ -175,6 +177,21 @@ func _draw_picture(node: Node2D, item: Dictionary, tint: Color, by: Vector2) -> 
 	var side := -1.0 if item.get("mirror", false) else 1.0
 	node.draw_set_transform(on.get_center(), item.get("angle", 0.0), Vector2(side, 1.0))
 	node.draw_texture_rect(texture, Rect2(-on.size * 0.5, on.size), false, tint)
+
+## As `EventDrawer.paint_faded()` lays it.
+func _draw_faded(node: Node2D, item: Dictionary) -> void:
+	var texture := _atlas.region(item.p)
+	var whole := _rect(item.whole)
+	var outline := _places(item.points)
+	var texels := texture.region.size / whole.size
+	var on_the_page := PackedVector2Array()
+	var colours := PackedColorArray()
+	for i in outline.size():
+		var texel := ((outline[i] - whole.position) * texels).clamp(Vector2(0.5, 0.5),
+				texture.region.size - Vector2(0.5, 0.5))
+		on_the_page.append((texture.region.position + texel) / texture.atlas.get_size())
+		colours.append(Color(1.0, 1.0, 1.0, item.shares[i]))
+	node.draw_polygon(outline, colours, on_the_page, texture.atlas)
 
 func _draw_carets(node: Node2D, item: Dictionary) -> void:
 	var tips: Array[Vector2] = [_place(item.at)]
