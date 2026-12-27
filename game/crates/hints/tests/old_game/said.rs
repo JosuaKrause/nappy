@@ -9,7 +9,7 @@ use facts::{BodyStance, CityMap, EventId, Today, ways::tutorial_route::TutorialR
 use hints::{Around, HintWatch, Says};
 use paint::FakePictures;
 use ports::{Alert, EventNow, EventPhase, EventSeen, HerNow, SeenGround, Told};
-use rows::{EventCatalogue, PictureSizes, barrier_kit, picture_sizes::PictureSize};
+use rows::{EventCatalogue, EventDef, PictureSizes, barrier_kit, picture_sizes::PictureSize};
 use std::{collections::BTreeMap, path::Path, rc::Rc};
 
 fn bits(text: &str) -> f64 {
@@ -237,6 +237,29 @@ fn read(text: &str) -> Walk {
     walk
 }
 
+/// **`row` as the plan held it where it stands**: a row that takes its length from its street is as long as that
+/// street. A region's wall holds other bodies under the same id, one as long as the road and one a round one at an
+/// alley's mouth; each is told by the shape that was recorded, and made with it.
+fn as_planned(row: Rc<EventDef>, fields: &[String]) -> Rc<EventDef> {
+    if !row.body().spans_a_street() {
+        return row;
+    }
+    let as_it_is = row.on_the_street_at(place(&fields[3]));
+    if fields[8] == "-" {
+        return as_it_is;
+    }
+    let mut n = Numbers::of(&fields[8]);
+    let is_rect = n.flag();
+    let (half_length, radius) = (n.next(), n.next());
+    let stood = live::shape(is_rect, half_length, radius, n.place());
+    if as_it_is.ground_shape() == Some(stood) {
+        return as_it_is;
+    }
+    let mut draft = row.redraft();
+    draft.body = row.body().reshaped(stood);
+    draft.build()
+}
+
 /// One event of a step, made as the old one stood.
 fn event(fields: &[String], rows: &EventCatalogue, map: &CityMap) -> Recorded {
     // A day's row may be a hotter one of the same id, which is told apart by how far it is heard.
@@ -248,12 +271,7 @@ fn event(fields: &[String], rows: &EventCatalogue, map: &CityMap) -> Recorded {
         .flat_map(|row| (0..=4).map(|level| rows.heated(row, level)))
         .find(|row| row.heard_within() == heard)
         .unwrap_or_else(|| panic!("no row {} heard within {heard}", fields[1]));
-    // The plan holds a row that takes its length from its street as long as the street it stands on.
-    let row = if row.body().spans_a_street() {
-        row.on_the_street_at(place(&fields[3]))
-    } else {
-        row
-    };
+    let row = as_planned(row, fields);
     let id = id_of(&fields[0]);
     let mut now = EventNow::standing(&row, place(&fields[3]));
     now.id = id;

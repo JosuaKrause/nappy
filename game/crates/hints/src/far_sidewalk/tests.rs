@@ -1,5 +1,5 @@
 use super::*;
-use crate::testing::{Ground, frame};
+use crate::testing::{Ground, JUNCTION, frame};
 
 fn street(ground: &Ground) -> FarSidewalk {
     FarSidewalk::new(ground.now(), ground.walk(0, 6), Vec2::RIGHT)
@@ -215,4 +215,47 @@ fn walking_her_street_over_a_side_street_is_her_side_and_the_road_of_her_own_is_
         HerPlace::OnHerSide,
         "no far side"
     );
+}
+
+#[test]
+fn the_lanes_lie_where_each_streets_own_tiles_do() {
+    // The game's streets have tiles of their own width, and a street up the screen a road of three tiles to the
+    // other's two. From the middle of her two lanes: her lanes either side, the far sidewalk's two lanes, and
+    // the far sidewalk's two edges.
+    let cases = [
+        (true, 20.0, 188.0, 228.0, 168.0, 248.0),
+        (false, 18.0, 150.0, 186.0, 132.0, 204.0),
+    ];
+    for (runs_up, lane, nearer, farther, near, far) in cases {
+        let ground = Ground::new();
+        let lattice = &ground.lattice;
+        let rect = lattice.street_rect(JUNCTION, !runs_up);
+        let band = lattice.sidewalk_bands(rect, !runs_up)[0];
+        let along = if runs_up {
+            Cell::new(0, 3)
+        } else {
+            Cell::new(3, 0)
+        };
+        let beside = if runs_up { Cell::RIGHT } else { Cell::DOWN };
+        let her =
+            (ground.at(band.position + along) + ground.at(band.position + along + beside)) * 0.5;
+        let direction = if runs_up { Vec2::DOWN } else { Vec2::RIGHT };
+        let across = beside.to_vec2();
+        let street = FarSidewalk::new(ground.now(), her, direction);
+        let out = |point: Vec2| (point - her).dot(across);
+        assert_eq!(out(street.farthest_lane_abreast_of(her - across)), lane);
+        assert_eq!(out(street.farthest_lane_abreast_of(her + across)), -lane);
+        assert_eq!(street.room_beside(Rect::at(her, Vec2::ZERO)), lane * 2.0);
+        let far_lane = |from: Vec2| out(street.farthest_far_lane_from(from).expect("a far side"));
+        assert_eq!(far_lane(her), farther);
+        assert_eq!(far_lane(her + across * 400.0), nearer);
+        for (at, is_across) in [
+            (near - 1.0, false),
+            (near + 1.0, true),
+            (far - 1.0, true),
+            (far + 1.0, false),
+        ] {
+            assert_eq!(street.stands_across(her + across * at), is_across, "{at}");
+        }
+    }
 }

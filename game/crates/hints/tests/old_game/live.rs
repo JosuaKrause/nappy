@@ -123,7 +123,9 @@ pub fn guard(has_chatted: bool, inspects_her: bool) -> GuardNow {
 pub fn shape(is_rect: bool, half_length: f64, radius: f64, half_extents: Vec2) -> GroundShape {
     if is_rect {
         GroundShape::rect(half_extents)
+    } else if half_length > 0.0 {
+        GroundShape::segment(half_length, radius)
     } else {
-        GroundShape::new(half_length, radius)
+        GroundShape::point(radius)
     }
 }
