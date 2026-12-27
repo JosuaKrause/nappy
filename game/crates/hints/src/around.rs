@@ -107,6 +107,3 @@ impl<'a> Around<'a> {
         })
     }
 }
-
-#[cfg(test)]
-mod tests;

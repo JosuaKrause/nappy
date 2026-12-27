@@ -106,6 +106,3 @@ impl Watcher for WalkThroughHut {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

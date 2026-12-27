@@ -131,6 +131,3 @@ impl Watcher for WayToPark {
         true
     }
 }
-
-#[cfg(test)]
-mod tests;

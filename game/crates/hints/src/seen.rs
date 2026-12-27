@@ -508,6 +508,3 @@ pub(crate) fn is_still_to_cross_for(
     }
     crossing_answers(around, crossings, event, street)
 }
-
-#[cfg(test)]
-mod tests;

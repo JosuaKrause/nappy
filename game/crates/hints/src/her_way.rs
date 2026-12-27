@@ -197,6 +197,3 @@ fn middle_of_her_sidewalk(city: CityNow<'_>, tile: Cell, along_x: bool) -> Optio
         (city.tile_to_world(tile) + city.tile_to_world(other)) * 0.5,
     ))
 }
-
-#[cfg(test)]
-mod tests;

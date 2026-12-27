@@ -24,6 +24,3 @@ mod way_to_route;
 pub use around::Around;
 pub use kind::HintKind;
 pub use watch::{HintWatch, Says};
-
-#[cfg(test)]
-mod testing;

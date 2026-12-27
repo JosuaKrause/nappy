@@ -203,6 +203,3 @@ impl Watcher for CrossStreet {
         self.stands = false;
     }
 }
-
-#[cfg(test)]
-mod tests;

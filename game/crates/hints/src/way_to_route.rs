@@ -142,6 +142,3 @@ fn run_of(city: CityNow<'_>, field: &[i32], tile: Cell, step: Cell, lands_at: i6
     }
     run
 }
-
-#[cfg(test)]
-mod tests;

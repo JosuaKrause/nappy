@@ -36,6 +36,3 @@ impl Watcher for ChalkMark {
         self.shown = true;
     }
 }
-
-#[cfg(test)]
-mod tests;

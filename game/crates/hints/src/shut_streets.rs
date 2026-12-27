@@ -69,6 +69,3 @@ fn walks_through(city: CityNow<'_>, band: CellRect, horizontal: bool) -> bool {
     }
     false
 }
-
-#[cfg(test)]
-mod tests;

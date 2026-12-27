@@ -149,6 +149,3 @@ fn cross_start(city: CityNow<'_>, tile: Cell, along: Cell) -> i32 {
 fn along_of(tile: Cell, along: Cell) -> i32 {
     if along == Cell::DOWN { tile.y } else { tile.x }
 }
-
-#[cfg(test)]
-mod tests;

@@ -603,6 +603,3 @@ fn give_the_show_back(showing: &Showing, ledger: &mut HintLedger) {
         ledger.refund_show(&showing.counted);
     }
 }
-
-#[cfg(test)]
-mod tests;

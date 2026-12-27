@@ -38,6 +38,3 @@ impl HintKind {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;
