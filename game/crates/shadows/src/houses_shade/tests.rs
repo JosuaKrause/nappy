@@ -646,3 +646,35 @@ fn work_ahead_stops_among_the_roofs_too() {
     let total = over(&roofs).work_ahead(all, usize::MAX);
     assert_eq!(over(&roofs).work_ahead(all, total - 1), total - 1);
 }
+
+/// Carried from `tests/test_ground_shadow.gd`, for the shade the houses throw: it lies under everything that stands, and
+/// it is what is cast and nothing else, however often the picture is taken. A square of ground is worked out once and kept,
+/// so the same view lays the same shade again, and a view that moved lays none of the one before.
+#[test]
+fn the_shade_on_the_ground_lies_under_what_stands_and_is_the_same_each_time_it_is_drawn() {
+    let near = roof((10, 10, 4, 4), 1, &[]);
+    let far = roof((90, 90, 2, 2), 1, &[]);
+    let shades = over(&[near, far]);
+    let drawn = |view| {
+        let mut list = DrawList::default();
+        list.begin(PictureNow {
+            view,
+            ..PictureNow::default()
+        });
+        shades.draw_on_the_ground(&mut list);
+        list.drawn().to_vec()
+    };
+    let here = Rect::new(0.0, 0.0, 800.0, 800.0);
+    let first = drawn(here);
+    assert!(!first.is_empty());
+    assert!(first.iter().all(|one| one.layer < paint::Layer::Entities));
+    let left = shades.work_ahead(here, usize::MAX);
+    assert_eq!(
+        left, 1,
+        "of what is here only the roof was not worked out yet"
+    );
+    assert_eq!(drawn(here), first);
+    let there = drawn(Rect::new(2800.0, 2800.0, 300.0, 300.0));
+    assert!(!there.is_empty() && there.iter().all(|one| !first.contains(one)));
+    assert_eq!(drawn(here), first);
+}

@@ -199,10 +199,20 @@ pub struct ProposedMoves {
 
 impl ProposedMoves {
     /// Where the move numbered `the_move` lies in `moves`, which is sorted by number.
+    ///
+    /// The numbers are given out in a row, so it lies as many places before its number as have left before it: the
+    /// search is over the places between that all left before it and that none did, which is one place on most days. Every
+    /// walker asks several times a step.
     fn index_of(&self, the_move: MoveId) -> Option<usize> {
-        self.moves
+        let end = self.moves.len();
+        let number = usize::try_from(the_move.0).ok()?;
+        let gone = usize::try_from(self.next).ok()? - end;
+        let from = number.saturating_sub(gone).min(end);
+        let to = number.saturating_add(1).min(end).max(from);
+        self.moves[from..to]
             .binary_search_by_key(&the_move, |&(id, _)| id)
             .ok()
+            .map(|index| from + index)
     }
 
     /// The move numbered `the_move`; none once its mover has left.

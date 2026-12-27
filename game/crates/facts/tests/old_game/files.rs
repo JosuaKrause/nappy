@@ -1,5 +1,6 @@
 //! The files the old game wrote, and the cities among them. They stand in `answers/`; `OLD_GAME_ANSWERS` names the folder
-//! of a larger set. `game/recordings/facts/ask.sh` writes both.
+//! of a larger set. `game/recordings/facts/ask.sh` writes both. The results of whole dawns stand in `dawns/`, or in the
+//! folder `DAWN_ANSWERS` names; `game/recordings/dawn/record.sh` writes those.
 
 use base::{CitySizes, Json, OrderedMap, StreetLattice};
 use facts::CityMap;
@@ -23,13 +24,38 @@ pub struct MadeCity {
     pub value: Json,
 }
 
+/// The folder of the small set `small`, or the one `variable` names in its place.
+fn folder(variable: &str, small: &str) -> PathBuf {
+    std::env::var_os(variable).map_or_else(
+        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(small),
+        PathBuf::from,
+    )
+}
+
 fn path(name: &str) -> PathBuf {
-    std::env::var_os("OLD_GAME_ANSWERS")
-        .map_or_else(
-            || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/old_game/answers"),
-            PathBuf::from,
-        )
-        .join(name)
+    folder("OLD_GAME_ANSWERS", "tests/old_game/answers").join(name)
+}
+
+fn dawns() -> PathBuf {
+    folder("DAWN_ANSWERS", "tests/old_game/dawns")
+}
+
+/// A file of the dawns.
+pub fn dawn_text(name: &str) -> String {
+    let path = dawns().join(name);
+    std::fs::read_to_string(&path).unwrap_or_else(|why| panic!("{}: {why}", path.display()))
+}
+
+/// The names of the dawns' files of results, sorted.
+pub fn dawn_results() -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(dawns())
+        .expect("the folder of the dawns")
+        .map(|entry| entry.expect("an entry of the folder").file_name())
+        .map(|name| name.into_string().expect("a name in letters"))
+        .filter(|name| name.ends_with(".json"))
+        .collect();
+    names.sort();
+    names
 }
 
 pub fn bytes(name: &str) -> Vec<u8> {

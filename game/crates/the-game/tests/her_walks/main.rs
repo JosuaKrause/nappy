@@ -18,7 +18,10 @@ mod recorded;
 use base::{Vec2, tuning::PLAYER_BODY_RADIUS};
 use facts::{WorldMap, map::world_map::OpenGround};
 use her::{Baby, Her, HerMakeup};
-use ports::{ExcitementSources, GroundForTheBaby, HerFigure, HerOrder, Slide, TakesOrders};
+use ports::{
+    ExcitementSources, GroundForTheBaby, HerFigure, HerOrder, HerPlaced, Slide, TakesHerPlace,
+    TakesOrders,
+};
 use recorded::{Step, Walk, walks};
 use slide::BodySlide;
 
@@ -105,6 +108,64 @@ fn she_walks_as_in_the_old_game() {
     // The way through the park's gate alone touches nothing.
     let through: Vec<&usize> = held_up.iter().filter(|steps| **steps == 0).collect();
     assert!(walks.len() > 1 && through.len() <= 1, "{held_up:?}");
+}
+
+/// Each walk by its keys, and the same walk with where each step left her handed in, as a comparison with a recording
+/// plays it: she, the camera and the baby's meter end every step in the same state. `went` alone may differ, in a walk in
+/// which she is shoved, since where she is handed in is where the push left her.
+#[test]
+fn a_walk_played_from_its_places_ends_each_step_as_the_walk_played_by_its_keys() {
+    let world = OpenGround::new(base::GroundRule::shipped());
+    let (mut compared, mut pushed) = (0, 0);
+    for walk in walks() {
+        let is_shoved = walk
+            .steps
+            .iter()
+            .flat_map(|step| &step.orders)
+            .any(|order| matches!(order, HerOrder::Shove(_)));
+        let (mut walked, mut put) = (mother(walk.from), mother(walk.from));
+        let (mut walked_baby, mut put_baby) = (Baby::new(0.0, false), Baby::new(0.0, false));
+        let mut told = Vec::new();
+        for (index, step) in walk.steps.iter().enumerate() {
+            let at = format!("{}, step {index}", walk.name);
+            walked.carry_out(&step.orders);
+            put.carry_out(&step.orders);
+            let ground = step.meters.as_ref().map(|city| city.ground);
+            let ground = ground.unwrap_or(GroundForTheBaby::ORDINARY);
+            let nobody: &mut [&mut dyn ExcitementSources] = &mut [];
+
+            let own = walked.step(STEP, &step.keys, &world, &BodySlide, &walk.solid);
+            walked_baby.step(STEP, &own, &world, &ground, nobody, &mut told);
+            walked.note_the_camera();
+            let camera = (walked.camera().place(), walked.camera().margin());
+
+            let placed = HerPlaced {
+                place: own.place,
+                facing: own.facing,
+                velocity: own.velocity,
+                run_excess: own.run_excess,
+                stride: walked.seen().stride,
+            };
+            let mut there = put.step_to(STEP, &step.keys, &world, &placed);
+            put_baby.step(STEP, &there, &world, &ground, nobody, &mut told);
+            put.note_the_camera_at(camera.0, camera.1);
+
+            if there.went != own.went {
+                assert!(is_shoved, "{at}");
+                pushed += 1;
+                there.went = own.went;
+            }
+            assert_eq!(there, own, "{at}");
+            assert_eq!(put.seen(), walked.seen(), "{at}");
+            let noted = (put.camera().place(), put.camera().margin());
+            assert_eq!(noted, camera, "{at}");
+            assert_eq!(put_baby.now(), walked_baby.now(), "{at}");
+            walked.end_the_step();
+            put.end_the_step();
+            compared += 1;
+        }
+    }
+    assert!(compared > 4000 && pushed > 0, "{compared} {pushed}");
 }
 
 /// Each slide asked from the old game's own place, with the way she faced there: no angle has a part in it, so it is held

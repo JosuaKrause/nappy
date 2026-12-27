@@ -4,14 +4,16 @@
 
 use base::vehicle_footprint::CROWD_CAR;
 use base::{
-    Cell, CitySizes, GroundRule, HerGround, Rect, StreetLane, StreetLattice, TileType, Vec2,
+    Cell, CitySizes, GroundRule, HerGround, Json, Rect, StreetLane, StreetLattice, TileType, Vec2,
     VehicleFootprint,
 };
 use facts::{CityDraft, DrivenWay, OpenGround, TrafficSignals, WorldMap};
 use ports::{
-    AllThatLands, Berth, CrosswalkWish, FakeCity, Gives, HerCrossing, HerNow, HerOnTheStreet,
-    bump_direction, bump_overlap, expected_impact, net_landed,
+    AllThatLands, Berth, CrosswalkWish, FakeCity, FrontParts, Gives, HerCrossing, HerNow,
+    HerOnTheStreet, bump_direction, bump_overlap, expected_impact, middle_of_the_fire, net_landed,
 };
+use rows::PictureSizes;
+use rows::city_kit::Entrance;
 
 fn bytes<const N: usize>(word: &str) -> [u8; N] {
     assert_eq!(word.len(), N * 2, "{word}");
@@ -295,6 +297,69 @@ fn costs(lines: &str) -> usize {
         compared += 1;
     }
     compared
+}
+
+/// The words of a list, none where it is written `-`.
+fn listed(word: &str) -> impl Iterator<Item = &str> {
+    word.split(',').filter(|one| *one != "-")
+}
+
+fn cell(word: &str) -> Cell {
+    let (x, y) = word.split_once(':').expect("a cell");
+    let number = |part: &str| part.parse().expect("a number");
+    Cell::new(number(x), number(y))
+}
+
+/// The front a line of `fire.txt` puts together, and the old game's middle of its fire: `INF` there where nothing burns.
+fn a_burning_front(words: &[&str]) -> (FrontParts, f64) {
+    let spot = |word: &str| (word != "-").then(|| place(word));
+    let windows = listed(words[1]).map(|window| {
+        let (which, at) = window.rsplit_once(':').expect("a window and its place");
+        (cell(which), place(at))
+    });
+    let entrances = [
+        Entrance::WithAVase,
+        Entrance::FramingTheWindow,
+        Entrance::UnderAFace,
+    ];
+    let stone = (words[8] != "-").then(|| {
+        let (which, at) = words[8].split_once(':').expect("which and where");
+        (
+            entrances[which.parse::<usize>().expect("a number")],
+            place(at),
+        )
+    });
+    let parts = FrontParts {
+        windows: windows.collect(),
+        tall: listed(words[2]).map(cell).collect(),
+        kept_from_fire: listed(words[3]).map(cell).collect(),
+        in_stone: listed(words[4]).map(cell).collect(),
+        entrance: spot(words[5]),
+        shops: listed(words[6]).map(place).collect(),
+        portico: spot(words[7]),
+        stone_entrance: stone,
+        ..FrontParts::default()
+    };
+    (parts, float(words[9]))
+}
+
+#[test]
+fn the_middle_of_a_fire_is_the_old_games_on_every_kind_of_front() {
+    let file = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../rows/data/picture_sizes.json"
+    );
+    let text = std::fs::read_to_string(file).expect("the baked sizes");
+    let sizes = PictureSizes::read(&Json::parse(&text).expect("JSON")).expect("a whole table");
+    let mut compared = 0;
+    for line in include_str!("old_game/answers/fire.txt").lines() {
+        let words: Vec<&str> = line.split(' ').collect();
+        let (parts, theirs) = a_burning_front(&words);
+        let ours = middle_of_the_fire(&parts, &sizes).unwrap_or(f64::INFINITY);
+        assert_eq!(of(ours), of(theirs), "{line}");
+        compared += 1;
+    }
+    assert_eq!(compared, 1 + 16 + 3 + 3 + 60);
 }
 
 #[test]
