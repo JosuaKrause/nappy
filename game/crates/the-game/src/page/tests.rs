@@ -80,6 +80,7 @@ struct Desk {
     page: FakePage,
     loading: Loading,
     figures: Figures,
+    says: Option<String>,
     card: FakeCard,
 }
 
@@ -110,6 +111,7 @@ impl Desk {
             page: FakePage::default(),
             loading: Loading::default(),
             figures: Figures::default(),
+            says: None,
             card: FakeCard {
                 is_ready: true,
                 told: Vec::new(),
@@ -151,6 +153,8 @@ impl Desk {
             old_files: &mut OldFiles::default(),
             page: &mut self.page,
             loading: &mut self.loading,
+            says: &mut self.says,
+            clock: &|| 0.0,
             figures: &mut self.figures,
             surface: &mut self.card,
         });

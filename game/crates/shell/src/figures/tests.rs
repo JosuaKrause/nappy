@@ -19,6 +19,19 @@ fn turn(steps: u32, lost: f64) -> Turn {
 }
 
 #[test]
+fn what_is_noted_has_its_middle_and_its_worst_of_a_hundred_in_the_file() {
+    let mut figures = Figures::default();
+    for step in 1..=100 {
+        figures.note("a_step_ms", f64::from(step) / 10.0);
+        figures.note("cars_out", 34.0);
+    }
+    let file = read(&figures);
+    assert_eq!(number(&file, "a_step_ms_middle"), 5.0);
+    assert_eq!(number(&file, "a_step_ms_worst_of_a_hundred"), 9.9);
+    assert_eq!(number(&file, "cars_out_middle"), 34.0);
+}
+
+#[test]
 fn the_file_says_how_often_and_how_long() {
     let mut figures = Figures::default();
     for (now, work) in [(0.0, 1.0), (20.0, 2.0), (40.0, 6.0), (110.0, 3.0)] {

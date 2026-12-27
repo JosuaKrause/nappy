@@ -22,7 +22,9 @@ city-dressing = { path = "crates/city-dressing" }
 city-making = { path = "crates/city-making" }
 closures-and-regions = { path = "crates/closures-and-regions" }
 controls = { path = "crates/controls" }
+crowd = { path = "crates/crowd" }
 figures = { path = "crates/figures" }
+finding-the-way = { path = "crates/finding-the-way" }
 her = { path = "crates/her" }
 houses = { path = "crates/houses" }
 painter = { path = "crates/painter" }

@@ -662,8 +662,9 @@ fn nothing_of_yesterday_stays() {
     run.run.header_mut().set_day(13);
     let made = Rc::clone(&run.made);
     let mut trace = RunTrace::new();
-    let (config, state) = (&run.config, &mut run.run);
-    run.day = Day::dawn(&mut run.city, state, config, &made, None, &mut trace);
+    let (made_of, days) = ((&run.config, &*made), (&mut run.run, &mut trace));
+    run.day = dawn(&mut run.city, &mut run.people, made_of, days, None);
+    run.lands = None;
     run.seconds = 0.0;
     assert_eq!(run.city.dressing.laid(), fresh.city.dressing.laid());
     let lights = run.city.signals.heads()[0].place();
@@ -833,12 +834,18 @@ fn a_look_at_another_place_begins_there() {
 fn the_list_says_what_is_scenery_and_what_is_she() {
     let mut play = play("");
     let counts = play.draw(1.0).counts();
-    let [(DrawKind::Scenery, city), (DrawKind::Player, her)] = counts[..] else {
+    let [
+        (DrawKind::Scenery, city),
+        (DrawKind::Crowd, crowd),
+        (DrawKind::Player, her),
+    ] = counts[..]
+    else {
         panic!("{counts:?}");
     };
     assert!(her >= 2 && city > her * 10, "{city} and {her}");
+    assert!(crowd >= 3, "the lesson's street has people: {crowd}");
     assert_eq!(
-        city + her,
+        city + crowd + her,
         play.list.drawn().len(),
         "and nothing is neither"
     );

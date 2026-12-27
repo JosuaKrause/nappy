@@ -4,7 +4,9 @@ use crate::made::FOUNTAIN;
 use crate::{City, Made};
 use atlas_and_ground::Ground;
 use base::{BlockPurpose, RunTrace, Vec2};
-use facts::{DawnWishes, DayStreets, DayWalk, FallPlaces, FireStreets, RegionPlan, RunState};
+use facts::{
+    BodyOwner, DawnWishes, DayStreets, DayWalk, FallPlaces, FireStreets, RegionPlan, RunState,
+};
 use her::{Baby, Her, HerMakeup};
 use ports::{Dressing, Fronts, HerFigure, HerOrder, LessonRoutes, TakesOrders};
 use routes::{LaidWalks, routes_for_day};
@@ -15,6 +17,9 @@ pub struct Day {
     pub(crate) streets: DayStreets,
     pub(crate) her: Her,
     pub(crate) baby: Baby,
+    pub(crate) spec: DaySpec,
+    /// The ground before her door is kept free of people until she has walked off it.
+    is_doorstep_held: bool,
     /// The parks' fountains, by their feet.
     pub(crate) fountains: Vec<Vec2>,
     length: f64,
@@ -89,7 +94,6 @@ impl Day {
             .lay_the_day(&mut city.today, day, &[], &kept_free, &kept_open);
         city.things
             .lay(&city.map, city.dressing.laid(), &made.pictures);
-        city.signals.restart_cycle();
         // The seals are who asks the houses which walls can fall and lets some of them fall. They come with step 3, so none does.
         let falls = FallPlaces::default();
         city.show_the_fallen(&falls, run, trace);
@@ -118,6 +122,8 @@ impl Day {
             streets,
             her,
             baby: Baby::new(0.0, false),
+            spec,
+            is_doorstep_held: false,
             fountains,
             length,
             seconds_left: length * config.daylight(),
@@ -127,6 +133,27 @@ impl Day {
     /// The day's clock goes on. Nothing ends at dusk yet: the light stays as it is then.
     pub(crate) fn pass(&mut self, delta: f64) {
         self.seconds_left = (self.seconds_left - delta).max(0.0);
+    }
+
+    /// Nobody sets out over the ground before her door while she stands there. Held once the day's people are there, and
+    /// given back in the first step in which she stands off it. Replaces `src/day/doorstep_hold.gd`.
+    pub(crate) fn hold_the_doorstep(&mut self, city: &mut City) {
+        let tiles = city.map.doorstep_tiles();
+        city.today
+            .obstruct_tiles(BodyOwner::Doorstep, &tiles, false);
+        self.is_doorstep_held = true;
+    }
+
+    /// Gives the doorstep back once she is off it, from where the step before left her.
+    pub(crate) fn watch_the_doorstep(&mut self, city: &mut City) {
+        if !self.is_doorstep_held {
+            return;
+        }
+        let stands_on = city.map.grid().tile_at(self.her.now().place);
+        if !city.map.doorstep_tiles().contains(&stands_on) {
+            city.today.release_obstruction(BodyOwner::Doorstep);
+            self.is_doorstep_held = false;
+        }
     }
 
     /// How much of the day is left, 1 to 0.
