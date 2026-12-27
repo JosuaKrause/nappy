@@ -83,13 +83,12 @@ impl Front {
         self.title.close();
     }
 
-    /// Escape, the pause button or a window that was left: a pause opens where the day's moment takes one, and never over a
-    /// screen but a won day's.
+    /// Escape, the pause button or a window that was left while she walks: a pause opens where the day's moment takes one, and
+    /// over no screen but a won day's.
     pub fn open_the_pause(&mut self, play: &Play) -> bool {
         let over_a_screen = self.stands() == Stands::Summary;
         let may = match self.stands() {
-            Stands::Nothing => play.day().flow().takes_a_pause() && play.end().is_none(),
-            Stands::Summary => !self.summary.shows_a_loss(),
+            Stands::Nothing | Stands::Summary => play.flow().takes_a_pause(play.day().flow()),
             Stands::Title | Stands::Pause => false,
         };
         if may {
@@ -204,8 +203,7 @@ impl Front {
             self.edge.draw(now.camera, fit, &paper, list);
         }
         // The meters keep their colors over a loss and lie under the evening's screen.
-        let moment = play.day().flow().moment();
-        let is_over = matches!(moment, Moment::LossHeld(_) | Moment::Over(_));
+        let is_over = play.end().is_some();
         if self.shows_the_meters(play) || is_over {
             self.meters.begin(list.now());
             self.hud.draw(&now, fit, &paper, &mut self.meters);

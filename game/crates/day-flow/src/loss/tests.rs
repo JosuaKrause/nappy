@@ -39,6 +39,11 @@ fn with_no_cause_she_stands_below_the_sentence() {
     assert_eq!(aim(&told).center, Vec2::new(0.0, -270.0 / 1.25));
     told.words_end = 1.0;
     assert_eq!(aim(&told).center, Vec2::new(0.0, 0.0));
+    // With a cause the sentence moves nothing.
+    let cause = Some(Vec2::new(0.0, 100.0));
+    let mut told = framing(cause);
+    told.words_end = 350.0;
+    assert_eq!(aim(&told), aim(&framing(cause)));
 }
 
 #[test]
@@ -86,4 +91,68 @@ fn it_draws_the_grey_and_the_flash_while_it_runs() {
     let mut list = DrawList::default();
     hold.draw(view, view, &mut list);
     assert_eq!(list.drawn().len(), 0);
+}
+
+#[test]
+fn where_both_fit_they_stand_in_the_clear_middle_and_the_nearer_the_closer() {
+    let mut told = framing(Some(Vec2::new(0.0, 220.0)));
+    told.drawn.zoom = 1.0;
+    let near = aim(&told);
+    told.cause = Some(Vec2::new(0.0, 225.0));
+    let farther = aim(&told);
+    assert!(near.zoom > farther.zoom && farther.zoom >= 1.0);
+    // Half the way apart, on screen, is inside the clear middle: 35 % of half the screen's height.
+    let half = 225.0 * 0.5 * farther.zoom;
+    assert!(half <= 360.0 * 0.35 + 1e-3, "{half}");
+}
+
+#[test]
+fn a_cause_out_of_reach_keeps_her_own_zoom_at_any_zoom() {
+    let mut told = framing(Some(Vec2::new(0.0, 5000.0)));
+    told.drawn.zoom = 3.0;
+    let view = aim(&told);
+    assert_eq!(view.zoom, 3.0);
+    // Toward the cause, with her inside the margin: half the screen less 90, at this zoom.
+    assert_eq!(view.center, Vec2::new(0.0, 90.0));
+}
+
+#[test]
+fn a_turned_view_is_framed_along_its_own_axes() {
+    let mut told = framing(Some(Vec2::new(5000.0, 0.0)));
+    told.view_size = Vec2::new(720.0, 1280.0);
+    told.turned = std::f64::consts::FRAC_PI_2;
+    let view = aim(&told);
+    // The world is turned a quarter: its x axis lies along the screen's long side.
+    assert!((view.center.x() - 550.0).abs() < 1e-3, "{:?}", view.center);
+}
+
+#[test]
+fn the_corners_darken_with_the_ease_and_not_before() {
+    let mut hold = LossHold::begin(framing(None), &mut Vec::new());
+    hold.step(0.3, &mut Vec::new());
+    assert_eq!(hold.vignette(), 0.0);
+    hold.step(0.4, &mut Vec::new());
+    assert!(hold.vignette() > 0.0 && hold.vignette() < 0.85);
+    hold.step(0.4, &mut Vec::new());
+    assert_eq!(hold.vignette(), 0.85);
+}
+
+#[test]
+fn a_turned_screen_is_framed_by_its_new_size_and_angle() {
+    let mut told = framing(Some(Vec2::new(0.0, 225.0)));
+    let straight = aim(&told);
+    told.turned = std::f64::consts::FRAC_PI_2;
+    let turned = aim(&told);
+    assert!(
+        straight.zoom < 1.2 && turned.zoom == 1.25,
+        "{straight:?} {turned:?}"
+    );
+    let mut hold = LossHold::begin(framing(Some(Vec2::new(0.0, 225.0))), &mut Vec::new());
+    hold.turn(told.turned, SCREEN);
+    hold.step(2.0, &mut Vec::new());
+    assert_eq!(hold.view().zoom, 1.25);
+    let mut hold = LossHold::begin(framing(Some(Vec2::new(0.0, 225.0))), &mut Vec::new());
+    hold.turn(0.0, Vec2::new(720.0, 1280.0));
+    hold.step(2.0, &mut Vec::new());
+    assert_eq!(hold.view().zoom, 1.25, "the long side has the room");
 }

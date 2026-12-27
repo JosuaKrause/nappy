@@ -9,8 +9,8 @@ use atlas_and_ground::GroundAsk;
 use base::screen::DESIGN_SIZE;
 use base::{Cell, DrawKind, Rect, RunTrace, Vec2, tuning};
 use day_flow::{
-    DayOver, LossFraming, LossView, Mode, OpeningShot, RunFlow, SceneNews, StepOut, TheLoss,
-    finish_day, what_ended_the_day,
+    DayOver, LossFraming, LossView, Mode, Moment, OpeningShot, RunFlow, SceneNews, StepOut,
+    TheLoss, finish_day, what_ended_the_day,
 };
 use facts::{CityNow, RunState};
 use paint::{
@@ -20,8 +20,8 @@ use paint::{
 use ports::{
     AllThatLands, CITY_STEP, CameraWay, CrowdView, Dressing as _, EndsTheEventsDay,
     ExcitementSources, Fronts as _, GroundForTheBaby, HerKeys, HerOrder, HerOrders, HerPlaced,
-    InView, LiveEvents, Pause, SolidNearHer, SolidThings, SourceId, StepPart, Summary, TakesHerPlace,
-    TakesOrders, Told, WorkClock, all_that_lands,
+    InView, LiveEvents, Pause, SolidNearHer, SolidThings, SourceId, StepPart, Summary,
+    TakesHerPlace, TakesOrders, Told, WorkClock, all_that_lands,
 };
 use rows::RunConfig;
 use slide::BodySlide;
@@ -54,6 +54,15 @@ pub struct Placed {
 
 /// How long a step of the city is, in seconds, for what is said before the first one.
 const A_STEP: f64 = 1.0 / 30.0;
+
+/// What of a step a morning leaves out and stands before the scene that hands her over, but for the day's tick; and what the
+/// resistance's has the cars and the fronts do.
+const OWED_AS_SHE_IS_HANDED_OVER: [StepPart; 4] = [
+    StepPart::Header,
+    StepPart::Resistance,
+    StepPart::CarsMakeWay,
+    StepPart::FrontOrders,
+];
 
 /// The one owner of everything that changes.
 pub struct Play {
@@ -215,7 +224,7 @@ impl Play {
     pub fn step_to(&mut self, delta: f64, keys: HerKeys, at: Option<&Placed>) {
         self.told.clear();
         self.carried_out.clear();
-        let pause = self.pause();
+        let mut pause = self.pause();
         for part in CITY_STEP {
             let ended = self.end().is_some();
             let runs = if ended && pause == Pause::No {
@@ -227,14 +236,21 @@ impl Play {
                 continue;
             }
             let told_before = self.told.len();
+            let was_a_morning = pause == Pause::HerAndTheCity;
             self.take_the_part(part, delta, (keys, at));
+            if part == StepPart::LedByAScene && was_a_morning && self.pause() == Pause::No {
+                // She was handed over: the step is one of her walk from here on, and what went by as a morning is made up. The
+                // day's own tick is the flow's.
+                pause = Pause::No;
+                for owed in OWED_AS_SHE_IS_HANDED_OVER {
+                    self.take_the_part(owed, delta, (keys, at));
+                }
+            }
             if part.may_end_the_day() || part == StepPart::LedByAScene {
                 let told = &self.told[told_before..];
                 let city = self.city.now();
                 self.day.hear(told, city, &mut self.run, &mut self.trace);
-                if !ended && self.end().is_some() {
-                    self.settle_the_day();
-                }
+                self.settle_the_day();
                 let turned_home = self.told[told_before..].contains(&Told::ReturnBegan);
                 if turned_home && self.end().is_none() {
                     self.with_the_events(Events::owe_the_return);
@@ -371,7 +387,10 @@ impl Play {
     fn step_the_posters(&mut self, delta: f64) {
         let her = self.day.her.now();
         let view = self.day.her.camera().view(None);
-        let seen = (&view as &dyn InView, self.events.living() as &dyn LiveEvents);
+        let seen = (
+            &view as &dyn InView,
+            self.events.living() as &dyn LiveEvents,
+        );
         let says = (&mut self.told, &mut self.trace);
         let brings_somebody = self
             .city
@@ -565,7 +584,7 @@ impl Play {
             .evening
             .as_ref()
             .is_some_and(|said| said.tells_of_a_loss)
-            && matches!(day.flow.moment(), day_flow::Moment::Over(_))
+            && matches!(day.flow.moment(), Moment::LossShown(_))
         {
             let grey = Shine::LossDrain {
                 drained: 1.0,

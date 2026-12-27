@@ -7,11 +7,15 @@
 //! it. The walk into a way out of the city stands before her in both games, since the old game built the escape's city,
 //! and her with it, after that walk's node.
 //!
-//! A file is lines, a step's ending in its `S`: `A` a press or a screen's continue, or her put down somewhere; `T` what
-//! was told; `D` a walk about to start; `W` her door and the way out of it; `P` the shot's way; `H` the ground the shot
-//! keeps cars off; `L` what had landed on the baby; `C` the car that struck her; `K` what the beat on a loss framed; `O`
-//! an order to her; `S` how the day stands as the step ends. Behind a frame's steps: `V` the picture's length, her door
-//! and whether she is drawn over it; `F` the morning fade's cover.
+//! A file is lines, a step's ending in its `S`: `A` a press or a screen's continue, her put down somewhere, a save to
+//! pick up or the screen turned; `T` what was told; `D` a walk about to start; `W` her door and the way out of it; `P`
+//! the shot's way; `H` the ground the shot keeps cars off; `L` what had landed on the baby; `C` the car that struck her;
+//! `E` the events that stand (two names, whether it is over, the place and what it landed) and `X` the one that struck
+//! her; `K` what the beat on a loss framed; `U` whether the window left (`leave`), Escape (`esc`) or a pause owed from
+//! the morning (`owed`) opened the pause; `O` an order to her; `S` how the day stands as the step ends. Behind a frame's
+//! steps: `V` the picture's length, her door and whether she is drawn over it; `F` the morning fade's cover.
+//!
+//! A file whose name begins with `invincible` or `daylight` was played with that flag.
 
 use std::path::Path;
 use std::rc::Rc;
@@ -24,7 +28,7 @@ use day_flow::{
 };
 use facts::{CityMap, CityNow, RunState, Today, TutorialRoute, WalkPlace};
 use ports::{
-    Alert, BabyCue, CarId, CrowdId, EventNow, ExcitementSources, FakeCrowd, FakeEvents,
+    Alert, BabyCue, CarId, CrowdId, EventNow, EventPhase, ExcitementSources, FakeCrowd, FakeEvents,
     FakeEventsDay, FakeSources, FrontOrder, HerNow, HerOrder, HerPicture, HerSeen, Landed,
     LaneBodyNow, Pause, Told,
 };
@@ -353,6 +357,31 @@ fn ground<'a>(
     }
 }
 
+/// An event of an `E` line.
+struct Stood {
+    name: String,
+    name_at_a_loss: String,
+    is_gone: bool,
+    at: Vec2,
+    lately: f64,
+}
+
+fn stood(line: Line<'_>) -> Vec<Stood> {
+    line.words()
+        .chunks(4)
+        .map(|one| {
+            let of = numbers(one[3]);
+            Stood {
+                name: one[0].to_owned(),
+                name_at_a_loss: one[1].to_owned(),
+                is_gone: one[2] == "1",
+                at: place(of[0], of[1]),
+                lately: of[2],
+            }
+        })
+        .collect()
+}
+
 /// The test's root: the run and its screens, and the walk it has under way.
 struct Root {
     name: String,
@@ -375,6 +404,14 @@ struct Root {
     held: Vec<Order>,
     landed: Vec<(String, f64)>,
     struck: Option<Vec2>,
+    /// The events that stood as the day was lost, from the `E` line, and the one that struck her.
+    stood: Vec<Stood>,
+    striker: Option<usize>,
+    /// The run is picked up from a save, behind its brief.
+    is_resumed: bool,
+    /// The step under way, and those in which a pause owed from the morning opened.
+    at: usize,
+    owed: Vec<usize>,
     /// The day ended in this step at a way out of the city.
     takes_a_way_out: bool,
     /// The old step whose running is held only after the next one's lead.
@@ -402,6 +439,11 @@ impl Root {
             held: Vec::new(),
             landed: Vec::new(),
             struck: None,
+            stood: Vec::new(),
+            striker: None,
+            is_resumed: false,
+            at: 0,
+            owed: Vec::new(),
             takes_a_way_out: false,
             late: None,
         }
@@ -479,8 +521,12 @@ impl Root {
         }
         self.place = place(x, y);
         let rules = DayRules {
-            is_invincible: false,
-            daylight: 1.0,
+            is_invincible: self.name.starts_with("invincible"),
+            daylight: if self.name.starts_with("daylight") {
+                0.3
+            } else {
+                1.0
+            },
         };
         let under = ground(&spec, routed, self.city.as_ref(), self.route.as_ref());
         let day = Day::new(spec.clone(), rules, self.place, under);
@@ -507,7 +553,12 @@ impl Root {
     fn take_the_news(&mut self) {
         for news in std::mem::take(&mut self.news) {
             match news {
-                SceneNews::DayBegins => self.flow.engage(),
+                SceneNews::DayBegins => {
+                    self.flow.engage();
+                    if self.day().take_the_owed_pause() {
+                        self.owed.push(self.at);
+                    }
+                }
                 SceneNews::HoldCarsOn(held) => self.held.push(order(&[
                     held.area.position.x(),
                     held.area.position.y(),
@@ -566,16 +617,12 @@ impl Root {
     }
 
     /// A day that has just ended, if it has: settled, the screens told, and the beat or the walk out begun. `framed` is
-    /// the beat's line, where the old game held one. Nothing a second time for one day.
-    fn settle(&mut self, framed: Option<Line<'_>>, settled: &mut bool) {
+    /// the beat's line, where the old game held one.
+    fn settle(&mut self, framed: Option<Line<'_>>) {
         let Some(walk) = &self.walk else { return };
-        let Some(over) = walk.day.over().cloned() else {
-            *settled = false;
+        let Some(over) = walk.day.end_to_settle().cloned() else {
             return;
         };
-        if std::mem::replace(settled, true) {
-            return;
-        }
         let spec = walk.day.spec().clone();
         let mut events = FakeEvents::default();
         let rows = EventCatalogue::new(
@@ -583,9 +630,28 @@ impl Root {
             &Rc::new(StreetLattice::new(&CitySizes::of_the_game(), None)),
         );
         let mut from_herself = 0.0;
+        let mut ids = Vec::new();
+        for one in &self.stood {
+            let mut now = EventNow::standing(&rows.all()[0], one.at);
+            now.logged_name.clone_from(&one.name);
+            if one.is_gone {
+                now.phase = EventPhase::Gone;
+            }
+            let id = events.stand(now);
+            ids.push(id);
+            let landed = Landed {
+                lately: one.lately,
+                ever: one.lately,
+            };
+            events.landed.push((id, landed));
+        }
         for (name, points) in &self.landed {
             if name == "self" {
                 from_herself = *points;
+                continue;
+            }
+            // Where the events that stand are told, they are all of them.
+            if !self.stood.is_empty() {
                 continue;
             }
             let mut now = EventNow::standing(&rows.all()[0], Vec2::ZERO);
@@ -607,14 +673,17 @@ impl Root {
         }
         let sources = FakeSources(Vec::new());
         let loss = TheLoss {
-            struck: None,
+            struck: self
+                .striker
+                .map(|at| (ids[at], self.stood[at].name_at_a_loss.as_str())),
             events: Some(&events),
             crowd: Some((&crowd, &sources as &dyn ExcitementSources)),
             from_herself,
         };
         let (cause, behind) = what_ended_the_day(&over, &loss);
+        let day = &mut self.walk.as_mut().expect("the walk that ended").day;
         let end = finish_day(
-            &walk.day,
+            day,
             (&cause, behind),
             self.place,
             self.flow.escape_follows(),
@@ -659,7 +728,7 @@ impl Root {
             };
             let cause_at = place(cause_x, cause_y);
             let her = place(x, y);
-            let shown = (words_end == 0.0 && cause_at != her).then_some(cause_at);
+            let shown = (words_end == 0.0).then_some(cause_at);
             assert_eq!(
                 behind.map(|behind| across(behind.at)),
                 shown.map(across),
@@ -694,14 +763,21 @@ impl Root {
     }
 
     /// The press and the screens' continues that stand at a step's start. Answers whether a walk was started here.
-    fn press_or_continue(&mut self, step: &OldStep<'_>, door: Option<Door>) -> bool {
+    fn press_or_continue(
+        &mut self,
+        step: &OldStep<'_>,
+        door: Option<Door>,
+        shot: Option<Line<'_>>,
+    ) -> bool {
         let Some(words) = start_action(step) else {
             return false;
         };
         let mut started = false;
         match words[0] {
             "title" => {
-                if self.day().spec().opens_on_a_shot() {
+                if self.is_resumed {
+                    self.flow.open_brief(&mut self.told);
+                } else if self.day().spec().opens_on_a_shot() {
                     self.day().fade_from_the_title();
                 } else {
                     self.door = door;
@@ -729,6 +805,16 @@ impl Root {
                         self.flow.open_brief(&mut self.told);
                         started = true;
                     }
+                    // A resumed day is begun behind its brief as a title's press begins a fresh one.
+                    Step::Engage if self.day().spec().section_kind() == Section::None => {
+                        self.door = door;
+                        if self.day().spec().opens_on_a_shot() {
+                            let shot = shot.expect("the shot after the brief").numbers();
+                            self.open_with_a_shot(&shot);
+                        } else {
+                            self.open_the_door();
+                        }
+                    }
                     Step::Engage => {
                         let walk = self.walk.as_mut().expect("a brief's walk");
                         walk.day.engage(&mut self.news);
@@ -743,22 +829,63 @@ impl Root {
         started
     }
 
+    /// Day 1's morning from the old game's line of the shot: the walk waits at the door and the view starts back.
+    fn open_with_a_shot(&mut self, shot: &[f64]) {
+        let route = self.route.as_ref().expect("day 1's walk");
+        let lattice = &self.city.as_ref().expect("a city").lattice;
+        let line = OpeningShot::line_for(route, lattice);
+        let old_line: Vec<[f64; 2]> = shot[6..].chunks(2).map(|at| [at[0], at[1]]).collect();
+        let ours: Vec<[f64; 2]> = line.iter().copied().map(across).collect();
+        assert_eq!(ours, old_line, "{}: the shot's way", self.name);
+        let walk = self.door.as_ref().expect("a door behind the shot");
+        let walk = walk.walk(&mut self.orders);
+        let her = self.her();
+        let picture = Rect::new(shot[2], shot[3], shot[4], shot[5]);
+        let her_view = place(shot[0], shot[1]);
+        let day = &mut self.walk.as_mut().expect("a morning").day;
+        day.open_with_a_shot(walk, &line, her_view, picture, &her, &mut self.news);
+    }
+
+    /// The window left, Escape and a turned screen of a step: the pause opens where the old game opened it.
+    fn pause_and_turn(&mut self, step: &OldStep<'_>, here: &str) {
+        for line in step.of_kind("U") {
+            let words = line.words();
+            let opens = match words[0] {
+                "leave" => self.day().focus_lost(),
+                "esc" => {
+                    let day = &self.walk.as_ref().expect("a walk").day;
+                    self.flow.takes_a_pause(day)
+                }
+                _ => continue,
+            };
+            assert_eq!(opens, words[1] == "1", "{here}: the pause at {}", words[0]);
+        }
+        for line in step.of_kind("A") {
+            match line.words()[0] {
+                "turn" => self.day().screen_turned(0.0, place(720.0, 1280.0)),
+                "turn_back" => self.day().screen_turned(0.0, place(1280.0, 720.0)),
+                "resume" => self.is_resumed = true,
+                _ => {}
+            }
+        }
+    }
+
     /// What happens in a step after her own: what was told of the baby and of what hit her, the building's way out,
     /// and the walk that follows a section won.
-    fn after_her_step(&mut self, step: &OldStep<'_>, framed: Option<Line<'_>>, settled: &mut bool) {
+    fn after_her_step(&mut self, step: &OldStep<'_>, framed: Option<Line<'_>>) {
         for &line in &step.said {
             match line.kind {
                 "T" => {
                     if let Some(told) = heard(line) {
                         self.hear(&told);
-                        self.settle(framed, settled);
+                        self.settle(framed);
                     }
                 }
                 "A" if line.words()[0] == "reach" => {
                     if let Some(walk) = &mut self.walk {
                         walk.day.reach_the_exit();
                     }
-                    self.settle(framed, settled);
+                    self.settle(framed);
                 }
                 "A" if line.words()[0] == "tasks" => {
                     let resistance = self.run.resistance_mut();
@@ -803,20 +930,8 @@ impl Root {
         assert_eq!(yes(self.is_door_open), is_open, "{here}: her door");
         if self.day().advance_the_fade(picture) {
             let shot = shot.expect("the shot behind the black").numbers();
-            let route = self.route.as_ref().expect("day 1's walk");
-            let lattice = &self.city.as_ref().expect("a city").lattice;
-            let line = OpeningShot::line_for(route, lattice);
-            let old_line: Vec<[f64; 2]> = shot[6..].chunks(2).map(|at| [at[0], at[1]]).collect();
-            let ours: Vec<[f64; 2]> = line.iter().copied().map(across).collect();
-            assert_eq!(ours, old_line, "{here}: the shot's way");
             self.door = door;
-            let walk = self.door.as_ref().expect("a door behind the shot");
-            let walk = walk.walk(&mut self.orders);
-            let her = self.her();
-            let picture = Rect::new(shot[2], shot[3], shot[4], shot[5]);
-            let her_view = place(shot[0], shot[1]);
-            let day = &mut self.walk.as_mut().expect("a morning").day;
-            day.open_with_a_shot(walk, &line, her_view, picture, &her, &mut self.news);
+            self.open_with_a_shot(&shot);
             self.take_the_news();
         }
         let cover = self.day().fade().map(|fade| {
@@ -979,7 +1094,7 @@ fn walk_again(name: &str, text: &str) -> usize {
     let old = steps(text);
     let mut root = Root::new(name);
     let mut old_held = Vec::new();
-    let mut settled = false;
+    let mut old_owed = Vec::new();
     for (at, step) in old.iter().enumerate() {
         let here = format!("{name}, step {}", at + 1);
         let [delta, _, _, _, _, _, x, y, face_x, face_y, ..] = step.state[..] else {
@@ -996,6 +1111,20 @@ fn walk_again(name: &str, text: &str) -> usize {
             let of = line.numbers();
             root.struck = Some(place(of[0], of[1]));
         }
+        for line in step.of_kind("E") {
+            root.stood = stood(line);
+            root.striker = None;
+        }
+        for line in step.of_kind("X") {
+            root.striker = line.words()[0].parse().ok();
+        }
+        if step
+            .of_kind("U")
+            .any(|line| line.words()[..] == ["owed", "1"])
+        {
+            old_owed.push(at);
+        }
+        root.at = at;
         old_held.extend(step.of_kind("H").map(|line| order(&line.numbers())));
         if let Some(line) = step.of_kind("W").next() {
             root.door = Some(Door::of(line));
@@ -1006,7 +1135,13 @@ fn walk_again(name: &str, text: &str) -> usize {
             root.boot();
         }
         let door = ahead(&old, at, "W").map(Door::of);
-        let started = at > 0 && root.press_or_continue(step, door);
+        // Asked before the step as the old game was, but where its walk out had handed her over already and this
+        // one's lead has not yet: then behind that lead.
+        let asks_behind_the_lead = root.late.is_some();
+        if !asks_behind_the_lead {
+            root.pause_and_turn(step, &here);
+        }
+        let started = at > 0 && root.press_or_continue(step, door, ahead(&old, at, "P"));
         // A walk begun by a continue has its own lines, which are not the new day's to hear.
         let mut heard_in_step = OldStep {
             said: step.said.clone(),
@@ -1022,9 +1157,12 @@ fn walk_again(name: &str, text: &str) -> usize {
 
         // The day's tick, over where she stood after the step before.
         root.tick(delta);
-        root.settle(framed, &mut settled);
+        root.settle(framed);
         // The walks that lead her, over the same place.
         root.lead(delta, &here);
+        if asks_behind_the_lead {
+            root.pause_and_turn(step, &here);
+        }
         root.walk_out();
         if at > 0 {
             let mut ours: Vec<Order> = std::mem::take(&mut root.before)
@@ -1049,7 +1187,7 @@ fn walk_again(name: &str, text: &str) -> usize {
 
         root.place = place(x, y);
         root.facing = place(face_x, face_y);
-        root.after_her_step(&heard_in_step, framed, &mut settled);
+        root.after_her_step(&heard_in_step, framed);
         let her = root.her();
         // A day that ended in this step is held from it on, and its time counts from the next.
         if framed.is_none()
@@ -1083,6 +1221,18 @@ fn walk_again(name: &str, text: &str) -> usize {
         );
         // What this step ordered waits for the next, whose lead may add to it.
         root.before = std::mem::take(&mut root.orders);
+    }
+    // Her walk out hands her over one step later here, and a pause owed from the morning opens with it.
+    assert_eq!(
+        root.owed.len(),
+        old_owed.len(),
+        "{name}: the pauses owed from the morning"
+    );
+    for (ours, old) in root.owed.iter().zip(&old_owed) {
+        assert!(
+            *ours == *old || *ours == *old + 1,
+            "{name}: the owed pause at step {ours}, {old}"
+        );
     }
     // The old game's recorder hears the ground from the step after the shot began: two asks late.
     if !old_held.is_empty() {

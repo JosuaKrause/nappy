@@ -358,6 +358,43 @@ fn the_first_day_comes_from_the_title_over_the_park_to_her_door() {
     );
 }
 
+/// As in the old game: the summary of a won day is paused by Escape, and not by leaving the window. The baby sleeps as the day
+/// begins at her door, which wins it before any step.
+#[test]
+fn a_window_left_over_a_won_days_summary_opens_no_pause() {
+    let (mut page, mut desk) = Desk::walked("day=5&meters=100,0", WIDE, false);
+    desk.until(&mut page, 300, |page| {
+        page.front.stands() == Stands::Summary
+    });
+    assert!(
+        !play_of(&page)
+            .evening()
+            .is_some_and(|said| said.tells_of_a_loss)
+    );
+    desk.show(&mut page, 1, 0.0, &[ScreenInput::Hidden]);
+    assert_eq!(page.front.stands(), Stands::Summary);
+    desk.show(&mut page, 1, 0.0, &[ScreenInput::CameBack]);
+    desk.now += 5000.0;
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Pause);
+}
+
+/// A window left while her door brings her out: nothing stops there, and the pause opens as she is the player's.
+#[test]
+fn a_window_left_in_the_morning_pauses_the_day_as_it_begins() {
+    let (mut page, mut desk) = Desk::open_at(table(), "day=5", WIDE, false);
+    while !matches!(page.stage, Some(Stage::Walked(_))) {
+        desk.show(&mut page, 0, 0.0, &[]);
+    }
+    desk.press(&mut page, Key::Space);
+    desk.until(&mut page, 90, |page| page.front.stands() == Stands::Nothing);
+    desk.show(&mut page, 1, 0.0, &[ScreenInput::Hidden]);
+    assert_eq!(page.front.stands(), Stands::Nothing);
+    desk.until(&mut page, 300, |page| page.front.stands() == Stands::Pause);
+    let ticks = play_of(&page).run().header().play_ticks();
+    assert_eq!(ticks, 1, "the step that hands her over is one of play");
+}
+
 /// Escape stops everything, the clock too, and a press goes on.
 #[test]
 fn a_pause_stops_the_day_and_a_press_carries_on() {

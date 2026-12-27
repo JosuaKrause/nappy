@@ -60,6 +60,15 @@ fn she_waits_inside_until_the_door_is_open_and_the_wall_is_told_once() {
     let mut orders = Vec::new();
     let off = walk.set_off(STEP, &her(-32.0, Vec2::DOWN), &mut orders);
     assert!(!off.came_through && !orders.is_empty());
+    // Her feet at the foot of the wall are not through it yet.
+    for y in [0.0, 39.5, 40.0] {
+        assert!(
+            !walk
+                .step(STEP, &her(y, Vec2::DOWN), &mut orders)
+                .came_through,
+            "{y}"
+        );
+    }
     assert!(
         walk.step(STEP, &her(40.5, Vec2::DOWN), &mut orders)
             .came_through
@@ -80,8 +89,12 @@ fn cut_short_she_stands_at_the_end_and_is_given_back() {
     let out = walk.arrive_now(&her(-32.0, Vec2::DOWN), &mut orders);
     assert!(out.came_through && out.walked_out);
     assert_eq!(
-        orders[0],
-        HerOrder::ResetAt(Vec2::new(0.0, 100.0), Vec2::LEFT)
+        orders,
+        [
+            HerOrder::ResetAt(Vec2::new(0.0, 100.0), Vec2::LEFT),
+            HerOrder::Release,
+            HerOrder::ReleaseCameraFocus,
+        ]
     );
     assert_eq!(
         walk.arrive_now(&her(100.0, Vec2::LEFT), &mut orders),
@@ -97,4 +110,28 @@ fn the_time_left_is_her_walk_and_her_turn() {
     assert!((left - (1.0 + quarter / TURNS_AT)).abs() < 1e-6, "{left}");
     let past = walk.seconds_left(&her(200.0, Vec2::LEFT));
     assert_eq!(past, 0.0);
+}
+
+#[test]
+fn already_on_the_place_and_turned_she_is_given_back_at_once() {
+    let mut walk = StepOut::to(100.0, Vec2::LEFT);
+    let mut orders = Vec::new();
+    let done = walk.step(STEP, &her(100.0, Vec2::LEFT), &mut orders);
+    assert!(done.walked_out && !done.came_through);
+    assert_eq!(orders, [HerOrder::Release, HerOrder::ReleaseCameraFocus]);
+}
+
+#[test]
+fn she_is_not_given_back_until_she_has_turned_and_sets_off_only_from_waiting() {
+    let mut walk = StepOut::to(100.0, Vec2::LEFT);
+    let mut orders = Vec::new();
+    let half = Vec2::new(-1.0, 1.0).normalized();
+    assert!(!walk.step(STEP, &her(100.0, half), &mut orders).walked_out);
+    assert!(!walk.is_over());
+    orders.clear();
+    assert_eq!(
+        walk.set_off(STEP, &her(100.0, half), &mut orders),
+        Walked::default()
+    );
+    assert_eq!(orders, []);
 }

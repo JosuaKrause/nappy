@@ -48,4 +48,20 @@ fn across_the_bridge_she_runs_and_bends_toward_the_middle() {
         orders,
         [HerOrder::Lead(Vec2::new(2.0, down), tuning::RUN_SPEED)]
     );
+    // Nothing over her goes dark on the bridge, and she is in only once she is there.
+    let walk = EscapeWalkIn::begin(
+        CityExit::Bridge,
+        threshold,
+        32.0,
+        &her(threshold),
+        &mut Vec::new(),
+    );
+    let mut orders = Vec::new();
+    assert!(!walk.step(&her(Vec2::new(100.0, 1000.0 + down - 1.5)), &mut orders));
+    assert!(walk.step(&her(Vec2::new(100.0, 1000.0 + down)), &mut orders));
+    assert!(
+        !orders
+            .iter()
+            .any(|order| matches!(order, HerOrder::GoIntoTheDark(_)))
+    );
 }

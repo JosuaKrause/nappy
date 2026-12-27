@@ -16,10 +16,29 @@
 //! Each asks for what it wants done by the lists it is handed: orders to her ([`ports::HerOrder`]), to her door
 //! ([`ports::FrontOrder`]) and to the root ([`SceneNews`]).
 //!
-//! **Where [`Day::over`] first answers**, the root reads the cause ([`what_ended_the_day`]) and settles the day
-//! ([`finish_day`]) at once. What follows the end begins behind the part of that step which would run it, and runs from the
-//! next step on: [`Day::walk_into_the_way_out`] between the scenes that lead her and her own step, and
-//! [`Day::hold_the_loss`] once the scenes have run.
+//! **The step in which [`Day::lead`] tells [`SceneNews::DayBegins`] is a running one**, as the old game ran the whole
+//! of it, while the parts before `LedByAScene` went by as a morning. `lead` makes up the day's own tick. Behind it the
+//! root owes the rest: the step counted as played (the run's header), the doorstep watched
+//! ([`Day::watch_the_doorstep`]), the resistance's tick with what it has the cars and the fronts do, and [`Day::pause`]
+//! asked anew for every part after.
+//!
+//! **Where [`Day::end_to_settle`] answers**, the root reads the cause ([`what_ended_the_day`]) and settles the day
+//! ([`finish_day`]) at once. What follows the end begins behind the part of that step which would run it, and runs from
+//! the next step on: [`Day::walk_into_the_way_out`] between the scenes that lead her and her own step, and
+//! [`Day::hold_the_loss`] once the scenes have run. Each of the three is done once: the moment moves on, so a root
+//! keeps no flag of its own.
+//!
+//! **The next dawn** is made in one step and hangs the page for as long. A day is followed by one where a screen's
+//! continue answers [`Step::NextDay`] or [`Step::RetrySection`], and the escape's city is made at the end of the
+//! building itself, behind the exit's black. No dawn follows here once the run is over, at the hand-over into the
+//! escape or back to a checkpoint (each a reload), or once she is out of the city. Nothing of a day moves while the
+//! screen after it stands, nor at the morning fade's black, but neither moment is free by itself:
+//!
+//! - Behind the screen after a day the world is still drawn, dimmed, after a loss from [`Day::framed`], which a turned
+//!   screen asks anew ([`Day::screen_turned`]). A root that makes the dawn there keeps the picture behind the screen as
+//!   it was, and the old `Day` for its view.
+//! - At the black the cover is drawn by the `Day` that fades ([`Day::draw`]). A new `Day` made there has no fade, so
+//!   the picture would be whole at once: the old one stays for the cover until the fade is done.
 //!
 //! **In a picture**, after hers: [`Day::watch_the_door`], [`Day::advance_the_fade`], [`Day::draw`].
 

@@ -242,7 +242,10 @@ impl Play {
         self.day.baby.fall_asleep(&mut told);
         let city = self.city.now();
         self.day.hear(&told, city, &mut self.run, &mut self.trace);
-        self.with_the_events(Events::owe_the_return);
+        self.settle_the_day();
+        if self.end().is_none() {
+            self.with_the_events(Events::owe_the_return);
+        }
     }
 
     fn hold_new_cars(&mut self, on: Option<HeldGround>) {
@@ -275,9 +278,10 @@ impl Play {
         })
     }
 
-    /// The day has just ended: what did it, what the calendar makes of it, and what the evening will say.
+    /// Where the day has just ended: what did it, what the calendar makes of it, and what the evening will say. Nothing of a day
+    /// that runs or was settled.
     pub(super) fn settle_the_day(&mut self) {
-        let Some(over) = self.day.flow.over().cloned() else {
+        let Some(over) = self.day.flow.end_to_settle().cloned() else {
             return;
         };
         let her = self.day.her.now().place;
@@ -296,7 +300,7 @@ impl Play {
         };
         self.loss_behind = behind;
         let end = finish_day(
-            &self.day.flow,
+            &mut self.day.flow,
             (&cause, behind),
             her,
             self.flow.escape_follows(),
@@ -340,7 +344,11 @@ impl Play {
     }
 
     pub fn is_the_evening_due(&self) -> bool {
-        self.evening.is_some() && matches!(self.day.flow.moment(), day_flow::Moment::Over(_))
+        self.evening.is_some()
+            && matches!(
+                self.day.flow.moment(),
+                Moment::Settled(_) | Moment::LossShown(_) | Moment::WalkedIn(_)
+            )
     }
 
     pub fn flow(&self) -> &RunFlow {
@@ -427,6 +435,11 @@ impl Play {
         !self.config.skips_the_focus_pause() && self.day.flow.focus_lost()
     }
 
+    /// The window was left in the morning that has just gone over into her walk: the pause opens now. Asked once.
+    pub fn take_the_owed_pause(&mut self) -> bool {
+        self.day.flow.take_the_owed_pause()
+    }
+
     /// The title's checkbox, read as a new run leaves it.
     pub fn choose_the_mode(&mut self, is_hard: bool) {
         self.run.choose_mode(is_hard, &mut self.trace);
@@ -438,11 +451,13 @@ impl Play {
             return "pictures_apart_ms_at_the_title";
         }
         match self.day.flow.moment() {
-            day_flow::Moment::Morning(_) => "pictures_apart_ms_in_the_morning",
-            day_flow::Moment::Walking(_) => "pictures_apart_ms_while_she_walks",
-            day_flow::Moment::LossHeld(_) => "pictures_apart_ms_at_the_loss",
-            day_flow::Moment::WalkingIn(_) => "pictures_apart_ms_on_the_way_out",
-            day_flow::Moment::Over(_) => "pictures_apart_ms_in_the_evening",
+            Moment::Morning(_) => "pictures_apart_ms_in_the_morning",
+            Moment::Walking(_) => "pictures_apart_ms_while_she_walks",
+            Moment::LossHeld(_) => "pictures_apart_ms_at_the_loss",
+            Moment::WalkingIn(_) => "pictures_apart_ms_on_the_way_out",
+            Moment::Ended(_) | Moment::Settled(_) | Moment::LossShown(_) | Moment::WalkedIn(_) => {
+                "pictures_apart_ms_in_the_evening"
+            }
         }
     }
 

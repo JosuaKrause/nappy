@@ -41,3 +41,20 @@ fn it_lies_over_the_whole_screen_until_it_is_done() {
     fade.draw(screen, &mut list);
     assert_eq!(list.drawn().len(), 0);
 }
+
+#[test]
+fn the_park_comes_up_evenly_over_its_time_with_no_jump() {
+    let mut clock = MorningFadeClock::default();
+    clock.advance(OUT_SECONDS);
+    let step = 0.05;
+    let mut last = clock.cover().a;
+    let mut taken = 0.0;
+    while !clock.is_done() {
+        clock.advance(step);
+        taken += step;
+        let now = clock.cover().a;
+        assert!(now < last && f64::from(last - now) <= step / IN_SECONDS + 1e-6);
+        last = now;
+    }
+    assert!((taken - IN_SECONDS).abs() < 2.0 * step);
+}

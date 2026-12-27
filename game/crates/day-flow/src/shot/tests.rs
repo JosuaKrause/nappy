@@ -110,3 +110,28 @@ fn the_crowd_is_told_the_way_and_no_car_drives_into_its_last_picture() {
     // Far off the view but near enough to reach the picture in the time left.
     assert!(!way.lets_a_car_drive(at(1000.0, 900.0), at(100.0, 0.0), 0.0, 0.0));
 }
+
+#[test]
+fn the_way_turns_once_to_her_door_and_not_at_all_where_it_is_level_with_it() {
+    let line = [at(0.0, 0.0), at(0.0, 300.0)];
+    let level = OpeningShot::begin(&line, at(0.0, 600.0), 0.0, Rect::default());
+    assert_eq!(
+        level.path.line,
+        [at(0.0, 0.0), at(0.0, 300.0), at(0.0, 600.0)]
+    );
+    // Else along her own street to level with her door, then straight to it, both corners square but the first.
+    let aside = OpeningShot::begin(&line, at(50.0, 600.0), 0.0, Rect::default());
+    let last = &aside.path.line[aside.path.line.len() - 3..];
+    assert_eq!(last[1..], [at(50.0, 300.0), at(50.0, 600.0)]);
+}
+
+#[test]
+fn the_door_the_shot_waits_for_holds_a_still_car_off_longer() {
+    let line = [at(0.0, 0.0), at(6000.0, 0.0)];
+    let picture = Rect::new(6000.0, 0.0, 10.0, 10.0);
+    let shot = OpeningShot::begin(&line, at(6000.0, 0.0), 0.0, picture);
+    // 2 s of rest and 20 of way: the patch reaches 185 px a second of what is left and 64 more.
+    let still = at(6010.0 + 4300.0, 0.0);
+    assert!(shot.way(0.0).lets_a_car_drive(still, Vec2::ZERO, 0.0, 0.0));
+    assert!(!shot.way(2.0).lets_a_car_drive(still, Vec2::ZERO, 0.0, 0.0));
+}

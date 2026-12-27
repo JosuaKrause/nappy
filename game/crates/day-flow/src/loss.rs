@@ -33,7 +33,9 @@ const WORDS_GAP: f64 = 12.0;
 /// How far the framing zooms in past her own zoom.
 const ZOOM_IN: f64 = 1.25;
 
-/// Where a view looks and how close, as her camera has it or as the beat's does.
+/// Where a view looks and how close, as her camera has it or as the beat's does. **The middle is not held inside her
+/// camera's limits**: whoever draws the world by it holds it inside them, as it does her own view, since the old beat's
+/// camera took them over (the building has them, at its walls).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LossView {
     pub center: Vec2,

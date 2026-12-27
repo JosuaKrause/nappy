@@ -414,6 +414,9 @@ impl Page {
         let now = self.now_of(play, lent);
         self.controls
             .walk_with_the_held_finger(&now, play.config().ground_rule());
+        if play.take_the_owed_pause() {
+            self.pause(play);
+        }
     }
 
     /// The next day is made while the evening's screen stands over a world that is still, one piece a picture.

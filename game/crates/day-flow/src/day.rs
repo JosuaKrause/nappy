@@ -78,16 +78,24 @@ impl DayOver {
     }
 }
 
-/// Which moment the day is in.
+/// Which moment the day is in. **What is done once to an end moves the day on to the next of these**, so that asked
+/// a second time it finds nothing to do: the calendar is charged once, one beat is held and one walk taken.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Moment {
     Morning(Box<Morning>),
     Walking(Leg),
+    /// Ended, and not yet settled ([`crate::finish_day`]).
+    Ended(DayOver),
+    /// Settled: what follows its end may begin.
+    Settled(DayOver),
     /// Lost, and the beat on what did it runs.
     LossHeld(Box<(DayOver, LossHold, LossMarks)>),
+    /// The beat ran out: the summary stands, and the view stays on what was lost to.
+    LossShown(Box<(DayOver, LossHold)>),
     /// Won at a way out of the city, and walked on into it.
     WalkingIn(Box<(DayOver, EscapeWalkIn)>),
-    Over(DayOver),
+    /// She is in: the epilogue stands.
+    WalkedIn(DayOver),
 }
 
 /// What the scenes of a day ask of the root or tell it.
@@ -148,8 +156,6 @@ pub struct Day {
     /// Her door, from the morning it opened on: it shuts once she is clear of it, which may be after the day has begun.
     door: Option<DoorOpening>,
     doorstep: Option<DoorstepHold>,
-    /// The beat's framing, kept behind the screen that follows it.
-    framed: Option<LossView>,
     /// The window was left in the morning: the pause opens as play begins.
     owes_a_pause: bool,
 }
@@ -171,7 +177,6 @@ impl Day {
             })),
             door: None,
             doorstep: None,
-            framed: None,
             owes_a_pause: false,
         }
     }
@@ -193,9 +198,25 @@ impl Day {
         match &self.moment {
             Moment::Morning(_) | Moment::Walking(_) => None,
             Moment::LossHeld(held) => Some(&held.0),
+            Moment::LossShown(shown) => Some(&shown.0),
             Moment::WalkingIn(walking) => Some(&walking.0),
-            Moment::Over(over) => Some(over),
+            Moment::Ended(over) | Moment::Settled(over) | Moment::WalkedIn(over) => Some(over),
         }
+    }
+
+    /// The end that waits to be settled ([`crate::finish_day`]), `None` while the day runs and once it has been.
+    pub fn end_to_settle(&self) -> Option<&DayOver> {
+        match &self.moment {
+            Moment::Ended(over) => Some(over),
+            _ => None,
+        }
+    }
+
+    /// Takes the end to settle it: there is one once.
+    pub(crate) fn settle(&mut self) -> Option<DayOver> {
+        let over = self.end_to_settle()?.clone();
+        self.moment = Moment::Settled(over.clone());
+        Some(over)
     }
 
     pub fn is_running(&self) -> bool {
@@ -227,24 +248,44 @@ impl Day {
         match self.moment {
             Moment::Morning(_) => Pause::HerAndTheCity,
             Moment::Walking(_) => Pause::No,
-            Moment::LossHeld(_) | Moment::Over(_) => Pause::Still,
+            Moment::Ended(_)
+            | Moment::Settled(_)
+            | Moment::LossHeld(_)
+            | Moment::LossShown(_)
+            | Moment::WalkedIn(_) => Pause::Still,
             Moment::WalkingIn(_) => Pause::SheAlone,
         }
     }
 
-    /// Whether Escape may open the pause: not over her door's time, the beat on a loss or the walk out of the city.
+    /// Whether Escape opens the pause, as far as the day's moment says: while she walks, over a brief before anything
+    /// of its morning is under way, and over a won day's summary. Not under the fade, the shot or her door, over a loss,
+    /// its beat or its summary, nor on the way out of the city and behind its epilogue. Which screen stands over an
+    /// unbegun morning is the flow's ([`crate::RunFlow::takes_a_pause`]).
     pub fn takes_a_pause(&self) -> bool {
-        matches!(self.moment, Moment::Walking(_) | Moment::Over(_))
+        match &self.moment {
+            Moment::Walking(_) => true,
+            Moment::Morning(morning) => {
+                self.fade().is_none() && morning.shot.is_none() && self.door.is_none()
+            }
+            Moment::Ended(over) | Moment::Settled(over) => {
+                over.result == DayResult::Won && over.exit.is_none()
+            }
+            Moment::LossHeld(_)
+            | Moment::LossShown(_)
+            | Moment::WalkingIn(_)
+            | Moment::WalkedIn(_) => false,
+        }
     }
 
-    /// The window was left. Answers whether the pause opens now; left while the morning goes on, it opens as play begins
-    /// ([`Day::take_the_owed_pause`]), and left before it began, behind the title or a brief, not at all.
+    /// The window was left. Answers whether the pause opens now, which it does while she walks alone: no screen after
+    /// an end is paused over. Left while the morning goes on, it opens as play begins ([`Day::take_the_owed_pause`]),
+    /// and left before it began, behind the title or a brief, not at all.
     pub fn focus_lost(&mut self) -> bool {
         if let Moment::Morning(morning) = &self.moment {
             self.owes_a_pause |=
-                morning.fade.is_some() || morning.shot.is_some() || self.door.is_some();
+                self.fade().is_some() || morning.shot.is_some() || self.door.is_some();
         }
-        self.takes_a_pause()
+        matches!(self.moment, Moment::Walking(_))
     }
 
     pub fn take_the_owed_pause(&mut self) -> bool {
@@ -333,20 +374,19 @@ impl Day {
         }
     }
 
-    /// The title has been dismissed: the morning fade begins over it.
+    /// The title has been dismissed: the morning fade begins over it. A morning has one fade, so a press in it starts
+    /// none again.
     pub fn fade_from_the_title(&mut self) {
         if let Moment::Morning(morning) = &mut self.moment {
-            morning.fade = Some(MorningFade::default());
+            morning.fade.get_or_insert_with(MorningFade::default);
         }
     }
 
     /// The fade over the screen, from the title's press until the picture is whole.
     pub fn fade(&self) -> Option<&MorningFade> {
         match &self.moment {
-            Moment::Morning(morning) => morning.fade.as_ref(),
-            Moment::Walking(_) | Moment::LossHeld(_) | Moment::WalkingIn(_) | Moment::Over(_) => {
-                None
-            }
+            Moment::Morning(morning) => morning.fade.as_ref().filter(|fade| !fade.0.is_done()),
+            _ => None,
         }
     }
 
@@ -359,16 +399,12 @@ impl Day {
         let Some(fade) = &mut morning.fade else {
             return false;
         };
-        let is_black = fade.0.advance(delta);
-        if fade.0.is_done() {
-            morning.fade = None;
-        }
-        is_black
+        fade.0.advance(delta)
     }
 
     /// Day 1's morning: her `walk` waits inside while the view comes back along `line` from the park to `her_view`,
     /// the middle of what her camera shows, `picture` the ground it shows. The ground to keep cars off is asked for at
-    /// once, since `her` already waits inside.
+    /// once, since `her` already waits inside. A morning is opened once: nothing where a shot or her door is under way.
     pub fn open_with_a_shot(
         &mut self,
         walk: StepOut,
@@ -378,13 +414,13 @@ impl Day {
         her: &HerNow,
         news: &mut Vec<SceneNews>,
     ) {
-        if let Moment::Morning(morning) = &mut self.moment {
+        let is_under_a_fade = self.fade().is_some();
+        if let Moment::Morning(morning) = &mut self.moment
+            && morning.shot.is_none()
+            && self.door.is_none()
+        {
             // The rest on the park is counted from the picture's being whole, so under a fade it waits for that.
-            let whole_in = if morning.fade.is_some() {
-                IN_SECONDS
-            } else {
-                0.0
-            };
+            let whole_in = if is_under_a_fade { IN_SECONDS } else { 0.0 };
             let shot = OpeningShot::begin(line, her_view, whole_in, picture);
             news.extend(held_for_the_shot(Some(&walk), &shot, None, her));
             morning.shot = Some(shot);
@@ -392,9 +428,13 @@ impl Day {
         }
     }
 
-    /// Every other morning at her door: it opens at once, and the day begins as she has stepped out.
+    /// Every other morning at her door: it opens at once, and the day begins as she has stepped out. Nothing where a
+    /// shot or her door is under way.
     pub fn open_the_door(&mut self, walk: StepOut, fronts: &mut Vec<FrontOrder>) {
-        if let Moment::Morning(_) = self.moment {
+        if let Moment::Morning(morning) = &self.moment
+            && morning.shot.is_none()
+            && self.door.is_none()
+        {
             self.door = Some(DoorOpening::begin(walk, fronts));
         }
     }
@@ -403,9 +443,7 @@ impl Day {
     pub fn shot(&self) -> Option<&OpeningShot> {
         match &self.moment {
             Moment::Morning(morning) => morning.shot.as_ref(),
-            Moment::Walking(_) | Moment::LossHeld(_) | Moment::WalkingIn(_) | Moment::Over(_) => {
-                None
-            }
+            _ => None,
         }
     }
 
@@ -418,9 +456,15 @@ impl Day {
         Some(shot.way(door_takes(morning.walk.as_ref(), her)))
     }
 
-    /// She is the player's: at once on a walk that starts at no door, and as her door's sequence ends on one that
-    /// does.
+    /// She is the player's at once, on a walk that starts at no door. Nothing while a shot or her door is under way,
+    /// which hands her over itself as she has stepped out.
     pub fn engage(&mut self, news: &mut Vec<SceneNews>) {
+        if self.shot().is_none() && self.door.is_none() {
+            self.hand_over(news);
+        }
+    }
+
+    fn hand_over(&mut self, news: &mut Vec<SceneNews>) {
         let Moment::Morning(morning) = &self.moment else {
             return;
         };
@@ -449,9 +493,6 @@ impl Day {
         if shot.cut_to_her_door() {
             if let Some(fade) = &mut morning.fade {
                 fade.0.skip();
-                if fade.0.is_done() {
-                    morning.fade = None;
-                }
             }
             news.push(SceneNews::ShotCutToHerDoor);
             if let Some(walk) = morning.walk.take() {
@@ -462,7 +503,7 @@ impl Day {
             .as_mut()
             .is_some_and(|door| door.step_out_now(her, orders))
         {
-            self.engage(news);
+            self.hand_over(news);
         }
     }
 
@@ -482,14 +523,14 @@ impl Day {
     ) -> Option<f64> {
         if let Moment::WalkingIn(walking) = &mut self.moment {
             if walking.1.step(her, orders) {
-                self.moment = Moment::Over(walking.0.clone());
+                self.moment = Moment::WalkedIn(walking.0.clone());
                 news.push(SceneNews::WalkedIn);
             }
             return None;
         }
         let (stand_at, has_stepped_out) = self.door.as_mut()?.lead(delta, her, orders);
         if has_stepped_out {
-            self.engage(news);
+            self.hand_over(news);
             let at = stand_at.map_or(her.place, |height| Vec2::new(her.place.x(), height));
             self.tick(delta, at, ground, told);
         }
@@ -508,8 +549,7 @@ impl Day {
     ) {
         if let Moment::LossHeld(held) = &mut self.moment {
             if held.1.step(delta, orders) {
-                self.framed = Some(held.1.view());
-                self.moment = Moment::Over(held.0.clone());
+                self.moment = Moment::LossShown(Box::new((held.0.clone(), held.1)));
                 news.push(SceneNews::LossShown);
             }
             return;
@@ -535,7 +575,7 @@ impl Day {
             .as_mut()
             .is_some_and(|door| door.count(delta, her, orders))
         {
-            self.engage(news);
+            self.hand_over(news);
         }
         if let Some(walk) = opens_with {
             self.door = Some(DoorOpening::begin(walk, fronts));
@@ -571,15 +611,16 @@ impl Day {
         }
     }
 
-    /// A lost day's beat begins, `cause` the one thing that did it where one did. Nothing on a day that is not lost.
-    /// Asked behind this step's [`Day::scenes`], which counts the beat's time from the next step on.
+    /// A lost day's beat begins, `cause` the one thing that did it where one did. Nothing on a day that is not lost,
+    /// before its end is settled, or a second time. Asked behind this step's [`Day::scenes`], which counts the beat's
+    /// time from the next step on.
     pub fn hold_the_loss(
         &mut self,
         framing: LossFraming,
         cause: Option<ports::SourceId>,
         orders: &mut Vec<HerOrder>,
     ) {
-        let Moment::Over(over) = &self.moment else {
+        let Moment::Settled(over) = &self.moment else {
             return;
         };
         if over.result == DayResult::Won {
@@ -597,37 +638,39 @@ impl Day {
     pub fn loss_marks(&self) -> Option<LossMarks> {
         match &self.moment {
             Moment::LossHeld(held) => Some(held.2),
-            Moment::Morning(_) | Moment::Walking(_) | Moment::WalkingIn(_) | Moment::Over(_) => {
-                None
-            }
+            _ => None,
         }
     }
 
     pub fn loss_hold(&self) -> Option<&LossHold> {
         match &self.moment {
             Moment::LossHeld(held) => Some(&held.1),
-            Moment::Morning(_) | Moment::Walking(_) | Moment::WalkingIn(_) | Moment::Over(_) => {
-                None
-            }
+            _ => None,
         }
     }
 
     /// The view the beat holds in place of her camera's, while it runs and behind the screen after it.
     pub fn framed(&self) -> Option<LossView> {
-        self.loss_hold().map(LossHold::view).or(self.framed)
-    }
-
-    /// The screen turned under the beat.
-    pub fn screen_turned(&mut self, turned: f64, view_size: Vec2) {
-        if let Moment::LossHeld(held) = &mut self.moment {
-            held.1.turn(turned, view_size);
+        match &self.moment {
+            Moment::LossHeld(held) => Some(held.1.view()),
+            Moment::LossShown(shown) => Some(shown.1.view()),
+            _ => None,
         }
     }
 
-    /// The city's section, won at a way out: she is walked on into it, led in this step already. Asked behind this
-    /// step's [`Day::lead`], which runs the walk from the next step on.
+    /// The screen turned: the beat's framing is worked out again, during it and behind the screen after it.
+    pub fn screen_turned(&mut self, turned: f64, view_size: Vec2) {
+        match &mut self.moment {
+            Moment::LossHeld(held) => held.1.turn(turned, view_size),
+            Moment::LossShown(shown) => shown.1.turn(turned, view_size),
+            _ => {}
+        }
+    }
+
+    /// The city's section, won at a way out and settled: she is walked on into it, led in this step already. Asked
+    /// behind this step's [`Day::lead`], which runs the walk from the next step on. Nothing a second time.
     pub fn walk_into_the_way_out(&mut self, her: &HerNow, orders: &mut Vec<HerOrder>) {
-        let Moment::Over(over) = &self.moment else {
+        let Moment::Settled(over) = &self.moment else {
             return;
         };
         let Some(exit) = over.exit else {
@@ -654,7 +697,7 @@ impl Day {
         match &self.moment {
             Moment::Morning(morning) => Some(morning.leg),
             Moment::Walking(leg) => Some(*leg),
-            Moment::LossHeld(_) | Moment::WalkingIn(_) | Moment::Over(_) => None,
+            _ => None,
         }
     }
 
@@ -662,14 +705,14 @@ impl Day {
         match &mut self.moment {
             Moment::Morning(morning) => morning.leg = to,
             Moment::Walking(leg) => *leg = to,
-            Moment::LossHeld(_) | Moment::WalkingIn(_) | Moment::Over(_) => {}
+            _ => {}
         }
     }
 
     /// Ends a day that runs; one that is over stays as it ended.
     fn end(&mut self, result: DayResult, cause: &str, exit: Option<CityExit>) {
         if self.is_running() {
-            self.moment = Moment::Over(DayOver {
+            self.moment = Moment::Ended(DayOver {
                 result,
                 cause: cause.to_owned(),
                 exit,
