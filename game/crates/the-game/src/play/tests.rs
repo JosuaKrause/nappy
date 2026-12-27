@@ -569,6 +569,24 @@ fn a_street_shows_the_houses_their_shade_and_the_way_out_of_the_city() {
         drawn.layer == Layer::Ground && matches!(drawn.what, Shape::Outline(_))
     };
     assert!(list.drawn().iter().filter(is_shade).count() > 0);
+    // The shade lies on the ground, and not under it.
+    let is_paving = |drawn: &paint::Drawn| match drawn.what {
+        Shape::Part { picture, .. } => {
+            let name = play.made.pictures.name(picture);
+            drawn.layer == Layer::Ground && name.starts_with("illustrated/ground/")
+        }
+        Shape::Picture { .. }
+        | Shape::Tiled { .. }
+        | Shape::Slanted { .. }
+        | Shape::Harbor { .. }
+        | Shape::Filled(_)
+        | Shape::Outline(_)
+        | Shape::Line(..)
+        | Shape::Text { .. } => false,
+    };
+    let paved = list.drawn().iter().rposition(is_paving);
+    let shaded = list.drawn().iter().position(|drawn| is_shade(&drawn));
+    assert!(paved < shaded, "{paved:?} and {shaded:?}");
     assert_eq!(list.overhangs(), &play.city.overhangs);
     // Under what hangs over the street the way out of the city begins.
     let (over, _) = play.city.overhangs.areas[0];
@@ -684,6 +702,10 @@ fn a_later_day_begins_in_the_run_and_in_the_houses_too() {
     assert!(
         notes.iter().any(|line| line.contains("checkpoint")),
         "{notes:?}"
+    );
+    assert!(
+        last.day.streets.tutorial().is_none(),
+        "the lessons are over"
     );
     let light = |play: &mut Play| picture(play, 1.0).now().light;
     assert_ne!(light(&mut first), light(&mut last), "at the same hour");

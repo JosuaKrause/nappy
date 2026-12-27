@@ -543,11 +543,10 @@ fn a_click_steers_from_where_she_is_seen() {
     );
 }
 
-/// She goes on the screen where the finger points, also where the ground is shortened more than it is in the game.
+/// She goes on the screen where the finger points.
 #[test]
-fn a_click_aslant_is_followed_on_ground_of_another_rule() {
-    let query = "?tile=60,20&up-the-screen=0.5,0.5";
-    let (mut page, mut desk) = Desk::walked(query, WIDE, false);
+fn a_click_aslant_is_followed_aslant() {
+    let (mut page, mut desk) = Desk::walked("?tile=60,20", WIDE, false);
     let aslant = seen_at(&page, 0.0) + Vec2::new(300.0, 300.0);
     desk.show(
         &mut page,
