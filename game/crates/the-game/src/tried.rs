@@ -29,7 +29,7 @@ pub(crate) fn sheets() -> BTreeMap<String, Vec<String>> {
     sheets
 }
 
-/// The pages the new game's bake cuts out of the list's (`tools/bake-without-godot/src/cuts.rs`).
+/// The pages the new game's bake cuts out of the list's (`tools/bake-without-godot/src/page_cuts.rs`).
 fn cut(sheets: &mut BTreeMap<String, Vec<String>>) {
     let file = Json::parse(&read("../../tools/bake-without-godot/cuts.json"));
     let file = file.expect("the bake's own cuts");

@@ -6,8 +6,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use bake_without_godot::bake::bake;
-use bake_without_godot::cuts::apply;
 use bake_without_godot::membership::{self, Group};
+use bake_without_godot::page_cuts::apply;
 use serde_json::Value;
 
 /// A tree of its own for one test with `cuts` as its file of cuts.
@@ -110,15 +110,15 @@ fn a_cut_the_list_cannot_give_is_refused_and_named() {
         &one(r#""x":["art/men/police/","art/ground/a"]"#),
         "two kinds of padding",
     );
-    refused(&one(r#""x":["art/shade/"]"#), "nothing is left on the page shades");
+    refused(
+        &one(r#""x":["art/shade/"]"#),
+        "nothing is left on the page shades",
+    );
 }
 
 #[test]
 fn the_bake_writes_each_picture_of_a_cut_on_its_page() {
-    let root = tree(
-        "baked",
-        r#"{"version":1,"pages":{"reds":["art/ui/red"]}}"#,
-    );
+    let root = tree("baked", r#"{"version":1,"pages":{"reds":["art/ui/red"]}}"#);
     fs::create_dir_all(root.join("assets/atlases")).unwrap();
     fs::create_dir_all(root.join("art/ui")).unwrap();
     for color in ["red", "blue"] {
