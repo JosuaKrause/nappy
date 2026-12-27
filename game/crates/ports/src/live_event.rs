@@ -307,6 +307,10 @@ impl LiveEvent for FakeLiveEvent {
         _crowd: &crate::CrowdAtHand<'_>,
         on: &mut GroundAndPlans<'_>,
     ) {
+        // What shows a test that the word came with the crowd lent.
+        if matches!(word, EventWord::GotOutOf { .. }) {
+            self.now.is.after_a_passer_by = true;
+        }
         self.hear(word, her, on);
     }
     fn hear(&mut self, word: &EventWord, _her: Option<&HerNow>, _on: &mut GroundAndPlans<'_>) {
@@ -332,8 +336,17 @@ impl LiveEvent for FakeLiveEvent {
         self.landed.ever += points;
         self.landed.lately += points;
     }
-    fn charge_ends(&mut self, how: ChargeEnd, _told: &mut Vec<Told>) {
+    fn charge_ends(&mut self, how: ChargeEnd, told: &mut Vec<Told>) {
         self.ended.push(how);
+        let row = self.now.row.id();
+        told.push(match how {
+            ChargeEnd::Caught => Told::PursuitCaught(row),
+            ChargeEnd::CutShort => Told::PursuitCutShort(row),
+            ChargeEnd::Outlasted => Told::PursuitEnded {
+                row,
+                shaken_off: false,
+            },
+        });
     }
     fn leaves_behind(&mut self) -> Option<Rc<EventDef>> {
         self.leaves.take()

@@ -109,7 +109,7 @@ impl Living {
         self.streams_by = by;
     }
 
-    pub(super) fn stream_radius(&self) -> f64 {
+    pub fn stream_radius(&self) -> f64 {
         self.streams_by.radius()
     }
 
@@ -429,7 +429,7 @@ impl Living {
 
     /// The bodies of the day's plans as it begins are written on the ground, in the list's order. There is no car and no heap
     /// yet to give way.
-    pub(super) fn write_the_bodies(&self, on: &mut GroundAndPlans<'_>) {
+    pub fn write_the_bodies(&self, on: &mut GroundAndPlans<'_>) {
         for line in 0..on.plans.ids().len() {
             let id = on.plans.ids()[line];
             let plan = on.plans.plan(id);

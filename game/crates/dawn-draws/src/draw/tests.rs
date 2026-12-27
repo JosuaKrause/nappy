@@ -726,3 +726,27 @@ fn a_draw_that_read_a_draw_since_made_anew_is_stale() {
     assert!(case.works(low, 1000));
     assert_eq!(case.state(high), Readiness::Stale);
 }
+
+/// What a shot shows of ground she is far from is what the unit's turn lays there, and nothing of a draw not finished.
+#[test]
+fn the_rows_of_a_unit_are_looked_at_once_they_are_worked_out_and_are_what_its_turn_lays() {
+    let judge = ListeningJudge {
+        steps_an_offer: 3,
+        ..ListeningJudge::default()
+    };
+    let mut case = case(book_of(1, false), &["cafe_tables"], judge, false);
+    let first = case.draw.next_towards(UnitId(0));
+    assert!(case.draw.rows_worked_out(first).is_empty(), "not begun");
+    assert!(!case.works(first, 1));
+    assert!(case.draw.rows_worked_out(first).is_empty(), "under way");
+    assert!(case.works(first, 1000));
+    let seen: Vec<(String, Vec2)> = (case.draw.rows_worked_out(first).iter())
+        .map(|plan| (plan.row().id().to_owned(), plan.placed_at()))
+        .collect();
+    let laid = case.draws(first);
+    let laid = laid.iter().map(|id| case.plans.plan(*id));
+    let laid: Vec<(String, Vec2)> = laid
+        .map(|plan| (plan.row().id().to_owned(), plan.placed_at()))
+        .collect();
+    assert_eq!((seen.len(), &seen), (1, &laid));
+}

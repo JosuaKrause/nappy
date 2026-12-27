@@ -325,6 +325,9 @@ impl DawnsDraw for Endless {
     fn work_towards(&mut self, _: UnitId, _: DrawnStreet<'_>, _: &mut dyn FnMut() -> bool) -> bool {
         unreachable!("not asked")
     }
+    fn rows_worked_out(&self, _: UnitId) -> Vec<&facts::EventPlan> {
+        Vec::new()
+    }
     fn read_one_again(&mut self, _: DrawnStreet<'_>) -> bool {
         unreachable!("not asked")
     }

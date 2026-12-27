@@ -102,3 +102,15 @@ fn an_engine_with_no_place_out_of_her_sight_is_withdrawn_and_called_again() {
     street.step(0.1);
     assert_eq!(street.manager.warnings().badges().len(), 1);
 }
+
+/// The next walk's plans are looked at anew: what a house called before the day ended is not held against it.
+#[test]
+fn after_a_day_has_ended_a_house_calls_its_engine_again() {
+    let mut street = a_house_burns();
+    street.step(0.1);
+    street.with(|manager, around| manager.clear(&mut around.on()));
+    assert!(street.manager.warnings().badges().is_empty());
+    street.step(0.1);
+    assert_eq!(street.manager.warnings().badges().len(), 1);
+    assert_eq!(sighted(&street), 2);
+}
