@@ -1,7 +1,8 @@
-//! What burns: a house front with a loop in each of its windows, doors and shops and a hole in its roof, the stairs'
-//! fire in the escape, and flames where no front stands behind. **The smoke of a front's columns is not drawn**: its
-//! picture is cut to a slant and fades at its edges, which no shape of the list says. Replaces
+//! What burns: a house front with smoke over its top floor, a loop in each of its windows, doors and shops and a hole in
+//! its roof, the stairs' fire in the escape, and flames where no front stands behind. Replaces
 //! `src/events/simulation/views/fire_look.gd` and `building_fire.gd`.
+
+mod smoke;
 
 use crate::common::Stage;
 use base::{Cell, Rect, Vec2, angles, floats::ceili, floats::floori, sort};
@@ -85,6 +86,8 @@ struct Burning {
 fn on_a_front(stage: &mut Stage<'_>, front: &FrontParts) {
     let step = step_at(stage.seen.age);
     let feet = front.foot.y() + BEFORE_THE_WALL;
+    // The smoke lies behind the flames.
+    smoke::lay(stage, front, step);
     for piece in lay_out(front) {
         let first = piece.loop_of.picture(0);
         let (Some(picture), Some(shows)) = (

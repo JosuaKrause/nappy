@@ -1,0 +1,189 @@
+//! The rules of the smoke over a front, on hand-made fronts and a strip of made-up pictures.
+
+use super::*;
+use crate::vehicles_and_barriers::FireLook;
+use base::Cell;
+use paint::{DrawList, FakePictures, Look, PictureNow, Pictures};
+use ports::EventSeen;
+
+fn strip() -> FakePictures {
+    let named = |frame| (picture_name(frame), Vec2::new(160.0, 128.0));
+    FakePictures((0..kit_fire::FRAMES).map(named).collect())
+}
+
+/// A front with its foot at (1000, 500), one window at (60, -40) on its one floor and open wall from 0 to 200.
+fn front() -> FrontParts {
+    FrontParts {
+        foot: Vec2::new(1000.0, 500.0),
+        head: -96.0,
+        windows: vec![(Cell::new(0, 0), Vec2::new(60.0, -40.0))],
+        open_wall: vec![(0.0, 200.0)],
+        ..FrontParts::default()
+    }
+}
+
+/// A piece of smoke: its picture, where the whole of it lies and its corners.
+type Piece = (String, Rect, Vec<(Vec2, f32)>);
+
+/// Each piece of smoke of a fire `age` seconds old.
+fn smoke(front: FrontParts, age: f64) -> Vec<Piece> {
+    let pictures = strip();
+    let mut seen: EventSeen = crate::tests::seen("burning_building");
+    seen.age = age;
+    seen.place = front.foot;
+    seen.place_before = front.foot;
+    seen.front = Some(std::rc::Rc::new(front));
+    let mut list = DrawList::default();
+    list.begin(PictureNow {
+        view: Rect::new(0.0, 0.0, 3000.0, 3000.0),
+        ..PictureNow::default()
+    });
+    FireLook.draw(&seen, 1.0, &pictures, &mut list);
+    list.drawn()
+        .iter()
+        .filter_map(|drawn| match &drawn.what {
+            Shape::Faded {
+                picture,
+                whole,
+                corners,
+            } => {
+                assert_eq!(drawn.feet, 501.0, "sorted just before the wall");
+                Some((pictures.name(*picture).to_owned(), *whole, corners.clone()))
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn a_column_stands_on_the_head_of_an_opening_that_burns_and_fades_at_both_sides() {
+    let heads = burning_heads(&front());
+    assert!(!heads.is_empty(), "a window has a head");
+    let pieces = smoke(front(), 0.0);
+    let all: Vec<(Vec2, f32)> = pieces.iter().flat_map(|piece| piece.2.clone()).collect();
+    let lowest = all
+        .iter()
+        .map(|corner| corner.0.y())
+        .fold(f64::MIN, f64::max);
+    let highest = all
+        .iter()
+        .map(|corner| corner.0.y())
+        .fold(f64::MAX, f64::min);
+    // The foot is at the opening's head, and the column rises the strip's height from 120 px over it.
+    let head = 500.0 + heads[0].y();
+    assert_eq!(highest, head - 120.0);
+    assert_eq!(lowest, head + 8.0);
+    // At the foot it is no wider than the opening and its stone, faded to nothing at both sides.
+    let at_foot: Vec<(f64, f32)> = all
+        .iter()
+        .filter(|corner| corner.0.y() == lowest)
+        .map(|corner| (corner.0.x() - 1000.0 - heads[0].x(), corner.1))
+        .collect();
+    let west = at_foot
+        .iter()
+        .map(|corner| corner.0)
+        .fold(f64::MAX, f64::min);
+    let east = at_foot
+        .iter()
+        .map(|corner| corner.0)
+        .fold(f64::MIN, f64::max);
+    // Eight px under the head the lean has moved it 8 * 0.22 to the west.
+    assert!((west - (-26.0 - 8.0 * 0.22)).abs() < 1e-3, "{west}");
+    assert!((east - (26.0 - 8.0 * 0.22)).abs() < 1e-3, "{east}");
+    for &(x, share) in &at_foot {
+        let is_edge = (x - west).abs() < 1e-3 || (x - east).abs() < 1e-3;
+        assert!(!is_edge || share < 1e-5, "{x} {share}");
+    }
+}
+
+#[test]
+fn it_leans_east_as_it_rises_and_is_as_wide_as_a_bay_over_the_ledge() {
+    let heads = burning_heads(&front());
+    let pieces = smoke(front(), 0.0);
+    let top = 500.0 + heads[0].y() - 120.0;
+    let at_top: Vec<f64> = pieces
+        .iter()
+        .flat_map(|piece| piece.2.clone())
+        .filter(|corner| corner.0.y() == top)
+        .map(|corner| corner.0.x() - 1000.0 - heads[0].x())
+        .collect();
+    let west = at_top.iter().copied().fold(f64::MAX, f64::min);
+    let east = at_top.iter().copied().fold(f64::MIN, f64::max);
+    assert!((west - (-39.0 + 120.0 * 0.22)).abs() < 1e-3, "{west}");
+    assert!((east - (39.0 + 120.0 * 0.22)).abs() < 1e-3, "{east}");
+}
+
+#[test]
+fn no_smoke_begins_over_another_building_and_none_where_nothing_burns_or_no_wall_shows() {
+    let mut narrow = front();
+    let head = burning_heads(&narrow)[0];
+    narrow.open_wall = vec![(head.x() - 10.0, head.x() + 20.0)];
+    let at_top: Vec<f64> = smoke(narrow.clone(), 0.0)
+        .iter()
+        .flat_map(|piece| piece.2.clone())
+        .filter(|corner| corner.0.y() == 500.0 + head.y() - 120.0)
+        .map(|corner| corner.0.x() - 1000.0 - head.x())
+        .collect();
+    let west = at_top.iter().copied().fold(f64::MAX, f64::min);
+    let east = at_top.iter().copied().fold(f64::MIN, f64::max);
+    // The wall's west end less the lean over the ledge, its east end less what the lean is given.
+    assert!(
+        (west - (-10.0 - 0.22 * 18.0 + 120.0 * 0.22)).abs() < 1e-3,
+        "{west}"
+    );
+    assert!((east - (20.0 - 14.0 + 120.0 * 0.22)).abs() < 1e-3, "{east}");
+    narrow.open_wall = vec![(head.x() + 1.0, head.x() + 90.0)];
+    assert!(
+        smoke(narrow.clone(), 0.0).is_empty(),
+        "the head is not in it"
+    );
+    let mut kept = front();
+    kept.kept_from_fire = vec![Cell::new(0, 0)];
+    assert!(smoke(kept, 0.0).is_empty());
+}
+
+#[test]
+fn a_floor_under_the_wall_s_head_gives_none_and_each_column_rolls_apart_at_half_the_flames_pace() {
+    let mut low = front();
+    low.windows = vec![(Cell::new(0, 0), Vec2::new(60.0, -10.0))];
+    assert!(smoke(low, 0.0).is_empty(), "a floor below the top one");
+    let mut two = front();
+    two.windows.push((Cell::new(1, 0), Vec2::new(140.0, -40.0)));
+    let names = |age: f64| {
+        let mut all: Vec<String> = smoke(two.clone(), age).into_iter().map(|p| p.0).collect();
+        all.sort();
+        all.dedup();
+        all
+    };
+    assert_eq!(names(0.0), [picture_name(0), picture_name(3)]);
+    assert_eq!(names(0.15), [picture_name(0), picture_name(3)]);
+    assert_eq!(names(0.2), [picture_name(1), picture_name(4)]);
+    assert_eq!(
+        names(1.6),
+        [picture_name(0), picture_name(3)],
+        "the loop of eight"
+    );
+}
+
+#[test]
+fn a_strip_that_ends_within_a_column_is_begun_again_beside_itself() {
+    // The second column's foot is near the strip's east end, which its lean crosses.
+    let mut two = front();
+    two.windows.push((Cell::new(1, 0), Vec2::new(140.0, -40.0)));
+    let pieces = smoke(two, 0.0);
+    let second: Vec<&Piece> = pieces.iter().filter(|p| p.0 == picture_name(3)).collect();
+    let strips: std::collections::BTreeSet<i64> = second
+        .iter()
+        .map(|piece| piece.1.position.x() as i64)
+        .collect();
+    let each: Vec<i64> = strips.into_iter().collect();
+    assert_eq!(each.len(), 2, "{each:?}");
+    assert_eq!(each[1] - each[0], 160);
+    for (_, whole, corners) in &pieces {
+        for &(corner, share) in corners {
+            assert!(corner.x() >= whole.position.x() - 1e-3);
+            assert!(corner.x() <= whole.end().x() + 1e-3);
+            assert!((0.0..=1.0).contains(&share));
+        }
+    }
+}
