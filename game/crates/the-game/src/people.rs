@@ -191,4 +191,6 @@ impl People {
 }
 
 #[cfg(test)]
+mod recorded;
+#[cfg(test)]
 mod tests;
