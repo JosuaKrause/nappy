@@ -100,6 +100,13 @@ pub trait ConfirmsAWay {
         still_stands: &mut dyn FnMut(&mut AroundHer<'_>) -> bool,
         around: &mut AroundHer<'_>,
     ) -> bool;
+    /// **The plans her walk is owed out of the units drawn for the ways asked about**, each told once: a row a unit draws
+    /// for her walk and gives no place (the poster crew). They are on the day's list and stand nowhere until who sends
+    /// things to her lays them on her way, so whoever runs the day takes them after the part that asked and hands each on
+    /// ([`SendAsk::OnHerWay`]), as the manager does with those of its own draws. Whoever draws nothing owes nothing.
+    fn take_what_her_walk_is_owed(&mut self) -> Vec<PlanId> {
+        Vec::new()
+    }
 }
 
 /// Confirms every way, or none, once `still_stands` agrees.
@@ -134,6 +141,9 @@ pub enum SendAsk {
         size: u32,
         just_ahead: bool,
     },
+    /// This plan, which a unit drew for her walk and which has no place yet, is laid on her way like those the dawn left
+    /// her walk ([`ConfirmsAWay::take_what_her_walk_is_owed`]).
+    OnHerWay(PlanId),
     /// This plan takes a section of a street over.
     InASection(LocationId, Box<EventPlan>),
     /// What she never met is lit once as she comes home.

@@ -180,6 +180,10 @@ pub trait StreetRule {
         tile: Cell,
         among: &[&EventPlan],
     ) -> bool;
+    /// The tiles in the order the rule would have them, best first, for a rule that has a wish.
+    fn best_first(&self, tiles: &[Cell]) -> Vec<Cell> {
+        tiles.to_vec()
+    }
     /// Those of `tiles`, in their order, where the rule lets `row` stand, in lists of which each holds the one before it:
     /// the best places, and then more and more of the lesser ones. The old `ParkGroundRule.best_first()`.
     fn lists_best_first(
@@ -189,10 +193,6 @@ pub trait StreetRule {
         tiles: &[Cell],
     ) -> Vec<Vec<Cell>> {
         vec![self.best_first(tiles)]
-    }
-    /// The tiles in the order the rule would have them, best first, for a rule that has a wish.
-    fn best_first(&self, tiles: &[Cell]) -> Vec<Cell> {
-        tiles.to_vec()
     }
 }
 
