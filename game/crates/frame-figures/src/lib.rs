@@ -14,7 +14,7 @@
 //!
 //! **The debug view.**
 //! - [`Switches`] decides which of the seven layers are on: from the run's configuration at the start, then by its keys.
-//! - [`Readout`] writes the readout's lines, a few times a second.
+//! - The readout's text (`src/dev/debug_readout.gd`) is still to be written.
 //! - [`view`] draws fields, shadows, bodies, the day's routes and each event's way as lines through `paint`.
 //! - [`Bursts`] decides whether a burst of pictures may start, names its frames and says when the next is due;
 //!   [`Shots`] holds the day's allowance and names of the log's single pictures.
@@ -26,11 +26,14 @@
 mod burst;
 mod graph;
 mod ledger;
+mod switches;
 mod trace;
+pub mod view;
 mod watch;
 
 pub use burst::{Bursts, Manifest, Shots};
 pub use graph::{GRAPH_PICTURES, Graph, PictureClass};
 pub use ledger::{CAPACITY, Counter, Ledger, Row, Timed};
+pub use switches::{DebugLayer, Switches};
 pub use trace::{Sample, Trace};
 pub use watch::{Costs, FrameWatch, Pictured};
