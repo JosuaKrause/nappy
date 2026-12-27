@@ -1142,6 +1142,8 @@ pub struct FakeCity {
     pub today: facts::Today,
     /// As in [`FakeGround`].
     pub made_way: Vec<Vec2>,
+    /// How many tiles bodies held each time the heaps gave way, which look for ground none holds.
+    pub held_at_each_way: Vec<usize>,
     pub cars_leave: Vec<Cell>,
 }
 
@@ -1153,6 +1155,7 @@ impl FakeCity {
             map,
             today,
             made_way: Vec::new(),
+            held_at_each_way: Vec::new(),
             cars_leave: Vec::new(),
         }
     }
@@ -1252,6 +1255,7 @@ impl HoldsGround for FakeCity {
         self.today.recompute_calm(&self.map, blocks);
     }
     fn make_way_for(&mut self, what: WhatComesToStand<'_>, plans: &dyn DaysPlans) {
+        self.held_at_each_way.push(self.obstructed_tiles().len());
         self.made_way.push(what.plan(plans).placed_at());
     }
     fn clear_of_cars(&mut self, tiles: &[Cell]) {

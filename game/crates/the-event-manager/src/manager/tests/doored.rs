@@ -221,10 +221,8 @@ fn let_out_in_the_reach_of_two_huts_she_is_taken_in_by_neither_until_she_has_lef
     street.step(2.0);
     // Let out 50 px from each.
     assert_eq!(street.her.place, Vec2::new(250.0, 48.0));
-    street.orders.clear();
     street.step(0.1);
-    street.step(0.1);
-    assert_eq!(detained(&street), 0);
+    assert_eq!(detained(&street), 1, "the one hold she came out of");
 }
 
 #[test]
