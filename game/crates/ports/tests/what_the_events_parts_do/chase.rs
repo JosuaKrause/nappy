@@ -114,8 +114,8 @@ impl Ability for Pursuit {
             _ => false,
         }
     }
-    fn save(&self, core: &dyn EventState) -> Option<(&'static str, Json)> {
-        Some(("EventPursuit", Json::Null))
+    fn save(&self, _core: &dyn EventState) -> Option<Json> {
+        Some(Json::Null)
     }
 }
 

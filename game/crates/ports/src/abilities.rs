@@ -31,9 +31,9 @@
 use crate::{
     BabyNow, ChaseWays, EventNow, EventPhase, EventSeen, EventWord, Fronts, GoesOnBy,
     GroundAndPlans, HerNow, HerOnTheStreet, HerOrder, HutLines, InView, LaysLegs, LiveEvents,
-    MayGoOn, PassersBy, PastHer, Turns, WayFinder, mover_for,
+    MayGoOn, PassersBy, PastHer, Turns, WayFinder, sees_along,
 };
-use base::{GroundShape, Json, RunTrace, Vec2, VehicleFootprint};
+use base::{GroundShape, Json, RunTrace, Vec2};
 use facts::{EventId, MoveId, WorldMap};
 use rows::{EventCatalogue, EventDef};
 use std::rc::Rc;
@@ -167,8 +167,15 @@ pub trait Ability {
         None
     }
     /// How fast it takes the event away, in px a second, `None` for all but the departure. The core asks it to know
-    /// whether an event that is over walks off or is gone at once ([`EventCore::be_done`]).
-    fn leaves_at(&self) -> Option<f64> {
+    /// whether an event that is over walks off or is gone at once ([`EventCore::be_done`]). A guard who left his barrier
+    /// ([`AbilityAsk::HasLeftItsBody`]) goes at the speed he chased at, since the row of a barrier has none of its own.
+    fn leaves_at(&self, _core: &dyn EventState) -> Option<f64> {
+        None
+    }
+    /// Whether a car stands clear of her where it is, so that its solid body may come down there; `None` for all that is
+    /// no car. The core asks it as the event is made and at each step until the body is down: **it never comes down round
+    /// her**. From then on the body lies under the car the way it heads, and nobody has to turn it.
+    fn is_clear_of_her(&self, _core: &dyn EventState) -> Option<bool> {
         None
     }
     /// It writes its share of what others and the look read, over what the core has written: the men a car still owes and
@@ -210,17 +217,17 @@ pub trait Ability {
     fn leave_the_world(&mut self) -> Option<facts::GateId> {
         None
     }
-    /// What it keeps while its plan is out of the world, under the name of its old class; `None` for nothing. An ability
-    /// that keeps state and does not write it comes back fresh, and nothing says so. A moment on the event's clock is
-    /// written as how long ago it is, so the core is lent.
-    fn save(&self, _core: &dyn EventState) -> Option<(&'static str, Json)> {
+    /// What it keeps while its plan is out of the world, `None` for nothing; the core writes it under
+    /// [`AbilityKind::saved_as`]. An ability that keeps state and does not write it comes back fresh, and nothing says so.
+    /// A moment on the event's clock is written as how long ago it is, so the core is lent.
+    fn save(&self, _core: &dyn EventState) -> Option<Json> {
         None
     }
     /// The event was given back its clocks and how far it had come: the walk sets it there on its route, which is as an
     /// advance of no time. Before any [`Ability::restore`], and only for an event that had begun.
     fn stand_on_its_route(&mut self, _core: &mut dyn EventCore, _on: &mut GroundAndPlans<'_>) {}
-    /// It is given what it wrote, and is not called where it wrote nothing. The barrier whose guard had gone makes the
-    /// event only its barrier again here.
+    /// It is given what the event's save holds of its kind, and is not called where that is nothing: what it would write
+    /// itself, made anew, is not asked. The barrier whose guard had gone makes the event only its barrier again here.
     fn restore(&mut self, _state: &Json, _core: &mut dyn EventCore, _on: &mut GroundAndPlans<'_>) {}
 }
 
@@ -244,6 +251,30 @@ pub enum AbilityKind {
     /// It keeps the place in a hut's line of a figure that goes in at a door as well.
     RouteWalk,
     Departure,
+}
+
+impl AbilityKind {
+    /// The name its state stands under in the save of its event: its old class's.
+    pub fn saved_as(self) -> &'static str {
+        match self {
+            Self::SeenWarning => "EventSeenWarning",
+            Self::Unreachable => "EventUnreachable",
+            Self::Trail => "EventTrail",
+            Self::Hold => "EventHold",
+            Self::Bump => "EventBump",
+            Self::SetOffRun => "EventSetOffRun",
+            Self::NoticeRun => "EventNoticeRun",
+            Self::Pursuit => "EventPursuit",
+            Self::Investigation => "EventInvestigation",
+            Self::Grab => "EventGrab",
+            Self::Officer => "EventOfficer",
+            Self::Flock => "EventFlock",
+            Self::BarrierPost => "EventBarrierPost",
+            Self::CarDriving => "EventCarDriving",
+            Self::RouteWalk => "EventRouteWalk",
+            Self::Departure => "EventDeparture",
+        }
+    }
 }
 
 /// What one ability asks another. An event without one that can say it says no.
@@ -292,7 +323,10 @@ pub enum Begin {
     },
     /// Whoever stands at the barrier goes after her.
     TheGuardsChase,
-    /// It goes, by this way where one is given.
+    /// It is over and goes. With no way it goes as it can: on along its route, away from her, back along the way a man
+    /// came ([`AbilityAsk::WalksBack`]), out of the barrier a guard left. **Where a way was chosen for it
+    /// ([`EventWord::LeaveAlong`]) it hears this a second time, with the way**, after it began to go as it can or while it
+    /// was going already.
     Leaving {
         way: Vec<Vec2>,
         speed: Option<f64>,
@@ -323,8 +357,10 @@ pub enum Begin {
     NoLongerLeaving,
     /// One of the car's men is out, as this event.
     LettingOut(EventId),
-    /// The man came out of this car. The officer keeps it to call its other men off, and the one who takes a passer-by
-    /// reads its row for the log in his first turn, when it is surely there.
+    /// The man came out of this vehicle ([`EventWord::GotOutOf`]). The officer keeps it to call its other men off, and the
+    /// one who takes a passer-by reads its row for the log in his first turn, when it is surely there. **The core has
+    /// turned him away from the vehicle by now. To the one he is after he is turned here**, by the pursuit or the one who
+    /// takes a passer-by, where there is one: he is drawn before his first turn and has to look there already.
     ComingOutOf(EventId),
     /// The rule it goes on by at the end of its route, and as it leaves.
     GoingOnBy(GoesOnBy),
@@ -403,7 +439,7 @@ pub trait EventState {
             world,
             self.place(),
             to,
-            mover_for(self.row()),
+            sees_along(self.row()),
             self.own_tiles(),
         )
     }
@@ -443,11 +479,8 @@ pub trait EventCore: EventState {
     fn come_out(&mut self, at: Vec2);
     /// It is drawn from where it stands at once, and not slid there from the step before.
     fn appear_where_it_stands(&mut self);
-    fn turn_its_body_to(&mut self, axis: Vec2);
     /// Its solid part stays here while it walks away; `None` takes it along again.
     fn pin_its_body(&mut self, at: Option<Vec2>);
-    /// A vehicle's body lies on `ground`, headed so.
-    fn lay_its_body_on(&mut self, ground: &VehicleFootprint, heading: Vec2);
     /// Its guard is gone for good: [`EventPhase::BarrierAlone`], and its notice is over.
     fn be_only_its_barrier(&mut self);
     /// It is in this phase and nothing else happens. An event that is over ends by [`EventCore::be_done`].
@@ -468,14 +501,18 @@ pub trait EventCore: EventState {
     /// Then it parks where its row parks and `may_park` is true; or it is gone at once where nothing takes it away
     /// ([`Ability::leaves_at`]) or it leaves something behind; or it is [`EventPhase::Leaving`] and the departure begins
     /// ([`Begin::Leaving`] with no way).
+    ///
+    /// The phase is the new one as this returns. **The departure begins once the ability that says this has ended its
+    /// turn**, so that it can ask that one too: the officer who stopped her ends the event himself and is the one who says
+    /// that he walks back. So nothing that hangs on the way out may follow this call in the same turn.
     fn be_done(&mut self, may_park: bool, on: &mut GroundAndPlans<'_>);
-    /// Its route ran out: [`EventCore::be_done`] at once, or for a car once its step is checked
-    /// ([`Ability::check_its_step`]).
+    /// Its route ran out: [`EventCore::be_done`] at once, or for a car in the middle of its step once that is checked
+    /// ([`Ability::check_its_step`]). One that comes back to the end of its route is in no step, and parks there at once.
     fn end_its_route(&mut self, on: &mut GroundAndPlans<'_>);
     /// She shook it off: it is over, and the end of its charge says so (`shaken_off`).
     fn give_up(&mut self, on: &mut GroundAndPlans<'_>);
     /// The way to her is shut: it is over, she has not outrun it, and it stands facing her for 1.2 s before it goes
-    /// ([`Begin::FacingHerFirst`]).
+    /// ([`Begin::FacingHerFirst`], right after [`Begin::Leaving`] and as late as that).
     fn is_shut_off(&mut self, on: &mut GroundAndPlans<'_>);
     /// Its man reached her: [`EventPhase::Stopped`], and its charge caught her ([`crate::Told::PursuitCaught`]). The
     /// officer calls the other men of his car off himself ([`AroundAnEvent::to_others`]).
@@ -825,14 +862,8 @@ impl EventCore for FakeCore {
         self.place = at;
     }
     fn appear_where_it_stands(&mut self) {}
-    fn turn_its_body_to(&mut self, axis: Vec2) {
-        self.axis = axis;
-    }
     fn pin_its_body(&mut self, at: Option<Vec2>) {
         self.body_at = at;
-    }
-    fn lay_its_body_on(&mut self, _ground: &VehicleFootprint, heading: Vec2) {
-        self.axis = heading;
     }
     fn be_only_its_barrier(&mut self) {
         self.phase = EventPhase::BarrierAlone;

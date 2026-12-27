@@ -129,11 +129,13 @@ impl EventsAtHand for Hands {
     ) {
         if let EventWord::LetOut(man) = &word {
             let man = *man;
-            if let Some(e) = self.live.get_mut(id) {
-                e.hear(&word, her, on)
-            }
+            let Some(vehicle) = self.live.get_mut(id) else {
+                return;
+            };
+            vehicle.hear(&word, her, on);
+            let at = vehicle.now().place;
             if let Some(e) = self.live.get_mut(man) {
-                e.hear(&EventWord::GotOutOf(id), her, on)
+                e.hear(&EventWord::GotOutOf { vehicle: id, at }, her, on)
             }
             return;
         }
@@ -179,8 +181,12 @@ impl EventsAtHand for Hands {
         on.plans.today_mut(new).keep_in_the_world();
         id
     }
+    fn of_plan(&self, plan: PlanId) -> Option<EventId> {
+        let its = self.of_plan.iter().find(|(p, _)| *p == plan);
+        its.map(|(_, id)| *id)
+    }
     fn may_set_off(&self, plan: PlanId) -> bool {
-        !self.of_plan.iter().any(|(p, _)| *p == plan)
+        EventsAtHand::of_plan(self, plan).is_none()
     }
     fn set_off(&mut self, on: &mut GroundAndPlans<'_>, plan: PlanId) -> Option<EventId> {
         self.stream(on, plan, true)
