@@ -86,3 +86,164 @@ fn where_no_way_leads_out_he_goes_straight_from_her_and_never_onto_the_barrier()
     let seen = guard.seen().expect("he walks");
     assert_eq!((seen.place, seen.heading), (stands.place, stands.heading));
 }
+
+/// What leads him out is named by the test; the walk is the open ground's, or stops him where it is told to.
+struct Leads {
+    way: [(f64, f64); 2],
+    stops: bool,
+}
+
+impl ports::WayFinder for Leads {
+    fn way_out(
+        &self,
+        _world: &dyn WorldMap,
+        from: Vec2,
+        _her: Vec2,
+        _beyond: f64,
+        _mover: facts::Mover,
+        _avoid: CellRect,
+    ) -> Vec<Vec2> {
+        self.way
+            .iter()
+            .map(|by| from + Vec2::new(by.0, by.1))
+            .collect()
+    }
+    fn walk(
+        &self,
+        world: &dyn WorldMap,
+        from: Vec2,
+        points: &[Vec2],
+        distance: f64,
+        mover: facts::Mover,
+    ) -> ports::Walked {
+        let mut walked = ports::FakeWays::default().walk(world, from, points, distance, mover);
+        if self.stops {
+            walked.stopped = true;
+        }
+        walked
+    }
+    fn step(&self, _: &dyn WorldMap, from: Vec2, by: Vec2, _: facts::Mover) -> Vec2 {
+        from + by
+    }
+    fn passable_at(&self, _: &dyn WorldMap, _: Vec2, _: facts::Mover) -> bool {
+        unimplemented!("he asks for the way out, the walk and a step alone")
+    }
+    fn move_to(&self, _: &dyn WorldMap, _: Vec2, _: Vec2, _: facts::Mover) -> Vec2 {
+        unimplemented!()
+    }
+    fn clear_line(
+        &self,
+        _: &dyn WorldMap,
+        _: Vec2,
+        _: Vec2,
+        _: facts::Mover,
+        _: &[base::Cell],
+    ) -> bool {
+        unimplemented!()
+    }
+    fn is_open_way(&self, _: &dyn WorldMap, _: Vec2, _: Vec2, _: facts::Mover) -> bool {
+        unimplemented!()
+    }
+    fn path(&self, _: &dyn WorldMap, _: &ports::PathAsk) -> Vec<Vec2> {
+        unimplemented!()
+    }
+    fn reaches(
+        &self,
+        _: &dyn WorldMap,
+        _: Vec2,
+        _: Vec2,
+        _: facts::Mover,
+        _: f64,
+        _: &[base::Cell],
+    ) -> bool {
+        unimplemented!()
+    }
+    fn trim(&self, _: &dyn WorldMap, _: &[Vec2], _: facts::Mover) -> Vec<Vec2> {
+        unimplemented!()
+    }
+}
+
+/// A guard sent off at `here()`'s left post with her 200 px down, after `seconds` of walking as `leads` leads him.
+fn led(
+    street: &mut Street,
+    guard: &mut FarGuard,
+    leads: &'static Leads,
+    seconds: f64,
+) -> FarGuardSeen {
+    for _ in 0..(seconds / STEP).round() as u32 {
+        street.around(|around| {
+            around.ways = leads;
+            guard.walk_off(&row(), around, CellRect::default(), STEP);
+        });
+    }
+    guard.seen().expect("she sees him")
+}
+fn sent(street: &mut Street) -> FarGuard {
+    street.put_her(down(200.0));
+    let mut guard = FarGuard::default();
+    guard.send_off(Some(-1), here(), false, Some(street.her.place));
+    guard
+}
+
+/// Sixty px to his left and then two hundred up the screen.
+static BENT: Leads = Leads {
+    way: [(-60.0, 0.0), (-60.0, -200.0)],
+    stops: false,
+};
+/// The same, but something stops him in every step.
+static STOPPED: Leads = Leads {
+    way: [(-60.0, 0.0), (-60.0, -200.0)],
+    stops: true,
+};
+/// A way that leads nowhere.
+static NOWHERE: Leads = Leads {
+    way: [(0.0, 0.0), (0.0, 0.0)],
+    stops: false,
+};
+
+#[test]
+fn he_follows_the_way_out_place_by_place_facing_along_it() {
+    let mut street = Street::new();
+    let mut guard = sent(&mut street);
+    let post = guard.seen().expect("he walks").place;
+    assert_eq!(
+        led(&mut street, &mut guard, &BENT, 0.25).heading,
+        Vec2::LEFT
+    );
+    let on = led(&mut street, &mut guard, &BENT, 0.75);
+    assert_eq!(on.heading, Vec2::UP);
+    assert!(
+        on.place.distance_to(post + Vec2::new(-60.0, -60.0)) < 3.0,
+        "{:?}",
+        on.place
+    );
+}
+
+#[test]
+fn where_something_stops_him_he_asks_the_way_anew_from_where_he_stands() {
+    let mut street = Street::new();
+    let mut guard = sent(&mut street);
+    let post = guard.seen().expect("he walks").place;
+    // Sixty to his left from wherever he is, over and over: he never comes to the way's bend.
+    let on = led(&mut street, &mut guard, &STOPPED, 1.0);
+    assert!(
+        on.place.distance_to(post + Vec2::new(-120.0, 0.0)) < 3.0,
+        "{:?}",
+        on.place
+    );
+}
+
+#[test]
+fn with_no_way_to_walk_he_goes_on_straight_away_from_her() {
+    let mut street = Street::new();
+    let mut guard = sent(&mut street);
+    let post = guard.seen().expect("he walks").place;
+    let on = led(&mut street, &mut guard, &NOWHERE, 0.5);
+    let away = (post - street.her.place).normalized();
+    assert!(on.heading.dot(away) > 0.999);
+    assert!(
+        on.place.distance_to(post + away * 60.0) < 3.0,
+        "{:?}",
+        on.place
+    );
+}

@@ -160,3 +160,86 @@ fn what_it_owes_and_that_it_is_done_are_kept_and_it_owes_nobody_once_it_leaves()
     street.around(|around| again.restore(&saved, &mut core, &mut around.on));
     assert!(again.is_done && again.has_left_her);
 }
+
+/// The man of a van that stops only where he gets out no nearer her than `gap`.
+fn man(gap: f64) -> Rc<EventDef> {
+    row_of(|d| {
+        d.pursuit = Some(
+            rows::PursuitSpec::at(150.0)
+                .starting_by(rows::pursuit_spec::Start::SetsOffBesideHer)
+                .standing()
+                .let_out_no_nearer_than(gap),
+        );
+    })
+}
+/// The van on the road with her 100 px off, told whom it lets out; whether it has stopped for her after a step.
+fn stops(street: &mut Street, man: Rc<EventDef>) -> bool {
+    street.view = SeenGround::around(on_the_road());
+    street.put_her(on_the_road() + Vec2::new(0.0, 100.0));
+    let mut at = asked(&van());
+    at.at = on_the_road();
+    let mut event = street.make_with(&at, &Chasers);
+    street.tell(&mut event, &EventWord::LetsOutAs(man));
+    street.step(&mut event, STEP);
+    !event.now().is.waiting
+}
+
+#[test]
+fn it_does_not_stop_where_its_man_would_get_out_nearer_her_than_his_row_allows() {
+    assert!(stops(&mut Street::new(), man(40.0)));
+    assert!(!stops(&mut Street::new(), man(140.0)));
+}
+
+#[test]
+fn a_van_whose_man_takes_a_passer_by_waits_for_one_in_his_reach() {
+    let taker = row_of(|d| {
+        d.pursuit = Some(
+            rows::PursuitSpec::at(150.0)
+                .starting_by(rows::pursuit_spec::Start::SetsOffBesideHer)
+                .standing()
+                .after_a_passer_by(&rows::TakeSpec::a_passer_by()),
+        );
+    });
+    assert!(!stops(&mut Street::new(), taker.clone()));
+    let mut street = Street::new();
+    let coat = base::Color {
+        r: 0.0,
+        g: 0.0,
+        b: 0.0,
+        a: 1.0,
+    };
+    let walker = (
+        ports::WalkerId(1),
+        on_the_road() + Vec2::new(-60.0, 0.0),
+        coat,
+    );
+    street.crowd.walkers = vec![walker];
+    assert!(stops(&mut street, taker));
+}
+
+#[test]
+fn nobody_is_out_before_he_is_put_down_and_one_walking_back_is_out_still() {
+    let mut street = Street::new();
+    street.put_her(on_the_road() + Vec2::new(0.0, 100.0));
+    let (mut it, mut core) = waiting(&car(), on_the_road());
+    turn(&mut street, &mut it, &mut core);
+    assert!(it.stands_for_her() && !it.says(AbilityAsk::MenAreOut));
+    let man = street.others.stand(EventNow::standing(&van(), here()));
+    street.around(|around| it.begin(&Begin::LettingOut(man), &mut core, None, &mut around.on));
+    street.others.live.get_mut(man).expect("he").phase = EventPhase::Leaving;
+    turn(&mut street, &mut it, &mut core);
+    assert!(it.says(AbilityAsk::MenAreOut) && core.begun.is_empty());
+    // Whom it has let out is what its vehicle shows.
+    let mut now = EventNow::standing(&car(), on_the_road());
+    now.vehicle = Some(ports::VehicleNow {
+        has_parked: true,
+        officers_owed: 7,
+        lets_out: None,
+        officers: Vec::new(),
+        doors: Vec::new(),
+    });
+    let mut seen = ports::EventSeen::of(&now);
+    it.shows(&mut now, &mut seen);
+    let vehicle = now.vehicle.expect("it is one");
+    assert_eq!((vehicle.officers_owed, vehicle.officers), (0, vec![man]));
+}

@@ -380,3 +380,312 @@ fn what_it_was_doing_is_kept_while_it_is_out_of_the_world() {
     let again = brought_back(&mut street, &event, &asked(&row));
     assert_eq!(again.save(), event.save());
 }
+
+/// Asked of the pursuit itself, on a stand-in core at `here()`: whether a way of `tiles` tiles is short where she is
+/// `straight` tiles off.
+fn is_short(row: &Rc<EventDef>, straight: u32, tiles: u32) -> bool {
+    let mut street = Street::new();
+    let core = ports::FakeCore::of(row, here());
+    // Down, across and up again: each tile past the straight ones is half a tile down and half a tile up.
+    let aside = 16.0 * f64::from(tiles - straight);
+    let her = here() + Vec2::new(32.0 * f64::from(straight) + 1.0, 0.0);
+    street.chase.round = vec![down(aside), her + Vec2::new(0.0, aside), her];
+    street.around(|around| Pursuit::is_a_short_way(&core, around))
+}
+
+#[test]
+fn a_way_round_is_short_up_to_twice_the_straight_one_and_six_tiles_longer_at_the_most() {
+    let man = chaser(|chase| chase.starting_by(Start::SetsOffBesideHer), false);
+    for (row, straight, most) in [(dog(), 5, 10), (dog(), 10, 16), (man.clone(), 5, 20)] {
+        assert!(is_short(&row, straight, most), "{straight}");
+        assert!(!is_short(&row, straight, most + 1), "{straight}");
+    }
+    assert!(is_short(&man, 10, 32) && !is_short(&man, 10, 33));
+    // With no way at all none is short.
+    let mut street = Street::new();
+    let core = ports::FakeCore::of(&dog(), here());
+    assert!(!street.around(|around| Pursuit::is_a_short_way(&core, around)));
+}
+
+#[test]
+fn she_has_to_see_him_and_the_whole_of_his_way() {
+    let mut street = Street::new();
+    let core = ports::FakeCore::of(&dog(), here());
+    street.chase.round = vec![down(64.0), down(128.0)];
+    street.view = SeenGround::around(down(64.0));
+    assert!(street.around(|around| Pursuit::she_sees_it_whole(&core, around)));
+    // His own place just out of the top of her picture, every place of the way in it.
+    street.view.picture.position.y = (here().y() + 8.0) as f32;
+    assert!(!street.around(|around| Pursuit::she_sees_it_whole(&core, around)));
+}
+
+#[test]
+fn once_she_is_in_a_clear_line_again_it_comes_straight_and_not_round() {
+    let mut street = Street::new();
+    let mut event = at_a_wall(&mut street, &dog(), 1.5, LOOKS_ROUND_AFTER + 0.4);
+    assert!(event.now().facing.x() < -0.9);
+    street.ways.shut.clear();
+    // A long way off to the side, which it would not take if it were still going round.
+    let aside = event.now().place - Vec2::new(32.0 * 9.0, 0.0);
+    street.chase.round = vec![aside, aside + Vec2::new(0.0, 96.0), street.her.place];
+    street.step(&mut event, 2.0 * STEP);
+    let toward = event.now().place.direction_to(street.her.place);
+    assert!(
+        event.now().facing.dot(toward) > 0.99,
+        "{:?}",
+        event.now().facing
+    );
+    assert!(event.now().is.chasing);
+}
+
+#[test]
+fn a_held_lunge_with_a_way_it_would_take_goes_on_holding() {
+    // Straight to her, which is as short as a way can be, or nine tiles aside and back.
+    for (aside, holds) in [(0.0, true), (9.0, false)] {
+        let mut street = Street::new();
+        street.put_her(down(standoff() - 20.0));
+        wall_across(&mut street, 26..27);
+        let corner = here() - Vec2::new(32.0 * aside, 0.0);
+        street.chase.round = vec![corner, street.her.place];
+        let mut event = made(&mut street, &comer());
+        street.step(&mut event, 3.0);
+        assert_eq!(event.now().phase < EventPhase::Leaving, holds, "{aside}");
+    }
+}
+
+#[test]
+fn a_held_lunge_does_not_come_through_the_wall_from_the_whole_stand_off() {
+    let mut street = Street::new();
+    street.put_her(down(standoff() - 20.0));
+    wall_across(&mut street, 26..27);
+    let mut event = made(&mut street, &comer());
+    street.step(&mut event, 0.2);
+    // Farther than the stand-off and the wall still between them.
+    street.put_her(down(standoff() + 20.0));
+    street.step(&mut event, 2.0 * STEP);
+    assert!(event.now().is.telegraphing);
+    // Its notice runs out all the same once she is that far off, and it is after her.
+    street.step(&mut event, 1.0);
+    assert!(event.now().is.chasing && !event.now().is.telegraphing);
+    assert!(!catches(&street, &event));
+}
+
+#[test]
+fn one_that_first_notices_her_inside_its_stand_off_holds_its_lunge() {
+    let row = chaser(
+        |chase| chase.starting_by(Start::SetsOffBesideHer).standing(),
+        true,
+    );
+    let mut street = Street::new();
+    street.put_her(down(standoff() - 10.0));
+    let mut event = made(&mut street, &row);
+    street.step(&mut event, 0.3);
+    assert!(event.now().is.telegraphing);
+    street.put_her(down(standoff() + 1.0));
+    street.step(&mut event, 2.0 * STEP);
+    assert!(event.now().is.chasing, "as she is back at the whole of it");
+}
+
+#[test]
+fn one_that_holds_still_through_its_telegraph_neither_turns_nor_comes() {
+    let row = row_of(|d| {
+        d.warning = WarningSpec::lasting(1.0).holding_still();
+        d.pursuit = Some(PursuitSpec::at(SPEED));
+        d.lethal = LethalSpec::within(CATCH);
+    });
+    let mut street = Street::new();
+    street.put_her(here() + Vec2::new(300.0, 0.0));
+    let mut event = made(&mut street, &row);
+    street.step(&mut event, 0.9);
+    assert_eq!(
+        (event.now().place, event.now().facing),
+        (here(), Vec2::DOWN)
+    );
+    street.step(&mut event, 0.3);
+    assert!(event.now().place.x() > here().x());
+}
+
+/// Chasing from the step it is made in.
+fn sent() -> Rc<EventDef> {
+    row_of(|d| {
+        d.warning = WarningSpec::lasting(0.0);
+        d.pursuit = Some(PursuitSpec::at(SPEED).starting_by(Start::ArrivesChasing));
+        d.lethal = LethalSpec::within(CATCH);
+    })
+}
+
+/// One step of the whole event that lasts `delta` seconds.
+fn one_step_of(street: &mut Street, event: &mut Event, delta: f64) {
+    event.mind_her(&street.her);
+    street.around(|around| event.step(around, delta));
+}
+
+#[test]
+fn it_comes_to_her_and_not_past_her_and_stands_within_a_pixel_of_her() {
+    let mut street = Street::new();
+    street.put_her(down(10.0));
+    let mut event = made(&mut street, &sent());
+    one_step_of(&mut street, &mut event, 0.5);
+    assert_eq!(event.now().place, street.her.place);
+    street.put_her(down(10.0) + Vec2::new(0.5, 0.0));
+    one_step_of(&mut street, &mut event, STEP);
+    assert_eq!(event.now().place, down(10.0));
+}
+
+#[test]
+fn it_turns_to_her_as_it_notices_her_and_keeps_facing_her() {
+    for row in [dog(), sent()] {
+        let mut street = Street::new();
+        street.put_her(here() + Vec2::new(150.0, 0.0));
+        let mut event = made(&mut street, &row);
+        street.step(&mut event, STEP);
+        assert_eq!(event.now().facing, Vec2::RIGHT);
+        street.put_her(event.now().place + Vec2::new(0.0, -150.0));
+        street.step(&mut event, STEP);
+        assert_eq!(event.now().facing, Vec2::UP);
+    }
+}
+
+#[test]
+fn its_warning_is_told_in_the_step_it_notices_her() {
+    let warned = |street: &Street| told(street, |line| matches!(line, Told::PursuitWarned(_)));
+    let mut street = Street::new();
+    street.put_her(down(150.0));
+    let mut event = made(&mut street, &dog());
+    street.step(&mut event, STEP);
+    assert_eq!((warned(&street), began(&street)), (1, 0));
+    // A man put down beside her with his hand up is a warning as well.
+    let man = chaser(
+        |chase| chase.starting_by(Start::SetsOffBesideHer).standing(),
+        false,
+    );
+    let mut street = Street::new();
+    street.put_her(down(150.0));
+    let mut event = made(&mut street, &man);
+    street.step(&mut event, 0.2);
+    assert_eq!((warned(&street), began(&street)), (1, 0));
+}
+
+#[test]
+fn one_beside_her_follows_at_its_chase_speed_and_not_at_its_pace_for_a_warning() {
+    let man = chaser(
+        |chase| chase.starting_by(Start::SetsOffBesideHer).walking_at(30.0),
+        false,
+    );
+    let mut street = Street::new();
+    street.put_her(down(standoff() + 100.0));
+    let mut event = made(&mut street, &man);
+    street.step(&mut event, 0.5);
+    assert!((event.now().place.distance_to(here()) - SPEED * 0.5).abs() < 0.1);
+}
+
+#[test]
+fn one_set_on_her_is_owed_the_notice_of_a_pursuer_before_her_running_ends_it() {
+    let mut street = Street::new();
+    street.put_her(down(600.0));
+    let mut event = made(&mut street, &dog());
+    let word = EventWord::NoticeHer {
+        her: street.her.place,
+        notice: Some(0.5),
+        stand: false,
+    };
+    street.tell(&mut event, &word);
+    street.her.run_excess = 1.0;
+    street.step(&mut event, tuning::PURSUIT_MIN_NOTICE - 0.05);
+    assert!(!event.now().is.given_up);
+    street.step(&mut event, 0.1);
+    assert!(event.now().is.given_up);
+}
+
+#[test]
+fn ground_it_makes_puts_the_clock_of_being_stuck_back() {
+    let mut street = Street::new();
+    street.put_her(down(180.0));
+    let mut event = made(&mut street, &dog());
+    street.step(&mut event, 1.1);
+    let aside = here() - Vec2::new(32.0 * 20.0, 0.0);
+    street.chase.round = vec![aside, aside + Vec2::new(0.0, 96.0), street.her.place];
+    let row = base::floats::floori(event.now().place.y() / 32.0) as i32 + 1;
+    wall_across(&mut street, row..row + 1);
+    for _ in 0..3 {
+        // Against the wall for most of the time it would take to let go, then a moment of open ground.
+        street.step(&mut event, 0.8);
+        street.ways.shut.clear();
+        street.step(&mut event, 3.0 * STEP);
+        let row = base::floats::floori(event.now().place.y() / 32.0) as i32 + 1;
+        wall_across(&mut street, row..row + 1);
+    }
+    assert!(event.now().is.chasing);
+    assert_eq!(event.now().phase, EventPhase::Running);
+}
+
+#[test]
+fn a_chaser_is_at_her_only_within_its_lunge_and_past_its_warning() {
+    for (away, at_her) in [(CATCH + 1.0, true), (CATCH + 2.0, false)] {
+        let mut street = Street::new();
+        street.put_her(down(away));
+        let mut event = made(&mut street, &sent());
+        // One step of 1.5 px: then she is half a pixel inside its catch of 20 px, or half a pixel out of it.
+        street.step(&mut event, STEP);
+        assert_eq!(event.now().is.at_her, at_her, "{away}");
+    }
+    // Through its warning it is not, however near she stands.
+    let mut street = Street::new();
+    street.put_her(down(10.0));
+    let man = chaser(
+        |chase| chase.starting_by(Start::SetsOffBesideHer).standing(),
+        false,
+    );
+    let mut event = made(&mut street, &man);
+    street.step(&mut event, 0.2);
+    assert!(event.now().is.telegraphing && !event.now().is.at_her);
+}
+
+#[test]
+fn neither_a_man_who_stops_her_nor_one_after_a_passer_by_is_at_her() {
+    let stops = row_of(|d| {
+        d.warning = WarningSpec::lasting(0.0);
+        d.pursuit = Some(
+            PursuitSpec::at(SPEED)
+                .starting_by(Start::ArrivesChasing)
+                .stopping_her_for(20.0),
+        );
+        d.field = rows::FieldSpec::of(10.0, CATCH, 150.0);
+    });
+    let taker = row_of(|d| {
+        d.warning = WarningSpec::lasting(0.0);
+        d.pursuit = Some(
+            PursuitSpec::at(SPEED)
+                .starting_by(Start::ArrivesChasing)
+                .after_a_passer_by(&rows::TakeSpec::a_passer_by()),
+        );
+        d.lethal = LethalSpec::within(CATCH);
+    });
+    for row in [stops, taker] {
+        let mut street = Street::new();
+        street.put_her(down(10.0));
+        let mut event = made(&mut street, &row);
+        street.step(&mut event, 2.0 * STEP);
+        assert!(!event.now().is.at_her);
+    }
+}
+
+#[test]
+fn a_man_who_takes_a_passer_by_does_not_turn_to_her_as_he_gets_out() {
+    let taker = row_of(|d| {
+        d.warning = WarningSpec::lasting(1.0);
+        d.pursuit = Some(
+            PursuitSpec::at(SPEED)
+                .starting_by(Start::SetsOffBesideHer)
+                .standing()
+                .after_a_passer_by(&rows::TakeSpec::a_passer_by()),
+        );
+    });
+    let mut street = Street::new();
+    street.put_her(here() + Vec2::new(150.0, 0.0));
+    let mut event = made(&mut street, &taker);
+    let at = down(-40.0);
+    let vehicle = street.others.stand(ports::EventNow::standing(&taker, at));
+    street.tell(&mut event, &EventWord::GotOutOf { vehicle, at });
+    assert_eq!(event.now().facing, Vec2::DOWN);
+}

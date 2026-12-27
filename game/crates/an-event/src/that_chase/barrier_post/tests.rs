@@ -157,3 +157,98 @@ fn a_barrier_that_is_moved_is_drawn_and_solid_where_it_was_moved_to() {
     let post = to + event_boxes::guard_post_offset(false, 1);
     assert_eq!((event.now().place, event.seen().body_place), (post, to));
 }
+
+/// The posts on a stand-in core at `here()`, and what a word begins on it with her at `her`.
+fn begun(
+    street: &mut Street,
+    post: &mut BarrierPost,
+    core: &mut ports::FakeCore,
+    her: Vec2,
+    what: Begin,
+) {
+    let her = ports::HerNow::standing(her, Vec2::DOWN);
+    assert!(street.around(|around| post.begin(&what, core, Some(&her), &mut around.on)));
+}
+
+#[test]
+fn he_turns_to_her_as_he_sets_off_and_leaves_the_far_post_to_his_partner() {
+    for (away, far_side) in [(120.0, -1), (-120.0, 1)] {
+        let mut street = Street::new();
+        let mut post = BarrierPost::default();
+        let mut core = ports::FakeCore::of(&roadblock(), here());
+        core.axis = Vec2::RIGHT;
+        core.heading = Vec2::RIGHT;
+        let her = down(away);
+        street.put_her(her);
+        begun(
+            &mut street,
+            &mut post,
+            &mut core,
+            her,
+            Begin::TheGuardsChase,
+        );
+        assert_eq!(core.heading, core.place.direction_to(her));
+        assert_eq!(core.body_at, Some(here()));
+        begun(
+            &mut street,
+            &mut post,
+            &mut core,
+            her,
+            Begin::TheFarGuardGoes,
+        );
+        let post_of_the_far = here() + event_boxes::guard_post_offset(false, far_side);
+        let far = post.far.seen().expect("he walks");
+        assert_eq!(far.place, post_of_the_far);
+        // He walks beside the event, in his own turn of it, and is shown there.
+        street.around(|around| post.go_on_beside_it(&mut core, around, 1.0));
+        let walked = post.far.seen().expect("she sees him still");
+        assert!(walked.place.distance_to(far.place) > 100.0);
+        let mut street = Street::new();
+        let event = made(&mut street, &roadblock());
+        let mut now = event.now().clone();
+        let mut seen = event.seen().clone();
+        post.shows(&mut now, &mut seen);
+        let posts = seen.posts.expect("its posts");
+        assert_eq!(posts.far_guard, Some(walked));
+        assert!(posts.posted.is_empty());
+    }
+}
+
+#[test]
+fn back_at_the_barrier_its_body_goes_where_he_goes_again() {
+    let mut street = Street::new();
+    let mut post = BarrierPost::default();
+    let mut core = ports::FakeCore::of(&roadblock(), here());
+    core.axis = Vec2::RIGHT;
+    begun(
+        &mut street,
+        &mut post,
+        &mut core,
+        down(120.0),
+        Begin::TheGuardsChase,
+    );
+    begun(
+        &mut street,
+        &mut post,
+        &mut core,
+        down(400.0),
+        Begin::BackAtTheBarrier,
+    );
+    assert_eq!((core.place, core.body_at), (here(), None));
+}
+
+#[test]
+fn a_spent_barrier_brought_back_stands_where_it_is_put_and_walks_nowhere() {
+    let mut street = Street::new();
+    let mut post = BarrierPost::default();
+    let mut core = ports::FakeCore::of(&roadblock(), here());
+    core.can_begin = true;
+    let state = record([("spent", Json::Bool(true)), ("side", Json::Number(-1.0))]);
+    street.around(|around| post.restore(&state, &mut core, &mut around.on));
+    assert_eq!(core.begun, [Begin::NoLongerLeaving]);
+    assert_eq!(
+        (core.phase, core.body_at),
+        (EventPhase::BarrierAlone, Some(here()))
+    );
+    assert_eq!(post.chaser_side, -1);
+}

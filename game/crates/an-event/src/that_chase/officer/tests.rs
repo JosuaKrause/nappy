@@ -1,7 +1,9 @@
 use super::*;
 use crate::Event;
 use crate::that_chase::testing::*;
-use ports::{EventNow, LiveEvent, Told, VehicleNow};
+use base::CellRect;
+use facts::{EventId, WorldMap};
+use ports::{EventNow, LiveEvent, PathAsk, Told, VehicleNow};
 use rows::pursuit_spec::Start;
 use rows::{EventDef, FieldSpec, LethalSpec, PursuitSpec, WarningSpec};
 use std::rc::Rc;
@@ -199,4 +201,129 @@ fn a_stop_goes_on_where_it_was_after_he_was_out_of_the_world() {
     assert!(again.now().phase < EventPhase::Leaving);
     street.step(&mut again, 0.2);
     assert_eq!(again.now().phase, EventPhase::Leaving);
+}
+
+#[test]
+fn a_man_within_his_reach_does_not_stop_her_until_his_hand_has_been_up() {
+    let row = row_of(|d| {
+        d.warning = WarningSpec::lasting(1.0);
+        d.pursuit = Some(
+            PursuitSpec::at(100.0)
+                .starting_by(Start::SetsOffBesideHer)
+                .standing()
+                .stopping_her_for(20.0),
+        );
+        d.field = FieldSpec::of(10.0, 15.0, 150.0);
+        d.departs_at = 60.0;
+    });
+    let mut street = Street::new();
+    street.put_her(down(14.0));
+    let mut event = made(&mut street, &row);
+    street.step(&mut event, 0.9);
+    assert!(!stops_her(&event) && event.now().is.telegraphing);
+    street.step(&mut event, 0.2);
+    assert!(stops_her(&event));
+}
+
+#[test]
+fn he_turns_to_her_as_he_stops_her() {
+    let mut street = Street::new();
+    let row = officer();
+    street.put_her(here() + Vec2::new(14.0, 0.0));
+    let mut core = ports::FakeCore::of(&row, here());
+    core.heading = Vec2::UP;
+    let mut man = Officer::default();
+    street.around(|around| man.step(&mut core, around, STEP));
+    assert!(man.stopped_her_at.is_some());
+    assert_eq!(core.heading, Vec2::RIGHT);
+}
+
+/// What shut his way is walked round by two places; nothing is walked here.
+struct Round;
+
+impl ports::WayFinder for Round {
+    fn path(&self, _world: &dyn WorldMap, asked: &PathAsk) -> Vec<Vec2> {
+        vec![down(1.0), down(2.0), asked.to]
+    }
+    fn walk(
+        &self,
+        _world: &dyn WorldMap,
+        from: Vec2,
+        points: &[Vec2],
+        _distance: f64,
+        _mover: facts::Mover,
+    ) -> ports::Walked {
+        ports::Walked {
+            at: from,
+            left: points.to_vec(),
+            heading: Vec2::ZERO,
+            travelled: 0.0,
+            stopped: true,
+            toward: Vec2::ZERO,
+            unwalked: 0.0,
+        }
+    }
+    fn passable_at(&self, _: &dyn WorldMap, _: Vec2, _: facts::Mover) -> bool {
+        unimplemented!("a man on his way back asks for the walk and the way alone")
+    }
+    fn step(&self, _: &dyn WorldMap, _: Vec2, _: Vec2, _: facts::Mover) -> Vec2 {
+        unimplemented!()
+    }
+    fn move_to(&self, _: &dyn WorldMap, _: Vec2, _: Vec2, _: facts::Mover) -> Vec2 {
+        unimplemented!()
+    }
+    fn clear_line(
+        &self,
+        _: &dyn WorldMap,
+        _: Vec2,
+        _: Vec2,
+        _: facts::Mover,
+        _: &[base::Cell],
+    ) -> bool {
+        unimplemented!()
+    }
+    fn is_open_way(&self, _: &dyn WorldMap, _: Vec2, _: Vec2, _: facts::Mover) -> bool {
+        unimplemented!()
+    }
+    fn reaches(
+        &self,
+        _: &dyn WorldMap,
+        _: Vec2,
+        _: Vec2,
+        _: facts::Mover,
+        _: f64,
+        _: &[base::Cell],
+    ) -> bool {
+        unimplemented!()
+    }
+    fn way_out(
+        &self,
+        _: &dyn WorldMap,
+        _: Vec2,
+        _: Vec2,
+        _: f64,
+        _: facts::Mover,
+        _: CellRect,
+    ) -> Vec<Vec2> {
+        unimplemented!()
+    }
+    fn trim(&self, _: &dyn WorldMap, _: &[Vec2], _: facts::Mover) -> Vec<Vec2> {
+        unimplemented!()
+    }
+}
+
+#[test]
+fn the_places_of_a_way_round_come_before_the_trail_it_leads_back_to() {
+    let mut street = Street::new();
+    let mut core = ports::FakeCore::of(&officer(), down(100.0));
+    let mut man = Officer {
+        trail: vec![here(), down(10.0)],
+        ..Officer::default()
+    };
+    street.around(|around| {
+        around.ways = &Round;
+        assert!(man.walk_back(&mut core, around, 10.0));
+    });
+    // Back to front, as a trail is walked from its end: the door, the place he wanted, and the way to it.
+    assert_eq!(man.trail, [here(), down(10.0), down(2.0), down(1.0)]);
 }

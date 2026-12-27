@@ -111,7 +111,7 @@ fn a_flock_that_is_over_flies_off_all_one_way_and_faster() {
         assert!((bird.velocity.length() - FLIGHT_SPEED * DEPARTURE_GAIN).abs() < 0.1);
         assert!(bird.lift > lift + 30.0);
     }
-    assert!(farthest(&event) > SPREAD, "out of the wheel at last");
+    assert!(farthest(&event) > 2.0 * SPREAD, "out of the wheel at last");
 }
 
 #[test]
@@ -182,5 +182,94 @@ fn a_flock_goes_on_as_it_was_after_it_was_out_of_the_world() {
         street.step(&mut event, 0.5);
         street.step(&mut again, 0.5);
         assert_eq!(birds(&again), birds(&event), "each number of it was kept");
+    }
+}
+
+/// One bird `out` of the spread from the middle, flying straight on and outward at its flight's speed, after a step up.
+fn one_bird_after_a_step(out: f64) -> Bird {
+    let bird = Bird {
+        at: Vec2::new(SPREAD * out, 0.0),
+        heading: Vec2::RIGHT,
+        speed: FLIGHT_SPEED,
+        beat: 7.0,
+        phase: 1.0,
+        ..Bird::default()
+    };
+    let mut up = Flock {
+        birds: vec![bird],
+        ..Flock::default()
+    };
+    let mut core = ports::FakeCore::of(&flock(false), here());
+    core.phase = EventPhase::Running;
+    up.fly(&core, STEP);
+    up.birds[0]
+}
+
+#[test]
+fn a_bird_begins_to_turn_back_half_way_out() {
+    assert_eq!(one_bird_after_a_step(0.45).heading, Vec2::RIGHT);
+    let back = one_bird_after_a_step(0.55);
+    assert!((Vec2::RIGHT.angle_to(back.heading).abs() - TURN_IN * STEP).abs() < 1e-3);
+}
+
+#[test]
+fn its_wings_beat_as_often_a_second_as_its_own_beat() {
+    let bird = one_bird_after_a_step(0.0);
+    assert!((bird.phase - (1.0 + 7.0 * TAU * STEP)).abs() < 1e-9);
+}
+
+#[test]
+fn the_ground_is_seen_at_a_slant_so_a_bird_goes_less_far_down_the_screen_than_across() {
+    let went = |heading| {
+        let mut bird = Bird {
+            heading,
+            speed: 100.0,
+            ..Bird::default()
+        };
+        bird.go(0.5);
+        bird.at.length()
+    };
+    assert!((went(Vec2::RIGHT) - 50.0).abs() < 1e-3);
+    assert!((went(Vec2::DOWN) - 50.0 * GROUND_SQUASH).abs() < 1e-3 && GROUND_SQUASH < 1.0);
+}
+
+#[test]
+fn where_a_bird_stands_round_the_middle_and_how_far_out_are_rolled_apart() {
+    let mut one = Flock::default();
+    one.is_set_down(&ports::FakeCore::of(&flock(false), here()));
+    let apart = one.birds.iter().enumerate().any(|(index, bird)| {
+        let at = Vec2::new(bird.at.x(), bird.at.y() / GROUND_SQUASH);
+        let slot = TAU * index as f64 / 11.0;
+        let along = base::floats::fposmod(at.angle() - slot, TAU) * 11.0 / TAU / 0.35;
+        let out = (at.length() / SPREAD - 0.3) / 0.7;
+        (along - out).abs() > 0.05
+    });
+    assert!(apart);
+}
+
+#[test]
+fn what_is_shown_of_each_bird_is_its_own() {
+    let mut street = Street::new();
+    street.put_her(down(90.0));
+    let mut one = Flock::default();
+    let core = ports::FakeCore::of(&flock(false), here());
+    one.is_set_down(&core);
+    for (index, bird) in one.birds.iter_mut().enumerate() {
+        bird.lift = index as f64;
+    }
+    let event = made(&mut street, &flock(false));
+    let mut now = event.now().clone();
+    let mut seen = event.seen().clone();
+    one.shows(&mut now, &mut seen);
+    assert_eq!(seen.flock.len(), one.birds.len());
+    for (bird, shown) in one.birds.iter().zip(&seen.flock) {
+        let own = BirdSeen {
+            place: bird.at,
+            lift: bird.lift,
+            heading: bird.heading,
+            velocity: bird.heading * bird.speed,
+            wingbeat: bird.phase,
+        };
+        assert_eq!(*shown, own);
     }
 }

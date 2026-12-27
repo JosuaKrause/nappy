@@ -1,6 +1,7 @@
 use super::*;
 use crate::Event;
 use crate::that_chase::testing::*;
+use facts::CityNow;
 use ports::{EventNow, EventWord, LiveEvent, SeenGround};
 use rows::pursuit_spec::Start;
 use rows::{EventDef, PursuitSpec, WarningSpec};
@@ -153,4 +154,111 @@ fn one_he_does_not_reach_in_time_gets_away_also_over_a_stay_out_of_the_world() {
     let said = lines(&mut street);
     assert!(said[0].starts_with("'a_row'"), "the van's name is kept");
     assert!(said[0].ends_with(": none reached in time"), "{said:?}");
+}
+
+#[test]
+fn he_lets_go_of_one_who_gets_out_of_his_reach() {
+    let reach = take().grabs_within();
+    let mut street = with_walkers(&[Vec2::new(10.0 - reach, 0.0), Vec2::new(0.0, 200.0)]);
+    street.view = SeenGround::around(here());
+    street.view.picture = base::Rect::at(here() - Vec2::new(400.0, 400.0), Vec2::new(800.0, 800.0));
+    let mut event = out_of_a_van(&mut street);
+    street.crowd.walkers[0].1 = here() + Vec2::new(-(reach - 5.0), 0.0);
+    street.crowd.walkers[1].1 = down(reach - 1.0);
+    street.step(&mut event, STEP);
+    assert_eq!(event.now().facing, Vec2::LEFT);
+    // A step on he is out of reach, and the other one is in it.
+    street.crowd.walkers[0].1 = here() + Vec2::new(-(reach + 5.0), 0.0);
+    street.step(&mut event, STEP);
+    assert_eq!(event.now().facing, Vec2::DOWN);
+}
+
+#[test]
+fn he_keeps_facing_the_one_he_runs_at_and_stops_on_them() {
+    let mut street = with_walkers(&[Vec2::new(-200.0, 0.0)]);
+    let mut event = out_of_a_van(&mut street);
+    street.step(&mut event, 0.5 + STEP);
+    street.crowd.walkers[0].1 = event.now().place + Vec2::new(0.0, 100.0);
+    // Farther than the walker goes in a step, so the nearest is picked again: it is the same one.
+    street.step(&mut event, STEP);
+    assert_eq!(event.now().facing, Vec2::DOWN);
+    // One long step takes him up to them and no farther.
+    let at = event.now().place + Vec2::new(0.0, 40.0);
+    street.crowd.walkers[0].1 = at;
+    event.mind_her(&street.her);
+    street.around(|around| event.step(around, 0.5));
+    assert_eq!(event.now().place, at);
+}
+
+/// A crowd that shows him somebody and will not give them up: they went in somewhere in the same step.
+struct Gone;
+
+impl ports::PassersBy for Gone {
+    fn walker_near(
+        &self,
+        _city: CityNow<'_>,
+        at: Vec2,
+        _reach: f64,
+        _inside: base::Rect,
+    ) -> Option<(WalkerId, Vec2)> {
+        Some((WalkerId(0), at + Vec2::new(-10.0, 0.0)))
+    }
+    fn walker_still_near(
+        &self,
+        _city: CityNow<'_>,
+        _at: Vec2,
+        _reach: f64,
+    ) -> Option<(WalkerId, Vec2)> {
+        None
+    }
+    fn give_up_the_walker(
+        &mut self,
+        _city: CityNow<'_>,
+        _walker: WalkerId,
+        _huts: &mut dyn ports::HutLines,
+    ) -> Option<(Vec2, Color)> {
+        None
+    }
+}
+
+#[test]
+fn where_the_crowd_gives_nobody_up_he_goes_back_with_nobody() {
+    let mut street = with_walkers(&[]);
+    let mut event = out_of_a_van(&mut street);
+    for _ in 0..40 {
+        event.mind_her(&street.her);
+        street.around(|around| {
+            around.passers_by = Box::leak(Box::new(Gone));
+            event.step(around, STEP);
+        });
+    }
+    assert_eq!(event.now().phase, EventPhase::Leaving);
+    assert!(event.now().is.given_up && !event.now().is.holding_somebody);
+    assert_eq!(told(&street, |line| *line == Told::PasserByTaken), 0);
+    let said = lines(&mut street);
+    assert!(said[0].ends_with(": none reached in time"), "{said:?}");
+}
+
+#[test]
+fn how_far_he_had_got_with_them_is_kept_while_he_is_out_of_the_world() {
+    let mut street = with_walkers(&[Vec2::new(-200.0, 0.0)]);
+    let mut event = out_of_a_van(&mut street);
+    street.step(&mut event, 0.8);
+    let mut again = brought_back(&mut street, &event, &asked(&taker()));
+    street.crowd.walkers.clear();
+    street.step(&mut again, 0.1);
+    // He was running at somebody: not the line of one who never found anybody.
+    let said = lines(&mut street);
+    assert!(said[0].ends_with(": none reached in time"), "{said:?}");
+}
+
+#[test]
+fn one_who_is_on_his_way_back_takes_nobody() {
+    let mut street = with_walkers(&[Vec2::new(-10.0, 0.0)]);
+    let mut core = ports::FakeCore::of(&taker(), here());
+    core.phase = EventPhase::Leaving;
+    let mut grab = Grab::default();
+    street.around(|around| grab.step(&mut core, around, STEP));
+    assert_eq!(street.crowd.walkers.len(), 1);
+    assert!(core.ended.is_empty() && grab.stage == Stage::Waiting);
 }
