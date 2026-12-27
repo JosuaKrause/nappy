@@ -7,7 +7,7 @@
 use super::clear_ways::ClearWays;
 use super::down_her_line::{self, Lane};
 use super::encounters::Encounters;
-use super::in_the_lane::ByRoad;
+use super::in_the_lane::{Asked, ByRoad};
 use super::lesson_walk::LessonWalk;
 use super::on_her_way::{self, OnHerWay};
 use super::poster_pursuer::PosterPursuer;
@@ -432,7 +432,7 @@ impl Director {
         };
         let clear = self.ways.among_all();
         let by_road = ByRoad { row, clear, around };
-        let path = by_road.leg(place, her, lane.going, warning.her);
+        let path = by_road.leg(place, her, lane.going, warning.her, &mut Asked::default());
         if path.is_empty() || !clear.to_send(&path, row, &*around.on.plans) {
             return Comes::Never;
         }
