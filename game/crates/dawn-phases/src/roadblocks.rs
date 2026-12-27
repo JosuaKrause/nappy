@@ -23,63 +23,97 @@ const MOST: usize = 25;
 /// **Stands the day's roadblocks, spread out, until every tile of the routes has one close by**, until no place left could
 /// help one more, or until the most stand. Each is drawn among the sections beside the routes that have room for one,
 /// likelier the farther it is from those standing.
-pub(crate) fn stand_the_roadblocks(given: &Given<'_>, made: &mut Made) {
-    let Some(row) = given.roadblock_row() else {
-        return;
-    };
-    let corridor = given
-        .corridor()
-        .expect("the roadblocks' day has a route tree");
-    let mut ground = Ground::new(given, made, &row.for_day(given.day()), corridor);
-    let mut draws = given.stream(SALT);
-    let mut uncovered: OrderedSet<Cell> = ground.route_tiles(given).into_iter().collect();
-    let sections = made.book().sections_in(PlacementView::RouteAdjacent);
-    let mut asked = Asked::default();
-    let mut placed: Vec<Vec2> = Vec::new();
-    while !uncovered.is_empty()
-        && placed.len() < MOST
-        && asked.something_could_help(given, made, &mut ground, &sections, &uncovered)
-    {
+///
+/// It is the longest phase of a late day, so it is taken one roadblock at a time.
+pub(crate) struct Roadblocks {
+    row: Rc<EventDef>,
+    ground: Ground,
+    draws: Random,
+    uncovered: OrderedSet<Cell>,
+    sections: Vec<LocationId>,
+    asked: Asked,
+    placed: Vec<Vec2>,
+}
+
+impl Roadblocks {
+    /// None on a day that has no row for them.
+    pub(crate) fn begin(given: &Given<'_>, made: &Made) -> Option<Self> {
+        let row = given.roadblock_row()?;
+        let ground = Ground::new(given, made, &row.for_day(given.day()));
+        Some(Self {
+            row,
+            draws: given.stream(SALT),
+            uncovered: ground.route_tiles(given).into_iter().collect(),
+            ground,
+            sections: made.book().sections_in(PlacementView::RouteAdjacent),
+            asked: Asked::default(),
+            placed: Vec::new(),
+        })
+    }
+
+    /// Stands the next one, and answers whether another may follow. The last answer says in a note how many stand.
+    pub(crate) fn go_on(&mut self, given: &Given<'_>, made: &mut Made) -> bool {
+        let stands = self.stand_the_next(given, made);
+        if !stands {
+            self.note(given, made);
+        }
+        stands
+    }
+
+    fn stand_the_next(&mut self, given: &Given<'_>, made: &mut Made) -> bool {
+        let (asked, ground) = (&mut self.asked, &mut self.ground);
+        if self.uncovered.is_empty()
+            || self.placed.len() >= MOST
+            || !asked.something_could_help(given, made, ground, &self.sections, &self.uncovered)
+        {
+            return false;
+        }
         let mut pool = Vec::new();
-        for &section in &sections {
-            if is_open(made, section) && asked.offer(given, made, &mut ground, section).is_some() {
+        for &section in &self.sections {
+            if is_open(made, section) && asked.offer(given, made, ground, section).is_some() {
                 pool.push((section, middle_of(made, section)));
             }
         }
         if pool.is_empty() {
-            break;
+            return false;
         }
-        let drawn = draw(&pool, &placed, &mut draws);
+        let drawn = draw(&pool, &self.placed, &mut self.draws);
         let plan = asked.offers.get(&drawn).cloned().flatten();
         let plan = plan.expect("the pool holds sections with an offer");
         let covered: OrderedSet<Cell> = ground.covers(given, &plan).into_iter().collect();
-        uncovered = uncovered
+        self.uncovered = self
+            .uncovered
             .iter()
             .filter(|tile| !covered.has(tile))
             .copied()
             .collect();
         let at = plan.placed_at();
-        placed.push(at);
+        self.placed.push(at);
         ground.stand(given, &plan);
         made.stand_at(plan, drawn);
         asked.forget_round(made, at, ground.reoffer_within(given));
+        true
     }
-    let tiles: Vec<String> = placed
-        .iter()
-        .map(|at| run_trace::tile(given.tile_of(*at)))
-        .collect();
-    let at = if tiles.is_empty() {
-        "none".to_owned()
-    } else {
-        tiles.join(" ")
-    };
-    let text = format!(
-        "{} {} placed beside the day's routes, at {at}; {} route tiles left with none close by, the phase done",
-        placed.len(),
-        row.id(),
-        uncovered.len()
-    );
-    made.note("plan", text);
+
+    fn note(&self, given: &Given<'_>, made: &mut Made) {
+        let tiles: Vec<String> = self
+            .placed
+            .iter()
+            .map(|at| run_trace::tile(given.tile_of(*at)))
+            .collect();
+        let at = if tiles.is_empty() {
+            "none".to_owned()
+        } else {
+            tiles.join(" ")
+        };
+        let text = format!(
+            "{} {} placed beside the day's routes, at {at}; {} route tiles left with none close by, the phase done",
+            self.placed.len(),
+            self.row.id(),
+            self.uncovered.len()
+        );
+        made.note("plan", text);
+    }
 }
 
 /// Whether a section may still take one: nothing holds it, and none of its sidewalks holds a fixed part.
@@ -129,7 +163,7 @@ impl Asked {
         &mut self,
         given: &Given<'_>,
         made: &Made,
-        ground: &mut Ground<'_>,
+        ground: &mut Ground,
         section: LocationId,
     ) -> Option<&EventPlan> {
         if !self.offers.has(&section) {
@@ -145,7 +179,7 @@ impl Asked {
         &mut self,
         given: &Given<'_>,
         made: &Made,
-        ground: &mut Ground<'_>,
+        ground: &mut Ground,
         sections: &[LocationId],
         uncovered: &OrderedSet<Cell>,
     ) -> bool {
@@ -182,10 +216,9 @@ impl Asked {
 }
 
 /// The day's ground as the roadblocks are asked of it.
-struct Ground<'a> {
+struct Ground {
     row: Rc<EventDef>,
     role: BlockerRole,
-    corridor: &'a Corridor,
     rules: Box<dyn RoomOnTheStreet>,
     /// The row's own ground for its role.
     own: OrderedSet<Cell>,
@@ -195,14 +228,13 @@ struct Ground<'a> {
     widest: f64,
 }
 
-impl<'a> Ground<'a> {
-    fn new(given: &Given<'_>, made: &Made, row: &Rc<EventDef>, corridor: &'a Corridor) -> Self {
+impl Ground {
+    fn new(given: &Given<'_>, made: &Made, row: &Rc<EventDef>) -> Self {
         let role = role_for(row, given.day());
         let offers = made.ground().offers_for_role(row, role);
         Self {
             row: Rc::clone(row),
             role,
-            corridor,
             rules: made.rules(given),
             own: offers.iter().map(|(tile, _)| *tile).collect(),
             paths: given
@@ -220,7 +252,10 @@ impl<'a> Ground<'a> {
     }
 
     fn route_tiles(&self, given: &Given<'_>) -> Vec<Cell> {
-        route_tiles(given, self.corridor, &*self.paths)
+        let corridor = given
+            .corridor()
+            .expect("the roadblocks' day has a route tree");
+        route_tiles(given, corridor, &*self.paths)
     }
 
     /// The roadblock a section would take: on its tile nearest the middle that is the row's own ground, clear of where she

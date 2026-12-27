@@ -1,10 +1,17 @@
-use super::{MOST, count_the_route_without_one, draw, stand_the_roadblocks};
+use super::{MOST, Roadblocks, count_the_route_without_one, draw};
 use crate::hand::{Day, PARK, city, lattice, location, segment, tiles_of, walk_along};
 use crate::{Given, Made};
 use base::{Cell, CellRect, Random, TileType, Vec2};
 use facts::{LocationKind, Segment, WorldMap};
 use ports::LocationId;
 use rows::PlacementView;
+
+/// The whole phase, one after another.
+fn stand_the_roadblocks(given: &Given<'_>, made: &mut Made) {
+    if let Some(mut phase) = Roadblocks::begin(given, made) {
+        while phase.go_on(given, made) {}
+    }
+}
 
 const PHASE: [fn(&Given<'_>, &mut Made); 1] = [stand_the_roadblocks];
 
@@ -113,6 +120,20 @@ fn one_stands_in_the_middle_of_the_road_of_each_section_that_brings_one_close() 
         "{}",
         note.text
     );
+}
+
+#[test]
+fn one_stands_at_a_time_and_the_phase_says_when_no_other_follows() {
+    let day = roadblock_day(city(|_, _| {}), &two_sections());
+    day.lend(|given| {
+        let mut made = Made::new(given);
+        let mut phase = Roadblocks::begin(given, &made).expect("the row's day");
+        for (goes_on, standing, notes) in [(true, 1, 0), (true, 2, 0), (false, 2, 1)] {
+            assert_eq!(phase.go_on(given, &mut made), goes_on);
+            assert_eq!(made.placed().len(), standing);
+            assert_eq!(made.notes().len(), notes);
+        }
+    });
 }
 
 #[test]
@@ -409,8 +430,7 @@ fn the_sections_are_offered_again_two_fields_and_the_longer_period_out() {
     let row = day.row("roadblock");
     let within = day.lend(|given| {
         let made = Made::new(given);
-        let corridor = given.corridor().expect("routes");
-        super::Ground::new(given, &made, &row, corridor).reoffer_within(given)
+        super::Ground::new(given, &made, &row).reoffer_within(given)
     });
     let spacing = rows::event_rules::EVENT_SPACING_ANY;
     let fields = 2.0 * row.field_reach().max(spacing);

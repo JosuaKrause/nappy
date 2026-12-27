@@ -11,7 +11,7 @@
 mod files;
 mod stand_ins;
 
-use super::PHASES;
+use super::{Dawning, PHASES};
 use crate::{Bags, Given, Made, RecipeRow, Standing, mast_sites_of, recipe_placement};
 use base::Cell;
 use facts::{CalmAreas, CityNow, EventPlan, WorldMap};
@@ -129,13 +129,16 @@ fn a_dawn(city: &City, day: &Day, lines: &str) -> Result<(), String> {
         makes_bags: &Bags,
         builds: &builds,
     };
-    let mut made = Made::new(&given);
-    let mut held: Vec<Holder> = holders(&made);
+    let mut dawning = Dawning::begin(&given);
+    let mut held: Vec<Holder> = holders(&dawning.made);
     let mut placed = 0;
     let mut noted = 0;
-    for (line, phase) in PHASES.iter().enumerate() {
+    for line in 0..PHASES.len() {
         let told = asked.begin(line);
-        phase(&given, &mut made);
+        while dawning.at == line {
+            dawning.go_on(&given);
+        }
+        let made = &dawning.made;
         let at = |what: String| Err(format!("{} {}: {what}", day.at, told.name));
         if let Some(fault) = asked.fault() {
             return at(fault);
@@ -158,7 +161,7 @@ fn a_dawn(city: &City, day: &Day, lines: &str) -> Result<(), String> {
         for (place, holder) in &told.changed {
             held[*place] = *holder;
         }
-        for (place, (here, was)) in holders(&made).iter().zip(&held).enumerate() {
+        for (place, (here, was)) in holders(made).iter().zip(&held).enumerate() {
             if here != was {
                 return at(format!("place {place} is held by {here:?}, was {was:?}"));
             }
@@ -172,6 +175,7 @@ fn a_dawn(city: &City, day: &Day, lines: &str) -> Result<(), String> {
             return at(format!("noted {notes:?}, was {:?}", told.notes));
         }
     }
+    let made = dawning.done();
     if placed != day.placed() {
         return Err(format!(
             "{}: the recorder has {} plans",
@@ -263,6 +267,39 @@ fn the_fixed_parts_stand_first_and_the_same_day_is_planned_the_same_twice() {
     let last_mast = kinds.iter().rposition(|kind| *kind == "curfew_announce");
     let spoiler = first.iter().position(|words| words.contains("owed, "));
     assert!(last_mast.expect("announced") < spoiler.expect("something is owed"));
+}
+
+/// Whoever makes a day in pieces is told when no more is to come, and has the day that is made at once.
+#[test]
+fn a_day_made_a_piece_at_a_time_is_the_day_made_at_once() {
+    let mut day = crate::hand::Day::new(6);
+    day.sites = day.lend(|given| mast_sites_of(given.rows, given.city));
+    let plans = |made: &Made| -> Vec<String> {
+        let plans = made.events().placements().iter();
+        plans.map(words_of).collect()
+    };
+    let at_once = day.lend(|given| plans(&crate::plan_the_dawn(given)));
+    let mut dawning = day.lend(Dawning::begin);
+    let mut pieces = 0;
+    loop {
+        let goes_on = day.lend(|given| dawning.go_on(given));
+        pieces += 1;
+        if !goes_on {
+            break;
+        }
+    }
+    assert_eq!(pieces, PHASES.len(), "a day with no roadblock");
+    assert!(!day.lend(|given| dawning.go_on(given)), "nothing is left");
+    assert_eq!(plans(&dawning.done()), at_once);
+}
+
+#[test]
+#[should_panic(expected = "under way")]
+fn half_a_day_is_not_handed_out() {
+    let day = crate::hand::Day::new(6);
+    let mut dawning = day.lend(Dawning::begin);
+    day.lend(|given| dawning.go_on(given));
+    dawning.done();
 }
 
 /// The calm area kept clean is decided before the first rules of the street are asked, so each of them leaves it alone.
