@@ -55,6 +55,9 @@ pub trait PlaceJudge {
     /// unit's draw asks its open places in this order, and a marble's own chance is the best of them. Replaces
     /// `RuledLocationGround.scale()`.
     fn scale(&mut self, city: CityNow<'_>, row: &Rc<EventDef>, location: &Location) -> f64;
+    /// The ground for rows the judge was made over: what a unit's bag is filled by, so that the places' scale and the
+    /// bags' fill are worked out from the same weights ([`crate::MakesTheDraw::draw`] is handed the judge and no ground).
+    fn ground(&self) -> Rc<dyn crate::GroundForRows>;
 }
 
 /// The book of the day's places: which plan holds which. Implemented by `dawn-draws`. Replaces what is asked of
@@ -62,10 +65,11 @@ pub trait PlaceJudge {
 pub trait PlaceBook {
     /// The place of this kind of ground that holds `tile`, `None` where none does.
     fn holding(&self, tile: Cell, kind: base::TileType) -> Option<LocationId>;
-    /// Every place of the day, in the book's order: street by street, of each its sidewalks and then its sections, then the
+    /// Every place of the day, in the book's order: street by street, of each its sections and then its sidewalks, then the
     /// ground beyond the streets.
     fn all(&self) -> Vec<LocationId>;
-    /// Every place a phase of dawn may still fill: there today, held by nobody and not drawn, in the book's order.
+    /// Every place a phase of dawn may still fill: there today, held by nobody and not drawn, in the book's order but of
+    /// each street its sidewalks before its sections.
     fn open(&self) -> Vec<LocationId>;
     /// The sections of streets that lie so to the day's routes and that nobody holds, in the book's order.
     fn sections_in(&self, view: PlacementView) -> Vec<LocationId>;
@@ -88,6 +92,9 @@ pub trait PlaceBook {
     fn take_for_her_walk(&mut self, id: LocationId, plan: PlanId);
     /// Her walk gives it back; it is open again only where the same plan held it.
     fn give_back(&mut self, id: LocationId, plan: PlanId);
+    /// How often a place was taken, given back or assigned: what a draw worked out ahead asks before it reads its
+    /// surroundings again. A draw's own recording does not count, since it leaves what a kept draw read as it was.
+    fn standing_writes(&self) -> u64;
 }
 
 /// Dawn's draw as it goes on: the units of the city not yet drawn are drawn as she comes near, a little each step,
@@ -177,6 +184,9 @@ pub trait DayReach {
     fn way_kept(&self) -> Option<&[Cell]>;
     /// Works on what is kept until `spent`; true once it stands.
     fn work_ahead(&mut self, city: CityNow<'_>, spent: &mut dyn FnMut() -> bool) -> bool;
+    /// Says that the day's task will ask where she can get to, so what more ground shuts is flooded ahead
+    /// ([`DayReach::work_ahead`]) and not in the step that asks. It stays said for the day.
+    fn keep_flooded_ahead(&mut self) {}
     /// How often more ground was shut today, for whoever keeps something worked out from the reach.
     fn times_shut_more(&self) -> u32;
     /// The tiles her paths reach from `from` without leaving the circle round `center`, each with its distance from
@@ -231,6 +241,8 @@ pub struct FakePlaces {
     pub places: Vec<(Location, Option<PlanId>)>,
     /// The places drawn already.
     pub drawn: Vec<LocationId>,
+    /// How often a place was taken, given back or assigned.
+    pub writes: u64,
     /// How likely each row is on each place, by the same key as `offers`; 1 where it is not named.
     pub scales: Vec<((&'static str, base::CellRect), f64)>,
 }
@@ -269,6 +281,9 @@ impl PlaceJudge for FakePlaces {
         among: &[&EventPlan],
     ) -> Option<Option<EventPlan>> {
         Some(self.offer(city, row, location, among))
+    }
+    fn ground(&self) -> Rc<dyn crate::GroundForRows> {
+        Rc::new(crate::FakeStreet::default())
     }
     fn scale(&mut self, _city: CityNow<'_>, row: &Rc<EventDef>, location: &Location) -> f64 {
         let asked = (row.id(), location.tiles());
@@ -315,12 +330,17 @@ impl PlaceBook for FakePlaces {
         self.places[id.0 as usize].1 = plan;
     }
     fn assign(&mut self, id: LocationId, plan: PlanId) {
+        self.writes += 1;
         self.places[id.0 as usize].1 = Some(plan);
     }
     fn take_for_her_walk(&mut self, id: LocationId, plan: PlanId) {
         self.assign(id, plan);
     }
+    fn standing_writes(&self) -> u64 {
+        self.writes
+    }
     fn give_back(&mut self, id: LocationId, plan: PlanId) {
+        self.writes += 1;
         let held = &mut self.places[id.0 as usize].1;
         if *held == Some(plan) {
             *held = None;

@@ -14,6 +14,18 @@ pub trait GroundForRows {
     fn offers_for(&self, row: &Rc<EventDef>, side: Option<StreetSide>) -> &[(Cell, f64)];
     /// As above for a row that takes this role in the day's plan.
     fn offers_for_role(&self, row: &Rc<EventDef>, role: BlockerRole) -> &[(Cell, f64)];
+    /// Whether `offers_for_role()` names this one tile, with nothing worked out for any other. The old
+    /// `offers_for_role_at()`.
+    fn is_offered(&self, row: &Rc<EventDef>, role: BlockerRole, tile: Cell) -> bool {
+        self.offers_for_role(row, role)
+            .iter()
+            .any(|(offered, _)| *offered == tile)
+    }
+    /// How many times likelier a tile of a route's own street is than any other, for what is met on the way. The fifth
+    /// of the weights, beside the four of [`GroundWeights`].
+    fn weight_on_the_routes(&self) -> i64 {
+        1
+    }
     /// The house fronts whose road is too short for the vehicle that comes to them. They are offered too, after the
     /// others: the engine still comes near.
     fn fronts_short_of_road(&self, row: &Rc<EventDef>) -> &[Cell];
@@ -116,6 +128,17 @@ pub trait RoomOnTheStreet {
         tile: Cell,
         among: &[&EventPlan],
     ) -> Option<RoomLeft>;
+    /// The role `candidate`, asked about in `role`, takes on the ground it was built on: a wall where it walks a beat that
+    /// leaves her no way off its sidewalk, else `role`. [`RoomOnTheStreet::room`] judges it so, and whoever takes the
+    /// place gives the plan this one.
+    fn role_it_takes(
+        &self,
+        _city: CityNow<'_>,
+        _candidate: &EventPlan,
+        role: BlockerRole,
+    ) -> BlockerRole {
+        role
+    }
     /// Whether the lines she can walk past `candidate` stay open.
     fn keeps_her_lines(
         &mut self,
