@@ -575,3 +575,12 @@ fn the_log_says_who_set_out_whom_they_walk_out_and_how_it_ended() {
         park.notes
     );
 }
+
+#[test]
+fn the_two_who_tape_walk_in_one_behind_the_other() {
+    let mut park = Closing::new();
+    park.steps(0.5);
+    let officers = &park.cordon.seen().officers;
+    let apart = officers[0].place.distance_to(officers[1].place);
+    assert!(apart > 12.0 && apart < 24.0, "{apart}");
+}
