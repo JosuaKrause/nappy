@@ -478,12 +478,13 @@ fn the_cordon_is_told_what_is_shut_and_is_stepped_by_the_steps_time_until_the_da
     let again = stage.lend(|around, beside| happenings.take_the_park(&[], around, beside.cordon));
     assert!(!again, "a park is taken once");
     walk(&mut stage, &mut happenings, 0.25, WALKING);
-    assert_eq!(stage.cordon.steps, [0.25]);
+    walk(&mut stage, &mut happenings, 0.25, WALKING);
+    assert_eq!(stage.cordon.steps, [0.25, 0.25]);
     begin(&mut stage, &mut happenings, day + 1, true);
     walk(&mut stage, &mut happenings, 0.25, WALKING);
     assert_eq!(
         stage.cordon.steps,
-        [0.25],
+        [0.25, 0.25],
         "yesterday's cordon is not walked on"
     );
 }
@@ -504,4 +505,33 @@ fn a_park_nobody_reached_is_not_looked_ahead_to_on_the_next_day() {
     ));
     walk(&mut stage, &mut happenings, 0.25, WALKING);
     assert!(stage.park.laid.is_empty());
+}
+
+#[test]
+fn the_column_comes_the_morning_the_convoys_start() {
+    let convoy_from = stage()
+        .rows
+        .by_id("military_convoy")
+        .expect("the truck")
+        .own_first_day();
+    for day in [convoy_from - 1, convoy_from, convoy_from + 1] {
+        let mut stage = stage();
+        let mut happenings = ResistanceHappenings::new();
+        begin(&mut stage, &mut happenings, day, true);
+        set_her_out(&mut stage);
+        walk(&mut stage, &mut happenings, 200.0, WALKING);
+        let up = stage.warnings.badges().len();
+        assert_eq!(up, usize::from(day == convoy_from), "day {day}");
+    }
+}
+
+#[test]
+fn late_in_the_day_the_market_goes_though_she_has_not_walked_at_all() {
+    let (mut stage, mut happenings, block) = a_shop_down_her_route();
+    for _ in 0..89 {
+        walk(&mut stage, &mut happenings, 1.0, Vec2::ZERO);
+    }
+    assert!(!is_gone(&stage, block));
+    walk(&mut stage, &mut happenings, 1.0, Vec2::ZERO);
+    assert!(is_gone(&stage, block));
 }

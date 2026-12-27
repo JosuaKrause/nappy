@@ -342,3 +342,23 @@ fn which_end_it_comes_from_is_the_days_own_draw() {
     }
     assert_eq!(both, [true, true]);
 }
+
+#[test]
+fn the_end_the_day_picked_is_kept_down_to_just_the_room_for_its_place_behind_her() {
+    let drawn_south = |seed| Random::new(seed).randf() < 0.5;
+    let seed = (0..).find(|&seed| drawn_south(seed)).expect("a seed");
+    for (short, want) in [(0.0, 1.0), (2.0, -1.0)] {
+        let mut stage = stage();
+        let convoy = stage.rows.by_id("military_convoy").expect("the truck");
+        let lead = ports::lead_up_a_lane(rows::event_boxes::box_of(&stage.sizes, &convoy));
+        let top = ends(&stage).0;
+        stage.her.place = Vec2::new(stage.her.place.x(), top + lead - short);
+        let mut chance = Random::new(seed);
+        stage.lend(|around, _| Column::of(true).step(100.0, 100.0, &mut chance, around));
+        let warning = stage.warnings.get(WarningId(1)).expect("up");
+        let ComesBy::ItsLane { going, .. } = warning.way else {
+            panic!("in its lane");
+        };
+        assert_eq!(going.y(), want, "{short} short of the lead");
+    }
+}

@@ -1,5 +1,5 @@
 use super::{GROUND_AHEAD, Park};
-use crate::testing::{Stage, town_with};
+use crate::testing::{Stage, moved_on, town_with};
 use base::{BlockCause, BlockPurpose, Cell, Vec2};
 use facts::{BlockPlan, WorldMap};
 use rows::resistance_steps;
@@ -100,6 +100,7 @@ fn reaching_the_swing_takes_the_park_for_the_rest_of_the_run_and_sends_the_cordo
     );
     let taken = stage.lend(|around, beside| park.take(day, &[], around, beside.cordon));
     assert!(taken);
+    assert_eq!(moved_on(&stage, PARK), Some(day));
     assert_eq!(stage.cordon.round, Some(PARK));
     let arcs = stage.run.attempt_spend().block_arcs();
     assert_eq!(

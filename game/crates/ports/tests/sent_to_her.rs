@@ -1067,4 +1067,36 @@ fn only_a_place_that_an_end_of_the_road_holds_it_at_is_asked_whether_she_would_s
         assert_eq!(ask.drawing, drawing_of(&row, around.sizes));
         assert!(ask.mover.is_none() && ask.in_sight);
     }
+    // Going east it comes from the west, where the road's other end holds it.
+    let low = her.x() - 10.0;
+    let at = ports::in_its_lane(&row, her, lane, -WEST, (low, 1.0e6), &street.around());
+    assert_eq!(at, Some(Vec2::new(low, lane.y())));
+}
+
+#[test]
+fn a_thing_in_its_lane_is_not_made_under_a_corner_the_controls_cover() {
+    let mut street = street_with_drawings();
+    let row = street.row(RIDES_AT_HER);
+    let her = street.her.place;
+    let half = tuning::VIEW_HALF_EXTENT;
+    // The two bottom corners, a third of the picture wide and half of it high, which the controls cover.
+    let corner = Vec2::new(half.x() * 2.0 / 3.0, half.y());
+    let low = her.y() + half.y() - corner.y();
+    let right = her.x() + half.x() - corner.x();
+    street.view = SeenGround {
+        picture: Rect::at(her - half, half * 2.0),
+        margin: 0.0,
+        covered: Some([
+            Rect::at(Vec2::new(her.x() - half.x(), low), corner),
+            Rect::at(Vec2::new(right, low), corner),
+        ]),
+    };
+    let mut made = |lane_x: f64| {
+        let lane = Vec2::new(lane_x, 0.0);
+        ports::in_its_lane(&row, her, lane, NORTH, NO_ENDS, &street.around()).expect("a place")
+    };
+    let in_the_middle = made(her.x());
+    let under_the_corner = made(right + corner.x() * 0.5);
+    assert_eq!(under_the_corner.y(), in_the_middle.y());
+    assert!(in_the_middle.y() > her.y() + half.y());
 }
