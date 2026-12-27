@@ -36,6 +36,7 @@
 mod abilities;
 mod answers;
 mod around;
+mod carried;
 mod checks;
 mod crowd;
 mod dawn;
@@ -62,6 +63,7 @@ mod ways;
 pub use abilities::*;
 pub use answers::Answers;
 pub use around::*;
+pub use carried::*;
 pub use checks::*;
 pub use crowd::*;
 pub use dawn::*;

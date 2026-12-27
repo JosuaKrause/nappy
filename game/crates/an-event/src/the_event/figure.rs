@@ -5,7 +5,7 @@
 
 use base::hash::{Hashed, hash_list};
 use base::{Vec2, eight_direction};
-use ports::{EventNow, EventPhase, EventSeen, StandingMotion};
+use ports::{Carried, EventNow, EventPhase, EventSeen, StandingMotion};
 use rows::event_boxes;
 use rows::event_def::Look;
 
@@ -19,6 +19,8 @@ pub(super) struct Figure {
     number: f64,
     /// The motion of each who has stood so far, with the side of his post.
     motions: Vec<(i64, StandingMotion)>,
+    /// What its looks draw by that goes on from step to step.
+    carried: Carried,
 }
 
 impl Figure {
@@ -39,6 +41,9 @@ impl Figure {
     pub fn go_on(&mut self, now: &EventNow, seen: &mut EventSeen) {
         self.way = eight_direction::update(self.way, heading(now, seen), 0.0);
         seen.way = u8::try_from(self.way).unwrap_or(0);
+        self.carried.idle_offset = self.number;
+        self.carried.go_on(seen, now.is.facing_her_shut_off);
+        seen.carried.clone_from(&self.carried);
         seen.stands.clear();
         let posts = seen.posts.as_ref();
         let somebody_set_off = posts.is_some_and(|posts| posts.chaser_side != 0);
