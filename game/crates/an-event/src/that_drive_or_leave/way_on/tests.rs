@@ -773,3 +773,37 @@ fn a_slanted_piece_of_a_turn_is_not_taken_by_the_other_lane() {
     let row = of_the_road();
     assert_eq!(lays.legs().driven(lays.stands(), &row, &slant), slant);
 }
+
+/// What `ports::LaysLegs` lets an asker keep: an answer holds wherever she is on one side of the middle of the street.
+#[test]
+fn where_she_is_decides_only_the_turn_tried_first_by_her_side_of_the_street() {
+    let behind = Town::new().past(2, 150.0);
+    let lays = Lays::in_a(Town::with(|draft| {
+        for off in [-2.0, -1.0, 0.0, 1.0, 2.0] {
+            shut(draft, behind + Vec2::new(0.0, off * 32.0));
+        }
+    }));
+    let at = lays.town.past(1, 60.0);
+    let row = of_the_road();
+    let middle = lays.town.lattice.streets(false).middle_px(1);
+    let her = |along: f64, across: f64| Vec2::new(at.x() + along, middle + across);
+    let leg = |her| lays.leg(&row, at, Vec2::RIGHT, her);
+    let by = |her| {
+        let ask = lays.ask(&row, at, Vec2::RIGHT, her);
+        lays.legs()
+            .leg_out_by(lays.stands(), &lays.may, &ask, Vec2::UP)
+    };
+    for side in [-1.0, 1.0] {
+        let first = leg(her(0.0, side));
+        assert!(first.len() > 2, "it turns: {first:?}");
+        for along in [-2000.0, -90.0, 300.0, 2000.0] {
+            for across in [1.0, 40.0, 1500.0] {
+                let elsewhere = her(along, side * across);
+                assert_eq!(leg(elsewhere), first, "{along} {across} {side}");
+                assert_eq!(by(elsewhere), by(her(0.0, side)));
+            }
+        }
+    }
+    assert_ne!(leg(her(0.0, -1.0)), leg(her(0.0, 1.0)));
+    assert_eq!(by(her(0.0, -1.0)), by(her(0.0, 1.0)));
+}

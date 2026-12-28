@@ -4,7 +4,8 @@
 use crate::{
     BuildsPlans, Comes, DawnsDraw, DayReach, EventsAtHand, FrontOrder, Fronts, GroundAndPlans,
     GroundForRows, HerNow, InView, LaysLegs, LocationId, MayGoOn, Owed, OwnsWarnings, PlaceBook,
-    PlaceJudge, Warned, WarningBoard, WarningId, WayFinder, WhatStands, WhereToStart, WorkClock,
+    PlaceJudge, Told, Warned, WarningBoard, WarningId, WayFinder, WhatStands, WhereToStart,
+    WorkClock,
 };
 use base::{Cell, RunTrace, Vec2};
 use facts::{EventId, EventPlan, FireStreets, PlanId, RouteTree, RunState, TutorialRoute};
@@ -83,9 +84,12 @@ pub trait SendsToHer: MayGoOn + OwnsWarnings {
     /// This one ended her day: the encounter with it is looked at once more, so that it is counted
     /// ([`crate::EventsPart::HardFails`]). It counts no time.
     fn caught_by(&mut self, event: EventId, around: &mut AroundHer<'_>);
-    /// A day begins with her at the door.
+    /// A day begins with her at the door. **The judge lent here holds the day's poster walls already**: the fronts a row
+    /// may stand at are read now and kept, so with walls handed over afterwards no crew is laid all day.
     fn begin_day(&mut self, spec: &DaySpec, around: &mut AroundHer<'_>);
-    fn end_day(&mut self);
+    /// The day is over, and with it every encounter that was still open. **The answer is what influenced her and was never
+    /// seen**, under the day it was: whoever runs the day hands it on at that moment.
+    fn end_day(&mut self) -> Vec<Told>;
     /// What it will send her on the first day's route on her way to the park, as it stands before she sets off, each as a
     /// plan that is on no list: the opening shot shows him where he will come from. Asking sends and spends nothing. Empty
     /// on a day with no such lesson and once he was sent.
@@ -130,31 +134,40 @@ impl ConfirmsAWay for FakeConfirms {
     }
 }
 
-/// What may be asked of who sends things to her.
+/// What may be asked of who sends things to her, and when whoever runs the day asks it.
 #[derive(Clone, Debug)]
 pub enum SendAsk {
-    /// The walk home is owed its things.
+    /// The walk home is owed its things. Asked as the baby falls asleep, on a day that owes her a return
+    /// ([`crate::Told::ReturnBegan`]); a second ask of the same day is [`Sent::Nothing`].
     OweTheReturn,
-    /// Somebody comes for a torn poster.
+    /// Somebody comes for a torn poster. Asked in the step it is torn; [`Sent::Nothing`] while one is on his way or on a
+    /// day that sends nobody.
     APursuer,
-    /// A loudspeaker mast goes up on one of these tiles.
+    /// A loudspeaker mast goes up on one of these tiles. Asked by the resistance in any step, and again while it is
+    /// [`Sent::Nothing`].
     AMast(Vec<Cell>),
-    /// The ground round here is drawn at once, for a target that needs it to stand.
+    /// The ground round here is drawn at once, for a target that needs it to stand. **Asked once at her start as well**,
+    /// after the day began and before its first step, with the stream radius and twice the draws' reach: what stands round
+    /// her door is there as she comes out.
     TheGroundRound(Vec2, f64),
-    /// One of these rows waits on her route, `just_ahead` or anywhere on it.
+    /// One of these rows waits on her route, `just_ahead` or anywhere on it. Asked as a mark is read. A row that stands at
+    /// a front is laid only where the street's judge was handed the day's poster walls; without them it is owed for ever.
     OnHerRoute {
         rows: Vec<Rc<EventDef>>,
         size: u32,
         just_ahead: bool,
     },
     /// This plan, which a unit drew for her walk and which has no place yet, is laid on her way like those the dawn left
-    /// her walk ([`ConfirmsAWay::take_what_her_walk_is_owed`]).
+    /// her walk ([`ConfirmsAWay::take_what_her_walk_is_owed`]). Each plan is asked for once: one asked for twice waits
+    /// twice. It needs the poster walls as [`SendAsk::OnHerRoute`] does.
     OnHerWay(PlanId),
-    /// This plan takes a section of a street over.
+    /// This plan takes a section of a street over. Asked in the step of the task that needs it.
     InASection(LocationId, Box<EventPlan>),
-    /// What she never met is lit once as she comes home.
+    /// What she never met is lit once as she comes home. Asked once, with where she stands as a won day ends, before
+    /// what the day leaves behind is written down.
     WhatSheNeverMet(Vec2),
-    /// This row, every so many seconds: the flag `--force`.
+    /// This row, every so many seconds: the flag `--force`. **Asked before [`SendsToHer::begin_day`]**; after it the day's
+    /// own things still come, at this row's pace.
     Force(Rc<EventDef>, f64),
 }
 
@@ -230,7 +243,9 @@ impl SendsToHer for FakeSender {
     fn begin_day(&mut self, _spec: &DaySpec, _around: &mut AroundHer<'_>) {
         self.days_begun += 1;
     }
-    fn end_day(&mut self) {}
+    fn end_day(&mut self) -> Vec<Told> {
+        Vec::new()
+    }
     fn what_the_route_will_send(&self, _around: &AroundHer<'_>) -> Vec<EventPlan> {
         self.will_send.clone()
     }
