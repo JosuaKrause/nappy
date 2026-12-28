@@ -213,7 +213,8 @@ fn a_bump_is_survivable_and_a_careless_walk_is_not() {
     );
 }
 
-/// Between two walkers in the two lanes of a sidewalk there is a line with no contact on it, wide enough to aim at.
+/// Between two walkers in the two lanes of a sidewalk there is a line with no contact on it, wide enough to aim at: as
+/// wide as her own body at the least, between where a contact with the one begins and where one with the other does.
 #[test]
 fn there_is_a_line_between_two_lanes_of_walkers() {
     let lattice = bare_streets().0;
@@ -221,15 +222,26 @@ fn there_is_a_line_between_two_lanes_of_walkers() {
     let lanes = street.sidewalk_lanes();
     let line = |lane| CrowdLanes::walker_lane_center(street, 4, lane, lanes);
     let (near, far) = (line(lanes[0]), line(lanes[1]));
-    for aim in [-0.5, 0.0, 0.5] {
+    let clear = (far - near).abs() - Keeper::BUMP_RADIUS * 2.0;
+    assert!(clear >= tuning::PLAYER_BODY_RADIUS, "{clear}");
+    // The midline, her own width of it, and half a px inside the distance a contact that has begun would last to: a
+    // contact begins only nearer than `Keeper::BUMP_RADIUS`, which alone keeps these clear.
+    let half_way = (near + far) * 0.5;
+    let lasting = tuning::BUMP_CLEAR_RADIUS - 0.5;
+    for at in [
+        half_way - tuning::PLAYER_BODY_RADIUS * 0.5,
+        half_way,
+        half_way + tuning::PLAYER_BODY_RADIUS * 0.5,
+        near + (far - near).signum() * lasting,
+        far - (far - near).signum() * lasting,
+    ] {
         let mut street = Street::new();
         let x = street.in_a_lane(false).x();
         for y in [near, far] {
             street.stands(false, Vec2::new(x, y), Vec2::RIGHT, 60.0);
         }
-        let midline = (near + far) * 0.5 + tuning::PLAYER_BODY_RADIUS * aim;
-        let (_, told) = street.step_her(&HerNow::standing(Vec2::new(x, midline), Vec2::UP));
-        assert!(told.is_empty(), "{aim}: {told:?}");
+        let (_, told) = street.step_her(&HerNow::standing(Vec2::new(x, at), Vec2::UP));
+        assert!(told.is_empty(), "{at} between {near} and {far}: {told:?}");
     }
 }
 

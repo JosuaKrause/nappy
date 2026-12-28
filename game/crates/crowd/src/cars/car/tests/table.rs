@@ -1,6 +1,7 @@
 //! The table of places beside and in front of a car that is let go, on three widths of road, straight on and committed
 //! to turns: the car's half of `tests/way_table_rig.gd`. What it hands the question about her is read with the way's
-//! own `touches()`, a value of a contract; whether that question answers by it is `finding-the-way`'s.
+//! own `touches()`, a value of a contract, and held against the box the car itself drives along its turn; whether that
+//! question answers by it is `finding-the-way`'s.
 
 use super::super::super::turn::CarTurn;
 use super::lent::Round;
@@ -18,6 +19,8 @@ const AHEAD: [f64; 5] = [0.0, 10.0, 40.0, 60.0, 90.0];
 /// of one that passes this far off; between the two it is one side of her and not the other.
 const TOUCHED_WITHIN: f64 = 30.0;
 const CLEAR_FROM: f64 = 40.0;
+/// Short of the reach by this much a place is inside it however the way along an arc is stepped.
+const EDGE: f64 = 6.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Way {
@@ -69,15 +72,9 @@ impl Road {
     }
 }
 
-/// What one case found: whether the car asked whether it may set off with a way that touches her.
-fn meets(
-    road: &mut Road,
-    runs_up: bool,
-    direction: f64,
-    way: Way,
-    beside: f64,
-    ahead: f64,
-) -> bool {
+/// A car standing in a lane of the third street, committed to the turn `way` names, its middle so that `ahead` px
+/// before its nose is the middle of a block.
+fn let_go(road: &Road, runs_up: bool, direction: f64, way: Way, ahead: f64) -> (Car, LaneNow) {
     let lattice = &road.lattice;
     let mut car = Car::new(Rc::clone(&road.sizes));
     car.run_along(runs_up);
@@ -86,9 +83,8 @@ fn meets(
     let offset = CrowdLanes::road_lane(&street, direction);
     let center = CrowdLanes::lane_center(&street, 3, offset);
     let toward_the_middle = base::floats::signf(street.middle_px(3) - center);
-    let nose = car.nose();
     let mid_block = crossing.end_px(3) + crossing.block() as f64 * 32.0 * 0.5;
-    let mut along = mid_block - direction * (nose + ahead);
+    let mut along = mid_block - direction * (car.nose() + ahead);
     let lays = car.sizes.streets.lays();
     let entry = |lane: &LaneNow| LaneOfATurn {
         runs_up: lane.runs_up,
@@ -132,13 +128,25 @@ fn meets(
         its.run_up = base::floats::maxf(0.0, (turn.entry_along() - along) * direction);
         car.turn = Some(turn);
     }
-    let across = center + toward_the_middle * beside;
-    let her = HerGround::new(world(runs_up, along + direction * (nose + ahead), across));
+    (car, its)
+}
+
+/// Whether the car asks about a way that touches somebody who stands at `at`, and whether its own box, along its run-up,
+/// its arc and the lane it lands in, comes over her within the reach it asks for.
+fn asks_and_comes_over(road: &mut Road, mut car: Car, its: &LaneNow, at: Vec2) -> (bool, bool) {
+    let horn_seconds = tuning::car_horn_time(road.lattice.streets(its.runs_up).road_px());
+    let offset = at - its.place;
+    let forward = its.heading;
+    let ahead = offset.dot(forward);
+    let across = offset.dot(Vec2::new(-forward.y(), forward.x()));
+    let within = travel_speeding_up(horn_seconds, 0.0, its.cruise) - EDGE;
+    let comes_over = car.way_to(its, ahead, across, within, 1.0) < f64::INFINITY;
+    let her = HerGround::new(at);
     let on_the_street = HerOnTheStreet {
         ground: her,
         going: Vec2::ZERO,
         crossings: Vec::new(),
-        horn_seconds: tuning::car_horn_time(street.road_px()),
+        horn_seconds,
     };
     let round = &mut road.round;
     round.says.may_set_off = false;
@@ -148,13 +156,41 @@ fn meets(
     };
     round.says.reaches.borrow_mut().clear();
     round.says.set_off_ways.borrow_mut().clear();
-    round.with(|streets| car.way_past(&its, streets, &on_the_street));
+    round.with(|streets| car.way_past(its, streets, &on_the_street));
     let asked = round.says.set_off_ways.borrow();
     let reaches = round.says.reaches.borrow();
-    asked
+    let asks = asked
         .iter()
         .zip(reaches.iter())
-        .any(|(way, reach)| way.touches(&her, *reach, her.middle(), her.stroller()))
+        .any(|(way, reach)| way.touches(&her, *reach, her.middle(), her.stroller()));
+    (asks, comes_over)
+}
+
+/// The place of the table `beside` the car's line, toward the road's middle, and `ahead` px before its nose.
+fn of_the_table(road: &Road, car: &Car, its: &LaneNow, beside: f64, ahead: f64) -> Vec2 {
+    let street = road.lattice.streets(its.runs_up);
+    let toward_the_middle = base::floats::signf(street.middle_px(3) - its.center);
+    let along = its.along() + its.direction * (car.nose() + ahead);
+    world(its.runs_up, along, its.center + toward_the_middle * beside)
+}
+
+/// Places on and beside what a turning car drives over, `every` px apart: its run-up, its arc and the lane it lands in.
+fn along_its_turn(car: &Car, its: &LaneNow, every: f64) -> Vec<Vec2> {
+    let turn = car.turn.as_ref().expect("it turns");
+    let steps = |length: f64| {
+        (0..)
+            .map(move |step| f64::from(step) * every)
+            .take_while(move |on| *on <= length)
+    };
+    let mut drives: Vec<(Vec2, Vec2)> = Vec::new();
+    drives.extend(steps(its.run_up).map(|on| (its.place + its.heading * on, its.heading)));
+    drives.extend(steps(turn.length()).map(|on| (turn.point_at(on), turn.heading_at(on))));
+    let lands = (turn.lands_at(), turn.landing_heading());
+    drives.extend(steps(tuning::CAR_ZEBRA_SIGHT).map(|on| (lands.0 + lands.1 * on, lands.1)));
+    let beside = |(place, heading): (Vec2, Vec2)| {
+        [-24.0, 0.0, 24.0].map(|off| place + heading.orthogonal() * off)
+    };
+    drives.into_iter().flat_map(beside).collect()
 }
 
 /// The table's places, those of `beside` by those of `ahead`, on each road, way and lane.
@@ -173,7 +209,13 @@ fn the_table(beside_at: &[f64], ahead_at: &[f64]) {
                 let mut counts = [0, 0];
                 for &beside in beside_at {
                     for &ahead in ahead_at {
-                        let meets = meets(&mut its, runs_up, direction, way, beside, ahead);
+                        let (car, lane) = let_go(&its, runs_up, direction, way, ahead);
+                        let at = of_the_table(&its, &car, &lane, beside, ahead);
+                        let (meets, comes_over) = asks_and_comes_over(&mut its, car, &lane, at);
+                        assert!(
+                            meets || !comes_over,
+                            "a road of {road}, {direction}, {way:?}: its box comes over her at {beside} beside, {ahead} ahead"
+                        );
                         counts[usize::from(meets)] += 1;
                         let is_one_side_only = (TOUCHED_WITHIN..CLEAR_FROM).contains(&beside.abs());
                         if way == Way::Straight && !is_one_side_only {
@@ -205,6 +247,50 @@ fn large_every_place_of_the_table_of_a_car_let_go() {
     the_table(&BESIDE, &AHEAD);
 }
 
+/// Wherever a turning car's box comes over somebody within the reach of a car pulling off, along its run-up, round its
+/// arc and down the lane it lands in, the way it asks about touches her.
+fn all_along_its_turn(every: f64) {
+    for (lattice, runs_up, road) in roads() {
+        let mut its = Road::new(&lattice);
+        for direction in [1.0, -1.0] {
+            for way in [
+                Way::RoundSoon,
+                Way::RoundLater,
+                Way::InItsArc,
+                Way::IntoASideStreet,
+            ] {
+                let (car, lane) = let_go(&its, runs_up, direction, way, 0.0);
+                let mut came_over = 0;
+                for at in along_its_turn(&car, &lane, every) {
+                    let (car, lane) = let_go(&its, runs_up, direction, way, 0.0);
+                    let (meets, comes_over) = asks_and_comes_over(&mut its, car, &lane, at);
+                    assert!(
+                        meets || !comes_over,
+                        "a road of {road}, {direction}, {way:?}: its box comes over her at {at:?} from {:?}",
+                        lane.place
+                    );
+                    came_over += u32::from(comes_over);
+                }
+                assert!(
+                    came_over > 20,
+                    "a road of {road}, {direction}, {way:?}: {came_over}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_turning_car_asks_about_every_place_its_box_comes_over() {
+    all_along_its_turn(12.0);
+}
+
+#[test]
+#[ignore = "the large set, asked for by `-- --ignored large`"]
+fn large_a_turning_car_asks_about_every_place_its_box_comes_over() {
+    all_along_its_turn(3.0);
+}
+
 /// A half turn that comes back at her: she stands behind it on the line of the lane it lands in.
 #[test]
 fn a_car_turning_round_back_at_her_asks_about_a_way_that_comes_to_her() {
@@ -222,8 +308,11 @@ fn a_car_turning_round_back_at_her_asks_about_a_way_that_comes_to_her() {
             let beside = (back - own).abs();
             let nose = VehicleFootprint::of("crowd_car").half_length(runs_up);
             let behind = -nose - 60.0;
-            let straight = meets(&mut its, runs_up, direction, Way::Straight, beside, behind);
-            let round = meets(&mut its, runs_up, direction, Way::RoundSoon, beside, behind);
+            let [straight, round] = [Way::Straight, Way::RoundSoon].map(|way| {
+                let (car, lane) = let_go(&its, runs_up, direction, way, behind);
+                let at = of_the_table(&its, &car, &lane, beside, behind);
+                asks_and_comes_over(&mut its, car, &lane, at).0
+            });
             assert!(round && !straight, "{road} {direction}: {round} {straight}");
         }
     }

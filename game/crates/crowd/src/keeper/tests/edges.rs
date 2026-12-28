@@ -2,8 +2,12 @@
 //! mountain at the main road's north end, the bridge at its south, the plain edges, and the streets round her home.
 
 use super::*;
+use crate::cars::{Car, CarSizes};
+use crate::kind::LaneKind;
+use crate::walkers::Walker;
 use base::{CellRect, VehicleFootprint, tuning};
 use facts::{HeldFor, StreetNetwork};
+use ports::WalkerId;
 use rows::city_edge_sizes::{BRIDGE_DECK_PX, DARK_FROM_PX};
 
 const STEP: f64 = 1.0 / 60.0;
@@ -190,6 +194,106 @@ fn nobody_enters_across_a_plain_edge() {
 #[ignore = "the large set, asked for by `-- --ignored large`"]
 fn large_nobody_enters_across_a_plain_edge_in_half_a_minute() {
     over_the_plain_edges(LARGE);
+}
+
+impl Street {
+    /// How far a picture reaches along its street past the body's middle, as its own kind says.
+    fn picture_reach(&self, now: &LaneBodyNow) -> f64 {
+        match now.id {
+            CrowdId::Walker(_) => {
+                Walker::new(WalkerId(0), self.kit.curb_grounds(), 1).picture_reach(now.runs_up)
+            }
+            CrowdId::Car(_) => {
+                let sizes = CarSizes::new(self.map.lattice(), &rows::PictureSizes::default());
+                Car::new(Rc::new(sizes)).picture_reach(now.runs_up)
+            }
+        }
+    }
+
+    /// How many px short of its picture's room the body is, along its street: nothing when the whole of it is on the map.
+    fn short_of_room(&self, now: &LaneBodyNow) -> f64 {
+        let size = self.size();
+        let (along, limit) = if now.runs_up {
+            (now.place.y(), size.y())
+        } else {
+            (now.place.x(), size.x())
+        };
+        let reach = self.picture_reach(now);
+        base::floats::maxf(
+            0.0,
+            base::floats::maxf(reach - along, along - (limit - reach)),
+        )
+    }
+}
+
+/// The morning places every walker with his whole picture inside the map, and so is whoever is put down anew later, a
+/// car too (`tests/crowd_closures_rig.gd`), on streets with no main road, whose ends alone go on past the map.
+///
+/// The morning's cars are not asked: the one its queue pushes back behind the car ahead can stand part past the edge,
+/// in the old game as here, so the old case's claim for them holds in neither.
+#[test]
+fn the_crowd_is_put_down_with_room_for_its_picture() {
+    let tile = tuning::TILE_SIZE as f64;
+    let size = Street::new().size();
+    let edges = [
+        Vec2::new(tile, size.y() * 0.5),
+        Vec2::new(size.x() * 0.5, tile),
+        Vec2::new(size.x() - tile, size.y() * 0.5),
+        Vec2::new(size.x() * 0.5, size.y() - tile),
+    ];
+    for (which, at) in edges.into_iter().enumerate() {
+        let mut street = Street::new();
+        let day = crate::DayOfTheCrowd {
+            day: 1,
+            focus: Some(at),
+            is_empty: false,
+            is_city_view: false,
+            walkers_uniformly: false,
+            walkers_by: 1.0,
+            cars_by: 1.0,
+        };
+        street.focus = Some(at);
+        let mut draws = base::Random::new(40 + which as i64);
+        street
+            .keeper
+            .start_day(&mut around!(street), None, &day, &mut draws);
+        assert!(street.keeper.bodies.len() > 20);
+        for body in &street.keeper.bodies {
+            let now = body.now();
+            if matches!(now.id, CrowdId::Car(_)) {
+                continue;
+            }
+            let short = street.short_of_room(now);
+            assert_eq!(short, 0.0, "the morning, {which}: {now:?}");
+        }
+        // Whoever jumps from one step to the next has been put down anew.
+        let mut was: Vec<(CrowdId, Vec2)> = Vec::new();
+        let mut put_down = 0;
+        for step in 0..EVERY_DAY {
+            was.clear();
+            was.extend(
+                street
+                    .keeper
+                    .bodies
+                    .iter()
+                    .map(|body| (body.now().id, body.now().place)),
+            );
+            let (mut orders, mut told) = (Vec::new(), Vec::new());
+            street
+                .keeper
+                .step(&mut around!(street), None, STEP, &mut orders, &mut told);
+            for (body, before) in street.keeper.bodies.iter().zip(&was) {
+                let now = body.now();
+                assert_eq!(now.id, before.0, "the list keeps its order");
+                if now.place.distance_to(before.1) > 4.0 * tile {
+                    put_down += 1;
+                    let short = street.short_of_room(now);
+                    assert_eq!(short, 0.0, "step {step}, {which}: {now:?}");
+                }
+            }
+        }
+        assert!(put_down > 0, "{which}: somebody was put down anew");
+    }
 }
 
 /// The streets round her home are held for the home alone, and the crowd goes on down them.
