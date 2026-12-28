@@ -35,6 +35,11 @@ pub struct Made {
 }
 
 impl Made {
+    /// How large each picture is.
+    pub fn sizes(&self) -> &PictureSizes {
+        &self.sizes
+    }
+
     /// Reads the table and looks every picture up. Without it there is no game, so what is wrong with it is the answer.
     pub fn of(table: &str) -> Result<Self, String> {
         let (pictures, sizes, rest) = table_file::read(table)?;

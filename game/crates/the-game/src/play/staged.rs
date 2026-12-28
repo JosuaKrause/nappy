@@ -22,9 +22,9 @@ use facts::{
 use park_people::ParkPeople;
 use picture_tables::PlacementPictures;
 use ports::{
-    CrowdId, DawnsDraw, DrawnStreet, EventWord, EventsAtHand as _, Fronts as _, GroundAndPlans,
-    HerOrders, LessonRoutes as _, MakesTheDraw as _, MakesTheRules as _, PlaceBook, Readiness,
-    UnitId,
+    CrowdId, DawnsDraw, DrawnStreet, EventPhase, EventWord, EventsAtHand as _, Fronts as _,
+    GroundAndPlans, HerOrders, LessonRoutes as _, LiveEvents as _, MakesTheDraw as _,
+    MakesTheRules as _, PlaceBook, Readiness, UnitId,
 };
 use routes::{LaidWalks, routes_for_day};
 use rows::day_spec::Section;
@@ -221,6 +221,37 @@ impl Play {
             (day, events),
         );
         Ok(SceneBegins { play, named })
+    }
+}
+
+/// What a scene has its people do while it plays.
+impl Play {
+    /// The camera is on her with her lead as in the middle of a walk, at once: the first picture is of her, and none of a
+    /// camera on its way to her.
+    pub fn settle_her_camera(&mut self) {
+        self.day.her.rest_the_look_ahead();
+        let place = self.day.her.now().place;
+        self.day.her.camera_mut().arrive_over(place);
+    }
+
+    /// Whether the event `id` walks off, its part in the day over.
+    pub fn is_leaving(&self, id: EventId) -> bool {
+        let now = self.events.living().now(id);
+        now.is_some_and(|now| now.phase == EventPhase::Leaving)
+    }
+
+    /// From here on `id` steps only as [`Play::walk_on`] walks it, so that no day's rule takes it out of the picture.
+    pub fn hold_by_hand(&mut self, id: EventId) {
+        self.with_the_events(|events, among| events.say(id, EventWord::HoldByHand, among));
+    }
+
+    pub fn walk_on(&mut self, id: EventId, delta: f64) {
+        self.with_the_events(|events, among| events.say(id, EventWord::WalkOnByHand(delta), among));
+    }
+
+    /// One that comes for her does not give up because she runs.
+    pub fn keep_it_coming(&mut self, id: EventId) {
+        self.with_the_events(|events, among| events.say(id, EventWord::ForgetHerRun, among));
     }
 }
 

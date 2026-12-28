@@ -50,6 +50,7 @@ street-judge = { path = "crates/street-judge" }
 street-things = { path = "crates/street-things" }
 text-and-menus = { path = "crates/text-and-menus" }
 the-game = { path = "crates/the-game" }
+rigs = { path = "crates/rigs" }
 the-event-manager = { path = "crates/the-event-manager" }
 the-run-log = { path = "crates/the-run-log" }
 water-and-edge = { path = "crates/water-and-edge" }
