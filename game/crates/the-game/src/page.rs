@@ -108,7 +108,7 @@ pub struct Page {
     keeping: Option<Keeping>,
     /// What the page alone knows, a line each, until the log takes it.
     page_notes: Vec<String>,
-    /// What this page is built from: its version on the title and at the head of a log.
+    /// What this page is built from: its version at the head of a log and, where the page is published, on the title.
     build: BuildInfo,
     /// What became of the saved run this city was made for, `None` for a run that is new or goes on.
     taken_up: Option<TakenUp>,
@@ -205,7 +205,7 @@ impl Page {
         let named = build.text();
         let gate = Gate::of(has_taken_over, &config, &build, true);
         let page = Self {
-            front: front_of(&config, &controls, build.version),
+            front: front_of(&config, &controls, &build),
             debug: DebugView::new(&config, &named, names_the_readout(&start.query)),
             seed,
             // Who it is comes with the run, in the first picture.
@@ -468,7 +468,7 @@ impl Page {
                 self.play_on(&mut play, true, lent);
                 if let Some(leads_to) = self.leads_to {
                     self.debug.a_run_ends((lent.clock)(), &mut play, lent.page);
-                    self.front = front_of(&self.config, &self.controls, self.build.version);
+                    self.front = front_of(&self.config, &self.controls, &self.build);
                     let (run, log) = play.into_run();
                     self.log = log;
                     match leads_to {
@@ -871,10 +871,13 @@ fn note(log: &mut RunLog, of_the_page: &mut Vec<String>, of_the_save: &mut RunTr
     log.take(of_the_save);
 }
 
-/// The screens, whose words say how she is steered and whose title says the version.
-fn front_of(config: &RunConfig, controls: &Controls, version: &'static str) -> Front {
+/// The screens, whose words say how she is steered and whose title says the version on a published page. A page tried
+/// out shows none, so that the one at `/rc/next/` reads as it did before the game had a version.
+fn front_of(config: &RunConfig, controls: &Controls, build: &BuildInfo) -> Front {
     let mut front = Front::new(config);
-    front.shows_the_version(version);
+    if build.is_published() {
+        front.shows_the_version(build.version);
+    }
     front.steers_by(controls.now().is_a_joystick);
     front
 }

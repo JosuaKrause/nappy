@@ -74,8 +74,9 @@ the ground, and `tile=97,107` in the middle of a tile, as the old game's log nam
 seconds of its start and saves them as a file, as on the old game's page (`docs/TELEMETRY.md`).
 **What the page is built from is handed to the compiler**: the version in `NAPPY_BUILD`, the short commit in
 `NAPPY_COMMIT` and where it is published in `NAPPY_CHANNEL`, `release` or `rc`; a channel of another name stops the
-build. The version stands on the title and heads a log. A page of either channel shows no line that calls it a first
-look, and its links to the figures and the log only under `?debug=1`.
+build. The version heads a log, and a whole commit handed in as either word is cut to its first seven characters. A
+page of either channel shows the version on its title, shows no line that calls it a first look, and has its links to
+the figures and the log only under `?debug=1`.
 
 The page is a debug build (from the switch on, every page but a published one): the number keys, `M` and
 `?layers=1,4,map` show the debug view, `P` and `B` keep pictures,

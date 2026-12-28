@@ -16,9 +16,22 @@ fn built(channel: Option<&'static str>, has_taken_over: bool, query: &str) -> (P
 
 #[test]
 fn the_version_stands_on_the_title_and_heads_the_log_and_the_files_name_the_commit_with_it() {
-    let (page, desk, asks) = built(None, false, "");
+    let (page, desk, asks) = built(Some("release"), false, "");
     assert!(is_said(&page, "v9.9.9"), "on the title");
     assert!(!is_said(&page, "v9.9.9 ("), "without its commit");
+    assert_eq!(
+        desk.page.lines.first().map(String::as_str),
+        Some("nappy run log  2026-01-31T17:05:09  version v9.9.9")
+    );
+    assert_eq!(asks.build, "v9.9.9 (abc1234)");
+}
+
+/// The page tried out, which `/rc/next/` is, says no version on its title; its log and its files name the build as
+/// every page's do.
+#[test]
+fn a_page_that_is_not_published_says_no_version_on_its_title() {
+    let (page, desk, asks) = built(None, false, "");
+    assert!(!is_said(&page, "v9.9.9") && !is_said(&page, "abc1234"));
     assert_eq!(
         desk.page.lines.first().map(String::as_str),
         Some("nappy run log  2026-01-31T17:05:09  version v9.9.9")
@@ -29,7 +42,7 @@ fn the_version_stands_on_the_title_and_heads_the_log_and_the_files_name_the_comm
 /// A run thrown away makes the screens anew, and the next one's title says the version as the first did.
 #[test]
 fn the_title_after_a_restart_says_the_version_too() {
-    let (mut page, mut desk, _) = built(None, false, "");
+    let (mut page, mut desk, _) = built(Some("rc"), false, "");
     page.leads_to = Some(Anew::ARun);
     desk.show(&mut page, 1, 0.0, &[]);
     assert!(!matches!(page.stage, Some(Stage::Walked(_))), "a new city");

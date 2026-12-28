@@ -15,7 +15,8 @@ const UNKNOWN: &str = "unknown";
 /// asks a machine for them: the build puts them in, and the root hands the value to whoever shows or sends it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BuildInfo {
-    /// What `git describe --tags --always` says, `-dirty` behind it for changes not committed, or `unknown`.
+    /// What `git describe --tags --always` says, `-dirty` behind it for changes not committed, or `unknown`. A whole
+    /// commit handed in here or as the commit is cut to its short form, which is the one a commit is shown in.
     pub version: &'static str,
     /// The short commit, or `unknown`.
     pub commit: &'static str,
@@ -40,11 +41,11 @@ impl BuildInfo {
     ) -> Self {
         Self {
             version: match version {
-                Some(version) => version,
+                Some(version) => short(version),
                 None => UNKNOWN,
             },
             commit: match commit {
-                Some(commit) => commit,
+                Some(commit) => short(commit),
                 None => UNKNOWN,
             },
             // As bytes, since a `const` cannot compare texts.
@@ -72,6 +73,23 @@ impl BuildInfo {
     pub fn text(&self) -> String {
         format!("{} ({})", self.version, self.commit)
     }
+}
+
+/// A commit's forty hex digits cut to the first seven; any other word as it is. The deploy names a build of `main` by
+/// its whole commit, which is too long to read off a screen.
+const fn short(word: &'static str) -> &'static str {
+    let digits = word.as_bytes();
+    if digits.len() != 40 {
+        return word;
+    }
+    let mut at = 0;
+    while at < digits.len() {
+        if !digits[at].is_ascii_hexdigit() {
+            return word;
+        }
+        at += 1;
+    }
+    word.split_at(7).0
 }
 
 #[cfg(test)]

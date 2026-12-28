@@ -33,6 +33,27 @@ fn the_words_handed_in_stand_in_the_build() {
     assert_eq!(build, built_as("unknown", "unknown", "rc"));
 }
 
+#[test]
+fn a_whole_commit_is_cut_to_its_short_form() {
+    const WHOLE: &str = "0123456789abcdef0123456789abcdef01234567";
+    let build = BuildInfo::handed_in(Some(WHOLE), Some(WHOLE), None);
+    assert_eq!(build.text(), "0123456 (0123456)");
+}
+
+/// A version of forty letters that are no commit, and a commit's digits one more or one less, are words as any other.
+#[test]
+fn only_forty_hex_digits_are_taken_for_a_commit() {
+    for word in [
+        "v0.31.0-4-gabcdef0",
+        "0123456789abcdef0123456789abcdef0123456",
+        "0123456789abcdef0123456789abcdef012345678",
+        "0123456789abcdef0123456789abcdef0123456g",
+    ] {
+        let build = BuildInfo::handed_in(Some(word), None, None);
+        assert_eq!(build.version, word);
+    }
+}
+
 /// A build that names no channel is one for trying out: published nowhere, and no candidate.
 #[test]
 fn a_build_that_names_no_channel_is_published_nowhere() {
