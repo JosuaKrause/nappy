@@ -10,7 +10,7 @@ size, cut from three 1280x720 pictures. Left the Godot game, middle the new game
 right the new game with it. The mark over her head flashes and is off in the left picture's moment, and
 she stands a few px apart between the pictures, since each was taken at its own moment of her warning.
 
-**Revision.** `8dda6b277f91221a548e380a596367df5fb1e318`. The middle picture is that commit with the raise switched
+**Revision.** `8dda6b277f91221a548e380a596367df5fb1e318` (`refs/pull/3044/head`). The middle picture is that commit with the raise switched
 off by hand in `game/crates/event-looks/src/common.rs` (`if false && self.is_over_the_street`).
 
 **Commands.** New game: `tools/game.sh page`, then
