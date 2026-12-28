@@ -1683,7 +1683,7 @@ reachability check is ruled out (gray-dolphin #1173).
   route may leave short of.
 - **Off the route** is the third view (inbox #1185 in gentle-owl).
 - `Corridor::view_of()` is the one place the view of a street is decided, and each location is told
-  its view once, at dawn (`DayLocations`).
+  its view once, at dawn (`Book`, `game/crates/dawn-draws/src/places.rs`).
 
 **Placement is by construction, not by rules checked after placing.** Nothing tries an event in a
 spot and then checks what kind it is (inbox #1185 in gentle-owl).
@@ -1746,9 +1746,9 @@ not a strict rule. Those locations are then assigned, so no draw happens for the
   (`EVENT_SPACING_SAME`, 256px) is one of the rules that make events invalid ("what your current
   rules accomplish. the same applies still", inbox #1185 in gentle-owl). So once a roadblock is placed, no section
   whose roadblock would stand within 256px of it is offered one, and the bias ranks the rest.
-- `RoadblockPhase` places them, in the sections of the day's locations (`DayLocations`). Every
-  route-adjacent section whose roadblock today's rules leave valid
-  (`RuledRoadblockGround`), and that no fixed part on its sidewalk has closed, is
+- The roadblock phase (`dawn-phases/src/roadblocks.rs`) places them, in the sections of the day's
+  locations (`Book`). Every
+  route-adjacent section whose roadblock today's rules leave valid, and that no fixed part on its sidewalk has closed, is
   in each draw, weighted by the bias; the stop is asked
   before each draw and never narrows it, so a section close by nothing new is drawn like any other
   while another could still cover a route tile.
@@ -1780,8 +1780,8 @@ then 1,408px of her paths from where she reads the chalk mark (inbox #1185 in ge
 - It never takes the guard houses or the district barriers (gray-dolphin #1173).
 - *Read as* (the orchestrator's, open to correction): the section it takes is the nearest along her
   paths, with no cap on how far, and a section whose locations are not yet drawn takes the
-  roadblock like any other. `ResistanceDirector._section_to_swap()` chooses it from the day's
-  locations (`DayLocations.nearest_section_in()`), and the guard houses and barriers stand on streets
+  roadblock like any other. `section_to_swap()` (`resistance/src/tasks/roadblock.rs`) chooses it from the day's
+  locations, and the guard houses and barriers stand on streets
   none of whose sections is open.
 - *Read as* (the orchestrator's, open to correction): a section holding one of the city's fixed
   parts is not taken: the region wall, its doors, the seals (the soft ones included, which stand on
@@ -1802,9 +1802,9 @@ The city's fixed parts have their own phases, above.
 
 **On a day whose spec walks a tutorial route (`DaySpec::walks_the_tutorial()`: day 1 and day 2), the
 route's lessons are placed at dawn on the way to its park, and placement off the route is ordinary**
-(gentle-owl #1253). `DawnTutorial` runs after the fixed parts and day 13's roadblocks and before
-the scripted rows, handed the route in the dawn's context (`DawnContext.tutorial_route()`, from
-`DayStreets.tutorial_route()`). The progression is the player's, numbered as the code numbers it: (1) get to the
+(gentle-owl #1253). The lessons' phase (`dawn-phases/src/tutorial.rs`) runs after the fixed parts and
+day 13's roadblocks and before the scripted rows, handed the route with what the dawn is planned from
+(`Given::tutorial`). The progression is the player's, numbered as the code numbers it: (1) get to the
 park, (2) a truck across her whole sidewalk, so that it is plain at once that she has to cross (grassy-pelican #2812),
 (3) a noise with little room, (4) crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1253;
 minty-dolphin #834 puts the yeller last). Crossing with no cars about, which comes before crossing with cars, is (2)'s
@@ -1814,7 +1814,7 @@ stands still: what noise costs is taught by the dog walker and the yeller.
 
 - **The line.** `TutorialRoute` lays the sidewalk she walks along each lesson street, and the day's
   tree grows the park's branch along it (`TutorialRoute::line_ground()`), so the sidewalk the tree
-  walks, which no body may take (`RouteSidewalkRule`), is the line's, and the far one is where a
+  walks, which no body may take (`RouteSidewalk`), is the line's, and the far one is where a
   lesson's row may stand. At lesson (4)'s junction the line changes side across that street; at
   lesson (5)'s, the far end of lesson (4)'s street, it crosses a carriageway again.
 - **The streets are the layout's** (`tutorial_lessons::layout_for()`: data, one table per walk; the
@@ -1823,13 +1823,13 @@ stands still: what noise costs is taught by the dog walker and the yeller.
   dog walker on the second, the delivery van's crossing at the start of the third and the yeller on the
   fourth. The route ends at the junction on the tutorial park's
   near corner; the street that goes on along the park is no part of it, and no field may reach calm
-  ground she has not used (`UnusedCalmRule`), so it carries no lesson. **Each of the four stands on the sidewalk she comes
+  ground she has not used (`UnusedCalm`), so it carries no lesson. **Each of the four stands on the sidewalk she comes
   onto its street by, and the line crosses the street there** (inbox #2578: the obstacle is on her side, so that she has
   to act; `tutorial_lessons::TAKES_THE_SIDEWALK_SHE_COMES_BY`): the moving van on her own front door's side, the dog walker
   on the side she turns onto, the delivery van on the side the dog walker sends her to, just past the box, and the yeller
   on the side that van sends her to, on the last street before the park. A player who keeps to one sidewalk meets
   the first van and the dog walker on it, and who never crosses for him may have the second van across the street. The
-  dawn stands the layout's slots (`TutorialRoute::lesson_slots()`, `DawnTutorial`) and nothing of
+  dawn stands the layout's slots (`TutorialRoute::lesson_slots()`, `dawn-phases/src/tutorial.rs`) and nothing of
   its own.
 - **The rows.** (2) is the moving van with its ramp down, on the sidewalk she comes by: silent, solid from
   the houses to the curb, so the lesson is that a shut sidewalk is answered on the other one. Her thought there is
@@ -1853,17 +1853,16 @@ stands still: what noise costs is taught by the dog walker and the yeller.
   player answered by lesson number).
 - **Judged as every phase's rows are.** Each row is offered its slot tile by tile on its own ground
   for the day and asked of the day's rules; a slot no tile of which they allow stands nothing, and
-  the run log says so. `tests/probes/grassy_beaver_lessons.gd` counts how often each lesson stands:
-  the yeller is refused on some routes, by `UnusedCalmRule` (his field reaches a calm area she has
-  not used from every tile of his slot) or `RouteLineRule`, so on those days day 1 teaches one lesson fewer; the two vans
-  stand on every city it counts (the record sandy-walrus has the counts).
+  the run log says so. The yeller is refused on some routes, by `UnusedCalm` (his field reaches a calm area she has
+  not used from every tile of his slot) or `RouteLine`, so on those days day 1 teaches one lesson fewer; the two vans
+  stand on every city counted (the record sandy-walrus has the counts).
 - **Nothing else on the route.** Every other location of the route's units past the first block,
   its lesson streets and their junction boxes, and of the streets the route leaves open and their far
   boxes (the street along its park, and on day 2 day 1's park street too), is drawn empty at dawn. *Proposed, not asked for:*
   the orchestrator's reading (gentle-owl #1253), open to the player's correction.
   **Once the lessons stand, no row drawn afterwards is loud on lesson (3)'s street or on the junction
-  box at either end of it** (`TutorialRoute::quiet_ground()`, `QuietGroundRule`, told to the day's rules
-  by the tutorial's phase, `StreetInvalidation.keep_quiet()`). Loud is over the walking decay at the
+  box at either end of it** (`TutorialRoute::quiet_ground()`, `QuietGround`, told to the day's rules
+  by the tutorial's phase, `Judge::keep_quiet()`). Loud is over the walking decay at the
   top of the row's pulse (`EventDef::loud_within()`, 5.2 tiles for a leaf blower). A leaf blower drawn
   for a side street beside one of those boxes stands from the sixth tile of that street on or
   nowhere, so the player who answers the dog walker's thought by crossing is not met by a noise no
@@ -1876,26 +1875,26 @@ stands still: what noise costs is taught by the dog walker and the yeller.
   While she is on the route, or on ground that touches the tutorial park (the sidewalk along it, her
   last steps to the grass), and has not yet stood in the park, and on her walk home until
   the second dog walker has come, while she is on lesson (3)'s street or the route between it and
-  the park, `EventDirector` hands out nothing but day one's two rigged dog walkers (PLAYTEST-05 6):
+  the park, `Director` hands out nothing but day one's two rigged dog walkers (PLAYTEST-05 6):
   the first toward her on lesson (3)'s street on her way out, the second on that street again on her
   walk home. **Going to the park he comes walking toward her down the street she has turned
   onto, on the sidewalk she took** (inbox #2662, inbox #2688 in azure-sparrow). He is sent once she has turned
   (`TutorialRoute::has_turned_onto_lesson()`: she is on the street, or walks down it from the junction's box), from the far end of
   the sidewalk nearer her, which is out of the picture she has there, and he walks from the tick he is there. If she changes sides
   after that he stays on his. He never stops. The start's 64px from a placed plan is not asked of him
-  (`EventDirector.clear_to_go_on()`), since he has one place; walking home the send keeps `clear_to_send()`.
-  **His dog is quiet at first** (inbox #2693 in azure-sparrow; `EventDef::as_coming_quietly()`, `EventSeenWarning`): it barks 2.5 s
+  (`Clear::to_go_on()`), since he has one place; walking home the send keeps `Clear::to_send()`.
+  **His dog is quiet at first** (inbox #2693 in azure-sparrow; `EventDef::as_coming_quietly()`, `the_event/seen_warning.rs`): it barks 2.5 s
   after she sees the whole of him, or once she is within 32 px, whichever comes first, and its first bark is at its loudest. Quiet, it makes no
   noise at all, so no rim stands round him. **It is never loud at whoever gets out of its way**: while she walks across his line
   within its noise it is as quiet as before, so crossing always costs less than walking on. The thought about him, "That dog is about to bark. I'll cross the street.", comes on the
   tick the whole of him is in the picture, and the crosswalk's thought does not follow it while she crosses as it says
-  (`SeenThingWatcher.sent_her_across()`, on every day and for every thing to cross for). That leave is for one crossing:
+  (`SeenThings::sent_her_across()`, on every day and for every thing to cross for). That leave is for one crossing:
   it ends once she is past him, has crossed once or is more than ten tiles (a crosswalk's reach) from where the thought went
   up. The catalogue's row has no such quiet, so the dog walker of the walk home
   and every dog walker of days 2 to 14 bark as before. *Proposed, not asked for,* open to the player's overturn: the two figures,
   that the first bark is at its loudest, that it is quiet again for whoever crosses late, and that the crosswalk's thought
-  stays down on a crossing a thought sent her on, on every day. `tests/test_tutorial_dog_walkers.gd`
-  walks the city suites' seeds and holds both met close enough to pass before her door. Off the
+  stays down on a crossing a thought sent her on, on every day. `sent_to_her/lesson_walk/tests.rs`
+  holds that one comes on the way to the park and one on the way home. Off the
   route, and homeward of lesson (3)'s street, the bag runs at its ordinary pace. *Proposed, not
   asked for:* the hold and the second dog walker's street; the player's words name dawn placement
   only.
@@ -1906,12 +1905,12 @@ stands still: what noise costs is taught by the dog walker and the yeller.
   the street after it, the far sidewalk from the box she arrives by, stands `repair_van` (8): the
   crew's van and coned manhole shut the sidewalk she arrives toward, so she crosses with the cars
   driving, as (4) has her cross with none. The line changes side across that street at its start
-  (`TutorialLessons.Lesson.CROSSING_IN_TRAFFIC`, which `TutorialRoute` reads as it reads (4)'s). The
+  (`Lesson::CrossingInTraffic`, which `TutorialRoute` reads as it reads (4)'s). The
   street at the park junction and the leg carry no row: the first is where the route's park is
   spoiled and in sight, the leg ends at the second park's corner, whose calm ground no field may
   reach. **The loud car accident** (the player moved it to day 2, minty-dolphin #834) is a seal, not a
   row of the table: the route names the mouth of the street straight on at the bend
-  (`TutorialRoute::named_mouths()`) and `SealPlanner` stands `car_accident_seal` there where the
+  (`TutorialRoute::named_mouths()`) and the `seals` crate stands `car_accident_seal` there where the
   other mouths take a rolled soft pair. It stands on the first tile in from the junction box whose
   centre is past the crash's field along the street (the fifth, 144px in, on a street running across), so the field reaches no
   tile of the box and she is charged only if she walks into the mouth toward it, no body covers a cell
@@ -1921,9 +1920,8 @@ stands still: what noise costs is taught by the dog walker and the yeller.
   closes the mouth, not bodies on both sidewalks: its pavements are gaps she can push through at the
   crash's price, as on any street it seals. *Proposed, not asked for:* the two rows, their streets, the
   bend and the crash's tile are the design's picks (design section 7; the record merry-lark-mossy-plover); the player's
-  words name the car accident and "more lessons to place". `tests/probes/grassy_beaver_day_two.gd`
-  counts how often each row and the crash stand.
-- **Outside the bags, one day of fourteen**, the exception `DawnLesson` makes for the run lesson,
+  words name the car accident and "more lessons to place".
+- **Outside the bags, one day of fourteen**, the exception `owed::owe_the_run_lesson()` makes for the run lesson,
   made honestly: a lesson that comes only when the draw agrees is not a lesson. Nothing is drawn on
   a stream, so a retried day replays the same lessons.
 
@@ -1933,20 +1931,20 @@ Each item quotes the code on this branch.
 
 1. **Whether a row is valid at a location is asked of the dawn's plans, the location's own unit
    and the units touching it, not of the street's own draws alone.** Every day lays its locations
-   out and groups them into units (`DayUnits`: a street, a junction box, an alley, a park or a
+   out and groups them into units (`Units`, `dawn-draws/src/units.rs`: a street, a junction box, an alley, a park or a
    square); two units touch when they share a junction box or border the same alley, park or
    square. Each unit draws all its locations in one go, on its own stream, from one fresh bag, of
-   its most permissive view (`UnitDraw`, `MarbleDraw`, `DawnDraw`; a draw may be worked out ahead of its turn in
+   its most permissive view (`UnitDraw`, the draw of `dawn-draws/src/job.rs`, `dawn-phases/src/draw.rs`; a draw may be worked out ahead of its turn in
    steps and is used at its turn only where the unit reads what the draw read), as she comes near it
-   (`EventsAhead`; the units round where she is put down, out to `EventsAhead._start_draw_ahead()` beyond
+   (`sent_to_her/units_ahead.rs`; the units round where she is put down, out to twice `draw_ahead()` beyond
    the stream radius, draw as the day starts, before its clock runs), and before a unit
    draws, every undrawn touching unit of lower rank (a fixed rank, from the day's seed and the unit)
    draws first, so a unit's draw is the same whatever order the units are drawn in. **A beat her
    walk lays on her branch takes a location in the nearest unit on her way that has not drawn**
-   (`WalkSiting`): that unit draws round it, its room starting without the location, and it and the
-   units touching it are judged among the beat (`UnitDraw`, `PlacementUnit.beats()`, which its locations answer: the location says the beat stands on it); a row a mark
+   (`Siting`, `sent_to_her/siting.rs`): that unit draws round it, its room starting without the location, and it and the
+   units touching it are judged among the beat (`UnitDraw`: each location says whether a beat stands on it); a row a mark
    rigs (day 6's man shouting, day 7's van) is laid, when its marble is handed out, the same way just
-   ahead of her, on a location a drawn unit left empty (`WalkSiting.lay_just_ahead()`). So a unit a beat stands in or beside draws
+   ahead of her, on a location a drawn unit left empty (`Siting::lay_just_ahead()`). So a unit a beat stands in or beside draws
    by her path, on purpose, as can a unit touching one whose draw that changed (a unit is judged among
    the draws of the touching units drawn before it), and every other unit draws the same whatever
    her path (inbox #1521 in [breezy-magpie](playtests/2026-11-17-breezy-magpie.md): "beats are marbles, yes"). A place the resistance sends her to lies inside the ground
@@ -1956,72 +1954,72 @@ Each item quotes the code on this branch.
    a day none of the sidewalk below its door can be reached: it stands where the run's fire
    burned, which passes unasked. The other siting that draws nothing is the fire lit at dusk on a
    won day, after which nothing draws. Today's placement rules are the invalidation,
-   one class each (`StreetRule`: the calm she has not used, a door's clear ground, the ground a seal or
-   the region wall's bodies take (`SharedGroundRule`), nobody standing where a parked vehicle is drawn over
-   him (`InViewRule`, "Nobody stands where a parked vehicle covers them" below), the ground a tutorial
-   route keeps quiet once its lessons stand (`QuietGroundRule`), the foot of a crossing's lamp kept clear of
-   every standing body but a crowd in ranks, and a tree's pit of a roadblock's row (`FixtureGroundRule`, which the
+   one type each (`street-judge/src/rules.rs`: the calm she has not used, a door's clear ground, the ground a seal or
+   the region wall's bodies take (`SharedGround`), nobody standing where a parked vehicle is drawn over
+   him (`NobodyHidden`, "Nobody stands where a parked vehicle covers them" below), the ground a tutorial
+   route keeps quiet once its lessons stand (`QuietGround`), the foot of a crossing's lamp kept clear of
+   every standing body but a crowd in ranks, and a tree's pit of a roadblock's row (`FixtureGround`, which the
    resistance's director asks too of the van it stands for day 7's task, with no plan to judge), her line from a
    route's junction box onto the sidewalks she walks, her walked sidewalk, a pacing beat's opening
    and a route's ground off the streets, and on a day's walk one sidewalk of every street of her
    routes kept open past the bodies drawn on it, on a day's walk the main road's carriageway kept
-   free of every body that closes ground (`MainRoadOpenRule`: its cars run from the tunnel to the
+   free of every body that closes ground (`MainRoadOpen`: its cars run from the tunnel to the
    bridge unhindered, inbox #1186 in gentle-owl), as the road of a street kept open for the fire's
-   engine is (`KeptRoadRule`), with the escape's one notice at a time and its
-   walk kept open in place of that), composed per walk (`StreetInvalidation`)
+   engine is (`KeptRoad`), with the escape's one notice at a time and its
+   walk kept open in place of that), composed per walk (`Judge`, `street-judge/src/judge.rs`)
    with a location's own ground (`LocationFit`), each asked against the dawn's plans and the draws
    of the unit and the units touching it; a row drawn takes the location of its unit that weighs
    it most and offers it, and a location the first tile no rule refuses
-   (`RuledLocationGround.offer()`). Two things make that scope enough. A lethal row a unit draws
+   (`Ground`'s `offer()`, `dawn-draws/src/ground.rs`). Two things make that scope enough. A lethal row a unit draws
    is a wall or a pursuer, and neither keeps a field clear (`EventPlan::keeps_its_field_clear()`),
    so no drawn row has a field to reach ground the draw cannot see; a row that does keep one is
    never a unit's, it is the dawn's (which every unit's draw is judged among) or sited from her
    walk. And a drawn row's route stops at the far edge of the junction boxes at its own street's
    ends (`Location::run()`), so a pacing beat stays inside a street and its two boxes; the long
    routes, the dog walker's, the police patrol's and the military convoy's, are no unit's, since
-   the director sends those rows ahead of her (inbox #1460 in silky-lemur). One case is left open and measured
-   (`tests/probes/m129_zero_cost_line.gd`), the player's condition on it (inbox #1461 in silky-lemur): two rows
+   the director sends those rows ahead of her (inbox #1460 in silky-lemur). One case is left open and measured,
+   the player's condition on it (inbox #1461 in silky-lemur): two rows
    in units at the two ends of one walked sidewalk, neither standing on that street, each reaching
    far into it from opposite sides, are not asked together whether it keeps a free line.
-   - A row comes up and is refused before the next is drawn: `ViewBag.draw()` asks a marble's row
+   - A row comes up and is refused before the next is drawn: the view's bag (`dawn-phases/src/view_bag.rs`) asks a marble's row
      only once it comes up. It draws exactly as weighing only the valid rows from the start would.
 2. **Not every row is placed by a unit's draw.** A beat her walk lays is offered the free
    locations on her way and stands on the first tile of the first that the day's rules
-   (`StreetInvalidation`) leave valid (`WalkSiting`, `LocationGround.offer_on()`). The scripted rows
+   (`Judge`) leave valid (`Siting`, `Ground::offer_on()`). The scripted rows
    each draw one location at dawn, weighted
-   by role, and are assigned it (`ScriptedPhase`); a one-shot is owed to her walk and sited on her
+   by role, and are assigned it (`dawn-phases/src/scripted.rs`); a one-shot is owed to her walk and sited on her
    way, never placed at dawn (`EventDef::validate()` refuses one that is not); an authored scene's row stands
-   in the location its tile names, asked once (`EventScheduler.recipe_placement()`, on the one ground
-   the scene makes for every row it places, `SceneRecipeRuntime`); the masts stand
-   at the run's sites (`EventWorld.mast_sites()`, worked out once when the run's city is handed
+   in the location its tile names, asked once (`sited::recipe_placement()`, on the one ground
+   the scene makes for every row it places, `game/crates/scene-recipes`); the masts stand
+   at the run's sites (`dawn-phases/src/mast_sites.rs`, worked out once when the run's city is handed
    over) and each holds the location under it, so no draw happens there, and closes that sidewalk's
    section, so nothing that spans the street is drawn or stood over it
-   (`StreetLocations.close_the_section_of()`), as any event a dawn phase puts on a sidewalk does.
+   (`Book::close_the_section_of()`), as any event a dawn phase puts on a sidewalk does.
    The ambient rows stand where their planners put them; a playground's ground is in no location,
    so it holds none, and a row that takes no ground (`EventDef::takes_its_ground()`: no body that
    closes ground and nothing charged, the squirrels) holds none wherever it stands. The spoilers
    in a park she used go through their own grid, a spoiler whose body would cover a tile a route
    runs along standing on the nearest tile of its cell that covers none, and the run's scars stand
    where they happened, each left out where a body of it would cover a route tile or the street she
-   starts on (`RouteGroundRule`, the streets counted).
+   starts on (`RouteGround`, the streets counted).
 3. **Not every bag is a view's.**
-   - **The walk's route bag** (`EventDirector._route`, a `MarbleBag`) hands out the places the day
-     owes her walk, each laid ahead of her (`WalkSiting.lay_ahead()`).
-   - **The escape's bag** is one bag for the whole walk (`WholeWalkBag`), not a view's: every
+   - **The walk's route bag** (the director's queue's, a `MarbleBag`) hands out the places the day
+     owes her walk, each laid ahead of her (`Siting::lay_ahead()`).
+   - **The escape's bag** is one bag for the whole walk (`dawn-draws/src/fills.rs`), not a view's: every
      street of the walk draws one marble from it, empty marbles among them, by the same unit draw
      as a day's, and a marble a street refuses stays in it.
 4. **The roadblock phase judges a section's roadblock with today's placement rules**
-   (`RuledRoadblockGround.offer()` asks `StreetInvalidation`, and takes only a tile with room all
+   (`dawn-phases/src/roadblocks.rs` asks the `Judge`, and takes only a tile with room all
    round), asked of the whole day rather than of a street's other draws. It passes over a section
-   a sidewalk's event has closed (`RoadblockPhase`). Day 13's task roadblock, swapped into a section
+   a sidewalk's event has closed. Day 13's task roadblock, swapped into a section
    during the walk when none is close by, passes over a section holding a fixed part by its own
-   check (`ResistanceDirector._section_to_swap()`) and replaces any other event the section holds,
+   check (`section_to_swap()`) and replaces any other event the section holds,
    on its sidewalks too, as the swap is meant to.
 5. **A unit's later draws are narrowed by its earlier ones and by the touching units' draws**
    (item 1): a row is left out of the draw where what it takes of the street does not fit the room
-   left (`UnitRoom`) or where the unit's rows cannot be laid out with it (`MarbleDraw`). And by one
+   left (`room::Room`, `dawn-draws/src/room.rs`) or where the unit's rows cannot be laid out with it. And by one
    rule the design does not name: **at most one of a row in a unit**, in place of daily caps, since
-   a cap binds whoever draws last (`MarbleDraw.draw()`). *Proposed, not asked for: the player never
+   a cap binds whoever draws last (`dawn-draws/src/job.rs`). *Proposed, not asked for: the player never
    set it.* *Read as* (the
    step's designer's, open to overturn): one per junction box, alley, park or square as well as one
    per street, so a square holds one street musician. Nothing asks the spacing between two of a row
@@ -2073,7 +2071,7 @@ EventScheduler.build_day(context):
    their own planners' guarantees. Nothing is checked or repaired after.
 ```
 
-**Nobody stands where a parked vehicle covers them** (`InViewRule`). The camera looks down and up the
+**Nobody stands where a parked vehicle covers them** (`NobodyHidden`). The camera looks down and up the
 screen, so a vehicle standing further down the screen than somebody is drawn over him, the more so on a
 street running up, where its picture reaches a long way. A place is refused where the vehicle's picture
 would cover somebody who stands or sits there, and a vehicle's place is refused where it would cover
@@ -2178,17 +2176,17 @@ standing for something else, or is a tree, so nothing about the role table below
 
 **And one refusal is about what a candidate would *do* rather than about the ground it stands on**,
 so it is asked of the placement instead of the pool: a row may not cut her line through a crossing
-the day's routes depend on. `RouteLineRule` asks, before the row is accepted, whether the junction
+the day's routes depend on. `RouteLine` asks, before the row is accepted, whether the junction
 box and the sidewalks she walks to it and from it still carry one free walk joining the far ends of
 the route streets that meet there, the home street counting as one — with this row standing and everything already down standing
-too — and re-rolls where it does not. `WayAcrossRule` asks beside it whether every sidewalk of those streets
+too — and re-rolls where it does not. `WayAcross` asks beside it whether every sidewalk of those streets
 still has a place against the buildings across the street, free and joined to that walk, that the row does not
 take the last of (`docs/CITY.md`, "A way across the street stays at every junction her routes cross"). A junction is the only place a line may change pavement, so
 this is the one refusal a street's far side cannot answer; see `docs/CITY.md`, "Her line is
 followed through a route's junctions", for the rule and for the kinds of row that are outside it.
 
 **The stretch between two junctions is asked the same way, of the sidewalk the route is walked
-along.** `RouteSidewalkRule._leaves_the_routes_sidewalk_open` refuses a counted **standing** row whose
+along.** `RouteSidewalk._leaves_the_routes_sidewalk_open` refuses a counted **standing** row whose
 reach, together with everything already down, would leave no walk from one of that street's
 junctions to the other along that band. The far side of a street is the answer to a van; nothing
 answers a van on the side the route is drawn down. See `docs/CITY.md`, "Nothing takes the sidewalk a
@@ -2206,12 +2204,12 @@ placement loop, and a beat that fails it is a wall and may not stand on the side
 
 **And a pacing row's opening is ground.** A pacing route (`RouteSpec::pacing()`) is a beat rather than a journey, so
 what it denies is the ground the loop never leaves free and the rest is passed by waiting — which
-makes the one end it is away from worth protecting. `PacingOpeningRule._leaves_a_pacing_beats_opening`
+makes the one end it is away from worth protecting. `PacingOpening._leaves_a_pacing_beats_opening`
 asks the rows reaching a route street that carries a pacing row whether a walk along that street
 survives all of them together, and refuses the placement that would close it, in both directions:
 the pacing row that would land in a closed street and the standing row that would close an opening.
 **A body is counted as she meets it**, where it stands and with her own 14px beside it, as her walked sidewalk's
-rule counts it (`RouteSidewalkRule.bodies_of()`): a delivery van across one sidewalk shuts that sidewalk, and with
+rule counts it (`RouteSidewalk.bodies_of()`): a delivery van across one sidewalk shuts that sidewalk, and with
 the beat over the other one she has no way along the street, so the van is refused there.
 See `docs/CITY.md`, "A pacing row is passed by waiting, or left at a crossing".
 
@@ -2775,7 +2773,7 @@ Two things a low cap did quietly, and who has them now:
 - **Separation.** `EVENT_SPACING_ANY` (64px) between any two events at all is a rule of the day's
   ground (`RuledLocationGround.offer()`) and never bends: between two placed rows as
   `StreetInvalidation.room_around()` weighs them, and between a row and what stands before the
-  first is placed, the seals and the region wall's bodies, as `SharedGroundRule` refuses it. A parked
+  first is placed, the seals and the region wall's bodies, as `SharedGround` refuses it. A parked
   vehicle is longer than that, so both rules also ask the two grounds against each other where one of
   the two is a vehicle (`EventPlan::shares_ground_with()`): nothing stands in a parked vehicle. The masts
   ask it of the seals' vehicles too, which stand before them (`DawnMasts`). The row
@@ -2849,7 +2847,7 @@ neighbourhood's own rather than a patrol's.
 | `loudspeaker` | SCRIPTED | 5 | **A mast on a street, with a field.** Six of them (`tuning::MAST_COUNT`), sited once by `MastSites.compute()` — junction corners, commercial squares, the main road, each snapped to her own sidewalk or a square's paving — and placed fresh every day from `tuning::MAST_FIRST_DAY` by `DawnMasts`, bypassing the ordinary roll: `scripted_day` stays 0, the seal pictures' own sentinel. `MastSites` also refuses a site near where a region door could ever stand (`tuning::CHECKPOINT_EVENT_GAP` of any boundary segment's own door position — the boundary is fixed at generation, so the refusal costs no day-to-day variety) and a tile one of the city's fixtures refuses, a crossing's lamp or a tree (`CityFixtures::refused_tiles()`); a site is skipped for the day rather than planted over them for the narrower case a day's own closures, region wall or checkpoints still catch — held ground among them — rare, since a closure is one street's own width against the whole city. It is skipped for the day too where a seal's parked vehicle stands on it (`EventPlan::shares_ground_with()`): the seals are put down before the masts, so the mast, which is second, gives way. Same field shape as `homeless_yeller` (inner 45px, outer 210px), so walking past a speaking mast on its own sidewalk costs what walking past him does — [COSTS.md](COSTS.md): both 40.0 to walk straight through. pulse period 22s, `telegraphs_for()` 3s, repeating: `EventLook.mast_is_telegraphing_now()` reads the mast's own `age`, which is the city's broadcast clock (`EventStreaming`'s own) rather than a clock of its own, so every mast telegraphs and speaks in the same phase. Solid at `event_catalogue::MAST_BODY` (6px), a pole rather than a body to edge past. **A mast she silenced stays silenced**: day 11's task sends her to the foot of one live mast, and reaching it silences it through `EventManager.silence_mast()` and leaves an `DawnMasts.SILENCED_MAST` scar at its foot, which `DawnMasts` reads on every later day to plan that mast already silenced — pole and horns standing, lamp out, no field. **Day 11 can put up one more**: when no live mast stands where her paths reach inside a `MarkReach.near()` (768px) circle round where she read the mark, `EventManager.queue_a_mast()` generates a seventh, as the next event the day's scheduler places (the player: "if there is a mast queued up that will be the next event to be generated"), with every rule a planned row is placed under except the three that keep a line along her routes (`StreetInvalidation.room_around()`'s spacing included, so never inside a lethal row's field; the route junctions, the route sidewalks and a pacing beat's opening are not asked of any mast, the fixed ones and the two day 11 adds alike, because a mast's field reaches the junction box at the end of its street — inbox #684 in [coral-lark](playtests/2026-10-11-coral-lark.md), "Exempt like fixed masts"), among ground where one of those paths first reaches its edge, out of her view, that a site would be offered on; the task sends her there (the player: "Now just add a new mast close by"). It is silenced, counted by day 14's sabotage and scarred like the others, and `DawnMasts` stands it again, silenced, from its scar on every later day; one never silenced is not planned again. |
 | `curfew_announce` | SCRIPTED | 6 | What the masts carry on `DawnMasts.CURFEW_ANNOUNCE_DAY` on top of their ordinary broadcast — placed by `DawnMasts` at every mast site alongside that day's `loudspeaker` plan, `Look::None` so the mast's own picture (the pole, the lamp, the arcs) is what is seen. Same field shape as the ordinary broadcast, stronger (intensity 30 against 20), brief and fading (swell 0.2, `duration` 26s); for those seconds she meets both fields. The mechanical bite is in `tuning::day_length`, which shortens every day from 6 onward; this is the moment you are told. |
 | `roadblock` **`hunts` on the `Rung::Hunts` rung** | RECURRING | 7 | **Silent, and physically holds a street**: the band has no field strength (peak 0), manned or not, since the guard is the danger and not the concrete *(inbox #788 in minty-lemur)*. **It is the open roadblock: it covers its own sidewalk and the road, and leaves the far sidewalk whole** *("okay let's use the one sidewalk has to be open and match the roadblocks size to one sidewalk + road", inbox #1465 in spry-plover; "there are two kinds of roadblocks. one that is open and one that is closing the street", inbox #1491 in silky-lemur, the closing kind being `closing_roadblock`, next)*: placed on a carriageway lane, its body stands on the kerb beside that lane (`EventDef::stands_at_its_kerb()`, `StreetLattice::curb_beside()`) moved toward the road by half of what the road is wider than a sidewalk, and reaches half the street less half a sidewalk either way across it (`Span::KerbAndRoad`, taken from the street the plan stands on by `EventDef::on_the_street_at()`: 84px on a street of 240px, 104 on one of 288), from the frontage on its own side to the far kerb, so the one way past is the far sidewalk, 72px or 80px, under the guard's eye. The body is drawn as one continuous barrier at the same width (the pieces of a kit, laid out over the ground it closes, `RoadblockPieces`; the police's until day 12 and the army's from day 13, `barrier_kit::force_on()`) rather than a row of blocks. Named `roadblock` rather than `checkpoint` because the region wall's own door structure — a gatehouse, a gate and guards you can pass at a price — took that word; the two rows mean different things about how a street is passed. **Two guards stand at it from the moment it is placed** (policemen through day 8 and guardsmen from day 9 and in the escape, `EventSurroundings.guards_walk_the_city()`; docs/GRAPHICS.md, "The modelled policeman" and "The modelled guard"), cold or hot, one on each side of the band and never over it: each clear of the barrier's picture and facing out from it (`EventFootprints.guard_post_offset()`); cold they are drawings with no field, body or cost of their own. Below `event_def::HEAT_HUNTS_LEVEL` that is all it ever does; at or above it **the guard on her side** is what sets off, from his own post, while the other stays at his, blocked by the band — noticing her within 225px of the band's centre, once his raised hand would stand in her view, standing at his post square-on with one hand raised (`PursuitSpec::stands_for_its_notice()`) for 1.75s (`PursuitSpec::warns_for()`) while she stays within that radius — back at the band and posted once she is outside it, and lunging if she is still within it once that has run — and then coming at 175.5px/s, running, his arm out only within his 38px lunge of her, turned to face where he is heading. The barrier he leaves stays drawn and stays solid where it was built (`PursuitSpec::leaves_its_body_standing()`), so its sidewalk and the road stay shut behind him; the catch is `LethalSpec::within()` on the pursuer 28px measured from **him**, a man's reach rather than a barricade's, and the band itself takes nobody. |
-| `closing_roadblock` | RECURRING | 7 | **The closing kind of roadblock, beside `roadblock`** *("there are two kinds of roadblocks. one that is open and one that is closing the street", inbox #1491 in silky-lemur; "close the street fully", PLAYTEST-135 7)*: the same guards, hunt, silence and field as the open row, but its body stands on the **middle** of its street (`EventDef::stands_mid_street()`, `StreetLattice::street_middle_beside()`, placed on a carriageway lane like the open one) and its band reaches half the street either way (`Span::WholeStreet`: 120px on a street of 240px, 144 on one of 288), so it covers the whole street and both sidewalks. **It has a picture and a badge of its own** (`Look::ClosingRoadblock`): the open one's pieces laid from wall to wall at the width it collides at, and in a thought or a badge the road's piece with its sign, where the open one shows a sidewalk's (`barrier_kit::icon()`), so it says which kind is coming, whether she can get past it or has to go round, before either is in sight. Its two guards stand where the open one's do, in the road on either side of the band at the street's middle. Drawn half as often as the open row (weight 1.0 against 2.0); the units draw it by its weight alone, so no daily cap bounds how many a day stands. **It stands only off her routes' streets**: it has no marble in the bags of her routes' streets (`EventDef::stands_off_the_route()`, `UnitFills`), where `OneSidewalkOpenRule` would refuse every draw of it, so those bags place what they would without it; beside and off her routes `RouteSidewalkRule` and `RouteGroundRule` refuse it where it would cut a route ("Guarantees", `docs/CITY.md`), and it may stand on a street a seal or a closure already shuts. Day 13's roadblock phase, the task's swap, the escape's roadblock and the region wall stand the open row. |
+| `closing_roadblock` | RECURRING | 7 | **The closing kind of roadblock, beside `roadblock`** *("there are two kinds of roadblocks. one that is open and one that is closing the street", inbox #1491 in silky-lemur; "close the street fully", PLAYTEST-135 7)*: the same guards, hunt, silence and field as the open row, but its body stands on the **middle** of its street (`EventDef::stands_mid_street()`, `StreetLattice::street_middle_beside()`, placed on a carriageway lane like the open one) and its band reaches half the street either way (`Span::WholeStreet`: 120px on a street of 240px, 144 on one of 288), so it covers the whole street and both sidewalks. **It has a picture and a badge of its own** (`Look::ClosingRoadblock`): the open one's pieces laid from wall to wall at the width it collides at, and in a thought or a badge the road's piece with its sign, where the open one shows a sidewalk's (`barrier_kit::icon()`), so it says which kind is coming, whether she can get past it or has to go round, before either is in sight. Its two guards stand where the open one's do, in the road on either side of the band at the street's middle. Drawn half as often as the open row (weight 1.0 against 2.0); the units draw it by its weight alone, so no daily cap bounds how many a day stands. **It stands only off her routes' streets**: it has no marble in the bags of her routes' streets (`EventDef::stands_off_the_route()`, `UnitFills`), where `OneSidewalkOpen` would refuse every draw of it, so those bags place what they would without it; beside and off her routes `RouteSidewalk` and `RouteGround` refuse it where it would cut a route ("Guarantees", `docs/CITY.md`), and it may stand on a street a seal or a closure already shuts. Day 13's roadblock phase, the task's swap, the escape's roadblock and the region wall stand the open row. |
 | `checkpoint_hut` | SCRIPTED | 7 | `RegionPlanner`'s own structure, not a catalogue roll: two stand at every open region-boundary street crossing, one on each pavement, doorway facing the carriageway. Detains for `event_catalogue::CHECKPOINT_DETAIN_SECONDS` (2s) as she comes within `event_catalogue::CHECKPOINT_DETAIN_REACH` (48px) of its own solid edge — 80px from its centre, inside inner radius 84px — and `detains_again()`, so the same gatehouse tolls her again on a later approach from either side. A small peak (4.0) over a tight 84/98px band is "a bit of excitement" on top of the flat `tuning::CHAT_EXCITEMENT` the detention charges, and it is deliberately not what makes the row expensive: it is one of the three **detainers** exempt from "nothing is cheaper to walk through than around", priced by its capture instead. Low because a door is several bodies and a hold earns no decay — see "Checkpoints" and the one-barrier note above. |
 | `checkpoint_gate` | SCRIPTED | 7 | The boom over the road between a door's two gatehouses. No field of its own — a car passing under it costs her nothing — and **never an inspection**: `BodySpec::while_lowered()`, so it is solid to her while the arm is down and ground she may walk under while a car holds it up, and it does not come down while any of her rig is beneath it. A gatehouse beside it does not take her in from the carriageway it spans. **Its body is the arm**: a capsule laid across the street (`BodySpec::across_its_street()`, a spine reaching to either side of its ground point as far as half the road less its rounding, `event_catalogue::CHECKPOINT_BOOM_RADIUS` 12px, `Span::Road`: reach 48px on a road of 96px, 64px on one of 128), flat along its length over every point she can press it at between the two gatehouses' bodies, so pushing into it off its middle stops her flat instead of sliding her round its end into a gatehouse's hold. **Its shadow is the body's band while the arm is down** (along the arm, across the carriageway) **and the 32px oval it has always cast while the arm is up** (`CheckpointLook`), since a band across an empty carriageway under a raised pole would be the shadow of nothing. The lay across the street holds on a street only: a boom on open ground with no street lies along its facing, so a rig stands it on `tests/east_west_street.gd` or `tests/north_south_street.gd`. Drawn raised or lowered from the shared `GateState` `Crowd` keeps current. |
 | `door_guard` **lethal** | SCRIPTED | 9 | The guard a door sets on her when she walks across its line rather than through a gatehouse — under a raised boom — placed by `EventManager` alone, one at a time, stepping out of the wall of the gatehouse whose guard warned her — across the road from her, or the nearer one where that guard's raised hand would be hidden from her — on the side she crossed to, once she has stayed across for the warning every charger keeps (`ChargerTiming::warning()`, 1.75s) while the guard there raised his hand. The roadblock's hunting guard copied: running from his first frame, charging at once (`Start::ChargesAtOnce`, no notice of his own: the hut's guard's raised hand was his warning), 175.5px/s, a `tuning::PURSUIT_TIME` chase, a 28px catch (`MASKED_MAN_REACH`), and `masked_pursuer`'s field (18 over 28–120px). Lethal on every day and at every heat, not through `hunts`. See "Checkpoints". The guards standing at the gatehouses are his neutral stage and the one whose hand goes up from her crossing his warning, since he is not in the world until it has run. His badge is the side view, the one picture of the man no other look stands for. |
@@ -3080,7 +3078,7 @@ obstacle survivable")* Four things make that true:
 - **One guard at a time, wherever the bands stand.** No two of the escape's roadblocks stand where
   both guards can notice her: their notices, `EventDef::notice_within()` round each band, never overlap, so
   two bands are at least twice the guard's 225px radius, 450px, apart on one street or on two
-  (`OneNoticeRule._keeps_its_notice_to_itself()`, a refusal at placement, which the city section's
+  (`OneNotice._keeps_its_notice_to_itself()`, a refusal at placement, which the city section's
   spec turns on: `DaySpec::notices_one_at_a_time()`). *(Inbox #771 in minty-lemur: "two
   roadblocks are right next to each other and the second guard is invisible (hidden) until it
   already charges")* Dealing with a band happens inside its guard's notice, so she meets one band
@@ -3214,25 +3212,25 @@ is still open: a route cannot be closed to begin with (gray-dolphin #1173). Ever
 judges, at dawn or on her walk, is asked the day's route rules (`StreetInvalidation`) against
 everything already down, the seals and the region wall's bodies included. On a street, her line is
 followed from a route's junction box onto the sidewalks she walks to it and from it, flooded as one
-piece of ground (`RouteLineRule`), the sidewalk she walks keeps a line with room for her
-(`RouteSidewalkRule`), and nothing stands in the open end of a pacing beat (`PacingOpeningRule`).
+piece of ground (`RouteLine`), the sidewalk she walks keeps a line with room for her
+(`RouteSidewalk`), and nothing stands in the open end of a pacing beat (`PacingOpening`).
 Off the streets, on a park cut or a square, no obstructing body's disc and no counted
-row's line reach covers a tile a route runs along (`RouteGroundRule`), which is stricter than asking
+row's line reach covers a tile a route runs along (`RouteGround`), which is stricter than asking
 for a way round: a body or a cost never stands on a route tile there even where a detour exists.
 And on a day's walk, a street of her routes never has both its sidewalks closed by bodies a draw
-put on them (`OneSidewalkOpenRule`). Hard-fail events count
+put on them (`OneSidewalkOpen`). Hard-fail events count
 as bodies for both, by the ground their catch shuts where they hold their place: a firefight in
 progress is not something you walk through to reach the park behind it. The hunting roadblock's
 catch lies inside its band, so the one-sidewalk rule reads every row at `blocking_radius()` with no
 exception for the roadblock (`docs/CITY.md`, "A street of her routes keeps one sidewalk past its
-bodies"). The run's scars and the park spoilers are asked `RouteGroundRule` with a street's route tiles counted too,
+bodies"). The run's scars and the park spoilers are asked `RouteGround` with a street's route tiles counted too,
 and the street she starts on, every route's first stretch, which the tree does not carry, and the two line
-questions (`RouteLineRule`, `WayAcrossRule`; inbox #2139 in curly-bison) among what is placed and stands:
+questions (`RouteLine`, `WayAcross`; inbox #2139 in curly-bison) among what is placed and stands:
 a barricade the run left across a route's sidewalk or across her own street, or one that takes her line or a way
 across the street, is not stood that day, and a spoiler whose body would is stood on the nearest tile of its own
 cell of the park that it does not, and a cell with no such tile stands without one: a used park is shut by the
 events placed in it (PLAYTEST-140 8), and where the two meet, a cell the rule leaves no tile loses its spoiler.
-Everything placed in a park, a spoiler and a row a unit draws alike, is asked `ParkGroundRule` as well: her way
+Everything placed in a park, a spoiler and a row a unit draws alike, is asked `ParkGround` as well: her way
 (`ParkLayout::HER_WAY`) past everything solid that stands there (the fountain, statue or bed in its middle, benches, trash cans, flower beds), clear of
 a lamp's foot, and ground where no tree, fountain or statue hides somebody standing there. A drawn row takes another tile or
 another part of the same park; a spoiler whose cell has no such ground stands on the nearest free ground of the park outside it that does, and with only hidden
@@ -3241,7 +3239,7 @@ cell whose only free tiles lie beside a neighbor's thing goes without.
 Nothing is dropped after planning, so the day is never illegal on the way. A walk's sitings (the dusk fire, day 6's
 second man shouting and day 7's second van, day 11's added mast and the rest) and an authored scene's row are asked the same rules.
 The escape's draw asks none of the route rules, since its walk grows no corridor
-(`RouteSource.corridor()`), and its walk is kept open by its own rule (`WalkOpenRule`).
+(`RouteSource.corridor()`), and its walk is kept open by its own rule (`WalkOpen`).
 `tests/probes/walk_rows.gd` counts the route tiles home no longer reaches after the dawn and after
 a walk, which the rules make none.
 
@@ -4190,7 +4188,7 @@ lessons**, above; the record sandy-quail-brisk-otter has the costs).
 Three rules run while a day is planned, and none after it:
 
 - **Nothing is placed near calm she has not used this act.** The calm ground of every area she has
-  not settled in is refused to every row at every location (`UnusedCalmRule`, through the dawn
+  not settled in is refused to every row at every location (`UnusedCalm`, through the dawn
   draw's ground), so the events that would have landed there go somewhere else. Ambient events and scars are exempt — an ambient row stands where its own source puts it
   rather than where today's draw would (a playground is a free feature of the map, and the squirrels
   charge nothing and stand only in a park she has not used), and a scar is something that already
