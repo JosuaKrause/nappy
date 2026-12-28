@@ -348,9 +348,11 @@ jobs:
 
   # The page of the new game in Rust, for rc/next/: beside the game and never in its way. It is built and played in
   # Chrome by the recipe ci.yml's `page` job runs (.github/actions/new-page), and **a page that does not start or cannot
-  # be played is not published**: the job fails before the page is kept. **Nothing waits for its success**: `assemble`
-  # runs whatever it came to and leaves the page out where there is none, so a fault here holds neither the root nor
-  # /rc/ back; its `timeout-minutes` bounds how long they wait for it. It needs no Godot.
+  # be played is not published**: the job fails before the page is kept. **The last page that passed stays up
+  # instead**, since the player plays there: each page that passes is also saved in the workflow's cache, under a key
+  # that names its build, and `assemble` lays out the newest one where this deploy has none of its own. **Nothing
+  # waits for this job's success**, so a fault here holds neither the root nor /rc/ back; its `timeout-minutes` bounds
+  # how long they wait for it. It needs no Godot.
   build-new-game:
     needs: plan
     runs-on: ubuntu-latest
@@ -385,6 +387,15 @@ jobs:
           name: site-new-game
           path: game/target/page/game
           if-no-files-found: error
+
+      # For a later deploy whose own page does not pass. A cache that cannot be saved must not cost this deploy the
+      # page it has just kept.
+      - name: Keep it as the last page that passed
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: game/target/page/game
+          key: new-game-page-${{ needs.plan.outputs.main }}
 
   # One Pages artifact: the root's release at the root, the build of main under rc/ or a page
   # there that forwards to the root (tools/assemble-site.py, whose dry run
@@ -433,12 +444,47 @@ jobs:
           path: build/main
 
       - name: Fetch the page of the new game
+        id: new_game
         if: needs.build-new-game.result == 'success'
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
           name: site-new-game
-          path: build/new-game
+          path: game/target/page/game
+
+      # No page of this deploy's own: the last one that passed, since Pages keeps nothing between deploys and
+      # leaving it out would take rc/next/ away. The cache finds it only under the path it was saved from. GitHub drops
+      # a cache nothing has read for 7 days, or the longest unread once the repository's caches are full, and then
+      # there is none until a page passes again.
+      - name: Restore the last page of the new game that passed
+        id: kept_page
+        if: steps.new_game.outcome != 'success'
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: game/target/page/game
+          key: new-game-page-${{ needs.plan.outputs.main }}
+          restore-keys: new-game-page-
+
+      # A restore that names no key has given nothing that can be trusted, and what a broken download or restore
+      # left behind is not published.
+      - name: Say which page of the new game is shown
+        if: steps.new_game.outcome != 'success'
+        continue-on-error: true
+        shell: bash
+        env:
+          KEPT: ${{ steps.kept_page.outputs.cache-matched-key }}
+          CAME_TO: ${{ needs.build-new-game.result }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$KEPT" && -f game/target/page/game/index.html ]]; then
+            line="rc/next/ shows build ${KEPT#new-game-page-} of the new game, the last page that passed: this deploy has none of its own (build-new-game: $CAME_TO)."
+          else
+            rm -rf game/target/page/game
+            line="rc/next/ is left out: this deploy has no page of the new game (build-new-game: $CAME_TO) and no page that passed is kept."
+          fi
+          echo "::warning::$line"
+          echo "$line" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Lay out the site
         shell: bash
@@ -448,7 +494,7 @@ jobs:
         run: |
           set -euo pipefail
           args=(--release build/release --main build/main --main-build "$MAIN_BUILD"
-            --trial trials/rust-and-typescript/built --new-game build/new-game --social-card art/social-card.png --out build/site)
+            --trial trials/rust-and-typescript/built --new-game game/target/page/game --social-card art/social-card.png --out build/site)
           if [[ "$ROOT_MOVED" == true ]]; then
             args+=(--root-moved)
           fi

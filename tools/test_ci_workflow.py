@@ -257,6 +257,81 @@ class NewPageTests(unittest.TestCase):
         self.assertNotIn("build-new-game.result", assemble["if"])
         fetch = [step for step in assemble["steps"] if step.get("with", {}).get("name") == "site-new-game"]
         self.assertEqual(fetch[0]["if"], "needs.build-new-game.result == 'success'")
+        for step in assemble["steps"]:
+            if step.get("id") in ("new_game", "kept_page") or "new game" in step.get("name", ""):
+                self.assertTrue(step["continue-on-error"], step["name"])
+
+
+class KeptPageTests(unittest.TestCase):
+    """The last page of the new game that passed stays up where a deploy has none of its own."""
+
+    JOBS = NewPageTests.DEPLOY
+    PAGE = "game/target/page/game"
+
+    def step(self, job: str, uses: str) -> dict[str, Any]:
+        steps: list[dict[str, Any]] = self.JOBS[job]["steps"]
+        found = [step for step in steps if step.get("uses", "").startswith(uses)]
+        self.assertEqual(len(found), 1, uses)
+        return found[0]
+
+    def test_a_page_is_kept_only_after_it_passed_and_under_its_builds_name(self) -> None:
+        job = self.JOBS["build-new-game"]
+        save = self.step("build-new-game", "actions/cache/save@")
+        self.assertEqual(save["with"], {"path": self.PAGE, "key": "new-game-page-${{ needs.plan.outputs.main }}"})
+        tried = next(n for n, step in enumerate(job["steps"]) if step.get("uses") == NewPageTests.ACTION)
+        self.assertGreater(job["steps"].index(save), tried)
+        self.assertNotIn("if", save, "a step that runs after a failure would keep a page that did not pass")
+        self.assertTrue(save["continue-on-error"], "a cache that cannot be saved costs this deploy nothing")
+
+    def test_the_kept_page_is_restored_where_it_was_saved_and_only_where_there_is_no_new_one(self) -> None:
+        save = self.step("build-new-game", "actions/cache/save@")
+        restore = self.step("assemble", "actions/cache/restore@")
+        self.assertEqual(restore["if"], "steps.new_game.outcome != 'success'")
+        # GitHub finds a cache only under the path it was saved from.
+        self.assertEqual(restore["with"]["path"], save["with"]["path"])
+        self.assertEqual(restore["with"]["restore-keys"], "new-game-page-")
+        self.assertTrue(save["with"]["key"].startswith(restore["with"]["restore-keys"]))
+        steps = self.JOBS["assemble"]["steps"]
+        fetch = next(step for step in steps if step.get("id") == "new_game")
+        self.assertEqual(fetch["with"], {"name": "site-new-game", "path": self.PAGE})
+        layout = next(step for step in steps if step.get("name") == "Lay out the site")
+        self.assertIn(f"--new-game {self.PAGE} ", layout["run"])
+        self.assertLess(steps.index(restore), steps.index(layout))
+
+    def test_a_tags_deploy_neither_builds_lays_out_nor_keeps_a_page(self) -> None:
+        self.assertEqual(self.JOBS["plan"]["if"], "github.ref_type == 'branch'")
+        self.assertIn("plan", self.JOBS["build-new-game"]["needs"])
+        self.assertIn("build-release", self.JOBS["assemble"]["needs"])
+        self.assertEqual(self.JOBS["build-release"]["needs"], "plan")
+
+    def say(self, kept: str, came_to: str, has_page: bool) -> tuple[str, bool]:
+        """Runs the step that names the page shown, and answers with its summary and whether a page is left."""
+        called = "Say which page of the new game is shown"
+        step = next(s for s in self.JOBS["assemble"]["steps"] if s.get("name") == called)
+        self.assertEqual(step["if"], "steps.new_game.outcome != 'success'")
+        with tempfile.TemporaryDirectory() as folder:
+            page = Path(folder) / self.PAGE
+            if has_page:
+                page.mkdir(parents=True)
+                (page / "index.html").write_text("a page")
+            summary = Path(folder) / "summary"
+            env = {"PATH": os.environ["PATH"], "KEPT": kept, "CAME_TO": came_to, "GITHUB_STEP_SUMMARY": str(summary)}
+            ran = subprocess.run(["bash", "-c", step["run"]], cwd=folder, env=env, capture_output=True, text=True)
+            self.assertEqual(ran.returncode, 0, ran.stderr)
+            self.assertIn("::warning::", ran.stdout)
+            return summary.read_text(), (page / "index.html").is_file()
+
+    def test_the_kept_page_is_named_by_its_build(self) -> None:
+        said, is_shown = self.say("new-game-page-v0.30.0-4-gab12cd3", "failure", True)
+        self.assertIn("build v0.30.0-4-gab12cd3", said)
+        self.assertTrue(is_shown)
+
+    def test_with_no_page_kept_or_a_cache_that_has_gone_the_page_is_left_out_and_said(self) -> None:
+        for has_leftovers in (False, True):
+            with self.subTest(has_leftovers=has_leftovers):
+                said, is_shown = self.say("", "cancelled", has_leftovers)
+                self.assertIn("left out", said)
+                self.assertFalse(is_shown, "what a broken download or restore left behind is not published")
 
 
 class LocalRunTests(unittest.TestCase):
