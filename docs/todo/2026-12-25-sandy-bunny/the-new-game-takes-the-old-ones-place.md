@@ -17,6 +17,10 @@
 - **The line under the picture** in the same `index.html` calls the page a first look at the new game, and it holds the links "Save the figures" and "Save the log". None of it stands on the old game's page.
 - **The tests' name for the save**: `SAVE` in `game/crates/the-game/src/page/tests/sittings.rs` and in `game/crates/the-game/page/kept.mjs` is the trial's. With the switch turned it is the released game's.
 
+**What the switch turns at GitHub**, with the code above:
+
+- **A fault of the new page holds `main`.** While the old game is the one played, a failing `page` job fails a pull request and only warns on a push to `main` (the job `test` in `.github/workflows/ci.yml`), and the deploy treats the new page as one it can do without. From the switch on that page is the game, and a release tag asks only for `test`: a failing `page` fails `test` on a push to `main` too, and the deploy no longer publishes without a page of its own (`build-new-game` that nothing waits for the success of, `size-may-exceed`, and the steps of `assemble` that may fail or that show the last page that passed).
+
 **What has to be there before Godot leaves:** the bake of the drawn pictures without it, each sheet laid beside Godot's last; the tools; the documents.
 
 **Right after it, the pull requests that waited** ("need to update the PRs later for after the migration", inbox #2897 in calm-ibis), each brought up to date for the new game:
