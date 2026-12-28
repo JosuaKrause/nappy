@@ -1,0 +1,12 @@
+<!-- A street sign of a thought bubble, blue: good, this is the place. A door she may walk through: one who walks, in an open doorway.
+     Canvas 88x88, laid at half that in the world. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 52 52" shape-rendering="geometricPrecision">
+  <rect x="1" y="1" width="50" height="50" rx="7" fill="#1d5fb4"/>
+  <path d="M9 45 V8.6 H43 V45" fill="none" stroke="#fbf9f2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="27.2" cy="18.4" r="3.5" fill="#fbf9f2"/>
+  <path d="M26.6 25.2 L26 30.4" fill="none" stroke="#fbf9f2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26 30.6 L22.4 40.4" fill="none" stroke="#fbf9f2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26.6 30.6 L30.6 40.4" fill="none" stroke="#fbf9f2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25 25 L20.8 28.8" fill="none" stroke="#fbf9f2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 25.4 L32 29.4" fill="none" stroke="#fbf9f2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -371,8 +371,8 @@ the box, on the fenced park's ground, or from the side, the bubble stands with n
 **Every small cue, a bubble's picture, a badge, a mark, an icon, is judged as a glance on a small screen gives it, never by its sharp
 picture alone** (inbox #3053 in mossy-elk): scaled down to the pixels of the smallest phone, and blurred, alone on a light and on a
 dark ground. What does not read in both is drawn again, with fewer and heavier parts. `tools/glance_sheet.py` lays the
-three out beside each other; its header says how small and how blurred. In practice, at the size a bubble has: a shape under
-4 world px wide and a gap under 3 is lost, lines beside each other run into one gray, and **an action laid on its thing
+three out beside each other; its header says how small and how blurred. In practice, at the size a bubble has: a shape or
+a gap under 3 world px wide is lost, lines beside each other run into one gray, and **an action laid on its thing
 is lost with it, so it stands beside the thing with paper round it** (inbox #3053 in mossy-elk).
 
 **A bubble never holds a danger cue.** No "!" inside it: the exclamation mark over her keeps its
@@ -603,8 +603,8 @@ picture and layout runs, and the engine's own data before any drawing — is
   beside the thing's. The new wording proposed for "A bubble never holds a danger cue", which holds as it stands until the
   drawings are installed: *no "!", no caret and no ring in a bubble; the cloud is one and paper-white, and the signs in it
   carry the color: red says keep away or shut, blue says go here or this way. A sign in the cloud is never drawn over a thing
-  in the street, and no cue over a thing takes a sign's shape.* The numbers of "A small picture is judged small and blurred"
-  (4 and 3 world px) and that a plain light and a plain dark ground are looked at are the builder's.
+  in the street, and no cue over a thing takes a sign's shape.* The number of "A small picture is judged small and blurred"
+  (3 world px) and that a plain light and a plain dark ground are looked at are the builder's.
 
 - **The explosion's badge is asked as a kind of thing, not as one row**: the code gives a badge to
   anything warned first that stands where it comes (`EventDef.comes_all_at_once()`), and the

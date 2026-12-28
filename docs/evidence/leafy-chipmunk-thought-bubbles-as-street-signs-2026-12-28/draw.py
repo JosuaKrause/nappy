@@ -50,6 +50,8 @@ def disc(name, about, *inner, color=BLUE, size=72):
 
 STRIPES = ("M12.4 35.5 H17.4 L12.6 47 H4.6 Z M21 35.5 H25 L24 47 H16.6 Z "
            "M28.6 35.5 H32.6 L37 47 H29.4 Z M36 35.5 H41 L48.6 47 H40.6 Z")
+# The noise of what stands wide under the rim: three strokes over its middle.
+OVER = sound("M30 24.8 L30 18.6", "M24.4 27.2 L22 23.8", "M35.6 27.2 L38 23.8")
 CAR = ("M0 10 V6.2 Q0 4.8 1.4 4.6 L3 4.2 L5.4 0.9 Q6 0 7.2 0 H11 Q12.2 0 12.8 0.9 L14.8 4.4 L16 5 "
        "Q17 5.4 17 6.4 V10 Z")
 
@@ -101,7 +103,7 @@ def tutorial():
              stroke("M15 44.8 L13.2 41.4", 3), *sound("M38.6 29.6 L41 28.6", "M36.8 37 L42 39.6", width=4))
     triangle("thought_crash", "A crash that honks: two cars nose to nose, three sound strokes over them.",
              car("translate(12.6 31.8)"), car("translate(47.4 31.8) scale(-1 1)"),
-             *sound("M30 26 L30 19", "M24.2 28 L21.8 24.6", "M35.8 28 L38.2 24.6"))
+             *OVER)
     square("thought_park", "The park: a tree on its ground.", shape(
         "M26 5.5 C33 5.5 36.4 10 36 14 C41.4 15.4 43 20 42 24 C41 29.6 36 32 31 31.4 H29.6 V41 H45 V46 H7 V41 H22.4 V31.4 H21 "
         "C16 32 11 29.6 10 24 C9 20 10.6 15.4 16 14 C15.6 10 19 5.5 26 5.5 Z", WHITE))
@@ -114,6 +116,38 @@ def tutorial():
          f'<rect x="7" y="16" width="28" height="10" rx="1.2" fill="{WHITE}"/>', color=RED, size=88)
 
 
+def later_days():
+    def bust(x, y, r, wide, foot=46.6):
+        top = y + r + 1.8
+        return [dot(x, y, r), shape(f"M{x - wide} {foot} C{x - wide} {top + 2.4} {x - wide * 0.5} {top} {x} {top} "
+                                    f"C{x + wide * 0.5} {top} {x + wide} {top + 2.4} {x + wide} {foot} Z")]
+    triangle("thought_people", "People who are loud together: three of them side by side, three sound strokes over them.",
+             *bust(18.4, 37.2, 3.4, 5.4), *bust(41.6, 37.2, 3.4, 5.4), *bust(30, 33.4, 4.2, 5.2),
+             *OVER)
+    triangle("thought_van", "A van that is loud: from the side, three sound strokes over it.",
+             shape("M15.4 42.4 L18.4 32.6 Q18.8 31.2 20.2 31.2 H34 Q35.4 31.2 36.2 32.4 L38.8 36 L43.4 37.2 Q45 37.8 45 39.4 V42.4 Z"),
+             shape("M31.4 33.6 H34 L36 36.8 H31.4 Z", WHITE), dot(21.4, 43, 3.6), dot(38.6, 43, 3.6),
+             *OVER)
+    triangle("thought_loud", "A machine that is loud: a loudspeaker and two sound strokes.",
+             shape("M14 33 H20 L30 23.6 V47 L20 40.4 H14 Z"),
+             *sound("M34.6 30.4 L37.8 28.4", "M34.8 38 L42 39.8", width=4))
+    triangle("thought_music", "Music that is loud: two notes on one beam.",
+             shape("M24.4 22 L38 18.6 V25 L24.4 28.4 Z"), stroke("M26 25 V41", 3.4), stroke("M36.4 22 V38", 3.4),
+             '<ellipse cx="22.6" cy="41.6" rx="5.2" ry="4" transform="rotate(-18 22.6 41.6)" fill="' + INK + '"/>',
+             '<ellipse cx="33" cy="38.6" rx="5.2" ry="4" transform="rotate(-18 33 38.6)" fill="' + INK + '"/>')
+    triangle("thought_birds", "Birds that fly up: one of them, wings raised.",
+             shape("M12.4 41.4 L21.6 36.4 L19.6 25 Q28 27 31 34 L36 22.4 Q41.6 28 38.6 35.4 Q40.4 33.2 42.6 34 L45.6 36.6 L42 37.6 Q38.6 44.6 30 44.4 Q22.6 44 19.6 41.4 Z"))
+    square("thought_chalk_mark", "The chalk mark: the paper boat it is drawn as.",
+           shape("M5.6 31 H18.4 L26 9 L33.6 31 H46.4 L38.4 44 H13.6 Z", WHITE))
+    disc("thought_look", "Blue: what is this, go and look.",
+         stroke("M14.6 15.4 C14.6 10.6 17.4 8.6 21 8.6 C25 8.6 27.6 11.2 27.6 14.8 C27.6 19.6 21 20 21 25", 5.2, WHITE), dot(21, 33, 3.2, WHITE))
+    square("thought_door", "A door she may walk through: one who walks, in an open doorway.",
+           stroke("M9 45 V8.6 H43 V45", 5, WHITE), dot(27.2, 18.4, 3.5, WHITE), stroke("M26.6 25.2 L26 30.4", 5, WHITE),
+           stroke("M26 30.6 L22.4 40.4", 4, WHITE), stroke("M26.6 30.6 L30.6 40.4", 4, WHITE),
+           stroke("M25 25 L20.8 28.8", 3.2, WHITE), stroke("M28 25.4 L32 29.4", 3.2, WHITE))
+
+
 if __name__ == "__main__":
     clouds()
     tutorial()
+    later_days()

@@ -25,6 +25,13 @@ BUBBLES = {
     "no-way-through": ["shut"],
     "turn-here": ["shut", "go"],
     "the-walk-home": ["home", "go"],
+    "people-who-are-loud": ["people", "go"],
+    "a-van-that-is-loud": ["van", "go"],
+    "a-machine-that-is-loud": ["loud", "go"],
+    "the-street-musician": ["music", "go"],
+    "the-pigeons": ["birds"],
+    "the-chalk-mark": ["chalk_mark", "look"],
+    "the-open-door": ["door"],
 }
 
 
@@ -39,6 +46,8 @@ def bubble(parts, cloud=True):
     signs = [(*sign(part.partition("@")[0]), int(part.partition("@")[2] or 0)) for part in parts]
     (width, height), scale, body = sign("cloud_pair" if len(parts) > 1 else "cloud_one")
     out = f'<g transform="scale({scale})">{body}</g>' if cloud else ""
+    if not cloud:
+        width = sum(s[0][0] for s in signs) + GAP * (len(signs) + 1)
     x = width / 2 - (sum(s[0][0] for s in signs) + GAP * (len(signs) - 1)) / 2
     for (w, h), scale, body, turn in signs:
         out += f'<g transform="translate({x} {33.5 - h / 2}) rotate({turn} {w / 2} {h / 2}) scale({scale})">{body}</g>'
@@ -51,3 +60,5 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     for name, parts in BUBBLES.items():
         (out / f"{name}.svg").write_text(bubble(parts))
+    ways = [f"{arrow}@{turn}" for arrow in ("go", "turn") for turn in (0, 90, 180, 270)]
+    (out / "for-the-reviewer-the-arrows-each-way.svg").write_text(bubble(ways, cloud=False))
