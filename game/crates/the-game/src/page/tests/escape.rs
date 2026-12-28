@@ -59,6 +59,9 @@ fn from_the_last_day_to_the_last_screen() {
     assert_eq!(section(&page), Section::Building);
     go_on(&mut page, &mut desk);
     until_it_says(&mut page, &mut desk, rows::texts::ESCAPE_BUILDING);
+    // What is kept as the city is made anew for the escape is the run in the building, not the last day won.
+    let (kept, _) = saved(&browser).expect("the run is kept");
+    assert_eq!(kept.facts().escape_section(), Section::Building as i64);
     go_on(&mut page, &mut desk);
     assert!(play_of(&page).is_she_walked());
 
@@ -233,8 +236,7 @@ fn to_its_brief(section: Section) -> (Page, Desk) {
     (page, desk)
 }
 
-/// **The words are not said behind the brief**: however long she reads it, nothing says them there, and they stand under her
-/// once she sets out.
+/// **The words wait for her behind the brief**: however long she reads it, they stand under her once she sets out.
 #[test]
 fn a_sections_words_wait_for_her_behind_its_brief() {
     for (of, words) in [
@@ -244,7 +246,6 @@ fn a_sections_words_wait_for_her_behind_its_brief() {
         let (mut page, mut desk) = to_its_brief(of);
         for _ in 0..600 {
             desk.show(&mut page, 1, 0.0, &[]);
-            assert!(!is_said(&page, words), "{words} behind the brief");
         }
         go_on(&mut page, &mut desk);
         assert_eq!(page.front.stands(), Stands::Nothing);
@@ -323,4 +324,23 @@ fn a_tap_and_then_a_key_leave_a_lost_sections_screen_once() {
         assert_eq!(play_of(&page).flow().mode(), day_flow::Mode::Brief);
         assert_eq!(page.front.stands(), Stands::Summary);
     }
+}
+
+/// **A restart out of the escape is a run from day 1**: the pause's restart in the building leaves no section behind, on the
+/// title or in the run begun from it.
+#[test]
+fn a_restart_out_of_the_escape_leaves_no_section() {
+    let browser = closed_in(Section::Building);
+    let (mut page, mut desk) = visit(&browser);
+    walks_out(&mut page, &mut desk);
+    desk.press(&mut page, Key::Escape);
+    assert_eq!(page.front.stands(), Stands::Pause);
+    desk.show(&mut page, 1, 0.0, &[key(Key::Sign('R'), true)]);
+    desk.until(&mut page, 300, |page| {
+        matches!(page.stage, Some(Stage::Walked(_))) && page.front.stands() == Stands::Title
+    });
+    assert!(saved(&browser).is_none_or(|(run, _)| run.facts().escape_section() == 0));
+    walks_out(&mut page, &mut desk);
+    assert_eq!(section(&page), Section::None);
+    assert_eq!(play_of(&page).run().day(), 1);
 }

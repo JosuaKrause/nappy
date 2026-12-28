@@ -210,6 +210,9 @@ fn she_gets_out_of_the_building_and_stands_in_the_dark_city() {
         "the streets are not empty"
     );
     continue_on(&mut play);
+    // Nothing burns by a lamp as drawn: no street lamp has any strength and nothing powered is drawn lit.
+    let now = picture(&mut play, 1.0).now();
+    assert!(!now.is_powered && now.lamps == 0.0, "{now:?}");
     let before = at(&play);
     walk(&mut play, Vec2::DOWN, 10);
     walk(&mut play, Vec2::UP, 10);
