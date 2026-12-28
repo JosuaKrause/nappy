@@ -57,6 +57,13 @@ fn a_crying_days_clock_stands_behind_its_first_sentence() {
     assert_eq!(of("She cried"), format!("She cried after {clock}."));
 }
 
+/// Carried from `tests/test_day_loop.gd`: dusk is the whole of the day, so its length is not printed back at her.
+#[test]
+fn a_day_lost_at_dusk_says_its_reason_and_no_clock() {
+    let end = DayEnd::new(DayResult::LostTimeout, texts::DAY_LOST_DUSK, 180.0, -1);
+    assert_eq!(title_of(&end), texts::DAY_LOST_DUSK);
+}
+
 #[test]
 fn the_pause_says_the_day_and_the_nerves() {
     let said = standing_line(&run_on(3));

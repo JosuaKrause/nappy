@@ -1,4 +1,4 @@
-use super::{DrawList, Shape};
+use super::{DrawList, Drawn, Shape};
 use crate::{FakePictures, Layer, PictureId, Pictures};
 use base::{DrawKind, Vec2};
 
@@ -174,4 +174,29 @@ fn a_picture_that_stands_has_the_middle_of_its_lower_edge_at_its_feet() {
     let on = base::Rect::new(92.0, 18.0, 16.0, 32.0);
     assert_eq!(list.drawn()[0].what, Shape::picture(tree, on));
     assert_eq!(list.drawn()[0].feet, 50.0);
+}
+
+#[test]
+fn what_stands_in_the_street_from_a_line_on_is_raised_and_sorts_there_by_its_feet() {
+    let (pictures, [near, far, mark]) = street();
+    let mut list = DrawList::default();
+    let lies = |picture, layer, feet| Drawn {
+        layer,
+        feet,
+        ..Drawn::standing(picture, Vec2::new(0.0, 0.0), None, false, &pictures)
+    };
+    list.add(lies(near, Layer::Entities, 30.0));
+    let from = list.drawn().len();
+    list.add(lies(far, Layer::Entities, 10.0));
+    list.add(lies(far, Layer::Shadows, 10.0));
+    list.raise_to_the_warning_layer(from);
+    let layers: Vec<Layer> = list.drawn().iter().map(|drawn| drawn.layer).collect();
+    assert_eq!(layers, [Layer::Entities, Layer::Warning, Layer::Shadows]);
+    // Added before him and standing nearer, the mark is still over him, and he is over who walks nearer than he does.
+    list.clear();
+    list.add(lies(mark, Layer::Warning, 30.0));
+    list.add(lies(far, Layer::Warning, 10.0));
+    list.add(lies(near, Layer::Entities, 30.0));
+    list.sort();
+    assert_eq!(order(&list), [near, far, mark]);
 }
