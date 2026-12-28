@@ -36,6 +36,43 @@ impl RunTrace {
     }
 }
 
+/// **The one list of the old log's lines that the new game's log does not hold**, by the player's decision of a
+/// shorter log: what nobody reads, or what something else says better. The log drops them from what the parts put on
+/// their traces, and every comparison with an old log leaves them out of the old one by this.
+///
+/// - `frame` and `spike`: the page's own figures file says what a frame cost. `texture`: it says when a page came.
+/// - `turn`, she doubled back, and the two `path` lines of stepping off and onto the day's corridor. The day's share of
+///   the corridor at its end and `switched routes` stay.
+/// - `plan regions:`, which seed and day make again, and `plan hint shows left:`, which each thought's own line says.
+/// - Of a thought bubble's lines, all but the one as it goes up: `obsolete`, `seen`, and the three words of a show
+///   given back.
+///
+/// The second of two like `nerve` lines that say the run's mode is left out too, which one line alone cannot say: the
+/// log remembers the first.
+pub fn is_left_out_of_the_log(kind: &str, text: &str) -> bool {
+    let starts = |heads: &[&str]| heads.iter().any(|head| text.starts_with(head));
+    match kind {
+        "frame" | "spike" | "texture" | "turn" => true,
+        "path" => starts(&[
+            "onto the corridor",
+            "off the corridor",
+            "away from the corridor",
+        ]),
+        "plan" => starts(&["regions: ", "hint shows left: "]),
+        "cue" => {
+            let ends = [
+                " obsolete after ",
+                " seen (show ",
+                " replaced after ",
+                " taken down after ",
+                " withheld after ",
+            ];
+            starts(&["thought bubble: "]) && ends.iter().any(|end| text.contains(end))
+        }
+        _ => false,
+    }
+}
+
 /// A tile, a block or a junction as the log writes it: `(3,-9)`, with no space.
 pub fn tile(at: Cell) -> String {
     format!("({},{})", at.x, at.y)

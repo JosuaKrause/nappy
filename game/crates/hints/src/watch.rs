@@ -4,7 +4,7 @@
 //! `src/simulation_builder.gd` listed.
 
 use crate::{
-    Around, HintKind,
+    Around,
     frame::HintFrame,
     nearest_crossing::NearestCrossing,
     pictures::{Picture, picture_of},
@@ -134,8 +134,8 @@ impl HintWatch {
         self.is_up.then_some(&self.bubble)
     }
 
-    /// **Starts a walk**: every watcher armed afresh, the bubble down, and the shows each hint has left said in the
-    /// run log. The day calls it at each walk's start, a retry included.
+    /// **Starts a walk**: every watcher armed afresh and the bubble down. The day calls it at each walk's start, a
+    /// retry included.
     pub fn begin_walk(&mut self, around: &Around<'_>, says: &mut Says<'_>) {
         self.crossings.forget();
         let mut ask = Ask {
@@ -147,10 +147,6 @@ impl HintWatch {
             watcher.begin_walk(&mut ask);
         }
         self.take_down(says.told);
-        says.trace.note(
-            "plan",
-            format!("hint shows left: {}", self.shows_left_summary(says.ledger)),
-        );
     }
 
     /// Has every watcher work out now what its first question of the walk needs, the day being planned.
@@ -169,28 +165,6 @@ impl HintWatch {
     /// over her where no step of the hints runs, the escape's building.
     pub fn leave(&mut self, told: &mut Vec<Told>) {
         self.take_down(told);
-    }
-
-    /// What each watcher's hint has left to show, in their order: a number of shows, `every time`, or for a hint
-    /// counted per thing what is spent so far.
-    fn shows_left_summary(&self, ledger: &HintLedger) -> String {
-        let mut listed: Vec<HintKind> = Vec::new();
-        let mut parts = Vec::new();
-        for watcher in &self.watchers {
-            if listed.contains(&watcher.kind()) {
-                continue;
-            }
-            listed.push(watcher.kind());
-            let id = watcher.kind().id();
-            parts.push(if watcher.counts_per_thing() {
-                format!("{id} {}", spent_under(ledger, id))
-            } else if watcher.every_time() {
-                format!("{id} every time")
-            } else {
-                format!("{id} {}", ledger.shows_left(id, watcher.shows_a_run()))
-            });
-        }
-        parts.join(", ")
     }
 
     /// **One step**: asks every watcher, puts up or keeps the bubble, and reports what the cloud says.
@@ -309,7 +283,7 @@ impl HintWatch {
             showing.stood_when_obsolete = SHOW_SECONDS - showing.left;
             self.end_early(says);
         } else {
-            self.give_back_if_barely_seen(around, "withheld", says);
+            self.give_back_if_barely_seen(around, says);
             self.take_down(says.told);
         }
         true
@@ -322,7 +296,7 @@ impl HintWatch {
 
     fn put_up(&mut self, around: &Around<'_>, winner: Winner, says: &mut Says<'_>) {
         if self.showing.is_some() {
-            self.give_back_if_barely_seen(around, "replaced", says);
+            self.give_back_if_barely_seen(around, says);
         }
         if let Some(replaced) = self.showing.take() {
             self.watchers[replaced.place].cloud_down();
@@ -392,8 +366,8 @@ impl HintWatch {
         let watcher = &mut self.watchers[showing.place];
         let arrow_untrue = watcher.is_over(&mut ask, frame);
         let obsolete = arrow_untrue || watcher.is_obsolete(&mut ask, frame);
-        follow_the_obsolescence(showing, watcher.kind(), obsolete, frame.delta, says.trace);
-        count_once_seen(showing, says);
+        follow_the_obsolescence(showing, obsolete, frame.delta);
+        count_once_seen(showing, says.ledger);
         let left = time_left(showing);
         if left <= 0.0 {
             self.end_early(says);
@@ -430,15 +404,6 @@ impl HintWatch {
         if let Some(showing) = &self.showing
             && showing.stood_when_obsolete < COUNTED_AFTER_SECONDS
         {
-            says.trace.note(
-                "cue",
-                format!(
-                    "thought bubble: {} taken down after {:.2} s, {}",
-                    showing.counted,
-                    showing.stood_when_obsolete,
-                    what_became_of(showing)
-                ),
-            );
             give_the_show_back(showing, says.ledger);
         }
         self.take_down(says.told);
@@ -446,7 +411,7 @@ impl HintWatch {
 
     /// Gives the showing bubble's show back, and its thing back to its watcher, if it goes before it has stood long
     /// enough to count.
-    fn give_back_if_barely_seen(&mut self, around: &Around<'_>, how: &str, says: &mut Says<'_>) {
+    fn give_back_if_barely_seen(&mut self, around: &Around<'_>, says: &mut Says<'_>) {
         let Some(showing) = &self.showing else {
             return;
         };
@@ -454,14 +419,6 @@ impl HintWatch {
         if stood >= COUNTED_AFTER_SECONDS {
             return;
         }
-        says.trace.note(
-            "cue",
-            format!(
-                "thought bubble: {} {how} after {stood:.2} s, {}",
-                showing.counted,
-                what_became_of(showing)
-            ),
-        );
         give_the_show_back(showing, says.ledger);
         let mut ask = Ask {
             around,
@@ -525,28 +482,9 @@ fn has_shows_left(watcher: &dyn Watcher, ledger: &HintLedger) -> bool {
     watcher.every_time() || ledger.has_shows_left(&watcher.counted_as(), watcher.shows_a_run())
 }
 
-fn spent_under(ledger: &HintLedger, hint: &str) -> String {
-    let spent = ledger.shown_under(hint);
-    if spent.is_empty() {
-        return "spent none".to_owned();
-    }
-    let mut names: Vec<String> = spent
-        .iter()
-        .map(|(thing, shows)| format!("{thing} {shows}"))
-        .collect();
-    base::sort::sort_custom(&mut names, |a, b| a < b);
-    format!("spent {}", names.join(", "))
-}
-
 /// Starts the bubble's obsolete second when she does what it asks, gives its time back when she stops doing it
 /// before the fade has begun, and counts the second on.
-fn follow_the_obsolescence(
-    showing: &mut Showing,
-    kind: HintKind,
-    obsolete: bool,
-    seconds: f64,
-    trace: &mut RunTrace,
-) {
+fn follow_the_obsolescence(showing: &mut Showing, obsolete: bool, seconds: f64) {
     if let Some(so_far) = showing.obsolete_for {
         showing.obsolete_for = if !obsolete && OBSOLETE_SECONDS - so_far > FADE_SECONDS {
             None
@@ -556,20 +494,12 @@ fn follow_the_obsolescence(
     } else if obsolete {
         showing.obsolete_for = Some(0.0);
         showing.stood_when_obsolete = SHOW_SECONDS - showing.left;
-        trace.note(
-            "cue",
-            format!(
-                "thought bubble: {} obsolete after {:.2} s",
-                kind.id(),
-                SHOW_SECONDS - showing.left
-            ),
-        );
     }
 }
 
 /// Counts the show of a lesson that is counted only once seen, when its bubble has stood long enough; one that
 /// became obsolete first is not seen, unless it stops being obsolete again.
-fn count_once_seen(showing: &mut Showing, says: &mut Says<'_>) {
+fn count_once_seen(showing: &mut Showing, ledger: &mut HintLedger) {
     if showing.is_counted
         || showing.obsolete_for.is_some()
         || SHOW_SECONDS - showing.left < COUNTED_AFTER_SECONDS
@@ -577,11 +507,7 @@ fn count_once_seen(showing: &mut Showing, says: &mut Says<'_>) {
         return;
     }
     showing.is_counted = true;
-    let shows = says.ledger.record_show(&showing.counted, true);
-    says.trace.note(
-        "cue",
-        format!("thought bubble: {} seen (show {shows})", showing.counted),
-    );
+    ledger.record_show(&showing.counted, true);
 }
 
 /// How long the showing bubble has left: its show's time, or its obsolete second's if that is less.
@@ -589,14 +515,6 @@ fn time_left(showing: &Showing) -> f64 {
     showing.obsolete_for.map_or(showing.left, |so_far| {
         showing.left.min(OBSOLETE_SECONDS - so_far)
     })
-}
-
-fn what_became_of(showing: &Showing) -> &'static str {
-    if showing.is_counted {
-        "its show given back"
-    } else {
-        "not counted"
-    }
 }
 
 fn give_the_show_back(showing: &Showing, ledger: &mut HintLedger) {

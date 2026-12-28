@@ -7,12 +7,9 @@
 //!
 //! Replaces `src/telemetry/goatcounter_outbox.gd` and `src/telemetry/goatcounter_platform.gd`.
 
-use base::BuildInfo;
+use base::{BuildInfo, THE_NEW_GAME_HAS_TAKEN_OVER};
 use ports::Page;
 use rows::RunConfig;
-
-/// Whether the new game has taken the old one's place. The switch sets it, once.
-const THE_NEW_GAME_HAS_TAKEN_OVER: bool = false;
 
 /// Whether this page may ever send a count. None of its parts changes while the page is open.
 #[derive(Clone, Copy, Debug)]

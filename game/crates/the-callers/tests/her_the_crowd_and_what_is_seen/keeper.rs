@@ -308,7 +308,7 @@ impl Keeper {
                     return;
                 }
                 if body.sounds_its_horn_at(her.place, 1.0) && !body.is_startled() {
-                    told.push(Told::CarNearMiss(her.place));
+                    told.push(Told::CarNearMiss(her.place, 0.0));
                 }
                 continue;
             }
@@ -329,7 +329,7 @@ impl Keeper {
                     inner: 30.0,
                     outer: 62.0,
                 });
-                told.push(Told::CrowdBumped(her.place));
+                told.push(Told::CrowdBumped(her.place, None));
             }
             body.step_aside(
                 &mut s,
