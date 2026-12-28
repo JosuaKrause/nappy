@@ -26,6 +26,16 @@ fn a_day_is_counted_whole_the_units_drawn_after_dawn_included() {
     assert_eq!(lines.len(), 1 + count.by_view.len() + count.by_kind.len());
 }
 
+#[test]
+fn each_city_draws_its_events_on_a_stream_of_its_own() {
+    let made = made();
+    let stream = |city_seed| {
+        let (_, run, today) = planned(&made, 3, city_seed);
+        run.day_rng(3, today.spec.events_stream()).seed()
+    };
+    assert_ne!(stream(BASE), stream(BASE + STEP));
+}
+
 /// `tools/game.sh placements [CITIES]`: every day of the run in that many cities, then the role of each row on each day.
 #[test]
 #[ignore = "a measurement and no rule: tools/game.sh placements"]

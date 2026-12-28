@@ -6,13 +6,17 @@
 //!
 //! **Each day is planned as the game plans it**, and then every unit still undrawn is drawn as the walk draws one she
 //! comes near ([`DawnsDraw::draw`], nearest the city's corner first), so that the whole city's day is counted. The
-//! cities are [`BASE`] and on in steps of [`STEP`] and the run's seed is [`RUN_SEED`], the old probe's, at no progress
-//! of the resistance.
+//! cities are [`BASE`] and on in steps of [`STEP`], at no progress of the resistance.
+//!
+//! **Each city is planned in a run of its own seed**, as in play, so that what is drawn in one city says nothing of the
+//! next: on a seed shared by all, the events of every city come from one stream, and many cities measure little more
+//! than one. The old probe draws from other streams, so a log of it and a log of this one are no two sides of a
+//! comparison.
 
 use crate::ground::GroundNow;
 use crate::{City, Day, Made, run_of, words};
 use base::{Cell, RunTrace, TileType, Vec2};
-use facts::{CityNow, Corridor, EventPlan, Moves, WorldMap};
+use facts::{CityNow, Corridor, EventPlan, Moves, RunState, WorldMap};
 use finding_the_way::Navigator;
 use ports::{DaysPlans, GroundAndPlans};
 use rows::event_def::SpawnMode;
@@ -23,7 +27,16 @@ use the_event_manager::WalkPlans;
 
 pub(crate) const BASE: i64 = 90210;
 pub(crate) const STEP: i64 = 31;
-pub(crate) const RUN_SEED: i64 = 2;
+
+/// Day `day` of the city of `city_seed` as the game plans it, with the city and the run it is planned in.
+fn planned(made: &Rc<Made>, day: i64, city_seed: i64) -> (City, RunState, Day) {
+    let config = words::run_config(&format!("day={day}"));
+    let mut trace = RunTrace::new();
+    let mut city = City::of_a_seed(city_seed, &config, made, &mut trace).expect("a city");
+    let mut run = run_of(city_seed, &config);
+    let today = Day::plan(&mut city, &mut run, &config, made, None, &mut trace);
+    (city, run, today)
+}
 
 /// What one day places, summed over the cities it was counted in.
 #[derive(Debug, Default)]
@@ -43,11 +56,7 @@ pub(crate) struct DayCount {
 impl DayCount {
     /// Counts day `day` of the city of `city_seed` into this.
     pub fn take(&mut self, made: &Rc<Made>, day: i64, city_seed: i64) {
-        let config = words::run_config(&format!("day={day}"));
-        let mut trace = RunTrace::new();
-        let mut city = City::of_a_seed(city_seed, &config, made, &mut trace).expect("a city");
-        let mut run = run_of(RUN_SEED, &config);
-        let mut today = Day::plan(&mut city, &mut run, &config, made, None, &mut trace);
+        let (mut city, _, mut today) = planned(made, day, city_seed);
         let parts = today.planned.parts.take().expect("nothing lives yet");
         let (events, mut book, _, mut draw) = parts;
         // The day's list as the walk has it: the draw lays what it draws on it. A walk drawn before she sets off has
