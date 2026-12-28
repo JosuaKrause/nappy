@@ -101,3 +101,21 @@ fn what_is_sent_before_the_events_look_goes_by_the_picture_of_the_step_before() 
     play.take_the_part(StepPart::Events, STEP, (down, None));
     assert_eq!(play.day.last_look().picture(), play.day.view().picture());
 }
+
+/// The package lies in the stroller with the baby, which quiets half as fast on the same ground from then on.
+#[test]
+fn the_baby_quiets_half_as_fast_with_the_package_in_the_stroller() {
+    let quiets = |carries: bool| {
+        let mut play = play("day=7");
+        if carries {
+            play.run.resistance_mut().pick_up_package();
+        }
+        walk(&mut play, Vec2::DOWN, 10);
+        play.day().baby().now().decay
+    };
+    assert!(quiets(false) > 0.0);
+    assert_eq!(
+        quiets(true),
+        quiets(false) * GroundForTheBaby::QUIETS_WITH_THE_PACKAGE
+    );
+}

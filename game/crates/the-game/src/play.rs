@@ -513,7 +513,11 @@ impl Play {
     fn step_the_baby(&mut self, delta: f64) {
         let city = self.city.now();
         let her = self.day.her.now();
-        let ground = GroundForTheBaby::of_the_city(city, her.place, false);
+        let ground = GroundForTheBaby::of_the_city(
+            city,
+            her.place,
+            self.run.resistance().is_carrying_package(),
+        );
         let baby = &mut self.day.baby;
         let mut sources: [&mut dyn ExcitementSources; 2] =
             [self.events.living_mut(), self.people.sources_mut()];
