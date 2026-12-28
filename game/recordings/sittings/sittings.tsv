@@ -1,6 +1,12 @@
-# What is played from the title on: name, how many pictures, dev flags, and what is pressed (record.gd has the words).
-sitting	pictures	flags	input
-lost	900	--seed 4242 --daylight 0.02	20:H 30:Tap@240@480 640:Escape 660:Space 860:Space
-won	420	--seed 4242 --meters 99 0	10:Tap@240@480 40:Space 60:Space 64:+Down 74:-Down 75:+Left 135:-Left 136:+Right 196:-Right 197:+Up 225:-Up 290:Space 350:+Left 370:-Left
-right	190	--seed 4242	10:Tap@1040@480 40:Space 60:Space 66:Down@1080@480 90:Move@1000@520 110:Move@1040@440 120:Up@1040@440 130:+Left 140:Down@240@480 160:Up@240@480 170:-Left
-tap	220	--seed 4242	10:Tap@640@480 40:Space 60:Space 66:Tap@300@500 100:Tap@900@420 106:Tap@905@420 130:Tap@640@340 145:Tap@240@420 160:Tap@1218@62 175:Space
+# What is played from the title on: name, how many pictures, dev flags, what is pressed, and the run that was saved before
+# (record.gd has the words; - for a sitting that keeps no save).
+sitting	pictures	flags	input	run
+lost	900	--seed 4242 --daylight 0.02	20:H 30:Tap@240@480 640:Escape 660:Space 860:Space	-
+won	420	--seed 4242 --meters 99 0	10:Tap@240@480 40:Space 60:Space 64:+Down 74:-Down 75:+Left 135:-Left 136:+Right 196:-Right 197:+Up 225:-Up 290:Space 350:+Left 370:-Left	-
+right	190	--seed 4242	10:Tap@1040@480 40:Space 60:Space 66:Down@1080@480 90:Move@1000@520 110:Move@1040@440 120:Up@1040@440 130:+Left 140:Down@240@480 160:Up@240@480 170:-Left	-
+tap	220	--seed 4242	10:Tap@640@480 40:Space 60:Space 66:Tap@300@500 100:Tap@900@420 106:Tap@905@420 130:Tap@640@340 145:Tap@240@420 160:Tap@1218@62 175:Space	-
+continued	420	--seed 4242	10:Space 40:Space 130:+Left 160:-Left 170:+Down 175:+Right 200:-Down 260:-Right	day=5,nerves=2
+closed	700	--seed 4242	10:Space 40:Space 60:Space 90:+Down 100:-Down 101:+Right 150:-Right 160:Close 170:Tap@240@480 200:Space 230:Space 245:Space 300:+Left 330:-Left 340:Escape 350:Space 360:+Down 390:-Down 395:Close 405:Space 425:Tap@640@600 440:Space 470:Space 500:+Right 560:-Right	none
+hard	560	--seed 4242	10:Space 40:Space 130:+Left 160:-Left 170:Close 185:Space 220:Down@760@560 290:Up@760@560	day=6,nerves=2,hard,under-way
+last-nerve	700	--seed 4242 --daylight 0.01	10:Space 40:Space 200:Close 210:Space 240:Space	day=9,nerves=1
+won-over	400	--seed 4242 --meters 100 0	10:Space 40:Space 200:Space 230:Space 300:Close	day=14,nerves=2

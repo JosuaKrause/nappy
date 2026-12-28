@@ -42,6 +42,7 @@ park-people.workspace = true
 picture-tables.workspace = true
 resistance.workspace = true
 routes.workspace = true
+saves-and-counts.workspace = true
 screens.workspace = true
 seals.workspace = true
 shadows.workspace = true

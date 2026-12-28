@@ -12,7 +12,18 @@ use ports::Page;
 use rows::RunConfig;
 
 /// Whether the new game has taken the old one's place. The switch sets it, once.
-const THE_NEW_GAME_HAS_TAKEN_OVER: bool = false;
+pub const THE_NEW_GAME_HAS_TAKEN_OVER: bool = false;
+
+/// Whether a page with no save of its own asks for the old game's. **Not before the switch**: until then the new game keeps
+/// its own save beside it, and the old one is neither offered nor read into a run. It is nobody's to write, move or delete
+/// at any time. The switch sets this, and has to see to it that a run which ended under the new name does not come back
+/// from the old one.
+const THE_OLD_SAVE_IS_TAKEN_UP: bool = false;
+
+/// The old game's file to ask the shell for, `None` as long as its save is left alone.
+pub fn old_file_to_ask_for(build: &BuildInfo) -> Option<&'static str> {
+    THE_OLD_SAVE_IS_TAKEN_UP.then(|| crate::name_of_the_old_file(build))
+}
 
 /// Whether this page may ever send a count. None of its parts changes while the page is open.
 #[derive(Clone, Copy, Debug)]
@@ -21,10 +32,15 @@ pub struct Gate {
 }
 
 impl Gate {
-    /// The gate of the page this build runs in. `on_web` is false where the game runs outside a browser.
-    pub fn of(config: &RunConfig, build: &BuildInfo, on_web: bool) -> Self {
+    /// The gate of the page this build runs in. `has_taken_over` is [`THE_NEW_GAME_HAS_TAKEN_OVER`], and `on_web` is false
+    /// where the game runs outside a browser.
+    pub fn of(has_taken_over: bool, config: &RunConfig, build: &BuildInfo, on_web: bool) -> Self {
         Self {
-            may_send: may_ever_send(THE_NEW_GAME_HAS_TAKEN_OVER, config, build, on_web),
+            may_send: has_taken_over
+                && on_web
+                && !config.is_debug_build()
+                && !config.asks_for_the_readout()
+                && !build.is_the_release_candidate(),
         }
     }
 
@@ -37,21 +53,6 @@ impl Gate {
     pub(crate) fn open() -> Self {
         Self { may_send: true }
     }
-}
-
-/// The rule of [`Gate::of`], with whether the new game has taken over handed in, so that what the switch will ask of
-/// each of the others is held before it.
-fn may_ever_send(
-    has_taken_over: bool,
-    config: &RunConfig,
-    build: &BuildInfo,
-    on_web: bool,
-) -> bool {
-    has_taken_over
-        && on_web
-        && !config.is_debug_build()
-        && !config.asks_for_the_readout()
-        && !build.is_the_release_candidate()
 }
 
 /// The names asked for before the counter's script had loaded, in the order they were asked for.

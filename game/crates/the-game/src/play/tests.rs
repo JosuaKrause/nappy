@@ -767,7 +767,8 @@ fn nothing_of_yesterday_stays() {
     let made = Rc::clone(&run.made);
     let mut trace = RunTrace::new();
     let of_the_city = (&mut run.city, &mut run.people);
-    let days = (&mut run.run, &mut trace);
+    let mut told = Vec::new();
+    let days = (&mut run.run, &mut trace, &mut told);
     let clock = plays().clock;
     (run.day, run.events) = dawn_whole(
         of_the_city,
