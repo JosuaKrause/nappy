@@ -127,6 +127,52 @@ pub(crate) fn location(
     Location::new(street, 1, tiles, at, view, true, kind, CellRect::default())
 }
 
+/// The streets the routes of these tests run along: across the city, away from her door.
+pub(crate) fn route() -> Vec<Segment> {
+    (0..8).map(|x| segment((x, 5), true)).collect()
+}
+
+/// A stretch of the carriageway and sidewalks of a street, as long as a section.
+pub(crate) fn stretch(street: &Segment, along: i32) -> CellRect {
+    let ground = street.tile_rect();
+    CellRect::at(
+        ground.position + Cell::new(along, 0),
+        Cell::new(3, ground.size.y),
+    )
+}
+
+/// Day 13 with a section beside the routes on each of `grounds`, on the street of each, and a ground that offers the
+/// roadblock all of it.
+pub(crate) fn roadblock_day(map: facts::CityMap, grounds: &[(Segment, i32)]) -> Day {
+    let mut day = Day::on(13, map);
+    day.walk = walk_along(
+        &day.map,
+        &day.today,
+        &route(),
+        day.map.stepping_out_position(),
+    );
+    let places = grounds.iter().map(|(street, along)| {
+        location(
+            Some(*street),
+            LocationKind::Section,
+            PlacementView::RouteAdjacent,
+            stretch(street, *along),
+        )
+    });
+    let places: Vec<_> = places.collect();
+    let offered: Vec<Cell> = places
+        .iter()
+        .flat_map(|place| day.map.rect_tiles(place.tiles()))
+        .collect();
+    day.book(places);
+    day.offer(offered);
+    day
+}
+
+pub(crate) fn two_sections() -> [(Segment, i32); 2] {
+    [(segment((1, 5), true), 4), (segment((5, 5), true), 4)]
+}
+
 /// Builds the row it is asked for in the middle of the tile it is asked on, but on the tiles it is told to refuse.
 #[derive(Clone, Default)]
 pub(crate) struct Builder {
@@ -182,6 +228,8 @@ pub(crate) struct Told {
     pub paths_of: Vec<usize>,
     /// The tiles her paths were asked from, the circle's middle and its width.
     pub paths_over: Vec<(Vec<Cell>, Vec2, f64)>,
+    /// Where each body stood that the paths of the last ask were made with besides, the first first.
+    pub paths_with: Vec<Vec2>,
 }
 
 fn rows_of(among: &[&EventPlan]) -> Vec<String> {
@@ -435,6 +483,7 @@ impl Makers {
 /// answers for.
 struct Paths {
     shut: Vec<Cell>,
+    with: Vec<Vec2>,
     round: Vec<(Vec2, Vec<Cell>)>,
     heard: Rc<RefCell<Heard>>,
 }
@@ -443,9 +492,11 @@ impl DayPaths for Paths {
     fn is_shut(&self, tile: Cell) -> bool {
         self.shut.contains(&tile)
     }
-    fn with_more(&self, _: CityNow<'_>, _: &[&EventPlan]) -> Box<dyn DayPaths> {
+    fn with_more(&self, _: CityNow<'_>, more: &[&EventPlan]) -> Box<dyn DayPaths> {
+        let more = more.iter().map(|plan| plan.placed_at());
         Box::new(Self {
             shut: self.shut.clone(),
+            with: self.with.iter().copied().chain(more).collect(),
             round: self.round.clone(),
             heard: Rc::clone(&self.heard),
         })
@@ -458,7 +509,9 @@ impl DayPaths for Paths {
         radius: f64,
     ) -> Vec<(Cell, f64)> {
         let told = (from.to_vec(), center, radius);
-        self.heard.borrow_mut().told.paths_over.push(told);
+        let heard = &mut self.heard.borrow_mut().told;
+        heard.paths_over.push(told);
+        heard.paths_with.clone_from(&self.with);
         let named = self.round.iter().find(|(at, _)| *at == center);
         let reached = named.map_or(from, |(_, tiles)| tiles);
         reached.iter().map(|tile| (*tile, 0.0)).collect()
@@ -635,6 +688,7 @@ impl MakesTheDraw for Makers {
         self.heard.borrow_mut().told.paths_of.push(placed.len());
         Box::new(Paths {
             shut: self.fakes.paths.shut.clone(),
+            with: Vec::new(),
             round: self.paths_round.clone(),
             heard: Rc::clone(&self.heard),
         })

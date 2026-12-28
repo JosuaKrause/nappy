@@ -28,6 +28,9 @@ pub(crate) fn blockers(plans: &[&EventPlan]) -> Vec<EventPlan> {
 #[derive(Clone, Default)]
 pub(crate) struct Paths {
     shut: OrderedSet<Cell>,
+    /// The same by tile, for the map's own `size` tiles, since a walk looks at thousands of them.
+    by_tile: Vec<bool>,
+    size: Cell,
 }
 
 impl Paths {
@@ -38,7 +41,31 @@ impl Paths {
         for tile in city.tiles_shut_to(Mover::SOFT_SEALS).iter() {
             shut.insert(*tile);
         }
-        Self { shut }
+        let size = city.map.size_in_tiles();
+        let mut paths = Self {
+            by_tile: vec![false; (size.x * size.y) as usize],
+            shut: OrderedSet::new(),
+            size,
+        };
+        for tile in shut.iter() {
+            paths.shut_one(*tile);
+        }
+        paths
+    }
+
+    /// Where a tile of the map stands in the table.
+    fn at(&self, tile: Cell) -> Option<usize> {
+        let is_on_the_map =
+            tile.x >= 0 && tile.y >= 0 && tile.x < self.size.x && tile.y < self.size.y;
+        is_on_the_map.then(|| (tile.y * self.size.x + tile.x) as usize)
+    }
+
+    /// Shuts `tile` and says whether it was open.
+    fn shut_one(&mut self, tile: Cell) -> bool {
+        if let Some(at) = self.at(tile) {
+            self.by_tile[at] = true;
+        }
+        self.shut.insert(tile)
     }
 
     pub(crate) fn shut(&self) -> &OrderedSet<Cell> {
@@ -49,7 +76,7 @@ impl Paths {
     pub(crate) fn close(&mut self, city: CityNow<'_>, blockers: &[EventPlan]) -> Vec<Cell> {
         let mut closed = Vec::new();
         for tile in blocked_by(city, blockers).iter() {
-            if self.shut.insert(*tile) {
+            if self.shut_one(*tile) {
                 closed.push(*tile);
             }
         }
@@ -59,7 +86,8 @@ impl Paths {
 
 impl DayPaths for Paths {
     fn is_shut(&self, tile: Cell) -> bool {
-        self.shut.has(&tile)
+        self.at(tile)
+            .map_or_else(|| self.shut.has(&tile), |at| self.by_tile[at])
     }
 
     fn with_more(&self, city: CityNow<'_>, more: &[&EventPlan]) -> Box<dyn DayPaths> {
@@ -75,7 +103,7 @@ impl DayPaths for Paths {
         center: Vec2,
         radius: f64,
     ) -> Vec<(Cell, f64)> {
-        paths_over(city, &self.shut, from, center, radius)
+        paths_over(city, self, from, center, radius)
     }
 }
 
@@ -121,7 +149,7 @@ impl Looked {
 /// reached.
 pub(crate) fn paths_over(
     city: CityNow<'_>,
-    shut: &OrderedSet<Cell>,
+    ground: &Paths,
     from: &[Cell],
     center: Vec2,
     radius: f64,
@@ -144,7 +172,7 @@ pub(crate) fn paths_over(
         head += 1;
         for step in STEPS {
             let next = tile + step;
-            if looked.first_look(next) && city.is_walkable(next) && !shut.has(&next) {
+            if looked.first_look(next) && city.is_walkable(next) && !ground.is_shut(next) {
                 found.extend(near(next));
             }
         }
