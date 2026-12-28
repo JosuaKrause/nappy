@@ -85,6 +85,36 @@ class Words(unittest.TestCase):
         )
         self.assertEqual(self.query("serve", "--", "--debug"), "debug=1")
 
+    def test_the_escape_is_started_where_its_word_says(self) -> None:
+        for typed, query in (
+            ("--start-escape", "start-escape"),
+            ("--start-escape lobby", "start-escape=lobby"),
+            ("--start-escape stairwell:left --invincible", "start-escape=stairwell:left&invincible=1"),
+            ("--start-escape --invincible", "start-escape&invincible=1"),
+            ("--start-escape seed=7", "start-escape&seed=7"),
+            ("start-escape=city", "start-escape=city"),
+            ("start-escape", "start-escape"),
+            ("escape=1", "escape=1"),
+        ):
+            with self.subTest(typed=typed):
+                self.assertEqual(self.query("serve", *typed.split()), query)
+        self.assertEqual(
+            self.query("shot", "a.webp", "4", "--start-escape", "basement"), "start-escape=basement&no-title=1"
+        )
+
+    def test_what_stages_a_moment_or_the_escape_is_handed_on(self) -> None:
+        for typed, query in (
+            ("--escape-bag B", "escape-bag=B"),
+            ("escapebag=B", "escapebag=B"),
+            ("--building-flash-gap 0.4", "building-flash-gap=0.4"),
+            ("--force cyclist", "force=cyclist"),
+            ("--force cyclist 3", "force=cyclist,3"),
+            ("--pelican", "pelican=1"),
+            ("--frame-trace", "frame-trace=1"),
+        ):
+            with self.subTest(typed=typed):
+                self.assertEqual(self.query("serve", *typed.split()), query)
+
     def test_words_of_the_address_are_taken_as_they_are(self) -> None:
         given = "day=6&seed=4711&at=700,1000&daylength=40&starttimes=1&up-the-screen=0.643,1"
         self.assertEqual(self.query("serve", f"?{given}"), given)
@@ -123,7 +153,13 @@ class Words(unittest.TestCase):
             ["serve", "--skip", "shadows"],
             ["serve", "--spawn", "arterial"],
             ["serve", "spawn=arterial"],
-            ["serve", "escape=1"],
+            ["serve", "escape"],
+            ["serve", "escape=lobby"],
+            ["serve", "force"],
+            ["serve", "--force"],
+            ["serve", "--escape-bag"],
+            ["serve", "--ending", "bad"],
+            ["serve", "--reloaded"],
             ["shot"],
             ["shot", "--seed", "1"],
             ["shot", "a.png"],
@@ -135,7 +171,7 @@ class Words(unittest.TestCase):
             ["shot", "a.webp", "--walk", "up"],
             ["shot", "a.webp", "--walk", "3@30@"],
             ["shot", "a.webp", "--walk", "0s"],
-            ["shot", "a.webp", "--force", "cyclist"],
+            ["shot", "a.webp", "--follow", "cyclist"],
             ["shot", "a.webp", "--press", "pause", "3"],
             ["shot", "a.webp", "--after", "3"],
             ["shot", "a.webp", "--screenshot", "b.png"],

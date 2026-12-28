@@ -120,9 +120,9 @@ between passes (a `static var`, an autoload field) before CI does.
 `run.sh` and `shot.sh` do the old one. Both take the old flags and turn them into words of the page's
 address. `shot` opens no window: a headless Chrome plays the page (it needs Chrome and Node), its
 seconds count the game's steps from when she can walk, and `--walk` holds the page's keys, so a
-bearing is one of eight. A flag the new page does not act on yet, one that stages a moment among them
-(`--spawn`, `--follow`, `--force`, `--press`, `--flee`, `--start-escape`, `--ending`), is refused by name,
-so a capture of the new game has no burst and no staged event.
+bearing is one of eight. `--force` stages an event and `--start-escape [word]` opens the escape, as on
+the old game. A flag the new page does not act on yet (`--spawn`, `--follow`, `--press`, `--flee`,
+`--ending` among them) is refused by name, so a capture of the new game has no burst.
 
 **`tools/game.sh check` is the whole local check of `game/`**, and the commands that start
 Godot say nothing about it, since Godot does not read that folder. `check <part>` is a part's own,

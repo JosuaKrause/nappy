@@ -46,17 +46,11 @@ NOT_YET = (
     "--spawn",
     "--follow",
     "--route",
-    "--force",
-    "--pelican",
     "--overview",
     "--zoom",
-    "--start-escape",
-    "--escape-bag",
-    "--building-flash-gap",
     "--ground-mode",
     "--ending",
     "--reloaded",
-    "--frame-trace",
     "--polygon-shadows",
     "--screenshot",
     "--after",
@@ -225,9 +219,12 @@ def word_of_the_address(word: str, command: str, flags: dict[str, str], forms: d
     if flag in NOT_YET:
         raise Refused(refusal_of(flag, command))
     if not is_valued:
-        if flags[flag] != "0":
+        # A switch stands bare under its own name; under the old address's name for it the root hears its value alone.
+        if flags[flag] not in ("0", "0w?") or flag != f"--{name}":
             raise Refused(f"{name} needs a value: {name}=...")
         return word
+    if name == "escape" and value != "1":
+        raise Refused(f"{word}: escape=1 starts in the escape, and where in it is start-escape=WORD")
     # A list, and a value whose own form has commas, is one value; else a comma parts two.
     is_one = name in ("layers", "skip") or "," in forms.get(flag, ("", ""))[0]
     check_values(flag, [value] if is_one else value.split(","), forms)
@@ -261,11 +258,20 @@ def read_flags(asked: Asked, rest: list[str], root: Path = ROOT) -> None:
         if len(values) < needed or any(value.startswith("--") for value in values):
             raise Refused(f"{token} is missing its value")
         at += needed
-        if "?" in flags[token] and at < len(rest) and re.fullmatch(r"-?\d+(\.\d+)?", rest[at]):
-            values = [*values, rest[at]]
-            at += 1
+        is_a_word = "w?" in flags[token]
+        if at < len(rest) and "?" in flags[token]:
+            # A word that may follow is the next one unless it is a flag, or a word of the address; else a number.
+            if is_a_word:
+                is_its_own = not rest[at].startswith("-") and "=" not in rest[at]
+            else:
+                is_its_own = re.fullmatch(r"-?\d+(\.\d+)?", rest[at]) is not None
+            if is_its_own:
+                values = [*values, rest[at]]
+                at += 1
         check_values(token, values, forms)
-        asked.words.append(f"{token.removeprefix('--')}={','.join(values) if values else '1'}")
+        name = token.removeprefix("--")
+        # Where its word may be left out, the bare name says so: `=1` would be read as that word.
+        asked.words.append(f"{name}={','.join(values)}" if values else name if is_a_word else f"{name}=1")
 
 
 def read_command(argv: list[str], root: Path = ROOT) -> Asked:
@@ -359,12 +365,14 @@ def usage(command: str, root: Path = ROOT) -> str:
     takes = []
     for flag, arity in known_flags(root).items():
         if flag not in NOT_YET:
-            takes.append(flag + " <value>" * words_taken(arity) + (" [number]" if "?" in arity else ""))
+            may = " [word]" if "w?" in arity else " [number]" if "?" in arity else ""
+            takes.append(flag + " <value>" * words_taken(arity) + may)
     listed = "\n".join(f"  {one}" for one in takes)
     both = f"""
 The flags are the old game's and become words of the page's address; the words themselves are taken too
 ("day=6&seed=4711", at=700,1000, tile=97,107, starttimes=1). Taken:
 {listed}
+--start-escape takes where to begin: city, lobby, basement, stairwell:left, stairwell:right or floor:1.
 A flag of the old game that the new one does not act on yet is refused."""
     served = f"""usage: tools/game.sh serve [--help|-h] [--no-build] [--open] [flags or words of the address...]
 

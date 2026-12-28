@@ -14,4 +14,4 @@ A part of step 6 of the plan of the move to Rust, the new game taking the old on
 
 ## What the new game has no command for yet
 
-For whoever builds the root next: an event put before her or followed (`--force`, `--follow`), a place by name (`--spawn`), her walk to named targets (`--route`), a press or a tap at a moment (`--press`, `--tap`), running from a pursuit (`--flee`), the escape and an ending (`--start-escape`, `--ending`), the whole city or another zoom (`--overview`, `--zoom`), a scene recipe (`--recipe`), and a burst or a video of anything that moves. The rest of the list is `NOT_YET` in `tools/game_run.py`.
+For whoever builds the root next: an event followed (`--follow`), a place by name (`--spawn`), her walk to named targets (`--route`), a press or a tap at a moment (`--press`, `--tap`), running from a pursuit (`--flee`), an ending drawn over a day (`--ending`, `--reloaded`), the whole city or another zoom (`--overview`, `--zoom`), a scene recipe (`--recipe`), and a burst or a video of anything that moves. The rest of the list is `NOT_YET` in `tools/game_run.py`.
