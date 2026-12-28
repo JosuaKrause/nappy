@@ -68,10 +68,7 @@ fn every_other_line_stays() {
             "cue",
             "thought bubble: walk_wide/dog_walker (show 1), case cross",
         ),
-        (
-            "cue",
-            "the mark over her head: now for 0.5s (taken down after )",
-        ),
+        ("cue", "the mark over her head: a sign taken down after 1s"),
         ("cue", "edge badge gone: a dog after 0.3s, now 30px away"),
         ("nerve", "normal mode: the last nerve goes back"),
         ("start", "doorstep (8,3), facing 180°"),

@@ -202,3 +202,15 @@ fn of_more_runs_than_are_ever_kept_together_only_the_newest_are_read() {
     assert_eq!(index, "100001 1 4\n");
     assert_eq!(file, "one\n");
 }
+
+#[test]
+fn a_bad_line_after_a_good_one_takes_nothing_of_it_with_it() {
+    let text = format!("1 1 10\n2 1 {}\n", MOST + 1);
+    assert_eq!(kept_over(&text).0, "1 1 10\n2 1 4\n");
+}
+
+#[test]
+fn of_runs_too_many_to_keep_together_the_newest_count_first() {
+    let text = format!("1 1 {}\n2 1 200\n3 1 50\n", MOST - 100);
+    assert_eq!(kept_over(&text).0, "2 1 200\n3 1 50\n4 1 4\n");
+}

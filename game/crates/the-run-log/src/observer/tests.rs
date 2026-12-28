@@ -895,6 +895,12 @@ fn what_is_told_before_the_day_ends_in_its_step_is_heard_and_what_comes_after_is
     assert_eq!(lines.len(), 2, "{lines:?}");
     assert!(lines[0].starts_with("walked into somebody"), "{lines:?}");
     assert!(lines[1].starts_with("a car sounded its horn"), "{lines:?}");
+    // With no bump before it, which the quiet time between two would hide.
+    let mut walk = Walking::new();
+    walk.rig.day.is_running = false;
+    let late = [day_ended(DayResult::LostCrying), bump.clone(), horn.clone()];
+    walk.step_told(0.1, &late);
+    assert!(walk.said().is_empty());
     // A day that stood still as the step began says neither.
     walk.step_told(0.1, &[bump, horn]);
     assert!(walk.said().is_empty());
@@ -1001,7 +1007,8 @@ fn leaving_calm_ground_names_the_ground_she_left() {
     walk.rig.her.place = at(11, 2);
     walk.step(0.1);
     let came = walk.words("calm")[0].clone();
-    walk.rig.her.place = at(8, 4);
+    // Out into another block of the city.
+    walk.rig.her.place = at(0, 8);
     walk.step(0.1);
     assert_eq!(walk.words("left")[0], came.replace("entered ", "left "));
 }
@@ -1030,4 +1037,18 @@ fn coming_back_onto_another_route_after_being_off_them_is_no_switch() {
     walk.rig.her.place = at(8, 3);
     walk.step(0.1);
     assert!(walk.words("path").is_empty());
+}
+
+#[test]
+fn a_new_walk_keeps_nothing_of_the_last_but_the_stand() {
+    let mut walk = Walking::new();
+    let bump = Told::CrowdBumped(at(4, 4), Some(0.0));
+    walk.rig.baby.excitement = 90.0;
+    for _ in 0..2 {
+        walk.step_told(0.1, std::slice::from_ref(&bump));
+        walk.step_told(0.1, std::slice::from_ref(&bump));
+        let kinds: Vec<String> = walk.said().into_iter().map(|(kind, _)| kind).collect();
+        assert_eq!(kinds, ["crowd", "freeze"]);
+        begins_again(&mut walk);
+    }
 }
