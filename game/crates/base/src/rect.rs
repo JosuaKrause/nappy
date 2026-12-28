@@ -213,9 +213,13 @@ impl CellRect {
         Self { position, size }
     }
 
-    /// The first cell past it both ways.
+    /// The first cell past it both ways. **The sums of a rect of cells wrap**, as `Rect2i`'s do: a rect written by hand
+    /// may hold any number.
     pub fn end(self) -> Cell {
-        self.position + self.size
+        Cell {
+            x: self.position.x.wrapping_add(self.size.x),
+            y: self.position.y.wrapping_add(self.size.y),
+        }
     }
 
     pub fn with_end(self, end: Cell) -> Self {
@@ -294,12 +298,12 @@ impl CellRect {
     pub fn grow_individual(self, left: i32, top: i32, right: i32, bottom: i32) -> Self {
         Self {
             position: Cell {
-                x: self.position.x - left,
-                y: self.position.y - top,
+                x: self.position.x.wrapping_sub(left),
+                y: self.position.y.wrapping_sub(top),
             },
             size: Cell {
-                x: self.size.x + left + right,
-                y: self.size.y + top + bottom,
+                x: self.size.x.wrapping_add(left).wrapping_add(right),
+                y: self.size.y.wrapping_add(top).wrapping_add(bottom),
             },
         }
     }

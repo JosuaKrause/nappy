@@ -72,6 +72,22 @@ fn nothing_is_offered_on_her_street_when_she_sets_off_from_her_door() {
 }
 
 #[test]
+fn a_door_that_opens_onto_no_street_holds_none_for_her() {
+    let street = a_street_with(|draft: &mut CityDraft| {
+        let block = draft
+            .so_far()
+            .map
+            .lattice()
+            .block_rect(Cell::new(FAR_OFF.0, FAR_OFF.1 - 1));
+        draft.lay_home(CellRect::new(block.position.x + 3, block.position.y, 3, 3));
+    });
+    let row = anywhere(&street);
+    let tile = street.tile(far_off(), 7, 0);
+    let from_her_door = street.rules().ground(street.city(), None, true);
+    assert!(offered(&*from_her_door, &row, tile));
+}
+
+#[test]
 fn nothing_is_offered_on_her_block() {
     const HERS: Cell = Cell::new(5, 5);
     let alley = |draft: &CityDraft, block: Cell| {
