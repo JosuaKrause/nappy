@@ -2,7 +2,7 @@
 //! straight on, or round its corner, for the patrol, the fire engine and the van, whose driving is one, with the baby
 //! awake and asleep. And one that has stopped for her strikes nobody until it drives again. Replaces
 //! `tests/test_event_car_step_out.gd`. Without `OLD_SWEEPS=all` the van's sweep is asked, the patrol's onto the main road
-//! and the patrol standing; the fire truck's and the patrol's other sweep are left to it.
+//! and both cars standing; the fire truck's sweeps and the patrol's other sweep are left to it.
 
 use crate::events::{Car, Road, STEP, lane_line};
 use crate::rig::{
@@ -356,9 +356,7 @@ fn a_patrol_car_that_stands_strikes_nobody() {
 
 #[test]
 fn a_fire_truck_that_stands_strikes_nobody() {
-    if is_the_large_set_asked_for() {
-        one_that_stands_strikes_nobody(ROWS[1]);
-    }
+    one_that_stands_strikes_nobody(ROWS[1]);
 }
 
 #[test]

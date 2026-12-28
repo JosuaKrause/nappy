@@ -6,7 +6,10 @@ use crate::tried::{read, table};
 use paint::{Layer, Pictures, Shape};
 use ports::{Crowd, Dressing, LiveEvents};
 
+mod loose_dog;
 mod mornings;
+mod real_day;
+mod sent_rows;
 mod thoughts;
 pub(crate) mod whole_days;
 

@@ -9,6 +9,7 @@ use crate::step_out::{ANGLES, Goes, Lights, Met, Step, Way, stepped_out};
 use base::floats::{fposmod, lerpf};
 use base::tuning;
 use facts::CrowdLanes;
+use std::collections::BTreeSet;
 
 const BACKS: [f64; 3] = [1.0, 10.0, 17.0];
 /// The street up the screen that is the main road where a car turns onto it.
@@ -45,24 +46,27 @@ fn in_words(way: Way, step: Step, after: u32, met: &Met) -> String {
     )
 }
 
-/// The sweep over the ways whose car comes up the screen's `vertical` street. Without `OLD_SWEEPS=all` every third case is
-/// asked.
+/// The sweep over the ways whose car comes up the screen's `vertical` street. Without `OLD_SWEEPS=all` one case of each
+/// three in a row is asked, at a place in them that moves on, so that she stands at every distance behind the curb, which
+/// repeats every three cases.
 fn sweep(vertical: bool) {
     let each = if is_the_large_set_asked_for() { 1 } else { 3 };
     let mut met_a_car = Vec::new();
     let (mut case, mut close, mut asked) = (0_u32, 0, 0);
     let (mut turning, mut turned_to_her) = (0, 0);
+    let mut stands = BTreeSet::new();
     for way in ways() {
         for pace in [tuning::WALK_SPEED, tuning::RUN_SPEED] {
             for turned in ANGLES {
                 case += 1;
-                if way.vertical != vertical || case % each != 0 {
+                if way.vertical != vertical || (case + case / each) % each != 0 {
                     continue;
                 }
                 let mut step = Step::new(pace, turned);
                 step.back_by = BACKS[case as usize % BACKS.len()];
                 step.along = fposmod(f64::from(case) * 0.382, 1.0);
                 step.faces_the_road = case % 4 < 2;
+                stands.insert((step.faces_the_road, step.back_by.to_bits()));
                 let after = lerpf(8.0, 120.0, fposmod(f64::from(case) * 0.618, 1.0)).round() as u32;
                 let met = stepped_out(MAIN_ROAD, way, after, step, Lights::AsTheyAre);
                 asked += 1;
@@ -75,6 +79,11 @@ fn sweep(vertical: bool) {
             }
         }
     }
+    assert_eq!(
+        stands.len(),
+        2 * BACKS.len(),
+        "she stands turned both ways at every distance behind the curb"
+    );
     assert!(
         met_a_car.is_empty(),
         "{} of {asked} steps off the curb meet her:\n{}",

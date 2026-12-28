@@ -9,6 +9,7 @@ use crate::rig::{MAIN_ROAD, is_the_large_set_asked_for, lattice};
 use crate::step_out::{ANGLES, Goes, Lights, Met, Step, Way, stepped_out};
 use base::floats::{fposmod, lerpf};
 use base::tuning;
+use std::collections::BTreeSet;
 
 /// Where the car's middle is when she steps, in px short of her: from its braking way off to its tail beside her, which
 /// is where a car that is too fast meets her.
@@ -79,14 +80,19 @@ fn in_words(way: Way, step: Step, met: &Met) -> String {
 }
 
 /// The cases of one share of four, and how often she stepped out close to a car that drives. Without `OLD_SWEEPS=all`
-/// the first share alone is asked, a quarter of the cases, everywhere among them.
+/// the first share alone is asked, a quarter of the cases. **Each four cases in a row give one to each share, at a place
+/// in them that moves on**, so that a share has her facing both ways and at every distance behind the curb, which repeat
+/// every four and every five cases.
 fn sweep(share: usize) {
     if share > 0 && !is_the_large_set_asked_for() {
         return;
     }
     let mut met_a_car = Vec::new();
     let (mut close, mut asked) = (0, 0);
-    for (way, step) in cases().into_iter().skip(share).step_by(4) {
+    let mut stands = BTreeSet::new();
+    let of_the_share = cases().into_iter().enumerate();
+    for (_, (way, step)) in of_the_share.filter(|(number, _)| (number + number / 4) % 4 == share) {
+        stands.insert((step.faces_the_road, step.back_by.to_bits()));
         let met = stepped_out(MAIN_ROAD, way, UNTIL, step, Lights::AsTheyAre);
         asked += 1;
         close += u32::from(met.ahead.abs() < 90.0 && met.speed >= tuning::CAR_STRIKE_MIN_SPEED);
@@ -94,6 +100,11 @@ fn sweep(share: usize) {
             met_a_car.push(in_words(way, step, &met));
         }
     }
+    assert_eq!(
+        stands.len(),
+        2 * BACKS.len(),
+        "she stands turned both ways at every distance behind the curb"
+    );
     assert!(
         met_a_car.is_empty(),
         "{} of {asked} steps off the curb meet her:\n{}",

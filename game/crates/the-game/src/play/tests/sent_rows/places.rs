@@ -12,6 +12,9 @@ const STUB_ONE_IN: usize = 6;
 const BEFORE_THE_BOX: i64 = 2;
 /// Streets running on through three boxes, on each axis, in each city.
 const FIELDS_EACH_AXIS: usize = 1;
+/// How far past the second box past her the lorry stands, along the street, in tiles: past where that box's leg ends by
+/// more than the lorry's field, and short of the third box.
+const LORRY_PAST: i64 = 7;
 /// How far back from a paved box she stands, in tiles: right beside it, and a few tiles back.
 const BACK_FROM_THE_BOX: [i64; 2] = [0, 6];
 
@@ -25,12 +28,13 @@ pub enum Kind {
     TowardAField,
 }
 
-/// Her place and heading, and what kind of place it is.
+/// Her place and heading, what kind of place it is, and where a lorry stands for it.
 #[derive(Clone, Copy, Debug)]
 pub struct Spot {
     pub her: Vec2,
     pub heading: Vec2,
     pub kind: Kind,
+    pub lorry: Option<Vec2>,
 }
 
 const OUTS: [Cell; 4] = [
@@ -124,6 +128,7 @@ impl Ground<'_> {
                     her: self.city.tile_to_world(tile),
                     heading: if k % 2 == 0 { along } else { -along },
                     kind: Kind::Plain,
+                    lorry: None,
                 });
             }
         }
@@ -171,6 +176,7 @@ impl Ground<'_> {
                             her,
                             heading: -vec(out),
                             kind,
+                            lorry: None,
                         });
                     }
                 }
@@ -222,6 +228,7 @@ impl Ground<'_> {
                                 her: self.city.tile_to_world(tile),
                                 heading: vec(out),
                                 kind: Kind::PastAPavedBox,
+                                lorry: None,
                             });
                         }
                     }
@@ -231,8 +238,8 @@ impl Ground<'_> {
         spots
     }
 
-    /// Streets a car drives on through three boxes past her. The old suite stood a reversing lorry beyond the second,
-    /// which no seam of `Play` can plant: here she only starts there.
+    /// **Streets a car drives on through three boxes past her, with a lethal row beyond the second**: a reversing lorry
+    /// stands on the sidewalk across the street from her, past the second box.
     fn toward_fields(&self) -> Vec<Spot> {
         let mut spots = Vec::new();
         for out in [Cell::new(0, 1), Cell::new(1, 0)] {
@@ -250,18 +257,50 @@ impl Ground<'_> {
                     if !runs_on {
                         continue;
                     }
-                    if let Some((her, _)) = self.short_of(first, out, BEFORE_THE_BOX) {
-                        spots.push(Spot {
-                            her,
-                            heading: -vec(out),
-                            kind: Kind::TowardAField,
-                        });
-                        found += 1;
-                    }
+                    let Some((her, offset)) = self.short_of(first, out, BEFORE_THE_BOX) else {
+                        continue;
+                    };
+                    let Some(lorry) = self.across_past(at(1), out, offset) else {
+                        continue;
+                    };
+                    spots.push(Spot {
+                        her,
+                        heading: -vec(out),
+                        kind: Kind::TowardAField,
+                        lorry: Some(lorry),
+                    });
+                    found += 1;
                 }
             }
         }
         spots
+    }
+
+    /// The first sidewalk tile across the street from her, `LORRY_PAST` tiles past junction box `junction` going `out`,
+    /// where she stands `offset` across it.
+    fn across_past(&self, junction: Cell, out: Cell, offset: i64) -> Option<Vec2> {
+        let vertical = out.x == 0;
+        let street = self.lattice.streets(vertical);
+        let cross = self.lattice.cross_streets(vertical);
+        let past = cross.end_of(i64::from(if vertical { junction.y } else { junction.x }))
+            + LORRY_PAST
+            - 1;
+        let corridor = street.start_of(i64::from(if vertical { junction.x } else { junction.y }));
+        let far = if offset < self.lattice.sidewalk() {
+            [street.width() - 2, street.width() - 1]
+        } else {
+            [1, 0]
+        };
+        far.into_iter()
+            .map(|offset| {
+                if vertical {
+                    cell(corridor + offset, past)
+                } else {
+                    cell(past, corridor + offset)
+                }
+            })
+            .find(|tile| self.sidewalk_at(*tile))
+            .map(|tile| self.city.tile_to_world(tile))
     }
 
     /// Where she stands short of junction box `junction`, coming from the side a car driving `out` comes from, and the
