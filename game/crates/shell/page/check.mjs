@@ -180,6 +180,18 @@ const cases = [
     holds('the figures are saved as a file', figures.build === 'one box' && figures.steps > 15 && figures.pictures > 15 && figures.reached.first_picture_ms > 0, figures);
     console.log(`      first picture after ${figures.reached.first_picture_ms} ms, ${figures.work_a_picture_ms} ms of work a picture`);
   },
+  async function a_file_of_the_games_own() {
+    const hidden = () => ask('document.getElementById("game-file").hidden');
+    await open();
+    holds('a game that keeps no file has no link to one', await hidden(), await hidden());
+    await open('file=1');
+    holds('a game that keeps one has a link in its own words', !(await hidden()) && await ask('document.getElementById("game-file").textContent') === 'Save the steps', await hidden());
+    await until('window.nappyPictures > 30', 'some pictures');
+    const file = JSON.parse(await saved('game-file'));
+    const name = await ask('window.savedName');
+    const named = /^box-steps-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.json$/.test(name);
+    holds('its text is saved as it is when the link is tapped, under its name with the time of day', file.steps > 0 && named, [file, name]);
+  },
   async function an_upright_phone() {
     await send('Emulation.setDeviceMetricsOverride', { width: 400, height: 860, deviceScaleFactor: 2.5, mobile: true });
     await send('Emulation.setTouchEmulationEnabled', { enabled: true });
@@ -419,7 +431,7 @@ const cases = [
 ];
 try {
   await send('Page.enable');
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: 'HTMLAnchorElement.prototype.click = new Proxy(HTMLAnchorElement.prototype.click, { apply(own, link, args) { if (link.download) window.savedFile = link.href; else Reflect.apply(own, link, args); } });' });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: 'HTMLAnchorElement.prototype.click = new Proxy(HTMLAnchorElement.prototype.click, { apply(own, link, args) { if (link.download) { window.savedFile = link.href; window.savedName = link.download; } else Reflect.apply(own, link, args); } });' });
   for (const one of cases) await one().catch((error) => holds(one.name.replaceAll('_', ' '), false, error.message));
 } finally {
   chrome.removeAllListeners('exit');

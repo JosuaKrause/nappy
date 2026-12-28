@@ -28,6 +28,7 @@ dawn-draws = { path = "crates/dawn-draws" }
 dawn-phases = { path = "crates/dawn-phases" }
 event-looks = { path = "crates/event-looks" }
 day-flow = { path = "crates/day-flow" }
+frame-figures = { path = "crates/frame-figures" }
 figures = { path = "crates/figures" }
 finding-the-way = { path = "crates/finding-the-way" }
 her = { path = "crates/her" }
