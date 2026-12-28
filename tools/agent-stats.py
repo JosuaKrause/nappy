@@ -21,6 +21,22 @@ reported on stderr and attributed to none of them. One line per agent: id, model
 first and last stop, largest tokens, last grade's date or "never", description. Stops are counted
 from --since (default: the last 7 days), --all lifts the limit, --session keeps one session's agents.
 
+debate: the figures of a design made by two planners (orchestrating, "The figures of each debate"),
+kept in log.jsonl as one line a side: the plan's name, the model, the points its critique raised and
+of them those taken, taken in part and held against (the rest cannot be told), the rounds, whether it
+drafted the joint plan and the planner's tokens. --rows makes these lines from a list of points, one
+tab-separated row each under a header naming debate, date, raised_by, model and fate; it has no rounds,
+drafter or tokens, a plan or rule taken whole (fate "base or whole rule") is in no sum, and a debate
+that already has a line is left out. A later line, --faults, adds the faults of a plan that its build
+or review found. summary prints the debates by pairing of models; a debate line is no grade, so
+ungraded ignores it.
+
+Every line add and debate write holds the exact model id (model_id) beside the family, taken from the
+agent's run and never typed; "unknown" where no run names one. Two versions of a family are never
+counted in one line: summary splits by version, and --by-family sums a family's versions where that is
+asked for. versions fills model_id into the lines that have none, from runs.jsonl and, failing that,
+from the transcripts under the folders it is handed; it keeps the file as it was in log.jsonl.bak.
+
 A line of either file that is not a JSON object (a line torn by two sessions appending at once) is
 skipped with a note on stderr, by every subcommand.
 """
@@ -28,9 +44,12 @@ skipped with a note on stderr, by every subcommand.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
+import shutil
 import statistics
 import sys
+from bisect import bisect_left
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -41,6 +60,13 @@ KINDS = ["build-parity", "build-play", "investigate", "measure", "capture", "fix
 MODELS = ["haiku", "sonnet", "opus", "fable"]
 GRADES = ("good", "ok", "bad")
 MIN_PREFIX = 6
+UNKNOWN = "unknown"
+# The counts of one side of a debate, and the figures summary averages rather than adds.
+POINTS = ("raised", "taken", "in_part", "held")
+MEANS = ("rounds", "tokens")
+# The fates a list of points gives a point, and the column each is counted in beside "raised".
+FATES = {"in": "taken", "in part": "in_part", "held against": "held", "both had it": None, "cannot be told": None}
+WHOLE = "base or whole rule"
 
 Row = dict[str, Any]
 
@@ -68,21 +94,50 @@ class AmbiguousAgentError(Exception):
     """More than one run's agent id starts with the given prefix."""
 
 
-def run_for(agent: str, runs: list[Row]) -> Row | None:
-    """The latest run of the one agent whose id starts with the given prefix.
+def version(model_id: object) -> str | None:
+    """The exact model id, or None for what names no model ("<synthetic>", "unknown", nothing)."""
+    if isinstance(model_id, str) and model_id and model_id != UNKNOWN and not model_id.startswith("<"):
+        return model_id
+    return None
+
+
+def one_of(prefix: str, ids: list[str]) -> str | None:
+    """The one id of the sorted `ids` that starts with `prefix`.
 
     A prefix shorter than MIN_PREFIX joins nothing; a prefix several distinct agents share raises.
     """
-    if len(agent) < MIN_PREFIX:
+    if len(prefix) < MIN_PREFIX:
         return None
-    found: dict[str, Row] = {}
-    for run in runs:
-        full = str(run.get("agent") or run.get("agent_id") or "")
-        if full.startswith(agent):
-            found[full] = run
+    found: list[str] = []
+    for ident in ids[bisect_left(ids, prefix) :]:
+        if not ident.startswith(prefix):
+            break
+        found.append(ident)
     if len(found) > 1:
-        raise AmbiguousAgentError(f"agent prefix {agent!r} matches {', '.join(sorted(found))}")
-    return next(iter(found.values()), None)
+        raise AmbiguousAgentError(f"agent prefix {prefix!r} matches {', '.join(found)}")
+    return found[0] if found else None
+
+
+class Runs:
+    """Each agent's latest run, with the last model version any of its runs names."""
+
+    def __init__(self, rows: list[Row]) -> None:
+        self.agents: dict[str, Row] = {}
+        for row in rows:
+            full = str(row.get("agent") or row.get("agent_id") or "")
+            if full:
+                known = version(row.get("model_id")) or self.agents.get(full, {}).get("model_id")
+                self.agents[full] = {**row, "model_id": known}
+        self.ids = sorted(self.agents)
+
+    def of(self, prefix: str) -> Row | None:
+        found = one_of(prefix, self.ids)
+        return self.agents[found] if found else None
+
+
+def run_for(agent: str, runs: list[Row]) -> Row | None:
+    """The run of the one agent whose id starts with the given prefix (see one_of)."""
+    return Runs(runs).of(agent)
 
 
 def agent_id(run: Row) -> str:
@@ -94,6 +149,8 @@ def last_grades(runs: list[Row], grades: list[Row]) -> dict[str, str]:
     ids = {agent_id(r) for r in runs} - {""}
     last: dict[str, str] = {}
     for grade in grades:
+        if "debate" in grade:
+            continue
         prefix = str(grade.get("agent") or "")
         if len(prefix) < MIN_PREFIX:
             continue
@@ -138,6 +195,133 @@ def ungraded(args: argparse.Namespace) -> int:
     return 0
 
 
+def append_log(row: Row) -> None:
+    DATA.mkdir(parents=True, exist_ok=True)
+    with (DATA / "log.jsonl").open("a") as f:
+        f.write(json.dumps(row) + "\n")
+
+
+def debate(args: argparse.Namespace) -> int:
+    side = {name: getattr(args, name) for name in ("model", *POINTS, *MEANS)}
+    given = [name for name, value in side.items() if value is not None] + [
+        name for name in ("agent", "drafted") if getattr(args, name)
+    ]
+    if args.rows is not None:
+        if given or args.plan or args.faults is not None:
+            print("agent-stats.py: --rows takes no other flag", file=sys.stderr)
+            return 2
+        return debate_rows(args.rows)
+    if not args.plan:
+        print("agent-stats.py: debate needs --plan, or --rows", file=sys.stderr)
+        return 2
+    if args.faults is not None:
+        if given:
+            print("agent-stats.py: --faults takes only --plan and --date", file=sys.stderr)
+            return 2
+        append_log({"debate": args.plan, "faults": args.faults, "date": args.date})
+        print(f"recorded {args.faults} faults of {args.plan}")
+        return 0
+    try:
+        run = run_for(args.agent, read_lines("runs.jsonl")) or {}
+    except AmbiguousAgentError as e:
+        print(f"agent-stats.py: {e}; give more of the id", file=sys.stderr)
+        return 2
+    if side["tokens"] is None:
+        side["tokens"] = run.get("tokens")
+    missing = [f"--{name.replace('_', '-')}" for name, value in side.items() if value is None]
+    if missing:
+        print(f"agent-stats.py: debate needs {', '.join(missing)}, or --faults or --rows", file=sys.stderr)
+        return 2
+    if args.taken + args.in_part + args.held > args.raised:
+        print("agent-stats.py: --taken, --in-part and --held are more than --raised", file=sys.stderr)
+        return 2
+    model_id = run.get("model_id") or UNKNOWN
+    extra = {"model_id": model_id, "agent": args.agent, "drafted": args.drafted, "date": args.date}
+    append_log({"debate": args.plan, **side, **extra})
+    print(f"recorded {args.plan} / {side['model']} {model_id}, {side['taken']} of {side['raised']} points taken")
+    return 0
+
+
+def debate_rows(path: Path) -> int:
+    """Appends a side line for each debate, side and model of a list of points."""
+    try:
+        with path.open(newline="") as f:
+            points = list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
+    except OSError as e:
+        print(f"agent-stats.py: {e}", file=sys.stderr)
+        return 2
+    sides: dict[tuple[str, str], Row] = {}
+    for number, point in enumerate(points, start=2):
+        fate, model_id = point.get("fate"), str(point.get("model") or "")
+        if fate == WHOLE:
+            continue
+        family = next((m for m in MODELS if m in model_id), None)
+        if fate not in FATES or family is None or not point.get("debate") or not point.get("date"):
+            print(f"agent-stats.py: {path.name} line {number} is no point; nothing recorded", file=sys.stderr)
+            return 2
+        key = (str(point["debate"]), model_id)
+        if key not in sides:
+            counts = dict.fromkeys(POINTS, 0)
+            sides[key] = {"debate": key[0], "model": family, "model_id": model_id, **counts}
+            sides[key].update({"from_records": True, "date": point["date"]})
+        sides[key]["raised"] += 1
+        column = FATES[fate]
+        if column:
+            sides[key][column] += 1
+    there = {row.get("debate") for row in read_lines("log.jsonl") if "faults" not in row}
+    new = [row for (plan, _), row in sides.items() if plan not in there]
+    for row in new:
+        append_log(row)
+    left = len({plan for plan, _ in sides} & there)
+    print(f"recorded {len(new)} sides of {len({row['debate'] for row in new})} debates; {left} already there")
+    return 0
+
+
+def side_name(row: Row, by_family: bool) -> str:
+    if by_family:
+        return str(row["model"])
+    return version(row.get("model_id")) or f"{row['model']} {UNKNOWN}"
+
+
+def debate_lines(rows: list[Row], by_family: bool) -> list[str]:
+    """The debates summed by pairing of models, the pairing being the versions of a plan's side lines."""
+    sides: defaultdict[str, list[Row]] = defaultdict(list)
+    faults: defaultdict[str, list[int]] = defaultdict(list)
+    for row in rows:
+        if "faults" in row:
+            faults[row["debate"]].append(row["faults"])
+        else:
+            sides[row["debate"]].append(row)
+    for plan in sorted(set(faults) - set(sides)):
+        print(f"agent-stats.py: faults of {plan!r}, which has no side line; not counted", file=sys.stderr)
+    pairings: defaultdict[str, list[str]] = defaultdict(list)
+    for plan, plan_sides in sides.items():
+        pairings["+".join(sorted(side_name(s, by_family) for s in plan_sides))].append(plan)
+    lines: list[str] = []
+    for pairing, plans in sorted(pairings.items()):
+        counted = [p for p in plans if p in faults]
+        all_sides = [s for p in plans for s in sides[p]]
+        afterwards = sum(all(s.get("from_records") for s in sides[p]) for p in plans)
+        found = f"{sum(sum(faults[p]) for p in counted)} in {len(counted)} built" if counted else "-"
+        lines.append(f"{pairing}: {len(plans)} plans, {afterwards} counted afterwards, faults {found}")
+        columns = "".join(f" {name.replace('_', '-'):>7}" for name in (*POINTS, "drafted", *MEANS))
+        lines.append(f"  {'side':20}{columns}")
+        for model in sorted({side_name(s, by_family) for s in all_sides}):
+            text = f"  {model:20}"
+            of_side = [s for s in all_sides if side_name(s, by_family) == model]
+            for name in (*POINTS, "drafted", *MEANS):
+                values = [s[name] for s in of_side if s.get(name) is not None]
+                if not values:
+                    text += f" {'-':>7}"
+                elif name in (*POINTS, "drafted"):
+                    text += f" {sum(values):>7}"
+                else:
+                    mean = statistics.mean(values)
+                    text += f" {mean:>7.1f}" if name == "rounds" else f" {int(mean):>7}"
+            lines.append(text)
+    return lines
+
+
 def add(args: argparse.Namespace) -> int:
     try:
         run = run_for(args.agent, read_lines("runs.jsonl"))
@@ -152,6 +336,7 @@ def add(args: argparse.Namespace) -> int:
     row: Row = {
         "kind": args.kind,
         "model": args.model,
+        "model_id": (run or {}).get("model_id") or UNKNOWN,
         "pr": args.pr,
         "tokens": tokens,
         "tools": tools,
@@ -162,31 +347,122 @@ def add(args: argparse.Namespace) -> int:
         "agent": args.agent,
         "date": args.date,
     }
-    DATA.mkdir(parents=True, exist_ok=True)
-    with (DATA / "log.jsonl").open("a") as f:
-        f.write(json.dumps(row) + "\n")
-    print(f"recorded {row['kind']} / {row['model']} ({row['grade']}), tokens {tokens}, tools {tools}")
+    append_log(row)
+    print(f"recorded {row['kind']} / {row['model']} {row['model_id']} ({row['grade']}), tokens {tokens}, tools {tools}")
     return 0
 
 
-def summary() -> int:
-    runs = read_lines("runs.jsonl")
-    groups: defaultdict[tuple[str, str], list[Row]] = defaultdict(list)
+def summary(by_family: bool) -> int:
+    runs = Runs(read_lines("runs.jsonl"))
+    groups: defaultdict[tuple[str, str, str], list[Row]] = defaultdict(list)
+    debates: list[Row] = []
     for row in read_lines("log.jsonl"):
-        if row.get("tokens") is None:
+        if "faults" in row:
+            debates.append(row)
+            continue
+        if row.get("tokens") is None or version(row.get("model_id")) is None:
             try:
-                row["tokens"] = (run_for(row.get("agent", ""), runs) or {}).get("tokens")
+                run = runs.of(str(row.get("agent") or "")) or {}
             except AmbiguousAgentError:
-                row["tokens"] = None
-        groups[(row["kind"], row["model"])].append(row)
-    print(f"{'kind':14} {'model':7} {'n':>3} {'tokens':>8} {'rounds':>6} {'redone':>6}  good/ok/bad")
-    for (kind, model), rows in sorted(groups.items()):
+                run = {}
+            if row.get("tokens") is None:
+                row["tokens"] = run.get("tokens")
+            row["model_id"] = version(row.get("model_id")) or run.get("model_id")
+        if "debate" in row:
+            debates.append(row)
+            continue
+        model_id = "all" if by_family else version(row.get("model_id")) or UNKNOWN
+        groups[(row["kind"], row["model"], model_id)].append(row)
+    head = f"{'kind':14} {'model':7} {'version':20} {'n':>3} {'tokens':>8} {'rounds':>6} {'redone':>6}"
+    print(f"{head}  good/ok/bad")
+    for (kind, model, model_id), rows in sorted(groups.items()):
         tokens = [r["tokens"] for r in rows if r["tokens"] is not None]
         mean_tokens = int(statistics.mean(tokens)) if tokens else 0
         grades = "/".join(str(sum(r["grade"] == g for r in rows)) for g in GRADES)
         redone = sum(bool(r.get("redone")) for r in rows)
         mean_rounds = statistics.mean(r["rounds"] for r in rows)
-        print(f"{kind:14} {model:7} {len(rows):>3} {mean_tokens:>8} {mean_rounds:>6.1f} {redone:>6}  {grades}")
+        line = f"{kind:14} {model:7} {model_id:20} {len(rows):>3} {mean_tokens:>8} {mean_rounds:>6.1f} {redone:>6}"
+        print(f"{line}  {grades}")
+    if debates:
+        print("\ndebates by pairing of models")
+        print("\n".join(debate_lines(debates, by_family)))
+    return 0
+
+
+def transcript_version(path: Path) -> str | None:
+    """The model of the last turn of a transcript that names one."""
+    found = None
+    with path.open(errors="replace") as lines:
+        for line in lines:
+            if '"model"' not in line:
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(row, dict) and row.get("type") == "assistant":
+                found = version((row.get("message") or {}).get("model")) or found
+    return found
+
+
+class Versions:
+    """The exact model of an agent by a prefix of its id: from its run, else from its transcript."""
+
+    def __init__(self, runs: Runs, folders: list[Path]) -> None:
+        self.runs = runs
+        self.paths: defaultdict[str, list[Path]] = defaultdict(list)
+        for folder in folders:
+            for path in folder.rglob("agent-*.jsonl"):
+                self.paths[path.stem.removeprefix("agent-")].append(path)
+        self.ids = sorted(set(self.paths) | set(runs.agents))
+
+    def of(self, prefix: str) -> str | None:
+        try:
+            ident = one_of(prefix, self.ids)
+        except AmbiguousAgentError:
+            return None
+        if ident is None:
+            return None
+        known = self.runs.agents.get(ident, {}).get("model_id")
+        if known:
+            return str(known)
+        return next((found for found in map(transcript_version, self.paths.get(ident, [])) if found), None)
+
+
+def versions(folders: list[Path]) -> int:
+    """Fills model_id into every line of log.jsonl that has none; every other line stays byte for byte."""
+    missing = [str(folder) for folder in folders if not folder.is_dir()]
+    if missing:
+        print(f"agent-stats.py: not a folder: {', '.join(missing)}", file=sys.stderr)
+        return 2
+    path = DATA / "log.jsonl"
+    if not path.exists():
+        print("no log yet")
+        return 0
+    size = path.stat().st_size
+    known = Versions(Runs(read_lines("runs.jsonl")), folders)
+    lines = path.read_text().split("\n")
+    filled = unknown = 0
+    for number, line in enumerate(lines):
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(row, dict) or "faults" in row or version(row.get("model_id")):
+            continue
+        found = known.of(str(row.get("agent") or ""))
+        filled += found is not None
+        unknown += found is None
+        lines[number] = json.dumps({**row, "model_id": found or UNKNOWN})
+    new = path.with_name("log.jsonl.new")
+    new.write_text("\n".join(lines))
+    if path.stat().st_size != size:
+        new.unlink()
+        print("agent-stats.py: the log was written to meanwhile; nothing changed, run it again", file=sys.stderr)
+        return 1
+    shutil.copy2(path, path.with_name("log.jsonl.bak"))
+    new.replace(path)
+    print(f"filled {filled} lines, {unknown} stay {UNKNOWN}")
     return 0
 
 
@@ -213,7 +489,42 @@ def parser() -> argparse.ArgumentParser:
     a.add_argument("--note", default="")
     a.add_argument("--agent", default="", help="the agent id, full or shortened")
     a.add_argument("--date", default=date.today().isoformat())
-    sub.add_parser("summary", help="per kind and model: count, mean tokens, mean rounds, redone, grades")
+    d = sub.add_parser(
+        "debate",
+        help="record one side of a design debate, or the faults later found in its plan",
+        description="One line a side of a design debate: --plan with --model, --raised, --taken, --in-part, "
+        "--held, --rounds, --agent or --tokens, and --drafted for the side that drafted the joint plan. "
+        "Later, --plan with --faults adds the faults found in building. --rows alone makes the lines of "
+        "debates counted afterwards from a list of their points.",
+        epilog="Example: agent-stats.py debate --plan calm-fox --model sonnet --raised 9 --taken 5 "
+        "--in-part 1 --held 3 --rounds 2 --drafted --agent abc123",
+    )
+    d.add_argument("--plan", help="the plan's name, the same on every line of one debate")
+    d.add_argument("--model", choices=MODELS)
+    d.add_argument("--raised", type=int, help="points this side's critique raised")
+    d.add_argument("--taken", type=int, help="of those, in the joint plan")
+    d.add_argument("--in-part", type=int, help="of those, in it in part")
+    d.add_argument("--held", type=int, help="of those, held against")
+    d.add_argument("--rounds", type=int, help="rounds of the discussion")
+    d.add_argument("--drafted", action="store_true", help="this side drafted the joint plan")
+    d.add_argument("--tokens", type=int, help="default: the hook's measure of --agent")
+    d.add_argument("--agent", default="", help="the planner's agent id, full or shortened")
+    d.add_argument("--faults", type=int, help="faults of the plan that the build or its review found")
+    d.add_argument("--rows", type=Path, metavar="TSV", help="a list of points, one row each, with a header")
+    d.add_argument("--date", default=date.today().isoformat())
+    s = sub.add_parser(
+        "summary",
+        help="per kind and model version: count, mean tokens, mean rounds, redone, grades; then the debates",
+    )
+    s.add_argument("--by-family", action="store_true", help="sum the versions of each family (opus, sonnet, ...)")
+    v = sub.add_parser(
+        "versions",
+        help="fill the exact model id into the lines that have none",
+        description="Fills the exact model id into every line of log.jsonl that has none, from runs.jsonl and "
+        "failing that from the agent's transcript under the given folders; what neither names is marked "
+        "unknown. The file as it was is kept in log.jsonl.bak.",
+    )
+    v.add_argument("folders", nargs="+", type=Path, metavar="TRANSCRIPTS", help="folders holding agent-*.jsonl")
     ls = sub.add_parser("list", help="the raw entries")
     ls.add_argument("--last", type=int, default=20)
     u = sub.add_parser(
@@ -233,11 +544,15 @@ def main() -> int:
     args = parser().parse_args()
     if args.cmd == "add":
         return add(args)
+    if args.cmd == "debate":
+        return debate(args)
     if args.cmd == "ungraded":
         return ungraded(args)
     if args.cmd == "list":
         return list_rows(args.last)
-    return summary()
+    if args.cmd == "versions":
+        return versions(args.folders)
+    return summary(args.by_family)
 
 
 if __name__ == "__main__":

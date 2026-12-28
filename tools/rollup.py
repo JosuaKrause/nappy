@@ -112,8 +112,6 @@ BASE = "main"
 ROLES = ("claude-coder", "claude-orchestrator", "codex-coder")
 # Whose approval counts: the reviewer identities and the player (pr-review).
 APPROVERS = ("nappy-claude-reviewer[bot]", "nappy-codex-reviewer[bot]", inbox.PLAYER)
-# The labels a check reads, which the rollup carries when one of its parts does.
-CARRIED_LABELS = ("fable-only",)
 # GitHub takes 65536 characters; the rest is room for what it may count otherwise.
 BODY_LIMIT = 65000
 TITLE_LIMIT = 200
@@ -145,7 +143,6 @@ CHECKS = (
     Check("ci_queue_update.py", when=lambda flags: flags.queue_only),
     Check("ci_transcription.py"),
     Check("ci_code_pr_queue.py", when=lambda flags: flags.touches_code),
-    Check("ci_fable_only.py"),
     Check("ci_model_items.py"),
     Check("ci_pr_questions.py"),
 )
@@ -210,7 +207,6 @@ class Pull:
     head: str
     author: str
     auto_merge: bool
-    labels: frozenset[str]
     merge_commit: str
     # When it was closed, merged or not, as GitHub writes a time; "" while it is open.
     closed_at: str
@@ -313,7 +309,6 @@ class GitHub:
             head=str(data["head"]["sha"]),
             author=str((data.get("user") or {}).get("login", "")),
             auto_merge=data.get("auto_merge") is not None,
-            labels=frozenset(str(label["name"]) for label in data.get("labels") or []),
             merge_commit=str(data.get("merge_commit_sha") or ""),
             closed_at=str(data.get("closed_at") or ""),
         )
@@ -860,13 +855,12 @@ def cmd_make(
     short = [part.pull.number for part in plan.parts if closed_fence(part.pull.text) not in body]
     if short:
         print(f"cut:      the description of {', '.join(f'#{number}' for number in short)}, to fit GitHub's limit")
-    labels = sorted({label for part in plan.parts for label in part.pull.labels if label in CARRIED_LABELS})
     if dry_run:
         with_own = f" and {len(plan.own)} of its own" if plan.own else ""
         print(f"\nwould push {plan.main[:9]} and {len(plan.parts)} merges{with_own} as {branch}")
         if old is not None:
             print(f"would close #{old.number}, which this takes the place of, and delete its branch")
-        print(f"would open: {title}" + (f"  (labels: {', '.join(labels)})" if labels else ""))
+        print(f"would open: {title}")
         print("would ask for no tests (--open-only)" if open_only else "would ask for its tests once")
         print(f"\n{body}\n\ndry run: nothing was written")
         return 0
@@ -878,8 +872,6 @@ def cmd_make(
         close_rollup(shell, github, role, old, f"This rollup is made anew{without}, so it does not go in.")
     shell.out(shell.as_role(role, "git", "push", "--quiet", "origin", f"{plan.head}:refs/heads/{branch}"))
     create = ["gh", "pr", "create", "-R", github.repo, "--base", BASE, "--head", branch, "--title", title]
-    for label in labels:
-        create += ["--label", label]
     said = shell.out(shell.as_role(role, *create, "--body-file", "-"), body)
     match = re.search(r"/pull/(\d+)", said)
     if match is None:
@@ -1024,8 +1016,6 @@ def cmd_check(shell: Shell, github: GitHub, number: int, text_file: Path | None)
             if reason:
                 wrong.append(f"#{row.number}: {reason}")
             parts.append(Part(pull, review, files))
-            for label in sorted(pull.labels & set(CARRIED_LABELS) - rollup.labels):
-                wrong.append(f"#{row.number} has the label {label} and the rollup has not")
         merges = [(onto, head) for _commit, onto, head in way.merges]
         made = [commit for commit, _onto, _head in way.merges]
         wrong += lost(shell, Joined(rollup.head, [rollup.head], merges, made, sides), env)

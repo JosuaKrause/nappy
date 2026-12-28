@@ -217,8 +217,8 @@ time; the player asks for tests that are isolated and not flaky instead.
 missed, and every commit of `main` runs all of them** (snowy-elk). Before that a builder runs them on
 their own machine (**verify**). A run belongs to the commit it was asked for on, so a push after it
 needs a new ask, and the old green counts for nothing. **Every label a pull request gets is on it before
-the ask**: the `fable-only` check reads it then, and one put on later starts a run without tests that takes
-the asked one's place, so the tests are asked for again. Only a pull request into `main` is tested.
+the ask**: one put on later starts a run without tests that takes the asked one's place, so the tests are
+asked for again. Only a pull request into `main` is tested.
 
 **Pull requests that are ready at the same time go into `main` together, as one rollup** (inbox #2893
 in plush-hedgehog): one run of the tests for all of them and one of `main`. A single one lands as below, and

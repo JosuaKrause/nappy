@@ -14,10 +14,10 @@ TOOL = ROOT / "tools/agent-stats.py"
 HOOK = ROOT / ".claude/hooks/agent-stats.py"
 
 
-def turn(tokens: int, tool_uses: int) -> str:
+def turn(tokens: int, tool_uses: int, model: str = "m-1") -> str:
     content = [{"type": "tool_use", "id": str(i)} for i in range(tool_uses)]
     usage = {"input_tokens": tokens - 10, "cache_read_input_tokens": 5, "output_tokens": 5}
-    return json.dumps({"type": "assistant", "message": {"model": "m-1", "usage": usage, "content": content}})
+    return json.dumps({"type": "assistant", "message": {"model": model, "usage": usage, "content": content}})
 
 
 class AgentStatsTests(unittest.TestCase):
@@ -80,7 +80,7 @@ class AgentStatsTests(unittest.TestCase):
         )
         self.assertEqual(added.returncode, 0, added.stderr)
         row = json.loads((self.data / "log.jsonl").read_text())
-        self.assertEqual((row["tokens"], row["tools"]), (5000, 3))
+        self.assertEqual((row["tokens"], row["tools"], row["model_id"]), (5000, 3, "m-1"))
 
     def test_add_refuses_a_prefix_two_runs_share_and_a_short_one(self) -> None:
         self.data.mkdir(parents=True)
@@ -117,7 +117,7 @@ class AgentStatsTests(unittest.TestCase):
         result = self.run_script(TOOL, "summary")
         self.assertEqual(result.returncode, 0, result.stderr)
         line = next(x for x in result.stdout.splitlines() if x.startswith("review"))
-        self.assertEqual(line.split(), ["review", "sonnet", "2", "200", "1.0", "1", "1/0/1"])
+        self.assertEqual(line.split(), ["review", "sonnet", "unknown", "2", "200", "1.0", "1", "1/0/1"])
         self.assertEqual(len(self.run_script(TOOL, "list", "--last", "1").stdout.splitlines()), 1)
 
     def write_data(self, runs: list[dict[str, object]], grades: list[dict[str, object]]) -> None:
@@ -242,6 +242,144 @@ class AgentStatsTests(unittest.TestCase):
         summary = self.run_script(TOOL, "summary")
         self.assertEqual(summary.returncode, 0, summary.stderr)
         self.assertIn("log.jsonl line 1", summary.stderr)
+
+    def side(self, plan: str, model: str, *args: str) -> subprocess.CompletedProcess[str]:
+        return self.run_script(TOOL, "debate", "--plan", plan, "--model", model, *args)
+
+    def debates(self, *args: str) -> list[list[str]]:
+        result = self.run_script(TOOL, "summary", *args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = result.stdout.splitlines()
+        return [line.split() for line in lines[lines.index("debates by pairing of models") + 1 :]]
+
+    @staticmethod
+    def run_row(agent: str, model_id: str, tokens: int = 10) -> dict[str, object]:
+        return {"agent": agent, "model_id": model_id, "tokens": tokens, "tools": 1}
+
+    def test_debate_sums_each_side_by_pairing_of_versions_and_adds_the_faults_found_later(self) -> None:
+        runs = [
+            self.run_row("sonnet111", "claude-sonnet-5-5", 5000),
+            self.run_row("opus55111", "claude-opus-5-5", 7000),
+            self.run_row("opus56111", "claude-opus-5-6", 9000),
+        ]
+        self.write_data(runs, [])
+        counts = ("--raised", "9", "--taken", "5", "--in-part", "1", "--held", "3")
+        for plan, opus, rounds in (("calm-fox", "opus55", "2"), ("sad-hen", "opus55", "3"), ("shy-cat", "opus56", "1")):
+            for model, agent, drafted in (("sonnet", "sonnet111", []), ("opus", opus, ["--drafted"])):
+                done = self.side(plan, model, *counts, "--rounds", rounds, "--agent", agent, *drafted)
+                self.assertEqual(done.returncode, 0, done.stderr)
+        for found in ("1", "2"):
+            self.assertEqual(self.run_script(TOOL, "debate", "--plan", "calm-fox", "--faults", found).returncode, 0)
+        rows = self.debates()
+        first = "claude-opus-5-5+claude-sonnet-5-5: 2 plans, 0 counted afterwards, faults 3 in 1 built"
+        self.assertEqual(rows[0], first.split())
+        self.assertEqual(rows[2], ["claude-opus-5-5", "18", "10", "2", "6", "2", "2.5", "7000"])
+        self.assertEqual(rows[3], ["claude-sonnet-5-5", "18", "10", "2", "6", "0", "2.5", "5000"])
+        second = "claude-opus-5-6+claude-sonnet-5-5: 1 plans, 0 counted afterwards, faults -"
+        self.assertEqual(rows[4], second.split())
+        family = self.debates("--by-family")
+        self.assertEqual(
+            family[0], ["opus+sonnet:", "3", "plans,", "0", "counted", "afterwards,", "faults", "3", "in", "1", "built"]
+        )
+        self.assertEqual(family[2][:2], ["opus", "27"])
+
+    def test_debate_rows_makes_the_lines_of_debates_from_their_points_once(self) -> None:
+        header = "debate\tdate\traised_by\tmodel\tpoint\tfate\tweight\tnote\n"
+        points = [
+            ("calm-fox", "claude-haiku-5-5", "in"),
+            ("calm-fox", "claude-haiku-5-5", "in part"),
+            ("calm-fox", "claude-haiku-5-5", "held against"),
+            ("calm-fox", "claude-haiku-5-5", "cannot be told"),
+            ("calm-fox", "claude-opus-5-6", "in"),
+            ("calm-fox", "claude-haiku-5-5 vs claude-opus-5-6", "base or whole rule"),
+        ]
+        rows = self.home / "rows.tsv"
+        self.home.mkdir(exist_ok=True)
+        rows.write_text(
+            header
+            + "".join(f'{plan}\t2026-12-07\tSide\t{model}\ta "point\t{fate}\tA\t\n' for plan, model, fate in points)
+        )
+        done = self.run_script(TOOL, "debate", "--rows", str(rows))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("recorded 2 sides of 1 debates; 0 already there", done.stdout)
+        again = self.run_script(TOOL, "debate", "--rows", str(rows))
+        self.assertIn("recorded 0 sides of 0 debates; 1 already there", again.stdout)
+        summary = self.debates()
+        self.assertEqual(
+            summary[0],
+            ["claude-haiku-5-5+claude-opus-5-6:", "1", "plans,", "1", "counted", "afterwards,", "faults", "-"],
+        )
+        self.assertEqual(summary[2], ["claude-haiku-5-5", "4", "1", "1", "1", "-", "-", "-"])
+        self.assertEqual(summary[3], ["claude-opus-5-6", "1", "1", "0", "0", "-", "-", "-"])
+        rows.write_text(header + "calm-fox\t2026-12-07\tSide\tclaude-opus-5-6\tx\tmaybe\tA\t\n")
+        self.assertEqual(self.run_script(TOOL, "debate", "--rows", str(rows)).returncode, 2)
+        self.assertEqual(self.run_script(TOOL, "debate", "--rows", str(rows), "--plan", "x").returncode, 2)
+
+    def test_summary_splits_a_family_by_version_and_sums_it_only_when_asked(self) -> None:
+        old = dict(self.grade("oldold111", "2026-11-01"), model="opus")
+        new = dict(self.grade("newnew111", "2026-11-01"), model="opus", model_id="claude-opus-5-6")
+        self.write_data([self.run_row("oldold111", "claude-opus-5-5")], [old, new])
+        split = [x.split()[2:4] for x in self.run_script(TOOL, "summary").stdout.splitlines()[1:]]
+        self.assertEqual(split, [["claude-opus-5-5", "1"], ["claude-opus-5-6", "1"]])
+        family = [x.split()[2:4] for x in self.run_script(TOOL, "summary", "--by-family").stdout.splitlines()[1:]]
+        self.assertEqual(family, [["all", "2"]])
+
+    def test_a_synthetic_turn_names_no_model_and_a_line_without_a_run_says_unknown(self) -> None:
+        session = self.make_transcript()
+        transcript = session.with_suffix("") / "subagents" / "agent-abc123def.jsonl"
+        transcript.write_text(turn(100, 0, "claude-opus-5-6") + "\n" + turn(10, 0, "<synthetic>") + "\n")
+        self.run_script(HOOK, stdin=json.dumps({"agent_id": "abc123def", "transcript_path": str(session)}))
+        self.assertEqual(json.loads((self.data / "runs.jsonl").read_text())["model_id"], "claude-opus-5-6")
+        base = ("add", "--kind", "review", "--model", "opus", "--rounds", "0", "--grade", "ok", "--tokens", "1")
+        self.assertEqual(self.run_script(TOOL, *base).returncode, 0)
+        self.assertEqual(json.loads((self.data / "log.jsonl").read_text())["model_id"], "unknown")
+
+    def test_versions_fills_the_lines_from_the_runs_and_the_transcripts(self) -> None:
+        torn = '{"kind": "fix", "mod'
+        lines = [
+            self.grade("fromrun11", "2026-11-01"),
+            self.grade("abc123", "2026-11-01"),
+            self.grade("nowhere11", "2026-11-01"),
+            dict(self.grade("kept11111", "2026-11-01"), model_id="claude-sonnet-5-5"),
+        ]
+        self.write_data([self.run_row("fromrun11", "claude-sonnet-5-6"), self.run_row("abc123def", "<synthetic>")], [])
+        self.data.joinpath("log.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines) + torn + "\n")
+        session = self.make_transcript()
+        before = (self.data / "log.jsonl").read_text()
+        result = self.run_script(TOOL, "versions", str(session.parent))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("filled 2 lines, 1 stay unknown", result.stdout)
+        after = (self.data / "log.jsonl").read_text().splitlines()
+        self.assertEqual(
+            [json.loads(x)["model_id"] for x in after[:4]],
+            ["claude-sonnet-5-6", "m-1", "unknown", "claude-sonnet-5-5"],
+        )
+        self.assertEqual(after[4], torn)
+        self.assertEqual((self.data / "log.jsonl.bak").read_text(), before)
+        self.assertEqual(self.run_script(TOOL, "versions", str(self.home / "none")).returncode, 2)
+        self.assertEqual(self.run_script(TOOL, "versions").returncode, 2)
+
+    def test_a_debate_line_is_no_grade(self) -> None:
+        self.write_data([self.stop("aaaaaa111", "2026-11-01T10:00:00")], [])
+        counts = ("--raised", "1", "--taken", "1", "--in-part", "0", "--held", "0", "--rounds", "1")
+        done = self.side("calm-fox", "opus", *counts, "--agent", "aaaaaa111")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(len(self.ungraded()), 1)
+        summary = self.run_script(TOOL, "summary")
+        self.assertEqual(summary.returncode, 0, summary.stderr)
+        self.assertNotIn("Traceback", summary.stderr)
+
+    def test_debate_refuses_a_side_with_a_count_missing_and_faults_mixed_with_a_side(self) -> None:
+        missing = self.side("calm-fox", "opus", "--taken", "1")
+        self.assertEqual(missing.returncode, 2)
+        self.assertIn("--raised", missing.stderr)
+        counts = ("--raised", "1", "--taken", "1", "--in-part", "1", "--held", "0", "--rounds", "1", "--tokens", "1")
+        self.assertIn("more than --raised", self.side("calm-fox", "opus", *counts).stderr)
+        self.assertEqual(self.side("calm-fox", "opus", "--faults", "1").returncode, 2)
+        self.assertEqual(self.run_script(TOOL, "debate", "--model", "opus", "--taken", "1").returncode, 2)
+        self.assertEqual(self.run_script(TOOL, "debate", "--plan", "calm-fox", "--bogus").returncode, 2)
+        self.assertEqual(self.run_script(TOOL, "debate", "--help").returncode, 0)
+        self.assertFalse((self.data / "log.jsonl").exists())
 
     def test_unknown_argument_is_rejected(self) -> None:
         self.assertEqual(self.run_script(TOOL, "summary", "--bogus").returncode, 2)

@@ -18,7 +18,7 @@ its own**, made as objects and pushed by hash, so no worktree is touched. The to
 ## What goes in
 
 Open, no draft, into `main`, auto-merge off, approved by a reviewer or the player at the head it has, green
-on CI's own checks of a pull request's files, description and labels taken alone, and merged without a
+on CI's own checks of a pull request's files and description taken alone, and merged without a
 conflict with `main` and the parts before it. The tool names each one it leaves out and why. A conflict is
 resolved on that pull request's branch (**merging-main**), and it goes into the next rollup once approved
 again. The order on the command line is the order they go in, so the one that matters most stands first.
