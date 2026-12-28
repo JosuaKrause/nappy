@@ -1,6 +1,7 @@
 # CLAUDE.md
 
-Working guidelines for this repo. The *game* is documented in `docs/`.
+Working guidelines for this repo. The *game* is written in Rust, in `game/`, and documented in
+`docs/`.
 
 **These guidelines and `.claude/skills/` are written for Claude Code; Codex support is frozen (below).** Hooks name
 the skills that govern the work (below): read each whole before that work, and again once it is no
@@ -64,18 +65,6 @@ matters least for what nobody sees (inbox #2389 in jolly-otter).
 
 ---
 
-## The game moves to Rust, and the old one stands still
-
-**The whole game is written again in Rust, in `game/`, beside the Godot game that ships from `src/`**
-(inbox #2897 in calm-ibis). Until the new one takes its place, **nothing new comes into how the old one
-plays**. What is still changed there is a pull request that was nearly ready when the player decided, a
-bad fault, and what the move itself needs and that changes nothing in play; models, pictures, sounds to
-listen to and plans go on. Every other change to how the game plays is filed for the game in Rust, and
-the other open pull requests wait for it. **orchestrating**, "The move to Rust", has the rest; **rust** has
-the rules of the new code.
-
----
-
 ## The rules load themselves
 
 The rules live in `.claude/skills/`, one per kind of work. **A `PreToolUse` hook,
@@ -88,22 +77,15 @@ names are read whole too, at any attempt and again after a compaction (inbox #27
 harness cuts a long hook output to its opening.
 
 **A rule you have to remember to load is not a rule**: every skill exists to stop a mistake already
-made here at least once that nothing in the code or the engine warns about, and the moment it
+made here at least once that nothing in the code or its checks warns about, and the moment it
 matters is the moment somebody is about to touch the file.
 
 | Path | Rules that arrive |
 |---|---|
-| `src/events/**` | **events** |
-| `src/city/**`, `src/routes/**` | **city** |
-| `src/crowd/**`, `src/city/traffic_signals.gd`, `src/city/traffic_light.gd`, `src/ground_shape.gd` | **crowd-traffic** |
-| `src/ui/**`, `src/player/hints/**`, `sprites.gd`, `palette.gd`, `src/events/simulation/views/event_look.gd`, `src/events/simulation/views/event_pictures.gd`, `src/crowd/crowd_agent.gd`, `src/player/stroller.gd`, `src/events/simulation/warning_board.gd`, `src/world/drawn_view.gd` | **cues** |
-| `src/telemetry/**`, `src/autoload/telemetry.gd` | **telemetry** |
-| `src/autoload/tuning.gd`, `src/events/data/event_catalogue.gd`, `src/events/model/event_scheduler.gd`, `src/crowd/crowd_lanes.gd`, `src/player/baby.gd`, `src/city/city.gd`, `src/field.gd`, `src/events/model/dawn_phases/ruled_roadblock_ground.gd`, `src/events/model/ruled_location_ground.gd`, `src/events/model/dawn_phases/dawn_masts.gd`, `src/events/model/dawn_phases/dawn_spoilers.gd`, `src/events/data/placement_density.gd`, `src/events/model/unit_fills.gd` | **balance** |
 | `tools/*.py`, `pyproject.toml`, `uv.lock`, `.python-version` | **python-tooling** |
 | `tools/synthesize-sfx.py`, `tools/sound-lab.sh`, `tools/sound-lab/passes.json` | **sound-effects** |
 | `tools/reference.sh`, `tools/reference.py`, `docs/reference/**`, `docs/style-references/**` | **reference-photos** |
-| `tools/**`, `src/dev/dev_flags.gd`, `src/dev/auto_screenshot.gd` | **cli-tools** |
-| `tests/**` | **verify**, **writing-tests** |
+| `tools/**` | **cli-tools** |
 | `docs/playtests/*.md`, `docs/TODO.md`, `docs/todo/**`, `docs/review/**` | **playtest-feedback** |
 | `art/illustrated/**` | **illustrated-png** |
 | `assets/atlases/membership.json` | **svg-art**, **illustrated-png** |
@@ -111,8 +93,6 @@ matters is the moment somebody is about to touch the file.
 | `docs/evidence/**` | **verify**, **session-captures** |
 | `.github/workflows/**` | **verify** |
 | `.claude/settings.json`, `docs/decisions/**` | **committing** |
-| any `*.gd`, `*.tscn` or `*.gdshader`, `project.godot` | **godot** |
-| `src/**/*.gd` | **designing-classes** |
 | any `*.svg` | **svg-art** |
 | `game/**/*.rs`, `game/**/*.toml` | **rust** |
 | `game/crates/an-event/**`, `game/crates/the-event-manager/**`, `game/crates/dawn-draws/**`, `game/crates/dawn-phases/**`, `game/crates/street-judge/**`, `game/crates/picture-tables/**`, `game/crates/event-looks/**`, `game/crates/rows/**`, `game/crates/facts/**`, `game/crates/ports/**` | **events** |
@@ -124,7 +104,7 @@ matters is the moment somebody is about to touch the file.
 | `game/crates/rows/**`, `game/crates/rigs/**`, `game/crates/runner-and-comparer/**` | **cli-tools** |
 | `game/crates/*/tests/**`, `game/crates/*/tests.rs` | **writing-tests** |
 | `game/**/*.rs` | **designing-classes** |
-| `src/**`, `tests/**`, `game/**`, outside a sub-agent | **orchestrating** |
+| `game/**`, outside a sub-agent | **orchestrating** |
 | spawning a sub-agent (the `Agent`/`Task` tool, not a path) | **orchestrating** |
 
 **And one is named before anything at all.** `.claude/hooks/session-rules.sh` (`SessionStart`) names
@@ -150,7 +130,7 @@ rather than a place:
 | build a worksheet for the player to answer the review items in | **review-answers** |
 | ask the player a question — never in a dialog; the orchestrating session's go on the board, a question about an inbox note included — or read or write the Nappy board | **board** |
 | start a session, or capture, read, ask on or file a note | **inbox** |
-| change anything under `src/` or `game/` | **verify** |
+| change anything under `game/` | **verify** |
 | **end a session** | **session-cleanup** |
 
 **A manual sequence done a second time becomes a script** (woolly-finch 23); **using-tools** says
@@ -222,7 +202,7 @@ reader does not re-check it on every read, and a quote in the rule is only a dis
 
 **When citing a rule, constant, function, file or line, say what it does in the same sentence.**
 Anything read out of a file is information only this side has seen. A bare name — "the
-`police_patrol` rule", "`SEEN_RADIUS`", "see `hud.gd:237`" — is not a reference the player can
+`police_patrol` rule", "`SEEN_RADIUS`", "see `hud.rs:237`" — is not a reference the player can
 follow; it is a claim with the evidence withheld.
 
 - Give the **value or the behaviour** inline: "`SEEN_RADIUS` (190px, measured from the mark, not
@@ -249,7 +229,7 @@ follow; it is a claim with the evidence withheld.
 - **A thing in the game is named the way the player knows it, and said what it is in each
   message that mentions it** (inbox #772 in minty-lemur): what it is and what it does in play, in a clause — "the
   checkpoint guard, who steps out of the hut when she walks under the raised boom" — never only
-  the code's name for it ("the door guard", from `_door_guard()`). Even the player's own name for
+  the code's name for it ("the door guard", from `door_guard()`). Even the player's own name for
   a thing needs its clause, since they may not recall which one is meant. A code name may follow in
   brackets, never stand alone; this holds for a relayed agent report too.
 
@@ -279,12 +259,12 @@ file being moved.
 ## Names are content, never identifiers
 
 The mother and the baby have names — `docs/NARRATIVE.md` is the one place that says what they are.
-**Nothing in `src/` or `game/` may be named after them.** No `hal.gd`, no `var wren`, no `WREN_CRY_THRESHOLD`.
+**Nothing in `game/` may be named after them.** No `hal.rs`, no `let wren`, no `WREN_CRY_THRESHOLD`.
 
 **Why:** a name can change at any time, and a name that has reached an identifier changes with a
 rename across every file that mentions it — a diff nobody can review for anything else, on a
-decision that was meant to be cheap to revisit. The code calls them what they *are* — `Stroller`,
-`Baby`, `player`, `mother` — which is stable under every renaming the narrative might want.
+decision that was meant to be cheap to revisit. The code calls them what they *are* — `Her`,
+`Baby`, `mother`, `stroller` — which is stable under every renaming the narrative might want.
 
 The same holds for anything else the fiction may rename: the city has no name for the same reason.
 
@@ -316,11 +296,11 @@ their own machine only in local guidance that is not checked in, and a one-off n
 Each was a decision. Do not "fix" one without a reason; the reasoning is in the records under
 `docs/decisions/`.
 
-- **The engine and city non-choices live in the city and events skills**: closures and events are
+- **The event and city non-choices live in the city and events skills**: closures and events are
   checked before they are accepted, never repaired afterwards, with its one monotonic exception;
   counting distinct routes is a max flow; the home's doorstep is exempt from the route-redundancy
   guarantee (**city**); no spatial hash, no `impulse` field, and events defined in code rather
-  than `.tres` (**events**).
+  than in data files (**events**).
 - **No quest log for the resistance.** Nothing lists the tasks and the day brief carries none
   (PLAYTEST-02 14). Every task is hinted at, the first included (PLAYTEST-16 7; PLAYTEST-122 12):
   day 6's brief names the rumor of chalk, and every task has a red arrow (M181, the resistance has
