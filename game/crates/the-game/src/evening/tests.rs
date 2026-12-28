@@ -233,3 +233,14 @@ fn the_epilogue_says_the_way_behind_her_and_both_times() {
     );
     assert!(said.body.contains(&took), "{}", said.body);
 }
+
+/// A section's brief has no day to name: it says the section's title and the nerves left, and offers to go on.
+#[test]
+fn a_sections_brief_says_its_title_and_the_nerves() {
+    let run = run_on(14);
+    let said = section_brief(&run, "The building");
+    assert_eq!(said.title, "The building");
+    assert_eq!(said.body, nerves_line(run.header().nerves()));
+    assert!(said.is_the_title_a_sentence && said.offers_to_continue);
+    assert!(!said.tells_of_a_loss && said.brief.is_empty() && said.heading.is_empty());
+}

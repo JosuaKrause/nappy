@@ -276,8 +276,8 @@ fn the_sheet_of_the_officers_is_asked_for_before_one_is_seen() {
 }
 
 /// **What every pass reads as a mover's move is where the mover stands**: at the end of each step of the day, while the
-/// police close the park, every move on the day's list is shut and stands where somebody does, and every walker, car and
-/// officer has one.
+/// police close the park, every move on the day's list is shut and stands where somebody does, and every walker, car,
+/// officer and event has one.
 #[test]
 fn every_movers_move_stands_where_the_mover_does() {
     let mut play = after_the_swing("day=12", 0, at_home);
@@ -306,7 +306,7 @@ fn every_movers_move_stands_where_the_mover_does() {
                 "step {step}: a move at {from:?}, nobody there"
             );
         }
-        for at in &each {
+        for at in each.iter().chain(&events) {
             let has_one = listed.iter().any(|(from, _)| from == at);
             assert!(has_one, "step {step}: nobody's move is at {at:?}");
         }
