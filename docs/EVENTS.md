@@ -745,16 +745,16 @@ the moment she has done a task; the pursuer on foot a torn poster sends, `police
 from day 9 `guardsman_giving_chase`, the moment the tear draws its pursuit marble; day 13's
 column of `military_convoy` trucks (`ResistanceHappenings`); a convoy the director sends ahead
 of her, in the lane beside her; the masked man on the escape's stairs, the moment she steps onto the
-door to them (`SetOffWatch`), who is created at the top of them, out of her sight,
+door to them (`sent_to_her/set_off.rs`), who is created at the top of them, out of her sight,
 rather than where a siting finds a place, and whose badge is up alone for 0.22s, inside the door's fade to black; and an explosion on the escape's streets, the moment she comes within about 1045px of it
-(`SetOffWatch`: far enough that her view, led as far as it goes, cannot come to it in its badge), which goes off where it stands once its
+(`sent_to_her/set_off.rs`: far enough that her view, led as far as it goes, cannot come to it in its badge), which goes off where it stands once its
 second's badge has run, only with it and its crater out of her sight, its badge never cut short,
 since it comes all at once and the badge is the whole of its notice
 (`EventDef::comes_all_at_once()`). The fire engine, the resistance's two, the pursuer on foot, the masked man and
 the explosion are made warned first by `WarningSpec::warned_first()` on their rows; the dog, the column and the sent convoy are copies made so
-(`EventSpawner.as_warned()`, which everything put up as a warning goes through, and
+(`EventDef::as_warned()`, which everything put up as a warning goes through, and
 `EventDef::as_sent_ahead()`). When one is sent, nothing is put in the world. A
-`PendingWarning` is put up instead (`EventManager.warn_first()`), and `DangerEdge` draws its badge
+warning (`Warned`) is put up instead (`WarningBoard::put_up()`, `game/crates/ports/src/warnings.rs`), and `DangerEdge` draws its badge
 from that frame, pointing at the place the thing will come from.
 
 - **The badge is up alone for at most a second**, `tuning::WARNING_ALONE_MAX`: the row's own
@@ -767,29 +767,29 @@ from that frame, pointing at the place the thing will come from.
 - **The badge holds still.** Its place is fixed against her when it goes up and moves only with her
   own walking: never re-planned while it is up, so it neither jumps between pieces of ground nor
   slides along a road, and walking on neither brings the thing sooner nor leaves it behind. The cyclist's and the
-  day-3 dog's stays on the line the thing will come down (`PendingWarning.keep_to_the_line()`): it moves along that
+  day-3 dog's stays on the line the thing will come down (`Warned::along`): it moves along that
   line with her, and where she turns off it, it goes on pointing at the street it is coming down.
 - **Then the thing is created just off screen, where its ground now has a place for it**, asked
   once more from where she is by then. A non-pursuer is created with its telegraph already spent
-  (`EventManager.spawn_warned()`), since the warning was the telegraph: a lethal row is lethal
+  (`OwnsWarnings::comes()`), since the warning was the telegraph: a lethal row is lethal
   from its first frame, and a loud one is at its own intensity (a pulsing one on the point of its
-  beat that has it reach her at its loudest, `EventSpawner.age_when_warned()`). **A pursuer is
+  beat that has it reach her at its loudest, `EventDef::age_when_warned()`). **A pursuer is
   created with its telegraph still to run**, since a pursuer's telegraph is its approach, the sight
   of it closing that she is owed. It keeps the badge it had until it has come into view
-  (`EventInstance.was_warned_of()`), which for a thing created just off screen is as soon as it
+  (`was_warned_of` on the event's core), which for a thing created just off screen is as soon as it
   moves.
 - **Where its ground has no place for it when the second is up, the place is asked again each tile she walks, for at
-  most a second more**, and then the warning is withdrawn (`PendingWarning.tick()`): the badge
+  most a second more**, and then the warning is withdrawn (`WarningBoard::tick()`): the badge
   goes down, nothing comes, and the run log says so. **The fire engine and a pursuer sent from out of
   her sight keep the place their badge chose, so theirs comes down with nobody only in the rare case** (their
   bullets below), and then they are owed. **A cyclist the director sends is not given a badge that would be
   withdrawn for want of a place**: his line, chosen as his badge goes up, is asked to have a place on it wherever she
-  goes along it meanwhile (`PendingWarning._has_a_start_wherever_she_goes()`: one past the furthest her view can come
+  goes along it meanwhile (`has_a_start_wherever_she_goes()`, `sent_to_her/down_her_line.rs`: one past the furthest her view can come
   down it, her running that way for the badge's time and the camera's lead swinging with her, and the way back from
   there open), so near the map's edge or a sidewalk barred across he waits for room, as a sent row with none
   does, before any badge goes up (minty-dolphin #852). What she does off that line takes nothing from it, so a side
   street she could turn into holds nobody back. The region doors' clear ground is asked for each half tile she may go along it
-  too (`EventDirector._passes_the_doors_while_its_badge_is_up()`), since the arrival asks it, so a stretch of street
+  too (`sent_to_her/sited.rs`), since the arrival asks it, so a stretch of street
   near a door can be without a cyclist for as long as she walks it; what is placed near his route is not asked.
 - **The warning time is the row's own number.** Nothing about where the thing is created is derived
   from its telegraph, its field or its speed *(PLAYTEST-145: "I don't like that the warning is tied
@@ -800,31 +800,31 @@ from that frame, pointing at the place the thing will come from.
 at the edge of the screen. *(Amendment 6 of M226, the player: "objects don't spawn \"at the edge of
 the screen\" they spawn *offscreen*" · "I don't want any pop in".)* `SpawnSiting::just_out_of_sight()`
 places it, along the way it comes, at the nearest point where its footprint
-(`EventFootprints.footprint_of()`: every view of its picture — a cyclist coming down the screen draws
+(`event_boxes::arriving_footprint_of()`: every view of its picture — a cyclist coming down the screen draws
 his front, not the side view on his badge — its shadow, the long one of a man drawn from a model included,
 its bob, the dog ahead of the man who walks it, the loose dog's lead and the halo's rim) is wholly outside the camera's view, 640x360 of world about where the camera is drawing from,
 her look-ahead in it. **The whole view, whatever the input scheme**: a corner the joystick's controls
-cover is out of sight for the badge and every "has she seen it" (`VisibleView`), but a thing placed
+cover is out of sight for the badge and every "has she seen it" (`InView`), but a thing placed
 under it would still be drawn there, so placement never counts it. The dog sent at her is put down by a size of its own
 (`event_pictures::CHARGING_DOG_ARRIVES_AS`), which keeps the timing of day 3, and is drawn within it: 4px behind its place
 and its long shadow drawn in, less and less over its first 32px. And **never nearer her than the
 view's half height** (`offscreen::min_boundary()`, 180px), the worst case `EventDef::validate()`
 checks a field against. So nothing of it is drawn on the frame it exists, and it comes into view the
-moment it moves toward her. `tests/test_no_pop_in.gd` holds this over every bearing, camera lead,
-scheme and a turned window, on open ground and real cities.
+moment it moves toward her. This holds over every bearing, camera lead, scheme and a turned window,
+on open ground and real cities.
 
 **The place makes sense for the thing.** *(PLAYTEST-145: "the spawn point follows her but must keep
 making sense. the firetruck needs to stay on the road traveling to the fire. the biker needs to stay
 on the sidewalk".)* Each kind of row has its own ground:
 
-- **The cyclist, on a sidewalk or a square** (`PendingWarning.down_her_line()`; the loose dog and the
+- **The cyclist, on a sidewalk or a square** (`sent_to_her/down_her_line.rs`; the loose dog and the
   schoolchildren and the street chase, which do not telegraph, are created at once on the same ground,
   and the pack's children trail behind their leader and the policeman behind the robber, further out
   of sight still).
   The direction it comes from is chosen when the warning goes up — her heading, straightened onto the
   corridor of the pavement she is on (see "Where an event happens") — and kept, so a badge that said
   *from there* keeps saying it and crossing the street or turning is an answer to it. **So are the street and the
-  sidewalk the cyclist comes down** (`PendingWarning.kept_down_her_line()`; *"the general location / direction should be
+  sidewalk the cyclist comes down** (`ComesBy::HerLine`; *"the general location / direction should be
   locked in"* and *"the placement shouldn't jump around because she chose a different direction"*, inbox #2481 in
   cozy-puffin): when his second is up only how far along that sidewalk he starts is found, just out of sight from where
   she then stands. She turns into the next street or crosses the road, and he rides down the one he was announced on, past
@@ -850,23 +850,23 @@ on the sidewalk".)* Each kind of row has its own ground:
   nothing is kept aside. It is created on a route back down that line and on past her by the same distance, so a
   bike she stepped off the pavement for rides past on his own. The region doors are asked of that
   route again when it is created, the same refusal the director's siting makes.
-- **The day-3 dog, down her heading on walkable ground** (`PendingWarning.kept_down_her_heading()`): just
+- **The day-3 dog, down her heading on walkable ground** (`ComesBy::HerHeading`): just
   out of sight the way the director's site lies from her, or further that way to the first walkable
   point, **and only where its way straight to her from there is open** (`SpawnSiting::comes_to_her()`, what a row down
   her line is asked) **and that line runs on open past it for as far as her view can come while the badge is up**
-  (`PendingWarning.reach_with_the_growth()` and a tile); with none, no badge goes up, and it is owed and asked again
-  as she walks on. **The line its badge chose is kept** (`PendingWarning.kept_down_her_heading()`): when the half
+  (`reach_with_the_growth()` and a tile); with none, no badge goes up, and it is owed and asked again
+  as she walks on. **The line its badge chose is kept** (`ComesBy::HerHeading`): when the half
   second ends only how far along that sidewalk it starts is found, just out of sight from where she then stands, so
   she cannot move it by turning, and the badge does not come down with no dog after it.
-- **The fire engine, on the road on its way to the fire** (`PendingWarning.on_its_route()`). Its
+- **The fire engine, on the road on its way to the fire** (`ComesBy::ToAStop`). Its
   route is the fire's own street, from one end (a coin flip on the day's stream) to its stop before the fire, which the dawn
   keeps open for it (`FireStreets`; `docs/CITY.md`, "The streets kept open for the fire's engine"). **Where a fire burns elsewhere and its street is shut both ways, it comes round the corner of the next crossing**, from
-  either side of it (`RoadToAStop`, `EventSpawner._roads_to()`). **It stays on a road all the way**: each of those roads
-  ends the engine's own reach short of the first pedestrian street's paving on it (`RoadToAStop.short_of_paving()`), the
+  either side of it (`ports::roads_to_a_stop()`). **It stays on a road all the way**: each of those roads
+  ends the engine's own reach short of the first pedestrian street's paving on it (`short_of_paving()`, `ports/src/warnings.rs`), the
   box a precinct crosses a street in included. **A fire on or beside a pedestrian street has its engine where the road
-  ends** (`RoadsToAFront.stops_for()`): it stops before the fire where a road leads there, else on the nearest street
+  ends** (`stops_for()`, `street-judge/src/front_stops.rs`): it stops before the fire where a road leads there, else on the nearest street
   that runs up to a crossing beside the fire, short of the junction box and its crosswalks, no further from the fire than
-  its own field is heard (340px), and parks there. **Before the fire is in the lane it comes down, its middle before the middle of what burns** (`BuildingFire.middle()`: the windows,
+  its own field is heard (340px), and parks there. **Before the fire is in the lane it comes down, its middle before the middle of what burns** (`middle_of_the_fire()`: the windows,
   doors and shops on fire, wherever on the front the fire's own tile is), moved along the block only as far as keeps all of it
   off the crossings at its ends; one that comes round a corner and is not straight by then stops where it is. It is created on that
   road up from its stop, level with her or further up
@@ -874,33 +874,33 @@ on the sidewalk".)* Each kind of row has its own ground:
   unless she is past it herself, and no further than the road runs inside the map. Past the fire,
   it is created on the first stretch of its road she cannot see — a tile up from the fire, once the
   fire itself is out of view, where it arrives and parks unseen. **Its way there is open as the badge
-  goes up** (`SpawnSiting.is_open_way()`), asked from as much further up the road as her view can come
-  while the badge is up (`EventSpawner._on_its_road()`); where no road is, no badge goes up and
+  goes up** (`WayFinder::is_open_way()`), asked from as much further up the road as her view can come
+  while the badge is up; where no road is, no badge goes up and
   the fire calls again while she keeps it in sight, a second later at the soonest and once she has walked a tile
   (`AskedAgain`), so a fire shut in on every side burns without its engine. Once the badge is up the engine comes, on that road,
   whatever has shut on it since.
-- **Day 13's column, in its lane of the main road** (`PendingWarning.in_its_lane()`), level with her
+- **Day 13's column, in its lane of the main road** (`ports::in_its_lane()`), level with her
   along the road and just off screen up it, held on the map where the road leaves it. The trucks,
   `tuning::COLUMN_SPACING` apart behind the first, are placed when the column arrives, from where
   she is standing then, and every one drives on to the end of the road.
 - **The resistance's robber and guard, and a torn poster's pursuer on foot**, by the rules every
-  start a pursuer is sent from is held to, each by its name (`SpawnSiting.Rule`: legal ground, out
+  start a pursuer is sent from is held to, each by its name (`StartRule`: legal ground, out
   of sight, off the camera's whole view, clear of the region's wall and doors, a clear run at her,
   his own chase reaching her), one search answering a bearing list the caller draws
   (`SpawnSiting::start_out_of_sight()`) — see "The resistance's trap" and the poster tear's pursuer
   below. **With no start his way to her is open from, no badge goes up and he is owed**: asked again a
   second later at the soonest, once she has walked a tile, until the day ends
-  (`WarningBoard.send_from_out_of_sight()`). **The start the badge chose is kept while it is one**
-  (`SpawnSiting.still_stands()`): he is created there when its time is up, though she has turned away or something has shut since, and his chase takes its
+  (`ComesBy::OutOfSight`). **The start the badge chose is kept while it is one**
+  (`ComesBy::OutOfSight`'s start): he is created there when its time is up, though she has turned away or something has shut since, and his chase takes its
   own short way round. **A place she can see by then, or from which his run at her now goes through the region's wall or a
   door, is no place**: the same search is asked again from where she is, his bearing first, and while it finds none the
   badge stays up for at most as long once more. Then it comes down and he is owed, which takes her running at the
   place his badge points at. **Every other place the resistance and the director's half of a day put something asks the
   same rules by the same names**: a contact, a guard, a mast's foot and the neighbor's start stand
-  on legal ground she can walk onto today (`SpawnSiting.CONTACT_GROUND`: legal ground, open to the
+  on legal ground she can walk onto today (`StartRule::CONTACT_GROUND`: legal ground, open to the
   thing), a district door's crossing on legal ground with held ground allowed, and nothing is put
   down or taken away where any part of its drawing would be on the camera's whole view
-  (`DRAWING_OFF_THE_VIEW`, so the raid of day 10 waits on the box of every van and the patrol car);
+  (`StartRule::DrawingOffTheView`, so the raid of day 10 waits on the box of every van and the patrol car);
   a row placed down her line, along her heading, on its route or in its lane asks out of sight and
   open to the thing. Legal ground is on the map: a tile off it, which a scene recipe's exterior
   reads as an alley, is not ground.
@@ -914,8 +914,8 @@ first warning she can see to the dog first visible — its half-second badge alo
 (`WarningSpec::badge_notice()`), then created just off screen, so visible at once — and the **chase** is from
 its lunge to the catch: 0.35s walking into it, 0.60s standing, 2.05s walking away, the lesson's own.
 Its 4.5s approach (`telegraphs_for()`) is now spent in sight rather than partly off screen, which the
-player accepted. `tests/test_events_pursuit.gd` fails if any of it moves;
-`tools/test.sh probes/m207_warning_lead.gd` prints the breakdown, per answer, as she meets it.
+player accepted. `the_lessons_dog_keeps_its_gold_timing` in `an-event/src/that_chase/tests/walked.rs`
+holds its timing.
 **The notice is per row, `WarningSpec::badge_notice()`**, because two rows needed to move in opposite
 directions on the same day *(2026-09-07: "pursuing dog is still too short notice", "while biker is
 now too long notice")*: `tuning::OFFSCREEN_NOTICE` (0.2s) is the default, and `charging_dog` carries
@@ -939,15 +939,15 @@ loses by construction from any start; running ends it, at `tuning::PURSUIT_SHAKE
 is the last end of any chase, but for one something shut has stopped (below).
 
 **A chase never stands running against something shut.** *("I saw a dog stuck behind a barrier trying to run to me",
-inbox #2666 in fluffy-panda.)* A chaser that has made no ground for half a second (`Navigator.LOOKS_ROUND_AFTER`)
+inbox #2666 in fluffy-panda.)* A chaser that has made no ground for half a second (`ways::LOOKS_ROUND_AFTER`)
 looks for a way round (`ChaseWay`) and takes it only where it is short, at most twice the way straight to her and at most
-six tiles longer (`EventPursuit.ROUND_AT_MOST_TIMES`, `ROUND_AT_MOST_LONGER`), and she sees the whole of it from where
+six tiles longer (`pursuit::ROUND_AT_MOST_TIMES`, `ROUND_AT_MOST_LONGER`), and she sees the whole of it from where
 she stands: one that left her view and came back from another side would come at her with no warning, which the fairness
 contract does not allow. **A man a vehicle let out takes one up to twice that long**
-(`EventPursuit.OUT_OF_A_VEHICLE_TIMES`), seen whole the same: he stands in her view, and what keeps him from her is as a
+(`pursuit::OUT_OF_A_VEHICLE_TIMES`), seen whole the same: he stands in her view, and what keeps him from her is as a
 rule the van he got out of, whose way round is just past the short one. Once on it, it lets go where she has walked on until the way is neither. With no such way it
 stops after about a second, faces her over what is shut for a moment, the dog in its alert pose without a bark, and turns away; its
-noise and its caret are over with its chase, and she has not outrun it (`EventInstance.Figure.is_shut_off()`). **The two
+noise and its caret are over with its chase, and she has not outrun it (`is_shut_off()`, `the_event/turn.rs`). **The two
 guards who walk round buildings from the first keep their own rule** and come however far it is: the roadblock's posted
 guard and day 13's task guard once set on her. A dog that waits on the map notices her only along a clear line, so it takes
 up no chase from behind a barrier. The one that stands on purpose is a held lunge: within its stand-off with a wall
@@ -988,7 +988,7 @@ It is derived, by one line:
 
 > **Anything that stands still is solid at the width it is drawn.**
 
-**The body is the row's own `GroundShape` (`src/ground_shape.gd`) — a point or a segment, in the
+**The body is the row's own `GroundShape` (`game/crates/base/src/ground_shape.rs`) — a point or a segment, in the
 object's own ground frame — and `obstructs_within()` is its `reach()`: the furthest any point of the
 shape lies from its own centre.** A row that obstructs holds `BodySpec::solid(shape)`, whose
 reach is the shape's, so a body whose radius disagrees with its shape cannot be written. A row drawn as a spread — a
