@@ -1,4 +1,24 @@
-use super::{asks_for_telemetry, may_keep};
+use super::{asks_for_telemetry, keeps_a_log, may_keep, was_asked_for};
+use rows::RunConfig;
+
+fn started(args: &[&str], query: &str, is_debug: bool) -> RunConfig {
+    let args: Vec<String> = args.iter().map(ToString::to_string).collect();
+    RunConfig::parse(&args, query, is_debug, false, None, true)
+}
+
+#[test]
+fn only_a_debug_build_is_asked_by_its_address() {
+    assert!(was_asked_for(&started(&[], "?telemetry=1", true)));
+    assert!(!was_asked_for(&started(&[], "?telemetry=1", false)));
+    assert!(!was_asked_for(&started(&[], "?seed=1", true)));
+}
+
+#[test]
+fn the_page_as_it_stands_is_logged_unasked_and_a_run_that_refuses_is_not() {
+    assert!(keeps_a_log(&started(&[], "", false), true));
+    assert!(keeps_a_log(&started(&[], "", true), false));
+    assert!(!keeps_a_log(&started(&["--no-telemetry"], "", true), false));
+}
 
 #[test]
 fn a_release_page_that_has_taken_over_logs_nobody() {

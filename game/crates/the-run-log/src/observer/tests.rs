@@ -36,6 +36,30 @@ fn event(rig: &mut Rig, id: EventId) -> &mut EventNow {
 const METERS: &str = "exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 0";
 
 #[test]
+fn the_figures_of_a_line_are_the_meters_and_the_nearest_thing_that_is_still_there() {
+    let mut walk = Walking::new();
+    walk.rig.gives(4.0, 1.5);
+    walk.rig.baby.excitement = 37.4;
+    walk.rig.baby.incoming = 6.25;
+    walk.rig.baby.sleepiness = 61.6;
+    let here = walk.rig.her.place;
+    // The nearest comes last in the list, and one nearer still is gone.
+    let far = stands(&mut walk.rig, any, here + Vec2::new(300.0, 0.0), 0.0);
+    let near = stands(&mut walk.rig, any, here + Vec2::new(80.0, 0.0), 500.0);
+    let gone = stands(&mut walk.rig, any, here + Vec2::new(8.0, 0.0), 500.0);
+    event(&mut walk.rig, gone).phase = EventPhase::Gone;
+    event(&mut walk.rig, far).logged_name = "far".into();
+    event(&mut walk.rig, near).logged_name = "near by".into();
+    walk.end(DayResult::LostCrying, "", "She cried.");
+    assert_eq!(
+        walk.words("lost"),
+        [
+            "lost_crying after 0.0s — She cried. | exc 37, in 6.2/s (crowd 4.0, events 1.5), sleep 62 | near: near by 80px"
+        ]
+    );
+}
+
+#[test]
 fn a_walk_starts_with_where_she_stands_and_faces() {
     let mut walk = Walking::new();
     walk.rig.her.facing = Vec2::new(1.0, 0.0);

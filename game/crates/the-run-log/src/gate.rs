@@ -18,8 +18,13 @@ pub fn keeps_a_log(config: &RunConfig, on_web: bool) -> bool {
         !config.refuses_telemetry(),
         on_web,
         THE_NEW_GAME_HAS_TAKEN_OVER,
-        config.is_debug_build() && asks_for_telemetry(&config.page_query_string()),
+        was_asked_for(config),
     )
+}
+
+/// Whether the address asks to be logged, which only a debug build listens to.
+fn was_asked_for(config: &RunConfig) -> bool {
+    config.is_debug_build() && asks_for_telemetry(&config.page_query_string())
 }
 
 fn may_keep(is_wanted: bool, on_web: bool, has_taken_over: bool, was_asked_for: bool) -> bool {

@@ -3,8 +3,9 @@
 use super::*;
 use crate::testing::{Rig, Routes, at};
 use crate::{Book, Observer, session};
+use base::BlockPurpose;
 use base::{DayResult, StreetId, TileType};
-use facts::{CityDraft, EventPlan, RoadClosure};
+use facts::{BlockPlan, CityDraft, CityState, EventPlan, RoadClosure};
 use ports::FakePage;
 
 fn rect(x: i32, y: i32, width: i32, height: i32) -> CellRect {
@@ -223,6 +224,24 @@ fn the_main_road_is_a_line_down_each_of_its_sidewalks() {
         [(rect(0, 0, 1, 10), 1.0), (rect(width - 1, 0, 1, 10), 1.0)]
     );
     assert!(of_color(&drawn(&Rig::new(), &[], &[]), SPINE).is_empty());
+}
+
+#[test]
+fn every_calm_block_is_outlined_at_its_lot() {
+    let lattice = crate::testing::lattice();
+    let mut draft = CityDraft::drawn(&lattice, &crate::testing::ROWS).expect("a drawn city");
+    let block = Cell::new(3, 2);
+    draft.plan_block(block, BlockPlan::of(BlockPurpose::Park));
+    let mut rig = Rig::new();
+    rig.map = draft.finish();
+    rig.today.recompute_calm(&rig.map, &CityState::default());
+    assert_eq!(rig.today.calm_blocks_now(), [block]);
+    let mut marks = Marks(Vec::new());
+    marks.outline(rig.map.lot_rect(block), CALM);
+    let map = drawn(&rig, &[], &[]);
+    let outlined: Vec<&MapMark> = map.marks.iter().filter(|mark| mark.color == CALM).collect();
+    assert_eq!(outlined, marks.0.iter().collect::<Vec<_>>());
+    assert_eq!(outlined.len(), 4);
 }
 
 #[test]
