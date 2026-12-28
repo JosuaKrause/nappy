@@ -106,8 +106,18 @@ pub enum OnAScene {
 /// A scene that stands, with whom its file names in the file's order: the events, the actors, then the column's trucks as
 /// `truck_1` and on.
 pub struct SceneBegins {
-    pub play: Play,
-    pub named: Vec<(String, OnAScene)>,
+    play: Play,
+    named: Vec<(String, OnAScene)>,
+}
+
+impl SceneBegins {
+    pub fn named(&self) -> &[(String, OnAScene)] {
+        &self.named
+    }
+
+    pub fn into_parts(self) -> (Play, Vec<(String, OnAScene)>) {
+        (self.play, self.named)
+    }
 }
 
 impl Play {

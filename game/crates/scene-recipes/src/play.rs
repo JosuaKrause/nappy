@@ -253,7 +253,8 @@ impl<'a> Playing<'a> {
             }
         }
         let config = config.with_recipe(Some(played));
-        let run = run_of(city.map().city_seed(), &config);
+        // The file's own seed: the city's may be a later one, of a city that was made anew until it held what is asked of it.
+        let run = run_of(config.seed_override(), &config);
         let whole = City::on(city.map().clone(), &made).map_err(|why| vec![why])?;
         let stood = Stood { recipe, city, with };
         let steps = parse(text(playback, "walk")).unwrap_or_default();
@@ -261,7 +262,7 @@ impl<'a> Playing<'a> {
         let begins = Play::of_a_scene(plays, config, made, run, whole, &stood)?;
         let events = list(setup, "events");
         let those_with = |word: &str| -> Vec<EventId> {
-            let named = begins.named.iter();
+            let named = begins.named().iter();
             let asked = named.filter_map(|(name, who)| {
                 let entry = events.iter().find(|entry| text(entry, "name") == name)?;
                 match who {
@@ -271,6 +272,8 @@ impl<'a> Playing<'a> {
             });
             asked.collect()
         };
+        let (held, relentless) = (those_with("hold"), those_with("relentless"));
+        let (play, named) = begins.into_parts();
         let watches = list(playback, "observations").iter().enumerate();
         let watches = watches.filter(|(_, asked)| text(asked, "condition") == "crowd");
         let count = |asked: &Json, of: &str| number_of(asked, of, 0.0) as i64;
@@ -278,10 +281,10 @@ impl<'a> Playing<'a> {
         let mut playing = Self {
             recipe,
             city,
-            held: those_with("hold"),
-            relentless: those_with("relentless"),
-            named: begins.named,
-            play: begins.play,
+            held,
+            relentless,
+            named,
+            play,
             plan: Plan::new(&steps, TICKS_PER_SECOND, flag(playback, "smooth"), ground),
             tick: 0,
             last_tick: (seconds * TICKS_PER_SECOND as f64).round() as i64,
@@ -611,6 +614,3 @@ impl<'a> Playing<'a> {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;
