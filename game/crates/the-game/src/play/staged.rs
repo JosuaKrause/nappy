@@ -447,7 +447,7 @@ fn plan_the_scene(
     streets.replace_region_plan(whole_now, staged.region.clone());
     let rules = StreetRules::new(Rc::new(PlacementPictures::new(Rc::clone(&made.sizes))));
     let walk = streets.walk();
-    let corridor = walk.corridor().filter(|_| !is_the_escape);
+    let corridor = walk.corridor();
     let clear = spec.keeps_the_home_streets_clear();
     let parts = (
         DayEvents::over(calm.clone(), Vec::new()),

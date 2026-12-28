@@ -3,10 +3,13 @@
 
 use crate::{Checks, answers, file};
 use base::{RunTrace, StreetLattice};
+use ports::{EventPhase, LiveEvents as _};
 use rows::{EventCatalogue, RunConfig};
 use scene_recipes::{BuiltWith, Playing, Recipe, ScriptedWalks};
 use std::fmt::Write as _;
+use std::path::Path;
 use std::rc::Rc;
+use std::sync::OnceLock;
 use the_game::{Made, Opens, Plays, RunLog, StandsStill, run_config};
 
 /// A place as its two numbers' bits.
@@ -14,9 +17,14 @@ fn place(at: base::Vec2) -> String {
     format!("{:08x} {:08x}", at.x.to_bits(), at.y.to_bits())
 }
 
-/// The whole play of the scene `name`, whose file holds `text`, in the lines `played.gd` writes, and what more there is
-/// against it where it came to its end.
-fn played(name: &str, text: &str, made: &Rc<Made>, config: &RunConfig) -> String {
+/// The scene of a file begun in its city, or why it is refused, handed to `ask`.
+fn on_its_city<Answer>(
+    name: &str,
+    text: &str,
+    made: &Rc<Made>,
+    config: &RunConfig,
+    ask: impl FnOnce(Result<Playing<'_>, Vec<String>>) -> Answer,
+) -> Answer {
     let lattice = Rc::new(StreetLattice::new(
         config.city_sizes(),
         Some(config.ground_rule()),
@@ -36,8 +44,24 @@ fn played(name: &str, text: &str, made: &Rc<Made>, config: &RunConfig) -> String
         steps_before: 0,
         log: RunLog::default(),
     };
+    ask(Playing::begin(
+        &recipe,
+        &city,
+        with,
+        config,
+        (Rc::clone(made), plays),
+    ))
+}
+
+/// The whole play of the scene `name`, whose file holds `text`, in the lines `played.gd` writes, and what more there is
+/// against it where it came to its end.
+fn played(name: &str, text: &str, made: &Rc<Made>, config: &RunConfig) -> String {
+    on_its_city(name, text, made, config, |playing| lines_of(name, playing))
+}
+
+fn lines_of(name: &str, playing: Result<Playing<'_>, Vec<String>>) -> String {
     let mut lines = format!("== {name}\n");
-    let mut playing = match Playing::begin(&recipe, &city, with, config, (Rc::clone(made), plays)) {
+    let mut playing = match playing {
         Ok(playing) => playing,
         Err(why) => return format!("{lines}refused {}\n", why.join("; ")),
     };
@@ -70,21 +94,47 @@ fn played(name: &str, text: &str, made: &Rc<Made>, config: &RunConfig) -> String
     lines
 }
 
+/// Every scene of the repository by its name, played once for all that ask.
+fn every_scene() -> &'static [(String, String)] {
+    static PLAYED: OnceLock<Vec<(String, String)>> = OnceLock::new();
+    PLAYED.get_or_init(|| {
+        let table = the_game::table_of_the_checkout();
+        let made = Rc::new(Made::of(&table).expect("the table is read"));
+        let config = run_config("");
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../scene-recipes");
+        let files = std::fs::read_dir(folder).expect("the scenes' folder");
+        let mut names: Vec<String> = files
+            .filter_map(|file| file.ok()?.file_name().into_string().ok())
+            .filter_map(|file| Some(file.strip_suffix(".json")?.to_owned()))
+            .collect();
+        names.sort();
+        let scenes = names.into_iter().map(|name| {
+            let text = file(&format!("scene-recipes/{name}.json"));
+            let ours = played(&name, &text, &made, &config);
+            (name, ours)
+        });
+        scenes.collect()
+    })
+}
+
+#[test]
+fn every_scene_of_the_repository_is_as_its_own_file_asks_for() {
+    let scenes = every_scene().iter();
+    let ends = scenes.map(|(name, ours)| (name, ours.lines().last().unwrap_or_default()));
+    let problems: Vec<_> = ends.filter(|(_, end)| *end != "exit 0").collect();
+    assert!(problems.is_empty(), "{problems:#?}");
+}
+
 #[test]
 fn every_scene_plays_as_the_old_game_plays_it() {
-    let made = Rc::new(Made::of(&the_game::table_of_the_checkout()).expect("the table is read"));
-    let config = run_config("");
     let theirs = answers("played.lines");
     let mut problems = Vec::new();
+    let mut compared = 0;
     for scene in theirs.split("== ").skip(1) {
         let (name, _) = scene.split_once('\n').expect("a scene has lines");
-        let text = file(&format!("scene-recipes/{name}.json"));
-        let ours = played(name, &text, &made, &config);
-        // Whatever the old game did: a scene of the repository is as its own file asks for.
-        if !ours.ends_with("exit 0\n") {
-            let end = ours.lines().last().unwrap_or_default();
-            problems.push(format!("{name} does not pass: {end}"));
-        }
+        let ours = every_scene().iter().find(|(one, _)| one == name);
+        let (_, ours) = ours.unwrap_or_else(|| panic!("no scene {name}"));
+        compared += 1;
         // The small set holds every so many ticks of her walk, so what it lacks is passed over.
         let mut lines = ours.lines();
         let differs = format!("== {scene}");
@@ -98,6 +148,7 @@ fn every_scene_plays_as_the_old_game_plays_it() {
             ));
         }
     }
+    assert_eq!(compared, every_scene().len(), "each scene has its record");
     assert!(problems.is_empty(), "{}", problems.join("\n"));
 }
 
@@ -176,6 +227,19 @@ fn what_is_asked_of_her_is_answered_by_what_she_does() {
     assert!(ours.ends_with("exit 1\n"));
 }
 
+#[test]
+fn how_near_somebody_is_to_her_is_measured_from_where_both_are() {
+    let within = |distance: u32| {
+        let asked = format!(
+            r#"{{"tick": 0, "subject": "dog", "condition": "near_player", "distance": {distance}}}"#
+        );
+        last(&asked_of("trailer-dog", &asked), 1)[0] == "exit 0"
+    };
+    // The dog begins 470 px from her.
+    assert!(!within(460));
+    assert!(within(480));
+}
+
 /// The answers to `asked` (a subject, a condition and whether it is met), all on tick `tick` of the scene `name`.
 fn answers_of(name: &str, tick: i64, asked: &[(&str, &str, bool)]) {
     let checks: Vec<String> = asked
@@ -248,4 +312,107 @@ fn a_mark_that_may_not_stand_where_it_is_pinned_refuses_the_scene() {
         ours.contains("refused setup.task.mark (4000.0, 3072.0) is not "),
         "{ours}"
     );
+}
+
+/// The scene `name` with each of `changes` made in its file's text, begun and handed to `ask`.
+fn with_changed(name: &str, changes: &[(&str, &str)], ask: impl FnOnce(Playing<'_>)) {
+    let mut text = file(&format!("scene-recipes/{name}.json"));
+    for (from, to) in changes {
+        assert!(text.contains(from), "{name} has {from}");
+        text = text.replacen(from, to, 1);
+    }
+    let table = the_game::table_of_the_checkout();
+    let made = Rc::new(Made::of(&table).expect("the table is read"));
+    let config = run_config("");
+    on_its_city(name, &text, &made, &config, |playing| {
+        ask(playing.unwrap_or_else(|why| panic!("{name}: {why:?}")));
+    });
+}
+
+#[test]
+fn a_scene_is_owed_what_its_file_says_and_not_what_its_bag_holds() {
+    let bag = |play: &Playing<'_>| play.play().events().owed();
+    let own = |playing: Playing<'_>| assert_eq!(bag(&playing), 14);
+    with_changed("task-10-neighbor", &[], own);
+    let three = [("\"owed\": 14", "\"owed\": 3")];
+    with_changed("task-10-neighbor", &three, |playing| {
+        assert_eq!(bag(&playing), 3);
+    });
+}
+
+/// The task is there only once she has read its mark, and that is where a start the day could not draw ends the scene.
+#[test]
+fn a_scene_whose_task_has_nowhere_to_go_ends_as_she_reads_its_mark() {
+    let beside_her_door = [(
+        r#""neighbor":{"tile":[74,158]}"#,
+        r#""neighbor":{"tile":[86,167]}"#,
+    )];
+    with_changed("task-10-neighbor", &beside_her_door, |playing| {
+        let verdict = playing.to_the_end();
+        assert_eq!(verdict.exit_code(), 1);
+        let why = verdict.stopped_by.expect("a reason");
+        assert!(why.starts_with("setup.task.neighbor "), "{why}");
+        assert!(
+            why.ends_with("the mark's task has nowhere to go in this scene"),
+            "{why}"
+        );
+    });
+}
+
+#[test]
+fn a_scene_ends_on_the_tick_its_seconds_come_to_and_fails_where_her_day_ends_first() {
+    with_changed("power-station-hall", &[], |playing| {
+        let verdict = playing.to_the_end();
+        assert_eq!((verdict.tick, verdict.exit_code()), (60, 0));
+    });
+    // Her own run is over after two seconds, and then she stands still for the guards.
+    let caught = [(r#""duration": 1.89"#, r#""duration": 9"#)];
+    with_changed("trailer-chase", &caught, |playing| {
+        let verdict = playing.to_the_end();
+        assert_eq!(verdict.exit_code(), 1);
+        assert!(verdict.observed.iter().all(|seen| seen.is_met));
+        assert!(verdict.tick < 270);
+        assert!(verdict.stopped_by.is_some());
+    });
+}
+
+/// The scene moves a held dog itself, and as fast as the dog runs.
+#[test]
+fn a_held_event_is_walked_on_at_its_own_pace() {
+    with_changed("trailer-dog", &[], |mut playing| {
+        let dog = |playing: &Playing<'_>| {
+            let living = playing.play().events().living();
+            let mut all = living.ids().iter().filter_map(|id| living.now(*id));
+            all.find(|now| now.row.id() == "charging_dog")
+                .map(|now| (now.place, now.row.departure_speed(), now.phase))
+        };
+        let mut led = 0;
+        while playing.tick() < 100 {
+            let was = dog(&playing);
+            assert!(playing.step().is_none());
+            let is = dog(&playing);
+            let (Some((from, pace, before)), Some((to, _, after))) = (was, is) else {
+                continue;
+            };
+            if before == EventPhase::Leaving && after == EventPhase::Leaving {
+                led += 1;
+                let went = from.distance_to(to) * 30.0;
+                assert!((went - pace).abs() < pace * 0.2, "{went} of {pace}");
+            }
+        }
+        assert!(led > 10, "{led}");
+    });
+}
+
+#[test]
+fn only_somebody_who_hunts_her_and_has_begun_to_pursues_her() {
+    let dog = [
+        ("dog", "visible", false),
+        ("dog", "pursuing", false),
+        ("player", "pursuing", false),
+    ];
+    answers_of("trailer-dog", 0, &dog);
+    answers_of("trailer-dog", 46, &[("dog", "pursuing", true)]);
+    let shouting = [("shouting", "pursuing", false)];
+    answers_of("walk-into-people", 60, &shouting);
 }

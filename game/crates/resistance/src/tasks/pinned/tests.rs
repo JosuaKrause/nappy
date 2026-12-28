@@ -68,6 +68,8 @@ fn a_mark_is_refused_off_a_tiles_middle_off_an_alley_and_on_ground_that_is_shut(
     let shut = "is not open ground reachable from home today";
     for rule in [StartRule::LegalGround, StartRule::OpenToIt] {
         let mut siting = Siting::that_allows(StartRule::LegalGround);
+        // Every other rule holds, so that this one alone refuses.
+        siting.by_the_view = true;
         siting.refused = vec![(rule, at)];
         stage.siting = Some(siting);
         refusal(&mut stage, at, shut);
@@ -95,4 +97,18 @@ fn a_day_that_begins_after_a_scene_draws_its_own_mark() {
     stage.lend(|around, _| tasks.begin_day(6, around, &mut FakeConfirms(true)));
     assert!(tasks.mark_on_offer().is_some());
     assert_eq!(tasks.refusals(), [""; 0]);
+}
+
+/// A day's ground is drawn while a way is looked for, and may put something on the very tile.
+#[test]
+fn a_mark_that_something_stands_on_by_the_time_its_way_is_found_is_none() {
+    let mut stage = with_an_alley();
+    let at = stage.city.tile_to_world(tiles(&stage)[0]);
+    let mut siting = Siting::that_allows(StartRule::LegalGround);
+    let at_first = vec![StartRule::LegalGround, StartRule::OpenToIt];
+    siting.answers = vec![(at_first, at, true), (vec![StartRule::OpenToIt], at, false)];
+    stage.siting = Some(siting);
+    let (tasks, refused) = begun(&mut stage, at, true);
+    assert!(tasks.on_offer().is_none());
+    assert_eq!(refused.len(), 1);
 }
