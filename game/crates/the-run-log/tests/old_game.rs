@@ -438,6 +438,7 @@ impl Replay {
         self.state.bring_the_events(&self.rows);
         let now = CityNow { map, today };
         let walk = Self::walk(&self.state, &now, self.streets.as_ref(), &self.arcs);
+        self.observer.a_step_begins();
         self.observer.step(&mut self.book, &walk, told, delta);
         if let Some((result, cause, reason)) = ended {
             let how = (result, cause.as_str(), reason.as_str());

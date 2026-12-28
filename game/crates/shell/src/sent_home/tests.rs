@@ -7,9 +7,15 @@ fn counts_and_pictures_are_carried_out_once_and_the_log_stays() {
     sent.log("one");
     sent.log("two");
     sent.keep_the_picture("burst-1");
+    sent.keep_the_file("burst.json", "{}");
     assert_eq!(sent.take_counts(), ["run/new"]);
     assert_eq!(sent.take_pictures(), ["burst-1"]);
+    assert_eq!(
+        sent.take_files(),
+        [("burst.json".to_owned(), "{}".to_owned())]
+    );
     assert!(sent.take_counts().is_empty() && sent.take_pictures().is_empty());
+    assert!(sent.take_files().is_empty());
     assert_eq!(sent.log_text(), "one\ntwo\n");
 }
 
