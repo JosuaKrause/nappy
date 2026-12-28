@@ -49,24 +49,17 @@ const DEVELOPERS_CRATES: &[(&str, &str)] = &[
 /// Single files of the other crates, with the reason.
 const DEVELOPERS_FILES: &[(&str, &str)] = &[
     (
-        "an-event/src/that_chase/grab.rs",
-        "the log says why the man took nobody",
-    ),
-    (
         "her/src/baby.rs",
         "the debug HUD's reason a baby is not settling",
     ),
-    ("hints/src/watch.rs", "the log's hint line"),
     ("rows/src/dev_flags.rs", "refused flags"),
     ("rows/src/event_refusal.rs", "why a row is unfair"),
     ("rows/src/picture_sizes.rs", "errors of the table"),
-    ("rows/src/run_config.rs", "refused settings"),
     (
         "rows/src/sidewalk_stance.rs",
         "why a row may not stand on a sidewalk",
     ),
     ("saves-and-counts/src/keeper.rs", "lines of the log"),
-    ("seals/src/mouths.rs", "a line of the log"),
     (
         "shell/src/bin/one_box.rs",
         "a try-out page of the developers",
@@ -87,8 +80,42 @@ const DEVELOPERS_FILES: &[(&str, &str)] = &[
 /// The name of a file that is the developer's wherever it stands: the debug view of a running game.
 const DEVELOPERS_FILE_NAME: &str = "debug_view.rs";
 
-/// One sentence in one file, with the reason.
+/// One sentence in one file, with the reason. An entry here or among those owed excuses that sentence in that file and
+/// nothing else, so one whose sentence has gone does not fail the check: a branch that takes a line out, or moves it
+/// into the catalogue, need not touch this file.
 const ONE_SENTENCE: &[(&str, &str, &str)] = &[
+    (
+        "an-event/src/that_chase/grab.rs",
+        "none reached in time",
+        "the run log's line says why the man took nobody",
+    ),
+    (
+        "an-event/src/that_chase/grab.rs",
+        "no passer-by in reach",
+        "the run log's line says why the man took nobody",
+    ),
+    ("hints/src/watch.rs", "show %", "the run log's hint line"),
+    (
+        "hints/src/watch.rs",
+        "counted once seen",
+        "the run log's hint line",
+    ),
+    ("hints/src/watch.rs", ", case %", "the run log's hint line"),
+    (
+        "rows/src/run_config.rs",
+        "a scene recipe is written for the game's own settings, not for %",
+        "the refusal of a setting beside a recipe, for a developer",
+    ),
+    (
+        "rows/src/run_config.rs",
+        "up-the-screen %",
+        "the setting as the run log and the debug readout name it",
+    ),
+    (
+        "seals/src/mouths.rs",
+        "day %'s tutorial: the % is refused its tile at the mouth of street %",
+        "a line of the log",
+    ),
     (
         "screens/src/hud.rs",
         "day % / %      act %      nerves %",
@@ -357,7 +384,7 @@ fn is_of_the_tests(name: &str) -> bool {
     let stem = name.strip_suffix(".rs").unwrap_or(name);
     ["tests", "testing", "old_game", "old_answers"]
         .iter()
-        .any(|end| stem.ends_with(end))
+        .any(|end| stem == *end || stem.ends_with(&format!("_{end}")))
 }
 
 fn sources_under(folder: &Path, found: &mut Vec<std::path::PathBuf>) {
@@ -426,11 +453,8 @@ fn no_sentence_is_quoted_outside_the_catalogue() {
             let owed = OWED_TO_THE_CATALOGUE
                 .iter()
                 .find(|one| one.0 == name && one.1 == words);
-            match one.map(|one| (one.0, one.1)).or(owed.copied()) {
-                Some(one) => {
-                    used.insert(format!("{}|{}", one.0, one.1));
-                }
-                None => outside.push(format!("{name}:{line} quotes \"{words}\"")),
+            if one.is_none() && owed.is_none() {
+                outside.push(format!("{name}:{line} quotes \"{words}\""));
             }
         }
     }
@@ -444,24 +468,15 @@ fn no_sentence_is_quoted_outside_the_catalogue() {
         "a text the player reads goes into rows/src/texts.rs, a developer's into a list of this test:\n{}",
         outside.join("\n")
     );
-    let stale: Vec<String> = DEVELOPERS_FILES
+    // A whole file excused for nothing would hide whatever is written into it next.
+    let stale: Vec<&str> = DEVELOPERS_FILES
         .iter()
-        .map(|one| one.0.to_owned())
-        .chain(
-            ONE_SENTENCE
-                .iter()
-                .map(|one| format!("{}|{}", one.0, one.1)),
-        )
-        .chain(
-            OWED_TO_THE_CATALOGUE
-                .iter()
-                .map(|one| format!("{}|{}", one.0, one.1)),
-        )
-        .filter(|entry| !used.contains(entry))
+        .map(|one| one.0)
+        .filter(|file| !used.contains(*file))
         .collect();
     assert!(
         stale.is_empty(),
-        "these entries shield nothing, drop them: {stale:?}"
+        "these files quote no sentence, drop their entries: {stale:?}"
     );
 }
 
@@ -469,6 +484,24 @@ fn no_sentence_is_quoted_outside_the_catalogue() {
 fn the_catalogue_has_a_brief_for_every_day_of_the_run() {
     let days: Vec<i64> = texts::DAY_BRIEF.iter().map(|one| one.0).collect();
     assert_eq!(days, (1..=RUN_LENGTH_DAYS).collect::<Vec<_>>());
+}
+
+#[test]
+fn a_file_is_of_the_tests_by_its_whole_name_or_the_last_of_its_words() {
+    for name in [
+        "tests",
+        "tests.rs",
+        "testing.rs",
+        "walk_tests.rs",
+        "old_game.rs",
+        "modelled_old_game.rs",
+        "old_answers.rs",
+    ] {
+        assert!(is_of_the_tests(name), "{name}");
+    }
+    for name in ["protests.rs", "contests", "attesting.rs", "bold_games.rs"] {
+        assert!(!is_of_the_tests(name), "{name}");
+    }
 }
 
 #[test]
