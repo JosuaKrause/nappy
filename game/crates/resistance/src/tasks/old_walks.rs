@@ -55,14 +55,14 @@ impl Walked {
 
 impl ports::KeptWalk for Walked {
     fn forget(&mut self) {}
-    fn lay(&mut self, door: Cell, shut: &[Cell]) -> &[i32] {
+    fn lay(&mut self, _: facts::CityNow<'_>, door: Cell, shut: &[Cell]) -> &[i32] {
         let all = [&self.closed[..], &self.standing[..], shut].concat();
         let shut = all.into_iter().filter(|tile| *tile != door).collect();
         let (map, today) = (&self.city.map, &self.city.today);
         self.field = facts::CityNow { map, today }.walk_field(door, &shut);
         &self.field
     }
-    fn outside(&mut self, _: base::CellRect, _: &[Cell]) -> &[i32] {
+    fn outside(&mut self, _: facts::CityNow<'_>, _: base::CellRect, _: &[Cell]) -> &[i32] {
         panic!("not asked")
     }
 }
