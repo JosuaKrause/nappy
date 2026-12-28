@@ -265,6 +265,9 @@ page_part() {
     if step page "the new game's page" ./tools/game.sh page; then
         step page "the new game's page played in Chrome" node game/crates/the-game/page/try.mjs \
             --browser "$chrome" --pictures "$work/new-page-result"
+        mkdir -p "$work/new-page-result/kept"
+        step page "the new game's page closed and opened again" node game/crates/the-game/page/kept.mjs \
+            --browser "$chrome" --pictures "$work/new-page-result/kept"
     fi
     step page "the shell's try-out page" ./tools/game.sh page one_box || return 0
     step page "the shell's page played in Chrome" node game/crates/shell/page/check.mjs --browser "$chrome"

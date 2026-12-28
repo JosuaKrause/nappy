@@ -356,7 +356,13 @@ try {
   failed = false;
   console.log('the page of the new game starts and is played');
 } catch (why) {
-  console.error(`try.mjs: the page of the new game fails at ${step}: ${why.message}`);
+  // A game that stops while a file is asked for never hands it over, which looks like a page that hangs. So what the
+  // browser reported and what the page says to the player come first: that is what they would meet.
+  const sentence = ask && (await ask('document.getElementById("says")?.textContent').catch(() => null));
+  let met = why.message;
+  if (errors.length && !met.includes(errors[0])) met = `the player would meet a fault, the browser says: ${errors[0]} (${met})`;
+  if (sentence && !met.includes(sentence)) met += `; the page says to the player: "${sentence}"`;
+  console.error(`try.mjs: the page of the new game fails at ${step}: ${met}`);
   if (asked.pictures) {
     await mkdir(asked.pictures, { recursive: true });
     try {
@@ -365,7 +371,7 @@ try {
       logText ||= await ask('document.body.innerText');
     } catch { /* A page that hangs gives no last picture. */ }
     for (const [name, png] of kept) await writeFile(join(asked.pictures, `${name}.png`), png);
-    await writeFile(join(asked.pictures, 'what-was-said.txt'), [why.message, ...errors, logText].join('\n'));
+    await writeFile(join(asked.pictures, 'what-was-said.txt'), [met, ...errors, logText].join('\n'));
   }
 } finally {
   chrome.kill();

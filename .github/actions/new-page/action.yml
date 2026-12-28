@@ -1,7 +1,7 @@
 # The page of the new game in Rust, built and tried: the one recipe `ci.yml`'s `page` job and `deploy.yml`'s
 # `build-new-game` job both run, so the page CI passes is built and played the way the one the deploy publishes is.
 # The caller checks out the tree first and, where this fails, keeps `${{ runner.temp }}/new-page-result` (the pictures
-# and the page's log, written only then). The page is left in game/target/page/game.
+# and the page's log). The page is left in game/target/page/game.
 name: new-page
 description: Build the new game's page with tools/game.sh and play it in the runner's Chrome.
 
@@ -58,3 +58,10 @@ runs:
           args+=(--size-may-exceed)
         fi
         node game/crates/the-game/page/try.mjs "${args[@]}"
+
+    # What only a browser shows of a kept run: it is there after the page is closed (kept.mjs says the rest).
+    - name: Close the page of the new game and open it again
+      shell: bash
+      run: |
+        mkdir -p "$RUNNER_TEMP/new-page-result/kept"
+        node game/crates/the-game/page/kept.mjs --browser /usr/bin/google-chrome --pictures "$RUNNER_TEMP/new-page-result/kept"

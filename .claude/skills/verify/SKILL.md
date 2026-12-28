@@ -148,16 +148,21 @@ the bound, `MOST_BYTES_UNTIL_SHE_WALKS` in that script, which the pull request t
 says why; no file the page asks for is missing; the title stands; a day is begun by a key and, on a touchscreen, by a
 tap; the street scrolls under her as the arrow keys are held and after a tap on it; Escape and the pause button stop
 the world and both ways of going on start it again; the browser reports no error and the page's log holds no fault.
-Then the shell's own check (`game/crates/shell/page/check.mjs`) plays the try-out page.
+`game/crates/the-game/page/kept.mjs` then closes the page and opens it again: the run is there and a day left in the
+middle costs its nerve, a private window and a browser that keeps nothing cost no play, the old game's save stays as it
+is and nothing is sent. Then the shell's own check (`game/crates/shell/page/check.mjs`) plays the try-out page.
 
-**It does not hold:** anything of a day past its first seconds (no loss, no evening, no second day, no saved run),
-sound, how it looks (it tells that the picture moved, stood or dimmed, never what is in it), speed or memory on a
+**It does not hold:** anything of a day past its first seconds (no loss, no evening, no second day), sound, how it looks (it tells that the picture moved, stood or dimmed, never what is in it), speed or memory on a
 phone, another browser than Chrome, a graphics card (the processor draws), or a sheet that nothing asks for in those
 seconds. Its bound is on bytes and says nothing of how long a phone takes with them.
 
 **On a push to `main` a failure of `page` does not fail `test`**, since the deploy publishes nothing without `test` and
 the game that is played must not wait for the new one: the run is red, `test` warns, and the deploy tries the page
-itself and leaves `rc/next/` out. On a pull request it fails `test`. The deploy only says a page that is over the bound.
+itself. On a pull request it fails `test`. The deploy only says a page that is over the bound.
+
+**Where the deploy's own page fails, `rc/next/` keeps the last page that passed**, since the player plays there: each
+one that passes is saved in the workflow's cache under its build's name, the deploy lays out the newest and its summary
+says which build that is. With none kept (no page has passed yet, or GitHub dropped the cache) `rc/next/` is left out.
 
 ## What `test` means on each kind of pull request
 

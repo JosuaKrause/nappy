@@ -26,9 +26,9 @@
 #               puts in one break at a time and has the check name it. Its Rust is restored from a cache.
 #   page        the new game's page, built as the deploy builds it and played in Chrome
 #               (.github/actions/new-page, shared with deploy.yml): how much is downloaded before she can walk,
-#               held to a bound, the title, a day begun by key and by tap, a walk, a pause, no error; then the
-#               shell's own check in Chrome (game/crates/shell/page/check.mjs). Skipped on a skips-new-page
-#               pull request.
+#               held to a bound, the title, a day begun by key and by tap, a walk, a pause, no error; that a run
+#               is kept when the page is closed (game/crates/the-game/page/kept.mjs); then the shell's own check
+#               in Chrome (game/crates/shell/page/check.mjs). Skipped on a skips-new-page pull request.
 #   game        the Godot game's own gates, skipped on a skips-old-game pull request: check.sh's boot check,
 #               then test_cli_help.sh again with the atlases baked and uv, ffmpeg and ripgrep on PATH,
 #               which `gates` has no atlases for,
@@ -61,7 +61,7 @@
 #               request owes passed" without the ruleset itself changing. **One failure it lets by on a push
 #               to main: `page`'s.** The deploy publishes nothing without a green `test` on the commit, and a
 #               fault of the new page must not hold the game that is played back: the run is red, the deploy
-#               tries the page itself and leaves rc/next/ out.
+#               tries the page itself and where it fails keeps the last one that passed at rc/next/.
 # The Godot tools all honour GODOT=..., which is how CI points them at the downloaded Linux
 # binary instead of the macOS default path. uv is installed in `classify`, `gates` and `rust`, the jobs
 # that run the Python tooling, and in `browser` for the template compiler and in `game`, for the
@@ -514,8 +514,9 @@ jobs:
 
   # The new game's page, which no other job opens: `rust` checks the code and builds no page. It is built the way the
   # deploy builds it, played in the runner's Chrome as a player meets it (game/crates/the-game/page/try.mjs says
-  # what that holds), and the shell's try-out page is played too, for what only a browser can show of the shell. Skipped
-  # only on a pull request classify called skips-new-page.
+  # what that holds; kept.mjs beside it, what becomes of a run when the page is closed), and the shell's try-out page
+  # is played too, for what only a browser can show of the shell. Skipped only on a pull request classify called
+  # skips-new-page.
   page:
     needs: classify
     if: needs.classify.outputs.skips_new_page != 'true'
@@ -994,7 +995,7 @@ jobs:
           if [[ "$PAGE" == "skipped" && "$SKIPS_NEW_PAGE" == "true" ]]; then
             echo "page skipped: this pull request changes nothing the new game's page is built from or tried by"
           elif [[ "$PAGE" != "success" && "$EVENT" == "push" ]]; then
-            echo "::warning::page is $PAGE: the new game's page does not pass. It does not hold the deploy of the game that is played; the deploy tries the page itself and leaves rc/next/ out."
+            echo "::warning::page is $PAGE: the new game's page does not pass. It does not hold the deploy of the game that is played; the deploy tries the page itself, and where it fails rc/next/ keeps the last one that passed."
           elif [[ "$PAGE" != "success" ]]; then
             echo "FAILED: page is $PAGE, and this pull request changes what the new game's page is built from" >&2
             failed=1
