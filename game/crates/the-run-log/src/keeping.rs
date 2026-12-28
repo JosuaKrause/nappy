@@ -80,12 +80,16 @@ pub struct Keeping {
 }
 
 impl Keeping {
-    /// A run begins: it is numbered after the newest kept.
+    /// A run begins: it is numbered after the highest number kept. The index stands in the order the runs were last
+    /// written, so with another tab writing beside this one its last is not the highest, and a number taken twice would
+    /// write one run's parts over the other's.
     pub fn open(store: &dyn Store) -> Self {
         Self {
             number: index(store)
-                .last()
-                .map_or(1, |run| run.number.saturating_add(1)),
+                .iter()
+                .map(|run| run.number)
+                .max()
+                .map_or(1, |highest| highest.saturating_add(1)),
             text: String::new(),
             part_from: 0,
             part: 0,

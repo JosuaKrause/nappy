@@ -214,3 +214,17 @@ fn of_runs_too_many_to_keep_together_the_newest_count_first() {
     let text = format!("1 1 {}\n2 1 200\n3 1 50\n", MOST - 100);
     assert_eq!(kept_over(&text).0, "2 1 200\n3 1 50\n4 1 4\n");
 }
+
+#[test]
+fn a_run_begun_beside_another_tabs_takes_no_number_that_is_taken() {
+    let mut store = FakeStore::default();
+    let mut here = Keeping::open(&store);
+    here.keep(&mut store, &lines("here", 1));
+    let mut there = Keeping::open(&store);
+    there.keep(&mut store, &lines("there", 1));
+    // The older run writes last, so the last of the index is not its highest number.
+    here.keep(&mut store, &lines("here on", 1));
+    let mut again = Keeping::open(&store);
+    again.keep(&mut store, &lines("again", 1));
+    assert_eq!(again.file(&store), "there\n\nhere\nhere on\n\nagain\n");
+}
