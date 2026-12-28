@@ -184,7 +184,7 @@ impl Queue {
         }
     }
 
-    /// A staged scene's route, after the day has begun: what she is owed becomes marbles of `bag`, whose own rows have
+    /// A staged scene's route, behind [`Queue::start_day`]: what she is owed becomes marbles of `bag`, whose own rows have
     /// their day's bounds, and what is asked for the day's way home is not owed yet. All else is as on a day.
     pub(super) fn start_a_scenes_route(
         &mut self,

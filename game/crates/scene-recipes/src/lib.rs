@@ -3,6 +3,7 @@
 //! built. Replaces `src/dev/scene_recipe.gd` and the reading half of `src/dev/scene_recipe_runtime.gd`.
 
 mod city;
+pub mod cli;
 mod context;
 mod crowd_watch;
 mod draft;

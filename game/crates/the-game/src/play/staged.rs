@@ -138,6 +138,10 @@ impl Play {
         stages: &dyn Stages,
     ) -> Result<SceneBegins, Vec<String>> {
         plays.opens = Opens::OnHerWalk;
+        if config.day_override() > 0 {
+            // A scene of the escape has a day of its own as well, which the escape on demand has not.
+            run.header_mut().set_day(config.day_override());
+        }
         plays.steps_before = STEPS_BEFORE_THE_FIRST_DAY;
         let mut trace = RunTrace::new();
         let mut people = People::of(&city.map, &made);
@@ -443,11 +447,12 @@ fn plan_the_scene(
     streets.replace_region_plan(whole_now, staged.region.clone());
     let rules = StreetRules::new(Rc::new(PlacementPictures::new(Rc::clone(&made.sizes))));
     let walk = streets.walk();
+    let corridor = walk.corridor().filter(|_| !is_the_escape);
     let clear = spec.keeps_the_home_streets_clear();
     let parts = (
         DayEvents::over(calm.clone(), Vec::new()),
         DawnDraws.book(whole_now, walk),
-        rules.ground(whole_now, walk.corridor(), clear),
+        rules.ground(whole_now, corridor, clear),
         Box::new(NoUnits) as Box<dyn DawnsDraw>,
     );
     let doors = staged.region.door_plans().iter();

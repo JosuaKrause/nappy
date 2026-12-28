@@ -31,6 +31,8 @@ use std::rc::Rc;
 
 /// How soon a turn that sent nothing comes again, in seconds of walking.
 const ASKED_AGAIN_AFTER: f64 = 1.0;
+/// The row of draws of what is sent on a walk no dawn planned: a section of the escape, or a staged scene.
+const OF_A_WALK_HANDED_OVER: &str = "finale-ahead";
 
 #[cfg(test)]
 mod tests;
@@ -506,7 +508,7 @@ impl SendsToHer for Director {
             let heat = around.run.resistance().progress();
             (spec.day_number(), "ahead", heat)
         } else {
-            (around.run.header().day(), "finale-ahead", 0)
+            (around.run.header().day(), OF_A_WALK_HANDED_OVER, 0)
         };
         if is_a_day {
             for row in self.on_her_way.rows(&*around.on.plans) {
@@ -583,6 +585,21 @@ impl SendsToHer for Director {
             SendAsk::InASection(section, plan) => self.take_a_section(section, *plan, around),
             SendAsk::WhatSheNeverMet(at) => self.light_what_she_never_met(at, around),
             SendAsk::ARouteFrom(bag) => {
+                let Some(spec) = &self.spec else {
+                    return Sent::Nothing;
+                };
+                // A scene's walk is handed over whole, as the escape's is, and has that walk's row of draws.
+                let day = around.run.header().day();
+                let start = DayStart {
+                    day,
+                    heat: 0,
+                    sends: spec.director_sends(),
+                    wait_share: spec.handout_wait_share(),
+                    has_a_way_with_lessons: false,
+                    plans: &*around.on.plans,
+                };
+                let random = around.run.day_rng(day, OF_A_WALK_HANDED_OVER);
+                self.queue.start_day(start, random, around.rows);
                 let heat = around.run.resistance().progress();
                 self.queue.start_a_scenes_route(&bag, heat, around.rows);
                 if self.queue.owed() > 0 {

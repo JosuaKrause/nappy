@@ -33,7 +33,8 @@ pub(super) fn stand(
         .map(EventPlan::placed_at)
         .collect();
     let walk = asked.day.streets.walk();
-    let corridor = walk.corridor();
+    // The escape has no routes of a day, and its two ways are asked street by street ([`Escape::places`]).
+    let corridor = walk.corridor().filter(|_| escape.is_none());
     let makes = StreetRules::new(Rc::new(PlacementPictures::new(Rc::new(
         asked.with.sizes.clone(),
     ))));
