@@ -335,7 +335,12 @@ fn the_walker_a_vans_man_takes_is_held_in_their_own_coat_and_the_crowd_stays_as_
             assert_eq!(walker.1, coat, "in the coat they wore");
             let after = walkers(&play);
             assert_eq!(after.len(), before.len());
-            assert!(after.iter().all(|walker| walker.0.distance_to(at) > 1.0));
+            let is_left =
+                |other: &(Vec2, base::Color)| other.1 == coat && other.0.distance_to(at) < 32.0;
+            assert!(
+                !after.iter().any(is_left),
+                "they are gone from where he holds them"
+            );
             return;
         }
         // A van that found nobody drives on, and the next one comes.
