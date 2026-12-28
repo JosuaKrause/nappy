@@ -78,7 +78,12 @@ fn walk_out(play: &mut Play, runs: bool) -> Result<f64, String> {
     for leg in here.way_out(here.world_to_tile(at(play)), &shut) {
         let mut next = 1;
         for step in 0.. {
-            assert!(step < 900, "she stands at {:?} for {:?}", at(play), leg.get(next));
+            assert!(
+                step < 900,
+                "she stands at {:?} for {:?}",
+                at(play),
+                leg.get(next)
+            );
             let from = at(play);
             let way = if let Some(tile) = leg.get(next) {
                 let off = here.tile_to_world(*tile) - from;
@@ -132,13 +137,23 @@ fn a_section_waits_behind_its_brief() {
 /// Every word of the address puts her down in its part, and the camera stays inside the building's bounds.
 #[test]
 fn the_address_begins_anywhere_in_the_escape() {
-    let words = ["1", "stairwell:left", "stairwell:right", "floor:1", "lobby", "basement"];
+    let words = [
+        "1",
+        "stairwell:left",
+        "stairwell:right",
+        "floor:1",
+        "lobby",
+        "basement",
+    ];
     let mut places = Vec::new();
     for word in words {
         let play = escape(&format!("start-escape={word}"));
         let here = building(&play);
         assert_eq!(Some(at(&play)), here.start_in(word), "{word}");
-        assert!(here.camera_bounds().encloses(play.day.view().picture()), "{word}");
+        assert!(
+            here.camera_bounds().encloses(play.day.view().picture()),
+            "{word}"
+        );
         assert!(!places.contains(&at(&play)), "{word}");
         places.push(at(&play));
     }
@@ -169,20 +184,32 @@ fn she_gets_out_of_the_building_and_stands_in_the_dark_city() {
     assert_eq!(written(&mut play), [Some((Walk::Section, 1))]);
     let took = walk_out(&mut play, false).expect("the way out can be walked");
     assert!(took < play.day.spec.seconds_on_the_clock() / 2.0, "{took}");
-    assert_eq!((section(&play), play.flow().mode()), (Section::City, Mode::Brief));
-    assert_eq!(play.evening().expect("its brief").title, rows::texts::ESCAPE_CITY);
+    assert_eq!(
+        (section(&play), play.flow().mode()),
+        (Section::City, Mode::Brief)
+    );
+    assert_eq!(
+        play.evening().expect("its brief").title,
+        rows::texts::ESCAPE_CITY
+    );
     assert_eq!(written(&mut play), [Some((Walk::Nothing, 2))]);
     assert!(play.told().contains(&Told::EscapeCityEntered));
     assert_eq!(at(&play), EscapeRoute::side_door(&play.city().map));
     assert!(!play.city.has_power() && play.counted()[0].walkers == 0);
-    assert!(play.events().plans().plans().len() > 20, "the streets are not empty");
+    assert!(
+        play.events().plans().plans().len() > 20,
+        "the streets are not empty"
+    );
     continue_on(&mut play);
     let before = at(&play);
     walk(&mut play, Vec2::DOWN, 10);
     walk(&mut play, Vec2::UP, 10);
     walk(&mut play, Vec2::LEFT, 10);
     walk(&mut play, Vec2::RIGHT, 10);
-    assert!(before != at(&play), "no wall of the building stands across the street");
+    assert!(
+        before != at(&play),
+        "no wall of the building stands across the street"
+    );
 }
 
 /// Won at a way out she goes on by herself, nothing reaches her there, and the last screen says which way lies behind her;
@@ -210,12 +237,22 @@ fn each_way_out_ends_the_run_well() {
             go(&mut play, Vec2::ZERO, false);
         }
         let on = (at(&play) - threshold).y();
-        assert!(if exit == CityExit::Tunnel { on < -32.0 } else { on > 32.0 }, "{on}");
+        assert!(
+            if exit == CityExit::Tunnel {
+                on < -32.0
+            } else {
+                on > 32.0
+            },
+            "{on}"
+        );
         assert_eq!(play.run().header().play_seconds(), ticks);
         assert_eq!(play.day.baby.now().state, BabyState::Asleep);
         let said = play.evening().expect("the last screen");
         let behind = rows::texts::FINALE_BODY.iter().find(|(of, _)| *of == exit);
-        assert_eq!(Some(said.body_prose.as_str()), behind.map(|(_, words)| *words));
+        assert_eq!(
+            Some(said.body_prose.as_str()),
+            behind.map(|(_, words)| *words)
+        );
         assert_eq!(continue_on(&mut play), day_flow::Step::RestartRun);
     }
 }
@@ -286,7 +323,11 @@ fn the_last_day_won_leads_where_the_tasks_lead() {
     assert_eq!(play.flow().mode(), Mode::IntoEscape);
     assert_eq!(play.run().header().ending(), Ending::None);
     let building = Section::Building as i64;
-    assert_eq!(written(&mut play), [Some((Walk::Nothing, building))], "the section stands in it already");
+    assert_eq!(
+        written(&mut play),
+        [Some((Walk::Nothing, building))],
+        "the section stands in it already"
+    );
     assert_eq!(continue_on(&mut play), day_flow::Step::ReloadScene);
 
     let mut play = play_of(of_the_last_day(tuning::RESISTANCE_GOAL - 1), "");
@@ -313,5 +354,8 @@ fn a_run_saved_in_the_escape_waits_behind_the_title() {
         writes_the_dawn: false,
     };
     play.open_the_brief(at_no_cost);
-    assert_eq!((play.flow().mode(), section(&play)), (Mode::Brief, Section::City));
+    assert_eq!(
+        (play.flow().mode(), section(&play)),
+        (Mode::Brief, Section::City)
+    );
 }

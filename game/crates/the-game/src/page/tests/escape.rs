@@ -41,7 +41,8 @@ fn go_on(page: &mut Page, desk: &mut Desk) {
 #[test]
 fn from_the_last_day_to_the_last_screen() {
     let mut run = a_run(14, ALL, false);
-    run.resistance_mut().set_progress(base::tuning::RESISTANCE_GOAL);
+    run.resistance_mut()
+        .set_progress(base::tuning::RESISTANCE_GOAL);
     run.resistance_mut().record_the_sabotage();
     let browser = closed_with(&run, Walk::Nothing);
     let (mut page, mut desk) = visit(&browser);
@@ -59,7 +60,9 @@ fn from_the_last_day_to_the_last_screen() {
     go_on(&mut page, &mut desk);
     assert!(play_of(&page).is_she_walked());
 
-    let exit = the_exit(&Building::new(play_of(&page).config().ground_rule().clone()));
+    let exit = the_exit(&Building::new(
+        play_of(&page).config().ground_rule().clone(),
+    ));
     crate::play::tests::put(play_in(&mut page), exit);
     until_it_says(&mut page, &mut desk, rows::texts::ESCAPE_CITY);
 
@@ -74,7 +77,10 @@ fn from_the_last_day_to_the_last_screen() {
     let out = EscapeRoute::thresholds(&play_of(&page).city().map)[&CityExit::Bridge];
     crate::play::tests::put(play_in(&mut page), out);
     until_it_says(&mut page, &mut desk, rows::texts::FINALE_TITLE);
-    assert!(saved(&browser).is_none(), "a run that is over is kept nowhere");
+    assert!(
+        saved(&browser).is_none(),
+        "a run that is over is kept nowhere"
+    );
     go_on(&mut page, &mut desk);
     to_the_title(&mut page, &mut desk);
     assert_eq!(section(&page), Section::None);

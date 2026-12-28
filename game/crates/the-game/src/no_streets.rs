@@ -4,8 +4,8 @@
 use base::{BlockerRole, Cell, CellRect, StreetSide, TileType, Vec2};
 use facts::{CityNow, EventPlan, Location, PlanId};
 use ports::{
-    DawnsDraw, DayReach, DrawnStreet, FrontStop, GroundAndPlans, GroundForRows,
-    GroundWeights, LocationId, PlaceBook, PlaceJudge, Readiness, UnitId,
+    DawnsDraw, DayReach, DrawnStreet, FrontStop, GroundAndPlans, GroundForRows, GroundWeights,
+    LocationId, PlaceBook, PlaceJudge, Readiness, UnitId,
 };
 use rows::{EventDef, PlacementView};
 use std::rc::Rc;
@@ -135,12 +135,7 @@ impl DawnsDraw for NoStreets {
     fn readiness(&self, _: UnitId, _: DrawnStreet<'_>) -> Readiness {
         Readiness::Ready
     }
-    fn work_towards(
-        &mut self,
-        _: UnitId,
-        _: DrawnStreet<'_>,
-        _: &mut dyn FnMut() -> bool,
-    ) -> bool {
+    fn work_towards(&mut self, _: UnitId, _: DrawnStreet<'_>, _: &mut dyn FnMut() -> bool) -> bool {
         true
     }
     fn rows_worked_out(&self, _: UnitId) -> Vec<&EventPlan> {
@@ -193,13 +188,7 @@ impl DayReach for NoStreets {
     fn times_shut_more(&self) -> u32 {
         0
     }
-    fn paths_within(
-        &mut self,
-        _: CityNow<'_>,
-        _: &[Cell],
-        _: Vec2,
-        _: f64,
-    ) -> Vec<(Cell, f64)> {
+    fn paths_within(&mut self, _: CityNow<'_>, _: &[Cell], _: Vec2, _: f64) -> Vec<(Cell, f64)> {
         Vec::new()
     }
     fn path_reaches_within(

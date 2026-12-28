@@ -14,16 +14,15 @@ use base::{
     BlockCause, Bucket, Cell, DrawKind, FrameTiming, NoFrameTiming, Rect, RunTrace, Vec2, tuning,
 };
 use day_flow::{
-    DayOver, LossFraming, LossView, Mode, Moment, Opening, OpeningShot, RunFlow, SceneNews, StepOut,
-    TheLoss, finish_day, what_ended_the_day,
+    DayOver, LossFraming, LossView, Mode, Moment, Opening, OpeningShot, RunFlow, SceneNews,
+    StepOut, TheLoss, finish_day, what_ended_the_day,
 };
 use facts::{CityMap, CityNow, RunState, WorldMap};
 use figures::ThoughtOverHer;
 use hints::HintWatch;
 use paint::{
     DrawList, Drawn, HaloNow, Harbor, Layer, Look, PictureNow, Pictures, Shape, SheetId, Shine,
-    lay_over_the_grey, light_of_the_day, lit_by_a_blast,
-    street_lamps_strength,
+    lay_over_the_grey, light_of_the_day, lit_by_a_blast, street_lamps_strength,
 };
 use ports::{
     AllThatLands, BUILDING_STEP, CITY_STEP, CameraWay, CrowdView, Dressing as _, EndsTheEventsDay,
@@ -303,13 +302,18 @@ impl Play {
                 (&plays.clock, plays.opens),
             )
         } else {
-            set_out_in(
+            let mut set_out = set_out_in(
                 (section, config.start_escape_at()),
                 (&mut city, &mut people, &mut indoors),
                 (&config, &made),
                 (&mut run, &mut trace, &mut told),
                 &plays.clock,
-            )
+            );
+            if let Some(at) = at {
+                let orders = [HerOrder::ResetAt(at, Vec2::DOWN)];
+                set_out.0.her.carry_out(&orders);
+            }
+            set_out
         };
         let dawned_at = day.her.now().place;
         let mut flow = RunFlow::new(false);
@@ -530,10 +534,7 @@ impl Play {
             }
             StepPart::Baby => self.step_the_baby(delta),
             StepPart::CameraPlace => match at {
-                Some(at) => self
-                    .day
-                    .her
-                    .note_the_camera_at(at.camera, at.camera_margin),
+                Some(at) => self.day.her.note_the_camera_at(at.camera, at.camera_margin),
                 None => self.day.her.note_the_camera(),
             },
             StepPart::HerOrders | StepPart::CrowdsOrders => {
@@ -620,8 +621,7 @@ impl Play {
             }
             StepPart::Hints => self.think(delta),
             // The crowd steps it itself, within its own part.
-            StepPart::CarFreeStart
-            | StepPart::ToldIsRead => {}
+            StepPart::CarFreeStart | StepPart::ToldIsRead => {}
             StepPart::Observers => self.see_the_step(delta),
         }
     }

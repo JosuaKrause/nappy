@@ -188,12 +188,12 @@ impl Front {
             && matches!(play.day().flow().moment(), Moment::Walking(_))
     }
 
-    /// The badges stand as long, and behind a won day's screen as they stood when she came home; a loss takes them down.
+    /// The badges stand as long, and behind a won day's screen as they stood when she came home; a loss takes them down, and
+    /// so does the way out of the city, on which nothing can reach her.
     pub(crate) fn shows_the_badges(&self, play: &Play) -> bool {
-        self.shows_the_meters(play)
-            || play
-                .end()
-                .is_some_and(|end| end.result == base::DayResult::Won)
+        let is_won = |end: &day_flow::DayOver| end.result == base::DayResult::Won;
+        let is_out = play.flow().mode() == Mode::Epilogue;
+        self.shows_the_meters(play) || !is_out && play.end().is_some_and(is_won)
     }
 
     fn hud_now<'a>(&self, play: &'a Play) -> HudNow<'a> {
@@ -258,7 +258,7 @@ impl Front {
             list.count_as(DrawKind::Other);
         }
         // The meters keep their colors over a loss and lie under the evening's screen.
-        let is_over = play.end().is_some();
+        let is_over = play.end().is_some() && play.flow().mode() != Mode::Epilogue;
         if self.shows_the_meters(play) || is_over {
             self.meters.begin(list.now());
             self.hud.draw(&now, fit, &paper, &mut self.meters);

@@ -7,9 +7,7 @@ use atlas_and_ground::Ground;
 use base::screen::DESIGN_SIZE;
 use base::{BlockPurpose, DayPhase, Rect, RunTrace, Vec2};
 use day_flow::{DayOver, DayRules, Ground as WalkedGround, StepOut};
-use facts::{
-    CityNow, DawnWishes, DayStreets, DayWalk, EventPlan, RunState, WorldMap as _,
-};
+use facts::{CityNow, DawnWishes, DayStreets, DayWalk, EventPlan, RunState, WorldMap as _};
 use her::{Baby, Her, HerMakeup};
 use ports::{
     Dressing, Fronts, HerFigure, HerOrder, LessonRoutes, ParkFolk, SeenGround, TakesOrders, Told,

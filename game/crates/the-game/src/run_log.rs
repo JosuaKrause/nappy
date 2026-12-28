@@ -10,8 +10,8 @@ use base::tuning::act_for_day;
 use escape_building::Building;
 use facts::{CityNow, RunState};
 use ports::{Page, Told};
-use rows::day_spec::Section;
 use rows::RunConfig;
+use rows::day_spec::Section;
 use screens::DangerEdge;
 use the_run_log::{BadgeSeen, Book, Observer, Walk, session};
 

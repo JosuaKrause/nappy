@@ -1,8 +1,8 @@
 //! What the evening's screen, an ending's and the pause say, in words made of the run and of how the day went. Replaces
 //! `src/run/summary_model.gd`.
 
-use base::{CityExit, DayResult};
 use base::tuning::{RESISTANCE_GOAL, RUN_LENGTH_DAYS};
+use base::{CityExit, DayResult};
 use facts::{DayEnd, RunState};
 use ports::Summary;
 use rows::texts;
@@ -150,7 +150,9 @@ pub(crate) fn section_over(run: &RunState, end: &DayEnd, section: &str) -> Summa
 /// The escape's last screen: which way out lies behind her, the clock she took it on, and the run's whole time.
 pub(crate) fn epilogue(run: &RunState, end: &DayEnd) -> Summary {
     let exit = [CityExit::Tunnel, CityExit::Bridge];
-    let exit = exit.into_iter().find(|exit| *exit as i64 == end.exit_taken());
+    let exit = exit
+        .into_iter()
+        .find(|exit| *exit as i64 == end.exit_taken());
     let behind = exit.and_then(|exit| under(texts::FINALE_BODY, exit));
     let took = RunState::format_clock(end.lasted_seconds());
     let played = RunState::format_clock(run.header().play_seconds());

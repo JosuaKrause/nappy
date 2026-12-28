@@ -248,14 +248,15 @@ impl Play {
         let spec = self.day.spec.clone();
         let is_won = end.outcome() == DayResult::Won;
         let next = spec.a_win_leads_into();
-        self.told.push(match self.day.end().and_then(|over| over.exit) {
-            _ if !is_won => Told::EscapeLost {
-                section: spec.section_kind() as u32,
-                result: end.outcome(),
-            },
-            Some(exit) => Told::EscapeOut(exit),
-            None => Told::EscapeCityEntered,
-        });
+        self.told
+            .push(match self.day.end().and_then(|over| over.exit) {
+                _ if !is_won => Told::EscapeLost {
+                    section: spec.section_kind() as u32,
+                    result: end.outcome(),
+                },
+                Some(exit) => Told::EscapeOut(exit),
+                None => Told::EscapeCityEntered,
+            });
         // The escape the address asks for is no run's: getting out of it settles nothing.
         let mut is_over = false;
         if !is_won || self.flow.escape_from_a_run() {
@@ -287,9 +288,7 @@ impl Play {
     pub(super) fn walk_her_out_of_the_city(&mut self) {
         if self.flow.mode() == Mode::Epilogue {
             let her = self.day.her.now().clone();
-            self.day
-                .flow
-                .walk_into_the_way_out(&her, &mut self.orders);
+            self.day.flow.walk_into_the_way_out(&her, &mut self.orders);
             self.day.her.carry_out(&self.orders);
             self.carried_out.append(&mut self.orders);
         }

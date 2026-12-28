@@ -18,8 +18,8 @@ use crate::{City, Made};
 use an_event::{EveryAbility, Kit, WayOn};
 use base::{Cell, CellRect, DrawKind, RunTrace, Vec2};
 use dawn_draws::DawnDraws;
-use escape_building::Building;
 use dawn_phases::PartsOfADay;
+use escape_building::Building;
 use facts::{
     CityNow, DayStreets, EventId, Mover, Moves, RegionPlan, RunState, ThroughRoads, Today,
 };
@@ -29,8 +29,9 @@ use park_people::ParkPeople;
 use picture_tables::PlacementPictures;
 use ports::{
     AllThatLands, AroundHer, CameraWay, Cordon, CordonSeen, DawnsDraw, DayReach, FrontOrder,
-    GroundForRows, HerOrder, HoldsGround, JudgeAsk, KeptWalk, LiveEvents as _, MakesTheDraw, MakesTheRules,
-    ParkFolk, PlaceBook, PlaceJudge, RulesAsk, SendAsk, SendsToHer, SourceId, Told, WorkClock,
+    GroundForRows, HerOrder, HoldsGround, JudgeAsk, KeptWalk, LiveEvents as _, MakesTheDraw,
+    MakesTheRules, ParkFolk, PlaceBook, PlaceJudge, RulesAsk, SendAsk, SendsToHer, SourceId, Told,
+    WorkClock,
 };
 use resistance::{
     BesideHer, ForTheTask, ResistanceHappenings, ResistanceTasks, ResistanceWarnings,
