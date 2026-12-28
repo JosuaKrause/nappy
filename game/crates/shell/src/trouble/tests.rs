@@ -40,7 +40,7 @@ fn an_endless_message_takes_no_room_from_the_save() {
 }
 
 #[test]
-fn the_page_that_has_no_code_says_the_same_sentences() {
+fn the_pages_own_script_says_the_same_fault_sentences() {
     let page = include_str!("../../page/index.html");
     for word in [FAULT_SENTENCE, NO_START_SENTENCE] {
         assert!(page.contains(&format!("\"{word}\"")), "{word}");

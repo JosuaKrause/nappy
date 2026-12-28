@@ -6,6 +6,7 @@ use dawn_phases::WayConfirmation;
 use facts::CityNow;
 use finding_the_way::SweptWalk;
 use ports::KeptWalk;
+use the_cordon::KeptWalkField;
 
 /// One for a city, kept from day to day as the old director kept its own.
 #[derive(Clone, Debug, Default)]
@@ -32,42 +33,38 @@ impl TasksAsk {
     }
 }
 
-/// The walk to a door from every tile, swept anew only where another door, another day's ground or other shut tiles are asked
-/// about: it is asked in one step after another while its answer stays the same.
+/// One of the neighbor's two walks home. **What he keeps off is taken once, from the streets of the first day it is asked on**,
+/// as the old game took it.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct WalksHome {
     /// Every carriageway is shut for it, whatever else is.
     keeps_off_roads: bool,
-    /// What the held field was swept from: the door, the ground's version and what was shut.
-    swept_for: Option<(Cell, i64, Vec<Cell>)>,
-    field: Vec<i32>,
+    /// `None` until it is asked.
+    walk: Option<KeptWalkField>,
+}
+
+impl WalksHome {
+    fn on(&mut self, city: CityNow<'_>) -> &mut KeptWalkField {
+        let roads = city.tiles_of_type(TileType::Road).iter();
+        let roads = roads.filter(|_| self.keeps_off_roads);
+        self.walk
+            .get_or_insert_with(|| KeptWalkField::new(roads.copied().collect()))
+    }
 }
 
 impl KeptWalk for WalksHome {
     fn forget(&mut self) {
-        self.swept_for = None;
+        if let Some(walk) = &mut self.walk {
+            walk.forget();
+        }
     }
 
     fn lay(&mut self, city: CityNow<'_>, door: Cell, shut: &[Cell]) -> &[i32] {
-        let version = city.today.record_version();
-        let is_held = self
-            .swept_for
-            .as_ref()
-            .is_some_and(|(of, at, over)| *of == door && *at == version && over == shut);
-        if !is_held {
-            let roads = city.tiles_of_type(TileType::Road);
-            let roads = roads.iter().filter(|_| self.keeps_off_roads);
-            let blocked = shut.iter().chain(roads).copied().collect();
-            self.field = city.walk_field(door, &blocked);
-            self.swept_for = Some((door, version, shut.to_vec()));
-        }
-        &self.field
+        KeptWalk::lay(self.on(city), city, door, shut)
     }
 
     fn outside(&mut self, city: CityNow<'_>, ground: CellRect, shut: &[Cell]) -> &[i32] {
-        let mut shut = shut.to_vec();
-        shut.extend(city.map.rect_tiles(ground));
-        self.lay(city, city.map.home_tile_rect().position, &shut)
+        KeptWalk::outside(self.on(city), city, ground, shut)
     }
 }
 

@@ -84,14 +84,8 @@ fn drawn(seen: &CordonSeen) -> Vec<(String, f64, Rect)> {
 fn every_picture_of_an_officer_with_the_poles_is_baked_and_his_hand_has_its_place() {
     let pictures = baked();
     let look = look(&pictures, &Asked::default());
-    // He carries along the four sides only, and no picture of a slant is baked.
-    let slants = ["south-east", "south-west", "north-west", "north-east"];
-    let missing: Vec<&String> = look
-        .missing()
-        .iter()
-        .filter(|name| !slants.iter().any(|slant| name.contains(slant)))
-        .collect();
-    assert!(missing.is_empty(), "{missing:?}");
+    // He carries along the four sides only, so no slant is baked and none is asked for.
+    assert_eq!(look.missing(), &[] as &[String]);
     let hands = hands();
     for is_right in [false, true] {
         for way in [0, 2, 4, 6] {

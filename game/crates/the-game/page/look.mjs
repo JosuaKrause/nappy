@@ -167,9 +167,13 @@ try {
     await writeFile(file, Buffer.from(data, 'base64'));
   };
   const startLine = () => ask('document.getElementById("nappy-start-times").checkVisibility() && document.getElementById("start-times").textContent');
-  const downloaded = sent;
   // With --game-time the walk's times count from here, from when she can walk.
   if (!asked['game-time']) await wait(400);
+  // As try.mjs counts it, which holds the page to a bound: what was asked for before the picture from which she can walk. The
+  // sheets for later are asked for in that same picture, and nobody waits for them.
+  const reached = Number(JSON.parse(await saved('figures')).reached.she_can_walk_ms);
+  const downloaded = await ask(`Object.values(Object.fromEntries([...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
+    .filter((one) => one.startTime <= ${reached}).map((one) => [one.name, one.encodedBodySize]))).reduce((all, one) => all + one, 0)`);
   if (asked.first) await keepThePicture(asked.first);
   const asksForStartTimes = (asked.query ?? '').split('&').includes('starttimes=1');
   const line = await startLine();
@@ -224,7 +228,7 @@ try {
     }
   }
   for (const { now, at } of told) console.log(`${(at / 1000).toFixed(1)} s  ${now || 'she can walk'}`);
-  console.log(`${(downloaded / 1e6).toFixed(2)} MB downloaded until then, ${(sent / 1e6).toFixed(2)} MB in all`);
+  console.log(`${(downloaded / 1e6).toFixed(2)} MB downloaded before she can walk, ${(sent / 1e6).toFixed(2)} MB in all`);
   if (asked.slow) {
     const came = await ask(`[...performance.getEntriesByType('paint'), ...performance.getEntriesByType('resource')]
       .map((one) => (one.startTime / 1000).toFixed(1) + ' to ' + ((one.startTime + one.duration) / 1000).toFixed(1) + ' s  ' + one.name.split('/').pop()).join('\\n')`);

@@ -40,7 +40,7 @@ type NextPicture = Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>;
 const HANDED_A_PICTURE: u32 = 512 * 1024;
 
 /// What the page says while a sheet of the day did not come.
-const MISSING_SENTENCE: &str = "A picture did not load: what is on it is missing until it comes.";
+const MISSING_SENTENCE: &str = rows::texts::PICTURE_MISSING;
 
 struct Page {
     window: Window,
