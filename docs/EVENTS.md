@@ -1281,13 +1281,13 @@ side — unlike `chatting_mother`, who is spent after her one conversation.
 there.** The far side of a body she cannot walk through is a body's width away and the trigger
 reaches further than that, so no release that leaves her at the door can land outside it — and one
 that throws her past the door is a teleport further than the door is wide. `ReleaseLatch`
-(`src/world/release_latch.gd`) is the flag instead: armed on the way out with the trigger's own
+(`game/crates/ports/src/shared.rs`) is the flag instead: armed on the way out with the trigger's own
 circle, it holds until she is measured outside that circle, so standing where she was let out costs
 nothing however long she stands there and the toll comes back the moment she leaves and walks in
 again. **It is armed for every redetaining body whose reach she lands in**, not only the one that
 let her out: where two doors meet at a corner, the ground one gatehouse lets her out onto can be inside the
 other door's reach, and one crossing has to be one toll. The building's own doors in the escape
-scene reuse the same class.
+scene reuse the same type.
 
 **The hold starts a reach past the door body's own wall, not a radius from its middle.** Her centre
 is stopped `obstructs_within() + PLAYER_BODY_RADIUS` from a body it cannot walk through, and further
@@ -1305,33 +1305,33 @@ down.** *(2026-09-24, the player: "Boom
 shouldn't inspect her. It should block her." · "I didn't say it should stay solid when it's
 open".)* The gate over the road between a door's two gatehouses carries no field of its own — a car
 passing under it costs her nothing — and no detention: it is `BodySpec::while_lowered()`, so its collision
-body follows the arm the cars work (`Crowd._stop_for_gates()`: up once a car has waited at it
-`Crowd.GATE_STOP_SECONDS`, 1.2s, down the moment no car is within a length of it). Lowered, it is a
+body follows the arm the cars work (`Keeper::stop_for_gates()`: up once a car has waited at it
+`Keeper::GATE_STOP_SECONDS`, 1.2s, down the moment no car is within a length of it). Lowered, it is a
 wall across the carriageway; raised, it is ground she may walk under, and the price is the car that
 raised it (on the main road no car raises it: the boom is up from the morning and never lowers
 (`GateState::holds_cars()`, false there), so the crowd never holds a car at it) — she is on its carriageway, and the horn and the strike apply as on any street, under the
-traffic fairness contract `tests/test_tuning_fairness.gd`'s traffic check states for every carriageway.
+traffic fairness contract `base/src/tuning/tests.rs` states for every carriageway.
 
 **And a gatehouse never takes her in from the carriageway its own door's boom spans.** A gatehouse's trigger
 reaches a reach past its wall, which is further than the kerb, so without this the gatehouse beside the
 boom would reach out into the road and inspect her there — the boom inspecting her in all but name.
-`CheckpointController._on_a_booms_carriageway()` is the test, stated over the door's own geometry: on the
+`Doors::is_on_a_booms_road()` is the test, stated over the door's own geometry: on the
 boom's cross-street line and no further across it than the boom's own body reaches, which is the
 carriageway. So walking up the road to a lowered boom is walking into a wall, and walking under a
 raised one skips the toll.
 
 **The arm never comes down on her.** Its body goes down with it, so an arm lowered with her — or
 the pram she is pushing — beneath it would put a solid body around her, which no warning can be an
-answer to. `Crowd._stop_for_gates()` keeps a raised gate up for as long as any of her rig is under
+answer to. `Keeper::stop_for_gates()` keeps a raised gate up for as long as any of her rig is under
 it, as it already does for a car within a length; cars go on passing under it meanwhile. It is a
 precondition rather than a repair, since the arm never moves while she is there. See
 `docs/CITY.md`, "Regions and the wall".
 
-**Walking under a raised boom is detected, not guessed.** Every physics frame
-`CheckpointController.watch_the_door_lines()` asks whether she has crossed a door body's own cross-street
+**Walking under a raised boom is detected, not guessed.** Every step
+`Doors::watch_the_lines()` asks whether she has crossed a door body's own cross-street
 line — the one an inspection's release is reflected through — within that body's own reach along
-it, since the last frame, with no `Stroller.teleport_to()` or `reset_at()` in between
-(`Stroller.times_put_down()` counts them). The gatehouses and a lowered boom are solid and a
+it, since the last step, with her put down nowhere in between
+(`HerNow::times_put_down` counts that). The gatehouses and a lowered boom are solid and a
 release is a teleport, so a crossing she walked is a crossing under a raised boom and nothing else;
 nothing asks where the arm is. The run log's `checkpoint` line records each one
 (`docs/TELEMETRY.md`), which is what a rig counts them on.
@@ -1343,25 +1343,25 @@ This is independent of the resistance. She shouldn't do it. One guard is enough"
 start the timer and if the player goes back no charge happens but if they stay crossed the charge
 will start. Warning starts when the player is crossing")*: the frame she walks across the line,
 the guard drawn at the gatehouse across the road from her raises his hand
-(`EventInstance.is_its_guard_warning()`, `CheckpointController.warn_at_the_doors()`). Where the far guard's raised hand would not be all in her sight
-(`VisibleView.sees_all()` of it at `EventInstance.its_guards_feet()`), the nearer gatehouse's guard
+(`GuardNow::is_warning`, `Doors::raise_the_hands()`). Where the far guard's raised hand would not be all in her sight
+(`InView::sees_all()` of it at `GuardNow::feet`), the nearer gatehouse's guard
 raises his, so the warning is never a hand under a corner the joystick's controls cover. Back across the line before the warning every charger keeps (`ChargerTiming::warning()`, 1.75s)
 has run, or held at a hut (gone through the lawful way), the crossing is called off and nobody
 comes. **Still across once it has run, one `door_guard` steps out of the wall of that gatehouse,
 on the side she crossed to, and charges at once** (`Start::ChargesAtOnce`): the
 gatehouse whose guard raised his hand, wherever she has walked to through the warning, so the man
-who warned her is the man who comes (`CheckpointController._crossing_hut`); the
+who warned her is the man who comes (the warning's `hut`, `the-event-manager/src/manager/doors.rs`); the
 guards drawn at the gatehouses stay at their posts, so the door stays manned. He is the roadblock's
 hunting guard copied — the same man, 175.5px/s, a chase of `tuning::PURSUIT_TIME`, and a catch at
 `MASKED_MAN_REACH` (28px). A catch is lethal on every day a door stands and at every heat
 level, not a rung of the heat ladder, and the summary says she was taken in. **What she did
 through the warning decides it**: walking on is caught, standing is caught, and going on at a run,
-along the street or away across it, escapes (`tests/test_checkpoints.gd`). The far gatehouse,
+along the street or away across it, escapes. The far gatehouse,
 about 80px across from the near lane, is *chosen while building, open to overturn*.
 One at a time: a second walk under while he is after her sets nobody else on her. On day 9 a walk
 under the named door's boom completes the task once it stands, the frame its warning has run with
 her still across and he is set on her; a crossing she takes back within the warning counts for
-nothing (`EventManager.door_crossed`), so the task is never done without its price. A crossing of
+nothing (`door_crossed()`, `resistance/src/tasks.rs`), so the task is never done without its price. A crossing of
 the named door made while another door's crossing is still warning her (two doors meeting at a
 corner) is held with that one: it counts when that warning runs out and its guard comes, and not at
 all if she goes back across and calls it off, or walks back across the named door first. **The rule,
@@ -1372,14 +1372,12 @@ of that price: the robber the
 task sends (`robber_giving_chase`, "The resistance's trap" below) comes only after a crossing
 inspected at a gatehouse. *(2026-10-04, the player, asked whether both should come at once:
 "(a)" — under the boom only the guard, the robber only after an inspected crossing.)*
-`tests/test_checkpoints.gd` walks the chase at the door's own geometry, since the catalogue's
-pursuer rigs walk the director's.
 
 **And a gatehouse's hold ends his chase.** *(2026-09-24, the player, on whether the chase should survive a
 voluntary trip through a checkpoint: "we can try b. if she voluntarily goes to a hut the whole
 pursuit has been accomplished".)* The moment any checkpoint gatehouse starts holding her for
-its inspection — the one he stepped out of included — `CheckpointController._end_the_guard_for_a_hold()`
-ends his chase through `EventInstance.give_up_the_chase()`, the same state, the same drawing and the
+its inspection — the one he stepped out of included — `Doors::begin_a_hold()`
+ends his chase through `EventWord::GiveUpTheChase`, the same state, the same drawing and the
 same telemetry line as running him out of `tuning::PURSUIT_SHAKEN_OFF`; no catch can land during the
 hold or after it. The roadblock's hunting guard and the escape's masked pursuer are
 never the one guard this reaches, so a hold does not touch either — and neither is the robber a
@@ -1400,35 +1398,36 @@ being held is one source however many bodies hold it, so a wall's three barriers
 read one barrier's rate rather than three, and a corner where a wall meets a door reads one barrier
 rather than five. **And that one source's own rate is set against a door having company**
 *(2026-09-20: "guard posts should emit less excitement by themselves, too" · "since there can be
-other obstacles around")*: a hold is spent standing still, where `Baby.EXCITEMENT_DECAY_IDLE` is
+other obstacles around")*: a hold is spent standing still, where the meter's decay at a standstill (`DECAY_IDLE`, `her/src/baby.rs`) is
 zero and nothing is earned back, so what the strongest barrier charges per second is most of what
-standing in a door costs. The rates are in [COSTS.md](COSTS.md). `EventSources.sources_at()` keeps the strongest of them at her position and drops
+standing in a door costs. The rates are in [COSTS.md](COSTS.md). The events' set (`sources_at()`, `the-event-manager/src/manager/sources.rs`) keeps the strongest of them at her position and drops
 the rest from the pairs entirely, so what lands on the bar is attributed to the body that was the
 maximum, and the halo's colour — traced from that same sum — follows without a second rule.
-`ExcitementSource.is_outranked()`, told once a frame by `EventManager` through `set_outranked()` from
-`EventSources.strongest_barrier_at()`, is how the caret and the halo's own rim selection learn the
+`ExcitementSources::is_outranked()`, which the manager answers from
+`strongest_barrier_at()` (`manager/living.rs`), is how the caret and the halo's own rim selection learn the
 same answer, so a corner draws one mark on the barrier that is charging her rather than
 five promising the cost over again. Everything else in the catalogue still sums.
 
 **The hold charges its toll and nothing else.** She is inside the gatehouse, not on the pavement, so
 while a hold is running the meter sums that hold's own flat `tuning::CHAT_EXCITEMENT` and no other
-event field and no crowd body — `CheckpointController.door_holding_her_at()`, asked by the events'
-set (`EventSources.holds_her_alone()`), whose own pairs are then the whole of
-`WorldContext.excitement_sources_at()` (`ExcitementSources.all_at()`, the one place the door rule is
-stated). With `EXCITEMENT_DECAY_IDLE` at zero for a player held still, the
+event field and no crowd body — `door_holding_her_at()`, asked by the events'
+set (`ExcitementSources::holds_her_alone()`), whose own pairs are then the whole of
+what charges her (`ports::everything_at()`, the one place the door rule is
+stated). With `DECAY_IDLE` (`her/src/baby.rs`) at zero for a player held still, the
 crossing therefore costs exactly the toll wherever the door happens to stand, which is what "the
 same cost each time" has to mean. `chatting_mother` keeps the ordinary sum: her conversation is in
 the street with both of them drawn.
 
-**The release owns both halves of coming back: she is moved, then shown, on one physics frame.**
-A hold's own seconds run down in its event's step and the teleport is the controller's
-(`CheckpointController.check_detentions()`), both on the events' physics tick
-(`EventManager._physics_process()`), the step first; showing her where the clock ran out without
-moving her would put her back on the screen at the place she went in. Going in is the controller's too
-(`CheckpointController.check_detentions()` hides her and turns the camera to the door), on the same
-physics frame the hold starts, so no drawn frame catches her outside.
+**The release owns both halves of coming back: she is moved, then shown, on one step.**
+A hold's own seconds run down in its event's step and the move is the doors'
+(`Doors::let_her_out()`), both in the manager's step
+(`EventManager`), the event's step first; showing her where the clock ran out without
+moving her would put her back on the screen at the place she went in. Going in is the doors' too
+(`Doors::begin_a_hold()` hides her and turns the camera to the door), on the same
+step the hold starts, so no drawn frame catches her outside.
 
-**The guard goes inside with her; the door does not.** `EventInstance.is_its_guard_inside()` takes
+**The guard goes inside with her; the door does not.** The hut's look
+(`event-looks/src/vehicles_and_barriers/checkpoint.rs`) leaves
 the guard out of a gatehouse's drawing for the hold, and the gatehouse, the boom and their shadows stay exactly
 where they are — a structure that blinks out for two seconds reads as the door having been removed
 rather than as her having passed through it.
@@ -1437,18 +1436,16 @@ rather than as her having passed through it.
 stands on the carriageway's centre line, level with the gatehouses on either pavement, so a picture hung
 by the near post alone puts its whole arm to one side of where the body is — along a kerb, with the
 lanes it exists to bar open underneath it. Anchored between the posts, each post lands just outside
-a kerb and the striped arm crosses the lanes. `tests/test_checkpoints.gd` measures that reach off the
-opaque pixels of the lowered boom a real gate draws, because a headless draw pass makes no pixels
-to look at but the picture it paints is the whole of what the player sees.
+a kerb and the striped arm crosses the lanes.
 
 ### Which way a spread lies
 
-`_draw_spread` lays its segments along local X by default — the right way to
+`SpreadLook` lays its segments along local X by default — the right way to
 block a north-south street, where the traffic runs along Y and a barrier across it has to span X.
 On an east-west street the same default would lie parallel to the traffic and block nothing, so
 `BodyStance::lies_vertically_at()` rotates the lay onto local Y whenever the tile it is asked
-about sits on a corridor running that way. **It is a property of the street, decided in `setup()`
-and held by the live event's body (`EventBody.runs_vertically()`), and never a field a row sets** — two rows on the same street face the same way for the
+about sits on a corridor running that way. **It is a property of the street, decided as the event is made
+and held by what its look draws on (`Stage::runs_vertically()`), and never a field a row sets** — two rows on the same street face the same way for the
 same reason, and `StreetSection::offset_at()` answers it for a `ROAD` or `CROSSING` tile exactly as it
 answers it for a `SIDEWALK` one, with no second lookup for either. A junction (both of a tile's
 coordinates inside a corridor band) and ground off any corridor at all (a square, a park, a
@@ -1456,22 +1453,22 @@ courtyard) both keep the default lay along local X: neither has one street to be
 
 The fallen tree has one complete street scene picture,
 fitted to the obstructed span. On the screen it is cut into slices, one a tile of its run, each
-a node standing at its own feet and drawing the part of the picture over its own band
-(`SpreadLook._wide_scene_band()`), so a scene lying across an east-west street, its length running
+drawn at its own feet with the part of the picture over its own band
+(`event-looks/src/people_and_animals/spread.rs`), so a scene lying across an east-west street, its length running
 down the screen, sorts against her
-band by band; the shadow goes down whole with the first (`SpreadLook._draw_wide_scene()`). An upright part
+band by band; the shadow goes down whole with the first. An upright part
 standing over a nearer band's ground, a tree's crown, sorts with the band its
 screen rows fall in. On an east–west street, its vertical
 image (and its shadow, for the fallen tree, which draws one — see
 `look()` above) is centred on the event's ground point; the bottom-centred anchor
 used for an upright person would shift the whole scene onto the northern pavement. The car accident is drawn from its
-models, the two cars and each person a node at its own feet (`CrashLook`), and the burst water main from its own,
-each of its parts a node too (`StreetLoopLook`).
+models, the two cars and each person drawn at its own feet (`CrashLook`), and the burst water main from its own,
+each of its parts too (`StreetLoopLook`).
 
 ### Which lane of the pavement
 
 A corridor is sidewalk | road | sidewalk, so a pavement tile has a kerb on one side and a frontage
-on the other, and `CityMap.pavement_inward()` says which. `pavement_side` is how a row that only
+on the other, and `CityMap::sidewalk_inward()` says which. `pavement_side` is how a row that only
 makes sense against one of them asks for it.
 
 - **`Pavement::Parked`** — `delivery_van`, `ice_cream_van`, `repair_van` and `night_raid`, and the soft seals'
@@ -1490,7 +1487,7 @@ makes sense against one of them asks for it.
 
 ### Where a body stands across its sidewalk
 
-**One function says it**: `SidewalkStance::of(row, street, offset)` (`src/events/data/sidewalk_stance.gd`), for a
+**One function says it**: `SidewalkStance::of(row, street, offset)` (`game/crates/rows/src/sidewalk_stance.rs`), for a
 street of any width, with the strip it leaves free on either side. The body that collides (`BodyStance`), the row's
 role (`EventDef::shuts_its_sidewalk()`), the row's own check on load (`SidewalkStance::refusal_of()`, asked by `EventDef::validate()`) and the room
 kept round her (`EventDef::stands_off_its_tile_by()`) all ask it, and so do the sidewalk lanes the crowd's walkers
@@ -1521,7 +1518,7 @@ stands on and as long as its model is on that street, so no strip is left at eit
 is drawn from the one picture its model has for the sidewalk it stands on, one of four (`BodyStance::sidewalk_place()`).
 
 - **The market stall has a front**: its seller looks along the sidewalk to the junction that is nearer
-  (`PlanBuilder.parked_heading()`), and out of an alley in whose mouth it stands, where it is as wide as the alley.
+  (`placing::parked_heading()`), and out of an alley in whose mouth it stands, where it is as wide as the alley.
 - **Half of the dug-up sidewalks have two people at work** (`SiteCrew`), by the place a site is at, on a clock of the
   site's own: no two sites are in step, and a paused game holds them still.
 - **The restaurant's guests and waiter and the stall's seller move** (`SidewalkPeople`), in a round of eight seconds on a
@@ -1530,13 +1527,13 @@ is drawn from the one picture its model has for the sidewalk it stands on, one o
 - **What leans on a house stands only where one is**: the scaffolding everywhere, and on the upper sidewalk of a street
   running across the dumpster with its chute.
 - **A chute hangs from a window that is there**, on the first floor over the ground, over no way in and behind no fire
-  escape. The standing houses say which those are (`Building.windows_to_hang_from()`, `FrontPlaces`), and the dumpster is
-  moved along its street to the nearest one, 96px at most (`SealPlanner._hang_the_chutes()`). Where none is near, on a
+  escape. The standing houses say which those are (`House::windows_to_hang_from()`, `FrontPlaces`), and the dumpster is
+  moved along its street to the nearest one, 96px at most (`hang_the_chutes()`, `seals/src/ways.rs`). Where none is near, on a
   house of one floor among others, the dumpster stands without a chute.
 - **None of them but the market stall passes its house's corner** (inbox #2847 in gentle-sparrow): neither its ground nor
   what is drawn of it goes into the sidewalk of the crossing street, the strip the roof hides included; flush is the most.
   The stall keeps off the corner tile alone (`SidewalkFilling::keeps_to_its_house()`). A tile that would
-  take it past is never offered (`RowGround.ends_at_its_corners()`), and a soft seal's body steps along its street to a
+  take it past is never offered (`placing::ends_at_its_corners()`), and a soft seal's body steps along its street to a
   site where it ends at the corner or before. How far a thing reaches each way is `SidewalkFilling::reach_along_its_street()`:
   on a street running across, the picture's own ends, 80px to either side of the restaurant's middle; on one running up,
   what stands high is drawn up the screen past its ground, so it reaches further toward the top (the restaurant's planter
@@ -1555,8 +1552,6 @@ a circle.
 both kinds of street. `EventDef::validate()` refuses the row in between on load, and with it a vehicle parked along a
 sidewalk that does not stand as `Pavement::Parked`. A person may leave a strip she fits through where what he charges for
 keeps her off it (the man with the leaf blower, whose noise reaches the far lane).
-`tests/test_sidewalk_is_shut.gd` walks her real body at every such row, every seal, a region's wall and a door's
-huts, on both kinds of street and both sidewalks.
 
 **A body put on a road's tile stands on the line of the traffic lane that tile lies in** (`BodyStance`), which is
 where the cars of that lane drive, and on the road's middle tile where there is one it stands on that tile. One put
@@ -1568,15 +1563,15 @@ anywhere but the middle of a tile, a door's boom on the middle of its road, stay
 parks (`EventDef::is_parked_along_its_street()`) heads the way the traffic of the lane beside its
 sidewalk goes (`CrowdLanes::way_beside()`): right on the sidewalk south of a street running across
 the screen and left on the one north of it, up on the sidewalk east of a street running up and down
-on the one west of it. One rule decides it, `PlanBuilder.parked_heading()`, asked wherever such a
-vehicle is placed: for a plan when it is sited (`PlanBuilder.park_along()`, from what `build()`
-sites and for the soft seals' vans, which `SealPlanner` places by itself, so a pair's two point
-opposite ways) and for an event placed with no plan (`PlanBuilder.unplanned_heading()`, which
-`EventSpawner.spawn()` and the director's draw of a place ask: day 7's task van, the raid's vans at
+on the one west of it. One rule decides it, `placing::parked_heading()` (`facts/src/plan/placing.rs`), asked wherever such a
+vehicle is placed: for a plan when it is sited (`placing::park_along()`, from what `PlanBuilder::build()`
+sites and for the soft seals' vans, which the `seals` crate places by itself, so a pair's two point
+opposite ways) and for an event placed with no plan (`placing::unplanned_heading()`, which
+`EventsAtHand::spawn()` and the director's draw of a place ask: day 7's task van, the raid's vans at
 her door). The heading follows from where it stands, so it spends no draw and a
 seed's day is the same day. **Only the heading turns**: the body keeps its shape, and the ground
 left beside the vehicle is the same on both kinds of street. The riot van's men get out beside the
-body, never inside it (`EventInstance._places_round_its_body()`): on a street running across first
+body, never inside it (`places_round_its_body()`, `the_event/turn.rs`): on a street running across first
 before the sliding door on her side, on one running up first at the back doors. The door is not drawn
 opening.
 
@@ -1593,12 +1588,12 @@ the game is where they always are. The rule:
 > **Nothing vanishes while you are looking at it.**
 
 **The one exception is a figure going in at a door, drawn as going in.** A figure given a door
-(`EventInstance.go_in_at()`, today the morning neighbor at the power station's front door) walks
+(`go_inside()`, `the_event/turn.rs`; today the morning neighbor at the power station's front door) walks
 to the door's pavement, steps into the doorway and is gone there, in her view if she is looking:
 the door explains it, and it is what the player asked the neighbor to do (minty-hedgehog #449). Only
 the step into the doorway is a blink-free ending; a figure that comes to the end of any other route
 still leaves as below, and no event is gone on a tile that is not a door. **The same figure is
-hidden inside a checkpoint hut for its hold**, as a walker is (`WalkerStrategy.WALKER_DOOR_HOLD_SECONDS`),
+hidden inside a checkpoint hut for its hold**, as a walker is (`crowd_numbers::WALKER_DOOR_HOLD_SECONDS`),
 and drawn again on the hut's far side, in her view if she is looking: it queues as a walker does, so
 it vanishes into the hut as a walker does, and that is the one other vanishing in her view.
 
@@ -1618,7 +1613,7 @@ Four things worth keeping straight:
 - **Anything that moves along a route leaves at its own route speed and needs no data.** The cat runs on the way it was
   going; the dog walker carries on down the street. `departs_at` is for the rest — a flock, which
   has to fly, and a pursuer that has lost interest and trots off. **A row the director sent ahead of
-  her leaves by legs of its route worked out as it goes** (`EventDeparture`, `WayOn.leg_to_leave_by()`):
+  her leaves by legs of its route worked out as it goes** (`that_drive_or_leave/departure.rs`, `WayOn`):
   a car through roads from junction box to junction box, turning at a box as a live one does, the
   dog walker straight on, each leg asked of nothing about the day since it is over; and it is held
   to her sight, since she may be walking beside it. Only where it has no leg does it fall to a way
@@ -1634,31 +1629,32 @@ Four things worth keeping straight:
 - **One thing leaves and is not deleted: the guard who set off from a barrier**
   (`PursuitSpec::leaves_its_body_standing()`). A roadblock has no departure speed, so he leaves at his chasing
   pace, over walkable ground by the way `leave_along()` plans on from its end
-  (`EventDeparture.way_out_from()`), never in a straight line away from her, which from
+  (`the_event/turn.rs`), never in a straight line away from her, which from
   anywhere not level with the band along its street crosses the roofs beside it, and never through
-  the tiles under his own band, so he goes round it by the open ground. The barrier is its own nodes (its slices, `SpreadLook.Slice`) and costs nothing while he goes, as a
+  the tiles under his own band, so he goes round it by the open ground. The barrier is drawn on its own (its slices) and costs nothing while he goes, as a
   roadblock's band never costs anything (its peak is 0: the guard is the danger, not the
-  concrete). He is in her view as he goes, so he is held to the rule above and not to `EventDeparture.LEAVING_GIVES_UP`'s
-  clock (`EventDeparture._must_clear_sight`, as for a car): the instance goes back to being only the
+  concrete). He is in her view as he goes, so he is held to the rule above and not to `LEAVING_GIVES_UP`'s
+  clock (`must_clear_sight`, `that_drive_or_leave/departure.rs`, as for a car): the event goes back to being only the
   barrier — waiting, solid and silent — once he is out of her sight, or after
   the backstop when there is no player to be out of sight of. The exception to "it is over the
   moment it starts leaving" is the barrier, not the man. **Once he has left, the barrier raises no
   exclamation mark over her head**: it waits for nobody, since he never notices her or charges
-  again, and `WarningBoard.warn_about_the_ground_she_is_on()` passes over a spent guard. The guard
+  again, and the mark over her head passes over a guard who has gone (`GuardNow::is_gone`). The guard
   at the far post walks off with him, on every day as in the escape
-  (`RoadblockFarGuard`; inbox #788 in minty-lemur: "Days too").
+  (`that_chase/far_guard.rs`; inbox #788 in minty-lemur: "Days too").
 
 **Streaming never ends a departure she could be watching.** A plan is streamed out by how far she is
 from its *route* (`tuning::EVENT_STREAM_RADIUS` and its hysteresis), but a car that has run out of
 route carries on past its end, so a car she follows out of its street is a long way from the route
 while she walks a few paces behind it. An instance stays in the world while it is within
 `tuning::OUT_OF_SIGHT` of her, and what it trails behind it (`EventDef::out_of_sight_beyond()`,
-`EventManager.stream_around()`), however far its route is; past that,
+`Living::stream_around()`, `manager/streaming.rs`), however far its route is; past that,
 streaming may take it, out of her view. An instance that is leaving and is streamed out anyway,
-beyond her sight, is over: its plan is spent (`EventStreaming.stream_out()`), as one that finished is,
+beyond her sight, is over: its plan is spent (`stream_out()`), as one that finished is,
 so an ended departure is not rebuilt (a person streamed out mid-`leave_along` does not stand in
 day 12's closed park again); only the guard walking away from a barrier comes back, as the barrier.
-`tests/test_patrol_vanish.gd` holds it, with the patrol's other departures: the end of its route and
+`the-event-manager/src/manager/tests/kept.rs` holds what she may still be watching stays. The patrol's
+other departures are the end of its route and
 the investigating car driving on once its man is back in or has been shaken off by her running.
 
 ## The three views and the placement order
