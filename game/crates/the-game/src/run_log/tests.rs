@@ -2,7 +2,8 @@
 //! What the log makes of it is `the-run-log`'s own suite's.
 
 use crate::play::tests::{
-    excite, note, play_with, plays, put, send_a_pursuer, tell_the_log, told_of_a_bump, walk, win,
+    a_step_begins_for_the_log, excite, note, play_with, plays, put, send_a_pursuer, tell_the_log,
+    told_of_a_bump, walk, win,
 };
 use crate::{Play, RunLog};
 use base::Vec2;
@@ -187,7 +188,7 @@ fn what_a_step_tells_is_heard_whatever_the_last_one_told() {
     let mut play = play_with(plays(), "day=5");
     tell_the_log(&mut play, &[const { Told::CityWentQuiet }; 90]);
     play.take_lines();
-    walk(&mut play, Vec2::ZERO, 1);
+    a_step_begins_for_the_log(&mut play);
     tell_the_log(&mut play, &[Told::CityWentQuiet]);
     assert_eq!(said(&play.take_lines(), "the blackout came").len(), 1);
 }

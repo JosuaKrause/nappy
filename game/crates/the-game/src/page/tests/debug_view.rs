@@ -465,6 +465,7 @@ fn a_burst_ends_with_its_day_and_with_its_run() {
     let Some(Stage::Walked(_)) = &page.stage else {
         panic!("she has walked");
     };
+    desk.press(&mut page, Key::Sign('P'));
     page.leads_to = Some(Anew::ARun);
     desk.show(&mut page, 1, 0.0, &[]);
     assert_eq!(desk.page.files.len(), 2);
@@ -555,6 +556,21 @@ fn the_record_is_kept_where_the_address_asks_for_it() {
     assert!(page.file("now").is_none());
 }
 
+/// What the record has under the columns that begin with `column`, a sum for each picture.
+fn of_the_record(page: &mut Page, column: &str) -> Vec<f64> {
+    let (_, text) = page.file("now").expect("it keeps one");
+    let file = base::Json::parse(&text).expect("a record");
+    let list = |name: &str| file.get(name).and_then(base::Json::as_list).expect(name);
+    let is_asked = |name: &base::Json| name.as_str().is_some_and(|name| name.starts_with(column));
+    let sum = |row: &base::Json| {
+        let row = row.as_list().expect("a row").iter().zip(list("columns"));
+        row.filter(|(_, name)| is_asked(name))
+            .filter_map(|(value, _)| value.as_f64())
+            .sum()
+    };
+    list("rows").iter().map(sum).collect()
+}
+
 /// Every line of the picture is counted once, under what it is; and the picture in which the file was made is not kept, nor
 /// anything of it.
 #[test]
@@ -563,33 +579,13 @@ fn the_record_counts_each_line_once_and_leaves_out_the_picture_of_its_file() {
     desk.show(&mut page, 1, 0.0, &[]);
     let lines_of_it = play_of(&page).last_drawn().drawn().len() as f64;
     desk.show(&mut page, 1, 0.0, &[]);
-    let rows = |page: &mut Page, column: &str| -> Vec<f64> {
-        let (_, text) = page.file("now").expect("it keeps one");
-        let file = base::Json::parse(&text).expect("a record");
-        let columns = file
-            .get("columns")
-            .and_then(base::Json::as_list)
-            .expect("columns");
-        let named = |name: &base::Json| name.as_str().is_some_and(|name| name.starts_with(column));
-        let rows = file
-            .get("rows")
-            .and_then(base::Json::as_list)
-            .expect("rows");
-        let sum = |row: &base::Json| {
-            let row = row.as_list().expect("a row").iter().zip(columns);
-            row.filter(|(_, name)| named(name))
-                .filter_map(|(value, _)| value.as_f64())
-                .sum()
-        };
-        rows.iter().map(sum).collect()
-    };
-    let drawn = rows(&mut page, "draws_");
+    let drawn = of_the_record(&mut page, "draws_");
     assert_eq!(drawn.last(), Some(&lines_of_it));
     let of_the_file = (desk.picture - 1) as f64;
     for _ in 0..3 {
         desk.show(&mut page, 1, 0.0, &[]);
     }
-    let kept = rows(&mut page, "process_frame");
+    let kept = of_the_record(&mut page, "process_frame");
     assert!(
         !kept.contains(&of_the_file) && kept.contains(&(of_the_file + 1.0)),
         "{kept:?}"
@@ -613,6 +609,21 @@ fn the_record_counts_each_line_once_and_leaves_out_the_picture_of_its_file() {
             .any(|(kind, many)| *kind == base::DrawKind::Badges && *many > 0)
     };
     desk.until(&mut page, 600, counts_a_badge);
+}
+
+/// The time behind the steps is the picture's own and not the steps', whether there was a step or none.
+#[test]
+fn the_time_behind_the_steps_is_the_pictures() {
+    let (mut page, mut desk) = walked("day=5&framerecord=1");
+    // The last one's row comes with the picture after it.
+    for steps in [0, 1, 0] {
+        desk.show(&mut page, steps, 0.0, &[]);
+    }
+    let own = of_the_record(&mut page, "process_rest_usec");
+    let [.., without, with] = own[..] else {
+        panic!("two pictures: {own:?}");
+    };
+    assert!(without > 0.0 && with >= without, "{own:?}");
 }
 
 /// Whoever plays in a build that is no debug one has none of it, whatever is pressed.

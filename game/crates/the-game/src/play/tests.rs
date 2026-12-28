@@ -72,6 +72,12 @@ pub(crate) fn tell_the_log(play: &mut Play, told: &[Told]) {
     play.with_the_log(|log, watched, _, told, trace| log.hear(watched, told, trace));
 }
 
+/// A step begins for the log: what the last one told is gone.
+pub(crate) fn a_step_begins_for_the_log(play: &mut Play) {
+    play.told.clear();
+    play.with_the_log(|log, watched, _, _, _| log.a_step_begins(watched));
+}
+
 /// A part of the step under way leaves this for the log.
 pub(crate) fn note(play: &mut Play, text: &str) {
     play.trace.note("test", text.to_owned());
