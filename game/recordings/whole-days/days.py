@@ -37,6 +37,8 @@ UNSAID = "ground written,draws,answers"
 OF_A_GROUP = re.compile(r'^  "(?P<group>[^"]+)": (?P<things>\d+) things in (?P<steps>\d+) steps(?P<rest>.*)$')
 DIFFERING = re.compile(r"; (?P<many>\d+) of \d+ steps differ, the first is (?P<first>\d+)")
 ALL_STEPS = "1-99999"
+# The kinds of line in a log that measure the machine.
+OF_THE_CLOCK = b"texture", b"frame"
 
 
 @dataclass(frozen=True)
@@ -78,6 +80,11 @@ def known() -> list[Known]:
     return [Known(row[0], row[1], int(row[2]), int(row[3]), row[4]) for row in rows(HERE / "differs.tsv")]
 
 
+def without_the_clock(log: bytes) -> bytes:
+    """A log without the lines that say how long the machine took, which are another in every play."""
+    return b"".join(line for line in log.splitlines(keepends=True) if line[8:].split(b" ")[0] not in OF_THE_CLOCK)
+
+
 def walk(day: Day, into: Path) -> tuple[bytes, bytes]:
     """The old game walks the day once: the walk's bytes and its log's."""
     file = into / f"{day.name}.walk"
@@ -89,7 +96,7 @@ def walk(day: Day, into: Path) -> tuple[bytes, bytes]:
     if said.returncode != 0:
         raise RuntimeError(f"{day.name} was not walked:\n{said.stdout}{said.stderr}")
     print("\n".join(line for line in said.stdout.splitlines() if "to the walk's end" in line), flush=True)
-    return file.read_bytes(), Path(f"{file}.log.txt").read_bytes()
+    return file.read_bytes(), without_the_clock(Path(f"{file}.log.txt").read_bytes())
 
 
 def record(folder: Path, wanted: list[Day]) -> bool:
@@ -112,8 +119,8 @@ def sums() -> dict[str, str]:
 
 
 def kept(folder: Path, day: Day) -> dict[str, bytes]:
-    names = f"{day.name}.walk", f"{day.name}.log"
-    return {name: gzip.decompress((folder / f"{name}.gz").read_bytes()) for name in names}
+    steps, log = (gzip.decompress((folder / f"{day.name}.{what}.gz").read_bytes()) for what in ("walk", "log"))
+    return {f"{day.name}.walk": steps, f"{day.name}.log": without_the_clock(log)}
 
 
 def again(folder: Path, wanted: list[Day]) -> bool:
