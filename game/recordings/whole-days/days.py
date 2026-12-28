@@ -8,9 +8,9 @@
 
 `record` writes FOLDER/NAME.walk.gz with every step whole and FOLDER/NAME.log.gz, the lines of the run's log. `again`
 writes their checksums into large.sha256 once both walks are the same, bit for bit. `compare` needs `sums` to hold for
-what it compares, says for each day which groups are the same to the last step and which are not, and holds what differs to
-differs.tsv: it ends with 0 only where nothing else differs. --help has this text. GODOT names the old game's binary, as
-for steps/record.sh, which walks the days.
+what it compares. It says for each day which groups are the same to the last step and which are not, and holds what
+differs to differs.tsv: it ends with 0 only where nothing else differs. --help has this text.
+GODOT names the old game's binary, as for steps/record.sh, which walks the days.
 
 Ends with 0 where all is as it should be, 1 where something differs or fails, 2 where it is not asked rightly.
 """
